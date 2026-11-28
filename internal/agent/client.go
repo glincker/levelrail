@@ -260,7 +260,7 @@ func RunSession(ctx context.Context, addr string, id *Identity, rt docker.Runtim
 	if err != nil {
 		return fmt.Errorf("agent: open session: %w", err)
 	}
-	if err := stream.Send(&agentpb.AgentMessage{Payload: &agentpb.AgentMessage_Hello{Hello: LocalAgentInfo()}}); err != nil {
+	if err := stream.Send(&agentpb.AgentMessage{Payload: &agentpb.AgentMessage_Hello{Hello: agentInfoFor(cfg.builder)}}); err != nil {
 		return fmt.Errorf("agent: send hello: %w", err)
 	}
 	if cfg.onStarted != nil {

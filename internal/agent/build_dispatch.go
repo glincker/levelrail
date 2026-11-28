@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/build"
@@ -39,6 +40,28 @@ func (d *BuildDispatcher) NodeSupportsBuildPush(nodeID string) bool {
 	return ok && g.caps.has(CapBuildPush)
 }
 
+// BuildDrivers lists the build drivers the node advertises, none for an older agent that runs buildkit only.
+func (d *BuildDispatcher) BuildDrivers(nodeID string) []string {
+	t, err := d.registry.Get(nodeID)
+	if err != nil {
+		return nil
+	}
+	g, ok := t.(*GRPCTransport)
+	if !ok {
+		return nil
+	}
+	return g.caps.buildDrivers()
+}
+
+func (t *GRPCTransport) offersBuildDriver(driver string) bool {
+	for _, d := range t.caps.buildDrivers() {
+		if strings.EqualFold(d, driver) {
+			return true
+		}
+	}
+	return false
+}
+
 // BuildOnNode implements internal/build.NodeBuilder.
 func (d *BuildDispatcher) BuildOnNode(ctx context.Context, nodeID string, req build.RemoteRequest, image io.Writer, progress func(build.ProgressEvent)) (*build.Result, error) {
 	transport, err := d.registry.Get(nodeID)
@@ -61,6 +84,9 @@ func (t *GRPCTransport) BuildOnNode(ctx context.Context, req build.RemoteRequest
 
 	if req.Network != "" && req.Network != build.NetworkOpen && !t.caps.has(CapBuildNetwork) {
 		return nil, ErrAgentLacksBuildNetwork
+	}
+	if driver := req.Driver; driver != "" && !strings.EqualFold(driver, build.DriverBuildKit) && !t.offersBuildDriver(driver) {
+		return nil, fmt.Errorf("%w: %s", ErrAgentLacksBuildDriver, driver)
 	}
 	pbReq, err := buildRequestToPB(req)
 	if err != nil {

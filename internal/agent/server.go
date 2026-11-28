@@ -313,6 +313,7 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 		},
 		hello: func(info *agentpb.AgentInfo) {
 			caps.store(info.GetCapabilities())
+			caps.storeDrivers(info.GetBuildDrivers())
 			go s.recordAgentInfo(context.Background(), nodeID, info)
 		},
 		renewal: func(r *agentpb.RenewalReport) {

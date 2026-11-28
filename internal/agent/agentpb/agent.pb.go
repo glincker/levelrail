@@ -490,7 +490,10 @@ type AgentInfo struct {
 	// capabilities lists optional wire features this agent honors, such as
 	// "container_spec_security". An agent that predates a field sends none,
 	// and the control plane refuses specs that need the feature.
-	Capabilities  []string `protobuf:"bytes,5,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	Capabilities []string `protobuf:"bytes,5,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	// build_drivers lists the build drivers this node can run, such as "buildkit"
+	// or "buildah". An older agent sends none and counts as buildkit only.
+	BuildDrivers  []string `protobuf:"bytes,6,rep,name=build_drivers,json=buildDrivers,proto3" json:"build_drivers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -556,6 +559,13 @@ func (x *AgentInfo) GetArch() string {
 func (x *AgentInfo) GetCapabilities() []string {
 	if x != nil {
 		return x.Capabilities
+	}
+	return nil
+}
+
+func (x *AgentInfo) GetBuildDrivers() []string {
+	if x != nil {
+		return x.BuildDrivers
 	}
 	return nil
 }
@@ -7827,7 +7837,12 @@ type BuildRequest struct {
 	// railpack_provider, when set, fails a Railpack build that detects another provider.
 	RailpackProvider string `protobuf:"bytes,9,opt,name=railpack_provider,json=railpackProvider,proto3" json:"railpack_provider,omitempty"`
 	// push, when set, makes the node push the image to a registry instead of streaming a tar.
-	Push          *PushTarget `protobuf:"bytes,10,opt,name=push,proto3" json:"push,omitempty"`
+	Push *PushTarget `protobuf:"bytes,10,opt,name=push,proto3" json:"push,omitempty"`
+	// driver names the build driver to run. Empty means buildkit, so an older
+	// control plane or agent keeps working. Honored only with build_driver_v1.
+	Driver string `protobuf:"bytes,11,opt,name=driver,proto3" json:"driver,omitempty"`
+	// platform is the target os/arch, empty for the node's own.
+	Platform      string `protobuf:"bytes,12,opt,name=platform,proto3" json:"platform,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7930,6 +7945,20 @@ func (x *BuildRequest) GetPush() *PushTarget {
 		return x.Push
 	}
 	return nil
+}
+
+func (x *BuildRequest) GetDriver() string {
+	if x != nil {
+		return x.Driver
+	}
+	return ""
+}
+
+func (x *BuildRequest) GetPlatform() string {
+	if x != nil {
+		return x.Platform
+	}
+	return ""
 }
 
 // PushTarget is a job-scoped, short-lived push credential for one repo and tag.
@@ -9692,13 +9721,14 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12&\n" +
 	"\x0fclient_cert_pem\x18\x02 \x01(\fR\rclientCertPem\x12\x1e\n" +
 	"\vca_cert_pem\x18\x04 \x01(\fR\tcaCertPem\x127\n" +
-	"\tnot_after\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\bnotAfterJ\x04\b\x03\x10\x04R\x0eclient_key_pem\"\x85\x01\n" +
+	"\tnot_after\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\bnotAfterJ\x04\b\x03\x10\x04R\x0eclient_key_pem\"\xaa\x01\n" +
 	"\tAgentInfo\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x16\n" +
 	"\x06commit\x18\x02 \x01(\tR\x06commit\x12\x0e\n" +
 	"\x02os\x18\x03 \x01(\tR\x02os\x12\x12\n" +
 	"\x04arch\x18\x04 \x01(\tR\x04arch\x12\"\n" +
-	"\fcapabilities\x18\x05 \x03(\tR\fcapabilities\"'\n" +
+	"\fcapabilities\x18\x05 \x03(\tR\fcapabilities\x12#\n" +
+	"\rbuild_drivers\x18\x06 \x03(\tR\fbuildDrivers\"'\n" +
 	"\fRenewRequest\x12\x17\n" +
 	"\acsr_der\x18\x01 \x01(\fR\x06csrDer\"\x90\x01\n" +
 	"\rRenewResponse\x12&\n" +
@@ -10273,7 +10303,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x03cmd\x18\x01 \x03(\tR\x03cmd\x12\x1c\n" +
 	"\tcontainer\x18\x02 \x01(\tR\tcontainer\x12\x1b\n" +
 	"\texit_code\x18\x03 \x01(\x05R\bexitCode\x12\x16\n" +
-	"\x06stderr\x18\x04 \x01(\tR\x06stderr\"\xee\x03\n" +
+	"\x06stderr\x18\x04 \x01(\tR\x06stderr\"\xa2\x04\n" +
 	"\fBuildRequest\x121\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1d.levelrail.agent.v1.BuildKindR\x04kind\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\tR\x03tag\x12'\n" +
@@ -10286,7 +10316,9 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\anetwork\x18\b \x01(\tR\anetwork\x12+\n" +
 	"\x11railpack_provider\x18\t \x01(\tR\x10railpackProvider\x122\n" +
 	"\x04push\x18\n" +
-	" \x01(\v2\x1e.levelrail.agent.v1.PushTargetR\x04push\x1a<\n" +
+	" \x01(\v2\x1e.levelrail.agent.v1.PushTargetR\x04push\x12\x16\n" +
+	"\x06driver\x18\v \x01(\tR\x06driver\x12\x1a\n" +
+	"\bplatform\x18\f \x01(\tR\bplatform\x1a<\n" +
 	"\x0eBuildArgsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"P\n" +

@@ -85,6 +85,12 @@ levelrail-cli nodes workloads <primary-node-id> --accepts-app=true --accepts-bui
 
 A node provisioned with `nodes provision --role build` or `nodes ssh-provision --role build` is set up as a build node when it enrolls. See [Node provisioning](/node-provisioning).
 
+## Build drivers on nodes
+
+A node's agent advertises the build drivers it can run: `buildkit` when its container engine path works, and `buildah` when a `buildah` binary 1.24 or newer is on its PATH. When `build.driver` is `buildah`, a build only goes to nodes that offer it, and the Runners API lists each node's `drivers`. A node that advertises nothing is an older agent and counts as buildkit only. If no node offers the driver, the build falls back to the control plane under the usual policy.
+
+The node returns the image as a tar (or pushes it with registry transfer), the same as a BuildKit node. Railpack builds are not supported on a Buildah node. Buildah on nodes has not been proven on a real host yet.
+
 ## The Nodes page suggestion
 
 On a single-node install, the Nodes page can suggest adding a second node when that node's CPU or disk use has been high for a sustained period. It reuses the existing node resource usage alert (`APP_ALERT_NODE_CPU_THRESHOLD_PERCENT`) and the disk space alert, with no separate threshold. It appears only when telemetry is configured and only while there is exactly one node.

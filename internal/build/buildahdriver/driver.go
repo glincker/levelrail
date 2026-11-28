@@ -2,13 +2,14 @@
 //
 // With a push grant the image is pushed by digest using a 0600 auth file. Without one it is
 // copied into the local Docker daemon, only when Config.DockerDaemon is set, else the request
-// is refused with build.ErrDriverUnsupported. Railpack, attestations and S3 cache are refused.
+// is refused with build.ErrDriverUnsupported. On a build node (SolveRemote) the image is written as a docker-save tar instead. Railpack, attestations and S3 cache are refused.
 // Cancel is SIGTERM to the process group, then SIGKILL after Config.CancelGrace.
 package buildahdriver
 
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -94,13 +95,18 @@ func (d *Driver) BuildRailpack(context.Context, build.RailpackRequest, func(buil
 
 // Build runs a Dockerfile build and delivers the image to the registry or the local Docker daemon.
 func (d *Driver) Build(ctx context.Context, req build.Request, progress func(build.ProgressEvent)) (*build.Result, error) {
+	return d.run(ctx, req, "", nil, progress)
+}
+
+// run is Build plus the node path: a non-nil out receives the image as a docker-save tar when there is no push grant.
+func (d *Driver) run(ctx context.Context, req build.Request, platform string, out io.Writer, progress func(build.ProgressEvent)) (*build.Result, error) {
 	if progress == nil {
 		progress = func(build.ProgressEvent) {}
 	}
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}
-	if err := d.checkRequest(req); err != nil {
+	if err := d.checkRequest(req, out != nil); err != nil {
 		return nil, err
 	}
 	dockerfile := req.DockerfilePath
@@ -124,7 +130,7 @@ func (d *Driver) Build(ctx context.Context, req build.Request, progress func(bui
 	if err != nil {
 		return nil, err
 	}
-	argv, err := buildArgv(req, dockerfile, d.cfg.Isolation, secretArgs)
+	argv, err := buildArgv(req, dockerfile, d.cfg.Isolation, platform, secretArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -133,22 +139,26 @@ func (d *Driver) Build(ctx context.Context, req build.Request, progress func(bui
 	rep := newReporter(progress)
 	d.running.Add(1)
 	defer d.running.Add(-1)
+	probeCtx, probeCancel := context.WithTimeout(context.Background(), probeTimeout)
+	before := containerIDs(probeCtx, d.cfg.Binary)
+	probeCancel()
 	err = runProcess(ctx, d.cfg.Binary, argv, rep.stdout(), rep.stderr(), d.cfg.CancelGrace)
 	if err != nil {
 		rep.fail(err)
+		d.removeNewContainers(before)
 		return nil, classify(ctx, err, rep.tail())
 	}
 	rep.exportDone()
 
 	res := &build.Result{Tag: req.Tag}
-	if err := d.deliver(ctx, req, tmp, rep, res); err != nil {
+	if err := d.deliver(ctx, req, tmp, rep, res, out); err != nil {
 		return nil, err
 	}
 	res.Duration = time.Since(start)
 	return res, nil
 }
 
-func (d *Driver) checkRequest(req build.Request) error {
+func (d *Driver) checkRequest(req build.Request, tarOut bool) error {
 	if req.Attest {
 		return fmt.Errorf("%w: attestations", build.ErrDriverUnsupported)
 	}
@@ -161,7 +171,7 @@ func (d *Driver) checkRequest(req build.Request) error {
 	if req.Network == build.NetworkNone && d.cfg.Isolation == "chroot" {
 		return fmt.Errorf("%w: build network none needs a namespace isolation, not chroot", build.ErrDriverUnsupported)
 	}
-	if req.Push == nil && !d.cfg.DockerDaemon {
+	if req.Push == nil && !tarOut && !d.cfg.DockerDaemon {
 		return fmt.Errorf("%w: no registry push grant and no docker daemon to load the image into", build.ErrDriverUnsupported)
 	}
 	return nil

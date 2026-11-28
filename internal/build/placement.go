@@ -91,7 +91,7 @@ func placeByOrder(live []NodeInfo, q Query, p Policy, cp *NodeInfo) (Decision, b
 }
 
 func placementFits(n NodeInfo, q Query, p Policy) bool {
-	if q.TargetArch != "" && n.Arch != "" && n.Arch != q.TargetArch {
+	if q.TargetArch != "" && n.Arch != "" && !archFits(n.Arch, q.TargetArch) {
 		return false
 	}
 	return !p.PressureHold || n.Pressure != PressureCritical

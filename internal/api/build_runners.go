@@ -101,6 +101,8 @@ type buildRunnerResource struct {
 	LastBuildStat string     `json:"last_build_status,omitempty"`
 	CacheBytes    *int64     `json:"cache_bytes,omitempty"`
 	Trust         string     `json:"trust,omitempty"`
+	// Drivers are the build drivers the node advertises; absent for an older agent, which runs buildkit only.
+	Drivers []string `json:"drivers,omitempty"`
 	// SkipReason is why routing currently skips this runner, empty when it is usable.
 	SkipReason string `json:"skip_reason,omitempty"`
 }
@@ -218,7 +220,7 @@ func (rt *Router) handleListBuildRunners(w http.ResponseWriter, r *http.Request)
 			ID: n.ID, Name: n.Name, Kind: "node", Status: status, Health: health,
 			SlotsUsed: n.SlotsUsed, SlotsTotal: n.SlotsTotal, Waiting: n.Waiting, ActiveBuilds: n.SlotsUsed,
 			Pressure: n.Pressure, Architecture: n.Arch, CPUCores: n.CPUCores, Labels: labelStrings(n.Labels),
-			SkipReason: n.SkipReason(policy),
+			SkipReason: n.SkipReason(policy), Drivers: n.Drivers,
 		}
 		if !n.Local {
 			res.Trust = n.Trust

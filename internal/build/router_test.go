@@ -204,3 +204,28 @@ func TestRouter_DispatchRefusesUnenforceableMode(t *testing.T) {
 		t.Errorf("dispatched %v despite an unenforceable mode", remote.calls)
 	}
 }
+
+func TestPlatformForNode(t *testing.T) {
+	nodes := []NodeInfo{
+		{ID: "amd", Arch: "linux/amd64"},
+		{ID: "arm", Arch: "linux/arm64"},
+		{ID: "mac", Arch: "darwin/arm64"},
+		{ID: "unknown"},
+	}
+	for id, want := range map[string]string{
+		"amd": "linux/amd64", "arm": "linux/arm64", "mac": "linux/arm64", "unknown": "", "absent": "",
+	} {
+		if got := platformForNode(nodes, id); got != want {
+			t.Errorf("node %q platform = %q, want %q", id, got, want)
+		}
+	}
+}
+
+func TestRouter_DispatchCarriesNodePlatform(t *testing.T) {
+	remote := &stubNodeBuilder{err: errors.New("stop")}
+	r := dispatchRouter(remote, staticNodes(NodeInfo{ID: "builder-1", AcceptsBuildWorkloads: true, Online: true, Arch: "linux/arm64"}))
+	_, _ = r.Build(t.Context(), Request{ContextDir: t.TempDir(), Tag: "app:sha"}, nil)
+	if remote.req.Platform != "linux/arm64" {
+		t.Errorf("dispatch platform = %q, want linux/arm64", remote.req.Platform)
+	}
+}
