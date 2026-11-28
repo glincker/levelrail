@@ -25,7 +25,10 @@ type AnnouncementFeedState struct {
 	FetchedAt        string
 	VerifiedAt       string
 	ExpiresAt        string
-	LastError        string
+	// Security freshness is stored apart so a low-only feed cannot refresh it.
+	SecurityVerifiedAt string
+	SecurityExpiresAt  string
+	LastError          string
 }
 
 // AnnouncementRow is one verified item as cached; the payload is the item JSON.
@@ -49,9 +52,9 @@ type AnnouncementUserState struct {
 func (db *DB) GetAnnouncementFeedState(ctx context.Context) (AnnouncementFeedState, error) {
 	var s AnnouncementFeedState
 	err := db.reader().QueryRowContext(ctx, `
-		SELECT last_sequence, security_sequence, etag, fetched_at, verified_at, expires_at, last_error
+		SELECT last_sequence, security_sequence, etag, fetched_at, verified_at, expires_at, security_verified_at, security_expires_at, last_error
 		FROM announcement_feed_state WHERE id = 1`).
-		Scan(&s.LastSequence, &s.SecuritySequence, &s.ETag, &s.FetchedAt, &s.VerifiedAt, &s.ExpiresAt, &s.LastError)
+		Scan(&s.LastSequence, &s.SecuritySequence, &s.ETag, &s.FetchedAt, &s.VerifiedAt, &s.ExpiresAt, &s.SecurityVerifiedAt, &s.SecurityExpiresAt, &s.LastError)
 	if err != nil {
 		return s, fmt.Errorf("store: get announcement feed state: %w", err)
 	}
@@ -79,17 +82,27 @@ func (db *DB) SaveAnnouncementFeed(ctx context.Context, st AnnouncementFeedState
 		return fmt.Errorf("store: save announcement feed: begin: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	// A feed without a security signer replaces only the low tier rows, so the
-	// low key alone can neither erase nor shadow a cached security notice.
+	var prevLast int64
+	if err := tx.QueryRowContext(ctx, `SELECT last_sequence FROM announcement_feed_state WHERE id = 1`).Scan(&prevLast); err != nil {
+		return fmt.Errorf("store: save announcement feed: read state: %w", err)
+	}
+	// A low-only feed replaces only low rows. A security feed at or below the low
+	// counter is an old one: it replaces security rows only and never lowers the
+	// low counter or its content. A newer security feed replaces all and re-anchors.
+	secOnly := st.SecuritySigned && st.LastSequence <= prevLast
 	wipe := `DELETE FROM announcements WHERE tier NOT IN ('advisory', 'critical')`
-	if st.SecuritySigned {
+	switch {
+	case secOnly:
+		wipe = `DELETE FROM announcements WHERE tier IN ('advisory', 'critical')`
+	case st.SecuritySigned:
 		wipe = `DELETE FROM announcements`
 	}
 	if _, err := tx.ExecContext(ctx, wipe); err != nil {
 		return fmt.Errorf("store: save announcement feed: clear: %w", err)
 	}
 	for _, r := range rows {
-		if !st.SecuritySigned && (r.Tier == "advisory" || r.Tier == "critical") {
+		isSec := r.Tier == "advisory" || r.Tier == "critical"
+		if (!st.SecuritySigned && isSec) || (secOnly && !isSec) {
 			continue
 		}
 		if _, err := tx.ExecContext(ctx, `
@@ -105,20 +118,17 @@ func (db *DB) SaveAnnouncementFeed(ctx context.Context, st AnnouncementFeedState
 			return fmt.Errorf("store: save revoked key %q: %w", k, err)
 		}
 	}
-	secSeq := `security_sequence`
-	if st.SecuritySigned {
-		secSeq = `?`
+	set := `last_sequence = MAX(last_sequence, ?), etag = ?, fetched_at = ?, last_error = ''`
+	args := []any{st.LastSequence, st.ETag, st.FetchedAt}
+	if !secOnly {
+		set += `, verified_at = ?, expires_at = ?`
+		args = append(args, st.VerifiedAt, st.ExpiresAt)
 	}
-	args := []any{st.LastSequence}
 	if st.SecuritySigned {
-		args = append(args, st.SecuritySequence)
+		set += `, security_sequence = ?, security_verified_at = ?, security_expires_at = ?`
+		args = append(args, st.SecuritySequence, st.VerifiedAt, st.ExpiresAt)
 	}
-	args = append(args, st.ETag, st.FetchedAt, st.VerifiedAt, st.ExpiresAt)
-	// A security feed never lowers the low counter, and a low feed never touches the security one.
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE announcement_feed_state
-		SET last_sequence = MAX(last_sequence, ?), security_sequence = `+secSeq+`, etag = ?, fetched_at = ?, verified_at = ?, expires_at = ?, last_error = ''
-		WHERE id = 1`, args...); err != nil {
+	if _, err := tx.ExecContext(ctx, `UPDATE announcement_feed_state SET `+set+` WHERE id = 1`, args...); err != nil {
 		return fmt.Errorf("store: save announcement feed: state: %w", err)
 	}
 	if err := tx.Commit(); err != nil {

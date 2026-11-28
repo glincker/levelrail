@@ -341,22 +341,10 @@ func (m *memStore) RecordAnnouncementFetch(_ context.Context, etag, at, lastErr 
 	m.state.FetchedAt, m.state.LastError = at, lastErr
 	return nil
 }
+
+// Tier-aware save semantics are covered against the real store; this fake only records.
 func (m *memStore) SaveAnnouncementFeed(_ context.Context, st store.AnnouncementFeedState, rows []store.AnnouncementRow, revoked []string) error {
-	prev := m.state
-	if st.SecuritySigned {
-		m.rows = rows
-		st.LastSequence = max(st.LastSequence, prev.LastSequence)
-	} else {
-		var kept []store.AnnouncementRow
-		for _, r := range m.rows {
-			if r.Tier == TierAdvisory || r.Tier == TierCritical {
-				kept = append(kept, r)
-			}
-		}
-		m.rows = append(kept, rows...)
-		st.SecuritySequence = prev.SecuritySequence
-	}
-	m.state = st
+	m.rows, m.state = rows, st
 	m.revoked = append(m.revoked, revoked...)
 	return nil
 }
@@ -641,22 +629,22 @@ func TestVerifySequenceJumpAndSeparateSecuritySequence(t *testing.T) {
 	}
 }
 
-func TestPollNOnlyHugeSequenceKeepsCachedSecurityNotices(t *testing.T) {
-	n := newKey(t, "N", TierInfo)
+func TestVerifyJumpCapOnlyForLowFeedsWithAStoredCounter(t *testing.T) {
+	n := newKey(t, "N", TierNewsletter, TierInfo)
 	s1 := newKey(t, "S1", TierAdvisory, TierCritical)
-	sec := feedBytes(5, item("adv", TierAdvisory), item("a", TierInfo))
-	fs := newFeedServer(sec, sign(sec, n, s1))
-	defer fs.srv.Close()
-	m, ms, now := pollSetup(t, "all", fs, n.key, s1.key)
-	if err := m.Poll(context.Background()); err != nil || ms.state.SecuritySequence != 5 || len(ms.rows) != 2 {
-		t.Fatalf("security feed stored: %+v %+v %v", ms.state, ms.rows, err)
+	in := func(data, sigs []byte, last int64) VerifyInput {
+		return VerifyInput{Data: data, SigData: sigs, Keys: []Key{n.key, s1.key}, LastSequence: last,
+			MaxSequenceJump: 1000, Now: testNow, Limits: testLimits()}
 	}
-	huge := feedBytes(9223372036854775807, item("a", TierInfo))
-	fs.data, fs.sigs = huge, sign(huge, n)
-	*now = now.Add(7 * time.Hour)
-	ms.state.ETag = ""
-	_ = m.Poll(context.Background())
-	if ms.state.LastSequence != 5 || ms.state.SecuritySequence != 5 || len(ms.rows) != 2 || ms.state.LastError != "sequence_jump" {
-		t.Fatalf("a poisoned sequence must change nothing: %+v rows=%d", ms.state, len(ms.rows))
+	low := feedBytes(5000, item("a", TierInfo))
+	if _, err := VerifyFeed(in(low, sign(low, n), 0)); err != nil {
+		t.Fatalf("a fresh install must accept a feed far past the cap: %v", err)
+	}
+	if _, err := VerifyFeed(in(low, sign(low, n), 10)); !errors.Is(err, ErrSequenceJump) {
+		t.Fatalf("a low-only jump from a stored counter must be rejected: %v", err)
+	}
+	sec := feedBytes(5000, item("adv", TierAdvisory))
+	if _, err := VerifyFeed(in(sec, sign(sec, n, s1), 10)); err != nil {
+		t.Fatalf("a security-signed feed is trusted and has no jump cap: %v", err)
 	}
 }

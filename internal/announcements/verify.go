@@ -228,7 +228,9 @@ func checkFeedWindow(feed Feed, in VerifyInput, secSigned bool) error {
 		return ErrReplay
 	case feed.Sequence == last:
 		return ErrUnchanged
-	case in.MaxSequenceJump > 0 && feed.Sequence-last > in.MaxSequenceJump:
+	// The cap guards the low counter only: a security-signed feed is trusted and a
+	// zero counter is a first accept, so neither can be locked out by a high sequence.
+	case !secSigned && last > 0 && in.MaxSequenceJump > 0 && feed.Sequence-last > in.MaxSequenceJump:
 		return ErrSequenceJump
 	case !feed.ExpiresAt.After(in.Now.Add(-in.Limits.ClockSkew)):
 		return ErrFeedExpired

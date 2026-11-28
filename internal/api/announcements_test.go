@@ -18,7 +18,7 @@ func seedAnnouncement(t *testing.T, db *store.DB, rows ...store.AnnouncementRow)
 	t.Helper()
 	now := time.Now().UTC()
 	st := store.AnnouncementFeedState{
-		LastSequence: 1, VerifiedAt: store.FormatAuditTime(now), FetchedAt: store.FormatAuditTime(now),
+		LastSequence: 1, SecuritySequence: 1, SecuritySigned: true, VerifiedAt: store.FormatAuditTime(now), FetchedAt: store.FormatAuditTime(now),
 		ExpiresAt: store.FormatAuditTime(now.Add(24 * time.Hour)),
 	}
 	if err := db.SaveAnnouncementFeed(context.Background(), st, rows, nil); err != nil {

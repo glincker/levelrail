@@ -72,14 +72,17 @@ type announcementView struct {
 }
 
 type announcementStatus struct {
-	Mode             string `json:"mode"`
-	Sequence         int64  `json:"sequence"`
-	FetchedAt        string `json:"fetched_at"`
-	VerifiedAt       string `json:"verified_at"`
-	LastError        string `json:"last_error"`
-	Stale            bool   `json:"stale"`
-	TrustConfigured  bool   `json:"trust_configured"`
-	AnnouncementsURL string `json:"source_url"`
+	Mode       string `json:"mode"`
+	Sequence   int64  `json:"sequence"`
+	FetchedAt  string `json:"fetched_at"`
+	VerifiedAt string `json:"verified_at"`
+	LastError  string `json:"last_error"`
+	Stale      bool   `json:"stale"`
+	// SecurityVerifiedAt and LowTierStale are additive: Stale follows the security feed.
+	SecurityVerifiedAt string `json:"security_verified_at"`
+	LowTierStale       bool   `json:"low_tier_stale"`
+	TrustConfigured    bool   `json:"trust_configured"`
+	AnnouncementsURL   string `json:"source_url"`
 }
 
 type announcementsResponse struct {
@@ -113,7 +116,9 @@ func (rt *Router) announcementViews(r *http.Request, abilities []string, now tim
 	status.TrustConfigured = len(keys) > 0
 	if fs, err := st.GetAnnouncementFeedState(ctx); err == nil {
 		status.Sequence, status.FetchedAt, status.VerifiedAt, status.LastError = fs.LastSequence, fs.FetchedAt, fs.VerifiedAt, announcements.SafeErrorCode(fs.LastError)
-		status.Stale = fs.ExpiresAt != "" && parseStoreTime(fs.ExpiresAt).Before(now)
+		status.SecurityVerifiedAt = fs.SecurityVerifiedAt
+		status.LowTierStale = fs.ExpiresAt != "" && parseStoreTime(fs.ExpiresAt).Before(now)
+		status.Stale = fs.SecurityExpiresAt != "" && parseStoreTime(fs.SecurityExpiresAt).Before(now)
 	}
 	rows, err := st.ListAnnouncements(ctx)
 	if err != nil || mode == announcements.ModeOff {
