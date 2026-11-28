@@ -27,6 +27,8 @@ const (
 	FallbackControlPlaneBlocked FallbackKind = "control_plane_blocked"
 	// FallbackDriverMissing is a build whose driver no usable runner offers.
 	FallbackDriverMissing FallbackKind = "driver_missing"
+	// FallbackNotGoModule is a build the ko driver refused because the app is not a Go module or ships a Dockerfile.
+	FallbackNotGoModule FallbackKind = "not_go_module"
 )
 
 // wantsRunner reports whether a new runner could have taken the build.

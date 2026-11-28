@@ -23,6 +23,7 @@ import (
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/build/buildahdriver"
+	"github.com/glincker/levelrail/internal/build/kodriver"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/gpu"
@@ -180,6 +181,9 @@ func loadBuildRunner(ctx context.Context, logger *slog.Logger, guardHost string)
 	if bah := loadBuildahRunner(ctx, logger); bah != nil {
 		runners[buildahdriver.Name] = bah
 	}
+	if ko := loadKoRunner(ctx, logger); ko != nil {
+		runners[kodriver.Name] = ko
+	}
 	closeAll := func() error {
 		var first error
 		for _, c := range closers {
@@ -203,6 +207,16 @@ func loadBuildahRunner(ctx context.Context, logger *slog.Logger) agent.BuildRunn
 	d, err := buildahdriver.New(ctx, buildahdriver.Config{})
 	if err != nil {
 		logger.Info("buildah not offered as a build driver", slog.String("reason", err.Error()))
+		return nil
+	}
+	return d
+}
+
+// loadKoRunner offers ko only when the binary and a Go toolchain pass the version gate.
+func loadKoRunner(ctx context.Context, logger *slog.Logger) agent.BuildRunner {
+	d, err := kodriver.New(ctx, kodriver.Config{})
+	if err != nil {
+		logger.Info("ko not offered as a build driver", slog.String("reason", err.Error()))
 		return nil
 	}
 	return d

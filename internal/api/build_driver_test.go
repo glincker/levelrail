@@ -17,7 +17,7 @@ func TestBuildDriverSettingDefaultsToBuildKit(t *testing.T) {
 		if d.Default != build.DriverBuildKit {
 			t.Fatalf("default %q, want %q", d.Default, build.DriverBuildKit)
 		}
-		if !slices.Equal(d.AllowedStrings, []string{build.DriverBuildKit, BuildDriverBuildah}) {
+		if !slices.Equal(d.AllowedStrings, []string{build.DriverBuildKit, BuildDriverBuildah, BuildDriverKo}) {
 			t.Fatalf("allowed values %v", d.AllowedStrings)
 		}
 		if d.Apply != runtimesettings.ApplyRestart {

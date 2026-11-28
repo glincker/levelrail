@@ -168,7 +168,30 @@ func (r *Router) Build(ctx context.Context, req Request, progress func(ProgressE
 		return nil, err
 	}
 	remoteReq.Driver = r.wireDriver()
+	remoteReq.Platform = r.nodePlatform(ctx, nodeID)
 	return r.dispatchWith(ctx, nodeID, remoteReq, progress)
+}
+
+// nodePlatform is the container platform the chosen node builds for, empty when the node or its arch is unknown.
+func (r *Router) nodePlatform(ctx context.Context, nodeID string) string {
+	if r.nodes == nil {
+		return ""
+	}
+	nodes, err := r.nodes(ctx)
+	if err != nil {
+		return ""
+	}
+	return platformForNode(nodes, nodeID)
+}
+
+// platformForNode maps a node id to the platform its images target; a Mac node builds for the Linux VM of its CPU.
+func platformForNode(nodes []NodeInfo, id string) string {
+	for _, n := range nodes {
+		if n.ID == id && n.Arch != "" {
+			return ContainerPlatform(n.Arch)
+		}
+	}
+	return ""
 }
 
 // BuildRailpack implements internal/deploy.ImageBuilder.
