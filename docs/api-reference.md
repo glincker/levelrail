@@ -2679,7 +2679,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/announcements/{id}/snooze | Session | handleAnnouncementSnooze |
 | POST | /api/v1/tokens/bulk-revoke | Session | handleBulkRevokeTokens |
 | POST | /api/v1/tokens/prune | AbilityRoot | handlePruneTokens |
-| GET | /api/v1/builds/runners/elastic/preview | AbilityRead | handleElasticRunnersPreview |
+| GET | /api/v1/builds/runners/elastic/preview | AbilityRoot | handleElasticRunnersPreview |
 | POST | /mcp | Public |  |
 
 ## See also

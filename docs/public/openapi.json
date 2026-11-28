@@ -67027,7 +67027,7 @@
     },
     "/api/v1/builds/runners/elastic/preview": {
       "get": {
-        "description": "A dry run plan only: it reads settings and facts and never creates or destroys a runner.\n\nRequires the `read` ability.",
+        "description": "A dry run plan only: it reads settings and facts and never creates or destroys a runner.\n\nRequires the `root` ability.",
         "operationId": "handleElasticRunnersPreview",
         "responses": {
           "200": {
@@ -67082,7 +67082,7 @@
         "security": [
           {
             "bearerAuth": [
-              "read"
+              "root"
             ]
           }
         ],
@@ -67090,7 +67090,7 @@
         "tags": [
           "Other"
         ],
-        "x-required-ability": "read"
+        "x-required-ability": "root"
       }
     },
     "/api/v1/builds/{id}": {
