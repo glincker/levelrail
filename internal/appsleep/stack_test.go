@@ -128,3 +128,27 @@ func stackOn(t *testing.T) {
 	SetStackSource(func(context.Context) bool { return true })
 	t.Cleanup(func() { SetStackSource(nil) })
 }
+
+func TestStackSnapshotNamesTheMemberKeepingItAwake(t *testing.T) {
+	stackOn(t)
+	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	old := now.Add(-2 * time.Hour)
+	apps, sleep := newStackApps(), stackSleepRows(old, false)
+	s := &Scheduler{Sleep: sleep, Apps: apps, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }, ObservedFrom: old,
+		Traffic: fakeTraffic{last: map[string]time.Time{"service:shop-api": now.Add(-time.Minute)}}}
+	if err := s.Tick(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	checked := 0
+	for n := range sleep.rows {
+		if snap, ok := s.Snapshot(n); ok {
+			checked++
+			if snap.HeldBy != "shop-api: real request" {
+				t.Errorf("%s held by %q, want shop-api: real request", n, snap.HeldBy)
+			}
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no snapshot recorded")
+	}
+}

@@ -152,8 +152,11 @@ func (s *Scheduler) stackPlan(ctx context.Context, settings []store.AppSleep) (m
 // stackSignals merges the evidence of every member: any recent request,
 // network moment, connection or running operation on one keeps all awake. It
 // reports false when a member cannot be read or any opted-in member is blocked.
-func (s *Scheduler) stackSignals(ctx context.Context, members []string, rows map[string]store.AppSleep, lead store.AppSleep, latest, net map[string]time.Time, ops map[string]bool, now time.Time, fleet *Fleet) (Signals, time.Time, bool) {
+// The string names the member and signal that kept the stack awake, "" when none.
+func (s *Scheduler) stackSignals(ctx context.Context, members []string, rows map[string]store.AppSleep, lead store.AppSleep, latest, net map[string]time.Time, ops map[string]bool, now time.Time, fleet *Fleet) (Signals, time.Time, string, bool) {
 	var sig Signals
+	var held string
+	var heldAt time.Time
 	since := lead.Since
 	for _, m := range members {
 		row, opted := rows[m]
@@ -164,18 +167,24 @@ func (s *Scheduler) stackSignals(ctx context.Context, members []string, rows map
 		}
 		svc, err := s.Apps.GetDesiredService(ctx, m)
 		if err != nil {
-			return sig, since, false
+			return sig, since, "", false
 		}
 		if opted {
 			facts := Facts{App: m, PinnedPorts: PinnedPorts(svc), PortWakeEnabled: row.PortWake}
 			if fleet != nil {
 				facts = fleet.Facts(svc, row, s.PortWake)
 			}
-			if len(Evaluate(facts).Blockers) > 0 {
-				return sig, since, false
+			if bl := Evaluate(facts).Blockers; len(bl) > 0 {
+				return sig, since, m + ": blocked by " + bl[0].Code, false
 			}
 		}
 		ms := s.signals(ctx, svc, row, latest[resourceID(m)], now, net[m])
+		if t, kind := newest(ms); t.After(heldAt) {
+			held, heldAt = m+": "+kind, t
+		}
+		if ms.OpenConnections > 0 || ops[m] {
+			held = m + ": connections or operation in flight"
+		}
 		if ms.LastRequest.After(sig.LastRequest) {
 			sig.LastRequest = ms.LastRequest
 		}
@@ -185,5 +194,13 @@ func (s *Scheduler) stackSignals(ctx context.Context, members []string, rows map
 		sig.OpenConnections += ms.OpenConnections
 		sig.OperationInFlight = sig.OperationInFlight || ops[m]
 	}
-	return sig, since, true
+	return sig, since, held, true
+}
+
+// newest picks the later of the real request and network moments and names it.
+func newest(sig Signals) (time.Time, string) {
+	if sig.LastNetwork.After(sig.LastRequest) {
+		return sig.LastNetwork, "network above floor"
+	}
+	return sig.LastRequest, "real request"
 }

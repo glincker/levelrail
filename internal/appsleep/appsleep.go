@@ -99,6 +99,7 @@ type appTrack struct {
 	connections int
 	decision    Decision
 	decided     bool
+	heldBy      string
 }
 
 // Snapshot is the latest activity picture of one app.
@@ -107,6 +108,8 @@ type Snapshot struct {
 	LastNetwork     time.Time
 	OpenConnections int
 	Decision        Decision
+	// HeldBy names the stack member and signal that kept the stack awake.
+	HeldBy string
 }
 
 // Snapshot returns what the last tick saw for name.
@@ -117,7 +120,7 @@ func (s *Scheduler) Snapshot(name string) (Snapshot, bool) {
 	if t == nil || !t.decided {
 		return Snapshot{}, false
 	}
-	return Snapshot{LastRequest: t.lastReal, LastNetwork: t.lastNet, OpenConnections: t.connections, Decision: t.decision}, true
+	return Snapshot{LastRequest: t.lastReal, LastNetwork: t.lastNet, OpenConnections: t.connections, Decision: t.decision, HeldBy: t.heldBy}, true
 }
 
 func (s *Scheduler) now() time.Time {
@@ -247,6 +250,7 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		}
 		since := a.Since
 		var sig Signals
+		var held string
 		if members := stacks[a.ServiceName]; len(members) > 1 {
 			// One idle clock per stack: the first opted-in member decides for all.
 			key := strings.Join(members, ",")
@@ -255,7 +259,9 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			}
 			led[key] = true
 			var ok bool
-			if sig, since, ok = s.stackSignals(ctx, members, rows, a, latest, net, ops, now, fleet); !ok {
+			if sig, since, held, ok = s.stackSignals(ctx, members, rows, a, latest, net, ops, now, fleet); !ok {
+				s.Logger.Debug("appsleep: stack cannot sleep", slog.String("app", a.ServiceName), slog.String("held_by", held))
+				s.holdBy(a.ServiceName, held)
 				continue
 			}
 		} else {
@@ -264,7 +270,11 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		}
 		d := Decide(DecideInput{Now: now, IdleMinutes: a.IdleMinutes, Since: since, ObservedFrom: observed, Cooldown: cfg.WakeCooldown, Signals: sig})
 		s.record(a.ServiceName, sig, d)
+		s.holdBy(a.ServiceName, held)
 		if !d.Sleep {
+			if held != "" {
+				s.Logger.Debug("appsleep: stack kept awake", slog.String("app", a.ServiceName), slog.String("held_by", held), slog.String("reason", d.Reason))
+			}
 			continue
 		}
 		if err := s.sleep(ctx, a.ServiceName, a.IdleMinutes, now); err != nil {
@@ -288,6 +298,13 @@ func (s *Scheduler) retained(ctx context.Context, name string) bool {
 	}
 	_, is, err := r.DeployURLApp(ctx, name)
 	return err == nil && is
+}
+
+// holdBy remembers which stack member's signal last kept name awake.
+func (s *Scheduler) holdBy(name, held string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.track(name).heldBy = held
 }
 
 func (s *Scheduler) record(name string, sig Signals, d Decision) {
