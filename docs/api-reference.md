@@ -2680,6 +2680,8 @@ Routes that do not fit an existing group.
 | POST | /api/v1/tokens/bulk-revoke | Session | handleBulkRevokeTokens |
 | POST | /api/v1/tokens/prune | AbilityRoot | handlePruneTokens |
 | GET | /api/v1/builds/runners/elastic/preview | AbilityRoot | handleElasticRunnersPreview |
+| GET | /api/v1/builds/placement | AbilityRoot | handleGetBuildPlacement |
+| PUT | /api/v1/builds/placement | AbilityRoot | handleSetBuildPlacement |
 | POST | /mcp | Public |  |
 
 ## See also

@@ -104,6 +104,8 @@ func buildExplainTable() map[string]Explanation {
 			"Open the named database's monitoring page, or its backup settings for a missing backup, then press Re-check.", "", KindManual),
 		ex("personal_builder_owner", "A personal builder has no owner label.", "Under the default scope it receives no builds, so they run elsewhere.",
 			"Add the builder.owner node label with a user id, or set build.personal_builder_scope to all in Settings.", "", KindManual),
+		ex("build_placement", "The build placement refuses builds or names a node that no longer exists.", "With the control plane set to never build and no build node online, deploys fail at the build step.",
+			"Bring a build node online, set build.control_plane_policy to last_resort, or fix the order with levelrail-cli builds placement set.", "", KindManual),
 		ex("build_queue", "The build queue has been paused or draining for a long time.", "New builds and webhook deploys wait in the queue until someone resumes it.",
 			"Open Deployments and press Resume, or run levelrail-cli builds resume.", "", KindManual),
 		ex("build_cache_budget", "The builder cache is over its size budget.", "The disk fills with old build layers until another build prunes them.",

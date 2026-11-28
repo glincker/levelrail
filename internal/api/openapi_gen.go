@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2449 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2451 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1273,6 +1273,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/builds/cache/quota", Ability: "AbilityRead", Group: "Other", Handler: "handleBuildCacheQuota", Description: "The report filters reclaims to the caller's apps; budgets change through runtime settings."},
 	{Method: "GET", Path: "/api/v1/builds/farm", Ability: "AbilityRead", Group: "Other", Handler: "handleBuildFarmSummary", Description: ""},
 	{Method: "POST", Path: "/api/v1/builds/kill-all", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleKillAllBuilds", Description: ""},
+	{Method: "GET", Path: "/api/v1/builds/placement", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetBuildPlacement", Description: "Placement lists fleet nodes and decides which machine builds every app, so root only."},
+	{Method: "PUT", Path: "/api/v1/builds/placement", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetBuildPlacement", Description: ""},
 	{Method: "GET", Path: "/api/v1/builds/queue", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBuildQueue", Description: ""},
 	{Method: "POST", Path: "/api/v1/builds/queue/drain", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleBuildQueueDrain", Description: ""},
 	{Method: "POST", Path: "/api/v1/builds/queue/pause", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleBuildQueuePause", Description: "Holding or killing builds stops every app's deploys, so write-sensitive; kill-all also needs step-up."},
