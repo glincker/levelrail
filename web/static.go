@@ -71,22 +71,59 @@ func (s *staticFiles) gzipped(name string) (gzBody, bool) {
 	return b, true
 }
 
+// unpacked rebuilds the raw bytes of a file the release embed step packed
+// away (only name.gz is embedded, no brotli decoder ships), for clients that
+// accept no encoding. Only the ETag is cached, not the body, to bound memory.
+func (s *staticFiles) unpacked(name string) ([]byte, string, error) {
+	f, err := s.dist.Open(name + ".gz")
+	if err != nil {
+		return nil, "", err
+	}
+	defer func() { _ = f.Close() }()
+	zr, err := gzip.NewReader(f)
+	if err != nil {
+		return nil, "", err
+	}
+	data, err := io.ReadAll(zr)
+	if err != nil {
+		return nil, "", err
+	}
+	key := "raw:" + name
+	if v, ok := s.etags.Load(key); ok {
+		return data, v.(string), nil
+	}
+	etag := bodyETag(data)
+	s.etags.Store(key, etag)
+	return data, etag, nil
+}
+
+// readFile reads a dist file, falling back to the packed .gz sibling.
+func (s *staticFiles) readFile(name string) ([]byte, error) {
+	if s.isFile(name) {
+		return fs.ReadFile(s.dist, name)
+	}
+	data, _, err := s.unpacked(name)
+	return data, err
+}
+
 func (s *staticFiles) isFile(name string) bool {
 	info, err := fs.Stat(s.dist, name)
 	return err == nil && !info.IsDir()
 }
 
 // exists reports whether name is a servable file; precompressed siblings
-// are internal variants, not routable URLs.
+// are internal variants, not routable URLs. A file packed by the embed step
+// (raw removed, only .br/.gz left) still exists under its original name.
 func (s *staticFiles) exists(name string) bool {
-	if !s.isFile(name) {
-		return false
-	}
 	ext := path.Ext(name)
 	if ext == ".br" || ext == ".gz" {
-		return !s.isFile(strings.TrimSuffix(name, ext))
+		base := strings.TrimSuffix(name, ext)
+		return s.isFile(name) && !s.isFile(base) && !compressibleExt[strings.ToLower(path.Ext(base))]
 	}
-	return true
+	if s.isFile(name) {
+		return true
+	}
+	return compressibleExt[strings.ToLower(ext)] && (s.isFile(name+".gz") || s.isFile(name+".br"))
 }
 
 func acceptedEncodings(header string) map[string]bool {
@@ -113,6 +150,8 @@ func (s *staticFiles) serve(w http.ResponseWriter, r *http.Request, name string)
 	ext := strings.ToLower(path.Ext(name))
 	file, enc := name, ""
 	var gzb *gzBody
+	var plain []byte
+	var plainETag string
 	if compressibleExt[ext] {
 		h.Add("Vary", "Accept-Encoding")
 		accepted := acceptedEncodings(r.Header.Get("Accept-Encoding"))
@@ -127,6 +166,27 @@ func (s *staticFiles) serve(w http.ResponseWriter, r *http.Request, name string)
 				gzb, enc = &b, "gzip"
 			}
 		}
+		if enc == "" && !s.isFile(name) {
+			data, etag, err := s.unpacked(name)
+			if err != nil {
+				http.Error(w, "asset unavailable", http.StatusNotAcceptable)
+				return
+			}
+			plain, plainETag = data, etag
+		}
+	}
+	if plain != nil {
+		if typ := mime.TypeByExtension(ext); typ != "" {
+			h.Set("Content-Type", typ)
+		}
+		h.Set("ETag", plainETag)
+		if strings.HasPrefix(name, assetsPrefix) && hashedAsset.MatchString(name) {
+			h.Set("Cache-Control", cacheImmutable)
+		} else {
+			h.Set("Cache-Control", cacheRevalidate)
+		}
+		http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(plain))
+		return
 	}
 	if gzb != nil {
 		if typ := mime.TypeByExtension(ext); typ != "" {
