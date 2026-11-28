@@ -322,6 +322,11 @@ type Controller struct {
 	dependsOnMu         sync.Mutex
 	dependsOnSince      map[string]dependencyWait // first pass a service waited on a dependency
 	volumeWrites        volumeWriteMemo           // last volume write check per container, see probeVolumeWrites
+	replicaIndexes      replicaIndexFilter        // zero value runs every replica, see WithReplicaIndexes
+	keptIdx             []int                     // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
+	spreadTargets       []string                  // this pass's targets, for FinishSpread
+	spreadDesired       *store.DesiredService     // this pass's desired state, for FinishSpread
+	hookPending         bool                      // a deferred post-deploy hook waits for FinishSpread
 }
 
 // Option configures optional Controller behavior.
@@ -692,6 +697,11 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return unknownResult(ReasonMaintenanceHold), nil
 	}
 
+	c.keptIdx, c.spreadTargets, c.spreadDesired, c.hookPending = nil, nil, nil, false
+	if c.replicaIndexes.set && len(c.replicaIndexes.indexes) == 0 {
+		return c.cleanSpreadNode(ctx)
+	}
+
 	desired = c.withPolicyCaps(ctx, c.withIncarnation(ctx, desired))
 
 	// Suspended is an operator-requested stop (DesiredService.Suspended's
@@ -761,9 +771,17 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		strategy = store.DefaultDeployStrategy
 	}
 
-	targets := make([]string, replicas)
-	for i := range targets {
-		targets[i] = replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i)
+	targets := c.replicaIndexes.targets(replicas, func(i int) string {
+		return replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i)
+	})
+	c.spreadTargets, c.spreadDesired = targets, desired
+	c.keptIdx = append(c.keptIdx, c.replicaIndexes.keep...)
+	if c.replicaIndexes.set && len(targets) == 0 {
+		// The plan shrank between the wrapper's read and ours: nothing to run, only retire.
+		if err := c.retireStale(ctx, nil, desired, false); err != nil {
+			return notReady("SpreadCleanupFailed", err), fmt.Errorf("application/%s: spread cleanup: %w", c.serviceName, err)
+		}
+		return ready("SpreadCleaned"), nil
 	}
 
 	c.servingImageID = ""
@@ -947,8 +965,12 @@ func (c *Controller) reconcileRecreate(ctx context.Context, targets []string, de
 // this pass) and returns the final Ready condition, the shared tail
 // every strategy's reconcile* method ends with.
 func (c *Controller) finishReconcile(ctx context.Context, targets []string, desired *store.DesiredService, justDeployed bool) (reconcile.Result, error) {
+	// Only the node holding replica 0 speaks for the cutover; the others would repeat it unproven.
+	primary := c.replicaIndexes.holdsPrimary()
 	if !justDeployed {
-		c.recordAdoptedCutover(ctx, targets[0], desired)
+		if primary {
+			c.recordAdoptedCutover(ctx, targets[0], desired)
+		}
 		if desired.RunsToCompletion() {
 			return ready(ReasonCompleted), nil
 		}
@@ -959,8 +981,10 @@ func (c *Controller) finishReconcile(ctx context.Context, targets []string, desi
 	// liveness history belongs to an instance that no longer exists.
 	c.liveness.resetAll(c.serviceName, targets, time.Now())
 	c.restartBackoff.retain(c.serviceName, targets)
-	c.recordGate(ctx, desired, targets[0], deploysafety.PhaseCutover, deploysafety.StatusPassed, "",
-		fmt.Sprintf("traffic moved to %d ready replica(s)", len(targets)))
+	if primary {
+		c.recordGate(ctx, desired, targets[0], deploysafety.PhaseCutover, deploysafety.StatusPassed, "",
+			fmt.Sprintf("traffic moved to %d ready replica(s)", len(targets)))
+	}
 	c.pinServing(ctx, desired)
 
 	// Runs once per deploy (this codebase's own DeployRecorder below
@@ -974,7 +998,10 @@ func (c *Controller) finishReconcile(ctx context.Context, targets []string, desi
 	// pre-deploy hook failure (ensureReplicaRunning's own rollback), a
 	// post-deploy hook failure never undoes a cutover that already
 	// succeeded: see runPostDeployHookIfConfigured's own doc comment.
-	if err := c.runPostDeployHookIfConfigured(ctx, targets, desired); err != nil {
+	if c.replicaIndexes.set {
+		// A spread runs the hook after the wrapper commits, once every node is proven.
+		c.hookPending = true
+	} else if err := c.runPostDeployHookIfConfigured(ctx, targets, desired); err != nil {
 		return reconcile.Result{Conditions: []reconcile.Condition{{
 			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionTrue,
 			Reason: "PostDeployHookFailed", Message: err.Error(),
@@ -1021,6 +1048,7 @@ type replicaOutcome struct {
 // the old container still serving in its place) purely because Docker
 // reports it Running.
 func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, index int, desired *store.DesiredService) (replicaOutcome, error) {
+	index = c.replicaIndexes.original(index)
 	state, err := c.inspectByName(ctx, target)
 	if err != nil {
 		return replicaOutcome{reason: "InspectFailed"}, fmt.Errorf("inspect %q: %w", target, err)
@@ -2375,7 +2403,7 @@ func (c *Controller) runPreDeployHook(ctx context.Context, containerID string, d
 // hookRuns for GET /api/v1/apps/{name}/hook-runs, it just never undoes a
 // cutover that already succeeded.
 func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets []string, desired *store.DesiredService) error {
-	if desired.Hooks == nil || desired.Hooks.PostDeploy == "" {
+	if desired.Hooks == nil || desired.Hooks.PostDeploy == "" || !c.replicaIndexes.holdsPrimary() {
 		return nil
 	}
 	primary := targets[0]
@@ -2788,12 +2816,27 @@ func (c *Controller) filterStale(all []docker.ContainerState, keep []string) []d
 
 	var stale []docker.ContainerState
 	for _, cs := range all {
-		if keepSet[cs.Name] || !ownsContainer(c.serviceName, cs.Name) || !c.ownsInstance(cs) {
+		if keepSet[cs.Name] || c.keptByIndex(cs.Name) || !ownsContainer(c.serviceName, cs.Name) || !c.ownsInstance(cs) {
 			continue
 		}
 		stale = append(stale, cs)
 	}
 	return stale
+}
+
+// keptByIndex reports whether name is a replica a spread still owes its old node until the commit,
+// whichever release produced it.
+func (c *Controller) keptByIndex(name string) bool {
+	if len(c.keptIdx) == 0 || !ownsContainer(c.serviceName, name) {
+		return false
+	}
+	idx := 0
+	if i := strings.LastIndex(name, "-r"); i > len(c.serviceName) {
+		if n, err := strconv.Atoi(name[i+2:]); err == nil {
+			idx = n
+		}
+	}
+	return slices.Contains(c.keptIdx, idx)
 }
 
 // ownsInstance reports whether cs was created by this same control-plane

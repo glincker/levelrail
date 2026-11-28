@@ -153,7 +153,13 @@ export function DeployRunActions({
       <Tip
         shortcut="Shift+R"
         reason={
-          finished ? t('runActions.redeployWhy') : t('runActions.redeployOff')
+          finished
+            ? t(
+                attempt.status === 'failed'
+                  ? 'runActions.retryWhy'
+                  : 'runActions.redeployWhy',
+              )
+            : t('runActions.redeployOff')
         }
       >
         <Button

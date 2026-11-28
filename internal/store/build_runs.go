@@ -84,6 +84,17 @@ func (db *DB) ListBuildAttempts(ctx context.Context, limit int) ([]DeployAttempt
 		DeployAttemptSourceImage, DeployAttemptSourceCompose, limit)
 }
 
+// GetBuildAttempt returns one source-built deploy attempt by id with a single
+// primary key lookup, or nil when it is absent or built nothing from source.
+func (db *DB) GetBuildAttempt(ctx context.Context, id string) (*DeployAttempt, error) {
+	got, err := db.queryDeployAttempts(ctx, "build", `id = ? AND source NOT IN (?, ?) LIMIT 1`,
+		id, DeployAttemptSourceImage, DeployAttemptSourceCompose)
+	if err != nil || len(got) == 0 {
+		return nil, err
+	}
+	return &got[0], nil
+}
+
 // ListBuildAttemptsPage is ListBuildAttempts resuming strictly after cursor (a
 // keyset position from EncodeDeploymentCursor, "" for the first page).
 func (db *DB) ListBuildAttemptsPage(ctx context.Context, limit int, cursor string) ([]DeployAttempt, error) {

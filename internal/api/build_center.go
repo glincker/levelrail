@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"sort"
 	"time"
 
@@ -296,6 +297,46 @@ type buildPager interface {
 	ListAllBuildRunsBefore(ctx context.Context, limit int, before string) ([]store.BuildRun, error)
 }
 
+// buildGetter is the optional direct lookup by id, so a build older than the
+// newest page still resolves.
+type buildGetter interface {
+	GetBuildAttempt(ctx context.Context, id string) (*store.DeployAttempt, error)
+}
+
+// buildCenterOne resolves one build by id. found is false when the id is
+// unknown or the caller may not read its app, so both look the same.
+func (rt *Router) buildCenterOne(r *http.Request, id string) (row buildRow, found bool, err error) {
+	g, ok := rt.buildPerf.(buildGetter)
+	if !ok {
+		return buildRow{}, false, errNoBuildGetter
+	}
+	a, err := g.GetBuildAttempt(r.Context(), id)
+	if err != nil || a == nil {
+		return buildRow{}, false, err
+	}
+	visible, err := rt.visibleAppNames(r)
+	if err != nil {
+		return buildRow{}, false, err
+	}
+	if visible != nil && !slices.Contains(visible, a.ServiceName) {
+		return buildRow{}, false, nil
+	}
+	var runs []store.BuildRun
+	if pager, ok := rt.buildPerf.(buildPager); ok {
+		runs, err = pager.ListAllBuildRunsBefore(r.Context(), buildCenterMaxLimit, a.StartedAt.Add(buildRunMatchSlack).UTC().Format(time.RFC3339Nano))
+	} else {
+		runs, err = rt.buildPerf.ListAllBuildRuns(r.Context(), buildCenterMaxLimit)
+	}
+	if err != nil {
+		return buildRow{}, false, err
+	}
+	rows := assembleBuildRows([]store.DeployAttempt{*a}, runs, rt.bloatPolicy(r.Context()))
+	rt.nameGrownLayers(r.Context(), rows)
+	return rows[0], true, nil
+}
+
+var errNoBuildGetter = errors.New("build store has no direct lookup")
+
 func (rt *Router) buildCenterRows(r *http.Request, limit int) ([]buildRow, error) {
 	rows, _, err := rt.buildCenterPage(r, limit, "")
 	return rows, err
@@ -418,21 +459,32 @@ func (rt *Router) handleGetBuild(w http.ResponseWriter, r *http.Request) {
 	if !rt.buildCenterReady(w) {
 		return
 	}
-	rows, err := rt.buildCenterRows(r, buildCenterMaxLimit)
-	if err != nil {
+	id := r.PathValue("id")
+	row, found, err := rt.buildCenterOne(r, id)
+	if errors.Is(err, errNoBuildGetter) {
+		rows, serr := rt.buildCenterRows(r, buildCenterMaxLimit)
+		if serr != nil {
+			rt.internalError(w, "api: get build failed", serr)
+			return
+		}
+		for _, cand := range rows {
+			if cand.ID == id {
+				row, found, err = cand, true, nil
+				break
+			}
+		}
+	}
+	if err != nil && !errors.Is(err, errNoBuildGetter) {
 		rt.internalError(w, "api: get build failed", err)
 		return
 	}
-	id := r.PathValue("id")
-	for _, row := range rows {
-		if row.ID == id {
-			one := []buildRow{row}
-			rt.nameBuildRunners(r.Context(), one)
-			writeJSON(w, http.StatusOK, one[0])
-			return
-		}
+	if !found {
+		writeError(w, http.StatusNotFound, "build not found")
+		return
 	}
-	writeError(w, http.StatusNotFound, "build not found")
+	one := []buildRow{row}
+	rt.nameBuildRunners(r.Context(), one)
+	writeJSON(w, http.StatusOK, one[0])
 }
 
 // handleCancelBuild handles POST /api/v1/apps/{name}/builds/{id}/cancel by

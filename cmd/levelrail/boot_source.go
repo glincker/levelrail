@@ -107,6 +107,8 @@ type dynamicSourceDeps struct {
 	dns01AllHosts func(context.Context) bool
 	// fallbackCerts reads the live ingress.fallback_certs mode.
 	fallbackCerts func(context.Context) string
+	// issueWildcardDNS reads the live ingress.issue_for_wildcard_dns_hosts setting.
+	issueWildcardDNS func(context.Context) bool
 	// deployWindows reads the live drain, stable, watch and hold timings.
 	deployWindows func(context.Context) deploysafety.Windows
 	// restartPolicy reads the live container restart policy setting.
@@ -120,6 +122,8 @@ type dynamicSourceDeps struct {
 	dockerAPI application.DockerAPISockets
 	// dependsOnTimeout reads the live compose depends_on wait limit.
 	dependsOnTimeout func(context.Context) time.Duration
+	// spreadPlan picks replica nodes for apps under placement.replica_spread; nil keeps every replica home.
+	spreadPlan spreadPlanner
 }
 
 func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
@@ -219,7 +223,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
-		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithFallbackCerts(deps.fallbackCerts))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
 			controllers = append(controllers, proxyroutesreconcile.New(deps.proxySyncer))
@@ -445,6 +449,17 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 			deps.logger.Warn("skipping service for this reconcile pass: node transport unavailable",
 				slog.String("service", svc.Name), slog.String("node_id", svc.NodeID), slog.String("error", err.Error()))
 			controllers = append(controllers, nodeOfflineControllerFor(ctx, deps, svc))
+			continue
+		}
+		if spreadWanted(ctx, deps, svc) {
+			plan := deps.spreadPlan
+			if plan == nil {
+				plan = func(context.Context, *store.DesiredService) ([]string, string) { return nil, "" }
+			}
+			controllers = append(controllers, spreadControllerFor(ctx, deps, svc, appOpts, snap, plan))
+			if !svc.Suspended {
+				spreadPrefetch(deps, svc, targets, svcRuntime, nodeID)
+			}
 			continue
 		}
 		svcOpts := append(appOpts[:len(appOpts):len(appOpts)], application.WithPassSnapshot(snap, nodeID), application.WithImageIDCache(deps.imageIDs, nodeID), application.WithNodeRecovering(nodeRecentlyRecovered(ctx, deps, svc.NodeID)))

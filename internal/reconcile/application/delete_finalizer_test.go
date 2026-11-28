@@ -288,3 +288,76 @@ func TestDeleteFinalizer_RecreatedAppSameImageRecreatesOldContainer(t *testing.T
 		t.Errorf("second life: createCalls=%d env=%v, want a fresh container with the new env", rt.createCalls, rt.lastCreateEnv)
 	}
 }
+
+func TestDeleteFinalizer_RemovedReplicaNodeIsDroppedFromList(t *testing.T) {
+	ctx := context.Background()
+	db := newFinalizerStore(t)
+	if err := db.SaveNode(ctx, store.Node{ID: "n1", Name: "n1"}); err != nil {
+		t.Fatal(err)
+	}
+	var reached []string
+	rt := newFakeRuntime(0)
+	f := NewDeleteFinalizer(db, func(id string) (docker.Runtime, error) {
+		reached = append(reached, id)
+		return rt, nil
+	}, nil)
+	if err := db.AddPendingTeardown(ctx, "web", "n1,gone"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Reconcile(ctx); err != nil {
+		t.Fatalf("Reconcile() error = %v", err)
+	}
+	if got := pendingNames(t, db); len(got) != 0 {
+		t.Fatalf("tombstones = %v, want cleared", got)
+	}
+	if len(reached) != 1 || reached[0] != "n1" {
+		t.Fatalf("reached nodes = %v, want only n1", reached)
+	}
+}
+
+func TestDeleteFinalizer_RecreatedAppOnSecondListedNodeKeepsContainers(t *testing.T) {
+	ctx := context.Background()
+	db := newFinalizerStore(t)
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "img:v2", Port: 80, NodeID: "n2"}); err != nil {
+		t.Fatal(err)
+	}
+	rt := newFakeRuntime(0)
+	target := ContainerName("web", "img:v2", "")
+	rt.seed(target, true)
+	f := NewDeleteFinalizer(db, func(string) (docker.Runtime, error) { return rt, nil }, nil)
+	if err := db.AddPendingTeardown(ctx, "web", "n1,n2"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Reconcile(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if names := rt.names(); len(names) != 1 || names[0] != target {
+		t.Fatalf("containers = %v, want the recreated one kept on n2 and n1 torn down only", names)
+	}
+}
+
+func TestDeleteFinalizer_TeardownSkipsCurrentHomeAndReplicaNodes(t *testing.T) {
+	ctx := context.Background()
+	db := newFinalizerStore(t)
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Replicas: 2, NodeID: "d"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceReplicaNodes(ctx, "web", []string{"d", "e"}); err != nil {
+		t.Fatal(err)
+	}
+	var reached []string
+	rt := newFakeRuntime(0)
+	f := NewDeleteFinalizer(db, func(id string) (docker.Runtime, error) {
+		reached = append(reached, id)
+		return rt, nil
+	}, nil)
+	if err := f.Begin(ctx, "web", "a,d,e"); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Finalize(ctx, "web", "a,d,e"); err != nil {
+		t.Fatal(err)
+	}
+	if len(reached) != 1 || reached[0] != "a" {
+		t.Fatalf("reached = %v, want only the old home a", reached)
+	}
+}

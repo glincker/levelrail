@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -137,4 +138,32 @@ func TestBuildCenter_ListCancelRetry(t *testing.T) {
 		t.Fatalf("retrier calls = %v", retried)
 	}
 	gb.release <- struct{}{}
+}
+
+func TestGetBuildOlderThanPageLimit(t *testing.T) {
+	rt, db, cookie, _ := newQueueRouter(t)
+	rt.buildPerf = db
+	ctx := context.Background()
+	base := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Millisecond)
+	save := func(id string, at time.Time) {
+		a := store.DeployAttempt{ID: id, ServiceName: "web", Source: store.DeployAttemptSourceGitPush, Status: store.DeployAttemptStatusSucceeded, StartedAt: at}
+		if err := db.SaveDeployAttempt(ctx, a); err != nil {
+			t.Fatal(err)
+		}
+	}
+	save("dep_oldest", base)
+	for i := 1; i <= buildCenterMaxLimit; i++ {
+		save(fmt.Sprintf("dep_new_%d", i), base.Add(time.Duration(i)*time.Second))
+	}
+	rec := serve(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/builds/dep_oldest", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("get old build = %d %s", rec.Code, rec.Body.String())
+	}
+	var row buildRow
+	if err := json.Unmarshal(rec.Body.Bytes(), &row); err != nil || row.ID != "dep_oldest" || row.App != "web" {
+		t.Fatalf("row = %+v, %v", row, err)
+	}
+	if rec := serve(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/builds/nope", "")); rec.Code != http.StatusNotFound {
+		t.Fatalf("unknown build = %d, want 404", rec.Code)
+	}
 }

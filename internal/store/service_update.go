@@ -16,10 +16,37 @@ import (
 // explains why it's deliberately excluded from that method's
 // full-record-replace semantics.
 func (db *DB) UpdateServiceNode(ctx context.Context, name, nodeID string) error {
-	if _, err := db.withServiceFenceBump(ctx, name, true, nodeID); err != nil {
+	if err := db.moveServiceNode(ctx, name, nodeID); err != nil {
 		return err
 	}
 	return db.noteAppChange(ctx, name)
+}
+
+// moveServiceNode sets node_id and bumps the fence in one transaction. A real move clears
+// replica_nodes so the spread controller re-plans from the new home.
+func (db *DB) moveServiceNode(ctx context.Context, name, nodeID string) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: move service %s: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	tok, err := nextFenceEpoch(ctx, tx, fenceScopeService, 0)
+	if err != nil {
+		return err
+	}
+	res, err := tx.ExecContext(ctx, `
+		UPDATE desired_services SET replica_nodes = CASE WHEN node_id IS NOT ? THEN '[]' ELSE replica_nodes END,
+		node_id = ?, fence_token = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`, nodeID, nodeID, tok, name)
+	if err != nil {
+		return fmt.Errorf("store: move service %s: %w", name, err)
+	}
+	if n, rerr := res.RowsAffected(); rerr != nil || n == 0 {
+		return ErrServiceNotFound
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: move service %s: %w", name, err)
+	}
+	return nil
 }
 
 // UpdateServiceProject reassigns svc to projectID, the only writer of
@@ -250,7 +277,8 @@ func (db *DB) UpdateServiceApp(ctx context.Context, name, appID string) error {
 }
 
 // UpdateServiceReplicaNodes records the node of each replica index, or clears
-// the spread when nodes is empty. It leaves the fence token alone.
+// the spread when nodes is empty. It bumps the fence token when a replica
+// changes node, so a late call from the old placement is refused.
 func (db *DB) UpdateServiceReplicaNodes(ctx context.Context, name string, nodes []string) error {
 	if nodes == nil {
 		nodes = []string{}
@@ -259,9 +287,60 @@ func (db *DB) UpdateServiceReplicaNodes(ctx context.Context, name string, nodes 
 	if err != nil {
 		return fmt.Errorf("store: marshal replica_nodes for service %q: %w", name, err)
 	}
-	return db.updateServiceRow(ctx, "update replica nodes", name, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: update replica nodes for service %q: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	var cur DesiredService
+	var curJSON string
+	err = tx.QueryRowContext(ctx, `SELECT node_id, replicas, replica_nodes FROM desired_services WHERE name = ?`, name).Scan(&cur.NodeID, &cur.Replicas, &curJSON)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrServiceNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("store: update replica nodes for service %q: read: %w", name, err)
+	}
+	if curJSON != "" {
+		if err := json.Unmarshal([]byte(curJSON), &cur.ReplicaNodes); err != nil {
+			return fmt.Errorf("store: update replica nodes for service %q: decode: %w", name, err)
+		}
+	}
+	if replicaPlacementMoved(&cur, nodes) {
+		tok, err := nextFenceEpoch(ctx, tx, fenceScopeService, 0)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE desired_services SET fence_token = ? WHERE name = ?`, tok, name); err != nil {
+			return fmt.Errorf("store: bump fence token after replica move of %q: %w", name, err)
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `
 		UPDATE desired_services SET replica_nodes = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
-	`, string(encoded), name)
+	`, string(encoded), name); err != nil {
+		return fmt.Errorf("store: update replica nodes for service %q: %w", name, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: update replica nodes for service %q: commit: %w", name, err)
+	}
+	return nil
+}
+
+// replicaPlacementMoved reports whether any replica index lands on another node than it does now.
+func replicaPlacementMoved(cur *DesiredService, next []string) bool {
+	at := func(nodes []string, i int) string {
+		if i < len(nodes) {
+			return nodes[i]
+		}
+		return cur.NodeID
+	}
+	replicas := max(cur.Replicas, DefaultReplicas)
+	for i := 0; i < replicas; i++ {
+		if at(cur.ReplicaNodes, i) != at(next, i) {
+			return true
+		}
+	}
+	return false
 }
 
 // UpdateServiceMaintenanceHold sets or clears (hold == "") the service's maintenance hold.

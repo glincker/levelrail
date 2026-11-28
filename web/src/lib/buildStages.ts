@@ -13,6 +13,17 @@ export const BUILD_STAGE_ORDER = [
 export type BuildStageName = (typeof BUILD_STAGE_ORDER)[number]
 export type BuildStageStatus = 'running' | 'done' | 'failed'
 export type BuildStageCache = 'hit' | 'partial' | 'miss'
+// unknown means the builder cannot say; it is not a miss.
+export type BuildStageCacheState = BuildStageCache | 'unknown'
+
+export interface BuildCapabilities {
+  stage_events?: boolean
+  per_stage_cache?: boolean
+  cancel?: boolean
+  rootless?: boolean
+  needs_daemon?: boolean
+  platforms?: string[]
+}
 
 export interface BuildStage {
   stage: BuildStageName
@@ -21,6 +32,7 @@ export interface BuildStage {
   ended_at?: string
   duration_ms: number
   cache?: BuildStageCache
+  cache_state?: BuildStageCacheState
   vertices: number
   cached_vertices: number
   log_bytes: number
@@ -34,6 +46,8 @@ export interface BuildStagesResponse {
   wall_ms: number
   stages_ms: number
   stages: BuildStage[]
+  driver?: string
+  capabilities?: BuildCapabilities
 }
 
 export function isBuildStageName(value: string): value is BuildStageName {
@@ -55,6 +69,8 @@ export function normalizeBuildStages(
     wall_ms: raw?.wall_ms ?? 0,
     stages_ms: raw?.stages_ms ?? 0,
     stages,
+    ...(raw?.driver ? { driver: raw.driver } : {}),
+    ...(raw?.capabilities ? { capabilities: raw.capabilities } : {}),
   }
 }
 
@@ -76,7 +92,7 @@ export function stageDurationMs(stage: BuildStage, nowMs: number): number {
   return 0
 }
 
-export type CacheChipKind = 'hit' | 'partial' | 'miss' | 'none'
+export type CacheChipKind = 'hit' | 'partial' | 'miss' | 'unknown' | 'none'
 
 export interface CacheChipState {
   kind: CacheChipKind
@@ -89,8 +105,16 @@ export interface CacheChipState {
 export function cacheChipState(stage: BuildStage): CacheChipState {
   const total = stage.vertices
   const cached = Math.min(stage.cached_vertices, total)
-  if (total <= 0 || !stage.cache) return { kind: 'none', cached: 0, total: 0 }
-  return { kind: stage.cache, cached, total }
+  // Older servers send only `cache`.
+  const state = stage.cache_state ?? stage.cache
+  if (state === 'unknown') return { kind: 'unknown', cached: 0, total: 0 }
+  if (total <= 0 || !state) return { kind: 'none', cached: 0, total: 0 }
+  return { kind: state, cached, total }
+}
+
+// Only an explicit false hides the waterfall; older servers omit it.
+export function hasStageEvents(data: BuildStagesResponse): boolean {
+  return data.capabilities?.stage_events !== false
 }
 
 export interface WaterfallRow {

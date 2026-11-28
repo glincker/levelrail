@@ -106,6 +106,25 @@ describe('cacheChipState', () => {
     ).toBe('miss')
   })
 
+  it('prefers cache_state and keeps unknown distinct from miss', () => {
+    expect(
+      cacheChipState(
+        stage({ stage: 'build', cache: 'miss', cache_state: 'unknown' }),
+      ).kind,
+    ).toBe('unknown')
+    expect(
+      cacheChipState(
+        stage({
+          stage: 'build',
+          cache: 'miss',
+          cache_state: 'hit',
+          vertices: 2,
+          cached_vertices: 2,
+        }),
+      ).kind,
+    ).toBe('hit')
+  })
+
   it('shows no chip for a stage without cacheable steps', () => {
     expect(cacheChipState(stage({ stage: 'source' })).kind).toBe('none')
   })

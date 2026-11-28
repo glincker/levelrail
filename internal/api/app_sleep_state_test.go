@@ -180,3 +180,30 @@ func TestAppsSleepOverview(t *testing.T) {
 }
 
 func timeNow() time.Time { return time.Now() }
+
+type fakeSleepActivity struct{ snap appsleep.Snapshot }
+
+func (f fakeSleepActivity) Snapshot(string) (appsleep.Snapshot, bool) { return f.snap, true }
+
+func TestAppSleepActivityHeldBy(t *testing.T) {
+	for _, held := range []string{"shop-api: real request", ""} {
+		rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+		rt.sleepActivity = fakeSleepActivity{snap: appsleep.Snapshot{HeldBy: held}}
+		if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "nginx:1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+		if rec := sleepPut(t, rt.handleSetAppSleep, `{"idle_minutes":30}`); rec.Code != http.StatusOK {
+			t.Fatalf("enable = %d %s", rec.Code, rec.Body)
+		}
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/apps/web/sleep", nil)
+		req.SetPathValue("name", "web")
+		rec := httptest.NewRecorder()
+		rt.handleGetAppSleep(rec, req)
+		if got := strings.Contains(rec.Body.String(), `"held_by":"`+held+`"`); got != (held != "") {
+			t.Fatalf("held_by presence = %v for %q: %s", got, held, rec.Body)
+		}
+		if held == "" && strings.Contains(rec.Body.String(), "held_by") {
+			t.Fatalf("empty held_by must be omitted: %s", rec.Body)
+		}
+	}
+}

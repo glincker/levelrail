@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2447 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2451 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1131,6 +1131,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/nodes/placement-simulation", Ability: "AbilityRoot", Group: "Nodes", Handler: "handlePlacementSimulation", Description: ""},
 	{Method: "POST", Path: "/api/v1/nodes/provision", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleCreateNodeProvision", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/resource-usage", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleFleetResourceUsage", Description: "Fleet-wide latest CPU/memory/disk snapshot plus rollup (node_resource_usage.go), the node-scoped counterpart to GET /apps/resource-usage above: registered as a literal path segment under /nodes/, which Go's net/http mux matches ahead of the /nodes/{id} wildcard above regardless of registration order, the same precedent apps/resource-usage already relies on."},
+	{Method: "GET", Path: "/api/v1/nodes/scale-in/preview", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleNodeScaleInPreview", Description: ""},
 	{Method: "POST", Path: "/api/v1/nodes/ssh-provision", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleCreateSSHNodeProvision", Description: "SSH node provisioning: AbilityRoot like every node route (an SSH credential is as sensitive as a join token). The show route stays a top-level sibling: nesting {id} under /nodes/ would conflict with /nodes/{id}/health."},
 	{Method: "POST", Path: "/api/v1/nodes/ssh-provision/preflight", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleSSHProvisionPreflight", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/version-skew", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleNodeVersionSkew", Description: ""},
@@ -1272,11 +1273,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/builds/cache/quota", Ability: "AbilityRead", Group: "Other", Handler: "handleBuildCacheQuota", Description: "The report filters reclaims to the caller's apps; budgets change through runtime settings."},
 	{Method: "GET", Path: "/api/v1/builds/farm", Ability: "AbilityRead", Group: "Other", Handler: "handleBuildFarmSummary", Description: ""},
 	{Method: "POST", Path: "/api/v1/builds/kill-all", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleKillAllBuilds", Description: ""},
+	{Method: "GET", Path: "/api/v1/builds/placement", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetBuildPlacement", Description: "Placement lists fleet nodes and decides which machine builds every app, so root only."},
+	{Method: "PUT", Path: "/api/v1/builds/placement", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetBuildPlacement", Description: ""},
 	{Method: "GET", Path: "/api/v1/builds/queue", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBuildQueue", Description: ""},
 	{Method: "POST", Path: "/api/v1/builds/queue/drain", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleBuildQueueDrain", Description: ""},
 	{Method: "POST", Path: "/api/v1/builds/queue/pause", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleBuildQueuePause", Description: "Holding or killing builds stops every app's deploys, so write-sensitive; kill-all also needs step-up."},
 	{Method: "POST", Path: "/api/v1/builds/queue/resume", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleBuildQueueResume", Description: ""},
 	{Method: "GET", Path: "/api/v1/builds/runners", Ability: "AbilityRead", Group: "Other", Handler: "handleListBuildRunners", Description: ""},
+	{Method: "GET", Path: "/api/v1/builds/runners/elastic/preview", Ability: "AbilityRoot", Group: "Other", Handler: "handleElasticRunnersPreview", Description: "A dry run plan only: it reads settings and facts and never creates or destroys a runner."},
 	{Method: "GET", Path: "/api/v1/builds/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBuild", Description: ""},
 	{Method: "GET", Path: "/api/v1/builds/{id}/record", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBuildRecord", Description: "The record names an app's builder and digest, so it is hidden unless the caller can see the app's environment."},
 	{Method: "GET", Path: "/api/v1/cdn/overview", Ability: "AbilityRead", Group: "Other", Handler: "handleCDNOverview", Description: ""},

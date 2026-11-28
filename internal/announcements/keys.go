@@ -16,13 +16,22 @@ type Key struct {
 	Tiers  []string
 }
 
-// productionKeys is deliberately EMPTY. The owner adds the newsletter key
-// (tiers newsletter, feature, maintenance, info) and the two offline security
-// keys (tiers advisory, critical) here in a release. Until then the feature is
-// inert: no network fetch happens and no item is ever accepted.
-//
-// PLACEHOLDER: no production key has been generated or embedded.
-var productionKeys = []Key{}
+// productionKeys holds the newsletter key N (tiers newsletter, feature,
+// maintenance, info). The offline security keys for the advisory and critical
+// tiers do not exist yet and are still to be added offline in a later release,
+// so those two tiers cannot verify on any instance until then.
+var productionKeys = []Key{
+	{ID: "N", Public: mustPublicKey("zkTXeUzJLSaRbF4FicA0FzQblZx2bdhOwdg/O3jLI6M="), Tiers: []string{TierNewsletter, TierFeature, TierMaintenance, TierInfo}},
+}
+
+// mustPublicKey panics at init on a malformed embedded key, which a test catches.
+func mustPublicKey(b64 string) ed25519.PublicKey {
+	raw, err := base64.StdEncoding.DecodeString(b64)
+	if err != nil || len(raw) != ed25519.PublicKeySize {
+		panic("announcements: embedded public key is not a 32 byte ed25519 key")
+	}
+	return ed25519.PublicKey(raw)
+}
 
 // ProductionKeys returns a copy of the embedded trusted keys.
 func ProductionKeys() []Key {

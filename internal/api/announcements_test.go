@@ -10,7 +10,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/announcements"
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -18,7 +20,7 @@ func seedAnnouncement(t *testing.T, db *store.DB, rows ...store.AnnouncementRow)
 	t.Helper()
 	now := time.Now().UTC()
 	st := store.AnnouncementFeedState{
-		LastSequence: 1, VerifiedAt: store.FormatAuditTime(now), FetchedAt: store.FormatAuditTime(now),
+		LastSequence: 1, SecuritySequence: 1, SecuritySigned: true, VerifiedAt: store.FormatAuditTime(now), FetchedAt: store.FormatAuditTime(now),
 		ExpiresAt: store.FormatAuditTime(now.Add(24 * time.Hour)),
 	}
 	if err := db.SaveAnnouncementFeed(context.Background(), st, rows, nil); err != nil {
@@ -159,18 +161,30 @@ func TestAnnouncementAttentionSource(t *testing.T) {
 }
 
 func TestAnnouncementDevKeysIgnoredInProductionMode(t *testing.T) {
-	rt, cookie, _ := newAnnouncementRouter(t)
+	rt, _, _ := newAnnouncementRouter(t)
 	pub, _, _ := ed25519.GenerateKey(nil)
-	t.Setenv("APP_ANNOUNCEMENTS_DEV_KEYS", "D:"+base64.StdEncoding.EncodeToString(pub)+":info")
-	status := func() bool {
-		return listAnnouncements(t, rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/announcements", "")).Status.TrustConfigured
+	t.Setenv("APP_ANNOUNCEMENTS_DEV_KEYS", `["D:`+base64.StdEncoding.EncodeToString(pub)+`:info"]`)
+	ids := func() []string {
+		keys, _, err := announcements.EffectiveKeys(devModeEnabled(), rt.runtimeSettings.List(context.Background(), runtimesettings.KeyAnnouncementsDevKeys))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, k := range keys {
+			out = append(out, k.ID)
+		}
+		return out
 	}
 	t.Setenv("APP_DEV_MODE", "")
-	if status() {
-		t.Fatal("dev keys must be refused outside dev mode")
+	if got := ids(); len(got) != 1 || got[0] != "N" {
+		t.Fatalf("outside dev mode only the embedded key N is trusted, got %v", got)
 	}
 	t.Setenv("APP_DEV_MODE", "1")
-	if !status() {
+	got := ids()
+	if len(got) == 1 {
 		t.Skip("release build ignores APP_DEV_MODE entirely")
+	}
+	if len(got) != 2 || got[0] != "N" || got[1] != "D" {
+		t.Fatalf("dev mode adds the configured dev key after N, got %v", got)
 	}
 }

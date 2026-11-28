@@ -97,6 +97,11 @@ type Policy struct {
 	PersonalInProduction bool
 	// PersonalScope is ScopeOwner, ScopeTeam or ScopeAll; empty means owner.
 	PersonalScope string
+	// PlacementOrder, DefaultNode, ControlPlane and ControlPlaneArch carry the operator's build placement (placement.go); all zero keeps routing as it was.
+	PlacementOrder   []string
+	DefaultNode      string
+	ControlPlane     string
+	ControlPlaneArch string
 }
 
 // Personal builder scopes: whose apps a personal builder may receive.
@@ -197,6 +202,10 @@ type Decision struct {
 	// Trust is the chosen node's builder tier, empty for the control plane.
 	Trust  string
 	Reason string
+	// Kind says why the build fell back to the control plane, empty when a node was chosen.
+	Kind FallbackKind
+	// Arch is the "os/arch" the build targets when known, set only on a fallback.
+	Arch string
 }
 
 // ErrNoBuildNodeAvailable is no longer returned by SelectBuildNode: the
@@ -286,8 +295,12 @@ func (n NodeInfo) label() string {
 // answer is the control plane, with the reason, so a build never fails for
 // want of a runner.
 func ChooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
+	return blockControlPlane(chooseBuildNode(nodes, q, p), p)
+}
+
+func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 	if q.Mode == ModeControlPlane {
-		return Decision{Reason: "control plane: chosen for this app"}
+		return Decision{Reason: "control plane: chosen for this app", Kind: FallbackControlPlaneMode}
 	}
 	var all []NodeInfo
 	for _, n := range nodes {
@@ -296,7 +309,7 @@ func ChooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 		}
 	}
 	if len(all) == 0 {
-		return Decision{Reason: "control plane: no build node is registered"}
+		return Decision{Reason: "control plane: no build node is registered", Kind: FallbackNoBuildNodes, Arch: q.TargetArch}
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].ID < all[j].ID })
 
@@ -306,14 +319,14 @@ func ChooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 				continue
 			}
 			if !q.trustAllows(n, p) {
-				return Decision{Reason: "control plane: pinned runner " + n.label() + " is not allowed to build for this environment"}
+				return Decision{Reason: "control plane: pinned runner " + n.label() + " is not allowed to build for this environment", Kind: FallbackPinned}
 			}
 			if n.usable(p) {
 				return Decision{Node: n.ID, Trust: n.tier(), Reason: "pinned runner " + n.label()}
 			}
-			return Decision{Reason: "control plane: pinned runner " + n.label() + " is " + n.SkipReason(p)}
+			return Decision{Reason: "control plane: pinned runner " + n.label() + " is " + n.SkipReason(p), Kind: FallbackPinned}
 		}
-		return Decision{Reason: "control plane: pinned runner " + q.Pinned + " is not a build node"}
+		return Decision{Reason: "control plane: pinned runner " + q.Pinned + " is not a build node", Kind: FallbackPinned}
 	}
 
 	var live []NodeInfo
@@ -325,17 +338,20 @@ func ChooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 	if len(live) == 0 {
 		for _, n := range all {
 			if n.tier() == TrustPersonal && n.OwnerID == "" && n.usable(p) {
-				return Decision{Reason: "control plane: personal builder " + n.label() + " has no builder.owner label"}
+				return Decision{Reason: "control plane: personal builder " + n.label() + " has no builder.owner label", Kind: FallbackTrustBlocked}
 			}
 		}
-		return Decision{Reason: "control plane: no build node is online and accepting work"}
+		return Decision{Reason: "control plane: no build node is online and accepting work", Kind: FallbackNoNodeOnline, Arch: q.TargetArch}
 	}
 	if p.Strategy == StrategyFirst || p.Strategy == "" {
 		if len(q.Labels) > 0 {
 			live = filterNodes(live, func(n NodeInfo) bool { return n.hasLabels(q.Labels) })
 			if len(live) == 0 {
-				return Decision{Reason: "control plane: no runner carries labels " + labelString(q.Labels)}
+				return Decision{Reason: "control plane: no runner carries labels " + labelString(q.Labels), Kind: FallbackLabelMissing}
 			}
+		}
+		if d, ok := placeByOrder(live, q, p, localNode(nodes)); ok {
+			return d
 		}
 		return Decision{Node: live[0].ID, Trust: live[0].tier(), Reason: "first online build node " + live[0].label()}
 	}
@@ -343,22 +359,25 @@ func ChooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 	if len(q.Labels) > 0 {
 		live = filterNodes(live, func(n NodeInfo) bool { return n.hasLabels(q.Labels) })
 		if len(live) == 0 {
-			return Decision{Reason: "control plane: no runner carries labels " + labelString(q.Labels)}
+			return Decision{Reason: "control plane: no runner carries labels " + labelString(q.Labels), Kind: FallbackLabelMissing}
 		}
 	}
 	if q.TargetArch != "" {
 		live = filterNodes(live, func(n NodeInfo) bool { return n.Arch == "" || n.Arch == q.TargetArch })
 		if len(live) == 0 {
-			return Decision{Reason: "control plane: no runner builds for " + q.TargetArch}
+			return Decision{Reason: "control plane: no runner builds for " + q.TargetArch, Kind: FallbackPlatformMissing, Arch: q.TargetArch}
 		}
 	}
 	if p.PressureHold {
 		live = filterNodes(live, func(n NodeInfo) bool { return n.Pressure != PressureCritical })
 		if len(live) == 0 {
-			return Decision{Reason: "control plane: every runner is under critical host pressure"}
+			return Decision{Reason: "control plane: every runner is under critical host pressure", Kind: FallbackCapacity, Arch: q.TargetArch}
 		}
 	}
 
+	if d, ok := placeByOrder(live, q, p, localNode(nodes)); ok {
+		return d
+	}
 	best, bestScore := live[0], scoreNode(live[0], q, p)
 	for _, n := range live[1:] {
 		if s := scoreNode(n, q, p); s > bestScore {

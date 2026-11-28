@@ -15,6 +15,7 @@ func buildsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s builds list [--app A] [--status S] [--limit N]
   %[1]s builds show <id>
+  %[1]s builds logs <id> [-f] [--stage NAME]
   %[1]s builds record <id>
   %[1]s builds cancel <id>
   %[1]s builds retry <id>
@@ -23,6 +24,9 @@ func buildsUsage(prog string) string {
   %[1]s builds prune [--node N] [--older-than-hours H] [--apply]
   %[1]s builds queue [--json]
   %[1]s builds runners [--json]
+  %[1]s builds runners elastic preview [-o json]
+  %[1]s builds placement show [-o json]
+  %[1]s builds placement set [--order ID1,ID2] [--default ID] [--control-plane last_resort|never|allow] [-o json]
   %[1]s builds runner <app> [--mode auto|control_plane|node] [--node N] [--pin] [--label K=V]
   %[1]s builds pause [--reason TEXT]
   %[1]s builds drain [--reason TEXT]
@@ -31,7 +35,8 @@ func buildsUsage(prog string) string {
 
 The build center: queued, running and finished builds across every app with
 duration, cache hit ratio, image size change and the node that ran each one.
-retry rebuilds the connected branch of a failed or canceled build. prune
+logs prints a build's log with a stage prefix when stages were recorded (-f follows live,
+--stage shows one stage) and exits 5 when the build failed. retry rebuilds the connected branch of a failed or canceled build. prune
 previews by default and only removes idle BuildKit cache with --apply; cache
 an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
@@ -55,6 +60,8 @@ func runBuilds(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runBuildsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "show":
 		return runBuildsShow(prog, args[1:], stdout, stderr, lookupEnv)
+	case "logs":
+		return runBuildsLogs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "record":
 		return runBuildsRecord(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cancel":
@@ -68,7 +75,9 @@ func runBuilds(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	case "queue":
 		return runBuildsQueue(prog, args[1:], stdout, stderr, lookupEnv)
 	case "runners":
-		return runBuildsRunners(prog, args[1:], stdout, stderr, lookupEnv)
+		return runBuildsRunnersGroup(prog, args[1:], stdout, stderr, lookupEnv)
+	case "placement":
+		return runBuildsPlacement(prog, args[1:], stdout, stderr, lookupEnv)
 	case "runner":
 		return runBuildsRunner(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pause", "resume", "drain":
@@ -193,8 +202,16 @@ func runBuildsShow(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("show build: %w", err))
 	}
+	// Best effort: an older server or a build without stages just omits the driver.
+	driver := ""
+	if st, serr := c.client.GetDeployStages(bg(), b.App, b.ID); serr == nil {
+		driver = st.Driver
+	}
 	return writeScheduledTaskResult(stdout, stderr, c.of, b, func() {
 		_, _ = fmt.Fprintf(stdout, "%s  %s  %s\n", b.ID, b.App, b.Status)
+		if driver != "" {
+			_, _ = fmt.Fprintf(stdout, "driver %s\n", driver)
+		}
 		_, _ = fmt.Fprintf(stdout, "duration %s, cache hit %s, image %s, node %s, platform %s\n", buildDuration(b), buildCache(b), buildDelta(b), buildNodeLabel(b.Node), buildOrDash(b.Platform))
 		_, _ = fmt.Fprintf(stdout, "logs: %s apps deploys logs %s %s\n", prog, b.App, b.ID)
 		if b.Error != "" {

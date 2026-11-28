@@ -4,9 +4,11 @@ internal/abuse 76
 internal/autoscale 201
 internal/bindaddr 201
 internal/bindmount 203
-internal/build 50
+internal/build 38
+internal/buildevent 50
 internal/build/buildkitd 51
 internal/build/cachebudget 52
+internal/build/driverpb 56
 internal/canarypolicy 201
 internal/catalog 21
 internal/changes 25
@@ -28,8 +30,9 @@ internal/docker 211
 internal/dockerguard 78
 internal/edgefw 21
 internal/email 35
-# envredact 99: leaf package that dockerguard now imports for log label redaction, so it inherits dockerguard's dependents.
-internal/envredact 99
+internal/envredact 75
+# envsensitive: stdlib-only classifier that dockerguard imports, so it inherits dockerguard's dependents.
+internal/envsensitive 102
 internal/experimental 32
 internal/extdb 36
 internal/footprint 203

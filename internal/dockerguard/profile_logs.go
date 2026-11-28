@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/envsensitive"
 )
 
 // maxFilteredBody caps a list or inspect body the logs profile decodes.
@@ -214,7 +214,7 @@ func dropLabel(k, v string) bool {
 	if strings.HasSuffix(lk, ".working_dir") || strings.HasSuffix(lk, ".config_files") {
 		return true
 	}
-	return looksLikeHostPath(v) || envredact.SensitiveName(k) || envredact.SensitiveValue(k, v)
+	return looksLikeHostPath(v) || envsensitive.Name(k) || envsensitive.Value(k, v)
 }
 
 // looksLikeHostPath matches absolute unix and windows paths, also in lists.

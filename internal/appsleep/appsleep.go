@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -98,6 +99,7 @@ type appTrack struct {
 	connections int
 	decision    Decision
 	decided     bool
+	heldBy      string
 }
 
 // Snapshot is the latest activity picture of one app.
@@ -106,6 +108,8 @@ type Snapshot struct {
 	LastNetwork     time.Time
 	OpenConnections int
 	Decision        Decision
+	// HeldBy names the stack member and signal that kept the stack awake.
+	HeldBy string
 }
 
 // Snapshot returns what the last tick saw for name.
@@ -116,7 +120,7 @@ func (s *Scheduler) Snapshot(name string) (Snapshot, bool) {
 	if t == nil || !t.decided {
 		return Snapshot{}, false
 	}
-	return Snapshot{LastRequest: t.lastReal, LastNetwork: t.lastNet, OpenConnections: t.connections, Decision: t.decision}, true
+	return Snapshot{LastRequest: t.lastReal, LastNetwork: t.lastNet, OpenConnections: t.connections, Decision: t.decision, HeldBy: t.heldBy}, true
 }
 
 func (s *Scheduler) now() time.Time {
@@ -187,8 +191,14 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			return fmt.Errorf("appsleep: read active deploys: %w", err)
 		}
 	}
-	net := s.networkActivity(ctx, settings, now)
 	cfg := s.cfg()
+	stacks, all := s.stackPlan(ctx, settings)
+	net := s.networkActivity(ctx, all, now)
+	rows := make(map[string]store.AppSleep, len(settings))
+	for _, a := range settings {
+		rows[a.ServiceName] = a
+	}
+	led := map[string]bool{}
 	var errs []error
 	for _, a := range settings {
 		svc, err := s.Apps.GetDesiredService(ctx, a.ServiceName)
@@ -238,11 +248,33 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			s.Logger.Debug("appsleep: app cannot sleep", slog.String("app", a.ServiceName), slog.String("reason", bl[0].Code))
 			continue
 		}
-		sig := s.signals(ctx, svc, a, latest[resourceID(a.ServiceName)], now, net[a.ServiceName])
-		sig.OperationInFlight = ops[a.ServiceName]
-		d := Decide(DecideInput{Now: now, IdleMinutes: a.IdleMinutes, Since: a.Since, ObservedFrom: observed, Cooldown: cfg.WakeCooldown, Signals: sig})
+		since := a.Since
+		var sig Signals
+		var held string
+		if members := stacks[a.ServiceName]; len(members) > 1 {
+			// One idle clock per stack: the first opted-in member decides for all.
+			key := strings.Join(members, ",")
+			if led[key] {
+				continue
+			}
+			led[key] = true
+			var ok bool
+			if sig, since, held, ok = s.stackSignals(ctx, members, rows, a, latest, net, ops, now, fleet); !ok {
+				s.Logger.Debug("appsleep: stack cannot sleep", slog.String("app", a.ServiceName), slog.String("held_by", held))
+				s.holdBy(a.ServiceName, held)
+				continue
+			}
+		} else {
+			sig = s.signals(ctx, svc, a, latest[resourceID(a.ServiceName)], now, net[a.ServiceName])
+			sig.OperationInFlight = ops[a.ServiceName]
+		}
+		d := Decide(DecideInput{Now: now, IdleMinutes: a.IdleMinutes, Since: since, ObservedFrom: observed, Cooldown: cfg.WakeCooldown, Signals: sig})
 		s.record(a.ServiceName, sig, d)
+		s.holdBy(a.ServiceName, held)
 		if !d.Sleep {
+			if held != "" {
+				s.Logger.Debug("appsleep: stack kept awake", slog.String("app", a.ServiceName), slog.String("held_by", held), slog.String("reason", d.Reason))
+			}
 			continue
 		}
 		if err := s.sleep(ctx, a.ServiceName, a.IdleMinutes, now); err != nil {
@@ -266,6 +298,13 @@ func (s *Scheduler) retained(ctx context.Context, name string) bool {
 	}
 	_, is, err := r.DeployURLApp(ctx, name)
 	return err == nil && is
+}
+
+// holdBy remembers which stack member's signal last kept name awake.
+func (s *Scheduler) holdBy(name, held string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.track(name).heldBy = held
 }
 
 func (s *Scheduler) record(name string, sig Signals, d Decision) {
@@ -402,7 +441,11 @@ func Sleep(ctx context.Context, sleep interface {
 	if err := sleep.SetAppSleeping(ctx, name, true, now); err != nil {
 		return err
 	}
-	if err := apps.UpdateServiceSuspended(ctx, name, true); err != nil {
+	stop := func() error { return apps.UpdateServiceSuspended(ctx, name, true) }
+	if StackEnabled(ctx) {
+		stop = func() error { return stackStop(ctx, sleep, apps, name, now) }
+	}
+	if err := stop(); err != nil {
 		_ = sleep.SetAppSleeping(ctx, name, false, now)
 		return fmt.Errorf("stop idle app: %w", err)
 	}
@@ -463,7 +506,11 @@ func Wake(ctx context.Context, sleep interface {
 	if err := sleep.SetAppSleeping(ctx, name, false, now); err != nil {
 		return false, err
 	}
-	if err := apps.UpdateServiceSuspended(ctx, name, false); err != nil {
+	start := func() error { return apps.UpdateServiceSuspended(ctx, name, false) }
+	if StackEnabled(ctx) {
+		start = func() error { return stackStart(ctx, sleep, apps, name, now) }
+	}
+	if err := start(); err != nil {
 		if rerr := sleep.SetAppSleeping(ctx, name, true, now); rerr != nil {
 			slog.Warn("appsleep: wake rollback failed", slog.String("app", name), slog.String("error", rerr.Error()))
 		}

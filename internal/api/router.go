@@ -86,6 +86,7 @@ import (
 	"github.com/glincker/levelrail/internal/imageupdate"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
+	"github.com/glincker/levelrail/internal/nodescale"
 	"github.com/glincker/levelrail/internal/repolayout"
 	"github.com/glincker/levelrail/internal/repolist"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -263,6 +264,8 @@ type Router struct {
 	dataDir                 string // "" means "don't report disk usage", set via WithDataDir
 	diskGuard               *diskguard.Guard
 	hostPressure            *hostpressure.Guard
+	scaleIn                 *nodescale.Worker // idle node scale-in, dry run only
+	scaleInOnce             sync.Once
 	localNodeID             string // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
 	meshZone                string // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
 	readiness               ReadinessProbes
@@ -273,6 +276,8 @@ type Router struct {
 	buildPerf               BuildPerformanceStore                                         // see build_performance.go
 	buildQueue              buildQueueControl                                             // operator pause, drain and resume of new builds
 	buildRunnerNodes        build.NodeSource                                              // nil: the runner list shows the control plane only
+	elasticDemand           ElasticDemandSource                                           // nil: the elastic preview sees no demand
+	elasticRunners          ElasticRunnerSource                                           // nil: the elastic preview sees no elastic runners
 	builderProber           BuilderProber                                                 // nil: builder test returns 501
 	buildLoad               BuildLoadSource                                               // nil: the build center shows no live slot usage
 	appBuildCache           AppBuildCacher                                                // nil: per app build cache routes return 501
@@ -842,11 +847,13 @@ type Router struct {
 	ingressPortOwner             IngressPortOwner                 // nil is valid: GET /system/doctor's port checks can't tell this control plane's own ingress apart from another process, same "can't check further, don't guess" shape as dbPinger above
 	doctorHTTPPort               int                              // 0 means "use defaultDoctorHTTPPort (80)", set via WithDoctorIngressPorts
 	ingressBoundPorts            func() (httpPort, httpsPort int) // live bound ports, set via WithIngressBoundPorts
-	doctorHTTPSPort              int                              // 0 means "use defaultDoctorHTTPSPort (443)", set via WithDoctorIngressPorts
-	webhookBodies                webhookBodySeen                  // recent signed webhook bodies, replay guard
-	ddnsMgr                      *ddns.Manager                    // nil serves 501 on /settings/ddns
-	heartbeatSvc                 *heartbeat.Service               // nil serves 501 on /settings/heartbeat
-	jobPings                     *heartbeat.JobPinger             // nil rejects per-job heartbeat URLs
+	certCacheReset               func(ctx context.Context) error  // set via WithCertCacheReset
+	certReset                    certResetGate
+	doctorHTTPSPort              int                  // 0 means "use defaultDoctorHTTPSPort (443)", set via WithDoctorIngressPorts
+	webhookBodies                webhookBodySeen      // recent signed webhook bodies, replay guard
+	ddnsMgr                      *ddns.Manager        // nil serves 501 on /settings/ddns
+	heartbeatSvc                 *heartbeat.Service   // nil serves 501 on /settings/heartbeat
+	jobPings                     *heartbeat.JobPinger // nil rejects per-job heartbeat URLs
 	monitorsMu                   sync.RWMutex
 	monitors                     MonitorService           // nil is valid: monitor routes return 404 (monitors setting off)
 	parkedRetention              parkedRetentionState     // last retention run, for the dry run's next_run

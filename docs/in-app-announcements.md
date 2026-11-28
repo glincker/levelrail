@@ -9,7 +9,7 @@ Levelrail can show short notices inside the dashboard: a security fix is availab
 ## What the feed is
 
 - One JSON file, `feed.v1.json`, and a detached signature list next to it. Both are public.
-- The files live on the `feed` branch of the `glincker/levelrail` repository on GitHub. The authoring source is the `feed-src` folder of the same repository, and every change goes through a reviewed pull request.
+- The files live under `dist/` on the `feed` branch of the `glincker/levelrail` repository on GitHub, and the default feed URL points at `dist/feed.v1.json` there. The authoring source is the `feed-src` folder of the same repository, and every change goes through a reviewed pull request.
 - Every item is plain text with a small markdown subset (bold, emphasis, inline code, lists, links). No HTML, images or commands. Links are limited to `levelrail.com` and `github.com/glincker/`.
 - The only action an item can offer is a link to Settings > Updates inside your own instance. Upgrading still uses the normal, verified update path.
 

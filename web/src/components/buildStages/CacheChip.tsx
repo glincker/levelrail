@@ -5,6 +5,7 @@ const TONE: Record<Exclude<CacheChipState['kind'], 'none'>, string> = {
   hit: 'border-tone-success-border bg-tone-success-soft text-tone-success',
   partial: 'border-tone-warning-border bg-tone-warning-soft text-tone-warning',
   miss: 'border-border bg-muted text-muted-foreground',
+  unknown: 'border-dashed border-border bg-transparent text-muted-foreground',
 }
 
 /** Cache result of one stage: hit, partial with N of M, or miss. */

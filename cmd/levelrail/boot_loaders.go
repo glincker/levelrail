@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/alerting"
@@ -187,20 +186,18 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 		return nil, nil, nil, fmt.Errorf("new docker client for buildkit: %w", err)
 	}
 
-	connectCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	buildClient, err := build.NewClient(connectCtx, rawDockerCli, append(buildCacheOptions(ctx, db, logger), build.WithFallbackTimeouts(fallbackTimeoutsFrom(runtimesettings.New(db, os.LookupEnv))))...)
-	cancel()
+	engine, err := newLocalBuildEngine(ctx, logger, db, rawDockerCli)
 	if err != nil {
 		_ = rawDockerCli.Close()
-		return nil, nil, nil, fmt.Errorf("connect to buildkit: %w", err)
+		return nil, nil, nil, err
 	}
 	// The per app build cache endpoints need the same BuildKit connection the builds use.
-	if onClient != nil {
-		onClient(buildClient)
+	if onClient != nil && engine.client != nil {
+		onClient(engine.client)
 	}
 
 	closer := func() error {
-		buildErr := buildClient.Close()
+		buildErr := engine.close()
 		dockerErr := rawDockerCli.Close()
 		if buildErr != nil {
 			return buildErr
@@ -253,11 +250,11 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 	limitsSource := api.BuildLimitsSourceWithParallel(db, derivedBuildLimits(), buildMemoryCap(memGuard), buildCPUCap(buildCPUPercentSeed()), buildMaxParallel)
 	var limiter *build.Limiter
 	warmSettings := runtimesettings.New(db, os.LookupEnv)
-	routerOpts := []build.RouterOption{buildWarmOption(warmSettings, agentRegistry, rawDockerCli)}
+	routerOpts := []build.RouterOption{buildWarmOption(warmSettings, agentRegistry, rawDockerCli), buildDemandOption()}
 	if recordOpt != nil {
 		routerOpts = append(routerOpts, recordOpt)
 	}
-	router := build.NewRouter(buildClient, buildRunnerNodeSource(db, agentRegistry, hostReports), agent.NewBuildDispatcher(agentRegistry), build.WithRouterLogger(logger),
+	router := engine.router(buildRunnerNodeSource(db, agentRegistry, hostReports), agent.NewBuildDispatcher(agentRegistry), build.WithRouterLogger(logger),
 		build.WithRouterQuery(buildRunnerQuery(db)),
 		build.WithRouterTransfer(newRegistryTransfer(logger).config(db, runtimesettings.New(db, os.LookupEnv), rawDockerCli, logger)),
 		build.WithRouterLoad(func() []build.NodeLoad {

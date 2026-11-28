@@ -170,7 +170,9 @@ func (m *Manager) fetchAndStore(ctx context.Context, keys []Key) error {
 	}
 	ver, err := VerifyFeed(VerifyInput{
 		Data: res.Body, SigData: sig.Body, Keys: keys, Revoked: setOf(revoked),
-		LastSequence: state.LastSequence, Now: now, Limits: lim,
+		LastSequence: state.LastSequence, LastSecuritySequence: state.SecuritySequence,
+		MaxSequenceJump: int64(m.Settings.Int(ctx, runtimesettings.KeyAnnouncementsMaxSeqJump)),
+		Now:             now, Limits: lim,
 	})
 	if err != nil {
 		if errors.Is(err, ErrUnchanged) {
@@ -186,7 +188,7 @@ func (m *Manager) fetchAndStore(ctx context.Context, keys []Key) error {
 		return err
 	}
 	return m.Store.SaveAnnouncementFeed(ctx, store.AnnouncementFeedState{
-		LastSequence: ver.Feed.Sequence, ETag: res.ETag, FetchedAt: stamp, VerifiedAt: stamp,
+		LastSequence: ver.Feed.Sequence, SecuritySequence: ver.Feed.Sequence, SecuritySigned: ver.SecuritySigned, ETag: res.ETag, FetchedAt: stamp, VerifiedAt: stamp,
 		ExpiresAt: store.FormatAuditTime(ver.Feed.ExpiresAt),
 	}, rows, ver.Revoked)
 }

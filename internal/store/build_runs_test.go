@@ -26,3 +26,22 @@ func TestListBuildAttemptsPage_Keyset(t *testing.T) {
 		t.Fatalf("rest = %v, %v", rest, err)
 	}
 }
+
+func TestGetBuildAttempt_ByIDSkipsImageDeploys(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	base := time.Now().UTC().Truncate(time.Millisecond)
+	for id, src := range map[string]string{"dep_git": DeployAttemptSourceGitPush, "dep_img": DeployAttemptSourceImage} {
+		if err := db.SaveDeployAttempt(ctx, DeployAttempt{ID: id, ServiceName: "web", Source: src, Status: DeployAttemptStatusSucceeded, StartedAt: base}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := db.GetBuildAttempt(ctx, "dep_git"); err != nil || got == nil || got.ID != "dep_git" {
+		t.Fatalf("git build = %v, %v", got, err)
+	}
+	for _, id := range []string{"dep_img", "missing"} {
+		if got, err := db.GetBuildAttempt(ctx, id); err != nil || got != nil {
+			t.Fatalf("%s = %v, %v, want nil", id, got, err)
+		}
+	}
+}

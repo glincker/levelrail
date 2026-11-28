@@ -288,12 +288,7 @@ func runAppsDeploysLogs(prog string, args []string, stdout, stderr io.Writer, lo
 		return runAppsDeploysLogsFollow(client, name, deployID, stdout, stderr, jsonOut)
 	}
 
-	data, err := client.DownloadDeployLog(context.Background(), name, deployID)
-	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("download deploy log for %s/%s: %w", name, deployID, err))
-	}
-	_, _ = stdout.Write(data)
-	return exitOK
+	return runAppsDeploysLogsStored(client, name, deployID, stdout, stderr, jsonOut)
 }
 
 // Returns on ctx cancel or server close, which also happens when the attempt already finished.

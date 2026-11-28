@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/accesslog"
 )
 
 // Sink kinds.
@@ -162,7 +162,7 @@ type Service struct {
 	resolve func(key string) string
 	salt    func(ctx context.Context) ([]byte, error)
 	logger  *slog.Logger
-	log     atomic.Pointer[ingress.AccessLog]
+	log     atomic.Pointer[accesslog.Source]
 
 	mu       sync.Mutex
 	snap     atomic.Pointer[snapshot]
@@ -183,8 +183,8 @@ func NewService(src Source, httpOpts HTTPOptions, opts Options, resolve func(str
 }
 
 // Install subscribes the service to log and returns the unsubscribe func.
-func (s *Service) Install(log *ingress.AccessLog) func() {
-	s.log.Store(log)
+func (s *Service) Install(log accesslog.Source) func() {
+	s.log.Store(&log)
 	log.CaptureIdentity(s.wantID.Load())
 	unsub := log.Subscribe(s.Tap)
 	return func() {
@@ -236,7 +236,7 @@ func (s *Service) Reload(ctx context.Context) error {
 	s.wantID.Store(wantID)
 	s.wantVis.Store(wantVis)
 	if l := s.log.Load(); l != nil {
-		l.CaptureIdentity(wantID)
+		(*l).CaptureIdentity(wantID)
 	}
 	for id, e := range old.entries {
 		if cur, ok := next.entries[id]; !ok || cur != e {
@@ -263,7 +263,7 @@ func (s *Service) retire(e *entry) {
 }
 
 // Tap is the access-log subscriber. It never blocks and never panics out.
-func (s *Service) Tap(key string, rec ingress.AccessRecord) {
+func (s *Service) Tap(key string, rec accesslog.AccessRecord) {
 	defer func() {
 		if r := recover(); r != nil {
 			s.logger.Error("trafficexport: tap panic recovered")

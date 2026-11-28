@@ -6,11 +6,11 @@ description: Complete reference for app.yaml - the declarative app spec for Leve
 "og:url": "https://docs.levelrail.com/app-spec-reference"
 ---
 
-`app.yaml` is the declarative spec Levelrail reads from your repo: services, their build and runtime settings, and the managed databases they use. The control plane validates every field below against the JSON Schema embedded in it (`internal/spec/schema/app.schema.json`). An unknown key is an error, not something that gets quietly ignored.
+`app.yaml` is the declarative spec Levelrail reads from your repo: services, their build and runtime settings, and the managed databases they use. Every field below is validated against the embedded JSON Schema (`internal/spec/schema/app.schema.json`). An unknown key is an error.
 
-Levelrail looks for the file under these names, in this order: `app.yaml`, `app.yml`, `deploy.yaml`, `deploy.yml`, then the product's own name with a `.yaml` or `.yml` extension. The generic names come first so a repo that already committed `app.yaml` keeps working.
+Levelrail looks for the file under these names, in this order: `app.yaml`, `app.yml`, `deploy.yaml`, `deploy.yml`, then the product's own name with a `.yaml` or `.yml` extension. Generic names come first so a repo with a committed `app.yaml` keeps working.
 
-To start a new file, run `levelrail-cli apps init`. It writes a valid `app.yaml` with the optional fields listed as comments, taken from the same schema.
+To start a new file, run `levelrail-cli apps init`. It writes a valid `app.yaml` with each optional field as a commented line, showing its type and default. Pick a starter with `--type web|worker|static` (a worker has no public domain, a static site has no port). Stack starters come from `levelrail-cli stack init`.
 
 ## Minimal example
 
@@ -197,7 +197,7 @@ A probe is either an HTTP(S) request (set `path`) or a command run inside the co
 
 ### Health checks
 
-Readiness gates a deploy's cutover: the new container has to pass it before the old one is retired. Liveness runs on every reconcile pass against a running container and restarts it after `failures` consecutive failures. An HTTP probe needs a `port`; an exec probe does not, so a worker with nothing listening can still have one.
+Readiness gates cutover: the new container must pass it before the old one is retired. Liveness runs on every reconcile pass against a running container and restarts it after `failures` consecutive failures. An HTTP probe needs a `port`; an exec probe does not, so a worker with nothing listening can still have one.
 
 ```yaml
 health:
@@ -341,7 +341,7 @@ Shell commands the reconciler runs inside the service's own container via the Do
 **Rules**
 
 - At least one of `preDeploy`/`postDeploy` must be set; an empty `hooks: {}` block is rejected.
-- With more than one replica, each hook runs exactly once per deploy (against the first replica), not once per replica. Running a database migration once per replica would be wrong, even though every replica gets a fresh container from the same image.
+- With more than one replica, each hook runs once per deploy, against the first replica, not once per replica. A migration run per replica would be wrong.
 - The most recent outcome of each hook (exit code, captured output) is queryable via `GET /api/v1/apps/{name}/hook-runs`.
 
 ### `Job` (an entry under `jobs`)
@@ -429,17 +429,17 @@ worker: bundle exec sidekiq
 release: bundle exec rake db:migrate
 ```
 
-- One service per process type. `web` gets the port (default 8080, set by the `deploy.procfile_default_port` runtime setting) and `PORT` set to match. Other types are workers; the port the spec requires on every service is set but nothing needs to listen on it.
+- One service per process type. `web` gets the port (default 8080, set by the `deploy.procfile_default_port` runtime setting) and `PORT` set to match. Other types are workers; the required port is set on them but nothing needs to listen.
 - `release:` becomes `hooks.preDeploy` on `web`, or on the first process when there is no `web` line.
 - With a `Dockerfile` in the repo, services build from it and each Procfile command replaces the image `CMD` for that service. Without one, Railpack builds the app.
 - `app.json` keys: `healthchecks` map to `health` (`startup` and `readiness` to readiness, `liveness` to liveness), `cron` entries to `jobs`, `scripts.dokku.predeploy` and `postdeploy` (and `scripts.postdeploy`) to hooks, `formation.<type>.quantity` to `replicas`, `env` values to service env.
 - A `CHECKS` file, when it is among the translated files and `app.json` has no `healthchecks` for `web`, maps its first path line to `health.readiness`, with `TIMEOUT` as `timeout` and `ATTEMPTS` as `failures`. Text matches, host-prefixed lines, `WAIT` and extra paths produce findings. `app.json` healthchecks win when both exist.
-- Add-on databases are not created at deploy. Each one produces a finding telling you to create and link the database.
+- Add-on databases are not created at deploy. Each one yields a finding to create and link it.
 - Anything else, such as `environments`, other scripts or healthcheck command checks, produces a finding. Findings appear as log lines in the deploy output and as warnings on the deploy result; nothing is dropped silently.
 
 ### Inline Dockerfile (no git repository)
 
-An app can build from Dockerfile text you paste or upload, with a few optional extra context files, and no git host or repository. It is the no-git counterpart of a git source's `build.type: dockerfile` with `build.path`.
+Build from Dockerfile text you paste or upload, plus optional context files, with no git host. It is the no-git counterpart of `build.type: dockerfile` with `build.path`.
 
 - Dashboard: the app's Source tab, Inline Dockerfile card.
 - CLI: `apps deploy <app> --dockerfile-file ./Dockerfile` or `cat Dockerfile | apps deploy <app> --dockerfile -`, plus `--context-file conf/app.conf` (repeatable). Context files must be relative paths inside the current directory; symlinks and special files are refused.
@@ -447,7 +447,7 @@ An app can build from Dockerfile text you paste or upload, with a few optional e
 
 Limits are runtime settings: `deploy.inline_source_max_bytes` (default 256 KiB, the Dockerfile plus every file name and body) and `deploy.inline_source_max_files` (default 20). Content over either limit gets HTTP 413. File names must be clean relative paths: no `..`, no leading `/`, no backslash, and not `Dockerfile` itself.
 
-The text is stored by its sha256 so a queued or retried deploy rebuilds the same bytes. Each app keeps its newest `deploy.inline_source_keep` sources (default 10); an hourly sweep deletes older ones unless a queued, held or running deploy still needs them. File names that differ only by case or Unicode normalization, or a file that is also a parent directory of another, are refused. In the deploy history, the deploy shows the first 12 hex characters of that hash as its commit. The build context is written to a private temporary directory (0700 directories, 0600 files) and removed after the build. Builds run in the same builder sandbox with the same base image and registry policy as a git deploy, and the same deploy permission, freeze windows and protected environments apply. The audit log records the hash, byte size and file count, never the text.
+The text is stored by its sha256 so a queued or retried deploy rebuilds the same bytes. Each app keeps its newest `deploy.inline_source_keep` sources (default 10); an hourly sweep deletes older ones unless a queued, held or running deploy needs them. Names that differ only by case or Unicode normalization, or a file that is also a parent directory of another, are refused. The deploy history shows the first 12 hex characters of the hash as its commit. The build context lives in a private temp directory (0700 directories, 0600 files) and is removed after the build. Builds use the same sandbox, base image, registry policy, deploy permission, freeze windows and protected environments as a git deploy. The audit log records the hash, byte size and file count, never the text.
 
 ## Bind addresses and exposure
 
@@ -461,7 +461,7 @@ Every published port (a service's `port`/`host_port`, and a managed database's p
 
 ### Default behavior
 
-`private` is the default for anything created after this field shipped. A service or database that was already publicly exposed before the field existed was backfilled to `public` and keeps that exposure. The `private` default only applies to a newly created resource when a redeploy or public-access change leaves `bind_address` unset.
+`private` is the default for anything created after this field shipped. A service or database already exposed before the field existed was backfilled to `public` and keeps that exposure. The default applies to a new resource only when a redeploy or public-access change leaves `bind_address` unset.
 
 ## Validation
 
@@ -563,12 +563,12 @@ Checked by `ValidateLabels` (`internal/spec/labels.go`):
 
 ### Additional guard: strict YAML parsing
 
-`spec.Parse` also runs `yamlUnmarshalStrict` (YAML decode with `KnownFields(true)`) as an independent guard against struct tags and JSON Schema drifting apart. An unknown key becomes a decode error during development rather than a silently dropped field in production.
+`spec.Parse` also runs `yamlUnmarshalStrict` (`KnownFields(true)`), a guard that catches struct tags and JSON Schema drifting apart. An unknown key is a decode error, not a silently dropped field.
 </Accordion>
 
 ## Deploy trigger patterns
 
-Trigger patterns are git source settings, not `app.yaml` fields: they decide which pushed refs deploy before anything is cloned, so they live with the branch and trigger mode. Set them on the app's Source tab, with `levelrail-cli apps git-source settings <app> --tag-pattern ... --branch-pattern ...`, or with `PUT /api/v1/apps/{name}/git-source/deploy-settings` (`tag_pattern`, `branch_pattern`).
+Trigger patterns are git source settings, not `app.yaml` fields. They decide which pushed refs deploy before any clone, so they sit with the branch and trigger mode. Set them on the app's Source tab, with `levelrail-cli apps git-source settings <app> --tag-pattern ... --branch-pattern ...`, or with `PUT /api/v1/apps/{name}/git-source/deploy-settings` (`tag_pattern`, `branch_pattern`).
 
 | Setting | Mode | Empty value |
 | --- | --- | --- |
@@ -578,7 +578,7 @@ Trigger patterns are git source settings, not `app.yaml` fields: they decide whi
 - A list is comma or newline separated. Patterns match the short ref name: `refs/heads/` and `refs/tags/` are stripped, and a pattern that starts with `refs/` is rejected.
 - `*` matches within one path segment (not `/`), `**` matches across `/`, `?` matches one character. Allowed characters are letters, digits and `- _ . / + @`. There are no regular expressions, classes or braces, and matching runs in time bounded by the pattern and ref length.
 - A pattern starting with `!` excludes. Order: if any `!` pattern matches the ref is skipped, whatever its position in the list; otherwise the ref deploys when a positive pattern matches; a list of only `!` patterns allows every other ref.
-- A branch pattern replaces the single branch match with the matching branches of the same repository. It never admits tags, `refs/pull/` refs, other refs, or pushes for another repository. A tag pattern only narrows which tags deploy. While a branch pattern is set, the background poller does not poll the source, since one polled branch head cannot stand for a set of branches; webhooks are the only trigger.
+- A branch pattern replaces the single branch match with the matching branches of the same repository. It never admits tags, `refs/pull/` refs, other refs, or pushes for another repository. A tag pattern only narrows which tags deploy. While a branch pattern is set, the background poller skips the source, since one polled head cannot stand for many branches. Only webhooks trigger.
 - Branch deploys come first: when branch deploys are on and a pushed branch is eligible for one, it gets its own branch environment and the trigger pattern is not consulted. Keep the branch deploy patterns and the trigger branch pattern disjoint.
 - A ref longer than the `git.trigger_ref_max_bytes` runtime setting, not valid UTF-8, or containing control characters never matches. `git.trigger_patterns_max`, `git.trigger_pattern_max_length` and `git.trigger_pattern_list_max_bytes` (total bytes of one list) cap a list, which bounds the matching cost of every push; an invalid list is rejected with a 400 when saved.
 - A skipped push answers 200 with the reason in the webhook delivery log and does not deploy. Path filters, the CI gate, protected environments and freeze windows still apply to a push that matches. Every change writes an audit row with the pattern text.

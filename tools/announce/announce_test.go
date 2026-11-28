@@ -295,3 +295,18 @@ func TestUsage(t *testing.T) {
 		t.Fatal("usage exit codes")
 	}
 }
+
+func TestProductionRolesFileLoads(t *testing.T) {
+	roles, err := loadRoles("../../feed-src/keys/roles.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(roles.Keys) != 1 || roles.Keys[0].KeyID != "N" || len(roles.Revoked) != 0 {
+		t.Fatalf("roles.json must hold only key N and no revocations: %+v", roles)
+	}
+	for _, tier := range roles.Keys[0].Tiers {
+		if tier == "advisory" || tier == "critical" {
+			t.Fatalf("key N must not carry the %s tier", tier)
+		}
+	}
+}

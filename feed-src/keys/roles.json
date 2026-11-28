@@ -1,0 +1,10 @@
+{
+  "keys": [
+    {
+      "key_id": "N",
+      "public_key": "zkTXeUzJLSaRbF4FicA0FzQblZx2bdhOwdg/O3jLI6M=",
+      "tiers": ["newsletter", "feature", "maintenance", "info"]
+    }
+  ],
+  "revoked": []
+}

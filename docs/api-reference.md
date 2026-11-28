@@ -1216,6 +1216,7 @@ Endpoints for:
 | POST | /api/v1/nodes/{id}/agent-update/hold | AbilityRoot | handleNodeAgentUpdateControl |
 | DELETE | /api/v1/nodes/{id}/agent-update/hold | AbilityRoot | handleNodeAgentUpdateControl |
 | POST | /api/v1/nodes/{id}/agent-update/override | AbilityRoot | handleNodeAgentUpdateControl |
+| GET | /api/v1/nodes/scale-in/preview | AbilityRoot | handleNodeScaleInPreview |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -2678,6 +2679,9 @@ Routes that do not fit an existing group.
 | POST | /api/v1/announcements/{id}/snooze | Session | handleAnnouncementSnooze |
 | POST | /api/v1/tokens/bulk-revoke | Session | handleBulkRevokeTokens |
 | POST | /api/v1/tokens/prune | AbilityRoot | handlePruneTokens |
+| GET | /api/v1/builds/runners/elastic/preview | AbilityRoot | handleElasticRunnersPreview |
+| GET | /api/v1/builds/placement | AbilityRoot | handleGetBuildPlacement |
+| PUT | /api/v1/builds/placement | AbilityRoot | handleSetBuildPlacement |
 | POST | /mcp | Public |  |
 
 ## See also

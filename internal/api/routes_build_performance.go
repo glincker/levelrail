@@ -11,6 +11,11 @@ func (rt *Router) registerBuildPerformanceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/builds/cache/quota", rt.requireAbility(AbilityRead, rt.handleBuildCacheQuota))
 	mux.HandleFunc("POST /api/v1/apps/{name}/build-cache/reclaim", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleReclaimAppBuildCache))
 	mux.HandleFunc("GET /api/v1/builds/runners", rt.requireAbility(AbilityRead, rt.handleListBuildRunners))
+	// A dry run plan only: it reads settings and facts and never creates or destroys a runner.
+	mux.HandleFunc("GET /api/v1/builds/runners/elastic/preview", rt.requireAbility(AbilityRoot, rt.handleElasticRunnersPreview))
+	// Placement lists fleet nodes and decides which machine builds every app, so root only.
+	mux.HandleFunc("GET /api/v1/builds/placement", rt.requireAbility(AbilityRoot, rt.handleGetBuildPlacement))
+	mux.HandleFunc("PUT /api/v1/builds/placement", rt.requireAbility(AbilityRoot, rt.handleSetBuildPlacement))
 	mux.HandleFunc("GET /api/v1/apps/{name}/build-runner", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppBuildRunner))
 	// Choosing where an app builds changes where its source and secrets are read, so deploy rights on the app.
 	mux.HandleFunc("PUT /api/v1/apps/{name}/build-runner", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleSetAppBuildRunner))

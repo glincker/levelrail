@@ -1,0 +1,200 @@
+// Wire contract between the control plane and an out-of-process build driver.
+// The driver serves this over a unix socket and the control plane is always
+// the client. Protocol version 1. Drivers are operator-installed on a node and
+// are a separate trust class from plugins.
+syntax = "proto3";
+
+package levelrail.build.v1;
+
+option go_package = "github.com/glincker/levelrail/internal/build/driverpb;driverpb";
+
+// BuildDriver is served by every build driver, in any language.
+service BuildDriver {
+  // Describe is called once on connect; the host rejects an unsupported protocol_version.
+  rpc Describe(DescribeRequest) returns (DescribeResponse);
+  // Build streams events and ends with exactly one done or failure frame.
+  rpc Build(BuildRequest) returns (stream BuildEvent);
+  // Cancel returns only after the build's work has stopped.
+  rpc Cancel(CancelRequest) returns (CancelResponse);
+}
+
+message DescribeRequest {
+  // Protocol versions the host can speak.
+  repeated uint32 host_protocol_versions = 1;
+}
+
+message DescribeResponse {
+  string name = 1;
+  string version = 2;
+  uint32 protocol_version = 3;
+  Capabilities capabilities = 4;
+}
+
+message Capabilities {
+  bool stage_events = 1;
+  bool per_stage_cache = 2;
+  bool cancel = 3;
+  bool rootless = 4;
+  bool needs_daemon = 5;
+  repeated string platforms = 6;
+  repeated BuildKind kinds = 7;
+}
+
+enum BuildKind {
+  BUILD_KIND_UNSPECIFIED = 0;
+  BUILD_KIND_DOCKERFILE = 1;
+  BUILD_KIND_RAILPACK = 2;
+  BUILD_KIND_OTHER = 3;
+}
+
+enum NetworkPolicy {
+  NETWORK_POLICY_UNSPECIFIED = 0;
+  NETWORK_POLICY_OPEN = 1;
+  NETWORK_POLICY_NONE = 2;
+  NETWORK_POLICY_BLOCK_PRIVATE = 3;
+}
+
+// ContextRef names the build context: a directory or tar on the node.
+message ContextRef {
+  oneof source {
+    string local_path = 1;
+    string tar_path = 2;
+  }
+}
+
+// ContextChunk is one piece of a context tar for a transport that streams it.
+message ContextChunk {
+  bytes data = 1;
+  bool last = 2;
+}
+
+// SecretRef names a secret the driver resolves on the node. Values never cross this wire.
+message SecretRef {
+  string id = 1;
+  string ref = 2;
+}
+
+message CacheHints {
+  bool no_cache = 1;
+  string cache_id = 2;
+  repeated string import_refs = 3;
+  repeated string export_refs = 4;
+}
+
+message BuildRequest {
+  string build_id = 1;
+  BuildKind kind = 2;
+  string tag = 3;
+  ContextRef context = 4;
+  string dockerfile_path = 5;
+  string target = 6;
+  string platform = 7;
+  map<string, string> build_args = 8;
+  repeated SecretRef secrets = 9;
+  CacheHints cache = 10;
+  NetworkPolicy network = 11;
+  map<string, string> labels = 12;
+  // Zero means no deadline from the host.
+  uint32 timeout_seconds = 13;
+  // Driver-specific settings, for example a railpack provider.
+  map<string, string> options = 14;
+}
+
+enum Phase {
+  PHASE_UNSPECIFIED = 0;
+  PHASE_START = 1;
+  PHASE_END = 2;
+}
+
+enum CacheState {
+  CACHE_STATE_UNSPECIFIED = 0;
+  CACHE_STATE_UNKNOWN = 1;
+  CACHE_STATE_HIT = 2;
+  CACHE_STATE_MISS = 3;
+  CACHE_STATE_PARTIAL = 4;
+}
+
+enum LogStream {
+  LOG_STREAM_UNSPECIFIED = 0;
+  LOG_STREAM_STDOUT = 1;
+  LOG_STREAM_STDERR = 2;
+}
+
+// StageEvent marks a stage (source, detect, install, build, export, push) starting or ending.
+message StageEvent {
+  string stage = 1;
+  string label = 2;
+  Phase phase = 3;
+  // Set on an end event when the stage failed.
+  string error = 4;
+  // The raw step name behind the stage, when the driver has one.
+  string step = 5;
+}
+
+message CacheEvent {
+  string stage = 1;
+  CacheState state = 2;
+  string warning = 3;
+}
+
+message LogEvent {
+  string stage = 1;
+  LogStream stream = 2;
+  bytes data = 3;
+}
+
+message ImageChunk {
+  bytes data = 1;
+}
+
+message Done {
+  string image_ref = 1;
+  string digest = 2;
+  int64 size_bytes = 3;
+  int64 duration_ms = 4;
+}
+
+enum FailureCode {
+  FAILURE_CODE_UNSPECIFIED = 0;
+  FAILURE_CODE_INVALID_REQUEST = 1;
+  FAILURE_CODE_UNSUPPORTED = 2;
+  FAILURE_CODE_BUILD_FAILED = 3;
+  FAILURE_CODE_CANCELLED = 4;
+  FAILURE_CODE_TIMEOUT = 5;
+  FAILURE_CODE_RESOURCE_EXHAUSTED = 6;
+  FAILURE_CODE_INTERNAL = 7;
+}
+
+message Failure {
+  FailureCode code = 1;
+  string message = 2;
+  bool retryable = 3;
+}
+
+message BuildEvent {
+  string build_id = 1;
+  oneof event {
+    StageEvent stage_event = 2;
+    CacheEvent cache_event = 3;
+    LogEvent log = 4;
+    ImageChunk image_chunk = 5;
+    Done done = 6;
+    Failure failure = 7;
+  }
+}
+
+message CancelRequest {
+  string build_id = 1;
+}
+
+enum FinalState {
+  FINAL_STATE_UNSPECIFIED = 0;
+  FINAL_STATE_CANCELLED = 1;
+  FINAL_STATE_FINISHED = 2;
+  FINAL_STATE_FAILED = 3;
+  FINAL_STATE_NOT_FOUND = 4;
+}
+
+message CancelResponse {
+  FinalState state = 1;
+}

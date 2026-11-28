@@ -2,6 +2,7 @@ package build
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -29,10 +30,12 @@ type NodeBuilder interface {
 // build node (SelectBuildNode, node.go) and either builds locally or
 // dispatches, with the same method set and the same results either way.
 type Router struct {
-	local  *Client
+	local  Driver
 	nodes  NodeSource
 	remote NodeBuilder
 	logger *slog.Logger
+	// demand reports builds that fell back to the control plane (demand.go).
+	demand demandSink
 
 	// policy, query, loads and slotLimit feed ChooseBuildNode; all optional,
 	// and with none set the choice is the original first online node.
@@ -113,6 +116,19 @@ func NewRouter(local *Client, nodes NodeSource, remote NodeBuilder, opts ...Rout
 	return r
 }
 
+// ErrNoImageLoader is returned when a remote build's image tar has nowhere to load.
+var ErrNoImageLoader = errors.New("build: this control plane has no docker daemon to load a built image tar into, use registry transfer")
+
+// NewDriverRouter builds a Router over a non-BuildKit local driver; an image tar sent back by a remote node is refused with ErrNoImageLoader.
+func NewDriverRouter(local Driver, nodes NodeSource, remote NodeBuilder, opts ...RouterOption) *Router {
+	r := &Router{local: local, nodes: nodes, remote: remote, logger: slog.Default()}
+	r.load = func(context.Context, io.Reader, string, func(ProgressEvent)) error { return ErrNoImageLoader }
+	for _, opt := range opts {
+		opt(r)
+	}
+	return r
+}
+
 // Build implements internal/deploy.ImageBuilder.
 func (r *Router) Build(ctx context.Context, req Request, progress func(ProgressEvent)) (*Result, error) {
 	nodeID, err := r.selectNode(ctx, AppFor(ctx, req.Tag))
@@ -136,7 +152,7 @@ func (r *Router) Build(ctx context.Context, req Request, progress func(ProgressE
 	if req.Network, err = ResolveForDispatch(ctx); err != nil {
 		return nil, err
 	}
-	remoteReq, err := NewRemoteRequest(req, r.local.cache)
+	remoteReq, err := NewRemoteRequest(req, r.local.CacheConfig())
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +172,7 @@ func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progres
 	if req.Network, err = ResolveForDispatch(ctx); err != nil {
 		return nil, err
 	}
-	remoteReq, err := NewRemoteRailpackRequest(req, r.local.cache)
+	remoteReq, err := NewRemoteRailpackRequest(req, r.local.CacheConfig())
 	if err != nil {
 		return nil, err
 	}
@@ -173,33 +189,42 @@ func (r *Router) SelectedNode(ctx context.Context) string {
 func (r *Router) Decide(ctx context.Context, app string) Decision {
 	d, err := r.decide(ctx, app)
 	if err != nil {
-		return Decision{Reason: "control plane: could not list build nodes"}
+		return Decision{Reason: "control plane: could not list build nodes", Kind: FallbackUnconfigured}
 	}
 	return d
 }
 
 // ImageSize reports a built image's size in bytes from the local image store, 0 when unknown.
 func (r *Router) ImageSize(ctx context.Context, tag string) int64 {
-	info, err := r.local.docker.ImageInspect(ctx, tag)
-	if err != nil {
-		return 0
-	}
-	return info.Size
+	return r.local.ImageSize(ctx, tag)
 }
 
 // selectNode honors a decision the Limiter already made for this build, so the
 // slot it queued on and the node it dispatches to cannot disagree.
 func (r *Router) selectNode(ctx context.Context, app string) (string, error) {
 	if d, ok := DecisionFrom(ctx); ok {
-		return d.Node, nil
+		r.demand.emit(r.logger, app, d)
+		return d.Node, blockedErr(d)
 	}
 	d, err := r.decide(ctx, app)
+	if err == nil {
+		r.demand.emit(r.logger, app, d)
+		err = blockedErr(d)
+	}
 	return d.Node, err
+}
+
+// blockedErr fails a build the policy refuses, carrying the actionable reason.
+func blockedErr(d Decision) error {
+	if d.Kind != FallbackControlPlaneBlocked {
+		return nil
+	}
+	return fmt.Errorf("%w: %s", ErrControlPlaneBuildBlocked, d.Reason)
 }
 
 func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 	if r.nodes == nil || r.remote == nil {
-		return Decision{Reason: "control plane: no build nodes configured"}, nil
+		return Decision{Reason: "control plane: no build nodes configured", Kind: FallbackUnconfigured}, nil
 	}
 	nodes, err := r.nodes(ctx)
 	if err != nil {
@@ -212,7 +237,7 @@ func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 	if policy == nil {
 		id := SelectBuildNode(nodes)
 		if id == "" {
-			return Decision{Reason: "control plane: no build node is online and accepting work"}, nil
+			return Decision{Reason: "control plane: no build node is online and accepting work", Kind: FallbackNoNodeOnline}, nil
 		}
 		return Decision{Node: id, Reason: "first online build node"}, nil
 	}

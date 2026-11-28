@@ -32,6 +32,8 @@ const (
 	CacheHit     = "hit"
 	CachePartial = "partial"
 	CacheMiss    = "miss"
+	// CacheUnknown is reported when a driver cannot say; never read as a miss.
+	CacheUnknown = "unknown"
 )
 
 // StageOrder lists the stages in the order a build runs them.
@@ -90,6 +92,10 @@ type StageObs struct {
 	Completed bool
 	Error     string
 	Log       string
+	// Stage is an explicit stage id from the driver; empty means classify Step.
+	Stage string
+	// CacheUnknown marks a completed step whose cache state the driver cannot report.
+	CacheUnknown bool
 }
 
 type stageState struct {
@@ -97,6 +103,7 @@ type stageState struct {
 	started   time.Time
 	vertices  int
 	cached    int
+	unknown   int
 	bytes     int64
 	tail      []string
 	failed    bool
@@ -140,7 +147,10 @@ func (s *StageTracker) Observe(ctx context.Context, o StageObs) string {
 	if s.finished {
 		return s.current
 	}
-	stage := ClassifyStage(o.Step)
+	stage := o.Stage
+	if !IsStage(stage) {
+		stage = ClassifyStage(o.Step)
+	}
 	if stage == "" {
 		stage = s.current
 	}
@@ -161,9 +171,12 @@ func (s *StageTracker) Observe(ctx context.Context, o StageObs) string {
 	}
 	if o.Completed {
 		st.vertices++
-		if o.Cached {
+		switch {
+		case o.CacheUnknown:
+			st.unknown++
+		case o.Cached:
 			st.cached++
-		} else {
+		default:
 			s.noteMiss(st, stage, o.Step)
 		}
 		if o.Error != "" {
@@ -249,6 +262,9 @@ func (s *StageTracker) Finish(ctx context.Context) {
 
 func summary(st *stageState) string {
 	base := fmt.Sprintf("vertices=%d cached=%d bytes=%d", st.vertices, st.cached, st.bytes)
+	if st.unknown > 0 {
+		base += fmt.Sprintf(" unknown=%d", st.unknown)
+	}
 	if st.missStep == "" {
 		return base
 	}
@@ -291,10 +307,19 @@ func MissCause(step, stage string, copyMissed, anyMissed bool) string {
 }
 
 func cacheReason(st *stageState) string {
-	if c := cacheState(st.vertices, st.cached); c != "" {
+	if c := cacheState(st.vertices-st.unknown, st.cached); c != "" {
 		return "cache_" + c
 	}
 	return ""
+}
+
+// CacheStateOf derives a stage's cache state from its vertex counts: hit when
+// all are cached, partial when some, miss when none, unknown without vertices.
+func CacheStateOf(vertices, cached int) string {
+	if c := cacheState(vertices, cached); c != "" {
+		return c
+	}
+	return CacheUnknown
 }
 
 func cacheState(vertices, cached int) string {
@@ -320,15 +345,17 @@ func SummaryLine(detail string) string {
 
 // StageView is the API and CLI shape of one build stage.
 type StageView struct {
-	Stage          string     `json:"stage"`
-	Status         string     `json:"status"`
-	StartedAt      time.Time  `json:"started_at"`
-	EndedAt        *time.Time `json:"ended_at,omitempty"`
-	DurationMS     int64      `json:"duration_ms"`
-	Cache          string     `json:"cache,omitempty"`
-	Vertices       int        `json:"vertices"`
-	CachedVertices int        `json:"cached_vertices"`
-	LogBytes       int64      `json:"log_bytes"`
+	Stage      string     `json:"stage"`
+	Status     string     `json:"status"`
+	StartedAt  time.Time  `json:"started_at"`
+	EndedAt    *time.Time `json:"ended_at,omitempty"`
+	DurationMS int64      `json:"duration_ms"`
+	Cache      string     `json:"cache,omitempty"`
+	// CacheState is hit, partial, miss or unknown; unknown never means miss.
+	CacheState     string `json:"cache_state"`
+	Vertices       int    `json:"vertices"`
+	CachedVertices int    `json:"cached_vertices"`
+	LogBytes       int64  `json:"log_bytes"`
 	// MissStep and MissCause name the first step that missed the cache and
 	// why it likely did; empty when nothing missed.
 	MissStep  string `json:"miss_step,omitempty"`
@@ -352,7 +379,9 @@ func StagesFromRows(rows []store.DeployTraceStep) []StageView {
 			v.EndedAt = &e
 		}
 		_, _ = fmt.Sscanf(SummaryLine(r.Detail), "vertices=%d cached=%d bytes=%d", &v.Vertices, &v.CachedVertices, &v.LogBytes)
-		v.Cache = cacheState(v.Vertices, v.CachedVertices)
+		unknown := parseUnknown(SummaryLine(r.Detail))
+		v.Cache = cacheState(v.Vertices-unknown, v.CachedVertices)
+		v.CacheState = CacheStateOf(v.Vertices-unknown, v.CachedVertices)
 		v.MissCause, v.MissStep = parseMiss(SummaryLine(r.Detail))
 		out = append(out, v)
 	}
@@ -382,4 +411,14 @@ func parseMiss(line string) (cause, step string) {
 	}
 	cause, step, _ = strings.Cut(rest, " miss=")
 	return cause, step
+}
+
+func parseUnknown(line string) int {
+	_, rest, ok := strings.Cut(line, " unknown=")
+	if !ok {
+		return 0
+	}
+	var n int
+	_, _ = fmt.Sscanf(rest, "%d", &n)
+	return n
 }

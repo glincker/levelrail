@@ -5,6 +5,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -78,13 +80,29 @@ func (rt *Router) handleSetAppNode(w http.ResponseWriter, r *http.Request) {
 // shortcut (apps_move_with_volumes.go), so there is exactly one place that
 // performs an ordinary, no-volumes-involved placement change.
 func (rt *Router) applyPlainNodeMove(ctx context.Context, name, oldNodeID, newNodeID string) error {
+	// The move clears replica_nodes, so the old spread is read first to tear every holder down.
+	var oldReplicas []string
+	if svc, err := rt.apps.GetDesiredService(ctx, name); err == nil {
+		oldReplicas = svc.ReplicaNodes
+	}
 	if err := rt.apps.UpdateServiceNode(ctx, name, newNodeID); err != nil {
 		return err
 	}
-	if oldNodeID != newNodeID {
-		rt.teardownServiceContainers(name, oldNodeID)
+	if left := nodesLeftBehind(oldNodeID, oldReplicas, newNodeID); len(left) > 0 {
+		rt.teardownServiceContainers(name, strings.Join(left, ","))
 	}
 	return nil
+}
+
+// nodesLeftBehind is the old home plus old replica nodes minus the new home, deduplicated.
+func nodesLeftBehind(oldNodeID string, oldReplicas []string, newNodeID string) []string {
+	var left []string
+	for _, n := range append([]string{oldNodeID}, oldReplicas...) {
+		if n != newNodeID && !slices.Contains(left, n) {
+			left = append(left, n)
+		}
+	}
+	return left
 }
 
 // setAppProjectRequest is PUT /api/v1/apps/{name}/project's body, the

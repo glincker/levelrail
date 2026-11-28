@@ -3,7 +3,7 @@ package trafficexport
 import (
 	"time"
 
-	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/accesslog"
 )
 
 // Event is the vendor-neutral record of one finished edge request. It never
@@ -32,7 +32,7 @@ type Event struct {
 
 // NewEvent builds an Event from an access record and the app name the caller
 // resolved for its route key.
-func NewEvent(app string, rec ingress.AccessRecord) Event {
+func NewEvent(app string, rec accesslog.AccessRecord) Event {
 	return Event{
 		Time: rec.Time, App: app, Host: rec.Host, Method: rec.Method, Path: rec.Path,
 		Status: rec.Status, DurationMS: rec.Millis, BytesIn: rec.BytesIn, BytesOut: rec.BytesOut,

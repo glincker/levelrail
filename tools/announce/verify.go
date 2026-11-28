@@ -79,6 +79,9 @@ func verifyFeed(raw, sigRaw []byte, roles *Roles, o VerifyOpts) VerifyResult {
 	if f.Schema != 1 {
 		return reject(errBadSchema, fmt.Sprintf("unsupported schema %d", f.Schema))
 	}
+	if !securitySigned(signers, roles) && hasSecurityItems(f.Items) {
+		return reject(errNoTrusted, "security items need a signature from a security key on the whole file")
+	}
 	if f.Sequence <= o.LastSequence {
 		return reject(errReplay, fmt.Sprintf("sequence %d is not above stored %d", f.Sequence, o.LastSequence))
 	}
@@ -130,6 +133,24 @@ func checkSignatures(raw []byte, sigs []SigEntry, roles *Roles, o VerifyOpts) ([
 		return nil, &r
 	}
 	return signers, nil
+}
+
+func securitySigned(signers []string, roles *Roles) bool {
+	for _, id := range signers {
+		if k := roles.key(id); k != nil && (slices.Contains(k.Tiers, "advisory") || slices.Contains(k.Tiers, "critical")) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasSecurityItems(items []Item) bool {
+	for _, it := range items {
+		if it.Tier == "advisory" || it.Tier == "critical" {
+			return true
+		}
+	}
+	return false
 }
 
 func tierSigned(tier string, signers []string, roles *Roles) bool {

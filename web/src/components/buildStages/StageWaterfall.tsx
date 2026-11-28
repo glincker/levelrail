@@ -9,6 +9,8 @@ import { formatDurationMs } from '../../lib/deployDuration'
 import {
   buildWaterfall,
   cacheChipState,
+  hasStageEvents,
+  stageDurationMs,
   wallGap,
   type BuildStagesResponse,
   type BuildStageName,
@@ -48,6 +50,58 @@ function gapText(
   })
 }
 
+function DriverChip({ driver }: { driver: string }) {
+  const { t } = useDeployDetailT()
+  return (
+    <span
+      data-testid="driver-chip"
+      className="inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+    >
+      {t('buildStages.driver', { driver })}
+    </span>
+  )
+}
+
+// A builder without stage events reports one build, so no axis is drawn.
+function SingleBuildRow({
+  data,
+  nowMs,
+}: {
+  data: BuildStagesResponse
+  nowMs: number
+}) {
+  const { t } = useDeployDetailT()
+  const stage = data.stages.find((s) => s.stage === 'build') ?? data.stages[0]
+  const Icon = stage ? ICON[stage.status] : null
+  return (
+    <section
+      aria-label={t('buildStages.singleLabel')}
+      data-testid="single-build-row"
+      className="flex flex-wrap items-center gap-2 py-1 text-xs"
+    >
+      {Icon && stage ? (
+        <Icon
+          className={`size-3.5 shrink-0 ${ICON_CLASS[stage.status]}`}
+          aria-hidden="true"
+        />
+      ) : null}
+      <span className="text-foreground">{t('buildStages.stage.build')}</span>
+      {stage ? (
+        <>
+          <span className="font-mono text-muted-foreground">
+            {formatDurationMs(stageDurationMs(stage, nowMs)) ?? '-'}
+          </span>
+          <CacheChip state={cacheChipState(stage)} />
+        </>
+      ) : null}
+      {data.driver ? <DriverChip driver={data.driver} /> : null}
+      <span className="text-muted-foreground">
+        {t('buildStages.noStageEvents')}
+      </span>
+    </section>
+  )
+}
+
 /** One compact row per stage on a shared time axis; a row selects its log. */
 export function StageWaterfall({
   data,
@@ -66,11 +120,13 @@ export function StageWaterfall({
   // Summed here so a running stage counts its elapsed time; the server total is 0 until it ends.
   const stagesMs = wf.rows.reduce((sum, r) => sum + r.durationMs, 0)
   const gap = running ? '' : gapText(wallGap(data), t)
+  if (!hasStageEvents(data)) return <SingleBuildRow data={data} nowMs={nowMs} />
   return (
     <section
       aria-label={t('buildStages.waterfallLabel')}
       className="space-y-1.5"
     >
+      {data.driver ? <DriverChip driver={data.driver} /> : null}
       <ul className="divide-y divide-border/60">
         {wf.rows.map((row) => {
           const stage = data.stages.find((s) => s.stage === row.stage)

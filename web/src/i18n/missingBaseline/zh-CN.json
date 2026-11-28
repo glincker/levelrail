@@ -2,7 +2,12 @@
   "missing": [
     "common:confirmDialog.impactBackups_other",
     "common:confirmDialog.impactDomains_other",
-    "common:confirmDialog.impactVolumes_other"
+    "common:confirmDialog.impactVolumes_other",
+    "deployDetail:buildStages.cache.unknown",
+    "deployDetail:buildStages.driver",
+    "deployDetail:buildStages.noStageEvents",
+    "deployDetail:buildStages.singleLabel",
+    "deployDetail:runActions.retryWhy"
   ],
   "knownIssues": []
 }
