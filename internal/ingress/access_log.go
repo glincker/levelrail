@@ -103,6 +103,7 @@ type AccessLog struct {
 	rings        map[string]*accessRing
 
 	rotationSrc atomic.Pointer[func() time.Duration]
+	sessionSrc  atomic.Pointer[func() time.Duration]
 	secretOnce  sync.Once
 	secret      []byte
 

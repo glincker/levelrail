@@ -833,8 +833,10 @@ telemetry.metrics_retention
 telemetry.retention_batch_pause
 telemetry.retention_batch_rows
 telemetry.retention_sweep_budget
+telemetry.visitor_bot_patterns
 telemetry.visitor_history_retention
 telemetry.visitor_salt_rotation
+telemetry.visitor_session_timeout
 templates.cap_devices
 templates.cap_docker_api
 templates.cap_host_network

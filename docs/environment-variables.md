@@ -822,8 +822,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RETENTION_BATCH_PAUSE` | [`telemetry.retention_batch_pause`](/runtime-settings#observability) | `50ms` |
 | `APP_RETENTION_BATCH_ROWS` | [`telemetry.retention_batch_rows`](/runtime-settings#observability) | `5000` |
 | `APP_RETENTION_SWEEP_BUDGET` | [`telemetry.retention_sweep_budget`](/runtime-settings#observability) | `10s` |
+| `APP_VISITOR_BOT_PATTERNS` | [`telemetry.visitor_bot_patterns`](/runtime-settings#observability) | empty |
 | `APP_VISITOR_HISTORY_RETENTION` | [`telemetry.visitor_history_retention`](/runtime-settings#observability) | `168h0m0s` |
 | `APP_VISITOR_SALT_ROTATION` | [`telemetry.visitor_salt_rotation`](/runtime-settings#observability) | `24h0m0s` |
+| `APP_VISITOR_SESSION_TIMEOUT` | [`telemetry.visitor_session_timeout`](/runtime-settings#observability) | `30m0s` |
 | `APP_UI_OUTBOUND_UTM` | [`ui.outbound_utm`](/runtime-settings#observability) | `true` |
 | `APP_VITALS_ENABLED` | [`vitals.enabled`](/runtime-settings#observability) | `false` |
 | `APP_VITALS_FLUSH_SECONDS` | [`vitals.flush_interval_seconds`](/runtime-settings#observability) | `10` |

@@ -21,12 +21,14 @@ const (
 	Prefetch
 	// Ignored counts in RED metrics but never in analytics (health checks).
 	Ignored
+	// Monitor is an uptime or health probe. It sits after Ignored so the stored class arrays keep their size.
+	Monitor
 )
 
-// Count is the number of user-visible classes (Ignored is not one of them).
+// Count is the number of stored classes (Ignored and Monitor are not among them).
 const Count = int(Ignored)
 
-var classNames = [...]string{"other", "page", "api", "asset", "bot", "prefetch", "ignored"}
+var classNames = [...]string{"other", "page", "api", "asset", "bot", "prefetch", "ignored", "monitor"}
 
 // String is the wire name of the class.
 func (c Class) String() string {
@@ -59,7 +61,7 @@ type Result struct {
 const UnknownBot = "unknown automated"
 
 // Classify decides the class of one finished request. The first matching step
-// wins: path rules, bots, prefetch, client navigation, Sec-Fetch-Dest, fallback.
+// wins: path rules, monitors, bots, prefetch, client navigation, Sec-Fetch-Dest, fallback.
 // A nil rules value means DefaultRules.
 func Classify(r *http.Request, resp Response, rules *Rules) Result {
 	if rules == nil {
@@ -67,6 +69,9 @@ func Classify(r *http.Request, resp Response, rules *Rules) Result {
 	}
 	if idx, c, ok := rules.match(r.URL.Path); ok {
 		return Result{Class: c, Rule: idx + 1}
+	}
+	if name, ok := monitorName(r.UserAgent()); ok {
+		return Result{Class: Monitor, Bot: name}
 	}
 	if name, ok := botName(r.UserAgent(), resp.Shielded); ok {
 		return Result{Class: Bot, Bot: name}
