@@ -29,7 +29,7 @@ type NodeBuilder interface {
 // build node (SelectBuildNode, node.go) and either builds locally or
 // dispatches, with the same method set and the same results either way.
 type Router struct {
-	local  *Client
+	local  Driver
 	nodes  NodeSource
 	remote NodeBuilder
 	logger *slog.Logger
@@ -136,7 +136,7 @@ func (r *Router) Build(ctx context.Context, req Request, progress func(ProgressE
 	if req.Network, err = ResolveForDispatch(ctx); err != nil {
 		return nil, err
 	}
-	remoteReq, err := NewRemoteRequest(req, r.local.cache)
+	remoteReq, err := NewRemoteRequest(req, r.local.CacheConfig())
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +156,7 @@ func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progres
 	if req.Network, err = ResolveForDispatch(ctx); err != nil {
 		return nil, err
 	}
-	remoteReq, err := NewRemoteRailpackRequest(req, r.local.cache)
+	remoteReq, err := NewRemoteRailpackRequest(req, r.local.CacheConfig())
 	if err != nil {
 		return nil, err
 	}
@@ -180,11 +180,7 @@ func (r *Router) Decide(ctx context.Context, app string) Decision {
 
 // ImageSize reports a built image's size in bytes from the local image store, 0 when unknown.
 func (r *Router) ImageSize(ctx context.Context, tag string) int64 {
-	info, err := r.local.docker.ImageInspect(ctx, tag)
-	if err != nil {
-		return 0
-	}
-	return info.Size
+	return r.local.ImageSize(ctx, tag)
 }
 
 // selectNode honors a decision the Limiter already made for this build, so the

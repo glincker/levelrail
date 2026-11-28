@@ -155,7 +155,7 @@ func (r *Router) localCacheAuth(ctx context.Context, req Request) (*CacheAuth, f
 	if cfg.Mode != TransferRegistry || !cfg.TokenAuth || cfg.Issuer == nil || cfg.TokenTTL <= 0 || cfg.RegistryHost == "" {
 		return nil, func() {}
 	}
-	repo := cacheRepoFull(r.local.cache.ForApp(req.cacheID()), cfg.RegistryHost)
+	repo := cacheRepoFull(r.local.CacheConfig().ForApp(req.cacheID()), cfg.RegistryHost)
 	if repo == "" {
 		return nil, func() {}
 	}
