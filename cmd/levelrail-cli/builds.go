@@ -202,8 +202,16 @@ func runBuildsShow(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return reportError(stdout, stderr, c.jsonO, fmt.Errorf("show build: %w", err))
 	}
+	// Best effort: an older server or a build without stages just omits the driver.
+	driver := ""
+	if st, serr := c.client.GetDeployStages(bg(), b.App, b.ID); serr == nil {
+		driver = st.Driver
+	}
 	return writeScheduledTaskResult(stdout, stderr, c.of, b, func() {
 		_, _ = fmt.Fprintf(stdout, "%s  %s  %s\n", b.ID, b.App, b.Status)
+		if driver != "" {
+			_, _ = fmt.Fprintf(stdout, "driver %s\n", driver)
+		}
 		_, _ = fmt.Fprintf(stdout, "duration %s, cache hit %s, image %s, node %s, platform %s\n", buildDuration(b), buildCache(b), buildDelta(b), buildNodeLabel(b.Node), buildOrDash(b.Platform))
 		_, _ = fmt.Fprintf(stdout, "logs: %s apps deploys logs %s %s\n", prog, b.App, b.ID)
 		if b.Error != "" {

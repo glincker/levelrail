@@ -155,3 +155,21 @@ func TestBuildsLogsFollowRunningStopsAtTerminalStatus(t *testing.T) {
 		t.Fatalf("code = %d out = %q", code, out)
 	}
 }
+
+func TestBuildsLogsStageStateUnknownAndPartial(t *testing.T) {
+	srv := buildsLogsServer(t, "succeeded", `{"stages":[{"stage":"install","status":"succeeded","cache":"miss","cache_state":"unknown"},{"stage":"build","status":"succeeded","cache_state":"partial"}]}`)
+	defer srv.Close()
+	_, out := runBuildsLogsFor(t, srv, "b1")
+	if !strings.Contains(out, "== install (succeeded, cache unknown)") || !strings.Contains(out, "cache partial") || strings.Contains(out, "cache miss") {
+		t.Fatalf("unexpected headers:\n%s", out)
+	}
+}
+
+func TestBuildsLogsNoStageEventsDriverPrintsPlainLog(t *testing.T) {
+	srv := buildsLogsServer(t, "succeeded", `{"driver":"classic","capabilities":{"stage_events":false},"stages":[{"stage":"build","status":"succeeded","cache_state":"hit"}]}`)
+	defer srv.Close()
+	_, out := runBuildsLogsFor(t, srv, "b1")
+	if out != "plain line\n" {
+		t.Fatalf("out = %q", out)
+	}
+}

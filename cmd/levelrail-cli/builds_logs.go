@@ -24,6 +24,15 @@ func buildCacheLabel(state string) string {
 	return "unknown"
 }
 
+// stageCacheState prefers the additive cache_state and falls back to the older
+// cache field only when an older server sent no cache_state.
+func stageCacheState(s apiclient.DeployStage) string {
+	if s.CacheState != "" {
+		return s.CacheState
+	}
+	return s.Cache
+}
+
 func buildFinished(b apiclient.BuildResource) bool {
 	return b.FinishedAt != nil || b.Status == "succeeded" || buildFailed(b.Status)
 }
@@ -89,12 +98,12 @@ func runBuildsLogs(prog string, args []string, stdout, stderr io.Writer, lookupE
 // stage prefix; without any it falls back to the plain log, one row.
 func printBuildLogs(ctx context.Context, client *Client, app, id string, stdout, stderr io.Writer, jsonOut bool) int {
 	stages, err := client.GetDeployStages(ctx, app, id)
-	if err != nil || len(stages.Stages) == 0 {
+	if err != nil || len(stages.Stages) == 0 || (stages.Capabilities != nil && !stages.Capabilities.StageEvents) {
 		return runAppsDeploysLogsStored(client, app, id, stdout, stderr, jsonOut)
 	}
 	for _, s := range stages.Stages {
 		if !jsonOut {
-			_, _ = fmt.Fprintf(stdout, "== %s (%s, cache %s)\n", s.Stage, s.Status, buildCacheLabel(s.Cache))
+			_, _ = fmt.Fprintf(stdout, "== %s (%s, cache %s)\n", s.Stage, s.Status, buildCacheLabel(stageCacheState(s)))
 		}
 		if rc := streamBuildStage(ctx, client, app, id, s.Stage, s.Stage, true, stdout, stderr, jsonOut); rc != exitOK {
 			return rc
