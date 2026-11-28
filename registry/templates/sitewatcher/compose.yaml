@@ -7,7 +7,8 @@ services:
     environment:
       DATABASE_PATH: /data/sitewatcher.db
       SITEWATCHER_WEB_BIND: 0.0.0.0
-      SITEWATCHER_WEB_ALLOWED_HOSTS: ${SERVICE_FQDN_WEB:-localhost}
+      # Loopback names let the in-container probe pass; upstream lists them too.
+      SITEWATCHER_WEB_ALLOWED_HOSTS: 127.0.0.1,localhost,${SERVICE_FQDN_WEB:-localhost}
     volumes:
       - sitewatcher_data:/data
     healthcheck:
