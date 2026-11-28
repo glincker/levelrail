@@ -98,6 +98,8 @@ func buildExplainTable() map[string]Explanation {
 			"Add a 1 to 2 GB swap file, then press Re-check.", "", KindManual),
 		ex("build_memory", "The host has less memory than a typical web build needs.", "Builds may fail with out-of-memory errors.",
 			"Add swap or memory, or build on a bigger node. Open Settings, then Builds, to pick the build node.", "", KindGuided),
+		ex("build_driver", "The build engine is set to Buildah but the buildah program is missing or too old.", "Builds on the control plane fail until it is installed.",
+			"Install buildah 1.24 or newer, or set the build engine back to BuildKit in Settings and restart.", "", KindManual),
 		ex("database_audit_health", "Some database explorer audit events were dropped or failed to write.", "The audit trail has gaps for that period.",
 			"Raise the audit queue size in Settings, check the control plane disk, then press Re-check.", "", KindManual),
 		ex("database_alerts", "One or more databases are crash looping, running out of connections, filling their disk or missing a backup.", "The affected database may stop accepting work or lose its recovery point.",

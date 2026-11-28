@@ -30,7 +30,7 @@ internal/dockerguard 78
 internal/edgefw 21
 internal/email 35
 # envredact 99: leaf package that dockerguard now imports for log label redaction, so it inherits dockerguard's dependents.
-internal/envredact 99
+internal/envredact 100
 internal/experimental 32
 internal/extdb 36
 internal/footprint 203

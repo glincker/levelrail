@@ -87,6 +87,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("host_pressure", doctorGroupHost, rt.doctorCheckHostPressure),
 		one("host_swap", doctorGroupHost, rt.doctorCheckNoSwap),
 		one("build_memory", doctorGroupHost, rt.doctorCheckBuildMemory),
+		one("build_driver", doctorGroupHost, rt.doctorCheckBuildDriver),
 		one("personal_builder_owner", doctorGroupHost, rt.doctorCheckPersonalBuilders),
 		one("build_queue", doctorGroupHost, rt.doctorCheckBuildQueue),
 		one("build_placement", doctorGroupHost, rt.doctorCheckBuildPlacement),
