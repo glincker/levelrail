@@ -21,12 +21,16 @@ const (
 	FallbackTrustBlocked     FallbackKind = "trust_blocked"
 	FallbackControlPlaneMode FallbackKind = "control_plane_mode"
 	FallbackUnconfigured     FallbackKind = "unconfigured"
+	// FallbackPlacementOrder is a build the placement order sent to the control plane on purpose.
+	FallbackPlacementOrder FallbackKind = "placement_order"
+	// FallbackControlPlaneBlocked is a build with no usable runner that the policy never forbids the control plane to take.
+	FallbackControlPlaneBlocked FallbackKind = "control_plane_blocked"
 )
 
 // wantsRunner reports whether a new runner could have taken the build.
 func (k FallbackKind) wantsRunner() bool {
 	switch k {
-	case FallbackNoBuildNodes, FallbackNoNodeOnline, FallbackPlatformMissing, FallbackCapacity:
+	case FallbackNoBuildNodes, FallbackNoNodeOnline, FallbackPlatformMissing, FallbackCapacity, FallbackControlPlaneBlocked:
 		return true
 	}
 	return false

@@ -57,7 +57,7 @@ func init() {
 // wireBuildRunnerSettings feeds the saved values to the build router so changes apply live.
 func wireBuildRunnerSettings(svc *runtimesettings.Service) {
 	build.SetRunnerPolicyResolver(func(ctx context.Context) build.Policy {
-		return build.Policy{
+		return placementPolicy(ctx, svc, build.Policy{
 			Strategy:     build.ParseStrategy(svc.String(ctx, KeyBuildRunnerStrategy)),
 			PressureHold: svc.Bool(ctx, KeyBuildRemotePressure),
 			StaleAfter:   svc.Duration(ctx, KeyBuildRunnerStaleAfter),
@@ -66,7 +66,7 @@ func wireBuildRunnerSettings(svc *runtimesettings.Service) {
 
 			PersonalInProduction: svc.Bool(ctx, KeyBuildPersonalInProduction),
 			PersonalScope:        svc.String(ctx, KeyBuildPersonalBuilderScope),
-		}
+		})
 	})
 }
 

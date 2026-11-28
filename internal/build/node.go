@@ -97,6 +97,11 @@ type Policy struct {
 	PersonalInProduction bool
 	// PersonalScope is ScopeOwner, ScopeTeam or ScopeAll; empty means owner.
 	PersonalScope string
+	// PlacementOrder, DefaultNode, ControlPlane and ControlPlaneArch carry the operator's build placement (placement.go); all zero keeps routing as it was.
+	PlacementOrder   []string
+	DefaultNode      string
+	ControlPlane     string
+	ControlPlaneArch string
 }
 
 // Personal builder scopes: whose apps a personal builder may receive.
@@ -290,6 +295,10 @@ func (n NodeInfo) label() string {
 // answer is the control plane, with the reason, so a build never fails for
 // want of a runner.
 func ChooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
+	return blockControlPlane(chooseBuildNode(nodes, q, p), p)
+}
+
+func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 	if q.Mode == ModeControlPlane {
 		return Decision{Reason: "control plane: chosen for this app", Kind: FallbackControlPlaneMode}
 	}
@@ -341,6 +350,9 @@ func ChooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 				return Decision{Reason: "control plane: no runner carries labels " + labelString(q.Labels), Kind: FallbackLabelMissing}
 			}
 		}
+		if d, ok := placeByOrder(live, q, p, localNode(nodes)); ok {
+			return d
+		}
 		return Decision{Node: live[0].ID, Trust: live[0].tier(), Reason: "first online build node " + live[0].label()}
 	}
 
@@ -363,6 +375,9 @@ func ChooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 		}
 	}
 
+	if d, ok := placeByOrder(live, q, p, localNode(nodes)); ok {
+		return d
+	}
 	best, bestScore := live[0], scoreNode(live[0], q, p)
 	for _, n := range live[1:] {
 		if s := scoreNode(n, q, p); s > bestScore {

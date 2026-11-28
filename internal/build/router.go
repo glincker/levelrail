@@ -190,13 +190,22 @@ func (r *Router) ImageSize(ctx context.Context, tag string) int64 {
 func (r *Router) selectNode(ctx context.Context, app string) (string, error) {
 	if d, ok := DecisionFrom(ctx); ok {
 		r.demand.emit(r.logger, app, d)
-		return d.Node, nil
+		return d.Node, blockedErr(d)
 	}
 	d, err := r.decide(ctx, app)
 	if err == nil {
 		r.demand.emit(r.logger, app, d)
+		err = blockedErr(d)
 	}
 	return d.Node, err
+}
+
+// blockedErr fails a build the policy refuses, carrying the actionable reason.
+func blockedErr(d Decision) error {
+	if d.Kind != FallbackControlPlaneBlocked {
+		return nil
+	}
+	return fmt.Errorf("%w: %s", ErrControlPlaneBuildBlocked, d.Reason)
 }
 
 func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
