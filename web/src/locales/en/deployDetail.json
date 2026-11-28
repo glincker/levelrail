@@ -423,6 +423,7 @@
     "redeploy": "Redeploy",
     "retry": "Retry",
     "redeployWhy": "Starts a new deploy of this image.",
+    "retryWhy": "Rebuilds the latest commit on the branch, not the failed commit.",
     "redeployOff": "Wait for the run to finish first.",
     "rollback": "Roll back to this",
     "rollbackWhy": "Serve this release again.",

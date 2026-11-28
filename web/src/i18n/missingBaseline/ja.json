@@ -3,6 +3,7 @@
     "common:confirmDialog.impactBackups_other",
     "common:confirmDialog.impactDomains_other",
     "common:confirmDialog.impactVolumes_other",
+    "deployDetail:runActions.retryWhy",
     "settings:accountPage.access.description",
     "settings:accountPage.description",
     "settings:accountPage.password.changedBody",

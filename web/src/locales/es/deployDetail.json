@@ -423,6 +423,7 @@
     "redeploy": "Volver a desplegar",
     "retry": "Reintentar",
     "redeployWhy": "Inicia un nuevo despliegue de esta imagen.",
+    "retryWhy": "Reconstruye el commit más reciente de la rama, no el commit que falló.",
     "redeployOff": "Espera a que termine la ejecución.",
     "rollback": "Volver a esta versión",
     "rollbackWhy": "Sirve de nuevo esta versión.",

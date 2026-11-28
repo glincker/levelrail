@@ -2,7 +2,8 @@
   "missing": [
     "common:confirmDialog.impactBackups_other",
     "common:confirmDialog.impactDomains_other",
-    "common:confirmDialog.impactVolumes_other"
+    "common:confirmDialog.impactVolumes_other",
+    "deployDetail:runActions.retryWhy"
   ],
   "knownIssues": []
 }
