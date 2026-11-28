@@ -73,7 +73,7 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 	}
 
 	if p.ProviderServerID != "" {
-		provisioner, ok, status, msg := rt.resolveNodeProvisioner(ctx, p.Provider)
+		provisioner, ok, status, msg := rt.resolveProvisionerForRow(ctx, p)
 		if !ok {
 			return p, provisionRefused(status, msg)
 		}
@@ -106,6 +106,15 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 	}
 	p.Status, p.UpdatedAt, p.FailureReason = store.NodeProvisionStatusDestroyed, now, ""
 	return p, nil
+}
+
+// resolveProvisionerForRow uses the account that built the server, so a delete never goes to another account's credential.
+// An elastic row without an account is refused rather than guessed.
+func (rt *Router) resolveProvisionerForRow(ctx context.Context, p store.NodeProvision) (NodeProvisioner, bool, int, string) {
+	if p.Elastic && p.AccountID == "" {
+		return nil, false, http.StatusConflict, "the runner has no recorded cloud account, delete the server in the provider console"
+	}
+	return rt.resolveNodeProvisionerForAccount(ctx, p.Provider, p.AccountID)
 }
 
 func (rt *Router) markProvisionDestroying(ctx context.Context, p store.NodeProvision) error {

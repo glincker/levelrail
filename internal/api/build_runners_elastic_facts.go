@@ -31,7 +31,12 @@ type elasticFacts struct {
 	nodes   map[string]store.Node
 	labels  map[string]map[string]string
 	spend   float64
-	prices  map[string]float64
+	// projected is what live runners will still cost to the end of the month.
+	projected float64
+	prices    map[string]float64
+	// nodesKnown and labelsKnown are false when the read failed, so absence proves nothing.
+	nodesKnown  bool
+	labelsKnown bool
 }
 
 // elasticRowSource is the default ElasticRunnerSource: it reads the real provision rows.
@@ -60,9 +65,10 @@ func (s *elasticRowSource) ElasticRunners(ctx context.Context) []buildrunners.Ru
 	return s.read(ctx).runners
 }
 
-// ElasticSpendMonthUSD is the month to date cost of elastic runners from listed prices.
+// ElasticSpendMonthUSD is the projected month cost: spend so far plus what live runners still cost.
 func (s *elasticRowSource) ElasticSpendMonthUSD(ctx context.Context) float64 {
-	return s.read(ctx).spend
+	f := s.read(ctx)
+	return f.spend + f.projected
 }
 
 // ElasticPrices maps each allowed size to its listed monthly USD price.
@@ -137,6 +143,7 @@ func (rt *Router) elasticFactsFromRows(ctx context.Context, now time.Time, rows 
 	f := emptyElasticFacts()
 	if rt.nodes != nil {
 		if list, err := rt.nodes.ListNodes(ctx); err == nil {
+			f.nodesKnown = true
 			for _, n := range list {
 				f.nodes[n.ID] = n
 			}
@@ -144,7 +151,7 @@ func (rt *Router) elasticFactsFromRows(ctx context.Context, now time.Time, rows 
 	}
 	if rt.multiNode != nil {
 		if l, err := rt.multiNode.store.ListNodeLabels(ctx); err == nil {
-			f.labels = l
+			f.labels, f.labelsKnown = l, true
 		}
 	}
 	infos := map[string]struct {
@@ -175,6 +182,7 @@ func (rt *Router) elasticFactsFromRows(ctx context.Context, now time.Time, rows 
 		if !provisionCountsAgainstCap(p) {
 			continue
 		}
+		f.projected += elasticRowRemaining(p, f.prices, now)
 		r := buildrunners.Runner{ID: p.ID, Arch: p.Arch, Elastic: true, MonthlyUSD: f.prices[p.Size]}
 		if p.Status == store.NodeProvisionStatusDestroying {
 			r.Cordoned = true
@@ -219,4 +227,14 @@ func elasticRowSpend(p store.NodeProvision, prices map[string]float64, now time.
 		return unknownSpendUSD
 	}
 	return price * end.Sub(start).Hours() / hoursPerMonth
+}
+
+// elasticRowRemaining prices what a live row will still cost until the month ends; an unpriced size fails closed.
+func elasticRowRemaining(p store.NodeProvision, prices map[string]float64, now time.Time) float64 {
+	monthEnd := time.Date(now.Year(), now.Month()+1, 1, 0, 0, 0, 0, now.Location())
+	price, ok := prices[p.Size]
+	if !ok {
+		return unknownSpendUSD
+	}
+	return price * monthEnd.Sub(now).Hours() / hoursPerMonth
 }

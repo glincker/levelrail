@@ -36,6 +36,19 @@ func (d *demandRing) record(in build.Demand) {
 	d.items = append(d.items, in)
 }
 
+// ClearElasticDemand drops the remembered demands for arch once a runner was created for them.
+func (d *demandRing) ClearElasticDemand(arch string) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	kept := d.items[:0]
+	for _, it := range d.items {
+		if it.Arch != arch {
+			kept = append(kept, it)
+		}
+	}
+	d.items = kept
+}
+
 // ElasticDemands returns the demands younger than the wait window, so a stale build never asks for a runner.
 func (d *demandRing) ElasticDemands(ctx context.Context) []buildrunners.Demand {
 	age := d.maxAge(ctx)

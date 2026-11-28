@@ -302,7 +302,7 @@ func TestElasticWorkerNeverDestroysNonElastic(t *testing.T) {
 func TestElasticWorkerOrphanSweep(t *testing.T) {
 	now := time.Now()
 	ghost := store.NodeProvision{ID: "ghost", Provider: "hetzner", Region: "fsn1", Size: "cx22", Name: "ghost-1", Role: "build", Elastic: true,
-		Arch: "linux/amd64", Status: store.NodeProvisionStatusReady, ProviderServerID: "srv-ghost", NodeID: "gone", CreatedAt: now, UpdatedAt: now}
+		Arch: "linux/amd64", Status: store.NodeProvisionStatusReady, ProviderServerID: "srv-ghost", NodeID: "gone", AccountID: "acct-build", CreatedAt: now, UpdatedAt: now}
 	for name, tc := range map[string]struct {
 		env  map[string]string
 		wait time.Duration
@@ -319,6 +319,7 @@ func TestElasticWorkerOrphanSweep(t *testing.T) {
 				t.Fatal(err)
 			}
 			h.w.tick(context.Background(), now.Add(tc.wait))
+			h.w.tick(context.Background(), now.Add(tc.wait+time.Minute))
 			if len(h.fake.deletedIDs) != tc.want {
 				t.Fatalf("deleted %v, want %d", h.fake.deletedIDs, tc.want)
 			}
@@ -420,11 +421,12 @@ func TestElasticWorkerModuleOffDestroysIdleRunner(t *testing.T) {
 	}
 }
 
-func TestElasticWorkerModuleOffDryRunOnlyRecords(t *testing.T) {
+// Dry run withholds creates only, so a switched off module still stops billing.
+func TestElasticWorkerModuleOffDryRunStillTearsDown(t *testing.T) {
 	h, row := offWithIdleRunner(t, true)
 	h.w.tick(context.Background(), time.Now().Add(2*time.Hour))
 	got, _ := h.db.GetNodeProvision(context.Background(), row.ID)
-	if got.Status != store.NodeProvisionStatusReady || len(h.fake.deletedIDs) != 0 || h.kinds()[elasticEvWouldDestroy] != 1 {
+	if got.Status != store.NodeProvisionStatusDestroyed || len(h.fake.deletedIDs) != 1 || h.kinds()[elasticEvWouldDestroy] != 0 {
 		t.Fatalf("row %s deleted %v events %v", got.Status, h.fake.deletedIDs, h.kinds())
 	}
 }

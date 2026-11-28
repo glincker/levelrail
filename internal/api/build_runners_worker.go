@@ -53,6 +53,8 @@ type elasticWorker struct {
 	failures  int
 	nextAt    time.Time
 	announced map[string]bool
+	// misses counts consecutive ticks a ready row's node was absent from a successful read.
+	misses map[string]int
 
 	evMu   sync.Mutex
 	events []elasticEvent
@@ -180,7 +182,7 @@ func (w *elasticWorker) tick(ctx context.Context, now time.Time) {
 	}
 	caps, view := w.rt.elasticCaps(ctx)
 	facts := w.rt.gatherElasticFacts(ctx, now)
-	caps.SpentMonthUSD, caps.PriceBySize = facts.spend, facts.prices
+	caps.SpentMonthUSD, caps.PriceBySize = facts.spend+facts.projected, facts.prices
 	var demands []buildrunners.Demand
 	if w.rt.elasticDemand != nil {
 		demands = w.rt.elasticDemand.ElasticDemands(ctx)
@@ -225,9 +227,8 @@ func (w *elasticWorker) teardownOnly(ctx context.Context, now time.Time) {
 	plan := buildrunners.Decide(nil, facts.runners, buildrunners.Caps{IdleTTL: time.Duration(view.IdleTTLSeconds) * time.Second}, now)
 	plan.Provisions = nil
 	seen := map[string]bool{}
-	if view.DryRun {
-		w.dryRun(ctx, plan, facts, now, seen)
-	} else if now.Before(w.nextAt) {
+	// Dry run only withholds creates, so a runner left behind by a switched off module still stops billing.
+	if now.Before(w.nextAt) {
 		w.rt.logger.Info("api: elastic build runners waiting out a backoff", slog.Time("until", w.nextAt))
 	} else {
 		w.ensureLabels(ctx, facts)
@@ -238,7 +239,7 @@ func (w *elasticWorker) teardownOnly(ctx context.Context, now time.Time) {
 			w.destroy(ctx, d, now)
 		}
 	}
-	w.sweep(ctx, view.DryRun, facts, now, seen)
+	w.sweep(ctx, false, facts, now, seen)
 	w.announced = seen
 }
 
@@ -280,17 +281,18 @@ func (w *elasticWorker) live(ctx context.Context, plan buildrunners.Plan, facts 
 	for _, r := range plan.Refusals {
 		w.once(ctx, seen, "r:"+r.Arch+r.Code, elasticEvent{At: now, Kind: elasticEvRefused, Arch: r.Arch, Reason: r.Code + ": " + r.Reason}, http.StatusConflict)
 	}
-	for _, p := range plan.Provisions {
-		if ctx.Err() != nil {
-			return
-		}
-		w.create(ctx, p, now, seen)
-	}
+	// Destroys first so a slot is freed before a create asks for one.
 	for _, d := range w.destroyCandidates(ctx, plan, facts, now) {
 		if ctx.Err() != nil {
 			return
 		}
 		w.destroy(ctx, d, now)
+	}
+	for _, p := range plan.Provisions {
+		if ctx.Err() != nil {
+			return
+		}
+		w.create(ctx, p, now, seen)
 	}
 }
 
@@ -304,23 +306,29 @@ func (w *elasticWorker) refreshPending(ctx context.Context, facts elasticFacts) 
 }
 
 // ensureLabels tags enrolled elastic nodes; a destroy later requires this tag next to the row.
+// It adds the one label on top of a fresh read and never writes when that read fails.
 func (w *elasticWorker) ensureLabels(ctx context.Context, facts elasticFacts) {
 	rt := w.rt
-	if rt.multiNode == nil {
+	if rt.multiNode == nil || !facts.labelsKnown {
 		return
 	}
 	for _, p := range facts.rows {
 		if p.Status != store.NodeProvisionStatusReady || p.NodeID == "" {
 			continue
 		}
-		cur := facts.labels[p.NodeID]
-		if cur[elasticLabelKey] == elasticLabelValue {
+		if facts.labels[p.NodeID][elasticLabelKey] == elasticLabelValue {
 			continue
 		}
-		next := map[string]string{elasticLabelKey: elasticLabelValue}
+		cur, err := rt.multiNode.store.GetNodeLabels(ctx, p.NodeID)
+		if err != nil {
+			rt.logger.Warn("api: elastic runner label read failed", slog.String("node_id", p.NodeID), slog.String("error", err.Error()))
+			continue
+		}
+		next := map[string]string{}
 		for k, v := range cur {
 			next[k] = v
 		}
+		next[elasticLabelKey] = elasticLabelValue
 		if err := rt.multiNode.store.SetNodeLabels(ctx, p.NodeID, next); err != nil {
 			rt.logger.Warn("api: elastic runner label failed", slog.String("node_id", p.NodeID), slog.String("error", err.Error()))
 		}
@@ -358,6 +366,9 @@ func (w *elasticWorker) create(ctx context.Context, p buildrunners.Provision, no
 		return
 	}
 	w.failures = 0
+	if c, ok := rt.elasticDemand.(ElasticDemandClearer); ok {
+		c.ClearElasticDemand(p.Arch)
+	}
 	w.record(ctx, elasticEvent{At: now, Kind: elasticEvProvision, Arch: p.Arch, RunnerID: rec.ID, Reason: fmt.Sprintf("size %s in %s", p.Size, p.Region)}, http.StatusCreated)
 }
 
@@ -470,12 +481,15 @@ func (w *elasticWorker) sweep(ctx context.Context, dry bool, facts elasticFacts,
 	rt := w.rt
 	minAge := w.settingDuration(ctx, KeyElasticRunnersOrphanAge)
 	haveRow := map[string]bool{}
+	nextMisses := map[string]int{}
 	for _, p := range facts.rows {
 		haveRow[p.NodeID] = true
 		_, nodeThere := facts.nodes[p.NodeID]
 		orphan := ""
 		switch {
-		case p.Status == store.NodeProvisionStatusReady && p.NodeID != "" && !nodeThere:
+		// An unread node list proves nothing, and one miss may be a race with enrollment, so two reads in a row must agree.
+		case facts.nodesKnown && p.Status == store.NodeProvisionStatusReady && p.NodeID != "" && !nodeThere:
+			nextMisses[p.ID] = w.misses[p.ID] + 1
 			orphan = "the node record is gone but the server is still recorded"
 		case provisionServerLeaked(p):
 			orphan = "a failed create left a server that was not confirmed deleted"
@@ -484,6 +498,9 @@ func (w *elasticWorker) sweep(ctx context.Context, dry bool, facts elasticFacts,
 			continue
 		}
 		w.once(ctx, seen, "o:"+p.ID, elasticEvent{At: now, Kind: elasticEvOrphan, Arch: p.Arch, RunnerID: p.ID, Reason: orphan}, http.StatusOK)
+		if nextMisses[p.ID] == 1 {
+			continue
+		}
 		if dry || minAge <= 0 || now.Sub(p.UpdatedAt) < minAge || now.Before(w.nextAt) || ctx.Err() != nil {
 			continue
 		}
@@ -496,8 +513,9 @@ func (w *elasticWorker) sweep(ctx context.Context, dry bool, facts elasticFacts,
 		}
 		w.record(ctx, elasticEvent{At: now, Kind: elasticEvDestroy, Arch: p.Arch, RunnerID: p.ID, Reason: orphan}, http.StatusOK)
 	}
+	w.misses = nextMisses
 	for nodeID, labels := range facts.labels {
-		if labels[elasticLabelKey] == elasticLabelValue && !haveRow[nodeID] {
+		if facts.labelsKnown && labels[elasticLabelKey] == elasticLabelValue && !haveRow[nodeID] {
 			w.once(ctx, seen, "n:"+nodeID, elasticEvent{At: now, Kind: elasticEvOrphan, RunnerID: nodeID, Reason: "a node is tagged as an elastic runner but has no elastic record, it is never destroyed"}, http.StatusOK)
 		}
 	}

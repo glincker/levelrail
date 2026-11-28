@@ -14,6 +14,11 @@ type ElasticDemandSource interface {
 	ElasticDemands(ctx context.Context) []buildrunners.Demand
 }
 
+// ElasticDemandClearer is optional: a source that implements it drops the demands for an arch once a runner for it was created.
+type ElasticDemandClearer interface {
+	ClearElasticDemand(arch string)
+}
+
 // ElasticRunnerSource lists the elastic runners and what they cost so far. The control plane fills it with the real elastic rows unless a test or caller sets another.
 type ElasticRunnerSource interface {
 	ElasticRunners(ctx context.Context) []buildrunners.Runner

@@ -519,7 +519,7 @@ func (rt *Router) refreshNodeProvision(ctx context.Context, p store.NodeProvisio
 	if timeout := rt.nodeProvisionTimeout(ctx); time.Since(p.CreatedAt) > timeout {
 		reason := fmt.Sprintf("timed out after %s waiting for the node to enroll", timeout)
 		if p.ProviderServerID != "" {
-			provisioner, ok, _, _ := rt.resolveNodeProvisioner(ctx, p.Provider)
+			provisioner, ok, _, _ := rt.resolveProvisionerForRow(ctx, p)
 			if !ok {
 				return rt.saveNodeProvisionUpdate(ctx, p, p.Status, p.IPAddress, "", reason+"; the provider token is unavailable so the server was not deleted, delete server "+p.ProviderServerID+" in the provider console")
 			}
@@ -532,7 +532,7 @@ func (rt *Router) refreshNodeProvision(ctx context.Context, p store.NodeProvisio
 		return rt.saveNodeProvisionUpdate(ctx, p, store.NodeProvisionStatusFailed, p.IPAddress, "", reason)
 	}
 
-	provisioner, ok, _, _ := rt.resolveNodeProvisioner(ctx, p.Provider)
+	provisioner, ok, _, _ := rt.resolveProvisionerForRow(ctx, p)
 	if !ok || p.ProviderServerID == "" {
 		return p
 	}
@@ -663,7 +663,7 @@ func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store
 }
 
 func (rt *Router) retryLeakedDelete(ctx context.Context, p store.NodeProvision) {
-	provisioner, ok, _, _ := rt.resolveNodeProvisioner(ctx, p.Provider)
+	provisioner, ok, _, _ := rt.resolveProvisionerForRow(ctx, p)
 	if !ok {
 		return
 	}

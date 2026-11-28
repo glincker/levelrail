@@ -162,8 +162,14 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 	if err != nil {
 		return nil, err
 	}
+	// An empty private config dir keeps ko from reading a .ko.yaml the build context carries.
+	koConfig := filepath.Join(tmp, "koconfig")
+	if err := os.Mkdir(koConfig, 0o700); err != nil {
+		return nil, fmt.Errorf("ko: private config dir: %w", err)
+	}
 	argv := buildArgv(plan, platform, pkg)
 	env := append(childEnv(), plan.env...)
+	env = append(env, "KO_CONFIG_PATH="+koConfig, "GOFLAGS=")
 	if req.NoCache {
 		env = append(env, "GOCACHE="+filepath.Join(tmp, "gocache"))
 	}
@@ -216,6 +222,11 @@ func requireGoModule(req build.Request) error {
 	}
 	if _, err := os.Stat(filepath.Join(req.ContextDir, "go.mod")); err != nil {
 		return &UnusableError{Kind: build.FallbackNotGoModule, Reason: "the context has no go.mod, so it is not a Go module"}
+	}
+	for _, name := range []string{".ko.yaml", ".ko.yml"} {
+		if _, err := os.Lstat(filepath.Join(req.ContextDir, name)); err == nil {
+			return fmt.Errorf("ko: the build context contains %s, which is not read; remove it and set build options in the app settings", name)
+		}
 	}
 	return nil
 }

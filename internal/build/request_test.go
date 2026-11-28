@@ -26,6 +26,16 @@ func TestRequest_Validate(t *testing.T) {
 			wantErr: ErrTagRequired,
 		},
 		{
+			name:    "tag with a leading dash",
+			req:     Request{ContextDir: "testdata", Tag: "--output=x"},
+			wantErr: ErrTagInvalid,
+		},
+		{
+			name:    "tag that is not a reference",
+			req:     Request{ContextDir: "testdata", Tag: "Bad Tag:1"},
+			wantErr: ErrTagInvalid,
+		},
+		{
 			name:    "missing both reports context dir first",
 			req:     Request{},
 			wantErr: ErrContextDirRequired,
