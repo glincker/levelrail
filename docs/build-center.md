@@ -141,13 +141,17 @@ platform selector.
 ```
 levelrail-cli builds list [--app A] [--status S] [--limit N] [--json]
 levelrail-cli builds show <id> [--json]
+levelrail-cli builds logs <id> [-f] [--stage NAME]
 levelrail-cli builds cancel <id>
 levelrail-cli builds retry <id>
 levelrail-cli builds cache [--node N] [--json]
 levelrail-cli builds prune [--node N] [--older-than-hours H] [--apply]
 ```
 
-`prune` previews unless `--apply` is given. `<id>` is the deploy id shown by
+`logs` prints the build log, with a `[stage]` prefix and the stage cache state
+(hit, miss, partial or unknown) when stages were recorded, and plain log lines
+when they were not. `-f` follows a running build live and `--stage` shows one
+stage. It exits 5 when the build failed or was canceled. `prune` previews unless `--apply` is given. `<id>` is the deploy id shown by
 `builds list`; follow a live build log with `apps deploys logs <app> <id>`.
 
 ## API

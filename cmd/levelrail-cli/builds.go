@@ -15,6 +15,7 @@ func buildsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s builds list [--app A] [--status S] [--limit N]
   %[1]s builds show <id>
+  %[1]s builds logs <id> [-f] [--stage NAME]
   %[1]s builds record <id>
   %[1]s builds cancel <id>
   %[1]s builds retry <id>
@@ -32,7 +33,8 @@ func buildsUsage(prog string) string {
 
 The build center: queued, running and finished builds across every app with
 duration, cache hit ratio, image size change and the node that ran each one.
-retry rebuilds the connected branch of a failed or canceled build. prune
+logs prints a build's log with a stage prefix when stages were recorded (-f follows live,
+--stage shows one stage) and exits 5 when the build failed. retry rebuilds the connected branch of a failed or canceled build. prune
 previews by default and only removes idle BuildKit cache with --apply; cache
 an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
@@ -56,6 +58,8 @@ func runBuilds(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runBuildsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "show":
 		return runBuildsShow(prog, args[1:], stdout, stderr, lookupEnv)
+	case "logs":
+		return runBuildsLogs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "record":
 		return runBuildsRecord(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cancel":
