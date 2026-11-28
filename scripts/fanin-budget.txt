@@ -29,8 +29,9 @@ internal/docker 211
 internal/dockerguard 78
 internal/edgefw 21
 internal/email 35
-# envredact 99: leaf package that dockerguard now imports for log label redaction, so it inherits dockerguard's dependents.
-internal/envredact 100
+internal/envredact 75
+# envsensitive: stdlib-only classifier that dockerguard imports, so it inherits dockerguard's dependents.
+internal/envsensitive 102
 internal/experimental 32
 internal/extdb 36
 internal/footprint 203
