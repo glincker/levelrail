@@ -820,7 +820,20 @@
       "docs": "Routage des nœuds de build"
     },
     "addNodeLink": "Ajouter un nœud de build",
-    "dismissHint": "Masquer la suggestion de nœud de build"
+    "dismissHint": "Masquer la suggestion de nœud de build",
+    "engines": {
+      "title": "Moteurs de build",
+      "selected": "Moteur : {{driver}}",
+      "next": "Prochain build : {{reason}}",
+      "elastic": "Élastique",
+      "picked": "Prochain choix",
+      "skipped": "Ignoré : {{reason}}",
+      "cap": {
+        "stageEvents": "Événements d'étape",
+        "perStageCache": "Cache par étape",
+        "rootless": "Sans root"
+      }
+    }
   },
   "runnerPref": {
     "title": "Runner de build",

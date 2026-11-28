@@ -814,7 +814,20 @@
       "docs": "Build-Knoten-Routing"
     },
     "addNodeLink": "Build-Knoten hinzufügen",
-    "dismissHint": "Vorschlag für Build-Knoten ausblenden"
+    "dismissHint": "Vorschlag für Build-Knoten ausblenden",
+    "engines": {
+      "title": "Build-Engines",
+      "selected": "Engine: {{driver}}",
+      "next": "Nächster Build: {{reason}}",
+      "elastic": "Elastisch",
+      "picked": "Nächste Wahl",
+      "skipped": "Übersprungen: {{reason}}",
+      "cap": {
+        "stageEvents": "Stage-Ereignisse",
+        "perStageCache": "Cache pro Stage",
+        "rootless": "Rootless"
+      }
+    }
   },
   "runnerPref": {
     "title": "Build-Runner",
