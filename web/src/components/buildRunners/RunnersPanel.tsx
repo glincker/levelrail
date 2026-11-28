@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ServerGlassIcon, XGlassIcon } from '@thesvg/ui-react'
@@ -11,6 +11,12 @@ import { dismissBanner, isBannerDismissed } from '@/lib/bannerDismissal'
 import { RunnerCard } from './RunnerCard'
 import { RunnerStrip } from './RunnerStrip'
 import { FarmSummaryCard } from './FarmSummaryCard'
+import { useIsRoot } from '../../hooks/useIsRoot'
+
+// Root-only and rarely changed, so it stays out of the deployments chunk.
+const BuildOrderCard = lazy(() =>
+  import('./BuildOrderCard').then((m) => ({ default: m.BuildOrderCard })),
+)
 
 const ADD_NODE_HINT_ID = 'deploys.add-build-node'
 
@@ -29,6 +35,13 @@ export function RunnersPanel({
   const onlyControlPlane =
     runners.length > 0 && runners.every((r) => r.kind === 'control_plane')
   const multi = runners.length >= 2
+  const isRoot = useIsRoot()
+  const orderCard =
+    isRoot && runners.length > 0 && (!compact || multi) ? (
+      <Suspense fallback={null}>
+        <BuildOrderCard />
+      </Suspense>
+    ) : null
   const strategyLabel = (v: string) =>
     v === 'first'
       ? t('runners.strategies.first')
@@ -82,24 +95,27 @@ export function RunnersPanel({
   if (compact && !isError) {
     if (isPending || runners.length === 0) return null
     return (
-      <section
-        aria-labelledby="runners-title"
-        className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border px-3 py-2"
-      >
-        <h2
-          id="runners-title"
-          className="text-xs font-semibold text-muted-foreground"
+      <div className="space-y-3">
+        <section
+          aria-labelledby="runners-title"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border px-3 py-2"
         >
-          {t('runners.title')}
-        </h2>
-        <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
-          {runners.map((r) => (
-            <RunnerStrip key={r.id} runner={r} />
-          ))}
-        </ul>
-        {strategyRow}
-        {addNodeHint}
-      </section>
+          <h2
+            id="runners-title"
+            className="text-xs font-semibold text-muted-foreground"
+          >
+            {t('runners.title')}
+          </h2>
+          <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+            {runners.map((r) => (
+              <RunnerStrip key={r.id} runner={r} />
+            ))}
+          </ul>
+          {strategyRow}
+          {addNodeHint}
+        </section>
+        {orderCard}
+      </div>
     )
   }
 
@@ -131,6 +147,7 @@ export function RunnersPanel({
         />
       ) : runners.length > 0 ? (
         <>
+          {orderCard}
           <FarmSummaryCard />
           <CardGrid min="md">
             {runners.map((r) => (

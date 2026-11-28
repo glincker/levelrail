@@ -202,3 +202,67 @@ export function useBuildFarmSummary() {
     refetchInterval: pollMs('idle'),
   })
 }
+
+export type PlacementKind = 'control_plane' | 'cloud' | 'mac' | 'linux'
+export type PlacementStatus = 'online' | 'offline' | 'sleeping'
+export type ControlPlanePolicy = 'last_resort' | 'never' | 'allow'
+
+export interface PlacementNode {
+  id: string
+  name: string
+  kind: PlacementKind
+  status: PlacementStatus
+  arch?: string
+  slots_used: number
+  slots_total: number
+  position: number
+  listed: boolean
+  default: boolean
+}
+
+// GET and PUT /api/v1/builds/placement (root only, internal/api/build_placement.go).
+export interface BuildPlacement {
+  order: string[] | null
+  default_node: string
+  control_plane_policy: ControlPlanePolicy
+  nodes: PlacementNode[] | null
+}
+
+export interface BuildPlacementInput {
+  order: string[]
+  default_node: string
+  control_plane_policy: ControlPlanePolicy
+}
+
+const placementKey = ['build-runners', 'placement'] as const
+
+// enabled stays false for non-root accounts so they never trigger the root-only 403.
+export function useBuildPlacement(enabled: boolean) {
+  return useQuery({
+    queryKey: placementKey,
+    enabled,
+    queryFn: async ({ signal }) =>
+      json<BuildPlacement>(
+        await fetch('/api/v1/builds/placement', { signal }),
+        'fetch build placement',
+      ),
+    retry: false,
+    refetchInterval: pollMs('active'),
+  })
+}
+
+export function useSaveBuildPlacement() {
+  const queryClient = useQueryClient()
+  return useMutation<BuildPlacement, ApiError, BuildPlacementInput>({
+    mutationFn: async (input) =>
+      json<BuildPlacement>(
+        await fetch('/api/v1/builds/placement', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+        }),
+        'save build placement',
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: placementKey }),
+  })
+}

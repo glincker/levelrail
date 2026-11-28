@@ -18,6 +18,7 @@ const canDeploy = vi.hoisted(() => ({ value: true }))
 vi.mock('../../hooks/useCanDeploy', () => ({
   useCanDeploy: () => canDeploy.value,
 }))
+vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => false }))
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<typeof import('@tanstack/react-router')>()),
   Link: ({ children }: { children?: ReactNode }) => <a href="/">{children}</a>,
