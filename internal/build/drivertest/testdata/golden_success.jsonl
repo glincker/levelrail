@@ -1,0 +1,14 @@
+{"buildId":"golden-build","stageEvent":{"stage":"source","label":"source","phase":"PHASE_START"}}
+{"buildId":"golden-build","log":{"stage":"source","stream":"LOG_STREAM_STDOUT","data":"ZmV0Y2hpbmcgY29udGV4dAo="}}
+{"buildId":"golden-build","stageEvent":{"stage":"source","label":"source","phase":"PHASE_END"}}
+{"buildId":"golden-build","stageEvent":{"stage":"install","label":"install","phase":"PHASE_START"}}
+{"buildId":"golden-build","cacheEvent":{"stage":"install","state":"CACHE_STATE_HIT"}}
+{"buildId":"golden-build","log":{"stage":"install","stream":"LOG_STREAM_STDOUT","data":"dXNpbmcgY2FjaGVkIGRlcGVuZGVuY2llcwo="}}
+{"buildId":"golden-build","stageEvent":{"stage":"install","label":"install","phase":"PHASE_END"}}
+{"buildId":"golden-build","stageEvent":{"stage":"build","label":"build","phase":"PHASE_START"}}
+{"buildId":"golden-build","cacheEvent":{"stage":"build","state":"CACHE_STATE_MISS"}}
+{"buildId":"golden-build","log":{"stage":"build","stream":"LOG_STREAM_STDERR","data":"d2FybmluZzogc2xvdyBzdGVwCg=="}}
+{"buildId":"golden-build","stageEvent":{"stage":"build","label":"build","phase":"PHASE_END"}}
+{"buildId":"golden-build","stageEvent":{"stage":"export","label":"export","phase":"PHASE_START"}}
+{"buildId":"golden-build","stageEvent":{"stage":"export","label":"export","phase":"PHASE_END"}}
+{"buildId":"golden-build","done":{"imageRef":"ok:latest","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000001","sizeBytes":"1234","durationMs":"5"}}
