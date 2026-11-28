@@ -154,4 +154,51 @@ describe('BuildStagesPanel', () => {
     })
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
   })
+
+  function stubBody(extra: Record<string, unknown>, stages = body.stages) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ ...body, ...extra, stages })),
+        ),
+      ),
+    )
+  }
+
+  it('shows the driver chip and cache_state, unknown as neutral not miss', async () => {
+    stubBody({ driver: 'buildkit', capabilities: { stage_events: true } }, [
+      { ...body.stages[0], cache_state: 'hit', cached_vertices: 9 },
+      { ...body.stages[1], cache_state: 'unknown' },
+    ])
+    renderPanel()
+    expect(await screen.findByTestId('driver-chip')).toBeTruthy()
+    expect(screen.getByTestId('driver-chip').textContent).toContain('buildkit')
+    const chips = screen.getAllByTestId('cache-chip')
+    expect(chips.map((c) => c.getAttribute('data-kind'))).toEqual([
+      'hit',
+      'unknown',
+    ])
+    expect(screen.getByText('Cache unknown')).toBeTruthy()
+    expect(screen.queryByText('Cache miss')).toBeNull()
+  })
+
+  it('shows one build row and no waterfall when stage_events is false', async () => {
+    stubBody({ driver: 'docker', capabilities: { stage_events: false } }, [
+      { ...body.stages[1], cache_state: 'miss' },
+    ])
+    renderPanel()
+    expect(await screen.findByTestId('single-build-row')).toBeTruthy()
+    expect(screen.queryByTestId('waterfall-totals')).toBeNull()
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+    expect(screen.getByTestId('driver-chip').textContent).toContain('docker')
+  })
+
+  it('tolerates an older server without the new fields', async () => {
+    stubBody({})
+    renderPanel()
+    expect(await screen.findByText('Cache 7 of 9')).toBeTruthy()
+    expect(screen.queryByTestId('driver-chip')).toBeNull()
+    expect(screen.getByTestId('waterfall-totals')).toBeTruthy()
+  })
 })

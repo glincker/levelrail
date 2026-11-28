@@ -385,7 +385,8 @@
     "cache": {
       "hit": "Cache hit",
       "miss": "Cache miss",
-      "partial": "Cache {{cached}} of {{total}}"
+      "partial": "Cache {{cached}} of {{total}}",
+      "unknown": "Cache unknown"
     },
     "logTitle": "{{stage}} log",
     "logLabel": "{{stage}} log output",
@@ -393,7 +394,10 @@
     "logError": "The stage log stream dropped. It reconnects on its own.",
     "followOn": "Following",
     "followOff": "Follow",
-    "copy": "Copy"
+    "copy": "Copy",
+    "driver": "Builder: {{driver}}",
+    "singleLabel": "Build result",
+    "noStageEvents": "This builder does not report stages."
   },
   "sections": {
     "summary": "Summary",

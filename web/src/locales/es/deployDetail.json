@@ -385,7 +385,8 @@
     "cache": {
       "hit": "Caché acertada",
       "miss": "Caché fallida",
-      "partial": "Caché {{cached}} de {{total}}"
+      "partial": "Caché {{cached}} de {{total}}",
+      "unknown": "Caché desconocida"
     },
     "logTitle": "Registro de {{stage}}",
     "logLabel": "Salida del registro de {{stage}}",
@@ -393,7 +394,10 @@
     "logError": "Se cortó el flujo de registro de la etapa. Se reconecta solo.",
     "followOn": "Siguiendo",
     "followOff": "Seguir",
-    "copy": "Copiar"
+    "copy": "Copiar",
+    "driver": "Constructor: {{driver}}",
+    "singleLabel": "Resultado de la compilación",
+    "noStageEvents": "Este constructor no informa de etapas."
   },
   "sections": {
     "summary": "Resumen",

@@ -1,5 +1,9 @@
 {
   "missing": [
+    "deployDetail:buildStages.cache.unknown",
+    "deployDetail:buildStages.driver",
+    "deployDetail:buildStages.noStageEvents",
+    "deployDetail:buildStages.singleLabel",
     "deployDetail:runActions.retryWhy",
     "settings:accountPage.access.description",
     "settings:accountPage.description",
