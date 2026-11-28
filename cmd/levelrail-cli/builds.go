@@ -23,6 +23,7 @@ func buildsUsage(prog string) string {
   %[1]s builds prune [--node N] [--older-than-hours H] [--apply]
   %[1]s builds queue [--json]
   %[1]s builds runners [--json]
+  %[1]s builds runners elastic preview [-o json]
   %[1]s builds runner <app> [--mode auto|control_plane|node] [--node N] [--pin] [--label K=V]
   %[1]s builds pause [--reason TEXT]
   %[1]s builds drain [--reason TEXT]
@@ -68,7 +69,7 @@ func runBuilds(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	case "queue":
 		return runBuildsQueue(prog, args[1:], stdout, stderr, lookupEnv)
 	case "runners":
-		return runBuildsRunners(prog, args[1:], stdout, stderr, lookupEnv)
+		return runBuildsRunnersGroup(prog, args[1:], stdout, stderr, lookupEnv)
 	case "runner":
 		return runBuildsRunner(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pause", "resume", "drain":

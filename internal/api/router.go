@@ -276,6 +276,8 @@ type Router struct {
 	buildPerf               BuildPerformanceStore                                         // see build_performance.go
 	buildQueue              buildQueueControl                                             // operator pause, drain and resume of new builds
 	buildRunnerNodes        build.NodeSource                                              // nil: the runner list shows the control plane only
+	elasticDemand           ElasticDemandSource                                           // nil: the elastic preview sees no demand
+	elasticRunners          ElasticRunnerSource                                           // nil: the elastic preview sees no elastic runners
 	builderProber           BuilderProber                                                 // nil: builder test returns 501
 	buildLoad               BuildLoadSource                                               // nil: the build center shows no live slot usage
 	appBuildCache           AppBuildCacher                                                // nil: per app build cache routes return 501

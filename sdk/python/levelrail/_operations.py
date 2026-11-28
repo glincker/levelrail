@@ -754,6 +754,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleElastiCacheReboot": Operation("POST", "/api/v1/cloud-accounts/{id}/aws/elasticache/clusters/{cid}/reboot", True, False),
     "handleElastiCacheSnapshotCreate": Operation("POST", "/api/v1/cloud-accounts/{id}/aws/elasticache/snapshots", True, False),
     "handleElastiCacheSnapshots": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/elasticache/snapshots", False, False),
+    "handleElasticRunnersPreview": Operation("GET", "/api/v1/builds/runners/elastic/preview", False, False),
     "handleEmailChangeStatus": Operation("GET", "/api/v1/auth/email-change", False, False),
     "handleEmailDomainCheck": Operation("GET", "/api/v1/settings/email/domain-check", False, False),
     "handleEmailStatus": Operation("GET", "/api/v1/settings/email/status", False, False),

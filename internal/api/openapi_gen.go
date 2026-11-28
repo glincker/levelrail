@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2448 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2449 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1278,6 +1278,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/builds/queue/pause", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleBuildQueuePause", Description: "Holding or killing builds stops every app's deploys, so write-sensitive; kill-all also needs step-up."},
 	{Method: "POST", Path: "/api/v1/builds/queue/resume", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleBuildQueueResume", Description: ""},
 	{Method: "GET", Path: "/api/v1/builds/runners", Ability: "AbilityRead", Group: "Other", Handler: "handleListBuildRunners", Description: ""},
+	{Method: "GET", Path: "/api/v1/builds/runners/elastic/preview", Ability: "AbilityRead", Group: "Other", Handler: "handleElasticRunnersPreview", Description: "A dry run plan only: it reads settings and facts and never creates or destroys a runner."},
 	{Method: "GET", Path: "/api/v1/builds/{id}", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBuild", Description: ""},
 	{Method: "GET", Path: "/api/v1/builds/{id}/record", Ability: "AbilityRead", Group: "Other", Handler: "handleGetBuildRecord", Description: "The record names an app's builder and digest, so it is hidden unless the caller can see the app's environment."},
 	{Method: "GET", Path: "/api/v1/cdn/overview", Ability: "AbilityRead", Group: "Other", Handler: "handleCDNOverview", Description: ""},

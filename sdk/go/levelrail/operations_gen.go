@@ -746,6 +746,7 @@ var Operations = map[string]Operation{
 	"handleElastiCacheReboot":                  {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/aws/elasticache/clusters/{cid}/reboot", HasBody: true, Stream: false},
 	"handleElastiCacheSnapshotCreate":          {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/aws/elasticache/snapshots", HasBody: true, Stream: false},
 	"handleElastiCacheSnapshots":               {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/elasticache/snapshots", HasBody: false, Stream: false},
+	"handleElasticRunnersPreview":              {Method: "GET", Path: "/api/v1/builds/runners/elastic/preview", HasBody: false, Stream: false},
 	"handleEmailChangeStatus":                  {Method: "GET", Path: "/api/v1/auth/email-change", HasBody: false, Stream: false},
 	"handleEmailDomainCheck":                   {Method: "GET", Path: "/api/v1/settings/email/domain-check", HasBody: false, Stream: false},
 	"handleEmailStatus":                        {Method: "GET", Path: "/api/v1/settings/email/status", HasBody: false, Stream: false},

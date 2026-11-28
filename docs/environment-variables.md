@@ -340,6 +340,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUILD_TRANSFER_BEARER_TTL` | [`build.transfer_bearer_ttl`](/runtime-settings#deploys) | `90s` |
 | `APP_BUILD_TRANSFER_MODE` | [`build.transfer_mode`](/runtime-settings#deploys) | `tar` |
 | `APP_BUILD_TRANSFER_PUSH_TTL` | [`build.transfer_push_ttl`](/runtime-settings#deploys) | `45m` |
+| `APP_BUILD_RUNNERS_ELASTIC_ACCOUNT_ID` | [`build_runners.elastic.account_id`](/runtime-settings#deploys) | empty |
+| `APP_BUILD_RUNNERS_ELASTIC_ALLOWED_REGIONS` | [`build_runners.elastic.allowed_regions`](/runtime-settings#deploys) | empty |
+| `APP_BUILD_RUNNERS_ELASTIC_ALLOWED_SIZES` | [`build_runners.elastic.allowed_sizes`](/runtime-settings#deploys) | empty |
+| `APP_BUILD_RUNNERS_ELASTIC_DRY_RUN` | [`build_runners.elastic.dry_run`](/runtime-settings#deploys) | `true` |
+| `APP_BUILD_RUNNERS_ELASTIC_ENABLED` | [`build_runners.elastic.enabled`](/runtime-settings#deploys) | `false` |
+| `APP_BUILD_RUNNERS_ELASTIC_IDLE_TTL_SECONDS` | [`build_runners.elastic.idle_ttl_seconds`](/runtime-settings#deploys) | `900` |
+| `APP_BUILD_RUNNERS_ELASTIC_MAX_MONTHLY_USD` | [`build_runners.elastic.max_monthly_usd`](/runtime-settings#deploys) | `0` |
+| `APP_BUILD_RUNNERS_ELASTIC_MAX_RUNNERS` | [`build_runners.elastic.max_runners`](/runtime-settings#deploys) | `1` |
+| `APP_BUILD_RUNNERS_ELASTIC_MAX_WAIT_SECONDS` | [`build_runners.elastic.max_wait_seconds`](/runtime-settings#deploys) | `600` |
+| `APP_BUILD_RUNNERS_ELASTIC_QUEUE_WAIT_THRESHOLD_SECONDS` | [`build_runners.elastic.queue_wait_threshold_seconds`](/runtime-settings#deploys) | `180` |
 | `APP_BUILD_MEMORY_MB` | [`builds.memory_limit_mb`](/runtime-settings#deploys) | `0` |
 | `APP_BUILD_SETTING_VALUE_MAX_BYTES` | [`builds.setting_value_max_bytes`](/runtime-settings#deploys) | `128` |
 | `APP_BULK_CONCURRENCY` | [`bulk.concurrency`](/runtime-settings#deploys) | `4` |
