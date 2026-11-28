@@ -118,6 +118,9 @@ The running container was killed for exceeding its memory limit. Raise the memor
 ### missing_env
 A required environment variable or secret has no value. Set it on the app and redeploy.
 
+### env_contract_blocked
+The app's [env contract](/env-contract) is not met and `env.contract.mode` is `block`, so the deploy stopped before any container changed. The message lists key names and reasons, never values. Set or correct the keys in the env editor and redeploy.
+
 ### registry_push_failed
 Pushing the built image failed. Retryable. Check the registry credential, repository permissions and reachability.
 

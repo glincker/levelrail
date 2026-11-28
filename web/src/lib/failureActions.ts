@@ -94,6 +94,10 @@ const TARGETS: Record<string, FailureTarget> = {
     path: (a) => `${app(a)}/environment`,
     labelKey: 'environment',
   },
+  env_contract_blocked: {
+    path: (a) => `${app(a)}/environment#env-contract`,
+    labelKey: 'environment',
+  },
   freeze_window_hold: {
     path: () => '/settings/deploy-policies',
     labelKey: 'deployPolicies',

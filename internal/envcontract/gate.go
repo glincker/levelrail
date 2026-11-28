@@ -12,11 +12,15 @@ const (
 	ModeBlock = "block"
 )
 
+// BlockedPrefix starts the message of a blocked deploy. The failure classifier
+// keys on the matching phrase, so change both together.
+const BlockedPrefix = "env contract not met, deploy stopped before any container changed: "
+
 // BlockedError stops a deploy. It carries key names and reasons, never values.
 type BlockedError struct{ Violations []Violation }
 
 func (e *BlockedError) Error() string {
-	return "env contract not met, deploy stopped before any container changed: " + Summary(e.Violations)
+	return BlockedPrefix + Summary(e.Violations)
 }
 
 // Gate runs the contract check for a deploy. Every dependency is a func so

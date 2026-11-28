@@ -31,7 +31,8 @@ export function DeployAttemptFailure({
         ) : null}
         <EnvContractFailure
           appName={appName}
-          message={attempt.failure?.cause ?? attempt.error}
+          code={attempt.failure?.code}
+          message={attempt.error ?? attempt.failure?.cause}
         />
         <DeployFailureDetails failure={attempt.failure} />
         <DeployWhyPanel appName={appName} deployId={attempt.id} />

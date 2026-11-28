@@ -42,3 +42,25 @@ levelrail-cli apps env contract check web -o json
 `check` exits with a non-zero code when a rule is broken, so a CI job can gate on it. The API is `GET` and `PUT /api/v1/apps/{name}/env/contract` and `POST /api/v1/apps/{name}/env/contract/check`. The MCP tool `get_app_env` also returns `contract_violations` with names and kinds.
 
 A contract belongs to one app. If you delete an app and create another with the same name, the new app starts with no contract.
+
+## Check from CI
+
+`env check` compares the keys your repo files declare with the app's env, plus the app's own contract. It sends key names only.
+
+```bash
+levelrail-cli env check web --file .env.example --compose docker-compose.yml --format github
+```
+
+- `--file` reads `KEY=value` lines, `--schema` reads the `properties` of a JSON schema (`required` narrows which must exist), `--compose` reads keys written as `${VAR:?message}`.
+- Exit 0 means clean, 1 means a key is missing or broken, 2 means a file could not be read.
+- `--format github` prints one error annotation per problem, naming the file that declared the key.
+
+The repository ships a composite action, `actions/env-check`, that installs the CLI and runs this check.
+
+## Seeded from templates and compose files
+
+When a template or compose file is installed, every environment key whose value uses `${VAR:?message}` is added to the member service's contract as required. Rules you already set are never changed. The mode stays `warn` unless you change it.
+
+## Failure code
+
+A deploy stopped by the contract fails with the code `env_contract_blocked`, which the dashboard and CLI use instead of reading the message text.

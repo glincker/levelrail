@@ -21,6 +21,7 @@ const (
 	CodeContainerCrashed    = "container_crashed"
 	CodeOOMKilled           = "oom_killed"
 	CodeMissingEnv          = "missing_env"
+	CodeEnvContractBlocked  = "env_contract_blocked"
 	CodeRegistryPushFailed  = "registry_push_failed"
 	CodeDiskFull            = "disk_full"
 	CodeNodeOutOfRoom       = "node_out_of_room"
@@ -57,6 +58,13 @@ type class struct {
 // classes is checked in order, most specific first. Patterns are lowercase
 // substrings.
 var classes = []class{
+	// Key names in the message must not trip a later class, so this one is first.
+	{
+		code:     CodeEnvContractBlocked,
+		cause:    "The app's env contract is not met, so the deploy stopped before any container changed and the previous release keeps serving.",
+		fix:      "Open the env editor and set or correct the listed keys, then redeploy. The CLI can list them with apps env contract check.",
+		patterns: []string{"env contract not met"},
+	},
 	{
 		code: CodeFreezeWindow, held: true, retryable: true,
 		cause:    "The deploy is held by a freeze window and will not start until it ends.",

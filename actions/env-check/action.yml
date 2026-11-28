@@ -1,0 +1,73 @@
+name: Levelrail env check
+description: Fail a pull request when the target app lacks env keys the repo declares or its env contract is not met.
+inputs:
+  app:
+    description: Name of the Levelrail app to check.
+    required: true
+  server:
+    description: Base URL of your Levelrail server, for example https://levelrail.example.com.
+    required: true
+  token:
+    description: API token with read access to the app. Store it as a secret.
+    required: true
+  file:
+    description: Path to a .env.example style file listing the keys the code reads. Empty skips it.
+    required: false
+    default: ""
+  schema:
+    description: Path to a JSON schema file whose properties are env keys. Empty skips it.
+    required: false
+    default: ""
+  compose:
+    description: Path to a compose file; keys written as required references are checked. Empty skips it.
+    required: false
+    default: ""
+  version:
+    description: CLI release tag to install, for example v1.5.16. Empty means the latest release.
+    required: false
+    default: ""
+  github-token:
+    description: Token used to download the release asset.
+    required: false
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Install the CLI
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        BIN_DIR: ${{ runner.temp }}/levelrail-bin
+        RUNNER_OS_NAME: ${{ runner.os }}
+        RUNNER_ARCH_NAME: ${{ runner.arch }}
+      run: |
+        set -euo pipefail
+        case "${RUNNER_OS_NAME}" in Linux) os=linux ;; macOS) os=darwin ;; *) echo "::error::unsupported runner OS ${RUNNER_OS_NAME}"; exit 1 ;; esac
+        case "${RUNNER_ARCH_NAME}" in X64) arch=amd64 ;; ARM64) arch=arm64 ;; *) echo "::error::unsupported runner arch ${RUNNER_ARCH_NAME}"; exit 1 ;; esac
+        asset="levelrail-cli-${os}-${arch}"
+        work="$(mktemp -d)"
+        tag_args=()
+        if [ -n "${VERSION}" ]; then tag_args=("${VERSION}"); fi
+        gh release download "${tag_args[@]}" --repo GLINCKER/levelrail --pattern "${asset}" --pattern checksums.txt --dir "${work}"
+        (cd "${work}" && grep " ${asset}\$" checksums.txt > expected.txt && { sha256sum -c expected.txt 2>/dev/null || shasum -a 256 -c expected.txt; })
+        mkdir -p "${BIN_DIR}"
+        install -m 0755 "${work}/${asset}" "${BIN_DIR}/levelrail-cli"
+        echo "${BIN_DIR}" >> "$GITHUB_PATH"
+    - name: Check env
+      shell: bash
+      env:
+        APP_API_URL: ${{ inputs.server }}
+        APP_API_TOKEN: ${{ inputs.token }}
+        APP_NAME: ${{ inputs.app }}
+        ENV_FILE: ${{ inputs.file }}
+        ENV_SCHEMA: ${{ inputs.schema }}
+        ENV_COMPOSE: ${{ inputs.compose }}
+      run: |
+        set -euo pipefail
+        echo "::add-mask::${APP_API_TOKEN}"
+        args=(env check "${APP_NAME}" --format github)
+        if [ -n "${ENV_FILE}" ]; then args+=(--file "${ENV_FILE}"); fi
+        if [ -n "${ENV_SCHEMA}" ]; then args+=(--schema "${ENV_SCHEMA}"); fi
+        if [ -n "${ENV_COMPOSE}" ]; then args+=(--compose "${ENV_COMPOSE}"); fi
+        levelrail-cli "${args[@]}"

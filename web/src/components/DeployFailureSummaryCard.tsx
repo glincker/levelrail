@@ -195,7 +195,11 @@ export function DeployFailureSummaryCard({
             </div>
           ) : null}
         </dl>
-        <EnvContractFailure appName={appName} message={summary.message} />
+        <EnvContractFailure
+          appName={appName}
+          code={(detail?.failure ?? attempt.failure)?.code}
+          message={summary.message}
+        />
         <DiagnosisFixes appName={appName} deployId={attempt.id} />
         <DeployFixRow
           appName={appName}

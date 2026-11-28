@@ -8,16 +8,20 @@ import { EnvContractViolationRow } from './EnvContractCard'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
+export const ENV_CONTRACT_BLOCKED_CODE = 'env_contract_blocked'
+
 /** EnvContractFailure explains a deploy the env contract blocked: key names and reasons, never values. */
 export function EnvContractFailure({
   appName,
+  code,
   message,
 }: {
   appName: string
+  code: string | undefined | null
   message: string | undefined | null
 }) {
-  const violations = parseBlockedViolations(message)
-  if (violations === null) return null
+  if (code !== ENV_CONTRACT_BLOCKED_CODE) return null
+  const violations = parseBlockedViolations(message) ?? []
   return <BlockedPanel appName={appName} violations={violations} />
 }
 

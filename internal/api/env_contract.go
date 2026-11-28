@@ -43,6 +43,17 @@ type envContractViolationResource struct {
 	Reason string `json:"reason"`
 }
 
+// envContractCheckRequest is the optional body of a check: key names a repo
+// file says the code reads. Names only, never values.
+type envContractCheckRequest struct {
+	Keys []envContractWantedKey `json:"keys"`
+}
+
+type envContractWantedKey struct {
+	Key      string `json:"key"`
+	Optional bool   `json:"optional"`
+}
+
 type envContractCheckResponse struct {
 	Mode       string                         `json:"mode"`
 	Violations []envContractViolationResource `json:"violations"`
@@ -181,7 +192,7 @@ func (rt *Router) envContractEnv(ctx context.Context, svc *store.DesiredService)
 }
 
 // envContractViolations evaluates the stored contract against the app's current env.
-func (rt *Router) envContractViolations(ctx context.Context, svc *store.DesiredService) ([]envcontract.Violation, error) {
+func (rt *Router) envContractViolations(ctx context.Context, svc *store.DesiredService, wanted []envContractWantedKey) ([]envcontract.Violation, error) {
 	st, ok := rt.envContractStore()
 	if !ok {
 		return []envcontract.Violation{}, nil
@@ -194,7 +205,23 @@ func (rt *Router) envContractViolations(ctx context.Context, svc *store.DesiredS
 	for _, s := range stored {
 		rules = append(rules, envcontract.Rule{Key: s.Key, Required: s.Required, Format: s.Format, Secret: s.Secret})
 	}
-	return envcontract.Evaluate(rules, rt.envContractEnv(ctx, svc)), nil
+	return envcontract.Evaluate(withWantedKeys(rules, wanted), rt.envContractEnv(ctx, svc)), nil
+}
+
+// withWantedKeys adds a required rule for each file-declared key the stored contract does not already cover.
+func withWantedKeys(rules []envcontract.Rule, wanted []envContractWantedKey) []envcontract.Rule {
+	have := map[string]bool{}
+	for _, r := range rules {
+		have[r.Key] = true
+	}
+	for _, w := range wanted {
+		if w.Optional || have[w.Key] {
+			continue
+		}
+		have[w.Key] = true
+		rules = append(rules, envcontract.Rule{Key: w.Key, Required: true})
+	}
+	return rules
 }
 
 // handleCheckEnvContract handles POST /api/v1/apps/{name}/env/contract/check: a dry check that changes nothing.
@@ -204,7 +231,23 @@ func (rt *Router) handleCheckEnvContract(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	v, err := rt.envContractViolations(r.Context(), svc)
+	var req envContractCheckRequest
+	if r.ContentLength != 0 {
+		if !decodeReq(w, r, &req) {
+			return
+		}
+	}
+	if len(req.Keys) > maxEnvContractRules {
+		writeError(w, http.StatusBadRequest, "too many keys to check")
+		return
+	}
+	for i := range req.Keys {
+		req.Keys[i].Key = strings.TrimSpace(req.Keys[i].Key)
+		if !checkEnvKeys(w, []string{req.Keys[i].Key}) {
+			return
+		}
+	}
+	v, err := rt.envContractViolations(r.Context(), svc, req.Keys)
 	if err != nil {
 		rt.internalError(w, "api: env contract check failed", err, slog.String("name", name))
 		return

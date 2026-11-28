@@ -1,0 +1,4 @@
+{
+  "Status": "failed",
+  "Error": "deploy: service \"web\": env contract not met, deploy stopped before any container changed: API_KEY (missing: required key is not set)"
+}

@@ -226,7 +226,13 @@ describe('EnvContractFailure', () => {
     'deploy: service "web": env contract not met, deploy stopped before any container changed: PORT (malformed: not a port number); API_KEY (missing: required key is not set)'
 
   it('lists key names and reasons with a fix link', () => {
-    renderUi(<EnvContractFailure appName="web" message={blocked} />)
+    renderUi(
+      <EnvContractFailure
+        appName="web"
+        code="env_contract_blocked"
+        message={blocked}
+      />,
+    )
     expect(screen.getByText('PORT')).toBeTruthy()
     expect(screen.getByText('not a port number')).toBeTruthy()
     expect(screen.getByText('API_KEY')).toBeTruthy()
@@ -236,7 +242,11 @@ describe('EnvContractFailure', () => {
 
   it('renders nothing for other failures', () => {
     const { container } = renderUi(
-      <EnvContractFailure appName="web" message="image pull failed" />,
+      <EnvContractFailure
+        appName="web"
+        code="image_pull_failed"
+        message={blocked}
+      />,
     )
     expect(container.textContent).toBe('')
   })

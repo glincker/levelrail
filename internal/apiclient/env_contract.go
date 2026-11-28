@@ -52,3 +52,17 @@ func (c *Client) CheckEnvContract(ctx context.Context, name string) (EnvContract
 	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/env/contract/check", nil, &out)
 	return out, err
 }
+
+// EnvWantedKey is a key a repo file says the code reads. Optional keys are not checked.
+type EnvWantedKey struct {
+	Key      string `json:"key"`
+	Optional bool   `json:"optional,omitempty"`
+}
+
+// CheckEnvContractKeys is CheckEnvContract plus a list of key names the app must also have.
+func (c *Client) CheckEnvContractKeys(ctx context.Context, name string, keys []EnvWantedKey) (EnvContractCheckResource, error) {
+	var out EnvContractCheckResource
+	body := map[string][]EnvWantedKey{"keys": keys}
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/env/contract/check", body, &out)
+	return out, err
+}
