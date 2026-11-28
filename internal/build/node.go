@@ -56,6 +56,8 @@ type NodeInfo struct {
 	TeamID  string
 	// Drivers are the build drivers the node's agent advertises; none means an older agent that runs buildkit only.
 	Drivers []string
+	// Elastic marks a short lived runner the control plane created itself, which never receives registry credentials.
+	Elastic bool
 }
 
 // Pressure levels a NodeInfo reports.

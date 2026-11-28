@@ -15,13 +15,14 @@ var (
 	childEnvPrefixes = []string{"XDG_"}
 	childEnvNames    = map[string]bool{
 		"PATH": true, "HOME": true, "USER": true, "LANG": true, "TMPDIR": true,
-		"GOPATH": true, "GOCACHE": true, "GOMODCACHE": true, "GOFLAGS": true, "GOPROXY": true, "GONOPROXY": true,
+		"GOPATH": true, "GOCACHE": true, "GOMODCACHE": true, "GOPROXY": true, "GONOPROXY": true,
 		"GONOSUMDB": true, "GOSUMDB": true, "GOPRIVATE": true, "GOTOOLCHAIN": true, "GOROOT": true, "GOENV": true,
 		"GOMAXPROCS": true, "CGO_ENABLED": true, "SSL_CERT_FILE": true, "SSL_CERT_DIR": true,
 		"HTTP_PROXY": true, "HTTPS_PROXY": true, "NO_PROXY": true, "http_proxy": true, "https_proxy": true, "no_proxy": true,
 	}
 )
 
+// childEnv drops GOFLAGS on purpose: a flag such as -toolexec would run a program on the node.
 func childEnv() []string {
 	var out []string
 	for _, kv := range os.Environ() {

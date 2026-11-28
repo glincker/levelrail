@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/distribution/reference"
 )
 
 // Request describes a single Dockerfile build. It is deliberately the
@@ -75,6 +77,7 @@ func (r Request) cacheID() string { return SanitizeCacheID(r.CacheID, r.Tag) }
 var (
 	ErrContextDirRequired = errors.New("build: context dir is required")
 	ErrTagRequired        = errors.New("build: tag is required")
+	ErrTagInvalid         = errors.New("build: tag is not a valid image reference")
 )
 
 // Validate checks the request is well-formed enough to attempt a build.
@@ -86,6 +89,13 @@ func (r Request) Validate() error {
 	}
 	if r.Tag == "" {
 		return ErrTagRequired
+	}
+	// A leading dash would reach a builder argv as a flag.
+	if strings.HasPrefix(r.Tag, "-") {
+		return fmt.Errorf("%w: %q starts with a dash", ErrTagInvalid, r.Tag)
+	}
+	if _, err := reference.ParseNormalizedNamed(r.Tag); err != nil {
+		return fmt.Errorf("%w: %q is not a valid image reference", ErrTagInvalid, r.Tag)
 	}
 	return nil
 }

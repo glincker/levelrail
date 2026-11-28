@@ -39,10 +39,31 @@ export interface BuildRunner {
   cache_bytes?: number
   trust?: string
   skip_reason?: string
+  elastic?: boolean
+  drivers?: string[]
+  driver_capabilities?: RunnerDriver[]
+  driver_skip?: string
+  picked?: boolean
+}
+
+export interface DriverCapabilities {
+  stage_events: boolean
+  per_stage_cache: boolean
+  cancel: boolean
+  rootless: boolean
+  needs_daemon: boolean
+  platforms: string[] | null
+}
+
+export interface RunnerDriver {
+  name: string
+  capabilities: DriverCapabilities
 }
 
 export interface BuildRunnersView {
   strategy: string
+  driver?: string
+  pick_reason?: string
   runners: BuildRunner[] | null
 }
 

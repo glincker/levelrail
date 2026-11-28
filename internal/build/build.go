@@ -1,13 +1,17 @@
 package build
 
 import (
+	"archive/tar"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
 	"time"
 
+	"github.com/distribution/reference"
 	dockerclient "github.com/docker/docker/client"
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/opencontainers/go-digest"
@@ -256,7 +260,12 @@ func vertexLogStream(bkStream int) string {
 // `docker load` CLI command uses internally. r is exhausted, but not
 // closed, by this function; the caller owns closing the pipe.
 func loadImage(ctx context.Context, docker *dockerclient.Client, r io.Reader, tag string, progress func(ProgressEvent)) error {
-	resp, err := docker.ImageLoad(ctx, r, dockerclient.ImageLoadWithQuiet(false))
+	spool, err := spoolVerifiedTar(r, tag)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = spool.Close(); _ = os.Remove(spool.Name()) }()
+	resp, err := docker.ImageLoad(ctx, spool, dockerclient.ImageLoadWithQuiet(false))
 	if err != nil {
 		return fmt.Errorf("build: load image %q into docker: %w", tag, err)
 	}
@@ -288,4 +297,69 @@ func loadImage(ctx context.Context, docker *dockerclient.Client, r io.Reader, ta
 			progress(ProgressEvent{Step: "load image", Log: msg.Stream, Stream: "stdout"})
 		}
 	}
+}
+
+// ErrImageTagMismatch means a built image tar names tags other than the requested one.
+var ErrImageTagMismatch = errors.New("build: image tar tags do not match the requested tag")
+
+// spoolVerifiedTar copies r to a temp file and checks the tar manifest names exactly tag, so a remote node cannot load an image under another name.
+// The caller closes and removes the returned file.
+func spoolVerifiedTar(r io.Reader, tag string) (*os.File, error) {
+	f, err := os.CreateTemp("", "image-load-*.tar")
+	if err != nil {
+		return nil, fmt.Errorf("build: spool image tar: %w", err)
+	}
+	fail := func(err error) (*os.File, error) {
+		_ = f.Close()
+		_ = os.Remove(f.Name())
+		return nil, err
+	}
+	if _, err := io.Copy(f, r); err != nil {
+		return fail(fmt.Errorf("build: spool image tar: %w", err))
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return fail(err)
+	}
+	tr := tar.NewReader(f)
+	for {
+		h, err := tr.Next()
+		if err == io.EOF {
+			return fail(fmt.Errorf("%w: the tar has no manifest", ErrImageTagMismatch))
+		}
+		if err != nil {
+			return fail(fmt.Errorf("build: read image tar: %w", err))
+		}
+		if h.Name != "manifest.json" {
+			continue
+		}
+		var entries []struct {
+			RepoTags []string `json:"RepoTags"`
+		}
+		if err := json.NewDecoder(io.LimitReader(tr, 1<<20)).Decode(&entries); err != nil {
+			return fail(fmt.Errorf("build: read image tar manifest: %w", err))
+		}
+		for _, e := range entries {
+			if len(e.RepoTags) != 1 || !sameImageRef(e.RepoTags[0], tag) {
+				return fail(fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag))
+			}
+		}
+		if len(entries) == 0 {
+			return fail(fmt.Errorf("%w: the manifest lists no image", ErrImageTagMismatch))
+		}
+		break
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return fail(err)
+	}
+	return f, nil
+}
+
+// sameImageRef compares two references after normalizing the default registry and tag.
+func sameImageRef(a, b string) bool {
+	na, errA := reference.ParseNormalizedNamed(a)
+	nb, errB := reference.ParseNormalizedNamed(b)
+	if errA != nil || errB != nil {
+		return false
+	}
+	return reference.TagNameOnly(na).String() == reference.TagNameOnly(nb).String()
 }

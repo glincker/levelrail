@@ -39,6 +39,9 @@ echo "$KO_DOCKER_REPO" > "$D/repo.seen"
 echo "$GOCACHE" > "$D/gocache.seen"
 [ -n "$DOCKER_CONFIG" ] && cat "$DOCKER_CONFIG/config.json" > "$D/auth.seen" && ls -l "$DOCKER_CONFIG/config.json" | cut -c1-10 > "$D/auth.perm"
 env | grep -c 'LR_SECRET' > "$D/leak.count"
+echo "$KO_CONFIG_PATH" > "$D/koconfig.seen"
+ls -A "$KO_CONFIG_PATH" | wc -l > "$D/koconfig.count"
+echo "x$GOFLAGS" > "$D/goflags.seen"
 prev=""; refs=""; tarball=""
 for a in "$@"; do
   case "$prev" in
@@ -326,5 +329,41 @@ func TestSolveRemoteRefusesWhatItCannotDo(t *testing.T) {
 		if _, err := d.SolveRemote(context.Background(), req, nil, nil); !errors.Is(err, build.ErrDriverUnsupported) {
 			t.Fatalf("%s: err %v", name, err)
 		}
+	}
+}
+
+func TestKoConfigIsPrivateAndGoflagsCleared(t *testing.T) {
+	dir := install(t)
+	t.Setenv("GOFLAGS", "-toolexec=/tmp/evil")
+	d := newDriver(t, kodriver.Config{DockerDaemon: true})
+	ctxDir := goContext(t)
+	if _, err := d.Build(context.Background(), build.Request{ContextDir: ctxDir, Tag: okTag}, nil); err != nil {
+		t.Fatal(err)
+	}
+	seen := strings.TrimSpace(read(t, dir, "koconfig.seen"))
+	if seen == "" || strings.HasPrefix(seen, ctxDir) {
+		t.Errorf("KO_CONFIG_PATH %q must be a private dir outside the context", seen)
+	}
+	if got := strings.TrimSpace(read(t, dir, "koconfig.count")); got != "0" {
+		t.Errorf("private config dir has %s entries, want it empty", got)
+	}
+	if got := strings.TrimSpace(read(t, dir, "goflags.seen")); got != "x" {
+		t.Errorf("GOFLAGS reached ko as %q", got)
+	}
+}
+
+func TestContextWithKoYamlIsRefused(t *testing.T) {
+	dir := install(t)
+	d := newDriver(t, kodriver.Config{DockerDaemon: true})
+	ctxDir := goContext(t)
+	if err := os.WriteFile(filepath.Join(ctxDir, ".ko.yaml"), []byte("builds: []\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err := d.Build(context.Background(), build.Request{ContextDir: ctxDir, Tag: okTag}, nil)
+	if err == nil || !strings.Contains(err.Error(), ".ko.yaml") {
+		t.Fatalf("err = %v, want a clear .ko.yaml refusal", err)
+	}
+	if _, statErr := os.Stat(filepath.Join(dir, "argv.log")); statErr == nil {
+		t.Error("ko ran despite the refusal")
 	}
 }

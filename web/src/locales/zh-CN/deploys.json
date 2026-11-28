@@ -805,7 +805,20 @@
       "docs": "构建节点路由"
     },
     "addNodeLink": "添加构建节点",
-    "dismissHint": "关闭构建节点建议"
+    "dismissHint": "关闭构建节点建议",
+    "engines": {
+      "title": "构建引擎",
+      "selected": "引擎:{{driver}}",
+      "next": "下一次构建:{{reason}}",
+      "elastic": "弹性",
+      "picked": "下一个选择",
+      "skipped": "已跳过:{{reason}}",
+      "cap": {
+        "stageEvents": "阶段事件",
+        "perStageCache": "按阶段缓存",
+        "rootless": "无 root"
+      }
+    }
   },
   "runnerPref": {
     "title": "构建运行器",

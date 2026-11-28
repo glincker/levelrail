@@ -42,6 +42,7 @@ func buildRunnerNodeSource(db *store.DB, agentRegistry *agent.Registry, reports 
 				ID: n.ID, Name: n.Name, AcceptsBuildWorkloads: n.AcceptsBuildWorkloads,
 				Draining: !n.Schedulable, Labels: labels[n.ID], Pressure: build.PressureUnknown, Trust: trust[n.ID],
 				OwnerID: labels[n.ID][api.NodeLabelBuilderOwner], TeamID: labels[n.ID][api.NodeLabelBuilderTeam],
+				Elastic: labels[n.ID][api.ElasticLabelKey] == api.ElasticLabelValue,
 			}
 			if _, err := agentRegistry.Get(n.ID); err == nil {
 				info.Online = true

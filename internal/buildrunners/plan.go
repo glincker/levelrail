@@ -108,11 +108,12 @@ func Decide(demands []Demand, runners []Runner, caps Caps, now time.Time) Plan {
 	live := 0
 	covered := map[string]bool{}
 	for _, r := range runners {
-		if !r.Elastic || destroying[r.ID] {
+		if !r.Elastic {
 			continue
 		}
+		// A runner still counts toward the cap until its destroy is confirmed and the row is gone.
 		live++
-		if !r.Cordoned {
+		if !destroying[r.ID] && !r.Cordoned {
 			covered[r.Arch] = true
 		}
 	}

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -45,6 +46,10 @@ type NodeProvision struct {
 	AccountID string
 	CreatedBy string
 	TeamID    string
+	// Elastic marks a runner the build worker owns; Arch is its os/arch, LeaseGen guards destroy races.
+	Elastic   bool
+	Arch      string
+	LeaseGen  int
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
@@ -71,9 +76,9 @@ const NodeProviderTokenEnvKey = "token"
 // pattern BackupTarget/RegistryCredential use.
 func (db *DB) SaveNodeProvision(ctx context.Context, p NodeProvision) error {
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO node_provisions (id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, p.ID, p.Provider, p.Region, p.Size, p.Name, p.Role, p.Status, p.ProviderServerID, p.IPAddress, p.NodeID, p.FailureReason, p.AccountID, p.CreatedBy, p.TeamID, formatTime(p.CreatedAt), formatTime(p.UpdatedAt))
+		INSERT INTO node_provisions (id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, p.ID, p.Provider, p.Region, p.Size, p.Name, p.Role, p.Status, p.ProviderServerID, p.IPAddress, p.NodeID, p.FailureReason, p.AccountID, p.CreatedBy, p.TeamID, boolToInt(p.Elastic), p.LeaseGen, p.Arch, formatTime(p.CreatedAt), formatTime(p.UpdatedAt))
 	if err != nil {
 		return fmt.Errorf("store: save node provision %q: %w", p.ID, err)
 	}
@@ -84,7 +89,7 @@ func (db *DB) SaveNodeProvision(ctx context.Context, p NodeProvision) error {
 // ErrNodeProvisionNotFound.
 func (db *DB) GetNodeProvision(ctx context.Context, id string) (NodeProvision, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, created_at, updated_at
+		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, created_at, updated_at
 		FROM node_provisions WHERE id = ?
 	`, id)
 	p, err := scanNodeProvision(row.Scan)
@@ -100,7 +105,7 @@ func (db *DB) GetNodeProvision(ctx context.Context, id string) (NodeProvision, e
 // ListNodeProvisions returns every node provision, newest first.
 func (db *DB) ListNodeProvisions(ctx context.Context) ([]NodeProvision, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, created_at, updated_at
+		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, created_at, updated_at
 		FROM node_provisions ORDER BY created_at DESC
 	`)
 	if err != nil {
@@ -147,11 +152,13 @@ func scanNodeProvision(scan func(dest ...any) error) (NodeProvision, error) {
 	var (
 		p                    NodeProvision
 		createdAt, updatedAt string
+		elastic              int
 	)
 	if err := scan(&p.ID, &p.Provider, &p.Region, &p.Size, &p.Name, &p.Role, &p.Status,
-		&p.ProviderServerID, &p.IPAddress, &p.NodeID, &p.FailureReason, &p.AccountID, &p.CreatedBy, &p.TeamID, &createdAt, &updatedAt); err != nil {
+		&p.ProviderServerID, &p.IPAddress, &p.NodeID, &p.FailureReason, &p.AccountID, &p.CreatedBy, &p.TeamID, &elastic, &p.LeaseGen, &p.Arch, &createdAt, &updatedAt); err != nil {
 		return NodeProvision{}, err
 	}
+	p.Elastic = elastic != 0
 	var err error
 	if p.CreatedAt, err = time.Parse(time.RFC3339Nano, createdAt); err != nil {
 		return NodeProvision{}, fmt.Errorf("parse created_at: %w", err)
@@ -160,4 +167,35 @@ func scanNodeProvision(scan func(dest ...any) error) (NodeProvision, error) {
 		return NodeProvision{}, fmt.Errorf("parse updated_at: %w", err)
 	}
 	return p, nil
+}
+
+// ErrNodeProvisionPendingConflict means another pending elastic create already holds the architecture.
+var ErrNodeProvisionPendingConflict = errors.New("store: an elastic create is already pending for this architecture")
+
+// IsNodeProvisionPendingConflict reports whether err came from the one-pending-create unique index.
+func IsNodeProvisionPendingConflict(err error) bool {
+	return errors.Is(err, ErrNodeProvisionPendingConflict)
+}
+
+// SaveElasticNodeProvision inserts an elastic row and maps the pending unique index to ErrNodeProvisionPendingConflict.
+func (db *DB) SaveElasticNodeProvision(ctx context.Context, p NodeProvision) error {
+	p.Elastic = true
+	err := db.SaveNodeProvision(ctx, p)
+	if err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed: node_provisions") {
+		return fmt.Errorf("store: save node provision %q: %w", p.ID, ErrNodeProvisionPendingConflict)
+	}
+	return err
+}
+
+// BumpNodeProvisionLease advances lease_gen only when it still equals expected and reports whether it won.
+func (db *DB) BumpNodeProvisionLease(ctx context.Context, id string, expected int) (bool, error) {
+	res, err := db.ExecContext(ctx, `UPDATE node_provisions SET lease_gen = lease_gen + 1 WHERE id = ? AND lease_gen = ?`, id, expected)
+	if err != nil {
+		return false, fmt.Errorf("store: bump node provision lease %q: %w", id, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: bump node provision lease %q: %w", id, err)
+	}
+	return n == 1, nil
 }

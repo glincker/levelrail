@@ -98,6 +98,8 @@ func buildExplainTable() map[string]Explanation {
 			"Add a 1 to 2 GB swap file, then press Re-check.", "", KindManual),
 		ex("build_memory", "The host has less memory than a typical web build needs.", "Builds may fail with out-of-memory errors.",
 			"Add swap or memory, or build on a bigger node. Open Settings, then Builds, to pick the build node.", "", KindGuided),
+		ex("build_runners_leftover", "The elastic runner module is off but runner servers are still recorded.", "A leftover runner server keeps billing until it is removed.",
+			"Leave them to be removed once idle, or destroy them from the nodes page, then press Re-check.", "", KindManual),
 		ex("build_driver", "The build engine is set to Buildah but the buildah program is missing or too old.", "Builds on the control plane fail until it is installed.",
 			"Install buildah 1.24 or newer, or set the build engine back to BuildKit in Settings and restart.", "", KindManual),
 		ex("database_audit_health", "Some database explorer audit events were dropped or failed to write.", "The audit trail has gaps for that period.",

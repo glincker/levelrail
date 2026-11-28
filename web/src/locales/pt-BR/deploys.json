@@ -820,7 +820,20 @@
       "docs": "Roteamento de nós de build"
     },
     "addNodeLink": "Adicionar um nó de build",
-    "dismissHint": "Dispensar a sugestão de nó de build"
+    "dismissHint": "Dispensar a sugestão de nó de build",
+    "engines": {
+      "title": "Motores de build",
+      "selected": "Motor: {{driver}}",
+      "next": "Próximo build: {{reason}}",
+      "elastic": "Elástico",
+      "picked": "Próxima escolha",
+      "skipped": "Ignorado: {{reason}}",
+      "cap": {
+        "stageEvents": "Eventos de etapa",
+        "perStageCache": "Cache por etapa",
+        "rootless": "Sem root"
+      }
+    }
   },
   "runnerPref": {
     "title": "Runner de build",

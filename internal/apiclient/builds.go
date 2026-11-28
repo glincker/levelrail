@@ -291,12 +291,29 @@ type BuildRunner struct {
 	LastBuildApp  string     `json:"last_build_app,omitempty"`
 	LastBuildStat string     `json:"last_build_status,omitempty"`
 	CacheBytes    *int64     `json:"cache_bytes,omitempty"`
+	Trust         string     `json:"trust,omitempty"`
+	Drivers       []string   `json:"drivers,omitempty"`
+	Elastic       bool       `json:"elastic,omitempty"`
+	SkipReason    string     `json:"skip_reason,omitempty"`
+	// DriverCapabilities lists each driver the runner offers with what it can do.
+	DriverCapabilities []BuildRunnerDriver `json:"driver_capabilities,omitempty"`
+	DriverSkip         string              `json:"driver_skip,omitempty"`
+	Picked             bool                `json:"picked,omitempty"`
+}
+
+// BuildRunnerDriver is one driver a runner offers.
+type BuildRunnerDriver struct {
+	Name         string                   `json:"name"`
+	Capabilities DeployDriverCapabilities `json:"capabilities"`
 }
 
 // BuildRunners is the GET /api/v1/builds/runners response.
 type BuildRunners struct {
 	Strategy string        `json:"strategy"`
 	Runners  []BuildRunner `json:"runners"`
+	// Driver is the effective build.driver setting; PickReason says which runner the placement picks and why.
+	Driver     string `json:"driver,omitempty"`
+	PickReason string `json:"pick_reason,omitempty"`
 }
 
 // GetBuildRunners calls GET /api/v1/builds/runners.

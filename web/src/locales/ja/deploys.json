@@ -805,7 +805,20 @@
       "docs": "ビルドノードのルーティング"
     },
     "addNodeLink": "ビルドノードを追加",
-    "dismissHint": "ビルドノードの提案を閉じる"
+    "dismissHint": "ビルドノードの提案を閉じる",
+    "engines": {
+      "title": "ビルドエンジン",
+      "selected": "エンジン: {{driver}}",
+      "next": "次のビルド: {{reason}}",
+      "elastic": "エラスティック",
+      "picked": "次の選択",
+      "skipped": "スキップ: {{reason}}",
+      "cap": {
+        "stageEvents": "ステージイベント",
+        "perStageCache": "ステージ別キャッシュ",
+        "rootless": "ルートレス"
+      }
+    }
   },
   "runnerPref": {
     "title": "ビルドランナー",
