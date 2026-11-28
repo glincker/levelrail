@@ -1,11 +1,6 @@
 {
-  "ok": true,
-  "error_code": "",
+  "ok": false,
+  "error_code": "no_trusted_signature",
   "accepted": [],
-  "dropped": [
-    {
-      "id": "advisory-one",
-      "code": "tier_not_signed"
-    }
-  ]
+  "dropped": []
 }

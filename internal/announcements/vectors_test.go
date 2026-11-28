@@ -99,7 +99,7 @@ func TestInstanceVerifiesAnnounceToolVectors(t *testing.T) {
 			}
 			got, err := VerifyFeed(VerifyInput{
 				Data: data, SigData: sig, Keys: keys, Revoked: revoked,
-				LastSequence: ctx.LastSequence, Now: ctx.Now, Limits: lim,
+				LastSequence: ctx.LastSequence, LastSecuritySequence: ctx.LastSequence, Now: ctx.Now, Limits: lim,
 			})
 			if code := ErrorCode(err); code != want.ErrorCode || (err == nil) != want.OK {
 				t.Fatalf("outcome: err=%v code=%q, want ok=%v code=%q", err, code, want.OK, want.ErrorCode)

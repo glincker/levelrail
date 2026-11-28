@@ -25,6 +25,7 @@ var (
 	ErrUnchanged     = errors.New("announcements: feed sequence already accepted")
 	ErrFeedExpired   = errors.New("announcements: feed has expired")
 	ErrFeedLifetime  = errors.New("announcements: feed claims a lifetime beyond the allowed maximum")
+	ErrSequenceJump  = errors.New("announcements: feed sequence jumps further than allowed")
 )
 
 // ParseSignatures decodes the detached signature list.
@@ -67,6 +68,8 @@ func ErrorCode(err error) string {
 		return "bad_schema"
 	case errors.Is(err, ErrReplay), errors.Is(err, ErrUnchanged):
 		return "replay"
+	case errors.Is(err, ErrSequenceJump):
+		return "sequence_jump"
 	case errors.Is(err, ErrFeedExpired):
 		return "feed_expired"
 	case errors.Is(err, ErrNotHTTPS):
@@ -84,7 +87,7 @@ func ErrorCode(err error) string {
 func SafeErrorCode(stored string) string {
 	switch stored {
 	case "", "too_large", "bad_signature", "no_trusted_signature", "bad_schema", "replay",
-		"feed_expired", "not_https", "fetch_status", "fetch_failed", "bad_json":
+		"feed_expired", "sequence_jump", "not_https", "fetch_status", "fetch_failed", "bad_json":
 		return stored
 	}
 	return "fetch_failed"
@@ -97,18 +100,26 @@ type VerifyInput struct {
 	Keys         []Key
 	Revoked      map[string]bool
 	LastSequence int64
-	Now          time.Time
-	Limits       Limits
+	// LastSecuritySequence is the replay counter for feeds carrying a signer that
+	// may sign advisory or critical items; a low-tier-only feed never touches it.
+	LastSecuritySequence int64
+	// MaxSequenceJump caps how far one feed may move its counter; 0 means no cap.
+	MaxSequenceJump int64
+	Now             time.Time
+	Limits          Limits
 }
 
 // Verified is an authenticated feed: Items passed the signature tier rules
 // and the content rules, Revoked lists keys a critical revoke_key item named.
 type Verified struct {
-	Feed     Feed
-	Signers  []string
-	Items    []Item
-	Revoked  []string
-	Rejected []Rejection
+	Feed    Feed
+	Signers []string
+	// SecuritySigned is true when a signer allowed to sign advisory or critical
+	// items verified the whole file.
+	SecuritySigned bool
+	Items          []Item
+	Revoked        []string
+	Rejected       []Rejection
 }
 
 // VerifyFeed authenticates feed bytes against trusted keys, then applies
@@ -139,10 +150,14 @@ func VerifyFeed(in VerifyInput) (Verified, error) {
 	if err != nil {
 		return Verified{}, err
 	}
-	if err := checkFeedWindow(feed, in); err != nil {
+	secSigned := hasSecuritySigner(signers, keys)
+	if !secSigned && hasSecurityItems(feed) {
+		return Verified{}, ErrNoSignature
+	}
+	if err := checkFeedWindow(feed, in, secSigned); err != nil {
 		return Verified{}, err
 	}
-	out := Verified{Feed: feed, Signers: signers}
+	out := Verified{Feed: feed, Signers: signers, SecuritySigned: secSigned}
 	for _, it := range feed.Items {
 		if code, err := acceptItem(it, signers, keys, in); err != nil {
 			out.Rejected = append(out.Rejected, Rejection{ID: it.ID, Code: code, Reason: err.Error()})
@@ -182,12 +197,39 @@ func validSigners(data []byte, sigs []Signature, keys map[string]Key) ([]string,
 	return out, nil
 }
 
-func checkFeedWindow(feed Feed, in VerifyInput) error {
+func hasSecuritySigner(signers []string, keys map[string]Key) bool {
+	for _, id := range signers {
+		if keys[id].CanSign(TierAdvisory) || keys[id].CanSign(TierCritical) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasSecurityItems(feed Feed) bool {
+	for _, it := range feed.Items {
+		if it.Tier == TierAdvisory || it.Tier == TierCritical {
+			return true
+		}
+	}
+	return false
+}
+
+// checkFeedWindow judges a feed against the security counter when a security
+// signer verified it and against the low counter otherwise, so the low key
+// alone can never burn the security sequence space.
+func checkFeedWindow(feed Feed, in VerifyInput, secSigned bool) error {
+	last := in.LastSequence
+	if secSigned {
+		last = in.LastSecuritySequence
+	}
 	switch {
-	case feed.Sequence < in.LastSequence:
+	case feed.Sequence < last:
 		return ErrReplay
-	case feed.Sequence == in.LastSequence:
+	case feed.Sequence == last:
 		return ErrUnchanged
+	case in.MaxSequenceJump > 0 && feed.Sequence-last > in.MaxSequenceJump:
+		return ErrSequenceJump
 	case !feed.ExpiresAt.After(in.Now.Add(-in.Limits.ClockSkew)):
 		return ErrFeedExpired
 	case in.Limits.MaxAge > 0 && feed.ExpiresAt.After(in.Now.Add(in.Limits.MaxAge+in.Limits.ClockSkew)):

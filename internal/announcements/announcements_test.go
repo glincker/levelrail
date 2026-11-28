@@ -101,9 +101,13 @@ func TestVerifyFeedSignatures(t *testing.T) {
 	if err != nil || ids(got.Items) != "news,adv,crit" {
 		t.Fatalf("two security keys pass critical: %q %v", ids(got.Items), err)
 	}
-	got, err = verify(t, data, sign(data, n), 0, n.key, s1.key, s2.key)
+	if _, err = verify(t, data, sign(data, n), 0, n.key, s1.key, s2.key); !errors.Is(err, ErrNoSignature) {
+		t.Fatalf("a feed with security items and no security signer fails whole: %v", err)
+	}
+	lowOnly := feedBytes(5, item("news", TierNewsletter))
+	got, err = verify(t, lowOnly, sign(lowOnly, n), 0, n.key, s1.key, s2.key)
 	if err != nil || ids(got.Items) != "news" {
-		t.Fatalf("newsletter key must not sign higher tiers: %q %v", ids(got.Items), err)
+		t.Fatalf("newsletter key signs its own tiers: %q %v", ids(got.Items), err)
 	}
 	if _, err = verify(t, data, sign(data, other), 0, n.key); !errors.Is(err, ErrBadSignature) {
 		t.Fatalf("wrong key material under a known id: %v", err)
@@ -338,7 +342,21 @@ func (m *memStore) RecordAnnouncementFetch(_ context.Context, etag, at, lastErr 
 	return nil
 }
 func (m *memStore) SaveAnnouncementFeed(_ context.Context, st store.AnnouncementFeedState, rows []store.AnnouncementRow, revoked []string) error {
-	m.state, m.rows = st, rows
+	prev := m.state
+	if st.SecuritySigned {
+		m.rows = rows
+		st.LastSequence = max(st.LastSequence, prev.LastSequence)
+	} else {
+		var kept []store.AnnouncementRow
+		for _, r := range m.rows {
+			if r.Tier == TierAdvisory || r.Tier == TierCritical {
+				kept = append(kept, r)
+			}
+		}
+		m.rows = append(kept, rows...)
+		st.SecuritySequence = prev.SecuritySequence
+	}
+	m.state = st
 	m.revoked = append(m.revoked, revoked...)
 	return nil
 }
@@ -395,6 +413,7 @@ func pollSetup(t *testing.T, mode string, fs *feedServer, keys ...Key) (*Manager
 		runtimesettings.KeyAnnouncementsMaxAge: "720h", runtimesettings.KeyAnnouncementsClockSkew: "24h",
 		runtimesettings.KeyAnnouncementsDevKeys: strings.Join(devKeys, ","),
 	}
+	set[runtimesettings.KeyAnnouncementsMaxSeqJump] = "1000"
 	m := &Manager{Store: ms, Settings: set, Fetcher: Fetcher{Client: fs.srv.Client()}, DevMode: true, Now: func() time.Time { return now }}
 	return m, ms, &now
 }
@@ -411,13 +430,16 @@ func TestPollOffMeansNoFetch(t *testing.T) {
 }
 
 func TestPollInProductionModeRejectsFeedFromUntrustedKey(t *testing.T) {
-	n := newKey(t, "N", TierInfo)
+	n := newKey(t, "X", TierInfo)
 	data := feedBytes(1, item("a", TierInfo))
 	fs := newFeedServer(data, sign(data, n))
 	defer fs.srv.Close()
 	m, ms, _ := pollSetup(t, "all", fs, n.key)
 	m.DevMode = false
 	_ = m.Poll(context.Background())
+	if fs.hits.Load() == 0 || ms.state.LastError != "no_trusted_signature" {
+		t.Fatalf("the feed must be fetched and refused as untrusted: hits=%d err=%q", fs.hits.Load(), ms.state.LastError)
+	}
 	if len(ms.rows) != 0 || ms.state.LastSequence != 0 {
 		t.Fatalf("a feed signed by a key that is not embedded must store nothing: %+v %+v", ms.rows, ms.state)
 	}
@@ -582,5 +604,59 @@ func TestProductionKeysMatchRolesFile(t *testing.T) {
 		if !slices.Equal(got, want) {
 			t.Errorf("key %s tiers differ: %v vs %v", k.ID, got, want)
 		}
+	}
+}
+
+func TestVerifyRejectsSecurityItemsWithoutSecuritySigner(t *testing.T) {
+	n := newKey(t, "N", TierNewsletter, TierInfo)
+	s1 := newKey(t, "S1", TierAdvisory, TierCritical)
+	data := feedBytes(5, item("news", TierNewsletter), item("adv", TierAdvisory))
+	_, err := verify(t, data, sign(data, n), 0, n.key, s1.key)
+	if !errors.Is(err, ErrNoSignature) || ErrorCode(err) != "no_trusted_signature" {
+		t.Fatalf("a feed with security items signed only by the low key must fail whole: %v", err)
+	}
+	if _, err = verify(t, data, sign(data, n, s1), 0, n.key, s1.key); err != nil {
+		t.Fatalf("security signer on the file passes: %v", err)
+	}
+}
+
+func TestVerifySequenceJumpAndSeparateSecuritySequence(t *testing.T) {
+	n := newKey(t, "N", TierNewsletter, TierInfo)
+	s1 := newKey(t, "S1", TierAdvisory, TierCritical)
+	in := func(data, sigs []byte) VerifyInput {
+		return VerifyInput{Data: data, SigData: sigs, Keys: []Key{n.key, s1.key}, LastSequence: 9000, LastSecuritySequence: 2,
+			MaxSequenceJump: 1000, Now: testNow, Limits: testLimits()}
+	}
+	huge := feedBytes(9223372036854775807, item("a", TierInfo))
+	if _, err := VerifyFeed(in(huge, sign(huge, n))); !errors.Is(err, ErrSequenceJump) {
+		t.Fatalf("a huge jump must be rejected: %v", err)
+	}
+	sec := feedBytes(3, item("adv", TierAdvisory), item("a", TierInfo))
+	if _, err := VerifyFeed(in(sec, sign(sec, n, s1))); err != nil {
+		t.Fatalf("a security-signed feed is judged by the security sequence only: %v", err)
+	}
+	low := feedBytes(3, item("a", TierInfo))
+	if _, err := VerifyFeed(in(low, sign(low, n))); !errors.Is(err, ErrReplay) {
+		t.Fatalf("a low-only feed is judged by the low sequence: %v", err)
+	}
+}
+
+func TestPollNOnlyHugeSequenceKeepsCachedSecurityNotices(t *testing.T) {
+	n := newKey(t, "N", TierInfo)
+	s1 := newKey(t, "S1", TierAdvisory, TierCritical)
+	sec := feedBytes(5, item("adv", TierAdvisory), item("a", TierInfo))
+	fs := newFeedServer(sec, sign(sec, n, s1))
+	defer fs.srv.Close()
+	m, ms, now := pollSetup(t, "all", fs, n.key, s1.key)
+	if err := m.Poll(context.Background()); err != nil || ms.state.SecuritySequence != 5 || len(ms.rows) != 2 {
+		t.Fatalf("security feed stored: %+v %+v %v", ms.state, ms.rows, err)
+	}
+	huge := feedBytes(9223372036854775807, item("a", TierInfo))
+	fs.data, fs.sigs = huge, sign(huge, n)
+	*now = now.Add(7 * time.Hour)
+	ms.state.ETag = ""
+	_ = m.Poll(context.Background())
+	if ms.state.LastSequence != 5 || ms.state.SecuritySequence != 5 || len(ms.rows) != 2 || ms.state.LastError != "sequence_jump" {
+		t.Fatalf("a poisoned sequence must change nothing: %+v rows=%d", ms.state, len(ms.rows))
 	}
 }

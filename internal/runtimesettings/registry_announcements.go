@@ -24,9 +24,10 @@ const (
 	KeyAnnouncementsClockSkew  = "updates.announcements_clock_skew"
 	KeyAnnouncementsMaxAge     = "updates.announcements_feed_max_age"
 	KeyAnnouncementsDevKeys    = "updates.announcements_dev_keys"
+	KeyAnnouncementsMaxSeqJump = "updates.announcements_max_sequence_jump"
 
 	// DefaultAnnouncementsFeedURL is the public feed on the dedicated feed branch.
-	DefaultAnnouncementsFeedURL = "https://raw.githubusercontent.com/glincker/levelrail/feed/feed.v1.json"
+	DefaultAnnouncementsFeedURL = "https://raw.githubusercontent.com/glincker/levelrail/feed/dist/feed.v1.json"
 )
 
 func init() {
@@ -77,6 +78,7 @@ func registerAnnouncementCaps() {
 		{KeyAnnouncementsMaxBytes, "APP_ANNOUNCEMENTS_MAX_BYTES", "262144", "Announcement feed size cap", "Largest feed file read, in bytes, from 1024 to 4194304.", 1024, 4194304},
 		{KeyAnnouncementsMaxItems, "APP_ANNOUNCEMENTS_MAX_ITEMS", "50", "Announcement item cap", "Most items accepted in one feed, from 1 to 500. A feed over the cap is rejected whole.", 1, 500},
 		{KeyAnnouncementsMaxTitle, "APP_ANNOUNCEMENTS_MAX_TITLE", "120", "Announcement title length", "Longest title, in characters, from 20 to 500.", 20, 500},
+		{KeyAnnouncementsMaxSeqJump, "APP_ANNOUNCEMENTS_MAX_SEQUENCE_JUMP", "1000", "Announcement sequence jump cap", "Most a feed may raise its sequence above the stored one, from 1 to 1000000. A larger jump is rejected, so a leaked low tier key cannot lock out later feeds.", 1, 1000000},
 		{KeyAnnouncementsMaxBody, "APP_ANNOUNCEMENTS_MAX_BODY", "2000", "Announcement body length", "Longest body, in characters, from 100 to 10000.", 100, 10000},
 	}
 	for _, d := range ints {

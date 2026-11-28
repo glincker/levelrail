@@ -867,6 +867,7 @@ updates.announcements_jitter
 updates.announcements_max_body
 updates.announcements_max_bytes
 updates.announcements_max_items
+updates.announcements_max_sequence_jump
 updates.announcements_max_title
 updates.announcements_newsletter
 updates.announcements_snooze_max

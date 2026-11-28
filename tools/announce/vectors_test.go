@@ -97,7 +97,7 @@ func vectorCases() []vectorCase {
 		{name: "critical_one_signature", feed: three, signers: []string{"N", "S1"}, ctx: ctx,
 			expect: vectorExpect{OK: true, Accepted: []string{"info-one", "advisory-one"}, Dropped: []Drop{{ID: "critical-one", Code: dropUnsigned}}}},
 		{name: "role_mismatch", feed: vFeed(5, farFuture, adv), signers: []string{"N"}, ctx: ctx,
-			expect: vectorExpect{OK: true, Accepted: []string{}, Dropped: []Drop{{ID: "advisory-one", Code: dropUnsigned}}}},
+			expect: vectorExpect{ErrCode: errNoTrusted, Accepted: []string{}, Dropped: none}},
 		{name: "revoked_key", feed: three, signers: []string{"N", "S1", "S2"}, ctx: vectorContext{Now: now, LastSequence: 4, Revoked: []string{"S2"}},
 			expect: vectorExpect{OK: true, Accepted: []string{"info-one", "advisory-one"}, Dropped: []Drop{{ID: "critical-one", Code: dropUnsigned}}}},
 		{name: "tampered", feed: three, signers: []string{"N", "S1", "S2"}, ctx: ctx,
