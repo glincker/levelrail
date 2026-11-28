@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.15](https://github.com/glincker/levelrail/compare/v1.5.14...v1.5.15) (2026-11-28)
+
+
+### Features
+
+* Levelrail v1.5.15 ([#1778](https://github.com/glincker/levelrail/issues/1778)) ([f27e9bd](https://github.com/glincker/levelrail/commit/f27e9bdc70b966b1a86ac8165f17963977e0ff68))
+
 ## [1.5.14](https://github.com/glincker/levelrail/compare/v1.5.13...v1.5.14) (2026-11-28)
 
 
