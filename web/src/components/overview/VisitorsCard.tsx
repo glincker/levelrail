@@ -17,6 +17,7 @@ import {
   STATUS_CLASSES,
   STATUS_TEXT_TONE as STATUS_TONE,
   isPartialData,
+  otherTrafficCounts,
   statusPercent,
 } from '../../lib/visitorsView'
 
@@ -53,6 +54,7 @@ function TopList({ title, rows }: { title: string; rows: VisitorCount[] }) {
 export function VisitorsBody({ data }: { data: AppVisitors }) {
   const { t } = useTranslation('common')
   const partial = isPartialData(data)
+  const others = otherTrafficCounts(data)
 
   if (data.requests === 0) {
     return (
@@ -63,19 +65,29 @@ export function VisitorsBody({ data }: { data: AppVisitors }) {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <div>
-          <p className="text-xs text-muted-foreground">
-            {t('visitors.requests')}
-          </p>
-          <p className="text-xl font-semibold tabular-nums">{data.requests}</p>
-        </div>
-        <div>
           <p
             className="text-xs text-muted-foreground"
             title={t('visitors.visitorsHint', { period: data.salt_period })}
           >
-            {t('visitors.visitorsLabel')}
+            {t('visitors.people')}
           </p>
           <p className="text-xl font-semibold tabular-nums">{data.visitors}</p>
+        </div>
+        {data.classes ? (
+          <div>
+            <p className="text-xs text-muted-foreground">
+              {t('visitors.pageLoads')}
+            </p>
+            <p className="text-xl font-semibold tabular-nums">
+              {data.classes.page}
+            </p>
+          </div>
+        ) : null}
+        <div>
+          <p className="text-xs text-muted-foreground">
+            {t('visitors.allRequests')}
+          </p>
+          <p className="text-xl font-semibold tabular-nums">{data.requests}</p>
         </div>
         <div className="min-w-24 flex-1">
           <Sparkline
@@ -97,9 +109,21 @@ export function VisitorsBody({ data }: { data: AppVisitors }) {
           ))}
         </ul>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {t('visitors.visitorsHint', { period: data.salt_period })}
-      </p>
+      {others.length > 0 ? (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs">
+          <h4 className="font-medium text-muted-foreground">
+            {t('visitors.otherTraffic')}
+          </h4>
+          <ul className="flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums text-muted-foreground">
+            {others.map((o) => (
+              <li key={o.key}>
+                {t(`visitors.other.${o.key}`)} {o.count}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <p className="text-xs text-muted-foreground">{t('visitors.footer')}</p>
       {partial ? (
         <p className="text-xs text-muted-foreground">
           {t('visitors.partial', {

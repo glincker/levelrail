@@ -8,6 +8,9 @@ import (
 //go:embed bots.txt
 var botTokens string
 
+//go:embed monitors.txt
+var monitorTokens string
+
 // maxBotAgent bounds how much of the User-Agent is scanned, matching what the access ring keeps.
 const maxBotAgent = 160
 
@@ -127,7 +130,18 @@ func (a *automaton) find(s string) (string, bool) {
 	return "", false
 }
 
-var botMatcher = newAutomaton(parseTokens(botTokens))
+var (
+	botMatcher     = newAutomaton(parseTokens(botTokens))
+	monitorMatcher = newAutomaton(parseTokens(monitorTokens))
+)
+
+// monitorName reports whether the User-Agent belongs to an uptime or health monitor.
+func monitorName(ua string) (string, bool) {
+	if len(ua) > maxBotAgent {
+		ua = ua[:maxBotAgent]
+	}
+	return monitorMatcher.find(ua)
+}
 
 func parseTokens(raw string) []string {
 	var out []string

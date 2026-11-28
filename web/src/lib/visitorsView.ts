@@ -29,3 +29,21 @@ export function isPartialData(data: AppVisitors): boolean {
     Date.parse(data.oldest_record) > Date.parse(data.since)
   )
 }
+
+export const OTHER_TRAFFIC_KEYS = [
+  'bots',
+  'monitors',
+  'api',
+  'assets',
+  'errors',
+] as const
+export type OtherTrafficKey = (typeof OTHER_TRAFFIC_KEYS)[number]
+
+// Servers that predate the split send no other_traffic; the row is then hidden.
+export function otherTrafficCounts(
+  data: AppVisitors,
+): Array<{ key: OtherTrafficKey; count: number }> {
+  const o = data.other_traffic
+  if (!o) return []
+  return OTHER_TRAFFIC_KEYS.map((key) => ({ key, count: o[key] ?? 0 }))
+}

@@ -1419,7 +1419,7 @@
     },
     "requests": "リクエスト",
     "visitorsLabel": "ユニーク訪問者",
-    "visitorsHint": "ユニーク訪問者数です。{{period}}ごとのプライバシーリセットの後に再カウントされます。累計のユニーク数ではありません。",
+    "visitorsHint": "実際の訪問者のページ表示のみです。ボット、監視、API 呼び出し、アセットは含みません。{{period}}のプライバシー期間ごとに数え、この期間内で最も多い期間を表示します。累計のユニーク数ではありません。",
     "trend": "選択した期間のリクエスト数",
     "statusLabel": "クラス別のレスポンス",
     "details": "上位のページとリファラー",
@@ -1458,7 +1458,19 @@
       "prefetch": "プリフェッチ",
       "other": "その他"
     },
-    "noPageViews": "ページビューはまだありません。API、アセット、ボットのリクエストが{{total}}件ありました。"
+    "noPageViews": "ページビューはまだありません。API、アセット、ボットのリクエストが{{total}}件ありました。",
+    "people": "人",
+    "pageLoads": "ページ表示",
+    "allRequests": "すべてのリクエスト",
+    "otherTraffic": "その他のトラフィック",
+    "footer": "ingress で計測、訪問者は日ごとにカウント",
+    "other": {
+      "bots": "ボット",
+      "monitors": "監視",
+      "api": "API",
+      "assets": "アセット",
+      "errors": "エラー"
+    }
   },
   "overviewHero": {
     "addressInfo": "このアドレスについて",

@@ -6,6 +6,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"net"
+	"net/http"
+	"net/netip"
 	"os"
 	"sort"
 	"strconv"
@@ -52,6 +54,7 @@ type DomainVisitors struct {
 }
 
 // ClassCounts is requests per traffic class; a class a path rule ignores is in none of them.
+// Monitor is live only: stored rollups fold probes into Bot.
 type ClassCounts struct {
 	Page     int `json:"page"`
 	API      int `json:"api"`
@@ -59,6 +62,17 @@ type ClassCounts struct {
 	Bot      int `json:"bot"`
 	Prefetch int `json:"prefetch"`
 	Other    int `json:"other"`
+	Monitor  int `json:"monitor,omitempty"`
+}
+
+// OtherTraffic is everything that is not a human page view, as separate counts.
+// Errors is the 4xx and 5xx share of all requests, so it overlaps the other fields.
+type OtherTraffic struct {
+	Bots     int `json:"bots"`
+	Monitors int `json:"monitors"`
+	API      int `json:"api"`
+	Assets   int `json:"assets"`
+	Errors   int `json:"errors"`
 }
 
 func (c *ClassCounts) add(class trafficclass.Class, n int) {
@@ -75,6 +89,8 @@ func (c *ClassCounts) add(class trafficclass.Class, n int) {
 		c.Prefetch += n
 	case trafficclass.Other:
 		c.Other += n
+	case trafficclass.Monitor:
+		c.Monitor += n
 	}
 }
 
@@ -85,6 +101,7 @@ func (c *ClassCounts) merge(o ClassCounts) {
 	c.Bot += o.Bot
 	c.Prefetch += o.Prefetch
 	c.Other += o.Other
+	c.Monitor += o.Monitor
 }
 
 // pageLabel is the page path as stored: ids collapsed, trailing slash folded, clipped.
@@ -98,9 +115,14 @@ const (
 )
 
 // VisitorSummary is aggregate only: no address, hash or user agent leaves the process.
+//
+// Visitors counts humans only (page-class GET page views): the largest distinct count in any one
+// salt period inside the window, because a salted hash cannot link a person across periods.
 type VisitorSummary struct {
-	Requests int            `json:"requests"`
-	Visitors int            `json:"visitors"`
+	Requests int `json:"requests"`
+	Visitors int `json:"visitors"`
+	// Other splits non-human traffic into separate counts; additive, older clients ignore it.
+	Other    OtherTraffic   `json:"other_traffic"`
 	Status   map[string]int `json:"status"`
 	TopPaths []CountedItem  `json:"top_paths"`
 	// Classes splits Requests by traffic class; TopPages ranks successful page-class GETs only.
@@ -113,6 +135,73 @@ type VisitorSummary struct {
 	Domains    []DomainVisitors `json:"domains"`
 	OldestKept time.Time        `json:"oldest_record,omitempty"`
 	SaltPeriod string           `json:"salt_period"`
+
+	// periods and domPeriods keep distinct human counts per salt period so stored rollups merge without double counting.
+	periods    map[int64]int
+	domPeriods map[string]map[int64]int
+}
+
+// finish derives Other from the status and class counts once merging is done.
+func (s *VisitorSummary) finish() {
+	s.Other = OtherTraffic{Bots: s.Classes.Bot, Monitors: s.Classes.Monitor, API: s.Classes.API,
+		Assets: s.Classes.Asset, Errors: s.Status["4xx"] + s.Status["5xx"]}
+}
+
+// statusBucket maps a status to its 2xx..5xx slot. An accepted upgrade (101) is a successful
+// response, so it counts as 2xx.
+func statusBucket(status int) (int, bool) {
+	if status == http.StatusSwitchingProtocols {
+		return 2, true
+	}
+	c := status / 100
+	return c, c >= 2 && c <= 5
+}
+
+// isHumanView is the only request that makes a visitor: a successful GET page view.
+func isHumanView(class trafficclass.Class, method string, status int) bool {
+	return class == trafficclass.Page && trafficclass.IsPageView(method, status)
+}
+
+// visitorAddr folds an IPv6 address to its /64 so privacy-extension addresses of one device count once.
+func visitorAddr(a netip.Addr) string {
+	a = a.Unmap()
+	if a.Is6() {
+		if p, err := a.Prefix(ipv6FoldBits); err == nil {
+			return p.Addr().String()
+		}
+	}
+	return a.String()
+}
+
+// ipv6FoldBits is the network prefix of a household or device, the part privacy addresses do not change.
+const ipv6FoldBits = 64
+
+// uniques is a set of visitor hashes per salt period.
+type uniques map[int64]map[string]struct{}
+
+func (u uniques) add(period int64, h string) {
+	set := u[period]
+	if set == nil {
+		set = map[string]struct{}{}
+		u[period] = set
+	}
+	set[h] = struct{}{}
+}
+
+func (u uniques) counts() map[int64]int {
+	out := make(map[int64]int, len(u))
+	for p, set := range u {
+		out[p] = len(set)
+	}
+	return out
+}
+
+func peak(m map[int64]int) int {
+	best := 0
+	for _, n := range m {
+		best = max(best, n)
+	}
+	return best
 }
 
 // SetVisitorRotationSource makes the salt period follow a saved setting.
@@ -146,9 +235,13 @@ func (l *AccessLog) visitorSecret() []byte {
 
 func (l *AccessLog) visitorHash(ip string, at time.Time, period time.Duration) string {
 	m := hmac.New(sha256.New, l.visitorSecret())
-	m.Write([]byte(strconv.FormatInt(at.UnixNano()/int64(period), 10) + "|"))
+	m.Write([]byte(strconv.FormatInt(periodIndex(at, period), 10) + "|"))
 	m.Write([]byte(ip))
 	return hex.EncodeToString(m.Sum(nil)[:8])
+}
+
+func periodIndex(at time.Time, period time.Duration) int64 {
+	return at.UnixNano() / int64(period)
 }
 
 func visitorTopN(n int) int {
@@ -210,22 +303,22 @@ func (l *AccessLog) Summarize(keys []string, o VisitorSummaryOptions) VisitorSum
 		step = time.Second
 	}
 	series := make([]VisitorBucket, visitorSeriesBuckets)
-	bucketSeen := make([]map[string]struct{}, visitorSeriesBuckets)
+	bucketSeen := make([]uniques, visitorSeriesBuckets)
 	for i := range series {
 		series[i].Start = o.Since.Add(time.Duration(i) * step)
-		bucketSeen[i] = map[string]struct{}{}
+		bucketSeen[i] = uniques{}
 	}
 	domain := hostOnly(o.Domain)
-	seen := map[string]struct{}{}
+	seen := uniques{}
 	paths, refs, pages := map[string]int{}, map[string]int{}, map[string]int{}
 	labels := map[string]string{}
 	type dom struct {
 		req  int
-		seen map[string]struct{}
+		seen uniques
 	}
 	doms := map[string]*dom{}
 	for _, rec := range l.Since(keys, o.Since) {
-		if rec.Time.After(o.Until) {
+		if rec.Time.After(o.Until) || rec.Class == trafficclass.Ignored {
 			continue
 		}
 		host := hostOnly(rec.Host)
@@ -236,7 +329,7 @@ func (l *AccessLog) Summarize(keys []string, o VisitorSummaryOptions) VisitorSum
 			sum.OldestKept = rec.Time
 		}
 		sum.Requests++
-		if c := rec.Status / 100; c >= 2 && c <= 5 {
+		if c, ok := statusBucket(rec.Status); ok {
 			sum.Status[strconv.Itoa(c)+"xx"]++
 		}
 		paths[rec.Path]++
@@ -254,7 +347,7 @@ func (l *AccessLog) Summarize(keys []string, o VisitorSummaryOptions) VisitorSum
 		}
 		d := doms[host]
 		if d == nil {
-			d = &dom{seen: map[string]struct{}{}}
+			d = &dom{seen: uniques{}}
 			doms[host] = d
 		}
 		d.req++
@@ -263,22 +356,27 @@ func (l *AccessLog) Summarize(keys []string, o VisitorSummaryOptions) VisitorSum
 			idx = visitorSeriesBuckets - 1
 		}
 		series[idx].Requests++
-		if rec.Client.IsValid() {
-			h := l.visitorHash(rec.Client.String(), rec.Time, period)
-			seen[h] = struct{}{}
-			d.seen[h] = struct{}{}
-			bucketSeen[idx][h] = struct{}{}
+		if rec.Client.IsValid() && isHumanView(rec.Class, rec.Method, rec.Status) {
+			pi := periodIndex(rec.Time, period)
+			h := l.visitorHash(visitorAddr(rec.Client), rec.Time, period)
+			seen.add(pi, h)
+			d.seen.add(pi, h)
+			bucketSeen[idx].add(pi, h)
 		}
 	}
 	for i := range series {
-		series[i].Visitors = len(bucketSeen[i])
+		series[i].Visitors = peak(bucketSeen[i].counts())
 	}
-	sum.Visitors = len(seen)
+	sum.periods = seen.counts()
+	sum.Visitors = peak(sum.periods)
+	sum.domPeriods = map[string]map[int64]int{}
 	sum.Series = series
 	n := visitorTopN(o.TopN)
 	sum.TopPaths, sum.TopRefs, sum.TopPages = topCounts(paths, n), topCounts(refs, n), topCounts(pages, n)
 	for h, d := range doms {
-		sum.Domains = append(sum.Domains, DomainVisitors{Domain: h, Requests: d.req, Visitors: len(d.seen)})
+		dp := d.seen.counts()
+		sum.domPeriods[h] = dp
+		sum.Domains = append(sum.Domains, DomainVisitors{Domain: h, Requests: d.req, Visitors: peak(dp)})
 	}
 	sort.Slice(sum.Domains, func(i, j int) bool {
 		if sum.Domains[i].Requests != sum.Domains[j].Requests {
@@ -286,5 +384,6 @@ func (l *AccessLog) Summarize(keys []string, o VisitorSummaryOptions) VisitorSum
 		}
 		return sum.Domains[i].Domain < sum.Domains[j].Domain
 	})
+	sum.finish()
 	return sum
 }

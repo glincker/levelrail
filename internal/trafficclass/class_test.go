@@ -175,3 +175,14 @@ func TestClassifyDoesNotAllocate(t *testing.T) {
 		t.Fatalf("Classify allocated %v times per run, want 0", n)
 	}
 }
+
+func TestMonitorsGetTheirOwnClass(t *testing.T) {
+	for _, ua := range []string{"Mozilla/5.0+(compatible; UptimeRobot/2.0)", "kube-probe/1.29", "Pingdom.com_bot_version_1.4"} {
+		if got := Classify(req("GET", "/", ua, nil), Response{Status: 200}, nil).Class; got != Monitor {
+			t.Errorf("%q class = %s, want monitor", ua, got)
+		}
+	}
+	if got := Classify(req("GET", "/", "Googlebot/2.1", nil), Response{Status: 200}, nil).Class; got != Bot {
+		t.Errorf("crawler class = %s, want bot", got)
+	}
+}

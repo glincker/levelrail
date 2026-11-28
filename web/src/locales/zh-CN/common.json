@@ -1419,7 +1419,7 @@
     },
     "requests": "请求",
     "visitorsLabel": "独立访客",
-    "visitorsHint": "独立访客，每次 {{period}} 隐私重置后重新计数。不是历史累计的独立访客数。",
+    "visitorsHint": "仅统计真实访客的页面浏览，不含机器人、监控、API 调用和静态资源。按 {{period}} 隐私周期计数，显示此时间窗口内最活跃的周期。不是历史累计的独立访客数。",
     "trend": "所选窗口内的请求量",
     "statusLabel": "按类别统计的响应",
     "details": "热门页面和来源",
@@ -1458,7 +1458,19 @@
       "prefetch": "预取",
       "other": "其他"
     },
-    "noPageViews": "暂无页面浏览。已记录 {{total}} 个 API、静态资源和机器人请求。"
+    "noPageViews": "暂无页面浏览。已记录 {{total}} 个 API、静态资源和机器人请求。",
+    "people": "真实访客",
+    "pageLoads": "页面加载",
+    "allRequests": "全部请求",
+    "otherTraffic": "其他流量",
+    "footer": "在 ingress 处测量，访客按天计数",
+    "other": {
+      "bots": "机器人",
+      "monitors": "监控",
+      "api": "API",
+      "assets": "静态资源",
+      "errors": "错误"
+    }
   },
   "overviewHero": {
     "addressInfo": "关于此地址",

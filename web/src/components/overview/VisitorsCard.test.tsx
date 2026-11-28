@@ -48,6 +48,32 @@ describe('VisitorsBody', () => {
     expect(screen.getByText('a.io')).toBeTruthy()
   })
 
+  it('shows people first, other traffic as separate counts and the honest footer', () => {
+    render(
+      <VisitorsBody
+        data={{
+          ...base,
+          other_traffic: {
+            bots: 40,
+            monitors: 7,
+            api: 20,
+            assets: 30,
+            errors: 5,
+          },
+        }}
+      />,
+    )
+    expect(screen.getByText('visitors.people')).toBeTruthy()
+    expect(screen.getByText('visitors.other.bots 40')).toBeTruthy()
+    expect(screen.getByText('visitors.other.monitors 7')).toBeTruthy()
+    expect(screen.getByText('visitors.footer')).toBeTruthy()
+  })
+
+  it('hides the other traffic row on servers without the split', () => {
+    render(<VisitorsBody data={base} />)
+    expect(screen.queryByText('visitors.otherTraffic')).toBeNull()
+  })
+
   it('lists page views only when pages_only is set', () => {
     render(
       <VisitorsBody

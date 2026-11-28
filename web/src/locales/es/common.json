@@ -1434,7 +1434,7 @@
     },
     "requests": "Solicitudes",
     "visitorsLabel": "Visitantes únicos",
-    "visitorsHint": "Visitantes únicos, contados de nuevo tras cada reinicio de privacidad de {{period}}. No son únicos de por vida.",
+    "visitorsHint": "Solo personas: vistas de página de visitantes reales, sin bots, monitores, llamadas API ni recursos. Se cuenta por periodo de privacidad de {{period}}; se muestra el periodo más activo de esta ventana. No son únicos de por vida.",
     "trend": "Solicitudes en la ventana elegida",
     "statusLabel": "Respuestas por clase",
     "details": "Páginas y orígenes principales",
@@ -1473,7 +1473,19 @@
       "prefetch": "Precarga",
       "other": "Otras"
     },
-    "noPageViews": "Aún no hay vistas de página. Se vieron {{total}} solicitudes de API, recursos y bots."
+    "noPageViews": "Aún no hay vistas de página. Se vieron {{total}} solicitudes de API, recursos y bots.",
+    "people": "Personas",
+    "pageLoads": "Cargas de página",
+    "allRequests": "Todas las solicitudes",
+    "otherTraffic": "Otro tráfico",
+    "footer": "Medido en el ingress, visitantes contados por día",
+    "other": {
+      "bots": "Bots",
+      "monitors": "Monitores",
+      "api": "API",
+      "assets": "Recursos",
+      "errors": "Errores"
+    }
   },
   "overviewHero": {
     "addressInfo": "Sobre esta dirección",

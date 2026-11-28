@@ -22,6 +22,17 @@ Open an app and choose **Traffic** under **Observe**, or run `traffic <app>` in 
 | Slow and failed requests | A sample of 5xx, upstream failures and slow requests |
 | Error budget | Burn rate and budget remaining when the app has an SLO alert |
 
+## Visitors card
+
+The Visitors card is measured at the ingress, so it sees every request that reaches an app route and nothing that a CDN in front answers itself.
+
+- Each request gets one class: monitor, bot, api, asset or page. Requests to paths marked ignored are not counted at all.
+- People are human page views only: a successful GET of a page. Bots, monitors, API calls, assets and errors are returned as separate counts under `other_traffic`. Errors are the 4xx and 5xx share of all requests, so they overlap the other counts.
+- A visitor is an anonymous hash of the client address (IPv6 folded to its /64) and a salt that rotates every salt period (runtime setting, default 24h). Visitors are counted per period. For a window spanning several periods the card shows the busiest period, never a sum, because a person cannot be linked across periods.
+- A restart starts a new random salt, so stored hours from before and after a restart are not added together for the same period; the larger figure is used.
+- An accepted protocol upgrade (status 101) counts in the 2xx bucket.
+- Stored hourly rollups fold monitors into the bot count. The hour that contains the start of the window is read whole, so a window can include up to an hour of older traffic at its edge.
+
 ## Bounded by design
 
 Memory and storage stay flat as traffic grows.

@@ -24,7 +24,8 @@ func init() {
 // RequestStatsHandler is the wire shape of the request_stats handler
 // (http.handlers.request_stats): it times the rest of the route and records
 // status class, latency bucket and byte counts under Key, the route's first
-// configured host. Query strings and client addresses are never read.
+// configured host. Query strings are never read. The client address is read only to hash it into an
+// anonymous visitor count and to fill the in-memory access ring; it is never stored.
 type RequestStatsHandler struct {
 	Handler string `json:"handler"`
 	Key     string `json:"key"`

@@ -1,0 +1,37 @@
+# Lowercase User-Agent substrings of uptime and health monitors, one per line.
+# Checked before bots.txt so probes land in their own class. Claims by the client, not verified identities.
+uptimerobot
+pingdom
+statuscake
+site24x7
+betterstack
+better uptime
+checkly
+newrelicpinger
+nodeping
+hetrixtools
+freshping
+gtmetrix
+lighthouse
+chrome-lighthouse
+pagespeed
+webpagetest
+speedcurve
+blackbox exporter
+kube-probe
+elb-healthchecker
+googlehc
+healthchecker
+zabbix
+nagios
+monitis
+alertra
+dareboost
+uptime-kuma
+uptime kuma
+updown.io
+betteruptime
+datadog
+prometheus
+healthcheck
+health-check

@@ -40,11 +40,11 @@ func TestAppVisitors_LiveRingWindows(t *testing.T) {
 	t.Parallel()
 	log := ingress.NewAccessLog(100)
 	now := time.Now()
-	log.Record("web.example.com", ingress.AccessRecord{Time: now.Add(-time.Minute), Host: "web.example.com", Path: "/", Status: 200, Client: netip.MustParseAddr("192.0.2.1")})
-	log.Record("web.example.com", ingress.AccessRecord{Time: now.Add(-2 * time.Minute), Host: "web.example.com", Path: "/x", Status: 404, Client: netip.MustParseAddr("192.0.2.2")})
+	log.Record("web.example.com", ingress.AccessRecord{Time: now.Add(-time.Minute), Host: "web.example.com", Method: "GET", Class: trafficclass.Page, Path: "/", Status: 200, Client: netip.MustParseAddr("192.0.2.1")})
+	log.Record("web.example.com", ingress.AccessRecord{Time: now.Add(-2 * time.Minute), Host: "web.example.com", Method: "GET", Class: trafficclass.Page, Path: "/x", Status: 200, Client: netip.MustParseAddr("192.0.2.2")})
 	rt, cookie := visitorsRouter(t, log)
 	res := getVisitors(t, rt, cookie, "")
-	if res.Window != "24h" || res.Requests != 2 || res.Visitors != 2 || res.Status["4xx"] != 1 {
+	if res.Window != "24h" || res.Requests != 2 || res.Visitors != 2 || res.Other.Errors != 0 {
 		t.Fatalf("24h = %+v", res)
 	}
 	if res = getVisitors(t, rt, cookie, "?window=30d&domain=web.example.com"); res.Window != "30d" || res.Requests != 2 {
@@ -129,7 +129,7 @@ func TestAppVisitors_HistorySurvivesRestart(t *testing.T) {
 	attach(first)
 	old := time.Now().Add(-3 * 24 * time.Hour)
 	for i, ip := range []string{"192.0.2.1", "192.0.2.2", "192.0.2.1"} {
-		first.Record("web.example.com", ingress.AccessRecord{Time: old.Add(time.Duration(i) * time.Second), Host: "web.example.com", Path: "/old", Status: 200, Referrer: "news.test", Client: netip.MustParseAddr(ip)})
+		first.Record("web.example.com", ingress.AccessRecord{Time: old.Add(time.Duration(i) * time.Second), Host: "web.example.com", Method: "GET", Class: trafficclass.Page, Path: "/old", Status: 200, Referrer: "news.test", Client: netip.MustParseAddr(ip)})
 	}
 	if err := first.FlushVisitorHistory(t.Context()); err != nil {
 		t.Fatal(err)
@@ -193,7 +193,7 @@ func TestAppVisitorsExportCSV(t *testing.T) {
 	t.Parallel()
 	log := ingress.NewAccessLog(100)
 	now := time.Now()
-	log.Record("web.example.com", ingress.AccessRecord{Time: now.Add(-time.Minute), Host: "web.example.com", Path: "/", Status: 200, Client: netip.MustParseAddr("192.0.2.1")})
+	log.Record("web.example.com", ingress.AccessRecord{Time: now.Add(-time.Minute), Host: "web.example.com", Method: "GET", Class: trafficclass.Page, Path: "/", Status: 200, Client: netip.MustParseAddr("192.0.2.1")})
 	rt, cookie := visitorsRouter(t, log)
 	rec := doPolicy(t, rt, cookie, http.MethodGet, "/api/v1/apps/web/visitors/export?window=7d", "")
 	if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/csv") ||

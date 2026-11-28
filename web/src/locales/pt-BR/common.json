@@ -1443,7 +1443,7 @@
     },
     "requests": "Requisições",
     "visitorsLabel": "Visitantes únicos",
-    "visitorsHint": "Visitantes únicos, contados novamente após cada redefinição de privacidade de {{period}}. Não são únicos de toda a vida.",
+    "visitorsHint": "Somente pessoas: visualizações de página de visitantes reais, sem bots, monitores, chamadas de API ou recursos. Contado por período de privacidade de {{period}}; mostra o período mais movimentado desta janela. Não são únicos de toda a vida.",
     "trend": "Requisições na janela selecionada",
     "statusLabel": "Respostas por classe",
     "details": "Principais páginas e referenciadores",
@@ -1482,7 +1482,19 @@
       "prefetch": "Pré-carregamento",
       "other": "Outras"
     },
-    "noPageViews": "Ainda não há visualizações de página. Foram vistas {{total}} requisições de API, recursos e bots."
+    "noPageViews": "Ainda não há visualizações de página. Foram vistas {{total}} requisições de API, recursos e bots.",
+    "people": "Pessoas",
+    "pageLoads": "Carregamentos de página",
+    "allRequests": "Todas as requisições",
+    "otherTraffic": "Outro tráfego",
+    "footer": "Medido no ingress, visitantes contados por dia",
+    "other": {
+      "bots": "Bots",
+      "monitors": "Monitores",
+      "api": "API",
+      "assets": "Recursos",
+      "errors": "Erros"
+    }
   },
   "overviewHero": {
     "addressInfo": "Sobre este endereço",
