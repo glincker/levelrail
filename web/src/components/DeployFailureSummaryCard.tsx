@@ -16,6 +16,7 @@ import {
   summarizeDeployFailure,
 } from '../lib/deployFailureSummary'
 import { useRedeployApp } from '../hooks/useRedeployApp'
+import { EnvContractFailure } from './env/EnvContractFailure'
 import { DiagnosisFixes } from './DiagnosisFixes'
 import { CopyReportButton } from './deployDetail/CopyReportButton'
 import { DeployFixRow } from './deployDetail/DeployFixRow'
@@ -194,6 +195,7 @@ export function DeployFailureSummaryCard({
             </div>
           ) : null}
         </dl>
+        <EnvContractFailure appName={appName} message={summary.message} />
         <DiagnosisFixes appName={appName} deployId={attempt.id} />
         <DeployFixRow
           appName={appName}

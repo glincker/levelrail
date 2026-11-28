@@ -105,6 +105,7 @@ export const NAMESPACES = [
   'network',
   'fixit',
   'envEditor',
+  'envContract',
   'resourceAdvisor',
   'lifecycle',
   'appAdvisor',

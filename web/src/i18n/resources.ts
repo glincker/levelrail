@@ -151,6 +151,7 @@ import type inbox from '../locales/en/inbox.json'
 import type controlPlaneReplica from '../locales/en/controlPlaneReplica.json'
 import type autoscale from '../locales/en/autoscale.json'
 import type envEditor from '../locales/en/envEditor.json'
+import type envContract from '../locales/en/envContract.json'
 import type resourceAdvisor from '../locales/en/resourceAdvisor.json'
 import type lifecycle from '../locales/en/lifecycle.json'
 import type appAdvisor from '../locales/en/appAdvisor.json'
@@ -329,6 +330,7 @@ declare module 'i18next' {
       controlPlaneReplica: typeof controlPlaneReplica
       autoscale: typeof autoscale
       envEditor: typeof envEditor
+      envContract: typeof envContract
       resourceAdvisor: typeof resourceAdvisor
       lifecycle: typeof lifecycle
       appAdvisor: typeof appAdvisor

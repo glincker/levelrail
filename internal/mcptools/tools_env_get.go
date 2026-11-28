@@ -16,6 +16,14 @@ type AppEnvView struct {
 	Env           map[string]string `json:"env"`
 	SensitiveKeys []string          `json:"sensitive_keys"`
 	SecretKeys    []string          `json:"secret_keys"`
+	// ContractViolations lists key names and kinds only; empty when no contract is declared.
+	ContractViolations []ContractViolationView `json:"contract_violations"`
+}
+
+// ContractViolationView names a key that breaks the app's env contract.
+type ContractViolationView struct {
+	Key  string `json:"key"`
+	Kind string `json:"kind"`
 }
 
 func registerGetEnvTool(server *mcp.Server, client *apiclient.Client) {
@@ -51,6 +59,12 @@ func registerGetEnvTool(server *mcp.Server, client *apiclient.Client) {
 		if keys == nil {
 			keys = []string{}
 		}
-		return nil, AppEnvView{Name: in.Name, Env: env, SensitiveKeys: sensitive, SecretKeys: keys}, nil
+		violations := []ContractViolationView{}
+		if res, cerr := client.CheckEnvContract(ctx, in.Name); cerr == nil {
+			for _, v := range res.Violations {
+				violations = append(violations, ContractViolationView{Key: v.Key, Kind: v.Kind})
+			}
+		}
+		return nil, AppEnvView{Name: in.Name, Env: env, SensitiveKeys: sensitive, SecretKeys: keys, ContractViolations: violations}, nil
 	})
 }

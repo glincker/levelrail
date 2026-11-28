@@ -863,7 +863,7 @@ Run "levelrail-cli apps egress <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps env
 
-Subcommands: check, convert-to-secret, diff, export, get, history, import, pull, push
+Subcommands: check, contract, convert-to-secret, diff, export, get, history, import, pull, push
 
 ```
 Usage:
@@ -874,6 +874,7 @@ Usage:
   levelrail-cli apps env diff <app-a> <app-b> [flags]                                     compare two apps' env vars (secrets by key only)
   levelrail-cli apps env check <name> [--fix] [flags]                                     find empty, shadowed, duplicate and missing variables
   levelrail-cli apps env history <name> [--limit N] [flags]                               list who added, changed or removed which variable
+  levelrail-cli apps env contract show|set|check <name> [flags]                           declare required keys; check exits 1 when they are not met
 
 Sensitive and secret values are masked unless --reveal is given. --reveal
 asks for your password (and authenticator code) at the prompt, needs a token
@@ -883,6 +884,21 @@ similar) to the secret store and the rest to plain env. A key that is already
 a secret is skipped, and a masked value in the file keeps the stored one.
 
 Run "levelrail-cli apps env <subcommand> -h" for a subcommand's own flags.
+```
+
+## levelrail-cli apps env contract
+
+Subcommands: check, set, show
+
+```
+Usage:
+  levelrail-cli apps env contract show <name> [flags]                  print the declared required keys
+  levelrail-cli apps env contract set <name> [--rule '[?]KEY[=FORMAT]']... [--secret KEY]... [--file contract.json] [--add] [flags]
+  levelrail-cli apps env contract check <name> [flags]                 exit 1 when a required key is missing, empty or malformed
+
+A rule is KEY, or KEY=FORMAT with FORMAT one of nonempty, url, port, int, bool or
+enum:a,b. A leading ? makes the key optional (checked only when set). set replaces the
+whole contract unless --add is given. Names and reasons are printed, never values.
 ```
 
 ## levelrail-cli apps environments
