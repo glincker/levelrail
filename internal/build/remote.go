@@ -65,6 +65,11 @@ type RemoteRequest struct {
 
 	// RailpackProvider is the app's provider pin, re-checked on the build node.
 	RailpackProvider string
+
+	// Driver names the build driver the node must run; empty means buildkit, which is what an older agent runs.
+	Driver string
+	// Platform is the target os/arch, empty for the node's own.
+	Platform string
 }
 
 // NewRemoteRequest turns a local Dockerfile build into a dispatchable

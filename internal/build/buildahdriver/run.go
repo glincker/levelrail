@@ -74,3 +74,8 @@ func runCapture(ctx context.Context, binary string, argv []string) (string, erro
 	}
 	return strings.TrimSpace(out.String()), nil
 }
+
+// archiveArgv copies a built image to a docker-save tar file, tagged so `docker load` restores the name.
+func archiveArgv(tag, file string) []string {
+	return []string{"push", tag, "docker-archive:" + file + ":" + tag}
+}

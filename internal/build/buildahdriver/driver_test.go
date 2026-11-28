@@ -3,6 +3,7 @@
 package buildahdriver_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
@@ -48,6 +49,7 @@ for a in "$@"; do
   prev="$a"
 done
 if [ "$1" = "push" ]; then
+  case "$3" in docker-archive:*) f="${3#docker-archive:}"; printf 'TARBYTES' > "${f%%:*}"; echo "$3" > "$D/archive.dest"; exit 0;; esac
   [ -n "$dg" ] && echo "sha256:0000000000000000000000000000000000000000000000000000000000000001" > "$dg"
   echo "Writing manifest to image destination"
   exit 0
@@ -58,6 +60,8 @@ fail:latest)
   echo "STEP 2/2: RUN false"
   echo "error building at STEP RUN false" >&2
   exit 1;;
+golden:latest)
+  cat "$D/golden.txt";;
 slow:latest|stubborn:latest)
   echo "STEP 1/3: FROM alpine"
   echo "STEP 2/3: RUN sleep 300"
@@ -293,6 +297,63 @@ func TestVersionGate(t *testing.T) {
 		got, err := buildahdriver.AtLeast(out, buildahdriver.MinVersion)
 		if err != nil || got != want {
 			t.Errorf("%q: got %v %v, want %v", out, got, err, want)
+		}
+	}
+}
+
+func TestSolveRemoteStreamsDockerArchive(t *testing.T) {
+	dir := install(t)
+	d := newDriver(t, buildahdriver.Config{})
+	var out bytes.Buffer
+	res, err := d.SolveRemote(context.Background(), build.RemoteRequest{Kind: build.RemoteKindDockerfile, ContextDir: t.TempDir(), Tag: okTag, Platform: "linux/amd64"}, &out, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.String() != "TARBYTES" || res.Tag != okTag {
+		t.Fatalf("out %q res %+v", out.String(), res)
+	}
+	if got := strings.TrimSpace(read(t, dir, "archive.dest")); !strings.HasSuffix(got, "image.tar:"+okTag) {
+		t.Fatalf("archive destination %q", got)
+	}
+	if !strings.Contains(read(t, dir, "argv.log"), "--platform linux/amd64") {
+		t.Fatal("platform not passed")
+	}
+}
+
+func TestRealBuildahOutputFixtureParsesAsCacheHit(t *testing.T) {
+	dir := install(t)
+	raw, err := os.ReadFile(filepath.Join("testdata", "real_buildah_1_42_cached.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	goldenPath := filepath.Join(dir, "golden.txt")
+	if err := os.WriteFile(goldenPath, raw, 0o600); err != nil { //nolint:gosec // test temp dir
+		t.Fatal(err)
+	}
+	d := newDriver(t, buildahdriver.Config{DockerDaemon: true})
+	var events []build.ProgressEvent
+	if _, err := d.Build(context.Background(), build.Request{ContextDir: t.TempDir(), Tag: "golden:latest"}, func(ev build.ProgressEvent) { events = append(events, ev) }); err != nil {
+		t.Fatal(err)
+	}
+	if err := drivertest.ValidateProgress(events, d.Describe().Capabilities); err != nil {
+		t.Fatal(err)
+	}
+	for _, ev := range events {
+		if ev.Completed && ev.Stage == "build" && ev.CacheState != build.CacheStateHit {
+			t.Fatalf("build stage cache state %q, want hit", ev.CacheState)
+		}
+	}
+}
+
+func TestSolveRemoteRefusesWhatItCannotDo(t *testing.T) {
+	install(t)
+	d := newDriver(t, buildahdriver.Config{})
+	for name, req := range map[string]build.RemoteRequest{
+		"railpack": {Kind: build.RemoteKindRailpack, ContextDir: t.TempDir(), Tag: okTag},
+		"platform": {Kind: build.RemoteKindDockerfile, ContextDir: t.TempDir(), Tag: okTag, Platform: "linux/s390x"},
+	} {
+		if _, err := d.SolveRemote(context.Background(), req, nil, nil); !errors.Is(err, build.ErrDriverUnsupported) {
+			t.Fatalf("%s: err %v", name, err)
 		}
 	}
 }

@@ -28,8 +28,26 @@ type GRPCTransport struct {
 // capSet holds what an agent advertised in its hello. It is shared with the
 // mux hello handler, which runs before the transport is registered.
 type capSet struct {
-	mu  sync.RWMutex
-	set map[string]bool
+	mu      sync.RWMutex
+	set     map[string]bool
+	drivers []string
+}
+
+// storeDrivers records the build drivers the agent's hello listed.
+func (c *capSet) storeDrivers(drivers []string) {
+	c.mu.Lock()
+	c.drivers = append([]string(nil), drivers...)
+	c.mu.Unlock()
+}
+
+// buildDrivers returns the advertised drivers, none for an agent without build_driver_v1.
+func (c *capSet) buildDrivers() []string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if !c.set[CapBuildDriverV1] {
+		return nil
+	}
+	return append([]string(nil), c.drivers...)
 }
 
 func (c *capSet) store(caps []string) {

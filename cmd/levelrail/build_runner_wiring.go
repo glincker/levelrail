@@ -18,6 +18,7 @@ import (
 // buildRunnerNodeSource lists the control plane and every build node with the facts routing and the runner view need.
 func buildRunnerNodeSource(db *store.DB, agentRegistry *agent.Registry, reports *agent.HostReportStore) build.NodeSource {
 	thresholds := nodecapacity.ThresholdsFromEnv(os.LookupEnv)
+	dispatcher := agent.NewBuildDispatcher(agentRegistry)
 	return func(ctx context.Context) ([]build.NodeInfo, error) {
 		nodes, err := db.ListNodes(ctx)
 		if err != nil {
@@ -44,6 +45,7 @@ func buildRunnerNodeSource(db *store.DB, agentRegistry *agent.Registry, reports 
 			}
 			if _, err := agentRegistry.Get(n.ID); err == nil {
 				info.Online = true
+				info.Drivers = dispatcher.BuildDrivers(n.ID)
 			}
 			if n.LastSeenAt != nil {
 				info.LastSeen = *n.LastSeenAt
@@ -137,7 +139,7 @@ func targetArch(ctx context.Context, db *store.DB, app string) string {
 	if err != nil || n.AgentOS == "" || n.AgentArch == "" {
 		return ""
 	}
-	return n.AgentOS + "/" + n.AgentArch
+	return build.ContainerPlatform(n.AgentOS + "/" + n.AgentArch)
 }
 
 func parseRunnerLabels(in []string) map[string]string {

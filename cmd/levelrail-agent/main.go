@@ -22,6 +22,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/build/buildahdriver"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/gpu"
@@ -168,8 +169,46 @@ func run(logger *slog.Logger) error {
 	return nil
 }
 
-// Non-fatal: an unreachable BuildKit still leaves container operations working.
+// Non-fatal: an unreachable BuildKit still leaves container operations working, and a node with Buildah alone can still build.
 func loadBuildRunner(ctx context.Context, logger *slog.Logger, guardHost string) (agent.BuildRunner, func() error) {
+	runners := map[string]agent.BuildRunner{}
+	var closers []func() error
+	if kit, closeKit := loadBuildKitRunner(ctx, logger, guardHost); kit != nil {
+		runners[build.DriverBuildKit] = kit
+		closers = append(closers, closeKit)
+	}
+	if bah := loadBuildahRunner(ctx, logger); bah != nil {
+		runners[buildahdriver.Name] = bah
+	}
+	closeAll := func() error {
+		var first error
+		for _, c := range closers {
+			if err := c(); err != nil && first == nil {
+				first = err
+			}
+		}
+		return first
+	}
+	switch {
+	case len(runners) == 0:
+		return nil, nil
+	case len(runners) == 1 && runners[build.DriverBuildKit] != nil:
+		return runners[build.DriverBuildKit], closeAll
+	}
+	return agent.NewDriverRunners(runners), closeAll
+}
+
+// loadBuildahRunner offers Buildah only when the binary on PATH passes the version gate, so the node never advertises a driver it cannot run.
+func loadBuildahRunner(ctx context.Context, logger *slog.Logger) agent.BuildRunner {
+	d, err := buildahdriver.New(ctx, buildahdriver.Config{})
+	if err != nil {
+		logger.Info("buildah not offered as a build driver", slog.String("reason", err.Error()))
+		return nil
+	}
+	return d
+}
+
+func loadBuildKitRunner(ctx context.Context, logger *slog.Logger, guardHost string) (agent.BuildRunner, func() error) {
 	rawOpts := []dockerclient.Opt{dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation()}
 	if guardHost != "" {
 		rawOpts = append(rawOpts, dockerclient.WithHost(guardHost))

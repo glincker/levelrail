@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"strings"
 	"time"
 
 	"golang.org/x/sync/errgroup"
@@ -156,6 +157,7 @@ func (r *Router) Build(ctx context.Context, req Request, progress func(ProgressE
 	if err != nil {
 		return nil, err
 	}
+	remoteReq.Driver = r.wireDriver()
 	return r.dispatchWith(ctx, nodeID, remoteReq, progress)
 }
 
@@ -169,6 +171,9 @@ func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progres
 		return r.local.BuildRailpack(ctx, req, progress)
 	}
 
+	if r.wireDriver() != "" {
+		return nil, fmt.Errorf("%w: railpack builds on a node", ErrDriverUnsupported)
+	}
 	if req.Network, err = ResolveForDispatch(ctx); err != nil {
 		return nil, err
 	}
@@ -177,6 +182,17 @@ func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progres
 		return nil, err
 	}
 	return r.dispatchWith(ctx, nodeID, remoteReq, progress)
+}
+
+// wireDriver is the driver name sent to a node, empty for buildkit so older agents keep working.
+func (r *Router) wireDriver() string {
+	if r.local == nil {
+		return ""
+	}
+	if name := r.local.Describe().Name; !strings.EqualFold(name, DriverBuildKit) {
+		return name
+	}
+	return ""
 }
 
 // SelectedNode names the node the next build would run on, "" for the local one.
@@ -249,6 +265,9 @@ func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 		q = r.query(ctx, app)
 	}
 	q.App = app
+	if r.local != nil {
+		q.Driver = r.local.Describe().Name
+	}
 	p := policy(ctx)
 	if p.Now.IsZero() {
 		p.Now = time.Now()
