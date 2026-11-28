@@ -33,6 +33,8 @@ type Router struct {
 	nodes  NodeSource
 	remote NodeBuilder
 	logger *slog.Logger
+	// demand reports builds that fell back to the control plane (demand.go).
+	demand demandSink
 
 	// policy, query, loads and slotLimit feed ChooseBuildNode; all optional,
 	// and with none set the choice is the original first online node.
@@ -173,7 +175,7 @@ func (r *Router) SelectedNode(ctx context.Context) string {
 func (r *Router) Decide(ctx context.Context, app string) Decision {
 	d, err := r.decide(ctx, app)
 	if err != nil {
-		return Decision{Reason: "control plane: could not list build nodes"}
+		return Decision{Reason: "control plane: could not list build nodes", Kind: FallbackUnconfigured}
 	}
 	return d
 }
@@ -187,15 +189,19 @@ func (r *Router) ImageSize(ctx context.Context, tag string) int64 {
 // slot it queued on and the node it dispatches to cannot disagree.
 func (r *Router) selectNode(ctx context.Context, app string) (string, error) {
 	if d, ok := DecisionFrom(ctx); ok {
+		r.demand.emit(r.logger, app, d)
 		return d.Node, nil
 	}
 	d, err := r.decide(ctx, app)
+	if err == nil {
+		r.demand.emit(r.logger, app, d)
+	}
 	return d.Node, err
 }
 
 func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 	if r.nodes == nil || r.remote == nil {
-		return Decision{Reason: "control plane: no build nodes configured"}, nil
+		return Decision{Reason: "control plane: no build nodes configured", Kind: FallbackUnconfigured}, nil
 	}
 	nodes, err := r.nodes(ctx)
 	if err != nil {
@@ -208,7 +214,7 @@ func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 	if policy == nil {
 		id := SelectBuildNode(nodes)
 		if id == "" {
-			return Decision{Reason: "control plane: no build node is online and accepting work"}, nil
+			return Decision{Reason: "control plane: no build node is online and accepting work", Kind: FallbackNoNodeOnline}, nil
 		}
 		return Decision{Node: id, Reason: "first online build node"}, nil
 	}

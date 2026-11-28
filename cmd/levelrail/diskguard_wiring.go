@@ -17,6 +17,7 @@ func startDiskGuard(ctx context.Context, logger *slog.Logger, dataDir string, ch
 	g := diskguard.New(dataDir, diskguard.DockerRootFromEnv(os.LookupEnv), diskguard.ThresholdsFromEnv(os.LookupEnv), nil, logger)
 	g.SetThresholdSource(diskThresholdSource(router))
 	bindBuildMemorySetting(router)
+	bindBuildDemand(router)
 	g.Notify = func(ctx context.Context, text string) {
 		list, err := channels.ListNotificationChannels(ctx)
 		if err != nil {

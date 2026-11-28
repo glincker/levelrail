@@ -253,7 +253,7 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 	limitsSource := api.BuildLimitsSourceWithParallel(db, derivedBuildLimits(), buildMemoryCap(memGuard), buildCPUCap(buildCPUPercentSeed()), buildMaxParallel)
 	var limiter *build.Limiter
 	warmSettings := runtimesettings.New(db, os.LookupEnv)
-	routerOpts := []build.RouterOption{buildWarmOption(warmSettings, agentRegistry, rawDockerCli)}
+	routerOpts := []build.RouterOption{buildWarmOption(warmSettings, agentRegistry, rawDockerCli), buildDemandOption()}
 	if recordOpt != nil {
 		routerOpts = append(routerOpts, recordOpt)
 	}
