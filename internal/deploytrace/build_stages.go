@@ -90,6 +90,8 @@ type StageObs struct {
 	Completed bool
 	Error     string
 	Log       string
+	// Stage is an explicit stage id from the driver; empty means classify Step.
+	Stage string
 }
 
 type stageState struct {
@@ -140,7 +142,10 @@ func (s *StageTracker) Observe(ctx context.Context, o StageObs) string {
 	if s.finished {
 		return s.current
 	}
-	stage := ClassifyStage(o.Step)
+	stage := o.Stage
+	if !IsStage(stage) {
+		stage = ClassifyStage(o.Step)
+	}
 	if stage == "" {
 		stage = s.current
 	}

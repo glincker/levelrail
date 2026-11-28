@@ -71,6 +71,12 @@ type ProgressEvent struct {
 	// CacheWarning is set when the remote build cache was skipped or failed and
 	// the build carried on without it. Log carries the same text.
 	CacheWarning string
+	// Stage is an optional stable stage id (source, detect, install, build,
+	// export, push) set by a driver that knows it; empty falls back to
+	// classifying Step by name.
+	Stage string
+	// StageLabel is an optional human label for Stage.
+	StageLabel string
 }
 
 // SlogProgress adapts a *slog.Logger into a progress func, for callers
