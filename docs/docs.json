@@ -1157,6 +1157,7 @@
               "self-host/pushgateway",
               "self-host/pyroscope",
               "self-host/quickwit",
+              "self-host/sitewatcher",
               "self-host/smokeping",
               "self-host/speedtest-tracker",
               "self-host/statping-ng",

@@ -25,7 +25,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (642 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (643 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -42,7 +42,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (642 en
 | [Infrastructure](#infrastructure) | 34 |
 | [IoT](#iot) | 3 |
 | [Media](#media) | 60 |
-| [Monitoring](#monitoring) | 54 |
+| [Monitoring](#monitoring) | 55 |
 | [Productivity](#productivity) | 96 |
 | [Security](#security) | 29 |
 | [Starter Kits](#starter-kits) | 7 |
@@ -583,6 +583,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Pushgateway](https://prometheus.io/docs/practices/pushing/) | A Prometheus Pushgateway that holds metrics pushed by short-lived batch jobs so a Prometheus server can scrape them. Pushed groups are kept on a persistent volume. | `pushgateway` |  |
 | [Pyroscope](https://grafana.com/docs/pyroscope/latest/) | A continuous profiling database with a web UI and a data volume. The UI has no login, so restrict access before exposing it. Applications push profiles to port 4040. | `pyroscope` |  |
 | [Quickwit](https://quickwit.io/docs) | A cloud-native search engine for logs and traces that keeps data on cheap object storage. | `quickwit` |  |
+| [SiteWatcher](https://github.com/NikKurkov/sitewatcher/blob/main/docs/usage.en.md) | Track uptime, response times, TLS certificate expiry and domain registration expiry, and publish status pages. | `sitewatcher` |  |
 | [SmokePing](https://oss.oetiker.ch/smokeping/doc/index.en.html) | A latency and packet loss monitor that pings your targets and graphs jitter over time. GPL-2.0 licensed. Targets live in the Targets file under the config volume. There is no login, so keep it private or behind an auth proxy. | `smokeping` |  |
 | [Speedtest Tracker](https://docs.speedtest-tracker.dev) | Runs Ookla speed tests on a schedule and charts your connection's throughput, latency, and jitter over time. | `speedtest-tracker` |  |
 | [Statping-ng](https://github.com/statping-ng/statping-ng) | A status page and uptime monitor for sites, APIs and TCP services with alerts. | `statping-ng` |  |

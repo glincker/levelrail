@@ -76670,6 +76670,145 @@
    }
   },
   {
+   "id": "sitewatcher",
+   "aliases": [],
+   "name": "SiteWatcher",
+   "slogan": "Track uptime, response times, TLS certificate expiry and domain registration expiry, and publish status pages.",
+   "description": "MIT licensed. A web dashboard and a monitoring worker share one SQLite database on a persistent volume, with no external database or cache. After the first deploy, open the web service terminal and run sitewatcher setup once to create the owner.",
+   "first_run": [],
+   "category": "Monitoring",
+   "status": "active",
+   "source_repo": "https://github.com/NikKurkov/sitewatcher",
+   "documentation_url": "https://github.com/NikKurkov/sitewatcher/blob/main/docs/usage.en.md",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/NikKurkov/sitewatcher/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "maintainers"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "web",
+     "image": "ghcr.io/nikkurkov/sitewatcher",
+     "tag": "sha-e2bae0f9da05bd91d695c6a6b8fb5241c37a5fc5",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "worker",
+     "image": "ghcr.io/nikkurkov/sitewatcher",
+     "tag": "sha-e2bae0f9da05bd91d695c6a6b8fb5241c37a5fc5",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 256,
+   "needs_config": false,
+   "install": {
+    "kind": "deploy",
+    "fields": []
+   },
+   "services": [
+    {
+     "name": "web",
+     "image": "ghcr.io/nikkurkov/sitewatcher:sha-e2bae0f9da05bd91d695c6a6b8fb5241c37a5fc5",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "sitewatcher_data -> /data"
+     ]
+    },
+    {
+     "name": "worker",
+     "image": "ghcr.io/nikkurkov/sitewatcher:sha-e2bae0f9da05bd91d695c6a6b8fb5241c37a5fc5",
+     "ports": [],
+     "volumes": [
+      "sitewatcher_data -> /data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "web",
+     "name": "DATABASE_PATH",
+     "kind": "preset"
+    },
+    {
+     "service": "web",
+     "name": "SITEWATCHER_WEB_ALLOWED_HOSTS",
+     "kind": "preset"
+    },
+    {
+     "service": "web",
+     "name": "SITEWATCHER_WEB_BIND",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "DATABASE_PATH",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "web",
+       "worker"
+      ],
+      "detail": "sitewatcher_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "siyuan",
    "aliases": [],
    "name": "SiYuan",

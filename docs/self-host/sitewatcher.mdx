@@ -1,0 +1,69 @@
+---
+title: "Self-host SiteWatcher with Docker"
+sidebarTitle: "SiteWatcher"
+description: "Track uptime, response times, TLS certificate expiry and domain registration expiry, and publish status pages."
+"og:url": "https://docs.levelrail.com/self-host/sitewatcher"
+---
+
+Track uptime, response times, TLS certificate expiry and domain registration expiry, and publish status pages.
+
+This page describes the Levelrail template for SiteWatcher (Monitoring). It deploys the services below as one Docker Compose app on your own server. Project site: https://github.com/NikKurkov/sitewatcher/blob/main/docs/usage.en.md.
+
+Recommended memory: about 256 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `web` | `ghcr.io/nikkurkov/sitewatcher:sha-e2bae0f9da05bd91d695c6a6b8fb5241c37a5fc5` | 8080 | `sitewatcher_data -&#62; /data` |
+| `worker` | `ghcr.io/nikkurkov/sitewatcher:sha-e2bae0f9da05bd91d695c6a6b8fb5241c37a5fc5` | none | `sitewatcher_data -&#62; /data` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `web` | `DATABASE_PATH` | Preset in the template |
+| `web` | `SITEWATCHER_WEB_ALLOWED_HOSTS` | Preset in the template |
+| `web` | `SITEWATCHER_WEB_BIND` | Preset in the template |
+| `worker` | `DATABASE_PATH` | Preset in the template |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Stores data in named volumes (`web`, `worker`): sitewatcher_data.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy SiteWatcher with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select SiteWatcher. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy sitewatcher --name my-sitewatcher
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Monitoring templates
+
+- [Alertmanager](/self-host/alertmanager)
+- [Beszel](/self-host/beszel)
+- [Blackbox Exporter](/self-host/blackbox-exporter)
+- [Bugsink](/self-host/bugsink)
+- [Changedetection.io](/self-host/changedetection)
+
+All templates are listed in the [self-host gallery](/self-host).
