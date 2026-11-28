@@ -124,7 +124,7 @@ function inlineWarning(
   cert: CertificateStatus | undefined,
   dns: DomainCheckResult | undefined,
   t: TFunction<'domains'>,
-): { text: string; title: string } | null {
+): { text: string; title: string; dns?: boolean } | null {
   const issue = domain.issues?.[0]
   if (issue) {
     const text = t(`page.issue.${issue.code}`, { defaultValue: issue.message })
@@ -141,14 +141,18 @@ function inlineWarning(
   if (!dns) return null
   if (dns.status === 'not_resolving') {
     const text = t('page.dns.notResolvingHint')
-    return { text, title: text }
+    return { text, title: text, dns: true }
   }
   if (dns.status === 'resolves_elsewhere') {
-    const hosts = dns.resolved_hosts?.join(', ')
-    const text = hosts
-      ? t('page.dns.elsewhereHint', { hosts })
-      : t('page.dns.elsewhereHintNoHosts')
-    return { text, title: text }
+    const all = dns.resolved_hosts ?? []
+    const full =
+      all.length > 0
+        ? t('page.dns.elsewhereHint', { hosts: all.join(', ') })
+        : t('page.dns.elsewhereHintNoHosts')
+    const first = all[0]
+    const host = first && all.length > 1 ? `${first} +${all.length - 1}` : first
+    const text = host ? t('page.dns.elsewhereShort', { host }) : full
+    return { text, title: full, dns: true }
   }
   if (dns.expected_private && !proxyOwned) {
     const text = t('page.dns.privateHint')
@@ -217,7 +221,15 @@ function CertCell({
       </Badge>
     )
   }
-  if (cert) return <CertTruthBadge cert={cert} />
+  if (cert) {
+    return (
+      <CertTruthBadge
+        cert={cert}
+        showDays={false}
+        showRenewal={cert.last_renewal?.result === 'failed'}
+      />
+    )
+  }
   return domain.acme_failure ? (
     <Badge variant="destructive">{t('page.cert.failed')}</Badge>
   ) : (
@@ -227,17 +239,14 @@ function CertCell({
   )
 }
 
-function TlsDaysLine({ daysLeft }: { daysLeft: number }) {
-  const { t } = useTranslation('domains')
-  const { key, count } = tlsDaysText(daysLeft)
-  return (
-    <span className={cn('truncate', TLS_TONE_CLASS[tlsTone(daysLeft)])}>
-      {t(key, { count })}
-    </span>
-  )
+function daysClass(daysLeft: number | undefined): string {
+  return daysLeft === undefined
+    ? 'text-muted-foreground'
+    : TLS_TONE_CLASS[tlsTone(daysLeft)]
 }
 
-function ExpiryCell({
+// One short line under the certificate badge; the renew note sits in the tooltip.
+function ExpiryLine({
   cert,
   daysLeft,
 }: {
@@ -245,17 +254,23 @@ function ExpiryCell({
   daysLeft?: number
 }) {
   const { t } = useTranslation('domains')
-  if (!cert && daysLeft !== undefined) {
-    return (
-      <span className="flex min-w-0 flex-col text-xs">
-        <TlsDaysLine daysLeft={daysLeft} />
+  const days =
+    daysLeft === undefined
+      ? undefined
+      : (() => {
+          const { key, count } = tlsDaysText(daysLeft)
+          return t(key, { count })
+        })()
+  if (!cert) {
+    return days === undefined ? null : (
+      <span
+        className={cn('block max-w-full truncate text-xs', daysClass(daysLeft))}
+      >
+        {days}
       </span>
     )
   }
-  if (!cert) return <span className="text-xs text-muted-foreground/60">-</span>
-  if (isInternalCert(cert)) {
-    return <span className="text-xs text-muted-foreground/60">-</span>
-  }
+  if (isInternalCert(cert)) return null
   const renews =
     cert.source === 'custom'
       ? t('page.cert.renewsManual')
@@ -264,18 +279,13 @@ function ExpiryCell({
         : t('page.cert.renewsAuto')
   return (
     <span
-      className="flex min-w-0 flex-col text-xs text-muted-foreground"
-      title={cert.not_after}
+      className={cn('block max-w-full truncate text-xs', daysClass(daysLeft))}
+      title={`${cert.not_after}\n${renews}`}
     >
-      <span className="truncate text-foreground">
-        {certExpiryDate(cert.not_after)}
-      </span>
-      {daysLeft !== undefined ? (
-        <TlsDaysLine daysLeft={daysLeft} />
-      ) : (
-        <span className="truncate">{certExpiryLabel(cert.not_after)}</span>
-      )}
-      <span className="truncate text-muted-foreground/70">{renews}</span>
+      {t('page.cert.expiryLine', {
+        date: certExpiryDate(cert.not_after),
+        days: days ?? certExpiryLabel(cert.not_after),
+      })}
     </span>
   )
 }
@@ -416,7 +426,7 @@ function useDomainDns(domain: Domain) {
 }
 
 const NAME_LINK =
-  'min-w-0 truncate font-mono text-sm font-medium text-foreground hover:underline'
+  'max-w-full min-w-0 truncate font-mono text-sm font-medium text-foreground hover:underline'
 
 export function DomainNameCell({
   domain,
@@ -432,6 +442,7 @@ export function DomainNameCell({
   const isPrimary = isPrimaryDomain(domain.domain, ingress?.primary_domain)
   const warning = inlineWarning(domain, cert, dns.data, t)
   const flags = FLAGS.filter((flag) => domain[flag.key])
+  const [recordOpen, setRecordOpen] = useState(false)
 
   return (
     <div className="min-w-0">
@@ -499,18 +510,41 @@ export function DomainNameCell({
       </div>
       {warning ? (
         <p
-          className="mt-0.5 flex min-w-0 items-start gap-1 text-xs text-muted-foreground"
+          className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
           title={warning.title}
         >
           <ClockGlassIcon
-            className="mt-0.5 size-4.5 shrink-0 text-tone-warning"
+            className="size-4.5 shrink-0 text-tone-warning"
             aria-hidden="true"
           />
-          <span>{warning.text}</span>
+          <span className="min-w-0 truncate">{warning.text}</span>
+          {warning.dns ? (
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              className="shrink-0"
+              aria-label={t('page.dns.fixLabel', { domain: domain.domain })}
+              onClick={() => {
+                setRecordOpen(true)
+              }}
+            >
+              {t('page.dns.fix')}
+            </Button>
+          ) : null}
         </p>
       ) : null}
       {domain.issues?.[0] ? (
         <DomainIssueFix domain={domain} issue={domain.issues[0]} />
+      ) : null}
+      {recordOpen ? (
+        <DomainDnsRecordDialog
+          appName={domainScope(domain)}
+          domain={domain.domain}
+          onClose={() => {
+            setRecordOpen(false)
+          }}
+        />
       ) : null}
     </div>
   )
@@ -547,21 +581,12 @@ export function DomainCertCell({
   domain: Domain
   cert?: CertificateStatus
 }) {
-  return <CertCell domain={domain} cert={effectiveDomainCert(domain, cert)} />
-}
-
-export function DomainExpiryCell({
-  domain,
-  cert,
-}: {
-  domain: Domain
-  cert?: CertificateStatus
-}) {
+  const effective = effectiveDomainCert(domain, cert)
   return (
-    <ExpiryCell
-      cert={effectiveDomainCert(domain, cert)}
-      daysLeft={domain.tls_days_left}
-    />
+    <div className="flex min-w-0 flex-col items-start gap-0.5">
+      <CertCell domain={domain} cert={effective} />
+      <ExpiryLine cert={effective} daysLeft={domain.tls_days_left} />
+    </div>
   )
 }
 

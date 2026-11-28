@@ -274,7 +274,8 @@
       "certificate": "Certificate",
       "environment": "Environment",
       "expires": "Expires",
-      "visibility": "Search"
+      "visibility": "Search",
+      "visibilityHint": "Let search engines index this domain"
     },
     "empty": {
       "noAppsTitle": "No apps to route yet",
@@ -298,7 +299,10 @@
       "elsewhereHint": "Resolves somewhere else: {{hosts}}.",
       "elsewhereHintNoHosts": "Resolves somewhere else.",
       "privateHint": "This server is on a private address, so only DNS-01 can issue a certificate.",
-      "propagating": "Propagating"
+      "propagating": "Propagating",
+      "elsewhereShort": "Points to {{host}}",
+      "fix": "Fix DNS",
+      "fixLabel": "Show the DNS record to set for {{domain}}"
     },
     "cert": {
       "none": "No certificate yet",
@@ -313,7 +317,8 @@
       "expiredAgo_one": "Expired {{count}} day ago",
       "expiredAgo_other": "Expired {{count}} days ago",
       "fallback": "Untrusted certificate",
-      "fallbackHint": "Browsers will warn: a public certificate could not be issued and a temporary local one is in use. Renew the certificate once DNS points here."
+      "fallbackHint": "Browsers will warn: a public certificate could not be issued and a temporary local one is in use. Renew the certificate once DNS points here.",
+      "expiryLine": "{{date}}, {{days}}"
     },
     "visibility": {
       "toggle": "Allow search engines to index {{domain}}",
@@ -404,6 +409,20 @@
       "basic_auth_unresolved": "Not routed: the basic auth password could not be read. Set it again.",
       "dns01_unavailable": "Wildcard certificate needs a DNS provider. Enable one under DNS settings.",
       "target_unavailable": "Not routed: its target is unavailable."
+    },
+    "filter": {
+      "label": "Filter by status",
+      "all": "All",
+      "attention": "Needs attention",
+      "notResolving": "Not resolving",
+      "noCert": "No certificate"
+    },
+    "sort": {
+      "label": "Sort",
+      "attention": "Needs attention first",
+      "name": "Name",
+      "app": "App",
+      "expiry": "Expiry soonest"
     }
   },
   "proxyPicker": {

@@ -207,7 +207,7 @@ describe('DomainsTable rows', () => {
       expect(screen.queryByText(/answers port 80/i)).not.toBeInTheDocument()
       expect(screen.queryByText('Request failed')).not.toBeInTheDocument()
       expect(screen.getByText('Proxy certificate')).toBeInTheDocument()
-      expect(screen.getByText(/via your proxy/i)).toBeInTheDocument()
+      expect(screen.getByTitle(/via your proxy/i)).toBeInTheDocument()
     })
 
     it('says the proxy manages it when the certificate is not known yet', () => {

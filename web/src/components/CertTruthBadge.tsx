@@ -14,15 +14,21 @@ function dateOf(iso: string): string {
 export function CertTruthBadge({
   cert,
   showRenewal = true,
+  showDays = true,
 }: {
   cert?: CertificateStatus
   showRenewal?: boolean
+  // The domains table prints the expiry on its own line instead.
+  showDays?: boolean
 }) {
   const { t } = useTranslation('https')
   const truth = certTruth(cert)
   const days = truth.daysLeft
   const expiry =
-    days === undefined || truth.kind === 'none' || truth.kind === 'internal'
+    !showDays ||
+    days === undefined ||
+    truth.kind === 'none' ||
+    truth.kind === 'internal'
       ? ''
       : days < 0
         ? t('domainCert.badge.expired')
