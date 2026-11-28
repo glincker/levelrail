@@ -40,3 +40,10 @@ func (c *Client) StreamDeployStageLog(ctx context.Context, name, deployID, stage
 	path := "/api/v1/apps/" + PathEscape(name) + "/deploys/" + PathEscape(deployID) + "/logs?" + url.Values{"stage": {stage}}.Encode()
 	return c.streamLogEvents(ctx, path, onEntry)
 }
+
+// StreamDeployStageLogOnce reads one stage's lines so far and returns when the
+// server closes the stream, instead of tailing until the context ends.
+func (c *Client) StreamDeployStageLogOnce(ctx context.Context, name, deployID, stage string, onEntry func(LogStreamEntry) error) error {
+	path := "/api/v1/apps/" + PathEscape(name) + "/deploys/" + PathEscape(deployID) + "/logs?" + url.Values{"stage": {stage}, "once": {"1"}}.Encode()
+	return c.streamLogEvents(ctx, path, onEntry)
+}

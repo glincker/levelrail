@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -23,6 +24,10 @@ func buildCacheLabel(state string) string {
 	return "unknown"
 }
 
+func buildFinished(b apiclient.BuildResource) bool {
+	return b.FinishedAt != nil || b.Status == "succeeded" || buildFailed(b.Status)
+}
+
 func buildFailed(status string) bool {
 	return status == "failed" || status == "canceled" || status == "refused"
 }
@@ -31,14 +36,19 @@ func buildFailed(status string) bool {
 // the owning app from the build, then reuses the deploy log clients.
 func runBuildsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var follow bool
-	var stage string
+	var stage, pollStr string
 	c, code, ok := parseBuildsCall(prog, "builds logs", args, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.BoolVar(&follow, "follow", false, "stream the build log live until it finishes or Ctrl+C")
 		fs.BoolVar(&follow, "f", false, "shorthand for --follow")
+		fs.StringVar(&pollStr, "poll-interval", "2s", "with --follow, how often to check whether the build finished")
 		fs.StringVar(&stage, "stage", "", "print only this stage's log (source, detect, install, build, export, push)")
 	})
 	if !ok {
 		return code
+	}
+	poll, perr := parseDurationOrZero(pollStr)
+	if perr != nil || poll <= 0 {
+		return reportError(stdout, stderr, c.jsonO, newValidationError("--poll-interval must be a valid positive duration, got %q", pollStr))
 	}
 	if len(c.rest) != 1 {
 		return usageError(stderr, prog, "builds logs takes one build ID")
@@ -54,10 +64,10 @@ func runBuildsLogs(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 	var rc int
 	switch {
+	case follow && !buildFinished(b):
+		rc = followBuildLogs(ctx, c.client, b.App, id, stage, poll, stdout, stderr, c.jsonO)
 	case stage != "":
-		rc = streamBuildStage(ctx, c.client, b.App, id, stage, "", stdout, stderr, c.jsonO)
-	case follow:
-		rc = runAppsDeploysLogsFollow(c.client, b.App, id, stdout, stderr, c.jsonO)
+		rc = streamBuildStage(ctx, c.client, b.App, id, stage, "", true, stdout, stderr, c.jsonO)
 	default:
 		rc = printBuildLogs(ctx, c.client, b.App, id, stdout, stderr, c.jsonO)
 	}
@@ -86,15 +96,57 @@ func printBuildLogs(ctx context.Context, client *Client, app, id string, stdout,
 		if !jsonOut {
 			_, _ = fmt.Fprintf(stdout, "== %s (%s, cache %s)\n", s.Stage, s.Status, buildCacheLabel(s.Cache))
 		}
-		if rc := streamBuildStage(ctx, client, app, id, s.Stage, s.Stage, stdout, stderr, jsonOut); rc != exitOK {
+		if rc := streamBuildStage(ctx, client, app, id, s.Stage, s.Stage, true, stdout, stderr, jsonOut); rc != exitOK {
 			return rc
 		}
 	}
 	return exitOK
 }
 
-func streamBuildStage(ctx context.Context, client *Client, app, id, stage, prefix string, stdout, stderr io.Writer, jsonOut bool) int {
-	err := client.StreamDeployStageLog(ctx, app, id, stage, func(e apiclient.LogStreamEntry) error {
+// followBuildLogs tails a running build. The log stream never ends on its own
+// (the server holds it open), so the build status is polled and ends the tail.
+func followBuildLogs(ctx context.Context, client *Client, app, id, stage string, poll time.Duration, stdout, stderr io.Writer, jsonOut bool) int {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go func() {
+		t := time.NewTicker(poll)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				if b, err := client.GetBuild(ctx, id); err == nil && buildFinished(b) {
+					cancel()
+					return
+				}
+			}
+		}
+	}()
+	if stage != "" {
+		return streamBuildStage(ctx, client, app, id, stage, "", false, stdout, stderr, jsonOut)
+	}
+	err := client.StreamDeployLog(ctx, app, id, func(e logStreamEntry) error {
+		if jsonOut {
+			return writeJSONLine(stdout, e)
+		}
+		_, err := fmt.Fprintf(stdout, "%s %s\n", e.Stream, e.Line)
+		return err
+	})
+	if err != nil && !errors.Is(err, context.Canceled) {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stream build log %s: %w", id, err))
+	}
+	return exitOK
+}
+
+// streamBuildStage reads one stage. once asks the server to close after the
+// lines so far, which is what a finished build needs to exit.
+func streamBuildStage(ctx context.Context, client *Client, app, id, stage, prefix string, once bool, stdout, stderr io.Writer, jsonOut bool) int {
+	stream := client.StreamDeployStageLog
+	if once {
+		stream = client.StreamDeployStageLogOnce
+	}
+	err := stream(ctx, app, id, stage, func(e apiclient.LogStreamEntry) error {
 		if jsonOut {
 			return writeJSONLine(stdout, e)
 		}
