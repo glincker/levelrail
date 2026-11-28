@@ -272,7 +272,8 @@
       "certificate": "证书",
       "environment": "环境",
       "expires": "到期",
-      "visibility": "搜索"
+      "visibility": "搜索",
+      "visibilityHint": "允许搜索引擎索引此域名"
     },
     "empty": {
       "noAppsTitle": "还没有可路由的应用",
@@ -296,7 +297,10 @@
       "elsewhereHint": "解析到其他位置:{{hosts}}。",
       "elsewhereHintNoHosts": "解析到其他位置。",
       "privateHint": "此服务器使用私有地址,因此只有 DNS-01 可以签发证书。",
-      "propagating": "正在生效"
+      "propagating": "正在生效",
+      "elsewhereShort": "指向 {{host}}",
+      "fix": "修复 DNS",
+      "fixLabel": "显示为 {{domain}} 设置的 DNS 记录"
     },
     "cert": {
       "none": "尚无证书",
@@ -309,7 +313,8 @@
       "expiresToday": "今天到期",
       "expiredAgo_other": "已过期 {{count}} 天",
       "fallback": "不受信任的证书",
-      "fallbackHint": "浏览器会显示警告：无法签发公共证书，当前使用临时本地证书。待 DNS 指向本服务器后请续期证书。"
+      "fallbackHint": "浏览器会显示警告：无法签发公共证书，当前使用临时本地证书。待 DNS 指向本服务器后请续期证书。",
+      "expiryLine": "{{date}}，{{days}}"
     },
     "visibility": {
       "toggle": "允许搜索引擎索引 {{domain}}",
@@ -398,6 +403,20 @@
       "basic_auth_unresolved": "未路由:无法读取基本认证密码。请重新设置。",
       "dns01_unavailable": "通配符证书需要 DNS 提供商。请在 DNS 设置中启用一个。",
       "target_unavailable": "未路由:其目标不可用。"
+    },
+    "filter": {
+      "label": "按状态筛选",
+      "all": "全部",
+      "attention": "需要处理",
+      "notResolving": "无法解析",
+      "noCert": "无证书"
+    },
+    "sort": {
+      "label": "排序",
+      "attention": "问题优先",
+      "name": "名称",
+      "app": "应用",
+      "expiry": "即将到期优先"
     }
   },
   "proxyPicker": {

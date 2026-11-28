@@ -272,7 +272,8 @@
       "certificate": "証明書",
       "environment": "環境",
       "expires": "有効期限",
-      "visibility": "検索"
+      "visibility": "検索",
+      "visibilityHint": "検索エンジンによるインデックスを許可"
     },
     "empty": {
       "noAppsTitle": "振り分けるアプリがまだありません",
@@ -296,7 +297,10 @@
       "elsewhereHint": "別の宛先に解決されます: {{hosts}}。",
       "elsewhereHintNoHosts": "別の宛先に解決されます。",
       "privateHint": "このサーバーはプライベートアドレス上にあるため、証明書を発行できるのは DNS-01 だけです。",
-      "propagating": "反映中"
+      "propagating": "反映中",
+      "elsewhereShort": "{{host}} を指しています",
+      "fix": "DNS を修正",
+      "fixLabel": "{{domain}} に設定する DNS レコードを表示"
     },
     "cert": {
       "none": "証明書はまだありません",
@@ -309,7 +313,8 @@
       "expiresToday": "本日期限切れ",
       "expiredAgo_other": "{{count}} 日前に期限切れ",
       "fallback": "信頼されない証明書",
-      "fallbackHint": "公開証明書を発行できず、一時的なローカル証明書を使用中のため、ブラウザーに警告が表示されます。DNS がこのサーバーを指したら証明書を更新してください。"
+      "fallbackHint": "公開証明書を発行できず、一時的なローカル証明書を使用中のため、ブラウザーに警告が表示されます。DNS がこのサーバーを指したら証明書を更新してください。",
+      "expiryLine": "{{date}}、{{days}}"
     },
     "visibility": {
       "toggle": "{{domain}} の検索エンジンによるインデックスを許可",
@@ -398,6 +403,20 @@
       "basic_auth_unresolved": "振り分けられていません: Basic 認証のパスワードを読み取れませんでした。もう一度設定してください。",
       "dns01_unavailable": "ワイルドカード証明書には DNS プロバイダーが必要です。DNS 設定で有効にしてください。",
       "target_unavailable": "振り分けられていません: 宛先が利用できません。"
+    },
+    "filter": {
+      "label": "状態で絞り込み",
+      "all": "すべて",
+      "attention": "要対応",
+      "notResolving": "名前解決できない",
+      "noCert": "証明書なし"
+    },
+    "sort": {
+      "label": "並び替え",
+      "attention": "要対応を先頭に",
+      "name": "名前",
+      "app": "アプリ",
+      "expiry": "期限が近い順"
     }
   },
   "proxyPicker": {

@@ -29,7 +29,7 @@ export function DomainsBulkBar({
     <div
       role="region"
       aria-label={t('bulk.barLabel')}
-      className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-1.5"
+      className="flex flex-wrap items-center gap-2 sticky top-2 z-20 rounded-lg border border-border bg-card px-3 py-1.5 shadow-sm"
     >
       <span className="text-sm font-medium" role="status">
         {t('bulk.selected', { count })}

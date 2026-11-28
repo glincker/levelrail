@@ -1,4 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useQueries } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
 import { FilterChips } from './FilterChips'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +19,13 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import { sortByCertAttention } from '../lib/certStatus'
+import {
+  certAttentionRank,
+  effectiveDomainCert,
+  sortByCertAttention,
+} from '../lib/certStatus'
+import { cn } from '../lib/utils'
+import { domainCheckQueryOptions } from '../queries/domainCheck'
 import { canParkOrMove } from '../lib/domainLifecycle'
 import { domainScope, isStandaloneDomain } from '../lib/standaloneDomain'
 import {
@@ -41,15 +48,19 @@ import {
   DomainCertCell,
   DomainDnsCell,
   DomainEnvironmentCell,
-  DomainExpiryCell,
   DomainNameCell,
   DomainRowActions,
   DomainTargetCell,
   DomainVisibilityCell,
 } from './DomainRow'
 
+type StatusFilter = 'all' | 'attention' | 'notResolving' | 'noCert'
+type SortKey = 'attention' | 'name' | 'app' | 'expiry'
+const FILTERS: StatusFilter[] = ['all', 'attention', 'notResolving', 'noCert']
+const SORTS: SortKey[] = ['attention', 'name', 'app', 'expiry']
+
 export function DomainsTableSkeleton() {
-  return <TableSkeleton columnCount={7} rowCount={6} />
+  return <TableSkeleton columnCount={6} rowCount={6} />
 }
 
 export function DomainsTable({
@@ -80,25 +91,81 @@ export function DomainsTable({
   const setQuery = onQueryChange ?? setLocalQuery
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [batchAction, setBatchAction] = useState<BatchAction | null>(null)
+  const [status, setStatus] = useState<StatusFilter>('all')
+  const [sortKey, setSortKey] = useState<SortKey>('attention')
 
-  // Problem certificates first so they surface without scrolling.
-  const sorted = useMemo(
-    () => sortByCertAttention(domains, (d) => certByDomain.get(d.domain)),
-    [domains, certByDomain],
-  )
+  // Shares the row queries' cache, and only fetches while that filter is on.
+  const dnsStates = useQueries({
+    queries:
+      status === 'notResolving'
+        ? domains.map((d) => ({
+            ...domainCheckQueryOptions(domainScope(d), d.domain),
+            staleTime: 60_000,
+          }))
+        : [],
+  })
+  const notResolving = useMemo(() => {
+    const out = new Set<string>()
+    dnsStates.forEach((q, i) => {
+      const st = q.data?.status
+      const d = domains[i]
+      if (d && (st === 'not_resolving' || st === 'resolves_elsewhere')) {
+        out.add(d.domain)
+      }
+    })
+    return out
+  }, [dnsStates, domains])
+
+  // Problem certificates first by default so they surface without scrolling.
+  const sorted = useMemo(() => {
+    const expiry = (d: Domain) => {
+      const c = effectiveDomainCert(d, certByDomain.get(d.domain))
+      return c ? new Date(c.not_after).getTime() : Number.POSITIVE_INFINITY
+    }
+    switch (sortKey) {
+      case 'name':
+        return [...domains].sort((a, b) => a.domain.localeCompare(b.domain))
+      case 'app':
+        return [...domains].sort(
+          (a, b) =>
+            a.service_name.localeCompare(b.service_name) ||
+            a.domain.localeCompare(b.domain),
+        )
+      case 'expiry':
+        return [...domains].sort((a, b) => expiry(a) - expiry(b))
+      default:
+        return sortByCertAttention(domains, (d) => certByDomain.get(d.domain))
+    }
+  }, [domains, certByDomain, sortKey])
   const needle = query.trim().toLowerCase()
-  const visible = useMemo(
-    () =>
-      needle === ''
-        ? sorted
-        : sorted.filter(
-            (d) =>
-              d.domain.toLowerCase().includes(needle) ||
-              d.service_name.toLowerCase().includes(needle) ||
-              (d.target ?? '').toLowerCase().includes(needle),
-          ),
-    [sorted, needle],
-  )
+  const visible = useMemo(() => {
+    const matches = (d: Domain) => {
+      const cert = effectiveDomainCert(d, certByDomain.get(d.domain))
+      switch (status) {
+        case 'attention':
+          return (
+            certAttentionRank(cert) > 0 ||
+            Boolean(d.issues?.length) ||
+            Boolean(d.acme_failure) ||
+            Boolean(d.fallback)
+          )
+        case 'notResolving':
+          return notResolving.has(d.domain)
+        case 'noCert':
+          return !cert && d.tls_owner !== 'proxy'
+        default:
+          return true
+      }
+    }
+    return sorted.filter(
+      (d) =>
+        matches(d) &&
+        (needle === '' ||
+          d.domain.toLowerCase().includes(needle) ||
+          d.service_name.toLowerCase().includes(needle) ||
+          (d.target ?? '').toLowerCase().includes(needle)),
+    )
+  }, [sorted, needle, status, certByDomain, notResolving])
 
   const selectable = useMemo(
     () => visible.filter(canParkOrMove).map((d) => d.domain),
@@ -153,14 +220,14 @@ export function DomainsTable({
       {
         id: 'app',
         header: t('page.col.app'),
-        width: 'w-44',
+        width: 'w-40',
         cell: (d) => <DomainTargetCell domain={d} />,
       },
       {
         id: 'environment',
         header: t('page.col.environment'),
         priority: 3,
-        width: 'w-28',
+        width: 'w-24',
         cell: (d) => <DomainEnvironmentCell domain={d} />,
       },
       {
@@ -168,7 +235,7 @@ export function DomainsTable({
         header: <Term term="aRecord">{t('page.col.dns')}</Term>,
         cardLabel: t('page.col.dns'),
         priority: 2,
-        width: 'w-28',
+        width: 'w-40',
         cell: (d) => <DomainDnsCell domain={d} />,
       },
       {
@@ -176,23 +243,19 @@ export function DomainsTable({
         header: <Term term="cert">{t('page.col.certificate')}</Term>,
         cardLabel: t('page.col.certificate'),
         priority: 2,
-        width: 'w-36',
+        width: 'w-60',
         cell: (d) => (
           <DomainCertCell domain={d} cert={certByDomain.get(d.domain)} />
         ),
       },
       {
-        id: 'expires',
-        header: t('page.col.expires'),
-        priority: 3,
-        width: 'w-40',
-        cell: (d) => (
-          <DomainExpiryCell domain={d} cert={certByDomain.get(d.domain)} />
-        ),
-      },
-      {
         id: 'visibility',
-        header: t('page.col.visibility'),
+        header: (
+          <span title={t('page.col.visibilityHint')}>
+            {t('page.col.visibility')}
+          </span>
+        ),
+        cardLabel: t('page.col.visibilityHint'),
         priority: 3,
         width: 'w-20',
         cell: (d) => <DomainVisibilityCell domain={d} />,
@@ -262,7 +325,47 @@ export function DomainsTable({
             }}
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label={t('page.filter.label')}
+            className="flex flex-wrap items-center gap-1"
+          >
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={status === f}
+                onClick={() => {
+                  setStatus(f)
+                }}
+                className={cn(
+                  'h-(--glinr-badge-h) rounded-(--glinr-radius-pill) border px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none',
+                  status === f
+                    ? 'border-primary bg-primary/10 text-foreground'
+                    : 'border-border text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {t(`page.filter.${f}`)}
+              </button>
+            ))}
+          </div>
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {t('page.sort.label')}
+            <select
+              value={sortKey}
+              onChange={(e) => {
+                setSortKey(e.target.value as SortKey)
+              }}
+              className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {SORTS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`page.sort.${k}`)}
+                </option>
+              ))}
+            </select>
+          </label>
           <span className="text-xs text-muted-foreground">
             {t('page.count', { count: visible.length })}
           </span>
@@ -296,8 +399,19 @@ export function DomainsTable({
       />
 
       <FilterChips
-        filters={
-          needle === ''
+        filters={[
+          ...(status === 'all'
+            ? []
+            : [
+                {
+                  id: 'status',
+                  label: t(`page.filter.${status}`),
+                  onRemove: () => {
+                    setStatus('all')
+                  },
+                },
+              ]),
+          ...(needle === ''
             ? []
             : [
                 {
@@ -307,12 +421,13 @@ export function DomainsTable({
                     setQuery('')
                   },
                 },
-              ]
-        }
+              ]),
+        ]}
         shown={visible.length}
         total={domains.length}
         onClearAll={() => {
           setQuery('')
+          setStatus('all')
         }}
       />
 
