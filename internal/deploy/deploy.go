@@ -256,6 +256,7 @@ type Pipeline struct {
 	buildGate   BuildGate
 	supplyChain SupplyChainHook // nil skips SBOM storage and the scan gate
 	secretScan  SecretScanHook  // nil skips deploy-time secret scanning
+	envContract EnvContractHook // nil skips the env contract gate
 	spendGuard  SpendGuardHook  // nil skips the block_deploys spend cap guard
 
 	locks PublishLocks // nil is valid: no publish lock is ever consulted
@@ -295,6 +296,9 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 		return "", err
 	}
 	if err := p.scanSecrets(ctx, req); err != nil {
+		return "", err
+	}
+	if err := p.checkEnvContract(ctx, req); err != nil {
 		return "", err
 	}
 	req.baseline = p.captureBaseline(ctx, req.ServiceName)

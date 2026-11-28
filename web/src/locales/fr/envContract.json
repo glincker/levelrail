@@ -1,0 +1,81 @@
+{
+  "title": "Contrat d'environnement",
+  "description": "Les clés que cette app doit avoir et la forme de chaque valeur. Vérifié avant chaque déploiement. Seuls les noms de clés et les raisons sont affichés, jamais les valeurs.",
+  "loadFailed": "Impossible de charger le contrat d'environnement.",
+  "focusNote": "{{key}} : {{reason}}",
+  "mode": {
+    "off": "Désactivé",
+    "warn": "Avertir seulement",
+    "block": "Bloque les déploiements",
+    "link": "Mode du contrat : {{mode}}. Ouvrir le réglage."
+  },
+  "kinds": {
+    "missing": "Manquante",
+    "empty": "Vide",
+    "malformed": "Mal formée",
+    "not_secret_but_sensitive": "Pas un secret"
+  },
+  "fix": {
+    "missing": "Ajouter la clé",
+    "empty": "Définir la valeur",
+    "malformed": "Corriger la valeur",
+    "not_secret_but_sensitive": "Convertir en secret"
+  },
+  "violations": {
+    "title": "Violations",
+    "loading": "Vérification de l'environnement.",
+    "clean": "Toutes les règles sont respectées.",
+    "noRules": "Pas encore de règles, donc rien à vérifier.",
+    "loadFailed": "Impossible de vérifier l'environnement par rapport au contrat."
+  },
+  "rules": {
+    "title": "Règles",
+    "loading": "Chargement des règles.",
+    "empty": "Pas encore de règles. Ajoutez-en une pour vérifier les déploiements.",
+    "required": "Obligatoire",
+    "optional": "Facultative",
+    "secret": "Secret"
+  },
+  "source": {
+    "template": "Modèle",
+    "import": "Import",
+    "manual": "Manuelle"
+  },
+  "formats": {
+    "any": "Toute valeur",
+    "nonempty": "Non vide",
+    "url": "URL",
+    "port": "Port",
+    "int": "Entier",
+    "bool": "Booléen",
+    "enum": "L'une de"
+  },
+  "edit": {
+    "title": "Modifier le contrat d'environnement",
+    "open": "Modifier les règles",
+    "key": "Clé",
+    "format": "Format",
+    "enumOptions": "Valeurs autorisées, séparées par des virgules",
+    "required": "Obligatoire",
+    "secret": "Secret",
+    "remove": "Supprimer la règle {{key}}",
+    "add": "Ajouter une règle",
+    "empty": "Aucune règle. Enregistrer maintenant vide le contrat.",
+    "cancel": "Annuler",
+    "save": "Enregistrer les règles",
+    "saving": "Enregistrement",
+    "saved": "Contrat d'environnement enregistré.",
+    "problems": {
+      "key": "Lettres, chiffres et tirets bas uniquement, sans commencer par un chiffre.",
+      "duplicate": "Cette clé a déjà une règle.",
+      "enum": "Indiquez au moins une valeur autorisée."
+    }
+  },
+  "failure": {
+    "title": "Bloqué par le contrat d'environnement",
+    "fix": "Corriger dans l'éditeur d'environnement"
+  },
+  "cli": {
+    "summary": "Vérifier avec la CLI"
+  }
+}

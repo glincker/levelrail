@@ -169,7 +169,7 @@ var Tree = map[string]*Node{
 			"list": nil, "delete": nil, "teardown": nil, "extend": nil, "settings": nil, "enable": nil, "disable": nil, "sweep": nil, "limits": nil, "approve": nil,
 			"pr-status": {Subs: map[string]*Node{"enable": nil, "disable": nil}},
 		}},
-		"env": {Subs: map[string]*Node{"import": nil, "export": nil, "get": nil, "diff": nil, "pull": nil, "push": nil, "check": nil, "history": nil, "convert-to-secret": nil}},
+		"env": {Subs: map[string]*Node{"import": nil, "export": nil, "get": nil, "diff": nil, "pull": nil, "push": nil, "check": nil, "history": nil, "convert-to-secret": nil, "contract": {Subs: map[string]*Node{"show": nil, "set": nil, "check": nil}}}},
 		"secrets": {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil, "lock": nil, "build-time": nil, "scan": nil,
 			"rotation": {Subs: map[string]*Node{"list": nil, "due": nil, "set": nil, "remove": nil, "rotate": nil, "replace": nil}}}},
 		"git-source":         {Subs: map[string]*Node{"validate": nil, "commits": nil, "get": nil, "show": nil, "detect": nil, "affected": nil, "set": nil, "settings": nil, "rotate-secret": nil, "register-webhook": nil, "delete": nil, "disconnect": nil, "ssh-key": {Subs: map[string]*Node{"show": nil, "generate": nil, "rotate": nil, "delete": nil}}, "plan": nil, "deploy": nil, "compose": nil, "compose-deploy": nil}},

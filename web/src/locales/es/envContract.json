@@ -1,0 +1,81 @@
+{
+  "title": "Contrato de entorno",
+  "description": "Las claves que esta app debe tener y la forma de cada valor. Se comprueba antes de cada despliegue. Solo se muestran nombres de claves y motivos, nunca valores.",
+  "loadFailed": "No se pudo cargar el contrato de entorno.",
+  "focusNote": "{{key}}: {{reason}}",
+  "mode": {
+    "off": "Desactivado",
+    "warn": "Solo avisar",
+    "block": "Bloquea despliegues",
+    "link": "Modo del contrato: {{mode}}. Abrir el ajuste."
+  },
+  "kinds": {
+    "missing": "Falta",
+    "empty": "Vacía",
+    "malformed": "Mal formada",
+    "not_secret_but_sensitive": "No es secreto"
+  },
+  "fix": {
+    "missing": "Añadir clave",
+    "empty": "Definir valor",
+    "malformed": "Corregir valor",
+    "not_secret_but_sensitive": "Convertir en secreto"
+  },
+  "violations": {
+    "title": "Infracciones",
+    "loading": "Comprobando el entorno.",
+    "clean": "Se cumplen todas las reglas.",
+    "noRules": "Aún no hay reglas, así que no hay nada que comprobar.",
+    "loadFailed": "No se pudo comprobar el entorno contra el contrato."
+  },
+  "rules": {
+    "title": "Reglas",
+    "loading": "Cargando reglas.",
+    "empty": "Aún no hay reglas. Añade una para empezar a comprobar los despliegues.",
+    "required": "Obligatoria",
+    "optional": "Opcional",
+    "secret": "Secreto"
+  },
+  "source": {
+    "template": "Plantilla",
+    "import": "Importación",
+    "manual": "Manual"
+  },
+  "formats": {
+    "any": "Cualquier valor",
+    "nonempty": "No vacío",
+    "url": "URL",
+    "port": "Puerto",
+    "int": "Entero",
+    "bool": "Booleano",
+    "enum": "Uno de"
+  },
+  "edit": {
+    "title": "Editar contrato de entorno",
+    "open": "Editar reglas",
+    "key": "Clave",
+    "format": "Formato",
+    "enumOptions": "Valores permitidos, separados por comas",
+    "required": "Obligatoria",
+    "secret": "Secreto",
+    "remove": "Quitar la regla {{key}}",
+    "add": "Añadir regla",
+    "empty": "Sin reglas. Guardar ahora vacía el contrato.",
+    "cancel": "Cancelar",
+    "save": "Guardar reglas",
+    "saving": "Guardando",
+    "saved": "Contrato de entorno guardado.",
+    "problems": {
+      "key": "Usa letras, dígitos y guiones bajos, sin empezar por un dígito.",
+      "duplicate": "Esta clave ya tiene una regla.",
+      "enum": "Indica al menos un valor permitido."
+    }
+  },
+  "failure": {
+    "title": "Bloqueado por el contrato de entorno",
+    "fix": "Corregir en el editor de entorno"
+  },
+  "cli": {
+    "summary": "Comprobar desde la CLI"
+  }
+}

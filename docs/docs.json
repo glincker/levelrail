@@ -110,6 +110,7 @@
               "tutorials/deploy-from-github-actions",
               "tutorials/deploy-nextjs",
               "environment-and-secrets",
+              "env-contract",
               "tutorials/back-up-postgres-to-s3",
               "tutorials/zero-downtime-deploys-with-health-checks",
               "tutorials/debug-an-app-with-logs-and-metrics",

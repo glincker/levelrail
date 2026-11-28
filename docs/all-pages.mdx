@@ -41,6 +41,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Deploy to your own server from GitHub Actions](/tutorials/deploy-from-github-actions): Build an image in GitHub Actions and deploy it to your own server with Levelrail on every push, failing the pipeline if the rollout fails. About 15 minutes.
 - [Deploy a Next.js app to your own server](/tutorials/deploy-nextjs): Deploy a Next.js app from a git repository to a server you run, with a domain, HTTPS, a health check and a rollback.
 - [Environment variables and secrets](/environment-and-secrets): Masking, reveal policies, and protection for app environment variables and secrets.
+- [Env contract](/env-contract): Declare the env keys an app needs once, and have a deploy warn or stop before any container changes when one is missing, empty or malformed.
 - [Back up Postgres to S3 and test the restore](/tutorials/back-up-postgres-to-s3): Send Postgres backups to S3, R2, or any S3-compatible bucket on a schedule, verify them, and prove the restore works on your own server.
 - [Zero-downtime deploys with health checks](/tutorials/zero-downtime-deploys-with-health-checks): Add a readiness health check so a bad release fails before it takes over, read the structured failure, then fix it or roll back.
 - [Debug an app with built-in logs and metrics](/tutorials/debug-an-app-with-logs-and-metrics): Find out why an app is failing or slow with Levelrail's built-in log search and metrics, with no Grafana or Loki to install.

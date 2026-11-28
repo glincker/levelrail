@@ -198,6 +198,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/apps/{name}/git-source/affected",
 		"POST /api/v1/apps/{name}/health/discover",
 		"POST /api/v1/apps/{name}/log-pipeline/preview",
+		"POST /api/v1/apps/{name}/env/contract/check",
 		"POST /api/v1/apps/{name}/preflight",
 		"POST /api/v1/apps/{name}/static-routes/lint",
 		"POST /api/v1/apps/{name}/static-routes/test",

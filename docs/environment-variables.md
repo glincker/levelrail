@@ -98,6 +98,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CREDENTIAL_ROTATION_GRACE` | [`credential_expiry.rotation_grace`](/runtime-settings#security) | `24h` |
 | `APP_EXTERNAL_DB_PROBE_CONCURRENCY` | [`databases.external_probe_concurrency`](/runtime-settings#security) | `2` |
 | `APP_DESKTOP_SESSION_TTL` | [`desktop.session_ttl`](/runtime-settings#security) | `12h` |
+| `APP_ENV_CONTRACT_MODE` | [`env.contract.mode`](/runtime-settings#security) | `warn` |
 | `APP_ENV_DANGEROUS_KEYS_MODE` | [`env.dangerous_keys_mode`](/runtime-settings#security) | `refuse` |
 | `APP_ENV_KEY_MAX_LENGTH` | [`env.key_max_length`](/runtime-settings#security) | `255` |
 | `APP_ENV_KEY_POLICY` | [`env.key_policy`](/runtime-settings#security) | `legacy` |

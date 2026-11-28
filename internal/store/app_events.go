@@ -23,8 +23,10 @@ const (
 	AppEventSecretChange      = "secret_change"
 	AppEventConfigChange      = "config_change"
 	AppEventScale             = "scale"
-	AppEventSuspend           = "suspend"
-	AppEventResume            = "resume"
+	// AppEventEnvContract marks a deploy that met missing, empty or malformed contract keys.
+	AppEventEnvContract = "env_contract"
+	AppEventSuspend     = "suspend"
+	AppEventResume      = "resume"
 	// AppEventSlept and AppEventWoke mark sleep-when-idle stopping and starting an app.
 	AppEventSlept          = "slept"
 	AppEventWoke           = "woke"
