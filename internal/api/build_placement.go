@@ -95,6 +95,7 @@ type buildPlacementNode struct {
 	Position   int    `json:"position"`
 	Listed     bool   `json:"listed"`
 	Default    bool   `json:"default"`
+	Elastic    bool   `json:"elastic,omitempty"`
 }
 
 type buildPlacementResponse struct {
@@ -160,7 +161,7 @@ func (rt *Router) buildPlacementView(ctx context.Context) buildPlacementResponse
 		}
 		resp.Nodes = append(resp.Nodes, buildPlacementNode{
 			ID: id, Name: name, Kind: placementKind(n), Status: placementStatus(n), Arch: n.Arch,
-			SlotsUsed: n.SlotsUsed, SlotsTotal: n.SlotsTotal, Position: pos, Listed: pos > 0, Default: id == resp.DefaultNode,
+			SlotsUsed: n.SlotsUsed, SlotsTotal: n.SlotsTotal, Position: pos, Listed: pos > 0, Default: id == resp.DefaultNode, Elastic: n.Elastic,
 		})
 	}
 	listed := map[string]bool{}

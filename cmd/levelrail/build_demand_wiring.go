@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/api"
@@ -55,9 +56,20 @@ func (d *demandRing) ElasticDemands(ctx context.Context) []buildrunners.Demand {
 	return out
 }
 
-// buildDemandOption feeds the build router's fallbacks into the ring.
+// platformWaitFor is the bounded wait a build gets for a missing platform; zero until the settings bind and whenever the module is off.
+var platformWaitFor atomic.Pointer[func(context.Context) time.Duration]
+
+// buildDemandOption feeds the build router's fallbacks into the ring and lets a build wait for a runner.
 func buildDemandOption() build.RouterOption {
-	return func(r *build.Router) { r.SetDemandHook(buildDemands.record) }
+	return func(r *build.Router) {
+		r.SetDemandHook(buildDemands.record)
+		build.WithRouterPlatformWait(func(ctx context.Context) time.Duration {
+			if f := platformWaitFor.Load(); f != nil {
+				return (*f)(ctx)
+			}
+			return 0
+		})(r)
+	}
 }
 
 // bindBuildDemand shows the ring in the elastic preview and reads the wait window from settings.
@@ -69,6 +81,13 @@ func bindBuildDemand(router *api.Router) {
 			}
 			return demandFallbackAge
 		}
+		wait := func(ctx context.Context) time.Duration {
+			if !rs.Bool(ctx, api.KeyElasticRunnersEnabled) {
+				return 0
+			}
+			return time.Duration(rs.Int(ctx, api.KeyElasticRunnersMaxWait)) * time.Second
+		}
+		platformWaitFor.Store(&wait)
 	}
 	router.SetElasticRunnerSources(buildDemands, nil)
 }

@@ -20,6 +20,10 @@ const (
 	KeyElasticRunnersRegions     = "build_runners.elastic.allowed_regions"
 	KeyElasticRunnersSizes       = "build_runners.elastic.allowed_sizes"
 	KeyElasticRunnersAccountID   = "build_runners.elastic.account_id"
+	KeyElasticRunnersInterval    = "build_runners.elastic.interval_seconds"
+	KeyElasticRunnersOrphanAge   = "build_runners.elastic.orphan_age_seconds"
+	KeyElasticRunnersBackoffMax  = "build_runners.elastic.backoff_max_seconds"
+	KeyElasticRunnersControlAddr = "build_runners.elastic.control_plane_addr"
 	elasticRunnersMaxCount       = 100
 	elasticRunnersMaxUSDCeil     = 1000000
 	elasticRunnersMaxSecondsCeil = 86400
@@ -104,5 +108,32 @@ func init() {
 		Env: "APP_BUILD_RUNNERS_ELASTIC_ACCOUNT_ID", Apply: runtimesettings.ApplyLive,
 		Title:       "Elastic build runners: cloud account",
 		Description: "ID of the one connected cloud account elastic runners are created in. Empty keeps the module idle.",
+	})
+	runtimesettings.Register(runtimesettings.Definition{
+		Key: KeyElasticRunnersInterval, Category: cat, Kind: runtimesettings.KindInt, Default: "60",
+		Env: "APP_BUILD_RUNNERS_ELASTIC_INTERVAL_SECONDS", Apply: runtimesettings.ApplyLive,
+		CheckValue:  elasticIntCheck(10, 3600),
+		Title:       "Elastic build runners: check interval (seconds)",
+		Description: "How often the worker looks at build demand and idle runners, from 10 to 3600.",
+	})
+	runtimesettings.Register(runtimesettings.Definition{
+		Key: KeyElasticRunnersOrphanAge, Category: cat, Kind: runtimesettings.KindInt, Default: "1800",
+		Env: "APP_BUILD_RUNNERS_ELASTIC_ORPHAN_AGE_SECONDS", Apply: runtimesettings.ApplyLive,
+		CheckValue:  elasticIntCheck(60, elasticRunnersMaxSecondsCeil),
+		Title:       "Elastic build runners: orphan age (seconds)",
+		Description: "How old an orphaned elastic runner must be before the worker destroys it. Younger orphans are only reported.",
+	})
+	runtimesettings.Register(runtimesettings.Definition{
+		Key: KeyElasticRunnersBackoffMax, Category: cat, Kind: runtimesettings.KindInt, Default: "900",
+		Env: "APP_BUILD_RUNNERS_ELASTIC_BACKOFF_MAX_SECONDS", Apply: runtimesettings.ApplyLive,
+		CheckValue:  elasticIntCheck(10, elasticRunnersMaxSecondsCeil),
+		Title:       "Elastic build runners: provider error backoff cap (seconds)",
+		Description: "Longest pause the worker takes after repeated provider errors before it tries again.",
+	})
+	runtimesettings.Register(runtimesettings.Definition{
+		Key: KeyElasticRunnersControlAddr, Category: cat, Kind: runtimesettings.KindString, Default: "",
+		Env: "APP_BUILD_RUNNERS_ELASTIC_CONTROL_PLANE_ADDR", Apply: runtimesettings.ApplyLive,
+		Title:       "Elastic build runners: control plane address",
+		Description: "host:port that new runners dial to enroll. Empty refuses every create.",
 	})
 }

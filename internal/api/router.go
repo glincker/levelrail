@@ -270,13 +270,17 @@ type Router struct {
 	meshZone                string // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
 	readiness               ReadinessProbes
 	pendingStages           func() []string
-	meshSettings            meshSettingsState                                             // see mesh_settings.go
-	serverProfile           serverProfileState                                            // see server_profile.go
-	fixit                   fixitState                                                    // see fixit.go
-	buildPerf               BuildPerformanceStore                                         // see build_performance.go
-	buildQueue              buildQueueControl                                             // operator pause, drain and resume of new builds
-	buildRunnerNodes        build.NodeSource                                              // nil: the runner list shows the control plane only
-	elasticDemand           ElasticDemandSource                                           // nil: the elastic preview sees no demand
+	meshSettings            meshSettingsState     // see mesh_settings.go
+	serverProfile           serverProfileState    // see server_profile.go
+	fixit                   fixitState            // see fixit.go
+	buildPerf               BuildPerformanceStore // see build_performance.go
+	buildQueue              buildQueueControl     // operator pause, drain and resume of new builds
+	buildRunnerNodes        build.NodeSource      // nil: the runner list shows the control plane only
+	elasticDemand           ElasticDemandSource   // nil: the elastic preview sees no demand
+	elasticWorkerOnce       sync.Once
+	elasticWorker           *elasticWorker
+	elasticRowsOnce         sync.Once
+	elasticRows             *elasticRowSource
 	elasticRunners          ElasticRunnerSource                                           // nil: the elastic preview sees no elastic runners
 	builderProber           BuilderProber                                                 // nil: builder test returns 501
 	buildLoad               BuildLoadSource                                               // nil: the build center shows no live slot usage

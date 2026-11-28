@@ -17,7 +17,6 @@ import (
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
-	"github.com/glincker/levelrail/internal/version"
 )
 
 // nodeProviderNames are the providers this control plane knows how to
@@ -113,6 +112,8 @@ func (rt *Router) defaultNodeProvisionerFactory(provider, token string) (NodePro
 // need.
 type NodeProvisionStore interface {
 	SaveNodeProvision(ctx context.Context, p store.NodeProvision) error
+	SaveElasticNodeProvision(ctx context.Context, p store.NodeProvision) error
+	BumpNodeProvisionLease(ctx context.Context, id string, expected int) (bool, error)
 	GetNodeProvision(ctx context.Context, id string) (store.NodeProvision, error)
 	ListNodeProvisions(ctx context.Context) ([]store.NodeProvision, error)
 	UpdateNodeProvisionStatus(ctx context.Context, id, status, providerServerID, ipAddress, nodeID, failureReason string, updatedAt time.Time) error
@@ -383,179 +384,11 @@ func (rt *Router) handleCreateNodeProvision(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	if taken, err := rt.nodeNameTaken(r.Context(), req.Name); err != nil {
-		rt.internalError(w, "api: node provision: check name collision failed", err)
-		return
-	} else if taken {
-		writeError(w, http.StatusConflict, "a node or an in-progress provision already uses this name")
+	rec, fail := rt.provisionNode(r.Context(), provisionInput{Req: req, Role: role, Actor: rt.nodeProviderActor(r)})
+	if fail != nil {
+		rt.writeProvisionFailure(w, req.Provider, fail)
 		return
 	}
-
-	provisioner, ok, status, msg := rt.resolveNodeProvisionerForAccount(r.Context(), req.Provider, req.AccountID)
-	if !ok {
-		writeError(w, status, msg)
-		return
-	}
-
-	if sa, isSession := provisioner.(interface{ SessionAuth() bool }); isSession && sa.SessionAuth() {
-		writeError(w, http.StatusBadRequest, "creating nodes needs an Oracle API key account; a browser session account can only read and manage instances")
-		return
-	}
-
-	if reason := rt.checkProvisionSizeRegion(r.Context(), provisioner, req.Region, req.Size); reason != "" {
-		writeError(w, http.StatusBadRequest, reason)
-		return
-	}
-
-	if reason, err := rt.checkProvisionPriceCap(r.Context(), provisioner, req.Provider, req.Region, req.Size); err != nil {
-		rt.internalError(w, "api: node provision: price check failed", err)
-		return
-	} else if reason != "" {
-		writeError(w, http.StatusConflict, reason)
-		return
-	}
-
-	if status, msg := preflightEC2Create(r.Context(), provisioner, provision.CreateOpts{Region: req.Region, Size: req.Size, Name: req.Name}); status != 0 {
-		writeError(w, status, msg)
-		return
-	}
-
-	var bootstrapBody string
-	if req.BootstrapScriptID != "" {
-		if rt.bootstrapScripts == nil {
-			writeError(w, http.StatusNotImplemented, "bootstrap scripts are not configured on this control plane")
-			return
-		}
-		bs, err := rt.bootstrapScripts.GetBootstrapScript(r.Context(), req.BootstrapScriptID)
-		if errors.Is(err, store.ErrBootstrapScriptNotFound) {
-			writeError(w, http.StatusBadRequest, "bootstrap_script_id does not match a saved bootstrap script")
-			return
-		}
-		if err != nil {
-			rt.internalError(w, "api: node provision: load bootstrap script failed", err)
-			return
-		}
-		bootstrapBody = bs.Body
-	}
-
-	token, err := rt.mintNodeJoinToken(r.Context(), rt.joinTokenTTLFor(r.Context(), true))
-	if err != nil {
-		rt.internalError(w, "api: node provision: mint join token failed", err)
-		return
-	}
-
-	userData, err := provision.RenderCloudInit(provision.CloudInitParams{
-		ControlPlaneAddr: req.ControlPlaneAddr,
-		JoinToken:        token.plaintext,
-		CAFingerprint:    rt.agentCAFingerprint,
-		NodeName:         req.Name,
-		AgentName:        rt.brand.AgentName(),
-		DisplayName:      rt.brand.Name,
-		AgentVersion:     version.Version,
-		MeshEnabled:      rt.mesh != nil,
-
-		RegistryMirrorPrefix: rt.registryMirrorPrefix(r.Context()),
-	})
-	if err != nil {
-		rt.internalError(w, "api: node provision: render cloud-init failed", err)
-		return
-	}
-	userData, err = provision.AppendBootstrapScript(userData, rt.brand.AgentName(), bootstrapBody)
-	if err != nil {
-		rt.internalError(w, "api: node provision: append bootstrap script failed", err)
-		return
-	}
-
-	id, err := randomNodeProvisionID()
-	if err != nil {
-		rt.internalError(w, "api: node provision: generate id failed", err)
-		return
-	}
-	// Live OCI counts are taken before the lock; only pending rows are rechecked under it.
-	oracleUsage := rt.prefetchOracleUsage(r.Context(), provisioner, req.Provider, req.Region, req.Size)
-	nodeProvisionGuardMu.Lock()
-	reason, err := rt.checkOracleAllowanceFor(r.Context(), provisioner, req.Provider, req.AccountID, req.Region, req.Size, oracleUsage)
-	if err == nil && reason == "" {
-		reason, err = rt.checkProvisionServerCap(r.Context())
-	}
-	if err == nil && reason == "" {
-		// Re-checked under the lock: the early check can race a concurrent create.
-		var taken bool
-		if taken, err = rt.nodeNameTaken(r.Context(), req.Name); err == nil && taken {
-			reason = "a node or an in-progress provision already uses this name"
-		}
-	}
-	if err != nil || reason != "" {
-		nodeProvisionGuardMu.Unlock()
-		if err != nil {
-			rt.internalError(w, "api: node provision: server cap check failed", err)
-			return
-		}
-		writeError(w, http.StatusConflict, reason)
-		return
-	}
-	now := time.Now()
-	rec := store.NodeProvision{
-		ID: id, Provider: req.Provider, Region: req.Region, Size: req.Size, Name: req.Name, Role: role,
-		Status: store.NodeProvisionStatusCreating, CreatedAt: now, UpdatedAt: now,
-		AccountID: req.AccountID, CreatedBy: rt.nodeProviderActor(r),
-	}
-	saveErr := rt.nodeProvisions.SaveNodeProvision(r.Context(), rec)
-	nodeProvisionGuardMu.Unlock()
-	if err := saveErr; err != nil {
-		rt.internalError(w, "api: node provision: save failed", err)
-		return
-	}
-
-	// Detached from the caller: a dropped client must never leave a billed
-	// server with no recorded id.
-	cctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), envDurationOr(nodeProvisionCreateTimeoutEnv, defaultNodeProvisionCreateTimeout))
-	defer cancel()
-	fromCreating := func(p store.NodeProvision) bool { return p.Status == store.NodeProvisionStatusCreating }
-	serverID, ipAddr, err := provisioner.CreateServer(cctx, provision.CreateOpts{
-		Region: req.Region, Size: req.Size, Name: req.Name, UserData: userData, ProvisionID: id,
-		AllowSSHInbound: req.AllowSSHInbound,
-	})
-	if err != nil {
-		rt.logger.Error("api: node provision: create server failed", slog.String("provision_id", id), slog.Int("provider_status", providerErrorStatus(err)))
-		failure := "could not create the server: " + providerErrorText(err)
-		if serverID == "" {
-			serverID, failure = rt.findTaggedServer(cctx, provisioner, req.Region, id, failure)
-		}
-		if serverID != "" {
-			failure = rt.deleteOrphanedServer(cctx, provisioner, id, serverID, failure)
-		}
-		if _, uerr := rt.transitionNodeProvision(cctx, id, fromCreating, store.NodeProvisionStatusFailed, serverID, "", "", failure); uerr != nil {
-			rt.logger.Error("api: node provision: record failure failed", slog.String("provision_id", id), slog.String("error", uerr.Error()))
-		}
-		if rt.writeProviderScopeMissing(w, req.Provider, "instances.create", err) {
-			return
-		}
-		writeError(w, http.StatusBadGateway, "could not create the server at the provider")
-		return
-	}
-	// A created server is the only proof a write scope exists.
-	rt.recordProviderCapabilityLearned(req.Provider, "instances.create", nil)
-	rec.ProviderServerID = serverID
-	rec.IPAddress = ipAddr
-	rec.Status = store.NodeProvisionStatusBooting
-	if cur, err := rt.transitionNodeProvision(cctx, id, fromCreating, rec.Status, rec.ProviderServerID, rec.IPAddress, "", ""); err != nil {
-		// The id may be missing from the row, so the server is deleted here
-		// while it is still in memory; the id is recorded on the failed row either way.
-		rt.logger.Error("api: node provision: record booting failed, deleting the orphaned server", slog.String("provision_id", id), slog.String("provider_server_id", serverID), slog.String("error", err.Error()))
-		failure := rt.deleteOrphanedServer(cctx, provisioner, id, serverID, "created the server but could not record it")
-		if uerr := rt.nodeProvisions.UpdateNodeProvisionStatus(cctx, id, store.NodeProvisionStatusFailed, serverID, "", "", failure, time.Now()); uerr != nil {
-			rt.logger.Error("api: node provision: record failure failed", slog.String("provision_id", id), slog.String("error", uerr.Error()))
-		}
-		if errors.Is(err, errProvisionStatusChanged) && cur.Status == store.NodeProvisionStatusDestroyed {
-			writeError(w, http.StatusConflict, "the provision was destroyed while it was being created")
-			return
-		}
-		writeError(w, http.StatusInternalServerError, "internal error")
-		return
-	}
-
-	rt.logger.Info("api: node provision created", slog.String("provision_id", id), slog.String("provider", req.Provider), slog.String("name", req.Name))
 	writeJSON(w, http.StatusCreated, toNodeProvisionResource(rec))
 }
 

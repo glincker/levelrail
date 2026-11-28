@@ -57,6 +57,11 @@ type Router struct {
 	// recorder signs and stores a record for a digest a remote builder pushed.
 	recorder RecordSigner
 
+	// platformWait is how long a build may wait for a runner of its platform; nil or zero never waits.
+	platformWait func(ctx context.Context) time.Duration
+	// waitPoll is the re-check interval of that wait; tests shorten it.
+	waitPoll time.Duration
+
 	// warmImages and warmPull feed WarmBaseImages; either nil turns warming off.
 	warmImages func(ctx context.Context) []string
 	warmPull   func(ctx context.Context, nodeID, ref string) error
@@ -101,6 +106,11 @@ func WithRouterTransfer(f func(ctx context.Context) TransferConfig) RouterOption
 // setting applies live, and pull pulls one ref into one node's own image store.
 func WithRouterWarm(images func(ctx context.Context) []string, pull func(ctx context.Context, nodeID, ref string) error) RouterOption {
 	return func(r *Router) { r.warmImages, r.warmPull = images, pull }
+}
+
+// WithRouterPlatformWait lets a build wait up to the returned duration for a runner of its platform; zero keeps today's immediate fallback.
+func WithRouterPlatformWait(f func(ctx context.Context) time.Duration) RouterOption {
+	return func(r *Router) { r.platformWait = f }
 }
 
 // NewRouter builds a Router over local. nodes and remote may both be nil,
@@ -207,7 +217,51 @@ func (r *Router) Decide(ctx context.Context, app string) Decision {
 	if err != nil {
 		return Decision{Reason: "control plane: could not list build nodes", Kind: FallbackUnconfigured}
 	}
+	if app != "" && d.Node == "" && d.Kind == FallbackPlatformMissing {
+		return r.waitForPlatform(ctx, app, d)
+	}
 	return d
+}
+
+// defaultPlatformWaitPoll is an internal cap on how often a waiting build re-checks placement, not a user setting.
+const defaultPlatformWaitPoll = 5 * time.Second
+
+// waitForPlatform holds a build whose platform has no runner while an elastic runner may appear. The Limiter decides before it takes a slot, so no slot is held.
+func (r *Router) waitForPlatform(ctx context.Context, app string, d Decision) Decision {
+	if r.platformWait == nil {
+		return d
+	}
+	limit := r.platformWait(ctx)
+	if limit <= 0 {
+		return d
+	}
+	// Record the demand now: the build only reports it after this wait ends.
+	r.demand.emit(r.logger, app, d)
+	poll := r.waitPoll
+	if poll <= 0 {
+		poll = defaultPlatformWaitPoll
+	}
+	deadline := time.NewTimer(limit)
+	defer deadline.Stop()
+	tick := time.NewTicker(poll)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return d
+		case <-deadline.C:
+			return d
+		case <-tick.C:
+			nd, err := r.decide(ctx, app)
+			if err != nil {
+				return d
+			}
+			if nd.Kind != FallbackPlatformMissing {
+				return nd
+			}
+			d = nd
+		}
+	}
 }
 
 // ImageSize reports a built image's size in bytes from the local image store, 0 when unknown.
