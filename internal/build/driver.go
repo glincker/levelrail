@@ -10,12 +10,12 @@ const DriverBuildKit = "buildkit"
 
 // DriverCapabilities states what a driver can do, so callers degrade instead of guessing.
 type DriverCapabilities struct {
-	StageEvents   bool
-	PerStageCache bool
-	Cancel        bool
-	Rootless      bool
-	NeedsDaemon   bool
-	Platforms     []string
+	StageEvents   bool     `json:"stage_events"`
+	PerStageCache bool     `json:"per_stage_cache"`
+	Cancel        bool     `json:"cancel"`
+	Rootless      bool     `json:"rootless"`
+	NeedsDaemon   bool     `json:"needs_daemon"`
+	Platforms     []string `json:"platforms"`
 }
 
 // DriverInfo identifies a driver and its capabilities.
@@ -36,7 +36,9 @@ type Driver interface {
 var _ Driver = (*Client)(nil)
 
 // Describe reports driver zero. Cancel is the context passed to Build.
-func (c *Client) Describe() DriverInfo {
+func (c *Client) Describe() DriverInfo { return buildKitInfo() }
+
+func buildKitInfo() DriverInfo {
 	return DriverInfo{
 		Name: DriverBuildKit,
 		Capabilities: DriverCapabilities{
@@ -48,6 +50,15 @@ func (c *Client) Describe() DriverInfo {
 			Platforms:     []string{"linux/amd64", "linux/arm64"},
 		},
 	}
+}
+
+// InfoForDriver looks up a driver by name without a live client. Empty means
+// the default driver, and an unknown name reports no capabilities.
+func InfoForDriver(name string) DriverInfo {
+	if name == "" || strings.EqualFold(name, DriverBuildKit) {
+		return buildKitInfo()
+	}
+	return DriverInfo{Name: name, Capabilities: DriverCapabilities{Platforms: []string{}}}
 }
 
 // CacheConfig returns the cache backends this client was configured with.

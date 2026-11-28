@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/store"
@@ -21,6 +22,10 @@ type deployStagesResponse struct {
 	// WallMS is the attempt's elapsed time; StagesMS sums the stage durations, so a viewer can check they add up.
 	WallMS   int64 `json:"wall_ms"`
 	StagesMS int64 `json:"stages_ms"`
+	// Driver and Capabilities name the build driver so a viewer can degrade.
+	// Attempts do not record a driver yet, so it derives from the default one.
+	Driver       string                   `json:"driver"`
+	Capabilities build.DriverCapabilities `json:"capabilities"`
 }
 
 // loadStageAttempt checks read access and that the attempt belongs to the app.
@@ -71,6 +76,8 @@ func (rt *Router) handleGetDeployStages(w http.ResponseWriter, r *http.Request) 
 		end = *attempt.FinishedAt
 	}
 	resp := deployStagesResponse{DeployID: attempt.ID, Status: attempt.Status, Stages: stages, WallMS: end.Sub(attempt.StartedAt).Milliseconds()}
+	info := build.InfoForDriver("")
+	resp.Driver, resp.Capabilities = info.Name, info.Capabilities
 	for _, s := range stages {
 		resp.StagesMS += s.DurationMS
 	}
