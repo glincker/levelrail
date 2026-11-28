@@ -674,6 +674,10 @@
         "title": "Cleanup",
         "description": "Retention, previews and run history for stored data, plus disk and Docker cleanup."
       },
+      "addons": {
+        "title": "Add-ons",
+        "description": "Installed add-on packs, such as extra interface languages."
+      },
       "platform": {
         "title": "Platform",
         "description": "Status of HTTPS, ingress, addresses and DNS providers, with search across every platform setting."

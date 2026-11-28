@@ -484,6 +484,11 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: BroomGlassIcon,
       },
       {
+        id: 'addons',
+        to: '/settings/addons',
+        icon: PackageGlassIcon,
+      },
+      {
         id: 'infrastructure',
         to: '/settings/infrastructure',
         icon: FileCodeGlassIcon,

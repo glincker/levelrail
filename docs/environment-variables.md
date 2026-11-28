@@ -883,6 +883,13 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_SPOOL_MAX_AGE_SECONDS` | [`spool.max_age_seconds`](/runtime-settings#data-retention) | `0` |
 | `LEVELRAIL_SPOOL_QUOTA_BYTES` | [`spool.quota_bytes`](/runtime-settings#data-retention) | `0` |
 | `APP_VITALS_RETENTION_DAYS` | [`vitals.retention_days`](/runtime-settings#data-retention) | `30` |
+| `APP_ADDONS_AUTO_UPDATE_DATA_PACKS` | [`addons.auto_update_data_packs`](/runtime-settings#experimental) | `false` |
+| `APP_ADDONS_ENABLED` | [`addons.enabled`](/runtime-settings#experimental) | `false` |
+| `APP_ADDONS_INDEX_MAX_AGE_HOURS` | [`addons.index_max_age_hours`](/runtime-settings#experimental) | `336` |
+| `APP_ADDONS_INDEX_URL` | [`addons.index_url`](/runtime-settings#experimental) | empty |
+| `APP_ADDONS_KEEP_VERSIONS` | [`addons.keep_versions`](/runtime-settings#experimental) | `2` |
+| `APP_ADDONS_MAX_PACK_MB` | [`addons.max_pack_mb`](/runtime-settings#experimental) | `32` |
+| `APP_ADDONS_TRUSTED_ROOTS` | [`addons.trusted_roots`](/runtime-settings#experimental) | empty |
 | `APP_CLOUD_CONNECTIONS_ENABLED` | [`cloud.connections_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_CLUSTER_ADMIN` | [`k8s.allow_cluster_admin`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_PRIVATE_API` | [`k8s.allow_private_api`](/runtime-settings#experimental) | `false` |

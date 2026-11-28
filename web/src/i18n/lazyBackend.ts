@@ -1,4 +1,5 @@
 import type { BackendModule, ReadCallback } from 'i18next'
+import { fetchAddonNamespace } from './addons'
 
 type Loader = () => Promise<{
   load: (namespace: string) => Promise<{ default: object }>
@@ -21,7 +22,8 @@ export const LOADER_LANGUAGES = Object.keys(loaders)
 
 function importNamespace(language: string, namespace: string) {
   const loader = loaders[language]
-  if (!loader) return Promise.reject(new Error(`no loader for ${language}`))
+  // No bundled loader: try an installed add-on pack (never for en, so first paint is unaffected).
+  if (!loader) return fetchAddonNamespace(language, namespace)
   return loader().then((m) => m.load(namespace))
 }
 

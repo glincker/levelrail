@@ -194,7 +194,8 @@
       "action-mail-add": "Öffnet das Postfachformular auf der Mail-Seite.",
       "action-mail-backup": "Startet jetzt ein Backup Ihres Mailservers.",
       "action-mail-webmail": "Öffnet Webmail in einem neuen Tab.",
-      "action-mail-queue": "Öffnet die Warteschlange für ausgehende Mails."
+      "action-mail-queue": "Öffnet die Warteschlange für ausgehende Mails.",
+      "settings-addons": "Installierte Add-on-Pakete wie zusätzliche Sprachen."
     },
     "logs": "Logs",
     "deploys": "Deploys",

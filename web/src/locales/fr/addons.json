@@ -1,0 +1,18 @@
+{
+  "title": "Modules complémentaires",
+  "description": "Paquets installés sur ce serveur, comme des langues d'interface supplémentaires. Lecture seule pour l'instant.",
+  "tableLabel": "Modules complémentaires installés",
+  "unavailable": {
+    "title": "Les modules complémentaires ne sont pas disponibles",
+    "description": "Ils sont peut-être désactivés sur ce serveur, ou la liste n'a pas pu être chargée."
+  },
+  "empty": {
+    "title": "Aucun module complémentaire installé",
+    "description": "Les paquets de langue installés apparaissent ici et dans le sélecteur de langue."
+  },
+  "columns": {
+    "id": "Paquet",
+    "kind": "Type",
+    "version": "Version"
+  }
+}

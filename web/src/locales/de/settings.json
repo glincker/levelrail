@@ -257,6 +257,10 @@
       "cleanup": {
         "title": "Bereinigung"
       },
+      "addons": {
+        "title": "Add-ons",
+        "description": "Installierte Add-on-Pakete, etwa zusätzliche Oberflächensprachen."
+      },
       "platform": {
         "title": "Plattform"
       },

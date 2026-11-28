@@ -1223,6 +1223,18 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     settingsArea: 'advanced',
   },
   {
+    id: 'settings-addons',
+    path: '/settings/addons',
+    area: 'settings-advanced',
+    titleKey: 'settings:nav.items.addons.title',
+    icon: 'Package',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+    settingsArea: 'advanced',
+  },
+  {
     id: 'settings-infrastructure',
     path: '/settings/infrastructure',
     area: 'settings-advanced',

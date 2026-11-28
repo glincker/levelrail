@@ -156,6 +156,7 @@ export const NAMESPACES = [
   'buildMemory',
   'janitor',
   'cleanup',
+  'addons',
   'sso',
   'cdn',
   'models',

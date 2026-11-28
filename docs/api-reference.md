@@ -2685,6 +2685,13 @@ Routes that do not fit an existing group.
 | GET | /api/v1/builds/runners/elastic/preview | AbilityRoot | handleElasticRunnersPreview |
 | GET | /api/v1/builds/placement | AbilityRoot | handleGetBuildPlacement |
 | PUT | /api/v1/builds/placement | AbilityRoot | handleSetBuildPlacement |
+| GET | /api/v1/addons | AbilityRead | handleListAddons |
+| GET | /api/v1/addons/lang/{locale}/{ns} | AbilityRead | handleAddonLangFile |
+| GET | /api/v1/addons/index | AbilityRead | handleAddonsIndex |
+| POST | /api/v1/addons/refresh | AbilityRoot | handleAddonsRefresh |
+| POST | /api/v1/addons/install | AbilityRoot | handleAddonsInstall |
+| POST | /api/v1/addons/{id}/rollback | AbilityRoot | handleAddonsRollback |
+| DELETE | /api/v1/addons/{id} | AbilityRoot | handleAddonsRemove |
 | POST | /mcp | Public |  |
 
 ## See also

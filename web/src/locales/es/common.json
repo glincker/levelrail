@@ -1653,6 +1653,7 @@
     "browserDefault": "Predeterminado del navegador",
     "saveFailed": "No se pudo guardar tu idioma.",
     "menuTitle": "Idioma",
-    "useBrowser": "Usar el idioma del navegador"
+    "useBrowser": "Usar el idioma del navegador",
+    "addon": "complemento"
   }
 }

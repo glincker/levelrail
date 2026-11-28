@@ -1,0 +1,18 @@
+{
+  "title": "Add-ons",
+  "description": "Auf diesem Server installierte Pakete, etwa zusätzliche Oberflächensprachen. Vorerst nur lesbar.",
+  "tableLabel": "Installierte Add-ons",
+  "unavailable": {
+    "title": "Add-ons sind nicht verfügbar",
+    "description": "Sie sind auf diesem Server eventuell abgeschaltet, oder die Liste konnte nicht geladen werden."
+  },
+  "empty": {
+    "title": "Keine Add-ons installiert",
+    "description": "Installierte Sprachpakete erscheinen hier und in der Sprachauswahl."
+  },
+  "columns": {
+    "id": "Paket",
+    "kind": "Art",
+    "version": "Version"
+  }
+}
