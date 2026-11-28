@@ -323,7 +323,7 @@ type Controller struct {
 	dependsOnSince      map[string]dependencyWait // first pass a service waited on a dependency
 	volumeWrites        volumeWriteMemo           // last volume write check per container, see probeVolumeWrites
 	replicaIndexes      replicaIndexFilter        // zero value runs every replica, see WithReplicaIndexes
-	keptNames           []string                  // committed replicas on this node outside its plan, spared until the spread commits
+	keptIdx             []int                     // committed replica indexes on this node outside its plan, spared whatever the release until the spread commits
 	spreadTargets       []string                  // this pass's targets, for FinishSpread
 	spreadDesired       *store.DesiredService     // this pass's desired state, for FinishSpread
 	hookPending         bool                      // a deferred post-deploy hook waits for FinishSpread
@@ -697,7 +697,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return unknownResult(ReasonMaintenanceHold), nil
 	}
 
-	c.keptNames, c.spreadTargets, c.spreadDesired, c.hookPending = nil, nil, nil, false
+	c.keptIdx, c.spreadTargets, c.spreadDesired, c.hookPending = nil, nil, nil, false
 	if c.replicaIndexes.set && len(c.replicaIndexes.indexes) == 0 {
 		return c.cleanSpreadNode(ctx)
 	}
@@ -775,9 +775,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i)
 	})
 	c.spreadTargets, c.spreadDesired = targets, desired
-	for _, i := range c.replicaIndexes.keep {
-		c.keptNames = append(c.keptNames, replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i))
-	}
+	c.keptIdx = append(c.keptIdx, c.replicaIndexes.keep...)
 	if c.replicaIndexes.set && len(targets) == 0 {
 		// The plan shrank between the wrapper's read and ours: nothing to run, only retire.
 		if err := c.retireStale(ctx, nil, desired, false); err != nil {
@@ -2811,22 +2809,34 @@ func (c *Controller) staleContainers(ctx context.Context, keep []string) ([]dock
 
 // filterStale is staleContainers' pure filtering half.
 func (c *Controller) filterStale(all []docker.ContainerState, keep []string) []docker.ContainerState {
-	keepSet := make(map[string]bool, len(keep)+len(c.keptNames))
+	keepSet := make(map[string]bool, len(keep))
 	for _, name := range keep {
-		keepSet[name] = true
-	}
-	for _, name := range c.keptNames {
 		keepSet[name] = true
 	}
 
 	var stale []docker.ContainerState
 	for _, cs := range all {
-		if keepSet[cs.Name] || !ownsContainer(c.serviceName, cs.Name) || !c.ownsInstance(cs) {
+		if keepSet[cs.Name] || c.keptByIndex(cs.Name) || !ownsContainer(c.serviceName, cs.Name) || !c.ownsInstance(cs) {
 			continue
 		}
 		stale = append(stale, cs)
 	}
 	return stale
+}
+
+// keptByIndex reports whether name is a replica a spread still owes its old node until the commit,
+// whichever release produced it.
+func (c *Controller) keptByIndex(name string) bool {
+	if len(c.keptIdx) == 0 || !ownsContainer(c.serviceName, name) {
+		return false
+	}
+	idx := 0
+	if i := strings.LastIndex(name, "-r"); i > len(c.serviceName) {
+		if n, err := strconv.Atoi(name[i+2:]); err == nil {
+			idx = n
+		}
+	}
+	return slices.Contains(c.keptIdx, idx)
 }
 
 // ownsInstance reports whether cs was created by this same control-plane

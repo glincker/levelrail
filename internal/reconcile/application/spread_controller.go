@@ -43,6 +43,13 @@ type spreadFinisher interface {
 	FinishSpread(ctx context.Context) error
 }
 
+// hookDeferrer lets the wrapper carry a post-deploy hook across passes: a sub reports it owes one,
+// and a later pass that finally commits hands it back.
+type hookDeferrer interface {
+	HookPending() bool
+	OweHook()
+}
+
 // replicaKeeper lets a sub spare replicas that the committed placement still puts on its node.
 type replicaKeeper interface{ KeepReplicas(indexes []int) }
 
@@ -53,6 +60,7 @@ type SpreadController struct {
 
 	mu        sync.Mutex
 	lastNodes []string
+	hookOwed  bool // a pass deployed but a node failed, so the hook still waits for the commit
 }
 
 // NewSpreadController builds the wrapper for serviceName.
@@ -142,10 +150,16 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 			errs = append(errs, rerr)
 		}
 	}
+	for _, sub := range subs {
+		if d, ok := sub.(hookDeferrer); ok && d.HookPending() {
+			s.setHookOwed(true)
+		}
+	}
 	agg := aggregateSpread(results)
 	if !isReady(agg) {
 		return agg, errors.Join(errs...)
 	}
+	owed := s.setHookOwed(false)
 
 	// New nodes are proven, so ingress may now route to them and the old ones can drain.
 	if want := committedNodes(svc, plan); !slices.Equal(want, svc.ReplicaNodes) && s.deps.Commit != nil {
@@ -154,6 +168,9 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		}
 	}
 	for _, sub := range subs {
+		if d, ok := sub.(hookDeferrer); ok && owed {
+			d.OweHook()
+		}
 		if f, ok := sub.(spreadFinisher); ok {
 			if ferr := f.FinishSpread(ctx); ferr != nil {
 				errs = append(errs, ferr)
@@ -194,6 +211,15 @@ func (s *SpreadController) Teardown(ctx context.Context) error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+// setHookOwed stores v and returns the previous value.
+func (s *SpreadController) setHookOwed(v bool) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	prev := s.hookOwed
+	s.hookOwed = v
+	return prev
 }
 
 func (s *SpreadController) remember(groups []spreadGroup, stale []string) {
@@ -241,13 +267,12 @@ func groupByNode(plan []string) []spreadGroup {
 
 // committedPlacement is the node of each replica the store says is live now.
 func committedPlacement(svc *store.DesiredService, replicas int) []string {
-	if len(svc.ReplicaNodes) == replicas {
-		return svc.ReplicaNodes
-	}
 	out := make([]string, replicas)
 	for i := range out {
 		out[i] = svc.NodeID
 	}
+	// A changed replica count still leaves the committed replicas on their recorded nodes.
+	copy(out, svc.ReplicaNodes)
 	return out
 }
 

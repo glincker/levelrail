@@ -47,17 +47,23 @@ func TestSpreadBootLeftoverSpreadGetsWrapper(t *testing.T) {
 }
 
 func TestSpreadBootActiveNodesResetEachPass(t *testing.T) {
-	a := &activeNodes{}
-	a.reset([]string{"n1", "n2"})
-	if !a.has("n1") {
-		t.Fatal("n1 should be active in the first pass")
+	deps := spreadBootDeps(t)
+	svc := store.DesiredService{Name: "web", Image: "img:1", Port: 80, Replicas: 2}
+	plan := func(context.Context, *store.DesiredService) ([]string, string) { return nil, "" }
+	sd := spreadDepsFor(context.Background(), deps, svc, nil, nil, plan)
+	if sd.Begin == nil {
+		t.Fatal("spreadControllerFor must wire Begin so each pass resets the active nodes")
 	}
-	a.reset([]string{"n2"})
-	if a.has("n1") {
-		t.Error("n1 stayed active after the plan dropped it, its cleanup would never run")
+	sd.Begin([]string{"", "n2"})
+	if _, ok := sd.Build("", []int{}, nil).(noopSub); !ok {
+		t.Fatal("a cleanup of the home node must be skipped while it serves a live replica")
 	}
-	a.reset(nil)
-	if a.has("n2") {
+	sd.Begin([]string{"n2"})
+	if _, ok := sd.Build("", []int{}, nil).(noopSub); ok {
+		t.Error("the home node stayed active after the plan dropped it, its cleanup would never run")
+	}
+	sd.Begin(nil)
+	if _, ok := sd.Build("", []int{}, nil).(noopSub); ok {
 		t.Error("teardown reset must leave no node active")
 	}
 }

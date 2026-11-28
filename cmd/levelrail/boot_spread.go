@@ -134,6 +134,16 @@ func (c cleanupSub) Teardown(ctx context.Context) error { return c.inner.Teardow
 
 // spreadControllerFor builds the wrapper for one spread service, one sub controller per node.
 func spreadControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, appOpts []application.Option, snap *application.PassSnapshot, plan spreadPlanner) reconcile.Controller {
+	sd := spreadDepsFor(ctx, deps, svc, appOpts, snap, plan)
+	ctl := reconcile.Controller(application.NewSpreadController(svc.Name, sd))
+	if svc.NodeID != "" {
+		ctl = application.WithPendingAttemptResolution(ctl, svc.Name, deps.db)
+	}
+	return ctl
+}
+
+// spreadDepsFor wires the wrapper's store, planner and per-node builder.
+func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, appOpts []application.Option, snap *application.PassSnapshot, plan spreadPlanner) application.SpreadDeps {
 	active := &activeNodes{}
 	sd := application.SpreadDeps{
 		Store: deps.db,
@@ -187,11 +197,7 @@ func spreadControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.
 	if deps.telemetryDB != nil {
 		sd.Recorder = deps.telemetryDB
 	}
-	ctl := reconcile.Controller(application.NewSpreadController(svc.Name, sd))
-	if svc.NodeID != "" {
-		ctl = application.WithPendingAttemptResolution(ctl, svc.Name, deps.db)
-	}
-	return ctl
+	return sd
 }
 
 // spreadPrefetch maps each node to the replica containers it should already hold.

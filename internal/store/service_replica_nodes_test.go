@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"testing"
 )
@@ -71,7 +72,23 @@ func TestUpdateServiceNodeClearsReplicaNodes(t *testing.T) {
 
 func TestUpdateReplicaNodesMissingServiceLeavesNoFenceBump(t *testing.T) {
 	db := openTestDB(t)
-	if err := db.UpdateServiceReplicaNodes(context.Background(), "ghost", []string{"n1"}); err == nil {
-		t.Fatal("want ErrServiceNotFound for a missing service")
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := db.ServiceFenceToken(ctx, "web")
+	var epoch int64
+	if err := db.QueryRowContext(ctx, `SELECT COALESCE(MAX(value), 0) FROM fence_epoch`).Scan(&epoch); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceReplicaNodes(ctx, "ghost", []string{"n1"}); !errors.Is(err, ErrServiceNotFound) {
+		t.Fatalf("err = %v, want ErrServiceNotFound", err)
+	}
+	var after int64
+	if err := db.QueryRowContext(ctx, `SELECT COALESCE(MAX(value), 0) FROM fence_epoch`).Scan(&after); err != nil {
+		t.Fatal(err)
+	}
+	if token, _ := db.ServiceFenceToken(ctx, "web"); token != before || after != epoch {
+		t.Fatalf("fence changed: token %d to %d, epoch %d to %d", before, token, epoch, after)
 	}
 }

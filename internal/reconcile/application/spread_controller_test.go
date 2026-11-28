@@ -225,7 +225,7 @@ func TestSpreadTeardownResetsActiveNodes(t *testing.T) {
 	if err := c.Teardown(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if len(events) == 0 || events[0] != "begin" || events[1] != "reset" {
+	if len(events) < 2 || events[0] != "begin" || events[1] != "reset" {
 		t.Fatalf("events = %v, want Begin(nil) before any teardown build", events)
 	}
 }
@@ -242,11 +242,43 @@ func TestSpreadPostDeployHookWaitsForEveryNode(t *testing.T) {
 	if n := len(h.rts[""].execCalls); n != 0 {
 		t.Fatalf("hook ran %d times before B was proven", n)
 	}
-	ok := newSpreadHarness(svc, []string{"", "B"})
-	if _, err := ok.controller().Reconcile(context.Background()); err != nil {
+	h.rts["B"].createErr = nil
+	if _, err := c.Reconcile(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if n := len(ok.rts[""].execCalls); n != 1 || len(ok.commits) == 0 {
-		t.Errorf("hook ran %d times, commits %v, want one run after the commit", n, ok.commits)
+	if n := len(h.rts[""].execCalls); n != 1 || len(h.commits) == 0 {
+		t.Errorf("hook ran %d times, commits %v, want one run after the commit", n, h.commits)
+	}
+}
+
+func TestSpreadKeepsOldReleaseReplicasWhenReleaseChangesMidRespread(t *testing.T) {
+	svc := spreadSvc(3)
+	svc.ReplicaNodes = []string{"", "", ""}
+	h := newSpreadHarness(svc, []string{"", "B", "C"})
+	h.rts[""] = newFakeRuntime(0)
+	for i := range 3 {
+		h.rts[""].seed(replicaContainerName("web", "img:v0", "", i), true)
+	}
+	h.rts["B"] = newFakeRuntime(0)
+	h.rts["B"].createErr = errBoom
+	_, _ = h.controller().Reconcile(context.Background())
+	for _, i := range []int{1, 2} {
+		if !slices.Contains(h.rts[""].names(), replicaContainerName("web", "img:v0", "", i)) {
+			t.Errorf("home lost old release replica %d before the commit: %v", i, h.rts[""].names())
+		}
+	}
+}
+
+func TestSpreadScaleAndReshuffleKeepsRealHolderReplica(t *testing.T) {
+	svc := spreadSvc(3)
+	svc.ReplicaNodes = []string{"", "B"}
+	h := newSpreadHarness(svc, []string{"", "C", "B"})
+	h.rts["B"] = newFakeRuntime(0)
+	h.rts["B"].seed(replicaContainerName("web", "img:v1", "", 1), true)
+	h.rts["C"] = newFakeRuntime(0)
+	h.rts["C"].createErr = errBoom
+	_, _ = h.controller().Reconcile(context.Background())
+	if !slices.Contains(h.rts["B"].names(), replicaContainerName("web", "img:v1", "", 1)) {
+		t.Fatalf("B retired replica 1 before C was ready: %v", h.rts["B"].names())
 	}
 }

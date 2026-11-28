@@ -31,6 +31,12 @@ func (c *Controller) KeepReplicas(indexes []int) {
 	c.replicaIndexes.keep = append([]int(nil), indexes...)
 }
 
+// HookPending reports a post-deploy hook this pass deferred until the spread commits.
+func (c *Controller) HookPending() bool { return c.hookPending }
+
+// OweHook re-arms the deferred hook when an earlier pass deployed but could not commit.
+func (c *Controller) OweHook() { c.hookPending = true }
+
 // FinishSpread runs after the spread commit: it drops the replicas KeepReplicas spared and
 // runs the post-deploy hook that finishReconcile deferred.
 func (c *Controller) FinishSpread(ctx context.Context) error {
@@ -38,8 +44,8 @@ func (c *Controller) FinishSpread(ctx context.Context) error {
 		return nil
 	}
 	var errs []error
-	if len(c.keptNames) > 0 {
-		c.keptNames = nil
+	if len(c.keptIdx) > 0 {
+		c.keptIdx = nil
 		if err := c.retireStale(ctx, c.spreadTargets, c.spreadDesired, false); err != nil {
 			errs = append(errs, fmt.Errorf("application/%s: trim moved replicas: %w", c.serviceName, err))
 		}
