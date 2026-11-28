@@ -1,4 +1,4 @@
-// Package deploylog is the glue between internal/build.ProgressEvent (the
+// Package deploylog is the glue between internal/buildevent.ProgressEvent (the
 // progress callback all three real deploy-attempt trigger paths already
 // thread through internal/deploy.Pipeline.Deploy) and two real
 // consumers: a persisted, replayable row in telemetry.db
@@ -24,7 +24,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/buildevent"
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -115,7 +115,7 @@ type attemptState struct {
 	phases map[string]*phaseRec // static phases, apart from steps
 }
 
-// Recorder turns one attempt's build.ProgressEvent stream into both a
+// Recorder turns one attempt's buildevent.ProgressEvent stream into both a
 // persisted log and a live fan-out. See the package doc comment for why
 // exactly one Recorder must be shared across every trigger path in a
 // running control plane.
@@ -188,8 +188,8 @@ func (r *Recorder) Start(attemptID string) {
 // solve-status relay and the docker-image-load phase run concurrently,
 // see build.go's own errgroup wiring), so every access to attemptID's
 // state here is under Recorder's single mutex.
-func (r *Recorder) Progress(attemptID string) func(build.ProgressEvent) {
-	return func(ev build.ProgressEvent) {
+func (r *Recorder) Progress(attemptID string) func(buildevent.ProgressEvent) {
+	return func(ev buildevent.ProgressEvent) {
 		// Mask before the line is kept or fanned out: live viewers and replay read this copy, not the store's.
 		ev.Log = secretmask.Mask(untrusted.RedactTokens(ev.Log))
 		r.mu.Lock()
@@ -197,7 +197,7 @@ func (r *Recorder) Progress(attemptID string) func(build.ProgressEvent) {
 		r.mu.Unlock()
 		stage := tracker.Observe(context.Background(), deploytrace.StageObs{
 			Step: ev.Step, Cached: ev.Cached, Completed: ev.Completed, Error: ev.Error, Log: ev.Log,
-			Stage: ev.Stage, CacheUnknown: ev.CacheState == build.CacheStateUnknown,
+			Stage: ev.Stage, CacheUnknown: ev.CacheState == buildevent.CacheStateUnknown,
 		})
 		r.noteStaticPhase(attemptID, ev)
 		if ev.Log == "" {

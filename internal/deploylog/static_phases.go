@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/buildevent"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -55,7 +55,7 @@ type phaseRec struct {
 
 // noteStaticPhase records a phase transition from a static pipeline progress
 // event. Only a status change is stored, not each progress line.
-func (r *Recorder) noteStaticPhase(attemptID string, ev build.ProgressEvent) {
+func (r *Recorder) noteStaticPhase(attemptID string, ev buildevent.ProgressEvent) {
 	phase, ok := staticStepPhase[ev.Step]
 	if !ok {
 		return
