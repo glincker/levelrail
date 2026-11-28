@@ -56,10 +56,10 @@ func (f *stackApps) ListServicesByApp(context.Context, string) ([]store.DesiredS
 	return out, nil
 }
 
-func stackSleepRows(since time.Time, sleeping bool) *fakeSleep {
+func stackSleepRows(since time.Time) *fakeSleep {
 	r := map[string]*store.AppSleep{}
 	for _, n := range []string{"shop-web", "shop-api", "shop-db"} {
-		r[n] = &store.AppSleep{ServiceName: n, IdleMinutes: 30, Since: since, Sleeping: sleeping}
+		r[n] = &store.AppSleep{ServiceName: n, IdleMinutes: 30, Since: since, Sleeping: false}
 	}
 	return &fakeSleep{rows: r}
 }
@@ -68,7 +68,7 @@ func TestStackSleepsAndWakesInOrder(t *testing.T) {
 	stackOn(t)
 	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
 	old := now.Add(-2 * time.Hour)
-	apps, sleep := newStackApps(), stackSleepRows(old, false)
+	apps, sleep := newStackApps(), stackSleepRows(old)
 	s := &Scheduler{Sleep: sleep, Apps: apps, Traffic: fakeTraffic{}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }, ObservedFrom: old}
 	if err := s.Tick(context.Background()); err != nil {
 		t.Fatal(err)
@@ -98,7 +98,7 @@ func TestStackTrafficOnOneServiceKeepsAllAwake(t *testing.T) {
 	stackOn(t)
 	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
 	old := now.Add(-2 * time.Hour)
-	apps, sleep := newStackApps(), stackSleepRows(old, false)
+	apps, sleep := newStackApps(), stackSleepRows(old)
 	s := &Scheduler{Sleep: sleep, Apps: apps, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }, ObservedFrom: old,
 		Traffic: fakeTraffic{last: map[string]time.Time{"service:shop-api": now.Add(-time.Minute)}}}
 	if err := s.Tick(context.Background()); err != nil {
@@ -112,7 +112,7 @@ func TestStackTrafficOnOneServiceKeepsAllAwake(t *testing.T) {
 func TestStackOffKeepsPerServiceSleep(t *testing.T) {
 	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
 	old := now.Add(-2 * time.Hour)
-	apps, sleep := newStackApps(), stackSleepRows(old, false)
+	apps, sleep := newStackApps(), stackSleepRows(old)
 	s := &Scheduler{Sleep: sleep, Apps: apps, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }, ObservedFrom: old,
 		Traffic: fakeTraffic{last: map[string]time.Time{"service:shop-api": now.Add(-time.Minute)}}}
 	if err := s.Tick(context.Background()); err != nil {
@@ -133,7 +133,7 @@ func TestStackSnapshotNamesTheMemberKeepingItAwake(t *testing.T) {
 	stackOn(t)
 	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
 	old := now.Add(-2 * time.Hour)
-	apps, sleep := newStackApps(), stackSleepRows(old, false)
+	apps, sleep := newStackApps(), stackSleepRows(old)
 	s := &Scheduler{Sleep: sleep, Apps: apps, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }, ObservedFrom: old,
 		Traffic: fakeTraffic{last: map[string]time.Time{"service:shop-api": now.Add(-time.Minute)}}}
 	if err := s.Tick(context.Background()); err != nil {

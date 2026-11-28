@@ -153,6 +153,7 @@ var tcpOnlyTemplates = map[string]bool{
 	"chroma":         true, // no curl/wget in the image, GET heartbeat via raw /dev/tcp
 	"supertokens":    true, // no curl/wget in the image, GET /hello via raw /dev/tcp is the documented check
 	"nodebb":         true, // no curl/wget in the image, a raw /dev/tcp connect is the documented check
+	"mumble":         true, // voice server speaks only its own protocol, a raw /dev/tcp connect is the only check
 }
 
 // testCapGrants gives a template the grants its manifest declares, as an install would.

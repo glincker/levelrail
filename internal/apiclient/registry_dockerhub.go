@@ -2,7 +2,6 @@ package apiclient
 
 import (
 	"context"
-	"net/http"
 	"time"
 )
 
@@ -52,9 +51,7 @@ func (c *Client) GetDockerHubStatus(ctx context.Context, id string, refresh bool
 	if refresh {
 		path += "?refresh=true"
 	}
-	var out DockerHubStatusResource
-	err := c.do(ctx, http.MethodGet, path, nil, &out)
-	return out, err
+	return getJSON[DockerHubStatusResource](ctx, c, path)
 }
 
 // GetDockerHubLimits calls GET /api/v1/registry-credentials/{id}/limits.
@@ -63,7 +60,5 @@ func (c *Client) GetDockerHubLimits(ctx context.Context, id string, refresh bool
 	if refresh {
 		path += "?refresh=true"
 	}
-	var out DockerHubLimitsResource
-	err := c.do(ctx, http.MethodGet, path, nil, &out)
-	return out, err
+	return getJSON[DockerHubLimitsResource](ctx, c, path)
 }
