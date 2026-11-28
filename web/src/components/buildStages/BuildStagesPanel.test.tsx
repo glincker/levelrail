@@ -155,7 +155,10 @@ describe('BuildStagesPanel', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
   })
 
-  function stubBody(extra: Record<string, unknown>, stages = body.stages) {
+  function stubBody(
+    extra: Record<string, unknown>,
+    stages: Record<string, unknown>[] = body.stages,
+  ) {
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
