@@ -2,6 +2,7 @@ package build
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -109,6 +110,19 @@ func NewRouter(local *Client, nodes NodeSource, remote NodeBuilder, opts ...Rout
 	r.load = func(ctx context.Context, tar io.Reader, tag string, progress func(ProgressEvent)) error {
 		return loadImage(ctx, local.docker, tar, tag, progress)
 	}
+	for _, opt := range opts {
+		opt(r)
+	}
+	return r
+}
+
+// ErrNoImageLoader is returned when a remote build's image tar has nowhere to load.
+var ErrNoImageLoader = errors.New("build: this control plane has no docker daemon to load a built image tar into, use registry transfer")
+
+// NewDriverRouter builds a Router over a non-BuildKit local driver; an image tar sent back by a remote node is refused with ErrNoImageLoader.
+func NewDriverRouter(local Driver, nodes NodeSource, remote NodeBuilder, opts ...RouterOption) *Router {
+	r := &Router{local: local, nodes: nodes, remote: remote, logger: slog.Default()}
+	r.load = func(context.Context, io.Reader, string, func(ProgressEvent)) error { return ErrNoImageLoader }
 	for _, opt := range opts {
 		opt(r)
 	}

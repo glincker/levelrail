@@ -114,7 +114,7 @@ func (d *Driver) Build(ctx context.Context, req build.Request, progress func(bui
 			}
 		}
 	}
-	tmp, err := os.MkdirTemp("", "levelrail-buildah-")
+	tmp, err := os.MkdirTemp("", "buildah-build-")
 	if err != nil {
 		return nil, fmt.Errorf("buildah: private temp dir: %w", err)
 	}

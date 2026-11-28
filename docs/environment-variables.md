@@ -326,6 +326,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUILD_CACHE_RECLAIM_TIMEOUT` | [`build.cache_reclaim_timeout`](/runtime-settings#deploys) | `2m` |
 | `APP_BUILD_CONTROL_PLANE_POLICY` | [`build.control_plane_policy`](/runtime-settings#deploys) | `last_resort` |
 | `APP_BUILD_CPU_PERCENT` | [`build.cpu_percent`](/runtime-settings#deploys) | `75` |
+| `APP_BUILD_DRIVER` | [`build.driver`](/runtime-settings#deploys) | `buildkit` |
 | `APP_BUILD_FAIR_SHARE` | [`build.fair_share`](/runtime-settings#deploys) | `true` |
 | `APP_BUILD_MAX_PARALLEL` | [`build.max_parallel`](/runtime-settings#deploys) | `0` |
 | `APP_BUILD_MEMORY_PERCENT` | [`build.memory_percent`](/runtime-settings#deploys) | `60` |
