@@ -41,3 +41,37 @@ func TestUpdateReplicaNodesBumpsFenceOnMove(t *testing.T) {
 		t.Fatalf("ReplicaNodes = %v, want none", got.ReplicaNodes)
 	}
 }
+
+func TestUpdateServiceNodeClearsReplicaNodes(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:1", Port: 80, Replicas: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceNode(ctx, "web", "n1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceReplicaNodes(ctx, "web", []string{"n1", "n2"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceNode(ctx, "web", "n1"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := db.GetDesiredService(ctx, "web"); len(got.ReplicaNodes) != 2 {
+		t.Fatalf("ReplicaNodes = %v after a no-op move, want kept", got.ReplicaNodes)
+	}
+	if err := db.UpdateServiceNode(ctx, "web", "n3"); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := db.GetDesiredService(ctx, "web")
+	if got.NodeID != "n3" || len(got.ReplicaNodes) != 0 {
+		t.Fatalf("node %q replicas %v, want n3 and none", got.NodeID, got.ReplicaNodes)
+	}
+}
+
+func TestUpdateReplicaNodesMissingServiceLeavesNoFenceBump(t *testing.T) {
+	db := openTestDB(t)
+	if err := db.UpdateServiceReplicaNodes(context.Background(), "ghost", []string{"n1"}); err == nil {
+		t.Fatal("want ErrServiceNotFound for a missing service")
+	}
+}
