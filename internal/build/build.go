@@ -13,6 +13,7 @@ import (
 	"github.com/opencontainers/go-digest"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/glincker/levelrail/internal/buildevent"
 	"github.com/glincker/levelrail/internal/secretmask"
 )
 
@@ -38,56 +39,15 @@ type Result struct {
 	Attestations Attestations
 }
 
-// ProgressEvent is one structured build progress update, deliberately
-// decoupled from BuildKit's own SolveStatus wire type so callers, a
-// future SSE handler in particular (the build design's build log
-// streaming requirement), don't need to import moby/buildkit/client
-// just to format a build log line for a browser.
-type ProgressEvent struct {
-	// Step is the build step's name, e.g. "[2/4] RUN go build".
-	Step string
-	// Cached is true when this step was skipped because BuildKit's cache
-	// (see WithCacheDir) already had the result.
-	Cached bool
-	// Completed is true once Step finished, successfully or not.
-	Completed bool
-	// Error is non-empty when Step failed.
-	Error string
-	// Log is a raw output line from the step (stdout/stderr from the
-	// build), empty for step-lifecycle events.
-	Log string
-	// Stream is "stdout" or "stderr" when Log is non-empty, and empty
-	// for a step-lifecycle event (Log == ""), since those never came
-	// from either stream. Added for internal/deploylog.Recorder, so a
-	// persisted/live-streamed build log line can carry the same
-	// stdout/stderr distinction web/src/hooks/useDeployLogStream.ts's
-	// contract already expects (its own doc comment: "distinguishing
-	// stdout/stderr is useful for highlighting failed build steps").
-	// Populated from BuildKit's own VertexLog.Stream (see
-	// relayProgress), 1/2 being BuildKit's stdout/stderr convention; the
-	// docker-image-load phase (loadImage) has no equivalent stream
-	// signal from the Engine API, so it always reports "stdout".
-	Stream string
-	// CacheWarning is set when the remote build cache was skipped or failed and
-	// the build carried on without it. Log carries the same text.
-	CacheWarning string
-	// Stage is an optional stable stage id (source, detect, install, build,
-	// export, push) set by a driver that knows it; empty falls back to
-	// classifying Step by name.
-	Stage string
-	// StageLabel is an optional human label for Stage.
-	StageLabel string
-	// CacheState is an optional per-step cache verdict (CacheState* values);
-	// empty means derive it from Cached, "unknown" means the driver cannot tell.
-	CacheState string
-}
+// ProgressEvent is one structured build progress update, aliased from the leaf package so readers need not link BuildKit.
+type ProgressEvent = buildevent.ProgressEvent
 
 // Cache states a driver may report on a ProgressEvent.
 const (
-	CacheStateUnknown = "unknown"
-	CacheStateHit     = "hit"
-	CacheStateMiss    = "miss"
-	CacheStatePartial = "partial"
+	CacheStateUnknown = buildevent.CacheStateUnknown
+	CacheStateHit     = buildevent.CacheStateHit
+	CacheStateMiss    = buildevent.CacheStateMiss
+	CacheStatePartial = buildevent.CacheStatePartial
 )
 
 // SlogProgress adapts a *slog.Logger into a progress func, for callers
