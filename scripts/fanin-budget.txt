@@ -7,6 +7,7 @@ internal/bindmount 203
 internal/build 50
 internal/build/buildkitd 51
 internal/build/cachebudget 52
+internal/build/driverpb 56
 internal/canarypolicy 201
 internal/catalog 21
 internal/changes 25
