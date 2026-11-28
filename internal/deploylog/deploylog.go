@@ -197,7 +197,7 @@ func (r *Recorder) Progress(attemptID string) func(build.ProgressEvent) {
 		r.mu.Unlock()
 		stage := tracker.Observe(context.Background(), deploytrace.StageObs{
 			Step: ev.Step, Cached: ev.Cached, Completed: ev.Completed, Error: ev.Error, Log: ev.Log,
-			Stage: ev.Stage,
+			Stage: ev.Stage, CacheUnknown: ev.CacheState == build.CacheStateUnknown,
 		})
 		r.noteStaticPhase(attemptID, ev)
 		if ev.Log == "" {

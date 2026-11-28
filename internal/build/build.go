@@ -77,7 +77,18 @@ type ProgressEvent struct {
 	Stage string
 	// StageLabel is an optional human label for Stage.
 	StageLabel string
+	// CacheState is an optional per-step cache verdict (CacheState* values);
+	// empty means derive it from Cached, "unknown" means the driver cannot tell.
+	CacheState string
 }
+
+// Cache states a driver may report on a ProgressEvent.
+const (
+	CacheStateUnknown = "unknown"
+	CacheStateHit     = "hit"
+	CacheStateMiss    = "miss"
+	CacheStatePartial = "partial"
+)
 
 // SlogProgress adapts a *slog.Logger into a progress func, for callers
 // that just want build progress logged rather than consumed some other
