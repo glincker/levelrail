@@ -44,6 +44,10 @@ type rollupAcc struct {
 	refs     map[string]int
 	pages    map[string]int
 	classes  [trafficclass.Count]int
+	// monitors, views and sessions are kept apart from classes so stored windows split probes from bots.
+	monitors int
+	views    int
+	sessions int
 }
 
 // seenKey has no route key: one visitor on two routes of the same domain is one visitor.
@@ -62,13 +66,15 @@ type historyCfg struct {
 // visitorHistory holds the hour accumulators between flushes. Only counts and
 // hashed visitor sets live here; no address is kept.
 type visitorHistory struct {
-	cfg    atomic.Pointer[historyCfg]
-	on     atomic.Bool
-	epoch  int64
-	mu     sync.Mutex
-	acc    map[rollupKey]*rollupAcc
-	seen   map[seenKey]map[string]struct{}
-	purged bool
+	cfg   atomic.Pointer[historyCfg]
+	on    atomic.Bool
+	epoch int64
+	mu    sync.Mutex
+	acc   map[rollupKey]*rollupAcc
+	seen  map[seenKey]map[string]struct{}
+	// lastView is the last human page view per visitor hash, to start a new session after the timeout.
+	lastView map[string]time.Time
+	purged   bool
 }
 
 // SetVisitorHistory turns on hourly rollups persisted to st. owner maps a route key to its
@@ -120,6 +126,9 @@ func (l *AccessLog) trackRollup(key string, rec AccessRecord) {
 	if h.acc == nil {
 		h.acc, h.seen = map[rollupKey]*rollupAcc{}, map[seenKey]map[string]struct{}{}
 	}
+	if h.lastView == nil {
+		h.lastView = map[string]time.Time{}
+	}
 	a := h.acc[rk]
 	if a == nil {
 		a = &rollupAcc{paths: map[string]int{}, refs: map[string]int{}, pages: map[string]int{}}
@@ -130,13 +139,13 @@ func (l *AccessLog) trackRollup(key string, rec AccessRecord) {
 		a.status[c-2]++
 	}
 	bump(a.paths, rec.Path, limit)
-	// The stored class columns predate the monitor class, so probes are kept under bot.
-	class := rec.Class
-	if class == trafficclass.Monitor {
-		class = trafficclass.Bot
+	if rec.Class == trafficclass.Monitor {
+		a.monitors++
+	} else if int(rec.Class) < trafficclass.Count {
+		a.classes[rec.Class]++
 	}
-	if int(class) < trafficclass.Count {
-		a.classes[class]++
+	if isHumanView(rec.Class, rec.Method, rec.Status) {
+		a.views++
 	}
 	if page != "" {
 		bumpOrOther(a.pages, page, pageLabelsMax())
@@ -146,6 +155,12 @@ func (l *AccessLog) trackRollup(key string, rec AccessRecord) {
 	}
 	if hash == "" {
 		return
+	}
+	if last, ok := h.lastView[hash]; !ok || rec.Time.Sub(last) >= l.sessionTimeout() {
+		a.sessions++
+	}
+	if rec.Time.After(h.lastView[hash]) {
+		h.lastView[hash] = rec.Time
 	}
 	sk := seenKey{domain: host, period: periodIndex(rec.Time, period)}
 	set := h.seen[sk]
@@ -211,6 +226,7 @@ func (l *AccessLog) FlushVisitorHistory(ctx context.Context) error {
 				Requests: a.requests, Status: a.status, Visitors: a.visitors,
 				TopPaths: toRollupCounts(topCounts(a.paths, n)), TopRefs: toRollupCounts(topCounts(a.refs, n)),
 				TopPages: toRollupCounts(topCounts(a.pages, n)), Classes: a.classes,
+				Monitors: a.monitors, Views: a.views, Sessions: a.sessions,
 			})
 		}
 	}
@@ -219,6 +235,12 @@ func (l *AccessLog) FlushVisitorHistory(ctx context.Context) error {
 		return err
 	}
 	h.mu.Lock()
+	timeout := l.sessionTimeout()
+	for hash, at := range h.lastView {
+		if now.Sub(at) >= timeout {
+			delete(h.lastView, hash)
+		}
+	}
 	for rk := range h.acc {
 		if rk.hour < curHour {
 			delete(h.acc, rk)
@@ -255,6 +277,9 @@ func mergeSameApp(rows []store.VisitorRollup) []store.VisitorRollup {
 		o := &out[i]
 		o.Requests += r.Requests
 		o.Visitors += r.Visitors
+		o.Monitors += r.Monitors
+		o.Views += r.Views
+		o.Sessions += r.Sessions
 		for j := range o.Status {
 			o.Status[j] += r.Status[j]
 		}
@@ -291,7 +316,7 @@ func toRollupCounts(in []CountedItem) []store.RollupCount {
 func (l *AccessLog) dropHistory(ctx context.Context, cfg *historyCfg) error {
 	h := &l.hist
 	h.mu.Lock()
-	h.acc, h.seen = nil, nil
+	h.acc, h.seen, h.lastView = nil, nil, nil
 	done := h.purged
 	h.purged = true
 	h.mu.Unlock()
@@ -417,6 +442,8 @@ func mergeRollups(live VisitorSummary, rows []store.VisitorRollup, epoch int64, 
 		for i, n := range r.Classes {
 			live.Classes.add(trafficclass.Class(i), n)
 		}
+		live.Classes.Monitor += r.Monitors
+		live.Sessions += r.Sessions
 		for _, c := range r.TopPages {
 			pages[c.Label] += c.Count
 		}
@@ -436,6 +463,7 @@ func mergeRollups(live VisitorSummary, rows []store.VisitorRollup, epoch int64, 
 			idx := min(max(int(r.HourStart.Sub(since)/step), 0), visitorSeriesBuckets-1)
 			live.Series[idx].Requests += r.Requests
 			live.Series[idx].Visitors += r.Visitors
+			live.Series[idx].Pages += r.Views
 		}
 		if live.OldestKept.IsZero() || r.HourStart.Before(live.OldestKept) {
 			live.OldestKept = r.HourStart

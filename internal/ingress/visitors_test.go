@@ -98,3 +98,37 @@ func TestMergeRollupsPeaksVisitorsPerPeriod(t *testing.T) {
 		t.Fatalf("requests = %d, want 15", got.Requests)
 	}
 }
+
+func TestSessionsSplitOnTimeoutAndSeriesCountsHumanPages(t *testing.T) {
+	l := NewAccessLog(100)
+	l.SetVisitorSessionSource(func() time.Duration { return 30 * time.Minute })
+	now := time.Now()
+	add := func(class trafficclass.Class, ago time.Duration) {
+		l.Record("k", AccessRecord{Time: now.Add(-ago), Host: "a.test", Method: "GET", Path: "/", Status: 200, Class: class, Client: netip.MustParseAddr("10.0.0.1")})
+	}
+	add(trafficclass.Page, 50*time.Minute)
+	add(trafficclass.Page, 45*time.Minute)
+	add(trafficclass.Page, 5*time.Minute)
+	add(trafficclass.Bot, 4*time.Minute)
+	sum := l.Summarize([]string{"k"}, VisitorSummaryOptions{Since: now.Add(-time.Hour), Until: now})
+	pages := 0
+	for _, b := range sum.Series {
+		pages += b.Pages
+	}
+	if sum.Sessions != 2 || pages != 3 {
+		t.Fatalf("sessions %d pages %d, want 2 and 3", sum.Sessions, pages)
+	}
+}
+
+func TestRollupKeepsMonitorsViewsAndSessions(t *testing.T) {
+	l := NewAccessLog(100)
+	l.SetVisitorSessionSource(func() time.Duration { return 30 * time.Minute })
+	now := time.Now()
+	for i, class := range []trafficclass.Class{trafficclass.Page, trafficclass.Page, trafficclass.Monitor, trafficclass.Bot} {
+		l.trackRollup("k", AccessRecord{Time: now.Add(time.Duration(i) * time.Second), Host: "a.test", Method: "GET", Path: "/", Status: 200, Class: class, Client: netip.MustParseAddr("10.0.0.1")})
+	}
+	a := l.hist.acc[rollupKey{key: "k", domain: "a.test", hour: now.Unix() / 3600}]
+	if a == nil || a.monitors != 1 || a.views != 2 || a.sessions != 1 || a.classes[trafficclass.Bot] != 1 {
+		t.Fatalf("acc = %+v", a)
+	}
+}

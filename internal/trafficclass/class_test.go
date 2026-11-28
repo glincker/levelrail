@@ -186,3 +186,15 @@ func TestMonitorsGetTheirOwnClass(t *testing.T) {
 		t.Errorf("crawler class = %s, want bot", got)
 	}
 }
+
+func TestExtraBotPatternsFromSource(t *testing.T) {
+	t.Setenv("APP_VISITOR_BOT_PATTERNS_REFRESH", "1ns")
+	SetExtraBotSource(func() []string { return []string{"AcmeFetcher"} })
+	t.Cleanup(func() { SetExtraBotSource(func() []string { return nil }) })
+	if _, ok := botName("Mozilla/5.0 acmefetcher/2.0", false); !ok {
+		t.Fatal("operator pattern must match case-insensitively")
+	}
+	if _, ok := botName("Mozilla/5.0 (X11; Linux) Firefox/130.0", false); ok {
+		t.Fatal("a browser must not match")
+	}
+}

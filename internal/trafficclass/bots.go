@@ -2,7 +2,10 @@ package trafficclass
 
 import (
 	_ "embed"
+	"os"
 	"strings"
+	"sync/atomic"
+	"time"
 )
 
 //go:embed bots.txt
@@ -154,6 +157,54 @@ func parseTokens(raw string) []string {
 	return out
 }
 
+// extraBots is the operator-supplied matcher, rebuilt when the source list changes.
+type extraBots struct {
+	at    time.Time
+	key   string
+	match *automaton
+}
+
+var (
+	extraSource atomic.Pointer[func() []string]
+	extraState  atomic.Pointer[extraBots]
+)
+
+// SetExtraBotSource makes the classifier also match the operator's own patterns. No network is used.
+func SetExtraBotSource(fn func() []string) {
+	extraSource.Store(&fn)
+	extraState.Store(nil)
+}
+
+// extraRefresh is how long a read of the source is reused, so the hot path stays a pointer load.
+func extraRefresh() time.Duration {
+	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv("APP_VISITOR_BOT_PATTERNS_REFRESH"))); err == nil && d > 0 {
+		return d
+	}
+	return 30 * time.Second
+}
+
+func extraMatcher() *automaton {
+	src := extraSource.Load()
+	if src == nil {
+		return nil
+	}
+	cur := extraState.Load()
+	now := time.Now()
+	if cur != nil && now.Sub(cur.at) < extraRefresh() {
+		return cur.match
+	}
+	toks := parseTokens(strings.Join((*src)(), "\n"))
+	key := strings.Join(toks, "\n")
+	next := &extraBots{at: now, key: key}
+	if cur != nil && cur.key == key {
+		next.match = cur.match
+	} else if len(toks) > 0 {
+		next.match = newAutomaton(toks)
+	}
+	extraState.Store(next)
+	return next.match
+}
+
 // botName reports whether the client is automated: the shield turned it away,
 // it sent no User-Agent, it is a headless browser, or it matches a known token.
 func botName(ua string, shielded bool) (string, bool) {
@@ -165,6 +216,11 @@ func botName(ua string, shielded bool) (string, bool) {
 	}
 	if name, ok := botMatcher.find(ua); ok {
 		return name, true
+	}
+	if m := extraMatcher(); m != nil {
+		if name, ok := m.find(ua); ok {
+			return name, true
+		}
 	}
 	if shielded {
 		return UnknownBot, true

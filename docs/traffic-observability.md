@@ -29,9 +29,12 @@ The Visitors card is measured at the ingress, so it sees every request that reac
 - Each request gets one class: monitor, bot, api, asset or page. Requests to paths marked ignored are not counted at all.
 - People are human page views only: a successful GET of a page. Bots, monitors, API calls, assets and errors are returned as separate counts under `other_traffic`. Errors are the 4xx and 5xx share of all requests, so they overlap the other counts.
 - A visitor is an anonymous hash of the client address (IPv6 folded to its /64) and a salt that rotates every salt period (runtime setting, default 24h). Visitors are counted per period. For a window spanning several periods the card shows the busiest period, never a sum, because a person cannot be linked across periods.
+- Visits are an estimate: a person's page views within one privacy period are split into visits after an idle gap (setting `telemetry.visitor_session_timeout`, default 30m). They are not tracked sessions.
+- The sparkline shows human page loads by default, with a toggle for all requests.
+- `telemetry.visitor_bot_patterns` adds your own User-Agent substrings to the bot list (3 to 64 printable characters each, up to 200). Nothing is fetched from the network.
 - A restart starts a new random salt, so stored hours from before and after a restart are not added together for the same period; the larger figure is used.
 - An accepted protocol upgrade (status 101) counts in the 2xx bucket.
-- Stored hourly rollups fold monitors into the bot count. The hour that contains the start of the window is read whole, so a window can include up to an hour of older traffic at its edge.
+- Stored hourly rollups keep monitors apart from bots for new hours; older rows still hold their probes under bots. The hour that contains the start of the window is read whole, so a window can include up to an hour of older traffic at its edge.
 
 ## Bounded by design
 

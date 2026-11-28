@@ -19,6 +19,8 @@ import {
   isPartialData,
   otherTrafficCounts,
   statusPercent,
+  trendValues,
+  type TrendMode,
 } from '../../lib/visitorsView'
 
 const WINDOWS: VisitorsWindow[] = ['1h', '24h', '7d', '30d']
@@ -53,6 +55,7 @@ function TopList({ title, rows }: { title: string; rows: VisitorCount[] }) {
 
 export function VisitorsBody({ data }: { data: AppVisitors }) {
   const { t } = useTranslation('common')
+  const [trend, setTrend] = useState<TrendMode>('humans')
   const partial = isPartialData(data)
   const others = otherTrafficCounts(data)
 
@@ -73,6 +76,19 @@ export function VisitorsBody({ data }: { data: AppVisitors }) {
           </p>
           <p className="text-xl font-semibold tabular-nums">{data.visitors}</p>
         </div>
+        {data.sessions !== undefined ? (
+          <div>
+            <p
+              className="text-xs text-muted-foreground"
+              title={t('visitors.sessionsHint')}
+            >
+              {t('visitors.sessions')}
+            </p>
+            <p className="text-xl font-semibold tabular-nums">
+              {data.sessions}
+            </p>
+          </div>
+        ) : null}
         {data.classes ? (
           <div>
             <p className="text-xs text-muted-foreground">
@@ -89,14 +105,30 @@ export function VisitorsBody({ data }: { data: AppVisitors }) {
           </p>
           <p className="text-xl font-semibold tabular-nums">{data.requests}</p>
         </div>
-        <div className="min-w-24 flex-1">
-          <Sparkline
-            values={data.series.map((b) => b.requests)}
-            tone="accent"
-            width="fill"
-            height={28}
-            ariaLabel={t('visitors.trend')}
-          />
+        <div className="flex min-w-24 flex-1 items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <Sparkline
+              values={trendValues(data, trend)}
+              tone="accent"
+              width="fill"
+              height={28}
+              ariaLabel={
+                trend === 'humans'
+                  ? t('visitors.trendHumans')
+                  : t('visitors.trend')
+              }
+            />
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-pressed={trend === 'all'}
+            onClick={() => setTrend(trend === 'humans' ? 'all' : 'humans')}
+          >
+            {trend === 'humans'
+              ? t('visitors.showAll')
+              : t('visitors.showHumans')}
+          </Button>
         </div>
         <ul
           aria-label={t('visitors.statusLabel')}

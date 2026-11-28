@@ -47,3 +47,12 @@ export function otherTrafficCounts(
   if (!o) return []
   return OTHER_TRAFFIC_KEYS.map((key) => ({ key, count: o[key] ?? 0 }))
 }
+
+export type TrendMode = 'humans' | 'all'
+
+// Humans-only page loads when the server sends them, else all requests.
+export function trendValues(data: AppVisitors, mode: TrendMode): number[] {
+  const humans =
+    mode === 'humans' && data.series.some((b) => b.pages !== undefined)
+  return data.series.map((b) => (humans ? (b.pages ?? 0) : b.requests))
+}

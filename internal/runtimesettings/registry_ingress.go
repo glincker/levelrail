@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -18,6 +19,10 @@ const (
 	KeyVisitorSaltRotation = "telemetry.visitor_salt_rotation"
 	// KeyVisitorHistoryRetention sets how long hourly visitor rollups are kept; 0 turns persistence off.
 	KeyVisitorHistoryRetention = "telemetry.visitor_history_retention"
+	// KeyVisitorSessionTimeout is the idle gap that ends one estimated visit.
+	KeyVisitorSessionTimeout = "telemetry.visitor_session_timeout"
+	// KeyVisitorBotPatterns lets an operator add User-Agent substrings that count as bots.
+	KeyVisitorBotPatterns = "telemetry.visitor_bot_patterns"
 	// FallbackCertsEager and FallbackCertsLazy are the accepted ingress.fallback_certs values.
 	FallbackCertsEager         = "eager"
 	FallbackCertsLazy          = "lazy"
@@ -29,6 +34,12 @@ const (
 	minVisitorSaltRotation     = time.Hour
 	maxVisitorSaltRotation     = 30 * 24 * time.Hour
 	defaultVisitorSaltRotation = 24 * time.Hour
+	minVisitorSession          = time.Minute
+	maxVisitorSession          = 24 * time.Hour
+	defaultVisitorSession      = 30 * time.Minute
+	maxBotPatterns             = 200
+	minBotPattern              = 3
+	maxBotPatternLen           = 64
 	maxVisitorHistory          = 90 * 24 * time.Hour
 	defaultVisitorHistory      = 7 * 24 * time.Hour
 )
@@ -69,6 +80,58 @@ func init() {
 		Title:       "Visitor history retention",
 		Description: "How long hourly visitor rollups (requests, status classes, unique visitors per salt period, a few top pages and referrers) are kept per app and domain so the 7d and 30d visitor windows survive a restart, from 1h to 2160h; 0 keeps nothing beyond the in-memory log. No client address is ever stored. A saved change applies at the next flush and 0 removes the stored rollups.",
 	})
+	Register(Definition{
+		Key: KeyVisitorSessionTimeout, Category: CategoryObservability, Kind: KindDuration, Default: defaultVisitorSession.String(),
+		Env: "APP_VISITOR_SESSION_TIMEOUT", Apply: ApplyLive, CheckValue: durationRangeCheck(minVisitorSession, maxVisitorSession),
+		Title:       "Visitor session timeout",
+		Description: "How long a visitor can stay idle before their next page view counts as a new visit, from 1m to 24h. Visits are an estimate derived from page views per privacy period, not tracked sessions. The next flush and read use a changed value.",
+	})
+	Register(Definition{
+		Key: KeyVisitorBotPatterns, Category: CategoryObservability, Kind: KindStringList, Default: "",
+		Env: "APP_VISITOR_BOT_PATTERNS", Apply: ApplyLive, CheckItem: botPatternCheck, CheckValue: botPatternListCheck,
+		Title:       "Extra bot patterns",
+		Description: "Extra User-Agent substrings, case-insensitive, that the traffic classifier counts as bots on top of the built-in list, 3 to 64 printable characters each and at most 200 entries. Nothing is downloaded: you supply the list. Give a JSON array to include a colon. A saved change reaches the classifier within a minute.",
+	})
+}
+
+// botPatternCheck accepts a short printable ASCII substring.
+func botPatternCheck(item string) error {
+	if len(item) < minBotPattern || len(item) > maxBotPatternLen {
+		return fmt.Errorf("pattern %q must be %d to %d characters", item, minBotPattern, maxBotPatternLen)
+	}
+	if strings.HasPrefix(item, "#") || item != strings.TrimSpace(item) {
+		return fmt.Errorf("pattern %q must not start with # or have edge spaces", item)
+	}
+	for _, r := range item {
+		if r < 0x20 || r > 0x7e {
+			return fmt.Errorf("pattern %q must use printable ASCII only", item)
+		}
+	}
+	return nil
+}
+
+func botPatternListCheck(canonical string) error {
+	if n := len(listOf(canonical)); n > maxBotPatterns {
+		return fmt.Errorf("at most %d patterns are allowed, got %d", maxBotPatterns, n)
+	}
+	return nil
+}
+
+// VisitorSessionTimeout returns the session gap forced into its range.
+func (s *Service) VisitorSessionTimeout(ctx context.Context) time.Duration {
+	d := s.Duration(ctx, KeyVisitorSessionTimeout)
+	switch {
+	case d < minVisitorSession:
+		return defaultVisitorSession
+	case d > maxVisitorSession:
+		return maxVisitorSession
+	}
+	return d
+}
+
+// VisitorBotPatterns returns the operator-supplied bot patterns.
+func (s *Service) VisitorBotPatterns(ctx context.Context) []string {
+	return s.List(ctx, KeyVisitorBotPatterns)
 }
 
 // visitorHistoryCheck allows 0 (off) or a duration inside the supported range.

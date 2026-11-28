@@ -23,6 +23,8 @@ const (
 	maxVisitorTopN       = 50
 	visitorSeriesBuckets = 24
 	defaultVisitorSalt   = 24 * time.Hour
+	// defaultVisitorSession seeds the session timeout when no setting is wired.
+	defaultVisitorSession = 30 * time.Minute
 )
 
 // VisitorSummaryOptions selects what Summarize aggregates.
@@ -44,6 +46,8 @@ type VisitorBucket struct {
 	Start    time.Time `json:"start"`
 	Requests int       `json:"requests"`
 	Visitors int       `json:"visitors"`
+	// Pages is human page loads only, so the People series ignores bots, assets and probes.
+	Pages int `json:"pages"`
 }
 
 // DomainVisitors is the per-domain split of a summary.
@@ -121,6 +125,8 @@ const (
 type VisitorSummary struct {
 	Requests int `json:"requests"`
 	Visitors int `json:"visitors"`
+	// Sessions estimates visits: a person's page views split by the session timeout setting.
+	Sessions int `json:"sessions"`
 	// Other splits non-human traffic into separate counts; additive, older clients ignore it.
 	Other    OtherTraffic   `json:"other_traffic"`
 	Status   map[string]int `json:"status"`
@@ -194,6 +200,41 @@ func (u uniques) counts() map[int64]int {
 		out[p] = len(set)
 	}
 	return out
+}
+
+// countSessions counts visits in sorted view times: a gap of at least timeout starts a new one.
+func countSessions(times []time.Time, timeout time.Duration) int {
+	if len(times) == 0 {
+		return 0
+	}
+	sort.Slice(times, func(i, j int) bool { return times[i].Before(times[j]) })
+	n := 1
+	for i := 1; i < len(times); i++ {
+		if times[i].Sub(times[i-1]) >= timeout {
+			n++
+		}
+	}
+	return n
+}
+
+// SetVisitorSessionSource makes the session timeout follow a saved setting.
+func (l *AccessLog) SetVisitorSessionSource(fn func() time.Duration) {
+	if l != nil {
+		l.sessionSrc.Store(&fn)
+	}
+}
+
+func (l *AccessLog) sessionTimeout() time.Duration {
+	if p := l.sessionSrc.Load(); p != nil {
+		if d := (*p)(); d > 0 {
+			return d
+		}
+	}
+	d, err := time.ParseDuration(strings.TrimSpace(os.Getenv("APP_VISITOR_SESSION_TIMEOUT")))
+	if err != nil || d <= 0 {
+		return defaultVisitorSession
+	}
+	return d
 }
 
 func peak(m map[int64]int) int {
@@ -310,6 +351,7 @@ func (l *AccessLog) Summarize(keys []string, o VisitorSummaryOptions) VisitorSum
 	}
 	domain := hostOnly(o.Domain)
 	seen := uniques{}
+	viewTimes := map[string][]time.Time{}
 	paths, refs, pages := map[string]int{}, map[string]int{}, map[string]int{}
 	labels := map[string]string{}
 	type dom struct {
@@ -356,13 +398,22 @@ func (l *AccessLog) Summarize(keys []string, o VisitorSummaryOptions) VisitorSum
 			idx = visitorSeriesBuckets - 1
 		}
 		series[idx].Requests++
-		if rec.Client.IsValid() && isHumanView(rec.Class, rec.Method, rec.Status) {
+		if !isHumanView(rec.Class, rec.Method, rec.Status) {
+			continue
+		}
+		series[idx].Pages++
+		if rec.Client.IsValid() {
 			pi := periodIndex(rec.Time, period)
 			h := l.visitorHash(visitorAddr(rec.Client), rec.Time, period)
 			seen.add(pi, h)
 			d.seen.add(pi, h)
 			bucketSeen[idx].add(pi, h)
+			viewTimes[h] = append(viewTimes[h], rec.Time)
 		}
+	}
+	timeout := l.sessionTimeout()
+	for _, ts := range viewTimes {
+		sum.Sessions += countSessions(ts, timeout)
 	}
 	for i := range series {
 		series[i].Visitors = peak(bucketSeen[i].counts())

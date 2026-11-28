@@ -12,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/internal/trafficclass"
 )
 
 const mibBytes = int64(1) << 20
@@ -51,6 +52,12 @@ func (s *bootState) wireStorageSettings() {
 	})
 	ingressdriver.DefaultAccessLog().SetVisitorRotationSource(func() time.Duration {
 		return rs().VisitorSaltRotation(context.Background())
+	})
+	ingressdriver.DefaultAccessLog().SetVisitorSessionSource(func() time.Duration {
+		return rs().VisitorSessionTimeout(context.Background())
+	})
+	trafficclass.SetExtraBotSource(func() []string {
+		return rs().VisitorBotPatterns(context.Background())
 	})
 	log := ingressdriver.DefaultAccessLog()
 	log.SetVisitorHistory(s.db, ingressdriver.DefaultRequestStats().OwnerOf, func() time.Duration {

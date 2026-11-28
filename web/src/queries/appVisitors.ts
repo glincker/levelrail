@@ -17,6 +17,8 @@ export interface VisitorBucket {
   start: string
   requests: number
   visitors: number
+  /** Human page loads; absent on servers that predate it. */
+  pages?: number
 }
 
 export interface VisitorDomain {
@@ -54,6 +56,8 @@ export interface AppVisitors {
   generated_at: string
   requests: number
   visitors: number
+  /** Estimated visits; absent on servers that predate it. */
+  sessions?: number
   status: Record<'2xx' | '3xx' | '4xx' | '5xx', number>
   top_paths: VisitorCount[]
   classes?: VisitorClasses
