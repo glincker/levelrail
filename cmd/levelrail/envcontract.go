@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"os"
 
@@ -44,10 +45,18 @@ func envContractDeployOptions(db *store.DB, logger *slog.Logger) []deploy.Option
 		},
 		Base: func(ctx context.Context, app string) (envcontract.Env, error) {
 			svc, err := db.GetDesiredService(ctx, app)
+			if errors.Is(err, store.ErrServiceNotFound) {
+				return envcontract.Env{}, nil
+			}
 			if err != nil {
 				return nil, err
 			}
-			return envcontract.FromParts(svc.Env, store.SecretEnvNames(svc.SecretEnv), envOpaqueNames(svc)), nil
+			// A declared secret counts only when a value is stored, as in the API check.
+			keys, err := db.ListSecretKeys(ctx, app)
+			if err != nil {
+				return nil, err
+			}
+			return envcontract.FromParts(svc.Env, storedSecretNames(store.SecretEnvNames(svc.SecretEnv), keys), envOpaqueNames(svc)), nil
 		},
 		Record: func(ctx context.Context, app, _ string, v []envcontract.Violation) {
 			keys := make([]string, 0, len(v))
@@ -62,6 +71,21 @@ func envContractDeployOptions(db *store.DB, logger *slog.Logger) []deploy.Option
 		},
 	}
 	return []deploy.Option{deploy.WithEnvContract(envContractHook{gate: gate})}
+}
+
+// storedSecretNames keeps the declared names that have a stored value.
+func storedSecretNames(declared []string, keys []store.SecretKeyInfo) []string {
+	have := make(map[string]bool, len(keys))
+	for _, k := range keys {
+		have[k.Key] = true
+	}
+	var out []string
+	for _, n := range declared {
+		if have[n] {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 func envOpaqueNames(svc *store.DesiredService) []string {

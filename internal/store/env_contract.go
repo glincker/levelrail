@@ -5,8 +5,20 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 )
+
+// envContractLocks serialises contract writes per app so a merge cannot
+// overwrite a concurrent replace between its read and its write.
+var envContractLocks sync.Map
+
+func lockEnvContract(app string) func() {
+	m, _ := envContractLocks.LoadOrStore(app, &sync.Mutex{})
+	mu := m.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
+}
 
 // Env contract rule sources.
 const (
@@ -54,6 +66,11 @@ func (db *DB) ListEnvContract(ctx context.Context, app string) ([]EnvContractRul
 
 // ReplaceEnvContract swaps the app's whole contract for rules in one transaction.
 func (db *DB) ReplaceEnvContract(ctx context.Context, app string, rules []EnvContractRule) error {
+	defer lockEnvContract(app)()
+	return db.replaceEnvContractLocked(ctx, app, rules)
+}
+
+func (db *DB) replaceEnvContractLocked(ctx context.Context, app string, rules []EnvContractRule) error {
 	seen := map[string]bool{}
 	for _, r := range rules {
 		if seen[r.Key] {
@@ -96,6 +113,7 @@ func (db *DB) ReplaceEnvContract(ctx context.Context, app string, rules []EnvCon
 
 // MergeEnvContract adds rules whose key is not declared yet, never changing an existing rule.
 func (db *DB) MergeEnvContract(ctx context.Context, app string, rules []EnvContractRule) error {
+	defer lockEnvContract(app)()
 	cur, err := db.ListEnvContract(ctx, app)
 	if err != nil {
 		return err
@@ -115,7 +133,7 @@ func (db *DB) MergeEnvContract(ctx context.Context, app string, rules []EnvContr
 	if !added {
 		return nil
 	}
-	return db.ReplaceEnvContract(ctx, app, cur)
+	return db.replaceEnvContractLocked(ctx, app, cur)
 }
 
 // DeleteAppEnvContract drops every rule of the app, for the app delete path.

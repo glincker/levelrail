@@ -820,7 +820,7 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/budget/resume | AbilityRoot | handleSpendCapResume |
 | POST | /api/v1/apps/{name}/env/apply | AbilityWrite | handleApplyEnvPlan |
 | GET | /api/v1/apps/{name}/env/contract | AbilityRead | handleGetEnvContract |
-| PUT | /api/v1/apps/{name}/env/contract | AbilityWrite | handlePutEnvContract |
+| PUT | /api/v1/apps/{name}/env/contract | AbilityWriteSensitive | handlePutEnvContract |
 | POST | /api/v1/apps/{name}/env/contract/check | AbilityRead | handleCheckEnvContract |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

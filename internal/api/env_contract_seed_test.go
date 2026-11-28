@@ -25,3 +25,15 @@ func TestWithWantedKeysSkipsOptionalAndDeclared(t *testing.T) {
 		t.Fatalf("rules = %+v", rules)
 	}
 }
+
+func TestRedactEnvContractViolationsKeepsPresenceOnly(t *testing.T) {
+	v := []envcontract.Violation{
+		{Key: "ASKED", Kind: envcontract.KindMissing},
+		{Key: "OTHER", Kind: envcontract.KindEmpty},
+		{Key: "MODE", Kind: envcontract.KindMalformed, Reason: "value is not one of the allowed options: a, b"},
+	}
+	got := redactEnvContractViolations(v, []envContractWantedKey{{Key: "ASKED"}})
+	if len(got) != 2 || got[0].Key != "ASKED" || got[1].Key != "" || got[1].Kind != envcontract.KindEmpty {
+		t.Fatalf("got %+v", got)
+	}
+}

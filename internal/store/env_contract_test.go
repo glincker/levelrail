@@ -3,6 +3,8 @@ package store
 import (
 	"context"
 	"errors"
+	"fmt"
+	"sync"
 	"testing"
 )
 
@@ -45,5 +47,24 @@ func TestEnvContractRecreatedAppStartsEmpty(t *testing.T) {
 	}
 	if got, _ := db.ListEnvContract(ctx, "web"); len(got) != 0 {
 		t.Fatalf("a new instance inherited %+v", got)
+	}
+}
+
+func TestMergeEnvContractConcurrentMergesKeepEveryRule(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			if err := db.MergeEnvContract(ctx, "web", []EnvContractRule{{Key: fmt.Sprintf("K%d", i), Required: true}}); err != nil {
+				t.Error(err)
+			}
+		}(i)
+	}
+	wg.Wait()
+	if got, _ := db.ListEnvContract(ctx, "web"); len(got) != 8 {
+		t.Fatalf("lost a merged rule: %d of 8 kept", len(got))
 	}
 }

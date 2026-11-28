@@ -281,7 +281,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/check", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckEnv", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/env/check/fix", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleFixEnv", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/contract", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetEnvContract", Description: ""},
-	{Method: "PUT", Path: "/api/v1/apps/{name}/env/contract", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutEnvContract", Description: ""},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/env/contract", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutEnvContract", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/env/contract/check", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckEnvContract", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/export", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleExportEnvRedacted", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/env/export", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleExportEnvRevealed", Description: ""},

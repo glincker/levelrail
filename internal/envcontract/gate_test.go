@@ -37,10 +37,42 @@ func TestGateModes(t *testing.T) {
 func TestGateOverlayFixesViolation(t *testing.T) {
 	g := Gate{
 		Rules: func(context.Context, string) ([]Rule, error) { return []Rule{{Key: "A", Required: true}}, nil },
-		Base:  func(context.Context, string) (Env, error) { return nil, errors.New("no app yet") },
+		Base:  func(context.Context, string) (Env, error) { return nil, nil },
 		Mode:  func(context.Context) string { return ModeBlock },
 	}
 	if err := g.Check(context.Background(), "web", "", Env{"A": PlainEntry("x")}); err != nil {
 		t.Fatalf("overlay should satisfy the contract: %v", err)
+	}
+}
+
+func TestGateLookupFailureFailsClosedOnlyInBlock(t *testing.T) {
+	failing := errors.New("db down")
+	for _, tc := range []struct {
+		name string
+		g    Gate
+	}{
+		{"rules", Gate{Rules: func(context.Context, string) ([]Rule, error) { return nil, failing }}},
+		{"base", Gate{
+			Rules: func(context.Context, string) ([]Rule, error) { return []Rule{{Key: "A", Required: true}}, nil },
+			Base:  func(context.Context, string) (Env, error) { return nil, failing },
+		}},
+	} {
+		tc.g.Mode = func(context.Context) string { return ModeBlock }
+		err := tc.g.Check(context.Background(), "web", "", Env{})
+		var le *LookupError
+		if !errors.As(err, &le) || strings.Contains(err.Error(), "db down") {
+			t.Fatalf("%s block: want clean LookupError, got %v", tc.name, err)
+		}
+		tc.g.Mode = func(context.Context) string { return ModeWarn }
+		if err := tc.g.Check(context.Background(), "web", "", Env{}); err != nil {
+			t.Fatalf("%s warn must not block: %v", tc.name, err)
+		}
+	}
+}
+
+func TestPresenceOnlyDropsShapeKinds(t *testing.T) {
+	got := PresenceOnly([]Violation{{Key: "A", Kind: KindMissing}, {Key: "B", Kind: KindMalformed}, {Key: "C", Kind: KindEmpty}, {Key: "D", Kind: KindNotSecretButSensitive}})
+	if len(got) != 2 || got[0].Key != "A" || got[1].Key != "C" {
+		t.Fatalf("got %+v", got)
 	}
 }

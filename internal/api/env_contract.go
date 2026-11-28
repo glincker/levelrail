@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -159,27 +160,30 @@ func (rt *Router) handlePutEnvContract(w http.ResponseWriter, r *http.Request) {
 		keys = append(keys, x.Key)
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventConfigChange, Keys: keys, Title: "Env contract updated"})
+	rt.auditEnvContractChange(r, name, keys)
 	writeJSON(w, http.StatusOK, envContractResponse{Rules: envContractRulesToResource(rules), Mode: rt.envContractMode(r.Context())})
 }
 
 // envContractEnv describes the app's effective env for the evaluator. Secrets
 // count only when a stored value exists, and no value leaves this function.
-func (rt *Router) envContractEnv(ctx context.Context, svc *store.DesiredService) envcontract.Env {
+func (rt *Router) envContractEnv(ctx context.Context, svc *store.DesiredService) (envcontract.Env, error) {
 	declared := store.SecretEnvNames(svc.SecretEnv)
 	if rt.secrets != nil && secrets.AppNamespace(svc.Name) == nil {
-		if keys, err := rt.secrets.ListKeys(ctx, svc.Name); err == nil {
-			have := map[string]bool{}
-			for _, k := range keys {
-				have[k.Key] = true
-			}
-			kept := declared[:0:0]
-			for _, n := range declared {
-				if have[n] {
-					kept = append(kept, n)
-				}
-			}
-			declared = kept
+		keys, err := rt.secrets.ListKeys(ctx, svc.Name)
+		if err != nil {
+			return nil, err
 		}
+		have := map[string]bool{}
+		for _, k := range keys {
+			have[k.Key] = true
+		}
+		kept := declared[:0:0]
+		for _, n := range declared {
+			if have[n] {
+				kept = append(kept, n)
+			}
+		}
+		declared = kept
 	}
 	var other []string
 	for k := range svc.DatabaseEnv {
@@ -188,7 +192,7 @@ func (rt *Router) envContractEnv(ctx context.Context, svc *store.DesiredService)
 	for k := range svc.VaultEnv {
 		other = append(other, k)
 	}
-	return envcontract.FromParts(svc.Env, declared, other)
+	return envcontract.FromParts(svc.Env, declared, other), nil
 }
 
 // envContractViolations evaluates the stored contract against the app's current env.
@@ -205,7 +209,11 @@ func (rt *Router) envContractViolations(ctx context.Context, svc *store.DesiredS
 	for _, s := range stored {
 		rules = append(rules, envcontract.Rule{Key: s.Key, Required: s.Required, Format: s.Format, Secret: s.Secret})
 	}
-	return envcontract.Evaluate(withWantedKeys(rules, wanted), rt.envContractEnv(ctx, svc)), nil
+	env, err := rt.envContractEnv(ctx, svc)
+	if err != nil {
+		return nil, err
+	}
+	return envcontract.Evaluate(withWantedKeys(rules, wanted), env), nil
 }
 
 // withWantedKeys adds a required rule for each file-declared key the stored contract does not already cover.
@@ -252,11 +260,43 @@ func (rt *Router) handleCheckEnvContract(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: env contract check failed", err, slog.String("name", name))
 		return
 	}
+	if !rt.callerHasAbility(r, AbilityReadSensitive) {
+		v = redactEnvContractViolations(v, req.Keys)
+	}
 	out := envContractCheckResponse{Mode: rt.envContractMode(r.Context()), Violations: make([]envContractViolationResource, 0, len(v))}
 	for _, x := range v {
 		out.Violations = append(out.Violations, envContractViolationResource{Key: x.Key, Kind: string(x.Kind), Reason: x.Reason})
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// redactEnvContractViolations is what a caller without read:sensitive may see:
+// only set or empty results, and key names only for keys the caller supplied.
+// Shape checks would otherwise tell such a caller about plain values.
+func redactEnvContractViolations(v []envcontract.Violation, asked []envContractWantedKey) []envcontract.Violation {
+	known := map[string]bool{}
+	for _, a := range asked {
+		known[a.Key] = true
+	}
+	out := envcontract.PresenceOnly(v)
+	for i := range out {
+		if !known[out[i].Key] {
+			out[i].Key = ""
+		}
+	}
+	return out
+}
+
+// auditEnvContractChange logs key names only, never a value.
+func (rt *Router) auditEnvContractChange(r *http.Request, name string, keys []string) {
+	detail, _ := json.Marshal(map[string]any{"app": name, "keys": keys})
+	a := rt.accessActor(r)
+	rt.saveAppExpiryAudit(r.Context(), store.AuditEntry{
+		ActorType: a.kind, ActorID: a.id, ActorName: a.name,
+		Ability: AbilityWriteSensitive, Method: http.MethodPut, Path: "/api/v1/apps/" + name + "/env/contract",
+		StatusCode: http.StatusOK, RemoteAddr: clientIP(r), ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
+		Action: "app.env.contract.update", Detail: string(detail),
+	})
 }
 
 // dropAppEnvContract ends the instance's contract so a same-name app starts empty. Failure is logged only.

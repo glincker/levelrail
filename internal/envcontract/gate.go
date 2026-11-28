@@ -23,6 +23,14 @@ func (e *BlockedError) Error() string {
 	return BlockedPrefix + Summary(e.Violations)
 }
 
+// LookupError stops a block-mode deploy when the contract could not be read.
+// It carries no cause text so a store error never reaches a deploy message.
+type LookupError struct{}
+
+func (*LookupError) Error() string {
+	return "env contract could not be checked, deploy stopped before any container changed: try again"
+}
+
 // Gate runs the contract check for a deploy. Every dependency is a func so
 // the gate stays free of the store and the settings service.
 type Gate struct {
@@ -33,21 +41,33 @@ type Gate struct {
 }
 
 // Check merges overlay over the app's stored env and evaluates the contract.
-// Only the block mode returns an error; a lookup failure never blocks a deploy.
+// Only the block mode returns an error. A lookup failure fails closed in block
+// mode and never blocks in warn mode.
 func (g Gate) Check(ctx context.Context, app, attemptID string, overlay Env) error {
 	mode := g.Mode(ctx)
 	if mode == ModeOff {
 		return nil
 	}
-	rules, err := g.Rules(ctx, app)
-	if err != nil || len(rules) == 0 {
+	lookupFailed := func() error {
+		if mode == ModeBlock {
+			return &LookupError{}
+		}
 		return nil
 	}
+	rules, err := g.Rules(ctx, app)
+	if err != nil {
+		return lookupFailed()
+	}
+	if len(rules) == 0 {
+		return nil
+	}
+	base, err := g.Base(ctx, app)
+	if err != nil {
+		return lookupFailed()
+	}
 	env := Env{}
-	if base, err := g.Base(ctx, app); err == nil {
-		for k, e := range base {
-			env[k] = e
-		}
+	for k, e := range base {
+		env[k] = e
 	}
 	for k, e := range overlay {
 		env[k] = e

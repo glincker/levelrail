@@ -25781,7 +25781,7 @@
         "x-required-ability": "read"
       },
       "put": {
-        "description": "Requires the `write` ability.",
+        "description": "Requires the `write:sensitive` ability.",
         "operationId": "handlePutEnvContract",
         "parameters": [
           {
@@ -25857,7 +25857,7 @@
         "security": [
           {
             "bearerAuth": [
-              "write"
+              "write:sensitive"
             ]
           }
         ],
@@ -25865,7 +25865,7 @@
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],
-        "x-required-ability": "write"
+        "x-required-ability": "write:sensitive"
       }
     },
     "/api/v1/apps/{name}/env/contract/check": {

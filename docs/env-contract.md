@@ -31,6 +31,10 @@ The setting `env.contract.mode` decides what a deploy does. The default is `warn
 
 Change it in Settings, or with the CLI settings commands. It applies at once.
 
+If the contract cannot be read during a deploy, `block` mode stops the deploy with a message to try again, and `warn` mode lets it go on. A secret rule counts as met only when a value is stored for that key.
+
+Editing the contract needs the `write:sensitive` ability. A token without `read:sensitive` can still run a check, but it only gets `missing` and `empty` results, and key names only for keys it listed in the request.
+
 ## Use it
 
 ```bash

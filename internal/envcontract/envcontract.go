@@ -112,6 +112,18 @@ func Evaluate(rules []Rule, env Env) []Violation {
 	return out
 }
 
+// PresenceOnly keeps the violations that say whether a key is set, dropping
+// the ones that depend on what a value looks like.
+func PresenceOnly(v []Violation) []Violation {
+	out := make([]Violation, 0, len(v))
+	for _, x := range v {
+		if x.Kind == KindMissing || x.Kind == KindEmpty {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
 // Summary renders violations as one line of key names and reasons.
 func Summary(v []Violation) string {
 	parts := make([]string, 0, len(v))
