@@ -36,12 +36,12 @@ function StatusItem({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 max-sm:basis-full">
-      <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
+    <div className="flex min-w-0 items-center gap-1.5 max-sm:basis-full">
+      <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground">
         {label}
         <InfoTip label={label}>{tip}</InfoTip>
       </span>
-      <div className="flex min-h-7 min-w-0 items-center">{children}</div>
+      <div className="flex min-h-6 min-w-0 items-center">{children}</div>
     </div>
   )
 }
@@ -69,7 +69,7 @@ export function DomainsStatusBar({ onAdd }: { onAdd: () => void }) {
         <div
           role="region"
           aria-label={t('statusBar.label')}
-          className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border border-border bg-card px-4 py-3 text-sm"
+          className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm"
         >
           <StatusItem
             label={t('statusBar.addressLabel')}
