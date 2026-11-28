@@ -173,3 +173,17 @@ func TestBuildsLogsNoStageEventsDriverPrintsPlainLog(t *testing.T) {
 		t.Fatalf("out = %q", out)
 	}
 }
+
+func TestBuildsLogsStageOnFinishedBuildPrintsHeader(t *testing.T) {
+	srv := buildsLogsServer(t, "succeeded", `{"stages":[{"stage":"build","status":"succeeded","cache_state":"partial"},{"stage":"push","status":"succeeded"}]}`)
+	defer srv.Close()
+	code, out := runBuildsLogsFor(t, srv, "--stage", "build", "b1")
+	if code != exitOK {
+		t.Fatalf("code = %d", code)
+	}
+	for _, want := range []string{"== build (succeeded, cache partial)", "[build] from build"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("output missing %q:\n%s", want, out)
+		}
+	}
+}

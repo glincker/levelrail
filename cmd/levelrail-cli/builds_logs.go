@@ -76,7 +76,7 @@ func runBuildsLogs(prog string, args []string, stdout, stderr io.Writer, lookupE
 	case follow && !buildFinished(b):
 		rc = followBuildLogs(ctx, c.client, b.App, id, stage, poll, stdout, stderr, c.jsonO)
 	case stage != "":
-		rc = streamBuildStage(ctx, c.client, b.App, id, stage, "", true, stdout, stderr, c.jsonO)
+		rc = printBuildStage(ctx, c.client, b.App, id, stage, stdout, stderr, c.jsonO)
 	default:
 		rc = printBuildLogs(ctx, c.client, b.App, id, stdout, stderr, c.jsonO)
 	}
@@ -112,6 +112,40 @@ func printBuildLogs(ctx context.Context, client *Client, app, id string, stdout,
 	return exitOK
 }
 
+// printBuildStage prints one stage of a finished build with the same header and
+// prefix as the full log, and says so when the stage recorded no lines.
+func printBuildStage(ctx context.Context, client *Client, app, id, stage string, stdout, stderr io.Writer, jsonOut bool) int {
+	stages, err := client.GetDeployStages(ctx, app, id)
+	if err != nil || (stages.Capabilities != nil && !stages.Capabilities.StageEvents) {
+		return streamBuildStage(ctx, client, app, id, stage, "", true, stdout, stderr, jsonOut)
+	}
+	for _, s := range stages.Stages {
+		if s.Stage != stage {
+			continue
+		}
+		cw := &countingWriter{w: stdout}
+		if !jsonOut {
+			_, _ = fmt.Fprintf(stdout, "== %s (%s, cache %s)\n", s.Stage, s.Status, buildCacheLabel(stageCacheState(s)))
+		}
+		rc := streamBuildStage(ctx, client, app, id, stage, stage, true, cw, stderr, jsonOut)
+		if rc == exitOK && cw.n == 0 && !jsonOut {
+			_, _ = fmt.Fprintf(stdout, "no lines for stage %s\n", stage)
+		}
+		return rc
+	}
+	return streamBuildStage(ctx, client, app, id, stage, "", true, stdout, stderr, jsonOut)
+}
+
+type countingWriter struct {
+	w io.Writer
+	n int
+}
+
+func (c *countingWriter) Write(p []byte) (int, error) {
+	c.n += len(p)
+	return c.w.Write(p)
+}
+
 // followBuildLogs tails a running build. The log stream never ends on its own
 // (the server holds it open), so the build status is polled and ends the tail.
 func followBuildLogs(ctx context.Context, client *Client, app, id, stage string, poll time.Duration, stdout, stderr io.Writer, jsonOut bool) int {
@@ -135,6 +169,7 @@ func followBuildLogs(ctx context.Context, client *Client, app, id, stage string,
 	if stage != "" {
 		return streamBuildStage(ctx, client, app, id, stage, "", false, stdout, stderr, jsonOut)
 	}
+	// The live stream entries carry no stage tag, so lines keep the stream prefix.
 	err := client.StreamDeployLog(ctx, app, id, func(e logStreamEntry) error {
 		if jsonOut {
 			return writeJSONLine(stdout, e)
