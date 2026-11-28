@@ -72,6 +72,27 @@ func spreadWanted(ctx context.Context, deps dynamicSourceDeps, svc store.Desired
 	return s != nil && svc.Replicas > 1 && s.Bool(ctx, api.KeyPlacementReplicaSpread)
 }
 
+// activeNodes is the set of runtimes serving a live replica in the current pass.
+type activeNodes struct {
+	mu  sync.Mutex
+	ids map[string]bool
+}
+
+func (a *activeNodes) reset(ids []string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.ids = map[string]bool{}
+	for _, id := range ids {
+		a.ids[id] = true
+	}
+}
+
+func (a *activeNodes) has(id string) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.ids[id]
+}
+
 // offlineSub stands in for a node that has no live transport this pass.
 type offlineSub struct{ inner reconcile.Controller }
 
@@ -80,11 +101,15 @@ func (o offlineSub) Reconcile(ctx context.Context) (reconcile.Result, error) {
 }
 func (offlineSub) Teardown(context.Context) error { return nil }
 
-// noopSub skips a cleanup that would hit a runtime still serving a live replica.
-type noopSub struct{}
+// noopSub skips a cleanup that would hit a runtime still serving a live replica, and
+// forgets the node since the runtime it names is not stale.
+type noopSub struct{ svc, node string }
 
-func (noopSub) Reconcile(context.Context) (reconcile.Result, error) { return reconcile.Result{}, nil }
-func (noopSub) Teardown(context.Context) error                      { return nil }
+func (n noopSub) Reconcile(context.Context) (reconcile.Result, error) {
+	sharedSpreadCleanup.remove(n.svc, n.node)
+	return reconcile.Result{}, nil
+}
+func (noopSub) Teardown(context.Context) error { return nil }
 
 // cleanupSub records an unreachable node for retry and forgets it once a cleanup pass succeeds.
 type cleanupSub struct {
@@ -109,8 +134,7 @@ func (c cleanupSub) Teardown(ctx context.Context) error { return c.inner.Teardow
 
 // spreadControllerFor builds the wrapper for one spread service, one sub controller per node.
 func spreadControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, appOpts []application.Option, snap *application.PassSnapshot, plan spreadPlanner) reconcile.Controller {
-	var mu sync.Mutex
-	active := map[string]bool{}
+	active := &activeNodes{}
 	sd := application.SpreadDeps{
 		Store: deps.db,
 		Plan:  plan,
@@ -118,19 +142,22 @@ func spreadControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.
 			return deps.db.UpdateServiceReplicaNodes(ctx, name, nodes)
 		},
 		Pending: func() []string { return sharedSpreadCleanup.list(svc.Name) },
+		Track:   func(node string) { sharedSpreadCleanup.add(svc.Name, node) },
+		Untrack: func(node string) { sharedSpreadCleanup.remove(svc.Name, node) },
+		Begin: func(planNodes []string) {
+			ids := make([]string, 0, len(planNodes))
+			for _, n := range planNodes {
+				ids = append(ids, runtimeNodeID(deps, n))
+			}
+			active.reset(ids)
+		},
 		Build: func(node string, indexes []int, rec application.DeployRecorder) application.SpreadSub {
 			nodeID := runtimeNodeID(deps, node)
 			cleanup := indexes != nil && len(indexes) == 0
-			mu.Lock()
-			if cleanup && active[nodeID] {
+			if cleanup && active.has(nodeID) {
 				// The same runtime serves a live replica, so removing "stale" ones here would kill it.
-				mu.Unlock()
-				return noopSub{}
+				return noopSub{svc: svc.Name, node: node}
 			}
-			if !cleanup {
-				active[nodeID] = true
-			}
-			mu.Unlock()
 			rt, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, nodeID)
 			if err != nil {
 				deps.logger.Warn("spread: node transport unavailable this pass",

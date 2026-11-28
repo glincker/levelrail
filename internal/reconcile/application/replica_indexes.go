@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -12,6 +13,7 @@ import (
 type replicaIndexFilter struct {
 	set     bool
 	indexes []int
+	keep    []int
 }
 
 // WithReplicaIndexes limits the controller to the given replica indexes,
@@ -21,6 +23,34 @@ func WithReplicaIndexes(indexes []int) Option {
 	return func(c *Controller) {
 		c.replicaIndexes = replicaIndexFilter{set: true, indexes: append([]int(nil), indexes...)}
 	}
+}
+
+// KeepReplicas spares these replicas of the current release from stale cleanup until
+// FinishSpread, so a node that stops serving them in the new plan keeps them until the commit.
+func (c *Controller) KeepReplicas(indexes []int) {
+	c.replicaIndexes.keep = append([]int(nil), indexes...)
+}
+
+// FinishSpread runs after the spread commit: it drops the replicas KeepReplicas spared and
+// runs the post-deploy hook that finishReconcile deferred.
+func (c *Controller) FinishSpread(ctx context.Context) error {
+	if c.spreadDesired == nil {
+		return nil
+	}
+	var errs []error
+	if len(c.keptNames) > 0 {
+		c.keptNames = nil
+		if err := c.retireStale(ctx, c.spreadTargets, c.spreadDesired, false); err != nil {
+			errs = append(errs, fmt.Errorf("application/%s: trim moved replicas: %w", c.serviceName, err))
+		}
+	}
+	if c.hookPending && len(c.spreadTargets) > 0 {
+		c.hookPending = false
+		if err := c.runPostDeployHookIfConfigured(ctx, c.spreadTargets, c.spreadDesired); err != nil {
+			errs = append(errs, fmt.Errorf("application/%s: post-deploy hook: %w", c.serviceName, err))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 func (f replicaIndexFilter) targets(replicas int, name func(int) string) []string {

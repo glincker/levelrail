@@ -143,3 +143,110 @@ func TestSpreadFenceCarriedPerNode(t *testing.T) {
 		}
 	}
 }
+
+func (h *spreadHarness) controllerWith(edit func(*SpreadDeps)) *SpreadController {
+	c := h.controller()
+	edit(&c.deps)
+	return c
+}
+
+func seedReplicas(rt *fakeRuntime, n int) {
+	for i := range n {
+		rt.seed(replicaContainerName("web", "img:v1", "", i), true)
+	}
+}
+
+func TestSpreadKeepsMovedReplicasUntilCommit(t *testing.T) {
+	h := newSpreadHarness(spreadSvc(3), []string{"", "B", "C"})
+	h.rts[""] = newFakeRuntime(0)
+	seedReplicas(h.rts[""], 3)
+	h.rts["B"] = newFakeRuntime(0)
+	h.rts["B"].createErr = errBoom
+	c := h.controller()
+	_, _ = c.Reconcile(context.Background())
+	if got := h.rts[""].count(); got != 3 {
+		t.Fatalf("home has %d containers while B is failing, want all 3 kept", got)
+	}
+	h.rts["B"].createErr = nil
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := h.rts[""].count(); got != 1 {
+		t.Errorf("home has %v after the commit, want only replica 0", h.rts[""].names())
+	}
+}
+
+func TestSpreadCleansNodeDeployedButNeverCommitted(t *testing.T) {
+	h := newSpreadHarness(spreadSvc(2), []string{"", "B"})
+	h.rts["B"] = newFakeRuntime(0)
+	h.rts["B"].createErr = errBoom
+	tracked := map[string]bool{}
+	c := h.controllerWith(func(d *SpreadDeps) {
+		d.Track = func(n string) { tracked[n] = true }
+		d.Untrack = func(n string) { delete(tracked, n) }
+		d.Pending = func() []string {
+			var out []string
+			for n := range tracked {
+				out = append(out, n)
+			}
+			return out
+		}
+	})
+	_, _ = c.Reconcile(context.Background())
+	h.planNode = []string{"", "E"}
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if idx, ok := h.builds["B"]; !ok || idx == nil || len(idx) != 0 {
+		t.Fatalf("builds[B] = %v, want a cleanup build for the node the failed pass deployed to", h.builds["B"])
+	}
+}
+
+func TestSpreadTeardownResetsActiveNodes(t *testing.T) {
+	h := newSpreadHarness(spreadSvc(2), []string{"", "B"})
+	var events []string
+	c := h.controllerWith(func(d *SpreadDeps) {
+		build := d.Build
+		d.Begin = func(nodes []string) {
+			events = append(events, "begin")
+			if nodes == nil {
+				events = append(events, "reset")
+			}
+		}
+		d.Build = func(node string, indexes []int, rec DeployRecorder) SpreadSub {
+			events = append(events, "build")
+			return build(node, indexes, rec)
+		}
+	})
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	events = nil
+	if err := c.Teardown(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(events) == 0 || events[0] != "begin" || events[1] != "reset" {
+		t.Fatalf("events = %v, want Begin(nil) before any teardown build", events)
+	}
+}
+
+func TestSpreadPostDeployHookWaitsForEveryNode(t *testing.T) {
+	svc := spreadSvc(2)
+	svc.Hooks = &store.ServiceHooks{PostDeploy: "echo done"}
+	h := newSpreadHarness(svc, []string{"", "B"})
+	h.rts[""] = newFakeRuntime(0)
+	h.rts["B"] = newFakeRuntime(0)
+	h.rts["B"].createErr = errBoom
+	c := h.controller()
+	_, _ = c.Reconcile(context.Background())
+	if n := len(h.rts[""].execCalls); n != 0 {
+		t.Fatalf("hook ran %d times before B was proven", n)
+	}
+	ok := newSpreadHarness(svc, []string{"", "B"})
+	if _, err := ok.controller().Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(ok.rts[""].execCalls); n != 1 || len(ok.commits) == 0 {
+		t.Errorf("hook ran %d times, commits %v, want one run after the commit", n, ok.commits)
+	}
+}

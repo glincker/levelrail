@@ -32,7 +32,19 @@ type SpreadDeps struct {
 	Recorder DeployRecorder
 	// Pending lists nodes that still hold replicas from an earlier plan, for cleanup retries.
 	Pending func() []string
+	// Track and Untrack bracket a node a pass deploys to before it is committed, so a later
+	// plan that drops it still cleans it. Begin resets per-pass state with the plan's nodes.
+	Track, Untrack func(node string)
+	Begin          func(planNodes []string)
 }
+
+// spreadFinisher is the optional second step of a sub: it runs once the plan is committed.
+type spreadFinisher interface {
+	FinishSpread(ctx context.Context) error
+}
+
+// replicaKeeper lets a sub spare replicas that the committed placement still puts on its node.
+type replicaKeeper interface{ KeepReplicas(indexes []int) }
 
 // SpreadController runs one service as per-node sub controllers under a single status.
 type SpreadController struct {
@@ -96,16 +108,35 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		}
 	}
 	s.remember(groups, stale)
+	if s.deps.Begin != nil {
+		s.deps.Begin(plan)
+	}
+	committed := committedPlacement(svc, len(plan))
+	if s.deps.Track != nil {
+		for _, g := range groups {
+			if !slices.Contains(committed, g.node) {
+				s.deps.Track(g.node)
+			}
+		}
+	}
 
 	capture := &deployCapture{}
 	var results []nodeResult
+	var subs []SpreadSub
 	var errs []error
 	for _, g := range groups {
 		indexes := g.indexes
 		if len(groups) == 1 && len(indexes) == len(plan) {
 			indexes = nil
 		}
-		res, rerr := s.deps.Build(g.node, indexes, capture).Reconcile(ctx)
+		sub := s.deps.Build(g.node, indexes, capture)
+		subs = append(subs, sub)
+		if k, ok := sub.(replicaKeeper); ok {
+			if keep := keptIndexes(committed, g); len(keep) > 0 {
+				k.KeepReplicas(keep)
+			}
+		}
+		res, rerr := sub.Reconcile(ctx)
 		results = append(results, nodeResult{node: g.node, res: res})
 		if rerr != nil {
 			errs = append(errs, rerr)
@@ -120,6 +151,18 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	if want := committedNodes(svc, plan); !slices.Equal(want, svc.ReplicaNodes) && s.deps.Commit != nil {
 		if cerr := s.deps.Commit(ctx, s.name, want); cerr != nil {
 			return notReady("SpreadCommitFailed", cerr), fmt.Errorf("application/%s: commit replica nodes: %w", s.name, cerr)
+		}
+	}
+	for _, sub := range subs {
+		if f, ok := sub.(spreadFinisher); ok {
+			if ferr := f.FinishSpread(ctx); ferr != nil {
+				errs = append(errs, ferr)
+			}
+		}
+	}
+	if s.deps.Untrack != nil {
+		for _, g := range groups {
+			s.deps.Untrack(g.node)
 		}
 	}
 	for _, node := range stale {
@@ -137,6 +180,10 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 
 // Teardown removes the service from every node it was last seen on.
 func (s *SpreadController) Teardown(ctx context.Context) error {
+	// No node is serving a live replica any more, so no cleanup may be skipped as "active".
+	if s.deps.Begin != nil {
+		s.deps.Begin(nil)
+	}
 	s.mu.Lock()
 	nodes := slices.Clone(s.lastNodes)
 	s.mu.Unlock()
@@ -190,6 +237,29 @@ func groupByNode(plan []string) []spreadGroup {
 		groups[at].indexes = append(groups[at].indexes, i)
 	}
 	return groups
+}
+
+// committedPlacement is the node of each replica the store says is live now.
+func committedPlacement(svc *store.DesiredService, replicas int) []string {
+	if len(svc.ReplicaNodes) == replicas {
+		return svc.ReplicaNodes
+	}
+	out := make([]string, replicas)
+	for i := range out {
+		out[i] = svc.NodeID
+	}
+	return out
+}
+
+// keptIndexes are replicas the committed placement still has on g's node that the new plan moves away.
+func keptIndexes(committed []string, g spreadGroup) []int {
+	var out []int
+	for i, node := range committed {
+		if node == g.node && !slices.Contains(g.indexes, i) {
+			out = append(out, i)
+		}
+	}
+	return out
 }
 
 // staleNodes lists nodes that held replicas before and have none in the new plan.

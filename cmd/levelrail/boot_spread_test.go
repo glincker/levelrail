@@ -45,3 +45,29 @@ func TestSpreadBootLeftoverSpreadGetsWrapper(t *testing.T) {
 		t.Fatalf("name = %q, want the plain application identity", ctls[0].Name())
 	}
 }
+
+func TestSpreadBootActiveNodesResetEachPass(t *testing.T) {
+	a := &activeNodes{}
+	a.reset([]string{"n1", "n2"})
+	if !a.has("n1") {
+		t.Fatal("n1 should be active in the first pass")
+	}
+	a.reset([]string{"n2"})
+	if a.has("n1") {
+		t.Error("n1 stayed active after the plan dropped it, its cleanup would never run")
+	}
+	a.reset(nil)
+	if a.has("n2") {
+		t.Error("teardown reset must leave no node active")
+	}
+}
+
+func TestSpreadBootSettledNodeLeavesCleanupSet(t *testing.T) {
+	sharedSpreadCleanup.add("svc-x", "n1")
+	if _, err := (noopSub{svc: "svc-x", node: "n1"}).Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := sharedSpreadCleanup.list("svc-x"); len(got) != 0 {
+		t.Errorf("cleanup set = %v, want empty once the node is known to be serving", got)
+	}
+}

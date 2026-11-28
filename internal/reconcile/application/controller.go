@@ -323,6 +323,10 @@ type Controller struct {
 	dependsOnSince      map[string]dependencyWait // first pass a service waited on a dependency
 	volumeWrites        volumeWriteMemo           // last volume write check per container, see probeVolumeWrites
 	replicaIndexes      replicaIndexFilter        // zero value runs every replica, see WithReplicaIndexes
+	keptNames           []string                  // committed replicas on this node outside its plan, spared until the spread commits
+	spreadTargets       []string                  // this pass's targets, for FinishSpread
+	spreadDesired       *store.DesiredService     // this pass's desired state, for FinishSpread
+	hookPending         bool                      // a deferred post-deploy hook waits for FinishSpread
 }
 
 // Option configures optional Controller behavior.
@@ -693,6 +697,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return unknownResult(ReasonMaintenanceHold), nil
 	}
 
+	c.keptNames, c.spreadTargets, c.spreadDesired, c.hookPending = nil, nil, nil, false
 	if c.replicaIndexes.set && len(c.replicaIndexes.indexes) == 0 {
 		return c.cleanSpreadNode(ctx)
 	}
@@ -769,6 +774,17 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	targets := c.replicaIndexes.targets(replicas, func(i int) string {
 		return replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i)
 	})
+	c.spreadTargets, c.spreadDesired = targets, desired
+	for _, i := range c.replicaIndexes.keep {
+		c.keptNames = append(c.keptNames, replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i))
+	}
+	if c.replicaIndexes.set && len(targets) == 0 {
+		// The plan shrank between the wrapper's read and ours: nothing to run, only retire.
+		if err := c.retireStale(ctx, nil, desired, false); err != nil {
+			return notReady("SpreadCleanupFailed", err), fmt.Errorf("application/%s: spread cleanup: %w", c.serviceName, err)
+		}
+		return ready("SpreadCleaned"), nil
+	}
 
 	c.servingImageID = ""
 	// Rolling retires per step and recreate skips converged targets, so both keep the blocking wait.
@@ -951,8 +967,12 @@ func (c *Controller) reconcileRecreate(ctx context.Context, targets []string, de
 // this pass) and returns the final Ready condition, the shared tail
 // every strategy's reconcile* method ends with.
 func (c *Controller) finishReconcile(ctx context.Context, targets []string, desired *store.DesiredService, justDeployed bool) (reconcile.Result, error) {
+	// Only the node holding replica 0 speaks for the cutover; the others would repeat it unproven.
+	primary := c.replicaIndexes.holdsPrimary()
 	if !justDeployed {
-		c.recordAdoptedCutover(ctx, targets[0], desired)
+		if primary {
+			c.recordAdoptedCutover(ctx, targets[0], desired)
+		}
 		if desired.RunsToCompletion() {
 			return ready(ReasonCompleted), nil
 		}
@@ -963,8 +983,10 @@ func (c *Controller) finishReconcile(ctx context.Context, targets []string, desi
 	// liveness history belongs to an instance that no longer exists.
 	c.liveness.resetAll(c.serviceName, targets, time.Now())
 	c.restartBackoff.retain(c.serviceName, targets)
-	c.recordGate(ctx, desired, targets[0], deploysafety.PhaseCutover, deploysafety.StatusPassed, "",
-		fmt.Sprintf("traffic moved to %d ready replica(s)", len(targets)))
+	if primary {
+		c.recordGate(ctx, desired, targets[0], deploysafety.PhaseCutover, deploysafety.StatusPassed, "",
+			fmt.Sprintf("traffic moved to %d ready replica(s)", len(targets)))
+	}
 	c.pinServing(ctx, desired)
 
 	// Runs once per deploy (this codebase's own DeployRecorder below
@@ -978,7 +1000,10 @@ func (c *Controller) finishReconcile(ctx context.Context, targets []string, desi
 	// pre-deploy hook failure (ensureReplicaRunning's own rollback), a
 	// post-deploy hook failure never undoes a cutover that already
 	// succeeded: see runPostDeployHookIfConfigured's own doc comment.
-	if err := c.runPostDeployHookIfConfigured(ctx, targets, desired); err != nil {
+	if c.replicaIndexes.set {
+		// A spread runs the hook after the wrapper commits, once every node is proven.
+		c.hookPending = true
+	} else if err := c.runPostDeployHookIfConfigured(ctx, targets, desired); err != nil {
 		return reconcile.Result{Conditions: []reconcile.Condition{{
 			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionTrue,
 			Reason: "PostDeployHookFailed", Message: err.Error(),
@@ -2786,8 +2811,11 @@ func (c *Controller) staleContainers(ctx context.Context, keep []string) ([]dock
 
 // filterStale is staleContainers' pure filtering half.
 func (c *Controller) filterStale(all []docker.ContainerState, keep []string) []docker.ContainerState {
-	keepSet := make(map[string]bool, len(keep))
+	keepSet := make(map[string]bool, len(keep)+len(c.keptNames))
 	for _, name := range keep {
+		keepSet[name] = true
+	}
+	for _, name := range c.keptNames {
 		keepSet[name] = true
 	}
 
