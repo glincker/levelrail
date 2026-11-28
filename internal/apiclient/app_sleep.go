@@ -79,6 +79,7 @@ type SleepActivity struct {
 	OpenConnections       int        `json:"open_connections"`
 	IdleForSeconds        int64      `json:"idle_for_seconds"`
 	WillSleepAt           *time.Time `json:"will_sleep_at,omitempty"`
+	HeldBy                string     `json:"held_by,omitempty"`
 }
 
 // SleepEnableOptions are the optional settings sent with an enable.

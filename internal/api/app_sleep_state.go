@@ -71,6 +71,8 @@ type sleepActivityView struct {
 	OpenConnections       int        `json:"open_connections"`
 	IdleForSeconds        int64      `json:"idle_for_seconds"`
 	WillSleepAt           *time.Time `json:"will_sleep_at,omitempty"`
+	// HeldBy names the stack member and signal keeping the app awake.
+	HeldBy string `json:"held_by,omitempty"`
 }
 
 func toSleepItems(in []appsleep.Item) []sleepItem {
@@ -179,6 +181,7 @@ func (rt *Router) sleepActivityFor(setting store.AppSleep, now time.Time) sleepA
 				v.LastNetworkActivityAt = &t
 			}
 			v.OpenConnections = snap.OpenConnections
+			v.HeldBy = snap.HeldBy
 			v.IdleForSeconds = int64(snap.Decision.IdleFor / time.Second)
 			if !snap.Decision.WillSleepAt.IsZero() {
 				t := snap.Decision.WillSleepAt

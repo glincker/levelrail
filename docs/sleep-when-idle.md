@@ -206,6 +206,9 @@ Error: sleep when idle cannot be turned on:
     fix: Turn on port wake
 ```
 
+`apps sleep status` also prints `held awake by: <app>: <signal>` while a stack member or
+signal is keeping the app awake. The API carries it as `activity.held_by`, omitted when empty.
+
 ### Tuning
 
 | Variable | Default | Meaning |

@@ -91,6 +91,9 @@ func printSleepEligibility(w io.Writer, app string, r appSleepResource) {
 		if a.LastNetworkActivityAt != nil {
 			_, _ = fmt.Fprintf(w, "  last network:  %s\n", humanAgo(*a.LastNetworkActivityAt, time.Now()))
 		}
+		if a.HeldBy != "" {
+			_, _ = fmt.Fprintf(w, "  held awake by: %s\n", a.HeldBy)
+		}
 		if a.WillSleepAt != nil {
 			_, _ = fmt.Fprintf(w, "  will sleep at: %s\n", a.WillSleepAt.Local().Format(time.RFC3339))
 		}

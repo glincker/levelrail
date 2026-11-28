@@ -113,3 +113,19 @@ func TestRun_AppsSleepEnableFlagsAndRefusal(t *testing.T) {
 		}
 	}
 }
+
+func TestAppsSleepStatusPrintsHeldBy(t *testing.T) {
+	for _, held := range []string{"shop-api: real request", ""} {
+		body := `{"enabled":true,"idle_minutes":30,"eligible":true,"activity":{"open_connections":0,"idle_for_seconds":5,"held_by":"` + held + `"}}`
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(body)) }))
+		var stdout, stderr bytes.Buffer
+		code := run("levelrail-cli-test", []string{"apps", "sleep", "status", "web", "--token", "t", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+		srv.Close()
+		if code != exitOK {
+			t.Fatalf("exit = %d (%s)", code, stderr.String())
+		}
+		if got := strings.Contains(stdout.String(), "held awake by: shop-api: real request"); got != (held != "") {
+			t.Fatalf("held line = %v for %q:\n%s", got, held, stdout.String())
+		}
+	}
+}
