@@ -9,7 +9,7 @@ branch. Instances fetch only that built file, never this folder.
 ```
 announcements/YYYY/<id>.json    one item per file, file name equals id
 schema/announcement.v1.schema.json   JSON Schema of one item, every field documented
-keys/roles.json                 public keys and the tiers each key may sign (add when the keys exist)
+keys/roles.json                 public keys and the tiers each key may sign (key N only for now, the offline security keys are still to be added)
 keys/roles.example.json         empty template
 ```
 

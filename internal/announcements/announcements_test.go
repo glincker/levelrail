@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -288,18 +290,18 @@ func TestDevKeysRefusedInProductionMode(t *testing.T) {
 	dev := newKey(t, "D", TierInfo)
 	entry := "D:" + base64.StdEncoding.EncodeToString(dev.key.Public) + ":info"
 	keys, ignored, err := EffectiveKeys(false, []string{entry})
-	if err != nil || !ignored || len(keys) != 0 {
+	if err != nil || !ignored || len(keys) != 1 || keys[0].ID != "N" {
 		t.Fatalf("production mode must ignore dev keys: %v %v %v", keys, ignored, err)
 	}
 	keys, ignored, err = EffectiveKeys(true, []string{entry})
-	if err != nil || ignored || len(keys) != 1 || keys[0].ID != "D" {
+	if err != nil || ignored || len(keys) != 2 || keys[1].ID != "D" {
 		t.Fatalf("dev mode honours dev keys: %v %v %v", keys, ignored, err)
 	}
 	if _, _, err = EffectiveKeys(true, []string{"nonsense"}); err == nil {
 		t.Fatal("malformed dev key must error")
 	}
-	if len(ProductionKeys()) != 0 {
-		t.Fatal("no production key may be embedded until the owner adds one")
+	if len(ProductionKeys()) != 1 {
+		t.Fatal("exactly the newsletter key N is embedded until the offline security keys exist")
 	}
 }
 
@@ -408,15 +410,16 @@ func TestPollOffMeansNoFetch(t *testing.T) {
 	}
 }
 
-func TestPollWithoutTrustedKeysIsInert(t *testing.T) {
+func TestPollInProductionModeRejectsFeedFromUntrustedKey(t *testing.T) {
 	n := newKey(t, "N", TierInfo)
 	data := feedBytes(1, item("a", TierInfo))
 	fs := newFeedServer(data, sign(data, n))
 	defer fs.srv.Close()
-	m, _, _ := pollSetup(t, "all", fs, n.key)
+	m, ms, _ := pollSetup(t, "all", fs, n.key)
 	m.DevMode = false
-	if err := m.Poll(context.Background()); err != nil || fs.hits.Load() != 0 {
-		t.Fatalf("production mode with the empty key list must not fetch: hits=%d err=%v", fs.hits.Load(), err)
+	_ = m.Poll(context.Background())
+	if len(ms.rows) != 0 || ms.state.LastSequence != 0 {
+		t.Fatalf("a feed signed by a key that is not embedded must store nothing: %+v %+v", ms.rows, ms.state)
 	}
 }
 
@@ -515,5 +518,69 @@ func TestAnnouncementsSafeErrorCodeHidesRawErrors(t *testing.T) {
 	}
 	if got := SafeErrorCode("bad_signature"); got != "bad_signature" {
 		t.Fatalf("stable code changed: %q", got)
+	}
+}
+
+func TestProductionKeysAreExactlyNewsletterKey(t *testing.T) {
+	keys := ProductionKeys()
+	if len(keys) != 1 || keys[0].ID != "N" {
+		t.Fatalf("only key N may be embedded: %+v", keys)
+	}
+	if len(keys[0].Public) != ed25519.PublicKeySize {
+		t.Fatalf("key N is %d bytes, want 32", len(keys[0].Public))
+	}
+	for _, tier := range []string{TierInfo, TierFeature, TierMaintenance, TierNewsletter} {
+		if !keys[0].CanSign(tier) {
+			t.Errorf("key N must sign %s", tier)
+		}
+	}
+	for _, tier := range []string{TierAdvisory, TierCritical} {
+		if keys[0].CanSign(tier) {
+			t.Errorf("key N must not sign %s", tier)
+		}
+	}
+}
+
+func TestProductionKeysRejectFeedSignedByOtherKey(t *testing.T) {
+	// Same id and tiers as N but a different key pair: must never verify.
+	fake := newKey(t, "N", TierNewsletter, TierFeature, TierMaintenance, TierInfo)
+	data := feedBytes(1, item("a", TierInfo))
+	in := VerifyInput{Data: data, SigData: sign(data, fake), Keys: ProductionKeys(), Now: testNow, Limits: testLimits()}
+	if v, err := VerifyFeed(in); err == nil && len(v.Items) != 0 {
+		t.Fatalf("feed signed by an unknown key was accepted: %+v", v.Items)
+	}
+}
+
+func TestProductionKeysMatchRolesFile(t *testing.T) {
+	raw, err := os.ReadFile("../../feed-src/keys/roles.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var roles struct {
+		Keys []struct {
+			KeyID     string   `json:"key_id"`
+			PublicKey string   `json:"public_key"`
+			Tiers     []string `json:"tiers"`
+		} `json:"keys"`
+		Revoked []string `json:"revoked"`
+	}
+	if err := json.Unmarshal(raw, &roles); err != nil {
+		t.Fatal(err)
+	}
+	keys := ProductionKeys()
+	if len(roles.Keys) != len(keys) || len(roles.Revoked) != 0 {
+		t.Fatalf("roles.json has %d keys and %d revoked, embedded %d keys", len(roles.Keys), len(roles.Revoked), len(keys))
+	}
+	for i, k := range keys {
+		r := roles.Keys[i]
+		if r.KeyID != k.ID || r.PublicKey != base64.StdEncoding.EncodeToString(k.Public) {
+			t.Errorf("key %s differs between roles.json and the embedded list", k.ID)
+		}
+		got, want := slices.Clone(r.Tiers), slices.Clone(k.Tiers)
+		slices.Sort(got)
+		slices.Sort(want)
+		if !slices.Equal(got, want) {
+			t.Errorf("key %s tiers differ: %v vs %v", k.ID, got, want)
+		}
 	}
 }

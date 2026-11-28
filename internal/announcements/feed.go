@@ -1,6 +1,6 @@
 // Package announcements verifies, validates and caches the signed
 // announcement feed (security notices, product news, newsletter). The feature
-// is inert until the binary embeds trusted public keys (keys.go), and every
+// accepts only items signed by the trusted public keys embedded in keys.go, and every
 // check fails closed: an item is shown only when signed by keys allowed for
 // its tier.
 package announcements
