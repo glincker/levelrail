@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2466 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2467 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1197,6 +1197,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/addons", Ability: "AbilityRead", Group: "Other", Handler: "handleListAddons", Description: ""},
 	{Method: "GET", Path: "/api/v1/addons/index", Ability: "AbilityRead", Group: "Other", Handler: "handleAddonsIndex", Description: ""},
 	{Method: "POST", Path: "/api/v1/addons/install", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsInstall", Description: ""},
+	{Method: "POST", Path: "/api/v1/addons/install-file", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsInstallFile", Description: ""},
 	{Method: "GET", Path: "/api/v1/addons/lang/{locale}/{ns}", Ability: "AbilityRead", Group: "Other", Handler: "handleAddonLangFile", Description: ""},
 	{Method: "POST", Path: "/api/v1/addons/refresh", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRefresh", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/addons/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRemove", Description: ""},

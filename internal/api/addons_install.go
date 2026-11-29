@@ -68,7 +68,7 @@ func (rt *Router) writeAddonError(w http.ResponseWriter, r *http.Request, what s
 	switch {
 	case errors.Is(err, addons.ErrNotListed), errors.Is(err, addons.ErrNotInstalled):
 		writeError(w, http.StatusNotFound, err.Error())
-	case errors.Is(err, addons.ErrNoIndex), errors.Is(err, addons.ErrInsecureURL):
+	case errors.Is(err, addons.ErrNoIndex), errors.Is(err, addons.ErrInsecureURL), errors.Is(err, addons.ErrDowngrade):
 		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, addons.ErrFetch):
 		writeError(w, http.StatusBadGateway, err.Error())

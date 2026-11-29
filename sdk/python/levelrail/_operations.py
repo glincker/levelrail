@@ -160,6 +160,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAddonLangFile": Operation("GET", "/api/v1/addons/lang/{locale}/{ns}", False, False),
     "handleAddonsIndex": Operation("GET", "/api/v1/addons/index", False, False),
     "handleAddonsInstall": Operation("POST", "/api/v1/addons/install", True, False),
+    "handleAddonsInstallFile": Operation("POST", "/api/v1/addons/install-file", True, False),
     "handleAddonsRefresh": Operation("POST", "/api/v1/addons/refresh", True, False),
     "handleAddonsRemove": Operation("DELETE", "/api/v1/addons/{id}", False, False),
     "handleAddonsRollback": Operation("POST", "/api/v1/addons/{id}/rollback", True, False),

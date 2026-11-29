@@ -12,6 +12,7 @@ Usage:
   levelrail-cli addons index [flags]                      show the signed index, what is available and what is installed
   levelrail-cli addons refresh [flags]                    refetch and re-verify the index, then apply revocations
   levelrail-cli addons install ID[@VERSION] [flags]       install a pack listed in the index (VERSION is needed when several are listed)
+  levelrail-cli addons install --file PACK.json [flags]   install a signed pack file (offline, verified like an online install; --allow-downgrade permits an older version)
   levelrail-cli addons remove ID [flags]                  delete an installed add-on
   levelrail-cli addons rollback ID [flags]                switch back to the previous kept version
   levelrail-cli addons validate DIR|FILE.pack.json [--json]

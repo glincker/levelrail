@@ -897,6 +897,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ADDONS_KEEP_VERSIONS` | [`addons.keep_versions`](/runtime-settings#experimental) | `2` |
 | `APP_ADDONS_MAX_PACK_MB` | [`addons.max_pack_mb`](/runtime-settings#experimental) | `32` |
 | `APP_ADDONS_TRUSTED_ROOTS` | [`addons.trusted_roots`](/runtime-settings#experimental) | empty |
+| `APP_ADDONS_UPDATE_INTERVAL_HOURS` | [`addons.update_interval_hours`](/runtime-settings#experimental) | `24` |
 | `APP_CLOUD_CONNECTIONS_ENABLED` | [`cloud.connections_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_CLUSTER_ADMIN` | [`k8s.allow_cluster_admin`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_PRIVATE_API` | [`k8s.allow_private_api`](/runtime-settings#experimental) | `false` |

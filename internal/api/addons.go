@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -35,7 +36,11 @@ type addonsStoreKey struct {
 
 // addonStore returns the store for the current settings, or false when add-ons are off.
 func (rt *Router) addonStore(r *http.Request) (*addons.Store, bool, error) {
-	cfg := rt.runtimeSettings.ReadAddonsLimits(r.Context())
+	return rt.addonStoreCtx(r.Context())
+}
+
+func (rt *Router) addonStoreCtx(ctx context.Context) (*addons.Store, bool, error) {
+	cfg := rt.runtimeSettings.ReadAddonsLimits(ctx)
 	if !cfg.Enabled || rt.dataDir == "" {
 		return nil, false, nil
 	}

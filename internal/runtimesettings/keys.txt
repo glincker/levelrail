@@ -21,6 +21,7 @@ addons.index_url
 addons.keep_versions
 addons.max_pack_mb
 addons.trusted_roots
+addons.update_interval_hours
 advisor.auto_apply
 advisor.idle_hours
 advisor.node_prices
