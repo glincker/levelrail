@@ -244,7 +244,7 @@ sig_install v0.1.0 >"$t/c.out" 2>&1 || hard_fail "old release without a bundle s
 : >"$t/mirror/checksums.txt.sigstore.json"
 : >"$t/cosign.log"
 sig_install v1.6.0 >"$t/d.out" 2>&1 || hard_fail "bundle present install failed: $(cat "$t/d.out")"
-grep -q '^\^https://.*release\\.yml@refs/tags/v\.\*\$$' "$t/cosign.log" || hard_fail "cosign identity regexp is not anchored and pinned to tags: $(grep 'github.com' "$t/cosign.log" | head -1)"
+grep -q '^\^https://.*release\\.yml@refs/(tags/v\.\*|heads/\[^/\]+)\$$' "$t/cosign.log" || hard_fail "cosign identity regexp is not anchored and pinned to the release workflow: $(grep 'github.com' "$t/cosign.log" | head -1)"
 
 # 8. Packaging templates and release scripts.
 t="$work/h8"

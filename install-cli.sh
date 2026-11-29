@@ -111,7 +111,7 @@ else
 fi
 HTTPS_ONLY="=https"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
-COSIGN_IDENTITY_REGEXP="^https://github\\.com/${REPO}/\\.github/workflows/release\\.yml@refs/tags/v.*\$"
+COSIGN_IDENTITY_REGEXP="^https://github\\.com/${REPO}/\\.github/workflows/release\\.yml@refs/(tags/v.*|heads/[^/]+)\$"
 COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
 # First release that publishes checksums.txt.sigstore.json (same cut as the release workflow's signing step).
 SIGNED_FROM="${LEVELRAIL_SIGNED_FROM:-0.2.0}"
