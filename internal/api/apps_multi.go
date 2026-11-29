@@ -147,6 +147,16 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	if !rt.authorizeServiceNames(w, r, name, specServiceNames(name, req.SingleServiceName, req.Services)) {
 		return
 	}
+	var existingSvcs []store.DesiredService
+	for _, n := range specServiceNames(name, req.SingleServiceName, req.Services) {
+		if svc, gerr := rt.apps.GetDesiredService(r.Context(), n); gerr == nil {
+			existingSvcs = append(existingSvcs, *svc)
+		}
+	}
+	contractDone, cok := rt.envContractDeployGuardAll(w, r, existingSvcs)
+	if !cok {
+		return
+	}
 	inlineSecrets := deploySpecInlineSecrets(req.Services)
 	if len(inlineSecrets) > 0 && rt.secrets == nil {
 		writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
@@ -271,6 +281,7 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		status = http.StatusMultiStatus
 	}
 	rt.nudgeReconciler()
+	contractDone()
 	writeJSON(w, status, resp)
 }
 

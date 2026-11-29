@@ -334,6 +334,13 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "no canary is running for this app")
 		return
 	}
+	contractDone := noEnvContractWarning
+	if stable, gerr := rt.apps.GetDesiredService(r.Context(), name); gerr == nil && stable.Image != c.Image {
+		var cok bool
+		if contractDone, cok = rt.envContractDeployGuard(w, r, stable, true); !cok {
+			return
+		}
+	}
 	if err := rt.promoteCanary(r.Context(), c, "canary promote"); err != nil {
 		var refused canaryRefusedError
 		if errors.As(err, &refused) {
@@ -343,6 +350,7 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadGateway, err.Error())
 		return
 	}
+	contractDone()
 	writeJSON(w, http.StatusOK, rt.toCanaryResource(r.Context(), name, store.CanaryRelease{}, false))
 }
 
@@ -425,6 +433,7 @@ func (rt *Router) CanaryActions() canary.Actions { return canaryActions{rt} }
 
 type canaryActions struct{ rt *Router }
 
+// Policy: the health-driven auto promote stays ungated, only the operator promote is checked.
 func (a canaryActions) Promote(ctx context.Context, rel store.CanaryRelease) error {
 	return a.rt.promoteCanary(ctx, rel, "canary auto promote")
 }

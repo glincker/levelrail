@@ -23,7 +23,18 @@ An env contract lists the keys an app must have, and optionally the shape of eac
 
 ## Where the contract is checked
 
-The contract is checked before deploy, for image deploys, builds and redeploys started from the dashboard, CLI or API, and again inside the build pipeline for git push deploys. In `block` mode the request answers 409 `env_contract_blocked`; in `warn` mode it goes on, records an app event and sets an `Env-Contract-Warning` header, which the CLI prints. Automatic rollbacks and reconciler redeploys are never blocked. Env writes are guarded the same way when they remove or empty a required key. The mode is one global setting, not per app. Run `apps env contract check` or `env check` at any time to see the current result.
+The contract is checked before an operator starts a deploy. In `block` mode the request answers 409 `env_contract_blocked`; in `warn` mode it goes on, records an app event and sets an `Env-Contract-Warning` header (merged across apps when one request deploys several), which the CLI prints.
+
+Gated entry points:
+
+- Image deploys, the registry push webhook, advisory redeploys and manual builds (`POST /apps/{name}/builds`, including the cached-source and imported-repo builds that call it).
+- Multi-service deploys (`deploy-spec`), compose deploys (pasted, template installs onto an existing app, and git-sourced compose) and compose redeploys, for the member apps that already exist.
+- Bulk redeploy: each app is skipped (block) or deployed with an event (warn), since one response covers many apps.
+- Scheduled image deploys, checked when they run, and held image deploys, checked when the freeze releases them. Both fail the run in block mode and record an event in warn mode.
+- Promote, canary promote and split-test promote.
+- Deploy approvals, checked when the deploy or promote is requested and again when it is approved. A blocked approval stays pending.
+
+Not gated, on purpose: rollbacks (an env change a restore would make is still checked by the env write rules), restarts, automatic rollbacks, reconciler redeploys, image auto-update, the health-driven canary promote, and git push builds, which run in the build pipeline without the check. Env writes are guarded when they remove or empty a required key. The mode is one global setting, not per app. Run `apps env contract check` or `env check` at any time to see the current result.
 
 ## Warn or block
 

@@ -165,6 +165,14 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	gateTarget := envContractTarget(&res.target)
+	if req.IncludeEnv {
+		applyPromoteEnv(gateTarget, res.source, buildPromoteDiff(res.source, res.target))
+	}
+	contractDone, ok := rt.envContractDeployGuard(w, r, gateTarget, true)
+	if !ok {
+		return
+	}
 	if res.env.Protected {
 		snapshot, err := promoteEnvSnapshot(res.source, res.target, req.IncludeEnv)
 		if err != nil {
@@ -179,6 +187,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			return
 		}
+		contractDone()
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 		return
 	}
@@ -219,6 +228,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	rt.recordPromoteAudit(r.Context(), r, res.source.Name, res.target.Name)
 
 	rt.nudgeReconciler()
+	contractDone()
 	res2 := toAppResource(updated)
 	writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res2})
 }
