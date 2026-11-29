@@ -109,8 +109,10 @@ func (rt *Router) liveSummarySignals(ctx context.Context, svcs []store.DesiredSe
 	timeout := rt.tunableDuration(ctx, runtimesettings.KeyAppsSummaryTimeout, envAppsSummaryTimeout, defaultAppsSummaryTimeout)
 
 	out := make(map[string]liveSignals, len(svcs))
-	var stale []store.DesiredService
-	for _, s := range svcs {
+	// Pointers into svcs: DesiredService is large and a copy per app dominated list allocations.
+	var stale []*store.DesiredService
+	for i := range svcs {
+		s := &svcs[i]
 		if kinds[s.Name] == appKindCron {
 			continue
 		}
@@ -134,7 +136,7 @@ func (rt *Router) liveSummarySignals(ctx context.Context, svcs []store.DesiredSe
 	)
 	for _, s := range stale {
 		wg.Add(1)
-		go func(s store.DesiredService) {
+		go func(s *store.DesiredService) {
 			defer wg.Done()
 			select {
 			case sem <- struct{}{}:
@@ -142,7 +144,7 @@ func (rt *Router) liveSummarySignals(ctx context.Context, svcs []store.DesiredSe
 			case <-fctx.Done():
 				return
 			}
-			sig, ok := rt.fetchLiveSignals(fctx, s, kinds[s.Name], withDBSize)
+			sig, ok := rt.fetchLiveSignals(fctx, *s, kinds[s.Name], withDBSize)
 			if !ok {
 				return
 			}
