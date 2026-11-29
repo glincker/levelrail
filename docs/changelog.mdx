@@ -4,6 +4,163 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.5.16" description="2026-11-29">
+**Features**
+
+* a build waits a bounded time for a runner of its platform
+* a deploy blocked by the env contract lists the key names and reasons with a fix link
+* a deploy with a missing, empty or malformed key warns or stops before any container changes
+* add regen -explain-budget for fan-in and perf budget failures
+* add regen -resolve for conflicts in generated outputs
+* add-on settings and read-only add-on API
+* **addons:** deterministic language pack builder for every locale
+* **addons:** fetch the signed index over https, cache it, install packs
+* **addons:** hash verified install store with atomic swap and rollback
+* **addons:** install a signed pack file offline
+* **addons:** signed add-on downloader with install, remove and rollback API
+* **addons:** update installed data packs automatically
+* **addons:** validate add-on manifests for data pack kinds
+* **addons:** verify a signed add-on index and revocations
+* agent build requests carry an optional driver and platform, and agents advertise build_driver_v1 plus the drivers they run
+* **api:** add-on refresh, install, remove, rollback and index routes
+* **api:** list installed add-ons and serve language packs
+* apps declare required env keys once, with format and secret rules
+* apps env contract show, set and check, and contract violations in get_app_env
+* build engines and elastic runners are visible and controllable
+* build placement skips nodes that do not offer the requested driver, with older agents counted as buildkit only
+* build runner worker with dry run events, idle destroy and orphan sweep
+* build unsigned language add-on packs on release
+* builds drivers and builds drivers set in the CLI
+* CI runs the regen drift check on draft PRs
+* classify monitors and count visitors from human page views only
+* **cli:** addons list, index, refresh, install, remove, rollback and offline validate
+* content-addressed pipeline step cache
+* contract rules can be added, edited and removed with format and secret toggles
+* dashboard shows env contract violations with a fix action
+* deploys why names who changed each env key since the last good deploy and which env contract rule the app breaks
+* **doctor:** add-on index, trust root, pack integrity, revocation and version rows
+* **domains:** one certificate cell with badge and a single expiry line
+* **domains:** short one-line DNS warnings with a Fix DNS action
+* **domains:** status filters, sort, labeled search column, sticky bulk bar
+* each contract violation has a fix that focuses the key, adds it or converts it to a secret
+* elastic and lease_gen columns with one pending create per architecture
+* elastic preview reads real runner rows, prices and worker events
+* elastic runners are destroyed when the module is off, and builds wait for a platform
+* Engines panel on the Runners page
+* env check CLI and actions/env-check for CI
+* env check for CI, stable contract failure code, contract seeding from compose
+* env contract card on the app env editor lists mode, rules and live violations
+* env contract strings in en, de, fr, es, pt-BR, ja, ru and zh-CN
+* env lint checks dotenv files offline for bad keys, duplicate keys and credential-looking values
+* generate the CLI dispatched verb list from the dispatch switches
+* get_hub, get_env_contract (rules, or violations with check) and get_deploy_why read tools wrapping the existing read routes with the same ability, keys only and no values, slim output schemas to stay in the token budget
+* hourly rollups gain monitor, human view and session columns (migration 3364)
+* hub API and CLI that list deploys, pipeline runs and build nodes together
+* hub page and pipeline run view in the dashboard
+* **i18n:** load add-on language packs from the API
+* ko build driver for Go apps and router sets the build platform
+* ko build driver for Go modules without a Dockerfile
+* map 15 more templates to thesvg marks through the generated logo mapping
+* node agents offer buildkit and, when a buildah 1.24 or newer is on PATH, buildah, and refuse a build for a driver they lack
+* notification centre lists recent env edits per app, key names and actors only for callers with read:sensitive
+* one run, stage and step view for deploys and pipelines
+* operator-supplied extra bot patterns setting, no network fetches
+* People sparkline shows human page loads with an all-requests toggle, visits estimated with a session timeout setting
+* per-job pipeline retry and cancel, rerun of failed jobs, and a live CLI stage view
+* pipeline jobs are placed through the build placement order
+* pre-commit regenerates and stages generated files
+* provision and destroy cores shared by the handlers and the build worker
+* regen builds generators lazily, trims its cache and times each run
+* regen manifest and runner list every generator with its fix command
+* regen stages its own outputs and runs check guards
+* router sets the dispatched build platform from the node arch
+* runner and placement lists mark elastic nodes
+* runners API reports the effective build driver and per node driver capabilities
+* seed env contract from compose required references
+* **settings:** add-on platform runtime settings
+* stable env_contract_blocked failure code
+* stored visitor rollups split monitors, humans-only People series and visit estimate
+* strict stage graph for version 2 pipeline definitions
+* the build runners list shows each node's advertised drivers
+* the Buildah driver hands a node build back as a docker-save tar through the existing transfer path
+* twelve starter pipeline templates
+* Visitors card shows People first, other traffic counts and an ingress footer
+* **web:** add-on language packs in the dashboard
+* **web:** hub per-job retry and cancel, status chips with counts
+* **web:** installed add-on languages in the language picker
+* **web:** read-only Add-ons settings page
+
+
+**Bug Fixes**
+
+* a built image tar must name exactly the requested tag before it is loaded
+* a cancelled or failed buildah build no longer leaves a working container behind
+* a Mac build node is picked from the build placement order
+* apps visitors CLI and client now carry sessions, other_traffic and monitor class, printed as People, visits (estimate), Other traffic and the ingress footer
+* **apps:** a failed digest resolve on create shows as a warning with its reason
+* arm64 compatibility data and gallery index match the mediamtx image change
+* build requests refuse tags that start with a dash or are not image references
+* darwin build nodes build linux images, so the placement order and arch filter no longer skip them
+* dedupe visitors per salt period across rollups and restarts, fold IPv6 to /64, count 101 as 2xx, read the window start hour whole
+* deploys why client and CLI now carry changes.env_by and env_hints (key, action, actor, source, time; rule key, kind, reason), never values
+* Domains setup steps show a completed body, the server address and the Start tab share one source for the public IP, and the help button is labelled on small screens
+* drop the advisory upgrade item from the feed source
+* dry run withholds creates only, teardown with the module off is always real
+* elastic runners always return images as a tar and never get registry credentials
+* elastic runners and node build drivers are safer to run unattended
+* elastic runners are destroyed in the account they were created in
+* emit the JSON pack container from the language pack script
+* emit the JSON pack container from the language pack script
+* failed rollouts show as failed on deployments, hub and overview
+* harden env contract checks, deploy gate and contract edits
+* hub status label matches deploy rows, and the Visitors section scroll offset
+* ko builds use a private empty config dir and ignore build flags from the environment
+* leftover elastic runners are destroyed when the module is switched off
+* limit what env contract checks reveal to callers without read:sensitive
+* make the deploy gate count only stored secrets and handle lookup errors
+* mediamtx healthcheck probes the control API on the ffmpeg (alpine) image instead of the version flag
+* node labels are added one at a time and never replaced after a failed read
+* preflight codegen trigger comes from the manifest and is never skipped
+* **reconcile:** persist a failed attempt after reconcile.inspect_fail_threshold consecutive inspect failures
+* **reconcile:** restore the attempt when a later reconcile finds the release serving, never overwrite a serving one
+* require write:sensitive and audit env contract edits, lock merges
+* reviewed execgate entries for scripts/regen and test/mcp-e2e, dev-only tools with fixed argv
+* runner limits hold until a destroy is confirmed, destroys run before creates
+* set GH_REPO on the nightly summary job so gh issue and label commands work without a git checkout
+* **sleep:** a stack held by a blocked or unreadable member now says so in status
+* the app shell stays on a hard load and the deploy heading shows the full image name
+* the monthly runner budget counts what live runners will still cost
+* the orphan sweep and teardown skip when nodes or labels could not be read
+* **web:** pull step reads resolve_digest and image_pull trace rows
+* **web:** restore a saved add-on language once the add-ons list loads
+* **web:** table rows no longer rely on a tr as containing block
+
+
+**Performance**
+
+* **api:** cache app status buckets per visible app set
+* apps list live summary keeps pointers to the page rows, not copies, and reads the viewer ability only when a database is listed
+* cap go -p per heavy slot and share the Go cache with -trimpath
+* light pre-push for archive, work and agent branches
+* overlap tsc with Go checks and skip vite for test-only web diffs
+* route host sanitizing reuses the input slice when every host is valid
+* ship only referenced doc images in the embedded dashboard
+* skip pre-push for an already verified tree
+* **web:** fleet tiles, next steps and recent activity show their own skeleton while the rest of Start renders
+* **web:** last dashboard counts are kept for 30 minutes and not refetched on every focus
+* **web:** skip unreferenced doc rasters in the embed
+* **web:** the dashboard route no longer awaits apps-summary and the app sample before rendering
+
+
+**Documentation**
+
+* add feature status rows for build drivers, elastic runners, env contract, hub, step cache, per-job controls and visitors
+* build drivers on nodes in the build node routing page
+* document step cache keys and trust rules, per-job retry and cancel, and job placement in pipelines
+* record the 2026-11-29 local MCP run in feature-status
+* state that the env contract is checked before deploy only, add env lint and check visibility
+</Update>
+
 <Update label="1.5.15" description="2026-11-28">
 **Features**
 
