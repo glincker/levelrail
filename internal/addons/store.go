@@ -179,6 +179,16 @@ func (s *Store) addonDir(kind, id string) (string, error) {
 // file by hash, then swaps the current pointer. Any failure leaves the
 // previous version current and no staging data behind.
 func (s *Store) Install(v Verified, pkg Package) (Installed, error) {
+	return s.install(v, pkg, false)
+}
+
+// InstallIfPresent is Install for an unattended update: it refuses with ErrNotInstalled when the add-on was
+// removed meanwhile, so an update can never bring back something an operator deleted.
+func (s *Store) InstallIfPresent(v Verified, pkg Package) (Installed, error) {
+	return s.install(v, pkg, true)
+}
+
+func (s *Store) install(v Verified, pkg Package, requirePresent bool) (Installed, error) {
 	if v.id == "" {
 		return Installed{}, ErrIdentity
 	}
@@ -211,6 +221,11 @@ func (s *Store) Install(v Verified, pkg Package) (Installed, error) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if requirePresent {
+		if _, err := loadPointer(filepath.Join(base, pointerFile)); err != nil {
+			return Installed{}, err
+		}
+	}
 	if err := os.MkdirAll(base, dirMode); err != nil {
 		return Installed{}, storeErr("create add-on dir", err)
 	}

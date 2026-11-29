@@ -8,6 +8,7 @@ export const operations = {
   handleListAddons: ["GET","/api/v1/addons",0,0],
   handleAddonsIndex: ["GET","/api/v1/addons/index",0,0],
   handleAddonsInstall: ["POST","/api/v1/addons/install",1,0],
+  handleAddonsInstallFile: ["POST","/api/v1/addons/install-file",1,0],
   handleAddonLangFile: ["GET","/api/v1/addons/lang/{locale}/{ns}",0,0],
   handleAddonsRefresh: ["POST","/api/v1/addons/refresh",1,0],
   handleAddonsRemove: ["DELETE","/api/v1/addons/{id}",0,0],

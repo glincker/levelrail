@@ -20,6 +20,7 @@ func addonsUsage(prog string) string {
   %[1]s addons index [flags]                      show the signed index, what is available and what is installed
   %[1]s addons refresh [flags]                    refetch and re-verify the index, then apply revocations
   %[1]s addons install ID[@VERSION] [flags]       install a pack listed in the index (VERSION is needed when several are listed)
+  %[1]s addons install --file PACK.json [flags]   install a signed pack file (offline, verified like an online install; --allow-downgrade permits an older version)
   %[1]s addons remove ID [flags]                  delete an installed add-on
   %[1]s addons rollback ID [flags]                switch back to the previous kept version
   %[1]s addons validate DIR|FILE.pack.json [--json]
@@ -177,7 +178,54 @@ func splitAddonRef(ref string) (id, version string) {
 	return id, version
 }
 
+// takeFileFlag removes --file PATH or --file=PATH from args so the shared flag parser never sees it.
+func takeFileFlag(args []string) (path string, rest []string, set, allowDowngrade bool) {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		switch {
+		case a == "--file" || a == "-file":
+			set = true
+			if i+1 < len(args) {
+				path = args[i+1]
+				i++
+			}
+		case a == "--allow-downgrade":
+			allowDowngrade = true
+		case strings.HasPrefix(a, "--file="):
+			set, path = true, strings.TrimPrefix(a, "--file=")
+		default:
+			rest = append(rest, a)
+		}
+	}
+	return path, rest, set, allowDowngrade
+}
+
+func runAddonsInstallFile(prog, path string, allowDowngrade bool, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	r, code, ok := newAddonsRun(prog, "install", args, stderr, lookupEnv, true)
+	if !ok {
+		return code
+	}
+	if path == "" || len(r.fsArgs) != 0 {
+		_, _ = fmt.Fprintf(stderr, "%s: addons install --file takes one pack file and no ID\n\n%s", prog, addonsUsage(prog))
+		return exitUsage
+	}
+	data, err := os.ReadFile(path) //nolint:gosec // the operator names the file
+	if err != nil {
+		return reportError(stdout, stderr, r.jsonOut, newValidationError("cannot read %s: %v", path, err))
+	}
+	in, err := r.client.InstallAddonFile(context.Background(), data, allowDowngrade)
+	if err != nil {
+		return addonsFail(stdout, stderr, r.jsonOut, "install add-on from file", err)
+	}
+	return writeScheduledTaskResult(stdout, stderr, r.of, in, func() {
+		_, _ = fmt.Fprintf(stdout, "installed %s %s (%s) from file\n", in.ID, in.Version, in.Kind)
+	})
+}
+
 func runAddonsInstall(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if path, rest, set, allowDowngrade := takeFileFlag(args); set {
+		return runAddonsInstallFile(prog, path, allowDowngrade, rest, stdout, stderr, lookupEnv)
+	}
 	r, code, ok := newAddonsRun(prog, "install", args, stderr, lookupEnv, true)
 	if !ok {
 		return code

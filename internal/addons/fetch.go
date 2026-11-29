@@ -164,6 +164,9 @@ func (c *Client) Cached(roots []ed25519.PublicKey, lim Limits) (Index, error) {
 type packDoc struct {
 	Manifest string            `json:"manifest"`
 	Files    map[string]string `json:"files"`
+	// KeyID and Signature are only set on a pack meant for an offline install.
+	KeyID     string `json:"publisher_key_id,omitempty"`
+	Signature string `json:"manifest_signature,omitempty"`
 }
 
 // EncodePack builds the container bytes a publisher uploads.
@@ -177,31 +180,45 @@ func EncodePack(pkg Package) ([]byte, error) {
 
 // DecodePack parses container bytes already checked against the signed size and hash.
 func DecodePack(data []byte) (Package, error) {
+	pkg, _, _, err := decodePackDoc(data)
+	return pkg, err
+}
+
+func decodePackDoc(data []byte) (Package, string, string, error) {
 	var d packDoc
 	if err := json.NewDecoder(bytes.NewReader(data)).Decode(&d); err != nil {
-		return Package{}, bad("the pack is not a valid container")
+		return Package{}, "", "", bad("the pack is not a valid container")
 	}
 	if len(d.Files) > maxPackFiles {
-		return Package{}, fmt.Errorf("%w: too many files", ErrTooLarge)
+		return Package{}, "", "", fmt.Errorf("%w: too many files", ErrTooLarge)
 	}
 	man, err := base64.StdEncoding.DecodeString(d.Manifest)
 	if err != nil {
-		return Package{}, bad("the pack manifest is not base64")
+		return Package{}, "", "", bad("the pack manifest is not base64")
 	}
 	pkg := Package{ManifestRaw: man, Files: make(map[string][]byte, len(d.Files))}
 	for p, enc := range d.Files {
 		b, err := base64.StdEncoding.DecodeString(enc)
 		if err != nil {
-			return Package{}, bad("a pack file is not base64")
+			return Package{}, "", "", bad("a pack file is not base64")
 		}
 		pkg.Files[p] = b
 	}
-	return pkg, nil
+	return pkg, d.KeyID, d.Signature, nil
 }
 
 // Install downloads the pack for id@version from idx, checks size and hash,
 // verifies the manifest against the index, then hands it to the store.
 func (c *Client) Install(ctx context.Context, st *Store, idx Index, id, version string, lim Limits) (Installed, error) {
+	return c.install(ctx, st, idx, id, version, lim, false)
+}
+
+// InstallIfPresent is Install for an add-on that must still be installed when the swap happens.
+func (c *Client) InstallIfPresent(ctx context.Context, st *Store, idx Index, id, version string, lim Limits) (Installed, error) {
+	return c.install(ctx, st, idx, id, version, lim, true)
+}
+
+func (c *Client) install(ctx context.Context, st *Store, idx Index, id, version string, lim Limits, requirePresent bool) (Installed, error) {
 	e, ok := idx.Find(id, version)
 	if !ok {
 		return Installed{}, ErrNotListed
@@ -244,6 +261,9 @@ func (c *Client) Install(ctx context.Context, st *Store, idx Index, id, version 
 	v, err := idx.Verify(e, pkg.ManifestRaw)
 	if err != nil {
 		return Installed{}, err
+	}
+	if requirePresent {
+		return st.InstallIfPresent(v, pkg)
 	}
 	return st.Install(v, pkg)
 }

@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 )
 
@@ -66,6 +67,17 @@ func (c *Client) RefreshAddons(ctx context.Context) (AddonRefreshResult, error) 
 func (c *Client) InstallAddon(ctx context.Context, id, version string) (InstalledAddon, error) {
 	var out InstalledAddon
 	err := c.do(ctx, http.MethodPost, "/api/v1/addons/install", map[string]string{"id": id, "version": version}, &out)
+	return out, err
+}
+
+// InstallAddonFile calls POST /api/v1/addons/install-file with a signed pack container (JSON bytes).
+func (c *Client) InstallAddonFile(ctx context.Context, pack []byte, allowDowngrade bool) (InstalledAddon, error) {
+	var out InstalledAddon
+	path := "/api/v1/addons/install-file"
+	if allowDowngrade {
+		path += "?allow_downgrade=true"
+	}
+	err := c.do(ctx, http.MethodPost, path, json.RawMessage(pack), &out)
 	return out, err
 }
 

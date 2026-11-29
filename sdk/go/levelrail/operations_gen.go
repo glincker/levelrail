@@ -152,6 +152,7 @@ var Operations = map[string]Operation{
 	"handleAddonLangFile":                      {Method: "GET", Path: "/api/v1/addons/lang/{locale}/{ns}", HasBody: false, Stream: false},
 	"handleAddonsIndex":                        {Method: "GET", Path: "/api/v1/addons/index", HasBody: false, Stream: false},
 	"handleAddonsInstall":                      {Method: "POST", Path: "/api/v1/addons/install", HasBody: true, Stream: false},
+	"handleAddonsInstallFile":                  {Method: "POST", Path: "/api/v1/addons/install-file", HasBody: true, Stream: false},
 	"handleAddonsRefresh":                      {Method: "POST", Path: "/api/v1/addons/refresh", HasBody: true, Stream: false},
 	"handleAddonsRemove":                       {Method: "DELETE", Path: "/api/v1/addons/{id}", HasBody: false, Stream: false},
 	"handleAddonsRollback":                     {Method: "POST", Path: "/api/v1/addons/{id}/rollback", HasBody: true, Stream: false},

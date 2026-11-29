@@ -19,6 +19,7 @@ const (
 	KeyAddonsKeepVersions   = "addons.keep_versions"
 	KeyAddonsAutoUpdate     = "addons.auto_update_data_packs"
 	KeyAddonsTrustedRoots   = "addons.trusted_roots"
+	KeyAddonsUpdateHours    = "addons.update_interval_hours"
 )
 
 func addonsIndexURLCheck(v string) error {
@@ -73,6 +74,11 @@ func init() {
 		Title:       "Add-ons: update data packs automatically",
 		Description: "Installs newer signed versions of data-only packs by itself. Off by default, every update is still verified against the signed index.",
 	})
+	registerLimit(Definition{
+		Key: KeyAddonsUpdateHours, Category: cat, Default: "24", Env: "APP_ADDONS_UPDATE_INTERVAL_HOURS", Apply: ApplyLive,
+		Title:       "Add-ons: update check interval",
+		Description: "Hours between automatic data pack update checks, used only while automatic updates are on. From 1 to 720. The next wait uses a changed value.",
+	}, 1, 720)
 	Register(Definition{
 		Key: KeyAddonsTrustedRoots, Category: cat, Kind: KindStringList, Default: "", Env: "APP_ADDONS_TRUSTED_ROOTS", Apply: ApplyLive,
 		CheckItem:   addonsRootCheck,
@@ -89,6 +95,7 @@ type AddonsLimits struct {
 	IndexMaxAge  time.Duration
 	Keep         int
 	AutoUpdate   bool
+	UpdateEvery  time.Duration
 	TrustedRoots []string
 }
 
@@ -101,6 +108,7 @@ func (s *Service) ReadAddonsLimits(ctx context.Context) AddonsLimits {
 		IndexMaxAge:  time.Duration(s.Limit(ctx, KeyAddonsIndexMaxAgeHrs)) * time.Hour,
 		Keep:         s.Limit(ctx, KeyAddonsKeepVersions),
 		AutoUpdate:   s.Bool(ctx, KeyAddonsAutoUpdate),
+		UpdateEvery:  time.Duration(s.Limit(ctx, KeyAddonsUpdateHours)) * time.Hour,
 		TrustedRoots: s.List(ctx, KeyAddonsTrustedRoots),
 	}
 }
