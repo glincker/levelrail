@@ -136,6 +136,9 @@ func (x *executor) updateApp(ctx context.Context, r *Resource, f map[string]any,
 	if err := x.do(ctx, http.MethodPut, "/api/v1/apps/"+esc(r.Name), body, &out); err != nil {
 		return err
 	}
+	if err := x.refsBeforeEnvUnset(ctx, r.Name, fields.SecretRefs, envUnset, &live.wire); err != nil {
+		return err
+	}
 	if len(envSet) > 0 || len(envUnset) > 0 {
 		var merged struct {
 			EnvDirty bool `json:"env_dirty"`
