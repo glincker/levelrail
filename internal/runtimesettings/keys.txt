@@ -62,6 +62,7 @@ api.rate_limit_redeem_rpm
 api.rate_limit_write_rpm
 api.route_stat_bound
 api.slow_request_threshold
+api.status_bucket_cache_seconds
 app.image_keep
 app.image_keep_overrides
 app_metrics.max_body_bytes
