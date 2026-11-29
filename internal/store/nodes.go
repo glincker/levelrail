@@ -121,6 +121,9 @@ type Node struct {
 // ErrNodeNotFound is returned by GetNode when no node has that ID.
 var ErrNodeNotFound = errors.New("store: node not found")
 
+// ErrNodeHostsReplicas means a service's replica placement still names the node.
+var ErrNodeHostsReplicas = errors.New("store: node still hosts spread replicas")
+
 // ErrNodeNameTaken is returned by SaveNode when name is already used by
 // a different node: node names are operator-facing identifiers (shown
 // in the join command, the node list), so collisions need to surface as
@@ -223,6 +226,15 @@ func (db *DB) ListNodes(ctx context.Context) ([]Node, error) {
 // elsewhere (e.g. SaveDesiredService's node_id exception is enforced by
 // which method gets called, not by a check inside one shared method).
 func (db *DB) DeleteNode(ctx context.Context, id string) error {
+	if id != "" {
+		var n int
+		if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_services WHERE EXISTS (SELECT 1 FROM json_each(replica_nodes) WHERE value = ?)`, id).Scan(&n); err != nil {
+			return fmt.Errorf("store: check replica placement of node %q: %w", id, err)
+		}
+		if n > 0 {
+			return fmt.Errorf("%w: %d service(s) place replicas on %q", ErrNodeHostsReplicas, n, id)
+		}
+	}
 	if _, err := db.ExecContext(ctx, `DELETE FROM nodes WHERE id = ?`, id); err != nil {
 		return fmt.Errorf("store: delete node %q: %w", id, err)
 	}

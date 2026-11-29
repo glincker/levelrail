@@ -75,6 +75,12 @@ Migrations: one forward-only migration adds `spread_cleanup_nodes`. No change to
 - **Cleanup fails on a reachable node.** The row is kept (a failed attempt adds it when missing) and `attempted_at` is stamped, so the retry wait counts from the last attempt and `added_at` only drives max age.
 - **App deleted while a node is down.** The row cascades away with the service, so a replica on that node is not cleaned up and must be removed by hand. Dropping the cascade would only leave rows no controller reads, so the limit is accepted for now.
 
+- **Home node down after failover.** The wrapper does not turn the service not-ready for the unreachable home runtime: failover commits once the new nodes are proven and the service reads Ready. The home node is cleaned through the same retry wait as any other node (its row is written at the commit); only a home node still in the committed placement is cleaned immediately. A home node whose row is gone keeps the plain offline controller.
+- **Node only named in `ReplicaNodes`.** Deleting it is refused (409 from the API, skipped by the never-connected expiry) while any service placement names it; stale nodes with no node row are not tracked or built.
+- **Owed post-deploy hook.** The flag lives in shared state keyed by service so it outlives the per-pass controller rebuild, and it is consumed only after the commit succeeds.
+- **Waiting cleanup rows.** The pass requeues at the earliest row's due time so event-driven mode does not wait for the full resync. Row removal always issues the DELETE.
+- **Migrations.** 3366 stays as first shipped; 3367 adds `attempted_at`.
+
 ## What cannot be verified locally
 
 - Real cross-node traffic over the mesh to a replica on another host, and the health gated pool dropping it when the host dies.

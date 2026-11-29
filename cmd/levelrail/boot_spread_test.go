@@ -260,6 +260,9 @@ func offlineHomeDeps(t *testing.T) dynamicSourceDeps {
 
 func TestSpreadHomeNodeOfflineStillWrapped(t *testing.T) {
 	deps := offlineHomeDeps(t)
+	if err := deps.db.SaveNode(context.Background(), store.Node{ID: "home", Name: "home"}); err != nil {
+		t.Fatal(err)
+	}
 	svcs := []store.DesiredService{{Name: "web", NodeID: "home", Image: "img:1", Port: 80, Replicas: 2, ReplicaNodes: []string{"home", ""}}}
 	ctls := appControllersFor(context.Background(), deps, svcs)
 	if _, ok := ctls[0].(*application.NodeOfflineController); ok {

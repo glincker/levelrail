@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-
+	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -453,6 +453,12 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 		nodeID := runtimeNodeID(deps, svc.NodeID)
 		svcRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, nodeID)
 		spread := spreadWanted(ctx, deps, svc, cleanup)
+		if err != nil && spread && svc.NodeID != "" {
+			// A home node whose row is gone cannot come back, so keep the plain offline status.
+			if _, gerr := deps.db.GetNode(ctx, svc.NodeID); errors.Is(gerr, store.ErrNodeNotFound) {
+				spread = false
+			}
+		}
 		if err != nil && !spread {
 			deps.logger.Warn("skipping service for this reconcile pass: node transport unavailable",
 				slog.String("service", svc.Name), slog.String("node_id", svc.NodeID), slog.String("error", err.Error()))
@@ -466,8 +472,12 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 			}
 			controllers = append(controllers, spreadControllerFor(ctx, deps, svc, appOpts, snap, plan, cleanup))
 			// A down home node has no runtime to prefetch from; the wrapper builds its offline sub.
-			if !svc.Suspended && err == nil {
-				spreadPrefetch(deps, svc, targets, svcRuntime, nodeID)
+			if !svc.Suspended {
+				var homeRT docker.Runtime
+				if err == nil {
+					homeRT = svcRuntime
+				}
+				spreadPrefetch(deps, svc, targets, homeRT, nodeID)
 			}
 			continue
 		}
@@ -543,6 +553,17 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 		controllers = append(controllers, database.New(desired.Name, deps.db, dbRuntime, dbOpts...))
 	}
 	return controllers
+}
+
+var (
+	spreadHookOnce sync.Once
+	spreadHookInst *application.SpreadHookState
+)
+
+// spreadHookState is shared so an owed post-deploy hook survives the per-pass controller rebuild.
+func spreadHookState() *application.SpreadHookState {
+	spreadHookOnce.Do(func() { spreadHookInst = application.NewSpreadHookState() })
+	return spreadHookInst
 }
 
 var (
