@@ -223,6 +223,7 @@ var Tree = map[string]*Node{
 	"mobile":  {Subs: map[string]*Node{"pair": nil, "devices": {Subs: map[string]*Node{"list": nil, "revoke": nil}}}},
 	"domains": {Subs: map[string]*Node{
 		"dns-status":           nil,
+		"preview-domain":       {Subs: map[string]*Node{"status": nil, "set": nil, "clear": nil, "check": nil}},
 		"list":                 nil,
 		"cloudflare-dns":       {Subs: map[string]*Node{"get": nil, "set": nil, "clear": nil}},
 		"route53-dns":          {Subs: map[string]*Node{"get": nil, "set": nil, "clear": nil}},
