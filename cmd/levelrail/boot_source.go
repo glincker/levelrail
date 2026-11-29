@@ -567,6 +567,17 @@ func spreadHookState() *application.SpreadHookState {
 }
 
 var (
+	spreadInspectOnce sync.Once
+	spreadInspectInst *application.SpreadInspectState
+)
+
+// spreadInspectState is shared so the inspect failure count survives the per-pass controller rebuild.
+func spreadInspectState() *application.SpreadInspectState {
+	spreadInspectOnce.Do(func() { spreadInspectInst = application.NewSpreadInspectState() })
+	return spreadInspectInst
+}
+
+var (
 	pendingReadinessOnce sync.Once
 	pendingReadinessInst *application.PendingReadiness
 )

@@ -281,6 +281,7 @@ type Controller struct {
 
 	rollouts             RolloutRecorder           // nil is valid: rollout state just isn't recorded
 	inspectFailThreshold func(context.Context) int // see WithInspectFailThreshold
+	capturing            bool                      // rollout writes go to a spread capture, so the primary gate does not apply
 	inspectMu            sync.Mutex
 	inspect              *inspectTrack
 	servingImageID       string                                        // image ID of the last replica proven ready this pass
@@ -366,13 +367,7 @@ func WithSecretResolver(r SecretResolver) Option {
 // Without one configured (the default), Reconcile behaves exactly as
 // before, deploys just aren't measured.
 func WithDeployRecorder(r DeployRecorder) Option {
-	return func(ctrl *Controller) {
-		ctrl.deployRecorder = r
-		// A spread wrapper's capture also takes the rollout writes, so a wrapped sub never stamps history itself.
-		if rr, ok := r.(RolloutRecorder); ok {
-			ctrl.rollouts = rr
-		}
-	}
+	return func(ctrl *Controller) { ctrl.deployRecorder = r }
 }
 
 // WithMeshDNSAddr points every container this controller creates at addr,
