@@ -18,8 +18,7 @@ import {
 } from '../../lib/dashboardLayout'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { SkeletonTile } from '@/components/kit'
-import { DashboardPending } from './DashboardPending'
+import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
 import { DashboardHero } from './DashboardHero'
 import { FleetTiles } from './FleetTiles'
@@ -87,10 +86,30 @@ function UsageDetails() {
   )
 }
 
-function SectionPending({ className }: { className?: string }) {
+type PendingShape = 'tiles' | 'list'
+
+// Shaped like the section it stands in for so the page does not jump when data lands.
+function SectionPending({
+  shape,
+  className,
+}: {
+  shape: PendingShape
+  className?: string
+}) {
   return (
     <div aria-busy="true" className={className}>
-      <SkeletonTile className="h-28" />
+      {shape === 'tiles' ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
+          {Array.from({ length: 4 }, (_, i) => (
+            <SkeletonTile key={i} />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <SkeletonLine width={160} className="h-4" />
+          <SkeletonTile className="h-20" />
+        </div>
+      )}
     </div>
   )
 }
@@ -112,7 +131,7 @@ function StartView({
       summary && sample ? (
         <NextSteps summary={summary} sample={sample} />
       ) : (
-        <SectionPending />
+        <SectionPending shape="list" />
       ),
     apps: (
       <>
@@ -122,12 +141,16 @@ function StartView({
         </div>
       </>
     ),
-    activity: sample ? <RecentActivity sample={sample} /> : <SectionPending />,
+    activity: sample ? (
+      <RecentActivity sample={sample} />
+    ) : (
+      <SectionPending shape="list" />
+    ),
     fleet:
       summary && sample ? (
         <FleetTiles summary={summary} sample={sample} />
       ) : (
-        <SectionPending />
+        <SectionPending shape="tiles" />
       ),
     resources: <ResourcesSection />,
     advisor: <ResourceAdvisorTile />,
@@ -228,11 +251,11 @@ export function DashboardHome({
   const total = summary?.total ?? 0
   const hasApps = total > 0 || anyApps.data === true
 
-  if (total === 0 && anyApps.isPending) {
-    return <DashboardPending />
-  }
+  // While the fleet scans are pending the shell and tabs paint with section
+  // skeletons; the first-run view only replaces them once no app is confirmed.
+  const unknown = total === 0 && anyApps.isPending
 
-  if (!hasApps || (deployStarted && !firstRunDone)) {
+  if (!unknown && (!hasApps || (deployStarted && !firstRunDone))) {
     const firstRun = (
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-8">
