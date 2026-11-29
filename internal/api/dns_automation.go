@@ -31,6 +31,8 @@ const (
 	dnsResultSkipped = "skipped"
 	dnsResultError   = "error"
 	dnsResultPreview = "preview"
+	// dnsResultLeftInPlace means Levelrail did not remove a record because it is gone, changed or not its own.
+	dnsResultLeftInPlace = "left_in_place"
 )
 
 const (
@@ -454,7 +456,8 @@ func (rt *Router) removeManagedDNS(ctx context.Context, r *http.Request, app, do
 			saved.Zone = row.Zone
 		}
 		res := domainDNSResult{Domain: domain, Provider: saved.Provider, Zone: saved.Zone, Record: &dnsRecordResource{Name: row.Name, Type: row.RecordType, Value: row.Value}}
-		if err := deleteExactRecord(ctx, &saved, rr); err != nil {
+		matched, err := deleteExactRecordMatched(ctx, &saved, rr)
+		if err != nil {
 			rt.logger.Error("api: dns automation: delete managed record failed", slog.String("error", err.Error()), slog.String("domain", domain))
 			res.DNS, res.Message = dnsResultError, "could not delete the record"
 			out = append(out, res)
@@ -462,6 +465,13 @@ func (rt *Router) removeManagedDNS(ctx context.Context, r *http.Request, app, do
 		}
 		if err := ms.DeleteManagedDNSRecord(ctx, domain, row.RecordType); err != nil {
 			rt.logger.Warn("api: dns automation: untrack record failed", slog.String("error", err.Error()), slog.String("domain", domain))
+		}
+		if !matched {
+			// Gone or changed means it is no longer the record we wrote, so the tracking row is cleared too.
+			rt.recordDNSAudit(ctx, r, store.AuditActionDNSRecordLeftInPlace, app, domain, rr)
+			res.DNS, res.Message = dnsResultLeftInPlace, "the record is already gone or was changed, so it was left in place"
+			out = append(out, res)
+			continue
 		}
 		rt.recordDNSAudit(ctx, r, store.AuditActionDNSRecordDeleted, app, domain, rr)
 		res.DNS, res.Message = "deleted", "removed the record Levelrail created"
@@ -483,7 +493,7 @@ func (rt *Router) recordDNSAudit(ctx context.Context, r *http.Request, action, a
 	switch action {
 	case store.AuditActionDNSRecordUpdated:
 		method = http.MethodPut
-	case store.AuditActionDNSRecordDeleted:
+	case store.AuditActionDNSRecordDeleted, store.AuditActionDNSRecordLeftInPlace:
 		method = http.MethodDelete
 	}
 	entry := store.AuditEntry{
@@ -522,17 +532,23 @@ func (rt *Router) callerIsRoot(r *http.Request) bool {
 // and data (matching the stored TTL too, which providers require), and does
 // nothing when it is gone or has changed.
 func deleteExactRecord(ctx context.Context, t *dnsTarget, want libdns.RR) error {
+	_, err := deleteExactRecordMatched(ctx, t, want)
+	return err
+}
+
+// deleteExactRecordMatched is deleteExactRecord that also reports whether a record matched and was deleted.
+func deleteExactRecordMatched(ctx context.Context, t *dnsTarget, want libdns.RR) (bool, error) {
 	live, err := t.Manager.GetRecords(ctx, t.Zone)
 	if err != nil {
-		return err
+		return false, err
 	}
 	for _, rec := range live {
 		rr := rec.RR()
 		if strings.EqualFold(rr.Name, want.Name) && rr.Type == want.Type &&
 			strings.EqualFold(strings.TrimSuffix(rr.Data, "."), strings.TrimSuffix(want.Data, ".")) {
 			_, err := t.Manager.DeleteRecords(ctx, t.Zone, []libdns.Record{rec})
-			return err
+			return err == nil, err
 		}
 	}
-	return nil
+	return false, nil
 }

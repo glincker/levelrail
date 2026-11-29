@@ -514,8 +514,8 @@ func (s *bootState) startReconciler() {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressDNS01AllHosts)
 		},
 		previewWildcard: func(c context.Context) ingressreconcile.PreviewWildcardState {
-			domain, confirmed, keep := s.apiRouter.PreviewWildcardState(c)
-			return ingressreconcile.PreviewWildcardState{Domain: domain, Confirmed: confirmed, Keep: keep}
+			domain, confirmed, keep, hosts := s.apiRouter.PreviewWildcardState(c)
+			return ingressreconcile.PreviewWildcardState{Domain: domain, Confirmed: confirmed, Keep: keep, Hosts: hosts}
 		},
 		fallbackCerts: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressFallbackCerts)

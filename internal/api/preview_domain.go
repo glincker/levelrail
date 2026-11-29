@@ -10,12 +10,32 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
-// previewDomainSetting is the configured preview domain, empty when the feature is off.
-func (rt *Router) previewDomainSetting(ctx context.Context) string {
+// previewDomainRaw is the stored preview domain as set, whatever its safety.
+func (rt *Router) previewDomainRaw(ctx context.Context) string {
 	if rt.runtimeSettings == nil {
 		return ""
 	}
 	return strings.Trim(strings.ToLower(strings.TrimSpace(rt.runtimeSettings.String(ctx, runtimesettings.KeyPreviewsDomain))), ".")
+}
+
+// previewDomainSetting is the effective preview domain, empty when the feature is off. A value
+// that reached the setting by the generic API or the env seed is ignored when it is unsafe.
+func (rt *Router) previewDomainSetting(ctx context.Context) string {
+	domain := rt.previewDomainRaw(ctx)
+	if domain == "" {
+		return ""
+	}
+	primary := ""
+	if rt.ingressSettings != nil {
+		if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil {
+			primary = s.PrimaryDomain
+		}
+	}
+	if why := previewDomainStructureError(domain, primary); why != "" {
+		rt.warnPreviewDomainOnce(domain, why)
+		return ""
+	}
+	return domain
 }
 
 // previewNamePolicy reads the live naming settings. The dashboard label is always reserved.

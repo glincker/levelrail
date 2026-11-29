@@ -15,6 +15,8 @@ const (
 	AuditActionDNSRecordCreated = "dns_record.created"
 	AuditActionDNSRecordUpdated = "dns_record.updated"
 	AuditActionDNSRecordDeleted = "dns_record.deleted"
+	// AuditActionDNSRecordLeftInPlace records a removal that found the record gone or changed.
+	AuditActionDNSRecordLeftInPlace = "dns_record.left_in_place"
 )
 
 // ErrAutomationRunNotFound is returned for an unknown run id.

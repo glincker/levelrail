@@ -617,6 +617,8 @@ type PreviewWildcardState struct {
 	Domain    string
 	Confirmed bool
 	Keep      []string
+	// Hosts are the hosts of real preview deploys, the only ones the wildcard replaces.
+	Hosts []string
 }
 
 // WithPreviewWildcard supplies the live preview domain state, resolved on each pass.
@@ -643,7 +645,7 @@ func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingres
 		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
 			"DNS provider credential missing: the preview wildcard certificate needs DNS-01, so previews keep per-host certificates")
 	default:
-		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep}
+		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep, Hosts: st.Hosts}
 	}
 	return ingress.PreviewWildcard{}
 }

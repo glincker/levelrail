@@ -20,7 +20,8 @@ func previewOpts(hosts ...string) RoutesOptions {
 }
 
 func TestPreviewDomainWildcardSubjectOnly(t *testing.T) {
-	pw := PreviewWildcard{Domain: "previews.example.com", Keep: []string{"www.previews.example.com"}}
+	pw := PreviewWildcard{Domain: "previews.example.com", Keep: []string{"www.previews.example.com"},
+		Hosts: []string{"a.previews.example.com", "b.previews.example.com", "www.previews.example.com", "x.a.previews.example.com"}}
 	tests := []struct {
 		name  string
 		hosts []string
@@ -36,8 +37,12 @@ func TestPreviewDomainWildcardSubjectOnly(t *testing.T) {
 			[]string{"x.a.previews.example.com", "*.previews.example.com"}},
 		{"explicit wildcard is not duplicated", []string{"*.previews.example.com", "a.previews.example.com"}, pw, true,
 			[]string{"*.previews.example.com"}},
-		{"preview domain equal to base wildcard is one subject", []string{"*.example.com", "a.example.com"}, PreviewWildcard{Domain: "example.com"}, true,
+		{"preview domain equal to base wildcard is one subject", []string{"*.example.com", "a.example.com"}, PreviewWildcard{Domain: "example.com", Hosts: []string{"a.example.com"}}, true,
 			[]string{"*.example.com"}},
+		{"preview equal to base keeps every non-preview app host", []string{"shop.example.com", "api.example.com", "a.example.com"}, PreviewWildcard{Domain: "example.com", Hosts: []string{"a.example.com"}}, true,
+			[]string{"shop.example.com", "api.example.com", "*.example.com"}},
+		{"explicit app host under the preview domain keeps its own subject", []string{"x.previews.example.com", "a.previews.example.com"}, pw, true,
+			[]string{"x.previews.example.com", "*.previews.example.com"}},
 		{"explicit host of another app stays", []string{"api.example.com", "a.previews.example.com"}, pw, true,
 			[]string{"api.example.com", "*.previews.example.com"}},
 		{"no provider: unchanged", []string{"a.previews.example.com"}, pw, false, []string{"a.previews.example.com"}},
@@ -57,7 +62,7 @@ func TestPreviewDomainWildcardConfig(t *testing.T) {
 	for _, dns01All := range []bool{false, true} {
 		opts := previewOpts("app.example.com", "a.previews.example.com", "b.previews.example.com")
 		opts.DNS01AllHosts = dns01All
-		opts.PreviewWildcard = PreviewWildcard{Domain: "previews.example.com"}
+		opts.PreviewWildcard = PreviewWildcard{Domain: "previews.example.com", Hosts: []string{"a.previews.example.com", "b.previews.example.com"}}
 		cfg, err := BuildRoutesConfig(opts)
 		if err != nil {
 			t.Fatal(err)
@@ -93,19 +98,26 @@ func TestPreviewDomainOffKeepsConfigIdentical(t *testing.T) {
 			t.Fatal(err)
 		}
 		// A preview domain with no provider must also leave the config untouched.
-		withPW := base
-		withPW.PreviewWildcard = PreviewWildcard{Domain: "previews.example.com"}
-		if base.DNSProvider != nil {
-			withPW.PreviewWildcard = PreviewWildcard{}
+		// Off (empty domain) with a provider present, even with leftover hosts, and no provider with a domain.
+		variants := []PreviewWildcard{
+			{},
+			{Hosts: []string{"a.previews.example.com", "b.previews.example.com"}, Keep: []string{"www.previews.example.com"}},
 		}
-		got, err := BuildRoutesConfig(withPW)
-		if err != nil {
-			t.Fatal(err)
+		if base.DNSProvider == nil {
+			variants = append(variants, PreviewWildcard{Domain: "previews.example.com", Hosts: []string{"a.previews.example.com"}})
 		}
-		a, _ := json.Marshal(want)
-		b, _ := json.Marshal(got)
-		if string(a) != string(b) {
-			t.Fatalf("config %d differs:\n%s\n%s", i, a, b)
+		for vi, pw := range variants {
+			withPW := base
+			withPW.PreviewWildcard = pw
+			got, err := BuildRoutesConfig(withPW)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a, _ := json.Marshal(want)
+			b, _ := json.Marshal(got)
+			if string(a) != string(b) {
+				t.Fatalf("config %d variant %d differs:\n%s\n%s", i, vi, a, b)
+			}
 		}
 	}
 }

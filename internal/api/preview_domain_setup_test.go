@@ -191,7 +191,10 @@ func TestPreviewDomainDisableLeavesChangedAndUntrackedRecords(t *testing.T) {
 
 func TestPreviewDomainStatus(t *testing.T) {
 	f := previewDomainSetupFixture(t)
+	clock := time.Now()
+	f.rt.pdState.now = func() time.Time { return clock }
 	get := func() previewDomainStatusResponse {
+		clock = clock.Add(11 * time.Minute) // past the cached provider answer
 		rec := f.do(t, http.MethodGet, previewDomainBase+"/status", "")
 		if rec.Code != http.StatusOK {
 			t.Fatalf("status = %d %s", rec.Code, rec.Body.String())

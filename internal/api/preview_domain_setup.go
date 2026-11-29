@@ -63,11 +63,12 @@ func (rt *Router) validatePreviewDomain(ctx context.Context, domain string) (zon
 	if err := validateHostname(domain); err != nil {
 		return zone, http.StatusBadRequest, "domain: " + err.Error()
 	}
-	if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil && s.PrimaryDomain != "" {
-		primary := strings.ToLower(s.PrimaryDomain)
-		if domain == primary || strings.HasSuffix(primary, "."+domain) {
-			return zone, http.StatusBadRequest, "the preview domain must be a dedicated subdomain, not the primary domain or a parent of it"
-		}
+	primary := ""
+	if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil {
+		primary = s.PrimaryDomain
+	}
+	if why := previewDomainStructureError(domain, primary); why != "" {
+		return zone, http.StatusBadRequest, why
 	}
 	if rt.domains != nil {
 		owner, err := rt.primaryDomainOwner(ctx, domain)
@@ -105,10 +106,17 @@ func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Reques
 		}
 	}
 	ctx := r.Context()
+	rt.pdState.setupMu.Lock()
+	defer rt.pdState.setupMu.Unlock()
 	domain := strings.Trim(strings.ToLower(strings.TrimSpace(req.Domain)), ".")
 	zone, status, msg := rt.validatePreviewDomain(ctx, domain)
 	if status != 0 {
 		writeError(w, status, msg)
+		return
+	}
+	// Switching silently would leave the old wildcard record behind for a later holder of the IP.
+	if cur := rt.previewDomainRaw(ctx); cur != "" && cur != domain {
+		writeError(w, http.StatusConflict, "the preview domain is already "+cur+": disable it first, then set up "+domain)
 		return
 	}
 	wildcard := "*." + domain
@@ -127,7 +135,7 @@ func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusForbidden, "setting up the preview domain needs the root ability")
 		return
 	}
-	applied, _ := rt.applyDomainDNS(ctx, r, "", wildcard, dnsOpts{Mode: dnsModeAuto, Replace: req.Replace, CanWrite: true})
+	applied, undo := rt.applyDomainDNS(ctx, r, "", wildcard, dnsOpts{Mode: dnsModeAuto, Replace: req.Replace, CanWrite: true})
 	out.DNS = applied
 	switch applied.DNS {
 	case dnsrecords.OutcomeCreated, dnsrecords.OutcomeUpdated, dnsrecords.OutcomeUnchanged:
@@ -141,6 +149,12 @@ func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Reques
 	raw, _ := json.Marshal(domain)
 	if _, err := rt.runtimeSettings.Set(ctx, runtimesettings.KeyPreviewsDomain, raw, rt.accessActor(r).name); err != nil {
 		rt.logger.Error("api: preview domain: save setting failed", slog.String("error", err.Error()))
+		// Put the record back as it was, so a replaced record is not lost.
+		for i := len(undo) - 1; i >= 0; i-- {
+			if _, uerr := rt.undoOne(ctx, r, "", undo[i]); uerr != nil {
+				rt.logger.Warn("api: preview domain: undo after failed save", slog.String("error", uerr.Error()))
+			}
+		}
 		writeError(w, http.StatusInternalServerError, "the record was written but the setting could not be saved")
 		return
 	}
@@ -157,10 +171,15 @@ func (rt *Router) handlePreviewDomainDisable(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	ctx := r.Context()
-	domain := rt.previewDomainSetting(ctx)
+	rt.pdState.setupMu.Lock()
+	defer rt.pdState.setupMu.Unlock()
+	domain := rt.previewDomainRaw(ctx)
 	out := previewDomainDisableResponse{Domain: domain, Removed: []domainDNSResult{}}
 	if domain != "" {
-		if removed := rt.removeManagedDNS(ctx, r, "", "*."+domain); removed != nil {
+		// The tracked record of the apps base domain is keyed the same, so it is never ours to delete.
+		if strings.EqualFold(domain, rt.appsBaseDomain(ctx)) {
+			out.Removed = []domainDNSResult{{Domain: "*." + domain, DNS: dnsResultLeftInPlace, Message: "the preview domain is the apps base domain, so its wildcard record belongs to the base domain and was left in place"}}
+		} else if removed := rt.removeManagedDNS(ctx, r, "", "*."+domain); removed != nil {
 			out.Removed = removed
 		}
 		if _, err := rt.runtimeSettings.Reset(ctx, runtimesettings.KeyPreviewsDomain); err != nil {
@@ -188,11 +207,11 @@ func (rt *Router) handlePreviewDomainStatus(w http.ResponseWriter, r *http.Reque
 		writeJSON(w, http.StatusOK, out)
 		return
 	}
-	zone := rt.zoneLookup(ctx, domain)
+	zone := rt.previewZoneCached(ctx, domain)
 	out.ZoneFound, out.Zone, out.Provider = zone.Found, strings.TrimSuffix(zone.Zone, "."), zone.Provider
 	if !zone.Found {
 		out.NextActions = append(out.NextActions, "connect a DNS provider that manages this domain: "+zone.Message)
-	} else if rec, ok := rt.previewWildcardRecord(ctx, domain); ok {
+	} else if rec, ok := rt.previewWildcardCached(ctx, domain, false); ok {
 		out.WildcardRecord, out.RecordValue = true, rec
 		out.PrivateTarget = isPrivateRecordValue(rec)
 	} else {
@@ -210,34 +229,18 @@ func (rt *Router) handlePreviewDomainStatus(w http.ResponseWriter, r *http.Reque
 
 // previewWildcardRecord reads the zone and returns the value of the wildcard record, if any.
 func (rt *Router) previewWildcardRecord(ctx context.Context, domain string) (string, bool) {
-	ctx, cancel := context.WithTimeout(ctx, dnsAutomationBudget())
-	defer cancel()
-	t, err := rt.resolveDNSTarget(ctx, "*."+domain)
-	if err != nil || t == nil {
-		return "", false
-	}
-	recs, err := t.Manager.GetRecords(ctx, t.Zone)
-	if err != nil {
-		return "", false
-	}
-	want := dnsrecords.RelativeName("*."+domain, t.Zone)
-	for _, rec := range recs {
-		rr := rec.RR()
-		if strings.EqualFold(rr.Name, want) && (rr.Type == "A" || rr.Type == "AAAA" || rr.Type == "CNAME") {
-			return rr.Data, true
-		}
-	}
-	return "", false
+	v, found, err := rt.previewWildcardLookup(ctx, domain)
+	return v, found && err == nil
 }
 
 // PreviewWildcardState is what ingress needs for the wildcard certificate: the preview domain, whether
 // its wildcard record is confirmed (the same check previewDNS uses) and hosts that keep their own certificates.
-func (rt *Router) PreviewWildcardState(ctx context.Context) (domain string, confirmed bool, keep []string) {
+func (rt *Router) PreviewWildcardState(ctx context.Context) (domain string, confirmed bool, keep, hosts []string) {
 	domain = rt.previewDomainSetting(ctx)
 	if domain == "" {
-		return "", false, nil
+		return "", false, nil, nil
 	}
-	_, confirmed = rt.previewWildcardRecord(ctx, domain)
+	_, confirmed = rt.previewWildcardCached(ctx, domain, true)
 	pol := rt.previewNamePolicy(ctx)
 	labels := append([]string{pol.DashboardLabel}, pol.Reserved...)
 	for _, l := range labels {
@@ -245,7 +248,32 @@ func (rt *Router) PreviewWildcardState(ctx context.Context) (domain string, conf
 			keep = append(keep, l+"."+domain)
 		}
 	}
-	return domain, confirmed, keep
+	return domain, confirmed, keep, rt.previewDeployHosts(ctx, domain)
+}
+
+// previewDeployHosts lists the hosts of real preview and branch deploys one label under domain.
+func (rt *Router) previewDeployHosts(ctx context.Context, domain string) []string {
+	var out []string
+	add := func(host string) {
+		if h := strings.ToLower(host); oneLabelUnder(h, domain) {
+			out = append(out, h)
+		}
+	}
+	if rt.previewEnvironments != nil {
+		if all, err := rt.previewEnvironments.ListPreviewEnvironments(ctx); err == nil {
+			for _, p := range all {
+				add(p.Domain)
+			}
+		}
+	}
+	if rt.branchDeploys != nil {
+		if all, err := rt.branchDeploys.ListBranchDeploys(ctx); err == nil {
+			for _, b := range all {
+				add(b.Domain)
+			}
+		}
+	}
+	return out
 }
 
 // previewDomainCertState is "failing" when the last ingress pass recorded an issue for the

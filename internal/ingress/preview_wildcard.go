@@ -9,6 +9,9 @@ type PreviewWildcard struct {
 	// Keep lists hosts under Domain that stay on their own certificates, such as
 	// the dashboard host and reserved labels.
 	Keep []string
+	// Hosts lists the hosts of real preview deploys. Only these collapse into the
+	// wildcard; every other host, even one label under Domain, keeps its own subject.
+	Hosts []string
 }
 
 // certSubjects swaps the per-preview subjects for one wildcard subject. It
@@ -24,6 +27,10 @@ func (p PreviewWildcard) certSubjects(hosts []string, hasDNS bool) []string {
 	for _, k := range p.Keep {
 		keep[strings.ToLower(k)] = true
 	}
+	previews := map[string]bool{}
+	for _, h := range p.Hosts {
+		previews[strings.ToLower(h)] = true
+	}
 	out := make([]string, 0, len(hosts)+1)
 	haveWild := false
 	for _, h := range hosts {
@@ -32,7 +39,7 @@ func (p PreviewWildcard) certSubjects(hosts []string, hasDNS bool) []string {
 		case lh == wild:
 			haveWild = true
 			out = append(out, h)
-		case oneLabelUnder(lh, domain) && !keep[lh]:
+		case previews[lh] && oneLabelUnder(lh, domain) && !keep[lh]:
 			// covered by the wildcard subject
 		default:
 			out = append(out, h)

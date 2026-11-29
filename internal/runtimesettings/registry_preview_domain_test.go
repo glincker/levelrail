@@ -14,6 +14,7 @@ func TestPreviewDomainSettingsDefaultsOff(t *testing.T) {
 		KeyPreviewsDomainResolverWait: "3s",
 		KeyPreviewsDomainCertWarnDays: "14",
 		KeyPreviewsDomainProxied:      "false",
+		KeyPreviewsDomainStateTTL:     "10m",
 	}
 	seen := 0
 	for _, d := range Definitions() {
@@ -33,7 +34,7 @@ func TestPreviewDomainSettingsDefaultsOff(t *testing.T) {
 }
 
 func TestPreviewDomainCheck(t *testing.T) {
-	for _, v := range []string{"preview", "*.preview.example.com", "Preview.example.com", "a..b", "-a.example.com", "a b.example.com"} {
+	for _, v := range []string{"preview", "*.preview.example.com", "Preview.example.com", "a..b", "-a.example.com", "a b.example.com", "co.uk", "github.io"} {
 		if previewDomainCheck(v) == nil {
 			t.Errorf("%q accepted", v)
 		}

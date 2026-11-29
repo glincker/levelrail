@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"golang.org/x/net/publicsuffix"
 )
 
 // Preview domain settings (ADR 090). The feature is off while previews.domain is empty.
@@ -17,6 +19,7 @@ const (
 	KeyPreviewsDomainResolverWait = "previews.domain_resolver_timeout"
 	KeyPreviewsDomainCertWarnDays = "previews.domain_cert_warn_days"
 	KeyPreviewsDomainProxied      = "previews.domain_proxied"
+	KeyPreviewsDomainStateTTL     = "previews.domain_wildcard_state_ttl"
 )
 
 var previewDNSLabel = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
@@ -37,6 +40,9 @@ func previewDomainCheck(canonical string) error {
 		if !previewDNSLabel.MatchString(l) {
 			return fmt.Errorf("%q is not a valid lowercase DNS label", l)
 		}
+	}
+	if suffix, _ := publicsuffix.PublicSuffix(canonical); suffix == canonical {
+		return fmt.Errorf("%q is a public suffix, use a subdomain of a domain you own", canonical)
 	}
 	return nil
 }
@@ -104,5 +110,11 @@ func init() {
 		Env: "APP_PREVIEWS_DOMAIN_PROXIED", Apply: ApplyLive,
 		Title:       "Proxy the preview wildcard record",
 		Description: "Route the wildcard record through the DNS provider proxy. Ignored when the target is a private address.",
+	})
+	Register(Definition{
+		Key: KeyPreviewsDomainStateTTL, Category: CategoryNetworking, Kind: KindDuration, Default: "10m",
+		Env: "APP_PREVIEWS_DOMAIN_WILDCARD_STATE_TTL", Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:       "Preview wildcard state lifetime",
+		Description: "How long a confirmed wildcard record is trusted without a fresh provider answer. A provider error keeps the last state for this long, then the wildcard certificate is dropped. Status reads reuse the answer for this long.",
 	})
 }
