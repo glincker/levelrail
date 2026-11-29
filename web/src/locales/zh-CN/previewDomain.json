@@ -1,0 +1,75 @@
+{
+  "title": "预览域名",
+  "description": "每个预览都会在你拥有的同一个域名下自动获得易读的 HTTPS 名称。一条通配符记录和一张证书即可全部覆盖。",
+  "domainLabel": "预览域名",
+  "domainPlaceholder": "preview.example.com",
+  "check": "检查连接",
+  "checking": "检查中",
+  "useZone": "使用 {{zone}} 作为预览域名",
+  "cancel": "取消",
+  "loading": "正在加载预览域名",
+  "loadError": "无法加载预览域名状态。",
+  "retry": "重试",
+  "readOnly": "只有具备 root 权限的账户才能更改预览域名。",
+  "noCredential": {
+    "title": "连接 Cloudflare 或 Route53",
+    "body": "预览需要一个管理你域名的 DNS 服务商,用来写入通配符记录并完成证书验证。",
+    "action": "打开 DNS 服务商"
+  },
+  "steps": {
+    "title": "连接检查",
+    "credential": "已连接 DNS 服务商",
+    "token": "令牌有效",
+    "zones": "可以列出区域",
+    "zone": "已找到此域名的区域",
+    "dns_edit": "可以写入记录"
+  },
+  "stepState": {
+    "ok": "通过",
+    "failed": "失败",
+    "skipped": "已跳过"
+  },
+  "nextAction": "下一步:{{action}}",
+  "zonesSeen": "此账户可见的区域:{{zones}}",
+  "probeLeft": "遗留了一条测试记录:{{name}}。请在你的 DNS 服务商处删除。",
+  "dryRun": {
+    "title": "将创建的记录",
+    "record": "{{type}} {{name}} 指向 {{value}}",
+    "unchanged": "通配符记录已存在且一致,无需创建。",
+    "confirm": "创建并开启预览",
+    "failed": "无法创建该记录。"
+  },
+  "conflict": {
+    "title": "已存在另一条通配符记录",
+    "existing": "现有:{{type}} {{name}} 指向 {{value}}",
+    "replace": "替换",
+    "note": "替换会改变此域名下每个名称的指向。"
+  },
+  "on": {
+    "domain": "域名",
+    "wildcard": "通配符记录",
+    "wildcardOk": "{{name}} 指向 {{value}}",
+    "wildcardMissing": "缺失。请重新运行设置来创建。",
+    "certificate": "证书",
+    "cert": {
+      "ok": "可信",
+      "failing": "异常",
+      "unknown": "检查中",
+      "not_applicable": "不适用"
+    },
+    "privateWarn": "通配符指向私有地址。预览只能在能够访问该地址的网络中解析,路由器也可能拦截应答(DNS 重绑定保护)。",
+    "nextActions": "后续步骤",
+    "nameStyle": "名称样式",
+    "style": {
+      "pr": "拉取请求编号",
+      "branch": "分支名称",
+      "readable": "易读单词"
+    },
+    "styleSaved": "名称样式已保存,仅对新预览生效。",
+    "example": "示例名称(仅供预览)",
+    "turnOff": "关闭",
+    "turnOffTitle": "关闭预览域名?",
+    "turnOffBody": "Levelrail 只会删除它自己创建的通配符记录。正在运行的预览在关闭前保留当前名称。",
+    "turnOffConfirm": "关闭"
+  }
+}

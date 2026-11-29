@@ -1,0 +1,75 @@
+{
+  "title": "Dominio de vistas previas",
+  "description": "Cada vista previa recibe automáticamente un nombre HTTPS legible bajo un dominio que es tuyo. Un registro wildcard y un certificado cubren todas.",
+  "domainLabel": "Dominio de vistas previas",
+  "domainPlaceholder": "preview.example.com",
+  "check": "Comprobar conexión",
+  "checking": "Comprobando",
+  "useZone": "Usar {{zone}} para vistas previas",
+  "cancel": "Cancelar",
+  "loading": "Cargando el dominio de vistas previas",
+  "loadError": "No se pudo cargar el estado del dominio de vistas previas.",
+  "retry": "Reintentar",
+  "readOnly": "Solo una cuenta con la capacidad root puede cambiar el dominio de vistas previas.",
+  "noCredential": {
+    "title": "Conecta Cloudflare o Route53",
+    "body": "Las vistas previas necesitan un proveedor DNS que gestione tu dominio, para escribir un registro wildcard y responder al desafío del certificado.",
+    "action": "Abrir proveedores DNS"
+  },
+  "steps": {
+    "title": "Comprobación de la conexión",
+    "credential": "Proveedor DNS conectado",
+    "token": "El token es válido",
+    "zones": "Se pueden listar las zonas",
+    "zone": "Zona encontrada para este dominio",
+    "dns_edit": "Se pueden escribir registros"
+  },
+  "stepState": {
+    "ok": "Correcto",
+    "failed": "Fallido",
+    "skipped": "Omitido"
+  },
+  "nextAction": "Siguiente: {{action}}",
+  "zonesSeen": "Zonas que ve esta cuenta: {{zones}}",
+  "probeLeft": "Quedó un registro de prueba: {{name}}. Elimínalo en tu proveedor DNS.",
+  "dryRun": {
+    "title": "Registro que se creará",
+    "record": "{{type}} {{name}} apunta a {{value}}",
+    "unchanged": "El registro wildcard ya existe y coincide. No hay nada que crear.",
+    "confirm": "Crearlo y activar las vistas previas",
+    "failed": "No se puede crear el registro."
+  },
+  "conflict": {
+    "title": "Ya existe un registro wildcard distinto",
+    "existing": "Existente: {{type}} {{name}} apunta a {{value}}",
+    "replace": "Reemplazarlo",
+    "note": "Reemplazarlo cambia a dónde apunta cada nombre bajo este dominio."
+  },
+  "on": {
+    "domain": "Dominio",
+    "wildcard": "Registro wildcard",
+    "wildcardOk": "{{name}} apunta a {{value}}",
+    "wildcardMissing": "Falta. Ejecuta la configuración de nuevo para crearlo.",
+    "certificate": "Certificado",
+    "cert": {
+      "ok": "De confianza",
+      "failing": "Con fallos",
+      "unknown": "Comprobando",
+      "not_applicable": "No aplica"
+    },
+    "privateWarn": "El wildcard apunta a una dirección privada. Las vistas previas solo se resuelven en redes que pueden llegar a ella, y un router puede bloquear la respuesta (protección contra DNS rebinding).",
+    "nextActions": "Próximos pasos",
+    "nameStyle": "Estilo de nombre",
+    "style": {
+      "pr": "Número de pull request",
+      "branch": "Nombre de rama",
+      "readable": "Palabras legibles"
+    },
+    "styleSaved": "Estilo de nombre guardado. Se aplica solo a las vistas previas nuevas.",
+    "example": "Nombre de ejemplo (solo vista previa)",
+    "turnOff": "Desactivar",
+    "turnOffTitle": "¿Desactivar el dominio de vistas previas?",
+    "turnOffBody": "Levelrail elimina solo el registro wildcard que creó. Las vistas previas en curso conservan su nombre hasta que se cierren.",
+    "turnOffConfirm": "Desactivar"
+  }
+}

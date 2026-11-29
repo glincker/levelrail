@@ -1,0 +1,75 @@
+{
+  "title": "Vorschau-Domain",
+  "description": "Jede Vorschau bekommt automatisch einen lesbaren HTTPS-Namen unter einer Domain, die dir gehört. Ein Wildcard-Eintrag und ein Zertifikat decken alle ab.",
+  "domainLabel": "Vorschau-Domain",
+  "domainPlaceholder": "preview.example.com",
+  "check": "Verbindung prüfen",
+  "checking": "Prüfe",
+  "useZone": "{{zone}} für Vorschauen verwenden",
+  "cancel": "Abbrechen",
+  "loading": "Vorschau-Domain wird geladen",
+  "loadError": "Der Status der Vorschau-Domain konnte nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "readOnly": "Nur ein Konto mit der Root-Berechtigung kann die Vorschau-Domain ändern.",
+  "noCredential": {
+    "title": "Cloudflare oder Route53 verbinden",
+    "body": "Vorschauen brauchen einen DNS-Anbieter, der deine Domain verwaltet, um einen Wildcard-Eintrag zu schreiben und die Zertifikatsprüfung zu beantworten.",
+    "action": "DNS-Anbieter öffnen"
+  },
+  "steps": {
+    "title": "Verbindungsprüfung",
+    "credential": "DNS-Anbieter verbunden",
+    "token": "Token ist gültig",
+    "zones": "Zonen können aufgelistet werden",
+    "zone": "Zone für diese Domain gefunden",
+    "dns_edit": "Einträge können geschrieben werden"
+  },
+  "stepState": {
+    "ok": "Bestanden",
+    "failed": "Fehlgeschlagen",
+    "skipped": "Übersprungen"
+  },
+  "nextAction": "Als Nächstes: {{action}}",
+  "zonesSeen": "Zonen, die dieses Konto sieht: {{zones}}",
+  "probeLeft": "Ein Testeintrag ist übrig geblieben: {{name}}. Entferne ihn bei deinem DNS-Anbieter.",
+  "dryRun": {
+    "title": "Eintrag, der angelegt wird",
+    "record": "{{type}} {{name}} zeigt auf {{value}}",
+    "unchanged": "Der Wildcard-Eintrag existiert bereits und passt. Nichts anzulegen.",
+    "confirm": "Anlegen und Vorschauen einschalten",
+    "failed": "Der Eintrag kann nicht angelegt werden."
+  },
+  "conflict": {
+    "title": "Es existiert bereits ein anderer Wildcard-Eintrag",
+    "existing": "Vorhanden: {{type}} {{name}} zeigt auf {{value}}",
+    "replace": "Ersetzen",
+    "note": "Das Ersetzen ändert, wohin jeder Name unter dieser Domain zeigt."
+  },
+  "on": {
+    "domain": "Domain",
+    "wildcard": "Wildcard-Eintrag",
+    "wildcardOk": "{{name}} zeigt auf {{value}}",
+    "wildcardMissing": "Fehlt. Führe die Einrichtung erneut aus, um ihn anzulegen.",
+    "certificate": "Zertifikat",
+    "cert": {
+      "ok": "Vertrauenswürdig",
+      "failing": "Fehlerhaft",
+      "unknown": "Wird geprüft",
+      "not_applicable": "Nicht zutreffend"
+    },
+    "privateWarn": "Der Wildcard-Eintrag zeigt auf eine private Adresse. Vorschauen lösen nur in Netzen auf, die diese erreichen, und ein Router kann die Antwort blockieren (DNS-Rebind-Schutz).",
+    "nextActions": "Nächste Schritte",
+    "nameStyle": "Namensstil",
+    "style": {
+      "pr": "Pull-Request-Nummer",
+      "branch": "Branch-Name",
+      "readable": "Lesbare Wörter"
+    },
+    "styleSaved": "Namensstil gespeichert. Er gilt nur für neue Vorschauen.",
+    "example": "Beispielname (nur Vorschau)",
+    "turnOff": "Ausschalten",
+    "turnOffTitle": "Vorschau-Domain ausschalten?",
+    "turnOffBody": "Levelrail entfernt nur den Wildcard-Eintrag, den es selbst angelegt hat. Laufende Vorschauen behalten ihren Namen, bis sie geschlossen werden.",
+    "turnOffConfirm": "Ausschalten"
+  }
+}

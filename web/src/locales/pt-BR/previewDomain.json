@@ -1,0 +1,75 @@
+{
+  "title": "Domínio de pré-visualizações",
+  "description": "Cada pré-visualização recebe automaticamente um nome HTTPS legível sob um domínio seu. Um registro wildcard e um certificado cobrem todas.",
+  "domainLabel": "Domínio de pré-visualizações",
+  "domainPlaceholder": "preview.example.com",
+  "check": "Verificar conexão",
+  "checking": "Verificando",
+  "useZone": "Usar {{zone}} para pré-visualizações",
+  "cancel": "Cancelar",
+  "loading": "Carregando o domínio de pré-visualizações",
+  "loadError": "Não foi possível carregar o estado do domínio de pré-visualizações.",
+  "retry": "Tentar de novo",
+  "readOnly": "Somente uma conta com a capacidade root pode alterar o domínio de pré-visualizações.",
+  "noCredential": {
+    "title": "Conecte o Cloudflare ou o Route53",
+    "body": "As pré-visualizações precisam de um provedor DNS que gerencie seu domínio, para gravar um registro wildcard e responder ao desafio do certificado.",
+    "action": "Abrir provedores DNS"
+  },
+  "steps": {
+    "title": "Verificação da conexão",
+    "credential": "Provedor DNS conectado",
+    "token": "O token é válido",
+    "zones": "As zonas podem ser listadas",
+    "zone": "Zona encontrada para este domínio",
+    "dns_edit": "Registros podem ser gravados"
+  },
+  "stepState": {
+    "ok": "Aprovado",
+    "failed": "Falhou",
+    "skipped": "Ignorado"
+  },
+  "nextAction": "Próximo: {{action}}",
+  "zonesSeen": "Zonas que esta conta enxerga: {{zones}}",
+  "probeLeft": "Um registro de teste ficou para trás: {{name}}. Remova-o no seu provedor DNS.",
+  "dryRun": {
+    "title": "Registro que será criado",
+    "record": "{{type}} {{name}} aponta para {{value}}",
+    "unchanged": "O registro wildcard já existe e confere. Nada a criar.",
+    "confirm": "Criar e ativar as pré-visualizações",
+    "failed": "Não é possível criar o registro."
+  },
+  "conflict": {
+    "title": "Já existe um registro wildcard diferente",
+    "existing": "Existente: {{type}} {{name}} aponta para {{value}}",
+    "replace": "Substituir",
+    "note": "Substituir muda para onde cada nome sob este domínio aponta."
+  },
+  "on": {
+    "domain": "Domínio",
+    "wildcard": "Registro wildcard",
+    "wildcardOk": "{{name}} aponta para {{value}}",
+    "wildcardMissing": "Ausente. Execute a configuração de novo para criá-lo.",
+    "certificate": "Certificado",
+    "cert": {
+      "ok": "Confiável",
+      "failing": "Com falha",
+      "unknown": "Verificando",
+      "not_applicable": "Não se aplica"
+    },
+    "privateWarn": "O wildcard aponta para um endereço privado. As pré-visualizações só resolvem em redes que alcançam esse endereço, e um roteador pode bloquear a resposta (proteção contra DNS rebinding).",
+    "nextActions": "Próximos passos",
+    "nameStyle": "Estilo de nome",
+    "style": {
+      "pr": "Número do pull request",
+      "branch": "Nome da branch",
+      "readable": "Palavras legíveis"
+    },
+    "styleSaved": "Estilo de nome salvo. Vale apenas para novas pré-visualizações.",
+    "example": "Nome de exemplo (apenas prévia)",
+    "turnOff": "Desativar",
+    "turnOffTitle": "Desativar o domínio de pré-visualizações?",
+    "turnOffBody": "O Levelrail remove apenas o registro wildcard que ele criou. As pré-visualizações em andamento mantêm o nome até serem fechadas.",
+    "turnOffConfirm": "Desativar"
+  }
+}

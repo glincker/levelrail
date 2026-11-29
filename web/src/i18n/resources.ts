@@ -107,6 +107,7 @@ import type branchDeploys from '../locales/en/branchDeploys.json'
 import type deployContexts from '../locales/en/deployContexts.json'
 import type restorePreview from '../locales/en/restorePreview.json'
 import type dbOverview from '../locales/en/dbOverview.json'
+import type previewDomain from '../locales/en/previewDomain.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
 import type alertEscalation from '../locales/en/alertEscalation.json'
@@ -297,6 +298,7 @@ declare module 'i18next' {
       backups: typeof backups
       restorePreview: typeof restorePreview
       dbOverview: typeof dbOverview
+      previewDomain: typeof previewDomain
       backupPins: typeof backupPins
       alertEscalation: typeof alertEscalation
       alertRunbook: typeof alertRunbook

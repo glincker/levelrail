@@ -1,0 +1,75 @@
+{
+  "title": "Domaine de prévisualisation",
+  "description": "Chaque prévisualisation reçoit automatiquement un nom HTTPS lisible sous un domaine qui vous appartient. Un enregistrement wildcard et un certificat couvrent le tout.",
+  "domainLabel": "Domaine de prévisualisation",
+  "domainPlaceholder": "preview.example.com",
+  "check": "Vérifier la connexion",
+  "checking": "Vérification",
+  "useZone": "Utiliser {{zone}} pour les prévisualisations",
+  "cancel": "Annuler",
+  "loading": "Chargement du domaine de prévisualisation",
+  "loadError": "Impossible de charger l'état du domaine de prévisualisation.",
+  "retry": "Réessayer",
+  "readOnly": "Seul un compte avec la capacité root peut modifier le domaine de prévisualisation.",
+  "noCredential": {
+    "title": "Connecter Cloudflare ou Route53",
+    "body": "Les prévisualisations ont besoin d'un fournisseur DNS qui gère votre domaine, pour écrire un enregistrement wildcard et répondre au défi du certificat.",
+    "action": "Ouvrir les fournisseurs DNS"
+  },
+  "steps": {
+    "title": "Vérification de la connexion",
+    "credential": "Fournisseur DNS connecté",
+    "token": "Le jeton est valide",
+    "zones": "Les zones peuvent être listées",
+    "zone": "Zone trouvée pour ce domaine",
+    "dns_edit": "Les enregistrements peuvent être écrits"
+  },
+  "stepState": {
+    "ok": "Réussi",
+    "failed": "Échec",
+    "skipped": "Ignoré"
+  },
+  "nextAction": "Ensuite : {{action}}",
+  "zonesSeen": "Zones visibles par ce compte : {{zones}}",
+  "probeLeft": "Un enregistrement de test est resté : {{name}}. Supprimez-le chez votre fournisseur DNS.",
+  "dryRun": {
+    "title": "Enregistrement qui sera créé",
+    "record": "{{type}} {{name}} pointe vers {{value}}",
+    "unchanged": "L'enregistrement wildcard existe déjà et correspond. Rien à créer.",
+    "confirm": "Le créer et activer les prévisualisations",
+    "failed": "L'enregistrement ne peut pas être créé."
+  },
+  "conflict": {
+    "title": "Un autre enregistrement wildcard existe déjà",
+    "existing": "Existant : {{type}} {{name}} pointe vers {{value}}",
+    "replace": "Le remplacer",
+    "note": "Le remplacement change la destination de chaque nom sous ce domaine."
+  },
+  "on": {
+    "domain": "Domaine",
+    "wildcard": "Enregistrement wildcard",
+    "wildcardOk": "{{name}} pointe vers {{value}}",
+    "wildcardMissing": "Absent. Relancez la configuration pour le créer.",
+    "certificate": "Certificat",
+    "cert": {
+      "ok": "Approuvé",
+      "failing": "En échec",
+      "unknown": "Vérification",
+      "not_applicable": "Sans objet"
+    },
+    "privateWarn": "Le wildcard pointe vers une adresse privée. Les prévisualisations ne se résolvent que sur les réseaux qui peuvent l'atteindre, et un routeur peut bloquer la réponse (protection contre le DNS rebinding).",
+    "nextActions": "Étapes suivantes",
+    "nameStyle": "Style de nom",
+    "style": {
+      "pr": "Numéro de pull request",
+      "branch": "Nom de branche",
+      "readable": "Mots lisibles"
+    },
+    "styleSaved": "Style de nom enregistré. Il ne s'applique qu'aux nouvelles prévisualisations.",
+    "example": "Nom d'exemple (aperçu uniquement)",
+    "turnOff": "Désactiver",
+    "turnOffTitle": "Désactiver le domaine de prévisualisation ?",
+    "turnOffBody": "Levelrail ne supprime que l'enregistrement wildcard qu'il a créé. Les prévisualisations en cours gardent leur nom jusqu'à leur fermeture.",
+    "turnOffConfirm": "Désactiver"
+  }
+}

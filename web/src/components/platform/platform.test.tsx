@@ -66,6 +66,10 @@ vi.mock('../DashboardUrlCard', () => ({
   DASHBOARD_URL_ANCHOR: 'dashboard-url',
   DashboardUrlCard: () => <div />,
 }))
+vi.mock('./PreviewDomainCard', () => ({
+  PREVIEW_DOMAIN_ANCHOR: 'preview-domain',
+  PreviewDomainCard: () => <div />,
+}))
 vi.mock('../AppsBaseDomainCard', () => ({ AppsBaseDomainCard: () => <div /> }))
 vi.mock('../FallbackDomainsCard', () => ({
   FallbackDomainsCard: () => <div />,
