@@ -117,7 +117,8 @@ func (s *Scheduler) Snapshot(name string) (Snapshot, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	t := s.tr[name]
-	if t == nil || !t.decided {
+	// A stack held by a blocked or unreadable member never decides, but its reason must still show.
+	if t == nil || (!t.decided && t.heldBy == "") {
 		return Snapshot{}, false
 	}
 	return Snapshot{LastRequest: t.lastReal, LastNetwork: t.lastNet, OpenConnections: t.connections, Decision: t.decision, HeldBy: t.heldBy}, true

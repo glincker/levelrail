@@ -2,6 +2,7 @@ package appsleep
 
 import (
 	"context"
+	"fmt"
 	"sort"
 	"time"
 
@@ -167,7 +168,7 @@ func (s *Scheduler) stackSignals(ctx context.Context, members []string, rows map
 		}
 		svc, err := s.Apps.GetDesiredService(ctx, m)
 		if err != nil {
-			return sig, since, "", false
+			return sig, since, m + ": could not be read", false
 		}
 		if opted {
 			facts := Facts{App: m, PinnedPorts: PinnedPorts(svc), PortWakeEnabled: row.PortWake}
@@ -182,8 +183,10 @@ func (s *Scheduler) stackSignals(ctx context.Context, members []string, rows map
 		if t, kind := newest(ms); t.After(heldAt) {
 			held, heldAt = m+": "+kind, t
 		}
-		if ms.OpenConnections > 0 || ops[m] {
-			held = m + ": connections or operation in flight"
+		if ms.OpenConnections > 0 {
+			held = fmt.Sprintf("%s: %d open connections on published ports", m, ms.OpenConnections)
+		} else if ops[m] {
+			held = m + ": deploy or operation in flight"
 		}
 		if ms.LastRequest.After(sig.LastRequest) {
 			sig.LastRequest = ms.LastRequest

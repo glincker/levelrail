@@ -318,6 +318,9 @@ func (rt *Router) resolveCreateImage(ctx context.Context, desired *store.Desired
 	got, err := deploy.ResolveImageTraced(ctx, tr, rt.imageResolver, desired.Image, auth, false, "")
 	if err != nil {
 		rt.logger.Warn("api: create app: resolve image failed, deploying it unresolved", slog.String("error", err.Error()), slog.String("name", desired.Name))
+		// Deploy continues with the tag, so the step is a warning, not a failure, but never a silent Done.
+		tr.Note(ctx, deploytrace.StepResolveDigest, store.TraceStatusWarning, "DigestResolveFailed",
+			fmt.Sprintf("digest resolve failed, the node pulls %s as given: %s", desired.Image, err.Error()))
 		return res, tr
 	}
 	desired.Image = got.Image

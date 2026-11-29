@@ -73,6 +73,17 @@ func (rt *Router) doctorNetworkTimeoutOrDefault() time.Duration {
 	return defaultDoctorNetworkTimeout
 }
 
+// doctorNetworkCheckCodes lists the codes doctorRunNetworkChecks returns, in order.
+// Add a new network check's code here so tests and docs read one list.
+func doctorNetworkCheckCodes(httpPort, httpsPort int) []string {
+	return []string{
+		"public_ip",
+		fmt.Sprintf("external_reachability_%d", httpPort),
+		fmt.Sprintf("external_reachability_%d", httpsPort),
+		"acme_reachability", "clock_skew", "agent_advertise_reachability", "mesh_hub_endpoint",
+	}
+}
+
 // doctorRunNetworkChecks runs every outbound-network doctor check
 // concurrently under one shared, bounded timeout, so one slow or
 // blackholed check can never make the whole doctor response slow.
