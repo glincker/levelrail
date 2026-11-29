@@ -16,6 +16,8 @@ var jsonExempt = map[string]string{
 	"config get":                    "prints one plain saved setting value",
 	"config set":                    "edits a local settings file, no server data",
 	"alias set":                     "edits a local config file, no server data",
+	"addons pack sign":              "signs a local pack file and prints one line, no server data",
+	"addons pack verify":            "checks a local pack file and prints one line, no server data",
 	"alias list":                    "prints local config entries, no server data",
 	"alias delete":                  "edits a local config file, no server data",
 	"link":                          "writes or shows one local file path, no server data",

@@ -25,6 +25,7 @@ func addonsUsage(prog string) string {
   %[1]s addons rollback ID [flags]                switch back to the previous kept version
   %[1]s addons validate DIR|FILE.pack.json [--json]
                                                   check a manifest and its files offline, no server needed
+  %[1]s addons pack sign|verify ...               sign a pack file with a key file, or verify one against a trusted root
 
 Add-ons are off by default: turn them on with the addons.enabled setting. Managing them needs a root token.
 `, prog)
@@ -54,6 +55,8 @@ func runAddons(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runAddonsRollback(prog, rest, stdout, stderr, lookupEnv)
 	case "validate":
 		return runAddonsValidate(prog, rest, stdout, stderr, lookupEnv)
+	case "pack":
+		return runAddonsPack(prog, rest, stdout, stderr)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown addons subcommand %q\n\n%s", prog, args[0], addonsUsage(prog))
 		return exitUsage
