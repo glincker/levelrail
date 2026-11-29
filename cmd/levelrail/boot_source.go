@@ -452,19 +452,21 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	for _, svc := range services {
 		nodeID := runtimeNodeID(deps, svc.NodeID)
 		svcRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, nodeID)
-		if err != nil {
+		spread := spreadWanted(ctx, deps, svc, cleanup)
+		if err != nil && !spread {
 			deps.logger.Warn("skipping service for this reconcile pass: node transport unavailable",
 				slog.String("service", svc.Name), slog.String("node_id", svc.NodeID), slog.String("error", err.Error()))
 			controllers = append(controllers, nodeOfflineControllerFor(ctx, deps, svc))
 			continue
 		}
-		if spreadWanted(ctx, deps, svc, cleanup) {
+		if spread {
 			plan := deps.spreadPlan
 			if plan == nil {
 				plan = func(context.Context, *store.DesiredService) ([]string, string) { return nil, "" }
 			}
 			controllers = append(controllers, spreadControllerFor(ctx, deps, svc, appOpts, snap, plan, cleanup))
-			if !svc.Suspended {
+			// A down home node has no runtime to prefetch from; the wrapper builds its offline sub.
+			if !svc.Suspended && err == nil {
 				spreadPrefetch(deps, svc, targets, svcRuntime, nodeID)
 			}
 			continue
