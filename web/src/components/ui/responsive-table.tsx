@@ -30,8 +30,12 @@ import {
   type ColumnPriority,
 } from '@/lib/responsiveTable'
 
-/** Put on a link inside a row so the whole row is its click target. */
-export const ROW_LINK_OVERLAY = 'after:absolute after:inset-0'
+/**
+ * Put on a row's primary link. Cards stretch it with an overlay; table rows
+ * delegate clicks to it, since Safari ignores a `tr` as a containing block.
+ */
+export const ROW_LINK_OVERLAY =
+  'js-row-link max-md:after:absolute max-md:after:inset-0'
 
 export interface ResponsiveColumn<T> {
   id: string
@@ -85,7 +89,8 @@ export interface ResponsiveTableProps<T> {
   className?: string
 }
 
-const INTERACTIVE = 'a,button,input,select,textarea,[role=menuitem]'
+const INTERACTIVE =
+  'a,button,input,select,textarea,label,[role=menuitem],[role=checkbox],[role=switch],[role=button]'
 
 function RowActions<T>({
   row,
@@ -125,6 +130,7 @@ function useRowActivation<T>(onRowClick: ((row: T) => void) | undefined) {
       ? {
           tabIndex: 0,
           onClick: (e: React.MouseEvent<HTMLElement>) => {
+            if (!e.currentTarget.contains(e.target as Node)) return
             if ((e.target as HTMLElement).closest(INTERACTIVE)) return
             onRowClick(row)
           },
@@ -137,6 +143,27 @@ function useRowActivation<T>(onRowClick: ((row: T) => void) | undefined) {
           },
         }
       : {}
+}
+
+// Table rows forward a click on blank cell space to the row's own link, so
+// semantics, modifier clicks and router handling stay with the real anchor.
+function forwardToRowLink(e: React.MouseEvent<HTMLTableRowElement>) {
+  const target = e.target as HTMLElement
+  if (!e.currentTarget.contains(target)) return
+  if (e.defaultPrevented || target.closest(INTERACTIVE)) return
+  const link = e.currentTarget.querySelector<HTMLElement>('.js-row-link')
+  if (!link) return
+  link.dispatchEvent(
+    new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      button: e.button,
+      ctrlKey: e.ctrlKey,
+      metaKey: e.metaKey,
+      shiftKey: e.shiftKey,
+      altKey: e.altKey,
+    }),
+  )
 }
 
 export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
@@ -338,10 +365,11 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
                 aria-current={rp?.['aria-current']}
                 data-kind={rp?.['data-kind']}
                 className={cn(
-                  'relative focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+                  'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset [&:has(.js-row-link)]:cursor-pointer',
                   onRowClick && 'cursor-pointer',
                   rp?.className,
                 )}
+                onClick={onRowClick ? undefined : forwardToRowLink}
                 {...activation(row)}
               >
                 {leading ? (
