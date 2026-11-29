@@ -315,7 +315,7 @@
     "count_other": "{{count}} 条 DNS 记录",
     "titleForZone": "{{zone}} 的 DNS 记录",
     "closeAdd": "关闭",
-    "noProvider": "尚未为记录配置 DNS 提供商。请在上方启用 Cloudflare DNS、Route53 DNS 或 Google Cloud DNS，即可在这里列出并编辑此区域的记录。",
+    "noProvider": "尚未为记录连接 DNS 提供商。请在下方连接 Cloudflare DNS、Route53 DNS 或 Google Cloud DNS，即可在此列出并编辑该区域的记录。",
     "noRecords": "未找到记录。",
     "colType": "类型",
     "colName": "名称",

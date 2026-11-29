@@ -1424,7 +1424,10 @@
     "danger": {
       "title": "Danger zone",
       "body": "Move this domain to another app, park it, or remove it. Visitors lose this address while it is away."
-    }
+    },
+    "dnsDetails": "DNS records and resolvers",
+    "protection": "Protection",
+    "delivery": "Delivery"
   },
   "waf": {
     "add": "Add WAF / rate limit",
@@ -1770,7 +1773,8 @@
       "503": "The route answers 503, which means the server is reachable but the app behind it is not ready or not attached to this domain.",
       "5xx": "The route answers a server error, which means the server is reachable but the app behind it is failing. Check the app logs."
     },
-    "diagnose": "Why is it not answering?"
+    "diagnose": "Why is it not answering?",
+    "expiresOn": "Certificate ready. Expires {{date}}"
   },
   "addWizard": {
     "progress": "Step {{current}} of {{total}}",

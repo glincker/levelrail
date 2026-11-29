@@ -1424,7 +1424,10 @@
     "danger": {
       "title": "Zona de peligro",
       "body": "Mueve este dominio a otra app, aparca el dominio o elimínalo. Los visitantes pierden esta dirección mientras no esté."
-    }
+    },
+    "dnsDetails": "Registros DNS y resolvers",
+    "protection": "Protección",
+    "delivery": "Entrega"
   },
   "waf": {
     "add": "Añadir WAF / límite de tasa",
@@ -1748,7 +1751,8 @@
       "503": "La ruta responde 503: el servidor es accesible, pero la app que hay detrás no está lista o no está asociada a este dominio.",
       "5xx": "La ruta responde con un error del servidor: el servidor es accesible pero la aplicación detrás falla. Revisa los registros de la aplicación."
     },
-    "diagnose": "¿Por qué no responde?"
+    "diagnose": "¿Por qué no responde?",
+    "expiresOn": "Certificado emitido. Caduca el {{date}}"
   },
   "moreOptions": {
     "title": "Más opciones",

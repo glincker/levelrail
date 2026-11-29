@@ -323,7 +323,7 @@
     "count_other": "{{count}} registros DNS",
     "titleForZone": "Registros DNS de {{zone}}",
     "closeAdd": "Cerrar",
-    "noProvider": "No hay ningún proveedor de DNS configurado para administrar registros. Activa Cloudflare DNS, Route53 DNS o Google Cloud DNS arriba para listar y editar aquí los registros de esta zona.",
+    "noProvider": "No hay un proveedor DNS conectado para los registros. Conecta Cloudflare DNS, Route53 DNS o Google Cloud DNS abajo para listar y editar aquí los registros de esta zona.",
     "noRecords": "No se encontraron registros.",
     "colType": "Tipo",
     "colName": "Nombre",

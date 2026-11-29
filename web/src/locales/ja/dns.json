@@ -315,7 +315,7 @@
     "count_other": "{{count}}件のDNSレコード",
     "titleForZone": "{{zone}}のDNSレコード",
     "closeAdd": "閉じる",
-    "noProvider": "レコード用のDNSプロバイダーが設定されていません。上でCloudflare DNS、Route53 DNS、またはGoogle Cloud DNSを有効にすると、このゾーンのレコードをここで一覧表示して編集できます。",
+    "noProvider": "レコード用の DNS プロバイダーが接続されていません。下で Cloudflare DNS、Route53 DNS、Google Cloud DNS のいずれかを接続すると、このゾーンのレコードをここで一覧表示して編集できます。",
     "noRecords": "レコードが見つかりません。",
     "colType": "種類",
     "colName": "名前",

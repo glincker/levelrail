@@ -323,7 +323,7 @@
     "count_other": "{{count}} DNS-Einträge",
     "titleForZone": "DNS-Einträge für {{zone}}",
     "closeAdd": "Schließen",
-    "noProvider": "Für Einträge ist kein DNS-Anbieter konfiguriert. Aktivieren Sie oben Cloudflare DNS, Route53 DNS oder Google Cloud DNS, um die Einträge dieser Zone hier aufzulisten und zu bearbeiten.",
+    "noProvider": "Für Einträge ist kein DNS-Anbieter verbunden. Verbinde Cloudflare DNS, Route53 DNS oder Google Cloud DNS unten, um die Einträge dieser Zone hier aufzulisten und zu bearbeiten.",
     "noRecords": "Keine Einträge gefunden.",
     "colType": "Typ",
     "colName": "Name",
