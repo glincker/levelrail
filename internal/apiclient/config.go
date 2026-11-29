@@ -148,6 +148,10 @@ func ConfigDir(prog string) (string, error) {
 	if prog == "" {
 		prog = "cli"
 	}
+	// The short name is the same binary, so it shares the canonical config and credentials.
+	if prog == "lrail" {
+		prog = "levelrail-cli"
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", fmt.Errorf("resolve home directory: %w", err)

@@ -127,7 +127,10 @@ type, default) and one example when the help text has one.
 func helpFor(path []string) string {
 	var out, errb bytes.Buffer
 	args := append(append([]string{}, path...), "--help")
-	code := run("levelrail-cli", args, &out, &errb, func(string) (string, bool) { return "", false })
+	// run sets cliProg, so pin the canonical name for generated docs and restore it after.
+	saved := cliProg
+	defer func() { cliProg = saved }()
+	code := run(canonicalProg, args, &out, &errb, func(string) (string, bool) { return "", false })
 	text := out.String()
 	if text == "" && code == exitOK {
 		text = errb.String()

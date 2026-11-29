@@ -941,7 +941,7 @@ func printSelfSignedNote(ctx context.Context, client *Client, out io.Writer, aut
 	if err != nil || status.State == "issued" {
 		return
 	}
-	_, _ = fmt.Fprintln(out, "note:     the auto url has no HTTPS certificate yet, so it shows a connection error and plain http shows a note instead of redirecting; enable HTTPS from Domains or with: levelrail-cli settings ingress https enable")
+	_, _ = fmt.Fprintln(out, "note:     the auto url has no HTTPS certificate yet, so it shows a connection error and plain http shows a note instead of redirecting; enable HTTPS from Domains or with: "+cliProg+" settings ingress https enable")
 }
 
 // ContinueOnError, not ExitOnError: a library os.Exit would make commands untestable, so only main() calls os.Exit.

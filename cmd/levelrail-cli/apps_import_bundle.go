@@ -94,6 +94,6 @@ func printBundleImport(w io.Writer, res apiclient.AppBundleImport) {
 		_, _ = fmt.Fprintf(w, "  warning: %s\n", m)
 	}
 	if !res.DryRun && !res.Deployed {
-		_, _ = fmt.Fprintf(w, "next: set the secrets, then %s apps start %s\n", "levelrail-cli", res.App)
+		_, _ = fmt.Fprintf(w, "next: set the secrets, then %s apps start %s\n", cliProg, res.App)
 	}
 }

@@ -110,11 +110,11 @@ func printSleepFix(w io.Writer, app string, f *apiclient.SleepFix) {
 	}
 	switch f.Kind {
 	case apiclient.SleepFixEnablePortWake:
-		_, _ = fmt.Fprintf(w, "  fix: levelrail-cli apps sleep enable %s --port-wake\n", app)
+		_, _ = fmt.Fprintf(w, "  fix: %s apps sleep enable %s --port-wake\n", cliProg, app)
 	case apiclient.SleepFixSetHoldRequests:
-		_, _ = fmt.Fprintf(w, "  fix: levelrail-cli apps sleep enable %s --hold\n", app)
+		_, _ = fmt.Fprintf(w, "  fix: %s apps sleep enable %s --hold\n", cliProg, app)
 	case apiclient.SleepFixRemovePinnedPort:
-		_, _ = fmt.Fprintf(w, "  fix: levelrail-cli apps exposure %s --mode proxied\n", app)
+		_, _ = fmt.Fprintf(w, "  fix: %s apps exposure %s --mode proxied\n", cliProg, app)
 	default:
 		_, _ = fmt.Fprintf(w, "  fix: %s (%s)\n", f.Label, f.Path)
 	}
