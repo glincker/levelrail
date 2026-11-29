@@ -20,13 +20,19 @@ import {
   usePipelineRun,
   useRerunPipelineRun,
 } from '../queries/pipelines'
+import { useRerunFailedJobs } from '../queries/pipelineRunActions'
+import { usePipelineRunEvents } from '../hooks/usePipelineRunEvents'
+import { rerunFailedState } from '../lib/pipelineRunActions'
+import { withLiveStatus } from '../lib/pipelineRunEvents'
 import type { PipelineApproval, PipelineRun } from '../types/pipelines'
 import { formatDuration } from '../lib/pipelineStatus'
 import { PipelineRunGraph } from './PipelineRunGraph'
 import { PipelineArtifactsPanel } from './PipelineArtifactsPanel'
 import { PipelineFailureSummary } from './PipelineFailureSummary'
 import { PipelineFixes } from './PipelineFixes'
+import { PipelineActionButton } from './PipelineActionButton'
 import { PipelineHoldGate } from './PipelineHoldGate'
+import { PipelineJobList } from './PipelineJobList'
 import { PipelineRunMeta } from './PipelineRunMeta'
 import { PipelineReportLink } from './PipelineReportLink'
 import { PipelineRunLogs } from './PipelineRunLogs'
@@ -93,6 +99,7 @@ function RunHeader({ app, run }: { app: string; run: PipelineRun }) {
   const { t } = useTranslation('pipelines')
   const cancel = useCancelPipelineRun(app)
   const rerun = useRerunPipelineRun(app)
+  const rerunFailed = useRerunFailedJobs(app, run.id)
   const navigate = useNavigate()
   const active = !isTerminalStatus(run.status)
   return (
@@ -130,7 +137,7 @@ function RunHeader({ app, run }: { app: string; run: PipelineRun }) {
           </p>
         ) : null}
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {active ? (
           <Button
             variant="destructive"
@@ -146,6 +153,19 @@ function RunHeader({ app, run }: { app: string; run: PipelineRun }) {
             {t('detail.cancel')}
           </Button>
         ) : null}
+        <PipelineActionButton
+          variant="outline"
+          size="sm"
+          state={rerunFailedState(run, run.jobs ?? [])}
+          onClick={() =>
+            rerunFailed.mutate(undefined, {
+              onError: (e) => toast.add({ title: e.message, type: 'error' }),
+            })
+          }
+        >
+          <RotateCwGlassIcon size="1.4em" aria-hidden="true" />
+          {t('runView.rerunFailed')}
+        </PipelineActionButton>
         <Button
           variant="outline"
           size="sm"
@@ -183,7 +203,13 @@ export function PipelineRunDetail({
   onPick: (job: string, step?: number) => void
 }) {
   const { t } = useTranslation('pipelines')
-  const { data: run, isLoading, error, refetch } = usePipelineRun(app, runId)
+  const { data: polled, isLoading, error, refetch } = usePipelineRun(app, runId)
+  const live = usePipelineRunEvents(
+    app,
+    runId,
+    !!polled && !isTerminalStatus(polled.status),
+  )
+  const run = polled ? withLiveStatus(polled, live) : undefined
 
   if (isLoading) {
     return <Skeleton className="h-64 w-full" />
@@ -252,6 +278,15 @@ export function PipelineRunDetail({
       ) : (
         <p className="text-sm text-muted-foreground">{t('detail.waiting')}</p>
       )}
+      {jobs.length > 0 ? (
+        <PipelineJobList
+          app={app}
+          run={run}
+          live={live}
+          selected={selectedKey}
+          onSelect={(key) => onPick(key)}
+        />
+      ) : null}
       {selected ? (
         <div className="space-y-3">
           <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">

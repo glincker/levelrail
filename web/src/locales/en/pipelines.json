@@ -183,5 +183,44 @@
     "failed": "Failed",
     "approve": "Approve",
     "reject": "Reject"
+  },
+  "runView": {
+    "jobsLabel": "Jobs",
+    "stage": "Stage {{stage}}",
+    "node": "Node {{node}}",
+    "nodeWhy": "Node {{node}}: {{why}}",
+    "retryJob": "Retry",
+    "cancelJob": "Cancel",
+    "cancelConfirmTitle": "Cancel job {{job}}?",
+    "cancelConfirmBody": "This stops the job and every job that depends on it. Other jobs keep running.",
+    "rerunFailed": "Rerun failed jobs",
+    "why": {
+      "running": "Wait for the run to finish before retrying.",
+      "held": "The run is held. Decide the hold first.",
+      "rejected": "The run was rejected, so it cannot be retried.",
+      "notRetryable": "Only a failed or cancelled job can be retried.",
+      "runFinished": "The run already finished.",
+      "jobFinished": "The job already finished.",
+      "nothingFailed": "No job failed, so there is nothing to rerun."
+    },
+    "cache": {
+      "hit": "Cache hit",
+      "partial": "Cache {{cached}} of {{total}}",
+      "miss": "Cache miss",
+      "unknown": "Cache unknown",
+      "hitTip": "Every step came from the cache.",
+      "partialTip": "Some steps came from the cache.",
+      "missTip": "No step came from the cache.",
+      "unknownTip": "The cache outcome is not known for this job.",
+      "firstMiss": "First miss: {{cause}}"
+    }
+  },
+  "stepCache": {
+    "title": "Step cache",
+    "summary": "Entries: {{count}}, size {{size}}",
+    "clear": "Clear cache",
+    "confirmTitle": "Clear the step cache?",
+    "confirmBody": "Pipeline steps rebuild from scratch on their next run. Running jobs are not affected.",
+    "cleared": "Step cache cleared, {{size}} freed."
   }
 }

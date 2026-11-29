@@ -183,5 +183,44 @@
     "failed": "Fehlgeschlagen",
     "approve": "Genehmigen",
     "reject": "Ablehnen"
+  },
+  "runView": {
+    "jobsLabel": "Jobs",
+    "stage": "Stage {{stage}}",
+    "node": "Knoten {{node}}",
+    "nodeWhy": "Knoten {{node}}: {{why}}",
+    "retryJob": "Wiederholen",
+    "cancelJob": "Abbrechen",
+    "cancelConfirmTitle": "Job {{job}} abbrechen?",
+    "cancelConfirmBody": "Das stoppt den Job und alle Jobs, die von ihm abhängen. Andere Jobs laufen weiter.",
+    "rerunFailed": "Fehlgeschlagene Jobs erneut ausführen",
+    "why": {
+      "running": "Warte, bis der Lauf beendet ist, bevor du wiederholst.",
+      "held": "Der Lauf ist angehalten. Entscheide zuerst über die Freigabe.",
+      "rejected": "Der Lauf wurde abgelehnt und kann nicht wiederholt werden.",
+      "notRetryable": "Nur ein fehlgeschlagener oder abgebrochener Job kann wiederholt werden.",
+      "runFinished": "Der Lauf ist bereits beendet.",
+      "jobFinished": "Der Job ist bereits beendet.",
+      "nothingFailed": "Kein Job ist fehlgeschlagen, es gibt nichts zu wiederholen."
+    },
+    "cache": {
+      "hit": "Cache-Treffer",
+      "partial": "Cache {{cached}} von {{total}}",
+      "miss": "Cache-Fehlschlag",
+      "unknown": "Cache unbekannt",
+      "hitTip": "Jeder Schritt kam aus dem Cache.",
+      "partialTip": "Einige Schritte kamen aus dem Cache.",
+      "missTip": "Kein Schritt kam aus dem Cache.",
+      "unknownTip": "Das Cache-Ergebnis dieses Jobs ist nicht bekannt.",
+      "firstMiss": "Erster Fehlschlag: {{cause}}"
+    }
+  },
+  "stepCache": {
+    "title": "Schritt-Cache",
+    "summary": "Einträge: {{count}}, Größe {{size}}",
+    "clear": "Cache leeren",
+    "confirmTitle": "Schritt-Cache leeren?",
+    "confirmBody": "Pipeline-Schritte werden beim nächsten Lauf von Grund auf neu gebaut. Laufende Jobs bleiben unberührt.",
+    "cleared": "Schritt-Cache geleert, {{size}} freigegeben."
   }
 }

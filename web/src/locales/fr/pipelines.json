@@ -183,5 +183,44 @@
     "failed": "Échoué",
     "approve": "Approuver",
     "reject": "Rejeter"
+  },
+  "runView": {
+    "jobsLabel": "Jobs",
+    "stage": "Étape {{stage}}",
+    "node": "Nœud {{node}}",
+    "nodeWhy": "Nœud {{node}} : {{why}}",
+    "retryJob": "Réessayer",
+    "cancelJob": "Annuler",
+    "cancelConfirmTitle": "Annuler le job {{job}} ?",
+    "cancelConfirmBody": "Cela arrête le job et tous les jobs qui en dépendent. Les autres jobs continuent.",
+    "rerunFailed": "Relancer les jobs en échec",
+    "why": {
+      "running": "Attendez la fin de l'exécution avant de réessayer.",
+      "held": "L'exécution est en attente. Décidez d'abord de la suspension.",
+      "rejected": "L'exécution a été rejetée, elle ne peut pas être relancée.",
+      "notRetryable": "Seul un job en échec ou annulé peut être relancé.",
+      "runFinished": "L'exécution est déjà terminée.",
+      "jobFinished": "Le job est déjà terminé.",
+      "nothingFailed": "Aucun job n'a échoué, il n'y a rien à relancer."
+    },
+    "cache": {
+      "hit": "Cache atteint",
+      "partial": "Cache {{cached}} sur {{total}}",
+      "miss": "Cache manqué",
+      "unknown": "Cache inconnu",
+      "hitTip": "Chaque étape provient du cache.",
+      "partialTip": "Certaines étapes proviennent du cache.",
+      "missTip": "Aucune étape ne provient du cache.",
+      "unknownTip": "Le résultat du cache est inconnu pour ce job.",
+      "firstMiss": "Premier échec : {{cause}}"
+    }
+  },
+  "stepCache": {
+    "title": "Cache des étapes",
+    "summary": "Entrées : {{count}}, taille {{size}}",
+    "clear": "Vider le cache",
+    "confirmTitle": "Vider le cache des étapes ?",
+    "confirmBody": "Les étapes du pipeline sont reconstruites de zéro à la prochaine exécution. Les jobs en cours ne sont pas touchés.",
+    "cleared": "Cache des étapes vidé, {{size}} libérés."
   }
 }
