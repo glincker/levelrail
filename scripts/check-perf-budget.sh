@@ -41,4 +41,5 @@ if [ -f "$baseline" ] && command -v jq >/dev/null 2>&1; then
 fi
 
 [ "$fail" -eq 0 ] && echo "perf budget: ok"
+[ "$fail" -eq 0 ] || echo "see which file to edit and the exact line: go run ./scripts/regen -explain-budget"
 exit "$fail"

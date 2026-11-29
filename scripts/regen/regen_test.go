@@ -291,3 +291,121 @@ func TestCheckEntryRunsInCheckMode(t *testing.T) {
 		t.Fatalf("-generators-only ran a guard:\n%s", out.String())
 	}
 }
+
+const resolveManifest = `entries:
+  - id: joined
+    kind: generator
+    run: ["sh", "-c", "tr '\\n' ' ' < in.txt > out.txt; echo >> out.txt"]
+    inputs: ["in.txt"]
+    outputs: ["out.txt"]
+    deterministic: content
+`
+
+func mustGit(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	full := append([]string{"-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@example.invalid"}, args...)
+	if out, err := git(dir, full...); err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+}
+
+// conflictRepo has two branches that regenerate the same out.txt line, plus a hand written notes.txt both edit.
+func conflictRepo(t *testing.T, inputConflict bool) string {
+	t.Helper()
+	dir := t.TempDir()
+	t.Setenv("REGEN_CACHE_DIR", t.TempDir())
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	write(t, dir, "scripts/regen/manifest.yaml", resolveManifest)
+	write(t, dir, "in.txt", "a\nb\nc\n")
+	write(t, dir, "out.txt", "a b c \n")
+	write(t, dir, "notes.txt", "base\n")
+	if out, err := git(dir, "init", "-q", "-b", "main"); err != nil {
+		t.Skipf("git init: %v %s", err, out)
+	}
+	mustGit(t, dir, "add", ".")
+	mustGit(t, dir, "commit", "-qm", "base")
+	mustGit(t, dir, "checkout", "-qb", "feat")
+	third := "c"
+	if inputConflict {
+		third = "b"
+	}
+	write(t, dir, "in.txt", "a\nb\nC\n")
+	if inputConflict {
+		write(t, dir, "in.txt", "a\nFEAT\nc\n")
+	}
+	write(t, dir, "out.txt", strings.Replace("a b "+third+" \n", "c", "C", 1))
+	write(t, dir, "notes.txt", "feat\n")
+	mustGit(t, dir, "commit", "-qam", "feat")
+	mustGit(t, dir, "checkout", "-q", "main")
+	if inputConflict {
+		write(t, dir, "in.txt", "a\nMAIN\nc\n")
+		write(t, dir, "out.txt", "a MAIN c \n")
+	} else {
+		write(t, dir, "in.txt", "A\nb\nc\n")
+		write(t, dir, "out.txt", "A b c \n")
+	}
+	write(t, dir, "notes.txt", "main\n")
+	mustGit(t, dir, "commit", "-qam", "main")
+	mustGit(t, dir, "checkout", "-q", "feat")
+	if out, err := git(dir, "rebase", "main"); err == nil {
+		t.Fatalf("rebase should conflict:\n%s", out)
+	}
+	return dir
+}
+
+func TestResolveRegeneratesGeneratedAndLeavesHandwritten(t *testing.T) {
+	dir := conflictRepo(t, false)
+	t.Chdir(dir)
+	var out, errb bytes.Buffer
+	if code := run([]string{"-resolve"}, &out, &errb); code != 1 {
+		t.Fatalf("exit %d, want 1 (notes.txt still conflicted)\n%s%s", code, out.String(), errb.String())
+	}
+	if b, _ := os.ReadFile("out.txt"); string(b) != "A b C \n" {
+		t.Fatalf("out.txt = %q, want regenerated from merged inputs", b)
+	}
+	if b, _ := os.ReadFile("notes.txt"); !strings.Contains(string(b), "<<<<<<<") {
+		t.Fatalf("hand written notes.txt was touched: %q", b)
+	}
+	left, _ := git(dir, "diff", "--name-only", "--diff-filter=U")
+	if strings.TrimSpace(string(left)) != "notes.txt" {
+		t.Fatalf("unmerged paths = %q, want only notes.txt", left)
+	}
+	if !strings.Contains(out.String(), "resolved: out.txt") || !strings.Contains(out.String(), "left alone (not a generated output): notes.txt") {
+		t.Fatalf("report missing lines:\n%s", out.String())
+	}
+}
+
+func TestResolveRefusesWhenInputUnresolved(t *testing.T) {
+	dir := conflictRepo(t, true)
+	t.Chdir(dir)
+	var out, errb bytes.Buffer
+	if code := run([]string{"-resolve"}, &out, &errb); code != 1 {
+		t.Fatalf("exit %d, want 1\n%s", code, out.String())
+	}
+	if !strings.Contains(out.String(), "refusing") || !strings.Contains(out.String(), "in.txt (input of joined)") {
+		t.Fatalf("no refusal naming the input:\n%s", out.String())
+	}
+	if b, _ := os.ReadFile("out.txt"); !strings.Contains(string(b), "<<<<<<<") {
+		t.Fatalf("out.txt must keep its markers on refusal: %q", b)
+	}
+}
+
+func TestExplainBudgetNamesFileAndLine(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "scripts/regen/manifest.yaml", scratchManifest)
+	write(t, dir, "scripts/check-fanin.sh", "echo 'fan-in over budget: internal/x has 30 dependents (budget 25)'\necho 'top fan-in:'\necho '30 internal/x'\nexit 1\n")
+	write(t, dir, "scripts/check-perf-budget.sh", "echo 'perf budget exceeded: idle_rss_mb is 260 (budget 238)'\nexit 1\n")
+	if out, err := git(dir, "init", "-q"); err != nil {
+		t.Skipf("git init: %v %s", err, out)
+	}
+	t.Chdir(dir)
+	var out, errb bytes.Buffer
+	if code := run([]string{"-explain-budget"}, &out, &errb); code != 1 {
+		t.Fatalf("exit %d, want 1\n%s", code, out.String())
+	}
+	for _, want := range []string{"internal/x 30", "scripts/fanin-budget.txt", "30 internal/x", "idle_rss_mb 260", "scripts/perf-budget.txt", "owner approval"} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("explain output lacks %q:\n%s", want, out.String())
+		}
+	}
+}

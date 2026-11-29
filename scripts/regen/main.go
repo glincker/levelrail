@@ -2,7 +2,7 @@
 // scripts/regen/manifest.yaml, selects generators from a diff, checks them
 // without writing tracked files, and regenerates only what is stale.
 //
-// Usage (repo root): go run ./scripts/regen [--plan|--check|--fix [--add]] [--all|--changed|--staged|--only a,b]
+// Usage (repo root): go run ./scripts/regen [--plan|--check|--fix [--add]|--resolve|--explain-budget] [--all|--changed|--staged|--only a,b]
 // Exit codes: 0 clean, 1 a generator is stale or failed, 2 regen itself could not run.
 package main
 
@@ -41,6 +41,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	pathsFile := fs.String("paths-file", "", "file with one changed path per line, instead of git")
 	add := fs.Bool("add", false, "with --fix: git add exactly the regenerated outputs of the generators that ran")
 	genOnly := fs.Bool("generators-only", false, "skip kind: check guards, which can be slow")
+	resolve := fs.Bool("resolve", false, "during a rebase or merge, regenerate conflicted generated outputs and stage only those")
+	explain := fs.Bool("explain-budget", false, "for a failing fan-in or perf budget, say which file to edit and the exact line")
 	triggered := fs.Bool("triggered", false, "run nothing, exit 0 when any generator input matched and 1 when none did")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -58,10 +60,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintln(stderr, "regen:", err)
 		return 2
 	}
+	if *explain {
+		return explainBudgets(ctx, root, stdout)
+	}
 	m, err := loadManifest(filepath.Join(root, manifestRel))
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, "regen:", err)
 		return 2
+	}
+	if *resolve {
+		return resolveConflicts(ctx, root, m, set, stdout)
 	}
 	files, err := repoFiles(ctx, root)
 	if err != nil {
