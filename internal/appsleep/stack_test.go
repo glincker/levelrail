@@ -123,6 +123,39 @@ func TestStackOffKeepsPerServiceSleep(t *testing.T) {
 	}
 }
 
+type flakyMemberApps struct {
+	*stackApps
+	broken string
+}
+
+func (f flakyMemberApps) GetDesiredService(ctx context.Context, n string) (*store.DesiredService, error) {
+	if n == f.broken {
+		return nil, context.DeadlineExceeded
+	}
+	return f.stackApps.GetDesiredService(ctx, n)
+}
+
+func TestStackSnapshotNamesAnUnreadableMember(t *testing.T) {
+	stackOn(t)
+	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	old := now.Add(-2 * time.Hour)
+	base, sleep := newStackApps(), stackSleepRows(old)
+	s := &Scheduler{Sleep: sleep, Apps: flakyMemberApps{base, "shop-db"}, Traffic: fakeTraffic{}, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }, ObservedFrom: old}
+	_ = s.Tick(context.Background())
+	checked := 0
+	for _, n := range []string{"shop-web", "shop-api"} {
+		if snap, ok := s.Snapshot(n); ok {
+			checked++
+			if snap.HeldBy != "shop-db: could not be read" {
+				t.Errorf("%s held by %q, want the unreadable member named", n, snap.HeldBy)
+			}
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no snapshot recorded")
+	}
+}
+
 func stackOn(t *testing.T) {
 	t.Helper()
 	SetStackSource(func(context.Context) bool { return true })
