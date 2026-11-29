@@ -40,6 +40,20 @@ func (p previewRolloutRecorder) RecordRolloutFailure(ctx context.Context, servic
 	return p.inner.RecordRolloutFailure(ctx, serviceName, image, reason)
 }
 
+func (p previewRolloutRecorder) RecordInspectFailure(ctx context.Context, serviceName, image, reason string) (string, error) {
+	if r, ok := p.inner.(application.InspectFailureRecorder); ok {
+		return r.RecordInspectFailure(ctx, serviceName, image, reason)
+	}
+	return "", nil
+}
+
+func (p previewRolloutRecorder) RecoverInspectFailure(ctx context.Context, serviceName, image, attemptID, runningImageID string) error {
+	if r, ok := p.inner.(application.InspectFailureRecorder); ok {
+		return r.RecoverInspectFailure(ctx, serviceName, image, attemptID, runningImageID)
+	}
+	return nil
+}
+
 // rolloutRecorderFor wraps db with the preview hook when a manager exists.
 func rolloutRecorderFor(db *store.DB, notify previewNotifier) application.RolloutRecorder {
 	if notify == nil {

@@ -716,6 +716,7 @@ quota.default_max_databases
 quota.default_max_memory_mb
 quota.default_max_previews
 reconcile.event_driven
+reconcile.inspect_fail_threshold
 reconcile.lag_warn_seconds
 reconcile.resync_seconds
 registry.dockerhub.limit_warn_percent
