@@ -371,9 +371,14 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		if env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID); err == nil && env.Protected {
 			return bulkStatusSkipped, "protected environment: redeploy it individually to go through approval"
 		}
+		refusal, contractDone := rt.envContractDeployRefusal(ctx, &svc, rt.eventActor(r))
+		if refusal != "" {
+			return bulkStatusSkipped, refusal
+		}
 		if _, err := rt.executeConfirmedDeploy(ctx, svc, svc.Image, confirmedDeployOptions{reason: "bulk redeploy"}); err != nil {
 			return fail("redeploy", err)
 		}
+		contractDone()
 	case bulkActionRestart:
 		if prot, ok := rt.apps.(appProtectionStore); ok {
 			if p, err := prot.GetAppProtection(ctx, svc.Name); err != nil {

@@ -47,6 +47,17 @@ func removedRequired(before, after []envcontract.Violation) []envcontract.Violat
 
 func noEnvContractWarning() {}
 
+// addEnvContractWarningHeader merges keys into the header so a multi-app deploy reports every key once.
+func addEnvContractWarningHeader(w http.ResponseWriter, keys []string) {
+	have := strings.Split(w.Header().Get(envContractWarningHeader), ",")
+	for _, k := range keys {
+		if !slices.Contains(have, k) {
+			have = append(have, k)
+		}
+	}
+	w.Header().Set(envContractWarningHeader, strings.TrimLeft(strings.Join(have, ","), ","))
+}
+
 // envContractCheck evaluates a pending change against the stored contract. Mode and the
 // stored contract are read first, so an app without a contract pays no secret-store cost.
 func (rt *Router) envContractCheck(ctx context.Context, current, target *store.DesiredService, pending []string) (string, []envcontract.Violation, error) {
@@ -108,6 +119,39 @@ func (rt *Router) envContractNow(ctx context.Context, svc *store.DesiredService)
 func (rt *Router) envContractDeployGuard(w http.ResponseWriter, r *http.Request, svc *store.DesiredService, record bool) (func(), bool) {
 	mode, v, err := rt.envContractNow(r.Context(), svc)
 	return rt.envContractRespond(w, r, false, record, svc.Name, mode, v, err)
+}
+
+// envContractDeployGuardAll gates a deploy that touches several apps: the first app that blocks
+// answers 409, and in warn mode one header lists the keys of every app.
+func (rt *Router) envContractDeployGuardAll(w http.ResponseWriter, r *http.Request, svcs []store.DesiredService) (func(), bool) {
+	dones := make([]func(), 0, len(svcs))
+	for i := range svcs {
+		done, ok := rt.envContractDeployGuard(w, r, &svcs[i], true)
+		if !ok {
+			return nil, false
+		}
+		dones = append(dones, done)
+	}
+	return func() {
+		for _, d := range dones {
+			d()
+		}
+	}, true
+}
+
+// envContractDeployRefusal is the deploy gate for a path with no response to write (scheduled
+// or approved deploys). A non-empty message means refuse; otherwise call done once the deploy ran.
+func (rt *Router) envContractDeployRefusal(ctx context.Context, svc *store.DesiredService, actor string) (string, func()) {
+	mode, v, err := rt.envContractNow(ctx, svc)
+	switch {
+	case err != nil && mode == envcontract.ModeBlock:
+		return "env contract check failed", nil
+	case err != nil:
+		return "", noEnvContractWarning
+	case len(v) > 0 && mode == envcontract.ModeBlock:
+		return "the env contract blocks this deploy: required env keys are missing or empty", nil
+	}
+	return "", func() { rt.recordEnvContractWarn(ctx, svc.Name, actor, v) }
 }
 
 // envContractSkipReason is the no-response variant: a non-empty reason means block mode refuses
@@ -210,9 +254,9 @@ func (rt *Router) envContractRespond(w http.ResponseWriter, r *http.Request, rep
 			rt.recordEnvContractWarn(r.Context(), name, rt.eventActor(r), v)
 		}
 		if canRead {
-			w.Header().Set(envContractWarningHeader, strings.Join(keys, ","))
+			addEnvContractWarningHeader(w, keys)
 		} else {
-			w.Header().Set(envContractWarningHeader, "required-keys-affected")
+			addEnvContractWarningHeader(w, []string{"required-keys-affected"})
 		}
 	}, true
 }

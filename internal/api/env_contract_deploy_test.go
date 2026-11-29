@@ -6,6 +6,8 @@ import (
 	"go/parser"
 	"go/token"
 	"net/http"
+	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -89,6 +91,80 @@ func TestEnvContractDeploy_EntriesCallTheGate(t *testing.T) {
 		}
 		if !found {
 			t.Errorf("%s:%s does not call envContractDeployGuard", file, fn)
+		}
+	}
+}
+
+// deployGateCalls are the env contract gates a deploy entry may call.
+var deployGateCalls = map[string]bool{
+	"envContractDeployGuard": true, "envContractDeployGuardAll": true, "envContractDeployRefusal": true,
+	"envContractRefusal": true, "envContractWriteGuardService": true,
+}
+
+// deployCallExempt keys are "file:Receiver.Func". Gated-by-caller entries name the gated route;
+// recovery and automatic paths must stay ungated, so each carries its reason.
+var deployCallExempt = map[string]string{
+	"canary.go:Router.promoteCanary":                            "gated by handlePromoteCanary; the health-driven auto promote stays ungated",
+	"canary.go:Router.handleStartCanary":                        "only borrows registry auth; the canary is a new clone app with no contract",
+	"split_testing_http.go:Router.splitDeployImage":             "gated by handlePromoteSplit",
+	"image_auto_update.go:Router.checkImageUpdate":              "automatic digest follow, not an operator change",
+	"image_push_webhook.go:Router.resolvePushedDigest":          "only resolves a digest, deploys nothing",
+	"deploy_approvers.go:Router.pinnedImage":                    "only resolves a digest, deploys nothing",
+	"security_advisories_refresh.go:Router.advisoryPinnedImage": "only resolves a digest, deploys nothing",
+	"docker_integration.go:Router.handleImageStatus":            "only resolves a digest, deploys nothing",
+	"deploys.go:Router.executeConfirmedDeploy":                  "the shared executor; every operator caller gates before it",
+}
+
+// TestEnvContractDeploy_EveryDeployCallerIsGatedOrExempt fails when a function that deploys an
+// image (executeConfirmedDeploy or imageTrigger) neither calls a contract gate nor is listed above.
+func TestEnvContractDeploy_EveryDeployCallerIsGatedOrExempt(t *testing.T) {
+	files, err := filepath.Glob("*.go")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no source files: %v", err)
+	}
+	fset := token.NewFileSet()
+	seen := map[string]bool{}
+	var missing []string
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(fset, f, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range file.Decls {
+			fn, ok := d.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			deploys, gated := false, false
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				if c, ok := n.(*ast.CallExpr); ok {
+					if s, ok := c.Fun.(*ast.SelectorExpr); ok {
+						deploys = deploys || s.Sel.Name == "executeConfirmedDeploy" || s.Sel.Name == "imageTrigger"
+						gated = gated || deployGateCalls[s.Sel.Name]
+					}
+				}
+				return true
+			})
+			if !deploys {
+				continue
+			}
+			key := f + ":" + enumReceiverName(fn) + fn.Name.Name
+			seen[key] = true
+			if _, exempt := deployCallExempt[key]; !gated && !exempt {
+				missing = append(missing, key)
+			}
+		}
+	}
+	sort.Strings(missing)
+	if len(missing) > 0 {
+		t.Fatalf("deploy callers neither gated by the env contract nor exempt with a reason:\n%s", strings.Join(missing, "\n"))
+	}
+	for k := range deployCallExempt {
+		if !seen[k] {
+			t.Errorf("exempt entry %s no longer deploys: remove it", k)
 		}
 	}
 }

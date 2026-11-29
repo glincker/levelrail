@@ -254,11 +254,18 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 			if err != nil {
 				return fmt.Errorf("load app: %w", err)
 			}
+			refusal, contractDone := rt.envContractDeployRefusal(ctx, existing, appEventActorSystem)
+			if refusal != "" {
+				return errors.New(refusal)
+			}
 			t := rt.imageTrigger(ctx, *existing, false, "Released")
 			t.Automatic = true
 			t.Locks = rt.deployPublishLocks()
-			_, err = t.Deploy(ctx, *existing, req.Image)
-			return err
+			if _, err = t.Deploy(ctx, *existing, req.Image); err != nil {
+				return err
+			}
+			contractDone()
+			return nil
 		},
 	}
 }
