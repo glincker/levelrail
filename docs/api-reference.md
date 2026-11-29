@@ -343,6 +343,7 @@ Endpoints for:
 | GET | /api/v1/settings/previews/domain/status | AbilityRead | handlePreviewDomainStatus |
 | POST | /api/v1/settings/previews/domain/setup | AbilityRoot | handlePreviewDomainSetup |
 | DELETE | /api/v1/settings/previews/domain | AbilityRoot | handlePreviewDomainDisable |
+| POST | /api/v1/settings/previews/domain/check | AbilityRoot | handlePreviewDomainCheck |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -356,7 +357,6 @@ Endpoints for:
 | PATCH | /api/v1/auth/passkeys/{id} | Session |  |
 | POST | /api/v1/auth/passkey-login/begin | Public |  |
 | POST | /api/v1/auth/passkey-login/finish | Public |  |
-| POST | /api/v1/settings/previews/domain/check | AbilityRoot | handlePreviewDomainCheck |
 
 </Accordion>
 
