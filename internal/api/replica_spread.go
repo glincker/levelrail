@@ -45,7 +45,7 @@ func init() {
 		Key: KeyPlacementReplicaSpread, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindBool,
 		Default: "false", Env: "APP_PLACEMENT_REPLICA_SPREAD", Apply: runtimesettings.ApplyLive,
 		Title:       "Spread replicas over nodes",
-		Description: "Place each replica of a stateless app with more than one replica on a different eligible node, honoring taints, affinity and platform. Apps with volumes, local-only grants or a loopback bind address stay on one node. Experimental, off by default, stateless apps only; read on every reconcile pass. The cleanup list for a lost node is stored, so it survives a control plane restart and the node is cleaned when it returns. Deleting an app while one of its nodes is down leaves a replica on that node to remove by hand.",
+		Description: "Place each replica of a stateless app with more than one replica on a different eligible node, honoring taints, affinity and platform. Apps with volumes, local-only grants or a loopback bind address stay on one node. Experimental, off by default, stateless apps only; blue-green cuts over per node with no cross-node gate, so a partial rollout can send part of the traffic to the new release while the record says it failed; read on every reconcile pass. The cleanup list for a lost node is stored, so it survives a control plane restart and the node is cleaned when it returns. Deleting an app while one of its nodes is down leaves a replica on that node to remove by hand.",
 	})
 	runtimesettings.Register(runtimesettings.Definition{
 		Key: KeyPlacementReplicaSpreadCleanupRetry, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindDuration,

@@ -125,7 +125,13 @@ Each slice is 10 to 15 minutes, one commit, one push, one targeted `go test -run
 6. **Node removal clears rows.** Node delete path in `internal/store` (cascade or explicit delete) plus one test, and the event raised by the age sweep.
 7. **Real proof.** The two-node plan above, ledger rows only, no code.
 
-Slice 4 as built: `WithDeployRecorder` also takes the rollout writes when the recorder implements `RolloutRecorder`, so the wrapper's capture replaces the real recorder in every sub. The wrapper writes once per pass: `serving` when all nodes are ready, a failure with the first captured reason (or first node error) otherwise, nothing while in progress, so an earlier serving attempt stays serving.
+Slice 4 as built: `WithSpreadCapture` (an explicit option, not a side effect of `WithDeployRecorder`) installs the wrapper's capture as the only rollout recorder of a sub, whatever option follows. The capture records the image of each write and bypasses the primary gate, so failures from non-primary nodes are kept, only from the sites where the plain controller fails a deploy (never a steady-state crash, quarantine, inspect blip or transient error). The wrapper writes once per pass for the image the service still wants: `serving` when all nodes are ready, the first captured failure, or the first captured non-serving state such as `mismatch`. It writes nothing for recoverable errors or while a pass is in progress, and skips the write when the desired state changed during the pass. Inspect failures are thresholded and healed on the aggregate result with the plain controller's tracker and the same runtime setting.
+
+## Known limitation and future slice
+
+Blue-green under spread cuts over per node with no cross-node gate. In a partial rollout, ingress can send two thirds of traffic to v2 while the deploy record says v2 failed and v1 serving. `placement.replica_spread` must stay experimental until a cross-node cutover gate exists.
+
+Future slice, cross-node cutover gate: each sub deploys and proves its new release but holds the old one and the route to it. The wrapper flips every node's route set together once all nodes report the new release ready, and aborts (keeping v1 everywhere) when any node fails. This needs a two phase sub contract (prepare, then cut over), the held release window per node, and ingress taking the route flip as one update.
 
 ## Consequences
 

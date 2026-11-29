@@ -12,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -185,12 +186,12 @@ func (c *spreadCleanup) nodes(svc string, minAge time.Duration) []string {
 // spreadWanted is true when a service must go through the spread controller: it already has a
 // spread to unwind, or the live setting is on and it has more than one replica.
 func spreadWanted(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, cl *spreadCleanup) bool {
-	if len(svc.ReplicaNodes) > 0 {
-		return true
-	}
 	// A canary clone is a separate hidden app with its own weight routing, so it stays on one node.
 	if store.IsCanaryService(svc.Name) {
 		return len(cl.list(svc.Name)) > 0
+	}
+	if len(svc.ReplicaNodes) > 0 {
+		return true
 	}
 	if s := deps.settingsService(); s != nil && svc.Replicas > 1 && s.Bool(ctx, api.KeyPlacementReplicaSpread) {
 		return true
@@ -287,6 +288,13 @@ func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.Desire
 		Pending:   func() []string { return cleanup.pending(svc.Name) },
 		NextRetry: func() time.Duration { return cleanup.nextDue(svc.Name) },
 		Hooks:     spreadHookState(),
+		Inspect:   spreadInspectState(),
+		InspectFailThreshold: func(ctx context.Context) int {
+			if s := deps.settingsService(); s != nil {
+				return s.Int(ctx, runtimesettings.KeyReconcileInspectFailThreshold)
+			}
+			return 0
+		},
 		KnownNode: func(node string) bool {
 			if node == "" {
 				return true
@@ -328,7 +336,7 @@ func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.Desire
 			if indexes != nil {
 				opts = append(opts, application.WithReplicaIndexes(indexes))
 			}
-			opts = append(opts, application.WithDeployRecorder(rec))
+			opts = append(opts, application.WithSpreadCapture(rec))
 			var sub application.SpreadSub = application.New(svc.Name, deps.db, rt, opts...)
 			if isCleanup {
 				sub = cleanupSub{cleanup: cleanup, inner: sub, svc: svc.Name, node: node}

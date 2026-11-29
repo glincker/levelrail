@@ -57,7 +57,7 @@ func (h *spreadHarness) controller() *SpreadController {
 				h.fenced[node]++
 				h.mu.Unlock()
 				return ctx
-			}), WithRolloutRecorder(h.rollouts), WithDeployRecorder(rec)}
+			}), WithRolloutRecorder(h.rollouts), WithSpreadCapture(rec)}
 			if indexes != nil {
 				opts = append(opts, WithReplicaIndexes(indexes))
 			}

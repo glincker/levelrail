@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"log/slog"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
@@ -38,23 +39,31 @@ type inspectTrack struct {
 // it on recovery. A daemon blip stays below the threshold and never writes.
 func (c *Controller) trackInspect(ctx context.Context, desired *store.DesiredService, result reconcile.Result) {
 	rec, ok := c.rollouts.(InspectFailureRecorder)
-	if !ok || c.inspectFailThreshold == nil || !c.replicaIndexes.holdsPrimary() {
+	if !ok || !c.replicaIndexes.holdsPrimary() {
 		return
 	}
-	c.inspectMu.Lock()
-	defer c.inspectMu.Unlock()
-	// A new image starts a fresh count so an old outage never fails a new attempt.
-	if c.inspect == nil || c.inspect.image != desired.Image {
-		c.inspect = &inspectTrack{image: desired.Image}
+	trackInspectFailure(ctx, rec, &c.inspectMu, &c.inspect, c.inspectFailThreshold, c.serviceName, desired.Image, c.servingImageID, result)
+}
+
+// trackInspectFailure is the threshold logic shared by a plain controller and a spread wrapper's aggregate.
+func trackInspectFailure(ctx context.Context, rec InspectFailureRecorder, mu *sync.Mutex, slot **inspectTrack, threshold func(context.Context) int, service, image, servingImageID string, result reconcile.Result) {
+	if threshold == nil {
+		return
 	}
-	t := c.inspect
+	mu.Lock()
+	defer mu.Unlock()
+	// A new image starts a fresh count so an old outage never fails a new attempt.
+	if *slot == nil || (*slot).image != image {
+		*slot = &inspectTrack{image: image}
+	}
+	t := *slot
 	switch {
 	case isReady(result):
 		t.fails, t.served = 0, true
 		// The first ready pass after boot also heals a failure an earlier process recorded.
 		if t.recorded || !t.checked {
-			if err := rec.RecoverInspectFailure(ctx, c.serviceName, desired.Image, t.attempt, c.servingImageID); err != nil {
-				slog.Warn("reconcile: inspect failure recovery write failed", slog.String("service", c.serviceName), slog.String("error", err.Error()))
+			if err := rec.RecoverInspectFailure(ctx, service, image, t.attempt, servingImageID); err != nil {
+				slog.Warn("reconcile: inspect failure recovery write failed", slog.String("service", service), slog.String("error", err.Error()))
 				return
 			}
 			t.recorded, t.attempt = false, ""
@@ -66,11 +75,11 @@ func (c *Controller) trackInspect(ctx context.Context, desired *store.DesiredSer
 			return
 		}
 		t.fails++
-		if n := c.inspectFailThreshold(ctx); n > 0 && t.fails >= n && !t.recorded {
+		if n := threshold(ctx); n > 0 && t.fails >= n && !t.recorded {
 			cause := store.InspectFailureReasonPrefix + readyCondition(result).Message
-			id, err := rec.RecordInspectFailure(ctx, c.serviceName, desired.Image, cause)
+			id, err := rec.RecordInspectFailure(ctx, service, image, cause)
 			if err != nil {
-				slog.Warn("reconcile: inspect failure write failed", slog.String("service", c.serviceName), slog.String("error", err.Error()))
+				slog.Warn("reconcile: inspect failure write failed", slog.String("service", service), slog.String("error", err.Error()))
 				return
 			}
 			t.recorded, t.attempt = id != "", id

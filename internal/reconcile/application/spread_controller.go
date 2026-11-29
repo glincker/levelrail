@@ -33,6 +33,10 @@ type SpreadDeps struct {
 	Recorder DeployRecorder
 	// Rollouts receives one rollout state per pass from the aggregate; subs only capture theirs. Nil records nothing.
 	Rollouts RolloutRecorder
+	// InspectFailThreshold is the consecutive InspectFailed passes before a release is failed; nil or 0 never records.
+	InspectFailThreshold func(ctx context.Context) int
+	// Inspect keeps the inspect failure count across the per-pass rebuild. Nil keeps it on the wrapper.
+	Inspect *SpreadInspectState
 	// Pending lists nodes that still hold replicas from an earlier plan, for cleanup retries.
 	Pending func() []string
 	// Track stores a node a pass deploys to before it is committed, or a committed node the plan
@@ -96,9 +100,10 @@ type SpreadController struct {
 	name string
 	deps SpreadDeps
 
-	mu        sync.Mutex
-	lastNodes []string
-	hookOwed  bool // a pass deployed but a node failed, so the hook still waits for the commit
+	mu         sync.Mutex
+	lastNodes  []string
+	hookOwed   bool // a pass deployed but a node failed, so the hook still waits for the commit
+	ownInspect *inspectSlot
 }
 
 // NewSpreadController builds the wrapper for serviceName.
@@ -138,22 +143,38 @@ type rolloutCapture struct {
 	deployCapture
 	cmu       sync.Mutex
 	states    []capturedRollout
-	failures  []string
+	failures  []capturedFailure
 	recovered bool
 }
 
-type capturedRollout struct{ state, imageID string }
+type capturedRollout struct{ image, state, imageID string }
 
-func (r *rolloutCapture) RecordRollout(_ context.Context, _, _, state, running string) error {
+type capturedFailure struct{ image, reason string }
+
+// WithSpreadCapture installs a spread wrapper's capture as the deploy recorder and the only rollout
+// recorder, so a sub never stamps history itself whatever option follows. Any other recorder only counts deploys.
+func WithSpreadCapture(rec DeployRecorder) Option {
+	return func(ctrl *Controller) {
+		ctrl.deployRecorder = rec
+		ctrl.capturing = true
+		if rc, ok := rec.(*rolloutCapture); ok {
+			ctrl.rollouts = rc
+			return
+		}
+		ctrl.rollouts = nil
+	}
+}
+
+func (r *rolloutCapture) RecordRollout(_ context.Context, _, image, state, running string) error {
 	r.cmu.Lock()
-	r.states = append(r.states, capturedRollout{state, running})
+	r.states = append(r.states, capturedRollout{image, state, running})
 	r.cmu.Unlock()
 	return nil
 }
 
-func (r *rolloutCapture) RecordRolloutFailure(_ context.Context, _, _, reason string) error {
+func (r *rolloutCapture) RecordRolloutFailure(_ context.Context, _, image, reason string) error {
 	r.cmu.Lock()
-	r.failures = append(r.failures, reason)
+	r.failures = append(r.failures, capturedFailure{image, reason})
 	r.cmu.Unlock()
 	return nil
 }
@@ -165,42 +186,104 @@ func (r *rolloutCapture) RecoverRestartRollout(context.Context, string, string) 
 	return nil
 }
 
-// recordRollout writes the one rollout state of a pass: serving only when every node is ready, the
-// first failure otherwise, and nothing while the pass is still in progress.
-func (s *SpreadController) recordRollout(ctx context.Context, svc *store.DesiredService, rc *rolloutCapture, ready bool, errs []error) {
+// SpreadInspectState keeps the inspect failure count of each spread service across wrapper rebuilds.
+type SpreadInspectState struct {
+	mu    sync.Mutex
+	slots map[string]*inspectSlot
+}
+
+type inspectSlot struct {
+	mu sync.Mutex
+	t  *inspectTrack
+}
+
+// NewSpreadInspectState returns an empty state to share between passes.
+func NewSpreadInspectState() *SpreadInspectState {
+	return &SpreadInspectState{slots: map[string]*inspectSlot{}}
+}
+
+func (h *SpreadInspectState) slot(name string) *inspectSlot {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.slots[name] == nil {
+		h.slots[name] = &inspectSlot{}
+	}
+	return h.slots[name]
+}
+
+// recordRollout writes the one rollout state of a pass, only for the image the service still wants:
+// serving when every node is ready, a captured failure or non-serving state otherwise, and nothing
+// for recoverable errors or while the pass is in progress. A desired change mid-pass skips the write.
+func (s *SpreadController) recordRollout(ctx context.Context, svc *store.DesiredService, rc *rolloutCapture, agg reconcile.Result) {
 	rr := s.deps.Rollouts
 	if rr == nil {
 		return
 	}
+	now, gerr := s.deps.Store.GetDesiredService(ctx, s.name)
+	if errors.Is(gerr, store.ErrServiceNotFound) || (gerr == nil && now != nil && desiredChanged(svc, now)) {
+		return
+	}
+	image := svc.Image
 	rc.cmu.Lock()
 	states, failures, recovered := slices.Clone(rc.states), slices.Clone(rc.failures), rc.recovered
 	rc.cmu.Unlock()
+	foreign := false
+	states = slices.DeleteFunc(states, func(st capturedRollout) bool { foreign = foreign || st.image != image; return st.image != image })
+	failures = slices.DeleteFunc(failures, func(f capturedFailure) bool { foreign = foreign || f.image != image; return f.image != image })
+	ready := isReady(agg)
 	var werr error
 	switch {
+	case ready && foreign:
 	case ready:
-		if recovered {
-			if r, ok := rr.(restartRecoverer); ok {
-				_ = r.RecoverRestartRollout(ctx, s.name, svc.Image)
-			}
-		}
-		state, running := store.RolloutStateServing, ""
+		running := ""
 		for _, st := range states {
 			if st.state == store.RolloutStateServing {
 				running = st.imageID
 				break
 			}
 		}
-		werr = rr.RecordRollout(ctx, s.name, svc.Image, state, running)
+		if recovered {
+			if r, ok := rr.(restartRecoverer); ok {
+				_ = r.RecoverRestartRollout(ctx, s.name, image)
+			}
+		}
+		werr = rr.RecordRollout(ctx, s.name, image, store.RolloutStateServing, running)
+		s.trackInspect(ctx, rr, image, running, agg)
 	case len(failures) > 0:
-		werr = rr.RecordRolloutFailure(ctx, s.name, svc.Image, failures[0])
-	case len(errs) > 0:
-		werr = rr.RecordRolloutFailure(ctx, s.name, svc.Image, errs[0].Error())
-	case len(states) > 0 && states[0].state != store.RolloutStateServing:
-		werr = rr.RecordRollout(ctx, s.name, svc.Image, states[0].state, states[0].imageID)
+		werr = rr.RecordRolloutFailure(ctx, s.name, image, failures[0].reason)
+	default:
+		if i := slices.IndexFunc(states, func(st capturedRollout) bool { return st.state != store.RolloutStateServing }); i >= 0 {
+			werr = rr.RecordRollout(ctx, s.name, image, states[i].state, states[i].imageID)
+		}
+	}
+	if !ready {
+		s.trackInspect(ctx, rr, image, "", agg)
 	}
 	if werr != nil {
 		slog.Warn("reconcile: spread rollout write failed", slog.String("service", s.name), slog.String("error", werr.Error()))
 	}
+}
+
+// trackInspect thresholds InspectFailed on the aggregate like a plain app, so one blip never fails a release.
+func (s *SpreadController) trackInspect(ctx context.Context, rr RolloutRecorder, image, serving string, agg reconcile.Result) {
+	rec, ok := rr.(InspectFailureRecorder)
+	if !ok {
+		return
+	}
+	slot := s.inspectSlot()
+	trackInspectFailure(ctx, rec, &slot.mu, &slot.t, s.deps.InspectFailThreshold, s.name, image, serving, agg)
+}
+
+func (s *SpreadController) inspectSlot() *inspectSlot {
+	if s.deps.Inspect != nil {
+		return s.deps.Inspect.slot(s.name)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.ownInspect == nil {
+		s.ownInspect = &inspectSlot{}
+	}
+	return s.ownInspect
 }
 
 // Reconcile implements reconcile.Controller.
@@ -271,7 +354,7 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		}
 	}
 	agg := aggregateSpread(results)
-	s.recordRollout(ctx, svc, capture, isReady(agg), errs)
+	s.recordRollout(ctx, svc, capture, agg)
 	if !isReady(agg) {
 		return agg, errors.Join(errs...)
 	}
