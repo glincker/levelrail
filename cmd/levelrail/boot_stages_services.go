@@ -32,6 +32,7 @@ import (
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	databasereconcile "github.com/glincker/levelrail/internal/reconcile/database"
+	ingressreconcile "github.com/glincker/levelrail/internal/reconcile/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/scheduledtask"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -511,6 +512,10 @@ func (s *bootState) startReconciler() {
 		previewNotifier:              previewManager,
 		dns01AllHosts: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressDNS01AllHosts)
+		},
+		previewWildcard: func(c context.Context) ingressreconcile.PreviewWildcardState {
+			domain, confirmed, keep := s.apiRouter.PreviewWildcardState(c)
+			return ingressreconcile.PreviewWildcardState{Domain: domain, Confirmed: confirmed, Keep: keep}
 		},
 		fallbackCerts: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressFallbackCerts)

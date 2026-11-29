@@ -308,6 +308,8 @@ type Controller struct {
 	dnsTokens CloudflareDNSTokenResolver
 	// dns01AllHosts is read every pass so the stored setting applies without a restart; nil means off.
 	dns01AllHosts func(context.Context) bool
+	// previewWildcard is read every pass so previews.domain changes apply without a restart; nil means off.
+	previewWildcard func(context.Context) PreviewWildcardState
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
 	fallbackCerts func(context.Context) string
 	// issueWildcardDNS reports whether a fallback host may order its certificate at creation; nil means yes.
@@ -608,6 +610,42 @@ func WithCloudflareDNSTokens(resolver CloudflareDNSTokenResolver) Option {
 // WithDNS01AllHosts supplies the live DNS-01-for-every-host switch, resolved on each pass.
 func WithDNS01AllHosts(fn func(context.Context) bool) Option {
 	return func(c *Controller) { c.dns01AllHosts = fn }
+}
+
+// PreviewWildcardState is the live preview domain and whether its wildcard DNS record is confirmed.
+type PreviewWildcardState struct {
+	Domain    string
+	Confirmed bool
+	Keep      []string
+}
+
+// WithPreviewWildcard supplies the live preview domain state, resolved on each pass.
+func WithPreviewWildcard(fn func(context.Context) PreviewWildcardState) Option {
+	return func(c *Controller) { c.previewWildcard = fn }
+}
+
+// previewWildcardFor returns the wildcard subject to request, or an empty one after
+// recording why none is requested. It never falls back silently.
+func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingress.PreviewWildcard {
+	if c.previewWildcard == nil {
+		return ingress.PreviewWildcard{}
+	}
+	st := c.previewWildcard(ctx)
+	if st.Domain == "" {
+		return ingress.PreviewWildcard{}
+	}
+	host := "*." + st.Domain
+	switch {
+	case !st.Confirmed:
+		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+			"the wildcard DNS record for the preview domain is not confirmed, so previews keep per-host certificates")
+	case !hasDNS:
+		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+			"DNS provider credential missing: the preview wildcard certificate needs DNS-01, so previews keep per-host certificates")
+	default:
+		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep}
+	}
+	return ingress.PreviewWildcard{}
 }
 
 // WithFallbackCerts supplies the live ingress.fallback_certs mode, resolved on each pass.
@@ -1231,6 +1269,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		ACMEDirectoryURL:     settings.ACMEDirectoryURL,
 		DNSProvider:          dnsProvider,
 		DNS01AllHosts:        c.dns01AllHostsOn(ctx),
+		PreviewWildcard:      c.previewWildcardFor(ctx, dnsProvider != nil),
 		DNS01Hosts:           c.perHostDNS01(ctx, claimedHosts),
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,

@@ -230,6 +230,24 @@ func (rt *Router) previewWildcardRecord(ctx context.Context, domain string) (str
 	return "", false
 }
 
+// PreviewWildcardState is what ingress needs for the wildcard certificate: the preview domain, whether
+// its wildcard record is confirmed (the same check previewDNS uses) and hosts that keep their own certificates.
+func (rt *Router) PreviewWildcardState(ctx context.Context) (domain string, confirmed bool, keep []string) {
+	domain = rt.previewDomainSetting(ctx)
+	if domain == "" {
+		return "", false, nil
+	}
+	_, confirmed = rt.previewWildcardRecord(ctx, domain)
+	pol := rt.previewNamePolicy(ctx)
+	labels := append([]string{pol.DashboardLabel}, pol.Reserved...)
+	for _, l := range labels {
+		if l != "" {
+			keep = append(keep, l+"."+domain)
+		}
+	}
+	return domain, confirmed, keep
+}
+
 // previewDomainCertState is "failing" when the last ingress pass recorded an issue for the
 // wildcard host, "ok" when it recorded none, and "unknown" when no pass result is available.
 func (rt *Router) previewDomainCertState(ctx context.Context, domain string) string {
