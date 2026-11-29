@@ -506,7 +506,7 @@ The MCP server exposes `list_pipeline_runs`, `list_all_pipeline_runs` (runs acro
 
 ## Starter templates
 
-Ten tested starter pipelines cover Node (test, deploy, version matrix), Go (test, tagged release), Python, a static site, a plain Dockerfile deploy, a monorepo with path filters, and a nightly cron job. Pick one in the dashboard from **Use a template** on a pipeline list, or from the CLI:
+Tested starter pipelines cover Node (test, deploy, version matrix), Go (test, tagged release), Python, Rust, Java (Gradle, Maven), PHP, Ruby, dotnet, Bun, Deno, a static site, a plain Dockerfile deploy, a container publish with OIDC, build then promote, a failure notice, monorepos (path filters, matrix with cache), and a nightly cron job. Pick one in the dashboard from **Use a template** on a pipeline list, or from the CLI:
 
 ```
 levelrail-cli pipelines templates
