@@ -139,6 +139,7 @@
       "nav-deployments": "Histórico de deploys de todos os apps.",
       "nav-deploy-timeline": "Uma linha do tempo dos releases e do que mudou.",
       "nav-builds": "Fila de builds, logs e cache das imagens de container.",
+      "nav-hub": "Deploys, execuções de pipelines e nós de build em uma só visão.",
       "nav-functions": "Pequenas functions que rodam sem um app de longa duração.",
       "nav-projects": "Agrupe apps e ambientes por projeto.",
       "nav-pipelines": "Promova um release por etapas.",

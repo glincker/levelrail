@@ -391,7 +391,8 @@
         "label": "Seções de deploys",
         "deploys": "Deploys",
         "timeline": "Linha do tempo",
-        "builds": "Builds"
+        "builds": "Builds",
+        "hub": "Hub"
       },
       "platform": {
         "label": "Seções da plataforma",

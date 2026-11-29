@@ -19,6 +19,23 @@ type fakePipelineRunner struct {
 	startErr  error
 	cancelled []string
 	nudges    int
+	jobCalls  []string
+	jobErr    error
+}
+
+func (f *fakePipelineRunner) RerunFailed(_ context.Context, id string) ([]string, error) {
+	f.jobCalls = append(f.jobCalls, "rerun-failed:"+id)
+	return []string{"t"}, f.jobErr
+}
+
+func (f *fakePipelineRunner) RetryJob(_ context.Context, id, key string) ([]string, error) {
+	f.jobCalls = append(f.jobCalls, "retry:"+id+":"+key)
+	return []string{key}, f.jobErr
+}
+
+func (f *fakePipelineRunner) CancelJob(_ context.Context, id, key string) error {
+	f.jobCalls = append(f.jobCalls, "cancel:"+id+":"+key)
+	return f.jobErr
 }
 
 func (f *fakePipelineRunner) Start(_ context.Context, p store.Pipeline, opt pipeline.StartOptions) (store.PipelineRun, error) {
@@ -82,6 +99,8 @@ func TestPipelineRoutes_RequireAuth(t *testing.T) {
 		{http.MethodGet, "/api/v1/apps/web/pipeline-runs/r1/logs/stream"},
 		{http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1/cancel"},
 		{http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1/rerun"},
+		{http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1/jobs/t/retry"},
+		{http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1/jobs/t/cancel"},
 		{http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1/approvals/1"},
 		{http.MethodPost, "/api/v1/pipelines/validate"},
 		{http.MethodPost, "/api/v1/pipelines/filters"},
@@ -96,6 +115,8 @@ func TestPipelineRoutes_ReadOnlyTokenCannotMutate(t *testing.T) {
 		{method: http.MethodPost, path: "/api/v1/apps/web/pipelines", body: `{}`},
 		{method: http.MethodPost, path: "/api/v1/apps/web/pipelines/ci/runs", body: `{}`},
 		{method: http.MethodPost, path: "/api/v1/apps/web/pipeline-runs/r1/cancel"},
+		{method: http.MethodPost, path: "/api/v1/apps/web/pipeline-runs/r1/jobs/t/retry"},
+		{method: http.MethodPost, path: "/api/v1/apps/web/pipeline-runs/r1/jobs/t/cancel"},
 		{method: http.MethodPost, path: "/api/v1/apps/web/pipeline-runs/r1/approvals/1", body: `{}`},
 	})
 }
@@ -196,6 +217,28 @@ func TestPipelineRunDetailLogsCancelAndApproval(t *testing.T) {
 	h.ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1/cancel", ""))
 	if rec.Code != http.StatusAccepted || len(runner.cancelled) != 1 {
 		t.Fatalf("cancel: %d", rec.Code)
+	}
+
+	for _, path := range []string{"/jobs/t/retry", "/jobs/t/cancel", "/rerun?failed=true"} {
+		rec = httptest.NewRecorder()
+		h.ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1"+path, ""))
+		if rec.Code != http.StatusAccepted {
+			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body.String())
+		}
+	}
+	if got := strings.Join(runner.jobCalls, ","); got != "retry:r1:t,cancel:r1:t,rerun-failed:r1" {
+		t.Fatalf("job calls = %s", got)
+	}
+	runner.jobErr = pipeline.ErrNotRetryable
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1/jobs/t/retry", ""))
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("not retryable: %d", rec.Code)
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/other/pipeline-runs/r1/jobs/t/retry", ""))
+	if rec.Code == http.StatusAccepted {
+		t.Fatalf("cross-app retry accepted")
 	}
 }
 

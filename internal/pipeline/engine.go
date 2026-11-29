@@ -14,6 +14,9 @@ import (
 
 var errRunCancelled = errors.New("run cancelled")
 
+// errJobCancelled wraps errRunCancelled so every cancel path treats it alike while the reason stays specific.
+var errJobCancelled = fmt.Errorf("%w: single job", errRunCancelled)
+
 const reasonTimeout = "run timed out"
 
 // Engine drives pipeline runs from persisted state. Every Tick re-derives
@@ -29,8 +32,10 @@ type Engine struct {
 
 	mu     sync.Mutex
 	active map[string]context.CancelCauseFunc
-	ticks  int
-	idle   atomic.Bool
+	// nodeJobs counts running jobs per node for placement.
+	nodeJobs map[string]int
+	ticks    int
+	idle     atomic.Bool
 
 	// oidcRequests backs the runtime OIDC token request endpoint (see
 	// oidc_request.go): one entry per running job that opted into oidc,
@@ -293,30 +298,36 @@ func (e *Engine) maybeFinish(ctx context.Context, run store.PipelineRun, def *De
 // (they record their own cancelled status), orphaned running jobs and
 // unstarted jobs are marked directly.
 func (e *Engine) cancelJobs(ctx context.Context, run store.PipelineRun, jobs []store.PipelineJob) {
-	now := e.cfg.Now()
 	for _, j := range jobs {
-		if store.IsPipelineTerminal(j.Status) {
-			continue
-		}
-		e.mu.Lock()
-		cancel, live := e.active[j.ID]
-		e.mu.Unlock()
-		if live {
-			cancel(errRunCancelled)
-			continue
-		}
-		if j.Status == store.PipelineStatusRunning || j.Status == store.PipelineStatusWaitingApproval {
-			e.removeJobContainers(ctx, run, j)
-		}
-		for _, s := range j.Steps {
-			if s.Status == store.PipelineStatusRunning || s.Status == store.PipelineStatusWaitingApproval {
-				if err := e.cfg.Store.SetPipelineStepStatus(ctx, j.ID, s.Index, store.PipelineStatusCancelled, "run cancelled", nil, s.Attempt, nil, &now); err != nil {
-					e.cfg.Logger.Warn("pipeline: mark step cancelled failed", slog.String("job_id", j.ID), slog.String("error", err.Error()))
-				}
+		e.cancelOne(ctx, run, j, errRunCancelled, "run cancelled")
+	}
+}
+
+// cancelOne stops a single job: a live goroutine is interrupted and records
+// its own result, an orphaned or unstarted job is marked directly.
+func (e *Engine) cancelOne(ctx context.Context, run store.PipelineRun, j store.PipelineJob, cause error, reason string) {
+	now := e.cfg.Now()
+	if store.IsPipelineTerminal(j.Status) {
+		return
+	}
+	e.mu.Lock()
+	cancel, live := e.active[j.ID]
+	e.mu.Unlock()
+	if live {
+		cancel(cause)
+		return
+	}
+	if j.Status == store.PipelineStatusRunning || j.Status == store.PipelineStatusWaitingApproval {
+		e.removeJobContainers(ctx, run, j)
+	}
+	for _, s := range j.Steps {
+		if s.Status == store.PipelineStatusRunning || s.Status == store.PipelineStatusWaitingApproval {
+			if err := e.cfg.Store.SetPipelineStepStatus(ctx, j.ID, s.Index, store.PipelineStatusCancelled, reason, nil, s.Attempt, nil, &now); err != nil {
+				e.cfg.Logger.Warn("pipeline: mark step cancelled failed", slog.String("job_id", j.ID), slog.String("error", err.Error()))
 			}
 		}
-		if err := e.cfg.Store.SetPipelineJobStatus(ctx, j.ID, store.PipelineStatusCancelled, "run cancelled", "", j.Attempt, nil, &now); err != nil {
-			e.cfg.Logger.Warn("pipeline: mark job cancelled failed", slog.String("job_id", j.ID), slog.String("error", err.Error()))
-		}
+	}
+	if err := e.cfg.Store.SetPipelineJobStatus(ctx, j.ID, store.PipelineStatusCancelled, reason, "", j.Attempt, nil, &now); err != nil {
+		e.cfg.Logger.Warn("pipeline: mark job cancelled failed", slog.String("job_id", j.ID), slog.String("error", err.Error()))
 	}
 }

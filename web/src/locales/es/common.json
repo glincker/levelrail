@@ -295,7 +295,8 @@
         "label": "Secciones de despliegues",
         "deploys": "Despliegues",
         "timeline": "Cronología",
-        "builds": "Compilaciones"
+        "builds": "Compilaciones",
+        "hub": "Hub"
       },
       "cost": {
         "label": "Secciones de uso y costes",

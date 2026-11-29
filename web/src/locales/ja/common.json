@@ -377,7 +377,8 @@
         "label": "デプロイのセクション",
         "deploys": "デプロイ",
         "timeline": "タイムライン",
-        "builds": "ビルド"
+        "builds": "ビルド",
+        "hub": "ハブ"
       },
       "platform": {
         "label": "プラットフォームのセクション",

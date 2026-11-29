@@ -494,6 +494,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_JOIN_TOKEN_TTL_MINUTES` | [`nodes.join_token_ttl_minutes`](/runtime-settings#deploys) | `15` |
 | `APP_PAGES_PREVIEW_MAX_PER_SITE` | [`pages.preview_max_per_site`](/runtime-settings#deploys) | `20` |
 | `APP_PAGES_SERVING_WAIT` | [`pages.serving_wait`](/runtime-settings#deploys) | `8s` |
+| `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
 | `APP_PLACEMENT_AFFINITY_MAX_TERMS` | [`placement.affinity_max_terms`](/runtime-settings#deploys) | `8` |
 | `APP_PLACEMENT_REPLICA_SPREAD` | [`placement.replica_spread`](/runtime-settings#deploys) | `false` |
 | `APP_PLACEMENT_SCORE_MODE` | [`placement.score_mode`](/runtime-settings#deploys) | `spread` |
@@ -737,6 +738,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROTECTED_OOM_SCORE_ADJ` | [`host.protected_oom_score_adj`](/runtime-settings#observability) | `-500` |
 | `APP_HOST_SWAP_SIZE_MB` | [`host.swap_size_mb`](/runtime-settings#observability) | `0` |
 | `APP_UNCLEAN_RESTART_WINDOW` | [`host.unclean_restart_window`](/runtime-settings#observability) | `72h` |
+| `APP_HUB_DEFAULT_LIMIT` | [`hub.default_limit`](/runtime-settings#observability) | `20` |
+| `APP_HUB_MAX_LIMIT` | [`hub.max_limit`](/runtime-settings#observability) | `100` |
 | `APP_INCIDENT_POSTMORTEM_ACTION_ITEMS_MAX` | [`incidents.postmortem_action_items_max`](/runtime-settings#observability) | `50` |
 | `APP_INCIDENT_POSTMORTEM_BODY_MAX` | [`incidents.postmortem_body_max`](/runtime-settings#observability) | `1048576` |
 | `APP_INCIDENT_POSTMORTEM_FIELD_MAX` | [`incidents.postmortem_field_max`](/runtime-settings#observability) | `8000` |
@@ -787,6 +790,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PERF_SLOW_STATEMENT_MS` | [`perf.slow_statement_ms`](/runtime-settings#observability) | `100` |
 | `APP_PERF_SLOW_STATEMENT_RING` | [`perf.slow_statement_ring`](/runtime-settings#observability) | `20` |
 | `APP_PERF_STATEMENT_TIMING` | [`perf.statement_timing`](/runtime-settings#observability) | `false` |
+| `APP_PIPELINE_STEP_CACHE_MAX_BYTES` | [`pipelines.step_cache.max_bytes`](/runtime-settings#observability) | `536870912` |
+| `APP_PIPELINE_STEP_CACHE_TTL` | [`pipelines.step_cache.ttl`](/runtime-settings#observability) | `168h0m0s` |
+| `APP_PIPELINE_STREAM_POLL` | [`pipelines.stream_poll`](/runtime-settings#observability) | `500ms` |
 | `APP_RECONCILE_LAG_WARN_SECONDS` | [`reconcile.lag_warn_seconds`](/runtime-settings#observability) | `120` |
 | `APP_RECONCILE_RESYNC_SECONDS` | [`reconcile.resync_seconds`](/runtime-settings#observability) | `30` |
 | `APP_SIZING_CPU_MARGIN_PCT` | [`sizing.cpu_margin_pct`](/runtime-settings#observability) | `130` |

@@ -387,7 +387,8 @@
         "label": "Deployment sections",
         "deploys": "Deploys",
         "timeline": "Timeline",
-        "builds": "Builds"
+        "builds": "Builds",
+        "hub": "Hub"
       },
       "platform": {
         "label": "Platform sections",

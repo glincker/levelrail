@@ -1,0 +1,64 @@
+{
+  "title": "Hub",
+  "description": "Recent deploys, pipeline runs and build nodes in one view.",
+  "filters": {
+    "label": "Filter the hub",
+    "app": "App",
+    "allApps": "All apps",
+    "status": "Status",
+    "allStatuses": "Any",
+    "kind": "Kind",
+    "allKinds": "All",
+    "clear": "Clear filters"
+  },
+  "status": {
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "canceled": "Cancelled",
+    "ready": "Ready",
+    "queued": "Queued",
+    "building": "Building",
+    "held": "Held",
+    "superseded": "Superseded",
+    "rolled_back": "Rolled back",
+    "pending": "Pending",
+    "skipped": "Skipped"
+  },
+  "kind": {
+    "deploy": "Deploy",
+    "pipeline": "Pipeline"
+  },
+  "cache": {
+    "hit": "Cache hit {{count}}",
+    "partial": "Cache partial {{count}}",
+    "miss": "Cache miss {{count}}",
+    "unknown": "Cache unknown {{count}}"
+  },
+  "runs": {
+    "title": "Recent runs"
+  },
+  "openRun": "Open run",
+  "ranOn": "Ran on {{node}}",
+  "stageProgress": "{{done}} of {{total}} stages done",
+  "noStages": "No stages yet",
+  "nodes": {
+    "title": "Build nodes",
+    "none": "No build nodes yet.",
+    "slots": "{{used}} of {{total}} slots",
+    "waiting": "{{count}} waiting",
+    "elastic": "Elastic",
+    "picked": "Next pick"
+  },
+  "loadMore": "Load more",
+  "retry": "Retry",
+  "error": {
+    "title": "Could not load the hub"
+  },
+  "empty": {
+    "title": "Nothing has run yet",
+    "description": "Deploys and pipeline runs show up here as they start.",
+    "noMatch": "No runs match these filters"
+  }
+}

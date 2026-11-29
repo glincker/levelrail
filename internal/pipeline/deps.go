@@ -156,9 +156,17 @@ type Config struct {
 	// MaxInputBytes caps one run parameter value.
 	MaxInputBytes int
 
+	// Placer chooses a node for jobs that name none; nil keeps them on the control plane.
+	Placer Placer
+
 	// Artifacts stores job artifact archives on disk. Nil means a job that
 	// declares artifacts fails with a clear error instead of dropping them.
 	Artifacts *ArtifactStore
+
+	// StepCache stores opt-in step cache entries; StepCacheLimits returns the
+	// live size and age bounds. Either nil turns the step cache off.
+	StepCache       StepCache
+	StepCacheLimits func(ctx context.Context) StepCacheLimits
 
 	// Reporter, when set, posts run state to the git forge as a commit
 	// status. ReportTimeout bounds each post.

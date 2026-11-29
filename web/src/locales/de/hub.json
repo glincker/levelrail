@@ -1,0 +1,64 @@
+{
+  "title": "Hub",
+  "description": "Aktuelle Deploys, Pipeline-Läufe und Build-Knoten in einer Ansicht.",
+  "filters": {
+    "label": "Hub filtern",
+    "app": "App",
+    "allApps": "Alle Apps",
+    "status": "Status",
+    "allStatuses": "Alle",
+    "kind": "Art",
+    "allKinds": "Alle",
+    "clear": "Filter löschen"
+  },
+  "status": {
+    "running": "Läuft",
+    "succeeded": "Erfolgreich",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Abgebrochen",
+    "canceled": "Abgebrochen",
+    "ready": "Bereit",
+    "queued": "In Warteschlange",
+    "building": "Wird gebaut",
+    "held": "Angehalten",
+    "superseded": "Ersetzt",
+    "rolled_back": "Zurückgerollt",
+    "pending": "Ausstehend",
+    "skipped": "Übersprungen"
+  },
+  "kind": {
+    "deploy": "Deploy",
+    "pipeline": "Pipeline"
+  },
+  "cache": {
+    "hit": "Cache-Treffer {{count}}",
+    "partial": "Cache teilweise {{count}}",
+    "miss": "Cache-Fehlzugriff {{count}}",
+    "unknown": "Cache unbekannt {{count}}"
+  },
+  "runs": {
+    "title": "Letzte Läufe"
+  },
+  "openRun": "Lauf öffnen",
+  "ranOn": "Lief auf {{node}}",
+  "stageProgress": "{{done}} von {{total}} Stufen fertig",
+  "noStages": "Noch keine Stufen",
+  "nodes": {
+    "title": "Build-Knoten",
+    "none": "Noch keine Build-Knoten.",
+    "slots": "{{used}} von {{total}} Slots",
+    "waiting": "{{count}} wartend",
+    "elastic": "Elastisch",
+    "picked": "Nächste Wahl"
+  },
+  "loadMore": "Mehr laden",
+  "retry": "Erneut versuchen",
+  "error": {
+    "title": "Hub konnte nicht geladen werden"
+  },
+  "empty": {
+    "title": "Noch nichts gelaufen",
+    "description": "Deploys und Pipeline-Läufe erscheinen hier, sobald sie starten.",
+    "noMatch": "Keine Läufe passen zu diesen Filtern"
+  }
+}

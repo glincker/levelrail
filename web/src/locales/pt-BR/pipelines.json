@@ -183,5 +183,44 @@
     "failed": "Falhou",
     "approve": "Aprovar",
     "reject": "Rejeitar"
+  },
+  "runView": {
+    "jobsLabel": "Jobs",
+    "stage": "Estágio {{stage}}",
+    "node": "Nó {{node}}",
+    "nodeWhy": "Nó {{node}}: {{why}}",
+    "retryJob": "Tentar de novo",
+    "cancelJob": "Cancelar",
+    "cancelConfirmTitle": "Cancelar o job {{job}}?",
+    "cancelConfirmBody": "Isso para o job e todos os que dependem dele. Os outros jobs continuam.",
+    "rerunFailed": "Executar de novo os jobs com falha",
+    "why": {
+      "running": "Espere a execução terminar antes de tentar de novo.",
+      "held": "A execução está retida. Decida primeiro a retenção.",
+      "rejected": "A execução foi rejeitada e não pode ser repetida.",
+      "notRetryable": "Só um job com falha ou cancelado pode ser repetido.",
+      "runFinished": "A execução já terminou.",
+      "jobFinished": "O job já terminou.",
+      "nothingFailed": "Nenhum job falhou, não há nada para repetir."
+    },
+    "cache": {
+      "hit": "Acerto de cache",
+      "partial": "Cache {{cached}} de {{total}}",
+      "miss": "Falha de cache",
+      "unknown": "Cache desconhecido",
+      "hitTip": "Todos os passos vieram do cache.",
+      "partialTip": "Alguns passos vieram do cache.",
+      "missTip": "Nenhum passo veio do cache.",
+      "unknownTip": "O resultado do cache deste job é desconhecido.",
+      "firstMiss": "Primeira falha: {{cause}}"
+    }
+  },
+  "stepCache": {
+    "title": "Cache de passos",
+    "summary": "Entradas: {{count}}, tamanho {{size}}",
+    "clear": "Limpar cache",
+    "confirmTitle": "Limpar o cache de passos?",
+    "confirmBody": "Os passos do pipeline são refeitos do zero na próxima execução. Jobs em andamento não são afetados.",
+    "cleared": "Cache de passos limpo, {{size}} liberados."
   }
 }

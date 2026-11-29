@@ -34,6 +34,7 @@ import { PipelineInsightsCard } from './PipelineInsightsCard'
 import { PipelineTemplatesDialog } from './PipelineTemplatesDialog'
 import { PipelineRunsTable } from './PipelineRunsTable'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
+import { PipelineStepCacheCard } from './PipelineStepCacheCard'
 import { PipelineSyncBar } from './PipelineSyncBar'
 import { PipelineTriggerLog } from './PipelineTriggerLog'
 import { PipelineWebhookDialog } from './PipelineWebhookDialog'
@@ -280,6 +281,7 @@ export function PipelinesPanel({ appName }: { appName: string }) {
         </div>
       </section>
       <PipelineInsightsCard appName={appName} pipelines={pipelines} />
+      <PipelineStepCacheCard appName={appName} />
       <section className="rounded-lg border border-border p-4">
         <h2 className="mb-3 text-sm font-semibold text-foreground">
           Run history

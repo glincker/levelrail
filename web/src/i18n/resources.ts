@@ -176,6 +176,7 @@ import type resources from '../locales/en/resources.json'
 import type deployDetail from '../locales/en/deployDetail.json'
 import type staticRoutes from '../locales/en/staticRoutes.json'
 import type deployTimeline from '../locales/en/deployTimeline.json'
+import type hub from '../locales/en/hub.json'
 import type deployEvents from '../locales/en/deployEvents.json'
 import type images from '../locales/en/images.json'
 import type storage from '../locales/en/storage.json'
@@ -353,6 +354,7 @@ declare module 'i18next' {
       costIdle: typeof costIdle
       resources: typeof resources
       deployTimeline: typeof deployTimeline
+      hub: typeof hub
       deployEvents: typeof deployEvents
       images: typeof images
       storage: typeof storage

@@ -505,6 +505,8 @@ host.pressure_shed_enabled
 host.protected_oom_score_adj
 host.swap_size_mb
 host.unclean_restart_window
+hub.default_limit
+hub.max_limit
 iac.apply_enabled
 iac.compose_max_file_kb
 iac.compose_max_files
@@ -655,6 +657,10 @@ perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
 pipelines.oidc_listen_port
+pipelines.placement.shared_slots
+pipelines.step_cache.max_bytes
+pipelines.step_cache.ttl
+pipelines.stream_poll
 placement.affinity_max_terms
 preview.browser_cpu_millis
 preview.browser_memory_mb

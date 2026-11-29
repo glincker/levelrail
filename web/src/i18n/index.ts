@@ -127,6 +127,7 @@ export const NAMESPACES = [
   'costIdle',
   'resources',
   'deployTimeline',
+  'hub',
   'deployEvents',
   'images',
   'glossary',

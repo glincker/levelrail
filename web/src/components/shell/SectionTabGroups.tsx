@@ -31,6 +31,11 @@ export function DeploymentsSectionTabs() {
           label: t('shell.sectionTabs.deployments.builds'),
           active: matchesPrefix(pathname, '/builds'),
         },
+        {
+          to: '/hub',
+          label: t('shell.sectionTabs.deployments.hub'),
+          active: matchesPrefix(pathname, '/hub'),
+        },
       ]}
     />
   )

@@ -36,6 +36,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-cloudflare-tunnel':
     'tunnel cloudflare cloudflared expose hostname no ports',
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',
+  'nav-hub': 'hub deploys pipelines runs build nodes cache overview',
   'nav-approvals': 'approve review gate deploy approvals',
   'nav-usage': 'cost billing spend money usage price',
   'nav-costs': 'cost billing spend money price budget',
@@ -159,7 +160,12 @@ export const SYNONYM_GROUPS: readonly SynonymGroup[] = [
   },
   {
     terms: ['deploy', 'release', 'rollback'],
-    keys: ['nav-deployments', 'nav-deploy-timeline', 'nav-approvals'],
+    keys: [
+      'nav-deployments',
+      'nav-deploy-timeline',
+      'nav-hub',
+      'nav-approvals',
+    ],
   },
   {
     terms: ['backup', 'restore', 'snapshot'],

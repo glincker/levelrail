@@ -276,6 +276,18 @@ type Step struct {
 	Timeout         Duration          `yaml:"timeout,omitempty" json:"timeout,omitempty"`
 	Retries         int               `yaml:"retries,omitempty" json:"retries,omitempty"`
 	ContinueOnError bool              `yaml:"continue_on_error,omitempty" json:"continue_on_error,omitempty"`
+	// Cache opts the step into the content-addressed step cache.
+	Cache *StepCacheSpec `yaml:"cache,omitempty" json:"cache,omitempty"`
+}
+
+// StepCacheSpec declares what a step restores and saves. Paths are workspace
+// paths stored after success. Files are hashed into the key. RestoreKeys name
+// other Key values whose newest entry is restored when no exact entry exists.
+type StepCacheSpec struct {
+	Paths       StringList `yaml:"paths" json:"paths"`
+	Files       StringList `yaml:"files,omitempty" json:"files,omitempty"`
+	Key         string     `yaml:"key,omitempty" json:"key,omitempty"`
+	RestoreKeys StringList `yaml:"restore_keys,omitempty" json:"restore_keys,omitempty"`
 }
 
 // Kind returns the step's kind, KindRun for a script step.

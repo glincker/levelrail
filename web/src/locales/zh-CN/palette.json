@@ -139,6 +139,7 @@
       "nav-deployments": "所有应用的部署历史。",
       "nav-deploy-timeline": "发布及其变更内容的时间线。",
       "nav-builds": "容器镜像的构建队列、日志和缓存。",
+      "nav-hub": "在一个视图中查看部署、流水线运行和构建节点。",
       "nav-functions": "无需长期运行的应用即可运行的小型函数。",
       "nav-projects": "按项目对应用和环境分组。",
       "nav-pipelines": "让版本逐级晋升。",

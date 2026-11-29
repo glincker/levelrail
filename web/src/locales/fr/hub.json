@@ -1,0 +1,64 @@
+{
+  "title": "Hub",
+  "description": "Déploiements récents, exécutions de pipelines et nœuds de build dans une seule vue.",
+  "filters": {
+    "label": "Filtrer le hub",
+    "app": "App",
+    "allApps": "Toutes les apps",
+    "status": "Statut",
+    "allStatuses": "Tous",
+    "kind": "Type",
+    "allKinds": "Tous",
+    "clear": "Effacer les filtres"
+  },
+  "status": {
+    "running": "En cours",
+    "succeeded": "Réussi",
+    "failed": "Échoué",
+    "cancelled": "Annulé",
+    "canceled": "Annulé",
+    "ready": "Prêt",
+    "queued": "En file",
+    "building": "En construction",
+    "held": "Retenu",
+    "superseded": "Remplacé",
+    "rolled_back": "Annulé (rollback)",
+    "pending": "En attente",
+    "skipped": "Ignoré"
+  },
+  "kind": {
+    "deploy": "Déploiement",
+    "pipeline": "Pipeline"
+  },
+  "cache": {
+    "hit": "Cache trouvé {{count}}",
+    "partial": "Cache partiel {{count}}",
+    "miss": "Cache manqué {{count}}",
+    "unknown": "Cache inconnu {{count}}"
+  },
+  "runs": {
+    "title": "Exécutions récentes"
+  },
+  "openRun": "Ouvrir l'exécution",
+  "ranOn": "Exécuté sur {{node}}",
+  "stageProgress": "{{done}} étapes sur {{total}} terminées",
+  "noStages": "Pas encore d'étapes",
+  "nodes": {
+    "title": "Nœuds de build",
+    "none": "Aucun nœud de build pour l'instant.",
+    "slots": "{{used}} sur {{total}} emplacements",
+    "waiting": "{{count}} en attente",
+    "elastic": "Élastique",
+    "picked": "Prochain choix"
+  },
+  "loadMore": "Charger plus",
+  "retry": "Réessayer",
+  "error": {
+    "title": "Impossible de charger le hub"
+  },
+  "empty": {
+    "title": "Rien n'a encore tourné",
+    "description": "Les déploiements et les exécutions de pipelines apparaissent ici dès leur démarrage.",
+    "noMatch": "Aucune exécution ne correspond à ces filtres"
+  }
+}

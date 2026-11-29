@@ -427,6 +427,38 @@ jobs:
       - uses: build
 ```
 
+### Strict stage graph (version 2)
+
+Set `version: 2` to opt into a strict stage graph. Stages run in the order listed, jobs inside a stage run in parallel, and `needs` still works for finer ordering inside or across earlier stages. Validation then requires a `stages` list, a `stage` on every job, no empty stage, and no `needs` that points at a later stage. Files with `version: 1` behave exactly as before.
+
+```yaml
+version: 2
+stages: [build, test, ship]
+jobs:
+  compile:
+    stage: build
+    image: golang:1.23
+    steps:
+      - run: go build ./...
+  lint:
+    stage: build
+    image: golang:1.23
+    steps:
+      - run: go vet ./...
+  unit:
+    stage: test
+    image: golang:1.23
+    steps:
+      - run: go test ./...
+  publish:
+    stage: ship
+    needs: [unit]
+    steps:
+      - uses: deploy
+```
+
+`compile` and `lint` run together, `unit` starts when both succeed, and `publish` starts after `unit`. The run view, the stream events and `levelrail-cli pipelines logs --follow` show each job under its stage, as `test/unit`.
+
 A matrix job becomes one job per combination (named like `test[go=1.23,os=alpine]`), up to 256. `needs: [test]` waits for all of them. Dependency cycles are rejected when the file is validated.
 
 ## Conditions and expressions
@@ -506,7 +538,7 @@ The MCP server exposes `list_pipeline_runs`, `list_all_pipeline_runs` (runs acro
 
 ## Starter templates
 
-Ten tested starter pipelines cover Node (test, deploy, version matrix), Go (test, tagged release), Python, a static site, a plain Dockerfile deploy, a monorepo with path filters, and a nightly cron job. Pick one in the dashboard from **Use a template** on a pipeline list, or from the CLI:
+Tested starter pipelines cover Node (test, deploy, version matrix), Go (test, tagged release), Python, Rust, Java (Gradle, Maven), PHP, Ruby, dotnet, Bun, Deno, a static site, a plain Dockerfile deploy, a container publish with OIDC, build then promote, a failure notice, monorepos (path filters, matrix with cache), and a nightly cron job. Pick one in the dashboard from **Use a template** on a pipeline list, or from the CLI:
 
 ```
 levelrail-cli pipelines templates
@@ -530,6 +562,23 @@ levelrail-cli pipelines insights web ci
 ```
 
 `GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes` lists suggestions and `POST .../fixes/apply` applies one (`kind`, `job`, `rerun`). `GET /api/v1/apps/{name}/pipelines/{pname}/insights` returns, over the last 30 finished runs, each job's failure rate, median time and latest time, plus a timing diff of the newest run against the latest earlier run where everything passed. A job is flagged **flaky** when it both passed and failed on the same commit, passed only after a retry, or flips between pass and fail often at a failure rate that is neither rare nor constant.
+
+## Step cache
+
+A `run` or `test` step can opt in with a `cache` block (any definition version):
+
+```yaml
+- run: npm ci
+  cache:
+    paths: [node_modules]
+    files: [package-lock.json]
+    key: deps
+    restore_keys: [deps]
+```
+
+The key is a hash of the step, the job image, the variable names the step sees (never their values), the contents of `files`, and the keys of earlier cached steps and needed jobs. An exact hit restores `paths` and skips the step. A `restore_keys` match restores the newest older entry and still runs the step. A successful run saves `paths`. A job reports `hit`, `partial` or `miss` in the run view, the stream and the CLI follow output.
+
+Pull request runs and runs held for approval can read the cache but never write it. Entries are kept per app and never shared across apps. Size and age are the runtime settings `pipelines.step_cache.max_bytes` and `pipelines.step_cache.ttl`. `levelrail-cli pipelines cache <app>` lists entries and `--clear` removes them.
 
 ## Permissions
 

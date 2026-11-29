@@ -156,6 +156,9 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 		issues = append(issues, artifactIssues(root, jp, job)...)
 	}
 
+	if def.StrictStages() {
+		stageGraphIssues(def, names, add)
+	}
 	if cyc := findCycle(def, names); cyc != "" {
 		add("jobs", "dependency cycle: "+cyc)
 	}
@@ -196,6 +199,11 @@ func stepIssues(root *yaml.Node, jp string, job *Job) []Issue {
 		}
 		if msg := checkWith(s, kind); msg != "" {
 			add(sp+".with", msg)
+		}
+		if s.Cache != nil {
+			for _, m := range stepCacheIssues(s, kind) {
+				add(sp+".cache", m)
+			}
 		}
 	}
 	if needsContainer && job.Image == "" {
@@ -309,4 +317,22 @@ func artifactIssues(root *yaml.Node, jp string, job *Job) []Issue {
 		}
 	}
 	return issues
+}
+
+// stepCacheIssues checks a step's cache block; paths are workspace-relative literals.
+func stepCacheIssues(s Step, kind string) []string {
+	var out []string
+	if kind != KindRun && kind != KindTest {
+		out = append(out, "cache is only available on run and test steps")
+	}
+	if len(s.Cache.Paths) == 0 {
+		out = append(out, "cache.paths must list at least one workspace path")
+	}
+	if _, err := cleanArtifactPaths(s.Cache.Paths); err != nil {
+		out = append(out, strings.Replace(err.Error(), "artifact path", "cache path", 1))
+	}
+	if _, err := cleanArtifactPaths(s.Cache.Files); err != nil {
+		out = append(out, strings.Replace(err.Error(), "artifact path", "cache file", 1))
+	}
+	return out
 }

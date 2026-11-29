@@ -199,7 +199,11 @@ func (rt *Router) buildRunnerList(ctx context.Context) []build.NodeInfo {
 
 // handleListBuildRunners handles GET /api/v1/builds/runners.
 func (rt *Router) handleListBuildRunners(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
+	writeJSON(w, http.StatusOK, rt.buildRunnersView(r.Context()))
+}
+
+// buildRunnersView builds the runner list and placement pick, shared with the hub.
+func (rt *Router) buildRunnersView(ctx context.Context) buildRunnersResponse {
 	nodes := rt.buildRunnerList(ctx)
 	resp := buildRunnersResponse{Strategy: string(build.StrategyFirst), Runners: make([]buildRunnerResource, 0, len(nodes))}
 	if rs := rt.RuntimeSettings(); rs != nil {
@@ -267,7 +271,7 @@ func (rt *Router) handleListBuildRunners(w http.ResponseWriter, r *http.Request)
 		}
 		resp.Runners = append(resp.Runners, res)
 	}
-	writeJSON(w, http.StatusOK, resp)
+	return resp
 }
 
 func (rt *Router) localBuildCacheBytes(ctx context.Context) *int64 {

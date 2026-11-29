@@ -57,12 +57,13 @@ func envDuration(name string, def time.Duration) time.Duration {
 // startPipelines builds the pipeline engine and scheduler, attaches them to
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
-	registry *agent.Registry, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router) {
+	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router) {
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken}
 	cfg := pipeline.Config{
 		Store:      db,
 		Actions:    acts,
 		Source:     acts,
+		Placer:     placer,
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,
 		NamePrefix: b.ShortName,
@@ -92,8 +93,16 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	}
 	artifacts := newPipelineArtifactStore(logger)
 	cfg.Artifacts = artifacts
+	var stepCache *pipeline.DiskStepCache
+	if stepCache = newPipelineStepCache(logger); stepCache != nil {
+		cfg.StepCache = stepCache
+		cfg.StepCacheLimits = pipelineStepCacheLimits(runtimesettings.New(db, nil))
+	}
 	engine := pipeline.New(cfg)
 	apiRouter.SetPipelines(db, engine)
+	if stepCache != nil {
+		apiRouter.SetPipelineStepCache(stepCache)
+	}
 	if artifacts != nil {
 		apiRouter.SetPipelineArtifactFiles(artifacts)
 	}

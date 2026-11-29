@@ -822,6 +822,10 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/env/contract | AbilityRead | handleGetEnvContract |
 | PUT | /api/v1/apps/{name}/env/contract | AbilityWriteSensitive | handlePutEnvContract |
 | POST | /api/v1/apps/{name}/env/contract/check | AbilityRead | handleCheckEnvContract |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry | AbilityDeploy | handleRetryPipelineJob |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/cancel | AbilityDeploy | handleCancelPipelineJob |
+| GET | /api/v1/apps/{name}/pipeline-cache | AbilityRead | handleGetPipelineStepCache |
+| DELETE | /api/v1/apps/{name}/pipeline-cache | AbilityWrite | handleClearPipelineStepCache |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2692,6 +2696,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/addons/install | AbilityRoot | handleAddonsInstall |
 | POST | /api/v1/addons/{id}/rollback | AbilityRoot | handleAddonsRollback |
 | DELETE | /api/v1/addons/{id} | AbilityRoot | handleAddonsRemove |
+| GET | /api/v1/hub | AbilityRead | handleGetHub |
 | POST | /mcp | Public |  |
 
 ## See also
