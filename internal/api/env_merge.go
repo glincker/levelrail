@@ -6,6 +6,7 @@ import (
 	"errors"
 	"github.com/glincker/levelrail/internal/envrules"
 	"log/slog"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -79,6 +80,8 @@ func (rt *Router) handlePutAppEnv(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "env merge is not available on this control plane")
 		return
 	}
+	// Held across the contract check and the write so a concurrent change cannot slip between them.
+	defer lockAppName(name)()
 	existing, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -89,6 +92,15 @@ func (rt *Router) handlePutAppEnv(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	warnings, ok := rt.checkEnvWrite(r.Context(), w, req.Set, existingEnv(existing), envrules.Options{Multiline: true})
+	if !ok {
+		return
+	}
+	target := envContractTarget(existing)
+	maps.Copy(target.Env, req.Set)
+	for _, k := range req.Unset {
+		delete(target.Env, k)
+	}
+	contractDone, ok := rt.envContractWriteGuardService(w, r, existing, target)
 	if !ok {
 		return
 	}
@@ -108,6 +120,7 @@ func (rt *Router) handlePutAppEnv(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: env merge failed", err, slog.String("name", name))
 		return
 	}
+	contractDone()
 	out := envMergeResource{Warnings: warnings, App: name, Changed: res.Changed, EnvDirty: res.EnvDirty, Set: []string{}, Removed: []string{}, Missing: []string{}, Keys: []string{}}
 	for k, v := range req.Set {
 		if old, had := res.Before[k]; !had || old != v {

@@ -63,6 +63,7 @@ func (rt *Router) handleRestoreEnvRevision(w http.ResponseWriter, r *http.Reques
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	defer lockAppName(name)()
 	svc, ok := rt.loadRevealApp(w, r, name)
 	if !ok {
 		return
@@ -113,6 +114,10 @@ func (rt *Router) handleRestoreEnvRevision(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusConflict, "this revision cannot be restored as is: "+msg)
 		return
 	}
+	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, &updated)
+	if !ok {
+		return
+	}
 	replacer, ok := rt.apps.(envReplaceStore)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "env merge is not available on this control plane")
@@ -129,6 +134,7 @@ func (rt *Router) handleRestoreEnvRevision(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	updated.Env = merged.After
+	contractDone()
 	out := envRevisionRestoreResource{App: name, Restored: rev, Added: []string{}, Removed: []string{}, Changed: []string{}}
 	for _, c := range diffEnvKeys(svc.Env, updated.Env) {
 		switch c.Action {

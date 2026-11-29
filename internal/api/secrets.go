@@ -179,6 +179,7 @@ func (rt *Router) handleDeleteSecret(w http.ResponseWriter, r *http.Request) {
 	if refuseReservedApp(w, name) {
 		return
 	}
+	defer lockAppName(name)()
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -199,6 +200,12 @@ func (rt *Router) handleDeleteSecret(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	target := envContractTarget(svc)
+	target.SecretEnv = dropSecretEnvRef(target.SecretEnv, key)
+	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, target)
+	if !ok {
+		return
+	}
 	// Undeclare first: if the value delete then fails, the key is already no
 	// longer injected and a retry finishes the job.
 	undeclared, err := rt.declareSecretEnv(r.Context(), name, key, false)
@@ -215,6 +222,7 @@ func (rt *Router) handleDeleteSecret(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "no secret with this key")
 		return
 	}
+	contractDone()
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventSecretChange, Keys: []string{key}, Title: "Secret deleted: " + key})
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)

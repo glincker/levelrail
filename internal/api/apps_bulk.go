@@ -331,6 +331,9 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 	if !p.allowed(ability, name) {
 		return bulkAppResult{Name: name, Status: bulkStatusDenied, Message: "your account lacks the required ability on this app"}
 	}
+	if req.Action == bulkActionSetEnv {
+		defer lockAppName(name)()
+	}
 	svc, err := rt.apps.GetDesiredService(ctx, name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		return bulkAppResult{Name: name, Status: bulkStatusNotFound, Message: "app not found"}
