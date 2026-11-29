@@ -194,7 +194,8 @@
       "action-mail-add": "Opens the mailbox form on the Mail page.",
       "action-mail-backup": "Starts a backup of your mail server now.",
       "action-mail-webmail": "Opens webmail in a new tab.",
-      "action-mail-queue": "Opens the outgoing mail queue."
+      "action-mail-queue": "Opens the outgoing mail queue.",
+      "settings-addons": "Installed add-on packs such as extra languages."
     },
     "logs": "Logs",
     "deploys": "Deploys",

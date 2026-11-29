@@ -194,7 +194,8 @@
       "action-mail-add": "Ouvre le formulaire de boîte mail sur la page Mail.",
       "action-mail-backup": "Lance maintenant une sauvegarde de votre serveur de messagerie.",
       "action-mail-webmail": "Ouvre le webmail dans un nouvel onglet.",
-      "action-mail-queue": "Ouvre la file des e-mails sortants."
+      "action-mail-queue": "Ouvre la file des e-mails sortants.",
+      "settings-addons": "Paquets complémentaires installés, comme des langues supplémentaires."
     },
     "logs": "Logs",
     "deploys": "Deploys",

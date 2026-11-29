@@ -666,6 +666,10 @@
         "title": "清理",
         "description": "已存储数据的保留、预览和运行历史，以及磁盘和 Docker 清理。"
       },
+      "addons": {
+        "title": "附加包",
+        "description": "已安装的附加包，例如额外的界面语言。"
+      },
       "platform": {
         "title": "平台",
         "description": "HTTPS、入口、地址和 DNS 提供商的状态，并可在所有平台设置中搜索。"

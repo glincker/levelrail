@@ -194,7 +194,8 @@
       "action-mail-add": "メールページのメールボックスフォームを開きます。",
       "action-mail-backup": "メールサーバーのバックアップを今すぐ開始します。",
       "action-mail-webmail": "新しいタブでWebメールを開きます。",
-      "action-mail-queue": "送信メールのキューを開きます。"
+      "action-mail-queue": "送信メールのキューを開きます。",
+      "settings-addons": "追加言語など、インストール済みのアドオンパックです。"
     },
     "logs": "ログ",
     "deploys": "デプロイ",

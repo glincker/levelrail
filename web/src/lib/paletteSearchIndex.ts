@@ -87,6 +87,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-platform-cloudflare-dns': 'cloudflare dns token zone provider',
   'settings-platform-route53': 'route 53 route53 aws amazon dns hosted zone',
   'settings-platform-google-cloud-dns': 'google cloud gcp dns service account',
+  'settings-addons': 'addon add-on language pack translation locale',
   'settings-tokens': 'api token key secret pat access',
   'settings-security': 'secret secrets password 2fa mfa auth session',
   'settings-oauth': 'sso login auth oidc github google sign in',

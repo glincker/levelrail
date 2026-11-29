@@ -1,0 +1,18 @@
+{
+  "title": "Add-ons",
+  "description": "Packs installed on this server, such as extra interface languages. Read-only for now.",
+  "tableLabel": "Installed add-ons",
+  "unavailable": {
+    "title": "Add-ons are not available",
+    "description": "They may be switched off on this server, or the list could not be loaded."
+  },
+  "empty": {
+    "title": "No add-ons installed",
+    "description": "Installed language packs appear here and in the language picker."
+  },
+  "columns": {
+    "id": "Pack",
+    "kind": "Kind",
+    "version": "Version"
+  }
+}

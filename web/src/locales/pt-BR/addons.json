@@ -1,0 +1,18 @@
+{
+  "title": "Complementos",
+  "description": "Pacotes instalados neste servidor, como idiomas de interface adicionais. Somente leitura por enquanto.",
+  "tableLabel": "Complementos instalados",
+  "unavailable": {
+    "title": "Os complementos não estão disponíveis",
+    "description": "Eles podem estar desativados neste servidor, ou a lista não pôde ser carregada."
+  },
+  "empty": {
+    "title": "Nenhum complemento instalado",
+    "description": "Os pacotes de idioma instalados aparecem aqui e no seletor de idioma."
+  },
+  "columns": {
+    "id": "Pacote",
+    "kind": "Tipo",
+    "version": "Versão"
+  }
+}
