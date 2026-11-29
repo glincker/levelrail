@@ -1620,16 +1620,19 @@
     "current": "Siguiente",
     "deploy": {
       "title": "Despliega una aplicación",
-      "body": "Un dominio apunta a una aplicación, así que despliega una primero."
+      "body": "Un dominio apunta a una aplicación, así que despliega una primero.",
+      "bodyDone": "Ya hay una app en marcha."
     },
     "domain": {
       "title": "Agrega tu dominio",
       "body": "Apunta tu propia dirección web a la aplicación.",
-      "action": "Agregar dominio"
+      "action": "Agregar dominio",
+      "bodyDone": "Tu dominio está añadido."
     },
     "https": {
       "title": "Activa HTTPS",
-      "body": "Los certificados se emiten solos cuando HTTPS está activo."
+      "body": "Los certificados se emiten solos cuando HTTPS está activo.",
+      "bodyDone": "HTTPS está activado."
     }
   },
   "tabs": {

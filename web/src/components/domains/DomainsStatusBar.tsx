@@ -18,6 +18,7 @@ import {
 import { cn } from '@/lib/utils'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { useServerAddress } from '../../queries/serverAddress'
+import { usePublicIp } from '../../lib/publicIp'
 import { useParkedDomains } from '../../queries/parkedDomains'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { usePlatformStatus } from '../platform/usePlatformStatus'
@@ -57,7 +58,8 @@ export function DomainsStatusBar({ onAdd }: { onAdd: () => void }) {
   const { copied, copy } = useCopyToClipboard()
   const [open, setOpen] = useState(false)
 
-  const ip = address?.ipv4 ?? address?.ipv6
+  const publicIp = usePublicIp()
+  const ip = publicIp.ip
   const addressProblem = Boolean(
     address && (!ip || address.behind_nat || address.tls_terminated_upstream),
   )
@@ -115,7 +117,9 @@ export function DomainsStatusBar({ onAdd }: { onAdd: () => void }) {
               </span>
             ) : (
               <span className="text-muted-foreground">
-                {t('serverAddress.none')}
+                {publicIp.status === 'unknown'
+                  ? t('card.noPublicIp', { ns: 'https' })
+                  : null}
               </span>
             )}
           </StatusItem>

@@ -26,7 +26,8 @@
     "failedTitle": "Não foi possível obter um certificado",
     "enableFailed": "Não foi possível ativar o HTTPS.",
     "preflightTitle": "As portas 80 ou 443 podem estar fechadas",
-    "preflightBody": "Este servidor não conseguiu acessar a si mesmo na porta {{ports}} pelo endereço público. O Let's Encrypt precisa alcançar a porta 80 (e a 443 nas renovações) pela internet. Abra-as no firewall da sua nuvem ou execute a etapa de firewall na configuração. Esta verificação pode errar atrás de alguns roteadores, então aguarde o certificado antes de mudar qualquer coisa."
+    "preflightBody": "Este servidor não conseguiu acessar a si mesmo na porta {{ports}} pelo endereço público. O Let's Encrypt precisa alcançar a porta 80 (e a 443 nas renovações) pela internet. Abra-as no firewall da sua nuvem ou execute a etapa de firewall na configuração. Esta verificação pode errar atrás de alguns roteadores, então aguarde o certificado antes de mudar qualquer coisa.",
+    "noHostnameKnownIp": "O endereço IP público deste servidor é {{ip}}, mas ele ainda não tem um nome de host sem DNS. Defina APP_PUBLIC_HOST com esse IP e reinicie, ou use seu próprio domínio abaixo."
   },
   "hint": {
     "unreachable": "O Let's Encrypt não conseguiu alcançar este servidor na porta 80. Abra as portas 80 e 443 no seu firewall e no grupo de segurança do seu provedor de nuvem e tente novamente.",

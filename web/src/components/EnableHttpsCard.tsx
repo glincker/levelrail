@@ -11,6 +11,7 @@ import {
 import { httpsStatusQueryOptions, useEnableHttps } from '../queries/httpsStatus'
 import type { HttpsStatus } from '../queries/httpsStatus'
 import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
+import { usePublicIp } from '../lib/publicIp'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -227,6 +228,7 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
   } = useQuery(httpsStatusQueryOptions())
   const enable = useEnableHttps()
   const username = useAuthUsername()
+  const publicIp = usePublicIp()
   const [retrying, setRetrying] = useState(false)
   useAutoSaveDashboardUrl(status)
 
@@ -270,7 +272,13 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
           {t('card.title')}
         </CardTitle>
         {status?.state === 'off' && !status.suggested_domain ? (
-          <CardDescription>{t('card.noPublicIp')}</CardDescription>
+          <CardDescription>
+            {publicIp.status === 'known'
+              ? t('card.noHostnameKnownIp', { ip: publicIp.ip })
+              : publicIp.status === 'unknown'
+                ? t('card.noPublicIp')
+                : null}
+          </CardDescription>
         ) : null}
       </CardHeader>
       <CardContent>

@@ -1620,16 +1620,19 @@
     "current": "Next",
     "deploy": {
       "title": "Deploy an app",
-      "body": "A domain points at an app, so deploy one first."
+      "body": "A domain points at an app, so deploy one first.",
+      "bodyDone": "An app is running."
     },
     "domain": {
       "title": "Add your domain",
       "body": "Point your own web address at the app.",
-      "action": "Add domain"
+      "action": "Add domain",
+      "bodyDone": "Your domain is added."
     },
     "https": {
       "title": "Turn on HTTPS",
-      "body": "Certificates are issued for you once HTTPS is on."
+      "body": "Certificates are issued for you once HTTPS is on.",
+      "bodyDone": "HTTPS is on."
     }
   },
   "tabs": {
