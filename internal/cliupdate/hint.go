@@ -21,6 +21,9 @@ type hintState struct {
 	AttemptedAt time.Time `json:"attempted_at"`
 	Latest      string    `json:"latest"`
 	NoticedAt   time.Time `json:"noticed_at"`
+	// ServerVersions and SkewShown share this file so the skew warning adds no second cache.
+	ServerVersions map[string]string    `json:"server_versions,omitempty"`
+	SkewShown      map[string]time.Time `json:"skew_shown,omitempty"`
 }
 
 // Hinter prints a one-line notice at most once per Interval days.

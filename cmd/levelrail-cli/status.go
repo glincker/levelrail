@@ -56,6 +56,7 @@ func runStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			printSystemStatusHuman(stdout, status)
 			// Best effort: an older server or a restricted token just omits the line.
 			if up, err := client.GetUpdates(context.Background()); err == nil && up.CurrentVersion != "" {
+				recordServerVersion(prog, resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), up.CurrentVersion)
 				_, _ = fmt.Fprintf(stdout, "server version:      %s (cli %s)\n", up.CurrentVersion, displayCLIVersion(localVersionInfo()))
 			}
 			if pol, err := client.GetUpgradePolicy(context.Background()); err == nil {

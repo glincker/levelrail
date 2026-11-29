@@ -181,6 +181,8 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		return "the token was rejected, it may be expired or revoked", []string{inlineNext}, true
 	case http.StatusForbidden:
 		return "the token is valid but lacks the ability this call needs", []string{prog + " whoami"}, true
+	case http.StatusNotFound:
+		return skewExplanation(prog, rawLookupEnv)
 	}
 	return "", nil, false
 }

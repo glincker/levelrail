@@ -51,6 +51,7 @@ func runVersion(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		}
 		matches := updates.CurrentVersion == report.CLI.Version
 		report.Server = &updates
+		recordServerVersion(prog, resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), updates.CurrentVersion)
 		report.ServerMatches = &matches
 	}
 

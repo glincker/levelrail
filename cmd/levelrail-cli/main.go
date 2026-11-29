@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -21,6 +22,9 @@ func main() {
 	code := run(prog, args, out, os.Stderr, os.LookupEnv)
 	stopPager()
 	finishHint()
+	if code == exitOK {
+		maybeSkewWarn(prog, os.Args[1:], os.Stderr, isTerminal(os.Stderr), os.LookupEnv, time.Now)
+	}
 	os.Exit(code)
 }
 
@@ -498,6 +502,12 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runEnvironments(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		why, next := splitHintLines(unknownCommandHint(prog, args))
+		if sw, sn, ok := skewExplanation(prog, lookupEnv); ok {
+			if why != "" {
+				sw += "; " + why
+			}
+			why, next = sw, append(sn, next...)
+		}
 		st := errorStyler(stderr, errorsAsJSON)
 		_, _ = fmt.Fprint(stderr, errorHeadLine(st, fmt.Sprintf("unknown command %q", args[0]))+errorTailLines(st, why, next))
 		return exitUsage
