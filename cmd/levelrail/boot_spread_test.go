@@ -2,12 +2,14 @@ package main
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"path/filepath"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -69,11 +71,70 @@ func TestSpreadBootActiveNodesResetEachPass(t *testing.T) {
 }
 
 func TestSpreadBootSettledNodeLeavesCleanupSet(t *testing.T) {
-	sharedSpreadCleanup.add("svc-x", "n1")
-	if _, err := (noopSub{svc: "svc-x", node: "n1"}).Reconcile(context.Background()); err != nil {
+	deps := spreadBootDeps(t)
+	if err := deps.db.SaveDesiredService(context.Background(), store.DesiredService{Name: "svc-x", Image: "img:1", Port: 80}); err != nil {
 		t.Fatal(err)
 	}
-	if got := sharedSpreadCleanup.list("svc-x"); len(got) != 0 {
+	cl := newSpreadCleanup(deps)
+	cl.add("svc-x", "n1")
+	if len(cl.list("svc-x")) != 1 {
+		t.Fatal("row not stored")
+	}
+	if _, err := (noopSub{cleanup: cl, svc: "svc-x", node: "n1"}).Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := cl.list("svc-x"); len(got) != 0 {
 		t.Errorf("cleanup set = %v, want empty once the node is known to be serving", got)
 	}
 }
+
+func TestSpreadCleanupSurvivesRestart(t *testing.T) {
+	deps := spreadBootDeps(t)
+	if err := deps.db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "img:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	sd := spreadDepsFor(context.Background(), deps, store.DesiredService{Name: "web"}, nil, nil, nil)
+	sd.Track("n7")
+	// A new instance built from the same store stands in for the restarted control plane.
+	again := spreadDepsFor(context.Background(), deps, store.DesiredService{Name: "web"}, nil, nil, nil)
+	if got := again.Pending(); len(got) != 1 || got[0] != "n7" {
+		t.Fatalf("pending after restart = %v, want [n7]", got)
+	}
+	again.Untrack("n7")
+	if got := again.Pending(); len(got) != 0 {
+		t.Errorf("pending after cleanup = %v, want none", got)
+	}
+}
+
+func TestSpreadTrackCommitsBeforeDeploy(t *testing.T) {
+	deps := spreadBootDeps(t)
+	svc := store.DesiredService{Name: "web", Image: "img:1", Port: 80, Replicas: 2}
+	if err := deps.db.SaveDesiredService(context.Background(), svc); err != nil {
+		t.Fatal(err)
+	}
+	var seen []store.SpreadCleanupNode
+	plan := func(context.Context, *store.DesiredService) ([]string, string) { return []string{"", "n2"}, "" }
+	sd := spreadDepsFor(context.Background(), deps, svc, nil, nil, plan)
+	sd.Build = func(node string, _ []int, _ application.DeployRecorder) application.SpreadSub {
+		if node == "n2" {
+			seen, _ = deps.db.ListSpreadCleanupNodes(context.Background(), "web")
+		}
+		return failingSub{}
+	}
+	_, _ = application.NewSpreadController("web", sd).Reconcile(context.Background())
+	if len(seen) != 1 || seen[0].NodeID != "n2" {
+		t.Fatalf("rows at deploy time = %v, want the n2 row already stored", seen)
+	}
+	rows, _ := deps.db.ListSpreadCleanupNodes(context.Background(), "web")
+	if len(rows) != 1 {
+		t.Errorf("rows after a failed deploy = %v, want the row kept", rows)
+	}
+}
+
+type failingSub struct{}
+
+func (failingSub) Reconcile(context.Context) (reconcile.Result, error) {
+	res := reconcile.Result{Conditions: []reconcile.Condition{{Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionFalse, Reason: "DeployFailed"}}}
+	return res, errors.New("deploy failed")
+}
+func (failingSub) Teardown(context.Context) error { return nil }
