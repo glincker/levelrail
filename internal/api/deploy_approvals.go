@@ -503,8 +503,14 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 				return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: read env snapshot failed: %w", err)
 			}
 		}
+		refusal, contractDone := rt.envContractDeployRefusal(ctx, &target, a.ApprovedByName)
+		if refusal != "" {
+			undo()
+			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, refusal + "; the approval is still pending, fix the env and approve again"}
+		}
 		updated, err = rt.setDesiredImage(ctx, target, image)
 		if err == nil {
+			contractDone()
 			rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
 			rt.nudgeReconciler()
 		} else {
@@ -515,6 +521,10 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		if gateErr != nil {
 			return deployApprovalDecisionResponse{}, gateErr
 		}
+		refusal, contractDone := rt.envContractDeployRefusal(ctx, svc, a.ApprovedByName)
+		if refusal != "" {
+			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, refusal + "; the approval is still pending, fix the env and approve again"}
+		}
 		undo, rerr := rt.retargetBinding(ctx, *svc, a.ReleaseID, bindingReasonRollback, a.ApprovedByName, a.ID)
 		if rerr != nil {
 			return deployApprovalDecisionResponse{}, rerr
@@ -522,6 +532,8 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		updated, err = rt.executeConfirmedDeploy(ctx, *svc, a.Image, confirmedDeployOptions{pull: a.Pull, reason: note})
 		if err != nil {
 			undo()
+		} else {
+			contractDone()
 		}
 	}
 	if err != nil && a.Pull && a.Action != store.DeployApprovalActionPromote {

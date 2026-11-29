@@ -52,6 +52,16 @@ type Client struct {
 	inProcess   bool
 	dryRun      bool
 	sleep       func(context.Context, time.Duration) error
+	// onContractWarn receives the Env-Contract-Warning header value of a successful response.
+	onContractWarn func(keys string)
+}
+
+// EnvContractWarningHeader is set by a write or deploy that proceeded despite an unmet env contract.
+const EnvContractWarningHeader = "Env-Contract-Warning"
+
+// WithEnvContractWarning reports an env contract warning from any successful response.
+func WithEnvContractWarning(fn func(keys string)) Option {
+	return func(c *Client) { c.onContractWarn = fn }
 }
 
 // Option configures a Client at construction time. See WithUserAgent.
@@ -225,6 +235,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	TraceRequest(method, c.baseURL+path, resp.Status, time.Since(start), nil)
 
 	err = decodeResponse(resp, out)
+	if w := resp.Header.Get(EnvContractWarningHeader); err == nil && w != "" && c.onContractWarn != nil {
+		c.onContractWarn(w)
+	}
 	var apiErr *APIError
 	if c.token == "" && c.noAuthFix != "" && errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusUnauthorized {
 		apiErr.Message = c.noAuthFix

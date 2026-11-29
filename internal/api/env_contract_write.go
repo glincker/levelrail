@@ -47,6 +47,17 @@ func removedRequired(before, after []envcontract.Violation) []envcontract.Violat
 
 func noEnvContractWarning() {}
 
+// addEnvContractWarningHeader merges keys into the header so a multi-app deploy reports every key once.
+func addEnvContractWarningHeader(w http.ResponseWriter, keys []string) {
+	have := strings.Split(w.Header().Get(envContractWarningHeader), ",")
+	for _, k := range keys {
+		if !slices.Contains(have, k) {
+			have = append(have, k)
+		}
+	}
+	w.Header().Set(envContractWarningHeader, strings.TrimLeft(strings.Join(have, ","), ","))
+}
+
 // envContractCheck evaluates a pending change against the stored contract. Mode and the
 // stored contract are read first, so an app without a contract pays no secret-store cost.
 func (rt *Router) envContractCheck(ctx context.Context, current, target *store.DesiredService, pending []string) (string, []envcontract.Violation, error) {
@@ -54,17 +65,9 @@ func (rt *Router) envContractCheck(ctx context.Context, current, target *store.D
 	if mode != envcontract.ModeWarn && mode != envcontract.ModeBlock {
 		return mode, nil, nil
 	}
-	st, ok := rt.envContractStore()
-	if !ok {
-		return mode, nil, nil
-	}
-	stored, err := st.ListEnvContract(ctx, current.Name)
-	if err != nil || len(stored) == 0 {
+	rules, err := rt.envContractRules(ctx, current.Name)
+	if err != nil || len(rules) == 0 {
 		return mode, nil, err
-	}
-	rules := make([]envcontract.Rule, 0, len(stored))
-	for _, s := range stored {
-		rules = append(rules, envcontract.Rule{Key: s.Key, Required: s.Required, Format: s.Format, Secret: s.Secret})
 	}
 	before, err := rt.envContractEnv(ctx, current)
 	if err != nil {
@@ -75,6 +78,105 @@ func (rt *Router) envContractCheck(ctx context.Context, current, target *store.D
 		return mode, nil, err
 	}
 	return mode, removedRequired(envcontract.Evaluate(rules, before), envcontract.Evaluate(rules, after)), nil
+}
+
+func (rt *Router) envContractRules(ctx context.Context, app string) ([]envcontract.Rule, error) {
+	st, ok := rt.envContractStore()
+	if !ok {
+		return nil, nil
+	}
+	stored, err := st.ListEnvContract(ctx, app)
+	if err != nil || len(stored) == 0 {
+		return nil, err
+	}
+	rules := make([]envcontract.Rule, 0, len(stored))
+	for _, s := range stored {
+		rules = append(rules, envcontract.Rule{Key: s.Key, Required: s.Required, Format: s.Format, Secret: s.Secret})
+	}
+	return rules, nil
+}
+
+// envContractNow evaluates every rule against the env as stored, for a deploy that changes
+// no env: unlike envContractCheck it also reports keys that were already broken.
+func (rt *Router) envContractNow(ctx context.Context, svc *store.DesiredService) (string, []envcontract.Violation, error) {
+	return rt.envContractNowWith(ctx, svc, nil)
+}
+
+// envContractNowWith counts the secret names in pending as present, for a deploy that stores them first.
+func (rt *Router) envContractNowWith(ctx context.Context, svc *store.DesiredService, pending []string) (string, []envcontract.Violation, error) {
+	mode := rt.envContractMode(ctx)
+	if mode != envcontract.ModeWarn && mode != envcontract.ModeBlock {
+		return mode, nil, nil
+	}
+	rules, err := rt.envContractRules(ctx, svc.Name)
+	if err != nil || len(rules) == 0 {
+		return mode, nil, err
+	}
+	env, err := rt.envContractEnvWith(ctx, svc, pending)
+	if err != nil {
+		return mode, nil, err
+	}
+	return mode, envcontract.Evaluate(rules, env), nil
+}
+
+// envContractDeployGuard is the pre-deploy gate for operator deploys. Automatic rollbacks and
+// reconciler redeploys never call it. record is false when the build pipeline records the warn itself.
+func (rt *Router) envContractDeployGuard(w http.ResponseWriter, r *http.Request, svc *store.DesiredService, record bool, pending ...string) (func(), bool) {
+	mode, v, err := rt.envContractNowWith(r.Context(), svc, pending)
+	return rt.envContractRespond(w, r, false, record, svc.Name, mode, v, err)
+}
+
+// envContractDeployGuardAll gates a deploy that touches several apps: the first app that blocks
+// answers 409, and in warn mode one header lists the keys of every app.
+func (rt *Router) envContractDeployGuardAll(w http.ResponseWriter, r *http.Request, svcs []store.DesiredService) (func(), bool) {
+	return rt.envContractDeployGuardAllWith(w, r, svcs, nil)
+}
+
+// envContractDeployGuardAllWith also counts, per app name, the secret names the request stores before it deploys.
+func (rt *Router) envContractDeployGuardAllWith(w http.ResponseWriter, r *http.Request, svcs []store.DesiredService, pendingBy map[string][]string) (func(), bool) {
+	dones := make([]func(), 0, len(svcs))
+	for i := range svcs {
+		done, ok := rt.envContractDeployGuard(w, r, &svcs[i], true, pendingBy[svcs[i].Name]...)
+		if !ok {
+			return nil, false
+		}
+		dones = append(dones, done)
+	}
+	return func() {
+		for _, d := range dones {
+			d()
+		}
+	}, true
+}
+
+// envContractDeployRefusal is the deploy gate for a path with no response to write (scheduled
+// or approved deploys). A non-empty message means refuse; otherwise call done once the deploy ran.
+func (rt *Router) envContractDeployRefusal(ctx context.Context, svc *store.DesiredService, actor string) (string, func()) {
+	mode, v, err := rt.envContractNow(ctx, svc)
+	switch {
+	case err != nil && mode == envcontract.ModeBlock:
+		return "env contract check failed", nil
+	case err != nil:
+		return "", noEnvContractWarning
+	case len(v) > 0 && mode == envcontract.ModeBlock:
+		return "the env contract blocks this deploy: required env keys are missing or empty", nil
+	}
+	return "", func() { rt.recordEnvContractWarn(ctx, svc.Name, actor, v) }
+}
+
+// envContractBuildRefusal gates a build with no response to write (git webhook, push, replays).
+// Only block mode returns an error, carrying key names under the prefix the failure classifier
+// keys on. Warn mode returns nil: the pipeline hook records the warn, so recording here would double it.
+func (rt *Router) envContractBuildRefusal(ctx context.Context, svc *store.DesiredService, actor string) error {
+	mode, v, err := rt.envContractNow(ctx, svc)
+	switch {
+	case err != nil && mode == envcontract.ModeBlock:
+		return &envcontract.LookupError{}
+	case err != nil || len(v) == 0 || mode != envcontract.ModeBlock:
+		return nil
+	}
+	rt.recordEnvContractEvent(ctx, svc.Name, actor, "Env contract blocked a build", v)
+	return &envcontract.BlockedError{Violations: v}
 }
 
 // envContractSkipReason is the no-response variant: a non-empty reason means block mode refuses
@@ -105,6 +207,10 @@ func (rt *Router) envContractRefusal(ctx context.Context, current, target *store
 }
 
 func (rt *Router) recordEnvContractWarn(ctx context.Context, app, actor string, v []envcontract.Violation) {
+	rt.recordEnvContractEvent(ctx, app, actor, "Env contract not met by an env change", v)
+}
+
+func (rt *Router) recordEnvContractEvent(ctx context.Context, app, actor, title string, v []envcontract.Violation) {
 	s := rt.appEvents()
 	if s == nil || len(v) == 0 {
 		return
@@ -114,7 +220,7 @@ func (rt *Router) recordEnvContractWarn(ctx context.Context, app, actor string, 
 		keys = append(keys, x.Key)
 	}
 	e := store.AppEvent{AppName: app, Actor: actor, Kind: store.AppEventEnvContract, Keys: keys,
-		Title: "Env contract not met by an env change", Detail: envcontract.Describe(v)}
+		Title: title, Detail: envcontract.Describe(v)}
 	if err := s.AddAppEvent(ctx, e); err != nil {
 		rt.logger.Error("api: record app event failed", slog.String("error", err.Error()), slog.String("name", app), slog.String("kind", e.Kind))
 	}
@@ -138,9 +244,13 @@ func (rt *Router) envContractDryRunGuard(w http.ResponseWriter, r *http.Request,
 
 func (rt *Router) envContractGuard(w http.ResponseWriter, r *http.Request, report bool, current, target *store.DesiredService, pending []string) (func(), bool) {
 	mode, v, err := rt.envContractCheck(r.Context(), current, target, pending)
+	return rt.envContractRespond(w, r, report, true, current.Name, mode, v, err)
+}
+
+func (rt *Router) envContractRespond(w http.ResponseWriter, r *http.Request, report, record bool, name, mode string, v []envcontract.Violation, err error) (func(), bool) {
 	if err != nil {
 		if mode == envcontract.ModeBlock {
-			rt.internalError(w, "api: env contract write check failed", err, slog.String("name", current.Name))
+			rt.internalError(w, "api: env contract write check failed", err, slog.String("name", name))
 			return nil, false
 		}
 		return noEnvContractWarning, true
@@ -168,13 +278,14 @@ func (rt *Router) envContractGuard(w http.ResponseWriter, r *http.Request, repor
 	if report {
 		return noEnvContractWarning, true
 	}
-	name := current.Name
 	return func() {
-		rt.recordEnvContractWarn(r.Context(), name, rt.eventActor(r), v)
+		if record {
+			rt.recordEnvContractWarn(r.Context(), name, rt.eventActor(r), v)
+		}
 		if canRead {
-			w.Header().Set(envContractWarningHeader, strings.Join(keys, ","))
+			addEnvContractWarningHeader(w, keys)
 		} else {
-			w.Header().Set(envContractWarningHeader, "required-keys-affected")
+			addEnvContractWarningHeader(w, []string{"required-keys-affected"})
 		}
 	}, true
 }

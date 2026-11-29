@@ -26,6 +26,8 @@ import {
   useUpdateDnsRecord,
 } from '../queries/dnsRecords'
 import { useDomainCheck } from '../queries/domainCheck'
+import { cn } from '@/lib/utils'
+import { useCompactSettings } from './domains/compactSettings'
 import { DnsConnectPopover } from './dns/DnsConnectPopover'
 import { ProviderRecordGuide } from './dns/ProviderRecordGuide'
 import { RecordFields, RecordRow } from './DnsRecordRow'
@@ -62,6 +64,7 @@ export function DomainDnsRecordsControl({
   domain: string
 }) {
   const { t } = useTranslation('dns')
+  const compact = useCompactSettings()
   const [showAdd, setShowAdd] = useState(false)
   const { data, isLoading, isError, error } = useDnsRecords(appName, domain)
   const { data: check } = useDomainCheck(appName, domain)
@@ -88,7 +91,12 @@ export function DomainDnsRecordsControl({
   })
 
   return (
-    <div className="space-y-3 rounded-md border border-border bg-muted/30 p-3 text-sm">
+    <div
+      className={cn(
+        'space-y-3 text-sm',
+        !compact && 'rounded-md border border-border bg-muted/30 p-3',
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex flex-wrap items-center gap-2 font-medium text-foreground">
           <GlobeGlassIcon className="size-5" aria-hidden="true" />

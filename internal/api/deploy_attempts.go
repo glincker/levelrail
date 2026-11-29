@@ -126,6 +126,10 @@ func (rt *Router) beginBuildDeployAttempt(ctx context.Context, req deploy.Reques
 		finishCtx := context.Background() // survives past r.Context() the same way webhook.Handler.beginDeployAttempt's own finish func does
 		defer rt.drainAfterFinish(finishCtx, id)
 		if rt.deployRecorder != nil {
+			if errors.Is(deployErr, build.ErrDriverUnsupported) {
+				// A driver refusal emits no build output, so keep its reason in the stored log.
+				rt.deployRecorder.Progress(id)(build.ProgressEvent{Step: "build", Log: "build refused: " + deployErr.Error(), Stream: "stderr"})
+			}
 			rt.deployRecorder.Finish(finishCtx, id)
 		}
 		if rt.finishCanceled(finishCtx, id, deployErr) {

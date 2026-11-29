@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,35 +6,22 @@ import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { VariantProps } from 'class-variance-authority'
 import { certTruth } from '../../lib/certTruth'
-import { certExpiryDate } from '../../lib/certStatus'
 import { proxyCertTrusted } from '../../lib/dnsPill'
 import { useAbilities } from '../../hooks/useAbilities'
 import { certificatesQueryOptions } from '../../queries/certificates'
 import { trafficDetailQueryOptions } from '../../queries/trafficDetail'
-import { DomainAuthGateControl } from '../DomainAuthGateControl'
-import { DomainBasicAuthControl } from '../DomainBasicAuthControl'
 import { DomainDnsRecordsControl } from '../DomainDnsRecordsControl'
-import { DomainErrorPagesControl } from '../DomainErrorPagesControl'
-import { DomainMaintenanceControl } from '../DomainMaintenanceControl'
 import { DomainRedirectControl } from '../DomainRedirectControl'
-import { DomainSearchVisibilityControl } from '../DomainSearchVisibilityControl'
 import { DomainTLSCertControl } from '../DomainTLSCertControl'
-import { DomainWafControl } from '../DomainWafControl'
-import { DomainTrafficLimitsControl } from './DomainTrafficLimitsControl'
 
-const DomainTuningSection = lazy(
-  () => import('../domain-tuning/DomainTuningSection'),
-)
 import { GetCertificateButton } from '../GetCertificateButton'
 import { ProxyDomainStatus } from '../ProxyDomainStatus'
 import {
-  CertTimeline,
   DangerZone,
   DetailCard,
   DnsRecordCard,
   ResolverChips,
   TestItRow,
-  type TimelineItem,
 } from './DomainDetailParts'
 import { pageState, type PageState } from './domainDetailModel'
 import {
@@ -46,6 +32,8 @@ import {
 } from './domainReadiness'
 import { DomainReadinessSteps } from './DomainReadinessSteps'
 import { DomainRollbackStrip } from './DomainRollbackStrip'
+import { DeliveryCard, ProtectionCard } from './DomainSettingsCards'
+import { CompactSettingsProvider } from './compactSettings'
 import { useDomainCheckState } from './useDomainCheckState'
 import { useRecheckCountdown } from './useRecheckCountdown'
 
@@ -99,18 +87,7 @@ export function DomainDetailPage({
   })
   const steps = input ? readinessSteps(input) : []
   const dnsOk = input ? dnsPointsHere(input) : false
-  const certDone = steps[1]?.state === 'done'
   const expiresAt = cert?.not_after ?? data?.proxy_certificate?.not_after
-  const timeline: TimelineItem[] = [
-    { id: 'dns', done: dnsOk },
-    { id: 'requested', done: certDone || steps[1]?.state === 'progress' },
-    { id: 'issued', done: certDone },
-    {
-      id: 'expires',
-      done: Boolean(expiresAt),
-      detail: expiresAt ? certExpiryDate(expiresAt) : undefined,
-    },
-  ]
   const needsRealCert = certTruth(cert).wantsRealCert && !proxyRow
 
   return (
@@ -204,68 +181,78 @@ export function DomainDetailPage({
         </div>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      {role !== null && !canDeploy ? (
+        <p className="text-sm text-muted-foreground">{t('readOnlyNotice')}</p>
+      ) : null}
+
+      {data && input ? (
+        <DetailCard title={t('readiness.title')}>
+          <DomainReadinessSteps
+            domain={domain}
+            proxyRow={proxyRow}
+            authoritative={data.authoritative}
+            localStale={data.local_stale}
+            checkedAt={data.checked_at}
+            isFetching={isFetching}
+            onRefetch={onRefetch}
+            input={input}
+            showControls={false}
+            merged
+            expiresAt={expiresAt}
+          />
+          {allStepsDone(steps) ? <TestItRow domain={domain} /> : null}
+        </DetailCard>
+      ) : null}
+
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <DetailCard title={t('detail.routing')}>
             {data && input && !dnsOk ? (
               <DnsRecordCard domain={domain} data={data} />
             ) : null}
-            {data ? <ResolverChips data={data} /> : null}
             <DomainRollbackStrip domain={domain} />
             <ProxyDomainStatus appName={appName} domain={domain} />
-            <DomainDnsRecordsControl appName={appName} domain={domain} />
+            <details open={!dnsOk} className="text-sm">
+              <summary className="cursor-pointer rounded-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                {t('detail.dnsDetails')}
+              </summary>
+              <div className="mt-2 space-y-3">
+                {data && !dnsOk ? <ResolverChips data={data} /> : null}
+                <CompactSettingsProvider value>
+                  <DomainDnsRecordsControl appName={appName} domain={domain} />
+                </CompactSettingsProvider>
+              </div>
+            </details>
           </DetailCard>
-          {data && input ? (
-            <DetailCard title={t('readiness.title')}>
-              <DomainReadinessSteps
-                domain={domain}
-                proxyRow={proxyRow}
-                authoritative={data.authoritative}
-                localStale={data.local_stale}
-                checkedAt={data.checked_at}
-                isFetching={isFetching}
-                onRefetch={onRefetch}
-                input={input}
-                showControls={false}
-              />
-              {allStepsDone(steps) ? <TestItRow domain={domain} /> : null}
-            </DetailCard>
-          ) : null}
-        </div>
-        <div className="min-w-0 space-y-4">
-          {role !== null && !canDeploy ? (
-            <p className="text-muted-foreground text-xs">
-              {t('readOnlyNotice')}
-            </p>
-          ) : null}
           <fieldset
             disabled={!canDeploy}
             className="m-0 min-w-0 space-y-4 border-0 p-0"
           >
-            <DetailCard title={t('detail.tls')}>
-              {dnsOk ? <CertTimeline items={timeline} /> : null}
-              {needsRealCert ? <GetCertificateButton domain={domain} /> : null}
-              <DomainTLSCertControl appName={appName} domain={domain} />
-            </DetailCard>
-            <DetailCard title={t('detail.redirect')}>
-              <DomainRedirectControl appName={appName} domain={domain} />
-            </DetailCard>
-            <DetailCard title={t('moreOptions.title')}>
-              <DomainBasicAuthControl appName={appName} domain={domain} />
-              <DomainAuthGateControl appName={appName} domain={domain} />
-              <DomainWafControl appName={appName} domain={domain} />
-              <DomainMaintenanceControl appName={appName} domain={domain} />
-              <DomainErrorPagesControl appName={appName} domain={domain} />
-              <DomainSearchVisibilityControl
-                appName={appName}
-                domain={domain}
-              />
-              <DomainTrafficLimitsControl appName={appName} domain={domain} />
-              <Suspense fallback={null}>
-                <DomainTuningSection appName={appName} domain={domain} />
-              </Suspense>
-            </DetailCard>
+            <CompactSettingsProvider value>
+              <DetailCard title={t('detail.redirect')}>
+                <DomainRedirectControl appName={appName} domain={domain} />
+              </DetailCard>
+              <DetailCard title={t('detail.tls')}>
+                {needsRealCert ? (
+                  <GetCertificateButton domain={domain} />
+                ) : null}
+                <DomainTLSCertControl appName={appName} domain={domain} />
+              </DetailCard>
+            </CompactSettingsProvider>
           </fieldset>
+        </div>
+        <div className="min-w-0 space-y-4">
+          <fieldset
+            disabled={!canDeploy}
+            className="m-0 min-w-0 space-y-4 border-0 p-0"
+          >
+            <ProtectionCard appName={appName} domain={domain} />
+          </fieldset>
+          <DeliveryCard
+            appName={appName}
+            domain={domain}
+            disabled={!canDeploy}
+          />
           <DangerZone appName={appName} domain={domain} />
         </div>
       </div>

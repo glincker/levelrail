@@ -198,6 +198,13 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		}
 		note = strings.TrimSpace(note + " " + policyNote)
 	}
+	if rollbackTo == "" && !req.Rollback && req.contractDone == nil {
+		done, cok := rt.envContractDeployGuard(w, r, &existing, true)
+		if !cok {
+			return
+		}
+		req.contractDone = done
+	}
 	if rollbackTo == "" && req.Rollback {
 		rollbackTo = req.Image
 	}
@@ -226,6 +233,9 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		if !ok {
 			return
 		}
+		if req.contractDone != nil && rollbackTo == "" {
+			req.contractDone()
+		}
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 		return
 	}
@@ -237,6 +247,9 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 			return
 		}
 		rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage)
+		if req.contractDone != nil && rollbackTo == "" {
+			req.contractDone()
+		}
 		res := toAppResource(updated)
 		rt.attachSecretPolicy(r.Context(), &res, updated)
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res})

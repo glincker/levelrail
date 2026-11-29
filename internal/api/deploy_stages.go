@@ -79,8 +79,8 @@ func (rt *Router) handleGetDeployStages(w http.ResponseWriter, r *http.Request) 
 		end = *attempt.FinishedAt
 	}
 	resp := deployStagesResponse{DeployID: attempt.ID, Status: attempt.Status, Stages: stages, WallMS: end.Sub(attempt.StartedAt).Milliseconds()}
-	info := build.InfoForDriver("")
-	resp.Driver, resp.Capabilities = info.Name, info.Capabilities
+	driver := rt.effectiveBuildDriver(r.Context())
+	resp.Driver, resp.Capabilities = driver, driverCapabilitiesFor(driver)
 	for _, s := range stages {
 		resp.StagesMS += s.DurationMS
 	}

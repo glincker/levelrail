@@ -68,8 +68,7 @@ export function DomainSearchVisibilityControl({
         <Button
           type="button"
           size="sm"
-          variant={compact ? 'link' : 'outline'}
-          className={compact ? 'h-6 px-1' : undefined}
+          variant={compact ? 'ghost' : 'outline'}
           disabled={set.isPending}
           onClick={() => {
             set.mutate(!hidden)
