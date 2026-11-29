@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -10,7 +11,6 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
-	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -26,15 +26,38 @@ func routerSpreadPlanner(rt *api.Router) spreadPlanner {
 }
 
 // spreadCleanup is the store-backed list of nodes that may hold a replica outside the committed
-// placement, so a control plane restart cannot forget a node that was down.
+// placement, so a control plane restart cannot forget a node that was down. It reads the table
+// once per pass and keeps that snapshot current as the pass writes.
 type spreadCleanup struct {
-	db       *store.DB
-	settings func() *runtimesettings.Service
-	logger   *slog.Logger
+	db     *store.DB
+	logger *slog.Logger
+	retry  time.Duration
+
+	mu   sync.Mutex
+	rows map[string]store.SpreadCleanupNode // keyed by service and node
 }
 
-func newSpreadCleanup(deps dynamicSourceDeps) *spreadCleanup {
-	return &spreadCleanup{db: deps.db, settings: deps.settingsService, logger: deps.logger}
+func spreadRowKey(svc, node string) string { return svc + "\x00" + node }
+
+// newSpreadCleanup expires rows past the max age, then loads every row once. services names the
+// current plans: a node a service still places replicas on is never expired.
+func newSpreadCleanup(ctx context.Context, deps dynamicSourceDeps, services []store.DesiredService) *spreadCleanup {
+	c := &spreadCleanup{db: deps.db, logger: deps.logger, rows: map[string]store.SpreadCleanupNode{}}
+	if s := deps.settingsService(); s != nil {
+		c.retry = s.Duration(ctx, api.KeyPlacementReplicaSpreadCleanupRetry)
+		if maxAge := s.Duration(ctx, api.KeyPlacementReplicaSpreadCleanupMaxAge); maxAge > 0 {
+			c.expire(ctx, maxAge, services)
+		}
+	}
+	rows, err := deps.db.ListSpreadCleanupNodes(ctx, "")
+	if err != nil {
+		c.warn("spread: cleanup rows unreadable", err, "", "")
+		return c
+	}
+	for _, r := range rows {
+		c.rows[spreadRowKey(r.ServiceName, r.NodeID)] = r
+	}
+	return c
 }
 
 func (c *spreadCleanup) warn(msg string, err error, svc, node string) {
@@ -43,39 +66,18 @@ func (c *spreadCleanup) warn(msg string, err error, svc, node string) {
 	}
 }
 
-// add writes the row; callers run it before any deploy to the node.
-func (c *spreadCleanup) add(svc, node string) {
-	if err := c.db.AddSpreadCleanupNode(context.Background(), svc, node); err != nil {
-		c.warn("spread: cleanup row not stored", err, svc, node)
-	}
-}
-
-func (c *spreadCleanup) remove(svc, node string) {
-	if err := c.db.DeleteSpreadCleanupNode(context.Background(), svc, node); err != nil {
-		c.warn("spread: cleanup row not removed", err, svc, node)
-	}
-}
-
-// list returns every stored node of a service, sorted by the store.
-func (c *spreadCleanup) list(svc string) []string {
-	return c.nodes(svc, 0)
-}
-
-// pending returns the nodes whose row is older than the retry setting, after dropping rows past the max age.
-func (c *spreadCleanup) pending(ctx context.Context, svc string) []string {
-	var retry time.Duration
-	if s := c.settings(); s != nil {
-		retry = s.Duration(ctx, api.KeyPlacementReplicaSpreadCleanupRetry)
-		if maxAge := s.Duration(ctx, api.KeyPlacementReplicaSpreadCleanupMaxAge); maxAge > 0 {
-			c.expire(ctx, maxAge)
+// expire drops stale rows; no event is raised yet, so it only logs a warning.
+func (c *spreadCleanup) expire(ctx context.Context, maxAge time.Duration, services []store.DesiredService) {
+	planned := map[string]bool{}
+	for _, svc := range services {
+		planned[spreadRowKey(svc.Name, svc.NodeID)] = true
+		for _, n := range svc.ReplicaNodes {
+			planned[spreadRowKey(svc.Name, n)] = true
 		}
 	}
-	return c.nodes(svc, retry)
-}
-
-// expire drops stale rows; the expiry event comes in a later slice, so it only logs.
-func (c *spreadCleanup) expire(ctx context.Context, maxAge time.Duration) {
-	gone, err := c.db.ExpireSpreadCleanupNodes(ctx, time.Now().Add(-maxAge))
+	gone, err := c.db.ExpireSpreadCleanupNodes(ctx, time.Now().Add(-maxAge), func(svc, node string) bool {
+		return planned[spreadRowKey(svc, node)]
+	})
 	if err != nil {
 		c.warn("spread: cleanup expiry failed", err, "", "")
 		return
@@ -88,30 +90,92 @@ func (c *spreadCleanup) expire(ctx context.Context, maxAge time.Duration) {
 	}
 }
 
-func (c *spreadCleanup) nodes(svc string, minAge time.Duration) []string {
-	rows, err := c.db.ListSpreadCleanupNodes(context.Background(), svc)
-	if err != nil {
-		c.warn("spread: cleanup rows unreadable", err, svc, "")
-		return nil
+// track stores the row before any deploy to the node and refreshes its age.
+func (c *spreadCleanup) track(ctx context.Context, svc, node string) error {
+	if err := c.db.TrackSpreadCleanupNode(ctx, svc, node); err != nil {
+		c.warn("spread: cleanup row not stored", err, svc, node)
+		return err
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	k := spreadRowKey(svc, node)
+	c.rows[k] = store.SpreadCleanupNode{ServiceName: svc, NodeID: node, AddedAt: time.Now(), AttemptedAt: time.Time{}}
+	return nil
+}
+
+// recordAttempt keeps the node for a retry after a cleanup that did not finish.
+func (c *spreadCleanup) recordAttempt(ctx context.Context, svc, node string) {
+	if err := c.db.RecordSpreadCleanupAttempt(ctx, svc, node); err != nil {
+		c.warn("spread: cleanup attempt not stored", err, svc, node)
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	k := spreadRowKey(svc, node)
+	row, ok := c.rows[k]
+	if !ok {
+		row = store.SpreadCleanupNode{ServiceName: svc, NodeID: node, AddedAt: time.Now()}
+	}
+	row.AttemptedAt = time.Now()
+	c.rows[k] = row
+}
+
+// remove forgets a node; it skips the write when the pass never saw a row for it.
+func (c *spreadCleanup) remove(ctx context.Context, svc, node string) {
+	c.mu.Lock()
+	k := spreadRowKey(svc, node)
+	_, known := c.rows[k]
+	delete(c.rows, k)
+	c.mu.Unlock()
+	if !known {
+		return
+	}
+	if err := c.db.DeleteSpreadCleanupNode(ctx, svc, node); err != nil {
+		c.warn("spread: cleanup row not removed", err, svc, node)
+	}
+}
+
+// list returns every known node of a service, sorted.
+func (c *spreadCleanup) list(svc string) []string {
+	return c.nodes(svc, 0)
+}
+
+// pending returns the nodes whose last cleanup attempt, or first add when none ran, is older than the retry wait.
+func (c *spreadCleanup) pending(svc string) []string {
+	return c.nodes(svc, c.retry)
+}
+
+func (c *spreadCleanup) nodes(svc string, minAge time.Duration) []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	cutoff := time.Now().Add(-minAge)
-	out := make([]string, 0, len(rows))
-	for _, r := range rows {
-		if minAge <= 0 || !r.AddedAt.After(cutoff) {
+	var out []string
+	for _, r := range c.rows {
+		if r.ServiceName != svc {
+			continue
+		}
+		last := r.AttemptedAt
+		if last.IsZero() {
+			last = r.AddedAt
+		}
+		if minAge <= 0 || !last.After(cutoff) {
 			out = append(out, r.NodeID)
 		}
 	}
+	slices.Sort(out)
 	return out
 }
 
 // spreadWanted is true when a service must go through the spread controller: it already has a
 // spread to unwind, or the live setting is on and it has more than one replica.
-func spreadWanted(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService) bool {
-	if len(svc.ReplicaNodes) > 0 || len(newSpreadCleanup(deps).list(svc.Name)) > 0 {
+func spreadWanted(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, cl *spreadCleanup) bool {
+	if len(svc.ReplicaNodes) > 0 {
 		return true
 	}
-	s := deps.settingsService()
-	return s != nil && svc.Replicas > 1 && s.Bool(ctx, api.KeyPlacementReplicaSpread)
+	if s := deps.settingsService(); s != nil && svc.Replicas > 1 && s.Bool(ctx, api.KeyPlacementReplicaSpread) {
+		return true
+	}
+	return len(cl.list(svc.Name)) > 0
 }
 
 // activeNodes is the set of runtimes serving a live replica in the current pass.
@@ -150,8 +214,8 @@ type noopSub struct {
 	svc, node string
 }
 
-func (n noopSub) Reconcile(context.Context) (reconcile.Result, error) {
-	n.cleanup.remove(n.svc, n.node)
+func (n noopSub) Reconcile(ctx context.Context) (reconcile.Result, error) {
+	n.cleanup.remove(ctx, n.svc, n.node)
 	return reconcile.Result{}, nil
 }
 func (noopSub) Teardown(context.Context) error { return nil }
@@ -166,21 +230,24 @@ type cleanupSub struct {
 
 func (c cleanupSub) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if c.unreachable {
-		c.cleanup.add(c.svc, c.node)
+		c.cleanup.recordAttempt(ctx, c.svc, c.node)
 		return c.inner.Reconcile(ctx)
 	}
 	res, err := c.inner.Reconcile(ctx)
-	if err == nil {
-		c.cleanup.remove(c.svc, c.node)
+	if err != nil {
+		// A docker error on a reachable node must not forget the replica it failed to remove.
+		c.cleanup.recordAttempt(ctx, c.svc, c.node)
+		return res, err
 	}
-	return res, err
+	c.cleanup.remove(ctx, c.svc, c.node)
+	return res, nil
 }
 
 func (c cleanupSub) Teardown(ctx context.Context) error { return c.inner.Teardown(ctx) }
 
 // spreadControllerFor builds the wrapper for one spread service, one sub controller per node.
-func spreadControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, appOpts []application.Option, snap *application.PassSnapshot, plan spreadPlanner) reconcile.Controller {
-	sd := spreadDepsFor(ctx, deps, svc, appOpts, snap, plan)
+func spreadControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, appOpts []application.Option, snap *application.PassSnapshot, plan spreadPlanner, cl *spreadCleanup) reconcile.Controller {
+	sd := spreadDepsFor(ctx, deps, svc, appOpts, snap, plan, cl)
 	ctl := reconcile.Controller(application.NewSpreadController(svc.Name, sd))
 	if svc.NodeID != "" {
 		ctl = application.WithPendingAttemptResolution(ctl, svc.Name, deps.db)
@@ -189,18 +256,17 @@ func spreadControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.
 }
 
 // spreadDepsFor wires the wrapper's store, planner and per-node builder.
-func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, appOpts []application.Option, snap *application.PassSnapshot, plan spreadPlanner) application.SpreadDeps {
+func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService, appOpts []application.Option, snap *application.PassSnapshot, plan spreadPlanner, cleanup *spreadCleanup) application.SpreadDeps {
 	active := &activeNodes{}
-	cleanup := newSpreadCleanup(deps)
 	sd := application.SpreadDeps{
 		Store: deps.db,
 		Plan:  plan,
 		Commit: func(ctx context.Context, name string, nodes []string) error {
 			return deps.db.UpdateServiceReplicaNodes(ctx, name, nodes)
 		},
-		Pending: func() []string { return cleanup.pending(ctx, svc.Name) },
-		Track:   func(node string) { cleanup.add(svc.Name, node) },
-		Untrack: func(node string) { cleanup.remove(svc.Name, node) },
+		Pending: func() []string { return cleanup.pending(svc.Name) },
+		Track:   func(node string) error { return cleanup.track(ctx, svc.Name, node) },
+		Untrack: func(node string) { cleanup.remove(ctx, svc.Name, node) },
 		Begin: func(planNodes []string) {
 			ids := make([]string, 0, len(planNodes))
 			for _, n := range planNodes {

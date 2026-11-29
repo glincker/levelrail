@@ -448,6 +448,7 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	snap := application.NewPassSnapshot(application.SnapshotMaxAgeFromEnv(os.Getenv))
 	controllers := make([]reconcile.Controller, 0, len(services))
 	targets := map[string]*prefetchNode{}
+	cleanup := newSpreadCleanup(ctx, deps, services)
 	for _, svc := range services {
 		nodeID := runtimeNodeID(deps, svc.NodeID)
 		svcRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, nodeID)
@@ -457,12 +458,12 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 			controllers = append(controllers, nodeOfflineControllerFor(ctx, deps, svc))
 			continue
 		}
-		if spreadWanted(ctx, deps, svc) {
+		if spreadWanted(ctx, deps, svc, cleanup) {
 			plan := deps.spreadPlan
 			if plan == nil {
 				plan = func(context.Context, *store.DesiredService) ([]string, string) { return nil, "" }
 			}
-			controllers = append(controllers, spreadControllerFor(ctx, deps, svc, appOpts, snap, plan))
+			controllers = append(controllers, spreadControllerFor(ctx, deps, svc, appOpts, snap, plan, cleanup))
 			if !svc.Suspended {
 				spreadPrefetch(deps, svc, targets, svcRuntime, nodeID)
 			}

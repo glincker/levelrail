@@ -17,7 +17,7 @@ What exists in the code today (read on `release/v1.5.17`):
 - **One deploy metric.** A `deployCapture` recorder replaces each sub's deploy recorder, and the wrapper writes one deploy record per pass that deployed anywhere.
 - **Fence per node.** Every sub is a normal application controller built from `appOptionsFor`, which includes `WithFence`. Each sub stamps its pass with `agent.FenceCtx` and the service's current placement token, so every node's agent sees the token on destructive calls. Agents keep the highest token per target, so one service token shared over several agents is correct.
 - **Ingress pool.** `internal/reconcile/ingress/loadbalancer.go` resolves the node of each replica from `ReplicaNodes` and builds a health gated upstream pool that includes replicas on other nodes.
-- **Cleanup tracking.** `sharedSpreadCleanup` in `boot_spread.go` is an in-memory set of (service, node) pairs. `Track` adds a node a pass deploys to before it is committed; `Untrack` drops it after the commit; an unreachable cleanup target is added and retried every pass; `Pending` feeds those nodes back into the stale list.
+- **Cleanup tracking.** The store table `spread_cleanup_nodes` (read once per pass into `spreadCleanup` in `boot_spread.go`) replaced the earlier in-memory set of (service, node) pairs. `Track` stores a node a pass deploys to before it is committed; `Untrack` drops it after the commit; an unreachable or failed cleanup target is kept and retried after the retry wait; `Pending` feeds those nodes back into the stale list.
 - **Tests.** `internal/reconcile/application/spread_controller_test.go` already holds `TestSpreadControllersSplitReplicasByNode`, `TestSpreadStatusAggregatesAcrossNodes`, `TestSpreadEmptyReplicaNodesUnchanged` and `TestSpreadFenceCarriedPerNode`, plus move, cleanup, hook and reshuffle cases. `spread_wiring_test.go` and `cmd/levelrail/boot_spread_test.go` cover node loss, delete and the boot wiring.
 
 Gaps found while reading the code:
@@ -70,7 +70,10 @@ Migrations: one forward-only migration adds `spread_cleanup_nodes`. No change to
 - **Scale down.** The planner drops the highest indexes. A node left without replicas becomes stale and is cleaned after the commit; if it is unreachable it gets a cleanup row.
 - **Setting turned off.** Apps that already have `ReplicaNodes` keep going through the wrapper until their placement collapses back to one node, then the plain controller takes over.
 - **Control plane restart mid rollout.** Uncommitted nodes are in the table (written before the deploy), so the next pass either commits them or cleans them.
-- **Node removed for good.** Removing the node clears its cleanup rows; the max age drops rows for nodes that are gone without a removal.
+- **Node removed for good.** Removing the node (API delete or provisioned destroy, both through the store) clears its cleanup rows; the max age drops rows for nodes that are gone without a removal, but never a node the service's current placement still names, and a deploy renews added_at.
+- **Cleanup row cannot be stored.** The pass fails before any deploy to the node (`Track` returns an error), and a node the commit is about to drop is stored before the commit, so a crash between commit and cleanup cannot forget it.
+- **Cleanup fails on a reachable node.** The row is kept (a failed attempt adds it when missing) and `attempted_at` is stamped, so the retry wait counts from the last attempt and `added_at` only drives max age.
+- **App deleted while a node is down.** The row cascades away with the service, so a replica on that node is not cleaned up and must be removed by hand. Dropping the cascade would only leave rows no controller reads, so the limit is accepted for now.
 
 ## What cannot be verified locally
 

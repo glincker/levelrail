@@ -74,11 +74,102 @@ func TestSpreadCleanupRowExpires(t *testing.T) {
 	if err := db.AddSpreadCleanupNode(ctx, "web", "fresh"); err != nil {
 		t.Fatal(err)
 	}
-	dropped, err := db.ExpireSpreadCleanupNodes(ctx, time.Now().Add(-168*time.Hour))
+	dropped, err := db.ExpireSpreadCleanupNodes(ctx, time.Now().Add(-168*time.Hour), nil)
 	if err != nil || len(dropped) != 1 || dropped[0].NodeID != "old" {
 		t.Fatalf("ExpireSpreadCleanupNodes() = %v, %v", dropped, err)
 	}
 	if rows, _ := db.ListSpreadCleanupNodes(ctx, "web"); len(rows) != 1 || rows[0].NodeID != "fresh" {
 		t.Fatalf("rows after sweep = %v", rows)
+	}
+}
+
+func seedSpreadRow(t *testing.T, db *DB, node string, age time.Duration) {
+	t.Helper()
+	if err := db.AddSpreadCleanupNode(context.Background(), "web", node); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(context.Background(), `UPDATE spread_cleanup_nodes SET added_at = ? WHERE node_id = ?`,
+		time.Now().Add(-age).UTC().Format(spreadCleanupTimeFormat), node); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSpreadCleanupExpirySkipsPlannedNodes(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:1", Port: 80, Replicas: 2}); err != nil {
+		t.Fatal(err)
+	}
+	seedSpreadRow(t, db, "live", 200*time.Hour)
+	seedSpreadRow(t, db, "gone", 200*time.Hour)
+	keep := func(service, node string) bool { return service == "web" && node == "live" }
+	dropped, err := db.ExpireSpreadCleanupNodes(ctx, time.Now().Add(-168*time.Hour), keep)
+	if err != nil || len(dropped) != 1 || dropped[0].NodeID != "gone" {
+		t.Fatalf("expire = %v, %v, want only the node outside the plan", dropped, err)
+	}
+	if rows, _ := db.ListSpreadCleanupNodes(ctx, "web"); len(rows) != 1 || rows[0].NodeID != "live" {
+		t.Fatalf("rows = %v, want the planned node kept", rows)
+	}
+}
+
+func TestSpreadCleanupTimestamps(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:1", Port: 80, Replicas: 2}); err != nil {
+		t.Fatal(err)
+	}
+	seedSpreadRow(t, db, "n2", 10*time.Hour)
+	if err := db.RecordSpreadCleanupAttempt(ctx, "web", "n2"); err != nil {
+		t.Fatal(err)
+	}
+	rows, _ := db.ListSpreadCleanupNodes(ctx, "web")
+	if len(rows) != 1 || rows[0].AttemptedAt.IsZero() || time.Since(rows[0].AddedAt) < 9*time.Hour {
+		t.Fatalf("after attempt = %+v, want attempted_at set and added_at kept", rows)
+	}
+	if err := db.RecordSpreadCleanupAttempt(ctx, "web", "fresh"); err != nil {
+		t.Fatal(err)
+	}
+	if rows, _ := db.ListSpreadCleanupNodes(ctx, "web"); len(rows) != 2 {
+		t.Fatalf("an attempt on an unknown node must add its row, got %v", rows)
+	}
+	if err := db.TrackSpreadCleanupNode(ctx, "web", "n2"); err != nil {
+		t.Fatal(err)
+	}
+	rows, _ = db.ListSpreadCleanupNodes(ctx, "web")
+	for _, r := range rows {
+		if r.NodeID == "n2" && (time.Since(r.AddedAt) > time.Minute || !r.AttemptedAt.IsZero()) {
+			t.Fatalf("track must refresh added_at and clear attempted_at, got %+v", r)
+		}
+	}
+}
+
+func TestSpreadCleanupBadTimeIsAnError(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:1", Port: 80, Replicas: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, `INSERT INTO spread_cleanup_nodes (service_name, node_id, added_at) VALUES ('web', 'n2', 'garbage')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ListSpreadCleanupNodes(ctx, "web"); err == nil {
+		t.Fatal("a row with an unreadable time must be an error, not a zero time that never expires")
+	}
+}
+
+func TestDeleteNodeClearsSpreadCleanupRows(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:1", Port: 80, Replicas: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AddSpreadCleanupNode(ctx, "web", "n2"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteNode(ctx, "n2"); err != nil {
+		t.Fatal(err)
+	}
+	if rows, _ := db.ListSpreadCleanupNodes(ctx, ""); len(rows) != 0 {
+		t.Fatalf("rows after node delete = %v", rows)
 	}
 }

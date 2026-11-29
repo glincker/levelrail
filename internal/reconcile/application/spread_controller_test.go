@@ -182,7 +182,7 @@ func TestSpreadCleansNodeDeployedButNeverCommitted(t *testing.T) {
 	h.rts["B"].createErr = errBoom
 	tracked := map[string]bool{}
 	c := h.controllerWith(func(d *SpreadDeps) {
-		d.Track = func(n string) { tracked[n] = true }
+		d.Track = func(n string) error { tracked[n] = true; return nil }
 		d.Untrack = func(n string) { delete(tracked, n) }
 		d.Pending = func() []string {
 			var out []string
@@ -280,5 +280,44 @@ func TestSpreadScaleAndReshuffleKeepsRealHolderReplica(t *testing.T) {
 	_, _ = h.controller().Reconcile(context.Background())
 	if !slices.Contains(h.rts["B"].names(), replicaContainerName("web", "img:v1", "", 1)) {
 		t.Fatalf("B retired replica 1 before C was ready: %v", h.rts["B"].names())
+	}
+}
+
+func TestSpreadTrackFailureStopsDeploy(t *testing.T) {
+	h := newSpreadHarness(spreadSvc(2), []string{"", "B"})
+	c := h.controllerWith(func(d *SpreadDeps) {
+		d.Track = func(string) error { return errBoom }
+	})
+	res, err := c.Reconcile(context.Background())
+	if err == nil {
+		t.Fatal("a failed Track must fail the pass")
+	}
+	if len(h.builds) != 0 {
+		t.Fatalf("builds = %v, want no deploy to any node when the cleanup row was not stored", h.builds)
+	}
+	if cond := conditionOf(t, res); cond.Status != reconcile.ConditionFalse {
+		t.Errorf("condition = %+v, want not ready", cond)
+	}
+}
+
+func TestSpreadStaleNodeTrackedBeforeCommit(t *testing.T) {
+	svc := spreadSvc(2)
+	svc.ReplicaNodes = []string{"", "B"}
+	h := newSpreadHarness(svc, []string{"", "E"})
+	tracked := map[string]bool{}
+	var atCommit []string
+	c := h.controllerWith(func(d *SpreadDeps) {
+		d.Track = func(n string) error { tracked[n] = true; return nil }
+		d.Untrack = func(n string) { delete(tracked, n) }
+		d.Commit = func(context.Context, string, []string) error {
+			for n := range tracked {
+				atCommit = append(atCommit, n)
+			}
+			return errBoom
+		}
+	})
+	_, _ = c.Reconcile(context.Background())
+	if !slices.Contains(atCommit, "B") {
+		t.Fatalf("tracked at commit = %v, want the dropped node B stored before the placement stops naming it", atCommit)
 	}
 }

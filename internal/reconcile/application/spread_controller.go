@@ -32,10 +32,12 @@ type SpreadDeps struct {
 	Recorder DeployRecorder
 	// Pending lists nodes that still hold replicas from an earlier plan, for cleanup retries.
 	Pending func() []string
-	// Track and Untrack bracket a node a pass deploys to before it is committed, so a later
-	// plan that drops it still cleans it. Begin resets per-pass state with the plan's nodes.
-	Track, Untrack func(node string)
-	Begin          func(planNodes []string)
+	// Track stores a node a pass deploys to before it is committed, or a committed node the plan
+	// drops, so a later plan or a restart still cleans it. A Track error stops the pass before any deploy.
+	// Untrack forgets it. Begin resets per-pass state with the plan's nodes.
+	Track   func(node string) error
+	Untrack func(node string)
+	Begin   func(planNodes []string)
 }
 
 // spreadFinisher is the optional second step of a sub: it runs once the plan is committed.
@@ -121,10 +123,17 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	}
 	committed := committedPlacement(svc, len(plan))
 	if s.deps.Track != nil {
+		var trackErrs []error
 		for _, g := range groups {
 			if !slices.Contains(committed, g.node) {
-				s.deps.Track(g.node)
+				if terr := s.deps.Track(g.node); terr != nil {
+					trackErrs = append(trackErrs, terr)
+				}
 			}
+		}
+		if len(trackErrs) > 0 {
+			terr := errors.Join(trackErrs...)
+			return notReady("SpreadTrackFailed", terr), fmt.Errorf("application/%s: store spread cleanup node: %w", s.name, terr)
 		}
 	}
 
@@ -163,6 +172,14 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 
 	// New nodes are proven, so ingress may now route to them and the old ones can drain.
 	if want := committedNodes(svc, plan); !slices.Equal(want, svc.ReplicaNodes) && s.deps.Commit != nil {
+		// The placement stops naming the dropped nodes at the commit, so their rows must exist first.
+		if s.deps.Track != nil {
+			for _, node := range staleNodes(svc, plan) {
+				if terr := s.deps.Track(node); terr != nil {
+					return notReady("SpreadTrackFailed", terr), fmt.Errorf("application/%s: store spread cleanup node: %w", s.name, terr)
+				}
+			}
+		}
 		if cerr := s.deps.Commit(ctx, s.name, want); cerr != nil {
 			return notReady("SpreadCommitFailed", cerr), fmt.Errorf("application/%s: commit replica nodes: %w", s.name, cerr)
 		}
