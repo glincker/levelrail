@@ -67,6 +67,9 @@ func (s *mfaPendingStore) revoke(token string) {
 type twoFactorStatusResponse struct {
 	Enabled                bool `json:"enabled"`
 	RecoveryCodesRemaining int  `json:"recovery_codes_remaining"`
+	// Available tells the dashboard whether this instance can enroll an
+	// authenticator app at all, so it never nudges toward a dead setup.
+	Available bool `json:"available"`
 }
 
 type twoFactorSetupResponse struct {

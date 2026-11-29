@@ -100,6 +100,7 @@ func (l *authLibMFA) status(w http.ResponseWriter, r *http.Request) {
 		resp = twoFactorStatusResponse{
 			Enabled:                st.Enabled,
 			RecoveryCodesRemaining: st.RecoveryCodesRemaining,
+			Available:              true,
 		}
 	}
 	writeJSON(w, http.StatusOK, resp)
