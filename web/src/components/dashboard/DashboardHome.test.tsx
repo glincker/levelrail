@@ -111,6 +111,19 @@ function routeFetch(handlers: Record<string, unknown>) {
   )
 }
 
+function renderPendingHome() {
+  window.localStorage.clear()
+  window.localStorage.setItem('dashboard.tab.v1', 'start')
+  const qc = createTestQueryClient()
+  return render(
+    <I18nextProvider i18n={testI18n}>
+      <QueryClientProvider client={qc}>
+        <DashboardHome />
+      </QueryClientProvider>
+    </I18nextProvider>,
+  )
+}
+
 function renderHome(apps: AppListEntry[], tab: string | null = 'start') {
   window.localStorage.clear()
   if (tab) window.localStorage.setItem('dashboard.tab.v1', tab)
@@ -160,6 +173,18 @@ afterEach(() => {
 })
 
 describe('DashboardHome', () => {
+  it('paints the Start tab in sections while summary and sample are pending', async () => {
+    routeFetch({ '/api/v1/apps?limit=1': [{ name: 'web' }] })
+    renderPendingHome()
+    expect(
+      await screen.findByRole('tab', { name: 'Start', selected: true }),
+    ).toBeInTheDocument()
+    expect(
+      document.querySelectorAll('[aria-busy="true"]').length,
+    ).toBeGreaterThan(1)
+    expect(screen.queryByText('Deploy sample app')).not.toBeInTheDocument()
+  })
+
   it('lands on Metrics when apps exist and no tab was chosen', async () => {
     routeFetch({})
     renderHome([makeApp('web', true), makeApp('api', true)], null)

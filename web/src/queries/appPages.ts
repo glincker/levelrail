@@ -7,7 +7,7 @@ import type { AppListEntry } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
-import { DEDUPE_STALE_MS } from '../lib/queryStale'
+import { DASHBOARD_GC_MS, DEDUPE_STALE_MS } from '../lib/queryStale'
 import type { StatusBucket } from '../lib/appsListView'
 import { appKeys } from './apps'
 
@@ -132,6 +132,7 @@ export function appsSummaryQueryOptions() {
       return (await res.json()) as AppsSummary
     },
     staleTime: DEDUPE_STALE_MS,
+    gcTime: DASHBOARD_GC_MS,
   })
 }
 
@@ -174,6 +175,7 @@ export function appSampleQueryOptions() {
       })
     },
     staleTime: DEDUPE_STALE_MS,
+    gcTime: DASHBOARD_GC_MS,
   })
 }
 
