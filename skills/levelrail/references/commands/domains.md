@@ -47,6 +47,7 @@ Usage:
   levelrail-cli domains rollback <domain> <run-id> [--yes] [--json]  undo one DNS change or domain move inside the window
   levelrail-cli domains backfill-base-domain [flags]    give existing apps without a domain <app>.<base domain>
   levelrail-cli domains base-wildcard [--confirm] [flags]  point *.<base domain> at this server (preview by default)
+  levelrail-cli domains preview-domain <verb> [flags]   one wildcard domain for every preview: status, set, clear
   levelrail-cli domains park <app> <domain> [flags]     take a domain off an app but keep it registered
   levelrail-cli domains move <domain> --from A --to B   hand a domain to another app (collision check, --confirm)
   levelrail-cli domains parked <verb> [flags]           list, attach or delete parked domains
