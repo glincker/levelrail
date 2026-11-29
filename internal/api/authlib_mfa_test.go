@@ -283,6 +283,22 @@ func TestMFALibraryLockoutAfterRepeatedBadCodes(t *testing.T) {
 	}
 }
 
+// The status route needs a session cookie: no credentials or a bearer token
+// alone must be refused with a 4xx, never a 500.
+func TestMFAStatusRequiresSession(t *testing.T) {
+	h := newMFAHarness(t)
+	if rec := doJSON(t, h.rt, http.MethodGet, "/api/v1/auth/2fa", "", nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("unauthenticated status = %d, want 401: %s", rec.Code, rec.Body.String())
+	}
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/2fa", nil)
+	req.Header.Set("Authorization", "Bearer tk_not_a_real_token")
+	rec := httptest.NewRecorder()
+	h.rt.Handler().ServeHTTP(rec, req)
+	if rec.Code < http.StatusBadRequest || rec.Code >= http.StatusInternalServerError {
+		t.Fatalf("token-only status = %d, want 4xx: %s", rec.Code, rec.Body.String())
+	}
+}
+
 func TestMFARecoveryCodeFormat(t *testing.T) {
 	format := regexp.MustCompile(`^[A-Z2-7]{4}(-[A-Z2-7]{4}){3}$`)
 	{

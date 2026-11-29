@@ -1,0 +1,17 @@
+{
+  "title": "Proteja sua conta com 2FA",
+  "why": "Um código do seu app autenticador ajuda a garantir que é você quem está entrando, mesmo que alguém obtenha seus dados de login.",
+  "preview": {
+    "label": "Códigos de exemplo, não reais",
+    "note": "Apenas um exemplo. Seu app mostra os próprios códigos.",
+    "account": {
+      "one": "Conta de exemplo A",
+      "two": "Conta de exemplo B",
+      "three": "Conta de exemplo C"
+    }
+  },
+  "works": "Funciona com apps como 1Password e Google Authenticator.",
+  "future": "Um app autenticador pode ser exigido no futuro.",
+  "remind": "Lembrar em 1 dia",
+  "setup": "Configurar app autenticador"
+}

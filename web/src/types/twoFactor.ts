@@ -3,6 +3,8 @@
 export interface TwoFactorStatus {
   enabled: boolean
   recovery_codes_remaining: number
+  // False when this instance cannot enroll an authenticator app.
+  available?: boolean
   // Only present when the library engine serves MFA and no usable code is left.
 }
 
