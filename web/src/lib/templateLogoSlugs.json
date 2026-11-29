@@ -94,14 +94,10 @@
   "syncthing-relay": "syncthing",
   "swagger-ui": "swagger",
   "crowdsec": "crowdsec-badge",
-  "victorialogs": "victoriametrics",
   "metabase-postgres": "metabase",
   "nextcloud-postgres": "nextcloud",
   "wallabag-postgres": "wallabag",
   "calibre-web-automated": "calibre-web",
   "n8n-mcp": "n8n",
-  "mcp-inspector": "model-context-protocol",
-  "otel-lgtm": "grafana",
-  "ocis": "owncloud",
   "mysql-phpmyadmin": "phpmyadmin"
 }
