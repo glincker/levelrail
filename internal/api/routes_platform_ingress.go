@@ -134,6 +134,9 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/dns/zone", rt.requireAbility(AbilityRead, rt.handleDNSZone))
 	mux.HandleFunc("POST /api/v1/settings/ingress/apps-base-domain/backfill", rt.requireAbility(AbilityRoot, rt.handleBackfillBaseDomain))
 	mux.HandleFunc("POST /api/v1/settings/ingress/apps-base-domain/wildcard", rt.requireAbility(AbilityRoot, rt.handleBaseDomainWildcard))
+	mux.HandleFunc("GET /api/v1/settings/previews/domain/status", rt.requireAbility(AbilityRead, rt.handlePreviewDomainStatus))
+	mux.HandleFunc("POST /api/v1/settings/previews/domain/setup", rt.requireAbility(AbilityRoot, rt.handlePreviewDomainSetup))
+	mux.HandleFunc("DELETE /api/v1/settings/previews/domain", rt.requireAbility(AbilityRoot, rt.handlePreviewDomainDisable))
 
 	// Domain redirect (domain_redirect.go): points one app-owned domain
 	// at an arbitrary target URL, enforced by Caddy's static_response

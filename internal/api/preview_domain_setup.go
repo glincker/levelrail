@@ -1,0 +1,272 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/glincker/levelrail/internal/dnsrecords"
+	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
+)
+
+// Audit actions for the preview domain.
+const (
+	auditPreviewDomainEnable  = "preview_domain.enable"
+	auditPreviewDomainDisable = "preview_domain.disable"
+	previewDomainAuditPath    = "/api/v1/settings/previews/domain"
+)
+
+type previewDomainSetupRequest struct {
+	Domain  string `json:"domain"`
+	Confirm bool   `json:"confirm"`
+	Replace bool   `json:"replace"`
+}
+
+type previewDomainSetupResponse struct {
+	DryRun  bool            `json:"dry_run"`
+	Enabled bool            `json:"enabled"`
+	Domain  string          `json:"domain"`
+	Zone    string          `json:"zone,omitempty"`
+	DNS     domainDNSResult `json:"dns"`
+}
+
+type previewDomainDisableResponse struct {
+	Disabled bool              `json:"disabled"`
+	Domain   string            `json:"domain,omitempty"`
+	Removed  []domainDNSResult `json:"removed"`
+}
+
+type previewDomainStatusResponse struct {
+	Domain         string   `json:"domain"`
+	Enabled        bool     `json:"enabled"`
+	ZoneFound      bool     `json:"zone_found"`
+	Zone           string   `json:"zone,omitempty"`
+	Provider       string   `json:"provider,omitempty"`
+	WildcardRecord bool     `json:"wildcard_record"`
+	RecordValue    string   `json:"record_value,omitempty"`
+	Certificate    string   `json:"certificate"`
+	PrivateTarget  bool     `json:"private_target"`
+	PrivateIPMode  string   `json:"private_ip_mode,omitempty"`
+	NextActions    []string `json:"next_actions"`
+}
+
+// validatePreviewDomain checks syntax, the provider zone and every host the domain must not
+// shadow. The apps base domain is allowed: its wildcard record is then reused.
+func (rt *Router) validatePreviewDomain(ctx context.Context, domain string) (zone dnsZoneResponse, status int, msg string) {
+	if err := validateHostname(domain); err != nil {
+		return zone, http.StatusBadRequest, "domain: " + err.Error()
+	}
+	if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil && s.PrimaryDomain != "" {
+		primary := strings.ToLower(s.PrimaryDomain)
+		if domain == primary || strings.HasSuffix(primary, "."+domain) {
+			return zone, http.StatusBadRequest, "the preview domain must be a dedicated subdomain, not the primary domain or a parent of it"
+		}
+	}
+	if rt.domains != nil {
+		owner, err := rt.primaryDomainOwner(ctx, domain)
+		if err != nil {
+			return zone, http.StatusInternalServerError, "internal error"
+		}
+		if owner != "" {
+			return zone, http.StatusConflict, "the domain already belongs to app " + owner
+		}
+	}
+	zone = rt.zoneLookup(ctx, domain)
+	if !zone.Found {
+		return zone, http.StatusUnprocessableEntity, "the preview domain must be inside a zone your DNS provider manages: " + zone.Message
+	}
+	return zone, 0, ""
+}
+
+func isPrivateRecordValue(v string) bool {
+	ip := net.ParseIP(v)
+	return ip != nil && !ingress.IsPubliclyRoutable(ip)
+}
+
+// handlePreviewDomainSetup handles POST /api/v1/settings/previews/domain/setup (root). It is a
+// dry run unless confirm is set, and a different existing record is replaced only with replace.
+func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Request) {
+	if rt.runtimeSettings == nil {
+		writeError(w, http.StatusServiceUnavailable, "runtime settings are not available")
+		return
+	}
+	var req previewDomainSetupRequest
+	if r.ContentLength != 0 {
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, goLiveBodyLimit)).Decode(&req); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request body")
+			return
+		}
+	}
+	ctx := r.Context()
+	domain := strings.Trim(strings.ToLower(strings.TrimSpace(req.Domain)), ".")
+	zone, status, msg := rt.validatePreviewDomain(ctx, domain)
+	if status != 0 {
+		writeError(w, status, msg)
+		return
+	}
+	wildcard := "*." + domain
+	plan, _ := rt.applyDomainDNS(ctx, r, "", wildcard, dnsOpts{Mode: dnsModePreview, Replace: req.Replace, CanWrite: rt.callerIsRoot(r)})
+	out := previewDomainSetupResponse{DryRun: !req.Confirm, Domain: domain, Zone: strings.TrimSuffix(zone.Zone, "."), DNS: plan}
+	if plan.DNS == dnsResultError || plan.Record == nil {
+		out.DryRun = true
+		writeJSON(w, http.StatusUnprocessableEntity, out)
+		return
+	}
+	if !req.Confirm {
+		writeJSON(w, http.StatusOK, out)
+		return
+	}
+	if !rt.callerIsRoot(r) {
+		writeError(w, http.StatusForbidden, "setting up the preview domain needs the root ability")
+		return
+	}
+	applied, _ := rt.applyDomainDNS(ctx, r, "", wildcard, dnsOpts{Mode: dnsModeAuto, Replace: req.Replace, CanWrite: true})
+	out.DNS = applied
+	switch applied.DNS {
+	case dnsrecords.OutcomeCreated, dnsrecords.OutcomeUpdated, dnsrecords.OutcomeUnchanged:
+	case dnsrecords.OutcomeConflict:
+		writeJSON(w, http.StatusConflict, out)
+		return
+	default:
+		writeJSON(w, http.StatusBadGateway, out)
+		return
+	}
+	raw, _ := json.Marshal(domain)
+	if _, err := rt.runtimeSettings.Set(ctx, runtimesettings.KeyPreviewsDomain, raw, rt.accessActor(r).name); err != nil {
+		rt.logger.Error("api: preview domain: save setting failed", slog.String("error", err.Error()))
+		writeError(w, http.StatusInternalServerError, "the record was written but the setting could not be saved")
+		return
+	}
+	out.Enabled = true
+	rt.auditPreviewDomain(r, auditPreviewDomainEnable, domain, http.StatusOK)
+	writeJSON(w, http.StatusOK, out)
+}
+
+// handlePreviewDomainDisable handles DELETE /api/v1/settings/previews/domain (root). Only the
+// wildcard record Levelrail tracked, and only while its value still matches, is removed.
+func (rt *Router) handlePreviewDomainDisable(w http.ResponseWriter, r *http.Request) {
+	if rt.runtimeSettings == nil {
+		writeError(w, http.StatusServiceUnavailable, "runtime settings are not available")
+		return
+	}
+	ctx := r.Context()
+	domain := rt.previewDomainSetting(ctx)
+	out := previewDomainDisableResponse{Domain: domain, Removed: []domainDNSResult{}}
+	if domain != "" {
+		if removed := rt.removeManagedDNS(ctx, r, "", "*."+domain); removed != nil {
+			out.Removed = removed
+		}
+		if _, err := rt.runtimeSettings.Reset(ctx, runtimesettings.KeyPreviewsDomain); err != nil {
+			rt.logger.Error("api: preview domain: clear setting failed", slog.String("error", err.Error()))
+			writeError(w, http.StatusInternalServerError, "could not clear the preview domain")
+			return
+		}
+		out.Disabled = true
+		rt.auditPreviewDomain(r, auditPreviewDomainDisable, domain, http.StatusOK)
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// handlePreviewDomainStatus handles GET /api/v1/settings/previews/domain/status. Read only.
+func (rt *Router) handlePreviewDomainStatus(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	domain := rt.previewDomainSetting(ctx)
+	out := previewDomainStatusResponse{Domain: domain, Enabled: domain != "", Certificate: "unknown", NextActions: []string{}}
+	if rt.runtimeSettings != nil {
+		out.PrivateIPMode = rt.runtimeSettings.String(ctx, runtimesettings.KeyPreviewsDomainPrivateIP)
+	}
+	if domain == "" {
+		out.Certificate = "not_applicable"
+		out.NextActions = append(out.NextActions, "enter a preview domain inside a zone your DNS provider manages, then run setup")
+		writeJSON(w, http.StatusOK, out)
+		return
+	}
+	zone := rt.zoneLookup(ctx, domain)
+	out.ZoneFound, out.Zone, out.Provider = zone.Found, strings.TrimSuffix(zone.Zone, "."), zone.Provider
+	if !zone.Found {
+		out.NextActions = append(out.NextActions, "connect a DNS provider that manages this domain: "+zone.Message)
+	} else if rec, ok := rt.previewWildcardRecord(ctx, domain); ok {
+		out.WildcardRecord, out.RecordValue = true, rec
+		out.PrivateTarget = isPrivateRecordValue(rec)
+	} else {
+		out.NextActions = append(out.NextActions, "run setup with confirm to create the wildcard record")
+	}
+	if out.PrivateTarget {
+		out.NextActions = append(out.NextActions, "the wildcard points at a private address: previews resolve only on networks that can route to it")
+	}
+	out.Certificate = rt.previewDomainCertState(ctx, domain)
+	if out.Certificate == "failing" {
+		out.NextActions = append(out.NextActions, "the wildcard certificate has a problem: check the domain issues and the DNS credential")
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// previewWildcardRecord reads the zone and returns the value of the wildcard record, if any.
+func (rt *Router) previewWildcardRecord(ctx context.Context, domain string) (string, bool) {
+	ctx, cancel := context.WithTimeout(ctx, dnsAutomationBudget())
+	defer cancel()
+	t, err := rt.resolveDNSTarget(ctx, "*."+domain)
+	if err != nil || t == nil {
+		return "", false
+	}
+	recs, err := t.Manager.GetRecords(ctx, t.Zone)
+	if err != nil {
+		return "", false
+	}
+	want := dnsrecords.RelativeName("*."+domain, t.Zone)
+	for _, rec := range recs {
+		rr := rec.RR()
+		if strings.EqualFold(rr.Name, want) && (rr.Type == "A" || rr.Type == "AAAA" || rr.Type == "CNAME") {
+			return rr.Data, true
+		}
+	}
+	return "", false
+}
+
+// previewDomainCertState is "failing" when the last ingress pass recorded an issue for the
+// wildcard host, "ok" when it recorded none, and "unknown" when no pass result is available.
+func (rt *Router) previewDomainCertState(ctx context.Context, domain string) string {
+	reader, ok := rt.domainTLSCert.(domainConditionsReader)
+	if !ok {
+		return "unknown"
+	}
+	conds, _, known, err := reader.ListDomainConditions(ctx)
+	if err != nil || !known {
+		return "unknown"
+	}
+	for _, c := range conds {
+		if strings.EqualFold(c.Domain, "*."+domain) || strings.EqualFold(c.Domain, domain) {
+			return "failing"
+		}
+	}
+	return "ok"
+}
+
+// auditPreviewDomain writes a named audit row for a preview domain change.
+func (rt *Router) auditPreviewDomain(r *http.Request, action, domain string, status int) {
+	if rt.auditLog == nil {
+		return
+	}
+	a := rt.accessActor(r)
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		rt.logger.Warn("api: preview domain audit id failed", slog.String("error", err.Error()))
+		return
+	}
+	entry := store.AuditEntry{
+		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
+		Ability: AbilityRoot, Method: r.Method, Path: previewDomainAuditPath + "#" + domain, StatusCode: status,
+		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
+		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action,
+	}
+	if err := rt.auditLog.SaveAuditEntry(r.Context(), entry); err != nil && !errors.Is(err, context.Canceled) {
+		rt.logger.Warn("api: preview domain audit save failed", slog.String("error", err.Error()))
+	}
+}
