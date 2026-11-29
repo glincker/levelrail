@@ -153,11 +153,22 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 			existingSvcs = append(existingSvcs, *svc)
 		}
 	}
-	contractDone, cok := rt.envContractDeployGuardAll(w, r, existingSvcs)
+	inlineSecrets := deploySpecInlineSecrets(req.Services)
+	// Inline secrets are stored before the deploy runs, so they satisfy a required key.
+	pendingBy := map[string][]string{}
+	for key, values := range inlineSecrets {
+		svcName := name + "-" + key
+		if req.SingleServiceName != "" {
+			svcName = req.SingleServiceName
+		}
+		for envKey := range values {
+			pendingBy[svcName] = append(pendingBy[svcName], envKey)
+		}
+	}
+	contractDone, cok := rt.envContractDeployGuardAllWith(w, r, existingSvcs, pendingBy)
 	if !cok {
 		return
 	}
-	inlineSecrets := deploySpecInlineSecrets(req.Services)
 	if len(inlineSecrets) > 0 && rt.secrets == nil {
 		writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
 		return

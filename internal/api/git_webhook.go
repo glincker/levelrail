@@ -450,6 +450,12 @@ func (rt *Router) deployFromGitSourceAs(ctx context.Context, name string, gs sto
 }
 
 func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs store.GitSource, checkoutRef, commitLabel string, order *store.DeployOrder, source string) (status int, message string) {
+	existing, loadErr := rt.apps.GetDesiredService(ctx, name)
+	if loadErr == nil {
+		if st, msg := rt.gitDeployContractGate(ctx, existing, gs, commitLabel, source); st != 0 {
+			return st, msg
+		}
+	}
 	// A compose source never builds: every gate above already ran, so it only swaps the file.
 	if gs.ComposePath != "" {
 		return rt.deployComposeFromGitSource(ctx, name, gs, checkoutRef, commitLabel, order, source)
@@ -458,7 +464,7 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		return http.StatusNotImplemented, "git push deploys are not configured on this control plane"
 	}
 
-	existing, err := rt.apps.GetDesiredService(ctx, name)
+	err := loadErr
 	if errors.Is(err, store.ErrServiceNotFound) {
 		return http.StatusNotFound, "app not found"
 	}
@@ -570,6 +576,25 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		status = http.StatusMultiStatus
 	}
 	return status, fmt.Sprintf("deploy triggered: %s (%d additional service(s) failed)\n", tag, additionalFailed)
+}
+
+// gitDeployContractGate refuses a git deploy the env contract blocks. No one waits on a webhook, so the
+// refusal is the failed attempt (key names, env_contract_blocked), an app event and the forge status.
+// A compose source has no pipeline hook, so warn mode records here for it.
+func (rt *Router) gitDeployContractGate(ctx context.Context, svc *store.DesiredService, gs store.GitSource, commitLabel, source string) (int, string) {
+	if gerr := rt.envContractBuildRefusal(ctx, svc, appEventActorSystem); gerr != nil {
+		_, _, finish, _ := rt.beginBuildDeployAttempt(ctx, deploy.Request{
+			ServiceName: svc.Name, CommitSHA: commitLabel, ImageRepo: rt.ownImageRepo(ctx, svc.Name, svc.Image),
+		}, *svc, source, "")
+		finish(gerr)
+		return http.StatusConflict, gerr.Error() + "\n"
+	}
+	if gs.ComposePath != "" {
+		if _, v, err := rt.envContractNow(ctx, svc); err == nil {
+			rt.recordEnvContractWarn(ctx, svc.Name, appEventActorSystem, v)
+		}
+	}
+	return 0, ""
 }
 
 // Identifies provider and event from headers, for delivery records only.

@@ -91,6 +91,14 @@ func (rt *Router) beginManualBuild(ctx context.Context, existing store.DesiredSe
 func (rt *Router) runManualBuild(m manualBuildRun) {
 	ctx := rt.cancels.Bind(context.Background(), m.id) //nolint:gosec // deliberately not the request context: it ends when the handler returns, which would abort the build
 	buildReq, id, name := m.buildReq, m.id, m.name
+	// Queued, pushed and replayed builds reach here with no handler gate; block stops them before the fetch.
+	if svc, gerr := rt.apps.GetDesiredService(ctx, name); gerr == nil {
+		if cerr := rt.envContractBuildRefusal(ctx, svc, appEventActorSystem); cerr != nil {
+			rt.emitStep(id, "detecting", "failed")
+			m.finish(cerr)
+			return
+		}
+	}
 	buildReq.RefreshDesired = rt.keepStoredDomains
 	if m.buildType != spec.BuildImage {
 		rt.emitStep(id, "detecting", "running")
