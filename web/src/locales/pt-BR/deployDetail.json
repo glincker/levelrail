@@ -443,6 +443,7 @@
   "noStages": {
     "prebuilt": "Sem etapas de build: este deploy usou uma imagem pré-construída.",
     "label": "Fases deste deploy",
+    "pullWarning": "Falha ao resolver o digest, implantado com a imagem não resolvida",
     "step": {
       "build": "Build",
       "publish": "Publicar",
@@ -458,7 +459,8 @@
       "done": "Concluído",
       "failed": "Falhou",
       "skipped": "Ignorado",
-      "unknown": "Aguardando"
+      "unknown": "Aguardando",
+      "warning": "Aviso"
     }
   }
 }

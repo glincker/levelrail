@@ -20,6 +20,7 @@ import {
   computeRolloutSubStages,
   settleRolloutSubStages,
 } from '../../../../../lib/deployStages'
+import { derivePullStep } from '../../../../../lib/deployTrace'
 import { deriveDeployState } from '../../../../../lib/deployState'
 import { summarizeAppStatus } from '../../../../../lib/appStatus'
 import { Breadcrumbs } from '../../../../../components/Breadcrumbs'
@@ -234,6 +235,19 @@ function DeployLogsPage() {
     attempt.finished_at,
   )
 
+  const pullStep = derivePullStep(
+    steps,
+    attempt.status === 'running' || attempt.status === 'queued'
+      ? 'running'
+      : attempt.status === 'failed' && subStages[0].status === 'skipped'
+        ? 'failed'
+        : 'done',
+  )
+  const pullNote =
+    pullStep.status === 'warning'
+      ? [t('noStages.pullWarning'), pullStep.detail].filter(Boolean).join(': ')
+      : undefined
+
   const noStageSteps: NoStageStep[] = isStatic
     ? [
         { key: 'build', status: stages[0].status },
@@ -251,12 +265,8 @@ function DeployLogsPage() {
     : [
         {
           key: 'pull',
-          status:
-            attempt.status === 'running' || attempt.status === 'queued'
-              ? 'running'
-              : attempt.status === 'failed' && subStages[0].status === 'skipped'
-                ? 'failed'
-                : 'done',
+          status: pullStep.status,
+          note: pullNote,
         },
         { key: 'create', status: rolloutTabStage.status },
         { key: 'readiness', status: subStages[0].status },

@@ -439,6 +439,7 @@
   "noStages": {
     "prebuilt": "Keine Build-Stufen: Dieses Deploy nutzte ein fertiges Image.",
     "label": "Phasen dieses Deploys",
+    "pullWarning": "Digest-Auflösung fehlgeschlagen, mit dem nicht aufgelösten Image bereitgestellt",
     "step": {
       "build": "Build",
       "publish": "Veröffentlichen",
@@ -454,7 +455,8 @@
       "done": "Fertig",
       "failed": "Fehlgeschlagen",
       "skipped": "Übersprungen",
-      "unknown": "Wartet"
+      "unknown": "Wartet",
+      "warning": "Warnung"
     }
   }
 }

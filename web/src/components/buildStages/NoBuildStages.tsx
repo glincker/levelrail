@@ -4,6 +4,7 @@ import {
   CircleMinusGlassIcon,
   CircleXGlassIcon,
   ClockGlassIcon,
+  TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { useDeployDetailT } from '../deployDetail/useDeployDetailT'
 import type { DeployStageStatus } from '../../lib/deployStages'
@@ -11,10 +12,15 @@ import type { DeployStageStatus } from '../../lib/deployStages'
 export interface NoStageStep {
   key:
     'pull' | 'create' | 'readiness' | 'rollout' | 'build' | 'publish' | 'live'
-  status: DeployStageStatus
+  status: DeployStageStatus | 'warning'
+  /** Short reason shown as a tooltip and read by screen readers. */
+  note?: string
 }
 
-const TONE: Record<DeployStageStatus, string> = {
+type StepStatus = NoStageStep['status']
+
+const TONE: Record<StepStatus, string> = {
+  warning: 'text-tone-warning',
   pending: 'text-muted-foreground',
   running: 'text-tone-info',
   done: 'text-tone-success',
@@ -23,9 +29,12 @@ const TONE: Record<DeployStageStatus, string> = {
   unknown: 'text-muted-foreground',
 }
 
-function StepIcon({ status }: { status: DeployStageStatus }) {
+function StepIcon({ status }: { status: StepStatus }) {
   const cls = `size-4 shrink-0 ${TONE[status]}`
   if (status === 'done') return <CheckGlassIcon className={cls} aria-hidden />
+  if (status === 'warning') {
+    return <TriangleAlertGlassIcon className={cls} aria-hidden />
+  }
   if (status === 'failed')
     return <CircleXGlassIcon className={cls} aria-hidden />
   if (status === 'running') {
@@ -61,12 +70,19 @@ export function NoBuildStages({
         className="flex flex-wrap items-center gap-x-4 gap-y-2"
       >
         {steps.map((s) => (
-          <li key={s.key} className="flex items-center gap-1.5 text-xs">
+          <li
+            key={s.key}
+            title={s.note}
+            className="flex items-center gap-1.5 text-xs"
+          >
             <StepIcon status={s.status} />
             <span className="font-medium text-foreground">
               {t(`noStages.step.${s.key}`)}
             </span>
-            <span className="sr-only">{t(`noStages.status.${s.status}`)}</span>
+            <span className="sr-only">
+              {t(`noStages.status.${s.status}`)}
+              {s.note ? `: ${s.note}` : ''}
+            </span>
           </li>
         ))}
       </ol>
