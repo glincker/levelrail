@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -250,3 +251,32 @@ func (failingSub) Reconcile(context.Context) (reconcile.Result, error) {
 	return res, errors.New("deploy failed")
 }
 func (failingSub) Teardown(context.Context) error { return nil }
+
+func offlineHomeDeps(t *testing.T) dynamicSourceDeps {
+	deps := spreadBootDeps(t)
+	deps.agentRegistry = agent.NewRegistry()
+	return deps
+}
+
+func TestSpreadHomeNodeOfflineStillWrapped(t *testing.T) {
+	deps := offlineHomeDeps(t)
+	svcs := []store.DesiredService{{Name: "web", NodeID: "home", Image: "img:1", Port: 80, Replicas: 2, ReplicaNodes: []string{"home", ""}}}
+	ctls := appControllersFor(context.Background(), deps, svcs)
+	if _, ok := ctls[0].(*application.NodeOfflineController); ok {
+		t.Fatalf("controller = %T, want the spread wrapper so replicas on reachable nodes keep running", ctls[0])
+	}
+	plan := func(context.Context, *store.DesiredService) ([]string, string) { return []string{"home", ""}, "" }
+	sd := spreadDepsFor(context.Background(), deps, svcs[0], nil, nil, plan, newSpreadCleanup(context.Background(), deps, nil))
+	if _, ok := sd.Build("home", []int{0}, nil).(offlineSub); !ok {
+		t.Fatal("home sub is not the offline sub, so a deploy could reach the down node")
+	}
+}
+
+func TestSpreadNonSpreadOfflineHomeStaysOffline(t *testing.T) {
+	deps := offlineHomeDeps(t)
+	svcs := []store.DesiredService{{Name: "web", NodeID: "home", Image: "img:1", Port: 80, Replicas: 1}}
+	ctls := appControllersFor(context.Background(), deps, svcs)
+	if _, ok := ctls[0].(*application.NodeOfflineController); !ok {
+		t.Fatalf("controller = %T, want the node offline controller for a non-spread service", ctls[0])
+	}
+}
