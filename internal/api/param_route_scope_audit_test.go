@@ -94,6 +94,9 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"POST /api/v1/addons/{id}/rollback":                                                     "{id} is an instance add-on, root ability required",
+	"GET /api/v1/addons/lang/{locale}/{ns}":                                                 "{locale} and {ns} name an instance language pack file, not a tenant resource",
+	"DELETE /api/v1/addons/{id}":                                                            "{id} is an instance add-on, root ability required",
 	"DELETE /api/v1/templates/sources/{name}":                                               "{name} is an instance template source, root ability required",
 	"GET /api/v1/templates/sources/{name}/templates":                                        "{name} is an instance template source, root ability required",
 	"GET /api/v1/templates/sources/{name}/templates/{id}":                                   "{name} is an instance template source, root ability required",

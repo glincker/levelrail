@@ -20,6 +20,7 @@ addons.index_max_age_hours
 addons.index_url
 addons.keep_versions
 addons.max_pack_mb
+addons.trusted_roots
 advisor.auto_apply
 advisor.idle_hours
 advisor.node_prices

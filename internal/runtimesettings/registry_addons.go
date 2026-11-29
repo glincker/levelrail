@@ -2,8 +2,11 @@ package runtimesettings
 
 import (
 	"context"
+	"crypto/ed25519"
+	"encoding/base64"
 	"fmt"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -15,6 +18,7 @@ const (
 	KeyAddonsIndexMaxAgeHrs = "addons.index_max_age_hours"
 	KeyAddonsKeepVersions   = "addons.keep_versions"
 	KeyAddonsAutoUpdate     = "addons.auto_update_data_packs"
+	KeyAddonsTrustedRoots   = "addons.trusted_roots"
 )
 
 func addonsIndexURLCheck(v string) error {
@@ -24,6 +28,14 @@ func addonsIndexURLCheck(v string) error {
 	u, err := url.Parse(v)
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
 		return fmt.Errorf("must be empty or an https URL without credentials")
+	}
+	return nil
+}
+
+func addonsRootCheck(item string) error {
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(item))
+	if err != nil || len(raw) != ed25519.PublicKeySize {
+		return fmt.Errorf("must be a base64 ed25519 public key (32 raw bytes)")
 	}
 	return nil
 }
@@ -61,6 +73,12 @@ func init() {
 		Title:       "Add-ons: update data packs automatically",
 		Description: "Installs newer signed versions of data-only packs by itself. Off by default, every update is still verified against the signed index.",
 	})
+	Register(Definition{
+		Key: KeyAddonsTrustedRoots, Category: cat, Kind: KindStringList, Default: "", Env: "APP_ADDONS_TRUSTED_ROOTS", Apply: ApplyLive,
+		CheckItem:   addonsRootCheck,
+		Title:       "Add-ons: trusted index roots",
+		Description: "Base64 ed25519 public keys you trust to sign the add-on index, on top of the keys built into this release. No key is built in yet, so the index is refused until you add one here. The next index check uses a changed list.",
+	})
 }
 
 // AddonsLimits is the add-on platform's operator tunables in plain units.
@@ -71,6 +89,7 @@ type AddonsLimits struct {
 	IndexMaxAge  time.Duration
 	Keep         int
 	AutoUpdate   bool
+	TrustedRoots []string
 }
 
 // ReadAddonsLimits reads every add-on setting, with the int limits forced into their safe range.
@@ -82,5 +101,6 @@ func (s *Service) ReadAddonsLimits(ctx context.Context) AddonsLimits {
 		IndexMaxAge:  time.Duration(s.Limit(ctx, KeyAddonsIndexMaxAgeHrs)) * time.Hour,
 		Keep:         s.Limit(ctx, KeyAddonsKeepVersions),
 		AutoUpdate:   s.Bool(ctx, KeyAddonsAutoUpdate),
+		TrustedRoots: s.List(ctx, KeyAddonsTrustedRoots),
 	}
 }

@@ -23,6 +23,8 @@ type addonsHolder struct {
 	mu    sync.Mutex
 	store *addons.Store
 	key   addonsStoreKey
+	// client is built once; tests set its fetchers to avoid the network.
+	client *addons.Client
 }
 
 type addonsStoreKey struct {
@@ -41,18 +43,35 @@ func (rt *Router) addonStore(r *http.Request) (*addons.Store, bool, error) {
 	h := &rt.addonsState
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if h.store != nil && h.key == key {
-		return h.store, true, nil
-	}
 	lim := addons.DefaultLimits()
 	lim.MaxPackBytes = cfg.MaxPackBytes
 	lim.IndexMaxAge = cfg.IndexMaxAge
+	if h.store != nil {
+		if h.key != key {
+			h.store.Reconfigure(cfg.Keep, lim)
+			h.key = key
+		}
+		return h.store, true, nil
+	}
 	st, err := addons.NewStore(rt.dataDir, cfg.Keep, lim)
 	if err != nil {
 		return nil, true, err
 	}
 	h.store, h.key = st, key
+	// Age is skipped on purpose: a stale index still carries revocations that must hold after a restart.
+	revLim := lim
+	revLim.IndexMaxAge = 0
+	if idx, err := h.clientLocked(rt.dataDir).Cached(addons.Roots(addons.PinnedRoots(), cfg.TrustedRoots), revLim); err == nil {
+		st.SetIndex(idx)
+	}
 	return st, true, nil
+}
+
+func (h *addonsHolder) clientLocked(dataDir string) *addons.Client {
+	if h.client == nil {
+		h.client = addons.NewClient(dataDir)
+	}
+	return h.client
 }
 
 func (rt *Router) handleListAddons(w http.ResponseWriter, r *http.Request) {

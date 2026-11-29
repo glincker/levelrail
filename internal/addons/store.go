@@ -106,6 +106,17 @@ func NewStore(dataDir string, keep int, lim Limits) (*Store, error) {
 	return &Store{root: root, keep: keep, limits: lim, writePointer: atomicWritePointer}, nil
 }
 
+// Reconfigure applies new settings to the one live store, so a settings change never rebuilds it
+// (a rebuild would sweep the staging directory of an install still running).
+func (s *Store) Reconfigure(keep int, lim Limits) {
+	if keep < 1 {
+		keep = 2
+	}
+	s.mu.Lock()
+	s.keep, s.limits = keep, lim
+	s.mu.Unlock()
+}
+
 // sweepLeftovers removes staging and temp files a crash left behind.
 func sweepLeftovers(root string) {
 	kinds, _ := os.ReadDir(root)
