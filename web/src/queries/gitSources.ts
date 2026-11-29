@@ -26,6 +26,9 @@ import type {
 } from '../types/gitSource'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
+// Short on purpose: a source connected moments ago must not read as absent.
+const SUMMARY_PRECHECK_STALE_MS = 5_000
+
 export const gitSourceKeys = {
   all: ['git-sources'] as const,
   detail: (name: string) => [...gitSourceKeys.all, 'detail', name] as const,
@@ -49,7 +52,23 @@ export async function fetchGitSource(name: string): Promise<GitSourceResource> {
 export function gitSourceQueryOptions(name: string) {
   return queryOptions({
     queryKey: gitSourceKeys.detail(name),
-    queryFn: () => fetchGitSource(name),
+    queryFn: async ({ client }) => {
+      // The bulk list is one shared request; reading it first spares every
+      // app tab a per-app 404 for apps with no source. A cached detail or a
+      // failed list falls through to the direct fetch.
+      if (client.getQueryData(gitSourceKeys.detail(name)) === undefined) {
+        const known = await client
+          .fetchQuery({
+            ...gitSourceSummariesQueryOptions(),
+            staleTime: SUMMARY_PRECHECK_STALE_MS,
+          })
+          .catch(() => null)
+        if (known && !known.some((s) => s.service_name === name)) {
+          throw new ApiError(404, 'no git source connected for this app')
+        }
+      }
+      return fetchGitSource(name)
+    },
     // A 404 (not connected yet) is the common case, not a transient
     // failure: retrying it would just burn requests for no benefit, the
     // same reasoning every 404-as-empty-state query in this codebase
