@@ -167,3 +167,127 @@ func TestCachedCheckBuildsNothing(t *testing.T) {
 		t.Fatal("a cache hit triggered a build")
 	}
 }
+
+func stagedNames(t *testing.T, dir string) string {
+	t.Helper()
+	out, err := git(dir, "diff", "--cached", "--name-only")
+	if err != nil {
+		t.Fatalf("git diff --cached: %v %s", err, out)
+	}
+	return string(out)
+}
+
+func TestStagedFixAddStagesOnlyDeclaredOutputs(t *testing.T) {
+	dir := scratchRepo(t)
+	t.Chdir(dir)
+	write(t, dir, "unrelated.txt", "keep me unstaged\n")
+	var out, errb bytes.Buffer
+	if code := run([]string{"-staged", "-fix", "-add"}, &out, &errb); code != 0 {
+		t.Fatalf("exit %d\n%s%s", code, out.String(), errb.String())
+	}
+	if b, _ := os.ReadFile("out.txt"); string(b) != "fresh\n" {
+		t.Fatalf("out.txt = %q", b)
+	}
+	staged := stagedNames(t, dir)
+	if !strings.Contains(staged, "out.txt") || strings.Contains(staged, "unrelated.txt") {
+		t.Fatalf("staged set wrong:\n%s", staged)
+	}
+	if out, _ := git(dir, "diff", "--name-only"); len(out) != 0 {
+		t.Fatalf("regenerated output left unstaged edits:\n%s", out)
+	}
+}
+
+func TestStagedFixAddWithoutMatchingInputIsNoOp(t *testing.T) {
+	dir := scratchRepo(t)
+	t.Chdir(dir)
+	if out, err := git(dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "base"); err != nil {
+		t.Fatalf("commit: %v %s", err, out)
+	}
+	write(t, dir, "unrelated.txt", "x\n")
+	if out, err := git(dir, "add", "unrelated.txt"); err != nil {
+		t.Fatalf("add: %v %s", err, out)
+	}
+	var out, errb bytes.Buffer
+	if code := run([]string{"-staged", "-fix", "-add"}, &out, &errb); code != 0 {
+		t.Fatalf("exit %d\n%s", code, out.String())
+	}
+	if !strings.Contains(out.String(), "nothing to do") {
+		t.Fatalf("expected the no-op path:\n%s", out.String())
+	}
+	if b, _ := os.ReadFile("out.txt"); string(b) != "stale\n" {
+		t.Fatal("a commit touching no input regenerated a file")
+	}
+}
+
+func TestAddSkipsOutputWithUnstagedEdits(t *testing.T) {
+	dir := scratchRepo(t)
+	t.Chdir(dir)
+	if out, err := git(dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "base"); err != nil {
+		t.Fatalf("commit: %v %s", err, out)
+	}
+	write(t, dir, "out.txt", "hand edit\n")
+	write(t, dir, "in.txt", "newer\n")
+	if out, err := git(dir, "add", "in.txt"); err != nil {
+		t.Fatalf("add: %v %s", err, out)
+	}
+	var out, errb bytes.Buffer
+	if code := run([]string{"-staged", "-fix", "-add"}, &out, &errb); code != 0 {
+		t.Fatalf("exit %d\n%s", code, out.String())
+	}
+	if strings.Contains(stagedNames(t, dir), "out.txt") || !strings.Contains(out.String(), "has unstaged edits") {
+		t.Fatalf("an output with unstaged edits was staged:\n%s", out.String())
+	}
+}
+
+func TestTriggeredFollowsInputsAndOutputs(t *testing.T) {
+	dir := scratchRepo(t)
+	t.Chdir(dir)
+	for path, want := range map[string]int{"in.txt": 0, "out.txt": 0, "README.md": 1} {
+		var out, errb bytes.Buffer
+		if code := run([]string{"-triggered", "-paths", path}, &out, &errb); code != want {
+			t.Errorf("-triggered %s exit %d, want %d", path, code, want)
+		}
+	}
+}
+
+func TestAddNeedsFix(t *testing.T) {
+	dir := scratchRepo(t)
+	t.Chdir(dir)
+	var out, errb bytes.Buffer
+	if code := run([]string{"-add", "-all"}, &out, &errb); code != 2 {
+		t.Fatalf("-add without -fix exit %d, want 2", code)
+	}
+}
+
+func TestCheckEntryRunsInCheckMode(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("REGEN_CACHE_DIR", t.TempDir())
+	write(t, dir, "scripts/regen/manifest.yaml", `entries:
+  - id: guard
+    kind: check
+    run: ["sh", "-c", "test -f ok.txt"]
+    inputs: ["in.txt"]
+    fix: create ok.txt
+`)
+	write(t, dir, "in.txt", "x\n")
+	if out, err := git(dir, "init", "-q"); err != nil {
+		t.Skipf("git init: %v %s", err, out)
+	}
+	if out, err := git(dir, "add", "."); err != nil {
+		t.Fatalf("git add: %v %s", err, out)
+	}
+	t.Chdir(dir)
+	var out, errb bytes.Buffer
+	if code := run([]string{"-check", "-all"}, &out, &errb); code != 1 || !strings.Contains(out.String(), "failed: guard fix: create ok.txt") {
+		t.Fatalf("failing guard exit %d:\n%s", code, out.String())
+	}
+	write(t, dir, "ok.txt", "")
+	out.Reset()
+	if code := run([]string{"-check", "-all"}, &out, &errb); code != 0 {
+		t.Fatalf("passing guard exit %d:\n%s", code, out.String())
+	}
+	out.Reset()
+	if code := run([]string{"-check", "-all", "-generators-only"}, &out, &errb); code != 0 || strings.Contains(out.String(), "guard") {
+		t.Fatalf("-generators-only ran a guard:\n%s", out.String())
+	}
+}

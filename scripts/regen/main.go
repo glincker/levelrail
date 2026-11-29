@@ -2,7 +2,8 @@
 // scripts/regen/manifest.yaml, selects generators from a diff, checks them
 // without writing tracked files, and regenerates only what is stale.
 //
-// Usage (repo root): go run ./scripts/regen [--plan|--check|--fix] [--all|--changed|--staged|--only a,b]
+// Usage (repo root): go run ./scripts/regen [--plan|--check|--fix [--add]] [--all|--changed|--staged|--only a,b]
+// Exit codes: 0 clean, 1 a generator is stale or failed, 2 regen itself could not run.
 package main
 
 import (
@@ -37,6 +38,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	only := fs.String("only", "", "comma separated generator ids")
 	timings := fs.Bool("timings", false, "print per-generator durations, slowest first")
 	paths := fs.String("paths", "", "comma separated paths to treat as changed, for --plan")
+	pathsFile := fs.String("paths-file", "", "file with one changed path per line, instead of git")
+	add := fs.Bool("add", false, "with --fix: git add exactly the regenerated outputs of the generators that ran")
+	genOnly := fs.Bool("generators-only", false, "skip kind: check guards, which can be slow")
+	triggered := fs.Bool("triggered", false, "run nothing, exit 0 when any generator input matched and 1 when none did")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -86,6 +91,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		switch {
 		case *paths != "":
 			paths2 = strings.Split(*paths, ",")
+		case *pathsFile != "":
+			paths2, err = readPathsFile(*pathsFile)
 		case *staged:
 			paths2, err = stagedPaths(ctx, root)
 		default:
@@ -102,6 +109,19 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		ids = sel.IDs
+	}
+	if *genOnly || *triggered {
+		ids = onlyGenerators(m, ids)
+	}
+	if *triggered {
+		if len(ids) > 0 {
+			return 0
+		}
+		return 1
+	}
+	if *add && !*fix {
+		_, _ = fmt.Fprintln(stderr, "regen: --add needs --fix")
+		return 2
 	}
 	order, err := topoOrder(ids, m.graph(files))
 	if err != nil {
@@ -124,13 +144,105 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	defer func() { _ = os.RemoveAll(binDir) }()
+	var dirty map[string]bool
+	if *add {
+		// Outputs the author already edited unstaged are never staged on their behalf.
+		d, err := gitLines(ctx, root, "diff", "--name-only")
+		if err != nil {
+			_, _ = fmt.Fprintln(stderr, "regen:", err)
+			return 2
+		}
+		dirty = toSet(d)
+	}
 	r := &Runner{root: root, m: m, files: files, set: set, binDir: binDir, out: stdout}
 	start := time.Now()
 	results := r.runAll(ctx, ids, *fix)
 	if *timings {
 		printTimings(stdout, results, r.buildTime())
 	}
-	return report(stdout, m, results, r.buildTime(), time.Since(start))
+	code := report(stdout, m, results, r.buildTime(), time.Since(start))
+	if *add {
+		if err := stageOutputs(ctx, root, m, results, dirty, stdout); err != nil {
+			_, _ = fmt.Fprintln(stderr, "regen:", err)
+			return 2
+		}
+	}
+	return code
+}
+
+func readPathsFile(p string) ([]string, error) {
+	b, err := os.ReadFile(p) //nolint:gosec // caller-chosen list file
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, l := range strings.Split(string(b), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			out = append(out, l)
+		}
+	}
+	return uniqSorted(out), nil
+}
+
+func onlyGenerators(m *Manifest, ids []string) []string {
+	var out []string
+	for _, id := range ids {
+		if e := m.byID(id); e != nil && e.Kind == kindGenerator {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+func toSet(in []string) map[string]bool {
+	out := make(map[string]bool, len(in))
+	for _, s := range in {
+		out[s] = true
+	}
+	return out
+}
+
+// stageOutputs git-adds only declared outputs of generators that rewrote files, never anything else.
+func stageOutputs(ctx context.Context, root string, m *Manifest, results []Result, dirty map[string]bool, w io.Writer) error {
+	files, err := repoFiles(ctx, root)
+	if err != nil {
+		return err
+	}
+	var add []string
+	for _, res := range results {
+		if res.Status != stFixed {
+			continue
+		}
+		for _, f := range newGlobSet(m.byID(res.ID).Outputs).filter(files) {
+			if dirty[f] {
+				_, _ = fmt.Fprintf(w, "regen: %s has unstaged edits, regenerated but not staged (git add it yourself)\n", f)
+				continue
+			}
+			add = append(add, f)
+		}
+	}
+	if len(add) == 0 {
+		return nil // an empty pathspec would match the whole tree
+	}
+	add = uniqSorted(add)
+	// Only files that really differ from the index, so the message and the index stay minimal.
+	changed, err := gitLines(ctx, root, append([]string{"diff", "--name-only", "--"}, add...)...)
+	if err != nil {
+		return err
+	}
+	fresh, err := gitLines(ctx, root, append([]string{"ls-files", "-o", "--exclude-standard", "--"}, add...)...)
+	if err != nil {
+		return err
+	}
+	add = uniqSorted(append(changed, fresh...))
+	if len(add) == 0 {
+		return nil
+	}
+	if _, err := gitLines(ctx, root, append([]string{"add", "--"}, add...)...); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintf(w, "regen: staged %d regenerated file(s): %s\n", len(add), strings.Join(add, ", "))
+	return nil
 }
 
 func printPlan(w io.Writer, m *Manifest, ids []string, sel Selection) {
@@ -176,6 +288,9 @@ func report(w io.Writer, m *Manifest, results []Result, built, total time.Durati
 			}
 		case stFailed:
 			bad++
+			if e.Kind == kindCheck {
+				_, _ = fmt.Fprintf(w, "failed: %s fix: %s\n", res.ID, e.fixCommand())
+			}
 		}
 	}
 	_, _ = fmt.Fprintf(w, "regen: %d ok, %d cached, %d fixed, %d stale, %d failed, %d unverified (build %.1fs lazily, total %.1fs)\n",

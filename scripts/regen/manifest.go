@@ -204,6 +204,16 @@ func (m *Manifest) selectFor(changed, files []string) (Selection, error) {
 			sel.Manual = append(sel.Manual, e.ID)
 		}
 	}
+	// A hand edit or a bad merge of a generated file must be caught too.
+	for _, e := range m.Entries {
+		if _, ok := sel.Reasons[e.ID]; ok || e.Kind != kindGenerator {
+			continue
+		}
+		if hit := newGlobSet(e.Outputs).filter(changed); len(hit) > 0 {
+			sel.IDs = append(sel.IDs, e.ID)
+			sel.Reasons[e.ID] = "output changed: " + hit[0]
+		}
+	}
 	edges := m.graph(files)
 	for grew := true; grew; {
 		grew = false

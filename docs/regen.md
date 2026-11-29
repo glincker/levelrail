@@ -12,7 +12,14 @@ go run ./scripts/regen --check --all          # every generator
 go run ./scripts/regen --staged --plan        # selection from the staged paths
 go run ./scripts/regen --only api-reference --check
 go run ./scripts/regen --check --all --timings  # per-generator durations, slowest first
+go run ./scripts/regen --staged --fix --add   # what pre-commit runs: regenerate and stage the outputs
+go run ./scripts/regen --check --generators-only  # skip the kind: check guards (go test, locales)
+go run ./scripts/regen --triggered --paths a,b    # exit 0 when a path matches a generator, 1 when none
 ```
+
+`scripts/regen.sh` runs the same program from a binary cached by source hash (no compile when nothing changed) and exits 70 when the tool itself does not compile. Flags take one or two dashes. Exit codes: 0 clean, 1 a generator is stale or failed, 2 regen could not run.
+
+`--check` also runs `kind: check` guards (authz matrix, locales, Python SDK tests) as plain commands and prints `failed: <id> fix: <hint>`. `--generators-only` leaves them out; hooks and CI use it because those guards have their own jobs.
 
 `--changed` is the default selection: the diff against the merge base with `origin/release/v1.5.16` (override with `--base <ref>` or `REGEN_BASE`), plus staged, unstaged and untracked paths. `--paths a,b` treats a fixed list as the changed set.
 
@@ -34,6 +41,14 @@ The cache lives in the OS user cache directory under `levelrail-regen`, never in
 Go generators are compiled lazily, one package at a time, and only when a check or fix actually has to run them. A fully cached `--check --all` builds nothing. Because the key hashes sources rather than the binary, every package a generator compiles in must be listed under `inputs`.
 
 `--fix` rewrites only the stale generators, in dependency order, and names the files it rewrote. `--check` prints `stale: <file> (<id>) fix: <command>` for each stale file; generators with a native `--check` flag report all their outputs, overlay generators report the exact files that differ.
+
+## Hooks and CI
+
+- **pre-commit** runs `scripts/regen.sh --staged --fix --add --generators-only`. Only generators whose inputs (or whose own outputs) are staged run, and `--add` stages exactly the declared outputs of the generators that rewrote something. An output that already has unstaged edits is regenerated but left for you to stage. A commit that touches no generator input exits after a manifest match, about 0.2 s. A real stale or failed generator blocks the commit. A crash of regen itself (exit 2 or 70) prints a warning and does not block. `REGEN_PRECOMMIT=off` skips the step for one commit (pre-push and CI still check). `git commit <paths>` and `git commit -a` use a temporary index, so stage regenerated files yourself in those cases.
+- **pre-push** selects the `codegen` guard in `scripts/preflight.sh` from the manifest (`regen --triggered`), so a new input glob needs no second list. The guard runs `regen --check --generators-only` over the changed paths, in the parallel group, and is never skipped for time. With `LEVELRAIL_PUSH_BACKGROUND=on` this one check still runs before the push detaches; only the test lanes detach. `LEVELRAIL_PUSH_PREFLIGHT=off` stays the emergency opt-out.
+- **CI** runs `go run ./scripts/regen -check -all -generators-only` in the Build, vet job, drafts included, with `REGEN_CACHE=off`. `scripts/code-gen-check.sh` still runs on non-draft PRs as the fallback. Proto outputs are not checked in CI: they need `protoc` and its Go plugins, which the runners do not install.
+
+Fan-in and bundle budgets stay human edits. Regen lists the files that read them (`kind: human`) under "review by hand" and never rewrites a budget.
 
 ## CLI verb list
 

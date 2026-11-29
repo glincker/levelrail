@@ -256,6 +256,14 @@ jobs:
         if: needs.plan.outputs.scope != 'none'
         run: scripts/check-fanin.sh
 
+      # Manifest-driven drift check (scripts/regen/manifest.yaml). Writes nothing
+      # tracked and caches nothing, so it is cheap enough to run on drafts too.
+      - name: Generated files drift (regen)
+        if: needs.plan.outputs.scope != 'none'
+        env:
+          REGEN_CACHE: 'off'
+        run: go run ./scripts/regen -check -all -generators-only
+
       # Generators need Go (and the runner's node); heavy, so skipped on drafts.
       - name: Generated files are current
         if: needs.plan.outputs.scope != 'none' && needs.changes.outputs.draft != 'true'

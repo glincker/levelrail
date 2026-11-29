@@ -267,3 +267,14 @@ func sortedCopy(s []string) []string {
 	sort.Strings(c)
 	return c
 }
+
+func TestOutputChangeSelectsItsGenerator(t *testing.T) {
+	f := load(t)
+	sel, err := f.m.selectFor([]string{"docs/api-reference.md"}, f.files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !contains(sel.IDs, "api-reference") {
+		t.Errorf("a hand edit of a generated file selects %v, want api-reference", sel.IDs)
+	}
+}

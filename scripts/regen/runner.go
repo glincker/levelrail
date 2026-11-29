@@ -151,6 +151,25 @@ func (r *Runner) key(ctx context.Context, e *Entry) (string, error) {
 	return cacheKey(parts...), nil
 }
 
+// runGuard runs a kind: check entry as-is. It is never cached, its inputs are only a trigger.
+func (r *Runner) runGuard(ctx context.Context, e *Entry, res Result, _ time.Time) Result {
+	if m := r.missingTool(e); m != "" {
+		res.Status, res.Detail = stUnverified, "missing "+m+", CI will verify"
+		return res
+	}
+	argv, err := r.argv(ctx, e.Run)
+	if err != nil {
+		res.Status, res.Detail = stFailed, firstLines(err.Error(), 6)
+		return res
+	}
+	if out, err := r.exec(ctx, r.root, argv); err != nil {
+		res.Status, res.Detail = stFailed, firstLines(out, 6)
+		return res
+	}
+	res.Status = stOK
+	return res
+}
+
 func (r *Runner) outputsHash(e *Entry) string {
 	h, _ := hashFiles(r.root, newGlobSet(e.Outputs).filter(r.files))
 	return h
@@ -161,6 +180,9 @@ func (r *Runner) check(ctx context.Context, e *Entry) (res Result) {
 	start := time.Now()
 	res.ID = e.ID
 	defer func() { res.Dur = time.Since(start) }()
+	if e.Kind == kindCheck && len(e.Run) > 0 && !e.Unchecked {
+		return r.runGuard(ctx, e, res, start)
+	}
 	if e.Kind == kindCheck || e.Unchecked || (len(e.Run) == 0 && len(e.CheckRun) == 0) {
 		res.Status, res.Detail = stUnverified, firstNonEmpty(e.Note, "not run by regen")
 		return res
