@@ -72,6 +72,7 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "env apply is not available on this control plane")
 		return
 	}
+	defer lockAppName(name)()
 	svc, ok := rt.loadRevealApp(w, r, name)
 	if !ok {
 		return
@@ -84,10 +85,26 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if req.ExpectedVersion != nil {
+		if cur, err := st.EnvVersion(r.Context(), name); err == nil && cur != *req.ExpectedVersion {
+			rt.writeEnvApplyError(w, name, req, &store.EnvVersionConflict{Current: cur})
+			return
+		}
+	}
+	contractDone := noEnvContractWarning
+	target, pending := projectEnvPlan(svc, req)
+	if req.DryRun {
+		if !rt.envContractDryRunGuard(w, r, svc, target, pending...) {
+			return
+		}
+	} else if contractDone, ok = rt.envContractWriteGuardService(w, r, svc, target, pending...); !ok {
+		return
+	}
 	res, err := st.ApplyEnvPlan(r.Context(), name, plan)
 	if rt.writeEnvApplyError(w, name, req, err) {
 		return
 	}
+	contractDone()
 	out := envApplyResource{App: name, DryRun: req.DryRun, Changed: res.Changed, EnvVersion: res.Version, Plan: res.Changes}
 	if out.Plan == nil {
 		out.Plan = []store.EnvPlanChange{}

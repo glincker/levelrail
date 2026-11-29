@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 
+	"github.com/glincker/levelrail/internal/envcontract"
 	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/importplan"
 	"github.com/glincker/levelrail/internal/store"
@@ -50,6 +51,7 @@ func validateBulkResources(req bulkAppsRequest) error {
 // dry run reports the refusal an apply would hit.
 func (rt *Router) bulkResources(ctx context.Context, req bulkAppsRequest, svc store.DesiredService, dry bool, actor string) (status, msg, before, after string) {
 	next := svc
+	var contractWarn []envcontract.Violation
 	next.Env = maps.Clone(svc.Env)
 	if svc.Resources != nil {
 		res := *svc.Resources
@@ -80,6 +82,11 @@ func (rt *Router) bulkResources(ctx context.Context, req bulkAppsRequest, svc st
 		if msg := rt.bulkEnvRefusal(ctx, req.EnvKey, *req.EnvValue, &svc); msg != "" {
 			return bulkStatusSkipped, msg, "", ""
 		}
+		reason, warned := rt.envContractSkipReason(ctx, &svc, bulkEnvTarget(&svc, req.EnvKey, *req.EnvValue))
+		if reason != "" {
+			return bulkStatusSkipped, reason, "", ""
+		}
+		contractWarn = warned
 		old, had := svc.Env[req.EnvKey]
 		before = "(unset)"
 		if had {
@@ -135,6 +142,7 @@ func (rt *Router) bulkResources(ctx context.Context, req bulkAppsRequest, svc st
 	}
 	rt.nudgeReconciler()
 	if req.Action == bulkActionSetEnv {
+		rt.recordEnvContractWarn(ctx, svc.Name, actor, contractWarn)
 		rt.snapshotEnvRevision(ctx, svc.Name, actor, next.Env)
 		if rt.envProtect.changes != nil {
 			if changes := diffEnvKeys(svc.Env, next.Env); len(changes) > 0 {
@@ -187,6 +195,12 @@ func formatBulkCPU(n int64) string {
 }
 
 // bulkEnvRefusal applies the shared env rules to one key set on one app, against what it holds.
+func bulkEnvTarget(svc *store.DesiredService, key, value string) *store.DesiredService {
+	t := envContractTarget(svc)
+	t.Env[key] = value
+	return t
+}
+
 func (rt *Router) bulkEnvRefusal(ctx context.Context, key, value string, svc *store.DesiredService) string {
 	return rt.envRefusal(ctx, map[string]string{key: value}, existingEnv(svc), envrules.Options{Multiline: true})
 }

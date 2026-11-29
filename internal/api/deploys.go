@@ -56,6 +56,10 @@ type deployTriggerRequest struct {
 	// releaseID is set by a rollback while bindings are authoritative, after
 	// the ownership check on ReleaseID; it is never read from the body.
 	releaseID string
+	// contractDone records a warn-mode env contract finding; it runs only once the restore really happened.
+	contractDone func()
+	// release drops the caller's app lock once the desired row is saved, before notifications.
+	release func()
 	// bindingReason overrides the history reason for a release deploy.
 	bindingReason string
 }
@@ -252,7 +256,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		return
 	}
 	var attemptID string
-	updated, err := rt.executeConfirmedDeploy(r.Context(), existing, req.Image, confirmedDeployOptions{pull: req.Pull, reason: note, rerunOf: req.RerunOf, attemptID: &attemptID})
+	updated, err := rt.executeConfirmedDeploy(r.Context(), existing, req.Image, confirmedDeployOptions{pull: req.Pull, reason: note, rerunOf: req.RerunOf, attemptID: &attemptID, release: req.release})
 	rt.attachPredeploySnapshots(r.Context(), name, snapshotIDs, attemptID)
 	if err != nil {
 		undo()
@@ -273,6 +277,9 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		return
 	}
 
+	if req.contractDone != nil {
+		req.contractDone()
+	}
 	if rollbackTo != "" {
 		rt.recordOperatorRollback(r.Context(), name)
 	}
@@ -316,8 +323,10 @@ func (rt *Router) recordOperatorRollback(ctx context.Context, name string) {
 // confirmedDeployOptions carries a manual deploy's pull and freeze
 // override choices into executeConfirmedDeploy.
 type confirmedDeployOptions struct {
-	pull   bool
-	reason string
+	// release, when set, runs once the deploy has saved, so slow follow-up work holds no app lock.
+	release func()
+	pull    bool
+	reason  string
 	// rerunOf is the validated attempt this deploy retries, empty if none.
 	rerunOf string
 	// source overrides the attempt trigger; empty keeps the image default.
@@ -351,6 +360,9 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 		if fresh, err := rt.apps.GetDesiredService(ctx, existing.Name); err == nil {
 			updated = *fresh
 		}
+	}
+	if opts.release != nil {
+		opts.release()
 	}
 	if rt.deployNotifier != nil {
 		rt.deployNotifier.Dispatch(ctx, resourceIDForApp(existing.Name), alerting.DeployOutcome{

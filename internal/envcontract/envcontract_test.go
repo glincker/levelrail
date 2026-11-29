@@ -59,3 +59,11 @@ func TestValidFormat(t *testing.T) {
 		}
 	}
 }
+
+func TestEvaluateEmptyRequiredSecretRuleStoredPlain(t *testing.T) {
+	rules := []Rule{{Key: "TOKEN", Required: true, Secret: true}}
+	got := Evaluate(rules, Env{"TOKEN": PlainEntry("")})
+	if len(got) != 1 || got[0].Kind != KindEmpty {
+		t.Fatalf("got %+v, want one empty violation", got)
+	}
+}

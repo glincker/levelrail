@@ -91,6 +91,11 @@ func Evaluate(rules []Rule, env Env) []Violation {
 			}
 			continue
 		}
+		// Empty is checked first so a plain secret-rule key cannot be blanked without a violation.
+		if r.Required && !e.opaque && strings.TrimSpace(e.value) == "" {
+			out = append(out, Violation{Key: r.Key, Kind: KindEmpty, Reason: "required key has an empty value"})
+			continue
+		}
 		if r.Secret && !e.secret {
 			out = append(out, Violation{Key: r.Key, Kind: KindNotSecretButSensitive, Reason: "declared secret but stored as plain env"})
 			continue

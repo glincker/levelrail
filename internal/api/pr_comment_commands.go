@@ -404,6 +404,8 @@ func (rt *Router) prCommandRollback(ctx context.Context, name string, ev webhook
 	if pr.BaseRef != gitSourceBranch(gs) {
 		return fmt.Sprintf(prNotRun+"this pull request targets %s, not the deployed branch.", codeSpan(pr.BaseRef))
 	}
+	unlock := lockAppName(name)
+	defer unlock()
 	existing, err := rt.apps.GetDesiredService(ctx, name)
 	if err != nil {
 		return prNotRun + "the app could not be loaded."
@@ -429,6 +431,7 @@ func (rt *Router) prCommandRollback(ctx context.Context, name string, ev webhook
 	}
 	note := fmt.Sprintf("RollbackTo: %s. PR comment by %s on #%d", target.ID, ev.Commenter, ev.Number)
 	if isStaticAttempt(*target) {
+		unlock()
 		status, msg, cdnWarning := rt.rollbackStatic(ctx, *target)
 		if status != 0 {
 			return "Rollback failed: " + codeSpan(msg) + "."
@@ -448,10 +451,15 @@ func (rt *Router) prCommandRollback(ctx context.Context, name string, ev webhook
 	if deploy.LocalOnlyRef(pin, ref) {
 		restored.PullPolicy = ""
 	}
-	if _, err := rt.executeConfirmedDeploy(ctx, restored, ref, confirmedDeployOptions{source: store.DeployAttemptSourcePRComment, reason: note}); err != nil {
+	refusal, contractDone := rt.envContractRefusal(ctx, existing, &restored)
+	if refusal != "" {
+		return prNotRun + "the env contract blocks this rollback: " + refusal + "."
+	}
+	if _, err := rt.executeConfirmedDeploy(ctx, restored, ref, confirmedDeployOptions{source: store.DeployAttemptSourcePRComment, reason: note, release: unlock}); err != nil {
 		rt.logger.Error("api: pr comment rollback failed", slog.String("error", err.Error()), slog.String("app_name", name))
 		return "Rollback failed. See the deploy history in the dashboard."
 	}
+	contractDone()
 	return "Rolled back to deploy " + codeSpan(target.ID) + "."
 }
 

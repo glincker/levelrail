@@ -121,6 +121,21 @@ func (rt *Router) handleDeleteAppConnection(w http.ResponseWriter, r *http.Reque
 	name := r.PathValue("name")
 	envVar := r.PathValue("env_var")
 
+	defer lockAppName(name)()
+	svc, err := rt.apps.GetDesiredService(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		writeError(w, http.StatusNotFound, "app not found")
+		return
+	} else if err != nil {
+		rt.internalError(w, "api: delete app connection: load app failed", err, slog.String("name", name))
+		return
+	}
+	target := envContractTarget(svc)
+	delete(target.DatabaseEnv, envVar)
+	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, target)
+	if !ok {
+		return
+	}
 	if err := rt.apps.SetServiceDatabaseEnvVar(r.Context(), name, envVar, nil); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
@@ -129,6 +144,7 @@ func (rt *Router) handleDeleteAppConnection(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	contractDone()
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
 }

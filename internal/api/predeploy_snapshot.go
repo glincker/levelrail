@@ -486,6 +486,11 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, "a deploy for this app is already running")
 		return
 	}
+	// Refuse before any data is restored; the detached redeploy checks again under the app lock.
+	preview := deploy.RestoreSnapshot(*existing, target.Snapshot)
+	if !rt.envContractDryRunGuard(w, r, existing, &preview) {
+		return
+	}
 
 	type job struct {
 		snap    store.PredeploySnapshot
@@ -569,6 +574,8 @@ func (rt *Router) finishRollbackWithData(app string, target store.DeployAttempt,
 	if swaps == nil {
 		return
 	}
+	unlock := lockAppName(app)
+	defer unlock()
 	current, err := rt.apps.GetDesiredService(ctx, app)
 	if err != nil {
 		rt.logger.Error("api: rollback with data: reload app failed", slog.String("app", app), slog.String("error", err.Error()))
@@ -578,10 +585,16 @@ func (rt *Router) finishRollbackWithData(app string, target store.DeployAttempt,
 	if deploy.LocalOnlyRef(pin, ref) {
 		restored.PullPolicy = ""
 	}
-	if _, err := rt.executeConfirmedDeploy(ctx, restored, ref, confirmedDeployOptions{reason: "RollbackTo: " + target.ID + " with data"}); err != nil {
+	refusal, contractDone := rt.envContractRefusal(ctx, current, &restored)
+	if refusal != "" {
+		rt.logger.Error("api: rollback with data: refused by the env contract", slog.String("app", app), slog.String("reason", refusal))
+		return
+	}
+	if _, err := rt.executeConfirmedDeploy(ctx, restored, ref, confirmedDeployOptions{reason: "RollbackTo: " + target.ID + " with data", release: unlock}); err != nil {
 		rt.logger.Error("api: rollback with data: redeploy failed", slog.String("app", app), slog.String("error", err.Error()))
 		return
 	}
+	contractDone()
 	rt.recordOperatorRollback(ctx, app)
 }
 
