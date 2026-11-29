@@ -38,6 +38,39 @@ type SpreadDeps struct {
 	Track   func(node string) error
 	Untrack func(node string)
 	Begin   func(planNodes []string)
+	// KnownNode reports whether a node still has a row; stale nodes without one are skipped. Nil means all do.
+	KnownNode func(node string) bool
+	// NextRetry is the wait until the earliest cleanup row is due again, 0 when none waits.
+	NextRetry func() time.Duration
+	// Hooks keeps the owed post-deploy hook flag across the per-pass controller rebuild. Nil keeps it on the wrapper.
+	Hooks *SpreadHookState
+}
+
+// SpreadHookState holds, per service, a post-deploy hook that deployed but still waits for a commit.
+type SpreadHookState struct {
+	mu   sync.Mutex
+	owed map[string]bool
+}
+
+// NewSpreadHookState returns an empty state to share between passes.
+func NewSpreadHookState() *SpreadHookState { return &SpreadHookState{owed: map[string]bool{}} }
+
+func (h *SpreadHookState) get(name string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.owed[name]
+}
+
+func (h *SpreadHookState) set(name string, v bool) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	prev := h.owed[name]
+	if v {
+		h.owed[name] = true
+	} else {
+		delete(h.owed, name)
+	}
+	return prev
 }
 
 // spreadFinisher is the optional second step of a sub: it runs once the plan is committed.
@@ -109,10 +142,10 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 
 	plan := s.plan(ctx, svc)
 	groups := groupByNode(plan)
-	stale := staleNodes(svc, plan)
+	stale := s.known(staleNodes(svc, plan))
 	if s.deps.Pending != nil {
 		for _, node := range s.deps.Pending() {
-			if !slices.Contains(plan, node) && !slices.Contains(stale, node) {
+			if !slices.Contains(plan, node) && !slices.Contains(stale, node) && s.knownNode(node) {
 				stale = append(stale, node)
 			}
 		}
@@ -168,13 +201,12 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	if !isReady(agg) {
 		return agg, errors.Join(errs...)
 	}
-	owed := s.setHookOwed(false)
 
 	// New nodes are proven, so ingress may now route to them and the old ones can drain.
 	if want := committedNodes(svc, plan); !slices.Equal(want, svc.ReplicaNodes) && s.deps.Commit != nil {
 		// The placement stops naming the dropped nodes at the commit, so their rows must exist first.
 		if s.deps.Track != nil {
-			for _, node := range staleNodes(svc, plan) {
+			for _, node := range s.known(staleNodes(svc, plan)) {
 				if terr := s.deps.Track(node); terr != nil {
 					return notReady("SpreadTrackFailed", terr), fmt.Errorf("application/%s: store spread cleanup node: %w", s.name, terr)
 				}
@@ -184,6 +216,8 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 			return notReady("SpreadCommitFailed", cerr), fmt.Errorf("application/%s: commit replica nodes: %w", s.name, cerr)
 		}
 	}
+	// Read only after the commit: a failed commit above must keep the hook owed for the next pass.
+	owed := s.setHookOwed(false)
 	for _, sub := range subs {
 		if d, ok := sub.(hookDeferrer); ok && owed {
 			d.OweHook()
@@ -209,6 +243,11 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 			errs = append(errs, fmt.Errorf("record deploy metric: %w", rerr))
 		}
 	}
+	if s.deps.NextRetry != nil {
+		if wait := s.deps.NextRetry(); wait > 0 && (agg.RequeueAfter == 0 || wait < agg.RequeueAfter) {
+			agg.RequeueAfter = wait
+		}
+	}
 	return agg, errors.Join(errs...)
 }
 
@@ -232,11 +271,23 @@ func (s *SpreadController) Teardown(ctx context.Context) error {
 
 // setHookOwed stores v and returns the previous value.
 func (s *SpreadController) setHookOwed(v bool) bool {
+	if s.deps.Hooks != nil {
+		return s.deps.Hooks.set(s.name, v)
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	prev := s.hookOwed
 	s.hookOwed = v
 	return prev
+}
+
+func (s *SpreadController) knownNode(node string) bool {
+	return s.deps.KnownNode == nil || s.deps.KnownNode(node)
+}
+
+// known drops nodes whose row is gone: nothing can be built or cleaned there.
+func (s *SpreadController) known(nodes []string) []string {
+	return slices.DeleteFunc(nodes, func(n string) bool { return !s.knownNode(n) })
 }
 
 func (s *SpreadController) remember(groups []spreadGroup, stale []string) {
@@ -304,10 +355,11 @@ func keptIndexes(committed []string, g spreadGroup) []int {
 	return out
 }
 
-// staleNodes lists nodes that held replicas before and have none in the new plan.
+// staleNodes lists nodes the committed placement used that have none in the new plan. A home node
+// the placement already left is not listed: its cleanup row waits out the retry window.
 func staleNodes(svc *store.DesiredService, plan []string) []string {
 	var out []string
-	for _, node := range append([]string{svc.NodeID}, svc.ReplicaNodes...) {
+	for _, node := range committedPlacement(svc, max(len(plan), len(svc.ReplicaNodes))) {
 		if !slices.Contains(plan, node) && !slices.Contains(out, node) {
 			out = append(out, node)
 		}

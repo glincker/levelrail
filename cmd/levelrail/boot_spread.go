@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"slices"
 	"sync"
@@ -120,16 +121,11 @@ func (c *spreadCleanup) recordAttempt(ctx context.Context, svc, node string) {
 	c.rows[k] = row
 }
 
-// remove forgets a node; it skips the write when the pass never saw a row for it.
+// remove forgets a node. It always deletes: an overlapping pass or a failed load can leave rows the snapshot never saw.
 func (c *spreadCleanup) remove(ctx context.Context, svc, node string) {
 	c.mu.Lock()
-	k := spreadRowKey(svc, node)
-	_, known := c.rows[k]
-	delete(c.rows, k)
+	delete(c.rows, spreadRowKey(svc, node))
 	c.mu.Unlock()
-	if !known {
-		return
-	}
 	if err := c.db.DeleteSpreadCleanupNode(ctx, svc, node); err != nil {
 		c.warn("spread: cleanup row not removed", err, svc, node)
 	}
@@ -143,6 +139,26 @@ func (c *spreadCleanup) list(svc string) []string {
 // pending returns the nodes whose last cleanup attempt, or first add when none ran, is older than the retry wait.
 func (c *spreadCleanup) pending(svc string) []string {
 	return c.nodes(svc, c.retry)
+}
+
+// nextDue is the wait until the earliest row still inside the retry window is due, 0 when none waits.
+func (c *spreadCleanup) nextDue(svc string) time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var best time.Duration
+	for _, r := range c.rows {
+		if r.ServiceName != svc {
+			continue
+		}
+		last := r.AttemptedAt
+		if last.IsZero() {
+			last = r.AddedAt
+		}
+		if wait := time.Until(last.Add(c.retry)); wait > 0 && (best == 0 || wait < best) {
+			best = wait
+		}
+	}
+	return best
 }
 
 func (c *spreadCleanup) nodes(svc string, minAge time.Duration) []string {
@@ -264,7 +280,16 @@ func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.Desire
 		Commit: func(ctx context.Context, name string, nodes []string) error {
 			return deps.db.UpdateServiceReplicaNodes(ctx, name, nodes)
 		},
-		Pending: func() []string { return cleanup.pending(svc.Name) },
+		Pending:   func() []string { return cleanup.pending(svc.Name) },
+		NextRetry: func() time.Duration { return cleanup.nextDue(svc.Name) },
+		Hooks:     spreadHookState(),
+		KnownNode: func(node string) bool {
+			if node == "" {
+				return true
+			}
+			_, err := deps.db.GetNode(ctx, node)
+			return !errors.Is(err, store.ErrNodeNotFound)
+		},
 		Track:   func(node string) error { return cleanup.track(ctx, svc.Name, node) },
 		Untrack: func(node string) { cleanup.remove(ctx, svc.Name, node) },
 		Begin: func(planNodes []string) {
@@ -317,6 +342,9 @@ func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.Desire
 func spreadPrefetch(deps dynamicSourceDeps, svc store.DesiredService, targets map[string]*prefetchNode, homeRT docker.Runtime, homeID string) {
 	all := replicaTargets(svc)
 	if len(svc.ReplicaNodes) != len(all) {
+		if homeRT == nil {
+			return
+		}
 		n := targets[homeID]
 		if n == nil {
 			n = &prefetchNode{rt: homeRT}

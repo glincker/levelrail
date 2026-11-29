@@ -198,7 +198,9 @@ func (c *Controller) expirePending(ctx context.Context, node *store.Node) (recon
 	if len(services) > 0 || len(databases) > 0 {
 		return reconcile.Result{}, false, nil
 	}
-	if err := cleaner.DeleteNode(ctx, node.ID); err != nil {
+	if err := cleaner.DeleteNode(ctx, node.ID); errors.Is(err, store.ErrNodeHostsReplicas) {
+		return reconcile.Result{}, false, nil
+	} else if err != nil {
 		return unknownResult("ExpireFailed", err.Error()), true, fmt.Errorf("node-health/%s: expire never-connected node: %w", c.nodeID, err)
 	}
 	return unknownResult("NeverConnectedExpired", "node never connected and was removed so its name can be reused"), true, nil
