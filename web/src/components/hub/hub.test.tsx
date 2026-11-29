@@ -119,7 +119,7 @@ describe('hub', () => {
     const toggles = screen.getAllByRole('button', { name: /Jobs \(2\)/ })
     expect(toggles).toHaveLength(1)
     expect(screen.queryByTestId('hub-job')).toBeNull()
-    fireEvent.click(toggles[0])
+    fireEvent.click(toggles[0] as HTMLElement)
     expect(screen.getAllByTestId('hub-job')).toHaveLength(2)
     // The run is still running: retry is refused with the run view's reason.
     expect(
