@@ -99,6 +99,11 @@ func (rt *Router) envContractRules(ctx context.Context, app string) ([]envcontra
 // envContractNow evaluates every rule against the env as stored, for a deploy that changes
 // no env: unlike envContractCheck it also reports keys that were already broken.
 func (rt *Router) envContractNow(ctx context.Context, svc *store.DesiredService) (string, []envcontract.Violation, error) {
+	return rt.envContractNowWith(ctx, svc, nil)
+}
+
+// envContractNowWith counts the secret names in pending as present, for a deploy that stores them first.
+func (rt *Router) envContractNowWith(ctx context.Context, svc *store.DesiredService, pending []string) (string, []envcontract.Violation, error) {
 	mode := rt.envContractMode(ctx)
 	if mode != envcontract.ModeWarn && mode != envcontract.ModeBlock {
 		return mode, nil, nil
@@ -107,7 +112,7 @@ func (rt *Router) envContractNow(ctx context.Context, svc *store.DesiredService)
 	if err != nil || len(rules) == 0 {
 		return mode, nil, err
 	}
-	env, err := rt.envContractEnv(ctx, svc)
+	env, err := rt.envContractEnvWith(ctx, svc, pending)
 	if err != nil {
 		return mode, nil, err
 	}
@@ -116,17 +121,22 @@ func (rt *Router) envContractNow(ctx context.Context, svc *store.DesiredService)
 
 // envContractDeployGuard is the pre-deploy gate for operator deploys. Automatic rollbacks and
 // reconciler redeploys never call it. record is false when the build pipeline records the warn itself.
-func (rt *Router) envContractDeployGuard(w http.ResponseWriter, r *http.Request, svc *store.DesiredService, record bool) (func(), bool) {
-	mode, v, err := rt.envContractNow(r.Context(), svc)
+func (rt *Router) envContractDeployGuard(w http.ResponseWriter, r *http.Request, svc *store.DesiredService, record bool, pending ...string) (func(), bool) {
+	mode, v, err := rt.envContractNowWith(r.Context(), svc, pending)
 	return rt.envContractRespond(w, r, false, record, svc.Name, mode, v, err)
 }
 
 // envContractDeployGuardAll gates a deploy that touches several apps: the first app that blocks
 // answers 409, and in warn mode one header lists the keys of every app.
 func (rt *Router) envContractDeployGuardAll(w http.ResponseWriter, r *http.Request, svcs []store.DesiredService) (func(), bool) {
+	return rt.envContractDeployGuardAllWith(w, r, svcs, nil)
+}
+
+// envContractDeployGuardAllWith also counts, per app name, the secret names the request stores before it deploys.
+func (rt *Router) envContractDeployGuardAllWith(w http.ResponseWriter, r *http.Request, svcs []store.DesiredService, pendingBy map[string][]string) (func(), bool) {
 	dones := make([]func(), 0, len(svcs))
 	for i := range svcs {
-		done, ok := rt.envContractDeployGuard(w, r, &svcs[i], true)
+		done, ok := rt.envContractDeployGuard(w, r, &svcs[i], true, pendingBy[svcs[i].Name]...)
 		if !ok {
 			return nil, false
 		}
@@ -152,6 +162,21 @@ func (rt *Router) envContractDeployRefusal(ctx context.Context, svc *store.Desir
 		return "the env contract blocks this deploy: required env keys are missing or empty", nil
 	}
 	return "", func() { rt.recordEnvContractWarn(ctx, svc.Name, actor, v) }
+}
+
+// envContractBuildRefusal gates a build with no response to write (git webhook, push, replays).
+// Only block mode returns an error, carrying key names under the prefix the failure classifier
+// keys on. Warn mode returns nil: the pipeline hook records the warn, so recording here would double it.
+func (rt *Router) envContractBuildRefusal(ctx context.Context, svc *store.DesiredService, actor string) error {
+	mode, v, err := rt.envContractNow(ctx, svc)
+	switch {
+	case err != nil && mode == envcontract.ModeBlock:
+		return &envcontract.LookupError{}
+	case err != nil || len(v) == 0 || mode != envcontract.ModeBlock:
+		return nil
+	}
+	rt.recordEnvContractEvent(ctx, svc.Name, actor, "Env contract blocked a build", v)
+	return &envcontract.BlockedError{Violations: v}
 }
 
 // envContractSkipReason is the no-response variant: a non-empty reason means block mode refuses
@@ -182,6 +207,10 @@ func (rt *Router) envContractRefusal(ctx context.Context, current, target *store
 }
 
 func (rt *Router) recordEnvContractWarn(ctx context.Context, app, actor string, v []envcontract.Violation) {
+	rt.recordEnvContractEvent(ctx, app, actor, "Env contract not met by an env change", v)
+}
+
+func (rt *Router) recordEnvContractEvent(ctx context.Context, app, actor, title string, v []envcontract.Violation) {
 	s := rt.appEvents()
 	if s == nil || len(v) == 0 {
 		return
@@ -191,7 +220,7 @@ func (rt *Router) recordEnvContractWarn(ctx context.Context, app, actor string, 
 		keys = append(keys, x.Key)
 	}
 	e := store.AppEvent{AppName: app, Actor: actor, Kind: store.AppEventEnvContract, Keys: keys,
-		Title: "Env contract not met by an env change", Detail: envcontract.Describe(v)}
+		Title: title, Detail: envcontract.Describe(v)}
 	if err := s.AddAppEvent(ctx, e); err != nil {
 		rt.logger.Error("api: record app event failed", slog.String("error", err.Error()), slog.String("name", app), slog.String("kind", e.Kind))
 	}
