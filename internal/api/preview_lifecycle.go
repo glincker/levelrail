@@ -158,30 +158,34 @@ func applyPreviewPolicy(svc *spec.Service, vars previewEnvVars, attachmentVar st
 // domain it is one label (<app>-pr-<n>.<base>) so the base domain's wildcard
 // record covers it; otherwise it falls back to pr-<n>.<app>.<primary domain>.
 func (rt *Router) previewHost(ctx context.Context, appName string, prNumber int) string {
-	return rt.previewHostFor(ctx, appName, prNumber, "")
+	h, _ := rt.previewHostFor(ctx, appName, prNumber, "")
+	return h
 }
 
 // previewHostFor honours the app's host template when one is saved and its
 // domain is still one of the app's own; any mismatch falls back to the default host.
-func (rt *Router) previewHostFor(ctx context.Context, appName string, prNumber int, branch string) string {
+// An error means the preview domain is on but no free name could be assigned: the preview fails.
+func (rt *Router) previewHostFor(ctx context.Context, appName string, prNumber int, branch string) (string, error) {
 	if h := rt.templatedPreviewHost(ctx, appName, prNumber, branch); h != "" {
-		return h
+		return h, nil
 	}
-	if h, ok := rt.previewDomainHost(ctx, appName, prNumber, branch); ok {
-		return h
+	if h, ok, err := rt.previewDomainHost(ctx, appName, prNumber, branch); err != nil {
+		return "", err
+	} else if ok {
+		return h, nil
 	}
 	if base := rt.appsBaseDomain(ctx); base != "" {
-		return appBaseHost(previewAppName(appName, prNumber), base)
+		return appBaseHost(previewAppName(appName, prNumber), base), nil
 	}
 	settings, err := rt.ingressSettings.GetIngressSettings(ctx)
 	if err != nil {
 		rt.logger.Error("api: preview domain: load ingress settings failed", slog.String("error", err.Error()))
-		return ""
+		return "", nil
 	}
 	if settings.PrimaryDomain == "" {
-		return ""
+		return "", nil
 	}
-	return fmt.Sprintf("pr-%d.%s.%s", prNumber, ingress.SanitizeDNSLabel(appName), settings.PrimaryDomain)
+	return fmt.Sprintf("pr-%d.%s.%s", prNumber, ingress.SanitizeDNSLabel(appName), settings.PrimaryDomain), nil
 }
 
 // previewDNS writes the record for a preview host when automatic DNS applies:
@@ -193,8 +197,11 @@ func (rt *Router) previewDNS(ctx context.Context, previewName, host string) doma
 	}
 	policy := rt.effectiveAutomation(ctx, nil, nil)
 	base := rt.appsBaseDomain(ctx)
+	// Skip only when the wildcard record is confirmed present, otherwise the preview would not resolve.
 	if pd := rt.previewDomainSetting(ctx); pd != "" && pd != base && oneLabelUnder(host, pd) {
-		return domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "covered by the wildcard record for the preview domain"}
+		if _, ok := rt.previewWildcardRecord(ctx, pd); ok {
+			return domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "covered by the wildcard record for the preview domain"}
+		}
 	}
 	oneLabelUnderBase := base != "" && strings.HasSuffix(host, "."+base) && strings.Count(host, ".") == strings.Count(base, ".")+1
 	if oneLabelUnderBase && policy.WildcardForBaseDomain {

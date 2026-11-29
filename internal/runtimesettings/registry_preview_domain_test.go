@@ -1,6 +1,9 @@
 package runtimesettings
 
-import "testing"
+import (
+	"context"
+	"testing"
+)
 
 func TestPreviewDomainSettingsDefaultsOff(t *testing.T) {
 	want := map[string]string{
@@ -53,5 +56,14 @@ func TestPreviewDomainReservedAndTimeout(t *testing.T) {
 	}
 	if err := previewResolverTimeoutCheck("3s"); err != nil {
 		t.Error(err)
+	}
+}
+
+// Operators write the reserved labels with commas, the same form the update channels use.
+func TestPreviewDomainReservedCommaEnvSeed(t *testing.T) {
+	svc := New(newFakeStore(), envOf(map[string]string{"APP_PREVIEWS_DOMAIN_RESERVED_LABELS": "www,docs,shop"}))
+	got := svc.List(context.Background(), KeyPreviewsDomainReserved)
+	if len(got) != 3 || got[0] != "www" || got[1] != "docs" || got[2] != "shop" {
+		t.Fatalf("reserved labels = %v, want [www docs shop]", got)
 	}
 }

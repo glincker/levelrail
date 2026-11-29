@@ -62,18 +62,20 @@ func branchSlug(appName, branch string) string {
 
 // branchDeployHost is the stable hostname for a branch: one label under the
 // apps base domain so its wildcard record covers it, else br-<slug>.<app>.<primary>.
-func (rt *Router) branchDeployHost(ctx context.Context, appName, slug string) string {
-	if h, ok := rt.branchDomainHost(ctx, appName, slug, branchdeploy.AppName(appName, slug)); ok {
-		return h
+func (rt *Router) branchDeployHost(ctx context.Context, appName, slug string) (string, error) {
+	if h, ok, err := rt.branchDomainHost(ctx, appName, slug, branchdeploy.AppName(appName, slug)); err != nil {
+		return "", err
+	} else if ok {
+		return h, nil
 	}
 	if base := rt.appsBaseDomain(ctx); base != "" {
-		return appBaseHost(branchdeploy.AppName(appName, slug), base)
+		return appBaseHost(branchdeploy.AppName(appName, slug), base), nil
 	}
 	settings, err := rt.ingressSettings.GetIngressSettings(ctx)
 	if err != nil || settings.PrimaryDomain == "" {
-		return ""
+		return "", nil
 	}
-	return fmt.Sprintf("br-%s.%s.%s", slug, ingress.SanitizeDNSLabel(appName), settings.PrimaryDomain)
+	return fmt.Sprintf("br-%s.%s.%s", slug, ingress.SanitizeDNSLabel(appName), settings.PrimaryDomain), nil
 }
 
 func branchDeployScope(slug string) string { return forgeEnvPreview + ":branch:" + slug }
@@ -220,17 +222,28 @@ func (rt *Router) failBranchDeploy(ctx context.Context, row *store.BranchDeploy,
 // reusing the preview deploy path so env, policy and exposure rules match.
 func (rt *Router) deployBranch(ctx context.Context, appName string, gs store.GitSource, branch string, ev webhook.PushEvent) (int, string) {
 	slug := branchSlug(appName, branch)
-	wantDomain := rt.branchDeployHost(ctx, appName, slug)
+	wantDomain, hostErr := rt.branchDeployHost(ctx, appName, slug)
 	dep := rt.beginForgeDeployment(ctx, appName, gs, ev.After, forgeEnvPreview, branchDeployScope(slug), rt.previewURLFor(ctx, wantDomain))
-	status, message := rt.deployBranchInner(ctx, appName, gs, branch, slug, wantDomain, ev)
+	status, message := rt.deployBranchInner(ctx, appName, gs, branch, slug, previewHostChoice{Host: wantDomain, Err: hostErr}, ev)
 	dep.finish(ctx, deploymentStateFor(status, message), strings.TrimSpace(message))
 	return status, message
 }
 
-func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs store.GitSource, branch, slug, wantDomain string, ev webhook.PushEvent) (int, string) {
+func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs store.GitSource, branch, slug string, choice previewHostChoice, ev webhook.PushEvent) (int, string) {
 	row, status, message := rt.beginBranchDeploy(ctx, appName, branch, slug, ev)
 	if row == nil {
 		return status, message
+	}
+	if choice.Err != nil {
+		rt.failBranchDeploy(ctx, row, "no preview host could be assigned: "+choice.Err.Error())
+		return http.StatusInternalServerError, "deploy failed\n"
+	}
+	wantDomain := choice.Host
+	// A saved host outside the current preview domain is replaced, so its records go first.
+	if rt.previewDomainSetting(ctx) != "" && row.Domain != "" && row.Domain != wantDomain {
+		if left := rt.removePreviewDNS(ctx, store.PreviewEnvironment{AppName: row.AppName, PreviewAppID: row.DeployAppID, Domain: row.Domain}); len(left) > 0 {
+			rt.logger.Warn("api: branch deploy: old host records left behind", slog.String("domain", row.Domain))
+		}
 	}
 	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, appName)
 	if err != nil {
@@ -252,10 +265,19 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 		domainConflict bool
 		deployErr      error
 	)
-	if len(gs.Services) > 0 {
-		usedDomain, domainConflict, deployErr = rt.deployPreviewMulti(ctx, appName, row.DeployAppID, gs, sourceDir, ev.After, wantDomain, vars)
-	} else {
-		usedDomain, domainConflict, deployErr = rt.deployPreviewSingle(ctx, appName, row.DeployAppID, gs, sourceDir, ev.After, wantDomain, vars)
+	runDeploy := func(domain string) (string, bool, error) {
+		if len(gs.Services) > 0 {
+			return rt.deployPreviewMulti(ctx, appName, row.DeployAppID, gs, sourceDir, ev.After, domain, vars)
+		}
+		return rt.deployPreviewSingle(ctx, appName, row.DeployAppID, gs, sourceDir, ev.After, domain, vars)
+	}
+	usedDomain, domainConflict, deployErr = runDeploy(wantDomain)
+	// A concurrent deploy can win the same label: pick again once, the winner now owns it.
+	if deployErr == nil && domainConflict && rt.previewDomainSetting(ctx) != "" {
+		if h, herr := rt.branchDeployHost(ctx, appName, slug); herr == nil && h != "" && h != wantDomain {
+			wantDomain = h
+			usedDomain, domainConflict, deployErr = runDeploy(wantDomain)
+		}
 	}
 	if deployErr != nil {
 		rt.logger.Error("api: branch deploy: deploy failed", slog.String("error", deployErr.Error()), slog.String("app_name", appName), slog.String("branch", branch))

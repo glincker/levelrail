@@ -169,3 +169,37 @@ func TestPreviewNameHost(t *testing.T) {
 		t.Fatalf("empty domain gave %q", got)
 	}
 }
+
+func TestPreviewNameBranchCannotEqualPRLabel(t *testing.T) {
+	got := Label(Input{App: "web", Number: 5, Branch: "pr-12", Style: StyleBranch})
+	if got == Label(Input{App: "web", Number: 12, Style: StylePR}) {
+		t.Fatalf("branch label %q equals the label of pull request 12", got)
+	}
+	if got := Label(Input{App: "web", Branch: "feat/x", Style: StyleBranchDeploy}); got != "web-br-feat-x" {
+		t.Fatalf("branch deploy label %q lost the -br- infix", got)
+	}
+}
+
+func TestPreviewNameReservedSuffixAndNumberedChecked(t *testing.T) {
+	p := Policy{Reserved: []string{"web-pr-1", "web-pr-1-preview", "web-pr-1-2"}, MaxAttempts: 3}
+	got, err := Assign(Input{App: "web", Number: 1, Style: StylePR}, p, func(string) bool { return false })
+	if err != nil || got != "web-pr-1-preview-preview" {
+		t.Fatalf("got %q err %v, want the suffix applied twice", got, err)
+	}
+	p = Policy{Reserved: []string{"web-pr-1-2"}, MaxAttempts: 3}
+	got, err = Assign(Input{App: "web", Number: 1, Style: StylePR}, p, func(l string) bool { return l == "web-pr-1" })
+	if err != nil || got != "web-pr-1-3" {
+		t.Fatalf("got %q err %v, want the reserved numbered variant skipped", got, err)
+	}
+}
+
+func TestPreviewNameTrimKeepsPRNumberApart(t *testing.T) {
+	base := strings.Repeat("a", 52) + "-pr-12"
+	p := Policy{MaxAttempts: 3}
+	got, err := Assign(Input{App: strings.Repeat("a", 60), Number: 12, Style: StylePR}, p, func(l string) bool {
+		return l == Label(Input{App: strings.Repeat("a", 60), Number: 12, Style: StylePR})
+	})
+	if err != nil || len(got) > MaxLabelLen || strings.HasSuffix(got, "-pr-1") {
+		t.Fatalf("got %q err %v (base %q)", got, err, base)
+	}
+}

@@ -6,8 +6,10 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/libdns/libdns"
 )
 
 func previewDomainFixture(t *testing.T) *lifecycleFixture {
@@ -50,7 +52,7 @@ func TestPreviewDomainOffKeepsHosts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f := previewDomainFixture(t)
 			setIngressDomains(t, f, tc.base, tc.primary)
-			if got := f.rt.previewHostFor(context.Background(), "web", 7, "feat/x"); got != tc.want {
+			if got, _ := f.rt.previewHostFor(context.Background(), "web", 7, "feat/x"); got != tc.want {
 				t.Fatalf("host = %q, want %q", got, tc.want)
 			}
 		})
@@ -71,7 +73,7 @@ func TestPreviewDomainHostOrder(t *testing.T) {
 			setIngressDomains(t, f, tc.base, tc.primary)
 			setPreviewSetting(t, f, runtimesettings.KeyPreviewsDomain, `"preview.example.com"`)
 			setPreviewSetting(t, f, runtimesettings.KeyPreviewsDomainNameStyle, `"`+tc.style+`"`)
-			if got := f.rt.previewHostFor(context.Background(), "web", 7, "feat/x"); got != tc.want {
+			if got, _ := f.rt.previewHostFor(context.Background(), "web", 7, "feat/x"); got != tc.want {
 				t.Fatalf("host = %q, want %q", got, tc.want)
 			}
 		})
@@ -82,9 +84,9 @@ func TestPreviewDomainLabelLimit(t *testing.T) {
 	f := previewDomainFixture(t)
 	setPreviewSetting(t, f, runtimesettings.KeyPreviewsDomain, `"preview.example.com"`)
 	long := "a-very-long-application-name-that-goes-on-and-on-and-on-and-on"
-	h := f.rt.previewHostFor(context.Background(), long, 123, "")
+	h, _ := f.rt.previewHostFor(context.Background(), long, 123, "")
 	label := strings.TrimSuffix(h, ".preview.example.com")
-	if len(label) > 63 || !strings.HasSuffix(label, "-pr-123") && !strings.Contains(label, "-pr-123") {
+	if len(label) > 63 || !strings.HasSuffix(label, "-pr-123") {
 		t.Fatalf("label %q (%d) breaks the 63 character rule or lost the PR number", label, len(label))
 	}
 }
@@ -94,6 +96,7 @@ func TestPreviewNameStableAcrossPushes(t *testing.T) {
 	f := previewDomainFixture(t)
 	ctx := context.Background()
 	setPreviewSetting(t, f, runtimesettings.KeyPreviewsDomain, `"preview.example.com"`)
+	seedPreviewWildcard(f)
 
 	if rec := f.send("opened", 42, "sha1"); rec.Code != http.StatusOK {
 		t.Fatalf("open: %d %s", rec.Code, rec.Body.String())
@@ -103,7 +106,7 @@ func TestPreviewNameStableAcrossPushes(t *testing.T) {
 	if err != nil || p.Domain != host {
 		t.Fatalf("preview = %+v err %v, want domain %q", p, err, host)
 	}
-	if len(f.dns.recs) != 0 {
+	if hasRecord(f.dns.recs, "web-pr-42.preview") {
 		t.Errorf("per-preview DNS records written under the wildcard: %v", f.dns.recs)
 	}
 
@@ -129,7 +132,7 @@ func TestPreviewDomainNeverShadowsExistingHost(t *testing.T) {
 	f := previewDomainFixture(t)
 	setPreviewSetting(t, f, runtimesettings.KeyPreviewsDomain, `"preview.example.com"`)
 	setPreviewSetting(t, f, runtimesettings.KeyPreviewsDomainReserved, `["web-pr-9"]`)
-	got := f.rt.previewHostFor(context.Background(), "web", 9, "")
+	got, _ := f.rt.previewHostFor(context.Background(), "web", 9, "")
 	if got != "web-pr-9-preview.preview.example.com" {
 		t.Fatalf("reserved label host = %q", got)
 	}
@@ -163,11 +166,26 @@ func TestPreviewDNSSkippedUnderBaseWildcard(t *testing.T) {
 	}
 }
 
+func seedPreviewWildcard(f *lifecycleFixture) {
+	f.dns.recs = append(f.dns.recs, libdns.RR{Name: "*.preview", Type: "A", Data: "203.0.113.5", TTL: time.Minute})
+}
+
 func TestPreviewDomainDNSSkippedUnderPreviewDomain(t *testing.T) {
 	f := previewDomainFixture(t)
 	setPreviewSetting(t, f, runtimesettings.KeyPreviewsDomain, `"preview.example.com"`)
+	seedPreviewWildcard(f)
 	res := f.rt.previewDNS(context.Background(), "web-pr-5", "web-pr-5.preview.example.com")
-	if res.DNS != dnsResultSkipped || len(f.dns.recs) != 0 {
-		t.Fatalf("res = %+v records = %v, want skipped", res, f.dns.recs)
+	if res.DNS != dnsResultSkipped || len(f.dns.recs) != 1 {
+		t.Fatalf("res = %+v records = %v, want skipped with only the wildcard", res, f.dns.recs)
+	}
+}
+
+// Without a confirmed wildcard record nothing covers the host, so the per-preview record is still written.
+func TestPreviewDomainDNSWrittenWhenWildcardMissing(t *testing.T) {
+	f := previewDomainFixture(t)
+	setPreviewSetting(t, f, runtimesettings.KeyPreviewsDomain, `"preview.example.com"`)
+	res := f.rt.previewDNS(context.Background(), "web-pr-5", "web-pr-5.preview.example.com")
+	if res.DNS == dnsResultSkipped || !hasRecord(f.dns.recs, "web-pr-5.preview") {
+		t.Fatalf("res = %+v records = %v, want a per-preview record", res, f.dns.recs)
 	}
 }

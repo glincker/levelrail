@@ -71,7 +71,7 @@ func init() {
 	})
 	Register(Definition{
 		Key: KeyPreviewsDomainReserved, Category: CategoryNetworking, Kind: KindStringList, Default: "www:api:mail:admin:dashboard:app:status",
-		Env: "APP_PREVIEWS_DOMAIN_RESERVED_LABELS", Apply: ApplyLive, CheckItem: previewReservedItemCheck,
+		Env: "APP_PREVIEWS_DOMAIN_RESERVED_LABELS", Apply: ApplyLive, CheckItem: previewReservedItemCheck, EnvConvert: commaToColonList,
 		Title:       "Reserved preview labels",
 		Description: "Names a preview may never take under the preview domain. A hit gets a -preview suffix. The dashboard host label is always reserved too.",
 	})

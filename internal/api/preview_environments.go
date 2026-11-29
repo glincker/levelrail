@@ -134,16 +134,17 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 // fork gate.
 func (rt *Router) deployPreviewEnvironment(ctx context.Context, appName string, gs store.GitSource, ev webhook.PullRequestEvent, approved bool) (int, string) {
 	envURL := ""
-	if d := rt.previewDomainForBranch(ctx, appName, ev.Number, ev.HeadRef); d != "" {
+	d, hostErr := rt.previewDomainForBranch(ctx, appName, ev.Number, ev.HeadRef)
+	if d != "" {
 		envURL = rt.publicHTTPSURL(ctx, d)
 	}
 	dep := rt.beginForgeDeployment(ctx, appName, gs, ev.HeadSHA, forgeEnvPreview, previewScope(ev.Number), envURL)
-	status, message := rt.deployPreviewEnvironmentInner(ctx, appName, gs, ev, approved)
+	status, message := rt.deployPreviewEnvironmentInner(ctx, appName, gs, ev, approved, previewHostChoice{Host: d, Err: hostErr})
 	dep.finish(ctx, deploymentStateFor(status, message), strings.TrimSpace(message))
 	return status, message
 }
 
-func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName string, gs store.GitSource, ev webhook.PullRequestEvent, approved bool) (int, string) {
+func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName string, gs store.GitSource, ev webhook.PullRequestEvent, approved bool, choice previewHostChoice) (int, string) {
 	previewName := previewAppName(appName, ev.Number)
 	started := time.Now()
 
@@ -153,6 +154,17 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	preview, done, status, message := rt.beginPreview(ctx, appName, gs, ev, approved)
 	if done {
 		return status, message
+	}
+
+	if choice.Err != nil {
+		rt.finishPreviewFailed(ctx, gs, preview, "no preview host could be assigned: "+choice.Err.Error())
+		return http.StatusInternalServerError, "deploy failed\n"
+	}
+	// A saved host outside the current preview domain is replaced, so its records go first.
+	if pd := rt.previewDomainSetting(ctx); pd != "" && preview.Domain != "" && preview.Domain != choice.Host {
+		if left := rt.removePreviewDNS(ctx, *preview); len(left) > 0 {
+			rt.logger.Warn("api: preview domain: old host records left behind", slog.String("domain", preview.Domain))
+		}
 	}
 
 	rt.notifyPreviewPending(ctx, appName, gs, ev.HeadSHA)
@@ -173,7 +185,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	}
 	defer cleanup()
 
-	wantDomain := rt.previewDomainForBranch(ctx, appName, ev.Number, ev.HeadRef)
+	wantDomain := choice.Host
 	policy := rt.previewSettings(ctx, appName)
 	if forkSecretsApproved(ctx) {
 		policy.AllowForkSecrets = true
@@ -186,13 +198,23 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		deployErr      error
 	)
 	static := isStaticPreviewSource(gs)
-	switch {
-	case len(gs.Services) > 0:
-		usedDomain, domainConflict, deployErr = rt.deployPreviewMulti(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, wantDomain, vars)
-	case static:
-		usedDomain, domainConflict, deployErr = rt.deployPreviewStatic(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, wantDomain, policy)
-	default:
-		usedDomain, domainConflict, deployErr = rt.deployPreviewSingle(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, wantDomain, vars)
+	runDeploy := func(domain string) (string, bool, error) {
+		switch {
+		case len(gs.Services) > 0:
+			return rt.deployPreviewMulti(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, domain, vars)
+		case static:
+			return rt.deployPreviewStatic(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, domain, policy)
+		default:
+			return rt.deployPreviewSingle(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, domain, vars)
+		}
+	}
+	usedDomain, domainConflict, deployErr = runDeploy(wantDomain)
+	// A concurrent open for another PR can win the same label: pick again once, the winner now owns it.
+	if deployErr == nil && domainConflict && rt.previewDomainSetting(ctx) != "" {
+		if h, herr := rt.previewHostFor(ctx, appName, ev.Number, ev.HeadRef); herr == nil && h != "" && h != wantDomain {
+			wantDomain = h
+			usedDomain, domainConflict, deployErr = runDeploy(wantDomain)
+		}
 	}
 	if deployErr != nil {
 		rt.logger.Error("api: pull request webhook: deploy failed", slog.String("error", deployErr.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
@@ -544,7 +566,7 @@ func (rt *Router) previewDomain(ctx context.Context, appName string, prNumber in
 	return rt.previewHost(ctx, appName, prNumber)
 }
 
-func (rt *Router) previewDomainForBranch(ctx context.Context, appName string, prNumber int, branch string) string {
+func (rt *Router) previewDomainForBranch(ctx context.Context, appName string, prNumber int, branch string) (string, error) {
 	return rt.previewHostFor(ctx, appName, prNumber, branch)
 }
 

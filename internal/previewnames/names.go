@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base32"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -20,6 +21,8 @@ const (
 	StylePR       Style = "pr"
 	StyleBranch   Style = "branch"
 	StyleReadable Style = "readable"
+	// StyleBranchDeploy is for branch deploys only and keeps the -br- infix of the deploy app name.
+	StyleBranchDeploy Style = "branch-deploy"
 )
 
 // Input describes one preview.
@@ -70,6 +73,8 @@ func Slug(s string) string {
 	return b.String()
 }
 
+var prLike = regexp.MustCompile(`^pr-[0-9]+$`)
+
 var hashEnc = base32.NewEncoding("abcdefghijklmnopqrstuvwxyz234567").WithPadding(base32.NoPadding)
 
 func shortHash(s string) string {
@@ -102,8 +107,16 @@ func Label(in Input) string {
 	}
 	prSuffix := "-pr-" + strconv.Itoa(in.Number)
 	switch in.Style {
+	case StyleBranchDeploy:
+		if b := Slug(in.Branch); b != "" {
+			return fit(app, "-br-"+b)
+		}
 	case StyleBranch:
 		if b := Slug(in.Branch); b != "" {
+			// A branch named pr-<n> must never equal the label of pull request n.
+			if prLike.MatchString(b) {
+				b += "-b"
+			}
 			return fit(app, "-"+b)
 		}
 	case StyleReadable:
@@ -119,30 +132,43 @@ func readableSuffix(app string, n int) string {
 	return "-" + adj + "-" + noun
 }
 
-func (p Policy) avoidReserved(label string) string {
+func (p Policy) isReserved(label string) bool {
 	l := strings.ToLower(label)
-	hit := l == strings.ToLower(p.DashboardLabel) && l != ""
+	if l == "" {
+		return false
+	}
+	if l == strings.ToLower(p.DashboardLabel) {
+		return true
+	}
 	for _, r := range p.Reserved {
 		if l == strings.ToLower(strings.TrimSpace(r)) {
-			hit = true
+			return true
 		}
 	}
-	if !hit {
-		return l
-	}
-	return trimTo(l, len("-preview")) + "-preview"
+	return false
 }
 
-// trimTo cuts s so that room more characters still fit in a label.
+// avoidReserved suffixes a reserved label with -preview, repeating when the result is reserved too.
+func (p Policy) avoidReserved(label string) string {
+	l := strings.ToLower(label)
+	for i := 0; i < 3 && p.isReserved(l); i++ {
+		l = trimTo(l, len("-preview")) + "-preview"
+	}
+	return l
+}
+
+// trimTo cuts s so that room more characters still fit in a label. A cut label ends in a hash of the
+// whole name, so the cut never leaves a tail that reads like another pull request number.
 func trimTo(s string, room int) string {
 	if len(s)+room <= MaxLabelLen {
 		return s
 	}
-	return strings.TrimRight(s[:MaxLabelLen-room], "-")
+	keep := MaxLabelLen - room - 5
+	return strings.TrimRight(s[:keep], "-") + "-" + shortHash(s)
 }
 
 // Assign picks a free label: the base label, then -2, -3 and so on, up to MaxAttempts numbered tries.
-// taken reports labels already owned by an app, a preview or a provider record.
+// taken reports labels already owned by an app or a preview. Provider zone records are not checked here.
 func Assign(in Input, p Policy, taken func(label string) bool) (string, error) {
 	base := p.avoidReserved(Label(in))
 	if !taken(base) {
@@ -151,7 +177,7 @@ func Assign(in Input, p Policy, taken func(label string) bool) (string, error) {
 	for n := 2; n <= p.MaxAttempts+1; n++ {
 		suffix := "-" + strconv.Itoa(n)
 		cand := trimTo(base, len(suffix)) + suffix
-		if !taken(cand) {
+		if !p.isReserved(cand) && !taken(cand) {
 			return cand, nil
 		}
 	}
