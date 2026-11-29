@@ -186,6 +186,7 @@ func TestWebhookRegisterAgainRefusesAnUnreachableURL(t *testing.T) {
 	}
 }
 
+//nolint:unparam // name is kept for other apps
 func getGitSourceResource(t *testing.T, rt *Router, cookie *http.Cookie, name string) gitSourceResource {
 	t.Helper()
 	rec := httptest.NewRecorder()

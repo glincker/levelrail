@@ -26,7 +26,7 @@ func cacheDir() (string, error) {
 		}
 		d = filepath.Join(base, "levelrail-regen")
 	}
-	return d, os.MkdirAll(d, 0o700)
+	return d, os.MkdirAll(d, 0o700) //nolint:gosec // developer tool cache dir
 }
 
 func hashFile(path string) (string, error) {

@@ -26,6 +26,8 @@ var envRouteCoverage = map[string]string{ //nolint:gosec // handler names, not c
 	"handleSetOrganizationEnvSecret": "validated: checkSharedSecretEnv",
 	"handleRestoreEnvRevision":       "validated: envrules.Validate in env_revision_restore.go",
 	"handleSetAppPreviewEnvExclude":  "exempt: excludes an existing key, writes no key",
+	"handlePutEnvContract":           "exempt: declares required key names and rules, stores no env value",
+	"handleCheckEnvContract":         "exempt: read-only comparison, writes nothing",
 	"handlePutEnvSettings":           "exempt: settings flags, no keys",
 	"handleConvertEnvToSecret":       "exempt: moves an existing key, name already stored",
 	"handleFixEnv":                   "exempt: edits existing keys through the guarded store",
