@@ -444,6 +444,7 @@
   "noStages": {
     "prebuilt": "Sin etapas de build: este despliegue usó una imagen ya construida.",
     "label": "Fases de este despliegue",
+    "pullWarning": "Falló la resolución del digest, desplegado con la imagen sin resolver",
     "step": {
       "build": "Compilar",
       "publish": "Publicar",
@@ -459,7 +460,8 @@
       "done": "Hecho",
       "failed": "Fallido",
       "skipped": "Omitido",
-      "unknown": "En espera"
+      "unknown": "En espera",
+      "warning": "Advertencia"
     }
   }
 }

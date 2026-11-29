@@ -444,6 +444,7 @@
   "noStages": {
     "prebuilt": "No build stages: this deploy used a prebuilt image.",
     "label": "Phases of this deploy",
+    "pullWarning": "Digest resolve failed, deployed with the unresolved image",
     "step": {
       "build": "Build",
       "publish": "Publish",
@@ -459,7 +460,8 @@
       "done": "Done",
       "failed": "Failed",
       "skipped": "Skipped",
-      "unknown": "Waiting"
+      "unknown": "Waiting",
+      "warning": "Warning"
     }
   }
 }
