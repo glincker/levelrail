@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"time"
 
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/placement"
@@ -15,12 +16,50 @@ import (
 // KeyPlacementReplicaSpread turns on spreading one app's replicas over nodes.
 const KeyPlacementReplicaSpread = "placement.replica_spread"
 
+// Keys for the persisted cleanup list of nodes a spread app may still run on.
+const (
+	KeyPlacementReplicaSpreadCleanupRetry  = "placement.replica_spread_cleanup_retry"
+	KeyPlacementReplicaSpreadCleanupMaxAge = "placement.replica_spread_cleanup_max_age"
+)
+
+const (
+	spreadCleanupRetryDefault  = 30 * time.Second
+	spreadCleanupRetryFloor    = time.Second
+	spreadCleanupRetryCeiling  = time.Hour
+	spreadCleanupMaxAgeDefault = 168 * time.Hour
+	spreadCleanupMaxAgeFloor   = time.Hour
+	spreadCleanupMaxAgeCeiling = 90 * 24 * time.Hour
+)
+
+func spreadDurationCheck(floor, ceiling time.Duration) func(string) error {
+	return func(canonical string) error {
+		if d, err := time.ParseDuration(canonical); err != nil || d < floor || d > ceiling {
+			return fmt.Errorf("value must be between %s and %s", floor, ceiling)
+		}
+		return nil
+	}
+}
+
 func init() {
 	runtimesettings.Register(runtimesettings.Definition{
 		Key: KeyPlacementReplicaSpread, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindBool,
 		Default: "false", Env: "APP_PLACEMENT_REPLICA_SPREAD", Apply: runtimesettings.ApplyLive,
 		Title:       "Spread replicas over nodes",
 		Description: "Place each replica of a stateless app with more than one replica on a different eligible node, honoring taints, affinity and platform. Apps with volumes, local-only grants or a loopback bind address stay on one node. Experimental, off by default, stateless apps only; read on every reconcile pass. The cleanup list for a lost node is kept in memory, so a control plane restart while a node is down can leave a replica running on that node until it returns and the app is redeployed.",
+	})
+	runtimesettings.Register(runtimesettings.Definition{
+		Key: KeyPlacementReplicaSpreadCleanupRetry, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindDuration,
+		Default: spreadCleanupRetryDefault.String(), Env: "APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_RETRY", Apply: runtimesettings.ApplyLive,
+		CheckValue:  spreadDurationCheck(spreadCleanupRetryFloor, spreadCleanupRetryCeiling),
+		Title:       "Spread cleanup retry",
+		Description: "Shortest wait before the cleanup of an unreachable node holding a spread replica is retried, so a down node is not dialed on every pass. Between 1s and 1h.",
+	})
+	runtimesettings.Register(runtimesettings.Definition{
+		Key: KeyPlacementReplicaSpreadCleanupMaxAge, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindDuration,
+		Default: spreadCleanupMaxAgeDefault.String(), Env: "APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_MAX_AGE", Apply: runtimesettings.ApplyLive,
+		CheckValue:  spreadDurationCheck(spreadCleanupMaxAgeFloor, spreadCleanupMaxAgeCeiling),
+		Title:       "Spread cleanup max age",
+		Description: "Age after which a cleanup row for a node that never returned is dropped and an event is raised instead. Removing a node also clears its rows. Between 1h and 2160h.",
 	})
 }
 
