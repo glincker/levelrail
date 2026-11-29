@@ -38,9 +38,7 @@ type PreviewDomainDisable struct {
 
 // PreviewDomainStatus calls GET /api/v1/settings/previews/domain/status.
 func (c *Client) PreviewDomainStatus(ctx context.Context) (PreviewDomainStatus, error) {
-	var out PreviewDomainStatus
-	err := c.do(ctx, http.MethodGet, "/api/v1/settings/previews/domain/status", nil, &out)
-	return out, err
+	return getJSON[PreviewDomainStatus](ctx, c, "/api/v1/settings/previews/domain/status")
 }
 
 // SetupPreviewDomain calls POST /api/v1/settings/previews/domain/setup.
