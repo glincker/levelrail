@@ -62,7 +62,7 @@ export function StatusStrip({
   apps,
   trailing,
 }: {
-  apps: number
+  apps?: number
   trailing?: ReactNode
 }) {
   const { t } = useTranslation('dashboard')
@@ -89,7 +89,7 @@ export function StatusStrip({
   const Icon = tone === 'success' ? CircleCheckGlassIcon : CircleAlertGlassIcon
   const label =
     level === 'ok'
-      ? t('strip.ok', { count: apps })
+      ? t('strip.ok', { count: apps ?? 0 })
       : causes < count
         ? t('strip.causes', { count, causes })
         : t('strip.issues', { count })
@@ -108,7 +108,7 @@ export function StatusStrip({
         >
           {nodesDown ? (
             <OfflineNodes nodes={offlineNodes} />
-          ) : isLoading ? (
+          ) : isLoading || (apps === undefined && level === 'ok') ? (
             <SkeletonLine width={220} className="h-5" />
           ) : (
             <span
