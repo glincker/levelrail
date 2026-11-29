@@ -195,6 +195,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_DNS_RATE_LIMIT_BURST` | [`dns.rate_limit_burst`](/runtime-settings#networking) | `400` |
 | `LEVELRAIL_DNS_RATE_LIMIT_QPS` | [`dns.rate_limit_qps`](/runtime-settings#networking) | `200` |
 | `APP_DNS_VERIFY_PROVIDER_ON_SAVE` | [`dns.verify_provider_on_save`](/runtime-settings#networking) | `true` |
+| `APP_DOMAINCONNECT_DISCOVERY_TIMEOUT` | [`domainconnect.discovery_timeout`](/runtime-settings#networking) | `4s` |
+| `APP_DOMAINCONNECT_ENABLED` | [`domainconnect.enabled`](/runtime-settings#networking) | `false` |
+| `APP_DOMAINCONNECT_FLOW_TTL` | [`domainconnect.flow_ttl`](/runtime-settings#networking) | `15m` |
+| `APP_DOMAINCONNECT_MAX_RESPONSE_BYTES` | [`domainconnect.max_response_bytes`](/runtime-settings#networking) | `65536` |
+| `APP_DOMAINCONNECT_PROVIDER_ID` | [`domainconnect.provider_id`](/runtime-settings#networking) | empty |
+| `APP_DOMAINCONNECT_SETTINGS_CACHE_TTL` | [`domainconnect.settings_cache_ttl`](/runtime-settings#networking) | `1h` |
+| `APP_DOMAINCONNECT_SIGNER_URL` | [`domainconnect.signer_url`](/runtime-settings#networking) | empty |
+| `APP_DOMAINCONNECT_START_RATE_PER_HOUR` | [`domainconnect.start_rate_per_hour`](/runtime-settings#networking) | `20` |
 | `APP_AUTH_GATE_TIMEOUT` | [`domains.auth_gate_timeout`](/runtime-settings#networking) | `5s` |
 | `APP_DOMAINS_BATCH_MAX_ITEMS` | [`domains.batch_max_items`](/runtime-settings#networking) | `50` |
 | `APP_DOMAINS_CANONICAL` | [`domains.canonical`](/runtime-settings#networking) | `apex` |

@@ -419,6 +419,14 @@ dns.rate_limit_qps
 dns.verify_provider_on_save
 doctor.reachability_dialback_allow_private
 doctor.reachability_dialback_url
+domainconnect.discovery_timeout
+domainconnect.enabled
+domainconnect.flow_ttl
+domainconnect.max_response_bytes
+domainconnect.provider_id
+domainconnect.settings_cache_ttl
+domainconnect.signer_url
+domainconnect.start_rate_per_hour
 domains.auth_gate_timeout
 domains.batch_max_items
 domains.canonical
