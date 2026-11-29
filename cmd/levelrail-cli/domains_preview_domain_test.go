@@ -118,3 +118,38 @@ func TestPreviewDomainClearDryRunAndConfirm(t *testing.T) {
 		t.Fatalf("confirm: exit %d deletes=%d out=%q", code, deletes, out)
 	}
 }
+
+func TestPreviewDomainCheckExitCodes(t *testing.T) {
+	cases := []struct {
+		name     string
+		res      apiclient.PreviewDomainCheck
+		wantCode int
+		wantOut  string
+	}{
+		{"all ok", apiclient.PreviewDomainCheck{Domain: "p.example.com", OK: true, Steps: []apiclient.PreviewDomainCheckStep{{ID: "token", Status: "ok", Reason: "the token is valid and active"}}}, exitOK, "ok       token"},
+		{"failed step", apiclient.PreviewDomainCheck{Domain: "p.example.com", Steps: []apiclient.PreviewDomainCheckStep{
+			{ID: "dns_edit", Status: "failed", Reason: "missing", NextAction: "edit the token"},
+			{ID: "zone", Status: "skipped", Reason: "earlier step failed"},
+		}}, exitCheckFailed, "next: edit the token"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPost || r.URL.Path != "/api/v1/settings/previews/domain/check" {
+					t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
+				}
+				writePD(w, 200, tc.res)
+			}
+			code, out, _ := runPreviewDomainCLI(t, h, "check", "p.example.com")
+			if code != tc.wantCode || !strings.Contains(out, tc.wantOut) {
+				t.Fatalf("exit %d out=%q", code, out)
+			}
+		})
+	}
+	code, out, _ := runPreviewDomainCLI(t, func(w http.ResponseWriter, _ *http.Request) {
+		writePD(w, 200, apiclient.PreviewDomainCheck{OK: true, Steps: []apiclient.PreviewDomainCheckStep{}})
+	}, "check", "p.example.com", "--json")
+	if code != exitOK || !strings.Contains(out, `"ok": true`) && !strings.Contains(out, `"ok":true`) {
+		t.Fatalf("json exit %d out=%q", code, out)
+	}
+}

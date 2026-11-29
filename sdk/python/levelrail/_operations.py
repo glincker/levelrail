@@ -1731,6 +1731,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handlePreviewCleanup": Operation("POST", "/api/v1/cleanup/{id}/preview", True, False),
     "handlePreviewCompose": Operation("POST", "/api/v1/compose/preview", True, False),
     "handlePreviewDatabaseRules": Operation("POST", "/api/v1/databases/{name}/network/rules/preview", True, False),
+    "handlePreviewDomainCheck": Operation("POST", "/api/v1/settings/previews/domain/check", True, False),
     "handlePreviewDomainDisable": Operation("DELETE", "/api/v1/settings/previews/domain", False, False),
     "handlePreviewDomainPolicies": Operation("POST", "/api/v1/apps/{name}/domains/{domain}/policies/preview", True, False),
     "handlePreviewDomainSetup": Operation("POST", "/api/v1/settings/previews/domain/setup", True, False),

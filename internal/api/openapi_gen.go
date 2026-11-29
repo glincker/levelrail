@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2470 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2471 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -746,6 +746,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/settings/observability", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetObservabilitySettings", Description: "Observability settings: the external Grafana/dashboard link, same precedent as email settings just above. GET is AbilityRead; PUT is AbilityRoot, matching every other instance-level config row."},
 	{Method: "PUT", Path: "/api/v1/settings/observability", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateObservabilitySettings", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/settings/previews/domain", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePreviewDomainDisable", Description: ""},
+	{Method: "POST", Path: "/api/v1/settings/previews/domain/check", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePreviewDomainCheck", Description: ""},
 	{Method: "POST", Path: "/api/v1/settings/previews/domain/setup", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePreviewDomainSetup", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/previews/domain/status", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePreviewDomainStatus", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/proxy-integration", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateProxyIntegrationSettings", Description: ""},

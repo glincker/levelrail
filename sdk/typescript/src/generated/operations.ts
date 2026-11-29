@@ -2088,6 +2088,7 @@ export const operations = {
   handleGetObservabilitySettings: ["GET","/api/v1/settings/observability",0,0],
   handleUpdateObservabilitySettings: ["PUT","/api/v1/settings/observability",1,0],
   handlePreviewDomainDisable: ["DELETE","/api/v1/settings/previews/domain",0,0],
+  handlePreviewDomainCheck: ["POST","/api/v1/settings/previews/domain/check",1,0],
   handlePreviewDomainSetup: ["POST","/api/v1/settings/previews/domain/setup",1,0],
   handlePreviewDomainStatus: ["GET","/api/v1/settings/previews/domain/status",0,0],
   handleUpdateProxyIntegrationSettings: ["PUT","/api/v1/settings/proxy-integration",1,0],

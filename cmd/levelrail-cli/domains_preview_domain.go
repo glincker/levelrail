@@ -18,6 +18,10 @@ func previewDomainUsage(prog string) string {
   %[1]s domains preview-domain status [--json]
   %[1]s domains preview-domain set <domain> [--confirm] [--replace] [--json]
   %[1]s domains preview-domain clear [--confirm] [--json]
+  %[1]s domains preview-domain check <domain> [--json]
+
+check proves the connected DNS credential works for the domain (a temporary TXT probe is written
+and removed) and exits non-zero when a step failed.
 
 One wildcard domain for every preview. set and clear only preview unless --confirm is given;
 clear removes only the record Levelrail created. Other previews.domain* options:
@@ -40,6 +44,8 @@ func runDomainsPreviewDomain(prog string, args []string, stdout, stderr io.Write
 		return runPreviewDomainSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clear":
 		return runPreviewDomainClear(prog, args[1:], stdout, stderr, lookupEnv)
+	case "check":
+		return runPreviewDomainCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown domains preview-domain subcommand %q\n\n", prog, args[0])
 	_, _ = fmt.Fprint(stderr, previewDomainUsage(prog))
@@ -165,4 +171,37 @@ func runPreviewDomainClear(prog string, args []string, stdout, stderr io.Writer,
 			_, _ = fmt.Fprintf(stdout, "%s %s: %s\n", r.Domain, r.DNS, r.Message)
 		}
 	})
+}
+
+func runPreviewDomainCheck(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c, code, ok := parseDBAccess(prog, "domains preview-domain check", "domains preview-domain check <domain>", args, 1, "a domain", stdout, stderr, lookupEnv, nil)
+	if !ok {
+		return code
+	}
+	res, err := c.client.CheckPreviewDomain(context.Background(), c.rest[0])
+	if err != nil {
+		return c.fail(fmt.Errorf("preview domain check: %w", err))
+	}
+	if code := c.result(res, func() { printPreviewDomainCheck(stdout, res) }); code != exitOK {
+		return code
+	}
+	if !res.OK {
+		return exitCheckFailed
+	}
+	return exitOK
+}
+
+func printPreviewDomainCheck(out io.Writer, res apiclient.PreviewDomainCheck) {
+	for _, s := range res.Steps {
+		_, _ = fmt.Fprintf(out, "%-8s %-10s %s\n", s.Status, s.ID, s.Reason)
+		if s.NextAction != "" {
+			_, _ = fmt.Fprintf(out, "%-8s %-10s next: %s\n", "", "", s.NextAction)
+		}
+	}
+	if len(res.ZonesSeen) > 0 {
+		_, _ = fmt.Fprintf(out, "zones the token sees: %s\n", strings.Join(res.ZonesSeen, ", "))
+	}
+	for _, w := range res.Warnings {
+		_, _ = fmt.Fprintf(out, "warning: %s\n", w)
+	}
 }

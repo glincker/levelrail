@@ -57,3 +57,30 @@ func (c *Client) DisablePreviewDomain(ctx context.Context) (PreviewDomainDisable
 	err := c.do(ctx, http.MethodDelete, "/api/v1/settings/previews/domain", nil, &out)
 	return out, err
 }
+
+// PreviewDomainCheckStep is one step of the credential check.
+type PreviewDomainCheckStep struct {
+	ID         string `json:"id"`
+	Status     string `json:"status"`
+	Reason     string `json:"reason"`
+	NextAction string `json:"next_action,omitempty"`
+}
+
+// PreviewDomainCheck is the response of the check call.
+type PreviewDomainCheck struct {
+	Domain        string                   `json:"domain"`
+	Provider      string                   `json:"provider,omitempty"`
+	Zone          string                   `json:"zone,omitempty"`
+	OK            bool                     `json:"ok"`
+	Steps         []PreviewDomainCheckStep `json:"steps"`
+	ZonesSeen     []string                 `json:"zones_seen,omitempty"`
+	Warnings      []string                 `json:"warnings,omitempty"`
+	LeftoverProbe string                   `json:"leftover_probe,omitempty"`
+}
+
+// CheckPreviewDomain calls POST /api/v1/settings/previews/domain/check.
+func (c *Client) CheckPreviewDomain(ctx context.Context, domain string) (PreviewDomainCheck, error) {
+	var out PreviewDomainCheck
+	err := c.do(ctx, http.MethodPost, "/api/v1/settings/previews/domain/check", map[string]any{"domain": domain}, &out)
+	return out, err
+}

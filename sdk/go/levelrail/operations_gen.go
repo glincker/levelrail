@@ -1723,6 +1723,7 @@ var Operations = map[string]Operation{
 	"handlePreviewCleanup":                     {Method: "POST", Path: "/api/v1/cleanup/{id}/preview", HasBody: true, Stream: false},
 	"handlePreviewCompose":                     {Method: "POST", Path: "/api/v1/compose/preview", HasBody: true, Stream: false},
 	"handlePreviewDatabaseRules":               {Method: "POST", Path: "/api/v1/databases/{name}/network/rules/preview", HasBody: true, Stream: false},
+	"handlePreviewDomainCheck":                 {Method: "POST", Path: "/api/v1/settings/previews/domain/check", HasBody: true, Stream: false},
 	"handlePreviewDomainDisable":               {Method: "DELETE", Path: "/api/v1/settings/previews/domain", HasBody: false, Stream: false},
 	"handlePreviewDomainPolicies":              {Method: "POST", Path: "/api/v1/apps/{name}/domains/{domain}/policies/preview", HasBody: true, Stream: false},
 	"handlePreviewDomainSetup":                 {Method: "POST", Path: "/api/v1/settings/previews/domain/setup", HasBody: true, Stream: false},
