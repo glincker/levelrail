@@ -1,0 +1,12 @@
+api_version: 1
+id: lang-de
+kind: language
+version: 1.0.0-sample
+min_levelrail: 1.5.15
+publisher: levelrail
+entry:
+  locale: de
+  dir: ltr
+files:
+  - { path: firstRun.json, sha256: "c4dc02dbccbbe65b03700367b60b422a51d5c88c16860b4c42683b9359b6308c", size: 193 }
+  - { path: newAppNoGit.json, sha256: "853e6bc8f48a0b7c6f82c659ef6da5238d438d83dea8178709b219c8cbce24cd", size: 320 }
