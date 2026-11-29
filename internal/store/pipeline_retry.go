@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+
+	"github.com/glincker/levelrail/internal/secretmask"
 )
 
 // ErrPipelineRunActive means a run cannot be reopened because it is still queued or running.
@@ -22,7 +24,7 @@ func (db *DB) ReopenPipelineRun(ctx context.Context, runID string, jobIDs []stri
 	res, err := tx.ExecContext(ctx, `
 		UPDATE pipeline_runs SET status = 'running', reason = ?, finished_at = NULL, cancel_requested = 0
 		WHERE id = ? AND status IN ('succeeded', 'failed', 'cancelled')
-	`, reason, runID)
+	`, secretmask.Mask(reason), runID)
 	if err != nil {
 		return fmt.Errorf("store: reopen pipeline run %q: %w", runID, err)
 	}

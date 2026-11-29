@@ -26,7 +26,6 @@ log_archive.go 2
 master_key_rotation.go 1
 middleware.go 1
 node_metrics.go 1
-node_provision.go 1
 oauth.go 1
 package_registries.go 2
 preview_environments_sweep.go 1
