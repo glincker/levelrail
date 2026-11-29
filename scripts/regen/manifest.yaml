@@ -1,0 +1,285 @@
+# Every generator, guard and hand-edited artifact. Edges between generators
+# are derived: an output of A matching an input of B makes B run after A.
+# run: argv; "go:<pkg>" is built once per invocation. check_run: native
+# check that writes nothing. overlay_run: replaces run inside the scratch tree.
+# needs: tools on PATH, or "path:<file>" that must exist.
+entries:
+  - id: api-reference
+    kind: generator
+    run: ["go:./scripts/gen-api-reference"]
+    check_run: ["go:./scripts/gen-api-reference", "--check"]
+    inputs: ["internal/api/routes*.go", "brand.yaml", "scripts/gen-api-reference/**"]
+    outputs: ["docs/api-reference.md", "internal/api/openapi_gen.go", "docs/public/openapi.json"]
+    deterministic: content
+
+  - id: go-sdk
+    kind: generator
+    run: ["go:./scripts/gen-go-sdk"]
+    check_run: ["go:./scripts/gen-go-sdk", "--check"]
+    inputs: ["docs/public/openapi.json", "scripts/gen-go-sdk/**"]
+    outputs: ["sdk/go/levelrail/operations_gen.go"]
+    deterministic: content
+
+  - id: python-sdk
+    kind: generator
+    run: ["go:./scripts/gen-python-sdk"]
+    check_run: ["go:./scripts/gen-python-sdk", "--check"]
+    inputs: ["docs/public/openapi.json", "scripts/gen-python-sdk/**"]
+    outputs: ["sdk/python/levelrail/_operations.py"]
+    deterministic: content
+
+  - id: ts-sdk
+    kind: generator
+    run: ["node", "scripts/gen-ts-sdk.mjs"]
+    check_run: ["node", "scripts/gen-ts-sdk.mjs", "--check"]
+    needs: [node]
+    inputs: ["docs/public/openapi.json", "sdk/typescript/README.tpl.md", "scripts/gen-ts-sdk.mjs"]
+    outputs: ["sdk/typescript/README.md", "sdk/typescript/src/generated/*.ts"]
+    deterministic: content
+    note: no automatic owner before this manifest
+
+  - id: runtime-settings-docs
+    kind: generator
+    run: ["go:./scripts/gen-runtime-settings-docs"]
+    inputs: ["internal/runtimesettings/*.go", "scripts/gen-runtime-settings-docs/**"]
+    outputs: ["docs/runtime-settings.md", "docs/environment-variables.md"]
+    deterministic: content
+
+  - id: runtime-keys
+    kind: generator
+    run: ["go", "test", "./internal/runtimesettings", "-run", "KeysFile", "-update"]
+    check_run: ["go", "test", "./internal/runtimesettings", "-run", "KeysFile"]
+    inputs: ["internal/runtimesettings/*.go"]
+    outputs: ["internal/runtimesettings/keys.txt"]
+    deterministic: content
+    note: merge=union in .gitattributes
+
+  - id: mcp-tool-surface
+    kind: generator
+    run: ["go", "test", "./internal/mcptools", "-run", "TestToolSurfaceDoc", "-update-surface"]
+    check_run: ["go", "test", "./internal/mcptools", "-run", "TestToolSurfaceDoc"]
+    inputs: ["internal/mcptools/*.go"]
+    outputs: ["docs/mcp-tool-surface.md"]
+    deterministic: content
+
+  - id: field-docs
+    kind: generator
+    run: ["go:./scripts/gen-field-docs"]
+    inputs: ["internal/fielddesc/*.go", "scripts/gen-field-docs/**"]
+    outputs: ["docs/*-fields.md"]
+    deterministic: content
+
+  - id: iac-reference
+    kind: generator
+    run: ["go:./scripts/geniacref"]
+    check_run: ["go:./scripts/geniacref", "-check"]
+    inputs: ["internal/iac/**", "scripts/geniacref/**"]
+    outputs: ["docs/iac/reference.md", "docs/iac/errors.md"]
+    deterministic: content
+
+  - id: status-reasons
+    kind: generator
+    run: ["go:./scripts/gen-status-reasons"]
+    inputs: ["internal/deploysafety/*.go", "scripts/gen-status-reasons/**"]
+    outputs: ["docs/status-reasons.md"]
+    deterministic: content
+    note: not part of the old code-gen-check list
+
+  - id: skill-references
+    kind: generator
+    run: ["bash", "scripts/gen-skill-references.sh"]
+    overlay_run: ["go:./cmd/levelrail-cli", "docs", "--out-dir", "skills/levelrail/references/commands"]
+    fresh_outputs: true
+    inputs: ["cmd/levelrail-cli/*.go", "internal/clitree/*.go", "scripts/gen-skill-references.sh"]
+    outputs: ["skills/levelrail/references/commands/**"]
+    deterministic: content
+    note: whole directory replaced; whether CLI help reads runtime settings is unconfirmed
+
+  - id: template-catalog-docs
+    kind: generator
+    run: ["go:./scripts/gen-template-catalog-docs"]
+    check_run: ["go:./scripts/gen-template-catalog-docs", "--check"]
+    inputs: ["registry/templates/**", "internal/catalog/**", "scripts/gen-template-catalog-docs/**"]
+    outputs: ["docs/template-catalog.md"]
+    deterministic: content
+
+  - id: template-gallery
+    kind: generator
+    run: ["go:./scripts/gen-template-gallery"]
+    check_run: ["go:./scripts/gen-template-gallery", "--check"]
+    inputs: ["registry/templates/**", "internal/catalog/**", "internal/compose/*.go", "scripts/gen-template-gallery/*.go"]
+    outputs: ["scripts/gen-template-gallery/catalog-index.json"]
+    deterministic: content
+
+  - id: docs-pages
+    kind: generator
+    run: ["node", "scripts/gen-docs-pages.mjs"]
+    needs: [node]
+    inputs: ["scripts/gen-template-gallery/catalog-index.json", "scripts/docs-fragments/**", "CHANGELOG.md", "docs/docs.json", "docs/**/*.mdx", "docs/**/*.md", "docs/assets/screenshots/*.png", "scripts/gen-docs-pages.mjs"]
+    outputs: ["docs/self-host/*.mdx", "docs/changelog.mdx", "docs/all-pages.mdx", "docs/product-tour.mdx", "docs/docs.json"]
+    deterministic: content
+    note: also run by the release PR workflow
+
+  - id: template-platforms
+    kind: generator
+    run: ["go:./scripts/gen-template-platforms"]
+    check_run: ["go:./scripts/gen-template-platforms", "--check"]
+    inputs: ["registry/templates/**", "internal/catalog/**", "scripts/gen-template-platforms/**"]
+    outputs: ["docs/templates-status.md"]
+    deterministic: content
+
+  - id: arm-compat
+    kind: generator
+    run: ["go:./scripts/gen-arm-compat"]
+    check_run: ["go:./scripts/gen-arm-compat", "--check"]
+    inputs: ["registry/templates/**", "internal/catalog/**", "docs/templates-status.md", "scripts/gen-arm-compat/**"]
+    outputs: ["docs/arm-compatibility.md"]
+    deterministic: content
+    note: reads docs/templates-status.md written by template-platforms, so it runs after it
+
+  - id: arm-data
+    kind: generator
+    run: ["go:./scripts/gen-arm-data"]
+    check_run: ["go:./scripts/gen-arm-data", "--check"]
+    inputs: ["registry/templates/**", "internal/catalog/**", "scripts/gen-arm-data/**"]
+    outputs: ["docs/public/arm64-compat.json"]
+    deterministic: content
+
+  - id: versions-table
+    kind: generator
+    run: ["node", "scripts/gen-versions-table.mjs"]
+    needs: [node]
+    inputs: ["CHANGELOG.md", "scripts/gen-versions-table.mjs"]
+    outputs: ["VERSIONING.md"]
+    deterministic: content
+    note: also run by the release PR workflow
+
+  - id: proven-templates
+    kind: generator
+    run: ["go:./scripts/gen-proven-templates"]
+    unchecked: true
+    inputs: ["scripts/gen-proven-templates/**"]
+    outputs: ["internal/catalog/proven.json"]
+    deterministic: content
+    fix: go run ./scripts/gen-proven-templates --ledger <proof ledger csv>
+    note: needs a proof ledger CSV that is not in the repo
+
+  - id: template-updated
+    kind: generator
+    run: ["go:./scripts/gen-template-updated"]
+    unchecked: true
+    inputs: ["registry/templates/**", "internal/catalog/manifests/**", "scripts/gen-template-updated/**"]
+    outputs: ["internal/catalog/template_updated.json"]
+    deterministic: history
+    note: reads git history, so only reproducible for one commit; regenerate after a rebase finishes
+
+  - id: template-logos
+    kind: generator
+    run: ["node", "web/scripts/gen-template-logos.mjs"]
+    unchecked: true
+    needs: [node, "path:web/node_modules"]
+    inputs: ["internal/catalog/*.go", "internal/catalog/contrib/*", "web/src/lib/templateLogoSlugs.json", "web/src/lib/brandLogoSlugs.json", "web/scripts/gen-template-logos.mjs"]
+    outputs: ["web/src/lib/templateLogos.generated.ts"]
+    deterministic: content
+    note: resolves its repo root from its own path so it cannot run in a scratch tree; web predev and pretest run it
+
+  - id: route-tree
+    kind: ignored
+    run: ["node", "scripts/gen-route-tree.mjs"]
+    needs: [node, "path:web/node_modules"]
+    inputs: ["web/src/routes/**"]
+    outputs: ["web/src/routeTree.gen.ts"]
+    note: gitignored, generated locally before tsc
+
+  - id: agent-proto
+    kind: generator
+    run: ["bash", "scripts/gen-agent-proto.sh"]
+    unchecked: true
+    needs: [protoc]
+    inputs: ["proto/agent/v1/*.proto", "scripts/gen-agent-proto.sh"]
+    outputs: ["internal/agent/agentpb/*.go", "internal/agent/migrationpb/*.go"]
+    also: ["scripts/gen-proto-docker.sh"]
+    note: protoc output is never drift checked today; gen-proto-docker.sh runs the same script in a pinned image
+
+  - id: build-driver-proto
+    kind: generator
+    run: ["bash", "scripts/gen-build-driver-proto.sh"]
+    unchecked: true
+    needs: [protoc]
+    inputs: ["proto/build/v1/*.proto", "scripts/gen-build-driver-proto.sh"]
+    outputs: ["internal/build/driverpb/*.go"]
+
+  - id: plugin-proto
+    kind: generator
+    run: ["bash", "scripts/gen-plugin-proto.sh"]
+    unchecked: true
+    needs: [protoc]
+    inputs: ["proto/plugin/v1/*.proto", "scripts/gen-plugin-proto.sh"]
+    outputs: ["internal/plugin/pluginpb/*.go"]
+
+  - id: agent-map
+    kind: ignored
+    run: ["bash", "scripts/gen-agent-map.sh"]
+    inputs: ["scripts/gen-agent-map.sh"]
+    note: writes outside the repo, to LEVELRAIL_AGENT_MAP_OUT, and skips when unset
+
+  - id: fanin-budget
+    kind: human
+    inputs: ["go.mod", "cmd/**/*.go", "internal/**/*.go"]
+    outputs: ["scripts/fanin-budget.txt"]
+    fix: scripts/check-fanin.sh --update
+    note: budget growth stays a deliberate human decision
+
+  - id: perf-budget
+    kind: human
+    inputs: ["web/src/**", "web/vite.config.ts"]
+    outputs: ["scripts/perf-budget.txt"]
+    fix: edit scripts/perf-budget.txt after scripts/check-perf-budget.sh reports the delta
+    note: checked against a built bundle, never regenerated
+
+  - id: golden-fixtures
+    kind: human
+    inputs:
+      - "internal/agentinit/**"
+      - "internal/appexport/**"
+      - "internal/build/fakedriver/**"
+      - "internal/cloudiac/**"
+      - "internal/importplan/**"
+      - "internal/ingress/**"
+      - "internal/k8simport/**"
+      - "internal/loadbalancer/lbexport/**"
+      - "internal/mailtemplates/**"
+      - "internal/scaffold/**"
+      - "internal/tui/**"
+      - "tools/announce/**"
+    fix: go test ./<package> -update (flag name is in the package's test file)
+    note: golden files behind an update flag in a package test; reviewed by hand
+
+  - id: authz-matrix
+    kind: check
+    inputs: ["internal/api/routes*.go"]
+    run: ["go", "test", "./internal/api", "-run", "AuthzMatrix"]
+    fix: classify the new route in internal/api/authz_matrix_test.go (publicRoutes, readOnlyMayMutate or denyExempt)
+
+  - id: clitree-drift
+    kind: check
+    inputs: ["cmd/levelrail-cli/*.go", "internal/clitree/*.go"]
+    run: ["go", "test", "./cmd/levelrail-cli", "-run", "TestCommandTree_MatchesDispatchSwitches"]
+    fix: update internal/clitree/tree.go to match the dispatch switches
+
+  - id: locales
+    kind: check
+    inputs: ["web/src/locales/**", "web/src/i18n/**"]
+    run: ["bash", "scripts/check-locales.sh"]
+    fix: add the missing keys to every locale file
+
+  - id: python-sdk-tests
+    kind: check
+    inputs: ["sdk/python/**"]
+    run: ["python3", "-B", "-m", "unittest", "discover", "-s", "sdk/python/tests"]
+    needs: [python3]
+    fix: fix the SDK or regenerate it
+
+lookalikes:
+  - path: "test/fixtures/**"
+    reason: fixture projects used as build inputs, not generated by this repo
