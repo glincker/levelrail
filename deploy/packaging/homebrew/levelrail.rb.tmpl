@@ -1,12 +1,15 @@
 # Tap formula (glincker/homebrew-tap, Formula/levelrail.rb) that installs the
-# prebuilt release binary. Add Aliases/levelrail-cli as a symlink to
-# ../Formula/levelrail.rb so the old name keeps working. The core formula is
-# levelrail-core.rb.tmpl.
+# prebuilt release binary. It owns the same bin/levelrail-cli as the separate
+# levelrail-cli formula, so keep conflicts_with in both directions or retire the
+# old name with tap_migrations.json. An Aliases symlink alone does not move
+# installed users over. The core formula is levelrail-core.rb.tmpl.
 class Levelrail < Formula
   desc "Command line client for Levelrail, a self-hosted deployment platform"
   homepage "https://levelrail.com"
   version "@VERSION@"
   license "Apache-2.0"
+
+  conflicts_with "levelrail-cli", because: "both install bin/levelrail-cli"
 
   on_macos do
     on_arm do
@@ -36,7 +39,7 @@ class Levelrail < Formula
     bin.install_symlink "levelrail-cli" => "lrail"
 
     # The CLI prints completions for the name it was started as.
-    generate_completions_from_executable(bin/"levelrail-cli", "completion")
+    generate_completions_from_executable(bin/"levelrail-cli", "completion", base_name: "levelrail-cli")
     generate_completions_from_executable(bin/"lrail", "completion", base_name: "lrail")
 
     system bin/"levelrail-cli", "docs", "--format", "man", "--out-dir", buildpath/"man"
