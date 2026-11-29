@@ -111,6 +111,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerSearchTools(server, client)
 	registerNewSurfaceTools(server, client)
 	registerBuildTools(server, client)
+	registerWiringReadTools(server, client)
 	registerPipelineTools(server, client)
 	registerModelTools(server, client)
 	registerModelServingTools(server, client)

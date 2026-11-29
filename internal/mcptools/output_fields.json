@@ -848,6 +848,9 @@
   "gate",
   "scan"
  ],
+ "get_deploy_why": [
+  "changes"
+ ],
  "get_domain_error_pages": [
   "domain",
   "pages"
@@ -901,6 +904,10 @@
   "master_key_age_days",
   "max_key_age_days"
  ],
+ "get_env_contract": [
+  "rules",
+  "violations"
+ ],
  "get_feature_flag": [
   "created_at",
   "description",
@@ -915,6 +922,9 @@
  "get_firewall_exposure": [
   "exposed",
   "items"
+ ],
+ "get_hub": [
+  "runs"
  ],
  "get_iam_effective_permissions": [
   "abilities",
