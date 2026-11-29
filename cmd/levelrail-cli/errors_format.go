@@ -1,0 +1,186 @@
+package main
+
+import (
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strings"
+	"syscall"
+
+	"github.com/glincker/levelrail/internal/clistyle"
+)
+
+// cliError carries the cause and next commands beside the failure, so call
+// sites never build "why" and "next" by string concatenation.
+type cliError struct {
+	Err  error
+	Msg  string // display text, falls back to Err
+	Why  string
+	Next []string
+}
+
+func (e *cliError) Error() string {
+	if e.Msg != "" {
+		return e.Msg
+	}
+	if e.Err == nil {
+		return ""
+	}
+	return e.Err.Error()
+}
+
+func (e *cliError) Unwrap() error { return e.Err }
+
+// withGuidance attaches a cause and next commands without changing the error class or exit code.
+func withGuidance(err error, why string, next ...string) error {
+	if err == nil {
+		return nil
+	}
+	return &cliError{Err: err, Why: why, Next: next}
+}
+
+// errorStyler picks the color depth for w from the process env, --no-color and JSON mode.
+func errorStyler(w io.Writer, jsonOut bool) clistyle.Styler {
+	lookup := rawLookupEnv
+	if lookup == nil {
+		lookup = func(string) (string, bool) { return "", false }
+	}
+	if hw, ok := w.(*hintWriter); ok {
+		w = hw.dst
+	}
+	mode := clistyle.DetectMode(clistyle.Lookup(lookup), w, clistyle.Options{NoColor: noColorFlag, JSON: jsonOut, CI: ciMode})
+	return clistyle.New(mode, false)
+}
+
+// errorLines is the stable three-label block. Labels are padded so the values align.
+func errorHeadLine(st clistyle.Styler, msg string) string {
+	return st.Fail("error:") + " " + msg + "\n"
+}
+
+func errorTailLines(st clistyle.Styler, why string, next []string) string {
+	var b strings.Builder
+	if why != "" {
+		b.WriteString(st.Muted("why:") + "   " + why + "\n")
+	}
+	for _, n := range next {
+		if n != "" {
+			b.WriteString(st.Hint("next:") + "  " + n + "\n")
+		}
+	}
+	return b.String()
+}
+
+// renderError writes err as error, why and next lines. Long lines are left to the terminal.
+func renderError(w io.Writer, st clistyle.Styler, err error) {
+	var ce *cliError
+	var why string
+	var next []string
+	if errors.As(err, &ce) {
+		why, next = ce.Why, ce.Next
+	}
+	_, _ = io.WriteString(w, errorHeadLine(st, err.Error())+errorTailLines(st, why, next))
+}
+
+var nextStepRe = regexp.MustCompile(`^next step: run (.+?) to `)
+
+// splitHintLines turns the legacy did-you-mean and next-step hint text into why and next values.
+func splitHintLines(hint string) (why string, next []string) {
+	for _, line := range strings.Split(strings.TrimSpace(hint), "\n") {
+		switch {
+		case strings.HasPrefix(line, "did you mean"):
+			why = line
+		case strings.HasPrefix(line, "next step: "):
+			if m := nextStepRe.FindStringSubmatch(line); m != nil {
+				next = append(next, m[1])
+			} else {
+				next = append(next, strings.TrimPrefix(line, "next step: "))
+			}
+		}
+	}
+	return why, next
+}
+
+// serverOf names the scheme and host the failed request went to.
+func serverOf(err error) string {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		if u, perr := url.Parse(ue.URL); perr == nil && u.Host != "" {
+			return u.Scheme + "://" + u.Host
+		}
+	}
+	return ""
+}
+
+// transportGuidance explains a request that never got an answer; empty when err is not one.
+func transportGuidance(prog string, err error) (msg, why string, next []string, ok bool) {
+	var ue *url.Error
+	if !errors.As(err, &ue) {
+		return "", "", nil, false
+	}
+	server := serverOf(err)
+	if server == "" {
+		server = "the server"
+	}
+	var dns *net.DNSError
+	var unknownCA x509.UnknownAuthorityError
+	var hostErr x509.HostnameError
+	var certInvalid x509.CertificateInvalidError
+	var verifyErr *tls.CertificateVerificationError
+	var recHdr tls.RecordHeaderError
+	var nerr net.Error
+	switch {
+	case errors.Is(err, syscall.ECONNREFUSED):
+		why = "connection refused, nothing is listening at that address"
+	case errors.As(err, &dns):
+		why = fmt.Sprintf("the host name %q did not resolve", dns.Name)
+	case errors.As(err, &unknownCA), errors.As(err, &hostErr), errors.As(err, &certInvalid), errors.As(err, &verifyErr):
+		why = "the TLS certificate was not trusted, " + innermost(err)
+	case errors.As(err, &recHdr):
+		why = "the server did not answer with TLS, check http versus https in the URL"
+	case errors.As(err, &nerr) && nerr.Timeout():
+		why = "no answer before the timeout, the server may be down or blocked on this network"
+	case errors.Is(err, syscall.ECONNRESET):
+		why = "the connection was reset by the server or a proxy"
+	default:
+		return "", "", nil, false
+	}
+	return "could not reach " + server, why, []string{prog + " doctor"}, true
+}
+
+func innermost(err error) string {
+	for {
+		u := errors.Unwrap(err)
+		if u == nil {
+			return err.Error()
+		}
+		err = u
+	}
+}
+
+// statusGuidance covers 401 and 403 with a one line cause and the command to run.
+func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why string, next []string, ok bool) {
+	switch apiErr.StatusCode {
+	case http.StatusUnauthorized:
+		if strings.HasPrefix(apiErr.Message, "not signed in") {
+			login := prog + " login"
+			if len(pendingSignInFix) > 0 {
+				login = strings.Join(pendingSignInFix, " ")
+			}
+			return "no saved login or token for this profile", []string{login}, true
+		}
+		// Only a request that carried a token gets the rejected-credential next line.
+		if inlineNext == "" {
+			return "", nil, false
+		}
+		return "the token was rejected, it may be expired or revoked", []string{inlineNext}, true
+	case http.StatusForbidden:
+		return "the token is valid but lacks the ability this call needs", []string{prog + " whoami"}, true
+	}
+	return "", nil, false
+}

@@ -121,7 +121,7 @@ func TestRun_VersionOffline(t *testing.T) {
 			name:    "server flag fails cleanly when unreachable",
 			args:    []string{"version", "--server", "--api-url", unreachable},
 			wantOK:  false,
-			wantErr: "could not reach the server at " + unreachable,
+			wantErr: "could not reach " + unreachable,
 		},
 	}
 	for _, tt := range tests {

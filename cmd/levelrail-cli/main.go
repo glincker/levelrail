@@ -30,7 +30,11 @@ func run(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(st
 	hw := &hintWriter{dst: stderr}
 	code := runDispatch(prog, args, stdout, hw, lookupEnv)
 	if code != exitOK {
-		_, _ = fmt.Fprint(stderr, hw.flagHint(prog, args))
+		if bad, hint := hw.flagHint(prog, args); bad != "" {
+			why, next := splitHintLines(hint)
+			st := errorStyler(stderr, errorsAsJSON)
+			_, _ = fmt.Fprint(stderr, errorHeadLine(st, "unknown flag --"+bad)+errorTailLines(st, why, next))
+		}
 	}
 	return code
 }
@@ -493,8 +497,9 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "environments":
 		return runEnvironments(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown command %q\n", prog, args[0])
-		_, _ = fmt.Fprint(stderr, unknownCommandHint(prog, args))
+		why, next := splitHintLines(unknownCommandHint(prog, args))
+		st := errorStyler(stderr, errorsAsJSON)
+		_, _ = fmt.Fprint(stderr, errorHeadLine(st, fmt.Sprintf("unknown command %q", args[0]))+errorTailLines(st, why, next))
 		return exitUsage
 	}
 }

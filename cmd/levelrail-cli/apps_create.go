@@ -1014,9 +1014,31 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 		return exitOK
 	}
 	msg, inlineNext := splitInlineNext(err.Error())
-	_, _ = fmt.Fprintln(stderr, msg)
+	st := errorStyler(stderr, jsonOut)
 	var apiErr *apiError
-	if errors.As(err, &apiErr) {
+	isAPI := errors.As(err, &apiErr)
+	var why string
+	var guided []string
+	formatted := false
+	if !jsonOut {
+		if tmsg, twhy, tnext, ok := transportGuidance(cliProg, err); ok {
+			_, _ = io.WriteString(stderr, errorHeadLine(st, tmsg)+errorTailLines(st, twhy, tnext))
+			return exitCodeForError(err)
+		}
+		if isAPI {
+			why, guided, formatted = statusGuidance(cliProg, apiErr, inlineNext)
+		}
+	}
+	var ce *cliError
+	if !jsonOut && !isAPI && errors.As(err, &ce) && (ce.Why != "" || len(ce.Next) > 0) {
+		why, guided, formatted = ce.Why, ce.Next, true
+	}
+	if formatted {
+		_, _ = io.WriteString(stderr, errorHeadLine(st, msg))
+	} else {
+		_, _ = fmt.Fprintln(stderr, msg)
+	}
+	if isAPI {
 		if apiErr.Fix != "" {
 			_, _ = fmt.Fprintf(stderr, "fix: %s\n", apiErr.Fix)
 		} else if hint := publishedPortHint(apiErr.Code); hint != "" {
@@ -1028,13 +1050,19 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 		if apiErr.RequestID != "" {
 			_, _ = fmt.Fprintf(stderr, "request id: %s\n", apiErr.RequestID)
 		}
-		if inlineNext != "" {
+		if formatted {
+			_, _ = io.WriteString(stderr, errorTailLines(st, why, guided))
+		} else if inlineNext != "" {
 			_, _ = fmt.Fprintf(stderr, "next: %s\n", inlineNext)
 		} else if next := errorNextStepFor(apiErr.StatusCode, err.Error()); next != "" && !jsonOut && apiErr.Fix == "" && !errorHasGuidance(err.Error()) {
 			_, _ = fmt.Fprintf(stderr, "next: %s\n", next)
 		}
-	} else if inlineNext != "" {
-		_, _ = fmt.Fprintf(stderr, "next: %s\n", inlineNext)
+	} else {
+		if formatted {
+			_, _ = io.WriteString(stderr, errorTailLines(st, why, guided))
+		} else if inlineNext != "" {
+			_, _ = fmt.Fprintf(stderr, "next: %s\n", inlineNext)
+		}
 	}
 	if jsonOut {
 		if jerr := writeJSONError(stdout, err); jerr != nil {

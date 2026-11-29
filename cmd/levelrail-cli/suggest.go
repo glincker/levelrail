@@ -143,15 +143,15 @@ func (h *hintWriter) Write(p []byte) (int, error) {
 }
 
 // flagHint is empty unless the recorded stderr holds a rejected flag.
-func (h *hintWriter) flagHint(prog string, args []string) string {
+func (h *hintWriter) flagHint(prog string, args []string) (bad string, hint string) {
 	h.mu.Lock()
 	text := string(h.seen)
 	h.mu.Unlock()
 	m := badFlagRe.FindStringSubmatchIndex(text)
 	if m == nil {
-		return ""
+		return "", ""
 	}
-	bad := text[m[2]:m[3]]
+	bad = text[m[2]:m[3]]
 	var known []string
 	for _, f := range usageFlagR.FindAllStringSubmatch(text[m[1]:], -1) {
 		known = append(known, f[1])
@@ -171,7 +171,7 @@ func (h *hintWriter) flagHint(prog string, args []string) string {
 		verbs = append(verbs, a)
 	}
 	fmt.Fprintf(&b, "next step: run %s %s --help to see every flag\n", prog, strings.Join(verbs, " "))
-	return b.String()
+	return bad, b.String()
 }
 
 // emptyHint turns a bare "no X" into a next step; when a project scope is
