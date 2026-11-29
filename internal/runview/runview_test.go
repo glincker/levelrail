@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -40,8 +39,8 @@ func TestRunViewFromDeploy(t *testing.T) {
 	now := time.Date(2026, 1, 1, 0, 1, 0, 0, time.UTC)
 	st := now.Add(-30 * time.Second)
 	a := store.DeployAttempt{ID: "d1", ServiceName: "web", Status: "running", StartedAt: st}
-	stages := []deploytrace.StageView{
-		{Stage: "fetch", Status: "succeeded", StartedAt: st, DurationMS: 100, CacheState: "hit", Vertices: 2, CachedVertices: 2},
+	stages := []BuildStage{
+		{Stage: "fetch", Status: "succeeded", StartedAt: st, DurationMS: 100, CacheState: "hit", Vertices: 2, CachedCount: 2},
 		{Stage: "build", Status: "running", StartedAt: st, CacheState: "weird", MissCause: "base changed"},
 	}
 	got := FromDeploy(a, stages, "n2", "least loaded", now)
