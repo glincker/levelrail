@@ -164,6 +164,8 @@ func buildExplainTable() map[string]Explanation {
 			"Open Settings, then Cloud, and reconnect the account or review the listed finding.", "", KindGuided),
 		ex("certificates", "A certificate is expired or about to expire.", "Browsers show a warning and visitors leave.",
 			nextFixButton+"It asks for a new certificate now.", "certs.renew", KindAuto),
+		ex("addons", "An add-on check found a problem: the signed index, a trusted root, an installed pack or its version requirement.", "Add-ons are verified data packs, so a failed signature, a changed pack or a revoked release must not be served.",
+			"Open Settings, then Add-ons, and press Refresh. From a terminal, levelrail-cli addons refresh re-verifies the index and removes revoked add-ons.", "", KindGuided),
 		ex("certificate_budget", "You are close to the certificate issuer's rate limit.", "New domains may wait days for a certificate.",
 			"Open Domains, then Certificates, to see the meter and remove domains you no longer use.", "", KindGuided),
 		ex("reachability", "Some ports are not reachable from outside.", "Visitors cannot open your apps.",

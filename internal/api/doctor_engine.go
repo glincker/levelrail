@@ -143,6 +143,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("tokens_hygiene", doctorGroupSecurity, rt.doctorCheckTokensHygiene),
 		one("approval_without_session", doctorGroupSecurity, rt.doctorCheckApprovalWithoutSession),
 		one("signature_pin", doctorGroupSecurity, func(context.Context) doctorCheckResource { return rt.doctorCheckReleaseSignature() }),
+		many("addons", doctorGroupSecurity, rt.doctorCheckAddons),
 
 		one("control_plane_backup", doctorGroupBackups, func(context.Context) doctorCheckResource { return rt.doctorCheckControlPlaneBackup() }),
 		one("control_plane_dr", doctorGroupBackups, rt.doctorCheckControlPlaneDR),

@@ -175,6 +175,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCleanup(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mobile":
 		return runMobile(prog, args[1:], stdout, stderr, lookupEnv)
+	case "addons":
+		return runAddons(prog, args[1:], stdout, stderr, lookupEnv)
 	case "plugins":
 		return runPlugins(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mail":
