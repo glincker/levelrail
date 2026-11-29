@@ -88,5 +88,20 @@
   "whoogle": "whoogle-search",
   "obsidian-livesync": "obsidian",
   "cloudflare-ddns": "cloudflare",
-  "rustdesk-server": "rustdesk"
+  "rustdesk-server": "rustdesk",
+  "jupyterhub": "jupyter",
+  "syncthing-discovery": "syncthing",
+  "syncthing-relay": "syncthing",
+  "swagger-ui": "swagger",
+  "crowdsec": "crowdsec-badge",
+  "victorialogs": "victoriametrics",
+  "metabase-postgres": "metabase",
+  "nextcloud-postgres": "nextcloud",
+  "wallabag-postgres": "wallabag",
+  "calibre-web-automated": "calibre-web",
+  "n8n-mcp": "n8n",
+  "mcp-inspector": "model-context-protocol",
+  "otel-lgtm": "grafana",
+  "ocis": "owncloud",
+  "mysql-phpmyadmin": "phpmyadmin"
 }
