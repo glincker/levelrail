@@ -248,7 +248,7 @@ export function VisitorsCard({
   return (
     <section
       aria-label={t('visitors.title')}
-      className="rounded-[var(--glinui-radius-md)] border border-border bg-card p-3"
+      className="scroll-mt-24 rounded-[var(--glinui-radius-md)] border border-border bg-card p-3"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-1.5 text-sm font-medium">

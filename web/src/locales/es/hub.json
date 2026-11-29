@@ -13,7 +13,7 @@
   },
   "status": {
     "running": "En curso",
-    "succeeded": "Correcto",
+    "succeeded": "Listo",
     "failed": "Fallido",
     "cancelled": "Cancelado",
     "canceled": "Cancelado",
