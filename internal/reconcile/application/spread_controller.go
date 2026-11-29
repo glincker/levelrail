@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"sync"
 	"time"
@@ -30,6 +31,8 @@ type SpreadDeps struct {
 	Build func(node string, indexes []int, rec DeployRecorder) SpreadSub
 	// Recorder receives one deploy record per rollout, however many nodes deployed.
 	Recorder DeployRecorder
+	// Rollouts receives one rollout state per pass from the aggregate; subs only capture theirs. Nil records nothing.
+	Rollouts RolloutRecorder
 	// Pending lists nodes that still hold replicas from an earlier plan, for cleanup retries.
 	Pending func() []string
 	// Track stores a node a pass deploys to before it is committed, or a committed node the plan
@@ -130,6 +133,76 @@ func (d *deployCapture) count() int {
 	return d.n
 }
 
+// rolloutCapture stands in for the sub controllers' deploy and rollout recorders.
+type rolloutCapture struct {
+	deployCapture
+	cmu       sync.Mutex
+	states    []capturedRollout
+	failures  []string
+	recovered bool
+}
+
+type capturedRollout struct{ state, imageID string }
+
+func (r *rolloutCapture) RecordRollout(_ context.Context, _, _, state, running string) error {
+	r.cmu.Lock()
+	r.states = append(r.states, capturedRollout{state, running})
+	r.cmu.Unlock()
+	return nil
+}
+
+func (r *rolloutCapture) RecordRolloutFailure(_ context.Context, _, _, reason string) error {
+	r.cmu.Lock()
+	r.failures = append(r.failures, reason)
+	r.cmu.Unlock()
+	return nil
+}
+
+func (r *rolloutCapture) RecoverRestartRollout(context.Context, string, string) error {
+	r.cmu.Lock()
+	r.recovered = true
+	r.cmu.Unlock()
+	return nil
+}
+
+// recordRollout writes the one rollout state of a pass: serving only when every node is ready, the
+// first failure otherwise, and nothing while the pass is still in progress.
+func (s *SpreadController) recordRollout(ctx context.Context, svc *store.DesiredService, rc *rolloutCapture, ready bool, errs []error) {
+	rr := s.deps.Rollouts
+	if rr == nil {
+		return
+	}
+	rc.cmu.Lock()
+	states, failures, recovered := slices.Clone(rc.states), slices.Clone(rc.failures), rc.recovered
+	rc.cmu.Unlock()
+	var werr error
+	switch {
+	case ready:
+		if recovered {
+			if r, ok := rr.(restartRecoverer); ok {
+				_ = r.RecoverRestartRollout(ctx, s.name, svc.Image)
+			}
+		}
+		state, running := store.RolloutStateServing, ""
+		for _, st := range states {
+			if st.state == store.RolloutStateServing {
+				running = st.imageID
+				break
+			}
+		}
+		werr = rr.RecordRollout(ctx, s.name, svc.Image, state, running)
+	case len(failures) > 0:
+		werr = rr.RecordRolloutFailure(ctx, s.name, svc.Image, failures[0])
+	case len(errs) > 0:
+		werr = rr.RecordRolloutFailure(ctx, s.name, svc.Image, errs[0].Error())
+	case len(states) > 0 && states[0].state != store.RolloutStateServing:
+		werr = rr.RecordRollout(ctx, s.name, svc.Image, states[0].state, states[0].imageID)
+	}
+	if werr != nil {
+		slog.Warn("reconcile: spread rollout write failed", slog.String("service", s.name), slog.String("error", werr.Error()))
+	}
+}
+
 // Reconcile implements reconcile.Controller.
 func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	svc, err := s.deps.Store.GetDesiredService(ctx, s.name)
@@ -170,7 +243,7 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		}
 	}
 
-	capture := &deployCapture{}
+	capture := &rolloutCapture{}
 	var results []nodeResult
 	var subs []SpreadSub
 	var errs []error
@@ -198,6 +271,7 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		}
 	}
 	agg := aggregateSpread(results)
+	s.recordRollout(ctx, svc, capture, isReady(agg), errs)
 	if !isReady(agg) {
 		return agg, errors.Join(errs...)
 	}

@@ -188,6 +188,10 @@ func spreadWanted(ctx context.Context, deps dynamicSourceDeps, svc store.Desired
 	if len(svc.ReplicaNodes) > 0 {
 		return true
 	}
+	// A canary clone is a separate hidden app with its own weight routing, so it stays on one node.
+	if store.IsCanaryService(svc.Name) {
+		return len(cl.list(svc.Name)) > 0
+	}
 	if s := deps.settingsService(); s != nil && svc.Replicas > 1 && s.Bool(ctx, api.KeyPlacementReplicaSpread) {
 		return true
 	}
@@ -332,6 +336,7 @@ func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.Desire
 			return sub
 		},
 	}
+	sd.Rollouts = rolloutRecorderFor(deps.db, deps.previewNotifier)
 	if deps.telemetryDB != nil {
 		sd.Recorder = deps.telemetryDB
 	}

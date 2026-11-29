@@ -283,3 +283,11 @@ func TestSpreadNonSpreadOfflineHomeStaysOffline(t *testing.T) {
 		t.Fatalf("controller = %T, want the node offline controller for a non-spread service", ctls[0])
 	}
 }
+
+func TestSpreadBootCanaryCloneStaysPlain(t *testing.T) {
+	deps := spreadBootDeps(t)
+	svcs := []store.DesiredService{{Name: store.CanaryServiceName("web"), Image: "img:2", Port: 80, Replicas: 3}}
+	if spreadWanted(context.Background(), deps, svcs[0], newSpreadCleanup(context.Background(), deps, svcs)) {
+		t.Fatal("spreadWanted = true for a canary clone, want false")
+	}
+}

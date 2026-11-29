@@ -21,10 +21,11 @@ type spreadHarness struct {
 	mu       sync.Mutex
 	svc      *store.DesiredService
 	planNode []string
+	rollouts *fakeRollouts
 }
 
 func newSpreadHarness(svc *store.DesiredService, plan []string) *spreadHarness {
-	return &spreadHarness{rts: map[string]*fakeRuntime{}, builds: map[string][]int{}, fenced: map[string]int{}, svc: svc, planNode: plan}
+	return &spreadHarness{rts: map[string]*fakeRuntime{}, builds: map[string][]int{}, fenced: map[string]int{}, svc: svc, planNode: plan, rollouts: &fakeRollouts{}}
 }
 
 func (h *spreadHarness) RecordDeploy(context.Context, string, time.Time) error {
@@ -41,6 +42,7 @@ func (h *spreadHarness) controller() *SpreadController {
 			return nil
 		},
 		Recorder: h,
+		Rollouts: h.rollouts,
 		Build: func(node string, indexes []int, rec DeployRecorder) SpreadSub {
 			h.mu.Lock()
 			defer h.mu.Unlock()
@@ -55,7 +57,7 @@ func (h *spreadHarness) controller() *SpreadController {
 				h.fenced[node]++
 				h.mu.Unlock()
 				return ctx
-			}), WithDeployRecorder(rec)}
+			}), WithRolloutRecorder(h.rollouts), WithDeployRecorder(rec)}
 			if indexes != nil {
 				opts = append(opts, WithReplicaIndexes(indexes))
 			}
