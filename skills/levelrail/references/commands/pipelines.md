@@ -16,7 +16,8 @@ Usage:
   levelrail-cli pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]   list runs, or show one run's jobs and steps
   levelrail-cli pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]   list runs across every app
   levelrail-cli pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
-  levelrail-cli pipelines cancel <app> <run-id> [flags]
+  levelrail-cli pipelines cancel <app> <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
+  levelrail-cli pipelines retry <app> <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
   levelrail-cli pipelines approve <app> <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   levelrail-cli pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
   levelrail-cli pipelines artifacts <app> <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive

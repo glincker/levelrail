@@ -6,7 +6,7 @@
   "required": ["version", "jobs"],
   "additionalProperties": false,
   "properties": {
-    "version": { "const": 1 },
+    "version": { "enum": [1, 2] },
     "name": { "type": "string", "minLength": 1 },
     "on": { "$ref": "#/$defs/triggers" },
     "parameters": {

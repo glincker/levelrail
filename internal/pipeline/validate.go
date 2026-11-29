@@ -156,6 +156,9 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 		issues = append(issues, artifactIssues(root, jp, job)...)
 	}
 
+	if def.StrictStages() {
+		stageGraphIssues(def, names, add)
+	}
 	if cyc := findCycle(def, names); cyc != "" {
 		add("jobs", "dependency cycle: "+cyc)
 	}

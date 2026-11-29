@@ -4,8 +4,8 @@ import "testing"
 
 func TestCatalogTemplatesValidate(t *testing.T) {
 	cat := Catalog()
-	if len(cat) < 10 {
-		t.Fatalf("catalog has %d templates, want at least 10", len(cat))
+	if len(cat) < 22 {
+		t.Fatalf("catalog has %d templates, want at least 22", len(cat))
 	}
 	seen := map[string]bool{}
 	for _, tpl := range cat {

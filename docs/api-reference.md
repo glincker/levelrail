@@ -822,6 +822,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/env/contract | AbilityRead | handleGetEnvContract |
 | PUT | /api/v1/apps/{name}/env/contract | AbilityWriteSensitive | handlePutEnvContract |
 | POST | /api/v1/apps/{name}/env/contract/check | AbilityRead | handleCheckEnvContract |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry | AbilityDeploy | handleRetryPipelineJob |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/cancel | AbilityDeploy | handleCancelPipelineJob |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

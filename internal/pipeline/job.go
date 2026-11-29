@@ -118,7 +118,11 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		return
 	case errors.Is(context.Cause(ctx), errRunCancelled):
 		jr.teardown(cleanupCtx)
-		jr.finish(cleanupCtx, outcomeCancelled, "run cancelled")
+		reason := "run cancelled"
+		if errors.Is(context.Cause(ctx), errJobCancelled) {
+			reason = "job cancelled"
+		}
+		jr.finish(cleanupCtx, outcomeCancelled, reason)
 	case jctx.Err() != nil && errors.Is(jctx.Err(), context.DeadlineExceeded):
 		jr.teardown(cleanupCtx)
 		jr.finish(cleanupCtx, outcomeFailed, "job timed out after "+timeout.String())

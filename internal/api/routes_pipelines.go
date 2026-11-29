@@ -19,6 +19,8 @@ func (rt *Router) registerPipelineRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-runs/{id}/logs/stream", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.withStreamReauth(appResourceFromPath, rt.handleStreamPipelineRunLogs)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/cancel", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCancelPipelineRun))
 	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/rerun", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRerunPipelineRun))
+	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRetryPipelineJob))
+	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/cancel", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCancelPipelineJob))
 	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDecidePipelineApproval))
 	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/hold", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDecidePipelineRunHold))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-runs/{id}/artifacts", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineRunArtifacts))

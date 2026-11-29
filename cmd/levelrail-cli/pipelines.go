@@ -42,7 +42,8 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]   list runs, or show one run's jobs and steps
   %[1]s pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]   list runs across every app
   %[1]s pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
-  %[1]s pipelines cancel <app> <run-id> [flags]
+  %[1]s pipelines cancel <app> <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
+  %[1]s pipelines retry <app> <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
   %[1]s pipelines approve <app> <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   %[1]s pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
   %[1]s pipelines artifacts <app> <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
@@ -85,6 +86,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesLogs(prog, rest, stdout, stderr, lookupEnv)
 	case "cancel":
 		return runPipelinesCancel(prog, rest, stdout, stderr, lookupEnv)
+	case "retry":
+		return runPipelinesRetry(prog, rest, stdout, stderr, lookupEnv)
 	case "approve":
 		return runPipelinesApprove(prog, rest, stdout, stderr, lookupEnv)
 	case "sync":
@@ -358,21 +361,21 @@ func runPipelinesRun(prog string, args []string, stdout, stderr io.Writer, looku
 	if code := c.write(of, run, func() { _, _ = fmt.Fprintf(stdout, "run #%d started (%s)\n", run.Number, run.ID) }); code != exitOK || !*follow {
 		return code
 	}
-	return followPipelineRun(client, pos[0], run.ID, "", stdout, stderr, jsonOut)
+	return followPipelineRun(prog, client, pos[0], run.ID, "", stdout, stderr, jsonOut)
 }
 
-func followPipelineRun(client *Client, app, runID, job string, stdout, stderr io.Writer, jsonOut bool) int {
+func followPipelineRun(prog string, client *Client, app, runID, job string, stdout, stderr io.Writer, jsonOut bool) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	err := client.StreamPipelineRunLogs(ctx, app, runID, job, func(l apiclient.PipelineLogLine) error {
-		if jsonOut {
-			return writeJSONLine(stdout, l)
-		}
-		_, werr := fmt.Fprintf(stdout, "[%s] %s\n", l.Job, l.Line)
-		return werr
-	})
+	err := client.StreamPipelineRunEvents(ctx, app, runID, job, newFollowRenderer(stdout, jsonOut).handle)
 	if err != nil && ctx.Err() == nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stream logs: %w", err))
+	}
+	if ctx.Err() != nil {
+		if !jsonOut {
+			_, _ = fmt.Fprintf(stdout, "stopped following, the run keeps going. cancel it with: %s pipelines cancel %s %s\n", prog, app, runID)
+		}
+		return exitOK
 	}
 	final, gerr := client.GetPipelineRun(context.Background(), app, runID)
 	if gerr != nil {
@@ -481,7 +484,7 @@ func runPipelinesLogs(prog string, args []string, stdout, stderr io.Writer, look
 		return code
 	}
 	if *follow {
-		return followPipelineRun(client, pos[0], pos[1], *job, stdout, stderr, jsonOut)
+		return followPipelineRun(prog, client, pos[0], pos[1], *job, stdout, stderr, jsonOut)
 	}
 	lines, err := client.ListPipelineRunLogs(context.Background(), pos[0], pos[1], *job, 0, 5000)
 	if err != nil {
@@ -492,18 +495,6 @@ func runPipelinesLogs(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(stdout, "[%s] %s\n", l.Job, l.Line)
 		}
 	})
-}
-
-func runPipelinesCancel(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	c := newPipelineCmd(prog, "pipelines cancel", "print the result as JSON", stdout, stderr)
-	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
-	if !ok {
-		return code
-	}
-	if err := client.CancelPipelineRun(context.Background(), pos[0], pos[1]); err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel run %q: %w", pos[1], err))
-	}
-	return c.write(of, map[string]string{"status": "cancelling"}, func() { _, _ = fmt.Fprintf(stdout, "run %s is being cancelled\n", pos[1]) })
 }
 
 func runPipelinesApprove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
