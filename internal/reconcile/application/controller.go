@@ -366,7 +366,13 @@ func WithSecretResolver(r SecretResolver) Option {
 // Without one configured (the default), Reconcile behaves exactly as
 // before, deploys just aren't measured.
 func WithDeployRecorder(r DeployRecorder) Option {
-	return func(ctrl *Controller) { ctrl.deployRecorder = r }
+	return func(ctrl *Controller) {
+		ctrl.deployRecorder = r
+		// A spread wrapper's capture also takes the rollout writes, so a wrapped sub never stamps history itself.
+		if rr, ok := r.(RolloutRecorder); ok {
+			ctrl.rollouts = rr
+		}
+	}
 }
 
 // WithMeshDNSAddr points every container this controller creates at addr,

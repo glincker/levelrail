@@ -33,7 +33,7 @@ Keep the built shape: one `SpreadController` per spread service, one sub control
 
 1. **Persist the cleanup set.** Replace the in-memory map with a store-backed set, written through on `Track`, `Untrack` and an unreachable cleanup, read by `Pending`. A small table `spread_cleanup_nodes (service_name, node_id, added_at)` with primary key `(service_name, node_id)` and a cascade on service delete. `Track` must commit before the sub deploys, so a crash after the deploy still leaves the row. The table is written only for nodes outside the committed placement, so the write rate is a few rows per rollout, not per pass.
 2. **Spread before home transport.** In `appControllersFor`, evaluate `spreadWanted` before resolving the home node transport. A spread service always gets the wrapper; the wrapper's `Build` already returns the offline sub for an unreachable node. The planner then sees the home node as ineligible and moves its share. `NodeID` stays the anchor and is not rewritten by this change; only `ReplicaNodes` changes.
-3. **One rollout record.** The wrapper owns rollout state the same way it owns the deploy metric: subs get a capturing rollout recorder, and the wrapper writes one state per pass, `serving` only when every node serves the release, a failure with the first failing node named otherwise.
+3. **One rollout record (built).** The wrapper owns rollout state the same way it owns the deploy metric: subs get a capturing rollout recorder, and the wrapper writes one state per pass, `serving` only when every node serves the release, a failure with the first failing node named otherwise.
 4. **Capability filter.** The planner drops candidates whose agent cannot serve a share: no live transport, or no `CapFenceToken` while `agent.fence_required` is on. The refusal reason names the dropped nodes, so `apps get` explains why an app did not spread.
 
 Settings, all runtime settings that apply live (env only seeds the default):
@@ -125,6 +125,8 @@ Each slice is 10 to 15 minutes, one commit, one push, one targeted `go test -run
 6. **Node removal clears rows.** Node delete path in `internal/store` (cascade or explicit delete) plus one test, and the event raised by the age sweep.
 7. **Real proof.** The two-node plan above, ledger rows only, no code.
 
+Slice 4 as built: `WithDeployRecorder` also takes the rollout writes when the recorder implements `RolloutRecorder`, so the wrapper's capture replaces the real recorder in every sub. The wrapper writes once per pass: `serving` when all nodes are ready, a failure with the first captured reason (or first node error) otherwise, nothing while in progress, so an earlier serving attempt stays serving.
+
 ## Consequences
 
 Spread keeps one wrapper and one status, which is what the dashboard, CLI and status readers already expect. The persisted cleanup set adds one table and a few writes per rollout. Home node loss stops being a full outage for spread apps. The setting stays experimental until slice 7 has real rows, and ADR 071's per-app opt-in and `apps.replica_spread_min_nodes` remain unbuilt.
@@ -133,6 +135,6 @@ Spread keeps one wrapper and one status, which is what the dashboard, CLI and st
 
 1. Should the home node's loss eventually move `NodeID` too, or does `NodeID` stay the anchor until an explicit move?
 2. Is a report-only doctor check for stray replica containers (the rejected label sweep) worth adding after slice 2?
-3. Are blue-green and canary refused under spread, or do they run per node today? The code read for this ADR did not settle it; slice 4 must check before writing rollout state.
+3. Blue-green and canary under spread. Settled in slice 4: blue-green (the default strategy) already runs per node on each sub's replica indexes and is kept. Canary runs as a hidden `--canary` clone app with its own weight routing, so `spreadWanted` keeps a clone on the plain single-node controller (unless it already has a spread to unwind).
 4. Which second node is used for the proof, and does the owner approve its cost?
 5. Is the 168 hour max age right, or should a cleanup row live until the node is removed?
