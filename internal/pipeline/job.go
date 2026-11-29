@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"strings"
 	"sync"
 	"time"
 
@@ -83,6 +84,9 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		jr.runEnv = e.cfg.RunEnv(ctx, run)
 	}
 	defer jr.sink.Close()
+	if strings.HasPrefix(row.Reason, store.PipelinePlacedPrefix) {
+		jr.logJob(placedLine(row.Reason))
+	}
 
 	rt, err := e.cfg.Runtime(row.NodeID)
 	if err != nil {

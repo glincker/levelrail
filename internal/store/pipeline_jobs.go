@@ -358,3 +358,6 @@ func (db *DB) DecidePipelineApproval(ctx context.Context, id int64, decision, by
 	n, _ := res.RowsAffected()
 	return n > 0, nil
 }
+
+// PipelinePlacedPrefix starts the reason of a job whose node was chosen by build placement.
+const PipelinePlacedPrefix = "placed: "

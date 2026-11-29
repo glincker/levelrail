@@ -32,8 +32,10 @@ type Engine struct {
 
 	mu     sync.Mutex
 	active map[string]context.CancelCauseFunc
-	ticks  int
-	idle   atomic.Bool
+	// nodeJobs counts running jobs per node for placement.
+	nodeJobs map[string]int
+	ticks    int
+	idle     atomic.Bool
 
 	// oidcRequests backs the runtime OIDC token request endpoint (see
 	// oidc_request.go): one entry per running job that opted into oidc,

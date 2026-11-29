@@ -156,6 +156,9 @@ type Config struct {
 	// MaxInputBytes caps one run parameter value.
 	MaxInputBytes int
 
+	// Placer chooses a node for jobs that name none; nil keeps them on the control plane.
+	Placer Placer
+
 	// Artifacts stores job artifact archives on disk. Nil means a job that
 	// declares artifacts fails with a clear error instead of dropping them.
 	Artifacts *ArtifactStore

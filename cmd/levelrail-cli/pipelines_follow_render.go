@@ -47,6 +47,9 @@ func (r *followRenderer) stage(s apiclient.PipelineStageEvent) error {
 	}
 	if s.Node != "" {
 		line += " on " + s.Node
+		if s.NodeWhy != "" {
+			line += " (" + s.NodeWhy + ")"
+		}
 	}
 	label := s.Job
 	if s.StageName != "" {

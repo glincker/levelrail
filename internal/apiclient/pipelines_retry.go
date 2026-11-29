@@ -51,6 +51,7 @@ type PipelineStageEvent struct {
 	Status     string `json:"status"`
 	DurationMS int64  `json:"duration_ms"`
 	Node       string `json:"node,omitempty"`
+	NodeWhy    string `json:"node_why,omitempty"`
 }
 
 // PipelineCacheEvent is a typed "cache" stream event for a finished job.

@@ -146,6 +146,8 @@ type Query struct {
 	AppTeamMembers []string
 	// Driver is the build driver the build needs; empty places it without a driver check.
 	Driver string
+	// WarmNodes are runners that already hold this work's cache; they only win a tie between equal scores.
+	WarmNodes map[string]bool
 }
 
 // SkipReasonDriverMissing is the stable reason a runner is skipped for lacking the requested build driver.
@@ -409,7 +411,7 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 	}
 	best, bestScore := live[0], scoreNode(live[0], q, p)
 	for _, n := range live[1:] {
-		if s := scoreNode(n, q, p); s > bestScore {
+		if s := scoreNode(n, q, p); s > bestScore || (s == bestScore && q.WarmNodes[n.ID] && !q.WarmNodes[best.ID]) {
 			best, bestScore = n, s
 		}
 	}
@@ -487,6 +489,9 @@ func explainChoice(n NodeInfo, q Query, p Policy) string {
 		b.WriteString("least loaded runner, ")
 	}
 	b.WriteString(n.label())
+	if q.WarmNodes[n.ID] {
+		b.WriteString(" (warm cache)")
+	}
 	if n.SlotsTotal > 0 {
 		fmt.Fprintf(&b, ": %d of %d slots free", n.freeSlots(), n.SlotsTotal)
 	}

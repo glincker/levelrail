@@ -12,6 +12,9 @@ const (
 	PipelineStreamPollDefault = 500 * time.Millisecond
 )
 
+// KeyPipelinePlacementSharedSlots makes pipeline jobs count against the build node slots.
+const KeyPipelinePlacementSharedSlots = "pipelines.placement.shared_slots"
+
 // Step cache bounds. The size ceiling matches the largest builder cache budget.
 const (
 	KeyPipelineStepCacheMaxBytes = "pipelines.step_cache.max_bytes"
@@ -34,6 +37,11 @@ func init() {
 		Key: KeyPipelineStepCacheTTL, Category: CategoryObservability, Kind: KindDuration, Default: PipelineStepCacheTTLDefault.String(), Env: "APP_PIPELINE_STEP_CACHE_TTL", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(PipelineStepCacheTTLFloor, PipelineStepCacheTTLCeil),
 		Title:      "Pipeline step cache: age bound", Description: "How long an unused pipeline step cache entry is kept, from 1h to 2160h. Using an entry restarts its age. A change applies to the next lookup.",
+	})
+	Register(Definition{
+		Key: KeyPipelinePlacementSharedSlots, Category: CategoryDeploys, Kind: KindBool, Default: "true", Env: "APP_PIPELINE_PLACEMENT_SHARED_SLOTS", Apply: ApplyLive,
+		Title:       "Pipeline jobs share build node slots",
+		Description: "When on, a pipeline job without a node counts against the same build slots as app builds on each node. Off gives pipeline jobs their own count per node, sized by the node slot limit. A change applies to the next job placement.",
 	})
 	Register(Definition{
 		Key: KeyPipelineStreamPoll, Category: CategoryObservability, Kind: KindDuration, Default: PipelineStreamPollDefault.String(), Env: "APP_PIPELINE_STREAM_POLL", Apply: ApplyLive,

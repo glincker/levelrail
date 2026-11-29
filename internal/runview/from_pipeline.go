@@ -2,6 +2,7 @@ package runview
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretmask"
@@ -37,8 +38,15 @@ func pipelineStage(j store.PipelineJob, now time.Time) Stage {
 		st.Needs = []string{}
 	}
 	_ = json.Unmarshal([]byte(j.MatrixJSON), &st.Matrix)
-	if j.NodeID != "" {
+	why, placed := strings.CutPrefix(j.Reason, store.PipelinePlacedPrefix)
+	switch {
+	case j.NodeID != "":
 		st.Node = &Node{ID: j.NodeID}
+	case placed:
+		st.Node = &Node{ID: "local"}
+	}
+	if st.Node != nil && placed {
+		st.Node.Why = secretmask.Mask(why)
 	}
 	for _, s := range j.Steps {
 		st.Steps = append(st.Steps, Step{

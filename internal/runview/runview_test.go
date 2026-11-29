@@ -62,3 +62,12 @@ func TestRunViewCarriesStageName(t *testing.T) {
 		t.Fatalf("stage name = %q", got.Stages[0].StageName)
 	}
 }
+
+func TestPipelinePlacementReasonShowsOnNode(t *testing.T) {
+	t.Parallel()
+	jobs := []store.PipelineJob{{Key: "a", Status: "running", NodeID: "n1", Reason: store.PipelinePlacedPrefix + "default build node n1"}}
+	got := FromPipeline(store.PipelineRun{ID: "r"}, jobs, time.Now())
+	if n := got.Stages[0].Node; n == nil || n.ID != "n1" || n.Why != "default build node n1" {
+		t.Fatalf("node = %+v", n)
+	}
+}

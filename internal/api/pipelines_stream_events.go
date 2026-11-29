@@ -40,6 +40,7 @@ type pipelineStageEvent struct {
 	EndedAt    *time.Time `json:"ended_at,omitempty"`
 	DurationMS int64      `json:"duration_ms"`
 	Node       string     `json:"node,omitempty"`
+	NodeWhy    string     `json:"node_why,omitempty"`
 }
 
 // pipelineCacheEvent reports a known cache outcome for a job.
@@ -74,7 +75,7 @@ func (e *pipelineEventState) write(w io.Writer, run store.PipelineRun, jobs []st
 			emitEvent(w, evStatus, pipelineStatusEvent{Scope: "job", Job: st.Key, Status: st.Status, Reason: st.Reason})
 			ev := pipelineStageEvent{Job: st.Key, Name: st.Name, StageName: st.StageName, Status: st.Status, StartedAt: st.StartedAt, EndedAt: st.EndedAt, DurationMS: st.DurationMS}
 			if st.Node != nil {
-				ev.Node = st.Node.ID
+				ev.Node, ev.NodeWhy = st.Node.ID, st.Node.Why
 			}
 			emitEvent(w, evStage, ev)
 			if st.Cache.State != runview.CacheUnknown && store.IsPipelineTerminal(st.Status) {
