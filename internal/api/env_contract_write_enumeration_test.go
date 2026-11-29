@@ -46,7 +46,7 @@ var envContractGuardCalls = map[string]bool{
 
 // envWriteExempt keys are "file:Receiver.Func" (receiver empty for a plain function), each with the reason.
 // Entries marked "reviewed safe" were judged against the contract and need no guard.
-var envWriteExempt = map[string]string{
+var envWriteExempt = map[string]string{ //nolint:gosec // function names and reasons, not credentials
 	"apps_clone.go:Router.handleCloneApp":                         "creates a new app, no contract exists yet",
 	"apps_create.go:Router.handleCreateApp":                       "creates a new app, no contract exists yet",
 	"app_import_stage.go:importApplier.finishStaging":             "reviewed safe: writes the staged row of an app being imported, which has no contract yet",
