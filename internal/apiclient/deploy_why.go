@@ -34,9 +34,20 @@ type DeployWhyEnvHint struct {
 	Reason string `json:"reason"`
 }
 
-// DeployWhyChanges carries the env attribution; other change fields stay server side.
+// DeployWhyChange is a before and after pair for one scalar setting.
+type DeployWhyChange struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// DeployWhyChanges is what differs from the last good deploy. Env keys by name only.
 type DeployWhyChanges struct {
-	EnvBy []DeployWhyEnvBy `json:"env_by,omitempty"`
+	Image      *DeployWhyChange `json:"image,omitempty"`
+	Port       *DeployWhyChange `json:"port,omitempty"`
+	EnvAdded   []string         `json:"env_added,omitempty"`
+	EnvRemoved []string         `json:"env_removed,omitempty"`
+	EnvChanged []string         `json:"env_changed,omitempty"`
+	EnvBy      []DeployWhyEnvBy `json:"env_by,omitempty"`
 }
 
 // DeployWhy is the verdict from GET /api/v1/deploys/{id}/why.
