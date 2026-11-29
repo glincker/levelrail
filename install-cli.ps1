@@ -49,7 +49,7 @@ function Invoke-LevelrailCliInstall {
     $repo = 'glincker/levelrail'
     $binaryName = 'levelrail-cli'
     $exeName = "$binaryName.exe"
-    $cosignIdentity = "https://github.com/$repo/\.github/workflows/release\.yml@.*"
+    $cosignIdentity = '^https://github\.com/glincker/levelrail/\.github/workflows/release\.yml@refs/tags/v.*$'
     $cosignIssuer = 'https://token.actions.githubusercontent.com'
 
     function Get-EnvValue([string]$Name) {
@@ -80,6 +80,11 @@ function Invoke-LevelrailCliInstall {
     $shortPath = Join-Path $installDir 'lrail.exe'
     $completionDir = Join-Path (Split-Path -Parent $installDir) 'completions'
     $completionPath = Join-Path $completionDir 'levelrail-cli.ps1'
+    $recordPath = Join-Path $installDir '.levelrail-cli-installed-files'
+    $shortCompletionPath = Join-Path $completionDir 'lrail.ps1'
+    # First release that publishes checksums.txt.sigstore.json.
+    $signedFrom = Get-EnvValue 'LEVELRAIL_SIGNED_FROM'
+    if (-not $signedFrom) { $signedFrom = '0.2.0' }
     $verifyMode = Get-EnvValue 'APP_INSTALL_VERIFY'
     if (-not $verifyMode) { $verifyMode = 'auto' }
     if (@('auto', 'require', 'off') -notcontains $verifyMode) {
@@ -229,8 +234,19 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         return [string]$pick.tag_name
     }
 
+    # True for a plain x.y.z tag at or above $signedFrom; anything else is unknown and stays lenient.
+    function Test-SignedEra([string]$Tag) {
+        $core = ($Tag.TrimStart('v') -split '[-+]')[0]
+        $floor = ($signedFrom.TrimStart('v') -split '[-+]')[0]
+        try { return ([version]$core) -ge ([version]$floor) } catch { return $false }
+    }
+
     function Confirm-Signature([string]$SumsFile, [string]$BaseUrl, [string]$VersionTag) {
         if ($verifyMode -eq 'off') { return }
+        if ((Get-EnvValue 'LEVELRAIL_SKIP_VERIFY') -eq '1' -and $verifyMode -ne 'require') {
+            Write-Warn 'LEVELRAIL_SKIP_VERIFY=1: skipping the signature check on checksums.txt'
+            return
+        }
         $cosign = Get-Command cosign -ErrorAction SilentlyContinue
         if (-not $cosign) {
             if ($verifyMode -eq 'require') {
@@ -244,11 +260,24 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
             Invoke-Download "$BaseUrl/checksums.txt.sigstore.json" $bundle 60
         } catch {
             if ($verifyMode -eq 'require') { Stop-Install "APP_INSTALL_VERIFY=require but $VersionTag publishes no checksums.txt.sigstore.json" }
+            if (Test-SignedEra $VersionTag) {
+                Stop-Install "$VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry, or set LEVELRAIL_SKIP_VERIFY=1 (or APP_INSTALL_VERIFY=off) to install on the checksum alone."
+            }
             Write-Warn "$VersionTag publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
             return
         }
-        & $cosign.Source verify-blob --bundle $bundle --certificate-identity-regexp $cosignIdentity --certificate-oidc-issuer $cosignIssuer $SumsFile *> $null
-        if ($LASTEXITCODE -ne 0) {
+        # Windows PowerShell 5.1 turns native stderr into a terminating error under Stop, so relax it for this call only.
+        $savedPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $null = & $cosign.Source verify-blob --bundle $bundle --certificate-identity-regexp $cosignIdentity --certificate-oidc-issuer $cosignIssuer $SumsFile 2>&1
+            $cosignExit = $LASTEXITCODE
+        } catch {
+            $cosignExit = 1
+        } finally {
+            $ErrorActionPreference = $savedPreference
+        }
+        if ($cosignExit -ne 0) {
             Stop-Install "cosign signature verification of checksums.txt failed for $VersionTag, refusing to install"
         }
         Write-Info 'Signature verified (cosign, keyless).'
@@ -333,9 +362,25 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         } else {
             Write-Info "$binPath not found, nothing to remove."
         }
-        foreach ($extra in @($shortPath, $completionPath)) {
-            if (Test-Path -LiteralPath $extra) { Remove-Item -LiteralPath $extra -Force -ErrorAction SilentlyContinue }
+        # Only files this installer recorded are deleted, so a lrail.exe or script from elsewhere survives.
+        $recorded = @()
+        if (Test-Path -LiteralPath $recordPath -PathType Leaf) {
+            $recorded = @(Get-Content -LiteralPath $recordPath | ForEach-Object { $_.Trim() } | Where-Object { $_ })
         }
+        foreach ($extra in @($shortPath, $completionPath, $shortCompletionPath)) {
+            if (-not (Test-Path -LiteralPath $extra)) { continue }
+            if ($recorded -contains $extra) {
+                try {
+                    Remove-Item -LiteralPath $extra -Force
+                } catch {
+                    Stop-Install "could not remove ${extra}: $($_.Exception.Message). Close any terminal running it and try again."
+                }
+                Write-Info "Removed $extra."
+            } else {
+                Write-Warn "$extra was not written by this installer, leaving it alone"
+            }
+        }
+        if (Test-Path -LiteralPath $recordPath) { Remove-Item -LiteralPath $recordPath -Force -ErrorAction SilentlyContinue }
         if ((Test-Path -LiteralPath $completionDir) -and -not (Get-ChildItem -LiteralPath $completionDir -Force)) {
             Remove-Item -LiteralPath $completionDir -Force
         }
@@ -369,10 +414,25 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     }
     Write-Info "Installed $binPath ($tag)."
 
-    try {
-        Copy-Item -LiteralPath $binPath -Destination $shortPath -Force
-    } catch {
-        Write-Warn "could not write ${shortPath}: $($_.Exception.Message). $binaryName still works."
+    # Paths written by this run; uninstall deletes only these.
+    $written = New-Object System.Collections.Generic.List[string]
+    $shortOk = $false
+    $hashNew = (Get-FileHash -LiteralPath $binPath -Algorithm SHA256).Hash
+    for ($attempt = 1; $attempt -le 3 -and -not $shortOk; $attempt++) {
+        try {
+            Copy-Item -LiteralPath $binPath -Destination $shortPath -Force
+            $shortOk = $true
+        } catch {
+            if ($attempt -lt 3) { Start-Sleep -Seconds 1 }
+        }
+    }
+    if ($shortOk) {
+        $written.Add($shortPath)
+    } elseif ((Test-Path -LiteralPath $shortPath) -and ((Get-FileHash -LiteralPath $shortPath -Algorithm SHA256).Hash -ne $hashNew)) {
+        # A locked, older lrail.exe would keep running the previous release, so say so loudly.
+        Stop-Install "could not replace ${shortPath} and it is older than $binPath. Close any terminal running lrail and run the installer again."
+    } else {
+        Write-Warn "could not write ${shortPath}. $binaryName still works."
     }
 
     $completionDone = $false
@@ -382,13 +442,26 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
             $script = & $binPath completion powershell
             if ($LASTEXITCODE -eq 0 -and $script) {
                 Set-Content -LiteralPath $completionPath -Value $script -Encoding UTF8
+                $written.Add($completionPath)
                 $completionDone = $true
+                if ($shortOk) {
+                    $shortScript = & $shortPath completion powershell
+                    if ($LASTEXITCODE -eq 0 -and $shortScript) {
+                        Set-Content -LiteralPath $shortCompletionPath -Value $shortScript -Encoding UTF8
+                        $written.Add($shortCompletionPath)
+                    }
+                }
             } else {
                 Write-Warn 'this release has no PowerShell completion, skipping it'
             }
         } catch {
             Write-Warn "could not write the PowerShell completion: $($_.Exception.Message)"
         }
+    }
+    try {
+        Set-Content -LiteralPath $recordPath -Value $written -Encoding UTF8
+    } catch {
+        Write-Warn "could not write the install record ${recordPath}: $($_.Exception.Message). Uninstall will leave lrail.exe and the completion script alone."
     }
 
     $pathState = Add-ToPath $installDir
@@ -404,7 +477,7 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     Write-Info "  lrail auth login --device"
     if ($completionDone) {
         Write-Info "Tab completion: add this line to your PowerShell profile ($PROFILE):"
-        Write-Info "  . '$completionPath'"
+        Write-Info ("  . '" + $completionPath.Replace("'", "''") + "'")
     }
     Write-Info ''
     Write-Info 'To uninstall, run in PowerShell:'

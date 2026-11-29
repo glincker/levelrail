@@ -2,6 +2,8 @@
 # Render the winget manifest set and the Scoop bucket JSON for a release tag
 # from its checksums.txt. The Windows assets are raw .exe files, so winget
 # installs them as portable and Scoop renames the download on install.
+# Only Scoop gets the lrail alias: a winget portable installer links one command
+# per file, so a second Commands entry would not create a second command.
 # Usage: scripts/release/gen-windows-manifests.sh <tag> <checksums.txt> <outdir>
 set -euo pipefail
 
@@ -43,7 +45,6 @@ PackageVersion: ${version}
 InstallerType: portable
 Commands:
   - levelrail-cli
-  - lrail
 Installers:
   - Architecture: x64
     InstallerUrl: ${base}/levelrail-cli-windows-amd64.exe

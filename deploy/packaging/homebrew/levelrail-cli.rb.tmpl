@@ -4,6 +4,8 @@ class LevelrailCli < Formula
   version "@VERSION@"
   license "Apache-2.0"
 
+  conflicts_with "levelrail", because: "both install bin/levelrail-cli"
+
   on_macos do
     on_arm do
       url "https://github.com/glincker/levelrail/releases/download/@TAG@/levelrail-cli-darwin-arm64"
@@ -29,7 +31,7 @@ class LevelrailCli < Formula
   def install
     bin.install Dir["levelrail-cli-*"].first => "levelrail-cli"
     chmod 0555, bin/"levelrail-cli"
-    generate_completions_from_executable(bin/"levelrail-cli", "completion")
+    generate_completions_from_executable(bin/"levelrail-cli", "completion", base_name: "levelrail-cli")
   end
 
   test do
