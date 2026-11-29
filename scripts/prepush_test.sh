@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Checks the pre-push ref classification, verified-tree key and bundle skip helpers.
+# No network and no real push. Usage: scripts/prepush_test.sh
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 2
+# shellcheck source=scripts/lib/prepush.sh
+. scripts/lib/prepush.sh
+
+fail=0
+Z=0000000000000000000000000000000000000000
+A=1111111111111111111111111111111111111111
+check() { # <name> <want> <got>
+	[ "$2" = "$3" ] || { echo "FAIL: $1 want '$2' got '$3'"; fail=1; }
+}
+refs() { printf 'refs/heads/x %s %s %s\n' "$A" "$1" "$Z"; }
+
+check "archive" light "$(refs refs/heads/archive/local/x | prepush_classify)"
+check "work" light "$(refs refs/heads/work/k8s-a | prepush_classify)"
+check "agent" light "$(refs refs/heads/worktree-agent-ab12 | prepush_classify)"
+check "release" full "$(refs refs/heads/release/v1.5.16 | prepush_classify)"
+check "main" full "$(refs refs/heads/main | prepush_classify)"
+check "other" full "$(refs refs/heads/feat/x | prepush_classify)"
+check "mixed" full "$( { refs refs/heads/work/a; refs refs/heads/release/v1; } | prepush_classify)"
+check "delete only" full "$(printf '(delete) %s refs/heads/work/a %s\n' "$Z" "$A" | prepush_classify)"
+check "empty" full "$(printf '' | prepush_classify)"
+
+check "test-only" no "$(printf 'web/src/a.test.tsx\nweb/src/x/__tests__/b.ts\n' | prepush_needs_bundle && echo yes || echo no)"
+check "locale" yes "$(printf 'web/src/locales/en/common.json\n' | prepush_needs_bundle && echo yes || echo no)"
+check "source plus test" yes "$(printf 'web/src/a.test.ts\nweb/src/b.tsx\n' | prepush_needs_bundle && echo yes || echo no)"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+export LEVELRAIL_VERIFIED_DIR="$tmp/v"
+k1="$(prepush_verified_key origin/release/a scripts/lib/prepush.sh)"
+k2="$(prepush_verified_key origin/release/b scripts/lib/prepush.sh)"
+[ "$k1" != "$k2" ] || { echo "FAIL: base ref must change the key"; fail=1; }
+prepush_verified_hit "$k1" && { echo "FAIL: hit before write"; fail=1; }
+prepush_verified_write "$k1"
+prepush_verified_hit "$k1" || { echo "FAIL: miss after write"; fail=1; }
+prepush_verified_hit "$k2" && { echo "FAIL: other key hit"; fail=1; }
+touch -t 200001010000 "$k1"
+prepush_verified_hit "$k1" && { echo "FAIL: expired key hit"; fail=1; }
+
+[ "$fail" -eq 0 ] && echo "prepush_test: ok"
+exit "$fail"

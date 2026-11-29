@@ -8,6 +8,7 @@
 #      LEVELRAIL_SLOT_MAX_WAIT  seconds before running anyway with a warning (default 1800)
 #      LEVELRAIL_SLOT_NOTICE    seconds between wait lines (default 30)
 #      LEVELRAIL_SLOT_POLL      seconds between slot probes (default 1)
+#      LEVELRAIL_GO_P           go build/test -p override, 0 disables the cap (default ncpu / slots, min 2)
 #      LEVELRAIL_SLOT_RECLAIM_STALE  seconds before an abandoned reclaim lock is broken (default 10)
 # bash 3.2 compatible (macOS has no flock); mkdir is the atomic lock.
 
@@ -89,6 +90,22 @@ _slot_busy() { # <root> <count>
 	echo "$c"
 }
 
+# Prints the -p value for go build/test: all cores for a lone owner, else a
+# fair share, so concurrent slots do not each spawn ncpu compiles.
+_slot_go_p() { # <root> <slots>
+	local root="$1" n="$2" ncpu busy p
+	case "${LEVELRAIL_GO_P:-}" in 0) return 0 ;; '' | *[!0-9]*) ;; *) echo "$LEVELRAIL_GO_P"; return 0 ;; esac
+	ncpu="$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)"
+	busy="$(_slot_busy "$root" "$n")"
+	if [ "$busy" -le 1 ]; then
+		echo "$ncpu"
+		return 0
+	fi
+	p=$((ncpu / n))
+	[ "$p" -lt 2 ] && p=2
+	echo "$p"
+}
+
 slot_run() {
 	local name="$1"
 	shift
@@ -126,6 +143,20 @@ slot_run() {
 		trap '[ -z "$child" ] || kill "$child" 2>/dev/null; exit 130' INT
 		trap '[ -z "$child" ] || kill "$child" 2>/dev/null; exit 143' TERM
 		export LEVELRAIL_SLOT_HELD=1
+		# Only go build/test take -p, and an explicit -p from the caller wins.
+		if [ "${1:-}" = go ] && { [ "${2:-}" = build ] || [ "${2:-}" = test ]; }; then
+			case " $* " in
+			*" -p "* | *" -p="*) ;;
+			*)
+				gop="$(_slot_go_p "$root" "$n")"
+				if [ -n "$gop" ]; then
+					sub="$2"
+					shift 2
+					set -- go "$sub" -p "$gop" "$@"
+				fi
+				;;
+			esac
+		fi
 		# Background plus wait so a TERM reaches the trap now, not after the job ends.
 		"$@" <&0 &
 		child=$!

@@ -573,6 +573,31 @@ comparison should use the fastest of several runs, not the median.
   `--prune` drops other copies older than `LEVELRAIL_GOLDEN_PRUNE_DAYS` (14).
 - Hooks, `scripts/test-fast.sh` and `scripts/pre-integrate.sh` add `-trimpath`
   to `GOFLAGS`, so worktrees at different paths share compiled Go packages.
+- To share the compiled-package cache with plain `go` commands outside the
+  hooks too, set it once per machine: `go env -w GOFLAGS=-trimpath`. The hooks
+  and `scripts/preflight.sh` already add it when unset.
+- Slotted `go build` and `go test` get `-p` set to cores divided by slots
+  (minimum 2), or all cores when only one slot is held. `LEVELRAIL_GO_P`
+  overrides it and `0` turns the cap off. An explicit `-p` in the command wins.
+- Pre-push skips build, tests, `tsc -b` and `vite build` when every pushed ref
+  is `archive/*`, `work/*` or `worktree-agent-*`: only the migration collision
+  and generated-files checks run, and one line says so. `release/*`, `main` and
+  every other ref run the full gate. `LEVELRAIL_PUSH_FORCE_FULL=1` forces the
+  full run.
+- A full pre-push pass is remembered under `levelrail-verified`, next to the
+  slot dir (`LEVELRAIL_VERIFIED_DIR` overrides it), keyed by the tree hash, base
+  ref, hook script contents and the `LEVELRAIL_PUSH_*` knobs. The same key
+  within `LEVELRAIL_VERIFIED_TTL_HOURS` (default 24) prints `already verified`
+  and exits 0. `LEVELRAIL_PUSH_FORCE_FULL=1` bypasses it. `scripts/prepush_test.sh`
+  tests the helpers.
+- Pre-push starts `tsc -b` beside the Go build and tests, then runs the
+  `vite build` bundle check after. The build is skipped when the diff under
+  `web/src` only touches test files (`*.test.ts`, `*.test.tsx`, `__tests__`);
+  locale JSON and everything else still builds.
+- `scripts/dev-bootstrap.sh` copies a recent `tsbuildinfo` (under
+  `LEVELRAIL_TSBUILDINFO_SEED_DAYS`, default 7) from the main checkout's
+  `web/node_modules/.tmp` into a new worktree, so its first `tsc -b` is
+  incremental. A missing source is ignored.
 - Pre-push clears the `GIT_*` variables git exports to hooks, so tests that
   create their own repositories behave the same in the foreground as in the
   background.

@@ -101,4 +101,13 @@ Darwin) cp -c -R "$golden" "$staging" 2>/dev/null || cp -R "$golden" "$staging" 
 esac
 rm -rf "$web/node_modules"
 mv "$staging" "$web/node_modules"
+# Seed a recent tsbuildinfo from the main checkout so the first tsc -b is incremental.
+# Best effort: a missing or unreadable source never fails the bootstrap.
+main_root="$(cd "$(git -C "$repo_root" rev-parse --git-common-dir 2>/dev/null)/.." 2>/dev/null && pwd || true)"
+seed="$main_root/web/node_modules/.tmp"
+if [ -n "$main_root" ] && [ "$main_root" != "$repo_root" ] && [ -d "$seed" ] \
+	&& [ ! -e "$web/node_modules/.tmp" ] \
+	&& [ -n "$(find "$seed" -name '*.tsbuildinfo' -mtime -"${LEVELRAIL_TSBUILDINFO_SEED_DAYS:-7}" 2>/dev/null | head -n1)" ]; then
+	cp -R "$seed" "$web/node_modules/.tmp" 2>/dev/null || true
+fi
 echo "dev-bootstrap: $how, web/node_modules ready ($hash)"
