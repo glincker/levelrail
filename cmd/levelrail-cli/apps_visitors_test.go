@@ -41,7 +41,7 @@ func TestAppsVisitorsSendsWindowAndPrintsHistory(t *testing.T) {
 	if gotPath != "/api/v1/apps/web/visitors" || !strings.Contains(gotQuery, "window=30d") || !strings.Contains(gotQuery, "domain=a.test") {
 		t.Errorf("request = %s?%s", gotPath, gotQuery)
 	}
-	for _, want := range []string{"visitors 5", "requests 12", "window 30d", "data since 2026-10-05 14:00 UTC", "PAGE"} {
+	for _, want := range []string{"People 5", "requests 12", "window 30d", "data since 2026-10-05 14:00 UTC", "PAGE"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output missing %q:\n%s", want, out)
 		}
@@ -124,5 +124,48 @@ func TestAppsVisitorsExportWritesFile(t *testing.T) {
 	}
 	if code, _, _ := runVisitors(t, "web", "--export", "xml", "--api-url", srv.URL); code != exitUsage {
 		t.Errorf("bad format exit = %d", code)
+	}
+}
+
+const visitorsPeopleBody = `{"app":"web","window":"24h","requests":50,"visitors":7,"sessions":9,"other_traffic":{"bots":3,"monitors":2,"api":20,"assets":10,"errors":4},"status":{"2xx":46,"4xx":4}}`
+
+func TestAppsVisitorsPrintsPeopleAndOtherTraffic(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(visitorsPeopleBody))
+	}))
+	t.Cleanup(srv.Close)
+	code, out, errOut := runVisitors(t, "web", "--api-url", srv.URL)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %q", code, errOut)
+	}
+	for _, want := range []string{"People 7", "visits (estimate) 9", "Other traffic  bots 3, monitors 2, api 20, assets 10, errors 4", "Measured at the ingress, visitors counted per day"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output missing %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestAppsVisitorsJSONKeepsPeopleFields(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(visitorsPeopleBody))
+	}))
+	t.Cleanup(srv.Close)
+	code, out, errOut := runVisitors(t, "web", "--json", "--api-url", srv.URL)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr = %q", code, errOut)
+	}
+	var got struct {
+		Sessions int `json:"sessions"`
+		Other    struct {
+			Bots, Monitors, API, Assets, Errors int
+		} `json:"other_traffic"`
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("json: %v\n%s", err, out)
+	}
+	if got.Sessions != 9 || got.Other.Monitors != 2 || got.Other.Errors != 4 {
+		t.Errorf("fields lost: %+v\n%s", got, out)
 	}
 }

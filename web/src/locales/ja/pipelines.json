@@ -183,5 +183,44 @@
     "failed": "失敗",
     "approve": "承認",
     "reject": "却下"
+  },
+  "runView": {
+    "jobsLabel": "ジョブ",
+    "stage": "ステージ {{stage}}",
+    "node": "ノード {{node}}",
+    "nodeWhy": "ノード {{node}}: {{why}}",
+    "retryJob": "再試行",
+    "cancelJob": "キャンセル",
+    "cancelConfirmTitle": "ジョブ {{job}} をキャンセルしますか?",
+    "cancelConfirmBody": "このジョブと、それに依存するすべてのジョブを停止します。ほかのジョブは動き続けます。",
+    "rerunFailed": "失敗したジョブを再実行",
+    "why": {
+      "running": "再試行する前に実行の完了を待ってください。",
+      "held": "実行は保留中です。先に保留を決定してください。",
+      "rejected": "実行は拒否されたため、再試行できません。",
+      "notRetryable": "再試行できるのは失敗またはキャンセルされたジョブだけです。",
+      "runFinished": "実行はすでに終了しています。",
+      "jobFinished": "ジョブはすでに終了しています。",
+      "nothingFailed": "失敗したジョブがないため、再実行するものはありません。"
+    },
+    "cache": {
+      "hit": "キャッシュヒット",
+      "partial": "キャッシュ {{cached}} / {{total}}",
+      "miss": "キャッシュミス",
+      "unknown": "キャッシュ不明",
+      "hitTip": "すべてのステップがキャッシュから取得されました。",
+      "partialTip": "一部のステップがキャッシュから取得されました。",
+      "missTip": "キャッシュから取得されたステップはありません。",
+      "unknownTip": "このジョブのキャッシュ結果は不明です。",
+      "firstMiss": "最初のミス: {{cause}}"
+    }
+  },
+  "stepCache": {
+    "title": "ステップキャッシュ",
+    "summary": "エントリ: {{count}}、サイズ {{size}}",
+    "clear": "キャッシュを消去",
+    "confirmTitle": "ステップキャッシュを消去しますか?",
+    "confirmBody": "パイプラインのステップは次回の実行でゼロから再構築されます。実行中のジョブには影響しません。",
+    "cleared": "ステップキャッシュを消去し、{{size}} を解放しました。"
   }
 }

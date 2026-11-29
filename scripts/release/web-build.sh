@@ -30,4 +30,6 @@ else
 fi
 
 test -s dist/index.html
+# The binary embeds br+gz only; the raw files are rebuilt from gz at request time.
+node scripts/pack-embed.mjs dist
 echo "web build ok (heap cap ${RELEASE_NODE_HEAP_MB:-8192} MB)"

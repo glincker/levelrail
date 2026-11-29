@@ -587,6 +587,13 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
+	// Signed data pack updates; does nothing unless addons.enabled and addons.auto_update_data_packs are on.
+	go func() {
+		if err := apiRouter.RunAddonsAutoUpdater(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("add-on auto updater stopped", slog.String("error", err.Error()))
+		}
+	}()
+
 	// Device login expiry sweep (api.Router.RunDeviceLoginExpirySweeper):
 	// audits each lapsed CLI login exactly once, even when no CLI polls.
 	go func() {

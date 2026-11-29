@@ -1,0 +1,77 @@
+{
+  "title": "Hub",
+  "description": "Despliegues recientes, ejecuciones de pipelines y nodos de compilación en una sola vista.",
+  "filters": {
+    "label": "Filtrar el hub",
+    "app": "App",
+    "allApps": "Todas las apps",
+    "status": "Estado",
+    "allStatuses": "Cualquiera",
+    "kind": "Tipo",
+    "allKinds": "Todos",
+    "clear": "Borrar filtros",
+    "statusGroup": "Filtrar por estado"
+  },
+  "status": {
+    "running": "En curso",
+    "succeeded": "Listo",
+    "failed": "Fallido",
+    "cancelled": "Cancelado",
+    "canceled": "Cancelado",
+    "ready": "Listo",
+    "queued": "En cola",
+    "building": "Compilando",
+    "held": "Retenido",
+    "superseded": "Reemplazado",
+    "rolled_back": "Revertido",
+    "pending": "Pendiente",
+    "skipped": "Omitido"
+  },
+  "kind": {
+    "deploy": "Despliegue",
+    "pipeline": "Pipeline"
+  },
+  "cache": {
+    "hit": "Caché acierto {{count}}",
+    "partial": "Caché parcial {{count}}",
+    "miss": "Caché fallo {{count}}",
+    "unknown": "Caché desconocido {{count}}"
+  },
+  "runs": {
+    "title": "Ejecuciones recientes"
+  },
+  "openRun": "Abrir ejecución",
+  "ranOn": "Ejecutado en {{node}}",
+  "stageProgress": "{{done}} de {{total}} etapas listas",
+  "noStages": "Aún sin etapas",
+  "nodes": {
+    "title": "Nodos de compilación",
+    "none": "Aún no hay nodos de compilación.",
+    "slots": "{{used}} de {{total}} ranuras",
+    "waiting": "{{count}} en espera",
+    "elastic": "Elástico",
+    "picked": "Siguiente elegido"
+  },
+  "loadMore": "Cargar más",
+  "retry": "Reintentar",
+  "error": {
+    "title": "No se pudo cargar el hub"
+  },
+  "empty": {
+    "title": "Aún no se ha ejecutado nada",
+    "description": "Los despliegues y las ejecuciones de pipelines aparecen aquí al iniciarse.",
+    "noMatch": "Ninguna ejecución coincide con estos filtros",
+    "noMatchHint": "Prueba otro estado o borra los filtros."
+  },
+  "bucket": {
+    "running": "En curso",
+    "succeeded": "Listo",
+    "failed": "Fallido",
+    "cancelled": "Cancelado",
+    "other": "Otro"
+  },
+  "jobs": {
+    "toggle": "Trabajos ({{count}})",
+    "label": "Trabajos de {{app}}"
+  }
+}

@@ -43,6 +43,7 @@ type Input struct {
 	TailLines        []string
 	TailMax          int
 	Changes          Changes
+	EnvHints         []EnvHint
 }
 
 // Report is the verdict and its evidence.
@@ -58,6 +59,7 @@ type Report struct {
 	Cause            *Cause     `json:"cause,omitempty"`
 	Tail             []TailLine `json:"tail,omitempty"`
 	Changes          Changes    `json:"changes"`
+	EnvHints         []EnvHint  `json:"env_hints,omitempty"`
 	Summary          []string   `json:"summary"`
 }
 
@@ -76,7 +78,7 @@ func Compute(in Input) Report {
 	sort.SliceStable(fresh, func(i, j int) bool { return fresh[i].Count > fresh[j].Count })
 	r := Report{DeployID: in.DeployID, ExitCode: in.ExitCode, OOMKilled: in.OOMKilled, Health: in.Health,
 		BaselineID: in.BaselineID, NewTemplateCount: len(fresh), NewTemplates: fresh,
-		Cause: in.Cause, Tail: CollapseTail(in.TailLines, in.TailMax), Changes: in.Changes}
+		Cause: in.Cause, Tail: CollapseTail(in.TailLines, in.TailMax), Changes: in.Changes, EnvHints: in.EnvHints}
 	switch {
 	case in.OOMKilled:
 		r.Verdict = VerdictOOMKilled

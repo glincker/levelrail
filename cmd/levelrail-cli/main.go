@@ -175,6 +175,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCleanup(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mobile":
 		return runMobile(prog, args[1:], stdout, stderr, lookupEnv)
+	case "addons":
+		return runAddons(prog, args[1:], stdout, stderr, lookupEnv)
 	case "plugins":
 		return runPlugins(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mail":
@@ -249,6 +251,12 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runDashboards(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pipelines":
 		return runPipelines(prog, args[1:], stdout, stderr, lookupEnv)
+	case "hub":
+		if len(args) > 1 && (args[1] == "-h" || args[1] == "--help") {
+			_, _ = fmt.Fprint(stdout, hubUsage(prog))
+			return exitOK
+		}
+		return runHub(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deployments", "deploys":
 		return runDeployments(prog, args[1:], stdout, stderr, lookupEnv)
 	case "traffic":

@@ -134,7 +134,7 @@ func (db *DB) RecordRolloutFailure(ctx context.Context, serviceName, image, reas
 		UPDATE deploy_attempts SET status = ?, rollout_state = ?, error = ?, finished_at = COALESCE(finished_at, ?)
 		WHERE id = (
 			SELECT id FROM deploy_attempts
-			WHERE service_name = ? AND image = ? AND status = ?
+			WHERE service_name = ? AND image = ? AND (status = ? OR `+inspectFailedSQL+`)
 			ORDER BY started_at DESC LIMIT 1
 		)
 	`, DeployAttemptStatusFailed, RolloutStateFailed, reason, time.Now().UTC().Format(time.RFC3339Nano),
@@ -143,6 +143,66 @@ func (db *DB) RecordRolloutFailure(ctx context.Context, serviceName, image, reas
 		return fmt.Errorf("store: record rollout failure for %q: %w", serviceName, err)
 	}
 	return nil
+}
+
+// InspectFailureReasonPrefix marks an attempt failed only because the
+// container runtime stayed unreachable, so a later pass can undo it.
+const InspectFailureReasonPrefix = "container runtime unreachable: "
+
+// inspectFailedSQL matches an attempt failed by RecordInspectFailure. substr
+// is case-sensitive, unlike LIKE, and a real failure replaces the error text.
+var inspectFailedSQL = fmt.Sprintf("(status = 'failed' AND substr(error, 1, %d) = '%s')", len(InspectFailureReasonPrefix), InspectFailureReasonPrefix)
+
+// RecordInspectFailure fails the service's newest attempt when it deployed
+// image and was not yet observed serving, and returns its id ("" when
+// nothing changed). Older, serving, superseded or mismatched rows are never touched.
+func (db *DB) RecordInspectFailure(ctx context.Context, serviceName, image, reason string) (string, error) {
+	reason = secretmask.Mask(reason)
+	var id string
+	err := db.QueryRowContext(ctx, `
+		UPDATE deploy_attempts SET status = ?, rollout_state = ?, error = ?, finished_at = COALESCE(finished_at, ?)
+		WHERE id = (
+			SELECT id FROM deploy_attempts WHERE service_name = ?
+			ORDER BY started_at DESC LIMIT 1
+		) AND image = ? AND status = ? AND rollout_state NOT IN (?, ?, ?, ?)
+		RETURNING id
+	`, DeployAttemptStatusFailed, RolloutStateFailed, reason, time.Now().UTC().Format(time.RFC3339Nano),
+		serviceName, image, DeployAttemptStatusSucceeded,
+		RolloutStateServing, RolloutStateSuperseded, RolloutStateMismatch, RolloutStateFailed).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("store: record inspect failure for %q: %w", serviceName, err)
+	}
+	return id, nil
+}
+
+// RecoverInspectFailure restores the attempt RecordInspectFailure failed
+// (id, or when empty the newest such row of image) to serving and
+// supersedes older serving rows. Any other failure stays failed.
+func (db *DB) RecoverInspectFailure(ctx context.Context, serviceName, image, id, runningImageID string) error {
+	if id == "" {
+		err := db.QueryRowContext(ctx, `
+			SELECT id FROM deploy_attempts WHERE service_name = ? AND image = ? AND `+inspectFailedSQL+`
+			ORDER BY started_at DESC LIMIT 1`, serviceName, image).Scan(&id)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("store: find inspect failure for %q: %w", serviceName, err)
+		}
+	}
+	res, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET status = ?, rollout_state = ?, running_image_id = ?, error = '', reason = ''
+		WHERE id = ? AND `+inspectFailedSQL, DeployAttemptStatusSucceeded, RolloutStateServing, runningImageID, id)
+	if err != nil {
+		return fmt.Errorf("store: recover inspect failure for %q: %w", serviceName, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return nil
+	}
+	return db.supersedeServingBefore(ctx, id)
 }
 
 // RecoverRestartRollout flips the service's newest attempt back to

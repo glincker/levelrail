@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { normalizeDetectedLanguage } from '../../i18n/detect'
 import { htmlLang } from '../../i18n/direction'
 import { languageFlag } from '../../lib/languageFlags'
+import { useAddonLanguages } from '../../hooks/useAddonLanguages'
 import { isSupportedLanguage, supportedLanguages } from '../../lib/languages'
 
 export interface LanguageMenuProps {
@@ -50,6 +51,7 @@ export function LanguageMenu({
   className,
 }: LanguageMenuProps) {
   const { t, i18n } = useTranslation('common')
+  const addonCodes = useAddonLanguages()
   const options = supportedLanguages(i18n)
   const nameOf = (code: string) =>
     languageFlag(code)?.native ??
@@ -131,6 +133,7 @@ export function LanguageMenu({
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
                   {entry?.english ?? o.code}
+                  {addonCodes.has(o.code) ? ` · ${t('language.addon')}` : ''}
                 </span>
               </span>
               {current ? (

@@ -21,6 +21,8 @@ var envGuardExempt = map[string]string{
 	"AddEnvRevision":       "snapshot of an already guarded write",
 	"SaveAppEnvSettings":   "settings flags, no keys",
 	"SetPreviewEnvExclude": "excludes an existing key, never creates one",
+	"ReplaceEnvContract":   "stores contract rules, not env values",
+	"MergeEnvContract":     "stores contract rules, not env values",
 }
 
 // TestEveryEnvWriterCallsTheGuard fails when a store method that writes env

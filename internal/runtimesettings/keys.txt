@@ -14,6 +14,14 @@ abuse.shards
 abuse.suggest_burst_seconds
 abuse.suggest_client_share
 account.preferences_max_bytes
+addons.auto_update_data_packs
+addons.enabled
+addons.index_max_age_hours
+addons.index_url
+addons.keep_versions
+addons.max_pack_mb
+addons.trusted_roots
+addons.update_interval_hours
 advisor.auto_apply
 advisor.idle_hours
 advisor.node_prices
@@ -54,6 +62,7 @@ api.rate_limit_redeem_rpm
 api.rate_limit_write_rpm
 api.route_stat_bound
 api.slow_request_threshold
+api.status_bucket_cache_seconds
 app.image_keep
 app.image_keep_overrides
 app_metrics.max_body_bytes
@@ -427,6 +436,8 @@ domains.tuning_min_timeout_seconds
 domains.wait_poll
 domains.wait_timeout
 domains.www_mode
+env.change_feed.hours
+env.contract.mode
 env.dangerous_keys_mode
 env.key_max_length
 env.key_policy
@@ -497,6 +508,8 @@ host.pressure_shed_enabled
 host.protected_oom_score_adj
 host.swap_size_mb
 host.unclean_restart_window
+hub.default_limit
+hub.max_limit
 iac.apply_enabled
 iac.compose_max_file_kb
 iac.compose_max_files
@@ -647,6 +660,10 @@ perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
 pipelines.oidc_listen_port
+pipelines.placement.shared_slots
+pipelines.step_cache.max_bytes
+pipelines.step_cache.ttl
+pipelines.stream_poll
 placement.affinity_max_terms
 preview.browser_cpu_millis
 preview.browser_memory_mb
@@ -701,6 +718,7 @@ quota.default_max_databases
 quota.default_max_memory_mb
 quota.default_max_previews
 reconcile.event_driven
+reconcile.inspect_fail_threshold
 reconcile.lag_warn_seconds
 reconcile.resync_seconds
 registry.dockerhub.limit_warn_percent
@@ -832,8 +850,10 @@ telemetry.metrics_retention
 telemetry.retention_batch_pause
 telemetry.retention_batch_rows
 telemetry.retention_sweep_budget
+telemetry.visitor_bot_patterns
 telemetry.visitor_history_retention
 telemetry.visitor_salt_rotation
+telemetry.visitor_session_timeout
 templates.cap_devices
 templates.cap_docker_api
 templates.cap_host_network

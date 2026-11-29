@@ -14,7 +14,12 @@ type ElasticDemandSource interface {
 	ElasticDemands(ctx context.Context) []buildrunners.Demand
 }
 
-// ElasticRunnerSource lists the elastic runners and what they cost so far. A later slice fills it.
+// ElasticDemandClearer is optional: a source that implements it drops the demands for an arch once a runner for it was created.
+type ElasticDemandClearer interface {
+	ClearElasticDemand(arch string)
+}
+
+// ElasticRunnerSource lists the elastic runners and what they cost so far. The control plane fills it with the real elastic rows unless a test or caller sets another.
 type ElasticRunnerSource interface {
 	ElasticRunners(ctx context.Context) []buildrunners.Runner
 	ElasticSpendMonthUSD(ctx context.Context) float64
@@ -46,6 +51,8 @@ type elasticPreviewResponse struct {
 	Provisions []buildrunners.Provision `json:"provisions"`
 	Destroys   []buildrunners.Destroy   `json:"destroys"`
 	Refusals   []buildrunners.Refusal   `json:"refusals"`
+	// Events are the worker's latest decisions, such as would_provision and would_destroy in dry run.
+	Events []elasticEvent `json:"events"`
 }
 
 // elasticCaps reads the live settings; a bad size entry leaves that arch unmapped so it refuses.
@@ -88,11 +95,10 @@ func (rt *Router) handleElasticRunnersPreview(w http.ResponseWriter, r *http.Req
 	if rt.elasticDemand != nil {
 		demands = append(demands, rt.elasticDemand.ElasticDemands(ctx)...)
 	}
-	if rt.elasticRunners != nil {
-		runners = append(runners, rt.elasticRunners.ElasticRunners(ctx)...)
-		caps.SpentMonthUSD = rt.elasticRunners.ElasticSpendMonthUSD(ctx)
-		caps.PriceBySize = rt.elasticRunners.ElasticPrices(ctx)
-	}
+	src := rt.elasticRunnerSource()
+	runners = append(runners, src.ElasticRunners(ctx)...)
+	caps.SpentMonthUSD = src.ElasticSpendMonthUSD(ctx)
+	caps.PriceBySize = src.ElasticPrices(ctx)
 	enabled := false
 	if rs := rt.RuntimeSettings(); rs != nil {
 		enabled = rs.Bool(ctx, KeyElasticRunnersEnabled)
@@ -100,6 +106,6 @@ func (rt *Router) handleElasticRunnersPreview(w http.ResponseWriter, r *http.Req
 	plan := buildrunners.Decide(demands, runners, caps, time.Now())
 	writeJSON(w, http.StatusOK, elasticPreviewResponse{
 		Enabled: enabled, Settings: view, Demands: demands, Runners: runners,
-		Provisions: plan.Provisions, Destroys: plan.Destroys, Refusals: plan.Refusals,
+		Provisions: plan.Provisions, Destroys: plan.Destroys, Refusals: plan.Refusals, Events: rt.elasticBuildWorker().recent(),
 	})
 }

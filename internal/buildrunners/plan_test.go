@@ -90,12 +90,12 @@ func TestDecideIdleTTLDestroys(t *testing.T) {
 	}
 }
 
-func TestDecideDestroyedRunnerFreesSlot(t *testing.T) {
+func TestDecideDestroyingRunnerHoldsSlotUntilConfirmed(t *testing.T) {
 	c := okCaps()
 	c.MaxRunners = 1
 	r := []Runner{{ID: "idle", Arch: "linux/arm64", Elastic: true, IdleSince: t0.Add(-time.Hour)}}
 	p := Decide([]Demand{{App: "a", Arch: "linux/arm64"}}, r, c, t0)
-	if len(p.Destroys) != 1 || len(p.Provisions) != 1 {
+	if len(p.Destroys) != 1 || len(p.Provisions) != 0 || len(p.Refusals) != 1 || p.Refusals[0].Code != CodeMaxRunners {
 		t.Fatalf("plan %+v", p)
 	}
 }

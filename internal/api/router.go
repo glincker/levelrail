@@ -140,6 +140,7 @@ import (
 	"github.com/glincker/levelrail/internal/heartbeat"
 	"github.com/glincker/levelrail/internal/imagelife"
 	"github.com/glincker/levelrail/internal/importplan"
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/reconcile/application"
@@ -161,6 +162,8 @@ type Router struct {
 	dash        *dashboardCache // never nil after NewRouter; WithDashboardCache sets the ttl
 	dashPrewarm bool
 	siteDiag    siteDiagnosisCache
+
+	statusBuckets statusBucketCache
 
 	logger                 *slog.Logger
 	brand                  *brand.Brand
@@ -270,13 +273,17 @@ type Router struct {
 	meshZone                string // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
 	readiness               ReadinessProbes
 	pendingStages           func() []string
-	meshSettings            meshSettingsState                                             // see mesh_settings.go
-	serverProfile           serverProfileState                                            // see server_profile.go
-	fixit                   fixitState                                                    // see fixit.go
-	buildPerf               BuildPerformanceStore                                         // see build_performance.go
-	buildQueue              buildQueueControl                                             // operator pause, drain and resume of new builds
-	buildRunnerNodes        build.NodeSource                                              // nil: the runner list shows the control plane only
-	elasticDemand           ElasticDemandSource                                           // nil: the elastic preview sees no demand
+	meshSettings            meshSettingsState     // see mesh_settings.go
+	serverProfile           serverProfileState    // see server_profile.go
+	fixit                   fixitState            // see fixit.go
+	buildPerf               BuildPerformanceStore // see build_performance.go
+	buildQueue              buildQueueControl     // operator pause, drain and resume of new builds
+	buildRunnerNodes        build.NodeSource      // nil: the runner list shows the control plane only
+	elasticDemand           ElasticDemandSource   // nil: the elastic preview sees no demand
+	elasticWorkerOnce       sync.Once
+	elasticWorker           *elasticWorker
+	elasticRowsOnce         sync.Once
+	elasticRows             *elasticRowSource
 	elasticRunners          ElasticRunnerSource                                           // nil: the elastic preview sees no elastic runners
 	builderProber           BuilderProber                                                 // nil: builder test returns 501
 	buildLoad               BuildLoadSource                                               // nil: the build center shows no live slot usage
@@ -823,6 +830,7 @@ type Router struct {
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default
 	pipelineEvents               PipelineEvents                                             // nil is valid: git events start no pipelines
 	forgeDeployments             ForgeDeploymentStore                                       // nil is valid: app deploys are not reported to git forges
+	pipelineStepCache            pipeline.StepCache                                         // nil is valid: step cache routes return 501
 	pipelineSync                 *pipelineSyncWiring                                        // nil is valid: pushes do not sync pipeline files and the sync routes return 501
 	oidcJWKS                     OIDCJWKSProvider                                           // nil is valid: GET /.well-known/jwks.json returns 404, no pipeline job can mint an oidc token either (internal/pipeline.Config.OIDCIssuer is left unset by cmd wiring in that case)
 	oidcJWKSLimiter              *apiRateLimiter                                            // per-IP budget for the unauthenticated JWKS endpoint, set alongside oidcJWKS
@@ -859,6 +867,7 @@ type Router struct {
 	parkedRetention              parkedRetentionState     // last retention run, for the dry run's next_run
 	appSummaryCache              summaryCache             // live restarts and db size for the apps list
 	announcementsState           announcementsHolder      // lazily built poller for the signed announcement feed
+	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	changes                      changeBus                // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore     // always set, same "core Store interface" shape as deployAttempts above

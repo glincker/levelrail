@@ -26,7 +26,8 @@
     "failedTitle": "Impossible d'obtenir un certificat",
     "enableFailed": "Impossible d'activer HTTPS.",
     "preflightTitle": "Les ports 80 ou 443 sont peut-être fermés",
-    "preflightBody": "Ce serveur n'a pas pu se joindre lui-même sur le port {{ports}} à son adresse publique. Let's Encrypt doit atteindre le port 80 (et 443 pour les renouvellements) depuis Internet. Ouvrez-les dans votre pare-feu cloud ou lancez l'étape de pare-feu de la configuration. Cette vérification peut être erronée derrière certains routeurs, attendez donc le certificat avant de changer quoi que ce soit."
+    "preflightBody": "Ce serveur n'a pas pu se joindre lui-même sur le port {{ports}} à son adresse publique. Let's Encrypt doit atteindre le port 80 (et 443 pour les renouvellements) depuis Internet. Ouvrez-les dans votre pare-feu cloud ou lancez l'étape de pare-feu de la configuration. Cette vérification peut être erronée derrière certains routeurs, attendez donc le certificat avant de changer quoi que ce soit.",
+    "noHostnameKnownIp": "L'adresse IP publique de ce serveur est {{ip}}, mais il n'a pas encore de nom d'hôte sans DNS. Définissez APP_PUBLIC_HOST sur cette IP et redémarrez, ou utilisez votre propre domaine ci-dessous."
   },
   "hint": {
     "unreachable": "Let's Encrypt n'a pas pu joindre ce serveur sur le port 80. Ouvrez les ports 80 et 443 dans votre pare-feu et dans le groupe de sécurité de votre fournisseur cloud, puis réessayez.",

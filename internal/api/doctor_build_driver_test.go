@@ -25,3 +25,16 @@ func TestDoctorBuildDriverBuildah(t *testing.T) {
 		t.Fatalf("usable binary must be ok: %+v", got)
 	}
 }
+
+func TestDoctorBuildDriverKo(t *testing.T) {
+	old := koProbe
+	t.Cleanup(func() { koProbe = old })
+	koProbe = func(context.Context, string) (string, error) { return "", errors.New("not found") }
+	if got := doctorBuildDriverFor(context.Background(), BuildDriverKo); got.Status != doctorStatusWarn {
+		t.Fatalf("missing binary must warn: %+v", got)
+	}
+	koProbe = func(context.Context, string) (string, error) { return "0.17.1", nil }
+	if got := doctorBuildDriverFor(context.Background(), BuildDriverKo); got.Status != doctorStatusOK {
+		t.Fatalf("usable binary must be ok: %+v", got)
+	}
+}

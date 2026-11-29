@@ -38,3 +38,18 @@ func MissingRequired(f *File, vars map[string]string) []MissingVar {
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
 }
+
+// RequiredEnvKeys lists, per service key, the environment keys whose value
+// uses a required reference (${NAME:?msg}). Key names only, never values.
+func RequiredEnvKeys(f *File) map[string][]string {
+	out := map[string][]string{}
+	for svcKey, svc := range f.Services {
+		for envKey, val := range svc.Environment {
+			if requiredVarPattern.MatchString(val) {
+				out[svcKey] = append(out[svcKey], envKey)
+			}
+		}
+		sort.Strings(out[svcKey])
+	}
+	return out
+}

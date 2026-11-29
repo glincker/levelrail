@@ -14,6 +14,8 @@ Usage:
   levelrail-cli env restore <app> <revision> --confirm <app> [flags]            restore an earlier env revision as a new one
   levelrail-cli env pull <app> [--file .env] [--masked] [flags]                 write an app's env vars to a local .env file
   levelrail-cli env push <app> [--file .env] [--dry-run] [--keep-existing] [flags]   merge a local .env file into an app's env vars
+  levelrail-cli env check <app> [--file F] [--schema F] [--compose F] [--format text|json|github]   fail when the app lacks keys the repo needs
+  levelrail-cli env lint <file>... [--format text|json|github]   check dotenv files offline for bad keys, duplicates and credential-looking values
 
 Pull asks for your password (and authenticator code) once so secret values
 are written too, and creates the file with owner-only permissions. Use

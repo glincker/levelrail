@@ -435,6 +435,7 @@
   "noStages": {
     "prebuilt": "没有构建阶段：此部署使用了预构建镜像。",
     "label": "此部署的阶段",
+    "pullWarning": "摘要解析失败,已使用未解析的镜像部署",
     "step": {
       "build": "构建",
       "publish": "发布",
@@ -450,7 +451,8 @@
       "done": "已完成",
       "failed": "失败",
       "skipped": "已跳过",
-      "unknown": "等待中"
+      "unknown": "等待中",
+      "warning": "警告"
     }
   }
 }

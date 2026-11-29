@@ -3,6 +3,7 @@ package runtimesettings
 import (
 	"encoding/json"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -124,5 +125,27 @@ func TestAccessLogSizeSetting(t *testing.T) {
 	}
 	if got := svc.Limit(ctx, KeyAccessLogSize); got != 0 {
 		t.Fatalf("0 must disable, got %d", got)
+	}
+}
+
+func TestBotPatternChecks(t *testing.T) {
+	for _, bad := range []string{"ab", "#note", " pad", "cafébot", strings.Repeat("x", maxBotPatternLen+1)} {
+		if botPatternCheck(bad) == nil {
+			t.Errorf("%q must be rejected", bad)
+		}
+	}
+	if botPatternCheck("acme-fetcher/1") != nil {
+		t.Error("a plain token must pass")
+	}
+	if botPatternListCheck(`["abc"]`) != nil {
+		t.Error("a short list must pass")
+	}
+	long := make([]string, maxBotPatterns+1)
+	for i := range long {
+		long[i] = "abc"
+	}
+	b, _ := json.Marshal(long)
+	if botPatternListCheck(string(b)) == nil {
+		t.Error("an oversize list must be rejected")
 	}
 }

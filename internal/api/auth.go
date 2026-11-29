@@ -530,6 +530,8 @@ func (rt *Router) callAudited(w http.ResponseWriter, r *http.Request, required, 
 	next(rec, r)
 	if rec.status < http.StatusBadRequest && !tagOnly {
 		rt.markSearchDirty()
+		// Any audited mutation may change an app's status, so drop cached buckets.
+		rt.statusBuckets.invalidate()
 	}
 
 	actorName := rt.auditActorName(r.Context(), actorType, actorID, tokenName)

@@ -138,3 +138,21 @@ func TestNeverBlocksRouterAndCountsAsDemand(t *testing.T) {
 		t.Fatalf("demands = %+v", got)
 	}
 }
+
+func TestMacNodeBuildsLinuxImages(t *testing.T) {
+	mac := pnode("mac", func(n *NodeInfo) { n.Arch = "darwin/arm64" })
+	lin := pnode("lin", func(n *NodeInfo) { n.Arch = "linux/arm64" })
+	q := Query{TargetArch: "linux/arm64"}
+	for _, strat := range []Strategy{StrategyFirst, StrategyLeastLoaded} {
+		p := Policy{Strategy: strat, PlacementOrder: []string{"mac", "lin"}}
+		if d := ChooseBuildNode([]NodeInfo{lin, mac}, q, p); d.Node != "mac" {
+			t.Fatalf("%s: want the mac node from the order, got %+v", strat, d)
+		}
+	}
+	if d := ChooseBuildNode([]NodeInfo{mac}, Query{TargetArch: "linux/amd64"}, Policy{Strategy: StrategyLeastLoaded}); d.Node != "" {
+		t.Fatalf("an arm64 Mac must not take an amd64 build: %+v", d)
+	}
+	if got := ContainerPlatform("darwin/arm64"); got != "linux/arm64" {
+		t.Fatalf("container platform %q", got)
+	}
+}

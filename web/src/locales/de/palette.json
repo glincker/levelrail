@@ -139,6 +139,7 @@
       "nav-deployments": "Deployment-Verlauf über alle Apps.",
       "nav-deploy-timeline": "Ein Zeitverlauf der Releases und was sich geändert hat.",
       "nav-builds": "Build-Warteschlange, Logs und Cache für Container-Images.",
+      "nav-hub": "Deploys, Pipeline-Läufe und Build-Knoten in einer Ansicht.",
       "nav-functions": "Kleine Funktionen, die ohne langlebige App laufen.",
       "nav-projects": "Apps und Umgebungen nach Projekt gruppieren.",
       "nav-pipelines": "Ein Release durch Stufen befördern.",
@@ -194,7 +195,8 @@
       "action-mail-add": "Öffnet das Postfachformular auf der Mail-Seite.",
       "action-mail-backup": "Startet jetzt ein Backup Ihres Mailservers.",
       "action-mail-webmail": "Öffnet Webmail in einem neuen Tab.",
-      "action-mail-queue": "Öffnet die Warteschlange für ausgehende Mails."
+      "action-mail-queue": "Öffnet die Warteschlange für ausgehende Mails.",
+      "settings-addons": "Installierte Add-on-Pakete wie zusätzliche Sprachen."
     },
     "logs": "Logs",
     "deploys": "Deploys",

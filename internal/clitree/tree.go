@@ -7,7 +7,7 @@ type Node struct {
 	Subs map[string]*Node
 }
 
-// Tree mirrors every CLI dispatch switch; the CLI's drift test keeps them in sync.
+// Tree nests every CLI verb by hand; dispatched_gen.go lists the verbs and the CLI drift test compares both.
 var Tree = map[string]*Node{
 	"deploy":         nil,
 	"docs":           nil,
@@ -169,7 +169,7 @@ var Tree = map[string]*Node{
 			"list": nil, "delete": nil, "teardown": nil, "extend": nil, "settings": nil, "enable": nil, "disable": nil, "sweep": nil, "limits": nil, "approve": nil,
 			"pr-status": {Subs: map[string]*Node{"enable": nil, "disable": nil}},
 		}},
-		"env": {Subs: map[string]*Node{"import": nil, "export": nil, "get": nil, "diff": nil, "pull": nil, "push": nil, "check": nil, "history": nil, "convert-to-secret": nil}},
+		"env": {Subs: map[string]*Node{"import": nil, "export": nil, "get": nil, "diff": nil, "pull": nil, "push": nil, "check": nil, "history": nil, "convert-to-secret": nil, "contract": {Subs: map[string]*Node{"show": nil, "set": nil, "check": nil}}}},
 		"secrets": {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil, "lock": nil, "build-time": nil, "scan": nil,
 			"rotation": {Subs: map[string]*Node{"list": nil, "due": nil, "set": nil, "remove": nil, "rotate": nil, "replace": nil}}}},
 		"git-source":         {Subs: map[string]*Node{"validate": nil, "commits": nil, "get": nil, "show": nil, "detect": nil, "affected": nil, "set": nil, "settings": nil, "rotate-secret": nil, "register-webhook": nil, "delete": nil, "disconnect": nil, "ssh-key": {Subs: map[string]*Node{"show": nil, "generate": nil, "rotate": nil, "delete": nil}}, "plan": nil, "deploy": nil, "compose": nil, "compose-deploy": nil}},
@@ -209,7 +209,7 @@ var Tree = map[string]*Node{
 	"models":     {Subs: map[string]*Node{"list": nil, "get": nil, "deploy": nil, "logs": nil, "delete": nil, "restart": nil, "rotate-key": nil, "metrics": nil, "fit": nil, "residency": nil, "swap-group": nil, "wake": nil, "sleep": nil, "gpus": nil, "preflight": nil, "catalog": nil, "benchmark": nil, "cache": {Subs: map[string]*Node{"list": nil, "prune": nil}}, "keys": {Subs: map[string]*Node{"list": nil, "create": nil, "revoke": nil, "rotate": nil}}, "endpoint": {Subs: map[string]*Node{"add": nil, "test": nil, "routing": nil, "credential": nil}}, "usage": nil}},
 	"databases":  {Subs: map[string]*Node{"audit": nil, "advisor": nil, "tag": nil, "untag": nil, "tags": nil, "rotate-password": nil, "connection-string": nil, "move-env": nil, "connect": nil, "tunnel": nil, "link": nil, "links": nil, "adopt": nil, "probe": nil, "import-hosted": nil, "create": nil, "list": nil, "get": nil, "status": nil, "delete": nil, "stop": nil, "start": nil, "resource-recommendation": nil, "metrics": nil, "logs": nil, "slow-queries": nil, "query": nil, "schema": nil, "set-project": nil, "clear-project": nil, "set-node": nil, "clear-node": nil, "set-resources": nil, "set-version": nil, "major-upgrade": nil, "major-upgrades": nil, "major-upgrade-rollback": nil, "major-upgrade-discard": nil, "upgrades": nil, "upgrade-policy": nil, "upgrade-now": nil, "versions": nil, "catalog": {Subs: map[string]*Node{"status": nil, "refresh": nil, "set": nil}}, "public-access": {Subs: map[string]*Node{"set": nil, "clear": nil}}, "pooler": {Subs: map[string]*Node{"show": nil, "enable": nil, "disable": nil}}, "params": {Subs: map[string]*Node{"show": nil, "set": nil, "unset": nil, "rollback": nil, "discard": nil, "apply": nil}}, "branch": {Subs: map[string]*Node{"create": nil, "diff": nil, "pr": nil, "pr-close": nil}}, "export": nil, "import": nil, "clone": nil, "users": {Subs: map[string]*Node{"list": nil, "create": nil, "rotate": nil, "disable": nil, "enable": nil, "delete": nil}}, "access": {Subs: map[string]*Node{"temp": nil, "list": nil, "revoke": nil, "who": nil, "grant": nil}}, "network": {Subs: map[string]*Node{"show": nil, "allow": nil, "deny": nil, "make-private": nil, "scope": nil, "tls": nil}}, "engine-stats": nil, "explorer": {Subs: map[string]*Node{"capabilities": nil}}, "redis": {Subs: map[string]*Node{"info": nil, "slowlog": nil, "clients": nil}}, "dynamo": {Subs: map[string]*Node{"tables": nil, "query": nil, "scan": nil}}, "mongo": {Subs: map[string]*Node{"collections": nil, "find": nil}}, "restore-test": nil, "query-history": {Subs: map[string]*Node{"list": nil, "clear": nil}}, "saved-queries": {Subs: map[string]*Node{"list": nil, "add": nil, "delete": nil}}}},
 	"images":     {Subs: map[string]*Node{"list": nil, "layers": nil, "gc": nil, "rm": nil, "prune": nil, "verify": nil, "policy": nil, "lint": nil, "health": nil, "status": nil, "retention": {Subs: map[string]*Node{"get": nil, "set": nil}}}},
-	"builds":     {Subs: map[string]*Node{"list": nil, "show": nil, "logs": nil, "cancel": nil, "retry": nil, "cache": {Subs: map[string]*Node{"quota": nil}}, "prune": nil, "queue": nil, "runners": {Subs: map[string]*Node{"elastic": {Subs: map[string]*Node{"preview": nil}}}}, "runner": nil, "placement": {Subs: map[string]*Node{"show": nil, "set": nil}}, "record": nil, "pause": nil, "resume": nil, "drain": nil, "kill-all": nil}},
+	"builds":     {Subs: map[string]*Node{"list": nil, "show": nil, "logs": nil, "cancel": nil, "retry": nil, "cache": {Subs: map[string]*Node{"quota": nil}}, "prune": nil, "queue": nil, "runners": {Subs: map[string]*Node{"elastic": {Subs: map[string]*Node{"preview": nil}}}}, "runner": nil, "drivers": {Subs: map[string]*Node{"set": nil}}, "placement": {Subs: map[string]*Node{"show": nil, "set": nil}}, "record": nil, "pause": nil, "resume": nil, "drain": nil, "kill-all": nil}},
 	"dashboards": {Subs: map[string]*Node{"list": nil, "show": nil, "create": nil, "export": nil, "import": nil, "delete": nil}},
 	"resources":  {Subs: map[string]*Node{"list": nil, "tag": nil, "untag": nil, "views": {Subs: map[string]*Node{"list": nil, "save": nil, "delete": nil}}}},
 	"auth": {Subs: map[string]*Node{"login": nil, "whoami": nil, "status": nil, "trust-server": nil, "session-link": nil, "code": nil, "approve": nil, "deny": nil, "code-login": nil, "activity": nil, "export": nil, "unlink": nil, "email-change": {Subs: map[string]*Node{"request": nil, "confirm": nil}}, "delete-account": nil, "preferences": {Subs: map[string]*Node{"get": nil, "set": nil}}, "devices": {Subs: map[string]*Node{"revoke": nil, "trusted": {Subs: map[string]*Node{"list": nil, "revoke": nil}}}}, "sign-in-requests": {Subs: map[string]*Node{"list": nil, "reveal": nil}}, "passkeys": {Subs: map[string]*Node{"list": nil, "rename": nil, "remove": nil}}, "2fa": {Subs: map[string]*Node{
@@ -218,6 +218,7 @@ var Tree = map[string]*Node{
 	"profile": {Subs: map[string]*Node{"list": nil}},
 	"tokens":  {Subs: map[string]*Node{"create": nil, "list": nil, "ls": nil, "prune": nil, "revoke": nil, "unused": nil, "cleanup": nil, "scrape": nil}},
 	"cleanup": {Subs: map[string]*Node{"list": nil, "preview": nil, "run": nil, "mode": nil, "runs": nil}},
+	"addons":  {Subs: map[string]*Node{"list": nil, "index": nil, "refresh": nil, "install": nil, "remove": nil, "rollback": nil, "validate": nil}},
 	"plugins": {Subs: map[string]*Node{"list": nil, "show": nil, "inspect": nil, "install": nil, "upgrade": nil, "restart": nil, "uninstall": nil, "approve": nil, "enable": nil, "disable": nil, "remove": nil, "test": nil, "dns-provider": nil, "run": nil, "trust": {Subs: map[string]*Node{"add": nil, "list": nil, "remove": nil}}, "marketplace": {Subs: map[string]*Node{"search": nil, "info": nil, "install": nil, "update": nil, "refresh": nil, "sources": {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil}}}}}},
 	"mobile":  {Subs: map[string]*Node{"pair": nil, "devices": {Subs: map[string]*Node{"list": nil, "revoke": nil}}}},
 	"domains": {Subs: map[string]*Node{
@@ -354,9 +355,10 @@ var Tree = map[string]*Node{
 		"package-registries": {Subs: map[string]*Node{"list": nil, "add": nil, "test": nil, "delete": nil}},
 	}},
 	"flags":        {Subs: map[string]*Node{"create": nil, "list": nil, "get": nil, "set": nil, "delete": nil}},
-	"pipelines":    {Subs: map[string]*Node{"list": nil, "validate": nil, "save": nil, "delete": nil, "run": nil, "runs": nil, "logs": nil, "cancel": nil, "approve": nil, "sync": nil, "artifacts": nil, "triggers": nil, "templates": nil, "fixes": nil, "insights": nil, "oidc": nil}},
+	"pipelines":    {Subs: map[string]*Node{"list": nil, "validate": nil, "save": nil, "delete": nil, "run": nil, "runs": nil, "logs": nil, "cancel": nil, "approve": nil, "sync": nil, "artifacts": nil, "cache": nil, "triggers": nil, "templates": nil, "fixes": nil, "insights": nil, "oidc": nil}},
 	"preview":      {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil, "capture": nil, "prune": nil}},
 	"environments": {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil, "set-default": nil, "builders": {Subs: map[string]*Node{"get": nil, "set": nil}}}},
+	"hub":          nil,
 	"deployments":  {Subs: map[string]*Node{"list": nil, "watch": nil, "summary": nil, "timeline": nil, "why": nil}},
 	"lb":           {Subs: map[string]*Node{"list": nil, "show": nil, "set": nil, "clear": nil, "status": nil, "check": nil, "history": nil, "upstream": nil, "export": nil, "import": nil}},
 	"certs":        {Subs: map[string]*Node{"budget": nil}},

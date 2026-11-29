@@ -11,6 +11,7 @@ import { dismissBanner, isBannerDismissed } from '@/lib/bannerDismissal'
 import { RunnerCard } from './RunnerCard'
 import { RunnerStrip } from './RunnerStrip'
 import { FarmSummaryCard } from './FarmSummaryCard'
+import { EnginesCard } from './EnginesCard'
 import { useIsRoot } from '../../hooks/useIsRoot'
 
 // Root-only and rarely changed, so it stays out of the deployments chunk.
@@ -41,6 +42,10 @@ export function RunnersPanel({
       <Suspense fallback={null}>
         <BuildOrderCard />
       </Suspense>
+    ) : null
+  const enginesCard =
+    data && runners.length > 0 && (!compact || multi) ? (
+      <EnginesCard view={data} />
     ) : null
   const strategyLabel = (v: string) =>
     v === 'first'
@@ -115,6 +120,7 @@ export function RunnersPanel({
           {addNodeHint}
         </section>
         {orderCard}
+        {enginesCard}
       </div>
     )
   }
@@ -148,6 +154,7 @@ export function RunnersPanel({
       ) : runners.length > 0 ? (
         <>
           {orderCard}
+          {enginesCard}
           <FarmSummaryCard />
           <CardGrid min="md">
             {runners.map((r) => (

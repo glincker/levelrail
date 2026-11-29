@@ -25,4 +25,18 @@ describe('firstRunSteps', () => {
     expect(steps.every((s) => s.done)).toBe(true)
     expect(steps.some((s) => s.current)).toBe(false)
   })
+  it('uses a completed body for done steps and the instruction otherwise', () => {
+    const steps = firstRunSteps({ appCount: 1, domainCount: 0, httpsOff: true })
+    expect(steps.map((s) => s.bodyKey)).toEqual([
+      'firstRun.deploy.bodyDone',
+      'firstRun.domain.body',
+      'firstRun.https.body',
+    ])
+    const all = firstRunSteps({ appCount: 1, domainCount: 1, httpsOff: false })
+    expect(all.map((s) => s.bodyKey)).toEqual([
+      'firstRun.deploy.bodyDone',
+      'firstRun.domain.bodyDone',
+      'firstRun.https.bodyDone',
+    ])
+  })
 })

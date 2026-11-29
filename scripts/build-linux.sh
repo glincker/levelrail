@@ -15,7 +15,7 @@ version="$(bash scripts/git-version.sh)"
 commit="$(git rev-parse --short HEAD)"
 
 echo "==> web ($commit)"
-(cd web && { [ -d node_modules ] || npm ci; } && npx vite build >/dev/null)
+(cd web && { [ -d node_modules ] || npm ci; } && npx vite build >/dev/null && node scripts/pack-embed.mjs dist >/dev/null)
 
 echo "==> go build linux/$arch as $version"
 mkdir -p "$(dirname "$out")"

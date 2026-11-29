@@ -79,8 +79,48 @@ type IndexEnvelope struct {
 
 // IndexSignedMessage is the exact byte string an index root signs.
 func IndexSignedMessage(payload []byte) []byte {
+	return EnvelopeSignedMessage(indexFormat, payload)
+}
+
+// EnvelopeSignedMessage binds a format tag and the payload hash, so an
+// envelope signed for one catalog format never verifies as another.
+func EnvelopeSignedMessage(format string, payload []byte) []byte {
 	sum := sha256.Sum256(payload)
-	return []byte(indexFormat + "\n" + hex.EncodeToString(sum[:]))
+	return []byte(format + "\n" + hex.EncodeToString(sum[:]))
+}
+
+// SignEnvelope wraps payload in a signed envelope of the given format.
+func SignEnvelope(priv ed25519.PrivateKey, format string, payload []byte) ([]byte, error) {
+	env := IndexEnvelope{
+		Format:    format,
+		Payload:   base64.StdEncoding.EncodeToString(payload),
+		Signature: base64.StdEncoding.EncodeToString(ed25519.Sign(priv, EnvelopeSignedMessage(format, payload))),
+	}
+	return json.MarshalIndent(env, "", "  ")
+}
+
+// OpenEnvelope checks size, format tag and the root signature, in that order,
+// and returns the signed payload bytes. Nothing is decoded before the signature holds.
+func OpenEnvelope(raw []byte, root ed25519.PublicKey, format string, maxBytes int) ([]byte, error) {
+	if len(raw) > maxBytes {
+		return nil, ErrIndexTooLarge
+	}
+	var env IndexEnvelope
+	if err := json.Unmarshal(raw, &env); err != nil || env.Format != format {
+		return nil, ErrIndexFormat
+	}
+	payload, err := base64.StdEncoding.DecodeString(env.Payload)
+	if err != nil || len(payload) == 0 || len(payload) > maxBytes {
+		return nil, ErrIndexFormat
+	}
+	sig, err := base64.StdEncoding.DecodeString(strings.TrimSpace(env.Signature))
+	if err != nil || len(sig) != ed25519.SignatureSize || len(root) != ed25519.PublicKeySize {
+		return nil, ErrIndexSignature
+	}
+	if !ed25519.Verify(root, EnvelopeSignedMessage(format, payload), sig) {
+		return nil, ErrIndexSignature
+	}
+	return payload, nil
 }
 
 // SignIndex validates idx and returns the signed envelope bytes.
@@ -92,34 +132,15 @@ func SignIndex(priv ed25519.PrivateKey, idx Index) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("plugin: encode index: %w", err)
 	}
-	env := IndexEnvelope{
-		Format:    indexFormat,
-		Payload:   base64.StdEncoding.EncodeToString(payload),
-		Signature: base64.StdEncoding.EncodeToString(ed25519.Sign(priv, IndexSignedMessage(payload))),
-	}
-	return json.MarshalIndent(env, "", "  ")
+	return SignEnvelope(priv, indexFormat, payload)
 }
 
 // ParseIndex verifies the envelope against root and returns the index plus the
 // sha256 of the signed payload. The signature is checked before the payload is decoded.
 func ParseIndex(raw []byte, root ed25519.PublicKey) (Index, string, error) {
-	if len(raw) > maxIndexBytes {
-		return Index{}, "", ErrIndexTooLarge
-	}
-	var env IndexEnvelope
-	if err := json.Unmarshal(raw, &env); err != nil || env.Format != indexFormat {
-		return Index{}, "", ErrIndexFormat
-	}
-	payload, err := base64.StdEncoding.DecodeString(env.Payload)
-	if err != nil || len(payload) == 0 || len(payload) > maxIndexBytes {
-		return Index{}, "", ErrIndexFormat
-	}
-	sig, err := base64.StdEncoding.DecodeString(strings.TrimSpace(env.Signature))
-	if err != nil || len(sig) != ed25519.SignatureSize || len(root) != ed25519.PublicKeySize {
-		return Index{}, "", ErrIndexSignature
-	}
-	if !ed25519.Verify(root, IndexSignedMessage(payload), sig) {
-		return Index{}, "", ErrIndexSignature
+	payload, err := OpenEnvelope(raw, root, indexFormat, maxIndexBytes)
+	if err != nil {
+		return Index{}, "", err
 	}
 	var idx Index
 	if err := json.Unmarshal(payload, &idx); err != nil {

@@ -1,0 +1,81 @@
+{
+  "title": "Contrato de ambiente",
+  "description": "As chaves que este app precisa ter e o formato de cada valor. Verificado antes de cada deploy. Só nomes de chaves e motivos aparecem, nunca valores.",
+  "loadFailed": "Não foi possível carregar o contrato de ambiente.",
+  "focusNote": "{{key}}: {{reason}}",
+  "mode": {
+    "off": "Desligado",
+    "warn": "Só avisar",
+    "block": "Bloqueia deploys",
+    "link": "Modo do contrato: {{mode}}. Abrir a configuração."
+  },
+  "kinds": {
+    "missing": "Ausente",
+    "empty": "Vazia",
+    "malformed": "Malformada",
+    "not_secret_but_sensitive": "Não é segredo"
+  },
+  "fix": {
+    "missing": "Adicionar chave",
+    "empty": "Definir valor",
+    "malformed": "Corrigir valor",
+    "not_secret_but_sensitive": "Converter em segredo"
+  },
+  "violations": {
+    "title": "Violações",
+    "loading": "Verificando o ambiente.",
+    "clean": "Todas as regras foram cumpridas.",
+    "noRules": "Ainda não há regras, então não há nada a verificar.",
+    "loadFailed": "Não foi possível verificar o ambiente contra o contrato."
+  },
+  "rules": {
+    "title": "Regras",
+    "loading": "Carregando regras.",
+    "empty": "Ainda não há regras. Adicione uma para começar a verificar os deploys.",
+    "required": "Obrigatória",
+    "optional": "Opcional",
+    "secret": "Segredo"
+  },
+  "source": {
+    "template": "Modelo",
+    "import": "Importação",
+    "manual": "Manual"
+  },
+  "formats": {
+    "any": "Qualquer valor",
+    "nonempty": "Não vazio",
+    "url": "URL",
+    "port": "Porta",
+    "int": "Inteiro",
+    "bool": "Booleano",
+    "enum": "Um de"
+  },
+  "edit": {
+    "title": "Editar contrato de ambiente",
+    "open": "Editar regras",
+    "key": "Chave",
+    "format": "Formato",
+    "enumOptions": "Valores permitidos, separados por vírgula",
+    "required": "Obrigatória",
+    "secret": "Segredo",
+    "remove": "Remover a regra {{key}}",
+    "add": "Adicionar regra",
+    "empty": "Sem regras. Salvar agora limpa o contrato.",
+    "cancel": "Cancelar",
+    "save": "Salvar regras",
+    "saving": "Salvando",
+    "saved": "Contrato de ambiente salvo.",
+    "problems": {
+      "key": "Use letras, dígitos e sublinhados, sem começar por dígito.",
+      "duplicate": "Esta chave já tem uma regra.",
+      "enum": "Informe ao menos um valor permitido."
+    }
+  },
+  "failure": {
+    "title": "Bloqueado pelo contrato de ambiente",
+    "fix": "Corrigir no editor de ambiente"
+  },
+  "cli": {
+    "summary": "Verificar pela CLI"
+  }
+}

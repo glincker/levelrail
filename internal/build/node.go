@@ -54,6 +54,10 @@ type NodeInfo struct {
 	// OwnerID is the user a personal builder belongs to, TeamID the team it serves; empty when unrecorded.
 	OwnerID string
 	TeamID  string
+	// Drivers are the build drivers the node's agent advertises; none means an older agent that runs buildkit only.
+	Drivers []string
+	// Elastic marks a short lived runner the control plane created itself, which never receives registry credentials.
+	Elastic bool
 }
 
 // Pressure levels a NodeInfo reports.
@@ -140,6 +144,24 @@ type Query struct {
 	// AppTeamID and AppTeamMembers say who the app belongs to, for the personal builder scope.
 	AppTeamID      string
 	AppTeamMembers []string
+	// Driver is the build driver the build needs; empty places it without a driver check.
+	Driver string
+	// WarmNodes are runners that already hold this work's cache; they only win a tie between equal scores.
+	WarmNodes map[string]bool
+}
+
+// SkipReasonDriverMissing is the stable reason a runner is skipped for lacking the requested build driver.
+const SkipReasonDriverMissing = "does not offer the requested build driver"
+
+// offersDriver reports whether n can run driver. A node that advertises nothing is an older agent and runs buildkit only.
+func (n NodeInfo) offersDriver(driver string) bool {
+	if driver == "" {
+		return true
+	}
+	if len(n.Drivers) == 0 {
+		return strings.EqualFold(driver, DriverBuildKit)
+	}
+	return slices.ContainsFunc(n.Drivers, func(d string) bool { return strings.EqualFold(d, driver) })
 }
 
 // Builder trust tiers, mirroring the store values.
@@ -321,6 +343,9 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 			if !q.trustAllows(n, p) {
 				return Decision{Reason: "control plane: pinned runner " + n.label() + " is not allowed to build for this environment", Kind: FallbackPinned}
 			}
+			if !n.offersDriver(q.Driver) {
+				return Decision{Reason: "control plane: pinned runner " + n.label() + " " + SkipReasonDriverMissing + " " + q.Driver, Kind: FallbackPinned}
+			}
 			if n.usable(p) {
 				return Decision{Node: n.ID, Trust: n.tier(), Reason: "pinned runner " + n.label()}
 			}
@@ -343,6 +368,12 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 		}
 		return Decision{Reason: "control plane: no build node is online and accepting work", Kind: FallbackNoNodeOnline, Arch: q.TargetArch}
 	}
+	if q.Driver != "" {
+		live = filterNodes(live, func(n NodeInfo) bool { return n.offersDriver(q.Driver) })
+		if len(live) == 0 {
+			return Decision{Reason: "control plane: no runner offers build driver " + q.Driver, Kind: FallbackDriverMissing, Arch: q.TargetArch}
+		}
+	}
 	if p.Strategy == StrategyFirst || p.Strategy == "" {
 		if len(q.Labels) > 0 {
 			live = filterNodes(live, func(n NodeInfo) bool { return n.hasLabels(q.Labels) })
@@ -363,7 +394,7 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 		}
 	}
 	if q.TargetArch != "" {
-		live = filterNodes(live, func(n NodeInfo) bool { return n.Arch == "" || n.Arch == q.TargetArch })
+		live = filterNodes(live, func(n NodeInfo) bool { return n.Arch == "" || archFits(n.Arch, q.TargetArch) })
 		if len(live) == 0 {
 			return Decision{Reason: "control plane: no runner builds for " + q.TargetArch, Kind: FallbackPlatformMissing, Arch: q.TargetArch}
 		}
@@ -380,11 +411,24 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 	}
 	best, bestScore := live[0], scoreNode(live[0], q, p)
 	for _, n := range live[1:] {
-		if s := scoreNode(n, q, p); s > bestScore {
+		if s := scoreNode(n, q, p); s > bestScore || (s == bestScore && q.WarmNodes[n.ID] && !q.WarmNodes[best.ID]) {
 			best, bestScore = n, s
 		}
 	}
 	return Decision{Node: best.ID, Trust: best.tier(), Reason: explainChoice(best, q, p)}
+}
+
+// ContainerPlatform maps a host os/arch to the platform its containers run on: a Mac runs Linux containers in a VM of the same CPU arch.
+func ContainerPlatform(hostPlatform string) string {
+	if os, arch, ok := strings.Cut(hostPlatform, "/"); ok && os == "darwin" {
+		return "linux/" + arch
+	}
+	return hostPlatform
+}
+
+// archFits reports whether a node of nodeArch can build an image for target.
+func archFits(nodeArch, target string) bool {
+	return nodeArch == target || ContainerPlatform(nodeArch) == target
 }
 
 func filterNodes(in []NodeInfo, keep func(NodeInfo) bool) []NodeInfo {
@@ -445,6 +489,9 @@ func explainChoice(n NodeInfo, q Query, p Policy) string {
 		b.WriteString("least loaded runner, ")
 	}
 	b.WriteString(n.label())
+	if q.WarmNodes[n.ID] {
+		b.WriteString(" (warm cache)")
+	}
 	if n.SlotsTotal > 0 {
 		fmt.Fprintf(&b, ": %d of %d slots free", n.freeSlots(), n.SlotsTotal)
 	}

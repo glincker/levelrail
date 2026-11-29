@@ -17,6 +17,8 @@ export interface VisitorBucket {
   start: string
   requests: number
   visitors: number
+  /** Human page loads; absent on servers that predate it. */
+  pages?: number
 }
 
 export interface VisitorDomain {
@@ -33,6 +35,17 @@ export interface VisitorClasses {
   bot: number
   prefetch: number
   other: number
+  /** Uptime and health probes; omitted when none were seen. */
+  monitor?: number
+}
+
+/** Non-human traffic as separate counts; errors overlap the others. */
+export interface VisitorOtherTraffic {
+  bots: number
+  monitors: number
+  api: number
+  assets: number
+  errors: number
 }
 
 export interface AppVisitors {
@@ -43,9 +56,12 @@ export interface AppVisitors {
   generated_at: string
   requests: number
   visitors: number
+  /** Estimated visits; absent on servers that predate it. */
+  sessions?: number
   status: Record<'2xx' | '3xx' | '4xx' | '5xx', number>
   top_paths: VisitorCount[]
   classes?: VisitorClasses
+  other_traffic?: VisitorOtherTraffic
   /** Page-view paths only. */
   top_pages?: VisitorCount[]
   /** True when the traffic-analytics beta is on: show top_pages, not top_paths. */

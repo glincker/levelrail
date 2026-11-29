@@ -274,7 +274,8 @@
       "certificate": "Certificado",
       "environment": "Entorno",
       "expires": "Vence",
-      "visibility": "Búsqueda"
+      "visibility": "Búsqueda",
+      "visibilityHint": "Permitir que los buscadores indexen este dominio"
     },
     "empty": {
       "noAppsTitle": "Aún no hay aplicaciones que enrutar",
@@ -298,7 +299,10 @@
       "elsewhereHint": "Resuelve a otro lugar: {{hosts}}.",
       "elsewhereHintNoHosts": "Resuelve a otro lugar.",
       "privateHint": "Este servidor tiene una dirección privada, así que solo DNS-01 puede emitir un certificado.",
-      "propagating": "Propagándose"
+      "propagating": "Propagándose",
+      "elsewhereShort": "Apunta a {{host}}",
+      "fix": "Corregir DNS",
+      "fixLabel": "Mostrar el registro DNS que hay que definir para {{domain}}"
     },
     "cert": {
       "none": "Aún no hay certificado",
@@ -313,7 +317,8 @@
       "expiredAgo_one": "Caducó hace {{count}} día",
       "expiredAgo_other": "Caducó hace {{count}} días",
       "fallback": "Certificado no confiable",
-      "fallbackHint": "Los navegadores mostrarán una advertencia: no se pudo emitir un certificado público y se usa uno local temporal. Renueva el certificado cuando el DNS apunte aquí."
+      "fallbackHint": "Los navegadores mostrarán una advertencia: no se pudo emitir un certificado público y se usa uno local temporal. Renueva el certificado cuando el DNS apunte aquí.",
+      "expiryLine": "{{date}}, {{days}}"
     },
     "visibility": {
       "toggle": "Permitir que los buscadores indexen {{domain}}",
@@ -404,6 +409,20 @@
       "basic_auth_unresolved": "No se enruta: no se pudo leer la contraseña de la autenticación básica. Defínela de nuevo.",
       "dns01_unavailable": "El certificado comodín necesita un proveedor de DNS. Activa uno en los ajustes de DNS.",
       "target_unavailable": "No se enruta: su destino no está disponible."
+    },
+    "filter": {
+      "label": "Filtrar por estado",
+      "all": "Todos",
+      "attention": "Requiere atención",
+      "notResolving": "Sin resolver",
+      "noCert": "Sin certificado"
+    },
+    "sort": {
+      "label": "Ordenar",
+      "attention": "Problemas primero",
+      "name": "Nombre",
+      "app": "App",
+      "expiry": "Caduca antes"
     }
   },
   "proxyPicker": {
@@ -1601,16 +1620,19 @@
     "current": "Siguiente",
     "deploy": {
       "title": "Despliega una aplicación",
-      "body": "Un dominio apunta a una aplicación, así que despliega una primero."
+      "body": "Un dominio apunta a una aplicación, así que despliega una primero.",
+      "bodyDone": "Ya hay una app en marcha."
     },
     "domain": {
       "title": "Agrega tu dominio",
       "body": "Apunta tu propia dirección web a la aplicación.",
-      "action": "Agregar dominio"
+      "action": "Agregar dominio",
+      "bodyDone": "Tu dominio está añadido."
     },
     "https": {
       "title": "Activa HTTPS",
-      "body": "Los certificados se emiten solos cuando HTTPS está activo."
+      "body": "Los certificados se emiten solos cuando HTTPS está activo.",
+      "bodyDone": "HTTPS está activado."
     }
   },
   "tabs": {

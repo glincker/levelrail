@@ -14,7 +14,7 @@ import (
 // accepts, and any further verbs those verbs themselves dispatch to.
 type cmdNode = clitree.Node
 
-// Hand-maintained mirror of the dispatch switches; TestCommandTree_MatchesDispatchSwitches catches drift.
+// Hand-maintained nesting; the verb set is generated and TestCommandTree_MatchesDispatchSwitches catches drift.
 var cliCommandTree = clitree.Tree
 
 // Flags offered as completions at every command depth.

@@ -314,7 +314,13 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		kinds[s.Name], _ = classifyApp(kindInputFor(s, jobs[s.Name] != nil))
 	}
 	// Database size comes from the viewer's catalog read, so it needs the viewer's ability.
-	canDBSize := rt.callerHasAbility(r, AbilityReadSensitive)
+	canDBSize := false
+	for _, k := range kinds {
+		if k == appKindDatabase {
+			canDBSize = rt.callerHasAbility(r, AbilityReadSensitive)
+			break
+		}
+	}
 	live := rt.liveSummarySignals(r.Context(), svcs, kinds, time.Now(), canDBSize)
 	out := make([]appListResource, 0, len(svcs))
 	for _, s := range svcs {
@@ -467,7 +473,7 @@ func (rt *Router) handleAppsSummary(w http.ResponseWriter, r *http.Request) {
 			visible = append(visible, s)
 		}
 	}
-	buckets, err := rt.appStatusBuckets(r.Context(), visible)
+	buckets, err := rt.cachedAppStatusBuckets(r.Context(), visible)
 	if err != nil {
 		rt.internalError(w, "api: apps summary: batch load conditions failed", err)
 		return

@@ -4,6 +4,7 @@ export interface FirstRunStep {
   id: FirstRunStepId
   done: boolean
   current: boolean
+  bodyKey: `firstRun.${FirstRunStepId}.body${'' | 'Done'}`
 }
 
 // Derived from data the page already loads: the first unfinished step is current.
@@ -23,5 +24,6 @@ export function firstRunSteps(input: {
     id,
     done: done[i] ?? false,
     current: i === currentIdx,
+    bodyKey: done[i] ? `firstRun.${id}.bodyDone` : `firstRun.${id}.body`,
   }))
 }

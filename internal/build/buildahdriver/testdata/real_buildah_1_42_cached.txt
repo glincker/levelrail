@@ -1,0 +1,13 @@
+STEP 1/4: FROM docker.io/library/alpine:3.20
+STEP 2/4: RUN echo built > /built.txt
+--> Using cache 0e30d9686ca8c1a1b53245308164602554c001d597acfadaea71080d4f31d928
+--> 0e30d9686ca8
+STEP 3/4: COPY hello.txt /hello.txt
+--> Using cache 55978a2414a6eca367213ef6da4fdc63392aba91dfdd81b5a8eee46890209e1b
+--> 55978a2414a6
+STEP 4/4: RUN echo 1795896665086063122
+--> Using cache 1bde1e265b98250e5f0e747603845d7f06562e95beeb86e7b3a1bf0e08c41e91
+COMMIT lr-live-cache:latest
+--> 1bde1e265b98
+Successfully tagged localhost/lr-live-cache:latest
+1bde1e265b98250e5f0e747603845d7f06562e95beeb86e7b3a1bf0e08c41e91

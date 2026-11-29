@@ -3,14 +3,20 @@ package agent
 import (
 	"context"
 	"errors"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/experimental"
 )
 
 func TestContainerSpecSecurityFieldsRoundTrip(t *testing.T) {
@@ -58,11 +64,73 @@ func TestCreateRefusedForAgentWithoutCapability(t *testing.T) {
 	}
 }
 
+// declaredCapabilities reads every Cap* string const from the package source so a new
+// capability is checked without a second hand edit here.
+func declaredCapabilities(t *testing.T) map[string]string {
+	t.Helper()
+	fset := token.NewFileSet()
+	names, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]string{}
+	for _, name := range names {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		f, err := parser.ParseFile(fset, name, nil, 0)
+		if err != nil {
+			t.Fatalf("parse %s: %v", name, err)
+		}
+		for _, d := range f.Decls {
+			gd, ok := d.(*ast.GenDecl)
+			if !ok || gd.Tok != token.CONST {
+				continue
+			}
+			for _, sp := range gd.Specs {
+				vs := sp.(*ast.ValueSpec)
+				for i, n := range vs.Names {
+					if i >= len(vs.Values) {
+						continue
+					}
+					lit, isLit := vs.Values[i].(*ast.BasicLit)
+					if strings.HasPrefix(n.Name, "Cap") && isLit && lit.Kind == token.STRING {
+						out[n.Name] = strings.Trim(lit.Value, `"`)
+					}
+				}
+			}
+		}
+	}
+	return out
+}
+
+// gatedCapabilities are declared but advertised only behind a flag, so the default list omits them.
+var gatedCapabilities = map[string]bool{"CapIngressTunnel": true}
+
 func TestLocalAgentInfoAdvertisesSecurityCapability(t *testing.T) {
+	t.Setenv(experimental.EnvVar, "")
+	experimental.Reset()
+	defer experimental.Reset()
 	caps := LocalAgentInfo().GetCapabilities()
-	want := []string{CapContainerSpecSecurity, CapExitTimes, CapContainerSpecFiles, CapBuildNetwork, CapContainerSpecWorkdir, CapContainerInspect, CapContainerSpecRuntime, CapBuildPush, CapRegistryBearer, CapHostProbe, CapNodeCleanup, CapImagePull, CapFenceToken, CapVolumeList}
-	if !slices.Equal(caps, want) {
-		t.Fatalf("caps %v, want exactly %v", caps, want)
+	declared := declaredCapabilities(t)
+	if len(declared) == 0 {
+		t.Fatal("found no Cap* constants in internal/agent, the scan is broken")
+	}
+	for name, value := range declared {
+		has := slices.Contains(caps, value)
+		switch {
+		case gatedCapabilities[name] && has:
+			t.Errorf("%s (%q) is advertised without its flag: gate it in agentCapabilities (internal/agent/tunnel.go)", name, value)
+		case !gatedCapabilities[name] && !has:
+			t.Errorf("%s (%q) is declared but not advertised: add it to agentCapabilities in internal/agent/tunnel.go, or add it to gatedCapabilities in internal/agent/convert_security_test.go if a flag gates it", name, value)
+		}
+	}
+	seen := map[string]bool{}
+	for _, c := range caps {
+		if seen[c] {
+			t.Errorf("capability %q advertised twice, fix agentCapabilities in internal/agent/tunnel.go", c)
+		}
+		seen[c] = true
 	}
 }
 

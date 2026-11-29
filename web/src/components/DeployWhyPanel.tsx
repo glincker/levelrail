@@ -5,7 +5,7 @@ import { ChevronRightGlassIcon } from '@thesvg/ui-react'
 import { useDeployWhy } from '../queries/deployWhy'
 
 // Panel budget: verdict, exit, health, then the top clusters up to this many lines in all.
-const MAX_LINES = 5
+const MAX_LINES = 8
 
 /** DeployWhyPanel answers "why did this deploy fail" from the stored verdict, loaded on open. */
 export function DeployWhyPanel({
@@ -30,6 +30,18 @@ export function DeployWhyPanel({
       lines.push(
         t(data.health.success ? 'why.healthOk' : 'why.healthFailed', {
           target: data.health.target,
+        }),
+      )
+    }
+    for (const h of data.env_hints ?? []) {
+      lines.push(t('why.envHint', { key: h.key, reason: h.reason }))
+    }
+    for (const e of data.changes?.env_by ?? []) {
+      lines.push(
+        t('why.envBy', {
+          key: e.key,
+          actor: e.actor,
+          action: t(`why.envAction.${e.action}`),
         }),
       )
     }

@@ -18,6 +18,7 @@ import {
 } from '../../lib/dashboardLayout'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SkeletonTile } from '@/components/kit'
 import { DashboardPending } from './DashboardPending'
 import { cn } from '@/lib/utils'
 import { DashboardHero } from './DashboardHero'
@@ -86,12 +87,20 @@ function UsageDetails() {
   )
 }
 
+function SectionPending({ className }: { className?: string }) {
+  return (
+    <div aria-busy="true" className={className}>
+      <SkeletonTile className="h-28" />
+    </div>
+  )
+}
+
 function StartView({
   summary,
   sample,
 }: {
-  summary: AppsSummary
-  sample: AppListEntry[]
+  summary?: AppsSummary
+  sample?: AppListEntry[]
 }) {
   const { t } = useTranslation('dashboard')
   const { layout, move, toggle, reset } = useDashboardLayout()
@@ -99,7 +108,12 @@ function StartView({
   const [editing, setEditing] = useState(false)
 
   const widgets: Record<WidgetId, ReactNode> = {
-    attention: <NextSteps summary={summary} sample={sample} />,
+    attention:
+      summary && sample ? (
+        <NextSteps summary={summary} sample={sample} />
+      ) : (
+        <SectionPending />
+      ),
     apps: (
       <>
         <PhoneStatusList />
@@ -108,8 +122,13 @@ function StartView({
         </div>
       </>
     ),
-    activity: <RecentActivity sample={sample} />,
-    fleet: <FleetTiles summary={summary} sample={sample} />,
+    activity: sample ? <RecentActivity sample={sample} /> : <SectionPending />,
+    fleet:
+      summary && sample ? (
+        <FleetTiles summary={summary} sample={sample} />
+      ) : (
+        <SectionPending />
+      ),
     resources: <ResourcesSection />,
     advisor: <ResourceAdvisorTile />,
     alerts: (
@@ -125,7 +144,7 @@ function StartView({
     <div className="flex flex-col gap-(--glinr-page-gap)">
       <RestoreDueCard />
       <StatusStrip
-        apps={summary.total}
+        apps={summary?.total}
         trailing={
           <span className="flex items-center gap-1">
             <ScopeIndicator />
@@ -198,17 +217,18 @@ export function DashboardHome({
   sample,
   board,
 }: {
-  summary: AppsSummary
-  sample: AppListEntry[]
+  summary?: AppsSummary
+  sample?: AppListEntry[]
   board?: string
 }) {
   const isRoot = useIsRoot()
   const anyApps = useQuery(anyAppsQueryOptions())
   const [deployStarted, setDeployStarted] = useState(false)
   const [firstRunDone, setFirstRunDone] = useState(false)
-  const hasApps = summary.total > 0 || anyApps.data === true
+  const total = summary?.total ?? 0
+  const hasApps = total > 0 || anyApps.data === true
 
-  if (summary.total === 0 && anyApps.isPending) {
+  if (total === 0 && anyApps.isPending) {
     return <DashboardPending />
   }
 
@@ -239,7 +259,7 @@ export function DashboardHome({
       <DashboardViews
         start={firstRun}
         hasApps={hasApps}
-        appCount={summary.total}
+        appCount={total}
         board={board}
       />
     )
@@ -251,7 +271,7 @@ export function DashboardHome({
       <DashboardViews
         start={<StartView summary={summary} sample={sample} />}
         hasApps
-        appCount={summary.total}
+        appCount={total}
         board={board}
       />
     </DashboardHero>

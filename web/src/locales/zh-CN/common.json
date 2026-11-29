@@ -377,7 +377,8 @@
         "label": "部署分区",
         "deploys": "部署",
         "timeline": "时间线",
-        "builds": "构建"
+        "builds": "构建",
+        "hub": "枢纽"
       },
       "platform": {
         "label": "平台分区",
@@ -1419,7 +1420,7 @@
     },
     "requests": "请求",
     "visitorsLabel": "独立访客",
-    "visitorsHint": "独立访客，每次 {{period}} 隐私重置后重新计数。不是历史累计的独立访客数。",
+    "visitorsHint": "仅统计真实访客的页面浏览，不含机器人、监控、API 调用和静态资源。按 {{period}} 隐私周期计数，显示此时间窗口内最活跃的周期。不是历史累计的独立访客数。",
     "trend": "所选窗口内的请求量",
     "statusLabel": "按类别统计的响应",
     "details": "热门页面和来源",
@@ -1458,7 +1459,24 @@
       "prefetch": "预取",
       "other": "其他"
     },
-    "noPageViews": "暂无页面浏览。已记录 {{total}} 个 API、静态资源和机器人请求。"
+    "noPageViews": "暂无页面浏览。已记录 {{total}} 个 API、静态资源和机器人请求。",
+    "people": "真实访客",
+    "sessions": "访问次数(估算)",
+    "sessionsHint": "根据页面浏览量估算:同一人的浏览在闲置一段时间后(在设置中配置)会被划分为新的访问。并非被跟踪的会话。",
+    "trendHumans": "所选时间段内真人的页面加载",
+    "showAll": "显示所有请求",
+    "showHumans": "显示真人页面加载",
+    "pageLoads": "页面加载",
+    "allRequests": "全部请求",
+    "otherTraffic": "其他流量",
+    "footer": "在 ingress 处测量，访客按天计数",
+    "other": {
+      "bots": "机器人",
+      "monitors": "监控",
+      "api": "API",
+      "assets": "静态资源",
+      "errors": "错误"
+    }
   },
   "overviewHero": {
     "addressInfo": "关于此地址",
@@ -1621,6 +1639,7 @@
     "label": "语言",
     "saveFailed": "无法保存您的语言设置。",
     "menuTitle": "语言",
-    "useBrowser": "使用浏览器语言"
+    "useBrowser": "使用浏览器语言",
+    "addon": "附加包"
   }
 }

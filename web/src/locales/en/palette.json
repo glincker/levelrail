@@ -139,6 +139,7 @@
       "nav-deployments": "Deploy history across all apps.",
       "nav-deploy-timeline": "A timeline of releases and what changed.",
       "nav-builds": "Build queue, logs and cache for container images.",
+      "nav-hub": "Deploys, pipeline runs and build nodes in one view.",
       "nav-functions": "Small functions that run without a long-lived app.",
       "nav-projects": "Group apps and environments by project.",
       "nav-pipelines": "Promote a release through stages.",
@@ -194,7 +195,8 @@
       "action-mail-add": "Opens the mailbox form on the Mail page.",
       "action-mail-backup": "Starts a backup of your mail server now.",
       "action-mail-webmail": "Opens webmail in a new tab.",
-      "action-mail-queue": "Opens the outgoing mail queue."
+      "action-mail-queue": "Opens the outgoing mail queue.",
+      "settings-addons": "Installed add-on packs such as extra languages."
     },
     "logs": "Logs",
     "deploys": "Deploys",

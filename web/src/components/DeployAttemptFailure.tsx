@@ -1,5 +1,6 @@
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
+import { EnvContractFailure } from './env/EnvContractFailure'
 import { DeployFailureActions } from './DeployFailureActions'
 import { DeployFailureDetails } from './DeployFailureDetails'
 import { DeployFromCacheButton } from './DeployFromCacheButton'
@@ -28,6 +29,11 @@ export function DeployAttemptFailure({
             {attempt.failure.suggested_fix}
           </p>
         ) : null}
+        <EnvContractFailure
+          appName={appName}
+          code={attempt.failure?.code}
+          message={attempt.error ?? attempt.failure?.cause}
+        />
         <DeployFailureDetails failure={attempt.failure} />
         <DeployWhyPanel appName={appName} deployId={attempt.id} />
         {attempt.failure ? (

@@ -1,0 +1,18 @@
+{
+  "title": "附加包",
+  "description": "此服务器上已安装的包，例如额外的界面语言。目前只读。",
+  "tableLabel": "已安装的附加包",
+  "unavailable": {
+    "title": "附加包不可用",
+    "description": "此服务器可能已关闭该功能，或列表无法加载。"
+  },
+  "empty": {
+    "title": "尚未安装附加包",
+    "description": "已安装的语言包会显示在这里和语言选择中。"
+  },
+  "columns": {
+    "id": "包",
+    "kind": "类型",
+    "version": "版本"
+  }
+}

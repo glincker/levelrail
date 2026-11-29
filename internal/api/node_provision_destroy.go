@@ -44,44 +44,48 @@ func (rt *Router) handleDestroyNodeProvision(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" {
-		writeError(w, http.StatusConflict, "the server is still being created, retry the destroy shortly")
+	force := r.URL.Query().Get("force") == "true"
+	done, fail := rt.destroyProvision(r.Context(), p, force)
+	if fail != nil {
+		if fail.Status == http.StatusBadGateway {
+			rt.auditNodeProvisionDestroy(r, p, http.StatusBadGateway)
+		}
+		rt.writeProvisionFailure(w, p.Provider, fail)
 		return
 	}
+	rt.auditNodeProvisionDestroy(r, done, http.StatusOK)
+	writeJSON(w, http.StatusOK, toNodeProvisionResource(done))
+}
 
-	force := r.URL.Query().Get("force") == "true"
+// destroyProvision deletes only the server id recorded at create and marks the row destroyed. The handler and the build worker both call it.
+func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, force bool) (store.NodeProvision, *provisionFailure) {
+	id := p.ID
+	if p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" {
+		return p, provisionRefused(http.StatusConflict, "the server is still being created, retry the destroy shortly")
+	}
+
 	if p.NodeID != "" && !force {
-		if busy, err := rt.provisionedNodeHasWorkloads(r.Context(), p.NodeID); err != nil {
-			rt.internalError(w, "api: destroy node provision: workload check failed", err, slog.String("provision_id", id))
-			return
+		if busy, err := rt.provisionedNodeHasWorkloads(ctx, p.NodeID); err != nil {
+			return p, &provisionFailure{Status: http.StatusInternalServerError, Msg: "internal error", LogMsg: "api: destroy node provision: workload check failed", Err: err}
 		} else if busy {
-			writeError(w, http.StatusConflict, "the node still runs workloads, drain it or pass force=true")
-			return
+			return p, provisionRefused(http.StatusConflict, "the node still runs workloads, drain it or pass force=true")
 		}
 	}
 
 	if p.ProviderServerID != "" {
-		provisioner, ok, status, msg := rt.resolveNodeProvisioner(r.Context(), p.Provider)
+		provisioner, ok, status, msg := rt.resolveProvisionerForRow(ctx, p)
 		if !ok {
-			writeError(w, status, msg)
-			return
+			return p, provisionRefused(status, msg)
 		}
-		if err := rt.markProvisionDestroying(r.Context(), p); errors.Is(err, errProvisionStatusChanged) {
-			writeError(w, http.StatusConflict, "the provision changed while destroying, retry the destroy")
-			return
+		if err := rt.markProvisionDestroying(ctx, p); errors.Is(err, errProvisionStatusChanged) {
+			return p, provisionRefused(http.StatusConflict, "the provision changed while destroying, retry the destroy")
 		} else if err != nil {
-			rt.internalError(w, "api: destroy node provision: mark destroying failed", err, slog.String("provision_id", id))
-			return
+			return p, &provisionFailure{Status: http.StatusInternalServerError, Msg: "internal error", LogMsg: "api: destroy node provision: mark destroying failed", Err: err}
 		}
-		if err := deleteRecordedServer(r.Context(), provisioner, p.ProviderServerID); err != nil {
+		if err := deleteRecordedServer(ctx, provisioner, p.ProviderServerID); err != nil {
 			// The provider error can echo request detail, so only its status code is logged.
 			rt.logger.Error("api: destroy node provision: provider delete failed", slog.String("provision_id", id), slog.String("provider", p.Provider), slog.Int("provider_status", providerErrorStatus(err)))
-			rt.auditNodeProvisionDestroy(r, p, http.StatusBadGateway)
-			if rt.writeProviderScopeMissing(w, p.Provider, "instances.delete", err) {
-				return
-			}
-			writeError(w, http.StatusBadGateway, "the provider could not delete the server, retry the destroy")
-			return
+			return p, &provisionFailure{Status: http.StatusBadGateway, Msg: "the provider could not delete the server, retry the destroy", Err: err, ScopeCap: "instances.delete"}
 		}
 		rt.recordProviderCapabilityLearned(p.Provider, "instances.delete", nil)
 	}
@@ -90,21 +94,27 @@ func (rt *Router) handleDestroyNodeProvision(w http.ResponseWriter, r *http.Requ
 	notCreating := func(c store.NodeProvision) bool {
 		return c.Status != store.NodeProvisionStatusCreating || c.ProviderServerID != ""
 	}
-	if _, err := rt.transitionNodeProvision(r.Context(), id, notCreating, store.NodeProvisionStatusDestroyed, "", p.IPAddress, p.NodeID, ""); errors.Is(err, errProvisionStatusChanged) {
-		writeError(w, http.StatusConflict, "the server is still being created, retry the destroy shortly")
-		return
+	if _, err := rt.transitionNodeProvision(ctx, id, notCreating, store.NodeProvisionStatusDestroyed, "", p.IPAddress, p.NodeID, ""); errors.Is(err, errProvisionStatusChanged) {
+		return p, provisionRefused(http.StatusConflict, "the server is still being created, retry the destroy shortly")
 	} else if err != nil {
-		rt.internalError(w, "api: destroy node provision: record destroyed failed", err, slog.String("provision_id", id))
-		return
+		return p, &provisionFailure{Status: http.StatusInternalServerError, Msg: "internal error", LogMsg: "api: destroy node provision: record destroyed failed", Err: err}
 	}
 	if p.NodeID != "" {
-		if err := rt.nodes.DeleteNode(r.Context(), p.NodeID); err != nil {
+		if err := rt.nodes.DeleteNode(ctx, p.NodeID); err != nil {
 			rt.logger.Warn("api: destroy node provision: remove node record failed", slog.String("provision_id", id), slog.String("node_id", p.NodeID), slog.String("error", err.Error()))
 		}
 	}
 	p.Status, p.UpdatedAt, p.FailureReason = store.NodeProvisionStatusDestroyed, now, ""
-	rt.auditNodeProvisionDestroy(r, p, http.StatusOK)
-	writeJSON(w, http.StatusOK, toNodeProvisionResource(p))
+	return p, nil
+}
+
+// resolveProvisionerForRow uses the account that built the server, so a delete never goes to another account's credential.
+// An elastic row without an account is refused rather than guessed.
+func (rt *Router) resolveProvisionerForRow(ctx context.Context, p store.NodeProvision) (NodeProvisioner, bool, int, string) {
+	if p.Elastic && p.AccountID == "" {
+		return nil, false, http.StatusConflict, "the runner has no recorded cloud account, delete the server in the provider console"
+	}
+	return rt.resolveNodeProvisionerForAccount(ctx, p.Provider, p.AccountID)
 }
 
 func (rt *Router) markProvisionDestroying(ctx context.Context, p store.NodeProvision) error {

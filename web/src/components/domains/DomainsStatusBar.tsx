@@ -18,6 +18,7 @@ import {
 import { cn } from '@/lib/utils'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { useServerAddress } from '../../queries/serverAddress'
+import { usePublicIp } from '../../lib/publicIp'
 import { useParkedDomains } from '../../queries/parkedDomains'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { usePlatformStatus } from '../platform/usePlatformStatus'
@@ -36,12 +37,12 @@ function StatusItem({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 max-sm:basis-full">
-      <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
+    <div className="flex min-w-0 items-center gap-1.5 max-sm:basis-full">
+      <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground">
         {label}
         <InfoTip label={label}>{tip}</InfoTip>
       </span>
-      <div className="flex min-h-7 min-w-0 items-center">{children}</div>
+      <div className="flex min-h-6 min-w-0 items-center">{children}</div>
     </div>
   )
 }
@@ -57,7 +58,8 @@ export function DomainsStatusBar({ onAdd }: { onAdd: () => void }) {
   const { copied, copy } = useCopyToClipboard()
   const [open, setOpen] = useState(false)
 
-  const ip = address?.ipv4 ?? address?.ipv6
+  const publicIp = usePublicIp()
+  const ip = publicIp.ip
   const addressProblem = Boolean(
     address && (!ip || address.behind_nat || address.tls_terminated_upstream),
   )
@@ -69,7 +71,7 @@ export function DomainsStatusBar({ onAdd }: { onAdd: () => void }) {
         <div
           role="region"
           aria-label={t('statusBar.label')}
-          className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border border-border bg-card px-4 py-3 text-sm"
+          className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm"
         >
           <StatusItem
             label={t('statusBar.addressLabel')}
@@ -115,7 +117,9 @@ export function DomainsStatusBar({ onAdd }: { onAdd: () => void }) {
               </span>
             ) : (
               <span className="text-muted-foreground">
-                {t('serverAddress.none')}
+                {publicIp.status === 'unknown'
+                  ? t('card.noPublicIp', { ns: 'https' })
+                  : null}
               </span>
             )}
           </StatusItem>

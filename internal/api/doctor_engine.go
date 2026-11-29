@@ -88,6 +88,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("host_swap", doctorGroupHost, rt.doctorCheckNoSwap),
 		one("build_memory", doctorGroupHost, rt.doctorCheckBuildMemory),
 		one("build_driver", doctorGroupHost, rt.doctorCheckBuildDriver),
+		one("build_runners_leftover", doctorGroupNodes, rt.doctorCheckBuildRunnersLeftover),
 		one("personal_builder_owner", doctorGroupHost, rt.doctorCheckPersonalBuilders),
 		one("build_queue", doctorGroupHost, rt.doctorCheckBuildQueue),
 		one("build_placement", doctorGroupHost, rt.doctorCheckBuildPlacement),
@@ -142,6 +143,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("tokens_hygiene", doctorGroupSecurity, rt.doctorCheckTokensHygiene),
 		one("approval_without_session", doctorGroupSecurity, rt.doctorCheckApprovalWithoutSession),
 		one("signature_pin", doctorGroupSecurity, func(context.Context) doctorCheckResource { return rt.doctorCheckReleaseSignature() }),
+		many("addons", doctorGroupSecurity, rt.doctorCheckAddons),
 
 		one("control_plane_backup", doctorGroupBackups, func(context.Context) doctorCheckResource { return rt.doctorCheckControlPlaneBackup() }),
 		one("control_plane_dr", doctorGroupBackups, rt.doctorCheckControlPlaneDR),

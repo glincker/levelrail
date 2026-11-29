@@ -57,6 +57,7 @@ const ALLOWLIST: Record<string, string> = {
   '/deploy': 'deeplink',
   '/apps/new': 'wizard',
   '/builds': 'tab',
+  '/hub': 'tab',
   '/tags': 'tab',
   '/variables': 'tab',
   '/sources': 'tab',

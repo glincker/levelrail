@@ -318,6 +318,9 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		revision = rt.recordComposeRevision(r, name, stored, opts)
 	}
 	rt.nudgeReconciler()
+	if seeds := envContractSeedRules(name, file, envContractSeedSource(opts.templateID)); len(seeds) > 0 {
+		go rt.seedEnvContract(r.Context(), seeds)
+	}
 	return composeDeployResponse{AppID: name, Services: out, Notices: notices, Revision: revision, Skipped: skipped}, true
 }
 

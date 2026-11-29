@@ -25,6 +25,8 @@ interface HelpLinkProps {
   /** "icon": compact question-mark button with a tooltip. "inline": visible text link. */
   variant?: 'icon' | 'inline'
   className?: string
+  /** Icon variant only: also show the label as visible text below the sm breakpoint. */
+  labelOnMobile?: boolean
 }
 
 interface ResolvedHelpLink {
@@ -61,6 +63,7 @@ export function HelpLink({
   label,
   variant = 'icon',
   className,
+  labelOnMobile = false,
 }: HelpLinkProps) {
   const brand = useBrand()
   const resolved = resolveHelpLink(path, brand.DocsURL)
@@ -96,10 +99,14 @@ export function HelpLink({
             className={cn(
               buttonVariants({ variant: 'ghost', size: 'icon' }),
               'size-9 text-foreground/70 hover:text-foreground [&_svg]:size-6',
+              labelOnMobile && 'w-auto gap-1.5 px-2 sm:w-9 sm:px-0',
               className,
             )}
           >
             <CircleQuestionMarkGlassIcon size="1.4em" />
+            {labelOnMobile ? (
+              <span className="text-xs sm:sr-only">{label}</span>
+            ) : null}
           </a>
         }
       />

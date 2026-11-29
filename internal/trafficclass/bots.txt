@@ -134,33 +134,6 @@ playwright
 selenium
 htmlunit
 casperjs
-uptimerobot
-pingdom
-statuscake
-site24x7
-betterstack
-better uptime
-checkly
-newrelicpinger
-nodeping
-hetrixtools
-freshping
-gtmetrix
-lighthouse
-chrome-lighthouse
-pagespeed
-webpagetest
-speedcurve
-blackbox exporter
-kube-probe
-elb-healthchecker
-googlehc
-healthchecker
-zabbix
-nagios
-monitis
-alertra
-dareboost
 feedly
 feedbin
 newsblur

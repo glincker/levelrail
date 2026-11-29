@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/pipeline"
+	"github.com/glincker/levelrail/internal/runview"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/pathfilter"
 )
@@ -41,6 +42,10 @@ type PipelineRunner interface {
 	Start(ctx context.Context, p store.Pipeline, opt pipeline.StartOptions) (store.PipelineRun, error)
 	Cancel(ctx context.Context, runID string) error
 	Rerun(ctx context.Context, runID, actor string) (store.PipelineRun, error)
+	// RerunFailed, RetryJob and CancelJob act on single jobs of one run.
+	RerunFailed(ctx context.Context, runID string) ([]string, error)
+	RetryJob(ctx context.Context, runID, jobKey string) ([]string, error)
+	CancelJob(ctx context.Context, runID, jobKey string) error
 	// DecideHold releases or rejects a run held for approval.
 	DecideHold(ctx context.Context, runID string, approved bool, by string) (bool, error)
 	Nudge()
@@ -86,18 +91,20 @@ type pipelineRunResource struct {
 	CommitSHA    string            `json:"commit_sha,omitempty"`
 	Inputs       map[string]string `json:"inputs,omitempty"`
 	// PayloadBytes and PayloadType describe the webhook body a run received.
-	PayloadBytes int                `json:"payload_bytes,omitempty"`
-	PayloadType  string             `json:"payload_type,omitempty"`
-	Status       string             `json:"status"`
-	Reason       string             `json:"reason,omitempty"`
-	CreatedAt    time.Time          `json:"created_at"`
-	StartedAt    *time.Time         `json:"started_at,omitempty"`
-	FinishedAt   *time.Time         `json:"finished_at,omitempty"`
-	Jobs         []pipelineJobView  `json:"jobs,omitempty"`
-	Approvals    []pipelineApproval `json:"approvals,omitempty"`
-	Issues       []pipeline.Issue   `json:"issues,omitempty"`
-	Hold         *pipelineHold      `json:"hold,omitempty"`
-	Report       *pipelineReport    `json:"report,omitempty"`
+	PayloadBytes int               `json:"payload_bytes,omitempty"`
+	PayloadType  string            `json:"payload_type,omitempty"`
+	Status       string            `json:"status"`
+	Reason       string            `json:"reason,omitempty"`
+	CreatedAt    time.Time         `json:"created_at"`
+	StartedAt    *time.Time        `json:"started_at,omitempty"`
+	FinishedAt   *time.Time        `json:"finished_at,omitempty"`
+	Jobs         []pipelineJobView `json:"jobs,omitempty"`
+	// View is the shared run view model, additive to the fields above.
+	View      *runview.Run       `json:"view,omitempty"`
+	Approvals []pipelineApproval `json:"approvals,omitempty"`
+	Issues    []pipeline.Issue   `json:"issues,omitempty"`
+	Hold      *pipelineHold      `json:"hold,omitempty"`
+	Report    *pipelineReport    `json:"report,omitempty"`
 }
 
 // pipelineReport is the run's commit status as posted to the git forge.
@@ -649,6 +656,8 @@ func (rt *Router) handleGetPipelineRun(w http.ResponseWriter, r *http.Request) {
 			RequiredAbility: a.RequiredAbility, Decision: a.Decision, DecidedBy: a.DecidedBy, Comment: a.Comment,
 			ExpiresAt: a.ExpiresAt, CreatedAt: a.CreatedAt, DecidedAt: a.DecidedAt})
 	}
+	view := runview.FromPipeline(run, jobs, time.Now())
+	res.View = &view
 	writeJSON(w, http.StatusOK, res)
 }
 
@@ -688,12 +697,11 @@ func toLogViews(lines []store.PipelineLogLine) []pipelineLogView {
 	return out
 }
 
-const pipelineStreamPoll = 500 * time.Millisecond
-
 // handleStreamPipelineRunLogs handles GET .../pipeline-runs/{id}/logs/stream:
 // SSE that replays stored lines after Last-Event-ID (or ?after) and then
 // follows new ones until the run finishes. Polling the store keeps the
-// stream restart-safe and needs no in-memory fan-out.
+// stream restart-safe and needs no in-memory fan-out. Typed events
+// (status, stage) ride alongside; see pipelines_stream_events.go.
 func (rt *Router) handleStreamPipelineRunLogs(w http.ResponseWriter, r *http.Request) {
 	if !rt.pipelinesReady(w) {
 		return
@@ -708,8 +716,9 @@ func (rt *Router) handleStreamPipelineRunLogs(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
-	tick := time.NewTicker(pipelineStreamPoll)
+	tick := time.NewTicker(rt.pipelineStreamPoll(r.Context()))
 	defer tick.Stop()
+	events := newPipelineEventState(job)
 	for {
 		lines, err := rt.pipelineStore.ListPipelineLogs(r.Context(), run.ID, job, after, 500)
 		if err != nil {
@@ -721,13 +730,17 @@ func (rt *Router) handleStreamPipelineRunLogs(w http.ResponseWriter, r *http.Req
 			_, _ = fmt.Fprintf(w, "id: %d\ndata: %s\n\n", v.ID, data)
 			after = v.ID
 		}
-		if len(lines) > 0 {
-			flusher.Flush()
-			continue
-		}
 		cur, err := rt.pipelineStore.GetPipelineRun(r.Context(), run.ID)
 		if err != nil {
 			return
+		}
+		jobs, jerr := rt.pipelineStore.ListPipelineJobs(r.Context(), run.ID)
+		if jerr == nil {
+			events.write(w, cur, jobs)
+		}
+		if len(lines) > 0 {
+			flusher.Flush()
+			continue
 		}
 		if store.IsPipelineTerminal(cur.Status) {
 			_, _ = fmt.Fprintf(w, "event: end\ndata: {\"status\":%q}\n\n", cur.Status)
@@ -776,6 +789,10 @@ func (rt *Router) handleCancelPipelineRun(w http.ResponseWriter, r *http.Request
 // handleRerunPipelineRun handles POST .../pipeline-runs/{id}/rerun.
 func (rt *Router) handleRerunPipelineRun(w http.ResponseWriter, r *http.Request) {
 	if !rt.runnerReady(w) {
+		return
+	}
+	if r.URL.Query().Get("failed") == "true" {
+		rt.handleRerunFailedPipelineRun(w, r)
 		return
 	}
 	old, ok := rt.loadOwnedPipelineRun(w, r)

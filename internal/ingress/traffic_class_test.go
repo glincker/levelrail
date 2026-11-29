@@ -200,7 +200,7 @@ func TestMergeRollupsAddsClassesAndPages(t *testing.T) {
 		App: "web", Domain: "a.test", HourStart: now.Add(-3 * time.Hour).Truncate(time.Hour), Epoch: 1, Requests: 10,
 		Classes: [6]int{0, 4, 5, 1, 0, 0}, TopPages: []store.RollupCount{{Label: "/a", Count: 3}, {Label: "/b", Count: 1}},
 	}}
-	got := mergeRollups(live, rows, 2, now, now.Add(-24*time.Hour), now, 10)
+	got := mergeRollups(live, rows, 2, now, now.Add(-24*time.Hour), now, 10, 24*time.Hour)
 	if got.Classes != (ClassCounts{Page: 5, API: 5, Asset: 1}) {
 		t.Fatalf("classes = %+v", got.Classes)
 	}

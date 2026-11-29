@@ -7132,7 +7132,7 @@
       "arm64": "unknown",
       "images": [
         {
-          "ref": "bluenviron/mediamtx:1.21.4",
+          "ref": "bluenviron/mediamtx:1.21.4-ffmpeg",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",

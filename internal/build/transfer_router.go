@@ -43,6 +43,11 @@ func (r *Router) dispatchWith(ctx context.Context, nodeID string, req RemoteRequ
 }
 
 func (r *Router) dispatchTransfer(ctx context.Context, nodeID string, req RemoteRequest, progress func(ProgressEvent)) (*Result, error) {
+	// A short lived runner holds no registry credentials, so it always returns the image as a tar.
+	if r.nodeElastic(ctx, nodeID) {
+		req.Cache.RegistryRef = ""
+		return r.dispatch(ctx, nodeID, req, progress)
+	}
 	if r.transfer == nil {
 		return r.dispatch(ctx, nodeID, req, progress)
 	}
@@ -63,6 +68,23 @@ func (r *Router) dispatchTransfer(ctx context.Context, nodeID string, req Remote
 		return r.dispatch(ctx, nodeID, req, progress)
 	}
 	return res, err
+}
+
+// nodeElastic reports whether nodeID is an elastic runner; an unknown node is not.
+func (r *Router) nodeElastic(ctx context.Context, nodeID string) bool {
+	if r.nodes == nil {
+		return false
+	}
+	infos, err := r.nodes(ctx)
+	if err != nil {
+		return false
+	}
+	for _, n := range infos {
+		if n.ID == nodeID {
+			return n.Elastic
+		}
+	}
+	return false
 }
 
 // pushAuthError marks a build failure that came from the registry refusing the push.

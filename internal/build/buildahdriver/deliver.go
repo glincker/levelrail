@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,8 +18,11 @@ import (
 const pushUser = "levelrail-job"
 
 // deliver moves the built image where the deploy step reads it: the registry when a grant exists, else the local Docker daemon.
-func (d *Driver) deliver(ctx context.Context, req build.Request, tmp string, rep *reporter, res *build.Result) error {
+func (d *Driver) deliver(ctx context.Context, req build.Request, tmp string, rep *reporter, res *build.Result, out io.Writer) error {
 	return rep.phase(deploytrace.StagePush, func(log func(string, string)) error {
+		if req.Push == nil && out != nil {
+			return d.deliverArchive(ctx, req.Tag, tmp, out, log)
+		}
 		if req.Push == nil {
 			argv := []string{"push", req.Tag, "docker-daemon:" + req.Tag}
 			return d.runDelivery(ctx, argv, log)
@@ -74,4 +78,21 @@ func writeAuthFile(dir, repo, token string) (string, error) {
 		return "", fmt.Errorf("buildah: write auth file: %w", err)
 	}
 	return p, nil
+}
+
+// deliverArchive writes the image to a file in the private temp dir and streams it to out, so the tar never has to fit in memory.
+func (d *Driver) deliverArchive(ctx context.Context, tag, tmp string, out io.Writer, log func(string, string)) error {
+	file := filepath.Join(tmp, "image.tar")
+	if err := d.runDelivery(ctx, archiveArgv(tag, file), log); err != nil {
+		return err
+	}
+	f, err := os.Open(file) //nolint:gosec // file inside this build's private temp dir
+	if err != nil {
+		return fmt.Errorf("buildah: image archive missing: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+	if _, err := io.Copy(out, f); err != nil {
+		return fmt.Errorf("buildah: stream image archive: %w", err)
+	}
+	return nil
 }

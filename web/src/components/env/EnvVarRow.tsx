@@ -57,6 +57,7 @@ export function EnvVarRow(props: EnvVarRowProps) {
   return (
     <div
       role="listitem"
+      data-env-key={row.key}
       className={`${ENV_ROW_GRID} ${row.removed ? 'opacity-60' : ''}`}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">

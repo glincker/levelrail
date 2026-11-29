@@ -16,6 +16,7 @@ export type GlobalTo =
   | '/images'
   | '/storage'
   | '/builds'
+  | '/hub'
   | '/projects'
   | '/templates'
   | '/tags'
@@ -108,6 +109,7 @@ export const DEPLOYMENT_GROUP_PATHS = [
   '/deployments',
   '/deploy-timeline',
   '/builds',
+  '/hub',
 ] as const
 
 export const COST_GROUP_PATHS = [

@@ -400,6 +400,10 @@ func (rt *Router) handleListDeployAttempts(w http.ResponseWriter, r *http.Reques
 		res := toDeployAttemptResource(a)
 		res.Pinned = pinned[a.ID]
 		applyDeployOutcome(&res, a, i == 0, conds)
+		// Same flip the single-deploy endpoint makes, so the overview agrees with it.
+		if res.Outcome == OutcomeFailed {
+			res.Status = presentedDeployStatus(res.Status, res.Outcome)
+		}
 		if isRedeployOfEarlierImage(a, attempts) {
 			res.Trigger = store.DeploymentTriggerRollback
 		}
@@ -407,6 +411,9 @@ func (rt *Router) handleListDeployAttempts(w http.ResponseWriter, r *http.Reques
 		res.DeployURL = deployURLs[a.ID]
 		// A static promote or rollback copy keeps the older deploy's image, so live is the newest success.
 		res.Live = liveImage != "" && a.ID == liveID && (a.Image == liveImage || isStaticAttempt(a))
+		if res.Outcome == OutcomeFailed {
+			res.Live = false
+		}
 		if held[a.ID] && (!res.Live || isStaticAttempt(a)) {
 			res.Live = false
 			res.PublishState = publishStateHeld

@@ -146,6 +146,7 @@ var readOnlyMayMutate = map[string]string{ //nolint:gosec // route paths and rea
 	"POST /api/v1/apps/{name}/exposure/preview":                  "computes the changes an exposure edit would make, persists nothing",
 	"POST /api/v1/apps/{name}/exposure/check":                    "probes reachability from the control plane host, persists nothing",
 	"POST /api/v1/apps/{name}/preflight":                         "read-only probes of the stored app config, persists nothing",
+	"POST /api/v1/apps/{name}/env/contract/check":                "dry check of the stored contract against current env, persists nothing",
 	"POST /api/v1/models/preflight":                              "queries the public Hugging Face Hub with a caller-supplied token, persists nothing",
 	"POST /api/v1/models/fit":                                    "estimates VRAM fit from submitted specs and node facts, persists nothing",
 	"POST /api/v1/apply/plan":                                    "computes a plan from live reads, persists nothing",

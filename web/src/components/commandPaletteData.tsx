@@ -310,6 +310,7 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     '/costs',
   ),
   nav('nav-builds', 'Builds', <HammerGlassIcon size="1.4em" />, '/builds'),
+  nav('nav-hub', 'Hub', <RocketGlassIcon size="1.4em" />, '/hub'),
   nav(
     'nav-functions',
     'Functions',

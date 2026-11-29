@@ -427,6 +427,38 @@ jobs:
       - uses: build
 ```
 
+### Strict stage graph (version 2)
+
+Set `version: 2` to opt into a strict stage graph. Stages run in the order listed, jobs inside a stage run in parallel, and `needs` still works for finer ordering inside or across earlier stages. Validation then requires a `stages` list, a `stage` on every job, no empty stage, and no `needs` that points at a later stage. Files with `version: 1` behave exactly as before.
+
+```yaml
+version: 2
+stages: [build, test, ship]
+jobs:
+  compile:
+    stage: build
+    image: golang:1.23
+    steps:
+      - run: go build ./...
+  lint:
+    stage: build
+    image: golang:1.23
+    steps:
+      - run: go vet ./...
+  unit:
+    stage: test
+    image: golang:1.23
+    steps:
+      - run: go test ./...
+  publish:
+    stage: ship
+    needs: [unit]
+    steps:
+      - uses: deploy
+```
+
+`compile` and `lint` run together, `unit` starts when both succeed, and `publish` starts after `unit`. The run view, the stream events and `levelrail-cli pipelines logs --follow` show each job under its stage, as `test/unit`.
+
 A matrix job becomes one job per combination (named like `test[go=1.23,os=alpine]`), up to 256. `needs: [test]` waits for all of them. Dependency cycles are rejected when the file is validated.
 
 ## Conditions and expressions
@@ -506,7 +538,7 @@ The MCP server exposes `list_pipeline_runs`, `list_all_pipeline_runs` (runs acro
 
 ## Starter templates
 
-Ten tested starter pipelines cover Node (test, deploy, version matrix), Go (test, tagged release), Python, a static site, a plain Dockerfile deploy, a monorepo with path filters, and a nightly cron job. Pick one in the dashboard from **Use a template** on a pipeline list, or from the CLI:
+Tested starter pipelines cover Node (test, deploy, version matrix), Go (test, tagged release), Python, Rust, Java (Gradle, Maven), PHP, Ruby, dotnet, Bun, Deno, a static site, a plain Dockerfile deploy, a container publish with OIDC, build then promote, a failure notice, monorepos (path filters, matrix with cache), and a nightly cron job. Pick one in the dashboard from **Use a template** on a pipeline list, or from the CLI:
 
 ```
 levelrail-cli pipelines templates
@@ -530,6 +562,55 @@ levelrail-cli pipelines insights web ci
 ```
 
 `GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes` lists suggestions and `POST .../fixes/apply` applies one (`kind`, `job`, `rerun`). `GET /api/v1/apps/{name}/pipelines/{pname}/insights` returns, over the last 30 finished runs, each job's failure rate, median time and latest time, plus a timing diff of the newest run against the latest earlier run where everything passed. A job is flagged **flaky** when it both passed and failed on the same commit, passed only after a retry, or flips between pass and fail often at a failure rate that is neither rare nor constant.
+
+## Step cache
+
+A `run` or `test` step can opt in with a `cache` block. It is valid in definition versions 1 and 2:
+
+```yaml
+- run: npm ci
+  cache:
+    paths: [node_modules]
+    files: [package-lock.json]
+    key: deps
+    restore_keys: [deps]
+```
+
+- `paths`: the directories or files saved and restored.
+- `files`: files whose contents go into the key, such as a lockfile.
+- `key`: a name for the group of entries this step uses. Without it the group is named after the job and the step position.
+- `restore_keys`: group names to fall back to when there is no exact hit.
+
+The key is a hash of the step, the job image, the variable names the step sees, the contents of `files`, and the keys of earlier cached steps and needed jobs. Env values are not part of the key: changing a value does not change the key, only adding or removing a variable name does.
+
+An exact hit restores `paths` and skips the step. A `restore_keys` match restores the newest older entry and still runs the step, then saves the result under the new key. A miss runs the step. A successful run saves `paths`. A job reports `hit`, `partial` or `miss` in the run view, the stream and the CLI follow output.
+
+Pull request runs and runs held for approval only read the cache and never write it. Entries are scoped per app and never shared across apps. Size and age are the runtime settings `pipelines.step_cache.max_bytes` and `pipelines.step_cache.ttl`. `levelrail-cli pipelines cache <app>` lists entries and `--clear` removes them.
+
+## Retry and cancel one job
+
+A finished run can be re-run in part. The run is reopened, so it keeps its id, its logs and the outputs and artifacts of the jobs that succeeded. Only the chosen jobs and the jobs that depend on them run again.
+
+```
+levelrail-cli pipelines retry my-app <run-id> --failed
+levelrail-cli pipelines retry my-app <run-id> --job test --follow
+levelrail-cli pipelines cancel my-app <run-id> --job test
+```
+
+- `--failed` (the default) re-runs every job that did not succeed. `--job KEY` re-runs one failed or cancelled job. A matrix job name re-runs every combination. `--follow` streams the run until it finishes again.
+- A retry is refused with a conflict while the run is still running, and while it is held for approval or was rejected. Decide the hold first. A job that did not fail or get cancelled cannot be retried.
+- `cancel --job KEY` cancels that job and the jobs that depend on it, while the other jobs keep running. It works only on a run that is still running.
+- Every retried job starts fresh, so secrets and OIDC tokens are resolved again.
+
+The API routes are `POST /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry`, `POST .../jobs/{key}/cancel` and `POST /api/v1/apps/{name}/pipeline-runs/{id}/rerun?failed=true`. All need the `deploy` ability. The run page offers the same actions per job.
+
+## Where jobs run
+
+A job with a `node` runs there. A job without one is placed by the same build placement order that app builds use: the order and the default node, with the control plane policy deciding whether the control plane may take the job. See [Build node routing](/build-node-routing). Personal builders are never used for pipeline jobs. A job that cannot be placed fails with the reason.
+
+The setting `pipelines.placement.shared_slots` (on by default) makes pipeline jobs count against the same build slots as app builds on each node. Off, pipeline jobs are counted separately per node. A change applies to the next job placement.
+
+The reason for the choice shows next to the node in the run view, and as a `node placement:` line at the top of the job's log, which the CLI shows with `pipelines logs`.
 
 ## Permissions
 
@@ -560,7 +641,7 @@ Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default
 - Copy-out and copy-in have so far only run against fakes and a loopback mTLS session, never against a real Docker daemon. Still to be checked on a real node: a multi-gigabyte archive, a symlink and hard links produced inside a real image, file ownership after restore (entries keep the numeric uid and gid they had), and a rootless Docker.
 - Workspace and artifact volumes are removed automatically on the local node; on remote nodes they are left for the volume cleanup.
 - `deploy`, `promote`, and `rollback` refuse services in a protected environment.
-- Re-running only the failed jobs of a run is not available. **Re-run** starts a new run from the beginning: approval decisions are per run, so resuming inside a finished run would reuse stale approvals.
+- **Re-run** on a run starts a new run from the beginning. To redo only failed jobs in the same run, use [Retry and cancel one job](#retry-and-cancel-one-job).
 - Sync reads the tracked branch only, and only over HTTPS (with the deploy token when one is set).
 
 ## Next steps

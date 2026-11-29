@@ -18,12 +18,12 @@ expect() {
 	done
 }
 
-expect "cmd/levelrail-cli/ddns.go" "dashes clitree fanin execgate" "docs locales catalog"
+expect "cmd/levelrail-cli/ddns.go" "dashes clitree fanin execgate codegen" "docs locales catalog"
 expect "internal/clitree/tree.go" "clitree" "catalog"
 expect "internal/catalog/templates/x.go" "catalog logos validate-templates codegen" "clitree locales"
 expect "web/src/lib/templateLogos.ts" "catalog logos" "fanin execgate"
 expect "internal/runtimesettings/registry.go" "runtimesettings codegen fanin" "docs"
-expect "internal/api/foo_routes.go" "codegen fanin" "clitree"
+expect "internal/api/routes_foo.go" "codegen fanin" "clitree"
 expect "web/src/locales/en/common.json" "locales" "fanin codegen"
 expect "web/src/i18n/index.ts" "locales" "docs"
 expect "docs/self-host/seaweedfs.mdx" "docs codegen" "fanin locales"
@@ -32,6 +32,9 @@ expect "internal/agentupdate/agentupdate.go" "agentupdate" "docs locales"
 expect "cmd/levelrail-agent/main.go" "agentupdate" "docs"
 expect "scripts/idle-footprint-baseline.json" "perfbudget" "fanin docs"
 expect "web/vite.config.ts" "perfbudget" "fanin"
+# Manifest-derived codegen triggers: the old regex missed registry/ and the CLI.
+expect "registry/templates/stash/manifest.compose.yaml" "codegen" "clitree locales"
+expect "scripts/gen-template-gallery/main.go" "codegen" "clitree locales"
 expect "README.txt" "dashes" "docs codegen fanin execgate clitree"
 
 [ "$fail" -eq 0 ] && echo "preflight_test: ok"

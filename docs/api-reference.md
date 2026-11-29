@@ -819,6 +819,13 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/env | AbilityWrite | handlePutAppEnv |
 | POST | /api/v1/apps/{name}/budget/resume | AbilityRoot | handleSpendCapResume |
 | POST | /api/v1/apps/{name}/env/apply | AbilityWrite | handleApplyEnvPlan |
+| GET | /api/v1/apps/{name}/env/contract | AbilityRead | handleGetEnvContract |
+| PUT | /api/v1/apps/{name}/env/contract | AbilityWriteSensitive | handlePutEnvContract |
+| POST | /api/v1/apps/{name}/env/contract/check | AbilityRead | handleCheckEnvContract |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry | AbilityDeploy | handleRetryPipelineJob |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/cancel | AbilityDeploy | handleCancelPipelineJob |
+| GET | /api/v1/apps/{name}/pipeline-cache | AbilityRead | handleGetPipelineStepCache |
+| DELETE | /api/v1/apps/{name}/pipeline-cache | AbilityWrite | handleClearPipelineStepCache |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2682,6 +2689,15 @@ Routes that do not fit an existing group.
 | GET | /api/v1/builds/runners/elastic/preview | AbilityRoot | handleElasticRunnersPreview |
 | GET | /api/v1/builds/placement | AbilityRoot | handleGetBuildPlacement |
 | PUT | /api/v1/builds/placement | AbilityRoot | handleSetBuildPlacement |
+| GET | /api/v1/addons | AbilityRead | handleListAddons |
+| GET | /api/v1/addons/lang/{locale}/{ns} | AbilityRead | handleAddonLangFile |
+| GET | /api/v1/addons/index | AbilityRead | handleAddonsIndex |
+| POST | /api/v1/addons/refresh | AbilityRoot | handleAddonsRefresh |
+| POST | /api/v1/addons/install | AbilityRoot | handleAddonsInstall |
+| POST | /api/v1/addons/{id}/rollback | AbilityRoot | handleAddonsRollback |
+| DELETE | /api/v1/addons/{id} | AbilityRoot | handleAddonsRemove |
+| GET | /api/v1/hub | AbilityRead | handleGetHub |
+| POST | /api/v1/addons/install-file | AbilityRoot | handleAddonsInstallFile |
 | POST | /mcp | Public |  |
 
 ## See also

@@ -302,4 +302,345 @@ jobs:
       - run: echo "replace this step with your nightly task"
 `,
 	},
+	{
+		ID: "rust-ci", Name: "Rust check and test", Language: "rust",
+		Description: "Run clippy and the test suite, then build the app image.",
+		Tags:        []string{"test", "build"},
+		YAML: `version: 1
+name: rust-ci
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  manual: {}
+stages: [test, build]
+jobs:
+  test:
+    stage: test
+    image: rust:1.83
+    cache:
+      - key: rust-ci-deps
+        path: /usr/local/cargo/registry
+    steps:
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+`,
+	},
+	{
+		ID: "java-gradle", Name: "Java Gradle test and build", Language: "java",
+		Description: "Run the Gradle tests, then build the app image.",
+		Tags:        []string{"test", "build"},
+		YAML: `version: 1
+name: java-gradle
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  manual: {}
+stages: [test, build]
+jobs:
+  test:
+    stage: test
+    image: gradle:8-jdk21
+    cache:
+      - key: java-gradle-deps
+        path: /home/gradle/.gradle
+    steps:
+      - run: gradle test --no-daemon
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+`,
+	},
+	{
+		ID: "java-maven", Name: "Java Maven test and build", Language: "java",
+		Description: "Run the Maven tests, then build the app image.",
+		Tags:        []string{"test", "build"},
+		YAML: `version: 1
+name: java-maven
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  manual: {}
+stages: [test, build]
+jobs:
+  test:
+    stage: test
+    image: maven:3.9-eclipse-temurin-21
+    cache:
+      - key: java-maven-deps
+        path: /root/.m2
+    steps:
+      - run: mvn -B verify
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+`,
+	},
+	{
+		ID: "php-composer", Name: "PHP Composer test and build", Language: "php",
+		Description: "Install Composer packages, run PHPUnit, then build the app image.",
+		Tags:        []string{"test", "build"},
+		YAML: `version: 1
+name: php-composer
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  manual: {}
+stages: [test, build]
+jobs:
+  test:
+    stage: test
+    image: composer:2
+    cache:
+      - key: php-composer-deps
+        path: /tmp/cache
+    steps:
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+`,
+	},
+	{
+		ID: "ruby-bundler", Name: "Ruby Bundler test and build", Language: "ruby",
+		Description: "Install gems, run the test suite, then build the app image.",
+		Tags:        []string{"test", "build"},
+		YAML: `version: 1
+name: ruby-bundler
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  manual: {}
+stages: [test, build]
+jobs:
+  test:
+    stage: test
+    image: ruby:3.3
+    cache:
+      - key: ruby-bundler-deps
+        path: /usr/local/bundle
+    steps:
+      - run: bundle install
+      - run: bundle exec rake test
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+`,
+	},
+	{
+		ID: "dotnet-ci", Name: "dotnet test and build", Language: "dotnet",
+		Description: "Restore, test, then build the app image.",
+		Tags:        []string{"test", "build"},
+		YAML: `version: 1
+name: dotnet-ci
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  manual: {}
+stages: [test, build]
+jobs:
+  test:
+    stage: test
+    image: mcr.microsoft.com/dotnet/sdk:8.0
+    cache:
+      - key: dotnet-ci-deps
+        path: /root/.nuget/packages
+    steps:
+      - run: dotnet restore
+      - run: dotnet test --no-restore
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+`,
+	},
+	{
+		ID: "bun-ci", Name: "Bun test and build", Language: "bun",
+		Description: "Install with Bun, run the tests, then build the app image.",
+		Tags:        []string{"test", "build"},
+		YAML: `version: 1
+name: bun-ci
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  manual: {}
+stages: [test, build]
+jobs:
+  test:
+    stage: test
+    image: oven/bun:1
+    cache:
+      - key: bun-ci-deps
+        path: /root/.bun/install/cache
+    steps:
+      - run: bun install --frozen-lockfile
+      - run: bun test
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+`,
+	},
+	{
+		ID: "deno-ci", Name: "Deno check and test", Language: "deno",
+		Description: "Format check, lint and test with Deno, then build the app image.",
+		Tags:        []string{"test", "build"},
+		YAML: `version: 1
+name: deno-ci
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  manual: {}
+stages: [test, build]
+jobs:
+  test:
+    stage: test
+    image: denoland/deno:2.1.0
+    cache:
+      - key: deno-ci-deps
+        path: /deno-dir
+    steps:
+      - run: deno fmt --check
+      - run: deno lint
+      - run: deno test
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+`,
+	},
+	{
+		ID: "container-publish", Name: "Container publish with OIDC", Language: "docker",
+		Description: "Build the image, then log in to a registry with a short-lived OIDC token and push it.",
+		Tags:        []string{"build", "oidc", "registry"},
+		YAML: `version: 1
+name: container-publish
+on:
+  tag:
+    patterns: ["v*"]
+  manual: {}
+stages: [build, publish]
+jobs:
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+  publish:
+    stage: publish
+    needs: [build]
+    image: alpine:3.20
+    oidc:
+      audience: registry.example.com
+    steps:
+      - run: echo "exchange PIPELINE_OIDC_TOKEN for a registry login, then push the image"
+`,
+	},
+	{
+		ID: "build-then-promote", Name: "Build, stage, then promote", Language: "any",
+		Description: "Deploy to a staging app, wait for approval, then promote the same image to production.",
+		Tags:        []string{"build", "deploy", "promote", "approval"},
+		YAML: `version: 1
+name: build-then-promote
+on:
+  push:
+    branches: [main]
+  manual: {}
+stages: [build, staging, production]
+jobs:
+  build:
+    stage: build
+    steps:
+      - uses: build
+        id: image
+  staging:
+    stage: staging
+    needs: [build]
+    steps:
+      - uses: deploy
+  production:
+    stage: production
+    needs: [staging]
+    steps:
+      - uses: approval
+        with:
+          message: Promote to production?
+          approvers: deploy
+      - uses: promote
+        with:
+          from: my-app-staging
+          to: my-app
+`,
+	},
+	{
+		ID: "notify-on-failure", Name: "Test with failure notice", Language: "any",
+		Description: "Run a test command and send a notification when it fails.",
+		Tags:        []string{"test", "notify"},
+		YAML: `version: 1
+name: notify-on-failure
+on:
+  push:
+    branches: [main]
+  schedule: ["0 6 * * *"]
+  manual: {}
+jobs:
+  check:
+    image: alpine:3.20
+    steps:
+      - run: echo "replace this step with your test command"
+      - uses: notify
+        if: failure()
+        with:
+          message: pipeline failed
+`,
+	},
+	{
+		ID: "monorepo-matrix-cache", Name: "Monorepo matrix with cache", Language: "monorepo",
+		Description: "Test several packages in parallel with a shared dependency cache, only when their files change.",
+		Tags:        []string{"test", "monorepo", "matrix", "cache"},
+		YAML: `version: 1
+name: monorepo-matrix
+on:
+  push:
+    branches: [main]
+    paths: ["packages/**"]
+  pull_request:
+    paths: ["packages/**"]
+jobs:
+  test:
+    image: node:22
+    matrix:
+      package: [api, web, shared]
+    cache:
+      - key: monorepo-npm
+        path: /root/.npm
+    steps:
+      - run: cd packages/${{ matrix.package }} && npm ci
+      - run: cd packages/${{ matrix.package }} && npm test --if-present
+`,
+	},
 }

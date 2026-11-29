@@ -139,6 +139,7 @@
       "nav-deployments": "所有应用的部署历史。",
       "nav-deploy-timeline": "发布及其变更内容的时间线。",
       "nav-builds": "容器镜像的构建队列、日志和缓存。",
+      "nav-hub": "在一个视图中查看部署、流水线运行和构建节点。",
       "nav-functions": "无需长期运行的应用即可运行的小型函数。",
       "nav-projects": "按项目对应用和环境分组。",
       "nav-pipelines": "让版本逐级晋升。",
@@ -194,7 +195,8 @@
       "action-mail-add": "在邮件页面打开邮箱表单。",
       "action-mail-backup": "立即开始备份你的邮件服务器。",
       "action-mail-webmail": "在新标签页中打开网页邮箱。",
-      "action-mail-queue": "打开发件队列。"
+      "action-mail-queue": "打开发件队列。",
+      "settings-addons": "已安装的附加包，例如额外的语言。"
     },
     "logs": "日志",
     "deploys": "部署",

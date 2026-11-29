@@ -60,3 +60,17 @@ func TestCollapseTailKeepsLastDistinct(t *testing.T) {
 		t.Fatalf("unexpected tail: %+v", got)
 	}
 }
+
+func TestSummarizeNamesEnvActorAndContractHint(t *testing.T) {
+	r := Report{
+		BaselineID: "good",
+		Changes:    Changes{EnvChanged: []string{"MODE"}, EnvBy: []EnvBy{{Key: "MODE", Action: "changed", Actor: "alice"}}},
+		EnvHints:   []EnvHint{{Key: "DATABASE_URL", Kind: "missing", Reason: "required key is not set"}},
+	}
+	got := strings.Join(Summarize(r), "\n")
+	for _, want := range []string{"MODE changed by alice", "Env contract: DATABASE_URL missing (required key is not set)"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in %q", want, got)
+		}
+	}
+}

@@ -175,3 +175,26 @@ func TestClassifyDoesNotAllocate(t *testing.T) {
 		t.Fatalf("Classify allocated %v times per run, want 0", n)
 	}
 }
+
+func TestMonitorsGetTheirOwnClass(t *testing.T) {
+	for _, ua := range []string{"Mozilla/5.0+(compatible; UptimeRobot/2.0)", "kube-probe/1.29", "Pingdom.com_bot_version_1.4"} {
+		if got := Classify(req("GET", "/", ua, nil), Response{Status: 200}, nil).Class; got != Monitor {
+			t.Errorf("%q class = %s, want monitor", ua, got)
+		}
+	}
+	if got := Classify(req("GET", "/", "Googlebot/2.1", nil), Response{Status: 200}, nil).Class; got != Bot {
+		t.Errorf("crawler class = %s, want bot", got)
+	}
+}
+
+func TestExtraBotPatternsFromSource(t *testing.T) {
+	t.Setenv("APP_VISITOR_BOT_PATTERNS_REFRESH", "1ns")
+	SetExtraBotSource(func() []string { return []string{"AcmeFetcher"} })
+	t.Cleanup(func() { SetExtraBotSource(func() []string { return nil }) })
+	if _, ok := botName("Mozilla/5.0 acmefetcher/2.0", false); !ok {
+		t.Fatal("operator pattern must match case-insensitively")
+	}
+	if _, ok := botName("Mozilla/5.0 (X11; Linux) Firefox/130.0", false); ok {
+		t.Fatal("a browser must not match")
+	}
+}

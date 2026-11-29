@@ -32,6 +32,32 @@ if [ -n "$staged_go_files" ]; then
 	fi
 fi
 
+# Regenerates and stages the outputs of generators whose inputs are staged, so
+# the first commit already carries them. Nothing else is ever staged. A crash of
+# regen itself fails open; a real stale or failed generator blocks.
+# REGEN_PRECOMMIT=off skips it (pre-push and CI still check).
+echo "pre-commit: regenerate generated files"
+if [ "${REGEN_PRECOMMIT:-on}" = off ]; then
+	echo "skipped by REGEN_PRECOMMIT=off, pre-push and CI still check generated files"
+else
+	regen_log="$(mktemp)"
+	scripts/regen.sh -staged -fix -add -generators-only >"$regen_log" 2>&1
+	regen_rc=$?
+	case "$regen_rc" in
+	0) grep -E '^regen: (staged|.*unstaged)' "$regen_log" || echo "no generated file needs a refresh" ;;
+	1)
+		cat "$regen_log"
+		echo "a generator is stale or failed. Fix it, or set REGEN_PRECOMMIT=off to skip this step once."
+		fail=1
+		;;
+	*)
+		tail -n 20 "$regen_log"
+		echo "WARNING: regen itself failed (exit $regen_rc), commit not blocked. Pre-push and CI still check generated files."
+		;;
+	esac
+	rm -f "$regen_log"
+fi
+
 echo "pre-commit: migration version collisions"
 staged_migrations=$(git diff --cached --name-only --diff-filter=ACM -- 'internal/store/migrations/*.sql')
 if [ -n "$staged_migrations" ]; then

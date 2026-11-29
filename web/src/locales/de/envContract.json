@@ -1,0 +1,81 @@
+{
+  "title": "Env-Vertrag",
+  "description": "Die Schlüssel, die diese App haben muss, und die Form jedes Werts. Wird vor jedem Deploy geprüft. Angezeigt werden nur Schlüsselnamen und Gründe, nie Werte.",
+  "loadFailed": "Der Env-Vertrag konnte nicht geladen werden.",
+  "focusNote": "{{key}}: {{reason}}",
+  "mode": {
+    "off": "Aus",
+    "warn": "Nur warnen",
+    "block": "Blockiert Deploys",
+    "link": "Vertragsmodus: {{mode}}. Einstellung öffnen."
+  },
+  "kinds": {
+    "missing": "Fehlt",
+    "empty": "Leer",
+    "malformed": "Fehlerhaft",
+    "not_secret_but_sensitive": "Kein Secret"
+  },
+  "fix": {
+    "missing": "Schlüssel hinzufügen",
+    "empty": "Wert setzen",
+    "malformed": "Wert korrigieren",
+    "not_secret_but_sensitive": "In Secret umwandeln"
+  },
+  "violations": {
+    "title": "Verstöße",
+    "loading": "Env wird geprüft.",
+    "clean": "Alle Regeln sind erfüllt.",
+    "noRules": "Noch keine Regeln, daher gibt es nichts zu prüfen.",
+    "loadFailed": "Die Env konnte nicht gegen den Vertrag geprüft werden."
+  },
+  "rules": {
+    "title": "Regeln",
+    "loading": "Regeln werden geladen.",
+    "empty": "Noch keine Regeln. Fügen Sie eine hinzu, um Deploys zu prüfen.",
+    "required": "Erforderlich",
+    "optional": "Optional",
+    "secret": "Secret"
+  },
+  "source": {
+    "template": "Vorlage",
+    "import": "Import",
+    "manual": "Manuell"
+  },
+  "formats": {
+    "any": "Beliebiger Wert",
+    "nonempty": "Nicht leer",
+    "url": "URL",
+    "port": "Port",
+    "int": "Ganzzahl",
+    "bool": "Boolesch",
+    "enum": "Einer von"
+  },
+  "edit": {
+    "title": "Env-Vertrag bearbeiten",
+    "open": "Regeln bearbeiten",
+    "key": "Schlüssel",
+    "format": "Format",
+    "enumOptions": "Erlaubte Werte, durch Komma getrennt",
+    "required": "Erforderlich",
+    "secret": "Secret",
+    "remove": "Regel {{key}} entfernen",
+    "add": "Regel hinzufügen",
+    "empty": "Keine Regeln. Speichern leert jetzt den Vertrag.",
+    "cancel": "Abbrechen",
+    "save": "Regeln speichern",
+    "saving": "Wird gespeichert",
+    "saved": "Env-Vertrag gespeichert.",
+    "problems": {
+      "key": "Nur Buchstaben, Ziffern und Unterstriche, nicht mit einer Ziffer beginnend.",
+      "duplicate": "Für diesen Schlüssel gibt es schon eine Regel.",
+      "enum": "Geben Sie mindestens einen erlaubten Wert an."
+    }
+  },
+  "failure": {
+    "title": "Vom Env-Vertrag blockiert",
+    "fix": "Im Env-Editor beheben"
+  },
+  "cli": {
+    "summary": "Per CLI prüfen"
+  }
+}

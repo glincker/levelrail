@@ -56,9 +56,7 @@ export function DomainsFirstRun({
           <h2 className="text-sm font-medium text-foreground">
             {t(`firstRun.${step.id}.title`)}
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {t(`firstRun.${step.id}.body`)}
-          </p>
+          <p className="text-sm text-muted-foreground">{t(step.bodyKey)}</p>
           {step.id === 'domain' ? (
             <Button
               type="button"

@@ -108,6 +108,57 @@ export interface PipelineRun {
   approvals?: PipelineApproval[]
   hold?: PipelineHold
   report?: PipelineRunReport
+  // view is the additive shared run model: stages with node and cache info.
+  view?: PipelineRunView
+}
+
+export type PipelineCacheState = 'hit' | 'partial' | 'miss' | 'unknown'
+
+export interface PipelineCacheInfo {
+  state: PipelineCacheState
+  key?: string
+  miss_step?: string
+  miss_cause?: string
+  vertices?: number
+  cached?: number
+}
+
+export interface PipelineStageNode {
+  id: string
+  why?: string
+}
+
+export interface PipelineStageView {
+  key: string
+  name: string
+  stage?: string
+  status: string
+  reason?: string
+  cache: PipelineCacheInfo
+  node?: PipelineStageNode
+}
+
+export interface PipelineRunView {
+  stages: PipelineStageView[]
+}
+
+export interface PipelineStepCacheEntry {
+  family: string
+  key: string
+  size_bytes: number
+  updated_at: string
+}
+
+export interface PipelineStepCache {
+  app: string
+  entries: PipelineStepCacheEntry[]
+  total_bytes: number
+}
+
+export interface PipelineStepCacheCleared {
+  app: string
+  removed: number
+  freed_bytes: number
 }
 
 // PipelineRunReport is the run's commit status as posted to the git forge.

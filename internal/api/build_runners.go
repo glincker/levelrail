@@ -101,13 +101,26 @@ type buildRunnerResource struct {
 	LastBuildStat string     `json:"last_build_status,omitempty"`
 	CacheBytes    *int64     `json:"cache_bytes,omitempty"`
 	Trust         string     `json:"trust,omitempty"`
+	// Drivers are the build drivers the node advertises; absent for an older agent, which runs buildkit only.
+	Drivers []string `json:"drivers,omitempty"`
+	// Elastic marks a short lived runner the control plane created.
+	Elastic bool `json:"elastic,omitempty"`
 	// SkipReason is why routing currently skips this runner, empty when it is usable.
 	SkipReason string `json:"skip_reason,omitempty"`
+	// DriverViews lists each driver the runner offers with its capabilities.
+	DriverViews []buildDriverView `json:"driver_capabilities"`
+	// DriverSkip is why the effective build driver cannot run here, empty when it can.
+	DriverSkip string `json:"driver_skip,omitempty"`
+	// Picked marks the runner the placement would choose for the next build.
+	Picked bool `json:"picked,omitempty"`
 }
 
 type buildRunnersResponse struct {
 	Strategy string                `json:"strategy"`
 	Runners  []buildRunnerResource `json:"runners"`
+	// Driver is the effective build.driver; PickReason says why the placement picked a runner or kept the build here.
+	Driver     string `json:"driver"`
+	PickReason string `json:"pick_reason,omitempty"`
 }
 
 func runnerStatus(n build.NodeInfo) (status, health string) {
@@ -186,12 +199,17 @@ func (rt *Router) buildRunnerList(ctx context.Context) []build.NodeInfo {
 
 // handleListBuildRunners handles GET /api/v1/builds/runners.
 func (rt *Router) handleListBuildRunners(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
+	writeJSON(w, http.StatusOK, rt.buildRunnersView(r.Context()))
+}
+
+// buildRunnersView builds the runner list and placement pick, shared with the hub.
+func (rt *Router) buildRunnersView(ctx context.Context) buildRunnersResponse {
 	nodes := rt.buildRunnerList(ctx)
 	resp := buildRunnersResponse{Strategy: string(build.StrategyFirst), Runners: make([]buildRunnerResource, 0, len(nodes))}
 	if rs := rt.RuntimeSettings(); rs != nil {
 		resp.Strategy = string(build.ParseStrategy(rs.String(ctx, KeyBuildRunnerStrategy)))
 	}
+	resp.Driver = rt.effectiveBuildDriver(ctx)
 	type lastRun struct {
 		at     time.Time
 		app    string
@@ -212,13 +230,17 @@ func (rt *Router) handleListBuildRunners(w http.ResponseWriter, r *http.Request)
 		policy.StaleAfter = rs.Duration(ctx, KeyBuildRunnerStaleAfter)
 		policy.MinDiskFreeBytes = int64(rs.Int(ctx, KeyBuildRunnerMinDisk)) << 20
 	}
+	pickID, pickReason := rt.buildDriverPick(ctx, nodes, resp.Driver, policy)
+	resp.PickReason = pickReason
 	for _, n := range nodes {
 		status, health := runnerStatus(n)
 		res := buildRunnerResource{
 			ID: n.ID, Name: n.Name, Kind: "node", Status: status, Health: health,
 			SlotsUsed: n.SlotsUsed, SlotsTotal: n.SlotsTotal, Waiting: n.Waiting, ActiveBuilds: n.SlotsUsed,
 			Pressure: n.Pressure, Architecture: n.Arch, CPUCores: n.CPUCores, Labels: labelStrings(n.Labels),
-			SkipReason: n.SkipReason(policy),
+			SkipReason: n.SkipReason(policy), Drivers: n.Drivers, Elastic: n.Elastic,
+			DriverViews: runnerDriverViews(n, resp.Driver), DriverSkip: driverSkipReason(n, resp.Driver),
+			Picked: pickID != "" && n.ID == pickID,
 		}
 		if !n.Local {
 			res.Trust = n.Trust
@@ -249,7 +271,7 @@ func (rt *Router) handleListBuildRunners(w http.ResponseWriter, r *http.Request)
 		}
 		resp.Runners = append(resp.Runners, res)
 	}
-	writeJSON(w, http.StatusOK, resp)
+	return resp
 }
 
 func (rt *Router) localBuildCacheBytes(ctx context.Context) *int64 {

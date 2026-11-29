@@ -81,3 +81,12 @@ describe('DeployHeader actions', () => {
     expect(screen.queryByRole('link', { name: /download/i })).toBeNull()
   })
 })
+
+describe('DeployHeader title', () => {
+  it('shows the full image name and tag, matching the deploy list', () => {
+    renderHeader({ ...attempt, image: 'docker.io/library/nginx:alpine' })
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'nginx:alpine' }),
+    ).toBeTruthy()
+  })
+})

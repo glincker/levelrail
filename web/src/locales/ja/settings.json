@@ -257,6 +257,10 @@
       "cleanup": {
         "title": "クリーンアップ"
       },
+      "addons": {
+        "title": "アドオン",
+        "description": "追加の表示言語など、インストール済みのアドオンパックです。"
+      },
       "platform": {
         "title": "プラットフォーム"
       },

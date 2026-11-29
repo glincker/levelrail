@@ -61,7 +61,7 @@ func (rt *Router) restrictToStatus(ctx context.Context, fs appFilterStore, f sto
 			visible = append(visible, s)
 		}
 	}
-	buckets, err := rt.appStatusBuckets(ctx, visible)
+	buckets, err := rt.cachedAppStatusBuckets(ctx, visible)
 	if err != nil {
 		return nil, false, err
 	}

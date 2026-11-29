@@ -1,0 +1,77 @@
+{
+  "title": "Hub",
+  "description": "Deploys recentes, execuções de pipelines e nós de build em uma só visão.",
+  "filters": {
+    "label": "Filtrar o hub",
+    "app": "App",
+    "allApps": "Todos os apps",
+    "status": "Status",
+    "allStatuses": "Qualquer",
+    "kind": "Tipo",
+    "allKinds": "Todos",
+    "clear": "Limpar filtros",
+    "statusGroup": "Filtrar por status"
+  },
+  "status": {
+    "running": "Em execução",
+    "succeeded": "Pronto",
+    "failed": "Falhou",
+    "cancelled": "Cancelado",
+    "canceled": "Cancelado",
+    "ready": "Pronto",
+    "queued": "Na fila",
+    "building": "Compilando",
+    "held": "Retido",
+    "superseded": "Substituído",
+    "rolled_back": "Revertido",
+    "pending": "Pendente",
+    "skipped": "Ignorado"
+  },
+  "kind": {
+    "deploy": "Deploy",
+    "pipeline": "Pipeline"
+  },
+  "cache": {
+    "hit": "Cache acerto {{count}}",
+    "partial": "Cache parcial {{count}}",
+    "miss": "Cache falha {{count}}",
+    "unknown": "Cache desconhecido {{count}}"
+  },
+  "runs": {
+    "title": "Execuções recentes"
+  },
+  "openRun": "Abrir execução",
+  "ranOn": "Executado em {{node}}",
+  "stageProgress": "{{done}} de {{total}} etapas concluídas",
+  "noStages": "Ainda sem etapas",
+  "nodes": {
+    "title": "Nós de build",
+    "none": "Ainda não há nós de build.",
+    "slots": "{{used}} de {{total}} vagas",
+    "waiting": "{{count}} aguardando",
+    "elastic": "Elástico",
+    "picked": "Próximo escolhido"
+  },
+  "loadMore": "Carregar mais",
+  "retry": "Tentar de novo",
+  "error": {
+    "title": "Não foi possível carregar o hub"
+  },
+  "empty": {
+    "title": "Nada foi executado ainda",
+    "description": "Deploys e execuções de pipelines aparecem aqui quando começam.",
+    "noMatch": "Nenhuma execução corresponde a estes filtros",
+    "noMatchHint": "Tente outro status ou limpe os filtros."
+  },
+  "bucket": {
+    "running": "Em execução",
+    "succeeded": "Pronto",
+    "failed": "Falhou",
+    "cancelled": "Cancelado",
+    "other": "Outro"
+  },
+  "jobs": {
+    "toggle": "Jobs ({{count}})",
+    "label": "Jobs de {{app}}"
+  }
+}

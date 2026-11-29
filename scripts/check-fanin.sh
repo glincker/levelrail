@@ -38,4 +38,5 @@ done <<<"$counts"
 
 echo "top fan-in:"
 printf '%s\n' "$counts" | head -8
+[ "$fail" -eq 0 ] || echo "see which file to edit and the exact line: go run ./scripts/regen -explain-budget"
 exit "$fail"

@@ -115,6 +115,12 @@ var ErrAgentLacksBuildNetwork = errors.New("agent: build node agent too old to e
 // CapBuildPush means the agent can push a build's image to a registry by digest with a job token.
 const CapBuildPush = "build_push"
 
+// CapBuildDriverV1 means the agent honors a dispatched build's driver and platform fields and lists the drivers it runs.
+const CapBuildDriverV1 = "build_driver_v1"
+
+// ErrAgentLacksBuildDriver refuses a build that needs a driver the node's agent does not run.
+var ErrAgentLacksBuildDriver = errors.New("agent: this build node does not offer the requested build driver")
+
 // CapExitTimes means the agent sends exit state start and finish times, so zero means never started.
 const CapExitTimes = "exit_times"
 

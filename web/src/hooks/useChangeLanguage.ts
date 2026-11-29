@@ -7,6 +7,11 @@ import {
   type Preferences,
   useSavePreferences,
 } from '../queries/accountSelf'
+import { SUPPORTED_LANGUAGES } from '../i18n/supported'
+import {
+  forgetAddonLanguage,
+  rememberAddonLanguage,
+} from '../lib/addonLanguageRestore'
 import {
   clearChosenLanguage,
   isSupportedLanguage,
@@ -39,6 +44,8 @@ export function useChangeLanguage(): ChangeLanguage {
 
   const save = async (code: string) => {
     if (!isSupportedLanguage(i18n, code)) return
+    if (SUPPORTED_LANGUAGES.includes(code)) forgetAddonLanguage()
+    else rememberAddonLanguage(code)
     const current = qc.getQueryData<Preferences>(accountSelfKeys.preferences)
     if (!current) {
       rememberChosenLanguage(code)

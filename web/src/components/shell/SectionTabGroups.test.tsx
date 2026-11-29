@@ -49,6 +49,7 @@ describe('section tab groups', () => {
     ['/deployments', 'Deploys'],
     ['/deploy-timeline', 'Timeline'],
     ['/builds', 'Builds'],
+    ['/hub', 'Hub'],
   ])('deployments strip marks the right tab on %s', (path, label) => {
     router.pathname = path
     render(

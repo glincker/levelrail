@@ -183,5 +183,44 @@
     "failed": "Fallido",
     "approve": "Aprobar",
     "reject": "Rechazar"
+  },
+  "runView": {
+    "jobsLabel": "Jobs",
+    "stage": "Etapa {{stage}}",
+    "node": "Nodo {{node}}",
+    "nodeWhy": "Nodo {{node}}: {{why}}",
+    "retryJob": "Reintentar",
+    "cancelJob": "Cancelar",
+    "cancelConfirmTitle": "¿Cancelar el job {{job}}?",
+    "cancelConfirmBody": "Esto detiene el job y todos los que dependen de él. Los demás jobs siguen en marcha.",
+    "rerunFailed": "Reejecutar los jobs fallidos",
+    "why": {
+      "running": "Espera a que termine la ejecución antes de reintentar.",
+      "held": "La ejecución está retenida. Decide primero la retención.",
+      "rejected": "La ejecución fue rechazada, no se puede reintentar.",
+      "notRetryable": "Solo se puede reintentar un job fallido o cancelado.",
+      "runFinished": "La ejecución ya terminó.",
+      "jobFinished": "El job ya terminó.",
+      "nothingFailed": "Ningún job falló, no hay nada que reejecutar."
+    },
+    "cache": {
+      "hit": "Acierto de caché",
+      "partial": "Caché {{cached}} de {{total}}",
+      "miss": "Fallo de caché",
+      "unknown": "Caché desconocida",
+      "hitTip": "Todos los pasos vinieron de la caché.",
+      "partialTip": "Algunos pasos vinieron de la caché.",
+      "missTip": "Ningún paso vino de la caché.",
+      "unknownTip": "Se desconoce el resultado de la caché de este job.",
+      "firstMiss": "Primer fallo: {{cause}}"
+    }
+  },
+  "stepCache": {
+    "title": "Caché de pasos",
+    "summary": "Entradas: {{count}}, tamaño {{size}}",
+    "clear": "Vaciar caché",
+    "confirmTitle": "¿Vaciar la caché de pasos?",
+    "confirmBody": "Los pasos del pipeline se reconstruyen desde cero en su próxima ejecución. Los jobs en curso no se ven afectados.",
+    "cleared": "Caché de pasos vaciada, {{size}} liberados."
   }
 }

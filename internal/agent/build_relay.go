@@ -116,6 +116,10 @@ func (r *BuildRelay) Start(ctx context.Context, buildID string, req *agentpb.Bui
 		r.sendResponse(buildID, err.Error())
 		return
 	}
+	if err := checkRunnerDriver(r.runner, remoteReq.Driver); err != nil {
+		r.sendResponse(buildID, err.Error())
+		return
+	}
 
 	dir, err := os.MkdirTemp("", "levelrail-remote-build-*")
 	if err != nil {

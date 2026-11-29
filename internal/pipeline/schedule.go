@@ -81,14 +81,36 @@ func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definit
 		e.mu.Unlock()
 		return
 	}
+	e.mu.Unlock()
+
+	reason := "running"
+	if fresh {
+		placed, err := e.place(ctx, run, j)
+		if err != nil {
+			e.failPlacement(ctx, j, err)
+			e.Nudge()
+			return
+		}
+		j = placed
+		if j.Reason != "" {
+			reason = j.Reason
+		}
+	}
+
+	e.mu.Lock()
+	if _, live := e.active[j.ID]; live || len(e.active) >= e.cfg.MaxParallelJobs {
+		e.mu.Unlock()
+		return
+	}
 	jctx, cancel := context.WithCancelCause(e.base)
 	e.active[j.ID] = cancel
 	e.wg.Add(1)
 	e.mu.Unlock()
+	e.trackNode(j.NodeID, 1)
 
 	if fresh {
 		now := e.cfg.Now()
-		if err := e.cfg.Store.SetPipelineJobStatus(ctx, j.ID, store.PipelineStatusRunning, "running", "", j.Attempt, &now, nil); err != nil {
+		if err := e.cfg.Store.SetPipelineJobStatus(ctx, j.ID, store.PipelineStatusRunning, reason, j.NodeID, j.Attempt, &now, nil); err != nil {
 			e.cfg.Logger.Warn("pipeline: mark job running failed", slog.String("job_id", j.ID), slog.String("error", err.Error()))
 		}
 	}
@@ -97,6 +119,7 @@ func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definit
 			e.mu.Lock()
 			delete(e.active, j.ID)
 			e.mu.Unlock()
+			e.trackNode(j.NodeID, -1)
 			cancel(nil)
 			e.wg.Done()
 			e.Nudge()

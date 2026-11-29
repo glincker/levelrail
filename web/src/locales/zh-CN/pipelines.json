@@ -183,5 +183,44 @@
     "failed": "失败",
     "approve": "批准",
     "reject": "拒绝"
+  },
+  "runView": {
+    "jobsLabel": "作业",
+    "stage": "阶段 {{stage}}",
+    "node": "节点 {{node}}",
+    "nodeWhy": "节点 {{node}}:{{why}}",
+    "retryJob": "重试",
+    "cancelJob": "取消",
+    "cancelConfirmTitle": "取消作业 {{job}}?",
+    "cancelConfirmBody": "这会停止该作业以及所有依赖它的作业。其他作业继续运行。",
+    "rerunFailed": "重新运行失败的作业",
+    "why": {
+      "running": "请等运行结束后再重试。",
+      "held": "该运行已被挂起,请先处理挂起。",
+      "rejected": "该运行已被拒绝,无法重试。",
+      "notRetryable": "只有失败或已取消的作业才能重试。",
+      "runFinished": "该运行已结束。",
+      "jobFinished": "该作业已结束。",
+      "nothingFailed": "没有失败的作业,无需重新运行。"
+    },
+    "cache": {
+      "hit": "缓存命中",
+      "partial": "缓存 {{cached}} / {{total}}",
+      "miss": "缓存未命中",
+      "unknown": "缓存未知",
+      "hitTip": "所有步骤都来自缓存。",
+      "partialTip": "部分步骤来自缓存。",
+      "missTip": "没有步骤来自缓存。",
+      "unknownTip": "此作业的缓存结果未知。",
+      "firstMiss": "首次未命中:{{cause}}"
+    }
+  },
+  "stepCache": {
+    "title": "步骤缓存",
+    "summary": "条目:{{count}},大小 {{size}}",
+    "clear": "清除缓存",
+    "confirmTitle": "清除步骤缓存?",
+    "confirmBody": "流水线步骤将在下次运行时从头重建。正在运行的作业不受影响。",
+    "cleared": "步骤缓存已清除,释放 {{size}}。"
   }
 }

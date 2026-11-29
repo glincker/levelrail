@@ -137,6 +137,7 @@ import type buildPerformance from '../locales/en/buildPerformance.json'
 import type buildMemory from '../locales/en/buildMemory.json'
 import type janitor from '../locales/en/janitor.json'
 import type cleanup from '../locales/en/cleanup.json'
+import type addons from '../locales/en/addons.json'
 import type deployPolicies from '../locales/en/deployPolicies.json'
 import type vacationFreeze from '../locales/en/vacationFreeze.json'
 import type compliance from '../locales/en/compliance.json'
@@ -151,6 +152,7 @@ import type inbox from '../locales/en/inbox.json'
 import type controlPlaneReplica from '../locales/en/controlPlaneReplica.json'
 import type autoscale from '../locales/en/autoscale.json'
 import type envEditor from '../locales/en/envEditor.json'
+import type envContract from '../locales/en/envContract.json'
 import type resourceAdvisor from '../locales/en/resourceAdvisor.json'
 import type lifecycle from '../locales/en/lifecycle.json'
 import type appAdvisor from '../locales/en/appAdvisor.json'
@@ -174,6 +176,7 @@ import type resources from '../locales/en/resources.json'
 import type deployDetail from '../locales/en/deployDetail.json'
 import type staticRoutes from '../locales/en/staticRoutes.json'
 import type deployTimeline from '../locales/en/deployTimeline.json'
+import type hub from '../locales/en/hub.json'
 import type deployEvents from '../locales/en/deployEvents.json'
 import type images from '../locales/en/images.json'
 import type storage from '../locales/en/storage.json'
@@ -329,6 +332,7 @@ declare module 'i18next' {
       controlPlaneReplica: typeof controlPlaneReplica
       autoscale: typeof autoscale
       envEditor: typeof envEditor
+      envContract: typeof envContract
       resourceAdvisor: typeof resourceAdvisor
       lifecycle: typeof lifecycle
       appAdvisor: typeof appAdvisor
@@ -350,6 +354,7 @@ declare module 'i18next' {
       costIdle: typeof costIdle
       resources: typeof resources
       deployTimeline: typeof deployTimeline
+      hub: typeof hub
       deployEvents: typeof deployEvents
       images: typeof images
       storage: typeof storage
@@ -382,6 +387,7 @@ declare module 'i18next' {
       buildMemory: typeof buildMemory
       janitor: typeof janitor
       cleanup: typeof cleanup
+      addons: typeof addons
       sso: typeof sso
       cdn: typeof cdn
       trialApp: typeof trialApp

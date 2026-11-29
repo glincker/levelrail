@@ -46348,7 +46348,7 @@
     {
      "service": "mediamtx",
      "image": "bluenviron/mediamtx",
-     "tag": "1.21.4",
+     "tag": "1.21.4-ffmpeg",
      "source_class": "upstream",
      "signed": null,
      "provenance": false,
@@ -46365,7 +46365,7 @@
    "services": [
     {
      "name": "mediamtx",
-     "image": "bluenviron/mediamtx:1.21.4",
+     "image": "bluenviron/mediamtx:1.21.4-ffmpeg",
      "ports": [
       9997,
       8554,

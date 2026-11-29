@@ -185,7 +185,8 @@ export function rowKind(d: Deployment): RowKind {
   return 'standard'
 }
 
-function imageTag(image: string): string {
+/** Image without its registry path but with its tag, as the deploy list shows it. */
+export function imageTag(image: string): string {
   return image.split('/').pop() ?? image
 }
 

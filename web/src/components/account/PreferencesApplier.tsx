@@ -13,6 +13,7 @@ import {
   takeChosenLanguage,
 } from '../../lib/languages'
 import { setUserTimezone } from '../../lib/userPreferences'
+import { useRestoreAddonLanguage } from '../../hooks/useRestoreAddonLanguage'
 
 const LANDING_DONE_KEY = 'levelrail-landing-applied'
 
@@ -41,6 +42,7 @@ export function PreferencesApplier() {
   const router = useRouter()
   const { i18n } = useTranslation()
   const { mutate: savePreferences } = useSavePreferences()
+  useRestoreAddonLanguage()
 
   const timezone = data?.timezone
   const language = data?.language

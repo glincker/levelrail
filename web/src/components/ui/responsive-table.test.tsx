@@ -1,0 +1,90 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { ROW_LINK_OVERLAY, ResponsiveTable } from './responsive-table'
+
+interface Row {
+  id: string
+  name: string
+}
+
+const rows: Row[] = [
+  { id: 'a', name: 'alpha' },
+  { id: 'b', name: 'bravo' },
+  { id: 'c', name: 'charlie' },
+]
+
+function setup(onOpen: (id: string) => void, onToggle: () => void) {
+  return render(
+    <ResponsiveTable
+      rows={rows}
+      getRowId={(r) => r.id}
+      ariaLabel="things"
+      leading={{
+        cell: (r) => (
+          <input
+            type="checkbox"
+            aria-label={`select ${r.name}`}
+            onChange={onToggle}
+          />
+        ),
+      }}
+      columns={[
+        {
+          id: 'name',
+          header: 'Name',
+          primary: true,
+          cell: (r) => (
+            <a
+              href={`/x/${r.id}`}
+              className={ROW_LINK_OVERLAY}
+              onClick={(e) => {
+                e.preventDefault()
+                onOpen(r.id)
+              }}
+            >
+              {r.name}
+            </a>
+          ),
+        },
+        { id: 'meta', header: 'Meta', cell: (r) => <span>{r.id}-meta</span> },
+      ]}
+    />,
+  )
+}
+
+describe('ResponsiveTable row links', () => {
+  it('opens the clicked row, not the last one, when a plain cell is clicked', () => {
+    const onOpen = vi.fn()
+    setup(onOpen, vi.fn())
+    fireEvent.click(screen.getByText('a-meta'))
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(onOpen).toHaveBeenCalledWith('a')
+  })
+
+  it('does not double fire when the link itself is clicked', () => {
+    const onOpen = vi.fn()
+    setup(onOpen, vi.fn())
+    fireEvent.click(screen.getByText('bravo'))
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(onOpen).toHaveBeenCalledWith('b')
+  })
+
+  it('ignores clicks on controls inside the row', () => {
+    const onOpen = vi.fn()
+    const onToggle = vi.fn()
+    setup(onOpen, onToggle)
+    fireEvent.click(screen.getByLabelText('select charlie'))
+    expect(onToggle).toHaveBeenCalledTimes(1)
+    expect(onOpen).not.toHaveBeenCalled()
+  })
+
+  it('does not hang an absolute overlay off a table row', () => {
+    setup(vi.fn(), vi.fn())
+    for (const tr of document.querySelectorAll('tbody tr')) {
+      expect(tr.className).not.toMatch(/(^|\s)relative(\s|$)/)
+    }
+    for (const a of screen.getAllByRole('link')) {
+      expect(a.className).not.toMatch(/(^|\s)after:absolute/)
+    }
+  })
+})

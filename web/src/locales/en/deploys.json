@@ -814,7 +814,20 @@
       "docs": "Build node routing"
     },
     "addNodeLink": "Add a build node",
-    "dismissHint": "Dismiss the build node suggestion"
+    "dismissHint": "Dismiss the build node suggestion",
+    "engines": {
+      "title": "Build engines",
+      "selected": "Engine: {{driver}}",
+      "next": "Next build: {{reason}}",
+      "elastic": "Elastic",
+      "picked": "Next pick",
+      "skipped": "Skipped: {{reason}}",
+      "cap": {
+        "stageEvents": "Stage events",
+        "perStageCache": "Per stage cache",
+        "rootless": "Rootless"
+      }
+    }
   },
   "runnerPref": {
     "title": "Run builds on",

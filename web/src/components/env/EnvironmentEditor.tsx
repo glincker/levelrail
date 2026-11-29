@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail } from '../../types/appDetail'
@@ -65,8 +65,22 @@ function download(name: string, text: string, json: boolean) {
   URL.revokeObjectURL(url)
 }
 
-export function EnvironmentEditor({ app }: { app: AppDetail }) {
+export interface EnvFocusRequest {
+  key: string
+  action: 'focus' | 'convert'
+  reason?: string
+  nonce: number
+}
+
+export function EnvironmentEditor({
+  app,
+  request,
+}: {
+  app: AppDetail
+  request?: EnvFocusRequest | null
+}) {
   const { t } = useTranslation('envEditor')
+  const { t: tc } = useTranslation('envContract')
   const state = useEnvEditorState(app)
   const settings = useEnvSettings(app.name)
   const revealed = useRevealedValues()
@@ -84,6 +98,11 @@ export function EnvironmentEditor({ app }: { app: AppDetail }) {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [convertKey, setConvertKey] = useState<string | null>(null)
+  const [focusNote, setFocusNote] = useState<{
+    key: string
+    reason: string
+  } | null>(null)
+  const [handledNonce, setHandledNonce] = useState(0)
 
   const showError = useCallback(
     (error: unknown) => {
@@ -122,6 +141,28 @@ export function EnvironmentEditor({ app }: { app: AppDetail }) {
     [state.rows],
   )
   const ownRows = state.rows.filter((r) => r.origin === 'own')
+
+  // A fix request from the contract card is applied once, during render.
+  if (request && handledNonce !== request.nonce) {
+    setHandledNonce(request.nonce)
+    setFocusNote(
+      request.reason ? { key: request.key, reason: request.reason } : null,
+    )
+    if (request.action === 'convert' && ownKeys.has(request.key)) {
+      setConvertKey(request.key)
+    } else {
+      setMode('table')
+      if (!ownKeys.has(request.key)) setAdding({ key: request.key })
+    }
+  }
+  useEffect(() => {
+    if (!request || request.action !== 'focus') return
+    const row = document.querySelector<HTMLElement>(
+      `[data-env-key="${CSS.escape(request.key)}"]`,
+    )
+    row?.scrollIntoView({ block: 'center' })
+    row?.querySelector<HTMLElement>('input, textarea, button')?.focus()
+  }, [request])
   const scanVars = useMemo(() => {
     const out: Record<string, string> = {}
     const touched = new Set(
@@ -289,6 +330,14 @@ export function EnvironmentEditor({ app }: { app: AppDetail }) {
           onDiscard={state.discard}
         />
         <EnvPolicyNotice settings={policy} />
+        {focusNote ? (
+          <p role="status" className="text-sm text-warning">
+            {tc('focusNote', {
+              key: focusNote.key,
+              reason: focusNote.reason,
+            })}
+          </p>
+        ) : null}
         {rebuildKeys.length > 0 ? (
           <Alert>
             <RefreshCwGlassIcon size="1.4em" aria-hidden />

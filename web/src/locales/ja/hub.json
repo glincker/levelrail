@@ -1,0 +1,77 @@
+{
+  "title": "ハブ",
+  "description": "最近のデプロイ、パイプライン実行、ビルドノードを1つの画面で確認できます。",
+  "filters": {
+    "label": "ハブを絞り込む",
+    "app": "アプリ",
+    "allApps": "すべてのアプリ",
+    "status": "状態",
+    "allStatuses": "すべて",
+    "kind": "種類",
+    "allKinds": "すべて",
+    "clear": "絞り込みを解除",
+    "statusGroup": "ステータスで絞り込み"
+  },
+  "status": {
+    "running": "実行中",
+    "succeeded": "準備完了",
+    "failed": "失敗",
+    "cancelled": "キャンセル済み",
+    "canceled": "キャンセル済み",
+    "ready": "準備完了",
+    "queued": "待機中",
+    "building": "ビルド中",
+    "held": "保留中",
+    "superseded": "置き換え済み",
+    "rolled_back": "ロールバック済み",
+    "pending": "保留",
+    "skipped": "スキップ"
+  },
+  "kind": {
+    "deploy": "デプロイ",
+    "pipeline": "パイプライン"
+  },
+  "cache": {
+    "hit": "キャッシュヒット {{count}}",
+    "partial": "キャッシュ一部 {{count}}",
+    "miss": "キャッシュミス {{count}}",
+    "unknown": "キャッシュ不明 {{count}}"
+  },
+  "runs": {
+    "title": "最近の実行"
+  },
+  "openRun": "実行を開く",
+  "ranOn": "{{node}} で実行",
+  "stageProgress": "{{total}} 段階中 {{done}} 完了",
+  "noStages": "段階はまだありません",
+  "nodes": {
+    "title": "ビルドノード",
+    "none": "ビルドノードはまだありません。",
+    "slots": "{{total}} スロット中 {{used}} 使用",
+    "waiting": "{{count}} 件待機中",
+    "elastic": "エラスティック",
+    "picked": "次の選択"
+  },
+  "loadMore": "さらに読み込む",
+  "retry": "再試行",
+  "error": {
+    "title": "ハブを読み込めませんでした"
+  },
+  "empty": {
+    "title": "まだ何も実行されていません",
+    "description": "デプロイとパイプライン実行は開始されるとここに表示されます。",
+    "noMatch": "この条件に一致する実行はありません",
+    "noMatchHint": "別のステータスを選ぶか、絞り込みを解除してください。"
+  },
+  "bucket": {
+    "running": "実行中",
+    "succeeded": "完了",
+    "failed": "失敗",
+    "cancelled": "キャンセル",
+    "other": "その他"
+  },
+  "jobs": {
+    "toggle": "ジョブ ({{count}})",
+    "label": "{{app}} のジョブ"
+  }
+}

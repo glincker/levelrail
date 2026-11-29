@@ -342,6 +342,12 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithLivenessTracker(deps.livenessTracker),
 		application.WithRestartBackoff(deps.restartBackoff),
 		application.WithRolloutRecorder(rolloutRecorderFor(deps.db, deps.previewNotifier)),
+		application.WithInspectFailThreshold(func(ctx context.Context) int {
+			if s := deps.settingsService(); s != nil {
+				return s.Int(ctx, runtimesettings.KeyReconcileInspectFailThreshold)
+			}
+			return 0
+		}),
 		application.WithAppliedConfigRecorder(deps.db),
 		application.WithPreviousReleaseHold(previousReleaseHold(deps.logger)),
 		application.WithPinnedPortRetry(pinnedPortRetry(deps.logger)),

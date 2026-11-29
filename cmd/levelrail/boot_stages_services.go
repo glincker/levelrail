@@ -277,7 +277,18 @@ func (s *bootState) wireRouter() {
 	apiRouter.StartProviderCapabilityRecheck(ctx)
 	apiRouter.StartSplitTesting(ctx)
 	cpDR := setupControlPlaneDR(ctx, logger, db, secretsManager, masterKeyFilePath, agentDataDir, apiRouter)
-	startPipelines(ctx, logger, b, db, secretsManager, client, agentRegistry, builder, engine, deployDispatcher, apiRouter)
+	var pipelineLoads func() []build.NodeLoad
+	if buildLimiter != nil {
+		pipelineLoads = buildLimiter.Load
+	}
+	pipelineSlots := func(c context.Context) int {
+		if n, ok := buildMaxParallel(c); ok {
+			return n
+		}
+		return derivedBuildLimits().MaxConcurrent
+	}
+	placer := pipelinePlacer(db, agentRegistry, hostReports, runtimesettings.New(db, os.LookupEnv), pipelineLoads, pipelineSlots)
+	startPipelines(ctx, logger, b, db, secretsManager, client, agentRegistry, placer, builder, engine, deployDispatcher, apiRouter)
 	startExternalDatabaseMonitor(ctx, logger, db, secretsManager, client, agentRegistry)
 	httpServer := &http.Server{
 		Addr:              httpAddr(),

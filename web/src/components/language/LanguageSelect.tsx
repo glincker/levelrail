@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { NativeSelect } from '@/components/ui/native-select'
 import { cn } from '@/lib/utils'
+import { useAddonLanguages } from '../../hooks/useAddonLanguages'
 import {
   resolveSupportedLanguage,
   supportedLanguages,
@@ -37,6 +38,7 @@ export function LanguageSelect({
   const { t, i18n } = useTranslation('common')
   const generatedId = useId()
   const selectId = id ?? generatedId
+  const addonCodes = useAddonLanguages()
   const options = supportedLanguages(i18n)
   const active = value ?? resolveSupportedLanguage(i18n)
   const label = useMemo(
@@ -52,6 +54,7 @@ export function LanguageSelect({
       {options.map((o) => (
         <option key={o.code} value={o.code} lang={o.code}>
           {o.name} ({o.code})
+          {addonCodes.has(o.code) ? ` · ${t('language.addon')}` : ''}
         </option>
       ))}
     </>

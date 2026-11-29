@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import {
   appSampleQueryOptions,
   appsSummaryQueryOptions,
@@ -11,8 +11,8 @@ import { DashboardSiteDrop } from '../components/dashboard/DashboardSiteDrop'
 import { PanelHost } from '../components/plugins/PanelHost'
 import { DashboardPending } from '@/components/dashboard/DashboardPending'
 
-// Same loader/useSuspenseQuery split as routes/apps/index.tsx: the
-// loader primes the cache, the component only reads it.
+// The loader only starts the fetches: both are full-fleet scans on the server,
+// and awaiting them held the whole page on a skeleton. Sections render as data lands.
 interface HomeSearch {
   board?: string
 }
@@ -22,25 +22,26 @@ export const Route = createFileRoute('/')({
     typeof search.board === 'string' && search.board
       ? { board: search.board }
       : {},
-  loader: ({ context: { queryClient } }) =>
-    Promise.all([
-      queryClient.ensureQueryData(appsSummaryQueryOptions()),
-      queryClient.ensureQueryData(appSampleQueryOptions()),
-      queryClient.prefetchQuery(userListQueryOptions()),
-    ]),
+  loader: ({ context: { queryClient } }) => {
+    void queryClient.prefetchQuery(appsSummaryQueryOptions())
+    void queryClient.prefetchQuery(appSampleQueryOptions())
+    void queryClient.prefetchQuery(userListQueryOptions())
+  },
   component: DashboardPage,
   pendingComponent: DashboardPending,
 })
 
 function DashboardPage() {
   useEnvironmentScope()
-  const { data: summary } = useSuspenseQuery({
+  const { data: summary } = useQuery({
     ...appsSummaryQueryOptions(),
     refetchInterval: 15_000,
+    refetchOnWindowFocus: false,
   })
-  const { data: sample } = useSuspenseQuery({
+  const { data: sample } = useQuery({
     ...appSampleQueryOptions(),
     refetchInterval: 15_000,
+    refetchOnWindowFocus: false,
   })
   const { board } = Route.useSearch()
   return (

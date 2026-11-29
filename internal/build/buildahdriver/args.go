@@ -42,7 +42,7 @@ func writeSecrets(dir string, secrets map[string][]byte) ([]string, error) {
 }
 
 // buildArgv is the explicit argument list for `buildah build`; secrets appear only as file references.
-func buildArgv(req build.Request, dockerfile, isolation string, secretArgs []string) ([]string, error) {
+func buildArgv(req build.Request, dockerfile, isolation, platform string, secretArgs []string) ([]string, error) {
 	argv := []string{"build", "--layers", "--format", "docker", "-t", req.Tag, "-f", dockerfile}
 	if req.NoCache {
 		argv = append(argv, "--no-cache")
@@ -52,6 +52,9 @@ func buildArgv(req build.Request, dockerfile, isolation string, secretArgs []str
 	}
 	if isolation != "" {
 		argv = append(argv, "--isolation", isolation)
+	}
+	if platform != "" {
+		argv = append(argv, "--platform", platform)
 	}
 	switch req.Network {
 	case build.NetworkNone:

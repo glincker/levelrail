@@ -17,7 +17,10 @@ import {
   STATUS_CLASSES,
   STATUS_TEXT_TONE as STATUS_TONE,
   isPartialData,
+  otherTrafficCounts,
   statusPercent,
+  trendValues,
+  type TrendMode,
 } from '../../lib/visitorsView'
 
 const WINDOWS: VisitorsWindow[] = ['1h', '24h', '7d', '30d']
@@ -52,7 +55,9 @@ function TopList({ title, rows }: { title: string; rows: VisitorCount[] }) {
 
 export function VisitorsBody({ data }: { data: AppVisitors }) {
   const { t } = useTranslation('common')
+  const [trend, setTrend] = useState<TrendMode>('humans')
   const partial = isPartialData(data)
+  const others = otherTrafficCounts(data)
 
   if (data.requests === 0) {
     return (
@@ -63,28 +68,67 @@ export function VisitorsBody({ data }: { data: AppVisitors }) {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <div>
-          <p className="text-xs text-muted-foreground">
-            {t('visitors.requests')}
-          </p>
-          <p className="text-xl font-semibold tabular-nums">{data.requests}</p>
-        </div>
-        <div>
           <p
             className="text-xs text-muted-foreground"
             title={t('visitors.visitorsHint', { period: data.salt_period })}
           >
-            {t('visitors.visitorsLabel')}
+            {t('visitors.people')}
           </p>
           <p className="text-xl font-semibold tabular-nums">{data.visitors}</p>
         </div>
-        <div className="min-w-24 flex-1">
-          <Sparkline
-            values={data.series.map((b) => b.requests)}
-            tone="accent"
-            width="fill"
-            height={28}
-            ariaLabel={t('visitors.trend')}
-          />
+        {data.sessions !== undefined ? (
+          <div>
+            <p
+              className="text-xs text-muted-foreground"
+              title={t('visitors.sessionsHint')}
+            >
+              {t('visitors.sessions')}
+            </p>
+            <p className="text-xl font-semibold tabular-nums">
+              {data.sessions}
+            </p>
+          </div>
+        ) : null}
+        {data.classes ? (
+          <div>
+            <p className="text-xs text-muted-foreground">
+              {t('visitors.pageLoads')}
+            </p>
+            <p className="text-xl font-semibold tabular-nums">
+              {data.classes.page}
+            </p>
+          </div>
+        ) : null}
+        <div>
+          <p className="text-xs text-muted-foreground">
+            {t('visitors.allRequests')}
+          </p>
+          <p className="text-xl font-semibold tabular-nums">{data.requests}</p>
+        </div>
+        <div className="flex min-w-24 flex-1 items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <Sparkline
+              values={trendValues(data, trend)}
+              tone="accent"
+              width="fill"
+              height={28}
+              ariaLabel={
+                trend === 'humans'
+                  ? t('visitors.trendHumans')
+                  : t('visitors.trend')
+              }
+            />
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-pressed={trend === 'all'}
+            onClick={() => setTrend(trend === 'humans' ? 'all' : 'humans')}
+          >
+            {trend === 'humans'
+              ? t('visitors.showAll')
+              : t('visitors.showHumans')}
+          </Button>
         </div>
         <ul
           aria-label={t('visitors.statusLabel')}
@@ -97,9 +141,21 @@ export function VisitorsBody({ data }: { data: AppVisitors }) {
           ))}
         </ul>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {t('visitors.visitorsHint', { period: data.salt_period })}
-      </p>
+      {others.length > 0 ? (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs">
+          <h4 className="font-medium text-muted-foreground">
+            {t('visitors.otherTraffic')}
+          </h4>
+          <ul className="flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums text-muted-foreground">
+            {others.map((o) => (
+              <li key={o.key}>
+                {t(`visitors.other.${o.key}`)} {o.count}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <p className="text-xs text-muted-foreground">{t('visitors.footer')}</p>
       {partial ? (
         <p className="text-xs text-muted-foreground">
           {t('visitors.partial', {
@@ -192,7 +248,7 @@ export function VisitorsCard({
   return (
     <section
       aria-label={t('visitors.title')}
-      className="rounded-[var(--glinui-radius-md)] border border-border bg-card p-3"
+      className="scroll-mt-24 rounded-[var(--glinui-radius-md)] border border-border bg-card p-3"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-1.5 text-sm font-medium">

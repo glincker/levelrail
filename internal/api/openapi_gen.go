@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2451 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2467 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -280,6 +280,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/bound", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListBoundEnv", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/check", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckEnv", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/env/check/fix", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleFixEnv", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/env/contract", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetEnvContract", Description: ""},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/env/contract", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutEnvContract", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/env/contract/check", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckEnvContract", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/export", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleExportEnvRedacted", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/env/export", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleExportEnvRevealed", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/history", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListEnvHistory", Description: ""},
@@ -394,6 +397,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/notes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/notes", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pending-changes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePendingChanges", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/pipeline-cache", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleClearPipelineStepCache", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-cache", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineStepCache", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineRuns", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineRun", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDecidePipelineApproval", Description: ""},
@@ -403,6 +408,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/fixes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineRunFixes", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/fixes/apply", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleApplyPipelineRunFix", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/hold", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDecidePipelineRunHold", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/cancel", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCancelPipelineJob", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRetryPipelineJob", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/logs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineRunLogs", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/logs/stream", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStreamPipelineRunLogs", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/rerun", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRerunPipelineRun", Description: ""},
@@ -1187,6 +1194,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/.well-known/oauth-authorization-server", Ability: "Public", Group: "Other", Handler: "handleMCPAuthServerMetadata", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-protected-resource", Ability: "Public", Group: "Other", Handler: "handleMCPProtectedResource", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-protected-resource/mcp", Ability: "Public", Group: "Other", Handler: "handleMCPProtectedResource", Description: ""},
+	{Method: "GET", Path: "/api/v1/addons", Ability: "AbilityRead", Group: "Other", Handler: "handleListAddons", Description: ""},
+	{Method: "GET", Path: "/api/v1/addons/index", Ability: "AbilityRead", Group: "Other", Handler: "handleAddonsIndex", Description: ""},
+	{Method: "POST", Path: "/api/v1/addons/install", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsInstall", Description: ""},
+	{Method: "POST", Path: "/api/v1/addons/install-file", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsInstallFile", Description: ""},
+	{Method: "GET", Path: "/api/v1/addons/lang/{locale}/{ns}", Ability: "AbilityRead", Group: "Other", Handler: "handleAddonLangFile", Description: ""},
+	{Method: "POST", Path: "/api/v1/addons/refresh", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRefresh", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/addons/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRemove", Description: ""},
+	{Method: "POST", Path: "/api/v1/addons/{id}/rollback", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRollback", Description: ""},
 	{Method: "GET", Path: "/api/v1/ai/sessions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAIChatSessions", Description: ""},
 	{Method: "POST", Path: "/api/v1/ai/sessions", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateAIChatSession", Description: "AI assistant chat sessions (ai_chat.go): AbilityRoot throughout, not a lower tier, because a confirmed message can execute any mutating tool the platform exposes (deploy, rollback, restart, and so on) once a human approves it, the same blast radius as the scoped token itself would need to reach those actions directly."},
 	{Method: "DELETE", Path: "/api/v1/ai/sessions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteAIChatSession", Description: ""},
@@ -1620,6 +1635,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/hooks/stacks/{name}/refresh", Ability: "Public", Group: "Other", Handler: "handleStackSyncRefreshWebhook", Description: "Same as the sync webhook, but the queued run only plans, whatever the stack's apply flag says."},
 	{Method: "POST", Path: "/api/v1/hooks/stacks/{name}/sync", Ability: "Public", Group: "Other", Handler: "handleStackSyncWebhook", Description: "Git push webhook for a stack sync: no session, authenticated only by X-Hub-Signature-256 (HMAC SHA-256 of the raw body; SHA-1 alone is refused) or X-Gitlab-Token against the stack's webhook secret. JSON body capped by stacks.sync_webhook_max_body_kb (413). Only ref and after are read: a push to the configured branch queues one sync that plans and applies per the stack's apply flags; other branches, tags and deletes answer 202 with ignored. Unknown stack, sync off and a bad signature all answer the same 404. Returns 202 without waiting; bursts coalesce into one pending run."},
 	{Method: "GET", Path: "/api/v1/hooks/wake", Ability: "Public", Group: "Other", Handler: "handleWakeHook", Description: ""},
+	{Method: "GET", Path: "/api/v1/hub", Ability: "AbilityRead", Group: "Other", Handler: "handleGetHub", Description: ""},
 	{Method: "GET", Path: "/api/v1/images", Ability: "AbilityRead", Group: "Other", Handler: "handleListImageInventory", Description: ""},
 	{Method: "POST", Path: "/api/v1/images/gc", Ability: "AbilityRoot", Group: "Other", Handler: "handleImageGC", Description: ""},
 	{Method: "GET", Path: "/api/v1/images/layers", Ability: "AbilityRead", Group: "Other", Handler: "handleImageLayerBreakdown", Description: ""},

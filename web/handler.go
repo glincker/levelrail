@@ -49,7 +49,9 @@ func handlerFromFS(embedded fs.FS, b *brand.Brand, head ...HeadOptions) http.Han
 	// the actionable message below. Probing for index.html once here,
 	// at handler construction time, tells the two cases apart up front.
 	if dist, err := fs.Sub(embedded, "dist"); err == nil {
-		if _, err := fs.Stat(dist, "index.html"); err == nil {
+		_, errRaw := fs.Stat(dist, "index.html")
+		_, errPacked := fs.Stat(dist, "index.html.gz")
+		if errRaw == nil || errPacked == nil {
 			return spaHandler{dist: dist, static: &staticFiles{dist: dist}, brand: b, head: opts}
 		}
 	}
@@ -94,7 +96,7 @@ func (h spaHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h spaHandler) serveIndex(w http.ResponseWriter, r *http.Request) {
-	page, err := fs.ReadFile(h.dist, "index.html")
+	page, err := h.static.readFile("index.html")
 	if err != nil {
 		http.Error(w, "index.html unavailable", http.StatusInternalServerError)
 		return

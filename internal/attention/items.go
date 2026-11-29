@@ -76,6 +76,7 @@ var kindInfos = map[string]kindInfo{
 	KindUpgradeBlocked:          {"The scheduled upgrade to %s did not run", "Open Updates, fix the blocker and re-check or reschedule", linkUpdates, false},
 	KindResourceAdvice:          {"Resource advice for %s", "Open the resource advisor and review the suggestion", linkAdvisor, false},
 	KindSecretRotationDue:       {"Secret %s is due for rotation", "Open the app environment and rotate it or set a new value", linkApps, false},
+	KindEnvChanged:              {"Env changed on %s", "Open the app environment and check the history if this was not expected", linkApps, true},
 	KindSecretRotationFail:      {"Rotation of secret %s needs attention", "Open the app environment, read the reason and retry", linkApps, false},
 	KindQuotaNearLimit:          {"A resource quota is nearly used up", "Raise the limit or free up resources", linkTeams, false},
 	KindMaintenanceLong:         {"%s has been in maintenance for a long time", "End maintenance if the work is done, or let it switch off on its own", linkDomains, false},

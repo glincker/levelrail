@@ -131,6 +131,9 @@ message AgentInfo {
   // "container_spec_security". An agent that predates a field sends none,
   // and the control plane refuses specs that need the feature.
   repeated string capabilities = 5;
+  // build_drivers lists the build drivers this node can run, such as "buildkit"
+  // or "buildah". An older agent sends none and counts as buildkit only.
+  repeated string build_drivers = 6;
 }
 
 message RenewRequest {
@@ -1098,6 +1101,11 @@ message BuildRequest {
   string railpack_provider = 9;
   // push, when set, makes the node push the image to a registry instead of streaming a tar.
   PushTarget push = 10;
+  // driver names the build driver to run. Empty means buildkit, so an older
+  // control plane or agent keeps working. Honored only with build_driver_v1.
+  string driver = 11;
+  // platform is the target os/arch, empty for the node's own.
+  string platform = 12;
 }
 
 // PushTarget is a job-scoped, short-lived push credential for one repo and tag.

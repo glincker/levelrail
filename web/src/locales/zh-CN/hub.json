@@ -1,0 +1,77 @@
+{
+  "title": "枢纽",
+  "description": "在一个视图中查看最近的部署、流水线运行和构建节点。",
+  "filters": {
+    "label": "筛选枢纽",
+    "app": "应用",
+    "allApps": "全部应用",
+    "status": "状态",
+    "allStatuses": "全部",
+    "kind": "类型",
+    "allKinds": "全部",
+    "clear": "清除筛选",
+    "statusGroup": "按状态筛选"
+  },
+  "status": {
+    "running": "运行中",
+    "succeeded": "就绪",
+    "failed": "失败",
+    "cancelled": "已取消",
+    "canceled": "已取消",
+    "ready": "就绪",
+    "queued": "排队中",
+    "building": "构建中",
+    "held": "已暂停",
+    "superseded": "已被取代",
+    "rolled_back": "已回滚",
+    "pending": "待处理",
+    "skipped": "已跳过"
+  },
+  "kind": {
+    "deploy": "部署",
+    "pipeline": "流水线"
+  },
+  "cache": {
+    "hit": "缓存命中 {{count}}",
+    "partial": "缓存部分命中 {{count}}",
+    "miss": "缓存未命中 {{count}}",
+    "unknown": "缓存未知 {{count}}"
+  },
+  "runs": {
+    "title": "最近运行"
+  },
+  "openRun": "打开运行",
+  "ranOn": "运行于 {{node}}",
+  "stageProgress": "{{total}} 个阶段中已完成 {{done}} 个",
+  "noStages": "暂无阶段",
+  "nodes": {
+    "title": "构建节点",
+    "none": "暂无构建节点。",
+    "slots": "{{total}} 个槽位中已用 {{used}} 个",
+    "waiting": "{{count}} 个等待中",
+    "elastic": "弹性",
+    "picked": "下一个选择"
+  },
+  "loadMore": "加载更多",
+  "retry": "重试",
+  "error": {
+    "title": "无法加载枢纽"
+  },
+  "empty": {
+    "title": "尚未运行任何内容",
+    "description": "部署和流水线运行开始后会显示在这里。",
+    "noMatch": "没有符合这些筛选条件的运行",
+    "noMatchHint": "试试其他状态，或清除筛选条件。"
+  },
+  "bucket": {
+    "running": "运行中",
+    "succeeded": "就绪",
+    "failed": "失败",
+    "cancelled": "已取消",
+    "other": "其他"
+  },
+  "jobs": {
+    "toggle": "作业 ({{count}})",
+    "label": "{{app}} 的作业"
+  }
+}
