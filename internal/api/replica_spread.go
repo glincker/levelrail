@@ -45,21 +45,21 @@ func init() {
 		Key: KeyPlacementReplicaSpread, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindBool,
 		Default: "false", Env: "APP_PLACEMENT_REPLICA_SPREAD", Apply: runtimesettings.ApplyLive,
 		Title:       "Spread replicas over nodes",
-		Description: "Place each replica of a stateless app with more than one replica on a different eligible node, honoring taints, affinity and platform. Apps with volumes, local-only grants or a loopback bind address stay on one node. Experimental, off by default, stateless apps only; read on every reconcile pass. The cleanup list for a lost node is stored, so it survives a control plane restart and the node is cleaned when it returns.",
+		Description: "Place each replica of a stateless app with more than one replica on a different eligible node, honoring taints, affinity and platform. Apps with volumes, local-only grants or a loopback bind address stay on one node. Experimental, off by default, stateless apps only; read on every reconcile pass. The cleanup list for a lost node is stored, so it survives a control plane restart and the node is cleaned when it returns. Deleting an app while one of its nodes is down leaves a replica on that node to remove by hand.",
 	})
 	runtimesettings.Register(runtimesettings.Definition{
 		Key: KeyPlacementReplicaSpreadCleanupRetry, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindDuration,
 		Default: spreadCleanupRetryDefault.String(), Env: "APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_RETRY", Apply: runtimesettings.ApplyLive,
 		CheckValue:  spreadDurationCheck(spreadCleanupRetryFloor, spreadCleanupRetryCeiling),
 		Title:       "Spread cleanup retry",
-		Description: "Shortest wait before the cleanup of an unreachable node holding a spread replica is retried, so a down node is not dialed on every pass. Between 1s and 1h.",
+		Description: "Shortest wait after a failed cleanup of a node holding a spread replica before it is retried, so a down node is not dialed on every pass. Between 1s and 1h.",
 	})
 	runtimesettings.Register(runtimesettings.Definition{
 		Key: KeyPlacementReplicaSpreadCleanupMaxAge, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindDuration,
 		Default: spreadCleanupMaxAgeDefault.String(), Env: "APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_MAX_AGE", Apply: runtimesettings.ApplyLive,
 		CheckValue:  spreadDurationCheck(spreadCleanupMaxAgeFloor, spreadCleanupMaxAgeCeiling),
 		Title:       "Spread cleanup max age",
-		Description: "Age after which a cleanup row for a node that never returned is dropped and an event is raised instead. Removing a node also clears its rows. Between 1h and 2160h.",
+		Description: "Age after which a cleanup row for a node that never returned is dropped and a warning is logged (no event is raised yet), a replica may still run there. Rows of nodes the app still places replicas on are kept, a deploy renews the age, and removing a node clears its rows. Between 1h and 2160h.",
 	})
 }
 

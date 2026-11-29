@@ -16,6 +16,8 @@ type SpreadCleanupNode struct {
 	ServiceName string    `json:"service_name"`
 	NodeID      string    `json:"node_id"`
 	AddedAt     time.Time `json:"added_at"`
+	// AttemptedAt is the last failed cleanup try, zero when none ran yet.
+	AttemptedAt time.Time `json:"attempted_at"`
 }
 
 // AddSpreadCleanupNode records a node for cleanup, keeping the first added_at when the row exists.
@@ -29,9 +31,34 @@ func (db *DB) AddSpreadCleanupNode(ctx context.Context, service, nodeID string) 
 	return nil
 }
 
+// TrackSpreadCleanupNode records a node a deploy is about to use, refreshing added_at so max age counts from the last deploy.
+func (db *DB) TrackSpreadCleanupNode(ctx context.Context, service, nodeID string) error {
+	_, err := db.ExecContext(ctx,
+		`INSERT INTO spread_cleanup_nodes (service_name, node_id, added_at) VALUES (?, ?, ?)
+		 ON CONFLICT (service_name, node_id) DO UPDATE SET added_at = excluded.added_at, attempted_at = ''`,
+		service, nodeID, time.Now().UTC().Format(spreadCleanupTimeFormat))
+	if err != nil {
+		return fmt.Errorf("store: track spread cleanup node %s on %s: %w", service, nodeID, err)
+	}
+	return nil
+}
+
+// RecordSpreadCleanupAttempt stamps a failed cleanup try, adding the row when it is missing and keeping added_at.
+func (db *DB) RecordSpreadCleanupAttempt(ctx context.Context, service, nodeID string) error {
+	now := time.Now().UTC().Format(spreadCleanupTimeFormat)
+	_, err := db.ExecContext(ctx,
+		`INSERT INTO spread_cleanup_nodes (service_name, node_id, added_at, attempted_at) VALUES (?, ?, ?, ?)
+		 ON CONFLICT (service_name, node_id) DO UPDATE SET attempted_at = excluded.attempted_at`,
+		service, nodeID, now, now)
+	if err != nil {
+		return fmt.Errorf("store: record spread cleanup attempt %s on %s: %w", service, nodeID, err)
+	}
+	return nil
+}
+
 // ListSpreadCleanupNodes returns the rows of one service, or every row when service is empty.
 func (db *DB) ListSpreadCleanupNodes(ctx context.Context, service string) ([]SpreadCleanupNode, error) {
-	q := `SELECT service_name, node_id, added_at FROM spread_cleanup_nodes`
+	q := `SELECT service_name, node_id, added_at, attempted_at FROM spread_cleanup_nodes`
 	var args []any
 	if service != "" {
 		q += ` WHERE service_name = ?`
@@ -60,15 +87,30 @@ func (db *DB) DeleteSpreadCleanupNodesForNode(ctx context.Context, nodeID string
 	return nil
 }
 
-// ExpireSpreadCleanupNodes drops rows added before cutoff and returns them so the caller can raise an event.
-func (db *DB) ExpireSpreadCleanupNodes(ctx context.Context, cutoff time.Time) ([]SpreadCleanupNode, error) {
+// ExpireSpreadCleanupNodes drops rows added before cutoff unless keep says the node is still in the
+// service's plan (nil keeps nothing), and returns the dropped rows so the caller can report them.
+func (db *DB) ExpireSpreadCleanupNodes(ctx context.Context, cutoff time.Time, keep func(service, node string) bool) ([]SpreadCleanupNode, error) {
 	rows, err := db.QueryContext(ctx,
-		`DELETE FROM spread_cleanup_nodes WHERE added_at < ? RETURNING service_name, node_id, added_at`,
+		`SELECT service_name, node_id, added_at, attempted_at FROM spread_cleanup_nodes WHERE added_at < ?`,
 		cutoff.UTC().Format(spreadCleanupTimeFormat))
 	if err != nil {
 		return nil, fmt.Errorf("store: expire spread cleanup nodes: %w", err)
 	}
-	return scanSpreadCleanupNodes(rows)
+	old, err := scanSpreadCleanupNodes(rows)
+	if err != nil {
+		return nil, err
+	}
+	dropped := []SpreadCleanupNode{}
+	for _, n := range old {
+		if keep != nil && keep(n.ServiceName, n.NodeID) {
+			continue
+		}
+		if err := db.DeleteSpreadCleanupNode(ctx, n.ServiceName, n.NodeID); err != nil {
+			return dropped, err
+		}
+		dropped = append(dropped, n)
+	}
+	return dropped, nil
 }
 
 func scanSpreadCleanupNodes(rows *sql.Rows) ([]SpreadCleanupNode, error) {
@@ -76,11 +118,19 @@ func scanSpreadCleanupNodes(rows *sql.Rows) ([]SpreadCleanupNode, error) {
 	out := []SpreadCleanupNode{}
 	for rows.Next() {
 		var n SpreadCleanupNode
-		var added string
-		if err := rows.Scan(&n.ServiceName, &n.NodeID, &added); err != nil {
+		var added, attempted string
+		if err := rows.Scan(&n.ServiceName, &n.NodeID, &added, &attempted); err != nil {
 			return nil, fmt.Errorf("store: scan spread cleanup node: %w", err)
 		}
-		n.AddedAt, _ = time.Parse(spreadCleanupTimeFormat, added)
+		var err error
+		if n.AddedAt, err = time.Parse(spreadCleanupTimeFormat, added); err != nil {
+			return nil, fmt.Errorf("store: spread cleanup node %s on %s has an unreadable added_at: %w", n.ServiceName, n.NodeID, err)
+		}
+		if attempted != "" {
+			if n.AttemptedAt, err = time.Parse(spreadCleanupTimeFormat, attempted); err != nil {
+				return nil, fmt.Errorf("store: spread cleanup node %s on %s has an unreadable attempted_at: %w", n.ServiceName, n.NodeID, err)
+			}
+		}
 		out = append(out, n)
 	}
 	return out, rows.Err()
