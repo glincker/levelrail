@@ -37,6 +37,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	defer lockAppName(name)()
 	existing, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -136,6 +137,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		}
 		desired.RegistryCredentialID = credentialID
 	}
+	contractDone, contractOK := rt.envContractWriteGuardService(w, r, existing, &desired)
+	if !contractOK {
+		return
+	}
 	deploy.EnsureNextCacheLink(&desired)
 	deploy.EnsureNextCacheCALink(r.Context(), &desired, rt.databases)
 	if imageChanged {
@@ -162,6 +167,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: update app failed", err, slog.String("name", name))
 		return
 	}
+	contractDone()
 	// An image change here is functionally the same redeploy action as
 	// handleTriggerDeploy, which already records one: an ordinary PUT
 	// that happens to change Image must not be a blind spot in deploy

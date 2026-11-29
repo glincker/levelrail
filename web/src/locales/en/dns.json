@@ -323,7 +323,7 @@
     "count_other": "{{count}} DNS records",
     "titleForZone": "DNS records for {{zone}}",
     "closeAdd": "Close",
-    "noProvider": "No DNS provider is configured for records. Enable Cloudflare DNS, Route53 DNS or Google Cloud DNS above to list and edit this zone's records here.",
+    "noProvider": "No DNS provider is connected for records. Connect Cloudflare DNS, Route53 DNS or Google Cloud DNS below to list and edit this zone's records here.",
     "noRecords": "No records found.",
     "colType": "Type",
     "colName": "Name",

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
@@ -8,11 +9,13 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { certExpiryDate } from '../../lib/certStatus'
 import {
   allStepsDone,
   longestTtl,
   readinessSteps,
   routeProblem,
+  type ReadinessStep,
   ttlLabel,
   type ReadinessInput,
   type StepState,
@@ -53,7 +56,44 @@ function StepIcon({ state }: { state: StepState }) {
   )
 }
 
-// Three plain steps with one sentence each, one Check now and a visible auto recheck.
+type ViewStep = { id: string; label: string; state: StepState; say: string }
+
+// The merged sequence adds "requested" between DNS and issued so the page shows one timeline.
+function viewSteps(
+  steps: ReadinessStep[],
+  merged: boolean,
+  expiresAt: string | undefined,
+  t: TFunction<'domains'>,
+): ViewStep[] {
+  const say = (s: ReadinessStep) => t(`readiness.say.${s.id}.${s.state}`)
+  const base = steps.map((s) => ({
+    id: s.id,
+    label: t(`readiness.step.${s.id}`),
+    state: s.state,
+    say: say(s),
+  }))
+  if (!merged) return base
+  const [dns, cert, site] = base
+  const issued = steps[1]
+  if (!dns || !cert || !site || !issued) return base
+  const requested = issued.state !== 'waiting'
+  // The expiry only appears once a certificate really exists.
+  const date =
+    issued.state === 'done' && expiresAt ? certExpiryDate(expiresAt) : ''
+  return [
+    dns,
+    {
+      id: 'requested',
+      label: t('detail.timeline.requested'),
+      state: requested ? 'done' : 'waiting',
+      say: requested ? t('detail.timeline.done') : t('detail.timeline.todo'),
+    },
+    date ? { ...cert, say: t('readiness.expiresOn', { date }) } : cert,
+    site,
+  ]
+}
+
+// Plain steps with one sentence each, one Check now and a visible auto recheck.
 export function DomainReadinessSteps({
   domain,
   input,
@@ -64,6 +104,8 @@ export function DomainReadinessSteps({
   onRefetch,
   proxyRow,
   showControls = true,
+  merged = false,
+  expiresAt,
 }: {
   domain: string
   input: ReadinessInput
@@ -75,6 +117,9 @@ export function DomainReadinessSteps({
   proxyRow?: ProxyDomain
   // The domain page runs its own header countdown and Check now.
   showControls?: boolean
+  // The domain page shows certificate progress here too, instead of a second timeline.
+  merged?: boolean
+  expiresAt?: string
 }) {
   const { t } = useTranslation('domains')
   const [diagnosing, setDiagnosing] = useState(false)
@@ -94,13 +139,20 @@ export function DomainReadinessSteps({
       })
     : ''
   const problem = routeProblem(proxyRow, input.route)
+  const view = viewSteps(steps, merged, expiresAt, t)
   return (
-    <div className="mt-2 space-y-2 text-xs" data-testid="readiness-steps">
+    <div
+      className={cn('mt-2 space-y-2', merged ? 'text-sm' : 'text-xs')}
+      data-testid="readiness-steps"
+    >
       <ol
-        className="grid gap-1.5 sm:grid-cols-3"
+        className={cn(
+          'grid gap-1.5',
+          merged ? 'sm:grid-cols-2 xl:grid-cols-4' : 'sm:grid-cols-3',
+        )}
         aria-label={t('readiness.title')}
       >
-        {steps.map((s, i) => (
+        {view.map((s, i) => (
           <li
             key={s.id}
             className="flex items-start gap-2 rounded-md border border-border bg-background p-2"
@@ -108,10 +160,15 @@ export function DomainReadinessSteps({
             <StepIcon state={s.state} />
             <span className="min-w-0">
               <span className="block font-medium text-foreground">
-                {i + 1}. {t(`readiness.step.${s.id}`)}
+                {i + 1}. {s.label}
               </span>
-              <span className="block text-muted-foreground">
-                {t(`readiness.say.${s.id}.${s.state}`)}
+              <span
+                className={cn(
+                  'block',
+                  merged ? 'text-foreground/80' : 'text-muted-foreground',
+                )}
+              >
+                {s.say}
               </span>
             </span>
           </li>

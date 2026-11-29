@@ -47,6 +47,10 @@ const NavTabStrip = React.lazy(() =>
     default: m.NavTabStrip,
   })),
 )
+// The 2FA nudge only matters for accounts without a second factor, so it stays out of first load.
+const TwoFactorNudge = React.lazy(
+  () => import('../components/security/TwoFactorNudge'),
+)
 const DockPanel = React.lazy(() => import('../components/dock/DockPanel'))
 // The not-found page pulls in the full nav registry, so it loads only when needed.
 // Demo bar, tour and install dialog only matter in demo mode, so keep them out of first load.
@@ -240,6 +244,7 @@ function AppShell() {
         <ShellBanner />
         <React.Suspense fallback={null}>
           <ShellBanners />
+          <TwoFactorNudge />
         </React.Suspense>
         <main
           id={MAIN_CONTENT_ID}

@@ -65,6 +65,7 @@ func (rt *Router) handleSetAppVaultEnv(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	defer lockAppName(name)()
 	existing, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -108,6 +109,22 @@ func (rt *Router) handleClearAppVaultEnv(w http.ResponseWriter, r *http.Request)
 	name := r.PathValue("name")
 	key := r.PathValue("key")
 
+	defer lockAppName(name)()
+	svc, err := rt.apps.GetDesiredService(r.Context(), name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		writeError(w, http.StatusNotFound, "app not found")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: clear app vault env: load app failed", err, slog.String("name", name))
+		return
+	}
+	target := envContractTarget(svc)
+	delete(target.VaultEnv, key)
+	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, target)
+	if !ok {
+		return
+	}
 	if err := rt.apps.SetServiceVaultEnvVar(r.Context(), name, key, nil); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
@@ -116,6 +133,7 @@ func (rt *Router) handleClearAppVaultEnv(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	contractDone()
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
 }

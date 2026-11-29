@@ -231,3 +231,19 @@ func (x *executor) syncSecretRefs(ctx context.Context, app string, want map[stri
 	}
 	return changed, nil
 }
+
+// refsBeforeEnvUnset writes the reference for a key leaving plain env before the unset,
+// so a required env key is never missing between the two writes.
+func (x *executor) refsBeforeEnvUnset(ctx context.Context, app string, want map[string]string, unset []string, live *wireApp) error {
+	base := "/api/v1/apps/" + esc(app) + "/vault-env/"
+	for _, env := range unset {
+		ref, ok := want[env]
+		if !ok || wireSecretRef(live.VaultEnv[env]) == ref {
+			continue
+		}
+		if err := x.do(ctx, http.MethodPut, base+esc(env), map[string]string{"ref": ref}, nil); err != nil {
+			return fmt.Errorf("set secret reference for %s: %w", env, err)
+		}
+	}
+	return nil
+}

@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
+import { DashboardPending } from './DashboardPending'
 import { useDashboardTabs } from '@/hooks/useDashboardTabs'
 import {
   METRICS_TAB,
@@ -88,7 +89,7 @@ export function DashboardViews({
   const current = rows.find((d) => d.id === savedDashboardId(tabs.selected))
 
   let body: ReactNode = start
-  if (waiting) body = <Skeleton className="h-64 w-full" />
+  if (waiting) body = <DashboardPending />
   else if (tabs.selected === METRICS_TAB) {
     body = (
       <MetricsView

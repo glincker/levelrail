@@ -1,14 +1,40 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
+
+func TestDeployStagesNameTheSelectedBuildDriver(t *testing.T) {
+	rt, db := newDeployTraceRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.runtimeSettings = runtimesettings.New(db, func(string) (string, bool) { return "", false })
+	if _, err := rt.runtimeSettings.Set(context.Background(), KeyBuildDriver, json.RawMessage(`"buildah"`), "test"); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	seedTracedAttempt(t, db, "dep_bh",
+		store.DeployTraceStep{Step: "build_stage", Key: "build_stage.build", Status: "done", Detail: "vertices=1 cached=1 bytes=1\nx", StartedAt: now, EndedAt: now.Add(time.Second), DurationMS: 1000},
+	)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/deploys/dep_bh/stages", ""))
+	var body struct {
+		Driver string `json:"driver"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Driver != "buildah" {
+		t.Fatalf("driver = %q, body %s", body.Driver, rec.Body.String())
+	}
+}
 
 func TestDeployStagesResponseNamesDriverAndKeepsFields(t *testing.T) {
 	rt, db := newDeployTraceRouter(t)

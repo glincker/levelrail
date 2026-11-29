@@ -339,7 +339,7 @@
     "count_other": "{{count}} DNS-записи",
     "titleForZone": "DNS-записи для {{zone}}",
     "closeAdd": "Закрыть",
-    "noProvider": "Для записей не настроен DNS-провайдер. Включите выше Cloudflare DNS, Route53 DNS или Google Cloud DNS, чтобы просматривать и изменять записи этой зоны здесь.",
+    "noProvider": "Для записей не подключён DNS-провайдер. Подключите Cloudflare DNS, Route53 DNS или Google Cloud DNS ниже, чтобы просматривать и редактировать записи этой зоны здесь.",
     "noRecords": "Записей не найдено.",
     "colType": "Тип",
     "colName": "Имя",

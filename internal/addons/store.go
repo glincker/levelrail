@@ -203,17 +203,8 @@ func (s *Store) install(v Verified, pkg Package, requirePresent bool) (Installed
 	if m.ID != v.id || m.Kind != v.kind || m.Version != v.version {
 		return Installed{}, ErrIdentity
 	}
-	if len(pkg.Files) != len(m.Files) {
-		return Installed{}, fmt.Errorf("%w: pack has %d files, manifest lists %d", ErrHash, len(pkg.Files), len(m.Files))
-	}
-	for _, f := range m.Files {
-		data, ok := pkg.Files[f.Path]
-		if !ok {
-			return Installed{}, fmt.Errorf("%w: %s is missing", ErrHash, f.Path)
-		}
-		if err := m.VerifyFile(f, data); err != nil {
-			return Installed{}, err
-		}
+	if err := checkPackFiles(m, pkg); err != nil {
+		return Installed{}, err
 	}
 	base, err := s.addonDir(m.Kind, m.ID)
 	if err != nil {

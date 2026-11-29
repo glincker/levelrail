@@ -301,6 +301,16 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	var targets []store.DesiredService
+	for _, s := range services {
+		if req.Service == "" || s.Name == appID+"-"+req.Service {
+			targets = append(targets, s)
+		}
+	}
+	contractDone, cok := rt.envContractDeployGuardAll(w, r, targets)
+	if !cok {
+		return
+	}
 	var restarted []string
 	for _, s := range services {
 		if req.Service != "" && s.Name != appID+"-"+req.Service {
@@ -318,6 +328,7 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 	}
 	rt.nudgeReconciler()
 	rt.changes.Publish(changeCompose, appID)
+	contractDone()
 	writeJSON(w, http.StatusAccepted, map[string]any{"app_id": appID, "restarted": restarted})
 }
 

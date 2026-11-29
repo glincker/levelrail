@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -74,12 +75,14 @@ void testI18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
-function renderPage() {
+async function renderPage() {
   render(
     <I18nextProvider i18n={testI18n}>
       <DomainDetailPage appName="demo" domain="a.example.com" />
     </I18nextProvider>,
   )
+  // Delivery starts collapsed when no option is on.
+  await userEvent.click(screen.getByRole('button', { name: 'Delivery' }))
 }
 
 describe('DomainDetailPage read-only gate', () => {
@@ -87,22 +90,22 @@ describe('DomainDetailPage read-only gate', () => {
     abilities.value = { role: null, can: () => false }
   })
 
-  it('disables controls and explains it for a viewer', () => {
+  it('disables controls and explains it for a viewer', async () => {
     abilities.value = { role: 'viewer', can: (a) => a === 'read' }
-    renderPage()
+    await renderPage()
     expect(screen.getByRole('button', { name: 'Save limits' })).toBeDisabled()
     expect(screen.getByText(domains.readOnlyNotice)).toBeInTheDocument()
   })
 
-  it('keeps controls enabled and hides the notice for an operator', () => {
+  it('keeps controls enabled and hides the notice for an operator', async () => {
     abilities.value = { role: 'operator', can: () => true }
-    renderPage()
+    await renderPage()
     expect(screen.getByRole('button', { name: 'Save limits' })).toBeEnabled()
     expect(screen.queryByText(domains.readOnlyNotice)).toBeNull()
   })
 
-  it('stays disabled without a notice while the role is unknown', () => {
-    renderPage()
+  it('stays disabled without a notice while the role is unknown', async () => {
+    await renderPage()
     expect(screen.getByRole('button', { name: 'Save limits' })).toBeDisabled()
     expect(screen.queryByText(domains.readOnlyNotice)).toBeNull()
   })

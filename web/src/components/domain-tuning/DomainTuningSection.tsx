@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { cn } from '@/lib/utils'
+import { useCompactSettings } from '../domains/compactSettings'
 import {
   useDomainTuning,
   useResetDomainTuning,
@@ -27,6 +29,7 @@ function Picker({
   domain: string
 }) {
   const { t } = useTranslation('domains')
+  const compact = useCompactSettings()
   const set = useSetDomainTuning(appName, domain)
   const reset = useResetDomainTuning(appName, domain)
   const saved: Choice | 'custom' = !tuning.configured
@@ -50,14 +53,19 @@ function Picker({
 
   return (
     <form
-      className="space-y-2 rounded-md border border-border bg-muted/30 p-3 text-sm"
+      className={cn(
+        'space-y-2 text-sm',
+        !compact && 'rounded-md border border-border bg-muted/30 p-3',
+      )}
       onSubmit={(e) => {
         e.preventDefault()
         if (choice !== saved) save()
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-medium">{t('tuning.title')}</span>
+        {compact ? null : (
+          <span className="font-medium">{t('tuning.title')}</span>
+        )}
         <Badge variant={tuning.configured ? 'default' : 'muted'}>
           {saved === 'custom'
             ? t('tuning.custom')

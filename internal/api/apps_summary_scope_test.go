@@ -12,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+//nolint:unparam // query is kept for scoped callers
 func getAppsSummary(t *testing.T, rt *Router, tok, query string) appsSummaryResource {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/apps-summary?"+query, nil)

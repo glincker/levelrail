@@ -231,9 +231,15 @@ func (rt *Router) ExecuteScheduledDeploy(ctx context.Context, d store.ScheduledD
 		id, err := rt.requestScheduledDeployApproval(ctx, env, d)
 		return scheduledeploy.Outcome{ApprovalID: id}, err
 	}
+	// Checked at run time, not when scheduled: the contract may have changed in between.
+	refusal, contractDone := rt.envContractDeployRefusal(ctx, existing, appEventActorSystem)
+	if refusal != "" {
+		return scheduledeploy.Outcome{}, errors.New(refusal)
+	}
 	if _, err := rt.executeConfirmedDeploy(ctx, *existing, d.Image, confirmedDeployOptions{source: store.DeployAttemptSourceSchedule, reason: "Scheduled deploy " + d.ID}); err != nil {
 		return scheduledeploy.Outcome{}, err
 	}
+	contractDone()
 	return scheduledeploy.Outcome{Message: "deployed " + d.Image}, nil
 }
 

@@ -69,12 +69,15 @@ const CHIP_VARIANT = {
 // One small chip per place that answers DNS, instead of a text dump.
 export function ResolverChips({ data }: { data: DomainCheckPanelData }) {
   const { t } = useTranslation('domains')
+  // A chip without an answer yet says nothing, so only answered resolvers show.
+  const chips = resolverChips(data).filter((c) => c.state !== 'pending')
+  if (chips.length === 0) return null
   return (
     <ul
       className="flex flex-wrap items-center gap-1.5"
       aria-label={t('detail.resolvers.label')}
     >
-      {resolverChips(data).map((c) => {
+      {chips.map((c) => {
         const Icon = CHIP_ICON[c.state]
         return (
           <li key={c.id}>
@@ -203,50 +206,6 @@ export function DnsRecordCard({
         </Button>
       </div>
     </div>
-  )
-}
-
-export interface TimelineItem {
-  id: 'dns' | 'requested' | 'issued' | 'expires'
-  done: boolean
-  detail?: string
-}
-
-// Shown once DNS resolves: what happened to the certificate and when it ends.
-export function CertTimeline({ items }: { items: TimelineItem[] }) {
-  const { t } = useTranslation('domains')
-  return (
-    <ol
-      className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4"
-      aria-label={t('detail.timeline.label')}
-    >
-      {items.map((i) => (
-        <li key={i.id} className="flex items-start gap-1.5 text-xs">
-          {i.done ? (
-            <CircleCheckGlassIcon
-              className="size-5 shrink-0 text-tone-success"
-              aria-hidden="true"
-            />
-          ) : (
-            <ClockGlassIcon
-              className="size-5 shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-          )}
-          <span className="min-w-0">
-            <span className="block font-medium text-foreground">
-              {t(`detail.timeline.${i.id}`)}
-            </span>
-            <span className="block text-muted-foreground">
-              {i.detail ??
-                (i.done
-                  ? t('detail.timeline.done')
-                  : t('detail.timeline.todo'))}
-            </span>
-          </span>
-        </li>
-      ))}
-    </ol>
   )
 }
 

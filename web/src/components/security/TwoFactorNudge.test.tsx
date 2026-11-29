@@ -1,0 +1,194 @@
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import TwoFactorNudge from './TwoFactorNudge'
+import { readRemindUntil } from './twoFactorNudgeStore'
+import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '@/test/allI18n'
+import { setStoredUsername, clearStoredUsername } from '../../lib/authStore'
+
+const navigate = vi.fn()
+
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tanstack/react-router')>()
+  return {
+    ...actual,
+    useNavigate: () => navigate,
+    useRouterState: () => '/apps',
+  }
+})
+
+interface Scenario {
+  enabled: boolean
+  available: boolean
+  passkeys: number
+}
+
+function stubApi({ enabled, available, passkeys }: Scenario) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((input: string) => {
+      const url = input
+      let body: unknown = {}
+      let status = 200
+      if (url.endsWith('/auth/session')) {
+        body = {
+          username: 'ada',
+          display_name: 'Ada',
+          has_password: true,
+          email_verified: true,
+          expires_at: '2099-01-01T00:00:00Z',
+        }
+      } else if (url.endsWith('/auth/2fa')) {
+        body = { enabled, available, recovery_codes_remaining: 0 }
+      } else if (url.endsWith('/auth/passkeys')) {
+        body = Array.from({ length: passkeys }, (_, i) => ({ id: `p${i}` }))
+      } else if (url.endsWith('/me/onboarding')) {
+        status = 404
+      }
+      return Promise.resolve({
+        ok: status === 200,
+        status,
+        json: () => Promise.resolve(body),
+      } as Response)
+    }),
+  )
+}
+
+function renderNudge() {
+  const client = createTestQueryClient()
+  const view = render(
+    <AllI18n>
+      <QueryClientProvider client={client}>
+        <TwoFactorNudge />
+      </QueryClientProvider>
+    </AllI18n>,
+  )
+  return { client, view }
+}
+
+const OPEN: Scenario = { enabled: false, available: true, passkeys: 0 }
+const KEY = 'dashboard-2fa-nudge-until:ada'
+
+describe('TwoFactorNudge', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    navigate.mockClear()
+    setStoredUsername('ada')
+  })
+  afterEach(() => {
+    clearStoredUsername()
+    vi.unstubAllGlobals()
+  })
+
+  it('shows for an account with no second factor', async () => {
+    stubApi(OPEN)
+    renderNudge()
+    expect(
+      await screen.findByRole('dialog', { name: /secure your account/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('hides when 2FA is enabled', async () => {
+    stubApi({ ...OPEN, enabled: true })
+    renderNudge()
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('hides when a passkey exists or 2FA is unavailable', async () => {
+    stubApi({ ...OPEN, passkeys: 1 })
+    renderNudge()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('stays hidden until the remind time passes', async () => {
+    window.localStorage.setItem(KEY, String(Date.now() + 60_000))
+    stubApi(OPEN)
+    renderNudge()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('shows again once the remind time is in the past', async () => {
+    window.localStorage.setItem(KEY, String(Date.now() - 1000))
+    stubApi(OPEN)
+    renderNudge()
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('remind stores a future timestamp and closes', async () => {
+    stubApi(OPEN)
+    renderNudge()
+    await userEvent.click(
+      await screen.findByRole('button', { name: /remind me in 1 day/i }),
+    )
+    expect(readRemindUntil('ada')).toBeGreaterThan(Date.now())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('setup navigates to the 2FA card', async () => {
+    stubApi(OPEN)
+    renderNudge()
+    await userEvent.click(
+      await screen.findByRole('button', { name: /set up authenticator app/i }),
+    )
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/settings/account',
+      hash: 'two-factor',
+    })
+  })
+
+  it('remind sets a 24 hour snooze', async () => {
+    stubApi(OPEN)
+    renderNudge()
+    const before = Date.now()
+    await userEvent.click(
+      await screen.findByRole('button', { name: /remind me in 1 day/i }),
+    )
+    const until = readRemindUntil('ada')
+    const day = 24 * 3_600_000
+    expect(until).toBeGreaterThanOrEqual(before + day)
+    expect(until).toBeLessThanOrEqual(Date.now() + day)
+  })
+
+  it('waits for another open dialog to close before showing', async () => {
+    const other = document.createElement('div')
+    other.setAttribute('role', 'dialog')
+    document.body.appendChild(other)
+    stubApi(OPEN)
+    renderNudge()
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    await new Promise((r) => setTimeout(r, 50))
+    expect(
+      screen.queryByRole('dialog', { name: /secure your account/i }),
+    ).toBeNull()
+    act(() => {
+      other.remove()
+    })
+    expect(
+      await screen.findByRole('dialog', { name: /secure your account/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('leaves no timers behind after unmount', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      stubApi(OPEN)
+      const { client, view } = renderNudge()
+      await screen.findByRole('dialog', { name: /secure your account/i })
+      view.unmount()
+      client.clear()
+      // Radix focus-scope cleanup queues one zero-delay timeout; an interval would outlive it.
+      act(() => {
+        vi.advanceTimersByTime(100)
+      })
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

@@ -36,6 +36,8 @@ type envContractResponse struct {
 
 type putEnvContractRequest struct {
 	Rules []envContractRuleResource `json:"rules"`
+	// Mode is accepted only when it echoes the global setting; the mode is not per app.
+	Mode string `json:"mode,omitempty"`
 }
 
 type envContractViolationResource struct {
@@ -109,6 +111,10 @@ func (rt *Router) handlePutEnvContract(w http.ResponseWriter, r *http.Request) {
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	if req.Mode != "" && req.Mode != rt.envContractMode(r.Context()) {
+		writeError(w, http.StatusBadRequest, "the env contract mode is not per app: change the runtime setting env.contract.mode")
+		return
+	}
 	if len(req.Rules) > maxEnvContractRules {
 		writeError(w, http.StatusBadRequest, "too many contract rules")
 		return
@@ -167,6 +173,12 @@ func (rt *Router) handlePutEnvContract(w http.ResponseWriter, r *http.Request) {
 // envContractEnv describes the app's effective env for the evaluator. Secrets
 // count only when a stored value exists, and no value leaves this function.
 func (rt *Router) envContractEnv(ctx context.Context, svc *store.DesiredService) (envcontract.Env, error) {
+	return rt.envContractEnvWith(ctx, svc, nil)
+}
+
+// envContractEnvWith is envContractEnv plus secret names a pending write is about to store,
+// which count as present without a stored value yet.
+func (rt *Router) envContractEnvWith(ctx context.Context, svc *store.DesiredService, pending []string) (envcontract.Env, error) {
 	declared := store.SecretEnvNames(svc.SecretEnv)
 	if rt.secrets != nil && secrets.AppNamespace(svc.Name) == nil {
 		keys, err := rt.secrets.ListKeys(ctx, svc.Name)
@@ -185,8 +197,13 @@ func (rt *Router) envContractEnv(ctx context.Context, svc *store.DesiredService)
 		}
 		declared = kept
 	}
+	declared = append(declared, pending...)
 	var other []string
-	for k := range svc.DatabaseEnv {
+	for k, ref := range svc.DatabaseEnv {
+		// A dead ref resolves to nothing, so it must not satisfy a required key.
+		if ref.Instance == store.DanglingDatabaseInstance {
+			continue
+		}
 		other = append(other, k)
 	}
 	for k := range svc.VaultEnv {

@@ -244,6 +244,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		return composeDeployResponse{}, false
 	}
 	defer portsRelease()
+	contractDone, cok := rt.envContractDeployGuardAll(w, r, previousServices)
+	if !cok {
+		return composeDeployResponse{}, false
+	}
 	if err := pending.flush(r.Context()); err != nil {
 		rt.internalError(w, "api: deploy compose: save generated secrets failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
@@ -318,6 +322,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		revision = rt.recordComposeRevision(r, name, stored, opts)
 	}
 	rt.nudgeReconciler()
+	contractDone()
 	if seeds := envContractSeedRules(name, file, envContractSeedSource(opts.templateID)); len(seeds) > 0 {
 		go rt.seedEnvContract(r.Context(), seeds)
 	}

@@ -3,6 +3,7 @@
     "Step": "status before enrollment",
     "Status": 200,
     "Body": {
+      "available": true,
       "enabled": false,
       "recovery_codes_remaining": 0
     }
@@ -70,6 +71,7 @@
     "Step": "status after enrollment",
     "Status": 200,
     "Body": {
+      "available": true,
       "enabled": true,
       "recovery_codes_remaining": 10
     }
@@ -121,6 +123,7 @@
     "Step": "status after regeneration",
     "Status": 200,
     "Body": {
+      "available": true,
       "enabled": true,
       "recovery_codes_remaining": 10
     }
@@ -161,6 +164,7 @@
     "Step": "status after disable",
     "Status": 200,
     "Body": {
+      "available": true,
       "enabled": false,
       "recovery_codes_remaining": 0
     }

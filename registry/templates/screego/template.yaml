@@ -1,7 +1,7 @@
 id: screego
 name: Screego
-slogan: Screen sharing for developers, with low latency and no account.
-description: GPL 3.0 licensed. Set SCREEGO_EXTERNAL_IP to the public address of the host and open UDP 3478 for the relay. Sessions are created from the web page.
+slogan: Screen sharing for developers, with low latency and no account. Set SCREEGO_EXTERNAL_IP to the public address of the host and open UDP 3478 for the relay. Sessions are created from the web page.
+description: Screen sharing for developers, with low latency and no account. Set SCREEGO_EXTERNAL_IP to the public address of the host and open UDP 3478 for the relay. Sessions are created from the web page.
 category: Communication
 documentation_url: https://screego.net/#/install
 recommended_memory_bytes: 67108864
@@ -13,3 +13,39 @@ source_repo: https://github.com/screego/server
 license: GPL-3.0
 license_class: copyleft
 license_url: https://github.com/screego/server/blob/master/LICENSE
+manifest:
+    id: screego
+    name: Screego
+    description: Screen sharing for developers, with low latency and no account. Set SCREEGO_EXTERNAL_IP to the public address of the host and open UDP 3478 for the relay. Sessions are created from the web page.
+    icon: ""
+    category: Communication
+    documentation_url: https://screego.net/#/install
+    source_repo: https://github.com/screego/server
+    license: GPL-3.0
+    license_class: copyleft
+    license_url: https://github.com/screego/server/blob/master/LICENSE
+    hosted_use: ""
+    listing: null
+    status: ""
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run: []
+    compose_file: compose.yaml
+    recommended_memory_bytes: 67108864
+    env: []
+    domains:
+        - service: screego
+          port: 5050
+          description: Public address of the Screego web page.
+    healthcheck:
+        service: screego
+        port: 5050
+        path: /health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

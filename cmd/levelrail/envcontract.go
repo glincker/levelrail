@@ -32,7 +32,11 @@ func (h envContractHook) BeforeDeploy(ctx context.Context, app, attemptID string
 }
 
 func envContractDeployOptions(db *store.DB, logger *slog.Logger) []deploy.Option {
-	settings := runtimesettings.New(db, os.LookupEnv)
+	return []deploy.Option{deploy.WithEnvContract(newEnvContractHook(db, logger, os.LookupEnv))}
+}
+
+func newEnvContractHook(db *store.DB, logger *slog.Logger, lookup func(string) (string, bool)) envContractHook {
+	settings := runtimesettings.New(db, lookup)
 	gate := envcontract.Gate{
 		Mode: func(ctx context.Context) string { return settings.String(ctx, runtimesettings.KeyEnvContractMode) },
 		Rules: func(ctx context.Context, app string) ([]envcontract.Rule, error) {
@@ -70,7 +74,7 @@ func envContractDeployOptions(db *store.DB, logger *slog.Logger) []deploy.Option
 			}
 		},
 	}
-	return []deploy.Option{deploy.WithEnvContract(envContractHook{gate: gate})}
+	return envContractHook{gate: gate}
 }
 
 // storedSecretNames keeps the declared names that have a stored value.

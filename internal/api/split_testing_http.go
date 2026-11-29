@@ -305,7 +305,17 @@ func (rt *Router) handlePromoteSplit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := r.PathValue("name")
+	contractDone := noEnvContractWarning
+	if app, gerr := rt.apps.GetDesiredService(r.Context(), name); gerr == nil {
+		var cok bool
+		if contractDone, cok = rt.envContractDeployGuard(w, r, app, true); !cok {
+			return
+		}
+	}
 	res, err := svc.Promote(r.Context(), name, req.Variant)
+	if err == nil {
+		contractDone()
+	}
 	rt.writeSplit(w, res, err, "promote", name)
 }
 

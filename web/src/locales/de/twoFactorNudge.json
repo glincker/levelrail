@@ -1,0 +1,17 @@
+{
+  "title": "Sichere dein Konto mit 2FA",
+  "why": "Ein Code aus deiner Authenticator-App stellt sicher, dass du es wirklich bist, der sich anmeldet, auch wenn jemand deine Zugangsdaten kennt.",
+  "preview": {
+    "label": "Beispielcodes, nicht echt",
+    "note": "Nur ein Beispiel. Deine App zeigt ihre eigenen Codes.",
+    "account": {
+      "one": "Beispielkonto A",
+      "two": "Beispielkonto B",
+      "three": "Beispielkonto C"
+    }
+  },
+  "works": "Funktioniert mit Apps wie 1Password und Google Authenticator.",
+  "future": "Eine Authenticator-App kann künftig erforderlich werden.",
+  "remind": "In 1 Tag erinnern",
+  "setup": "Authenticator-App einrichten"
+}

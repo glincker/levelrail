@@ -142,7 +142,7 @@ func (s *stepCounter) observe(ev ProgressEvent) {
 		return
 	}
 	s.seen[ev.Step] = true
-	if ev.Cached {
+	if ev.IsCacheHit() {
 		s.cached++
 	}
 }

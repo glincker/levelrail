@@ -35,7 +35,8 @@ PRE_PARSED = {"--offbox", "--requests"}
 def flag_defined(words, flag):
     # An undefined flag fails at parse time, before any request; -h stops a defined one early.
     # Bool flags reject "=x" (probe bare) and some verbs only expose a flag in one-shot mode.
-    for pre in ([], ["--command=x"]):
+    # --all and --scraped switch advisor apply and apps metrics to their own flag sets.
+    for pre in ([], ["--command=x"], ["--all"], ["--scraped"]):
         for probe in (flag, flag + "=x"):
             try:
                 p = subprocess.run([cli, *words, *pre, probe, "-h"], capture_output=True, text=True, timeout=20, env=probe_env, cwd=probe_cwd)

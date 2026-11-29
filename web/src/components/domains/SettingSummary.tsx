@@ -56,16 +56,22 @@ export function SettingSummary({
           ) : null}
           {status}
           {summary ? (
-            <span className="text-xs text-muted-foreground">{summary}</span>
+            <span
+              className={cn(
+                'text-muted-foreground',
+                compact ? 'text-sm' : 'text-xs',
+              )}
+            >
+              {summary}
+            </span>
           ) : null}
         </div>
         <div className="flex items-center gap-1">
           {actions}
           <Button
             type="button"
-            variant={compact ? 'link' : 'ghost'}
+            variant="ghost"
             size="sm"
-            className={compact ? 'h-6 px-1' : undefined}
             aria-expanded={editing}
             aria-controls={panelId}
             onClick={() => onEditingChange(!editing)}

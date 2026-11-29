@@ -214,6 +214,7 @@ func (rt *Router) handleFixEnv(w http.ResponseWriter, r *http.Request) {
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	defer lockAppName(name)()
 	svc, ok := rt.loadRevealApp(w, r, name)
 	if !ok {
 		return
@@ -255,6 +256,10 @@ func (rt *Router) handleFixEnv(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	updated.EnvDirty = true
+	contractDone, ok := rt.envContractWriteGuardService(w, r, svc, &updated)
+	if !ok {
+		return
+	}
 	if match.Fix.Action == envFixRemoveKey {
 		// Column-scoped so a concurrent spec write cannot lose the removal.
 		merger, ok := rt.apps.(envMergeStore)
@@ -276,6 +281,7 @@ func (rt *Router) handleFixEnv(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: env fix save failed", err, slog.String("name", name))
 		return
 	}
+	contractDone()
 	rt.recordEnvChanges(r, name, svc.Env, updated.Env, envChangeSourceFix)
 	remaining, err := rt.envFindings(r.Context(), &updated)
 	if err != nil {

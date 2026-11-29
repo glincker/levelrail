@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { cn } from '@/lib/utils'
+import { useCompactSettings } from './compactSettings'
 import {
   useDomainLimits,
   useResetDomainLimits,
@@ -56,6 +58,7 @@ function Row({
   domain: string
 }) {
   const { t } = useTranslation('domains')
+  const compact = useCompactSettings()
   const set = useSetDomainLimits(appName, domain)
   const reset = useResetDomainLimits(appName, domain)
   const [body, setBody] = useState(toMB(limits.max_body_bytes))
@@ -121,14 +124,19 @@ function Row({
 
   return (
     <form
-      className="space-y-2 rounded-md border border-border bg-muted/30 p-3 text-sm"
+      className={cn(
+        'space-y-2 text-sm',
+        !compact && 'rounded-md border border-border bg-muted/30 p-3',
+      )}
       onSubmit={(e) => {
         e.preventDefault()
         if (!problem && !unchanged) submit()
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-medium">{t('limits.title')}</span>
+        {compact ? null : (
+          <span className="font-medium">{t('limits.title')}</span>
+        )}
         <Badge variant={limits.configured ? 'default' : 'muted'}>
           {limits.configured ? t('limits.configured') : t('limits.default')}
         </Badge>
@@ -138,7 +146,7 @@ function Row({
           <div key={f.id} className="min-w-0 space-y-1">
             <label
               htmlFor={`limits-${f.id}`}
-              className="text-xs font-medium text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground"
             >
               {f.label}
             </label>

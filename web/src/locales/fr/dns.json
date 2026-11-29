@@ -331,7 +331,7 @@
     "count_many": "{{count}} enregistrements DNS",
     "titleForZone": "Enregistrements DNS pour {{zone}}",
     "closeAdd": "Fermer",
-    "noProvider": "Aucun fournisseur DNS n'est configuré pour les enregistrements. Activez Cloudflare DNS, Route53 DNS ou Google Cloud DNS ci-dessus pour lister et modifier ici les enregistrements de cette zone.",
+    "noProvider": "Aucun fournisseur DNS n'est connecté pour les enregistrements. Connectez Cloudflare DNS, Route53 DNS ou Google Cloud DNS ci-dessous pour lister et modifier les enregistrements de cette zone ici.",
     "noRecords": "Aucun enregistrement trouvé.",
     "colType": "Type",
     "colName": "Nom",

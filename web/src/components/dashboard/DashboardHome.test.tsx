@@ -185,6 +185,26 @@ describe('DashboardHome', () => {
     expect(screen.queryByText('Deploy sample app')).not.toBeInTheDocument()
   })
 
+  it('shows the deploys section from the sample while the fleet summary is still pending', async () => {
+    routeFetch({ '/api/v1/apps?limit=1': [{ name: 'web' }] })
+    window.localStorage.clear()
+    window.localStorage.setItem('dashboard.tab.v1', 'start')
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <DashboardHome sample={[makeApp('web', true)]} />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    expect(
+      await screen.findByRole('region', { name: 'Recent deploys' }),
+    ).toBeInTheDocument()
+    // The summary-backed tiles stay a skeleton and do not block the section above.
+    expect(
+      document.querySelectorAll('[aria-busy="true"]').length,
+    ).toBeGreaterThan(0)
+  })
+
   it('lands on Metrics when apps exist and no tab was chosen', async () => {
     routeFetch({})
     renderHome([makeApp('web', true), makeApp('api', true)], null)

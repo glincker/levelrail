@@ -49,12 +49,16 @@ func (rt *Router) handleRollbackToDeploy(w http.ResponseWriter, r *http.Request)
 			return
 		}
 	}
+	// Held through the desired-row save (secret deletes do not bump the revision), released before notifying.
+	unlock := lockAppName(target.ServiceName)
+	defer unlock()
 	existing, err := rt.apps.GetDesiredService(r.Context(), target.ServiceName)
 	if err != nil {
 		rt.internalError(w, "api: rollback: load app failed", err, slog.String("name", target.ServiceName))
 		return
 	}
 	if isStaticAttempt(*target) {
+		unlock()
 		if _, ok := rt.freezeGate(w, r, target.ServiceName, req.freezeOverride); !ok {
 			return
 		}
@@ -81,6 +85,12 @@ func (rt *Router) handleRollbackToDeploy(w http.ResponseWriter, r *http.Request)
 	if r.URL.Query().Get("config") != "false" {
 		restored = deploy.RestoreSnapshot(*existing, target.Snapshot)
 	}
+	contractDone, ok := rt.envContractWriteGuardService(w, r, existing, &restored)
+	if !ok {
+		return
+	}
+	req.contractDone = contractDone
+	req.release = unlock
 	if deploy.LocalOnlyRef(pin, ref) {
 		restored.PullPolicy = ""
 		req.Pull = false
