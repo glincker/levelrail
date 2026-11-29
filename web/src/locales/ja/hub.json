@@ -9,7 +9,8 @@
     "allStatuses": "すべて",
     "kind": "種類",
     "allKinds": "すべて",
-    "clear": "絞り込みを解除"
+    "clear": "絞り込みを解除",
+    "statusGroup": "ステータスで絞り込み"
   },
   "status": {
     "running": "実行中",
@@ -59,6 +60,18 @@
   "empty": {
     "title": "まだ何も実行されていません",
     "description": "デプロイとパイプライン実行は開始されるとここに表示されます。",
-    "noMatch": "この条件に一致する実行はありません"
+    "noMatch": "この条件に一致する実行はありません",
+    "noMatchHint": "別のステータスを選ぶか、絞り込みを解除してください。"
+  },
+  "bucket": {
+    "running": "実行中",
+    "succeeded": "完了",
+    "failed": "失敗",
+    "cancelled": "キャンセル",
+    "other": "その他"
+  },
+  "jobs": {
+    "toggle": "ジョブ ({{count}})",
+    "label": "{{app}} のジョブ"
   }
 }

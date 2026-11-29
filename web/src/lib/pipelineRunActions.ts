@@ -1,4 +1,4 @@
-import type { PipelineJob, PipelineRun } from '../types/pipelines'
+import type { PipelineRun } from '../types/pipelines'
 
 // Why a run or job action is unavailable. The keys map to
 // pipelines:runView.why.* strings; the server enforces the same rules
@@ -19,7 +19,8 @@ export interface ActionState {
 
 const OK: ActionState = { enabled: true }
 
-type RunLike = Pick<PipelineRun, 'status' | 'hold'>
+// Status stays a plain string so the hub, which reports statuses as text, reuses the same rules.
+type RunLike = { status: string; hold?: PipelineRun['hold'] }
 
 const RUN_TERMINAL = ['succeeded', 'failed', 'cancelled']
 const JOB_DONE = ['succeeded', 'failed', 'cancelled', 'skipped']
@@ -36,7 +37,7 @@ function holdBlock(run: RunLike): ActionBlock | undefined {
 
 export function retryJobState(
   run: RunLike,
-  job: Pick<PipelineJob, 'status'>,
+  job: { status: string },
 ): ActionState {
   const hold = holdBlock(run)
   if (hold) return blocked(hold)
@@ -49,7 +50,7 @@ export function retryJobState(
 
 export function cancelJobState(
   run: RunLike,
-  job: Pick<PipelineJob, 'status'>,
+  job: { status: string },
 ): ActionState {
   if (RUN_TERMINAL.includes(run.status)) return blocked('runFinished')
   if (JOB_DONE.includes(job.status)) return blocked('jobFinished')
@@ -58,7 +59,7 @@ export function cancelJobState(
 
 export function rerunFailedState(
   run: RunLike,
-  jobs: Pick<PipelineJob, 'status'>[],
+  jobs: { status: string }[],
 ): ActionState {
   const hold = holdBlock(run)
   if (hold) return blocked(hold)
