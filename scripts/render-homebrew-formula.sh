@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Render the Homebrew formula for a release tag from a release's checksums.txt.
-# Usage: scripts/render-homebrew-formula.sh <tag> <checksums.txt>  (formula on stdout)
+# Usage: scripts/render-homebrew-formula.sh <tag> <checksums.txt> [template]  (formula on stdout)
+# template defaults to levelrail-cli; "levelrail" renders the tap formula named levelrail.
 set -euo pipefail
 
 tag="${1:?usage: render-homebrew-formula.sh <tag> <checksums.txt>}"
 sums="${2:?usage: render-homebrew-formula.sh <tag> <checksums.txt>}"
+tmpl="${3:-levelrail-cli}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 sha_for() {
@@ -26,4 +28,4 @@ sed \
 	-e "s|@SHA_DARWIN_AMD64@|${darwin_amd64}|" \
 	-e "s|@SHA_LINUX_ARM64@|${linux_arm64}|" \
 	-e "s|@SHA_LINUX_AMD64@|${linux_amd64}|" \
-	"$root/deploy/packaging/homebrew/levelrail-cli.rb.tmpl"
+	"$root/deploy/packaging/homebrew/${tmpl}.rb.tmpl"

@@ -5,10 +5,21 @@
 # control plane. This is the client, not the server: it needs no root,
 # no systemd, no Docker. See install.sh for the server.
 #
-# Usage: install-cli.sh [--force]
-#   --force   continue even if an existing levelrail-cli looks newer
+# Also links `lrail` (the short name) to levelrail-cli, installs shell
+# completions for bash, zsh and fish and man pages, so tab works at once.
+# Running it again upgrades in place.
+#
+# Usage: install-cli.sh [--force] [--no-completions] [--no-man] [--uninstall]
+#   --force           continue even if an existing levelrail-cli looks newer
+#   --no-completions  do not install shell completions
+#   --no-man          do not install man pages
+#   --uninstall       remove what an earlier run installed
 #
 # Env overrides:
+#   PREFIX                   install under PREFIX/bin, PREFIX/share (man pages,
+#                            completions). Root is only needed when PREFIX is
+#                            a system dir. Default: /usr/local as root, else
+#                            $HOME/.local
 #   LEVELRAIL_VERSION        release tag to install, e.g. v0.3.0
 #   LEVELRAIL_CHANNEL        stable or beta, same meaning as install.sh
 #   LEVELRAIL_CLI_INSTALL_DIR  where the binary goes (default: /usr/local/bin
@@ -31,13 +42,28 @@ set -eu
 
 REPO="glincker/levelrail"
 BINARY_NAME="levelrail-cli"
-if [ "$(id -u)" -eq 0 ]; then
-	DEFAULT_INSTALL_DIR="/usr/local/bin"
+SHORT_NAME="lrail"
+USER_DEFAULT=0
+if [ -n "${LEVELRAIL_CLI_INSTALL_DIR:-}" ]; then
+	INSTALL_DIR="$LEVELRAIL_CLI_INSTALL_DIR"
+elif [ -n "${PREFIX:-}" ]; then
+	INSTALL_DIR="${PREFIX%/}/bin"
+elif [ "$(id -u)" -eq 0 ]; then
+	INSTALL_DIR="/usr/local/bin"
 else
-	DEFAULT_INSTALL_DIR="${HOME}/.local/bin"
+	INSTALL_DIR="${HOME}/.local/bin"
+	USER_DEFAULT=1
 fi
-INSTALL_DIR="${LEVELRAIL_CLI_INSTALL_DIR:-${DEFAULT_INSTALL_DIR}}"
+if [ -n "${PREFIX:-}" ]; then
+	SHARE_DIR="${PREFIX%/}/share"
+else
+	SHARE_DIR="$(dirname "$INSTALL_DIR")/share"
+fi
 BIN_PATH="${INSTALL_DIR}/${BINARY_NAME}"
+SHORT_PATH="${INSTALL_DIR}/${SHORT_NAME}"
+MAN_DIR="${SHARE_DIR}/man/man1"
+MANIFEST_DIR="${SHARE_DIR}/levelrail-cli"
+MANIFEST="${MANIFEST_DIR}/installed-files"
 HTTPS_ONLY="=https"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
 COSIGN_IDENTITY_REGEXP="https://github.com/${REPO}/\\.github/workflows/release\\.yml@.*"
@@ -52,15 +78,24 @@ fatal() {
 
 usage() {
 	cat <<'EOF'
-Usage: install-cli.sh [--force]
-  --force   continue even if an existing levelrail-cli looks newer
+Usage: install-cli.sh [--force] [--no-completions] [--no-man] [--uninstall]
+  --force           continue even if an existing levelrail-cli looks newer
+  --no-completions  do not install shell completions
+  --no-man          do not install man pages
+  --uninstall       remove what an earlier run installed
 EOF
 }
 
 FORCE=0
+COMPLETIONS=1
+MAN=1
+UNINSTALL=0
 for arg in "$@"; do
 	case "$arg" in
 	--force) FORCE=1 ;;
+	--no-completions) COMPLETIONS=0 ;;
+	--no-man) MAN=0 ;;
+	--uninstall) UNINSTALL=1 ;;
 	-h | --help)
 		usage
 		exit 0
@@ -296,22 +331,157 @@ suggest_path() {
 	log "Or re-run with LEVELRAIL_MODIFY_PATH=1 to have the installer add it."
 }
 
+# Paths this run wrote, one per line, so an upgrade or --uninstall removes
+# exactly what we put there and nothing else.
+record() { printf '%s\n' "$1" >>"$NEW_MANIFEST"; }
+
+path_is_ours() {
+	case "$1" in
+	"${INSTALL_DIR}/"* | "${SHARE_DIR}/"* | "${HOME}/.config/fish/completions/"*) return 0 ;;
+	*) return 1 ;;
+	esac
+}
+
+remove_listed() {
+	[ -f "$MANIFEST" ] || return 0
+	while IFS= read -r f; do
+		[ -n "$f" ] || continue
+		path_is_ours "$f" || continue
+		rm -f -- "$f"
+	done <"$MANIFEST"
+	rm -f -- "$MANIFEST"
+	rmdir "$MANIFEST_DIR" 2>/dev/null || true
+}
+
+need_writable() {
+	d="$1"
+	while [ ! -d "$d" ]; do d="$(dirname "$d")"; done
+	[ -w "$d" ] || fatal "cannot write to ${d}. Re-run with sudo for a system dir, or pick a user dir: PREFIX=\$HOME/.local sh install-cli.sh"
+}
+
+uninstall() {
+	if [ ! -f "$MANIFEST" ]; then
+		rm -f -- "$BIN_PATH"
+		[ ! -L "$SHORT_PATH" ] || rm -f -- "$SHORT_PATH"
+		log "Removed ${BIN_PATH} (no install record found, completions and man pages left alone)."
+		return
+	fi
+	remove_listed
+	rm -f -- "$BIN_PATH"
+	log "Removed ${BINARY_NAME}, ${SHORT_NAME}, completions and man pages from ${INSTALL_DIR} and ${SHARE_DIR}."
+	log "Your saved login stays in your config dir; delete it by hand if you want it gone."
+}
+
+# lrail is a symlink to levelrail-cli. A file we did not create is left alone.
+link_short_name() {
+	if [ -e "$SHORT_PATH" ] && [ ! -L "$SHORT_PATH" ]; then
+		warn "${SHORT_PATH} already exists and is not a link, leaving it alone"
+		return
+	fi
+	ln -sf "$BINARY_NAME" "$SHORT_PATH"
+	record "$SHORT_PATH"
+}
+
+# The CLI prints completions for the name it was started as, so the symlink
+# gives the lrail variant. An older release without the command is skipped.
+install_completions() {
+	if [ "$USER_DEFAULT" -eq 1 ]; then
+		fish_dir="${HOME}/.config/fish/completions"
+	else
+		fish_dir="${SHARE_DIR}/fish/vendor_completions.d"
+	fi
+	bash_dir="${SHARE_DIR}/bash-completion/completions"
+	zsh_dir="${SHARE_DIR}/zsh/site-functions"
+	mkdir -p "$bash_dir" "$zsh_dir" "$fish_dir"
+	for name in "$BINARY_NAME" "$SHORT_NAME"; do
+		for sh in bash zsh fish; do
+			case "$sh" in
+			bash) out="${bash_dir}/${name}" ;;
+			zsh) out="${zsh_dir}/_${name}" ;;
+			fish) out="${fish_dir}/${name}.fish" ;;
+			esac
+			if "${INSTALL_DIR}/${name}" completion "$sh" >"${out}.tmp" 2>/dev/null && [ -s "${out}.tmp" ]; then
+				mv "${out}.tmp" "$out"
+				record "$out"
+			else
+				rm -f "${out}.tmp"
+				warn "this release has no ${sh} completion, skipping it"
+				return 0
+			fi
+		done
+	done
+	COMPLETIONS_DONE=1
+}
+
+write_overview_page() {
+	dir="$1"
+	{
+		printf '.TH LRAIL 1 "" "levelrail-cli"\n.SH NAME\nlrail, levelrail-cli \\- command line client for Levelrail\n'
+		printf '.SH SYNOPSIS\n.B lrail\n.I command\n[options]\n'
+		printf '.SH DESCRIPTION\nlrail is the short name of levelrail-cli. Each command group has its own page.\n'
+		printf '.SH SEE ALSO\n'
+		first=1
+		for f in "$dir"/levelrail-cli-*.1; do
+			[ -f "$f" ] || continue
+			b="$(basename "$f" .1)"
+			if [ "$first" -eq 1 ]; then first=0; else printf ',\n'; fi
+			printf '.BR %s (1)' "$b"
+		done
+		printf '\n'
+	} >"$dir/lrail.1"
+	cp "$dir/lrail.1" "$dir/levelrail-cli.1"
+}
+
+install_man() {
+	mdir="${tmp_dir}/man"
+	mkdir -p "$mdir"
+	if ! "$BIN_PATH" docs --format man --out-dir "$mdir" >/dev/null 2>&1; then
+		warn "this release cannot generate man pages, skipping them"
+		return 0
+	fi
+	write_overview_page "$mdir"
+	mkdir -p "$MAN_DIR"
+	for f in "$mdir"/*.1; do
+		cp "$f" "${MAN_DIR}/$(basename "$f")"
+		record "${MAN_DIR}/$(basename "$f")"
+	done
+	MAN_DONE=1
+}
+
 main() {
 	detect_platform
+	if [ "$UNINSTALL" -eq 1 ]; then
+		uninstall
+		return
+	fi
 	tmp_dir="$(mktemp -d)"
 	trap 'rm -rf "$tmp_dir"' EXIT
 	tmp_bin="${tmp_dir}/${BINARY_NAME}"
+	NEW_MANIFEST="${tmp_dir}/manifest"
+	: >"$NEW_MANIFEST"
+	COMPLETIONS_DONE=0
+	MAN_DONE=0
 
 	if [ -x "$BIN_PATH" ] && [ "$FORCE" -eq 0 ] && [ -z "${LEVELRAIL_VERSION:-}" ] && [ -z "${LEVELRAIL_BINARY_FILE:-}" ]; then
 		current="$("$BIN_PATH" version 2>/dev/null | head -1 || true)"
-		[ -z "$current" ] || log "Found existing ${BIN_PATH} (${current}), checking for a newer release..."
+		[ -z "$current" ] || log "Found existing ${BIN_PATH} (${current}), upgrading..."
 	fi
 
 	fetch_binary "$tmp_bin"
 	chmod +x "$tmp_bin"
+	need_writable "$INSTALL_DIR"
+	[ "$COMPLETIONS" -eq 0 ] && [ "$MAN" -eq 0 ] || need_writable "$SHARE_DIR"
 	mkdir -p "$INSTALL_DIR"
+	# Drop what an earlier run installed first, so an upgrade leaves no stale pages.
+	remove_listed
 	mv "$tmp_bin" "$BIN_PATH"
+	record "$BIN_PATH"
 	log "Installed ${BIN_PATH} (${VERSION})."
+	link_short_name
+	[ "$COMPLETIONS" -eq 0 ] || install_completions
+	[ "$MAN" -eq 0 ] || install_man
+	mkdir -p "$MANIFEST_DIR"
+	mv "$NEW_MANIFEST" "$MANIFEST"
 
 	case ":$PATH:" in
 	*":${INSTALL_DIR}:"*) ;;
@@ -319,8 +489,11 @@ main() {
 	esac
 
 	log ""
+	[ "$COMPLETIONS_DONE" -eq 0 ] || log "Shell completions installed. Open a new terminal to use them (zsh: ${SHARE_DIR}/zsh/site-functions must be in your fpath)."
+	[ "$MAN_DONE" -eq 0 ] || log "Man pages installed: man lrail"
 	log "Next: log in (the dashboard's Connect your CLI card prints this line; add --profile NAME for a second server)."
-	log "  ${BINARY_NAME} login --api-url https://your-dashboard-domain --code <XXXX-XXXX>"
+	log "  ${SHORT_NAME} login --api-url https://your-dashboard-domain --code <XXXX-XXXX>"
+	log "Then check your setup: ${SHORT_NAME} doctor. Remove everything with: sh install-cli.sh --uninstall"
 }
 
 main

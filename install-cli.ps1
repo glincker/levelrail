@@ -3,9 +3,13 @@
 # Installs levelrail-cli on Windows, the client for an already-running
 # Levelrail control plane. Per-user install, never needs admin.
 #
-# Usage (as a file): .\install-cli.ps1 [-Version v0.3.0] [-Uninstall]
-#   -Version    release tag to install (same as LEVELRAIL_VERSION)
-#   -Uninstall  remove the binary and its PATH entry
+# Also installs lrail.exe (a copy, symlinks need rights on Windows) and a
+# PowerShell completion script. Running it again upgrades both.
+#
+# Usage (as a file): .\install-cli.ps1 [-Version v0.3.0] [-Uninstall] [-NoCompletions]
+#   -Version        release tag to install (same as LEVELRAIL_VERSION)
+#   -Uninstall      remove the binaries, completion script and PATH entry
+#   -NoCompletions  do not write the PowerShell completion script
 #
 # Env overrides (the only way to pass options through "irm | iex"):
 #   LEVELRAIL_VERSION          release tag to install, e.g. v0.3.0
@@ -25,14 +29,16 @@
 [CmdletBinding()]
 param(
     [string]$Version,
-    [switch]$Uninstall
+    [switch]$Uninstall,
+    [switch]$NoCompletions
 )
 
 function Invoke-LevelrailCliInstall {
     [CmdletBinding()]
     param(
         [string]$Version,
-        [switch]$Uninstall
+        [switch]$Uninstall,
+        [switch]$NoCompletions
     )
 
     # Scoped to this function so "irm | iex" does not leave strict mode on in the caller's session.
@@ -71,6 +77,9 @@ function Invoke-LevelrailCliInstall {
         $installDir = Join-Path $localAppData 'Levelrail\bin'
     }
     $binPath = Join-Path $installDir $exeName
+    $shortPath = Join-Path $installDir 'lrail.exe'
+    $completionDir = Join-Path (Split-Path -Parent $installDir) 'completions'
+    $completionPath = Join-Path $completionDir 'levelrail-cli.ps1'
     $verifyMode = Get-EnvValue 'APP_INSTALL_VERIFY'
     if (-not $verifyMode) { $verifyMode = 'auto' }
     if (@('auto', 'require', 'off') -notcontains $verifyMode) {
@@ -324,6 +333,12 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         } else {
             Write-Info "$binPath not found, nothing to remove."
         }
+        foreach ($extra in @($shortPath, $completionPath)) {
+            if (Test-Path -LiteralPath $extra) { Remove-Item -LiteralPath $extra -Force -ErrorAction SilentlyContinue }
+        }
+        if ((Test-Path -LiteralPath $completionDir) -and -not (Get-ChildItem -LiteralPath $completionDir -Force)) {
+            Remove-Item -LiteralPath $completionDir -Force
+        }
         if ((Test-Path -LiteralPath $installDir) -and -not (Get-ChildItem -LiteralPath $installDir -Force)) {
             Remove-Item -LiteralPath $installDir -Force
         }
@@ -354,6 +369,28 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     }
     Write-Info "Installed $binPath ($tag)."
 
+    try {
+        Copy-Item -LiteralPath $binPath -Destination $shortPath -Force
+    } catch {
+        Write-Warn "could not write ${shortPath}: $($_.Exception.Message). $binaryName still works."
+    }
+
+    $completionDone = $false
+    if (-not $NoCompletions) {
+        try {
+            New-Item -ItemType Directory -Path $completionDir -Force | Out-Null
+            $script = & $binPath completion powershell
+            if ($LASTEXITCODE -eq 0 -and $script) {
+                Set-Content -LiteralPath $completionPath -Value $script -Encoding UTF8
+                $completionDone = $true
+            } else {
+                Write-Warn 'this release has no PowerShell completion, skipping it'
+            }
+        } catch {
+            Write-Warn "could not write the PowerShell completion: $($_.Exception.Message)"
+        }
+    }
+
     $pathState = Add-ToPath $installDir
     switch ($pathState) {
         'added' { Write-Info "Added $installDir to your user PATH. New terminals pick it up; this one already has it." }
@@ -364,7 +401,11 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     Write-Info ''
     Write-Info 'Next: point it at your running instance and log in.'
     Write-Info '  $env:APP_API_URL = "https://your-dashboard-domain"'
-    Write-Info "  $binaryName auth login --device"
+    Write-Info "  lrail auth login --device"
+    if ($completionDone) {
+        Write-Info "Tab completion: add this line to your PowerShell profile ($PROFILE):"
+        Write-Info "  . '$completionPath'"
+    }
     Write-Info ''
     Write-Info 'To uninstall, run in PowerShell:'
     Write-Info "  & ([scriptblock]::Create((irm https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1))) -Uninstall"
@@ -373,7 +414,7 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
 
 $levelrailFailed = $false
 try {
-    Invoke-LevelrailCliInstall -Version $Version -Uninstall:$Uninstall
+    Invoke-LevelrailCliInstall -Version $Version -Uninstall:$Uninstall -NoCompletions:$NoCompletions
 } catch {
     $levelrailFailed = $true
     [Console]::Error.WriteLine("error: $($_.Exception.Message)")
