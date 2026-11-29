@@ -375,6 +375,10 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	contractDone, ok := rt.envContractDeployGuard(w, r, existing, false)
+	if !ok {
+		return
+	}
 
 	if rt.refuseNodeCritical(r.Context(), w, *existing, existing.Image, store.DeployAttemptSourceManual) {
 		return
@@ -547,6 +551,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 			rt.auditInlineSource(r, name, inline)
 			rt.auditPagesURLDeploy(r, name, stagedURL)
 			resp.GitSourceNote = gitNote
+			contractDone()
 			writeJSON(w, http.StatusAccepted, resp)
 			return
 		}
@@ -564,6 +569,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 	markLaunched()
 	rt.auditInlineSource(r, name, inline)
 	rt.auditPagesURLDeploy(r, name, stagedURL)
+	contractDone()
 	writeJSON(w, http.StatusAccepted, triggerBuildResponse{ID: run.id, GitSourceNote: gitNote})
 }
 
