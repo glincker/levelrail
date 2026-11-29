@@ -565,7 +565,7 @@ levelrail-cli pipelines insights web ci
 
 ## Step cache
 
-A `run` or `test` step can opt in with a `cache` block (any definition version):
+A `run` or `test` step can opt in with a `cache` block. It is valid in definition versions 1 and 2:
 
 ```yaml
 - run: npm ci
@@ -576,9 +576,41 @@ A `run` or `test` step can opt in with a `cache` block (any definition version):
     restore_keys: [deps]
 ```
 
-The key is a hash of the step, the job image, the variable names the step sees (never their values), the contents of `files`, and the keys of earlier cached steps and needed jobs. An exact hit restores `paths` and skips the step. A `restore_keys` match restores the newest older entry and still runs the step. A successful run saves `paths`. A job reports `hit`, `partial` or `miss` in the run view, the stream and the CLI follow output.
+- `paths`: the directories or files saved and restored.
+- `files`: files whose contents go into the key, such as a lockfile.
+- `key`: a name for the group of entries this step uses. Without it the group is named after the job and the step position.
+- `restore_keys`: group names to fall back to when there is no exact hit.
 
-Pull request runs and runs held for approval can read the cache but never write it. Entries are kept per app and never shared across apps. Size and age are the runtime settings `pipelines.step_cache.max_bytes` and `pipelines.step_cache.ttl`. `levelrail-cli pipelines cache <app>` lists entries and `--clear` removes them.
+The key is a hash of the step, the job image, the variable names the step sees, the contents of `files`, and the keys of earlier cached steps and needed jobs. Env values are not part of the key: changing a value does not change the key, only adding or removing a variable name does.
+
+An exact hit restores `paths` and skips the step. A `restore_keys` match restores the newest older entry and still runs the step, then saves the result under the new key. A miss runs the step. A successful run saves `paths`. A job reports `hit`, `partial` or `miss` in the run view, the stream and the CLI follow output.
+
+Pull request runs and runs held for approval only read the cache and never write it. Entries are scoped per app and never shared across apps. Size and age are the runtime settings `pipelines.step_cache.max_bytes` and `pipelines.step_cache.ttl`. `levelrail-cli pipelines cache <app>` lists entries and `--clear` removes them.
+
+## Retry and cancel one job
+
+A finished run can be re-run in part. The run is reopened, so it keeps its id, its logs and the outputs and artifacts of the jobs that succeeded. Only the chosen jobs and the jobs that depend on them run again.
+
+```
+levelrail-cli pipelines retry my-app <run-id> --failed
+levelrail-cli pipelines retry my-app <run-id> --job test --follow
+levelrail-cli pipelines cancel my-app <run-id> --job test
+```
+
+- `--failed` (the default) re-runs every job that did not succeed. `--job KEY` re-runs one failed or cancelled job. A matrix job name re-runs every combination. `--follow` streams the run until it finishes again.
+- A retry is refused with a conflict while the run is still running, and while it is held for approval or was rejected. Decide the hold first. A job that did not fail or get cancelled cannot be retried.
+- `cancel --job KEY` cancels that job and the jobs that depend on it, while the other jobs keep running. It works only on a run that is still running.
+- Every retried job starts fresh, so secrets and OIDC tokens are resolved again.
+
+The API routes are `POST /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry`, `POST .../jobs/{key}/cancel` and `POST /api/v1/apps/{name}/pipeline-runs/{id}/rerun?failed=true`. All need the `deploy` ability. The run page offers the same actions per job.
+
+## Where jobs run
+
+A job with a `node` runs there. A job without one is placed by the same build placement order that app builds use: the order and the default node, with the control plane policy deciding whether the control plane may take the job. See [Build node routing](/build-node-routing). Personal builders are never used for pipeline jobs. A job that cannot be placed fails with the reason.
+
+The setting `pipelines.placement.shared_slots` (on by default) makes pipeline jobs count against the same build slots as app builds on each node. Off, pipeline jobs are counted separately per node. A change applies to the next job placement.
+
+The reason for the choice shows next to the node in the run view, and as a `node placement:` line at the top of the job's log, which the CLI shows with `pipelines logs`.
 
 ## Permissions
 
@@ -609,7 +641,7 @@ Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default
 - Copy-out and copy-in have so far only run against fakes and a loopback mTLS session, never against a real Docker daemon. Still to be checked on a real node: a multi-gigabyte archive, a symlink and hard links produced inside a real image, file ownership after restore (entries keep the numeric uid and gid they had), and a rootless Docker.
 - Workspace and artifact volumes are removed automatically on the local node; on remote nodes they are left for the volume cleanup.
 - `deploy`, `promote`, and `rollback` refuse services in a protected environment.
-- Re-running only the failed jobs of a run is not available. **Re-run** starts a new run from the beginning: approval decisions are per run, so resuming inside a finished run would reuse stale approvals.
+- **Re-run** on a run starts a new run from the beginning. To redo only failed jobs in the same run, use [Retry and cancel one job](#retry-and-cancel-one-job).
 - Sync reads the tracked branch only, and only over HTTPS (with the deploy token when one is set).
 
 ## Next steps
