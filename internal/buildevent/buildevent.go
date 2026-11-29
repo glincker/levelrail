@@ -33,6 +33,11 @@ type ProgressEvent struct {
 	CacheState string
 }
 
+// IsCacheHit reports a cached step, whether the driver set Cached or a hit CacheState.
+func (e ProgressEvent) IsCacheHit() bool {
+	return e.Cached || e.CacheState == CacheStateHit
+}
+
 // Cache states a driver may report on a ProgressEvent.
 const (
 	CacheStateUnknown = "unknown"

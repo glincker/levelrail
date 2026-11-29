@@ -331,7 +331,7 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 		}
 	}
 	if len(all) == 0 {
-		return Decision{Reason: "control plane: no build node is registered", Kind: FallbackNoBuildNodes, Arch: q.TargetArch}
+		return Decision{Reason: "control plane is the build host (no separate build node is registered)", Kind: FallbackNoBuildNodes, Arch: q.TargetArch}
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].ID < all[j].ID })
 

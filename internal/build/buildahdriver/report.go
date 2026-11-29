@@ -107,9 +107,11 @@ func (r *reporter) line(text, stream string) {
 	if strings.TrimSpace(text) == "" {
 		return
 	}
-	r.recent = append(r.recent, text)
-	if len(r.recent) > tailLines {
-		r.recent = r.recent[1:]
+	if !isBenignNoise(text) {
+		r.recent = append(r.recent, text)
+		if len(r.recent) > tailLines {
+			r.recent = r.recent[1:]
+		}
 	}
 	switch m := stepRe.FindStringSubmatch(text); {
 	case m != nil:
@@ -183,10 +185,24 @@ func (r *reporter) phase(stage string, run func(log func(string, string)) error)
 	return nil
 }
 
+// isBenignNoise matches the nested runtime's capability warning, repeated per step and never the cause.
+func isBenignNoise(text string) bool {
+	return strings.Contains(strings.ToLower(text), "raise ambient capability")
+}
+
+// tail joins the recent output with the failing step first, so a one-line summary leads with the cause.
 func (r *reporter) tail() string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return strings.Join(r.recent, "; ")
+	var first, rest []string
+	for _, l := range r.recent {
+		if strings.Contains(l, "error building at STEP") || strings.Contains(l, "exit status") {
+			first = append(first, l)
+		} else {
+			rest = append(rest, l)
+		}
+	}
+	return strings.Join(append(first, rest...), "; ")
 }
 
 func (r *reporter) stdout() io.Writer { return &lineWriter{emit: r.line, stream: "stdout"} }

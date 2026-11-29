@@ -19,6 +19,30 @@ import (
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
+func TestFinishKeepsDriverRefusalReasonInTheDeployLog(t *testing.T) {
+	rt, db := newTestRouterWithBuilder(t, newFakeBuilder("web:1", nil), nil)
+	rt.deployRecorder = deploylog.NewRecorder(nil, discardLogger())
+	ctx := context.Background()
+	svc := store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000}
+	if err := db.SaveDesiredService(ctx, svc); err != nil {
+		t.Fatalf("seed app: %v", err)
+	}
+	id, _, finish, _ := rt.beginBuildDeployAttempt(ctx, deploy.Request{ServiceName: "web", ImageRepo: "web", CommitSHA: "sha1"}, svc, store.DeployAttemptSourceManual, "")
+	_, live, unsubscribe, ok := rt.deployRecorder.Snapshot(id)
+	if !ok {
+		t.Fatal("attempt not active")
+	}
+	defer unsubscribe()
+	finish(errors.Join(build.ErrDriverUnsupported, errors.New("railpack builds")))
+	var got []string
+	for ev := range live {
+		got = append(got, ev.Line)
+	}
+	if len(got) != 1 || !strings.Contains(got[0], "railpack builds") {
+		t.Fatalf("stored log lines %v", got)
+	}
+}
+
 func TestHandleListDeployAttempts(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
