@@ -163,6 +163,8 @@ type Router struct {
 	dashPrewarm bool
 	siteDiag    siteDiagnosisCache
 
+	statusBuckets statusBucketCache
+
 	logger                 *slog.Logger
 	brand                  *brand.Brand
 	changelogEntries       []changelog.Entry // nil is valid: GET /api/v1/changelog answers an empty list, see WithChangelog

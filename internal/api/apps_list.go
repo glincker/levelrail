@@ -473,7 +473,7 @@ func (rt *Router) handleAppsSummary(w http.ResponseWriter, r *http.Request) {
 			visible = append(visible, s)
 		}
 	}
-	buckets, err := rt.appStatusBuckets(r.Context(), visible)
+	buckets, err := rt.cachedAppStatusBuckets(r.Context(), visible)
 	if err != nil {
 		rt.internalError(w, "api: apps summary: batch load conditions failed", err)
 		return

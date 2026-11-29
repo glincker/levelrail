@@ -14,9 +14,15 @@ const (
 	KeyGitAccessCacheTTL             = "git.access_cache_ttl_seconds"
 	KeyGitAccessNamesMax             = "git.access_names_max"
 	KeyExternalProbeConcurrency      = "databases.external_probe_concurrency"
+	KeyStatusBucketCacheSeconds      = "api.status_bucket_cache_seconds"
 )
 
 func init() {
+	registerLimit(Definition{
+		Key: KeyStatusBucketCacheSeconds, Category: CategoryObservability, Default: "5", Apply: ApplyLive,
+		Title:       "App status count cache",
+		Description: "Seconds the per-app status buckets behind the dashboard tiles and the failing filter are reused for callers who see the same apps. 0 turns the cache off. From 0 to 60.",
+	}, 0, 60)
 	registerLimit(Definition{
 		Key: KeyExternalProbeConcurrency, Category: CategorySecurity, Default: "2", Env: "APP_EXTERNAL_DB_PROBE_CONCURRENCY", Apply: ApplyLive,
 		Title:       "Database connection tests at once",
