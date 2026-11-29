@@ -167,6 +167,9 @@ func (rt *Router) previewHostFor(ctx context.Context, appName string, prNumber i
 	if h := rt.templatedPreviewHost(ctx, appName, prNumber, branch); h != "" {
 		return h
 	}
+	if h, ok := rt.previewDomainHost(ctx, appName, prNumber, branch); ok {
+		return h
+	}
 	if base := rt.appsBaseDomain(ctx); base != "" {
 		return appBaseHost(previewAppName(appName, prNumber), base)
 	}
@@ -190,6 +193,9 @@ func (rt *Router) previewDNS(ctx context.Context, previewName, host string) doma
 	}
 	policy := rt.effectiveAutomation(ctx, nil, nil)
 	base := rt.appsBaseDomain(ctx)
+	if pd := rt.previewDomainSetting(ctx); pd != "" && pd != base && oneLabelUnder(host, pd) {
+		return domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "covered by the wildcard record for the preview domain"}
+	}
 	oneLabelUnderBase := base != "" && strings.HasSuffix(host, "."+base) && strings.Count(host, ".") == strings.Count(base, ".")+1
 	if oneLabelUnderBase && policy.WildcardForBaseDomain {
 		return domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "covered by the wildcard record for the apps base domain"}

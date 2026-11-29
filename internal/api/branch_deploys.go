@@ -63,6 +63,9 @@ func branchSlug(appName, branch string) string {
 // branchDeployHost is the stable hostname for a branch: one label under the
 // apps base domain so its wildcard record covers it, else br-<slug>.<app>.<primary>.
 func (rt *Router) branchDeployHost(ctx context.Context, appName, slug string) string {
+	if h, ok := rt.branchDomainHost(ctx, appName, slug, branchdeploy.AppName(appName, slug)); ok {
+		return h
+	}
 	if base := rt.appsBaseDomain(ctx); base != "" {
 		return appBaseHost(branchdeploy.AppName(appName, slug), base)
 	}
