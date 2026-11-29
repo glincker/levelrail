@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/deploytrace"
+	"github.com/glincker/levelrail/internal/runview"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -26,6 +27,8 @@ type deployStagesResponse struct {
 	// Attempts do not record a driver yet, so it derives from the default one.
 	Driver       string                   `json:"driver"`
 	Capabilities build.DriverCapabilities `json:"capabilities"`
+	// View is the shared run view model, additive to the fields above.
+	View *runview.Run `json:"view,omitempty"`
 }
 
 // loadStageAttempt checks read access and that the attempt belongs to the app.
@@ -81,6 +84,8 @@ func (rt *Router) handleGetDeployStages(w http.ResponseWriter, r *http.Request) 
 	for _, s := range stages {
 		resp.StagesMS += s.DurationMS
 	}
+	view := runview.FromDeploy(*attempt, stages, "", "", time.Now())
+	resp.View = &view
 	writeJSON(w, http.StatusOK, resp)
 }
 
