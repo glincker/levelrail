@@ -1,13 +1,20 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { ArrowRightGlassIcon } from '@thesvg/ui-react'
+import {
+  ArrowRightGlassIcon,
+  ChevronDownGlassIcon,
+  ChevronUpGlassIcon,
+} from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { StatusPill } from '@/components/kit'
 import { TONE } from '@/components/kit/tone'
 import { RelativeTime } from '@/components/kit/RelativeTime'
 import { cn } from '@/lib/utils'
 import { formatDurationMs } from '../../lib/deployDuration'
 import { doneStages, isLive, runNode, statusTone } from '../../lib/hubView'
+import { HubJobActions } from './HubJobActions'
 import type { HubCacheState, HubNode, HubRun } from '../../queries/hub'
 
 const CACHE_TONE: Record<HubCacheState, string> = {
@@ -107,6 +114,8 @@ export function HubRunRow({
   nodes,
 }: Readonly<{ run: HubRun; nodes: ReadonlyMap<string, HubNode> }>) {
   const { t } = useTranslation('hub')
+  const [jobsOpen, setJobsOpen] = useState(false)
+  const jobCount = run.kind === 'pipeline' ? (run.stages ?? []).length : 0
   const placed = runNode(run)
   const nodeName = placed ? (nodes.get(placed.id)?.name ?? placed.id) : null
   const duration =
@@ -148,6 +157,26 @@ export function HubRunRow({
         {duration ? <span>{duration}</span> : null}
         {run.started_at ? <RelativeTime at={run.started_at} live /> : null}
       </span>
+      {jobCount > 0 ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={jobsOpen}
+          onClick={() => {
+            setJobsOpen((o) => !o)
+          }}
+        >
+          {t('jobs.toggle', { count: jobCount })}
+          {jobsOpen ? (
+            <ChevronUpGlassIcon size="1.2em" aria-hidden="true" />
+          ) : (
+            <ChevronDownGlassIcon size="1.2em" aria-hidden="true" />
+          )}
+          <span className="sr-only">{run.app}</span>
+        </Button>
+      ) : null}
+      {jobsOpen && jobCount > 0 ? <HubJobActions run={run} /> : null}
     </li>
   )
 }

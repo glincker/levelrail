@@ -15,8 +15,12 @@ export function resetAddonCache(): void {
 
 async function fetchList(): Promise<InstalledAddon[] | null> {
   const res = await fetch('/api/v1/addons')
-  // 404 means add-ons are switched off on this server.
-  if (!res.ok) return null
+  if (!res.ok) {
+    // 404 or 501 means add-ons are switched off on this server: stay settled for the session.
+    // Any other answer (signed out, server error) may change, so let the next call retry.
+    if (res.status !== 404 && res.status !== 501) listPromise = null
+    return null
+  }
   const body: unknown = await res.json()
   return Array.isArray(body) ? (body as InstalledAddon[]) : null
 }

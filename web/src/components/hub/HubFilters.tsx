@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
-import { HUB_KINDS, HUB_STATUSES } from '../../lib/hubView'
+import { HUB_KINDS } from '../../lib/hubView'
 import { EMPTY_HUB_FILTERS, type HubFilters } from '../../queries/hub'
 
 function Field({
@@ -47,8 +47,7 @@ export function HubFilterBar({
   onChange: (next: HubFilters) => void
 }>) {
   const { t } = useTranslation('hub')
-  const active =
-    filters.app !== '' || filters.status !== '' || filters.kind !== ''
+  const active = filters.app !== '' || filters.kind !== ''
   return (
     <form
       role="search"
@@ -65,18 +64,6 @@ export function HubFilterBar({
         options={apps.map((a) => ({ value: a, label: a }))}
         onChange={(app) => {
           onChange({ ...filters, app })
-        }}
-      />
-      <Field
-        label={t('filters.status')}
-        allLabel={t('filters.allStatuses')}
-        value={filters.status}
-        options={HUB_STATUSES.map((s) => ({
-          value: s,
-          label: t(`status.${s}`, { defaultValue: s }),
-        }))}
-        onChange={(status) => {
-          onChange({ ...filters, status })
         }}
       />
       <Field

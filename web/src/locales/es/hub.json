@@ -9,7 +9,8 @@
     "allStatuses": "Cualquiera",
     "kind": "Tipo",
     "allKinds": "Todos",
-    "clear": "Borrar filtros"
+    "clear": "Borrar filtros",
+    "statusGroup": "Filtrar por estado"
   },
   "status": {
     "running": "En curso",
@@ -59,6 +60,18 @@
   "empty": {
     "title": "Aún no se ha ejecutado nada",
     "description": "Los despliegues y las ejecuciones de pipelines aparecen aquí al iniciarse.",
-    "noMatch": "Ninguna ejecución coincide con estos filtros"
+    "noMatch": "Ninguna ejecución coincide con estos filtros",
+    "noMatchHint": "Prueba otro estado o borra los filtros."
+  },
+  "bucket": {
+    "running": "En curso",
+    "succeeded": "Listo",
+    "failed": "Fallido",
+    "cancelled": "Cancelado",
+    "other": "Otro"
+  },
+  "jobs": {
+    "toggle": "Trabajos ({{count}})",
+    "label": "Trabajos de {{app}}"
   }
 }

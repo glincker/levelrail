@@ -9,7 +9,8 @@
     "allStatuses": "全部",
     "kind": "类型",
     "allKinds": "全部",
-    "clear": "清除筛选"
+    "clear": "清除筛选",
+    "statusGroup": "按状态筛选"
   },
   "status": {
     "running": "运行中",
@@ -59,6 +60,18 @@
   "empty": {
     "title": "尚未运行任何内容",
     "description": "部署和流水线运行开始后会显示在这里。",
-    "noMatch": "没有符合这些筛选条件的运行"
+    "noMatch": "没有符合这些筛选条件的运行",
+    "noMatchHint": "试试其他状态，或清除筛选条件。"
+  },
+  "bucket": {
+    "running": "运行中",
+    "succeeded": "就绪",
+    "failed": "失败",
+    "cancelled": "已取消",
+    "other": "其他"
+  },
+  "jobs": {
+    "toggle": "作业 ({{count}})",
+    "label": "{{app}} 的作业"
   }
 }

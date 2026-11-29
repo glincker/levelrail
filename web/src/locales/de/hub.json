@@ -9,7 +9,8 @@
     "allStatuses": "Alle",
     "kind": "Art",
     "allKinds": "Alle",
-    "clear": "Filter löschen"
+    "clear": "Filter löschen",
+    "statusGroup": "Nach Status filtern"
   },
   "status": {
     "running": "Läuft",
@@ -59,6 +60,18 @@
   "empty": {
     "title": "Noch nichts gelaufen",
     "description": "Deploys und Pipeline-Läufe erscheinen hier, sobald sie starten.",
-    "noMatch": "Keine Läufe passen zu diesen Filtern"
+    "noMatch": "Keine Läufe passen zu diesen Filtern",
+    "noMatchHint": "Wähle einen anderen Status oder lösche die Filter."
+  },
+  "bucket": {
+    "running": "Läuft",
+    "succeeded": "Bereit",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Abgebrochen",
+    "other": "Sonstige"
+  },
+  "jobs": {
+    "toggle": "Jobs ({{count}})",
+    "label": "Jobs von {{app}}"
   }
 }

@@ -9,7 +9,8 @@
     "allStatuses": "Any",
     "kind": "Kind",
     "allKinds": "All",
-    "clear": "Clear filters"
+    "clear": "Clear filters",
+    "statusGroup": "Filter by status"
   },
   "status": {
     "running": "Running",
@@ -59,6 +60,18 @@
   "empty": {
     "title": "Nothing has run yet",
     "description": "Deploys and pipeline runs show up here as they start.",
-    "noMatch": "No runs match these filters"
+    "noMatch": "No runs match these filters",
+    "noMatchHint": "Try another status or clear the filters."
+  },
+  "bucket": {
+    "running": "Running",
+    "succeeded": "Ready",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "other": "Other"
+  },
+  "jobs": {
+    "toggle": "Jobs ({{count}})",
+    "label": "Jobs of {{app}}"
   }
 }
