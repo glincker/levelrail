@@ -26,7 +26,8 @@
     "failedTitle": "Es konnte kein Zertifikat abgerufen werden",
     "enableFailed": "HTTPS konnte nicht aktiviert werden.",
     "preflightTitle": "Die Ports 80 oder 443 sind möglicherweise geschlossen",
-    "preflightBody": "Dieser Server konnte sich unter seiner öffentlichen Adresse nicht selbst auf Port {{ports}} erreichen. Let's Encrypt muss Port 80 (und für Erneuerungen 443) aus dem Internet erreichen. Öffnen Sie sie in Ihrer Cloud-Firewall oder führen Sie den Firewall-Schritt in der Einrichtung aus. Diese Prüfung kann hinter manchen Routern falsch sein, warten Sie daher auf das Zertifikat, bevor Sie etwas ändern."
+    "preflightBody": "Dieser Server konnte sich unter seiner öffentlichen Adresse nicht selbst auf Port {{ports}} erreichen. Let's Encrypt muss Port 80 (und für Erneuerungen 443) aus dem Internet erreichen. Öffnen Sie sie in Ihrer Cloud-Firewall oder führen Sie den Firewall-Schritt in der Einrichtung aus. Diese Prüfung kann hinter manchen Routern falsch sein, warten Sie daher auf das Zertifikat, bevor Sie etwas ändern.",
+    "noHostnameKnownIp": "Die öffentliche IP-Adresse dieses Servers ist {{ip}}, aber es gibt noch keinen DNS-freien Hostnamen. Setze APP_PUBLIC_HOST auf diese IP und starte neu, oder nutze unten deine eigene Domain."
   },
   "hint": {
     "unreachable": "Let's Encrypt konnte diesen Server auf Port 80 nicht erreichen. Öffnen Sie die Ports 80 und 443 in Ihrer Firewall und in der Sicherheitsgruppe Ihres Cloud-Anbieters und versuchen Sie es dann erneut.",

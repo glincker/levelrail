@@ -1,4 +1,5 @@
 import { DelayedFallback } from '../components/ui/delayed-fallback'
+import { RootFallback } from '../components/ui/shell-skeleton'
 import * as React from 'react'
 import type { QueryClient } from '@tanstack/react-query'
 import {
@@ -145,6 +146,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ])
     return brand
   },
+  // Root loader pending must keep the shell silhouette, not the bare page spinner.
+  pendingComponent: RootFallback,
   component: RootLayout,
   notFoundComponent: RootNotFound,
 })

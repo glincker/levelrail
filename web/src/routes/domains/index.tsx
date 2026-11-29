@@ -131,6 +131,7 @@ function DomainsPage() {
               <HelpLink
                 path="/domains-and-ingress"
                 label={t('page.helpLabel')}
+                labelOnMobile
               />
             </>
           }

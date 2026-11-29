@@ -274,7 +274,7 @@ func (rt *Router) handleListDeployments(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: list deployments: visibility", err)
 		return
 	}
-	rows, next, err := ds.ListDeployments(r.Context(), f)
+	rows, next, err := rt.listDeploymentsOverlaid(r.Context(), ds, f)
 	if errors.Is(err, store.ErrInvalidDeploymentCursor) {
 		writeError(w, http.StatusBadRequest, "cursor is not valid")
 		return
@@ -344,7 +344,7 @@ func (rt *Router) handleDeploymentsSummary(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: deployments summary failed", err)
 		return
 	}
-	s := store.BuildDeploymentSummary(briefs, now, window)
+	s := store.BuildDeploymentSummary(rt.overlayBriefs(r.Context(), briefs), now, window)
 	writeJSON(w, http.StatusOK, deploymentSummaryResponse{
 		Window: windowLabel, Counts: s.Counts, InProgress: s.InProgress, NeedsAttention: s.NeedsAttention,
 		FailureRate24h: s.FailureRate24h,

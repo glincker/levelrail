@@ -13,7 +13,7 @@
   },
   "status": {
     "running": "Выполняется",
-    "succeeded": "Успешно",
+    "succeeded": "Готово",
     "failed": "Сбой",
     "cancelled": "Отменено",
     "canceled": "Отменено",

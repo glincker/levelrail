@@ -13,7 +13,7 @@
   },
   "status": {
     "running": "运行中",
-    "succeeded": "成功",
+    "succeeded": "就绪",
     "failed": "失败",
     "cancelled": "已取消",
     "canceled": "已取消",

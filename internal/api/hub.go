@@ -170,7 +170,7 @@ func (rt *Router) hubDeploys(ctx context.Context, f store.DeploymentFilter, stat
 	if !at.IsZero() {
 		f.Cursor = store.EncodeDeploymentCursor(at, id)
 	}
-	list, _, err := ds.ListDeployments(ctx, f)
+	list, _, err := rt.listDeploymentsOverlaid(ctx, ds, f)
 	if err != nil {
 		return nil, err
 	}

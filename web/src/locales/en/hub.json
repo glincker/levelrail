@@ -13,7 +13,7 @@
   },
   "status": {
     "running": "Running",
-    "succeeded": "Succeeded",
+    "succeeded": "Ready",
     "failed": "Failed",
     "cancelled": "Cancelled",
     "canceled": "Cancelled",

@@ -20,7 +20,7 @@ import {
   DEPLOY_ATTEMPT_STATUS_LABEL,
   DEPLOY_ATTEMPT_STATUS_TONE,
 } from '../lib/deployAttemptPresentation'
-import { commitSubject } from '../lib/deploymentPresentation'
+import { commitSubject, imageTag } from '../lib/deploymentPresentation'
 import { formatDeployDuration } from '../lib/deployDuration'
 import { imageTagOf } from './overview/imageTag'
 import { RelativeTime, StatusPill, type Tone } from './kit'
@@ -76,7 +76,7 @@ export function DeployHeader({
   const tag = imageTagOf(attempt.image)
   const title =
     (attempt.commit_message && commitSubject(attempt.commit_message)) ||
-    (SHA_RE.test(tag) ? tag.slice(0, 7) : tag)
+    (SHA_RE.test(tag) ? tag.slice(0, 7) : imageTag(attempt.image))
   const branchName = attempt.branch || branch
   const running = attempt.status === 'running' || attempt.status === 'queued'
 

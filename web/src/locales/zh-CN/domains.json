@@ -1599,16 +1599,19 @@
     "current": "下一步",
     "deploy": {
       "title": "部署应用",
-      "body": "域名指向应用,因此请先部署一个。"
+      "body": "域名指向应用,因此请先部署一个。",
+      "bodyDone": "应用已在运行。"
     },
     "domain": {
       "title": "添加你的域名",
       "body": "将你自己的网址指向该应用。",
-      "action": "添加域名"
+      "action": "添加域名",
+      "bodyDone": "域名已添加。"
     },
     "https": {
       "title": "开启 HTTPS",
-      "body": "开启 HTTPS 后会自动为你签发证书。"
+      "body": "开启 HTTPS 后会自动为你签发证书。",
+      "bodyDone": "HTTPS 已开启。"
     }
   },
   "tabs": {

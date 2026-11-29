@@ -13,7 +13,7 @@
   },
   "status": {
     "running": "実行中",
-    "succeeded": "成功",
+    "succeeded": "準備完了",
     "failed": "失敗",
     "cancelled": "キャンセル済み",
     "canceled": "キャンセル済み",

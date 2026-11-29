@@ -13,7 +13,7 @@
   },
   "status": {
     "running": "Läuft",
-    "succeeded": "Erfolgreich",
+    "succeeded": "Bereit",
     "failed": "Fehlgeschlagen",
     "cancelled": "Abgebrochen",
     "canceled": "Abgebrochen",
