@@ -47,4 +47,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$RELEASE_TAG" packs/* --clobber
+        run: gh release upload "$RELEASE_TAG" packs/*.pack.json packs/*.addon.yaml packs/*.pack.sha256 --clobber

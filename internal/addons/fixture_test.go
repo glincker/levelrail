@@ -1,6 +1,7 @@
 package addons
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"testing"
@@ -29,5 +30,38 @@ func TestParseManifestAcceptsScriptOutput(t *testing.T) {
 		if err := m.VerifyFile(f, data); err != nil {
 			t.Fatalf("%s: %v", f.Path, err)
 		}
+	}
+}
+
+// pack.json is the script's container output for the same sample, so this
+// proves DecodePack accepts what CI publishes and the files match the manifest.
+func TestDecodePackAcceptsScriptContainer(t *testing.T) {
+	dir := filepath.Join("testdata", "lang-de")
+	data, err := os.ReadFile(filepath.Join(dir, "pack.json")) //nolint:gosec // fixed testdata path
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkg, err := DecodePack(data)
+	if err != nil {
+		t.Fatalf("DecodePack: %v", err)
+	}
+	m, err := ParseManifest(pkg.ManifestRaw, DefaultLimits())
+	if err != nil {
+		t.Fatalf("ParseManifest: %v", err)
+	}
+	if len(m.Files) == 0 || len(pkg.Files) != len(m.Files) {
+		t.Fatalf("files mismatch: manifest %d, pack %d", len(m.Files), len(pkg.Files))
+	}
+	for _, f := range m.Files {
+		if err := m.VerifyFile(f, pkg.Files[f.Path]); err != nil {
+			t.Fatalf("%s: %v", f.Path, err)
+		}
+	}
+	again, err := EncodePack(pkg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(again, data) {
+		t.Fatal("EncodePack does not reproduce the script container bytes")
 	}
 }

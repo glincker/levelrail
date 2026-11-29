@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Builds one unsigned add-on language pack per non-English locale. Output is deterministic:
-// sorted entries, fixed mtime, no uid or gid, so a rerun gives byte-identical files.
+// Builds one unsigned add-on language pack container per non-English locale. Output is
+// deterministic (sorted keys), so a rerun gives byte-identical files.
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { gzipSync } from 'node:zlib'
 import {
   languageDirs,
   loadBaseline,
@@ -21,7 +20,6 @@ const MANIFEST = 'addon.yaml'
 const PUBLISHER = 'levelrail'
 const RTL = new Set(['ar', 'he', 'fa', 'ur'])
 const VERSION = /^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]{1,20})?$/
-const BLOCK = 512
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex')
 
@@ -32,42 +30,27 @@ export function directionFor(code) {
   return RTL.has(code.split('-')[0].toLowerCase()) ? 'rtl' : 'ltr'
 }
 
-function octal(value, width) {
-  return `${value.toString(8).padStart(width - 1, '0')}\0`
-}
+// Same caps the Go store enforces (hard limits in internal/addons/manifest.go).
+export const MAX_FILES = 2048
+export const MAX_FILE_BYTES = 8 << 20
+export const MAX_PACK_BYTES = 64 << 20
 
-function tarEntry(name, data) {
-  const head = Buffer.alloc(BLOCK)
-  head.write(name, 0, 'latin1')
-  head.write(octal(0o644, 8), 100, 'latin1')
-  head.write(octal(0, 8), 108, 'latin1')
-  head.write(octal(0, 8), 116, 'latin1')
-  head.write(octal(data.length, 12), 124, 'latin1')
-  head.write(octal(0, 12), 136, 'latin1')
-  head.write('        ', 148, 'latin1')
-  head.write('0', 156, 'latin1')
-  head.write('ustar\x0000', 257, 'latin1')
-  let sum = 0
-  for (const b of head) sum += b
-  head.write(`${sum.toString(8).padStart(6, '0')}\0 `, 148, 'latin1')
-  const pad = Buffer.alloc((BLOCK - (data.length % BLOCK)) % BLOCK)
-  return Buffer.concat([head, data, pad])
-}
-
-export function packTar(entries) {
-  const sorted = [...entries].sort((a, b) => (a.name < b.name ? -1 : 1))
-  return Buffer.concat([
-    ...sorted.map((e) => tarEntry(e.name, e.data)),
-    Buffer.alloc(BLOCK * 2),
-  ])
-}
-
-export function gzipStable(buf) {
-  const out = gzipSync(buf, { level: 9 })
-  // Bytes 4 to 9 are mtime, extra flags and OS: pin them so the host does not leak in.
-  out.fill(0, 4, 8)
-  out[8] = 2
-  out[9] = 3
+// The JSON container internal/addons DecodePack reads: base64 manifest plus base64 files,
+// keys sorted and no trailing newline, so a rerun is byte-identical.
+export function packContainer(manifestRaw, files) {
+  if (files.length > MAX_FILES) throw new Error('too many files in pack')
+  const sorted = [...files].sort((a, b) => (a.name < b.name ? -1 : 1))
+  const map = {}
+  for (const f of sorted) {
+    if (f.data.length > MAX_FILE_BYTES)
+      throw new Error(`${f.name} is over the file size cap`)
+    map[f.name] = f.data.toString('base64')
+  }
+  const out = Buffer.from(
+    JSON.stringify({ manifest: manifestRaw.toString('base64'), files: map }),
+    'utf8',
+  )
+  if (out.length > MAX_PACK_BYTES) throw new Error('pack is over the size cap')
   return out
 }
 
@@ -125,23 +108,21 @@ export function buildPack(code, opts) {
     })),
   })
   const manifestRaw = Buffer.from(manifest, 'utf8')
-  const tgz = gzipStable(
-    packTar([
-      { name: MANIFEST, data: manifestRaw },
-      ...files.map((f) => ({ name: f.path, data: f.data })),
-    ]),
+  const container = packContainer(
+    manifestRaw,
+    files.map((f) => ({ name: f.path, data: f.data })),
   )
-  return { id, base: `${id}-${version}`, manifestRaw, files, tgz }
+  return { id, base: `${id}-${version}`, manifestRaw, files, container }
 }
 
-// Writes tgz and manifest per locale; layout "dir" instead unpacks one folder per pack (test fixtures).
+// Writes pack container, manifest and pack sha256 per locale (the index source); layout "dir" instead unpacks one folder per pack (test fixtures).
 export function buildPacks(options) {
   const opts = {
     localesDir: LOCALES_DIR,
     baselineDir: BASELINE_DIR,
     only: [],
     locales: [],
-    layout: 'tgz',
+    layout: 'pack',
     ...options,
   }
   if (!VERSION.test(opts.version))
@@ -162,7 +143,14 @@ export function buildPacks(options) {
       writeFileSync(path.join(dir, MANIFEST), pack.manifestRaw)
       for (const f of pack.files) writeFileSync(path.join(dir, f.path), f.data)
     } else {
-      writeFileSync(path.join(opts.outDir, `${pack.base}.tgz`), pack.tgz)
+      writeFileSync(
+        path.join(opts.outDir, `${pack.base}.pack.json`),
+        pack.container,
+      )
+      writeFileSync(
+        path.join(opts.outDir, `${pack.base}.pack.sha256`),
+        `${sha256(pack.container)}  ${pack.base}.pack.json\n`,
+      )
       writeFileSync(
         path.join(opts.outDir, `${pack.base}.addon.yaml`),
         pack.manifestRaw,
@@ -189,7 +177,7 @@ function parseArgs(argv) {
   }
   if (!opts.version || !opts.outDir)
     throw new Error(
-      'usage: --version <x.y.z> --out <dir> [--locales a,b] [--only ns,ns] [--layout tgz|dir]',
+      'usage: --version <x.y.z> --out <dir> [--locales a,b] [--only ns,ns] [--layout pack|dir]',
     )
   return opts
 }

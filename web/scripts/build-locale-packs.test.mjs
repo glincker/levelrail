@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { gunzipSync } from 'node:zlib'
 import { afterAll, describe, expect, it } from 'vitest'
 import { buildPacks } from './build-locale-packs.mjs'
 
@@ -14,16 +13,14 @@ const tmp = () => {
 }
 afterAll(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })))
 
-function untar(buf) {
-  const out = {}
-  for (let off = 0; off + 512 <= buf.length;) {
-    const name = buf.toString('latin1', off, off + 100).replace(/\0.*$/s, '')
-    if (!name) break
-    const size = parseInt(buf.toString('latin1', off + 124, off + 135), 8)
-    out[name] = buf.subarray(off + 512, off + 512 + size)
-    off += 512 + Math.ceil(size / 512) * 512
+function decode(buf) {
+  const doc = JSON.parse(buf.toString('utf8'))
+  return {
+    manifest: Buffer.from(doc.manifest, 'base64'),
+    files: Object.fromEntries(
+      Object.entries(doc.files).map(([k, v]) => [k, Buffer.from(v, 'base64')]),
+    ),
   }
-  return out
 }
 
 const read = (dir) =>
@@ -42,10 +39,15 @@ describe('build-locale-packs', () => {
 
   it('manifest hashes and sizes match the packed bytes', () => {
     for (const b of built) {
-      const tgz = readFileSync(path.join(a, `${b.base}.tgz`))
-      const files = untar(gunzipSync(tgz))
+      const raw = readFileSync(path.join(a, `${b.base}.pack.json`))
+      const { manifest: packed, files } = decode(raw)
       const manifest = readFileSync(path.join(a, `${b.base}.addon.yaml`))
-      expect(files['addon.yaml'].equals(manifest)).toBe(true)
+      expect(packed.equals(manifest)).toBe(true)
+      expect(Object.keys(files).length).toBe(b.files)
+      const sum = readFileSync(path.join(a, `${b.base}.pack.sha256`), 'utf8')
+      expect(sum.split(' ')[0]).toBe(
+        createHash('sha256').update(raw).digest('hex'),
+      )
       const rows = [
         ...manifest
           .toString()
