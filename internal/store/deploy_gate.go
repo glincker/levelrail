@@ -274,7 +274,7 @@ func (db *DB) FailDeployAttemptWithReason(ctx context.Context, id, reason, messa
 	reason, message = secretmask.Mask(reason), secretmask.Mask(message)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, rollout_state = ?, reason = ?, error = ?, finished_at = COALESCE(finished_at, ?)
-		WHERE id = ? AND status = ?
+		WHERE id = ? AND (status = ? OR `+inspectFailedSQL+`)
 	`, DeployAttemptStatusFailed, RolloutStateFailed, reason, message, time.Now().UTC().Format(time.RFC3339Nano),
 		id, DeployAttemptStatusSucceeded)
 	if err != nil {
