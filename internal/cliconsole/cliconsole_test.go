@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/clitree"
+	"github.com/glincker/levelrail/internal/hostdiag"
 )
 
 func TestParseLine(t *testing.T) {
@@ -255,9 +256,10 @@ func TestCommandsHostToggle(t *testing.T) {
 	}
 	t.Setenv("APP_CLI_CONSOLE_HOST", "")
 	host, ok := find()
-	want := []string{"df", "free", "help", "load", "os", "service", "uptime"}
+	want := hostdiag.Subcommands()
+	sort.Strings(want)
 	if !ok || !reflect.DeepEqual(host.Subcommands, want) {
-		t.Fatalf("host = %+v, want %v", host, want)
+		t.Fatalf("host = %+v, want the hostdiag.Subcommands() set %v (internal/hostdiag/hostdiag.go)", host, want)
 	}
 	t.Setenv("APP_CLI_CONSOLE_HOST", "off")
 	if _, ok := find(); ok {

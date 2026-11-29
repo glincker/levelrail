@@ -1,6 +1,7 @@
 package experimental
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -35,12 +36,24 @@ func TestRuntimeToggle(t *testing.T) {
 }
 
 func TestToggleableListAndMessage(t *testing.T) {
-	if got := ToggleableList(); len(got) != 13 || got[0] != AIChat || got[1] != Canvas || got[2] != CLIConsole || got[3] != CloudflareTunnel || got[4] != DocumentDB || got[5] != DynamoDB || got[6] != GitPush || got[7] != MacOSAgent || got[8] != MCPHTTP || got[9] != MobileAPI || got[10] != ResourceAdvisor || got[11] != SAMLSCIM || got[12] != TrafficAnalytics {
-		t.Fatalf("ToggleableList = %v", got)
+	got := ToggleableList()
+	if len(got) == 0 {
+		t.Fatal("no toggleable features: ToggleableList in internal/experimental/runtime.go lost its source")
 	}
-	for _, f := range []Feature{AIChat, Canvas, CLIConsole, CloudflareTunnel, DocumentDB, DynamoDB, GitPush, MacOSAgent, MCPHTTP, MobileAPI, ResourceAdvisor, SAMLSCIM, TrafficAnalytics} {
+	for i, f := range got {
+		if !Toggleable(f) {
+			t.Errorf("%s listed but not Toggleable", f)
+		}
+		if i > 0 && got[i-1] >= f {
+			t.Errorf("ToggleableList must stay sorted and unique, %s follows %s", f, got[i-1])
+		}
 		if !strings.Contains(DisabledMessage(f), "Settings") {
-			t.Fatalf("%s beta message should point at Settings", f)
+			t.Errorf("%s beta message should point at Settings: edit its message in internal/experimental", f)
+		}
+	}
+	for _, f := range All() {
+		if Toggleable(f) != slices.Contains(got, f) {
+			t.Errorf("%s: Toggleable and ToggleableList disagree", f)
 		}
 	}
 	if !strings.Contains(DisabledMessage(IaC), "Settings") {

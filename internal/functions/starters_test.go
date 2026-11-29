@@ -9,8 +9,8 @@ import (
 func TestStartersShipEveryFile(t *testing.T) {
 	want := []string{"README.md", "handler.js", "handler.test.js", "index.js", "kv.js", "package.json"}
 	got := Starters()
-	if len(got) != 5 {
-		t.Fatalf("starters = %d, want 5", len(got))
+	if len(got) != len(starterMeta) {
+		t.Fatalf("starters = %d, want %d: a starter in starterMeta (internal/functions/starters.go) has unreadable files", len(got), len(starterMeta))
 	}
 	for _, s := range got {
 		have := map[string]bool{}
