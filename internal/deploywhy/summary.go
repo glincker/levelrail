@@ -19,6 +19,22 @@ type Change struct {
 	To   string `json:"to"`
 }
 
+// EnvBy says who last changed an env key between the last good deploy and this one. Key names only.
+type EnvBy struct {
+	Key    string `json:"key"`
+	Action string `json:"action"`
+	Actor  string `json:"actor"`
+	Source string `json:"source,omitempty"`
+	At     string `json:"at"`
+}
+
+// EnvHint is one env contract rule the app's current env breaks. Key and reason only, never a value.
+type EnvHint struct {
+	Key    string `json:"key"`
+	Kind   string `json:"kind"`
+	Reason string `json:"reason"`
+}
+
 // Changes is what differs from the last good deploy. Env holds key names only, never values.
 type Changes struct {
 	Image      *Change  `json:"image,omitempty"`
@@ -26,6 +42,7 @@ type Changes struct {
 	EnvAdded   []string `json:"env_added,omitempty"`
 	EnvRemoved []string `json:"env_removed,omitempty"`
 	EnvChanged []string `json:"env_changed,omitempty"`
+	EnvBy      []EnvBy  `json:"env_by,omitempty"`
 }
 
 // Empty reports whether nothing differs.
@@ -92,13 +109,21 @@ func Summarize(r Report) []string {
 		}
 		tail = strings.Join(parts, " | ")
 	}
-	return []string{
+	out := []string{
 		"Cause: " + cause,
 		"Fix: " + fix,
 		"Signals: " + strings.Join(signals, "; "),
 		"Last lines: " + tail,
 		"Changed: " + describeChanges(r.Changes, r.BaselineID),
 	}
+	if len(r.EnvHints) > 0 {
+		hints := make([]string, 0, len(r.EnvHints))
+		for _, h := range r.EnvHints {
+			hints = append(hints, fmt.Sprintf("%s %s (%s)", h.Key, h.Kind, h.Reason))
+		}
+		out = append(out, "Env contract: "+strings.Join(hints, "; "))
+	}
+	return out
 }
 
 func describeChanges(c Changes, baseline string) string {
@@ -124,6 +149,13 @@ func describeChanges(c Changes, baseline string) string {
 			sort.Strings(k)
 			parts = append(parts, g.label+" "+strings.Join(k, ","))
 		}
+	}
+	if len(c.EnvBy) > 0 {
+		by := make([]string, 0, len(c.EnvBy))
+		for _, e := range c.EnvBy {
+			by = append(by, fmt.Sprintf("%s %s by %s", e.Key, e.Action, e.Actor))
+		}
+		parts = append(parts, "who "+strings.Join(by, ", "))
 	}
 	return strings.Join(parts, "; ") + " since " + baseline
 }

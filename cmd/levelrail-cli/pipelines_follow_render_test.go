@@ -39,3 +39,23 @@ func TestFollowRendererJSONKeepsLinesPlainAndWrapsTyped(t *testing.T) {
 		t.Fatalf("got %q", lines)
 	}
 }
+
+func TestFollowRendererStageJobLine(t *testing.T) {
+	var out bytes.Buffer
+	r := newFollowRenderer(&out, false)
+	events := []apiclient.PipelineStreamEvent{
+		{Name: "stage", Stage: &apiclient.PipelineStageEvent{StageName: "test", Job: "unit", Status: "pending"}},
+		{Name: "stage", Stage: &apiclient.PipelineStageEvent{StageName: "test", Job: "unit", Status: "pending"}},
+		{Name: "stage", Stage: &apiclient.PipelineStageEvent{StageName: "test", Job: "unit", Status: "failed", DurationMS: 1500, Node: "n1", NodeWhy: "warm"}},
+		{Name: "stage", Stage: &apiclient.PipelineStageEvent{Job: "lint", Status: "running"}},
+	}
+	for _, ev := range events {
+		if err := r.handle(ev); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := "== test/unit: pending\n== test/unit: failed in 1.5s on n1 (warm)\n== lint: running\n"
+	if out.String() != want {
+		t.Fatalf("got:\n%s\nwant:\n%s", out.String(), want)
+	}
+}

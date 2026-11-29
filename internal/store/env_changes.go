@@ -80,3 +80,28 @@ func (db *DB) ListEnvChanges(ctx context.Context, appName string, limit, offset 
 	}
 	return out, nil
 }
+
+// ListEnvChangesSince returns changes of every app made at or after since, newest first, capped at limit.
+func (db *DB) ListEnvChangesSince(ctx context.Context, since time.Time, limit int) ([]EnvChange, error) {
+	rows, err := db.QueryContext(ctx,
+		`SELECT id, app_name, at, actor, key, action, source FROM env_changes WHERE at >= ? ORDER BY id DESC LIMIT ?`,
+		since.UTC().Format(time.RFC3339Nano), limit)
+	if err != nil {
+		return nil, fmt.Errorf("store: list recent env changes: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []EnvChange
+	for rows.Next() {
+		var c EnvChange
+		var at string
+		if err := rows.Scan(&c.ID, &c.AppName, &at, &c.Actor, &c.Key, &c.Action, &c.Source); err != nil {
+			return nil, fmt.Errorf("store: scan env change: %w", err)
+		}
+		c.At, _ = time.Parse(time.RFC3339Nano, at)
+		out = append(out, c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate env changes: %w", err)
+	}
+	return out, nil
+}

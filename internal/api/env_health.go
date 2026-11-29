@@ -43,6 +43,7 @@ const (
 type envChangeStore interface {
 	RecordEnvChanges(ctx context.Context, appName, actor, source string, changes []store.EnvChange) error
 	ListEnvChanges(ctx context.Context, appName string, limit, offset int) ([]store.EnvChange, error)
+	ListEnvChangesSince(ctx context.Context, since time.Time, limit int) ([]store.EnvChange, error)
 }
 
 type envFixResource struct {

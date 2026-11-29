@@ -704,6 +704,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_DNS_QUERY_LOG_ENABLED` | [`dns.query_log_enabled`](/runtime-settings#observability) | `false` |
 | `LEVELRAIL_DNS_QUERY_LOG_PRIVACY` | [`dns.query_log_privacy`](/runtime-settings#observability) | `names_only` |
 | `LEVELRAIL_DNS_QUERY_LOG_SIZE` | [`dns.query_log_size`](/runtime-settings#observability) | `1000` |
+| `APP_ENV_CHANGE_FEED_HOURS` | [`env.change_feed.hours`](/runtime-settings#observability) | `24` |
 | `APP_ERROR_DEDUP_HOURS` | [`errors.dedup_hours`](/runtime-settings#observability) | `168` |
 | `APP_ERROR_DEDUP_MAX` | [`errors.dedup_max`](/runtime-settings#observability) | `50000` |
 | `APP_CHANGES_STREAM_BUFFER` | [`events.changes_buffer`](/runtime-settings#observability) | `64` |

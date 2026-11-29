@@ -13,6 +13,20 @@ export interface DeployWhyHealth {
   error?: string
 }
 
+export interface DeployWhyEnvBy {
+  key: string
+  action: 'added' | 'changed' | 'removed'
+  actor: string
+  source?: string
+  at: string
+}
+
+export interface DeployWhyEnvHint {
+  key: string
+  kind: string
+  reason: string
+}
+
 export interface DeployWhy {
   deploy_id: string
   verdict: string
@@ -22,4 +36,6 @@ export interface DeployWhy {
   baseline_deploy_id?: string
   new_template_count: number
   new_templates: DeployWhyTemplate[]
+  changes?: { env_by?: DeployWhyEnvBy[] }
+  env_hints?: DeployWhyEnvHint[]
 }

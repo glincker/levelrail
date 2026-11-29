@@ -18,6 +18,7 @@ var recommendationKinds = map[string]bool{
 	KindDBEOL:             true,
 	KindDockerGuard:       true,
 	KindSecretRotationDue: true,
+	KindEnvChanged:        true,
 	"update":              true,
 	"node_agent":          true,
 }

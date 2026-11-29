@@ -116,6 +116,7 @@ const (
 	KindDeployInterrupted       = "deploy_interrupted"
 	KindDeployRefused           = "deploy_refused"
 	KindBuildQueuePaused        = "build_queue_paused"
+	KindEnvChanged              = "env_changed"
 )
 
 func deviceLoginItems(devices []apiclient.DevicePendingLogin, now time.Time) []Item {

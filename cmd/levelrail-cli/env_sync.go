@@ -34,6 +34,8 @@ func runEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return runEnvPush(prog, args[1:], stdout, stderr, lookupEnv)
 	case "check":
 		return runEnvCheck(prog, args[1:], stdout, stderr, lookupEnv)
+	case "lint":
+		return runEnvLint(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown env subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, envUsage(prog))
@@ -50,6 +52,7 @@ func envUsage(prog string) string {
   %[1]s env pull <app> [--file .env] [--masked] [flags]                 write an app's env vars to a local .env file
   %[1]s env push <app> [--file .env] [--dry-run] [--keep-existing] [flags]   merge a local .env file into an app's env vars
   %[1]s env check <app> [--file F] [--schema F] [--compose F] [--format text|json|github]   fail when the app lacks keys the repo needs
+  %[1]s env lint <file>... [--format text|json|github]   check dotenv files offline for bad keys, duplicates and credential-looking values
 
 Pull asks for your password (and authenticator code) once so secret values
 are written too, and creates the file with owner-only permissions. Use
