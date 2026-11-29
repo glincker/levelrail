@@ -383,12 +383,17 @@ type (
 	nodeCapacityForecastResource = apiclient.NodeCapacityForecastResource
 )
 
+// printEnvContractWarning goes to stderr so a script reading stdout is unaffected.
+func printEnvContractWarning(keys string) {
+	_, _ = fmt.Fprintf(os.Stderr, "warning: env contract not met (%s); run 'apps env contract check' for details\n", keys)
+}
+
 // NewClient identifies requests as this CLI so the audit log can tell CLI actions apart.
 func NewClient(baseURL, token string, extra ...apiclient.Option) *Client {
 	if strings.TrimRight(baseURL, "/") == defaultAPIURL {
 		defaultURLProbe.Do(func() { hintIfNotLevelrail(baseURL, http.DefaultTransport, os.Stderr) })
 	}
-	base := []apiclient.Option{apiclient.WithUserAgent("levelrail-cli/" + version.Version), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout)}
+	base := []apiclient.Option{apiclient.WithUserAgent("levelrail-cli/" + version.Version), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning)}
 	if dryRunRequested {
 		base = append(base, apiclient.WithDryRun())
 	}

@@ -198,6 +198,13 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		}
 		note = strings.TrimSpace(note + " " + policyNote)
 	}
+	if rollbackTo == "" && !req.Rollback && req.contractDone == nil {
+		done, cok := rt.envContractDeployGuard(w, r, &existing, true)
+		if !cok {
+			return
+		}
+		req.contractDone = done
+	}
 	if rollbackTo == "" && req.Rollback {
 		rollbackTo = req.Image
 	}

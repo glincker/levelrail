@@ -36,6 +36,8 @@ type envContractResponse struct {
 
 type putEnvContractRequest struct {
 	Rules []envContractRuleResource `json:"rules"`
+	// Mode is accepted only when it echoes the global setting; the mode is not per app.
+	Mode string `json:"mode,omitempty"`
 }
 
 type envContractViolationResource struct {
@@ -107,6 +109,10 @@ func (rt *Router) handlePutEnvContract(w http.ResponseWriter, r *http.Request) {
 	}
 	var req putEnvContractRequest
 	if !decodeReq(w, r, &req) {
+		return
+	}
+	if req.Mode != "" && req.Mode != rt.envContractMode(r.Context()) {
+		writeError(w, http.StatusBadRequest, "the env contract mode is not per app: change the runtime setting env.contract.mode")
 		return
 	}
 	if len(req.Rules) > maxEnvContractRules {

@@ -54,17 +54,9 @@ func (rt *Router) envContractCheck(ctx context.Context, current, target *store.D
 	if mode != envcontract.ModeWarn && mode != envcontract.ModeBlock {
 		return mode, nil, nil
 	}
-	st, ok := rt.envContractStore()
-	if !ok {
-		return mode, nil, nil
-	}
-	stored, err := st.ListEnvContract(ctx, current.Name)
-	if err != nil || len(stored) == 0 {
+	rules, err := rt.envContractRules(ctx, current.Name)
+	if err != nil || len(rules) == 0 {
 		return mode, nil, err
-	}
-	rules := make([]envcontract.Rule, 0, len(stored))
-	for _, s := range stored {
-		rules = append(rules, envcontract.Rule{Key: s.Key, Required: s.Required, Format: s.Format, Secret: s.Secret})
 	}
 	before, err := rt.envContractEnv(ctx, current)
 	if err != nil {
@@ -75,6 +67,47 @@ func (rt *Router) envContractCheck(ctx context.Context, current, target *store.D
 		return mode, nil, err
 	}
 	return mode, removedRequired(envcontract.Evaluate(rules, before), envcontract.Evaluate(rules, after)), nil
+}
+
+func (rt *Router) envContractRules(ctx context.Context, app string) ([]envcontract.Rule, error) {
+	st, ok := rt.envContractStore()
+	if !ok {
+		return nil, nil
+	}
+	stored, err := st.ListEnvContract(ctx, app)
+	if err != nil || len(stored) == 0 {
+		return nil, err
+	}
+	rules := make([]envcontract.Rule, 0, len(stored))
+	for _, s := range stored {
+		rules = append(rules, envcontract.Rule{Key: s.Key, Required: s.Required, Format: s.Format, Secret: s.Secret})
+	}
+	return rules, nil
+}
+
+// envContractNow evaluates every rule against the env as stored, for a deploy that changes
+// no env: unlike envContractCheck it also reports keys that were already broken.
+func (rt *Router) envContractNow(ctx context.Context, svc *store.DesiredService) (string, []envcontract.Violation, error) {
+	mode := rt.envContractMode(ctx)
+	if mode != envcontract.ModeWarn && mode != envcontract.ModeBlock {
+		return mode, nil, nil
+	}
+	rules, err := rt.envContractRules(ctx, svc.Name)
+	if err != nil || len(rules) == 0 {
+		return mode, nil, err
+	}
+	env, err := rt.envContractEnv(ctx, svc)
+	if err != nil {
+		return mode, nil, err
+	}
+	return mode, envcontract.Evaluate(rules, env), nil
+}
+
+// envContractDeployGuard is the pre-deploy gate for operator deploys. Automatic rollbacks and
+// reconciler redeploys never call it. record is false when the build pipeline records the warn itself.
+func (rt *Router) envContractDeployGuard(w http.ResponseWriter, r *http.Request, svc *store.DesiredService, record bool) (func(), bool) {
+	mode, v, err := rt.envContractNow(r.Context(), svc)
+	return rt.envContractRespond(w, r, false, record, svc.Name, mode, v, err)
 }
 
 // envContractSkipReason is the no-response variant: a non-empty reason means block mode refuses
@@ -138,9 +171,13 @@ func (rt *Router) envContractDryRunGuard(w http.ResponseWriter, r *http.Request,
 
 func (rt *Router) envContractGuard(w http.ResponseWriter, r *http.Request, report bool, current, target *store.DesiredService, pending []string) (func(), bool) {
 	mode, v, err := rt.envContractCheck(r.Context(), current, target, pending)
+	return rt.envContractRespond(w, r, report, true, current.Name, mode, v, err)
+}
+
+func (rt *Router) envContractRespond(w http.ResponseWriter, r *http.Request, report, record bool, name, mode string, v []envcontract.Violation, err error) (func(), bool) {
 	if err != nil {
 		if mode == envcontract.ModeBlock {
-			rt.internalError(w, "api: env contract write check failed", err, slog.String("name", current.Name))
+			rt.internalError(w, "api: env contract write check failed", err, slog.String("name", name))
 			return nil, false
 		}
 		return noEnvContractWarning, true
@@ -168,9 +205,10 @@ func (rt *Router) envContractGuard(w http.ResponseWriter, r *http.Request, repor
 	if report {
 		return noEnvContractWarning, true
 	}
-	name := current.Name
 	return func() {
-		rt.recordEnvContractWarn(r.Context(), name, rt.eventActor(r), v)
+		if record {
+			rt.recordEnvContractWarn(r.Context(), name, rt.eventActor(r), v)
+		}
 		if canRead {
 			w.Header().Set(envContractWarningHeader, strings.Join(keys, ","))
 		} else {

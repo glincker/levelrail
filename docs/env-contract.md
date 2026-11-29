@@ -23,7 +23,7 @@ An env contract lists the keys an app must have, and optionally the shape of eac
 
 ## Where the contract is checked
 
-The contract is checked before deploy, for deploys started from the dashboard, CLI or API and for git push deploys. Nothing else triggers the gate. Saving env values, applying an env file, restoring an env revision or rolling back does not run it, so a change can be saved that the next deploy then reports. Run `apps env contract check` or `env check` at any time to see the current result.
+The contract is checked before deploy, for image deploys, builds and redeploys started from the dashboard, CLI or API, and again inside the build pipeline for git push deploys. In `block` mode the request answers 409 `env_contract_blocked`; in `warn` mode it goes on, records an app event and sets an `Env-Contract-Warning` header, which the CLI prints. Automatic rollbacks and reconciler redeploys are never blocked. Env writes are guarded the same way when they remove or empty a required key. The mode is one global setting, not per app. Run `apps env contract check` or `env check` at any time to see the current result.
 
 ## Warn or block
 
