@@ -21,11 +21,15 @@ An env contract lists the keys an app must have, and optionally the shape of eac
 | `malformed` | The value does not match its format. |
 | `not_secret_but_sensitive` | The rule says secret, but the key is plain env. |
 
+## Where the contract is checked
+
+The contract is checked before deploy, for deploys started from the dashboard, CLI or API and for git push deploys. Nothing else triggers the gate. Saving env values, applying an env file, restoring an env revision or rolling back does not run it, so a change can be saved that the next deploy then reports. Run `apps env contract check` or `env check` at any time to see the current result.
+
 ## Warn or block
 
 The setting `env.contract.mode` decides what a deploy does. The default is `warn`.
 
-- `off`: the contract is not checked at deploy.
+- `off`: the contract is not checked before deploy.
 - `warn`: the violation is recorded as an app event and the deploy goes on.
 - `block`: the deploy fails before any container changes, and the message lists the key names and reasons.
 
@@ -33,7 +37,7 @@ Change it in Settings, or with the CLI settings commands. It applies at once.
 
 If the contract cannot be read during a deploy, `block` mode stops the deploy with a message to try again, and `warn` mode lets it go on. A secret rule counts as met only when a value is stored for that key.
 
-Editing the contract needs the `write:sensitive` ability. A token without `read:sensitive` can still run a check, but it only gets `missing` and `empty` results, and key names only for keys it listed in the request.
+Editing the contract needs the `write:sensitive` ability. A caller without `read:sensitive` can still run a check, but it only gets `missing` and `empty` results. Other kinds are left out, and key names are returned only for keys the caller listed in the request.
 
 ## Use it
 
@@ -60,6 +64,16 @@ levelrail-cli env check web --file .env.example --compose docker-compose.yml --f
 - `--format github` prints one error annotation per problem, naming the file that declared the key.
 
 The repository ships a composite action, `actions/env-check`, that installs the CLI and runs this check.
+
+## Check a file offline
+
+`env lint` checks dotenv style files on your machine and sends nothing anywhere. It reports key names, duplicate keys, values the server would refuse, and values that look like credentials, by key and line and never by value.
+
+```bash
+levelrail-cli env lint .env.example --format github
+```
+
+Exit 0 means clean, 1 means a finding was reported, 2 means a file could not be read. The formats are `text`, `json` and `github`.
 
 ## Seeded from templates and compose files
 
