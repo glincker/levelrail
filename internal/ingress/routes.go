@@ -906,13 +906,27 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 }
 
 func safeMatcherHosts(hosts []string) []string {
-	out := make([]string, 0, len(hosts))
-	for _, h := range hosts {
-		if h != "" && !strings.ContainsFunc(h, func(r rune) bool {
-			return unicode.IsSpace(r) || unicode.IsControl(r) || strings.ContainsRune("{}/\\", r)
-		}) {
-			out = append(out, h)
+	// Every host is normally valid, so return the input and skip a per-route copy.
+	var out []string
+	for i, h := range hosts {
+		if hostMatcherSafe(h) {
+			if out != nil {
+				out = append(out, h)
+			}
+			continue
+		}
+		if out == nil {
+			out = append(make([]string, 0, len(hosts)), hosts[:i]...)
 		}
 	}
+	if out == nil {
+		return hosts
+	}
 	return out
+}
+
+func hostMatcherSafe(h string) bool {
+	return h != "" && !strings.ContainsFunc(h, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r) || strings.ContainsRune("{}/\\", r)
+	})
 }
