@@ -140,6 +140,7 @@ import (
 	"github.com/glincker/levelrail/internal/heartbeat"
 	"github.com/glincker/levelrail/internal/imagelife"
 	"github.com/glincker/levelrail/internal/importplan"
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/reconcile/application"
@@ -827,6 +828,7 @@ type Router struct {
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default
 	pipelineEvents               PipelineEvents                                             // nil is valid: git events start no pipelines
 	forgeDeployments             ForgeDeploymentStore                                       // nil is valid: app deploys are not reported to git forges
+	pipelineStepCache            pipeline.StepCache                                         // nil is valid: step cache routes return 501
 	pipelineSync                 *pipelineSyncWiring                                        // nil is valid: pushes do not sync pipeline files and the sync routes return 501
 	oidcJWKS                     OIDCJWKSProvider                                           // nil is valid: GET /.well-known/jwks.json returns 404, no pipeline job can mint an oidc token either (internal/pipeline.Config.OIDCIssuer is left unset by cmd wiring in that case)
 	oidcJWKSLimiter              *apiRateLimiter                                            // per-IP budget for the unauthenticated JWKS endpoint, set alongside oidcJWKS

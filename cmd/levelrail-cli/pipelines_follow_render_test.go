@@ -16,9 +16,7 @@ func TestFollowRendererPrintsJobLinesOnce(t *testing.T) {
 		{Line: &apiclient.PipelineLogLine{ID: 1, Job: "build", Line: "compiling"}},
 		{Name: "stage", Stage: &apiclient.PipelineStageEvent{Job: "build", Status: "running", Node: "local"}},
 		{Name: "stage", Stage: &apiclient.PipelineStageEvent{Job: "build", Status: "succeeded", DurationMS: 2400, Node: "local"}},
-		{Name: "cache", Cache: &apiclient.PipelineCacheEvent{Job: "build", Cache: struct {
-			State string `json:"state"`
-		}{State: "hit"}}},
+		{Name: "cache", Cache: &apiclient.PipelineCacheEvent{Job: "build", Cache: apiclient.PipelineCacheInfo{State: "hit"}}},
 	}
 	for _, ev := range events {
 		if err := r.handle(ev); err != nil {

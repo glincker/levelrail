@@ -200,6 +200,11 @@ func stepIssues(root *yaml.Node, jp string, job *Job) []Issue {
 		if msg := checkWith(s, kind); msg != "" {
 			add(sp+".with", msg)
 		}
+		if s.Cache != nil {
+			for _, m := range stepCacheIssues(s, kind) {
+				add(sp+".cache", m)
+			}
+		}
 	}
 	if needsContainer && job.Image == "" {
 		add(jp+".image", "image is required when a job has steps that run in a container")
@@ -312,4 +317,22 @@ func artifactIssues(root *yaml.Node, jp string, job *Job) []Issue {
 		}
 	}
 	return issues
+}
+
+// stepCacheIssues checks a step's cache block; paths are workspace-relative literals.
+func stepCacheIssues(s Step, kind string) []string {
+	var out []string
+	if kind != KindRun && kind != KindTest {
+		out = append(out, "cache is only available on run and test steps")
+	}
+	if len(s.Cache.Paths) == 0 {
+		out = append(out, "cache.paths must list at least one workspace path")
+	}
+	if _, err := cleanArtifactPaths(s.Cache.Paths); err != nil {
+		out = append(out, strings.Replace(err.Error(), "artifact path", "cache path", 1))
+	}
+	if _, err := cleanArtifactPaths(s.Cache.Files); err != nil {
+		out = append(out, strings.Replace(err.Error(), "artifact path", "cache file", 1))
+	}
+	return out
 }

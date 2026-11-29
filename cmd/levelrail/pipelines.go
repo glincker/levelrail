@@ -92,8 +92,16 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	}
 	artifacts := newPipelineArtifactStore(logger)
 	cfg.Artifacts = artifacts
+	var stepCache *pipeline.DiskStepCache
+	if stepCache = newPipelineStepCache(logger); stepCache != nil {
+		cfg.StepCache = stepCache
+		cfg.StepCacheLimits = pipelineStepCacheLimits(runtimesettings.New(db, nil))
+	}
 	engine := pipeline.New(cfg)
 	apiRouter.SetPipelines(db, engine)
+	if stepCache != nil {
+		apiRouter.SetPipelineStepCache(stepCache)
+	}
 	if artifacts != nil {
 		apiRouter.SetPipelineArtifactFiles(artifacts)
 	}

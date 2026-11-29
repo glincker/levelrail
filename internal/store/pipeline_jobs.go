@@ -21,12 +21,14 @@ type PipelineJob struct {
 	MatrixJSON  string
 	NodeID      string
 	OutputsJSON string
-	Status      string
-	Reason      string
-	Attempt     int
-	StartedAt   *time.Time
-	FinishedAt  *time.Time
-	Steps       []PipelineStep
+	// CacheJSON is the step cache outcome of the job, empty when it used none.
+	CacheJSON  string
+	Status     string
+	Reason     string
+	Attempt    int
+	StartedAt  *time.Time
+	FinishedAt *time.Time
+	Steps      []PipelineStep
 }
 
 // PipelineStep is one step row of a job.
@@ -122,7 +124,7 @@ func (db *DB) ListPipelineJobs(ctx context.Context, runID string) ([]PipelineJob
 
 func (db *DB) readPipelineJobs(ctx context.Context, runID string) ([]PipelineJob, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, run_id, job_key, display_name, stage, needs, matrix, node_id, outputs, status, reason, attempt, started_at, finished_at
+		SELECT id, run_id, job_key, display_name, stage, needs, matrix, node_id, outputs, cache_json, status, reason, attempt, started_at, finished_at
 		FROM pipeline_jobs WHERE run_id = ? ORDER BY rowid
 	`, runID)
 	if err != nil {
@@ -134,7 +136,7 @@ func (db *DB) readPipelineJobs(ctx context.Context, runID string) ([]PipelineJob
 		var j PipelineJob
 		var started, finished sql.NullString
 		if err := rows.Scan(&j.ID, &j.RunID, &j.Key, &j.DisplayName, &j.Stage, &j.NeedsJSON, &j.MatrixJSON, &j.NodeID,
-			&j.OutputsJSON, &j.Status, &j.Reason, &j.Attempt, &started, &finished); err != nil {
+			&j.OutputsJSON, &j.CacheJSON, &j.Status, &j.Reason, &j.Attempt, &started, &finished); err != nil {
 			return nil, fmt.Errorf("store: scan pipeline job: %w", err)
 		}
 		if j.StartedAt, err = parseTimePtr(started); err != nil {
@@ -199,6 +201,14 @@ func (db *DB) SetPipelineJobOutputs(ctx context.Context, id, outputsJSON string)
 	outputsJSON = secretmask.Mask(outputsJSON)
 	if _, err := db.ExecContext(ctx, `UPDATE pipeline_jobs SET outputs = ? WHERE id = ?`, outputsJSON, id); err != nil {
 		return fmt.Errorf("store: set pipeline job %q outputs: %w", id, err)
+	}
+	return nil
+}
+
+// SetPipelineJobCache stores a job's JSON-encoded step cache outcome.
+func (db *DB) SetPipelineJobCache(ctx context.Context, id, cacheJSON string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE pipeline_jobs SET cache_json = ? WHERE id = ?`, secretmask.Mask(cacheJSON), id); err != nil {
+		return fmt.Errorf("store: set pipeline job %q cache: %w", id, err)
 	}
 	return nil
 }

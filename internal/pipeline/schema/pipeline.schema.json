@@ -197,7 +197,18 @@
         "if": { "type": "string" },
         "timeout": { "$ref": "#/$defs/duration" },
         "retries": { "type": "integer", "minimum": 0, "maximum": 10 },
-        "continue_on_error": { "type": "boolean" }
+        "continue_on_error": { "type": "boolean" },
+        "cache": {
+          "type": "object",
+          "required": ["paths"],
+          "additionalProperties": false,
+          "properties": {
+            "paths": { "$ref": "#/$defs/stringOrList" },
+            "files": { "$ref": "#/$defs/stringOrList" },
+            "key": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,100}$" },
+            "restore_keys": { "$ref": "#/$defs/stringOrList" }
+          }
+        }
       },
       "oneOf": [{ "required": ["run"] }, { "required": ["uses"] }]
     }

@@ -787,6 +787,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PERF_SLOW_STATEMENT_MS` | [`perf.slow_statement_ms`](/runtime-settings#observability) | `100` |
 | `APP_PERF_SLOW_STATEMENT_RING` | [`perf.slow_statement_ring`](/runtime-settings#observability) | `20` |
 | `APP_PERF_STATEMENT_TIMING` | [`perf.statement_timing`](/runtime-settings#observability) | `false` |
+| `APP_PIPELINE_STEP_CACHE_MAX_BYTES` | [`pipelines.step_cache.max_bytes`](/runtime-settings#observability) | `536870912` |
+| `APP_PIPELINE_STEP_CACHE_TTL` | [`pipelines.step_cache.ttl`](/runtime-settings#observability) | `168h0m0s` |
 | `APP_PIPELINE_STREAM_POLL` | [`pipelines.stream_poll`](/runtime-settings#observability) | `500ms` |
 | `APP_RECONCILE_LAG_WARN_SECONDS` | [`reconcile.lag_warn_seconds`](/runtime-settings#observability) | `120` |
 | `APP_RECONCILE_RESYNC_SECONDS` | [`reconcile.resync_seconds`](/runtime-settings#observability) | `30` |

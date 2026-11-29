@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2463 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2465 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -397,6 +397,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/notes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/notes", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pending-changes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePendingChanges", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/pipeline-cache", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleClearPipelineStepCache", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-cache", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineStepCache", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineRuns", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineRun", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDecidePipelineApproval", Description: ""},

@@ -242,6 +242,8 @@ type harness struct {
 	e   *Engine
 	// artifacts, when set before newEngine runs, enables artifact storage.
 	artifacts *ArtifactStore
+	// stepCache, when set before newEngine runs, enables the step cache.
+	stepCache StepCache
 	seq       int
 	mu        sync.Mutex
 }
@@ -261,7 +263,7 @@ func newHarnessWithArtifacts(t *testing.T, h func(string) execResult, arts *Arti
 
 func (h *harness) newEngine() *Engine {
 	return New(Config{
-		Store: h.db, Actions: h.act, Secrets: fakeSecrets{"TOKEN": "s3cr3t-value"}, NamePrefix: "t", Artifacts: h.artifacts,
+		Store: h.db, Actions: h.act, Secrets: fakeSecrets{"TOKEN": "s3cr3t-value"}, NamePrefix: "t", Artifacts: h.artifacts, StepCache: h.stepCache, StepCacheLimits: h.stepCacheLimits(),
 		Runtime: func(string) (Runtime, error) { return h.rt, nil },
 		NewID: func() string {
 			h.mu.Lock()
@@ -410,4 +412,11 @@ func openStore(t *testing.T) *store.DB {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 	return db
+}
+
+func (h *harness) stepCacheLimits() func(context.Context) StepCacheLimits {
+	if h.stepCache == nil {
+		return nil
+	}
+	return func(context.Context) StepCacheLimits { return StepCacheLimits{MaxBytes: 1 << 20, TTL: time.Hour} }
 }

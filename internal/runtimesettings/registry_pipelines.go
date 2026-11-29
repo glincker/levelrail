@@ -12,7 +12,29 @@ const (
 	PipelineStreamPollDefault = 500 * time.Millisecond
 )
 
+// Step cache bounds. The size ceiling matches the largest builder cache budget.
+const (
+	KeyPipelineStepCacheMaxBytes = "pipelines.step_cache.max_bytes"
+	KeyPipelineStepCacheTTL      = "pipelines.step_cache.ttl"
+
+	PipelineStepCacheMaxBytesFloor   = 1 << 20
+	PipelineStepCacheMaxBytesCeiling = 10 << 30
+	PipelineStepCacheTTLFloor        = time.Hour
+	PipelineStepCacheTTLCeil         = 90 * 24 * time.Hour
+	PipelineStepCacheTTLDefault      = 7 * 24 * time.Hour
+)
+
 func init() {
+	registerLimit(Definition{
+		Key: KeyPipelineStepCacheMaxBytes, Category: CategoryObservability, Default: "536870912", Env: "APP_PIPELINE_STEP_CACHE_MAX_BYTES", Apply: ApplyLive,
+		Title:       "Pipeline step cache: size bound",
+		Description: "Total bytes the pipeline step cache may hold across apps, from 1 MiB to 10 GiB. The oldest entries are evicted first, and a single entry larger than this is not saved. A change applies to the next save.",
+	}, PipelineStepCacheMaxBytesFloor, PipelineStepCacheMaxBytesCeiling)
+	Register(Definition{
+		Key: KeyPipelineStepCacheTTL, Category: CategoryObservability, Kind: KindDuration, Default: PipelineStepCacheTTLDefault.String(), Env: "APP_PIPELINE_STEP_CACHE_TTL", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(PipelineStepCacheTTLFloor, PipelineStepCacheTTLCeil),
+		Title:      "Pipeline step cache: age bound", Description: "How long an unused pipeline step cache entry is kept, from 1h to 2160h. Using an entry restarts its age. A change applies to the next lookup.",
+	})
 	Register(Definition{
 		Key: KeyPipelineStreamPoll, Category: CategoryObservability, Kind: KindDuration, Default: PipelineStreamPollDefault.String(), Env: "APP_PIPELINE_STREAM_POLL", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(PipelineStreamPollFloor, PipelineStreamPollCeil),

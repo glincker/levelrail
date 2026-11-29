@@ -824,6 +824,8 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/env/contract/check | AbilityRead | handleCheckEnvContract |
 | POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry | AbilityDeploy | handleRetryPipelineJob |
 | POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/cancel | AbilityDeploy | handleCancelPipelineJob |
+| GET | /api/v1/apps/{name}/pipeline-cache | AbilityRead | handleGetPipelineStepCache |
+| DELETE | /api/v1/apps/{name}/pipeline-cache | AbilityWrite | handleClearPipelineStepCache |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

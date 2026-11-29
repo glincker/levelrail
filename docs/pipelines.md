@@ -563,6 +563,23 @@ levelrail-cli pipelines insights web ci
 
 `GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes` lists suggestions and `POST .../fixes/apply` applies one (`kind`, `job`, `rerun`). `GET /api/v1/apps/{name}/pipelines/{pname}/insights` returns, over the last 30 finished runs, each job's failure rate, median time and latest time, plus a timing diff of the newest run against the latest earlier run where everything passed. A job is flagged **flaky** when it both passed and failed on the same commit, passed only after a retry, or flips between pass and fail often at a failure rate that is neither rare nor constant.
 
+## Step cache
+
+A `run` or `test` step can opt in with a `cache` block (any definition version):
+
+```yaml
+- run: npm ci
+  cache:
+    paths: [node_modules]
+    files: [package-lock.json]
+    key: deps
+    restore_keys: [deps]
+```
+
+The key is a hash of the step, the job image, the variable names the step sees (never their values), the contents of `files`, and the keys of earlier cached steps and needed jobs. An exact hit restores `paths` and skips the step. A `restore_keys` match restores the newest older entry and still runs the step. A successful run saves `paths`. A job reports `hit`, `partial` or `miss` in the run view, the stream and the CLI follow output.
+
+Pull request runs and runs held for approval can read the cache but never write it. Entries are kept per app and never shared across apps. Size and age are the runtime settings `pipelines.step_cache.max_bytes` and `pipelines.step_cache.ttl`. `levelrail-cli pipelines cache <app>` lists entries and `--clear` removes them.
+
 ## Permissions
 
 | Action | Ability |

@@ -39,6 +39,7 @@ type jobRun struct {
 	failed       bool
 	failReason   string
 	oidcReqToken string
+	cacheTally   jobCacheTally
 }
 
 // outcome of running a job's plan.
@@ -153,6 +154,7 @@ func (jr *jobRun) finish(ctx context.Context, res outcome, reason string) {
 func (jr *jobRun) logJob(msg string) { jr.sink.Line(0, "stdout", "[pipeline] "+msg) }
 
 func (jr *jobRun) resetForRetry(ctx context.Context, attempt int) {
+	jr.cacheTally = jobCacheTally{}
 	jr.teardown(ctx)
 	now := jr.e.cfg.Now()
 	jr.mu.Lock()
@@ -247,8 +249,9 @@ func (jr *jobRun) runPlan(ctx context.Context) outcome {
 			jr.setStep(ctx, k, store.PipelineStatusSkipped, reason, nil, 0)
 			continue
 		}
-		jr.runStepWithRetries(ctx, k, p, step)
+		jr.runCacheableStep(ctx, k, p, step)
 	}
+	jr.persistCache(context.WithoutCancel(ctx))
 	jr.persistOutputs(context.WithoutCancel(ctx))
 	if ctx.Err() != nil {
 		return jr.interruptedOutcome(ctx)
@@ -295,6 +298,26 @@ func (jr *jobRun) recordFailure(ctx context.Context, k int, step Step, reason st
 	if !jr.failed {
 		jr.failed = true
 		jr.failReason = fmt.Sprintf("step %q failed: %s", jr.plan[k].Name, reason)
+	}
+}
+
+// runCacheableStep wraps a step that opted into the step cache: an exact hit
+// replaces the run, a success saves the cache on trusted runs.
+func (jr *jobRun) runCacheableStep(ctx context.Context, k int, p plannedStep, step Step) {
+	if step.Cache == nil || !jr.stepCacheOn() || (p.Kind != KindRun && p.Kind != KindTest) {
+		jr.runStepWithRetries(ctx, k, p, step)
+		return
+	}
+	key, hit := jr.stepCacheStep(ctx, k, p, step)
+	if hit {
+		jr.setStep(ctx, k, store.PipelineStatusRunning, "", nil, 0)
+		zero := 0
+		jr.setStep(ctx, k, store.PipelineStatusSucceeded, "restored from cache", &zero, 0)
+		return
+	}
+	jr.runStepWithRetries(ctx, k, p, step)
+	if jr.steps[k].Status == store.PipelineStatusSucceeded {
+		jr.saveStepCache(ctx, k, step, key)
 	}
 }
 

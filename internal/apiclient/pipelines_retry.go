@@ -55,10 +55,18 @@ type PipelineStageEvent struct {
 
 // PipelineCacheEvent is a typed "cache" stream event for a finished job.
 type PipelineCacheEvent struct {
-	Job   string `json:"job"`
-	Cache struct {
-		State string `json:"state"`
-	} `json:"cache"`
+	Job   string            `json:"job"`
+	Cache PipelineCacheInfo `json:"cache"`
+}
+
+// PipelineCacheInfo is the cache outcome of a job.
+type PipelineCacheInfo struct {
+	State     string `json:"state"`
+	Key       string `json:"key,omitempty"`
+	MissStep  string `json:"miss_step,omitempty"`
+	MissCause string `json:"miss_cause,omitempty"`
+	Vertices  int    `json:"vertices,omitempty"`
+	Cached    int    `json:"cached,omitempty"`
 }
 
 // PipelineStreamEvent is one decoded server-sent event. Name is empty for a
@@ -157,4 +165,38 @@ func decodePipelineEvent(name, data string) (PipelineStreamEvent, bool) {
 		return ev, false
 	}
 	return ev, err == nil
+}
+
+// PipelineStepCacheEntry is one stored step cache entry.
+type PipelineStepCacheEntry struct {
+	Family    string `json:"family"`
+	Key       string `json:"key"`
+	SizeBytes int64  `json:"size_bytes"`
+	UpdatedAt string `json:"updated_at"`
+}
+
+// PipelineStepCache lists an app's step cache entries.
+type PipelineStepCache struct {
+	App        string                   `json:"app"`
+	Entries    []PipelineStepCacheEntry `json:"entries"`
+	TotalBytes int64                    `json:"total_bytes"`
+}
+
+// PipelineStepCacheCleared is the answer to clearing an app's step cache.
+type PipelineStepCacheCleared struct {
+	App        string `json:"app"`
+	Removed    int    `json:"removed"`
+	FreedBytes int64  `json:"freed_bytes"`
+}
+
+// GetPipelineStepCache calls GET .../pipeline-cache.
+func (c *Client) GetPipelineStepCache(ctx context.Context, app string) (PipelineStepCache, error) {
+	var out PipelineStepCache
+	return out, c.do(ctx, http.MethodGet, pipelinePath(app, "pipeline-cache"), nil, &out)
+}
+
+// ClearPipelineStepCache calls DELETE .../pipeline-cache.
+func (c *Client) ClearPipelineStepCache(ctx context.Context, app string) (PipelineStepCacheCleared, error) {
+	var out PipelineStepCacheCleared
+	return out, c.do(ctx, http.MethodDelete, pipelinePath(app, "pipeline-cache"), nil, &out)
 }

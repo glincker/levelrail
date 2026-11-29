@@ -31,6 +31,7 @@ func pipelineStage(j store.PipelineJob, now time.Time) Stage {
 	if st.Name == "" {
 		st.Name = j.Key
 	}
+	st.Cache = pipelineCache(j.CacheJSON)
 	_ = json.Unmarshal([]byte(j.NeedsJSON), &st.Needs)
 	if st.Needs == nil {
 		st.Needs = []string{}
@@ -46,4 +47,17 @@ func pipelineStage(j store.PipelineJob, now time.Time) Stage {
 		})
 	}
 	return st
+}
+
+// pipelineCache decodes a job's stored step cache outcome. Anything missing or
+// malformed stays unknown, never a miss.
+func pipelineCache(raw string) Cache {
+	c := Cache{State: CacheUnknown}
+	if raw == "" || json.Unmarshal([]byte(raw), &c) != nil {
+		return Cache{State: CacheUnknown}
+	}
+	c.State = cacheState(c.State)
+	c.MissCause = secretmask.Mask(c.MissCause)
+	c.MissStep = secretmask.Mask(c.MissStep)
+	return c
 }

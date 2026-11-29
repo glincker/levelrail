@@ -35,7 +35,7 @@ func (r *followRenderer) handle(ev apiclient.PipelineStreamEvent) error {
 	case ev.Stage != nil:
 		return r.stage(*ev.Stage)
 	case ev.Cache != nil:
-		return r.once("cache:"+ev.Cache.Job, ev.Cache.Cache.State, "%s: cache %s\n", ev.Cache.Job, ev.Cache.Cache.State)
+		return r.once("cache:"+ev.Cache.Job, ev.Cache.Cache.State, "%s: cache %s\n", ev.Cache.Job, cacheSummary(ev.Cache.Cache.State, ev.Cache.Cache.Cached, ev.Cache.Cache.Vertices, ev.Cache.Cache.MissStep, ev.Cache.Cache.MissCause))
 	}
 	return nil
 }
@@ -63,4 +63,19 @@ func (r *followRenderer) once(key, state, format string, args ...any) error {
 	r.seen[key] = state
 	_, err := fmt.Fprintf(r.out, "== "+format, args...)
 	return err
+}
+
+// cacheSummary adds the hit count and the first miss with its cause to the state.
+func cacheSummary(state string, cached, total int, missStep, cause string) string {
+	out := state
+	if total > 0 {
+		out += fmt.Sprintf(" (%d of %d steps)", cached, total)
+	}
+	if missStep != "" {
+		out += ": " + missStep
+		if cause != "" {
+			out += ", " + cause
+		}
+	}
+	return out
 }
