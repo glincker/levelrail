@@ -5,8 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"slices"
+	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/bindaddr"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -97,6 +100,7 @@ func (rt *Router) PlanReplicaSpread(ctx context.Context, svc store.DesiredServic
 	if err != nil {
 		return ReplicaSpreadPlan{Refusal: "could not read the placement rules: " + err.Error()}
 	}
+	cands, noFence := rt.dropWithoutFence(ctx, cands)
 	current := make([]string, svc.Replicas)
 	for i := range current {
 		switch {
@@ -109,7 +113,7 @@ func (rt *Router) PlanReplicaSpread(ctx context.Context, svc store.DesiredServic
 	plan, err := placement.PlanReplicas(cands, req, svc.Replicas, current)
 	if err != nil {
 		if errors.Is(err, placement.ErrNoEligibleNode) {
-			return ReplicaSpreadPlan{Refusal: fmt.Sprintf("no node can take a replica: %v", err)}
+			return ReplicaSpreadPlan{Refusal: fmt.Sprintf("no node can take a replica: %v", err) + fenceNote(noFence)}
 		}
 		return ReplicaSpreadPlan{Refusal: err.Error()}
 	}
@@ -121,7 +125,7 @@ func (rt *Router) PlanReplicaSpread(ctx context.Context, svc store.DesiredServic
 		nodes[i] = id
 	}
 	if placement.SpreadsNodes(nodes) < 2 {
-		return ReplicaSpreadPlan{Refusal: "only one node is eligible, so the replicas cannot spread"}
+		return ReplicaSpreadPlan{Refusal: "only one node is eligible, so the replicas cannot spread" + fenceNote(noFence)}
 	}
 	return ReplicaSpreadPlan{Nodes: nodes}
 }
@@ -148,4 +152,29 @@ func spreadRefusal(svc store.DesiredService) string {
 		return "the app binds to a loopback address, so replicas on other nodes would get no traffic. Set bind_address to public or a mesh address"
 	}
 	return ""
+}
+
+// dropWithoutFence removes remote nodes whose agent lacks fence token support while agent.fence_required is on.
+func (rt *Router) dropWithoutFence(ctx context.Context, cands []placement.Candidate) ([]placement.Candidate, []string) {
+	if !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyAgentFenceRequired) {
+		return cands, nil
+	}
+	caps, _ := rt.nodeCerts.sessions.(interface{ NodeCapabilities(string) []string })
+	kept := make([]placement.Candidate, 0, len(cands))
+	var dropped []string
+	for _, c := range cands {
+		if c.ID == rt.localNodeID || (caps != nil && slices.Contains(caps.NodeCapabilities(c.ID), agent.CapFenceToken)) {
+			kept = append(kept, c)
+			continue
+		}
+		dropped = append(dropped, c.ID)
+	}
+	return kept, dropped
+}
+
+func fenceNote(dropped []string) string {
+	if len(dropped) == 0 {
+		return ""
+	}
+	return ". Skipped for lacking fence token support while agent.fence_required is on: " + strings.Join(dropped, ", ")
 }
