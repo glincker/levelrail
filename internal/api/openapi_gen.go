@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2454 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2456 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1190,6 +1190,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/.well-known/oauth-authorization-server", Ability: "Public", Group: "Other", Handler: "handleMCPAuthServerMetadata", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-protected-resource", Ability: "Public", Group: "Other", Handler: "handleMCPProtectedResource", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-protected-resource/mcp", Ability: "Public", Group: "Other", Handler: "handleMCPProtectedResource", Description: ""},
+	{Method: "GET", Path: "/api/v1/addons", Ability: "AbilityRead", Group: "Other", Handler: "handleListAddons", Description: ""},
+	{Method: "GET", Path: "/api/v1/addons/lang/{locale}/{ns}", Ability: "AbilityRead", Group: "Other", Handler: "handleAddonLangFile", Description: ""},
 	{Method: "GET", Path: "/api/v1/ai/sessions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAIChatSessions", Description: ""},
 	{Method: "POST", Path: "/api/v1/ai/sessions", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateAIChatSession", Description: "AI assistant chat sessions (ai_chat.go): AbilityRoot throughout, not a lower tier, because a confirmed message can execute any mutating tool the platform exposes (deploy, rollback, restart, and so on) once a human approves it, the same blast radius as the scoped token itself would need to reach those actions directly."},
 	{Method: "DELETE", Path: "/api/v1/ai/sessions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteAIChatSession", Description: ""},

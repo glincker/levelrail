@@ -863,6 +863,7 @@ type Router struct {
 	parkedRetention              parkedRetentionState     // last retention run, for the dry run's next_run
 	appSummaryCache              summaryCache             // live restarts and db size for the apps list
 	announcementsState           announcementsHolder      // lazily built poller for the signed announcement feed
+	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	changes                      changeBus                // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore     // always set, same "core Store interface" shape as deployAttempts above
