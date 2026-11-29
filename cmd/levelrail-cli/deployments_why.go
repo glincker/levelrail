@@ -38,6 +38,7 @@ func printDeployWhy(out io.Writer, w apiclient.DeployWhy) {
 	for _, l := range w.Summary {
 		_, _ = fmt.Fprintf(out, "  %s\n", cleanWhyText(l))
 	}
+	printWhyEnv(out, w)
 	if len(w.Summary) > 0 {
 		return
 	}
@@ -53,6 +54,22 @@ func printDeployWhy(out io.Writer, w apiclient.DeployWhy) {
 			break
 		}
 		_, _ = fmt.Fprintf(out, "    %dx %s\n", t.Count, cleanWhyText(t.Sample))
+	}
+}
+
+// printWhyEnv lists env attribution and contract rules; prints nothing when the API sent none.
+func printWhyEnv(out io.Writer, w apiclient.DeployWhy) {
+	if w.Changes != nil {
+		for _, e := range w.Changes.EnvBy {
+			src := ""
+			if e.Source != "" {
+				src = " via " + cleanWhyText(e.Source)
+			}
+			_, _ = fmt.Fprintf(out, "  env %s: %s by %s%s at %s\n", cleanWhyText(e.Key), cleanWhyText(e.Action), cleanWhyText(e.Actor), src, cleanWhyText(e.At))
+		}
+	}
+	for _, h := range w.EnvHints {
+		_, _ = fmt.Fprintf(out, "  contract %s (%s): %s\n", cleanWhyText(h.Key), cleanWhyText(h.Kind), cleanWhyText(h.Reason))
 	}
 }
 

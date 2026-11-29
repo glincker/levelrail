@@ -50,7 +50,9 @@ func runAppsVisitors(prog string, args []string, stdout, stderr io.Writer, looku
 		return c.fail(fmt.Errorf("get visitors for %q: %w", app, err))
 	}
 	return c.render(v, func() {
-		_, _ = fmt.Fprintf(stdout, "visitors %d  requests %d  (2xx %d, 3xx %d, 4xx %d, 5xx %d)  window %s\n", v.Visitors, v.Requests, v.Status["2xx"], v.Status["3xx"], v.Status["4xx"], v.Status["5xx"], v.Window)
+		_, _ = fmt.Fprintf(stdout, "People %d  visits (estimate) %d  requests %d  (2xx %d, 3xx %d, 4xx %d, 5xx %d)  window %s\n", v.Visitors, v.Sessions, v.Requests, v.Status["2xx"], v.Status["3xx"], v.Status["4xx"], v.Status["5xx"], v.Window)
+		o := v.Other
+		_, _ = fmt.Fprintf(stdout, "Other traffic  bots %d, monitors %d, api %d, assets %d, errors %d\n", o.Bots, o.Monitors, o.API, o.Assets, o.Errors)
 		if !v.OldestKept.IsZero() {
 			_, _ = fmt.Fprintf(stdout, "data since %s\n", v.OldestKept.UTC().Format("2006-01-02 15:04 UTC"))
 		}
@@ -77,5 +79,6 @@ func runAppsVisitors(prog string, args []string, stdout, stderr io.Writer, looku
 			}
 		}
 		_ = tw.Flush()
+		_, _ = fmt.Fprintln(stdout, "\nMeasured at the ingress, visitors counted per day")
 	})
 }
