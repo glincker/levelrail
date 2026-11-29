@@ -1006,6 +1006,7 @@ var Operations = map[string]Operation{
 	"handleGetHTTPSStatus":                     {Method: "GET", Path: "/api/v1/settings/ingress/https", HasBody: false, Stream: false},
 	"handleGetHealthPresets":                   {Method: "GET", Path: "/api/v1/health-presets", HasBody: false, Stream: false},
 	"handleGetHeartbeat":                       {Method: "GET", Path: "/api/v1/settings/heartbeat", HasBody: false, Stream: false},
+	"handleGetHub":                             {Method: "GET", Path: "/api/v1/hub", HasBody: false, Stream: false},
 	"handleGetHubSession":                      {Method: "GET", Path: "/api/v1/migration/hub/sessions/{id}", HasBody: false, Stream: false},
 	"handleGetIdleFootprint":                   {Method: "GET", Path: "/api/v1/system/footprint", HasBody: false, Stream: false},
 	"handleGetImageAutoUpdate":                 {Method: "GET", Path: "/api/v1/apps/{name}/auto-update", HasBody: false, Stream: false},

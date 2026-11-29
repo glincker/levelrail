@@ -738,6 +738,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROTECTED_OOM_SCORE_ADJ` | [`host.protected_oom_score_adj`](/runtime-settings#observability) | `-500` |
 | `APP_HOST_SWAP_SIZE_MB` | [`host.swap_size_mb`](/runtime-settings#observability) | `0` |
 | `APP_UNCLEAN_RESTART_WINDOW` | [`host.unclean_restart_window`](/runtime-settings#observability) | `72h` |
+| `APP_HUB_DEFAULT_LIMIT` | [`hub.default_limit`](/runtime-settings#observability) | `20` |
+| `APP_HUB_MAX_LIMIT` | [`hub.max_limit`](/runtime-settings#observability) | `100` |
 | `APP_INCIDENT_POSTMORTEM_ACTION_ITEMS_MAX` | [`incidents.postmortem_action_items_max`](/runtime-settings#observability) | `50` |
 | `APP_INCIDENT_POSTMORTEM_BODY_MAX` | [`incidents.postmortem_body_max`](/runtime-settings#observability) | `1048576` |
 | `APP_INCIDENT_POSTMORTEM_FIELD_MAX` | [`incidents.postmortem_field_max`](/runtime-settings#observability) | `8000` |

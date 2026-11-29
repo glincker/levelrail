@@ -1014,6 +1014,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetHTTPSStatus": Operation("GET", "/api/v1/settings/ingress/https", False, False),
     "handleGetHealthPresets": Operation("GET", "/api/v1/health-presets", False, False),
     "handleGetHeartbeat": Operation("GET", "/api/v1/settings/heartbeat", False, False),
+    "handleGetHub": Operation("GET", "/api/v1/hub", False, False),
     "handleGetHubSession": Operation("GET", "/api/v1/migration/hub/sessions/{id}", False, False),
     "handleGetIdleFootprint": Operation("GET", "/api/v1/system/footprint", False, False),
     "handleGetImageAutoUpdate": Operation("GET", "/api/v1/apps/{name}/auto-update", False, False),

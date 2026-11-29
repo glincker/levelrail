@@ -2696,6 +2696,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/addons/install | AbilityRoot | handleAddonsInstall |
 | POST | /api/v1/addons/{id}/rollback | AbilityRoot | handleAddonsRollback |
 | DELETE | /api/v1/addons/{id} | AbilityRoot | handleAddonsRemove |
+| GET | /api/v1/hub | AbilityRead | handleGetHub |
 | POST | /mcp | Public |  |
 
 ## See also

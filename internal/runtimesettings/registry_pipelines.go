@@ -49,3 +49,25 @@ func init() {
 		Title:      "Pipeline stream: poll interval", Description: "How often a pipeline run log stream checks for new lines and status changes, from 100ms to 30s. Applies to streams opened after the change.",
 	})
 }
+
+// Hub row bounds. The page size is a setting so a large fleet can trade detail for speed.
+const (
+	KeyHubDefaultLimit = "hub.default_limit"
+	KeyHubMaxLimit     = "hub.max_limit"
+
+	HubLimitFloor = 1
+	HubLimitCeil  = 500
+)
+
+func init() {
+	registerLimit(Definition{
+		Key: KeyHubDefaultLimit, Category: CategoryObservability, Default: "20", Env: "APP_HUB_DEFAULT_LIMIT", Apply: ApplyLive,
+		Title:       "Hub: default rows",
+		Description: "Rows the hub returns when a request gives no limit, from 1 to 500. A change applies to the next request.",
+	}, HubLimitFloor, HubLimitCeil)
+	registerLimit(Definition{
+		Key: KeyHubMaxLimit, Category: CategoryObservability, Default: "100", Env: "APP_HUB_MAX_LIMIT", Apply: ApplyLive,
+		Title:       "Hub: max rows",
+		Description: "Most rows one hub request may return, from 1 to 500. Each row carries its stages, so a lower value is cheaper. A change applies to the next request.",
+	}, HubLimitFloor, HubLimitCeil)
+}
