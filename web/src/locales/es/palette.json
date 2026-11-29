@@ -194,7 +194,8 @@
       "action-mail-add": "Abre el formulario de buzón en la página de Correo.",
       "action-mail-backup": "Inicia ahora una copia de seguridad de tu servidor de correo.",
       "action-mail-webmail": "Abre el webmail en una pestaña nueva.",
-      "action-mail-queue": "Abre la cola de correo saliente."
+      "action-mail-queue": "Abre la cola de correo saliente.",
+      "settings-addons": "Paquetes complementarios instalados, como idiomas adicionales."
     },
     "logs": "Registros",
     "deploys": "Despliegues",

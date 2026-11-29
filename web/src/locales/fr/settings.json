@@ -257,6 +257,10 @@
       "cleanup": {
         "title": "Nettoyage"
       },
+      "addons": {
+        "title": "Modules complémentaires",
+        "description": "Paquets complémentaires installés, comme des langues d'interface supplémentaires."
+      },
       "platform": {
         "title": "Plateforme"
       },

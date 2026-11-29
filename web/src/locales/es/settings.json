@@ -283,6 +283,10 @@
         "title": "Limpieza",
         "description": "Retención, vistas previas e historial de ejecuciones de los datos almacenados, más limpieza de disco y Docker."
       },
+      "addons": {
+        "title": "Complementos",
+        "description": "Paquetes complementarios instalados, como idiomas de interfaz adicionales."
+      },
       "platform": {
         "title": "Plataforma",
         "description": "Estado de HTTPS, ingreso, direcciones y proveedores de DNS, con búsqueda en toda la configuración de la plataforma."

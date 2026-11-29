@@ -194,7 +194,8 @@
       "action-mail-add": "在邮件页面打开邮箱表单。",
       "action-mail-backup": "立即开始备份你的邮件服务器。",
       "action-mail-webmail": "在新标签页中打开网页邮箱。",
-      "action-mail-queue": "打开发件队列。"
+      "action-mail-queue": "打开发件队列。",
+      "settings-addons": "已安装的附加包，例如额外的语言。"
     },
     "logs": "日志",
     "deploys": "部署",

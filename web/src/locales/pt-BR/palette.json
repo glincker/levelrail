@@ -194,7 +194,8 @@
       "action-mail-add": "Abre o formulário de caixa de e-mail na página Mail.",
       "action-mail-backup": "Inicia agora um backup do seu servidor de e-mail.",
       "action-mail-webmail": "Abre o webmail em uma nova aba.",
-      "action-mail-queue": "Abre a fila de e-mails de saída."
+      "action-mail-queue": "Abre a fila de e-mails de saída.",
+      "settings-addons": "Pacotes complementares instalados, como idiomas adicionais."
     },
     "deploys": "Deploys",
     "image": "Imagem",

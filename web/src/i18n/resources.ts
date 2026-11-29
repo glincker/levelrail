@@ -137,6 +137,7 @@ import type buildPerformance from '../locales/en/buildPerformance.json'
 import type buildMemory from '../locales/en/buildMemory.json'
 import type janitor from '../locales/en/janitor.json'
 import type cleanup from '../locales/en/cleanup.json'
+import type addons from '../locales/en/addons.json'
 import type deployPolicies from '../locales/en/deployPolicies.json'
 import type vacationFreeze from '../locales/en/vacationFreeze.json'
 import type compliance from '../locales/en/compliance.json'
@@ -384,6 +385,7 @@ declare module 'i18next' {
       buildMemory: typeof buildMemory
       janitor: typeof janitor
       cleanup: typeof cleanup
+      addons: typeof addons
       sso: typeof sso
       cdn: typeof cdn
       trialApp: typeof trialApp

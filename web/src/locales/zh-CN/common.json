@@ -1638,6 +1638,7 @@
     "label": "语言",
     "saveFailed": "无法保存您的语言设置。",
     "menuTitle": "语言",
-    "useBrowser": "使用浏览器语言"
+    "useBrowser": "使用浏览器语言",
+    "addon": "附加包"
   }
 }
