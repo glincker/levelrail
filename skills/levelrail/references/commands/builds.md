@@ -20,6 +20,8 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds drivers [--json]
+  levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
   levelrail-cli builds placement set [--order ID1,ID2] [--default ID] [--control-plane last_resort|never|allow] [-o json]
   levelrail-cli builds runner <app> [--mode auto|control_plane|node] [--node N] [--pin] [--label K=V]
@@ -58,6 +60,8 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds drivers [--json]
+  levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
   levelrail-cli builds placement set [--order ID1,ID2] [--default ID] [--control-plane last_resort|never|allow] [-o json]
   levelrail-cli builds runner <app> [--mode auto|control_plane|node] [--node N] [--pin] [--label K=V]
@@ -96,6 +100,8 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds drivers [--json]
+  levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
   levelrail-cli builds placement set [--order ID1,ID2] [--default ID] [--control-plane last_resort|never|allow] [-o json]
   levelrail-cli builds runner <app> [--mode auto|control_plane|node] [--node N] [--pin] [--label K=V]
@@ -134,6 +140,8 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds drivers [--json]
+  levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
   levelrail-cli builds placement set [--order ID1,ID2] [--default ID] [--control-plane last_resort|never|allow] [-o json]
   levelrail-cli builds runner <app> [--mode auto|control_plane|node] [--node N] [--pin] [--label K=V]
@@ -172,6 +180,8 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds drivers [--json]
+  levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
   levelrail-cli builds placement set [--order ID1,ID2] [--default ID] [--control-plane last_resort|never|allow] [-o json]
   levelrail-cli builds runner <app> [--mode auto|control_plane|node] [--node N] [--pin] [--label K=V]

@@ -65,6 +65,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerResourceConsoleRoutes(mux)
 	rt.registerCustomDashboardRoutes(mux)
 	rt.registerChaosRoutes(mux)
+	rt.registerAddonsRoutes(mux)
 	rt.registerSecretProviderRoutes(mux)
 	rt.registerSecretConnectionRoutes(mux)
 	rt.registerCloudConnectionRoutes(mux)
