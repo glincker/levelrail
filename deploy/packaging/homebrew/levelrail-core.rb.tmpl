@@ -1,0 +1,38 @@
+# Homebrew core formula, built from the tagged source tarball. The owner submits
+# it as Formula/l/levelrail.rb (ADR 092 section 6). Core wants a source build,
+# so fill @SOURCE_SHA256@ with the sha256 of the archive at the url below and
+# run brew audit --new --strict --online levelrail before the pull request.
+class Levelrail < Formula
+  desc "Command line client for Levelrail, a self-hosted deployment platform"
+  homepage "https://levelrail.com"
+  url "https://github.com/glincker/levelrail/archive/refs/tags/@TAG@.tar.gz"
+  sha256 "@SOURCE_SHA256@"
+  license "Apache-2.0"
+
+  depends_on "go" => :build
+
+  def install
+    ldflags = "-s -w -X github.com/glincker/levelrail/internal/version.Version=@TAG@"
+    system "go", "build", *std_go_args(output: bin/"levelrail-cli", ldflags:), "./cmd/levelrail-cli"
+    bin.install_symlink "levelrail-cli" => "lrail"
+
+    generate_completions_from_executable(bin/"levelrail-cli", "completion")
+    generate_completions_from_executable(bin/"lrail", "completion", base_name: "lrail")
+
+    system bin/"levelrail-cli", "docs", "--format", "man", "--out-dir", buildpath/"man"
+    man1.install Dir[buildpath/"man/*.1"]
+    (man1/"lrail.1").write <<~ROFF
+      .TH LRAIL 1 "" "levelrail-cli"
+      .SH NAME
+      lrail, levelrail-cli \\- command line client for Levelrail
+      .SH DESCRIPTION
+      lrail is the short name of levelrail-cli. Each command group has its own page,
+      named levelrail-cli-COMMAND(1), for example levelrail-cli-apps(1).
+    ROFF
+  end
+
+  test do
+    assert_match "deploy and run apps on your servers", shell_output("#{bin}/lrail help")
+    assert_path_exists man1/"lrail.1"
+  end
+end

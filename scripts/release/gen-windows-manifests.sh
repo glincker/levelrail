@@ -43,6 +43,7 @@ PackageVersion: ${version}
 InstallerType: portable
 Commands:
   - levelrail-cli
+  - lrail
 Installers:
   - Architecture: x64
     InstallerUrl: ${base}/levelrail-cli-windows-amd64.exe
@@ -89,7 +90,13 @@ cat >"$out/scoop/levelrail-cli.json" <<JSON
             "hash": "${arm64}"
         }
     },
-    "bin": "levelrail-cli.exe",
+    "bin": [
+        "levelrail-cli.exe",
+        [
+            "levelrail-cli.exe",
+            "lrail"
+        ]
+    ],
     "checkver": {
         "github": "https://github.com/glincker/levelrail"
     },
