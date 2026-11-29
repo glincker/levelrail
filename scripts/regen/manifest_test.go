@@ -128,7 +128,7 @@ func TestEveryGeneratorScriptIsReferenced(t *testing.T) {
 		}
 	}
 	// Packages with an update flag are reviewed golden files or owned generators.
-	out, err := gitLines(context.Background(), f.root, "grep", "-l", `flag.Bool("update`, "--", "*_test.go")
+	out, err := gitLines(context.Background(), f.root, "grep", "-l", `flag.Bool("up`+`date`, "--", "*_test.go")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -190,7 +190,7 @@ func TestSelectionGolden(t *testing.T) {
 		want []string
 	}{
 		{"registry/templates/stash/manifest.compose.yaml", []string{"arm-compat", "arm-data", "docs-pages", "template-catalog-docs", "template-gallery", "template-platforms", "template-updated"}},
-		{"cmd/levelrail-cli/main.go", []string{"clitree-drift", "skill-references"}},
+		{"cmd/levelrail-cli/main.go", []string{"clitree", "skill-references"}},
 		{"internal/api/routes.go", []string{"api-reference", "authz-matrix", "go-sdk", "python-sdk", "ts-sdk"}},
 		{"internal/runtimesettings/registry.go", []string{"runtime-keys", "runtime-settings-docs"}},
 	}
@@ -239,9 +239,6 @@ func TestOverlayIsDeterministic(t *testing.T) {
 	f := load(t)
 	ctx := context.Background()
 	r := &Runner{root: f.root, m: f.m, files: f.files, set: loadSettings(), binDir: t.TempDir()}
-	if err := r.build(ctx, []string{"status-reasons"}); err != nil {
-		t.Fatal(err)
-	}
 	e := f.m.byID("status-reasons")
 	a, _, err := r.overlayGenerate(ctx, e)
 	if err != nil {

@@ -11,6 +11,7 @@ type Settings struct {
 	Jobs          int
 	BudgetSeconds int
 	CacheOn       bool
+	CacheMaxMB    int
 	Base          string
 }
 
@@ -23,6 +24,7 @@ func loadSettings() Settings {
 		Jobs:          jobs,
 		BudgetSeconds: envInt("REGEN_BUDGET_SECONDS", 0),
 		CacheOn:       os.Getenv("REGEN_CACHE") != "off",
+		CacheMaxMB:    envInt("REGEN_CACHE_MAX_MB", 16),
 		Base:          envStr("REGEN_BASE", "origin/release/v1.5.16"),
 	}
 }
@@ -40,3 +42,5 @@ func envStr(key, def string) string {
 	}
 	return def
 }
+
+func (s Settings) cacheMaxBytes() int64 { return int64(s.CacheMaxMB) << 20 }

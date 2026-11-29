@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"time"
 )
 
 type cacheRecord struct {
@@ -15,13 +16,16 @@ type cacheRecord struct {
 	Outputs string `json:"outputs"`
 }
 
-// cacheDir lives under the OS user cache dir, never in the repo.
+// cacheDir lives under the OS user cache dir (or REGEN_CACHE_DIR), never in the repo.
 func cacheDir() (string, error) {
-	base, err := os.UserCacheDir()
-	if err != nil {
-		return "", err
+	d := os.Getenv("REGEN_CACHE_DIR")
+	if d == "" {
+		base, err := os.UserCacheDir()
+		if err != nil {
+			return "", err
+		}
+		d = filepath.Join(base, "levelrail-regen")
 	}
-	d := filepath.Join(base, "levelrail-regen")
 	return d, os.MkdirAll(d, 0o700)
 }
 
@@ -79,7 +83,7 @@ func readCache(id string) (cacheRecord, bool) {
 	return rec, json.Unmarshal(raw, &rec) == nil
 }
 
-func writeCache(id string, rec cacheRecord) {
+func writeCache(id string, rec cacheRecord, maxBytes int64) {
 	dir, err := cacheDir()
 	if err != nil {
 		return
@@ -88,5 +92,41 @@ func writeCache(id string, rec cacheRecord) {
 	tmp := filepath.Join(dir, id+".json.tmp")
 	if os.WriteFile(tmp, raw, 0o600) == nil {
 		_ = os.Rename(tmp, filepath.Join(dir, id+".json"))
+	}
+	trimCache(dir, maxBytes)
+}
+
+// trimCache deletes the oldest records until the directory fits under maxBytes; 0 or less keeps everything.
+func trimCache(dir string, maxBytes int64) {
+	if maxBytes <= 0 {
+		return
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	type item struct {
+		path string
+		size int64
+		mod  time.Time
+	}
+	var items []item
+	var total int64
+	for _, e := range entries {
+		info, err := e.Info()
+		if err != nil || e.IsDir() {
+			continue
+		}
+		items = append(items, item{filepath.Join(dir, e.Name()), info.Size(), info.ModTime()})
+		total += info.Size()
+	}
+	sort.Slice(items, func(i, j int) bool { return items[i].mod.Before(items[j].mod) })
+	for _, it := range items {
+		if total <= maxBytes {
+			return
+		}
+		if os.Remove(it.path) == nil {
+			total -= it.size
+		}
 	}
 }

@@ -95,6 +95,15 @@ entries:
     deterministic: content
     note: whole directory replaced; whether CLI help reads runtime settings is unconfirmed
 
+  - id: clitree
+    kind: generator
+    run: ["go:./scripts/gen-clitree"]
+    check_run: ["go:./scripts/gen-clitree", "--check"]
+    inputs: ["cmd/levelrail-cli/*.go", "scripts/gen-clitree/**"]
+    outputs: ["internal/clitree/dispatched_gen.go"]
+    deterministic: content
+    note: verb set only; the nesting in internal/clitree/tree.go stays hand-written, TestCommandTree_MatchesDispatchSwitches compares both
+
   - id: template-catalog-docs
     kind: generator
     run: ["go:./scripts/gen-template-catalog-docs"]
@@ -260,12 +269,6 @@ entries:
     inputs: ["internal/api/routes*.go"]
     run: ["go", "test", "./internal/api", "-run", "AuthzMatrix"]
     fix: classify the new route in internal/api/authz_matrix_test.go (publicRoutes, readOnlyMayMutate or denyExempt)
-
-  - id: clitree-drift
-    kind: check
-    inputs: ["cmd/levelrail-cli/*.go", "internal/clitree/*.go"]
-    run: ["go", "test", "./cmd/levelrail-cli", "-run", "TestCommandTree_MatchesDispatchSwitches"]
-    fix: update internal/clitree/tree.go to match the dispatch switches
 
   - id: locales
     kind: check

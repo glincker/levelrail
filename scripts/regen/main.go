@@ -35,6 +35,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	staged := fs.Bool("staged", false, "select by the staged paths only")
 	base := fs.String("base", set.Base, "ref whose merge base with HEAD anchors --changed (env REGEN_BASE)")
 	only := fs.String("only", "", "comma separated generator ids")
+	timings := fs.Bool("timings", false, "print per-generator durations, slowest first")
 	paths := fs.String("paths", "", "comma separated paths to treat as changed, for --plan")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -125,13 +126,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	defer func() { _ = os.RemoveAll(binDir) }()
 	r := &Runner{root: root, m: m, files: files, set: set, binDir: binDir, out: stdout}
 	start := time.Now()
-	if err := r.build(ctx, ids); err != nil {
-		_, _ = fmt.Fprintln(stderr, "regen:", err)
-		return 2
-	}
-	built := time.Since(start)
 	results := r.runAll(ctx, ids, *fix)
-	return report(stdout, m, results, built, time.Since(start))
+	if *timings {
+		printTimings(stdout, results, r.buildTime())
+	}
+	return report(stdout, m, results, r.buildTime(), time.Since(start))
 }
 
 func printPlan(w io.Writer, m *Manifest, ids []string, sel Selection) {
@@ -146,6 +145,15 @@ func printPlan(w io.Writer, m *Manifest, ids []string, sel Selection) {
 	}
 	if len(sel.Manual) > 0 {
 		_, _ = fmt.Fprintf(w, "review by hand (not regenerated): %s\n", strings.Join(sel.Manual, ", "))
+	}
+}
+
+func printTimings(w io.Writer, results []Result, built time.Duration) {
+	byDur := append([]Result(nil), results...)
+	sort.Slice(byDur, func(i, j int) bool { return byDur[i].Dur > byDur[j].Dur })
+	_, _ = fmt.Fprintf(w, "timings: generator build %.2fs (only generators that missed the cache)\n", built.Seconds())
+	for _, res := range byDur {
+		_, _ = fmt.Fprintf(w, "  %7.2fs  %-24s %s\n", res.Dur.Seconds(), res.ID, res.Status)
 	}
 }
 
@@ -170,7 +178,7 @@ func report(w io.Writer, m *Manifest, results []Result, built, total time.Durati
 			bad++
 		}
 	}
-	_, _ = fmt.Fprintf(w, "regen: %d ok, %d cached, %d fixed, %d stale, %d failed, %d unverified (build %.1fs, total %.1fs)\n",
+	_, _ = fmt.Fprintf(w, "regen: %d ok, %d cached, %d fixed, %d stale, %d failed, %d unverified (build %.1fs lazily, total %.1fs)\n",
 		counts[stOK], counts[stCached], counts[stFixed], counts[stStale], counts[stFailed], counts[stUnverified], built.Seconds(), total.Seconds())
 	if bad > 0 {
 		return 1

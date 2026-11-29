@@ -7,7 +7,7 @@ type Node struct {
 	Subs map[string]*Node
 }
 
-// Tree mirrors every CLI dispatch switch; the CLI's drift test keeps them in sync.
+// Tree nests every CLI verb by hand; dispatched_gen.go lists the verbs and the CLI drift test compares both.
 var Tree = map[string]*Node{
 	"deploy":         nil,
 	"docs":           nil,

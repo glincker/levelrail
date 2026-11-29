@@ -41,46 +41,67 @@ type Runner struct {
 	files  []string
 	set    Settings
 	binDir string
-	bins   map[string]string
 	out    io.Writer
+
+	mu       sync.Mutex
+	bins     map[string]string
+	buildDur time.Duration
+	chain    string
+	chainSet bool
 }
 
-func (r *Runner) argv(in []string) []string {
+// argv resolves a "go:<pkg>" head to a built binary, compiling it on first use only.
+func (r *Runner) argv(ctx context.Context, in []string) ([]string, error) {
 	out := append([]string(nil), in...)
 	if len(out) > 0 && strings.HasPrefix(out[0], "go:") {
-		out[0] = r.bins[strings.TrimPrefix(out[0], "go:")]
+		bin, err := r.ensureBin(ctx, strings.TrimPrefix(out[0], "go:"))
+		if err != nil {
+			return nil, err
+		}
+		out[0] = bin
 	}
-	return out
+	return out, nil
 }
 
-// build compiles every Go generator the selection needs in one go build call.
-func (r *Runner) build(ctx context.Context, ids []string) error {
-	pkgs := map[string]bool{}
-	for _, id := range ids {
-		e := r.m.byID(id)
-		for _, a := range [][]string{e.Run, e.CheckRun, e.OverlayRun} {
-			if len(a) > 0 && strings.HasPrefix(a[0], "go:") {
-				pkgs[strings.TrimPrefix(a[0], "go:")] = true
-			}
-		}
+// ensureBin builds one generator package the first time something needs to run it.
+func (r *Runner) ensureBin(ctx context.Context, pkg string) (string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if bin, ok := r.bins[pkg]; ok {
+		return bin, nil
 	}
-	r.bins = map[string]string{}
-	if len(pkgs) == 0 {
-		return nil
+	if r.bins == nil {
+		r.bins = map[string]string{}
 	}
-	var list []string
-	for p := range pkgs {
-		list = append(list, p)
-		r.bins[p] = filepath.Join(r.binDir, filepath.Base(p))
-	}
-	sort.Strings(list)
-	cmd := exec.CommandContext(ctx, "go", append( //nolint:gosec // packages come from the checked-in manifest
-		[]string{"build", "-trimpath", "-o", r.binDir + string(filepath.Separator)}, list...)...)
+	bin := filepath.Join(r.binDir, filepath.Base(pkg))
+	start := time.Now()
+	cmd := exec.CommandContext(ctx, "go", "build", "-trimpath", "-o", bin, pkg) //nolint:gosec // package comes from the checked-in manifest
 	cmd.Dir = r.root
-	if out, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("build generators: %w\n%s", err, out)
+	out, err := cmd.CombinedOutput()
+	r.buildDur += time.Since(start)
+	if err != nil {
+		return "", fmt.Errorf("build %s: %w\n%s", pkg, err, out)
 	}
-	return nil
+	r.bins[pkg] = bin
+	return bin, nil
+}
+
+func (r *Runner) buildTime() time.Duration {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.buildDur
+}
+
+// toolchain fingerprints what compiles every Go generator, so a cache hit needs no build.
+func (r *Runner) toolchain(ctx context.Context) string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.chainSet {
+		v, _ := r.exec(ctx, r.root, []string{"go", "version"})
+		mod, _ := hashFiles(r.root, []string{"go.mod", "go.sum"})
+		r.chain, r.chainSet = strings.TrimSpace(v)+" "+mod, true
+	}
+	return r.chain
 }
 
 func (r *Runner) exec(ctx context.Context, dir string, argv []string) (string, error) {
@@ -116,13 +137,11 @@ func (r *Runner) key(ctx context.Context, e *Entry) (string, error) {
 	parts := []string{e.ID, in, strings.Join(e.Run, " "), strings.Join(e.CheckRun, " ")}
 	for _, a := range [][]string{e.CheckRun, e.OverlayRun, e.Run} {
 		if len(a) > 0 && strings.HasPrefix(a[0], "go:") {
-			bin, err := hashFile(r.bins[strings.TrimPrefix(a[0], "go:")])
-			if err != nil {
-				return "", err
-			}
-			parts = append(parts, bin)
+			parts = append(parts, r.toolchain(ctx))
+			break
 		}
 	}
+	parts = append(parts, strings.Join(e.OverlayRun, " "))
 	for _, n := range e.Needs {
 		if n == "node" {
 			v, _ := r.exec(ctx, r.root, []string{"node", "--version"})
@@ -163,7 +182,12 @@ func (r *Runner) check(ctx context.Context, e *Entry) (res Result) {
 		}
 	}
 	if len(e.CheckRun) > 0 {
-		out, err := r.exec(ctx, r.root, r.argv(e.CheckRun))
+		argv, err := r.argv(ctx, e.CheckRun)
+		if err != nil {
+			res.Status, res.Detail = stFailed, firstLines(err.Error(), 6)
+			return res
+		}
+		out, err := r.exec(ctx, r.root, argv)
 		if err != nil {
 			if ctx.Err() != nil {
 				res.Status, res.Detail = stFailed, ctx.Err().Error()
@@ -186,7 +210,7 @@ func (r *Runner) check(ctx context.Context, e *Entry) (res Result) {
 	}
 	res.Status = stOK
 	if r.set.CacheOn {
-		writeCache(e.ID, cacheRecord{Key: key, Outputs: outHash})
+		writeCache(e.ID, cacheRecord{Key: key, Outputs: outHash}, r.set.cacheMaxBytes())
 	}
 	return res
 }
@@ -223,7 +247,11 @@ func (r *Runner) overlayGenerate(ctx context.Context, e *Entry) (fresh map[strin
 	if len(argv) == 0 {
 		argv = e.Run
 	}
-	out, err = r.exec(ctx, tmp, r.argv(argv))
+	full, err := r.argv(ctx, argv)
+	if err != nil {
+		return nil, "", err
+	}
+	out, err = r.exec(ctx, tmp, full)
 	if err != nil {
 		return nil, out, fmt.Errorf("generator failed in scratch tree: %w", err)
 	}
@@ -294,14 +322,20 @@ func (r *Runner) fix(ctx context.Context, e *Entry) Result {
 		res.Status, res.Detail = stFailed, "no run command to fix with"
 		return res
 	}
-	if out, err := r.exec(ctx, r.root, r.argv(e.Run)); err != nil {
+	argv, err := r.argv(ctx, e.Run)
+	if err != nil {
+		res.Status, res.Detail = stFailed, firstLines(err.Error(), 6)
+		return res
+	}
+	if out, err := r.exec(ctx, r.root, argv); err != nil {
 		res.Status, res.Detail = stFailed, firstLines(out, 6)
 		return res
 	}
 	if key, err := r.key(ctx, e); err == nil && r.set.CacheOn {
-		writeCache(e.ID, cacheRecord{Key: key, Outputs: r.outputsHash(e)})
+		writeCache(e.ID, cacheRecord{Key: key, Outputs: r.outputsHash(e)}, r.set.cacheMaxBytes())
 	}
 	res.Status, res.Dur = stFixed, res.Dur+time.Since(start)
+	res.Detail = "rewrote " + strings.Join(res.Stale, ", ")
 	return res
 }
 
