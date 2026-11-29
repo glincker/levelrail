@@ -103,6 +103,8 @@ done
 
 cd "$(git rev-parse --show-toplevel)" || exit 2
 export GOFLAGS="${GOFLAGS:--buildvcs=false}"
+# Shared cache key space across worktrees at different paths.
+case " $GOFLAGS " in *" -trimpath "*) ;; *) export GOFLAGS="$GOFLAGS -trimpath" ;; esac
 
 if [ "$from_stdin" -eq 1 ]; then
 	changed="$(cat)"
