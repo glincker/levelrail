@@ -1488,7 +1488,7 @@ Run "levelrail-cli apps runtime <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps scan
 
-Subcommands: disable, enable, gate, override, run, status
+Subcommands: disable, enable, exceptions, gate, override, run, status
 
 ```
 Usage:
@@ -1500,9 +1500,35 @@ Usage:
                                                what a scan may do to a release; block_on_critical
                                                keeps the previous release serving
   levelrail-cli apps scan override <app> --reason TEXT let the next blocked release through once
+  levelrail-cli apps scan exceptions list|add|remove   per app CVE exceptions with an owner and a mandatory expiry
+                                               (run "apps scan exceptions -h" for the flags)
 
 Scanning is off by default and needs APP_BUILD_ATTEST=true on the server so builds produce an SBOM.
 Servers can refuse every scan with APP_SCAN_ENABLED=false.
+
+Common flags:
+  --token string     API token (default: the credentials file or the API token env var)
+  --api-url string   control plane base URL
+  --profile string   named credentials profile
+  --json             print the result as JSON and nothing else
+  --output string    json, ndjson, yaml, table, wide, text or name
+  --query string     JMESPath expression applied to the result
+```
+
+## levelrail-cli apps scan exceptions
+
+Subcommands: add, list, remove
+
+```
+Usage:
+  levelrail-cli apps scan exceptions list <app>
+  levelrail-cli apps scan exceptions add <app> --cve ID --owner NAME --reason TEXT --expires DATE|DURATION
+  levelrail-cli apps scan exceptions remove <app> <id> [--yes]
+
+An exception lets one known vulnerability pass the scan gate of one app until it
+expires. Every exception needs an owner, a reason and an expiry (a date such as
+2026-12-31, a timestamp such as 2026-12-31T10:00:00Z, or a duration such as 30d or 720h).
+The server caps how far out an expiry may be and refuses a longer one.
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)
