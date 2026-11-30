@@ -43,6 +43,39 @@
       "detail": "Una versión con una vulnerabilidad alta o crítica no se publica. La versión anterior sigue sirviéndose y el deploy registra el motivo. Si falla el propio escáner, la versión se permite."
     }
   },
+  "scanFailure": {
+    "label": "Si el análisis falla",
+    "open": "Abierto",
+    "closed": "Cerrado",
+    "openHint": "Abierto: un release sale igualmente cuando el escáner falla o agota el tiempo. Se aplica a toda app con puerta bloqueante.",
+    "closedHint": "Cerrado: un release se retiene cuando el escáner falla o agota el tiempo, y las severidades desconocidas cuentan como críticas. Se aplica a toda app con puerta bloqueante.",
+    "confirmWeaken": "Confirmar ajuste más débil",
+    "saved": "Política de fallo de análisis actualizada.",
+    "error": "No se pudo actualizar la política de fallo de análisis."
+  },
+  "exceptions": {
+    "title": "Excepciones de CVE",
+    "hint": "Deja pasar un hallazgo por la puerta en esta app. Cada una necesita responsable, motivo y una caducidad de {{max}} días como máximo.",
+    "loading": "Cargando excepciones",
+    "empty": "Sin excepciones. La puerta evalúa todos los hallazgos.",
+    "expired": "Caducada",
+    "active": "Activa",
+    "until": "Hasta {{date}}",
+    "expiredOn": "Caducó el {{date}}",
+    "remove": "Quitar",
+    "removeLabel": "Quitar la excepción {{id}}",
+    "formLabel": "Añadir una excepción de CVE",
+    "vulnId": "ID de vulnerabilidad",
+    "vulnIdExample": "CVE-2024-12345",
+    "owner": "Responsable",
+    "reason": "Motivo",
+    "days": "Caduca en (días)",
+    "daysInvalid": "La caducidad debe estar entre 1 y {{max}} días.",
+    "add": "Añadir excepción",
+    "added": "Excepción añadida.",
+    "addError": "No se pudo añadir la excepción.",
+    "removeError": "No se pudo quitar la excepción."
+  },
   "reach": {
     "title": "Lo que Internet puede alcanzar",
     "description": "Cada dominio y puerto publicado por app y base de datos, con una corrección para lo que no debería estar abierto. Las correcciones usan los mismos controles que las páginas de apps, firewall y bases de datos.",

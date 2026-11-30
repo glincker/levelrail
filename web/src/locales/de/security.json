@@ -43,6 +43,39 @@
       "detail": "Ein Release mit einer hohen oder kritischen Schwachstelle geht nicht live. Das vorherige Release liefert weiter aus und der Deploy hält den Grund fest. Schlägt der Scanner selbst fehl, wird das Release erlaubt."
     }
   },
+  "scanFailure": {
+    "label": "Wenn der Scan fehlschlägt",
+    "open": "Offen",
+    "closed": "Geschlossen",
+    "openHint": "Offen: Ein Release geht trotzdem live, wenn der Scanner fehlschlägt oder abläuft. Gilt für jede App mit blockierendem Gate.",
+    "closedHint": "Geschlossen: Ein Release wird angehalten, wenn der Scanner fehlschlägt oder abläuft, und unbekannte Schweregrade zählen als kritisch. Gilt für jede App mit blockierendem Gate.",
+    "confirmWeaken": "Schwächere Einstellung bestätigen",
+    "saved": "Richtlinie bei Scan-Fehler aktualisiert.",
+    "error": "Die Richtlinie bei Scan-Fehler konnte nicht aktualisiert werden."
+  },
+  "exceptions": {
+    "title": "CVE-Ausnahmen",
+    "hint": "Lässt einen Befund für diese App am Gate vorbei. Jede braucht Eigentümer, Grund und ein Ablaufdatum in höchstens {{max}} Tagen.",
+    "loading": "Ausnahmen werden geladen",
+    "empty": "Keine Ausnahmen. Jeder Befund wird vom Gate bewertet.",
+    "expired": "Abgelaufen",
+    "active": "Aktiv",
+    "until": "Bis {{date}}",
+    "expiredOn": "Abgelaufen am {{date}}",
+    "remove": "Entfernen",
+    "removeLabel": "Ausnahme {{id}} entfernen",
+    "formLabel": "CVE-Ausnahme hinzufügen",
+    "vulnId": "Schwachstellen-ID",
+    "vulnIdExample": "CVE-2024-12345",
+    "owner": "Eigentümer",
+    "reason": "Grund",
+    "days": "Läuft ab in (Tagen)",
+    "daysInvalid": "Das Ablaufdatum muss zwischen 1 und {{max}} Tagen liegen.",
+    "add": "Ausnahme hinzufügen",
+    "added": "Ausnahme hinzugefügt.",
+    "addError": "Die Ausnahme konnte nicht hinzugefügt werden.",
+    "removeError": "Die Ausnahme konnte nicht entfernt werden."
+  },
   "reach": {
     "title": "Was das Internet erreichen kann",
     "description": "Jede Domain und jeder veröffentlichte Port pro App und Datenbank, mit einer Lösung für das, was nicht offen sein sollte. Die Lösungen nutzen dieselben Steuerungen wie die Seiten für Apps, Firewall und Datenbanken.",
