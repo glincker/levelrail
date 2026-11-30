@@ -3,7 +3,7 @@ package tui
 import (
 	"context"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 type logEntry struct {
@@ -150,7 +150,7 @@ func (m Model) logHeight() int {
 	return 1
 }
 
-func (m Model) keyLogs(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m Model) keyLogs(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	maxTop := len(m.logs.lines) - m.logHeight()
 	if maxTop < 0 {
 		maxTop = 0

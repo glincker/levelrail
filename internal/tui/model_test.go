@@ -11,8 +11,10 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")
@@ -105,22 +107,23 @@ func newTestModel(t *testing.T, api API, readOnly bool) Model {
 	return m.applyFast(f).applySlow(s)
 }
 
-func key(s string) tea.KeyMsg {
+func key(s string) tea.KeyPressMsg {
 	switch s {
 	case "enter":
-		return tea.KeyMsg{Type: tea.KeyEnter}
+		return tea.KeyPressMsg{Code: tea.KeyEnter}
 	case "esc":
-		return tea.KeyMsg{Type: tea.KeyEsc}
+		return tea.KeyPressMsg{Code: tea.KeyEscape}
 	case "backspace":
-		return tea.KeyMsg{Type: tea.KeyBackspace}
+		return tea.KeyPressMsg{Code: tea.KeyBackspace}
 	case "tab":
-		return tea.KeyMsg{Type: tea.KeyTab}
+		return tea.KeyPressMsg{Code: tea.KeyTab}
 	case "down":
-		return tea.KeyMsg{Type: tea.KeyDown}
+		return tea.KeyPressMsg{Code: tea.KeyDown}
 	case "space":
-		return tea.KeyMsg{Type: tea.KeySpace}
+		return tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}
 	}
-	return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
+	r, _ := utf8.DecodeRuneInString(s)
+	return tea.KeyPressMsg{Code: r, Text: s}
 }
 
 func press(m Model, keys ...string) (Model, tea.Cmd) {
@@ -266,7 +269,7 @@ func TestReadOnlyBlocksEveryMutation(t *testing.T) {
 	if m.mode == modeConfirm {
 		t.Fatal(":restart opened a confirmation in read-only mode")
 	}
-	if !strings.Contains(m.View(), "[READ-ONLY]") {
+	if !strings.Contains(m.render(), "[READ-ONLY]") {
 		t.Fatal("header must show read-only banner")
 	}
 	if strings.Contains(m.hintLine(), "restart") {
@@ -418,7 +421,8 @@ func TestViewGolden(t *testing.T) {
 	for name, setup := range cases {
 		t.Run(name, func(t *testing.T) {
 			m := setup(newTestModel(t, newFake(), false))
-			got := m.View() + "\n"
+			// lipgloss v2 always emits attributes and leaves downsampling to the program, so goldens hold layout only.
+			got := ansi.Strip(m.render()) + "\n"
 			path := filepath.Join("testdata", name+".golden")
 			if *update {
 				if err := os.MkdirAll("testdata", 0o750); err != nil {
@@ -448,12 +452,12 @@ func TestViewHeightIsStable(t *testing.T) {
 	m := newTestModel(t, newFake(), false)
 	for _, h := range []int{8, 12, 40} {
 		m.h = h
-		if got := strings.Count(m.View(), "\n") + 1; got != h {
+		if got := strings.Count(m.render(), "\n") + 1; got != h {
 			t.Errorf("height %d rendered %d lines", h, got)
 		}
 	}
 	m.w = 20
-	if !strings.Contains(m.View(), "too small") {
+	if !strings.Contains(m.render(), "too small") {
 		t.Fatal("tiny terminal should show a hint")
 	}
 }
