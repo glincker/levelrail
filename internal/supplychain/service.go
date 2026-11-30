@@ -32,6 +32,10 @@ type Store interface {
 	RecordsByAttempt(ctx context.Context, ids []string) (map[string]Record, error)
 	DeleteRecords(ctx context.Context, ids []string) error
 	DeleteApp(ctx context.Context, app string) error
+	// SaveException upserts by (app, vuln id) and returns the stored row.
+	SaveException(ctx context.Context, e Exception) (Exception, error)
+	DeleteException(ctx context.Context, app, id string) (bool, error)
+	ListExceptions(ctx context.Context, app string) ([]Exception, error)
 }
 
 // Resolver answers questions about apps and their deploy attempts.
@@ -215,6 +219,8 @@ func (s *Service) applyGate(ctx context.Context, settings Settings, rec *Record,
 		unknown = scan.Counts.Unknown
 	}
 	needsOverride := scan == nil && failClosed
+	excepted, expired := s.exceptionsFor(ctx, rec.App, scan)
+	scan = withoutExcepted(scan, excepted)
 	if scan != nil {
 		needsOverride = scan.Counts.Critical+unknown+gateHighCount(settings.Gate, scan) > 0
 	}
@@ -230,6 +236,7 @@ func (s *Service) applyGate(ctx context.Context, settings Settings, rec *Record,
 	if d.Code == CodeScanUnavailable && scanErr != nil {
 		d.Reason += " (" + scanFailureCause(scanErr) + ")"
 	}
+	d.Reason = annotateExceptions(d.Reason, excepted, expired)
 	rec.GateAction, rec.GateReason = d.Action, d.Reason
 	if err := s.persist(ctx, *rec); err != nil {
 		s.log.Warn("supplychain: save gate decision failed", slog.String("app", rec.App), slog.String("attempt_id", rec.AttemptID), slog.String("error", err.Error()))

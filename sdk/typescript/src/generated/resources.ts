@@ -311,6 +311,8 @@ export function createResources(op: Bind) {
       createPipeline: op("handleCreatePipeline"),
       /** Create Preview From Image Requires `deploy`. POST /api/v1/apps/{name}/previews */
       createPreviewFromImage: op("handleCreatePreviewFromImage"),
+      /** Create Scan Exception Requires `write`. POST /api/v1/apps/{name}/supply-chain/exceptions */
+      createScanException: op("handleCreateScanException"),
       /** One-shot scheduled deploys by id (scheduled_deploys.go): create and cancel need the deploy ability, reads n... Requires `deploy`. POST /api/v1/apps/{name}/scheduled-deploys */
       createScheduledDeploy: op("handleCreateScheduledDeploy"),
       /** Create Scheduled Task Requires `root`. POST /api/v1/apps/{name}/jobs */
@@ -391,6 +393,8 @@ export function createResources(op: Bind) {
       deletePublishLock: op("handleDeletePublishLock"),
       /** Delete Rollout Requires `deploy`. DELETE /api/v1/apps/{name}/rollout */
       deleteRollout: op("handleDeleteRollout"),
+      /** Delete Scan Exception Requires `write`. DELETE /api/v1/apps/{name}/supply-chain/exceptions/{id} */
+      deleteScanException: op("handleDeleteScanException"),
       /** Delete Scheduled Task Requires `write`. DELETE /api/v1/apps/{name}/jobs/{id} */
       deleteScheduledTask: op("handleDeleteScheduledTask"),
       /** Delete Scheduled Task Requires `write`. DELETE /api/v1/apps/{name}/scheduled-tasks/{id} */
@@ -827,6 +831,8 @@ export function createResources(op: Bind) {
       listPreviews: op("handleListPreviews"),
       /** List Rollback Targets Requires `read`. GET /api/v1/apps/{name}/rollback-targets */
       listRollbackTargets: op("handleListRollbackTargets"),
+      /** List Scan Exceptions Requires `read`. GET /api/v1/apps/{name}/supply-chain/exceptions */
+      listScanExceptions: op("handleListScanExceptions"),
       /** List Scheduled Deploys Requires `read`. GET /api/v1/apps/{name}/scheduled-deploys */
       listScheduledDeploys: op("handleListScheduledDeploys"),
       /** List Scheduled Task Runs Requires `read`. GET /api/v1/apps/{name}/job-runs */

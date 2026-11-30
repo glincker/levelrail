@@ -154,6 +154,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_STACK_SOLO_SELF_APPROVE` | [`stacks.solo_self_approve`](/runtime-settings#security) | `false` |
 | `APP_SCAN_DEFAULT_ENABLED` | [`supply_chain.default_enabled`](/runtime-settings#security) | `false` |
 | `APP_SCAN_DEFAULT_GATE` | [`supply_chain.default_gate`](/runtime-settings#security) | `off` |
+| `APP_SUPPLYCHAIN_EXCEPTION_MAX_DAYS` | [`supply_chain.exception_max_days`](/runtime-settings#security) | `90` |
+| `APP_SUPPLYCHAIN_GATE_ON_SCAN_FAILURE` | [`supply_chain.gate_on_scan_failure`](/runtime-settings#security) | `open` |
 | `APP_TEMPLATE_CAP_DEVICES` | [`templates.cap_devices`](/runtime-settings#security) | `false` |
 | `APP_TEMPLATE_CAP_DOCKER_API` | [`templates.cap_docker_api`](/runtime-settings#security) | `false` |
 | `APP_TEMPLATE_CAP_HOST_NETWORK` | [`templates.cap_host_network`](/runtime-settings#security) | `false` |

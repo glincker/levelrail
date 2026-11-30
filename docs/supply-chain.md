@@ -73,6 +73,10 @@ Every service of a multi-service deploy is gated on its own settings, and one bl
 
 To let one blocked release through, an operator arms an override with a reason (**Deploy settings**, **Supply chain**, or `levelrail-cli apps scan override web --reason "..."`). It applies to the next release only, expires after `APP_SCAN_OVERRIDE_TTL` (default 1 hour), and the reason is recorded in the app timeline and the audit log. A deploy freeze still applies as usual: the gate runs after a build, so it never releases a frozen deploy.
 
+## CVE exceptions
+
+When one finding has no fix yet, add an exception instead of arming an override every deploy. An exception names one vulnerability id for one app and needs an owner, a reason and an expiry that is no later than `supply_chain.exception_max_days` (default 90) from now. While it is live, that finding does not count toward `block_on_critical` or `block_on_high`, and the gate reason on the deploy lists the exception with its owner. After the expiry the exception is ignored and the release blocks again, with the lapsed id named in the reason. Stored scan counts are never reduced. Creating and deleting an exception writes an app timeline event. Scans stored before this feature carry no finding list, so rescan a deploy before relying on an exception for it. Manage them with `GET`, `POST` and `DELETE /api/v1/apps/{name}/supply-chain/exceptions`.
+
 ## What is not covered
 
 - Only Dockerfile builds get an SBOM. Railpack builds, image deploys, static sites and builds dispatched to a remote node record none. Those deploys show no supply chain section data.
@@ -93,6 +97,8 @@ SBOM documents live in `DataDir/supplychain/<app>/<deploy>.sbom.json`, never in 
 | `GET /api/v1/apps/{name}/deployments/{id}/sbom` | SBOM summary. Add `?download=true` for the raw document. |
 | `GET /api/v1/apps/{name}/deployments/{id}/vulnerabilities` | Scan result and gate decision. |
 | `POST /api/v1/apps/{name}/deployments/{id}/scan` | Scan now. |
+| `GET`, `POST /api/v1/apps/{name}/supply-chain/exceptions` | List or add a CVE exception (`vuln_id`, `owner`, `reason`, `expires_at`). |
+| `DELETE /api/v1/apps/{name}/supply-chain/exceptions/{id}` | Remove an exception. |
 
 `GET /api/v1/apps/{name}/deploy-attempts` and `GET /api/v1/deployments` gain two nullable fields: `sbom_packages` and `vuln_counts`. The MCP server exposes `get_deploy_sbom` and `get_deploy_vulnerabilities`, both read only.
 

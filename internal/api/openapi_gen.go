@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2474 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2477 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -523,6 +523,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/streams/{id}", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppStream", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/supply-chain", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetSupplyChain", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/supply-chain", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutSupplyChain", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/supply-chain/exceptions", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListScanExceptions", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/supply-chain/exceptions", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateScanException", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/supply-chain/exceptions/{id}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteScanException", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/supply-chain/override", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSupplyChainOverride", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/tags", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppTags", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/tags", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAttachAppTag", Description: ""},
