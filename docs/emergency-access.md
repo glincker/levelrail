@@ -76,6 +76,16 @@ sudo APP_DATA_DIR=/var/lib/levelrail-data /usr/local/bin/levelrail emergency-unl
 sudo APP_DATA_DIR=/var/lib/levelrail-data /usr/local/bin/levelrail emergency-token --ttl 1h
 ```
 
+### From the CLI
+
+```bash
+lrail security lock --reason "suspected token leak" --confirm LOCK
+lrail security lock-status
+lrail security unlock --reason "rotated and verified" --confirm UNLOCK
+```
+
+The reason is required. The word `LOCK` (or `UNLOCK`) must be typed at the prompt or passed with `--confirm`; `--yes` does not replace it. Your password is asked for at a hidden prompt, never taken from flags or the environment. When some revocations fail the lock still holds, the command exits `9` with the counts, and running it again retries them. `lock-status` and all three commands accept `--json`.
+
 ## Locked out by a session policy
 
 An IP allowlist or a required second factor in a [session policy](session-policy.md) can lock everyone out, including holders of an emergency token. Remove every session policy from the host, then sign in again:
