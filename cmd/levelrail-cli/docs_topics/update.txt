@@ -1,0 +1,14 @@
+Update: keep this CLI current.
+
+  {prog} update --check                 current version, latest release, whether an update exists
+  {prog} update --check --exit-code     the same, exit 10 when an update is available
+  {prog} update --dry-run               show what would change, download nothing
+  {prog} update --yes                   replace this binary with the verified latest release
+  {prog} update --version TAG --yes     install a specific release, also a downgrade
+  {prog} update --channel beta --yes    include prereleases
+
+The download is checked against its checksum and Sigstore signature, and nothing
+changes if either fails. A binary owned by a package manager is refused with the
+right upgrade command. LEVELRAIL_NO_UPDATE_CHECK=1 turns off the update hint.
+
+Next: {prog} update --help

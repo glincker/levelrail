@@ -1,0 +1,13 @@
+Domains: point a domain at an app and check that it is live.
+
+  {prog} apps domains add <app> <domain>    attach a domain (--dns auto, off or preview)
+  {prog} domains list                       every app's domains in one call
+  {prog} domains check <app> <domain>       real DNS lookup: does the domain reach this control plane
+  {prog} domains wait <domain>              wait until DNS and the certificate are live
+  {prog} domains check-all                  DNS, certificate and site for every domain, with a next step
+  {prog} up --domain <domain>               add the domain once a new app is live
+
+Wildcard certificates need a DNS provider: see "domains cloudflare-dns",
+"domains route53-dns", "domains google-cloud-dns" and "domains dns-connect".
+
+Next: {prog} domains --help

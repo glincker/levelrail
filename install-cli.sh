@@ -618,6 +618,8 @@ install_completions() {
 
 write_overview_page() {
 	dir="$1"
+	# A generated lrail.1 shipped in the archive wins over the fallback page.
+	[ -f "$dir/lrail.1" ] && return 0
 	{
 		printf '.TH LRAIL 1 "" "levelrail-cli"\n.SH NAME\nlrail, levelrail-cli \\- command line client for Levelrail\n'
 		printf '.SH SYNOPSIS\n.B lrail\n.I command\n[options]\n'

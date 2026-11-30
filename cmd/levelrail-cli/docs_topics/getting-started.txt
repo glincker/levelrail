@@ -1,0 +1,17 @@
+Getting started: sign in, deploy a project, open it.
+
+  {prog} auth login --device       print a code, approve it in the dashboard
+  {prog} whoami                    check which server and account you are using
+  {prog} init                      write app.yaml, AGENTS.md and .mcp.json for this project
+  {prog} up --with postgres        create or update the app, connect a database, build and follow the deploy
+  {prog} open <app>                print the app's public URLs
+
+The control plane URL comes from --api-url, then LEVELRAIL_API_URL or APP_API_URL,
+then the saved profile (default http://localhost:8080). Use --profile NAME to keep
+more than one server.
+
+"up" builds from the directory's git remote "origin" (push the branch first); a
+directory without a remote is uploaded instead. It exits 0 when healthy, 7 when not
+healthy and 6 on timeout.
+
+Next: {prog} docs deploy, {prog} docs auth, {prog} help advanced
