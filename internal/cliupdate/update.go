@@ -306,8 +306,10 @@ func keepBackup(exe, backup string) error {
 func ManagedPathHint(path string) string {
 	p := filepath.ToSlash(path)
 	switch {
+	case strings.Contains(p, "/Cellar/levelrail-cli/"):
+		return "installed from the old Homebrew tap formula, switch to homebrew-core with: brew uninstall levelrail-cli && brew install levelrail"
 	case strings.Contains(p, "/Cellar/") || strings.HasPrefix(p, "/opt/homebrew/") || strings.HasPrefix(p, "/home/linuxbrew/"):
-		return "installed by Homebrew, run: brew upgrade levelrail-cli"
+		return "installed by Homebrew, run: brew upgrade levelrail"
 	case strings.HasPrefix(p, "/nix/store/"):
 		return "installed by Nix, update it through your Nix configuration"
 	case strings.HasPrefix(p, "/usr/bin/") || strings.HasPrefix(p, "/bin/"):

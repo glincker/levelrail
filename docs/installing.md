@@ -566,7 +566,7 @@ See the [CLI reference](/cli-reference) for every command.
 
 | Method | Command |
 | --- | --- |
-| Homebrew (macOS and Linux) | `brew install levelrail` |
+| Homebrew (macOS and Linux) | `brew install levelrail` ([formula page](https://formulae.brew.sh/formula/levelrail)) |
 | Scoop and winget (Windows) | See [Install on Windows and Linux](#install-on-windows-and-linux). Use the PowerShell installer above until then. |
 | npm, yarn or pnpm | `npx levelrail-cli <command>` or `npm install --global levelrail-cli` ([details](#use-the-cli-from-npm)) |
 | Go | `go install github.com/glincker/levelrail/cmd/levelrail-cli@latest` |

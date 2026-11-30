@@ -38,7 +38,7 @@ func TestUpgradeCommand(t *testing.T) {
 		{MethodNPM, "npm install --global levelrail-cli@latest"},
 		{MethodPNPM, "pnpm add --global levelrail-cli@latest"},
 		{MethodYarn, "yarn global add levelrail-cli@latest"},
-		{MethodBrew, "brew upgrade levelrail-cli"},
+		{MethodBrew, "brew upgrade levelrail"},
 		{MethodBinary, "levelrail-cli update"},
 	}
 	for _, c := range cases {

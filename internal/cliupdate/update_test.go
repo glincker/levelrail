@@ -377,8 +377,9 @@ func TestUpdateKeepsBackup(t *testing.T) {
 func TestManagedPathHint(t *testing.T) {
 	for _, tc := range []struct{ path, want string }{
 		{"/usr/bin/levelrail-cli", "system package manager"},
-		{"/opt/homebrew/Cellar/levelrail-cli/1.0/bin/levelrail-cli", "brew upgrade"},
-		{"/opt/homebrew/bin/levelrail-cli", "brew upgrade"},
+		{"/opt/homebrew/Cellar/levelrail-cli/1.0/bin/levelrail-cli", "brew uninstall levelrail-cli && brew install levelrail"},
+		{"/opt/homebrew/Cellar/levelrail/1.5.17/bin/levelrail-cli", "brew upgrade levelrail"},
+		{"/opt/homebrew/bin/levelrail-cli", "brew upgrade levelrail"},
 		{"/nix/store/abc-levelrail/bin/levelrail-cli", "Nix"},
 		{"/usr/local/bin/levelrail-cli", ""},
 		{"/home/me/.local/bin/levelrail-cli", ""},
