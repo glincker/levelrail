@@ -11,12 +11,20 @@ class Levelrail < Formula
 
   depends_on "go" => :build
 
+  # Homebrew core requires source builds to declare the network sandbox: modules
+  # are fetched in a separate step, the build itself runs offline.
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = "-s -w -X github.com/glincker/levelrail/internal/version.Version=@TAG@"
     system "go", "build", *std_go_args(output: bin/"levelrail-cli", ldflags:), "./cmd/levelrail-cli"
     bin.install_symlink "levelrail-cli" => "lrail"
 
-    generate_completions_from_executable(bin/"levelrail-cli", "completion")
+    generate_completions_from_executable(bin/"levelrail-cli", "completion", base_name: "levelrail-cli")
     generate_completions_from_executable(bin/"lrail", "completion", base_name: "lrail")
 
     system bin/"levelrail-cli", "docs", "--format", "man", "--out-dir", buildpath/"man"
