@@ -30,20 +30,32 @@ func LoadManifests(fsys fs.FS, dir string) ([]Manifest, error) {
 	if err != nil {
 		return nil, fmt.Errorf("catalog: read manifests dir %q: %w", dir, err)
 	}
+	type result struct {
+		m   Manifest
+		err error
+		ok  bool
+	}
+	dirs := make([]string, 0, len(entries))
+	for _, e := range entries {
+		if e.IsDir() {
+			dirs = append(dirs, e.Name())
+		}
+	}
+	results := make([]result, len(dirs))
+	forEachParallel(len(dirs), func(i int) {
+		m, err := LoadManifest(fsys, path.Join(dir, dirs[i]))
+		results[i] = result{m: m, err: err, ok: err == nil}
+	})
 	var (
 		out  []Manifest
 		errs []error
 	)
-	for _, e := range entries {
-		if !e.IsDir() {
+	for _, r := range results {
+		if !r.ok {
+			errs = append(errs, r.err)
 			continue
 		}
-		m, err := LoadManifest(fsys, path.Join(dir, e.Name()))
-		if err != nil {
-			errs = append(errs, err)
-			continue
-		}
-		out = append(out, m)
+		out = append(out, r.m)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
 	return out, errors.Join(errs...)
@@ -221,17 +233,22 @@ func validateComposeWith(body []byte, grants map[string][]string) (map[string]bo
 var manifestTemplates = mustLoadManifestTemplates()
 
 func mustLoadManifestTemplates() []Template {
+	// Referencing the preload starts the registry decode in the background
+	// before the manifests are decoded here.
+	_ = registryPreload
 	ms, err := LoadManifests(manifestFS, manifestDir)
 	if err != nil {
 		panic(err)
 	}
-	out := make([]Template, 0, len(ms))
-	for _, m := range ms {
-		t, err := m.Template()
+	out := make([]Template, len(ms))
+	errs := make([]error, len(ms))
+	forEachParallel(len(ms), func(i int) {
+		out[i], errs[i] = ms[i].Template()
+	})
+	for _, err := range errs {
 		if err != nil {
 			panic(err)
 		}
-		out = append(out, t)
 	}
 	return out
 }

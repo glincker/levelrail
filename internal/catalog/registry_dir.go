@@ -95,26 +95,39 @@ func LoadRegistryEntriesFS(fsys fs.FS) ([]RegistryEntry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read registry: %w", err)
 	}
-	var out []RegistryEntry
+	var names []string
 	for _, e := range entries {
-		if !e.IsDir() {
-			continue
+		if e.IsDir() {
+			names = append(names, e.Name())
 		}
-		sub, err := fs.Sub(fsys, e.Name())
-		if err != nil {
-			return nil, fmt.Errorf("read %s: %w", e.Name(), err)
-		}
-		t, m, err := loadRegistryTemplate(sub, e.Name())
+	}
+	out := make([]RegistryEntry, len(names))
+	errs := make([]error, len(names))
+	forEachParallel(len(names), func(i int) {
+		out[i], errs[i] = loadRegistryEntry(fsys, names[i])
+	})
+	for _, err := range errs {
 		if err != nil {
 			return nil, err
 		}
-		if t.ID != e.Name() {
-			return nil, fmt.Errorf("registry folder %s holds template id %q", e.Name(), t.ID)
-		}
-		out = append(out, RegistryEntry{Template: t, Meta: m})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Template.ID < out[j].Template.ID })
 	return out, nil
+}
+
+func loadRegistryEntry(fsys fs.FS, name string) (RegistryEntry, error) {
+	sub, err := fs.Sub(fsys, name)
+	if err != nil {
+		return RegistryEntry{}, fmt.Errorf("read %s: %w", name, err)
+	}
+	t, m, err := loadRegistryTemplate(sub, name)
+	if err != nil {
+		return RegistryEntry{}, err
+	}
+	if t.ID != name {
+		return RegistryEntry{}, fmt.Errorf("registry folder %s holds template id %q", name, t.ID)
+	}
+	return RegistryEntry{Template: t, Meta: m}, nil
 }
 
 func loadRegistryTemplate(folder fs.FS, name string) (Template, RegistryMeta, error) {

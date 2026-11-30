@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"io/fs"
+	"sync"
 
 	"github.com/glincker/levelrail/registry"
 )
@@ -14,15 +15,38 @@ var registryOnlyTemplates, registryOnlyMeta = mustLoadRegistryOnly()
 // unserved until their registry compose is fixed, then the entry is deleted here.
 var heldBack = map[string]string{}
 
+// registryPreload decodes the embedded registry in the background so it
+// overlaps the manifest decode; mustLoadRegistryOnly waits for it.
+var registryPreload = startRegistryPreload()
+
+func startRegistryPreload() func() []RegistryEntry {
+	type result struct {
+		entries []RegistryEntry
+		err     error
+	}
+	ch := make(chan result, 1)
+	go func() {
+		sub, err := fs.Sub(registry.Templates, "templates")
+		if err != nil {
+			ch <- result{err: err}
+			return
+		}
+		entries, err := LoadRegistryEntriesFS(sub)
+		ch <- result{entries: entries, err: err}
+	}()
+	var once sync.Once
+	var res result
+	return func() []RegistryEntry {
+		once.Do(func() { res = <-ch })
+		if res.err != nil {
+			panic(res.err)
+		}
+		return res.entries
+	}
+}
+
 func mustLoadRegistryOnly() ([]Template, map[string]TemplateMeta) {
-	sub, err := fs.Sub(registry.Templates, "templates")
-	if err != nil {
-		panic(err)
-	}
-	entries, err := LoadRegistryEntriesFS(sub)
-	if err != nil {
-		panic(err)
-	}
+	entries := registryPreload()
 	have := map[string]bool{}
 	for _, t := range compiledTemplates {
 		have[t.ID] = true
