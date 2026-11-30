@@ -55,6 +55,8 @@ The release workflow builds every binary, attaches them to the GitHub Release, a
 
 ### Homebrew
 
+The CLI formula `levelrail` lives in homebrew-core, and Homebrew bumps it by itself: BrewTestBot checks our GitHub tags and releases and opens a version bump pull request for each new release, which merges once its checks pass. Nothing in our release workflow touches homebrew-core. Cut a normal `vX.Y.Z` tag with a published GitHub release, and the bump pull request appears within hours. The tap formula `levelrail-cli` below is deprecated and kept only so older installs get a notice; the agent formula is still published there.
+
 `publish-homebrew` renders `Formula/levelrail-cli.rb` from the release's `checksums.txt` and pushes it to `glincker/homebrew-tap` over SSH. It uses a deploy key that has write access to that one repo (the `HOMEBREW_TAP_DEPLOY_KEY` secret), and the step skips when the secret is missing. Users install with `brew install glincker/tap/levelrail-cli`. A personal tap has no popularity requirement; only `homebrew/core` does.
 
 One-time setup:
