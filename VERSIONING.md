@@ -58,7 +58,8 @@ Generated from `CHANGELOG.md` by `node scripts/gen-versions-table.mjs`. Do not e
 <!-- versions:begin -->
 | Version | Date | Status | Notes |
 | --- | --- | --- | --- |
-| 1.5.16 | 2026-11-29 | Latest | [Release notes](https://github.com/glincker/levelrail/releases/tag/v1.5.16) |
+| 1.5.17 | 2026-11-29 | Latest | [Release notes](https://github.com/glincker/levelrail/releases/tag/v1.5.17) |
+| 1.5.16 | 2026-11-29 |  | [Release notes](https://github.com/glincker/levelrail/releases/tag/v1.5.16) |
 | 1.5.15 | 2026-11-28 |  | [Release notes](https://github.com/glincker/levelrail/releases/tag/v1.5.15) |
 | 1.5.14 | 2026-11-28 |  | [Release notes](https://github.com/glincker/levelrail/releases/tag/v1.5.14) |
 | 1.5.13 | 2026-11-27 |  | [Release notes](https://github.com/glincker/levelrail/releases/tag/v1.5.13) |

@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.5.17](https://github.com/glincker/levelrail/compare/v1.5.16...v1.5.17) (2026-11-29)
+
+
+### Features
+
+* domain detail page with one readiness strip and balanced settings cards ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* **security:** nudge accounts without 2FA to set up an authenticator app ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* sign and verify add-on pack files from a key file ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+
+
+### Bug Fixes
+
+* apply writes a vault ref before unsetting the plain env key ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* buildah builds report their driver and cache hits, quieter failures, clearer control plane build host ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* check the env contract when env is written, applied, restored or rolled back ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* classify add-on, hub and env contract routes in the authz guards and clear lint findings ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* dashboard Start tab paints its sections independently instead of one grey block ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* git push builds, queued builds and held git replays now honor the env contract in block mode ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* image and build deploys now run the env contract gate and the CLI prints its warning ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* keep the screego description and slogan in step with its manifest and silence a false credential lint ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* promote, bulk, scheduled, approved, compose and multi-service deploys now run the env contract gate ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+* screego health probe on /health, neutral logo for four templates ([b5424a1](https://github.com/glincker/levelrail/commit/b5424a139245079b9113292c45e7aa274a3f997b))
+
 ## [1.5.16](https://github.com/glincker/levelrail/compare/v1.5.15...v1.5.16) (2026-11-29)
 
 

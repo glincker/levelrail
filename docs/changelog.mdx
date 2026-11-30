@@ -4,6 +4,28 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.5.17" description="2026-11-29">
+**Features**
+
+* domain detail page with one readiness strip and balanced settings cards
+* **security:** nudge accounts without 2FA to set up an authenticator app
+* sign and verify add-on pack files from a key file
+
+
+**Bug Fixes**
+
+* apply writes a vault ref before unsetting the plain env key
+* buildah builds report their driver and cache hits, quieter failures, clearer control plane build host
+* check the env contract when env is written, applied, restored or rolled back
+* classify add-on, hub and env contract routes in the authz guards and clear lint findings
+* dashboard Start tab paints its sections independently instead of one grey block
+* git push builds, queued builds and held git replays now honor the env contract in block mode
+* image and build deploys now run the env contract gate and the CLI prints its warning
+* keep the screego description and slogan in step with its manifest and silence a false credential lint
+* promote, bulk, scheduled, approved, compose and multi-service deploys now run the env contract gate
+* screego health probe on /health, neutral logo for four templates
+</Update>
+
 <Update label="1.5.16" description="2026-11-29">
 **Features**
 
