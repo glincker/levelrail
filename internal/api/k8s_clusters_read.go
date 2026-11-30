@@ -47,10 +47,15 @@ func (rt *Router) k8sReadClient(w http.ResponseWriter, r *http.Request) (*k8scon
 // writeK8sCallError maps a cluster call failure to a status without echoing the server body.
 // need names the permission the call required, empty when it is not a cluster-scope read.
 func writeK8sCallError(w http.ResponseWriter, err error, need string) {
+	writeK8sCallErrorFix(w, err, need, "the read-only ClusterRole from clusters rbac --cluster-read")
+}
+
+// writeK8sCallErrorFix is writeK8sCallError with the role that grants need named by the caller.
+func writeK8sCallErrorFix(w http.ResponseWriter, err error, need, fix string) {
 	switch classifyK8sError(err) {
 	case "unauthorized", "forbidden":
 		if need != "" {
-			writeError(w, http.StatusBadGateway, "the cluster refused the stored credential: it lacks the cluster-scope permission "+need+"; the namespaced role from clusters rbac does not grant it, add the read-only ClusterRole from clusters rbac --cluster-read")
+			writeError(w, http.StatusBadGateway, "the cluster refused the stored credential: it lacks the cluster-scope permission "+need+"; the namespaced role from clusters rbac does not grant it, add "+fix)
 			return
 		}
 		writeError(w, http.StatusBadGateway, "the cluster refused the stored credential for this read")
@@ -166,8 +171,8 @@ func (rt *Router) handleListK8sWorkloads(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if err != nil {
-		// The --cluster-read ClusterRole lacks deployments, so its hint would mislead here.
-		writeK8sCallError(w, err, "")
+		// Deployments are an opt-in role of their own: their specs can carry env values.
+		writeK8sCallErrorFix(w, err, "list deployments", "the read-only workloads ClusterRole from clusters rbac --workloads")
 		return
 	}
 	out := make([]k8sWorkloadRow, 0, len(page.Items))

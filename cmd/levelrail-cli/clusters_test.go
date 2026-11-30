@@ -119,6 +119,33 @@ func TestClustersRBACClusterReadFlagAddsSeparateReadOnlyRole(t *testing.T) {
 	}
 }
 
+func TestClustersRBACWorkloadsFlagAddsDeploymentsOnlyReadRole(t *testing.T) {
+	def, _ := runCLIExpectOK(t, []string{"clusters", "rbac", "--namespace", "apps", "--cluster-read"})
+	if strings.Contains(def, "workloads-read") || strings.Contains(def[strings.Index(def, "kind: ClusterRole\n"):], "deployments") {
+		t.Errorf("--cluster-read must not grant deployments:\n%s", def)
+	}
+	out, _ := runCLIExpectOK(t, []string{"clusters", "rbac", "--namespace", "apps", "--workloads"})
+	i := strings.Index(out, "name: levelrail-workloads-read")
+	if i < 0 {
+		t.Fatalf("missing workloads role:\n%s", out)
+	}
+	role := out[strings.LastIndex(out[:i], "---"):]
+	for _, want := range []string{"kind: ClusterRole\n", "kind: ClusterRoleBinding", `apiGroups: ["apps"]`, `resources: ["deployments"]`, `verbs: ["get", "list"]`, "name: levelrail\n    namespace: apps"} {
+		if !strings.Contains(role, want) {
+			t.Errorf("missing %q:\n%s", want, role)
+		}
+	}
+	for _, bad := range []string{"secrets", "pods", "configmaps", "watch", "create", "update", "patch", "delete", "nodes", `"*"`} {
+		if strings.Contains(role, bad) {
+			t.Errorf("workloads role must not contain %q:\n%s", bad, role)
+		}
+	}
+	both, _ := runCLIExpectOK(t, []string{"clusters", "rbac", "--namespace", "apps", "--cluster-read", "--workloads"})
+	if !strings.Contains(both, "levelrail-cluster-read") || !strings.Contains(both, "levelrail-workloads-read") {
+		t.Errorf("flags combine:\n%s", both)
+	}
+}
+
 func TestRun_ClustersLogsAndRemove(t *testing.T) {
 	var gotPath, gotQuery, gotMethod string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

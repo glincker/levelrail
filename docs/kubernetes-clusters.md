@@ -125,7 +125,13 @@ Listing nodes and namespaces needs cluster-scope reads, which that Role does not
 levelrail-cli clusters rbac --namespace levelrail-managed --cluster-read
 ```
 
-Listing other workloads needs `list` on `deployments.apps`: cluster wide (a ClusterRole you add yourself, since `--cluster-read` does not include it), or in one namespace when filtered with `--namespace`, which the namespaced Role grants for its own namespace.
+Listing other workloads cluster wide needs `get` and `list` on `deployments` in the `apps` group, which `--cluster-read` does not grant. Add `--workloads` to print a separate read-only ClusterRole and ClusterRoleBinding (`levelrail-workloads-read`, bound to the same ServiceAccount) for exactly that. A filtered list (`clusters workloads NAME --namespace NS`) in the Role's own namespace works without it. The flags combine:
+
+```bash
+levelrail-cli clusters rbac --namespace levelrail-managed --cluster-read --workloads
+```
+
+This role is opt-in on purpose. A Deployment spec can contain env values, possibly secrets, so the credential can read every one of them in the cluster. Levelrail itself decodes only the name, namespace, replicas, images and ready counts.
 
 Create the service account token yourself and pass it with `--token-file`.
 
@@ -178,6 +184,8 @@ levelrail-cli clusters disconnect prod
 ### Other workloads
 
 `clusters workloads NAME` lists the Deployments in the cluster that Levelrail did not deploy (no `app.kubernetes.io/managed-by=levelrail` label), read-only. Each row shows the namespace, name, first container image, and ready and desired replicas; env, command, args, labels and annotations are never decoded or returned. Every namespace is listed, `kube-system` included; pass `--namespace NS` to narrow it. Pages hold up to `k8s.workloads_page_size` (100 by default, at most 500) rows; when a page is truncated the CLI prints the `--continue` token for the next one. The API is `GET /api/v1/clusters/{name}/workloads?namespace=&limit=&continue=`, and the cluster page in the dashboard shows the same list in its "Other workloads in this cluster" card. There is no adopt or manage action.
+
+Listing every namespace needs the opt-in ClusterRole from `clusters rbac --workloads` (see [What permissions does Levelrail need on the cluster?](#what-permissions-does-levelrail-need-on-the-cluster)); without it the cluster refuses the read and the error names that flag. A Deployment spec can contain env values, possibly secrets, so that role lets the stored credential read them, while Levelrail itself decodes only name, namespace, replicas, images and ready counts. Through the agent relay (k8srelay) the cluster wide list stays refused: an agent cluster sees only its own namespaces.
 
 ## How do I deploy an app?
 
@@ -254,7 +262,7 @@ The feature itself is experimental. See [Feature status](/feature-status) for ho
 - `pass exactly one of --kubeconfig or --server` and `--server needs --token-file`: give one connection method.
 - `a cluster with this name already exists`: pick another name or disconnect first.
 - `cluster is unreachable or its credentials cannot be loaded`: run `clusters test NAME` and check the address and the token.
-- `the cluster refused the stored credential: it lacks the cluster-scope permission`: add the ClusterRole from `clusters rbac --cluster-read`.
+- `the cluster refused the stored credential: it lacks the cluster-scope permission`: add the ClusterRole the message names, from `clusters rbac --cluster-read` (nodes, namespaces) or `clusters rbac --workloads` (other workloads).
 - `the namespace already exists and is not managed by levelrail; add it to k8s.allowed_namespaces to use it`: add it to the setting.
 - `the namespace does not exist and the service account cannot create namespaces`: deploy into the namespace the role was made for (`clusters rbac --namespace NS`). A namespace you created by hand also needs `k8s.allowed_namespaces`, unless it is the default namespace or carries the levelrail label.
 - `the host is already used by an ingress that levelrail does not own`: choose another host.
