@@ -254,9 +254,12 @@ func runExplain(prog string, args []string, stdout, stderr io.Writer, _ func(str
 		_, _ = fmt.Fprintf(stderr, "%s: %s\n", prog, err)
 		return exitValidation
 	}
-	if fs.NArg() != 1 {
+	if fs.NArg() > 1 {
 		_, _ = fmt.Fprint(stderr, explainUsage(prog))
 		return exitUsage
+	}
+	if rc, handled := explainErrorCode(prog, fs.Arg(0), *jsonOut, stdout, stderr); handled {
+		return rc
 	}
 	doc, err := loadSchemaDoc()
 	if err != nil {
@@ -271,6 +274,9 @@ func runExplain(prog string, args []string, stdout, stderr io.Writer, _ func(str
 		}
 	}
 	if err != nil {
+		if rc, handled := unknownErrorCode(prog, fs.Arg(0), *jsonOut, stdout, stderr); handled {
+			return rc
+		}
 		return reportError(stdout, stderr, *jsonOut, err)
 	}
 	if err := renderResult(stdout, format, *queryFlag, res, func() { printExplainHuman(stdout, res) }); err != nil {
@@ -310,12 +316,16 @@ func explainUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s explain <kind[.field[.field...]]> [flags]
   %[1]s explain <app.yaml path> [flags]
+  %[1]s explain [error-code] [flags]
 
 Documents a resource kind or one of its fields from the embedded resource
 schema, for example "%[1]s explain app.spec.service". Works offline.
 List the kinds with "%[1]s api-resources". An app.yaml path such as
 "services.web.health.readiness" or "replicas" is also accepted; "appspec"
 lists the top level fields.
+
+An error code from a failed command, such as plan_stale, prints what it means,
+why it happens and the next command. With no argument the known codes are listed.
 
 Flags:
   --json            print the result as JSON, nothing else

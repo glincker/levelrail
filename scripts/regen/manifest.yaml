@@ -104,6 +104,15 @@ entries:
     deterministic: content
     note: verb set only; the nesting in internal/clitree/tree.go stays hand-written, TestCommandTree_MatchesDispatchSwitches compares both
 
+  - id: errorcodes
+    kind: generator
+    run: ["go:./scripts/gen-errorcodes"]
+    check_run: ["go:./scripts/gen-errorcodes", "--check"]
+    inputs: ["internal/iac/codes.go", "internal/failure/classes.go", "internal/api/errclass.go", "scripts/gen-errorcodes/**"]
+    outputs: ["cmd/levelrail-cli/error_codes_gen.go"]
+    deterministic: content
+    note: registry of stable server error codes behind lrail explain
+
   - id: clitheme
     kind: generator
     run: ["go:./scripts/gen-clitheme"]

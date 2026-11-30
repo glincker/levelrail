@@ -5,7 +5,7 @@ package iac
 
 // Plan item codes, set on Change.Code when an item cannot be planned.
 const (
-	// CodeItemFailed is the fallback for a failure with no more specific code.
+	// CodeItemFailed means the item failed and no more specific code applies.
 	CodeItemFailed = "item_failed"
 	// CodePermissionDenied means the token may not read or write the resource.
 	CodePermissionDenied = "permission_denied"
@@ -23,27 +23,42 @@ const (
 
 // Reference codes, for a declared resource that points at one that is absent.
 const (
-	CodeRefProjectMissing     = "ref_project_missing"
+	// CodeRefProjectMissing means a declared resource names a project that does not exist.
+	CodeRefProjectMissing = "ref_project_missing"
+	// CodeRefEnvironmentMissing means a declared resource names an environment that does not exist.
 	CodeRefEnvironmentMissing = "ref_environment_missing"
-	CodeRefAppMissing         = "ref_app_missing"
-	CodeRefSecretMissing      = "ref_secret_missing"
+	// CodeRefAppMissing means a declared resource names an app that does not exist.
+	CodeRefAppMissing = "ref_app_missing"
+	// CodeRefSecretMissing means a declared resource names a secret that does not exist.
+	CodeRefSecretMissing = "ref_secret_missing"
 	// CodeRegistryCredentialNotFound means an App names a registry credential the control plane does not have.
 	CodeRegistryCredentialNotFound = "registry_credential_not_found" //nolint:gosec // error code name, not a credential
 )
 
 // Document and request codes, set outside planning (schema, stacks, apply).
 const (
-	CodeSchemaUnknownField       = "schema_unknown_field"
+	// CodeSchemaUnknownField means the document uses a field the schema does not define.
+	CodeSchemaUnknownField = "schema_unknown_field"
+	// CodeSchemaVersionUnsupported means the document declares a schema version this server does not support.
 	CodeSchemaVersionUnsupported = "schema_version_unsupported"
-	CodeOwnershipConflict        = "ownership_conflict"
-	CodePlanStale                = "plan_stale"
-	CodePlanHashVersion          = "plan_hash_version"
-	CodeStackLocked              = "stack_locked"
-	CodeStackSourceSync          = "stack_source_sync"
-	CodePruneGuard               = "prune_guard"
-	CodeApplyDisabled            = "apply_disabled"
-	CodeInvalidRequest           = "invalid_request"
-	CodeInvalidDocument          = "invalid_document"
+	// CodeOwnershipConflict means another stack or a manual change already owns the resource.
+	CodeOwnershipConflict = "ownership_conflict"
+	// CodePlanStale means the live state changed after the plan was made, so the plan no longer applies.
+	CodePlanStale = "plan_stale"
+	// CodePlanHashVersion means the saved plan was made with a plan format this server no longer accepts.
+	CodePlanHashVersion = "plan_hash_version"
+	// CodeStackLocked means another plan or apply holds the stack lock.
+	CodeStackLocked = "stack_locked"
+	// CodeStackSourceSync means the stack is synced from a git source and cannot take a direct change.
+	CodeStackSourceSync = "stack_source_sync"
+	// CodePruneGuard means applying would delete more resources than the prune guard allows.
+	CodePruneGuard = "prune_guard"
+	// CodeApplyDisabled means applying changes through this API is switched off on this server.
+	CodeApplyDisabled = "apply_disabled"
+	// CodeInvalidRequest means the request body or parameters are malformed.
+	CodeInvalidRequest = "invalid_request"
+	// CodeInvalidDocument means a document in the request does not parse or validate.
+	CodeInvalidDocument = "invalid_document"
 	// CodeInvalidName means a resource name breaks the rule the API enforces at creation.
 	CodeInvalidName = "invalid_name"
 	// CodeCronScheduleInvalid means a CronJob schedule is not a valid cron expression.
