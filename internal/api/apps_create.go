@@ -305,6 +305,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.redactAppResponse(r.Context(), &req, desired)
 	rt.attachSecretPolicy(r.Context(), &req, desired)
+	rt.autoProtectNewVolumes(r.Context(), nil, []store.DesiredService{desired})
 	rt.changes.Publish(changeApps, req.Name)
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusCreated, req)
