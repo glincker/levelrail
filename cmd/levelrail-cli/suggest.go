@@ -9,9 +9,11 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/glincker/levelrail/internal/clitree"
 )
@@ -26,16 +28,67 @@ const (
 type suggestNamesEntry struct {
 	At    time.Time `json:"at"`
 	Names []string  `json:"names"`
+	// Tried is when a background refresh was last started, so a dead server is not retried on every Tab.
+	Tried time.Time `json:"tried,omitzero"`
 }
+
+const (
+	envSuggestNameMaxLen     = "APP_SUGGEST_NAME_MAX_LEN"
+	defaultSuggestNameMaxLen = 253
+	envSuggestNamesMax       = "APP_SUGGEST_NAMES_MAX"
+	defaultSuggestNamesMax   = 500
+)
 
 // suggestNamesMu serializes the read-modify-write of the cache file inside one process.
 var suggestNamesMu sync.Mutex
 
-// recordSuggestNames saves the names a successful command just saw, per profile and kind.
-func recordSuggestNames(prog, profile, kind string, names []string, now time.Time) {
+// suggestKey scopes cached names to the profile and the server it points at, so a context switch never shows foreign names.
+func suggestKey(prog, profile string, lookupEnv func(string) (string, bool)) string {
+	return profile + "@" + resolveAPIURL("", lookupEnv, prog, profile)
+}
+
+// sanitizeNames keeps only printable single-token names within the caps, because a hostile server can send escapes.
+func sanitizeNames(names []string, lookupEnv func(string) (string, bool)) []string {
+	maxLen := intEnv(lookupEnv, envSuggestNameMaxLen, defaultSuggestNameMaxLen)
+	maxCount := intEnv(lookupEnv, envSuggestNamesMax, defaultSuggestNamesMax)
+	var out []string
+	for _, n := range names {
+		if n == "" || len(n) > maxLen || strings.IndexFunc(n, func(r rune) bool { return !unicode.IsPrint(r) || unicode.IsSpace(r) }) >= 0 {
+			continue
+		}
+		out = append(out, n)
+		if len(out) >= maxCount {
+			break
+		}
+	}
+	return out
+}
+
+func intEnv(lookupEnv func(string) (string, bool), key string, def int) int {
+	if raw, ok := lookupEnv(key); ok {
+		if n, err := strconv.Atoi(strings.TrimSpace(raw)); err == nil && n > 0 {
+			return n
+		}
+	}
+	return def
+}
+
+// recordSuggestNames saves the names a successful command just saw, per key (profile and server) and kind.
+func recordSuggestNames(prog, key, kind string, names []string, now time.Time) {
 	if len(names) == 0 {
 		return
 	}
+	updateSuggestEntry(prog, key, kind, func(e *suggestNamesEntry) {
+		e.At, e.Names = now, names
+	})
+}
+
+// markRefreshTried stamps the attempt before the child starts, even when the cache is empty.
+func markRefreshTried(prog, key, kind string, now time.Time) {
+	updateSuggestEntry(prog, key, kind, func(e *suggestNamesEntry) { e.Tried = now })
+}
+
+func updateSuggestEntry(prog, key, kind string, mutate func(*suggestNamesEntry)) {
 	dir, err := configDir(prog)
 	if err != nil {
 		return
@@ -44,15 +97,26 @@ func recordSuggestNames(prog, profile, kind string, names []string, now time.Tim
 	defer suggestNamesMu.Unlock()
 	path := filepath.Join(dir, suggestNamesFile)
 	all := readSuggestNames(path)
-	if all[profile] == nil {
-		all[profile] = map[string]suggestNamesEntry{}
+	if all[key] == nil {
+		all[key] = map[string]suggestNamesEntry{}
 	}
-	all[profile][kind] = suggestNamesEntry{At: now, Names: names}
+	e := all[key][kind]
+	mutate(&e)
+	all[key][kind] = e
 	raw, err := json.Marshal(all)
 	if err != nil || os.MkdirAll(dir, 0o700) != nil {
 		return
 	}
-	_ = os.WriteFile(path, raw, 0o600)
+	// Temp file plus rename so a Tab press never reads a half-written cache.
+	tmp, err := os.CreateTemp(dir, suggestNamesFile+".*")
+	if err != nil {
+		return
+	}
+	_, werr := tmp.Write(raw)
+	cerr := tmp.Close()
+	if werr != nil || cerr != nil || os.Chmod(tmp.Name(), 0o600) != nil || os.Rename(tmp.Name(), path) != nil {
+		_ = os.Remove(tmp.Name())
+	}
 }
 
 func readSuggestNames(path string) map[string]map[string]suggestNamesEntry {
@@ -65,16 +129,16 @@ func readSuggestNames(path string) map[string]map[string]suggestNamesEntry {
 }
 
 // cachedSuggestNames reads the saved names only. It never calls the server, so a hint can neither block nor fail.
-func cachedSuggestNames(prog, profile, kind string, lookupEnv func(string) (string, bool), now time.Time) []string {
+func cachedSuggestNames(prog, key, kind string, lookupEnv func(string) (string, bool), now time.Time) []string {
 	dir, err := configDir(prog)
 	if err != nil {
 		return nil
 	}
-	e, ok := readSuggestNames(filepath.Join(dir, suggestNamesFile))[profile][kind]
+	e, ok := readSuggestNames(filepath.Join(dir, suggestNamesFile))[key][kind]
 	if !ok || now.Sub(e.At) > durationEnv(lookupEnv, envSuggestNamesTTL, defaultSuggestNamesTTL) {
 		return nil
 	}
-	return e.Names
+	return sanitizeNames(e.Names, lookupEnv)
 }
 
 // valueHint suggests a saved name close to a positional argument the server did not know.
@@ -89,6 +153,7 @@ func valueHint(prog string, args []string, stderrText string, lookupEnv func(str
 			profile = args[i+1]
 		}
 	}
+	key := suggestKey(prog, profile, lookupEnv)
 	var path []string
 	subs := clitree.Tree
 	for _, a := range args {
@@ -106,8 +171,8 @@ func valueHint(prog string, args []string, stderrText string, lookupEnv func(str
 		if strings.HasPrefix(a, "-") || a == "" {
 			continue
 		}
-		for _, kind := range []string{kindApps, kindProjects, kindEnvs} {
-			names := cachedSuggestNames(prog, profile, kind, lookupEnv, now)
+		for _, kind := range []string{kindApps, kindProjects, kindEnvs, kindNodes, kindDomains} {
+			names := cachedSuggestNames(prog, key, kind, lookupEnv, now)
 			if len(names) == 0 || containsString(names, a) {
 				continue
 			}

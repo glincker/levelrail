@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -11,15 +12,17 @@ import (
 )
 
 const (
-	// Completion runs on every Tab press, so server answers are reused for a short while.
-	envCompleteCacheTTL     = "APP_COMPLETE_CACHE_TTL"
-	defaultCompleteCacheTTL = 5 * time.Second
-	envCompleteTimeout      = "APP_COMPLETE_TIMEOUT"
-	defaultCompleteTimeout  = 2 * time.Second
+	// The background refresh is the only place a server is called, so its wait is short and bounded.
+	envCompleteTimeout     = "APP_COMPLETE_TIMEOUT"
+	defaultCompleteTimeout = 2 * time.Second
+	// Off switch for the background refresh only; cached answers keep working.
+	envNoCompletionRefresh = "LEVELRAIL_NO_COMPLETION_REFRESH"
 
 	kindApps     = "apps"
 	kindProjects = "projects"
 	kindEnvs     = "environments"
+	kindNodes    = "nodes"
+	kindDomains  = "domains"
 	kindProfiles = "profiles"
 	// kindEnum is followed by the flag whose fixed values are offered.
 	kindEnum = "enum:"
@@ -39,13 +42,36 @@ var completeFlagEnums = map[string][]string{
 	"--context": {"production", "deploy-preview", "branch-deploy"},
 }
 
-// Verb paths whose first positional argument is an app name.
-var completeAppVerbs = map[string]bool{
-	"deploy": true, "logs": true,
-	"apps get": true, "apps deploy": true, "apps wait": true, "apps restart": true, "apps stop": true,
-	"apps start": true, "apps delete": true, "apps status": true, "apps logs": true, "apps rollback": true,
-	"apps scale": true, "apps sleep": true, "apps diagnose": true, "apps metrics": true, "apps exec": true,
-	"apps settings": true, "apps timeline": true, "apps revert": true, "apps summary": true,
+// completeVerbKinds maps a verb path to the kind of name its first positional takes.
+// It is built from one list so every verb and kind pair lives in a single place.
+var completeVerbKinds = buildVerbKinds(map[string][]string{
+	kindApps: {
+		"deploy", "logs", "restart", "rollback",
+		"apps get", "apps deploy", "apps wait", "apps restart", "apps stop", "apps start", "apps delete", "apps status",
+		"apps logs", "apps rollback", "apps scale", "apps sleep", "apps diagnose", "apps metrics", "apps exec",
+		"apps settings", "apps timeline", "apps revert", "apps summary",
+	},
+	kindNodes: {
+		"nodes get", "nodes delete", "nodes cordon", "nodes uncordon", "nodes drain", "nodes workloads", "nodes set-labels",
+		"nodes health", "nodes events", "nodes doctor", "nodes timeline", "nodes resources", "nodes labels", "nodes taint",
+	},
+	kindDomains: {
+		"domains check", "domains diagnose", "domains doctor", "domains summary", "domains activity",
+		"domains connectivity", "domains certificates", "domains cert", "domains rollback",
+	},
+	kindEnvs: {
+		"environments update", "environments delete", "environments set-default",
+	},
+})
+
+func buildVerbKinds(byKind map[string][]string) map[string]string {
+	out := map[string]string{}
+	for kind, paths := range byKind {
+		for _, p := range paths {
+			out[p] = kind
+		}
+	}
+	return out
 }
 
 // Flags that take a separate value, so that value is not mistaken for a positional.
@@ -92,8 +118,8 @@ func completionKindFor(words []string) (kind, cur string) {
 		}
 		positionals++
 	}
-	if completeAppVerbs[path] && positionals == 0 {
-		return kindApps, cur
+	if k, ok := completeVerbKinds[path]; ok && positionals == 0 {
+		return k, cur
 	}
 	return "", cur
 }
@@ -124,9 +150,16 @@ func completeNames(kind, cur string, fetch func(kind string) []string) []string 
 	return out
 }
 
+// refreshArg is the hidden sub-mode the background child runs in, so no new verb is registered.
+const refreshArg = "__refresh"
+
 // runHiddenComplete backs the shell scripts: it prints one candidate per line, nothing when the static completion should answer.
-// It never prompts and never fails loudly, because a broken Tab press is worse than no suggestion.
+// It never prompts, never blocks on the network and never fails loudly, because a broken Tab press is worse than no suggestion.
 func runHiddenComplete(prog string, args []string, stdout io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) == 2 && args[0] == refreshArg {
+		refreshNames(prog, args[1], lookupEnv, time.Now())
+		return exitOK
+	}
 	kind, cur := completionKindFor(args)
 	if kind == "" {
 		return exitOK
@@ -135,7 +168,7 @@ func runHiddenComplete(prog string, args []string, stdout io.Writer, lookupEnv f
 		if flagName, ok := strings.CutPrefix(k, kindEnum); ok {
 			return completeFlagEnums[flagName]
 		}
-		return cachedNames(prog, k, lookupEnv)
+		return cachedNames(prog, k, lookupEnv, time.Now())
 	}
 	for _, n := range completeNames(kind, cur, fetch) {
 		_, _ = io.WriteString(stdout, n+"\n")
@@ -143,27 +176,48 @@ func runHiddenComplete(prog string, args []string, stdout io.Writer, lookupEnv f
 	return exitOK
 }
 
-// cachedNames answers from a short-lived file in the user cache dir, then from the server.
-func cachedNames(prog, kind string, lookupEnv func(string) (string, bool)) []string {
-	profile := resolveProfile("", lookupEnv)
+// spawnNamesRefresh starts the detached refresh child. It is a variable so tests assert the call without a process.
+var spawnNamesRefresh = func(prog, kind string) {
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	cmd := exec.Command(exe, "__complete", refreshArg, kind) //nolint:gosec // re-runs this binary with fixed arguments
+	cmd.Args[0] = prog
+	if cmd.Start() == nil {
+		_ = cmd.Process.Release()
+	}
+}
+
+// cachedNames answers from the saved cache at once, stale or not, and asks for a background refresh when it is old.
+func cachedNames(prog, kind string, lookupEnv func(string) (string, bool), now time.Time) []string {
 	if kind == kindProfiles {
 		return profileNames(prog)
 	}
-	ttl := durationEnv(lookupEnv, envCompleteCacheTTL, defaultCompleteCacheTTL)
-	path := completeCachePath(prog, profile, kind)
-	if st, err := os.Stat(path); err == nil && time.Since(st.ModTime()) < ttl {
-		if raw, rerr := os.ReadFile(path); rerr == nil { //nolint:gosec // path is built from the user cache dir and sanitized parts
-			return splitLines(string(raw))
-		}
+	profile := resolveProfile("", lookupEnv)
+	key := suggestKey(prog, profile, lookupEnv)
+	dir, err := configDir(prog)
+	if err != nil {
+		return nil
 	}
-	names := fetchNames(prog, profile, kind, lookupEnv)
-	recordSuggestNames(prog, profile, kind, names, time.Now())
-	if names != nil && path != "" {
-		if err := os.MkdirAll(filepath.Dir(path), 0o700); err == nil {
-			_ = os.WriteFile(path, []byte(strings.Join(names, "\n")), 0o600)
-		}
+	e := readSuggestNames(filepath.Join(dir, suggestNamesFile))[key][kind]
+	ttl := durationEnv(lookupEnv, envSuggestNamesTTL, defaultSuggestNamesTTL)
+	refreshable := !ciEnv(lookupEnv) && !envSet(lookupEnv, envNoCompletionRefresh)
+	fresh := !e.At.IsZero() && now.Sub(e.At) <= ttl
+	// Tried keeps a dead server from spawning a child on every Tab press.
+	retryAfter := 2 * durationEnv(lookupEnv, envCompleteTimeout, defaultCompleteTimeout)
+	if !fresh && refreshable && now.Sub(e.Tried) > retryAfter {
+		markRefreshTried(prog, key, kind, now)
+		spawnNamesRefresh(prog, kind)
 	}
-	return names
+	return sanitizeNames(e.Names, lookupEnv)
+}
+
+// refreshNames is the child's work: one list call, then an atomic cache write. Failures leave the old cache alone.
+func refreshNames(prog, kind string, lookupEnv func(string) (string, bool), now time.Time) {
+	profile := resolveProfile("", lookupEnv)
+	names := sanitizeNames(fetchNames(prog, profile, kind, lookupEnv), lookupEnv)
+	recordSuggestNames(prog, suggestKey(prog, profile, lookupEnv), kind, names, now)
 }
 
 func profileNames(prog string) []string {
@@ -207,6 +261,22 @@ func fetchNames(prog, profile, kind string, lookupEnv func(string) (string, bool
 		for _, p := range ps {
 			names = append(names, p.Name)
 		}
+	case kindNodes:
+		ns, err := client.ListNodes(ctx)
+		if err != nil {
+			return nil
+		}
+		for _, n := range ns {
+			names = append(names, n.Name)
+		}
+	case kindDomains:
+		ds, err := client.ListDomains(ctx)
+		if err != nil {
+			return nil
+		}
+		for _, d := range ds {
+			names = append(names, d.Domain)
+		}
 	case kindEnvs:
 		es, err := client.ListAllEnvironments(ctx)
 		if err != nil {
@@ -221,22 +291,4 @@ func fetchNames(prog, profile, kind string, lookupEnv func(string) (string, bool
 		}
 	}
 	return names
-}
-
-func completeCachePath(prog, profile, kind string) string {
-	dir, err := os.UserCacheDir()
-	if err != nil {
-		return ""
-	}
-	return filepath.Join(dir, sanitizeIdent(prog), "complete-"+sanitizeIdent(profile)+"-"+kind+".txt")
-}
-
-func splitLines(s string) []string {
-	var out []string
-	for _, l := range strings.Split(s, "\n") {
-		if l = strings.TrimSpace(l); l != "" {
-			out = append(out, l)
-		}
-	}
-	return out
 }

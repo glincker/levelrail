@@ -65,7 +65,7 @@ func TestSuggest_FlagsAndValues(t *testing.T) {
 	if got := valueHint("lr", []string{"logs", "wbe"}, "app not found", env, now); got != "" {
 		t.Errorf("no cache must give no value hint, got %q", got)
 	}
-	recordSuggestNames("lr", "default", kindApps, []string{"web", "api"}, now)
+	recordSuggestNames("lr", suggestKey("lr", "default", env), kindApps, []string{"web", "api"}, now)
 	got := valueHint("lr", []string{"logs", "wbe"}, "app not found", env, now)
 	if !strings.Contains(got, "did you mean: lr logs web?") {
 		t.Errorf("value hint = %q", got)
