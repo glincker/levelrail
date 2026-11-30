@@ -1,5 +1,5 @@
 import { NewAppPreflight } from './PreflightPanel'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
@@ -51,11 +51,7 @@ import {
 } from './PlacementFields'
 import { RegistryImagePicker } from './RegistryImagePicker'
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
-import {
-  EMPTY_K8S_TARGET,
-  targetErrorKey,
-  type K8sTargetValue,
-} from '../lib/k8sTarget'
+import { targetErrorKey, useK8sTargetState } from '../lib/k8sTarget'
 
 // Mirrors validateAppResource (internal/api/apps.go) client-side for
 // fast feedback: name and image non-empty, port a positive integer.
@@ -204,7 +200,7 @@ export function CreateAppFields({
   const { t } = useTranslation('newApp')
   const navigate = useNavigate()
   const createApp = useCreateApp()
-  const [k8sTarget, setK8sTarget] = useState<K8sTargetValue>(EMPTY_K8S_TARGET)
+  const [k8sTarget, setK8sTarget] = useK8sTargetState(open)
   // Optional convenience only, see useNodeListOptional's own doc
   // comment: a failure or empty list here must never block app
   // creation, so the node field below is simply not rendered rather

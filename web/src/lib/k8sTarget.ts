@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useRuntimeSettings } from '../queries/runtimeSettings'
 import { ApiError } from './apiError'
 import type { AppListEntry, AppTarget } from '../types/appDetail'
@@ -58,4 +59,16 @@ export const EMPTY_K8S_TARGET: K8sTargetValue = {
   enabled: false,
   cluster: '',
   namespace: 'default',
+}
+
+// Holds the target choice for a dialog form and clears it when the dialog
+// closes. Resets during render (adjust-state-on-prop-change), not in an effect.
+export function useK8sTargetState(open: boolean) {
+  const [value, setValue] = useState<K8sTargetValue>(EMPTY_K8S_TARGET)
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (!open) setValue(EMPTY_K8S_TARGET)
+  }
+  return [value, setValue] as const
 }
