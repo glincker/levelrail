@@ -815,6 +815,7 @@ func (rt *Router) withDomainClaimCaller(next http.HandlerFunc) http.HandlerFunc 
 		}
 		// Resolved here, not lazily: the store asks inside a write transaction, where a lookup would wait on its lock.
 		root := rt.callerIsRoot(r)
-		next(w, r.WithContext(store.WithDomainClaimCaller(r.Context(), func() bool { return root }, defaultProjectFor(r, ""))))
+		ctx := store.WithDomainClaimCaller(r.Context(), func() bool { return root }, defaultProjectFor(r, ""))
+		next(w, r.WithContext(store.WithPlatformHosts(ctx, rt.platformHostSet)))
 	}
 }

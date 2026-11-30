@@ -123,6 +123,7 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, st, msg)
 		return
 	}
+	clone.ProjectID = source.ProjectID
 	if err := rt.apps.SaveDesiredService(r.Context(), clone); err != nil {
 		rt.releaseImageRepoClaim(r.Context(), req.NewName)
 		var domainTaken *store.ErrDomainTaken
