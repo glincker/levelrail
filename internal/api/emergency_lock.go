@@ -12,7 +12,6 @@ import (
 )
 
 const (
-	errCodeEmergencyLocked = "emergency_locked"
 	// emergencyLockStepUpApp scopes the step-up grant to this action.
 	emergencyLockStepUpApp = "emergency-lock"
 	emergencyLockConfirm   = "LOCK"

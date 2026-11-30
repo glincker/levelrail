@@ -17,8 +17,7 @@ import (
 
 const (
 	// errCodeTokenIPNotAllowed is the 403 code for a token used from outside its networks.
-	errCodeTokenIPNotAllowed = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
-	errCodeInvalidNetworks   = "invalid_networks"
+	errCodeInvalidNetworks = "invalid_networks"
 	// errCodeTokenNetworksUnavailable fails closed when the allow-list cannot be read.
 	errCodeTokenNetworksUnavailable = "token_networks_unavailable" //nolint:gosec // error code, not a credential
 	auditActionTokenNetworks        = "token.networks_set"         //nolint:gosec // audit action name

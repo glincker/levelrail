@@ -37,6 +37,8 @@ var apiCodeText = map[string]struct{ why, fix string }{
 	"invalid_service_name": {"A service name is not valid, names are lowercase letters, digits and dashes.", "Pick a valid name and run the command again."},
 	"name_unavailable":     {"The name is already taken by another resource.", "Choose another name, or list what exists with {prog} apps list."},
 	"env_dual_home":        {"A key would be both a plain variable and a secret.", "Keep one of them, then set the key again."},
+	"emergency_locked":     {"An administrator engaged the emergency lock, so deploys are frozen.", "Ask a root user to run {prog} security lock-status and unlock when the incident is over."},
+	"token_ip_not_allowed": {"This token only works from certain networks and the request came from another address.", "Run the command from an allowed network, or ask the token owner to change its networks."},
 }
 
 var codeShapeRe = regexp.MustCompile(`^[a-z][a-z0-9]*(_[a-z0-9]+)+$`)

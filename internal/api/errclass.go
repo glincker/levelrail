@@ -28,6 +28,8 @@ const (
 	errCodeInvalidServiceName  = "invalid_service_name"
 	errCodeNameUnavailable     = "name_unavailable"
 	errCodeEnvDualHome         = "env_dual_home"
+	errCodeEmergencyLocked     = "emergency_locked"
+	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"
 	defaultLeftoverTimeout   = 5 * time.Second
