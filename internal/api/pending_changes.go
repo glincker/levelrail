@@ -188,6 +188,9 @@ type applyPendingResult struct {
 // Nothing pending is a no-op that still answers 202.
 func (rt *Router) handleApplyPending(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintRuntimeChangeProtected) {
+		return
+	}
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")

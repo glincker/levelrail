@@ -347,7 +347,7 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Freeze is checked further down with the body's override; this is the approval gate.
-	if rt.refuseIfProtectedEnvironment(w, r, name, hintDeployThroughApproval) {
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintBuildProtected) {
 		return
 	}
 

@@ -165,6 +165,9 @@ type revertResponse struct {
 // revision. Databases, volumes and the image are never touched.
 func (rt *Router) handleRevertApp(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintRuntimeChangeProtected) {
+		return
+	}
 	s := rt.configRevisions()
 	if s == nil {
 		writeError(w, http.StatusNotImplemented, "config history is not supported by this store")

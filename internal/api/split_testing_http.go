@@ -257,6 +257,9 @@ func (rt *Router) handleGetSplit(w http.ResponseWriter, r *http.Request) {
 }
 
 func (rt *Router) handleStartSplit(w http.ResponseWriter, r *http.Request) {
+	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintTrafficShiftProtected) {
+		return
+	}
 	svc := rt.splitServiceOrNotFound(w)
 	if svc == nil {
 		return
