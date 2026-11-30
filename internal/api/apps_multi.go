@@ -94,6 +94,9 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	}
 
 	name := r.PathValue("name")
+	if !rt.directDeployGate(w, r, name) {
+		return
+	}
 
 	var req deploySpecRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
