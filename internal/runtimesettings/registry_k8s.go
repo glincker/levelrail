@@ -44,6 +44,7 @@ const (
 	KeyK8sReadinessPeriod     = "k8s.readiness_period_seconds"
 	KeyK8sClusterAgentOn      = "k8s.cluster_agent_enabled"
 	KeyK8sClusterAgentImage   = "k8s.cluster_agent_image"
+	KeyK8sWorkloadsPageSize   = "k8s.workloads_page_size"
 	k8sKubeconfigMaxBytesCeil = 8 << 20
 	k8sMaxBodyBytesCeil       = 256 << 20
 	k8sLogTailLinesCeil       = 100000
@@ -168,6 +169,8 @@ func init() {
 		"Longest value, in bytes, one deploy environment variable may carry.", 1, 1<<20)
 	registerK8sInt(KeyK8sRunAsUser, "APP_K8S_RUN_AS_USER", "10001", "Kubernetes non-root user id",
 		"User id forced on containers so they never run as root unless a deploy sets allow_root.", 1, 2147483647)
+	registerK8sInt(KeyK8sWorkloadsPageSize, "APP_K8S_WORKLOADS_PAGE_SIZE", "100", "Kubernetes other workloads page size",
+		"Default and largest number of Deployments Levelrail did not create that one cluster workloads request lists.", 1, 500)
 }
 
 var (

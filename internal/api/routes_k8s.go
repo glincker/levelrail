@@ -14,6 +14,7 @@ func (rt *Router) registerK8sRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/clusters/{name}/health", rt.requireAbility(AbilityRoot, rt.handleGetK8sClusterHealth))
 	mux.HandleFunc("GET /api/v1/clusters/{name}/nodes", rt.requireAbility(AbilityRoot, rt.handleListK8sNodes))
 	mux.HandleFunc("GET /api/v1/clusters/{name}/namespaces", rt.requireAbility(AbilityRoot, rt.handleListK8sNamespaces))
+	mux.HandleFunc("GET /api/v1/clusters/{name}/workloads", rt.requireAbility(AbilityRoot, rt.handleListK8sWorkloads))
 	mux.HandleFunc("GET /api/v1/clusters/{name}/deployments", rt.requireAbility(AbilityRoot, rt.handleListK8sDeployments))
 	mux.HandleFunc("POST /api/v1/clusters/{name}/deployments", rt.requireAbility(AbilityRoot, rt.handleDeployK8sApp))
 	mux.HandleFunc("GET /api/v1/clusters/{name}/deployments/{app}", rt.requireAbility(AbilityRoot, rt.handleGetK8sDeploymentStatus))

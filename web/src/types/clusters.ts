@@ -174,3 +174,19 @@ export interface K8sRolloutUndoResult {
   revision: number
   image: string
 }
+
+// A Deployment in the cluster that Levelrail did not create; read-only.
+export interface ClusterWorkload {
+  name: string
+  namespace: string
+  image: string
+  extra_containers: number
+  ready_replicas: number
+  desired_replicas: number
+}
+
+export interface ClusterWorkloadPage {
+  workloads: ClusterWorkload[]
+  truncated: boolean
+  continue: string
+}

@@ -125,6 +125,8 @@ Listing nodes and namespaces needs cluster-scope reads, which that Role does not
 levelrail-cli clusters rbac --namespace levelrail-managed --cluster-read
 ```
 
+Listing other workloads needs `list` on `deployments.apps`: cluster wide (a ClusterRole you add yourself, since `--cluster-read` does not include it), or in one namespace when filtered with `--namespace`, which the namespaced Role grants for its own namespace.
+
 Create the service account token yourself and pass it with `--token-file`.
 
 ## Why was my cluster-admin credential refused?
@@ -172,6 +174,10 @@ levelrail-cli clusters disconnect prod
 `nodes` shows readiness, roles and kubelet version. `status` shows rollout state, conditions, pods and the ingress address. `logs` reads the first running pod of the app unless you pass `--pod`; the line count is capped by `k8s.log_tail_lines_max` (500 by default). Without `--yes`, `remove` only previews. With it, Levelrail deletes the app's Deployment, Service and Ingress and leaves the namespace. Only objects Levelrail created are touched. `rollout history` lists the ReplicaSet revisions the cluster still keeps (revision, image, created, ready replicas, current). `rollout undo` patches the Deployment template back to one of them, copying only the containers (image, command, args, env, ports, resources, probes), image pull secrets and our env marker. It refuses a revision the cluster has already pruned, is refused during an emergency lock or a freeze window, and needs the `replicasets` permission from `clusters rbac`. Without `--yes` it only previews. Every verb accepts `--json`.
 
 `clusters health` (and `clusters show`) print the API server version, the node count and how many nodes are ready. The same data is at `GET /api/v1/clusters/{name}/health` as `server_version`, `node_count`, `nodes_ready`, `ready_ratio` and `healthy`. It needs permission to list nodes, see `clusters rbac --cluster-read`.
+
+### Other workloads
+
+`clusters workloads NAME` lists the Deployments in the cluster that Levelrail did not deploy (no `app.kubernetes.io/managed-by=levelrail` label), read-only. Each row shows the namespace, name, first container image, and ready and desired replicas; env, command, args, labels and annotations are never decoded or returned. Every namespace is listed, `kube-system` included; pass `--namespace NS` to narrow it. Pages hold up to `k8s.workloads_page_size` (100 by default, at most 500) rows; when a page is truncated the CLI prints the `--continue` token for the next one. The API is `GET /api/v1/clusters/{name}/workloads?namespace=&limit=&continue=`, and the cluster page in the dashboard shows the same list in its "Other workloads in this cluster" card. There is no adopt or manage action.
 
 ## How do I deploy an app?
 

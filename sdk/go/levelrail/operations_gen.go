@@ -1433,6 +1433,7 @@ var Operations = map[string]Operation{
 	"handleListK8sNamespaces":                  {Method: "GET", Path: "/api/v1/clusters/{name}/namespaces", HasBody: false, Stream: false},
 	"handleListK8sNodes":                       {Method: "GET", Path: "/api/v1/clusters/{name}/nodes", HasBody: false, Stream: false},
 	"handleListK8sPullSecrets":                 {Method: "GET", Path: "/api/v1/clusters/{name}/pull-secrets", HasBody: false, Stream: false},
+	"handleListK8sWorkloads":                   {Method: "GET", Path: "/api/v1/clusters/{name}/workloads", HasBody: false, Stream: false},
 	"handleListLoadBalancers":                  {Method: "GET", Path: "/api/v1/loadbalancers", HasBody: false, Stream: false},
 	"handleListLogArchiveObjects":              {Method: "GET", Path: "/api/v1/log-archive/objects", HasBody: false, Stream: false},
 	"handleListLogArchivePolicies":             {Method: "GET", Path: "/api/v1/log-archive/policies", HasBody: false, Stream: false},
