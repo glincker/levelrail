@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/beevik/etree"
 	"github.com/crewjam/saml"
 	theauth "github.com/glincker/theauth-go/v2"
 )
@@ -61,6 +62,9 @@ func (e *Engine) VerifySAMLResponse(ctx context.Context, connID, samlResponse, r
 			a, err = SAMLAssertion{}, fmt.Errorf("%w: malformed response", ErrSAMLInvalid)
 		}
 	}()
+	if !singleAssertion(raw) {
+		return SAMLAssertion{}, fmt.Errorf("%w: response must carry exactly one assertion", ErrSAMLInvalid)
+	}
 	assertion, perr := sp.ParseXMLResponse(raw, []string{requestID}, acs)
 	if perr != nil {
 		return SAMLAssertion{}, fmt.Errorf("%w: %s", ErrSAMLInvalid, safeReason(perr))
@@ -72,6 +76,30 @@ func (e *Engine) VerifySAMLResponse(ctx context.Context, connID, samlResponse, r
 		return SAMLAssertion{}, fmt.Errorf("%w: assertion has no NameID", ErrSAMLInvalid)
 	}
 	return mapSAMLAssertion(conn, assertion), nil
+}
+
+// singleAssertion keeps every later reader of these bytes on the element this
+// gate verified: with one assertion in the document there is no other to pick.
+func singleAssertion(raw []byte) bool {
+	doc := etree.NewDocument()
+	if err := doc.ReadFromBytes(raw); err != nil || doc.Root() == nil {
+		return false
+	}
+	root, n, direct := doc.Root(), 0, 0
+	var walk func(el *etree.Element)
+	walk = func(el *etree.Element) {
+		for _, c := range el.ChildElements() {
+			if c.Tag == "Assertion" || c.Tag == "EncryptedAssertion" {
+				n++
+				if el == root {
+					direct++
+				}
+			}
+			walk(c)
+		}
+	}
+	walk(root)
+	return n == 1 && direct == 1
 }
 
 // hasNameID guards the identity key: an email is mutable, so it is never a stand-in for the subject.
