@@ -89,6 +89,10 @@ func detectRuntimeSocketProbe(lookupEnv func(string) (string, bool), exists, liv
 	if v, ok := lookupEnv("DOCKER_HOST"); ok && strings.TrimSpace(v) != "" {
 		return classifySocket(strings.TrimSpace(v), "DOCKER_HOST")
 	}
+	if goos == "windows" {
+		// The Docker SDK dials this pipe by default on Windows; report exactly what is dialed (ADR 093).
+		return classifySocket(windowsDefaultPipe, "default")
+	}
 	var dead []string
 	for _, path := range candidateSockets(lookupEnv, goos) {
 		if !exists(path) {
@@ -178,13 +182,18 @@ func kindFromPath(lower string) RuntimeKind {
 		return RuntimeKindOrbStack
 	case strings.Contains(lower, "/.rd/"), strings.Contains(lower, "/.rancher-desktop/"):
 		return RuntimeKindRancherDesktop
-	case strings.Contains(lower, "/.docker/run/"), strings.Contains(lower, "/.docker/desktop/"):
+	case strings.Contains(lower, "/.docker/run/"), strings.Contains(lower, "/.docker/desktop/"),
+		strings.HasPrefix(lower, "npipe://") && strings.HasSuffix(lower, "/dockerdesktoplinuxengine"):
 		return RuntimeKindDockerDesktop
-	case strings.HasPrefix(lower, "unix://") && strings.HasSuffix(lower, "docker.sock"):
+	case strings.HasPrefix(lower, "unix://") && strings.HasSuffix(lower, "docker.sock"),
+		strings.HasPrefix(lower, "npipe://") && strings.HasSuffix(lower, "/docker_engine"):
 		return RuntimeKindDocker
 	}
 	return RuntimeKindUnknown
 }
+
+// windowsDefaultPipe is the Docker SDK's default engine address on Windows.
+const windowsDefaultPipe = "npipe:////./pipe/docker_engine"
 
 // EngineIdentity is what an engine says about itself on /version and /info.
 type EngineIdentity struct {
