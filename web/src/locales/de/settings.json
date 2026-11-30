@@ -921,5 +921,8 @@
       "confirmAction": "Gleiche Instanz bestätigen",
       "confirmed": "Instanz-Identität wiederhergestellt. CLI-Tokens funktionieren wieder."
     }
+  },
+  "secretBackend": {
+    "warningsTitle": "Verbindungswarnungen"
   }
 }

@@ -430,4 +430,71 @@ describe('SecretProvidersSection', () => {
     )
     expect(calls.some((c) => c.init?.method === 'PUT')).toBe(false)
   })
+  describe('backend warnings', () => {
+    const base = {
+      name: 'onprem',
+      type: 'infisical',
+      project: 'ws',
+      environment: 'prod',
+      base_url: 'http://10.0.0.5',
+      self_hosted: true,
+      has_token: true,
+      updated_at: '2026-11-08T00:00:00Z',
+    }
+    const plainHTTP = 'plain http to a private address'
+
+    function stubProviders(
+      provider: Record<string, unknown>,
+      test: Record<string, unknown> = { ok: true },
+    ) {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((url: string) =>
+          Promise.resolve(
+            new Response(
+              JSON.stringify(
+                url.endsWith('/test') ? test : { providers: [provider] },
+              ),
+            ),
+          ),
+        ),
+      )
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <SecretProvidersSection />
+        </QueryClientProvider>,
+      )
+    }
+
+    it('shows a provider row warning banner', async () => {
+      stubProviders({ ...base, warnings: [plainHTTP] })
+      expect(await screen.findByText(plainHTTP)).toBeTruthy()
+      expect(screen.getByText('secretBackend.warningsTitle')).toBeTruthy()
+    })
+
+    it('shows no banner when the provider has no warnings', async () => {
+      stubProviders({ ...base, warnings: [] })
+      expect(await screen.findByText('onprem')).toBeTruthy()
+      expect(screen.queryByText('secretBackend.warningsTitle')).toBeNull()
+    })
+
+    it('shows the test result warnings', async () => {
+      stubProviders(base, { ok: true, warnings: [plainHTTP] })
+      expect(screen.queryByText('secretBackend.warningsTitle')).toBeNull()
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'secretProviders.test' }),
+      )
+      expect(await screen.findByText(plainHTTP)).toBeTruthy()
+      expect(screen.getByText('secretProviders.testOk')).toBeTruthy()
+    })
+
+    it('shows no banner for a test result without warnings', async () => {
+      stubProviders(base, { ok: true })
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'secretProviders.test' }),
+      )
+      expect(await screen.findByText('secretProviders.testOk')).toBeTruthy()
+      expect(screen.queryByText('secretBackend.warningsTitle')).toBeNull()
+    })
+  })
 })
