@@ -64,6 +64,8 @@ func (rt *Router) viewerTarget(w http.ResponseWriter, r *http.Request, wantKV bo
 		ContainerID: state.ID,
 		Dialect:     dialect,
 		Limits:      rt.databaseViewerLimits(r.Context()),
+
+		SuperuserReads: rt.runtimeSettings.ExplorerSuperuserReads(r.Context()),
 	}, desired, true
 }
 

@@ -82,6 +82,16 @@ func TestLivePostgres(t *testing.T) {
 		}
 	}
 
+	t.Run("reads run without superuser rights", func(t *testing.T) {
+		res, err := tg.RunTrusted(ctx, "select current_user, (select rolsuper from pg_roles where rolname = current_user)")
+		if err != nil || len(res.Rows) != 1 || cell(res.Rows[0], 0) != ExplorerRole || cell(res.Rows[0], 1) != "f" {
+			t.Fatalf("res = %+v err = %v", res, err)
+		}
+		if _, err := tg.RunTrusted(ctx, "select count(*) from pg_catalog.pg_authid"); err == nil {
+			t.Fatal("credential catalog must be unreadable on the read path")
+		}
+	})
+
 	t.Run("select caps rows and keeps null vs empty", func(t *testing.T) {
 		st, _ := Check(DialectPostgres, "select id, name, note from lr_items order by id", false)
 		res, err := tg.Run(ctx, st, false)

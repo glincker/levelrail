@@ -59,5 +59,7 @@ func (rt *Router) externalViewerTarget(w http.ResponseWriter, r *http.Request, n
 		Dialect:  dialect,
 		Limits:   dbviewer.LimitsFromEnv(nil),
 		External: true,
+
+		SuperuserReads: rt.runtimeSettings.ExplorerSuperuserReads(r.Context()),
 	}, desired, true, true
 }
