@@ -24,6 +24,8 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case modeHelp:
 		m.mode = modeNormal
 		return m, nil
+	case modeSwitch:
+		return m.keySwitch(msg)
 	}
 	if m.screen == screenLogs {
 		return m.keyLogs(msg)
@@ -142,7 +144,15 @@ func (m Model) keyNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.drill(), nil
 	case "l":
 		return m.openLogs("")
+	case "R":
+		return m.forceRefresh()
+	case "c":
+		return m.openSwitcher(), nil
 	case "r":
+		// A degraded panel has no trustworthy rows to restart, so r retries it.
+		if st := m.panelState(m.sectionOf(m.view)); st != panelReady {
+			return m.forceRefresh()
+		}
 		return m.prepare(actRestart, "")
 	case "d":
 		return m.prepare(actDeploy, "")
@@ -226,6 +236,9 @@ func (m *Model) fixScroll() {
 	if m.cursor >= m.offset+vis {
 		m.offset = m.cursor - vis + 1
 	}
+	if end := len(m.rows()) - vis; m.offset > end {
+		m.offset = end
+	}
 	if m.offset < 0 {
 		m.offset = 0
 	}
@@ -234,6 +247,9 @@ func (m *Model) fixScroll() {
 // listHeight is how many table rows fit under header, tabs and footer.
 func (m Model) listHeight() int {
 	h := m.h - 4 - 1
+	if m.screen == screenList && m.panelState(m.sectionOf(m.view)) > panelReady {
+		h-- // the stale or offline marker takes one line
+	}
 	if h < 1 {
 		return 1
 	}
@@ -434,6 +450,11 @@ func (m Model) runCommand(line string) (tea.Model, tea.Cmd) {
 		return m.prepareEnv(f[1:])
 	}
 	switch name {
+	case "ctx", "context", "contexts":
+		if arg != "" {
+			return m.switchTo(arg)
+		}
+		return m.openSwitcher(), nil
 	case "logs", "log":
 		return m.openLogs(arg)
 	case "q", "quit", "exit":

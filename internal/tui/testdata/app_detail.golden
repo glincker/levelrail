@@ -1,4 +1,4 @@
-lr  profile:default  localhost:9100  server:v0.6.1  mesh:3/3  incidents:1 attention:2  every 2s
+lr  ctx:default  localhost:9100  server:v0.6.1  mesh:3/3  incidents:1 attention:2  every 2s
 1 Apps(3)  2 Databases(1)  3 Deploys(4)  4 Nodes(1)  5 Domains(1)  6 Alerts(2)  7 Backups(1)
 web  Attention needed
 image     reg/web:2.0
@@ -17,4 +17,4 @@ d-web-li  web  succeeded (live)  -        -     -        -       1h   -
 
 
 
-l logs  r d b x o s e actions  esc back  ? help
+l logs  r d b x o s e  esc back  ? help
