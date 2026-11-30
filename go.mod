@@ -31,7 +31,7 @@ require (
 	github.com/crewjam/saml v0.5.2
 	github.com/descope/virtualwebauthn v1.0.5
 	github.com/distribution/reference v0.6.0
-	github.com/docker/cli v29.10.0+incompatible
+	github.com/docker/cli v29.10.1+incompatible
 	github.com/docker/docker v28.5.2+incompatible
 	github.com/docker/go-connections v0.8.2
 	github.com/gliderlabs/ssh v0.3.8
