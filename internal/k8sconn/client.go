@@ -160,6 +160,18 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 	}, nil
 }
 
+// bearer picks the static token, or mints a cached EKS token.
+func (c *Client) bearer() (string, error) {
+	if c.eks == nil {
+		return c.token, nil
+	}
+	tok, err := EKSTokenCached(*c.eks, time.Now())
+	if err != nil {
+		return "", errors.New("k8sconn: eks token could not be minted")
+	}
+	return tok, nil
+}
+
 // Do sends one request and returns the body of a 2xx response.
 func (c *Client) Do(ctx context.Context, method, path string, body []byte) ([]byte, error) {
 	return c.doType(ctx, method, path, "application/json", body)
@@ -178,12 +190,9 @@ func (c *Client) doType(ctx context.Context, method, path, contentType string, b
 	if body != nil {
 		req.Header.Set("Content-Type", contentType)
 	}
-	token := c.token
-	if c.eks != nil {
-		var terr error
-		if token, terr = EKSTokenCached(*c.eks, time.Now()); terr != nil {
-			return nil, errors.New("k8sconn: eks token could not be minted")
-		}
+	token, terr := c.bearer()
+	if terr != nil {
+		return nil, terr
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)

@@ -31,6 +31,7 @@ const (
 	KeyK8sAllowClusterAdmin   = "k8s.allow_cluster_admin"
 	KeyK8sLocalClustersOn     = "k8s.local_clusters_enabled"
 	KeyK8sEKSEnabled          = "k8s.eks_enabled"
+	KeyK8sEKSAnyHost          = "k8s.eks_any_server_host"
 	KeyK8sEnvAsSecret         = "k8s.env_as_secret" //nolint:gosec // a setting name, not a credential
 	KeyK8sAppTargetEnabled    = "k8s.app_target_enabled"
 	KeyK8sK3sVersion          = "k8s.k3s_version"
@@ -115,6 +116,8 @@ func init() {
 		"Lets root connect a cluster as kind local, whose API server may sit on a loopback or private address (kind, k3d, k3s on this host). Experimental. Off by default.", RiskWeakensSecurity)
 	boolDef(KeyK8sEKSEnabled, "APP_K8S_EKS_ENABLED", "Amazon EKS clusters",
 		"Lets root connect an Amazon EKS cluster with an AWS access key, signing short lived tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
+	boolDef(KeyK8sEKSAnyHost, "APP_K8S_EKS_ANY_SERVER_HOST", "EKS any server host",
+		"Lets an Amazon EKS cluster use an API server host that does not end in eks.amazonaws.com, so signed tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
 	boolDef(KeyK8sEnvAsSecret, "APP_K8S_ENV_AS_SECRET", "Kubernetes env as Secret",
 		"Writes deploy environment variables into a Secret Levelrail owns and reads them with envFrom, instead of plain values in the Deployment. Off by default.", RiskNormal)
 	boolDef(KeyK8sAppTargetEnabled, "APP_K8S_APP_TARGET_ENABLED", "Kubernetes app targets",

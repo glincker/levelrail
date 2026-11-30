@@ -49,6 +49,19 @@ const (
 // k8sAuthEKS is the auth_mode of a cluster signed with an AWS access key.
 const k8sAuthEKS = "aws_eks"
 
+var errK8sEKSOff = errors.New("amazon eks clusters are off; enable the runtime setting k8s.eks_enabled")
+
+// writeK8sLoadError gives a switched-off EKS feature its stable code and keeps the rest generic.
+func writeK8sLoadError(w http.ResponseWriter, err error) {
+	if errors.Is(err, errK8sEKSOff) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sEKSDisabled, errK8sEKSOff.Error())
+		return
+	}
+	writeError(w, http.StatusBadGateway, "cluster is unreachable or its credentials cannot be loaded")
+}
+
+const k8sEKSHostMessage = "the server host must end in eks.amazonaws.com or eks.amazonaws.com.cn; the runtime setting k8s.eks_any_server_host lifts this"
+
 var k8sClusterNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
 // K8sClusterRows is the store surface the cluster routes need.
@@ -248,6 +261,10 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 	creds, err := k8sCredsFromRequest(req, lim.KubeconfigMax)
 	if err != nil {
 		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, err.Error())
+		return
+	}
+	if creds.EKS != nil && !k8sconn.EKSHostAllowed(creds.Server) && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSAnyHost) {
+		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, k8sEKSHostMessage)
 		return
 	}
 	// From here the server URL is validated and carries no credentials, so it is safe to audit.
@@ -457,7 +474,10 @@ func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sco
 			}
 			return ""
 		}
-		secretmask.Add(v)
+		// Region, cluster name and key id are not secret and would mask ordinary log text.
+		if key != k8sSecretAWSRegion && key != k8sSecretEKSCluster && key != k8sSecretAWSKeyID {
+			secretmask.Add(v)
+		}
 		return v
 	}
 	creds := k8sconn.Credentials{
@@ -474,6 +494,12 @@ func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sco
 		creds.ClientCert, creds.ClientKey = nil, nil
 	}
 	if c.AuthMode == k8sAuthEKS {
+		if !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSEnabled) {
+			return nil, errK8sEKSOff
+		}
+		if !k8sconn.EKSHostAllowed(c.Server) && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSAnyHost) {
+			return nil, errors.New(k8sEKSHostMessage)
+		}
 		e := k8sconn.EKSCredentials{
 			Region: get(k8sSecretAWSRegion), ClusterName: get(k8sSecretEKSCluster), KeyID: get(k8sSecretAWSKeyID),
 			Secret: get(k8sSecretAWSSecret), SessionToken: get(k8sSecretAWSSession),
@@ -484,6 +510,19 @@ func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sco
 		creds.EKS = &e
 	}
 	return rt.newK8sClient(ctx, c.Kind, creds)
+}
+
+// forgetEKSToken drops the cached token of a disconnected EKS cluster; failures only leave it to expire.
+func (rt *Router) forgetEKSToken(ctx context.Context, secrets k8sClusterSecrets, c store.K8sCluster) {
+	if c.AuthMode != k8sAuthEKS {
+		return
+	}
+	ns := store.K8sClusterSecretsKey(c.Name)
+	get := func(k string) string { v, _ := secrets.Resolve(ctx, ns, k); return v }
+	k8sconn.EKSForget(k8sconn.EKSCredentials{
+		Region: get(k8sSecretAWSRegion), ClusterName: get(k8sSecretEKSCluster), KeyID: get(k8sSecretAWSKeyID),
+		Secret: get(k8sSecretAWSSecret), SessionToken: get(k8sSecretAWSSession),
+	})
 }
 
 // handleDisconnectK8sCluster skips the feature gate on purpose, so stored credentials can
@@ -512,6 +551,7 @@ func (rt *Router) handleDisconnectK8sCluster(w http.ResponseWriter, r *http.Requ
 		}
 	}
 	if secrets, ok := rt.k8sSecrets(); ok {
+		rt.forgetEKSToken(r.Context(), secrets, prev)
 		err := secrets.DeleteAll(r.Context(), store.K8sClusterSecretsKey(name))
 		if err == nil {
 			err = secrets.DeleteAll(r.Context(), k8sPullNamespace(name))

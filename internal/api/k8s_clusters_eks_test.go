@@ -28,13 +28,15 @@ func TestEksConnectGateStoresSealedAndSignsTokens(t *testing.T) {
 	db := openTestDB(t)
 	sec := &fakeK8sSecrets{vals: map[string]string{}}
 	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithNodeProviderSecrets(sec))
-	eksOn := false
+	eksOn, anyHost := false, false
 	rt.runtimeSettings = runtimesettings.New(db, func(k string) (string, bool) {
 		switch k {
 		case "APP_K8S_CLUSTERS_ENABLED", "APP_K8S_ALLOW_PRIVATE_API":
 			return "true", true
 		case "APP_K8S_EKS_ENABLED":
 			return "true", eksOn
+		case "APP_K8S_EKS_ANY_SERVER_HOST":
+			return "true", anyHost
 		}
 		return "", false
 	})
@@ -53,6 +55,10 @@ func TestEksConnectGateStoresSealedAndSignsTokens(t *testing.T) {
 		t.Fatalf("eks off = %d %s", rec.Code, rec.Body.String())
 	}
 	eksOn = true
+	if rec := do("POST", k8sClustersPath, string(raw)); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "eks.amazonaws.com") {
+		t.Fatalf("foreign host = %d %s", rec.Code, rec.Body.String())
+	}
+	anyHost = true
 	rec := do("POST", k8sClustersPath, string(raw))
 	if rec.Code != http.StatusCreated || !strings.Contains(rec.Body.String(), `"auth_mode":"aws_eks"`) {
 		t.Fatalf("connect = %d %s", rec.Code, rec.Body.String())
@@ -78,5 +84,9 @@ func TestEksConnectGateStoresSealedAndSignsTokens(t *testing.T) {
 	bad := strings.Replace(string(raw), "AKIAIOSFODNN7EXAMPLE", "short", 1)
 	if rec := do("POST", k8sClustersPath, strings.Replace(bad, "eks1", "eks2", 1)); rec.Code != http.StatusBadRequest || strings.Contains(rec.Body.String(), secret) {
 		t.Fatalf("bad key = %d %s", rec.Code, rec.Body.String())
+	}
+	eksOn = false
+	if rec := do("POST", k8sClustersPath+"/eks1/test", ""); !strings.Contains(rec.Body.String(), `"ok":false`) {
+		t.Fatalf("test with eks off = %d %s", rec.Code, rec.Body.String())
 	}
 }

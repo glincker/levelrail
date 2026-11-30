@@ -13,7 +13,8 @@ import (
 type eksFlags struct {
 	server, caFile, region, cluster, keyID string
 	secretFile, sessionFile                string
-	kubeconfig, tokenFile                  string
+	kubeconfig, tokenFile, ctxName         string
+	allowAdmin, local                      bool
 }
 
 type apiFlagVals struct {
@@ -26,6 +27,9 @@ type apiFlagVals struct {
 func buildEKSRequest(name string, f eksFlags) (apiclient.ConnectK8sClusterRequest, error) {
 	if f.kubeconfig != "" || f.tokenFile != "" {
 		return apiclient.ConnectK8sClusterRequest{}, newValidationError("--eks does not take --kubeconfig or --token-file")
+	}
+	if f.local || f.ctxName != "" {
+		return apiclient.ConnectK8sClusterRequest{}, newValidationError("--eks cannot be combined with --local or --context")
 	}
 	if f.region == "" || f.cluster == "" || f.server == "" || f.caFile == "" || f.keyID == "" || f.secretFile == "" {
 		return apiclient.ConnectK8sClusterRequest{}, newValidationError("--eks needs --region, --eks-cluster, --server, --ca-file, --aws-key-id and --aws-secret-file")
@@ -51,7 +55,7 @@ func buildEKSRequest(name string, f eksFlags) (apiclient.ConnectK8sClusterReques
 	if err != nil {
 		return apiclient.ConnectK8sClusterRequest{}, newValidationError("read ca file: %v", err)
 	}
-	return apiclient.ConnectK8sClusterRequest{Name: name, Server: f.server, CA: string(ca), Auth: "aws_eks", EKS: e}, nil
+	return apiclient.ConnectK8sClusterRequest{Name: name, Server: f.server, CA: string(ca), Auth: "aws_eks", EKS: e, AllowClusterAdmin: f.allowAdmin}, nil
 }
 
 func runClustersConnectEKS(prog, name string, f eksFlags, a apiFlagVals, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

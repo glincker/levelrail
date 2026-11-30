@@ -252,7 +252,7 @@ func (rt *Router) runK8sDeploy(w http.ResponseWriter, r *http.Request, c store.K
 	if err != nil {
 		detail.Reason = "cluster client could not be loaded"
 		rt.auditK8sDeploy(r, auditK8sDeployFailed, c.Name, detail, http.StatusBadGateway)
-		writeError(w, http.StatusBadGateway, "cluster is unreachable or its credentials cannot be loaded")
+		writeK8sLoadError(w, err)
 		return
 	}
 	names, err := cl.Apply(ctx, spec, rendered)

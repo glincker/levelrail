@@ -128,8 +128,12 @@ func (c *Client) getText(ctx context.Context, path string, maxBytes int64) (stri
 		return "", err
 	}
 	req.Header.Set("Accept", "text/plain, */*")
-	if c.token != "" {
-		req.Header.Set("Authorization", "Bearer "+c.token)
+	token, terr := c.bearer()
+	if terr != nil {
+		return "", terr
+	}
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {

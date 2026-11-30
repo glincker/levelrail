@@ -214,6 +214,7 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 		return runClustersConnectEKS(prog, name, eksFlags{
 			server: server, caFile: caFile, region: region, cluster: eksCluster, keyID: awsKeyID,
 			secretFile: awsSecretFile, sessionFile: awsSessionFile, kubeconfig: kubeconfig, tokenFile: tokenFile,
+			allowAdmin: allowAdmin, local: local, ctxName: ctxName,
 		}, apiFlagVals{tokenFlag, apiURLFlag, profileFlag, jsonOut, of}, stdout, stderr, lookupEnv)
 	}
 	if (kubeconfig == "") == (server == "") {

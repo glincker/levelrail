@@ -56,7 +56,7 @@ What you must grant in AWS:
 - Map that principal to Kubernetes, either with an EKS access entry (`aws eks create-access-entry`, then associate an access policy scoped to one namespace) or, on older clusters, with an `aws-auth` ConfigMap `mapUsers` or `mapRoles` entry that points to a Kubernetes group or user.
 - Bind that Kubernetes user or group to the namespaced Role from `levelrail-cli clusters rbac --namespace levelrail-managed`. The same cluster-admin refusal applies as for other clusters.
 
-A token is valid for 60 seconds and Levelrail reuses it until 30 seconds before it expires. An EKS connect must be kind remote, and the API server address goes through the same egress guard as any remote cluster.
+A token is valid for 60 seconds and Levelrail reuses it until 30 seconds before it expires. The server host must end in `eks.amazonaws.com` or `eks.amazonaws.com.cn` so a signed token never reaches another host; the runtime setting `k8s.eks_any_server_host` (off by default, weakens security) lifts that. `--local` and `--context` do not apply to EKS. An EKS connect must be kind remote, and the API server address goes through the same egress guard as any remote cluster.
 
 ## What kubeconfig content is accepted?
 

@@ -62,7 +62,7 @@ func (rt *Router) handleGetK8sDeploymentStatus(w http.ResponseWriter, r *http.Re
 	}
 	cl, err := rt.loadK8sClient(ctx, c)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, "cluster is unreachable or its credentials cannot be loaded")
+		writeK8sLoadError(w, err)
 		return
 	}
 	instance, err := rt.k8sDeploymentRows.K8sInstanceID(ctx)

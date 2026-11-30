@@ -60,13 +60,44 @@ func (c EKSCredentials) Validate() error {
 	return nil
 }
 
+// stsHost follows the partition: China regions use the .com.cn domain, GovCloud keeps .com.
+func stsHost(region string) string {
+	if strings.HasPrefix(region, "cn-") {
+		return "sts." + region + ".amazonaws.com.cn"
+	}
+	return "sts." + region + ".amazonaws.com"
+}
+
+// EKSHostAllowed reports whether a server URL looks like an EKS API endpoint, so a
+// signed token is never sent to an arbitrary host.
+func EKSHostAllowed(server string) bool {
+	u, err := ParseServer(server)
+	if err != nil {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	return strings.HasSuffix(h, ".eks.amazonaws.com") || strings.HasSuffix(h, ".eks.amazonaws.com.cn")
+}
+
+func eksCacheKey(c EKSCredentials) string {
+	sum := sha256.Sum256([]byte(strings.Join([]string{c.Region, c.ClusterName, c.KeyID, c.Secret, c.SessionToken}, "\x00")))
+	return hex.EncodeToString(sum[:])
+}
+
+// EKSForget drops one identity's cached token, for disconnect.
+func EKSForget(c EKSCredentials) {
+	eksCacheMu.Lock()
+	defer eksCacheMu.Unlock()
+	delete(eksCache, eksCacheKey(c))
+}
+
 // EKSToken mints one bearer token valid for the presign window.
 func EKSToken(c EKSCredentials, now time.Time) (string, error) {
 	if err := c.Validate(); err != nil {
 		return "", err
 	}
 	u := presignV4(presignInput{
-		Method: "GET", Host: "sts." + c.Region + ".amazonaws.com", Path: "/",
+		Method: "GET", Host: stsHost(c.Region), Path: "/",
 		Query:         map[string]string{"Action": "GetCallerIdentity", "Version": "2011-06-15"},
 		SignedHeaders: map[string]string{eksClusterHdr: c.ClusterName},
 		PayloadHash:   eksEmptyPayload, Service: "sts", Region: c.Region,
@@ -89,21 +120,20 @@ var (
 // EKSTokenCached reuses a token until 30s before it expires. The key is a hash of the
 // whole identity, so a rotated secret never serves a stale token and no secret is held as a key.
 func EKSTokenCached(c EKSCredentials, now time.Time) (string, error) {
-	sum := sha256.Sum256([]byte(strings.Join([]string{c.Region, c.ClusterName, c.KeyID, c.Secret, c.SessionToken}, "\x00")))
-	key := hex.EncodeToString(sum[:])
+	key := eksCacheKey(c)
 	eksCacheMu.Lock()
 	defer eksCacheMu.Unlock()
+	for k, e := range eksCache {
+		if !now.Before(e.until) {
+			delete(eksCache, k)
+		}
+	}
 	if e, ok := eksCache[key]; ok && now.Before(e.until) {
 		return e.token, nil
 	}
 	tok, err := EKSToken(c, now)
 	if err != nil {
 		return "", err
-	}
-	for k, e := range eksCache {
-		if !now.Before(e.until) {
-			delete(eksCache, k)
-		}
 	}
 	eksCache[key] = cachedEKSToken{token: tok, until: now.Add(eksPresignTTL - eksCacheMargin)}
 	return tok, nil

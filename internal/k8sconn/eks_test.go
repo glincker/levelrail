@@ -1,11 +1,16 @@
 package k8sconn
 
 import (
+	"context"
 	"encoding/base64"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 // AWS documented SigV4 query-string example (S3 GET with expires 86400).
@@ -100,5 +105,49 @@ func TestEKSValidateRefusesBadInputWithoutEchoingValues(t *testing.T) {
 		if err == nil || strings.Contains(err.Error(), "has space") {
 			t.Fatalf("validate = %v", err)
 		}
+	}
+}
+
+func TestEKSClientSendsTokenOnTextRequests(t *testing.T) {
+	var got string
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("Authorization")
+		_, _ = w.Write([]byte("line"))
+	}))
+	defer srv.Close()
+	creds := serverCreds(srv)
+	e := eksCreds()
+	creds.EKS = &e
+	c, err := NewClient(context.Background(), Config{Creds: creds, Guard: trafficpolicy.EgressGuard{AllowLoopback: true}, Timeout: 5 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.getText(context.Background(), "/x", 100); err != nil || !strings.HasPrefix(got, "Bearer k8s-aws-v1.") {
+		t.Fatalf("auth = %q err = %v", got, err)
+	}
+}
+
+func TestEKSPartitionHostsAndServerHost(t *testing.T) {
+	if stsHost("cn-north-1") != "sts.cn-north-1.amazonaws.com.cn" || stsHost("us-gov-west-1") != "sts.us-gov-west-1.amazonaws.com" {
+		t.Fatal("partition host wrong")
+	}
+	for host, want := range map[string]bool{
+		"https://AB.gr7.eu-west-1.eks.amazonaws.com": true, "https://AB.eks.amazonaws.com.cn": true,
+		"https://evil.example.com": false, "https://eks.amazonaws.com.evil.io": false, "https://x.eks.amazonaws.com@evil.io": false,
+	} {
+		if EKSHostAllowed(host) != want {
+			t.Errorf("%s allowed = %v", host, !want)
+		}
+	}
+}
+
+func TestEKSForgetDropsCachedToken(t *testing.T) {
+	c := eksCreds()
+	c.ClusterName = "forget-test"
+	t0 := time.Date(2026, 11, 30, 10, 0, 0, 0, time.UTC)
+	a, _ := EKSTokenCached(c, t0)
+	EKSForget(c)
+	if b, _ := EKSTokenCached(c, t0.Add(time.Second)); a == b {
+		t.Fatal("token should be minted again after forget")
 	}
 }
