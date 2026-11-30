@@ -1,6 +1,6 @@
 ---
 title: "kubectl style CLI verbs"
-description: Generic get, describe, delete, edit, port-forward and cp verbs, and how each maps onto the existing commands.
+description: "Use kubectl style get, describe, delete, edit, port-forward and cp verbs on apps, databases and nodes, and see the commands they map to."
 "og:url": "https://docs.levelrail.com/cli-kubectl-parity"
 ---
 
@@ -39,3 +39,9 @@ Every verb takes `--json`, `--output` and `--query` like the rest of the CLI. `-
 - `cp` copies single files, not directories, and the remote side is written `APP/VOLUME:PATH`.
 - `port-forward` listens on loopback only.
 - Nodes are read only through `get` and `describe`. Remove one with `nodes delete`.
+
+## Related pages
+
+- [CLI reference](/cli-reference) lists every command and flag.
+- [CLI output formats](/cli-output) covers `--output` and `--query`.
+- [Deploy from the CLI](/deploy-from-cli) covers the deploy verbs.

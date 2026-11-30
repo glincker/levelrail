@@ -134,3 +134,9 @@ levelrail-cli orgs show <org> [--json]
 ```
 
 Avatars are PNG or JPEG, checked from the header, decoded and stored as PNG. The size limit is the runtime setting `orgs.avatar_max_bytes` and the largest side is `orgs.avatar_max_dimension`. `GET /api/v1/organizations/{id}/summary` returns counts, failing apps and the latest activity; `GET .../activity?cursor=` pages the rest. Members only; others get 404.
+
+## Related pages
+
+- [Projects, organizations, and environments](/projects-and-organizations) covers how apps are grouped.
+- [Audit log](/audit-log) records role and membership changes.
+- [OAuth and OIDC single sign-on](/sso-oidc) covers external login.

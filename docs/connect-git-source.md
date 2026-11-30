@@ -1,6 +1,6 @@
 ---
 title: "Connect a Git source to an existing app"
-description: "Switch an image, upload or CLI app to building from a Git repository without recreating it."
+description: "Switch an app deployed from an image, upload or CLI to building from a Git repository without recreating it or losing its settings."
 "og:url": "https://docs.levelrail.com/connect-git-source"
 ---
 
@@ -44,3 +44,9 @@ The plan output lists the other services of the app under `also in app`.
 
 - A provider connection token is used to read a repository only when the caller can read sensitive values, and only for an https repository URL without credentials on that connection's own host and port. Bitbucket Cloud repositories are not read before connecting yet, so their build is picked after the connect. A deploy-only token gets the plan without it, with the warning `connection_needs_read_sensitive`.
 - Deploy now keeps the deploy freeze gate, the per-app build lock and the node safety checks of every other deploy.
+
+## Related pages
+
+- [Git integrations](/git-integrations) covers provider connections and tokens.
+- [Deploy with git push](/git-push-deploy) sets up webhook deploys after you connect.
+- [Roll back](/rollback) returns to an earlier deploy if the first Git build fails.

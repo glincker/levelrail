@@ -1,7 +1,7 @@
 ---
-title: "Backup targets, registry credentials, and app volume backups"
+title: "Backup targets, registry credentials and volumes"
 sidebarTitle: "Backups and storage"
-description: Configure backup targets, registry credentials, and automated backup schedules with retention policies.
+description: "Set up S3 compatible backup targets, registry credentials and scheduled database and volume backups with retention."
 "og:url": "https://docs.levelrail.com/backups-and-storage"
 ---
 
@@ -583,7 +583,7 @@ Likely cause: The network path to the backup storage is blocked, or the credenti
 
 How to confirm: From the node running the control plane, test the connection manually. For S3: `aws s3 ls s3://<bucket> --endpoint <endpoint> --region <region>` with the stored credentials. `levelrail-cli backup-targets test <target-id>` shows the failure reason.
 
-Fix: Verify the credentials match your storage provider (check in your provider's console). Verify the bucket name and that it exists. If using a custom endpoint, ensure the URL is reachable from the control plane network. Update the target if needed: `levelrail-cli backup-targets update <target-id> --access-key-id <id> --secret-access-key <secret>`, then test again.
+Fix: Verify the credentials match your storage provider (check in your provider's console). Verify the bucket name and that it exists. If using a custom endpoint, check that the URL is reachable from the control plane network. Update the target if needed: `levelrail-cli backup-targets update <target-id> --access-key-id <id> --secret-access-key <secret>`, then test again.
 
 Still stuck: See [Backup targets](/backups-and-storage#quick-start) for each provider's setup steps.
 
