@@ -726,6 +726,16 @@ func (rt *Router) handleDisconnectK8sCluster(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: get k8s cluster failed", err)
 		return
 	}
+	// An agent cluster loses its node identity first, so a hostile or stale agent cannot keep a session.
+	if prev.Kind == store.K8sClusterKindAgent && prev.AgentNodeID != "" {
+		if err := rt.nodes.RevokeNodeCert(r.Context(), prev.AgentNodeID, time.Now()); err != nil && !errors.Is(err, store.ErrNodeNotFound) {
+			rt.internalError(w, "api: revoke k8s agent node cert failed", err)
+			return
+		}
+		if rt.nodeCerts.sessions != nil {
+			rt.nodeCerts.sessions.Disconnect(prev.AgentNodeID)
+		}
+	}
 	// Deployment rows go first and a failure keeps the cluster, so a reconnect under the
 	// same name never inherits stale rows. Secrets follow, then the cluster row.
 	if rt.k8sDeploymentRows != nil {

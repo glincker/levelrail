@@ -291,6 +291,10 @@ func (c *Controller) toInventory(nodes []store.Node) ([]network.NodeInfo, []badN
 	var invalid []badNode
 
 	for _, n := range nodes {
+		// A cluster agent node only relays one cluster's API; it never joins the mesh.
+		if n.Role == store.NodeRoleClusterAgent {
+			continue
+		}
 		info := network.NodeInfo{ID: n.ID, Name: n.Name, Endpoint: n.Address}
 
 		if n.MeshPublicKey != "" {

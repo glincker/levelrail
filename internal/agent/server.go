@@ -183,7 +183,9 @@ func (s *Server) Enroll(ctx context.Context, req *agentpb.EnrollRequest) (*agent
 		AcceptsAppWorkloads:   cluster == "" && tok.BuildTrust != store.BuildTrustPersonal,
 		AcceptsBuildWorkloads: cluster == "" && tok.BuildTrust == store.BuildTrustPersonal,
 		BuildTrust:            tok.BuildTrust,
+		Role:                  roleFor(cluster),
 	}); err != nil {
+		s.unbindClusterAgent(cluster, nodeID)
 		if errors.Is(err, store.ErrNodeNameTaken) {
 			return nil, status.Errorf(codes.AlreadyExists, "node name %q is already taken", req.GetNodeName())
 		}
@@ -191,7 +193,6 @@ func (s *Server) Enroll(ctx context.Context, req *agentpb.EnrollRequest) (*agent
 		return nil, status.Error(codes.Internal, "internal error")
 	}
 	enrolled = true
-	s.markClusterAgent(ctx, cluster, nodeID)
 	s.labelPersonalBuilder(ctx, nodeID, tok)
 	s.recordAgentInfo(ctx, nodeID, req.GetAgent())
 	s.recordEnrolled(ctx, store.SecurityKindEnroll, nodeID, tok.ID, req.GetCaPinState(), issued)
@@ -569,7 +570,6 @@ func (s *Server) labelPersonalBuilder(ctx context.Context, nodeID string, tok *s
 type clusterAgentStore interface {
 	NodeJoinTokenCluster(ctx context.Context, tokenID string) (string, error)
 	BindK8sClusterAgent(ctx context.Context, cluster, nodeID string) error
-	SetNodeRole(ctx context.Context, nodeID, role string) error
 }
 
 // bindClusterAgent ties a node enrolling with a cluster token to its pending cluster row, before the
@@ -597,14 +597,23 @@ func (s *Server) bindClusterAgent(ctx context.Context, tokenID, nodeID string) (
 	return cluster, nil
 }
 
-// markClusterAgent gives the enrolled node the cluster agent role so placement skips it.
-func (s *Server) markClusterAgent(ctx context.Context, cluster, nodeID string) {
+func roleFor(cluster string) string {
+	if cluster == "" {
+		return ""
+	}
+	return store.NodeRoleClusterAgent
+}
+
+// unbindClusterAgent clears the bind made before a failed node save.
+func (s *Server) unbindClusterAgent(cluster, nodeID string) {
 	if cluster == "" {
 		return
 	}
-	if cs, ok := s.store.(clusterAgentStore); ok {
-		if err := cs.SetNodeRole(ctx, nodeID, store.NodeRoleClusterAgent); err != nil {
-			s.logger.Error("agent: enroll: set cluster agent role failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
+	if u, ok := s.store.(interface {
+		UnbindK8sClusterAgent(ctx context.Context, cluster, nodeID string) error
+	}); ok {
+		if err := u.UnbindK8sClusterAgent(context.Background(), cluster, nodeID); err != nil {
+			s.logger.Error("agent: enroll: unbind cluster agent failed", slog.String("error", err.Error()))
 		}
 	}
 }

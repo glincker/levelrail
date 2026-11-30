@@ -36,6 +36,7 @@ const (
 	errCodeK8sAgentDisabled    = "k8s_agent_disabled"
 	errCodeK8sAgentImageUnset  = "k8s_agent_image_unset"
 	errCodeK8sAgentOffline     = "k8s_agent_offline"
+	errCodeNodeClusterAgent    = "node_cluster_agent"
 	errCodeK8sEKSDisabled      = "k8s_eks_disabled"
 	errCodeK8sGKEDisabled      = "k8s_gke_disabled"
 	errCodeK8sAKSDisabled      = "k8s_aks_disabled"

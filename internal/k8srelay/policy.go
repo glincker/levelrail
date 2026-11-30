@@ -30,6 +30,9 @@ func (c Config) Validate() error {
 		if !reDNSLabel.MatchString(ns) {
 			return fmt.Errorf("k8srelay: invalid namespace %q", ns)
 		}
+		if strings.HasPrefix(ns, "kube-") {
+			return fmt.Errorf("k8srelay: namespace %q is reserved for the cluster itself", ns)
+		}
 	}
 	if c.ServiceAccount != "" && !reName.MatchString(c.ServiceAccount) {
 		return fmt.Errorf("k8srelay: invalid service account %q", c.ServiceAccount)

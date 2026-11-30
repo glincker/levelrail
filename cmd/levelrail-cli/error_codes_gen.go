@@ -76,6 +76,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "lockfile_out_of_sync", Source: "deploy", Why: "The lockfile is missing or does not match the dependency manifest, so a locked install refused to run.", Fix: "Run the package manager's install locally (npm install, pnpm install, poetry lock), commit the updated lockfile, and make sure .dockerignore does not exclude it."},
 	{Code: "missing_env", Source: "deploy", Why: "A required environment variable or secret has no value.", Fix: "Set the missing variable or secret on the app (the error names it), then redeploy."},
 	{Code: "name_unavailable", Source: "api", Why: "", Fix: ""},
+	{Code: "node_cluster_agent", Source: "api", Why: "", Fix: ""},
 	{Code: "node_out_of_room", Source: "deploy", Why: "The node refused this deploy because it is out of room, so nothing was started and the running version keeps serving.", Fix: "Free space on the node (prune unused images and build cache), or open Nodes, then Capacity, to review the limits, then retry."},
 	{Code: "oom_killed", Source: "deploy", Why: "The container was killed for exceeding its memory limit.", Fix: "Raise the app's memory limit or reduce its memory use, then redeploy."},
 	{Code: "ownership_conflict", Source: "plan and apply", Why: "Another stack or a manual change already owns the resource.", Fix: ""},

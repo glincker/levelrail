@@ -101,6 +101,10 @@ type Node struct {
 	AgentArch       string
 	AgentReportedAt *time.Time
 
+	// Role marks a node with a special job (NodeRoleClusterAgent). SaveNode writes it with the row,
+	// so a cluster agent node is never visible without it. Empty is an ordinary node.
+	Role string
+
 	// Region is an optional, free-text operator-facing location label
 	// (migration 0252, e.g. "hetzner-fsn1", "home-lab"): display and
 	// grouping metadata for the network topology view only, never a
@@ -150,14 +154,14 @@ var ErrNodeNameTaken = errors.New("store: node name already taken")
 func (db *DB) SaveNode(ctx context.Context, n Node) error {
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO nodes (id, name, address, status, cert_fingerprint, joined_at, last_seen_at, schedulable, accepts_app_workloads, accepts_build_workloads,
-			cert_not_after, cert_serial, cert_key_origin, created_at, updated_at, build_trust)
-		VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)
+			cert_not_after, cert_serial, cert_key_origin, created_at, updated_at, build_trust, role)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`,
 		n.ID, n.Name, n.Address, string(n.Status), n.CertFingerprint,
-		formatTimePtr(n.JoinedAt), formatTimePtr(n.LastSeenAt),
+		formatTimePtr(n.JoinedAt), formatTimePtr(n.LastSeenAt), boolToInt(n.Role != NodeRoleClusterAgent),
 		boolToInt(n.AcceptsAppWorkloads), boolToInt(n.AcceptsBuildWorkloads),
 		formatTimePtr(n.CertNotAfter), n.CertSerial, n.CertKeyOrigin,
-		formatTime(n.CreatedAt), formatTime(n.UpdatedAt), buildTrustOrDefault(n.BuildTrust),
+		formatTime(n.CreatedAt), formatTime(n.UpdatedAt), buildTrustOrDefault(n.BuildTrust), n.Role,
 	)
 	if err == nil {
 		return nil
@@ -537,7 +541,7 @@ const nodeSelectColumns = `
 	SELECT id, name, address, status, cert_fingerprint, joined_at, last_seen_at, schedulable, accepts_app_workloads, accepts_build_workloads, mesh_public_key, mesh_address,
 		cert_not_after, cert_serial, cert_renewed_at, cert_generation, cert_key_origin, prev_cert_fingerprint, prev_cert_valid_until, cert_revoked_at,
 		agent_version, agent_commit, agent_os, agent_arch, agent_reported_at,
-		region, provider, zone, created_at, updated_at`
+		region, provider, zone, created_at, updated_at, role`
 
 func scanNode(scan func(dest ...any) error) (*Node, error) {
 	var (
@@ -555,7 +559,7 @@ func scanNode(scan func(dest ...any) error) (*Node, error) {
 		&n.MeshPublicKey, &n.MeshAddress,
 		&certTimes[0], &n.CertSerial, &certTimes[1], &n.CertGeneration, &n.CertKeyOrigin, &n.PrevCertFingerprint, &certTimes[2], &certTimes[3],
 		&n.AgentVersion, &n.AgentCommit, &n.AgentOS, &n.AgentArch, &certTimes[4],
-		&n.Region, &n.Provider, &n.Zone, &createdAt, &updatedAt); err != nil {
+		&n.Region, &n.Provider, &n.Zone, &createdAt, &updatedAt, &n.Role); err != nil {
 		return nil, err
 	}
 	if err := parseNodeCertTimes(&n, certTimes); err != nil {

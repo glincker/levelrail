@@ -51,3 +51,14 @@ func TestRenderManifestRefusals(t *testing.T) {
 		}
 	}
 }
+
+func TestConfigRefusesReservedNamespaces(t *testing.T) {
+	for _, ns := range []string{"kube-system", "kube-public", "kube-node-lease"} {
+		if err := (Config{Namespaces: []string{ns}}).Validate(); err == nil {
+			t.Errorf("%s accepted", ns)
+		}
+	}
+	if err := (Config{Namespaces: []string{"default", "apps"}}).Validate(); err != nil {
+		t.Errorf("ordinary namespaces refused: %v", err)
+	}
+}

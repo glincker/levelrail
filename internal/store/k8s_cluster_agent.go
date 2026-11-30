@@ -79,3 +79,11 @@ func (db *DB) ListNodeRoles(ctx context.Context) (map[string]string, error) {
 	}
 	return out, rows.Err()
 }
+
+// UnbindK8sClusterAgent clears a bind made for nodeID, so a failed node save leaves no phantom node on the row.
+func (db *DB) UnbindK8sClusterAgent(ctx context.Context, cluster, nodeID string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE k8s_clusters SET agent_node_id = '' WHERE name = ? AND agent_node_id = ?`, cluster, nodeID); err != nil {
+		return fmt.Errorf("store: unbind k8s cluster agent: %w", err)
+	}
+	return nil
+}

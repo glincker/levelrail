@@ -209,12 +209,23 @@ func (rt *Router) writeK8sAgentHealth(w http.ResponseWriter, r *http.Request, c 
 	ctx := r.Context()
 	st := rt.k8sAgentState(ctx, c)
 	h := k8sHealth{AgentConnected: &st.Connected, AgentVersion: st.Version, AgentLastSeen: st.LastSeen}
-	cl, err := rt.newK8sRelayClient(ctx, c)
+	// The http client hides dial errors, so pending and offline are decided before any call.
+	var err error
+	switch {
+	case c.AgentNodeID == "":
+		err = errK8sAgentPending
+	case !st.Connected:
+		err = errK8sAgentOffline
+	}
 	if err == nil {
-		h.ServerVersion, err = cl.ServerVersion(ctx)
+		var cl *k8sconn.Client
+		if cl, err = rt.newK8sRelayClient(ctx, c); err == nil {
+			h.ServerVersion, err = cl.ServerVersion(ctx)
+		}
 	}
 	h.RelayClass = k8sRelayClass(err)
 	if err == nil {
+		cl, _ := rt.newK8sRelayClient(ctx, c)
 		if nodes, nerr := cl.ListNodes(ctx); nerr == nil {
 			h.NodeCount = len(nodes)
 			for _, n := range nodes {
