@@ -14,6 +14,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/glincker/levelrail/internal/fsacl"
 )
 
 // LoadOrGenerateKey loads a private key from path, or generates and
@@ -54,7 +56,20 @@ func PersistKey(path string, key Key) error {
 			return fmt.Errorf("network: create directory for key file %q: %w", path, err)
 		}
 	}
-	if err := os.WriteFile(path, []byte(key.String()), 0o600); err != nil { //nolint:gosec // operator-controlled path, not user input
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600) //nolint:gosec // operator-controlled path, not user input
+	if err != nil {
+		return fmt.Errorf("network: persist key to %q: %w", path, err)
+	}
+	// 0o600 is not access control on Windows; the DACL goes on before the key is written.
+	if err := fsacl.Protect(path); err != nil {
+		_ = f.Close()
+		return fmt.Errorf("network: restrict key file %q: %w", path, err)
+	}
+	if _, err := f.WriteString(key.String()); err != nil {
+		_ = f.Close()
+		return fmt.Errorf("network: persist key to %q: %w", path, err)
+	}
+	if err := f.Close(); err != nil {
 		return fmt.Errorf("network: persist key to %q: %w", path, err)
 	}
 	return nil

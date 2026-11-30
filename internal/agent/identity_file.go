@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/fsacl"
 )
 
 // IdentityFile is the on-disk agent identity; writes are atomic, so a crash never leaves a torn one.
@@ -140,6 +143,11 @@ func (f *IdentityFile) writeAtomic(path string, data []byte) error {
 		_ = tmp.Close()
 		return fmt.Errorf("agent: chmod temp identity file: %w", err)
 	}
+	// Chmod is not access control on Windows; the DACL is set before any key bytes land.
+	if err := fsacl.Protect(tmpName); err != nil {
+		_ = tmp.Close()
+		return fmt.Errorf("agent: restrict temp identity file: %w", err)
+	}
 	if _, err := tmp.Write(data); err != nil {
 		_ = tmp.Close()
 		return fmt.Errorf("agent: write temp identity file: %w", err)
@@ -183,26 +191,20 @@ func readIdentity(path string) (*Identity, error) {
 	return &Identity{NodeID: f.NodeID, ClientCertPEM: f.ClientCertPEM, ClientKeyPEM: f.ClientKeyPEM, CACertPEM: f.CACertPEM}, nil
 }
 
-// syncDir fsyncs dir so a completed rename survives power loss.
-func syncDir(dir string) error {
-	d, err := os.Open(dir) //nolint:gosec // the identity file's own directory
-	if err != nil {
-		return fmt.Errorf("agent: open identity dir for fsync: %w", err)
-	}
-	defer func() { _ = d.Close() }()
-	if err := d.Sync(); err != nil && !errors.Is(err, os.ErrInvalid) {
-		return fmt.Errorf("agent: fsync identity dir: %w", err)
-	}
-	return nil
-}
-
 // CheckWritable proves the identity file's directory accepts new files by
 // creating and removing a probe, so enrollment can fail before it spends
 // the one-time join token on an identity that could never be saved.
 func (f *IdentityFile) CheckWritable() error {
 	dir := filepath.Dir(f.Path)
+	_, statErr := os.Stat(dir)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return fmt.Errorf("agent: identity directory %s cannot be created: %w; make it writable by the user the agent runs as (for example: mkdir -p %s && chown <agent-user> %s) and retry, the join token was not used", dir, err, dir, dir)
+	}
+	// Only a directory this call created is locked down; an operator's existing folder keeps its ACL.
+	if errors.Is(statErr, fs.ErrNotExist) {
+		if err := fsacl.Protect(dir); err != nil {
+			return fmt.Errorf("agent: restrict identity directory %s: %w; the join token was not used", dir, err)
+		}
 	}
 	probe, err := os.CreateTemp(dir, filepath.Base(f.Path)+identityTempInfix+"probe*")
 	if err != nil {
