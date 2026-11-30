@@ -246,6 +246,9 @@ func (s *SQLStore) DeleteApp(ctx context.Context, app string) error {
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM supply_chain_exceptions WHERE app_name = ?`, app); err != nil {
 		return fmt.Errorf("store: delete supply chain exceptions of %q: %w", app, err)
 	}
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM supply_chain_rescan WHERE app_name = ?`, app); err != nil {
+		return fmt.Errorf("store: delete supply chain rescan of %q: %w", app, err)
+	}
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM app_supply_chain_settings WHERE app_name = ?`, app); err != nil {
 		return fmt.Errorf("store: delete supply chain settings of %q: %w", app, err)
 	}

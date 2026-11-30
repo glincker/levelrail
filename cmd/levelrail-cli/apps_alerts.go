@@ -167,6 +167,8 @@ func alertRuleCondition(r alertRuleResource) string {
 		return "the control plane's newest self-backup snapshot older than its age limit (platform-wide)"
 	case "advisory_match":
 		return "a running image matching a feed advisory at or above the alerts.advisory_min_severity setting, when alerts.advisory_notify is on (platform-wide)"
+	case "vuln_new_critical":
+		return "a running release with critical findings its deploy-time scan did not have, found by the scheduled rescan when supply_chain.rescan_hours is set (platform-wide)"
 	case "app_unhealthy":
 		return "an app container failing its liveness probe past the failure threshold (platform-wide, or one app with a service: resource)"
 	case "volume_usage":

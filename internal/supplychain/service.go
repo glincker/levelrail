@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -56,6 +57,8 @@ type Deps struct {
 	Logger    *slog.Logger
 	// Live reads runtime settings on each decision; nil falls back to the Config seeds.
 	Live Live
+	// Rescan enables scheduled rescans of serving releases; nil keeps them off.
+	Rescan RescanStore
 }
 
 // Live is the runtime settings reader; *runtimesettings.Service satisfies it.
@@ -75,6 +78,7 @@ type Service struct {
 	fs   *FileStore
 	now  func() time.Time
 
+	busy       atomic.Pointer[BusyGate]
 	scanMu     sync.Mutex
 	opMu       sync.Mutex
 	settingsMu sync.Mutex

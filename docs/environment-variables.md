@@ -156,6 +156,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SCAN_DEFAULT_GATE` | [`supply_chain.default_gate`](/runtime-settings#security) | `off` |
 | `APP_SUPPLYCHAIN_EXCEPTION_MAX_DAYS` | [`supply_chain.exception_max_days`](/runtime-settings#security) | `90` |
 | `APP_SUPPLYCHAIN_GATE_ON_SCAN_FAILURE` | [`supply_chain.gate_on_scan_failure`](/runtime-settings#security) | `open` |
+| `APP_SCAN_RESCAN_HOURS` | [`supply_chain.rescan_hours`](/runtime-settings#security) | `0` |
+| `APP_SCAN_RESCAN_MAX_PER_PASS` | [`supply_chain.rescan_max_per_pass`](/runtime-settings#security) | `3` |
 | `APP_TEMPLATE_CAP_DEVICES` | [`templates.cap_devices`](/runtime-settings#security) | `false` |
 | `APP_TEMPLATE_CAP_DOCKER_API` | [`templates.cap_docker_api`](/runtime-settings#security) | `false` |
 | `APP_TEMPLATE_CAP_HOST_NETWORK` | [`templates.cap_host_network`](/runtime-settings#security) | `false` |

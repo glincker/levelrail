@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/profile"
@@ -47,6 +48,7 @@ func newSupplyChainService(ctx context.Context, logger *slog.Logger, db *store.D
 		Namespace: namespace,
 		Logger:    logger,
 		Live:      runtimesettings.New(db, os.LookupEnv),
+		Rescan:    sqlStore,
 	})
 	svc.Start(ctx)
 	return svc
@@ -57,4 +59,19 @@ func supplyChainDeployOptions(svc *supplychain.Service) []deploy.Option {
 		return nil
 	}
 	return []deploy.Option{deploy.WithBuildAttest(svc.Config().BuildAttest), deploy.WithSupplyChain(svc)}
+}
+
+// vulnWatchSource adapts the supply chain service to the alert engine.
+type vulnWatchSource struct{ svc *supplychain.Service }
+
+func (v vulnWatchSource) NewCriticals(ctx context.Context) ([]alerting.VulnHit, error) {
+	hits, err := v.svc.NewCriticals(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]alerting.VulnHit, 0, len(hits))
+	for _, h := range hits {
+		out = append(out, alerting.VulnHit{App: h.App, IDs: h.IDs})
+	}
+	return out, nil
 }

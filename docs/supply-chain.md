@@ -52,7 +52,7 @@ Each deploy's **Supply chain** section (in the deployments drawer and on the per
 
 ## What a scan costs
 
-- The first scan pulls the scanner image (default `docker.io/aquasec/trivy:0.65.0`, or `docker.io/anchore/grype:v0.99.1` with `APP_SCANNER=grype`). Expect each image to be on the order of hundreds of MB. The image stays on the host after the scan.
+- The first scan pulls the scanner image (default `docker.io/aquasec/trivy:0.65.0`, or `docker.io/anchore/grype:v0.99.1` with `APP_SCANNER=grype`, both pinned by `@sha256:` digest so a moved tag cannot swap the scanner). Expect each image to be on the order of hundreds of MB. The image stays on the host after the scan.
 - The scanner downloads its vulnerability database on the first scan and refreshes it later. It is cached in a Docker volume named after the brand short name with a `-scanner-cache` suffix.
 - Each scan runs in one container with `APP_SCAN_MEMORY_MB` (default 1024) of memory, `APP_SCAN_CPUS` (default 1) CPUs and a 256 process limit, all capabilities dropped, `no-new-privileges`, removed afterwards. It has network access, because the database download needs it. Only the SBOM is copied into it: no app data, secrets or Docker socket.
 - A deploy waits for the scan before it goes live, up to `APP_SCAN_TIMEOUT` (default 5 minutes). A scanner that fails or times out never blocks a release.
@@ -72,6 +72,12 @@ A blocked deploy fails with the reason, `desired state` is not changed and the p
 Every service of a multi-service deploy is gated on its own settings, and one blocked service does not let the others skip their gate. Changing scanning settings never arms, restores or extends an override: turning the gate away from `block_on_critical` disarms it.
 
 To let one blocked release through, an operator arms an override with a reason (**Deploy settings**, **Supply chain**, or `levelrail-cli apps scan override web --reason "..."`). It applies to the next release only, expires after `APP_SCAN_OVERRIDE_TTL` (default 1 hour), and the reason is recorded in the app timeline and the audit log. A deploy freeze still applies as usual: the gate runs after a build, so it never releases a frozen deploy.
+
+## Scheduled rescan
+
+A new vulnerability can land in an image that is already running. Set `supply_chain.rescan_hours` (env seed `APP_SCAN_RESCAN_HOURS`, `0` is off, the default) and the hourly sweep rescans the serving release of each app that has scanning on, from its stored SBOM, so nothing is rebuilt. It runs one scan at a time, at most `supply_chain.rescan_max_per_pass` apps per pass (default 3), and skips the pass while the host is under memory pressure. Rescans update the stored counts of that release and never change a release that is live.
+
+The deploy-time scan is the baseline. Critical findings that appear later, and that no live exception covers, fire the `vuln_new_critical` alert rule (create the rule to be notified; none is seeded). A redeploy starts a new baseline from that release's own scan, so the alert resolves after you ship a fixed image. A release deployed without a scan is baselined by its first rescan, so it alerts only on later findings.
 
 ## CVE exceptions
 
@@ -109,7 +115,7 @@ SBOM documents live in `DataDir/supplychain/<app>/<deploy>.sbom.json`, never in 
 | `APP_BUILD_ATTEST` | `false` | Ask BuildKit for an SBOM and minimal provenance on Dockerfile builds. |
 | `APP_SCAN_ENABLED` | `true` | Server kill switch. `false` refuses every scan and never starts a scanner container. |
 | `APP_SCANNER` | `trivy` | `trivy` or `grype`. |
-| `APP_SCANNER_IMAGE` | scanner default | Scanner image reference. |
+| `APP_SCANNER_IMAGE` | scanner default | Scanner image reference. Add an `@sha256:` digest to pin it, the doctor `scanner_image` check warns when it is a bare tag. Bump the built-in digests with the dependency sweep. |
 | `APP_SCAN_TIMEOUT` | `5m` | Longest one scan may run. |
 | `APP_SCAN_PULL_TIMEOUT` | `10m` | Longest the scanner image pull may take. |
 | `APP_SCAN_MEMORY_MB` | `1024` | Memory cap of a scan container. |
