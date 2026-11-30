@@ -27,11 +27,26 @@ const (
 	EnvScanDefaultGate    = "APP_SCAN_DEFAULT_GATE"
 )
 
-// Default scanner images. Pinned tags, override with APP_SCANNER_IMAGE.
+// Default scanner images, pinned by digest so a moved tag cannot swap the
+// tool that judges your images. Override with APP_SCANNER_IMAGE.
 const (
-	DefaultTrivyImage = "docker.io/aquasec/trivy:0.65.0"
-	DefaultGrypeImage = "docker.io/anchore/grype:v0.99.1"
+	DefaultTrivyImage = "docker.io/aquasec/trivy:0.65.0@sha256:a22415a38938a56c379387a8163fcb0ce38b10ace73e593475d3658d578b2436"
+	DefaultGrypeImage = "docker.io/anchore/grype:v0.99.1@sha256:aeaded256cc61f162774b1c0e19f44e1787d0ae7cdc8e8917e9ea2528375090e"
 )
+
+// ImagePinnedByDigest reports whether ref carries an @sha256: digest of the right length.
+func ImagePinnedByDigest(ref string) bool {
+	_, d, ok := strings.Cut(strings.TrimSpace(ref), "@sha256:")
+	if !ok || len(d) != 64 {
+		return false
+	}
+	for _, c := range d {
+		if !strings.ContainsRune("0123456789abcdef", c) {
+			return false
+		}
+	}
+	return true
+}
 
 // Config holds every supply chain threshold. ConfigFromEnv fills defaults.
 type Config struct {
