@@ -485,6 +485,17 @@ func (rt *Router) bulkMoveToProject(ctx context.Context, projectID string, svc s
 		}
 		return bulkStatusError, "project lookup failed"
 	}
+	// A move to another project clears the environment, so it is the same as leaving a protected one.
+	if svc.EnvironmentID != "" && svc.ProjectID != projectID {
+		_, protected, err := rt.protectedEnvironmentOf(ctx, svc.Name)
+		if err != nil {
+			rt.logger.Error("api: bulk apps: check protected environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+			return bulkStatusError, "protected environment check failed"
+		}
+		if protected {
+			return bulkStatusSkipped, "protected environment: move it individually to go through approval"
+		}
+	}
 	if err := rt.apps.UpdateServiceProject(ctx, svc.Name, projectID); err != nil {
 		rt.logger.Error("api: bulk apps: move to project failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 		return bulkStatusError, "move failed"

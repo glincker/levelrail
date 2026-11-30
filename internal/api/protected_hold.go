@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"strings"
 	"time"
 
@@ -66,14 +68,80 @@ func (rt *Router) refuseIfProtectedEnvironment(w http.ResponseWriter, r *http.Re
 // directDeployGate is the environment and freeze gate for deploy-capable routes
 // that bypass applyDeploy. A freeze has no override here; use /deploys for that.
 func (rt *Router) directDeployGate(w http.ResponseWriter, r *http.Request, name string) bool {
-	if rt.refuseIfProtectedEnvironment(w, r, name, hintDeployThroughApproval) {
+	return rt.deployGateWithHint(w, r, name, hintDeployThroughApproval)
+}
+
+// deployGateWithHint is directDeployGate with route-specific refusal text.
+func (rt *Router) deployGateWithHint(w http.ResponseWriter, r *http.Request, name, hint string) bool {
+	if rt.refuseIfProtectedEnvironment(w, r, name, hint) {
 		return false
 	}
 	_, ok := rt.freezeGate(w, r, name, freezeOverride{})
 	return ok
 }
 
-const hintDeployThroughApproval = "deploy it with POST /api/v1/apps/{name}/deploys so it goes through approval"
+// Each hint names a path that does take approval for that kind of change.
+const (
+	hintDeployThroughApproval    = "deploy it with POST /api/v1/apps/{name}/deploys so it goes through approval"
+	hintComposeThroughApproval   = "send the compose file to POST /api/v1/apps/{name}/compose, which is held for approval"
+	hintComposeRedeployProtected = "a redeploy is not held for approval; send the compose file to POST /api/v1/apps/{name}/compose, which is"
+	hintTemplateUpgradeProtected = "a template upgrade is not held for approval; send the upgraded compose file to POST /api/v1/apps/{name}/compose, which is"
+	hintBuildProtected           = "push to the app's git source so the build is held for approval, or deploy a built image with POST /api/v1/apps/{name}/deploys"
+	hintRuntimeChangeProtected   = "promote the change from an unprotected environment, or have an admin lift the protection first"
+	hintBundleReplaceProtected   = "import under another name, or send the compose file to POST /api/v1/apps/{name}/compose, which is held for approval"
+	hintTrafficShiftProtected    = "roll the new image out with POST /api/v1/apps/{name}/deploys, which goes through approval"
+)
+
+// composeProtectedGate holds a compose deploy into a protected environment as
+// an approval request. Options a replay cannot carry safely are refused instead.
+func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, name string, body []byte, opts composeDeployOpts, bindMounts bool) bool {
+	// noCaller is the git path, held upstream by holdIfProtected before it gets here.
+	if opts.approved || opts.noCaller {
+		return true
+	}
+	_, protected, err := rt.protectedEnvironmentOf(r.Context(), name)
+	if err != nil {
+		rt.logger.Error("api: check protected environment failed", slog.String("name", name), slog.String("error", err.Error()))
+		writeError(w, http.StatusServiceUnavailable, "could not check whether this app needs deploy approval, retry later")
+		return false
+	}
+	if !protected {
+		return true
+	}
+	actorType, actorID, actorName, ok := rt.currentActor(r)
+	if !ok || len(opts.interpEnv) > 0 || opts.suspended || opts.capGate != nil || opts.node != nil || opts.isTrial {
+		writeError(w, http.StatusConflict, "this app is in a protected environment: "+hintComposeThroughApproval)
+		return false
+	}
+	hr := deploy.HeldRequest{
+		Kind: deploy.HeldKindCompose, Compose: string(body), ComposeSource: opts.source, TemplateID: opts.templateID,
+		Profiles: opts.profiles, CapGrants: opts.capGrants, DropUngrantedCaps: opts.dropUngrantedCaps, AllowBindMounts: bindMounts,
+	}
+	actor := ApprovalActor{Type: actorType, ID: actorID, Name: actorName}
+	_, status, msg := rt.holdIfProtected(r.Context(), name, hr, name+":compose", store.DeployAttemptSourceCompose, actor)
+	msg = strings.TrimSpace(msg)
+	if status != http.StatusAccepted {
+		writeError(w, status, msg)
+		return false
+	}
+	writeJSON(w, http.StatusAccepted, map[string]string{"status": "held", "message": msg})
+	return false
+}
+
+// replayHeldCompose deploys an approved compose hold exactly as it was held.
+func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string, req deploy.HeldRequest) error {
+	hreq := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
+	rec := httptest.NewRecorder()
+	_, ok := rt.lockedComposeDeploy(rec, hreq, name, []byte(req.Compose), composeDeployOpts{
+		profiles: req.Profiles, source: req.ComposeSource, templateID: req.TemplateID, capGrants: req.CapGrants,
+		dropUngrantedCaps: req.DropUngrantedCaps, actor: "approval:" + attemptID, approved: true, allowBindMounts: req.AllowBindMounts,
+	})
+	if !ok {
+		return errors.New("compose deploy refused: " + importErrorText(rec.Body.Bytes()))
+	}
+	rt.changes.Publish(changeCompose, name)
+	return nil
+}
 
 // holdIfProtected parks an automatic deploy for approval before any build
 // starts. handled is false when the environment is not protected, so callers

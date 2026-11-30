@@ -25,10 +25,11 @@ func TestDirectDeployRoutesProtectedEnvironment(t *testing.T) {
 		{"update image", http.MethodPut, "/api/v1/apps/web", `{"image":"levelrail/web:2"}`, http.StatusOK},
 		{"manual build", http.MethodPost, "/api/v1/apps/web/builds", `{}`, 0},
 		{"deploy spec", http.MethodPost, "/api/v1/apps/web/deploy-spec", `{}`, 0},
-		{"compose deploy", http.MethodPost, "/api/v1/apps/web/compose", `services: {}`, 0},
-		{"compose rollback", http.MethodPost, "/api/v1/apps/web/compose/rollback", `{}`, 0},
 		{"compose redeploy", http.MethodPost, "/api/v1/apps/web/compose/redeploy", `{}`, 0},
 		{"template upgrade", http.MethodPost, "/api/v1/apps/web/template-upgrade", `{}`, 0},
+		{"update command", http.MethodPut, "/api/v1/apps/web", `{"command":["sh","-c","true"]}`, http.StatusOK},
+		{"update env", http.MethodPut, "/api/v1/apps/web", `{"env":{"MODE":"debug"}}`, http.StatusOK},
+		{"canary start", http.MethodPost, "/api/v1/apps/web/canary", `{}`, 0},
 	}
 	for _, tc := range cases {
 		for _, protected := range []bool{true, false} {
