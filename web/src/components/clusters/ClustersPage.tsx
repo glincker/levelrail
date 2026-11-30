@@ -46,7 +46,10 @@ export function ClustersPage() {
               ))}
             </ul>
           )}
-          <ConnectClusterForm existing={data.map((c) => c.name)} />
+          <ConnectClusterForm
+            existing={data.map((c) => c.name)}
+            startWithGuide={data.length === 0}
+          />
         </div>
       )}
     </PageTemplate>

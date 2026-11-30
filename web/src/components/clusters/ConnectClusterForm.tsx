@@ -9,6 +9,7 @@ import { SecretInput } from '@/components/ui/secret-input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { ConnectGuide } from './ConnectGuide'
 import { suggestClusterName } from '../../lib/clusterName'
 import {
   isLocalClustersDisabled,
@@ -22,7 +23,8 @@ const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
 export function ConnectClusterForm({
   existing,
-}: Readonly<{ existing: readonly string[] }>) {
+  startWithGuide = false,
+}: Readonly<{ existing: readonly string[]; startWithGuide?: boolean }>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectCluster()
   const [mode, setMode] = useState<Mode>('token')
@@ -35,6 +37,7 @@ export function ConnectClusterForm({
   const [context, setContext] = useState('')
   const [allowAdmin, setAllowAdmin] = useState(false)
   const [isLocal, setIsLocal] = useState(false)
+  const [showGuide, setShowGuide] = useState(startWithGuide)
 
   const effectiveName = nameTouched ? name : suggestClusterName(server)
   const taken = existing.includes(effectiveName)
@@ -92,6 +95,17 @@ export function ConnectClusterForm({
   const adminRefused = /cluster-admin/i.test(errorText)
   const blocked = !adminRefused && /refused|unusable/i.test(errorText)
 
+  if (showGuide) {
+    return (
+      <ConnectGuide
+        onUseForm={(local) => {
+          setIsLocal(local)
+          setShowGuide(false)
+        }}
+      />
+    )
+  }
+
   return (
     <form
       onSubmit={submit}
@@ -100,6 +114,16 @@ export function ConnectClusterForm({
     >
       <div className="flex flex-wrap items-end gap-3">
         <h2 className="mr-auto text-sm font-semibold">{t('connect.title')}</h2>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setShowGuide(true)
+          }}
+        >
+          {t('guide.open')}
+        </Button>
         <SegmentedControl<Mode>
           aria-label={t('connect.mode')}
           value={mode}

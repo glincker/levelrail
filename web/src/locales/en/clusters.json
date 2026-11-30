@@ -235,5 +235,59 @@
     "count_other": "{{count}} apps",
     "manage": "Manage clusters",
     "notFound": "Not found"
+  },
+  "guide": {
+    "open": "Choose how to connect",
+    "title": "Choose how to connect",
+    "intro": "Pick the option that matches where your cluster runs.",
+    "back": "Back to choices",
+    "recommended": "Recommended",
+    "comingSoon": "Coming soon",
+    "available": "Available",
+    "turnOnInSettings": "Turn on in settings",
+    "needs": "You need",
+    "questions": {
+      "label": "Two quick questions",
+      "reachable": "Is the cluster reachable from this server?",
+      "local": "Is it on this machine?",
+      "yes": "Yes",
+      "no": "No",
+      "unsure": "Not sure"
+    },
+    "suggestion": {
+      "label": "Recommended for you",
+      "reachable": "My cluster is reachable from this server",
+      "local": "A local cluster on this machine",
+      "firewalled": "Behind a firewall or on a home network"
+    },
+    "reachable": {
+      "title": "My cluster is reachable from this server",
+      "description": "Levelrail calls the Kubernetes API directly. Best when the cluster has a public or VPN address.",
+      "needs": "A kubeconfig, or the API server URL plus a service account token."
+    },
+    "local": {
+      "title": "A local cluster on this machine",
+      "description": "Connect k3s or kind running on this host, which uses a loopback or private address.",
+      "needs": "The runtime setting k8s.local_clusters_enabled turned on, and a kubeconfig or token. Tick the local or private address checkbox in the form."
+    },
+    "firewalled": {
+      "title": "Behind a firewall or on a home network",
+      "description": "An agent inside the cluster dials out to Levelrail, so no inbound port is needed.",
+      "needs": "The in-cluster agent is not available yet."
+    },
+    "cloud": {
+      "title": "Amazon EKS, Google GKE, Azure AKS",
+      "description": "Managed clusters from a cloud provider, connected with that provider account.",
+      "needs": "A cloud account and the cluster API address.",
+      "eks": "Amazon EKS",
+      "gke": "Google GKE",
+      "aks": "Azure AKS",
+      "eksOnHint": "EKS support is on. Connect it with its API server URL and a service account token for now.",
+      "eksOffHint": "Turn on the runtime setting k8s.eks_enabled to use EKS.",
+      "settingsLink": "Open Security and runtime",
+      "useToken": "Use server and token"
+    },
+    "useForm": "Continue",
+    "localOffNote": "Local clusters are currently off in settings."
   }
 }
