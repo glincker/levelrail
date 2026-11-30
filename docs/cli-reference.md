@@ -73,7 +73,7 @@ On failure, `--json` also prints an error object to stdout (the message still go
 {"error": "server returned 404: app not found", "code": "not_found", "exit_code": 4, "http_status": 404, "hint": "check the resource name with the matching list command"}
 ```
 
-`error` is the original field. `code` is one of `validation`, `network`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `invalid_request`, `server_error`, `api_error`. `http_status`, `retry_after` (rate limits) and `hint` appear when they apply.
+`error` is the original field. `code` is one of `validation`, `network`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `invalid_request`, `server_error`, `api_error`. `http_status`, `retry_after` (rate limits) and `hint` appear when they apply. `why` (the cause) and `next` (a list of commands to run) carry the same lines as the `why:` and `next:` lines on stderr, for example `{"error": "Get \"http://localhost:8080/api/v1/apps\": dial tcp 127.0.0.1:8080: connect: connection refused", "code": "network", "why": "connection refused, nothing is listening at that address", "next": ["levelrail-cli doctor"]}`.
 
 Exit codes are stable and shared by every command:
 
@@ -95,7 +95,45 @@ Codes 3 and 4 are broad on purpose so existing scripts keep working; the JSON er
 
 The CLI reads `LEVELRAIL_TOKEN`, `LEVELRAIL_API_URL` and `LEVELRAIL_PROFILE` as env-only auth. Precedence: flag, then these, then `APP_API_TOKEN` / `APP_API_URL` / `APP_PROFILE`, then the saved profile.
 
-With `CI=true`, `LEVELRAIL_CI=1`, or stdin or stdout not a terminal, the CLI never prompts (a command that needs input exits non-zero and names the flag or env var to set), prints no color and shows no animation. `NO_COLOR` is honored everywhere. `auth whoami` prints a `source:` line (flag, env name or profile), never the token.
+With `--non-interactive` (alias `--no-input`), `LEVELRAIL_NON_INTERACTIVE=1`, `CI=true`, `LEVELRAIL_CI=1`, or stdin or stdout not a terminal, the CLI never prompts (a command that needs input exits non-zero and names the flag or env var to set), prints no color, shows no animation, opens no pager and skips the update hint. `NO_COLOR` is honored everywhere. `auth whoami` prints a `source:` line (flag, env name or profile), never the token.
+
+These variables control prompts, color, paging, progress output and update checks. A boolean is on for `1`, `true` or `yes`.
+
+| Environment variable | Controls | Effect |
+| --- | --- | --- |
+| `LEVELRAIL_NON_INTERACTIVE` | prompts | on: never prompt, same as `--non-interactive` |
+| `LEVELRAIL_CI` | prompts, color, pager, update hint | on: CI mode |
+| `CI` | prompts, color, pager, update hint | on: CI mode, set by most CI providers |
+| `NO_COLOR` | color | any non-empty value turns color off, same as `--no-color` |
+| `CLICOLOR` | color | `0` turns color off |
+| `FORCE_COLOR` | color | non-empty and not `0` or `false` forces color without a terminal; `1`, `2`, `3` pick 16, 256 or true color. `NO_COLOR` and `--no-color` still win |
+| `CLICOLOR_FORCE` | color | non-empty and not `0` forces color without a terminal |
+| `TERM` | color | `dumb` turns color off; a value containing `256color` picks 256 colors |
+| `COLORTERM` | color | `truecolor` or `24bit` picks true color |
+| `PAGER` | pager | the pager command, `off` disables it; `--no-pager` does the same per run |
+| `APP_CLI_PROGRESS_INTERVAL` | progress | quiet period (a Go duration, default `15s`) before a plain progress line during a long wait; there is no spinner |
+| `LEVELRAIL_NO_UPDATE_CHECK` | update check | on: no update hint and no version skew warning |
+| `LEVELRAIL_CLI_UPDATE_NOTICES` | update check | `off`, `0`, `false` or `no` silences update notices |
+| `LEVELRAIL_UPDATE_CHECK_DAYS` | update check | days between checks, `0` disables |
+| `LEVELRAIL_CLI_UPDATE_NOTICE_HOURS` | update check | hours a shown notice stays quiet, default `24` |
+
+## Feedback
+
+```bash
+levelrail-cli feedback bug --title "deploy hangs at pulling"   # prefilled bug report in the browser
+levelrail-cli feedback idea                                    # feature request
+levelrail-cli feedback question --print                        # Q&A discussion link, printed only
+levelrail-cli apps deploy web 2>&1 | levelrail-cli feedback bug --include-last-error
+```
+
+`feedback` builds a GitHub link from the repository's own issue forms (bug report, feature request) or a Q&A discussion, and opens it in your browser. The CLI makes no network call, sends no telemetry and writes no file: nothing leaves your machine until you submit the form, so read the prefilled text first. The body carries the CLI version, OS and architecture, the install method when the binary's location shows it, and the server version this CLI last saw. It never carries tokens, server URLs, host names, profile names, env var values or paths.
+
+`--include-last-error` adds error text piped on stdin. Tokens, keys and secret values, URLs, host names and IP addresses, emails, the home directory and absolute paths, and env var values are replaced before it goes into the body, and shell prompt lines are dropped. Without a pipe the flag says so and the command continues. With `--print`, `--json`, `--non-interactive`, CI mode or no terminal, the link is printed instead of opened.
+
+| Environment variable | Meaning | Default |
+| --- | --- | --- |
+| `LEVELRAIL_FEEDBACK_URL_MAX` | longest link in characters; a longer body is truncated and says so | `2000` |
+| `LEVELRAIL_FEEDBACK_ERROR_MAX_BYTES` | most bytes read from the piped error | `4096` |
 
 ## Scripting: `--debug`
 

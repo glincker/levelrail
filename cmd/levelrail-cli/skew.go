@@ -74,7 +74,7 @@ func evaluateSkew(cli, server string, window int) skewVerdict {
 
 // skewSilent covers CI, pipes, JSON and the opt-outs the update nudge already honors.
 func skewSilent(args []string, stderrTTY bool, lookupEnv func(string) (string, bool)) bool {
-	if !stderrTTY || forceCI || ciEnv(lookupEnv) || wantsJSONOutput(args) || errorsAsJSON {
+	if !stderrTTY || forceCI || ciEnv(lookupEnv) || hasNonInteractiveFlag(args) || wantsJSONOutput(args) || errorsAsJSON {
 		return true
 	}
 	if v, ok := lookupEnv(envNoUpdateCheck); ok && truthy(v) {

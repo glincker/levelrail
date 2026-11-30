@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -74,6 +75,9 @@ func (r *Runner) ensureBin(ctx context.Context, pkg string) (string, error) {
 		r.bins = map[string]string{}
 	}
 	bin := filepath.Join(r.binDir, filepath.Base(pkg))
+	if runtime.GOOS == "windows" {
+		bin += ".exe"
+	}
 	start := time.Now()
 	cmd := exec.CommandContext(ctx, "go", "build", "-trimpath", "-o", bin, pkg) //nolint:gosec // package comes from the checked-in manifest
 	cmd.Dir = r.root

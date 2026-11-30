@@ -5,6 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
+	"slices"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -67,5 +70,43 @@ func TestJSONErrorFixCommandOnUnauthorized(t *testing.T) {
 	}
 	if other := newJSONError(&apiError{StatusCode: 404, Message: "gone"}); other.FixCommand != nil {
 		t.Errorf("404 must not carry fix_command: %v", other.FixCommand)
+	}
+}
+
+func TestJSONErrorWhyAndNext(t *testing.T) {
+	old := cliProg
+	cliProg = "lr"
+	t.Cleanup(func() { cliProg = old })
+	refused := &url.Error{Op: "Get", URL: "http://127.0.0.1:1/api/v1/apps", Err: syscall.ECONNREFUSED}
+	tests := []struct {
+		name string
+		err  error
+		why  string
+		next []string
+	}{
+		{"cli error", withGuidance(newValidationError("no app here"), "no app.yaml in this directory", "lr init"), "no app.yaml in this directory", []string{"lr init"}},
+		{"inline next", newValidationError("app is locked. next: lr apps unlock web"), "", []string{"lr apps unlock web"}},
+		{"transport", refused, "connection refused, nothing is listening at that address", []string{"lr doctor"}},
+		{"forbidden", &apiError{StatusCode: 403, Message: "lacks deploy"}, "the token is valid but lacks the ability this call needs", []string{"lr whoami"}},
+		{"plain", newValidationError("--name is required"), "", nil},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := newJSONError(tc.err)
+			if got.Why != tc.why || !slices.Equal(got.Next, tc.next) {
+				t.Errorf("why=%q next=%q, want why=%q next=%q", got.Why, got.Next, tc.why, tc.next)
+			}
+			var buf bytes.Buffer
+			if err := writeJSONError(&buf, tc.err); err != nil {
+				t.Fatal(err)
+			}
+			var raw map[string]any
+			if err := json.Unmarshal(buf.Bytes(), &raw); err != nil {
+				t.Fatal(err)
+			}
+			if _, has := raw["next"]; has != (len(tc.next) > 0) {
+				t.Errorf("next key present=%v in %s", has, buf.String())
+			}
+		})
 	}
 }

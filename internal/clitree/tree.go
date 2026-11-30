@@ -386,6 +386,7 @@ var Tree = map[string]*Node{
 	"cache":                    {Subs: map[string]*Node{"status": nil, "rules": {Subs: map[string]*Node{"show": nil, "set": nil, "clear": nil}}, "purge": nil, "history": nil}},
 	"status":                   {Subs: map[string]*Node{"silence": nil, "silences": nil, "unsilence": nil}},
 	"version":                  nil,
+	"feedback":                 nil,
 	"changelog":                nil,
 	"update":                   nil,
 	"self-update":              nil,

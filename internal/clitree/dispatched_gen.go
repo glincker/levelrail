@@ -329,6 +329,7 @@ var DispatchedVerbs = []string{
 	"failure-policy",
 	"failure-resolve",
 	"fallback",
+	"feedback",
 	"fetch",
 	"fields",
 	"files",

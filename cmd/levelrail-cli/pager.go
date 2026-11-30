@@ -71,7 +71,7 @@ func pagerWanted(args []string, noPager bool, stdoutTTY bool, lookup func(string
 	}
 	for _, a := range args {
 		switch a {
-		case "-f", "--follow", "--watch", "-w", "--json", "--no-input":
+		case "-f", "--follow", "--watch", "-w", "--json", "--no-input", "--non-interactive":
 			return false
 		}
 	}

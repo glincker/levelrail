@@ -94,6 +94,14 @@ func newJSONError(err error) jsonError {
 	if apiErr == nil && errors.As(err, &ce) {
 		out.Why, out.Next = ce.Why, ce.Next
 	}
+	if apiErr == nil && out.Why == "" && len(out.Next) == 0 {
+		if _, why, next, ok := transportGuidance(cliProg, err); ok {
+			out.Why, out.Next = why, next
+		}
+	}
+	if _, inline := splitInlineNext(err.Error()); inline != "" && len(out.Next) == 0 {
+		out.Next = []string{inline}
+	}
 	return out
 }
 

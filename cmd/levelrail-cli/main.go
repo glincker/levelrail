@@ -331,6 +331,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runReadiness(prog, args[1:], stdout, stderr, lookupEnv)
 	case "version":
 		return runVersion(prog, args[1:], stdout, stderr, lookupEnv)
+	case "feedback":
+		return runFeedback(prog, args[1:], stdout, stderr, lookupEnv)
 	case "update", "self-update":
 		return runUpdate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "changelog":
@@ -619,6 +621,7 @@ Usage:
   %[1]s upgrade --history [--json] | --ack <id>                recorded upgrades, rollbacks and installs, and acknowledging one
   %[1]s updates restore-points list|restore <id> [--yes]       pre-upgrade restore points and putting one back
   %[1]s version [flags]                                       running control plane version, and whether a newer release is published
+  %[1]s feedback [bug|idea|question] [--title T] [--print]     open a prefilled GitHub issue in the browser, no telemetry
   %[1]s update [--check] [--version TAG] [--dry-run] [--yes]  check for a newer CLI release, or replace this binary with a verified one
   %[1]s changelog [--limit N] [flags]                         recent release notes from the control plane's own CHANGELOG.md
   %[1]s ai-control status|set|revoke-agents [flags]           what agents and AI may do: off, observe, operate, admin
@@ -727,6 +730,10 @@ Usage:
 
 Auth and target:
   --no-color              disable ANSI color (also NO_COLOR and CI mode)
+  --no-input, --non-interactive
+                          never prompt: a command that needs input fails and names the
+                          flag to pass (also LEVELRAIL_NON_INTERACTIVE=1, CI=1,
+                          LEVELRAIL_CI=1, or stdin or stdout not a terminal)
   --insecure-http         allow sending the token over plain http to a non-loopback host
                           (default: refused; APP_INSECURE_HTTP=1 does the same)
   --debug                 trace every outgoing request's method, URL, and

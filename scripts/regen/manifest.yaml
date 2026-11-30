@@ -252,6 +252,7 @@ entries:
       - "internal/agentinit/**"
       - "internal/appexport/**"
       - "internal/build/fakedriver/**"
+      - "internal/clistyle/**"
       - "internal/cloudiac/**"
       - "internal/importplan/**"
       - "internal/ingress/**"

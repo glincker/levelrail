@@ -10,7 +10,23 @@ import (
 	"golang.org/x/term"
 )
 
-// extractNoInputFlag strips the global --no-input, which turns on CI mode so nothing prompts.
+// nonInteractiveFlags are the global spellings of "never prompt": --no-input and its alias --non-interactive.
+var nonInteractiveFlags = map[string]bool{"--no-input": true, "--non-interactive": true}
+
+// hasNonInteractiveFlag reports a global --no-input or --non-interactive before any "--", for code that runs before run() parses flags.
+func hasNonInteractiveFlag(args []string) bool {
+	for _, a := range args {
+		if a == "--" {
+			return false
+		}
+		if nonInteractiveFlags[a] {
+			return true
+		}
+	}
+	return false
+}
+
+// extractNoInputFlag strips the global --no-input (or --non-interactive), which turns on CI mode so nothing prompts.
 func extractNoInputFlag(args []string) (remaining []string, set bool) {
 	remaining = make([]string, 0, len(args))
 	for i := 0; i < len(args); i++ {
@@ -18,7 +34,7 @@ func extractNoInputFlag(args []string) (remaining []string, set bool) {
 			remaining = append(remaining, args[i:]...)
 			break
 		}
-		if args[i] == "--no-input" {
+		if nonInteractiveFlags[args[i]] {
 			set = true
 			continue
 		}

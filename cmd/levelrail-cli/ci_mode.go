@@ -10,7 +10,9 @@ const (
 	envLevelrailAPIURL  = "LEVELRAIL_API_URL"
 	envLevelrailProfile = "LEVELRAIL_PROFILE"
 	envLevelrailCI      = "LEVELRAIL_CI"
-	envNoColor          = "NO_COLOR"
+	// envNonInteractive is the env form of --non-interactive: never prompt, same as LEVELRAIL_CI.
+	envNonInteractive = "LEVELRAIL_NON_INTERACTIVE"
+	envNoColor        = "NO_COLOR"
 )
 
 // ciMode is set once per run(): never prompt, no color, no animation.
@@ -34,8 +36,12 @@ func ciEnv(lookup func(string) (string, bool)) bool {
 	if v, ok := lookup("CI"); ok && truthy(v) {
 		return true
 	}
-	v, ok := lookup(envLevelrailCI)
-	return ok && truthy(v)
+	for _, name := range []string{envLevelrailCI, envNonInteractive} {
+		if v, ok := lookup(name); ok && truthy(v) {
+			return true
+		}
+	}
+	return false
 }
 
 // colorDisabled honors NO_COLOR (any non-empty value, per no-color.org) and CI mode.
