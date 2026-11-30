@@ -23,6 +23,10 @@ func TestRun_Status_DockerConnected(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(updatesResource{CurrentVersion: "v1.2.3"})
 			return
 		}
+		if r.URL.Path != "/api/v1/system/status" {
+			_, _ = w.Write([]byte("[]"))
+			return
+		}
 		gotMethod, gotPath = r.Method, r.URL.Path
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(systemStatusResource{
