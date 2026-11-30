@@ -48,6 +48,42 @@ func WithDomainClaimCaller(ctx context.Context, isRoot func() bool, projectHint 
 	return context.WithValue(ctx, claimCallerKey{}, claimCaller{isRoot: sync.OnceValue(isRoot), project: projectHint})
 }
 
+type claimProjectKey struct{}
+
+// WithDomainClaimProject names the project a new app is about to join when
+// the save itself carries none, so its first claim is checked against that team.
+func WithDomainClaimProject(ctx context.Context, projectID string) context.Context {
+	if projectID == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, claimProjectKey{}, projectID)
+}
+
+// PlatformHostsFunc lists the hosts the platform serves itself, lowercased
+// host to a label naming the owner, as in "the built-in registry".
+type PlatformHostsFunc func(context.Context) (map[string]string, error)
+
+type platformHostsKey struct{}
+
+// WithPlatformHosts lets an app save refuse platform hosts. The list is
+// resolved before the claim transaction opens, so no read waits on its lock.
+func WithPlatformHosts(ctx context.Context, fn PlatformHostsFunc) context.Context {
+	return context.WithValue(ctx, platformHostsKey{}, fn)
+}
+
+// resolvePlatformHosts must run before BeginTx; a read error refuses the claim.
+func resolvePlatformHosts(ctx context.Context) (map[string]string, error) {
+	fn, _ := ctx.Value(platformHostsKey{}).(PlatformHostsFunc)
+	if fn == nil {
+		return nil, nil
+	}
+	hosts, err := fn(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("store: read platform hosts: %w", err)
+	}
+	return hosts, nil
+}
+
 func claimCallerFrom(ctx context.Context) (c claimCaller, known bool) {
 	c, known = ctx.Value(claimCallerKey{}).(claimCaller)
 	return c, known
@@ -81,6 +117,9 @@ func serviceTeamTx(ctx context.Context, tx *sql.Tx, serviceName, projectHint str
 
 // projectTeamTx maps a project to its team; the request scope stands in when projectID is empty.
 func projectTeamTx(ctx context.Context, tx *sql.Tx, projectID string) (string, error) {
+	if projectID == "" {
+		projectID, _ = ctx.Value(claimProjectKey{}).(string)
+	}
 	if projectID == "" {
 		if c, ok := claimCallerFrom(ctx); ok {
 			projectID = c.project
@@ -131,7 +170,7 @@ func underDomain(name, parent string) bool {
 
 // checkNewServiceDomain runs the rules a newly added app domain must pass on
 // every write path: not the dashboard host, wildcard only for root, team rules.
-func checkNewServiceDomain(ctx context.Context, tx *sql.Tx, domain, team string) error {
+func checkNewServiceDomain(ctx context.Context, tx *sql.Tx, domain, team string, platform map[string]string) error {
 	// Read in this tx: a lookup through another connection would wait on the write lock.
 	instance, err := instanceDomainsTx(ctx, tx)
 	if err != nil {
@@ -139,6 +178,9 @@ func checkNewServiceDomain(ctx context.Context, tx *sql.Tx, domain, team string)
 	}
 	if instance[0] != "" && strings.EqualFold(domain, instance[0]) {
 		return &ErrDomainTaken{Domain: domain, Owner: "the dashboard (primary domain)", Reason: DomainTakenByPlatform}
+	}
+	if owner, ok := platform[strings.ToLower(domain)]; ok {
+		return &ErrDomainTaken{Domain: domain, Owner: owner, Reason: DomainTakenByPlatform}
 	}
 	if strings.HasPrefix(domain, "*.") && !claimMayAddWildcard(ctx) {
 		return &ErrWildcardNeedsRoot{Domain: domain}

@@ -100,50 +100,68 @@ func (rt *Router) platformDomainOwner(ctx context.Context, domain string) string
 // platformDomainOwnerStrict is platformDomainOwner for claims: a settings read
 // error is returned, so an unreadable setting refuses the claim instead of passing it.
 func (rt *Router) platformDomainOwnerStrict(ctx context.Context, domain string) (string, error) {
+	hosts, err := rt.platformHostSet(ctx)
+	if err != nil {
+		return "", err
+	}
+	return hosts[strings.ToLower(domain)], nil
+}
+
+// platformHostSet maps every host the platform serves itself to its owner
+// label. Any read error fails, so callers that gate a claim refuse it.
+func (rt *Router) platformHostSet(ctx context.Context) (map[string]string, error) {
 	readErr := func(err error) bool { return err != nil && !errors.Is(err, sql.ErrNoRows) }
+	hosts := map[string]string{}
+	add := func(host, owner string) {
+		if host = strings.ToLower(strings.TrimSpace(host)); host != "" {
+			if _, seen := hosts[host]; !seen {
+				hosts[host] = owner
+			}
+		}
+	}
 	if rt.ingressSettings != nil {
 		s, err := rt.ingressSettings.GetIngressSettings(ctx)
 		if readErr(err) {
-			return "", fmt.Errorf("read ingress settings: %w", err)
+			return nil, fmt.Errorf("read ingress settings: %w", err)
 		}
-		if err == nil && strings.EqualFold(s.PrimaryDomain, domain) {
-			return "the dashboard (primary domain)", nil
+		if err == nil {
+			add(s.PrimaryDomain, "the dashboard (primary domain)")
 		}
 	}
 	if rt.registry != nil {
 		s, err := rt.registry.GetRegistrySettings(ctx)
 		if readErr(err) {
-			return "", fmt.Errorf("read registry settings: %w", err)
+			return nil, fmt.Errorf("read registry settings: %w", err)
 		}
-		if err == nil && s.Enabled && strings.EqualFold(s.Host, domain) {
-			return "the built-in registry", nil
+		if err == nil && s.Enabled {
+			add(s.Host, "the built-in registry")
 		}
 	}
 	if rt.statusPage != nil {
 		s, err := rt.statusPage.GetStatusPageSettings(ctx)
 		if readErr(err) {
-			return "", fmt.Errorf("read status page settings: %w", err)
+			return nil, fmt.Errorf("read status page settings: %w", err)
 		}
-		if err == nil && s.Enabled && strings.EqualFold(s.CustomDomain, domain) {
-			return "the status page", nil
+		if err == nil && s.Enabled {
+			add(s.CustomDomain, "the status page")
 		}
 	}
 	if rt.models != nil {
-		if views, err := rt.models.List(ctx); err == nil {
-			for _, v := range views {
-				host := v.Model.Domain
-				if host == "" {
-					if u, err := url.Parse(v.BaseURL); err == nil {
-						host = u.Hostname()
-					}
-				}
-				if host != "" && strings.EqualFold(host, domain) {
-					return fmt.Sprintf("AI model %q", v.Model.Name), nil
+		views, err := rt.models.List(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("read AI models: %w", err)
+		}
+		for _, v := range views {
+			host := v.Model.Domain
+			if host == "" {
+				if u, err := url.Parse(v.BaseURL); err == nil {
+					host = u.Hostname()
 				}
 			}
+			add(host, fmt.Sprintf("AI model %q", v.Model.Name))
 		}
 	}
-	return "", nil
+	return hosts, nil
 }
 
 // refusePlatformDomains answers 409 when any domain is a host the platform

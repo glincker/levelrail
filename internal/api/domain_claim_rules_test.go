@@ -74,3 +74,42 @@ func TestEnvironmentCloneRefusesPlatformDomain(t *testing.T) {
 		t.Fatalf("status = %d, want 409 naming the primary domain; body = %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestComposeDeployRefusesPlatformHosts(t *testing.T) {
+	cases := []struct {
+		name string
+		set  func(t *testing.T, db *store.DB)
+		host string
+	}{
+		{"registry host", func(t *testing.T, db *store.DB) {
+			if err := db.UpdateRegistrySettings(context.Background(), store.RegistrySettings{Enabled: true, Host: "reg.example.com"}); err != nil {
+				t.Fatal(err)
+			}
+		}, "reg.example.com"},
+		{"status page host", func(t *testing.T, db *store.DB) {
+			if err := db.SaveStatusPageSettings(context.Background(), store.StatusPageSettings{Enabled: true, Title: "s", CustomDomain: "status.example.com"}); err != nil {
+				t.Fatal(err)
+			}
+		}, "status.example.com"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			rt, db := newTestRouter(t)
+			rt.statusPage = db // the test router leaves the status page off
+			c.set(t, db)
+			plain := "lr_test_platform_" + strings.ReplaceAll(c.name, " ", "_")
+			if err := db.SaveAPIToken(context.Background(), store.APIToken{
+				ID: "tok", Name: "deployer", TokenHash: hashToken(plain), Abilities: []string{AbilityRoot}, CreatedAt: time.Now(),
+			}); err != nil {
+				t.Fatal(err)
+			}
+			req := httptest.NewRequest(http.MethodPost, "/api/v1/apps/shop/compose", strings.NewReader(composeWithDomain(c.host)))
+			req.Header.Set("Authorization", "Bearer "+plain)
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, req)
+			if rec.Code != http.StatusConflict {
+				t.Fatalf("status = %d, want 409; body = %s", rec.Code, rec.Body.String())
+			}
+		})
+	}
+}
