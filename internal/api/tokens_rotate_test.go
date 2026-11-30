@@ -362,3 +362,38 @@ func TestRotationGraceSweepReportsUnreadableState(t *testing.T) {
 		t.Fatal("sweep must report a state it cannot read")
 	}
 }
+
+func TestRotateToken_ExpiredBearerWithSessionCookieRefused(t *testing.T) {
+	rt, db, cookie := newGraceRouter(t)
+	alice := storeUserWithAbilitiesForTest(t, db, "alice@example.com", []string{AbilityWrite})
+	aliceCookie := sessionCookieForTest(t, rt, alice.ID)
+	expired := mintTokenBody(t, rt, cookie, `{"name":"old-ci","abilities":["write"]}`)
+	setTokenTimes(t, db, "old-ci", time.Now().Add(-time.Hour), nil)
+	live := mintTokenBody(t, rt, cookie, `{"name":"live-ci","abilities":["write"]}`)
+
+	cases := []struct {
+		name   string
+		tok    createTokenResponse
+		cookie *http.Cookie
+		want   int
+	}{
+		{"expired bearer alone", expired, nil, http.StatusUnauthorized},
+		{"expired bearer with session cookie", expired, aliceCookie, http.StatusUnauthorized},
+		{"live bearer with session cookie", live, cookie, http.StatusUnauthorized},
+		{"live bearer alone", live, nil, http.StatusCreated},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/tokens/"+tc.tok.ID+"/rotate", nil)
+			req.Header.Set("Authorization", "Bearer "+tc.tok.Token)
+			if tc.cookie != nil {
+				req.AddCookie(tc.cookie)
+			}
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, req)
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.want, rec.Body.String())
+			}
+		})
+	}
+}

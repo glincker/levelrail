@@ -98,6 +98,11 @@ type createInviteResponse struct {
 // required, so a control plane with no SMTP configured must stay
 // fully usable via copy/paste, not degrade into a dead end.
 func (rt *Router) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
+	// An accepted invite is a full account, so a token or pinned session could otherwise mint itself one.
+	if !rt.signedInUserSession(r) {
+		writeError(w, http.StatusForbidden, "invites can only be created from a signed-in user session")
+		return
+	}
 	var req createInviteRequest
 	if !decodeReq(w, r, &req) {
 		return

@@ -577,3 +577,47 @@ func TestHandleCreateInvite_LinkIsAbsoluteWithDashboardURL(t *testing.T) {
 		t.Errorf("Link = %q, want an absolute link on the dashboard URL, never the request Host", resp.Link)
 	}
 }
+
+func TestCreateInvite_BearerTokenRefused(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	writeTok := mintTokenBody(t, rt, cookie, `{"name":"ci","abilities":["write"]}`)
+	rootPlain := seedRootAPIToken(t, db, "tok_invite_pin", []string{AbilityRoot})
+	link, minted := mintSessionLink(t, rt, nil, rootPlain)
+	if minted.Code != http.StatusCreated {
+		t.Fatalf("mint session link = %d %s", minted.Code, minted.Body.String())
+	}
+	pinned := sessionCookieFromRecorder(t, consumeSessionLinkRequest(t, rt, link.Token))
+
+	cases := []struct {
+		name   string
+		cookie *http.Cookie
+		bearer string
+		want   int
+	}{
+		{"signed-in session", cookie, "", http.StatusCreated},
+		{"write bearer token", nil, writeTok.Token, http.StatusForbidden},
+		{"root bearer token", nil, rootPlain, http.StatusForbidden},
+		{"pinned session link", pinned, "", http.StatusForbidden},
+	}
+	for i, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, "/api/v1/invites", strings.NewReader(createInviteBody(fmt.Sprintf("invitee%d@example.com", i), RoleViewer)))
+			req.Header.Set("Content-Type", "application/json")
+			if tc.cookie != nil {
+				req.AddCookie(tc.cookie)
+			}
+			if tc.bearer != "" {
+				req.Header.Set("Authorization", "Bearer "+tc.bearer)
+			}
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, req)
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.want, rec.Body.String())
+			}
+			if tc.want != http.StatusCreated && strings.Contains(rec.Body.String(), "token=") {
+				t.Fatalf("refused response leaked an accept link: %s", rec.Body.String())
+			}
+		})
+	}
+}
