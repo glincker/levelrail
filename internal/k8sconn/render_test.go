@@ -24,7 +24,12 @@ func TestRenderGolden(t *testing.T) {
 	root := baseSpec()
 	root.RunAsUser, root.AllowRoot = nil, true
 
-	cases := map[string]AppSpec{"basic": baseSpec(), "nohost": noHost, "tls": tls, "allowroot": root}
+	envSecret := baseSpec()
+	envSecret.EnvAsSecret, envSecret.EnvRevision = true, "rev1"
+	probe := baseSpec()
+	probe.ReadinessPath, probe.ReadinessPeriod = "/healthz", 10
+
+	cases := map[string]AppSpec{"basic": baseSpec(), "nohost": noHost, "tls": tls, "allowroot": root, "envsecret": envSecret, "probe": probe}
 	for name, spec := range cases {
 		t.Run(name, func(t *testing.T) {
 			r, err := Render(spec)
@@ -103,5 +108,37 @@ func TestRenderCapabilitiesDropAllThenAddOnlyWithAllowRoot(t *testing.T) {
 		if strings.Contains(string(y), bad) {
 			t.Fatalf("%s must not appear", bad)
 		}
+	}
+}
+
+func TestEnvSecretKeepsValuesOutOfYAML(t *testing.T) {
+	spec := baseSpec()
+	spec.EnvAsSecret = true
+	spec.Env = map[string]string{"TOKEN": "hunter2-value"}
+	r, err := Render(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	y, _ := r.YAML()
+	if strings.Contains(string(y), "hunter2-value") || strings.Contains(string(y), "kind: Secret") {
+		t.Fatalf("env value or secret leaked into yaml:\n%s", y)
+	}
+	if r.EnvSecret == nil || len(r.Refs("apps")) != 4 || r.Refs("apps")[0].Name != "whoami-env" {
+		t.Fatal("env secret must be applied first under its own name")
+	}
+}
+
+func TestQuantityParsing(t *testing.T) {
+	if v, err := CPUMillis("1.5"); err != nil || v != 1500 {
+		t.Fatalf("cpu %d %v", v, err)
+	}
+	if v, err := MemoryBytes("2Mi"); err != nil || v != 2<<20 {
+		t.Fatalf("mem %d %v", v, err)
+	}
+	if _, err := MemoryBytes("5m"); err == nil {
+		t.Fatal("memory must refuse m")
+	}
+	if _, err := CPUMillis("2Gi"); err == nil {
+		t.Fatal("cpu must refuse Gi")
 	}
 }

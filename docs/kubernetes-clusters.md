@@ -112,7 +112,7 @@ Run `clusters deploy` with an app name, a public image and the container port.
 levelrail-cli clusters deploy prod --app web --image nginx:1.27 --port 80 --replicas 2 --host web.example.com --namespace levelrail-managed
 ```
 
-Flags: `--app`, `--image` and `--port` are required. `--replicas`, `--host`, `--namespace`, `--env-file FILE` (KEY=VALUE lines, or `-` for stdin, values never printed) and `--allow-root` are optional. The dashboard form has the same fields.
+Flags: `--app`, `--image` and `--port` are required. `--replicas`, `--host`, `--namespace`, `--env-file FILE` (KEY=VALUE lines, or `-` for stdin, values never printed), `--readiness-path PATH`, `--cpu`, `--memory` and `--allow-root` are optional. The dashboard form has the same fields.
 
 What Levelrail creates and enforces:
 
@@ -123,7 +123,9 @@ What Levelrail creates and enforces:
 - Limits per request: replicas up to `k8s.max_replicas` (20), up to `k8s.max_env_vars` variables (64) of up to `k8s.max_env_value_bytes` bytes (4096).
 - A host already used by an Ingress that Levelrail does not own is refused.
 
-Environment variables are written into the Deployment as plain `env` entries.
+Environment variables are written into the Deployment as plain `env` entries. Turn on `k8s.env_as_secret` (experimental, off by default) to write them into a Secret named `APP-env` instead. The Deployment then reads it with `envFrom`, the values never appear in the Deployment, logs or API responses, and the Secret is replaced on every deploy and deleted when you remove the app or deploy without env.
+
+`--readiness-path` adds an HTTP readiness probe on the container port, so a rollout waits until the path answers. It is polled every `k8s.readiness_period_seconds` (10). `--cpu` and `--memory` set the limits for this deploy instead of the `k8s.cpu_limit` and `k8s.memory_limit` defaults. The API also takes `cpu_request`, `cpu_limit`, `memory_request` and `memory_limit`. A request above its limit is refused, and limits above `k8s.max_cpu` (4) or `k8s.max_memory` (8Gi) are refused.
 
 ## How does this relate to the Docker runtime?
 

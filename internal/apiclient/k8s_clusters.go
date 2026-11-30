@@ -136,6 +136,12 @@ type K8sDeployRequest struct {
 	AllowRoot bool              `json:"allow_root,omitempty"`
 	// PullSecret names a stored registry credential for a private image.
 	PullSecret string `json:"pull_secret,omitempty"`
+	// ReadinessPath adds an HTTP readiness probe; the cpu and memory fields override the server defaults within its caps.
+	ReadinessPath string `json:"readiness_path,omitempty"`
+	CPURequest    string `json:"cpu_request,omitempty"`
+	CPULimit      string `json:"cpu_limit,omitempty"`
+	MemoryRequest string `json:"memory_request,omitempty"`
+	MemoryLimit   string `json:"memory_limit,omitempty"`
 }
 
 // K8sDeployResult lists the objects the deploy applied.

@@ -30,6 +30,10 @@ const (
 	KeyK8sMaxEnvValueBytes    = "k8s.max_env_value_bytes"
 	KeyK8sAllowClusterAdmin   = "k8s.allow_cluster_admin"
 	KeyK8sLocalClustersOn     = "k8s.local_clusters_enabled"
+	KeyK8sEnvAsSecret         = "k8s.env_as_secret" //nolint:gosec // a setting name, not a credential
+	KeyK8sMaxCPU              = "k8s.max_cpu"
+	KeyK8sMaxMemory           = "k8s.max_memory"
+	KeyK8sReadinessPeriod     = "k8s.readiness_period_seconds"
 	k8sKubeconfigMaxBytesCeil = 8 << 20
 	k8sMaxBodyBytesCeil       = 256 << 20
 	k8sLogTailLinesCeil       = 100000
@@ -106,6 +110,14 @@ func init() {
 		"Lets a connect request that sets allow_cluster_admin store a credential with wildcard access to the whole cluster. Refused by default; create a namespaced Role with levelrail clusters rbac instead.", RiskWeakensSecurity)
 	boolDef(KeyK8sLocalClustersOn, "APP_K8S_LOCAL_CLUSTERS_ENABLED", "Kubernetes local clusters",
 		"Lets root connect a cluster as kind local, whose API server may sit on a loopback or private address (kind, k3d, k3s on this host). Experimental. Off by default.", RiskWeakensSecurity)
+	boolDef(KeyK8sEnvAsSecret, "APP_K8S_ENV_AS_SECRET", "Kubernetes env as Secret",
+		"Writes deploy environment variables into a Secret Levelrail owns and reads them with envFrom, instead of plain values in the Deployment. Off by default.", RiskNormal)
+	registerK8sQuantity(KeyK8sMaxCPU, "APP_K8S_MAX_CPU", "4", "Kubernetes CPU cap per deploy",
+		"Largest CPU limit a deploy may ask for, as a Kubernetes quantity such as 2 or 500m.")
+	registerK8sQuantity(KeyK8sMaxMemory, "APP_K8S_MAX_MEMORY", "8Gi", "Kubernetes memory cap per deploy",
+		"Largest memory limit a deploy may ask for, as a Kubernetes quantity such as 2Gi.")
+	registerK8sInt(KeyK8sReadinessPeriod, "APP_K8S_READINESS_PERIOD_SECONDS", "10", "Kubernetes readiness probe period",
+		"Seconds between readiness probe calls on a deploy that sets a readiness path.", 1, 300)
 	registerK8sInt(KeyK8sMaxEnvValueBytes, "APP_K8S_MAX_ENV_VALUE_BYTES", "4096", "Kubernetes env value size cap",
 		"Longest value, in bytes, one deploy environment variable may carry.", 1, 1<<20)
 	registerK8sInt(KeyK8sRunAsUser, "APP_K8S_RUN_AS_USER", "10001", "Kubernetes non-root user id",
