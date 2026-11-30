@@ -10,7 +10,10 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { suggestClusterName } from '../../lib/clusterName'
-import { useConnectCluster } from '../../queries/clusters'
+import {
+  isLocalClustersDisabled,
+  useConnectCluster,
+} from '../../queries/clusters'
 import type { ConnectClusterInput } from '../../types/clusters'
 
 type Mode = 'token' | 'kubeconfig'
@@ -85,6 +88,7 @@ export function ConnectClusterForm({
   }
 
   const errorText = connect.error?.message ?? ''
+  const localOff = isLocalClustersDisabled(connect.error)
   const adminRefused = /cluster-admin/i.test(errorText)
   const blocked = !adminRefused && /refused|unusable/i.test(errorText)
 
@@ -206,7 +210,18 @@ export function ConnectClusterForm({
 
       {connect.isError ? (
         <div role="alert" className="text-sm text-destructive">
-          <p>{errorText}</p>
+          <p>{localOff ? t('connect.localDisabled') : errorText}</p>
+          {localOff ? (
+            <p className="text-xs text-muted-foreground">
+              {t('connect.localDisabledHint')}{' '}
+              <a
+                href="/settings/security-runtime"
+                className="underline underline-offset-2"
+              >
+                {t('connect.localDisabledLink')}
+              </a>
+            </p>
+          ) : null}
           {blocked ? (
             <p className="text-xs text-muted-foreground">
               {t('privateApiBlocked')}

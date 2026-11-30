@@ -35,7 +35,10 @@
     "allowClusterAdmin": "Aceitar uma credencial de administrador do cluster",
     "allowClusterAdminWarning": "Reduz a segurança: esta credencial pode fazer qualquer coisa no cluster. Prefira um Role de namespace de levelrail clusters rbac. Só funciona enquanto a configuração k8s.allow_cluster_admin estiver ativa.",
     "local": "Este cluster roda em um endereço local ou privado",
-    "localHint": "Experimental. Apenas para clusters nesta máquina ou na sua rede privada."
+    "localHint": "Experimental. Apenas para clusters nesta máquina ou na sua rede privada.",
+    "localDisabled": "Clusters locais estão desativados.",
+    "localDisabledHint": "Ative a configuração k8s.local_clusters_enabled em Configurações, Segurança e execução.",
+    "localDisabledLink": "Abrir Segurança e execução"
   },
   "auth": {
     "token": "Token",
@@ -164,5 +167,14 @@
     "deleteConfirm": "Excluir secret",
     "deletePending": "Excluindo",
     "deleted": "{{name}} excluído"
+  },
+  "health": {
+    "title": "Saúde",
+    "healthy": "Saudável",
+    "degraded": "Degradado",
+    "unavailable": "Saúde indisponível",
+    "version": "Versão",
+    "nodesReady": "{{ready}} de {{total}} nós prontos",
+    "ratio": "{{percent}}% pronto"
   }
 }

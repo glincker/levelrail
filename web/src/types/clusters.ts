@@ -33,6 +33,14 @@ export interface ClusterNode {
   kubelet_version: string
 }
 
+export interface ClusterHealth {
+  server_version: string
+  node_count: number
+  nodes_ready: number
+  ready_ratio: number
+  healthy: boolean
+}
+
 export interface ClusterNamespace {
   name: string
   phase: string

@@ -2,13 +2,18 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ClusterKind } from '../../types/clusters'
-import { useClusterNamespaces, useClusterNodes } from '../../queries/clusters'
+import {
+  useClusterHealth,
+  useClusterNamespaces,
+  useClusterNodes,
+} from '../../queries/clusters'
 
 export function ClusterDetail({
   name,
   kind,
 }: Readonly<{ name: string; kind?: ClusterKind }>) {
   const { t } = useTranslation('clusters')
+  const health = useClusterHealth(name, true)
   const nodes = useClusterNodes(name, true)
   const namespaces = useClusterNamespaces(name, true)
 
@@ -22,6 +27,44 @@ export function ClusterDetail({
           </Badge>
         </p>
       ) : null}
+      <section
+        aria-label={t('health.title')}
+        className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm md:col-span-2"
+      >
+        <h3 className="text-xs font-semibold text-muted-foreground uppercase">
+          {t('health.title')}
+        </h3>
+        {health.isPending ? (
+          <Skeleton className="h-5 w-48" />
+        ) : health.isError ? (
+          <p className="text-sm text-muted-foreground">
+            {t('health.unavailable')}
+          </p>
+        ) : (
+          <>
+            <Badge variant={health.data.healthy ? 'success' : 'warning'}>
+              {health.data.healthy ? t('health.healthy') : t('health.degraded')}
+            </Badge>
+            <span>
+              {t('health.version')}{' '}
+              <span className="font-medium tabular-nums">
+                {health.data.server_version}
+              </span>
+            </span>
+            <span>
+              {t('health.nodesReady', {
+                ready: health.data.nodes_ready,
+                total: health.data.node_count,
+              })}
+            </span>
+            <span className="tabular-nums">
+              {t('health.ratio', {
+                percent: Math.round(health.data.ready_ratio * 100),
+              })}
+            </span>
+          </>
+        )}
+      </section>
       <section aria-label={t('detail.nodes')} className="min-w-0">
         <h3 className="mb-1 text-xs font-semibold text-muted-foreground uppercase">
           {t('detail.nodes')}

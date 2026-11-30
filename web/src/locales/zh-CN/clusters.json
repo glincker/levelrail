@@ -35,7 +35,10 @@
     "allowClusterAdmin": "接受集群管理员凭据",
     "allowClusterAdminWarning": "会削弱安全性：此凭据可在集群中执行任何操作。建议使用 levelrail clusters rbac 生成的命名空间 Role。仅在运行时设置 k8s.allow_cluster_admin 开启时有效。",
     "local": "此集群运行在本地或私有地址上",
-    "localHint": "实验性功能。仅适用于本机或私有网络中的集群。"
+    "localHint": "实验性功能。仅适用于本机或私有网络中的集群。",
+    "localDisabled": "本地集群已关闭。",
+    "localDisabledHint": "请在设置的安全与运行时中启用 k8s.local_clusters_enabled。",
+    "localDisabledLink": "打开安全与运行时"
   },
   "auth": {
     "token": "令牌",
@@ -164,5 +167,14 @@
     "deleteConfirm": "删除密钥",
     "deletePending": "删除中",
     "deleted": "已删除 {{name}}"
+  },
+  "health": {
+    "title": "健康状况",
+    "healthy": "健康",
+    "degraded": "降级",
+    "unavailable": "无法获取健康状况",
+    "version": "版本",
+    "nodesReady": "{{total}} 个节点中 {{ready}} 个就绪",
+    "ratio": "{{percent}}% 就绪"
   }
 }

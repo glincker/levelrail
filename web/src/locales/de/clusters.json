@@ -35,7 +35,10 @@
     "allowClusterAdmin": "Cluster-Admin-Zugangsdaten akzeptieren",
     "allowClusterAdminWarning": "Schwächt die Sicherheit: Diese Zugangsdaten dürfen im Cluster alles. Besser eine Namespace-Rolle aus levelrail clusters rbac. Funktioniert nur, solange die Laufzeiteinstellung k8s.allow_cluster_admin aktiv ist.",
     "local": "Dieser Cluster läuft auf einer lokalen oder privaten Adresse",
-    "localHint": "Experimentell. Nur für Cluster auf diesem Rechner oder in deinem privaten Netz."
+    "localHint": "Experimentell. Nur für Cluster auf diesem Rechner oder in deinem privaten Netz.",
+    "localDisabled": "Lokale Cluster sind ausgeschaltet.",
+    "localDisabledHint": "Aktiviere die Laufzeiteinstellung k8s.local_clusters_enabled unter Einstellungen, Sicherheit und Laufzeit.",
+    "localDisabledLink": "Sicherheit und Laufzeit öffnen"
   },
   "auth": {
     "token": "Token",
@@ -164,5 +167,14 @@
     "deleteConfirm": "Secret löschen",
     "deletePending": "Wird gelöscht",
     "deleted": "{{name}} gelöscht"
+  },
+  "health": {
+    "title": "Zustand",
+    "healthy": "Gesund",
+    "degraded": "Eingeschränkt",
+    "unavailable": "Zustand nicht verfügbar",
+    "version": "Version",
+    "nodesReady": "{{ready}} von {{total}} Nodes bereit",
+    "ratio": "{{percent}} % bereit"
   }
 }

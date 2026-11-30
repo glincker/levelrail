@@ -10,6 +10,7 @@ import type {
   AddPullSecretInput,
   PullSecret,
   Cluster,
+  ClusterHealth,
   ClusterList,
   ClusterNamespace,
   ClusterNode,
@@ -23,6 +24,7 @@ import type {
 export const clusterKeys = {
   all: ['clusters'] as const,
   list: () => [...clusterKeys.all, 'list'] as const,
+  health: (name: string) => [...clusterKeys.all, 'health', name] as const,
   nodes: (name: string) => [...clusterKeys.all, 'nodes', name] as const,
   namespaces: (name: string) =>
     [...clusterKeys.all, 'namespaces', name] as const,
@@ -76,6 +78,27 @@ export function clustersQueryOptions() {
 
 export function useClusters() {
   return useQuery(clustersQueryOptions())
+}
+
+export function useClusterHealth(name: string, enabled: boolean) {
+  return useQuery({
+    queryKey: clusterKeys.health(name),
+    enabled,
+    retry: false,
+    queryFn: () =>
+      request<ClusterHealth>(
+        `${base(name)}/health`,
+        undefined,
+        'cluster health',
+      ),
+  })
+}
+
+// Connecting kind=local is refused while k8s.local_clusters_enabled is off.
+export function isLocalClustersDisabled(error: unknown): boolean {
+  return (
+    error instanceof ApiError && error.code === 'k8s_local_clusters_disabled'
+  )
 }
 
 export function useClusterNodes(name: string, enabled: boolean) {

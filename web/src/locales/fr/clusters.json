@@ -35,7 +35,10 @@
     "allowClusterAdmin": "Accepter un identifiant administrateur du cluster",
     "allowClusterAdminWarning": "Réduit la sécurité : cet identifiant peut tout faire dans le cluster. Préférez un Role limité à un namespace via levelrail clusters rbac. Ne fonctionne que si le réglage k8s.allow_cluster_admin est activé.",
     "local": "Ce cluster tourne sur une adresse locale ou privée",
-    "localHint": "Expérimental. Réservé aux clusters de cette machine ou de votre réseau privé."
+    "localHint": "Expérimental. Réservé aux clusters de cette machine ou de votre réseau privé.",
+    "localDisabled": "Les clusters locaux sont désactivés.",
+    "localDisabledHint": "Activez le réglage k8s.local_clusters_enabled dans Réglages, Sécurité et exécution.",
+    "localDisabledLink": "Ouvrir Sécurité et exécution"
   },
   "auth": {
     "token": "Jeton",
@@ -164,5 +167,14 @@
     "deleteConfirm": "Supprimer le secret",
     "deletePending": "Suppression",
     "deleted": "{{name}} supprimé"
+  },
+  "health": {
+    "title": "État",
+    "healthy": "Sain",
+    "degraded": "Dégradé",
+    "unavailable": "État indisponible",
+    "version": "Version",
+    "nodesReady": "{{ready}} nœuds prêts sur {{total}}",
+    "ratio": "{{percent}} % prêt"
   }
 }
