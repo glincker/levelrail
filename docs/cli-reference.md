@@ -117,6 +117,24 @@ These variables control prompts, color, paging, progress output and update check
 | `LEVELRAIL_UPDATE_CHECK_DAYS` | update check | days between checks, `0` disables |
 | `LEVELRAIL_CLI_UPDATE_NOTICE_HOURS` | update check | hours a shown notice stays quiet, default `24` |
 
+## Feedback
+
+```bash
+levelrail-cli feedback bug --title "deploy hangs at pulling"   # prefilled bug report in the browser
+levelrail-cli feedback idea                                    # feature request
+levelrail-cli feedback question --print                        # Q&A discussion link, printed only
+levelrail-cli apps deploy web 2>&1 | levelrail-cli feedback bug --include-last-error
+```
+
+`feedback` builds a GitHub link from the repository's own issue forms (bug report, feature request) or a Q&A discussion, and opens it in your browser. The CLI makes no network call, sends no telemetry and writes no file: nothing leaves your machine until you submit the form, so read the prefilled text first. The body carries the CLI version, OS and architecture, the install method when the binary's location shows it, and the server version this CLI last saw. It never carries tokens, server URLs, host names, profile names, env var values or paths.
+
+`--include-last-error` adds error text piped on stdin. Tokens, keys and secret values, URLs, host names and IP addresses, emails, the home directory and absolute paths, and env var values are replaced before it goes into the body, and shell prompt lines are dropped. Without a pipe the flag says so and the command continues. With `--print`, `--json`, `--non-interactive`, CI mode or no terminal, the link is printed instead of opened.
+
+| Environment variable | Meaning | Default |
+| --- | --- | --- |
+| `LEVELRAIL_FEEDBACK_URL_MAX` | longest link in characters; a longer body is truncated and says so | `2000` |
+| `LEVELRAIL_FEEDBACK_ERROR_MAX_BYTES` | most bytes read from the piped error | `4096` |
+
 ## Scripting: `--debug`
 
 `--debug` works anywhere on the command line (before or after the subcommand) and traces every outgoing request this invocation makes to stderr: method, URL, and the response status and timing, one line per call. It never prints request or response headers or bodies, so `Authorization` and any token value never appear, even in debug mode; a token that somehow ended up in a URL's query string is also redacted. stdout is untouched, so `--debug` composes with `--json`/`--query` for scripting.
