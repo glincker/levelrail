@@ -89,6 +89,11 @@ func claimStaticSiteDomains(ctx context.Context, tx *sql.Tx, siteName string, do
 		return fmt.Errorf("clear existing domain claims: %w", err)
 	}
 
+	// A site's team is its backing app's team (same name).
+	team, err := serviceTeamTx(ctx, tx, siteName, "")
+	if err != nil {
+		return err
+	}
 	claimed := make(map[string]bool, len(domains))
 	for _, domain := range domains {
 		if domain == "" || claimed[domain] {
@@ -103,6 +108,9 @@ func claimStaticSiteDomains(ctx context.Context, tx *sql.Tx, siteName string, do
 		// A site's backing app shares its name and holds the same domains.
 		if found && owner != siteName {
 			return &ErrDomainTaken{Domain: domain, Owner: owner}
+		}
+		if err := checkDomainTeam(ctx, tx, domain, team); err != nil {
+			return err
 		}
 
 		if _, err := tx.ExecContext(ctx, `

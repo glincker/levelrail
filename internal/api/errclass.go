@@ -21,6 +21,7 @@ const (
 	errCodeDockerUnavailable   = "docker_unavailable"
 	errCodeTimeout             = "timeout"
 	errCodeDiskFull            = "disk_full"
+	errCodeDomainTaken         = "domain_taken"
 	errCodeDatabaseBusy        = "database_busy"
 	errCodeRegistryUnreachable = "registry_unreachable"
 	errCodeInternal            = "internal_error"
@@ -83,6 +84,12 @@ func classifyError(err error) *typedError {
 	case errors.Is(err, docker.ErrDaemonUnresponsive) || dockerclient.IsErrConnectionFailed(err) ||
 		strings.Contains(text, "docker-guard.sock") || strings.Contains(text, "cannot connect to the docker daemon"):
 		return mk(http.StatusServiceUnavailable, errCodeDockerUnavailable, dockerUnavailableMessage, nil)
+	case errors.As(err, new(*store.ErrWildcardNeedsRoot)):
+		return mk(http.StatusForbidden, wildcardNeedsRoot, "only a root user can add a wildcard domain", nil)
+	case errors.As(err, new(*store.ErrDomainTaken)):
+		var taken *store.ErrDomainTaken
+		errors.As(err, &taken)
+		return mk(http.StatusConflict, errCodeDomainTaken, strings.TrimPrefix(taken.Error(), "store: "), nil)
 	case errors.Is(err, store.ErrEnvKeyInvalid):
 		return mk(http.StatusBadRequest, errCodeEnvKeyInvalid, err.Error(), nil)
 	case errors.Is(err, store.ErrInvalidServiceName):

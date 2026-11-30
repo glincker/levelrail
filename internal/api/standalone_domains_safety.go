@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -92,17 +93,39 @@ func (rt *Router) standaloneDomainOwner(ctx context.Context, domain string) stri
 }
 
 func (rt *Router) platformDomainOwner(ctx context.Context, domain string) string {
-	if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil && strings.EqualFold(s.PrimaryDomain, domain) {
-		return "the dashboard (primary domain)"
+	owner, _ := rt.platformDomainOwnerStrict(ctx, domain)
+	return owner
+}
+
+// platformDomainOwnerStrict is platformDomainOwner for claims: a settings read
+// error is returned, so an unreadable setting refuses the claim instead of passing it.
+func (rt *Router) platformDomainOwnerStrict(ctx context.Context, domain string) (string, error) {
+	readErr := func(err error) bool { return err != nil && !errors.Is(err, sql.ErrNoRows) }
+	if rt.ingressSettings != nil {
+		s, err := rt.ingressSettings.GetIngressSettings(ctx)
+		if readErr(err) {
+			return "", fmt.Errorf("read ingress settings: %w", err)
+		}
+		if err == nil && strings.EqualFold(s.PrimaryDomain, domain) {
+			return "the dashboard (primary domain)", nil
+		}
 	}
 	if rt.registry != nil {
-		if s, err := rt.registry.GetRegistrySettings(ctx); err == nil && s.Enabled && strings.EqualFold(s.Host, domain) {
-			return "the built-in registry"
+		s, err := rt.registry.GetRegistrySettings(ctx)
+		if readErr(err) {
+			return "", fmt.Errorf("read registry settings: %w", err)
+		}
+		if err == nil && s.Enabled && strings.EqualFold(s.Host, domain) {
+			return "the built-in registry", nil
 		}
 	}
 	if rt.statusPage != nil {
-		if s, err := rt.statusPage.GetStatusPageSettings(ctx); err == nil && s.Enabled && strings.EqualFold(s.CustomDomain, domain) {
-			return "the status page"
+		s, err := rt.statusPage.GetStatusPageSettings(ctx)
+		if readErr(err) {
+			return "", fmt.Errorf("read status page settings: %w", err)
+		}
+		if err == nil && s.Enabled && strings.EqualFold(s.CustomDomain, domain) {
+			return "the status page", nil
 		}
 	}
 	if rt.models != nil {
@@ -115,19 +138,24 @@ func (rt *Router) platformDomainOwner(ctx context.Context, domain string) string
 					}
 				}
 				if host != "" && strings.EqualFold(host, domain) {
-					return fmt.Sprintf("AI model %q", v.Model.Name)
+					return fmt.Sprintf("AI model %q", v.Model.Name), nil
 				}
 			}
 		}
 	}
-	return ""
+	return "", nil
 }
 
 // refusePlatformDomains answers 409 when any domain is a host the platform
 // serves itself; the ingress routes app claims first, so one would win.
 func (rt *Router) refusePlatformDomains(w http.ResponseWriter, r *http.Request, domains []string) bool {
 	for _, d := range domains {
-		if owner := rt.platformDomainOwner(r.Context(), d); owner != "" {
+		owner, err := rt.platformDomainOwnerStrict(r.Context(), d)
+		if err != nil {
+			rt.internalError(w, "api: check platform hosts failed", err, slog.String("domain", d))
+			return false
+		}
+		if owner != "" {
 			writeError(w, http.StatusConflict, standaloneConflictMessage(d, owner))
 			return false
 		}

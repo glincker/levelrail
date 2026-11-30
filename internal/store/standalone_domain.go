@@ -53,6 +53,13 @@ func (db *DB) CreateStandaloneDomain(ctx context.Context, d StandaloneDomain) er
 	if found {
 		return &ErrDomainTaken{Domain: d.Domain, Owner: owner}
 	}
+	team, err := projectTeamTx(ctx, tx, "")
+	if err != nil {
+		return fmt.Errorf("store: create standalone domain %q: %w", d.Domain, err)
+	}
+	if err := checkDomainTeam(ctx, tx, d.Domain, team); err != nil {
+		return err
+	}
 	now := time.Now().UTC()
 	if d.CreatedAt.IsZero() {
 		d.CreatedAt = now
