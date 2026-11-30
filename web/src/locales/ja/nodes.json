@@ -1334,5 +1334,18 @@
       "offline": "offline",
       "cordoned": "cordoned"
     }
+  },
+  "platform": {
+    "title": "プラットフォーム",
+    "os": "OS とアーキテクチャ",
+    "runtime": "コンテナランタイム",
+    "windowsLimits": {
+      "title": "Windows ノードの制限",
+      "linuxOnly": "Linux コンテナのみで、Docker Desktop の VM 内で実行されます。",
+      "noNetworkEnforcement": "ホストのネットワーク制御とビルドの cgroup 制限はありません。",
+      "noVolumeBrowsing": "ボリュームのファイル閲覧は利用できません。",
+      "noMesh": "メッシュはまだ利用できません。",
+      "slowBindMounts": "バインドマウントは Linux より遅くなります。"
+    }
   }
 }

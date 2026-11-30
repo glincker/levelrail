@@ -1334,5 +1334,18 @@
       "offline": "offline",
       "cordoned": "cordoned"
     }
+  },
+  "platform": {
+    "title": "平台",
+    "os": "操作系统和架构",
+    "runtime": "容器运行时",
+    "windowsLimits": {
+      "title": "Windows 节点的限制",
+      "linuxOnly": "仅支持 Linux 容器，运行在 Docker Desktop 虚拟机中。",
+      "noNetworkEnforcement": "没有主机网络策略执行，也没有构建的 cgroup 限制。",
+      "noVolumeBrowsing": "无法浏览卷中的文件。",
+      "noMesh": "mesh 暂不可用。",
+      "slowBindMounts": "绑定挂载比 Linux 上慢。"
+    }
   }
 }

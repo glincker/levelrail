@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // runNodesGet implements "nodes get <id>": GET /api/v1/nodes/{id}.
@@ -50,4 +52,34 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+// windowsNodeLimits is what a Windows node cannot do, from ADR 093
+// ("What a Windows node cannot do, stated plainly"). Keep it in step with the dashboard.
+var windowsNodeLimits = []string{
+	"Linux containers only, run in the Docker Desktop VM",
+	"no host network enforcement or build cgroup limits",
+	"volume file browsing is not available",
+	"the mesh is not available yet",
+	"bind mounts are slower than on Linux",
+}
+
+// printNodeRuntimeHuman prints the container runtime and, for a Windows
+// node, the limits block. The OS and arch line is printNodeCertHuman's.
+func printNodeRuntimeHuman(out io.Writer, a *apiclient.NodeAgentResource) {
+	if a == nil {
+		return
+	}
+	runtimeKind := a.RuntimeKind
+	if runtimeKind == "" {
+		runtimeKind = "not reported"
+	}
+	_, _ = fmt.Fprintf(out, "runtime:                 %s\n", runtimeKind)
+	if a.OS != "windows" {
+		return
+	}
+	_, _ = fmt.Fprintln(out, "limits:")
+	for _, l := range windowsNodeLimits {
+		_, _ = fmt.Fprintf(out, "  - %s\n", l)
+	}
 }

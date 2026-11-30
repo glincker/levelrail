@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_NodesGet(t *testing.T) {
@@ -116,5 +118,36 @@ func TestRun_NodesGet_ShowsPlacedWorkloadsAndLabels(t *testing.T) {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("stdout missing %q: %s", want, stdout)
 		}
+	}
+}
+
+func TestRun_NodesGet_WindowsLimits(t *testing.T) {
+	for _, tc := range []struct {
+		os         string
+		wantLimits bool
+	}{{"windows", true}, {"linux", false}} {
+		t.Run(tc.os, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(nodeResource{ID: "nd_1", Name: "win-1", Status: "ready",
+					Agent: &apiclient.NodeAgentResource{OS: tc.os, Arch: "amd64", RuntimeKind: "docker-desktop"}})
+			}))
+			defer srv.Close()
+
+			stdout, _ := runCLIExpectOK(t, []string{"nodes", "get", "nd_1", "--api-url", srv.URL})
+			for _, want := range []string{"agent platform:          " + tc.os + "/amd64", "runtime:                 docker-desktop"} {
+				if !strings.Contains(stdout, want) {
+					t.Errorf("stdout = %q, want %q", stdout, want)
+				}
+			}
+			if got := strings.Contains(stdout, "limits:"); got != tc.wantLimits {
+				t.Errorf("limits block shown = %t, want %t; stdout = %q", got, tc.wantLimits, stdout)
+			}
+			for _, l := range windowsNodeLimits {
+				if strings.Contains(stdout, l) != tc.wantLimits {
+					t.Errorf("limit %q shown = %t, want %t", l, !tc.wantLimits, tc.wantLimits)
+				}
+			}
+		})
 	}
 }

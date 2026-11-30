@@ -36,6 +36,7 @@ type NodeAgentResource struct {
 	Commit              string     `json:"commit,omitempty"`
 	OS                  string     `json:"os,omitempty"`
 	Arch                string     `json:"arch,omitempty"`
+	RuntimeKind         string     `json:"runtime_kind,omitempty"`
 	ReportedAt          *time.Time `json:"reported_at,omitempty"`
 	Outdated            bool       `json:"outdated"`
 	MinVersion          string     `json:"min_version,omitempty"`

@@ -33,6 +33,8 @@ export interface NodeAgentResource {
   commit?: string
   os?: string
   arch?: string
+  // Container engine; set for the control plane node only until agents report it.
+  runtime_kind?: string
   reported_at?: string
   outdated: boolean
   min_version?: string
