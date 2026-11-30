@@ -2717,6 +2717,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/clusters/{name}/health | AbilityRoot | handleGetK8sClusterHealth |
 | GET | /api/v1/clusters/{name}/deployments/{app}/rollout/history | AbilityRoot | handleGetK8sRolloutHistory |
 | POST | /api/v1/clusters/{name}/deployments/{app}/rollout/undo | AbilityRoot | handleUndoK8sRollout |
+| GET | /api/v1/clusters/{name}/workloads | AbilityRoot | handleListK8sWorkloads |
 | POST | /mcp | Public |  |
 
 ## See also

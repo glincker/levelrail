@@ -348,6 +348,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"GET /api/v1/clusters/{name}/namespaces":                                                "requireAbility, handler checks scope: handleListK8sNamespaces",
 	"GET /api/v1/clusters/{name}/nodes":                                                     "requireAbility, handler checks scope: handleListK8sNodes",
 	"GET /api/v1/clusters/{name}/pull-secrets":                                              "requireAbility, handler checks scope: handleListK8sPullSecrets",
+	"GET /api/v1/clusters/{name}/workloads":                                                 "requireAbility, handler checks scope: handleListK8sWorkloads",
 	"GET /api/v1/compliance/access-reviews/{id}":                                            "requireAbility, handler checks scope: handleGetAccessReview",
 	"GET /api/v1/compliance/evidence-packs/{id}":                                            "requireAbility, handler checks scope: handleGetEvidencePack",
 	"GET /api/v1/compliance/evidence-packs/{id}/download":                                   "requireAbility, handler checks scope: handleDownloadEvidencePack",

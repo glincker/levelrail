@@ -381,5 +381,21 @@
     "iamPrincipal": "Create a dedicated service principal and keep its client secret out of version control. Rotate it before it expires.",
     "iamRole": "Grant it the Azure role Azure Kubernetes Service RBAC Cluster User on the cluster, which only lets it sign in. Avoid the RBAC Admin and Cluster Admin roles.",
     "iamBind": "Bind the service principal object ID as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
+  },
+  "workloads": {
+    "title": "Other workloads in this cluster",
+    "description": "Deployments this cluster runs that were not deployed from here. Read-only.",
+    "namespace": "Namespace",
+    "allNamespaces": "All namespaces",
+    "colNamespace": "Namespace",
+    "colName": "Name",
+    "colImage": "Image",
+    "colReady": "Ready",
+    "ready": "{{ready}}/{{desired}}",
+    "extraContainers": "+{{n}}",
+    "empty": "No other workloads found.",
+    "error": "Could not list workloads: {{message}}",
+    "loadMore": "Load more",
+    "loading": "Loading"
   }
 }

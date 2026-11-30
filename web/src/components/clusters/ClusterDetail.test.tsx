@@ -54,7 +54,9 @@ describe('ClusterDetail health', () => {
             }),
           )
         }
-        return Promise.resolve(json({ nodes: [], namespaces: [] }))
+        return Promise.resolve(
+          json({ nodes: [], namespaces: [], workloads: [], truncated: false }),
+        )
       }),
     )
     wrap(<ClusterDetail name="lab" />)
