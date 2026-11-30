@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestUnknownCommand_SuggestsClosestVerb(t *testing.T) {
@@ -46,5 +47,39 @@ func TestUnknownCommand_SuggestsNounAndVerb(t *testing.T) {
 	}
 	if !strings.Contains(errb.String(), "did you mean: levelrail-cli apps list?") {
 		t.Errorf("stderr = %q", errb.String())
+	}
+}
+
+func TestSuggest_FlagsAndValues(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	env := envMap()
+	now := time.Now()
+
+	var out, errb bytes.Buffer
+	run("levelrail-cli", []string{"apps", "create", "--api-ul", "x"}, &out, &errb, env)
+	if !strings.Contains(errb.String(), "did you mean: --api-url") {
+		t.Errorf("flag suggestion missing: %q", errb.String())
+	}
+
+	if got := valueHint("lr", []string{"logs", "wbe"}, "app not found", env, now); got != "" {
+		t.Errorf("no cache must give no value hint, got %q", got)
+	}
+	recordSuggestNames("lr", "default", kindApps, []string{"web", "api"}, now)
+	got := valueHint("lr", []string{"logs", "wbe"}, "app not found", env, now)
+	if !strings.Contains(got, "did you mean: lr logs web?") {
+		t.Errorf("value hint = %q", got)
+	}
+	if got := valueHint("lr", []string{"logs", "wbe"}, "boom", env, now); got != "" {
+		t.Errorf("only a not-found error gets a value hint, got %q", got)
+	}
+	short := func(k string) (string, bool) {
+		if k == envSuggestNamesTTL {
+			return "1m", true
+		}
+		return "", false
+	}
+	if got := valueHint("lr", []string{"logs", "wbe"}, "app not found", short, now.Add(2*time.Minute)); got != "" {
+		t.Errorf("expired cache must give no hint, got %q", got)
 	}
 }

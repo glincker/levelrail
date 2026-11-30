@@ -3,10 +3,19 @@ package tui
 import (
 	"fmt"
 	"strings"
+
+	tea "charm.land/bubbletea/v2"
 )
 
-// View renders header, tabs, body and footer to exactly m.h lines.
-func (m Model) View() string {
+// View draws the UI in the alternate screen, which bubbletea v2 sets per view instead of per program.
+func (m Model) View() tea.View {
+	v := tea.NewView(m.render())
+	v.AltScreen = true
+	return v
+}
+
+// render draws header, tabs, body and footer to exactly m.h lines.
+func (m Model) render() string {
 	if m.w < 40 || m.h < 8 {
 		return "terminal too small (need at least 40x8), resize or press q to quit"
 	}
@@ -172,7 +181,7 @@ func (m Model) listLines() []string {
 	name := strings.ToLower(viewNames[m.view])
 	if msg, bad := m.errs[m.sectionOf(m.view)]; bad {
 		if len(m.rows()) == 0 {
-			return []string{m.st.tone[ToneDanger].Render(fmt.Sprintf("Could not load %s: %s", name, clean(msg))), "Still retrying; check the API URL and token with `" + m.opts.Prog + " auth whoami`."}
+			return []string{m.st.tone[ToneDanger].Render(fmt.Sprintf("Could not load %s: %s", name, clean(msg))), "Still retrying; check the API URL and token with `" + m.opts.Prog + " whoami`."}
 		}
 	}
 	if !m.loadedFor(m.view) {

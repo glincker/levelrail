@@ -61,6 +61,8 @@ type Result struct {
 	Path         string `json:"path"`
 	Verification string `json:"verification,omitempty"`
 	Backup       string `json:"backup,omitempty"`
+	// Alias is the refreshed lrail link or copy, empty when there is none.
+	Alias string `json:"alias,omitempty"`
 }
 
 // ExecutablePath returns the running binary with symlinks resolved, so the
@@ -126,6 +128,8 @@ func Update(ctx context.Context, o Options) (Result, error) {
 	if err != nil {
 		return res, err
 	}
+	prior, _ := hashFile(res.Backup)
+	res.Alias = RefreshAlias(o.ExePath, prior)
 	res.Action = ActionUpdated
 	return res, nil
 }
@@ -173,11 +177,11 @@ func apply(ctx context.Context, o Options, target string) (detail, backup string
 	if err := selfupgrade.VerifyChecksum(stage, fetched.ChecksumsPath, o.Source.Asset); err != nil {
 		return detail, "", err
 	}
-	if err := smoke(ctx, stage, target); err != nil {
+	if err := smoke(ctx, stage, target, "downloaded binary"); err != nil {
 		return detail, "", err
 	}
-	backup = o.ExePath + ".bak"
-	if err := copyInto(backup, o.ExePath, 0o755); err != nil {
+	backup = BackupPath(o.ExePath)
+	if err := keepBackup(o.ExePath, backup); err != nil {
 		return detail, "", fmt.Errorf("keep a backup of the current binary: %w", err)
 	}
 	if err := os.Rename(stage, o.ExePath); err != nil {
@@ -241,14 +245,26 @@ func copyInto(dst, src string, mode ...fs.FileMode) error {
 
 // smoke runs the verified binary once to confirm it starts and reports the
 // requested version. Fixed argv, no shell, a timeout and a scrubbed environment.
-func smoke(ctx context.Context, path, want string) error {
+func smoke(ctx context.Context, path, want, noun string) error {
+	got, err := smokeVersion(ctx, path, noun)
+	if err != nil {
+		return err
+	}
+	if got != want {
+		return fmt.Errorf("%w: wanted %s, got %s", selfupgrade.ErrVersionMismatch, want, got)
+	}
+	return nil
+}
+
+// smokeVersion runs path once and returns the version it reports; noun names the file in errors.
+func smokeVersion(ctx context.Context, path, noun string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, smokeTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, path, "version", "--json") //nolint:gosec // path is the staged, checksum-verified binary
+	cmd := exec.CommandContext(ctx, path, "version", "--json") //nolint:gosec // path is our own staged, vetted binary
 	cmd.Env = []string{"LEVELRAIL_CI=1"}
 	out, err := cmd.Output()
 	if err != nil {
-		return fmt.Errorf("the downloaded binary did not run: %w", err)
+		return "", fmt.Errorf("the %s did not run: %w", noun, err)
 	}
 	var report struct {
 		CLI struct {
@@ -256,10 +272,31 @@ func smoke(ctx context.Context, path, want string) error {
 		} `json:"cli"`
 	}
 	if err := json.Unmarshal(out, &report); err != nil {
-		return fmt.Errorf("the downloaded binary printed an unreadable version: %w", err)
+		return "", fmt.Errorf("the %s printed an unreadable version: %w", noun, err)
 	}
-	if report.CLI.Version != want {
-		return fmt.Errorf("%w: wanted %s, got %s", selfupgrade.ErrVersionMismatch, want, report.CLI.Version)
+	return report.CLI.Version, nil
+}
+
+// keepBackup copies exe to a temp file in the same directory and renames it over backup, so a
+// planted symlink at backup is replaced rather than written through.
+func keepBackup(exe, backup string) error {
+	f, err := os.CreateTemp(filepath.Dir(exe), "."+filepath.Base(exe)+".bak-*")
+	if err != nil {
+		return err
+	}
+	tmp := f.Name()
+	_ = f.Close()
+	if err := copyInto(tmp, exe); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := os.Chmod(tmp, 0o755); err != nil { //nolint:gosec // an executable backup must keep its exec bit
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, backup); err != nil {
+		_ = os.Remove(tmp)
+		return err
 	}
 	return nil
 }

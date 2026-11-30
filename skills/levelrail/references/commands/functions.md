@@ -57,7 +57,9 @@ The function reads KV_URL and KV_TOKEN from its environment. Rotating the token 
 Subcommands: dead-letters, discard, enqueue, list, retry, webhook
 
 ```
-levelrail-cli: unknown functions triggers subcommand "--help"
+error: unknown functions triggers subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli functions triggers --help
 
 Usage:
   levelrail-cli functions init <node|python|go> [dir]     write a starter handler

@@ -5,12 +5,12 @@ import (
 	"strconv"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 const readOnlyNotice = "read-only mode: this action is disabled"
 
-func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if msg.String() == "ctrl+c" {
 		return m.quit()
 	}
@@ -37,23 +37,23 @@ func (m Model) quit() (tea.Model, tea.Cmd) {
 }
 
 // typed applies one text-entry key to buf; non-text keys leave it as is.
-func typed(msg tea.KeyMsg, buf string) string {
-	switch msg.Type {
-	case tea.KeyRunes:
-		return buf + clean(string(msg.Runes))
-	case tea.KeySpace:
+func typed(msg tea.KeyPressMsg, buf string) string {
+	switch {
+	case msg.Code == tea.KeySpace:
 		return buf + " "
-	case tea.KeyBackspace:
+	case msg.Code == tea.KeyBackspace:
 		if r := []rune(buf); len(r) > 0 {
 			return string(r[:len(r)-1])
 		}
 		return buf
+	case msg.Text != "" && !msg.Mod.Contains(tea.ModCtrl) && !msg.Mod.Contains(tea.ModAlt):
+		return buf + clean(msg.Text)
 	}
 	return buf
 }
 
-func (m Model) keyFilter(msg tea.KeyMsg) Model {
-	switch msg.Type {
+func (m Model) keyFilter(msg tea.KeyPressMsg) Model {
+	switch msg.Code {
 	case tea.KeyEnter:
 		m.mode = modeNormal
 	case tea.KeyEsc:
@@ -65,8 +65,8 @@ func (m Model) keyFilter(msg tea.KeyMsg) Model {
 	return m
 }
 
-func (m Model) keyCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	switch msg.Type {
+func (m Model) keyCommand(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch msg.Code {
 	case tea.KeyEnter:
 		line := strings.TrimSpace(m.input)
 		m.mode, m.input = modeNormal, ""
@@ -79,8 +79,8 @@ func (m Model) keyCommand(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m Model) keyConfirm(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	switch msg.Type {
+func (m Model) keyConfirm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch msg.Code {
 	case tea.KeyEsc:
 		m.mode, m.input, m.pending = modeNormal, "", nil
 		m.notice, m.noticeErr = "cancelled", false
@@ -100,7 +100,7 @@ func (m Model) keyConfirm(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m Model) keyNormal(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+func (m Model) keyNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	m.notice = ""
 	k := msg.String()
 	if len(k) == 1 && k[0] >= '1' && k[0] <= '7' && m.screen == screenList {

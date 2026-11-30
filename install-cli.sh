@@ -5,14 +5,33 @@
 # control plane. This is the client, not the server: it needs no root,
 # no systemd, no Docker. See install.sh for the server.
 #
-# Usage: install-cli.sh [--force]
-#   --force   continue even if an existing levelrail-cli looks newer
+# Also links `lrail` (the short name) to levelrail-cli, installs shell
+# completions for bash, zsh and fish and man pages, so tab works at once.
+# Running it again upgrades in place.
+#
+# Usage: install-cli.sh [--force] [--no-completions] [--no-man] [--uninstall]
+#   --force           continue even if an existing levelrail-cli looks newer
+#   --no-completions  do not install shell completions
+#   --no-man          do not install man pages
+#   --uninstall       remove what an earlier run installed
 #
 # Env overrides:
+#   PREFIX                   install under PREFIX/bin, PREFIX/share (man pages,
+#                            completions). Root is only needed when PREFIX is
+#                            a system dir. Default: /usr/local as root, else
+#                            $HOME/.local
 #   LEVELRAIL_VERSION        release tag to install, e.g. v0.3.0
 #   LEVELRAIL_CHANNEL        stable or beta, same meaning as install.sh
-#   LEVELRAIL_CLI_INSTALL_DIR  where the binary goes (default: /usr/local/bin
-#                            as root, otherwise $HOME/.local/bin, no root needed)
+#   LEVELRAIL_CLI_INSTALL_DIR  where the binary goes, an absolute path (default:
+#                            /usr/local/bin as root, otherwise $HOME/.local/bin,
+#                            no root needed). Without PREFIX, completions and man
+#                            pages are skipped (with a notice) and the install
+#                            record sits next to the binary. PREFIX must also be absolute.
+#   LEVELRAIL_SKIP_VERIFY=1  install a release that should be signed but whose signature
+#                            bundle cannot be fetched, on the checksum alone. When the bundle
+#                            downloads, cosign still verifies it (APP_INSTALL_VERIFY=off skips
+#                            the check entirely). With cosign installed and no bundle, releases
+#                            from LEVELRAIL_SIGNED_FROM (default 0.2.0) up fail closed.
 #   LEVELRAIL_BINARY_FILE    install this local binary instead of downloading
 #   LEVELRAIL_SKIP_CHECKSUM=1  install even when checksums.txt is missing or
 #                            does not list the binary (unverified; opt-out only)
@@ -31,17 +50,7 @@ set -eu
 
 REPO="glincker/levelrail"
 BINARY_NAME="levelrail-cli"
-if [ "$(id -u)" -eq 0 ]; then
-	DEFAULT_INSTALL_DIR="/usr/local/bin"
-else
-	DEFAULT_INSTALL_DIR="${HOME}/.local/bin"
-fi
-INSTALL_DIR="${LEVELRAIL_CLI_INSTALL_DIR:-${DEFAULT_INSTALL_DIR}}"
-BIN_PATH="${INSTALL_DIR}/${BINARY_NAME}"
-HTTPS_ONLY="=https"
-VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
-COSIGN_IDENTITY_REGEXP="https://github.com/${REPO}/\\.github/workflows/release\\.yml@.*"
-COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
+SHORT_NAME="lrail"
 
 log() { printf '%s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
@@ -50,17 +59,84 @@ fatal() {
 	exit 1
 }
 
+# Absolute-path guard: a relative dir would resolve against whatever cwd the
+# installer runs in, and an install record could then point anywhere.
+require_absolute() {
+	case "$2" in
+	/*) ;;
+	*) fatal "$1 must be an absolute path, got: $2" ;;
+	esac
+}
+
+USER_DEFAULT=0
+CUSTOM_DIR=0
+if [ -n "${PREFIX:-}" ]; then
+	require_absolute PREFIX "$PREFIX"
+fi
+if [ -n "${LEVELRAIL_CLI_INSTALL_DIR:-}" ]; then
+	require_absolute LEVELRAIL_CLI_INSTALL_DIR "$LEVELRAIL_CLI_INSTALL_DIR"
+	INSTALL_DIR="${LEVELRAIL_CLI_INSTALL_DIR%/}"
+	CUSTOM_DIR=1
+elif [ -n "${PREFIX:-}" ]; then
+	INSTALL_DIR="${PREFIX%/}/bin"
+elif [ "$(id -u)" -eq 0 ]; then
+	INSTALL_DIR="/usr/local/bin"
+else
+	[ -n "${HOME:-}" ] || fatal "HOME is not set. Set PREFIX or LEVELRAIL_CLI_INSTALL_DIR to an absolute path."
+	INSTALL_DIR="${HOME}/.local/bin"
+	USER_DEFAULT=1
+fi
+# A custom install dir without PREFIX has no share dir: guessing a sibling
+# one would write outside what the user named.
+if [ -n "${PREFIX:-}" ]; then
+	SHARE_DIR="${PREFIX%/}/share"
+elif [ "$CUSTOM_DIR" -eq 1 ]; then
+	SHARE_DIR=""
+else
+	SHARE_DIR="$(dirname "$INSTALL_DIR")/share"
+fi
+FISH_USER_DIR=""
+if [ "$USER_DEFAULT" -eq 1 ]; then
+	FISH_USER_DIR="${HOME}/.config/fish/completions"
+fi
+BIN_PATH="${INSTALL_DIR}/${BINARY_NAME}"
+SHORT_PATH="${INSTALL_DIR}/${SHORT_NAME}"
+if [ -n "$SHARE_DIR" ]; then
+	MAN_DIR="${SHARE_DIR}/man/man1"
+	MANIFEST_DIR="${SHARE_DIR}/levelrail-cli"
+	MANIFEST="${MANIFEST_DIR}/installed-files"
+else
+	MAN_DIR=""
+	MANIFEST_DIR="$INSTALL_DIR"
+	MANIFEST="${INSTALL_DIR}/.levelrail-cli-installed-files"
+fi
+HTTPS_ONLY="=https"
+VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
+COSIGN_IDENTITY_REGEXP="^https://github\\.com/${REPO}/\\.github/workflows/release\\.yml@refs/(tags/v.*|heads/main)\$"
+COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
+# First release that publishes checksums.txt.sigstore.json (same cut as the release workflow's signing step).
+SIGNED_FROM="${LEVELRAIL_SIGNED_FROM:-0.2.0}"
+
 usage() {
 	cat <<'EOF'
-Usage: install-cli.sh [--force]
-  --force   continue even if an existing levelrail-cli looks newer
+Usage: install-cli.sh [--force] [--no-completions] [--no-man] [--uninstall]
+  --force           continue even if an existing levelrail-cli looks newer
+  --no-completions  do not install shell completions
+  --no-man          do not install man pages
+  --uninstall       remove what an earlier run installed
 EOF
 }
 
 FORCE=0
+COMPLETIONS=1
+MAN=1
+UNINSTALL=0
 for arg in "$@"; do
 	case "$arg" in
 	--force) FORCE=1 ;;
+	--no-completions) COMPLETIONS=0 ;;
+	--no-man) MAN=0 ;;
+	--uninstall) UNINSTALL=1 ;;
 	-h | --help)
 		usage
 		exit 0
@@ -176,6 +252,29 @@ resolve_version() {
 # a release publishes: the CLI binaries are checksummed and signed
 # alongside the server binary by the one release workflow, nothing extra
 # to set up here.
+version_core() {
+	vc="${1#v}"
+	printf '%s' "${vc%%[-+]*}"
+}
+
+# True when the release tag is a plain x.y.z at or above SIGNED_FROM. Anything
+# unparsable is treated as unknown so a custom tag keeps the lenient path.
+release_is_signed_era() {
+	core="$(version_core "$1")"
+	case "$core" in
+	[0-9]*.[0-9]*.[0-9]*) ;;
+	*) return 1 ;;
+	esac
+	awk -v a="$core" -v b="$(version_core "$SIGNED_FROM")" 'BEGIN {
+		split(a, x, "."); split(b, y, ".")
+		for (i = 1; i <= 3; i++) {
+			if (x[i] + 0 > y[i] + 0) exit 0
+			if (x[i] + 0 < y[i] + 0) exit 1
+		}
+		exit 0
+	}'
+}
+
 verify_signature() {
 	sums="$1"
 	base_url="$2"
@@ -189,6 +288,13 @@ verify_signature() {
 	bundle="${sums}.sigstore.json"
 	if ! curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 60 -o "$bundle" "${base_url}/checksums.txt.sigstore.json" 2>/dev/null; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but ${VERSION} publishes no checksums.txt.sigstore.json"
+		if release_is_signed_era "$VERSION"; then
+			if [ "${LEVELRAIL_SKIP_VERIFY:-}" = "1" ]; then
+				warn "LEVELRAIL_SKIP_VERIFY=1: ${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, installing on the checksum alone"
+				return 0
+			fi
+			fatal "${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry, or set LEVELRAIL_SKIP_VERIFY=1 (or APP_INSTALL_VERIFY=off) to install on the checksum alone."
+		fi
 		warn "${VERSION} publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
 		return 0
 	fi
@@ -257,10 +363,15 @@ fetch_binary() {
 # Prints by default; only writes when LEVELRAIL_MODIFY_PATH=1.
 suggest_path() {
 	shell_name="$(basename "${SHELL:-sh}")"
+	line="export PATH=\"${INSTALL_DIR}:\$PATH\""
+	if [ -z "${HOME:-}" ]; then
+		warn "${INSTALL_DIR} is not on your PATH and HOME is not set. Add this line to your shell profile:"
+		log "  ${line}"
+		return
+	fi
 	case "$shell_name" in
 	zsh)
 		profile="${ZDOTDIR:-$HOME}/.zshrc"
-		line="export PATH=\"${INSTALL_DIR}:\$PATH\""
 		;;
 	bash)
 		# macOS terminals start login shells, which read .bash_profile and not .bashrc.
@@ -269,7 +380,6 @@ suggest_path() {
 		else
 			profile="${HOME}/.bashrc"
 		fi
-		line="export PATH=\"${INSTALL_DIR}:\$PATH\""
 		;;
 	fish)
 		profile="${HOME}/.config/fish/config.fish"
@@ -277,7 +387,6 @@ suggest_path() {
 		;;
 	*)
 		profile="${HOME}/.profile"
-		line="export PATH=\"${INSTALL_DIR}:\$PATH\""
 		;;
 	esac
 
@@ -296,22 +405,340 @@ suggest_path() {
 	log "Or re-run with LEVELRAIL_MODIFY_PATH=1 to have the installer add it."
 }
 
+# Paths this run wrote, one per line, so an upgrade or --uninstall removes
+# exactly what we put there and nothing else.
+record() { printf '%s\n' "$1" >>"$NEW_MANIFEST"; }
+
+# Physical path of a directory, empty when it does not exist.
+phys() { (cd "$1" 2>/dev/null && pwd -P) || true; }
+
+dir_within() {
+	[ -n "$2" ] || return 1
+	dw_root="$(phys "$2")"
+	[ -n "$dw_root" ] || return 1
+	case "$1" in
+	"$dw_root" | "$dw_root"/*) return 0 ;;
+	esac
+	return 1
+}
+
+# A record entry is deleted only when it is absolute, free of dot segments and
+# its parent directory really sits under a dir this installer owns.
+path_is_ours() {
+	case "$1" in
+	/*) ;;
+	*) return 1 ;;
+	esac
+	case "$1" in
+	*/../* | */./* | */.. | */.) return 1 ;;
+	esac
+	po_parent="$(phys "$(dirname "$1")")"
+	[ -n "$po_parent" ] || return 1
+	dir_within "$po_parent" "$INSTALL_DIR" && return 0
+	dir_within "$po_parent" "$SHARE_DIR" && return 0
+	dir_within "$po_parent" "$FISH_USER_DIR"
+}
+
+# As root a dir is only used when root owns it and nobody else can write it, so a planted
+# file or symlink cannot be swapped in while root installs.
+root_dir_safe() {
+	[ "$(id -u)" -eq 0 ] || return 0
+	[ -d "$1" ] || return 0
+	rd_mode=""
+	rd_uid=""
+	read -r rd_mode _ rd_uid _ <<EOF
+$(ls -ldn "$1")
+EOF
+	case "$rd_mode" in
+	?????w* | ????????w*)
+		warn "refusing ${1}: it is writable by group or others"
+		return 1
+		;;
+	esac
+	[ "$rd_uid" = "0" ] || {
+		warn "refusing ${1}: it is not owned by root"
+		return 1
+	}
+	return 0
+}
+
+# As root the record is only believed when root owns it and nobody else can write it.
+manifest_trusted() {
+	[ -e "$MANIFEST" ] || [ -L "$MANIFEST" ] || return 1
+	if [ -L "$MANIFEST" ] || [ ! -f "$MANIFEST" ]; then
+		warn "ignoring ${MANIFEST}: it is not a regular file"
+		return 1
+	fi
+	[ "$(id -u)" -eq 0 ] || return 0
+	root_dir_safe "$MANIFEST_DIR" || return 1
+	mt_mode=""
+	mt_uid=""
+	read -r mt_mode _ mt_uid _ <<EOF
+$(ls -ldn "$MANIFEST")
+EOF
+	case "$mt_mode" in
+	?????w* | ????????w*)
+		warn "ignoring ${MANIFEST}: it is writable by group or others"
+		return 1
+		;;
+	esac
+	[ "$mt_uid" = "0" ] || {
+		warn "ignoring ${MANIFEST}: it is not owned by root"
+		return 1
+	}
+	return 0
+}
+
+# Removes entries of record $1 that are not listed in record $2 (may be empty).
+remove_entries() {
+	while IFS= read -r f; do
+		[ -n "$f" ] || continue
+		if ! path_is_ours "$f"; then
+			warn "ignoring unsafe install record entry: $f"
+			continue
+		fi
+		if [ -n "${2:-}" ] && grep -Fxq -- "$f" "$2"; then
+			continue
+		fi
+		if [ "$f" = "$SHORT_PATH" ] && [ -L "$f" ] && ! short_link_is_ours; then
+			continue
+		fi
+		rm -f -- "$f"
+	done <"$1"
+}
+
+# Stages SRC next to DEST with a unique name, sets the mode, then renames it
+# over DEST, so a file or symlink already at DEST is replaced, never written through.
+put_file() {
+	[ ! -d "$2" ] || return 1
+	pf_tmp="$(mktemp "$(dirname "$2")/.levelrail-cli.XXXXXX" 2>/dev/null)" || return 1
+	if cp "$1" "$pf_tmp" 2>/dev/null && chmod "$3" "$pf_tmp" 2>/dev/null && mv -f "$pf_tmp" "$2" 2>/dev/null; then
+		return 0
+	fi
+	rm -f "$pf_tmp"
+	return 1
+}
+
+need_writable() {
+	d="$1"
+	while [ ! -d "$d" ]; do d="$(dirname "$d")"; done
+	[ -w "$d" ] || fatal "cannot write to ${d}. Re-run with sudo for a system dir, or pick a user dir: PREFIX=\$HOME/.local sh install-cli.sh"
+}
+
+# lrail counts as ours only when it is a link to levelrail-cli.
+short_link_is_ours() {
+	sl_target="$(readlink "$SHORT_PATH" 2>/dev/null || true)"
+	case "$sl_target" in
+	"$BINARY_NAME" | "$BIN_PATH") return 0 ;;
+	esac
+	return 1
+}
+
+uninstall() {
+	if manifest_trusted; then
+		remove_entries "$MANIFEST" ""
+		rm -f -- "$MANIFEST"
+		[ -z "$SHARE_DIR" ] || rmdir "$MANIFEST_DIR" 2>/dev/null || true
+		rm -f -- "$BIN_PATH"
+		log "Removed ${BINARY_NAME}, ${SHORT_NAME}, completions and man pages from ${INSTALL_DIR} and ${SHARE_DIR:-its own dir}."
+		log "Your saved login stays in your config dir; delete it by hand if you want it gone."
+		return
+	fi
+	rm -f -- "$BIN_PATH"
+	if [ -L "$SHORT_PATH" ]; then
+		if short_link_is_ours; then
+			rm -f -- "$SHORT_PATH"
+		else
+			warn "${SHORT_PATH} is a link this installer did not create, leaving it alone"
+		fi
+	fi
+	log "Removed ${BIN_PATH} (no usable install record found, completions and man pages left alone)."
+}
+
+# lrail is a symlink to levelrail-cli. A file or link we did not create is left alone.
+link_short_name() {
+	if [ -L "$SHORT_PATH" ]; then
+		if ! short_link_is_ours; then
+			warn "${SHORT_PATH} is a link this installer did not create, leaving it alone and skipping the lrail completions"
+			return 0
+		fi
+	elif [ -e "$SHORT_PATH" ]; then
+		warn "${SHORT_PATH} already exists and is not a link, leaving it alone and skipping the lrail completions"
+		return 0
+	fi
+	if ln -sfn "$BINARY_NAME" "$SHORT_PATH" 2>/dev/null; then
+		LINK_OK=1
+		record "$SHORT_PATH"
+	else
+		warn "could not create ${SHORT_PATH}. ${BINARY_NAME} still works."
+	fi
+}
+
+# The CLI prints completions for the name it was started as, so the symlink
+# gives the lrail variant. An older release without the command is skipped.
+install_completions() {
+	if [ -n "$FISH_USER_DIR" ]; then
+		fish_dir="$FISH_USER_DIR"
+	else
+		fish_dir="${SHARE_DIR}/fish/vendor_completions.d"
+	fi
+	bash_dir="${SHARE_DIR}/bash-completion/completions"
+	zsh_dir="${SHARE_DIR}/zsh/site-functions"
+	if ! mkdir -p "$bash_dir" "$zsh_dir" "$fish_dir" 2>/dev/null; then
+		warn "could not create the completion directories under ${SHARE_DIR}, skipping completions"
+		return 0
+	fi
+	comp_bad=0
+	for name in "$BINARY_NAME" "$SHORT_NAME"; do
+		if [ "$name" = "$SHORT_NAME" ] && [ "$LINK_OK" -ne 1 ]; then
+			continue
+		fi
+		for sh in bash zsh fish; do
+			case "$sh" in
+			bash) out="${bash_dir}/${name}" ;;
+			zsh) out="${zsh_dir}/_${name}" ;;
+			fish) out="${fish_dir}/${name}.fish" ;;
+			esac
+			gen="${tmp_dir}/completion.${name}.${sh}"
+			if "${INSTALL_DIR}/${name}" completion "$sh" >"$gen" 2>/dev/null && [ -s "$gen" ]; then
+				if put_file "$gen" "$out" 0644; then
+					record "$out"
+				else
+					comp_bad=1
+					warn "could not write ${out}, skipping it"
+				fi
+			else
+				warn "this release has no ${sh} completion, skipping it"
+				return 0
+			fi
+		done
+	done
+	[ "$comp_bad" -eq 1 ] || COMPLETIONS_DONE=1
+}
+
+write_overview_page() {
+	dir="$1"
+	# A generated lrail.1 shipped in the archive wins over the fallback page.
+	[ -f "$dir/lrail.1" ] && return 0
+	{
+		printf '.TH LRAIL 1 "" "levelrail-cli"\n.SH NAME\nlrail, levelrail-cli \\- command line client for Levelrail\n'
+		printf '.SH SYNOPSIS\n.B lrail\n.I command\n[options]\n'
+		printf '.SH DESCRIPTION\nlrail is the short name of levelrail-cli. Each command group has its own page.\n'
+		printf '.SH SEE ALSO\n'
+		first=1
+		for f in "$dir"/levelrail-cli-*.1; do
+			[ -f "$f" ] || continue
+			b="$(basename "$f" .1)"
+			if [ "$first" -eq 1 ]; then first=0; else printf ',\n'; fi
+			printf '.BR %s (1)' "$b"
+		done
+		printf '\n'
+	} >"$dir/lrail.1"
+	cp "$dir/lrail.1" "$dir/levelrail-cli.1"
+}
+
+install_man() {
+	mdir="${tmp_dir}/man"
+	mkdir -p "$mdir"
+	if ! "$BIN_PATH" docs --format man --out-dir "$mdir" >/dev/null 2>&1; then
+		warn "this release cannot generate man pages, skipping them"
+		return 0
+	fi
+	write_overview_page "$mdir"
+	if ! mkdir -p "$MAN_DIR" 2>/dev/null; then
+		warn "could not create ${MAN_DIR}, skipping man pages"
+		return 0
+	fi
+	man_bad=0
+	for f in "$mdir"/*.1; do
+		[ -f "$f" ] || continue
+		dest="${MAN_DIR}/$(basename "$f")"
+		if put_file "$f" "$dest" 0644; then
+			record "$dest"
+		else
+			man_bad=1
+			warn "could not write ${dest}, skipping it"
+		fi
+	done
+	[ "$man_bad" -eq 1 ] || MAN_DONE=1
+}
+
+# Writes the new record in place atomically. Returns 1 when it could not, so
+# the caller keeps the old record's entries instead of deleting them.
+write_record() {
+	if ! mkdir -p "$MANIFEST_DIR" 2>/dev/null; then
+		warn "could not create ${MANIFEST_DIR}, so no install record was written (--uninstall will only remove ${BIN_PATH})"
+		return 1
+	fi
+	root_dir_safe "$MANIFEST_DIR" || return 1
+	[ ! -d "$MANIFEST" ] || return 1
+	wr_tmp="$(mktemp "${MANIFEST_DIR}/.installed-files.XXXXXX" 2>/dev/null)" || {
+		warn "could not write the install record in ${MANIFEST_DIR}"
+		return 1
+	}
+	if cat "$NEW_MANIFEST" >"$wr_tmp" && chmod 0644 "$wr_tmp" && mv -f "$wr_tmp" "$MANIFEST"; then
+		return 0
+	fi
+	rm -f "$wr_tmp"
+	warn "could not write the install record in ${MANIFEST_DIR}"
+	return 1
+}
+
 main() {
 	detect_platform
-	tmp_dir="$(mktemp -d)"
-	trap 'rm -rf "$tmp_dir"' EXIT
+	if [ "$UNINSTALL" -eq 1 ]; then
+		uninstall
+		return
+	fi
+	tmp_dir="$(mktemp -d)" || fatal "could not create a temporary directory"
+	stage=""
+	trap 'rm -rf "$tmp_dir"; [ -z "$stage" ] || rm -f "$stage"' EXIT
 	tmp_bin="${tmp_dir}/${BINARY_NAME}"
+	NEW_MANIFEST="${tmp_dir}/manifest"
+	OLD_MANIFEST="${tmp_dir}/old-manifest"
+	: >"$NEW_MANIFEST"
+	COMPLETIONS_DONE=0
+	MAN_DONE=0
+	LINK_OK=0
+	HAVE_OLD=0
+	if [ -z "$SHARE_DIR" ]; then
+		if [ "$COMPLETIONS" -eq 1 ] || [ "$MAN" -eq 1 ]; then
+			log "Custom install dir without PREFIX: skipping shell completions and man pages. Set PREFIX=/abs/path to install them under PREFIX/share."
+		fi
+		COMPLETIONS=0
+		MAN=0
+	fi
 
 	if [ -x "$BIN_PATH" ] && [ "$FORCE" -eq 0 ] && [ -z "${LEVELRAIL_VERSION:-}" ] && [ -z "${LEVELRAIL_BINARY_FILE:-}" ]; then
 		current="$("$BIN_PATH" version 2>/dev/null | head -1 || true)"
-		[ -z "$current" ] || log "Found existing ${BIN_PATH} (${current}), checking for a newer release..."
+		[ -z "$current" ] || log "Found existing ${BIN_PATH} (${current}), upgrading..."
 	fi
 
 	fetch_binary "$tmp_bin"
-	chmod +x "$tmp_bin"
-	mkdir -p "$INSTALL_DIR"
-	mv "$tmp_bin" "$BIN_PATH"
+	need_writable "$INSTALL_DIR"
+	[ "$COMPLETIONS" -eq 0 ] && [ "$MAN" -eq 0 ] || need_writable "$SHARE_DIR"
+	mkdir -p "$INSTALL_DIR" || fatal "could not create ${INSTALL_DIR}"
+	root_dir_safe "$INSTALL_DIR" || fatal "refusing to install as root into ${INSTALL_DIR}. Re-run without sudo (PREFIX=\$HOME/.local sh install-cli.sh), or pick a root-owned directory that group and others cannot write"
+	[ ! -d "$BIN_PATH" ] || fatal "${BIN_PATH} is a directory"
+	# Keep a private copy of the old record: it is consulted only after the new one is in place.
+	if manifest_trusted && cp "$MANIFEST" "$OLD_MANIFEST" 2>/dev/null; then
+		HAVE_OLD=1
+	fi
+
+	# Same filesystem as the target, so the final mv is an atomic rename and the old binary stays until then.
+	stage="$(mktemp "${INSTALL_DIR}/.levelrail-cli.new.XXXXXX" 2>/dev/null)" || fatal "could not stage ${BIN_PATH}; the previous install, if any, is untouched"
+	if ! { cp "$tmp_bin" "$stage" && chmod 0755 "$stage" && mv -f "$stage" "$BIN_PATH"; }; then
+		fatal "could not install ${BIN_PATH}; the previous install, if any, is untouched"
+	fi
+	stage=""
+	record "$BIN_PATH"
 	log "Installed ${BIN_PATH} (${VERSION})."
+	link_short_name
+	[ "$COMPLETIONS" -eq 0 ] || install_completions
+	[ "$MAN" -eq 0 ] || install_man
+	if write_record && [ "$HAVE_OLD" -eq 1 ]; then
+		remove_entries "$OLD_MANIFEST" "$NEW_MANIFEST"
+	fi
 
 	case ":$PATH:" in
 	*":${INSTALL_DIR}:"*) ;;
@@ -319,8 +746,11 @@ main() {
 	esac
 
 	log ""
+	[ "$COMPLETIONS_DONE" -eq 0 ] || log "Shell completions installed. Open a new terminal to use them (zsh: ${SHARE_DIR}/zsh/site-functions must be in your fpath)."
+	[ "$MAN_DONE" -eq 0 ] || log "Man pages installed: man lrail"
 	log "Next: log in (the dashboard's Connect your CLI card prints this line; add --profile NAME for a second server)."
-	log "  ${BINARY_NAME} login --api-url https://your-dashboard-domain --code <XXXX-XXXX>"
+	log "  ${SHORT_NAME} login --api-url https://your-dashboard-domain --code <XXXX-XXXX>"
+	log "Then check your setup: ${SHORT_NAME} doctor. Remove everything with: sh install-cli.sh --uninstall"
 }
 
 main
