@@ -74,6 +74,7 @@ type Client struct {
 	base    string
 	token   string
 	eks     *EKSCredentials
+	gke     *GKECredentials
 	maxBody int64
 }
 
@@ -156,20 +157,28 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 		base:    "https://" + u.Host + strings.TrimRight(u.EscapedPath(), "/"),
 		token:   cfg.Creds.Token,
 		eks:     cfg.Creds.EKS,
+		gke:     cfg.Creds.GKE,
 		maxBody: limit,
 	}, nil
 }
 
-// bearer picks the static token, or mints a cached EKS token.
-func (c *Client) bearer() (string, error) {
-	if c.eks == nil {
-		return c.token, nil
+// bearer picks the static token, or mints a cached EKS or GKE token.
+func (c *Client) bearer(ctx context.Context) (string, error) {
+	switch {
+	case c.gke != nil:
+		tok, err := GKETokenCached(ctx, *c.gke, time.Now(), c.http.Timeout, c.maxBody)
+		if err != nil {
+			return "", errors.New("k8sconn: gke token could not be minted")
+		}
+		return tok, nil
+	case c.eks != nil:
+		tok, err := EKSTokenCached(*c.eks, time.Now())
+		if err != nil {
+			return "", errors.New("k8sconn: eks token could not be minted")
+		}
+		return tok, nil
 	}
-	tok, err := EKSTokenCached(*c.eks, time.Now())
-	if err != nil {
-		return "", errors.New("k8sconn: eks token could not be minted")
-	}
-	return tok, nil
+	return c.token, nil
 }
 
 // Do sends one request and returns the body of a 2xx response.
@@ -190,7 +199,7 @@ func (c *Client) doType(ctx context.Context, method, path, contentType string, b
 	if body != nil {
 		req.Header.Set("Content-Type", contentType)
 	}
-	token, terr := c.bearer()
+	token, terr := c.bearer(ctx)
 	if terr != nil {
 		return nil, terr
 	}

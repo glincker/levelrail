@@ -34,6 +34,7 @@ const (
 	errCodeBulkTooManyApps     = "bulk_too_many_apps"
 	errCodeK8sLocalDisabled    = "k8s_local_clusters_disabled"
 	errCodeK8sEKSDisabled      = "k8s_eks_disabled"
+	errCodeK8sGKEDisabled      = "k8s_gke_disabled"
 	errCodeK8sRevisionGone     = "k8s_revision_gone"
 	errCodeK8sTargetDisabled   = "k8s_app_target_disabled"
 	errCodeK8sTargetRootOnly   = "k8s_app_target_root_only"

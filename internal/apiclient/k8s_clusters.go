@@ -32,9 +32,16 @@ type ConnectK8sClusterRequest struct {
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
 	// Kind is remote (default) or local.
 	Kind string `json:"kind,omitempty"`
-	// Auth is empty or aws_eks, which sends the EKS object below.
+	// Auth is empty, aws_eks (EKS object below) or gcp_gke (GKE object below).
 	Auth string               `json:"auth,omitempty"`
 	EKS  *ConnectK8sEKSParams `json:"eks,omitempty"`
+	// GKE is the service account key for auth gcp_gke; it is never returned.
+	GKE *ConnectK8sGKEParams `json:"gke,omitempty"`
+}
+
+// ConnectK8sGKEParams carries the service account key file text the server seals.
+type ConnectK8sGKEParams struct {
+	ServiceAccountKey string `json:"service_account_key"`
 }
 
 // ConnectK8sEKSParams is an AWS identity the server seals; it is never returned.

@@ -571,6 +571,8 @@ k8s.default_namespace
 k8s.eks_any_server_host
 k8s.eks_enabled
 k8s.env_as_secret
+k8s.gke_any_server_host
+k8s.gke_enabled
 k8s.in_cluster_enabled
 k8s.k3s_version
 k8s.kubeconfig_max_bytes

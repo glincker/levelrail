@@ -55,6 +55,7 @@ func clustersUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s clusters connect <name> (--kubeconfig FILE | --server URL --token-file FILE [--ca-file FILE]) [--context C] [--local] [--allow-cluster-admin] [flags]
   %[1]s clusters connect <name> --eks --region R --eks-cluster C --server URL --ca-file FILE --aws-key-id ID --aws-secret-file FILE [--aws-session-file FILE] [flags]
+  %[1]s clusters connect <name> --gke --server URL --ca-file FILE --gcp-key-file FILE [flags]
   %[1]s clusters list [flags]                 connected Kubernetes clusters
   %[1]s clusters show <name> [flags]          one cluster
   %[1]s clusters test <name> [flags]          read-only connection test
@@ -187,6 +188,8 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	var kubeconfig, ctxName, server, tokenFile, caFile string
 	var allowAdmin, local, eks bool
 	var region, eksCluster, awsKeyID, awsSecretFile, awsSessionFile string
+	var gke bool
+	var gcpKeyFile string
 	fs.StringVar(&kubeconfig, "kubeconfig", "", "kubeconfig file to read, or - for stdin; sent once, never stored locally")
 	fs.StringVar(&ctxName, "context", "", "kubeconfig context to use (default: the current one)")
 	fs.StringVar(&server, "server", "", "API server URL, for a service-account token instead of a kubeconfig")
@@ -200,6 +203,8 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.StringVar(&awsKeyID, "aws-key-id", "", "AWS access key id (not secret)")
 	fs.StringVar(&awsSecretFile, "aws-secret-file", "", "file holding the AWS secret access key, or - for stdin")
 	fs.StringVar(&awsSessionFile, "aws-session-file", "", "file holding an AWS session token, or - for stdin (optional)")
+	fs.BoolVar(&gke, "gke", false, "connect a Google GKE cluster; needs --server, --ca-file and --gcp-key-file")
+	fs.StringVar(&gcpKeyFile, "gcp-key-file", "", "file holding the Google service account key JSON, or - for stdin")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -209,6 +214,12 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	if name == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("a cluster name is required"))
+	}
+	if gke {
+		return runClustersConnectGKE(prog, name, gkeFlags{
+			server: server, caFile: caFile, keyFile: gcpKeyFile, kubeconfig: kubeconfig, tokenFile: tokenFile,
+			ctxName: ctxName, allowAdmin: allowAdmin, local: local, eks: eks,
+		}, apiFlagVals{tokenFlag, apiURLFlag, profileFlag, jsonOut, of}, stdout, stderr, lookupEnv)
 	}
 	if eks {
 		return runClustersConnectEKS(prog, name, eksFlags{

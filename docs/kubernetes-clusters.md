@@ -58,6 +58,27 @@ What you must grant in AWS:
 
 A token is valid for 60 seconds and Levelrail reuses it until 30 seconds before it expires. The server host must end in `eks.amazonaws.com` or `eks.amazonaws.com.cn` so a signed token never reaches another host; the runtime setting `k8s.eks_any_server_host` (off by default, weakens security) lifts that. `--local` and `--context` do not apply to EKS. An EKS connect must be kind remote, and the API server address goes through the same egress guard as any remote cluster.
 
+## Connect a Google GKE cluster
+
+This is experimental and untested against a real GKE cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.gke_enabled` (off by default, applies without a restart). While it is off, a GKE connect is refused with the code `k8s_gke_disabled`.
+
+Levelrail mints the access token itself from a Google service account key. It runs no `gcloud` or exec plugin and reads no file from its own host. It signs a short JWT (RS256) with the key's private key and exchanges it at `https://oauth2.googleapis.com/token` for an access token with the `cloud-platform` scope. The token endpoint is pinned: a key that names another `token_uri` is refused, and redirects are never followed. Tokens are cached until 60 seconds before they expire.
+
+```bash
+levelrail-cli clusters connect prod-gke --gke \
+  --server https://34.120.0.10 --ca-file ./gke-ca.pem --gcp-key-file ./sa-key.json
+```
+
+Take the endpoint and the CA from `gcloud container clusters describe CLUSTER --location LOC` (`endpoint` and `masterAuth.clusterCaCertificate`, base64 decoded). The key JSON comes from a file or stdin, never from an argument value. It is stored sealed with the other cluster credentials, reduced to the fields needed to sign, never logged and never returned by the API.
+
+What you must set up in Google Cloud:
+
+- Create a dedicated service account (`gcloud iam service-accounts create levelrail-deploy`) and a key for it (`gcloud iam service-accounts keys create sa-key.json --iam-account levelrail-deploy@PROJECT.iam.gserviceaccount.com`). Keep the key file out of version control and rotate it.
+- Grant the account `roles/container.clusterViewer` on the project so it can authenticate to the cluster, and nothing broader. Day to day permissions come from Kubernetes RBAC, not from IAM.
+- Bind that service account's email as a `User` subject to the namespaced Role from `levelrail-cli clusters rbac --namespace levelrail-managed`. Avoid `roles/container.admin` or `roles/container.developer`: the same cluster-admin refusal applies as for other clusters.
+
+GKE endpoints are often raw public IP addresses, so the server host rule is wider than for EKS: the host must end in `.gke.goog` or be an IP address, and either way the API server address goes through the same egress guard as any remote cluster (private and loopback addresses need the usual settings, metadata and link-local are always refused). Another host name needs the runtime setting `k8s.gke_any_server_host` (off by default, weakens security). `--local` and `--context` do not apply to GKE. A GKE connect must be kind remote. Disconnecting a cluster drops its cached token.
+
 ## What kubeconfig content is accepted?
 
 Only a kubeconfig whose context carries a token or an embedded client certificate and key, with an embedded CA when one is needed. Levelrail never reads files from its own host on behalf of a kubeconfig, so entries that point to files or run programs are refused.

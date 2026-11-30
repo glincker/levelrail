@@ -128,7 +128,7 @@ func (c *Client) getText(ctx context.Context, path string, maxBytes int64) (stri
 		return "", err
 	}
 	req.Header.Set("Accept", "text/plain, */*")
-	token, terr := c.bearer()
+	token, terr := c.bearer(ctx)
 	if terr != nil {
 		return "", terr
 	}

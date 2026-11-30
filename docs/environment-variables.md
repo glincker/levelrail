@@ -942,6 +942,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_EKS_ANY_SERVER_HOST` | [`k8s.eks_any_server_host`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_EKS_ENABLED` | [`k8s.eks_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ENV_AS_SECRET` | [`k8s.env_as_secret`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_GKE_ANY_SERVER_HOST` | [`k8s.gke_any_server_host`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_GKE_ENABLED` | [`k8s.gke_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_IN_CLUSTER_ENABLED` | [`k8s.in_cluster_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_K3S_VERSION` | [`k8s.k3s_version`](/runtime-settings#experimental) | `v1.31.4+k3s1` |
 | `APP_K8S_KUBECONFIG_MAX_BYTES` | [`k8s.kubeconfig_max_bytes`](/runtime-settings#experimental) | `65536` |

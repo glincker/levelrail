@@ -25,6 +25,8 @@ type Credentials struct {
 	ClientKey  []byte
 	// EKS mints short lived tokens inside Levelrail; it never comes from a kubeconfig.
 	EKS *EKSCredentials
+	// GKE mints access tokens from a service account key inside Levelrail.
+	GKE *GKECredentials
 }
 
 type rawConfig struct {
