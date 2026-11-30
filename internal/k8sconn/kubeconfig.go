@@ -23,6 +23,8 @@ type Credentials struct {
 	Token      string
 	ClientCert []byte
 	ClientKey  []byte
+	// EKS mints short lived tokens inside Levelrail; it never comes from a kubeconfig.
+	EKS *EKSCredentials
 }
 
 type rawConfig struct {

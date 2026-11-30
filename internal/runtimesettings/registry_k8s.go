@@ -30,6 +30,7 @@ const (
 	KeyK8sMaxEnvValueBytes    = "k8s.max_env_value_bytes"
 	KeyK8sAllowClusterAdmin   = "k8s.allow_cluster_admin"
 	KeyK8sLocalClustersOn     = "k8s.local_clusters_enabled"
+	KeyK8sEKSEnabled          = "k8s.eks_enabled"
 	KeyK8sEnvAsSecret         = "k8s.env_as_secret" //nolint:gosec // a setting name, not a credential
 	KeyK8sAppTargetEnabled    = "k8s.app_target_enabled"
 	KeyK8sK3sVersion          = "k8s.k3s_version"
@@ -112,6 +113,8 @@ func init() {
 		"Lets a connect request that sets allow_cluster_admin store a credential with wildcard access to the whole cluster. Refused by default; create a namespaced Role with levelrail clusters rbac instead.", RiskWeakensSecurity)
 	boolDef(KeyK8sLocalClustersOn, "APP_K8S_LOCAL_CLUSTERS_ENABLED", "Kubernetes local clusters",
 		"Lets root connect a cluster as kind local, whose API server may sit on a loopback or private address (kind, k3d, k3s on this host). Experimental. Off by default.", RiskWeakensSecurity)
+	boolDef(KeyK8sEKSEnabled, "APP_K8S_EKS_ENABLED", "Amazon EKS clusters",
+		"Lets root connect an Amazon EKS cluster with an AWS access key, signing short lived tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
 	boolDef(KeyK8sEnvAsSecret, "APP_K8S_ENV_AS_SECRET", "Kubernetes env as Secret",
 		"Writes deploy environment variables into a Secret Levelrail owns and reads them with envFrom, instead of plain values in the Deployment. Off by default.", RiskNormal)
 	boolDef(KeyK8sAppTargetEnabled, "APP_K8S_APP_TARGET_ENABLED", "Kubernetes app targets",

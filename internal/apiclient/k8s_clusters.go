@@ -32,6 +32,18 @@ type ConnectK8sClusterRequest struct {
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
 	// Kind is remote (default) or local.
 	Kind string `json:"kind,omitempty"`
+	// Auth is empty or aws_eks, which sends the EKS object below.
+	Auth string               `json:"auth,omitempty"`
+	EKS  *ConnectK8sEKSParams `json:"eks,omitempty"`
+}
+
+// ConnectK8sEKSParams is an AWS identity the server seals; it is never returned.
+type ConnectK8sEKSParams struct {
+	Region          string `json:"region"`
+	ClusterName     string `json:"cluster_name"`
+	AccessKeyID     string `json:"access_key_id"`
+	SecretAccessKey string `json:"secret_access_key"`
+	SessionToken    string `json:"session_token,omitempty"`
 }
 
 // K8sClusterTestResult is the read-only connection check outcome.

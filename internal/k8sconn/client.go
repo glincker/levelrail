@@ -73,6 +73,7 @@ type Client struct {
 	http    *http.Client
 	base    string
 	token   string
+	eks     *EKSCredentials
 	maxBody int64
 }
 
@@ -154,6 +155,7 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 		},
 		base:    "https://" + u.Host + strings.TrimRight(u.EscapedPath(), "/"),
 		token:   cfg.Creds.Token,
+		eks:     cfg.Creds.EKS,
 		maxBody: limit,
 	}, nil
 }
@@ -176,8 +178,15 @@ func (c *Client) doType(ctx context.Context, method, path, contentType string, b
 	if body != nil {
 		req.Header.Set("Content-Type", contentType)
 	}
-	if c.token != "" {
-		req.Header.Set("Authorization", "Bearer "+c.token)
+	token := c.token
+	if c.eks != nil {
+		var terr error
+		if token, terr = EKSTokenCached(*c.eks, time.Now()); terr != nil {
+			return nil, errors.New("k8sconn: eks token could not be minted")
+		}
+	}
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {

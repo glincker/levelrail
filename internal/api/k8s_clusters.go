@@ -38,7 +38,16 @@ const (
 	k8sSecretClientKey  = "client_key"
 	k8sSecretClientCert = "client_cert"
 	k8sSecretCA         = "ca"
+	// EKS identity parts. All are stored sealed, region and cluster name included, so no column is needed.
+	k8sSecretAWSKeyID   = "aws_key_id"
+	k8sSecretAWSSecret  = "aws_secret"
+	k8sSecretAWSSession = "aws_session"
+	k8sSecretAWSRegion  = "aws_region"
+	k8sSecretEKSCluster = "eks_cluster"
 )
+
+// k8sAuthEKS is the auth_mode of a cluster signed with an AWS access key.
+const k8sAuthEKS = "aws_eks"
 
 var k8sClusterNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
@@ -92,6 +101,18 @@ type k8sConnectRequest struct {
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
 	// Kind is remote (default) or local; agent is reserved and refused.
 	Kind string `json:"kind,omitempty"`
+	// Auth is empty (kubeconfig or token) or aws_eks, which needs the eks object and a server and ca.
+	Auth string         `json:"auth,omitempty"`
+	EKS  *k8sEKSRequest `json:"eks,omitempty"`
+}
+
+// k8sEKSRequest is an AWS identity that is stored sealed and never returned.
+type k8sEKSRequest struct {
+	Region          string `json:"region"`
+	ClusterName     string `json:"cluster_name"`
+	AccessKeyID     string `json:"access_key_id"`
+	SecretAccessKey string `json:"secret_access_key"`
+	SessionToken    string `json:"session_token,omitempty"`
 }
 
 type k8sTestResponse struct {
@@ -216,6 +237,14 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 		writeCodedError(w, http.StatusForbidden, errCodeK8sLocalDisabled, "local clusters are off; enable the runtime setting k8s.local_clusters_enabled to connect kind local")
 		return
 	}
+	if req.Auth == k8sAuthEKS && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSEnabled) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sEKSDisabled, "amazon eks clusters are off; enable the runtime setting k8s.eks_enabled")
+		return
+	}
+	if req.Auth == k8sAuthEKS && kind != store.K8sClusterKindRemote {
+		writeError(w, http.StatusBadRequest, "an eks cluster must be kind remote")
+		return
+	}
 	creds, err := k8sCredsFromRequest(req, lim.KubeconfigMax)
 	if err != nil {
 		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, err.Error())
@@ -280,10 +309,7 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 		rt.auditK8sCluster(r, auditK8sClusterConnectFailed, failed, http.StatusInternalServerError)
 		return
 	}
-	for key, val := range map[string]string{
-		k8sSecretToken: creds.Token, k8sSecretClientKey: string(creds.ClientKey),
-		k8sSecretClientCert: string(creds.ClientCert), k8sSecretCA: string(creds.CA),
-	} {
+	for key, val := range k8sSecretValues(creds) {
 		if val == "" {
 			continue
 		}
@@ -304,6 +330,18 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 		created = row
 	}
 	writeJSON(w, http.StatusCreated, toK8sClusterResource(created))
+}
+
+func k8sSecretValues(creds k8sconn.Credentials) map[string]string {
+	m := map[string]string{
+		k8sSecretToken: creds.Token, k8sSecretClientKey: string(creds.ClientKey),
+		k8sSecretClientCert: string(creds.ClientCert), k8sSecretCA: string(creds.CA),
+	}
+	if e := creds.EKS; e != nil {
+		m[k8sSecretAWSKeyID], m[k8sSecretAWSSecret], m[k8sSecretAWSSession] = e.KeyID, e.Secret, e.SessionToken
+		m[k8sSecretAWSRegion], m[k8sSecretEKSCluster] = e.Region, e.ClusterName
+	}
+	return m
 }
 
 func (rt *Router) rollbackK8sConnect(ctx context.Context, name string) {
@@ -333,6 +371,12 @@ func k8sKindFromRequest(k string) (string, error) {
 
 // k8sCredsFromRequest parses the kubeconfig, or takes the direct server and token form.
 func k8sCredsFromRequest(req k8sConnectRequest, maxBytes int) (k8sconn.Credentials, error) {
+	if req.Auth == k8sAuthEKS {
+		return k8sEKSCredsFromRequest(req)
+	}
+	if req.Auth != "" || req.EKS != nil {
+		return k8sconn.Credentials{}, errors.New("auth must be empty or aws_eks")
+	}
 	if req.Kubeconfig != "" {
 		return k8sconn.ParseKubeconfig([]byte(req.Kubeconfig), req.Context, maxBytes)
 	}
@@ -352,7 +396,33 @@ func k8sCredsFromRequest(req k8sConnectRequest, maxBytes int) (k8sconn.Credentia
 	return creds, nil
 }
 
+// k8sEKSCredsFromRequest needs a server and the cluster CA, since EKS uses a private CA.
+func k8sEKSCredsFromRequest(req k8sConnectRequest) (k8sconn.Credentials, error) {
+	if req.EKS == nil || req.Server == "" || req.CA == "" || req.Kubeconfig != "" || req.Token != "" {
+		return k8sconn.Credentials{}, errors.New("an eks connect needs the eks object, a server and a ca, and no kubeconfig or token")
+	}
+	if _, err := k8sconn.ParseServer(req.Server); err != nil {
+		return k8sconn.Credentials{}, err
+	}
+	if !x509.NewCertPool().AppendCertsFromPEM([]byte(req.CA)) {
+		return k8sconn.Credentials{}, errors.New("ca holds no pem certificate")
+	}
+	e := k8sconn.EKSCredentials{
+		Region: req.EKS.Region, ClusterName: req.EKS.ClusterName, KeyID: req.EKS.AccessKeyID,
+		Secret: req.EKS.SecretAccessKey, SessionToken: req.EKS.SessionToken,
+	}
+	if err := e.Validate(); err != nil {
+		return k8sconn.Credentials{}, err
+	}
+	secretmask.Add(e.Secret)
+	secretmask.Add(e.SessionToken)
+	return k8sconn.Credentials{Server: req.Server, CA: []byte(req.CA), EKS: &e}, nil
+}
+
 func k8sAuthMode(c k8sconn.Credentials) string {
+	if c.EKS != nil {
+		return k8sAuthEKS
+	}
 	if c.Token != "" {
 		return "token"
 	}
@@ -402,6 +472,16 @@ func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sco
 	}
 	if len(creds.ClientCert) == 0 {
 		creds.ClientCert, creds.ClientKey = nil, nil
+	}
+	if c.AuthMode == k8sAuthEKS {
+		e := k8sconn.EKSCredentials{
+			Region: get(k8sSecretAWSRegion), ClusterName: get(k8sSecretEKSCluster), KeyID: get(k8sSecretAWSKeyID),
+			Secret: get(k8sSecretAWSSecret), SessionToken: get(k8sSecretAWSSession),
+		}
+		if loadErr != nil || e.Validate() != nil {
+			return nil, errors.New("cluster credentials could not be loaded")
+		}
+		creds.EKS = &e
 	}
 	return rt.newK8sClient(ctx, c.Kind, creds)
 }

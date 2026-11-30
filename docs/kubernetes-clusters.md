@@ -36,6 +36,28 @@ levelrail-cli clusters test prod
 
 The output looks like `ok=true class=ok cluster_admin=false`.
 
+## Connect an Amazon EKS cluster
+
+This is experimental and untested against a real EKS cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.eks_enabled` (off by default, applies without a restart). While it is off, an EKS connect is refused with the code `k8s_eks_disabled`.
+
+Levelrail signs the EKS login token itself with an AWS access key. It runs no `aws` or exec plugin and reads no file from its own host. You send the region, the EKS cluster name, the API server URL, the cluster CA and the access key. The secret access key and any session token come from a file or stdin, never from an argument value.
+
+```bash
+levelrail-cli clusters connect prod-eks --eks --region eu-west-1 --eks-cluster prod \
+  --server https://ABCDEF.gr7.eu-west-1.eks.amazonaws.com --ca-file ./eks-ca.pem \
+  --aws-key-id AKIAEXAMPLEKEYID --aws-secret-file ./aws-secret.txt
+```
+
+Add `--aws-session-file FILE` for temporary credentials. Take the server URL and the CA from `aws eks describe-cluster` (the endpoint and `certificateAuthority.data`, decoded). The AWS identity is stored sealed with the other cluster credentials, never logged and never returned by the API.
+
+What you must grant in AWS:
+
+- The IAM user or role behind the key needs no IAM policy for the token itself, because the token only proves who you are. Create an access key for a dedicated, least privilege IAM principal.
+- Map that principal to Kubernetes, either with an EKS access entry (`aws eks create-access-entry`, then associate an access policy scoped to one namespace) or, on older clusters, with an `aws-auth` ConfigMap `mapUsers` or `mapRoles` entry that points to a Kubernetes group or user.
+- Bind that Kubernetes user or group to the namespaced Role from `levelrail-cli clusters rbac --namespace levelrail-managed`. The same cluster-admin refusal applies as for other clusters.
+
+A token is valid for 60 seconds and Levelrail reuses it until 30 seconds before it expires. An EKS connect must be kind remote, and the API server address goes through the same egress guard as any remote cluster.
+
 ## What kubeconfig content is accepted?
 
 Only a kubeconfig whose context carries a token or an embedded client certificate and key, with an embedded CA when one is needed. Levelrail never reads files from its own host on behalf of a kubeconfig, so entries that point to files or run programs are refused.

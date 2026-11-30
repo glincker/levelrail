@@ -64,6 +64,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "k8s_app_target_immutable", Source: "api", Why: "", Fix: ""},
 	{Code: "k8s_app_target_root_only", Source: "api", Why: "", Fix: ""},
 	{Code: "k8s_app_target_unsupported", Source: "api", Why: "", Fix: ""},
+	{Code: "k8s_eks_disabled", Source: "api", Why: "", Fix: ""},
 	{Code: "k8s_local_clusters_disabled", Source: "api", Why: "", Fix: ""},
 	{Code: "k8s_revision_gone", Source: "api", Why: "", Fix: ""},
 	{Code: "lockfile_out_of_sync", Source: "deploy", Why: "The lockfile is missing or does not match the dependency manifest, so a locked install refused to run.", Fix: "Run the package manager's install locally (npm install, pnpm install, poetry lock), commit the updated lockfile, and make sure .dockerignore does not exclude it."},
