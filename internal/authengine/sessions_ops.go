@@ -331,6 +331,19 @@ func (s *Sessions) ResetPassword(ctx context.Context, token, newPassword, ip str
 	return owner, nil
 }
 
+// DropResetTokens voids a platform user's unredeemed reset links, so a link
+// mailed before an email change cannot be redeemed after it.
+func (s *Sessions) DropResetTokens(ctx context.Context, legacyUserID string) error {
+	engine, err := s.engineID(ctx, legacyUserID)
+	if err != nil || engine == "" {
+		return err
+	}
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM theauth_password_reset_tokens WHERE user_id = ?`, engine); err != nil {
+		return fmt.Errorf("authengine: drop reset tokens: %w", err)
+	}
+	return nil
+}
+
 func (s *Sessions) resetTokenOwner(ctx context.Context, token string) string {
 	var legacy string
 	err := s.db.QueryRowContext(ctx, `

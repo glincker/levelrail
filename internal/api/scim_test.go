@@ -321,3 +321,39 @@ func TestSCIMKeepsRootOutOfProvisioning(t *testing.T) {
 		}
 	})
 }
+
+func TestSCIM_PatchEmailOnRootMemberRefused(t *testing.T) {
+	h := newSCIMHarness(t)
+	ctx := context.Background()
+	cases := []struct {
+		name     string
+		email    string
+		root     bool
+		wantCode int
+		want     string
+	}{
+		{name: "root member keeps its email", email: "rootish@example.com", root: true, wantCode: http.StatusConflict, want: "rootish@example.com"},
+		{name: "member email follows the directory", email: "member@example.com", wantCode: http.StatusOK, want: "renamed@example.com"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			id := h.createUser(tc.email)
+			if tc.root {
+				if err := h.db.UpdateUserAbilities(ctx, h.platformUser(id).ID, []string{AbilityRoot}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			rec := h.patch("/Users/"+id, `[{"op":"replace","path":"emails","value":[{"value":"renamed@example.com","primary":true}]},{"op":"replace","path":"userName","value":"renamed@example.com"}]`)
+			if rec.Code != tc.wantCode {
+				t.Fatalf("patch: %d %s", rec.Code, rec.Body)
+			}
+			if got := h.platformUser(id).Email; got != tc.want {
+				t.Fatalf("platform email %q, want %q", got, tc.want)
+			}
+			du, _, err := h.rt.authEngine.DirectoryUser(ctx, id)
+			if err != nil || du.Email != tc.want {
+				t.Fatalf("library email %q (%v), want %q", du.Email, err, tc.want)
+			}
+		})
+	}
+}
