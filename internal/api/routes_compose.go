@@ -15,6 +15,9 @@ func (rt *Router) registerComposeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/template-upgrade", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetTemplateUpgrade))
 	mux.HandleFunc("POST /api/v1/apps/{name}/template-upgrade", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleApplyTemplateUpgrade))
 	mux.HandleFunc("GET /api/v1/apps/{name}/template-upgrade/run", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetTemplateUpgradeRun))
+	mux.HandleFunc("GET /api/v1/template-upgrades", rt.requireAbility(AbilityRead, rt.handleListTemplateUpgrades))
+	// Deploy tier at the door; each app is checked again for deploy on its own resource inside.
+	mux.HandleFunc("POST /api/v1/template-upgrades/bulk", rt.requireAbility(AbilityDeploy, rt.handleBulkTemplateUpgrade))
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose/rollback", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRollbackCompose))
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose/redeploy", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRedeployCompose))
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose/services/{service}/restart", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.composeServiceAction(rt.handleRestartApp)))

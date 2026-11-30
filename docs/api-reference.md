@@ -2712,6 +2712,8 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/addons/{id} | AbilityRoot | handleAddonsRemove |
 | GET | /api/v1/hub | AbilityRead | handleGetHub |
 | POST | /api/v1/addons/install-file | AbilityRoot | handleAddonsInstallFile |
+| GET | /api/v1/template-upgrades | AbilityRead | handleListTemplateUpgrades |
+| POST | /api/v1/template-upgrades/bulk | AbilityDeploy | handleBulkTemplateUpgrade |
 | POST | /mcp | Public |  |
 
 ## See also

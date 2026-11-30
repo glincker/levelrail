@@ -2391,6 +2391,8 @@ export const operations = {
   SetQuotaPutapiv1teamsidquota: ["PUT","/api/v1/teams/{id}/quota",1,0],
   DeleteQuotaDeleteapiv1teamsidquota: ["DELETE","/api/v1/teams/{id}/quota",0,0],
   handleTransferTeam: ["POST","/api/v1/teams/{id}/transfer",1,0],
+  handleListTemplateUpgrades: ["GET","/api/v1/template-upgrades",0,0],
+  handleBulkTemplateUpgrade: ["POST","/api/v1/template-upgrades/bulk",1,0],
   handleListTemplateCompat: ["GET","/api/v1/templates/compat",0,0],
   handleListCustomTemplates: ["GET","/api/v1/templates/custom",0,0],
   handleImportCustomTemplate: ["POST","/api/v1/templates/custom",1,0],
