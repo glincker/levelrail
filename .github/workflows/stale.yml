@@ -19,8 +19,8 @@ jobs:
           days-before-close: 7
           stale-issue-label: stale
           stale-pr-label: stale
-          exempt-issue-labels: "priority/critical,priority/high,blocked"
-          exempt-pr-labels: "priority/critical,priority/high,blocked"
+          exempt-issue-labels: "priority/critical,priority/high,blocked,state/needs-author,state/needs-review,state/ready,state/blocked"
+          exempt-pr-labels: "priority/critical,priority/high,blocked,state/needs-author,state/needs-review,state/ready,state/blocked"
           stale-issue-message: >
             This has been quiet for 30 days, so it's marked stale. It'll close
             in 7 days without further activity. Remove the label or comment

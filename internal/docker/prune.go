@@ -366,6 +366,8 @@ func (c *Client) mountedVolumeNames(ctx context.Context) (map[string]bool, error
 type PruneBuildCacheResult struct {
 	Removed        []string
 	ReclaimedBytes uint64
+	// Skipped says why a source did nothing on purpose, for example a build in progress.
+	Skipped string
 }
 
 // PruneBuildCache removes unused BuildKit cache records from the

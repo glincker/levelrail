@@ -1,4 +1,7 @@
 version: 2
+# Cap on open dependency PRs: the per-ecosystem open-pull-requests-limit values
+# below (5+2+2+5+5) plus DEPS_MAX_OPEN (default 12) enforced by the weekly
+# deps-sweeper, which stops rebasing the oldest PRs above it.
 updates:
   - package-ecosystem: "gomod"
     directory: "/"
@@ -9,8 +12,41 @@ updates:
     commit-message:
       prefix: "chore"
     groups:
+      # Same list as the classifier in dependabot-auto-merge.yml; keep them in sync.
+      go-deps-security:
+        patterns:
+          - "filippo.io/*"
+          - "golang.org/x/crypto"
+          - "github.com/caddyserver/*"
+          - "golang.zx2c4.com/wireguard*"
+          - "google.golang.org/grpc"
+          - "github.com/go-jose/go-jose*"
+          - "github.com/coreos/go-oidc*"
+          - "go.step.sm/crypto*"
+          - "github.com/smallstep/*"
+          - "github.com/google/go-tpm*"
+          - "github.com/docker/*"
+          - "github.com/moby/*"
+          - "github.com/crewjam/saml"
+          - "github.com/sigstore/*"
+        update-types: ["minor", "patch"]
       go-deps:
         patterns: ["*"]
+        exclude-patterns:
+          - "filippo.io/*"
+          - "golang.org/x/crypto"
+          - "github.com/caddyserver/*"
+          - "golang.zx2c4.com/wireguard*"
+          - "google.golang.org/grpc"
+          - "github.com/go-jose/go-jose*"
+          - "github.com/coreos/go-oidc*"
+          - "go.step.sm/crypto*"
+          - "github.com/smallstep/*"
+          - "github.com/google/go-tpm*"
+          - "github.com/docker/*"
+          - "github.com/moby/*"
+          - "github.com/crewjam/saml"
+          - "github.com/sigstore/*"
         update-types: ["minor", "patch"]
     ignore:
       # cel-go 0.29 breaks caddy v2.11.x (interpreter.NewCall signature).
@@ -60,6 +96,13 @@ updates:
       npm-deps:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # i18next 27 and react-i18next 18 add about 50 kB to the first-load vendor chunk
+      # (257 kB to 308 kB, budget 266 kB). Revisit when there is first-load headroom.
+      - dependency-name: "i18next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-i18next"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

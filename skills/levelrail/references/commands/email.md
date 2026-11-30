@@ -33,7 +33,9 @@ skip anyone who unsubscribed; security and account email always arrives.
 Subcommands: create, delete, list, show
 
 ```
-levelrail-cli: unknown email groups subcommand "--help"
+error: unknown email groups subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli email groups --help
 
 Usage:
   levelrail-cli email tokens list                                  every token a template can use
@@ -87,7 +89,9 @@ Run "levelrail-cli settings email <subcommand> -h" for a subcommand's own flags.
 Subcommands: get, list, preview, reset, set
 
 ```
-levelrail-cli: unknown email templates subcommand "--help"
+error: unknown email templates subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli email templates --help
 
 Usage:
   levelrail-cli email tokens list                                  every token a template can use

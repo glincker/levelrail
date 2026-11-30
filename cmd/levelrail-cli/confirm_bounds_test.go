@@ -28,6 +28,12 @@ func TestRequestBoundsAndNoInput(t *testing.T) {
 	if _, set := extractNoInputFlag([]string{"apps", "--no-input"}); !set {
 		t.Fatal("--no-input not recognised")
 	}
+	if rest, set := extractNoInputFlag([]string{"apps", "--non-interactive", "list"}); !set || strings.Join(rest, " ") != "apps list" {
+		t.Fatalf("--non-interactive not stripped: %v %v", rest, set)
+	}
+	if hasNonInteractiveFlag([]string{"exec", "--", "--non-interactive"}) || !hasNonInteractiveFlag([]string{"--non-interactive", "apps"}) {
+		t.Fatal("hasNonInteractiveFlag must stop at --")
+	}
 	old := ciMode
 	defer func() { ciMode = old }()
 	ciMode = true

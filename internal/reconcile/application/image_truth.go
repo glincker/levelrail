@@ -22,7 +22,12 @@ type RolloutRecorder interface {
 // WithRolloutRecorder records, per reconcile, whether the running
 // containers match the deployed image. nil records nothing.
 func WithRolloutRecorder(r RolloutRecorder) Option {
-	return func(ctrl *Controller) { ctrl.rollouts = r }
+	return func(ctrl *Controller) {
+		// A spread capture wins whatever the option order, so a sub never writes history itself.
+		if !ctrl.capturing {
+			ctrl.rollouts = r
+		}
+	}
 }
 
 // WithPreviousReleaseHold keeps the previous release's running containers
@@ -110,7 +115,7 @@ func (c *Controller) verifyImage(ctx context.Context, state *docker.ContainerSta
 }
 
 func (c *Controller) recordRollout(ctx context.Context, desired *store.DesiredService, state, runningImageID string) {
-	if c.rollouts == nil || !c.replicaIndexes.holdsPrimary() {
+	if c.rollouts == nil || (!c.capturing && !c.replicaIndexes.holdsPrimary()) {
 		return
 	}
 	// Best effort: history annotation must never fail a reconcile.
@@ -140,7 +145,7 @@ func (c *Controller) recoverRestart(ctx context.Context, desired *store.DesiredS
 // attempt was recorded succeeded synchronously at trigger time, before
 // this outcome was knowable.
 func (c *Controller) recordRolloutFailure(ctx context.Context, desired *store.DesiredService, cause error) {
-	if c.rollouts == nil || !c.replicaIndexes.holdsPrimary() {
+	if c.rollouts == nil || (!c.capturing && !c.replicaIndexes.holdsPrimary()) {
 		return
 	}
 	if err := c.rollouts.RecordRolloutFailure(ctx, c.serviceName, desired.Image, cause.Error()); err != nil {

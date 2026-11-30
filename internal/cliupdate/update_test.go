@@ -430,3 +430,28 @@ func TestNoticeIsCachedAndThrottled(t *testing.T) {
 		t.Fatal("expected notice after window")
 	}
 }
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestHinterCheckKeepsServerVersionsRecordedDuringFetch(t *testing.T) {
+	f := newFakeServer(t, listing, nil)
+	dir := t.TempDir()
+	src := f.source()
+	src.Client = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		RecordServerVersion(dir, "https://deploy.example.com", "1.5.16")
+		return http.DefaultTransport.RoundTrip(r)
+	})}
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	h := Hinter{Source: src, Current: "v1.0.0", Dir: dir, IntervalDays: 7, Now: func() time.Time { return now }}
+	if got := h.Check(context.Background()); !strings.Contains(got, "v1.2.0") {
+		t.Fatalf("hint=%q", got)
+	}
+	if got := ServerVersionFor(dir, "https://deploy.example.com"); got != "1.5.16" {
+		t.Fatalf("server version lost by the update check, got %q", got)
+	}
+	if _, _, ok := h.Cached(); !ok {
+		t.Fatal("update check result was not stored")
+	}
+}

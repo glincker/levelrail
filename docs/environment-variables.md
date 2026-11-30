@@ -195,6 +195,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_DNS_RATE_LIMIT_BURST` | [`dns.rate_limit_burst`](/runtime-settings#networking) | `400` |
 | `LEVELRAIL_DNS_RATE_LIMIT_QPS` | [`dns.rate_limit_qps`](/runtime-settings#networking) | `200` |
 | `APP_DNS_VERIFY_PROVIDER_ON_SAVE` | [`dns.verify_provider_on_save`](/runtime-settings#networking) | `true` |
+| `APP_DOMAINCONNECT_DISCOVERY_TIMEOUT` | [`domainconnect.discovery_timeout`](/runtime-settings#networking) | `4s` |
+| `APP_DOMAINCONNECT_ENABLED` | [`domainconnect.enabled`](/runtime-settings#networking) | `false` |
+| `APP_DOMAINCONNECT_FLOW_TTL` | [`domainconnect.flow_ttl`](/runtime-settings#networking) | `15m` |
+| `APP_DOMAINCONNECT_MAX_RESPONSE_BYTES` | [`domainconnect.max_response_bytes`](/runtime-settings#networking) | `65536` |
+| `APP_DOMAINCONNECT_PROVIDER_ID` | [`domainconnect.provider_id`](/runtime-settings#networking) | empty |
+| `APP_DOMAINCONNECT_SETTINGS_CACHE_TTL` | [`domainconnect.settings_cache_ttl`](/runtime-settings#networking) | `1h` |
+| `APP_DOMAINCONNECT_SIGNER_URL` | [`domainconnect.signer_url`](/runtime-settings#networking) | empty |
+| `APP_DOMAINCONNECT_START_RATE_PER_HOUR` | [`domainconnect.start_rate_per_hour`](/runtime-settings#networking) | `20` |
 | `APP_AUTH_GATE_TIMEOUT` | [`domains.auth_gate_timeout`](/runtime-settings#networking) | `5s` |
 | `APP_DOMAINS_BATCH_MAX_ITEMS` | [`domains.batch_max_items`](/runtime-settings#networking) | `50` |
 | `APP_DOMAINS_CANONICAL` | [`domains.canonical`](/runtime-settings#networking) | `apex` |
@@ -255,6 +263,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PAGES_PROXY_MAX_BODY_MB` | [`pages.proxy_max_body_mb`](/runtime-settings#networking) | `10` |
 | `APP_PAGES_PROXY_RESPONSE_TIMEOUT` | [`pages.proxy_response_timeout`](/runtime-settings#networking) | `30s` |
 | `APP_OIDC_LISTEN_PORT` | [`pipelines.oidc_listen_port`](/runtime-settings#networking) | `9095` |
+| `APP_PREVIEWS_DOMAIN` | [`previews.domain`](/runtime-settings#networking) | empty |
+| `APP_PREVIEWS_DOMAIN_COLLISION_ATTEMPTS` | [`previews.domain_collision_attempts`](/runtime-settings#networking) | `9` |
+| `APP_PREVIEWS_DOMAIN_NAME_STYLE` | [`previews.domain_name_style`](/runtime-settings#networking) | `pr` |
+| `APP_PREVIEWS_DOMAIN_PRIVATE_IP` | [`previews.domain_private_ip`](/runtime-settings#networking) | `warn` |
+| `APP_PREVIEWS_DOMAIN_RESERVED_LABELS` | [`previews.domain_reserved_labels`](/runtime-settings#networking) | `www:api:mail:admin:dashboard:app:status` |
+| `APP_PREVIEWS_DOMAIN_WILDCARD_STATE_TTL` | [`previews.domain_wildcard_state_ttl`](/runtime-settings#networking) | `10m` |
 | `LEVELRAIL_PROXY_UNROUTED_TO_LEVELRAIL` | [`proxy.unrouted_to_levelrail`](/runtime-settings#networking) | `false` |
 | `APP_TRUST_LOOPBACK_FORWARDED` | [`security.trust_loopback_forwarded_headers`](/runtime-settings#networking) | `true` |
 | `APP_SETUP_ISSUING_MINUTES` | [`setup.https_issuing_window_minutes`](/runtime-settings#networking) | `15` |
@@ -497,6 +511,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
 | `APP_PLACEMENT_AFFINITY_MAX_TERMS` | [`placement.affinity_max_terms`](/runtime-settings#deploys) | `8` |
 | `APP_PLACEMENT_REPLICA_SPREAD` | [`placement.replica_spread`](/runtime-settings#deploys) | `false` |
+| `APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_MAX_AGE` | [`placement.replica_spread_cleanup_max_age`](/runtime-settings#deploys) | `168h0m0s` |
+| `APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_RETRY` | [`placement.replica_spread_cleanup_retry`](/runtime-settings#deploys) | `30s` |
 | `APP_PLACEMENT_SCORE_MODE` | [`placement.score_mode`](/runtime-settings#deploys) | `spread` |
 | `APP_PREVIEW_BROWSER_CPU_MILLIS` | [`preview.browser_cpu_millis`](/runtime-settings#deploys) | `1000` |
 | `APP_PREVIEW_MEMORY_MB` | [`preview.browser_memory_mb`](/runtime-settings#deploys) | `512` |

@@ -15,15 +15,26 @@ while [ $# -gt 0 ]; do
 	shift
 done
 [ -f pkg/levelrail-cli ] || exit 3
+[ -f pkg/root/usr/share/man/man1/lrail.1 ] || exit 4
+[ -f pkg/root/usr/share/zsh/site-functions/_lrail ] || exit 5
+[ -f LICENSE ] || exit 6
 printf '%s %s' "$VERSION" "$ARCH" > "$target"
 STUB
 chmod +x "$tmp/nfpm"
-printf 'a' > "$tmp/bin/levelrail-cli-linux-amd64"
+# The amd64 stub answers completion and docs like the real CLI does.
+cat > "$tmp/bin/levelrail-cli-linux-amd64" <<'CLI'
+#!/bin/sh
+case "$1" in
+completion) echo "# completion $2" ;;
+docs) while [ $# -gt 0 ]; do [ "$1" = "--out-dir" ] && printf '.TH X 1\n' > "$2/levelrail-cli-apps.1"; shift; done ;;
+esac
+CLI
+chmod +x "$tmp/bin/levelrail-cli-linux-amd64"
 printf 'b' > "$tmp/bin/levelrail-cli-linux-arm64"
 
 NFPM="$tmp/nfpm" "$root/scripts/release/build-cli-packages.sh" v1.4.0-beta.1 "$tmp/bin" "$tmp/out"
 
-for f in levelrail-cli-linux-amd64.deb levelrail-cli-linux-amd64.rpm levelrail-cli-linux-arm64.deb levelrail-cli-linux-arm64.rpm; do
+for f in levelrail-cli-linux-amd64.deb levelrail-cli-linux-amd64.rpm levelrail-cli-linux-amd64.apk levelrail-cli-linux-arm64.deb levelrail-cli-linux-arm64.rpm levelrail-cli-linux-arm64.apk; do
 	[ -f "$tmp/out/$f" ] || { echo "missing $f" >&2; exit 1; }
 	grep -q "^[0-9a-f]\{64\}  $f$" "$tmp/out/package-checksums.txt" || { echo "no checksum for $f" >&2; exit 1; }
 done

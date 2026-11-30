@@ -1,0 +1,17 @@
+Auth: sign in, see who you are, and give CI its own token.
+
+  {prog} auth login --device        sign in with a code approved in the dashboard
+  {prog} auth login --profile NAME  save a login for another server under its own name
+  {prog} whoami [--json]            profile, server, identity and whether the login works now
+  {prog} auth status                the server this profile is pinned to
+  {prog} auth rotate                replace the current token and update the saved profile
+  {prog} tokens create --name NAME --abilities LIST   mint a token, for CI or an agent
+  {prog} tokens list                list tokens (never shows a secret)
+
+Credentials are saved per profile in this CLI's credentials file. Login pins the
+server: a request to a URL that answers as a different server is refused until
+you run "auth login --reauth" or "auth trust-server". For CI pass a token with
+--token, LEVELRAIL_TOKEN or APP_API_TOKEN; with no terminal a missing login fails
+at once and names the command to run.
+
+Next: {prog} auth --help

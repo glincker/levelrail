@@ -21,6 +21,9 @@ type hintState struct {
 	AttemptedAt time.Time `json:"attempted_at"`
 	Latest      string    `json:"latest"`
 	NoticedAt   time.Time `json:"noticed_at"`
+	// ServerVersions and SkewShown share this file so the skew warning adds no second cache.
+	ServerVersions map[string]string    `json:"server_versions,omitempty"`
+	SkewShown      map[string]time.Time `json:"skew_shown,omitempty"`
 }
 
 // Hinter prints a one-line notice at most once per Interval days.
@@ -56,14 +59,12 @@ func (h Hinter) Check(ctx context.Context) string {
 		return ""
 	}
 	// Recorded before the fetch so a command that exits first still counts as an attempt.
-	st.AttemptedAt = t
-	writeState(path, st)
+	mergeState(path, func(s *hintState) { s.AttemptedAt = t })
 	latest, err := h.Source.Latest(ctx)
 	if err != nil || latest == "" {
 		return ""
 	}
-	st.CheckedAt, st.Latest = t, latest
-	writeState(path, st)
+	mergeState(path, func(s *hintState) { s.CheckedAt, s.Latest = t, latest })
 	if !Newer(h.Current, latest) {
 		return ""
 	}
@@ -82,6 +83,14 @@ func readState(path string) hintState {
 	return st
 }
 
+// mergeState re-reads the file and changes only the fields fn owns, so a slow update check
+// never writes back a stale copy that drops server versions recorded meanwhile.
+func mergeState(path string, fn func(*hintState)) {
+	st := readState(path)
+	fn(&st)
+	writeState(path, st)
+}
+
 func writeState(path string, st hintState) {
 	data, err := json.Marshal(st)
 	if err != nil {
@@ -90,11 +99,18 @@ func writeState(path string, st hintState) {
 	if os.MkdirAll(filepath.Dir(path), 0o700) != nil {
 		return
 	}
-	tmp := path + ".tmp"
-	if os.WriteFile(tmp, data, 0o600) != nil {
+	// A fresh temp name per write, so a planted file or link at a fixed path is never followed.
+	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp-*")
+	if err != nil {
 		return
 	}
-	if os.Rename(tmp, path) != nil {
+	tmp := f.Name()
+	if _, werr := f.Write(data); werr != nil {
+		_ = f.Close()
+		_ = os.Remove(tmp)
+		return
+	}
+	if f.Close() != nil || os.Rename(tmp, path) != nil {
 		_ = os.Remove(tmp)
 	}
 }
@@ -118,8 +134,7 @@ func (h Hinter) Notice(every time.Duration) string {
 	if !st.NoticedAt.IsZero() && t.Sub(st.NoticedAt) < every {
 		return ""
 	}
-	st.NoticedAt = t
-	writeState(path, st)
+	mergeState(path, func(s *hintState) { s.NoticedAt = t })
 	return fmt.Sprintf("A newer release is available: %s (you have %s).", st.Latest, h.Current)
 }
 

@@ -5,7 +5,7 @@ internal/autoscale 201
 internal/bindaddr 201
 internal/bindmount 203
 internal/build 39
-internal/buildevent 51
+internal/buildevent 52
 internal/build/buildkitd 51
 internal/build/cachebudget 52
 internal/build/driverpb 56
@@ -22,13 +22,13 @@ internal/dbprovision 46
 internal/defparse 29
 internal/deploy 27
 internal/deploysafety 49
-internal/deploytrace 48
+internal/deploytrace 49
 internal/diagnose 25
 internal/dnszones 26
 internal/docker 211
 # dockerguard 78: internal/catalog now imports it for the grant tier lists (template capability grants).
 internal/dockerguard 78
-internal/edgefw 21
+internal/edgefw 22
 internal/email 35
 internal/envredact 75
 # envsensitive: stdlib-only classifier that dockerguard imports, so it inherits dockerguard's dependents.
@@ -56,7 +56,7 @@ internal/quota 190
 internal/reconcile 191
 internal/reconcile/database 45
 internal/rolloutpolicy 201
-internal/runtimesettings 70
+internal/runtimesettings 71
 internal/runtimesettings/registrymirror 83
 internal/secretmask 195
 internal/secrets 32
@@ -84,3 +84,4 @@ kit/untrusted 41
 kit/upgrade 27
 registry 24
 internal/updatewindow 80
+internal/pipeline 22

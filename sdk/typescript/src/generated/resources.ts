@@ -1555,6 +1555,12 @@ export function createResources(op: Bind) {
       deleteStandaloneDomain: op("handleDeleteStandaloneDomain"),
       /** One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Requires `read`. GET /api/v1/domains/{domain}/activity */
       domainActivity: op("handleDomainActivity"),
+      /** Domain Connect Return Requires `root`. GET /api/v1/domains/dns/connect/return */
+      domainConnectReturn: op("handleDomainConnectReturn"),
+      /** Domain Connect Start Requires `root`. POST /api/v1/domains/{domain}/dns/connect/start */
+      domainConnectStart: op("handleDomainConnectStart"),
+      /** Domain Connect Status Requires `root`. GET /api/v1/domains/{domain}/dns/connect/status */
+      domainConnectStatus: op("handleDomainConnectStatus"),
       /** Test before you switch: the move-a-domain checklist, and the DNS-01 certificate request that runs before DN... Requires `read`. GET /api/v1/domains/{domain}/cutover */
       domainCutover: op("handleDomainCutover"),
       /** Read-only verifier for a domain that already moved: DNS, proxy, redirect, certificate, HSTS, response, www/... Requires `read`. GET /api/v1/domains/{domain}/verify */

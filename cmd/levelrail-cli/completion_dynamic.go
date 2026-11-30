@@ -157,6 +157,7 @@ func cachedNames(prog, kind string, lookupEnv func(string) (string, bool)) []str
 		}
 	}
 	names := fetchNames(prog, profile, kind, lookupEnv)
+	recordSuggestNames(prog, profile, kind, names, time.Now())
 	if names != nil && path != "" {
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err == nil {
 			_ = os.WriteFile(path, []byte(strings.Join(names, "\n")), 0o600)

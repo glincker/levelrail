@@ -203,7 +203,15 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 	policy.ImageTagTemplate = req.Image
 	// The branch is caller-supplied and unverified, so it never selects branch env overrides or the host.
 	vars := previewEnvVars{PRNumber: req.PRNumber, Policy: policy}
-	wantDomain := rt.previewDomainForBranch(ctx, appName, req.PRNumber, "")
+	wantDomain, hostErr := rt.previewDomainForBranch(ctx, appName, req.PRNumber, "")
+	if hostErr != nil {
+		preview.Status, preview.StatusReason = store.PreviewStatusFailed, "no preview host could be assigned"
+		preview.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
+		if updErr := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, *preview); updErr != nil {
+			rt.logger.Error("api: create preview from image: mark failed failed", slog.String("error", updErr.Error()), slog.String("preview_id", preview.ID))
+		}
+		return nil, http.StatusInternalServerError, "deploy failed"
+	}
 
 	usedDomain, domainConflict, err := rt.deployPreviewSingle(ctx, appName, previewName, gs, "", req.SHA, wantDomain, vars)
 	if err != nil {

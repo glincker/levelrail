@@ -30,7 +30,9 @@ to narrow what the control plane shows, overriding APP_TEAM, APP_PROJECT and the
 Subcommands: rm, set
 
 ```
-levelrail-cli: unknown orgs avatar subcommand "--help"
+error: unknown orgs avatar subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli orgs avatar --help
 
 Usage:
   levelrail-cli orgs show <org> [--json]                   profile, counts, failing apps and recent activity

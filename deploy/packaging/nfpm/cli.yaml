@@ -12,3 +12,26 @@ contents:
     dst: /usr/bin/levelrail-cli
     file_info:
       mode: 0755
+  - src: levelrail-cli
+    dst: /usr/bin/lrail
+    type: symlink
+  - src: pkg/root/usr/share/man/man1/*.1
+    dst: /usr/share/man/man1/
+    file_info:
+      mode: 0644
+  - src: pkg/root/usr/share/bash-completion/completions/levelrail-cli
+    dst: /usr/share/bash-completion/completions/levelrail-cli
+  - src: pkg/root/usr/share/bash-completion/completions/lrail
+    dst: /usr/share/bash-completion/completions/lrail
+  - src: pkg/root/usr/share/zsh/site-functions/_levelrail-cli
+    dst: /usr/share/zsh/site-functions/_levelrail-cli
+  - src: pkg/root/usr/share/zsh/site-functions/_lrail
+    dst: /usr/share/zsh/site-functions/_lrail
+  - src: pkg/root/usr/share/fish/vendor_completions.d/levelrail-cli.fish
+    dst: /usr/share/fish/vendor_completions.d/levelrail-cli.fish
+  - src: pkg/root/usr/share/fish/vendor_completions.d/lrail.fish
+    dst: /usr/share/fish/vendor_completions.d/lrail.fish
+  - src: LICENSE
+    dst: /usr/share/doc/levelrail-cli/copyright
+    file_info:
+      mode: 0644

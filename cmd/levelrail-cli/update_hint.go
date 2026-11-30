@@ -13,7 +13,8 @@ import (
 )
 
 // hintSkipVerbs never carry the hint: they are about versions already, or are scripted by tools.
-var hintSkipVerbs = map[string]bool{"help": true, "completion": true, "version": true, "update": true, "self-update": true, "-h": true, "--help": true}
+// setup is here so first run talks to no host but the server the user typed.
+var hintSkipVerbs = map[string]bool{"help": true, "completion": true, "version": true, "update": true, "self-update": true, "setup": true, "-h": true, "--help": true}
 
 func wantsJSONOutput(args []string) bool {
 	for i, a := range args {
@@ -35,7 +36,7 @@ func startUpdateHint(prog string, args []string, stderr io.Writer, lookupEnv fun
 	if len(args) == 0 || hintSkipVerbs[args[0]] || wantsJSONOutput(args) {
 		return noop
 	}
-	if forceCI || ciEnv(lookupEnv) {
+	if forceCI || ciEnv(lookupEnv) || hasNonInteractiveFlag(args) {
 		return noop
 	}
 	if v, ok := lookupEnv(envNoUpdateCheck); ok && truthy(v) {

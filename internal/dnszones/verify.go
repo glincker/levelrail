@@ -117,6 +117,14 @@ func classifyAccessError(err error) string {
 	return AccessError
 }
 
+// ClassifyAccessError maps a provider error to one of the Access* outcomes.
+func ClassifyAccessError(err error) string {
+	if errors.Is(err, ErrTokenNotActive) {
+		return AccessInvalid
+	}
+	return classifyAccessError(err)
+}
+
 func statusAccess(status int, invalid bool) string {
 	switch {
 	case invalid || status == 401:

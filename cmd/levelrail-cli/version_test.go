@@ -121,7 +121,7 @@ func TestRun_VersionOffline(t *testing.T) {
 			name:    "server flag fails cleanly when unreachable",
 			args:    []string{"version", "--server", "--api-url", unreachable},
 			wantOK:  false,
-			wantErr: "could not reach the server at " + unreachable,
+			wantErr: "could not reach " + unreachable,
 		},
 	}
 	for _, tt := range tests {
@@ -164,5 +164,22 @@ func TestDisplayCLIVersion(t *testing.T) {
 		if got := displayCLIVersion(tc.in); got != tc.want {
 			t.Errorf("displayCLIVersion(%+v) = %q, want %q", tc.in, got, tc.want)
 		}
+	}
+}
+
+func TestRun_Version_HostileServerVersionNeverPrinted(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"current_version":"v1.2.3\u001b]0;owned\u0007","update_available":false}`))
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"version", "--server", "--api-url", srv.URL})
+	if strings.Contains(stdout, "\x1b") || strings.Contains(stdout, "owned") {
+		t.Errorf("a hostile server version reached the terminal: %q", stdout)
+	}
+	jsonOut, _ := runCLIExpectOK(t, []string{"version", "--server", "--api-url", srv.URL, "--json"})
+	if strings.Contains(jsonOut, "owned") || strings.Contains(jsonOut, `\u001b`) {
+		t.Errorf("a hostile server version reached the JSON output: %q", jsonOut)
 	}
 }

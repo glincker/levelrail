@@ -1,0 +1,22 @@
+{
+  "providerId": "levelrail.com",
+  "providerName": "Levelrail",
+  "logoUrl": "https://levelrail.com/logo.svg",
+  "syncPubKeyDomain": "dc.levelrail.com",
+  "syncRedirectDomain": "levelrail.com",
+  "multiInstance": false,
+  "serviceId": "app-domain",
+  "serviceName": "Point a domain at your Levelrail server",
+  "version": 1,
+  "description": "Adds an A record so the chosen host points at your Levelrail server.",
+  "variableDescription": "ip is the IPv4 address of your server",
+  "hostRequired": false,
+  "records": [
+    {
+      "type": "A",
+      "host": "@",
+      "pointsTo": "%ip%",
+      "ttl": 300
+    }
+  ]
+}

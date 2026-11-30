@@ -220,6 +220,7 @@ export const NAMESPACES = [
   'dockerHubConnection',
   'restorePreview',
   'dbOverview',
+  'previewDomain',
 ] as const
 
 void i18n

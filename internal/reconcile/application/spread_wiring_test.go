@@ -55,7 +55,7 @@ func TestSpreadNodeLossReplansAndRetriesCleanup(t *testing.T) {
 				rt = newFakeRuntime(0)
 				h.rts[node] = rt
 			}
-			opts := []Option{WithDeployRecorder(rec)}
+			opts := []Option{WithSpreadCapture(rec)}
 			if indexes != nil {
 				opts = append(opts, WithReplicaIndexes(indexes))
 			}
