@@ -1,6 +1,6 @@
 # ADR 092: A friendlier CLI engine with a short command, doctor, TUI and Homebrew
 
-Status: Proposed. Research and plan only, no product code. Builds on the existing CLI (`cmd/levelrail-cli`), ADR 090 and ADR 091 are unrelated. Needs owner decisions (see the last section) and a separate packaging work package.
+Status: Accepted. Slices 1 to 6 shipped on release/v1.6.0 (styling and logo, `lrail`, error format, version skew, client doctor, installer and Homebrew `lrail`). Slices 7 to 13 (suggest and setup, TUI contexts, node doctor, update rollback, remaining packaging, core formula) are still open.
 
 ## Context
 

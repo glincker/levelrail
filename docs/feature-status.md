@@ -146,6 +146,8 @@ Because tier 4 is empty for almost every row, the "real infra" column below read
 | SSH deploy key CLI | beta | Unit tests (`cmd/levelrail-cli/apps_git_source_ssh_key_test.go`, `internal/api/git_ssh_key_test.go`). `apps git-source ssh-key show`, `generate`, `rotate` and `delete`, and `apps create` accepts ssh:// repositories. |
 | Monitor pause and resume | beta | Unit tests (monitor PATCH audit row in `internal/api/monitors_test.go`, CLI command tree entries). Pause and resume from the CLI and dashboard. |
 | Deferred boot stages | beta, off by default | Unit tests (`cmd/levelrail/boot_deferred_test.go`). Runtime setting `boot.deferred_stages`, default `false`, read at start. When on, the heartbeat, dynamic DNS, monitors and disk history start after the HTTP listener is up, and `GET /readyz` lists the stages still pending. See [runtime settings](/runtime-settings). |
+| Wildcard preview domains | experimental | Unit and API tests for the `previews.domain*` settings, host assignment, the setup, status and check endpoints, the wildcard certificate subject, the CLI (`levelrail-cli domains preview-domain`) and the dashboard card, all against fake DNS providers and a fake ACME issuer. Not yet proven with a real wildcard certificate and a real DNS provider. Off while `previews.domain` is empty. See [preview domains](/preview-domains). |
+| Domain Connect one-click DNS | experimental, off by default | Core library only (`internal/domainconnect`): discovery, state signing and apply URL building, with unit tests. No API route, CLI command or dashboard flow is wired yet, and no real DNS provider has run it. Gated by the `domainconnect.*` runtime settings. |
 
 ## Stable criteria per row
 

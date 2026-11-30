@@ -1,6 +1,6 @@
 # ADR 091: Domain Connect one-click DNS setup
 
-Status: Proposed. Builds on ADR 090 (wildcard preview domains). Replaces the unverified "Cloudflare one-click path" section of ADR 090 with a real mechanism. Needs owner actions outside the repo (see Outward actions) before it can work end to end.
+Status: Proposed (core library landed, flow not wired). Builds on ADR 090 (wildcard preview domains). Replaces the unverified "Cloudflare one-click path" section of ADR 090 with a real mechanism. Needs owner actions outside the repo (see Outward actions) before it can work end to end.
 
 ## Context
 

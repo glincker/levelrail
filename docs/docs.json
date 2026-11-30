@@ -216,6 +216,7 @@
               "deployments-page",
               "images",
               "deploy-previews",
+              "preview-domains",
               "frameworks",
               "nextjs",
               "nextjs-image-cache",

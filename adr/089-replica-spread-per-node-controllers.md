@@ -1,6 +1,6 @@
 # ADR 089: Replica spread through per-node controllers
 
-Status: Proposed. Amends ADR 071 with the shape that was built and the gaps left before the setting can leave experimental.
+Status: Accepted. The four gaps shipped on release/v1.6.0 (store backed cleanup set, spread before home transport, one rollout record, capability filter). `placement.replica_spread` stays experimental and default off until a real multi-node run.
 
 ## Context
 

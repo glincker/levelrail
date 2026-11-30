@@ -1,6 +1,6 @@
 # ADR 090: Wildcard preview domains with automatic names
 
-Status: Proposed. Builds on the preview environments and apps base domain work that already shipped. Option A (a Levelrail-run zone) needs an owner decision and is not part of the first build.
+Status: Accepted. Backend, CLI and dashboard card shipped on release/v1.6.0 and stay experimental until a real wildcard certificate and DNS provider run. Option A (a Levelrail-run zone) is still an open owner decision and is not built.
 
 ## Context
 
