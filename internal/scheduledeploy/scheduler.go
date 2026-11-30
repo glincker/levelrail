@@ -185,7 +185,7 @@ func (s *Scheduler) fire(ctx context.Context, sch store.AppSchedule, due, now ti
 			s.log().Warn("scheduledeploy: scheduler: check freeze failed, deploying anyway",
 				slog.String("app", sch.ServiceName), slog.String("error", ferr.Error()))
 		} else if status.Frozen {
-			reason := fmt.Sprintf("skipped: deploy freeze active until %s", status.Until.UTC().Format(time.RFC3339))
+			reason := "skipped: deploy freeze active " + status.ActiveText()
 			if status.Reason != "" {
 				reason += " (" + status.Reason + ")"
 			}

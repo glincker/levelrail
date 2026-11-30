@@ -107,7 +107,7 @@ func (o *OneShotRunner) runOne(ctx context.Context, d store.ScheduledDeploy, now
 			return o.finish(ctx, d, store.ScheduledDeployFailed, "could not check deploy freeze: "+ferr.Error(), "", now)
 		}
 		if status.Frozen {
-			reason := fmt.Sprintf("skipped: deploy freeze active until %s", status.Until.UTC().Format(time.RFC3339))
+			reason := "skipped: deploy freeze active " + status.ActiveText()
 			if status.Reason != "" {
 				reason += " (" + status.Reason + ")"
 			}

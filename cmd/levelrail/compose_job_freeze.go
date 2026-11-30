@@ -31,7 +31,7 @@ func composeJobFreezeReason(ctx context.Context, db composeJobStore, logger *slo
 			return "skipped: freeze check failed"
 		}
 		if status.Frozen {
-			return "skipped: deploy freeze active until " + status.Until.UTC().Format(time.RFC3339) + " (" + status.Reason + ")"
+			return "skipped: deploy freeze active " + status.ActiveText() + " (" + status.Reason + ")"
 		}
 	}
 	return ""

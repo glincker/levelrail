@@ -48,6 +48,8 @@ func appImageDigest(svc store.DesiredService) string {
 type freezeOverride struct {
 	Override bool   `json:"override_freeze,omitempty"`
 	Reason   string `json:"override_reason,omitempty"`
+	// rollback lets an operator rollback pass the emergency lock; set by the server, never read from the body.
+	rollback bool
 }
 
 // freezeGate answers a manual deploy during a freeze: 423 without an
@@ -68,6 +70,13 @@ func (rt *Router) freezeGate(w http.ResponseWriter, r *http.Request, name string
 	}
 	if !status.Frozen {
 		return "", true
+	}
+	if status.Locked && o.rollback {
+		return "", true
+	}
+	if status.Locked {
+		writeCodedError(w, http.StatusLocked, errCodeEmergencyLocked, (&deploy.FrozenError{Status: status}).Error()+"; a root user lifts it with the emergency unlock")
+		return "", false
 	}
 	if !o.Override {
 		writeError(w, http.StatusLocked, (&deploy.FrozenError{Status: status}).Error()+"; to deploy anyway pass override_freeze and override_reason (CLI: --override-freeze --override-reason)")

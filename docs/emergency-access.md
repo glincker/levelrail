@@ -57,6 +57,25 @@ While you can still sign in, create a token in **Settings, CLI Access** named `b
 | Session policy blocks your address | `levelrail access-policy-reset --yes` removes every session policy |
 | CLI already logged in | `levelrail-cli auth login --device`, approved from any signed-in session |
 
+## Emergency lock
+
+On a suspected compromise a root user can lock the instance with `POST /api/v1/security/emergency-lock`. The body carries `confirm: "LOCK"`, a `reason` and a fresh `step_up` proof (the dashboard's step-up grant or the owner's password). One action then:
+
+- freezes every deploy, including overrides, until unlocked. The freeze is stored in the database and survives a restart;
+- ends every other session and revokes every token that belongs to a user. The acting session (or the acting token) stays, and so do the control plane's own platform tokens;
+- writes one audit row (`emergency.lock`) with the reason and the counts, never a secret.
+
+Nothing is deleted. Rollbacks, the reconciler (health restarts, crash recovery) and backups keep running; scheduled restarts, scheduled deploys and git or webhook deploys are held or skipped. Held deploys run after the unlock.
+
+Unlock with `POST /api/v1/security/emergency-unlock` (root, `confirm: "UNLOCK"`, a `reason`, audited as `emergency.unlock`). Check the state with `GET /api/v1/security/emergency-lock`. Unlocking lifts the deploy freeze only: revoked sessions and tokens stay revoked, so sign in again or mint new tokens.
+
+If you locked yourself out of every root credential, lift the lock from the host. It works with the control plane stopped and writes an audit row:
+
+```bash
+sudo APP_DATA_DIR=/var/lib/levelrail-data /usr/local/bin/levelrail emergency-unlock --yes
+sudo APP_DATA_DIR=/var/lib/levelrail-data /usr/local/bin/levelrail emergency-token --ttl 1h
+```
+
 ## Locked out by a session policy
 
 An IP allowlist or a required second factor in a [session policy](session-policy.md) can lock everyone out, including holders of an emergency token. Remove every session policy from the host, then sign in again:
