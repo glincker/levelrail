@@ -186,8 +186,7 @@ func NewProfileGuard(upstream string, spec ProfileSpec, policy Policy, tun Tunab
 	}
 	transport := &http.Transport{
 		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			var d net.Dialer
-			return d.DialContext(ctx, "unix", upstream)
+			return dialUpstream(ctx, upstream)
 		},
 		DisableCompression: true,
 	}

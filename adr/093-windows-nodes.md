@@ -1,6 +1,6 @@
 # ADR 093: Windows hosts as nodes, Linux containers through Docker Desktop or WSL2
 
-Status: Proposed. Slices 1 to 3 (readiness) are owner approved on 2026-11-30. Slices 4 to 8 need this ADR accepted.
+Status: Accepted (owner, 2026-11-30): the native Windows agent, not the WSL2 distro. Slices 1 to 3 (readiness) shipped on release/v1.6.0; slice 4 (docker guard over npipe) is in progress; slices 5 to 10 are open.
 
 ## Context
 
@@ -34,7 +34,7 @@ Small changes that keep the Windows build honest and make the agent report corre
 
 ### Phase 2: a supported Windows node (needs this ADR accepted)
 
-4. **Docker guard over npipe.** An npipe upstream for `internal/dockerguard`, so the guard runs on Windows; until then a Windows node is labelled unsupported.
+4. **Docker guard over npipe.** Upstream: the guard dials Docker Desktop's named pipe (done, `internal/dockerguard/upstream_windows.go`). Listen side, still open: `privateDir` checks for 0700, which Windows never reports, and `os.Chmod` sets no ACL, so the guard socket's folder needs an explicit owner-only DACL before the guard can start. Until both halves work, a Windows node with `APP_DOCKER_GUARD` unset runs unguarded (boot only warns), and the node is labelled unsupported.
 5. **Service and identity.** `levelrail-agent service install|uninstall|start|stop` using `golang.org/x/sys/windows/svc` and `svc/mgr`, with recovery actions. A service's working directory is System32, so the identity path (relative today, `main.go`) moves to `%ProgramData%\Levelrail\agent\`. `Chmod(0o600)` protects nothing on Windows: the identity file and the mesh key get an explicit DACL (SYSTEM and Administrators) at create time. Verify that the directory fsync after the identity rename does not fail with access denied, which would spend the join token. LocalSystem is needed to create the wintun adapter and open the Docker pipe; it is acceptable only with the guard running (item 4).
 6. **Self-update.** Windows cannot rename over a running `.exe`, so today the swap fails and the update never lands (`internal/agentupdate`). On Windows the running exe is renamed aside first, the new one moved in, and the old one removed on the next start.
 7. **Mesh.** A Windows privilege check (elevated token instead of euid) and a link configurator for the wintun adapter: address, MTU, up and routes. x/sys/windows has no wrappers for the unicast address and route calls, so this needs `golang.zx2c4.com/wireguard/windows/tunnel/winipcfg` (a new go.mod entry, owner approval) or hand-written IP Helper syscalls. `wintun.dll` is not embedded and ships next to the exe. The adapter gets a stable GUID so Windows does not file it as a Public network, and the installer adds Defender Firewall rules for the WireGuard UDP port and mesh traffic. Container IPs live inside the Docker Desktop VM, so the mesh reaches only published ports on a Windows node. Firewall enforcement (ADR 086) stays Linux only.
@@ -51,7 +51,7 @@ Small changes that keep the Windows build honest and make the agent report corre
 
 ## Alternatives
 
-1. **ADR 070's dedicated WSL2 distro running the Linux agent, kept alive by a small Windows service.** The strongest alternative: it keeps the docker guard, cgroups and network enforcement, because the agent stays a Linux binary. It loses on boot persistence (the distro must start before the agent and survive WSL shutdowns), needs a distro lifecycle (create, update, remove), and still needs a Windows service. Open question for the owner: phase 2 native agent, or this distro. Decide before slice 4.
+1. **ADR 070's dedicated WSL2 distro running the Linux agent, kept alive by a small Windows service.** The strongest alternative: it keeps the docker guard, cgroups and network enforcement, because the agent stays a Linux binary. It loses on boot persistence (the distro must start before the agent and survive WSL shutdowns), needs a distro lifecycle (create, update, remove), and still needs a Windows service. Not chosen (owner, 2026-11-30): it stays the documented fallback for anyone who needs network enforcement on a Windows host.
 2. **Document "run the agent inside WSL2" and nothing else.** Cheapest, but it loses at every reboot and gives no host identity. Kept as the documented fallback.
 3. **Native Windows containers.** Different images, networking and isolation model; large effort for a small audience. Rejected.
 
