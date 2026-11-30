@@ -5,7 +5,7 @@
 > Этот перевод выполнен с помощью ИИ и может содержать ошибки. Исправления приветствуются: см. [docs/i18n/README.md](README.md).
 <p><strong>Git push в продакшен на ваших серверах.</strong><br>
 Самохостируемая платформа деплоя в одном Go-бинарнике. Плоскость управления в простое занимает около 200 МБ ОЗУ (<a href="../../docs/performance.md">замеры</a>), а 570+ приложений в один клик, откаты, превью, HTTPS и базы данных уже встроены.</p>
-<p><code>brew install glincker/tap/levelrail-cli</code> &middot; <a href="#установка"><b>Установка</b></a> &middot; <a href="https://demo.levelrail.com"><b>Живая демо</b></a></p>
+<p><code>brew install levelrail</code> &middot; <a href="#установка"><b>Установка</b></a> &middot; <a href="https://demo.levelrail.com"><b>Живая демо</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="Звезды на GitHub"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/glincker/levelrail" alt="Лицензия: Apache 2.0"></a>
@@ -35,7 +35,7 @@ v1.x. Один сервер готов к продакшену, нескольк
 
 Выберите один вариант. Основной источник: ресурсы релиза на GitHub, где с каждым [релизом](https://github.com/glincker/levelrail/releases/latest) идут все бинарники, `install.sh`, `install-cli.sh` и `checksums.txt`.
 
-- **Homebrew (CLI):** `brew install glincker/tap/levelrail-cli`
+- **Homebrew (CLI):** `brew install levelrail`
 - **Docker (сервер):** `docker pull ghcr.io/glincker/levelrail:latest` (полную команду запуска с томами и портами см. в разделе [Установка](../../docs/installing.md))
 - **Загрузка релиза с GitHub:** возьмите `install.sh` из [последнего релиза](https://github.com/glincker/levelrail/releases/latest) и запустите от root на Linux-сервере (amd64 или arm64, systemd). Установщик добавляет Docker.
 
@@ -72,7 +72,7 @@ sudo sh install.sh
 levelrail-cli import https://github.com/your-org/your-app --deploy
 ```
 
-Если что-то пошло не так, запустите `levelrail-cli doctor` и загляните в [Установка](../../docs/installing.md#troubleshooting). Дальше: [Первые 15 минут](../../docs/first-15-minutes.md). Только CLI: `brew install glincker/tap/levelrail-cli` или `npx levelrail-cli --help`.
+Если что-то пошло не так, запустите `levelrail-cli doctor` и загляните в [Установка](../../docs/installing.md#troubleshooting). Дальше: [Первые 15 минут](../../docs/first-15-minutes.md). Только CLI: `brew install levelrail` или `npx levelrail-cli --help`.
 
 Хотите сначала посмотреть? [Откройте живую демо](https://demo.levelrail.com), размещённую демо-версию панели только для чтения с вымышленными данными ([как она работает](../../docs/run-a-read-only-demo.md)).
 
@@ -81,7 +81,7 @@ levelrail-cli import https://github.com/your-org/your-app --deploy
 | Поверхность | Старт | Документация |
 | --- | --- | --- |
 | Веб-панель | Откройте ссылку настройки, которую выводит установщик | [Первые 15 минут](../../docs/first-15-minutes.md) |
-| CLI | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/default.svg" alt="Apple" title="Apple" width="20" height="20"> `brew install glincker/tap/levelrail-cli`, `npx levelrail-cli --help` или `npm install --global levelrail-cli` | [Установка](../../docs/installing.md) |
+| CLI | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/default.svg" alt="Apple" title="Apple" width="20" height="20"> `brew install levelrail`, `npx levelrail-cli --help` или `npm install --global levelrail-cli` | [Установка](../../docs/installing.md) |
 | HTTP API | Bearer-токен, `/api/v1` | [Справочник API](../../docs/api-reference.md) |
 | Terraform и OpenTofu | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> `source = "glincker/levelrail"` | [Провайдер Terraform](../../docs/terraform-provider.md) |
 | MCP и кодинг-агенты | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/default.svg" alt="MCP" title="MCP" width="20" height="20"> 259 инструментов | [MCP](../../docs/mcp.md) |
