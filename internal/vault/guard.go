@@ -15,6 +15,7 @@ import (
 var (
 	ErrBlockedAddress  = errors.New("vault address is link-local, metadata or private; for a Vault on a private or loopback address turn on the vault.allow_private_address setting")
 	ErrRedirectBlocked = errors.New("vault redirected to another host or scheme")
+	ErrInsecureAddress = errors.New("vault address must use https; plain http is only allowed to a loopback address")
 )
 
 // maxRedirects bounds same-host redirects; Vault itself only redirects standbys.
@@ -26,12 +27,33 @@ func blockedIP(ip net.IP, allowPrivate bool) bool {
 	if alwaysBlockedRule(ip) != "" {
 		return true
 	}
-	return !allowPrivate && (ip.IsPrivate() || ip.IsLoopback())
+	return !allowPrivate && (ip.IsPrivate() || ip.IsLoopback() || sharedSpace.Contains(ip))
+}
+
+// BlockedIP is the dial-time rule shared with the other secret backends.
+func BlockedIP(ip net.IP, allowPrivate bool) bool { return blockedIP(ip, allowPrivate) }
+
+// sharedSpace is 100.64.0.0/10, which IsPrivate misses; it stays reachable with private allowed
+// because overlay networks hand out these addresses to self-hosted servers.
+var sharedSpace = &net.IPNet{IP: net.IPv4(100, 64, 0, 0).To4(), Mask: net.CIDRMask(10, 32)}
+
+// metadataIPs are metadata endpoints outside the link-local ranges.
+var metadataIPs = []net.IP{net.ParseIP("100.100.100.200"), net.ParseIP("fd00:ec2::254")}
+
+func isMetadataIP(ip net.IP) bool {
+	for _, m := range metadataIPs {
+		if m.Equal(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 // alwaysBlockedRule names the never-allowed range ip falls in, "" when none.
 func alwaysBlockedRule(ip net.IP) string {
 	switch {
+	case isMetadataIP(ip):
+		return "cloud metadata address"
 	case ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast():
 		return "link-local (cloud metadata) range"
 	case ip.IsUnspecified():
@@ -62,12 +84,39 @@ func AddressRule(host string) string {
 	return ""
 }
 
+// SchemeAllowed reports whether u may carry a secret: https always, plain http only to loopback.
+func SchemeAllowed(u *url.URL) bool {
+	if u.Scheme == "https" {
+		return true
+	}
+	if u.Scheme != "http" {
+		return false
+	}
+	h := u.Hostname()
+	ip := net.ParseIP(h)
+	return h == "localhost" || (ip != nil && ip.IsLoopback())
+}
+
+// SameOriginRedirect refuses a redirect that leaves base's host or scheme, so custom
+// token headers and a replayed body never reach another server.
+func SameOriginRedirect(base *url.URL) func(*http.Request, []*http.Request) error {
+	return func(req *http.Request, via []*http.Request) error {
+		if req.URL.Host != base.Host || req.URL.Scheme != base.Scheme || len(via) > maxRedirects {
+			return ErrRedirectBlocked
+		}
+		return nil
+	}
+}
+
 // guardedClient checks the resolved IP at dial time, so DNS rebinding cannot
 // bypass it, and refuses any redirect to another host or scheme.
 func guardedClient(address string, allowPrivate bool, timeout time.Duration) (*http.Client, error) {
 	base, err := url.Parse(address)
 	if err != nil || base.Host == "" || (base.Scheme != "http" && base.Scheme != "https") {
 		return nil, fmt.Errorf("vault: invalid address")
+	}
+	if !SchemeAllowed(base) {
+		return nil, ErrInsecureAddress
 	}
 	dialer := &net.Dialer{Timeout: timeout, Control: func(_, addr string, _ syscall.RawConn) error {
 		host, _, err := net.SplitHostPort(addr)
@@ -81,10 +130,5 @@ func guardedClient(address string, allowPrivate bool, timeout time.Duration) (*h
 	}}
 	// Proxy stays off so the dial check sees the real Vault address.
 	transport := &http.Transport{Proxy: nil, DialContext: dialer.DialContext, TLSHandshakeTimeout: timeout, ResponseHeaderTimeout: timeout}
-	return &http.Client{Transport: transport, Timeout: timeout, CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if req.URL.Host != base.Host || req.URL.Scheme != base.Scheme || len(via) > maxRedirects {
-			return ErrRedirectBlocked
-		}
-		return nil
-	}}, nil
+	return &http.Client{Transport: transport, Timeout: timeout, CheckRedirect: SameOriginRedirect(base)}, nil
 }

@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretmask"
+	"github.com/glincker/levelrail/internal/vault"
 )
 
 // Provider types and their reference schemes.
@@ -86,6 +87,9 @@ func (c Config) Validate() error {
 		u, err := url.Parse(c.BaseURL)
 		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil {
 			return fmt.Errorf("base_url must be an http or https URL with a host and no credentials")
+		}
+		if !vault.SchemeAllowed(u) {
+			return fmt.Errorf("base_url must use https; plain http is only allowed to a loopback address")
 		}
 	}
 	return nil
@@ -215,15 +219,16 @@ func (r *Resolver) endpoint(cfg Config) (*url.URL, bool, error) {
 	if err != nil || u.Host == "" {
 		return nil, false, fmt.Errorf("%s: invalid base URL", cfg.Type)
 	}
+	// Configs saved before the https rule are refused here too, before the token is sent.
+	if !vault.SchemeAllowed(u) {
+		return nil, false, fmt.Errorf("%s: base URL must use https; plain http is only allowed to a loopback address", cfg.Type)
+	}
 	return u, selfHosted, nil
 }
 
 // blockedIP rejects metadata and link-local always, private and loopback unless self-hosted.
 func blockedIP(ip net.IP, selfHosted bool) bool {
-	if ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() || ip.IsMulticast() {
-		return true
-	}
-	return !selfHosted && (ip.IsPrivate() || ip.IsLoopback())
+	return vault.BlockedIP(ip, selfHosted)
 }
 
 func httpClient(base *url.URL, selfHosted bool, timeout time.Duration) *http.Client {
@@ -240,7 +245,7 @@ func httpClient(base *url.URL, selfHosted bool, timeout time.Duration) *http.Cli
 	// Proxy is off so the dial check sees the real provider address.
 	transport := &http.Transport{Proxy: nil, DialContext: dialer.DialContext, TLSHandshakeTimeout: timeout, ResponseHeaderTimeout: timeout}
 	return &http.Client{Transport: transport, Timeout: timeout, CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if req.URL.Host != base.Host || req.URL.Scheme != base.Scheme || len(via) > 3 {
+		if vault.SameOriginRedirect(base)(req, via) != nil {
 			return ErrRedirectBlocked
 		}
 		return nil
