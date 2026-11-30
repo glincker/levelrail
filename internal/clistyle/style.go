@@ -18,7 +18,7 @@ const (
 
 type rgb struct{ r, g, b uint8 }
 
-// color holds one role in every depth; sgr16 is the full SGR parameter.
+// color holds one logo ramp step in every depth; sgr16 is the full SGR parameter.
 type color struct {
 	tc    rgb
 	c256  int
@@ -30,26 +30,28 @@ const (
 	dim   = "\x1b[2m"
 )
 
-var (
-	colOK     = color{rgb{0x16, 0xa3, 0x4a}, 34, 32}
-	colWarn   = color{rgb{0xfb, 0xbf, 0x24}, 214, 33}
-	colFail   = color{rgb{0xdc, 0x26, 0x26}, 160, 31}
-	colHint   = color{rgb{0x8b, 0x94, 0x9e}, 244, 90}
-	colAccent = color{rgb{0xfb, 0xbf, 0x24}, 214, 33}
-	// Brand differs by background, see roleColor.
-	brandDark  = color{rgb{0x2f, 0xb3, 0xdc}, 38, 36}
-	brandLight = color{rgb{0x10, 0x72, 0x92}, 31, 36}
-)
-
 // Styler paints text for one stream. The zero value paints nothing.
 type Styler struct {
 	mode  Mode
 	light bool
+	theme *Theme // nil means the default theme
 }
 
 // New returns a Styler. light picks the light background brand shade, the
 // default (dark) is used when the background is unknown.
 func New(mode Mode, light bool) Styler { return Styler{mode: mode, light: light} }
+
+// WithTheme returns a copy that paints with t. It never changes the color mode,
+// so NO_COLOR, non-TTY, --json and CI stay off whatever the theme.
+func (s Styler) WithTheme(t Theme) Styler { s.theme = &t; return s }
+
+// ThemeName is the active theme name.
+func (s Styler) ThemeName() string {
+	if s.theme == nil {
+		return DefaultThemeName
+	}
+	return s.theme.Name
+}
 
 // Mode is the depth this Styler paints at.
 func (s Styler) Mode() Mode { return s.mode }
@@ -79,29 +81,15 @@ func (s Styler) paint(r Role, t string) string {
 	if s.mode == ModeNone || t == "" {
 		return t
 	}
-	if r == RoleMuted {
-		return dim + t + reset
+	th := builtinThemes[0]
+	if s.theme != nil {
+		th = *s.theme
 	}
-	return fg(s.mode, s.roleColor(r)) + t + reset
-}
-
-func (s Styler) roleColor(r Role) color {
-	switch r {
-	case RoleOK:
-		return colOK
-	case RoleWarn:
-		return colWarn
-	case RoleFail:
-		return colFail
-	case RoleHint:
-		return colHint
-	case RoleAccent:
-		return colAccent
+	pre := th.Role(r, s.light).prefix(s.mode)
+	if pre == "" {
+		return t
 	}
-	if s.light {
-		return brandLight
-	}
-	return brandDark
+	return pre + t + reset
 }
 
 // fg returns the foreground escape for c at depth m. Callers skip ModeNone.
