@@ -38,6 +38,8 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runDoctorPaths(prog, args[1:], stdout, stderr, lookupEnv)
 		case "cloud", "--cloud":
 			return runDoctorCloud(prog, args[1:], stdout, stderr, hostprovider.SystemDeps())
+		case "client":
+			return runDoctorClient(prog, args[1:], stdout, stderr, lookupEnv)
 		case "reachability":
 			return runDoctorReachability(prog, args[1:], stdout, stderr, lookupEnv)
 		case "macos":
@@ -80,6 +82,14 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return finishDoctorExtras(stdout, stderr, of, doctorReportOutput{report, ex}, report, ex)
 	}
 
+	clientFailed := false
+	if of.Format == outputTable && !diskOnly && !*fix && !doctorClientChecksOff(lookupEnv) {
+		in := doctorClientInputFromFlags(prog, tokenFlag, apiURLFlag, profileFlag, lookupEnv)
+		rep := runDoctorClientChecks(ctx, in, doctorClientDepsFromEnv(prog, lookupEnv))
+		printDoctorClientHuman(stdout, errorStyler(stdout, false), rep)
+		_, _ = fmt.Fprintln(stdout, "\nServer")
+		clientFailed = !rep.OK
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ex := doctorExtras{CLIUpdate: doctorCLIUpdateState(prog, time.Now()), WarmBaseImages: doctorWarmBaseState(ctx, client)}
 	report, err := client.GetSystemDoctor(ctx)
@@ -91,7 +101,11 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return finishDoctorExtras(stdout, stderr, of, doctorReportOutput{report, ex}, report, ex)
 	}
 	if !*fix {
-		return finishDoctorExtras(stdout, stderr, of, doctorReportOutput{report, ex}, report, ex)
+		code := finishDoctorExtras(stdout, stderr, of, doctorReportOutput{report, ex}, report, ex)
+		if code == exitOK && clientFailed {
+			return exitUsage
+		}
+		return code
 	}
 
 	out, err := applyDoctorFixes(ctx, client, report, *yes, stderr)
@@ -200,6 +214,7 @@ func doctorUsage(prog string) string {
   %[1]s doctor disk [flags]
   %[1]s doctor paths [flags]
   %[1]s doctor reachability [flags]
+  %[1]s doctor client [flags]
   %[1]s doctor cloud [--json]
   %[1]s doctor macos [--json]   (offline: Lima, virtualization, disk and ports for the macOS VM runtime)
   %[1]s doctor explain <check-id> [flags]
@@ -215,6 +230,11 @@ With no control plane configured, only local checks run (Docker, disk, ports).
 data dir and Docker root, Docker image, build cache, volume and container
 sizes, the top consumers) and a suggested cleanup command it never runs.
 The warning level comes from APP_DOCTOR_DISK_WARN_FREE_PCT (percent free).
+
+"doctor client" runs only the checks for this machine: profile, DNS, TLS and the
+server pin, a token check, proxy, version skew and clock skew, each with a next
+step. Plain "doctor" prints the same section first, then the server's checks.
+Set APP_DOCTOR_CLIENT_CHECKS=off to leave the section out.
 
 "doctor cloud" (also doctor --cloud) prints the provider firewall rules for this host, offline.
 

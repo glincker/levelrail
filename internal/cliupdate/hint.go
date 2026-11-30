@@ -59,14 +59,12 @@ func (h Hinter) Check(ctx context.Context) string {
 		return ""
 	}
 	// Recorded before the fetch so a command that exits first still counts as an attempt.
-	st.AttemptedAt = t
-	writeState(path, st)
+	mergeState(path, func(s *hintState) { s.AttemptedAt = t })
 	latest, err := h.Source.Latest(ctx)
 	if err != nil || latest == "" {
 		return ""
 	}
-	st.CheckedAt, st.Latest = t, latest
-	writeState(path, st)
+	mergeState(path, func(s *hintState) { s.CheckedAt, s.Latest = t, latest })
 	if !Newer(h.Current, latest) {
 		return ""
 	}
@@ -83,6 +81,14 @@ func readState(path string) hintState {
 		return hintState{}
 	}
 	return st
+}
+
+// mergeState re-reads the file and changes only the fields fn owns, so a slow update check
+// never writes back a stale copy that drops server versions recorded meanwhile.
+func mergeState(path string, fn func(*hintState)) {
+	st := readState(path)
+	fn(&st)
+	writeState(path, st)
 }
 
 func writeState(path string, st hintState) {
@@ -121,8 +127,7 @@ func (h Hinter) Notice(every time.Duration) string {
 	if !st.NoticedAt.IsZero() && t.Sub(st.NoticedAt) < every {
 		return ""
 	}
-	st.NoticedAt = t
-	writeState(path, st)
+	mergeState(path, func(s *hintState) { s.NoticedAt = t })
 	return fmt.Sprintf("A newer release is available: %s (you have %s).", st.Latest, h.Current)
 }
 

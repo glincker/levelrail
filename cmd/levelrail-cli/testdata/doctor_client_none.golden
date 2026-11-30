@@ -1,0 +1,13 @@
+This machine
+  ok    Profile     profile "default", https://deploy.example.com, signed in, token expires in 29 days
+  warn  DNS         deploy.example.com resolves to 1 address(es) (10.1.2.3)
+        why:   the name resolves to a private address, it only works on that network or over its VPN
+        next:  connect to the VPN or network the server is on, or use its public name
+  fail  TLS         TLS handshake failed
+        why:   the certificate is not trusted (self-signed or unknown issuer)
+        next:  fix the certificate on the server, then run lrail doctor
+  skip  Server API  not sending the token to a server that does not match its pin
+  ok    Proxy       no proxy applies to this server
+  skip  Version     the server version is only read by a successful authenticated call
+  ok    Clock       this machine's clock agrees with the server (compared with the server's Date header)
+  2 problems found on this machine.

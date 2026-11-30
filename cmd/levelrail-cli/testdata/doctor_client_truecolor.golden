@@ -1,0 +1,13 @@
+This machine
+  [38;2;22;163;74mok  [0m  Profile     profile "default", https://deploy.example.com, signed in, token expires in 29 days
+  [38;2;251;191;36mwarn[0m  DNS         deploy.example.com resolves to 1 address(es) [2m(10.1.2.3)[0m
+        [2mwhy:[0m   the name resolves to a private address, it only works on that network or over its VPN
+        [38;2;139;148;158mnext:[0m  connect to the VPN or network the server is on, or use its public name
+  [38;2;220;38;38mfail[0m  TLS         TLS handshake failed
+        [2mwhy:[0m   the certificate is not trusted (self-signed or unknown issuer)
+        [38;2;139;148;158mnext:[0m  fix the certificate on the server, then run lrail doctor
+  [2mskip[0m  Server API  not sending the token to a server that does not match its pin
+  [38;2;22;163;74mok  [0m  Proxy       no proxy applies to this server
+  [2mskip[0m  Version     the server version is only read by a successful authenticated call
+  [38;2;22;163;74mok  [0m  Clock       this machine's clock agrees with the server [2m(compared with the server's Date header)[0m
+  2 problems found on this machine.

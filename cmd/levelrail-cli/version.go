@@ -47,7 +47,7 @@ func runVersion(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		updates, err := client.GetUpdates(context.Background())
 		if err != nil {
 			serverURL := resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv))
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("could not reach the server at %s: %w", serverURL, err))
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("could not reach %s: %w", serverURL, err))
 		}
 		matches := updates.CurrentVersion == report.CLI.Version
 		report.Server = &updates

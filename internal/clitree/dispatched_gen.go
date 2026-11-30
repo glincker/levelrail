@@ -150,6 +150,7 @@ var DispatchedVerbs = []string{
 	"clear-environment",
 	"clear-node",
 	"clear-project",
+	"client",
 	"clients",
 	"clone",
 	"clone-preview",
