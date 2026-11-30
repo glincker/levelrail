@@ -119,6 +119,7 @@ func runUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	channel := fs.String("channel", "", "release channel: stable or beta (default: $"+envChannel+", else stable with a prerelease fallback)")
 	exitCode := fs.Bool("exit-code", false, "with --check, exit 10 when an update is available")
 	force := fs.Bool("force", false, "replace the binary even when a package manager owns it")
+	rollback := fs.Bool("rollback", false, "go back to the binary the last update kept")
 	yes := fs.Bool("yes", false, "do not ask for confirmation")
 	jsonOut := fs.Bool("json", false, "print the result as JSON to stdout and nothing else")
 	outputFlag, queryFlag := bindOutputQueryFlags(fs)
@@ -137,6 +138,13 @@ func runUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if fs.NArg() > 0 {
 		_, _ = fmt.Fprintf(stderr, "%s: update takes no arguments, got %q\n", prog, fs.Arg(0))
 		return exitUsage
+	}
+	if *rollback && (*check || *target != "" || *channel != "") {
+		_, _ = fmt.Fprintf(stderr, "%s: --rollback cannot be combined with --check, --version or --channel\n", prog)
+		return exitUsage
+	}
+	if *rollback {
+		return runUpdateRollback(prog, *dryRun, *force, *yes, format, *queryFlag, *jsonOut, stdout, stderr, lookupEnv)
 	}
 	src, err := updateSource(lookupEnv)
 	if err != nil {
@@ -185,6 +193,39 @@ func runUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("update: %w", err))
 	}
 	return renderUpdate(stdout, stderr, format, *queryFlag, res, func() { printUpdateResult(stdout, res) })
+}
+
+// runUpdateRollback restores the binary the last update kept. Package manager installs are told
+// the manager's own command instead, since the manager owns that file.
+func runUpdateRollback(prog string, dryRun, force, yes bool, format outputFormat, query string, jsonOut bool, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	exe, err := updateExePath()
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if method := cliupdate.DetectMethod(exe, lookupEnv); cliupdate.PackageManaged(method) {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update: %s was installed with %s, so roll back with that tool (for example: %s %s@<previous>)", prog, method, method, prog))
+	}
+	opts := cliupdate.RollbackOptions{Current: localVersionInfo().Version, DryRun: dryRun, Force: force, ExePath: exe}
+	if !yes {
+		opts.Confirm = func(cur, tgt string) error { return confirmRollback(stderr, prog, cur, tgt) }
+	}
+	res, err := cliupdate.Rollback(context.Background(), opts)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update: %w", err))
+	}
+	return renderUpdate(stdout, stderr, format, query, res, func() { printUpdateResult(stdout, res) })
+}
+
+func confirmRollback(stderr io.Writer, prog, current, target string) error {
+	if ciMode {
+		return newValidationError("%s update --rollback needs confirmation but CI mode never prompts: pass --yes", prog)
+	}
+	_, _ = fmt.Fprintf(stderr, "Roll %s back from %s to %s? [y/N] ", prog, current, target)
+	line, _ := bufio.NewReader(stdinSource).ReadString('\n')
+	if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
+		return errors.New("cancelled, nothing changed")
+	}
+	return nil
 }
 
 func renderUpdate(stdout, stderr io.Writer, format outputFormat, query string, data any, table func()) int {
@@ -258,11 +299,23 @@ func printUpdateResult(out io.Writer, r cliupdate.Result) {
 		_, _ = fmt.Fprintf(out, "already at %s, nothing to do\n", r.Current)
 	case cliupdate.ActionWouldApply:
 		_, _ = fmt.Fprintf(out, "would replace %s: %s to %s (asset %s). Nothing was changed.\n", r.Path, r.Current, r.Target, r.Asset)
+	case cliupdate.ActionWouldRollback:
+		_, _ = fmt.Fprintf(out, "would roll %s back from %s to %s using %s. Nothing was changed.\n", r.Path, r.Current, r.Target, r.Backup)
+	case cliupdate.ActionRolledBack:
+		_, _ = fmt.Fprintf(out, "rolled %s back from %s to %s\n", r.Path, r.Current, r.Target)
+		printAliasLine(out, r)
 	default:
 		_, _ = fmt.Fprintf(out, "updated %s: %s to %s\nverified: %s\n", r.Path, r.Current, r.Target, r.Verification)
 		if r.Backup != "" {
-			_, _ = fmt.Fprintf(out, "previous binary kept at %s. Roll back with: mv %s %s\n", r.Backup, r.Backup, r.Path)
+			_, _ = fmt.Fprintf(out, "previous binary kept at %s. Roll back with: update --rollback\n", r.Backup)
 		}
+		printAliasLine(out, r)
+	}
+}
+
+func printAliasLine(out io.Writer, r cliupdate.Result) {
+	if r.Alias != "" {
+		_, _ = fmt.Fprintf(out, "refreshed %s\n", r.Alias)
 	}
 }
 
@@ -280,6 +333,7 @@ func updateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s update --check [--exit-code] [flags]   (self-update is an alias)
   %[1]s update [--version TAG] [--dry-run] [--yes] [flags]
+  %[1]s update --rollback [--dry-run] [--yes]
 
 --check reports the current version, the latest release and whether an update
 is available. It always exits 0 when the check itself worked, even if you are
@@ -299,6 +353,7 @@ Flags:
   --channel string         stable or beta (default: $LEVELRAIL_CHANNEL, else stable with a prerelease fallback)
   --exit-code              with --check, exit 10 when an update is available (0 when current)
   --force                  replace the binary even when a package manager owns it
+  --rollback               go back to the binary the last update kept (<executable>.bak); the lrail link is refreshed too
   --yes                    do not ask for confirmation (required in CI mode or without a terminal)
   --json                   print the result as JSON to stdout, nothing else
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)

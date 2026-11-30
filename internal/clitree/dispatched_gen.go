@@ -490,6 +490,7 @@ var DispatchedVerbs = []string{
 	"next-advisor",
 	"next-cache",
 	"next-image-cache",
+	"node",
 	"nodes",
 	"note",
 	"notify",

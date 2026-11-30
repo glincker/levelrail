@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -64,5 +65,43 @@ func TestRun_AppsDeploysRollbackAlias(t *testing.T) {
 	run("levelrail-cli-test", []string{"apps", "deploys", "rollback", "-h"}, &stdout, &stderr, envMap())
 	if strings.Contains(stderr.String(), "unknown apps deploys subcommand") {
 		t.Fatalf("rollback must be an alias of rollback-to, got %q", stderr.String())
+	}
+}
+
+func TestSetup_FirstRunFlow(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	var gotArgs []string
+	orig := setupLogin
+	t.Cleanup(func() { setupLogin = orig })
+	setupLogin = func(_ string, args []string, _, _ io.Writer, _ func(string) (string, bool), _ io.Reader) int {
+		gotArgs = args
+		return exitOK
+	}
+	var out, errb bytes.Buffer
+	code := runSetupFlow("lr", nil, &out, &errb, envMap(), strings.NewReader("https://deploy.example.com\n"), true, true)
+	if code != exitOK {
+		t.Fatalf("exit = %d, stderr %q", code, errb.String())
+	}
+	if !strings.Contains(strings.Join(gotArgs, " "), "--api-url https://deploy.example.com") {
+		t.Errorf("login args = %v", gotArgs)
+	}
+	for _, want := range []string{"lr doctor", "lr up", "lr ls", "▀"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output missing %q: %q", want, out.String())
+		}
+	}
+	out.Reset()
+	runSetupFlow("lr", []string{"--api-url", "https://x.example.com"}, &out, &errb, envMap(), strings.NewReader(""), false, true)
+	if strings.Contains(out.String(), "▀") {
+		t.Error("logo must print once")
+	}
+	if code := runSetupFlow("lr", nil, &out, &errb, envMap(), strings.NewReader(""), false, false); code != exitUsage {
+		t.Errorf("no terminal and no flags must be a usage error, got %d", code)
+	}
+}
+
+func TestSetup_FirstRunMakesNoReleaseFeedCall(t *testing.T) {
+	if !hintSkipVerbs["setup"] {
+		t.Fatal("setup must never start the update hint: first run only contacts the configured server")
 	}
 }

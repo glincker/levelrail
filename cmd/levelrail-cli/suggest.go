@@ -1,16 +1,133 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/clitree"
 )
+
+const (
+	// Names a previous command saw stay useful for a few minutes, then a wrong guess is worse than none.
+	envSuggestNamesTTL     = "APP_SUGGEST_NAMES_TTL"
+	defaultSuggestNamesTTL = 5 * time.Minute
+	suggestNamesFile       = "suggest-names.json"
+)
+
+type suggestNamesEntry struct {
+	At    time.Time `json:"at"`
+	Names []string  `json:"names"`
+}
+
+// suggestNamesMu serializes the read-modify-write of the cache file inside one process.
+var suggestNamesMu sync.Mutex
+
+// recordSuggestNames saves the names a successful command just saw, per profile and kind.
+func recordSuggestNames(prog, profile, kind string, names []string, now time.Time) {
+	if len(names) == 0 {
+		return
+	}
+	dir, err := configDir(prog)
+	if err != nil {
+		return
+	}
+	suggestNamesMu.Lock()
+	defer suggestNamesMu.Unlock()
+	path := filepath.Join(dir, suggestNamesFile)
+	all := readSuggestNames(path)
+	if all[profile] == nil {
+		all[profile] = map[string]suggestNamesEntry{}
+	}
+	all[profile][kind] = suggestNamesEntry{At: now, Names: names}
+	raw, err := json.Marshal(all)
+	if err != nil || os.MkdirAll(dir, 0o700) != nil {
+		return
+	}
+	_ = os.WriteFile(path, raw, 0o600)
+}
+
+func readSuggestNames(path string) map[string]map[string]suggestNamesEntry {
+	all := map[string]map[string]suggestNamesEntry{}
+	raw, err := os.ReadFile(path) //nolint:gosec // path is under the CLI's own config directory
+	if err != nil || json.Unmarshal(raw, &all) != nil || all == nil {
+		return map[string]map[string]suggestNamesEntry{}
+	}
+	return all
+}
+
+// cachedSuggestNames reads the saved names only. It never calls the server, so a hint can neither block nor fail.
+func cachedSuggestNames(prog, profile, kind string, lookupEnv func(string) (string, bool), now time.Time) []string {
+	dir, err := configDir(prog)
+	if err != nil {
+		return nil
+	}
+	e, ok := readSuggestNames(filepath.Join(dir, suggestNamesFile))[profile][kind]
+	if !ok || now.Sub(e.At) > durationEnv(lookupEnv, envSuggestNamesTTL, defaultSuggestNamesTTL) {
+		return nil
+	}
+	return e.Names
+}
+
+// valueHint suggests a saved name close to a positional argument the server did not know.
+// Empty without a not-found error, a cache, or a near match.
+func valueHint(prog string, args []string, stderrText string, lookupEnv func(string) (string, bool), now time.Time) string {
+	if !strings.Contains(strings.ToLower(stderrText), "not found") {
+		return ""
+	}
+	profile := resolveProfile("", lookupEnv)
+	for i, a := range args {
+		if a == "--profile" && i+1 < len(args) {
+			profile = args[i+1]
+		}
+	}
+	var path []string
+	subs := clitree.Tree
+	for _, a := range args {
+		n, ok := subs[a]
+		if !ok || strings.HasPrefix(a, "-") {
+			break
+		}
+		path = append(path, a)
+		if n == nil {
+			break
+		}
+		subs = n.Subs
+	}
+	for _, a := range args[len(path):] {
+		if strings.HasPrefix(a, "-") || a == "" {
+			continue
+		}
+		for _, kind := range []string{kindApps, kindProjects, kindEnvs} {
+			names := cachedSuggestNames(prog, profile, kind, lookupEnv, now)
+			if len(names) == 0 || containsString(names, a) {
+				continue
+			}
+			if m := closestMatchesOpt(names, a, false); len(m) > 0 {
+				full := strings.Join(append(append([]string{prog}, path...), m[0]), " ")
+				return fmt.Sprintf("did you mean: %s?\n", full)
+			}
+		}
+	}
+	return ""
+}
+
+func containsString(list []string, s string) bool {
+	for _, v := range list {
+		if v == s {
+			return true
+		}
+	}
+	return false
+}
 
 // cliProg is the binary name for empty-result hints that have no prog argument.
 var cliProg = "levelrail-cli"
@@ -155,6 +272,12 @@ func (h *hintWriter) Write(p []byte) (int, error) {
 	return h.dst.Write(p)
 }
 
+func (h *hintWriter) text() string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return string(h.seen)
+}
+
 // flagHint is empty unless the recorded stderr holds a rejected flag.
 func (h *hintWriter) flagHint(prog string, args []string) (bad string, hint string) {
 	h.mu.Lock()
@@ -280,4 +403,10 @@ func errorHasGuidance(msg string) bool {
 		}
 	}
 	return false
+}
+
+// isKnownVerb reports whether name is a top level verb in the command tree.
+func isKnownVerb(name string) bool {
+	_, ok := clitree.Tree[name]
+	return ok
 }
