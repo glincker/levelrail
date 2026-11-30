@@ -31,8 +31,9 @@ type editDomainsRequest struct {
 	// set instead of the app's default set.
 	Environment string `json:"environment,omitempty"`
 	// DNS is auto (default), off, or preview. Automation overrides the go-live policy per request.
-	DNS        string                    `json:"dns,omitempty"`
-	Replace    bool                      `json:"replace,omitempty"`
+	DNS     string `json:"dns,omitempty"`
+	Replace bool   `json:"replace,omitempty"`
+	// RemoveDNS is opt-in: only records the platform created and still tracks are deleted.
 	RemoveDNS  bool                      `json:"remove_dns,omitempty"`
 	Automation *domainAutomationOverride `json:"automation,omitempty"`
 }
@@ -93,7 +94,11 @@ func (rt *Router) handleEditAppDomains(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if !rt.requireWildcardDNS01(w, r, append(slices.Clone(set), add...)) {
+	var existing []string
+	if svc, gerr := rt.apps.GetDesiredService(r.Context(), name); gerr == nil {
+		existing = svc.Domains
+	}
+	if !rt.requireWildcardDNS01(w, r, append(slices.Clone(set), add...), existing) {
 		return
 	}
 	if !rt.refusePlatformDomains(w, r, append(slices.Clone(set), add...)) {
@@ -170,7 +175,7 @@ func (rt *Router) handleEditAppDomains(w http.ResponseWriter, r *http.Request) {
 }
 
 // automateDomainChanges runs the go-live automation for every domain the
-// edit added, and removes tracked DNS records for removed ones on request.
+// edit added, and removes tracked DNS records for removed ones when the caller opts in.
 // A failure here never fails the already-applied domain edit.
 func (rt *Router) automateDomainChanges(r *http.Request, name string, req editDomainsRequest, before, next []string, resp *editDomainsResponse) {
 	ctx := r.Context()

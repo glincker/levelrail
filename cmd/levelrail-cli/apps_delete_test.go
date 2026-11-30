@@ -29,6 +29,33 @@ func TestRun_AppsDelete(t *testing.T) {
 	}
 }
 
+func TestRun_AppsDelete_RemoveDNS(t *testing.T) {
+	tests := []struct {
+		name      string
+		args      []string
+		wantQuery string
+	}{
+		{"default keeps dns records", nil, ""},
+		{"remove-dns opts in", []string{"--remove-dns"}, "remove_dns=true"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var gotQuery string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodDelete {
+					gotQuery = r.URL.RawQuery
+				}
+				w.WriteHeader(http.StatusNoContent)
+			}))
+			defer srv.Close()
+			runCLIExpectOK(t, append([]string{"apps", "delete", "web", "--api-url", srv.URL, "--yes"}, tc.args...))
+			if gotQuery != tc.wantQuery {
+				t.Errorf("query = %q, want %q", gotQuery, tc.wantQuery)
+			}
+		})
+	}
+}
+
 func TestRun_AppsDelete_JSON(t *testing.T) {
 	srv, _, _ := newNoContentEchoServer(t)
 	defer srv.Close()

@@ -58,7 +58,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if !rt.requireWildcardDNS01(w, r, req.Domains) {
+	if !rt.requireWildcardDNS01(w, r, req.Domains, nil) {
 		return
 	}
 	if !rt.refusePlatformDomains(w, r, req.Domains) {
