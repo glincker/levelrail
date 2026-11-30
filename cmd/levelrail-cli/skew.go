@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -82,12 +83,15 @@ func skewSilent(args []string, stderrTTY bool, lookupEnv func(string) (string, b
 	return updateNoticesOff(lookupEnv)
 }
 
+// skewServerURL resolves the URL the way dispatch does (env aliases, current context), so it matches the key a command recorded.
 func skewServerURL(prog string, lookupEnv func(string) (string, bool)) string {
-	return resolveAPIURL("", lookupEnv, prog, resolveProfile("", lookupEnv))
+	lookupEnv = currentContextLookup(prog, envAliasLookup(lookupEnv))
+	return strings.TrimRight(resolveAPIURL("", lookupEnv, prog, resolveProfile("", lookupEnv)), "/")
 }
 
 // recordServerVersion stores a version a command already fetched; it never makes a request.
 func recordServerVersion(prog, serverURL, ver string) {
+	serverURL = strings.TrimRight(serverURL, "/")
 	if dir, err := configDir(prog); err == nil {
 		cliupdate.RecordServerVersion(dir, serverURL, ver)
 	}
@@ -150,4 +154,17 @@ func skewExplanation(prog string, lookupEnv func(string) (string, bool)) (why st
 		return fmt.Sprintf("this CLI (%s) is newer than the server (%s), the server may not have it", cli, server), nil, true
 	}
 	return "", nil, false
+}
+
+// learnServerVersion fills the cache from the version header of an authenticated response,
+// so the skew check works before the user ever ran status. Best effort, no request, no output.
+func learnServerVersion(serverURL, ver string) {
+	lookup := rawLookupEnv
+	if lookup == nil {
+		lookup = os.LookupEnv
+	}
+	if v, ok := lookup(envNoUpdateCheck); ok && truthy(v) {
+		return
+	}
+	recordServerVersion(cliProg, serverURL, ver)
 }

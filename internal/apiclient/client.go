@@ -54,6 +54,32 @@ type Client struct {
 	sleep       func(context.Context, time.Duration) error
 	// onContractWarn receives the Env-Contract-Warning header value of a successful response.
 	onContractWarn func(keys string)
+	// onServerVersion receives a validated X-Levelrail-Version of a response to an authenticated request.
+	onServerVersion func(serverURL, version string)
+}
+
+// ServerVersionHeader is sent by the server on responses to authenticated requests.
+const ServerVersionHeader = "X-Levelrail-Version"
+
+const maxServerVersionLen = 64
+
+// WithServerVersion learns the server version from responses without any extra request.
+func WithServerVersion(fn func(serverURL, version string)) Option {
+	return func(c *Client) { c.onServerVersion = fn }
+}
+
+// cleanServerVersion keeps only short printable ASCII so a hostile header never reaches a file or a terminal.
+func cleanServerVersion(v string) string {
+	v = strings.TrimSpace(v)
+	if v == "" || len(v) > maxServerVersionLen {
+		return ""
+	}
+	for i := 0; i < len(v); i++ {
+		if v[i] < 0x21 || v[i] > 0x7e {
+			return ""
+		}
+	}
+	return v
 }
 
 // EnvContractWarningHeader is set by a write or deploy that proceeded despite an unmet env contract.
@@ -237,6 +263,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	err = decodeResponse(resp, out)
 	if w := resp.Header.Get(EnvContractWarningHeader); err == nil && w != "" && c.onContractWarn != nil {
 		c.onContractWarn(w)
+	}
+	if v := cleanServerVersion(resp.Header.Get(ServerVersionHeader)); v != "" && c.token != "" && c.onServerVersion != nil {
+		c.onServerVersion(c.baseURL, v)
 	}
 	var apiErr *APIError
 	if c.token == "" && c.noAuthFix != "" && errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusUnauthorized {

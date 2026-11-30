@@ -393,7 +393,7 @@ func NewClient(baseURL, token string, extra ...apiclient.Option) *Client {
 	if strings.TrimRight(baseURL, "/") == defaultAPIURL {
 		defaultURLProbe.Do(func() { hintIfNotLevelrail(baseURL, http.DefaultTransport, os.Stderr) })
 	}
-	base := []apiclient.Option{apiclient.WithUserAgent("levelrail-cli/" + version.Version), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning)}
+	base := []apiclient.Option{apiclient.WithUserAgent("levelrail-cli/" + version.Version), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning), apiclient.WithServerVersion(learnServerVersion)}
 	if dryRunRequested {
 		base = append(base, apiclient.WithDryRun())
 	}
