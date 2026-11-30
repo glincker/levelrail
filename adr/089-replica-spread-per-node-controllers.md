@@ -1,6 +1,6 @@
 # ADR 089: Replica spread through per-node controllers
 
-Status: Accepted. The four gaps shipped on release/v1.6.0 (store backed cleanup set, spread before home transport, one rollout record, capability filter). `placement.replica_spread` stays experimental and default off until a real multi-node run.
+Status: Accepted. The four gaps shipped on release/v1.6.0 (store backed cleanup set, spread before home transport, one rollout record, capability filter), plus the cross-node cutover gate for blue-green and rolling (unit tested only). `placement.replica_spread` stays experimental and default off until a real multi-node run.
 
 ## Context
 
@@ -127,11 +127,13 @@ Each slice is 10 to 15 minutes, one commit, one push, one targeted `go test -run
 
 Slice 4 as built: `WithSpreadCapture` (an explicit option, not a side effect of `WithDeployRecorder`) installs the wrapper's capture as the only rollout recorder of a sub, whatever option follows. The capture records the image of each write and bypasses the primary gate, so failures from non-primary nodes are kept, only from the sites where the plain controller fails a deploy (never a steady-state crash, quarantine, inspect blip or transient error). The wrapper writes once per pass for the image the service still wants: `serving` when all nodes are ready, the first captured failure, or the first captured non-serving state such as `mismatch`. It writes nothing for recoverable errors or while a pass is in progress, and skips the write when the desired state changed during the pass. Inspect failures are thresholded and healed on the aggregate result with the plain controller's tracker and the same runtime setting.
 
-## Known limitation and future slice
+## Cross-node cutover gate (built, unit tested only)
 
-Blue-green under spread cuts over per node with no cross-node gate. In a partial rollout, ingress can send two thirds of traffic to v2 while the deploy record says v2 failed and v1 serving. `placement.replica_spread` must stay experimental until a cross-node cutover gate exists.
+A spread sub that runs blue-green or rolling no longer retires its old release on its own. It starts and proves the new replicas, keeps the old ones, and reports ready. The wrapper retires the old release (`FinishSpread`, with a drain window and the cutover gate record) only after every node reports ready and the placement is committed. The gate and the pin are recorded then, not per node.
 
-Future slice, cross-node cutover gate: each sub deploys and proves its new release but holds the old one and the route to it. The wrapper flips every node's route set together once all nodes report the new release ready, and aborts (keeping v1 everywhere) when any node fails. This needs a two phase sub contract (prepare, then cut over), the held release window per node, and ingress taking the route flip as one update.
+When a node returns an error while an earlier node already deployed the new release next to a still running old one, the wrapper rolls the pass back: every node that was ready removes its new replicas (`AbortCutover`, fenced), so only the old release serves and the rollout record names the failing node. The armed state lives in `SpreadCutoverState`, shared across the per-pass rebuild, and is cleared on a successful cutover or an abort. A node that is only waiting on its readiness probe (no error) does not abort, so a slow node cannot livelock the others.
+
+Limits: recreate stops everything on the node first and a pinned host port cannot run two releases, so both stay ungated. A first deploy (no old release running) is not rolled back. A failed rollout redeploys the proven nodes on the next pass, which costs one extra start per retry. Ingress still pools replicas by health, so the window where proven new replicas run next to old ones on a healthy pass is short but not zero until a real run measures it. Not proven on a real host.
 
 ## Consequences
 

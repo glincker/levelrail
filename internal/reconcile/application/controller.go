@@ -282,6 +282,8 @@ type Controller struct {
 	rollouts             RolloutRecorder           // nil is valid: rollout state just isn't recorded
 	inspectFailThreshold func(context.Context) int // see WithInspectFailThreshold
 	capturing            bool                      // rollout writes go to a spread capture, so the primary gate does not apply
+	gateOn               bool                      // this pass holds the old release until the spread wrapper cuts over
+	cutoverDeployed      bool                      // a release change deployed, so the deferred retire opens a drain window
 	inspectMu            sync.Mutex
 	inspect              *inspectTrack
 	servingImageID       string                                        // image ID of the last replica proven ready this pass
@@ -703,6 +705,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	}
 
 	c.keptIdx, c.spreadTargets, c.spreadDesired, c.hookPending = nil, nil, nil, false
+	c.gateOn, c.cutoverDeployed = false, false
 	if c.replicaIndexes.set && len(c.replicaIndexes.indexes) == 0 {
 		return c.cleanSpreadNode(ctx)
 	}
@@ -776,6 +779,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		strategy = store.DefaultDeployStrategy
 	}
 
+	c.gateOn = c.spreadGateApplies(desired, strategy)
 	targets := c.replicaIndexes.targets(replicas, func(i int) string {
 		return replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i)
 	})
@@ -878,7 +882,11 @@ func (c *Controller) reconcileBlueGreen(ctx context.Context, targets []string, d
 	}
 
 	// Every target is running and ready: retire the rest, holding the
-	// previous release for WithPreviousReleaseHold if configured.
+	// previous release for WithPreviousReleaseHold if configured. A spread
+	// node keeps it until every node is proven (FinishSpread).
+	if c.gateOn {
+		return c.finishReconcile(ctx, targets, desired, anyDeployed)
+	}
 	if err := c.retireStale(ctx, targets, desired, anyDeployed); err != nil {
 		// The important fact, a healthy set is serving, is still true; a
 		// stray old container is a real problem but a lesser one, so
@@ -986,11 +994,16 @@ func (c *Controller) finishReconcile(ctx context.Context, targets []string, desi
 	// liveness history belongs to an instance that no longer exists.
 	c.liveness.resetAll(c.serviceName, targets, time.Now())
 	c.restartBackoff.retain(c.serviceName, targets)
-	if primary {
-		c.recordGate(ctx, desired, targets[0], deploysafety.PhaseCutover, deploysafety.StatusPassed, "",
-			fmt.Sprintf("traffic moved to %d ready replica(s)", len(targets)))
+	if c.gateOn {
+		// Traffic has not moved until every node is proven, so the wrapper records the cutover.
+		c.cutoverDeployed = true
+	} else {
+		if primary {
+			c.recordGate(ctx, desired, targets[0], deploysafety.PhaseCutover, deploysafety.StatusPassed, "",
+				fmt.Sprintf("traffic moved to %d ready replica(s)", len(targets)))
+		}
+		c.pinServing(ctx, desired)
 	}
-	c.pinServing(ctx, desired)
 
 	// Runs once per deploy (this codebase's own DeployRecorder below
 	// already treats "any target freshly (re)created this pass" as one

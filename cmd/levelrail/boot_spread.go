@@ -288,6 +288,7 @@ func spreadDepsFor(ctx context.Context, deps dynamicSourceDeps, svc store.Desire
 		Pending:   func() []string { return cleanup.pending(svc.Name) },
 		NextRetry: func() time.Duration { return cleanup.nextDue(svc.Name) },
 		Hooks:     spreadHookState(),
+		Cutover:   spreadCutoverState(),
 		Inspect:   spreadInspectState(),
 		InspectFailThreshold: func(ctx context.Context) int {
 			if s := deps.settingsService(); s != nil {
@@ -379,4 +380,15 @@ func spreadPrefetch(deps dynamicSourceDeps, svc store.DesiredService, targets ma
 		}
 		n.names = append(n.names, all[i])
 	}
+}
+
+var (
+	spreadCutoverOnce sync.Once
+	spreadCutoverInst *application.SpreadCutoverState
+)
+
+// spreadCutoverState is shared so an unproven release change survives the per-pass controller rebuild.
+func spreadCutoverState() *application.SpreadCutoverState {
+	spreadCutoverOnce.Do(func() { spreadCutoverInst = application.NewSpreadCutoverState() })
+	return spreadCutoverInst
 }

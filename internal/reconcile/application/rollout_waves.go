@@ -132,11 +132,13 @@ func (c *Controller) reconcileRolling(ctx context.Context, targets []string, des
 		}
 	}
 
-	if err := c.retireStale(ctx, targets, desired, anyDeployed); err != nil {
-		return reconcile.Result{Conditions: []reconcile.Condition{{
-			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionTrue,
-			Reason: "RunningStaleCleanupFailed", Message: err.Error(),
-		}}}, fmt.Errorf("application/%s: cleanup stale containers: %w", c.serviceName, err)
+	if !c.gateOn {
+		if err := c.retireStale(ctx, targets, desired, anyDeployed); err != nil {
+			return reconcile.Result{Conditions: []reconcile.Condition{{
+				Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionTrue,
+				Reason: "RunningStaleCleanupFailed", Message: err.Error(),
+			}}}, fmt.Errorf("application/%s: cleanup stale containers: %w", c.serviceName, err)
+		}
 	}
 	if anyDeployed || resumed {
 		rolloutpolicy.ClearHold(c.serviceName)
@@ -227,6 +229,9 @@ func (c *Controller) missingTargets(ctx context.Context, wave []string) int {
 // held previous release keeps one, and an old replica 0 goes last since
 // ingress still dials it until the pass ends.
 func (c *Controller) retireOld(ctx context.Context, targets []string, desired *store.DesiredService, n, floor int) int {
+	if c.gateOn {
+		return 0
+	}
 	stale, err := c.staleContainers(ctx, targets)
 	if err != nil || n <= 0 {
 		return 0

@@ -51,6 +51,8 @@ type SpreadDeps struct {
 	NextRetry func() time.Duration
 	// Hooks keeps the owed post-deploy hook flag across the per-pass controller rebuild. Nil keeps it on the wrapper.
 	Hooks *SpreadHookState
+	// Cutover keeps an unproven release change across the per-pass rebuild. Nil keeps it on the wrapper.
+	Cutover *SpreadCutoverState
 }
 
 // SpreadHookState holds, per service, a post-deploy hook that deployed but still waits for a commit.
@@ -103,6 +105,7 @@ type SpreadController struct {
 	mu         sync.Mutex
 	lastNodes  []string
 	hookOwed   bool // a pass deployed but a node failed, so the hook still waits for the commit
+	cutover    bool // a release change deployed on some node and is not yet proven on all of them
 	ownInspect *inspectSlot
 }
 
@@ -355,9 +358,27 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	}
 	agg := aggregateSpread(results)
 	s.recordRollout(ctx, svc, capture, agg)
+	armed := s.cutoverArmed()
+	if capture.count() > 0 && !armed && s.armsCutover(ctx, subs) {
+		armed = true
+		s.setCutover(true)
+	}
 	if !isReady(agg) {
+		// A failed node must not leave the proven ones serving the new release next to the old one.
+		if armed && len(errs) > 0 {
+			errs = append(errs, s.abortCutover(ctx, subs, results)...)
+			s.setCutover(false)
+		}
 		return agg, errors.Join(errs...)
 	}
+	if armed || capture.count() > 0 {
+		for _, sub := range subs {
+			if g, ok := sub.(cutoverHolder); ok {
+				g.MarkCutover()
+			}
+		}
+	}
+	s.setCutover(false)
 
 	// New nodes are proven, so ingress may now route to them and the old ones can drain.
 	if want := committedNodes(svc, plan); !slices.Equal(want, svc.ReplicaNodes) && s.deps.Commit != nil {
@@ -424,6 +445,50 @@ func (s *SpreadController) Teardown(ctx context.Context) error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+func (s *SpreadController) cutoverArmed() bool {
+	if s.deps.Cutover != nil {
+		return s.deps.Cutover.get(s.name)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.cutover
+}
+
+func (s *SpreadController) setCutover(v bool) {
+	if s.deps.Cutover != nil {
+		s.deps.Cutover.set(s.name, v)
+		return
+	}
+	s.mu.Lock()
+	s.cutover = v
+	s.mu.Unlock()
+}
+
+// armsCutover reports whether a node deployed the new release while the old one still runs there or elsewhere.
+func (s *SpreadController) armsCutover(ctx context.Context, subs []SpreadSub) bool {
+	for _, sub := range subs {
+		if g, ok := sub.(cutoverHolder); ok && g.CutoverPending(ctx) {
+			return true
+		}
+	}
+	return false
+}
+
+// abortCutover removes the new replicas on nodes that were ready, so the old release alone keeps serving.
+func (s *SpreadController) abortCutover(ctx context.Context, subs []SpreadSub, results []nodeResult) []error {
+	var errs []error
+	for i, sub := range subs {
+		g, ok := sub.(cutoverHolder)
+		if !ok || !isReady(results[i].res) {
+			continue
+		}
+		if err := g.AbortCutover(ctx); err != nil {
+			errs = append(errs, fmt.Errorf("application/%s: abort cutover on %s: %w", s.name, nodeLabel(results[i].node), err))
+		}
+	}
+	return errs
 }
 
 // setHookOwed stores v and returns the previous value.
