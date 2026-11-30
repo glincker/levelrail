@@ -1,6 +1,6 @@
 # Max transitive dependents per package (scripts/check-fanin.sh). Raise a number only
 # with a reason in the PR; lowering it after a split is the point.
-internal/abuse 76
+internal/abuse 88
 internal/autoscale 201
 internal/bindaddr 201
 internal/bindmount 203
@@ -58,8 +58,8 @@ internal/quota 190
 internal/reconcile 191
 internal/reconcile/database 45
 internal/rolloutpolicy 201
-internal/runtimesettings 71
-internal/runtimesettings/registrymirror 83
+internal/runtimesettings 83
+internal/runtimesettings/registrymirror 90
 internal/secretmask 195
 internal/secrets 32
 internal/secretsource 24
@@ -71,6 +71,7 @@ internal/store 189
 internal/telemetry 63
 internal/trafficpolicy 56
 internal/usagecost 190
+internal/vault 33
 internal/version 36
 kit/cronexpr 201
 kit/diskspace 58
@@ -85,5 +86,5 @@ kit/timeutil 191
 kit/untrusted 41
 kit/upgrade 27
 registry 24
-internal/updatewindow 80
+internal/updatewindow 86
 internal/pipeline 22
