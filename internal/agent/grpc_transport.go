@@ -620,8 +620,16 @@ func (t *GRPCTransport) RotateMeshKey(ctx context.Context) (network.RotationResu
 
 // EnsureVolume implements Transport (docker.Runtime).
 func (t *GRPCTransport) EnsureVolume(ctx context.Context, name string) error {
+	return t.EnsureOwnedVolume(ctx, name, docker.VolumeOwner{})
+}
+
+// EnsureOwnedVolume implements docker.OwnedVolumeEnsurer so the owner check runs on the node's own Docker.
+// An agent that predates the owner fields ignores them and does a plain ensure.
+func (t *GRPCTransport) EnsureOwnedVolume(ctx context.Context, name string, owner docker.VolumeOwner) error {
 	_, err := t.mux.Call(ctx, &agentpb.AgentRequest{
-		Op: &agentpb.AgentRequest_EnsureVolume{EnsureVolume: &agentpb.EnsureVolumeRequest{Name: name}},
+		Op: &agentpb.AgentRequest_EnsureVolume{EnsureVolume: &agentpb.EnsureVolumeRequest{
+			Name: name, OwnerApp: owner.App, OwnerService: owner.Service, OwnerVolume: owner.Name,
+		}},
 	})
 	return err
 }

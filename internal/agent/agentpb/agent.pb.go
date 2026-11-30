@@ -5708,8 +5708,12 @@ func (x *ListByPrefixResponse) GetContainers() []*ContainerState {
 }
 
 type EnsureVolumeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Owner of the volume; an empty owner_app keeps the unchecked ensure older control planes relied on.
+	OwnerApp      string `protobuf:"bytes,2,opt,name=owner_app,json=ownerApp,proto3" json:"owner_app,omitempty"`
+	OwnerService  string `protobuf:"bytes,3,opt,name=owner_service,json=ownerService,proto3" json:"owner_service,omitempty"`
+	OwnerVolume   string `protobuf:"bytes,4,opt,name=owner_volume,json=ownerVolume,proto3" json:"owner_volume,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5747,6 +5751,27 @@ func (*EnsureVolumeRequest) Descriptor() ([]byte, []int) {
 func (x *EnsureVolumeRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *EnsureVolumeRequest) GetOwnerApp() string {
+	if x != nil {
+		return x.OwnerApp
+	}
+	return ""
+}
+
+func (x *EnsureVolumeRequest) GetOwnerService() string {
+	if x != nil {
+		return x.OwnerService
+	}
+	return ""
+}
+
+func (x *EnsureVolumeRequest) GetOwnerVolume() string {
+	if x != nil {
+		return x.OwnerVolume
 	}
 	return ""
 }
@@ -10130,9 +10155,12 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x14ListByPrefixResponse\x12B\n" +
 	"\n" +
 	"containers\x18\x01 \x03(\v2\".levelrail.agent.v1.ContainerStateR\n" +
-	"containers\")\n" +
+	"containers\"\x8e\x01\n" +
 	"\x13EnsureVolumeRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"1\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\towner_app\x18\x02 \x01(\tR\bownerApp\x12#\n" +
+	"\rowner_service\x18\x03 \x01(\tR\fownerService\x12!\n" +
+	"\fowner_volume\x18\x04 \x01(\tR\vownerVolume\"1\n" +
 	"\vNetworkInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"\xb3\x01\n" +

@@ -774,6 +774,10 @@ message ListByPrefixResponse {
 
 message EnsureVolumeRequest {
   string name = 1;
+  // Owner of the volume; an empty owner_app keeps the unchecked ensure older control planes relied on.
+  string owner_app = 2;
+  string owner_service = 3;
+  string owner_volume = 4;
 }
 
 // NetworkInfo mirrors internal/docker.NetworkInfo.
