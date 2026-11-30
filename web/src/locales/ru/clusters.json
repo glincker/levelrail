@@ -33,11 +33,19 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Принять учётные данные cluster-admin",
-    "allowClusterAdminWarning": "Снижает безопасность: эти учётные данные позволяют делать в кластере что угодно. Лучше использовать Role для одного пространства имён из levelrail clusters rbac. Работает, только пока включена настройка k8s.allow_cluster_admin."
+    "allowClusterAdminWarning": "Снижает безопасность: эти учётные данные позволяют делать в кластере что угодно. Лучше использовать Role для одного пространства имён из levelrail clusters rbac. Работает, только пока включена настройка k8s.allow_cluster_admin.",
+    "local": "Этот кластер работает по локальному или частному адресу",
+    "localHint": "Экспериментально. Только для кластеров на этой машине или в вашей частной сети."
   },
   "auth": {
     "token": "Токен",
     "client_cert": "Клиентский сертификат"
+  },
+  "kind": {
+    "label": "Тип кластера",
+    "local": "Локальный",
+    "remote": "Удалённый",
+    "agent": "Агент"
   },
   "status": {
     "ok": "Доступен",

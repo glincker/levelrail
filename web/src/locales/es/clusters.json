@@ -33,11 +33,19 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Aceptar una credencial de administrador del clúster",
-    "allowClusterAdminWarning": "Reduce la seguridad: esta credencial puede hacer cualquier cosa en el clúster. Es mejor un Role de espacio de nombres de levelrail clusters rbac. Solo funciona mientras el ajuste k8s.allow_cluster_admin esté activado."
+    "allowClusterAdminWarning": "Reduce la seguridad: esta credencial puede hacer cualquier cosa en el clúster. Es mejor un Role de espacio de nombres de levelrail clusters rbac. Solo funciona mientras el ajuste k8s.allow_cluster_admin esté activado.",
+    "local": "Este clúster se ejecuta en una dirección local o privada",
+    "localHint": "Experimental. Solo para clústeres en esta máquina o en tu red privada."
   },
   "auth": {
     "token": "Token",
     "client_cert": "Certificado de cliente"
+  },
+  "kind": {
+    "label": "Tipo de clúster",
+    "local": "Local",
+    "remote": "Remoto",
+    "agent": "Agente"
   },
   "status": {
     "ok": "Accesible",

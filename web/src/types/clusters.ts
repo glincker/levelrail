@@ -46,6 +46,7 @@ export interface ConnectClusterInput {
   token?: string
   ca?: string
   allow_cluster_admin?: boolean
+  kind?: ClusterKind
 }
 
 export interface DeployK8sInput {

@@ -33,11 +33,19 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Accept a cluster-admin credential",
-    "allowClusterAdminWarning": "Weakens security: this credential can do anything in the cluster. Prefer a namespaced Role from levelrail clusters rbac. It only works while the runtime setting k8s.allow_cluster_admin is on."
+    "allowClusterAdminWarning": "Weakens security: this credential can do anything in the cluster. Prefer a namespaced Role from levelrail clusters rbac. It only works while the runtime setting k8s.allow_cluster_admin is on.",
+    "local": "This cluster runs on a local or private address",
+    "localHint": "Experimental. Only for clusters on this machine or your private network."
   },
   "auth": {
     "token": "Token",
     "client_cert": "Client certificate"
+  },
+  "kind": {
+    "label": "Cluster type",
+    "local": "Local",
+    "remote": "Remote",
+    "agent": "Agent"
   },
   "status": {
     "ok": "Reachable",

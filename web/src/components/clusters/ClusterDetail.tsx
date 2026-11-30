@@ -1,15 +1,27 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import type { ClusterKind } from '../../types/clusters'
 import { useClusterNamespaces, useClusterNodes } from '../../queries/clusters'
 
-export function ClusterDetail({ name }: Readonly<{ name: string }>) {
+export function ClusterDetail({
+  name,
+  kind,
+}: Readonly<{ name: string; kind?: ClusterKind }>) {
   const { t } = useTranslation('clusters')
   const nodes = useClusterNodes(name, true)
   const namespaces = useClusterNamespaces(name, true)
 
   return (
     <div className="grid gap-4 border-t border-border bg-muted/30 px-3 py-3 md:grid-cols-2">
+      {kind ? (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground md:col-span-2">
+          {t('kind.label')}
+          <Badge variant={kind === 'local' ? 'warning' : 'muted'}>
+            {t(`kind.${kind}`)}
+          </Badge>
+        </p>
+      ) : null}
       <section aria-label={t('detail.nodes')} className="min-w-0">
         <h3 className="mb-1 text-xs font-semibold text-muted-foreground uppercase">
           {t('detail.nodes')}

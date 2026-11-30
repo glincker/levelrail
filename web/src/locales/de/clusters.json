@@ -33,11 +33,19 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Cluster-Admin-Zugangsdaten akzeptieren",
-    "allowClusterAdminWarning": "Schwächt die Sicherheit: Diese Zugangsdaten dürfen im Cluster alles. Besser eine Namespace-Rolle aus levelrail clusters rbac. Funktioniert nur, solange die Laufzeiteinstellung k8s.allow_cluster_admin aktiv ist."
+    "allowClusterAdminWarning": "Schwächt die Sicherheit: Diese Zugangsdaten dürfen im Cluster alles. Besser eine Namespace-Rolle aus levelrail clusters rbac. Funktioniert nur, solange die Laufzeiteinstellung k8s.allow_cluster_admin aktiv ist.",
+    "local": "Dieser Cluster läuft auf einer lokalen oder privaten Adresse",
+    "localHint": "Experimentell. Nur für Cluster auf diesem Rechner oder in deinem privaten Netz."
   },
   "auth": {
     "token": "Token",
     "client_cert": "Client-Zertifikat"
+  },
+  "kind": {
+    "label": "Clustertyp",
+    "local": "Lokal",
+    "remote": "Remote",
+    "agent": "Agent"
   },
   "status": {
     "ok": "Erreichbar",

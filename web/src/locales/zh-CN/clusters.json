@@ -33,11 +33,19 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "接受集群管理员凭据",
-    "allowClusterAdminWarning": "会削弱安全性：此凭据可在集群中执行任何操作。建议使用 levelrail clusters rbac 生成的命名空间 Role。仅在运行时设置 k8s.allow_cluster_admin 开启时有效。"
+    "allowClusterAdminWarning": "会削弱安全性：此凭据可在集群中执行任何操作。建议使用 levelrail clusters rbac 生成的命名空间 Role。仅在运行时设置 k8s.allow_cluster_admin 开启时有效。",
+    "local": "此集群运行在本地或私有地址上",
+    "localHint": "实验性功能。仅适用于本机或私有网络中的集群。"
   },
   "auth": {
     "token": "令牌",
     "client_cert": "客户端证书"
+  },
+  "kind": {
+    "label": "集群类型",
+    "local": "本地",
+    "remote": "远程",
+    "agent": "代理"
   },
   "status": {
     "ok": "可连通",
