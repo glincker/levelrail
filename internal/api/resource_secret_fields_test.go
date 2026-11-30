@@ -25,6 +25,7 @@ var responseStructName = regexp.MustCompile(`(Resource|Response)$`)
 // value at creation, a name or flag rather than a value).
 var sensitiveFieldAllowlist = map[string]string{ //nolint:gosec // field names and reasons, not credentials
 	"templateUpgradeBulkResponse.ConfirmToken":          "a digest of the previewed upgrade set, not a credential; it only proves the caller saw the dry run",
+	"k8sAgentConnectResponse.JoinTokenExpiresAt":        "an expiry timestamp for the one-time join token, not a credential",
 	"envContractRuleResource.Secret":                    "a flag saying the key must be a secret, never a value",
 	"jobHeaderResource.SecretRef":                       "names an app env var, the value is never returned",
 	"statusWebhookSecretResource.SigningSecret":         "show-once signing secret returned at create and rotate, never listed",
