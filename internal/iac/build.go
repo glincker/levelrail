@@ -253,6 +253,7 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 				PoolSize      int  `yaml:"pool_size"`
 				MaxClientConn int  `yaml:"max_client_conn"`
 			} `yaml:"pooler"`
+			Backup *databaseBackup `yaml:"backup"`
 		}
 		decodeSpec(d, &sp, s)
 		r.Fields = map[string]any{"engine": sp.Engine}
@@ -272,6 +273,9 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 			if sp.Pooler.MaxClientConn > 0 {
 				r.Fields["pooler_max_client_conn"] = sp.Pooler.MaxClientConn
 			}
+		}
+		if sp.Backup != nil {
+			r.Fields["backup"] = buildDatabaseBackup(sp.Backup, s)
 		}
 	case KindApp:
 		return buildApp(d, opts, s)

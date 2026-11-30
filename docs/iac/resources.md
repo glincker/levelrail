@@ -68,9 +68,15 @@ spec:
   engine: postgres
   version: "16"
   project: shop
+  backup:
+    target: offsite
+    schedule: "0 3 * * *"
+    retain: 7
 ```
 
-Engine and version cannot change through apply: databases hold data, so a mismatch is reported as an error and you recreate it deliberately. Backups, resources and public access are still managed with their own commands.
+Engine and version cannot change through apply: databases hold data, so a mismatch is reported as an error and you recreate it deliberately. Resources and public access are still managed with their own commands.
+
+`backup` sets the scheduled backup of the database to an existing backup target, named in `target` (the target and its credentials are created outside the files). `schedule` is a cron expression in UTC. `retain` and `retain_days` are optional: left out, the server default or the live value stays. A target that does not exist is a plan error, so a bad name shows in `diff` and not at apply. Removing the block does not clear a live schedule; use the backup commands for that. Export writes the block when a schedule is set.
 
 ### App
 
