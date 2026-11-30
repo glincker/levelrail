@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -80,7 +81,7 @@ func TestGKEAssertionAndExchange(t *testing.T) {
 		t.Fatalf("header = %v", hdr)
 	}
 	iat, exp := int64(cl["iat"].(float64)), int64(cl["exp"].(float64))
-	if cl["iss"] != c.ClientEmail || cl["scope"] != gkeScope || cl["aud"] != gkeTokenURI || iat != now.Unix() || exp-iat != 3600 {
+	if cl["iss"] != c.ClientEmail || cl["scope"] != gkeScope || cl["aud"] != gkeTokenURI || iat != now.Add(-30*time.Second).Unix() || exp-iat != 3600 || exp > now.Add(time.Hour).Unix() {
 		t.Fatalf("claims = %v", cl)
 	}
 	sig, _ := base64.RawURLEncoding.DecodeString(parts[2])
@@ -172,5 +173,95 @@ func TestGKEHostAllowed(t *testing.T) {
 		if got := GKEHostAllowed(server); got != want {
 			t.Errorf("%s = %v", server, got)
 		}
+	}
+}
+
+func TestGKEMintCoalescesAndBacksOff(t *testing.T) {
+	c, _ := gkeTestKey(t)
+	var calls atomic.Int32
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		<-release
+		_, _ = w.Write([]byte(`{"access_token":"t","expires_in":99999999999999999}`))
+	}))
+	defer srv.Close()
+	setGKEEndpoint(t, srv.URL)
+	now := time.Date(2026, 11, 30, 10, 0, 0, 0, time.UTC)
+	var wg sync.WaitGroup
+	for range 5 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, _ = GKETokenCached(context.Background(), c, now, 5*time.Second, 1<<20)
+		}()
+	}
+	time.Sleep(200 * time.Millisecond)
+	close(release)
+	wg.Wait()
+	if calls.Load() != 1 {
+		t.Fatalf("calls = %d, want 1", calls.Load())
+	}
+	// A huge expires_in is clamped to an hour: expired 61 minutes later.
+	if _, err := GKETokenCached(context.Background(), c, now.Add(61*time.Minute), time.Second, 1<<20); err != nil || calls.Load() != 2 {
+		t.Fatalf("clamp: calls = %d err = %v", calls.Load(), err)
+	}
+	GKEForget(c)
+	fail := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		http.Error(w, "no", http.StatusInternalServerError)
+	}))
+	defer fail.Close()
+	setGKEEndpoint(t, fail.URL)
+	base := calls.Load()
+	_, _ = GKETokenCached(context.Background(), c, now, time.Second, 1<<20)
+	_, err := GKETokenCached(context.Background(), c, now.Add(time.Second), time.Second, 1<<20)
+	if err == nil || calls.Load() != base+1 {
+		t.Fatalf("backoff: calls = %d err = %v", calls.Load()-base, err)
+	}
+	_, _ = GKETokenCached(context.Background(), c, now.Add(GKEFailureBackoff+time.Second), time.Second, 1<<20)
+	if calls.Load() != base+2 {
+		t.Fatal("should retry after the backoff")
+	}
+}
+
+func TestGKEForgetBlocksInFlightRecache(t *testing.T) {
+	c, _ := gkeTestKey(t)
+	in := make(chan struct{})
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		close(in)
+		<-release
+		_, _ = w.Write([]byte(`{"access_token":"t","expires_in":3600}`))
+	}))
+	defer srv.Close()
+	setGKEEndpoint(t, srv.URL)
+	now := time.Date(2026, 11, 30, 10, 0, 0, 0, time.UTC)
+	done := make(chan struct{})
+	go func() {
+		_, _ = GKETokenCached(context.Background(), c, now, 5*time.Second, 1<<20)
+		close(done)
+	}()
+	<-in
+	GKEForget(c)
+	close(release)
+	<-done
+	gkeCacheMu.Lock()
+	_, cached := gkeCache[gkeCacheKey(c)]
+	gkeCacheMu.Unlock()
+	if cached {
+		t.Fatal("a forgotten identity must not be re-cached")
+	}
+}
+
+func TestGKERefusesOversizedRSAKey(t *testing.T) {
+	rk, err := rsa.GenerateKey(rand.Reader, 4104)
+	if err != nil {
+		t.Fatal(err)
+	}
+	der, _ := x509.MarshalPKCS8PrivateKey(rk)
+	c := GKECredentials{ClientEmail: "a@b.c", PrivateKey: string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}))}
+	if err := c.Validate(); err == nil {
+		t.Fatal("an over 4096 bit key must be refused")
 	}
 }

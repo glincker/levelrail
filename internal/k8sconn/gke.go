@@ -27,10 +27,14 @@ import (
 const (
 	// gkeTokenURI is the only token endpoint a key may name, so a crafted key cannot aim the
 	// signed assertion at another host.
-	gkeTokenURI    = "https://oauth2.googleapis.com/token" //nolint:gosec // public endpoint, not a credential
+	gkeTokenURI = "https://oauth2.googleapis.com/token" //nolint:gosec // public endpoint, not a credential
+	// cloud-platform is the scope GKE accepts for API server access; a narrower one is unverified.
 	gkeScope       = "https://www.googleapis.com/auth/cloud-platform"
 	gkeGrantType   = "urn:ietf:params:oauth:grant-type:jwt-bearer"
 	gkeAssertTTL   = time.Hour
+	gkeClockSkew   = 30 * time.Second
+	gkeMaxTokenTTL = time.Hour
+	gkeMaxRSABits  = 4096
 	gkeCacheMargin = 60 * time.Second
 	gkeKeyMaxLen   = 16 << 10
 )
@@ -90,7 +94,22 @@ func (c GKECredentials) Validate() error {
 	return nil
 }
 
+var (
+	gkeRSAMu    sync.Mutex
+	gkeRSAKeys  = map[string]*rsa.PrivateKey{}
+	gkeRSAKeyMx = 64
+)
+
+// rsaKey parses the private key once per distinct key; the cache is small and bounded.
 func (c GKECredentials) rsaKey() (*rsa.PrivateKey, error) {
+	sum := sha256.Sum256([]byte(c.PrivateKey))
+	ck := hex.EncodeToString(sum[:])
+	gkeRSAMu.Lock()
+	rk, ok := gkeRSAKeys[ck]
+	gkeRSAMu.Unlock()
+	if ok {
+		return rk, nil
+	}
 	block, _ := pem.Decode([]byte(c.PrivateKey))
 	if block == nil {
 		return nil, errors.New("k8sconn: gcp private_key is not pem")
@@ -99,10 +118,19 @@ func (c GKECredentials) rsaKey() (*rsa.PrivateKey, error) {
 	if err != nil {
 		return nil, errors.New("k8sconn: gcp private_key is not a pkcs8 key")
 	}
-	rk, ok := k.(*rsa.PrivateKey)
+	rk, ok = k.(*rsa.PrivateKey)
 	if !ok {
 		return nil, errors.New("k8sconn: gcp private_key is not an rsa key")
 	}
+	if rk.N.BitLen() > gkeMaxRSABits {
+		return nil, errors.New("k8sconn: gcp private_key is larger than 4096 bits")
+	}
+	gkeRSAMu.Lock()
+	if len(gkeRSAKeys) >= gkeRSAKeyMx {
+		clear(gkeRSAKeys)
+	}
+	gkeRSAKeys[ck] = rk
+	gkeRSAMu.Unlock()
 	return rk, nil
 }
 
@@ -139,20 +167,38 @@ type cachedGKEToken struct {
 	until time.Time
 }
 
+type gkeCall struct {
+	done  chan struct{}
+	token string
+	err   error
+}
+
+// GKEFailureBackoff is how long a failed mint blocks new attempts for the same identity,
+// so a failing endpoint is not hit by every request.
+const GKEFailureBackoff = 5 * time.Second
+
 var (
 	gkeCacheMu sync.Mutex
 	gkeCache   = map[string]cachedGKEToken{}
+	gkeFlight  = map[string]*gkeCall{}
+	gkeFailed  = map[string]time.Time{}
+	// gkeGen bumps on forget, so a mint that was in flight cannot re-cache a disconnected identity.
+	gkeGen = map[string]uint64{}
 )
 
 // GKEForget drops one identity's cached token, for disconnect.
 func GKEForget(c GKECredentials) {
+	key := gkeCacheKey(c)
 	gkeCacheMu.Lock()
 	defer gkeCacheMu.Unlock()
-	delete(gkeCache, gkeCacheKey(c))
+	delete(gkeCache, key)
+	delete(gkeFailed, key)
+	gkeGen[key]++
 }
 
 // GKETokenCached reuses an access token until 60s before it expires. The key is a hash of
-// the whole identity, so a rotated key never serves a stale token.
+// the whole identity, so a rotated key never serves a stale token. Concurrent callers for one
+// identity share a single mint.
 func GKETokenCached(ctx context.Context, c GKECredentials, now time.Time, timeout time.Duration, maxBody int64) (string, error) {
 	key := gkeCacheKey(c)
 	gkeCacheMu.Lock()
@@ -165,17 +211,41 @@ func GKETokenCached(ctx context.Context, c GKECredentials, now time.Time, timeou
 		gkeCacheMu.Unlock()
 		return e.token, nil
 	}
-	gkeCacheMu.Unlock()
-	tok, ttl, err := gkeMint(ctx, c, now, timeout, maxBody)
-	if err != nil {
-		return "", err
+	if until, ok := gkeFailed[key]; ok {
+		if now.Before(until) {
+			gkeCacheMu.Unlock()
+			return "", errors.New("k8sconn: gcp token endpoint recently failed, retrying shortly")
+		}
+		delete(gkeFailed, key)
 	}
-	if ttl > gkeCacheMargin {
-		gkeCacheMu.Lock()
-		gkeCache[key] = cachedGKEToken{token: tok, until: now.Add(ttl - gkeCacheMargin)}
+	if call, ok := gkeFlight[key]; ok {
 		gkeCacheMu.Unlock()
+		select {
+		case <-call.done:
+			return call.token, call.err
+		case <-ctx.Done():
+			return "", ctx.Err()
+		}
 	}
-	return tok, nil
+	call := &gkeCall{done: make(chan struct{})}
+	gkeFlight[key] = call
+	gen := gkeGen[key]
+	gkeCacheMu.Unlock()
+
+	tok, ttl, err := gkeMint(ctx, c, now, timeout, maxBody)
+
+	gkeCacheMu.Lock()
+	delete(gkeFlight, key)
+	switch {
+	case err != nil:
+		gkeFailed[key] = now.Add(GKEFailureBackoff)
+	case ttl > gkeCacheMargin && gkeGen[key] == gen:
+		gkeCache[key] = cachedGKEToken{token: tok, until: now.Add(ttl - gkeCacheMargin)}
+	}
+	gkeCacheMu.Unlock()
+	call.token, call.err = tok, err
+	close(call.done)
+	return tok, err
 }
 
 func b64(b []byte) string { return base64.RawURLEncoding.EncodeToString(b) }
@@ -191,9 +261,11 @@ func gkeAssertion(c GKECredentials, now time.Time) (string, error) {
 		hdr["kid"] = c.KeyID
 	}
 	hb, _ := json.Marshal(hdr)
+	// iat is backdated for clock skew; exp stays within an hour of iat, so never past the real now plus an hour.
+	iat := now.Add(-gkeClockSkew)
 	cb, _ := json.Marshal(map[string]any{
 		"iss": c.ClientEmail, "scope": gkeScope, "aud": gkeTokenURI,
-		"iat": now.Unix(), "exp": now.Add(gkeAssertTTL).Unix(),
+		"iat": iat.Unix(), "exp": iat.Add(gkeAssertTTL).Unix(),
 	})
 	signing := b64(hb) + "." + b64(cb)
 	sum := sha256.Sum256([]byte(signing))
@@ -213,7 +285,6 @@ func gkeMint(ctx context.Context, c GKECredentials, now time.Time, timeout time.
 	if err != nil {
 		return "", 0, err
 	}
-	secretmask.Add(assertion)
 	if timeout <= 0 {
 		timeout = defaultTimeout
 	}
@@ -252,6 +323,9 @@ func gkeMint(ctx context.Context, c GKECredentials, now time.Time, timeout time.
 	if json.Unmarshal(data, &out) != nil || out.AccessToken == "" || out.ExpiresIn <= 0 {
 		return "", 0, errors.New("k8sconn: gcp token response is malformed")
 	}
-	secretmask.Add(out.AccessToken)
-	return out.AccessToken, time.Duration(out.ExpiresIn) * time.Second, nil
+	ttl := gkeMaxTokenTTL
+	if out.ExpiresIn < int64(gkeMaxTokenTTL/time.Second) {
+		ttl = time.Duration(out.ExpiresIn) * time.Second
+	}
+	return out.AccessToken, ttl, nil
 }

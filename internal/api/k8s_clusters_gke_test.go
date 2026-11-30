@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -13,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestGkeConnectGateRefusals(t *testing.T) {
@@ -79,5 +81,16 @@ func TestGkeConnectGateRefusals(t *testing.T) {
 	}
 	if len(sec.vals) != 0 {
 		t.Fatal("a refused connect must store nothing")
+	}
+}
+
+func TestLoadK8sClientRefusesNonRemoteCloudRows(t *testing.T) {
+	db := openTestDB(t)
+	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithNodeProviderSecrets(&fakeK8sSecrets{vals: map[string]string{}}))
+	for _, mode := range []string{k8sAuthEKS, k8sAuthGKE} {
+		_, err := rt.loadK8sClient(context.Background(), store.K8sCluster{Name: "x", Kind: store.K8sClusterKindLocal, AuthMode: mode})
+		if err == nil || !strings.Contains(err.Error(), "kind remote") {
+			t.Fatalf("%s local row: err = %v", mode, err)
+		}
 	}
 }

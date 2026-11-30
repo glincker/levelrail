@@ -552,6 +552,9 @@ func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sco
 	if len(creds.ClientCert) == 0 {
 		creds.ClientCert, creds.ClientKey = nil, nil
 	}
+	if (c.AuthMode == k8sAuthEKS || c.AuthMode == k8sAuthGKE) && c.Kind != store.K8sClusterKindRemote {
+		return nil, errors.New("an eks or gke cluster must be kind remote")
+	}
 	if c.AuthMode == k8sAuthEKS {
 		if !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSEnabled) {
 			return nil, errK8sEKSOff

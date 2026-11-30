@@ -62,7 +62,7 @@ A token is valid for 60 seconds and Levelrail reuses it until 30 seconds before 
 
 This is experimental and untested against a real GKE cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.gke_enabled` (off by default, applies without a restart). While it is off, a GKE connect is refused with the code `k8s_gke_disabled`.
 
-Levelrail mints the access token itself from a Google service account key. It runs no `gcloud` or exec plugin and reads no file from its own host. It signs a short JWT (RS256) with the key's private key and exchanges it at `https://oauth2.googleapis.com/token` for an access token with the `cloud-platform` scope. The token endpoint is pinned: a key that names another `token_uri` is refused, and redirects are never followed. Tokens are cached until 60 seconds before they expire.
+Levelrail mints the access token itself from a Google service account key. It runs no `gcloud` or exec plugin and reads no file from its own host. It signs a short JWT (RS256) with the key's private key and exchanges it at `https://oauth2.googleapis.com/token` for an access token with the `cloud-platform` scope (the scope GKE accepts for API server access; a narrower one is unverified, so it is not offered). The token endpoint is pinned: a key that names another `token_uri` is refused, and redirects are never followed. Tokens are cached until 60 seconds before they expire.
 
 ```bash
 levelrail-cli clusters connect prod-gke --gke \
