@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	samlFlowCookie       = "__Host-saml_flow"
+	samlFlowCookie       = "__Secure-saml_flow"
 	samlRequestTTL       = 10 * time.Minute
 	samlMaxInFlight      = 10000
 	samlMaxFormBytes     = 300 << 10
@@ -195,22 +195,26 @@ func (rt *Router) beginSAMLFlow(w http.ResponseWriter, r *http.Request, c store.
 		redirectSAMLError(w, r, samlErrRateLimited)
 		return
 	}
-	setSAMLFlowCookie(w, secret, int(samlRequestTTL/time.Second))
+	setSAMLFlowCookie(w, c.ID, secret, int(samlRequestTTL/time.Second))
 	http.Redirect(w, r, redirect, http.StatusFound)
 }
 
 // SameSite=None because the IdP posts the response cross-site; Secure is
-// mandatory with it, which is why the flow refuses plain HTTP. The __Host-
-// prefix with Path=/ stops another host of the same domain from setting it.
-func setSAMLFlowCookie(w http.ResponseWriter, value string, maxAge int) {
+// mandatory with it, which is why the flow refuses plain HTTP. The path is
+// the connection's ACS, so flows on different connections never replace each other.
+func setSAMLFlowCookie(w http.ResponseWriter, connectionID, value string, maxAge int) {
 	c := &http.Cookie{ //nolint:gosec // SameSite=None is required for the IdP cross-site POST; Secure and HttpOnly are set
-		Name: samlFlowCookie, Value: value, Path: "/",
+		Name: samlFlowCookie, Value: value, Path: samlFlowCookiePath(connectionID),
 		HttpOnly: true, Secure: true, SameSite: http.SameSiteNoneMode, MaxAge: maxAge,
 	}
 	if value == "" {
 		c.MaxAge = -1
 	}
 	http.SetCookie(w, c)
+}
+
+func samlFlowCookiePath(connectionID string) string {
+	return samlPathPrefix + url.PathEscape(connectionID) + "/acs"
 }
 
 // samlFlowSecret refuses a request that carries the flow cookie twice: the
@@ -239,7 +243,7 @@ func (rt *Router) handleSAMLACS(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, samlMaxFormBytes)
 	samlResponse := r.PostFormValue("SAMLResponse")
 	secret, found := samlFlowSecret(r)
-	setSAMLFlowCookie(w, "", 0)
+	setSAMLFlowCookie(w, c.ID, "", 0)
 	if !found {
 		rt.samlReject(w, r, c, samlErrInvalidState, "no single flow cookie")
 		return

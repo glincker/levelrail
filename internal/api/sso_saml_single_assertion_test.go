@@ -188,10 +188,10 @@ func TestSAMLRefusedSignInLeavesNoIdentityRows(t *testing.T) {
 	}
 }
 
-func TestSAMLFlowCookieIsHostBoundAndSingle(t *testing.T) {
+func TestSAMLFlowCookieIsScopedAndSingle(t *testing.T) {
 	h := newSAMLHarness(t, nil)
 	id, flow := h.start()
-	if !strings.HasPrefix(flow.Name, "__Host-") || flow.Path != "/" || flow.Domain != "" {
+	if !strings.HasPrefix(flow.Name, "__Secure-") || flow.Path != samlPathPrefix+h.connID+"/acs" || flow.Domain != "" {
 		t.Fatalf("flow cookie = %+v", flow)
 	}
 	form := url.Values{"SAMLResponse": {h.respond(id, "nid-two", "two@example.com")}}
