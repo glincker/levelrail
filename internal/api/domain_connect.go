@@ -272,7 +272,7 @@ func (rt *Router) handleDomainConnectStart(w http.ResponseWriter, r *http.Reques
 	}
 	disc, derr := rt.domainConnectDiscoverer(ctx)
 	if derr != nil {
-		writeError(w, http.StatusInternalServerError, "Domain Connect is misconfigured")
+		rt.internalError(w, "api: domain connect: discoverer", derr)
 		return
 	}
 	found, derr := disc.Discover(ctx, domain)
@@ -308,13 +308,13 @@ func (rt *Router) handleDomainConnectStart(w http.ResponseWriter, r *http.Reques
 	}
 	nonce, nerr := domainconnect.NewNonce()
 	if nerr != nil {
-		writeError(w, http.StatusInternalServerError, "could not start the flow")
+		rt.internalError(w, "api: domain connect: nonce", nerr)
 		return
 	}
 	ttl := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyDomainConnectFlowTTL)
 	state, serr := domainconnect.SignState(key, origin, domain, nonce, ttl, rt.dcState.clock())
 	if serr != nil {
-		writeError(w, http.StatusInternalServerError, "could not start the flow")
+		rt.internalError(w, "api: domain connect: sign state", serr)
 		return
 	}
 	u, uerr := domainconnect.BuildSignerURL(domainconnect.SignerRequest{
@@ -323,7 +323,7 @@ func (rt *Router) handleDomainConnectStart(w http.ResponseWriter, r *http.Reques
 		ReturnURL: origin + domainConnectReturnPath, State: state,
 	})
 	if uerr != nil {
-		writeError(w, http.StatusInternalServerError, "could not build the connection link")
+		rt.internalError(w, "api: domain connect: build signer url", uerr)
 		return
 	}
 	out.URL = u

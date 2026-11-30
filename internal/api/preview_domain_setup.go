@@ -112,8 +112,8 @@ func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Reques
 	}
 	var req previewDomainSetupRequest
 	if r.ContentLength != 0 {
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, goLiveBodyLimit)).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, "invalid request body")
+		var ok bool
+		if req, ok = decodeJSON[previewDomainSetupRequest](w, r, goLiveBodyLimit); !ok {
 			return
 		}
 	}
@@ -172,7 +172,7 @@ func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Reques
 				rt.logger.Warn("api: preview domain: undo after failed save", slog.String("error", uerr.Error()))
 			}
 		}
-		writeError(w, http.StatusInternalServerError, "the record was written but the setting could not be saved")
+		rt.internalError(w, "api: preview domain: save setting after record write", errors.New("the record was written but the setting could not be saved"))
 		return
 	}
 	out.Enabled = true
@@ -214,7 +214,7 @@ func (rt *Router) handlePreviewDomainDisable(w http.ResponseWriter, r *http.Requ
 		}
 		if _, err := rt.runtimeSettings.Reset(ctx, runtimesettings.KeyPreviewsDomain); err != nil {
 			rt.logger.Error("api: preview domain: clear setting failed", slog.String("error", err.Error()))
-			writeError(w, http.StatusInternalServerError, "could not clear the preview domain")
+			rt.internalError(w, "api: preview domain: clear setting", err)
 			return
 		}
 		out.Disabled = true

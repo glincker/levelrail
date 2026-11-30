@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -83,11 +82,11 @@ func probeValue() (string, error) {
 // handlePreviewDomainCheck handles POST /api/v1/settings/previews/domain/check (root). It changes
 // no customer record: the only write is a unique TXT probe that is removed again.
 func (rt *Router) handlePreviewDomainCheck(w http.ResponseWriter, r *http.Request) {
-	var req struct {
+	type checkRequest struct {
 		Domain string `json:"domain"`
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, goLiveBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[checkRequest](w, r, goLiveBodyLimit)
+	if !ok {
 		return
 	}
 	domain := strings.Trim(strings.ToLower(strings.TrimSpace(req.Domain)), ".")
