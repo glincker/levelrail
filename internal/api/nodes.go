@@ -364,8 +364,17 @@ func (rt *Router) handleDeleteNode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := rt.nodes.DeleteNode(r.Context(), id); errors.Is(err, store.ErrNodeHostsReplicas) {
+	del := rt.nodes.DeleteNode
+	if f, ok := rt.nodes.(interface {
+		DeleteNodeForce(ctx context.Context, id string) error
+	}); ok && r.URL.Query().Get("force") == "true" {
+		del = f.DeleteNodeForce
+	}
+	if err := del(r.Context(), id); errors.Is(err, store.ErrNodeHostsReplicas) {
 		writeError(w, http.StatusConflict, fmt.Sprintf("node %q still holds replicas of a spread service; let the service move them first", id))
+		return
+	} else if errors.Is(err, store.ErrNodeHasSpreadCleanup) {
+		writeError(w, http.StatusConflict, fmt.Sprintf("node %q still has spread cleanup pending; let the rollout finish, or retry with ?force=true to drop the cleanup rows", id))
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: delete node failed", err, slog.String("node_id", id))

@@ -64,6 +64,18 @@ type SpreadHookState struct {
 // NewSpreadHookState returns an empty state to share between passes.
 func NewSpreadHookState() *SpreadHookState { return &SpreadHookState{owed: map[string]bool{}} }
 
+// Retain forgets every service not in live, so a removed service cannot leak its owed hook to a
+// later service with the same name.
+func (h *SpreadHookState) Retain(live map[string]bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for name := range h.owed {
+		if !live[name] {
+			delete(h.owed, name)
+		}
+	}
+}
+
 func (h *SpreadHookState) get(name string) bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -203,6 +215,17 @@ type inspectSlot struct {
 // NewSpreadInspectState returns an empty state to share between passes.
 func NewSpreadInspectState() *SpreadInspectState {
 	return &SpreadInspectState{slots: map[string]*inspectSlot{}}
+}
+
+// Retain drops the slots of services not in live.
+func (h *SpreadInspectState) Retain(live map[string]bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for name := range h.slots {
+		if !live[name] {
+			delete(h.slots, name)
+		}
+	}
 }
 
 func (h *SpreadInspectState) slot(name string) *inspectSlot {

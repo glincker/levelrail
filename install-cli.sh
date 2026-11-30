@@ -715,7 +715,7 @@ main() {
 	need_writable "$INSTALL_DIR"
 	[ "$COMPLETIONS" -eq 0 ] && [ "$MAN" -eq 0 ] || need_writable "$SHARE_DIR"
 	mkdir -p "$INSTALL_DIR" || fatal "could not create ${INSTALL_DIR}"
-	root_dir_safe "$INSTALL_DIR" || fatal "run as root only into a root-owned directory that group and others cannot write"
+	root_dir_safe "$INSTALL_DIR" || fatal "refusing to install as root into ${INSTALL_DIR}. Re-run without sudo (PREFIX=\$HOME/.local sh install-cli.sh), or pick a root-owned directory that group and others cannot write"
 	[ ! -d "$BIN_PATH" ] || fatal "${BIN_PATH} is a directory"
 	# Keep a private copy of the old record: it is consulted only after the new one is in place.
 	if manifest_trusted && cp "$MANIFEST" "$OLD_MANIFEST" 2>/dev/null; then

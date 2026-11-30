@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -166,10 +167,32 @@ func TestDeleteNodeClearsSpreadCleanupRows(t *testing.T) {
 	if err := db.AddSpreadCleanupNode(ctx, "web", "n2"); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.DeleteNode(ctx, "n2"); err != nil {
+	if err := db.DeleteNode(ctx, "n2"); !errors.Is(err, ErrNodeHasSpreadCleanup) {
+		t.Fatalf("DeleteNode with a cleanup row = %v, want ErrNodeHasSpreadCleanup", err)
+	}
+	if err := db.DeleteNodeForce(ctx, "n2"); err != nil {
 		t.Fatal(err)
 	}
 	if rows, _ := db.ListSpreadCleanupNodes(ctx, ""); len(rows) != 0 {
 		t.Fatalf("rows after node delete = %v", rows)
+	}
+}
+
+// A row a parallel pass refreshed after the expiry query ran must survive the delete.
+func TestDeleteSpreadCleanupNodeIfOlderKeepsRefreshedRow(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "img:1", Port: 80, Replicas: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AddSpreadCleanupNode(ctx, "web", "n2"); err != nil {
+		t.Fatal(err)
+	}
+	cutoff := time.Now().Add(-time.Hour)
+	if gone, err := db.DeleteSpreadCleanupNodeIfOlder(ctx, "web", "n2", cutoff); err != nil || gone {
+		t.Fatalf("a fresh row was deleted: gone=%v err=%v", gone, err)
+	}
+	if gone, err := db.DeleteSpreadCleanupNodeIfOlder(ctx, "web", "n2", time.Now().Add(time.Hour)); err != nil || !gone {
+		t.Fatalf("an old row was kept: gone=%v err=%v", gone, err)
 	}
 }

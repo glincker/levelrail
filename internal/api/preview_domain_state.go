@@ -20,7 +20,9 @@ type previewDomainState struct {
 	wild    previewWildcardEntry
 	zone    previewZoneEntry
 	warned  string
+	refresh bool             // a background wildcard refresh is running
 	now     func() time.Time // nil uses time.Now; tests stub it
+	spawn   func(func())     // nil runs the ingress refresh in a goroutine; tests stub it
 }
 
 // previewWildcardEntry is the last provider answer for the wildcard record. found only changes on a
@@ -125,6 +127,43 @@ func (rt *Router) previewWildcardCached(ctx context.Context, domain string, live
 		return e.value, true
 	}
 	return "", false
+}
+
+// previewWildcardForIngress answers from the cached state only, so an ingress pass never waits on
+// the DNS provider. A background read (one at a time, bounded by dnsAutomationBudget) refreshes
+// it once a third of the lifetime has passed, so a short outage still leaves the state in time.
+func (rt *Router) previewWildcardForIngress(domain string) bool {
+	ctx := context.Background()
+	ttl := rt.previewWildcardTTL(ctx)
+	st := &rt.pdState
+	st.mu.Lock()
+	e := st.wild
+	now := st.clock()
+	stale := e.domain != domain || e.triedAt.IsZero() || now.Sub(e.triedAt) >= ttl/3
+	start := stale && !st.refresh
+	if start {
+		st.refresh = true
+	}
+	confirmed := e.domain == domain && e.found && now.Sub(e.confirmedAt) <= ttl
+	st.mu.Unlock()
+	if start {
+		run := func() { rt.refreshPreviewWildcard(domain) }
+		if st.spawn != nil {
+			st.spawn(run)
+		} else {
+			go run()
+		}
+	}
+	return confirmed
+}
+
+func (rt *Router) refreshPreviewWildcard(domain string) {
+	defer func() {
+		rt.pdState.mu.Lock()
+		rt.pdState.refresh = false
+		rt.pdState.mu.Unlock()
+	}()
+	rt.previewWildcardCached(context.Background(), domain, true)
 }
 
 // previewZoneCached is zoneLookup reused for the state lifetime, so a read token cannot drive provider calls.

@@ -146,7 +146,10 @@ func TestPreviewWildcardStateRidesOutProviderErrors(t *testing.T) {
 	f.rt.pdState.now = func() time.Time { return clock }
 	good := f.rt.domainAuto.resolveTarget
 	ctx := context.Background()
+	f.rt.pdState.spawn = func(fn func()) { fn() }
+	// The first pass only schedules the refresh; the second one sees its result.
 	confirmed := func() bool {
+		f.rt.PreviewWildcardState(ctx)
 		_, c, _, _ := f.rt.PreviewWildcardState(ctx)
 		return c
 	}
@@ -165,10 +168,12 @@ func TestPreviewWildcardStateRidesOutProviderErrors(t *testing.T) {
 		t.Fatal("still confirmed after the lifetime with no answer")
 	}
 	f.rt.domainAuto.resolveTarget = good
+	clock = clock.Add(4 * time.Minute)
 	if !confirmed() {
 		t.Fatal("not confirmed again once the provider answers")
 	}
 	f.mgr.recs = nil
+	clock = clock.Add(4 * time.Minute)
 	if confirmed() {
 		t.Fatal("a definite absent answer must drop at once")
 	}
@@ -219,5 +224,86 @@ func TestPreviewDomainSettingIgnoresUnsafeValues(t *testing.T) {
 	f.rt.runtimeSettings = runtimesettings.New(f.db, env)
 	if got := f.rt.previewDomainSetting(context.Background()); got != "" {
 		t.Fatalf("env seed reached the host code as %q", got)
+	}
+}
+
+// A provider that never answers must not hold up an ingress pass, and a short outage inside the
+// lifetime keeps the wildcard.
+func TestPreviewWildcardIngressNeverWaitsOnProvider(t *testing.T) {
+	f := previewDomainSetupFixture(t)
+	if rec := f.do(t, http.MethodPost, previewDomainBase+"/setup", `{"domain":"preview.example.com","confirm":true}`); rec.Code != http.StatusOK {
+		t.Fatalf("setup = %d", rec.Code)
+	}
+	clock := time.Now()
+	f.rt.pdState.now = func() time.Time { return clock }
+	var pending []func()
+	f.rt.pdState.spawn = func(fn func()) { pending = append(pending, fn) }
+	ctx := context.Background()
+	f.rt.PreviewWildcardState(ctx)
+	if len(pending) != 1 {
+		t.Fatalf("refreshes scheduled = %d", len(pending))
+	}
+	pending[0]()
+	pending = nil
+	if _, c, _, _ := f.rt.PreviewWildcardState(ctx); !c {
+		t.Fatal("not confirmed after the refresh")
+	}
+	hung := make(chan struct{})
+	t.Cleanup(func() { close(hung) })
+	f.rt.domainAuto.resolveTarget = func(context.Context, string) (*dnsTarget, error) {
+		<-hung
+		return nil, errors.New("hung")
+	}
+	clock = clock.Add(4 * time.Minute)
+	done := make(chan bool)
+	go func() {
+		_, c, _, _ := f.rt.PreviewWildcardState(ctx)
+		done <- c
+	}()
+	select {
+	case c := <-done:
+		if !c {
+			t.Fatal("a short outage inside the lifetime dropped the wildcard")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("the ingress pass waited on the provider")
+	}
+	if len(pending) != 1 {
+		t.Fatalf("refreshes scheduled = %d", len(pending))
+	}
+}
+
+func TestPreviewDomainDisableKeepsSettingWhenRecordStays(t *testing.T) {
+	f := previewDomainSetupFixture(t)
+	if rec := f.do(t, http.MethodPost, previewDomainBase+"/setup", `{"domain":"preview.example.com","confirm":true}`); rec.Code != http.StatusOK {
+		t.Fatalf("setup = %d", rec.Code)
+	}
+	good := f.rt.domainAuto.resolveTarget
+	f.rt.domainAuto.resolveTarget = func(context.Context, string) (*dnsTarget, error) { return nil, errors.New("provider down") }
+	rec := f.do(t, http.MethodDelete, previewDomainBase, "")
+	var out previewDomainDisableResponse
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	if rec.Code != http.StatusBadGateway || out.Disabled || len(out.Leftover) != 1 {
+		t.Fatalf("disable = %d %s", rec.Code, rec.Body.String())
+	}
+	if f.rt.previewDomainRaw(context.Background()) != "preview.example.com" {
+		t.Fatal("the setting was cleared although the record stays")
+	}
+	rec = f.do(t, http.MethodDelete, previewDomainBase+"?force=true", "")
+	if rec.Code != http.StatusOK || f.rt.previewDomainRaw(context.Background()) != "" {
+		t.Fatalf("forced disable = %d %s", rec.Code, rec.Body.String())
+	}
+	f.rt.domainAuto.resolveTarget = good
+}
+
+func TestPreviewDomainSetupBlocksPrivateTarget(t *testing.T) {
+	f := newGoLiveFixture(t, "10.0.0.5")
+	f.rt.runtimeSettings = runtimesettings.New(f.db, func(string) (string, bool) { return "", false })
+	if _, err := f.rt.runtimeSettings.Set(context.Background(), runtimesettings.KeyPreviewsDomainPrivateIP, json.RawMessage(`"block"`), "test"); err != nil {
+		t.Fatal(err)
+	}
+	rec := f.do(t, http.MethodPost, previewDomainBase+"/setup", `{"domain":"preview.example.com","confirm":true}`)
+	if rec.Code != http.StatusUnprocessableEntity || len(f.mgr.recs) != 0 || f.rt.previewDomainRaw(context.Background()) != "" {
+		t.Fatalf("setup = %d recs = %v", rec.Code, f.mgr.recs)
 	}
 }

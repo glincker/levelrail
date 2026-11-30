@@ -100,7 +100,14 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 		return p, &provisionFailure{Status: http.StatusInternalServerError, Msg: "internal error", LogMsg: "api: destroy node provision: record destroyed failed", Err: err}
 	}
 	if p.NodeID != "" {
-		if err := rt.nodes.DeleteNode(ctx, p.NodeID); err != nil {
+		del := rt.nodes.DeleteNode
+		// The server is gone, so a pending cleanup on it can never run.
+		if f, ok := rt.nodes.(interface {
+			DeleteNodeForce(ctx context.Context, id string) error
+		}); ok {
+			del = f.DeleteNodeForce
+		}
+		if err := del(ctx, p.NodeID); err != nil {
 			rt.logger.Warn("api: destroy node provision: remove node record failed", slog.String("provision_id", id), slog.String("node_id", p.NodeID), slog.String("error", err.Error()))
 		}
 	}

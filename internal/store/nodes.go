@@ -124,6 +124,9 @@ var ErrNodeNotFound = errors.New("store: node not found")
 // ErrNodeHostsReplicas means a service's replica placement still names the node.
 var ErrNodeHostsReplicas = errors.New("store: node still hosts spread replicas")
 
+// ErrNodeHasSpreadCleanup means a spread rollout still owes a cleanup on the node.
+var ErrNodeHasSpreadCleanup = errors.New("store: node still has spread cleanup pending")
+
 // ErrNodeNameTaken is returned by SaveNode when name is already used by
 // a different node: node names are operator-facing identifiers (shown
 // in the join command, the node list), so collisions need to surface as
@@ -226,24 +229,54 @@ func (db *DB) ListNodes(ctx context.Context) ([]Node, error) {
 // elsewhere (e.g. SaveDesiredService's node_id exception is enforced by
 // which method gets called, not by a check inside one shared method).
 func (db *DB) DeleteNode(ctx context.Context, id string) error {
+	return db.deleteNode(ctx, id, false)
+}
+
+// DeleteNodeForce is DeleteNode that also drops the node's spread cleanup rows instead of refusing.
+func (db *DB) DeleteNodeForce(ctx context.Context, id string) error {
+	return db.deleteNode(ctx, id, true)
+}
+
+// deleteNode checks and deletes in one transaction so a replica placed or a cleanup row added
+// between the check and the delete cannot be lost.
+func (db *DB) deleteNode(ctx context.Context, id string, force bool) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete node %q: begin: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
 	if id != "" {
 		var n int
-		if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_services WHERE EXISTS (SELECT 1 FROM json_each(replica_nodes) WHERE value = ?)`, id).Scan(&n); err != nil {
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_services WHERE EXISTS (SELECT 1 FROM json_each(replica_nodes) WHERE value = ?)`, id).Scan(&n); err != nil {
 			return fmt.Errorf("store: check replica placement of node %q: %w", id, err)
 		}
 		if n > 0 {
 			return fmt.Errorf("%w: %d service(s) place replicas on %q", ErrNodeHostsReplicas, n, id)
 		}
+		if !force {
+			if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM spread_cleanup_nodes WHERE node_id = ?`, id).Scan(&n); err != nil {
+				return fmt.Errorf("store: check spread cleanup rows of node %q: %w", id, err)
+			}
+			if n > 0 {
+				return fmt.Errorf("%w: %d service(s) still need cleanup on %q", ErrNodeHasSpreadCleanup, n, id)
+			}
+		}
 	}
-	if _, err := db.ExecContext(ctx, `DELETE FROM nodes WHERE id = ?`, id); err != nil {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM nodes WHERE id = ?`, id); err != nil {
 		return fmt.Errorf("store: delete node %q: %w", id, err)
 	}
 	if id != "" {
-		if err := db.DeleteSpreadCleanupNodesForNode(ctx, id); err != nil {
-			return err
+		for _, q := range []string{
+			`DELETE FROM spread_cleanup_nodes WHERE node_id = ?`,
+			`DELETE FROM node_security_events WHERE node_id = ?`,
+			`DELETE FROM node_trust_state WHERE node_id = ?`,
+		} {
+			if _, err := tx.ExecContext(ctx, q, id); err != nil {
+				return fmt.Errorf("store: delete data of node %q: %w", id, err)
+			}
 		}
 	}
-	return db.deleteNodeSecurityData(ctx, id)
+	return tx.Commit()
 }
 
 // maxNodeStatusEventsPerNode bounds node_status_events so a flapping

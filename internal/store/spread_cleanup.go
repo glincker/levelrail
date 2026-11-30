@@ -79,6 +79,18 @@ func (db *DB) DeleteSpreadCleanupNode(ctx context.Context, service, nodeID strin
 	return nil
 }
 
+// DeleteSpreadCleanupNodeIfOlder removes a row only while its added_at is still before cutoff, so a
+// row a parallel pass just refreshed is kept. It reports whether a row was deleted.
+func (db *DB) DeleteSpreadCleanupNodeIfOlder(ctx context.Context, service, nodeID string, cutoff time.Time) (bool, error) {
+	res, err := db.ExecContext(ctx, `DELETE FROM spread_cleanup_nodes WHERE service_name = ? AND node_id = ? AND added_at < ?`,
+		service, nodeID, cutoff.UTC().Format(spreadCleanupTimeFormat))
+	if err != nil {
+		return false, fmt.Errorf("store: expire spread cleanup node %s on %s: %w", service, nodeID, err)
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
 // DeleteSpreadCleanupNodesForNode clears every row of a node, used when the node is removed.
 func (db *DB) DeleteSpreadCleanupNodesForNode(ctx context.Context, nodeID string) error {
 	if _, err := db.ExecContext(ctx, `DELETE FROM spread_cleanup_nodes WHERE node_id = ?`, nodeID); err != nil {
@@ -105,10 +117,13 @@ func (db *DB) ExpireSpreadCleanupNodes(ctx context.Context, cutoff time.Time, ke
 		if keep != nil && keep(n.ServiceName, n.NodeID) {
 			continue
 		}
-		if err := db.DeleteSpreadCleanupNode(ctx, n.ServiceName, n.NodeID); err != nil {
+		gone, err := db.DeleteSpreadCleanupNodeIfOlder(ctx, n.ServiceName, n.NodeID, cutoff)
+		if err != nil {
 			return dropped, err
 		}
-		dropped = append(dropped, n)
+		if gone {
+			dropped = append(dropped, n)
+		}
 	}
 	return dropped, nil
 }

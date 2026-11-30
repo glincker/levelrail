@@ -451,6 +451,12 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	controllers := make([]reconcile.Controller, 0, len(services))
 	targets := map[string]*prefetchNode{}
 	cleanup := newSpreadCleanup(ctx, deps, services)
+	live := make(map[string]bool, len(services))
+	for _, svc := range services {
+		live[svc.Name] = true
+	}
+	spreadHookState().Retain(live)
+	spreadInspectState().Retain(live)
 	for _, svc := range services {
 		nodeID := runtimeNodeID(deps, svc.NodeID)
 		svcRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, nodeID)

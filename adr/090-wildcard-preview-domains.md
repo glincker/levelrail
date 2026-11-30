@@ -53,7 +53,7 @@ Build option B first: a first-class **Preview domain**. The user gives one domai
 ### Certificates
 
 - One certificate for `*.<preview domain>` through the DNS-01 issuer (`NewDNSACMEIssuer`). Preview hosts under it are not issued their own certificates, so the CA's per-domain limits see one order per renewal, not one per preview.
-- Renewal is Caddy's normal renewal plus the existing renewal watchdog. A new alert fires when the wildcard is within `previews.domain_cert_warn_days` (default 14) of expiry.
+- Renewal is Caddy's normal renewal plus the existing renewal watchdog. The certificate expiry alert applies as for any certificate.
 - **Missing or wrong credential.** Enabling the preview domain is refused unless the provider credential is present and verified. If it breaks later, the preview domain state becomes `certificate_failed` with the CA or provider error. Previews still deploy, but the pull request comment and the dashboard show "certificate not trusted" instead of a clean URL. The internal issuer fallback stays (it is how ingress works today), but it is never silent: the state, the per-domain issue and an audit entry all say it.
 - **`ingress.dns01_all_hosts`.** Independent. The wildcard uses DNS-01 whether or not it is on. When it is on, preview hosts still ride the wildcard and are not added as per-host subjects.
 - **Rate limits.** CA rate-limit errors surface through the existing failure reason ("wait out a rate limit"). Setup does not retry in a loop; the watchdog backoff applies.
@@ -75,9 +75,6 @@ All are runtime settings: API, CLI and dashboard, applied live, env only seeds t
 - `previews.domain_reserved_labels` (list, default above). Seed `APP_PREVIEWS_DOMAIN_RESERVED_LABELS`.
 - `previews.domain_collision_attempts` (int, default 9). Seed `APP_PREVIEWS_DOMAIN_COLLISION_ATTEMPTS`.
 - `previews.domain_private_ip` (`warn` | `block`, default `warn`). Seed `APP_PREVIEWS_DOMAIN_PRIVATE_IP`.
-- `previews.domain_resolver_timeout` (duration, default 3s). Seed `APP_PREVIEWS_DOMAIN_RESOLVER_TIMEOUT`.
-- `previews.domain_cert_warn_days` (int, default 14). Seed `APP_PREVIEWS_DOMAIN_CERT_WARN_DAYS`.
-- `previews.domain_proxied` (bool, default off). Seed `APP_PREVIEWS_DOMAIN_PROXIED`.
 
 Dashboard place: a **Preview domain** card under Settings, Domains, on the page that hosts the ingress settings today (`web/src/routes/settings/platform/ingress.tsx`, `web/src/components/platform/PlatformIngressPage.tsx`), in a new component file. Per-app view: the assigned preview names in the existing previews card.
 
@@ -183,7 +180,7 @@ One Go builder at a time, one web slice at a time, 10 to 15 minutes each. Hotspo
 2. **Naming package.** New `internal/previewnames/names.go` and `names_test.go`. Label limit, hash, reserved, readable words, collision suffix. Tests: the naming tests above.
 3. **Host order.** `internal/api/preview_lifecycle.go` (H) `previewHostFor`, `internal/api/branch_deploys.go` `branchDeployHost`, new `internal/api/preview_domain.go`. Keys: `previews.domain`, `previews.domain_name_style`. Tests: `TestPreviewDomainHostOrder`, `TestPreviewDomainOffKeepsHosts`, `TestPreviewNameStableAcrossPushes`, `TestPreviewDNSSkippedUnderBaseWildcard`.
 4. **Setup API.** New `internal/api/preview_domain_setup.go` and test, route registration in the router file (H). Reuses `applyDomainDNS`, `zoneLookup`. Tests: dry run, conflict, disable, root only, audit.
-5. **Status and check.** New `internal/api/preview_domain_status.go` and test; migration 3367 or next free `preview_domain_status` if state must survive restarts (decide at slice time). Keys: `previews.domain_private_ip`, `previews.domain_resolver_timeout`. Tests: private and resolver cases.
+5. **Status and check.** New `internal/api/preview_domain_status.go` and test; migration 3367 or next free `preview_domain_status` if state must survive restarts (decide at slice time). Keys: `previews.domain_private_ip`. Tests: private case.
 6. **Ingress wildcard subject.** `internal/ingress/config.go` (H) and test. Tests: `TestPreviewDomainWildcardSubjectOnly`. Wiring the setting into ingress options lives in `cmd/levelrail/boot_source.go` and `boot_stages_services.go`: blocked until the spread builder releases `boot_source.go`.
 7. **CLI.** `cmd/levelrail-cli/settings_ingress.go` (H) for `--preview-domain`; new `cmd/levelrail-cli/domains_preview_domain.go` and test for the verb group; `cmd/levelrail-cli/domains.go` dispatch line. Tests: Tier 2 CLI.
 8. **Cloudflare verify.** `internal/api/settings_ingress_cloudflare.go` or `cloudflare_dns.go` verify call and scope report, `cmd/levelrail-cli/settings_ingress_cloudflare.go`, tests with a fake Cloudflare server. Needs the owner to confirm the verify endpoint.

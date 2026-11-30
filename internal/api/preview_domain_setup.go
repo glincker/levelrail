@@ -41,6 +41,18 @@ type previewDomainDisableResponse struct {
 	Disabled bool              `json:"disabled"`
 	Domain   string            `json:"domain,omitempty"`
 	Removed  []domainDNSResult `json:"removed"`
+	Leftover []domainDNSResult `json:"leftover,omitempty"`
+}
+
+// leftoverDNS picks the results where the record may still exist at the provider.
+func leftoverDNS(rs []domainDNSResult) []domainDNSResult {
+	var out []domainDNSResult
+	for _, r := range rs {
+		if r.DNS == dnsResultError || r.DNS == dnsResultSkipped {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 type previewDomainStatusResponse struct {
@@ -127,6 +139,11 @@ func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusUnprocessableEntity, out)
 		return
 	}
+	if rt.runtimeSettings.String(ctx, runtimesettings.KeyPreviewsDomainPrivateIP) == "block" && isPrivateRecordValue(plan.Record.Value) {
+		out.DryRun = true
+		writeJSON(w, http.StatusUnprocessableEntity, out)
+		return
+	}
 	if !req.Confirm {
 		writeJSON(w, http.StatusOK, out)
 		return
@@ -164,7 +181,8 @@ func (rt *Router) handlePreviewDomainSetup(w http.ResponseWriter, r *http.Reques
 }
 
 // handlePreviewDomainDisable handles DELETE /api/v1/settings/previews/domain (root). Only the
-// wildcard record Levelrail tracked, and only while its value still matches, is removed.
+// wildcard record Levelrail tracked, and only while its value still matches, is removed. A failed removal keeps the setting and returns 502
+// unless ?force=true.
 func (rt *Router) handlePreviewDomainDisable(w http.ResponseWriter, r *http.Request) {
 	if rt.runtimeSettings == nil {
 		writeError(w, http.StatusServiceUnavailable, "runtime settings are not available")
@@ -179,8 +197,20 @@ func (rt *Router) handlePreviewDomainDisable(w http.ResponseWriter, r *http.Requ
 		// The tracked record of the apps base domain is keyed the same, so it is never ours to delete.
 		if strings.EqualFold(domain, rt.appsBaseDomain(ctx)) {
 			out.Removed = []domainDNSResult{{Domain: "*." + domain, DNS: dnsResultLeftInPlace, Message: "the preview domain is the apps base domain, so its wildcard record belongs to the base domain and was left in place"}}
-		} else if removed := rt.removeManagedDNS(ctx, r, "", "*."+domain); removed != nil {
-			out.Removed = removed
+		} else {
+			removed, lerr := rt.removeManagedDNSChecked(ctx, r, "", "*."+domain)
+			if removed != nil {
+				out.Removed = removed
+			}
+			// A record that could not be removed keeps the setting, so the next try still knows the domain.
+			if left := leftoverDNS(removed); (lerr != nil || len(left) > 0) && r.URL.Query().Get("force") != "true" {
+				if lerr != nil {
+					rt.logger.Error("api: preview domain: list tracked records failed", slog.String("error", lerr.Error()))
+				}
+				out.Leftover = left
+				writeJSON(w, http.StatusBadGateway, out)
+				return
+			}
 		}
 		if _, err := rt.runtimeSettings.Reset(ctx, runtimesettings.KeyPreviewsDomain); err != nil {
 			rt.logger.Error("api: preview domain: clear setting failed", slog.String("error", err.Error()))
@@ -240,7 +270,7 @@ func (rt *Router) PreviewWildcardState(ctx context.Context) (domain string, conf
 	if domain == "" {
 		return "", false, nil, nil
 	}
-	_, confirmed = rt.previewWildcardCached(ctx, domain, true)
+	confirmed = rt.previewWildcardForIngress(domain)
 	pol := rt.previewNamePolicy(ctx)
 	labels := append([]string{pol.DashboardLabel}, pol.Reserved...)
 	for _, l := range labels {

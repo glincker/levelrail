@@ -11,15 +11,12 @@ import (
 
 // Preview domain settings (ADR 090). The feature is off while previews.domain is empty.
 const (
-	KeyPreviewsDomain             = "previews.domain"
-	KeyPreviewsDomainNameStyle    = "previews.domain_name_style"
-	KeyPreviewsDomainReserved     = "previews.domain_reserved_labels"
-	KeyPreviewsDomainCollisions   = "previews.domain_collision_attempts"
-	KeyPreviewsDomainPrivateIP    = "previews.domain_private_ip"
-	KeyPreviewsDomainResolverWait = "previews.domain_resolver_timeout"
-	KeyPreviewsDomainCertWarnDays = "previews.domain_cert_warn_days"
-	KeyPreviewsDomainProxied      = "previews.domain_proxied"
-	KeyPreviewsDomainStateTTL     = "previews.domain_wildcard_state_ttl"
+	KeyPreviewsDomain           = "previews.domain"
+	KeyPreviewsDomainNameStyle  = "previews.domain_name_style"
+	KeyPreviewsDomainReserved   = "previews.domain_reserved_labels"
+	KeyPreviewsDomainCollisions = "previews.domain_collision_attempts"
+	KeyPreviewsDomainPrivateIP  = "previews.domain_private_ip"
+	KeyPreviewsDomainStateTTL   = "previews.domain_wildcard_state_ttl"
 )
 
 var previewDNSLabel = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
@@ -54,14 +51,6 @@ func previewReservedItemCheck(item string) error {
 	return nil
 }
 
-func previewResolverTimeoutCheck(canonical string) error {
-	d, err := time.ParseDuration(canonical)
-	if err != nil || d < 200*time.Millisecond || d > time.Minute {
-		return fmt.Errorf("duration must be between 200ms and 1m")
-	}
-	return nil
-}
-
 func init() {
 	Register(Definition{
 		Key: KeyPreviewsDomain, Category: CategoryNetworking, Kind: KindString, Default: "",
@@ -92,24 +81,6 @@ func init() {
 		Env: "APP_PREVIEWS_DOMAIN_PRIVATE_IP", Apply: ApplyLive, AllowedStrings: []string{"warn", "block"},
 		Title:       "Preview domain on a private address",
 		Description: "warn shows a notice when the preview domain points at a private address. block refuses to set it up.",
-	})
-	Register(Definition{
-		Key: KeyPreviewsDomainResolverWait, Category: CategoryNetworking, Kind: KindDuration, Default: "3s",
-		Env: "APP_PREVIEWS_DOMAIN_RESOLVER_TIMEOUT", Apply: ApplyLive, CheckValue: previewResolverTimeoutCheck,
-		Title:       "Preview domain resolver timeout",
-		Description: "How long the resolver check waits for the sample preview name to answer.",
-	})
-	Register(Definition{
-		Key: KeyPreviewsDomainCertWarnDays, Category: CategoryNetworking, Kind: KindInt, Default: "14",
-		Env: "APP_PREVIEWS_DOMAIN_CERT_WARN_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 60),
-		Title:       "Preview certificate warning",
-		Description: "Days before the wildcard certificate expires when an alert fires.",
-	})
-	Register(Definition{
-		Key: KeyPreviewsDomainProxied, Category: CategoryNetworking, Kind: KindBool, Default: "false",
-		Env: "APP_PREVIEWS_DOMAIN_PROXIED", Apply: ApplyLive,
-		Title:       "Proxy the preview wildcard record",
-		Description: "Route the wildcard record through the DNS provider proxy. Ignored when the target is a private address.",
 	})
 	Register(Definition{
 		Key: KeyPreviewsDomainStateTTL, Category: CategoryNetworking, Kind: KindDuration, Default: "10m",

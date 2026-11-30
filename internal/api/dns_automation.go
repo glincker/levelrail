@@ -434,17 +434,27 @@ func recordsOf(rrs []libdns.RR) []libdns.Record {
 // removeManagedDNS deletes the records Levelrail created for domain, matched
 // by exact value so a record someone has since changed is left alone.
 func (rt *Router) removeManagedDNS(ctx context.Context, r *http.Request, app, domain string) []domainDNSResult {
+	out, _ := rt.removeManagedDNSChecked(ctx, r, app, domain)
+	return out
+}
+
+// removeManagedDNSChecked is removeManagedDNS that also reports a failed tracking list, so a caller
+// that must not forget a record it could not read can stop.
+func (rt *Router) removeManagedDNSChecked(ctx context.Context, r *http.Request, app, domain string) ([]domainDNSResult, error) {
 	ms := rt.managedDNS()
 	if ms == nil {
-		return nil
+		return nil, nil
 	}
 	rows, err := ms.ListManagedDNSRecords(ctx, domain)
-	if err != nil || len(rows) == 0 {
-		return nil
+	if err != nil {
+		return nil, err
+	}
+	if len(rows) == 0 {
+		return nil, nil
 	}
 	target, err := rt.resolveDNSTarget(ctx, domain)
 	if err != nil || target == nil {
-		return []domainDNSResult{{Domain: domain, DNS: dnsResultSkipped, Message: "the DNS provider is not reachable; the record was left in place"}}
+		return []domainDNSResult{{Domain: domain, DNS: dnsResultSkipped, Message: "the DNS provider is not reachable; the record was left in place"}}, nil
 	}
 	var out []domainDNSResult
 	for _, row := range rows {
@@ -477,7 +487,7 @@ func (rt *Router) removeManagedDNS(ctx context.Context, r *http.Request, app, do
 		res.DNS, res.Message = "deleted", "removed the record Levelrail created"
 		out = append(out, res)
 	}
-	return out
+	return out, nil
 }
 
 // recordDNSAudit writes one audit row for a DNS record change.

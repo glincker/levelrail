@@ -681,13 +681,10 @@ preview.max_concurrent
 preview.min_interval_seconds
 preview.render_timeout_seconds
 previews.domain
-previews.domain_cert_warn_days
 previews.domain_collision_attempts
 previews.domain_name_style
 previews.domain_private_ip
-previews.domain_proxied
 previews.domain_reserved_labels
-previews.domain_resolver_timeout
 previews.domain_wildcard_state_ttl
 previews.migrate_timeout
 previews.migrate_wait

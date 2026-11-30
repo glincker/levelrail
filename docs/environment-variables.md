@@ -264,13 +264,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PAGES_PROXY_RESPONSE_TIMEOUT` | [`pages.proxy_response_timeout`](/runtime-settings#networking) | `30s` |
 | `APP_OIDC_LISTEN_PORT` | [`pipelines.oidc_listen_port`](/runtime-settings#networking) | `9095` |
 | `APP_PREVIEWS_DOMAIN` | [`previews.domain`](/runtime-settings#networking) | empty |
-| `APP_PREVIEWS_DOMAIN_CERT_WARN_DAYS` | [`previews.domain_cert_warn_days`](/runtime-settings#networking) | `14` |
 | `APP_PREVIEWS_DOMAIN_COLLISION_ATTEMPTS` | [`previews.domain_collision_attempts`](/runtime-settings#networking) | `9` |
 | `APP_PREVIEWS_DOMAIN_NAME_STYLE` | [`previews.domain_name_style`](/runtime-settings#networking) | `pr` |
 | `APP_PREVIEWS_DOMAIN_PRIVATE_IP` | [`previews.domain_private_ip`](/runtime-settings#networking) | `warn` |
-| `APP_PREVIEWS_DOMAIN_PROXIED` | [`previews.domain_proxied`](/runtime-settings#networking) | `false` |
 | `APP_PREVIEWS_DOMAIN_RESERVED_LABELS` | [`previews.domain_reserved_labels`](/runtime-settings#networking) | `www:api:mail:admin:dashboard:app:status` |
-| `APP_PREVIEWS_DOMAIN_RESOLVER_TIMEOUT` | [`previews.domain_resolver_timeout`](/runtime-settings#networking) | `3s` |
 | `APP_PREVIEWS_DOMAIN_WILDCARD_STATE_TTL` | [`previews.domain_wildcard_state_ttl`](/runtime-settings#networking) | `10m` |
 | `LEVELRAIL_PROXY_UNROUTED_TO_LEVELRAIL` | [`proxy.unrouted_to_levelrail`](/runtime-settings#networking) | `false` |
 | `APP_TRUST_LOOPBACK_FORWARDED` | [`security.trust_loopback_forwarded_headers`](/runtime-settings#networking) | `true` |
