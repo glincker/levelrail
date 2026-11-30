@@ -340,6 +340,10 @@ Endpoints for:
 | GET | /api/v1/settings/vacation-freeze | AbilityRead | handleGetVacationFreeze |
 | PUT | /api/v1/settings/vacation-freeze | AbilityRoot | handlePutVacationFreeze |
 | DELETE | /api/v1/settings/vacation-freeze | AbilityRoot | handleDeleteVacationFreeze |
+| GET | /api/v1/settings/previews/domain/status | AbilityRead | handlePreviewDomainStatus |
+| POST | /api/v1/settings/previews/domain/setup | AbilityRoot | handlePreviewDomainSetup |
+| DELETE | /api/v1/settings/previews/domain | AbilityRoot | handlePreviewDomainDisable |
+| POST | /api/v1/settings/previews/domain/check | AbilityRoot | handlePreviewDomainCheck |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -1476,6 +1480,9 @@ Endpoints for:
 | GET | /api/v1/backup-targets/field-descriptors | AbilityRead | handleGetBackupTargetFields |
 | GET | /api/v1/domains/{domain}/dns-check | AbilityRead | handleDomainDNSCheck |
 | POST | /api/v1/domains/{domain}/dns-check | AbilityRead | handleDomainDNSCheck |
+| POST | /api/v1/domains/{domain}/dns/connect/start | AbilityRoot | handleDomainConnectStart |
+| GET | /api/v1/domains/dns/connect/return | AbilityRoot | handleDomainConnectReturn |
+| GET | /api/v1/domains/{domain}/dns/connect/status | AbilityRoot | handleDomainConnectStatus |
 
 ## Built-in Container Registry
 

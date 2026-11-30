@@ -111,6 +111,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerCatalogRoutes(mux)
 	rt.registerEnvProtectionRoutes(mux)
 	rt.registerStandaloneDomainRoutes(mux)
+	rt.registerDomainConnectRoutes(mux)
 	rt.registerParkedDomainRoutes(mux)
 	rt.registerDNSWatchRoutes(mux)
 	rt.registerDNSQueryRoutes(mux)
