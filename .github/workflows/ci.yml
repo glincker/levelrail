@@ -244,8 +244,11 @@ jobs:
           mapfile -t buildable < <(go list -f '{{if .GoFiles}}{{.ImportPath}}{{end}}' "${packages[@]}")
           if [ "${#buildable[@]}" -gt 0 ]; then go build "${buildable[@]}"; fi
 
+      # Pull requests get vet through golangci-lint (govet is enabled in .golangci.yml).
+      # Pushes, the nightly and any pull request that changes go.mod, the lint config or
+      # this pipeline keep the standalone run over every affected package.
       - name: go vet
-        if: needs.plan.outputs.scope != 'none'
+        if: needs.plan.outputs.scope != 'none' && (github.event_name != 'pull_request' || needs.changes.outputs.lint == 'all' || needs.changes.outputs.full == 'true')
         env:
           PACKAGES: ${{ needs.plan.outputs.packages }}
         run: |
@@ -256,27 +259,14 @@ jobs:
         if: needs.plan.outputs.scope != 'none'
         run: scripts/check-fanin.sh
 
-      # Manifest-driven drift check (scripts/regen/manifest.yaml). Writes nothing
-      # tracked and caches nothing, so it is cheap enough to run on drafts too.
-      - name: Generated files drift (regen)
-        if: needs.plan.outputs.scope != 'none'
-        env:
-          REGEN_CACHE: 'off'
-        run: go run ./scripts/regen -check -all -generators-only
-
-      # Generators need Go (and the runner's node); heavy, so skipped on drafts.
-      - name: Generated files are current
-        if: needs.plan.outputs.scope != 'none' && needs.changes.outputs.draft != 'true'
-        run: scripts/code-gen-check.sh
-
       # tools/ is its own module, so the package list above never reaches it.
       - name: Release notes generator
         if: needs.changes.outputs.tools == 'true'
         run: go -C tools vet ./releasenotes/ && go -C tools test ./releasenotes/
 
-  # Own job so the compile runs beside build-vet instead of after it.
-  cross-compile:
-    name: Cross-compile
+  # Own job so the generators run beside build-vet instead of after it.
+  regen-drift:
+    name: Generated files
     needs: [changes, plan]
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
@@ -300,29 +290,70 @@ jobs:
           remote-cache-key-id: ${{ secrets.GOCACHE_KEY_ID }}
           remote-cache-secret: ${{ secrets.GOCACHE_SECRET }}
           remote-cache-endpoint: ${{ vars.GOCACHE_ENDPOINT }}
+          cache-prefix: go-build
+          save: ${{ env.CI_SAVE_CACHE == 'true' }}
+
+      # Manifest-driven drift check (scripts/regen/manifest.yaml). Writes nothing
+      # tracked and caches nothing, so it is cheap enough to run on drafts too.
+      - name: Generated files drift (regen)
+        if: needs.plan.outputs.scope != 'none'
+        env:
+          REGEN_CACHE: 'off'
+        run: go run ./scripts/regen -check -all -generators-only
+
+      # Generators need Go (and the runner's node); heavy, so skipped on drafts.
+      - name: Generated files are current
+        if: needs.plan.outputs.scope != 'none' && needs.changes.outputs.draft != 'true'
+        run: scripts/code-gen-check.sh
+
+  # Own job so the compile runs beside build-vet instead of after it.
+  cross-compile:
+    name: Cross-compile (${{ matrix.name }})
+    needs: [changes, plan]
+    if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: cli windows amd64, goos: windows, goarch: amd64, pkg: ./cmd/levelrail-cli, cgo: "0"}
+          - {name: cli windows arm64, goos: windows, goarch: arm64, pkg: ./cmd/levelrail-cli, cgo: "0"}
+          - {name: cli darwin arm64, goos: darwin, goarch: arm64, pkg: ./cmd/levelrail-cli, cgo: "0"}
+          - {name: node agent darwin arm64, goos: darwin, goarch: arm64, pkg: ./cmd/levelrail-agent, cgo: "0"}
+          - {name: node agent darwin amd64, goos: darwin, goarch: amd64, pkg: ./cmd/levelrail-agent, cgo: "0"}
+    steps:
+      - name: Planning passed
+        if: needs.plan.result != 'success'
+        run: |
+          echo "::error::Detect changed areas: ${{ needs.changes.result }}, Plan Go work: ${{ needs.plan.result }}"
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go (cached)
+        if: needs.plan.outputs.scope != 'none'
+        uses: ./.github/actions/setup-go-cached
+        with:
+          remote-cache-bucket: ${{ vars.GOCACHE_BUCKET }}
+          remote-cache-region: ${{ vars.GOCACHE_REGION || 'us-east-1' }}
+          remote-cache-key-id: ${{ secrets.GOCACHE_KEY_ID }}
+          remote-cache-secret: ${{ secrets.GOCACHE_SECRET }}
+          remote-cache-endpoint: ${{ vars.GOCACHE_ENDPOINT }}
           cache-prefix: go-build-cross
           save: ${{ env.CI_SAVE_CACHE == 'true' }}
 
-      # release.yml ships the CLI for these targets; a unix-only call in a
-      # shared package otherwise only fails at tag time.
-      - name: Cross-compile CLI (windows, darwin)
+      # release.yml ships the CLI and node agent for these targets; a unix-only call in a
+      # shared package otherwise only fails at tag time. One job per target, so they build in parallel.
+      - name: Cross-compile ${{ matrix.name }}
         if: needs.plan.outputs.scope != 'none'
         env:
-          CGO_ENABLED: "0"
-        run: |
-          GOOS=windows GOARCH=amd64 go build -o /dev/null ./cmd/levelrail-cli
-          GOOS=windows GOARCH=arm64 go build -o /dev/null ./cmd/levelrail-cli
-          GOOS=darwin GOARCH=arm64 go build -o /dev/null ./cmd/levelrail-cli
-
-      # Node agents run on Mac hosts, so a linux-only import in the agent
-      # tree must fail here rather than on a user's machine.
-      - name: Cross-compile node agent (darwin)
-        if: needs.plan.outputs.scope != 'none'
-        env:
-          CGO_ENABLED: "0"
-        run: |
-          GOOS=darwin GOARCH=arm64 go build -o /dev/null ./cmd/levelrail-agent
-          GOOS=darwin GOARCH=amd64 go build -o /dev/null ./cmd/levelrail-agent
+          CGO_ENABLED: ${{ matrix.cgo }}
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          TARGET: ${{ matrix.pkg }}
+        run: go build -o /dev/null "$TARGET"
 
   # Lanes come from scripts/ci-go-plan.sh: internal/api sharded by test
   # name when it is affected, Docker-backed packages with bounded -p, the
@@ -1038,7 +1069,7 @@ jobs:
   # failed or was cancelled. A skipped job had no work for this change.
   ci-required:
     name: CI required
-    needs: [changes, plan, build-vet, cross-compile, lint, kit, tfprovider, test-go, test-api, test-rest, web-check, web-test, install-sh, install-cli-macos, install-cli-windows, release-pacing]
+    needs: [changes, plan, build-vet, regen-drift, cross-compile, lint, kit, tfprovider, test-go, test-api, test-rest, web-check, web-test, install-sh, install-cli-macos, install-cli-windows, release-pacing]
     if: always()
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 3
