@@ -367,3 +367,17 @@ func TestContextWithKoYamlIsRefused(t *testing.T) {
 		t.Error("ko ran despite the refusal")
 	}
 }
+
+func TestTargetSymlinkedOutsideContextIsRefused(t *testing.T) {
+	install(t)
+	d := newDriver(t, kodriver.Config{DockerDaemon: true})
+	ctxDir := goContext(t)
+	outside := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(ctxDir, "cmd")); err != nil {
+		t.Fatal(err)
+	}
+	_, err := d.Build(context.Background(), build.Request{ContextDir: ctxDir, Tag: okTag, Target: "cmd"}, nil)
+	if !errors.Is(err, build.ErrDriverUnsupported) {
+		t.Fatalf("want ErrDriverUnsupported, got %v", err)
+	}
+}

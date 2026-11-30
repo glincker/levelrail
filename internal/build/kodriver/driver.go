@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -152,6 +153,9 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 	if err != nil {
 		return nil, err
 	}
+	if err := targetInsideContext(req.ContextDir, pkg); err != nil {
+		return nil, err
+	}
 	tmp, err := os.MkdirTemp("", "ko-build-")
 	if err != nil {
 		return nil, fmt.Errorf("ko: private temp dir: %w", err)
@@ -240,4 +244,26 @@ func classify(ctx context.Context, err error, tail string) error {
 		return fmt.Errorf("ko: build failed: %w", err)
 	}
 	return fmt.Errorf("ko: build failed: %w: %s", err, msg)
+}
+
+// targetInsideContext refuses a main package whose real path leaves the context through a symlink.
+func targetInsideContext(ctxDir, pkg string) error {
+	if pkg == "." {
+		return nil
+	}
+	realCtx, err := filepath.EvalSymlinks(ctxDir)
+	if err != nil {
+		return fmt.Errorf("ko: resolve build context: %w", err)
+	}
+	realPkg, err := filepath.EvalSymlinks(filepath.Join(ctxDir, pkg))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("ko: resolve main package: %w", err)
+	}
+	if rel, err := filepath.Rel(realCtx, realPkg); err != nil || !filepath.IsLocal(rel) {
+		return fmt.Errorf("%w: ko main package %q resolves outside the build context", build.ErrDriverUnsupported, pkg)
+	}
+	return nil
 }
