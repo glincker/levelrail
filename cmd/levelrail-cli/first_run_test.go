@@ -85,7 +85,7 @@ func TestSetup_FirstRunFlow(t *testing.T) {
 	if !strings.Contains(strings.Join(gotArgs, " "), "--api-url https://deploy.example.com") {
 		t.Errorf("login args = %v", gotArgs)
 	}
-	for _, want := range []string{"lr doctor", "lr up", "lr ls", "▀"} {
+	for _, want := range []string{"lr doctor", "lr up", "lr ls", "▟█"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("output missing %q: %q", want, out.String())
 		}
@@ -103,5 +103,21 @@ func TestSetup_FirstRunFlow(t *testing.T) {
 func TestSetup_FirstRunMakesNoReleaseFeedCall(t *testing.T) {
 	if !hintSkipVerbs["setup"] {
 		t.Fatal("setup must never start the update hint: first run only contacts the configured server")
+	}
+}
+
+func TestBannerInfo_TechnicalLinesOnly(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	info := bannerInfo("levelrail-cli-test", "https://api.example.com/")
+	if len(info) < 2 || !strings.HasPrefix(info[0], "Levelrail CLI ") || info[1] != "api.example.com" {
+		t.Fatalf("banner info = %q", info)
+	}
+	for _, l := range info {
+		if strings.Contains(l, "Studios") {
+			t.Fatalf("no marketing text beside the mark: %q", l)
+		}
+	}
+	if got := shortPath("/a/very/long/path/to/some/project/folder", 20); got != "~/…/project/folder" && !strings.HasSuffix(got, "project/folder") {
+		t.Fatalf("shortPath = %q", got)
 	}
 }
