@@ -98,11 +98,12 @@ type Engine struct {
 	fullResync time.Duration
 	now        func() time.Time
 
-	workers    int
-	keyTimeout time.Duration
-	keyed      func(name string) bool
-	qmu        sync.Mutex
-	queue      *keyQueue
+	workers             int
+	keyTimeout          time.Duration
+	statusTimeoutSource func() time.Duration
+	keyed               func(name string) bool
+	qmu                 sync.Mutex
+	queue               *keyQueue
 
 	eventDriven       atomic.Bool
 	eventDrivenSource func() bool
@@ -180,17 +181,19 @@ func (e *Engine) reconcileKeyed(ctx context.Context, c Controller) {
 		e.logger.Warn("reconcile cut at the per-app time limit", slog.String("controller", c.Name()), slog.Duration("limit", e.keyTimeout))
 	}
 	if result.KeyOnly && result.RequeueAfter > 0 {
-		time.AfterFunc(result.RequeueAfter, func() { e.requeueKey(c) })
+		name := c.Name()
+		time.AfterFunc(result.RequeueAfter, func() { e.requeueKey(name) })
 	}
 }
 
-// requeueKey re-adds c alone; a stopped pool or a deleted app drops it.
-func (e *Engine) requeueKey(c Controller) {
+// requeueKey re-adds name with the controller the latest pass built, so a
+// timer never revives an instance bound to state that has since changed.
+func (e *Engine) requeueKey(name string) {
 	e.qmu.Lock()
 	q := e.queue
 	e.qmu.Unlock()
 	if q != nil {
-		q.requeue(c, e.now())
+		q.requeue(name, e.now())
 	}
 }
 
@@ -409,7 +412,11 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 		sig, due := e.persisted.due(c.Name(), result.Conditions, now, e.fullResync)
 		changed = due
 		if due {
-			if serr := e.store.UpsertConditions(ctx, c.Name(), result.Conditions); serr != nil {
+			// A reconcile cut at its time limit leaves ctx dead; its failure must still be stored.
+			sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), e.statusWriteTimeout())
+			serr := e.store.UpsertConditions(sctx, c.Name(), result.Conditions)
+			cancel()
+			if serr != nil {
 				e.logger.Error("persisting reconcile status failed",
 					slog.String("controller", c.Name()),
 					slog.String("error", serr.Error()),

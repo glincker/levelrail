@@ -688,6 +688,7 @@ func (s *bootState) serve() error {
 	engine.SetBootPasses(bootPassDelays(logger, rs.List(rsCtx, runtimesettings.KeyBootRechecks)), rs.Duration(rsCtx, runtimesettings.KeyBootEventRecheck))
 	engine.SetResyncSource(resyncFromSettings(rsCtx, rs))
 	engine.SetEventDrivenSource(func() bool { return rs.Bool(rsCtx, runtimesettings.KeyReconcileEventDriven) })
+	engine.SetStatusTimeoutSource(func() time.Duration { return rs.Duration(rsCtx, runtimesettings.KeyReconcileStatusTimeout) })
 	engineErr := engine.Run(ctx, events, resyncInterval)
 
 	drainCtx, drainCancel := context.WithTimeout(context.Background(), envDurationOr(logger, shutdownDrainEnv, defaultShutdownDrain))
