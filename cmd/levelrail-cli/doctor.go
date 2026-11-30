@@ -46,6 +46,8 @@ func runDoctor(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runDoctorMacOS(prog, args[1:], stdout, stderr, lookupEnv)
 		case "explain":
 			return runDoctorExplain(prog, args[1:], stdout, stderr, lookupEnv)
+		case "node":
+			return runDoctorNode(prog, args[1:], stdout, stderr, lookupEnv)
 		}
 	}
 	diskOnly := len(args) > 0 && args[0] == "disk"
@@ -215,6 +217,7 @@ func doctorUsage(prog string) string {
   %[1]s doctor paths [flags]
   %[1]s doctor reachability [flags]
   %[1]s doctor client [flags]
+  %[1]s doctor node [--agent-addr host:port] [--ca-fingerprint SHA256] [flags]
   %[1]s doctor cloud [--json]
   %[1]s doctor macos [--json]   (offline: Lima, virtualization, disk and ports for the macOS VM runtime)
   %[1]s doctor explain <check-id> [flags]
