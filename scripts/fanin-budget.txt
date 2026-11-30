@@ -42,6 +42,7 @@ internal/gitprovider/reporef 46
 internal/gitsshkey 27
 internal/gpu 190
 internal/identity 190
+internal/keyfile 32
 internal/loadbalancer 201
 internal/mailtemplates 21
 internal/meshpath 46
