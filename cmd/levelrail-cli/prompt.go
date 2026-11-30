@@ -17,9 +17,8 @@ func runPrompt(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		_, _ = fmt.Fprintf(stderr, "%s: prompt takes no arguments\n", prog)
 		return exitUsage
 	}
-	profile := resolveProfile("", lookupEnv)
-	out := "lr:" + profile
-	if sc, _ := apiclient.ReadContext(prog, profile); sc.Team != "" {
+	out := "lr:" + activeContextLabel(prog, lookupEnv)
+	if sc, _ := apiclient.ReadContext(prog, resolveProfile("", lookupEnv)); sc.Team != "" {
 		out += "/" + sc.Team
 	}
 	_, _ = fmt.Fprintln(stdout, out)

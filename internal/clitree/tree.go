@@ -427,6 +427,7 @@ var Tree = map[string]*Node{
 	"explain":                  nil,
 	"rollout":                  {Subs: map[string]*Node{"pause": nil, "resume": nil, "abort": nil, "status": nil, "waves": nil, "history": nil, "undo": nil, "restart": nil, "state": nil}},
 	"config":                   {Subs: map[string]*Node{"get-contexts": nil, "current-context": nil, "use-context": nil, "set-context": nil, "delete-context": nil, "set": nil, "get": nil}},
+	"context":                  {Subs: map[string]*Node{"list": nil, "show": nil, "use": nil, "set": nil, "unprotect": nil}},
 	"prompt":                   nil,
 	"get":                      nil,
 	"describe":                 nil,

@@ -227,7 +227,7 @@ func renameProfile(prog, from, to string) error {
 	}); err != nil {
 		return err
 	}
-	if sc, _ := apiclient.ReadContext(prog, from); sc.Team != "" || sc.Project != "" {
+	if sc, _ := apiclient.ReadContext(prog, from); sc.Team != "" || sc.Project != "" || sc.Protected {
 		_ = apiclient.WriteContext(prog, to, sc)
 		_ = apiclient.WriteContext(prog, from, apiclient.Scope{})
 	}

@@ -167,7 +167,8 @@ func runTeamsUse(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if !ok {
 		return code
 	}
-	scope := apiclient.Scope{Project: *project}
+	prev, _ := apiclient.ReadContext(prog, c.profile)
+	scope := apiclient.Scope{Project: *project, Protected: prev.Protected}
 	if nargs == 1 {
 		scope.Team = c.args[0]
 		if _, err := c.client.GetTeam(context.Background(), scope.Team); err != nil {
