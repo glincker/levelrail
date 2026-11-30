@@ -33,9 +33,12 @@ import (
 // API over the local socket. It never shells out to the `docker` CLI,
 // per the project's Docker Engine API only rule.
 type Client struct {
-	cli   *dockerclient.Client
-	guard *guardTransport
-	cdi   cdiCache
+	cli *dockerclient.Client
+
+	extraCacheMu sync.RWMutex
+	extraCache   BuildCacheAdmin
+	guard        *guardTransport
+	cdi          cdiCache
 	// instanceLabelKey/instanceLabelValue, when both set (WithInstanceLabel),
 	// are stamped onto every container and network this Client creates
 	// (Create, EnsureNetwork) and used to scope every by-name lookup this
