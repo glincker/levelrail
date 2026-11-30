@@ -105,7 +105,8 @@ func TestK8sListWorkloads(t *testing.T) {
 	forbid = true
 	mu.Unlock()
 	rec = do(rt, cookie, k8sClustersPath+"/dev/workloads")
-	if rec.Code != http.StatusBadGateway || strings.Contains(rec.Body.String(), "SERVER_BODY_LEAK") || !strings.Contains(rec.Body.String(), "refused") {
+	if rec.Code != http.StatusBadGateway || strings.Contains(rec.Body.String(), "SERVER_BODY_LEAK") || !strings.Contains(rec.Body.String(), "refused") ||
+		!strings.Contains(rec.Body.String(), "workloads ClusterRole from clusters rbac --workloads") || strings.Contains(rec.Body.String(), "--cluster-read") {
 		t.Fatalf("forbidden = %d %s", rec.Code, rec.Body.String())
 	}
 
