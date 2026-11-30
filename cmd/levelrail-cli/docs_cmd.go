@@ -111,14 +111,21 @@ func firstExample(help string) string {
 
 func docsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s docs <topic> [--json]
+  %[1]s docs topics [--json]
   %[1]s docs [--format markdown|json|man | --json] [--out-dir DIR]
+
+"docs <topic>" prints a short guide, offline, from text built into the binary:
+getting-started, deploy, domains, env, auth, doctor, update, troubleshooting.
+"docs topics" lists them.
 
 Dumps the command tree with each group's help text. Offline and
 deterministic, so skills and docs can be generated from it.
 --json is the same as --format json.
 --out-dir writes one markdown file per top-level command plus INDEX.md.
 --format man needs --out-dir and writes one levelrail-cli-<command>.1 page per
-top-level command. JSON also lists every leaf command with its flags (name,
+top-level command, plus lrail.1 and levelrail-cli.1: the main commands, the
+topics and a list of the group pages. JSON also lists every leaf command with its flags (name,
 type, default) and one example when the help text has one.
 `, prog)
 }
@@ -230,9 +237,16 @@ func docsManPages(nodes []docsNode) map[string]string {
 		}
 	}
 	files := map[string]string{}
+	names := make([]string, 0, len(pages))
 	for top, b := range pages {
-		files["levelrail-cli-"+top+".1"] = b.String()
+		name := "levelrail-cli-" + top + ".1"
+		files[name] = b.String()
+		names = append(names, name)
 	}
+	sort.Strings(names)
+	overview := docsOverviewPage(names)
+	files["lrail.1"] = overview
+	files["levelrail-cli.1"] = overview
 	return files
 }
 
@@ -259,6 +273,24 @@ func docsFiles(nodes []docsNode) map[string]string {
 }
 
 func runDocs(prog string, args []string, stdout, stderr io.Writer, _ func(string) (string, bool)) int {
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		topic := args[0]
+		tfs := flag.NewFlagSet(prog+" docs "+topic, flag.ContinueOnError)
+		tfs.SetOutput(stderr)
+		tfs.Usage = func() { _, _ = fmt.Fprint(stderr, docsUsage(prog)) }
+		jsonOut := tfs.Bool("json", false, "print the topic as JSON")
+		if err := tfs.Parse(args[1:]); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return exitOK
+			}
+			return exitUsage
+		}
+		if tfs.NArg() > 0 {
+			_, _ = fmt.Fprint(stderr, docsUsage(prog))
+			return exitUsage
+		}
+		return runDocsTopic(prog, topic, *jsonOut, stdout, stderr)
+	}
 	fs := flag.NewFlagSet(prog+" docs", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, docsUsage(prog)) }
