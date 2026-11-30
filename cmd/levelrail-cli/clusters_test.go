@@ -178,3 +178,21 @@ func TestClustersRBACIngressListIsClusterReadOnlyAndFooterNamesNamespace(t *test
 		t.Errorf("ingress list belongs only to the cluster-read role:\n%s", cr)
 	}
 }
+
+func TestRun_ClustersConnectLocalSendsKind(t *testing.T) {
+	var gotBody map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(b, &gotBody)
+		_, _ = w.Write([]byte(`{"name":"dev","server":"https://127.0.0.1:6443","auth_mode":"token","kind":"local"}`))
+	}))
+	defer srv.Close()
+	kc := filepath.Join(t.TempDir(), "kubeconfig")
+	if err := os.WriteFile(kc, []byte("apiVersion: v1"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "connect", "dev", "--local", "--kubeconfig", kc, "--api-url", srv.URL})
+	if gotBody["kind"] != "local" || !strings.Contains(stdout, "local") {
+		t.Errorf("kind not sent or shown: %v %q", gotBody, stdout)
+	}
+}

@@ -73,11 +73,15 @@ Both are needed. Weakening the setting asks for confirmation, and the connect is
 
 ## Can I connect a local or private cluster?
 
-Yes, after turning on `k8s.allow_private_api`. API servers on private or loopback addresses (a local Kind or k3d cluster, a private network) are refused by default. Metadata and link-local addresses are always refused.
+Yes. Mark the cluster as local with `--local`. A local cluster (a Kind or k3d cluster on this host, or an API server on a private address) may use a loopback or private API server address, for that cluster only. Every other cluster keeps the default refusal, and metadata and link-local addresses are always refused.
 
 ```bash
-levelrail-cli settings runtime set k8s.allow_private_api true
+levelrail-cli clusters connect dev --local --kubeconfig ./kind-kubeconfig.yaml
 ```
+
+The `kind` field on a cluster is `remote` (the default) or `local`. `agent` is reserved and refused for now. `clusters list` shows the kind. Redirects from the API server are never followed.
+
+The runtime setting `k8s.allow_private_api` still exists. It opens private and loopback addresses for every cluster at once, so prefer `--local` for a single cluster.
 
 ## What can I do after connecting?
 
@@ -138,7 +142,7 @@ The feature itself is experimental. See [Feature status](/feature-status) for ho
 
 - `kubernetes clusters are off; enable the runtime setting k8s.clusters_enabled`: turn the setting on.
 - `storing cluster credentials needs the secrets master key`: set up the master key. If `APP_MASTER_KEY` is set and malformed, fix it or unset it to use the key file.
-- `api server address refused: private and loopback addresses need the runtime setting k8s.allow_private_api`: see the private cluster section above.
+- `api server address refused: private and loopback addresses need kind local or the runtime setting k8s.allow_private_api`: connect the cluster with `--local`, see the private cluster section above.
 - `this credential is effectively cluster-admin ... and is refused` or `could not verify the credential is not cluster-admin`: use a namespaced Role, or the override described above.
 - `k8sconn: kubeconfig field refused: exec` (or another field name): replace the entry with embedded data or a token.
 - `k8sconn: context "NAME" not found`: check the `--context` value.

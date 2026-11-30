@@ -49,7 +49,7 @@ func runClusters(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 func clustersUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s clusters connect <name> (--kubeconfig FILE | --server URL --token-file FILE [--ca-file FILE]) [--context C] [--allow-cluster-admin] [flags]
+  %[1]s clusters connect <name> (--kubeconfig FILE | --server URL --token-file FILE [--ca-file FILE]) [--context C] [--local] [--allow-cluster-admin] [flags]
   %[1]s clusters list [flags]                 connected Kubernetes clusters
   %[1]s clusters show <name> [flags]          one cluster
   %[1]s clusters test <name> [flags]          read-only connection test
@@ -156,13 +156,14 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	name, rest := splitClusterName(args)
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, "clusters connect", "print the cluster as JSON to stdout and nothing else", stderr)
 	var kubeconfig, ctxName, server, tokenFile, caFile string
-	var allowAdmin bool
+	var allowAdmin, local bool
 	fs.StringVar(&kubeconfig, "kubeconfig", "", "kubeconfig file to read, or - for stdin; sent once, never stored locally")
 	fs.StringVar(&ctxName, "context", "", "kubeconfig context to use (default: the current one)")
 	fs.StringVar(&server, "server", "", "API server URL, for a service-account token instead of a kubeconfig")
 	fs.StringVar(&tokenFile, "token-file", "", "file holding the service-account token, or - for stdin")
 	fs.StringVar(&caFile, "ca-file", "", "file holding the cluster CA certificate (PEM)")
 	fs.BoolVar(&allowAdmin, "allow-cluster-admin", false, "accept a cluster-admin credential; also needs the server setting k8s.allow_cluster_admin")
+	fs.BoolVar(&local, "local", false, "mark this cluster local: its loopback or private API server is allowed for this row only")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -180,6 +181,9 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, newValidationError("only one input can read stdin"))
 	}
 	req := apiclient.ConnectK8sClusterRequest{Name: name, Context: ctxName, Server: server, AllowClusterAdmin: allowAdmin}
+	if local {
+		req.Kind = "local"
+	}
 	var err error
 	if kubeconfig != "" {
 		req.Kubeconfig, err = readSecretFileOrStdin(kubeconfig)
@@ -219,13 +223,13 @@ func printClustersTable(out io.Writer, rows []apiclient.K8sClusterResource) {
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tSERVER\tAUTH\tLAST CHECK")
+	_, _ = fmt.Fprintln(tw, "NAME\tKIND\tSERVER\tAUTH\tLAST CHECK")
 	for _, c := range rows {
 		check := c.LastCheckClass
 		if check == "" {
 			check = "never"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", c.Name, c.Server, c.AuthMode, check)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.Name, kindLabel(c.Kind), c.Server, c.AuthMode, check)
 	}
 	_ = tw.Flush()
 }
@@ -246,4 +250,11 @@ func printClusterNamespaces(out io.Writer, rows []apiclient.K8sNamespaceRow) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", n.Name, n.Phase)
 	}
 	_ = tw.Flush()
+}
+
+func kindLabel(k string) string {
+	if k == "" {
+		return "remote"
+	}
+	return k
 }

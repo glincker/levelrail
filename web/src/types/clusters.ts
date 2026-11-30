@@ -1,10 +1,13 @@
 // Shapes of the /api/v1/clusters endpoints (internal/api/k8s_clusters*.go). No secret fields exist.
 export type ClusterAuthMode = 'token' | 'client_cert'
 
+export type ClusterKind = 'remote' | 'local' | 'agent'
+
 export interface Cluster {
   name: string
   server: string
   auth_mode: ClusterAuthMode
+  kind: ClusterKind
   ca_fingerprint?: string
   context?: string
   created_by?: string

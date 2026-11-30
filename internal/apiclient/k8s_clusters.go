@@ -17,6 +17,7 @@ type K8sClusterResource struct {
 	CreatedAt      *time.Time `json:"created_at,omitempty"`
 	LastCheckedAt  *time.Time `json:"last_checked_at,omitempty"`
 	LastCheckClass string     `json:"last_check_class,omitempty"`
+	Kind           string     `json:"kind,omitempty"`
 }
 
 // ConnectK8sClusterRequest carries a kubeconfig, or a server with token and CA.
@@ -29,6 +30,8 @@ type ConnectK8sClusterRequest struct {
 	CA         string `json:"ca,omitempty"`
 	// AllowClusterAdmin accepts a cluster-admin credential when the server setting k8s.allow_cluster_admin is on.
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
+	// Kind is remote (default) or local.
+	Kind string `json:"kind,omitempty"`
 }
 
 // K8sClusterTestResult is the read-only connection check outcome.
