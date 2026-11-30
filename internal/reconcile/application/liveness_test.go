@@ -611,3 +611,28 @@ func TestLivenessTracker(t *testing.T) {
 		}
 	})
 }
+
+func TestController_Liveness_RequeuesAtProbeInterval(t *testing.T) {
+	backend := newLivenessBackend(t)
+	rt := newFakeRuntime(backend.port(t))
+	desired := livenessService(2, 500*time.Millisecond)
+	rt.seed(ContainerName("web", desired.Image, ""), true)
+
+	result, err := New("web", &fakeStore{svc: desired}, rt).Reconcile(context.Background())
+	if err != nil {
+		t.Fatalf("Reconcile() error = %v", err)
+	}
+	// A requeue keeps the engine's idle skip from parking the probe until the full resync.
+	if result.RequeueAfter != livenessProbeInterval {
+		t.Errorf("RequeueAfter = %v, want the probe interval %v", result.RequeueAfter, livenessProbeInterval)
+	}
+
+	plain := &store.DesiredService{Name: "web", Image: "img:v1", Port: 80}
+	result, err = New("web", &fakeStore{svc: plain}, rt).Reconcile(context.Background())
+	if err != nil {
+		t.Fatalf("Reconcile() error = %v", err)
+	}
+	if result.RequeueAfter != 0 {
+		t.Errorf("RequeueAfter = %v, want 0 with no liveness probe so the idle skip still applies", result.RequeueAfter)
+	}
+}
