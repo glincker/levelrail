@@ -29,6 +29,7 @@ func runDoctor(out io.Writer) int {
 	defer func() { _ = client.Close() }()
 	report := agent.NewOnboardingProbe(client, agentDataDir(), false, cloudmeta.SystemConfig())(ctx)
 	checks := localDoctorChecks(nodepreflight.Evaluate(report.Facts, time.Now(), nodepreflight.ConfigFromEnv(os.LookupEnv)))
+	checks = append(checks, hostDoctorChecks(ctx, client)...)
 	for _, c := range checks {
 		_, _ = fmt.Fprintf(out, "%-6s %-14s %s\n", c.Status, c.ID, c.Detail)
 		if c.Fix != "" {

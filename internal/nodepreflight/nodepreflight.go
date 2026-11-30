@@ -38,6 +38,9 @@ const (
 	StatusUnknown = "unknown"
 )
 
+// osWindows is a Windows node: Linux containers in the Docker Desktop VM, with the limits ADR 093 lists.
+const osWindows = "windows"
+
 // Check IDs, stable so the dashboard can translate their titles.
 const (
 	CheckDocker       = "docker"
@@ -164,6 +167,13 @@ func dockerCheck(f Facts) Check {
 	if f.DockerError != "" {
 		detail += ": " + f.DockerError
 	}
+	if f.OS == osWindows {
+		return Check{
+			ID: CheckDocker, Status: StatusFail, Detail: detail,
+			Fix:        "Install Docker Desktop with the WSL 2 backend, start it, and keep it in Linux containers mode; the agent dials its named pipe.",
+			FixCommand: "winget install --exact --id Docker.DockerDesktop",
+		}
+	}
 	return Check{
 		ID: CheckDocker, Status: StatusFail, Detail: detail,
 		Fix:        "Install Docker Engine and make sure the agent can read /var/run/docker.sock (run it as root or add its user to the docker group), then start the daemon.",
@@ -173,14 +183,22 @@ func dockerCheck(f Facts) Check {
 
 func architectureCheck(f Facts, cfg Config) Check {
 	for _, a := range cfg.Architectures {
-		if a == f.Arch && (f.OS == "" || f.OS == "linux") {
+		if a != f.Arch {
+			continue
+		}
+		if f.OS == "" || f.OS == "linux" {
 			return Check{ID: CheckArchitecture, Status: StatusPass, Detail: f.OS + "/" + f.Arch + " is supported"}
+		}
+		if f.OS == osWindows {
+			return Check{ID: CheckArchitecture, Status: StatusWarn,
+				Detail: f.OS + "/" + f.Arch + " is supported with limits: Linux containers only, in the Docker Desktop VM, with no host network enforcement, volume file browsing or mesh yet",
+				Fix:    "Fine for small apps and spare capacity; use a Linux node for anything that needs those features."}
 		}
 	}
 	return Check{
 		ID: CheckArchitecture, Status: StatusFail,
 		Detail: fmt.Sprintf("%s/%s is not a supported node platform (supported: linux on %s)", f.OS, f.Arch, strings.Join(cfg.Architectures, ", ")),
-		Fix:    "Use a Linux machine on a supported CPU architecture. Windows and macOS hosts cannot be nodes.",
+		Fix:    "Use a Linux machine (or Windows with Docker Desktop) on a supported CPU architecture. macOS hosts cannot be nodes.",
 	}
 }
 
@@ -217,6 +235,9 @@ func clockCheck(f Facts, receivedAt time.Time, cfg Config) Check {
 	detail := fmt.Sprintf("the node clock differs from the control plane by %s", abs.Round(time.Millisecond))
 	fix := "Enable time synchronization on the node so certificate validity and metric timestamps agree."
 	cmd := "sudo timedatectl set-ntp true"
+	if f.OS == osWindows {
+		cmd = "w32tm /resync"
+	}
 	switch {
 	case abs > cfg.MaxClockSkew:
 		return Check{ID: CheckClock, Status: StatusFail, Detail: detail + ", over the " + cfg.MaxClockSkew.String() + " limit", Fix: fix, FixCommand: cmd}
@@ -229,6 +250,11 @@ func clockCheck(f Facts, receivedAt time.Time, cfg Config) Check {
 func wireGuardCheck(f Facts) Check {
 	if f.WireGuardKernel {
 		return Check{ID: CheckWireGuard, Status: StatusPass, Detail: "the kernel WireGuard module is loaded"}
+	}
+	if f.OS == osWindows {
+		return Check{ID: CheckWireGuard, Status: StatusUnknown,
+			Detail: "the mesh is not available on Windows nodes yet, so this node reaches others through published ports",
+			Fix:    "Nothing to do for now; apps that need the private mesh belong on a Linux node."}
 	}
 	status := StatusWarn
 	detail := "the kernel WireGuard module is not loaded, so the mesh would use the slower userspace implementation"
@@ -254,11 +280,15 @@ func meshPortCheck(f Facts) Check {
 	case f.MeshPortBindable:
 		return Check{ID: CheckMeshPort, Status: StatusPass, Detail: fmt.Sprintf("UDP %d is free on this node", port)}
 	}
+	cmd := fmt.Sprintf("sudo ss -ulpn | grep ':%d '", port)
+	if f.OS == osWindows {
+		cmd = fmt.Sprintf("netstat -ano -p udp | findstr :%d", port)
+	}
 	return Check{
 		ID: CheckMeshPort, Status: StatusWarn,
 		Detail:     fmt.Sprintf("UDP %d is already in use on this node", port),
 		Fix:        "Stop whatever holds the port (often another WireGuard interface), or choose a different mesh port.",
-		FixCommand: fmt.Sprintf("sudo ss -ulpn | grep ':%d '", port),
+		FixCommand: cmd,
 	}
 }
 
@@ -276,6 +306,11 @@ func firewallCheck(f Facts) Check {
 		if g := hostprovider.For(hostprovider.ID(f.Provider), hostprovider.SourceMetadata); g.Name != "" {
 			fix = fmt.Sprintf("In %s, allow inbound UDP %d from the other nodes (the web rules for TCP 80 and 443 are separate). Steps: %s", g.Name, port, g.DocsURL)
 		}
+	}
+	if f.OS == osWindows {
+		return Check{ID: CheckFirewall, Status: StatusUnknown,
+			Detail: "host firewall enforcement for apps is Linux only, so this Windows node relies on Windows Defender Firewall and Docker Desktop's published ports",
+			Fix:    "Publish only the ports an app needs; keep Windows Defender Firewall on."}
 	}
 	return Check{
 		ID: CheckFirewall, Status: StatusUnknown,
