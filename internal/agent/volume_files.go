@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"runtime"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/docker"
@@ -23,7 +24,11 @@ type volumeMounter interface {
 type VolumeFileEntry = volumefiles.Entry
 
 // openVolumeStore resolves the volume on rt and confines a Store to it.
-func openVolumeStore(ctx context.Context, rt docker.Runtime, volume string) (*volumefiles.Store, error) {
+// A Windows mountpoint is a path inside the Docker Desktop VM, not on this host.
+func openVolumeStore(ctx context.Context, goos string, rt docker.Runtime, volume string) (*volumefiles.Store, error) {
+	if goos == "windows" {
+		return nil, volumefiles.ErrWindowsNode
+	}
 	vm, ok := rt.(volumeMounter)
 	if !ok {
 		return nil, ErrVolumeFilesUnsupported
@@ -41,7 +46,11 @@ func openVolumeStore(ctx context.Context, rt docker.Runtime, volume string) (*vo
 // runVolumeFile executes one op against the volume and returns its output stream.
 // Caps come from the agent's own env, so a control plane cannot raise them.
 func runVolumeFile(ctx context.Context, rt docker.Runtime, op *agentpb.VolumeFileOp, stdin io.Reader) (io.ReadCloser, error) {
-	st, err := openVolumeStore(ctx, rt, op.GetVolume())
+	return runVolumeFileOn(ctx, runtime.GOOS, rt, op, stdin)
+}
+
+func runVolumeFileOn(ctx context.Context, goos string, rt docker.Runtime, op *agentpb.VolumeFileOp, stdin io.Reader) (io.ReadCloser, error) {
+	st, err := openVolumeStore(ctx, goos, rt, op.GetVolume())
 	if err != nil {
 		return nil, err
 	}

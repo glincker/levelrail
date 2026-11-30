@@ -175,6 +175,8 @@ func volumeFileStatus(e error) int {
 		return http.StatusNotFound
 	case errors.Is(e, volumefiles.ErrTooLarge):
 		return http.StatusRequestEntityTooLarge
+	case errors.Is(e, volumefiles.ErrWindowsNode):
+		return http.StatusNotImplemented
 	}
 	return http.StatusInternalServerError
 }
@@ -189,6 +191,8 @@ func volumeFileMessage(e error) string {
 		return "path is a directory"
 	case errors.Is(e, volumefiles.ErrNotRegular):
 		return "path is not a regular file"
+	case errors.Is(e, volumefiles.ErrWindowsNode):
+		return "volume files are not supported on Windows nodes yet, because volumes live inside the Docker Desktop VM"
 	}
 	return fmt.Sprintf("file exceeds the %d MB upload limit", volumefiles.MaxUploadBytes()>>20)
 }
