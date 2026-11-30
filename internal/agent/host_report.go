@@ -2,6 +2,9 @@ package agent
 
 import (
 	"context"
+	"errors"
+	"log/slog"
+	"math"
 	"runtime"
 	"sort"
 	"sync"
@@ -58,6 +61,11 @@ func WithHostProbe(p HostProbe) SessionOption {
 // running containers rt can see. A runtime without stats support yields no
 // container breakdown.
 func NewHostProbe(rt docker.Runtime, diskPath string) HostProbe {
+	return newHostProbe(rt, diskPath, runtime.GOOS, slog.Default())
+}
+
+func newHostProbe(rt docker.Runtime, diskPath, goos string, logger *slog.Logger) HostProbe {
+	var warnOnce sync.Once
 	return func(ctx context.Context) HostReport {
 		out := HostReport{AgentRSSBytes: telemetry.SelfRSSBytes(), CPUCores: uint32(max(runtime.NumCPU(), 0))} //nolint:gosec // NumCPU is small and positive
 		if total, used, err := telemetry.HostDiskBytes(diskPath); err == nil && total > 0 {
@@ -74,6 +82,11 @@ func NewHostProbe(rt docker.Runtime, diskPath string) HostProbe {
 			out.MemoryTotalBytes = uint64(total)
 			out.MemoryAvailableBytes = uint64(max(avail, 0))
 		}
+		if err := applyEngineCapacity(ctx, goos, rt, &out); err != nil {
+			warnOnce.Do(func() {
+				logger.Warn("agent: engine memory and cpu unreadable, reporting host totals as capacity", slog.String("error", err.Error()))
+			})
+		}
 		stats, ok := rt.(docker.StatsInspector)
 		if !ok {
 			return out
@@ -85,6 +98,38 @@ func NewHostProbe(rt docker.Runtime, diskPath string) HostProbe {
 		out.OtherContainersMemoryBytes, out.OtherContainers = unmanagedContainerUsage(ctx, list, stats)
 		return out
 	}
+}
+
+var errNoEngineResources = errors.New("agent: runtime does not report engine memory and cpu")
+
+// applyEngineCapacity swaps host memory and CPU for the engine's /info totals
+// on Windows, where containers run inside the Docker Desktop VM and get only
+// its share of the host. On error out is left as it was.
+func applyEngineCapacity(ctx context.Context, goos string, rt docker.Runtime, out *HostReport) error {
+	if goos != "windows" {
+		return nil
+	}
+	er, ok := rt.(docker.EngineResourcesReader)
+	if !ok {
+		return errNoEngineResources
+	}
+	res, err := er.EngineResources(ctx)
+	if err != nil {
+		return err
+	}
+	if res.MemoryTotalBytes <= 0 && res.CPUs <= 0 {
+		return errNoEngineResources
+	}
+	if res.MemoryTotalBytes > 0 {
+		out.MemoryTotalBytes = uint64(res.MemoryTotalBytes)
+		// The VM's free memory is not exposed; host free is an upper bound,
+		// and the VM never has more free than its own total.
+		out.MemoryAvailableBytes = min(out.MemoryAvailableBytes, out.MemoryTotalBytes)
+	}
+	if res.CPUs > 0 {
+		out.CPUCores = uint32(min(res.CPUs, math.MaxInt32)) //nolint:gosec // clamped to uint32 range
+	}
+	return nil
 }
 
 // unmanagedContainerUsage sums running containers that carry no Levelrail
