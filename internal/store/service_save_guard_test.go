@@ -28,6 +28,7 @@ var uncheckedSaveCalls = map[string]struct {
 	"internal/api/environment_clone.go":          {1, "creates a cloned row"},
 	"internal/api/recently_deleted.go":           {1, "restores a row that must not exist"},
 	"internal/api/apps_compose.go":               {2, "save funcs handed to saveComposeService"},
+	"internal/api/apps_k8s_target.go":            {1, "creates a new cluster app row, nothing to rebase onto"},
 	"internal/api/deploys.go":                    {1, "wrapper that ImageTrigger saves through SaveRebased"},
 	"internal/deployurls/deployurls.go":          {1, "creates the suspended deploy URL copy"},
 	"internal/deployurls/save_domains.go":        {1, "fallback for a store that cannot re-read"},

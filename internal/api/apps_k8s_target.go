@@ -283,7 +283,11 @@ func (rt *Router) updateK8sTargetApp(w http.ResponseWriter, r *http.Request, exi
 	if !rt.deployK8sTarget(w, r, c, dreq) {
 		return
 	}
-	if err := rt.apps.SaveDesiredService(ctx, next); err != nil {
+	rebase := func(fresh store.DesiredService) store.DesiredService {
+		fresh.Image, fresh.Port, fresh.Replicas, fresh.Env, fresh.Domains = req.Image, req.Port, req.Replicas, req.Env, req.Domains
+		return fresh
+	}
+	if _, err := store.SaveRebased(ctx, next, rt.apps.GetDesiredService, rt.apps.SaveDesiredService, rebase); err != nil {
 		rt.internalError(w, "api: update cluster app failed", err, slog.String("name", existing.Name))
 		return
 	}
