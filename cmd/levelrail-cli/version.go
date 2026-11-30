@@ -6,6 +6,7 @@ import (
 	"io"
 	"runtime/debug"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/cliupdate"
 	"github.com/glincker/levelrail/internal/version"
 )
@@ -49,6 +50,7 @@ func runVersion(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 			serverURL := resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv))
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("could not reach %s: %w", serverURL, err))
 		}
+		updates.CurrentVersion = apiclient.CleanServerVersion(updates.CurrentVersion)
 		matches := updates.CurrentVersion == report.CLI.Version
 		report.Server = &updates
 		recordServerVersion(prog, resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), updates.CurrentVersion)

@@ -99,11 +99,18 @@ func writeState(path string, st hintState) {
 	if os.MkdirAll(filepath.Dir(path), 0o700) != nil {
 		return
 	}
-	tmp := path + ".tmp"
-	if os.WriteFile(tmp, data, 0o600) != nil {
+	// A fresh temp name per write, so a planted file or link at a fixed path is never followed.
+	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".tmp-*")
+	if err != nil {
 		return
 	}
-	if os.Rename(tmp, path) != nil {
+	tmp := f.Name()
+	if _, werr := f.Write(data); werr != nil {
+		_ = f.Close()
+		_ = os.Remove(tmp)
+		return
+	}
+	if f.Close() != nil || os.Rename(tmp, path) != nil {
 		_ = os.Remove(tmp)
 	}
 }

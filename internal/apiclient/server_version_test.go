@@ -55,11 +55,11 @@ func TestServerVersionHeaderRejectsGarbage(t *testing.T) {
 	}
 	// A Go server cannot emit raw control bytes, so check the validator directly.
 	for _, v := range []string{"1.5\x01.0", "1.5.0\x1b[31m", "1.5.0\r\nX: y", "1.5.0\u00e9", "\x00", "1.5\n.0"} {
-		if got := cleanServerVersion(v); got != "" {
+		if got := CleanServerVersion(v); got != "" {
 			t.Errorf("accepted %q as %q", v, got)
 		}
 	}
-	if got := cleanServerVersion(" v1.5.16 "); got != "v1.5.16" {
+	if got := CleanServerVersion(" v1.5.16 "); got != "v1.5.16" {
 		t.Errorf("trim: %q", got)
 	}
 }

@@ -27,9 +27,10 @@
 #                            no root needed). Without PREFIX, completions and man
 #                            pages are skipped (with a notice) and the install
 #                            record sits next to the binary. PREFIX must also be absolute.
-#   LEVELRAIL_SKIP_VERIFY=1  install a release that should be signed but has no
-#                            signature bundle, on the checksum alone (APP_INSTALL_VERIFY=off
-#                            does the same). With cosign installed and no bundle, releases
+#   LEVELRAIL_SKIP_VERIFY=1  install a release that should be signed but whose signature
+#                            bundle cannot be fetched, on the checksum alone. When the bundle
+#                            downloads, cosign still verifies it (APP_INSTALL_VERIFY=off skips
+#                            the check entirely). With cosign installed and no bundle, releases
 #                            from LEVELRAIL_SIGNED_FROM (default 0.2.0) up fail closed.
 #   LEVELRAIL_BINARY_FILE    install this local binary instead of downloading
 #   LEVELRAIL_SKIP_CHECKSUM=1  install even when checksums.txt is missing or
@@ -279,10 +280,6 @@ verify_signature() {
 	base_url="$2"
 	proto="$3"
 	[ "$VERIFY_MODE" != "off" ] || return 0
-	if [ "${LEVELRAIL_SKIP_VERIFY:-}" = "1" ] && [ "$VERIFY_MODE" != "require" ]; then
-		warn "LEVELRAIL_SKIP_VERIFY=1: skipping the signature check on checksums.txt"
-		return 0
-	fi
 	if ! command -v cosign >/dev/null 2>&1; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ or unset APP_INSTALL_VERIFY."
 		log "cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature)."
@@ -292,6 +289,10 @@ verify_signature() {
 	if ! curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 60 -o "$bundle" "${base_url}/checksums.txt.sigstore.json" 2>/dev/null; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but ${VERSION} publishes no checksums.txt.sigstore.json"
 		if release_is_signed_era "$VERSION"; then
+			if [ "${LEVELRAIL_SKIP_VERIFY:-}" = "1" ]; then
+				warn "LEVELRAIL_SKIP_VERIFY=1: ${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, installing on the checksum alone"
+				return 0
+			fi
 			fatal "${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry, or set LEVELRAIL_SKIP_VERIFY=1 (or APP_INSTALL_VERIFY=off) to install on the checksum alone."
 		fi
 		warn "${VERSION} publishes no signature for checksums.txt, verifying the SHA-256 checksum only"

@@ -266,6 +266,10 @@ sig_install v0.1.0 >"$t/c.out" 2>&1 || hard_fail "old release without a bundle s
 : >"$t/mirror/checksums.txt.sigstore.json"
 : >"$t/cosign.log"
 sig_install v1.6.0 >"$t/d.out" 2>&1 || hard_fail "bundle present install failed: $(cat "$t/d.out")"
+# SKIP_VERIFY only covers a bundle that cannot be fetched, never one that downloads.
+: >"$t/cosign.log"
+sig_install v1.6.1 LEVELRAIL_SKIP_VERIFY=1 >"$t/d2.out" 2>&1 || hard_fail "bundle present with LEVELRAIL_SKIP_VERIFY=1 failed: $(cat "$t/d2.out")"
+[ -s "$t/cosign.log" ] || hard_fail "LEVELRAIL_SKIP_VERIFY=1 skipped cosign although the bundle downloaded"
 grep -q '^\^https://.*release\\.yml@refs/(tags/v\.\*|heads/main)\$$' "$t/cosign.log" || hard_fail "cosign identity regexp is not anchored and pinned to the release workflow: $(grep 'github.com' "$t/cosign.log" | head -1)"
 
 # 8. Packaging templates and release scripts.
