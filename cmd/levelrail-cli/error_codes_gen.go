@@ -13,6 +13,8 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "build_out_of_memory", Source: "deploy", Why: "The build ran out of memory and was killed.", Fix: "Give the build node more memory, reduce parallelism in the build (for example lower the bundler worker count), or build a smaller target."},
 	{Code: "build_step_failed", Source: "deploy", Why: "A command in the build exited with an error.", Fix: "See the failing build step above in the log excerpt, fix that command or what it depends on, then redeploy."},
 	{Code: "build_timeout", Source: "deploy", Why: "The build ran past its time limit.", Fix: "Enable the remote build cache, split slow stages, or raise the build timeout, then retry."},
+	{Code: "bulk_confirm_required", Source: "api", Why: "", Fix: ""},
+	{Code: "bulk_too_many_apps", Source: "api", Why: "", Fix: ""},
 	{Code: "compile_error", Source: "deploy", Why: "The application code failed to compile during the build.", Fix: "Fix the compiler error shown in the log excerpt (the file and line are in the decisive line), confirm it builds locally, then redeploy."},
 	{Code: "compose_apply_failed", Source: "plan and apply", Why: "A step after a compose deploy failed; a first deploy is removed again.", Fix: ""},
 	{Code: "compose_mode_conflict", Source: "plan and apply", Why: "An App sets both spec.compose and spec.service.", Fix: ""},

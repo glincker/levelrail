@@ -29,6 +29,8 @@ const (
 	errCodeNameUnavailable     = "name_unavailable"
 	errCodeEnvDualHome         = "env_dual_home"
 	errCodeEmergencyLocked     = "emergency_locked"
+	errCodeBulkConfirmRequired = "bulk_confirm_required"
+	errCodeBulkTooManyApps     = "bulk_too_many_apps"
 	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"

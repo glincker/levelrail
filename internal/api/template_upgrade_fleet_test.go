@@ -85,8 +85,8 @@ func TestTemplateUpgradeBulk_DryRunDefaultTokenAndApply(t *testing.T) {
 	}
 	for _, body := range []string{`{"dry_run":false}`, `{"dry_run":false,"confirm_token":"wrong"}`} {
 		raw := composeDo(t, rt, cookie, http.MethodPost, "/api/v1/template-upgrades/bulk", body, http.StatusConflict)
-		if !strings.Contains(string(raw), codeBulkConfirm) {
-			t.Fatalf("body %s: %s, want %s", body, raw, codeBulkConfirm)
+		if !strings.Contains(string(raw), errCodeBulkConfirmRequired) {
+			t.Fatalf("body %s: %s, want %s", body, raw, errCodeBulkConfirmRequired)
 		}
 	}
 	applied := bulkDo(t, rt, cookie, `{"dry_run":false,"confirm_token":"`+dry.ConfirmToken+`"}`)
@@ -150,7 +150,7 @@ func TestTemplateUpgradeBulk_EmergencyLockFreezeAndCap(t *testing.T) {
 		t.Fatal(err)
 	}
 	raw := composeDo(t, rt, cookie, http.MethodPost, "/api/v1/template-upgrades/bulk", `{}`, http.StatusBadRequest)
-	if !strings.Contains(string(raw), codeBulkTooMany) {
+	if !strings.Contains(string(raw), errCodeBulkTooManyApps) {
 		t.Fatalf("cap refusal = %s", raw)
 	}
 }

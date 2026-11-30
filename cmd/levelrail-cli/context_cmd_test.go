@@ -225,7 +225,7 @@ func TestContext_GuardHonoursFlagOrderAndEnv(t *testing.T) {
 // readAllowed is an independent oracle for the tree walk: the spec's allow-list, written out once more.
 func readAllowed(path []string) bool {
 	top := map[string]bool{"list": true, "ls": true, "ps": true, "show": true, "get": true, "status": true, "logs": true, "doctor": true, "version": true, "help": true, "explain": true, "docs": true, "whoami": true, "completion": true, "prompt": true, "commands": true}
-	sub := map[string]bool{"list": true, "ls": true, "get": true, "show": true, "status": true, "logs": true, "describe": true, "history": true, "search": true, "inspect": true, "tree": true, "health": true, "metrics": true, "events": true, "usage": true, "lock-status": true}
+	sub := map[string]bool{"list": true, "ls": true, "get": true, "show": true, "status": true, "logs": true, "describe": true, "history": true, "search": true, "inspect": true, "tree": true, "health": true, "metrics": true, "events": true, "usage": true, "lock-status": true, "fleet": true}
 	if top[path[0]] {
 		return true
 	}

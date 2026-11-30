@@ -28,17 +28,19 @@ type errorCodeExplanation struct {
 // apiCodeText covers the codes whose registry holds only the value, so the
 // server text lives in the handlers; TestExplain_EveryRegisteredCodeHasText fails on a gap.
 var apiCodeText = map[string]struct{ why, fix string }{
-	"docker_unavailable":   {"Docker is not responding on the server, so anything that needs a container cannot start.", "Check the Docker service on the server, then retry. {prog} doctor shows the server side checks."},
-	"timeout":              {"The server gave up waiting on a step before it finished.", "Retry once, and if it repeats check the server load with {prog} doctor."},
-	"database_busy":        {"The control plane database was busy and did not answer in time.", "Wait a few seconds and retry; a long running backup or import can hold it."},
-	"registry_unreachable": {"The server could not reach the image registry.", "Check the registry address and the server network, then retry."},
-	"internal_error":       {"The server hit an unexpected failure it could not classify.", "Retry, and if it repeats send the request id from the error to the operator."},
-	"env_key_invalid":      {"An environment variable name is not valid, names are letters, digits and underscores.", "Rename the key and run the command again."},
-	"invalid_service_name": {"A service name is not valid, names are lowercase letters, digits and dashes.", "Pick a valid name and run the command again."},
-	"name_unavailable":     {"The name is already taken by another resource.", "Choose another name, or list what exists with {prog} apps list."},
-	"env_dual_home":        {"A key would be both a plain variable and a secret.", "Keep one of them, then set the key again."},
-	"emergency_locked":     {"An administrator engaged the emergency lock, so deploys are frozen.", "Ask a root user to run {prog} security lock-status and unlock when the incident is over."},
-	"token_ip_not_allowed": {"This token only works from certain networks and the request came from another address.", "Run the command from an allowed network, or ask the token owner to change its networks."},
+	"docker_unavailable":    {"Docker is not responding on the server, so anything that needs a container cannot start.", "Check the Docker service on the server, then retry. {prog} doctor shows the server side checks."},
+	"timeout":               {"The server gave up waiting on a step before it finished.", "Retry once, and if it repeats check the server load with {prog} doctor."},
+	"database_busy":         {"The control plane database was busy and did not answer in time.", "Wait a few seconds and retry; a long running backup or import can hold it."},
+	"registry_unreachable":  {"The server could not reach the image registry.", "Check the registry address and the server network, then retry."},
+	"internal_error":        {"The server hit an unexpected failure it could not classify.", "Retry, and if it repeats send the request id from the error to the operator."},
+	"env_key_invalid":       {"An environment variable name is not valid, names are letters, digits and underscores.", "Rename the key and run the command again."},
+	"invalid_service_name":  {"A service name is not valid, names are lowercase letters, digits and dashes.", "Pick a valid name and run the command again."},
+	"name_unavailable":      {"The name is already taken by another resource.", "Choose another name, or list what exists with {prog} apps list."},
+	"env_dual_home":         {"A key would be both a plain variable and a secret.", "Keep one of them, then set the key again."},
+	"bulk_confirm_required": {"The bulk upgrade needs the confirm token from a dry run that matches the current plan.", "Run {prog} apps template-upgrade bulk without --apply first, then pass its confirm token."},
+	"bulk_too_many_apps":    {"More apps were selected than one bulk upgrade may touch.", "Narrow the request with --app, or raise templates.bulk_upgrade_max_apps."},
+	"emergency_locked":      {"An administrator engaged the emergency lock, so deploys are frozen.", "Ask a root user to run {prog} security lock-status and unlock when the incident is over."},
+	"token_ip_not_allowed":  {"This token only works from certain networks and the request came from another address.", "Run the command from an allowed network, or ask the token owner to change its networks."},
 }
 
 var codeShapeRe = regexp.MustCompile(`^[a-z][a-z0-9]*(_[a-z0-9]+)+$`)

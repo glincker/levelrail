@@ -23,8 +23,6 @@ import (
 const (
 	auditActionTemplateUpgradeBulk = "template_upgrade.bulk"
 
-	codeBulkConfirm  = "bulk_confirm_required"
-	codeBulkTooMany  = "bulk_too_many_apps"
 	bulkStatusPlan   = "planned"
 	bulkStatusStart  = "started"
 	bulkStatusSkip   = "skipped"
@@ -199,14 +197,14 @@ func (rt *Router) handleBulkTemplateUpgrade(w http.ResponseWriter, r *http.Reque
 		}
 	}
 	if len(eligible) > maxApps {
-		writeCodedError(w, http.StatusBadRequest, codeBulkTooMany, fmt.Sprintf("%d apps selected, the limit is %d: narrow the request with apps", len(eligible), maxApps))
+		writeCodedError(w, http.StatusBadRequest, errCodeBulkTooManyApps, fmt.Sprintf("%d apps selected, the limit is %d: narrow the request with apps", len(eligible), maxApps))
 		return
 	}
 	token := bulkConfirmToken(eligible)
 	if dryRun {
 		resp.ConfirmToken = token
 	} else if req.ConfirmToken != token {
-		writeCodedError(w, http.StatusConflict, codeBulkConfirm, "confirm_token does not match the current plan: run a dry run and pass its confirm_token")
+		writeCodedError(w, http.StatusConflict, errCodeBulkConfirmRequired, "confirm_token does not match the current plan: run a dry run and pass its confirm_token")
 		return
 	}
 	for _, it := range eligible {
