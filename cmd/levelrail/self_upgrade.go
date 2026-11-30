@@ -499,9 +499,10 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 	}
 	return selfupgrade.Deps{
 		BinaryPath: exe, Journal: journal, Log: logger, Now: time.Now,
-		Probe:      probeBinary,
-		DBSchema:   func(ctx context.Context) (int, error) { return rollback.DBSchemaVersion(ctx, live) },
-		SkipBackup: f.skipBackup,
+		Probe:          probeBinary,
+		DBSchema:       func(ctx context.Context) (int, error) { return rollback.DBSchemaVersion(ctx, live) },
+		DBMigrationSet: func(ctx context.Context) (string, error) { return store.InspectMigrationSet(ctx, live) },
+		SkipBackup:     f.skipBackup,
 		Backup: func(ctx context.Context) (selfupgrade.BackupInfo, error) {
 			db, err := store.Open(ctx, live)
 			if err != nil {

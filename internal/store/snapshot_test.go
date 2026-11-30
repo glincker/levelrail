@@ -31,6 +31,22 @@ func TestSnapshotIsValidDatabase(t *testing.T) {
 	if _, _, err := db.SnapshotTo(ctx, dest); err == nil {
 		t.Fatal("expected error when destination exists")
 	}
+	before, err := InspectMigrationSet(ctx, dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A low-numbered row leaves MAX(version) alone but must move the set.
+	if _, err := db.ExecContext(ctx, `DELETE FROM schema_migrations WHERE version = (SELECT MIN(version) FROM schema_migrations)`); err != nil {
+		t.Fatal(err)
+	}
+	dest2 := filepath.Join(t.TempDir(), "snap2.db")
+	if _, _, err := db.SnapshotTo(ctx, dest2); err != nil {
+		t.Fatal(err)
+	}
+	after, err := InspectMigrationSet(ctx, dest2)
+	if err != nil || after == before {
+		t.Fatalf("set after = %q (%v), before %q; want a different fingerprint", after, err, before)
+	}
 }
 
 func TestInspectSnapshot_RejectsGarbage(t *testing.T) {
