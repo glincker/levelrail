@@ -210,3 +210,30 @@ func TestRun_ClustersHealthPrintsSummary(t *testing.T) {
 		t.Errorf("health output = %q", stdout)
 	}
 }
+
+func TestRun_ClustersRolloutHistoryAndUndo(t *testing.T) {
+	var gotMethod, gotPath, gotBody string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		gotMethod, gotPath, gotBody = r.Method, r.URL.Path, string(b)
+		if strings.HasSuffix(r.URL.Path, "/history") {
+			_, _ = w.Write([]byte(`{"app":"web","namespace":"ns","revisions":[{"revision":2,"image":"a:v2","created":"t","ready_replicas":1,"current":true}]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"app":"web","namespace":"ns","revision":1,"image":"a:v1"}`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "rollout", "history", "lab", "web", "--api-url", srv.URL})
+	if gotPath != "/api/v1/clusters/lab/deployments/web/rollout/history" || !strings.Contains(stdout, "a:v2") || !strings.Contains(stdout, "(current)") {
+		t.Errorf("history: %s %q", gotPath, stdout)
+	}
+	gotMethod = ""
+	stdout, _ = runCLIExpectOK(t, []string{"clusters", "rollout", "undo", "lab", "web", "--revision", "1", "--api-url", srv.URL})
+	if gotMethod != "" || !strings.Contains(stdout, "preview only") {
+		t.Errorf("undo without --yes must not call the API: %q %q", gotMethod, stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"clusters", "rollout", "undo", "lab", "web", "--revision", "1", "--yes", "--api-url", srv.URL})
+	if gotMethod != http.MethodPost || gotPath != "/api/v1/clusters/lab/deployments/web/rollout/undo" || gotBody != `{"revision":1}` || !strings.Contains(stdout, "revision 1") {
+		t.Errorf("undo: %s %s %s %q", gotMethod, gotPath, gotBody, stdout)
+	}
+}

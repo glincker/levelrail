@@ -36,6 +36,8 @@ func runClusters(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runClustersLogs(prog, rest, stdout, stderr, lookupEnv)
 	case "remove":
 		return runClustersRemove(prog, rest, stdout, stderr, lookupEnv)
+	case "rollout":
+		return runClustersRollout(prog, rest, stdout, stderr, lookupEnv)
 	case "pull-secret":
 		return runClustersPullSecret(prog, rest, stdout, stderr, lookupEnv)
 	case "connect":
@@ -62,6 +64,8 @@ func clustersUsage(prog string) string {
   %[1]s clusters status <name> <app> [flags]  rollout state, conditions and ingress address
   %[1]s clusters logs <name> <app> [--tail N] [--pod P] [flags]  tail the logs of a deployed app
   %[1]s clusters remove <name> <app> [--yes]  delete the app's Deployment, Service and Ingress (the namespace stays)
+  %[1]s clusters rollout history <name> <app> [flags]  revisions the cluster still keeps
+  %[1]s clusters rollout undo <name> <app> --revision N [--yes]  return to an earlier revision (without --yes it only previews)
   %[1]s clusters pull-secret add <cluster> <name> --registry HOST --username U (--password-file FILE | --password-file -)  store a private registry credential
   %[1]s clusters pull-secret list <cluster> [flags]  stored registry credentials (names and hosts only)
   %[1]s clusters pull-secret remove <cluster> <name> [flags]  delete a stored registry credential

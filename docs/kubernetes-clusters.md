@@ -96,11 +96,13 @@ levelrail-cli clusters namespaces prod
 levelrail-cli clusters deployments prod
 levelrail-cli clusters status prod web
 levelrail-cli clusters logs prod web --tail 100
+levelrail-cli clusters rollout history prod web
+levelrail-cli clusters rollout undo prod web --revision 2 --yes
 levelrail-cli clusters remove prod web --yes
 levelrail-cli clusters disconnect prod
 ```
 
-`nodes` shows readiness, roles and kubelet version. `status` shows rollout state, conditions, pods and the ingress address. `logs` reads the first running pod of the app unless you pass `--pod`; the line count is capped by `k8s.log_tail_lines_max` (500 by default). Without `--yes`, `remove` only previews. With it, Levelrail deletes the app's Deployment, Service and Ingress and leaves the namespace. Only objects Levelrail created are touched. Every verb accepts `--json`.
+`nodes` shows readiness, roles and kubelet version. `status` shows rollout state, conditions, pods and the ingress address. `logs` reads the first running pod of the app unless you pass `--pod`; the line count is capped by `k8s.log_tail_lines_max` (500 by default). Without `--yes`, `remove` only previews. With it, Levelrail deletes the app's Deployment, Service and Ingress and leaves the namespace. Only objects Levelrail created are touched. `rollout history` lists the ReplicaSet revisions the cluster still keeps (revision, image, created, ready replicas, current). `rollout undo` patches the Deployment template back to one of them, copying only the containers (image, command, args, env, ports, resources, probes), image pull secrets and our env marker. It refuses a revision the cluster has already pruned, is refused during an emergency lock or a freeze window, and needs the `replicasets` permission from `clusters rbac`. Without `--yes` it only previews. Every verb accepts `--json`.
 
 `clusters health` (and `clusters show`) print the API server version, the node count and how many nodes are ready. The same data is at `GET /api/v1/clusters/{name}/health` as `server_version`, `node_count`, `nodes_ready`, `ready_ratio` and `healthy`. It needs permission to list nodes, see `clusters rbac --cluster-read`.
 

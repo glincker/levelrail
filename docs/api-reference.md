@@ -2715,6 +2715,8 @@ Routes that do not fit an existing group.
 | GET | /api/v1/template-upgrades | AbilityRead | handleListTemplateUpgrades |
 | POST | /api/v1/template-upgrades/bulk | AbilityDeploy | handleBulkTemplateUpgrade |
 | GET | /api/v1/clusters/{name}/health | AbilityRoot | handleGetK8sClusterHealth |
+| GET | /api/v1/clusters/{name}/deployments/{app}/rollout/history | AbilityRoot | handleGetK8sRolloutHistory |
+| POST | /api/v1/clusters/{name}/deployments/{app}/rollout/undo | AbilityRoot | handleUndoK8sRollout |
 | POST | /mcp | Public |  |
 
 ## See also

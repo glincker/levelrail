@@ -21,6 +21,8 @@ Usage:
   levelrail-cli clusters status <name> <app> [flags]  rollout state, conditions and ingress address
   levelrail-cli clusters logs <name> <app> [--tail N] [--pod P] [flags]  tail the logs of a deployed app
   levelrail-cli clusters remove <name> <app> [--yes]  delete the app's Deployment, Service and Ingress (the namespace stays)
+  levelrail-cli clusters rollout history <name> <app> [flags]  revisions the cluster still keeps
+  levelrail-cli clusters rollout undo <name> <app> --revision N [--yes]  return to an earlier revision (without --yes it only previews)
   levelrail-cli clusters pull-secret add <cluster> <name> --registry HOST --username U (--password-file FILE | --password-file -)  store a private registry credential
   levelrail-cli clusters pull-secret list <cluster> [flags]  stored registry credentials (names and hosts only)
   levelrail-cli clusters pull-secret remove <cluster> <name> [flags]  delete a stored registry credential
@@ -48,6 +50,8 @@ Usage:
   levelrail-cli clusters status <name> <app> [flags]  rollout state, conditions and ingress address
   levelrail-cli clusters logs <name> <app> [--tail N] [--pod P] [flags]  tail the logs of a deployed app
   levelrail-cli clusters remove <name> <app> [--yes]  delete the app's Deployment, Service and Ingress (the namespace stays)
+  levelrail-cli clusters rollout history <name> <app> [flags]  revisions the cluster still keeps
+  levelrail-cli clusters rollout undo <name> <app> --revision N [--yes]  return to an earlier revision (without --yes it only previews)
   levelrail-cli clusters pull-secret add <cluster> <name> --registry HOST --username U (--password-file FILE | --password-file -)  store a private registry credential
   levelrail-cli clusters pull-secret list <cluster> [flags]  stored registry credentials (names and hosts only)
   levelrail-cli clusters pull-secret remove <cluster> <name> [flags]  delete a stored registry credential
