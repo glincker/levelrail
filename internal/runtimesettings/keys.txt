@@ -740,6 +740,7 @@ reconcile.event_driven
 reconcile.inspect_fail_threshold
 reconcile.lag_warn_seconds
 reconcile.resync_seconds
+reconcile.status_timeout
 registry.dockerhub.limit_warn_percent
 registry.dockerhub.limits_cache_seconds
 registry.dockerhub.tag_page_size

@@ -824,6 +824,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RECONCILE_INSPECT_FAIL_THRESHOLD` | [`reconcile.inspect_fail_threshold`](/runtime-settings#observability) | `3` |
 | `APP_RECONCILE_LAG_WARN_SECONDS` | [`reconcile.lag_warn_seconds`](/runtime-settings#observability) | `120` |
 | `APP_RECONCILE_RESYNC_SECONDS` | [`reconcile.resync_seconds`](/runtime-settings#observability) | `30` |
+| `APP_RECONCILE_STATUS_TIMEOUT` | [`reconcile.status_timeout`](/runtime-settings#observability) | `5s` |
 | `APP_SIZING_CPU_MARGIN_PCT` | [`sizing.cpu_margin_pct`](/runtime-settings#observability) | `130` |
 | `APP_RESOURCE_RECOMMENDATION_LOOKBACK` | [`sizing.lookback`](/runtime-settings#observability) | `168h` |
 | `APP_SIZING_LOWER_AT_PCT` | [`sizing.lower_at_pct`](/runtime-settings#observability) | `40` |
