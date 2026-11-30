@@ -35,6 +35,12 @@ func runSecurity(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSecurityHSTS(prog, args[1:], stdout, stderr, lookupEnv)
 	case "advisories":
 		return runSecurityAdvisories(prog, args[1:], stdout, stderr, lookupEnv)
+	case "lock":
+		return runSecurityLockAction(prog, lockSpecLock, args[1:], stdout, stderr, lookupEnv)
+	case "unlock":
+		return runSecurityLockAction(prog, lockSpecUnlock, args[1:], stdout, stderr, lookupEnv)
+	case "lock-status":
+		return runSecurityLockStatus(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown security subcommand %q\n\n", prog, args[0])
 	_, _ = fmt.Fprint(stderr, securityUsage(prog))
@@ -53,6 +59,9 @@ func securityUsage(prog string) string {
   %[1]s security hsts status|enable|disable [flags]      HSTS state and trusted-certificate probe; enable is refused until every domain passes (root)
   %[1]s security advisories list|match [flags]           advisories in the configured feed, and running images that match them (feed is off unless APP_ADVISORY_FEED is set)
   %[1]s security advisories refresh <app> [--confirm]    redeploy a matched app on the newest digest of its tag through the normal deploy gates (needs APP_ADVISORY_REFRESH_ACTION=on and a verified feed)
+  %[1]s security lock --reason <why> [--confirm LOCK]    emergency lock (root): freeze deploys, end other sessions and tokens; asks for the word LOCK and your password
+  %[1]s security unlock --reason <why> [--confirm UNLOCK] lift the deploy freeze (root); asks for the word UNLOCK and your password
+  %[1]s security lock-status [flags]                     whether the emergency lock is on, since when, by whom and why
 
 A token used here must belong to a user and hold write:sensitive or
 signin:approve for sessions; --user (another account) needs root.

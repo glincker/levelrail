@@ -34,6 +34,7 @@ var readTopVerbs = map[string]bool{
 var readSubVerbs = map[string]bool{
 	"list": true, "ls": true, "get": true, "show": true, "status": true, "logs": true, "describe": true, "history": true,
 	"search": true, "inspect": true, "tree": true, "health": true, "metrics": true, "events": true, "usage": true,
+	"lock-status": true,
 }
 
 // leadingValueFlags take a value and may precede the verb; a leading flag not listed here is guarded.

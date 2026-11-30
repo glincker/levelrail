@@ -443,6 +443,7 @@ var DispatchedVerbs = []string{
 	"list-all",
 	"listening-ports",
 	"lock",
+	"lock-status",
 	"log",
 	"log-budget",
 	"log-drain",
