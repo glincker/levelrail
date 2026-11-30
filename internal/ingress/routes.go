@@ -464,6 +464,9 @@ type RoutesOptions struct {
 	// DNS01Hosts are single hosts that use DNS-01 while every other host
 	// keeps its own challenge. Ignored when no DNSProvider is set.
 	DNS01Hosts []string
+	// PreviewWildcard requests one DNS-01 wildcard certificate for the preview
+	// domain. Ignored without a DNSProvider.
+	PreviewWildcard PreviewWildcard
 	// AdminListen overrides Caddy's admin API bind address. Empty keeps
 	// Caddy's own default (localhost:2019).
 	AdminListen string
@@ -855,7 +858,11 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			}
 			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, listenPort(opts.ListenAddr), opts.Hardening)
 		}
-		wildcardHosts, regularHosts := splitWildcardHosts(allHosts)
+		subjects := allHosts
+		if opts.ACMEEnabled {
+			subjects = opts.PreviewWildcard.certSubjects(allHosts, opts.DNSProvider != nil)
+		}
+		wildcardHosts, regularHosts := splitWildcardHosts(subjects)
 		switch {
 		case opts.ACMEEnabled:
 			tlsApp, err := acmeWithFallbackTLSApp(opts, wildcardHosts, regularHosts)
