@@ -10,6 +10,8 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type {
   AddPullSecretInput,
+  AgentConnectInput,
+  AgentConnectResult,
   PullSecret,
   Cluster,
   ClusterHealth,
@@ -123,6 +125,18 @@ export function isAksDisabled(error: unknown): boolean {
   return error instanceof ApiError && error.code === 'k8s_aks_disabled'
 }
 
+export function isAgentDisabled(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_agent_disabled'
+}
+
+export function isAgentImageUnset(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_agent_image_unset'
+}
+
+export function isAgentOffline(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_agent_offline'
+}
+
 export function useClusterNodes(name: string, enabled: boolean) {
   return useQuery({
     queryKey: clusterKeys.nodes(name),
@@ -194,6 +208,28 @@ export function useConnectCluster() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(input),
+        },
+        'connect cluster',
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: clusterKeys.list() }),
+  })
+}
+
+// The response holds a single use join token: gcTime 0, no query key, and callers reset on settle.
+export function useConnectAgentCluster() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    gcTime: 0,
+    mutationFn: (input: AgentConnectInput) =>
+      request<AgentConnectResult>(
+        root,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+          cache: 'no-store',
         },
         'connect cluster',
       ),

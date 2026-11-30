@@ -9,6 +9,7 @@ import {
   type GuideRoute,
 } from '../../lib/clusterGuide'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
+import { AGENT_SETTING, SETTINGS_HREF } from './AgentConnectForm'
 
 const ROUTES: readonly GuideRoute[] = [
   'reachable',
@@ -22,11 +23,13 @@ export function ConnectGuide({
   onUseEks,
   onUseGke,
   onUseAks,
+  onUseAgent,
 }: Readonly<{
   onUseForm: (local: boolean) => void
   onUseEks: () => void
   onUseGke: () => void
   onUseAks: () => void
+  onUseAgent: () => void
 }>) {
   const { t } = useTranslation('clusters')
   const settings = useRuntimeSettings()
@@ -40,6 +43,7 @@ export function ConnectGuide({
   const gkeOn = flag('k8s.gke_enabled')
   const aksOn = flag('k8s.aks_enabled')
   const localOn = flag('k8s.local_clusters_enabled')
+  const agentOn = flag(AGENT_SETTING)
   const suggested = recommendRoute(reachable, local)
 
   const answers = [
@@ -63,7 +67,7 @@ export function ConnectGuide({
   ]
 
   function badge(route: GuideRoute) {
-    if (route === 'firewalled') return t('guide.comingSoon')
+    if (route === 'firewalled') return t('guide.experimental')
     if (route === 'cloud')
       return eksOn || gkeOn || aksOn ? t('guide.available') : null
     return null
@@ -274,9 +278,36 @@ export function ConnectGuide({
       ) : null}
 
       {picked === 'firewalled' ? (
-        <p className="text-xs text-muted-foreground">
-          {t('guide.firewalled.needs')}
-        </p>
+        <div className="flex flex-col gap-2 text-xs">
+          <p className="text-muted-foreground">
+            {t('guide.firewalled.imageNote')}
+          </p>
+          {agentOn ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted-foreground">
+                {t('guide.firewalled.onHint')}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  onUseAgent()
+                }}
+              >
+                {t('guide.firewalled.useAgent')}
+              </Button>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">
+              {t('guide.turnOnInSettings')}
+              {': '}
+              {t('guide.firewalled.offHint')}{' '}
+              <a href={SETTINGS_HREF} className="underline underline-offset-2">
+                {t('guide.cloud.settingsLink')}
+              </a>
+            </p>
+          )}
+        </div>
       ) : null}
     </section>
   )
