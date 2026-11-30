@@ -17,7 +17,7 @@ permissions:
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    if: ${{ vars.RELEASE_APP_CLIENT_ID != '' }}
+    if: ${{ vars.RELEASE_APP_CLIENT_ID != '' && !github.event.pull_request.draft }}
     steps:
       - name: Check out the base branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
