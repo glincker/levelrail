@@ -140,6 +140,8 @@ func TestEnvRun_IncludeSecretsWorksWhenEnabled(t *testing.T) {
 func TestEnvRun_ChildEnvIsScrubbedOfCLICredentials(t *testing.T) {
 	srv := envRunSetup(t, nil)
 	_, out, _ := runEnvRunCLI(t, srv, nil)
+	// The child is this test binary, whose own init sets the no-browser switch.
+	out = strings.ReplaceAll(out, "ENV "+envNoBrowser+"=1\n", "")
 	for _, bad := range []string{"cli-fake-token", "LEVELRAIL_", "APP_API_URL", "parent-fake-key", "EDITOR"} {
 		if strings.Contains(out, bad) {
 			t.Errorf("child env contains %q", bad)

@@ -65,9 +65,7 @@ type K8sRolloutUndoResult struct {
 
 // GetK8sRolloutHistory calls GET /api/v1/clusters/{name}/deployments/{app}/rollout/history.
 func (c *Client) GetK8sRolloutHistory(ctx context.Context, name, app string) (K8sRolloutHistory, error) {
-	var out K8sRolloutHistory
-	err := c.do(ctx, http.MethodGet, k8sClusterPath(name)+"/deployments/"+PathEscape(app)+"/rollout/history", nil, &out)
-	return out, err
+	return getJSON[K8sRolloutHistory](ctx, c, k8sClusterPath(name)+"/deployments/"+PathEscape(app)+"/rollout/history")
 }
 
 // UndoK8sRollout calls POST /api/v1/clusters/{name}/deployments/{app}/rollout/undo.
