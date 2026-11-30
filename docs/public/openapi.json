@@ -116692,7 +116692,7 @@
         "x-required-ability": "read"
       },
       "post": {
-        "description": "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds; list is scoped to the caller's own invites; accept is public, gated by the emailed token.\n\nRequires the `write` ability.",
+        "description": "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept is public, gated by the emailed token.\n\nRequires the `write` ability.",
         "operationId": "handleCreateInvite",
         "requestBody": {
           "content": {
@@ -116762,7 +116762,7 @@
             ]
           }
         ],
-        "summary": "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds; list is scoped to the caller's own invites; accept is public, gated by the emailed token.",
+        "summary": "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept is public, gated by the emailed token.",
         "tags": [
           "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth"
         ],
