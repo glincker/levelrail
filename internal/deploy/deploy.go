@@ -577,6 +577,12 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
 	resolution.apply(&desired)
+	// Private registries need a credential the scanner container does not get, so they are skipped.
+	if h, ok := p.supplyChain.(ImageSupplyChainHook); ok && desired.RegistryCredentialID == "" {
+		if err := h.AfterImage(ctx, req.ServiceName, req.AttemptID, desired.Image); err != nil {
+			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+		}
+	}
 	p.keepVettedRefs(ctx, &desired)
 	p.applyStoredNextCache(ctx, req, &desired)
 	held, err := p.saveDesired(ctx, req, desired)

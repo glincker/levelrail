@@ -85,7 +85,8 @@ When one finding has no fix yet, add an exception instead of arming an override 
 
 ## What is not covered
 
-- Only Dockerfile builds get an SBOM. Railpack builds, image deploys, static sites and builds dispatched to a remote node record none. Those deploys show no supply chain section data.
+- Dockerfile builds get an SBOM from BuildKit. Prebuilt registry image deploys get one only when the setting `supply_chain.image_sbom_enabled` is on (off by default): a scanner container pulls the digest pinned image anonymously and prints a CycloneDX document, capped by `supply_chain.image_sbom_max_mb` and `supply_chain.image_sbom_timeout_seconds`, skipped while the host is under pressure. Images behind a registry credential are skipped. A failed generation fails open unless the scan gate is set to closed.
+- Railpack builds, static sites and builds dispatched to a remote node still record none: their images are local and the scanner cannot read them without the Docker socket.
 - Provenance for your own Dockerfile builds is `mode=min` and is recorded, not signed or verified. This is separate from Levelrail's own release artifacts, which are signed and carry a build provenance attestation. See [Verify a release](/verify-a-release).
 - Scans run against the SBOM, so they find what the SBOM lists. They do not read the image.
 

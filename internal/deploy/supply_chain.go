@@ -13,6 +13,13 @@ type SupplyChainHook interface {
 	AfterBuild(ctx context.Context, app, attemptID string, att build.Attestations) error
 }
 
+// ImageSupplyChainHook is the optional extension of SupplyChainHook for
+// prebuilt registry images, which have no build to attest. *supplychain.Service
+// satisfies it.
+type ImageSupplyChainHook interface {
+	AfterImage(ctx context.Context, app, attemptID, image string) error
+}
+
 // WithSupplyChain enables SBOM storage and the scan gate for built images.
 func WithSupplyChain(h SupplyChainHook) Option {
 	return func(p *Pipeline) { p.supplyChain = h }
