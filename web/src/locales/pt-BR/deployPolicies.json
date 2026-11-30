@@ -68,6 +68,10 @@
     "require_resource_limits": {
       "title": "Exigir limites de recursos",
       "hint": "Os apps devem definir um limite de memória e um de CPU."
+    },
+    "require_image_signature": {
+      "title": "Exigir imagem assinada",
+      "hint": "Só são implantadas imagens fixadas por digest e assinadas por um signatário confiável."
     }
   },
   "save": "Salvar política",
@@ -91,5 +95,9 @@
   "errors": {
     "idRequired": "Informe o ID do projeto ou ambiente para este escopo.",
     "numberRequired": "{{rule}} precisa de um número maior que zero."
+  },
+  "signers": {
+    "link": "Gerenciar signatários confiáveis",
+    "note": "Signatários, tempo limite da verificação e cache são configurações de execução."
   }
 }

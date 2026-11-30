@@ -68,6 +68,10 @@
     "require_resource_limits": {
       "title": "Require resource limits",
       "hint": "Apps must set both a memory and a CPU limit."
+    },
+    "require_image_signature": {
+      "title": "Require a signed image",
+      "hint": "Only images pinned by digest and signed by a trusted signer deploy."
     }
   },
   "save": "Save policy",
@@ -91,5 +95,9 @@
   "errors": {
     "idRequired": "Enter the project or environment id for this scope.",
     "numberRequired": "{{rule}} needs a number above zero."
+  },
+  "signers": {
+    "link": "Manage trusted signers",
+    "note": "Trusted signers, check timeout and cache are runtime settings."
   }
 }
