@@ -1,6 +1,7 @@
 package k8srelay
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -79,12 +80,12 @@ func TestHandlerWriteValidation(t *testing.T) {
 		got = r.URL.RawQuery + "|" + string(b)
 		return jsonResp(201, `{"kind":"Deployment"}`), nil
 	}))
-	good := `{"metadata":{"name":"w"},"spec":{"template":{"spec":{"containers":[{"name":"a","image":"nginx"}]}}}}`
+	good := `{"metadata":{"name":"w"},"spec":{"template":{"spec":{"automountServiceAccountToken":false,"containers":[{"name":"a","image":"nginx","securityContext":{"runAsNonRoot":true,"allowPrivilegeEscalation":false}}]}}}}`
 	w := do(h, "POST", "/apis/apps/v1/namespaces/apps/deployments", good, "Content-Type", "application/json")
 	if w.Code != 201 || !strings.HasPrefix(got, "fieldManager=levelrail|") {
 		t.Fatalf("code %d got %q", w.Code, got)
 	}
-	priv := strings.Replace(good, `"image":"nginx"`, `"image":"nginx","securityContext":{"privileged":true}`, 1)
+	priv := strings.Replace(good, `"image":"nginx"`, `"image":"nginx","securityContext":{"privileged":true,"runAsNonRoot":true,"allowPrivilegeEscalation":false}`, 1)
 	if w := do(h, "POST", "/apis/apps/v1/namespaces/apps/deployments", priv, "Content-Type", "application/json"); w.Code != 403 {
 		t.Fatalf("privileged accepted: %d", w.Code)
 	}
@@ -193,6 +194,67 @@ func TestHandlerWatchLines(t *testing.T) {
 	if w.Code != 200 || len(lines) != 2 || strings.Contains(w.Body.String(), `"p"`) {
 		t.Fatalf("watch body %q", w.Body)
 	}
+}
+
+type blockingBody struct{ done chan struct{} }
+
+func (b *blockingBody) Read([]byte) (int, error) { <-b.done; return 0, io.ErrClosedPipe }
+func (b *blockingBody) Close() error {
+	select {
+	case <-b.done:
+	default:
+		close(b.done)
+	}
+	return nil
+}
+
+func TestHandlerSlowBodyTimesOut(t *testing.T) {
+	lim := DefaultLimits()
+	lim.BodyReadTimeout = 50 * time.Millisecond
+	h := newTestHandler(t, Config{Namespaces: []string{"apps"}, Writes: true}, lim, rtFunc(func(*http.Request) (*http.Response, error) { return jsonResp(200, `{}`), nil }))
+	r := httptest.NewRequest("POST", "/api/v1/namespaces/apps/services", nil)
+	r.Body, r.ContentLength = &blockingBody{done: make(chan struct{})}, -1
+	r.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	finished := make(chan struct{})
+	go func() { h.ServeHTTP(w, r); close(finished) }()
+	select {
+	case <-finished:
+	case <-time.After(5 * time.Second):
+		t.Fatal("slow body held the request")
+	}
+	if w.Code != http.StatusRequestTimeout {
+		t.Fatalf("code %d", w.Code)
+	}
+}
+
+func TestHandlerStreamCap(t *testing.T) {
+	lim := DefaultLimits()
+	lim.MaxStreams = 1
+	pr, pw := io.Pipe()
+	entered := make(chan struct{})
+	var once sync.Once
+	h := newTestHandler(t, Config{Namespaces: []string{"apps"}}, lim, rtFunc(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Path == "/version" {
+			return jsonResp(200, `{}`), nil
+		}
+		once.Do(func() { close(entered) })
+		go func() { <-r.Context().Done(); _ = pw.Close() }()
+		return &http.Response{StatusCode: 200, Body: pr, Header: http.Header{}}, nil
+	}))
+	ctx, cancel := context.WithCancel(context.Background())
+	r := httptest.NewRequest("GET", "/api/v1/namespaces/apps/pods?watch=true", nil).WithContext(ctx)
+	done := make(chan struct{})
+	go func() { h.ServeHTTP(httptest.NewRecorder(), r); close(done) }()
+	<-entered
+	if c := do(h, "GET", "/api/v1/namespaces/apps/pods?watch=true", "").Code; c != 429 {
+		t.Fatalf("second stream: %d", c)
+	}
+	if c := do(h, "GET", "/version", "").Code; c == 429 {
+		t.Fatal("stream cap must not block plain requests")
+	}
+	cancel()
+	<-done
 }
 
 func TestNewHandlerRejectsBadInput(t *testing.T) {

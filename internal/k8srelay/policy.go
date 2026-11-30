@@ -14,6 +14,14 @@ type Config struct {
 	Namespaces  []string // namespaces the relay may read and (with Writes) mutate
 	ClusterRead bool     // opt-in read of nodes, namespaces and cluster-wide ingress lists
 	Writes      bool     // off means observe only
+
+	// Workload write scope. Zero values are the strictest setting.
+	ServiceAccount           string   // the only service account pods may name; empty refuses the field
+	AllowServiceAccountToken bool     // permit automountServiceAccountToken=true
+	AllowedSecrets           []string // secret names pods may reference
+	AllowDockerConfig        bool     // permit writing registry credential secrets
+	AllowServiceExposure     bool     // permit externalIPs, ExternalName, NodePort, LoadBalancer
+	IngressAnnotations       []string // extra ingress annotations beyond the built-in list
 }
 
 // Validate checks namespace names so a typo cannot widen scope.
@@ -21,6 +29,19 @@ func (c Config) Validate() error {
 	for _, ns := range c.Namespaces {
 		if !reDNSLabel.MatchString(ns) {
 			return fmt.Errorf("k8srelay: invalid namespace %q", ns)
+		}
+	}
+	if c.ServiceAccount != "" && !reName.MatchString(c.ServiceAccount) {
+		return fmt.Errorf("k8srelay: invalid service account %q", c.ServiceAccount)
+	}
+	for _, s := range c.AllowedSecrets {
+		if !reName.MatchString(s) {
+			return fmt.Errorf("k8srelay: invalid secret name %q", s)
+		}
+	}
+	for _, a := range c.IngressAnnotations {
+		if a == "" || strings.Contains(strings.ToLower(a), "snippet") {
+			return fmt.Errorf("k8srelay: invalid ingress annotation %q", a)
 		}
 	}
 	return nil
@@ -83,6 +104,9 @@ type Policy struct {
 	cfg Config
 	lim Limits
 	ns  map[string]bool
+
+	secrets      map[string]bool
+	ingressExtra map[string]bool
 }
 
 // NewPolicy validates inputs and builds a policy.
@@ -93,7 +117,7 @@ func NewPolicy(cfg Config, lim Limits) (*Policy, error) {
 	if err := lim.Validate(); err != nil {
 		return nil, err
 	}
-	p := &Policy{cfg: cfg, lim: lim, ns: map[string]bool{}}
+	p := &Policy{cfg: cfg, lim: lim, ns: map[string]bool{}, secrets: keys(cfg.AllowedSecrets...), ingressExtra: keys(cfg.IngressAnnotations...)}
 	for _, ns := range cfg.Namespaces {
 		p.ns[ns] = true
 	}

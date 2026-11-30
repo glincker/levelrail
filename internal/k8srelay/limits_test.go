@@ -21,7 +21,7 @@ func TestLimitsFromEnv(t *testing.T) {
 	}
 	for _, bad := range []map[string]string{
 		{"APP_K8S_RELAY_MAX_INFLIGHT": "x"}, {"APP_K8S_RELAY_MAX_INFLIGHT": "0"},
-		{"APP_K8S_RELAY_RPS": "-1"}, {"APP_K8S_RELAY_REQUEST_TIMEOUT": "soon"}, {"APP_K8S_RELAY_MAX_URL_BYTES": "-5"},
+		{"APP_K8S_RELAY_RPS": "-1"}, {"APP_K8S_RELAY_RPS": "NaN"}, {"APP_K8S_RELAY_RPS": "Inf"}, {"APP_K8S_RELAY_RPS": "+Inf"}, {"APP_K8S_RELAY_REQUEST_TIMEOUT": "soon"}, {"APP_K8S_RELAY_MAX_URL_BYTES": "-5"},
 	} {
 		if _, err := LimitsFromEnv(envMap(bad)); err == nil {
 			t.Errorf("accepted %v", bad)

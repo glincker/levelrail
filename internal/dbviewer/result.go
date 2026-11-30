@@ -20,6 +20,8 @@ type Result struct {
 	RowCount   int         `json:"row_count"`
 	Truncated  bool        `json:"truncated"`
 	DurationMs int64       `json:"duration_ms"`
+	// Warnings are shown above the result, e.g. a read that ran with full rights.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // Execer is the slice of docker.Runtime the console needs.
@@ -36,6 +38,8 @@ type Target struct {
 	// External marks a database this platform does not run: Exec starts a
 	// helper that carries the connection, and ContainerID is unused.
 	External bool
+	// SuperuserReads is the explorer.external_superuser_reads mode; empty means warn.
+	SuperuserReads string
 }
 
 // ErrTimeout reports that the statement ran past the configured timeout.

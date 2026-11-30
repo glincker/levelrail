@@ -27,6 +27,7 @@ type Handler struct {
 	token    TokenSource
 	base     *url.URL
 	sem      chan struct{}
+	streams  chan struct{}
 	bucket   *bucket
 }
 
@@ -42,9 +43,10 @@ func NewHandler(p *Policy, upstream http.RoundTripper, token TokenSource, baseUR
 	}
 	return &Handler{
 		policy: p, lim: p.lim, upstream: upstream, token: token,
-		base:   &url.URL{Scheme: u.Scheme, Host: u.Host},
-		sem:    make(chan struct{}, p.lim.MaxInflight),
-		bucket: newBucket(p.lim.RPS, p.lim.Burst, time.Now),
+		base:    &url.URL{Scheme: u.Scheme, Host: u.Host},
+		sem:     make(chan struct{}, p.lim.MaxInflight),
+		streams: make(chan struct{}, p.lim.MaxStreams),
+		bucket:  newBucket(p.lim.RPS, p.lim.Burst, time.Now),
 	}, nil
 }
 
@@ -70,18 +72,36 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	if d.Stream {
+		select {
+		case h.streams <- struct{}{}:
+			defer func() { <-h.streams }()
+		default:
+			writeStatus(w, http.StatusTooManyRequests, "relay_streams_busy")
+			return
+		}
+	}
 	var body []byte
 	if d.Write {
 		if r.ContentLength > h.lim.MaxRequestBytes {
 			writeStatus(w, http.StatusRequestEntityTooLarge, "relay_request_too_large")
 			return
 		}
+		// A slow sender must not hold an inflight slot: bound the whole body read.
+		deadline := time.AfterFunc(h.lim.BodyReadTimeout, func() { _ = r.Body.Close() })
+		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(h.lim.BodyReadTimeout))
 		body, err = io.ReadAll(http.MaxBytesReader(w, r.Body, h.lim.MaxRequestBytes))
+		deadline.Stop()
 		if err != nil {
-			writeStatus(w, http.StatusRequestEntityTooLarge, "relay_request_too_large")
+			var tooBig *http.MaxBytesError
+			if errors.As(err, &tooBig) {
+				writeStatus(w, http.StatusRequestEntityTooLarge, "relay_request_too_large")
+			} else {
+				writeStatus(w, http.StatusRequestTimeout, "relay_request_timeout")
+			}
 			return
 		}
-		if err := ValidateBody(d, r.Header.Get("Content-Type"), body, h.lim); err != nil {
+		if err := h.policy.ValidateBody(d, r.Header.Get("Content-Type"), body); err != nil {
 			writeStatus(w, http.StatusForbidden, err.Error())
 			return
 		}
@@ -159,6 +179,8 @@ func (h *Handler) buffered(w http.ResponseWriter, resp *http.Response, d Decisio
 		writeStatus(w, http.StatusBadGateway, "relay_response_too_large")
 		return
 	}
+	// Any future secrets list or watch route must pass forceSecret here and in
+	// the stream filter, because list items carry no kind of their own.
 	var out []byte
 	ctype := "application/json"
 	if d.Verb == "log" {
@@ -194,6 +216,7 @@ func (h *Handler) stream(w http.ResponseWriter, resp *http.Response, d Decision,
 		if d.Verb == "log" {
 			line = []byte(FilterText(sc.Text()))
 		} else {
+			// Watch events: secrets watch is denied by policy; if ever allowed, force secret mode.
 			f, err := FilterJSON(sc.Bytes(), false)
 			if err != nil {
 				return

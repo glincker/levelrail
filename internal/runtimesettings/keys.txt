@@ -462,6 +462,7 @@ events.changes_buffer
 events.changes_heartbeat
 events.changes_max_streams_per_caller
 events.max_live_streams
+explorer.external_superuser_reads
 firewall.confirm_window
 fixit.max_per_hour
 footprint.gc_percent

@@ -53,7 +53,8 @@ func FilterJSON(body []byte, forceSecret bool) ([]byte, error) {
 	return bytes.TrimRight(out.Bytes(), "\n"), nil
 }
 
-// FilterText redacts token shapes from log output.
+// FilterText redacts token shapes from log output. This is best effort: it
+// catches common shapes only and cannot promise logs hold no secrets.
 func FilterText(s string) string {
 	s = reJWT.ReplaceAllString(s, redacted)
 	return reBearer.ReplaceAllString(s, "${1}"+redacted)
@@ -70,6 +71,7 @@ func walk(v any, secret, secretItems bool) any {
 		if isSecret {
 			stripSecret(x)
 		}
+		dropLastApplied(x)
 		redactEnvPair(x)
 		for k, child := range x {
 			if s, ok := child.(string); ok {
@@ -103,6 +105,11 @@ func stripSecret(x map[string]any) {
 			}
 		}
 	}
+}
+
+// dropLastApplied removes the client-side apply copy of the whole object,
+// which repeats env values and Secret data on every kind.
+func dropLastApplied(x map[string]any) {
 	if md, ok := x["metadata"].(map[string]any); ok {
 		if ann, ok := md["annotations"].(map[string]any); ok {
 			delete(ann, lastApplied)

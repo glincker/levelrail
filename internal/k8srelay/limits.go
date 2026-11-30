@@ -2,6 +2,7 @@ package k8srelay
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -11,6 +12,8 @@ import (
 // values only; DefaultLimits is the single place defaults live.
 type Limits struct {
 	MaxInflight       int
+	MaxStreams        int
+	BodyReadTimeout   time.Duration
 	RPS               float64
 	Burst             int
 	MaxRequestBytes   int64
@@ -37,6 +40,8 @@ type PodLimits struct {
 func DefaultLimits() Limits {
 	return Limits{
 		MaxInflight:       16,
+		MaxStreams:        8,
+		BodyReadTimeout:   10 * time.Second,
 		RPS:               10,
 		Burst:             20,
 		MaxRequestBytes:   1 << 20,
@@ -60,7 +65,7 @@ func DefaultLimits() Limits {
 // Validate rejects zero or negative values so a bad setting fails loudly.
 func (l Limits) Validate() error {
 	ints := map[string]int64{
-		"max_inflight": int64(l.MaxInflight), "burst": int64(l.Burst),
+		"max_inflight": int64(l.MaxInflight), "max_streams": int64(l.MaxStreams), "body_read_timeout": int64(l.BodyReadTimeout), "burst": int64(l.Burst),
 		"max_request_bytes": l.MaxRequestBytes, "max_response_bytes": l.MaxResponseBytes,
 		"max_log_tail_lines": int64(l.MaxLogTailLines), "max_url_bytes": int64(l.MaxURLBytes),
 		"max_selector_bytes": int64(l.MaxSelectorBytes), "max_line_bytes": int64(l.MaxLineBytes),
@@ -74,7 +79,7 @@ func (l Limits) Validate() error {
 			return fmt.Errorf("k8srelay: limit %s must be positive", name)
 		}
 	}
-	if l.RPS <= 0 {
+	if math.IsNaN(l.RPS) || math.IsInf(l.RPS, 0) || l.RPS <= 0 {
 		return fmt.Errorf("k8srelay: limit rps must be positive")
 	}
 	return nil
@@ -113,6 +118,8 @@ func LimitsFromEnv(getenv func(string) string) (Limits, error) {
 		}
 	}
 	setInt("APP_K8S_RELAY_MAX_INFLIGHT", &l.MaxInflight)
+	setInt("APP_K8S_RELAY_MAX_STREAMS", &l.MaxStreams)
+	setDur("APP_K8S_RELAY_BODY_READ_TIMEOUT", &l.BodyReadTimeout)
 	setInt("APP_K8S_RELAY_BURST", &l.Burst)
 	setInt("APP_K8S_RELAY_MAX_LOG_TAIL_LINES", &l.MaxLogTailLines)
 	setInt("APP_K8S_RELAY_MAX_URL_BYTES", &l.MaxURLBytes)
@@ -151,9 +158,24 @@ func ConfigFromEnv(getenv func(string) string) (Config, error) {
 			c.Namespaces = append(c.Namespaces, ns)
 		}
 	}
+	list := func(name string) []string {
+		var out []string
+		for _, s := range strings.Split(getenv(name), ",") {
+			if s = strings.TrimSpace(s); s != "" {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	c.ServiceAccount = strings.TrimSpace(getenv("APP_K8S_RELAY_SERVICE_ACCOUNT"))
+	c.AllowedSecrets = list("APP_K8S_RELAY_ALLOWED_SECRETS")
+	c.IngressAnnotations = list("APP_K8S_RELAY_INGRESS_ANNOTATIONS")
 	for name, dst := range map[string]*bool{
-		"APP_K8S_RELAY_WRITES":       &c.Writes,
-		"APP_K8S_RELAY_CLUSTER_READ": &c.ClusterRead,
+		"APP_K8S_RELAY_WRITES":                 &c.Writes,
+		"APP_K8S_RELAY_CLUSTER_READ":           &c.ClusterRead,
+		"APP_K8S_RELAY_ALLOW_SA_TOKEN":         &c.AllowServiceAccountToken,
+		"APP_K8S_RELAY_ALLOW_DOCKER_CONFIG":    &c.AllowDockerConfig,
+		"APP_K8S_RELAY_ALLOW_SERVICE_EXPOSURE": &c.AllowServiceExposure,
 	} {
 		if v := strings.TrimSpace(getenv(name)); v != "" {
 			b, err := strconv.ParseBool(v)

@@ -65,6 +65,14 @@ func TestFilterKeepsReferencesAndNumbers(t *testing.T) {
 	}
 }
 
+func TestFilterDropsLastAppliedOnEveryKind(t *testing.T) {
+	in := `{"kind":"Deployment","metadata":{"name":"d","annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"env\":\"x\"}","keep":"1"}}}`
+	got, err := FilterJSON([]byte(in), false)
+	if err != nil || strings.Contains(string(got), "last-applied") || !strings.Contains(string(got), `"keep":"1"`) {
+		t.Fatalf("%s %v", got, err)
+	}
+}
+
 func TestFilterFailsClosed(t *testing.T) {
 	for _, in := range []string{`not json`, `{"a":1} {"b":2}`, ``} {
 		if _, err := FilterJSON([]byte(in), false); err == nil {
