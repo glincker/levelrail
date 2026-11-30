@@ -96,6 +96,20 @@ func (c *Client) ListK8sNodes(ctx context.Context, name string) ([]K8sNodeRow, e
 	return out.Nodes, err
 }
 
+// K8sHealth is the cluster summary from GET /clusters/{name}/health.
+type K8sHealth struct {
+	ServerVersion string  `json:"server_version"`
+	NodeCount     int     `json:"node_count"`
+	NodesReady    int     `json:"nodes_ready"`
+	ReadyRatio    float64 `json:"ready_ratio"`
+	Healthy       bool    `json:"healthy"`
+}
+
+// GetK8sClusterHealth calls GET /api/v1/clusters/{name}/health.
+func (c *Client) GetK8sClusterHealth(ctx context.Context, name string) (K8sHealth, error) {
+	return getJSON[K8sHealth](ctx, c, k8sClusterPath(name)+"/health")
+}
+
 // ListK8sNamespaces calls GET /api/v1/clusters/{name}/namespaces.
 func (c *Client) ListK8sNamespaces(ctx context.Context, name string) ([]K8sNamespaceRow, error) {
 	var out struct {

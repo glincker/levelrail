@@ -212,6 +212,10 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if kind == store.K8sClusterKindLocal && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sLocalClustersOn) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sLocalDisabled, "local clusters are off; enable the runtime setting k8s.local_clusters_enabled to connect kind local")
+		return
+	}
 	creds, err := k8sCredsFromRequest(req, lim.KubeconfigMax)
 	if err != nil {
 		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, err.Error())

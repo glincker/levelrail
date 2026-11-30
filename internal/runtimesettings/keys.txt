@@ -568,6 +568,7 @@ k8s.cpu_request
 k8s.default_namespace
 k8s.in_cluster_enabled
 k8s.kubeconfig_max_bytes
+k8s.local_clusters_enabled
 k8s.log_tail_lines_max
 k8s.max_body_bytes
 k8s.max_env_value_bytes

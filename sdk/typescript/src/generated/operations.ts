@@ -972,6 +972,7 @@ export const operations = {
   handleGetK8sDeploymentStatus: ["GET","/api/v1/clusters/{name}/deployments/{app}",0,0],
   handleRemoveK8sDeployment: ["DELETE","/api/v1/clusters/{name}/deployments/{app}",0,0],
   handleGetK8sDeploymentLogs: ["GET","/api/v1/clusters/{name}/deployments/{app}/logs",0,0],
+  handleGetK8sClusterHealth: ["GET","/api/v1/clusters/{name}/health",0,0],
   handleListK8sNamespaces: ["GET","/api/v1/clusters/{name}/namespaces",0,0],
   handleListK8sNodes: ["GET","/api/v1/clusters/{name}/nodes",0,0],
   handleListK8sPullSecrets: ["GET","/api/v1/clusters/{name}/pull-secrets",0,0],

@@ -12,6 +12,7 @@ Usage:
   levelrail-cli clusters list [flags]                 connected Kubernetes clusters
   levelrail-cli clusters show <name> [flags]          one cluster
   levelrail-cli clusters test <name> [flags]          read-only connection test
+  levelrail-cli clusters health <name> [flags]        server version, node count and ready ratio
   levelrail-cli clusters nodes <name> [flags]         nodes with readiness and roles
   levelrail-cli clusters namespaces <name> [flags]    namespaces
   levelrail-cli clusters disconnect <name> [flags]    forget the stored credential
@@ -38,6 +39,7 @@ Usage:
   levelrail-cli clusters list [flags]                 connected Kubernetes clusters
   levelrail-cli clusters show <name> [flags]          one cluster
   levelrail-cli clusters test <name> [flags]          read-only connection test
+  levelrail-cli clusters health <name> [flags]        server version, node count and ready ratio
   levelrail-cli clusters nodes <name> [flags]         nodes with readiness and roles
   levelrail-cli clusters namespaces <name> [flags]    namespaces
   levelrail-cli clusters disconnect <name> [flags]    forget the stored credential

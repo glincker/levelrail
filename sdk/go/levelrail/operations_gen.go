@@ -1031,6 +1031,7 @@ var Operations = map[string]Operation{
 	"handleGetIntegrity":                       {Method: "GET", Path: "/api/v1/system/integrity", HasBody: false, Stream: false},
 	"handleGetJanitor":                         {Method: "GET", Path: "/api/v1/system/janitor", HasBody: false, Stream: false},
 	"handleGetK8sCluster":                      {Method: "GET", Path: "/api/v1/clusters/{name}", HasBody: false, Stream: false},
+	"handleGetK8sClusterHealth":                {Method: "GET", Path: "/api/v1/clusters/{name}/health", HasBody: false, Stream: false},
 	"handleGetK8sDeploymentLogs":               {Method: "GET", Path: "/api/v1/clusters/{name}/deployments/{app}/logs", HasBody: false, Stream: false},
 	"handleGetK8sDeploymentStatus":             {Method: "GET", Path: "/api/v1/clusters/{name}/deployments/{app}", HasBody: false, Stream: false},
 	"handleGetLoadBalancer":                    {Method: "GET", Path: "/api/v1/apps/{name}/loadbalancer", HasBody: false, Stream: false},

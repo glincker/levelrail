@@ -74,7 +74,7 @@ func (e *k8sEnv) router(t *testing.T, enabled, allowPrivate, withSecrets bool) *
 	}
 	rt := NewRouter(discardLogger(), testBrand(), e.db, opts...)
 	rt.runtimeSettings = runtimesettings.New(e.db, func(k string) (string, bool) {
-		if (k == "APP_K8S_CLUSTERS_ENABLED" && enabled) || (k == "APP_K8S_ALLOW_PRIVATE_API" && allowPrivate) {
+		if (k == "APP_K8S_CLUSTERS_ENABLED" && enabled) || (k == "APP_K8S_LOCAL_CLUSTERS_ENABLED" && enabled) || (k == "APP_K8S_ALLOW_PRIVATE_API" && allowPrivate) {
 			return "true", true
 		}
 		return "", false

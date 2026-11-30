@@ -26,7 +26,7 @@ func runClusters(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runClustersRBAC(prog, rest, stdout, stderr)
 	case "list":
 		return runClustersVerb(prog, sub, false, rest, stdout, stderr, lookupEnv, clustersList)
-	case "show", "test", "nodes", "namespaces", "disconnect":
+	case "show", "test", "health", "nodes", "namespaces", "disconnect":
 		return runClustersVerb(prog, sub, true, rest, stdout, stderr, lookupEnv, nil)
 	case "deploy":
 		return runClustersDeploy(prog, rest, stdout, stderr, lookupEnv)
@@ -53,6 +53,7 @@ func clustersUsage(prog string) string {
   %[1]s clusters list [flags]                 connected Kubernetes clusters
   %[1]s clusters show <name> [flags]          one cluster
   %[1]s clusters test <name> [flags]          read-only connection test
+  %[1]s clusters health <name> [flags]        server version, node count and ready ratio
   %[1]s clusters nodes <name> [flags]         nodes with readiness and roles
   %[1]s clusters namespaces <name> [flags]    namespaces
   %[1]s clusters disconnect <name> [flags]    forget the stored credential
@@ -86,7 +87,22 @@ func clusterVerbFor(verb string) clusterVerbFn {
 	case "show":
 		return func(ctx context.Context, c *Client, name string) (any, func(io.Writer), error) {
 			r, err := c.GetK8sCluster(ctx, name)
-			return r, func(w io.Writer) { printClustersTable(w, []apiclient.K8sClusterResource{r}) }, err
+			if err != nil {
+				return r, nil, err
+			}
+			// Health is best effort: a credential without node access still shows the row.
+			h, herr := c.GetK8sClusterHealth(ctx, name)
+			if herr != nil {
+				return r, func(w io.Writer) { printClustersTable(w, []apiclient.K8sClusterResource{r}) }, nil
+			}
+			res := struct {
+				apiclient.K8sClusterResource
+				Health apiclient.K8sHealth `json:"health"`
+			}{r, h}
+			return res, func(w io.Writer) {
+				printClustersTable(w, []apiclient.K8sClusterResource{r})
+				printClusterHealth(w, h)
+			}, nil
 		}
 	case "test":
 		return func(ctx context.Context, c *Client, name string) (any, func(io.Writer), error) {
@@ -94,6 +110,11 @@ func clusterVerbFor(verb string) clusterVerbFn {
 			return r, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "ok=%t class=%s cluster_admin=%t\n", r.OK, r.Class, r.ClusterAdmin)
 			}, err
+		}
+	case "health":
+		return func(ctx context.Context, c *Client, name string) (any, func(io.Writer), error) {
+			h, err := c.GetK8sClusterHealth(ctx, name)
+			return h, func(w io.Writer) { printClusterHealth(w, h) }, err
 		}
 	case "nodes":
 		return func(ctx context.Context, c *Client, name string) (any, func(io.Writer), error) {
@@ -232,6 +253,10 @@ func printClustersTable(out io.Writer, rows []apiclient.K8sClusterResource) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.Name, kindLabel(c.Kind), c.Server, c.AuthMode, check)
 	}
 	_ = tw.Flush()
+}
+
+func printClusterHealth(out io.Writer, h apiclient.K8sHealth) {
+	_, _ = fmt.Fprintf(out, "version=%s nodes=%d ready=%d/%d healthy=%t\n", h.ServerVersion, h.NodeCount, h.NodesReady, h.NodeCount, h.Healthy)
 }
 
 func printClusterNodes(out io.Writer, rows []apiclient.K8sNodeRow) {

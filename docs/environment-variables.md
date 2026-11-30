@@ -939,6 +939,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_DEFAULT_NAMESPACE` | [`k8s.default_namespace`](/runtime-settings#experimental) | `levelrail-managed` |
 | `APP_K8S_IN_CLUSTER_ENABLED` | [`k8s.in_cluster_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_KUBECONFIG_MAX_BYTES` | [`k8s.kubeconfig_max_bytes`](/runtime-settings#experimental) | `65536` |
+| `APP_K8S_LOCAL_CLUSTERS_ENABLED` | [`k8s.local_clusters_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_LOG_TAIL_LINES_MAX` | [`k8s.log_tail_lines_max`](/runtime-settings#experimental) | `500` |
 | `APP_K8S_MAX_BODY_BYTES` | [`k8s.max_body_bytes`](/runtime-settings#experimental) | `8388608` |
 | `APP_K8S_MAX_ENV_VALUE_BYTES` | [`k8s.max_env_value_bytes`](/runtime-settings#experimental) | `4096` |

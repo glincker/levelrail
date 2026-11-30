@@ -78,6 +78,43 @@ func (rt *Router) handleListK8sNodes(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"nodes": out})
 }
 
+// k8sHealth is the one-glance cluster summary. Node fields are omitted when the credential cannot list nodes.
+type k8sHealth struct {
+	ServerVersion string  `json:"server_version"`
+	NodeCount     int     `json:"node_count"`
+	NodesReady    int     `json:"nodes_ready"`
+	ReadyRatio    float64 `json:"ready_ratio"`
+	Healthy       bool    `json:"healthy"`
+}
+
+func (rt *Router) handleGetK8sClusterHealth(w http.ResponseWriter, r *http.Request) {
+	cl, ok := rt.k8sReadClient(w, r)
+	if !ok {
+		return
+	}
+	ver, err := cl.ServerVersion(r.Context())
+	if err != nil {
+		writeK8sCallError(w, err, "")
+		return
+	}
+	nodes, err := cl.ListNodes(r.Context())
+	if err != nil {
+		writeK8sCallError(w, err, "list nodes")
+		return
+	}
+	h := k8sHealth{ServerVersion: ver, NodeCount: len(nodes)}
+	for _, n := range nodes {
+		if n.Ready {
+			h.NodesReady++
+		}
+	}
+	if h.NodeCount > 0 {
+		h.ReadyRatio = float64(h.NodesReady) / float64(h.NodeCount)
+	}
+	h.Healthy = h.NodeCount > 0 && h.NodesReady == h.NodeCount
+	writeJSON(w, http.StatusOK, h)
+}
+
 func (rt *Router) handleListK8sNamespaces(w http.ResponseWriter, r *http.Request) {
 	cl, ok := rt.k8sReadClient(w, r)
 	if !ok {

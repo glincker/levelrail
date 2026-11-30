@@ -1039,6 +1039,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetIntegrity": Operation("GET", "/api/v1/system/integrity", False, False),
     "handleGetJanitor": Operation("GET", "/api/v1/system/janitor", False, False),
     "handleGetK8sCluster": Operation("GET", "/api/v1/clusters/{name}", False, False),
+    "handleGetK8sClusterHealth": Operation("GET", "/api/v1/clusters/{name}/health", False, False),
     "handleGetK8sDeploymentLogs": Operation("GET", "/api/v1/clusters/{name}/deployments/{app}/logs", False, False),
     "handleGetK8sDeploymentStatus": Operation("GET", "/api/v1/clusters/{name}/deployments/{app}", False, False),
     "handleGetLoadBalancer": Operation("GET", "/api/v1/apps/{name}/loadbalancer", False, False),

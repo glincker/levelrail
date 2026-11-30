@@ -196,3 +196,17 @@ func TestRun_ClustersConnectLocalSendsKind(t *testing.T) {
 		t.Errorf("kind not sent or shown: %v %q", gotBody, stdout)
 	}
 }
+
+func TestRun_ClustersHealthPrintsSummary(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/clusters/dev/health" {
+			t.Errorf("path = %s", r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`{"server_version":"v1.30.0","node_count":2,"nodes_ready":1,"ready_ratio":0.5,"healthy":false}`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "health", "dev", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "v1.30.0") || !strings.Contains(stdout, "ready=1/2") {
+		t.Errorf("health output = %q", stdout)
+	}
+}

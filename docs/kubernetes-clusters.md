@@ -73,7 +73,7 @@ Both are needed. Weakening the setting asks for confirmation, and the connect is
 
 ## Can I connect a local or private cluster?
 
-Yes. Mark the cluster as local with `--local`. A local cluster (a Kind or k3d cluster on this host, or an API server on a private address) may use a loopback or private API server address, for that cluster only. Every other cluster keeps the default refusal, and metadata and link-local addresses are always refused.
+Yes, once root turns on the experimental runtime setting `k8s.local_clusters_enabled` (off by default, applies without a restart). While it is off, connecting with `--local` is refused with the code `k8s_local_clusters_disabled`. Then mark the cluster as local with `--local`. A local cluster (a Kind or k3d cluster on this host, or an API server on a private address) may use a loopback or private API server address, for that cluster only. Every other cluster keeps the default refusal, and metadata and link-local addresses are always refused.
 
 ```bash
 levelrail-cli clusters connect dev --local --kubeconfig ./kind-kubeconfig.yaml
@@ -90,6 +90,7 @@ You can inspect the cluster, deploy a public image, watch its status, read logs 
 ```bash
 levelrail-cli clusters list
 levelrail-cli clusters show prod
+levelrail-cli clusters health prod
 levelrail-cli clusters nodes prod
 levelrail-cli clusters namespaces prod
 levelrail-cli clusters deployments prod
@@ -100,6 +101,8 @@ levelrail-cli clusters disconnect prod
 ```
 
 `nodes` shows readiness, roles and kubelet version. `status` shows rollout state, conditions, pods and the ingress address. `logs` reads the first running pod of the app unless you pass `--pod`; the line count is capped by `k8s.log_tail_lines_max` (500 by default). Without `--yes`, `remove` only previews. With it, Levelrail deletes the app's Deployment, Service and Ingress and leaves the namespace. Only objects Levelrail created are touched. Every verb accepts `--json`.
+
+`clusters health` (and `clusters show`) print the API server version, the node count and how many nodes are ready. The same data is at `GET /api/v1/clusters/{name}/health` as `server_version`, `node_count`, `nodes_ready`, `ready_ratio` and `healthy`. It needs permission to list nodes, see `clusters rbac --cluster-read`.
 
 ## How do I deploy an app?
 

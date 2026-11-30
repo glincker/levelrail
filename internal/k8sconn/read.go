@@ -82,6 +82,21 @@ func (c *Client) ListNodes(ctx context.Context) ([]Node, error) {
 	return out, nil
 }
 
+// ServerVersion returns the API server git version, such as v1.29.4+k3s1.
+func (c *Client) ServerVersion(ctx context.Context) (string, error) {
+	data, err := c.Do(ctx, "GET", "/version", nil)
+	if err != nil {
+		return "", err
+	}
+	var v struct {
+		GitVersion string `json:"gitVersion"`
+	}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return "", fmt.Errorf("k8sconn: decode version: %w", err)
+	}
+	return v.GitVersion, nil
+}
+
 // ListNamespaces returns every namespace with its phase.
 func (c *Client) ListNamespaces(ctx context.Context) ([]Namespace, error) {
 	data, err := c.Do(ctx, "GET", "/api/v1/namespaces", nil)

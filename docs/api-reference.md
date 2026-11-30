@@ -2714,6 +2714,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/addons/install-file | AbilityRoot | handleAddonsInstallFile |
 | GET | /api/v1/template-upgrades | AbilityRead | handleListTemplateUpgrades |
 | POST | /api/v1/template-upgrades/bulk | AbilityDeploy | handleBulkTemplateUpgrade |
+| GET | /api/v1/clusters/{name}/health | AbilityRoot | handleGetK8sClusterHealth |
 | POST | /mcp | Public |  |
 
 ## See also
