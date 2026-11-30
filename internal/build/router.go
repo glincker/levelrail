@@ -142,6 +142,11 @@ func NewDriverRouter(local Driver, nodes NodeSource, remote NodeBuilder, opts ..
 
 // Build implements internal/deploy.ImageBuilder.
 func (r *Router) Build(ctx context.Context, req Request, progress func(ProgressEvent)) (*Result, error) {
+	res, err := r.build(ctx, req, progress)
+	return res, r.withDriverHint(err)
+}
+
+func (r *Router) build(ctx context.Context, req Request, progress func(ProgressEvent)) (*Result, error) {
 	nodeID, err := r.selectNode(ctx, AppFor(ctx, req.Tag))
 	if err != nil {
 		return nil, err
@@ -196,6 +201,20 @@ func platformForNode(nodes []NodeInfo, id string) string {
 
 // BuildRailpack implements internal/deploy.ImageBuilder.
 func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progress func(ProgressEvent)) (*Result, error) {
+	// ko cannot run Railpack, so a Go app it can build goes to its own Build.
+	if r.local != nil && strings.EqualFold(r.local.Describe().Name, driverKo) {
+		if target, ok := koGoTarget(req.SourceDir); ok {
+			return r.Build(ctx, Request{
+				ContextDir: req.SourceDir, RootDir: req.SourceDir, Tag: req.Tag, Target: target,
+				Push: req.Push, CgroupParent: req.CgroupParent, Network: req.Network, CacheID: req.CacheID,
+			}, progress)
+		}
+	}
+	res, err := r.buildRailpack(ctx, req, progress)
+	return res, r.withDriverHint(err)
+}
+
+func (r *Router) buildRailpack(ctx context.Context, req RailpackRequest, progress func(ProgressEvent)) (*Result, error) {
 	nodeID, err := r.selectNode(ctx, AppFor(ctx, req.Tag))
 	if err != nil {
 		return nil, err

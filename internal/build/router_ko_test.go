@@ -1,0 +1,93 @@
+package build
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+type nameDriver struct {
+	name        string
+	buildCalls  []Request
+	railpackReq []RailpackRequest
+}
+
+func (d *nameDriver) Build(_ context.Context, req Request, _ func(ProgressEvent)) (*Result, error) {
+	d.buildCalls = append(d.buildCalls, req)
+	return &Result{Tag: req.Tag}, nil
+}
+
+func (d *nameDriver) BuildRailpack(_ context.Context, req RailpackRequest, _ func(ProgressEvent)) (*Result, error) {
+	d.railpackReq = append(d.railpackReq, req)
+	return nil, errors.New("railpack path taken")
+}
+func (d *nameDriver) Describe() DriverInfo                    { return DriverInfo{Name: d.name} }
+func (d *nameDriver) CacheConfig() CacheConfig                { return CacheConfig{} }
+func (d *nameDriver) ImageSize(context.Context, string) int64 { return 0 }
+
+func writeTree(t *testing.T, files map[string]string) string {
+	t.Helper()
+	root := t.TempDir()
+	for name, body := range files {
+		p := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root
+}
+
+const goMain = "package main\n\nfunc main() {}\n"
+
+func TestRouter_KoDriverRoutesGoAppsToOwnBuild(t *testing.T) {
+	tests := []struct {
+		name       string
+		driver     string
+		files      map[string]string
+		wantBuild  bool
+		wantTarget string
+	}{
+		{"ko with root main package", "ko", map[string]string{"go.mod": "module x\n", "main.go": goMain}, true, ""},
+		{"ko with a single cmd main", "ko", map[string]string{"go.mod": "module x\n", "cmd/app/main.go": goMain}, true, "cmd/app"},
+		{"buildkit keeps railpack", "buildkit", map[string]string{"go.mod": "module x\n", "main.go": goMain}, false, ""},
+		{"buildah keeps railpack", "buildah", map[string]string{"go.mod": "module x\n", "main.go": goMain}, false, ""},
+		{"ko with a Dockerfile is not rerouted", "ko", map[string]string{"go.mod": "module x\n", "main.go": goMain, "Dockerfile": "FROM scratch\n"}, false, ""},
+		{"ko with a node app is not rerouted", "ko", map[string]string{"package.json": "{}"}, false, ""},
+		{"ko with a library only", "ko", map[string]string{"go.mod": "module x\n", "lib.go": "package lib\n"}, false, ""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			d := &nameDriver{name: tc.driver}
+			r := NewDriverRouter(d, nil, nil)
+			_, err := r.BuildRailpack(context.Background(), RailpackRequest{SourceDir: writeTree(t, tc.files), Tag: "app:1"}, nil)
+			if tc.wantBuild {
+				if err != nil || len(d.buildCalls) != 1 || len(d.railpackReq) != 0 {
+					t.Fatalf("want driver Build, err=%v build=%d railpack=%d", err, len(d.buildCalls), len(d.railpackReq))
+				}
+				if got := d.buildCalls[0]; got.Target != tc.wantTarget || got.DockerfilePath != "" || got.Tag != "app:1" {
+					t.Fatalf("bad request %+v", got)
+				}
+				return
+			}
+			if len(d.buildCalls) != 0 || len(d.railpackReq) != 1 {
+				t.Fatalf("want railpack path, build=%d railpack=%d", len(d.buildCalls), len(d.railpackReq))
+			}
+		})
+	}
+}
+
+func TestDriverUnsupportedHintNamesSetting(t *testing.T) {
+	if msg := DriverUnsupportedHint(errors.New("x"), "ko"); msg != "" {
+		t.Fatalf("a plain error must get no hint, got %q", msg)
+	}
+	msg := DriverUnsupportedHint(ErrDriverUnsupported, "ko")
+	if !strings.Contains(msg, "build.driver") || !strings.Contains(msg, "builds drivers set buildkit") {
+		t.Fatalf("hint must name the setting and the switch, got %q", msg)
+	}
+}
