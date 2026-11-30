@@ -53,7 +53,7 @@ func kernelModulePreflight(tpl catalog.Template) string {
 // the control plane host only; remote nodes are skipped.
 func (rt *Router) doctorCheckKernelModules(_ context.Context) []doctorCheckResource {
 	needed := map[string][]string{}
-	for _, t := range catalog.Templates {
+	for _, t := range catalog.Templates() {
 		if t.Manifest == nil {
 			continue
 		}

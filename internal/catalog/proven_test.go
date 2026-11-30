@@ -9,13 +9,13 @@ func TestProven_IdsExistAndCountsAdd(t *testing.T) {
 		}
 	}
 	proven, preview := ProvenCounts()
-	if proven+preview != len(Templates) {
-		t.Fatalf("proven %d + preview %d != %d templates", proven, preview, len(Templates))
+	if proven+preview != len(Templates()) {
+		t.Fatalf("proven %d + preview %d != %d templates", proven, preview, len(Templates()))
 	}
 	if proven == 0 {
 		t.Fatal("no proven templates recorded")
 	}
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		if IsPreview(tpl.ID) == IsProven(tpl.ID) {
 			t.Errorf("%s must be exactly one of proven or preview", tpl.ID)
 		}

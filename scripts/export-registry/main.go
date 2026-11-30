@@ -1,4 +1,4 @@
-// Command export-registry writes every catalog.Templates entry to
+// Command export-registry writes every catalog.Templates() entry to
 // registry/templates/<id>/ (template.yaml plus compose.yaml).
 //
 // Usage (from the repo root): go run ./scripts/export-registry
@@ -99,7 +99,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	want, err := render(catalog.Templates, have)
+	want, err := render(catalog.Templates(), have)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

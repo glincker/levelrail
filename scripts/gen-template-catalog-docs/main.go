@@ -1,5 +1,5 @@
 // Command gen-template-catalog-docs regenerates the per-category tables in
-// docs/template-catalog.md from internal/catalog.Templates, the same data
+// docs/template-catalog.md from internal/catalog.Templates(), the same data
 // GET /api/v1/service-templates serves. It only rewrites the block between
 // the BEGIN/END markers; everything else in the doc (intro prose, "not
 // verified" notes, "see also") is left untouched.
@@ -168,7 +168,7 @@ func main() {
 	}
 	doc := string(docBytes)
 
-	all, err := withRegistryOnly(catalog.Templates, *registry)
+	all, err := withRegistryOnly(catalog.Templates(), *registry)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

@@ -27,7 +27,7 @@ func legacySplit(ports []compose.Port) (int, []spec.PublishedPort) {
 
 func TestTemplatesWithoutPublishedTCPResolveAsBefore(t *testing.T) {
 	multi := 0
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		f, err := compose.Parse([]byte(tpl.Compose))
 		if err != nil {
 			t.Fatalf("%s: %v", tpl.ID, err)

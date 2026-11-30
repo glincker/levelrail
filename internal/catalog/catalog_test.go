@@ -7,8 +7,8 @@ import (
 )
 
 func TestTemplates_ComposeParsesAndValidates(t *testing.T) {
-	seen := make(map[string]bool, len(Templates))
-	for _, tpl := range Templates {
+	seen := make(map[string]bool, len(Templates()))
+	for _, tpl := range Templates() {
 		tpl := tpl
 		t.Run(tpl.ID, func(t *testing.T) {
 			if tpl.ID == "" {
@@ -65,14 +65,14 @@ func anyServiceHasHealthcheck(f *compose.File) bool {
 }
 
 func TestTemplates_MinimumCatalogSize(t *testing.T) {
-	if len(Templates) < 180 {
-		t.Fatalf("got %d templates, want at least 180", len(Templates))
+	if len(Templates()) < 180 {
+		t.Fatalf("got %d templates, want at least 180", len(Templates()))
 	}
 }
 
 func templateByID(t *testing.T, id string) *compose.File {
 	t.Helper()
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		if tpl.ID != id {
 			continue
 		}
@@ -165,7 +165,7 @@ func testCapGrants(tpl Template) map[string][]string {
 }
 
 func TestTemplates_HealthchecksBecomeActiveProbes(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		t.Run(tpl.ID, func(t *testing.T) {
 			f, err := compose.Parse([]byte(tpl.Compose))
 			if err != nil {

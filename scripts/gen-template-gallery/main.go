@@ -1,4 +1,4 @@
-// Command gen-template-gallery exports internal/catalog.Templates plus registry-only templates as the
+// Command gen-template-gallery exports internal/catalog.Templates() plus registry-only templates as the
 // versioned catalog index (docs/catalog-index.md) that the docs gallery,
 // the marketing site and a future catalog API all read.
 //
@@ -315,7 +315,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	data, err := generate(catalog.Templates, reg)
+	data, err := generate(catalog.Templates(), reg)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

@@ -6,15 +6,13 @@ import (
 	"github.com/glincker/levelrail/registry"
 )
 
-// registryOnlyTemplates are registry ids no Go source, contrib file or manifest
-// defines. The compiled catalog wins on overlap, so existing entries never change.
-var registryOnlyTemplates, registryOnlyMeta = mustLoadRegistryOnly()
-
 // heldBack lists registry-only ids that fail a catalog guard today. They stay
 // unserved until their registry compose is fixed, then the entry is deleted here.
 var heldBack = map[string]string{}
 
-func mustLoadRegistryOnly() ([]Template, map[string]TemplateMeta) {
+// mustLoadRegistryOnly returns registry ids no Go source, contrib file or manifest
+// defines. The compiled catalog wins on overlap, so existing entries never change.
+func mustLoadRegistryOnly(compiledTemplates []Template) ([]Template, map[string]TemplateMeta) {
 	sub, err := fs.Sub(registry.Templates, "templates")
 	if err != nil {
 		panic(err)

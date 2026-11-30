@@ -14,7 +14,7 @@ func TestHandleGetServiceTemplate_Requirements(t *testing.T) {
 	cookie := loginTestSession(t, rt, db)
 
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/service-templates/"+catalog.Templates[0].ID, ""))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/service-templates/"+catalog.Templates()[0].ID, ""))
 	var got serviceTemplateDetail
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("decode: %v", err)

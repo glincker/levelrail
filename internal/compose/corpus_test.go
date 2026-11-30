@@ -100,7 +100,7 @@ func assertNothingSilent(t *testing.T, data []byte, f *compose.File) {
 func TestCorpusCatalog_ReportEveryUnsupportedKey(t *testing.T) {
 	freq := map[string]int{}
 	parsed := 0
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		f, err := compose.Parse([]byte(tpl.Compose))
 		if err != nil {
 			continue

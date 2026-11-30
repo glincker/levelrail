@@ -40,7 +40,7 @@ const (
 	templateFleetReconcileCallTimeout  = 3 * time.Minute
 )
 
-// templateFleetCase is one catalog.Templates entry picked for live
+// templateFleetCase is one catalog.Templates() entry picked for live
 // deploy verification. serviceOrder encodes this test's own
 // dependency-first ordering: dependencyBlock only checks that a
 // depends_on: target has started, it never reconciles it, and most of
