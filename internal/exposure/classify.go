@@ -114,6 +114,31 @@ func Classify(binds []string, hostPort, containerPort int, proto string, chain C
 	return v
 }
 
+// ipv6Gap says why a port restricted for IPv4 is still open over IPv6, or
+// returns "" when it has no public IPv6 bind or ip6tables restricts it too.
+func ipv6Gap(binds []string, hostPort, containerPort int, proto string, chain Chain, prefix string) string {
+	var v6 []string
+	for _, b := range binds {
+		if ip, err := netip.ParseAddr(strings.TrimSpace(b)); err == nil && ip.Unmap().Is6() && bindKindOf(b) == bindPublic {
+			v6 = append(v6, b)
+		}
+	}
+	switch {
+	case len(v6) == 0:
+		return ""
+	case chain.IPv6 == nil:
+		return "the IPv6 firewall rules were not read"
+	case chain.IPv6.IPv6Off:
+		return ""
+	case !chain.IPv6.Readable:
+		return chain.IPv6.Reason
+	}
+	if Classify(v6, hostPort, containerPort, proto, *chain.IPv6, prefix).Class != ClassRestricted {
+		return "no ip6tables DOCKER-USER rule restricts this port"
+	}
+	return ""
+}
+
 var imageKinds = map[string]ImageKind{
 	"postgres": KindDatastore, "postgresql": KindDatastore, "pgvector": KindDatastore, "mysql": KindDatastore,
 	"mariadb": KindDatastore, "mongo": KindDatastore, "mongodb": KindDatastore, "redis": KindDatastore,
@@ -218,7 +243,12 @@ func Explain(f Finding, outsideLabel string) (explanation, recommendation string
 		if len(f.AllowedSources) > 0 {
 			src = strings.Join(f.AllowedSources, ", ")
 		}
-		return fmt.Sprintf("Port %s of %s is limited by a firewall rule in the DOCKER-USER chain to: %s.", port, who, src), ""
+		e := fmt.Sprintf("Port %s of %s is limited by a firewall rule in the DOCKER-USER chain to: %s.", port, who, src)
+		if f.IPv4Only {
+			return e + " This covers IPv4 only: the port is also published on IPv6 and " + f.IPv6Note + ", so IPv6 clients can still connect.",
+				"Let Docker manage ip6tables so the restriction is mirrored to IPv6, or publish the port on 0.0.0.0 only."
+		}
+		return e, ""
 	case ClassUnknown:
 		return fmt.Sprintf("Port %s of %s (%s) is published on every network interface, but this audit could not tell whether a firewall rule limits it. %s",
 				port, who, kindNoun[f.ImageKind], kindRisk[f.ImageKind]),
@@ -299,6 +329,12 @@ func Audit(containers []Container, chain Chain, prefix string) []Finding {
 			Protocol: k.proto, HostPort: k.port, ContainerPort: ports[0].ContainerPort, Binds: binds,
 			Class: v.Class, AllowedSources: v.Allowed, Rules: v.Rules, Managed: v.Managed,
 			Severity: SeverityFor(v.Class, kind, c.Owner),
+		}
+		if v.Class == ClassRestricted {
+			if why := ipv6Gap(binds, k.port, ports[0].ContainerPort, k.proto, chain, prefix); why != "" {
+				f.IPv4Only, f.IPv6Note = true, why
+				f.Severity = SeverityFor(ClassExposed, kind, c.Owner)
+			}
 		}
 		f.Explanation, f.Recommendation = Explain(f, "")
 		out = append(out, f)
