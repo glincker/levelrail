@@ -114,6 +114,10 @@ export function isGkeDisabled(error: unknown): boolean {
   return error instanceof ApiError && error.code === 'k8s_gke_disabled'
 }
 
+export function isAksDisabled(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_aks_disabled'
+}
+
 export function useClusterNodes(name: string, enabled: boolean) {
   return useQuery({
     queryKey: clusterKeys.nodes(name),

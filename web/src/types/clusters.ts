@@ -55,9 +55,17 @@ export interface ConnectClusterInput {
   ca?: string
   allow_cluster_admin?: boolean
   kind?: ClusterKind
-  auth?: 'aws_eks' | 'gcp_gke'
+  auth?: 'aws_eks' | 'gcp_gke' | 'azure_aks'
   eks?: EksConnectCredentials
   gke?: GkeConnectCredentials
+  aks?: AksConnectCredentials
+}
+
+// An Entra ID service principal; only client_secret is secret.
+export interface AksConnectCredentials {
+  tenant_id: string
+  client_id: string
+  client_secret: string
 }
 
 export interface GkeConnectCredentials {

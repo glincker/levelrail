@@ -40,7 +40,8 @@
     "localDisabledHint": "Aktiviere die Laufzeiteinstellung k8s.local_clusters_enabled unter Einstellungen, Sicherheit und Laufzeit.",
     "localDisabledLink": "Sicherheit und Laufzeit öffnen",
     "modeEks": "Amazon EKS",
-    "modeGke": "Google GKE"
+    "modeGke": "Google GKE",
+    "modeAks": "Azure AKS"
   },
   "auth": {
     "token": "Token",
@@ -291,7 +292,10 @@
       "useEks": "Use Amazon EKS form",
       "gkeOnHint": "GKE support is on. Connect it with a service account key, the cluster API server URL and its CA.",
       "gkeOffHint": "Turn on the runtime setting k8s.gke_enabled to use GKE.",
-      "useGke": "Use Google GKE form"
+      "useGke": "Use Google GKE form",
+      "aksOnHint": "AKS support is on. Connect it with a service principal, the cluster API server URL and its CA.",
+      "aksOffHint": "Turn on the runtime setting k8s.aks_enabled to use AKS.",
+      "useAks": "Use Azure AKS form"
     },
     "useForm": "Continue",
     "localOffNote": "Local clusters are currently off in settings."
@@ -350,5 +354,32 @@
     "iamSummary": "What permissions do I need?",
     "iamRole": "Give a dedicated service account the role roles/container.clusterViewer on the project, and nothing broader. Avoid cluster admin roles.",
     "iamBind": "Bind that service account email as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
+  },
+  "aks": {
+    "title": "Connect an Azure AKS cluster",
+    "experimental": "Experimental, untested against a real cluster.",
+    "server": "API server URL",
+    "serverHint": "The cluster FQDN from az aks show. It must end in .azmk8s.io, .azmk8s.us or .chinacloudapi.cn.",
+    "serverHostWarning": "This host does not end in .azmk8s.io, .azmk8s.us or .chinacloudapi.cn. Levelrail refuses it unless the runtime setting k8s.aks_any_server_host is on.",
+    "ca": "CA certificate",
+    "caHint": "PEM, decoded from certificate-authority-data in the cluster kubeconfig. Paste it or choose a file.",
+    "caFile": "Choose a file",
+    "caFileLabel": "CA certificate file",
+    "tenantId": "Tenant ID",
+    "tenantIdInvalid": "Use a tenant GUID or a verified domain name.",
+    "clientId": "Client ID",
+    "clientIdInvalid": "Use the application (client) ID GUID of the service principal.",
+    "clientSecret": "Client secret",
+    "secretHint": "The client secret is sent once, stored sealed and never shown again. Only public cloud tenants can sign in for now.",
+    "submit": "Connect Azure AKS",
+    "disabled": "Azure AKS is turned off.",
+    "disabledHint": "Turn on the runtime setting k8s.aks_enabled in Settings, Security and runtime.",
+    "disabledLink": "Open Security and runtime",
+    "hostRefused": "Levelrail refused this server host. It must end in .azmk8s.io, .azmk8s.us or .chinacloudapi.cn, or the runtime setting k8s.aks_any_server_host must be on.",
+    "iamSummary": "What permissions do I need?",
+    "iamEntra": "Microsoft Entra ID integration must be enabled on the cluster (AKS-managed Entra ID). Local accounts and legacy integration do not accept these tokens.",
+    "iamPrincipal": "Create a dedicated service principal and keep its client secret out of version control. Rotate it before it expires.",
+    "iamRole": "Grant it the Azure role Azure Kubernetes Service RBAC Cluster User on the cluster, which only lets it sign in. Avoid the RBAC Admin and Cluster Admin roles.",
+    "iamBind": "Bind the service principal object ID as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
   }
 }
