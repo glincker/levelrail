@@ -265,6 +265,9 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 		deploy.HeldKindPush: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 			return rt.replayGitPush(ctx, a.ServiceName, req)
 		},
+		deploy.HeldKindCompose: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+			return rt.replayHeldCompose(ctx, a.ServiceName, a.ID, req)
+		},
 		deploy.HeldKindImage: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 			existing, err := rt.apps.GetDesiredService(ctx, a.ServiceName)
 			if err != nil {

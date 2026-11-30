@@ -930,6 +930,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ADDONS_TRUSTED_ROOTS` | [`addons.trusted_roots`](/runtime-settings#experimental) | empty |
 | `APP_ADDONS_UPDATE_INTERVAL_HOURS` | [`addons.update_interval_hours`](/runtime-settings#experimental) | `24` |
 | `APP_CLOUD_CONNECTIONS_ENABLED` | [`cloud.connections_enabled`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_AKS_ANY_SERVER_HOST` | [`k8s.aks_any_server_host`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_AKS_ENABLED` | [`k8s.aks_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_CLUSTER_ADMIN` | [`k8s.allow_cluster_admin`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_PRIVATE_API` | [`k8s.allow_private_api`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_UNVERIFIED_HOSTS` | [`k8s.allow_unverified_hosts`](/runtime-settings#experimental) | `false` |
@@ -939,7 +941,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_CPU_LIMIT` | [`k8s.cpu_limit`](/runtime-settings#experimental) | `500m` |
 | `APP_K8S_CPU_REQUEST` | [`k8s.cpu_request`](/runtime-settings#experimental) | `100m` |
 | `APP_K8S_DEFAULT_NAMESPACE` | [`k8s.default_namespace`](/runtime-settings#experimental) | `levelrail-managed` |
+| `APP_K8S_EKS_ANY_SERVER_HOST` | [`k8s.eks_any_server_host`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_EKS_ENABLED` | [`k8s.eks_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ENV_AS_SECRET` | [`k8s.env_as_secret`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_GKE_ANY_SERVER_HOST` | [`k8s.gke_any_server_host`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_GKE_ENABLED` | [`k8s.gke_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_IN_CLUSTER_ENABLED` | [`k8s.in_cluster_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_K3S_VERSION` | [`k8s.k3s_version`](/runtime-settings#experimental) | `v1.31.4+k3s1` |
 | `APP_K8S_KUBECONFIG_MAX_BYTES` | [`k8s.kubeconfig_max_bytes`](/runtime-settings#experimental) | `65536` |

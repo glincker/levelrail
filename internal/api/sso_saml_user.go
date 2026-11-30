@@ -20,6 +20,8 @@ type samlPlan struct {
 	legacyID     string
 	desiredRole  string
 	created      bool
+	nameID       string
+	wasLinked    bool
 }
 
 // samlPlanSignIn applies the platform policy to a verified assertion: domain
@@ -52,10 +54,18 @@ func (rt *Router) samlPlanSignIn(ctx context.Context, c store.SSOConnection, ide
 		if legacy == "" {
 			return samlPlan{}, samlErrNotProvisioned, errors.New("linked library user has no platform account")
 		}
+		// The root rule holds for a link that already exists, however it came to be.
+		owner, err := rt.auth.GetUserByID(ctx, legacy)
+		if err != nil {
+			return samlPlan{}, samlErrInternal, err
+		}
+		if slices.Contains(owner.Abilities, AbilityRoot) {
+			return samlPlan{}, samlErrRootLink, errors.New("a root account does not sign in through a linked identity")
+		}
 		if rt.accountDisabled(ctx, legacy) {
 			return samlPlan{}, samlErrDisabled, nil
 		}
-		return samlPlan{expectEngine: linked, legacyID: legacy, desiredRole: desired}, "", nil
+		return samlPlan{expectEngine: linked, legacyID: legacy, desiredRole: desired, nameID: ident.NameID, wasLinked: true}, "", nil
 	}
 	existing, err := rt.auth.GetUserByEmail(ctx, ident.Email)
 	switch {
@@ -71,7 +81,7 @@ func (rt *Router) samlPlanSignIn(ctx context.Context, c store.SSOConnection, ide
 		if err != nil {
 			return samlPlan{}, samlErrInternal, err
 		}
-		return samlPlan{expectEngine: engine, legacyID: existing.ID, desiredRole: desired}, "", nil
+		return samlPlan{expectEngine: engine, legacyID: existing.ID, desiredRole: desired, nameID: ident.NameID}, "", nil
 	case !errors.Is(err, store.ErrUserNotFound):
 		return samlPlan{}, samlErrInternal, err
 	}
@@ -100,7 +110,7 @@ func (rt *Router) samlProvision(ctx context.Context, c store.SSOConnection, iden
 	if err := rt.sso.CreateProvisionedUser(rt.provisionCtx(ctx), u, roleID); err != nil {
 		return samlPlan{}, samlErrInternal, fmt.Errorf("provision saml user: %w", err)
 	}
-	plan := samlPlan{legacyID: id, desiredRole: roleID, created: true}
+	plan := samlPlan{legacyID: id, desiredRole: roleID, created: true, nameID: ident.NameID}
 	engine, err := rt.libSessions.SyncUser(ctx, toLibUser(u))
 	if err != nil {
 		rt.samlRollback(ctx, plan)
@@ -138,6 +148,29 @@ func (rt *Router) samlSettleUser(ctx context.Context, c store.SSOConnection, pla
 		return store.User{}, samlErrInternal, err
 	}
 	return synced, "", nil
+}
+
+// samlUnlink undoes what the library wrote for a sign-in that was then
+// refused: a link to any user but the planned one would lock the NameID out.
+func (rt *Router) samlUnlink(ctx context.Context, c store.SSOConnection, plan samlPlan) {
+	if plan.wasLinked || plan.nameID == "" {
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
+	linked, err := rt.authEngine.SAMLIdentityUser(ctx, c.LibraryID, plan.nameID)
+	if err != nil || linked == "" || linked == plan.expectEngine {
+		return
+	}
+	if err := rt.authEngine.ForgetSAMLIdentity(ctx, c.LibraryID, plan.nameID); err != nil {
+		rt.logger.Error("api: saml: remove refused identity failed", slog.String("connection_id", c.ID), slog.String("error", err.Error()))
+		return
+	}
+	if legacy, err := rt.authEngine.LegacyUserFor(ctx, linked); err != nil || legacy != "" {
+		return
+	}
+	if err := rt.authEngine.DiscardLibraryUser(ctx, linked); err != nil {
+		rt.logger.Error("api: saml: discard unmapped library user failed", slog.String("connection_id", c.ID), slog.String("error", err.Error()))
+	}
 }
 
 // samlRollback removes a platform user this sign-in created; the library side

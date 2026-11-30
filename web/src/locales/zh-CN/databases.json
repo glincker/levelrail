@@ -395,6 +395,7 @@
       "close": "关闭",
       "rowCount": "{{count}} 行",
       "resultCapped": "结果受服务器行数或大小限制而被截断。",
+      "warningsTitle": "警告",
       "cellCapped": "此值已按服务器单元格大小限制被截断。",
       "sortAscending": "升序排序",
       "sortDescending": "降序排序",

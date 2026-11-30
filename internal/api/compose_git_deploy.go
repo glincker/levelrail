@@ -202,7 +202,9 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 	if status != 0 {
 		return status, msg, nil
 	}
-	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
+	// A push deploy has no signed-in caller: it may keep claims but not add a wildcard or a platform host.
+	claimCtx := store.WithPlatformHosts(store.WithDomainClaimCaller(ctx, func() bool { return false }, ""), rt.platformHostSet)
+	req := httptest.NewRequestWithContext(claimCtx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
 	resp, ok := rt.deployComposeBody(rec, req, name, body, composeDeployOpts{source: store.ComposeRevisionSourceGit, actor: "git:" + commitLabel, noCaller: true})
 	if !ok {

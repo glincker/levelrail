@@ -100,13 +100,20 @@ var deniedFuncs = map[string]bool{
 	"load_file": true, "benchmark": true, "get_lock": true, "release_lock": true,
 	"release_all_locks": true, "sys_exec": true, "sys_eval": true,
 	"master_pos_wait": true, "source_pos_wait": true,
+	"ts_stat": true, "ts_rewrite": true, "xpath_table": true, "connectby": true,
+	"pg_ident_file_mapping": true, "global_priv": true,
 }
 
 var deniedFuncPrefixes = []string{
 	"pg_read_", "pg_ls_", "pg_file_", "pg_backup_", "pg_switch_", "pg_advisory",
 	"pg_logical", "pg_replication", "pg_wal_replay", "pg_drop_replication",
 	"dblink", "query_to_xml", "pg_start_backup", "pg_stop_backup", "pg_import_system",
+	"table_to_xml", "cursor_to_xml", "schema_to_xml", "database_to_xml", "crosstab",
 }
+
+// mysqlUserTables hold account hashes; matched only after a mysql. qualifier
+// because "user" alone is a common column and table name.
+var mysqlUserTables = map[string]bool{"user": true, "global_priv": true}
 
 // readOnlyDeniedFuncs add the sequence and config mutators, which a
 // read-only transaction already blocks; denied here too for a clear error.
@@ -120,7 +127,7 @@ var deniedPairs = map[[2]string]bool{
 
 // Check lexes sql and decides whether it may run. A rejected statement is
 // never sent to the database. This is defense in depth: the read-only
-// transaction and PGOPTIONS the runner sets are the real enforcement.
+// transaction, PGOPTIONS and the reduced read role are the real enforcement.
 func Check(d Dialect, sql string, allowWrites bool) (Statement, error) {
 	if strings.ContainsRune(sql, '\\') {
 		return Statement{}, ErrBackslash
@@ -181,21 +188,53 @@ func kindOf(first string) string {
 	return KindWrite
 }
 
+// deniedName reports whether a word names a denied function or catalog.
+func deniedName(w string) bool {
+	if deniedFuncs[w] {
+		return true
+	}
+	for _, p := range deniedFuncPrefixes {
+		if strings.HasPrefix(w, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// scanLiteral checks the words inside a string literal, because some
+// built-ins take SQL or a relation name as text and run it.
+func scanLiteral(lit string) error {
+	words := strings.FieldsFunc(strings.ToLower(lit), func(r rune) bool {
+		return r >= 0x80 || r < 0 || !isIdentPart(byte(r&0x7f))
+	})
+	for _, w := range words {
+		if deniedName(w) {
+			return fmt.Errorf("%w: %s", ErrDenied, w)
+		}
+	}
+	return nil
+}
+
 func scanDenied(body []token, allowWrites bool) error {
 	prev := ""
-	for _, t := range body {
+	for i, t := range body {
+		if t.kind == tokString && !allowWrites {
+			if err := scanLiteral(t.text); err != nil {
+				return err
+			}
+		}
 		if t.kind != tokWord && t.kind != tokIdent {
-			prev = ""
+			if t.kind != tokPunct || t.text != "." {
+				prev = ""
+			}
 			continue
 		}
 		w := strings.ToLower(t.text)
-		if deniedFuncs[w] {
+		if deniedName(w) {
 			return fmt.Errorf("%w: %s", ErrDenied, w)
 		}
-		for _, p := range deniedFuncPrefixes {
-			if strings.HasPrefix(w, p) {
-				return fmt.Errorf("%w: %s", ErrDenied, w)
-			}
+		if prev == "mysql" && i > 0 && body[i-1].text == "." && mysqlUserTables[w] {
+			return fmt.Errorf("%w: mysql.%s", ErrDenied, w)
 		}
 		if t.kind == tokWord {
 			if w == "copy" || w == "program" {

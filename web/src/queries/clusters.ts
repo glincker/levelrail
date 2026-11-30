@@ -106,6 +106,14 @@ export function isLocalClustersDisabled(error: unknown): boolean {
   )
 }
 
+export function isEksDisabled(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_eks_disabled'
+}
+
+export function isGkeDisabled(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_gke_disabled'
+}
+
 export function useClusterNodes(name: string, enabled: boolean) {
   return useQuery({
     queryKey: clusterKeys.nodes(name),
@@ -142,6 +150,8 @@ export function useConnectCluster() {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
+    // Do not keep connect variables (EKS keys) in the mutation cache.
+    gcTime: 0,
     mutationFn: (input: ConnectClusterInput) =>
       request<Cluster>(
         root,

@@ -44,6 +44,7 @@ import type { DbQueryResponse } from '../../types/databaseViewer'
 import { ConsoleSidebar } from './ConsoleSidebar'
 import { ExplainTree } from './ExplainTree'
 import { ResultGrid } from './ResultGrid'
+import { ResultWarnings } from './ResultWarnings'
 import { SqlEditor } from './SqlEditor'
 import { WriteUnlockDialog } from './WriteUnlockDialog'
 
@@ -535,6 +536,7 @@ function ResultsView({
   }
   return (
     <div className="space-y-2">
+      <ResultWarnings warnings={result.warnings} />
       {result.mode === 'write' ? (
         <p className="text-sm" role="status">
           {t('viewer.console.writeDone', { count: result.row_count })}

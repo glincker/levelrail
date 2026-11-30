@@ -62,6 +62,7 @@ type DatabaseQueryResult struct {
 	Mode        string      `json:"mode"`
 	Kind        string      `json:"kind"`
 	Fingerprint string      `json:"fingerprint"`
+	Warnings    []string    `json:"warnings,omitempty"`
 }
 
 // GetDatabaseSchema calls GET /api/v1/databases/{name}/schema.

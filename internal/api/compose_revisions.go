@@ -98,7 +98,8 @@ func (rt *Router) handleRollbackCompose(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	appID := r.PathValue("name")
-	if !rt.directDeployGate(w, r, appID) {
+	// deployComposeBody holds a rollback in a protected environment for approval.
+	if _, ok := rt.freezeGate(w, r, appID, freezeOverride{}); !ok {
 		return
 	}
 	latest, err := revs.GetComposeRevision(r.Context(), appID, 0)

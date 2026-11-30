@@ -72,7 +72,7 @@ func (rt *Router) handleGetK8sDeploymentLogs(w http.ResponseWriter, r *http.Requ
 	}
 	cl, err := rt.loadK8sClient(ctx, c)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, "cluster is unreachable or its credentials cannot be loaded")
+		writeK8sLoadError(w, err)
 		return
 	}
 	instance, err := rt.k8sDeploymentRows.K8sInstanceID(ctx)
@@ -135,7 +135,7 @@ func (rt *Router) handleRemoveK8sDeployment(w http.ResponseWriter, r *http.Reque
 	if err != nil {
 		audit.Reason = "cluster client could not be loaded"
 		rt.auditK8sDeploy(r, auditK8sDeployRemoveFailed, c.Name, audit, http.StatusBadGateway)
-		writeError(w, http.StatusBadGateway, "cluster is unreachable or its credentials cannot be loaded")
+		writeK8sLoadError(w, err)
 		return
 	}
 	instance, err := rt.k8sDeploymentRows.K8sInstanceID(ctx)

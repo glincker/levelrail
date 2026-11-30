@@ -36,7 +36,7 @@ func (rt *Router) k8sReadClient(w http.ResponseWriter, r *http.Request) (*k8scon
 	}
 	cl, err := rt.loadK8sClient(r.Context(), c)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, "cluster is unreachable or its credentials cannot be loaded")
+		writeK8sLoadError(w, err)
 		return nil, false
 	}
 	return cl, true

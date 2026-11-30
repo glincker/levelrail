@@ -3,6 +3,7 @@ package network
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -22,7 +23,8 @@ func TestLoadOrGenerateKey_GeneratesAndPersistsOnFirstCall(t *testing.T) {
 	if err != nil {
 		t.Fatalf("stat persisted key file: %v", err)
 	}
-	if perm := info.Mode().Perm(); perm != 0o600 {
+	// Windows has no mode bits; fsacl's own tests cover the DACL PersistKey sets there.
+	if perm := info.Mode().Perm(); runtime.GOOS != "windows" && perm != 0o600 {
 		t.Fatalf("persisted key file mode = %o, want 0600", perm)
 	}
 }

@@ -36,6 +36,73 @@ levelrail-cli clusters test prod
 
 The output looks like `ok=true class=ok cluster_admin=false`.
 
+## Connect an Amazon EKS cluster
+
+This is experimental and untested against a real EKS cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.eks_enabled` (off by default, applies without a restart). While it is off, an EKS connect is refused with the code `k8s_eks_disabled`.
+
+Levelrail signs the EKS login token itself with an AWS access key. It runs no `aws` or exec plugin and reads no file from its own host. You send the region, the EKS cluster name, the API server URL, the cluster CA and the access key. The secret access key and any session token come from a file or stdin, never from an argument value.
+
+```bash
+levelrail-cli clusters connect prod-eks --eks --region eu-west-1 --eks-cluster prod \
+  --server https://ABCDEF.gr7.eu-west-1.eks.amazonaws.com --ca-file ./eks-ca.pem \
+  --aws-key-id AKIAEXAMPLEKEYID --aws-secret-file ./aws-secret.txt
+```
+
+Add `--aws-session-file FILE` for temporary credentials. Take the server URL and the CA from `aws eks describe-cluster` (the endpoint and `certificateAuthority.data`, decoded). The AWS identity is stored sealed with the other cluster credentials, never logged and never returned by the API.
+
+What you must grant in AWS:
+
+- The IAM user or role behind the key needs no IAM policy for the token itself, because the token only proves who you are. Create an access key for a dedicated, least privilege IAM principal.
+- Map that principal to Kubernetes, either with an EKS access entry (`aws eks create-access-entry`, then associate an access policy scoped to one namespace) or, on older clusters, with an `aws-auth` ConfigMap `mapUsers` or `mapRoles` entry that points to a Kubernetes group or user.
+- Bind that Kubernetes user or group to the namespaced Role from `levelrail-cli clusters rbac --namespace levelrail-managed`. The same cluster-admin refusal applies as for other clusters.
+
+A token is valid for 60 seconds and Levelrail reuses it until 30 seconds before it expires. The server host must end in `eks.amazonaws.com` or `eks.amazonaws.com.cn` so a signed token never reaches another host; the runtime setting `k8s.eks_any_server_host` (off by default, weakens security) lifts that. `--local` and `--context` do not apply to EKS. An EKS connect must be kind remote, and the API server address goes through the same egress guard as any remote cluster.
+
+## Connect a Google GKE cluster
+
+This is experimental and untested against a real GKE cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.gke_enabled` (off by default, applies without a restart). While it is off, a GKE connect is refused with the code `k8s_gke_disabled`.
+
+Levelrail mints the access token itself from a Google service account key. It runs no `gcloud` or exec plugin and reads no file from its own host. It signs a short JWT (RS256) with the key's private key and exchanges it at `https://oauth2.googleapis.com/token` for an access token with the `cloud-platform` scope (the scope GKE accepts for API server access; a narrower one is unverified, so it is not offered). The token endpoint is pinned: a key that names another `token_uri` is refused, and redirects are never followed. Tokens are cached until 60 seconds before they expire.
+
+```bash
+levelrail-cli clusters connect prod-gke --gke \
+  --server https://34.120.0.10 --ca-file ./gke-ca.pem --gcp-key-file ./sa-key.json
+```
+
+Take the endpoint and the CA from `gcloud container clusters describe CLUSTER --location LOC` (`endpoint` and `masterAuth.clusterCaCertificate`, base64 decoded). The key JSON comes from a file or stdin, never from an argument value. It is stored sealed with the other cluster credentials, reduced to the fields needed to sign, never logged and never returned by the API.
+
+What you must set up in Google Cloud:
+
+- Create a dedicated service account (`gcloud iam service-accounts create levelrail-deploy`) and a key for it (`gcloud iam service-accounts keys create sa-key.json --iam-account levelrail-deploy@PROJECT.iam.gserviceaccount.com`). Keep the key file out of version control and rotate it.
+- Grant the account `roles/container.clusterViewer` on the project so it can authenticate to the cluster, and nothing broader. Day to day permissions come from Kubernetes RBAC, not from IAM.
+- Bind that service account's email as a `User` subject to the namespaced Role from `levelrail-cli clusters rbac --namespace levelrail-managed`. Avoid `roles/container.admin` or `roles/container.developer`: the same cluster-admin refusal applies as for other clusters.
+
+GKE endpoints are often raw public IP addresses, so the server host rule is wider than for EKS: the host must end in `.gke.goog` or be an IP address, and either way the API server address goes through the same egress guard as any remote cluster (private and loopback addresses need the usual settings, metadata and link-local are always refused). Another host name needs the runtime setting `k8s.gke_any_server_host` (off by default, weakens security). `--local` and `--context` do not apply to GKE. A GKE connect must be kind remote. Disconnecting a cluster drops its cached token.
+
+## Connect an Azure AKS cluster
+
+This is experimental and untested against a real AKS cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.aks_enabled` (off by default, applies without a restart). While it is off, an AKS connect is refused with the code `k8s_aks_disabled`.
+
+Levelrail mints the access token itself from a Microsoft Entra ID service principal. It runs no `az`, `kubelogin` or exec plugin and reads no file from its own host. It runs the OAuth2 client-credentials grant against `https://login.microsoftonline.com/TENANT/oauth2/v2.0/token` with the scope `6dae42f8-4368-4678-94ff-3960e28e3630/.default`, which is the well known application id of the AKS Entra server application, the audience AKS accepts. The login host is pinned, the tenant must be a GUID or a verified domain name (anything else is refused before any request), redirects are never followed, no proxy is used, responses are size capped and error bodies are never echoed. Tokens are cached until 60 seconds before they expire. Sovereign cloud login hosts (such as the US government or China ones) are not supported yet, so only public cloud tenants can sign in.
+
+```bash
+levelrail-cli clusters connect prod-aks --aks \
+  --server https://prod-dns-1a2b3c.hcp.westeurope.azmk8s.io:443 --ca-file ./aks-ca.pem \
+  --azure-tenant 11111111-2222-3333-4444-555555555555 \
+  --azure-client-id aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee --azure-secret-file ./sp-secret.txt
+```
+
+Take the server and CA from `az aks show` or the cluster kubeconfig (`server` and `certificate-authority-data`, base64 decoded). The client secret comes from a file or stdin, never from an argument value. It is stored sealed with the other cluster credentials, never logged and never returned by the API. The tenant and client id are stored sealed too but are not secret.
+
+What you must set up in Azure:
+
+- Microsoft Entra ID integration must be enabled on the cluster (AKS-managed Entra ID, `az aks update --enable-aad`). Local accounts and legacy client-based integration do not accept these tokens.
+- Create a dedicated service principal (`az ad sp create-for-rbac --name levelrail-deploy --skip-assignment`) and keep its client secret out of version control. Rotate it before it expires.
+- Grant it the Azure role `Azure Kubernetes Service RBAC Cluster User` or `Azure Kubernetes Service Cluster User Role` on the cluster, which only lets it sign in. Day to day permissions come from Kubernetes RBAC, not from Azure roles.
+- Bind the service principal as a `User` subject (its object id with Entra ID integration) to the namespaced Role from `levelrail-cli clusters rbac --namespace levelrail-managed`. Avoid the Azure Kubernetes Service RBAC Admin or Cluster Admin roles: the same cluster-admin refusal applies as for other clusters.
+
+The server host must end in `.azmk8s.io` (or the sovereign forms `.azmk8s.us` and `.chinacloudapi.cn`), so a token never reaches another host. Another host name needs the runtime setting `k8s.aks_any_server_host` (off by default, weakens security). The API server address goes through the same egress guard as any remote cluster. `--local` and `--context` do not apply to AKS, and an AKS connect must be kind remote. Disconnecting a cluster drops its cached token.
+
 ## What kubeconfig content is accepted?
 
 Only a kubeconfig whose context carries a token or an embedded client certificate and key, with an embedded CA when one is needed. Levelrail never reads files from its own host on behalf of a kubeconfig, so entries that point to files or run programs are refused.

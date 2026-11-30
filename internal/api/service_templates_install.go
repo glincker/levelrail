@@ -137,6 +137,7 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 	if !ok {
 		return
 	}
+	r = r.WithContext(store.WithDomainClaimProject(r.Context(), req.ProjectID))
 	resp, ok := rt.lockedComposeDeploy(w, r, name, []byte(body), composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, interpEnv: interpEnvWithoutFiles(tpl.Manifest, req.Env), capGrants: catalog.CapGrantMap(grants), node: target})
 	if !ok {
 		return

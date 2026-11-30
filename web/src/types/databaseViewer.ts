@@ -84,6 +84,8 @@ export interface DbResult {
   row_count: number
   truncated: boolean
   duration_ms: number
+  /** Shown above the result, e.g. a read that ran with full rights. */
+  warnings?: string[]
 }
 
 export interface DbQueryResponse extends DbResult {

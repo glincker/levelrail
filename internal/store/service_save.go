@@ -175,6 +175,10 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 		return fmt.Errorf("store: save desired service %q: %w", svc.Name, err)
 	}
 
+	platform, err := resolvePlatformHosts(ctx)
+	if err != nil {
+		return err
+	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: save desired service %q: begin transaction: %w", svc.Name, err)
@@ -247,7 +251,7 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 		}
 	}
 
-	if err := claimServiceDomains(ctx, tx, svc.Name, svc.Domains); err != nil {
+	if err := claimServiceDomainsAs(ctx, tx, svc.Name, svc.Domains, svc.ProjectID, platform); err != nil {
 		// Wrapped with %w, not returned bare: still findable via
 		// errors.As for a *ErrDomainTaken caller that wants the
 		// specific domain/owner, per this method's error-wrapping
@@ -318,12 +322,23 @@ func (db *DB) ClaimServiceIncarnation(ctx context.Context, name string) (id stri
 // (redirect, basic auth, TLS cert, WAF, maintenance, error pages) cascade
 // from it, so re-inserting would drop them on every save.
 func claimServiceDomains(ctx context.Context, tx *sql.Tx, serviceName string, domains []string) error {
+	return claimServiceDomainsAs(ctx, tx, serviceName, domains, "", nil)
+}
+
+// claimServiceDomainsAs is claimServiceDomains with the project a new app is
+// about to join, so its first claim is checked against that project's team.
+// platform is pre-resolved by resolvePlatformHosts; nil skips that check.
+func claimServiceDomainsAs(ctx context.Context, tx *sql.Tx, serviceName string, domains []string, projectHint string, platform map[string]string) error {
 	envDomains, err := heldEnvDomains(ctx, tx, serviceName)
 	if err != nil {
 		return err
 	}
 	domains = append(append([]string(nil), domains...), envDomains...)
 	held, err := serviceDomainClaims(ctx, tx, serviceName)
+	if err != nil {
+		return err
+	}
+	team, err := serviceTeamTx(ctx, tx, serviceName, projectHint)
 	if err != nil {
 		return err
 	}
@@ -356,12 +371,22 @@ func claimServiceDomains(ctx context.Context, tx *sql.Tx, serviceName string, do
 		if found && owner != serviceName {
 			return &ErrDomainTaken{Domain: domain, Owner: owner}
 		}
+		if err := checkNewServiceDomain(ctx, tx, domain, team, platform); err != nil {
+			return err
+		}
 
 		if _, err := tx.ExecContext(ctx, `
-			INSERT INTO service_domains (domain, service_name) VALUES (?, ?)
-		`, domain, serviceName); err != nil {
+			INSERT INTO service_domains (domain, service_name, team_id) VALUES (?, ?, ?)
+		`, domain, serviceName, team); err != nil {
 			return fmt.Errorf("claim domain %q: %w", domain, err)
 		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM released_domains WHERE domain = ?`, domain); err != nil {
+			return fmt.Errorf("clear release hold of %q: %w", domain, err)
+		}
+	}
+	// Kept rows follow the app's current team.
+	if _, err := tx.ExecContext(ctx, `UPDATE service_domains SET team_id = ? WHERE service_name = ? AND (team_id IS NULL OR team_id <> ?)`, team, serviceName, team); err != nil {
+		return fmt.Errorf("record domain team of %q: %w", serviceName, err)
 	}
 	return nil
 }

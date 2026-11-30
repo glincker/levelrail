@@ -304,6 +304,9 @@ func (rt *Router) handleImportAppBundle(w http.ResponseWriter, r *http.Request) 
 			writeError(w, http.StatusForbidden, "replace needs confirm equal to the app name")
 			return
 		}
+		if rt.refuseIfProtectedEnvironment(w, r, name, hintBundleReplaceProtected) {
+			return
+		}
 		if !rt.bundleStackLockAllows(w, r, name) {
 			return
 		}

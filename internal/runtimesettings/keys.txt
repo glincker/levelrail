@@ -439,6 +439,7 @@ domains.https_attempts_per_hour
 domains.limits_max_body_bytes
 domains.limits_max_timeout_seconds
 domains.parked_retention_days
+domains.release_hold
 domains.rollback_window_minutes
 domains.tuning_max_stream_seconds
 domains.tuning_max_timeout_seconds
@@ -461,6 +462,7 @@ events.changes_buffer
 events.changes_heartbeat
 events.changes_max_streams_per_caller
 events.max_live_streams
+explorer.external_superuser_reads
 firewall.confirm_window
 fixit.max_per_hour
 footprint.gc_percent
@@ -558,6 +560,8 @@ janitor.node_images_budget_gb
 janitor.node_images_budget_overrides
 janitor.remote_execute
 janitor.remote_interval_minutes
+k8s.aks_any_server_host
+k8s.aks_enabled
 k8s.allow_cluster_admin
 k8s.allow_private_api
 k8s.allow_unverified_hosts
@@ -567,7 +571,11 @@ k8s.clusters_enabled
 k8s.cpu_limit
 k8s.cpu_request
 k8s.default_namespace
+k8s.eks_any_server_host
+k8s.eks_enabled
 k8s.env_as_secret
+k8s.gke_any_server_host
+k8s.gke_enabled
 k8s.in_cluster_enabled
 k8s.k3s_version
 k8s.kubeconfig_max_bytes

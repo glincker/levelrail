@@ -44,6 +44,8 @@ import {
 import { CreateAppFromGitNetworkFields } from './CreateAppFromGitNetworkFields'
 import { GitSourceWebhookBanner } from './GitSourceWebhookBanner'
 import { GitRepoEnvFields } from './GitRepoEnvFields'
+import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
+import { targetErrorKey, useK8sTargetState } from '../lib/k8sTarget'
 
 // Placeholder image tag POST /api/v1/apps is sent on step 1 of this
 // form's two-request sequence (create the app record, then trigger a
@@ -145,6 +147,7 @@ export function CreateAppFromGitFields({
   // comment for how a stale value here (the form fields hand-edited after
   // a pick) gets detected and ignored.
   const [source, setSource] = useState<GitRepoSourceValue | null>(null)
+  const [k8sTarget, setK8sTarget] = useK8sTargetState(open)
   // Required env names the repo documents, filled in before the first deploy.
   const [envRows, setEnvRows] = useState<EnvHintRow[]>([])
   // The latest POST /api/v1/build/detect result for whatever repo/ref is
@@ -327,6 +330,14 @@ export function CreateAppFromGitFields({
           values.healthCheckPath,
         ),
         ...(values.buildType === 'image' ? {} : envPayloadFrom(envRows)),
+        target:
+          k8sTarget.enabled && k8sTarget.cluster !== ''
+            ? {
+                kind: 'kubernetes',
+                cluster: k8sTarget.cluster,
+                namespace: k8sTarget.namespace.trim() || 'default',
+              }
+            : undefined,
       },
       {
         onSuccess: (created) => {
@@ -454,10 +465,22 @@ export function CreateAppFromGitFields({
         locked={locked}
       />
 
+      {/* The target is immutable once the app record exists. */}
+      {locked ? null : (
+        <K8sTargetFields value={k8sTarget} onChange={setK8sTarget} />
+      )}
+      {createApp.isError ? (
+        <K8sTargetError suffix={targetErrorKey(createApp.error)} />
+      ) : null}
+
       <GitDeployStatusAlerts
         connectingSource={connectSourceMutation.isPending}
         triggeringBuild={buildMutation.isPending}
-        createAppError={createApp.isError ? createApp.error.message : undefined}
+        createAppError={
+          createApp.isError && !targetErrorKey(createApp.error)
+            ? createApp.error.message
+            : undefined
+        }
         connectSourceError={
           connectSourceMutation.isError
             ? connectSourceMutation.error.message

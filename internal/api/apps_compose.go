@@ -65,7 +65,8 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "name is required")
 		return
 	}
-	if !rt.directDeployGate(w, r, name) {
+	// The protected-environment check runs in deployComposeBody, which holds the deploy for approval.
+	if _, ok := rt.freezeGate(w, r, name, freezeOverride{}); !ok {
 		return
 	}
 
@@ -205,8 +206,13 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		writeError(w, http.StatusBadRequest, err.Error())
 		return composeDeployResponse{}, false
 	}
-	if hasBindMount(services) && !rt.callerHasAbility(r, AbilityRoot) {
+	bindMounts := hasBindMount(services)
+	if bindMounts && !opts.allowBindMounts && !rt.callerHasAbility(r, AbilityRoot) {
 		writeError(w, http.StatusForbidden, "this compose file bind-mounts a host directory, which requires the root ability")
+		return composeDeployResponse{}, false
+	}
+	// Every caller saves desired state below, so the protected gate lives here, before any write.
+	if !rt.composeProtectedGate(w, r, name, body, opts, bindMounts) {
 		return composeDeployResponse{}, false
 	}
 	parseSpan.Done(r.Context(), fmt.Sprintf("valid: %d service(s), %d skipped by profile, %d health warning(s)", len(services), len(skipped), len(healthWarnings)))
