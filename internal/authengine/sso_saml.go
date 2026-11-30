@@ -186,6 +186,15 @@ func (e *Engine) SAMLIdentityUser(ctx context.Context, connID, nameID string) (s
 	return uid, nil
 }
 
+// ForgetSAMLIdentity removes the (connection, NameID) link, so a refused
+// sign-in does not keep an identity the platform never accepted.
+func (e *Engine) ForgetSAMLIdentity(ctx context.Context, connID, nameID string) error {
+	if _, err := e.db.ExecContext(ctx, `DELETE FROM theauth_saml_identities WHERE connection_id = ? AND name_id = ?`, connID, nameID); err != nil {
+		return fmt.Errorf("authengine: forget saml identity: %w", err)
+	}
+	return nil
+}
+
 // LegacyUserFor maps a library user id to the platform user, or "".
 func (e *Engine) LegacyUserFor(ctx context.Context, engineUserID string) (string, error) {
 	id, ok, err := e.dir.LegacyUserID(ctx, engineUserID)

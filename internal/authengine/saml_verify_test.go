@@ -181,3 +181,87 @@ func TestVerifySAMLResponseSignedAssertions(t *testing.T) {
 		})
 	}
 }
+
+// respondMany wraps the given children in an unsigned response.
+func respondMany(t *testing.T, children ...*etree.Element) string {
+	t.Helper()
+	resp := &saml.Response{
+		Destination: vfACS, ID: "r-1", InResponseTo: vfRequestID, IssueInstant: time.Now(), Version: "2.0",
+		Issuer: &saml.Issuer{Value: vfIDPEntity},
+		Status: saml.Status{StatusCode: saml.StatusCode{Value: saml.StatusSuccess}},
+	}
+	root := resp.Element()
+	for _, c := range children {
+		root.AddChild(c)
+	}
+	doc := etree.NewDocument()
+	doc.SetRoot(root)
+	buf, err := doc.WriteToBytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return base64.StdEncoding.EncodeToString(buf)
+}
+
+// signed returns the assertion as an element signed with the test IdP key.
+func (i *vfIDP) signed(t *testing.T, a *saml.Assertion) *etree.Element {
+	t.Helper()
+	raw, err := base64.StdEncoding.DecodeString(i.respond(t, a))
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := etree.NewDocument()
+	if err := doc.ReadFromBytes(raw); err != nil {
+		t.Fatal(err)
+	}
+	el := doc.Root().FindElement("./Assertion")
+	if el == nil {
+		t.Fatal("no assertion in the signed response")
+	}
+	return el.Copy()
+}
+
+func TestVerifySAMLResponseSingleAssertionOnly(t *testing.T) {
+	idp := newVFIDP(t)
+	eng, connID := newVFEngine(t, idp)
+	now := time.Now()
+	other := func() *saml.Assertion {
+		a := vfAssertion(now)
+		a.ID = "a-2"
+		a.Subject.NameID.Value = "nid-other"
+		a.Subject.SubjectConfirmations[0].SubjectConfirmationData.InResponseTo = ""
+		return a
+	}
+	nested := etree.NewElement("samlp:Extensions")
+	nested.AddChild(other().Element())
+	encrypted := etree.NewElement("saml:EncryptedAssertion")
+	encrypted.CreateAttr("xmlns:saml", "urn:oasis:names:tc:SAML:2.0:assertion")
+
+	cases := []struct {
+		name     string
+		children []*etree.Element
+		wantErr  bool
+	}{
+		{"one signed assertion", []*etree.Element{idp.signed(t, vfAssertion(now))}, false},
+		{"one unsigned assertion", []*etree.Element{vfAssertion(now).Element()}, true},
+		{"other signed first", []*etree.Element{idp.signed(t, other()), idp.signed(t, vfAssertion(now))}, true},
+		{"other signed second", []*etree.Element{idp.signed(t, vfAssertion(now)), idp.signed(t, other())}, true},
+		{"other unsigned second", []*etree.Element{idp.signed(t, vfAssertion(now)), other().Element()}, true},
+		{"other nested outside the signature", []*etree.Element{idp.signed(t, vfAssertion(now)), nested}, true},
+		{"encrypted sibling", []*etree.Element{idp.signed(t, vfAssertion(now)), encrypted}, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := eng.VerifySAMLResponse(context.Background(), connID, respondMany(t, c.children...), vfRequestID)
+			if c.wantErr {
+				if !errors.Is(err, authengine.ErrSAMLInvalid) {
+					t.Fatalf("err = %v (NameID %q), want ErrSAMLInvalid", err, got.NameID)
+				}
+				return
+			}
+			if err != nil || got.NameID != "nid-1" {
+				t.Fatalf("got %q %v, want nid-1", got.NameID, err)
+			}
+		})
+	}
+}
