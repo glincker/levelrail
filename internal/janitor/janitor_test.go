@@ -308,3 +308,34 @@ func TestDisabledStageIsSkipped(t *testing.T) {
 		t.Fatal("disabled stage ran")
 	}
 }
+
+type engineSplitDocker struct{ *fakeDocker }
+
+func (d engineSplitDocker) BuildCacheRecords(context.Context) ([]docker.BuildCacheRecord, error) {
+	recent := time.Now().Add(-2 * time.Hour)
+	return []docker.BuildCacheRecord{
+		{ID: "bk", SizeBytes: 10, LastUsedAt: recent},
+		{ID: "bh", Engine: "buildah", SizeBytes: 5 << 20, LastUsedAt: recent},
+	}, nil
+}
+
+func TestBuildahBytesStayOutOfTheBuildKitBudget(t *testing.T) {
+	fs := &fakeStore{quarantine: map[string]store.JanitorQuarantine{}}
+	now := time.Now()
+	var removed []string
+	e := newEngine(fs, &fakeDocker{}, 90, nil, &now, &removed)
+	e.Docker = engineSplitDocker{&fakeDocker{}}
+	pol := DefaultPolicy()
+	pol.BuildCacheBudgetMB = 1
+	pol.BuildCacheMaxAgeHours = 24 * 30
+	if err := SavePolicy(context.Background(), fs, pol, "t", now); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := e.Run(context.Background(), Options{Trigger: TriggerManual, DryRun: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := stage(t, rep, StageBuildCache).Items; len(got) != 0 {
+		t.Fatalf("buildah bytes must not push BuildKit over budget, got %+v", got)
+	}
+}

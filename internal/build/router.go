@@ -202,8 +202,10 @@ func platformForNode(nodes []NodeInfo, id string) string {
 // BuildRailpack implements internal/deploy.ImageBuilder.
 func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progress func(ProgressEvent)) (*Result, error) {
 	// ko cannot run Railpack, so a Go app it can build goes to its own Build.
-	if r.local != nil && strings.EqualFold(r.local.Describe().Name, driverKo) {
-		if target, ok := koGoTarget(req.SourceDir); ok {
+	// ko takes no build env, so an app that sets one stays on the Railpack path.
+	goProvider := req.Provider == "" || strings.EqualFold(req.Provider, "go")
+	if r.local != nil && strings.EqualFold(r.local.Describe().Name, driverKo) && goProvider && len(req.Env) == 0 {
+		if target, ok := koGoTarget(ctx, req.SourceDir); ok {
 			return r.Build(ctx, Request{
 				ContextDir: req.SourceDir, RootDir: req.SourceDir, Tag: req.Tag, Target: target,
 				Push: req.Push, CgroupParent: req.CgroupParent, Network: req.Network, CacheID: req.CacheID,

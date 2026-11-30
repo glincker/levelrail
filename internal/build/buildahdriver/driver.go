@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -41,6 +42,8 @@ type Driver struct {
 	cfg       Config
 	platforms []string
 	running   atomic.Int64
+	// mu is read-held for a whole build and write-held by a prune, so a prune never overlaps a build.
+	mu sync.RWMutex
 }
 
 var _ build.Driver = (*Driver)(nil)
@@ -135,6 +138,8 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 		return nil, err
 	}
 
+	d.mu.RLock()
+	defer d.mu.RUnlock()
 	start := time.Now()
 	rep := newReporter(progress)
 	d.running.Add(1)

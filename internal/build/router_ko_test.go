@@ -91,3 +91,61 @@ func TestDriverUnsupportedHintNamesSetting(t *testing.T) {
 		t.Fatalf("hint must name the setting and the switch, got %q", msg)
 	}
 }
+
+func TestKoGoTargetRefusesHostileTrees(t *testing.T) {
+	outside := writeTree(t, map[string]string{"main.go": goMain, "app/main.go": goMain})
+	long := "// " + strings.Repeat("x", 128<<10) + "\n" + goMain
+	tests := []struct {
+		name  string
+		files map[string]string
+		link  map[string]string
+		want  bool
+	}{
+		{"symlinked main.go", map[string]string{"go.mod": "module x\n"}, map[string]string{"main.go": outside + "/main.go"}, false},
+		{"symlinked cmd dir", map[string]string{"go.mod": "module x\n"}, map[string]string{"cmd": outside}, false},
+		{"symlinked cmd entry", map[string]string{"go.mod": "module x\n", "cmd/.keep": ""}, map[string]string{"cmd/app": outside + "/app"}, false},
+		{"package clause past the read limit", map[string]string{"go.mod": "module x\n", "main.go": long}, nil, false},
+		{"generator with go:build ignore", map[string]string{"go.mod": "module x\n", "gen.go": "//go:build ignore\n\npackage main\n"}, nil, false},
+		{"real main still found", map[string]string{"go.mod": "module x\n", "main.go": goMain}, nil, true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := writeTree(t, tc.files)
+			for name, target := range tc.link {
+				if err := os.Symlink(target, filepath.Join(dir, name)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, ok := koGoTarget(context.Background(), dir); ok != tc.want {
+				t.Fatalf("koGoTarget ok=%v, want %v", ok, tc.want)
+			}
+		})
+	}
+}
+
+func TestKoGoTargetHonorsCancel(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, ok := koGoTarget(ctx, writeTree(t, map[string]string{"go.mod": "module x\n", "main.go": goMain})); ok {
+		t.Fatal("a cancelled context must not report a target")
+	}
+}
+
+func TestRouter_KoRedirectOnlyForGoProvider(t *testing.T) {
+	for provider, want := range map[string]bool{"": true, "go": true, "node": false, "python": false} {
+		d := &nameDriver{name: "ko"}
+		r := NewDriverRouter(d, nil, nil)
+		dir := writeTree(t, map[string]string{"go.mod": "module x\n", "main.go": goMain})
+		_, _ = r.BuildRailpack(context.Background(), RailpackRequest{SourceDir: dir, Tag: "app:1", Provider: provider}, nil)
+		if got := len(d.buildCalls) == 1; got != want {
+			t.Errorf("provider %q: redirected=%v, want %v", provider, got, want)
+		}
+	}
+	d := &nameDriver{name: "ko"}
+	r := NewDriverRouter(d, nil, nil)
+	dir := writeTree(t, map[string]string{"go.mod": "module x\n", "main.go": goMain})
+	_, _ = r.BuildRailpack(context.Background(), RailpackRequest{SourceDir: dir, Tag: "app:1", Env: map[string]string{"A": "1"}}, nil)
+	if len(d.buildCalls) != 0 {
+		t.Error("build env cannot reach ko, so the app must stay on the railpack path")
+	}
+}

@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -12,21 +14,36 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 )
 
-const recordType = "buildah-image"
+const (
+	recordType = "buildah-image"
+	engineName = "buildah"
+	// ownerLabel marks every image this driver builds; prune touches nothing without it.
+	ownerLabel = "io.levelrail.managed"
+)
+
+var imageIDRe = regexp.MustCompile(`^[0-9a-f]{12,64}$`)
 
 type storedImage struct {
 	ID           string   `json:"id"`
 	Names        []string `json:"names"`
 	Size         string   `json:"size"`
 	CreatedAtRaw string   `json:"createdatraw"`
+	Created      int64    `json:"created"`
 }
 
-// listImages reads every image in the container storage this driver builds into.
-func (d *Driver) listImages(ctx context.Context) ([]storedImage, error) {
-	out, err := runCapture(ctx, d.cfg.Binary, []string{"images", "--all", "--json"})
-	if err != nil {
-		return nil, fmt.Errorf("buildah: list images: %w", err)
+func (im storedImage) createdAt() (time.Time, bool) {
+	if t, err := time.Parse(time.RFC3339Nano, im.CreatedAtRaw); err == nil && !t.IsZero() {
+		return t, true
 	}
+	if im.Created > 0 {
+		return time.Unix(im.Created, 0), true
+	}
+	return time.Time{}, false
+}
+
+func ownerFilter() string { return "label=" + ownerLabel + "=true" }
+
+func parseImages(out string) ([]storedImage, error) {
 	if out == "" {
 		return nil, nil
 	}
@@ -37,7 +54,35 @@ func (d *Driver) listImages(ctx context.Context) ([]storedImage, error) {
 	return imgs, nil
 }
 
-// BuildCacheRecords reports the Buildah storage images as cache records, since they only back layer reuse once delivered.
+// listImages reads the images this driver built. Unlabeled images (other tools, base images,
+// intermediate --layers images) are never listed, so they are never pruned.
+func (d *Driver) listImages(ctx context.Context) ([]storedImage, error) {
+	out, err := runCapture(ctx, d.cfg.Binary, []string{"images", "--json", "--filter", ownerFilter()})
+	if err != nil {
+		return nil, fmt.Errorf("buildah: list images: %w", err)
+	}
+	return parseImages(out)
+}
+
+// stillOwned re-reads one image through the label filter right before it is removed.
+func (d *Driver) stillOwned(ctx context.Context, id string) bool {
+	out, err := runCapture(ctx, d.cfg.Binary, []string{"images", "--json", "--filter", ownerFilter(), "--filter", "id=" + id})
+	if err != nil {
+		return false
+	}
+	imgs, err := parseImages(out)
+	if err != nil {
+		return false
+	}
+	for _, im := range imgs {
+		if im.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+// BuildCacheRecords reports the Levelrail-built Buildah images as cache records; images with an unreadable age are left out.
 func (d *Driver) BuildCacheRecords(ctx context.Context) ([]docker.BuildCacheRecord, error) {
 	imgs, err := d.listImages(ctx)
 	if err != nil {
@@ -45,9 +90,12 @@ func (d *Driver) BuildCacheRecords(ctx context.Context) ([]docker.BuildCacheReco
 	}
 	out := make([]docker.BuildCacheRecord, 0, len(imgs))
 	for _, im := range imgs {
-		created, _ := time.Parse(time.RFC3339Nano, im.CreatedAtRaw)
+		created, ok := im.createdAt()
+		if !ok {
+			continue
+		}
 		out = append(out, docker.BuildCacheRecord{
-			ID: im.ID, Type: recordType, Description: strings.Join(im.Names, ","),
+			ID: im.ID, Type: recordType, Engine: engineName, Description: strings.Join(im.Names, ","),
 			SizeBytes: parseHumanSize(im.Size), CreatedAt: created, LastUsedAt: created,
 		})
 	}
@@ -55,13 +103,15 @@ func (d *Driver) BuildCacheRecords(ctx context.Context) ([]docker.BuildCacheReco
 	return out, nil
 }
 
-// PruneBuildCacheOlderThan removes Buildah images created before the cutoff, newest first so children go before parents.
-// It does nothing while a build of this driver runs, because its layers cannot be told apart.
+// PruneBuildCacheOlderThan removes labeled Buildah images created before the cutoff, newest first so children go before parents.
+// It bails out while any build of this driver runs, and re-checks the label before each removal.
 func (d *Driver) PruneBuildCacheOlderThan(ctx context.Context, olderThan time.Duration) (docker.PruneBuildCacheResult, error) {
 	var res docker.PruneBuildCacheResult
-	if d.running.Load() > 0 {
+	if !d.mu.TryLock() {
+		res.Skipped = "build in progress, image prune skipped"
 		return res, nil
 	}
+	defer d.mu.Unlock()
 	recs, err := d.BuildCacheRecords(ctx)
 	if err != nil {
 		return res, err
@@ -69,7 +119,11 @@ func (d *Driver) PruneBuildCacheOlderThan(ctx context.Context, olderThan time.Du
 	plan := docker.PlanBuildCachePrune(recs, olderThan, time.Now())
 	sort.Slice(plan, func(i, j int) bool { return plan[i].CreatedAt.After(plan[j].CreatedAt) })
 	for _, r := range plan {
-		if _, err := runCapture(ctx, d.cfg.Binary, []string{"rmi", r.ID}); err != nil {
+		if !imageIDRe.MatchString(r.ID) || !d.stillOwned(ctx, r.ID) {
+			continue
+		}
+		if _, err := runCapture(ctx, d.cfg.Binary, []string{"rmi", "--", r.ID}); err != nil {
+			slog.Debug("buildah rmi failed", slog.String("image", r.ID), slog.String("error", err.Error()))
 			continue
 		}
 		res.Removed = append(res.Removed, r.ID)
