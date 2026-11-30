@@ -23,6 +23,7 @@ const (
 
 type applyFlags struct {
 	files           stringListFlag
+	overlays        stringListFlag
 	dryRun          *bool
 	prune           *bool
 	yes             *bool
@@ -53,6 +54,8 @@ applied, 1 error, 2 changes pending (with --exit-code, or always for diff).
 
 Flags:
   -f PATH              resource file, directory or "-" for stdin (repeatable)
+  --overlay DIR        patch the documents by kind and name with the files in DIR (repeatable, later
+                       wins); maps merge, lists and scalars replace, null removes a key
   --dry-run[=server]   print the plan, change nothing; with --server-side the server merges and validates
   --server-side        merge each App or Database document on the server, owning only the fields sent
   --field-manager NAME who owns the fields of a --server-side apply (default: the command name)
@@ -81,6 +84,7 @@ Flags:
 func bindApplyFlags(fs *flag.FlagSet, diff bool) *applyFlags {
 	f := &applyFlags{secrets: stringMapFlag{}, vars: stringMapFlag{}, fs: fs}
 	fs.Var(&f.files, "f", "resource file, directory or - for stdin (repeatable)")
+	fs.Var(&f.overlays, "overlay", "directory of per-environment patch documents (repeatable)")
 	dry := diff
 	f.dryRun = &dry
 	fs.Var(&dryRunFlag{on: f.dryRun, mode: "true"}, "dry-run", "print the plan and change nothing (=server with --server-side)")
@@ -230,7 +234,7 @@ func checkPlanFileFlags(af *applyFlags, diff bool) error {
 	var conflicts []string
 	af.fs.Visit(func(fl *flag.Flag) {
 		switch fl.Name {
-		case "f", "prune", "source", "project", "no-deploy", "continue-on-error":
+		case "f", "overlay", "prune", "source", "project", "no-deploy", "continue-on-error":
 			conflicts = append(conflicts, "--"+fl.Name)
 		}
 	})
@@ -265,6 +269,11 @@ func buildIaCRequest(af *applyFlags, lookupEnv func(string) (string, bool)) (api
 	files, attachments, err := readIaCInput(af.files)
 	if err != nil {
 		return apiclient.IaCRequest{}, err
+	}
+	if len(af.overlays) > 0 {
+		if files, err = applyOverlays(files, af.overlays); err != nil {
+			return apiclient.IaCRequest{}, err
+		}
 	}
 	vars, err := resolveVars(files, varSources{vars: af.vars, varFiles: af.varFiles, values: af.values, allowEnv: af.allowEnv}, lookupEnv)
 	if err != nil {

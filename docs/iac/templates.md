@@ -104,6 +104,27 @@ levelrail-cli diff -f examples/iac/multi-env/app.yaml --values examples/iac/mult
 levelrail-cli apply -f examples/iac/multi-env/app.yaml --values examples/iac/multi-env/values/prod.yml --yes
 ```
 
+### Overlays
+
+Instead of one values file per environment, keep one base directory and a small patch directory per environment, and pass it with `--overlay`.
+
+```yaml
+# overlays/prod/web.yaml
+version: 1
+kind: App
+metadata: { name: shop-web }
+spec:
+  service:
+    replicas: 2
+    domains: [shop.example.com]
+```
+
+```bash
+levelrail-cli diff -f base/ --overlay overlays/prod
+```
+
+Each overlay document names the base document by `kind` and `metadata.name` and holds only what changes. Maps merge by key, lists and scalars replace, a `null` removes a key, and numbers stay numbers. An overlay that matches no base document is an error, so a typo never silently does nothing. `--overlay` is repeatable and later overlays win. The merge runs in the CLI; the server receives ordinary documents. Overlays do not change compose file paths.
+
 ## Local development
 
 A small project for a local control plane. Files: `app.yaml`, `.env.example` and a `Makefile` with `plan` and `apply` targets.
