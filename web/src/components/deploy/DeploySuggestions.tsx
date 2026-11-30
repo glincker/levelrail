@@ -17,9 +17,14 @@ import type { DeploySuggestion } from '../../queries/gitSourceCommits'
 function copyKey(
   s: DeploySuggestion,
   part: 'title' | 'detail' | 'action',
-): ParseKeys<'smartDeploy'> {
-  return `suggestions.${s.id}.${part}` as ParseKeys<'smartDeploy'>
+): SuggestionCopyKey {
+  return `suggestions.${s.id}.${part}` as SuggestionCopyKey
 }
+
+type SuggestionCopyKey = Extract<
+  ParseKeys<'smartDeploy'>,
+  `suggestions.${string}.${'title' | 'detail' | 'action'}`
+>
 
 export function DeploySuggestions({
   appName,
@@ -31,6 +36,11 @@ export function DeploySuggestions({
   onNavigate: () => void
 }) {
   const { t } = useTranslation('smartDeploy')
+  // Suggestion keys are built at runtime, so their variables cannot be checked per key at compile time.
+  const tCopy = t as unknown as (
+    key: SuggestionCopyKey,
+    params?: Record<string, string>,
+  ) => string
   const navigate = useNavigate()
   const setPreview = useSetPreviewEnabled(appName)
   const [dismissed, setDismissed] = useState(() =>
@@ -106,8 +116,8 @@ export function DeploySuggestions({
               <LightbulbGlassIcon size="1.4em" aria-hidden="true" />
             )
           }
-          title={t(copyKey(s, 'title'), s.params)}
-          detail={t(copyKey(s, 'detail'), s.params)}
+          title={tCopy(copyKey(s, 'title'), s.params)}
+          detail={tCopy(copyKey(s, 'detail'), s.params)}
           actions={[actionFor(s)]}
           onDismiss={() => {
             setDismissed(dismissSuggestion(appName, dismissalKey(s)))

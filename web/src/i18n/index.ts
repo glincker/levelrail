@@ -234,6 +234,8 @@ void i18n
     nonExplicitSupportedLngs: true,
     ns: ['common'],
     defaultNS: 'common',
+    // Some labels are deliberately blank (e.g. an actions column header); v27 would show their key instead.
+    returnEmptyString: true,
     interpolation: {
       // React already escapes rendered output.
       escapeValue: false,

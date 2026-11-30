@@ -212,6 +212,8 @@ import type cdn from '../locales/en/cdn.json'
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'common'
+    // Matches init(): a blank translation is a real value, not a missing key.
+    returnEmptyString: true
     resources: {
       common: typeof common
       gitRepos: typeof gitRepos
