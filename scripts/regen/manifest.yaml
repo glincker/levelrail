@@ -77,6 +77,15 @@ entries:
     outputs: ["docs/iac/reference.md", "docs/iac/errors.md"]
     deterministic: content
 
+  - id: iac-ts-types
+    kind: generator
+    run: ["node", "scripts/gen-iac-types.mjs"]
+    check_run: ["node", "scripts/gen-iac-types.mjs", "--check"]
+    needs: [node]
+    inputs: ["docs/schemas/resources.schema.json", "scripts/gen-iac-types.mjs"]
+    outputs: ["sdk/iac-typescript/src/generated/schema.ts"]
+    deterministic: content
+
   - id: status-reasons
     kind: generator
     run: ["go:./scripts/gen-status-reasons"]
