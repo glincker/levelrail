@@ -81,6 +81,9 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	if !rt.requireWildcardDNS01(w, r, req.Domains) {
 		return
 	}
+	if !rt.refusePlatformDomains(w, r, req.Domains) {
+		return
+	}
 
 	if eerr := rt.hostPortConflict(r.Context(), name, existing.NodeID, req.HostPort, existing); eerr != nil {
 		writeError(w, eerr.status, eerr.msg)

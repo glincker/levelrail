@@ -123,6 +123,18 @@ func (rt *Router) platformDomainOwner(ctx context.Context, domain string) string
 	return ""
 }
 
+// refusePlatformDomains answers 409 when any domain is a host the platform
+// serves itself; the ingress routes app claims first, so one would win.
+func (rt *Router) refusePlatformDomains(w http.ResponseWriter, r *http.Request, domains []string) bool {
+	for _, d := range domains {
+		if owner := rt.platformDomainOwner(r.Context(), d); owner != "" {
+			writeError(w, http.StatusConflict, standaloneConflictMessage(d, owner))
+			return false
+		}
+	}
+	return true
+}
+
 func (rt *Router) checkStandaloneConflict(w http.ResponseWriter, r *http.Request, domain string) bool {
 	if owner := rt.standaloneDomainOwner(r.Context(), domain); owner != "" {
 		writeError(w, http.StatusConflict, standaloneConflictMessage(domain, owner))

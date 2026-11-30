@@ -96,6 +96,9 @@ func (rt *Router) handleEditAppDomains(w http.ResponseWriter, r *http.Request) {
 	if !rt.requireWildcardDNS01(w, r, append(slices.Clone(set), add...)) {
 		return
 	}
+	if !rt.refusePlatformDomains(w, r, append(slices.Clone(set), add...)) {
+		return
+	}
 
 	switch req.DNS {
 	case "", dnsModeAuto, dnsModeOff, dnsModePreview:
