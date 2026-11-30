@@ -3,10 +3,13 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ClusterKind } from '../../types/clusters'
 import {
+  isAgentOffline,
   useClusterHealth,
   useClusterNamespaces,
   useClusterNodes,
 } from '../../queries/clusters'
+import { AgentStatus } from './AgentStatus'
+import { OtherWorkloadsCard } from './OtherWorkloadsCard'
 
 export function ClusterDetail({
   name,
@@ -62,6 +65,9 @@ export function ClusterDetail({
                 percent: Math.round(health.data.ready_ratio * 100),
               })}
             </span>
+            {kind === 'agent' || health.data.agent_connected !== undefined ? (
+              <AgentStatus health={health.data} />
+            ) : null}
           </>
         )}
       </section>
@@ -72,7 +78,11 @@ export function ClusterDetail({
         {nodes.isPending ? (
           <Skeleton className="h-5 w-40" />
         ) : nodes.isError ? (
-          <p className="text-sm text-destructive">{nodes.error.message}</p>
+          <p className="text-sm text-destructive">
+            {isAgentOffline(nodes.error)
+              ? t('agent.offline')
+              : nodes.error.message}
+          </p>
         ) : nodes.data.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('detail.noNodes')}</p>
         ) : (
@@ -121,6 +131,7 @@ export function ClusterDetail({
           </ul>
         )}
       </section>
+      <OtherWorkloadsCard name={name} />
     </div>
   )
 }

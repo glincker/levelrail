@@ -33,13 +33,14 @@ func nodeCertThresholds() (warning, critical time.Duration) {
 // configureNodeCerts applies the node certificate and agent version
 // settings to the API router. APP_AGENT_MIN_VERSION empty disables the
 // outdated-agent check.
-func configureNodeCerts(rt *api.Router, sessions api.NodeSessionCloser, trust api.NodeTrustControl) {
+func configureNodeCerts(rt *api.Router, sessions api.NodeSessionCloser, trust api.NodeTrustControl, relay api.K8sRelayOpener) {
 	warning, critical := nodeCertThresholds()
 	for _, opt := range []api.Option{
 		api.WithNodeCertThresholds(warning, critical),
 		api.WithMinAgentVersion(os.Getenv("APP_AGENT_MIN_VERSION")),
 		api.WithNodeSessionCloser(sessions),
 		api.WithNodeTrustControl(trust),
+		api.WithK8sRelay(relay),
 		api.WithNodeCertDrillTimeout(envDuration("APP_NODE_CERT_DRILL_TIMEOUT", api.DefaultCertDrillTimeout)),
 	} {
 		opt(rt)

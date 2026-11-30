@@ -36,6 +36,8 @@ var (
 	ErrNotRegular = errors.New("volumefiles: path is not a regular file")
 	// ErrTooLarge means an upload exceeded the configured cap.
 	ErrTooLarge = errors.New("volumefiles: upload exceeds the size limit")
+	// ErrWindowsNode means the node's volumes live inside the Docker Desktop VM, out of the agent's reach.
+	ErrWindowsNode = errors.New("volumefiles: volume files are not supported on Windows nodes yet, because volumes live inside the Docker Desktop VM")
 )
 
 // MaxUploadBytes is the per-file upload cap from APP_VOLUME_FILE_MAX_UPLOAD_MB.
@@ -360,7 +362,7 @@ func Classify(err error) error {
 	if err == nil {
 		return nil
 	}
-	for _, sentinel := range []error{ErrPathEscapes, ErrNotFound, ErrIsDirectory, ErrNotRegular, ErrTooLarge} {
+	for _, sentinel := range []error{ErrPathEscapes, ErrNotFound, ErrIsDirectory, ErrNotRegular, ErrTooLarge, ErrWindowsNode} {
 		if errors.Is(err, sentinel) || strings.Contains(err.Error(), sentinel.Error()) {
 			return sentinel
 		}

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { SecretInput } from '@/components/ui/secret-input'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmAction } from '@/components/ui/confirm-action'
+import { WarningsBanner } from '../WarningsBanner'
 import {
   Select,
   SelectContent,
@@ -394,6 +395,12 @@ function ProviderRow({
             {test.error.message}
           </p>
         ) : null}
+        {/* A test result carries fresh warnings, so it replaces the listed ones. */}
+        <WarningsBanner
+          className="mt-2"
+          title={t('secretBackend.warningsTitle')}
+          warnings={test.data ? test.data.warnings : provider.warnings}
+        />
       </div>
       <div className="flex gap-1">
         <Button

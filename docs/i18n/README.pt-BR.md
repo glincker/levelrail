@@ -52,7 +52,7 @@ sudo sh install.sh
 levelrail-cli import https://github.com/your-org/your-app --deploy
 ```
 
-Se algo falhar, execute `levelrail-cli doctor` e veja [Instalação](../../docs/installing.md#troubleshooting). Em seguida: [Primeiros 15 minutos](../../docs/first-15-minutes.md). Só a CLI: `brew install glincker/tap/levelrail-cli` ou `npx levelrail-cli --help`.
+Se algo falhar, execute `levelrail-cli doctor` e veja [Instalação](../../docs/installing.md#troubleshooting). Em seguida: [Primeiros 15 minutos](../../docs/first-15-minutes.md). Só a CLI: `brew install levelrail` ou `npx levelrail-cli --help`.
 
 Quer dar uma olhada antes? [Experimente a demo ao vivo](https://demo.levelrail.com), uma demo hospedada somente leitura do dashboard com dados fictícios ([como ela roda](../../docs/run-a-read-only-demo.md)).
 
@@ -61,7 +61,7 @@ Quer dar uma olhada antes? [Experimente a demo ao vivo](https://demo.levelrail.c
 | Superfície | Início | Docs |
 | --- | --- | --- |
 | Dashboard web | Abra o link de configuração que o instalador imprime | [Primeiros 15 minutos](../../docs/first-15-minutes.md) |
-| CLI | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/default.svg" alt="Apple" title="Apple" width="20" height="20"> `brew install glincker/tap/levelrail-cli`, `npx levelrail-cli --help` ou `npm install --global levelrail-cli` | [Instalação](../../docs/installing.md) |
+| CLI | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/default.svg" alt="Apple" title="Apple" width="20" height="20"> `brew install levelrail`, `npx levelrail-cli --help` ou `npm install --global levelrail-cli` | [Instalação](../../docs/installing.md) |
 | API HTTP | Token Bearer, `/api/v1` | [Referência da API](../../docs/api-reference.md) |
 | Terraform e OpenTofu | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> `source = "glincker/levelrail"` | [Provedor Terraform](../../docs/terraform-provider.md) |
 | MCP e agentes de código | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/default.svg" alt="MCP" title="MCP" width="20" height="20"> 259 ferramentas | [MCP](../../docs/mcp.md) |

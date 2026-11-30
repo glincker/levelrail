@@ -31,6 +31,7 @@ function stubSettings(eks: boolean) {
             settings: [
               { key: 'k8s.eks_enabled', value: eks },
               { key: 'k8s.gke_enabled', value: eks },
+              { key: 'k8s.aks_enabled', value: eks },
             ],
             restart: {},
           }),
@@ -95,6 +96,11 @@ describe('ConnectGuide', () => {
     expect(screen.getByText(/Amazon EKS: Turn on in settings/)).toBeVisible()
     expect(screen.getByText(/Google GKE: Turn on in settings/)).toBeVisible()
     expect(screen.getByText(/k8s\.gke_enabled to use GKE/)).toBeInTheDocument()
+    expect(screen.getByText(/Azure AKS: Turn on in settings/)).toBeVisible()
+    expect(screen.getByText(/k8s\.aks_enabled to use AKS/)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Use Azure AKS form' }),
+    ).toBeNull()
   })
 
   it('marks EKS available when the setting is on', async () => {
@@ -109,6 +115,19 @@ describe('ConnectGuide', () => {
     )
     expect(
       screen.getByRole('form', { name: 'Connect a Google GKE cluster' }),
+    ).toBeVisible()
+  })
+
+  it('marks AKS available when its setting is on and opens the AKS form', async () => {
+    stubSettings(true)
+    const user = userEvent.setup()
+    wrap(<ConnectClusterForm existing={[]} startWithGuide />)
+    await user.click(screen.getByRole('button', { name: /Azure AKS/ }))
+    expect(await screen.findByText(/Azure AKS: Available/)).toBeVisible()
+    expect(screen.queryByText(/k8s\.aks_enabled to use AKS/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Use Azure AKS form' }))
+    expect(
+      screen.getByRole('form', { name: 'Connect an Azure AKS cluster' }),
     ).toBeVisible()
   })
 })

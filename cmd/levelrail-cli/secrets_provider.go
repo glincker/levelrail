@@ -114,7 +114,7 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set vault settings: %w", err))
 		}
-		return renderOrFail(stdout, stderr, of, settings, func() { printVaultSettings(stdout, settings) })
+		return renderOrFail(stdout, stderr, of, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) })
 	}
 	if name == "" {
 		_, _ = fmt.Fprintf(stderr, "%s: a provider NAME is required\n", prog)
@@ -126,7 +126,10 @@ func runSecretsProviderAdd(prog string, args []string, stdout, stderr io.Writer,
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("save secret provider: %w", err))
 	}
-	return renderOrFail(stdout, stderr, of, res, func() { printSecretProviders(stdout, []apiclient.SecretProviderResource{res}) })
+	return renderOrFail(stdout, stderr, of, res, func() {
+		printSecretProviders(stdout, []apiclient.SecretProviderResource{res})
+		printWarnings(stderr, res.Warnings)
+	})
 }
 
 // infisicalIdentityCredential builds the prefixed credential the server stores for universal auth.
@@ -168,6 +171,10 @@ func runSecretsProviderList(prog string, args []string, stdout, stderr io.Writer
 		printSecretProviders(stdout, list)
 		if vaultErr == nil && vaultSettings.Address != "" {
 			_, _ = fmt.Fprintf(stdout, "vault\tvault\t%s\tenabled=%t\thas_credential=%t\n", vaultSettings.Address, vaultSettings.Enabled, vaultSettings.HasCredential)
+			printWarnings(stderr, vaultSettings.Warnings)
+		}
+		for _, p := range list {
+			printWarnings(stderr, p.Warnings)
 		}
 	})
 }
@@ -190,6 +197,7 @@ func runSecretsProviderTest(prog string, args []string, stdout, stderr io.Writer
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test secret provider: %w", err))
 	}
 	code := renderOrFail(stdout, stderr, of, res, func() {
+		defer printWarnings(stderr, res.Warnings)
 		if res.OK {
 			_, _ = fmt.Fprintf(stdout, "%s: connection ok\n", name)
 			return

@@ -22,6 +22,10 @@ const EscrowPrefix = "cp-escrow"
 // ErrEscrowSameBucket means the escrow upload would land beside the backups it protects.
 var ErrEscrowSameBucket = errors.New("the escrow destination is the same bucket as the backup destination, which defeats the point of escrow: choose a separate destination")
 
+// BackupKeyFile is the data backup sealing key carried in escrow Files.
+// Bundles made before it was added do not have it.
+const BackupKeyFile = "backup-encryption.key"
+
 // EscrowPayload is what an escrow bundle decrypts to.
 type EscrowPayload struct {
 	Version       int       `json:"version"`
@@ -64,10 +68,11 @@ type EscrowBundle struct {
 
 const escrowInstructions = `Control plane escrow bundle
 
-This file holds the control plane master key and the agent CA key, encrypted to
-the age recipients you configured. The database backups are useless without the
-master key (every stored secret is unreadable), and without the agent CA key
-every node agent must be re-enrolled.
+This file holds the control plane master key, the agent CA key and the app data
+backup key (backup-encryption.key), encrypted to the age recipients you
+configured. The database backups are useless without the master key (every
+stored secret is unreadable), without the agent CA key every node agent must be
+re-enrolled, and without the backup key no app data backup can be restored.
 
 To recover on a new machine:
   1. Decrypt this bundle with an identity that matches one of its recipients:
@@ -81,11 +86,19 @@ To recover on a new machine:
 
 Store this file offline and apart from your backups. Anyone holding both the
 backup and this bundle plus a recipient's private key can read your secrets.
-Rotating the master key makes this bundle stale: generate a new one afterwards.`
+Rotating the master key makes this bundle stale: generate a new one afterwards,
+and keep older bundles until the backups taken under the old key have aged out.`
 
+// fingerprint matches secrets.RecipientFingerprint so escrow, backups and the live key compare.
 func fingerprint(recipient string) string {
 	sum := sha256.Sum256([]byte(recipient))
 	return hex.EncodeToString(sum[:8])
+}
+
+// MissingBackupKey is true for a bundle without the backup sealing key, such as one made before it was escrowed.
+func (p EscrowPayload) MissingBackupKey() bool {
+	_, ok := p.Files[BackupKeyFile]
+	return !ok
 }
 
 // BuildEscrow encrypts the master key and other recovery files to the
@@ -142,8 +155,9 @@ func (s *Service) BuildEscrow(ctx context.Context, in EscrowInput) (EscrowBundle
 	if err := aw.Close(); err != nil {
 		return EscrowBundle{}, fmt.Errorf("armor escrow: %w", err)
 	}
+	fp := fingerprint(mk.Recipient().String())
 	b := EscrowBundle{
-		Armored: buf.String(), Instructions: escrowInstructions, Fingerprint: fingerprint(mk.Recipient().String()),
+		Armored: buf.String(), Instructions: escrowInstructions, Fingerprint: fp,
 		RecipientCount: len(recipients), CreatedAt: now,
 	}
 	if upload {
@@ -153,7 +167,7 @@ func (s *Service) BuildEscrow(ctx context.Context, in EscrowInput) (EscrowBundle
 		}
 		b.UploadedKey = key
 	}
-	if err := s.Store.RecordCPDREscrow(ctx, now); err != nil {
+	if err := s.Store.RecordCPDREscrow(ctx, now, fp); err != nil {
 		return EscrowBundle{}, fmt.Errorf("record escrow: %w", err)
 	}
 	return b, nil

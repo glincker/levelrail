@@ -106,6 +106,15 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 			return nil, err
 		}
 	}
+	roles := map[string]string{}
+	if rr, ok := rt.nodes.(interface {
+		ListNodeRoles(context.Context) (map[string]string, error)
+	}); ok {
+		var err error
+		if roles, err = rr.ListNodeRoles(ctx); err != nil {
+			return nil, err
+		}
+	}
 	out := make([]placement.Candidate, 0, len(inv.nodes))
 	for _, n := range inv.nodes {
 		load, requested := inv.counts[n.ID], inv.requested[n.ID]
@@ -116,7 +125,7 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 		nodeLabels := withDomainLabels(labels[n.ID], n)
 		out = append(out, placement.Candidate{
 			ID: n.ID, Name: n.Name, Labels: nodeLabels, Schedulable: n.Schedulable && rt.nodeBlockReason(ctx, n.ID) == "",
-			Online: n.Status == store.NodeStatusOnline, Load: load,
+			Online: n.Status == store.NodeStatusOnline, RelayOnly: roles[n.ID] == store.NodeRoleClusterAgent, Load: load,
 			Capacity: rt.nodeCapacity(n.ID), Requested: requested, Taints: toPlacementTaints(taints[n.ID]),
 		})
 	}

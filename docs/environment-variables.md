@@ -937,6 +937,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_ALLOW_UNVERIFIED_HOSTS` | [`k8s.allow_unverified_hosts`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOWED_NAMESPACES` | [`k8s.allowed_namespaces`](/runtime-settings#experimental) | empty |
 | `APP_K8S_APP_TARGET_ENABLED` | [`k8s.app_target_enabled`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_CLUSTER_AGENT_ENABLED` | [`k8s.cluster_agent_enabled`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_CLUSTER_AGENT_IMAGE` | [`k8s.cluster_agent_image`](/runtime-settings#experimental) | empty |
 | `APP_K8S_CLUSTERS_ENABLED` | [`k8s.clusters_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_CPU_LIMIT` | [`k8s.cpu_limit`](/runtime-settings#experimental) | `500m` |
 | `APP_K8S_CPU_REQUEST` | [`k8s.cpu_request`](/runtime-settings#experimental) | `100m` |
@@ -963,6 +965,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_REQUEST_TIMEOUT` | [`k8s.request_timeout`](/runtime-settings#experimental) | `15s` |
 | `APP_K8S_RUN_AS_USER` | [`k8s.run_as_user`](/runtime-settings#experimental) | `10001` |
 | `APP_K8S_STATUS_POLL_INTERVAL` | [`k8s.status_poll_interval`](/runtime-settings#experimental) | `10s` |
+| `APP_K8S_WORKLOADS_PAGE_SIZE` | [`k8s.workloads_page_size`](/runtime-settings#experimental) | `100` |
 | `APP_ONBOARDING_ENABLED` | [`onboarding.enabled`](/runtime-settings#experimental) | `true` |
 | `APP_ONBOARDING_RESTORE_REMINDER_DAYS` | [`onboarding.restore_reminder_days`](/runtime-settings#experimental) | `7` |
 | `APP_PROVISION_ALLOW_UNKNOWN_PRICE` | [`provision.allow_unknown_price`](/runtime-settings#experimental) | `false` |

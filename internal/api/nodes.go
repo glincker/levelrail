@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/models"
 	"github.com/glincker/levelrail/internal/placement"
@@ -186,6 +187,9 @@ func toNodeResource(n store.Node) nodeResource {
 // failure.
 var errNodeCordoned = errors.New("api: node is cordoned")
 
+// errNodeClusterAgent wraps errNodeCordoned so older callers that only know cordon still refuse it.
+var errNodeClusterAgent = fmt.Errorf("%w: node only serves a kubernetes cluster", errNodeCordoned)
+
 // validatePlacementTarget checks nodeID is safe to place or move a
 // resource onto: a real, schedulable node, or the empty string (the
 // local-node sentinel, DesiredService.NodeID's own doc comment), which
@@ -203,6 +207,9 @@ func (rt *Router) validatePlacementTarget(ctx context.Context, nodeID string) er
 	node, err := rt.nodes.GetNode(ctx, nodeID)
 	if err != nil {
 		return err
+	}
+	if node.Role == store.NodeRoleClusterAgent {
+		return errNodeClusterAgent
 	}
 	if !node.Schedulable {
 		return errNodeCordoned
@@ -222,6 +229,8 @@ func (rt *Router) validatePlacementTarget(ctx context.Context, nodeID string) er
 // response itself.
 func (rt *Router) respondPlacementValidationError(w http.ResponseWriter, err error, nodeID, logMessage string) {
 	switch {
+	case errors.Is(err, errNodeClusterAgent):
+		writeCodedError(w, http.StatusBadRequest, errCodeNodeClusterAgent, "node only serves a kubernetes cluster and takes no apps, databases, builds or volumes")
 	case errors.Is(err, store.ErrNodeNotFound):
 		writeError(w, http.StatusBadRequest, "unknown node_id")
 	case errors.Is(err, errNodeCordoned):
@@ -320,6 +329,11 @@ func (rt *Router) handleGetNode(w http.ResponseWriter, r *http.Request) {
 	res.GPU = rt.nodeGPUResources(r.Context())[n.ID]
 	res.Failure = rt.failureSummaries(r.Context())[n.ID]
 	res.Cert, res.Agent = rt.nodeCertAndAgent(*n, time.Now(), rt.renewalStates(r.Context()))
+	if res.IsLocal && res.Agent != nil {
+		if kind := rt.detectRuntimeInfo(r.Context()).Kind; kind != docker.RuntimeKindUnknown {
+			res.Agent.RuntimeKind = string(kind)
+		}
+	}
 	if rt.telemetry != nil {
 		th := rt.nodeAlertThresholds
 		status := alerting.CheckNodeAlertStatus(r.Context(), *n, rt.apps, rt.telemetry,
@@ -412,6 +426,10 @@ func (rt *Router) handleSetNodeWorkloads(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	if n, gerr := rt.nodes.GetNode(r.Context(), id); gerr == nil && n.Role == store.NodeRoleClusterAgent {
+		writeCodedError(w, http.StatusConflict, errCodeNodeClusterAgent, "node only serves a kubernetes cluster and cannot take workloads")
+		return
+	}
 	if err := rt.nodes.UpdateNodeWorkloads(r.Context(), id, req.AcceptsAppWorkloads, req.AcceptsBuildWorkloads); errors.Is(err, store.ErrNodeNotFound) {
 		writeError(w, http.StatusNotFound, "node not found")
 		return
@@ -509,6 +527,10 @@ func (rt *Router) handleUncordonNode(w http.ResponseWriter, r *http.Request) {
 
 func (rt *Router) setNodeSchedulable(w http.ResponseWriter, r *http.Request, schedulable bool) {
 	id := r.PathValue("id")
+	if n, gerr := rt.nodes.GetNode(r.Context(), id); schedulable && gerr == nil && n.Role == store.NodeRoleClusterAgent {
+		writeCodedError(w, http.StatusConflict, errCodeNodeClusterAgent, "node only serves a kubernetes cluster and cannot be uncordoned")
+		return
+	}
 	if err := rt.nodes.SetNodeSchedulable(r.Context(), id, schedulable); errors.Is(err, store.ErrNodeNotFound) {
 		writeError(w, http.StatusNotFound, "node not found")
 		return
@@ -797,6 +819,7 @@ func (rt *Router) handleCreateNodeJoinToken(w http.ResponseWriter, r *http.Reque
 // (never recoverable again once this call returns) plus the expiry
 // every caller needs to surface.
 type mintedJoinToken struct {
+	id        string
 	plaintext string
 	expiresAt time.Time
 }
@@ -853,7 +876,7 @@ func (rt *Router) mintNodeJoinTokenTier(ctx context.Context, ttl time.Duration, 
 	if err := rt.nodes.SaveNodeJoinToken(ctx, rec); err != nil {
 		return mintedJoinToken{}, fmt.Errorf("save: %w", err)
 	}
-	return mintedJoinToken{plaintext: plaintext, expiresAt: rec.ExpiresAt}, nil
+	return mintedJoinToken{id: id, plaintext: plaintext, expiresAt: rec.ExpiresAt}, nil
 }
 
 // randomNodeJoinTokenID generates a short, URL-safe, non-secret

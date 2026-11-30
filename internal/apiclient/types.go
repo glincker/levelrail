@@ -756,6 +756,8 @@ type VaultSettingsResource struct {
 
 	CredentialRotatedAt string `json:"credential_rotated_at,omitempty"`
 	PreviousExpiresAt   string `json:"previous_expires_at,omitempty"`
+
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // UpdateVaultSettingsRequest mirrors internal/api's

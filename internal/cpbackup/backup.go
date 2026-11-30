@@ -161,6 +161,9 @@ func (s *Service) runBackup(ctx context.Context, slot, started time.Time) (Manif
 		Compression: "gzip", Encryption: "age", RecipientCount: len(recipients),
 		ContainsWrappedSecrets: true, IncludesMasterKey: false, Bundle: pl.bundleKind, IncludesAlerting: pl.hasAlerting, AlertingWarning: pl.alertingWarning,
 	}
+	if s.MasterFingerprint != nil {
+		m.MasterKeyFP = s.MasterFingerprint()
+	}
 	if err := upload(ctx, bucket, dataKey, cipherPath, m); err != nil {
 		return Manifest{}, err
 	}

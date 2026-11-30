@@ -10,6 +10,9 @@ import (
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
 
+// WarningMasterKeyMissing is the status warning for a master key generated over existing secrets.
+const WarningMasterKeyMissing = "master_key_missing"
+
 // Warning is one actionable finding about the DR setup.
 type Warning struct {
 	Code    string `json:"code"`
@@ -156,6 +159,9 @@ func nonNil(in []string) []string {
 func (s *Service) warnings(ctx context.Context, cfg store.CPDRSettings, eff Effective, now time.Time) []Warning {
 	out := []Warning{}
 	add := func(code, msg string) { out = append(out, Warning{Code: code, Message: msg}) }
+	if s.MasterKeyMissing != nil && s.MasterKeyMissing(ctx) {
+		add(WarningMasterKeyMissing, "Master key missing while secrets exist, secrets are unreadable. Stop the control plane and restore master.key or APP_MASTER_KEY from the escrow bundle.")
+	}
 	if cfg.TargetID == "" {
 		add("no_destination", "Choose a storage destination for off-box backups.")
 	}
@@ -166,6 +172,9 @@ func (s *Service) warnings(ctx context.Context, cfg store.CPDRSettings, eff Effe
 		if same, err := s.sameBucket(ctx, cfg.TargetID, cfg.EscrowTargetID); err == nil && same {
 			add("escrow_same_bucket", "The escrow destination is the same bucket as the backups. Anyone who can read that bucket gets both the backup and the key to it. Use a separate destination, or keep escrow offline.")
 		}
+	}
+	if s.escrowStale(cfg) {
+		add("escrow_stale", "The escrow bundle holds an older master key. Generate a new escrow bundle, and keep the older bundles until the backups taken under the old key have aged out.")
 	}
 	if !cfg.Enabled || cfg.TargetID == "" || len(cfg.Recipients) == 0 {
 		return out
@@ -194,6 +203,15 @@ func (s *Service) warnings(ctx context.Context, cfg store.CPDRSettings, eff Effe
 		add("drill_overdue", "The restore drill is overdue.")
 	}
 	return out
+}
+
+// escrowStale compares the escrowed key with the live one; bundles made before
+// the fingerprint was recorded cannot be compared and are not flagged.
+func (s *Service) escrowStale(cfg store.CPDRSettings) bool {
+	if s.MasterFingerprint == nil || cfg.EscrowGeneratedAt.IsZero() || cfg.EscrowMasterFP == "" {
+		return false
+	}
+	return cfg.EscrowMasterFP != s.MasterFingerprint()
 }
 
 func (s *Service) sameBucket(ctx context.Context, a, b string) (bool, error) {

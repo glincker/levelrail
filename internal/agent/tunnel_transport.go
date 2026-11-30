@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // TunnelOpener is what the ingress gateway needs: open a tunnel to a node's own service port.
@@ -48,7 +49,11 @@ func (t *GRPCTransport) OpenTunnel(ctx context.Context, nodeID, service string, 
 	if service == "" || containerPort == 0 {
 		return nil, fmt.Errorf("%w: service and port are required", ErrTunnelRefused)
 	}
-	c, err := t.openTunnel(ctx, h, service, containerPort, deadline)
+	c, err := t.openTunnel(ctx, h, service, containerPort, deadline, "")
+	return t.tunnelResult(h, nodeID, service, c, err)
+}
+
+func (t *GRPCTransport) tunnelResult(h *tunnelHub, nodeID, service string, c *TunnelConn, err error) (*TunnelConn, error) {
 	switch {
 	case err == nil:
 		h.result("ok")
@@ -67,7 +72,7 @@ func (t *GRPCTransport) OpenTunnel(ctx context.Context, nodeID, service string, 
 	return c, err
 }
 
-func (t *GRPCTransport) openTunnel(ctx context.Context, h *tunnelHub, service string, port uint16, deadline time.Time) (*TunnelConn, error) {
+func (t *GRPCTransport) openTunnel(ctx context.Context, h *tunnelHub, service string, port uint16, deadline time.Time, kind string) (*TunnelConn, error) {
 	if err := h.reserve(t.nodeID, service); err != nil {
 		return nil, err
 	}
@@ -112,7 +117,7 @@ func (t *GRPCTransport) openTunnel(ctx context.Context, h *tunnelHub, service st
 	hctx, cancel := context.WithTimeout(ctx, limits.OpenTimeout)
 	defer cancel()
 	resp, err := t.mux.Call(hctx, &agentpb.AgentRequest{Op: &agentpb.AgentRequest_TunnelOpen{TunnelOpen: &agentpb.TunnelOpenRequest{
-		TunnelId: id, Service: service, ContainerPort: uint32(port), DeadlineNs: int64(life),
+		TunnelId: id, Service: service, ContainerPort: uint32(port), DeadlineNs: int64(life), Kind: kind,
 	}}})
 	if err != nil {
 		return fail(mapOpenErr(hctx, ctx, err))
@@ -188,4 +193,45 @@ func (s *Server) NodeCapabilities(nodeID string) []string {
 		return nil
 	}
 	return g.caps.list()
+}
+
+// OpenK8sTunnel opens one relay tunnel to the cluster agent on this session. It needs the
+// k8s_relay capability, so an agent that cannot serve the relay is refused instead of hanging.
+func (t *GRPCTransport) OpenK8sTunnel(ctx context.Context, nodeID string) (*TunnelConn, error) {
+	h := t.tunnels
+	switch {
+	case h == nil:
+		return nil, ErrTunnelUnsupported
+	case nodeID != t.nodeID:
+		return nil, ErrNodeOffline
+	case !t.caps.has(CapK8sRelay):
+		return nil, fmt.Errorf("%w: %w: relay needs %s", ErrTunnelUnsupported, ErrAgentLacksCapability, CapK8sRelay)
+	}
+	c, err := t.openTunnel(ctx, h, k8sRelayService, 0, time.Time{}, TunnelKindK8sAPI)
+	return t.tunnelResult(h, nodeID, k8sRelayService, c, err)
+}
+
+// nodeRoleReader is the optional store surface that tells a cluster agent node from a node agent.
+type nodeRoleReader interface {
+	NodeRole(ctx context.Context, nodeID string) (string, error)
+}
+
+// OpenK8sTunnel opens a relay tunnel, and only to a node enrolled with the cluster agent role.
+func (s *Server) OpenK8sTunnel(ctx context.Context, nodeID string) (*TunnelConn, error) {
+	rr, ok := s.store.(nodeRoleReader)
+	if !ok {
+		return nil, ErrTunnelUnsupported
+	}
+	if role, err := rr.NodeRole(ctx, nodeID); err != nil || role != store.NodeRoleClusterAgent {
+		return nil, ErrNodeOffline
+	}
+	tp, err := s.registry.Get(nodeID)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrNodeOffline, err)
+	}
+	g, ok := tp.(*GRPCTransport)
+	if !ok {
+		return nil, ErrTunnelUnsupported
+	}
+	return g.OpenK8sTunnel(ctx, nodeID)
 }

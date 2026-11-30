@@ -567,6 +567,8 @@ k8s.allow_private_api
 k8s.allow_unverified_hosts
 k8s.allowed_namespaces
 k8s.app_target_enabled
+k8s.cluster_agent_enabled
+k8s.cluster_agent_image
 k8s.clusters_enabled
 k8s.cpu_limit
 k8s.cpu_request
@@ -593,6 +595,7 @@ k8s.readiness_period_seconds
 k8s.request_timeout
 k8s.run_as_user
 k8s.status_poll_interval
+k8s.workloads_page_size
 log_rules.eval_interval
 log_rules.max_rows
 log_rules.max_window

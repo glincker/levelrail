@@ -48,6 +48,7 @@ var envContractGuardCalls = map[string]bool{
 // Entries marked "reviewed safe" were judged against the contract and need no guard.
 var envWriteExempt = map[string]string{ //nolint:gosec // function names and reasons, not credentials
 	"apps_clone.go:Router.handleCloneApp":                         "creates a new app, no contract exists yet",
+	"apps_k8s_target.go:Router.createK8sTargetApp":                "creates a new cluster app, no contract exists yet; its env goes to the cluster deploy path",
 	"apps_create.go:Router.handleCreateApp":                       "creates a new app, no contract exists yet",
 	"app_import_stage.go:importApplier.finishStaging":             "reviewed safe: writes the staged row of an app being imported, which has no contract yet",
 	"apps_connections.go:Router.createAppConnection":              "adds or repoints a database link, never removes a key",

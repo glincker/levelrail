@@ -8,7 +8,6 @@
     "intro": "Pick the option that matches where your cluster runs.",
     "back": "Back to choices",
     "recommended": "Recommended",
-    "comingSoon": "Coming soon",
     "available": "Available",
     "turnOnInSettings": "Turn on in settings",
     "needs": "You need",
@@ -55,5 +54,21 @@
     },
     "useForm": "Continue",
     "localOffNote": "Local clusters are currently off in settings."
+  },
+  "workloads": {
+    "title": "Other workloads in this cluster",
+    "description": "Deployments this cluster runs that were not deployed from here. Read-only.",
+    "namespace": "Namespace",
+    "allNamespaces": "All namespaces",
+    "colNamespace": "Namespace",
+    "colName": "Name",
+    "colImage": "Image",
+    "colReady": "Ready",
+    "ready": "{{ready}}/{{desired}}",
+    "extraContainers": "+{{n}}",
+    "empty": "No other workloads found.",
+    "error": "Could not list workloads: {{message}}",
+    "loadMore": "Load more",
+    "loading": "Loading"
   }
 }

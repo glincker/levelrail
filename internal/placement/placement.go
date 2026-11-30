@@ -21,6 +21,8 @@ type Candidate struct {
 	Labels      map[string]string
 	Schedulable bool
 	Online      bool
+	// RelayOnly marks a node that only serves a cluster relay; it never takes a workload.
+	RelayOnly bool
 	// Load is how many apps and databases already run there.
 	Load int
 	// Capacity is what the node reported; Requested is what workloads
@@ -148,6 +150,8 @@ func Filter(c Candidate, req Request) string {
 	switch {
 	case c.ID == req.Exclude:
 		return "excluded"
+	case c.RelayOnly:
+		return "cluster agent node"
 	case !c.Schedulable:
 		return "cordoned"
 	case !c.Online:

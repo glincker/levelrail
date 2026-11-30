@@ -379,3 +379,15 @@ func TestVaultSettingsRoutes_RequireAuth(t *testing.T) {
 		{http.MethodDelete, "/api/v1/settings/vault"},
 	})
 }
+
+func TestVaultSettingsResourcePlainHTTPWarning(t *testing.T) {
+	rt := &Router{}
+	res := rt.toVaultSettingsResource(context.Background(), store.VaultSettings{Address: "http://10.0.0.5:8200"})
+	if len(res.Warnings) != 1 {
+		t.Fatalf("plain http to a private address must surface a warning, got %v", res.Warnings)
+	}
+	res = rt.toVaultSettingsResource(context.Background(), store.VaultSettings{Address: "https://vault.internal:8200"})
+	if len(res.Warnings) != 0 {
+		t.Fatalf("https needs no warning, got %v", res.Warnings)
+	}
+}

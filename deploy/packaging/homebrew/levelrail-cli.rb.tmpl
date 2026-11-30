@@ -6,6 +6,8 @@ class LevelrailCli < Formula
 
   conflicts_with "levelrail", because: "both install bin/levelrail-cli"
 
+  deprecate! date: "2026-11-30", because: "the CLI is now in homebrew-core, install it with: brew install levelrail"
+
   on_macos do
     on_arm do
       url "https://github.com/glincker/levelrail/releases/download/@TAG@/levelrail-cli-darwin-arm64"

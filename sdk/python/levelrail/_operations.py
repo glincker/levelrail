@@ -1441,6 +1441,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListK8sNamespaces": Operation("GET", "/api/v1/clusters/{name}/namespaces", False, False),
     "handleListK8sNodes": Operation("GET", "/api/v1/clusters/{name}/nodes", False, False),
     "handleListK8sPullSecrets": Operation("GET", "/api/v1/clusters/{name}/pull-secrets", False, False),
+    "handleListK8sWorkloads": Operation("GET", "/api/v1/clusters/{name}/workloads", False, False),
     "handleListLoadBalancers": Operation("GET", "/api/v1/loadbalancers", False, False),
     "handleListLogArchiveObjects": Operation("GET", "/api/v1/log-archive/objects", False, False),
     "handleListLogArchivePolicies": Operation("GET", "/api/v1/log-archive/policies", False, False),

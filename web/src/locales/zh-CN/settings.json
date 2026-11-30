@@ -4127,6 +4127,9 @@
     "removeTitle": "移除 {{name}}？",
     "removeConsequence": "在重新添加此提供方之前，引用它的应用将无法启动。"
   },
+  "secretBackend": {
+    "warningsTitle": "连接警告"
+  },
   "iacStudio": {
     "tabFiles": "文件",
     "tabStudio": "Studio",

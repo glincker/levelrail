@@ -4173,6 +4173,9 @@
     "removeTitle": "¿Quitar {{name}}?",
     "removeConsequence": "Las apps que usan este proveedor no arrancarán hasta que se vuelva a añadir."
   },
+  "secretBackend": {
+    "warningsTitle": "Advertencias de conexión"
+  },
   "iacStudio": {
     "tabFiles": "Archivos",
     "tabStudio": "Studio",

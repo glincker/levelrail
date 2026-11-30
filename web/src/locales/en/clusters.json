@@ -40,7 +40,9 @@
     "localDisabledHint": "Turn on the runtime setting k8s.local_clusters_enabled in Settings, Security and runtime.",
     "localDisabledLink": "Open Security and runtime",
     "modeEks": "Amazon EKS",
-    "modeGke": "Google GKE"
+    "modeGke": "Google GKE",
+    "modeAks": "Azure AKS",
+    "modeAgent": "Behind a firewall"
   },
   "auth": {
     "token": "Token",
@@ -244,7 +246,6 @@
     "intro": "Pick the option that matches where your cluster runs.",
     "back": "Back to choices",
     "recommended": "Recommended",
-    "comingSoon": "Coming soon",
     "available": "Available",
     "turnOnInSettings": "Turn on in settings",
     "needs": "You need",
@@ -275,7 +276,11 @@
     "firewalled": {
       "title": "Behind a firewall or on a home network",
       "description": "An agent inside the cluster dials out to Levelrail, so no inbound port is needed.",
-      "needs": "The in-cluster agent is not available yet."
+      "needs": "The runtime setting k8s.cluster_agent_enabled, a cluster agent image, and kubectl access to the cluster.",
+      "imageNote": "Experimental. The cluster agent image is not published yet, so a root user must build one and set k8s.cluster_agent_image.",
+      "onHint": "Agent clusters are on. Create an install manifest and apply it with kubectl.",
+      "offHint": "turn on the runtime setting k8s.cluster_agent_enabled to use an agent.",
+      "useAgent": "Use the agent form"
     },
     "cloud": {
       "title": "Amazon EKS, Google GKE, Azure AKS",
@@ -291,10 +296,14 @@
       "useEks": "Use Amazon EKS form",
       "gkeOnHint": "GKE support is on. Connect it with a service account key, the cluster API server URL and its CA.",
       "gkeOffHint": "Turn on the runtime setting k8s.gke_enabled to use GKE.",
-      "useGke": "Use Google GKE form"
+      "useGke": "Use Google GKE form",
+      "aksOnHint": "AKS support is on. Connect it with a service principal, the cluster API server URL and its CA.",
+      "aksOffHint": "Turn on the runtime setting k8s.aks_enabled to use AKS.",
+      "useAks": "Use Azure AKS form"
     },
     "useForm": "Continue",
-    "localOffNote": "Local clusters are currently off in settings."
+    "localOffNote": "Local clusters are currently off in settings.",
+    "experimental": "Experimental"
   },
   "eks": {
     "title": "Connect an Amazon EKS cluster",
@@ -350,5 +359,98 @@
     "iamSummary": "What permissions do I need?",
     "iamRole": "Give a dedicated service account the role roles/container.clusterViewer on the project, and nothing broader. Avoid cluster admin roles.",
     "iamBind": "Bind that service account email as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
+  },
+  "aks": {
+    "title": "Connect an Azure AKS cluster",
+    "experimental": "Experimental, untested against a real cluster.",
+    "server": "API server URL",
+    "serverHint": "The cluster FQDN from az aks show. It must end in .azmk8s.io, .azmk8s.us or .chinacloudapi.cn.",
+    "serverHostWarning": "This host does not end in .azmk8s.io, .azmk8s.us or .chinacloudapi.cn. Levelrail refuses it unless the runtime setting k8s.aks_any_server_host is on.",
+    "ca": "CA certificate",
+    "caHint": "PEM, decoded from certificate-authority-data in the cluster kubeconfig. Paste it or choose a file.",
+    "caFile": "Choose a file",
+    "caFileLabel": "CA certificate file",
+    "tenantId": "Tenant ID",
+    "tenantIdInvalid": "Use a tenant GUID or a verified domain name.",
+    "clientId": "Client ID",
+    "clientIdInvalid": "Use the application (client) ID GUID of the service principal.",
+    "clientSecret": "Client secret",
+    "secretHint": "The client secret is sent once, stored sealed and never shown again. Only public cloud tenants can sign in for now.",
+    "submit": "Connect Azure AKS",
+    "disabled": "Azure AKS is turned off.",
+    "disabledHint": "Turn on the runtime setting k8s.aks_enabled in Settings, Security and runtime.",
+    "disabledLink": "Open Security and runtime",
+    "hostRefused": "Levelrail refused this server host. It must end in .azmk8s.io, .azmk8s.us or .chinacloudapi.cn, or the runtime setting k8s.aks_any_server_host must be on.",
+    "iamSummary": "What permissions do I need?",
+    "iamEntra": "Microsoft Entra ID integration must be enabled on the cluster (AKS-managed Entra ID). Local accounts and legacy integration do not accept these tokens.",
+    "iamPrincipal": "Create a dedicated service principal and keep its client secret out of version control. Rotate it before it expires.",
+    "iamRole": "Grant it the Azure role Azure Kubernetes Service RBAC Cluster User on the cluster, which only lets it sign in. Avoid the RBAC Admin and Cluster Admin roles.",
+    "iamBind": "Bind the service principal object ID as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
+  },
+  "workloads": {
+    "title": "Other workloads in this cluster",
+    "description": "Deployments this cluster runs that were not deployed from here. Read-only.",
+    "namespace": "Namespace",
+    "allNamespaces": "All namespaces",
+    "colNamespace": "Namespace",
+    "colName": "Name",
+    "colImage": "Image",
+    "colReady": "Ready",
+    "ready": "{{ready}}/{{desired}}",
+    "extraContainers": "+{{n}}",
+    "empty": "No other workloads found.",
+    "error": "Could not list workloads: {{message}}",
+    "loadMore": "Load more",
+    "loading": "Loading"
+  },
+  "agent": {
+    "title": "Connect a cluster behind a firewall",
+    "experimentalBadge": "Experimental",
+    "experimental": "Experimental, untested against a real cluster.",
+    "imageNotPublished": "The cluster agent image is not published yet. A root user must set the runtime setting k8s.cluster_agent_image to a digest pinned image before an install manifest can be made.",
+    "off": "Agent clusters are turned off. Turn on the runtime setting k8s.cluster_agent_enabled first.",
+    "settingsLink": "Open Security and runtime",
+    "namespaces": "Namespaces",
+    "namespacesPlaceholder": "apps, staging",
+    "namespacesHint": "Comma or space separated. Leave empty to use the server default namespace.",
+    "namespacesInvalid": "Use lowercase letters, digits and dashes, like apps.",
+    "controlPlaneAddr": "Control plane address",
+    "controlPlaneAddrPlaceholder": "host:port",
+    "controlPlaneAddrHint": "The host:port the agent dials out to. Leave empty to use the server advertise address.",
+    "controlPlaneAddrInvalid": "Use host:port, for example levelrail.example.com:7443.",
+    "clusterRead": "Also allow read-only lists of nodes, namespaces and ingresses",
+    "writes": "Let the agent create and change workloads",
+    "writesHint": "Without this the agent can only observe.",
+    "submit": "Create install manifest",
+    "disabled": "Connecting a cluster behind a firewall is turned off.",
+    "disabledHint": "A root user can turn on the runtime setting k8s.cluster_agent_enabled in Settings, Security and runtime.",
+    "imageUnset": "No cluster agent image is configured, so no install manifest can be made.",
+    "imageUnsetHint": "A root user can set the runtime setting k8s.cluster_agent_image to a digest pinned image in Settings, Security and runtime.",
+    "offline": "The agent for this cluster is not connected.",
+    "offlineHint": "Check that the agent pod is running in the cluster and can reach the control plane address.",
+    "manifest": {
+      "title": "Install manifest for {{name}}",
+      "label": "Install manifest",
+      "once": "This manifest is shown only once. It holds a single use join token and Levelrail does not keep it. Copy or download it now.",
+      "download": "Download .yaml",
+      "apply": "Apply it with your own kubectl before the token expires:",
+      "expires": "The join token expires {{relative}} ({{absolute}}).",
+      "remove": "To remove access later, run kubectl delete -f on the same file, then disconnect the cluster.",
+      "close": "Done, discard the manifest"
+    },
+    "status": {
+      "title": "Cluster agent",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "version": "Agent version",
+      "lastSeen": "Last seen {{when}}",
+      "neverSeen": "Not seen yet",
+      "relay": {
+        "pending": "Waiting for the agent to enroll. Apply the install manifest in the cluster.",
+        "agent_offline": "The agent for this cluster is not connected.",
+        "agent_unsupported": "This agent cannot open a relay tunnel. Update the agent image.",
+        "other": "Relay error: {{class}}"
+      }
+    }
   }
 }

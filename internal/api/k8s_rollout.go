@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -115,8 +114,11 @@ func (rt *Router) handleUndoK8sRollout(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusLocked, "deploys are frozen ("+reason+"); undo is refused until the window ends")
 		return
 	}
-	var req k8sRolloutUndoRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, k8sRolloutUndoMaxBodyBytes)).Decode(&req); err != nil || req.Revision < 1 {
+	req, okBody := decodeJSON[k8sRolloutUndoRequest](w, r, k8sRolloutUndoMaxBodyBytes, decodeMessage("a positive "+k8sRolloutUndoRevisionLabel+" is required"))
+	if !okBody {
+		return
+	}
+	if req.Revision < 1 {
 		writeError(w, http.StatusBadRequest, "a positive "+k8sRolloutUndoRevisionLabel+" is required")
 		return
 	}

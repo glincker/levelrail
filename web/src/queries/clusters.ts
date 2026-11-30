@@ -1,6 +1,8 @@
 // Fetchers and hooks for the Kubernetes cluster endpoints (internal/api/routes_k8s.go).
 import {
+  infiniteQueryOptions,
   queryOptions,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -8,6 +10,8 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type {
   AddPullSecretInput,
+  AgentConnectInput,
+  AgentConnectResult,
   PullSecret,
   Cluster,
   ClusterHealth,
@@ -15,6 +19,7 @@ import type {
   ClusterNamespace,
   ClusterNode,
   ClusterTestResult,
+  ClusterWorkloadPage,
   ConnectClusterInput,
   DeployK8sInput,
   DeployK8sResult,
@@ -31,6 +36,8 @@ export const clusterKeys = {
   nodes: (name: string) => [...clusterKeys.all, 'nodes', name] as const,
   namespaces: (name: string) =>
     [...clusterKeys.all, 'namespaces', name] as const,
+  workloads: (name: string, namespace: string) =>
+    [...clusterKeys.all, 'workloads', name, namespace] as const,
   deployments: (name: string) =>
     [...clusterKeys.all, 'deployments', name] as const,
   logs: (name: string, app: string, pod: string, tail: number) =>
@@ -114,6 +121,22 @@ export function isGkeDisabled(error: unknown): boolean {
   return error instanceof ApiError && error.code === 'k8s_gke_disabled'
 }
 
+export function isAksDisabled(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_aks_disabled'
+}
+
+export function isAgentDisabled(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_agent_disabled'
+}
+
+export function isAgentImageUnset(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_agent_image_unset'
+}
+
+export function isAgentOffline(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_agent_offline'
+}
+
 export function useClusterNodes(name: string, enabled: boolean) {
   return useQuery({
     queryKey: clusterKeys.nodes(name),
@@ -146,6 +169,32 @@ export function useClusterNamespaces(name: string, enabled: boolean) {
   })
 }
 
+// Pages through Deployments Levelrail did not create; the server caps the page size.
+export function clusterWorkloadsQueryOptions(name: string, namespace: string) {
+  return infiniteQueryOptions({
+    queryKey: clusterKeys.workloads(name, namespace),
+    initialPageParam: '',
+    retry: false,
+    queryFn: ({ pageParam }) => {
+      const q = new URLSearchParams()
+      if (namespace !== '') q.set('namespace', namespace)
+      if (pageParam !== '') q.set('continue', pageParam)
+      const qs = q.toString()
+      return request<ClusterWorkloadPage>(
+        `${base(name)}/workloads${qs === '' ? '' : `?${qs}`}`,
+        undefined,
+        'list workloads',
+      )
+    },
+    getNextPageParam: (last) =>
+      last.truncated && last.continue !== '' ? last.continue : undefined,
+  })
+}
+
+export function useClusterWorkloads(name: string, namespace: string) {
+  return useInfiniteQuery(clusterWorkloadsQueryOptions(name, namespace))
+}
+
 export function useConnectCluster() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -159,6 +208,28 @@ export function useConnectCluster() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(input),
+        },
+        'connect cluster',
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: clusterKeys.list() }),
+  })
+}
+
+// The response holds a single use join token: gcTime 0, no query key, and callers reset on settle.
+export function useConnectAgentCluster() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    gcTime: 0,
+    mutationFn: (input: AgentConnectInput) =>
+      request<AgentConnectResult>(
+        root,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+          cache: 'no-store',
         },
         'connect cluster',
       ),

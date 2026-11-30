@@ -49,7 +49,7 @@ sudo sh install.sh
 levelrail-cli import https://github.com/your-org/your-app --deploy
 ```
 
-うまくいかない場合は `levelrail-cli doctor` を実行し、[インストール](../../docs/installing.md#troubleshooting)を参照してください。次に読むもの：[最初の 15 分](../../docs/first-15-minutes.md)。CLI だけを使う場合：`brew install glincker/tap/levelrail-cli` または `npx levelrail-cli --help`。
+うまくいかない場合は `levelrail-cli doctor` を実行し、[インストール](../../docs/installing.md#troubleshooting)を参照してください。次に読むもの：[最初の 15 分](../../docs/first-15-minutes.md)。CLI だけを使う場合：`brew install levelrail` または `npx levelrail-cli --help`。
 
 まず見てみたい場合は、[ライブデモを試す](https://demo.levelrail.com)をご利用ください。架空のデータを使った、ダッシュボードの読み取り専用のホスト型デモです（[動作の仕組み](../../docs/run-a-read-only-demo.md)）。
 
@@ -58,7 +58,7 @@ levelrail-cli import https://github.com/your-org/your-app --deploy
 | 利用面 | 開始方法 | ドキュメント |
 | --- | --- | --- |
 | Web ダッシュボード | インストーラーが表示するセットアップリンクを開く | [最初の 15 分](../../docs/first-15-minutes.md) |
-| CLI | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/default.svg" alt="Apple" title="Apple" width="20" height="20"> `brew install glincker/tap/levelrail-cli`、`npx levelrail-cli --help` または `npm install --global levelrail-cli` | [インストール](../../docs/installing.md) |
+| CLI | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/default.svg" alt="Apple" title="Apple" width="20" height="20"> `brew install levelrail`、`npx levelrail-cli --help` または `npm install --global levelrail-cli` | [インストール](../../docs/installing.md) |
 | HTTP API | Bearer トークン、`/api/v1` | [API リファレンス](../../docs/api-reference.md) |
 | Terraform と OpenTofu | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> `source = "glincker/levelrail"` | [Terraform プロバイダー](../../docs/terraform-provider.md) |
 | MCP とコーディングエージェント | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/default.svg" alt="MCP" title="MCP" width="20" height="20"> 259 ツール | [MCP](../../docs/mcp.md) |

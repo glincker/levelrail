@@ -125,6 +125,14 @@ Listing nodes and namespaces needs cluster-scope reads, which that Role does not
 levelrail-cli clusters rbac --namespace levelrail-managed --cluster-read
 ```
 
+Listing other workloads cluster wide needs `get` and `list` on `deployments` in the `apps` group, which `--cluster-read` does not grant. Add `--workloads` to print a separate read-only ClusterRole and ClusterRoleBinding (`levelrail-workloads-read`, bound to the same ServiceAccount) for exactly that. A filtered list (`clusters workloads NAME --namespace NS`) in the Role's own namespace works without it. The flags combine:
+
+```bash
+levelrail-cli clusters rbac --namespace levelrail-managed --cluster-read --workloads
+```
+
+This role is opt-in on purpose. A Deployment spec can contain env values, possibly secrets, so the credential can read every one of them in the cluster. Levelrail itself decodes only the name, namespace, replicas, images and ready counts.
+
 Create the service account token yourself and pass it with `--token-file`.
 
 ## Why was my cluster-admin credential refused?
@@ -172,6 +180,12 @@ levelrail-cli clusters disconnect prod
 `nodes` shows readiness, roles and kubelet version. `status` shows rollout state, conditions, pods and the ingress address. `logs` reads the first running pod of the app unless you pass `--pod`; the line count is capped by `k8s.log_tail_lines_max` (500 by default). Without `--yes`, `remove` only previews. With it, Levelrail deletes the app's Deployment, Service and Ingress and leaves the namespace. Only objects Levelrail created are touched. `rollout history` lists the ReplicaSet revisions the cluster still keeps (revision, image, created, ready replicas, current). `rollout undo` patches the Deployment template back to one of them, copying only the containers (image, command, args, env, ports, resources, probes), image pull secrets and our env marker. It refuses a revision the cluster has already pruned, is refused during an emergency lock or a freeze window, and needs the `replicasets` permission from `clusters rbac`. Without `--yes` it only previews. Every verb accepts `--json`.
 
 `clusters health` (and `clusters show`) print the API server version, the node count and how many nodes are ready. The same data is at `GET /api/v1/clusters/{name}/health` as `server_version`, `node_count`, `nodes_ready`, `ready_ratio` and `healthy`. It needs permission to list nodes, see `clusters rbac --cluster-read`.
+
+### Other workloads
+
+`clusters workloads NAME` lists the Deployments in the cluster that Levelrail did not deploy (no `app.kubernetes.io/managed-by=levelrail` label), read-only. Each row shows the namespace, name, first container image, and ready and desired replicas; env, command, args, labels and annotations are never decoded or returned. Every namespace is listed, `kube-system` included; pass `--namespace NS` to narrow it. Pages hold up to `k8s.workloads_page_size` (100 by default, at most 500) rows; when a page is truncated the CLI prints the `--continue` token for the next one. The API is `GET /api/v1/clusters/{name}/workloads?namespace=&limit=&continue=`, and the cluster page in the dashboard shows the same list in its "Other workloads in this cluster" card. There is no adopt or manage action.
+
+Listing every namespace needs the opt-in ClusterRole from `clusters rbac --workloads` (see [What permissions does Levelrail need on the cluster?](#what-permissions-does-levelrail-need-on-the-cluster)); without it the cluster refuses the read and the error names that flag. A Deployment spec can contain env values, possibly secrets, so that role lets the stored credential read them, while Levelrail itself decodes only name, namespace, replicas, images and ready counts. Through the agent relay (k8srelay) the cluster wide list stays refused: an agent cluster sees only its own namespaces.
 
 ## How do I deploy an app?
 
@@ -248,10 +262,24 @@ The feature itself is experimental. See [Feature status](/feature-status) for ho
 - `pass exactly one of --kubeconfig or --server` and `--server needs --token-file`: give one connection method.
 - `a cluster with this name already exists`: pick another name or disconnect first.
 - `cluster is unreachable or its credentials cannot be loaded`: run `clusters test NAME` and check the address and the token.
-- `the cluster refused the stored credential: it lacks the cluster-scope permission`: add the ClusterRole from `clusters rbac --cluster-read`.
+- `the cluster refused the stored credential: it lacks the cluster-scope permission`: add the ClusterRole the message names, from `clusters rbac --cluster-read` (nodes, namespaces) or `clusters rbac --workloads` (other workloads).
 - `the namespace already exists and is not managed by levelrail; add it to k8s.allowed_namespaces to use it`: add it to the setting.
 - `the namespace does not exist and the service account cannot create namespaces`: deploy into the namespace the role was made for (`clusters rbac --namespace NS`). A namespace you created by hand also needs `k8s.allowed_namespaces`, unless it is the default namespace or carries the levelrail label.
 - `the host is already used by an ingress that levelrail does not own`: choose another host.
 - `the host cannot be verified: levelrail needs permission to list ingresses across namespaces`: apply `clusters rbac --cluster-read`. To override, send `skip_host_check` while `k8s.allow_unverified_hosts` is on; the CLI has no flag for it.
 - `an object with this name already exists in the namespace and is not managed by levelrail`: rename the app or remove the object.
 - `another deploy of this app on this cluster is already running`: wait and retry.
+
+## Clusters behind a firewall
+
+Experimental, off by default, and not yet proven on a real cluster. A cluster whose API server accepts no inbound connection can be connected through a small agent that runs inside it and dials out to Levelrail. Levelrail stores no credential for such a cluster: the agent uses its own ServiceAccount, and the Roles you apply are the hard limit.
+
+Requirements: the runtime settings `k8s.clusters_enabled`, `k8s.cluster_agent_enabled`, and a digest pinned `k8s.cluster_agent_image` (empty by default; connecting is refused with a clear message until a root user sets it).
+
+```
+levelrail-cli clusters connect edge --agent --namespace apps [--cluster-read] [--writes]
+```
+
+This creates a pending cluster row and prints a manifest: a Namespace, ServiceAccount, Roles scoped to the namespaces you name, and a Deployment with one replica (Recreate strategy, non-root, read-only filesystem) plus a Secret holding a single-use join token. Levelrail applies nothing. Apply it with your own kubectl before the token expires (the usual node join token lifetime). The manifest holds the token, so it is printed once and not stored. Without `--writes` the agent can only observe.
+
+Once the agent enrolls, the cluster row records its node. That node never receives app placement, and Levelrail opens relay tunnels only to the node stored on the row. `clusters health NAME` reports `agent_connected`, `agent_version`, `agent_last_seen` and `relay_class` (ok, pending, agent_offline, agent_unsupported). Writes honor the emergency lock and deploy freezes. Remove access at any time with `kubectl delete -f` on the manifest, and `clusters disconnect NAME` to forget the row.

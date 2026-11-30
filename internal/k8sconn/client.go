@@ -31,6 +31,9 @@ type Config struct {
 	Resolver trafficpolicy.Resolver
 	Timeout  time.Duration
 	MaxBody  int64
+	// RelayDial, when set, reaches the API server through an outbound agent. The egress guard
+	// and the bearer token are skipped: the agent holds the only credential and enforces the policy.
+	RelayDial func(ctx context.Context) (net.Conn, error)
 }
 
 // Limits are the live runtime settings that bound one cluster call.
@@ -100,6 +103,9 @@ func ParseServer(raw string) (*url.URL, error) {
 // NewClient checks the server address once and pins every dial to it, so a
 // DNS answer that changes later cannot redirect traffic to a refused host.
 func NewClient(ctx context.Context, cfg Config) (*Client, error) {
+	if cfg.RelayDial != nil {
+		return newRelayClient(cfg), nil
+	}
 	u, err := ParseServer(cfg.Creds.Server)
 	if err != nil {
 		return nil, err
@@ -245,4 +251,31 @@ func classify(err error) error {
 		return err
 	}
 	return errors.New("k8sconn: api server unreachable")
+}
+
+// newRelayClient sends plain HTTP over one relay connection per request, so the agent audits
+// each call and a stale tunnel is never reused.
+func newRelayClient(cfg Config) *Client {
+	limit, timeout := cfg.MaxBody, cfg.Timeout
+	if limit <= 0 {
+		limit = defaultMaxBody
+	}
+	if timeout <= 0 {
+		timeout = defaultTimeout
+	}
+	dial := cfg.RelayDial
+	tr := &http.Transport{
+		Proxy:             nil,
+		DisableKeepAlives: true,
+		DialContext:       func(ctx context.Context, _, _ string) (net.Conn, error) { return dial(ctx) },
+	}
+	return &Client{
+		http: &http.Client{
+			Transport:     tr,
+			Timeout:       timeout,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
+		base:    "http://relay",
+		maxBody: limit,
+	}
 }

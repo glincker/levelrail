@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+
+	"github.com/glincker/levelrail/internal/keyfile"
 )
 
 const pendingKeySuffix = ".new"
@@ -16,28 +18,15 @@ func PendingMasterKeyPath(path string) string { return path + pendingKeySuffix }
 
 // StagePendingMasterKeyFile durably writes serialized next to path as path.new (0600, fsynced).
 func StagePendingMasterKeyFile(path, serialized string) error {
-	pending := PendingMasterKeyPath(path)
-	f, err := os.OpenFile(pending, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600) //nolint:gosec // operator-controlled key path
-	if err != nil {
+	if err := keyfile.Write(PendingMasterKeyPath(path), []byte(serialized)); err != nil {
 		return fmt.Errorf("secrets: stage master key file: %w", err)
-	}
-	if _, err := f.WriteString(serialized); err != nil {
-		_ = f.Close()
-		return fmt.Errorf("secrets: stage master key file: write: %w", err)
-	}
-	if err := f.Sync(); err != nil {
-		_ = f.Close()
-		return fmt.Errorf("secrets: stage master key file: sync: %w", err)
-	}
-	if err := f.Close(); err != nil {
-		return fmt.Errorf("secrets: stage master key file: close: %w", err)
 	}
 	return nil
 }
 
-// CommitPendingMasterKeyFile atomically renames path.new over path.
+// CommitPendingMasterKeyFile atomically renames path.new over path and syncs the directory.
 func CommitPendingMasterKeyFile(path string) error {
-	if err := os.Rename(PendingMasterKeyPath(path), path); err != nil {
+	if err := keyfile.Rename(PendingMasterKeyPath(path), path); err != nil {
 		return fmt.Errorf("secrets: commit master key file: %w", err)
 	}
 	return nil

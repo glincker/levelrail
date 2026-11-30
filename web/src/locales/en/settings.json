@@ -4173,6 +4173,9 @@
     "removeTitle": "Remove {{name}}?",
     "removeConsequence": "Apps referencing this provider will fail to start until it is re-added."
   },
+  "secretBackend": {
+    "warningsTitle": "Connection warnings"
+  },
   "iacStudio": {
     "tabFiles": "Files",
     "tabStudio": "Studio",

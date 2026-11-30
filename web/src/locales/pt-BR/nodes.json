@@ -1364,5 +1364,18 @@
       "offline": "offline",
       "cordoned": "cordoned"
     }
+  },
+  "platform": {
+    "title": "Plataforma",
+    "os": "Sistema operacional e arquitetura",
+    "runtime": "Runtime de contêineres",
+    "windowsLimits": {
+      "title": "Limites dos nodes Windows",
+      "linuxOnly": "Somente contêineres Linux, executados na VM do Docker Desktop.",
+      "noNetworkEnforcement": "Sem aplicação de regras de rede no host nem limites de cgroup para builds.",
+      "noVolumeBrowsing": "A navegação nos arquivos dos volumes não está disponível.",
+      "noMesh": "A mesh ainda não está disponível.",
+      "slowBindMounts": "Bind mounts são mais lentos do que no Linux."
+    }
   }
 }

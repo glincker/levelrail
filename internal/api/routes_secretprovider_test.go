@@ -179,3 +179,14 @@ func TestSecretProviderInfisicalClientSecretNeverLeaks(t *testing.T) {
 		t.Fatalf("log carries the client secret: %s", logs.String())
 	}
 }
+
+func TestSecretProviderResourcePlainHTTPWarning(t *testing.T) {
+	cfg := secretprovider.Config{Name: "inf", Type: secretprovider.TypeInfisical, BaseURL: "http://192.168.1.10:8080"}
+	if res := toSecretProviderResource(cfg, true); len(res.Warnings) != 1 {
+		t.Fatalf("plain http to a private address must surface a warning, got %v", res.Warnings)
+	}
+	cfg.BaseURL = "https://infisical.internal"
+	if res := toSecretProviderResource(cfg, true); len(res.Warnings) != 0 {
+		t.Fatalf("https needs no warning, got %v", res.Warnings)
+	}
+}

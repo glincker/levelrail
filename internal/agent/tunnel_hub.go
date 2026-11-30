@@ -172,6 +172,17 @@ func newTunnelHub(logger *slog.Logger) *tunnelHub {
 	return h
 }
 
+func (h *tunnelHub) hasPendingFor(nodeID string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, p := range h.pending {
+		if p.nodeID == nodeID {
+			return true
+		}
+	}
+	return false
+}
+
 func (h *tunnelHub) setLimits(l TunnelLimits) {
 	l = l.withDefaults()
 	h.limits.Store(&l)
@@ -547,12 +558,13 @@ func (h *tunnelHub) serveTunnel(ctx context.Context, nodeID string, stream grpc.
 
 // Tunnel implements the data RPC: it authenticates the peer, then binds the stream to its pending open.
 func (s *Server) Tunnel(stream grpc.BidiStreamingServer[agentpb.TunnelFrame, agentpb.TunnelFrame]) error {
-	if !experimental.Enabled(experimental.AgentIngressTunnel) {
-		return status.Error(codes.Unimplemented, ErrTunnelUnsupported.Error())
-	}
+	// A relay open is gated by its own setting, so its Tunnel RPC is served while one is pending.
 	node, _, err := s.authenticatePeer(stream.Context())
 	if err != nil {
 		return err
+	}
+	if !experimental.Enabled(experimental.AgentIngressTunnel) && !s.tunnels.hasPendingFor(node.ID) {
+		return status.Error(codes.Unimplemented, ErrTunnelUnsupported.Error())
 	}
 	return s.tunnels.serveTunnel(stream.Context(), node.ID, stream)
 }

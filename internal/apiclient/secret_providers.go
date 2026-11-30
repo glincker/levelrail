@@ -20,6 +20,7 @@ type SecretProviderResource struct {
 	ClientID    string     `json:"client_id,omitempty"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 	GraceUntil  *time.Time `json:"rotation_grace_until,omitempty"`
+	Warnings    []string   `json:"warnings,omitempty"`
 }
 
 // PutSecretProviderRequest creates or updates a provider; an empty Token keeps the stored one.
@@ -34,8 +35,9 @@ type PutSecretProviderRequest struct {
 
 // SecretProviderTestResult is the outcome of a live connection test.
 type SecretProviderTestResult struct {
-	OK     bool   `json:"ok"`
-	Reason string `json:"reason,omitempty"`
+	OK       bool     `json:"ok"`
+	Reason   string   `json:"reason,omitempty"`
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // ListSecretProviders calls GET /api/v1/settings/secret-providers.
