@@ -60,7 +60,17 @@ func runDatabasesQuery(prog string, args []string, stdout, stderr io.Writer, loo
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("query database %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() { printQueryResultHuman(stdout, result) })
+	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+		printQueryWarnings(stderr, result.Warnings)
+		printQueryResultHuman(stdout, result)
+	})
+}
+
+// printQueryWarnings keeps warnings off stdout so piped rows stay clean.
+func printQueryWarnings(stderr io.Writer, warnings []string) {
+	for _, w := range warnings {
+		_, _ = fmt.Fprintf(stderr, "warning: %s\n", w)
+	}
 }
 
 func resolveQuerySQL(sql, file string) (string, error) {

@@ -403,6 +403,7 @@
       "close": "Fermer",
       "rowCount": "{{count}} lignes",
       "resultCapped": "Résultat plafonné par la limite de lignes ou de taille du serveur.",
+      "warningsTitle": "Avertissements",
       "cellCapped": "Cette valeur a été coupée à la limite de taille de cellule du serveur.",
       "sortAscending": "Tri croissant",
       "sortDescending": "Tri décroissant",

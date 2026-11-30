@@ -395,6 +395,7 @@
       "close": "閉じる",
       "rowCount": "{{count}}行",
       "resultCapped": "サーバーの行数またはサイズの上限により、結果が制限されました。",
+      "warningsTitle": "警告",
       "cellCapped": "この値は、サーバーのセルサイズ上限で切り詰められました。",
       "sortAscending": "昇順で並べ替え",
       "sortDescending": "降順で並べ替え",
