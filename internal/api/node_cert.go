@@ -117,11 +117,14 @@ func (rt *Router) renewalStates(ctx context.Context) map[string]store.NodeTrustS
 
 // nodeAgentResource is what the node's agent reported about itself.
 type nodeAgentResource struct {
-	Version    string     `json:"version,omitempty"`
-	Commit     string     `json:"commit,omitempty"`
-	OS         string     `json:"os,omitempty"`
-	Arch       string     `json:"arch,omitempty"`
-	ReportedAt *time.Time `json:"reported_at,omitempty"`
+	Version string `json:"version,omitempty"`
+	Commit  string `json:"commit,omitempty"`
+	OS      string `json:"os,omitempty"`
+	Arch    string `json:"arch,omitempty"`
+	// RuntimeKind is the container engine (docker.RuntimeKind), set on a single
+	// node fetch for the control plane's own node; remote agents do not report it yet.
+	RuntimeKind string     `json:"runtime_kind,omitempty"`
+	ReportedAt  *time.Time `json:"reported_at,omitempty"`
 	// Outdated is true when the agent is older than MinVersion, or has
 	// never reported a version while a minimum is set.
 	Outdated bool `json:"outdated"`

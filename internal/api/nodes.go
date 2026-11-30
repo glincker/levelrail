@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/models"
 	"github.com/glincker/levelrail/internal/placement"
@@ -328,6 +329,11 @@ func (rt *Router) handleGetNode(w http.ResponseWriter, r *http.Request) {
 	res.GPU = rt.nodeGPUResources(r.Context())[n.ID]
 	res.Failure = rt.failureSummaries(r.Context())[n.ID]
 	res.Cert, res.Agent = rt.nodeCertAndAgent(*n, time.Now(), rt.renewalStates(r.Context()))
+	if res.IsLocal && res.Agent != nil {
+		if kind := rt.detectRuntimeInfo(r.Context()).Kind; kind != docker.RuntimeKindUnknown {
+			res.Agent.RuntimeKind = string(kind)
+		}
+	}
 	if rt.telemetry != nil {
 		th := rt.nodeAlertThresholds
 		status := alerting.CheckNodeAlertStatus(r.Context(), *n, rt.apps, rt.telemetry,

@@ -14,6 +14,7 @@ import { ConditionsPanel } from '../../components/ConditionsPanel'
 import { NodeDetailHeader } from '../../components/nodes/NodeDetailHeader'
 import { NodeStatusCard } from '../../components/nodes/NodeStatusCard'
 import { NodeAgentCard } from '../../components/NodeAgentCard'
+import { NodePlatformCard } from '../../components/nodes/NodePlatformCard'
 import { NodeNeverConnectedAlert } from '../../components/NodeNeverConnected'
 import { NodeAlertStatusCard } from '../../components/NodeAlertStatusCard'
 import { NodeCapacityCard } from '../../components/nodes/NodeCapacityCard'
@@ -220,6 +221,7 @@ function NodeDetailPage() {
       </Card>
 
       <NodeNeverConnectedAlert node={node} />
+      <NodePlatformCard node={node} />
       <NodeAlertStatusCard nodeId={id} />
 
       <Suspense fallback={<Skeleton className="h-24 w-full" />}>
