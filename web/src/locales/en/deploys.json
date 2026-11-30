@@ -932,5 +932,51 @@
     "retry": "Reload",
     "cliSummary": "Use the CLI",
     "cliHelp": "Run this on a machine logged in to this server:"
+  },
+  "diff": {
+    "title": "What changed",
+    "jump": "Jump to a group",
+    "image": "Image",
+    "config": "Config",
+    "env": "Environment",
+    "unchanged": "No changes.",
+    "none": "(none)",
+    "hidden": "value not shown",
+    "status": {
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    },
+    "kind": {
+      "secret": "Secret value",
+      "database": "Database-resolved value",
+      "vault": "Vault-resolved value"
+    },
+    "fields": {
+      "image": "Image",
+      "image_digest": "Image digest",
+      "commit_sha": "Commit",
+      "source": "Trigger source",
+      "port": "Port",
+      "host_port": "Host port",
+      "bind_address": "Network interface",
+      "domains": "Domains",
+      "resources_memory_bytes": "Memory limit",
+      "resources_nano_cpus": "CPU limit",
+      "resources_swap_memory_bytes": "Swap limit",
+      "resources_cpuset_cpus": "CPU set",
+      "strategy": "Deploy strategy",
+      "replicas": "Replicas",
+      "volumes": "Volumes",
+      "labels": "Labels",
+      "health_readiness_path": "Readiness path",
+      "health_readiness_interval": "Readiness interval",
+      "health_readiness_timeout": "Readiness timeout",
+      "health_readiness_failures": "Readiness failure threshold",
+      "health_liveness_path": "Liveness path",
+      "health_liveness_interval": "Liveness interval",
+      "health_liveness_timeout": "Liveness timeout",
+      "health_liveness_failures": "Liveness failure threshold"
+    }
   }
 }

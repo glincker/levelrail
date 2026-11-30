@@ -933,5 +933,51 @@
     "retry": "Recargar",
     "cliSummary": "Usar la CLI",
     "cliHelp": "Ejecuta esto en una máquina con sesión iniciada en este servidor:"
+  },
+  "diff": {
+    "title": "Qué cambió",
+    "jump": "Ir a un grupo",
+    "image": "Imagen",
+    "config": "Configuración",
+    "env": "Entorno",
+    "unchanged": "Sin cambios.",
+    "none": "(ninguno)",
+    "hidden": "valor no mostrado",
+    "status": {
+      "added": "Añadido",
+      "removed": "Eliminado",
+      "changed": "Cambiado"
+    },
+    "kind": {
+      "secret": "Valor secreto",
+      "database": "Valor resuelto desde la base de datos",
+      "vault": "Valor resuelto desde Vault"
+    },
+    "fields": {
+      "image": "Imagen",
+      "image_digest": "Digest de la imagen",
+      "commit_sha": "Commit",
+      "source": "Origen del despliegue",
+      "port": "Puerto",
+      "host_port": "Puerto del host",
+      "bind_address": "Interfaz de red",
+      "domains": "Dominios",
+      "resources_memory_bytes": "Límite de memoria",
+      "resources_nano_cpus": "Límite de CPU",
+      "resources_swap_memory_bytes": "Límite de swap",
+      "resources_cpuset_cpus": "Conjunto de CPU",
+      "strategy": "Estrategia de despliegue",
+      "replicas": "Réplicas",
+      "volumes": "Volúmenes",
+      "labels": "Etiquetas",
+      "health_readiness_path": "Ruta de readiness",
+      "health_readiness_interval": "Intervalo de readiness",
+      "health_readiness_timeout": "Timeout de readiness",
+      "health_readiness_failures": "Umbral de fallos de readiness",
+      "health_liveness_path": "Ruta de liveness",
+      "health_liveness_interval": "Intervalo de liveness",
+      "health_liveness_timeout": "Timeout de liveness",
+      "health_liveness_failures": "Umbral de fallos de liveness"
+    }
   }
 }

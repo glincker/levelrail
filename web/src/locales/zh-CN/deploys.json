@@ -922,5 +922,51 @@
     "retry": "重新加载",
     "cliSummary": "使用 CLI",
     "cliHelp": "在已登录此服务器的机器上运行："
+  },
+  "diff": {
+    "title": "变更内容",
+    "jump": "跳转到分组",
+    "image": "镜像",
+    "config": "配置",
+    "env": "环境变量",
+    "unchanged": "无变化。",
+    "none": "(无)",
+    "hidden": "不显示值",
+    "status": {
+      "added": "新增",
+      "removed": "移除",
+      "changed": "修改"
+    },
+    "kind": {
+      "secret": "密钥值",
+      "database": "由数据库解析的值",
+      "vault": "由 Vault 解析的值"
+    },
+    "fields": {
+      "image": "镜像",
+      "image_digest": "镜像摘要",
+      "commit_sha": "提交",
+      "source": "触发来源",
+      "port": "端口",
+      "host_port": "主机端口",
+      "bind_address": "网络接口",
+      "domains": "域名",
+      "resources_memory_bytes": "内存限制",
+      "resources_nano_cpus": "CPU 限制",
+      "resources_swap_memory_bytes": "交换空间限制",
+      "resources_cpuset_cpus": "CPU 集",
+      "strategy": "部署策略",
+      "replicas": "副本数",
+      "volumes": "卷",
+      "labels": "标签",
+      "health_readiness_path": "就绪检查路径",
+      "health_readiness_interval": "就绪检查间隔",
+      "health_readiness_timeout": "就绪检查超时",
+      "health_readiness_failures": "就绪检查失败阈值",
+      "health_liveness_path": "存活检查路径",
+      "health_liveness_interval": "存活检查间隔",
+      "health_liveness_timeout": "存活检查超时",
+      "health_liveness_failures": "存活检查失败阈值"
+    }
   }
 }

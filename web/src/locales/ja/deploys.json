@@ -922,5 +922,51 @@
     "retry": "再読み込み",
     "cliSummary": "CLI を使う",
     "cliHelp": "このサーバーにログインしているマシンで実行します:"
+  },
+  "diff": {
+    "title": "変更内容",
+    "jump": "グループへ移動",
+    "image": "イメージ",
+    "config": "設定",
+    "env": "環境変数",
+    "unchanged": "変更なし。",
+    "none": "(なし)",
+    "hidden": "値は表示されません",
+    "status": {
+      "added": "追加",
+      "removed": "削除",
+      "changed": "変更"
+    },
+    "kind": {
+      "secret": "シークレット値",
+      "database": "データベースで解決される値",
+      "vault": "Vault で解決される値"
+    },
+    "fields": {
+      "image": "イメージ",
+      "image_digest": "イメージダイジェスト",
+      "commit_sha": "コミット",
+      "source": "トリガー元",
+      "port": "ポート",
+      "host_port": "ホストポート",
+      "bind_address": "ネットワークインターフェース",
+      "domains": "ドメイン",
+      "resources_memory_bytes": "メモリ上限",
+      "resources_nano_cpus": "CPU 上限",
+      "resources_swap_memory_bytes": "スワップ上限",
+      "resources_cpuset_cpus": "CPU セット",
+      "strategy": "デプロイ戦略",
+      "replicas": "レプリカ数",
+      "volumes": "ボリューム",
+      "labels": "ラベル",
+      "health_readiness_path": "Readiness パス",
+      "health_readiness_interval": "Readiness 間隔",
+      "health_readiness_timeout": "Readiness タイムアウト",
+      "health_readiness_failures": "Readiness 失敗しきい値",
+      "health_liveness_path": "Liveness パス",
+      "health_liveness_interval": "Liveness 間隔",
+      "health_liveness_timeout": "Liveness タイムアウト",
+      "health_liveness_failures": "Liveness 失敗しきい値"
+    }
   }
 }
