@@ -233,6 +233,7 @@ func (rt *Router) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 			writeError(w, http.StatusUnauthorized, "authentication required")
 			return
 		}
+		setServerVersionHeader(w)
 		next(w, r)
 	}
 }
@@ -348,6 +349,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 					writeError(w, http.StatusForbidden, "this session link lacks the required ability (needs "+required+")")
 					return
 				}
+				setServerVersionHeader(w)
 				markTimingCaller(r, pinned.pinnedAbilities)
 				next(w, r)
 			}
@@ -386,6 +388,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 					writeError(w, http.StatusForbidden, "your account lacks the required ability (needs "+required+")")
 					return
 				}
+				setServerVersionHeader(w)
 				markTimingCaller(r, user.Abilities)
 				next(w, r)
 			}
@@ -476,6 +479,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 		}
 
 		r = r.WithContext(withTokenIdentity(withAgentName(r.Context(), rec.AgentName), rec))
+		setServerVersionHeader(w)
 		markTimingCaller(r, rec.Abilities)
 		rt.callAudited(w, r, required, "token", rec.ID, rec.Name, next)
 	}
