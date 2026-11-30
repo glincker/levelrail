@@ -37,15 +37,25 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		undo, _ = rt.apps.GetDesiredService(r.Context(), name)
 	}
 	delCtx := r.Context()
+	removeDNS := r.URL.Query().Get("remove_dns") == "true"
+	if removeDNS {
+		delCtx = context.WithValue(delCtx, removeDNSKey{}, true)
+	}
 	var willNotRestore []string
 	if st := rt.recentlyDeleted(); undo != nil && st != nil && rt.recentlyDeletedWindow(delCtx) > 0 {
 		willNotRestore = rt.undoLostCategories(delCtx, *undo)
-		if len(willNotRestore) > 0 {
-			labels := make(map[string]string, len(undo.Labels)+1)
+		if len(willNotRestore) > 0 || removeDNS {
+			labels := make(map[string]string, len(undo.Labels)+2)
 			for k, v := range undo.Labels {
 				labels[k] = v
 			}
-			labels[undoNeedsLabel] = strings.Join(willNotRestore, ".")
+			if len(willNotRestore) > 0 {
+				labels[undoNeedsLabel] = strings.Join(willNotRestore, ".")
+			}
+			// The sweep only removes records when the delete opted in; restore drops the marker.
+			if removeDNS {
+				labels[undoRemoveDNSLabel] = "true"
+			}
 			undo.Labels = labels
 		}
 		if entry, ok := rt.deletedEntry(r, store.RecentlyDeletedApp, name, undo, ""); ok {
@@ -85,6 +95,9 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 }
 
 type softDeleteKey struct{}
+
+// removeDNSKey marks a delete whose caller opted in to removing the platform's DNS records.
+type removeDNSKey struct{}
 
 // withSoftDelete carries the undo reservation write into deleteAppGuarded.
 func withSoftDelete(ctx context.Context, reserve func(context.Context) error) context.Context {
@@ -210,6 +223,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		if err := ds.SetAppDNSProvider(ctx, name, store.DNSProviderChoice{}); err != nil {
 			rt.logger.Warn("api: delete app: clear dns provider override failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
+	}
+	// Opt-in only: a hard delete releases the names for good, a soft delete keeps records for undo.
+	if optIn, _ := ctx.Value(removeDNSKey{}).(bool); optIn && soft == nil {
+		rt.removeDeletedAppDNS(ctx, name, existing.Domains)
 	}
 	// Nudge before the slow teardown so the ingress route drops right away.
 	rt.nudgeReconciler()
@@ -476,4 +493,15 @@ func (rt *Router) deleteAppIfOrphaned(ctx context.Context, appID string) bool {
 // one would share that secret namespace.
 func reservedSecretNamespace(name string) bool {
 	return spec.IsReservedName(name)
+}
+
+// removeDeletedAppDNS deletes only the tracked records the platform created for
+// domains; a provider failure is logged and never fails the delete.
+func (rt *Router) removeDeletedAppDNS(ctx context.Context, name string, domains []string) {
+	ctx = context.WithoutCancel(ctx)
+	for _, d := range domains {
+		if _, err := rt.removeManagedDNSChecked(ctx, nil, name, d); err != nil {
+			rt.logger.Warn("api: delete app: remove dns records failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("domain", d))
+		}
+	}
 }
