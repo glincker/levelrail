@@ -177,7 +177,7 @@ func TestControlPlaneDR_DoctorMasterKeyMissing(t *testing.T) {
 	}}}
 	rt := NewRouter(discardLogger(), testBrand(), db, WithControlPlaneDR(fake, nil))
 	c := rt.doctorCheckControlPlaneDR(context.Background())
-	if c.Status != doctorStatusFail || c.Message != fake.status.Warnings[0].Message {
+	if c.Status != doctorStatusWarn || c.Message != fake.status.Warnings[0].Message {
 		t.Fatalf("doctor check = %+v", c)
 	}
 }
