@@ -67,6 +67,8 @@ export const NAMESPACES = [
   'iam',
   'signIn',
   'security',
+  'emergencyLock',
+  'tokenNetworks',
   'advisories',
   'traffic',
   'dns',

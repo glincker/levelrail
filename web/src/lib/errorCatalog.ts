@@ -24,6 +24,8 @@ export const ERROR_KINDS = [
   'portConflict',
   'emailNotConfigured',
   'badToken',
+  'emergencyLocked',
+  'tokenIpNotAllowed',
 ] as const
 
 export type ErrorKind = (typeof ERROR_KINDS)[number]
@@ -63,6 +65,8 @@ export const CODE_KIND: Record<string, ErrorKind> = {
   email_not_configured: 'emailNotConfigured',
   bad_credentials: 'badToken',
   token_expired: 'badToken',
+  emergency_locked: 'emergencyLocked',
+  token_ip_not_allowed: 'tokenIpNotAllowed',
 }
 
 // Build and runtime failures arrive as free text, so match the common ones.
@@ -92,6 +96,7 @@ export const STATUS_KIND: Record<number, ErrorKind> = {
   409: 'conflict',
   413: 'tooLarge',
   422: 'validation',
+  423: 'emergencyLocked',
   429: 'rateLimited',
   500: 'serverError',
   502: 'unreachable',

@@ -1,0 +1,52 @@
+{
+  "banner": {
+    "title": "紧急锁定已开启。部署已冻结。",
+    "action": "查看并解锁"
+  },
+  "lockedBy": "{{who}} 于 {{at}} 锁定。",
+  "reason": "原因：{{reason}}",
+  "unknownActor": "管理员",
+  "card": {
+    "title": "紧急锁定",
+    "description": "一次性冻结部署并结束所有其他会话和用户 token，例如凭据泄露之后。回滚和健康重启仍可正常运行。",
+    "stateOff": "未锁定。",
+    "lock": "锁定此实例",
+    "unlock": "解除锁定",
+    "docs": "紧急访问指南",
+    "loadError": "无法读取锁定状态。",
+    "resultOk": "已锁定。结束了 {{sessions}} 个其他会话和 {{tokens}} 个 token，保留了 {{kept}} 个内部 token。",
+    "resultPartial": "已锁定，但并未全部结束：{{sessionFailures}} 个会话和 {{tokenFailures}} 个 token 未能撤销。部署已冻结。请手动撤销其余部分并检查审计日志。",
+    "unlockedNote": "已解除锁定。被锁定结束的会话和 token 仍保持撤销状态。锁定期间被拒绝的推送不会重放，请重新推送。锁定前已排队的部署现在开始运行。"
+  },
+  "dialog": {
+    "reasonLabel": "原因",
+    "reasonHint": "记录在审计日志中。最多 {{max}} 个字符。",
+    "reasonPlaceholder": "已报告部署 token 泄露",
+    "lock": {
+      "title": "锁定此实例？",
+      "description": "怀疑凭据泄露或有人入侵时使用。立即生效。",
+      "confirm": "立即锁定",
+      "pending": "正在锁定...",
+      "stepUp": "请确认是你本人操作，以锁定此实例。",
+      "effects": {
+        "deploys": "部署将被冻结：在解锁之前，新的部署、镜像更新、stack 和 IaC 应用以及推送 webhook 都会被拒绝。",
+        "keeps": "回滚和健康重启仍可正常运行。",
+        "sessions": "所有其他会话将登出。",
+        "tokens": "所有用户 token 和 CI token 都会结束。控制面自身的短期 token 会保留。",
+        "actor": "当前会话保持登录。"
+      }
+    },
+    "unlock": {
+      "title": "解除紧急锁定？",
+      "description": "确认后部署将恢复正常。",
+      "confirm": "立即解锁",
+      "pending": "正在解锁...",
+      "stepUp": "请确认是你本人操作，以解除锁定。",
+      "effects": {
+        "deploys": "部署恢复正常。锁定前已排队的部署现在开始运行。",
+        "revoked": "被锁定结束的会话和 token 仍保持撤销状态。",
+        "pushes": "锁定期间被拒绝的推送不会重放。请重新推送。"
+      }
+    }
+  }
+}

@@ -1295,6 +1295,16 @@
         "title": "Token rejected",
         "message": "The token or credentials were refused or have expired.",
         "action": "Create a fresh token with the right access and try again."
+      },
+      "emergencyLocked": {
+        "title": "Deploys are locked",
+        "message": "An emergency lock is freezing deploys on this instance.",
+        "action": "A root user can lift it in Security, Policy. Rollbacks and health restarts still work."
+      },
+      "tokenIpNotAllowed": {
+        "title": "Address not allowed",
+        "message": "This token is limited to certain networks and the request came from another address.",
+        "action": "Use the token from an allowed network, or have its owner edit the allowed networks under Settings, Tokens."
       }
     }
   },
