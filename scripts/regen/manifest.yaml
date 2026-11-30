@@ -284,6 +284,7 @@ entries:
       - "internal/importplan/**"
       - "internal/ingress/**"
       - "internal/k8simport/**"
+      - "internal/k8srelay/**"
       - "internal/loadbalancer/lbexport/**"
       - "internal/mailtemplates/**"
       - "internal/scaffold/**"
