@@ -257,5 +257,14 @@
         "attention": "需要关注"
       }
     }
+  },
+  "checklist": {
+    "title": "下一步",
+    "progress": "已完成 {{done}} / {{total}}",
+    "state": {
+      "done": "已完成",
+      "todo": "待办",
+      "skipped": "已跳过"
+    }
   }
 }

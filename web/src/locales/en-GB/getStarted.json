@@ -3,5 +3,14 @@
     "template": {
       "description": "Pick a ready-made service from the catalogue."
     }
+  },
+  "checklist": {
+    "title": "Next steps",
+    "progress": "{{done}} of {{total}} done",
+    "state": {
+      "done": "Done",
+      "todo": "To do",
+      "skipped": "Skipped"
+    }
   }
 }
