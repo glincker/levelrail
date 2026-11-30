@@ -48,6 +48,7 @@ var apiCodeText = map[string]struct{ why, fix string }{
 	"k8s_eks_disabled":                     {"Connecting an Amazon EKS cluster is turned off.", "A root user can turn on the setting k8s.eks_enabled."},
 	"k8s_local_clusters_disabled":          {"Connecting a local or private address cluster is turned off.", "A root user can turn on the setting k8s.local_clusters_enabled."},
 	"k8s_revision_gone":                    {"That rollout revision no longer exists in the cluster.", "Run {prog} clusters rollout history NAME APP and pick a revision still listed."},
+	"domain_taken":                         {"That domain is already used by another app or team, or was released recently and is held for its previous owner.", "Pick another domain, or ask a root user to review the claim or the hold."},
 	"emergency_locked":                     {"An administrator engaged the emergency lock, so deploys are frozen.", "Ask a root user to run {prog} security lock-status and unlock when the incident is over."},
 	"token_ip_not_allowed":                 {"This token only works from certain networks and the request came from another address.", "Run the command from an allowed network, or ask the token owner to change its networks."},
 }
