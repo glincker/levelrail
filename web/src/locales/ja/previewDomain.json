@@ -71,5 +71,16 @@
     "turnOffTitle": "プレビュードメインをオフにしますか?",
     "turnOffBody": "Levelrailは自分で作成したワイルドカードレコードだけを削除します。実行中のプレビューは閉じるまで現在の名前を保ちます。",
     "turnOffConfirm": "オフにする"
+  },
+  "connect": {
+    "button": "{{provider}} で接続",
+    "checking": "DNS プロバイダーを確認しています",
+    "redirecting": "{{provider}} を開いています",
+    "waiting": "DNS の更新を待っています",
+    "done": "DNS が接続されました",
+    "providerError": "プロバイダーからの応答: {{message}}",
+    "privacy": "任意です。ボタンを押すと、このドメインとサーバーの IP が levelrail.com に送信され、リクエストに署名されます。トークンは共有されません。",
+    "conflictTitle": "既存のレコードが置き換えられます",
+    "replace": "置き換えて続行"
   }
 }

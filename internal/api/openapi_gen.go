@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2471 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2474 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2298,6 +2298,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/domains/batch", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainsBatch", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/dns-provider", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainDNSProvider", Description: "Not under /mail/, so the mail flag does not gate it: the Domains page uses it too."},
 	{Method: "GET", Path: "/api/v1/domains/dns-status", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainDNSStatus", Description: ""},
+	{Method: "GET", Path: "/api/v1/domains/dns/connect/return", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainConnectReturn", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/export", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainsExport", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/move", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleMoveDomain", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/park", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleParkDomain", Description: ""},
@@ -2325,6 +2326,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/domains/{domain}/diagnose/stream", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainDiagnoseStream", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/dns-check", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainDNSCheck", Description: "Same doctor addressed by domain alone, as one JSON report or a stream of checks; the owning app is looked up and visibility enforced. DNS preflight addressed by domain alone: resolves through the safe resolver and compares with this server's addresses."},
 	{Method: "POST", Path: "/api/v1/domains/{domain}/dns-check", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainDNSCheck", Description: ""},
+	{Method: "POST", Path: "/api/v1/domains/{domain}/dns/connect/start", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainConnectStart", Description: ""},
+	{Method: "GET", Path: "/api/v1/domains/{domain}/dns/connect/status", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainConnectStatus", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/verify", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainCutoverVerify", Description: "Read-only verifier for a domain that already moved: DNS, proxy, redirect, certificate, HSTS, response, www/apex."},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/watch", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainWatchSnapshot", Description: ""},
 	{Method: "GET", Path: "/api/v1/registry-credentials", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleListRegistryCredentials", Description: "Registry credentials (registry_credentials.go): same ability tiers as backup targets just above, same reasoning (POST/PUT/DELETE handle live pull credentials)."},

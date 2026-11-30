@@ -71,5 +71,16 @@
     "turnOffTitle": "Vorschau-Domain ausschalten?",
     "turnOffBody": "Levelrail entfernt nur den Wildcard-Eintrag, den es selbst angelegt hat. Laufende Vorschauen behalten ihren Namen, bis sie geschlossen werden.",
     "turnOffConfirm": "Ausschalten"
+  },
+  "connect": {
+    "button": "Mit {{provider}} verbinden",
+    "checking": "DNS-Anbieter wird geprüft",
+    "redirecting": "{{provider}} wird geöffnet",
+    "waiting": "Warten auf DNS-Aktualisierung",
+    "done": "DNS ist verbunden",
+    "providerError": "Der Anbieter meldete: {{message}}",
+    "privacy": "Optional. Beim Klicken werden diese Domain und die IP Ihres Servers an levelrail.com gesendet, das die Anfrage signiert. Es wird kein Token weitergegeben.",
+    "conflictTitle": "Dadurch werden vorhandene Einträge ersetzt",
+    "replace": "Ersetzen und fortfahren"
   }
 }

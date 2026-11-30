@@ -1480,6 +1480,9 @@ Endpoints for:
 | GET | /api/v1/backup-targets/field-descriptors | AbilityRead | handleGetBackupTargetFields |
 | GET | /api/v1/domains/{domain}/dns-check | AbilityRead | handleDomainDNSCheck |
 | POST | /api/v1/domains/{domain}/dns-check | AbilityRead | handleDomainDNSCheck |
+| POST | /api/v1/domains/{domain}/dns/connect/start | AbilityRoot | handleDomainConnectStart |
+| GET | /api/v1/domains/dns/connect/return | AbilityRoot | handleDomainConnectReturn |
+| GET | /api/v1/domains/{domain}/dns/connect/status | AbilityRoot | handleDomainConnectStatus |
 
 ## Built-in Container Registry
 

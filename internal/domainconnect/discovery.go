@@ -133,7 +133,11 @@ func checkSyncURL(raw, providerHost string) error {
 	if _, err := netip.ParseAddr(u.Hostname()); err == nil {
 		return ErrBadSettings
 	}
-	if registrable(u.Host) != registrable(providerHost) {
+	ph := providerHost
+	if pu, perr := url.Parse("https://" + providerHost); perr == nil && pu.Hostname() != "" {
+		ph = pu.Hostname()
+	}
+	if registrable(u.Hostname()) != registrable(ph) {
 		return fmt.Errorf("%w: sync url is on another domain", ErrBadSettings)
 	}
 	return nil

@@ -71,5 +71,16 @@
     "turnOffTitle": "¿Desactivar el dominio de vistas previas?",
     "turnOffBody": "Levelrail elimina solo el registro wildcard que creó. Las vistas previas en curso conservan su nombre hasta que se cierren.",
     "turnOffConfirm": "Desactivar"
+  },
+  "connect": {
+    "button": "Conectar con {{provider}}",
+    "checking": "Comprobando tu proveedor de DNS",
+    "redirecting": "Abriendo {{provider}}",
+    "waiting": "Esperando la actualización de DNS",
+    "done": "DNS conectado",
+    "providerError": "El proveedor informó: {{message}}",
+    "privacy": "Opcional. Al pulsar el botón se envían este dominio y la IP de tu servidor a levelrail.com, que firma la solicitud. No se comparte ningún token.",
+    "conflictTitle": "Esto reemplazará registros existentes",
+    "replace": "Reemplazar y continuar"
   }
 }

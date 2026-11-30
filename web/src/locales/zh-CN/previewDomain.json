@@ -71,5 +71,16 @@
     "turnOffTitle": "关闭预览域名?",
     "turnOffBody": "Levelrail 只会删除它自己创建的通配符记录。正在运行的预览在关闭前保留当前名称。",
     "turnOffConfirm": "关闭"
+  },
+  "connect": {
+    "button": "通过 {{provider}} 连接",
+    "checking": "正在检查您的 DNS 提供商",
+    "redirecting": "正在打开 {{provider}}",
+    "waiting": "正在等待 DNS 更新",
+    "done": "DNS 已连接",
+    "providerError": "提供商返回: {{message}}",
+    "privacy": "可选。点击按钮会把此域名和服务器 IP 发送到 levelrail.com 进行请求签名。不会共享任何令牌。",
+    "conflictTitle": "这将替换现有记录",
+    "replace": "替换并继续"
   }
 }

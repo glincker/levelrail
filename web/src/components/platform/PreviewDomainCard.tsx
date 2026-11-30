@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useIsRoot } from '@/hooks/useIsRoot'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { ZoneHint } from '../AppsBaseDomainCard'
 import { useDomainAutomation } from '../../queries/goLive'
 import {
@@ -20,6 +21,7 @@ import {
   usePreviewDomainStatus,
   type PreviewSetupOutcome,
 } from '../../queries/previewDomain'
+import { DomainConnectButton } from './DomainConnectButton'
 import { ConnectProvider, PreviewCheckList } from './PreviewCheckList'
 import { PreviewDomainOn } from './PreviewDomainOn'
 
@@ -81,6 +83,7 @@ function PreviewDomainSetup({ canEdit }: { canEdit: boolean }) {
   const check = useCheckPreviewDomain()
   const setup = usePreviewDomainSetup()
   const clean = domain.trim().toLowerCase()
+  const deferred = useDebouncedValue(clean, 600)
   const checked = check.data?.domain === clean ? check.data : undefined
   const ready = checked?.ok === true
   const plan = setup.data
@@ -139,6 +142,9 @@ function PreviewDomainSetup({ canEdit }: { canEdit: boolean }) {
         <p className="text-sm text-tone-danger" role="alert">
           {check.error.message}
         </p>
+      ) : null}
+      {clean.includes('.') ? (
+        <DomainConnectButton domain={deferred} kind="preview" />
       ) : null}
       {checked ? <PreviewCheckList check={checked} /> : <NoCredentialHint />}
       {plan ? (

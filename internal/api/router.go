@@ -385,6 +385,7 @@ type Router struct {
 	standaloneSafety        StandaloneSafety               // see WithStandaloneSafety
 	publishedPortsMu        sync.Mutex                     // serializes published port admission through the save
 	pdState                 previewDomainState             // preview domain locks and cached provider answers
+	dcState                 domainConnectState             // Domain Connect discovery, flow rate limits and last results (ADR 091)
 	standaloneResolver      standalone.Resolver            // nil uses net.DefaultResolver; tests stub it
 	interfaceAddrs          func() ([]net.Addr, error)     // nil uses net.InterfaceAddrs; tests stub it
 	dashboardListenAddr     string                         // APP_HTTP_ADDR, so the reverse proxy guide can build an upstream

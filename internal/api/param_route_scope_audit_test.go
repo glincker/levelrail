@@ -97,6 +97,8 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/addons/{id}/rollback":                                                     "{id} is an instance add-on, root ability required",
 	"GET /api/v1/addons/lang/{locale}/{ns}":                                                 "{locale} and {ns} name an instance language pack file, not a tenant resource",
 	"DELETE /api/v1/addons/{id}":                                                            "{id} is an instance add-on, root ability required",
+	"POST /api/v1/domains/{domain}/dns/connect/start":                                       "{domain} is only a DNS name, instance wide, root ability required",
+	"GET /api/v1/domains/{domain}/dns/connect/status":                                       "{domain} is only a DNS name, instance wide, root ability required",
 	"DELETE /api/v1/templates/sources/{name}":                                               "{name} is an instance template source, root ability required",
 	"GET /api/v1/templates/sources/{name}/templates":                                        "{name} is an instance template source, root ability required",
 	"GET /api/v1/templates/sources/{name}/templates/{id}":                                   "{name} is an instance template source, root ability required",

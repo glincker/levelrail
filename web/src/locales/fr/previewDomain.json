@@ -71,5 +71,16 @@
     "turnOffTitle": "Désactiver le domaine de prévisualisation ?",
     "turnOffBody": "Levelrail ne supprime que l'enregistrement wildcard qu'il a créé. Les prévisualisations en cours gardent leur nom jusqu'à leur fermeture.",
     "turnOffConfirm": "Désactiver"
+  },
+  "connect": {
+    "button": "Se connecter avec {{provider}}",
+    "checking": "Vérification de votre fournisseur DNS",
+    "redirecting": "Ouverture de {{provider}}",
+    "waiting": "En attente de la mise à jour DNS",
+    "done": "Le DNS est connecté",
+    "providerError": "Le fournisseur a signalé : {{message}}",
+    "privacy": "Facultatif. Le bouton envoie ce domaine et l'IP de votre serveur à levelrail.com, qui signe la demande. Aucun jeton n'est partagé.",
+    "conflictTitle": "Cela remplacera des enregistrements existants",
+    "replace": "Remplacer et continuer"
   }
 }

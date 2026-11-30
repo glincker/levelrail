@@ -71,5 +71,16 @@
     "turnOffTitle": "Turn off the preview domain?",
     "turnOffBody": "Levelrail removes only the wildcard record it created. Running previews keep their current name until they close.",
     "turnOffConfirm": "Turn off"
+  },
+  "connect": {
+    "button": "Connect with {{provider}}",
+    "checking": "Checking your DNS provider",
+    "redirecting": "Opening {{provider}}",
+    "waiting": "Waiting for DNS to update",
+    "done": "DNS is connected",
+    "providerError": "The provider reported: {{message}}",
+    "privacy": "Optional. Pressing the button sends this domain and your server IP to levelrail.com, which signs the request. No token is shared.",
+    "conflictTitle": "This will replace existing records",
+    "replace": "Replace and continue"
   }
 }

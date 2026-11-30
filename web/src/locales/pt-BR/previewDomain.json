@@ -71,5 +71,16 @@
     "turnOffTitle": "Desativar o domínio de pré-visualizações?",
     "turnOffBody": "O Levelrail remove apenas o registro wildcard que ele criou. As pré-visualizações em andamento mantêm o nome até serem fechadas.",
     "turnOffConfirm": "Desativar"
+  },
+  "connect": {
+    "button": "Conectar com {{provider}}",
+    "checking": "Verificando seu provedor de DNS",
+    "redirecting": "Abrindo {{provider}}",
+    "waiting": "Aguardando a atualização do DNS",
+    "done": "DNS conectado",
+    "providerError": "O provedor informou: {{message}}",
+    "privacy": "Opcional. Ao clicar, este domínio e o IP do seu servidor são enviados a levelrail.com, que assina a solicitação. Nenhum token é compartilhado.",
+    "conflictTitle": "Isto substituirá registros existentes",
+    "replace": "Substituir e continuar"
   }
 }
