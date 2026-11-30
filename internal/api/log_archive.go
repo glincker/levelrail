@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -106,9 +107,21 @@ func (rt *Router) handleListLogArchivePolicies(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: list log archive policies failed", err)
 		return
 	}
+	scope, err := rt.newArchiveScope(r)
+	if err != nil {
+		rt.internalError(w, "api: log archive scope", err)
+		return
+	}
 	out := make([]logArchivePolicyResource, 0, len(policies))
 	for _, p := range policies {
-		out = append(out, toLogArchivePolicyResource(p))
+		ok, err := scope.allows(p.AppName)
+		if err != nil {
+			rt.internalError(w, "api: log archive scope", err)
+			return
+		}
+		if ok {
+			out = append(out, toLogArchivePolicyResource(p))
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -261,9 +274,21 @@ func (rt *Router) handleListLogArchiveRuns(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: list log archive runs failed", err)
 		return
 	}
+	scope, err := rt.newArchiveScope(r)
+	if err != nil {
+		rt.internalError(w, "api: log archive scope", err)
+		return
+	}
 	out := make([]logArchiveRunResource, 0, len(runs))
 	for _, run := range runs {
-		out = append(out, toLogArchiveRunResource(run))
+		ok, err := scope.allows(run.AppName)
+		if err != nil {
+			rt.internalError(w, "api: log archive scope", err)
+			return
+		}
+		if ok {
+			out = append(out, toLogArchiveRunResource(run))
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -298,7 +323,12 @@ func (rt *Router) handleListLogArchiveObjects(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusBadGateway, msg)
 		return
 	}
-	writeJSON(w, http.StatusOK, logArchiveObjectsResponse{Objects: page.Objects, Next: page.Next})
+	objects, err := rt.readableArchiveObjects(r, d.ArchiveRoot, page.Objects)
+	if err != nil {
+		rt.internalError(w, "api: log archive scope", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, logArchiveObjectsResponse{Objects: objects, Next: page.Next})
 }
 
 // handleDownloadLogArchiveObject handles GET /api/v1/log-archive/objects/download?target_id=&key=.
@@ -311,6 +341,19 @@ func (rt *Router) handleDownloadLogArchiveObject(w http.ResponseWriter, r *http.
 	key := q.Get("key")
 	if !objectstore.IsArchiveKey(d.ArchiveRoot, key) {
 		writeError(w, http.StatusBadRequest, "key is not a log archive object")
+		return
+	}
+	scope, err := rt.newArchiveScope(r)
+	if err != nil {
+		rt.internalError(w, "api: log archive scope", err)
+		return
+	}
+	app, _ := objectstore.AppOfKey(d.ArchiveRoot, key)
+	if allowed, err := scope.allows(app); err != nil {
+		rt.internalError(w, "api: log archive scope", err)
+		return
+	} else if !allowed {
+		writeError(w, http.StatusNotFound, "log archive object not found")
 		return
 	}
 	c, ok := rt.archiveClient(w, r, d, q.Get("target_id"))
@@ -350,4 +393,64 @@ func (rt *Router) archiveClient(w http.ResponseWriter, r *http.Request, d *Stora
 		return nil, false
 	}
 	return c, true
+}
+
+// archiveScope answers, per app, whether the caller may read its archived
+// logs with the same check as the live log routes, cached for one request.
+type archiveScope struct {
+	rt     *Router
+	ctx    context.Context
+	caller *refCaller
+	teams  *teamScope
+	seen   map[string]bool
+}
+
+func (rt *Router) newArchiveScope(r *http.Request) (*archiveScope, error) {
+	c, err := rt.newRefCaller(r)
+	if err != nil {
+		return nil, err
+	}
+	teams, err := rt.principalTeamScope(r.Context(), c.principalType, c.principalID)
+	if err != nil {
+		return nil, err
+	}
+	return &archiveScope{rt: rt, ctx: r.Context(), caller: c, teams: teams, seen: map[string]bool{}}, nil
+}
+
+// allows treats an object of no app like a resource without an owner: only
+// instance members and root may read it.
+func (s *archiveScope) allows(app string) (bool, error) {
+	if ok, hit := s.seen[app]; hit {
+		return ok, nil
+	}
+	var ok bool
+	if app == "" {
+		ok = s.teams == nil || s.teams.roleFor(nil) != ""
+	} else {
+		var err error
+		if ok, err = s.rt.refAllowed(s.ctx, s.caller, AbilityRead, appRef(app)); err != nil {
+			return false, err
+		}
+	}
+	s.seen[app] = ok
+	return ok, nil
+}
+
+func (rt *Router) readableArchiveObjects(r *http.Request, root string, objects []objectstore.Object) ([]objectstore.Object, error) {
+	scope, err := rt.newArchiveScope(r)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]objectstore.Object, 0, len(objects))
+	for _, o := range objects {
+		app, _ := objectstore.AppOfKey(root, o.Key)
+		ok, err := scope.allows(app)
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			out = append(out, o)
+		}
+	}
+	return out, nil
 }

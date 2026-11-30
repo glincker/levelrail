@@ -94,7 +94,7 @@ func (a *Archiver) prune(ctx context.Context, cl *Client, p store.LogArchivePoli
 			return err
 		}
 		for _, o := range page.Objects {
-			if app, ok := appOfKey(a.Opts.Prefix, o.Key); ok && skip[app] {
+			if app, ok := AppOfKey(a.Opts.Prefix, o.Key); ok && skip[app] {
 				continue
 			}
 			if o.LastModified.Before(cutoff) && deleted < maxPrunePerRun {
