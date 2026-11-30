@@ -2,12 +2,108 @@ package main
 
 import (
 	"bufio"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/clistyle"
 )
+
+const firstRunDoneFile = "first-run-done"
+
+// setupLogin is a seam so tests drive the flow without a server.
+var setupLogin = runAuthLogin
+
+func setupFlowUsage(prog string) string {
+	return fmt.Sprintf(`Usage:
+  %[1]s setup [--api-url URL] [--profile NAME] [--device] [--code CODE]
+
+Asks for the server URL, signs in, pins the server and prints three next steps.
+With --api-url, or without a terminal, it never prompts.
+`, prog)
+}
+
+// runSetupFlow is the guided first run. It talks only to the server URL the user gave:
+// no update check, no telemetry, no release feed.
+func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader, interactive, tty bool) int {
+	fs := flag.NewFlagSet(prog+" setup", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	apiURL := fs.String("api-url", "", "control plane base URL")
+	profileFlag := fs.String("profile", "", "named credentials profile")
+	device := fs.Bool("device", false, "sign in with the device code flow")
+	code := fs.String("code", "", "pairing code from the dashboard")
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, setupFlowUsage(prog)) }
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitUsage
+	}
+	profile := resolveProfile(*profileFlag, lookupEnv)
+	target := strings.TrimSpace(*apiURL)
+	if target == "" {
+		if !interactive {
+			_, _ = fmt.Fprintf(stderr, "%s setup: pass --api-url when there is no terminal\n", prog)
+			return exitUsage
+		}
+		def := resolveAPIURL("", lookupEnv, prog, profile)
+		_, _ = fmt.Fprintf(stderr, "Server URL [%s]: ", def)
+		line, _ := bufio.NewReader(stdin).ReadString('\n')
+		target = strings.TrimSpace(line)
+		if target == "" {
+			target = def
+		}
+	}
+	loginArgs := firstRunLoginArgs(target, profile)
+	if *device && !containsString(loginArgs, "--device") {
+		loginArgs = append(loginArgs, "--device")
+	}
+	if *code != "" {
+		loginArgs = append(loginArgs, "--code", *code)
+	}
+	if rc := setupLogin(prog, loginArgs, stdout, stderr, lookupEnv, stdin); rc != exitOK {
+		return rc
+	}
+	if creds, err := readCredentialsFile(prog, profile); err == nil && creds.InstanceID != "" {
+		_, _ = fmt.Fprintf(stdout, "Pinned server %s (fingerprint %s)\n", target, creds.Fingerprint)
+	}
+	printFirstRunLogo(prog, stdout, lookupEnv, tty)
+	_, _ = fmt.Fprintf(stdout, "Next steps:\n  %[1]s doctor   check this machine and the server\n  %[1]s up       deploy the app in this folder\n  %[1]s ls       list your apps\n", prog)
+	return exitOK
+}
+
+// printFirstRunLogo shows the medium logo once per machine, only at a terminal.
+func printFirstRunLogo(prog string, out io.Writer, lookupEnv func(string) (string, bool), tty bool) {
+	dir, err := configDir(prog)
+	marker := ""
+	if err == nil {
+		marker = filepath.Join(dir, firstRunDoneFile)
+	}
+	_, statErr := os.Stat(marker)
+	size, ok := clistyle.ShowLogo(clistyle.LogoState{
+		Context: clistyle.CtxFirstRun, CI: ciMode, IsTTY: tty,
+		NoBanner:     envSet(lookupEnv, "LEVELRAIL_NO_BANNER"),
+		FirstRunDone: marker != "" && statErr == nil,
+	})
+	if !ok {
+		return
+	}
+	mode := clistyle.DetectModeTTY(clistyle.Lookup(lookupEnv), tty, clistyle.Options{CI: ciMode})
+	_ = clistyle.RenderLogo(out, size, mode, false, true)
+	if marker != "" && os.MkdirAll(dir, 0o700) == nil {
+		_ = os.WriteFile(marker, []byte("1\n"), 0o600)
+	}
+}
+
+func envSet(lookupEnv func(string) (string, bool), key string) bool {
+	v, ok := lookupEnv(key)
+	return ok && v != "" && v != "0"
+}
 
 // notSignedInFix is the 401 message for a request sent with no token, naming the exact fix.
 func notSignedInFix(_, profile, _ string) string {

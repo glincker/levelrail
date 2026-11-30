@@ -38,6 +38,8 @@ func run(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(st
 			why, next := splitHintLines(hint)
 			st := errorStyler(stderr, errorsAsJSON)
 			_, _ = fmt.Fprint(stderr, errorHeadLine(st, "unknown flag --"+bad)+errorTailLines(st, why, next))
+		} else if v := valueHint(prog, args, hw.text(), lookupEnv, time.Now()); v != "" {
+			_, _ = fmt.Fprint(stderr, v)
 		}
 	}
 	return code
@@ -105,6 +107,13 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "help":
 		if len(args) > 1 && (args[1] == "advanced" || args[1] == "all") {
 			_, _ = fmt.Fprint(stdout, rootUsage(prog))
+		} else if len(args) > 1 && isKnownVerb(args[1]) {
+			// Verbs may print their help to stderr, so both land on stdout for help <verb>.
+			code := runDispatch(prog, append([]string{args[1], "--help"}, args[2:]...), stdout, stdout, lookupEnv)
+			if code == exitUsage {
+				code = exitOK
+			}
+			return code
 		} else if len(args) > 1 {
 			return runCommandSearch(prog, args[1:], stdout)
 		} else {
