@@ -48,13 +48,13 @@ const (
 
 const usageText = `levelrail-agent: Levelrail node agent
 
-Usage: levelrail-agent [--help | --version | reenroll | doctor | self-update [--check|--apply [--force-target <tag>] [--allow-package-managed]]]
+Usage: levelrail-agent [--help | --version | reenroll | doctor | service install|uninstall|start|stop | self-update [--check|--apply [--force-target <tag>] [--allow-package-managed]]]
 
 Environment:
   APP_CONTROL_PLANE_ADDR       host:port of the control plane agent listener (required)
   APP_JOIN_TOKEN               one-time join token, only for the first enrolment
   APP_CA_FINGERPRINT           control plane CA fingerprint to pin
-  APP_AGENT_IDENTITY_FILE      where the enrolled identity is stored
+  APP_AGENT_IDENTITY_FILE      where the enrolled identity is stored (Windows default: %ProgramData%\Levelrail\agent)
   APP_LOG_LEVEL                debug, info (default), warn or error
   APP_AGENT_SERVICE_NAME       service to restart after an update (default levelrail-agent)
 
@@ -88,8 +88,14 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "self-update" {
 		os.Exit(runSelfUpdate(os.Args[2:], os.Stdout, os.Stderr, os.LookupEnv))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "service" {
+		os.Exit(runServiceCommand(os.Args[2:], os.Stdout, os.Stderr))
+	}
 	if handleInfoArgs(os.Args[1:], os.Stdout) {
 		return
+	}
+	if inService, code := runAsServiceIfNeeded(run); inService {
+		os.Exit(code)
 	}
 	raw := os.Getenv(envLogLevel)
 	level, levelOK := parseLogLevel(raw)
@@ -99,19 +105,23 @@ func main() {
 	if !levelOK {
 		logger.Warn("unknown log level, using info", slog.String("variable", envLogLevel), slog.String("value", raw))
 	}
-	if err := run(logger); err != nil {
+	if err := run(context.Background(), logger); err != nil {
 		logger.Error("exited with error", slog.String("error", err.Error()))
 		os.Exit(1)
 	}
 }
 
-func run(logger *slog.Logger) error {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+func run(parent context.Context, logger *slog.Logger) error {
+	ctx, stop := signal.NotifyContext(parent, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	addr := os.Getenv("APP_CONTROL_PLANE_ADDR")
 	if addr == "" {
 		return fmt.Errorf("APP_CONTROL_PLANE_ADDR must be set (host:port of the control plane's agent gRPC listener)")
+	}
+
+	if err := prepareStateDir(); err != nil {
+		return fmt.Errorf("state folder: %w", err)
 	}
 
 	if len(os.Args) > 1 && os.Args[1] == "reenroll" {
@@ -507,7 +517,7 @@ func bootAgentDockerGuard(ctx context.Context, logger *slog.Logger) (dockerguard
 func identityFilePath() string {
 	p := os.Getenv("APP_AGENT_IDENTITY_FILE")
 	if p == "" {
-		p = defaultIdentityFile
+		p = defaultIdentityPath()
 	}
 	return p
 }
