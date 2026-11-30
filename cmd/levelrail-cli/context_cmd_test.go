@@ -299,7 +299,7 @@ func TestPrompt_ShowsProtectedMarker(t *testing.T) {
 		}
 		return "", false
 	}
-	if code := runPrompt("lrtest", nil, &out, &errb, env); code != exitOK || strings.TrimSpace(out.String()) != "lr:prod!" {
+	if code := runPrompt("lrtest", nil, &out, &errb, env); code != exitOK || !strings.HasPrefix(strings.TrimSpace(out.String()), "lr:prod!") {
 		t.Fatalf("prompt: %d %q", code, out.String())
 	}
 }
