@@ -727,6 +727,10 @@ Usage:
 
 Auth and target:
   --no-color              disable ANSI color (also NO_COLOR and CI mode)
+  --no-input, --non-interactive
+                          never prompt: a command that needs input fails and names the
+                          flag to pass (also LEVELRAIL_NON_INTERACTIVE=1, CI=1,
+                          LEVELRAIL_CI=1, or stdin or stdout not a terminal)
   --insecure-http         allow sending the token over plain http to a non-loopback host
                           (default: refused; APP_INSECURE_HTTP=1 does the same)
   --debug                 trace every outgoing request's method, URL, and

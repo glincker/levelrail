@@ -53,6 +53,8 @@ func TestCIDetectionAndColor(t *testing.T) {
 		{"CI true", map[string]string{"CI": "true"}, true, true},
 		{"CI false", map[string]string{"CI": "false"}, false, false},
 		{"LEVELRAIL_CI", map[string]string{"LEVELRAIL_CI": "1"}, true, true},
+		{"LEVELRAIL_NON_INTERACTIVE", map[string]string{"LEVELRAIL_NON_INTERACTIVE": "true"}, true, true},
+		{"LEVELRAIL_NON_INTERACTIVE off", map[string]string{"LEVELRAIL_NON_INTERACTIVE": "0"}, false, false},
 		{"NO_COLOR only", map[string]string{"NO_COLOR": "1"}, false, true},
 		{"empty NO_COLOR ignored", map[string]string{"NO_COLOR": ""}, false, false},
 	}

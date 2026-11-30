@@ -35,7 +35,7 @@ func startUpdateHint(prog string, args []string, stderr io.Writer, lookupEnv fun
 	if len(args) == 0 || hintSkipVerbs[args[0]] || wantsJSONOutput(args) {
 		return noop
 	}
-	if forceCI || ciEnv(lookupEnv) {
+	if forceCI || ciEnv(lookupEnv) || hasNonInteractiveFlag(args) {
 		return noop
 	}
 	if v, ok := lookupEnv(envNoUpdateCheck); ok && truthy(v) {
