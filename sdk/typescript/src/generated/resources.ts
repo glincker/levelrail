@@ -1539,6 +1539,8 @@ export function createResources(op: Bind) {
       revokeToken: op("handleRevokeToken"),
       /** Rotate Token POST /api/v1/auth/tokens/{id}/rotate */
       rotateToken: op("handleRotateToken"),
+      /** Set Token Networks Requires `session`. PUT /api/v1/auth/tokens/{id}/networks */
+      setTokenNetworks: op("handleSetTokenNetworks"),
       /** Read-only list of idle tokens, same audience as the token list. Requires `session`. GET /api/v1/tokens/unused */
       unusedTokens: op("handleUnusedTokens"),
     },

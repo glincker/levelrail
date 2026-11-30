@@ -176,6 +176,8 @@ type createTokenRequest struct {
 	TeamID        string      `json:"team_id,omitempty"`
 	ProjectID     string      `json:"project_id,omitempty"`
 	TeamRole      string      `json:"team_role,omitempty"`
+	// AllowedNetworks limits the token to these CIDRs or addresses.
+	AllowedNetworks []string `json:"allowed_networks,omitempty"`
 }
 
 // createTokenResponse mirrors internal/api's createTokenResponse: Token

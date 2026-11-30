@@ -2217,6 +2217,7 @@ var Operations = map[string]Operation{
 	"handleSetSplitWeights":                    {Method: "PUT", Path: "/api/v1/apps/{name}/split", HasBody: true, Stream: false},
 	"handleSetStorageDefault":                  {Method: "PUT", Path: "/api/v1/storage/defaults/{class}", HasBody: true, Stream: false},
 	"handleSetTeamMemberRole":                  {Method: "PUT", Path: "/api/v1/teams/{id}/members/{user}", HasBody: true, Stream: false},
+	"handleSetTokenNetworks":                   {Method: "PUT", Path: "/api/v1/auth/tokens/{id}/networks", HasBody: true, Stream: false},
 	"handleSetUserRole":                        {Method: "PUT", Path: "/api/v1/users/{id}/role", HasBody: true, Stream: false},
 	"handleSetVitals":                          {Method: "PUT", Path: "/api/v1/apps/{name}/vitals", HasBody: true, Stream: false},
 	"handleSetVolumeBackupPolicy":              {Method: "PUT", Path: "/api/v1/apps/{name}/volumes/{volume}/backup-policy", HasBody: true, Stream: false},

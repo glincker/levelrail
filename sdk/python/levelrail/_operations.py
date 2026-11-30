@@ -2225,6 +2225,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleSetSplitWeights": Operation("PUT", "/api/v1/apps/{name}/split", True, False),
     "handleSetStorageDefault": Operation("PUT", "/api/v1/storage/defaults/{class}", True, False),
     "handleSetTeamMemberRole": Operation("PUT", "/api/v1/teams/{id}/members/{user}", True, False),
+    "handleSetTokenNetworks": Operation("PUT", "/api/v1/auth/tokens/{id}/networks", True, False),
     "handleSetUserRole": Operation("PUT", "/api/v1/users/{id}/role", True, False),
     "handleSetVitals": Operation("PUT", "/api/v1/apps/{name}/vitals", True, False),
     "handleSetVolumeBackupPolicy": Operation("PUT", "/api/v1/apps/{name}/volumes/{volume}/backup-policy", True, False),

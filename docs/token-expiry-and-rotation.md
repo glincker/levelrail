@@ -41,6 +41,12 @@ Every rotation attempt, including a refused one, is written to the audit log wit
 
 The API call is `POST /api/v1/auth/tokens/{id}/rotate`. It answers 201 with the new token (including `token`, shown once), `replaces`, and `previous_valid_until`. While the grace runs, the token list shows `revokes_at` on the old token. Each successful rotation emits a `tokens.rotated` event.
 
+## Limit a token to networks
+
+A token can carry its own list of allowed networks, so a leaked CI token is useless outside the runner range. Pass `--allowed-networks 203.0.113.0/24,2001:db8::/32` to `levelrail-cli tokens create`, or send `allowed_networks` to `POST /api/v1/auth/tokens`. Entries are IPv4 or IPv6 addresses or CIDRs, up to 100. An empty list keeps today's behavior: any address.
+
+Change or clear the list later with `PUT /api/v1/auth/tokens/{id}/networks` (a signed-in session, never a token). A request from outside the list is refused with `403` and code `token_ip_not_allowed`. The client address is the connection's own address; `X-Forwarded-For` counts only when the connection comes from a trusted proxy, the same rule the [session policy](/session-policy) uses. A rotated token keeps the list. This limit stacks with the instance-wide allowed networks: both must pass.
+
 ## Settings
 
 | Setting | Default | Meaning |

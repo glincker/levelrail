@@ -784,6 +784,7 @@ export const operations = {
   handleCreateToken: ["POST","/api/v1/auth/tokens",1,0],
   handleCleanupTokens: ["POST","/api/v1/auth/tokens/cleanup",1,0],
   handleRevokeToken: ["DELETE","/api/v1/auth/tokens/{id}",0,0],
+  handleSetTokenNetworks: ["PUT","/api/v1/auth/tokens/{id}/networks",1,0],
   handleRotateToken: ["POST","/api/v1/auth/tokens/{id}/rotate",1,0],
   handleListTrustedDevices: ["GET","/api/v1/auth/trusted-devices",0,0],
   handleRevokeTrustedDevice: ["DELETE","/api/v1/auth/trusted-devices/{id}",0,0],

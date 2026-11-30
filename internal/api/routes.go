@@ -130,6 +130,7 @@ func (rt *Router) Handler() http.Handler {
 	h = rt.accountEventMiddleware(h)
 	h = experimentalGateMiddleware(h)
 	h = rt.accessPolicyMiddleware(h)
+	h = rt.tokenNetworkMiddleware(h)
 	h = conditionalGetMiddleware(rt.conditionalGetEnabled, rt.conditionalGetMaxBytes, h)
 	h = rt.serverTimingMiddleware(h)
 	h = compressMiddleware(h)

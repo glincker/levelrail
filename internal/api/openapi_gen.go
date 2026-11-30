@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2477 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2478 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -651,6 +651,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/auth/tokens", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCreateToken", Description: "API tokens: create/revoke are session-only, deliberately never bearer-token authenticated (list also takes a root token). A token cannot mint or revoke another token on its own behalf; only an interactive human session can manage the token set, the same boundary that stops a leaked scoped token from escalating itself by minting a broader one."},
 	{Method: "POST", Path: "/api/v1/auth/tokens/cleanup", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCleanupTokens", Description: "Removing revoked tokens is irreversible bookkeeping on the token set, so AbilityRoot."},
 	{Method: "DELETE", Path: "/api/v1/auth/tokens/{id}", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeToken", Description: ""},
+	{Method: "PUT", Path: "/api/v1/auth/tokens/{id}/networks", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSetTokenNetworks", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/tokens/{id}/rotate", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRotateToken", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/trusted-devices", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListTrustedDevices", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/auth/trusted-devices/{id}", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeTrustedDevice", Description: ""},

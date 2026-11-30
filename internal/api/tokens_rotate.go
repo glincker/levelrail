@@ -282,6 +282,12 @@ func (rt *Router) mintReplacement(ctx context.Context, old tokenResource, expire
 		_ = rt.tokens.RevokeAPIToken(ctx, legacyID)
 		return "", tokenResource{}, err
 	}
+	// A rotated token keeps its network limit, or rotation would be a way around it.
+	if err := rt.copyTokenNetworks(ctx, old.ID, legacyID); err != nil {
+		undo()
+		_ = rt.tokens.RevokeAPIToken(ctx, legacyID)
+		return "", tokenResource{}, err
+	}
 	if err := rt.authLib.tokens.LinkToken(ctx, legacyID, rec.EngineID); err != nil {
 		undo()
 		_ = rt.tokens.RevokeAPIToken(ctx, legacyID)
@@ -290,6 +296,7 @@ func (rt *Router) mintReplacement(ctx context.Context, old tokenResource, expire
 	rt.copyTokenPolicies(ctx, old.ID, legacyID)
 	res := rt.withPolicyAccess(ctx, toTokenResource(legacy))
 	res.Scope = rt.tokenScopeOf(ctx, legacyID)
+	res.AllowedNetworks = old.AllowedNetworks
 	return raw, res, nil
 }
 

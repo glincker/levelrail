@@ -544,6 +544,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/auth/login-approvals/{id}/deny":                                           "requireAbilityDecided wrapper, handler checks scope: handleDenyLoginApproval",
 	"POST /api/v1/auth/saml/{id}/acs":                                                       "public or token-authenticated: handleSAMLACS",
 	"POST /api/v1/auth/sign-in-requests/codes/{id}/reveal":                                  "requireAbilityDecided wrapper, handler checks scope: handleRevealLoginCode",
+	"PUT /api/v1/auth/tokens/{id}/networks":                                                 "caller-owned or auth-only resource: handleSetTokenNetworks",
 	"POST /api/v1/auth/tokens/{id}/rotate":                                                  "caller-owned or auth-only resource: handleRotateToken",
 	"POST /api/v1/backup-targets/{id}/test":                                                 "requireAbility, handler checks scope: handleTestBackupTarget",
 	"POST /api/v1/cleanup/{id}/preview":                                                     "requireAbility, handler checks scope: handlePreviewCleanup",

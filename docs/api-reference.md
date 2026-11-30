@@ -357,6 +357,7 @@ Endpoints for:
 | PATCH | /api/v1/auth/passkeys/{id} | Session |  |
 | POST | /api/v1/auth/passkey-login/begin | Public |  |
 | POST | /api/v1/auth/passkey-login/finish | Public |  |
+| PUT | /api/v1/auth/tokens/{id}/networks | Session | handleSetTokenNetworks |
 
 </Accordion>
 
@@ -830,11 +831,11 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/cancel | AbilityDeploy | handleCancelPipelineJob |
 | GET | /api/v1/apps/{name}/pipeline-cache | AbilityRead | handleGetPipelineStepCache |
 | DELETE | /api/v1/apps/{name}/pipeline-cache | AbilityWrite | handleClearPipelineStepCache |
-| GET | /api/v1/apps/{name}/notes | AbilityRead |  |
-| PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 | GET | /api/v1/apps/{name}/supply-chain/exceptions | AbilityRead | handleListScanExceptions |
 | POST | /api/v1/apps/{name}/supply-chain/exceptions | AbilityWrite | handleCreateScanException |
 | DELETE | /api/v1/apps/{name}/supply-chain/exceptions/{id} | AbilityWrite | handleDeleteScanException |
+| GET | /api/v1/apps/{name}/notes | AbilityRead |  |
+| PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
 </Accordion>
 
