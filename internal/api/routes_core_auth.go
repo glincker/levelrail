@@ -187,6 +187,7 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/auth/tokens", rt.requireAuth(rt.handleCreateToken))
 	mux.HandleFunc("GET /api/v1/auth/tokens", rt.sessionOrRootToken(rt.handleListTokens))
 	mux.HandleFunc("DELETE /api/v1/auth/tokens/{id}", rt.requireAuth(rt.handleRevokeToken))
+	mux.HandleFunc("PUT /api/v1/auth/tokens/{id}/networks", rt.requireAuth(rt.handleSetTokenNetworks))
 	mux.HandleFunc("POST /api/v1/auth/tokens/{id}/rotate", rt.sessionOrSelfToken(rt.handleRotateToken))
 	// Read-only list of idle tokens, same audience as the token list.
 	mux.HandleFunc("GET /api/v1/tokens/unused", rt.sessionOrRootToken(rt.handleUnusedTokens))

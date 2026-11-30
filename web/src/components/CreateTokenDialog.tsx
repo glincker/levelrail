@@ -32,6 +32,7 @@ import { InfoTip } from './kit'
 import { CreateFlowShell } from './CreateFlowKit'
 import { TOKEN_STEPS } from './tokenCreateSteps'
 import { useCreateToken } from '../queries/tokens'
+import { TOKEN_NETWORKS_MAX, parseNetworkInput } from '../lib/networkList'
 import { useIsRoot } from '../hooks/useIsRoot'
 import { SECRETS_REVEAL, SIGN_IN_APPROVE } from '../types/token'
 import type { CreateTokenResponse, TokenAbility } from '../types/token'
@@ -46,12 +47,31 @@ const EXPIRATION_OPTIONS = [
   { value: '365', days: 365 },
 ] as const satisfies { value: string; days: number | undefined }[]
 
-function createTokenSchema(t: TFunction<'settings'>) {
+function createTokenSchema(
+  t: TFunction<'settings'>,
+  tn: TFunction<'tokenNetworks'>,
+) {
   return z
     .object({
       name: z.string().trim().min(1, t('tokens.create.nameRequired')),
       expiration: z.enum(['never', '1', '7', '30', '90', '365']),
       agentName: z.string().trim().max(64, t('tokens.create.agentTooLong')),
+      networks: z.string().superRefine((value, ctx) => {
+        const parsed = parseNetworkInput(value)
+        if (parsed.invalid.length > 0) {
+          ctx.addIssue({
+            code: 'custom',
+            message: tn('field.invalid', {
+              entries: parsed.invalid.join(', '),
+            }),
+          })
+        } else if (parsed.tooMany) {
+          ctx.addIssue({
+            code: 'custom',
+            message: tn('field.tooMany', { max: TOKEN_NETWORKS_MAX }),
+          })
+        }
+      }),
       abilities: z.array(
         z.enum([
           'read',
@@ -100,11 +120,12 @@ type CreateTokenFormValues = z.infer<ReturnType<typeof createTokenSchema>>
 
 export function CreateTokenDialog() {
   const { t } = useTranslation('settings')
+  const { t: tn } = useTranslation('tokenNetworks')
   const [open, setOpen] = useState(false)
   const [created, setCreated] = useState<CreateTokenResponse | null>(null)
   const createToken = useCreateToken()
   const isRoot = useIsRoot()
-  const schema = useMemo(() => createTokenSchema(t), [t])
+  const schema = useMemo(() => createTokenSchema(t, tn), [t, tn])
   const {
     control,
     register,
@@ -120,6 +141,7 @@ export function CreateTokenDialog() {
       name: '',
       expiration: '90',
       agentName: '',
+      networks: '',
       abilities: ['read'],
       allowChanges: false,
       signInApprove: false,
@@ -133,6 +155,7 @@ export function CreateTokenDialog() {
     const days = EXPIRATION_OPTIONS.find(
       (option) => option.value === values.expiration,
     )?.days
+    const allowedNetworks = parseNetworkInput(values.networks).entries
     const abilities: TokenAbility[] = [
       ...values.abilities,
       ...(values.signInApprove ? [SIGN_IN_APPROVE] : []),
@@ -145,6 +168,9 @@ export function CreateTokenDialog() {
         ...(days ? { expires_in_days: days } : { no_expiry: true }),
         ...(values.agentName.trim()
           ? { agent: { name: values.agentName.trim() } }
+          : {}),
+        ...(allowedNetworks.length > 0
+          ? { allowed_networks: allowedNetworks }
           : {}),
       },
       { onSuccess: setCreated },
@@ -245,6 +271,25 @@ export function CreateTokenDialog() {
                 {...register('agentName')}
               />
               <FieldError errors={[formState.errors.agentName]} />
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="token-networks">
+                {tn('field.label')}
+              </FieldLabel>
+              <Input
+                id="token-networks"
+                className="font-mono"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={tn('field.placeholder')}
+                aria-describedby="token-networks-hint"
+                {...register('networks')}
+              />
+              <FieldDescription id="token-networks-hint" className="text-xs">
+                {tn('field.hint')}
+              </FieldDescription>
+              <FieldError errors={[formState.errors.networks]} />
             </Field>
 
             <Controller

@@ -23,8 +23,11 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 | `forbid_latest_tag` | none | `policy_latest_tag_forbidden` |
 | `require_image_digest` | none | `policy_image_digest_required` |
 | `require_resource_limits` | none | `policy_resource_limits_required` |
+| `require_image_signature` | none (signers are the setting `policy.image_trusted_signers`) | `policy_image_signature_required`, `policy_image_signature_unverifiable` |
 
 `forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode. A backup requirement is not available yet.
+
+`require_image_signature` accepts only an image pinned by digest whose signature matches a trusted signer: `key:<base64 DER ECDSA key>` (cosign key signatures) or `keyless:<issuer>|<identity>` (exact match, Sigstore bundle attached through the registry referrers API). Anything that cannot be verified is refused with a typed reason (no trusted signers, not pinned, registry unreachable, trust root unavailable, timeout). Registries are read anonymously, and locally built images carry no signature, so scope the rule to deploys of prebuilt images. Keyless checks against real cosign output are not yet proven on a live registry.
 
 A ceiling treats a missing limit as exceeding it, so an app with no memory limit fails a memory ceiling.
 

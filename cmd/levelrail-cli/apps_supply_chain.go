@@ -34,6 +34,8 @@ func appsScanUsage(prog string) string {
                                                what a scan may do to a release; block_on_critical
                                                keeps the previous release serving
   %[1]s apps scan override <app> --reason TEXT let the next blocked release through once
+  %[1]s apps scan exceptions list|add|remove   per app CVE exceptions with an owner and a mandatory expiry
+                                               (run "apps scan exceptions -h" for the flags)
 
 Scanning is off by default and needs APP_BUILD_ATTEST=true on the server so builds produce an SBOM.
 Servers can refuse every scan with APP_SCAN_ENABLED=false.
@@ -147,6 +149,8 @@ func runAppsScan(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runScanGate(prog, rest, stdout, stderr, lookupEnv)
 	case "override":
 		return runScanOverride(prog, rest, stdout, stderr, lookupEnv)
+	case "exceptions":
+		return runAppsScanExceptions(prog, rest, stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps scan subcommand %q\n\n%s", prog, args[0], appsScanUsage(prog))
 		return exitUsage

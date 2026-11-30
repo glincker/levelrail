@@ -96,7 +96,9 @@ func (rt *Router) policyGate(w http.ResponseWriter, r *http.Request, svc store.D
 		rt.internalError(w, "api: deploy policy: load", err, slog.String("name", svc.Name))
 		return "", false
 	}
-	vs := policy.Evaluate(set, deployPolicySubject(svc))
+	subj := deployPolicySubject(svc)
+	subj.Signature = rt.signatureVerdict(r.Context(), set, svc.Image)
+	vs := policy.Evaluate(set, subj)
 	for _, v := range vs {
 		if !v.Blocks() {
 			rt.logger.Warn("api: deploy policy warning", slog.String("name", svc.Name), slog.String("code", v.Code))
@@ -150,6 +152,7 @@ func (rt *Router) iacAppPolicy(r *http.Request) iac.AppPolicyFunc {
 		}
 		subj := policy.Subject{Image: in.Image, MemoryBytes: in.MemoryBytes, NanoCPUs: in.NanoCPUs,
 			HasReadiness: in.HasReadiness, Labels: in.Labels, Replicas: in.Replicas}
+		subj.Signature = rt.signatureVerdict(r.Context(), set, in.Image)
 		var out []iac.PolicyFinding
 		for _, v := range policy.Evaluate(set, subj) {
 			out = append(out, iac.PolicyFinding{Code: v.Code, Message: v.Message, NextAction: v.NextAction, Blocking: v.Blocks()})

@@ -160,6 +160,9 @@ func (rt *Router) handleApplyTemplateUpgrade(w http.ResponseWriter, r *http.Requ
 		writeJSON(w, http.StatusConflict, templateUpgradeRefusal{Error: "the upgrade is high risk and needs accept_risk", Code: codeUpgradeRiskAck, Plan: &plan})
 		return
 	}
+	if !rt.templateUpgradeGate(w, r, st) {
+		return
+	}
 	if cfg.backupRequired {
 		stale, err := rt.volumesWithoutFreshBackup(r.Context(), appID, cfg.backupMaxAge)
 		if err != nil {

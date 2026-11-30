@@ -23,6 +23,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { ApprovalWithoutSessionCard } from './ApprovalWithoutSessionCard'
+import { EmergencyLockCard } from './EmergencyLockCard'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import {
   type ApprovalScope,
@@ -217,6 +218,7 @@ export function PolicyPanel() {
       {policy ? (
         <ApprovalWithoutSessionCard policy={policy} editable={isRoot} />
       ) : null}
+      {isRoot ? <EmergencyLockCard /> : null}
       <Card>
         <CardHeader>
           <CardTitle>{t('policy.title')}</CardTitle>

@@ -35,7 +35,7 @@ func IsPreview(id string) bool {
 // ProvenCounts returns how many catalog templates are proven and how many are
 // still previews.
 func ProvenCounts() (proven, preview int) {
-	for _, t := range Templates {
+	for _, t := range Templates() {
 		if provenIDs[t.ID] {
 			proven++
 		} else {

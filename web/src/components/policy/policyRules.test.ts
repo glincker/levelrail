@@ -7,6 +7,7 @@ const NEW_RULES = [
   'forbid_latest_tag',
   'require_image_digest',
   'require_resource_limits',
+  'require_image_signature',
 ] as const
 
 describe('image and limit policy rules', () => {
@@ -26,13 +27,18 @@ describe('image and limit policy rules', () => {
   it('sends the mode only, with no value, when a new rule is on', () => {
     expect(
       rulesFromInputs(
-        { forbid_latest_tag: 'warn', require_resource_limits: 'enforce' },
+        {
+          forbid_latest_tag: 'warn',
+          require_resource_limits: 'enforce',
+          require_image_signature: 'enforce',
+        },
         {},
       ),
     ).toEqual({
       rules: {
         forbid_latest_tag: { mode: 'warn' },
         require_resource_limits: { mode: 'enforce' },
+        require_image_signature: { mode: 'enforce' },
       },
     })
   })

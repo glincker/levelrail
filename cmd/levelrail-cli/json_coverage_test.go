@@ -15,6 +15,7 @@ var jsonExempt = map[string]string{
 	"prompt init zsh":               "prints a shell snippet to eval, not data",
 	"prompt init fish":              "prints a shell snippet to eval, not data",
 	"schema":                        "always prints JSON, no table form",
+	"env run":                       "the child command owns stdout, so --json is refused",
 	"config get":                    "prints one plain saved setting value",
 	"config set":                    "edits a local settings file, no server data",
 	"alias set":                     "edits a local config file, no server data",

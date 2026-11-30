@@ -119,3 +119,28 @@ func TestOverCapAndMergeCap(t *testing.T) {
 		t.Errorf("reject without a cap leaked: %+v", r)
 	}
 }
+
+func TestAddrInNetworks(t *testing.T) {
+	list, err := ParseAllowlist([]string{"203.0.113.0/24", "2001:db8::/32"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		addr string
+		want bool
+	}{
+		{"203.0.113.9", true}, {"2001:db8::1", true}, {"::ffff:203.0.113.9", true},
+		{"203.0.114.1", false}, {"2001:db9::1", false},
+	}
+	for _, c := range cases {
+		if got := AddrInNetworks(list, netip.MustParseAddr(c.addr)); got != c.want {
+			t.Errorf("%s: got %v", c.addr, got)
+		}
+	}
+	if AddrInNetworks(list, netip.Addr{}) {
+		t.Error("invalid address passed a non-empty list")
+	}
+	if !AddrInNetworks(nil, netip.Addr{}) {
+		t.Error("empty list must allow any address")
+	}
+}

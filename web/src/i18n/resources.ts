@@ -95,6 +95,8 @@ import type databaseVersions from '../locales/en/databaseVersions.json'
 import type iam from '../locales/en/iam.json'
 import type signIn from '../locales/en/signIn.json'
 import type security from '../locales/en/security.json'
+import type emergencyLock from '../locales/en/emergencyLock.json'
+import type tokenNetworks from '../locales/en/tokenNetworks.json'
 import type traffic from '../locales/en/traffic.json'
 import type dns from '../locales/en/dns.json'
 import type domainPolicies from '../locales/en/domainPolicies.json'
@@ -289,6 +291,8 @@ declare module 'i18next' {
       iam: typeof iam
       signIn: typeof signIn
       security: typeof security
+      emergencyLock: typeof emergencyLock
+      tokenNetworks: typeof tokenNetworks
       traffic: typeof traffic
       dns: typeof dns
       domainPolicies: typeof domainPolicies

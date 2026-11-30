@@ -1,0 +1,24 @@
+{
+  "field": {
+    "label": "Réseaux autorisés",
+    "placeholder": "203.0.113.0/24, 2001:db8::/32",
+    "hint": "Facultatif. Séparez les CIDR ou adresses par des virgules. Laissez vide pour autoriser toute adresse.",
+    "invalid": "Adresse ou CIDR non valide : {{entries}}",
+    "tooMany": "{{max}} entrées au maximum."
+  },
+  "badge": {
+    "label": "Réseaux : {{count}}",
+    "title": "Fonctionne uniquement depuis : {{list}}"
+  },
+  "edit": {
+    "button": "Réseaux",
+    "aria": "Modifier les réseaux autorisés de {{name}}",
+    "title": "Réseaux autorisés de {{name}}",
+    "description": "Le token ne fonctionne que depuis ces adresses. Videz le champ pour autoriser toute adresse.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler",
+    "saved": "Réseaux autorisés enregistrés.",
+    "cleared": "Limite de réseau retirée."
+  }
+}

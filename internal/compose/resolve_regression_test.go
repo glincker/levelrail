@@ -52,7 +52,7 @@ func resolveDump(t *testing.T, body string, fn resolveFn) string {
 
 func TestResolveMagicVarsCatalogMatchesLegacy(t *testing.T) {
 	same := 0
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		if genericForm.MatchString(tpl.Compose) {
 			continue
 		}

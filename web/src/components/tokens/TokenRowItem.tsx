@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BotGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { cn } from '@/lib/utils'
 import { RelativeTime } from '../kit/RelativeTime'
 import { RevokeTokenDialog } from '../RevokeTokenDialog'
+import { EditTokenNetworksDialog } from './EditTokenNetworksDialog'
 import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../../types/token'
 import type { ServedToken } from '../../types/tokenList'
 
@@ -58,8 +59,11 @@ export const TokenRowItem = memo(function TokenRowItem({
 }: TokenRowItemProps) {
   const { t } = useTranslation('tokenList')
   const { t: ts } = useTranslation('settings')
+  const { t: tn } = useTranslation('tokenNetworks')
+  const [editing, setEditing] = useState(false)
   const revoked = token.status === 'revoked'
   const platform = isPlatformToken(token)
+  const networks = token.allowed_networks ?? []
   return (
     <li
       data-status={token.status}
@@ -97,6 +101,14 @@ export const TokenRowItem = memo(function TokenRowItem({
             {ability}
           </Badge>
         ))}
+        {networks.length > 0 ? (
+          <Badge
+            variant="info"
+            title={tn('badge.title', { list: networks.join(', ') })}
+          >
+            {tn('badge.label', { count: networks.length })}
+          </Badge>
+        ) : null}
       </div>
       <span className="text-muted-foreground">
         <RelativeTime at={token.created_at} />
@@ -125,6 +137,16 @@ export const TokenRowItem = memo(function TokenRowItem({
             <Button
               variant="outline"
               size="sm"
+              aria-label={tn('edit.aria', { name: token.name })}
+              onClick={() => {
+                setEditing(true)
+              }}
+            >
+              {tn('edit.button')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               disabled={platform}
               aria-label={ts('tokens.rotateLabel', { name: token.name })}
               onClick={() => {
@@ -134,6 +156,13 @@ export const TokenRowItem = memo(function TokenRowItem({
               {ts('tokens.rotate')}
             </Button>
             <RevokeTokenDialog token={token} />
+            {editing ? (
+              <EditTokenNetworksDialog
+                token={token}
+                open
+                onOpenChange={setEditing}
+              />
+            ) : null}
           </>
         )}
       </div>

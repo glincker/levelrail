@@ -1,0 +1,24 @@
+{
+  "field": {
+    "label": "Erlaubte Netzwerke",
+    "placeholder": "203.0.113.0/24, 2001:db8::/32",
+    "hint": "Optional. CIDRs oder Adressen mit Kommas trennen. Leer lassen, um jede Adresse zu erlauben.",
+    "invalid": "Keine gültige Adresse oder CIDR: {{entries}}",
+    "tooMany": "Höchstens {{max}} Einträge."
+  },
+  "badge": {
+    "label": "Netzwerke: {{count}}",
+    "title": "Funktioniert nur von: {{list}}"
+  },
+  "edit": {
+    "button": "Netzwerke",
+    "aria": "Erlaubte Netzwerke für {{name}} bearbeiten",
+    "title": "Erlaubte Netzwerke für {{name}}",
+    "description": "Der Token funktioniert nur von diesen Adressen. Feld leeren, um jede Adresse zu erlauben.",
+    "save": "Speichern",
+    "saving": "Wird gespeichert...",
+    "cancel": "Abbrechen",
+    "saved": "Erlaubte Netzwerke gespeichert.",
+    "cleared": "Netzwerkbegrenzung entfernt."
+  }
+}

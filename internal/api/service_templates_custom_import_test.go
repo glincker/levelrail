@@ -32,10 +32,10 @@ func TestCustomTemplateImport(t *testing.T) {
 	if rec := post(`{"id":"bad-one","name":"x","compose_yaml":"not: [compose"}`); rec.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("invalid = %d, want 422", rec.Code)
 	}
-	if len(catalog.Templates) == 0 {
+	if len(catalog.Templates()) == 0 {
 		t.Skip("empty catalog")
 	}
-	clash := `{"id":"` + catalog.Templates[0].ID + `","name":"x","compose_yaml":"services:\n  a:\n    image: x\n"}`
+	clash := `{"id":"` + catalog.Templates()[0].ID + `","name":"x","compose_yaml":"services:\n  a:\n    image: x\n"}`
 	if rec := post(clash); rec.Code != http.StatusConflict {
 		t.Fatalf("built-in clash = %d, want 409", rec.Code)
 	}

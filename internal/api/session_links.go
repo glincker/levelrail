@@ -71,6 +71,15 @@ func (rt *Router) resolveMintingPrincipal(r *http.Request) (principalType, princ
 // root-equivalent, since redeeming it establishes a session with
 // whatever abilities the minting caller itself held.
 func (rt *Router) handleMintSessionLink(w http.ResponseWriter, r *http.Request) {
+	if s := rt.tokenNetworkDB(); s != nil && !rt.signedInUserSession(r) {
+		if self := rt.selfTokenID(r); self != "" {
+			if list, err := s.GetAPITokenNetworks(r.Context(), self); err != nil || len(list) > 0 {
+				// The session a link makes would not carry the token's network limit.
+				writeCodedError(w, http.StatusForbidden, errCodeTokenIPNotAllowed, "a token limited to networks cannot mint a session link")
+				return
+			}
+		}
+	}
 	principalType, principalID, displayName, abilities, err := rt.resolveMintingPrincipal(r)
 	if err != nil {
 		rt.internalError(w, "api: mint session link: resolve principal failed", err)

@@ -54,7 +54,7 @@ func TestHandleGetServiceTemplate(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)
 
-	want := catalog.Templates[0]
+	want := catalog.Templates()[0]
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/service-templates/"+want.ID, ""))
 	if rec.Code != http.StatusOK {
@@ -78,7 +78,7 @@ func TestHandleGetServiceTemplate_RecommendedMemoryBytes(t *testing.T) {
 	cookie := loginTestSession(t, rt, db)
 
 	var want catalog.Template
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		if tpl.RecommendedMemoryBytes > 0 {
 			want = tpl
 			break
@@ -146,7 +146,7 @@ func TestServiceTemplateDetailRoute_RequireAuth(t *testing.T) {
 
 func TestHandleGetServiceTemplate_Description(t *testing.T) {
 	var want catalog.Template
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		if tpl.Manifest != nil && tpl.Description != "" {
 			want = tpl
 			break

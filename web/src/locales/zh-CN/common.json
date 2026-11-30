@@ -1280,6 +1280,16 @@
         "title": "令牌被拒绝",
         "message": "令牌或凭据被拒绝，或已过期。",
         "action": "请创建一个具有正确权限的新令牌，然后重试。"
+      },
+      "emergencyLocked": {
+        "title": "部署已锁定",
+        "message": "紧急锁定正在冻结此实例的部署。",
+        "action": "root 用户可在“安全”的“策略”中解除。回滚和健康重启仍可正常运行。"
+      },
+      "tokenIpNotAllowed": {
+        "title": "地址不被允许",
+        "message": "此 token 仅限特定网络使用，而该请求来自其他地址。",
+        "action": "请从允许的网络使用此 token，或让其所有者在“设置”的“Token”中编辑允许的网络。"
       }
     },
     "whatThisMeans": "这意味着:"

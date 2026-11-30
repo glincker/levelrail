@@ -126,6 +126,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ORGS_AVATAR_MAX_BYTES` | [`orgs.avatar_max_bytes`](/runtime-settings#security) | `262144` |
 | `APP_ORGS_AVATAR_MAX_DIMENSION` | [`orgs.avatar_max_dimension`](/runtime-settings#security) | `1024` |
 | `APP_ORGS_STRICT_ISOLATION` | [`orgs.strict_isolation`](/runtime-settings#security) | `false` |
+| `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
+| `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
+| `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings#security) | empty |
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings#security) | `12` |
 | `APP_REGISTRY_TOKEN_RATE_LIMIT_RPM` | [`registry.token_rate_limit_rpm`](/runtime-settings#security) | `120` |
 | `APP_SECRET_PROVIDER_CACHE_TTL_SECONDS` | [`secrets.provider_cache_ttl_seconds`](/runtime-settings#security) | `60` |
@@ -156,6 +159,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SCAN_DEFAULT_GATE` | [`supply_chain.default_gate`](/runtime-settings#security) | `off` |
 | `APP_SUPPLYCHAIN_EXCEPTION_MAX_DAYS` | [`supply_chain.exception_max_days`](/runtime-settings#security) | `90` |
 | `APP_SUPPLYCHAIN_GATE_ON_SCAN_FAILURE` | [`supply_chain.gate_on_scan_failure`](/runtime-settings#security) | `open` |
+| `APP_SUPPLYCHAIN_IMAGE_SBOM` | [`supply_chain.image_sbom_enabled`](/runtime-settings#security) | `false` |
+| `APP_SUPPLYCHAIN_IMAGE_SBOM_MAX_MB` | [`supply_chain.image_sbom_max_mb`](/runtime-settings#security) | `16` |
+| `APP_SUPPLYCHAIN_IMAGE_SBOM_TIMEOUT_SECONDS` | [`supply_chain.image_sbom_timeout_seconds`](/runtime-settings#security) | `180` |
 | `APP_SCAN_RESCAN_HOURS` | [`supply_chain.rescan_hours`](/runtime-settings#security) | `0` |
 | `APP_SCAN_RESCAN_MAX_PER_PASS` | [`supply_chain.rescan_max_per_pass`](/runtime-settings#security) | `3` |
 | `APP_TEMPLATE_CAP_DEVICES` | [`templates.cap_devices`](/runtime-settings#security) | `false` |
@@ -581,6 +587,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_STACK_SYNC_WEBHOOK_MAX_BODY_KB` | [`stacks.sync_webhook_max_body_kb`](/runtime-settings#deploys) | `64` |
 | `APP_MAX_TAGS_PER_APP` | [`tags.max_per_app`](/runtime-settings#deploys) | `20` |
 | `APP_MAX_TAGS_PER_RESOURCE` | [`tags.max_per_resource`](/runtime-settings#deploys) | `20` |
+| `APP_TEMPLATE_BULK_UPGRADE_MAX_APPS` | [`templates.bulk_upgrade_max_apps`](/runtime-settings#deploys) | `10` |
 | `APP_TEMPLATE_FILE_INPUT_MAX_BYTES` | [`templates.file_input_max_bytes`](/runtime-settings#deploys) | `16384` |
 | `APP_TEMPLATE_FIRST_BOOT_MAX_SECONDS` | [`templates.first_boot_max_seconds`](/runtime-settings#deploys) | `900` |
 | `APP_TEMPLATE_SOURCES_MAX_DEPTH` | [`templates.sources_max_depth`](/runtime-settings#deploys) | `6` |
@@ -866,6 +873,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VOLUMES_USAGE_ALERT_PERCENT` | [`volumes.usage_alert_percent`](/runtime-settings#observability) | `90` |
 | `APP_ACCOUNT_PREFERENCES_MAX_BYTES` | [`account.preferences_max_bytes`](/runtime-settings#data-retention) | `8192` |
 | `APP_APPS_UNDO_WINDOW_DAYS` | [`apps.undo_window_days`](/runtime-settings#data-retention) | `7` |
+| `APP_BACKUP_AUTO_PROTECT` | [`backup.auto_protect`](/runtime-settings#data-retention) | `false` |
+| `APP_BACKUP_AUTO_PROTECT_TARGET` | [`backup.auto_protect_target`](/runtime-settings#data-retention) | empty |
 | `APP_BACKUP_DEFAULT_RETENTION_HOURS` | [`backup.default_retention_hours`](/runtime-settings#data-retention) | `168` |
 | `APP_BACKUP_HOOK_MAX_OUTPUT_BYTES` | [`backup.hook_max_output_bytes`](/runtime-settings#data-retention) | `4096` |
 | `APP_BACKUP_HOOK_TIMEOUT_SECONDS` | [`backup.hook_timeout_seconds`](/runtime-settings#data-retention) | `60` |

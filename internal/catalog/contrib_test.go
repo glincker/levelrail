@@ -125,13 +125,13 @@ func TestLoadContribTemplates_DuplicateID(t *testing.T) {
 // without error and end up in the package-level Templates slice that
 // every consumer (API, CLI, dashboard) reads.
 func TestContribTemplates_MergedIntoCatalog(t *testing.T) {
-	if len(contribTemplates) == 0 {
+	if len(contribTemplates()) == 0 {
 		t.Fatal("contribTemplates is empty, want at least the bytestash.yaml example")
 	}
 
-	for _, want := range contribTemplates {
+	for _, want := range contribTemplates() {
 		found := false
-		for _, tpl := range Templates {
+		for _, tpl := range Templates() {
 			if tpl.ID == want.ID {
 				found = true
 				break

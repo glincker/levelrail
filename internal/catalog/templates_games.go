@@ -1,6 +1,9 @@
 package catalog
 
-import "embed"
+import (
+	"embed"
+	"sync"
+)
 
 // gamesFS holds game manifests with an EULA prompt. They sit apart from
 // manifests/ because a game server has no HTTP domain or health path.
@@ -10,7 +13,15 @@ var gamesFS embed.FS
 
 // catalogGamesTemplates are dedicated game servers. Each image was checked
 // to publish linux/amd64 and linux/arm64 before it was added.
-var catalogGamesTemplates = append(mustLoadGameManifests(), catalogGamesPlain...)
+var (
+	gamesOnce sync.Once
+	gamesData []Template
+)
+
+func loadedGames() []Template {
+	gamesOnce.Do(func() { gamesData = append(mustLoadGameManifests(), catalogGamesPlain...) })
+	return gamesData
+}
 
 func mustLoadGameManifests() []Template {
 	ms, err := LoadManifests(gamesFS, "games")

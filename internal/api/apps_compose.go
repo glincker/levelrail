@@ -321,6 +321,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if stored := redactedComposeBody(rt.logger, body); stored != nil {
 		revision = rt.recordComposeRevision(r, name, stored, opts)
 	}
+	rt.autoProtectNewVolumes(r.Context(), previousServices, services)
 	rt.nudgeReconciler()
 	contractDone()
 	if seeds := envContractSeedRules(name, file, envContractSeedSource(opts.templateID)); len(seeds) > 0 {

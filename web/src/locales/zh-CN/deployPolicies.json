@@ -68,6 +68,10 @@
     "require_resource_limits": {
       "title": "要求资源限制",
       "hint": "应用必须同时设置内存和 CPU 限制。"
+    },
+    "require_image_signature": {
+      "title": "要求已签名镜像",
+      "hint": "只有按摘要固定且由受信任签名者签名的镜像才会部署。"
     }
   },
   "save": "保存策略",
@@ -91,5 +95,9 @@
   "errors": {
     "idRequired": "请输入此范围的项目或环境 ID。",
     "numberRequired": "{{rule}} 需要一个大于零的数字。"
+  },
+  "signers": {
+    "link": "管理受信任的签名者",
+    "note": "签名者、检查超时和缓存都是运行时设置。"
   }
 }

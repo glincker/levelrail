@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2477 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2483 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -561,7 +561,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/git/repos", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListGitRepos", Description: "One searchable, filterable, paged repository listing for every provider (git_repo_list.go); the per-provider listings below share its cache."},
 	{Method: "POST", Path: "/api/v1/git/{repo}/git-receive-pack", Ability: "Public", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGitReceivePack", Description: ""},
 	{Method: "GET", Path: "/api/v1/git/{repo}/info/refs", Ability: "Public", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGitInfoRefs", Description: "The push endpoints (git_push_http.go) take HTTP basic auth with the per-app push token (hash compared in constant time, uniform 401, rate limited), not a session. An anonymous request gets the 401 challenge git clients expect."},
-	{Method: "GET", Path: "/api/v1/service-templates", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListServiceTemplates", Description: "Service template catalog (service_templates.go, ADR 015): read-only, static, served straight from internal/catalog.Templates, no store involved. AbilityRead like every other passive view."},
+	{Method: "GET", Path: "/api/v1/service-templates", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListServiceTemplates", Description: "Service template catalog (service_templates.go, ADR 015): read-only, static, served straight from internal/catalog.Templates(), no store involved. AbilityRead like every other passive view."},
 	{Method: "POST", Path: "/api/v1/service-templates/validate", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleValidateTemplateSubmission", Description: ""},
 	{Method: "GET", Path: "/api/v1/service-templates/{id}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetServiceTemplate", Description: ""},
 	{Method: "POST", Path: "/api/v1/service-templates/{id}/deploy", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployServiceTemplateNow", Description: "One-click template deploy (handleDeployServiceTemplateNow): not scoped to an existing app (the app doesn't exist until this request creates it), same \"no resource to scope to yet\" shape as POST /api/v1/git/branches and POST /api/v1/build/detect below. AbilityDeploy, matching POST /api/v1/apps/{name}/compose above, since deployComposeBody is the same create-and-deploy core."},
@@ -651,6 +651,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/auth/tokens", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCreateToken", Description: "API tokens: create/revoke are session-only, deliberately never bearer-token authenticated (list also takes a root token). A token cannot mint or revoke another token on its own behalf; only an interactive human session can manage the token set, the same boundary that stops a leaked scoped token from escalating itself by minting a broader one."},
 	{Method: "POST", Path: "/api/v1/auth/tokens/cleanup", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCleanupTokens", Description: "Removing revoked tokens is irreversible bookkeeping on the token set, so AbilityRoot."},
 	{Method: "DELETE", Path: "/api/v1/auth/tokens/{id}", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeToken", Description: ""},
+	{Method: "PUT", Path: "/api/v1/auth/tokens/{id}/networks", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSetTokenNetworks", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/tokens/{id}/rotate", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRotateToken", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/trusted-devices", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListTrustedDevices", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/auth/trusted-devices/{id}", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeTrustedDevice", Description: ""},
@@ -689,6 +690,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/security/account", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetAccountSecurity", Description: ""},
 	{Method: "PUT", Path: "/api/v1/security/account", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutAccountSecurity", Description: ""},
 	{Method: "GET", Path: "/api/v1/security/advisories", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSecurityAdvisories", Description: ""},
+	{Method: "GET", Path: "/api/v1/security/emergency-lock", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetEmergencyLock", Description: ""},
+	{Method: "POST", Path: "/api/v1/security/emergency-lock", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleEmergencyLock", Description: ""},
+	{Method: "POST", Path: "/api/v1/security/emergency-unlock", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleEmergencyUnlock", Description: ""},
 	{Method: "GET", Path: "/api/v1/security/hsts", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetHSTS", Description: ""},
 	{Method: "PUT", Path: "/api/v1/security/hsts", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutHSTS", Description: ""},
 	{Method: "GET", Path: "/api/v1/security/policy", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetSecurityPolicy", Description: ""},
@@ -2126,6 +2130,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/teams/{id}/quota", Ability: "AbilityRead", Group: "Other", Handler: "handleGetQuota", Description: ""},
 	{Method: "PUT", Path: "/api/v1/teams/{id}/quota", Ability: "AbilityWrite", Group: "Other", Handler: "handleSetQuota", Description: ""},
 	{Method: "POST", Path: "/api/v1/teams/{id}/transfer", Ability: "AbilityWrite", Group: "Other", Handler: "handleTransferTeam", Description: ""},
+	{Method: "GET", Path: "/api/v1/template-upgrades", Ability: "AbilityRead", Group: "Other", Handler: "handleListTemplateUpgrades", Description: ""},
+	{Method: "POST", Path: "/api/v1/template-upgrades/bulk", Ability: "AbilityDeploy", Group: "Other", Handler: "handleBulkTemplateUpgrade", Description: "Deploy tier at the door; each app is checked again for deploy on its own resource inside."},
 	{Method: "GET", Path: "/api/v1/templates/compat", Ability: "AbilityRead", Group: "Other", Handler: "handleListTemplateCompat", Description: "Custom templates (service_templates_custom.go): operator-defined templates captured from a running app. Deploy reuses the service-templates/{id}/deploy route above, no second deploy path."},
 	{Method: "GET", Path: "/api/v1/templates/custom", Ability: "AbilityRead", Group: "Other", Handler: "handleListCustomTemplates", Description: ""},
 	{Method: "POST", Path: "/api/v1/templates/custom", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleImportCustomTemplate", Description: ""},

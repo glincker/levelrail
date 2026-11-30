@@ -1,0 +1,24 @@
+{
+  "field": {
+    "label": "Redes permitidas",
+    "placeholder": "203.0.113.0/24, 2001:db8::/32",
+    "hint": "Opcional. Separa los CIDR o las direcciones con comas. Déjalo vacío para permitir cualquier dirección.",
+    "invalid": "No es una dirección ni un CIDR válido: {{entries}}",
+    "tooMany": "Máximo {{max}} entradas."
+  },
+  "badge": {
+    "label": "Redes: {{count}}",
+    "title": "Solo funciona desde: {{list}}"
+  },
+  "edit": {
+    "button": "Redes",
+    "aria": "Editar las redes permitidas de {{name}}",
+    "title": "Redes permitidas de {{name}}",
+    "description": "El token solo funciona desde estas direcciones. Vacía el campo para permitir cualquier dirección.",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "saved": "Redes permitidas guardadas.",
+    "cleared": "Se quitó el límite de redes."
+  }
+}

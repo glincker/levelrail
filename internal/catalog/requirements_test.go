@@ -116,7 +116,7 @@ func TestComputeRequirements(t *testing.T) {
 }
 
 func TestComputeRequirementsWholeCatalog(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		if r := ComputeRequirements(tpl.Compose); r.Level == "" || r.Findings == nil || r.Protections == nil {
 			t.Fatalf("%s: incomplete result", tpl.ID)
 		}

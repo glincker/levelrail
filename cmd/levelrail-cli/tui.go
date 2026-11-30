@@ -10,10 +10,12 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"time"
 
 	"golang.org/x/term"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/tui"
 )
 
@@ -21,6 +23,11 @@ const (
 	envTUIRefresh   = "APP_TUI_REFRESH"
 	envTUILogBuffer = "APP_TUI_LOG_BUFFER"
 	minTUIRefresh   = 2 * time.Second
+
+	envTUIBackoffBase   = "APP_TUI_BACKOFF_BASE"
+	envTUIBackoffMax    = "APP_TUI_BACKOFF_MAX"
+	envTUIBackoffJitter = "APP_TUI_BACKOFF_JITTER"
+	envReduceMotion     = "LEVELRAIL_REDUCE_MOTION"
 )
 
 // tuiInteractive reports whether stdin and stdout are both terminals; a
@@ -43,6 +50,7 @@ func runTUI(prog string, args []string, _, stderr io.Writer, lookupEnv func(stri
 	apiURL := fs.String("api-url", "", "control plane API base URL (overrides "+apiURLEnvHelp+" and the credentials file)")
 	profile := fs.String("profile", "", "named credentials profile to use (overrides "+envProfile+")")
 	readOnly := fs.Bool("read-only", false, "disable every action that changes state")
+	noMotion := fs.Bool("no-motion", false, "no spinner animation (also set by "+envReduceMotion+")")
 	refresh := fs.Duration("refresh", 0, "refresh interval, minimum 2s (default 2s, or "+envTUIRefresh+")")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, tuiUsage(prog)) }
 	if err := fs.Parse(args); err != nil {
@@ -62,6 +70,7 @@ func runTUI(prog string, args []string, _, stderr io.Writer, lookupEnv func(stri
 
 	client := apiClientFromFlags(prog, *apiURL, *token, *profile, lookupEnv)
 	prof := resolveProfile(*profile, lookupEnv)
+	prot := tuiContextProtected(prog, prof)
 	opts := tui.Options{
 		Prog:      prog,
 		Profile:   prof,
@@ -70,6 +79,14 @@ func runTUI(prog string, args []string, _, stderr io.Writer, lookupEnv func(stri
 		Color:     tuiColor(lookupEnv),
 		Refresh:   tuiRefresh(*refresh, lookupEnv),
 		LogBuffer: tuiIntEnv(lookupEnv, envTUILogBuffer),
+
+		Protected:     prot,
+		ReduceMotion:  *noMotion || tuiFlagEnv(lookupEnv, envReduceMotion),
+		Contexts:      tuiContexts(prog),
+		Switch:        tuiSwitcher(prog, lookupEnv),
+		BackoffBase:   tuiDurationEnv(lookupEnv, envTUIBackoffBase),
+		BackoffMax:    tuiDurationEnv(lookupEnv, envTUIBackoffMax),
+		BackoffJitter: tuiFloatEnv(lookupEnv, envTUIBackoffJitter),
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -90,6 +107,61 @@ func tuiColor(lookupEnv func(string) (string, bool)) bool {
 		return false
 	}
 	return true
+}
+
+// tuiFlagEnv reads an on/off variable; any value except empty, 0 and false means on.
+func tuiFlagEnv(lookupEnv func(string) (string, bool), key string) bool {
+	v, ok := lookupEnv(key)
+	return ok && v != "" && v != "0" && !strings.EqualFold(v, "false")
+}
+
+func tuiDurationEnv(lookupEnv func(string) (string, bool), key string) time.Duration {
+	if v, ok := lookupEnv(key); ok {
+		if d, err := time.ParseDuration(v); err == nil && d > 0 {
+			return d
+		}
+	}
+	return 0
+}
+
+// tuiFloatEnv returns -1 when unset or invalid so the TUI keeps its default.
+func tuiFloatEnv(lookupEnv func(string) (string, bool), key string) float64 {
+	if v, ok := lookupEnv(key); ok {
+		if f, err := strconv.ParseFloat(v, 64); err == nil && f >= 0 && f <= 1 {
+			return f
+		}
+	}
+	return -1
+}
+
+func tuiContextProtected(prog, name string) bool {
+	sc, _ := apiclient.ReadContext(prog, name)
+	return sc.Protected
+}
+
+// tuiContexts reuses the saved contexts every context command reads, no second store.
+func tuiContexts(prog string) []tui.ContextInfo {
+	rows, err := contextRows(prog, "")
+	if err != nil {
+		return nil
+	}
+	out := make([]tui.ContextInfo, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, tui.ContextInfo{Name: r.Name, Host: tuiHost(r.APIURL), Protected: tuiContextProtected(prog, r.Name)})
+	}
+	return out
+}
+
+// tuiSwitcher builds the client for a saved context; it makes no network call.
+func tuiSwitcher(prog string, lookupEnv func(string) (string, bool)) func(string) (tui.API, tui.ContextInfo, error) {
+	return func(name string) (tui.API, tui.ContextInfo, error) {
+		if err := validateProfileName(name); err != nil {
+			return nil, tui.ContextInfo{}, err
+		}
+		client := apiClientFromFlags(prog, "", "", name, lookupEnv)
+		info := tui.ContextInfo{Name: name, Host: tuiHost(resolveAPIURL("", lookupEnv, prog, name)), Protected: tuiContextProtected(prog, name)}
+		return tui.LiveAPI{Client: client, Timeout: 10 * time.Second}, info, nil
+	}
 }
 
 func tuiRefresh(flagVal time.Duration, lookupEnv func(string) (string, bool)) time.Duration {
@@ -134,17 +206,19 @@ domains, alerts and backups, with logs tail and confirm-gated actions.
 Secrets and env values are never shown; use the dashboard to reveal them.
 
 Keys: j/k move, enter open, / filter, : command bar (deploy, restart,
-rollback, stop, start, scale, env, logs; or a name to jump
-to an app, node or domain), s scale, e env, l logs, 1-7 or tab switch view, ? help, q quit.
+rollback, stop, start, scale, env, logs, ctx; or a name to jump
+to an app, node or domain), s scale, e env, l logs, 1-7 or tab switch view, c switch context, R refresh the panel
+(r too when it is stale or offline), ? help, q quit.
 
 Flags:
   --read-only             disable restart, deploy, rollback, stop, start, scale and env
+  --no-motion             no spinner animation (also set by %[7]s)
   --refresh duration      refresh interval, minimum 2s (default 2s, or %[2]s)
   --token string          API token (default: %[3]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[4]s env var, then %[5]s)
   --profile string        named credentials profile to use (overrides APP_PROFILE)
   -h, --help              show this help
 
-Set NO_COLOR=1 to disable colours. Log buffer size: %[6]s (default 2000 lines).
-`, prog, envTUIRefresh, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, envTUILogBuffer)
+Set NO_COLOR=1 to disable colours. Log buffer size: %[6]s (default 2000 lines). Retry backoff per panel: %[8]s, %[9]s, %[10]s.
+`, prog, envTUIRefresh, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, envTUILogBuffer, envReduceMotion, envTUIBackoffBase, envTUIBackoffMax, envTUIBackoffJitter)
 }

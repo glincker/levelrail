@@ -59,7 +59,9 @@ func (rt *Router) handleRollbackToDeploy(w http.ResponseWriter, r *http.Request)
 	}
 	if isStaticAttempt(*target) {
 		unlock()
-		if _, ok := rt.freezeGate(w, r, target.ServiceName, req.freezeOverride); !ok {
+		fo := req.freezeOverride
+		fo.rollback = true
+		if _, ok := rt.freezeGate(w, r, target.ServiceName, fo); !ok {
 			return
 		}
 		mark := ingress.PassMark()

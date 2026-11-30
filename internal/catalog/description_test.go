@@ -10,7 +10,7 @@ import (
 var operatorEnvRef = regexp.MustCompile(`\$\{[A-Z][A-Z0-9_]*(:-\}|:\?[^}]*\}|\})`)
 
 func TestTemplatesWithOperatorEnvHaveDescription(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		if tpl.Manifest != nil {
 			continue
 		}
@@ -21,7 +21,7 @@ func TestTemplatesWithOperatorEnvHaveDescription(t *testing.T) {
 }
 
 func TestManifestTemplateDescriptionKeepsSlogan(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		if tpl.Manifest != nil && (tpl.Description != tpl.Manifest.Description || tpl.Slogan != tpl.Manifest.Description) {
 			t.Fatalf("template %q: description/slogan diverge from manifest", tpl.ID)
 		}

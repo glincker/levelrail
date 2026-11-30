@@ -262,7 +262,7 @@ func TestComposeStack_Live_KillRecoverTeardown(t *testing.T) {
 // real Docker and checks its healthcheck path answers.
 func TestComposeTemplates_Live(t *testing.T) {
 	rt := liveDocker(t)
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		m := tpl.Manifest
 		if m == nil {
 			continue

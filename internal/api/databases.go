@@ -406,6 +406,8 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 			rt.internalError(w, "api: create database: store backup schedule failed", err, slog.String("name", req.Name))
 			return false
 		}
+	} else {
+		rt.autoProtectDatabase(r.Context(), req.Name, req.Engine)
 	}
 
 	if req.ProjectID != "" {

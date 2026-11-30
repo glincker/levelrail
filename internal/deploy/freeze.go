@@ -29,12 +29,25 @@ type FreezeStatus struct {
 	Until    time.Time
 	Reason   string
 	WindowID string
+	// Locked marks the emergency lock: no override, and it has no end time.
+	Locked bool
+}
+
+// ActiveText names how long the freeze lasts: an end time, or the lock that has none.
+func (s FreezeStatus) ActiveText() string {
+	if s.Locked {
+		return "by the emergency lock"
+	}
+	return "until " + s.Until.UTC().Format(time.RFC3339)
 }
 
 // FrozenError is ErrFrozen with the window that caused it.
 type FrozenError struct{ Status FreezeStatus }
 
 func (e *FrozenError) Error() string {
+	if e.Status.Locked {
+		return "deploys are locked by an emergency lock (" + e.Status.Reason + ")"
+	}
 	msg := "deploy frozen until " + e.Status.Until.UTC().Format(time.RFC3339)
 	if e.Status.Reason != "" {
 		msg += " (" + e.Status.Reason + ")"
@@ -117,6 +130,15 @@ func CheckFreeze(ctx context.Context, fs FreezeStore, serviceName string, now ti
 	if fs == nil {
 		return FreezeStatus{}, nil
 	}
+	if ls, ok := fs.(EmergencyLockReader); ok {
+		lock, err := ls.EmergencyLockState(ctx)
+		if err != nil {
+			return FreezeStatus{}, fmt.Errorf("deploy: check emergency lock for %q: %w", serviceName, err)
+		}
+		if lock.Locked {
+			return FreezeStatus{Frozen: true, Locked: true, Reason: lock.Reason, WindowID: "emergency-lock"}, nil
+		}
+	}
 	windows, err := fs.ListDeployFreezeWindows(ctx, store.DeployFreezeScopeApp(serviceName), store.DeployFreezeScopeGlobal, store.DeployFreezeScopeVacation)
 	if err != nil {
 		return FreezeStatus{}, fmt.Errorf("deploy: check freeze for %q: %w", serviceName, err)
@@ -129,6 +151,11 @@ func CheckFreeze(ctx context.Context, fs FreezeStore, serviceName string, now ti
 		windows = append(windows, extra...)
 	}
 	return ActiveFreeze(windows, now), nil
+}
+
+// EmergencyLockReader is the optional source of the instance-wide emergency lock; *store.DB satisfies it.
+type EmergencyLockReader interface {
+	EmergencyLockState(ctx context.Context) (store.EmergencyLock, error)
 }
 
 // MaintenanceFreezeStore is the optional source of freeze-enabled

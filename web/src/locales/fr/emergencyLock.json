@@ -1,0 +1,52 @@
+{
+  "banner": {
+    "title": "Le verrou d'urgence est actif. Les déploiements sont gelés.",
+    "action": "Vérifier et déverrouiller"
+  },
+  "lockedBy": "Verrouillé par {{who}} le {{at}}.",
+  "reason": "Motif : {{reason}}",
+  "unknownActor": "un administrateur",
+  "card": {
+    "title": "Verrou d'urgence",
+    "description": "Gèle les déploiements et met fin d'un coup à toutes les autres sessions et aux tokens utilisateur, par exemple après une fuite d'identifiant. Les rollbacks et les redémarrages de santé continuent de fonctionner.",
+    "stateOff": "Non verrouillé.",
+    "lock": "Verrouiller cette instance",
+    "unlock": "Lever le verrou",
+    "docs": "Guide d'accès d'urgence",
+    "loadError": "Impossible de lire l'état du verrou.",
+    "resultOk": "Verrouillé. {{sessions}} autres sessions et {{tokens}} tokens terminés. {{kept}} tokens internes conservés.",
+    "resultPartial": "Verrouillé, mais tout n'a pas été terminé : {{sessionFailures}} fermetures de session et {{tokenFailures}} révocations de token ont échoué. Les déploiements sont gelés. Révoquez le reste à la main et consultez le journal d'audit.",
+    "unlockedNote": "Verrou levé. Les sessions et tokens terminés par le verrou restent révoqués. Les push refusés pendant le verrou ne sont pas rejoués, faites un nouveau push. Les déploiements mis en file avant le verrou s'exécutent maintenant."
+  },
+  "dialog": {
+    "reasonLabel": "Motif",
+    "reasonHint": "Consigné dans le journal d'audit. Jusqu'à {{max}} caractères.",
+    "reasonPlaceholder": "Fuite d'un token de deploy signalée",
+    "lock": {
+      "title": "Verrouiller cette instance ?",
+      "description": "À utiliser si vous soupçonnez une fuite d'identifiant ou une intrusion. L'effet est immédiat.",
+      "confirm": "Verrouiller maintenant",
+      "pending": "Verrouillage...",
+      "stepUp": "Confirmez que c'est vous pour verrouiller cette instance.",
+      "effects": {
+        "deploys": "Les déploiements sont gelés : nouveaux déploiements, mises à jour d'image, applications de stack et d'IaC et webhooks de push sont refusés jusqu'au déverrouillage.",
+        "keeps": "Les rollbacks et les redémarrages de santé continuent de fonctionner.",
+        "sessions": "Toutes les autres sessions sont déconnectées.",
+        "tokens": "Tous les tokens utilisateur et CI prennent fin. Les tokens éphémères du plan de contrôle lui-même sont conservés.",
+        "actor": "Cette session reste connectée."
+      }
+    },
+    "unlock": {
+      "title": "Lever le verrou d'urgence ?",
+      "description": "Les déploiements refonctionnent dès la confirmation.",
+      "confirm": "Déverrouiller maintenant",
+      "pending": "Déverrouillage...",
+      "stepUp": "Confirmez que c'est vous pour lever le verrou.",
+      "effects": {
+        "deploys": "Les déploiements refonctionnent. Ceux mis en file avant le verrou s'exécutent maintenant.",
+        "revoked": "Les sessions et tokens terminés par le verrou restent révoqués.",
+        "pushes": "Les push refusés pendant le verrou ne sont pas rejoués. Faites un nouveau push."
+      }
+    }
+  }
+}

@@ -47,7 +47,7 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeployCompose))
 
 	// Service template catalog (service_templates.go, ADR 015):
-	// read-only, static, served straight from internal/catalog.Templates,
+	// read-only, static, served straight from internal/catalog.Templates(),
 	// no store involved. AbilityRead like every other passive view.
 	mux.HandleFunc("GET /api/v1/service-templates", rt.requireAbility(AbilityRead, rt.handleListServiceTemplates))
 	mux.HandleFunc("GET /api/v1/service-templates/{id}", rt.requireAbility(AbilityRead, rt.handleGetServiceTemplate))

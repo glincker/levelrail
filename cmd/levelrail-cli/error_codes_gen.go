@@ -13,6 +13,8 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "build_out_of_memory", Source: "deploy", Why: "The build ran out of memory and was killed.", Fix: "Give the build node more memory, reduce parallelism in the build (for example lower the bundler worker count), or build a smaller target."},
 	{Code: "build_step_failed", Source: "deploy", Why: "A command in the build exited with an error.", Fix: "See the failing build step above in the log excerpt, fix that command or what it depends on, then redeploy."},
 	{Code: "build_timeout", Source: "deploy", Why: "The build ran past its time limit.", Fix: "Enable the remote build cache, split slow stages, or raise the build timeout, then retry."},
+	{Code: "bulk_confirm_required", Source: "api", Why: "", Fix: ""},
+	{Code: "bulk_too_many_apps", Source: "api", Why: "", Fix: ""},
 	{Code: "compile_error", Source: "deploy", Why: "The application code failed to compile during the build.", Fix: "Fix the compiler error shown in the log excerpt (the file and line are in the decisive line), confirm it builds locally, then redeploy."},
 	{Code: "compose_apply_failed", Source: "plan and apply", Why: "A step after a compose deploy failed; a first deploy is removed again.", Fix: ""},
 	{Code: "compose_mode_conflict", Source: "plan and apply", Why: "An App sets both spec.compose and spec.service.", Fix: ""},
@@ -38,6 +40,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "docker_unavailable", Source: "api", Why: "", Fix: ""},
 	{Code: "docker_unreachable", Source: "deploy", Why: "The control plane could not reach the Docker daemon on the target node.", Fix: "Confirm the Docker daemon is running and reachable on the node, then retry the deploy."},
 	{Code: "dockerfile_error", Source: "deploy", Why: "The Dockerfile is invalid or a file it references is missing from the build context.", Fix: "Check build.path and build.baseDirectory in the app spec, fix the Dockerfile syntax, and make sure every COPY source is committed and not excluded by .dockerignore. A repo with no Dockerfile builds with build.type railpack (--build-type railpack), which a manual rebuild does not remember."},
+	{Code: "emergency_locked", Source: "api", Why: "", Fix: ""},
 	{Code: "env_contract_blocked", Source: "deploy", Why: "The app's env contract is not met, so the deploy stopped before any container changed and the previous release keeps serving.", Fix: "Open the env editor and set or correct the listed keys, then redeploy. The CLI can list them with apps env contract check."},
 	{Code: "env_dual_home", Source: "api", Why: "", Fix: ""},
 	{Code: "env_key_invalid", Source: "api", Why: "", Fix: ""},
@@ -97,5 +100,6 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "sync_secret_in_repo", Source: "plan and apply", Why: "A synced document holds a literal secret value.", Fix: ""},
 	{Code: "synced_externally", Source: "plan and apply", Why: "The resource is owned by an outside source.", Fix: ""},
 	{Code: "timeout", Source: "api", Why: "", Fix: ""},
+	{Code: "token_ip_not_allowed", Source: "api", Why: "", Fix: ""},
 	{Code: "unavailable", Source: "plan and apply", Why: "The control plane does not serve this resource.", Fix: ""},
 }

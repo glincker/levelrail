@@ -20,6 +20,7 @@ import {
   useSupplyChainSettings,
 } from '../queries/supplyChain'
 import { ScanFailurePolicy } from './ScanFailurePolicy'
+import { SupplyChainRuntimeSettings } from './SupplyChainRuntimeSettings'
 import { SupplyChainExceptionsPanel } from './SupplyChainExceptionsPanel'
 import type { ScanGate, SupplyChainSettings } from '../types/supplyChain'
 
@@ -270,6 +271,7 @@ function SupplyChainForm({
             onChange={changeGate}
           />
           {blocked && <ScanFailurePolicy />}
+          <SupplyChainRuntimeSettings />
           <SupplyChainExceptionsPanel appName={appName} />
           {blocked && (
             <div className="space-y-1.5">

@@ -1,0 +1,52 @@
+{
+  "banner": {
+    "title": "El bloqueo de emergencia está activo. Los despliegues están congelados.",
+    "action": "Revisar y desbloquear"
+  },
+  "lockedBy": "Bloqueado por {{who}} el {{at}}.",
+  "reason": "Motivo: {{reason}}",
+  "unknownActor": "un administrador",
+  "card": {
+    "title": "Bloqueo de emergencia",
+    "description": "Congela los despliegues y cierra de golpe todas las demás sesiones y los tokens de usuario, por ejemplo tras una credencial filtrada. Los rollbacks y los reinicios por salud siguen funcionando.",
+    "stateOff": "Sin bloqueo.",
+    "lock": "Bloquear esta instancia",
+    "unlock": "Levantar el bloqueo",
+    "docs": "Guía de acceso de emergencia",
+    "loadError": "No se pudo leer el estado del bloqueo.",
+    "resultOk": "Bloqueado. Se cerraron {{sessions}} sesiones ajenas y {{tokens}} tokens. Se conservaron {{kept}} tokens internos.",
+    "resultPartial": "Bloqueado, pero no todo se cerró: fallaron {{sessionFailures}} cierres de sesión y {{tokenFailures}} revocaciones de tokens. Los despliegues están congelados. Revoca el resto a mano y revisa el registro de auditoría.",
+    "unlockedNote": "Bloqueo levantado. Las sesiones y los tokens que cerró el bloqueo siguen revocados. Los push rechazados durante el bloqueo no se reenvían, así que haz push de nuevo. Los despliegues en cola antes del bloqueo se ejecutan ahora."
+  },
+  "dialog": {
+    "reasonLabel": "Motivo",
+    "reasonHint": "Se guarda en el registro de auditoría. Hasta {{max}} caracteres.",
+    "reasonPlaceholder": "Se reportó un token de deploy filtrado",
+    "lock": {
+      "title": "¿Bloquear esta instancia?",
+      "description": "Úsalo si sospechas de una credencial filtrada o de un intruso. Surte efecto de inmediato.",
+      "confirm": "Bloquear ahora",
+      "pending": "Bloqueando...",
+      "stepUp": "Confirma que eres tú para bloquear esta instancia.",
+      "effects": {
+        "deploys": "Los despliegues se congelan: se rechazan los despliegues nuevos, las actualizaciones de imagen, las aplicaciones de stack e IaC y los webhooks de push hasta que desbloquees.",
+        "keeps": "Los rollbacks y los reinicios por salud siguen funcionando.",
+        "sessions": "Todas las demás sesiones se cierran.",
+        "tokens": "Se acaban todos los tokens de usuario y de CI. Los tokens efímeros del propio plano de control se conservan.",
+        "actor": "Esta sesión sigue abierta."
+      }
+    },
+    "unlock": {
+      "title": "¿Levantar el bloqueo de emergencia?",
+      "description": "Los despliegues vuelven a funcionar al confirmar.",
+      "confirm": "Desbloquear ahora",
+      "pending": "Desbloqueando...",
+      "stepUp": "Confirma que eres tú para levantar el bloqueo.",
+      "effects": {
+        "deploys": "Los despliegues vuelven a funcionar. Los que estaban en cola antes del bloqueo se ejecutan ahora.",
+        "revoked": "Las sesiones y los tokens que cerró el bloqueo siguen revocados.",
+        "pushes": "Los push rechazados durante el bloqueo no se reenvían. Haz push de nuevo."
+      }
+    }
+  }
+}

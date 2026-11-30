@@ -1,0 +1,52 @@
+{
+  "banner": {
+    "title": "O bloqueio de emergência está ativo. Os deploys estão congelados.",
+    "action": "Revisar e desbloquear"
+  },
+  "lockedBy": "Bloqueado por {{who}} em {{at}}.",
+  "reason": "Motivo: {{reason}}",
+  "unknownActor": "um administrador",
+  "card": {
+    "title": "Bloqueio de emergência",
+    "description": "Congela os deploys e encerra de uma vez todas as outras sessões e os tokens de usuário, por exemplo após o vazamento de uma credencial. Rollbacks e reinícios por saúde continuam funcionando.",
+    "stateOff": "Sem bloqueio.",
+    "lock": "Bloquear esta instância",
+    "unlock": "Remover o bloqueio",
+    "docs": "Guia de acesso de emergência",
+    "loadError": "Não foi possível ler o estado do bloqueio.",
+    "resultOk": "Bloqueado. {{sessions}} outras sessões e {{tokens}} tokens encerrados. {{kept}} tokens internos mantidos.",
+    "resultPartial": "Bloqueado, mas nem tudo foi encerrado: {{sessionFailures}} encerramentos de sessão e {{tokenFailures}} revogações de token falharam. Os deploys estão congelados. Revogue o restante manualmente e confira o log de auditoria.",
+    "unlockedNote": "Bloqueio removido. As sessões e os tokens encerrados pelo bloqueio continuam revogados. Pushes recusados durante o bloqueio não são reenviados, então faça push de novo. Os deploys na fila antes do bloqueio rodam agora."
+  },
+  "dialog": {
+    "reasonLabel": "Motivo",
+    "reasonHint": "Registrado no log de auditoria. Até {{max}} caracteres.",
+    "reasonPlaceholder": "Vazamento de token de deploy reportado",
+    "lock": {
+      "title": "Bloquear esta instância?",
+      "description": "Use quando suspeitar de uma credencial vazada ou de um invasor. Vale na hora.",
+      "confirm": "Bloquear agora",
+      "pending": "Bloqueando...",
+      "stepUp": "Confirme que é você para bloquear esta instância.",
+      "effects": {
+        "deploys": "Os deploys congelam: novos deploys, atualizações de imagem, aplicações de stack e IaC e webhooks de push são recusados até você desbloquear.",
+        "keeps": "Rollbacks e reinícios por saúde continuam funcionando.",
+        "sessions": "Todas as outras sessões são encerradas.",
+        "tokens": "Todos os tokens de usuário e de CI terminam. Os tokens de curta duração do próprio plano de controle ficam.",
+        "actor": "Esta sessão continua conectada."
+      }
+    },
+    "unlock": {
+      "title": "Remover o bloqueio de emergência?",
+      "description": "Os deploys voltam a funcionar quando você confirmar.",
+      "confirm": "Desbloquear agora",
+      "pending": "Desbloqueando...",
+      "stepUp": "Confirme que é você para remover o bloqueio.",
+      "effects": {
+        "deploys": "Os deploys voltam a funcionar. Os que estavam na fila antes do bloqueio rodam agora.",
+        "revoked": "As sessões e os tokens encerrados pelo bloqueio continuam revogados.",
+        "pushes": "Pushes recusados durante o bloqueio não são reenviados. Faça push de novo."
+      }
+    }
+  }
+}

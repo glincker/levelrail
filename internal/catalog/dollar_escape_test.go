@@ -60,7 +60,7 @@ func TestDollarEscape_DoubleDollarIsLegalAndUnescaped(t *testing.T) {
 		}
 	}
 	// The compiled catalog predates the escape: none of those may carry one.
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		if len(findDollarEscapes(tpl.Compose)) == 0 {
 			continue
 		}

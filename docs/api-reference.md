@@ -344,6 +344,10 @@ Endpoints for:
 | POST | /api/v1/settings/previews/domain/setup | AbilityRoot | handlePreviewDomainSetup |
 | DELETE | /api/v1/settings/previews/domain | AbilityRoot | handlePreviewDomainDisable |
 | POST | /api/v1/settings/previews/domain/check | AbilityRoot | handlePreviewDomainCheck |
+| PUT | /api/v1/auth/tokens/{id}/networks | Session | handleSetTokenNetworks |
+| GET | /api/v1/security/emergency-lock | AbilityRoot | handleGetEmergencyLock |
+| POST | /api/v1/security/emergency-lock | AbilityRoot | handleEmergencyLock |
+| POST | /api/v1/security/emergency-unlock | AbilityRoot | handleEmergencyUnlock |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -830,11 +834,11 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/cancel | AbilityDeploy | handleCancelPipelineJob |
 | GET | /api/v1/apps/{name}/pipeline-cache | AbilityRead | handleGetPipelineStepCache |
 | DELETE | /api/v1/apps/{name}/pipeline-cache | AbilityWrite | handleClearPipelineStepCache |
-| GET | /api/v1/apps/{name}/notes | AbilityRead |  |
-| PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 | GET | /api/v1/apps/{name}/supply-chain/exceptions | AbilityRead | handleListScanExceptions |
 | POST | /api/v1/apps/{name}/supply-chain/exceptions | AbilityWrite | handleCreateScanException |
 | DELETE | /api/v1/apps/{name}/supply-chain/exceptions/{id} | AbilityWrite | handleDeleteScanException |
+| GET | /api/v1/apps/{name}/notes | AbilityRead |  |
+| PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
 </Accordion>
 
@@ -2708,6 +2712,8 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/addons/{id} | AbilityRoot | handleAddonsRemove |
 | GET | /api/v1/hub | AbilityRead | handleGetHub |
 | POST | /api/v1/addons/install-file | AbilityRoot | handleAddonsInstallFile |
+| GET | /api/v1/template-upgrades | AbilityRead | handleListTemplateUpgrades |
+| POST | /api/v1/template-upgrades/bulk | AbilityDeploy | handleBulkTemplateUpgrade |
 | POST | /mcp | Public |  |
 
 ## See also

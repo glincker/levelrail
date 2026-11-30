@@ -1015,6 +1015,16 @@
         "title": "El correo no está configurado",
         "message": "Todavía no hay un proveedor de correo configurado.",
         "action": "Añade uno en Ajustes, Correo, y reintenta."
+      },
+      "emergencyLocked": {
+        "title": "Despliegues bloqueados",
+        "message": "Un bloqueo de emergencia está congelando los despliegues en esta instancia.",
+        "action": "Un usuario root puede levantarlo en Seguridad, Política. Los rollbacks y los reinicios por salud siguen funcionando."
+      },
+      "tokenIpNotAllowed": {
+        "title": "Dirección no permitida",
+        "message": "Este token está limitado a ciertas redes y la solicitud llegó desde otra dirección.",
+        "action": "Usa el token desde una red permitida, o pide a su propietario que edite las redes permitidas en Ajustes, Tokens."
       }
     },
     "generic": "Algo salió mal en el servidor.",

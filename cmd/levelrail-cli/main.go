@@ -457,6 +457,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCosts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "spend":
 		return runSpend(prog, args[1:], stdout, stderr, lookupEnv)
+	case "supply-chain":
+		return runSupplyChain(prog, args[1:], stdout, stderr, lookupEnv)
 	case "usage":
 		return runUsage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ingress-limits":
@@ -655,6 +657,7 @@ Usage:
   %[1]s tui [--read-only] [flags]                             interactive terminal UI: apps, databases, deploys, logs, restart
   %[1]s advisor findings|summary|apply|dismiss|snooze [flags]  resource advice (beta): limits, idle apps, database tuning
   %[1]s resources list|tag|untag|views [flags]                 every app, database, node, domain, bucket and network in one list, tags, bulk tag with --dry-run, saved views
+  %[1]s supply-chain gate show|set open|closed [flags]         scan gate behaviour when a scan fails
   %[1]s usage report|settings|budgets [flags]                  cost showback per app, project and team
   %[1]s spend caps list|status|set|rm|dry-run|override        per app and project spend caps with a deploy guard and a pause preview
   %[1]s costs explore|budgets [flags]                         cost explorer with forecast and movers, named budgets with alerts and a 100%% action

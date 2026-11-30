@@ -497,5 +497,16 @@
       "approve_token": "Um token signin:approve que você possui",
       "host_command": "O comando approve-signin no servidor"
     }
+  },
+  "supplyRuntime": {
+    "sbomLabel": "Escanear imagens implantadas de um registro",
+    "sbomHint": "Também gera uma lista de materiais para imagens de registro prontas no deploy, e as escaneia e controla como um build. Imagens atrás de login do registro são ignoradas. Vale para todo app com escaneamento ativo.",
+    "hoursLabel": "Reescanear versões em execução a cada (horas)",
+    "hoursHint": "0 desativa. Caso contrário, cada app com escaneamento ativo é reescaneado a partir da lista de materiais guardada com essa frequência (máx. {{max}}), nunca com o host ocupado. Novos achados críticos disparam o alerta de novo crítico.",
+    "perPassLabel": "Apps por passada",
+    "perPassHint": "Quantos apps cada varredura reescaneia, um por vez, para espalhar uma frota grande em várias passadas (1 a {{max}}).",
+    "save": "Salvar reescaneamento",
+    "saved": "Configuração da cadeia de suprimentos salva.",
+    "error": "Não foi possível salvar a configuração da cadeia de suprimentos."
   }
 }

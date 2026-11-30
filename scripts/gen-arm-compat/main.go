@@ -101,7 +101,7 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	out := page(catalog.Templates, catalog.PlatformsData().ScannedAt, smokeResults(string(status)))
+	out := page(catalog.Templates(), catalog.PlatformsData().ScannedAt, smokeResults(string(status)))
 	old, _ := os.ReadFile(pagePath)
 	if string(old) == out {
 		return

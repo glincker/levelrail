@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"sync"
 
 	"gopkg.in/yaml.v3"
 )
@@ -104,10 +105,17 @@ func loadContribTemplates(fsys fs.FS) ([]Template, error) {
 	return out, nil
 }
 
-// contribTemplates is every contrib/*.yaml template, decoded once at
-// package init. A malformed file is a build-breaking error: the same
-// fail-fast severity as a bad embedded migration, not a silent drop.
-var contribTemplates = mustLoadContribTemplates()
+var (
+	contribOnce sync.Once
+	contribData []Template
+)
+
+// contribTemplates is every contrib/*.yaml template, decoded once on first
+// use. A malformed file panics: fail-fast, not a silent drop.
+func contribTemplates() []Template {
+	contribOnce.Do(func() { contribData = mustLoadContribTemplates() })
+	return contribData
+}
 
 func mustLoadContribTemplates() []Template {
 	tpls, err := loadContribTemplates(contribFS)

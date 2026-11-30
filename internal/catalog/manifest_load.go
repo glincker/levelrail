@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"path"
 	"sort"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/compose"
 	"gopkg.in/yaml.v3"
@@ -216,9 +217,17 @@ func validateComposeWith(body []byte, grants map[string][]string) (map[string]bo
 	return out, nil
 }
 
-// manifestTemplates is every embedded manifest, loaded once at init; a bad
-// manifest is a build-breaking error, the same severity as contrib files.
-var manifestTemplates = mustLoadManifestTemplates()
+var (
+	manifestOnce sync.Once
+	manifestData []Template
+)
+
+// loadedManifests is every embedded manifest, loaded once on first use; a bad
+// manifest panics, the same severity as contrib files.
+func loadedManifests() []Template {
+	manifestOnce.Do(func() { manifestData = mustLoadManifestTemplates() })
+	return manifestData
+}
 
 func mustLoadManifestTemplates() []Template {
 	ms, err := LoadManifests(manifestFS, manifestDir)

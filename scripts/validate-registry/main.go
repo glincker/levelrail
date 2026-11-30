@@ -75,7 +75,7 @@ func inCatalog(id string) bool { return catalog.IsCompiledID(id) }
 // knownCategories are the categories the shipped catalog already uses.
 func knownCategories() map[string]bool {
 	out := map[string]bool{}
-	for _, t := range catalog.Templates {
+	for _, t := range catalog.Templates() {
 		out[t.Category] = true
 	}
 	return out

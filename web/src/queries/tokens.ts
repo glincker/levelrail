@@ -182,3 +182,43 @@ export function useCleanupTokens() {
     },
   })
 }
+
+// PUT /api/v1/auth/tokens/{id}/networks (internal/api/token_networks.go). Session
+// only; an empty list lifts the limit. Errors keep their status and code.
+export async function setTokenNetworks(vars: {
+  id: string
+  networks: string[]
+}): Promise<string[]> {
+  const res = await fetch(
+    `/api/v1/auth/tokens/${encodeURIComponent(vars.id)}/networks`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ allowed_networks: vars.networks }),
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(
+        res,
+        `update token networks failed: ${res.status}`,
+      ),
+    )
+  }
+  const body = (await res.json().catch(() => null)) as {
+    allowed_networks?: string[]
+  } | null
+  return body?.allowed_networks ?? []
+}
+
+export function useSetTokenNetworks() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: setTokenNetworks,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tokenKeys.all })
+    },
+  })
+}

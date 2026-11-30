@@ -57,6 +57,35 @@ While you can still sign in, create a token in **Settings, CLI Access** named `b
 | Session policy blocks your address | `levelrail access-policy-reset --yes` removes every session policy |
 | CLI already logged in | `levelrail-cli auth login --device`, approved from any signed-in session |
 
+## Emergency lock
+
+On a suspected compromise a root user can lock the instance with `POST /api/v1/security/emergency-lock`. The body carries `confirm: "LOCK"`, a `reason` and a fresh `step_up` proof (the dashboard's step-up grant or the owner's password). One action then:
+
+- freezes every deploy, including overrides, until unlocked. The freeze is stored in the database and survives a restart;
+- ends every other session and revokes every token, including CI exchange and other owner-less tokens. The acting session (or the acting token) stays, and so do the control plane's own short-lived tokens (assistant, stack drift and stack sync). Node and agent credentials are certificates and join tokens, not API tokens, and are not touched. CI and stack OIDC exchanges are refused while locked;
+- writes one audit row (`emergency.lock`) with the reason and the counts, never a secret.
+
+If any revocation fails, the call answers `207` with the failure counts, and the audit row records them; run it again. Nothing is deleted. Saved freeze overrides do not apply during a lock. Rollbacks, the reconciler (health restarts, crash recovery) and backups keep running; scheduled restarts and scheduled deploys are skipped, and git or webhook pushes are refused, not held, so push again after the unlock. Deploys queued before the lock run after it.
+
+Unlock with `POST /api/v1/security/emergency-unlock` (root, `confirm: "UNLOCK"`, a `reason`, the same `step_up` as the lock, audited as `emergency.unlock`). Check the state with `GET /api/v1/security/emergency-lock`. Unlocking lifts the deploy freeze only: revoked sessions and tokens stay revoked, so sign in again or mint new tokens.
+
+If you locked yourself out of every root credential, lift the lock from the host. It works with the control plane stopped and writes an audit row:
+
+```bash
+sudo APP_DATA_DIR=/var/lib/levelrail-data /usr/local/bin/levelrail emergency-unlock --yes
+sudo APP_DATA_DIR=/var/lib/levelrail-data /usr/local/bin/levelrail emergency-token --ttl 1h
+```
+
+### From the CLI
+
+```bash
+lrail security lock --reason "suspected token leak" --confirm LOCK
+lrail security lock-status
+lrail security unlock --reason "rotated and verified" --confirm UNLOCK
+```
+
+The reason is required. The word `LOCK` (or `UNLOCK`) must be typed at the prompt or passed with `--confirm`; `--yes` does not replace it. Your password is asked for at a hidden prompt, never taken from flags or the environment. When some revocations fail the lock still holds, the command exits `9` with the counts, and running it again retries them. `lock-status` and all three commands accept `--json`.
+
 ## Locked out by a session policy
 
 An IP allowlist or a required second factor in a [session policy](session-policy.md) can lock everyone out, including holders of an emergency token. Remove every session policy from the host, then sign in again:
