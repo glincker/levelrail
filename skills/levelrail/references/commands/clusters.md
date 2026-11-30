@@ -32,7 +32,7 @@ Usage:
   levelrail-cli clusters pull-secret list <cluster> [flags]  stored registry credentials (names and hosts only)
   levelrail-cli clusters pull-secret remove <cluster> <name> [flags]  delete a stored registry credential
   levelrail-cli clusters local plan [flags]           print (never run) the k3s install and uninstall commands for this host
-  levelrail-cli clusters rbac --namespace NS [--cluster-read] [flags]  print a namespace-scoped ServiceAccount, Role and RoleBinding (--cluster-read adds a read-only ClusterRole for nodes, namespaces and ingresses, needed for --host)
+  levelrail-cli clusters rbac --namespace NS [--cluster-read] [--workloads] [flags]  print a namespace-scoped ServiceAccount, Role and RoleBinding (--cluster-read adds a read-only ClusterRole for nodes, namespaces and ingresses, needed for --host; --workloads adds one for deployments, needed for clusters workloads)
 
 Credentials come from a file, or "-" for stdin, never from an argument.
 ```
@@ -75,7 +75,7 @@ Usage:
   levelrail-cli clusters pull-secret list <cluster> [flags]  stored registry credentials (names and hosts only)
   levelrail-cli clusters pull-secret remove <cluster> <name> [flags]  delete a stored registry credential
   levelrail-cli clusters local plan [flags]           print (never run) the k3s install and uninstall commands for this host
-  levelrail-cli clusters rbac --namespace NS [--cluster-read] [flags]  print a namespace-scoped ServiceAccount, Role and RoleBinding (--cluster-read adds a read-only ClusterRole for nodes, namespaces and ingresses, needed for --host)
+  levelrail-cli clusters rbac --namespace NS [--cluster-read] [--workloads] [flags]  print a namespace-scoped ServiceAccount, Role and RoleBinding (--cluster-read adds a read-only ClusterRole for nodes, namespaces and ingresses, needed for --host; --workloads adds one for deployments, needed for clusters workloads)
 
 Credentials come from a file, or "-" for stdin, never from an argument.
 ```

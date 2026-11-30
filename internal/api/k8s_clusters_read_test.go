@@ -71,7 +71,8 @@ func TestK8sListNodesAndNamespaces(t *testing.T) {
 func TestWriteK8sCallErrorNamesMissingPermission(t *testing.T) {
 	rec := httptest.NewRecorder()
 	writeK8sCallError(rec, &k8sconn.StatusError{Code: http.StatusForbidden}, "list nodes")
-	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), "list nodes") || !strings.Contains(rec.Body.String(), "cluster-scope") {
+	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), "list nodes") || !strings.Contains(rec.Body.String(), "cluster-scope") ||
+		!strings.Contains(rec.Body.String(), "does not grant it, add the read-only ClusterRole from clusters rbac --cluster-read") {
 		t.Fatalf("got %d %s", rec.Code, rec.Body.String())
 	}
 }
