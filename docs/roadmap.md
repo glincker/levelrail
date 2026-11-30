@@ -157,7 +157,7 @@ The first items in [Now, next, later](#now-next-later) (real public ACME, multi-
 - Container runtime: Docker Engine API only.
 - Scheduler: no bin-packing or affinity rules. Resource-aware placement, failure-domain spread and autoscaling are built, see [ADR 033](https://github.com/glincker/levelrail/blob/main/adr/033-scale-out-roadmap-and-non-goal-reversal.md) and [ADR 036](https://github.com/glincker/levelrail/blob/main/adr/036-autoscaler-dry-runs-and-multi-ingress-readiness.md).
 - Service mesh: WireGuard plus DNS only.
-- Windows or non-Linux nodes.
+- Native Windows containers. Windows hosts run Linux containers as nodes, see [ADR 093](https://github.com/glincker/levelrail/blob/main/adr/093-windows-nodes.md).
 - Managed cloud offering: not before the self-hosted version has real users.
 - AI in the reconciliation path: AI is a read-and-suggest layer on top of the API.
 - Kubernetes compatibility: no CRDs, no custom orchestration standard.

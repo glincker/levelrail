@@ -24,14 +24,16 @@ type Server struct {
 // Host is the docker host URL clients dial to reach the guard.
 func (s *Server) Host() string { return "unix://" + s.Socket }
 
-// UpstreamSocket turns a docker host URL into the Unix socket path the
-// guard forwards to. Only unix:// hosts can be guarded.
+// UpstreamSocket turns a docker host URL into the address the guard forwards
+// to: a unix socket path, or on Windows a named pipe path from npipe://.
 func UpstreamSocket(host string) (string, error) {
-	path, ok := strings.CutPrefix(host, "unix://")
-	if !ok || path == "" {
-		return "", fmt.Errorf("dockerguard: upstream %q is not a unix socket, only unix:// hosts can be guarded", host)
+	if path, ok := strings.CutPrefix(host, "unix://"); ok && path != "" {
+		return path, nil
 	}
-	return path, nil
+	if pipe, ok := upstreamPipe(host); ok {
+		return pipe, nil
+	}
+	return "", fmt.Errorf("dockerguard: upstream %q cannot be guarded: only unix:// hosts, and npipe:// on Windows", host)
 }
 
 // Listen creates the guard socket at socket (mode 0600, parent 0700) and

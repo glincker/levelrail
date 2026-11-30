@@ -65,8 +65,7 @@ func New(cfg Config) *Guard {
 	upstream := cfg.Upstream
 	transport := &http.Transport{
 		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			var d net.Dialer
-			return d.DialContext(ctx, "unix", upstream)
+			return dialUpstream(ctx, upstream)
 		},
 		DisableCompression: true,
 		ForceAttemptHTTP2:  false,
