@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/alerting"
@@ -22,6 +23,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/githubapp"
+	"github.com/glincker/levelrail/internal/keyfile"
 	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/internal/pkgregistry"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -95,27 +97,27 @@ func devFixturesFile() string {
 // key persisted in (or first generated into) dataDir. masterKeyFilePath
 // is "" for an env-sourced key, so rotation knows it cannot persist it.
 func loadSecretsManager(db *store.DB, dataDir string, opts ...secrets.ManagerOption) (mgr *secrets.Manager, masterKeyFilePath string, err error) {
+	ctx := context.Background()
 	if serialized := os.Getenv("APP_MASTER_KEY"); serialized != "" {
-		plain, err := openMasterKeyMaterial(context.Background(), serialized, os.Getenv)
+		mk, err := loadEnvMasterKey(ctx, serialized)
 		if err != nil {
-			return nil, "", fmt.Errorf("open master key from APP_MASTER_KEY: %w", err)
-		}
-		mk, err := secrets.LoadMasterKey(plain)
-		if err != nil {
-			return nil, "", fmt.Errorf("load master key from APP_MASTER_KEY: %w", err)
+			return nil, "", err
 		}
 		mgr = secrets.NewManager(db, mk, opts...)
-		mgr.Preload(context.Background())
+		mgr.Preload(ctx)
 		return mgr, "", nil
 	}
 
-	mk, keyPath, err := loadOrGenerateMasterKey(dataDir)
+	mk, keyPath, created, err := loadOrCreateMasterKey(dataDir)
 	if err != nil {
 		return nil, "", err
 	}
+	if created {
+		noteMissingMasterKey(ctx, db, mk, keyPath)
+	}
 	mgr = secrets.NewManager(db, mk, opts...)
-	promoted, err := mgr.RecoverPendingMasterKey(context.Background(), keyPath, func(raw string) (string, error) {
-		return openMasterKeyMaterial(context.Background(), raw, os.Getenv)
+	promoted, err := mgr.RecoverPendingMasterKey(ctx, keyPath, func(raw string) (string, error) {
+		return openMasterKeyMaterial(ctx, raw, os.Getenv)
 	})
 	if err != nil {
 		return nil, "", fmt.Errorf("recover interrupted master key rotation: %w", err)
@@ -123,59 +125,103 @@ func loadSecretsManager(db *store.DB, dataDir string, opts ...secrets.ManagerOpt
 	if promoted {
 		slog.Info("master key rotation was interrupted; completed it from the staged key file")
 	}
-	mgr.Preload(context.Background())
+	mgr.Preload(ctx)
 	return mgr, keyPath, nil
+}
+
+func loadEnvMasterKey(ctx context.Context, serialized string) (*secrets.MasterKey, error) {
+	plain, err := openMasterKeyMaterial(ctx, serialized, os.Getenv)
+	if err != nil {
+		return nil, fmt.Errorf("open master key from APP_MASTER_KEY: %w", err)
+	}
+	mk, err := secrets.LoadMasterKey(plain)
+	if err != nil {
+		return nil, fmt.Errorf("load master key from APP_MASTER_KEY: %w", err)
+	}
+	return mk, nil
+}
+
+// noteMissingMasterKey flags a key generated while wrapped secrets already exist:
+// boot goes on as before, but DR status and doctor keep warning until the original key is back.
+func noteMissingMasterKey(ctx context.Context, db *store.DB, mk *secrets.MasterKey, keyPath string) {
+	rows, err := db.WrappedDEKs(ctx)
+	if err != nil {
+		slog.Warn("could not check for stored secrets after creating a master key", slog.String("error", err.Error()))
+		return
+	}
+	if len(rows) == 0 {
+		return
+	}
+	slog.Error("MASTER KEY MISSING WHILE SECRETS EXIST: a new master key was created and every stored secret is unreadable under it; stop the control plane and restore master.key or APP_MASTER_KEY from the escrow bundle",
+		slog.String("path", keyPath), slog.Int("stored_secret_keys", len(rows)))
+	if err := db.RecordMasterKeyMissing(ctx, mk.Fingerprint(), time.Now()); err != nil {
+		slog.Error("could not record the missing master key warning", slog.String("error", err.Error()))
+	}
 }
 
 // loadOrGenerateMasterKey loads a previously persisted master key from
 // dataDir, or generates and persists a fresh one if none exists yet.
 func loadOrGenerateMasterKey(dataDir string) (mk *secrets.MasterKey, keyPath string, err error) {
-	if err := os.MkdirAll(dataDir, 0o750); err != nil { //nolint:gosec // operator-controlled startup config, not user input
-		return nil, "", fmt.Errorf("create data dir for master key: %w", err)
-	}
-	keyPath = filepath.Join(dataDir, masterKeyFilename)
-	if custom := strings.TrimSpace(os.Getenv(envMasterKeyFile)); custom != "" {
-		if !filepath.IsAbs(custom) {
-			return nil, "", fmt.Errorf("%s must be an absolute path, got %q", envMasterKeyFile, custom)
-		}
-		keyPath = custom
-		if err := os.MkdirAll(filepath.Dir(keyPath), 0o700); err != nil { //nolint:gosec // operator-set absolute path from startup config
-			return nil, "", fmt.Errorf("create directory for %s: %w", envMasterKeyFile, err)
-		}
-		if st, err := os.Stat(keyPath); err == nil && st.Mode().Perm()&0o077 != 0 { //nolint:gosec // operator-set absolute path from startup config
-			return nil, "", fmt.Errorf("%s %s has mode %o, want 0600: run chmod 600 on it", envMasterKeyFile, keyPath, st.Mode().Perm())
-		}
-	}
+	mk, keyPath, _, err = loadOrCreateMasterKey(dataDir)
+	return mk, keyPath, err
+}
 
+// loadOrCreateMasterKey is loadOrGenerateMasterKey that also reports whether the key was just created.
+func loadOrCreateMasterKey(dataDir string) (mk *secrets.MasterKey, keyPath string, created bool, err error) {
+	keyPath, err = masterKeyPath(dataDir)
+	if err != nil {
+		return nil, "", false, err
+	}
 	serialized, readErr := os.ReadFile(keyPath) //nolint:gosec // operator-controlled data directory path, not user input
 	switch {
 	case readErr == nil:
 		plain, err := openMasterKeyMaterial(context.Background(), string(serialized), os.Getenv)
 		if err != nil {
-			return nil, "", fmt.Errorf("open persisted master key: %w", err)
+			return nil, "", false, fmt.Errorf("open persisted master key: %w", err)
 		}
 		mk, err := secrets.LoadMasterKey(plain)
 		if err != nil {
-			return nil, "", fmt.Errorf("load persisted master key: %w", err)
+			return nil, "", false, fmt.Errorf("load persisted master key: %w", err)
 		}
-		return mk, keyPath, nil
+		return mk, keyPath, false, nil
 	case !os.IsNotExist(readErr):
 		// Never treat an I/O failure as 'no key yet': regenerating would orphan every secret already wrapped.
-		return nil, "", fmt.Errorf("read persisted master key at %s: %w", keyPath, readErr)
+		return nil, "", false, fmt.Errorf("read persisted master key at %s: %w", keyPath, readErr)
 	}
 
 	mk, err = secrets.GenerateMasterKey()
 	if err != nil {
-		return nil, "", fmt.Errorf("generate master key: %w", err)
+		return nil, "", false, fmt.Errorf("generate master key: %w", err)
 	}
 	sealed, err := sealMasterKeyMaterial(context.Background(), mk.String(), os.Getenv)
 	if err != nil {
-		return nil, "", fmt.Errorf("wrap new master key: %w", err)
+		return nil, "", false, fmt.Errorf("wrap new master key: %w", err)
 	}
-	if err := os.WriteFile(keyPath, []byte(sealed), 0o600); err != nil { //nolint:gosec // operator-controlled data directory path, not user input
-		return nil, "", fmt.Errorf("persist master key: %w", err)
+	if err := keyfile.Write(keyPath, []byte(sealed)); err != nil {
+		return nil, "", false, fmt.Errorf("persist master key: %w", err)
 	}
-	return mk, keyPath, nil
+	return mk, keyPath, true, nil
+}
+
+// masterKeyPath resolves where the master key file lives and checks its permissions.
+func masterKeyPath(dataDir string) (string, error) {
+	if err := os.MkdirAll(dataDir, 0o750); err != nil { //nolint:gosec // operator-controlled startup config, not user input
+		return "", fmt.Errorf("create data dir for master key: %w", err)
+	}
+	keyPath := filepath.Join(dataDir, masterKeyFilename)
+	if custom := strings.TrimSpace(os.Getenv(envMasterKeyFile)); custom != "" {
+		if !filepath.IsAbs(custom) {
+			return "", fmt.Errorf("%s must be an absolute path, got %q", envMasterKeyFile, custom)
+		}
+		keyPath = custom
+		if err := os.MkdirAll(filepath.Dir(keyPath), 0o700); err != nil { //nolint:gosec // operator-set absolute path from startup config
+			return "", fmt.Errorf("create directory for %s: %w", envMasterKeyFile, err)
+		}
+		if st, err := os.Stat(keyPath); err == nil && st.Mode().Perm()&0o077 != 0 { //nolint:gosec // operator-set absolute path from startup config
+			return "", fmt.Errorf("%s %s has mode %o, want 0600: run chmod 600 on it", envMasterKeyFile, keyPath, st.Mode().Perm())
+		}
+	}
+	return keyPath, nil
 }
 
 // Shared by the git webhook and the manual build trigger, so both use one BuildKit connection.

@@ -31,11 +31,13 @@ type CPDRSettings struct {
 	LastDrillPartial  bool
 	LastDrillDetail   string
 	LastDrillMs       int64
+	// EscrowMasterFP is the master key fingerprint the last escrow bundle holds.
+	EscrowMasterFP string
 }
 
 const cpDRColumns = `install_id, enabled, target_id, recipients, schedule, retain_daily, retain_weekly, retain_monthly,
 	drill_schedule, escrow_target_id, escrow_generated_at, escrow_acked_at, last_backup_at, last_backup_key,
-	last_backup_error, last_attempt_at, last_drill_at, last_drill_ok, last_drill_partial, last_drill_detail, last_drill_ms`
+	last_backup_error, last_attempt_at, last_drill_at, last_drill_ok, last_drill_partial, last_drill_detail, last_drill_ms, escrow_master_fp`
 
 func parseCPDRTime(s string) time.Time {
 	t, err := time.Parse(time.RFC3339, s)
@@ -63,7 +65,7 @@ func (db *DB) GetCPDRSettings(ctx context.Context) (CPDRSettings, error) {
 	err := db.QueryRowContext(ctx, `SELECT `+cpDRColumns+` FROM control_plane_dr_settings WHERE id = 1`).Scan(
 		&s.InstallID, &enabled, &s.TargetID, &recipients, &s.Schedule, &s.RetainDaily, &s.RetainWeekly, &s.RetainMonthly,
 		&s.DrillSchedule, &s.EscrowTargetID, &escGen, &escAck, &lastBackup, &s.LastBackupKey,
-		&s.LastBackupError, &lastAttempt, &lastDrillAt, &drillOK, &drillPartial, &s.LastDrillDetail, &s.LastDrillMs)
+		&s.LastBackupError, &lastAttempt, &lastDrillAt, &drillOK, &drillPartial, &s.LastDrillDetail, &s.LastDrillMs, &s.EscrowMasterFP)
 	if err != nil {
 		return CPDRSettings{}, fmt.Errorf("store: get control plane dr settings: %w", err)
 	}
@@ -126,8 +128,8 @@ func (db *DB) RecordCPDRDrill(ctx context.Context, at time.Time, ok, partial boo
 }
 
 // RecordCPDREscrow stamps escrow generation and clears any earlier acknowledgement.
-func (db *DB) RecordCPDREscrow(ctx context.Context, at time.Time) error {
-	if _, err := db.ExecContext(ctx, `UPDATE control_plane_dr_settings SET escrow_generated_at = ?, escrow_acked_at = '' WHERE id = 1`, formatCPDRTime(at)); err != nil {
+func (db *DB) RecordCPDREscrow(ctx context.Context, at time.Time, masterFP string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE control_plane_dr_settings SET escrow_generated_at = ?, escrow_acked_at = '', escrow_master_fp = ? WHERE id = 1`, formatCPDRTime(at), masterFP); err != nil {
 		return fmt.Errorf("store: record control plane dr escrow: %w", err)
 	}
 	return nil

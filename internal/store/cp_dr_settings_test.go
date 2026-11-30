@@ -42,7 +42,7 @@ func TestCPDRSettings_RoundTrip(t *testing.T) {
 	if err := db.AckCPDREscrow(ctx, now); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.RecordCPDREscrow(ctx, now); err != nil {
+	if err := db.RecordCPDREscrow(ctx, now, ""); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.AckCPDREscrow(ctx, now.Add(time.Minute)); err != nil {

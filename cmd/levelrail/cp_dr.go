@@ -12,6 +12,7 @@ import (
 	"filippo.io/age"
 
 	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -29,6 +30,11 @@ func setupControlPlaneDR(ctx context.Context, logger *slog.Logger, db *store.DB,
 	resolver := &objectstore.Resolver{Store: db, Secrets: secretsManager}
 	svc := cpbackup.NewService(db, db, cpbackup.ResolverDestinations{Resolver: resolver}, dataDir, version.Version, cpbackup.OptionsFromEnv(os.LookupEnv), logger)
 	svc.DrillIdentities = drillIdentities(logger)
+	svc.MasterFingerprint = secretsManager.MasterFingerprint
+	svc.MasterKeyMissing = func(ctx context.Context) bool {
+		fp, err := db.MasterKeyMissingFP(ctx)
+		return err == nil && fp != "" && fp == secretsManager.MasterFingerprint()
+	}
 	router.SetControlPlaneDR(svc, escrowMaterialReader(masterKeyFilePath, dataDir, os.Getenv))
 	go svc.Run(ctx)
 	if interval := cpbackup.ReplicaInterval(os.LookupEnv); interval > 0 {
@@ -64,6 +70,13 @@ func escrowMaterialReader(masterKeyFilePath, dataDir string, getenv func(string)
 			data, err := os.ReadFile(filepath.Join(dataDir, name)) //nolint:gosec // fixed file names in the operator data dir
 			if err == nil {
 				files[name] = string(data)
+			}
+		}
+		// Without the data backup key, losing this host strands every sealed app backup.
+		lookup := func(k string) (string, bool) { v := getenv(k); return v, v != "" }
+		if path := backup.KeyFilePath(lookup, dataDir); path != "" {
+			if data, err := os.ReadFile(path); err == nil { //nolint:gosec // operator-configured key path
+				files[cpbackup.BackupKeyFile] = string(data)
 			}
 		}
 		return cpbackup.EscrowMaterial{MasterKey: key, Files: files}, nil

@@ -209,6 +209,16 @@ Fix: Set the secret again: this creates a new bound value: `levelrail-cli apps s
 
 Still stuck: Check control plane logs for slot errors: `levelrail logs --since 1h | grep "bound to a different slot"`.
 
+### "Master key missing while secrets exist" warning
+
+The control plane generated a new master key because none was found, while the database already held encrypted secrets. It keeps running, but every stored secret is unreadable under the new key, and DR status and doctor keep warning while that key is active.
+
+1. Stop the control plane.
+2. Restore the original `master.key` into the data directory (or set `APP_MASTER_KEY`), for example from the escrow bundle: `levelrail-cli control-plane-backups escrow open <bundle> --identity <file> --extract DIR`.
+3. Start the control plane again. There is no override in this release.
+
+`levelrail restore` and `restore --dry-run` warn when the key in place cannot read the backup. On a fresh host the first start already created its own `master.key`: replace it with the one from the escrow bundle of the backup's time before starting.
+
 ## Next steps
 
 <CardGroup cols={2}>

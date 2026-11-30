@@ -10,6 +10,8 @@ import (
 
 	"filippo.io/age"
 	"github.com/klauspost/compress/zstd"
+
+	"github.com/glincker/levelrail/internal/keyfile"
 )
 
 // Backup object codecs recorded on store.BackupHistory.Codec. The empty
@@ -151,19 +153,27 @@ func LoadSealer(lookup func(string) (string, bool), dataDir string) (*Sealer, er
 	if v, ok := lookup(EnvBackupEncryption); ok && strings.EqualFold(strings.TrimSpace(v), "off") {
 		return &Sealer{}, nil
 	}
-	path, _ := lookup(EnvBackupEncryptionKey)
-	path = strings.TrimSpace(path)
+	path := KeyFilePath(lookup, dataDir)
 	if path == "" {
-		if dataDir == "" {
-			return &Sealer{}, nil
-		}
-		path = filepath.Join(dataDir, "backup-encryption.key")
+		return &Sealer{}, nil
 	}
 	id, err := loadOrCreateIdentity(path)
 	if err != nil {
 		return nil, err
 	}
 	return &Sealer{Recipients: []age.Recipient{id.Recipient()}, Identities: []age.Identity{id}}, nil
+}
+
+// KeyFileName is the default backup sealing key file inside the data directory.
+const KeyFileName = "backup-encryption.key"
+
+// KeyFilePath resolves the backup sealing key file, or "" when there is none to use.
+func KeyFilePath(lookup func(string) (string, bool), dataDir string) string {
+	path, _ := lookup(EnvBackupEncryptionKey)
+	if path = strings.TrimSpace(path); path != "" || dataDir == "" {
+		return path
+	}
+	return filepath.Join(dataDir, KeyFileName)
 }
 
 func loadOrCreateIdentity(path string) (*age.X25519Identity, error) {
@@ -190,7 +200,7 @@ func loadOrCreateIdentity(path string) (*age.X25519Identity, error) {
 		return nil, fmt.Errorf("create key directory: %w", err)
 	}
 	body := "# backup encryption key, keep a copy off this machine\n# public key: " + id.Recipient().String() + "\n" + id.String() + "\n"
-	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+	if err := keyfile.Write(path, []byte(body)); err != nil {
 		return nil, fmt.Errorf("write backup encryption key: %w", err)
 	}
 	return id, nil
