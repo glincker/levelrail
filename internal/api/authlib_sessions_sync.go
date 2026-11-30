@@ -77,3 +77,11 @@ func (a *libSyncedAuth) DeleteUser(ctx context.Context, id string) error {
 	}
 	return nil
 }
+
+// MarkUserEmailVerified forwards to the wrapped store; the embedded interface alone would hide it.
+func (a *libSyncedAuth) MarkUserEmailVerified(ctx context.Context, id string) error {
+	if v, ok := a.AuthStore.(emailVerifier); ok {
+		return v.MarkUserEmailVerified(ctx, id)
+	}
+	return nil
+}
