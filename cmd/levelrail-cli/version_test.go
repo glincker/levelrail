@@ -166,3 +166,20 @@ func TestDisplayCLIVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestRun_Version_HostileServerVersionNeverPrinted(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"current_version":"v1.2.3\u001b]0;owned\u0007","update_available":false}`))
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"version", "--server", "--api-url", srv.URL})
+	if strings.Contains(stdout, "\x1b") || strings.Contains(stdout, "owned") {
+		t.Errorf("a hostile server version reached the terminal: %q", stdout)
+	}
+	jsonOut, _ := runCLIExpectOK(t, []string{"version", "--server", "--api-url", srv.URL, "--json"})
+	if strings.Contains(jsonOut, "owned") || strings.Contains(jsonOut, `\u001b`) {
+		t.Errorf("a hostile server version reached the JSON output: %q", jsonOut)
+	}
+}

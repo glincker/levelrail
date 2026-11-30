@@ -243,10 +243,6 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
 
     function Confirm-Signature([string]$SumsFile, [string]$BaseUrl, [string]$VersionTag) {
         if ($verifyMode -eq 'off') { return }
-        if ((Get-EnvValue 'LEVELRAIL_SKIP_VERIFY') -eq '1' -and $verifyMode -ne 'require') {
-            Write-Warn 'LEVELRAIL_SKIP_VERIFY=1: skipping the signature check on checksums.txt'
-            return
-        }
         $cosign = Get-Command cosign -ErrorAction SilentlyContinue
         if (-not $cosign) {
             if ($verifyMode -eq 'require') {
@@ -261,6 +257,10 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         } catch {
             if ($verifyMode -eq 'require') { Stop-Install "APP_INSTALL_VERIFY=require but $VersionTag publishes no checksums.txt.sigstore.json" }
             if (Test-SignedEra $VersionTag) {
+                if ((Get-EnvValue 'LEVELRAIL_SKIP_VERIFY') -eq '1') {
+                    Write-Warn "LEVELRAIL_SKIP_VERIFY=1: $VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, installing on the checksum alone"
+                    return
+                }
                 Stop-Install "$VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry, or set LEVELRAIL_SKIP_VERIFY=1 (or APP_INSTALL_VERIFY=off) to install on the checksum alone."
             }
             Write-Warn "$VersionTag publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
@@ -418,7 +418,20 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     $written = New-Object System.Collections.Generic.List[string]
     $shortOk = $false
     $hashNew = (Get-FileHash -LiteralPath $binPath -Algorithm SHA256).Hash
-    for ($attempt = 1; $attempt -le 3 -and -not $shortOk; $attempt++) {
+    # A lrail.exe this installer did not write (not in the install record, not our binary) is left alone, like the sh installer.
+    $shortForeign = $false
+    if (Test-Path -LiteralPath $shortPath) {
+        $recordedBefore = @()
+        if (Test-Path -LiteralPath $recordPath -PathType Leaf) {
+            $recordedBefore = @(Get-Content -LiteralPath $recordPath | ForEach-Object { $_.Trim() })
+        }
+        $sameAsNew = (Get-FileHash -LiteralPath $shortPath -Algorithm SHA256).Hash -eq $hashNew
+        if (($recordedBefore -notcontains $shortPath) -and -not $sameAsNew) {
+            $shortForeign = $true
+            Write-Warn "$shortPath already exists and this installer did not create it, leaving it alone and skipping the lrail completions"
+        }
+    }
+    for ($attempt = 1; $attempt -le 3 -and -not $shortOk -and -not $shortForeign; $attempt++) {
         try {
             Copy-Item -LiteralPath $binPath -Destination $shortPath -Force
             $shortOk = $true
@@ -428,6 +441,8 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     }
     if ($shortOk) {
         $written.Add($shortPath)
+    } elseif ($shortForeign) {
+        # Already warned above; nothing to copy or record.
     } elseif ((Test-Path -LiteralPath $shortPath) -and ((Get-FileHash -LiteralPath $shortPath -Algorithm SHA256).Hash -ne $hashNew)) {
         # A locked, older lrail.exe would keep running the previous release, so say so loudly.
         Stop-Install "could not replace ${shortPath} and it is older than $binPath. Close any terminal running lrail and run the installer again."

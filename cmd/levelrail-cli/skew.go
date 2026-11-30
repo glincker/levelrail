@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/cliupdate"
 )
 
@@ -91,6 +92,9 @@ func skewServerURL(prog string, lookupEnv func(string) (string, bool)) string {
 
 // recordServerVersion stores a version a command already fetched; it never makes a request.
 func recordServerVersion(prog, serverURL, ver string) {
+	if ver = apiclient.CleanServerVersion(ver); ver == "" {
+		return
+	}
 	serverURL = strings.TrimRight(serverURL, "/")
 	if dir, err := configDir(prog); err == nil {
 		cliupdate.RecordServerVersion(dir, serverURL, ver)

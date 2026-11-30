@@ -68,8 +68,8 @@ func WithServerVersion(fn func(serverURL, version string)) Option {
 	return func(c *Client) { c.onServerVersion = fn }
 }
 
-// cleanServerVersion keeps only short printable ASCII so a hostile header never reaches a file or a terminal.
-func cleanServerVersion(v string) string {
+// CleanServerVersion keeps only short printable ASCII so a hostile header or JSON body never reaches a file or a terminal.
+func CleanServerVersion(v string) string {
 	v = strings.TrimSpace(v)
 	if v == "" || len(v) > maxServerVersionLen {
 		return ""
@@ -264,7 +264,7 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	if w := resp.Header.Get(EnvContractWarningHeader); err == nil && w != "" && c.onContractWarn != nil {
 		c.onContractWarn(w)
 	}
-	if v := cleanServerVersion(resp.Header.Get(ServerVersionHeader)); v != "" && c.token != "" && c.onServerVersion != nil {
+	if v := CleanServerVersion(resp.Header.Get(ServerVersionHeader)); v != "" && c.token != "" && c.onServerVersion != nil {
 		c.onServerVersion(c.baseURL, v)
 	}
 	var apiErr *APIError

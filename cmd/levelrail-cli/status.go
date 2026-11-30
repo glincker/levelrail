@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Top-level because it reports the control plane's own Docker reachability, not a per-node signal.
@@ -55,9 +57,10 @@ func runStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		if err := renderResult(stdout, of.Format, of.Query, status, func() {
 			printSystemStatusHuman(stdout, status)
 			// Best effort: an older server or a restricted token just omits the line.
-			if up, err := client.GetUpdates(context.Background()); err == nil && up.CurrentVersion != "" {
-				recordServerVersion(prog, resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), up.CurrentVersion)
-				_, _ = fmt.Fprintf(stdout, "server version:      %s (cli %s)\n", up.CurrentVersion, displayCLIVersion(localVersionInfo()))
+			if up, err := client.GetUpdates(context.Background()); err == nil && apiclient.CleanServerVersion(up.CurrentVersion) != "" {
+				serverVer := apiclient.CleanServerVersion(up.CurrentVersion)
+				recordServerVersion(prog, resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), serverVer)
+				_, _ = fmt.Fprintf(stdout, "server version:      %s (cli %s)\n", serverVer, displayCLIVersion(localVersionInfo()))
 			}
 			if pol, err := client.GetUpgradePolicy(context.Background()); err == nil {
 				printUpgradeNotice(stdout, prog, pol)

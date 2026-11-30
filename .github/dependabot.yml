@@ -96,6 +96,13 @@ updates:
       npm-deps:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # i18next 27 and react-i18next 18 add about 50 kB to the first-load vendor chunk
+      # (257 kB to 308 kB, budget 266 kB). Revisit when there is first-load headroom.
+      - dependency-name: "i18next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-i18next"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

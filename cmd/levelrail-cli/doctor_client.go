@@ -415,7 +415,7 @@ func (r *doctorClientRun) apiStatus(c *doctorClientCheck, resp *http.Response, t
 	case code >= 200 && code < 300:
 		var out apiclient.UpdatesResource
 		_ = json.NewDecoder(io.LimitReader(resp.Body, doctorBodyLimit)).Decode(&out)
-		r.serverVer = out.CurrentVersion
+		r.serverVer = apiclient.CleanServerVersion(out.CurrentVersion)
 		c.Status, c.Message = doctorOK, "authenticated request accepted"
 		if took > r.wait(envDoctorSlowLatency, defaultDoctorSlow) {
 			c.Status, c.Why = doctorWarn, "the server answered, but slowly"
