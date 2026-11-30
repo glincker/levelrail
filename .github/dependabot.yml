@@ -1,4 +1,7 @@
 version: 2
+# Cap on open dependency PRs: the per-ecosystem open-pull-requests-limit values
+# below (5+2+2+5+5) plus DEPS_MAX_OPEN (default 12) enforced by the weekly
+# deps-sweeper, which stops rebasing the oldest PRs above it.
 updates:
   - package-ecosystem: "gomod"
     directory: "/"

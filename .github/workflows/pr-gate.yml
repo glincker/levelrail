@@ -1,0 +1,55 @@
+name: pr-gate
+
+# Refreshes the glinr-bot verdict comment when checks finish. Runs the base
+# (default) branch code only and reads the PR through the API, never the PR head.
+on:
+  workflow_run:
+    workflows: ["CI", "pr-security", "secret-scan"]
+    types: [completed]
+
+concurrency:
+  group: pr-gate-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+permissions:
+  pull-requests: write
+  checks: read
+  issues: write
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ vars.RELEASE_APP_CLIENT_ID != '' && join(github.event.workflow_run.pull_requests.*.number, '') != '' }}
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
+          permission-issues: write
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Re-evaluate the gate
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          APP_LOGIN: glinr-bot[bot]
+          GOFLAGS: -mod=readonly
+          GOTOOLCHAIN: local
+        run: go run ./scripts/glinr-bot

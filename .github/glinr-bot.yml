@@ -45,9 +45,9 @@ gate:
   max_rows: 40
   required:
     - "CI required"
-    - "secret-scan / gitleaks"
+    - "gitleaks"
   advisory:
     - "pr-security / zizmor"
     - "pr-security / Dependency review"
     - "commit-semver"
-    - "CI / Coverage gate"
+    - "Coverage gate"
