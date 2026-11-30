@@ -21,10 +21,12 @@ export function ConnectGuide({
   onUseForm,
   onUseEks,
   onUseGke,
+  onUseAks,
 }: Readonly<{
   onUseForm: (local: boolean) => void
   onUseEks: () => void
   onUseGke: () => void
+  onUseAks: () => void
 }>) {
   const { t } = useTranslation('clusters')
   const settings = useRuntimeSettings()
@@ -36,6 +38,7 @@ export function ConnectGuide({
     settings.data?.settings.find((s) => s.key === key)?.value === true
   const eksOn = flag('k8s.eks_enabled')
   const gkeOn = flag('k8s.gke_enabled')
+  const aksOn = flag('k8s.aks_enabled')
   const localOn = flag('k8s.local_clusters_enabled')
   const suggested = recommendRoute(reachable, local)
 
@@ -61,7 +64,8 @@ export function ConnectGuide({
 
   function badge(route: GuideRoute) {
     if (route === 'firewalled') return t('guide.comingSoon')
-    if (route === 'cloud') return eksOn || gkeOn ? t('guide.available') : null
+    if (route === 'cloud')
+      return eksOn || gkeOn || aksOn ? t('guide.available') : null
     return null
   }
 
@@ -185,7 +189,7 @@ export function ConnectGuide({
             <li className="rounded bg-muted px-1.5 py-0.5">
               {t('guide.cloud.aks')}
               {': '}
-              {t('guide.comingSoon')}
+              {aksOn ? t('guide.available') : t('guide.turnOnInSettings')}
             </li>
           </ul>
           {eksOn ? (
@@ -232,6 +236,32 @@ export function ConnectGuide({
           ) : (
             <p className="text-muted-foreground">
               {t('guide.cloud.gkeOffHint')}{' '}
+              <a
+                href="/settings/security-runtime"
+                className="underline underline-offset-2"
+              >
+                {t('guide.cloud.settingsLink')}
+              </a>
+            </p>
+          )}
+          {aksOn ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted-foreground">
+                {t('guide.cloud.aksOnHint')}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  onUseAks()
+                }}
+              >
+                {t('guide.cloud.useAks')}
+              </Button>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">
+              {t('guide.cloud.aksOffHint')}{' '}
               <a
                 href="/settings/security-runtime"
                 className="underline underline-offset-2"

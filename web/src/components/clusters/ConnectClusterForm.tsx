@@ -9,6 +9,7 @@ import { SecretInput } from '@/components/ui/secret-input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { AksConnectForm } from './AksConnectForm'
 import { ConnectGuide } from './ConnectGuide'
 import { EksConnectForm } from './EksConnectForm'
 import { GkeConnectForm } from './GkeConnectForm'
@@ -19,7 +20,7 @@ import {
 } from '../../queries/clusters'
 import type { ConnectClusterInput } from '../../types/clusters'
 
-type Mode = 'token' | 'kubeconfig' | 'eks' | 'gke'
+type Mode = 'token' | 'kubeconfig' | 'eks' | 'gke' | 'aks'
 
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
@@ -112,6 +113,10 @@ export function ConnectClusterForm({
           setMode('gke')
           setShowGuide(false)
         }}
+        onUseAks={() => {
+          setMode('aks')
+          setShowGuide(false)
+        }}
       />
     )
   }
@@ -126,6 +131,7 @@ export function ConnectClusterForm({
         { value: 'kubeconfig', label: t('connect.modeKubeconfig') },
         { value: 'eks', label: t('connect.modeEks') },
         { value: 'gke', label: t('connect.modeGke') },
+        { value: 'aks', label: t('connect.modeAks') },
       ]}
     />
   )
@@ -136,6 +142,10 @@ export function ConnectClusterForm({
 
   if (mode === 'gke') {
     return <GkeConnectForm existing={existing} modeSwitch={modeSwitch} />
+  }
+
+  if (mode === 'aks') {
+    return <AksConnectForm existing={existing} modeSwitch={modeSwitch} />
   }
 
   return (
