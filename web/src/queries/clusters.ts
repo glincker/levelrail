@@ -110,6 +110,10 @@ export function isEksDisabled(error: unknown): boolean {
   return error instanceof ApiError && error.code === 'k8s_eks_disabled'
 }
 
+export function isGkeDisabled(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'k8s_gke_disabled'
+}
+
 export function useClusterNodes(name: string, enabled: boolean) {
   return useQuery({
     queryKey: clusterKeys.nodes(name),

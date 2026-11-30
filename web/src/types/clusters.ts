@@ -55,8 +55,13 @@ export interface ConnectClusterInput {
   ca?: string
   allow_cluster_admin?: boolean
   kind?: ClusterKind
-  auth?: 'aws_eks'
+  auth?: 'aws_eks' | 'gcp_gke'
   eks?: EksConnectCredentials
+  gke?: GkeConnectCredentials
+}
+
+export interface GkeConnectCredentials {
+  service_account_key: string
 }
 
 export interface EksConnectCredentials {

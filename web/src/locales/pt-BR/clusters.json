@@ -39,7 +39,8 @@
     "localDisabled": "Clusters locais estão desativados.",
     "localDisabledHint": "Ative a configuração k8s.local_clusters_enabled em Configurações, Segurança e execução.",
     "localDisabledLink": "Abrir Segurança e execução",
-    "modeEks": "Amazon EKS"
+    "modeEks": "Amazon EKS",
+    "modeGke": "Google GKE"
   },
   "auth": {
     "token": "Token",
@@ -287,7 +288,10 @@
       "eksOffHint": "Turn on the runtime setting k8s.eks_enabled to use EKS.",
       "settingsLink": "Open Security and runtime",
       "useToken": "Use server and token",
-      "useEks": "Use Amazon EKS form"
+      "useEks": "Use Amazon EKS form",
+      "gkeOnHint": "GKE support is on. Connect it with a service account key, the cluster API server URL and its CA.",
+      "gkeOffHint": "Turn on the runtime setting k8s.gke_enabled to use GKE.",
+      "useGke": "Use Google GKE form"
     },
     "useForm": "Continue",
     "localOffNote": "Local clusters are currently off in settings."
@@ -321,5 +325,30 @@
     "iamToken": "The key needs no IAM policy for the login token itself. Create an access key for a dedicated, least privilege IAM user or role.",
     "iamMap": "Map that principal to Kubernetes with an EKS access entry (aws eks create-access-entry, then an access policy scoped to one namespace), or on older clusters with an aws-auth ConfigMap mapUsers or mapRoles entry.",
     "iamBind": "Bind that Kubernetes user or group to the namespaced Role from levelrail-cli clusters rbac."
+  },
+  "gke": {
+    "title": "Connect a Google GKE cluster",
+    "experimental": "Experimental, untested against a real cluster.",
+    "server": "API server URL",
+    "serverHint": "The cluster endpoint from gcloud container clusters describe. It must be an IP address or end in .gke.goog.",
+    "serverHostWarning": "This host is not an IP address and does not end in .gke.goog. Levelrail refuses it unless the runtime setting k8s.gke_any_server_host is on.",
+    "ca": "CA certificate",
+    "caHint": "PEM, decoded from masterAuth.clusterCaCertificate. Paste it or choose a file.",
+    "caFile": "Choose a file",
+    "caFileLabel": "CA certificate file",
+    "key": "Service account key (JSON)",
+    "keyFile": "Choose a key file",
+    "keyFileLabel": "Service account key file",
+    "keyHint": "Paste the JSON or choose the file. It is checked here, sent once, stored sealed and never shown again.",
+    "keyInvalid": "This is not a service account key. It needs type service_account, client_email and private_key.",
+    "keyLoaded": "Key for {{email}} is ready.",
+    "submit": "Connect Google GKE",
+    "disabled": "Google GKE is turned off.",
+    "disabledHint": "Turn on the runtime setting k8s.gke_enabled in Settings, Security and runtime.",
+    "disabledLink": "Open Security and runtime",
+    "hostRefused": "Levelrail refused this server host. It must be an IP address or end in .gke.goog, or the runtime setting k8s.gke_any_server_host must be on.",
+    "iamSummary": "What permissions do I need?",
+    "iamRole": "Give a dedicated service account the role roles/container.clusterViewer on the project, and nothing broader. Avoid cluster admin roles.",
+    "iamBind": "Bind that service account email as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
   }
 }

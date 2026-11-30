@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { ConnectGuide } from './ConnectGuide'
 import { EksConnectForm } from './EksConnectForm'
+import { GkeConnectForm } from './GkeConnectForm'
 import { suggestClusterName } from '../../lib/clusterName'
 import {
   isLocalClustersDisabled,
@@ -18,7 +19,7 @@ import {
 } from '../../queries/clusters'
 import type { ConnectClusterInput } from '../../types/clusters'
 
-type Mode = 'token' | 'kubeconfig' | 'eks'
+type Mode = 'token' | 'kubeconfig' | 'eks' | 'gke'
 
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
@@ -107,6 +108,10 @@ export function ConnectClusterForm({
           setMode('eks')
           setShowGuide(false)
         }}
+        onUseGke={() => {
+          setMode('gke')
+          setShowGuide(false)
+        }}
       />
     )
   }
@@ -120,12 +125,17 @@ export function ConnectClusterForm({
         { value: 'token', label: t('connect.modeToken') },
         { value: 'kubeconfig', label: t('connect.modeKubeconfig') },
         { value: 'eks', label: t('connect.modeEks') },
+        { value: 'gke', label: t('connect.modeGke') },
       ]}
     />
   )
 
   if (mode === 'eks') {
     return <EksConnectForm existing={existing} modeSwitch={modeSwitch} />
+  }
+
+  if (mode === 'gke') {
+    return <GkeConnectForm existing={existing} modeSwitch={modeSwitch} />
   }
 
   return (

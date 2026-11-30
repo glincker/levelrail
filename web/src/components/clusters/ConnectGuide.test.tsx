@@ -28,7 +28,10 @@ function stubSettings(eks: boolean) {
       Promise.resolve(
         new Response(
           JSON.stringify({
-            settings: [{ key: 'k8s.eks_enabled', value: eks }],
+            settings: [
+              { key: 'k8s.eks_enabled', value: eks },
+              { key: 'k8s.gke_enabled', value: eks },
+            ],
             restart: {},
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } },
@@ -90,6 +93,8 @@ describe('ConnectGuide', () => {
       await screen.findByText(/k8s\.eks_enabled to use EKS/),
     ).toBeInTheDocument()
     expect(screen.getByText(/Amazon EKS: Turn on in settings/)).toBeVisible()
+    expect(screen.getByText(/Google GKE: Turn on in settings/)).toBeVisible()
+    expect(screen.getByText(/k8s\.gke_enabled to use GKE/)).toBeInTheDocument()
   })
 
   it('marks EKS available when the setting is on', async () => {
@@ -98,5 +103,12 @@ describe('ConnectGuide', () => {
     wrap(<ConnectClusterForm existing={[]} startWithGuide />)
     await user.click(screen.getByRole('button', { name: /Amazon EKS/ }))
     expect(await screen.findByText(/Amazon EKS: Available/)).toBeVisible()
+    expect(screen.getByText(/Google GKE: Available/)).toBeVisible()
+    await user.click(
+      screen.getByRole('button', { name: 'Use Google GKE form' }),
+    )
+    expect(
+      screen.getByRole('form', { name: 'Connect a Google GKE cluster' }),
+    ).toBeVisible()
   })
 })
