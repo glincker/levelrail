@@ -77,7 +77,7 @@ func TestVaultAddressGuardBlocksLinkLocalAndPrivate(t *testing.T) {
 		t.Fatalf("loopback with private addresses off must be blocked, got %v", err)
 	}
 	allow := NewResolverWith(func(context.Context) Tunables { return Tunables{Timeout: time.Second, AllowPrivate: true} })
-	cfg.Address = "http://169.254.169.254"
+	cfg.Address = "https://169.254.169.254"
 	if _, err := allow.Resolve(context.Background(), cfg, "static", "app", "k"); !errors.Is(err, ErrBlockedAddress) {
 		t.Fatalf("metadata address must stay blocked even when private is allowed, got %v", err)
 	}

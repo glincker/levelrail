@@ -13,6 +13,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/vault"
 )
 
 // TransitName is the backend name stored in a wrapped master key.
@@ -114,7 +116,9 @@ func (v *VaultTransit) call(ctx context.Context, op string, body any, out any) e
 	}
 	c := v.Client
 	if c == nil {
-		c = &http.Client{Timeout: transitTimeout}
+		// The token header and the key body must never follow a redirect to another origin.
+		base, _ := url.Parse(v.Addr)
+		c = &http.Client{Timeout: transitTimeout, CheckRedirect: vault.SameOriginRedirect(base)}
 	}
 	resp, err := c.Do(req)
 	if err != nil {

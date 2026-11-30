@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	neturl "net/url"
 	"strings"
 	"sync"
 	"time"
@@ -45,6 +46,17 @@ func (s AWSLoginSpec) mount() string {
 	return "aws"
 }
 
+// serverID is the configured server id header value, else the Vault host.
+func (s AWSLoginSpec) serverID() string {
+	if s.ServerID != "" {
+		return s.ServerID
+	}
+	if u, err := neturl.Parse(s.Address); err == nil && u.Hostname() != "" {
+		return u.Hostname()
+	}
+	return s.Address
+}
+
 type loginEntry struct {
 	token   string
 	renewAt time.Time
@@ -74,9 +86,8 @@ func signedIdentityRequest(ctx context.Context, spec AWSLoginSpec, k AWSCredenti
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset=utf-8")
-	if spec.ServerID != "" {
-		req.Header.Set(serverIDHdr, spec.ServerID)
-	}
+	// Always bind the signed request to a Vault server so it cannot be replayed to another one.
+	req.Header.Set(serverIDHdr, spec.serverID())
 	sum := sha256.Sum256([]byte(stsBody))
 	creds := aws.Credentials{AccessKeyID: k.AccessKeyID, SecretAccessKey: k.SecretAccessKey, SessionToken: k.SessionToken}
 	if err := v4.NewSigner().SignHTTP(ctx, creds, req, hex.EncodeToString(sum[:]), "sts", "us-east-1", now); err != nil {
