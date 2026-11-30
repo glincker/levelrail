@@ -130,3 +130,24 @@ export interface K8sDeploymentStatus {
   ingress_address?: string
   reason?: string
 }
+
+export interface K8sRevision {
+  revision: number
+  image: string
+  created: string
+  ready_replicas: number
+  current: boolean
+}
+
+export interface K8sRolloutHistory {
+  app: string
+  namespace: string
+  revisions: K8sRevision[]
+}
+
+export interface K8sRolloutUndoResult {
+  app: string
+  namespace: string
+  revision: number
+  image: string
+}

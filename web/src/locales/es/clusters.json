@@ -1,5 +1,5 @@
 {
-  "title": "Clústeres",
+  "title": "Kubernetes",
   "description": "Conecta clústeres de Kubernetes, compruébalos y consulta sus nodos y espacios de nombres.",
   "loadFailed": "No se pudieron cargar los clústeres.",
   "disabled": {
@@ -190,5 +190,50 @@
     "version": "Versión",
     "nodesReady": "{{ready}} de {{total}} nodos listos",
     "ratio": "{{percent}} % listo"
+  },
+  "rollout": {
+    "title": "Rollout history",
+    "toggle": "History",
+    "toggleNamed": "Rollout history for {{name}}",
+    "loadFailed": "Could not load the rollout history.",
+    "empty": "No revisions found.",
+    "revision": "Revision {{n}}",
+    "current": "Current",
+    "ready_one": "{{count}} ready",
+    "ready_other": "{{count}} ready",
+    "undo": "Undo to this",
+    "undoNamed": "Undo to revision {{n}}",
+    "confirmTitle": "Roll back to revision {{n}}?",
+    "confirmDescription": "{{app}} will roll back to {{image}}. Pods are replaced one by one.",
+    "confirm": "Roll back",
+    "pending": "Rolling back",
+    "done": "Rolled back to revision {{n}}",
+    "problem": {
+      "locked": "Emergency lock is on. Release it before rolling back.",
+      "gone": "That revision is gone from the cluster. Refresh the history.",
+      "current": "That revision is already the current one."
+    }
+  },
+  "appTarget": {
+    "legend": "Where it runs",
+    "toggle": "Deploy to a Kubernetes cluster",
+    "cluster": "Cluster",
+    "namespace": "Namespace",
+    "noClusters": "Connect a cluster on the Kubernetes page first.",
+    "errors": {
+      "disabled": "Cluster targets are off. Turn on the runtime setting k8s.app_target_enabled.",
+      "root_only": "Only root can deploy an app to a cluster.",
+      "cluster_unknown": "That cluster is not connected to this Levelrail. Connect it first.",
+      "cluster_not_connected": "That cluster is not ready yet. Test the connection and try again.",
+      "unsupported": "This action is not available for an app that runs on a cluster. Deploy again to roll it out.",
+      "immutable": "An app cannot move between this host and a cluster once it exists."
+    }
+  },
+  "appsSection": {
+    "title": "Kubernetes",
+    "count_one": "{{count}} app",
+    "count_other": "{{count}} apps",
+    "manage": "Manage clusters",
+    "notFound": "Not found"
   }
 }

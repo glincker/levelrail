@@ -216,6 +216,8 @@ export interface CreateAppRequest {
   secret_env?: string[]
   secrets?: Record<string, string>
   resources?: { memory_bytes?: number }
+  /** Run the app on a connected cluster; root only, needs k8s.app_target_enabled. */
+  target?: { kind: 'kubernetes'; cluster: string; namespace: string }
 }
 
 // POST /api/v1/apps. Rejects a name that already exists with a 409

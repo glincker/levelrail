@@ -448,7 +448,7 @@
         "iam": "IAMポリシー",
         "imageScanning": "イメージスキャン",
         "bootstrapScripts": "ブートストラップスクリプト",
-        "clusters": "クラスター",
+        "clusters": "Kubernetes",
         "keys": "キーとトークン",
         "team": "チーム",
         "auditLog": "監査ログ"
