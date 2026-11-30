@@ -210,6 +210,10 @@ func (rt *Router) createLocalUser(ctx context.Context, email, displayName, passw
 // createLocalUserInTeam is createLocalUser for a user joining teamID as role
 // instead of the default team.
 func (rt *Router) createLocalUserInTeam(ctx context.Context, email, displayName, password string, abilities []string, teamID, role string) (store.User, error) {
+	return rt.createLocalUserWithEmailState(ctx, email, displayName, password, abilities, teamID, role, false)
+}
+
+func (rt *Router) createLocalUserWithEmailState(ctx context.Context, email, displayName, password string, abilities []string, teamID, role string, emailUnverified bool) (store.User, error) {
 	email = identity.NormalizeEmail(email)
 	hash, err := hashPassword(password)
 	if err != nil {
@@ -224,14 +228,15 @@ func (rt *Router) createLocalUserInTeam(ctx context.Context, email, displayName,
 	}
 	hashStr := string(hash)
 	user := store.User{
-		ID:           id,
-		Email:        email,
-		DisplayName:  displayName,
-		PasswordHash: &hashStr,
-		Abilities:    abilities,
-		CreatedAt:    time.Now(),
-		TeamID:       teamID,
-		TeamRole:     role,
+		ID:              id,
+		Email:           email,
+		DisplayName:     displayName,
+		PasswordHash:    &hashStr,
+		Abilities:       abilities,
+		CreatedAt:       time.Now(),
+		TeamID:          teamID,
+		TeamRole:        role,
+		EmailUnverified: emailUnverified,
 	}
 	if err := rt.auth.CreateUser(ctx, user); err != nil {
 		return store.User{}, err

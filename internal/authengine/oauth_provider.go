@@ -250,14 +250,16 @@ func (rt *oauthRuntime) checkSignup(ctx context.Context, provider string, s stor
 	sharedTenant := provider == store.OAuthProviderMicrosoft && sharedMicrosoftTenant(s.TenantID)
 	var legacyID, engineID sql.NullString
 	var abilities string
+	var localVerified int
 	err = rt.db.QueryRowContext(ctx, `
-		SELECT u.id, m.engine_id, u.abilities FROM users u
+		SELECT u.id, m.engine_id, u.abilities, u.email_verified FROM users u
 		LEFT JOIN authengine_user_map m ON m.legacy_id = u.id
-		WHERE lower(u.email) = ?`, email).Scan(&legacyID, &engineID, &abilities)
+		WHERE lower(u.email) = ?`, email).Scan(&legacyID, &engineID, &abilities, &localVerified)
 	switch {
 	case err == nil:
-		// Same rule as SAML: an email match never hands a root account to a provider.
-		if !engineID.Valid || !info.EmailVerified || sharedTenant || isRootAbilities(abilities) {
+		// Same rule as SAML: an email match never hands a root account, or one whose
+		// own address was never proven, to a provider.
+		if !engineID.Valid || !info.EmailVerified || sharedTenant || isRootAbilities(abilities) || localVerified == 0 {
 			return errEmailInUse
 		}
 		return nil

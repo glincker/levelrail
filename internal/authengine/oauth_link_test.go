@@ -21,12 +21,12 @@ func linkRuntime(t *testing.T) *oauthRuntime {
 	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = db.Close() })
 	for _, q := range []string{
-		`CREATE TABLE users (id TEXT, email TEXT, abilities TEXT)`,
+		`CREATE TABLE users (id TEXT, email TEXT, abilities TEXT, email_verified INTEGER NOT NULL DEFAULT 1)`,
 		`CREATE TABLE authengine_user_map (legacy_id TEXT, engine_id TEXT)`,
 		`CREATE TABLE theauth_oauth_accounts (provider TEXT, provider_user_id TEXT)`,
 		`CREATE TABLE theauth_users (email TEXT)`,
-		`INSERT INTO users VALUES ('u1', 'member@example.com', '["read"]'), ('r1', 'root@example.com', '["root"]')`,
-		`INSERT INTO authengine_user_map VALUES ('u1', 'e1'), ('r1', 'e2')`,
+		`INSERT INTO users VALUES ('u1', 'member@example.com', '["read"]', 1), ('r1', 'root@example.com', '["root"]', 1), ('n1', 'typed@example.com', '["read"]', 0)`,
+		`INSERT INTO authengine_user_map VALUES ('u1', 'e1'), ('r1', 'e2'), ('n1', 'e3')`,
 	} {
 		if _, err := db.Exec(q); err != nil {
 			t.Fatal(err)
@@ -51,6 +51,7 @@ func TestCheckSignup_EmailLinking(t *testing.T) {
 		{"root never links with tenant", store.OAuthProviderMicrosoft, tenant, "root@example.com", errEmailInUse},
 		{"root never links on other provider", store.OAuthProviderGoogle, "", "root@example.com", errEmailInUse},
 		{"other provider links non root", store.OAuthProviderGoogle, "", "member@example.com", nil},
+		{"unverified local email never links", store.OAuthProviderGoogle, "", "typed@example.com", errEmailInUse},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

@@ -315,6 +315,12 @@ func (rt *Router) resetLibPassword(w http.ResponseWriter, r *http.Request, req r
 		rt.internalError(w, "api: reset password: save failed", err)
 		return
 	}
+	// The reset token arrived by mail, which proves the mailbox.
+	if v, ok := rt.auth.(emailVerifier); ok {
+		if err := v.MarkUserEmailVerified(r.Context(), owner); err != nil {
+			rt.logger.Warn("api: reset password: mark email verified failed", slog.String("error", err.Error()))
+		}
+	}
 	rt.sessions.revokeAll(owner)
 	rt.resetSignInTrust(r.Context(), r, owner, "password_reset")
 	w.WriteHeader(http.StatusNoContent)
