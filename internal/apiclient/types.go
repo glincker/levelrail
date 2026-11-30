@@ -3570,6 +3570,8 @@ type SystemStatusResource struct {
 	SecretsConfigured   bool   `json:"secrets_configured"`
 	TelemetryConfigured bool   `json:"telemetry_configured"`
 	AlertsConfigured    bool   `json:"alerts_configured"`
+	PreviewsDomain      string `json:"previews_domain,omitempty"`
+	PreviewsStatus      string `json:"previews_status,omitempty"`
 	DataDirTotalBytes   int64  `json:"data_dir_total_bytes,omitempty"`
 	DataDirFreeBytes    int64  `json:"data_dir_free_bytes,omitempty"`
 	DockerConnected     bool   `json:"docker_connected"`

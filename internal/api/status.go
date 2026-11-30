@@ -20,6 +20,9 @@ type systemStatusResponse struct {
 	SecretsConfigured   bool `json:"secrets_configured"`
 	TelemetryConfigured bool `json:"telemetry_configured"`
 	AlertsConfigured    bool `json:"alerts_configured"`
+	// PreviewsDomain is the wildcard preview domain, omitted when the feature is off; PreviewsStatus is ok, warn or failing.
+	PreviewsDomain string `json:"previews_domain,omitempty"`
+	PreviewsStatus string `json:"previews_status,omitempty"`
 	// DataDirTotalBytes/DataDirFreeBytes are 0 (omitted) when no
 	// WithDataDir was supplied at construction, or when statfs on that
 	// path fails for any reason: a disk-usage read failure degrades to
@@ -94,6 +97,10 @@ func (rt *Router) handleSystemStatus(w http.ResponseWriter, r *http.Request) {
 		SecretsConfigured:   rt.secrets != nil,
 		TelemetryConfigured: rt.telemetry != nil,
 		AlertsConfigured:    rt.alertRules != nil,
+	}
+
+	if domain := rt.previewDomainSetting(r.Context()); domain != "" {
+		resp.PreviewsDomain, resp.PreviewsStatus = domain, rt.previewCertHealth(r.Context(), domain).overall()
 	}
 
 	if rt.dockerPinger != nil {

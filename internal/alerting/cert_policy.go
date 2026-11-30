@@ -1,6 +1,7 @@
 package alerting
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"strconv"
@@ -47,6 +48,42 @@ type CertExpiryPolicy struct {
 	ACME             ACMEFailureSource
 	// BaseURL is the instance's public dashboard address used for email deep links.
 	BaseURL string
+	// Preview reads the preview wildcard watch live, so a settings change applies on the next tick. Nil means off.
+	Preview func(ctx context.Context) PreviewWildcardWatch
+}
+
+// PreviewWildcardWatch is the preview domain wildcard certificate the cert_expiry rule reports on its own lead time.
+type PreviewWildcardWatch struct {
+	// Host is the wildcard subject such as *.preview.example.com. Empty means the feature is off.
+	Host string
+	// Window is how long before expiry the certificate is reported.
+	Window time.Duration
+	// Failing is true when the last ingress pass recorded an issuance problem for Host.
+	Failing bool
+}
+
+func (p CertExpiryPolicy) previewWatch(ctx context.Context) PreviewWildcardWatch {
+	if p.Preview == nil {
+		return PreviewWildcardWatch{}
+	}
+	return p.Preview(ctx)
+}
+
+// previewCertFact is the notice for the preview wildcard certificate inside its own lead time.
+func (p CertExpiryPolicy) previewCertFact(info CertInfo, now time.Time) CertFact {
+	left := info.NotAfter.Sub(now)
+	fact := CertFact{Domain: info.Domain, Issuer: info.Issuer, DaysLeft: int(math.Floor(left.Hours() / 24)), Action: CertActionRenew, NotAfter: info.NotAfter, FailureKind: CertFailureOther}
+	fact.Reason = "The preview wildcard certificate is inside its warning window"
+	if p.ACME != nil {
+		if msg, failing := p.ACME.ACMEFailing(info.Domain); failing {
+			fact.Reason = "Renewal is failing: " + msg
+			fact.FailureKind = CertFailureRenewalFailing
+			if looksLikeDNSFailure(msg) {
+				fact.Action, fact.FailureKind = CertActionDNS, CertFailureDNS
+			}
+		}
+	}
+	return fact
 }
 
 // CertFact is the structured form of one cert alert notice, used by the email and the Inbox card.

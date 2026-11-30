@@ -22,7 +22,7 @@ func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_system_status",
-		Description: "Control plane configured signals: secrets, telemetry, alerts, Docker reachability, data disk. Lighter than get_system_doctor.",
+		Description: "Platform signals: secrets, telemetry, alerts, Docker, data disk, preview domain (ok, warn, failing). Lighter than doctor.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.SystemStatusResource, error) {
 		status, err := client.GetSystemStatus(ctx)
 		if err != nil {

@@ -18,6 +18,10 @@ type PreviewDomainStatus struct {
 	PrivateTarget  bool     `json:"private_target"`
 	PrivateIPMode  string   `json:"private_ip_mode,omitempty"`
 	NextActions    []string `json:"next_actions"`
+
+	CertificateExpiresAt string `json:"certificate_expires_at,omitempty"`
+	CertificateDaysLeft  *int   `json:"certificate_days_left,omitempty"`
+	Warning              string `json:"warning,omitempty"`
 }
 
 // PreviewDomainSetup is the response of the setup call.

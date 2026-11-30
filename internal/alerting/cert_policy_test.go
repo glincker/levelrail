@@ -348,3 +348,33 @@ func TestCertPolicy_OriginCAAsksForManualReplace(t *testing.T) {
 		t.Fatalf("origin cert fact = %+v alert=%v, want a replace action", fact, alert)
 	}
 }
+
+func TestCertPolicy_PreviewWildcardUsesItsOwnWindowAndReportsFailedIssuance(t *testing.T) {
+	now := time.Now()
+	host := "*.preview.example.com"
+	eval := func(certs *fakeCertSource, watch PreviewWildcardWatch) CertEvalResult {
+		t.Helper()
+		p := testPolicy(nil, 30*oneDay)
+		p.Preview = func(context.Context) PreviewWildcardWatch { return watch }
+		r := Rule{ID: "r", Kind: KindCertExpiry, ForDuration: 30 * oneDay}
+		_, res, err := EvaluateCertExpiryPolicy(context.Background(), certs, newFakeCertExpiryObservationStore(), r, 30*oneDay, time.Hour, now, nil, p)
+		if err != nil {
+			t.Fatalf("evaluate: %v", err)
+		}
+		return res
+	}
+	certs := newFakeCertSource()
+	certs.seed(t, host, now.Add(-60*oneDay), now.Add(20*oneDay))
+	if res := eval(certs, PreviewWildcardWatch{Host: host, Window: 14 * oneDay}); len(res.Notices) != 0 {
+		t.Fatalf("20 days left with a 14 day window must stay quiet, got %v", res.Notices)
+	}
+	certs = newFakeCertSource()
+	certs.seed(t, host, now.Add(-60*oneDay), now.Add(10*oneDay))
+	if res := eval(certs, PreviewWildcardWatch{Host: host, Window: 14 * oneDay}); len(res.Facts) != 1 || res.Facts[0].Domain != host {
+		t.Fatalf("10 days left must report the wildcard once, got %+v", res.Facts)
+	}
+	res := eval(newFakeCertSource(), PreviewWildcardWatch{Host: host, Window: 14 * oneDay, Failing: true})
+	if len(res.Notices) != 1 || !strings.Contains(res.Notices[0], "issuance is failing") {
+		t.Fatalf("failed issuance with no certificate must notify, got %v", res.Notices)
+	}
+}

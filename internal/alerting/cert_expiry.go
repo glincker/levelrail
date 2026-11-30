@@ -257,7 +257,20 @@ func EvaluateCertExpiryPolicy(ctx context.Context, certs CertSource, snapshots C
 	next := r
 	next.LastEvaluatedAt = &now
 
-	if len(infos) == 0 {
+	// Only the widest rule reports the preview wildcard, so escalating rules do not repeat it.
+	watch := PreviewWildcardWatch{}
+	if policy.Enabled && warningWindow >= widestWindow(policy.Windows) {
+		watch = policy.previewWatch(ctx)
+	}
+	previewIdx := -1
+	for i := range infos {
+		if watch.Host != "" && certMatchesHost(infos[i], watch.Host) {
+			infos[i].Status = CertExpiryStatus(infos[i].NotAfter, now, watch.Window)
+			previewIdx = i
+		}
+	}
+
+	if len(infos) == 0 && !watch.Failing {
 		next.PendingSince = nil
 		next.Firing = false
 		next.FiringSince = nil
@@ -279,7 +292,7 @@ func EvaluateCertExpiryPolicy(ctx context.Context, certs CertSource, snapshots C
 		haveMinDays  bool
 	)
 
-	for _, info := range infos {
+	for i, info := range infos {
 		days := info.NotAfter.Sub(now).Hours() / 24
 		if !haveMinDays || days < minDays {
 			minDays, haveMinDays = days, true
@@ -318,6 +331,13 @@ func EvaluateCertExpiryPolicy(ctx context.Context, certs CertSource, snapshots C
 			res.Notices = append(res.Notices, certExpiryNotice(info, stalled))
 			continue
 		}
+		if i == previewIdx {
+			anyUnhealthy = true
+			fact := policy.previewCertFact(info, now)
+			res.Facts = append(res.Facts, fact)
+			res.Notices = append(res.Notices, fact.Notice())
+			continue
+		}
 		if t := policy.tightest(info.NotAfter.Sub(now)); t != 0 && t != warningWindow {
 			res.Superseded = true
 			continue
@@ -331,7 +351,13 @@ func EvaluateCertExpiryPolicy(ctx context.Context, certs CertSource, snapshots C
 		res.Notices = append(res.Notices, fact.Notice())
 	}
 
-	next.LastValue = &minDays
+	if watch.Failing && (previewIdx < 0 || infos[previewIdx].Status == certStatusHealthy) {
+		anyUnhealthy = true
+		res.Notices = append(res.Notices, watch.Host+": issuance is failing. Check the preview domain status and the DNS credential.")
+	}
+	if haveMinDays {
+		next.LastValue = &minDays
+	}
 	if anyUnhealthy {
 		res.Superseded = false
 	}
@@ -345,4 +371,26 @@ func certExpiryNotice(info CertInfo, stalled bool) string {
 		return base
 	}
 	return base + " (renewal appears stalled: NotAfter hasn't moved since it first entered this state, Caddy may have failed to renew)"
+}
+
+func widestWindow(ws []time.Duration) time.Duration {
+	var w time.Duration
+	for _, x := range ws {
+		if x > w {
+			w = x
+		}
+	}
+	return w
+}
+
+func certMatchesHost(info CertInfo, host string) bool {
+	if strings.EqualFold(info.Domain, host) {
+		return true
+	}
+	for _, s := range info.SANs {
+		if strings.EqualFold(s, host) {
+			return true
+		}
+	}
+	return false
 }

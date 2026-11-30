@@ -79,7 +79,7 @@ func TestGetSystemStatus(t *testing.T) {
 			t.Errorf("path = %q, want /api/v1/system/status", r.URL.Path)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(apiclient.SystemStatusResource{SecretsConfigured: true, DockerConnected: true})
+		_ = json.NewEncoder(w).Encode(apiclient.SystemStatusResource{SecretsConfigured: true, DockerConnected: true, PreviewsDomain: "preview.example.com", PreviewsStatus: "warn"})
 	})
 
 	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "get_system_status", Arguments: map[string]any{}})
@@ -90,6 +90,9 @@ func TestGetSystemStatus(t *testing.T) {
 	decodeStructured(t, result, &status)
 	if !status.SecretsConfigured || !status.DockerConnected {
 		t.Errorf("status = %+v, want secrets_configured and docker_connected true", status)
+	}
+	if status.PreviewsDomain != "preview.example.com" || status.PreviewsStatus != "warn" {
+		t.Errorf("status = %+v, want the previews domain and warn status", status)
 	}
 }
 

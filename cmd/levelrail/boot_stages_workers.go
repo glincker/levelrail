@@ -216,6 +216,7 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetRegistrationExpiry(dnszones.NewRDAP(netguard.NewClient(), dnszones.RDAPOptionsFromEnv()))
 	certPolicy := alerting.CertPolicyFromEnv(os.Getenv)
 	certPolicy.BaseURL = dashboardBaseURL()
+	certPolicy.Preview = apiRouter.PreviewWildcardWatch
 	alertingEngine.SetCertExpiryPolicy(certPolicy)
 	alertingEngine.SetVersionSkew(db, upgrade.DefaultFetchers(b.RepoSlug()))
 	alertingEngine.SetBudgets(apiRouter)

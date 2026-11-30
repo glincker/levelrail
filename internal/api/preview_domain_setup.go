@@ -55,6 +55,11 @@ type previewDomainStatusResponse struct {
 	PrivateTarget  bool     `json:"private_target"`
 	PrivateIPMode  string   `json:"private_ip_mode,omitempty"`
 	NextActions    []string `json:"next_actions"`
+	// CertificateExpiresAt and CertificateDaysLeft are set once a wildcard certificate exists.
+	CertificateExpiresAt string `json:"certificate_expires_at,omitempty"`
+	CertificateDaysLeft  *int   `json:"certificate_days_left,omitempty"`
+	// Warning repeats the alert text while the certificate is failing or inside its warning window.
+	Warning string `json:"warning,omitempty"`
 }
 
 // validatePreviewDomain checks syntax, the provider zone and every host the domain must not
@@ -220,9 +225,14 @@ func (rt *Router) handlePreviewDomainStatus(w http.ResponseWriter, r *http.Reque
 	if out.PrivateTarget {
 		out.NextActions = append(out.NextActions, "the wildcard points at a private address: previews resolve only on networks that can route to it")
 	}
-	out.Certificate = rt.previewDomainCertState(ctx, domain)
-	if out.Certificate == "failing" {
-		out.NextActions = append(out.NextActions, "the wildcard certificate has a problem: check the domain issues and the DNS credential")
+	health := rt.previewCertHealth(ctx, domain)
+	out.Certificate = health.State
+	if health.HasCert {
+		out.CertificateExpiresAt = health.NotAfter.UTC().Format(time.RFC3339)
+		out.CertificateDaysLeft = &health.DaysLeft
+	}
+	if out.Warning = health.warning(); out.Warning != "" {
+		out.NextActions = append(out.NextActions, out.Warning)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

@@ -22,7 +22,7 @@ All keys are [runtime settings](/runtime-settings) that apply live. The environm
 | `previews.domain_collision_attempts` | `9` | Numbered suffixes tried when a name is taken (1 to 99). |
 | `previews.domain_private_ip` | `warn` | `warn` shows a notice when the domain points at a private address, `block` refuses to set it up. |
 | `previews.domain_resolver_timeout` | `3s` | How long the resolver check waits for the sample name (200ms to 1m). |
-| `previews.domain_cert_warn_days` | `14` | Days before the wildcard certificate expires when an alert fires (1 to 60). |
+| `previews.domain_cert_warn_days` | `14` | Days before the wildcard certificate expires when the certificate expiry alert fires (1 to 60). The alert also fires while issuance is failing and clears when fixed. The status API and `get_system_status` show the same warning (`warn`). |
 | `previews.domain_proxied` | `false` | Route the wildcard record through the DNS provider proxy. Ignored for a private target. |
 | `previews.domain_wildcard_state_ttl` | `10m` | How long a confirmed wildcard record is trusted without a fresh provider answer (1m to 24h). |
 
