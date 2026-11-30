@@ -83,12 +83,11 @@ var (
 
 // Controller converges every node's failure state each tick; it is level-triggered and idempotent.
 type Controller struct {
-	store   Store
-	exec    Executor
-	cfg     Config
-	logger  *slog.Logger
-	now     func() time.Time
-	started time.Time
+	store  Store
+	exec   Executor
+	cfg    Config
+	logger *slog.Logger
+	now    func() time.Time
 }
 
 // Option configures a Controller.
@@ -103,7 +102,6 @@ func New(s Store, e Executor, cfg Config, logger *slog.Logger, opts ...Option) *
 	for _, o := range opts {
 		o(c)
 	}
-	c.started = c.now()
 	return c
 }
 
@@ -126,10 +124,6 @@ func (c *Controller) Tick(ctx context.Context) {
 	nodes, err := c.store.ListNodes(ctx)
 	if err != nil {
 		c.logger.Error("nodefailure: list nodes failed", slog.String("error", err.Error()))
-		return
-	}
-	if c.allRemoteSilent(ctx, nodes) {
-		c.logger.Warn("nodefailure: every remote node is silent at once, treating it as a control plane side problem and taking no action")
 		return
 	}
 	for i := range nodes {
@@ -168,33 +162,14 @@ func (c *Controller) policy(ctx context.Context, nodeID string) (mode string, gr
 	return mode, grace, nil
 }
 
-// allRemoteSilent reports two or more remote nodes all past their grace: a
-// shared silence points at the control plane or its network, not the nodes.
-func (c *Controller) allRemoteSilent(ctx context.Context, nodes []store.Node) bool {
-	remote := 0
-	for i := range nodes {
-		if c.exec.IsLocal(nodes[i].ID) || nodes[i].Status == store.NodeStatusPending {
-			continue
-		}
-		remote++
-		_, grace, err := c.policy(ctx, nodes[i].ID)
-		if err != nil || !c.unreachable(nodes[i], grace) {
-			return false
-		}
+func silentFor(n store.Node, now time.Time) (time.Duration, bool) {
+	if n.LastSeenAt == nil {
+		return 0, false
 	}
-	return remote >= 2
-}
-
-// silentFor counts from process start at the latest, so a control plane that
-// was down itself gives every node a full grace period to report in again.
-func silentFor(n store.Node, now, started time.Time) time.Duration {
-	from := started
-	if n.LastSeenAt != nil && n.LastSeenAt.After(started) {
-		from = *n.LastSeenAt
-	}
-	return now.Sub(from)
+	return now.Sub(*n.LastSeenAt), true
 }
 
 func (c *Controller) unreachable(n store.Node, grace time.Duration) bool {
-	return silentFor(n, c.now(), c.started) > grace
+	d, seen := silentFor(n, c.now())
+	return !seen || d > grace
 }

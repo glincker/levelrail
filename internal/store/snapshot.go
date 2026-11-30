@@ -108,39 +108,6 @@ func InspectSnapshot(ctx context.Context, path string) (int, error) {
 	return version, nil
 }
 
-// InspectMigrationSet returns a fingerprint (count and digest) of every applied
-// migration version in the database at path. Unlike the highest version, it
-// changes when a migration numbered below the head is applied.
-func InspectMigrationSet(ctx context.Context, path string) (string, error) {
-	if _, err := os.Stat(path); err != nil {
-		return "", fmt.Errorf("stat %s: %w", path, err)
-	}
-	sdb, err := sql.Open("sqlite", "file:"+path+"?mode=ro")
-	if err != nil {
-		return "", fmt.Errorf("open %s: %w", path, err)
-	}
-	defer func() { _ = sdb.Close() }()
-	rows, err := sdb.QueryContext(ctx, `SELECT version FROM schema_migrations ORDER BY version`)
-	if err != nil {
-		return "", fmt.Errorf("%s is not a control plane database: %w", path, err)
-	}
-	defer func() { _ = rows.Close() }()
-	h := sha256.New()
-	n := 0
-	for rows.Next() {
-		var v int
-		if err := rows.Scan(&v); err != nil {
-			return "", fmt.Errorf("read migration versions: %w", err)
-		}
-		_, _ = fmt.Fprintf(h, "%d\n", v)
-		n++
-	}
-	if err := rows.Err(); err != nil {
-		return "", fmt.Errorf("read migration versions: %w", err)
-	}
-	return fmt.Sprintf("%d:%s", n, hex.EncodeToString(h.Sum(nil))[:16]), nil
-}
-
 func quoteSQLString(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", "''") + "'"
 }

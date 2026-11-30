@@ -70,21 +70,18 @@ func (a *Attempt) AddLog(at time.Time, step, line string) {
 // Attempt is one upgrade run. The unexported-to-the-database fields at the end
 // (paths) only live in the journal so a restart in the middle can recover.
 type Attempt struct {
-	ID          string `json:"id"`
-	FromVersion string `json:"from_version"`
-	ToVersion   string `json:"to_version"`
-	FromSchema  int    `json:"from_schema"`
-	// FromMigrationSet fingerprints the applied migrations at the start; empty
-	// in journals written before it existed, which fall back to FromSchema.
-	FromMigrationSet string       `json:"from_migration_set,omitempty"`
-	ToSchema         int          `json:"to_schema"`
-	Initiator        string       `json:"initiator"`
-	Outcome          string       `json:"outcome"`
-	FailedStep       string       `json:"failed_step,omitempty"`
-	Error            string       `json:"error,omitempty"`
-	BackupName       string       `json:"backup_name,omitempty"`
-	Acked            []string     `json:"acked,omitempty"`
-	Steps            []StepRecord `json:"steps"`
+	ID          string       `json:"id"`
+	FromVersion string       `json:"from_version"`
+	ToVersion   string       `json:"to_version"`
+	FromSchema  int          `json:"from_schema"`
+	ToSchema    int          `json:"to_schema"`
+	Initiator   string       `json:"initiator"`
+	Outcome     string       `json:"outcome"`
+	FailedStep  string       `json:"failed_step,omitempty"`
+	Error       string       `json:"error,omitempty"`
+	BackupName  string       `json:"backup_name,omitempty"`
+	Acked       []string     `json:"acked,omitempty"`
+	Steps       []StepRecord `json:"steps"`
 	// Current is the step in flight, so a watcher sees it before it ends.
 	Current string `json:"current_step,omitempty"`
 	// Log is a bounded stream of step events for the live progress view.

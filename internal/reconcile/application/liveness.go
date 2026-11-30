@@ -294,19 +294,6 @@ func (c *Controller) restartReplica(ctx context.Context, state *docker.Container
 // deployed nothing: the replica set is already converged, so the
 // liveness check is the only thing left to run.
 func (c *Controller) steadyStateResult(ctx context.Context, targets []string, desired *store.DesiredService) (reconcile.Result, error) {
-	r, err := c.livenessResult(ctx, targets, desired)
-	// A requeue at the probe interval keeps the idle skip from parking the
-	// probe until the next full resync.
-	if cfg := livenessProbeFor(desired); cfg != nil {
-		r.RequeueAfter = cfg.Interval
-		if r.RequeueAfter <= 0 {
-			r.RequeueAfter = defaultLivenessInterval
-		}
-	}
-	return r, err
-}
-
-func (c *Controller) livenessResult(ctx context.Context, targets []string, desired *store.DesiredService) (reconcile.Result, error) {
 	out := c.checkLiveness(ctx, targets, desired)
 	switch out.severity {
 	case livenessRestarted:

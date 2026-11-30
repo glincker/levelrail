@@ -439,7 +439,6 @@ domains.https_attempts_per_hour
 domains.limits_max_body_bytes
 domains.limits_max_timeout_seconds
 domains.parked_retention_days
-domains.release_hold
 domains.rollback_window_minutes
 domains.tuning_max_stream_seconds
 domains.tuning_max_timeout_seconds

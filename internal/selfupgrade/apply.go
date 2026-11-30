@@ -46,10 +46,7 @@ type Deps struct {
 	VerifySig func(ctx context.Context, checksumsPath, bundlePath string) (string, error)
 	Probe     func(ctx context.Context, binary string) (ProbeInfo, error)
 	DBSchema  func(ctx context.Context) (int, error)
-	// DBMigrationSet fingerprints every applied migration version, so a
-	// migration numbered below the head still counts as a change. Optional.
-	DBMigrationSet func(ctx context.Context) (string, error)
-	Backup         func(ctx context.Context) (BackupInfo, error)
+	Backup    func(ctx context.Context) (BackupInfo, error)
 	// SkipBackup lets a failed Backup continue with no snapshot: the binary
 	// still rolls back, the database does not. Set only by an explicit operator flag.
 	SkipBackup  bool
@@ -122,11 +119,6 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 	}
 	if schema, err := d.DBSchema(ctx); err == nil {
 		a.FromSchema = schema
-	}
-	if d.DBMigrationSet != nil {
-		if set, err := d.DBMigrationSet(ctx); err == nil {
-			a.FromMigrationSet = set
-		}
 	}
 	var fetched Fetched
 	if err := r.step(StepDownload, func() (string, error) {
@@ -233,22 +225,7 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 	}
 
 	d.audit(ctx, "self-upgrade "+a.FromVersion+" -> "+a.ToVersion+" started, backup "+backup.Name)
-	if err := r.step(StepStop, func() (string, error) {
-		if err := d.Stop(ctx); err != nil {
-			return "", err
-		}
-		if backup.SnapshotPath == "" {
-			return "", nil
-		}
-		// The first snapshot was taken while the service still wrote; retake it
-		// now so a rollback keeps revocations and audit rows from that window.
-		quiet, err := d.Backup(ctx)
-		if err != nil {
-			return "", fmt.Errorf("retake the database snapshot after stop: %w. Nothing was changed", err)
-		}
-		a.BackupName, a.SnapshotPath, a.SnapshotAt = quiet.Name, quiet.SnapshotPath, d.now()
-		return "service stopped, database snapshot " + quiet.Name + " retaken while quiet", nil
-	}); err != nil {
+	if err := r.step(StepStop, func() (string, error) { return "", d.Stop(ctx) }); err != nil {
 		_ = d.Start(context.WithoutCancel(ctx))
 		return r.cleanFail(StepStop, err)
 	}

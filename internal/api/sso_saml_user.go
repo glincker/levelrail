@@ -64,9 +64,6 @@ func (rt *Router) samlPlanSignIn(ctx context.Context, c store.SSOConnection, ide
 		if slices.Contains(existing.Abilities, AbilityRoot) {
 			return samlPlan{}, samlErrRootLink, errors.New("an existing root account is not linked by email")
 		}
-		if existing.EmailUnverified {
-			return samlPlan{}, samlErrEmailInUse, errors.New("an account with an unverified email is not linked by email")
-		}
 		if rt.accountDisabled(ctx, existing.ID) {
 			return samlPlan{}, samlErrDisabled, nil
 		}
@@ -152,12 +149,4 @@ func (rt *Router) samlRollback(ctx context.Context, plan samlPlan) {
 	if err := rt.auth.DeleteUser(context.WithoutCancel(ctx), plan.legacyID); err != nil {
 		rt.logger.Error("api: saml: roll back provisioned user failed", slog.String("user_id", plan.legacyID), slog.String("error", err.Error()))
 	}
-}
-
-// samlErrEmailInUse reuses the sign-in banner code for an address held by an unproven account.
-const samlErrEmailInUse = "email_in_use"
-
-// emailVerifier is the store surface that records a mailbox proven by a mailed link.
-type emailVerifier interface {
-	MarkUserEmailVerified(ctx context.Context, id string) error
 }

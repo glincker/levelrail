@@ -58,11 +58,6 @@ func (db *DB) UpdateServiceProject(ctx context.Context, name, projectID string) 
 	`, sql.NullString{String: projectID, Valid: projectID != ""}, name); err != nil {
 		return err
 	}
-	// Claims follow the app to its new team, so a later release is held for that team.
-	if _, err := db.ExecContext(ctx, `UPDATE service_domains SET team_id = (SELECT COALESCE(p.org_id, '`+DefaultTeamID+`')
-		FROM desired_services r LEFT JOIN projects p ON p.id = r.project_id WHERE r.name = ?) WHERE service_name = ?`, name, name); err != nil {
-		return fmt.Errorf("store: update project of %q: retag domains: %w", name, err)
-	}
 	return db.noteAppChange(ctx, name)
 }
 

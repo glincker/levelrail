@@ -171,11 +171,7 @@ func (db *DB) MoveServiceDomainBetween(ctx context.Context, domain, from, fromEn
 	}); err != nil {
 		return err
 	}
-	toTeam, err := serviceTeamTx(ctx, tx, to, "")
-	if err != nil {
-		return err
-	}
-	res, err := tx.ExecContext(ctx, `UPDATE service_domains SET service_name = ?, team_id = ? WHERE domain = ? AND service_name = ?`, to, toTeam, domain, from)
+	res, err := tx.ExecContext(ctx, `UPDATE service_domains SET service_name = ? WHERE domain = ? AND service_name = ?`, to, domain, from)
 	if err != nil {
 		return fmt.Errorf("store: move domain %q: %w", domain, err)
 	}

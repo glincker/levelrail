@@ -262,14 +262,7 @@ func (r *runner) schemaChanged(ctx context.Context) bool {
 		return true
 	}
 	cur, err := r.d.DBSchema(ctx)
-	if err != nil || cur != r.a.FromSchema {
-		return true
-	}
-	if r.a.FromMigrationSet == "" || r.d.DBMigrationSet == nil {
-		return false
-	}
-	set, err := r.d.DBMigrationSet(ctx)
-	return err != nil || set != r.a.FromMigrationSet
+	return err != nil || cur != r.a.FromSchema
 }
 
 func minutesSince(from, now time.Time) int {

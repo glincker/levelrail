@@ -36,9 +36,6 @@ type User struct {
 	// default team with a role matching Abilities.
 	TeamID   string
 	TeamRole string
-	// EmailUnverified marks an account whose address was typed in, not proven by mail,
-	// so sign-in and provisioning by email never adopt it until a mailed link confirms it.
-	EmailUnverified bool
 }
 
 // ErrUserNotFound is returned by GetUserByID and GetUserByEmail when no
@@ -71,9 +68,9 @@ func (db *DB) CreateUser(ctx context.Context, u User) error {
 		return fmt.Errorf("store: marshal abilities for user %q: %w", u.ID, err)
 	}
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO users (id, email, display_name, password_hash, abilities, is_first_user, created_at, last_login_at, email_verified)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, u.ID, u.Email, u.DisplayName, nullableString(u.PasswordHash), string(abilitiesJSON), isFirst, formatTime(u.CreatedAt), formatTimePtr(u.LastLoginAt), boolInt(!u.EmailUnverified))
+		INSERT INTO users (id, email, display_name, password_hash, abilities, is_first_user, created_at, last_login_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+	`, u.ID, u.Email, u.DisplayName, nullableString(u.PasswordHash), string(abilitiesJSON), isFirst, formatTime(u.CreatedAt), formatTimePtr(u.LastLoginAt))
 	if err == nil {
 		return db.joinInitialTeam(ctx, u)
 	}
@@ -92,7 +89,7 @@ func (db *DB) CreateUser(ctx context.Context, u User) error {
 // userColumns is the shared SELECT column list every user-row reader
 // below uses, so scanUser's argument order never drifts from what a
 // given query actually asked for.
-const userColumns = `id, email, display_name, password_hash, abilities, is_first_user, created_at, last_login_at, first_login_trust_used, setup_session_id, setup_ip, email_verified`
+const userColumns = `id, email, display_name, password_hash, abilities, is_first_user, created_at, last_login_at, first_login_trust_used, setup_session_id, setup_ip`
 
 // GetUserByID returns the user with this ID, or ErrUserNotFound.
 func (db *DB) GetUserByID(ctx context.Context, id string) (*User, error) {
@@ -238,9 +235,8 @@ func scanUser(scan func(dest ...any) error) (*User, error) {
 		createdAt     string
 		lastLoginNull sql.NullString
 		trustUsed     int
-		verified      int
 	)
-	if err := scan(&u.ID, &u.Email, &u.DisplayName, &passwordHash, &abilitiesJSON, &isFirst, &createdAt, &lastLoginNull, &trustUsed, &u.SetupSessionID, &u.SetupIP, &verified); err != nil {
+	if err := scan(&u.ID, &u.Email, &u.DisplayName, &passwordHash, &abilitiesJSON, &isFirst, &createdAt, &lastLoginNull, &trustUsed, &u.SetupSessionID, &u.SetupIP); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrUserNotFound
 		}
@@ -253,7 +249,6 @@ func scanUser(scan func(dest ...any) error) (*User, error) {
 		return nil, fmt.Errorf("unmarshal abilities: %w", err)
 	}
 	u.IsFirstUser = isFirst != 0
-	u.EmailUnverified = verified == 0
 	u.FirstLoginTrustUsed = trustUsed != 0
 	parsedCreated, err := time.Parse(time.RFC3339Nano, createdAt)
 	if err != nil {
@@ -299,14 +294,6 @@ func rowsAffectedOrNotFound(res sql.Result, notFound error, msg string, id strin
 	}
 	if n == 0 {
 		return notFound
-	}
-	return nil
-}
-
-// MarkUserEmailVerified records that the account's address was proven by a mailed link.
-func (db *DB) MarkUserEmailVerified(ctx context.Context, id string) error {
-	if _, err := db.ExecContext(ctx, `UPDATE users SET email_verified = 1 WHERE id = ? AND email_verified = 0`, id); err != nil {
-		return fmt.Errorf("store: mark email verified for user %q: %w", id, err)
 	}
 	return nil
 }

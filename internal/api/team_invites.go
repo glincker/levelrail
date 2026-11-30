@@ -345,8 +345,7 @@ func (rt *Router) inviteAccepter(r *http.Request, inv store.TeamInvite, req acce
 	if _, err := rt.auth.GetUserByEmail(r.Context(), email); err == nil {
 		return accepter{}, http.StatusConflict, "an account with this email exists; sign in first, then open the invite link again"
 	}
-	// An open link lets the accepter type any address, so it stays unverified until a mailed link confirms it.
-	u, err := rt.createLocalUserWithEmailState(r.Context(), email, req.DisplayName, req.Password, store.TeamRoleAbilities(inv.Role), inv.TeamID, inv.Role, inv.Email == "")
+	u, err := rt.createLocalUserInTeam(r.Context(), email, req.DisplayName, req.Password, store.TeamRoleAbilities(inv.Role), inv.TeamID, inv.Role)
 	if errors.Is(err, store.ErrUserEmailExists) {
 		return accepter{}, http.StatusConflict, "an account with this email exists; sign in first, then open the invite link again"
 	}

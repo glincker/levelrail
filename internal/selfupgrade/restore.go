@@ -13,9 +13,6 @@ const StepRestorePoint = "restore_point"
 // ErrUpgradeRunning means an upgrade has not finished, so nothing may be restored.
 var ErrUpgradeRunning = errors.New("an upgrade is still running or did not finish")
 
-// ErrSchemaUnreadable means the live database schema could not be read.
-var ErrSchemaUnreadable = errors.New("live database schema is unreadable")
-
 // RestoreFromPoint puts a restore point's binary (and unit file) back and, when
 // the live database was migrated past the point's schema, the database copy too.
 // It never restores a database that is still compatible, so nothing is lost
@@ -36,13 +33,9 @@ func RestoreFromPoint(ctx context.Context, d Deps, rp *RestorePoints, id, attemp
 	if !pt.HasBinary {
 		return r.finishRefused(errors.New("this restore point holds no binary, so it cannot be restored"))
 	}
-	// Without the live schema there is no way to tell whether the database
-	// needs replacing, and replacing it blindly would discard every change.
-	cur, err := d.DBSchema(ctx)
-	if err != nil {
-		return r.finishRefused(fmt.Errorf("%w: cannot read the live database schema (%w), so the restore was not started; check the database file and try again", ErrSchemaUnreadable, err))
+	if cur, err := d.DBSchema(ctx); err == nil {
+		a.FromSchema = cur
 	}
-	a.FromSchema = cur
 	d.audit(ctx, "restore point "+pt.ID+" ("+pt.Version+") restore started")
 	err = r.step(StepRestorePoint, func() (string, error) {
 		if err := d.Stop(ctx); err != nil {

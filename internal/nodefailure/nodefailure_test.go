@@ -200,33 +200,3 @@ func TestFenceUsesTokenBumpedByPlace(t *testing.T) {
 		t.Fatalf("fence must carry a token above the pre-move one, got %d", fe.fenceTok["web"])
 	}
 }
-
-func TestNoActionOnFirstTickAfterLongOutage(t *testing.T) {
-	seen := time.Unix(1000, 0)
-	c, fs, fe, now := setup(seen, store.NodeFailureModeAuto)
-	ctx := context.Background()
-
-	// The control plane was down for an hour and starts now.
-	*now = seen.Add(time.Hour)
-	c = New(fs, fe, c.cfg, c.logger, WithClock(func() time.Time { return *now }))
-	c.Tick(ctx)
-	if fs.state["n1"] != nil || fe.placed["web"] != "n1" {
-		t.Fatal("first tick after a restart must give nodes a grace period to report in")
-	}
-
-	// Two remote nodes going silent together point at the control plane side.
-	other := seen
-	fs.nodes["n2"] = &store.Node{ID: "n2", Status: store.NodeStatusOnline, Schedulable: true, LastSeenAt: &other}
-	*now = now.Add(2 * time.Minute)
-	c.Tick(ctx)
-	if fs.state["n1"] != nil || fs.state["n2"] != nil || fe.placed["web"] != "n1" {
-		t.Fatal("no action when every remote node is silent at once")
-	}
-
-	back := *now
-	fs.nodes["n2"].LastSeenAt = &back
-	c.Tick(ctx)
-	if fe.placed["web"] != "n2" {
-		t.Fatal("a single silent node past its grace is still rescheduled")
-	}
-}

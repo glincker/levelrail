@@ -106,7 +106,7 @@ func (rt *Router) scimBefore(r *http.Request, c scimCall) (scimPre, int, string)
 		}
 		pre.inactive = scimInactive(body.Active)
 		if err := rt.scimPrepareExisting(ctx, body); err != nil {
-			if errors.Is(err, errSCIMRootAccount) || errors.Is(err, errSCIMUnverifiedAccount) {
+			if errors.Is(err, errSCIMRootAccount) {
 				return pre, http.StatusConflict, err.Error()
 			}
 			rt.logger.Error("api: scim: prepare existing account failed", slog.String("error", err.Error()))
@@ -143,9 +143,6 @@ func (rt *Router) scimBefore(r *http.Request, c scimCall) (scimPre, int, string)
 // errSCIMRootAccount keeps directory sync away from accounts that hold root.
 var errSCIMRootAccount = errors.New("accounts with root access are not managed by directory provisioning")
 
-// errSCIMUnverifiedAccount keeps directory sync from adopting an address nobody has proven.
-var errSCIMUnverifiedAccount = errors.New("an account with this email exists but its email is not verified")
-
 // scimPrepareExisting mirrors a platform account with the posted email into
 // the library and binds it to the posted externalId, so the library's own
 // idempotent create adopts it instead of answering 409.
@@ -163,9 +160,6 @@ func (rt *Router) scimPrepareExisting(ctx context.Context, body scimUserBody) er
 	}
 	if slices.Contains(existing.Abilities, AbilityRoot) {
 		return errSCIMRootAccount
-	}
-	if existing.EmailUnverified {
-		return errSCIMUnverifiedAccount
 	}
 	engine, err := rt.libSessions.SyncUser(ctx, toLibUser(*existing))
 	if err != nil {
