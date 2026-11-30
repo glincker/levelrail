@@ -178,6 +178,13 @@ func (rt *Router) handleDeployK8sApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	rt.runK8sDeploy(w, r, c, req)
+}
+
+// runK8sDeploy is the apply path shared by the cluster route and cluster-targeted apps.
+func (rt *Router) runK8sDeploy(w http.ResponseWriter, r *http.Request, c store.K8sCluster, req k8sDeployRequest) {
+	ctx := r.Context()
+	lim := k8sconn.LoadLimits(ctx, rt.runtimeSettings)
 	spec, msg := rt.buildK8sSpec(ctx, req)
 	if msg != "" {
 		rt.auditK8sDeploy(r, auditK8sDeployRefused, c.Name, rt.k8sAuditFromRequest(ctx, req, msg), http.StatusBadRequest)

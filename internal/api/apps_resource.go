@@ -94,6 +94,9 @@ type appResource struct {
 	// value, and an empty value on input falls to the store defaults.
 	Strategy string `json:"strategy"`
 	Replicas int    `json:"replicas"`
+	// Target puts the app on a connected Kubernetes cluster instead of a local container. Set on create only;
+	// it needs k8s.app_target_enabled and a root caller.
+	Target *appTarget `json:"target,omitempty"`
 	// AppKind is response-only: web, api, worker, cron, database or static. KindSource says whether spec, probe or heuristic decided it.
 	AppKind    string `json:"app_kind,omitempty"`
 	KindSource string `json:"kind_source,omitempty"`

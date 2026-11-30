@@ -137,6 +137,31 @@ It is an additional deploy target. Apps you create the usual way still run on yo
 
 Credentials are stored in Levelrail's secrets store, which needs the secrets master key, in a per-cluster namespace. The kubeconfig is sent once and not kept locally. The cluster list, show and API responses never include credential material; they show the server, auth mode (`token` or `client_cert`), a CA fingerprint and the last check result. Connects, tests and disconnects are written to the audit log with names and hosts, not credentials. The stored CA is compared with the fingerprint taken at connect time before each use. `clusters disconnect` still works after `k8s.clusters_enabled` is turned off, so stored credentials can always be removed.
 
+## Can a cluster deploy be a normal Levelrail app?
+
+Yes, once root turns on the experimental runtime setting `k8s.app_target_enabled` (off by default, applies without a restart). An app can then carry a cluster target. It deploys through the same path as `clusters deploy`, and the apps list shows it under a Kubernetes category. Apps without a target behave exactly as before.
+
+```bash
+levelrail-cli apps create --name whoami --image traefik/whoami:v1.10 --port 80 --cluster dev [--cluster-namespace NS]
+```
+
+- The API field is `target`: `{"kind": "kubernetes", "cluster": "dev", "namespace": "levelrail-managed"}`. The apps list and `GET /api/v1/apps/{name}` return it; apps without one omit it.
+- Only root can set a target. The cluster must exist and its last connection test must not have failed. Refusals carry the codes `k8s_app_target_disabled`, `k8s_app_target_root_only`, `k8s_app_target_cluster_unknown` and `k8s_app_target_cluster_not_connected`.
+- The target is fixed at create (`k8s_app_target_immutable`). A later PUT with a new image, port, replicas, env or one domain redeploys to the cluster.
+- Emergency lock, deploy freezes, deploy policy and the protected-environment gate apply, as they do for any deploy.
+- Cluster apps take plain env values and one domain. Secret and vault references are refused for now (`k8s_app_target_unsupported`). Start and restart are refused too: roll out again with a new deploy.
+- Deleting the app removes its objects from the cluster first. The local record stays suspended, so no container starts on this host.
+
+## How do I install a local k3s?
+
+Levelrail only prints the commands. It installs nothing.
+
+```bash
+levelrail-cli clusters local plan
+```
+
+The plan pins the release from the runtime setting `k8s.k3s_version`, shows how to check the installer and the release checksum, how to connect the result with `--local`, and how to uninstall. Run the commands yourself on the host.
+
 ## What is not supported yet?
 
 - Kubeconfig entries that use files, `exec`, `auth-provider`, basic auth, impersonation, a proxy, or skipped TLS verification are refused.

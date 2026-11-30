@@ -22,6 +22,8 @@ func runClusters(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, clustersUsage(prog))
 		return exitOK
+	case "local":
+		return runClustersLocal(prog, rest, stdout, stderr, lookupEnv)
 	case "rbac":
 		return runClustersRBAC(prog, rest, stdout, stderr)
 	case "list":
@@ -69,6 +71,7 @@ func clustersUsage(prog string) string {
   %[1]s clusters pull-secret add <cluster> <name> --registry HOST --username U (--password-file FILE | --password-file -)  store a private registry credential
   %[1]s clusters pull-secret list <cluster> [flags]  stored registry credentials (names and hosts only)
   %[1]s clusters pull-secret remove <cluster> <name> [flags]  delete a stored registry credential
+  %[1]s clusters local plan [flags]           print (never run) the k3s install and uninstall commands for this host
   %[1]s clusters rbac --namespace NS [--cluster-read] [flags]  print a namespace-scoped ServiceAccount, Role and RoleBinding (--cluster-read adds a read-only ClusterRole for nodes, namespaces and ingresses, needed for --host)
 
 Credentials come from a file, or "-" for stdin, never from an argument.

@@ -80,9 +80,18 @@ type AppListSummary struct {
 // AppResource mirrors internal/api's appResource (apps.go). Field order
 // and JSON tags match exactly, so a response decodes cleanly and a
 // request encodes into exactly what the server expects.
+// AppTarget is where a cluster app runs; Kind is kubernetes.
+type AppTarget struct {
+	Kind      string `json:"kind"`
+	Cluster   string `json:"cluster"`
+	Namespace string `json:"namespace,omitempty"`
+}
+
 type AppResource struct {
 	Name  string `json:"name"`
 	Image string `json:"image"`
+	// Target is set when the app runs on a connected Kubernetes cluster instead of a local container.
+	Target *AppTarget `json:"target,omitempty"`
 	// RegistryCredential names a stored registry credential, set on create, replaced or cleared on update.
 	RegistryCredential string `json:"registry_credential,omitempty"`
 	// RequireRefWarnings lists literal secrets held in an environment that requires references; names only.

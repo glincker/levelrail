@@ -17,6 +17,9 @@ import (
 // existing, already-tested blue-green/recreate cutover logic).
 func (rt *Router) handleRestartApp(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	if rt.refuseK8sTargetLocalAction(w, r, name, "restart") {
+		return
+	}
 	if rt.refuseStaticSiteAction(w, r, name, "restart") {
 		return
 	}
@@ -116,6 +119,9 @@ func (rt *Router) handleStopApp(w http.ResponseWriter, r *http.Request) {
 // pass. No request body.
 func (rt *Router) handleStartApp(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	if rt.refuseK8sTargetLocalAction(w, r, name, "start") {
+		return
+	}
 
 	if rt.volumeTransfers.importing(name) {
 		writeError(w, http.StatusConflict, "a volume import is running for this app: start it when the import finishes")

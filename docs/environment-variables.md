@@ -934,12 +934,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_ALLOW_PRIVATE_API` | [`k8s.allow_private_api`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_UNVERIFIED_HOSTS` | [`k8s.allow_unverified_hosts`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOWED_NAMESPACES` | [`k8s.allowed_namespaces`](/runtime-settings#experimental) | empty |
+| `APP_K8S_APP_TARGET_ENABLED` | [`k8s.app_target_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_CLUSTERS_ENABLED` | [`k8s.clusters_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_CPU_LIMIT` | [`k8s.cpu_limit`](/runtime-settings#experimental) | `500m` |
 | `APP_K8S_CPU_REQUEST` | [`k8s.cpu_request`](/runtime-settings#experimental) | `100m` |
 | `APP_K8S_DEFAULT_NAMESPACE` | [`k8s.default_namespace`](/runtime-settings#experimental) | `levelrail-managed` |
 | `APP_K8S_ENV_AS_SECRET` | [`k8s.env_as_secret`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_IN_CLUSTER_ENABLED` | [`k8s.in_cluster_enabled`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_K3S_VERSION` | [`k8s.k3s_version`](/runtime-settings#experimental) | `v1.31.4+k3s1` |
 | `APP_K8S_KUBECONFIG_MAX_BYTES` | [`k8s.kubeconfig_max_bytes`](/runtime-settings#experimental) | `65536` |
 | `APP_K8S_LOCAL_CLUSTERS_ENABLED` | [`k8s.local_clusters_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_LOG_TAIL_LINES_MAX` | [`k8s.log_tail_lines_max`](/runtime-settings#experimental) | `500` |

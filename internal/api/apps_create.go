@@ -58,6 +58,10 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if req.Target != nil {
+		rt.createK8sTargetApp(w, r, req)
+		return
+	}
 	if !rt.requireWildcardDNS01(w, r, req.Domains, nil) {
 		return
 	}

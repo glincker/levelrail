@@ -48,6 +48,14 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	mergeOmittedAppFields(&req, *existing, sent)
+	if tgt, ok := rt.appK8sTargetOf(r.Context(), name); ok {
+		rt.updateK8sTargetApp(w, r, *existing, req, tgt)
+		return
+	}
+	if req.Target != nil {
+		writeCodedError(w, http.StatusConflict, errCodeK8sTargetImmutable, "a cluster target can only be set when the app is created")
+		return
+	}
 
 	if dup := newEnvSecretOverlap(req.Env, req.SecretEnv, existing.Env, store.SecretEnvNames(existing.SecretEnv)); len(dup) > 0 {
 		writeError(w, http.StatusConflict, dualCopyMessage(dup))

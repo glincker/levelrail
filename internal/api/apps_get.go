@@ -33,6 +33,9 @@ func (rt *Router) handleGetApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resource.Tags = tagNames
+	if t, ok := rt.appK8sTargetOf(r.Context(), name); ok {
+		resource.Target = &appTarget{Kind: appTargetKindK8s, Cluster: t.Cluster, Namespace: t.Namespace}
+	}
 	resource.EnvVersion = rt.envVersionOf(r.Context(), name)
 	resource.AppKind, resource.KindSource = classifyApp(kindInputFor(*svc, rt.appHasJobs(r.Context(), name)))
 	rt.attachSecretPolicy(r.Context(), &resource, *svc)

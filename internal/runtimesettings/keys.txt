@@ -563,12 +563,14 @@ k8s.allow_cluster_admin
 k8s.allow_private_api
 k8s.allow_unverified_hosts
 k8s.allowed_namespaces
+k8s.app_target_enabled
 k8s.clusters_enabled
 k8s.cpu_limit
 k8s.cpu_request
 k8s.default_namespace
 k8s.env_as_secret
 k8s.in_cluster_enabled
+k8s.k3s_version
 k8s.kubeconfig_max_bytes
 k8s.local_clusters_enabled
 k8s.log_tail_lines_max
