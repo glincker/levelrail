@@ -10,15 +10,17 @@ Subcommands: silence, silences, unsilence
 Usage:
   levelrail-cli status [flags]
 
-Shows this control plane's own configured/not-configured signals,
-including whether its local Docker daemon is currently reachable.
+One-screen summary: server, apps by state, the last deploys and firing
+alerts, then the control plane's own configured signals (including whether
+its local Docker daemon is reachable). A failing section prints
+"unavailable (reason)"; only an unreachable server fails the command.
 
 Flags:
   --token string          API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
   --api-url string       control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
   --all-profiles       run against every saved profile, each row tagged with its profile
-  --watch                  redraw the fleet status on an interval until Ctrl+C
+  --watch                  redraw on an interval until Ctrl+C (terminal only, min 2s)
   --interval duration  redraw interval with --watch (env LEVELRAIL_WATCH_INTERVAL, default 5s)
   --json                    print status as JSON to stdout, nothing else
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)

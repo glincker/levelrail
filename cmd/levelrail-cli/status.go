@@ -4,8 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-
-	"github.com/glincker/levelrail/internal/apiclient"
+	"time"
 )
 
 // Top-level because it reports the control plane's own Docker reachability, not a per-node signal.
@@ -47,45 +46,49 @@ func runStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	return wo.run(stdout, jsonOut, func() int {
+	cfg := statusConfigFromEnv(lookupEnv)
+	fetch := func(ctx context.Context) (statusSummary, error) { return collectStatusSummary(ctx, client, cfg) }
+	if wo.watch {
+		ctx, stop := statusWatchContext()
+		defer stop()
+		st := errorStyler(stdout, jsonOut)
+		return runStatusWatch(ctx, stdout, stderr, realStatusDeps(stdout), cfg, wo.interval, jsonOut, st, prog, fetch)
+	}
 
-		status, err := client.GetSystemStatus(context.Background())
-		if err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get system status: %w", err))
-		}
-
-		if err := renderResult(stdout, of.Format, of.Query, status, func() {
-			printSystemStatusHuman(stdout, status)
-			// Best effort: an older server or a restricted token just omits the line.
-			if up, err := client.GetUpdates(context.Background()); err == nil && apiclient.CleanServerVersion(up.CurrentVersion) != "" {
-				serverVer := apiclient.CleanServerVersion(up.CurrentVersion)
-				recordServerVersion(prog, resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), serverVer)
-				_, _ = fmt.Fprintf(stdout, "server version:      %s (cli %s)\n", serverVer, displayCLIVersion(localVersionInfo()))
-			}
-			if pol, err := client.GetUpgradePolicy(context.Background()); err == nil {
-				printUpgradeNotice(stdout, prog, pol)
-			}
-		}); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return exitCodeForError(err)
-		}
-		return exitOK
-	})
+	sum, err := fetch(context.Background())
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get system status: %w", err))
+	}
+	if sum.Server.Version != "" {
+		recordServerVersion(prog, resolveAPIURL(apiURLFlag, lookupEnv, prog, resolveProfile(profileFlag, lookupEnv)), sum.Server.Version)
+	}
+	st := errorStyler(stdout, jsonOut)
+	if err := renderResult(stdout, of.Format, of.Query, sum, func() {
+		printStatusSummary(stdout, st, prog, sum, time.Now(), nil)
+		_, _ = fmt.Fprintln(stdout)
+		printLegacyStatus(stdout, prog, sum)
+	}); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return exitOK
 }
 
 func statusUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s status [flags]
 
-Shows this control plane's own configured/not-configured signals,
-including whether its local Docker daemon is currently reachable.
+One-screen summary: server, apps by state, the last deploys and firing
+alerts, then the control plane's own configured signals (including whether
+its local Docker daemon is reachable). A failing section prints
+"unavailable (reason)"; only an unreachable server fails the command.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
   --all-profiles       run against every saved profile, each row tagged with its profile
-  --watch                  redraw the fleet status on an interval until Ctrl+C
+  --watch                  redraw on an interval until Ctrl+C (terminal only, min 2s)
   --interval duration  redraw interval with --watch (env LEVELRAIL_WATCH_INTERVAL, default 5s)
   --json                    print status as JSON to stdout, nothing else
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
