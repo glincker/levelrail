@@ -334,6 +334,10 @@ func (db *DB) RotateServiceDEKs(ctx context.Context, rewrap func(serviceName str
 	`); err != nil {
 		return fmt.Errorf("store: rotate service DEKs: record rotation timestamp: %w", err)
 	}
+	// The escrow bundle now holds the old key, so its stored-offline confirmation no longer counts.
+	if _, err := tx.ExecContext(ctx, `UPDATE control_plane_dr_settings SET escrow_acked_at = '' WHERE id = 1`); err != nil {
+		return fmt.Errorf("store: rotate service DEKs: clear escrow acknowledgement: %w", err)
+	}
 
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: rotate service DEKs: commit: %w", err)

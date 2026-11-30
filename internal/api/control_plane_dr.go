@@ -289,6 +289,11 @@ func (rt *Router) doctorCheckControlPlaneDR(ctx context.Context) doctorCheckReso
 	}
 	fix := rt.cliName() + " control-plane-backups schedule show"
 	docs := "/disaster-recovery"
+	for _, w := range st.Warnings {
+		if w.Code == cpbackup.WarningMasterKeyMissing {
+			return doctorCheckResource{Code: code, Name: name, Status: doctorStatusFail, Message: w.Message, DocsPath: "/master-key-rotation"}
+		}
+	}
 	if !st.Enabled {
 		return doctorCheckResource{
 			Code: code, Name: name, Status: doctorStatusWarn,

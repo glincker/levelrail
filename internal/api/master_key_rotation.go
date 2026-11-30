@@ -24,6 +24,8 @@ type rotateMasterKeyResponse struct {
 	// before the next restart.
 	PersistedToFile bool   `json:"persistedToFile"`
 	Warning         string `json:"warning,omitempty"`
+	// EscrowNote reminds the operator that existing escrow bundles hold the old key.
+	EscrowNote string `json:"escrowNote"`
 	// Rebind reports the legacy-value binding pass run after the rotation.
 	Rebind *secretRebindResponse `json:"rebind,omitempty"`
 }
@@ -91,7 +93,7 @@ func (rt *Router) handleRotateMasterKey(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	resp := rotateMasterKeyResponse{RotatedAt: rotatedAt}
+	resp := rotateMasterKeyResponse{RotatedAt: rotatedAt, EscrowNote: escrowRotationNote}
 	switch {
 	case staged:
 		if err := secrets.CommitPendingMasterKeyFile(rt.masterKeyFilePath); err != nil {
@@ -115,3 +117,5 @@ func (rt *Router) handleRotateMasterKey(w http.ResponseWriter, r *http.Request) 
 
 	writeJSON(w, http.StatusOK, resp)
 }
+
+const escrowRotationNote = "generate a new escrow bundle now, and keep the older bundles until the backups taken under the old key have aged out"

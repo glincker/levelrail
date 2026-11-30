@@ -121,7 +121,7 @@ type SettingsStore interface {
 	SetCPDRInstallID(ctx context.Context, id string) error
 	RecordCPDRBackup(ctx context.Context, at time.Time, key, runErr string) error
 	RecordCPDRDrill(ctx context.Context, at time.Time, ok, partial bool, detail string, ms int64) error
-	RecordCPDREscrow(ctx context.Context, at time.Time) error
+	RecordCPDREscrow(ctx context.Context, at time.Time, masterFP string) error
 	AckCPDREscrow(ctx context.Context, at time.Time) error
 }
 
@@ -145,6 +145,12 @@ type Service struct {
 	// DrillIdentities, when set, decrypt backups during drills. Their public
 	// keys are added as recipients of every backup.
 	DrillIdentities []age.Identity
+	// MasterFingerprint returns the live master key fingerprint; nil skips the
+	// escrow staleness check and the manifest fingerprint.
+	MasterFingerprint func() string
+	// MasterKeyMissing reports that the live master key was generated while
+	// encrypted secrets already existed; nil skips the check.
+	MasterKeyMissing func(ctx context.Context) bool
 	// Replica is the optional continuous replica loop, nil when off.
 	Replica *Replicator
 
