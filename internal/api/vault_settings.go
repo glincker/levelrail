@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/vault"
 )
 
 // VaultSecrets is the surface the Vault settings handlers need from
@@ -42,6 +43,8 @@ type vaultSettingsResource struct {
 
 	CredentialRotatedAt string `json:"credential_rotated_at,omitempty"`
 	PreviousExpiresAt   string `json:"previous_expires_at,omitempty"`
+	// Warnings are non-blocking problems, such as plain http to a private address.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 func (rt *Router) toVaultSettingsResource(ctx context.Context, s store.VaultSettings) vaultSettingsResource {
@@ -55,6 +58,9 @@ func (rt *Router) toVaultSettingsResource(ctx context.Context, s store.VaultSett
 
 		CredentialRotatedAt: rfc3339OrEmpty(s.CredentialRotatedAt),
 		PreviousExpiresAt:   rfc3339OrEmpty(s.PreviousExpiresAt),
+	}
+	if w := vault.PlainHTTPWarning(s.Address); w != "" {
+		res.Warnings = []string{w}
 	}
 
 	if rt.vaultSecrets != nil {

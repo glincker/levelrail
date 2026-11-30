@@ -2,20 +2,41 @@ package secretprovider
 
 import (
 	"context"
+	"errors"
 	"net"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/vault"
 )
 
-func TestProviderPlainHTTPOnlyToLoopback(t *testing.T) {
-	if err := selfHosted("http://infisical.example.com").Validate(); err == nil {
-		t.Fatal("plain http to a remote host must be refused")
-	}
+func TestProviderPlainHTTPPrivateOnlySelfHosted(t *testing.T) {
 	if err := selfHosted("http://127.0.0.1:8080").Validate(); err != nil {
 		t.Fatalf("loopback http must still work: %v", err)
 	}
-	if _, _, err := NewResolver().endpoint(selfHosted("http://10.0.0.5")); err == nil {
-		t.Fatal("a stored plain http remote base URL must be refused before use")
+	for _, base := range []string{"http://10.0.0.5", "http://172.16.0.9", "http://192.168.1.10:8080", "http://[fd12::5]"} {
+		cfg := selfHosted(base)
+		if err := cfg.Validate(); err != nil {
+			t.Fatalf("%s must be accepted on a self-hosted URL: %v", base, err)
+		}
+		if _, _, err := NewResolver().endpoint(cfg); err != nil {
+			t.Fatalf("%s must be usable: %v", base, err)
+		}
+		if len(cfg.Warnings()) != 1 {
+			t.Fatalf("%s must carry a plain http warning", base)
+		}
+	}
+	if err := selfHosted("http://8.8.8.8").Validate(); err == nil {
+		t.Fatal("plain http to a public address must be refused")
+	}
+	// The default (not self-hosted) base is the allow-private-off case.
+	r := NewResolver()
+	r.defaultBase = map[string]string{TypeDoppler: "http://10.0.0.5"}
+	if _, _, err := r.endpoint(Config{Type: TypeDoppler}); !errors.Is(err, ErrInsecureAddress) {
+		t.Fatalf("plain http private without self-hosted must be refused, got %v", err)
+	}
+	if vault.HTTPDialAllowed(net.ParseIP("93.184.216.34")) {
+		t.Fatal("a hostname resolving public must be refused at dial")
 	}
 }
 

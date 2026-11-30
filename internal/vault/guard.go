@@ -3,10 +3,12 @@ package vault
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -15,7 +17,7 @@ import (
 var (
 	ErrBlockedAddress  = errors.New("vault address is link-local, metadata or private; for a Vault on a private or loopback address turn on the vault.allow_private_address setting")
 	ErrRedirectBlocked = errors.New("vault redirected to another host or scheme")
-	ErrInsecureAddress = errors.New("vault address must use https; plain http is only allowed to a loopback address")
+	ErrInsecureAddress = errors.New("vault address must use https; plain http is only allowed to a loopback address, or to a private (RFC1918 or ULA) address with private addresses allowed")
 )
 
 // maxRedirects bounds same-host redirects; Vault itself only redirects standbys.
@@ -84,8 +86,10 @@ func AddressRule(host string) string {
 	return ""
 }
 
-// SchemeAllowed reports whether u may carry a secret: https always, plain http only to loopback.
-func SchemeAllowed(u *url.URL) bool {
+// SchemeAllowed reports whether u may carry a secret: https always, plain http to loopback,
+// and plain http to a private host only when allowPrivate is on (the dial check then
+// confirms a hostname really resolves to a private address).
+func SchemeAllowed(u *url.URL, allowPrivate bool) bool {
 	if u.Scheme == "https" {
 		return true
 	}
@@ -94,7 +98,46 @@ func SchemeAllowed(u *url.URL) bool {
 	}
 	h := u.Hostname()
 	ip := net.ParseIP(h)
-	return h == "localhost" || (ip != nil && ip.IsLoopback())
+	if h == "localhost" || (ip != nil && ip.IsLoopback()) {
+		return true
+	}
+	if !allowPrivate {
+		return false
+	}
+	return ip == nil || HTTPDialAllowed(ip)
+}
+
+// HTTPDialAllowed is the dial-time rule for plain http: loopback, RFC1918 or ULA only,
+// never a metadata address that happens to sit in those ranges.
+func HTTPDialAllowed(ip net.IP) bool {
+	return !isMetadataIP(ip) && (ip.IsLoopback() || ip.IsPrivate())
+}
+
+// PlainHTTPWarning is the operator-facing warning for a plain http address off loopback, "" otherwise.
+func PlainHTTPWarning(address string) string {
+	u, err := url.Parse(address)
+	if err != nil || u.Scheme != "http" {
+		return ""
+	}
+	h := u.Hostname()
+	if ip := net.ParseIP(h); h == "localhost" || (ip != nil && ip.IsLoopback()) {
+		return ""
+	}
+	return "plain http to " + h + ": tokens and secrets cross the network unencrypted; switch to https"
+}
+
+// warnedAddrs keeps the warn log to one line per address, since every resolve builds a client.
+var warnedAddrs sync.Map
+
+// LogPlainHTTP logs the plain http warning once per address at warn level.
+func LogPlainHTTP(component, address string) {
+	w := PlainHTTPWarning(address)
+	if w == "" {
+		return
+	}
+	if _, seen := warnedAddrs.LoadOrStore(component+"|"+address, struct{}{}); !seen {
+		slog.Warn(component+": insecure plain http secret backend", slog.String("warning", w))
+	}
 }
 
 // SameOriginRedirect refuses a redirect that leaves base's host or scheme, so custom
@@ -115,16 +158,24 @@ func guardedClient(address string, allowPrivate bool, timeout time.Duration) (*h
 	if err != nil || base.Host == "" || (base.Scheme != "http" && base.Scheme != "https") {
 		return nil, fmt.Errorf("vault: invalid address")
 	}
-	if !SchemeAllowed(base) {
+	if !SchemeAllowed(base, allowPrivate) {
 		return nil, ErrInsecureAddress
+	}
+	plainHTTP := base.Scheme == "http"
+	if plainHTTP {
+		LogPlainHTTP("vault", address)
 	}
 	dialer := &net.Dialer{Timeout: timeout, Control: func(_, addr string, _ syscall.RawConn) error {
 		host, _, err := net.SplitHostPort(addr)
 		if err != nil {
 			return err
 		}
-		if ip := net.ParseIP(host); ip == nil || blockedIP(ip, allowPrivate) {
+		ip := net.ParseIP(host)
+		if ip == nil || blockedIP(ip, allowPrivate) {
 			return ErrBlockedAddress
+		}
+		if plainHTTP && !HTTPDialAllowed(ip) {
+			return ErrInsecureAddress
 		}
 		return nil
 	}}
