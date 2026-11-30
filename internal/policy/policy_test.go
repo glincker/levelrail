@@ -1,6 +1,9 @@
 package policy
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestEvaluate(t *testing.T) {
 	healthy := Subject{Image: "ghcr.io/acme/web:1", MemoryBytes: 256 << 20, NanoCPUs: 500_000_000, HasReadiness: true, Replicas: 2}
@@ -93,5 +96,46 @@ func TestValidate(t *testing.T) {
 				t.Fatalf("err = %v, ok want %v", err, tc.ok)
 			}
 		})
+	}
+}
+
+func TestRequireSignatureRule(t *testing.T) {
+	set := Set{RuleRequireSignature: {Mode: ModeEnforce}}
+	img := "ghcr.io/acme/app@sha256:" + strings.Repeat("ab", 32)
+	cases := []struct {
+		name string
+		sig  *SignatureVerdict
+		code string
+	}{
+		{"verified", &SignatureVerdict{Status: SigVerified}, ""},
+		{"unsigned", &SignatureVerdict{Status: SigUnsigned, Reason: ReasonNoSignature}, CodeSignatureRequired},
+		{"wrong signer", &SignatureVerdict{Status: SigUntrusted, Reason: ReasonSignerNotTrusted}, CodeSignatureRequired},
+		{"invalid", &SignatureVerdict{Status: SigInvalid, Reason: ReasonBadSignature}, CodeSignatureRequired},
+		{"cannot verify", &SignatureVerdict{Status: SigUnverifiable, Reason: ReasonTrustRootMissing}, CodeSignatureUnverified},
+		{"never checked", nil, CodeSignatureUnverified},
+		{"unknown status", &SignatureVerdict{Status: "weird"}, CodeSignatureUnverified},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			vs := Evaluate(set, Subject{Image: img, Signature: c.sig})
+			if c.code == "" {
+				if len(vs) != 0 {
+					t.Fatalf("violations = %+v", vs)
+				}
+				return
+			}
+			if len(vs) != 1 || vs[0].Code != c.code || !vs[0].Blocks() {
+				t.Fatalf("violations = %+v, want %s", vs, c.code)
+			}
+		})
+	}
+	if vs := Evaluate(Set{RuleRequireSignature: {Mode: ModeWarn}}, Subject{Image: img}); len(vs) != 1 || vs[0].Blocks() {
+		t.Errorf("warn mode = %+v", vs)
+	}
+	if vs := Evaluate(Set{RuleRequireSignature: {Mode: ModeOff}}, Subject{Image: img}); len(vs) != 0 {
+		t.Errorf("off mode = %+v", vs)
+	}
+	if err := Validate(set); err != nil {
+		t.Errorf("validate: %v", err)
 	}
 }

@@ -308,6 +308,7 @@ type Router struct {
 	imageVerifyIssue        string
 	imageVerifyRequested    string
 	imageVerifier           *imagelife.Verifier
+	imageTrust              imageTrustState
 	dockerPruner            DockerPruner          // nil is valid: POST /system/prune returns 501, same shape as builder/secrets above
 	orphanedVolumes         OrphanedVolumeManager // nil is valid: GET/POST /system/volumes/orphaned* return 501, same shape as dockerPruner above
 	janitor                 *janitor.Engine       // nil is valid: /system/janitor* return 501, and the disk fix falls back to a plain prune

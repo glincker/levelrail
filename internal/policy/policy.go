@@ -40,6 +40,7 @@ const (
 	RuleForbidLatestTag   = "forbid_latest_tag"
 	RuleRequireDigest     = "require_image_digest"
 	RuleRequireLimits     = "require_resource_limits"
+	RuleRequireSignature  = "require_image_signature"
 )
 
 // Stable machine readable violation codes.
@@ -55,6 +56,8 @@ const (
 	CodeLatestTag           = "policy_latest_tag_forbidden"
 	CodeDigestRequired      = "policy_image_digest_required"
 	CodeLimitsRequired      = "policy_resource_limits_required"
+	CodeSignatureRequired   = "policy_image_signature_required"
+	CodeSignatureUnverified = "policy_image_signature_unverifiable"
 	// CodeViolation is the response code of a blocked deploy.
 	CodeViolation = "policy_violation"
 )
@@ -89,6 +92,9 @@ type Subject struct {
 	HostMounts   []string
 	Labels       map[string]string
 	Replicas     int
+	// Signature is the image signature verdict. Nil means no check ran, which
+	// the signature rule treats as unverifiable rather than as a pass.
+	Signature *SignatureVerdict
 }
 
 // Violation is one rule a subject breaks, with a stable code and the next
@@ -109,7 +115,7 @@ func RuleIDs() []string {
 	return []string{
 		RuleAllowedRegistries, RuleRequireReadiness, RuleMaxMemoryMB, RuleMaxCPU,
 		RuleForbidPrivileged, RuleForbidHostMounts, RuleRequiredLabels, RuleMaxReplicas,
-		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits,
+		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits, RuleRequireSignature,
 	}
 }
 
@@ -257,6 +263,8 @@ func evalRule(id string, r Rule, s Subject) []Violation {
 			NextAction: "Reference the image as name@sha256:digest instead of a tag."}}
 	case RuleRequireLimits:
 		return evalLimits(s)
+	case RuleRequireSignature:
+		return evalSignature(s)
 	}
 	return nil
 }

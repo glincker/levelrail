@@ -126,6 +126,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ORGS_AVATAR_MAX_BYTES` | [`orgs.avatar_max_bytes`](/runtime-settings#security) | `262144` |
 | `APP_ORGS_AVATAR_MAX_DIMENSION` | [`orgs.avatar_max_dimension`](/runtime-settings#security) | `1024` |
 | `APP_ORGS_STRICT_ISOLATION` | [`orgs.strict_isolation`](/runtime-settings#security) | `false` |
+| `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
+| `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
+| `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings#security) | empty |
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings#security) | `12` |
 | `APP_REGISTRY_TOKEN_RATE_LIMIT_RPM` | [`registry.token_rate_limit_rpm`](/runtime-settings#security) | `120` |
 | `APP_SECRET_PROVIDER_CACHE_TTL_SECONDS` | [`secrets.provider_cache_ttl_seconds`](/runtime-settings#security) | `60` |

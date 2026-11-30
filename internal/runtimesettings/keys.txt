@@ -673,6 +673,9 @@ pipelines.step_cache.max_bytes
 pipelines.step_cache.ttl
 pipelines.stream_poll
 placement.affinity_max_terms
+policy.image_signature_cache_minutes
+policy.image_signature_timeout_seconds
+policy.image_trusted_signers
 preview.browser_cpu_millis
 preview.browser_memory_mb
 preview.default_mode
