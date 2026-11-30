@@ -4,8 +4,6 @@ import (
 	"context"
 	"testing"
 	"time"
-
-	"github.com/glincker/levelrail/internal/store"
 )
 
 // A Windows node is often a desktop that sleeps: its apps wait out the
@@ -26,7 +24,7 @@ func TestWindowsNodesGetTheLongerDefaultGrace(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			c, fs, fe, now := setup(seen, store.NodeFailureModeAuto)
+			c, fs, fe, now := setup(seen)
 			c.cfg.Grace, c.cfg.WindowsGrace = 5*time.Minute, 30*time.Minute
 			fs.nodes["n1"].AgentOS = tt.os
 			fs.policy.GraceSeconds = tt.overrideSecs

@@ -77,9 +77,6 @@ type AppListSummary struct {
 	DBSizeBytes *int64 `json:"db_size_bytes,omitempty"`
 }
 
-// AppResource mirrors internal/api's appResource (apps.go). Field order
-// and JSON tags match exactly, so a response decodes cleanly and a
-// request encodes into exactly what the server expects.
 // AppTarget is where a cluster app runs; Kind is kubernetes.
 type AppTarget struct {
 	Kind      string `json:"kind"`
@@ -87,6 +84,9 @@ type AppTarget struct {
 	Namespace string `json:"namespace,omitempty"`
 }
 
+// AppResource mirrors internal/api's appResource (apps.go). Field order
+// and JSON tags match exactly, so a response decodes cleanly and a
+// request encodes into exactly what the server expects.
 type AppResource struct {
 	Name  string `json:"name"`
 	Image string `json:"image"`
