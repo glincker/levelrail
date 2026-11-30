@@ -117,6 +117,13 @@ func (rt *Router) handleCreateAppStream(w http.ResponseWriter, r *http.Request) 
 	}
 	stream.ServiceName = name
 
+	// Same reserved set as published ports (SSH from APP_FIREWALL_SSH_PORTS):
+	// a stream listener on 80, 443 or a control port breaks every tenant's ingress.
+	if label, ok := rt.reservedPublishedPorts(r.Context())[stream.HostPort]; ok {
+		writeError(w, http.StatusConflict, fmt.Sprintf("host port %d is reserved by the control plane (%s)", stream.HostPort, label))
+		return
+	}
+
 	existing, err := rt.appStreams.ListAllAppStreams(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: create app stream: list existing failed", err, slog.String("name", name))

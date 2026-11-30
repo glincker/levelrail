@@ -163,3 +163,25 @@ func TestHandleDeleteAppStream_WrongApp404s(t *testing.T) {
 		t.Fatalf("delete via wrong app status = %d, want %d", code, http.StatusNotFound)
 	}
 }
+
+func TestHandleCreateAppStreamRefusesReservedPorts(t *testing.T) {
+	t.Setenv(envFirewallSSHPorts, "2222")
+	rt, _, cookie := newTimelineRouter(t)
+	tests := []struct {
+		hostPort string
+		want     int
+	}{
+		{"80", http.StatusConflict},
+		{"443", http.StatusConflict},
+		{"8080", http.StatusConflict},
+		{"9443", http.StatusConflict},
+		{"2222", http.StatusConflict},
+		{"15432", http.StatusCreated},
+	}
+	for _, tc := range tests {
+		body := `{"container_port":5433,"host_port":` + tc.hostPort + `}`
+		if code := tlJSON(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/streams", body, nil); code != tc.want {
+			t.Errorf("host_port %s = %d, want %d", tc.hostPort, code, tc.want)
+		}
+	}
+}
