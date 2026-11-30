@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"golang.org/x/sys/windows"
@@ -45,24 +46,35 @@ func windowsDefaultIdentityFile(getenv func(string) string) string {
 
 func defaultIdentityPath() string { return windowsDefaultIdentityFile(os.Getenv) }
 
-// prepareStateDir locks down the default %ProgramData% folders on every
-// start and refuses ones another user owns. An operator-set identity path
-// keeps its own ACL; the identity file itself is protected either way.
+// prepareStateDir makes the identity's folder private on every start: a
+// real folder, owned by SYSTEM, Administrators or the agent user, with the
+// private DACL. For the default path the Levelrail folder above it too.
 func prepareStateDir() error {
-	if os.Getenv("APP_AGENT_IDENTITY_FILE") != "" {
-		return nil
+	agentDir := filepath.Dir(identityFilePath())
+	dirs := []string{agentDir}
+	if os.Getenv("APP_AGENT_IDENTITY_FILE") == "" {
+		dirs = []string{filepath.Dir(agentDir), agentDir}
+	} else if err := os.MkdirAll(filepath.Dir(agentDir), 0o700); err != nil {
+		return fmt.Errorf("create state folder parent: %w", err)
 	}
-	agentDir := filepath.Dir(defaultIdentityPath())
-	for _, dir := range []string{filepath.Dir(agentDir), agentDir} {
-		if err := os.MkdirAll(dir, 0o700); err != nil {
-			return fmt.Errorf("create state folder %s: %w", dir, err)
-		}
-		if err := fsacl.CheckOwner(dir); err != nil {
+	for _, dir := range dirs {
+		if err := fsacl.MkdirPrivate(dir); err != nil {
 			return err
 		}
-		if err := fsacl.Protect(dir); err != nil {
-			return err
-		}
+	}
+	return nil
+}
+
+// checkInstallLocation refuses to register a LocalSystem service whose exe a
+// non-admin could replace; Program Files is admin-only by default.
+func checkInstallLocation(exe string) error {
+	pf, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
+	if err != nil {
+		return fmt.Errorf("locate Program Files: %w", err)
+	}
+	rel, err := filepath.Rel(pf, exe)
+	if err != nil || rel == "." || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
+		return fmt.Errorf("%s is outside %s: copy it to %s and run install from there, so only administrators can replace the binary the service runs as SYSTEM", exe, pf, filepath.Join(pf, "Levelrail", "levelrail-agent.exe"))
 	}
 	return nil
 }
@@ -108,6 +120,9 @@ func installService(stdout io.Writer) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return fmt.Errorf("locate this executable: %w", err)
+	}
+	if err := checkInstallLocation(exe); err != nil {
+		return err
 	}
 	// Access and an existing service are checked before enrolling, so a
 	// refused install never spends the one-time join token.
@@ -264,6 +279,10 @@ func serviceLogger() (*slog.Logger, func()) {
 	}
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600) //nolint:gosec // fixed name under the agent's own state dir
 	if err != nil {
+		return slog.New(slog.NewTextHandler(io.Discard, nil)), func() {}
+	}
+	if err := fsacl.SingleLink(f); err != nil {
+		_ = f.Close()
 		return slog.New(slog.NewTextHandler(io.Discard, nil)), func() {}
 	}
 	if err := fsacl.Protect(path); err != nil {

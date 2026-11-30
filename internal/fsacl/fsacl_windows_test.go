@@ -4,6 +4,7 @@ package fsacl
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -76,5 +77,56 @@ func TestCheckOwnerAcceptsOwnFolder(t *testing.T) {
 	}
 	if err := CheckOwner(filepath.Join(t.TempDir(), "missing")); err == nil {
 		t.Fatal("CheckOwner accepted a missing path")
+	}
+}
+
+func TestMkdirPrivateCreatesWithDACLAndRefusesJunction(t *testing.T) {
+	base := t.TempDir()
+	dir := filepath.Join(base, "state")
+	if err := MkdirPrivate(dir); err != nil {
+		t.Fatal(err)
+	}
+	sd, err := windows.GetNamedSecurityInfo(dir, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if acl := sd.String(); !strings.HasPrefix(acl, "D:P") || strings.Contains(acl, ";;;BU)") {
+		t.Fatalf("new folder DACL = %s", acl)
+	}
+	if err := MkdirPrivate(dir); err != nil {
+		t.Fatalf("existing private folder refused: %v", err)
+	}
+	target := filepath.Join(base, "elsewhere")
+	if err := os.Mkdir(target, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	junction := filepath.Join(base, "junction")
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", junction, target).CombinedOutput(); err != nil { //nolint:gosec // fixed test paths
+		t.Skipf("mklink /J unavailable: %v %s", err, out)
+	}
+	if err := MkdirPrivate(junction); err == nil || !strings.Contains(err.Error(), "junction") {
+		t.Fatalf("junction accepted: %v", err)
+	}
+}
+
+func TestSingleLinkRefusesHardLinks(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "agent.log")
+	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.OpenFile(file, os.O_WRONLY|os.O_APPEND, 0o600) //nolint:gosec // test temp file
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	if err := SingleLink(f); err != nil {
+		t.Fatalf("plain file refused: %v", err)
+	}
+	if err := os.Link(file, filepath.Join(dir, "other")); err != nil {
+		t.Fatal(err)
+	}
+	if err := SingleLink(f); err == nil {
+		t.Fatal("hard-linked file accepted")
 	}
 }
