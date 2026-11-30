@@ -31,6 +31,14 @@ const (
 	errCodeEmergencyLocked     = "emergency_locked"
 	errCodeBulkConfirmRequired = "bulk_confirm_required"
 	errCodeBulkTooManyApps     = "bulk_too_many_apps"
+	errCodeK8sLocalDisabled    = "k8s_local_clusters_disabled"
+	errCodeK8sRevisionGone     = "k8s_revision_gone"
+	errCodeK8sTargetDisabled   = "k8s_app_target_disabled"
+	errCodeK8sTargetRootOnly   = "k8s_app_target_root_only"
+	errCodeK8sTargetCluster    = "k8s_app_target_cluster_unknown"
+	errCodeK8sTargetNotReady   = "k8s_app_target_cluster_not_connected"
+	errCodeK8sTargetUnsupport  = "k8s_app_target_unsupported"
+	errCodeK8sTargetImmutable  = "k8s_app_target_immutable"
 	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"

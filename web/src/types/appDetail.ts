@@ -89,8 +89,16 @@ export interface LogDrainInput extends LogDrain {
 // strategy/replicas carry no `omitempty` on the Go side (appResource's
 // own comment explains why: a real read is always the store's resolved,
 // never-empty/zero value), so both are required here too, not optional.
+// Where an app runs when it is not on this host. Absent for a normal app.
+export interface AppTarget {
+  kind: 'kubernetes'
+  cluster: string
+  namespace: string
+}
+
 export interface AppDetail {
   name: string
+  target?: AppTarget
   // Response-only classification, see AppKind.
   app_kind?: AppKind
   kind_source?: AppKindSource

@@ -4,6 +4,7 @@ name: pr-security
 # part of `CI required`; actionlint already gates workflow syntax in ci.yml.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/**'
       - '.github/actions/**'

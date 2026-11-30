@@ -46,6 +46,35 @@ func (rt *Router) protectedEnvironmentOf(ctx context.Context, name string) (env 
 	return e, e.Protected, nil
 }
 
+// refuseIfProtectedEnvironment stops a direct write to what runs in a protected
+// environment, so the change goes through the approval flow instead. hint says
+// which path does take approval. true means a response was written.
+func (rt *Router) refuseIfProtectedEnvironment(w http.ResponseWriter, r *http.Request, name, hint string) bool {
+	_, protected, err := rt.protectedEnvironmentOf(r.Context(), name)
+	if err != nil {
+		rt.logger.Error("api: check protected environment failed", slog.String("name", name), slog.String("error", err.Error()))
+		writeError(w, http.StatusServiceUnavailable, "could not check whether this app needs deploy approval, retry later")
+		return true
+	}
+	if protected {
+		writeError(w, http.StatusConflict, "this app is in a protected environment: "+hint)
+		return true
+	}
+	return false
+}
+
+// directDeployGate is the environment and freeze gate for deploy-capable routes
+// that bypass applyDeploy. A freeze has no override here; use /deploys for that.
+func (rt *Router) directDeployGate(w http.ResponseWriter, r *http.Request, name string) bool {
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintDeployThroughApproval) {
+		return false
+	}
+	_, ok := rt.freezeGate(w, r, name, freezeOverride{})
+	return ok
+}
+
+const hintDeployThroughApproval = "deploy it with POST /api/v1/apps/{name}/deploys so it goes through approval"
+
 // holdIfProtected parks an automatic deploy for approval before any build
 // starts. handled is false when the environment is not protected, so callers
 // proceed exactly as before.

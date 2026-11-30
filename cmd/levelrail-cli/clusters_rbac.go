@@ -25,7 +25,7 @@ metadata:
   namespace: %[1]s
 rules:
   - apiGroups: ["", "apps", "networking.k8s.io"]
-    resources: ["deployments", "services", "ingresses", "pods", "pods/log", "secrets"]
+    resources: ["deployments", "replicasets", "services", "ingresses", "pods", "pods/log", "secrets"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1

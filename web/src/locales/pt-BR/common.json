@@ -462,7 +462,7 @@
         "iam": "Políticas de IAM",
         "imageScanning": "Varredura de imagens",
         "bootstrapScripts": "Scripts de bootstrap",
-        "clusters": "Clusters",
+        "clusters": "Kubernetes",
         "keys": "Chaves e tokens",
         "team": "Equipe",
         "auditLog": "Log de auditoria"

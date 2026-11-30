@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/ingress"
-	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -78,44 +77,5 @@ func TestController_Reconcile_RegistryRoute_Disabled_Skipped(t *testing.T) {
 	}
 	if cond := conditionOf(t, result); cond.Reason != "Routed0Services" {
 		t.Errorf("condition.Reason = %q, want Routed0Services", cond.Reason)
-	}
-}
-
-// TestController_Reconcile_RegistryRoute_ConflictsWithService_Skipped is
-// TestController_Reconcile_PlatformDomainRoute_ConflictsWithService_Skipped's
-// exact counterpart: a registry Host colliding with a real app's domain
-// loses, the same "skip the loser, never build two routes for one host"
-// rule the rest of this controller enforces.
-func TestController_Reconcile_RegistryRoute_ConflictsWithService_Skipped(t *testing.T) {
-	desired := store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Domains: []string{"registry.example.com"}}
-	target := application.ContainerName(desired.Name, desired.Image, "")
-
-	rt := newFakeRuntime()
-	rt.seedRunning(target, 34567)
-
-	st := &fakeStore{
-		services: []store.DesiredService{desired},
-		registry: store.RegistrySettings{Enabled: true, Host: "registry.example.com"},
-	}
-	applier := &fakeApplier{}
-	c := New(st, rt, applier, WithLogger(slog.New(slog.DiscardHandler)), WithRegistryDial("127.0.0.1:5540"))
-
-	result, err := c.Reconcile(context.Background())
-	if err != nil {
-		t.Fatalf("Reconcile() error = %v", err)
-	}
-	if cond := conditionOf(t, result); cond.Reason != "Routed1Services" {
-		t.Errorf("condition.Reason = %q, want Routed1Services (only the app's route, not a second one for the registry)", cond.Reason)
-	}
-	routes := applier.routes(t)
-	if len(routes) != 1 {
-		t.Fatalf("routes = %+v, want exactly one (the app's, not the registry's)", routes)
-	}
-	handler, ok := routes[0].Handle[0].(ingress.ReverseProxyHandler)
-	if !ok {
-		t.Fatalf("Handle[0] = %T, want ingress.ReverseProxyHandler", routes[0].Handle[0])
-	}
-	if handler.Upstreams[0].Dial == "127.0.0.1:5540" {
-		t.Errorf("route dials the registry target, want the app's container dial: the app's route must win the conflict")
 	}
 }

@@ -14,7 +14,12 @@ type Chain struct {
 	// DOCKER-USER chain (nftables engines such as Podman with netavark).
 	// That is permanent, not a transient read failure.
 	NoChain bool
+	// IPv6Off is set on the IPv6 chain when the kernel has no IPv6 stack,
+	// so nothing reaches a published port over IPv6.
+	IPv6Off bool
 	Rules   []ChainRule
+	// IPv6 is the ip6tables DOCKER-USER chain read with this one, nil when not read.
+	IPv6 *Chain
 }
 
 // ChainRule is one parsed DOCKER-USER rule. Anything the parser does not

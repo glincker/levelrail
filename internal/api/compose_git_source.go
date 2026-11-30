@@ -361,14 +361,7 @@ func (rt *Router) handleDeployComposeSource(w http.ResponseWriter, r *http.Reque
 	if !ok {
 		return
 	}
-	_, protected, err := rt.protectedEnvironmentOf(r.Context(), name)
-	if err != nil {
-		rt.logger.Error("api: compose git source: check protected environment failed", slog.String("name", name), slog.String("error", err.Error()))
-		writeError(w, http.StatusServiceUnavailable, "could not check whether this app needs deploy approval, retry later")
-		return
-	}
-	if protected {
-		writeError(w, http.StatusConflict, "this app is in a protected environment: push to the branch so the deploy goes through approval")
+	if rt.refuseIfProtectedEnvironment(w, r, name, "push to the branch so the deploy goes through approval") {
 		return
 	}
 	token, _, err := rt.resolveGitSourceDeployCredential(r.Context(), name)

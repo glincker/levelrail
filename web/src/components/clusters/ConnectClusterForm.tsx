@@ -10,7 +10,10 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { suggestClusterName } from '../../lib/clusterName'
-import { useConnectCluster } from '../../queries/clusters'
+import {
+  isLocalClustersDisabled,
+  useConnectCluster,
+} from '../../queries/clusters'
 import type { ConnectClusterInput } from '../../types/clusters'
 
 type Mode = 'token' | 'kubeconfig'
@@ -31,6 +34,7 @@ export function ConnectClusterForm({
   const [kubeconfig, setKubeconfig] = useState('')
   const [context, setContext] = useState('')
   const [allowAdmin, setAllowAdmin] = useState(false)
+  const [isLocal, setIsLocal] = useState(false)
 
   const effectiveName = nameTouched ? name : suggestClusterName(server)
   const taken = existing.includes(effectiveName)
@@ -51,6 +55,7 @@ export function ConnectClusterForm({
     setKubeconfig('')
     setContext('')
     setAllowAdmin(false)
+    setIsLocal(false)
   }
 
   function submit(e: FormEvent) {
@@ -69,9 +74,11 @@ export function ConnectClusterForm({
             kubeconfig,
             ...(context.trim() ? { context: context.trim() } : {}),
           }
-    const input: ConnectClusterInput = allowAdmin
-      ? { ...base, allow_cluster_admin: true }
-      : base
+    const input: ConnectClusterInput = {
+      ...base,
+      ...(allowAdmin ? { allow_cluster_admin: true } : {}),
+      ...(isLocal ? { kind: 'local' as const } : {}),
+    }
     connect.mutate(input, {
       onSuccess: () => {
         toast.add({ title: t('connect.done'), type: 'success' })
@@ -81,6 +88,7 @@ export function ConnectClusterForm({
   }
 
   const errorText = connect.error?.message ?? ''
+  const localOff = isLocalClustersDisabled(connect.error)
   const adminRefused = /cluster-admin/i.test(errorText)
   const blocked = !adminRefused && /refused|unusable/i.test(errorText)
 
@@ -202,7 +210,18 @@ export function ConnectClusterForm({
 
       {connect.isError ? (
         <div role="alert" className="text-sm text-destructive">
-          <p>{errorText}</p>
+          <p>{localOff ? t('connect.localDisabled') : errorText}</p>
+          {localOff ? (
+            <p className="text-xs text-muted-foreground">
+              {t('connect.localDisabledHint')}{' '}
+              <a
+                href="/settings/security-runtime"
+                className="underline underline-offset-2"
+              >
+                {t('connect.localDisabledLink')}
+              </a>
+            </p>
+          ) : null}
           {blocked ? (
             <p className="text-xs text-muted-foreground">
               {t('privateApiBlocked')}
@@ -230,6 +249,25 @@ export function ConnectClusterForm({
             {t('connect.allowClusterAdminWarning')}
           </p>
         ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label
+          htmlFor="cluster-local"
+          className="flex items-center gap-2 text-sm"
+        >
+          <Checkbox
+            id="cluster-local"
+            checked={isLocal}
+            onCheckedChange={(checked) => {
+              setIsLocal(checked === true)
+            }}
+          />
+          {t('connect.local')}
+        </label>
+        <p className="text-xs text-muted-foreground">
+          {t('connect.localHint')}
+        </p>
       </div>
 
       <div className="flex justify-end">

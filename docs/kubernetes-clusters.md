@@ -73,11 +73,15 @@ Both are needed. Weakening the setting asks for confirmation, and the connect is
 
 ## Can I connect a local or private cluster?
 
-Yes, after turning on `k8s.allow_private_api`. API servers on private or loopback addresses (a local Kind or k3d cluster, a private network) are refused by default. Metadata and link-local addresses are always refused.
+Yes, once root turns on the experimental runtime setting `k8s.local_clusters_enabled` (off by default, applies without a restart). While it is off, connecting with `--local` is refused with the code `k8s_local_clusters_disabled`. Then mark the cluster as local with `--local`. A local cluster (a Kind or k3d cluster on this host, or an API server on a private address) may use a loopback or private API server address, for that cluster only. Every other cluster keeps the default refusal, and metadata and link-local addresses are always refused.
 
 ```bash
-levelrail-cli settings runtime set k8s.allow_private_api true
+levelrail-cli clusters connect dev --local --kubeconfig ./kind-kubeconfig.yaml
 ```
+
+The `kind` field on a cluster is `remote` (the default) or `local`. `agent` is reserved and refused for now. `clusters list` shows the kind. Redirects from the API server are never followed.
+
+The runtime setting `k8s.allow_private_api` still exists. It opens private and loopback addresses for every cluster at once, so prefer `--local` for a single cluster.
 
 ## What can I do after connecting?
 
@@ -86,16 +90,21 @@ You can inspect the cluster, deploy a public image, watch its status, read logs 
 ```bash
 levelrail-cli clusters list
 levelrail-cli clusters show prod
+levelrail-cli clusters health prod
 levelrail-cli clusters nodes prod
 levelrail-cli clusters namespaces prod
 levelrail-cli clusters deployments prod
 levelrail-cli clusters status prod web
 levelrail-cli clusters logs prod web --tail 100
+levelrail-cli clusters rollout history prod web
+levelrail-cli clusters rollout undo prod web --revision 2 --yes
 levelrail-cli clusters remove prod web --yes
 levelrail-cli clusters disconnect prod
 ```
 
-`nodes` shows readiness, roles and kubelet version. `status` shows rollout state, conditions, pods and the ingress address. `logs` reads the first running pod of the app unless you pass `--pod`; the line count is capped by `k8s.log_tail_lines_max` (500 by default). Without `--yes`, `remove` only previews. With it, Levelrail deletes the app's Deployment, Service and Ingress and leaves the namespace. Only objects Levelrail created are touched. Every verb accepts `--json`.
+`nodes` shows readiness, roles and kubelet version. `status` shows rollout state, conditions, pods and the ingress address. `logs` reads the first running pod of the app unless you pass `--pod`; the line count is capped by `k8s.log_tail_lines_max` (500 by default). Without `--yes`, `remove` only previews. With it, Levelrail deletes the app's Deployment, Service and Ingress and leaves the namespace. Only objects Levelrail created are touched. `rollout history` lists the ReplicaSet revisions the cluster still keeps (revision, image, created, ready replicas, current). `rollout undo` patches the Deployment template back to one of them, copying only the containers (image, command, args, env, ports, resources, probes), image pull secrets and our env marker. It refuses a revision the cluster has already pruned, is refused during an emergency lock or a freeze window, and needs the `replicasets` permission from `clusters rbac`. Without `--yes` it only previews. Every verb accepts `--json`.
+
+`clusters health` (and `clusters show`) print the API server version, the node count and how many nodes are ready. The same data is at `GET /api/v1/clusters/{name}/health` as `server_version`, `node_count`, `nodes_ready`, `ready_ratio` and `healthy`. It needs permission to list nodes, see `clusters rbac --cluster-read`.
 
 ## How do I deploy an app?
 
@@ -105,7 +114,7 @@ Run `clusters deploy` with an app name, a public image and the container port.
 levelrail-cli clusters deploy prod --app web --image nginx:1.27 --port 80 --replicas 2 --host web.example.com --namespace levelrail-managed
 ```
 
-Flags: `--app`, `--image` and `--port` are required. `--replicas`, `--host`, `--namespace`, `--env-file FILE` (KEY=VALUE lines, or `-` for stdin, values never printed) and `--allow-root` are optional. The dashboard form has the same fields.
+Flags: `--app`, `--image` and `--port` are required. `--replicas`, `--host`, `--namespace`, `--env-file FILE` (KEY=VALUE lines, or `-` for stdin, values never printed), `--readiness-path PATH`, `--cpu`, `--memory` and `--allow-root` are optional. The dashboard form has the same fields.
 
 What Levelrail creates and enforces:
 
@@ -116,7 +125,9 @@ What Levelrail creates and enforces:
 - Limits per request: replicas up to `k8s.max_replicas` (20), up to `k8s.max_env_vars` variables (64) of up to `k8s.max_env_value_bytes` bytes (4096).
 - A host already used by an Ingress that Levelrail does not own is refused.
 
-Environment variables are written into the Deployment as plain `env` entries.
+Environment variables are written into the Deployment as plain `env` entries. Turn on `k8s.env_as_secret` (experimental, off by default) to write them into a Secret named `APP-env` instead. The Deployment then reads it with `envFrom`, the values never appear in the Deployment, logs or API responses, and the Secret is replaced on every deploy and deleted when you remove the app or deploy without env.
+
+`--readiness-path` adds an HTTP readiness probe on the container port, so a rollout waits until the path answers. It is polled every `k8s.readiness_period_seconds` (10). `--cpu` and `--memory` set the limits for this deploy instead of the `k8s.cpu_limit` and `k8s.memory_limit` defaults. The API also takes `cpu_request`, `cpu_limit`, `memory_request` and `memory_limit`. A request above its limit is refused, and limits above `k8s.max_cpu` (4) or `k8s.max_memory` (8Gi) are refused.
 
 ## How does this relate to the Docker runtime?
 
@@ -125,6 +136,31 @@ It is an additional deploy target. Apps you create the usual way still run on yo
 ## How are credentials stored?
 
 Credentials are stored in Levelrail's secrets store, which needs the secrets master key, in a per-cluster namespace. The kubeconfig is sent once and not kept locally. The cluster list, show and API responses never include credential material; they show the server, auth mode (`token` or `client_cert`), a CA fingerprint and the last check result. Connects, tests and disconnects are written to the audit log with names and hosts, not credentials. The stored CA is compared with the fingerprint taken at connect time before each use. `clusters disconnect` still works after `k8s.clusters_enabled` is turned off, so stored credentials can always be removed.
+
+## Can a cluster deploy be a normal Levelrail app?
+
+Yes, once root turns on the experimental runtime setting `k8s.app_target_enabled` (off by default, applies without a restart). An app can then carry a cluster target. It deploys through the same path as `clusters deploy`, and the apps list shows it under a Kubernetes category. Apps without a target behave exactly as before.
+
+```bash
+levelrail-cli apps create --name whoami --image traefik/whoami:v1.10 --port 80 --cluster dev [--cluster-namespace NS]
+```
+
+- The API field is `target`: `{"kind": "kubernetes", "cluster": "dev", "namespace": "levelrail-managed"}`. The apps list and `GET /api/v1/apps/{name}` return it; apps without one omit it.
+- Only root can set a target. The cluster must exist and its last connection test must not have failed. Refusals carry the codes `k8s_app_target_disabled`, `k8s_app_target_root_only`, `k8s_app_target_cluster_unknown` and `k8s_app_target_cluster_not_connected`.
+- The target is fixed at create (`k8s_app_target_immutable`). A later PUT with a new image, port, replicas, env or one domain redeploys to the cluster.
+- Emergency lock, deploy freezes, deploy policy and the protected-environment gate apply, as they do for any deploy.
+- Cluster apps take plain env values and one domain. Secret and vault references are refused for now (`k8s_app_target_unsupported`). Start and restart are refused too: roll out again with a new deploy.
+- Deleting the app removes its objects from the cluster first. The local record stays suspended, so no container starts on this host.
+
+## How do I install a local k3s?
+
+Levelrail only prints the commands. It installs nothing.
+
+```bash
+levelrail-cli clusters local plan
+```
+
+The plan pins the release from the runtime setting `k8s.k3s_version`, shows how to check the installer and the release checksum, how to connect the result with `--local`, and how to uninstall. Run the commands yourself on the host.
 
 ## What is not supported yet?
 
@@ -138,7 +174,7 @@ The feature itself is experimental. See [Feature status](/feature-status) for ho
 
 - `kubernetes clusters are off; enable the runtime setting k8s.clusters_enabled`: turn the setting on.
 - `storing cluster credentials needs the secrets master key`: set up the master key. If `APP_MASTER_KEY` is set and malformed, fix it or unset it to use the key file.
-- `api server address refused: private and loopback addresses need the runtime setting k8s.allow_private_api`: see the private cluster section above.
+- `api server address refused: private and loopback addresses need kind local or the runtime setting k8s.allow_private_api`: connect the cluster with `--local`, see the private cluster section above.
 - `this credential is effectively cluster-admin ... and is refused` or `could not verify the credential is not cluster-admin`: use a namespaced Role, or the override described above.
 - `k8sconn: kubeconfig field refused: exec` (or another field name): replace the entry with embedded data or a token.
 - `k8sconn: context "NAME" not found`: check the `--context` value.

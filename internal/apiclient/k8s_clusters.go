@@ -17,6 +17,7 @@ type K8sClusterResource struct {
 	CreatedAt      *time.Time `json:"created_at,omitempty"`
 	LastCheckedAt  *time.Time `json:"last_checked_at,omitempty"`
 	LastCheckClass string     `json:"last_check_class,omitempty"`
+	Kind           string     `json:"kind,omitempty"`
 }
 
 // ConnectK8sClusterRequest carries a kubeconfig, or a server with token and CA.
@@ -29,6 +30,8 @@ type ConnectK8sClusterRequest struct {
 	CA         string `json:"ca,omitempty"`
 	// AllowClusterAdmin accepts a cluster-admin credential when the server setting k8s.allow_cluster_admin is on.
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
+	// Kind is remote (default) or local.
+	Kind string `json:"kind,omitempty"`
 }
 
 // K8sClusterTestResult is the read-only connection check outcome.
@@ -93,6 +96,20 @@ func (c *Client) ListK8sNodes(ctx context.Context, name string) ([]K8sNodeRow, e
 	return out.Nodes, err
 }
 
+// K8sHealth is the cluster summary from GET /clusters/{name}/health.
+type K8sHealth struct {
+	ServerVersion string  `json:"server_version"`
+	NodeCount     int     `json:"node_count"`
+	NodesReady    int     `json:"nodes_ready"`
+	ReadyRatio    float64 `json:"ready_ratio"`
+	Healthy       bool    `json:"healthy"`
+}
+
+// GetK8sClusterHealth calls GET /api/v1/clusters/{name}/health.
+func (c *Client) GetK8sClusterHealth(ctx context.Context, name string) (K8sHealth, error) {
+	return getJSON[K8sHealth](ctx, c, k8sClusterPath(name)+"/health")
+}
+
 // ListK8sNamespaces calls GET /api/v1/clusters/{name}/namespaces.
 func (c *Client) ListK8sNamespaces(ctx context.Context, name string) ([]K8sNamespaceRow, error) {
 	var out struct {
@@ -119,6 +136,12 @@ type K8sDeployRequest struct {
 	AllowRoot bool              `json:"allow_root,omitempty"`
 	// PullSecret names a stored registry credential for a private image.
 	PullSecret string `json:"pull_secret,omitempty"`
+	// ReadinessPath adds an HTTP readiness probe; the cpu and memory fields override the server defaults within its caps.
+	ReadinessPath string `json:"readiness_path,omitempty"`
+	CPURequest    string `json:"cpu_request,omitempty"`
+	CPULimit      string `json:"cpu_limit,omitempty"`
+	MemoryRequest string `json:"memory_request,omitempty"`
+	MemoryLimit   string `json:"memory_limit,omitempty"`
 }
 
 // K8sDeployResult lists the objects the deploy applied.

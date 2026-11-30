@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2483 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2486 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -680,7 +680,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/iam/simulate", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleIAMSimulate", Description: ""},
 	{Method: "GET", Path: "/api/v1/iam/suggestions", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleIAMSuggestions", Description: ""},
 	{Method: "GET", Path: "/api/v1/invites", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListInvites", Description: ""},
-	{Method: "POST", Path: "/api/v1/invites", Ability: "AbilityWrite", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCreateInvite", Description: "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds; list is scoped to the caller's own invites; accept is public, gated by the emailed token."},
+	{Method: "POST", Path: "/api/v1/invites", Ability: "AbilityWrite", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCreateInvite", Description: "Team invites: create/revoke are AbilityWrite because an invite can never carry more than the caller holds, and create also needs a real user session (no token or pinned link); list is scoped to the caller's own invites; accept is public, gated by the emailed token."},
 	{Method: "POST", Path: "/api/v1/invites/accept", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleAcceptInvite", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/invites/{id}", Ability: "AbilityWrite", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeInvite", Description: ""},
 	{Method: "GET", Path: "/api/v1/roles", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListRoles", Description: "Curated role presets (roles.go): static, non-sensitive metadata, AbilityRead like the user list itself, so any signed-in caller can populate a role picker even without AbilityRoot."},
@@ -1425,6 +1425,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/clusters/{name}/deployments/{app}", Ability: "AbilityRoot", Group: "Other", Handler: "handleRemoveK8sDeployment", Description: ""},
 	{Method: "GET", Path: "/api/v1/clusters/{name}/deployments/{app}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetK8sDeploymentStatus", Description: ""},
 	{Method: "GET", Path: "/api/v1/clusters/{name}/deployments/{app}/logs", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetK8sDeploymentLogs", Description: ""},
+	{Method: "GET", Path: "/api/v1/clusters/{name}/deployments/{app}/rollout/history", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetK8sRolloutHistory", Description: ""},
+	{Method: "POST", Path: "/api/v1/clusters/{name}/deployments/{app}/rollout/undo", Ability: "AbilityRoot", Group: "Other", Handler: "handleUndoK8sRollout", Description: ""},
+	{Method: "GET", Path: "/api/v1/clusters/{name}/health", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetK8sClusterHealth", Description: ""},
 	{Method: "GET", Path: "/api/v1/clusters/{name}/namespaces", Ability: "AbilityRoot", Group: "Other", Handler: "handleListK8sNamespaces", Description: ""},
 	{Method: "GET", Path: "/api/v1/clusters/{name}/nodes", Ability: "AbilityRoot", Group: "Other", Handler: "handleListK8sNodes", Description: ""},
 	{Method: "GET", Path: "/api/v1/clusters/{name}/pull-secrets", Ability: "AbilityRoot", Group: "Other", Handler: "handleListK8sPullSecrets", Description: ""},

@@ -61,6 +61,13 @@ func AllowPrivateAPI(ctx context.Context, s SettingsReader) bool {
 	return s.Bool(ctx, runtimesettings.KeyK8sAllowPrivateAPI)
 }
 
+// GuardFor builds the egress guard for one cluster row. Only a local row, or the
+// global setting, opens loopback and private ranges; metadata and link-local stay refused.
+func GuardFor(local, allowPrivateSetting bool) trafficpolicy.EgressGuard {
+	allow := local || allowPrivateSetting
+	return trafficpolicy.EgressGuard{AllowPrivate: allow, AllowLoopback: allow}
+}
+
 // Client talks to one API server through a pinned, guard-checked address.
 type Client struct {
 	http    *http.Client

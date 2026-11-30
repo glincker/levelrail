@@ -472,7 +472,7 @@
         "iam": "Политики IAM",
         "imageScanning": "Сканирование образов",
         "bootstrapScripts": "Скрипты начальной настройки",
-        "clusters": "Кластеры",
+        "clusters": "Kubernetes",
         "keys": "Ключи и токены",
         "team": "Команда",
         "auditLog": "Журнал аудита"

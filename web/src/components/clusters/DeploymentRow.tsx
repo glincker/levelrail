@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScrollTextGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
+import {
+  ClockGlassIcon,
+  ScrollTextGlassIcon,
+  TrashGlassIcon,
+} from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { RoleGate } from '@/components/ui/RoleGate'
@@ -11,6 +15,7 @@ import {
   useRemoveDeployment,
 } from '../../queries/clusters'
 import { DeploymentLogsSheet } from './DeploymentLogsSheet'
+import { RolloutHistoryPanel } from './RolloutHistoryPanel'
 import type { K8sDeployment, K8sPod } from '../../types/clusters'
 
 // The most useful failing pod wins: one with a reason, such as CrashLoopBackOff.
@@ -25,6 +30,7 @@ export function DeploymentRow({
   const { t } = useTranslation('clusters')
   const [logsOpen, setLogsOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const remove = useRemoveDeployment(cluster)
   const status = useDeploymentStatus(cluster, deployment.app)
   const s = status.data
@@ -71,6 +77,19 @@ export function DeploymentRow({
           <ScrollTextGlassIcon aria-hidden="true" />
           {t('deployment.logs')}
         </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-expanded={historyOpen}
+          aria-label={t('rollout.toggleNamed', { name: deployment.app })}
+          onClick={() => {
+            setHistoryOpen((v) => !v)
+          }}
+        >
+          <ClockGlassIcon aria-hidden="true" />
+          {t('rollout.toggle')}
+        </Button>
         <RoleGate ability="root">
           <Button
             type="button"
@@ -91,6 +110,9 @@ export function DeploymentRow({
           </span>
         ) : null}
       </div>
+      {historyOpen ? (
+        <RolloutHistoryPanel cluster={cluster} app={deployment.app} />
+      ) : null}
       {bad?.message && !pullFailed ? (
         <p className="text-xs break-words text-muted-foreground">
           {bad.message}

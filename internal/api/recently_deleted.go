@@ -261,6 +261,7 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 	if err := json.Unmarshal([]byte(e.Snapshot), &svc); err != nil {
 		return err
 	}
+	delete(svc.Labels, undoRemoveDNSLabel)
 	node, project := svc.NodeID, svc.ProjectID
 	svc.AppID = ""
 	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {
@@ -399,11 +400,13 @@ func (rt *Router) SweepRecentlyDeleted(ctx context.Context, now time.Time) (int,
 	}
 	cutoff := now.Add(-rt.recentlyDeletedWindow(ctx))
 	// Hold each expiring app's name lock so a restore that already re-read its entry finishes first.
+	var expired []store.RecentlyDeleted
 	if all, err := st.ListRecentlyDeleted(ctx); err == nil {
 		var names, dbNames []string
 		for _, e := range all {
 			if e.Kind == store.RecentlyDeletedApp && e.DeletedAt.Before(cutoff) {
 				names = append(names, e.Name)
+				expired = append(expired, e)
 			}
 			if e.Kind == store.RecentlyDeletedDatabase && e.DeletedAt.Before(cutoff) {
 				dbNames = append(dbNames, "database:"+e.Name)
@@ -415,7 +418,35 @@ func (rt *Router) SweepRecentlyDeleted(ctx context.Context, now time.Time) (int,
 			defer lockAppName(n)()
 		}
 	}
-	return st.PurgeRecentlyDeleted(ctx, cutoff)
+	n, err := st.PurgeRecentlyDeleted(ctx, cutoff)
+	if err == nil {
+		rt.removeExpiredAppDNS(ctx, expired)
+	}
+	return n, err
+}
+
+// removeExpiredAppDNS drops the platform's records for an app whose delete opted in
+// once its undo window ended, skipping any name another app has claimed since.
+func (rt *Router) removeExpiredAppDNS(ctx context.Context, expired []store.RecentlyDeleted) {
+	owners, _ := rt.apps.(interface {
+		DomainOwnerOf(ctx context.Context, domain string) (string, bool, error)
+	})
+	for _, e := range expired {
+		var svc store.DesiredService
+		if json.Unmarshal([]byte(e.Snapshot), &svc) != nil || svc.Labels[undoRemoveDNSLabel] != "true" {
+			continue
+		}
+		free := make([]string, 0, len(svc.Domains))
+		for _, d := range svc.Domains {
+			if owners != nil {
+				if _, found, err := owners.DomainOwnerOf(ctx, d); err != nil || found {
+					continue
+				}
+			}
+			free = append(free, d)
+		}
+		rt.removeDeletedAppDNS(ctx, e.Name, free)
+	}
 }
 
 // RunRecentlyDeletedSweeper runs SweepRecentlyDeleted hourly until ctx ends.

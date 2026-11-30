@@ -75,3 +75,22 @@ func TestEditAppDomainsRejectsPlaceholderDomain(t *testing.T) {
 		}
 	}
 }
+
+func TestEditAppDomainsRefusesPlatformDomain(t *testing.T) {
+	rt, db, cookie := newTimelineRouter(t)
+	setPrimaryDomain(t, db)
+	tests := []struct {
+		domain string
+		want   int
+	}{
+		{testPrimaryDomain, http.StatusConflict},
+		{strings.ToUpper(testPrimaryDomain), http.StatusConflict},
+		{"shop.example.com", http.StatusOK},
+	}
+	for _, tc := range tests {
+		body := `{"add":["` + tc.domain + `"],"dns":"off"}`
+		if code := tlJSON(t, rt, cookie, http.MethodPatch, "/api/v1/apps/web/domains", body, nil); code != tc.want {
+			t.Errorf("add %q = %d, want %d", tc.domain, code, tc.want)
+		}
+	}
+}

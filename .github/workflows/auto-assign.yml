@@ -15,12 +15,15 @@ permissions:
 
 concurrency:
   group: auto-assign-${{ github.event.pull_request.number || github.event.issue.number }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   assign:
     # Human-opened issues are left for triage, so only PR events do work.
-    if: github.event_name == 'pull_request_target'
+    if: >-
+      github.event_name == 'pull_request_target' &&
+      !startsWith(github.head_ref, 'release/') &&
+      !startsWith(github.head_ref, 'release-please--')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

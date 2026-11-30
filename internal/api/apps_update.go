@@ -48,6 +48,14 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	mergeOmittedAppFields(&req, *existing, sent)
+	if tgt, ok := rt.appK8sTargetOf(r.Context(), name); ok {
+		rt.updateK8sTargetApp(w, r, *existing, req, tgt)
+		return
+	}
+	if req.Target != nil {
+		writeCodedError(w, http.StatusConflict, errCodeK8sTargetImmutable, "a cluster target can only be set when the app is created")
+		return
+	}
 
 	if dup := newEnvSecretOverlap(req.Env, req.SecretEnv, existing.Env, store.SecretEnvNames(existing.SecretEnv)); len(dup) > 0 {
 		writeError(w, http.StatusConflict, dualCopyMessage(dup))
@@ -78,7 +86,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		writeAppInvalid(w, err)
 		return
 	}
-	if !rt.requireWildcardDNS01(w, r, req.Domains) {
+	if !rt.requireWildcardDNS01(w, r, req.Domains, existing.Domains) {
+		return
+	}
+	if !rt.refusePlatformDomains(w, r, req.Domains) {
 		return
 	}
 
@@ -110,6 +121,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	}
 	if imageChanged {
 		if rt.refuseIfEmergencyLocked(w, r) {
+			return
+		}
+		// A new image is a redeploy, so it takes the same approval and freeze gate as /deploys.
+		if !rt.directDeployGate(w, r, name) {
 			return
 		}
 		gate := desired

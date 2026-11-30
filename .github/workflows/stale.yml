@@ -5,6 +5,10 @@ on:
     - cron: "0 2 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: stale
+  cancel-in-progress: false
+
 jobs:
   stale:
     runs-on: ubuntu-latest
@@ -20,7 +24,9 @@ jobs:
           stale-issue-label: stale
           stale-pr-label: stale
           exempt-issue-labels: "priority/critical,priority/high,blocked,state/needs-author,state/needs-review,state/ready,state/blocked"
-          exempt-pr-labels: "priority/critical,priority/high,blocked,state/needs-author,state/needs-review,state/ready,state/blocked"
+          exempt-pr-labels: "priority/critical,priority/high,blocked,release,breaking-change,state/needs-author,state/needs-review,state/ready,state/blocked"
+          exempt-draft-pr: true
+          operations-per-run: 200
           stale-issue-message: >
             This has been quiet for 30 days, so it's marked stale. It'll close
             in 7 days without further activity. Remove the label or comment

@@ -18,6 +18,13 @@ var (
 // K8sClusterSecretsKey is the secrets namespace holding one cluster's credentials.
 func K8sClusterSecretsKey(name string) string { return "k8s-cluster/" + name }
 
+// Cluster kinds. Only local rows may reach loopback or private API servers.
+const (
+	K8sClusterKindRemote = "remote"
+	K8sClusterKindLocal  = "local"
+	K8sClusterKindAgent  = "agent"
+)
+
 // K8sCluster is one connected cluster. It holds no credential material.
 type K8sCluster struct {
 	Name           string
@@ -30,15 +37,19 @@ type K8sCluster struct {
 	CreatedAt      time.Time
 	LastCheckedAt  time.Time
 	LastCheckClass string
+	Kind           string
 }
 
-const k8sClusterCols = "name, server, server_name, auth_mode, ca_fingerprint, context_name, created_by, created_at, last_checked_at, last_check_class" //nolint:gosec // column names, not credentials
+const k8sClusterCols = "name, server, server_name, auth_mode, ca_fingerprint, context_name, created_by, created_at, last_checked_at, last_check_class, kind" //nolint:gosec // column names, not credentials
 
 func scanK8sCluster(sc interface{ Scan(...any) error }) (K8sCluster, error) {
 	var c K8sCluster
 	var created, checked string
-	if err := sc.Scan(&c.Name, &c.Server, &c.ServerName, &c.AuthMode, &c.CAFingerprint, &c.ContextName, &c.CreatedBy, &created, &checked, &c.LastCheckClass); err != nil {
+	if err := sc.Scan(&c.Name, &c.Server, &c.ServerName, &c.AuthMode, &c.CAFingerprint, &c.ContextName, &c.CreatedBy, &created, &checked, &c.LastCheckClass, &c.Kind); err != nil {
 		return K8sCluster{}, err
+	}
+	if c.Kind == "" {
+		c.Kind = K8sClusterKindRemote
 	}
 	c.CreatedAt, _ = time.Parse(time.RFC3339Nano, created)
 	c.LastCheckedAt, _ = time.Parse(time.RFC3339Nano, checked)
@@ -77,8 +88,8 @@ func (db *DB) GetK8sCluster(ctx context.Context, name string) (K8sCluster, error
 
 // CreateK8sCluster inserts c, or returns ErrK8sClusterExists.
 func (db *DB) CreateK8sCluster(ctx context.Context, c K8sCluster) error {
-	_, err := db.ExecContext(ctx, `INSERT INTO k8s_clusters (name, server, server_name, auth_mode, ca_fingerprint, context_name, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		c.Name, c.Server, c.ServerName, c.AuthMode, c.CAFingerprint, c.ContextName, c.CreatedBy, time.Now().UTC().Format(time.RFC3339Nano))
+	_, err := db.ExecContext(ctx, `INSERT INTO k8s_clusters (name, server, server_name, auth_mode, ca_fingerprint, context_name, created_by, created_at, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		c.Name, c.Server, c.ServerName, c.AuthMode, c.CAFingerprint, c.ContextName, c.CreatedBy, time.Now().UTC().Format(time.RFC3339Nano), kindOrRemote(c.Kind))
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") || strings.Contains(err.Error(), "PRIMARY KEY") {
 			return ErrK8sClusterExists
@@ -111,4 +122,11 @@ func (db *DB) DeleteK8sCluster(ctx context.Context, name string) error {
 		return ErrK8sClusterNotFound
 	}
 	return nil
+}
+
+func kindOrRemote(k string) string {
+	if k == "" {
+		return K8sClusterKindRemote
+	}
+	return k
 }

@@ -10,19 +10,24 @@ import type {
   AddPullSecretInput,
   PullSecret,
   Cluster,
+  ClusterHealth,
   ClusterList,
   ClusterNamespace,
   ClusterNode,
   ClusterTestResult,
   ConnectClusterInput,
   DeployK8sInput,
+  DeployK8sResult,
   K8sDeployment,
   K8sDeploymentStatus,
+  K8sRolloutHistory,
+  K8sRolloutUndoResult,
 } from '../types/clusters'
 
 export const clusterKeys = {
   all: ['clusters'] as const,
   list: () => [...clusterKeys.all, 'list'] as const,
+  health: (name: string) => [...clusterKeys.all, 'health', name] as const,
   nodes: (name: string) => [...clusterKeys.all, 'nodes', name] as const,
   namespaces: (name: string) =>
     [...clusterKeys.all, 'namespaces', name] as const,
@@ -34,6 +39,8 @@ export const clusterKeys = {
     [...clusterKeys.all, 'pull-secrets', name] as const,
   status: (name: string, app: string) =>
     [...clusterKeys.all, 'status', name, app] as const,
+  rollout: (name: string, app: string) =>
+    [...clusterKeys.all, 'rollout', name, app] as const,
 }
 
 // Status polls only until the app is ready, then stops.
@@ -76,6 +83,27 @@ export function clustersQueryOptions() {
 
 export function useClusters() {
   return useQuery(clustersQueryOptions())
+}
+
+export function useClusterHealth(name: string, enabled: boolean) {
+  return useQuery({
+    queryKey: clusterKeys.health(name),
+    enabled,
+    retry: false,
+    queryFn: () =>
+      request<ClusterHealth>(
+        `${base(name)}/health`,
+        undefined,
+        'cluster health',
+      ),
+  })
+}
+
+// Connecting kind=local is refused while k8s.local_clusters_enabled is off.
+export function isLocalClustersDisabled(error: unknown): boolean {
+  return (
+    error instanceof ApiError && error.code === 'k8s_local_clusters_disabled'
+  )
 }
 
 export function useClusterNodes(name: string, enabled: boolean) {
@@ -197,7 +225,7 @@ export function useDeployApp(name: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (input: DeployK8sInput) =>
-      request<{ app: string }>(
+      request<DeployK8sResult>(
         `${base(name)}/deployments`,
         {
           method: 'POST',
@@ -316,4 +344,58 @@ export function useDeletePullSecret(name: string) {
         queryKey: clusterKeys.pullSecrets(name),
       }),
   })
+}
+
+export function useRolloutHistory(name: string, app: string, enabled: boolean) {
+  return useQuery({
+    queryKey: clusterKeys.rollout(name, app),
+    enabled,
+    retry: false,
+    queryFn: () =>
+      request<K8sRolloutHistory>(
+        `${appBase(name, app)}/rollout/history`,
+        undefined,
+        'rollout history',
+      ),
+  })
+}
+
+export function useUndoRollout(name: string, app: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (revision: number) =>
+      request<K8sRolloutUndoResult>(
+        `${appBase(name, app)}/rollout/undo`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ revision }),
+        },
+        'rollout undo',
+      ),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: clusterKeys.rollout(name, app),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: clusterKeys.status(name, app),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: clusterKeys.deployments(name),
+        }),
+      ]),
+  })
+}
+
+// 423 is the emergency lock; the revision-gone 404 carries its own code.
+export function rolloutUndoProblem(
+  error: unknown,
+): 'locked' | 'gone' | 'current' | null {
+  if (!(error instanceof ApiError)) return null
+  if (error.status === 423) return 'locked'
+  if (error.status === 404 && error.code === 'k8s_revision_gone') return 'gone'
+  if (error.status === 409) return 'current'
+  return null
 }

@@ -12,6 +12,8 @@ import { AppsTable } from './AppsTable'
 import { AppsGroupHeader } from './AppsGroupHeader'
 import { groupApps, type GroupBy } from '../../lib/appsGroup'
 import { useProjectListOptional } from '../../queries/projects'
+import { splitClusterApps } from '../../lib/k8sTarget'
+import { AppsKubernetesSection } from './AppsKubernetesSection'
 
 export function ListHeader() {
   return (
@@ -56,7 +58,7 @@ function useGroups(apps: AppListEntry[], by: GroupBy) {
   }, [apps, by, projects])
 }
 
-export function AppsListBody(props: {
+function LocalAppsBody(props: {
   apps: AppListEntry[]
   mode: ViewMode
   selected: string[]
@@ -138,6 +140,18 @@ export function AppsListBody(props: {
           </section>
         )
       })}
+    </div>
+  )
+}
+
+// Cluster apps get their own Kubernetes section below the local ones.
+export function AppsListBody(props: Parameters<typeof LocalAppsBody>[0]) {
+  const { local, cluster } = splitClusterApps(props.apps)
+  if (cluster.length === 0) return <LocalAppsBody {...props} />
+  return (
+    <div className="space-y-6">
+      {local.length > 0 ? <LocalAppsBody {...props} apps={local} /> : null}
+      <AppsKubernetesSection apps={cluster} />
     </div>
   )
 }

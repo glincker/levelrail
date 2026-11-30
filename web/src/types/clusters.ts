@@ -1,10 +1,13 @@
 // Shapes of the /api/v1/clusters endpoints (internal/api/k8s_clusters*.go). No secret fields exist.
 export type ClusterAuthMode = 'token' | 'client_cert'
 
+export type ClusterKind = 'remote' | 'local' | 'agent'
+
 export interface Cluster {
   name: string
   server: string
   auth_mode: ClusterAuthMode
+  kind: ClusterKind
   ca_fingerprint?: string
   context?: string
   created_by?: string
@@ -30,6 +33,14 @@ export interface ClusterNode {
   kubelet_version: string
 }
 
+export interface ClusterHealth {
+  server_version: string
+  node_count: number
+  nodes_ready: number
+  ready_ratio: number
+  healthy: boolean
+}
+
 export interface ClusterNamespace {
   name: string
   phase: string
@@ -43,6 +54,7 @@ export interface ConnectClusterInput {
   token?: string
   ca?: string
   allow_cluster_admin?: boolean
+  kind?: ClusterKind
 }
 
 export interface DeployK8sInput {
@@ -55,6 +67,16 @@ export interface DeployK8sInput {
   env?: Record<string, string>
   allow_root?: boolean
   pull_secret?: string
+  readiness_path?: string
+  cpu_request?: string
+  cpu_limit?: string
+  memory_request?: string
+  memory_limit?: string
+}
+
+export interface DeployK8sResult {
+  app: string
+  objects?: string[]
 }
 
 export interface PullSecret {
@@ -107,4 +129,25 @@ export interface K8sDeploymentStatus {
   pods: K8sPod[]
   ingress_address?: string
   reason?: string
+}
+
+export interface K8sRevision {
+  revision: number
+  image: string
+  created: string
+  ready_replicas: number
+  current: boolean
+}
+
+export interface K8sRolloutHistory {
+  app: string
+  namespace: string
+  revisions: K8sRevision[]
+}
+
+export interface K8sRolloutUndoResult {
+  app: string
+  namespace: string
+  revision: number
+  image: string
 }

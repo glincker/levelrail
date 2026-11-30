@@ -160,11 +160,20 @@ func (c *Controller) standaloneUpstream(ctx context.Context, d store.StandaloneD
 func (c *Controller) standaloneDial(ctx context.Context, t standalone.Target, services map[string]*store.DesiredService, ready map[string]bool) (dial, name string, err error) {
 	switch t.Kind {
 	case standalone.KindPort:
+		if addr, perr := netip.ParseAddr(t.Host); perr == nil {
+			if err := standalone.CheckDial(t, addr, c.standaloneControlPorts); err != nil {
+				return "", "", err
+			}
+		}
 		return net.JoinHostPort(t.Host, strconv.Itoa(t.Port)), "", nil
 	case standalone.KindAddress, standalone.KindURL:
 		raw := "http://" + net.JoinHostPort(t.Host, strconv.Itoa(t.Port))
-		resolved, err := c.policyTargets.resolve(ctx, standaloneEgress, net.DefaultResolver, raw, time.Now())
+		resolved, err := c.policyTargets.resolve(ctx, standaloneEgress, c.standaloneResolver(), raw, time.Now())
 		if err != nil {
+			return "", "", err
+		}
+		// The save-time check saw an older answer; re-check what is dialed now.
+		if err := standalone.CheckDial(t, resolved.Addr, c.standaloneControlPorts); err != nil {
 			return "", "", err
 		}
 		return resolved.Dial(), t.Host, nil
@@ -243,4 +252,17 @@ func (c *Controller) containerDial(ctx context.Context, t standalone.Target) (st
 		return net.JoinHostPort(addr.String(), strconv.Itoa(t.Port)), "", nil
 	}
 	return "", "", fmt.Errorf("container %s has no published port %d and no network address", t.Container, t.Port)
+}
+
+// WithStandaloneControlPorts names this server's own listeners so every
+// standalone dial is re-checked against them, not only the save.
+func WithStandaloneControlPorts(ports []standalone.ControlPort) Option {
+	return func(c *Controller) { c.standaloneControlPorts = ports }
+}
+
+func (c *Controller) standaloneResolver() trafficpolicy.Resolver {
+	if c.standaloneDNS != nil {
+		return c.standaloneDNS
+	}
+	return net.DefaultResolver
 }

@@ -22,11 +22,13 @@ func runClusters(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, clustersUsage(prog))
 		return exitOK
+	case "local":
+		return runClustersLocal(prog, rest, stdout, stderr, lookupEnv)
 	case "rbac":
 		return runClustersRBAC(prog, rest, stdout, stderr)
 	case "list":
 		return runClustersVerb(prog, sub, false, rest, stdout, stderr, lookupEnv, clustersList)
-	case "show", "test", "nodes", "namespaces", "disconnect":
+	case "show", "test", "health", "nodes", "namespaces", "disconnect":
 		return runClustersVerb(prog, sub, true, rest, stdout, stderr, lookupEnv, nil)
 	case "deploy":
 		return runClustersDeploy(prog, rest, stdout, stderr, lookupEnv)
@@ -36,6 +38,8 @@ func runClusters(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runClustersLogs(prog, rest, stdout, stderr, lookupEnv)
 	case "remove":
 		return runClustersRemove(prog, rest, stdout, stderr, lookupEnv)
+	case "rollout":
+		return runClustersRollout(prog, rest, stdout, stderr, lookupEnv)
 	case "pull-secret":
 		return runClustersPullSecret(prog, rest, stdout, stderr, lookupEnv)
 	case "connect":
@@ -49,10 +53,11 @@ func runClusters(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 func clustersUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s clusters connect <name> (--kubeconfig FILE | --server URL --token-file FILE [--ca-file FILE]) [--context C] [--allow-cluster-admin] [flags]
+  %[1]s clusters connect <name> (--kubeconfig FILE | --server URL --token-file FILE [--ca-file FILE]) [--context C] [--local] [--allow-cluster-admin] [flags]
   %[1]s clusters list [flags]                 connected Kubernetes clusters
   %[1]s clusters show <name> [flags]          one cluster
   %[1]s clusters test <name> [flags]          read-only connection test
+  %[1]s clusters health <name> [flags]        server version, node count and ready ratio
   %[1]s clusters nodes <name> [flags]         nodes with readiness and roles
   %[1]s clusters namespaces <name> [flags]    namespaces
   %[1]s clusters disconnect <name> [flags]    forget the stored credential
@@ -61,9 +66,12 @@ func clustersUsage(prog string) string {
   %[1]s clusters status <name> <app> [flags]  rollout state, conditions and ingress address
   %[1]s clusters logs <name> <app> [--tail N] [--pod P] [flags]  tail the logs of a deployed app
   %[1]s clusters remove <name> <app> [--yes]  delete the app's Deployment, Service and Ingress (the namespace stays)
+  %[1]s clusters rollout history <name> <app> [flags]  revisions the cluster still keeps
+  %[1]s clusters rollout undo <name> <app> --revision N [--yes]  return to an earlier revision (without --yes it only previews)
   %[1]s clusters pull-secret add <cluster> <name> --registry HOST --username U (--password-file FILE | --password-file -)  store a private registry credential
   %[1]s clusters pull-secret list <cluster> [flags]  stored registry credentials (names and hosts only)
   %[1]s clusters pull-secret remove <cluster> <name> [flags]  delete a stored registry credential
+  %[1]s clusters local plan [flags]           print (never run) the k3s install and uninstall commands for this host
   %[1]s clusters rbac --namespace NS [--cluster-read] [flags]  print a namespace-scoped ServiceAccount, Role and RoleBinding (--cluster-read adds a read-only ClusterRole for nodes, namespaces and ingresses, needed for --host)
 
 Credentials come from a file, or "-" for stdin, never from an argument.
@@ -86,7 +94,22 @@ func clusterVerbFor(verb string) clusterVerbFn {
 	case "show":
 		return func(ctx context.Context, c *Client, name string) (any, func(io.Writer), error) {
 			r, err := c.GetK8sCluster(ctx, name)
-			return r, func(w io.Writer) { printClustersTable(w, []apiclient.K8sClusterResource{r}) }, err
+			if err != nil {
+				return r, nil, err
+			}
+			// Health is best effort: a credential without node access still shows the row.
+			h, herr := c.GetK8sClusterHealth(ctx, name)
+			if herr != nil {
+				return r, func(w io.Writer) { printClustersTable(w, []apiclient.K8sClusterResource{r}) }, nil
+			}
+			res := struct {
+				apiclient.K8sClusterResource
+				Health apiclient.K8sHealth `json:"health"`
+			}{r, h}
+			return res, func(w io.Writer) {
+				printClustersTable(w, []apiclient.K8sClusterResource{r})
+				printClusterHealth(w, h)
+			}, nil
 		}
 	case "test":
 		return func(ctx context.Context, c *Client, name string) (any, func(io.Writer), error) {
@@ -94,6 +117,11 @@ func clusterVerbFor(verb string) clusterVerbFn {
 			return r, func(w io.Writer) {
 				_, _ = fmt.Fprintf(w, "ok=%t class=%s cluster_admin=%t\n", r.OK, r.Class, r.ClusterAdmin)
 			}, err
+		}
+	case "health":
+		return func(ctx context.Context, c *Client, name string) (any, func(io.Writer), error) {
+			h, err := c.GetK8sClusterHealth(ctx, name)
+			return h, func(w io.Writer) { printClusterHealth(w, h) }, err
 		}
 	case "nodes":
 		return func(ctx context.Context, c *Client, name string) (any, func(io.Writer), error) {
@@ -156,13 +184,14 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	name, rest := splitClusterName(args)
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, "clusters connect", "print the cluster as JSON to stdout and nothing else", stderr)
 	var kubeconfig, ctxName, server, tokenFile, caFile string
-	var allowAdmin bool
+	var allowAdmin, local bool
 	fs.StringVar(&kubeconfig, "kubeconfig", "", "kubeconfig file to read, or - for stdin; sent once, never stored locally")
 	fs.StringVar(&ctxName, "context", "", "kubeconfig context to use (default: the current one)")
 	fs.StringVar(&server, "server", "", "API server URL, for a service-account token instead of a kubeconfig")
 	fs.StringVar(&tokenFile, "token-file", "", "file holding the service-account token, or - for stdin")
 	fs.StringVar(&caFile, "ca-file", "", "file holding the cluster CA certificate (PEM)")
 	fs.BoolVar(&allowAdmin, "allow-cluster-admin", false, "accept a cluster-admin credential; also needs the server setting k8s.allow_cluster_admin")
+	fs.BoolVar(&local, "local", false, "mark this cluster local: its loopback or private API server is allowed for this row only")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -180,6 +209,9 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, newValidationError("only one input can read stdin"))
 	}
 	req := apiclient.ConnectK8sClusterRequest{Name: name, Context: ctxName, Server: server, AllowClusterAdmin: allowAdmin}
+	if local {
+		req.Kind = "local"
+	}
 	var err error
 	if kubeconfig != "" {
 		req.Kubeconfig, err = readSecretFileOrStdin(kubeconfig)
@@ -219,15 +251,19 @@ func printClustersTable(out io.Writer, rows []apiclient.K8sClusterResource) {
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tSERVER\tAUTH\tLAST CHECK")
+	_, _ = fmt.Fprintln(tw, "NAME\tKIND\tSERVER\tAUTH\tLAST CHECK")
 	for _, c := range rows {
 		check := c.LastCheckClass
 		if check == "" {
 			check = "never"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", c.Name, c.Server, c.AuthMode, check)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", c.Name, kindLabel(c.Kind), c.Server, c.AuthMode, check)
 	}
 	_ = tw.Flush()
+}
+
+func printClusterHealth(out io.Writer, h apiclient.K8sHealth) {
+	_, _ = fmt.Fprintf(out, "version=%s nodes=%d ready=%d/%d healthy=%t\n", h.ServerVersion, h.NodeCount, h.NodesReady, h.NodeCount, h.Healthy)
 }
 
 func printClusterNodes(out io.Writer, rows []apiclient.K8sNodeRow) {
@@ -246,4 +282,11 @@ func printClusterNamespaces(out io.Writer, rows []apiclient.K8sNamespaceRow) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\n", n.Name, n.Phase)
 	}
 	_ = tw.Flush()
+}
+
+func kindLabel(k string) string {
+	if k == "" {
+		return "remote"
+	}
+	return k
 }

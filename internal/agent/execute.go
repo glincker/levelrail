@@ -108,7 +108,9 @@ func Execute(ctx context.Context, rt docker.Runtime, req *agentpb.AgentRequest, 
 		resp.Result = &agentpb.AgentResponse_ListByPrefix{ListByPrefix: &agentpb.ListByPrefixResponse{Containers: containerStatesToPB(states)}}
 
 	case *agentpb.AgentRequest_EnsureVolume:
-		if err := rt.EnsureVolume(ctx, op.EnsureVolume.GetName()); err != nil {
+		ev := op.EnsureVolume
+		owner := docker.VolumeOwner{App: ev.GetOwnerApp(), Service: ev.GetOwnerService(), Name: ev.GetOwnerVolume()}
+		if err := docker.EnsureVolumeFor(ctx, rt, ev.GetName(), owner); err != nil {
 			resp.Error = err.Error()
 			return resp
 		}

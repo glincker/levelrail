@@ -1,0 +1,60 @@
+package api
+
+import (
+	"net/http"
+	"strings"
+	"testing"
+)
+
+const targetAppBody = `{"name":"whoami","image":"traefik/whoami:v1.10","port":80,"target":{"kind":"kubernetes","cluster":"dev"}}`
+
+func TestAppTargetOffByDefault(t *testing.T) {
+	kube, k := startDeployKube(t, nil)
+	do, _ := newDeployEnv(t, kube, nil)
+	rec := do("POST", "/api/v1/apps", targetAppBody)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "k8s_app_target_disabled") {
+		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
+	}
+	if len(k.patches) != 0 {
+		t.Fatal("a refused create must not reach the cluster")
+	}
+}
+
+func TestAppTargetCreateListUpdateDelete(t *testing.T) {
+	kube, k := startDeployKube(t, nil)
+	do, db := newDeployEnv(t, kube, map[string]string{"APP_K8S_APP_TARGET_ENABLED": "true"})
+
+	if rec := do("POST", "/api/v1/apps", strings.Replace(targetAppBody, `"dev"`, `"nope"`, 1)); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "k8s_app_target_cluster_unknown") {
+		t.Fatalf("unknown cluster = %d %s", rec.Code, rec.Body.String())
+	}
+	rec := do("POST", "/api/v1/apps", targetAppBody)
+	if rec.Code != http.StatusCreated || !strings.Contains(rec.Body.String(), `"cluster":"dev"`) || !strings.Contains(rec.Body.String(), `"kind":"kubernetes"`) {
+		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
+	}
+	if _, ok := k.patches["/apis/apps/v1/namespaces/levelrail-managed/deployments/whoami"]; !ok {
+		t.Fatal("create did not apply the Deployment through the cluster path")
+	}
+	svc, err := db.GetDesiredService(t.Context(), "whoami")
+	if err != nil || !svc.Suspended {
+		t.Fatalf("cluster app must stay suspended locally: %+v %v", svc, err)
+	}
+	if rec := do("GET", "/api/v1/apps", ""); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"target":{"kind":"kubernetes","cluster":"dev"`) {
+		t.Fatalf("list = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do("POST", "/api/v1/apps/whoami/start", ""); rec.Code != http.StatusConflict {
+		t.Fatalf("start = %d, want 409", rec.Code)
+	}
+	upd := `{"image":"traefik/whoami:v1.11","port":80,"target":{"cluster":"other"}}`
+	if rec := do("PUT", "/api/v1/apps/whoami", upd); rec.Code != http.StatusConflict {
+		t.Fatalf("moving the target = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do("PUT", "/api/v1/apps/whoami", `{"image":"traefik/whoami:v1.11","port":80}`); rec.Code != http.StatusOK {
+		t.Fatalf("update = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do("DELETE", "/api/v1/apps/whoami", ""); rec.Code >= 300 {
+		t.Fatalf("delete = %d %s", rec.Code, rec.Body.String())
+	}
+	if _, err := db.GetAppK8sTarget(t.Context(), "whoami"); err == nil {
+		t.Fatal("target row survived the delete")
+	}
+}

@@ -98,6 +98,9 @@ func (rt *Router) handleRollbackCompose(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	appID := r.PathValue("name")
+	if !rt.directDeployGate(w, r, appID) {
+		return
+	}
 	latest, err := revs.GetComposeRevision(r.Context(), appID, 0)
 	if errors.Is(err, store.ErrComposeRevisionNotFound) {
 		writeError(w, http.StatusNotFound, "this app has no compose history to roll back to")

@@ -114,4 +114,65 @@ describe('ConnectClusterForm', () => {
     }
     expect(body.allow_cluster_admin).toBe(true)
   })
+  it('sends kind=local only when the local checkbox is ticked', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ name: 'lab', server: 'https://x' }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    wrap(<ConnectClusterForm existing={[]} />)
+
+    expect(screen.getByText(/Experimental/)).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Name'), 'lab')
+    await user.type(screen.getByLabelText('Server URL'), 'https://x:6443')
+    await user.click(screen.getByLabelText('Service account token'))
+    await user.paste('tok')
+    await user.click(
+      screen.getByRole('checkbox', { name: /local or private address/ }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Connect' }))
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled()
+    })
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][]
+    const body = JSON.parse(calls[0]?.[1].body as string) as { kind?: string }
+    expect(body.kind).toBe('local')
+  })
+
+  it('explains how to enable local clusters on a 403 gate', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              error: 'local clusters are disabled',
+              code: 'k8s_local_clusters_disabled',
+            }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } },
+          ),
+        ),
+      ),
+    )
+    wrap(<ConnectClusterForm existing={[]} />)
+    await user.type(screen.getByLabelText('Name'), 'lab')
+    await user.type(screen.getByLabelText('Server URL'), 'https://x:6443')
+    await user.click(screen.getByLabelText('Service account token'))
+    await user.paste('tok')
+    await user.click(screen.getByRole('checkbox', { name: /local or private/ }))
+    await user.click(screen.getByRole('button', { name: 'Connect' }))
+    expect(
+      await screen.findByText('Local clusters are turned off.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Open Security and runtime' }),
+    ).toHaveAttribute('href', '/settings/security-runtime')
+  })
 })

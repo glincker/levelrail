@@ -178,3 +178,62 @@ func TestClustersRBACIngressListIsClusterReadOnlyAndFooterNamesNamespace(t *test
 		t.Errorf("ingress list belongs only to the cluster-read role:\n%s", cr)
 	}
 }
+
+func TestRun_ClustersConnectLocalSendsKind(t *testing.T) {
+	var gotBody map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(b, &gotBody)
+		_, _ = w.Write([]byte(`{"name":"dev","server":"https://127.0.0.1:6443","auth_mode":"token","kind":"local"}`))
+	}))
+	defer srv.Close()
+	kc := filepath.Join(t.TempDir(), "kubeconfig")
+	if err := os.WriteFile(kc, []byte("apiVersion: v1"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "connect", "dev", "--local", "--kubeconfig", kc, "--api-url", srv.URL})
+	if gotBody["kind"] != "local" || !strings.Contains(stdout, "local") {
+		t.Errorf("kind not sent or shown: %v %q", gotBody, stdout)
+	}
+}
+
+func TestRun_ClustersHealthPrintsSummary(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/clusters/dev/health" {
+			t.Errorf("path = %s", r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`{"server_version":"v1.30.0","node_count":2,"nodes_ready":1,"ready_ratio":0.5,"healthy":false}`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "health", "dev", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "v1.30.0") || !strings.Contains(stdout, "ready=1/2") {
+		t.Errorf("health output = %q", stdout)
+	}
+}
+
+func TestRun_ClustersRolloutHistoryAndUndo(t *testing.T) {
+	var gotMethod, gotPath, gotBody string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		gotMethod, gotPath, gotBody = r.Method, r.URL.Path, string(b)
+		if strings.HasSuffix(r.URL.Path, "/history") {
+			_, _ = w.Write([]byte(`{"app":"web","namespace":"ns","revisions":[{"revision":2,"image":"a:v2","created":"t","ready_replicas":1,"current":true}]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"app":"web","namespace":"ns","revision":1,"image":"a:v1"}`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "rollout", "history", "lab", "web", "--api-url", srv.URL})
+	if gotPath != "/api/v1/clusters/lab/deployments/web/rollout/history" || !strings.Contains(stdout, "a:v2") || !strings.Contains(stdout, "(current)") {
+		t.Errorf("history: %s %q", gotPath, stdout)
+	}
+	gotMethod = ""
+	stdout, _ = runCLIExpectOK(t, []string{"clusters", "rollout", "undo", "lab", "web", "--revision", "1", "--api-url", srv.URL})
+	if gotMethod != "" || !strings.Contains(stdout, "preview only") {
+		t.Errorf("undo without --yes must not call the API: %q %q", gotMethod, stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"clusters", "rollout", "undo", "lab", "web", "--revision", "1", "--yes", "--api-url", srv.URL})
+	if gotMethod != http.MethodPost || gotPath != "/api/v1/clusters/lab/deployments/web/rollout/undo" || gotBody != `{"revision":1}` || !strings.Contains(stdout, "revision 1") {
+		t.Errorf("undo: %s %s %s %q", gotMethod, gotPath, gotBody, stdout)
+	}
+}

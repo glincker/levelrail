@@ -1,5 +1,5 @@
 import { NewAppPreflight } from './PreflightPanel'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
@@ -50,6 +50,12 @@ import {
   ProjectSelectField,
 } from './PlacementFields'
 import { RegistryImagePicker } from './RegistryImagePicker'
+import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
+import {
+  EMPTY_K8S_TARGET,
+  targetErrorKey,
+  type K8sTargetValue,
+} from '../lib/k8sTarget'
 
 // Mirrors validateAppResource (internal/api/apps.go) client-side for
 // fast feedback: name and image non-empty, port a positive integer.
@@ -198,6 +204,7 @@ export function CreateAppFields({
   const { t } = useTranslation('newApp')
   const navigate = useNavigate()
   const createApp = useCreateApp()
+  const [k8sTarget, setK8sTarget] = useState<K8sTargetValue>(EMPTY_K8S_TARGET)
   // Optional convenience only, see useNodeListOptional's own doc
   // comment: a failure or empty list here must never block app
   // creation, so the node field below is simply not rendered rather
@@ -281,6 +288,14 @@ export function CreateAppFields({
         // still counts as an explicit choice here, sent as '', so it's
         // never silently overridden by that auto-placement.
         node_id: resolveSubmittedNodeId(showAdvanced || multiNode, nodeId),
+        target:
+          k8sTarget.enabled && k8sTarget.cluster !== ''
+            ? {
+                kind: 'kubernetes',
+                cluster: k8sTarget.cluster,
+                namespace: k8sTarget.namespace.trim() || 'default',
+              }
+            : undefined,
       },
       {
         onSuccess: buildCreateResourceSuccessHandler({
@@ -532,10 +547,18 @@ export function CreateAppFields({
         }}
       />
 
+      <K8sTargetFields value={k8sTarget} onChange={setK8sTarget} />
+
       {createApp.isError ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          <AlertDescription>{createApp.error.message}</AlertDescription>
+          <AlertDescription>
+            {targetErrorKey(createApp.error) ? (
+              <K8sTargetError suffix={targetErrorKey(createApp.error)} />
+            ) : (
+              createApp.error.message
+            )}
+          </AlertDescription>
         </Alert>
       ) : null}
 

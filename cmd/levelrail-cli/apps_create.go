@@ -51,10 +51,13 @@ type createFlags struct {
 	interactive bool
 
 	// nodeIDSet tells an omitted --node-id (control plane auto-places) apart from an explicit empty one (pins to local).
-	replicas  int
-	strategy  string
-	nodeID    string
-	nodeIDSet bool
+	replicas int
+	// cluster and clusterNamespace back --cluster and --cluster-namespace: deploy to a connected Kubernetes cluster.
+	cluster          string
+	clusterNamespace string
+	strategy         string
+	nodeID           string
+	nodeIDSet        bool
 
 	// attachDatabase* back --attach-database, applied with a separate PUT once the app exists.
 	attachDatabase       string
@@ -753,6 +756,9 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if f.strategy != "" {
 		plan.CreateBody.Strategy = f.strategy
 	}
+	if f.cluster != "" {
+		plan.CreateBody.Target = &apiclient.AppTarget{Kind: "kubernetes", Cluster: f.cluster, Namespace: f.clusterNamespace}
+	}
 	if err := applyCreateHealth(f, &plan.CreateBody, plan.DeploySpec != nil); err != nil {
 		return reportError(stdout, stderr, f.jsonOut, err)
 	}
@@ -968,6 +974,8 @@ func parseCreateFlags(prog string, args []string, errOut io.Writer, tokenFlag, a
 	fs.StringVar(&f.file, "file", "", "path to an app.yaml (or equivalent) spec file; an alternative to the flag-only paths above")
 	fs.StringVar(&f.service, "service", "", "which service in --file's services: map to create, required when it declares more than one")
 	fs.IntVar(&f.replicas, "replicas", 0, "number of container replicas (default 1, or the spec's replicas with --file)")
+	fs.StringVar(&f.cluster, "cluster", "", "deploy to this connected Kubernetes cluster instead of a local container (root; needs k8s.app_target_enabled)")
+	fs.StringVar(&f.clusterNamespace, "cluster-namespace", "", "namespace on the cluster (default: the k8s.default_namespace setting); only with --cluster")
 	fs.StringVar(&f.strategy, "strategy", "", "deploy strategy: rolling, recreate, or blue-green (default blue-green, or the spec's strategy with --file)")
 	fs.StringVar(&f.nodeID, "node-id", "", "node to place this app on (default: auto-placed on the least-loaded registered node, or the local node if only one exists)")
 	fs.StringVar(&f.attachDatabase, "attach-database", "", "name of an existing managed database to attach after create (injects a connection env var, see --attach-database-env-var/--attach-database-field)")
@@ -1135,6 +1143,10 @@ Manifest path:
 Rollout (any path above):
   --replicas int          number of container replicas (default 1, or the spec's replicas with --file)
   --strategy string       deploy strategy: rolling, recreate or blue-green (default blue-green, or the spec's strategy with --file)
+
+Cluster target (existing-image path):
+  --cluster string        deploy to a connected Kubernetes cluster; the app lists under the Kubernetes category
+  --cluster-namespace string  namespace on the cluster
 
 Placement (any path above):
   --node-id string        node to place this app on; omitted auto-places it on the

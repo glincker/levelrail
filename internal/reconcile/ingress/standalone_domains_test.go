@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"net/netip"
 	"strings"
 	"testing"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/standalone"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -206,5 +208,56 @@ func TestStandaloneDomains_StoreErrorFailsPass(t *testing.T) {
 	c := New(st, newFakeRuntime(), &fakeApplier{}, WithLogger(slog.New(slog.DiscardHandler)))
 	if _, err := c.Reconcile(context.Background()); err == nil {
 		t.Fatal("a store error must fail the pass rather than drop every standalone route")
+	}
+}
+
+type fakeStandaloneDNS map[string][]netip.Addr
+
+func (f fakeStandaloneDNS) LookupNetIP(_ context.Context, _, host string) ([]netip.Addr, error) {
+	if a, ok := f[host]; ok {
+		return a, nil
+	}
+	return nil, errors.New("no such host")
+}
+
+func TestStandaloneRebindToAdminPortRefused(t *testing.T) {
+	ports := []standalone.ControlPort{{Port: 2019, Label: "ingress admin API", AlwaysBlock: true}, {Port: 8080, Label: "dashboard and API"}}
+	dns := fakeStandaloneDNS{
+		"rebind.example.net": {netip.MustParseAddr("127.0.0.1")},
+		"lan.example.net":    {netip.MustParseAddr("10.0.0.7")},
+	}
+	tests := []struct {
+		name, target, wantErr string
+	}{
+		{"name now on loopback admin port", "rebind.example.net:2019", "never be exposed"},
+		{"name now on loopback dashboard port", "rebind.example.net:8080", "save the target again"},
+		{"literal loopback admin port", "127.0.0.1:2019", "never be exposed"},
+		{"literal loopback dashboard port was confirmed at save", "127.0.0.1:8080", ""},
+		{"name on a private address keeps routing", "lan.example.net:2019", ""},
+		{"name on loopback other port keeps routing", "rebind.example.net:3000", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			const host = "edge.example.com"
+			st := &standaloneFakeStore{fakeStore: &fakeStore{}, standalone: []store.StandaloneDomain{{Domain: host, Target: tt.target}}}
+			applier := &fakeApplier{}
+			c := New(st, newFakeRuntime(), applier, WithLogger(slog.New(slog.DiscardHandler)), WithStandaloneControlPorts(ports))
+			c.standaloneDNS = dns
+			res, err := c.Reconcile(context.Background())
+			if err != nil {
+				t.Fatalf("Reconcile: %v", err)
+			}
+			_, routed := routeHosts(applier.routes(t))[host]
+			cond := standaloneCondition(res)
+			if tt.wantErr == "" {
+				if !routed || cond != nil {
+					t.Fatalf("routed = %v, condition = %+v, want routed", routed, cond)
+				}
+				return
+			}
+			if routed || cond == nil || !strings.Contains(cond.Message, tt.wantErr) {
+				t.Fatalf("routed = %v, condition = %+v, want refused with %q", routed, cond, tt.wantErr)
+			}
+		})
 	}
 }

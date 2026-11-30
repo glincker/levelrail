@@ -38,9 +38,11 @@ type ObjectRef struct {
 // Refs returns the API paths of every rendered object, namespace first.
 func (r Rendered) Refs(namespace string) []ObjectRef {
 	var refs []ObjectRef
-	if r.Secret != nil {
-		// First, so the pods never start before their pull credential exists.
-		refs = append(refs, ObjectRef{Kind: "Secret", Name: nameOf(r.Secret), Path: "/api/v1/namespaces/" + namespace + "/secrets"})
+	// Secrets go first, so the pods never start before their credential or env exists.
+	for _, sec := range []map[string]any{r.Secret, r.EnvSecret} {
+		if sec != nil {
+			refs = append(refs, ObjectRef{Kind: "Secret", Name: nameOf(sec), Path: "/api/v1/namespaces/" + namespace + "/secrets"})
+		}
 	}
 	refs = append(refs,
 		ObjectRef{Kind: "Deployment", Name: nameOf(r.Deployment), Path: "/apis/apps/v1/namespaces/" + namespace + "/deployments"},
@@ -218,8 +220,10 @@ func (c *Client) Apply(ctx context.Context, spec AppSpec, r Rendered) ([]string,
 	}
 	var steps []step
 	var objs []map[string]any
-	if r.Secret != nil {
-		objs = append(objs, r.Secret)
+	for _, sec := range []map[string]any{r.Secret, r.EnvSecret} {
+		if sec != nil {
+			objs = append(objs, sec)
+		}
 	}
 	objs = append(objs, r.Deployment, r.Service)
 	if r.Ingress != nil {

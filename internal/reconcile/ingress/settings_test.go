@@ -154,52 +154,10 @@ func TestController_Reconcile_PlatformDomainRoute_NoDashboardDial_Skipped(t *tes
 	}
 }
 
-// TestController_Reconcile_PlatformDomainRoute_ConflictsWithService_Skipped
-// is this feature's own defense-in-depth guard, the platform-domain
-// counterpart to firstDuplicateHost's existing service/static-site
-// coverage: if an operator's primary domain happens to collide with a
-// domain already claimed by a real app, the app's route wins and the
-// dashboard route is dropped for this pass (logged, not a reconcile
-// failure), matching the "skip the loser, never build two routes for
-// one host" rule the rest of this controller already enforces.
-func TestController_Reconcile_PlatformDomainRoute_ConflictsWithService_Skipped(t *testing.T) {
-	desired := store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Domains: []string{"dashboard.example.com"}}
-	target := application.ContainerName(desired.Name, desired.Image, "")
-
-	rt := newFakeRuntime()
-	rt.seedRunning(target, 34567)
-
-	st := &fakeStore{
-		services: []store.DesiredService{desired},
-		settings: store.IngressSettings{PrimaryDomain: "dashboard.example.com"},
-	}
-	applier := &fakeApplier{}
-	c := New(st, rt, applier, WithLogger(slog.New(slog.DiscardHandler)), WithDashboardDial("127.0.0.1:8080"))
-
-	result, err := c.Reconcile(context.Background())
-	if err != nil {
-		t.Fatalf("Reconcile() error = %v", err)
-	}
-	if cond := conditionOf(t, result); cond.Reason != "Routed1Services" {
-		t.Errorf("condition.Reason = %q, want Routed1Services (only the app's route, not a second one for the dashboard)", cond.Reason)
-	}
-	routes := applier.routes(t)
-	if len(routes) != 1 {
-		t.Fatalf("routes = %+v, want exactly one (the app's, not the dashboard's)", routes)
-	}
-	handler, ok := routes[0].Handle[0].(ingress.ReverseProxyHandler)
-	if !ok {
-		t.Fatalf("Handle[0] = %T, want ingress.ReverseProxyHandler", routes[0].Handle[0])
-	}
-	if handler.Upstreams[0].Dial == "127.0.0.1:8080" {
-		t.Errorf("route dials the dashboard target (127.0.0.1:8080), want the app's container dial: the app's route must win the conflict, not the dashboard's")
-	}
-}
-
 // TestController_Reconcile_StatusPageRoute table-drives the four
 // scenarios TestController_Reconcile_PlatformDomainRoute_* cover
 // separately above: added, disabled, no dial wired, and a conflicting
-// app route winning. One body avoids restating the same Reconcile/
+// app route losing to the platform host. One body avoids restating the same Reconcile/
 // assert shape four times for what's really one case varied four ways.
 func TestController_Reconcile_StatusPageRoute(t *testing.T) {
 	conflictApp := store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Domains: []string{"status.example.com"}}
@@ -234,12 +192,13 @@ func TestController_Reconcile_StatusPageRoute(t *testing.T) {
 			wantReason:    "Routed0Services",
 		},
 		{
-			name:          "conflicts with an app, app wins",
+			name:          "conflicts with an app, status page wins",
 			statusPage:    store.StatusPageSettings{Enabled: true, CustomDomain: "status.example.com"},
 			withDashboard: true,
 			conflictApp:   &conflictApp,
-			wantReason:    "Routed1Services",
+			wantReason:    "DomainsDropped",
 			wantRoutes:    1,
+			wantDial:      "127.0.0.1:8080",
 		},
 	}
 

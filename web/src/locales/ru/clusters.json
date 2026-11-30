@@ -1,5 +1,5 @@
 {
-  "title": "Кластеры",
+  "title": "Kubernetes",
   "description": "Подключайте кластеры Kubernetes, проверяйте их и смотрите узлы и пространства имён.",
   "loadFailed": "Не удалось загрузить кластеры.",
   "disabled": {
@@ -33,11 +33,22 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Принять учётные данные cluster-admin",
-    "allowClusterAdminWarning": "Снижает безопасность: эти учётные данные позволяют делать в кластере что угодно. Лучше использовать Role для одного пространства имён из levelrail clusters rbac. Работает, только пока включена настройка k8s.allow_cluster_admin."
+    "allowClusterAdminWarning": "Снижает безопасность: эти учётные данные позволяют делать в кластере что угодно. Лучше использовать Role для одного пространства имён из levelrail clusters rbac. Работает, только пока включена настройка k8s.allow_cluster_admin.",
+    "local": "Этот кластер работает по локальному или частному адресу",
+    "localHint": "Экспериментально. Только для кластеров на этой машине или в вашей частной сети.",
+    "localDisabled": "Локальные кластеры отключены.",
+    "localDisabledHint": "Включите настройку k8s.local_clusters_enabled в разделе Настройки, Безопасность и среда выполнения.",
+    "localDisabledLink": "Открыть Безопасность и среду выполнения"
   },
   "auth": {
     "token": "Токен",
     "client_cert": "Клиентский сертификат"
+  },
+  "kind": {
+    "label": "Тип кластера",
+    "local": "Локальный",
+    "remote": "Удалённый",
+    "agent": "Агент"
   },
   "status": {
     "ok": "Доступен",
@@ -98,7 +109,21 @@
     "pullSecretNone": "Нет (публичный образ)",
     "pullSecretMismatch": "Образ находится на {{image}}, но {{name}} предназначен для {{secret}}.",
     "pullSecretNoneStored": "Сохранённых секретов для загрузки нет. Добавьте один ниже, в разделе «Секреты для загрузки».",
-    "namespaceCreateHint": "Сервисный аккаунт не может создавать пространства имён. Разворачивайте в то пространство имён, для которого создана его роль (levelrail clusters rbac --namespace NS), и добавьте его в k8s.allowed_namespaces, если это не пространство имён по умолчанию и у него нет метки levelrail."
+    "namespaceCreateHint": "Сервисный аккаунт не может создавать пространства имён. Разворачивайте в то пространство имён, для которого создана его роль (levelrail clusters rbac --namespace NS), и добавьте его в k8s.allowed_namespaces, если это не пространство имён по умолчанию и у него нет метки levelrail.",
+    "advanced": "Дополнительно",
+    "readinessPath": "Путь проверки готовности",
+    "readinessPathPlaceholder": "/healthz",
+    "readinessPathHint": "HTTP-путь, который проверяется перед отправкой трафика. Начинается со слэша.",
+    "readinessPathInvalid": "Должен начинаться со слэша.",
+    "cpuRequest": "Запрос CPU",
+    "cpuLimit": "Лимит CPU",
+    "memoryRequest": "Запрос памяти",
+    "memoryLimit": "Лимит памяти",
+    "cpuHint": "Например, 250m или 1.",
+    "memoryHint": "Например, 256Mi или 1Gi.",
+    "cpuInvalid": "Укажите число или милликоры, например 250m.",
+    "memoryInvalid": "Укажите объём, например 256Mi или 1Gi.",
+    "createdObjects": "Созданные объекты"
   },
   "deployments": {
     "title": "Деплойменты",
@@ -156,5 +181,63 @@
     "deleteConfirm": "Удалить секрет",
     "deletePending": "Удаление",
     "deleted": "Удалено: {{name}}"
+  },
+  "health": {
+    "title": "Состояние",
+    "healthy": "Исправен",
+    "degraded": "Ухудшено",
+    "unavailable": "Состояние недоступно",
+    "version": "Версия",
+    "nodesReady": "Готово узлов: {{ready}} из {{total}}",
+    "ratio": "Готово {{percent}}%"
+  },
+  "rollout": {
+    "title": "Rollout history",
+    "toggle": "History",
+    "toggleNamed": "Rollout history for {{name}}",
+    "loadFailed": "Could not load the rollout history.",
+    "empty": "No revisions found.",
+    "revision": "Revision {{n}}",
+    "current": "Current",
+    "undo": "Undo to this",
+    "undoNamed": "Undo to revision {{n}}",
+    "confirmTitle": "Roll back to revision {{n}}?",
+    "confirmDescription": "{{app}} will roll back to {{image}}. Pods are replaced one by one.",
+    "confirm": "Roll back",
+    "pending": "Rolling back",
+    "done": "Rolled back to revision {{n}}",
+    "problem": {
+      "locked": "Emergency lock is on. Release it before rolling back.",
+      "gone": "That revision is gone from the cluster. Refresh the history.",
+      "current": "That revision is already the current one."
+    },
+    "ready_one": "{{count}} готово",
+    "ready_few": "{{count}} готово",
+    "ready_many": "{{count}} готово",
+    "ready_other": "{{count}} готово"
+  },
+  "appTarget": {
+    "legend": "Where it runs",
+    "toggle": "Deploy to a Kubernetes cluster",
+    "cluster": "Cluster",
+    "namespace": "Namespace",
+    "noClusters": "Connect a cluster on the Kubernetes page first.",
+    "errors": {
+      "disabled": "Cluster targets are off. Turn on the runtime setting k8s.app_target_enabled.",
+      "root_only": "Only root can deploy an app to a cluster.",
+      "cluster_unknown": "That cluster is not connected to this Levelrail. Connect it first.",
+      "cluster_not_connected": "That cluster is not ready yet. Test the connection and try again.",
+      "unsupported": "This action is not available for an app that runs on a cluster. Deploy again to roll it out.",
+      "immutable": "An app cannot move between this host and a cluster once it exists."
+    }
+  },
+  "appsSection": {
+    "title": "Kubernetes",
+    "manage": "Manage clusters",
+    "notFound": "Not found",
+    "count_one": "{{count}} приложение",
+    "count_few": "{{count}} приложения",
+    "count_many": "{{count}} приложений",
+    "count_other": "{{count}} приложения"
   }
 }

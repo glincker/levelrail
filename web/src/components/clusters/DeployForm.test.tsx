@@ -175,3 +175,41 @@ describe('DeployForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(msg)
   })
 })
+
+describe('DeployForm advanced', () => {
+  it('validates quantities, posts them and lists created objects', async () => {
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({ app: 'web', objects: ['Secret/web-env'] }),
+            { status: 200 },
+          ),
+        )
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ settings: [] }), { status: 200 }),
+      )
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+    wrap(<DeployForm cluster="c1" />)
+    await user.type(screen.getByLabelText('App name'), 'web')
+    await user.type(screen.getByLabelText('Image'), 'nginx:1.27')
+    await user.click(screen.getByRole('button', { name: 'Advanced' }))
+    await user.type(await screen.findByLabelText('CPU request'), 'abc')
+    expect(screen.getByRole('button', { name: 'Deploy' })).toBeDisabled()
+    await user.clear(screen.getByLabelText('CPU request'))
+    await user.type(screen.getByLabelText('CPU request'), '250m')
+    await user.type(screen.getByLabelText('Memory limit'), '256Mi')
+    await user.type(screen.getByLabelText('Readiness path'), '/healthz')
+    await user.click(screen.getByRole('button', { name: 'Deploy' }))
+    expect(await screen.findByText('Secret/web-env')).toBeInTheDocument()
+    const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST')
+    const raw = post?.[1]?.body
+    const body = typeof raw === 'string' ? raw : ''
+    expect(body).toContain('"cpu_request":"250m"')
+    expect(body).toContain('"memory_limit":"256Mi"')
+    expect(body).toContain('"readiness_path":"/healthz"')
+  })
+})

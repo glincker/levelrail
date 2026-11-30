@@ -142,16 +142,42 @@ func (c *Client) DeleteDatabaseAndData(ctx context.Context, name string, force b
 // DeleteAppAndData is DeleteAppResult with delete_data=true: the app's
 // volumes are destroyed once its containers are gone.
 func (c *Client) DeleteAppAndData(ctx context.Context, name string) (DeleteAppResult, error) {
+	return c.DeleteAppWith(ctx, name, DeleteAppOptions{DeleteData: true})
+}
+
+// DeleteAppOptions are the opt-in extras of DELETE /api/v1/apps/{name}.
+type DeleteAppOptions struct {
+	// DeleteData destroys the app's volumes; the server requires the name as confirm.
+	DeleteData bool
+	// RemoveDNS deletes the DNS records the platform created for the app's domains.
+	RemoveDNS bool
+}
+
+// DeleteAppWith calls DELETE /api/v1/apps/{name} with the given options.
+func (c *Client) DeleteAppWith(ctx context.Context, name string, opts DeleteAppOptions) (DeleteAppResult, error) {
 	var body struct {
 		Status  string `json:"status"`
 		Message string `json:"message"`
 		Error   string `json:"error"`
+
+		WillNotRestore []string `json:"will_not_restore"`
 	}
-	q := url.Values{"delete_data": {"true"}, "confirm": {name}}
-	if err := c.do(ctx, http.MethodDelete, "/api/v1/apps/"+PathEscape(name)+"?"+q.Encode(), nil, &body); err != nil {
+	q := url.Values{}
+	if opts.DeleteData {
+		q.Set("delete_data", "true")
+		q.Set("confirm", name)
+	}
+	if opts.RemoveDNS {
+		q.Set("remove_dns", "true")
+	}
+	path := "/api/v1/apps/" + PathEscape(name)
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	if err := c.do(ctx, http.MethodDelete, path, nil, &body); err != nil {
 		return DeleteAppResult{}, err
 	}
-	return DeleteAppResult{Pending: body.Status == "teardown_pending", Message: body.Message, Error: body.Error}, nil
+	return DeleteAppResult{Pending: body.Status == "teardown_pending", Message: body.Message, Error: body.Error, WillNotRestore: body.WillNotRestore}, nil
 }
 
 // BackupCoverage calls GET /api/v1/backups/coverage.

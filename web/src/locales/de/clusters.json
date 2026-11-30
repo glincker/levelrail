@@ -1,5 +1,5 @@
 {
-  "title": "Cluster",
+  "title": "Kubernetes",
   "description": "Kubernetes-Cluster verbinden, prüfen und ihre Nodes und Namespaces ansehen.",
   "loadFailed": "Cluster konnten nicht geladen werden.",
   "disabled": {
@@ -33,11 +33,22 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Cluster-Admin-Zugangsdaten akzeptieren",
-    "allowClusterAdminWarning": "Schwächt die Sicherheit: Diese Zugangsdaten dürfen im Cluster alles. Besser eine Namespace-Rolle aus levelrail clusters rbac. Funktioniert nur, solange die Laufzeiteinstellung k8s.allow_cluster_admin aktiv ist."
+    "allowClusterAdminWarning": "Schwächt die Sicherheit: Diese Zugangsdaten dürfen im Cluster alles. Besser eine Namespace-Rolle aus levelrail clusters rbac. Funktioniert nur, solange die Laufzeiteinstellung k8s.allow_cluster_admin aktiv ist.",
+    "local": "Dieser Cluster läuft auf einer lokalen oder privaten Adresse",
+    "localHint": "Experimentell. Nur für Cluster auf diesem Rechner oder in deinem privaten Netz.",
+    "localDisabled": "Lokale Cluster sind ausgeschaltet.",
+    "localDisabledHint": "Aktiviere die Laufzeiteinstellung k8s.local_clusters_enabled unter Einstellungen, Sicherheit und Laufzeit.",
+    "localDisabledLink": "Sicherheit und Laufzeit öffnen"
   },
   "auth": {
     "token": "Token",
     "client_cert": "Client-Zertifikat"
+  },
+  "kind": {
+    "label": "Clustertyp",
+    "local": "Lokal",
+    "remote": "Remote",
+    "agent": "Agent"
   },
   "status": {
     "ok": "Erreichbar",
@@ -98,7 +109,21 @@
     "pullSecretNone": "Keines (öffentliches Image)",
     "pullSecretMismatch": "Das Image liegt auf {{image}}, aber {{name}} gilt für {{secret}}.",
     "pullSecretNoneStored": "Keine Pull-Secrets gespeichert. Unten unter Pull-Secrets eines hinzufügen.",
-    "namespaceCreateHint": "Das Dienstkonto darf keine Namespaces anlegen. Stelle in den Namespace bereit, für den die Rolle erstellt wurde (levelrail clusters rbac --namespace NS), und füge ihn zu k8s.allowed_namespaces hinzu, außer er ist der Standard-Namespace oder trägt das levelrail-Label."
+    "namespaceCreateHint": "Das Dienstkonto darf keine Namespaces anlegen. Stelle in den Namespace bereit, für den die Rolle erstellt wurde (levelrail clusters rbac --namespace NS), und füge ihn zu k8s.allowed_namespaces hinzu, außer er ist der Standard-Namespace oder trägt das levelrail-Label.",
+    "advanced": "Erweitert",
+    "readinessPath": "Readiness-Pfad",
+    "readinessPathPlaceholder": "/healthz",
+    "readinessPathHint": "HTTP-Pfad, der vor dem Weiterleiten von Traffic geprüft wird. Beginnt mit einem Schrägstrich.",
+    "readinessPathInvalid": "Muss mit einem Schrägstrich beginnen.",
+    "cpuRequest": "CPU-Anforderung",
+    "cpuLimit": "CPU-Limit",
+    "memoryRequest": "Speicheranforderung",
+    "memoryLimit": "Speicherlimit",
+    "cpuHint": "Zum Beispiel 250m oder 1.",
+    "memoryHint": "Zum Beispiel 256Mi oder 1Gi.",
+    "cpuInvalid": "Zahl oder Millicores verwenden, etwa 250m.",
+    "memoryInvalid": "Menge wie 256Mi oder 1Gi verwenden.",
+    "createdObjects": "Erstellte Objekte"
   },
   "deployments": {
     "title": "Deployments",
@@ -156,5 +181,59 @@
     "deleteConfirm": "Secret löschen",
     "deletePending": "Wird gelöscht",
     "deleted": "{{name}} gelöscht"
+  },
+  "health": {
+    "title": "Zustand",
+    "healthy": "Gesund",
+    "degraded": "Eingeschränkt",
+    "unavailable": "Zustand nicht verfügbar",
+    "version": "Version",
+    "nodesReady": "{{ready}} von {{total}} Nodes bereit",
+    "ratio": "{{percent}} % bereit"
+  },
+  "rollout": {
+    "title": "Rollout history",
+    "toggle": "History",
+    "toggleNamed": "Rollout history for {{name}}",
+    "loadFailed": "Could not load the rollout history.",
+    "empty": "No revisions found.",
+    "revision": "Revision {{n}}",
+    "current": "Current",
+    "ready_one": "{{count}} ready",
+    "ready_other": "{{count}} ready",
+    "undo": "Undo to this",
+    "undoNamed": "Undo to revision {{n}}",
+    "confirmTitle": "Roll back to revision {{n}}?",
+    "confirmDescription": "{{app}} will roll back to {{image}}. Pods are replaced one by one.",
+    "confirm": "Roll back",
+    "pending": "Rolling back",
+    "done": "Rolled back to revision {{n}}",
+    "problem": {
+      "locked": "Emergency lock is on. Release it before rolling back.",
+      "gone": "That revision is gone from the cluster. Refresh the history.",
+      "current": "That revision is already the current one."
+    }
+  },
+  "appTarget": {
+    "legend": "Where it runs",
+    "toggle": "Deploy to a Kubernetes cluster",
+    "cluster": "Cluster",
+    "namespace": "Namespace",
+    "noClusters": "Connect a cluster on the Kubernetes page first.",
+    "errors": {
+      "disabled": "Cluster targets are off. Turn on the runtime setting k8s.app_target_enabled.",
+      "root_only": "Only root can deploy an app to a cluster.",
+      "cluster_unknown": "That cluster is not connected to this Levelrail. Connect it first.",
+      "cluster_not_connected": "That cluster is not ready yet. Test the connection and try again.",
+      "unsupported": "This action is not available for an app that runs on a cluster. Deploy again to roll it out.",
+      "immutable": "An app cannot move between this host and a cluster once it exists."
+    }
+  },
+  "appsSection": {
+    "title": "Kubernetes",
+    "count_one": "{{count}} app",
+    "count_other": "{{count}} apps",
+    "manage": "Manage clusters",
+    "notFound": "Not found"
   }
 }

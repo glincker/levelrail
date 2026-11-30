@@ -106,7 +106,7 @@ describe('NavTabStrip', () => {
     renderAt('/nodes/bootstrap-scripts')
     expect(labels()).toEqual([
       'Servers',
-      'Clusters',
+      'Kubernetes',
       'Cloud providers',
       'Bootstrap scripts',
     ])

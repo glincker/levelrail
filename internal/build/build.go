@@ -9,6 +9,8 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path"
+	"strings"
 	"time"
 
 	"github.com/distribution/reference"
@@ -320,38 +322,97 @@ func spoolVerifiedTar(r io.Reader, tag string) (*os.File, error) {
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return fail(err)
 	}
-	tr := tar.NewReader(f)
-	for {
-		h, err := tr.Next()
-		if err == io.EOF {
-			return fail(fmt.Errorf("%w: the tar has no manifest", ErrImageTagMismatch))
-		}
-		if err != nil {
-			return fail(fmt.Errorf("build: read image tar: %w", err))
-		}
-		if h.Name != "manifest.json" {
-			continue
-		}
-		var entries []struct {
-			RepoTags []string `json:"RepoTags"`
-		}
-		if err := json.NewDecoder(io.LimitReader(tr, 1<<20)).Decode(&entries); err != nil {
-			return fail(fmt.Errorf("build: read image tar manifest: %w", err))
-		}
-		for _, e := range entries {
-			if len(e.RepoTags) != 1 || !sameImageRef(e.RepoTags[0], tag) {
-				return fail(fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag))
-			}
-		}
-		if len(entries) == 0 {
-			return fail(fmt.Errorf("%w: the manifest lists no image", ErrImageTagMismatch))
-		}
-		break
+	// Every entry is read: docker load extracts the whole tar, so a later or "./" spelled manifest would win.
+	if err := verifyImageTarNames(tar.NewReader(f), tag); err != nil {
+		return fail(err)
 	}
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return fail(err)
 	}
 	return f, nil
+}
+
+// verifyImageTarNames refuses a tar whose manifest.json or index.json name any image but tag, or appear twice.
+func verifyImageTarNames(tr *tar.Reader, tag string) error {
+	seen := map[string]bool{}
+	for {
+		h, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return fmt.Errorf("build: read image tar: %w", err)
+		}
+		name := path.Clean(strings.TrimPrefix(h.Name, "/"))
+		if name != "manifest.json" && name != "index.json" && name != "repositories" {
+			continue
+		}
+		if seen[name] {
+			return fmt.Errorf("%w: the tar holds %s twice", ErrImageTagMismatch, name)
+		}
+		seen[name] = true
+		var check func(io.Reader, string) error
+		switch name {
+		case "manifest.json":
+			check = checkTarManifest
+		case "index.json":
+			check = checkTarIndex
+		default:
+			return fmt.Errorf("%w: legacy repositories file is not accepted", ErrImageTagMismatch)
+		}
+		if err := check(io.LimitReader(tr, 1<<20), tag); err != nil {
+			return err
+		}
+	}
+	if !seen["manifest.json"] {
+		return fmt.Errorf("%w: the tar has no manifest", ErrImageTagMismatch)
+	}
+	return nil
+}
+
+func checkTarManifest(r io.Reader, tag string) error {
+	var entries []struct {
+		RepoTags []string `json:"RepoTags"`
+	}
+	if err := json.NewDecoder(r).Decode(&entries); err != nil {
+		return fmt.Errorf("build: read image tar manifest: %w", err)
+	}
+	if len(entries) == 0 {
+		return fmt.Errorf("%w: the manifest lists no image", ErrImageTagMismatch)
+	}
+	for _, e := range entries {
+		if len(e.RepoTags) != 1 || !sameImageRef(e.RepoTags[0], tag) {
+			return fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
+		}
+	}
+	return nil
+}
+
+// checkTarIndex holds the OCI index names to tag too, since a containerd image store names images from them.
+func checkTarIndex(r io.Reader, tag string) error {
+	var idx struct {
+		Manifests []struct {
+			Annotations map[string]string `json:"annotations"`
+		} `json:"manifests"`
+	}
+	if err := json.NewDecoder(r).Decode(&idx); err != nil {
+		return fmt.Errorf("build: read image tar index: %w", err)
+	}
+	short := ""
+	if named, err := reference.ParseNormalizedNamed(tag); err == nil {
+		if tagged, ok := reference.TagNameOnly(named).(reference.Tagged); ok {
+			short = tagged.Tag()
+		}
+	}
+	for _, m := range idx.Manifests {
+		if n, ok := m.Annotations["io.containerd.image.name"]; ok && !sameImageRef(n, tag) {
+			return fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
+		}
+		if n, ok := m.Annotations["org.opencontainers.image.ref.name"]; ok && n != short && !sameImageRef(n, tag) {
+			return fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
+		}
+	}
+	return nil
 }
 
 // sameImageRef compares two references after normalizing the default registry and tag.

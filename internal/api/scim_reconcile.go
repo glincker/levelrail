@@ -24,6 +24,8 @@ const (
 	auditActionSCIMUserDeactivated = "scim.user.deactivated"
 	auditActionSCIMUserReactivated = "scim.user.reactivated"
 	auditActionSCIMRoleChanged     = "scim.user.role_changed"
+	auditActionSCIMEmailChanged    = "scim.user.email_changed"
+	auditActionSCIMEmailRefused    = "scim.user.email_change_refused"
 )
 
 // scimPre is what scimBefore saw, for scimAfter to compare against.
@@ -167,6 +169,71 @@ func (rt *Router) scimPrepareExisting(ctx context.Context, body scimUserBody) er
 	return err
 }
 
+// scimEmailSetter is the store method that changes a platform user's email.
+type scimEmailSetter interface {
+	UpdateUserEmail(ctx context.Context, id, email string) error
+}
+
+// scimEmailStore finds the core store the same way accountDB does.
+func (rt *Router) scimEmailStore() scimEmailSetter {
+	for _, c := range []any{rt.auth, rt.policies, rt.apps, rt.tokens, rt.auditLog} {
+		if s, ok := c.(scimEmailSetter); ok {
+			return s
+		}
+	}
+	return nil
+}
+
+// scimMirrorEmail follows a directory email change onto the platform account.
+// A root holder keeps its email: password reset mails go to that address.
+func (rt *Router) scimMirrorEmail(r *http.Request, tokenID, engineID, legacy, libEmail string) (int, string, error) {
+	ctx := r.Context()
+	user, err := rt.auth.GetUserByID(ctx, legacy)
+	if err != nil {
+		return 0, "", err
+	}
+	libEmail = strings.TrimSpace(libEmail)
+	if libEmail == "" || strings.EqualFold(strings.TrimSpace(user.Email), libEmail) {
+		return 0, "", nil
+	}
+	target := "/Users/" + engineID
+	restore := func() error {
+		_, err := rt.libSessions.SyncUser(context.WithoutCancel(ctx), toLibUser(*user))
+		return err
+	}
+	if slices.Contains(user.Abilities, AbilityRoot) {
+		if err := restore(); err != nil {
+			return 0, "", err
+		}
+		rt.logger.Warn("api: scim: refused email change on a root account", slog.String("engine_user_id", engineID))
+		rt.auditSCIM(r, tokenID, auditActionSCIMEmailRefused, target, http.StatusConflict)
+		return http.StatusConflict, errSCIMRootAccount.Error(), nil
+	}
+	setter := rt.scimEmailStore()
+	if setter == nil {
+		return 0, "", errors.New("platform store cannot change emails")
+	}
+	if err := setter.UpdateUserEmail(ctx, legacy, libEmail); err != nil {
+		if !errors.Is(err, store.ErrUserEmailExists) {
+			return 0, "", err
+		}
+		if err := restore(); err != nil {
+			return 0, "", err
+		}
+		rt.auditSCIM(r, tokenID, auditActionSCIMEmailRefused, target, http.StatusConflict)
+		return http.StatusConflict, "another account already uses this email", nil
+	}
+	// Sessions and reset links issued for the old address stop working.
+	if err := rt.libSessions.RevokeAll(ctx, legacy); err != nil {
+		return 0, "", err
+	}
+	if err := rt.libSessions.DropResetTokens(ctx, legacy); err != nil {
+		return 0, "", err
+	}
+	rt.auditSCIM(r, tokenID, auditActionSCIMEmailChanged, target, http.StatusOK)
+	return 0, "", nil
+}
+
 func (rt *Router) scimLastRootGuard(ctx context.Context, engineID string) (int, string) {
 	legacy, err := rt.authEngine.LegacyUserFor(ctx, engineID)
 	if err != nil {
@@ -278,6 +345,15 @@ func (rt *Router) scimSettle(r *http.Request, c scimCall, engineID string, o sci
 	legacy, err := rt.authEngine.LegacyUserFor(ctx, engineID)
 	if err != nil {
 		return fail(err)
+	}
+	if found && legacy != "" {
+		status, detail, err := rt.scimMirrorEmail(r, c.tokenID, engineID, legacy, du.Email)
+		if err != nil {
+			return fail(err)
+		}
+		if status != 0 {
+			return status, detail
+		}
 	}
 	if o.deactivate && found && du.Member {
 		// A user created inactive still gets its account, disabled from the start.

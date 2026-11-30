@@ -286,7 +286,17 @@ or the [docs](https://docs.levelrail.com).
 
 ## Labels
 
-`type/*` and `size/*` are applied automatically (from the branch name,
-changed files, and diff size, see `.github/labeler.yml`). `area/*` is
-also automatic, matching whichever part of `/internal`, `/cmd`, or
-`/web` a PR touches. The full taxonomy lives in `.github/labels.yml`.
+Most labels are automatic. The full list lives in `.github/labels.yml`,
+thresholds in `.github/label-policy.env`.
+
+| Family | Who sets it | Meaning |
+| --- | --- | --- |
+| `type/*` | Branch name | feature, fix, perf, refactor, docs, test, chore, security |
+| `area/*` | Changed paths | Only when 3 or more files in one area change, and never on release PRs or PRs over 200 files |
+| `size/*` | Diff size | xs to xl, generated files and lockfiles are not counted, release PRs are always xl |
+| `state/*` | glinr-bot | Where the PR is: needs-author, needs-review, ready, blocked |
+| `priority/*` | Maintainer | critical, high, medium, low |
+| status (`needs-triage`, `needs-repro`, `needs-design`, `blocked`, `epic`) | Maintainer | Issue and PR handling |
+| `breaking-change`, `highlight`, `allow-minor-release`, `ci:live`, `proof` | Maintainer | Release notes and CI switches |
+| `hold`, `do-not-merge`, `wip` | Anyone | Block the bot from marking a PR ready |
+

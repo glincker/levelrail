@@ -74,7 +74,7 @@ func (e *k8sEnv) router(t *testing.T, enabled, allowPrivate, withSecrets bool) *
 	}
 	rt := NewRouter(discardLogger(), testBrand(), e.db, opts...)
 	rt.runtimeSettings = runtimesettings.New(e.db, func(k string) (string, bool) {
-		if (k == "APP_K8S_CLUSTERS_ENABLED" && enabled) || (k == "APP_K8S_ALLOW_PRIVATE_API" && allowPrivate) {
+		if (k == "APP_K8S_CLUSTERS_ENABLED" && enabled) || (k == "APP_K8S_LOCAL_CLUSTERS_ENABLED" && enabled) || (k == "APP_K8S_ALLOW_PRIVATE_API" && allowPrivate) {
 			return "true", true
 		}
 		return "", false
@@ -249,5 +249,43 @@ func TestK8sLoadFailsClosed(t *testing.T) {
 	delete(e.sec.vals, "k8s-cluster/dev|ca")
 	if _, err := e.rt.loadK8sClient(context.Background(), row); err == nil {
 		t.Fatal("missing ca with a stored fingerprint did not fail the load")
+	}
+}
+
+func (e *k8sEnv) connectKind(rt *Router, kind string) *httptest.ResponseRecorder {
+	raw, _ := json.Marshal(map[string]string{"name": "dev", "kind": kind, "server": e.kube.URL, "token": "tok", "ca": string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: e.kube.Certificate().Raw}))})
+	return e.do(rt, "POST", k8sClustersPath, string(raw))
+}
+
+func TestK8sLocalKindAllowsLoopbackWithoutGlobalSetting(t *testing.T) {
+	e := newK8sEnv(t, false, true)
+	if rec := e.connectKind(e.rt, ""); rec.Code != http.StatusBadRequest {
+		t.Fatalf("remote default on loopback = %d, want 400", rec.Code)
+	}
+	if rec := e.connectKind(e.rt, "remote"); rec.Code != http.StatusBadRequest {
+		t.Fatalf("explicit remote on loopback = %d, want 400", rec.Code)
+	}
+	rec := e.connectKind(e.rt, "local")
+	if rec.Code != http.StatusCreated || !strings.Contains(rec.Body.String(), `"kind":"local"`) {
+		t.Fatalf("local connect = %d %s", rec.Code, rec.Body.String())
+	}
+	// The stored row keeps the kind, so later reads use the local guard.
+	if rec := e.do(e.rt, "POST", k8sClustersPath+"/dev/test", ""); rec.Code != http.StatusOK {
+		t.Fatalf("test on local row = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := e.do(e.rt, "GET", k8sClustersPath+"/dev", ""); !strings.Contains(rec.Body.String(), `"kind":"local"`) {
+		t.Fatalf("get lost kind: %s", rec.Body.String())
+	}
+}
+
+func TestK8sAgentAndUnknownKindRefused(t *testing.T) {
+	e := newK8sEnv(t, false, true)
+	for _, k := range []string{"agent", "bogus"} {
+		if rec := e.connectKind(e.rt, k); rec.Code != http.StatusBadRequest {
+			t.Fatalf("kind %q = %d, want 400", k, rec.Code)
+		}
+	}
+	if len(e.sec.vals) != 0 {
+		t.Fatal("refused kind stored secrets")
 	}
 }

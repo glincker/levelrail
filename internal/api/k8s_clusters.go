@@ -73,6 +73,7 @@ type k8sClusterResource struct {
 	CreatedAt      *time.Time `json:"created_at,omitempty"`
 	LastCheckedAt  *time.Time `json:"last_checked_at,omitempty"`
 	LastCheckClass string     `json:"last_check_class,omitempty"`
+	Kind           string     `json:"kind"`
 }
 
 type k8sClusterListResponse struct {
@@ -89,6 +90,8 @@ type k8sConnectRequest struct {
 	CA         string `json:"ca,omitempty"`
 	// AllowClusterAdmin accepts a cluster-admin credential, and only works while k8s.allow_cluster_admin is on.
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
+	// Kind is remote (default) or local; agent is reserved and refused.
+	Kind string `json:"kind,omitempty"`
 }
 
 type k8sTestResponse struct {
@@ -100,7 +103,7 @@ type k8sTestResponse struct {
 func toK8sClusterResource(c store.K8sCluster) k8sClusterResource {
 	res := k8sClusterResource{
 		Name: c.Name, Server: c.Server, AuthMode: c.AuthMode, CAFingerprint: c.CAFingerprint,
-		Context: c.ContextName, CreatedBy: c.CreatedBy, LastCheckClass: c.LastCheckClass,
+		Context: c.ContextName, CreatedBy: c.CreatedBy, LastCheckClass: c.LastCheckClass, Kind: c.Kind,
 	}
 	if !c.CreatedAt.IsZero() {
 		t := c.CreatedAt
@@ -140,15 +143,15 @@ func (rt *Router) k8sSecrets() (k8sClusterSecrets, bool) {
 	return s, ok && s != nil
 }
 
-// k8sGuard allows private and loopback API servers only through the runtime setting.
-func (rt *Router) k8sGuard(ctx context.Context) trafficpolicy.EgressGuard {
-	allow := k8sconn.AllowPrivateAPI(ctx, rt.runtimeSettings)
-	return trafficpolicy.EgressGuard{AllowPrivate: allow, AllowLoopback: allow}
+// k8sGuard allows private and loopback API servers for local rows or through the runtime setting.
+// Metadata and link-local addresses stay refused either way.
+func (rt *Router) k8sGuard(ctx context.Context, kind string) trafficpolicy.EgressGuard {
+	return k8sconn.GuardFor(kind == store.K8sClusterKindLocal, k8sconn.AllowPrivateAPI(ctx, rt.runtimeSettings))
 }
 
-func (rt *Router) newK8sClient(ctx context.Context, creds k8sconn.Credentials) (*k8sconn.Client, error) {
+func (rt *Router) newK8sClient(ctx context.Context, kind string, creds k8sconn.Credentials) (*k8sconn.Client, error) {
 	lim := k8sconn.LoadLimits(ctx, rt.runtimeSettings)
-	return k8sconn.NewClient(ctx, k8sconn.Config{Creds: creds, Guard: rt.k8sGuard(ctx), Timeout: lim.Timeout, MaxBody: lim.MaxBody})
+	return k8sconn.NewClient(ctx, k8sconn.Config{Creds: creds, Guard: rt.k8sGuard(ctx, kind), Timeout: lim.Timeout, MaxBody: lim.MaxBody})
 }
 
 func (rt *Router) handleListK8sClusters(w http.ResponseWriter, r *http.Request) {
@@ -204,19 +207,28 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "name must be lowercase letters, digits and dashes, up to 63 characters")
 		return
 	}
+	kind, err := k8sKindFromRequest(req.Kind)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if kind == store.K8sClusterKindLocal && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sLocalClustersOn) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sLocalDisabled, "local clusters are off; enable the runtime setting k8s.local_clusters_enabled to connect kind local")
+		return
+	}
 	creds, err := k8sCredsFromRequest(req, lim.KubeconfigMax)
 	if err != nil {
 		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, err.Error())
 		return
 	}
 	// From here the server URL is validated and carries no credentials, so it is safe to audit.
-	failed := store.K8sCluster{Name: req.Name, Server: creds.Server}
+	failed := store.K8sCluster{Name: req.Name, Server: creds.Server, Kind: kind}
 	// Building the client runs the SSRF check once, so a refused address never gets stored.
-	client, err := rt.newK8sClient(ctx, creds)
+	client, err := rt.newK8sClient(ctx, kind, creds)
 	if err != nil {
 		msg := "api server address refused or unusable"
 		if errors.Is(err, trafficpolicy.ErrBlockedTarget) {
-			msg = "api server address refused: private and loopback addresses need the runtime setting k8s.allow_private_api, metadata and link-local addresses are always refused"
+			msg = "api server address refused: private and loopback addresses need kind local or the runtime setting k8s.allow_private_api, metadata and link-local addresses are always refused"
 		}
 		rt.k8sConnectFailed(w, r, http.StatusBadRequest, failed, msg)
 		return
@@ -242,7 +254,7 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 	_, actor, _, _ := rt.callerPrincipal(r)
 	row := store.K8sCluster{
 		Name: req.Name, Server: creds.Server, ServerName: creds.ServerName, AuthMode: k8sAuthMode(creds),
-		CAFingerprint: caFingerprint(creds.CA), ContextName: req.Context, CreatedBy: actor,
+		CAFingerprint: caFingerprint(creds.CA), ContextName: req.Context, CreatedBy: actor, Kind: kind,
 	}
 	// The row goes in first: its primary key picks one winner, and a loser must never touch the
 	// winner's secrets, so the conflict path deletes nothing.
@@ -304,6 +316,19 @@ func (rt *Router) rollbackK8sConnect(ctx context.Context, name string) {
 func (rt *Router) k8sConnectFailed(w http.ResponseWriter, r *http.Request, status int, c store.K8sCluster, msg string) {
 	rt.auditK8sCluster(r, auditK8sClusterConnectFailed, c, status)
 	writeError(w, status, msg)
+}
+
+// k8sKindFromRequest defaults to remote; agent is reserved until the cluster agent exists.
+func k8sKindFromRequest(k string) (string, error) {
+	switch k {
+	case "", store.K8sClusterKindRemote:
+		return store.K8sClusterKindRemote, nil
+	case store.K8sClusterKindLocal:
+		return k, nil
+	case store.K8sClusterKindAgent:
+		return "", errors.New("kind agent is reserved and not available yet")
+	}
+	return "", errors.New("kind must be remote or local")
 }
 
 // k8sCredsFromRequest parses the kubeconfig, or takes the direct server and token form.
@@ -378,7 +403,7 @@ func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sco
 	if len(creds.ClientCert) == 0 {
 		creds.ClientCert, creds.ClientKey = nil, nil
 	}
-	return rt.newK8sClient(ctx, creds)
+	return rt.newK8sClient(ctx, c.Kind, creds)
 }
 
 // handleDisconnectK8sCluster skips the feature gate on purpose, so stored credentials can

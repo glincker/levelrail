@@ -314,3 +314,90 @@ func TestWorkersFromEnv(t *testing.T) {
 		t.Errorf("KeyTimeoutFromEnv(90s) = %v", got)
 	}
 }
+
+// timeoutApp holds until its context ends, then reports the failure as a condition.
+type timeoutApp struct{ name string }
+
+func (a *timeoutApp) Name() string { return a.name }
+func (a *timeoutApp) Reconcile(ctx context.Context) (Result, error) {
+	<-ctx.Done()
+	return Result{Conditions: []Condition{{Type: ConditionTypeReady, Status: ConditionFalse, Reason: "Timeout"}}}, ctx.Err()
+}
+
+// liveCtxStore refuses a write on a dead context, like a database transaction does.
+type liveCtxStore struct {
+	mu     sync.Mutex
+	stored []Condition
+	dead   int
+	budget time.Duration
+}
+
+func (s *liveCtxStore) UpsertConditions(ctx context.Context, _ string, conds []Condition) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		s.dead++
+		return err
+	}
+	if dl, ok := ctx.Deadline(); ok {
+		s.budget = time.Until(dl)
+	}
+	s.stored = conds
+	return nil
+}
+
+func TestEngineStoresConditionsAfterTimeout(t *testing.T) {
+	st := &liveCtxStore{}
+	e := newPooledEngine(t, 2, 30*time.Millisecond, func() []Controller {
+		return []Controller{&timeoutApp{name: "app/a"}}
+	})
+	e.SetStore(st)
+	e.SetStatusTimeoutSource(func() time.Duration { return 30 * time.Second })
+	e.ReconcileAll(context.Background())
+	waitFor(t, 5*time.Second, "timed-out reconcile stored its condition", func() bool {
+		st.mu.Lock()
+		defer st.mu.Unlock()
+		return len(st.stored) == 1 && st.stored[0].Reason == "Timeout"
+	})
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	if st.dead != 0 {
+		t.Errorf("status write saw a dead context %d times", st.dead)
+	}
+	if st.budget <= defaultStatusTimeout {
+		t.Errorf("status write budget = %v, want the 30s from the setting", st.budget)
+	}
+}
+
+// requeueOnceApp asks for one KeyOnly requeue after delay, then settles.
+type requeueOnceApp struct {
+	name  string
+	delay time.Duration
+	calls atomic.Int32
+}
+
+func (r *requeueOnceApp) Name() string { return r.name }
+func (r *requeueOnceApp) Reconcile(context.Context) (Result, error) {
+	if r.calls.Add(1) == 1 && r.delay > 0 {
+		return Result{KeyOnly: true, RequeueAfter: r.delay}, nil
+	}
+	return Result{}, nil
+}
+
+func TestRequeueTimerDoesNotReplaceFresherController(t *testing.T) {
+	old := &requeueOnceApp{name: "app/a", delay: 300 * time.Millisecond}
+	fresh := &requeueOnceApp{name: "app/a"}
+	var cur atomic.Pointer[requeueOnceApp]
+	cur.Store(old)
+	e := newPooledEngine(t, 2, time.Hour, func() []Controller { return []Controller{cur.Load()} })
+
+	e.ReconcileAll(context.Background())
+	waitFor(t, 2*time.Second, "first instance ran", func() bool { return old.calls.Load() == 1 })
+	cur.Store(fresh)
+	e.ReconcileAll(context.Background())
+	waitFor(t, 2*time.Second, "fresh instance ran from the pass", func() bool { return fresh.calls.Load() >= 1 })
+	waitFor(t, 5*time.Second, "timer requeue ran the fresh instance", func() bool { return fresh.calls.Load() == 2 })
+	if got := old.calls.Load(); got != 1 {
+		t.Errorf("stale instance ran %d times, want 1", got)
+	}
+}

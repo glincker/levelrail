@@ -98,6 +98,10 @@ type Finding struct {
 	Managed        bool   `json:"managed"`
 	Explanation    string `json:"explanation"`
 	Recommendation string `json:"recommendation,omitempty"`
+	// IPv4Only is true when a restriction holds for IPv4 but the port is also
+	// published on IPv6 without a matching ip6tables drop; IPv6Note says why.
+	IPv4Only bool   `json:"ipv4_only,omitempty"`
+	IPv6Note string `json:"ipv6_note,omitempty"`
 	// CanRestrict is false when this audit cannot offer the guided fix, with the reason.
 	CanRestrict       bool   `json:"can_restrict"`
 	CannotRestrictWhy string `json:"cannot_restrict_reason,omitempty"`
@@ -106,5 +110,5 @@ type Finding struct {
 // NeedsAttention reports whether the finding is worth surfacing: published
 // beyond the host's private interfaces and not provably restricted.
 func (f Finding) NeedsAttention() bool {
-	return f.Class == ClassExposed || f.Class == ClassUnknown
+	return f.Class == ClassExposed || f.Class == ClassUnknown || f.IPv4Only
 }
