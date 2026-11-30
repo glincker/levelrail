@@ -56,6 +56,18 @@
       "title": "Replica ceiling",
       "hint": "Most replicas one app may run.",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "Forbid the latest tag",
+      "hint": "Blocks images with no tag or the latest tag. A digest pin passes."
+    },
+    "require_image_digest": {
+      "title": "Require an image digest",
+      "hint": "Images must be pinned as name@sha256:digest."
+    },
+    "require_resource_limits": {
+      "title": "Require resource limits",
+      "hint": "Apps must set both a memory and a CPU limit."
     }
   },
   "save": "Save policy",

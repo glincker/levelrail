@@ -56,6 +56,18 @@
       "title": "Tope de réplicas",
       "hint": "El máximo de réplicas que puede ejecutar una aplicación.",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "Prohibir la etiqueta latest",
+      "hint": "Bloquea imágenes sin etiqueta o con la etiqueta latest. Un digest fijado pasa."
+    },
+    "require_image_digest": {
+      "title": "Exigir un digest de imagen",
+      "hint": "Las imágenes deben fijarse como name@sha256:digest."
+    },
+    "require_resource_limits": {
+      "title": "Exigir límites de recursos",
+      "hint": "Las apps deben definir un límite de memoria y uno de CPU."
     }
   },
   "save": "Guardar política",

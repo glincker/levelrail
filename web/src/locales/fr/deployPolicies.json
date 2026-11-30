@@ -56,6 +56,18 @@
       "title": "Plafond de réplicas",
       "hint": "Nombre maximal de réplicas qu'une app peut exécuter.",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "Interdire le tag latest",
+      "hint": "Bloque les images sans tag ou avec le tag latest. Un digest épinglé passe."
+    },
+    "require_image_digest": {
+      "title": "Exiger un digest d'image",
+      "hint": "Les images doivent être épinglées sous la forme name@sha256:digest."
+    },
+    "require_resource_limits": {
+      "title": "Exiger des limites de ressources",
+      "hint": "Les apps doivent définir une limite de mémoire et de CPU."
     }
   },
   "save": "Enregistrer la politique",
