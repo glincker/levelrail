@@ -197,6 +197,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		if deps.dashboardDial != "" {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithDashboardDial(deps.dashboardDial), ingressreconcile.WithGateSecret(deps.gateSecret))
 		}
+		ingressOpts = append(ingressOpts, ingressreconcile.WithStandaloneControlPorts(standaloneSafety().ControlPorts))
 		// Cloudflare DNS-01 for wildcard domains: same nil-secretsManager
 		// hazard as the Tunnel token below, and the same "skipped
 		// entirely without a master key" fallback.

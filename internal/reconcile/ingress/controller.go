@@ -27,8 +27,10 @@ import (
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/standalone"
 	"github.com/glincker/levelrail/internal/staticroutes"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 // ServiceStore is the narrow surface this controller needs from
@@ -262,6 +264,11 @@ type Controller struct {
 	// dashboard route", the default, matching how every currently
 	// existing deployment has no such route today.
 	dashboardDial string
+
+	// standaloneControlPorts are this server's own listeners; standaloneDNS
+	// overrides the resolver for standalone name targets (tests only).
+	standaloneControlPorts []standalone.ControlPort
+	standaloneDNS          trafficpolicy.Resolver
 	// nextGraces lists a service's Next.js graced releases; nil disables skew routing.
 	nextGraces func(service string, now time.Time) []store.NextAssetGrace
 
@@ -885,6 +892,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	sleeping := c.sleepingApps(ctx)
 	showHoldReason := c.holdReasonGate != nil && c.holdReasonGate(ctx)
 	claimedHosts := make(map[string]string, len(services)+len(staticSites)) // host -> owning service/static site, this pass only
+	if err := c.reservePlatformHosts(ctx, claimedHosts, settings, registrySettings, statusPageSettings); err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list model hosts: %w", err)
+	}
 	canaries := c.activeCanaries(ctx, services)
 	envDomainSets := c.environmentDomainSets(ctx)
 	fallbackResolver := ingress.LoadFallbackResolver(ctx, c.store, c.publicHost)
@@ -947,6 +957,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				slog.String("domain", host),
 				slog.String("already_routed_to", owner),
 			)
+			if isPlatformOwner(owner) {
+				c.issues.note(host, store.DomainCondTargetUnavailable, store.DomainConditionDropped,
+					"this hostname belongs to the "+owner+", so app "+svc.Name+" is not routed on it")
+			}
 			continue
 		}
 		// Only a fallback that wins its host is issued lazily; a user domain
