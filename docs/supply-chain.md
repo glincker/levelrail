@@ -81,7 +81,17 @@ The deploy-time scan is the baseline. Critical findings that appear later, and t
 
 ## CVE exceptions
 
-When one finding has no fix yet, add an exception instead of arming an override every deploy. An exception names one vulnerability id for one app and needs an owner, a reason and an expiry that is no later than `supply_chain.exception_max_days` (default 90) from now. While it is live, that finding does not count toward `block_on_critical` or `block_on_high`, and the gate reason on the deploy lists the exception with its owner. After the expiry the exception is ignored and the release blocks again, with the lapsed id named in the reason. Stored scan counts are never reduced. Creating and deleting an exception writes an app timeline event. Scans stored before this feature carry no finding list, so rescan a deploy before relying on an exception for it. Manage them with `GET`, `POST` and `DELETE /api/v1/apps/{name}/supply-chain/exceptions`.
+When one finding has no fix yet, add an exception instead of arming an override every deploy. An exception names one vulnerability id for one app and needs an owner, a reason and an expiry that is no later than `supply_chain.exception_max_days` (default 90) from now. While it is live, that finding does not count toward `block_on_critical` or `block_on_high`, and the gate reason on the deploy lists the exception with its owner. After the expiry the exception is ignored and the release blocks again, with the lapsed id named in the reason. Stored scan counts are never reduced. Creating and deleting an exception writes an app timeline event. Scans stored before this feature carry no finding list, so rescan a deploy before relying on an exception for it. Manage them with `GET`, `POST` and `DELETE /api/v1/apps/{name}/supply-chain/exceptions`, or from the CLI:
+
+```bash
+levelrail-cli apps scan exceptions list web
+levelrail-cli apps scan exceptions add web --cve CVE-2026-1234 --owner dana --reason "no fix upstream" --expires 30d
+levelrail-cli apps scan exceptions remove web <id> --yes
+levelrail-cli supply-chain gate show
+levelrail-cli supply-chain gate set closed --yes
+```
+
+`--expires` takes a date (`2026-12-31`), a timestamp or a duration (`30d`, `720h`) and is required. A past date is refused before anything is sent, and an expiry beyond the server cap is refused by the server with its own message. `supply-chain gate set open|closed` writes `supply_chain.gate_on_scan_failure` as a live runtime setting, and `closed` blocks `block_on_critical` and `block_on_high` apps when a scan fails.
 
 ## What is not covered
 

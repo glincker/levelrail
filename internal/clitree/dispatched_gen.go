@@ -314,6 +314,7 @@ var DispatchedVerbs = []string{
 	"event-webhooks",
 	"events",
 	"evidence",
+	"exceptions",
 	"exclude",
 	"exec",
 	"exec-access",
