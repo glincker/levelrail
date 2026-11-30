@@ -14,7 +14,7 @@ import (
 
 // hintSkipVerbs never carry the hint: they are about versions already, or are scripted by tools.
 // setup is here so first run talks to no host but the server the user typed.
-var hintSkipVerbs = map[string]bool{"help": true, "completion": true, "version": true, "update": true, "self-update": true, "setup": true, "-h": true, "--help": true}
+var hintSkipVerbs = map[string]bool{"help": true, "completion": true, "version": true, "update": true, "self-update": true, "setup": true, "prompt": true, "-h": true, "--help": true}
 
 func wantsJSONOutput(args []string) bool {
 	for i, a := range args {
