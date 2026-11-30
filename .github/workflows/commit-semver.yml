@@ -9,10 +9,16 @@ on:
 permissions:
   contents: read
 
+# A newer push supersedes a report-only run still in flight.
+concurrency:
+  group: commit-semver-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   commit-semver:
     runs-on: ubuntu-latest
     continue-on-error: true
+    timeout-minutes: 10
     if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
