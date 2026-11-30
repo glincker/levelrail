@@ -16,6 +16,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { RelativeTime } from './kit'
+import { RollbackImpactPanel } from './RollbackImpactPanel'
 import {
   usePredeploySnapshots,
   useRollbackWithData,
@@ -54,6 +55,8 @@ export function RollbackWithDataDialog({
     (p) => p.deploy_id === deployId,
   )
   const usable = usableSnapshots(forDeploy)
+  // The server rolls back to the release before this deploy, so that is what the panel compares.
+  const targetId = usable[0]?.prior_deploy_id
 
   let blockedReason: string | null = null
   if (protectedEnv) blockedReason = t('rollbackWithData.reasonProtected')
@@ -70,7 +73,7 @@ export function RollbackWithDataDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5">
             <DatabaseGlassIcon className="size-5" aria-hidden="true" />
@@ -101,6 +104,11 @@ export function RollbackWithDataDialog({
             ))}
           </ul>
         ) : null}
+        <RollbackImpactPanel
+          appName={appName}
+          targetDeployId={targetId}
+          enabled={open && usable.length > 0}
+        />
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>{t('rollbackWithData.warning')}</AlertDescription>

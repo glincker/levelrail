@@ -61,7 +61,28 @@
     "working": "ロールバック中...",
     "started": "データも含めてロールバックしています。",
     "menuLabel": "データも含めてロールバック",
-    "menuHint": "このデプロイを取り消し、デプロイ前のスナップショットをリストアします"
+    "menuHint": "このデプロイを取り消し、デプロイ前のスナップショットをリストアします",
+    "impact": {
+      "title": "変更される内容",
+      "image": "イメージ",
+      "sameImage": "イメージは変わりません。",
+      "sameConfig": "設定値の差分はありません。",
+      "noSnapshot": "このリリースには設定が記録されていないため、イメージのみ変わります。",
+      "envRestored": "復元される環境変数",
+      "envReverted": "元に戻る環境変数",
+      "envDropped": "削除される環境変数",
+      "more": "ほか {{count}} 件",
+      "none": "なし",
+      "kept": "ドメイン、ボリューム、ホストのポート、シークレットの値は現在のままです。",
+      "fields": {
+        "port": "ポート",
+        "strategy": "戦略",
+        "replicas": "レプリカ",
+        "labels": "ラベル",
+        "resources": "リソース",
+        "health": "ヘルスチェック"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "SLOバーン時の自動ロールバック",

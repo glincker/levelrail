@@ -61,7 +61,28 @@
     "working": "正在回滚...",
     "started": "正在连同数据回滚。",
     "menuLabel": "连同数据回滚",
-    "menuHint": "撤销此次部署并恢复其部署前快照"
+    "menuHint": "撤销此次部署并恢复其部署前快照",
+    "impact": {
+      "title": "将发生的变化",
+      "image": "镜像",
+      "sameImage": "镜像保持不变。",
+      "sameConfig": "没有配置值不同。",
+      "noSnapshot": "此版本未记录配置，因此只有镜像会变化。",
+      "envRestored": "将恢复的环境变量",
+      "envReverted": "将还原的环境变量",
+      "envDropped": "将移除的环境变量",
+      "more": "另有 {{count}} 个",
+      "none": "无",
+      "kept": "域名、卷、主机端口和密钥值保持现状。",
+      "fields": {
+        "port": "端口",
+        "strategy": "策略",
+        "replicas": "副本数",
+        "labels": "标签",
+        "resources": "资源",
+        "health": "健康检查"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "SLO 消耗时自动回滚",

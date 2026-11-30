@@ -61,7 +61,28 @@
     "working": "Fazendo rollback...",
     "started": "Fazendo rollback com dados.",
     "menuLabel": "Rollback com dados",
-    "menuHint": "Desfaz este deploy e restaura o snapshot pré-deploy dele"
+    "menuHint": "Desfaz este deploy e restaura o snapshot pré-deploy dele",
+    "impact": {
+      "title": "O que muda",
+      "image": "Imagem",
+      "sameImage": "A imagem continua a mesma.",
+      "sameConfig": "Nenhum valor de configuração difere.",
+      "noSnapshot": "Esta versão não registrou configuração, então só a imagem muda.",
+      "envRestored": "Env restauradas",
+      "envReverted": "Env revertidas",
+      "envDropped": "Env removidas",
+      "more": "+{{count}} a mais",
+      "none": "nenhum",
+      "kept": "Domínios, volumes, portas do host e valores secretos ficam como estão agora.",
+      "fields": {
+        "port": "Porta",
+        "strategy": "Estratégia",
+        "replicas": "Réplicas",
+        "labels": "Rótulos",
+        "resources": "Recursos",
+        "health": "Verificação de saúde"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "Rollback automático por consumo de SLO",

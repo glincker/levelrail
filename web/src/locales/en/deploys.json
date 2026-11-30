@@ -61,7 +61,28 @@
     "working": "Rolling back...",
     "started": "Rolling back with data.",
     "menuLabel": "Roll back with data",
-    "menuHint": "Undo this deploy and restore its pre-deploy snapshot"
+    "menuHint": "Undo this deploy and restore its pre-deploy snapshot",
+    "impact": {
+      "title": "What changes",
+      "image": "Image",
+      "sameImage": "The image stays the same.",
+      "sameConfig": "No config values differ.",
+      "noSnapshot": "This release recorded no config, so only the image changes.",
+      "envRestored": "Env restored",
+      "envReverted": "Env reverted",
+      "envDropped": "Env removed",
+      "more": "+{{count}} more",
+      "none": "none",
+      "kept": "Domains, volumes, ports on the host and secret values stay as they are now.",
+      "fields": {
+        "port": "Port",
+        "strategy": "Strategy",
+        "replicas": "Replicas",
+        "labels": "Labels",
+        "resources": "Resources",
+        "health": "Health check"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "Auto-rollback on SLO burn",

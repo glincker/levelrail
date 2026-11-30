@@ -61,7 +61,28 @@
     "working": "Rollback en cours...",
     "started": "Rollback avec les données en cours.",
     "menuLabel": "Rollback avec les données",
-    "menuHint": "Annuler ce deploy et restaurer son snapshot d'avant deploy"
+    "menuHint": "Annuler ce deploy et restaurer son snapshot d'avant deploy",
+    "impact": {
+      "title": "Ce qui change",
+      "image": "Image",
+      "sameImage": "L'image reste la même.",
+      "sameConfig": "Aucune valeur de configuration ne diffère.",
+      "noSnapshot": "Cette version n'a pas enregistré de configuration, seule l'image change.",
+      "envRestored": "Env restaurées",
+      "envReverted": "Env rétablies",
+      "envDropped": "Env supprimées",
+      "more": "+{{count}} de plus",
+      "none": "aucun",
+      "kept": "Les domaines, volumes, ports de l'hôte et valeurs secrètes restent tels quels.",
+      "fields": {
+        "port": "Port",
+        "strategy": "Stratégie",
+        "replicas": "Réplicas",
+        "labels": "Étiquettes",
+        "resources": "Ressources",
+        "health": "Contrôle de santé"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "Rollback automatique en cas de consommation du SLO",

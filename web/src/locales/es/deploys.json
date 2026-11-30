@@ -61,7 +61,28 @@
     "working": "Revirtiendo...",
     "started": "Revirtiendo con datos.",
     "menuLabel": "Revertir con datos",
-    "menuHint": "Deshace este despliegue y restaura su snapshot previo"
+    "menuHint": "Deshace este despliegue y restaura su snapshot previo",
+    "impact": {
+      "title": "Qué cambia",
+      "image": "Imagen",
+      "sameImage": "La imagen no cambia.",
+      "sameConfig": "Ningún valor de configuración difiere.",
+      "noSnapshot": "Esta versión no guardó configuración, así que solo cambia la imagen.",
+      "envRestored": "Env restauradas",
+      "envReverted": "Env revertidas",
+      "envDropped": "Env eliminadas",
+      "more": "+{{count}} más",
+      "none": "ninguno",
+      "kept": "Dominios, volúmenes, puertos del host y valores secretos se quedan como están ahora.",
+      "fields": {
+        "port": "Puerto",
+        "strategy": "Estrategia",
+        "replicas": "Réplicas",
+        "labels": "Etiquetas",
+        "resources": "Recursos",
+        "health": "Comprobación de salud"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "Reversión automática por consumo de SLO",

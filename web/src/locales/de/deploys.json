@@ -61,7 +61,28 @@
     "working": "Wird zurückgerollt...",
     "started": "Rollback mit Daten läuft.",
     "menuLabel": "Mit Daten zurückrollen",
-    "menuHint": "Diesen Deploy rückgängig machen und seinen Snapshot vor dem Deploy wiederherstellen"
+    "menuHint": "Diesen Deploy rückgängig machen und seinen Snapshot vor dem Deploy wiederherstellen",
+    "impact": {
+      "title": "Was sich ändert",
+      "image": "Image",
+      "sameImage": "Das Image bleibt gleich.",
+      "sameConfig": "Keine Konfigurationswerte weichen ab.",
+      "noSnapshot": "Dieser Release hat keine Konfiguration gespeichert, daher ändert sich nur das Image.",
+      "envRestored": "Env wiederhergestellt",
+      "envReverted": "Env zurückgesetzt",
+      "envDropped": "Env entfernt",
+      "more": "+{{count}} weitere",
+      "none": "keine",
+      "kept": "Domains, Volumes, Host-Ports und Secret-Werte bleiben wie jetzt.",
+      "fields": {
+        "port": "Port",
+        "strategy": "Strategie",
+        "replicas": "Replikate",
+        "labels": "Labels",
+        "resources": "Ressourcen",
+        "health": "Health-Check"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "Automatisches Rollback bei SLO-Verbrauch",

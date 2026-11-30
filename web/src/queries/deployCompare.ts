@@ -4,7 +4,7 @@
 // queries/deployAttempts.ts, the same "genuinely different resource"
 // reasoning that file's own doc comment already gives for deploys.ts.
 
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { DeployCompare } from '../types/deployCompare'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
@@ -61,4 +61,17 @@ export function useDeployCompare(
   to: string | undefined,
 ) {
   return useSuspenseQuery(deployCompareQueryOptions(appName, from, to))
+}
+
+/** useDeployCompareQuery is the non-suspending read for panels that must not block their parent. */
+export function useDeployCompareQuery(
+  appName: string,
+  from: string | undefined,
+  enabled: boolean,
+) {
+  return useQuery({
+    ...deployCompareQueryOptions(appName, from ?? '', undefined),
+    enabled: enabled && Boolean(from),
+    retry: false,
+  })
 }
