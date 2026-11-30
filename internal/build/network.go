@@ -147,9 +147,9 @@ func SetNetworkResolver(fn func(context.Context) (string, error)) {
 	networkResolver.Store(&fn)
 }
 
-// effectiveNetwork returns the stricter of a mode the caller carried (a
+// EffectiveNetwork returns the stricter of a mode the caller carried (a
 // control plane's, for a dispatched build) and this process's own setting.
-func effectiveNetwork(ctx context.Context, carried NetworkMode) (NetworkMode, error) {
+func EffectiveNetwork(ctx context.Context, carried NetworkMode) (NetworkMode, error) {
 	carried, err := ParseNetworkMode(string(carried))
 	if err != nil {
 		return "", err

@@ -49,7 +49,7 @@ function Invoke-LevelrailCliInstall {
     $repo = 'glincker/levelrail'
     $binaryName = 'levelrail-cli'
     $exeName = "$binaryName.exe"
-    $cosignIdentity = '^https://github\.com/glincker/levelrail/\.github/workflows/release\.yml@refs/(tags/v.*|heads/[^/]+)$'
+    $cosignIdentity = '^https://github\.com/glincker/levelrail/\.github/workflows/release\.yml@refs/(tags/v.*|heads/main)$'
     $cosignIssuer = 'https://token.actions.githubusercontent.com'
 
     function Get-EnvValue([string]$Name) {

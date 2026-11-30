@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Weekly dependabot sweep: rebase when behind, auto-merge green patch/minor
 # PRs, otherwise leave one marker comment, then upsert one digest issue.
+# PRs labeled needs-review (major or security-relevant minor) are never touched.
 # Env: REPO, GH_TOKEN, DRY_RUN (default true), DEPS_MAX_OPEN (default 12).
 set -euo pipefail
 
@@ -32,7 +33,13 @@ while read -r pr; do
   fi
   failing=$(jq -r '[.statusCheckRollup[]? | select(.conclusion=="FAILURE" or .conclusion=="TIMED_OUT") | (.name // .context)] | first // ""' <<<"$pr")
   pending=$(jq -r '[.statusCheckRollup[]? | select(.status=="IN_PROGRESS" or .status=="QUEUED" or .status=="PENDING")] | length' <<<"$pr")
+  if jq -e '[.labels[]?.name] | index("needs-review")' <<<"$pr" >/dev/null; then
+    digest+="- #$n held, labeled needs-review"$'\n'
+    continue
+  fi
   major=false
+  # The update-type in dependabot's commit metadata beats the title, which can be reworded.
+  if gh pr view "$n" --repo "$REPO" --json commits --jq '.commits[].messageBody' 2>/dev/null | grep -q 'update-type: version-update:semver-major'; then major=true; fi
   case "$title" in
     *"major"*) major=true ;;
   esac

@@ -143,6 +143,9 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 	if err := requireGoModule(req); err != nil {
 		return nil, err
 	}
+	if err := replaceOutsideContext(req.ContextDir); err != nil {
+		return nil, err
+	}
 	if platform == "" {
 		platform = d.defaultPlatform()
 	}
@@ -173,7 +176,8 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 	}
 	argv := buildArgv(plan, platform, pkg)
 	env := append(childEnv(), plan.env...)
-	env = append(env, "KO_CONFIG_PATH="+koConfig, "GOFLAGS=")
+	// GOWORK=off and a local toolchain keep the compile inside the context and off the network.
+	env = append(env, "KO_CONFIG_PATH="+koConfig, "GOFLAGS=", "GOWORK=off", "CGO_ENABLED=0", "GOTOOLCHAIN=local")
 	if req.NoCache {
 		env = append(env, "GOCACHE="+filepath.Join(tmp, "gocache"))
 	}

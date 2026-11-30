@@ -203,3 +203,34 @@ func TestFeedbackInstallMethodFromPath(t *testing.T) {
 		}
 	}
 }
+
+func TestRedactFeedbackSecretShapes(t *testing.T) {
+	tests := []struct{ name, in, leak string }{
+		{"colon password", "password: hunter2", "hunter2"},
+		{"colon pass quoted", `pass: "correct horse"`, "correct horse"},
+		{"authorization token scheme", "Authorization: Token abcdefghijkl", "abcdefghijkl"},
+		{"authorization basic", "authorization=Basic dXNlcjpwdw==", "dXNlcjpwdw"},
+		{"flag token", "levelrail-cli login --token sekretvalue", "sekretvalue"},
+		{"flag token equals", "login --api-key=sekretvalue", "sekretvalue"},
+		{"short -p", "login -u bob -p sekretvalue", "sekretvalue"},
+		{"pw equals", "pw=sekretvalue", "sekretvalue"},
+		{"pass equals", "pass=sekretvalue", "sekretvalue"},
+		{"no digits", "token=abcdefghijklmnop", "abcdefghijklmnop"},
+		{"ampersand and at", "password=ab&cd@ef", "ab&cd@ef"},
+		{"quoted with space", `secret="two words here"`, "two words"},
+		{"bearer symbols", "Bearer abc$def!ghi@jkl", "abc$def"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := redactFeedback(tc.in, nil)
+			if strings.Contains(got, tc.leak) {
+				t.Errorf("%q leaked %q: %s", tc.in, tc.leak, got)
+			}
+		})
+	}
+	for _, keep := range []string{"unauthorized: token rejected", "bypass=true passed", "connection refused"} {
+		if got := redactFeedback(keep, nil); got != keep {
+			t.Errorf("%q changed to %q", keep, got)
+		}
+	}
+}

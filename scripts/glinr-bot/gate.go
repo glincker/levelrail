@@ -24,7 +24,12 @@ type GatePolicy struct {
 	Required []string `yaml:"required"`
 	Advisory []string `yaml:"advisory"`
 	MaxRows  int      `yaml:"max_rows"`
+	// RequiredAppID is the app that must own a required check, so a fork job with the same name cannot stand in.
+	RequiredAppID int64 `yaml:"required_app_id"`
 }
+
+// githubActionsAppID is the app behind workflow check runs.
+const githubActionsAppID int64 = 15368
 
 // CheckRun is the slice of a check run the gate reads.
 type CheckRun struct {
@@ -32,6 +37,9 @@ type CheckRun struct {
 	Status     string
 	Conclusion string
 	URL        string
+	AppID      int64
+	// CompletedAt is RFC 3339 and empty while the run is in progress, which counts as the newest.
+	CompletedAt string
 }
 
 // Check groups.
@@ -56,16 +64,28 @@ type GateReport struct {
 	RequiredPending []string
 }
 
-// BuildGate classifies check runs. A duplicate name keeps its last entry,
-// since reruns append newer runs.
+// BuildGate classifies check runs. A duplicate name keeps the run that
+// completed last, since reruns add newer runs in no fixed order. A required
+// name only counts when the trusted app owns the run.
 func BuildGate(gp GatePolicy, runs []CheckRun) GateReport {
+	wantApp := gp.RequiredAppID
+	if wantApp == 0 {
+		wantApp = githubActionsAppID
+	}
 	latest := map[string]CheckRun{}
 	var order []string
 	for _, r := range runs {
-		if _, ok := latest[r.Name]; !ok {
-			order = append(order, r.Name)
+		key := r.Name
+		if contains(gp.Required, r.Name) && r.AppID != wantApp {
+			key = r.Name + " (untrusted source)"
 		}
-		latest[r.Name] = r
+		prev, ok := latest[key]
+		if !ok {
+			order = append(order, key)
+		}
+		if !ok || !newerRun(prev, r) {
+			latest[key] = r
+		}
 	}
 	var rep GateReport
 	seen := map[string]bool{}
@@ -95,6 +115,17 @@ func BuildGate(gp GatePolicy, runs []CheckRun) GateReport {
 	}
 	sort.SliceStable(rep.Rows, func(i, j int) bool { return groupRank(rep.Rows[i].Group) < groupRank(rep.Rows[j].Group) })
 	return rep
+}
+
+// newerRun reports whether prev completed after next; an empty time is still running and wins.
+func newerRun(prev, next CheckRun) bool {
+	if next.CompletedAt == "" {
+		return false
+	}
+	if prev.CompletedAt == "" {
+		return true
+	}
+	return prev.CompletedAt > next.CompletedAt
 }
 
 func groupRank(g string) int {
@@ -150,10 +181,10 @@ func DecideState(in StateInput) string {
 func nextSteps(rep GateReport, state string) []string {
 	var steps []string
 	for _, n := range rep.RequiredFailed {
-		steps = append(steps, "Fix the failing required check: "+n+".")
+		steps = append(steps, "Fix the failing required check: "+escapeMD(n)+".")
 	}
 	if len(rep.RequiredPending) > 0 {
-		steps = append(steps, "Wait for required checks: "+strings.Join(rep.RequiredPending, ", ")+".")
+		steps = append(steps, "Wait for required checks: "+escapeMD(strings.Join(rep.RequiredPending, ", "))+".")
 	}
 	switch state {
 	case StateBlocked:
@@ -179,9 +210,9 @@ func renderGate(rep GateReport, state string, maxRows int) string {
 				fmt.Fprintf(&b, "| | and %d more | |\n", len(rep.Rows)-i)
 				break
 			}
-			name := r.Name
-			if r.URL != "" {
-				name = "[" + r.Name + "](" + r.URL + ")"
+			name := escapeMD(r.Name)
+			if link := safeGitHubURL(r.URL); link != "" {
+				name = "[" + name + "](" + link + ")"
 			}
 			fmt.Fprintf(&b, "| %s | %s | %s |\n", r.Group, name, r.Result)
 		}
@@ -198,14 +229,40 @@ func renderGate(rep GateReport, state string, maxRows int) string {
 	return b.String()
 }
 
+// escapeMD neutralizes markdown, mentions and HTML in text a check run controls.
+func escapeMD(s string) string {
+	s = strings.Join(strings.Fields(s), " ")
+	var b strings.Builder
+	for _, r := range s {
+		if strings.ContainsRune("\\|[]()@`<>*_~!#&", r) {
+			b.WriteByte('\\')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+// safeGitHubURL returns u only when it is a plain https://github.com/ link.
+func safeGitHubURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.Host != "github.com" || u.User != nil || !strings.HasPrefix(raw, "https://github.com/") {
+		return ""
+	}
+	return strings.NewReplacer("(", "%28", ")", "%29", "|", "%7C", " ", "%20", "<", "%3C", ">", "%3E").Replace(u.String())
+}
+
 // loadChecks reads check runs for the head SHA through the API only.
 func loadChecks(ctx context.Context, c *client, repo, sha string) ([]CheckRun, error) {
 	var out struct {
 		CheckRuns []struct {
-			Name       string `json:"name"`
-			Status     string `json:"status"`
-			Conclusion string `json:"conclusion"`
-			HTMLURL    string `json:"html_url"`
+			Name        string `json:"name"`
+			Status      string `json:"status"`
+			Conclusion  string `json:"conclusion"`
+			HTMLURL     string `json:"html_url"`
+			CompletedAt string `json:"completed_at"`
+			App         struct {
+				ID int64 `json:"id"`
+			} `json:"app"`
 		} `json:"check_runs"`
 	}
 	if err := c.do(ctx, http.MethodGet, "/repos/"+repo+"/commits/"+sha+"/check-runs?per_page=100", nil, &out); err != nil {
@@ -213,17 +270,23 @@ func loadChecks(ctx context.Context, c *client, repo, sha string) ([]CheckRun, e
 	}
 	runs := make([]CheckRun, 0, len(out.CheckRuns))
 	for _, r := range out.CheckRuns {
-		runs = append(runs, CheckRun{Name: r.Name, Status: r.Status, Conclusion: r.Conclusion, URL: r.HTMLURL})
+		runs = append(runs, CheckRun{Name: r.Name, Status: r.Status, Conclusion: r.Conclusion, URL: r.HTMLURL, AppID: r.App.ID, CompletedAt: r.CompletedAt})
 	}
 	return runs, nil
 }
 
-// humanApproved reports an approval of the head commit by a non-bot user.
+// trustedAssociation limits approvals to people with a standing in the repo.
+func trustedAssociation(a string) bool {
+	return a == "OWNER" || a == "MEMBER" || a == "COLLABORATOR"
+}
+
+// humanApproved reports an approval of the head commit by a non-bot repo owner, member or collaborator.
 func humanApproved(ctx context.Context, c *client, repo, pr, sha string) bool {
 	reviews, err := pages[struct {
-		State    string `json:"state"`
-		CommitID string `json:"commit_id"`
-		User     struct {
+		State             string `json:"state"`
+		CommitID          string `json:"commit_id"`
+		AuthorAssociation string `json:"author_association"`
+		User              struct {
 			Login string `json:"login"`
 		} `json:"user"`
 	}](ctx, c, "/repos/"+repo+"/pulls/"+pr+"/reviews")
@@ -231,7 +294,7 @@ func humanApproved(ctx context.Context, c *client, repo, pr, sha string) bool {
 		return false
 	}
 	for _, r := range reviews {
-		if r.State == "APPROVED" && r.CommitID == sha && !strings.HasSuffix(r.User.Login, "[bot]") {
+		if r.State == "APPROVED" && r.CommitID == sha && !strings.HasSuffix(r.User.Login, "[bot]") && trustedAssociation(r.AuthorAssociation) {
 			return true
 		}
 	}

@@ -149,3 +149,27 @@ func TestRouter_KoRedirectOnlyForGoProvider(t *testing.T) {
 		t.Error("build env cannot reach ko, so the app must stay on the railpack path")
 	}
 }
+
+func TestRouter_LocalDriversReceiveBuildNetwork(t *testing.T) {
+	for _, mode := range []NetworkMode{NetworkBlockPrivate, NetworkNone} {
+		SetNetworkResolver(func(context.Context) (string, error) { return string(mode), nil })
+		t.Cleanup(func() { SetNetworkResolver(nil) })
+		d := &nameDriver{name: "ko"}
+		r := NewDriverRouter(d, nil, nil)
+		src := writeTree(t, map[string]string{"go.mod": "module x\n", "main.go": goMain})
+		if _, err := r.BuildRailpack(context.Background(), RailpackRequest{SourceDir: src, Tag: "app:1"}, nil); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := r.Build(context.Background(), Request{ContextDir: src, Tag: "app:2"}, nil); err != nil {
+			t.Fatal(err)
+		}
+		if len(d.buildCalls) != 2 {
+			t.Fatalf("%s: build calls = %d, want 2", mode, len(d.buildCalls))
+		}
+		for _, c := range d.buildCalls {
+			if c.Network != mode {
+				t.Errorf("%s: driver got network %q, so it cannot refuse", mode, c.Network)
+			}
+		}
+	}
+}

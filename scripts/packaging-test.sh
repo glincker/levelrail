@@ -160,6 +160,28 @@ inst "$t/prefix" >/dev/null 2>&1 || hard_fail "h3c upgrade"
 [ ! -e "$t/prefix/share/man/man1/stale.1" ] || hard_fail "stale record entry survived an upgrade"
 { [ -s "$t/prefix/share/man/man1/lrail.1" ] && [ -x "$t/prefix/bin/levelrail-cli" ]; } || hard_fail "upgrade lost current files"
 
+# 3c. The stage file name is unique and a planted predictable name is never followed.
+t="$work/h3c"
+mkdir -p "$t/prefix/bin"
+cp "$stub" "$t/src"
+echo KEEP >"$t/victim"
+ln -s "$t/victim" "$t/prefix/bin/.levelrail-cli.new.$$"
+LEVELRAIL_BINARY_FILE="$t/src" PREFIX="$t/prefix" sh "$root/install-cli.sh" >/dev/null 2>&1 || hard_fail "h3c install"
+[ "$(cat "$t/victim")" = KEEP ] || hard_fail "stage file wrote through a planted symlink"
+hard_ok "unpredictable stage name"
+
+# 3d. As root, a group or world writable install dir is refused (skipped for other users).
+if [ "$(id -u)" -eq 0 ]; then
+	t="$work/h3d"
+	mkdir -p "$t/prefix/bin"
+	chmod 0777 "$t/prefix/bin"
+	cp "$stub" "$t/src"
+	if LEVELRAIL_BINARY_FILE="$t/src" PREFIX="$t/prefix" sh "$root/install-cli.sh" >/dev/null 2>&1; then
+		hard_fail "root install into a world writable dir was allowed"
+	fi
+	hard_ok "root refuses a writable install dir"
+fi
+
 # 4. A foreign lrail symlink is never replaced, executed or deleted.
 t="$work/h4"
 mkdir -p "$t/prefix/bin"
@@ -244,7 +266,7 @@ sig_install v0.1.0 >"$t/c.out" 2>&1 || hard_fail "old release without a bundle s
 : >"$t/mirror/checksums.txt.sigstore.json"
 : >"$t/cosign.log"
 sig_install v1.6.0 >"$t/d.out" 2>&1 || hard_fail "bundle present install failed: $(cat "$t/d.out")"
-grep -q '^\^https://.*release\\.yml@refs/(tags/v\.\*|heads/\[^/\]+)\$$' "$t/cosign.log" || hard_fail "cosign identity regexp is not anchored and pinned to the release workflow: $(grep 'github.com' "$t/cosign.log" | head -1)"
+grep -q '^\^https://.*release\\.yml@refs/(tags/v\.\*|heads/main)\$$' "$t/cosign.log" || hard_fail "cosign identity regexp is not anchored and pinned to the release workflow: $(grep 'github.com' "$t/cosign.log" | head -1)"
 
 # 8. Packaging templates and release scripts.
 t="$work/h8"

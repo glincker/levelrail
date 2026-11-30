@@ -171,19 +171,24 @@ func feedbackKnownValues(lookupEnv func(string) (string, bool)) map[string]strin
 }
 
 var (
-	feedbackBearerRe = regexp.MustCompile(`(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}`)
+	feedbackBearerRe = regexp.MustCompile(`(?i)\b(bearer|basic)\s+[^\s"']{8,}`)
 	feedbackSecretRe = regexp.MustCompile(`(?i)\b([A-Za-z0-9_.-]*(token|secret|password|passwd|pwd|api[_-]?key|access[_-]?key|private[_-]?key|credential)[A-Za-z0-9_.-]*)(\s*=\s*)("[^"]*"|'[^']*'|\S+)`)
 	// The colon form needs a header or JSON shaped key so prose like "unauthorized: token rejected" survives.
 	feedbackSecretColonRe = regexp.MustCompile(`(?i)("[A-Za-z0-9_-]*(token|secret|password|key|credential)[A-Za-z0-9_-]*"|\b[A-Za-z0-9]*[_-][A-Za-z0-9_-]*(token|secret|password|key|credential)[A-Za-z0-9_-]*)(\s*:\s*)("[^"]*"|'[^']*'|\S+)`)
-	feedbackEnvRe         = regexp.MustCompile(`\b([A-Z][A-Z0-9_]{2,})=("[^"]*"|'[^']*'|\S+)`)
-	feedbackURLRe         = regexp.MustCompile(`\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s"'<>)]+`)
-	feedbackEmailRe       = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+`)
-	feedbackWinPath       = regexp.MustCompile(`\b[A-Za-z]:[\\/][^\s"'<>|]*`)
-	feedbackUnixPath      = regexp.MustCompile(`(^|[\s"'(=:])(~?/[^\s"'<>)]+)`)
-	feedbackIPv4Re        = regexp.MustCompile(`\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b`)
-	feedbackIPv6Re        = regexp.MustCompile(`\[[0-9A-Fa-f:]+\](:\d+)?`)
-	feedbackHostRe        = regexp.MustCompile(`\b(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}(:\d+)?\b`)
-	feedbackLongRe        = regexp.MustCompile(`[A-Za-z0-9_+/=-]{` + strconv.Itoa(feedbackTokenMinLen) + `,}`)
+	// Exact secret key names with a colon, plus short keys that the substring pattern above would over-match.
+	feedbackKeyColonRe = regexp.MustCompile(`(?i)\b(password|passwd|pwd|pass|pw|secret|token|api[_-]?key)(\s*:\s*)("[^"]*"|'[^']*'|\S+)`)
+	feedbackShortKeyRe = regexp.MustCompile(`(?i)\b(pw|pass)(\s*=\s*)("[^"]*"|'[^']*'|\S+)`)
+	feedbackAuthRe     = regexp.MustCompile(`(?i)\b(authorization|proxy-authorization)(\s*[:=]\s*)("[^"]*"|'[^']*'|[A-Za-z]+\s+\S+|\S+)`)
+	feedbackFlagRe     = regexp.MustCompile(`(?i)(^|\s)(-p|--?[A-Za-z-]*(?:token|secret|password|passwd|pass|pw|api-?key)[A-Za-z-]*)(\s+|=)("[^"]*"|'[^']*'|\S+)`)
+	feedbackEnvRe      = regexp.MustCompile(`\b([A-Z][A-Z0-9_]{2,})=("[^"]*"|'[^']*'|\S+)`)
+	feedbackURLRe      = regexp.MustCompile(`\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s"'<>)]+`)
+	feedbackEmailRe    = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+`)
+	feedbackWinPath    = regexp.MustCompile(`\b[A-Za-z]:[\\/][^\s"'<>|]*`)
+	feedbackUnixPath   = regexp.MustCompile(`(^|[\s"'(=:])(~?/[^\s"'<>)]+)`)
+	feedbackIPv4Re     = regexp.MustCompile(`\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b`)
+	feedbackIPv6Re     = regexp.MustCompile(`\[[0-9A-Fa-f:]+\](:\d+)?`)
+	feedbackHostRe     = regexp.MustCompile(`\b(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}(:\d+)?\b`)
+	feedbackLongRe     = regexp.MustCompile(`[A-Za-z0-9_+/=-]{` + strconv.Itoa(feedbackTokenMinLen) + `,}`)
 )
 
 // File names look like host names; these extensions keep "app.yaml" readable.
@@ -193,7 +198,11 @@ func redactFeedback(s string, known map[string]string) string {
 	for v, repl := range known {
 		s = strings.ReplaceAll(s, v, repl)
 	}
+	s = feedbackAuthRe.ReplaceAllString(s, "$1$2<redacted>")
 	s = feedbackBearerRe.ReplaceAllString(s, "$1 <redacted>")
+	s = feedbackFlagRe.ReplaceAllString(s, "$1$2$3<redacted>")
+	s = feedbackShortKeyRe.ReplaceAllString(s, "$1$2<redacted>")
+	s = feedbackKeyColonRe.ReplaceAllString(s, "$1$2<redacted>")
 	s = feedbackSecretRe.ReplaceAllString(s, "$1$3<redacted>")
 	s = feedbackSecretColonRe.ReplaceAllString(s, "$1$4<redacted>")
 	s = feedbackURLRe.ReplaceAllString(s, "<host>")

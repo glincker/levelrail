@@ -42,6 +42,7 @@ env | grep -c 'LR_SECRET' > "$D/leak.count"
 echo "$KO_CONFIG_PATH" > "$D/koconfig.seen"
 ls -A "$KO_CONFIG_PATH" | wc -l > "$D/koconfig.count"
 echo "x$GOFLAGS" > "$D/goflags.seen"
+echo "$GOWORK $CGO_ENABLED $GOTOOLCHAIN" > "$D/goenv.seen"
 prev=""; refs=""; tarball=""
 for a in "$@"; do
   case "$prev" in
@@ -379,5 +380,44 @@ func TestTargetSymlinkedOutsideContextIsRefused(t *testing.T) {
 	_, err := d.Build(context.Background(), build.Request{ContextDir: ctxDir, Tag: okTag, Target: "cmd"}, nil)
 	if !errors.Is(err, build.ErrDriverUnsupported) {
 		t.Fatalf("want ErrDriverUnsupported, got %v", err)
+	}
+}
+
+func TestChildEnvPinsGoIsolation(t *testing.T) {
+	dir := install(t)
+	t.Setenv("GOWORK", "/elsewhere/go.work")
+	t.Setenv("CGO_ENABLED", "1")
+	t.Setenv("GOTOOLCHAIN", "auto")
+	d := newDriver(t, kodriver.Config{DockerDaemon: true})
+	if _, err := d.Build(context.Background(), build.Request{ContextDir: goContext(t), Tag: okTag}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(read(t, dir, "goenv.seen")); got != "off 0 local" {
+		t.Errorf("go env reached ko as %q, want %q", got, "off 0 local")
+	}
+}
+
+func TestReplaceLeavingContextIsRefused(t *testing.T) {
+	install(t)
+	d := newDriver(t, kodriver.Config{DockerDaemon: true})
+	cases := map[string]struct {
+		mod     string
+		refused bool
+	}{
+		"outside single": {"module a\n\nreplace example.com/x => ../x\n", true},
+		"outside block":  {"module a\n\nreplace (\n\texample.com/x v1.0.0 => ../../x\n)\n", true},
+		"absolute":       {"module a\n\nreplace example.com/x => /opt/x\n", true},
+		"inside":         {"module a\n\nreplace example.com/x => ./third_party/x\n", false},
+		"module path":    {"module a\n\nreplace example.com/x => example.com/y v1.2.3\n", false},
+	}
+	for name, tc := range cases {
+		ctxDir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(ctxDir, "go.mod"), []byte(tc.mod), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		_, err := d.Build(context.Background(), build.Request{ContextDir: ctxDir, Tag: okTag}, nil)
+		if tc.refused != errors.Is(err, build.ErrDriverUnsupported) {
+			t.Errorf("%s: refused=%v err=%v", name, tc.refused, err)
+		}
 	}
 }

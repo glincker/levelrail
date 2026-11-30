@@ -111,7 +111,7 @@ else
 fi
 HTTPS_ONLY="=https"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
-COSIGN_IDENTITY_REGEXP="^https://github\\.com/${REPO}/\\.github/workflows/release\\.yml@refs/(tags/v.*|heads/[^/]+)\$"
+COSIGN_IDENTITY_REGEXP="^https://github\\.com/${REPO}/\\.github/workflows/release\\.yml@refs/(tags/v.*|heads/main)\$"
 COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
 # First release that publishes checksums.txt.sigstore.json (same cut as the release workflow's signing step).
 SIGNED_FROM="${LEVELRAIL_SIGNED_FROM:-0.2.0}"
@@ -438,6 +438,29 @@ path_is_ours() {
 	dir_within "$po_parent" "$FISH_USER_DIR"
 }
 
+# As root a dir is only used when root owns it and nobody else can write it, so a planted
+# file or symlink cannot be swapped in while root installs.
+root_dir_safe() {
+	[ "$(id -u)" -eq 0 ] || return 0
+	[ -d "$1" ] || return 0
+	rd_mode=""
+	rd_uid=""
+	read -r rd_mode _ rd_uid _ <<EOF
+$(ls -ldn "$1")
+EOF
+	case "$rd_mode" in
+	?????w* | ????????w*)
+		warn "refusing ${1}: it is writable by group or others"
+		return 1
+		;;
+	esac
+	[ "$rd_uid" = "0" ] || {
+		warn "refusing ${1}: it is not owned by root"
+		return 1
+	}
+	return 0
+}
+
 # As root the record is only believed when root owns it and nobody else can write it.
 manifest_trusted() {
 	[ -e "$MANIFEST" ] || [ -L "$MANIFEST" ] || return 1
@@ -446,6 +469,7 @@ manifest_trusted() {
 		return 1
 	fi
 	[ "$(id -u)" -eq 0 ] || return 0
+	root_dir_safe "$MANIFEST_DIR" || return 1
 	mt_mode=""
 	mt_uid=""
 	read -r mt_mode _ mt_uid _ <<EOF
@@ -643,6 +667,7 @@ write_record() {
 		warn "could not create ${MANIFEST_DIR}, so no install record was written (--uninstall will only remove ${BIN_PATH})"
 		return 1
 	fi
+	root_dir_safe "$MANIFEST_DIR" || return 1
 	[ ! -d "$MANIFEST" ] || return 1
 	wr_tmp="$(mktemp "${MANIFEST_DIR}/.installed-files.XXXXXX" 2>/dev/null)" || {
 		warn "could not write the install record in ${MANIFEST_DIR}"
@@ -690,6 +715,7 @@ main() {
 	need_writable "$INSTALL_DIR"
 	[ "$COMPLETIONS" -eq 0 ] && [ "$MAN" -eq 0 ] || need_writable "$SHARE_DIR"
 	mkdir -p "$INSTALL_DIR" || fatal "could not create ${INSTALL_DIR}"
+	root_dir_safe "$INSTALL_DIR" || fatal "run as root only into a root-owned directory that group and others cannot write"
 	[ ! -d "$BIN_PATH" ] || fatal "${BIN_PATH} is a directory"
 	# Keep a private copy of the old record: it is consulted only after the new one is in place.
 	if manifest_trusted && cp "$MANIFEST" "$OLD_MANIFEST" 2>/dev/null; then
@@ -697,8 +723,7 @@ main() {
 	fi
 
 	# Same filesystem as the target, so the final mv is an atomic rename and the old binary stays until then.
-	stage="${INSTALL_DIR}/.levelrail-cli.new.$$"
-	rm -f -- "$stage"
+	stage="$(mktemp "${INSTALL_DIR}/.levelrail-cli.new.XXXXXX" 2>/dev/null)" || fatal "could not stage ${BIN_PATH}; the previous install, if any, is untouched"
 	if ! { cp "$tmp_bin" "$stage" && chmod 0755 "$stage" && mv -f "$stage" "$BIN_PATH"; }; then
 		fatal "could not install ${BIN_PATH}; the previous install, if any, is untouched"
 	fi
