@@ -56,10 +56,10 @@ func (c *Controller) statusFor(ctx context.Context, n store.Node) (Status, error
 		return Status{}, err
 	}
 	out := Status{NodeID: n.ID, Mode: mode, GraceSeconds: int(grace.Seconds()), Consequences: []store.NodeFailureAction{}, Policy: pol, State: st}
-	silent, seen := silentFor(n, c.now())
-	if seen {
-		out.SilentSeconds = int(silent.Seconds())
+	if n.LastSeenAt != nil {
+		out.SilentSeconds = int(c.now().Sub(*n.LastSeenAt).Seconds())
 	}
+	silent := silentFor(n, c.now(), c.started)
 	local := c.exec.IsLocal(n.ID) || n.Status == store.NodeStatusPending
 	down := !local && c.unreachable(n, grace)
 	switch {
