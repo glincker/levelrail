@@ -142,6 +142,9 @@ func (rt *Router) handleApplyTemplateUpgrade(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, "invalid JSON body: "+err.Error())
 		return
 	}
+	if !rt.directDeployGate(w, r, appID) {
+		return
+	}
 	st, e := rt.loadTemplateUpgrade(r, appID)
 	if e != nil {
 		rt.writeTemplateUpgradeErr(w, appID, e)

@@ -112,6 +112,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		if rt.refuseIfEmergencyLocked(w, r) {
 			return
 		}
+		// A new image is a redeploy, so it takes the same approval and freeze gate as /deploys.
+		if !rt.directDeployGate(w, r, name) {
+			return
+		}
 		gate := desired
 		gate.ProjectID, gate.EnvironmentID = existing.ProjectID, existing.EnvironmentID
 		if !rt.policyAdmit(w, r, gate) {

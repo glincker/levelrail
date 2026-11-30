@@ -346,6 +346,10 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: trigger build: load app failed", err, slog.String("name", name))
 		return
 	}
+	// Freeze is checked further down with the body's override; this is the approval gate.
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintDeployThroughApproval) {
+		return
+	}
 
 	var req triggerBuildRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

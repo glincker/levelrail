@@ -65,6 +65,9 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "name is required")
 		return
 	}
+	if !rt.directDeployGate(w, r, name) {
+		return
+	}
 
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes))
 	if err != nil {

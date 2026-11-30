@@ -294,6 +294,9 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "invalid JSON body: "+err.Error())
 		return
 	}
+	if !rt.directDeployGate(w, r, appID) {
+		return
+	}
 	mu := composeGitLock(appID)
 	mu.Lock()
 	defer mu.Unlock()
