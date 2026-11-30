@@ -156,6 +156,14 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	desired.RegistryCredentialID = credentialID
+	gate := desired
+	gate.ProjectID, gate.EnvironmentID = req.ProjectID, defaultEnvID
+	if req.EnvironmentID != "" {
+		gate.EnvironmentID = req.EnvironmentID
+	}
+	if !spec.IsPendingImage(desired.Image) && !rt.policyAdmit(w, r, gate) {
+		return
+	}
 	// Before admission: a registry round trip must not hold the port lock.
 	resolution, createTrace := rt.resolveCreateImage(r.Context(), &desired)
 

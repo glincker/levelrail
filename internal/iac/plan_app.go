@@ -124,6 +124,7 @@ func (p *planner) planApp(r *Resource) {
 			}
 			return x.syncJobs(ctx, r.Name, jobOps)
 		}
+		p.checkAppPolicy(it, f, nil)
 		return
 	}
 	liveMap := toMap(appFromWire(live.wire, idNames{p.st}))
@@ -179,6 +180,7 @@ func (p *planner) planApp(r *Resource) {
 		}
 		return x.syncJobs(ctx, r.Name, jobOps)
 	}
+	p.checkAppPolicy(it, f, live)
 }
 
 // livePlacement keeps only the members the document declares, and spells a

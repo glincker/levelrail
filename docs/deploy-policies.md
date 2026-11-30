@@ -32,6 +32,8 @@ A ceiling treats a missing limit as exceeding it, so an app with no memory limit
 
 - Preflight reports every violation as a check with its `code` and a `fix`: enforce is a fail, warn is a warning.
 - A deploy that breaks an enforced rule is refused with HTTP 422, code `policy_violation` and a `violations` list, each with a stable `code`, a `message` and a `next_action`.
+- Creating an app, or changing its image with a plain `PUT /api/v1/apps/{name}`, runs the same gate. This covers `apply`, which writes apps that way. An override is never accepted there, so a file cannot weaken a guardrail; use the deploy endpoint with `override_policy` instead.
+- `diff` and `apply --dry-run` show the findings on each app that would be created or get a new image: warn mode adds a warning line, enforce mode makes the item an error so the apply does not start.
 - Rollbacks skip policy so restoring a known state is never blocked.
 
 ## Override

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/policy"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -128,6 +129,33 @@ func (rt *Router) policyGate(w http.ResponseWriter, r *http.Request, svc store.D
 	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: appEventPolicyOverride, Title: "Deploy policy overridden", Detail: reason, Keys: codes})
 	return "PolicyOverride: " + reason, true
+}
+
+// policyAdmit refuses a write that redeploys an image the effective policy
+// blocks. It never accepts an override, so a file or a plain PUT cannot
+// weaken a guardrail; only the audited deploy endpoint can. ok false means
+// a response was written.
+func (rt *Router) policyAdmit(w http.ResponseWriter, r *http.Request, svc store.DesiredService) bool {
+	_, ok := rt.policyGate(w, r, svc, policyOverride{})
+	return ok
+}
+
+// iacAppPolicy lets the IaC plan report the same findings a deploy would
+// hit, so a violation shows in the diff instead of as a 422 at apply.
+func (rt *Router) iacAppPolicy(r *http.Request) iac.AppPolicyFunc {
+	return func(in iac.AppPolicyInput) ([]iac.PolicyFinding, error) {
+		set, err := rt.effectivePolicy(r.Context(), in.ProjectID, in.EnvironmentID)
+		if err != nil || len(set) == 0 {
+			return nil, err
+		}
+		subj := policy.Subject{Image: in.Image, MemoryBytes: in.MemoryBytes, NanoCPUs: in.NanoCPUs,
+			HasReadiness: in.HasReadiness, Labels: in.Labels, Replicas: in.Replicas}
+		var out []iac.PolicyFinding
+		for _, v := range policy.Evaluate(set, subj) {
+			out = append(out, iac.PolicyFinding{Code: v.Code, Message: v.Message, NextAction: v.NextAction, Blocking: v.Blocks()})
+		}
+		return out, nil
+	}
 }
 
 type deployPolicyResource struct {

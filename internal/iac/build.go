@@ -47,6 +47,8 @@ type Options struct {
 	// ConfirmDestroy is set server side when the caller typed the stack name;
 	// a prune never removes a compose App without it.
 	ConfirmDestroy bool
+	// AppPolicy, when set, judges each App create or image change against deploy policies.
+	AppPolicy AppPolicyFunc
 }
 
 // maxEnvironmentNameLen mirrors the API limit on environment names.

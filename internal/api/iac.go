@@ -74,6 +74,7 @@ func (rt *Router) handleIaCSchema(w http.ResponseWriter, _ *http.Request) {
 // writes up front instead of failing partway through the apply.
 func (rt *Router) belowRootOpts(r *http.Request, opts iac.Options) iac.Options {
 	opts.BelowRoot = !rt.callerHasAbility(r, AbilityRoot)
+	opts.AppPolicy = rt.iacAppPolicy(r)
 	return opts
 }
 
