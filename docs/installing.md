@@ -509,7 +509,7 @@ curl -fsSL https://github.com/glincker/levelrail/releases/latest/download/instal
 </Tab>
 <Tab title="Homebrew">
 ```bash
-brew install glincker/tap/levelrail-cli
+brew install levelrail
 ```
 
 Installs the CLI and shell completions on macOS or Linux.
@@ -566,7 +566,7 @@ See the [CLI reference](/cli-reference) for every command.
 
 | Method | Command |
 | --- | --- |
-| Homebrew (macOS and Linux) | `brew install glincker/tap/levelrail-cli` |
+| Homebrew (macOS and Linux) | `brew install levelrail` ([formula page](https://formulae.brew.sh/formula/levelrail)) |
 | Scoop and winget (Windows) | See [Install on Windows and Linux](#install-on-windows-and-linux). Use the PowerShell installer above until then. |
 | npm, yarn or pnpm | `npx levelrail-cli <command>` or `npm install --global levelrail-cli` ([details](#use-the-cli-from-npm)) |
 | Go | `go install github.com/glincker/levelrail/cmd/levelrail-cli@latest` |
@@ -633,7 +633,7 @@ Every channel below is published by the release workflow, so it follows each rel
 | npm (CLI) | `npm install --global levelrail-cli` | Every release, published with provenance |
 | npm (MCP server) | `npx levelrail-mcp` | Releases that change the MCP server |
 | MCP Registry | `io.github.glincker/levelrail` | Stable releases of the MCP server |
-| Homebrew | `brew install glincker/tap/levelrail-cli` (also `levelrail-agent`) | The `glincker/homebrew-tap` formulas, updated on each release |
+| Homebrew | `brew install levelrail` (the CLI, from homebrew-core) and `brew install glincker/tap/levelrail-agent` (the macOS agent) | homebrew-core for the CLI, the `glincker/homebrew-tap` formula for the agent |
 | Scoop (Windows) | `scoop bucket add glincker https://github.com/glincker/scoop-bucket` then `scoop install levelrail-cli` | The `glincker/scoop-bucket` manifest, updated on each stable release |
 | AUR and Nix files | `gh release download <tag> --repo glincker/levelrail --pattern 'levelrail-cli*'` | A `PKGBUILD` and a `flake.nix` attached to each release, to copy into your own package |
 | Terraform and OpenTofu provider | `source = "registry.terraform.io/glincker/levelrail"` | The `glincker/terraform-provider-levelrail` mirror, tagged when the provider changes |

@@ -107,7 +107,10 @@ func (e *Engine) buildCache(ctx context.Context, p Policy, dry, pressure bool, n
 	}
 	var total int64
 	for _, r := range recs {
-		total += r.SizeBytes
+		// Other engines have their own storage, so their bytes never count against the BuildKit budget.
+		if r.Engine == "" {
+			total += r.SizeBytes
+		}
 	}
 	age := time.Duration(p.BuildCacheMaxAgeHours) * time.Hour
 	reason := "idle past the age limit"

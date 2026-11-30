@@ -478,7 +478,7 @@ func (rt *Router) denyStackExchange(w http.ResponseWriter, r *http.Request, stac
 // token for a short-lived token bound to one stack with only the verbs the one matching trust allows.
 // Every miss is the same 403 so a caller cannot probe which stacks or trusts exist.
 func (rt *Router) handleStackOIDCExchange(w http.ResponseWriter, r *http.Request) {
-	if !rt.allowTokenRedeem(w, r, "ci-stack-oidc-exchange") {
+	if !rt.allowTokenRedeem(w, r, "ci-stack-oidc-exchange") || rt.refuseIfEmergencyLocked(w, r) {
 		return
 	}
 	var req stackExchangeRequest

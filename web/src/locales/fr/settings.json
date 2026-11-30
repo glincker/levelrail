@@ -932,5 +932,8 @@
       "confirmAction": "Confirmer la même instance",
       "confirmed": "Identité de l'instance rétablie. Les tokens de la CLI fonctionnent de nouveau."
     }
+  },
+  "secretBackend": {
+    "warningsTitle": "Avertissements de connexion"
   }
 }

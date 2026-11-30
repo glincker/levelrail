@@ -276,14 +276,14 @@ func main() {
 	if b, err := os.ReadFile(cfg.Out); err == nil {
 		_ = json.Unmarshal(b, &prev)
 	}
-	addTemplateRefs(cfg.Only, os.Getenv("PLATFORM_SCAN_TEMPLATES"), catalog.Templates)
-	refs := wantedRefs(catalog.Templates)
+	addTemplateRefs(cfg.Only, os.Getenv("PLATFORM_SCAN_TEMPLATES"), catalog.Templates())
+	refs := wantedRefs(catalog.Templates())
 	now := time.Now()
 	images, limited := scan(context.Background(), cfg, prev.Images, refs, registryFetcher(&http.Client{Timeout: cfg.Timeout}), now)
 	file := catalog.PlatformsFile{
 		ScannedAt: now.UTC().Format(time.RFC3339),
 		Images:    images,
-		Templates: templatePlatforms(catalog.Templates, images),
+		Templates: templatePlatforms(catalog.Templates(), images),
 	}
 	b, _ := json.MarshalIndent(file, "", "  ")
 	if err := os.WriteFile(cfg.Out, append(b, '\n'), 0o600); err != nil {

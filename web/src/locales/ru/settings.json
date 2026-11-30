@@ -4265,6 +4265,9 @@
     "removeTitle": "Удалить {{name}}?",
     "removeConsequence": "Приложения, ссылающиеся на этого провайдера, не смогут запуститься, пока его не добавят снова."
   },
+  "secretBackend": {
+    "warningsTitle": "Предупреждения о подключении"
+  },
   "iacStudio": {
     "tabFiles": "Файлы",
     "tabStudio": "Студия",

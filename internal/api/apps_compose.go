@@ -65,6 +65,10 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "name is required")
 		return
 	}
+	// The protected-environment check runs in deployComposeBody, which holds the deploy for approval.
+	if _, ok := rt.freezeGate(w, r, name, freezeOverride{}); !ok {
+		return
+	}
 
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes))
 	if err != nil {
@@ -202,8 +206,13 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		writeError(w, http.StatusBadRequest, err.Error())
 		return composeDeployResponse{}, false
 	}
-	if hasBindMount(services) && !rt.callerHasAbility(r, AbilityRoot) {
+	bindMounts := hasBindMount(services)
+	if bindMounts && !opts.allowBindMounts && !rt.callerHasAbility(r, AbilityRoot) {
 		writeError(w, http.StatusForbidden, "this compose file bind-mounts a host directory, which requires the root ability")
+		return composeDeployResponse{}, false
+	}
+	// Every caller saves desired state below, so the protected gate lives here, before any write.
+	if !rt.composeProtectedGate(w, r, name, body, opts, bindMounts) {
 		return composeDeployResponse{}, false
 	}
 	parseSpan.Done(r.Context(), fmt.Sprintf("valid: %d service(s), %d skipped by profile, %d health warning(s)", len(services), len(skipped), len(healthWarnings)))
@@ -321,6 +330,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if stored := redactedComposeBody(rt.logger, body); stored != nil {
 		revision = rt.recordComposeRevision(r, name, stored, opts)
 	}
+	rt.autoProtectNewVolumes(r.Context(), previousServices, services)
 	rt.nudgeReconciler()
 	contractDone()
 	if seeds := envContractSeedRules(name, file, envContractSeedSource(opts.templateID)); len(seeds) > 0 {

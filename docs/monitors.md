@@ -1,6 +1,6 @@
 ---
 title: "Monitors"
-description: Experimental http, tcp, heartbeat, tls, dns and ping uptime monitors with a bounded result history and hourly rollups, off until the monitors.enabled runtime setting is on.
+description: "Experimental http, tcp, heartbeat, tls, dns and ping uptime monitors with hourly rollups. Off until the monitors.enabled setting is on."
 "og:url": "https://docs.levelrail.com/monitors"
 ---
 

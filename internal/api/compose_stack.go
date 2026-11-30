@@ -59,6 +59,10 @@ type composeDeployOpts struct {
 	addedCaps *[]string
 	// node is the request-level node every service lacking x-levelrail-node is pinned to.
 	node *nodeTarget
+	// approved marks the replay of an approved hold; allowBindMounts carries the
+	// requester's root check from hold time, since a replay has no caller.
+	approved        bool
+	allowBindMounts bool
 }
 
 type composeServiceStatus struct {
@@ -292,6 +296,9 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 	var req composeRedeployRequest
 	if err := decodeJSONBody(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body: "+err.Error())
+		return
+	}
+	if !rt.deployGateWithHint(w, r, appID, hintComposeRedeployProtected) {
 		return
 	}
 	mu := composeGitLock(appID)

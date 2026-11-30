@@ -19,6 +19,8 @@ func TestK8sListNodesAndNamespaces(t *testing.T) {
 		switch r.URL.Path {
 		case "/apis/authorization.k8s.io/v1/selfsubjectrulesreviews":
 			_, _ = w.Write([]byte(`{"status":{"resourceRules":[{"verbs":["get"],"apiGroups":[""],"resources":["pods"]}]}}`))
+		case "/version":
+			_, _ = w.Write([]byte(`{"gitVersion":"v1.30.0+k3s1"}`))
 		case "/api/v1/nodes":
 			_, _ = w.Write([]byte(`{"items":[{"metadata":{"name":"n1","labels":{"node-role.kubernetes.io/control-plane":""}},"status":{"conditions":[{"type":"Ready","status":"True"}],"nodeInfo":{"kubeletVersion":"v1.30.0"}}}]}`))
 		case "/api/v1/namespaces":
@@ -53,6 +55,10 @@ func TestK8sListNodesAndNamespaces(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"name":"n1"`) || !strings.Contains(rec.Body.String(), `"ready":true`) || !strings.Contains(rec.Body.String(), "control-plane") {
 		t.Fatalf("nodes = %d %s", rec.Code, rec.Body.String())
 	}
+	rec = do("GET", k8sClustersPath+"/dev/health", "")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"server_version":"v1.30.0+k3s1"`) || !strings.Contains(rec.Body.String(), `"node_count":1`) || !strings.Contains(rec.Body.String(), `"ready_ratio":1`) || !strings.Contains(rec.Body.String(), `"healthy":true`) {
+		t.Fatalf("health = %d %s", rec.Code, rec.Body.String())
+	}
 	rec = do("GET", k8sClustersPath+"/dev/namespaces", "")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"name":"default"`) || !strings.Contains(rec.Body.String(), `"phase":"Active"`) {
 		t.Fatalf("namespaces = %d %s", rec.Code, rec.Body.String())
@@ -65,7 +71,8 @@ func TestK8sListNodesAndNamespaces(t *testing.T) {
 func TestWriteK8sCallErrorNamesMissingPermission(t *testing.T) {
 	rec := httptest.NewRecorder()
 	writeK8sCallError(rec, &k8sconn.StatusError{Code: http.StatusForbidden}, "list nodes")
-	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), "list nodes") || !strings.Contains(rec.Body.String(), "cluster-scope") {
+	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), "list nodes") || !strings.Contains(rec.Body.String(), "cluster-scope") ||
+		!strings.Contains(rec.Body.String(), "does not grant it, add the read-only ClusterRole from clusters rbac --cluster-read") {
 		t.Fatalf("got %d %s", rec.Code, rec.Body.String())
 	}
 }

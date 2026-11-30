@@ -2,6 +2,7 @@ package k8sconn
 
 import (
 	"bytes"
+	"encoding/base64"
 	"fmt"
 	"regexp"
 	"sort"
@@ -48,6 +49,14 @@ type AppSpec struct {
 	// TLSIssuer, when set, adds a cert-manager cluster-issuer annotation.
 	TLSIssuer string
 	Resources Resources
+	// EnvAsSecret writes Env into an owned Secret read through envFrom instead of plain values.
+	EnvAsSecret bool
+	// EnvRevision is stamped on the pod template so a changed Secret restarts the pods.
+	EnvRevision string
+	// ReadinessPath, when set, adds an HTTP readiness probe on the container port.
+	ReadinessPath string
+	// ReadinessPeriod is the probe period in seconds, read from a runtime setting.
+	ReadinessPeriod int
 	// RunAsUser is set only when the caller knows the image runs non-root.
 	RunAsUser *int64
 	// PullSecretName, when set, is the Secret the pods use to pull a private image.
@@ -67,7 +76,12 @@ type Rendered struct {
 	Ingress    map[string]any // nil when no host
 	// Secret is the pull secret, nil when none. It carries a credential, so YAML never prints it.
 	Secret map[string]any
+	// EnvSecret holds the deploy env when EnvAsSecret is on. YAML never prints it.
+	EnvSecret map[string]any
 }
+
+// EnvSecretName is the in-cluster Secret name for an app's env. One per app keeps removal exact.
+func EnvSecretName(app string) string { return app + "-env" }
 
 // Labels returns the ownership labels for an app. A non-empty instance adds the install id.
 func Labels(app, instance string) map[string]string {
@@ -99,6 +113,8 @@ func (s AppSpec) validate() error {
 		return fmt.Errorf("render: port %d out of range", s.Port)
 	case s.Replicas < 0:
 		return fmt.Errorf("render: negative replicas")
+	case s.ReadinessPath != "" && (!strings.HasPrefix(s.ReadinessPath, "/") || s.ReadinessPeriod < 1):
+		return fmt.Errorf("render: readiness path needs a leading slash and a period")
 	case s.Resources.CPURequest == "" || s.Resources.MemoryRequest == "" ||
 		s.Resources.CPULimit == "" || s.Resources.MemoryLimit == "":
 		return fmt.Errorf("render: resource requests and limits are required")
@@ -144,7 +160,27 @@ func Render(s AppSpec) (Rendered, error) {
 			"limits":   map[string]any{"cpu": s.Resources.CPULimit, "memory": s.Resources.MemoryLimit},
 		},
 	}
-	if len(s.Env) > 0 {
+	if s.ReadinessPath != "" {
+		container["readinessProbe"] = map[string]any{
+			"httpGet":       map[string]any{"path": s.ReadinessPath, "port": "http"},
+			"periodSeconds": s.ReadinessPeriod,
+		}
+	}
+	var envSecret map[string]any
+	if len(s.Env) > 0 && s.EnvAsSecret {
+		data := make(map[string]any, len(s.Env))
+		for k, v := range s.Env {
+			data[k] = base64.StdEncoding.EncodeToString([]byte(v))
+		}
+		envSecret = map[string]any{
+			"apiVersion": "v1", "kind": "Secret", "type": "Opaque",
+			"metadata": map[string]any{
+				"name": EnvSecretName(s.Name), "namespace": s.Namespace, "labels": toAny(labels),
+			},
+			"data": data,
+		}
+		container["envFrom"] = []any{map[string]any{"secretRef": map[string]any{"name": EnvSecretName(s.Name)}}}
+	} else if len(s.Env) > 0 {
 		keys := make([]string, 0, len(s.Env))
 		for k := range s.Env {
 			keys = append(keys, k)
@@ -165,7 +201,12 @@ func Render(s AppSpec) (Rendered, error) {
 	if s.PullSecretName != "" {
 		podSpec["imagePullSecrets"] = []any{map[string]any{"name": s.PullSecretName}}
 	}
+	podMeta := map[string]any{"labels": toAny(labels)}
+	if envSecret != nil && s.EnvRevision != "" {
+		podMeta["annotations"] = map[string]any{"levelrail.dev/env-revision": s.EnvRevision}
+	}
 	r := Rendered{
+		EnvSecret: envSecret,
 		Deployment: map[string]any{
 			"apiVersion": "apps/v1",
 			"kind":       "Deployment",
@@ -174,7 +215,7 @@ func Render(s AppSpec) (Rendered, error) {
 				"replicas": s.Replicas,
 				"selector": map[string]any{"matchLabels": selector(s.Name, s.InstanceID)},
 				"template": map[string]any{
-					"metadata": map[string]any{"labels": toAny(labels)},
+					"metadata": podMeta,
 					"spec":     podSpec,
 				},
 			},

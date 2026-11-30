@@ -403,6 +403,7 @@
       "close": "Fechar",
       "rowCount": "{{count}} linhas",
       "resultCapped": "Resultado limitado pelo limite de linhas ou de tamanho do servidor.",
+      "warningsTitle": "Avisos",
       "cellCapped": "Este valor foi cortado no limite de tamanho de célula do servidor.",
       "sortAscending": "Ordenar em ordem crescente",
       "sortDescending": "Ordenar em ordem decrescente",

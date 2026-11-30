@@ -144,8 +144,8 @@ var (
 // so facts are derived once.
 func MarketplaceByID(id string) (Marketplace, bool) {
 	marketplaceOnce.Do(func() {
-		marketplaceCache = make(map[string]Marketplace, len(Templates))
-		for _, t := range Templates {
+		marketplaceCache = make(map[string]Marketplace, len(Templates()))
+		for _, t := range Templates() {
 			marketplaceCache[t.ID] = MarketplaceFor(t)
 		}
 	})

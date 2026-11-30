@@ -19,6 +19,8 @@ const (
 
 	// undoNeedsLabel rides in the undo snapshot's labels so a restore knows what was lost.
 	undoNeedsLabel = "restore-needs-attention"
+	// undoRemoveDNSLabel records that the delete opted in to DNS cleanup when the undo window ends.
+	undoRemoveDNSLabel = "remove-dns-on-expiry"
 
 	kindRestoreNeeds = "restore_needs_attention"
 )

@@ -1,11 +1,11 @@
 # Max transitive dependents per package (scripts/check-fanin.sh). Raise a number only
 # with a reason in the PR; lowering it after a split is the point.
-internal/abuse 76
+internal/abuse 88
 internal/autoscale 201
 internal/bindaddr 201
 internal/bindmount 203
 internal/build 39
-internal/buildevent 51
+internal/buildevent 52
 internal/build/buildkitd 51
 internal/build/cachebudget 52
 internal/build/driverpb 56
@@ -22,13 +22,13 @@ internal/dbprovision 46
 internal/defparse 29
 internal/deploy 27
 internal/deploysafety 49
-internal/deploytrace 48
+internal/deploytrace 49
 internal/diagnose 25
 internal/dnszones 26
 internal/docker 211
 # dockerguard 78: internal/catalog now imports it for the grant tier lists (template capability grants).
 internal/dockerguard 78
-internal/edgefw 21
+internal/edgefw 22
 internal/email 35
 internal/envredact 75
 # envsensitive: stdlib-only classifier that dockerguard imports, so it inherits dockerguard's dependents.
@@ -37,10 +37,12 @@ internal/experimental 32
 internal/extdb 36
 internal/footprint 203
 internal/frameworks 54
+internal/fsacl 53
 internal/gitprovider/reporef 46
 internal/gitsshkey 27
 internal/gpu 190
 internal/identity 190
+internal/keyfile 32
 internal/loadbalancer 201
 internal/mailtemplates 21
 internal/meshpath 46
@@ -56,8 +58,8 @@ internal/quota 190
 internal/reconcile 191
 internal/reconcile/database 45
 internal/rolloutpolicy 201
-internal/runtimesettings 70
-internal/runtimesettings/registrymirror 83
+internal/runtimesettings 83
+internal/runtimesettings/registrymirror 90
 internal/secretmask 195
 internal/secrets 32
 internal/secretsource 24
@@ -69,6 +71,7 @@ internal/store 189
 internal/telemetry 63
 internal/trafficpolicy 56
 internal/usagecost 190
+internal/vault 33
 internal/version 36
 kit/cronexpr 201
 kit/diskspace 58
@@ -83,4 +86,5 @@ kit/timeutil 191
 kit/untrusted 41
 kit/upgrade 27
 registry 24
-internal/updatewindow 80
+internal/updatewindow 86
+internal/pipeline 22

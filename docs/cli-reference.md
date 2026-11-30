@@ -73,7 +73,7 @@ On failure, `--json` also prints an error object to stdout (the message still go
 {"error": "server returned 404: app not found", "code": "not_found", "exit_code": 4, "http_status": 404, "hint": "check the resource name with the matching list command"}
 ```
 
-`error` is the original field. `code` is one of `validation`, `network`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `invalid_request`, `server_error`, `api_error`. `http_status`, `retry_after` (rate limits) and `hint` appear when they apply.
+`error` is the original field. `code` is one of `validation`, `network`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `invalid_request`, `server_error`, `api_error`. `http_status`, `retry_after` (rate limits) and `hint` appear when they apply. `why` (the cause) and `next` (a list of commands to run) carry the same lines as the `why:` and `next:` lines on stderr, for example `{"error": "Get \"http://localhost:8080/api/v1/apps\": dial tcp 127.0.0.1:8080: connect: connection refused", "code": "network", "why": "connection refused, nothing is listening at that address", "next": ["levelrail-cli doctor"]}`.
 
 Exit codes are stable and shared by every command:
 
@@ -95,7 +95,45 @@ Codes 3 and 4 are broad on purpose so existing scripts keep working; the JSON er
 
 The CLI reads `LEVELRAIL_TOKEN`, `LEVELRAIL_API_URL` and `LEVELRAIL_PROFILE` as env-only auth. Precedence: flag, then these, then `APP_API_TOKEN` / `APP_API_URL` / `APP_PROFILE`, then the saved profile.
 
-With `CI=true`, `LEVELRAIL_CI=1`, or stdin or stdout not a terminal, the CLI never prompts (a command that needs input exits non-zero and names the flag or env var to set), prints no color and shows no animation. `NO_COLOR` is honored everywhere. `auth whoami` prints a `source:` line (flag, env name or profile), never the token.
+With `--non-interactive` (alias `--no-input`), `LEVELRAIL_NON_INTERACTIVE=1`, `CI=true`, `LEVELRAIL_CI=1`, or stdin or stdout not a terminal, the CLI never prompts (a command that needs input exits non-zero and names the flag or env var to set), prints no color, shows no animation, opens no pager and skips the update hint. `NO_COLOR` is honored everywhere. `auth whoami` prints a `source:` line (flag, env name or profile), never the token.
+
+These variables control prompts, color, paging, progress output and update checks. A boolean is on for `1`, `true` or `yes`.
+
+| Environment variable | Controls | Effect |
+| --- | --- | --- |
+| `LEVELRAIL_NON_INTERACTIVE` | prompts | on: never prompt, same as `--non-interactive` |
+| `LEVELRAIL_CI` | prompts, color, pager, update hint | on: CI mode |
+| `CI` | prompts, color, pager, update hint | on: CI mode, set by most CI providers |
+| `NO_COLOR` | color | any non-empty value turns color off, same as `--no-color` |
+| `CLICOLOR` | color | `0` turns color off |
+| `FORCE_COLOR` | color | non-empty and not `0` or `false` forces color without a terminal; `1`, `2`, `3` pick 16, 256 or true color. `NO_COLOR` and `--no-color` still win |
+| `CLICOLOR_FORCE` | color | non-empty and not `0` forces color without a terminal |
+| `TERM` | color | `dumb` turns color off; a value containing `256color` picks 256 colors |
+| `COLORTERM` | color | `truecolor` or `24bit` picks true color |
+| `PAGER` | pager | the pager command, `off` disables it; `--no-pager` does the same per run |
+| `APP_CLI_PROGRESS_INTERVAL` | progress | quiet period (a Go duration, default `15s`) before a plain progress line during a long wait; there is no spinner |
+| `LEVELRAIL_NO_UPDATE_CHECK` | update check | on: no update hint and no version skew warning |
+| `LEVELRAIL_CLI_UPDATE_NOTICES` | update check | `off`, `0`, `false` or `no` silences update notices |
+| `LEVELRAIL_UPDATE_CHECK_DAYS` | update check | days between checks, `0` disables |
+| `LEVELRAIL_CLI_UPDATE_NOTICE_HOURS` | update check | hours a shown notice stays quiet, default `24` |
+
+## Feedback
+
+```bash
+levelrail-cli feedback bug --title "deploy hangs at pulling"   # prefilled bug report in the browser
+levelrail-cli feedback idea                                    # feature request
+levelrail-cli feedback question --print                        # Q&A discussion link, printed only
+levelrail-cli apps deploy web 2>&1 | levelrail-cli feedback bug --include-last-error
+```
+
+`feedback` builds a GitHub link from the repository's own issue forms (bug report, feature request) or a Q&A discussion, and opens it in your browser. The CLI makes no network call, sends no telemetry and writes no file: nothing leaves your machine until you submit the form, so read the prefilled text first. The body carries the CLI version, OS and architecture, the install method when the binary's location shows it, and the server version this CLI last saw. It never carries tokens, server URLs, host names, profile names, env var values or paths.
+
+`--include-last-error` adds error text piped on stdin. Tokens, keys and secret values, URLs, host names and IP addresses, emails, the home directory and absolute paths, and env var values are replaced before it goes into the body, and shell prompt lines are dropped. Without a pipe the flag says so and the command continues. With `--print`, `--json`, `--non-interactive`, CI mode or no terminal, the link is printed instead of opened.
+
+| Environment variable | Meaning | Default |
+| --- | --- | --- |
+| `LEVELRAIL_FEEDBACK_URL_MAX` | longest link in characters; a longer body is truncated and says so | `2000` |
+| `LEVELRAIL_FEEDBACK_ERROR_MAX_BYTES` | most bytes read from the piped error | `4096` |
 
 ## Scripting: `--debug`
 
@@ -230,7 +268,7 @@ levelrail-cli apps delete <name> [flags]
 - `apps listening-ports <app>` shows whether the running container listens on the configured port. It reads the container socket table, so it needs exec enabled for the app; otherwise the note column says why and the verdict is `unknown`.
 - `apps next-advisor <app>` checks the saved config of a Next.js app (shared cache, skew protection, build memory, web vitals) and prints one row per finding with its fix. It needs no build; for other apps it says Next.js was not detected. `--json` prints the raw response.
 - `apps validate` parses and validates an app.yaml or a Docker Compose file locally, with no API call and no deploy. It prints the detected format, service count, and every non-blocking `notices` entry a real deploy would also surface.
-- `apps delete` removes an app and stops its containers; if the node is unreachable the delete is reported as pending and retried. It then prints the undo command, `apps restore <name>`, and the restore deadline when the server lists one. `apps restore <name>` brings a deleted app back, stopped, within the undo window (`retention.recently_deleted_days`); secret values come back, but the deploy source, deploy token, log drain, integrations and build hooks do not: `apps delete` lists them before you rely on the undo and `apps restore` prints the command to recreate each. `env restore <app> <revision> --confirm <app>` restores an earlier env revision as a new revision, so history is kept.
+- `apps delete` removes an app and stops its containers; if the node is unreachable the delete is reported as pending and retried. DNS records Levelrail created for the app's domains are kept unless you pass `--remove-dns`; with it they are deleted at once, or when the undo window ends. It then prints the undo command, `apps restore <name>`, and the restore deadline when the server lists one. `apps restore <name>` brings a deleted app back, stopped, within the undo window (`retention.recently_deleted_days`); secret values come back, but the deploy source, deploy token, log drain, integrations and build hooks do not: `apps delete` lists them before you rely on the undo and `apps restore` prints the command to recreate each. `env restore <app> <revision> --confirm <app>` restores an earlier env revision as a new revision, so history is kept.
 - `apps expiry <app>` shows an app's expiry. `--at TIME` (RFC 3339) or `--in 72h` sets it, within the max horizon setting. A notice is written to the audit log first, the app is stopped at the expiry, and deleted only after the grace period (`deploy.app_expiry_grace_hours`, default 7 days) and only when an operator has turned on `deploy.app_expiry_delete_enabled` (off by default; until then expired apps are only stopped). Starting the app again after its expiry stop keeps it for good. With `--delete-data`, the person or token that set it must still hold write:sensitive at delete time, or the app is kept. A control plane restore marks already stopped expiries kept. Apps with volumes, bind mounts, linked databases or dependent apps are only stopped and kept unless `--delete-data --confirm <app>` is set. A protected app, an app in a protected environment (setting an expiry there is refused), or one started again after its expiry is never deleted. An expiry belongs to one life of the app name, so a recreated app never inherits it. Setting needs write ability on the app, `--delete-data` also needs write:sensitive and an app on the control plane's own node. `--clear` needs deploy ability and always cancels a pending delete; a stopped app stays stopped until `apps start`.
 - `apps restart-schedule <app>` shows an app's scheduled restart. `--schedule EXPR` sets it: a 5 field cron (`0 3 * * *`, with `--timezone`, default UTC) or `@every 24h`. Restarts must be at least `deploy.restart_schedule_min_interval` apart (default 1h, never under 5m), and one sweep restarts at most `deploy.restart_schedule_max_per_sweep` apps per control plane. Each run uses the same restart path as `apps restart`, so the rollout strategy, health gating and disruption budget apply, and multi replica apps roll. A stopped app, an app in a protected environment, during a deploy freeze, with a running deploy, on an offline node or over its disruption budget is skipped (recorded with the reason, the next regular run is kept) and never forced or started. A failed restart is retried after `deploy.restart_schedule_failure_backoff` (default 15m, doubled per failure up to 24h, never later than the next regular run). Set, clear and each run, skip or failure are written to the audit log. The schedule belongs to one life of the app name, so a recreated app never inherits it. Setting and `--clear` need deploy ability on the app, like `apps restart`, because a restart also applies staged environment edits. Saving the schedule again never moves the next run closer than the minimum interval after the last run.
 
@@ -1746,7 +1784,7 @@ Checks whether the server is ready: who holds ports 80 and 443, Docker version a
 ```
 levelrail-cli version [--server] [flags]
 ```
-Prints this CLI's version, commit and build date. It runs offline: no server, login or config is needed. With `--server` it also asks the control plane for its running version, whether that matches the CLI, and whether a newer release has been published to the project's GitHub repository. `--server` fails with `could not reach the server at <url>` when the control plane is unreachable; the plain command still exits 0. `--json` returns both parts.
+Prints this CLI's version, commit and build date. It runs offline: no server, login or config is needed. With `--server` it also asks the control plane for its running version, whether that matches the CLI, and whether a newer release has been published to the project's GitHub repository. `--server` fails with `could not reach <url>` when the control plane is unreachable; the plain command still exits 0. `--json` returns both parts.
 
 ## Changelog
 

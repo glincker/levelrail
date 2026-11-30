@@ -61,7 +61,28 @@
     "working": "Wird zurückgerollt...",
     "started": "Rollback mit Daten läuft.",
     "menuLabel": "Mit Daten zurückrollen",
-    "menuHint": "Diesen Deploy rückgängig machen und seinen Snapshot vor dem Deploy wiederherstellen"
+    "menuHint": "Diesen Deploy rückgängig machen und seinen Snapshot vor dem Deploy wiederherstellen",
+    "impact": {
+      "title": "Was sich ändert",
+      "image": "Image",
+      "sameImage": "Das Image bleibt gleich.",
+      "sameConfig": "Keine Konfigurationswerte weichen ab.",
+      "noSnapshot": "Dieser Release hat keine Konfiguration gespeichert, daher ändert sich nur das Image.",
+      "envRestored": "Env wiederhergestellt",
+      "envReverted": "Env zurückgesetzt",
+      "envDropped": "Env entfernt",
+      "more": "+{{count}} weitere",
+      "none": "keine",
+      "kept": "Domains, Volumes, Host-Ports und Secret-Werte bleiben wie jetzt.",
+      "fields": {
+        "port": "Port",
+        "strategy": "Strategie",
+        "replicas": "Replikate",
+        "labels": "Labels",
+        "resources": "Ressourcen",
+        "health": "Health-Check"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "Automatisches Rollback bei SLO-Verbrauch",
@@ -911,5 +932,51 @@
     "retry": "Neu laden",
     "cliSummary": "CLI verwenden",
     "cliHelp": "Führen Sie dies auf einem Rechner aus, der an diesem Server angemeldet ist:"
+  },
+  "diff": {
+    "title": "Was sich geändert hat",
+    "jump": "Zu einer Gruppe springen",
+    "image": "Image",
+    "config": "Konfiguration",
+    "env": "Umgebung",
+    "unchanged": "Keine Änderungen.",
+    "none": "(keine)",
+    "hidden": "Wert wird nicht angezeigt",
+    "status": {
+      "added": "Hinzugefügt",
+      "removed": "Entfernt",
+      "changed": "Geändert"
+    },
+    "kind": {
+      "secret": "Geheimer Wert",
+      "database": "Von der Datenbank aufgelöster Wert",
+      "vault": "Von Vault aufgelöster Wert"
+    },
+    "fields": {
+      "image": "Image",
+      "image_digest": "Image-Digest",
+      "commit_sha": "Commit",
+      "source": "Auslöser",
+      "port": "Port",
+      "host_port": "Host-Port",
+      "bind_address": "Netzwerkschnittstelle",
+      "domains": "Domains",
+      "resources_memory_bytes": "Speicherlimit",
+      "resources_nano_cpus": "CPU-Limit",
+      "resources_swap_memory_bytes": "Swap-Limit",
+      "resources_cpuset_cpus": "CPU-Satz",
+      "strategy": "Deploy-Strategie",
+      "replicas": "Replikate",
+      "volumes": "Volumes",
+      "labels": "Labels",
+      "health_readiness_path": "Readiness-Pfad",
+      "health_readiness_interval": "Readiness-Intervall",
+      "health_readiness_timeout": "Readiness-Timeout",
+      "health_readiness_failures": "Readiness-Fehlerschwelle",
+      "health_liveness_path": "Liveness-Pfad",
+      "health_liveness_interval": "Liveness-Intervall",
+      "health_liveness_timeout": "Liveness-Timeout",
+      "health_liveness_failures": "Liveness-Fehlerschwelle"
+    }
   }
 }

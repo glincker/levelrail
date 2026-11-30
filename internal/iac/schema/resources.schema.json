@@ -82,6 +82,18 @@
             "pool_size": { "type": "integer", "minimum": 1 },
             "max_client_conn": { "type": "integer", "minimum": 1 }
           }
+        },
+        "backup": {
+          "description": "Scheduled backups of the database to an existing backup target. Removing the block does not clear a live schedule.",
+          "type": "object",
+          "required": ["target", "schedule"],
+          "additionalProperties": false,
+          "properties": {
+            "target": { "description": "Name of an existing backup target.", "type": "string", "minLength": 1 },
+            "schedule": { "description": "Cron expression in UTC.", "type": "string", "minLength": 1 },
+            "retain": { "description": "Successful backups to keep. Left out keeps the server default.", "type": "integer", "minimum": 0 },
+            "retain_days": { "description": "Delete backups older than this many days. Left out keeps the live value.", "type": "integer", "minimum": 0 }
+          }
         }
       }
     },

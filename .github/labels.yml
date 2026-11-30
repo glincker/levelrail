@@ -1,7 +1,8 @@
-# Label taxonomy synced by .github/workflows/labels.yml.
-# Format consumed by EndBug/label-sync.
+# Label taxonomy synced by .github/workflows/labels.yml (EndBug/label-sync).
+# The sync never deletes labels missing from this file; removals are
+# proposed in .github/LABEL_CLEANUP.md and done by hand.
 
-# ---- type ------------------------------------------------------------
+# ---- type (from the branch name, see labeler.yml) --------------------
 - name: "type/feature"
   color: "0e8a16"
   description: New capability or ergonomic improvement
@@ -20,17 +21,14 @@
 - name: "type/test"
   color: "bfd4f2"
   description: Tests and fixtures
-- name: "flaky-test"
-  color: "d93f0b"
-  description: Test that failed and passed on the same commit
 - name: "type/chore"
   color: "cccccc"
   description: Tooling, CI, release plumbing
 - name: "type/security"
   color: "5319e7"
-  description: Security-related, non-vulnerability
+  description: Security related, not a vulnerability report
 
-# ---- area (matches /internal, /cmd, /web layout) ----------------------
+# ---- area (from changed paths, see area-labels.conf; skipped on big PRs) ---
 - name: "area/reconciler"
   color: "1d76db"
   description: internal/reconcile
@@ -98,69 +96,140 @@
   color: "1d76db"
   description: docs/, adr/
 
-# ---- status ------------------------------------------------------------
+# ---- priority (set by a maintainer) ----------------------------------
+- name: "priority/critical"
+  color: "b60205"
+  description: Drop everything, data loss or security impact
+- name: "priority/high"
+  color: "d93f0b"
+  description: Next up, blocks users or a release
+- name: "priority/medium"
+  color: "fbca04"
+  description: Planned, no deadline
+- name: "priority/low"
+  color: "c5def5"
+  description: Nice to have
+
+# ---- pr size (auto, generated and lock files excluded) ---------------
+- name: "size/xs"
+  color: "c2e0c6"
+  description: Under 10 lines changed
+- name: "size/s"
+  color: "bfd4f2"
+  description: 10 to 49 lines changed
+- name: "size/m"
+  color: "fbca04"
+  description: 50 to 199 lines changed
+- name: "size/l"
+  color: "d93f0b"
+  description: 200 to 499 lines changed
+- name: "size/xl"
+  color: "b60205"
+  description: 500 or more lines changed, also used for every release PR
+
+# ---- state (set by glinr-bot, scripts/glinr-bot/gate.go) -------------
+- name: "state/needs-author"
+  color: "d93f0b"
+  description: Bot state, the author has something to fix
+- name: "state/needs-review"
+  color: "fbca04"
+  description: Bot state, checks green and waiting on a maintainer
+- name: "state/ready"
+  color: "0e8a16"
+  description: Bot state, ready for a maintainer to merge
+- name: "state/blocked"
+  color: "b60205"
+  description: Bot state, held by a blocking label
+
+# ---- status (set by people) ------------------------------------------
 - name: "needs-triage"
   color: "ededed"
+  description: Not looked at yet
 - name: "needs-repro"
   color: "ededed"
+  description: Waiting on steps to reproduce
 - name: "needs-design"
   color: "ededed"
+  description: Needs a design or ADR before work starts
 - name: "needs-review"
   color: "fbca04"
   description: Held for manual review before merge
 - name: "blocked"
   color: "b60205"
+  description: Waiting on something outside this item
+- name: "epic"
+  color: "3e4b9e"
+  description: Tracks a larger body of work
 - name: "stale"
   color: "cccccc"
-
-# ---- priority ------------------------------------------------------------
-- name: "priority/critical"
+  description: Quiet for 30 days, closes in 7 without activity
+- name: "hold"
   color: "b60205"
-- name: "priority/high"
-  color: "d93f0b"
-- name: "priority/medium"
-  color: "fbca04"
-- name: "priority/low"
+  description: glinr-bot block label, do not merge yet
+- name: "do-not-merge"
+  color: "b60205"
+  description: glinr-bot block label, never merge
+- name: "wip"
+  color: "e4e669"
+  description: glinr-bot block label, work in progress
+
+# ---- release and automation ------------------------------------------
+- name: "release"
+  color: "0e8a16"
+  description: Release PR, area and size nags are skipped
+- name: "breaking-change"
+  color: "b60205"
+  description: Needs an upgrade note in the release
+- name: "highlight"
+  color: "f59e0b"
+  description: Lead the release notes with this change
+- name: "allow-minor-release"
   color: "c5def5"
-
-# ---- pr size (auto-applied by size-labeler) -----------------------------
-- name: "size/xs"
-  color: "c2e0c6"
-  description: "< 10 lines changed"
-- name: "size/s"
-  color: "bfd4f2"
-  description: "10-49 lines changed"
-- name: "size/m"
-  color: "fbca04"
-  description: "50-199 lines changed"
-- name: "size/l"
-  color: "d93f0b"
-  description: "200-499 lines changed"
-- name: "size/xl"
+  description: Lets a pre-1.0 PR jump a minor version
+- name: "skip-release-cooldown"
+  color: "c5def5"
+  description: Overrides the release cooldown check
+- name: "dependencies"
+  color: "0366d6"
+  description: Dependency update
+- name: "ci:live"
+  color: "d4c5f9"
+  description: Run the live-host tests on this PR
+- name: "proof"
+  color: "d4c5f9"
+  description: Run the proof workflow on this PR
+- name: "autorelease: pending"
+  color: "ededed"
+  description: release-please, release PR not yet tagged
+- name: "autorelease: tagged"
+  color: "ededed"
+  description: release-please, release PR tagged
+- name: "nightly-failure"
   color: "b60205"
-  description: "500+ lines changed, consider splitting"
+  description: The scheduled nightly suite has a failing lane
+- name: "flaky-test"
+  color: "d93f0b"
+  description: Test that failed and passed on the same commit
 
-# ---- community -----------------------------------------------------------
+# ---- community (GitHub defaults, kept) -------------------------------
 - name: "good first issue"
   color: "7057ff"
   description: Good for newcomers
 - name: "help wanted"
   color: "008672"
+  description: Maintainers would welcome a contribution
 - name: "discussion"
   color: "d4c5f9"
-- name: "wontfix"
-  color: "ffffff"
-- name: "duplicate"
-  color: "cfd3d7"
-- name: "invalid"
-  color: "e4e669"
+  description: Open question, no decision yet
 - name: "question"
   color: "d876e3"
-
-# ---- release notes (read by tools/releasenotes) ------------------------
-- name: "highlight"
-  color: "f59e0b"
-  description: Lead the release notes with this change
-- name: "breaking-change"
-  color: "b60205"
-  description: Needs an upgrade note in the release
+  description: Usage question, see Discussions
+- name: "duplicate"
+  color: "cfd3d7"
+  description: Already reported elsewhere
+- name: "invalid"
+  color: "e4e669"
+  description: Not a valid report
+- name: "wontfix"
+  color: "ffffff"
+  description: Will not be worked on

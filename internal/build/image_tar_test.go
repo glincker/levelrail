@@ -65,3 +65,54 @@ func TestSpoolVerifiedTarRefusesMissingManifest(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func entriesTar(t *testing.T, entries ...[2]string) io.Reader {
+	t.Helper()
+	var buf bytes.Buffer
+	tw := tar.NewWriter(&buf)
+	for _, e := range entries {
+		if err := tw.WriteHeader(&tar.Header{Name: e[0], Mode: 0o600, Size: int64(len(e[1]))}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tw.Write([]byte(e[1])); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return &buf
+}
+
+func TestSpoolVerifiedTarRejectsSmuggledNames(t *testing.T) {
+	const want = "reg.example:5000/app:v1"
+	good := [2]string{"manifest.json", `[{"RepoTags":["reg.example:5000/app:v1"]}]`}
+	evil := `[{"RepoTags":["evil/other:v1"]}]`
+	cases := map[string]struct {
+		entries [][2]string
+		ok      bool
+	}{
+		"buildkit shape":  {[][2]string{{"oci-layout", `{}`}, {"index.json", `{"manifests":[{"annotations":{"io.containerd.image.name":"reg.example:5000/app:v1","org.opencontainers.image.ref.name":"v1"}}]}`}, good}, true},
+		"second manifest": {[][2]string{good, {"manifest.json", evil}}, false},
+		"dot manifest":    {[][2]string{good, {"./manifest.json", evil}}, false},
+		"index name":      {[][2]string{{"index.json", `{"manifests":[{"annotations":{"io.containerd.image.name":"evil/other:v1"}}]}`}, good}, false},
+		"index ref":       {[][2]string{{"index.json", `{"manifests":[{"annotations":{"org.opencontainers.image.ref.name":"evil/other:v1"}}]}`}, good}, false},
+		"repositories":    {[][2]string{good, {"repositories", `{"evil/other":{"v1":"x"}}`}}, false},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			f, err := spoolVerifiedTar(entriesTar(t, tc.entries...), want)
+			if tc.ok {
+				if err != nil {
+					t.Fatal(err)
+				}
+				_ = f.Close()
+				_ = os.Remove(f.Name())
+				return
+			}
+			if !errors.Is(err, ErrImageTagMismatch) {
+				t.Fatalf("err = %v, want a tag mismatch", err)
+			}
+		})
+	}
+}

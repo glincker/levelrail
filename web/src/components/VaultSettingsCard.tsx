@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { VaultSettings } from '../queries/vault'
 import { useDisconnectVault, useUpdateVaultSettings } from '../queries/vault'
 import { Card, CardContent } from '@/components/ui/card'
@@ -16,6 +17,7 @@ import {
   SettingsFormActions,
   SettingsFormAlerts,
 } from './SettingsCard'
+import { WarningsBanner } from './WarningsBanner'
 
 // Instance-level external HashiCorp Vault connection: GET/PUT/DELETE
 // /api/v1/settings/vault. Not built on useTokenToggleForm
@@ -25,6 +27,7 @@ import {
 // instead, following the same enabled/credential/formError/pending
 // shape that hook establishes for the two simpler cards.
 export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
+  const { t } = useTranslation('settings')
   const updateSettings = useUpdateVaultSettings()
   const disconnect = useDisconnectVault()
 
@@ -91,6 +94,10 @@ export function VaultSettingsCard({ settings }: { settings: VaultSettings }) {
     <Card>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
+          <WarningsBanner
+            title={t('secretBackend.warningsTitle')}
+            warnings={settings.warnings}
+          />
           <SettingsEnabledRow
             description="Resolve vault-backed app.yaml env vars at container-create time."
             checked={enabled}

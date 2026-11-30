@@ -45,6 +45,8 @@ type tokenResource struct {
 	// InstanceID is the server the token is bound to; LastIP is where it was last seen.
 	InstanceID string `json:"instance_id,omitempty"`
 	LastIP     string `json:"last_ip,omitempty"`
+	// AllowedNetworks limits where the token may be used from; omitted means any address.
+	AllowedNetworks []string `json:"allowed_networks,omitempty"`
 	// DevFixture is true for a token seeded from the dev fixtures file in
 	// this dev-mode process. It is never set (omitted) in a release build.
 	DevFixture bool `json:"dev_fixture,omitempty"`
@@ -85,6 +87,8 @@ type createTokenRequest struct {
 	// AllowChanges opts a token with no explicit abilities into read and write
 	// instead of the read-only default.
 	AllowChanges bool `json:"allow_changes,omitempty"`
+	// AllowedNetworks optionally limits the token to these CIDRs or addresses.
+	AllowedNetworks []string `json:"allowed_networks,omitempty"`
 	tokenScopeRequest
 }
 
@@ -110,6 +114,12 @@ func (rt *Router) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Name = name
+	networks, nerr := normalizeTokenNetworks(req.AllowedNetworks)
+	if nerr != nil {
+		writeCodedError(w, http.StatusBadRequest, errCodeInvalidNetworks, nerr.Error())
+		return
+	}
+	req.AllowedNetworks = networks
 	defaulted := len(req.Abilities) == 0
 	if defaulted {
 		req.Abilities = rt.defaultTokenAbilities(r.Context(), req.AllowChanges)

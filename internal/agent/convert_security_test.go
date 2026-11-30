@@ -105,7 +105,8 @@ func declaredCapabilities(t *testing.T) map[string]string {
 }
 
 // gatedCapabilities are declared but advertised only behind a flag, so the default list omits them.
-var gatedCapabilities = map[string]bool{"CapIngressTunnel": true}
+// CapK8sRelay is advertised only by the in-cluster agent binary, never by the node agent.
+var gatedCapabilities = map[string]bool{"CapIngressTunnel": true, "CapK8sRelay": true}
 
 func TestLocalAgentInfoAdvertisesSecurityCapability(t *testing.T) {
 	t.Setenv(experimental.EnvVar, "")

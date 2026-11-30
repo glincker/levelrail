@@ -2,6 +2,7 @@ package authengine
 
 import (
 	"context"
+	"crypto/subtle"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -53,6 +54,9 @@ func (e *LockedError) Error() string {
 
 const enrollmentTTL = 10 * time.Minute
 
+// totpStep is the RFC 6238 time step the library uses for codes.
+const totpStep = 30 * time.Second
+
 // TOTPEnrollment is what the enrollment begin step hands back to the user.
 type TOTPEnrollment struct {
 	Secret          string
@@ -81,6 +85,7 @@ type Passkey struct {
 
 type pendingEnrollment struct {
 	id      string
+	secret  string
 	expires time.Time
 }
 
@@ -94,6 +99,9 @@ type MFA struct {
 
 	mu          sync.Mutex
 	enrollments map[string]pendingEnrollment
+	// userLocks serializes code checks per user so the failure budget is read and
+	// charged as one step; concurrent guesses would otherwise all pass the check.
+	userLocks sync.Map
 }
 
 // NewMFA builds the MFA service over the engine's instance and database.
@@ -155,7 +163,7 @@ func (m *MFA) TOTPBegin(ctx context.Context, legacyID, account string) (TOTPEnro
 		return TOTPEnrollment{}, fmt.Errorf("authengine: begin totp enrollment: %w", err)
 	}
 	m.mu.Lock()
-	m.enrollments[legacyID] = pendingEnrollment{id: res.EnrollmentID, expires: time.Now().Add(enrollmentTTL)}
+	m.enrollments[legacyID] = pendingEnrollment{id: res.EnrollmentID, secret: res.Secret, expires: time.Now().Add(enrollmentTTL)}
 	m.mu.Unlock()
 	return TOTPEnrollment{Secret: res.Secret, ProvisioningURI: res.OTPAuthURL}, nil
 }
@@ -172,6 +180,8 @@ func (m *MFA) TOTPFinish(ctx context.Context, legacyID, code string) ([]string, 
 	if !ok || time.Now().After(p.expires) {
 		return nil, ErrNoEnrollment
 	}
+	unlock := m.lockUser(uid)
+	defer unlock()
 	codes, err := m.auth.FinishTOTPEnrollment(ctx, uid, p.id, code)
 	switch {
 	case errors.Is(err, theauth.ErrAlreadyEnrolled):
@@ -184,7 +194,36 @@ func (m *MFA) TOTPFinish(ctx context.Context, legacyID, code string) ([]string, 
 	m.mu.Lock()
 	delete(m.enrollments, legacyID)
 	m.mu.Unlock()
+	if err := m.burnEnrollmentStep(ctx, uid, p.secret, code); err != nil {
+		return nil, err
+	}
 	return m.reissueRecoveryCodes(ctx, uid, len(codes))
+}
+
+// burnEnrollmentStep marks the confirming code's time step as used, so the same
+// code cannot pass a second-factor check within its validity window.
+func (m *MFA) burnEnrollmentStep(ctx context.Context, uid theauth.ULID, secret, code string) error {
+	now := time.Now()
+	for _, off := range []time.Duration{0, -totpStep, totpStep} {
+		at := now.Add(off)
+		want, err := totp.GenerateCode(secret, at)
+		if err != nil || subtle.ConstantTimeCompare([]byte(want), []byte(code)) != 1 {
+			continue
+		}
+		if _, err := m.store.AdvanceTOTPStep(ctx, uid, at.Unix()/int64(totpStep/time.Second)); err != nil {
+			return fmt.Errorf("authengine: record enrollment step: %w", err)
+		}
+		return nil
+	}
+	return nil
+}
+
+// lockUser takes the per-user code check lock and returns its release.
+func (m *MFA) lockUser(uid theauth.ULID) func() {
+	v, _ := m.userLocks.LoadOrStore(uid.String(), &sync.Mutex{})
+	mu, _ := v.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
 }
 
 // TOTPStatus reports enrollment and remaining recovery codes.
@@ -212,6 +251,8 @@ func (m *MFA) CheckSecondFactor(ctx context.Context, legacyID, code, recoveryCod
 	if err != nil {
 		return err
 	}
+	unlock := m.lockUser(uid)
+	defer unlock()
 	token, sess, err := m.auth.IssuePending2FA(ctx, uid, userAgent, ip)
 	if err != nil {
 		return fmt.Errorf("authengine: open verification session: %w", err)

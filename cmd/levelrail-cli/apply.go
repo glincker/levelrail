@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/iac"
@@ -22,6 +23,7 @@ const (
 
 type applyFlags struct {
 	files           stringListFlag
+	overlays        stringListFlag
 	dryRun          *bool
 	prune           *bool
 	yes             *bool
@@ -30,6 +32,9 @@ type applyFlags struct {
 	noDeploy        *bool
 	continueOnError *bool
 	exitCode        *bool
+	out             *string
+	planFile        *string
+	fs              *flag.FlagSet
 	secrets         stringMapFlag
 	vars            stringMapFlag
 	varFiles        stringListFlag
@@ -49,11 +54,15 @@ applied, 1 error, 2 changes pending (with --exit-code, or always for diff).
 
 Flags:
   -f PATH              resource file, directory or "-" for stdin (repeatable)
+  --overlay DIR        patch the documents by kind and name with the files in DIR (repeatable, later
+                       wins); maps merge, lists and scalars replace, null removes a key
   --dry-run[=server]   print the plan, change nothing; with --server-side the server merges and validates
   --server-side        merge each App or Database document on the server, owning only the fields sent
   --field-manager NAME who owns the fields of a --server-side apply (default: the command name)
   --force-conflicts    with --server-side, take over fields another manager owns
   --exit-code          with --dry-run, exit 2 when changes are pending
+  --out FILE           with --dry-run, save the reviewed plan to FILE (0600, no secret values)
+  --plan FILE          apply a saved plan; refused when the files or the live state changed since
   --prune              delete what this --source created and the files no longer declare
   --source NAME        tag apps this run manages; required by --prune
   --project P          only the documents belonging to project P
@@ -73,8 +82,9 @@ Flags:
 }
 
 func bindApplyFlags(fs *flag.FlagSet, diff bool) *applyFlags {
-	f := &applyFlags{secrets: stringMapFlag{}, vars: stringMapFlag{}}
+	f := &applyFlags{secrets: stringMapFlag{}, vars: stringMapFlag{}, fs: fs}
 	fs.Var(&f.files, "f", "resource file, directory or - for stdin (repeatable)")
+	fs.Var(&f.overlays, "overlay", "directory of per-environment patch documents (repeatable)")
 	dry := diff
 	f.dryRun = &dry
 	fs.Var(&dryRunFlag{on: f.dryRun, mode: "true"}, "dry-run", "print the plan and change nothing (=server with --server-side)")
@@ -89,6 +99,8 @@ func bindApplyFlags(fs *flag.FlagSet, diff bool) *applyFlags {
 	f.source = fs.String("source", "", "name of this apply source, tags the apps it manages")
 	f.noDeploy = fs.Bool("no-deploy", false, "do not restart running apps to apply env changes")
 	f.continueOnError = fs.Bool("continue-on-error", false, "keep applying after an item fails")
+	f.out = fs.String("out", "", "with --dry-run, save the plan to this file")
+	f.planFile = fs.String("plan", "", "apply the plan saved by --dry-run --out")
 	f.exitCode = fs.Bool("exit-code", diff, "with --dry-run, exit 2 when changes are pending")
 	fs.Var(f.secrets, "secret", "K=env:VAR or K=file:PATH, store a secret value at apply time")
 	fs.Var(f.vars, "var", "NAME=VALUE for a ${{ env.NAME }} placeholder")
@@ -119,7 +131,21 @@ func runApplyKind(prog, name string, diff bool, args []string, stdout, stderr io
 	if *af.serverSide.on && !diff {
 		return runServerSideApply(c, prog, af, af.serverSide)
 	}
-	req, err := buildIaCRequest(af, lookupEnv)
+	if err := checkPlanFileFlags(af, diff); err != nil {
+		return iacFail(c, err)
+	}
+	var saved *savedPlan
+	var req apiclient.IaCRequest
+	var err error
+	if *af.planFile != "" {
+		var sp savedPlan
+		if sp, err = readSavedPlan(*af.planFile); err == nil {
+			saved = &sp
+			req, err = requestFromSavedPlan(sp, af, lookupEnv)
+		}
+	} else {
+		req, err = buildIaCRequest(af, lookupEnv)
+	}
 	if err != nil {
 		return iacFail(c, err)
 	}
@@ -127,6 +153,11 @@ func runApplyKind(prog, name string, diff bool, args []string, stdout, stderr io
 	plan, err := c.client.PlanIaC(ctx, req)
 	if err != nil {
 		return iacFail(c, err)
+	}
+	if saved != nil {
+		if err := checkSavedPlan(*saved, plan); err != nil {
+			return iacFail(c, err)
+		}
 	}
 	stopAfterPlan := *af.dryRun || !plan.Pending() || (plan.Summary.Error > 0 && !*af.continueOnError)
 	if stopAfterPlan {
@@ -137,6 +168,14 @@ func runApplyKind(prog, name string, diff bool, args []string, stdout, stderr io
 		}
 	} else if !c.jsonOut {
 		printPlan(stdout, plan)
+	}
+	if *af.out != "" && plan.Summary.Error > 0 {
+		_, _ = fmt.Fprintln(stderr, "the plan has errors, so it was not saved to "+*af.out)
+	} else if *af.out != "" {
+		if err := writeSavedPlan(*af.out, newSavedPlan(req, plan, time.Now())); err != nil {
+			return iacFail(c, err)
+		}
+		_, _ = fmt.Fprintln(stderr, "saved plan to "+*af.out+" (apply it with --plan; values and secrets are not stored, pass them again)")
 	}
 	if !*af.dryRun && plan.Summary.Error > 0 && !*af.continueOnError {
 		_, _ = fmt.Fprintln(stderr, "the plan has errors; nothing was applied (use --continue-on-error to apply the rest)")
@@ -174,6 +213,37 @@ func runApplyKind(prog, name string, diff bool, args []string, stdout, stderr io
 	return exitOK
 }
 
+// checkPlanFileFlags keeps --out to dry runs and stops --plan from being mixed
+// with flags it already fixes, so the applied request is the reviewed one.
+func checkPlanFileFlags(af *applyFlags, diff bool) error {
+	if *af.out != "" && !*af.dryRun {
+		return newValidationError("--out needs --dry-run: it saves the plan a dry run printed")
+	}
+	if *af.planFile == "" {
+		return nil
+	}
+	if diff || *af.dryRun {
+		return newValidationError("--plan applies a saved plan; it cannot be combined with --dry-run or diff")
+	}
+	if *af.out != "" {
+		return newValidationError("--plan and --out cannot be combined")
+	}
+	if *af.serverSide.on {
+		return newValidationError("--plan cannot be combined with --server-side")
+	}
+	var conflicts []string
+	af.fs.Visit(func(fl *flag.Flag) {
+		switch fl.Name {
+		case "f", "overlay", "prune", "source", "project", "no-deploy", "continue-on-error":
+			conflicts = append(conflicts, "--"+fl.Name)
+		}
+	})
+	if len(conflicts) > 0 {
+		return newValidationError("%s come from the saved plan and cannot be passed with --plan", strings.Join(conflicts, ", "))
+	}
+	return nil
+}
+
 func planExit(plan iac.Plan, af *applyFlags) int {
 	switch {
 	case plan.Summary.Error > 0:
@@ -199,6 +269,11 @@ func buildIaCRequest(af *applyFlags, lookupEnv func(string) (string, bool)) (api
 	files, attachments, err := readIaCInput(af.files)
 	if err != nil {
 		return apiclient.IaCRequest{}, err
+	}
+	if len(af.overlays) > 0 {
+		if files, err = applyOverlays(files, af.overlays); err != nil {
+			return apiclient.IaCRequest{}, err
+		}
 	}
 	vars, err := resolveVars(files, varSources{vars: af.vars, varFiles: af.varFiles, values: af.values, allowEnv: af.allowEnv}, lookupEnv)
 	if err != nil {

@@ -43,6 +43,39 @@
       "detail": "Une version avec une vulnérabilité élevée ou critique ne passe pas en ligne. La version précédente continue de servir et le deploy enregistre la raison. Si le scanner lui-même échoue, la version est autorisée."
     }
   },
+  "scanFailure": {
+    "label": "Si l'analyse échoue",
+    "open": "Ouvert",
+    "closed": "Fermé",
+    "openHint": "Ouvert : une release part quand même si l'analyseur échoue ou expire. S'applique à toute app avec une barrière bloquante.",
+    "closedHint": "Fermé : une release est retenue si l'analyseur échoue ou expire, et les sévérités inconnues comptent comme critiques. S'applique à toute app avec une barrière bloquante.",
+    "confirmWeaken": "Confirmer le réglage plus faible",
+    "saved": "Politique d'échec d'analyse mise à jour.",
+    "error": "Impossible de mettre à jour la politique d'échec d'analyse."
+  },
+  "exceptions": {
+    "title": "Exceptions CVE",
+    "hint": "Laisse passer un constat sur la barrière pour cette app. Chacune exige un responsable, un motif et une expiration de {{max}} jours au plus.",
+    "loading": "Chargement des exceptions",
+    "empty": "Aucune exception. Chaque constat est jugé par la barrière.",
+    "expired": "Expirée",
+    "active": "Active",
+    "until": "Jusqu'au {{date}}",
+    "expiredOn": "Expirée le {{date}}",
+    "remove": "Retirer",
+    "removeLabel": "Retirer l'exception {{id}}",
+    "formLabel": "Ajouter une exception CVE",
+    "vulnId": "ID de vulnérabilité",
+    "vulnIdExample": "CVE-2024-12345",
+    "owner": "Responsable",
+    "reason": "Motif",
+    "days": "Expire dans (jours)",
+    "daysInvalid": "L'expiration doit être comprise entre 1 et {{max}} jours.",
+    "add": "Ajouter l'exception",
+    "added": "Exception ajoutée.",
+    "addError": "Impossible d'ajouter l'exception.",
+    "removeError": "Impossible de retirer l'exception."
+  },
   "reach": {
     "title": "Ce que l'internet peut atteindre",
     "description": "Chaque domaine et port publié par app et par base de données, avec une correction pour ce qui ne devrait pas être ouvert. Les corrections utilisent les mêmes contrôles que les pages d'app, de pare-feu et de base de données.",
@@ -464,5 +497,16 @@
       "approve_token": "Un jeton signin:approve que vous détenez",
       "host_command": "La commande approve-signin sur le serveur"
     }
+  },
+  "supplyRuntime": {
+    "sbomLabel": "Analyser les images déployées depuis un registre",
+    "sbomHint": "Génère aussi une nomenclature pour les images de registre prêtes à l'emploi au déploiement, puis les analyse et les contrôle comme un build. Les images derrière une connexion au registre sont ignorées. S'applique à chaque app dont l'analyse est active.",
+    "hoursLabel": "Réanalyser les versions en cours toutes les (heures)",
+    "hoursHint": "0 le désactive. Sinon chaque app avec analyse active est réanalysée depuis sa nomenclature stockée à cette fréquence (max {{max}}), jamais quand l'hôte est occupé. Les nouvelles failles critiques déclenchent l'alerte de nouvelle faille critique.",
+    "perPassLabel": "Apps par passage",
+    "perPassHint": "Nombre d'apps réanalysées par balayage, une à la fois, pour répartir une grande flotte sur plusieurs passages (1 à {{max}}).",
+    "save": "Enregistrer la réanalyse",
+    "saved": "Réglage de la chaîne d'approvisionnement enregistré.",
+    "error": "Impossible d'enregistrer le réglage de la chaîne d'approvisionnement."
   }
 }

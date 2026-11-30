@@ -29,6 +29,22 @@ const (
 	KeyK8sAllowUnverifiedHost = "k8s.allow_unverified_hosts"
 	KeyK8sMaxEnvValueBytes    = "k8s.max_env_value_bytes"
 	KeyK8sAllowClusterAdmin   = "k8s.allow_cluster_admin"
+	KeyK8sLocalClustersOn     = "k8s.local_clusters_enabled"
+	KeyK8sEKSEnabled          = "k8s.eks_enabled"
+	KeyK8sEKSAnyHost          = "k8s.eks_any_server_host"
+	KeyK8sGKEEnabled          = "k8s.gke_enabled"
+	KeyK8sGKEAnyHost          = "k8s.gke_any_server_host"
+	KeyK8sAKSEnabled          = "k8s.aks_enabled"
+	KeyK8sAKSAnyHost          = "k8s.aks_any_server_host"
+	KeyK8sEnvAsSecret         = "k8s.env_as_secret" //nolint:gosec // a setting name, not a credential
+	KeyK8sAppTargetEnabled    = "k8s.app_target_enabled"
+	KeyK8sK3sVersion          = "k8s.k3s_version"
+	KeyK8sMaxCPU              = "k8s.max_cpu"
+	KeyK8sMaxMemory           = "k8s.max_memory"
+	KeyK8sReadinessPeriod     = "k8s.readiness_period_seconds"
+	KeyK8sClusterAgentOn      = "k8s.cluster_agent_enabled"
+	KeyK8sClusterAgentImage   = "k8s.cluster_agent_image"
+	KeyK8sWorkloadsPageSize   = "k8s.workloads_page_size"
 	k8sKubeconfigMaxBytesCeil = 8 << 20
 	k8sMaxBodyBytesCeil       = 256 << 20
 	k8sLogTailLinesCeil       = 100000
@@ -103,15 +119,65 @@ func init() {
 		"Lets a deploy that sets skip_host_check proceed when the cluster refuses to list Ingresses, so host ownership cannot be verified.", RiskWeakensSecurity)
 	boolDef(KeyK8sAllowClusterAdmin, "APP_K8S_ALLOW_CLUSTER_ADMIN", "Kubernetes cluster-admin credentials",
 		"Lets a connect request that sets allow_cluster_admin store a credential with wildcard access to the whole cluster. Refused by default; create a namespaced Role with levelrail clusters rbac instead.", RiskWeakensSecurity)
+	boolDef(KeyK8sLocalClustersOn, "APP_K8S_LOCAL_CLUSTERS_ENABLED", "Kubernetes local clusters",
+		"Lets root connect a cluster as kind local, whose API server may sit on a loopback or private address (kind, k3d, k3s on this host). Experimental. Off by default.", RiskWeakensSecurity)
+	boolDef(KeyK8sEKSEnabled, "APP_K8S_EKS_ENABLED", "Amazon EKS clusters",
+		"Lets root connect an Amazon EKS cluster with an AWS access key, signing short lived tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
+	boolDef(KeyK8sEKSAnyHost, "APP_K8S_EKS_ANY_SERVER_HOST", "EKS any server host",
+		"Lets an Amazon EKS cluster use an API server host that does not end in eks.amazonaws.com, so signed tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
+	boolDef(KeyK8sGKEEnabled, "APP_K8S_GKE_ENABLED", "Google GKE clusters",
+		"Lets root connect a Google GKE cluster with a service account key, minting short lived access tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
+	boolDef(KeyK8sGKEAnyHost, "APP_K8S_GKE_ANY_SERVER_HOST", "GKE any server host",
+		"Lets a Google GKE cluster use an API server that is neither a gke.goog name nor an IP address, so access tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
+	boolDef(KeyK8sAKSEnabled, "APP_K8S_AKS_ENABLED", "Azure AKS clusters",
+		"Lets root connect an Azure AKS cluster with a Microsoft Entra ID service principal, minting short lived tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
+	boolDef(KeyK8sAKSAnyHost, "APP_K8S_AKS_ANY_SERVER_HOST", "AKS any server host",
+		"Lets an Azure AKS cluster use an API server host that does not end in azmk8s.io, so access tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
+	boolDef(KeyK8sEnvAsSecret, "APP_K8S_ENV_AS_SECRET", "Kubernetes env as Secret",
+		"Writes deploy environment variables into a Secret Levelrail owns and reads them with envFrom, instead of plain values in the Deployment. Off by default.", RiskNormal)
+	boolDef(KeyK8sAppTargetEnabled, "APP_K8S_APP_TARGET_ENABLED", "Kubernetes app targets",
+		"Lets root create and update apps that deploy to a connected Kubernetes cluster and list under a Kubernetes category. Experimental. Off by default.", RiskNormal)
+	boolDef(KeyK8sClusterAgentOn, "APP_K8S_CLUSTER_AGENT_ENABLED", "Kubernetes clusters behind a firewall",
+		"Lets root connect a cluster through an outbound agent that runs inside it, so the API server needs no inbound port. Needs k8s.clusters_enabled and k8s.cluster_agent_image. Experimental and not yet proven on a real cluster. Off by default.", RiskNormal)
+	Register(Definition{
+		Key: KeyK8sClusterAgentImage, Category: cat, Kind: KindString, Default: "", Env: "APP_K8S_CLUSTER_AGENT_IMAGE", Apply: ApplyLive,
+		CheckValue: func(v string) error {
+			if v != "" && !clusterAgentImageRe.MatchString(v) {
+				return fmt.Errorf("must be empty or an image reference pinned by digest, such as registry.example/agent@sha256:<64 hex>")
+			}
+			return nil
+		},
+		Title: "Kubernetes cluster agent image", Description: "Digest pinned image reference the cluster agent manifest runs. Empty by default, which refuses connecting an agent cluster until an operator sets it.",
+	})
+	Register(Definition{
+		Key: KeyK8sK3sVersion, Category: cat, Kind: KindString, Default: "v1.31.4+k3s1", Env: "APP_K8S_K3S_VERSION", Apply: ApplyLive,
+		CheckValue: func(v string) error {
+			if !k3sVersionRe.MatchString(v) {
+				return fmt.Errorf("must look like v1.31.4+k3s1")
+			}
+			return nil
+		},
+		Title: "k3s version for the local install plan", Description: "The k3s release the printed install plan pins, such as v1.31.4+k3s1. Nothing is installed by Levelrail.",
+	})
+	registerK8sQuantity(KeyK8sMaxCPU, "APP_K8S_MAX_CPU", "4", "Kubernetes CPU cap per deploy",
+		"Largest CPU limit a deploy may ask for, as a Kubernetes quantity such as 2 or 500m.")
+	registerK8sQuantity(KeyK8sMaxMemory, "APP_K8S_MAX_MEMORY", "8Gi", "Kubernetes memory cap per deploy",
+		"Largest memory limit a deploy may ask for, as a Kubernetes quantity such as 2Gi.")
+	registerK8sInt(KeyK8sReadinessPeriod, "APP_K8S_READINESS_PERIOD_SECONDS", "10", "Kubernetes readiness probe period",
+		"Seconds between readiness probe calls on a deploy that sets a readiness path.", 1, 300)
 	registerK8sInt(KeyK8sMaxEnvValueBytes, "APP_K8S_MAX_ENV_VALUE_BYTES", "4096", "Kubernetes env value size cap",
 		"Longest value, in bytes, one deploy environment variable may carry.", 1, 1<<20)
 	registerK8sInt(KeyK8sRunAsUser, "APP_K8S_RUN_AS_USER", "10001", "Kubernetes non-root user id",
 		"User id forced on containers so they never run as root unless a deploy sets allow_root.", 1, 2147483647)
+	registerK8sInt(KeyK8sWorkloadsPageSize, "APP_K8S_WORKLOADS_PAGE_SIZE", "100", "Kubernetes other workloads page size",
+		"Default and largest number of Deployments Levelrail did not create that one cluster workloads request lists.", 1, 500)
 }
 
 var (
-	k8sDNSLabel = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
-	k8sQuantity = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?(m|k|M|G|T|Ki|Mi|Gi|Ti)?$`)
+	clusterAgentImageRe = regexp.MustCompile(`^[a-z0-9][a-zA-Z0-9._:/-]{0,200}@sha256:[0-9a-f]{64}$`)
+	k3sVersionRe        = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+\+k3s[0-9]+$`)
+	k8sDNSLabel         = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
+	k8sQuantity         = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?(m|k|M|G|T|Ki|Mi|Gi|Ti)?$`)
 )
 
 // ParseK8sNamespaces splits a comma list, dropping blanks.

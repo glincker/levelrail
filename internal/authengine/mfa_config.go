@@ -145,9 +145,12 @@ func applyMFA(tcfg *theauth.Config, cfg Config) {
 			CloneWarning:            m.CloneWarning,
 		}
 	}
+	// The sessions config usually builds LoginThrottle first, so set the MFA fields on it too.
 	if tcfg.LoginThrottle == nil {
-		tcfg.LoginThrottle = &theauth.LoginThrottleConfig{MFAMaxFailures: m.MaxFailures, MFALockout: m.Lockout}
+		tcfg.LoginThrottle = &theauth.LoginThrottleConfig{}
 	}
+	tcfg.LoginThrottle.MFAMaxFailures = m.MaxFailures
+	tcfg.LoginThrottle.MFALockout = m.Lockout
 }
 
 // LoadDashboardURL reads the operator's public dashboard URL, or "" when unset.

@@ -25,7 +25,7 @@ metadata:
   namespace: %[1]s
 rules:
   - apiGroups: ["", "apps", "networking.k8s.io"]
-    resources: ["deployments", "services", "ingresses", "pods", "pods/log", "secrets"]
+    resources: ["deployments", "replicasets", "services", "ingresses", "pods", "pods/log", "secrets"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -75,12 +75,41 @@ subjects:
 `, namespace, account)
 }
 
+// Opt-in apart from --cluster-read: listing Deployments cluster wide exposes every container env value.
+func clustersWorkloadsReadYAML(namespace, account string) string {
+	return fmt.Sprintf(`---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: %[2]s-workloads-read
+rules:
+  # Deployment specs can hold env values, so this role can read them.
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: %[2]s-workloads-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: %[2]s-workloads-read
+subjects:
+  - kind: ServiceAccount
+    name: %[2]s
+    namespace: %[1]s
+`, namespace, account)
+}
+
 func runClustersRBAC(prog string, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet(prog+" clusters rbac", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var namespace, account string
-	var clusterRead bool
+	var clusterRead, workloads bool
 	fs.BoolVar(&clusterRead, "cluster-read", false, "also print a read-only ClusterRole and ClusterRoleBinding for nodes, namespaces and ingresses (cluster scope, needed to verify a deploy host)")
+	fs.BoolVar(&workloads, "workloads", false, "also print a read-only ClusterRole and ClusterRoleBinding for deployments (cluster scope, needed for clusters workloads; lets the credential read every Deployment's env values)")
 	fs.StringVar(&namespace, "namespace", "", "namespace the account may manage (required)")
 	fs.StringVar(&account, "service-account", "levelrail", "ServiceAccount and Role name")
 	if err := fs.Parse(args); err != nil {
@@ -97,6 +126,9 @@ func runClustersRBAC(prog string, args []string, stdout, stderr io.Writer) int {
 	_, _ = fmt.Fprint(stdout, clustersRBACYAML(namespace, account))
 	if clusterRead {
 		_, _ = fmt.Fprint(stdout, clustersClusterReadYAML(namespace, account))
+	}
+	if workloads {
+		_, _ = fmt.Fprint(stdout, clustersWorkloadsReadYAML(namespace, account))
 	}
 	return exitOK
 }

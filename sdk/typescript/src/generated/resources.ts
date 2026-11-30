@@ -311,6 +311,8 @@ export function createResources(op: Bind) {
       createPipeline: op("handleCreatePipeline"),
       /** Create Preview From Image Requires `deploy`. POST /api/v1/apps/{name}/previews */
       createPreviewFromImage: op("handleCreatePreviewFromImage"),
+      /** Create Scan Exception Requires `write`. POST /api/v1/apps/{name}/supply-chain/exceptions */
+      createScanException: op("handleCreateScanException"),
       /** One-shot scheduled deploys by id (scheduled_deploys.go): create and cancel need the deploy ability, reads n... Requires `deploy`. POST /api/v1/apps/{name}/scheduled-deploys */
       createScheduledDeploy: op("handleCreateScheduledDeploy"),
       /** Create Scheduled Task Requires `root`. POST /api/v1/apps/{name}/jobs */
@@ -391,6 +393,8 @@ export function createResources(op: Bind) {
       deletePublishLock: op("handleDeletePublishLock"),
       /** Delete Rollout Requires `deploy`. DELETE /api/v1/apps/{name}/rollout */
       deleteRollout: op("handleDeleteRollout"),
+      /** Delete Scan Exception Requires `write`. DELETE /api/v1/apps/{name}/supply-chain/exceptions/{id} */
+      deleteScanException: op("handleDeleteScanException"),
       /** Delete Scheduled Task Requires `write`. DELETE /api/v1/apps/{name}/jobs/{id} */
       deleteScheduledTask: op("handleDeleteScheduledTask"),
       /** Delete Scheduled Task Requires `write`. DELETE /api/v1/apps/{name}/scheduled-tasks/{id} */
@@ -827,6 +831,8 @@ export function createResources(op: Bind) {
       listPreviews: op("handleListPreviews"),
       /** List Rollback Targets Requires `read`. GET /api/v1/apps/{name}/rollback-targets */
       listRollbackTargets: op("handleListRollbackTargets"),
+      /** List Scan Exceptions Requires `read`. GET /api/v1/apps/{name}/supply-chain/exceptions */
+      listScanExceptions: op("handleListScanExceptions"),
       /** List Scheduled Deploys Requires `read`. GET /api/v1/apps/{name}/scheduled-deploys */
       listScheduledDeploys: op("handleListScheduledDeploys"),
       /** List Scheduled Task Runs Requires `read`. GET /api/v1/apps/{name}/job-runs */
@@ -1533,6 +1539,8 @@ export function createResources(op: Bind) {
       revokeToken: op("handleRevokeToken"),
       /** Rotate Token POST /api/v1/auth/tokens/{id}/rotate */
       rotateToken: op("handleRotateToken"),
+      /** Set Token Networks Requires `session`. PUT /api/v1/auth/tokens/{id}/networks */
+      setTokenNetworks: op("handleSetTokenNetworks"),
       /** Read-only list of idle tokens, same audience as the token list. Requires `session`. GET /api/v1/tokens/unused */
       unusedTokens: op("handleUnusedTokens"),
     },
@@ -1555,6 +1563,12 @@ export function createResources(op: Bind) {
       deleteStandaloneDomain: op("handleDeleteStandaloneDomain"),
       /** One domain's activity timeline: audit rows plus certificate failures, cursor paginated by ?before. Requires `read`. GET /api/v1/domains/{domain}/activity */
       domainActivity: op("handleDomainActivity"),
+      /** Domain Connect Return Requires `root`. GET /api/v1/domains/dns/connect/return */
+      domainConnectReturn: op("handleDomainConnectReturn"),
+      /** Domain Connect Start Requires `root`. POST /api/v1/domains/{domain}/dns/connect/start */
+      domainConnectStart: op("handleDomainConnectStart"),
+      /** Domain Connect Status Requires `root`. GET /api/v1/domains/{domain}/dns/connect/status */
+      domainConnectStatus: op("handleDomainConnectStatus"),
       /** Test before you switch: the move-a-domain checklist, and the DNS-01 certificate request that runs before DN... Requires `read`. GET /api/v1/domains/{domain}/cutover */
       domainCutover: op("handleDomainCutover"),
       /** Read-only verifier for a domain that already moved: DNS, proxy, redirect, certificate, HSTS, response, www/... Requires `read`. GET /api/v1/domains/{domain}/verify */

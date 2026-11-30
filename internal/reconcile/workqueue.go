@@ -16,9 +16,12 @@ const EnvWorkers = "APP_RECONCILE_WORKERS"
 const EnvKeyTimeout = "APP_RECONCILE_KEY_TIMEOUT"
 
 const (
-	defaultWorkers    = 1
-	maxWorkers        = 64
-	defaultKeyTimeout = 10 * time.Minute
+	defaultWorkers       = 1
+	maxWorkers           = 64
+	defaultKeyTimeout    = 10 * time.Minute
+	defaultStatusTimeout = 5 * time.Second
+	minStatusTimeout     = time.Second
+	maxStatusTimeout     = time.Minute
 )
 
 // WorkersFromEnv reads EnvWorkers; invalid or below 1 means 1.
@@ -44,6 +47,23 @@ func KeyTimeoutFromEnv(getenv func(string) string) time.Duration {
 	return defaultKeyTimeout
 }
 
+// SetStatusTimeoutSource makes every status write re-read its bound, so the
+// reconcile.status_timeout runtime setting applies live. Call it before Run.
+func (e *Engine) SetStatusTimeoutSource(f func() time.Duration) { e.statusTimeoutSource = f }
+
+// statusWriteTimeout clamps the live value because env seeds are only parsed,
+// not range checked, and a zero bound would drop every failure condition.
+func (e *Engine) statusWriteTimeout() time.Duration {
+	if e.statusTimeoutSource == nil {
+		return defaultStatusTimeout
+	}
+	d := e.statusTimeoutSource()
+	if d <= 0 {
+		return defaultStatusTimeout
+	}
+	return min(max(d, minStatusTimeout), maxStatusTimeout)
+}
+
 type queued struct {
 	c     Controller
 	since time.Time
@@ -56,6 +76,7 @@ type keyQueue struct {
 	mu       sync.Mutex
 	cond     *sync.Cond
 	pending  map[string]queued
+	latest   map[string]Controller // newest instance added per name, for timer requeues
 	order    []string
 	inflight map[string]context.CancelFunc
 	live     map[string]struct{} // names the last pass saw; nil until the first retain
@@ -73,6 +94,7 @@ func newKeyQueue(parent context.Context, workers int, timeout time.Duration, run
 	base, cancel := context.WithCancel(context.WithoutCancel(parent))
 	q := &keyQueue{
 		pending:  map[string]queued{},
+		latest:   map[string]Controller{},
 		inflight: map[string]context.CancelFunc{},
 		base:     base,
 		cancel:   cancel,
@@ -95,6 +117,7 @@ func (q *keyQueue) add(c Controller, now time.Time) {
 	if q.closed {
 		return
 	}
+	q.latest[name] = c
 	if p, ok := q.pending[name]; ok {
 		q.pending[name] = queued{c: c, since: p.since}
 		return
@@ -104,14 +127,15 @@ func (q *keyQueue) add(c Controller, now time.Time) {
 	q.cond.Signal()
 }
 
-// requeue is add for a run asking to be looked at again, skipped once the
-// name has left the live set so a deleted app's timer cannot revive it.
-func (q *keyQueue) requeue(c Controller, now time.Time) {
+// requeue is add for a run asking to be looked at again, using the newest
+// instance for name, skipped once the name has left the live set.
+func (q *keyQueue) requeue(name string, now time.Time) {
 	q.mu.Lock()
-	_, known := q.live[c.Name()]
+	_, known := q.live[name]
 	gone := q.live != nil && !known
+	c := q.latest[name]
 	q.mu.Unlock()
-	if !gone {
+	if !gone && c != nil {
 		q.add(c, now)
 	}
 }
@@ -131,6 +155,11 @@ func (q *keyQueue) retain(live map[string]struct{}) {
 		delete(q.pending, name)
 	}
 	q.order = kept
+	for name := range q.latest {
+		if _, ok := live[name]; !ok {
+			delete(q.latest, name)
+		}
+	}
 	for name, cancel := range q.inflight {
 		if _, ok := live[name]; !ok {
 			cancel()

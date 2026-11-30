@@ -138,6 +138,7 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 		if _, ok := e.st.databases[opts.Database]; !ok {
 			return ExportResult{}, &StatusError{Status: http.StatusNotFound, Message: fmt.Sprintf("database %q was not found", opts.Database)}
 		}
+		e.loadBackupTargets(ctx, l)
 		e.databases()
 		return e.render()
 	}
@@ -153,6 +154,7 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 			return ExportResult{}, err
 		}
 	}
+	e.loadBackupTargets(ctx, l)
 	e.databases()
 	if opts.App == "" && opts.Project == "" {
 		// Unattached tags have no app to carry them, so a full export reads them from live state.
@@ -432,6 +434,16 @@ func (e *exporter) databases() {
 				pm["max_client_conn"] = db.MaxConn
 			}
 			s["pooler"] = pm
+		}
+		if target := e.backupTargetName(db.BackupTargetID); target != "" && db.BackupSchedule != "" {
+			bm := map[string]any{"target": target, "schedule": db.BackupSchedule}
+			if db.BackupRetain > 0 {
+				bm["retain"] = db.BackupRetain
+			}
+			if db.BackupRetainDays > 0 {
+				bm["retain_days"] = db.BackupRetainDays
+			}
+			s["backup"] = bm
 		}
 		e.docs = append(e.docs, outDoc{Version: SchemaVersion, Kind: KindDatabase, Metadata: outMeta{Name: name}, Spec: s})
 	}

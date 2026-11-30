@@ -19,7 +19,7 @@ const (
 )
 
 func (c *Controller) process(ctx context.Context, n store.Node) error {
-	mode, grace, err := c.policy(ctx, n.ID)
+	mode, grace, err := c.policy(ctx, n)
 	if err != nil {
 		return err
 	}

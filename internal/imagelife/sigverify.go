@@ -30,6 +30,12 @@ const (
 // ErrNoSignature means the registry holds no signature for the image.
 var ErrNoSignature = errors.New("no signature found for this image")
 
+// ErrRegistry marks a failure to read the registry, as opposed to a bad signature.
+var ErrRegistry = errors.New("registry read failed")
+
+// ErrSignatureMismatch means signatures exist but none verifies for the key.
+var ErrSignatureMismatch = errors.New("no signature matched the configured public key")
+
 // Credentials authenticate registry reads.
 type Credentials struct{ Username, Password string }
 
@@ -94,7 +100,7 @@ func (v *Verifier) Verify(ctx context.Context, ref string, pub *ecdsa.PublicKey,
 	c := &regClient{http: v.HTTP, host: host, repo: repo, creds: creds}
 	var m manifest
 	if err := c.getJSON(ctx, "/v2/"+repo+"/manifests/"+sigTag, manifestAccept, &m); err != nil {
-		return err
+		return registryErr(err)
 	}
 	for _, l := range m.Layers {
 		sigB64 := l.Annotations[cosignSigAnnotation]
@@ -103,13 +109,20 @@ func (v *Verifier) Verify(ctx context.Context, ref string, pub *ecdsa.PublicKey,
 		}
 		payload, err := c.getBlob(ctx, l.Digest)
 		if err != nil {
-			return err
+			return registryErr(err)
 		}
 		if verifyPayload(pub, payload, sigB64, digest) == nil {
 			return nil
 		}
 	}
-	return errors.New("no signature matched the configured public key")
+	return ErrSignatureMismatch
+}
+
+func registryErr(err error) error {
+	if errors.Is(err, ErrNoSignature) {
+		return err
+	}
+	return fmt.Errorf("%w: %w", ErrRegistry, err)
 }
 
 func verifyPayload(pub *ecdsa.PublicKey, payload []byte, sigB64, digest string) error {

@@ -1,0 +1,160 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: levelrail-agent
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: apps
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: levelrail-agent
+  namespace: levelrail-agent
+  labels:
+    app.kubernetes.io/name: levelrail-cluster-agent
+    app.kubernetes.io/managed-by: levelrail
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: levelrail-agent-identity
+  namespace: levelrail-agent
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["levelrail-agent-identity"]
+    verbs: ["get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: levelrail-agent-identity
+  namespace: levelrail-agent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: levelrail-agent-identity
+subjects:
+  - kind: ServiceAccount
+    name: levelrail-agent
+    namespace: levelrail-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: levelrail-agent
+  namespace: apps
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["services", "secrets", "configmaps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: levelrail-agent
+  namespace: apps
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: levelrail-agent
+subjects:
+  - kind: ServiceAccount
+    name: levelrail-agent
+    namespace: levelrail-agent
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: levelrail-agent-identity
+  namespace: levelrail-agent
+type: Opaque
+stringData:
+  join-token: "PLACEHOLDER-TOKEN"
+  control-plane: "cp.example.com:9443"
+  ca-fingerprint: "ab12"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: levelrail-agent
+  namespace: levelrail-agent
+  labels:
+    app.kubernetes.io/name: levelrail-cluster-agent
+    app.kubernetes.io/managed-by: levelrail
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: levelrail-cluster-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: levelrail-cluster-agent
+    spec:
+      serviceAccountName: levelrail-agent
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: registry.example/agent@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          env:
+            - name: APP_K8S_RELAY_CLUSTER
+              value: "edge"
+            - name: APP_K8S_RELAY_NAMESPACES
+              value: "apps"
+            - name: APP_K8S_RELAY_WRITES
+              value: "true"
+            - name: APP_K8S_RELAY_CLUSTER_READ
+              value: "false"
+            - name: APP_JOIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: levelrail-agent-identity
+                  key: join-token
+            - name: APP_CONTROL_PLANE_ADDR
+              valueFrom:
+                secretKeyRef:
+                  name: levelrail-agent-identity
+                  key: control-plane
+            - name: APP_CA_FINGERPRINT
+              valueFrom:
+                secretKeyRef:
+                  name: levelrail-agent-identity
+                  key: ca-fingerprint
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

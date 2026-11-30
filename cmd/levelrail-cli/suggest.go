@@ -1,16 +1,198 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
+	"time"
+	"unicode"
 
 	"github.com/glincker/levelrail/internal/clitree"
 )
+
+const (
+	// Names a previous command saw stay useful for a few minutes, then a wrong guess is worse than none.
+	envSuggestNamesTTL     = "APP_SUGGEST_NAMES_TTL"
+	defaultSuggestNamesTTL = 5 * time.Minute
+	suggestNamesFile       = "suggest-names.json"
+)
+
+type suggestNamesEntry struct {
+	At    time.Time `json:"at"`
+	Names []string  `json:"names"`
+	// Tried is when a background refresh was last started, so a dead server is not retried on every Tab.
+	Tried time.Time `json:"tried,omitzero"`
+}
+
+const (
+	envSuggestNameMaxLen     = "APP_SUGGEST_NAME_MAX_LEN"
+	defaultSuggestNameMaxLen = 253
+	envSuggestNamesMax       = "APP_SUGGEST_NAMES_MAX"
+	defaultSuggestNamesMax   = 500
+)
+
+// suggestNamesMu serializes the read-modify-write of the cache file inside one process.
+var suggestNamesMu sync.Mutex
+
+// suggestKey scopes cached names to the profile and the server it points at, so a context switch never shows foreign names.
+func suggestKey(prog, profile string, lookupEnv func(string) (string, bool)) string {
+	return profile + "@" + resolveAPIURL("", lookupEnv, prog, profile)
+}
+
+// sanitizeNames keeps only printable single-token names within the caps, because a hostile server can send escapes.
+func sanitizeNames(names []string, lookupEnv func(string) (string, bool)) []string {
+	maxLen := intEnv(lookupEnv, envSuggestNameMaxLen, defaultSuggestNameMaxLen)
+	maxCount := intEnv(lookupEnv, envSuggestNamesMax, defaultSuggestNamesMax)
+	var out []string
+	for _, n := range names {
+		if n == "" || len(n) > maxLen || strings.IndexFunc(n, func(r rune) bool { return !unicode.IsPrint(r) || unicode.IsSpace(r) }) >= 0 {
+			continue
+		}
+		out = append(out, n)
+		if len(out) >= maxCount {
+			break
+		}
+	}
+	return out
+}
+
+func intEnv(lookupEnv func(string) (string, bool), key string, def int) int {
+	if raw, ok := lookupEnv(key); ok {
+		if n, err := strconv.Atoi(strings.TrimSpace(raw)); err == nil && n > 0 {
+			return n
+		}
+	}
+	return def
+}
+
+// recordSuggestNames saves the names a successful command just saw, per key (profile and server) and kind.
+func recordSuggestNames(prog, key, kind string, names []string, now time.Time) {
+	if len(names) == 0 {
+		return
+	}
+	updateSuggestEntry(prog, key, kind, func(e *suggestNamesEntry) {
+		e.At, e.Names = now, names
+	})
+}
+
+// markRefreshTried stamps the attempt before the child starts, even when the cache is empty.
+func markRefreshTried(prog, key, kind string, now time.Time) {
+	updateSuggestEntry(prog, key, kind, func(e *suggestNamesEntry) { e.Tried = now })
+}
+
+func updateSuggestEntry(prog, key, kind string, mutate func(*suggestNamesEntry)) {
+	dir, err := configDir(prog)
+	if err != nil {
+		return
+	}
+	suggestNamesMu.Lock()
+	defer suggestNamesMu.Unlock()
+	path := filepath.Join(dir, suggestNamesFile)
+	all := readSuggestNames(path)
+	if all[key] == nil {
+		all[key] = map[string]suggestNamesEntry{}
+	}
+	e := all[key][kind]
+	mutate(&e)
+	all[key][kind] = e
+	raw, err := json.Marshal(all)
+	if err != nil || os.MkdirAll(dir, 0o700) != nil {
+		return
+	}
+	// Temp file plus rename so a Tab press never reads a half-written cache.
+	tmp, err := os.CreateTemp(dir, suggestNamesFile+".*")
+	if err != nil {
+		return
+	}
+	_, werr := tmp.Write(raw)
+	cerr := tmp.Close()
+	if werr != nil || cerr != nil || os.Chmod(tmp.Name(), 0o600) != nil || os.Rename(tmp.Name(), path) != nil {
+		_ = os.Remove(tmp.Name())
+	}
+}
+
+func readSuggestNames(path string) map[string]map[string]suggestNamesEntry {
+	all := map[string]map[string]suggestNamesEntry{}
+	raw, err := os.ReadFile(path) //nolint:gosec // path is under the CLI's own config directory
+	if err != nil || json.Unmarshal(raw, &all) != nil || all == nil {
+		return map[string]map[string]suggestNamesEntry{}
+	}
+	return all
+}
+
+// cachedSuggestNames reads the saved names only. It never calls the server, so a hint can neither block nor fail.
+func cachedSuggestNames(prog, key, kind string, lookupEnv func(string) (string, bool), now time.Time) []string {
+	dir, err := configDir(prog)
+	if err != nil {
+		return nil
+	}
+	e, ok := readSuggestNames(filepath.Join(dir, suggestNamesFile))[key][kind]
+	if !ok || now.Sub(e.At) > durationEnv(lookupEnv, envSuggestNamesTTL, defaultSuggestNamesTTL) {
+		return nil
+	}
+	return sanitizeNames(e.Names, lookupEnv)
+}
+
+// valueHint suggests a saved name close to a positional argument the server did not know.
+// Empty without a not-found error, a cache, or a near match.
+func valueHint(prog string, args []string, stderrText string, lookupEnv func(string) (string, bool), now time.Time) string {
+	if !strings.Contains(strings.ToLower(stderrText), "not found") {
+		return ""
+	}
+	profile := resolveProfile("", lookupEnv)
+	for i, a := range args {
+		if a == "--profile" && i+1 < len(args) {
+			profile = args[i+1]
+		}
+	}
+	key := suggestKey(prog, profile, lookupEnv)
+	var path []string
+	subs := clitree.Tree
+	for _, a := range args {
+		n, ok := subs[a]
+		if !ok || strings.HasPrefix(a, "-") {
+			break
+		}
+		path = append(path, a)
+		if n == nil {
+			break
+		}
+		subs = n.Subs
+	}
+	for _, a := range args[len(path):] {
+		if strings.HasPrefix(a, "-") || a == "" {
+			continue
+		}
+		for _, kind := range []string{kindApps, kindProjects, kindEnvs, kindNodes, kindDomains} {
+			names := cachedSuggestNames(prog, key, kind, lookupEnv, now)
+			if len(names) == 0 || containsString(names, a) {
+				continue
+			}
+			if m := closestMatchesOpt(names, a, false); len(m) > 0 {
+				full := strings.Join(append(append([]string{prog}, path...), m[0]), " ")
+				return fmt.Sprintf("did you mean: %s?\n", full)
+			}
+		}
+	}
+	return ""
+}
+
+func containsString(list []string, s string) bool {
+	for _, v := range list {
+		if v == s {
+			return true
+		}
+	}
+	return false
+}
 
 // cliProg is the binary name for empty-result hints that have no prog argument.
 var cliProg = "levelrail-cli"
@@ -18,6 +200,11 @@ var cliProg = "levelrail-cli"
 // closestMatches returns up to three candidates near got, best first. The
 // allowed distance scales with length so short verbs do not match noise.
 func closestMatches(candidates []string, got string) []string {
+	return closestMatchesOpt(candidates, got, true)
+}
+
+// closestMatchesOpt is closestMatches; prefix false keeps only close edits, not longer names that start with got.
+func closestMatchesOpt(candidates []string, got string, prefix bool) []string {
 	limit := 1
 	switch {
 	case len(got) >= 8:
@@ -40,7 +227,7 @@ func closestMatches(candidates []string, got string) []string {
 		if d == 2 && sameLetters(got, c) {
 			d = 1 // a swapped pair of letters is one typo
 		}
-		if d <= limit || (len(got) >= 3 && strings.HasPrefix(c, got)) {
+		if d <= limit || (prefix && len(got) >= 3 && strings.HasPrefix(c, got)) {
 			hits = append(hits, scored{c, d})
 		}
 	}
@@ -81,8 +268,12 @@ func verbCandidates(path []string) []string {
 // unknownVerbHint is the shared next-step text for a mistyped verb: a
 // did-you-mean line when something is close, then where to look next.
 func unknownVerbHint(prog string, path []string, got string) string {
+	return unknownVerbHintOpt(prog, path, got, true)
+}
+
+func unknownVerbHintOpt(prog string, path []string, got string, prefix bool) string {
 	var b strings.Builder
-	if m := closestMatches(verbCandidates(path), got); len(m) > 0 {
+	if m := closestMatchesOpt(verbCandidates(path), got, prefix); len(m) > 0 {
 		full := strings.TrimSpace(strings.Join(path, " "))
 		if full != "" {
 			full += " "
@@ -103,9 +294,9 @@ func unknownVerbHint(prog string, path []string, got string) string {
 
 // unknownCommandHint extends the top-level hint: when the typed noun is
 // close to a real one and the next word is a verb of it, suggest the pair.
-func unknownCommandHint(prog string, args []string) string {
+func unknownCommandHint(prog string, args []string, prefix bool) string {
 	if len(args) > 1 && !strings.HasPrefix(args[1], "-") {
-		for _, noun := range closestMatches(verbCandidates(nil), args[0]) {
+		for _, noun := range closestMatchesOpt(verbCandidates(nil), args[0], prefix) {
 			for _, v := range verbCandidates([]string{noun}) {
 				if v == args[1] {
 					return fmt.Sprintf("did you mean: %s %s %s?\n", prog, noun, v) +
@@ -114,7 +305,7 @@ func unknownCommandHint(prog string, args []string) string {
 			}
 		}
 	}
-	return unknownVerbHint(prog, nil, args[0])
+	return unknownVerbHintOpt(prog, nil, args[0], prefix)
 }
 
 var (
@@ -139,19 +330,29 @@ func (h *hintWriter) Write(p []byte) (int, error) {
 		h.seen = append(h.seen, p...)
 	}
 	h.mu.Unlock()
+	if out := rewriteLegacyUnknown(h.dst, cliProg, p); len(out) != len(p) || string(out) != string(p) {
+		_, err := h.dst.Write(out)
+		return len(p), err
+	}
 	return h.dst.Write(p)
 }
 
+func (h *hintWriter) text() string {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return string(h.seen)
+}
+
 // flagHint is empty unless the recorded stderr holds a rejected flag.
-func (h *hintWriter) flagHint(prog string, args []string) string {
+func (h *hintWriter) flagHint(prog string, args []string) (bad string, hint string) {
 	h.mu.Lock()
 	text := string(h.seen)
 	h.mu.Unlock()
 	m := badFlagRe.FindStringSubmatchIndex(text)
 	if m == nil {
-		return ""
+		return "", ""
 	}
-	bad := text[m[2]:m[3]]
+	bad = text[m[2]:m[3]]
 	var known []string
 	for _, f := range usageFlagR.FindAllStringSubmatch(text[m[1]:], -1) {
 		known = append(known, f[1])
@@ -171,7 +372,7 @@ func (h *hintWriter) flagHint(prog string, args []string) string {
 		verbs = append(verbs, a)
 	}
 	fmt.Fprintf(&b, "next step: run %s %s --help to see every flag\n", prog, strings.Join(verbs, " "))
-	return b.String()
+	return bad, b.String()
 }
 
 // emptyHint turns a bare "no X" into a next step; when a project scope is
@@ -267,4 +468,10 @@ func errorHasGuidance(msg string) bool {
 		}
 	}
 	return false
+}
+
+// isKnownVerb reports whether name is a top level verb in the command tree.
+func isKnownVerb(name string) bool {
+	_, ok := clitree.Tree[name]
+	return ok
 }

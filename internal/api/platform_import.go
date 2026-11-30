@@ -479,6 +479,7 @@ func (a *importApplier) CreateApp(ctx context.Context, p platformimport.AppPlan)
 	if st, msg := rt.checkServiceImageRepo(ctx, desired); st != 0 {
 		return warnings, errors.New(msg)
 	}
+	desired.ProjectID = projectID
 	err = rt.apps.SaveDesiredService(ctx, desired)
 	var taken *store.ErrDomainTaken
 	if errors.As(err, &taken) {

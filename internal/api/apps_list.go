@@ -322,9 +322,11 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	live := rt.liveSummarySignals(r.Context(), svcs, kinds, time.Now(), canDBSize)
+	targets := rt.appK8sTargets(r.Context())
 	out := make([]appListResource, 0, len(svcs))
 	for _, s := range svcs {
 		resource := toAppResourceRaw(s)
+		resource.Target = targetResource(targets, s.Name)
 		placement.stampApp(&resource)
 		redactListedApp(&resource, s, envSettings, envSettingsOK)
 		resource.Tags = tagNamesFromStoreTags(tagsByApp[s.Name])

@@ -433,12 +433,24 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 
 func (rt *Router) bulkSetEnvironment(ctx context.Context, value string, svc store.DesiredService) (string, string) {
 	envID := ""
+	var target store.Environment
 	if value != "" {
 		env, ok := rt.resolveEnvironmentForApp(ctx, value, svc.ProjectID)
 		if !ok {
 			return bulkStatusSkipped, "no environment " + value + " in this app's project"
 		}
-		envID = env.ID
+		envID, target = env.ID, env
+	}
+	// Leaving or entering a protected environment needs the single-app move's approval.
+	if svc.EnvironmentID != envID {
+		_, srcProtected, err := rt.protectedEnvironmentOf(ctx, svc.Name)
+		if err != nil {
+			rt.logger.Error("api: bulk apps: check protected environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+			return bulkStatusError, "protected environment check failed"
+		}
+		if srcProtected || target.Protected {
+			return bulkStatusSkipped, "protected environment: move it individually to go through approval"
+		}
 	}
 	if err := rt.environments.SetServiceEnvironment(ctx, svc.Name, envID); err != nil {
 		rt.logger.Error("api: bulk apps: set environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
@@ -472,6 +484,17 @@ func (rt *Router) bulkMoveToProject(ctx context.Context, projectID string, svc s
 			return bulkStatusSkipped, "unknown project"
 		}
 		return bulkStatusError, "project lookup failed"
+	}
+	// A move to another project clears the environment, so it is the same as leaving a protected one.
+	if svc.EnvironmentID != "" && svc.ProjectID != projectID {
+		_, protected, err := rt.protectedEnvironmentOf(ctx, svc.Name)
+		if err != nil {
+			rt.logger.Error("api: bulk apps: check protected environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+			return bulkStatusError, "protected environment check failed"
+		}
+		if protected {
+			return bulkStatusSkipped, "protected environment: move it individually to go through approval"
+		}
 	}
 	if err := rt.apps.UpdateServiceProject(ctx, svc.Name, projectID); err != nil {
 		rt.logger.Error("api: bulk apps: move to project failed", slog.String("error", err.Error()), slog.String("name", svc.Name))

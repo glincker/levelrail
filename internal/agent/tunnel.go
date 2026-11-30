@@ -14,6 +14,16 @@ import (
 // while the agent-ingress-tunnel feature is on.
 const CapIngressTunnel = "ingress_tunnel"
 
+// CapK8sRelay means the agent serves Kubernetes API requests for a cluster behind a
+// firewall. Only the in-cluster agent advertises it; a node agent never does.
+const CapK8sRelay = "k8s_relay"
+
+// TunnelKindK8sAPI is the TunnelOpenRequest kind for one relayed Kubernetes API request.
+const TunnelKindK8sAPI = "k8s_api"
+
+// k8sRelayService is the per-service accounting key of relay tunnels.
+const k8sRelayService = "k8s_api"
+
 // Wire bounds for a tunnel, fixed by the protocol so both ends agree.
 const (
 	// TunnelMaxFrameData is the largest data frame; a bigger one fails its own tunnel.

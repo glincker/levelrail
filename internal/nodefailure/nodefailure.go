@@ -22,16 +22,19 @@ type Resource struct {
 
 // Config holds the control plane defaults a per-node policy overrides.
 type Config struct {
-	Mode         string
-	Grace        time.Duration
+	Mode  string
+	Grace time.Duration
+	// WindowsGrace is the default for Windows nodes, often desktops that sleep (ADR 093).
+	WindowsGrace time.Duration
 	RecoveryHold time.Duration
 	Interval     time.Duration
 }
 
 // ConfigFromEnv reads APP_NODE_FAILURE_MODE (off, notify, auto), APP_NODE_FAILURE_GRACE,
-// APP_NODE_FAILURE_RECOVERY_HOLD and APP_NODE_FAILURE_INTERVAL. The default mode is off.
+// APP_NODE_FAILURE_GRACE_WINDOWS, APP_NODE_FAILURE_RECOVERY_HOLD and APP_NODE_FAILURE_INTERVAL.
+// The default mode is off.
 func ConfigFromEnv(lookup func(string) (string, bool)) Config {
-	cfg := Config{Mode: store.NodeFailureModeOff, Grace: 5 * time.Minute, RecoveryHold: 2 * time.Minute, Interval: 15 * time.Second}
+	cfg := Config{Mode: store.NodeFailureModeOff, Grace: 5 * time.Minute, WindowsGrace: 30 * time.Minute, RecoveryHold: 2 * time.Minute, Interval: 15 * time.Second}
 	if v, ok := lookup("APP_NODE_FAILURE_MODE"); ok && store.IsNodeFailureMode(v) {
 		cfg.Mode = v
 	}
@@ -43,6 +46,7 @@ func ConfigFromEnv(lookup func(string) (string, bool)) Config {
 		}
 	}
 	set("APP_NODE_FAILURE_GRACE", &cfg.Grace)
+	set("APP_NODE_FAILURE_GRACE_WINDOWS", &cfg.WindowsGrace)
 	set("APP_NODE_FAILURE_RECOVERY_HOLD", &cfg.RecoveryHold)
 	set("APP_NODE_FAILURE_INTERVAL", &cfg.Interval)
 	return cfg
@@ -147,12 +151,17 @@ func Classify(r Resource) (class, reason string) {
 	return store.NodeFailureClassReschedule, "stateless, can start on a healthy node"
 }
 
-func (c *Controller) policy(ctx context.Context, nodeID string) (mode string, grace time.Duration, err error) {
-	p, err := c.store.GetNodeFailurePolicy(ctx, nodeID)
+// policy is the node's override, else the default; a Windows node gets the
+// longer default so a desktop that sleeps overnight does not lose its apps.
+func (c *Controller) policy(ctx context.Context, n store.Node) (mode string, grace time.Duration, err error) {
+	p, err := c.store.GetNodeFailurePolicy(ctx, n.ID)
 	if err != nil {
 		return "", 0, err
 	}
 	mode, grace = c.cfg.Mode, c.cfg.Grace
+	if n.AgentOS == "windows" && c.cfg.WindowsGrace > 0 {
+		grace = c.cfg.WindowsGrace
+	}
 	if p.Mode != "" {
 		mode = p.Mode
 	}

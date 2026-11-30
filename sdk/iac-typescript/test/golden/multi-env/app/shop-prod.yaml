@@ -1,0 +1,23 @@
+version: 1
+kind: App
+metadata:
+  name: shop-prod
+spec:
+  environment: production
+  project: shop
+  service:
+    build:
+      image: "ghcr.io/acme/shop:${{ env.IMAGE_TAG }}"
+      type: image
+    domains:
+      - shop.example.com
+    env:
+      DATABASE_URL:
+        from:
+          database: shop-db
+          field: url
+      LOG_LEVEL: warn
+    port: 3000
+    replicas: 3
+  tags:
+    - frontend

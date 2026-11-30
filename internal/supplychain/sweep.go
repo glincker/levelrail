@@ -187,6 +187,7 @@ func (s *Service) Start(ctx context.Context) {
 		sweep := func() {
 			start := time.Now()
 			s.Sweep(ctx)
+			s.RescanPass(ctx)
 			loop.Observe(start, nil)
 		}
 		sweep()

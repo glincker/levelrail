@@ -142,6 +142,9 @@ func (rt *Router) handleApplyTemplateUpgrade(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, "invalid JSON body: "+err.Error())
 		return
 	}
+	if !rt.deployGateWithHint(w, r, appID, hintTemplateUpgradeProtected) {
+		return
+	}
 	st, e := rt.loadTemplateUpgrade(r, appID)
 	if e != nil {
 		rt.writeTemplateUpgradeErr(w, appID, e)
@@ -158,6 +161,9 @@ func (rt *Router) handleApplyTemplateUpgrade(w http.ResponseWriter, r *http.Requ
 		return
 	case !plan.Automatic && !req.AcceptRisk:
 		writeJSON(w, http.StatusConflict, templateUpgradeRefusal{Error: "the upgrade is high risk and needs accept_risk", Code: codeUpgradeRiskAck, Plan: &plan})
+		return
+	}
+	if !rt.templateUpgradeGate(w, r, st) {
 		return
 	}
 	if cfg.backupRequired {

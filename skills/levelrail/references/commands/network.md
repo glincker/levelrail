@@ -18,7 +18,9 @@ Usage:
 Subcommands: disable, enable, status
 
 ```
-levelrail-cli: unknown network mesh subcommand "--help"
+error: unknown network mesh subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli network mesh --help
 
 Usage:
   levelrail-cli network mesh status [flags]     show whether the mesh is on and whether this server can run it

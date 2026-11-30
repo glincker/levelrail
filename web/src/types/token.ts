@@ -149,6 +149,8 @@ export interface TokenResource {
   // Server the token is bound to and the address it was last seen from.
   instance_id?: string
   last_ip?: string
+  // CIDRs or addresses the token may be used from; absent means any address.
+  allowed_networks?: string[]
   // Seeded from the dev fixtures file by a dev-mode server; never set in release builds.
   dev_fixture?: boolean
 }
@@ -165,6 +167,8 @@ export interface CreateTokenRequest {
   team_id?: string
   project_id?: string
   team_role?: string
+  // Limits where the token may be used from; omitted means any address.
+  allowed_networks?: string[]
 }
 
 // Matches createTokenResponse: tokenResource's fields plus the plaintext

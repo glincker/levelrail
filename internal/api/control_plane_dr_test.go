@@ -168,3 +168,16 @@ func TestControlPlaneDR_AckAndDoctor(t *testing.T) {
 		t.Fatalf("healthy DR check = %+v", c)
 	}
 }
+
+func TestControlPlaneDR_DoctorMasterKeyMissing(t *testing.T) {
+	t.Parallel()
+	db := openTestDB(t)
+	fake := &fakeDR{status: cpbackup.Status{Enabled: false, Warnings: []cpbackup.Warning{
+		{Code: cpbackup.WarningMasterKeyMissing, Message: "Master key missing while secrets exist, secrets are unreadable."},
+	}}}
+	rt := NewRouter(discardLogger(), testBrand(), db, WithControlPlaneDR(fake, nil))
+	c := rt.doctorCheckControlPlaneDR(context.Background())
+	if c.Status != doctorStatusWarn || c.Message != fake.status.Warnings[0].Message {
+		t.Fatalf("doctor check = %+v", c)
+	}
+}

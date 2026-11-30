@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	samlFlowCookie       = "saml_flow"
+	samlFlowCookie       = "__Secure-saml_flow"
 	samlRequestTTL       = 10 * time.Minute
 	samlMaxInFlight      = 10000
 	samlMaxFormBytes     = 300 << 10
@@ -200,16 +200,35 @@ func (rt *Router) beginSAMLFlow(w http.ResponseWriter, r *http.Request, c store.
 }
 
 // SameSite=None because the IdP posts the response cross-site; Secure is
-// mandatory with it, which is why the flow refuses plain HTTP.
+// mandatory with it, which is why the flow refuses plain HTTP. The path is
+// the connection's ACS, so flows on different connections never replace each other.
 func setSAMLFlowCookie(w http.ResponseWriter, connectionID, value string, maxAge int) {
 	c := &http.Cookie{ //nolint:gosec // SameSite=None is required for the IdP cross-site POST; Secure and HttpOnly are set
-		Name: samlFlowCookie, Value: value, Path: samlPathPrefix + url.PathEscape(connectionID) + "/acs",
+		Name: samlFlowCookie, Value: value, Path: samlFlowCookiePath(connectionID),
 		HttpOnly: true, Secure: true, SameSite: http.SameSiteNoneMode, MaxAge: maxAge,
 	}
 	if value == "" {
 		c.MaxAge = -1
 	}
 	http.SetCookie(w, c)
+}
+
+func samlFlowCookiePath(connectionID string) string {
+	return samlPathPrefix + url.PathEscape(connectionID) + "/acs"
+}
+
+// samlFlowSecret refuses a request that carries the flow cookie twice: the
+// browser set one of them for someone else.
+func samlFlowSecret(r *http.Request) (string, bool) {
+	var secret string
+	n := 0
+	for _, c := range r.Cookies() {
+		if c.Name == samlFlowCookie {
+			secret = c.Value
+			n++
+		}
+	}
+	return secret, n == 1 && secret != ""
 }
 
 // handleSAMLACS consumes the browser-bound request, runs the strict gate,
@@ -223,13 +242,13 @@ func (rt *Router) handleSAMLACS(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	r.Body = http.MaxBytesReader(w, r.Body, samlMaxFormBytes)
 	samlResponse := r.PostFormValue("SAMLResponse")
-	cookie, cerr := r.Cookie(samlFlowCookie)
+	secret, found := samlFlowSecret(r)
 	setSAMLFlowCookie(w, c.ID, "", 0)
-	if cerr != nil || cookie.Value == "" {
-		rt.samlReject(w, r, c, samlErrInvalidState, "no flow cookie")
+	if !found {
+		rt.samlReject(w, r, c, samlErrInvalidState, "no single flow cookie")
 		return
 	}
-	flow, ok := rt.samlFlows.consume(hashToken(cookie.Value), c.ID, time.Now())
+	flow, ok := rt.samlFlows.consume(hashToken(secret), c.ID, time.Now())
 	if !ok {
 		rt.samlReject(w, r, c, samlErrInvalidState, "no outstanding request for this browser")
 		return
@@ -255,6 +274,7 @@ func (rt *Router) handleSAMLACS(w http.ResponseWriter, r *http.Request) {
 	}
 	token, engineUser, err := rt.authEngine.FinishSAMLLogin(ctx, c.LibraryID, samlResponse, r.UserAgent(), clientIP(r))
 	if err != nil {
+		rt.samlUnlink(ctx, c, plan)
 		rt.samlRollback(ctx, plan)
 		code := samlErrInvalid
 		if authengine.IsCode(err, authengine.CodeAccountDisabled) {
@@ -266,6 +286,7 @@ func (rt *Router) handleSAMLACS(w http.ResponseWriter, r *http.Request) {
 	user, code, err := rt.samlSettleUser(ctx, c, plan, engineUser)
 	if code != "" {
 		rt.libSessions.Revoke(ctx, token)
+		rt.samlUnlink(ctx, c, plan)
 		rt.samlRollback(ctx, plan)
 		detail := code
 		if err != nil {

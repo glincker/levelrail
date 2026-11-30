@@ -79,6 +79,11 @@ type wireDatabase struct {
 	Pooler    bool   `json:"pooler_enabled,omitempty"`
 	PoolSize  int    `json:"pooler_pool_size,omitempty"`
 	MaxConn   int    `json:"pooler_max_client_conn,omitempty"`
+	// Backup fields are read-only here; PUT .../backup-schedule writes them.
+	BackupTargetID   string `json:"backup_target_id,omitempty"`
+	BackupSchedule   string `json:"backup_schedule,omitempty"`
+	BackupRetain     int    `json:"backup_retain,omitempty"`
+	BackupRetainDays int    `json:"backup_retain_days,omitempty"`
 }
 
 type wireApp struct {

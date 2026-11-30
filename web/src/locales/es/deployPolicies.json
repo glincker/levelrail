@@ -56,6 +56,22 @@
       "title": "Tope de réplicas",
       "hint": "El máximo de réplicas que puede ejecutar una aplicación.",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "Prohibir la etiqueta latest",
+      "hint": "Bloquea imágenes sin etiqueta o con la etiqueta latest. Un digest fijado pasa."
+    },
+    "require_image_digest": {
+      "title": "Exigir un digest de imagen",
+      "hint": "Las imágenes deben fijarse como name@sha256:digest."
+    },
+    "require_resource_limits": {
+      "title": "Exigir límites de recursos",
+      "hint": "Las apps deben definir un límite de memoria y uno de CPU."
+    },
+    "require_image_signature": {
+      "title": "Exigir imagen firmada",
+      "hint": "Solo se despliegan imágenes fijadas por digest y firmadas por un firmante de confianza."
     }
   },
   "save": "Guardar política",
@@ -79,5 +95,9 @@
   "errors": {
     "idRequired": "Escribe el ID del proyecto o entorno para este alcance.",
     "numberRequired": "{{rule}} necesita un número mayor que cero."
+  },
+  "signers": {
+    "link": "Gestionar firmantes de confianza",
+    "note": "Los firmantes, el tiempo de espera y la caché son ajustes de ejecución."
   }
 }

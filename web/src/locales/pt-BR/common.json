@@ -462,7 +462,7 @@
         "iam": "Políticas de IAM",
         "imageScanning": "Varredura de imagens",
         "bootstrapScripts": "Scripts de bootstrap",
-        "clusters": "Clusters",
+        "clusters": "Kubernetes",
         "keys": "Chaves e tokens",
         "team": "Equipe",
         "auditLog": "Log de auditoria"
@@ -1302,6 +1302,16 @@
         "title": "Token rejeitado",
         "message": "O token ou as credenciais foram recusados ou expiraram.",
         "action": "Crie um token novo com o acesso correto e tente de novo."
+      },
+      "emergencyLocked": {
+        "title": "Deploys bloqueados",
+        "message": "Um bloqueio de emergência está congelando os deploys desta instância.",
+        "action": "Um usuário root pode removê-lo em Segurança, Política. Rollbacks e reinícios por saúde continuam funcionando."
+      },
+      "tokenIpNotAllowed": {
+        "title": "Endereço não permitido",
+        "message": "Este token está limitado a certas redes e a requisição veio de outro endereço.",
+        "action": "Use o token a partir de uma rede permitida, ou peça ao dono dele que edite as redes permitidas em Configurações, Tokens."
       }
     },
     "whatThisMeans": "O que isso significa:"

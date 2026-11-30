@@ -59,3 +59,33 @@ func TestDeployPolicyDryRunAndValidation(t *testing.T) {
 		t.Fatalf("list = %d %s", list.Code, list.Body)
 	}
 }
+
+func TestDeployPolicyImageSignatureFailsClosed(t *testing.T) {
+	rt, _, cookie := newSafetyRouter(t, stubResolver{digest: "sha256:abc"})
+	put := func(mode string) {
+		t.Helper()
+		res := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/deploy-policies/org/org",
+			`{"rules":{"require_image_signature":{"mode":"`+mode+`"}}}`))
+		if res.Code != http.StatusOK {
+			t.Fatalf("put %s = %d %s", mode, res.Code, res.Body)
+		}
+	}
+	put("enforce")
+	blocked := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"ghcr.io/acme/app:1"}`))
+	if blocked.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("enforced without signers = %d %s", blocked.Code, blocked.Body)
+	}
+	var body policyViolationBody
+	_ = json.Unmarshal(blocked.Body.Bytes(), &body)
+	if len(body.Violations) != 1 || body.Violations[0].Code != policy.CodeSignatureUnverified {
+		t.Fatalf("violations = %+v", body.Violations)
+	}
+	put("warn")
+	if ok := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"ghcr.io/acme/app:1"}`)); ok.Code >= http.StatusBadRequest {
+		t.Fatalf("warn mode blocked a deploy: %d %s", ok.Code, ok.Body)
+	}
+	put("off")
+	if ok := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"ghcr.io/acme/app:1"}`)); ok.Code >= http.StatusBadRequest {
+		t.Fatalf("off mode blocked a deploy: %d %s", ok.Code, ok.Body)
+	}
+}

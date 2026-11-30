@@ -140,6 +140,9 @@ func executeTunnelOpen(ctx context.Context, rt docker.Runtime, req *agentpb.Tunn
 	if m == nil {
 		return refuse("tunnels unavailable on this session"), nil
 	}
+	if req.GetKind() != "" {
+		return refuse("unsupported tunnel kind"), nil
+	}
 	if len(req.GetTunnelId()) != TunnelIDLen {
 		return refuse("invalid tunnel id"), nil
 	}

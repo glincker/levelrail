@@ -2,7 +2,7 @@
 title: "Environment variables and secrets"
 icon: "/assets/icons/key.svg"
 sidebarTitle: "Set variables and secrets"
-description: Masking, reveal policies, and protection for app environment variables and secrets.
+description: "How Levelrail masks, reveals and protects app environment variables and secrets, including audit logging and Vault references."
 "og:image": "https://docs.levelrail.com/public/og/environment-and-secrets.png"
 "twitter:image": "https://docs.levelrail.com/public/og/environment-and-secrets.png"
 "og:url": "https://docs.levelrail.com/environment-and-secrets"
@@ -124,6 +124,18 @@ levelrail-cli env push your-app
 ```
 
 `env pull` asks for your password (and authenticator code) once so secret values are written too. Add `--masked` to skip that and write secrets as empty keys. Database and storage links inject their connection env at container start, so they are not part of the file. `env push` merges plain variables only: keys already stored as secrets are skipped. Both accept `--file` and the usual `--api-url` and `--token` flags.
+
+## Run a command with the app's variables
+
+```bash
+levelrail-cli env run your-app -- npm run dev
+```
+
+`env run` starts a local command with the app's variables in its environment. Nothing is written to disk, no value appears on the command line, and the command is run directly, not through a shell. The exit code of your command is returned as is (a command killed by a signal returns 128 plus the signal number). `--json` is not supported because the command owns standard output.
+
+By default only plain variables are passed. Secret and masked variables are withheld. To pass them too, turn the setting on once with `levelrail-cli env run --enable-secrets` (undo with `--disable-secrets`), then add `--include-secrets`; it asks for your password like `env pull`. On a protected context `env run` always asks for the typed context name.
+
+The command gets a small part of your environment (PATH, HOME, USER, LANG, LC_*, TERM, TMPDIR, SHELL and the Windows system variables), never the CLI's own LEVELRAIL_* and APP_* variables, so it cannot read your CLI token. Variable names must be letters, digits and underscores; invalid names, values with NUL bytes and loader variables (PATH, LD_*, DYLD_*) from the server are skipped. `--verbose` prints variable names and counts, never values. `--keep-env` passes your whole shell environment instead, so every other credential in your shell becomes readable by the command; use it only for commands you trust.
 
 ## Credential scan on save
 

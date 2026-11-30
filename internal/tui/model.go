@@ -3,9 +3,10 @@ package tui
 import (
 	"context"
 	"fmt"
+	"math/rand/v2"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 const (
@@ -26,6 +27,22 @@ type Options struct {
 	SlowEvery int
 	LogBuffer int
 	Now       func() time.Time
+
+	// ReduceMotion turns the loading spinner into plain text.
+	ReduceMotion bool
+	// Protected marks the active context so the header shows a "!".
+	Protected bool
+	// Contexts lists the saved contexts the switcher offers; Switch builds
+	// the API for one, so this package never touches the credential store.
+	Contexts []ContextInfo
+	Switch   func(name string) (API, ContextInfo, error)
+
+	// Per panel retry backoff: base doubles per failure up to max, and jitter
+	// (0 to 1) shortens a delay by up to that fraction. Rand is injectable.
+	BackoffBase   time.Duration
+	BackoffMax    time.Duration
+	BackoffJitter float64
+	Rand          func() float64
 }
 
 func (o Options) withDefaults() Options {
@@ -40,6 +57,18 @@ func (o Options) withDefaults() Options {
 	}
 	if o.Now == nil {
 		o.Now = time.Now
+	}
+	if o.BackoffBase <= 0 {
+		o.BackoffBase = defaultBackoffBase
+	}
+	if o.BackoffMax < o.BackoffBase {
+		o.BackoffMax = max(defaultBackoffMax, o.BackoffBase)
+	}
+	if o.BackoffJitter < 0 || o.BackoffJitter > 1 {
+		o.BackoffJitter = defaultBackoffJitter
+	}
+	if o.Rand == nil {
+		o.Rand = rand.Float64 //nolint:gosec,forbidigo // jitter only spreads retries, not security sensitive
 	}
 	return o
 }
@@ -75,6 +104,7 @@ const (
 	modeCommand
 	modeConfirm
 	modeHelp
+	modeSwitch
 )
 
 type actionKind int
@@ -107,8 +137,14 @@ type pendingAction struct {
 }
 
 type (
-	fastMsg   struct{ data Fast }
-	slowMsg   struct{ data Slow }
+	fastMsg struct {
+		data Fast
+		gen  int
+	}
+	slowMsg struct {
+		data Slow
+		gen  int
+	}
 	tickMsg   time.Time
 	actionMsg struct {
 		label string
@@ -118,10 +154,16 @@ type (
 
 // Model is the Bubble Tea model for the whole UI.
 type Model struct {
-	api  API
-	opts Options
-	st   styles
-	ctx  context.Context
+	api    API
+	opts   Options
+	st     styles
+	ctx    context.Context
+	root   context.Context
+	cancel context.CancelFunc
+	// gen counts context switches so replies from the old server are dropped.
+	gen       int
+	panels    map[string]panel
+	ctxCursor int
 
 	w, h int
 
@@ -147,7 +189,6 @@ type Model struct {
 	server    ServerInfo
 	errs      map[string]string
 
-	fastLoaded, slowLoaded     bool
 	fastInFlight, slowInFlight bool
 	ticks                      int
 
@@ -161,9 +202,10 @@ type Model struct {
 // New builds a Model; ctx bounds every background call it makes.
 func New(ctx context.Context, api API, opts Options) Model {
 	opts = opts.withDefaults()
+	child, cancel := context.WithCancel(ctx)
 	return Model{
-		api: api, opts: opts, st: newStyles(opts.Color), ctx: ctx,
-		w: 100, h: 30, errs: map[string]string{},
+		api: api, opts: opts, st: newStyles(opts.Color), ctx: child, root: ctx, cancel: cancel,
+		w: 100, h: 30, errs: map[string]string{}, panels: map[string]panel{},
 		logs: logsState{follow: true},
 	}
 }
@@ -179,13 +221,13 @@ func (m Model) tick() tea.Cmd {
 }
 
 func (m Model) fetchFast() tea.Cmd {
-	api, ctx := m.api, m.ctx
-	return func() tea.Msg { return fastMsg{data: api.Fast(ctx)} }
+	api, ctx, gen := m.api, m.ctx, m.gen
+	return func() tea.Msg { return fastMsg{data: api.Fast(ctx), gen: gen} }
 }
 
 func (m Model) fetchSlow() tea.Cmd {
-	api, ctx := m.api, m.ctx
-	return func() tea.Msg { return slowMsg{data: api.Slow(ctx)} }
+	api, ctx, gen := m.api, m.ctx, m.gen
+	return func() tea.Msg { return slowMsg{data: api.Slow(ctx), gen: gen} }
 }
 
 // Update routes messages to the handlers below.
@@ -195,13 +237,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.w, m.h = msg.Width, msg.Height
 		m.fixScroll()
 		return m, nil
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		return m.handleKey(msg)
 	case tickMsg:
 		return m.handleTick()
 	case fastMsg:
+		if msg.gen != m.gen {
+			return m, nil
+		}
 		return m.applyFast(msg.data), nil
 	case slowMsg:
+		if msg.gen != m.gen {
+			return m, nil
+		}
 		return m.applySlow(msg.data), nil
 	case actionMsg:
 		return m.handleAction(msg)
@@ -216,11 +264,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) handleTick() (tea.Model, tea.Cmd) {
 	cmds := []tea.Cmd{m.tick()}
 	m.ticks++
-	if !m.fastInFlight {
+	if !m.fastInFlight && m.groupDue(fastSections) {
 		m.fastInFlight = true
 		cmds = append(cmds, m.fetchFast())
 	}
-	if m.ticks%m.opts.SlowEvery == 0 && !m.slowInFlight {
+	if m.ticks%m.opts.SlowEvery == 0 && !m.slowInFlight && m.groupDue(slowSections) {
 		m.slowInFlight = true
 		cmds = append(cmds, m.fetchSlow())
 	}
@@ -229,18 +277,19 @@ func (m Model) handleTick() (tea.Model, tea.Cmd) {
 
 func (m Model) applyFast(d Fast) Model {
 	key := m.selectedKey()
-	m.fastInFlight, m.fastLoaded = false, true
-	m.errs = copyErrs(m.errs)
+	m.fastInFlight = false
+	m.errs, m.panels = copyErrs(m.errs), copyPanels(m.panels)
 	m.section(d.Errs, SecApps, func() { m.apps = d.Apps })
 	m.section(d.Errs, SecDeploys, func() { m.deploys = d.Deploys })
 	m.section(d.Errs, SecAttention, func() { m.attention = d.Attention })
+	m.fixScroll()
 	return m.reselect(key)
 }
 
 func (m Model) applySlow(d Slow) Model {
 	key := m.selectedKey()
-	m.slowInFlight, m.slowLoaded = false, true
-	m.errs = copyErrs(m.errs)
+	m.slowInFlight = false
+	m.errs, m.panels = copyErrs(m.errs), copyPanels(m.panels)
 	m.section(d.Errs, SecDatabases, func() { m.databases = d.Databases })
 	m.section(d.Errs, SecNodes, func() { m.nodes = d.Nodes })
 	m.section(d.Errs, SecDomains, func() { m.domains = d.Domains })
@@ -251,14 +300,28 @@ func (m Model) applySlow(d Slow) Model {
 }
 
 // section records a failed section's error and keeps its previous data,
-// or clears the error and applies fresh data.
+// or clears the error and applies fresh data. A failure that lands before
+// the panel's backoff deadline is not counted, so the schedule stays honest.
 func (m *Model) section(errs map[string]string, sec string, apply func()) {
+	now := m.opts.Now()
 	if msg, bad := errs[sec]; bad {
 		m.errs[sec] = msg
+		p := m.panels[sec]
+		if p.failures > 0 && now.Before(p.nextRetry) {
+			return
+		}
+		if p.failures == 0 {
+			p.failSince = now
+		}
+		p.failures++
+		p.reason, p.auth = shortReason(msg), authFailure(msg)
+		p.nextRetry = now.Add(m.backoff(p.failures))
+		m.panels[sec] = p
 		return
 	}
 	delete(m.errs, sec)
 	apply()
+	m.panels[sec] = panel{loaded: true, lastOK: now}
 }
 
 func copyErrs(in map[string]string) map[string]string {

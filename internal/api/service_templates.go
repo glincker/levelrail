@@ -73,7 +73,7 @@ type serviceTemplateDetail struct {
 }
 
 // handleListServiceTemplates handles GET /api/v1/service-templates: the
-// full catalog.Templates catalog, static and in-memory, no store
+// full catalog.Templates() catalog, static and in-memory, no store
 // involved.
 func (rt *Router) handleListServiceTemplates(w http.ResponseWriter, r *http.Request) {
 	filter, bad := parseTemplateFilter(r)
@@ -111,7 +111,7 @@ func (rt *Router) handleListServiceTemplates(w http.ResponseWriter, r *http.Requ
 }
 
 // handleGetServiceTemplate handles GET /api/v1/service-templates/{id}:
-// one catalog.Templates entry, or one operator-defined custom template
+// one catalog.Templates() entry, or one operator-defined custom template
 // (resolveTemplate), including its full Compose body either way.
 func (rt *Router) handleGetServiceTemplate(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
@@ -132,7 +132,7 @@ func (rt *Router) handleGetServiceTemplate(w http.ResponseWriter, r *http.Reques
 
 // templateView is the common shape handleGetServiceTemplate and
 // handleDeployServiceTemplateNow both work with, whichever of
-// catalog.Templates (static) or store.CustomTemplate (operator-defined,
+// catalog.Templates() (static) or store.CustomTemplate (operator-defined,
 // service_templates_custom.go) resolveTemplate found id in. This is
 // what lets a custom template reuse the one-click deploy path with no
 // second deploy mechanism: both branches end up as the same templateView.
@@ -153,7 +153,7 @@ type templateView struct {
 	templateFacts
 }
 
-// resolveTemplate looks id up in catalog.Templates first (static, so
+// resolveTemplate looks id up in catalog.Templates() first (static, so
 // this is a cheap map read via rt.templateRequiresConfig), then falls
 // back to rt.customTemplates: catalog IDs are hand-written slugs
 // (catalog's own ID convention), custom template IDs are always
@@ -281,12 +281,12 @@ func (rt *Router) generateOneClickAppName(ctx context.Context, templateID string
 }
 
 // computeTemplateRequiresConfig builds Router.templateRequiresConfig:
-// one bool per catalog.Templates entry, keyed by ID, reporting whether
+// one bool per catalog.Templates() entry, keyed by ID, reporting whether
 // that template's Compose body has any SERVICE_ magic var
 // compose.ResolveMagicVars can't resolve on its own. That's the exact
 // same signal handleDeployCompose already turns into a hard "unresolved
 // template variable(s)" error at real deploy time, computed once here
-// (catalog.Templates is static for the process lifetime, so NewRouter
+// (catalog.Templates() is static for the process lifetime, so NewRouter
 // calling this once is instance state, not a package-level cache) with
 // a detection-only generate/persist pair that never touches real secret
 // storage.
@@ -296,8 +296,8 @@ func (rt *Router) templateNeedsConfig(id string) bool {
 }
 
 func computeTemplateRequiresConfig() map[string]bool {
-	out := make(map[string]bool, len(catalog.Templates))
-	for _, tpl := range catalog.Templates {
+	out := make(map[string]bool, len(catalog.Templates()))
+	for _, tpl := range catalog.Templates() {
 		out[tpl.ID] = composeNeedsConfiguration(tpl.Compose)
 	}
 	return out
@@ -307,7 +307,7 @@ func computeTemplateRequiresConfig() map[string]bool {
 // SERVICE_ magic var compose.ResolveMagicVars can't resolve on its own:
 // the exact same signal handleDeployCompose already turns into a hard
 // "unresolved template variable(s)" error at real deploy time. Shared by
-// computeTemplateRequiresConfig (catalog.Templates, computed once at
+// computeTemplateRequiresConfig (catalog.Templates(), computed once at
 // startup since that catalog is static for the process lifetime) and
 // resolveTemplate's own custom-template branch (computed per request,
 // since store.CustomTemplate rows are created and deleted at runtime).

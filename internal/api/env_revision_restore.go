@@ -56,7 +56,7 @@ type envRevisionRestoreResource struct {
 // It writes the old env as a new revision, so history is never rewritten.
 func (rt *Router) handleRestoreEnvRevision(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	if rt.refuseIfProtected(w, r, name) {
+	if rt.refuseIfProtected(w, r, name) || rt.refuseIfProtectedEnvironment(w, r, name, hintRuntimeChangeProtected) {
 		return
 	}
 	var req envRevisionRestoreRequest

@@ -101,6 +101,10 @@ func (s Store) Tokens(ctx context.Context, cfg Config, now time.Time) (current, 
 	}
 	if !cfg.GraceUntil.IsZero() && now.Before(cfg.GraceUntil) {
 		previous, _ = s.Secrets.Resolve(ctx, OwnerKey, prevPrefix+suffix(cfg.Name))
+	} else if !cfg.GraceUntil.IsZero() {
+		// Past the grace window the old token is useless, so it should not stay at rest.
+		// Best effort: a failed cleanup must not fail the read, the next read retries.
+		_ = s.dropPrevious(ctx, cfg.Name)
 	}
 	return current, previous, nil
 }

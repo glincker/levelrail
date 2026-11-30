@@ -12,7 +12,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 2
 fail=0
 checks=0
 
-jobs="changes plan build-vet cross-compile lint kit tfprovider test-go test-api test-rest web-check web-test install-sh install-cli-macos install-cli-windows release-pacing"
+jobs="changes plan build-vet regen-drift cross-compile lint kit tfprovider test-go test-api test-rest web-check web-test install-sh install-cli-macos install-cli-windows release-pacing"
 
 needs_json() {
 	local spec="$*" job doc='{}' kv key val
@@ -57,6 +57,10 @@ case_ "ready PR, nothing affected, all green" PASS
 case_ "ready PR, every needed lane success" PASS $all_heavy
 case_ "draft, heavy lanes skipped" PASS changes.draft=true $all_heavy $heavy_skipped
 case_ "draft, cheap lane build-vet failed" FAIL changes.draft=true $all_heavy $heavy_skipped build-vet=failure
+case_ "regen-drift failed" FAIL $go_ready regen-drift=failure
+case_ "regen-drift cancelled" FAIL $go_ready regen-drift=cancelled
+case_ "draft, regen-drift failed" FAIL changes.draft=true regen-drift=failure
+case_ "regen-drift skipped when nothing is affected" PASS regen-drift=skipped
 case_ "draft, lint failed" FAIL changes.draft=true lint=failure
 case_ "draft, web-check failed" FAIL changes.draft=true web-check=failure
 case_ "draft, cheap lane cancelled" FAIL changes.draft=true lint=cancelled

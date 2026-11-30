@@ -16,6 +16,10 @@ export const POLICY_RULE_IDS = [
   'forbid_host_mounts',
   'required_labels',
   'max_replicas',
+  'forbid_latest_tag',
+  'require_image_digest',
+  'require_resource_limits',
+  'require_image_signature',
 ] as const
 
 export type PolicyRuleId = (typeof POLICY_RULE_IDS)[number]

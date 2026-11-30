@@ -3,9 +3,13 @@
 # Installs levelrail-cli on Windows, the client for an already-running
 # Levelrail control plane. Per-user install, never needs admin.
 #
-# Usage (as a file): .\install-cli.ps1 [-Version v0.3.0] [-Uninstall]
-#   -Version    release tag to install (same as LEVELRAIL_VERSION)
-#   -Uninstall  remove the binary and its PATH entry
+# Also installs lrail.exe (a copy, symlinks need rights on Windows) and a
+# PowerShell completion script. Running it again upgrades both.
+#
+# Usage (as a file): .\install-cli.ps1 [-Version v0.3.0] [-Uninstall] [-NoCompletions]
+#   -Version        release tag to install (same as LEVELRAIL_VERSION)
+#   -Uninstall      remove the binaries, completion script and PATH entry
+#   -NoCompletions  do not write the PowerShell completion script
 #
 # Env overrides (the only way to pass options through "irm | iex"):
 #   LEVELRAIL_VERSION          release tag to install, e.g. v0.3.0
@@ -25,14 +29,16 @@
 [CmdletBinding()]
 param(
     [string]$Version,
-    [switch]$Uninstall
+    [switch]$Uninstall,
+    [switch]$NoCompletions
 )
 
 function Invoke-LevelrailCliInstall {
     [CmdletBinding()]
     param(
         [string]$Version,
-        [switch]$Uninstall
+        [switch]$Uninstall,
+        [switch]$NoCompletions
     )
 
     # Scoped to this function so "irm | iex" does not leave strict mode on in the caller's session.
@@ -43,7 +49,7 @@ function Invoke-LevelrailCliInstall {
     $repo = 'glincker/levelrail'
     $binaryName = 'levelrail-cli'
     $exeName = "$binaryName.exe"
-    $cosignIdentity = "https://github.com/$repo/\.github/workflows/release\.yml@.*"
+    $cosignIdentity = '^https://github\.com/glincker/levelrail/\.github/workflows/release\.yml@refs/(tags/v.*|heads/main)$'
     $cosignIssuer = 'https://token.actions.githubusercontent.com'
 
     function Get-EnvValue([string]$Name) {
@@ -71,6 +77,14 @@ function Invoke-LevelrailCliInstall {
         $installDir = Join-Path $localAppData 'Levelrail\bin'
     }
     $binPath = Join-Path $installDir $exeName
+    $shortPath = Join-Path $installDir 'lrail.exe'
+    $completionDir = Join-Path (Split-Path -Parent $installDir) 'completions'
+    $completionPath = Join-Path $completionDir 'levelrail-cli.ps1'
+    $recordPath = Join-Path $installDir '.levelrail-cli-installed-files'
+    $shortCompletionPath = Join-Path $completionDir 'lrail.ps1'
+    # First release that publishes checksums.txt.sigstore.json.
+    $signedFrom = Get-EnvValue 'LEVELRAIL_SIGNED_FROM'
+    if (-not $signedFrom) { $signedFrom = '0.2.0' }
     $verifyMode = Get-EnvValue 'APP_INSTALL_VERIFY'
     if (-not $verifyMode) { $verifyMode = 'auto' }
     if (@('auto', 'require', 'off') -notcontains $verifyMode) {
@@ -220,6 +234,13 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         return [string]$pick.tag_name
     }
 
+    # True for a plain x.y.z tag at or above $signedFrom; anything else is unknown and stays lenient.
+    function Test-SignedEra([string]$Tag) {
+        $core = ($Tag.TrimStart('v') -split '[-+]')[0]
+        $floor = ($signedFrom.TrimStart('v') -split '[-+]')[0]
+        try { return ([version]$core) -ge ([version]$floor) } catch { return $false }
+    }
+
     function Confirm-Signature([string]$SumsFile, [string]$BaseUrl, [string]$VersionTag) {
         if ($verifyMode -eq 'off') { return }
         $cosign = Get-Command cosign -ErrorAction SilentlyContinue
@@ -235,11 +256,28 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
             Invoke-Download "$BaseUrl/checksums.txt.sigstore.json" $bundle 60
         } catch {
             if ($verifyMode -eq 'require') { Stop-Install "APP_INSTALL_VERIFY=require but $VersionTag publishes no checksums.txt.sigstore.json" }
+            if (Test-SignedEra $VersionTag) {
+                if ((Get-EnvValue 'LEVELRAIL_SKIP_VERIFY') -eq '1') {
+                    Write-Warn "LEVELRAIL_SKIP_VERIFY=1: $VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, installing on the checksum alone"
+                    return
+                }
+                Stop-Install "$VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry, or set LEVELRAIL_SKIP_VERIFY=1 (or APP_INSTALL_VERIFY=off) to install on the checksum alone."
+            }
             Write-Warn "$VersionTag publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
             return
         }
-        & $cosign.Source verify-blob --bundle $bundle --certificate-identity-regexp $cosignIdentity --certificate-oidc-issuer $cosignIssuer $SumsFile *> $null
-        if ($LASTEXITCODE -ne 0) {
+        # Windows PowerShell 5.1 turns native stderr into a terminating error under Stop, so relax it for this call only.
+        $savedPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $null = & $cosign.Source verify-blob --bundle $bundle --certificate-identity-regexp $cosignIdentity --certificate-oidc-issuer $cosignIssuer $SumsFile 2>&1
+            $cosignExit = $LASTEXITCODE
+        } catch {
+            $cosignExit = 1
+        } finally {
+            $ErrorActionPreference = $savedPreference
+        }
+        if ($cosignExit -ne 0) {
             Stop-Install "cosign signature verification of checksums.txt failed for $VersionTag, refusing to install"
         }
         Write-Info 'Signature verified (cosign, keyless).'
@@ -324,6 +362,28 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         } else {
             Write-Info "$binPath not found, nothing to remove."
         }
+        # Only files this installer recorded are deleted, so a lrail.exe or script from elsewhere survives.
+        $recorded = @()
+        if (Test-Path -LiteralPath $recordPath -PathType Leaf) {
+            $recorded = @(Get-Content -LiteralPath $recordPath | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        }
+        foreach ($extra in @($shortPath, $completionPath, $shortCompletionPath)) {
+            if (-not (Test-Path -LiteralPath $extra)) { continue }
+            if ($recorded -contains $extra) {
+                try {
+                    Remove-Item -LiteralPath $extra -Force
+                } catch {
+                    Stop-Install "could not remove ${extra}: $($_.Exception.Message). Close any terminal running it and try again."
+                }
+                Write-Info "Removed $extra."
+            } else {
+                Write-Warn "$extra was not written by this installer, leaving it alone"
+            }
+        }
+        if (Test-Path -LiteralPath $recordPath) { Remove-Item -LiteralPath $recordPath -Force -ErrorAction SilentlyContinue }
+        if ((Test-Path -LiteralPath $completionDir) -and -not (Get-ChildItem -LiteralPath $completionDir -Force)) {
+            Remove-Item -LiteralPath $completionDir -Force
+        }
         if ((Test-Path -LiteralPath $installDir) -and -not (Get-ChildItem -LiteralPath $installDir -Force)) {
             Remove-Item -LiteralPath $installDir -Force
         }
@@ -354,6 +414,71 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     }
     Write-Info "Installed $binPath ($tag)."
 
+    # Paths written by this run; uninstall deletes only these.
+    $written = New-Object System.Collections.Generic.List[string]
+    $shortOk = $false
+    $hashNew = (Get-FileHash -LiteralPath $binPath -Algorithm SHA256).Hash
+    # A lrail.exe this installer did not write (not in the install record, not our binary) is left alone, like the sh installer.
+    $shortForeign = $false
+    if (Test-Path -LiteralPath $shortPath) {
+        $recordedBefore = @()
+        if (Test-Path -LiteralPath $recordPath -PathType Leaf) {
+            $recordedBefore = @(Get-Content -LiteralPath $recordPath | ForEach-Object { $_.Trim() })
+        }
+        $sameAsNew = (Get-FileHash -LiteralPath $shortPath -Algorithm SHA256).Hash -eq $hashNew
+        if (($recordedBefore -notcontains $shortPath) -and -not $sameAsNew) {
+            $shortForeign = $true
+            Write-Warn "$shortPath already exists and this installer did not create it, leaving it alone and skipping the lrail completions"
+        }
+    }
+    for ($attempt = 1; $attempt -le 3 -and -not $shortOk -and -not $shortForeign; $attempt++) {
+        try {
+            Copy-Item -LiteralPath $binPath -Destination $shortPath -Force
+            $shortOk = $true
+        } catch {
+            if ($attempt -lt 3) { Start-Sleep -Seconds 1 }
+        }
+    }
+    if ($shortOk) {
+        $written.Add($shortPath)
+    } elseif ($shortForeign) {
+        # Already warned above; nothing to copy or record.
+    } elseif ((Test-Path -LiteralPath $shortPath) -and ((Get-FileHash -LiteralPath $shortPath -Algorithm SHA256).Hash -ne $hashNew)) {
+        # A locked, older lrail.exe would keep running the previous release, so say so loudly.
+        Stop-Install "could not replace ${shortPath} and it is older than $binPath. Close any terminal running lrail and run the installer again."
+    } else {
+        Write-Warn "could not write ${shortPath}. $binaryName still works."
+    }
+
+    $completionDone = $false
+    if (-not $NoCompletions) {
+        try {
+            New-Item -ItemType Directory -Path $completionDir -Force | Out-Null
+            $script = & $binPath completion powershell
+            if ($LASTEXITCODE -eq 0 -and $script) {
+                Set-Content -LiteralPath $completionPath -Value $script -Encoding UTF8
+                $written.Add($completionPath)
+                $completionDone = $true
+                if ($shortOk) {
+                    $shortScript = & $shortPath completion powershell
+                    if ($LASTEXITCODE -eq 0 -and $shortScript) {
+                        Set-Content -LiteralPath $shortCompletionPath -Value $shortScript -Encoding UTF8
+                        $written.Add($shortCompletionPath)
+                    }
+                }
+            } else {
+                Write-Warn 'this release has no PowerShell completion, skipping it'
+            }
+        } catch {
+            Write-Warn "could not write the PowerShell completion: $($_.Exception.Message)"
+        }
+    }
+    try {
+        Set-Content -LiteralPath $recordPath -Value $written -Encoding UTF8
+    } catch {
+        Write-Warn "could not write the install record ${recordPath}: $($_.Exception.Message). Uninstall will leave lrail.exe and the completion script alone."
+    }
+
     $pathState = Add-ToPath $installDir
     switch ($pathState) {
         'added' { Write-Info "Added $installDir to your user PATH. New terminals pick it up; this one already has it." }
@@ -364,7 +489,11 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     Write-Info ''
     Write-Info 'Next: point it at your running instance and log in.'
     Write-Info '  $env:APP_API_URL = "https://your-dashboard-domain"'
-    Write-Info "  $binaryName auth login --device"
+    Write-Info "  lrail auth login --device"
+    if ($completionDone) {
+        Write-Info "Tab completion: add this line to your PowerShell profile ($PROFILE):"
+        Write-Info ("  . '" + $completionPath.Replace("'", "''") + "'")
+    }
     Write-Info ''
     Write-Info 'To uninstall, run in PowerShell:'
     Write-Info "  & ([scriptblock]::Create((irm https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1))) -Uninstall"
@@ -373,7 +502,7 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
 
 $levelrailFailed = $false
 try {
-    Invoke-LevelrailCliInstall -Version $Version -Uninstall:$Uninstall
+    Invoke-LevelrailCliInstall -Version $Version -Uninstall:$Uninstall -NoCompletions:$NoCompletions
 } catch {
     $levelrailFailed = $true
     [Console]::Error.WriteLine("error: $($_.Exception.Message)")

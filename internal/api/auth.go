@@ -233,6 +233,7 @@ func (rt *Router) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 			writeError(w, http.StatusUnauthorized, "authentication required")
 			return
 		}
+		setServerVersionHeader(w)
 		next(w, r)
 	}
 }
@@ -313,7 +314,7 @@ func (rt *Router) requireAbilityForResource(required string, resourceFn func(*ht
 // passes or fails, and it still records a rejection (a 403 from the
 // ability check below) the same as it records any other status.
 func (rt *Router) requireAbilityDecided(required string, decide authzDecision, next http.HandlerFunc) http.HandlerFunc {
-	next = rt.withBranchReadyGate(rt.withTeamGate(required, next))
+	next = rt.withBranchReadyGate(rt.withTeamGate(required, rt.withDomainClaimCaller(next)))
 	return func(w http.ResponseWriter, r *http.Request) {
 		if pinned, ok := rt.currentPinnedSession(r); ok {
 			if !rt.pinnedOriginUsable(r.Context(), pinned) {
@@ -348,6 +349,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 					writeError(w, http.StatusForbidden, "this session link lacks the required ability (needs "+required+")")
 					return
 				}
+				setServerVersionHeader(w)
 				markTimingCaller(r, pinned.pinnedAbilities)
 				next(w, r)
 			}
@@ -386,6 +388,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 					writeError(w, http.StatusForbidden, "your account lacks the required ability (needs "+required+")")
 					return
 				}
+				setServerVersionHeader(w)
 				markTimingCaller(r, user.Abilities)
 				next(w, r)
 			}
@@ -476,6 +479,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 		}
 
 		r = r.WithContext(withTokenIdentity(withAgentName(r.Context(), rec.AgentName), rec))
+		setServerVersionHeader(w)
 		markTimingCaller(r, rec.Abilities)
 		rt.callAudited(w, r, required, "token", rec.ID, rec.Name, next)
 	}
@@ -799,4 +803,19 @@ func BootstrapAdmin(ctx context.Context, s AuthStore, username, password string)
 		return fmt.Errorf("api: bootstrap admin: save: %w", err)
 	}
 	return nil
+}
+
+// withDomainClaimCaller lets the store apply the root-only domain rules and
+// the scoped project's team on every write path, not only the handlers that check them.
+func (rt *Router) withDomainClaimCaller(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			next(w, r)
+			return
+		}
+		// Resolved here, not lazily: the store asks inside a write transaction, where a lookup would wait on its lock.
+		root := rt.callerIsRoot(r)
+		ctx := store.WithDomainClaimCaller(r.Context(), func() bool { return root }, defaultProjectFor(r, ""))
+		next(w, r.WithContext(store.WithPlatformHosts(ctx, rt.platformHostSet)))
+	}
 }

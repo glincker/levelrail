@@ -23,6 +23,8 @@ export interface SecretProvider {
   client_id?: string
   updated_at: string
   rotation_grace_until?: string
+  // Non-blocking problems, such as plain http to a private address.
+  warnings?: string[]
 }
 
 export interface PutSecretProviderRequest {
@@ -38,6 +40,7 @@ export interface PutSecretProviderRequest {
 export interface SecretProviderTestResult {
   ok: boolean
   reason?: string
+  warnings?: string[]
 }
 
 export const secretProviderKeys = {

@@ -363,9 +363,19 @@ func PerNodeChildName(parent, nodeID string) string {
 type ErrDomainTaken struct {
 	Domain string
 	Owner  string
+	// Reason is empty for another app or site, else one of the DomainTaken* values.
+	Reason string
 }
 
 // Error names the domain and the service that already owns it.
 func (e *ErrDomainTaken) Error() string {
+	switch e.Reason {
+	case DomainTakenByPlatform:
+		return fmt.Sprintf("store: domain %q is served by %s", e.Domain, e.Owner)
+	case DomainTakenByTeam:
+		return fmt.Sprintf("store: domain %q is under a wildcard domain owned by another team", e.Domain)
+	case DomainTakenHeld:
+		return fmt.Sprintf("store: domain %q was released by another team and is held for it for now", e.Domain)
+	}
 	return fmt.Sprintf("store: domain %q is already in use by service %q", e.Domain, e.Owner)
 }

@@ -8,6 +8,7 @@ import settingsEn from '../locales/en/settings.json'
 import signInEn from '../locales/en/signIn.json'
 import commonEn from '../locales/en/common.json'
 import tokenExpiryEn from '../locales/en/tokenExpiry.json'
+import tokenNetworksEn from '../locales/en/tokenNetworks.json'
 import { BrandContext } from '../lib/brandContext'
 import type { Brand } from '../types/brand'
 import type { TokenResource } from '../types/token'
@@ -16,7 +17,7 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings', 'signIn', 'common', 'tokenExpiry'],
+  ns: ['settings', 'signIn', 'common', 'tokenExpiry', 'tokenNetworks'],
   defaultNS: 'settings',
   resources: {
     en: {
@@ -24,6 +25,7 @@ void testI18n.use(initReactI18next).init({
       signIn: signInEn,
       common: commonEn,
       tokenExpiry: tokenExpiryEn,
+      tokenNetworks: tokenNetworksEn,
     },
   },
   interpolation: { escapeValue: false },
@@ -175,5 +177,19 @@ describe('TokenTable', () => {
       screen.getByRole('button', { name: 'Rotate cli-pairing laptop' }),
     )
     expect(screen.getByText('Rotate this CLI token?')).toBeVisible()
+  })
+
+  it('shows a network badge and opens the networks dialog from Edit', () => {
+    renderTable([token({ allowed_networks: ['10.0.0.0/8', '192.168.1.5'] })])
+    expect(screen.getByText('Networks: 2')).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: /Edit allowed networks/i }),
+    )
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('shows no network badge for an unrestricted token', () => {
+    renderTable([token({})])
+    expect(screen.queryByText(/Networks: \d/)).not.toBeInTheDocument()
   })
 })

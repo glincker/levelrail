@@ -18,7 +18,7 @@ type cmdNode = clitree.Node
 var cliCommandTree = clitree.Tree
 
 // Flags offered as completions at every command depth.
-var globalFlags = []string{"--json", "--output", "--query", "--token", "--api-url", "--debug", "--insecure-http", "--no-color", "--no-input", "--api-timeout", "--api-retries", "-h", "--help"}
+var globalFlags = []string{"--json", "--output", "--query", "--token", "--api-url", "--debug", "--insecure-http", "--no-color", "--no-input", "--non-interactive", "--api-timeout", "--api-retries", "-h", "--help"}
 
 var globalFlagSet = func() map[string]bool {
 	m := make(map[string]bool, len(globalFlags))

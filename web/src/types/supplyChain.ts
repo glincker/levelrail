@@ -85,3 +85,27 @@ export interface SupplyChainSettingsInput {
   scan_enabled?: boolean
   scan_gate?: ScanGate
 }
+
+// GET/POST .../supply-chain/exceptions and DELETE .../exceptions/{id}.
+export interface ScanException {
+  id: string
+  vuln_id: string
+  owner: string
+  reason: string
+  expires_at: string
+  expired: boolean
+  created_at: string
+  created_by?: string
+}
+
+export interface ScanExceptionList {
+  exceptions: ScanException[]
+  max_days: number
+}
+
+export interface ScanExceptionInput {
+  vuln_id: string
+  owner: string
+  reason: string
+  expires_at: string
+}

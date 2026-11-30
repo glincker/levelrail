@@ -76,7 +76,7 @@ func printAIChatEventHuman(stdout, stderr io.Writer, ev apiclient.AIChatSSEEvent
 		_, _ = fmt.Fprint(stdout, ev.Text)
 		*sawText = true
 	case "tool_call_proposed":
-		_, _ = fmt.Fprintf(stderr, "\n[pending confirmation] %s (confirmation_id=%s)\n  resolve: %s ai sessions resolve <session> %s --approve|--reject\n", ev.Name, ev.ConfirmationID, "levelrail-cli", ev.ConfirmationID)
+		_, _ = fmt.Fprintf(stderr, "\n[pending confirmation] %s (confirmation_id=%s)\n  resolve: %s ai sessions resolve <session> %s --approve|--reject\n", ev.Name, ev.ConfirmationID, cliProg, ev.ConfirmationID)
 	case "tool_result":
 		if ev.ActingAs != "" {
 			_, _ = fmt.Fprintf(stderr, "\n[tool] %s%s\n", ev.Name, aiToolActor(ev.ActingAs, ev.Abilities))

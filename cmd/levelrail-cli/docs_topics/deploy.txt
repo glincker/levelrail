@@ -1,0 +1,15 @@
+Deploy: ship a directory, an image or the newest commit, then confirm it landed.
+
+  {prog} up [dir]                        create or update the app from this directory and follow the deploy
+  {prog} deploy [dir]                    upload a directory, build it on the control plane and follow the deploy
+  {prog} deploy <app> --image IMAGE      deploy an already built image
+  {prog} deploy <app> --latest           deploy the newest commit of a git app
+  {prog} apps wait <app>                 wait for the latest deploy: 0 success, 5 failed, 6 timeout
+  {prog} apps deploys show <app>         the newest deploy, with the failing step and suggested fix
+  {prog} logs failure <app>              the last lines of the crashlooping container or failed deploy
+  {prog} rollback <app>                  go back to the previous successful deploy
+
+"deploy <app> --image" returns once the server accepts it; follow it with
+"apps wait" in CI. "rollback --diff" shows what a rollback would change first.
+
+Next: {prog} docs troubleshooting, {prog} deploy --help

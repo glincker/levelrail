@@ -18,6 +18,8 @@ const (
 	HeldKindGit   = "git"
 	// HeldKindPush is a git push parked for approval, replayed from the push mirror.
 	HeldKindPush = "push"
+	// HeldKindCompose is a compose deploy parked for approval, replayed from Compose.
+	HeldKindCompose = "compose"
 )
 
 // HeldRequest is what a held deploy needs to be replayed after its freeze.
@@ -47,6 +49,15 @@ type HeldRequest struct {
 	// BuildSettings snapshots the app's build settings at hold time, so an
 	// approval binds what gets built. Nil (queued, not held) reads them at run time.
 	BuildSettings *HeldBuildSettings `json:"build_settings,omitempty"`
+	// Compose and its options are what an approved compose hold deploys, so the
+	// approval binds the exact file. AllowBindMounts records the requester's root check.
+	Compose           string              `json:"compose,omitempty"`
+	ComposeSource     string              `json:"compose_source,omitempty"`
+	TemplateID        string              `json:"template_id,omitempty"`
+	Profiles          []string            `json:"profiles,omitempty"`
+	CapGrants         map[string][]string `json:"cap_grants,omitempty"`
+	DropUngrantedCaps bool                `json:"drop_ungranted_caps,omitempty"`
+	AllowBindMounts   bool                `json:"allow_bind_mounts,omitempty"`
 }
 
 // HeldBuildSettings is the snapshot of store.AppBuildSettings a hold carries.

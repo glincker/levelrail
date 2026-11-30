@@ -255,6 +255,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsSecrets(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "upgrade":
 		return runAppsUpgrade(prog, args[1:], stdout, stderr, lookupEnv)
+	case "template-upgrade":
+		return runAppsTemplateUpgrade(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as above
 	case "upgrade-plan":
 		return runAppsUpgradePlan(prog, args[1:], stdout, stderr, lookupEnv)
 	case "analyze":
@@ -329,7 +331,6 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsIntegrations(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps subcommand %q\n", prog, args[0]) //nolint:gosec // same guard as above
-		_, _ = fmt.Fprint(stderr, unknownVerbHint(prog, []string{"apps"}, args[0]))
 		return exitUsage
 	}
 }
@@ -389,6 +390,7 @@ func appsUsage(prog string) string {
   %[1]s apps auto-update enable|disable|status|check <name> [flags]   redeploy automatically when the image tag moves to a new digest
   %[1]s apps upgrade-plan <name> [flags]   show what a template upgrade would change (read-only)
   %[1]s apps upgrade <name> --yes [flags]   apply a template upgrade, watch it and roll back on failure
+  %[1]s apps template-upgrade fleet|bulk [flags]   list upgradable template apps, dry run then apply a low risk bulk upgrade with a confirm token
   %[1]s apps settings predeploy-snapshot <name> [--mode off|on|require]   snapshot linked databases before each deploy; "apps rollback <name> --with-data" restores them
   %[1]s apps restore <name> [flags]                              bring a deleted app back, stopped, within the undo window
   %[1]s apps recently-deleted list|restore [kind name] [flags]   restore a deleted app or database within the undo window

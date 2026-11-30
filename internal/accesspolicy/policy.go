@@ -186,3 +186,21 @@ func (r Rules) OverCap(rank, total int) Verdict {
 	}
 	return Allowed
 }
+
+// AddrInNetworks reports whether addr is inside any prefix. An empty list
+// allows every address; an invalid address never passes a non-empty list.
+func AddrInNetworks(list []netip.Prefix, addr netip.Addr) bool {
+	if len(list) == 0 {
+		return true
+	}
+	if !addr.IsValid() {
+		return false
+	}
+	addr = addr.Unmap()
+	for _, p := range list {
+		if p.Contains(addr) {
+			return true
+		}
+	}
+	return false
+}

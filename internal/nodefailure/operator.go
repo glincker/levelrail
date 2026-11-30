@@ -43,7 +43,7 @@ func (c *Controller) Status(ctx context.Context, nodeID string) (Status, error) 
 }
 
 func (c *Controller) statusFor(ctx context.Context, n store.Node) (Status, error) {
-	mode, grace, err := c.policy(ctx, n.ID)
+	mode, grace, err := c.policy(ctx, n)
 	if err != nil {
 		return Status{}, err
 	}
@@ -113,7 +113,7 @@ func (c *Controller) MarkLost(ctx context.Context, nodeID string, dryRun bool) (
 	if err != nil {
 		return Status{}, err
 	}
-	_, grace, err := c.policy(ctx, nodeID)
+	_, grace, err := c.policy(ctx, *n)
 	if err != nil {
 		return Status{}, err
 	}

@@ -33,6 +33,9 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	if rt.refuseIfEmergencyLocked(w, r) {
+		return
+	}
 	if err := validateAppResource(req); err != nil {
 		writeAppInvalid(w, err)
 		return
@@ -55,7 +58,14 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if !rt.requireWildcardDNS01(w, r, req.Domains) {
+	if req.Target != nil {
+		rt.createK8sTargetApp(w, r, req)
+		return
+	}
+	if !rt.requireWildcardDNS01(w, r, req.Domains, nil) {
+		return
+	}
+	if !rt.refusePlatformDomains(w, r, req.Domains) {
 		return
 	}
 	if _, err := envredact.Merge(req.Env, nil); err != nil {
@@ -143,6 +153,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	desired := req.toDesiredService()
+	desired.ProjectID = req.ProjectID
 	// Required: false for every entry here, since this endpoint has no
 	// { required: true } concept of its own to carry over (that only
 	// ever comes from app.yaml, via internal/deploy's translate.go); the
@@ -156,6 +167,14 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	desired.RegistryCredentialID = credentialID
+	gate := desired
+	gate.ProjectID, gate.EnvironmentID = req.ProjectID, defaultEnvID
+	if req.EnvironmentID != "" {
+		gate.EnvironmentID = req.EnvironmentID
+	}
+	if !spec.IsPendingImage(desired.Image) && !rt.policyAdmit(w, r, gate) {
+		return
+	}
 	// Before admission: a registry round trip must not hold the port lock.
 	resolution, createTrace := rt.resolveCreateImage(r.Context(), &desired)
 
@@ -294,6 +313,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	}
 	rt.redactAppResponse(r.Context(), &req, desired)
 	rt.attachSecretPolicy(r.Context(), &req, desired)
+	rt.autoProtectNewVolumes(r.Context(), nil, []store.DesiredService{desired})
 	rt.changes.Publish(changeApps, req.Name)
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusCreated, req)

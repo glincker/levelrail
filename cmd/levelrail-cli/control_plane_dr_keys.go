@@ -208,6 +208,9 @@ func runEscrowOpen(prog string, args []string, stdout, stderr io.Writer) int {
 	for _, name := range written {
 		_, _ = fmt.Fprintf(stdout, "wrote %s\n", filepath.Join(*extract, name))
 	}
+	if _, ok := payload.Files["backup-encryption.key"]; !ok {
+		_, _ = fmt.Fprintln(stderr, "Warning: this bundle predates escrow of backup-encryption.key, so it cannot restore sealed app data backups. Generate a new bundle on the running server.")
+	}
 	_, _ = fmt.Fprintln(stderr, "Copy these files into the new server's data directory before starting it. Delete this directory once you have.")
 	return exitOK
 }

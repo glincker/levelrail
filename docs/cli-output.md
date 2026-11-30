@@ -1,6 +1,6 @@
 ---
 title: "CLI output formats"
-description: Output formats for every list and get command, and how jsonpath maps to JMESPath.
+description: "Choose a format for any levelrail-cli list or get command with --output, and filter results with --query using jsonpath or JMESPath."
 "og:url": "https://docs.levelrail.com/cli-output"
 ---
 
@@ -32,3 +32,9 @@ The jsonpath support is a small subset: `.key`, `[n]`, `[*]`, quoted literals su
 | Filter | not supported | `[?status=='running'].name` |
 
 Multiple jsonpath matches are joined by a space. Objects and arrays print as compact JSON.
+
+## Related pages
+
+- [CLI reference](/cli-reference) lists every command and flag.
+- [Deploy from the CLI](/deploy-from-cli) shows output formats in a script.
+- [CLI console](/cli-console) is the interactive prompt.

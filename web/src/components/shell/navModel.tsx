@@ -407,7 +407,7 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     '/security/image-scanning',
     glass('ShieldAlert'),
   ),
-  folded('clusters', 'Clusters', '/clusters', glass('Boxes')),
+  folded('clusters', 'Kubernetes', '/clusters', glass('Boxes')),
   folded(
     'bootstrap',
     'Bootstrap scripts',

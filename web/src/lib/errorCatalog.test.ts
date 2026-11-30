@@ -67,3 +67,14 @@ describe('error catalog', () => {
     expect(isSafeServerText('internal error')).toBe(false)
   })
 })
+
+describe('emergency lock and token network refusals', () => {
+  it('maps the 423 code and a bare 423 to one kind', () => {
+    expect(CODE_KIND.emergency_locked).toBe('emergencyLocked')
+    expect(STATUS_KIND[423]).toBe('emergencyLocked')
+  })
+
+  it('maps token_ip_not_allowed to its own kind, not a generic 403', () => {
+    expect(CODE_KIND.token_ip_not_allowed).toBe('tokenIpNotAllowed')
+  })
+})

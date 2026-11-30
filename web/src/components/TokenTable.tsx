@@ -21,6 +21,7 @@ import {
 import { RotateCliTokenDialog } from './cli/RotateCliTokenDialog'
 import { cliOrigin } from '../lib/cliConnection'
 import { RelativeTime } from './kit/RelativeTime'
+import { EditTokenNetworksDialog } from './tokens/EditTokenNetworksDialog'
 import { RotateTokenDialog } from './tokens/RotateTokenDialog'
 import { TokenExpiryCell } from './tokens/TokenExpiryCell'
 import { useTokenExpiryPolicy } from '../hooks/useTokenExpiryPolicy'
@@ -81,9 +82,11 @@ export function TokenTable({ tokens, rotatableIds }: TokenTableProps) {
 function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
   const { t } = useTranslation('settings')
   const { t: te } = useTranslation('tokenExpiry')
+  const { t: tn } = useTranslation('tokenNetworks')
   const policy = useTokenExpiryPolicy()
   const [now] = useState(() => Date.now())
   const [rotateTarget, setRotateTarget] = useState<TokenResource | null>(null)
+  const [editTarget, setEditTarget] = useState<TokenResource | null>(null)
   const [newRotateTarget, setNewRotateTarget] = useState<TokenResource | null>(
     null,
   )
@@ -166,6 +169,18 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
               {ability}
             </Badge>
           ))}
+          {(token.allowed_networks ?? []).length > 0 ? (
+            <Badge
+              variant="info"
+              title={tn('badge.title', {
+                list: (token.allowed_networks ?? []).join(', '),
+              })}
+            >
+              {tn('badge.label', {
+                count: (token.allowed_networks ?? []).length,
+              })}
+            </Badge>
+          ) : null}
         </div>
       ),
     },
@@ -260,6 +275,16 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
         renderActions={(token) =>
           token.revoked_at ? null : (
             <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={tn('edit.aria', { name: token.name })}
+                onClick={() => {
+                  setEditTarget(token)
+                }}
+              >
+                {tn('edit.button')}
+              </Button>
               {rotatableIds?.has(token.id) && cliOrigin(token.name) ? (
                 <Button
                   variant="outline"
@@ -298,6 +323,15 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
           )
         }
       />
+      {editTarget ? (
+        <EditTokenNetworksDialog
+          token={editTarget}
+          open
+          onOpenChange={(open) => {
+            if (!open) setEditTarget(null)
+          }}
+        />
+      ) : null}
       {newRotateTarget ? (
         <RotateTokenDialog
           token={newRotateTarget}

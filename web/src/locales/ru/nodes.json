@@ -1384,5 +1384,18 @@
       "offline": "offline",
       "cordoned": "cordoned"
     }
+  },
+  "platform": {
+    "title": "Платформа",
+    "os": "ОС и архитектура",
+    "runtime": "Среда выполнения контейнеров",
+    "windowsLimits": {
+      "title": "Ограничения узлов Windows",
+      "linuxOnly": "Только Linux-контейнеры, запускаемые в виртуальной машине Docker Desktop.",
+      "noNetworkEnforcement": "Нет сетевых ограничений на уровне хоста и лимитов cgroup для сборок.",
+      "noVolumeBrowsing": "Просмотр файлов томов недоступен.",
+      "noMesh": "Mesh пока недоступен.",
+      "slowBindMounts": "Bind-монтирования работают медленнее, чем в Linux."
+    }
   }
 }

@@ -1,6 +1,6 @@
 // Command gen-template-platforms rewrites the arm64 section of
 // docs/templates-status.md from internal/catalog/platforms.json (merged into
-// catalog.Templates). Pass -check to fail instead of writing when stale.
+// catalog.Templates()). Pass -check to fail instead of writing when stale.
 package main
 
 import (
@@ -81,7 +81,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	out, err := generate(string(body), block(catalog.Templates, catalog.PlatformsData().ScannedAt))
+	out, err := generate(string(body), block(catalog.Templates(), catalog.PlatformsData().ScannedAt))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

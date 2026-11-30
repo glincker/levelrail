@@ -14,7 +14,7 @@ import (
 func runTokensCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, usernameP, passwordP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := sessionFlagSet(prog, "tokens create", "print the new token resource as JSON to stdout and nothing else", stderr)
 	var name, abilitiesFlag, agentName, agentDescription, presetFlag string
-	var scopeTeam, scopeProject, scopeRole string
+	var scopeTeam, scopeProject, scopeRole, networksFlag string
 	var expiresInDays int
 	var noExpiry, allowChanges bool
 	fs.StringVar(&name, "name", "", "name for the new token (required)")
@@ -28,6 +28,7 @@ func runTokensCreate(prog string, args []string, stdout, stderr io.Writer, looku
 	fs.StringVar(&scopeTeam, "scope-team", "", "limit the token to this team")
 	fs.StringVar(&scopeProject, "scope-project", "", "limit the token to this project of --scope-team")
 	fs.StringVar(&scopeRole, "scope-role", "", "team role the token acts with, your own or lower (default: your role)")
+	fs.StringVar(&networksFlag, "allowed-networks", "", "comma-separated CIDRs or addresses the token may be used from (default: any)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, tokensCreateUsage(prog)) }
 
 	if err := fs.Parse(args); err != nil {
@@ -93,7 +94,7 @@ func runTokensCreate(prog string, args []string, stdout, stderr io.Writer, looku
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 
-	created, err := sessionClient.CreateToken(ctx, createTokenRequest{Name: name, Abilities: abilities, AllowChanges: allowChanges, ExpiresInDays: expiresInDays, NoExpiry: noExpiry, Agent: agent, TeamID: scopeTeam, ProjectID: scopeProject, TeamRole: scopeRole})
+	created, err := sessionClient.CreateToken(ctx, createTokenRequest{Name: name, Abilities: abilities, AllowChanges: allowChanges, ExpiresInDays: expiresInDays, NoExpiry: noExpiry, Agent: agent, TeamID: scopeTeam, ProjectID: scopeProject, TeamRole: scopeRole, AllowedNetworks: splitAndTrim(networksFlag)})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create token %q: %w", name, err))
 	}
@@ -146,6 +147,7 @@ Flags:
   --scope-team string         limit the token to this team
   --scope-project string      limit the token to one project of --scope-team
   --scope-role string         team role the token acts with, your own or lower
+  --allowed-networks string   comma-separated CIDRs or addresses the token may be used from (default: any address)
   --username string          admin username (prompted if omitted)
   --password string          admin password (prompted without echo if omitted)
   --api-url string             control plane base URL (default: %[2]s env var, then %[3]s)

@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -142,6 +143,9 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 	if err := requireGoModule(req); err != nil {
 		return nil, err
 	}
+	if err := replaceOutsideContext(req.ContextDir); err != nil {
+		return nil, err
+	}
 	if platform == "" {
 		platform = d.defaultPlatform()
 	}
@@ -150,6 +154,9 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 	}
 	pkg, err := mainPackage(req.Target)
 	if err != nil {
+		return nil, err
+	}
+	if err := targetInsideContext(req.ContextDir, pkg); err != nil {
 		return nil, err
 	}
 	tmp, err := os.MkdirTemp("", "ko-build-")
@@ -169,7 +176,8 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 	}
 	argv := buildArgv(plan, platform, pkg)
 	env := append(childEnv(), plan.env...)
-	env = append(env, "KO_CONFIG_PATH="+koConfig, "GOFLAGS=")
+	// GOWORK=off and a local toolchain keep the compile inside the context and off the network.
+	env = append(env, "KO_CONFIG_PATH="+koConfig, "GOFLAGS=", "GOWORK=off", "CGO_ENABLED=0", "GOTOOLCHAIN=local")
 	if req.NoCache {
 		env = append(env, "GOCACHE="+filepath.Join(tmp, "gocache"))
 	}
@@ -240,4 +248,26 @@ func classify(ctx context.Context, err error, tail string) error {
 		return fmt.Errorf("ko: build failed: %w", err)
 	}
 	return fmt.Errorf("ko: build failed: %w: %s", err, msg)
+}
+
+// targetInsideContext refuses a main package whose real path leaves the context through a symlink.
+func targetInsideContext(ctxDir, pkg string) error {
+	if pkg == "." {
+		return nil
+	}
+	realCtx, err := filepath.EvalSymlinks(ctxDir)
+	if err != nil {
+		return fmt.Errorf("ko: resolve build context: %w", err)
+	}
+	realPkg, err := filepath.EvalSymlinks(filepath.Join(ctxDir, pkg))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("ko: resolve main package: %w", err)
+	}
+	if rel, err := filepath.Rel(realCtx, realPkg); err != nil || !filepath.IsLocal(rel) {
+		return fmt.Errorf("%w: ko main package %q resolves outside the build context", build.ErrDriverUnsupported, pkg)
+	}
+	return nil
 }

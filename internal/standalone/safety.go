@@ -137,6 +137,31 @@ func Assess(ctx context.Context, t Target, env Env) (Assessment, error) {
 	return a, nil
 }
 
+// CheckDial re-applies the control-port rules to the address a reconcile pass
+// is about to dial, since a name can resolve to loopback long after it was
+// saved. A literal address was assessed in full at save time.
+func CheckDial(t Target, addr netip.Addr, ports []ControlPort) error {
+	if err := CheckAddr(addr); err != nil {
+		return err
+	}
+	if !addr.Unmap().IsLoopback() {
+		return nil
+	}
+	_, literalErr := netip.ParseAddr(t.Host)
+	for _, cp := range ports {
+		if cp.Port != t.Port {
+			continue
+		}
+		if cp.AlwaysBlock {
+			return fmt.Errorf("%w: port %d is the %s and can never be exposed", ErrBlocked, cp.Port, cp.Label)
+		}
+		if literalErr != nil {
+			return fmt.Errorf("%w: %s now resolves to this server's own %s on port %d; save the target again to confirm", ErrConfirmationRequired, t.Host, cp.Label, cp.Port)
+		}
+	}
+	return nil
+}
+
 func internalLabel(loopback bool) string {
 	if loopback {
 		return "loopback (this server)"

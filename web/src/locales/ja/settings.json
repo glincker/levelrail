@@ -921,5 +921,8 @@
       "confirmAction": "同じインスタンスであることを確認",
       "confirmed": "インスタンスIDを復元しました。CLIトークンが再び使えます。"
     }
+  },
+  "secretBackend": {
+    "warningsTitle": "接続に関する警告"
   }
 }

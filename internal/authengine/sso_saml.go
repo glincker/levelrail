@@ -186,6 +186,33 @@ func (e *Engine) SAMLIdentityUser(ctx context.Context, connID, nameID string) (s
 	return uid, nil
 }
 
+// ForgetSAMLIdentity removes the (connection, NameID) link only while it still
+// points at userID, so a link another sign-in wrote meanwhile survives. orphan
+// reports that userID is left with no platform user and no other identity.
+func (e *Engine) ForgetSAMLIdentity(ctx context.Context, connID, nameID, userID string) (orphan bool, err error) {
+	tx, err := e.db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("authengine: forget saml identity: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM theauth_saml_identities WHERE connection_id = ? AND name_id = ? AND user_id = ?`, connID, nameID, userID)
+	if err != nil {
+		return false, fmt.Errorf("authengine: forget saml identity: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		return false, err
+	}
+	var held int
+	if err := tx.QueryRowContext(ctx, `SELECT (SELECT COUNT(*) FROM authengine_user_map WHERE engine_id = ?) +
+		(SELECT COUNT(*) FROM theauth_saml_identities WHERE user_id = ?)`, userID, userID).Scan(&held); err != nil {
+		return false, fmt.Errorf("authengine: forget saml identity: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("authengine: forget saml identity: %w", err)
+	}
+	return held == 0, nil
+}
+
 // LegacyUserFor maps a library user id to the platform user, or "".
 func (e *Engine) LegacyUserFor(ctx context.Context, engineUserID string) (string, error) {
 	id, ok, err := e.dir.LegacyUserID(ctx, engineUserID)

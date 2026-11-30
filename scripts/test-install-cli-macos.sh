@@ -79,11 +79,30 @@ out="$(mirror_install good)"
 echo "$out" | grep -q 'Checksum verified' || fail "good checksum was not accepted: $out"
 
 if sudo -n true 2>/dev/null; then
+	# A root install refuses a directory that is not root-owned or that group or others can write,
+	# and the CI image's /usr/local/bin belongs to the runner user. Check the refusal, then make
+	# the directory root-owned for the install and put it back afterwards.
+	echo "== sudo install refuses a user-owned /usr/local/bin"
+	mkdir -p /usr/local/bin 2>/dev/null || sudo mkdir -p /usr/local/bin
+	if [ "$(stat -f %u /usr/local/bin)" != "0" ]; then
+		if sudo env LEVELRAIL_BINARY_FILE="$binary" sh "$script" >/dev/null 2>&1; then
+			fail "sudo install went into a /usr/local/bin that root does not own"
+		fi
+		[ ! -e /usr/local/bin/levelrail-cli ] || fail "the refused sudo install still left a binary"
+	fi
+	orig_owner="$(stat -f %Su:%Sg /usr/local/bin)"
+	orig_mode="$(stat -f %Lp /usr/local/bin)"
+	sudo chown root:wheel /usr/local/bin
+	sudo chmod 755 /usr/local/bin
+	restore_dir() { sudo chown "$orig_owner" /usr/local/bin; sudo chmod "$orig_mode" /usr/local/bin; }
 	echo "== sudo install goes to /usr/local/bin"
 	sudo_installed=1
 	sudo env LEVELRAIL_BINARY_FILE="$binary" sh "$script" >/dev/null 2>&1
 	[ -x /usr/local/bin/levelrail-cli ] || fail "sudo install did not land in /usr/local/bin"
 	/usr/local/bin/levelrail-cli version >/dev/null 2>&1 || fail "sudo-installed levelrail-cli version failed"
+	sudo rm -f /usr/local/bin/levelrail-cli
+	sudo_installed=""
+	restore_dir
 else
 	echo "== sudo not available without a password, skipping the root install"
 fi

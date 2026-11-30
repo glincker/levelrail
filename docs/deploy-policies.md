@@ -20,6 +20,14 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 | `forbid_host_mounts` | allowed path prefixes (optional) | `policy_host_mount_forbidden` |
 | `required_labels` | label keys | `policy_label_required` |
 | `max_replicas` | replica ceiling | `policy_replicas_exceeded` |
+| `forbid_latest_tag` | none | `policy_latest_tag_forbidden` |
+| `require_image_digest` | none | `policy_image_digest_required` |
+| `require_resource_limits` | none | `policy_resource_limits_required` |
+| `require_image_signature` | none (signers are the setting `policy.image_trusted_signers`) | `policy_image_signature_required`, `policy_image_signature_unverifiable` |
+
+`forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode. A backup requirement is not available yet.
+
+`require_image_signature` accepts only an image pinned by digest whose signature matches a trusted signer: `key:<base64 DER ECDSA key>` (cosign key signatures) or `keyless:<issuer>|<identity>` (exact match, Sigstore bundle attached through the registry referrers API). Anything that cannot be verified is refused with a typed reason (no trusted signers, not pinned, registry unreachable, trust root unavailable, timeout). Registries are read anonymously, and locally built images carry no signature, so scope the rule to deploys of prebuilt images. Keyless checks against real cosign output are not yet proven on a live registry.
 
 A ceiling treats a missing limit as exceeding it, so an app with no memory limit fails a memory ceiling.
 
@@ -27,6 +35,8 @@ A ceiling treats a missing limit as exceeding it, so an app with no memory limit
 
 - Preflight reports every violation as a check with its `code` and a `fix`: enforce is a fail, warn is a warning.
 - A deploy that breaks an enforced rule is refused with HTTP 422, code `policy_violation` and a `violations` list, each with a stable `code`, a `message` and a `next_action`.
+- Creating an app, or changing its image with a plain `PUT /api/v1/apps/{name}`, runs the same gate. This covers `apply`, which writes apps that way. An override is never accepted there, so a file cannot weaken a guardrail; use the deploy endpoint with `override_policy` instead.
+- `diff` and `apply --dry-run` show the findings on each app that would be created or get a new image: warn mode adds a warning line, enforce mode makes the item an error so the apply does not start.
 - Rollbacks skip policy so restoring a known state is never blocked.
 
 ## Override

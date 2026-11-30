@@ -1,6 +1,6 @@
 ---
 title: "Upgrade safely"
-description: "Upgrade the control plane safely with pre-flight checks and automatic rollback."
+description: "Upgrade a running Levelrail server with pre-flight checks, a data snapshot, a migration dry run and an automatic rollback if the new release is unhealthy."
 "og:url": "https://docs.levelrail.com/upgrade-safely"
 ---
 

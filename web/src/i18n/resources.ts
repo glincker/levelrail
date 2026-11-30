@@ -95,6 +95,8 @@ import type databaseVersions from '../locales/en/databaseVersions.json'
 import type iam from '../locales/en/iam.json'
 import type signIn from '../locales/en/signIn.json'
 import type security from '../locales/en/security.json'
+import type emergencyLock from '../locales/en/emergencyLock.json'
+import type tokenNetworks from '../locales/en/tokenNetworks.json'
 import type traffic from '../locales/en/traffic.json'
 import type dns from '../locales/en/dns.json'
 import type domainPolicies from '../locales/en/domainPolicies.json'
@@ -108,6 +110,7 @@ import type branchDeploys from '../locales/en/branchDeploys.json'
 import type deployContexts from '../locales/en/deployContexts.json'
 import type restorePreview from '../locales/en/restorePreview.json'
 import type dbOverview from '../locales/en/dbOverview.json'
+import type previewDomain from '../locales/en/previewDomain.json'
 import type backups from '../locales/en/backups.json'
 import type backupPins from '../locales/en/backupPins.json'
 import type alertEscalation from '../locales/en/alertEscalation.json'
@@ -288,6 +291,8 @@ declare module 'i18next' {
       iam: typeof iam
       signIn: typeof signIn
       security: typeof security
+      emergencyLock: typeof emergencyLock
+      tokenNetworks: typeof tokenNetworks
       traffic: typeof traffic
       dns: typeof dns
       domainPolicies: typeof domainPolicies
@@ -299,6 +304,7 @@ declare module 'i18next' {
       backups: typeof backups
       restorePreview: typeof restorePreview
       dbOverview: typeof dbOverview
+      previewDomain: typeof previewDomain
       backupPins: typeof backupPins
       alertEscalation: typeof alertEscalation
       alertRunbook: typeof alertRunbook

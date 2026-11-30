@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -60,8 +61,8 @@ func k8sDeploymentStoreOf(s Store) K8sDeploymentRows {
 	return r
 }
 
-// k8sDeployRequest takes a public image, or a private one with pull_secret. Env values go into the Deployment as
-// plain values and are never stored, logged or returned.
+// k8sDeployRequest takes a public image, or a private one with pull_secret. Env values go into the Deployment, or an
+// owned Secret with k8s.env_as_secret, and are never stored, logged or returned.
 type k8sDeployRequest struct {
 	App       string            `json:"app"`
 	Namespace string            `json:"namespace,omitempty"`
@@ -79,6 +80,9 @@ type k8sDeployRequest struct {
 	SkipHostCheck bool `json:"skip_host_check,omitempty"`
 	// PullSecret names a stored registry credential (clusters pull-secret add) for a private image.
 	PullSecret string `json:"pull_secret,omitempty"`
+	// ReadinessPath adds an HTTP readiness probe on the container port.
+	ReadinessPath string `json:"readiness_path,omitempty"`
+	k8sResourceOverrides
 }
 
 type k8sDeployResponse struct {
@@ -174,6 +178,13 @@ func (rt *Router) handleDeployK8sApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	rt.runK8sDeploy(w, r, c, req)
+}
+
+// runK8sDeploy is the apply path shared by the cluster route and cluster-targeted apps.
+func (rt *Router) runK8sDeploy(w http.ResponseWriter, r *http.Request, c store.K8sCluster, req k8sDeployRequest) {
+	ctx := r.Context()
+	lim := k8sconn.LoadLimits(ctx, rt.runtimeSettings)
 	spec, msg := rt.buildK8sSpec(ctx, req)
 	if msg != "" {
 		rt.auditK8sDeploy(r, auditK8sDeployRefused, c.Name, rt.k8sAuditFromRequest(ctx, req, msg), http.StatusBadRequest)
@@ -202,6 +213,9 @@ func (rt *Router) handleDeployK8sApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	spec.InstanceID = instance
+	if spec.EnvAsSecret {
+		spec.EnvRevision = time.Now().UTC().Format(time.RFC3339Nano)
+	}
 	rendered, err := k8sconn.Render(spec)
 	if err == nil && req.PullSecret != "" {
 		rendered.Secret, err = k8sconn.BuildPullSecret(spec, pull.Registry, pull.Username, pull.Password)
@@ -238,7 +252,7 @@ func (rt *Router) handleDeployK8sApp(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		detail.Reason = "cluster client could not be loaded"
 		rt.auditK8sDeploy(r, auditK8sDeployFailed, c.Name, detail, http.StatusBadGateway)
-		writeError(w, http.StatusBadGateway, "cluster is unreachable or its credentials cannot be loaded")
+		writeK8sLoadError(w, err)
 		return
 	}
 	names, err := cl.Apply(ctx, spec, rendered)
@@ -247,7 +261,7 @@ func (rt *Router) handleDeployK8sApp(w http.ResponseWriter, r *http.Request) {
 		rt.failK8sApply(w, r, c.Name, detail, err)
 		return
 	}
-	if prevErr == nil && req.PullSecret == "" {
+	if prevErr == nil {
 		names = rt.dropStalePullSecrets(ctx, cl, prev, spec, instance, names)
 		detail.Objects = names
 	}
@@ -271,6 +285,9 @@ func (rt *Router) handleDeployK8sApp(w http.ResponseWriter, r *http.Request) {
 // uses one. A secret that cannot be deleted stays in the tracked objects so remove retries it.
 func (rt *Router) dropStalePullSecrets(ctx context.Context, cl *k8sconn.Client, prev store.K8sDeployment, spec k8sconn.AppSpec, instance string, names []string) []string {
 	for _, n := range k8sPulledSecretNames(prev.Objects) {
+		if slices.Contains(names, "Secret/"+n) {
+			continue
+		}
 		if err := cl.DeletePullSecret(ctx, prev.Namespace, n, spec.Name, instance); err != nil {
 			rt.logger.Warn("api: delete stale k8s pull secret failed", slog.String("app", spec.Name))
 			names = append(names, "Secret/"+n)
@@ -369,13 +386,22 @@ func (rt *Router) buildK8sSpec(ctx context.Context, req k8sDeployRequest) (k8sco
 			return k8sconn.AppSpec{}, "an env value is longer than k8s.max_env_value_bytes allows"
 		}
 	}
+	if req.ReadinessPath != "" && !k8sReadinessPathRe.MatchString(req.ReadinessPath) {
+		return k8sconn.AppSpec{}, "readiness_path must start with / and hold a plain URL path without a query"
+	}
 	res, ok := rt.k8sResources(ctx)
 	if !ok {
 		return k8sconn.AppSpec{}, "the k8s resource request and limit settings are not valid quantities"
 	}
+	res, msg := rt.mergeK8sResources(ctx, res, req.k8sResourceOverrides)
+	if msg != "" {
+		return k8sconn.AppSpec{}, msg
+	}
 	spec := k8sconn.AppSpec{
 		Name: req.App, Namespace: ns, Image: req.Image, Port: req.Port, Replicas: replicas,
 		Env: req.Env, Host: req.Host, Resources: res, AllowRoot: req.AllowRoot, AllowUnverifiedHost: req.SkipHostCheck,
+		EnvAsSecret: set.Bool(ctx, runtimesettings.KeyK8sEnvAsSecret), ReadinessPath: req.ReadinessPath,
+		ReadinessPeriod:         set.Limit(ctx, runtimesettings.KeyK8sReadinessPeriod),
 		AllowUnmanagedNamespace: ns == set.String(ctx, runtimesettings.KeyK8sDefaultNamespace) || k8sNamespaceAllowed(set.String(ctx, runtimesettings.KeyK8sAllowedNamespaces), ns),
 	}
 	switch {

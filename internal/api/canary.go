@@ -148,6 +148,9 @@ func (rt *Router) resolveCanaryPolicy(ctx context.Context, name string, req cana
 // a staged canary has that weight walked up by the canary reconciler.
 func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintTrafficShiftProtected) {
+		return
+	}
 	var req canaryRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")

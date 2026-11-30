@@ -8,6 +8,8 @@ Subcommands: next, reset, skip, status, undo
 
 ```
 Usage:
+  levelrail-cli setup [--api-url URL] [--profile NAME] [--device]  guided first run: sign in, pin the server, next steps
+  levelrail-cli setup [--api-url URL] [--profile NAME] [--device]  guided first run: sign in, pin the server, next steps
   levelrail-cli setup status [flags]       the Get started checklist and how ready this server is for production
   levelrail-cli setup next [flags]         the one step to do next
   levelrail-cli setup skip <step> [flags]  mark a step as skipped (undo with "setup undo")

@@ -38,7 +38,57 @@ const (
 	k8sSecretClientKey  = "client_key"
 	k8sSecretClientCert = "client_cert"
 	k8sSecretCA         = "ca"
+	// EKS identity parts. All are stored sealed, region and cluster name included, so no column is needed.
+	k8sSecretAWSKeyID   = "aws_key_id"
+	k8sSecretAWSSecret  = "aws_secret"
+	k8sSecretAWSSession = "aws_session"
+	k8sSecretAWSRegion  = "aws_region"
+	k8sSecretEKSCluster = "eks_cluster"
+	// GKE identity: the minimal service account key file, sealed as one value.
+	k8sSecretGCPKey = "gcp_sa_key" //nolint:gosec // a secret name, not a credential
+	// AKS identity. Tenant and client id are not secret; only the client secret is masked.
+	k8sSecretAzureTenant = "azure_tenant"
+	k8sSecretAzureClient = "azure_client_id"
+	k8sSecretAzureSecret = "azure_secret" //nolint:gosec // a secret name, not a credential
 )
+
+// k8sAuthEKS is the auth_mode of a cluster signed with an AWS access key.
+const k8sAuthEKS = "aws_eks"
+
+// k8sAuthGKE is the auth_mode of a cluster signed with a Google service account key.
+const k8sAuthGKE = "gcp_gke"
+
+// k8sAuthAKS is the auth_mode of a cluster minted from an Entra ID service principal.
+const k8sAuthAKS = "azure_aks"
+
+var (
+	errK8sEKSOff = errors.New("amazon eks clusters are off; enable the runtime setting k8s.eks_enabled")
+	errK8sGKEOff = errors.New("google gke clusters are off; enable the runtime setting k8s.gke_enabled")
+	errK8sAKSOff = errors.New("azure aks clusters are off; enable the runtime setting k8s.aks_enabled")
+)
+
+// writeK8sLoadError gives a switched-off EKS feature its stable code and keeps the rest generic.
+func writeK8sLoadError(w http.ResponseWriter, err error) {
+	if errors.Is(err, errK8sEKSOff) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sEKSDisabled, errK8sEKSOff.Error())
+		return
+	}
+	if errors.Is(err, errK8sGKEOff) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sGKEDisabled, errK8sGKEOff.Error())
+		return
+	}
+	if errors.Is(err, errK8sAKSOff) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sAKSDisabled, errK8sAKSOff.Error())
+		return
+	}
+	writeError(w, http.StatusBadGateway, "cluster is unreachable or its credentials cannot be loaded")
+}
+
+const k8sEKSHostMessage = "the server host must end in eks.amazonaws.com or eks.amazonaws.com.cn; the runtime setting k8s.eks_any_server_host lifts this"
+
+const k8sAKSHostMessage = "the server host must end in azmk8s.io, azmk8s.us or chinacloudapi.cn; the runtime setting k8s.aks_any_server_host lifts this"
+
+const k8sGKEHostMessage = "the server host must end in gke.goog or be an IP address; the runtime setting k8s.gke_any_server_host lifts this"
 
 var k8sClusterNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
@@ -73,6 +123,8 @@ type k8sClusterResource struct {
 	CreatedAt      *time.Time `json:"created_at,omitempty"`
 	LastCheckedAt  *time.Time `json:"last_checked_at,omitempty"`
 	LastCheckClass string     `json:"last_check_class,omitempty"`
+	Kind           string     `json:"kind"`
+	AgentNodeID    string     `json:"agent_node_id,omitempty"`
 }
 
 type k8sClusterListResponse struct {
@@ -89,6 +141,41 @@ type k8sConnectRequest struct {
 	CA         string `json:"ca,omitempty"`
 	// AllowClusterAdmin accepts a cluster-admin credential, and only works while k8s.allow_cluster_admin is on.
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
+	// Kind is remote (default), local or agent.
+	Kind string `json:"kind,omitempty"`
+	// Agent cluster scope: target namespaces, optional cluster-wide reads, and whether the agent may write.
+	Namespaces       []string `json:"namespaces,omitempty"`
+	ClusterRead      bool     `json:"cluster_read,omitempty"`
+	Writes           bool     `json:"writes,omitempty"`
+	ControlPlaneAddr string   `json:"control_plane_addr,omitempty"`
+	// Auth is empty (kubeconfig or token) or aws_eks, which needs the eks object and a server and ca.
+	Auth string         `json:"auth,omitempty"`
+	EKS  *k8sEKSRequest `json:"eks,omitempty"`
+	// GKE is the service account key for auth gcp_gke.
+	GKE *k8sGKERequest `json:"gke,omitempty"`
+	// AKS is the Entra ID service principal for auth azure_aks.
+	AKS *k8sAKSRequest `json:"aks,omitempty"`
+}
+
+// k8sAKSRequest is a service principal that is stored sealed and never returned.
+type k8sAKSRequest struct {
+	TenantID     string `json:"tenant_id"`
+	ClientID     string `json:"client_id"`
+	ClientSecret string `json:"client_secret"`
+}
+
+// k8sGKERequest carries the service account key file as text; it is stored sealed and never returned.
+type k8sGKERequest struct {
+	ServiceAccountKey string `json:"service_account_key"`
+}
+
+// k8sEKSRequest is an AWS identity that is stored sealed and never returned.
+type k8sEKSRequest struct {
+	Region          string `json:"region"`
+	ClusterName     string `json:"cluster_name"`
+	AccessKeyID     string `json:"access_key_id"`
+	SecretAccessKey string `json:"secret_access_key"`
+	SessionToken    string `json:"session_token,omitempty"`
 }
 
 type k8sTestResponse struct {
@@ -100,7 +187,7 @@ type k8sTestResponse struct {
 func toK8sClusterResource(c store.K8sCluster) k8sClusterResource {
 	res := k8sClusterResource{
 		Name: c.Name, Server: c.Server, AuthMode: c.AuthMode, CAFingerprint: c.CAFingerprint,
-		Context: c.ContextName, CreatedBy: c.CreatedBy, LastCheckClass: c.LastCheckClass,
+		Context: c.ContextName, CreatedBy: c.CreatedBy, LastCheckClass: c.LastCheckClass, Kind: c.Kind, AgentNodeID: c.AgentNodeID,
 	}
 	if !c.CreatedAt.IsZero() {
 		t := c.CreatedAt
@@ -140,15 +227,15 @@ func (rt *Router) k8sSecrets() (k8sClusterSecrets, bool) {
 	return s, ok && s != nil
 }
 
-// k8sGuard allows private and loopback API servers only through the runtime setting.
-func (rt *Router) k8sGuard(ctx context.Context) trafficpolicy.EgressGuard {
-	allow := k8sconn.AllowPrivateAPI(ctx, rt.runtimeSettings)
-	return trafficpolicy.EgressGuard{AllowPrivate: allow, AllowLoopback: allow}
+// k8sGuard allows private and loopback API servers for local rows or through the runtime setting.
+// Metadata and link-local addresses stay refused either way.
+func (rt *Router) k8sGuard(ctx context.Context, kind string) trafficpolicy.EgressGuard {
+	return k8sconn.GuardFor(kind == store.K8sClusterKindLocal, k8sconn.AllowPrivateAPI(ctx, rt.runtimeSettings))
 }
 
-func (rt *Router) newK8sClient(ctx context.Context, creds k8sconn.Credentials) (*k8sconn.Client, error) {
+func (rt *Router) newK8sClient(ctx context.Context, kind string, creds k8sconn.Credentials) (*k8sconn.Client, error) {
 	lim := k8sconn.LoadLimits(ctx, rt.runtimeSettings)
-	return k8sconn.NewClient(ctx, k8sconn.Config{Creds: creds, Guard: rt.k8sGuard(ctx), Timeout: lim.Timeout, MaxBody: lim.MaxBody})
+	return k8sconn.NewClient(ctx, k8sconn.Config{Creds: creds, Guard: rt.k8sGuard(ctx, kind), Timeout: lim.Timeout, MaxBody: lim.MaxBody})
 }
 
 func (rt *Router) handleListK8sClusters(w http.ResponseWriter, r *http.Request) {
@@ -187,11 +274,6 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 	if !rt.k8sGate(w, r) {
 		return
 	}
-	secrets, ok := rt.k8sSecrets()
-	if !ok {
-		writeError(w, http.StatusNotImplemented, k8sSecretsUnavailableMessage(os.Getenv("APP_MASTER_KEY") != ""))
-		return
-	}
 	ctx := r.Context()
 	lim := k8sconn.LoadLimits(ctx, rt.runtimeSettings)
 	// JSON escaping can multiply a document, so the body cap is looser than the document cap.
@@ -204,19 +286,65 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "name must be lowercase letters, digits and dashes, up to 63 characters")
 		return
 	}
+	kind, err := k8sKindFromRequest(req.Kind)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if kind == store.K8sClusterKindAgent {
+		rt.connectK8sAgentCluster(w, r, req)
+		return
+	}
+	secrets, ok := rt.k8sSecrets()
+	if !ok {
+		writeError(w, http.StatusNotImplemented, k8sSecretsUnavailableMessage(os.Getenv("APP_MASTER_KEY") != ""))
+		return
+	}
+	if kind == store.K8sClusterKindLocal && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sLocalClustersOn) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sLocalDisabled, "local clusters are off; enable the runtime setting k8s.local_clusters_enabled to connect kind local")
+		return
+	}
+	if req.Auth == k8sAuthEKS && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSEnabled) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sEKSDisabled, "amazon eks clusters are off; enable the runtime setting k8s.eks_enabled")
+		return
+	}
+	if req.Auth == k8sAuthGKE && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sGKEEnabled) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sGKEDisabled, errK8sGKEOff.Error())
+		return
+	}
+	if req.Auth == k8sAuthAKS && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sAKSEnabled) {
+		writeCodedError(w, http.StatusForbidden, errCodeK8sAKSDisabled, errK8sAKSOff.Error())
+		return
+	}
+	if (req.Auth == k8sAuthEKS || req.Auth == k8sAuthGKE || req.Auth == k8sAuthAKS) && kind != store.K8sClusterKindRemote {
+		writeError(w, http.StatusBadRequest, "an eks, gke or aks cluster must be kind remote")
+		return
+	}
 	creds, err := k8sCredsFromRequest(req, lim.KubeconfigMax)
 	if err != nil {
 		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, err.Error())
 		return
 	}
+	if creds.EKS != nil && !k8sconn.EKSHostAllowed(creds.Server) && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSAnyHost) {
+		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, k8sEKSHostMessage)
+		return
+	}
+	if creds.GKE != nil && !k8sconn.GKEHostAllowed(creds.Server) && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sGKEAnyHost) {
+		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, k8sGKEHostMessage)
+		return
+	}
+	if creds.AKS != nil && !k8sconn.AKSHostAllowed(creds.Server) && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sAKSAnyHost) {
+		rt.k8sConnectFailed(w, r, http.StatusBadRequest, store.K8sCluster{Name: req.Name}, k8sAKSHostMessage)
+		return
+	}
 	// From here the server URL is validated and carries no credentials, so it is safe to audit.
-	failed := store.K8sCluster{Name: req.Name, Server: creds.Server}
+	failed := store.K8sCluster{Name: req.Name, Server: creds.Server, Kind: kind}
 	// Building the client runs the SSRF check once, so a refused address never gets stored.
-	client, err := rt.newK8sClient(ctx, creds)
+	client, err := rt.newK8sClient(ctx, kind, creds)
 	if err != nil {
 		msg := "api server address refused or unusable"
 		if errors.Is(err, trafficpolicy.ErrBlockedTarget) {
-			msg = "api server address refused: private and loopback addresses need the runtime setting k8s.allow_private_api, metadata and link-local addresses are always refused"
+			msg = "api server address refused: private and loopback addresses need kind local or the runtime setting k8s.allow_private_api, metadata and link-local addresses are always refused"
 		}
 		rt.k8sConnectFailed(w, r, http.StatusBadRequest, failed, msg)
 		return
@@ -242,7 +370,7 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 	_, actor, _, _ := rt.callerPrincipal(r)
 	row := store.K8sCluster{
 		Name: req.Name, Server: creds.Server, ServerName: creds.ServerName, AuthMode: k8sAuthMode(creds),
-		CAFingerprint: caFingerprint(creds.CA), ContextName: req.Context, CreatedBy: actor,
+		CAFingerprint: caFingerprint(creds.CA), ContextName: req.Context, CreatedBy: actor, Kind: kind,
 	}
 	// The row goes in first: its primary key picks one winner, and a loser must never touch the
 	// winner's secrets, so the conflict path deletes nothing.
@@ -268,10 +396,7 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 		rt.auditK8sCluster(r, auditK8sClusterConnectFailed, failed, http.StatusInternalServerError)
 		return
 	}
-	for key, val := range map[string]string{
-		k8sSecretToken: creds.Token, k8sSecretClientKey: string(creds.ClientKey),
-		k8sSecretClientCert: string(creds.ClientCert), k8sSecretCA: string(creds.CA),
-	} {
+	for key, val := range k8sSecretValues(creds) {
 		if val == "" {
 			continue
 		}
@@ -294,6 +419,26 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusCreated, toK8sClusterResource(created))
 }
 
+func k8sSecretValues(creds k8sconn.Credentials) map[string]string {
+	m := map[string]string{
+		k8sSecretToken: creds.Token, k8sSecretClientKey: string(creds.ClientKey),
+		k8sSecretClientCert: string(creds.ClientCert), k8sSecretCA: string(creds.CA),
+	}
+	if e := creds.EKS; e != nil {
+		m[k8sSecretAWSKeyID], m[k8sSecretAWSSecret], m[k8sSecretAWSSession] = e.KeyID, e.Secret, e.SessionToken
+		m[k8sSecretAWSRegion], m[k8sSecretEKSCluster] = e.Region, e.ClusterName
+	}
+	if a := creds.AKS; a != nil {
+		m[k8sSecretAzureTenant], m[k8sSecretAzureClient], m[k8sSecretAzureSecret] = a.TenantID, a.ClientID, a.Secret
+	}
+	if g := creds.GKE; g != nil {
+		if kj, err := g.KeyJSON(); err == nil {
+			m[k8sSecretGCPKey] = kj
+		}
+	}
+	return m
+}
+
 func (rt *Router) rollbackK8sConnect(ctx context.Context, name string) {
 	if err := rt.k8sClusterRows.DeleteK8sCluster(ctx, name); err != nil {
 		rt.logger.Warn("api: roll back k8s cluster row failed", slog.String("cluster", name))
@@ -306,8 +451,33 @@ func (rt *Router) k8sConnectFailed(w http.ResponseWriter, r *http.Request, statu
 	writeError(w, status, msg)
 }
 
+// k8sKindFromRequest defaults to remote; agent is gated by k8s.cluster_agent_enabled in its handler.
+func k8sKindFromRequest(k string) (string, error) {
+	switch k {
+	case "", store.K8sClusterKindRemote:
+		return store.K8sClusterKindRemote, nil
+	case store.K8sClusterKindLocal:
+		return k, nil
+	case store.K8sClusterKindAgent:
+		return k, nil
+	}
+	return "", errors.New("kind must be remote, local or agent")
+}
+
 // k8sCredsFromRequest parses the kubeconfig, or takes the direct server and token form.
 func k8sCredsFromRequest(req k8sConnectRequest, maxBytes int) (k8sconn.Credentials, error) {
+	if req.Auth == k8sAuthEKS {
+		return k8sEKSCredsFromRequest(req)
+	}
+	if req.Auth == k8sAuthGKE {
+		return k8sGKECredsFromRequest(req)
+	}
+	if req.Auth == k8sAuthAKS {
+		return k8sAKSCredsFromRequest(req)
+	}
+	if req.Auth != "" || req.EKS != nil || req.GKE != nil || req.AKS != nil {
+		return k8sconn.Credentials{}, errors.New("auth must be empty, aws_eks, gcp_gke or azure_aks")
+	}
 	if req.Kubeconfig != "" {
 		return k8sconn.ParseKubeconfig([]byte(req.Kubeconfig), req.Context, maxBytes)
 	}
@@ -327,7 +497,77 @@ func k8sCredsFromRequest(req k8sConnectRequest, maxBytes int) (k8sconn.Credentia
 	return creds, nil
 }
 
+// k8sEKSCredsFromRequest needs a server and the cluster CA, since EKS uses a private CA.
+func k8sEKSCredsFromRequest(req k8sConnectRequest) (k8sconn.Credentials, error) {
+	if req.EKS == nil || req.Server == "" || req.CA == "" || req.Kubeconfig != "" || req.Token != "" {
+		return k8sconn.Credentials{}, errors.New("an eks connect needs the eks object, a server and a ca, and no kubeconfig or token")
+	}
+	if _, err := k8sconn.ParseServer(req.Server); err != nil {
+		return k8sconn.Credentials{}, err
+	}
+	if !x509.NewCertPool().AppendCertsFromPEM([]byte(req.CA)) {
+		return k8sconn.Credentials{}, errors.New("ca holds no pem certificate")
+	}
+	e := k8sconn.EKSCredentials{
+		Region: req.EKS.Region, ClusterName: req.EKS.ClusterName, KeyID: req.EKS.AccessKeyID,
+		Secret: req.EKS.SecretAccessKey, SessionToken: req.EKS.SessionToken,
+	}
+	if err := e.Validate(); err != nil {
+		return k8sconn.Credentials{}, err
+	}
+	secretmask.Add(e.Secret)
+	secretmask.Add(e.SessionToken)
+	return k8sconn.Credentials{Server: req.Server, CA: []byte(req.CA), EKS: &e}, nil
+}
+
+// k8sGKECredsFromRequest needs a server and the cluster CA, since GKE uses a private CA.
+func k8sGKECredsFromRequest(req k8sConnectRequest) (k8sconn.Credentials, error) {
+	if req.GKE == nil || req.Server == "" || req.CA == "" || req.Kubeconfig != "" || req.Token != "" || req.EKS != nil || req.AKS != nil {
+		return k8sconn.Credentials{}, errors.New("a gke connect needs the gke object, a server and a ca, and no kubeconfig, token or eks object")
+	}
+	if _, err := k8sconn.ParseServer(req.Server); err != nil {
+		return k8sconn.Credentials{}, err
+	}
+	if !x509.NewCertPool().AppendCertsFromPEM([]byte(req.CA)) {
+		return k8sconn.Credentials{}, errors.New("ca holds no pem certificate")
+	}
+	g, err := k8sconn.ParseGKEKey(req.GKE.ServiceAccountKey)
+	if err != nil {
+		return k8sconn.Credentials{}, err
+	}
+	g.MaskSecrets()
+	return k8sconn.Credentials{Server: req.Server, CA: []byte(req.CA), GKE: &g}, nil
+}
+
+// k8sAKSCredsFromRequest needs a server and the cluster CA, since AKS uses a private CA.
+func k8sAKSCredsFromRequest(req k8sConnectRequest) (k8sconn.Credentials, error) {
+	if req.AKS == nil || req.Server == "" || req.CA == "" || req.Kubeconfig != "" || req.Token != "" || req.EKS != nil || req.GKE != nil {
+		return k8sconn.Credentials{}, errors.New("an aks connect needs the aks object, a server and a ca, and no kubeconfig, token, eks or gke object")
+	}
+	if _, err := k8sconn.ParseServer(req.Server); err != nil {
+		return k8sconn.Credentials{}, err
+	}
+	if !x509.NewCertPool().AppendCertsFromPEM([]byte(req.CA)) {
+		return k8sconn.Credentials{}, errors.New("ca holds no pem certificate")
+	}
+	a := k8sconn.AKSCredentials{TenantID: req.AKS.TenantID, ClientID: req.AKS.ClientID, Secret: req.AKS.ClientSecret}
+	if err := a.Validate(); err != nil {
+		return k8sconn.Credentials{}, err
+	}
+	a.MaskSecrets()
+	return k8sconn.Credentials{Server: req.Server, CA: []byte(req.CA), AKS: &a}, nil
+}
+
 func k8sAuthMode(c k8sconn.Credentials) string {
+	if c.AKS != nil {
+		return k8sAuthAKS
+	}
+	if c.GKE != nil {
+		return k8sAuthGKE
+	}
+	if c.EKS != nil {
+		return k8sAuthEKS
+	}
 	if c.Token != "" {
 		return "token"
 	}
@@ -346,6 +586,9 @@ func caFingerprint(caPEM []byte) string {
 
 // loadK8sClient rebuilds a client from the stored credentials, for the test and read routes.
 func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sconn.Client, error) {
+	if c.Kind == store.K8sClusterKindAgent {
+		return rt.newK8sRelayClient(ctx, c)
+	}
 	secrets, ok := rt.k8sSecrets()
 	if !ok {
 		return nil, errors.New("secrets store unavailable")
@@ -362,7 +605,10 @@ func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sco
 			}
 			return ""
 		}
-		secretmask.Add(v)
+		// Region, cluster name and key id are not secret and would mask ordinary log text.
+		if key != k8sSecretAWSRegion && key != k8sSecretEKSCluster && key != k8sSecretAWSKeyID && key != k8sSecretGCPKey && key != k8sSecretAzureTenant && key != k8sSecretAzureClient {
+			secretmask.Add(v)
+		}
 		return v
 	}
 	creds := k8sconn.Credentials{
@@ -378,7 +624,89 @@ func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sco
 	if len(creds.ClientCert) == 0 {
 		creds.ClientCert, creds.ClientKey = nil, nil
 	}
-	return rt.newK8sClient(ctx, creds)
+	if (c.AuthMode == k8sAuthEKS || c.AuthMode == k8sAuthGKE || c.AuthMode == k8sAuthAKS) && c.Kind != store.K8sClusterKindRemote {
+		return nil, errors.New("an eks, gke or aks cluster must be kind remote")
+	}
+	if c.AuthMode == k8sAuthEKS {
+		if !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSEnabled) {
+			return nil, errK8sEKSOff
+		}
+		if !k8sconn.EKSHostAllowed(c.Server) && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sEKSAnyHost) {
+			return nil, errors.New(k8sEKSHostMessage)
+		}
+		e := k8sconn.EKSCredentials{
+			Region: get(k8sSecretAWSRegion), ClusterName: get(k8sSecretEKSCluster), KeyID: get(k8sSecretAWSKeyID),
+			Secret: get(k8sSecretAWSSecret), SessionToken: get(k8sSecretAWSSession),
+		}
+		if loadErr != nil || e.Validate() != nil {
+			return nil, errors.New("cluster credentials could not be loaded")
+		}
+		creds.EKS = &e
+	}
+	if c.AuthMode == k8sAuthGKE {
+		if !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sGKEEnabled) {
+			return nil, errK8sGKEOff
+		}
+		if !k8sconn.GKEHostAllowed(c.Server) && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sGKEAnyHost) {
+			return nil, errors.New(k8sGKEHostMessage)
+		}
+		g, err := k8sconn.ParseGKEKey(get(k8sSecretGCPKey))
+		if loadErr != nil || err != nil {
+			return nil, errors.New("cluster credentials could not be loaded")
+		}
+		g.MaskSecrets()
+		creds.GKE = &g
+	}
+	if c.AuthMode == k8sAuthAKS {
+		if !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sAKSEnabled) {
+			return nil, errK8sAKSOff
+		}
+		if !k8sconn.AKSHostAllowed(c.Server) && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sAKSAnyHost) {
+			return nil, errors.New(k8sAKSHostMessage)
+		}
+		a := k8sconn.AKSCredentials{TenantID: get(k8sSecretAzureTenant), ClientID: get(k8sSecretAzureClient), Secret: get(k8sSecretAzureSecret)}
+		if loadErr != nil || a.Validate() != nil {
+			return nil, errors.New("cluster credentials could not be loaded")
+		}
+		creds.AKS = &a
+	}
+	return rt.newK8sClient(ctx, c.Kind, creds)
+}
+
+// forgetAKSToken drops the cached token of a disconnected AKS cluster; failures only leave it to expire.
+func (rt *Router) forgetAKSToken(ctx context.Context, secrets k8sClusterSecrets, c store.K8sCluster) {
+	if c.AuthMode != k8sAuthAKS {
+		return
+	}
+	ns := store.K8sClusterSecretsKey(c.Name)
+	get := func(k string) string { v, _ := secrets.Resolve(ctx, ns, k); return v }
+	k8sconn.AKSForget(k8sconn.AKSCredentials{
+		TenantID: get(k8sSecretAzureTenant), ClientID: get(k8sSecretAzureClient), Secret: get(k8sSecretAzureSecret),
+	})
+}
+
+// forgetGKEToken drops the cached token of a disconnected GKE cluster; failures only leave it to expire.
+func (rt *Router) forgetGKEToken(ctx context.Context, secrets k8sClusterSecrets, c store.K8sCluster) {
+	if c.AuthMode != k8sAuthGKE {
+		return
+	}
+	v, _ := secrets.Resolve(ctx, store.K8sClusterSecretsKey(c.Name), k8sSecretGCPKey)
+	if g, err := k8sconn.ParseGKEKey(v); err == nil {
+		k8sconn.GKEForget(g)
+	}
+}
+
+// forgetEKSToken drops the cached token of a disconnected EKS cluster; failures only leave it to expire.
+func (rt *Router) forgetEKSToken(ctx context.Context, secrets k8sClusterSecrets, c store.K8sCluster) {
+	if c.AuthMode != k8sAuthEKS {
+		return
+	}
+	ns := store.K8sClusterSecretsKey(c.Name)
+	get := func(k string) string { v, _ := secrets.Resolve(ctx, ns, k); return v }
+	k8sconn.EKSForget(k8sconn.EKSCredentials{
+		Region: get(k8sSecretAWSRegion), ClusterName: get(k8sSecretEKSCluster), KeyID: get(k8sSecretAWSKeyID),
+		Secret: get(k8sSecretAWSSecret), SessionToken: get(k8sSecretAWSSession),
+	})
 }
 
 // handleDisconnectK8sCluster skips the feature gate on purpose, so stored credentials can
@@ -398,6 +726,16 @@ func (rt *Router) handleDisconnectK8sCluster(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: get k8s cluster failed", err)
 		return
 	}
+	// An agent cluster loses its node identity first, so a hostile or stale agent cannot keep a session.
+	if prev.Kind == store.K8sClusterKindAgent && prev.AgentNodeID != "" {
+		if err := rt.nodes.RevokeNodeCert(r.Context(), prev.AgentNodeID, time.Now()); err != nil && !errors.Is(err, store.ErrNodeNotFound) {
+			rt.internalError(w, "api: revoke k8s agent node cert failed", err)
+			return
+		}
+		if rt.nodeCerts.sessions != nil {
+			rt.nodeCerts.sessions.Disconnect(prev.AgentNodeID)
+		}
+	}
 	// Deployment rows go first and a failure keeps the cluster, so a reconnect under the
 	// same name never inherits stale rows. Secrets follow, then the cluster row.
 	if rt.k8sDeploymentRows != nil {
@@ -407,6 +745,9 @@ func (rt *Router) handleDisconnectK8sCluster(w http.ResponseWriter, r *http.Requ
 		}
 	}
 	if secrets, ok := rt.k8sSecrets(); ok {
+		rt.forgetEKSToken(r.Context(), secrets, prev)
+		rt.forgetGKEToken(r.Context(), secrets, prev)
+		rt.forgetAKSToken(r.Context(), secrets, prev)
 		err := secrets.DeleteAll(r.Context(), store.K8sClusterSecretsKey(name))
 		if err == nil {
 			err = secrets.DeleteAll(r.Context(), k8sPullNamespace(name))

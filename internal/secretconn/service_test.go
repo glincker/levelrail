@@ -283,7 +283,7 @@ func TestCreateRejectsBlockedAddressesNamingRule(t *testing.T) {
 	svc, _ := newSvc(store.VaultSettings{})
 	for addr, rule := range map[string]string{
 		"http://169.254.169.254":          "link-local",
-		"http://[fd00:ec2::254]:8200":     "", // private, allowed by default
+		"http://[fd00:ec2::254]:8200":     "metadata address", // the AWS IPv6 metadata address
 		"http://0.0.0.0:8200":             "unspecified",
 		"http://239.1.1.1":                "multicast",
 		"http://metadata.google.internal": "metadata host",

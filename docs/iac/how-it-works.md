@@ -41,6 +41,14 @@ A checker plans each stack's latest revision against live state on a timer. A di
 
 <span v-pre>`${{ env.NAME }}`</span> placeholders are filled at apply time, in this order: `--var`, `--values FILE`, `--var-file`, then names allowed with `--allow-env`. The control plane never reads its own environment for them. Secrets are never in the files: refer to them with `secretRef` and pass values with `--secret`. See [Platform as code](/platform-as-code#secrets).
 
+## Saved plans
+
+`apply --dry-run --out plan.json` prints the plan and saves it. `apply --plan plan.json` applies exactly that plan, so CI applies what the reviewer saw.
+
+The file holds the documents as they were read (placeholders unresolved), the apply options (`--source`, `--project`, `--prune`, `--no-deploy`, `--continue-on-error`), the plan and its hash. Placeholder values and secret values are never written: pass `--var`, `--values`, `--allow-env` and `--secret` again on the apply. The file is created with mode 0600 through a temporary file and a rename. A plan with errors is not saved.
+
+`apply --plan` re-plans against the live state and refuses when the hash differs, naming the items that changed (exit 1, nothing applied). It also refuses a file edited after it was written, and flags the saved plan already fixes (`-f`, `--prune`, `--source`, `--project`, `--no-deploy`, `--continue-on-error`) or that conflict with it (`--dry-run`, `--server-side`). Treat the file as reviewable, not as a credential: it is only useful against the install that planned it.
+
 ## Exit codes
 
 | Code | Meaning |

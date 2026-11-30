@@ -50,12 +50,12 @@ func loadPlatforms() PlatformsFile {
 // PlatformsData returns the committed scan result.
 func PlatformsData() PlatformsFile { return platformsData }
 
-// Merging at init keeps Platforms out of every template literal: empty
+// Merging at build keeps Platforms out of every template literal: empty
 // means "not checked", never a claim.
-func init() {
-	for i := range Templates {
-		if p := platformsData.Templates[Templates[i].ID]; len(p) > 0 {
-			Templates[i].Platforms = append([]string(nil), p...)
+func mergePlatforms(tpls []Template) {
+	for i := range tpls {
+		if p := platformsData.Templates[tpls[i].ID]; len(p) > 0 {
+			tpls[i].Platforms = append([]string(nil), p...)
 		}
 	}
 }

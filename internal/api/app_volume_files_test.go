@@ -192,9 +192,19 @@ func TestVolumeFileStatus_MapsRealStatuses(t *testing.T) {
 		volumefiles.ErrNotFound:    http.StatusNotFound,
 		volumefiles.ErrTooLarge:    http.StatusRequestEntityTooLarge,
 		errors.New("boom"):         http.StatusInternalServerError,
+		errors.New("exec: " + volumefiles.ErrWindowsNode.Error()): http.StatusNotImplemented,
 	} {
 		if got := volumeFileStatus(volumefiles.Classify(err)); got != want {
 			t.Errorf("%v = %d, want %d", err, got, want)
+		}
+	}
+}
+
+func TestVolumeFileMessage_WindowsNodeSaysWhy(t *testing.T) {
+	msg := volumeFileMessage(volumefiles.Classify(errors.New("rpc: " + volumefiles.ErrWindowsNode.Error())))
+	for _, want := range []string{"Windows nodes", "Docker Desktop VM"} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("message %q lacks %q", msg, want)
 		}
 	}
 }

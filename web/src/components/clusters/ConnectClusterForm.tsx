@@ -9,17 +9,26 @@ import { SecretInput } from '@/components/ui/secret-input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { AgentConnectForm } from './AgentConnectForm'
+import { AksConnectForm } from './AksConnectForm'
+import { ConnectGuide } from './ConnectGuide'
+import { EksConnectForm } from './EksConnectForm'
+import { GkeConnectForm } from './GkeConnectForm'
 import { suggestClusterName } from '../../lib/clusterName'
-import { useConnectCluster } from '../../queries/clusters'
+import {
+  isLocalClustersDisabled,
+  useConnectCluster,
+} from '../../queries/clusters'
 import type { ConnectClusterInput } from '../../types/clusters'
 
-type Mode = 'token' | 'kubeconfig'
+type Mode = 'token' | 'kubeconfig' | 'eks' | 'gke' | 'aks' | 'agent'
 
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
 export function ConnectClusterForm({
   existing,
-}: Readonly<{ existing: readonly string[] }>) {
+  startWithGuide = false,
+}: Readonly<{ existing: readonly string[]; startWithGuide?: boolean }>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectCluster()
   const [mode, setMode] = useState<Mode>('token')
@@ -31,6 +40,8 @@ export function ConnectClusterForm({
   const [kubeconfig, setKubeconfig] = useState('')
   const [context, setContext] = useState('')
   const [allowAdmin, setAllowAdmin] = useState(false)
+  const [isLocal, setIsLocal] = useState(false)
+  const [showGuide, setShowGuide] = useState(startWithGuide)
 
   const effectiveName = nameTouched ? name : suggestClusterName(server)
   const taken = existing.includes(effectiveName)
@@ -38,7 +49,7 @@ export function ConnectClusterForm({
   const credsReady =
     mode === 'token'
       ? server.trim() !== '' && token.trim() !== ''
-      : kubeconfig.trim() !== ''
+      : mode === 'kubeconfig' && kubeconfig.trim() !== ''
   const canSubmit = nameValid && credsReady && !connect.isPending
 
   // Secrets are cleared on success so a pasted kubeconfig is never shown again.
@@ -51,6 +62,7 @@ export function ConnectClusterForm({
     setKubeconfig('')
     setContext('')
     setAllowAdmin(false)
+    setIsLocal(false)
   }
 
   function submit(e: FormEvent) {
@@ -69,9 +81,11 @@ export function ConnectClusterForm({
             kubeconfig,
             ...(context.trim() ? { context: context.trim() } : {}),
           }
-    const input: ConnectClusterInput = allowAdmin
-      ? { ...base, allow_cluster_admin: true }
-      : base
+    const input: ConnectClusterInput = {
+      ...base,
+      ...(allowAdmin ? { allow_cluster_admin: true } : {}),
+      ...(isLocal ? { kind: 'local' as const } : {}),
+    }
     connect.mutate(input, {
       onSuccess: () => {
         toast.add({ title: t('connect.done'), type: 'success' })
@@ -81,8 +95,68 @@ export function ConnectClusterForm({
   }
 
   const errorText = connect.error?.message ?? ''
+  const localOff = isLocalClustersDisabled(connect.error)
   const adminRefused = /cluster-admin/i.test(errorText)
   const blocked = !adminRefused && /refused|unusable/i.test(errorText)
+
+  if (showGuide) {
+    return (
+      <ConnectGuide
+        onUseForm={(local) => {
+          setIsLocal(local)
+          setShowGuide(false)
+        }}
+        onUseEks={() => {
+          setMode('eks')
+          setShowGuide(false)
+        }}
+        onUseGke={() => {
+          setMode('gke')
+          setShowGuide(false)
+        }}
+        onUseAks={() => {
+          setMode('aks')
+          setShowGuide(false)
+        }}
+        onUseAgent={() => {
+          setMode('agent')
+          setShowGuide(false)
+        }}
+      />
+    )
+  }
+
+  const modeSwitch = (
+    <SegmentedControl<Mode>
+      aria-label={t('connect.mode')}
+      value={mode}
+      onValueChange={setMode}
+      options={[
+        { value: 'token', label: t('connect.modeToken') },
+        { value: 'kubeconfig', label: t('connect.modeKubeconfig') },
+        { value: 'eks', label: t('connect.modeEks') },
+        { value: 'gke', label: t('connect.modeGke') },
+        { value: 'aks', label: t('connect.modeAks') },
+        { value: 'agent', label: t('connect.modeAgent') },
+      ]}
+    />
+  )
+
+  if (mode === 'eks') {
+    return <EksConnectForm existing={existing} modeSwitch={modeSwitch} />
+  }
+
+  if (mode === 'gke') {
+    return <GkeConnectForm existing={existing} modeSwitch={modeSwitch} />
+  }
+
+  if (mode === 'agent') {
+    return <AgentConnectForm existing={existing} modeSwitch={modeSwitch} />
+  }
+
+  if (mode === 'aks') {
+    return <AksConnectForm existing={existing} modeSwitch={modeSwitch} />
+  }
 
   return (
     <form
@@ -92,15 +166,17 @@ export function ConnectClusterForm({
     >
       <div className="flex flex-wrap items-end gap-3">
         <h2 className="mr-auto text-sm font-semibold">{t('connect.title')}</h2>
-        <SegmentedControl<Mode>
-          aria-label={t('connect.mode')}
-          value={mode}
-          onValueChange={setMode}
-          options={[
-            { value: 'token', label: t('connect.modeToken') },
-            { value: 'kubeconfig', label: t('connect.modeKubeconfig') },
-          ]}
-        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setShowGuide(true)
+          }}
+        >
+          {t('guide.open')}
+        </Button>
+        {modeSwitch}
       </div>
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,12rem)_1fr_1fr]">
@@ -202,7 +278,18 @@ export function ConnectClusterForm({
 
       {connect.isError ? (
         <div role="alert" className="text-sm text-destructive">
-          <p>{errorText}</p>
+          <p>{localOff ? t('connect.localDisabled') : errorText}</p>
+          {localOff ? (
+            <p className="text-xs text-muted-foreground">
+              {t('connect.localDisabledHint')}{' '}
+              <a
+                href="/settings/security-runtime"
+                className="underline underline-offset-2"
+              >
+                {t('connect.localDisabledLink')}
+              </a>
+            </p>
+          ) : null}
           {blocked ? (
             <p className="text-xs text-muted-foreground">
               {t('privateApiBlocked')}
@@ -230,6 +317,25 @@ export function ConnectClusterForm({
             {t('connect.allowClusterAdminWarning')}
           </p>
         ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label
+          htmlFor="cluster-local"
+          className="flex items-center gap-2 text-sm"
+        >
+          <Checkbox
+            id="cluster-local"
+            checked={isLocal}
+            onCheckedChange={(checked) => {
+              setIsLocal(checked === true)
+            }}
+          />
+          {t('connect.local')}
+        </label>
+        <p className="text-xs text-muted-foreground">
+          {t('connect.localHint')}
+        </p>
       </div>
 
       <div className="flex justify-end">

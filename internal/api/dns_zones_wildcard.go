@@ -16,7 +16,10 @@ import (
 	"github.com/glincker/levelrail/internal/ingress"
 )
 
-const wildcardNeedsDNS01 = "wildcard_needs_dns01"
+const (
+	wildcardNeedsDNS01 = "wildcard_needs_dns01"
+	wildcardNeedsRoot  = "wildcard_needs_root"
+)
 
 type wildcardRejection struct {
 	Error  string `json:"error"`
@@ -36,9 +39,14 @@ func wildcardsIn(domains []string) []string {
 }
 
 // requireWildcardDNS01 rejects wildcard domains while no DNS-01 provider is
-// active: HTTP-01 can never issue a wildcard certificate.
-func (rt *Router) requireWildcardDNS01(w http.ResponseWriter, r *http.Request, domains []string) bool {
+// active: HTTP-01 can never issue a wildcard certificate. A wildcard not in
+// existing also needs root, since its record and certificate use the instance DNS credential for a whole zone.
+func (rt *Router) requireWildcardDNS01(w http.ResponseWriter, r *http.Request, domains, existing []string) bool {
 	wild := wildcardsIn(domains)
+	if slices.ContainsFunc(wild, func(d string) bool { return !slices.Contains(existing, d) }) && !rt.callerIsRoot(r) {
+		writeCodedError(w, http.StatusForbidden, wildcardNeedsRoot, "only a root user can add a wildcard domain: "+strings.Join(wild, ", "))
+		return false
+	}
 	if len(wild) == 0 || rt.activeDNSProvider(r.Context()) != dnsProviderNone {
 		return true
 	}
@@ -80,7 +88,7 @@ func (rt *Router) ingressIPv4(ctx context.Context) string {
 // the background, so a slow provider never delays the domain edit itself.
 func (rt *Router) ensureWildcardRecords(r *http.Request, domains []string) {
 	wild := wildcardsIn(domains)
-	if len(wild) == 0 {
+	if len(wild) == 0 || !rt.callerIsRoot(r) {
 		return
 	}
 	bg := r.Clone(context.WithoutCancel(r.Context()))

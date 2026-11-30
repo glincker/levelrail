@@ -98,11 +98,11 @@ func (e *fakeExec) Fence(_ context.Context, _, name, node string) error {
 }
 func (e *fakeExec) Audit(context.Context, string, string) { e.audits++ }
 
-func setup(lastSeen time.Time, mode string) (*Controller, *fakeStore, *fakeExec, *time.Time) {
+func setup(lastSeen time.Time) (*Controller, *fakeStore, *fakeExec, *time.Time) {
 	now := lastSeen
 	fs := &fakeStore{
 		nodes:  map[string]*store.Node{"n1": {ID: "n1", Status: store.NodeStatusOnline, Schedulable: true, LastSeenAt: &lastSeen}},
-		policy: store.NodeFailurePolicy{Mode: mode},
+		policy: store.NodeFailurePolicy{Mode: store.NodeFailureModeAuto},
 		state:  map[string]*store.NodeFailureState{},
 	}
 	fe := &fakeExec{placed: map[string]string{"web": "n1", "db-app": "n1"}, volumes: map[string][]string{"db-app": {"data"}},
@@ -114,7 +114,7 @@ func setup(lastSeen time.Time, mode string) (*Controller, *fakeStore, *fakeExec,
 
 func TestReschedulesStatelessOnlyAndRetriesHalfSuccess(t *testing.T) {
 	seen := time.Unix(1000, 0)
-	c, fs, fe, now := setup(seen, store.NodeFailureModeAuto)
+	c, fs, fe, now := setup(seen)
 	ctx := context.Background()
 
 	*now = seen.Add(30 * time.Second)
@@ -145,7 +145,7 @@ func TestReschedulesStatelessOnlyAndRetriesHalfSuccess(t *testing.T) {
 
 func TestFencingOnReturnAndFlapHysteresis(t *testing.T) {
 	seen := time.Unix(1000, 0)
-	c, fs, fe, now := setup(seen, store.NodeFailureModeAuto)
+	c, fs, fe, now := setup(seen)
 	ctx := context.Background()
 
 	*now = seen.Add(2 * time.Minute)
@@ -186,7 +186,7 @@ func TestFencingOnReturnAndFlapHysteresis(t *testing.T) {
 
 func TestFenceUsesTokenBumpedByPlace(t *testing.T) {
 	seen := time.Unix(1000, 0)
-	c, fs, fe, now := setup(seen, store.NodeFailureModeAuto)
+	c, fs, fe, now := setup(seen)
 	ctx := context.Background()
 	*now = seen.Add(2 * time.Minute)
 	c.Tick(ctx)

@@ -127,6 +127,9 @@ func (rt *Router) libraryCreateToken(w http.ResponseWriter, r *http.Request, req
 	if !rt.saveTokenScope(w, r, legacyID, rec.EngineID, scope) {
 		return
 	}
+	if !rt.saveTokenNetworks(w, r, legacyID, rec.EngineID, req.AllowedNetworks) {
+		return
+	}
 	if err := rt.authLib.tokens.LinkToken(r.Context(), legacyID, rec.EngineID); err != nil {
 		rt.internalError(w, "api: create token: link failed", err, slog.String("token_id", legacyID))
 		return
@@ -134,6 +137,7 @@ func (rt *Router) libraryCreateToken(w http.ResponseWriter, r *http.Request, req
 	rt.recordAudit(r.Context(), r, AbilityWrite, auditActorSession, ownerID, "", http.StatusCreated)
 	res := rt.withPolicyAccess(r.Context(), toTokenResource(legacy))
 	res.Scope = rt.tokenScopeOf(r.Context(), legacyID)
+	res.AllowedNetworks = req.AllowedNetworks
 	writeJSON(w, http.StatusCreated, createTokenResponse{tokenResource: res, Token: raw})
 }
 
@@ -174,6 +178,10 @@ func (rt *Router) libraryListTokens(ctx context.Context, callerID string, admin 
 	if err != nil {
 		return nil, fmt.Errorf("api: list tokens: bindings: %w", err)
 	}
+	networks, err := rt.listTokenNetworks(ctx)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]tokenResource, 0, len(merged))
 	now := time.Now()
 	for _, t := range merged {
@@ -183,6 +191,7 @@ func (rt *Router) libraryListTokens(ctx context.Context, callerID string, admin 
 		res := rt.withPolicyAccess(ctx, toTokenResource(t))
 		res.Scope = rt.tokenScopeOf(ctx, t.ID)
 		res.InstanceID, res.LastIP = bindings[t.ID].InstanceID, bindings[t.ID].LastIP
+		res.AllowedNetworks = networks[t.ID]
 		out = append(out, res)
 	}
 	return out, nil

@@ -1,0 +1,14 @@
+Troubleshooting: find out why something failed.
+
+  {prog} doctor client              can this machine reach and trust the server, is the token valid
+  {prog} whoami                     which profile, server and account a command uses
+  {prog} apps deploys show <app>    the failed deploy's step, cause, log excerpt and suggested fix
+  {prog} logs failure <app>         last lines of the crashlooping container or failed deploy
+  {prog} apps status <app>          the app's current reconcile conditions
+  {prog} --debug <command>          trace every request to stderr, tokens redacted
+  {prog} <command> --json           a JSON error object with code, exit_code, why and next
+
+Exit codes: 1 usage, 2 validation, 3 network (server not reached), 4 API error
+(see code and http_status in the JSON error), 5 deploy failed, 6 deploy timeout.
+
+Still stuck: {prog} feedback bug opens a prefilled issue, and nothing is sent until you submit it.

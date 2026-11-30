@@ -312,6 +312,9 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 }
 
 func (rt *Router) queuedFrozen(ctx context.Context, a store.DeployAttempt) bool {
+	if rt.emergencyLockedNow(ctx) {
+		return true
+	}
 	if hr, ok := queuedRequest(a); ok && hr.FreezeNote != "" {
 		return false
 	}
@@ -446,7 +449,7 @@ func (rt *Router) waitFor(ctx context.Context, a store.DeployAttempt, app []stor
 	}
 	var frozenUntil string
 	var frozen bool
-	if rt.deploySafety != nil && !queuedFreezeExempt(a) {
+	if rt.deploySafety != nil && (!queuedFreezeExempt(a) || rt.emergencyLockedNow(ctx)) {
 		if st, err := deploy.CheckFreeze(ctx, rt.deploySafety, a.ServiceName, time.Now()); err == nil && st.Frozen {
 			frozen = true
 			if !st.Until.IsZero() {

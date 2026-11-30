@@ -24,6 +24,8 @@ const (
 type Scope struct {
 	Team    string
 	Project string
+	// Protected marks a production context: destructive CLI verbs then need a typed confirmation.
+	Protected bool
 }
 
 var activeScope atomic.Value
@@ -93,7 +95,7 @@ func WriteContext(prog, profile string, s Scope) error {
 	if err != nil {
 		return err
 	}
-	if s.Team == "" && s.Project == "" {
+	if s.Team == "" && s.Project == "" && !s.Protected {
 		delete(all, profile)
 	} else {
 		all[profile] = s
@@ -107,12 +109,38 @@ func WriteContext(prog, profile string, s Scope) error {
 	}
 	var b strings.Builder
 	for name, sc := range all {
-		fmt.Fprintf(&b, "%s team=%s project=%s\n", name, sc.Team, sc.Project)
+		fmt.Fprintf(&b, "%s team=%s project=%s", name, sc.Team, sc.Project)
+		if sc.Protected {
+			b.WriteString(" protected=1")
+		}
+		b.WriteString("\n")
 	}
-	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil {
+	// Temp file plus rename so a crash never leaves a half-written context file.
+	tmp, err := os.CreateTemp(filepath.Dir(path), contextFileName+".tmp-*")
+	if err != nil {
+		return fmt.Errorf("apiclient: write context: %w", err)
+	}
+	if err := writeAndClose(tmp, b.String()); err != nil {
+		_ = os.Remove(tmp.Name())
+		return fmt.Errorf("apiclient: write context: %w", err)
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		_ = os.Remove(tmp.Name())
 		return fmt.Errorf("apiclient: write context: %w", err)
 	}
 	return nil
+}
+
+func writeAndClose(f *os.File, data string) error {
+	if err := f.Chmod(0o600); err != nil {
+		_ = f.Close()
+		return err
+	}
+	if _, err := f.WriteString(data); err != nil {
+		_ = f.Close()
+		return err
+	}
+	return f.Close()
 }
 
 func readContexts(prog string) (map[string]Scope, error) {
@@ -143,6 +171,8 @@ func readContexts(prog string) (map[string]Scope, error) {
 				s.Team = v
 			case "project":
 				s.Project = v
+			case "protected":
+				s.Protected = v == "1"
 			}
 		}
 		out[fields[0]] = s

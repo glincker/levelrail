@@ -257,5 +257,14 @@
         "attention": "Requiere atención"
       }
     }
+  },
+  "checklist": {
+    "title": "Próximos pasos",
+    "progress": "{{done}} de {{total}} hechos",
+    "state": {
+      "done": "Hecho",
+      "todo": "Pendiente",
+      "skipped": "Omitido"
+    }
   }
 }

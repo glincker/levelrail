@@ -101,6 +101,10 @@ type Node struct {
 	AgentArch       string
 	AgentReportedAt *time.Time
 
+	// Role marks a node with a special job (NodeRoleClusterAgent). SaveNode writes it with the row,
+	// so a cluster agent node is never visible without it. Empty is an ordinary node.
+	Role string
+
 	// Region is an optional, free-text operator-facing location label
 	// (migration 0252, e.g. "hetzner-fsn1", "home-lab"): display and
 	// grouping metadata for the network topology view only, never a
@@ -120,6 +124,12 @@ type Node struct {
 
 // ErrNodeNotFound is returned by GetNode when no node has that ID.
 var ErrNodeNotFound = errors.New("store: node not found")
+
+// ErrNodeHostsReplicas means a service's replica placement still names the node.
+var ErrNodeHostsReplicas = errors.New("store: node still hosts spread replicas")
+
+// ErrNodeHasSpreadCleanup means a spread rollout still owes a cleanup on the node.
+var ErrNodeHasSpreadCleanup = errors.New("store: node still has spread cleanup pending")
 
 // ErrNodeNameTaken is returned by SaveNode when name is already used by
 // a different node: node names are operator-facing identifiers (shown
@@ -144,14 +154,14 @@ var ErrNodeNameTaken = errors.New("store: node name already taken")
 func (db *DB) SaveNode(ctx context.Context, n Node) error {
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO nodes (id, name, address, status, cert_fingerprint, joined_at, last_seen_at, schedulable, accepts_app_workloads, accepts_build_workloads,
-			cert_not_after, cert_serial, cert_key_origin, created_at, updated_at, build_trust)
-		VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)
+			cert_not_after, cert_serial, cert_key_origin, created_at, updated_at, build_trust, role)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`,
 		n.ID, n.Name, n.Address, string(n.Status), n.CertFingerprint,
-		formatTimePtr(n.JoinedAt), formatTimePtr(n.LastSeenAt),
+		formatTimePtr(n.JoinedAt), formatTimePtr(n.LastSeenAt), boolToInt(n.Role != NodeRoleClusterAgent),
 		boolToInt(n.AcceptsAppWorkloads), boolToInt(n.AcceptsBuildWorkloads),
 		formatTimePtr(n.CertNotAfter), n.CertSerial, n.CertKeyOrigin,
-		formatTime(n.CreatedAt), formatTime(n.UpdatedAt), buildTrustOrDefault(n.BuildTrust),
+		formatTime(n.CreatedAt), formatTime(n.UpdatedAt), buildTrustOrDefault(n.BuildTrust), n.Role,
 	)
 	if err == nil {
 		return nil
@@ -223,10 +233,54 @@ func (db *DB) ListNodes(ctx context.Context) ([]Node, error) {
 // elsewhere (e.g. SaveDesiredService's node_id exception is enforced by
 // which method gets called, not by a check inside one shared method).
 func (db *DB) DeleteNode(ctx context.Context, id string) error {
-	if _, err := db.ExecContext(ctx, `DELETE FROM nodes WHERE id = ?`, id); err != nil {
+	return db.deleteNode(ctx, id, false)
+}
+
+// DeleteNodeForce is DeleteNode that also drops the node's spread cleanup rows instead of refusing.
+func (db *DB) DeleteNodeForce(ctx context.Context, id string) error {
+	return db.deleteNode(ctx, id, true)
+}
+
+// deleteNode checks and deletes in one transaction so a replica placed or a cleanup row added
+// between the check and the delete cannot be lost.
+func (db *DB) deleteNode(ctx context.Context, id string, force bool) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete node %q: begin: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if id != "" {
+		var n int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM desired_services WHERE EXISTS (SELECT 1 FROM json_each(replica_nodes) WHERE value = ?)`, id).Scan(&n); err != nil {
+			return fmt.Errorf("store: check replica placement of node %q: %w", id, err)
+		}
+		if n > 0 {
+			return fmt.Errorf("%w: %d service(s) place replicas on %q", ErrNodeHostsReplicas, n, id)
+		}
+		if !force {
+			if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM spread_cleanup_nodes WHERE node_id = ?`, id).Scan(&n); err != nil {
+				return fmt.Errorf("store: check spread cleanup rows of node %q: %w", id, err)
+			}
+			if n > 0 {
+				return fmt.Errorf("%w: %d service(s) still need cleanup on %q", ErrNodeHasSpreadCleanup, n, id)
+			}
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM nodes WHERE id = ?`, id); err != nil {
 		return fmt.Errorf("store: delete node %q: %w", id, err)
 	}
-	return db.deleteNodeSecurityData(ctx, id)
+	if id != "" {
+		for _, q := range []string{
+			`DELETE FROM spread_cleanup_nodes WHERE node_id = ?`,
+			`DELETE FROM node_security_events WHERE node_id = ?`,
+			`DELETE FROM node_trust_state WHERE node_id = ?`,
+		} {
+			if _, err := tx.ExecContext(ctx, q, id); err != nil {
+				return fmt.Errorf("store: delete data of node %q: %w", id, err)
+			}
+		}
+	}
+	return tx.Commit()
 }
 
 // maxNodeStatusEventsPerNode bounds node_status_events so a flapping
@@ -487,7 +541,7 @@ const nodeSelectColumns = `
 	SELECT id, name, address, status, cert_fingerprint, joined_at, last_seen_at, schedulable, accepts_app_workloads, accepts_build_workloads, mesh_public_key, mesh_address,
 		cert_not_after, cert_serial, cert_renewed_at, cert_generation, cert_key_origin, prev_cert_fingerprint, prev_cert_valid_until, cert_revoked_at,
 		agent_version, agent_commit, agent_os, agent_arch, agent_reported_at,
-		region, provider, zone, created_at, updated_at`
+		region, provider, zone, created_at, updated_at, role`
 
 func scanNode(scan func(dest ...any) error) (*Node, error) {
 	var (
@@ -505,7 +559,7 @@ func scanNode(scan func(dest ...any) error) (*Node, error) {
 		&n.MeshPublicKey, &n.MeshAddress,
 		&certTimes[0], &n.CertSerial, &certTimes[1], &n.CertGeneration, &n.CertKeyOrigin, &n.PrevCertFingerprint, &certTimes[2], &certTimes[3],
 		&n.AgentVersion, &n.AgentCommit, &n.AgentOS, &n.AgentArch, &certTimes[4],
-		&n.Region, &n.Provider, &n.Zone, &createdAt, &updatedAt); err != nil {
+		&n.Region, &n.Provider, &n.Zone, &createdAt, &updatedAt, &n.Role); err != nil {
 		return nil, err
 	}
 	if err := parseNodeCertTimes(&n, certTimes); err != nil {

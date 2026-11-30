@@ -4219,6 +4219,9 @@
     "removeTitle": "Remover {{name}}?",
     "removeConsequence": "Apps que referenciam este provedor falharão ao iniciar até que ele seja adicionado novamente."
   },
+  "secretBackend": {
+    "warningsTitle": "Avisos de conexão"
+  },
   "iacStudio": {
     "tabFiles": "Arquivos",
     "tabStudio": "Studio",

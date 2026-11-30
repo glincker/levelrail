@@ -1,7 +1,7 @@
 ---
 title: "Control plane backup and restore"
 sidebarTitle: "Control plane backup"
-description: "Back up and restore the control plane's database with automatic snapshots and offline restore."
+description: "Back up the Levelrail control plane SQLite database with a verified snapshot taken while the server runs, and restore it offline."
 "og:url": "https://docs.levelrail.com/control-plane-backup"
 ---
 

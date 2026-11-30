@@ -93,7 +93,7 @@ func UpgradeCommand(method, prog string) string {
 	case MethodNPX:
 		return "npx levelrail-cli@latest (npx fetches the latest on each run)"
 	case MethodBrew:
-		return "brew upgrade levelrail-cli"
+		return "brew upgrade levelrail"
 	}
 	if argv := UpgradeArgv(method, "latest"); argv != nil {
 		return strings.Join(argv, " ")

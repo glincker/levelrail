@@ -6,15 +6,16 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CreateTokenDialog } from './CreateTokenDialog'
 import settingsEn from '../locales/en/settings.json'
+import networksEn from '../locales/en/tokenNetworks.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings'],
+  ns: ['settings', 'tokenNetworks'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn } },
+  resources: { en: { settings: settingsEn, tokenNetworks: networksEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -196,5 +197,58 @@ describe('CreateTokenDialog', () => {
     })
     const body = JSON.parse(bodies[0] ?? '{}') as { abilities: string[] }
     expect(body.abilities).toEqual(['read'])
+  })
+  it('sends the allowed networks as a clean list', async () => {
+    const bodies: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') bodies.push(init.body as string)
+        return Promise.resolve({
+          ok: true,
+          status: 201,
+          json: () => Promise.resolve({ id: 't4', name: 'ci', token: 'tok' }),
+        } as unknown as Response)
+      }),
+    )
+    const user = userEvent.setup()
+    renderDialog()
+    await user.click(screen.getByRole('button', { name: 'Create token' }))
+    await user.type(screen.getByLabelText('Name'), 'ci')
+    await user.type(
+      screen.getByLabelText('Allowed networks'),
+      '203.0.113.0/24, 2001:db8::/32 203.0.113.0/24',
+    )
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Create token',
+      }),
+    )
+    await waitFor(() => {
+      expect(bodies.length).toBe(1)
+    })
+    const body = JSON.parse(bodies[0] ?? '{}') as { allowed_networks: string[] }
+    expect(body.allowed_networks).toEqual(['203.0.113.0/24', '2001:db8::/32'])
+  })
+
+  it('refuses a malformed network before any request', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+    renderDialog()
+    await user.click(screen.getByRole('button', { name: 'Create token' }))
+    await user.type(screen.getByLabelText('Name'), 'ci')
+    await user.type(screen.getByLabelText('Allowed networks'), '10.0.0.1/40')
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Create token',
+      }),
+    )
+    expect(
+      await screen.findByText('Not a valid address or CIDR: 10.0.0.1/40'),
+    ).toBeInTheDocument()
+    expect(
+      fetchMock.mock.calls.filter((c) => c[1]?.method === 'POST'),
+    ).toHaveLength(0)
   })
 })

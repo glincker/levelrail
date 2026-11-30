@@ -15,6 +15,8 @@ import (
 const (
 	dockerUserChain = "DOCKER-USER"
 	tagInfix        = "exposure:"
+	binV4           = "iptables"
+	binV6           = "ip6tables"
 )
 
 // ErrLockout is wrapped when a restriction would cut off a port the
@@ -38,8 +40,10 @@ type Restriction struct {
 // Plan is the exact rule set a restriction produces.
 type Plan struct {
 	Commands []string `json:"commands"`
-	Drops    string   `json:"drops"`
-	Tag      string   `json:"tag"`
+	// IPv6Commands mirror the drop into ip6tables where the host has it.
+	IPv6Commands []string `json:"ipv6_commands,omitempty"`
+	Drops        string   `json:"drops"`
+	Tag          string   `json:"tag"`
 	// Persistence says plainly how long the rules last.
 	Persistence string `json:"persistence"`
 }
@@ -50,8 +54,10 @@ type Manager struct {
 	prefix    string
 	protected []int
 	run       Runner
-	lookPath  func(string) (string, error)
-	goos      string
+	// run6 drives ip6tables; nil means this manager never touches IPv6 rules.
+	run6     Runner
+	lookPath func(string) (string, error)
+	goos     string
 
 	// sshProbe lists the ports sshd listens on; nil means none are detected.
 	sshProbe func(context.Context) []int
@@ -61,7 +67,7 @@ type Manager struct {
 // NewManager builds a Manager over the real iptables binary. protected lists
 // ports that must never be restricted (control plane, ingress, SSH).
 func NewManager(prefix string, protected []int) *Manager {
-	m := &Manager{prefix: prefix, protected: protected, run: realRunner, lookPath: exec.LookPath, goos: runtime.GOOS}
+	m := &Manager{prefix: prefix, protected: protected, run: realRunner, run6: realRunner, lookPath: exec.LookPath, goos: runtime.GOOS}
 	m.sshProbe = m.probeSSHPorts
 	return m
 }
@@ -69,6 +75,16 @@ func NewManager(prefix string, protected []int) *Manager {
 // NewFakeManager builds a Manager over fake seams for tests.
 func NewFakeManager(prefix string, protected []int, run Runner, lookPath func(string) (string, error), goos string) *Manager {
 	return &Manager{prefix: prefix, protected: protected, run: run, lookPath: lookPath, goos: goos}
+}
+
+// SetIPv6Runner lets tests drive a fake ip6tables; fakes default to none.
+func (m *Manager) SetIPv6Runner(run Runner) { m.run6 = run }
+
+func (m *Manager) runner(bin string) Runner {
+	if bin == binV6 {
+		return m.run6
+	}
+	return m.run
 }
 
 // Prefix returns the rule comment prefix this manager owns.
@@ -79,21 +95,49 @@ func (m *Manager) tag(proto string, port int) string {
 }
 
 // ReadChain reads DOCKER-USER, reporting why it could not when it cannot.
+// A readable IPv4 chain carries the IPv6 chain read alongside it.
 func (m *Manager) ReadChain(ctx context.Context) Chain {
+	c := m.readFamily(ctx, binV4)
+	if c.Readable {
+		v6 := m.readFamily(ctx, binV6)
+		c.IPv6 = &v6
+	}
+	return c
+}
+
+func (m *Manager) readFamily(ctx context.Context, bin string) Chain {
 	if m.goos != "linux" {
 		return Chain{Reason: "this host is not Linux, so the DOCKER-USER chain is not visible from here"}
 	}
-	if _, err := m.lookPath("iptables"); err != nil {
+	run := m.runner(bin)
+	if run == nil {
+		return Chain{Reason: bin + " is not available to this manager"}
+	}
+	if _, err := m.lookPath(bin); err != nil {
+		if bin == binV6 {
+			return Chain{Reason: "ip6tables is not installed here, so IPv6 traffic to published ports is not filtered"}
+		}
 		return Chain{Reason: "iptables is not installed here (Docker may be using its nftables mode)"}
 	}
-	out, err := m.run(ctx, "iptables", "-w", "-S", dockerUserChain)
+	out, err := run(ctx, bin, "-w", "-S", dockerUserChain)
 	if err != nil {
-		if isMissingChain(out) {
+		switch {
+		case bin == binV6 && isIPv6Off(out):
+			return Chain{IPv6Off: true, Reason: "IPv6 is turned off in this kernel"}
+		case isMissingChain(out) && bin == binV6:
+			return Chain{NoChain: true, Reason: "the IPv6 DOCKER-USER chain does not exist here (Docker is not managing ip6tables), so IPv6 traffic to published ports is not filtered"}
+		case isMissingChain(out):
 			return Chain{NoChain: true, Reason: noChainReason}
 		}
-		return Chain{Reason: "could not read the DOCKER-USER chain: " + oneLine(out, err)}
+		return Chain{Reason: "could not read the " + bin + " DOCKER-USER chain: " + oneLine(out, err)}
 	}
 	return ParseChain(string(out))
+}
+
+// isIPv6Off recognises ip6tables failing because the kernel has no IPv6 stack.
+func isIPv6Off(out []byte) bool {
+	s := strings.ToLower(string(out))
+	return strings.Contains(s, "address family not supported") || strings.Contains(s, "can't initialize ip6tables")
 }
 
 // noChainReason keeps the "uses nftables" wording the exposure controller
@@ -174,7 +218,12 @@ type ruleSpec struct {
 	target string
 }
 
-func (m *Manager) specs(r Restriction) []ruleSpec {
+// specs lists the rules for one family. Allow-lists hold IPv4 sources only,
+// so the IPv6 set is the bare drop and no IPv6 client gets past it.
+func (m *Manager) specs(r Restriction, bin string) []ruleSpec {
+	if bin == binV6 {
+		return []ruleSpec{{"", targetDrop}}
+	}
 	out := make([]ruleSpec, 0, len(r.Allow)+1)
 	for _, a := range r.Allow {
 		out = append(out, ruleSpec{a, targetReturn})
@@ -199,15 +248,18 @@ func (m *Manager) Plan(r Restriction) (Plan, error) {
 	if err != nil {
 		return Plan{}, err
 	}
-	specs := m.specs(r)
-	var cmds []string
-	for i, sp := range specs {
-		cmds = append(cmds, "iptables "+strings.Join(m.insertArgs(r, sp, i+1), " "))
+	render := func(bin string) []string {
+		var cmds []string
+		for i, sp := range m.specs(r, bin) {
+			cmds = append(cmds, bin+" "+strings.Join(m.insertArgs(r, sp, i+1), " "))
+		}
+		return cmds
 	}
 	return Plan{
-		Commands: cmds,
-		Tag:      m.tag(r.Protocol, r.Port),
-		Drops: fmt.Sprintf("New connections to published port %d/%s from any address except %s are dropped, including from the internet. Connections already allowed, other ports, and traffic from this host itself are unchanged.",
+		Commands:     render(binV4),
+		IPv6Commands: render(binV6),
+		Tag:          m.tag(r.Protocol, r.Port),
+		Drops: fmt.Sprintf("New connections to published port %d/%s from any address except %s are dropped, including from the internet. Over IPv6 every new connection to the port is dropped where Docker manages ip6tables; where it does not, the port page marks the restriction as IPv4 only. Connections already allowed, other ports, and traffic from this host itself are unchanged.",
 			r.Port, r.Protocol, strings.Join(r.Allow, ", ")),
 		Persistence: "Held in the kernel only. The control plane stores the restriction and re-applies it on its reconcile loop and after a reboot or Docker restart while the control plane runs on this host.",
 	}, nil
@@ -235,10 +287,10 @@ func inSync(have []ChainRule, want []ruleSpec) bool {
 	return true
 }
 
-func (m *Manager) deleteRules(ctx context.Context, rules []ChainRule) error {
+func (m *Manager) deleteRules(ctx context.Context, bin string, rules []ChainRule) error {
 	for _, r := range rules {
 		args := append([]string{"-w", "-D", dockerUserChain}, splitQuoted(r.Raw)...)
-		if out, err := m.run(ctx, "iptables", args...); err != nil {
+		if out, err := m.runner(bin)(ctx, bin, args...); err != nil {
 			return fmt.Errorf("exposure: delete rule %q: %s: %w", r.Raw, oneLine(out, err), err)
 		}
 	}
@@ -258,10 +310,10 @@ func taggedPositions(c Chain, tag string) []int {
 
 // deletePositions deletes rules by chain position, highest first so the
 // remaining positions stay valid, and reports every failure.
-func (m *Manager) deletePositions(ctx context.Context, positions []int) error {
+func (m *Manager) deletePositions(ctx context.Context, bin string, positions []int) error {
 	var errs []error
 	for _, pos := range slices.Backward(positions) {
-		if out, err := m.run(ctx, "iptables", "-w", "-D", dockerUserChain, strconv.Itoa(pos)); err != nil {
+		if out, err := m.runner(bin)(ctx, bin, "-w", "-D", dockerUserChain, strconv.Itoa(pos)); err != nil {
 			errs = append(errs, fmt.Errorf("exposure: delete rule %d: %s: %w", pos, oneLine(out, err), err))
 		}
 	}
@@ -280,9 +332,20 @@ func (m *Manager) Apply(ctx context.Context, r Restriction) (changed bool, err e
 	if !chain.Readable {
 		return false, fmt.Errorf("exposure: cannot apply: %s", chain.Reason)
 	}
+	changed, err = m.applyFamily(ctx, binV4, chain, r)
+	// No ip6tables, no IPv6 chain or IPv6 off is not a failure; the audit reports it.
+	if err != nil || chain.IPv6 == nil || !chain.IPv6.Readable {
+		return changed, err
+	}
+	changed6, err := m.applyFamily(ctx, binV6, *chain.IPv6, r)
+	return changed || changed6, err
+}
+
+func (m *Manager) applyFamily(ctx context.Context, bin string, chain Chain, r Restriction) (bool, error) {
+	run := m.runner(bin)
 	tag := m.tag(r.Protocol, r.Port)
 	have := m.tagged(chain, tag)
-	want := m.specs(r)
+	want := m.specs(r, bin)
 	if inSync(have, want) {
 		return false, nil
 	}
@@ -291,20 +354,20 @@ func (m *Manager) Apply(ctx context.Context, r Restriction) (changed bool, err e
 	// before its cleanup, so only the leftovers need to go.
 	if len(have) < n || !inSync(have[:n], want) {
 		for i, sp := range want {
-			if out, err := m.run(ctx, "iptables", m.insertArgs(r, sp, i+1)...); err != nil {
+			if out, err := run(ctx, bin, m.insertArgs(r, sp, i+1)...); err != nil {
 				// Drop what this pass added; the previous rules are still below it.
 				rollback := make([]int, i)
 				for j := range rollback {
 					rollback[j] = j + 1
 				}
-				err = fmt.Errorf("exposure: insert rule for %d/%s: %s: %w", r.Port, r.Protocol, oneLine(out, err), err)
-				if rbErr := m.deletePositions(ctx, rollback); rbErr != nil {
+				err = fmt.Errorf("exposure: insert %s rule for %d/%s: %s: %w", bin, r.Port, r.Protocol, oneLine(out, err), err)
+				if rbErr := m.deletePositions(ctx, bin, rollback); rbErr != nil {
 					err = errors.Join(err, rbErr)
 				}
 				return true, err
 			}
 		}
-		chain = m.ReadChain(ctx)
+		chain = m.readFamily(ctx, bin)
 		if !chain.Readable {
 			return true, fmt.Errorf("exposure: new rules are in place but stale ones were not removed: %s", chain.Reason)
 		}
@@ -313,7 +376,7 @@ func (m *Manager) Apply(ctx context.Context, r Restriction) (changed bool, err e
 			return true, fmt.Errorf("exposure: new rules for %d/%s are in place but the chain changed underneath, stale rules were left for the next pass", r.Port, r.Protocol)
 		}
 	}
-	return true, m.deletePositions(ctx, taggedPositions(chain, tag)[n:])
+	return true, m.deletePositions(ctx, bin, taggedPositions(chain, tag)[n:])
 }
 
 // Remove deletes the rules this manager tagged for a port, and nothing else.
@@ -325,7 +388,12 @@ func (m *Manager) Remove(ctx context.Context, port int, proto string) error {
 	if !chain.Readable {
 		return fmt.Errorf("exposure: cannot remove: %s", chain.Reason)
 	}
-	return m.deleteRules(ctx, m.tagged(chain, m.tag(proto, port)))
+	tag := m.tag(proto, port)
+	err := m.deleteRules(ctx, binV4, m.tagged(chain, tag))
+	if chain.IPv6 != nil && chain.IPv6.Readable {
+		err = errors.Join(err, m.deleteRules(ctx, binV6, m.tagged(*chain.IPv6, tag)))
+	}
+	return err
 }
 
 // SyncResult counts what one Sync pass changed.
@@ -379,7 +447,11 @@ func (m *Manager) Sync(ctx context.Context, want []Restriction) SyncResult {
 		}
 	}
 	stale := map[string]bool{}
-	for _, r := range chain.Rules {
+	rules := chain.Rules
+	if chain.IPv6 != nil && chain.IPv6.Readable {
+		rules = append(slices.Clone(rules), chain.IPv6.Rules...)
+	}
+	for _, r := range rules {
 		if strings.HasPrefix(r.Comment, m.prefix+tagInfix) && !wanted[r.Comment] && !m.isPendingTag(r.Comment) {
 			stale[r.Comment] = true
 		}

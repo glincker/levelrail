@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func main() {
-	prog := filepath.Base(os.Args[0])
+	prog := normalizeProg(os.Args[0])
 	// Piped stdin or stdout implies CI mode; run() only sees env so tests stay deterministic.
 	forceCI = !isTerminal(os.Stdin) || !isTerminal(os.Stdout)
 	finishHint := startUpdateHint(prog, os.Args[1:], os.Stderr, os.LookupEnv)
@@ -22,6 +22,9 @@ func main() {
 	code := run(prog, args, out, os.Stderr, os.LookupEnv)
 	stopPager()
 	finishHint()
+	if code == exitOK {
+		maybeSkewWarn(prog, os.Args[1:], os.Stderr, isTerminal(os.Stderr), os.LookupEnv, time.Now)
+	}
 	os.Exit(code)
 }
 
@@ -31,7 +34,13 @@ func run(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(st
 	hw := &hintWriter{dst: stderr}
 	code := runDispatch(prog, args, stdout, hw, lookupEnv)
 	if code != exitOK {
-		_, _ = fmt.Fprint(stderr, hw.flagHint(prog, args))
+		if bad, hint := hw.flagHint(prog, args); bad != "" {
+			why, next := splitHintLines(hint)
+			st := errorStyler(stderr, errorsAsJSON)
+			_, _ = fmt.Fprint(stderr, errorHeadLine(st, "unknown flag --"+bad)+errorTailLines(st, why, next))
+		} else if v := valueHint(prog, args, hw.text(), lookupEnv, time.Now()); v != "" {
+			_, _ = fmt.Fprint(stderr, v)
+		}
 	}
 	return code
 }
@@ -47,12 +56,17 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if colorDisabled(rawLookupEnv, ciMode) {
 		_ = os.Setenv(envNoColor, "1")
 	}
+	if len(args) > 0 && (args[0] == "--version" || args[0] == "-v") {
+		args = append([]string{"version"}, args[1:]...)
+	}
 	args, debug := extractDebugFlag(args)
 	args, noColorFlag = extractNoColorFlag(args)
+	args, themeFlag = extractThemeFlag(args)
 	args, insecureHTTP := extractInsecureHTTPFlag(args)
 	var noInput bool
 	args, noInput = extractNoInputFlag(args)
 	ciMode = ciMode || noInput
+	args, contextConfirmFlag = extractContextConfirmFlag(args)
 	var reqErr error
 	args, reqErr = extractRequestBoundFlags(args, rawLookupEnv)
 	if reqErr != nil {
@@ -66,6 +80,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	errorsAsJSON = wantsJSONOutput(args)
 	// Reset every run so a saved setting never leaks between calls in one process.
 	defaultOutput = readSetting(prog, settingOutput)
+	resolveActiveTheme(prog, stderr, rawLookupEnv)
 	installServerTrust(prog, args, stderr, lookupEnv)
 	apiclient.ResetServerPins()
 	if debug {
@@ -88,6 +103,10 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return exitUsage
 	}
 
+	if err := guardProtectedContext(prog, args, contextConfirmFlag, lookupEnv, stdinSource, stderr); err != nil {
+		return reportError(stdout, stderr, errorsAsJSON, err)
+	}
+
 	switch args[0] {
 	case "-h", "--help":
 		_, _ = fmt.Fprint(stdout, simpleUsage(prog))
@@ -95,6 +114,13 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "help":
 		if len(args) > 1 && (args[1] == "advanced" || args[1] == "all") {
 			_, _ = fmt.Fprint(stdout, rootUsage(prog))
+		} else if len(args) > 1 && isKnownVerb(args[1]) {
+			// Verbs may print their help to stderr, so both land on stdout for help <verb>.
+			code := runDispatch(prog, append([]string{args[1], "--help"}, args[2:]...), stdout, stdout, lookupEnv)
+			if code == exitUsage {
+				code = exitOK
+			}
+			return code
 		} else if len(args) > 1 {
 			return runCommandSearch(prog, args[1:], stdout)
 		} else {
@@ -321,6 +347,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runReadiness(prog, args[1:], stdout, stderr, lookupEnv)
 	case "version":
 		return runVersion(prog, args[1:], stdout, stderr, lookupEnv)
+	case "feedback":
+		return runFeedback(prog, args[1:], stdout, stderr, lookupEnv)
 	case "update", "self-update":
 		return runUpdate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "changelog":
@@ -353,6 +381,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runGoLiveChecklist(prog, args[1:], stdout, stderr, lookupEnv)
 	case "doctor":
 		return runDoctor(prog, args[1:], stdout, stderr, lookupEnv)
+	case "theme":
+		return runTheme(prog, args[1:], stdout, stderr, lookupEnv)
 	case "swap":
 		return runSwap(prog, args[1:], stdout, stderr, lookupEnv)
 	case "setup":
@@ -387,6 +417,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCp(prog, args[1:], stdout, stderr, lookupEnv)
 	case "config":
 		return runConfig(prog, args[1:], stdout, stderr, lookupEnv)
+	case "context":
+		return runContext(prog, args[1:], stdout, stderr, lookupEnv)
 	case "prompt":
 		return runPrompt(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mcp":
@@ -425,6 +457,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCosts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "spend":
 		return runSpend(prog, args[1:], stdout, stderr, lookupEnv)
+	case "supply-chain":
+		return runSupplyChain(prog, args[1:], stdout, stderr, lookupEnv)
 	case "usage":
 		return runUsage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ingress-limits":
@@ -494,8 +528,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "environments":
 		return runEnvironments(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s: unknown command %q\n", prog, args[0])
-		_, _ = fmt.Fprint(stderr, unknownCommandHint(prog, args))
+		_, _ = fmt.Fprint(stderr, unknownErrorBlock(stderr, prog, nil, args))
 		return exitUsage
 	}
 }
@@ -610,6 +643,7 @@ Usage:
   %[1]s upgrade --history [--json] | --ack <id>                recorded upgrades, rollbacks and installs, and acknowledging one
   %[1]s updates restore-points list|restore <id> [--yes]       pre-upgrade restore points and putting one back
   %[1]s version [flags]                                       running control plane version, and whether a newer release is published
+  %[1]s feedback [bug|idea|question] [--title T] [--print]     open a prefilled GitHub issue in the browser, no telemetry
   %[1]s update [--check] [--version TAG] [--dry-run] [--yes]  check for a newer CLI release, or replace this binary with a verified one
   %[1]s changelog [--limit N] [flags]                         recent release notes from the control plane's own CHANGELOG.md
   %[1]s ai-control status|set|revoke-agents [flags]           what agents and AI may do: off, observe, operate, admin
@@ -623,6 +657,7 @@ Usage:
   %[1]s tui [--read-only] [flags]                             interactive terminal UI: apps, databases, deploys, logs, restart
   %[1]s advisor findings|summary|apply|dismiss|snooze [flags]  resource advice (beta): limits, idle apps, database tuning
   %[1]s resources list|tag|untag|views [flags]                 every app, database, node, domain, bucket and network in one list, tags, bulk tag with --dry-run, saved views
+  %[1]s supply-chain gate show|set open|closed [flags]         scan gate behaviour when a scan fails
   %[1]s usage report|settings|budgets [flags]                  cost showback per app, project and team
   %[1]s spend caps list|status|set|rm|dry-run|override        per app and project spend caps with a deploy guard and a pause preview
   %[1]s costs explore|budgets [flags]                         cost explorer with forecast and movers, named budgets with alerts and a 100%% action
@@ -718,6 +753,10 @@ Usage:
 
 Auth and target:
   --no-color              disable ANSI color (also NO_COLOR and CI mode)
+  --no-input, --non-interactive
+                          never prompt: a command that needs input fails and names the
+                          flag to pass (also LEVELRAIL_NON_INTERACTIVE=1, CI=1,
+                          LEVELRAIL_CI=1, or stdin or stdout not a terminal)
   --insecure-http         allow sending the token over plain http to a non-loopback host
                           (default: refused; APP_INSECURE_HTTP=1 does the same)
   --debug                 trace every outgoing request's method, URL, and

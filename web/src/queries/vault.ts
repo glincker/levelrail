@@ -30,6 +30,8 @@ export interface VaultSettings {
   has_credential: boolean
   credential_rotated_at?: string
   previous_expires_at?: string
+  // Non-blocking problems, such as plain http to a private address.
+  warnings?: string[]
 }
 
 export interface UpdateVaultSettingsRequest {

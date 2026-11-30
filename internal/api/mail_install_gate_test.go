@@ -46,7 +46,7 @@ func TestMailTemplate_TenantCannotInstallOrDeploy(t *testing.T) {
 func TestComposeDeploy_TenantTemplateLabelIgnored(t *testing.T) {
 	f := newTeamFixture(t)
 	var other string
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		if !instanceOnlyTemplates[tpl.ID] && templateAvailable(tpl.ID) {
 			other = tpl.ID
 			break

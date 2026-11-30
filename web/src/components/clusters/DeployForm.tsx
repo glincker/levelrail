@@ -2,6 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RocketGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -17,6 +22,17 @@ import type { DeployK8sInput } from '../../types/clusters'
 // The API refuses with this phrase when the namespace is missing and cannot be created.
 const NS_CREATE_REFUSAL = 'cannot create namespaces'
 const APP_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
+// Kubernetes quantity shapes; the server enforces the caps.
+const CPU_RE = /^(\d+m|\d+(\.\d+)?)$/
+const MEM_RE = /^\d+(\.\d+)?(Ki|Mi|Gi|Ti|k|M|G|T)?$/
+
+const RESOURCE_FIELDS = [
+  { key: 'cpuRequest', input: 'cpu_request', kind: 'cpu' },
+  { key: 'cpuLimit', input: 'cpu_limit', kind: 'cpu' },
+  { key: 'memoryRequest', input: 'memory_request', kind: 'memory' },
+  { key: 'memoryLimit', input: 'memory_limit', kind: 'memory' },
+] as const
+type ResourceKey = (typeof RESOURCE_FIELDS)[number]['input']
 
 export function DeployForm({ cluster }: Readonly<{ cluster: string }>) {
   const { t } = useTranslation('clusters')
@@ -32,6 +48,14 @@ export function DeployForm({ cluster }: Readonly<{ cluster: string }>) {
   const [env, setEnv] = useState('')
   const [allowRoot, setAllowRoot] = useState(false)
   const [pullSecret, setPullSecret] = useState('')
+  const [readiness, setReadiness] = useState('')
+  const [res, setRes] = useState<Record<ResourceKey, string>>({
+    cpu_request: '',
+    cpu_limit: '',
+    memory_request: '',
+    memory_limit: '',
+  })
+  const [created, setCreated] = useState<string[]>([])
 
   // The prefill is the live default namespace setting; empty lets the server decide.
   const defaultNs = settings.data?.settings.find(
@@ -48,7 +72,16 @@ export function DeployForm({ cluster }: Readonly<{ cluster: string }>) {
   const parsed = parseEnvLines(env)
   const portNum = Number(port)
   const replicasNum = Number(replicas)
+  const readinessOk =
+    readiness.trim() === '' || readiness.trim().startsWith('/')
+  const resOk = (f: (typeof RESOURCE_FIELDS)[number]) => {
+    const v = res[f.input].trim()
+    return v === '' || (f.kind === 'cpu' ? CPU_RE : MEM_RE).test(v)
+  }
+  const resourcesOk = RESOURCE_FIELDS.every(resOk)
   const valid =
+    readinessOk &&
+    resourcesOk &&
     APP_RE.test(app) &&
     image.trim() !== '' &&
     Number.isInteger(portNum) &&
@@ -72,9 +105,15 @@ export function DeployForm({ cluster }: Readonly<{ cluster: string }>) {
       ...(Object.keys(parsed.env).length > 0 ? { env: parsed.env } : {}),
       ...(allowRoot ? { allow_root: true } : {}),
       ...(pullSecret ? { pull_secret: pullSecret } : {}),
+      ...(readiness.trim() ? { readiness_path: readiness.trim() } : {}),
+    }
+    for (const f of RESOURCE_FIELDS) {
+      const v = res[f.input].trim()
+      if (v) input[f.input] = v
     }
     deploy.mutate(input, {
-      onSuccess: () => {
+      onSuccess: (data) => {
+        setCreated(data.objects ?? [])
         toast.add({ title: t('deploy.done', { app }), type: 'success' })
         // Env is write-only: cleared so the values are never shown again.
         setApp('')
@@ -214,6 +253,83 @@ export function DeployForm({ cluster }: Readonly<{ cluster: string }>) {
             : t('deploy.envInvalid', { line: parsed.line })}
         </p>
       </div>
+      <Collapsible>
+        <CollapsibleTrigger className="w-auto text-sm font-medium text-muted-foreground hover:text-foreground">
+          {t('deploy.advanced')}
+        </CollapsibleTrigger>
+        <CollapsiblePanel>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="k8s-readiness">{t('deploy.readinessPath')}</Label>
+              <Input
+                id="k8s-readiness"
+                value={readiness}
+                autoComplete="off"
+                placeholder={t('deploy.readinessPathPlaceholder')}
+                aria-invalid={!readinessOk}
+                aria-describedby="k8s-readiness-hint"
+                onChange={(e) => {
+                  setReadiness(e.target.value)
+                }}
+              />
+              <p
+                id="k8s-readiness-hint"
+                className={
+                  readinessOk
+                    ? 'text-xs text-muted-foreground'
+                    : 'text-xs text-destructive'
+                }
+              >
+                {readinessOk
+                  ? t('deploy.readinessPathHint')
+                  : t('deploy.readinessPathInvalid')}
+              </p>
+            </div>
+            {RESOURCE_FIELDS.map((f) => {
+              const ok = resOk(f)
+              const hid = `k8s-${f.input}-hint`
+              return (
+                <div key={f.input} className="flex flex-col gap-1">
+                  <Label htmlFor={`k8s-${f.input}`}>
+                    {t(`deploy.${f.key}`)}
+                  </Label>
+                  <Input
+                    id={`k8s-${f.input}`}
+                    value={res[f.input]}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-invalid={!ok}
+                    aria-describedby={hid}
+                    onChange={(e) => {
+                      setRes({ ...res, [f.input]: e.target.value })
+                    }}
+                  />
+                  <p
+                    id={hid}
+                    className={
+                      ok
+                        ? 'text-xs text-muted-foreground'
+                        : 'text-xs text-destructive'
+                    }
+                  >
+                    {ok
+                      ? t(
+                          f.kind === 'cpu'
+                            ? 'deploy.cpuHint'
+                            : 'deploy.memoryHint',
+                        )
+                      : t(
+                          f.kind === 'cpu'
+                            ? 'deploy.cpuInvalid'
+                            : 'deploy.memoryInvalid',
+                        )}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        </CollapsiblePanel>
+      </Collapsible>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-1 basis-64 items-start gap-2">
           <Checkbox
@@ -258,6 +374,16 @@ export function DeployForm({ cluster }: Readonly<{ cluster: string }>) {
             t('deploy.pullSecretNoneStored')
           )}
         </p>
+      ) : null}
+      {created.length > 0 ? (
+        <div className="text-xs text-muted-foreground">
+          <p className="font-medium">{t('deploy.createdObjects')}</p>
+          <ul className="flex flex-wrap gap-x-3 font-mono">
+            {created.map((o) => (
+              <li key={o}>{o}</li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {deploy.isError ? (
         <p role="alert" className="text-sm text-destructive">

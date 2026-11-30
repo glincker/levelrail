@@ -393,7 +393,7 @@ A request can override any key with an `automation` object. `POST /api/v1/apps/{
 
 ### Default: self-signed certificates
 
-Out of the box, every routed domain gets a certificate from Caddy's internal, self-signed issuer. It works immediately with no DNS propagation, no outbound connectivity to a certificate authority and no configuration.
+By default, every routed domain gets a certificate from Caddy's internal, self-signed issuer. It works immediately with no DNS propagation, no outbound connectivity to a certificate authority and no configuration.
 
 The tradeoff: browsers and HTTP clients show a trust warning until you accept the certificate or switch to a real issuer. Use self-signed for internal tools, staging environments, or first local trials, not for public-facing apps.
 
@@ -1178,6 +1178,19 @@ The dashboard builds its **Open site** button from this field only, so it never 
 | `websocket` | Keeps open sockets alive for 60 seconds across a config reload and closes any socket after 24 hours at most. |
 
 Flags given after `--preset` override it: `--compression`, `--streaming`, `--websocket`, `--dial-timeout`, `--response-timeout`, `--stream-timeout` and `--close-delay` (seconds). Compression cannot be combined with streaming or websocket, and the stream flags need websocket on. Every number must sit between the runtime settings `domains.tuning_min_timeout_seconds` and `domains.tuning_max_timeout_seconds` (`domains.tuning_max_stream_seconds` for the stream lifetime), and preset values are clamped to them. A lowered bound also tightens tuning already stored. Tuning never changes host matching, authentication or the websocket upgrade itself, and it accepts no raw proxy config. If the ingress ever rejects a config that carries domain tuning, it applies the same config again without any tuning so every other domain keeps its changes, and the running config keeps serving until then. The tuned domains then show a `tuning_dropped` condition, the ingress reports `TuningDropped`, `domains tuning get` shows `effective: false`, and the same tuning is not tried again until it changes. A timeout or connection error never drops tuning. Saving needs deploy access on the app and writes an audit entry with the changed keys. `domains tuning clear` goes back to the defaults.
+
+## Connect with your DNS provider (Domain Connect)
+
+This is optional and opt-in, and it is off by default. When the `domainconnect.enabled` setting is on, the domain page can offer a Connect button for DNS providers that support Domain Connect. You approve the record on your provider's own page and Levelrail never sees a token.
+
+Pressing the button sends the domain, this server's public IP and the dashboard return URL to levelrail.com, which signs the request. Nothing is sent until you press it, and the pasted token path and manual records stay available.
+
+```bash
+levelrail-cli domains connect app.example.com
+levelrail-cli domains connect preview.example.com --preview
+```
+
+The command prints the approval link, opens it unless you pass `--no-open`, then waits until the DNS check passes. If a record already exists at the name, it lists what would be replaced and asks for `--confirm`. The provider's redirect is only a hint: success is the DNS check passing. Only the root account can use it. Status: experimental, not yet proven on a real provider.
 
 ## Troubleshooting
 

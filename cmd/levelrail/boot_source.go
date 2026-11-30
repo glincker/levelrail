@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-
+	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -105,6 +105,8 @@ type dynamicSourceDeps struct {
 	proxySyncer *proxyroutes.Syncer
 	// dns01AllHosts reads the live DNS-01-for-every-host setting.
 	dns01AllHosts func(context.Context) bool
+	// previewWildcard reads the live previews.domain and whether its wildcard record is confirmed.
+	previewWildcard func(context.Context) ingressreconcile.PreviewWildcardState
 	// fallbackCerts reads the live ingress.fallback_certs mode.
 	fallbackCerts func(context.Context) string
 	// issueWildcardDNS reads the live ingress.issue_for_wildcard_dns_hosts setting.
@@ -195,6 +197,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		if deps.dashboardDial != "" {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithDashboardDial(deps.dashboardDial), ingressreconcile.WithGateSecret(deps.gateSecret))
 		}
+		ingressOpts = append(ingressOpts, ingressreconcile.WithStandaloneControlPorts(standaloneSafety().ControlPorts))
 		// Cloudflare DNS-01 for wildcard domains: same nil-secretsManager
 		// hazard as the Tunnel token below, and the same "skipped
 		// entirely without a master key" fallback.
@@ -223,7 +226,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
-		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
 			controllers = append(controllers, proxyroutesreconcile.New(deps.proxySyncer))
@@ -448,23 +451,42 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	snap := application.NewPassSnapshot(application.SnapshotMaxAgeFromEnv(os.Getenv))
 	controllers := make([]reconcile.Controller, 0, len(services))
 	targets := map[string]*prefetchNode{}
+	cleanup := newSpreadCleanup(ctx, deps, services)
+	live := make(map[string]bool, len(services))
+	for _, svc := range services {
+		live[svc.Name] = true
+	}
+	spreadHookState().Retain(live)
+	spreadInspectState().Retain(live)
 	for _, svc := range services {
 		nodeID := runtimeNodeID(deps, svc.NodeID)
 		svcRuntime, err := resolveNodeTransport(deps.runtime, deps.agentRegistry, nodeID)
-		if err != nil {
+		spread := spreadWanted(ctx, deps, svc, cleanup)
+		if err != nil && spread && svc.NodeID != "" {
+			// A home node whose row is gone cannot come back, so keep the plain offline status.
+			if _, gerr := deps.db.GetNode(ctx, svc.NodeID); errors.Is(gerr, store.ErrNodeNotFound) {
+				spread = false
+			}
+		}
+		if err != nil && !spread {
 			deps.logger.Warn("skipping service for this reconcile pass: node transport unavailable",
 				slog.String("service", svc.Name), slog.String("node_id", svc.NodeID), slog.String("error", err.Error()))
 			controllers = append(controllers, nodeOfflineControllerFor(ctx, deps, svc))
 			continue
 		}
-		if spreadWanted(ctx, deps, svc) {
+		if spread {
 			plan := deps.spreadPlan
 			if plan == nil {
 				plan = func(context.Context, *store.DesiredService) ([]string, string) { return nil, "" }
 			}
-			controllers = append(controllers, spreadControllerFor(ctx, deps, svc, appOpts, snap, plan))
+			controllers = append(controllers, spreadControllerFor(ctx, deps, svc, appOpts, snap, plan, cleanup))
+			// A down home node has no runtime to prefetch from; the wrapper builds its offline sub.
 			if !svc.Suspended {
-				spreadPrefetch(deps, svc, targets, svcRuntime, nodeID)
+				var homeRT docker.Runtime
+				if err == nil {
+					homeRT = svcRuntime
+				}
+				spreadPrefetch(deps, svc, targets, homeRT, nodeID)
 			}
 			continue
 		}
@@ -540,6 +562,28 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 		controllers = append(controllers, database.New(desired.Name, deps.db, dbRuntime, dbOpts...))
 	}
 	return controllers
+}
+
+var (
+	spreadHookOnce sync.Once
+	spreadHookInst *application.SpreadHookState
+)
+
+// spreadHookState is shared so an owed post-deploy hook survives the per-pass controller rebuild.
+func spreadHookState() *application.SpreadHookState {
+	spreadHookOnce.Do(func() { spreadHookInst = application.NewSpreadHookState() })
+	return spreadHookInst
+}
+
+var (
+	spreadInspectOnce sync.Once
+	spreadInspectInst *application.SpreadInspectState
+)
+
+// spreadInspectState is shared so the inspect failure count survives the per-pass controller rebuild.
+func spreadInspectState() *application.SpreadInspectState {
+	spreadInspectOnce.Do(func() { spreadInspectInst = application.NewSpreadInspectState() })
+	return spreadInspectInst
 }
 
 var (

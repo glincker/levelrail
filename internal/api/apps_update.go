@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
+	"reflect"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
@@ -48,6 +50,14 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	mergeOmittedAppFields(&req, *existing, sent)
+	if tgt, ok := rt.appK8sTargetOf(r.Context(), name); ok {
+		rt.updateK8sTargetApp(w, r, *existing, req, tgt)
+		return
+	}
+	if req.Target != nil {
+		writeCodedError(w, http.StatusConflict, errCodeK8sTargetImmutable, "a cluster target can only be set when the app is created")
+		return
+	}
 
 	if dup := newEnvSecretOverlap(req.Env, req.SecretEnv, existing.Env, store.SecretEnvNames(existing.SecretEnv)); len(dup) > 0 {
 		writeError(w, http.StatusConflict, dualCopyMessage(dup))
@@ -78,7 +88,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		writeAppInvalid(w, err)
 		return
 	}
-	if !rt.requireWildcardDNS01(w, r, req.Domains) {
+	if !rt.requireWildcardDNS01(w, r, req.Domains, existing.Domains) {
+		return
+	}
+	if !rt.refusePlatformDomains(w, r, req.Domains) {
 		return
 	}
 
@@ -108,7 +121,24 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	if appID == "" {
 		appID = name
 	}
+	// Command, env, ports, health, resources and hooks change what runs as much as the image does.
+	if !imageChanged && runtimeFieldsChanged(desired, req.SecretEnv, sent["secret_env"], *existing) &&
+		rt.refuseIfProtectedEnvironment(w, r, name, hintRuntimeChangeProtected) {
+		return
+	}
 	if imageChanged {
+		if rt.refuseIfEmergencyLocked(w, r) {
+			return
+		}
+		// A new image is a redeploy, so it takes the same approval and freeze gate as /deploys.
+		if !rt.directDeployGate(w, r, name) {
+			return
+		}
+		gate := desired
+		gate.ProjectID, gate.EnvironmentID = existing.ProjectID, existing.EnvironmentID
+		if !rt.policyAdmit(w, r, gate) {
+			return
+		}
 		if st, msg := rt.checkFinalImageRepo(r.Context(), name, rt.ownImageRepo(r.Context(), name, desired.Image), false); st != 0 {
 			writeError(w, st, msg)
 			return
@@ -205,4 +235,44 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	keys := buildTimeEnvChanges(existing.Env, desired.Env)
 	rt.changes.Publish(changeApps, name)
 	writeJSON(w, http.StatusOK, appUpdateResponse{appResource: req, RebuildRequired: len(keys) > 0, RebuildKeys: keys})
+}
+
+// runtimeFieldsChanged reports whether an update alters what the container
+// runs; an empty and an unset value count as the same.
+func runtimeFieldsChanged(next store.DesiredService, secretEnv []string, secretSent bool, cur store.DesiredService) bool {
+	pairs := [][2]any{
+		{next.Command, cur.Command}, {next.Env, cur.Env}, {next.Port, cur.Port}, {next.HostPort, cur.HostPort},
+		{next.BindAddress, cur.BindAddress}, {next.PublishedPorts, cur.PublishedPorts}, {next.Health, cur.Health},
+		{next.Resources, cur.Resources}, {next.Hooks, cur.Hooks},
+	}
+	if secretSent {
+		a, b := slices.Clone(secretEnv), store.SecretEnvNames(cur.SecretEnv)
+		slices.Sort(a)
+		slices.Sort(b)
+		pairs = append(pairs, [2]any{a, b})
+	}
+	for _, p := range pairs {
+		if !sameRuntimeValue(p[0], p[1]) {
+			return true
+		}
+	}
+	return false
+}
+
+func sameRuntimeValue(a, b any) bool {
+	va, vb := reflect.ValueOf(a), reflect.ValueOf(b)
+	if isEmptyValue(va) && isEmptyValue(vb) {
+		return true
+	}
+	return reflect.DeepEqual(a, b)
+}
+
+func isEmptyValue(v reflect.Value) bool {
+	switch v.Kind() {
+	case reflect.Slice, reflect.Map:
+		return v.Len() == 0
+	case reflect.Pointer:
+		return v.IsNil()
+	}
+	return v.IsZero()
 }

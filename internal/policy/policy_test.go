@@ -1,6 +1,9 @@
 package policy
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestEvaluate(t *testing.T) {
 	healthy := Subject{Image: "ghcr.io/acme/web:1", MemoryBytes: 256 << 20, NanoCPUs: 500_000_000, HasReadiness: true, Replicas: 2}
@@ -26,6 +29,15 @@ func TestEvaluate(t *testing.T) {
 		{"prefix is not substring", Set{RuleForbidHostMounts: {Mode: ModeEnforce, Values: []string{"/srv/data"}}}, Subject{HostMounts: []string{"/srv/database"}}, []string{CodeHostMountForbidden}},
 		{"labels missing", Set{RuleRequiredLabels: {Mode: ModeEnforce, Values: []string{"team", "cost-center"}}}, Subject{Labels: map[string]string{"team": "a"}}, []string{CodeLabelRequired}},
 		{"replicas over", Set{RuleMaxReplicas: {Mode: ModeEnforce, Limit: 1}}, healthy, []string{CodeReplicasExceeded}},
+		{"latest tag", Set{RuleForbidLatestTag: {Mode: ModeEnforce}}, Subject{Image: "ghcr.io/acme/web:latest"}, []string{CodeLatestTag}},
+		{"no tag is latest", Set{RuleForbidLatestTag: {Mode: ModeWarn}}, Subject{Image: "nginx"}, []string{CodeLatestTag}},
+		{"registry port is not a tag", Set{RuleForbidLatestTag: {Mode: ModeEnforce}}, Subject{Image: "localhost:5000/web"}, []string{CodeLatestTag}},
+		{"versioned tag ok", Set{RuleForbidLatestTag: {Mode: ModeEnforce}}, Subject{Image: "localhost:5000/web:1.2"}, nil},
+		{"digest beats latest", Set{RuleForbidLatestTag: {Mode: ModeEnforce}}, Subject{Image: "web:latest@sha256:abc"}, nil},
+		{"digest missing", Set{RuleRequireDigest: {Mode: ModeEnforce}}, Subject{Image: "web:1"}, []string{CodeDigestRequired}},
+		{"digest present", Set{RuleRequireDigest: {Mode: ModeEnforce}}, Subject{Image: "web@sha256:abc"}, nil},
+		{"limits missing", Set{RuleRequireLimits: {Mode: ModeEnforce}}, Subject{MemoryBytes: 1 << 20}, []string{CodeLimitsRequired}},
+		{"limits present", Set{RuleRequireLimits: {Mode: ModeEnforce}}, healthy, nil},
 		{"default replica counts as one", Set{RuleMaxReplicas: {Mode: ModeEnforce, Limit: 1}}, Subject{}, nil},
 	}
 	for _, tc := range tests {
@@ -84,5 +96,46 @@ func TestValidate(t *testing.T) {
 				t.Fatalf("err = %v, ok want %v", err, tc.ok)
 			}
 		})
+	}
+}
+
+func TestRequireSignatureRule(t *testing.T) {
+	set := Set{RuleRequireSignature: {Mode: ModeEnforce}}
+	img := "ghcr.io/acme/app@sha256:" + strings.Repeat("ab", 32)
+	cases := []struct {
+		name string
+		sig  *SignatureVerdict
+		code string
+	}{
+		{"verified", &SignatureVerdict{Status: SigVerified}, ""},
+		{"unsigned", &SignatureVerdict{Status: SigUnsigned, Reason: ReasonNoSignature}, CodeSignatureRequired},
+		{"wrong signer", &SignatureVerdict{Status: SigUntrusted, Reason: ReasonSignerNotTrusted}, CodeSignatureRequired},
+		{"invalid", &SignatureVerdict{Status: SigInvalid, Reason: ReasonBadSignature}, CodeSignatureRequired},
+		{"cannot verify", &SignatureVerdict{Status: SigUnverifiable, Reason: ReasonTrustRootMissing}, CodeSignatureUnverified},
+		{"never checked", nil, CodeSignatureUnverified},
+		{"unknown status", &SignatureVerdict{Status: "weird"}, CodeSignatureUnverified},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			vs := Evaluate(set, Subject{Image: img, Signature: c.sig})
+			if c.code == "" {
+				if len(vs) != 0 {
+					t.Fatalf("violations = %+v", vs)
+				}
+				return
+			}
+			if len(vs) != 1 || vs[0].Code != c.code || !vs[0].Blocks() {
+				t.Fatalf("violations = %+v, want %s", vs, c.code)
+			}
+		})
+	}
+	if vs := Evaluate(Set{RuleRequireSignature: {Mode: ModeWarn}}, Subject{Image: img}); len(vs) != 1 || vs[0].Blocks() {
+		t.Errorf("warn mode = %+v", vs)
+	}
+	if vs := Evaluate(Set{RuleRequireSignature: {Mode: ModeOff}}, Subject{Image: img}); len(vs) != 0 {
+		t.Errorf("off mode = %+v", vs)
+	}
+	if err := Validate(set); err != nil {
+		t.Errorf("validate: %v", err)
 	}
 }

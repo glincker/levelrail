@@ -119,6 +119,33 @@ func TestClustersRBACClusterReadFlagAddsSeparateReadOnlyRole(t *testing.T) {
 	}
 }
 
+func TestClustersRBACWorkloadsFlagAddsDeploymentsOnlyReadRole(t *testing.T) {
+	def, _ := runCLIExpectOK(t, []string{"clusters", "rbac", "--namespace", "apps", "--cluster-read"})
+	if strings.Contains(def, "workloads-read") || strings.Contains(def[strings.Index(def, "kind: ClusterRole\n"):], "deployments") {
+		t.Errorf("--cluster-read must not grant deployments:\n%s", def)
+	}
+	out, _ := runCLIExpectOK(t, []string{"clusters", "rbac", "--namespace", "apps", "--workloads"})
+	i := strings.Index(out, "name: levelrail-workloads-read")
+	if i < 0 {
+		t.Fatalf("missing workloads role:\n%s", out)
+	}
+	role := out[strings.LastIndex(out[:i], "---"):]
+	for _, want := range []string{"kind: ClusterRole\n", "kind: ClusterRoleBinding", `apiGroups: ["apps"]`, `resources: ["deployments"]`, `verbs: ["get", "list"]`, "name: levelrail\n    namespace: apps"} {
+		if !strings.Contains(role, want) {
+			t.Errorf("missing %q:\n%s", want, role)
+		}
+	}
+	for _, bad := range []string{"secrets", "pods", "configmaps", "watch", "create", "update", "patch", "delete", "nodes", `"*"`} {
+		if strings.Contains(role, bad) {
+			t.Errorf("workloads role must not contain %q:\n%s", bad, role)
+		}
+	}
+	both, _ := runCLIExpectOK(t, []string{"clusters", "rbac", "--namespace", "apps", "--cluster-read", "--workloads"})
+	if !strings.Contains(both, "levelrail-cluster-read") || !strings.Contains(both, "levelrail-workloads-read") {
+		t.Errorf("flags combine:\n%s", both)
+	}
+}
+
 func TestRun_ClustersLogsAndRemove(t *testing.T) {
 	var gotPath, gotQuery, gotMethod string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -176,5 +203,64 @@ func TestClustersRBACIngressListIsClusterReadOnlyAndFooterNamesNamespace(t *test
 	cluster := cr[strings.Index(cr, "kind: ClusterRole\n"):]
 	if !strings.Contains(cluster, `resources: ["ingresses"]`) || strings.Contains(def, "kind: ClusterRole") {
 		t.Errorf("ingress list belongs only to the cluster-read role:\n%s", cr)
+	}
+}
+
+func TestRun_ClustersConnectLocalSendsKind(t *testing.T) {
+	var gotBody map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(b, &gotBody)
+		_, _ = w.Write([]byte(`{"name":"dev","server":"https://127.0.0.1:6443","auth_mode":"token","kind":"local"}`))
+	}))
+	defer srv.Close()
+	kc := filepath.Join(t.TempDir(), "kubeconfig")
+	if err := os.WriteFile(kc, []byte("apiVersion: v1"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "connect", "dev", "--local", "--kubeconfig", kc, "--api-url", srv.URL})
+	if gotBody["kind"] != "local" || !strings.Contains(stdout, "local") {
+		t.Errorf("kind not sent or shown: %v %q", gotBody, stdout)
+	}
+}
+
+func TestRun_ClustersHealthPrintsSummary(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/clusters/dev/health" {
+			t.Errorf("path = %s", r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`{"server_version":"v1.30.0","node_count":2,"nodes_ready":1,"ready_ratio":0.5,"healthy":false}`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "health", "dev", "--api-url", srv.URL})
+	if !strings.Contains(stdout, "v1.30.0") || !strings.Contains(stdout, "ready=1/2") {
+		t.Errorf("health output = %q", stdout)
+	}
+}
+
+func TestRun_ClustersRolloutHistoryAndUndo(t *testing.T) {
+	var gotMethod, gotPath, gotBody string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		gotMethod, gotPath, gotBody = r.Method, r.URL.Path, string(b)
+		if strings.HasSuffix(r.URL.Path, "/history") {
+			_, _ = w.Write([]byte(`{"app":"web","namespace":"ns","revisions":[{"revision":2,"image":"a:v2","created":"t","ready_replicas":1,"current":true}]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"app":"web","namespace":"ns","revision":1,"image":"a:v1"}`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"clusters", "rollout", "history", "lab", "web", "--api-url", srv.URL})
+	if gotPath != "/api/v1/clusters/lab/deployments/web/rollout/history" || !strings.Contains(stdout, "a:v2") || !strings.Contains(stdout, "(current)") {
+		t.Errorf("history: %s %q", gotPath, stdout)
+	}
+	gotMethod = ""
+	stdout, _ = runCLIExpectOK(t, []string{"clusters", "rollout", "undo", "lab", "web", "--revision", "1", "--api-url", srv.URL})
+	if gotMethod != "" || !strings.Contains(stdout, "preview only") {
+		t.Errorf("undo without --yes must not call the API: %q %q", gotMethod, stdout)
+	}
+	stdout, _ = runCLIExpectOK(t, []string{"clusters", "rollout", "undo", "lab", "web", "--revision", "1", "--yes", "--api-url", srv.URL})
+	if gotMethod != http.MethodPost || gotPath != "/api/v1/clusters/lab/deployments/web/rollout/undo" || gotBody != `{"revision":1}` || !strings.Contains(stdout, "revision 1") {
+		t.Errorf("undo: %s %s %s %q", gotMethod, gotPath, gotBody, stdout)
 	}
 }

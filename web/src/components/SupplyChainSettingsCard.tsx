@@ -19,6 +19,9 @@ import {
   useSetSupplyChain,
   useSupplyChainSettings,
 } from '../queries/supplyChain'
+import { ScanFailurePolicy } from './ScanFailurePolicy'
+import { SupplyChainRuntimeSettings } from './SupplyChainRuntimeSettings'
+import { SupplyChainExceptionsPanel } from './SupplyChainExceptionsPanel'
 import type { ScanGate, SupplyChainSettings } from '../types/supplyChain'
 
 interface GateOption {
@@ -267,6 +270,9 @@ function SupplyChainForm({
             disabled={save.isPending}
             onChange={changeGate}
           />
+          {blocked && <ScanFailurePolicy />}
+          <SupplyChainRuntimeSettings />
+          <SupplyChainExceptionsPanel appName={appName} />
           {blocked && (
             <div className="space-y-1.5">
               <Label

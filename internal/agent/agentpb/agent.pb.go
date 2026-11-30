@@ -2767,6 +2767,10 @@ type TunnelOpenRequest struct {
 	Service       string `protobuf:"bytes,2,opt,name=service,proto3" json:"service,omitempty"`
 	ContainerPort uint32 `protobuf:"varint,3,opt,name=container_port,json=containerPort,proto3" json:"container_port,omitempty"`
 	DeadlineNs    int64  `protobuf:"varint,4,opt,name=deadline_ns,json=deadlineNs,proto3" json:"deadline_ns,omitempty"`
+	// kind is empty for an ingress tunnel. "k8s_api" asks a cluster agent (one
+	// advertising "k8s_relay") to serve one Kubernetes API request on the tunnel;
+	// service and container_port are then ignored.
+	Kind          string `protobuf:"bytes,5,opt,name=kind,proto3" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2827,6 +2831,13 @@ func (x *TunnelOpenRequest) GetDeadlineNs() int64 {
 		return x.DeadlineNs
 	}
 	return 0
+}
+
+func (x *TunnelOpenRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
 }
 
 // TunnelOpenResponse acknowledges the open; failure_reason is empty when the
@@ -5708,8 +5719,12 @@ func (x *ListByPrefixResponse) GetContainers() []*ContainerState {
 }
 
 type EnsureVolumeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Owner of the volume; an empty owner_app keeps the unchecked ensure older control planes relied on.
+	OwnerApp      string `protobuf:"bytes,2,opt,name=owner_app,json=ownerApp,proto3" json:"owner_app,omitempty"`
+	OwnerService  string `protobuf:"bytes,3,opt,name=owner_service,json=ownerService,proto3" json:"owner_service,omitempty"`
+	OwnerVolume   string `protobuf:"bytes,4,opt,name=owner_volume,json=ownerVolume,proto3" json:"owner_volume,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5747,6 +5762,27 @@ func (*EnsureVolumeRequest) Descriptor() ([]byte, []int) {
 func (x *EnsureVolumeRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *EnsureVolumeRequest) GetOwnerApp() string {
+	if x != nil {
+		return x.OwnerApp
+	}
+	return ""
+}
+
+func (x *EnsureVolumeRequest) GetOwnerService() string {
+	if x != nil {
+		return x.OwnerService
+	}
+	return ""
+}
+
+func (x *EnsureVolumeRequest) GetOwnerVolume() string {
+	if x != nil {
+		return x.OwnerVolume
 	}
 	return ""
 }
@@ -9892,13 +9928,14 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"tunnelOpen\x12?\n" +
 	"\acleanup\x18\x14 \x01(\v2#.levelrail.agent.v1.CleanupResponseH\x00R\acleanup\x12L\n" +
 	"\flist_volumes\x18\x15 \x01(\v2'.levelrail.agent.v1.ListVolumesResponseH\x00R\vlistVolumesB\b\n" +
-	"\x06result\"\x92\x01\n" +
+	"\x06result\"\xa6\x01\n" +
 	"\x11TunnelOpenRequest\x12\x1b\n" +
 	"\ttunnel_id\x18\x01 \x01(\fR\btunnelId\x12\x18\n" +
 	"\aservice\x18\x02 \x01(\tR\aservice\x12%\n" +
 	"\x0econtainer_port\x18\x03 \x01(\rR\rcontainerPort\x12\x1f\n" +
 	"\vdeadline_ns\x18\x04 \x01(\x03R\n" +
-	"deadlineNs\";\n" +
+	"deadlineNs\x12\x12\n" +
+	"\x04kind\x18\x05 \x01(\tR\x04kind\";\n" +
 	"\x12TunnelOpenResponse\x12%\n" +
 	"\x0efailure_reason\x18\x01 \x01(\tR\rfailureReason\"*\n" +
 	"\vTunnelHello\x12\x1b\n" +
@@ -10130,9 +10167,12 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x14ListByPrefixResponse\x12B\n" +
 	"\n" +
 	"containers\x18\x01 \x03(\v2\".levelrail.agent.v1.ContainerStateR\n" +
-	"containers\")\n" +
+	"containers\"\x8e\x01\n" +
 	"\x13EnsureVolumeRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"1\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\towner_app\x18\x02 \x01(\tR\bownerApp\x12#\n" +
+	"\rowner_service\x18\x03 \x01(\tR\fownerService\x12!\n" +
+	"\fowner_volume\x18\x04 \x01(\tR\vownerVolume\"1\n" +
 	"\vNetworkInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"\xb3\x01\n" +

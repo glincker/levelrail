@@ -46,6 +46,8 @@ type Manifest struct {
 	// wrapped data keys. IncludesMasterKey is always false.
 	ContainsWrappedSecrets bool `json:"contains_wrapped_secrets"`
 	IncludesMasterKey      bool `json:"includes_master_key"`
+	// MasterKeyFP is the fingerprint of the master key that wraps the snapshot's data keys; older manifests omit it.
+	MasterKeyFP string `json:"master_key_fp,omitempty"`
 	// Bundle is "tar" when the payload holds levelrail.db and alerting.db; empty means a bare database.
 	Bundle           string `json:"bundle,omitempty"`
 	IncludesAlerting bool   `json:"includes_alerting,omitempty"`

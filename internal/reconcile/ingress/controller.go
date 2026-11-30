@@ -27,8 +27,10 @@ import (
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/standalone"
 	"github.com/glincker/levelrail/internal/staticroutes"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 // ServiceStore is the narrow surface this controller needs from
@@ -262,6 +264,11 @@ type Controller struct {
 	// dashboard route", the default, matching how every currently
 	// existing deployment has no such route today.
 	dashboardDial string
+
+	// standaloneControlPorts are this server's own listeners; standaloneDNS
+	// overrides the resolver for standalone name targets (tests only).
+	standaloneControlPorts []standalone.ControlPort
+	standaloneDNS          trafficpolicy.Resolver
 	// nextGraces lists a service's Next.js graced releases; nil disables skew routing.
 	nextGraces func(service string, now time.Time) []store.NextAssetGrace
 
@@ -308,6 +315,8 @@ type Controller struct {
 	dnsTokens CloudflareDNSTokenResolver
 	// dns01AllHosts is read every pass so the stored setting applies without a restart; nil means off.
 	dns01AllHosts func(context.Context) bool
+	// previewWildcard is read every pass so previews.domain changes apply without a restart; nil means off.
+	previewWildcard func(context.Context) PreviewWildcardState
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
 	fallbackCerts func(context.Context) string
 	// issueWildcardDNS reports whether a fallback host may order its certificate at creation; nil means yes.
@@ -610,6 +619,44 @@ func WithDNS01AllHosts(fn func(context.Context) bool) Option {
 	return func(c *Controller) { c.dns01AllHosts = fn }
 }
 
+// PreviewWildcardState is the live preview domain and whether its wildcard DNS record is confirmed.
+type PreviewWildcardState struct {
+	Domain    string
+	Confirmed bool
+	Keep      []string
+	// Hosts are the hosts of real preview deploys, the only ones the wildcard replaces.
+	Hosts []string
+}
+
+// WithPreviewWildcard supplies the live preview domain state, resolved on each pass.
+func WithPreviewWildcard(fn func(context.Context) PreviewWildcardState) Option {
+	return func(c *Controller) { c.previewWildcard = fn }
+}
+
+// previewWildcardFor returns the wildcard subject to request, or an empty one after
+// recording why none is requested. It never falls back silently.
+func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingress.PreviewWildcard {
+	if c.previewWildcard == nil {
+		return ingress.PreviewWildcard{}
+	}
+	st := c.previewWildcard(ctx)
+	if st.Domain == "" {
+		return ingress.PreviewWildcard{}
+	}
+	host := "*." + st.Domain
+	switch {
+	case !st.Confirmed:
+		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+			"the wildcard DNS record for the preview domain is not confirmed, so previews keep per-host certificates")
+	case !hasDNS:
+		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+			"DNS provider credential missing: the preview wildcard certificate needs DNS-01, so previews keep per-host certificates")
+	default:
+		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep, Hosts: st.Hosts}
+	}
+	return ingress.PreviewWildcard{}
+}
+
 // WithFallbackCerts supplies the live ingress.fallback_certs mode, resolved on each pass.
 func WithFallbackCerts(fn func(context.Context) string) Option {
 	return func(c *Controller) { c.fallbackCerts = fn }
@@ -845,6 +892,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	sleeping := c.sleepingApps(ctx)
 	showHoldReason := c.holdReasonGate != nil && c.holdReasonGate(ctx)
 	claimedHosts := make(map[string]string, len(services)+len(staticSites)) // host -> owning service/static site, this pass only
+	if err := c.reservePlatformHosts(ctx, claimedHosts, settings, registrySettings, statusPageSettings); err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list model hosts: %w", err)
+	}
 	canaries := c.activeCanaries(ctx, services)
 	envDomainSets := c.environmentDomainSets(ctx)
 	fallbackResolver := ingress.LoadFallbackResolver(ctx, c.store, c.publicHost)
@@ -907,6 +957,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				slog.String("domain", host),
 				slog.String("already_routed_to", owner),
 			)
+			if isPlatformOwner(owner) {
+				c.issues.note(host, store.DomainCondTargetUnavailable, store.DomainConditionDropped,
+					"this hostname belongs to the "+owner+", so app "+svc.Name+" is not routed on it")
+			}
 			continue
 		}
 		// Only a fallback that wins its host is issued lazily; a user domain
@@ -1231,6 +1285,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		ACMEDirectoryURL:     settings.ACMEDirectoryURL,
 		DNSProvider:          dnsProvider,
 		DNS01AllHosts:        c.dns01AllHostsOn(ctx),
+		PreviewWildcard:      c.previewWildcardFor(ctx, dnsProvider != nil),
 		DNS01Hosts:           c.perHostDNS01(ctx, claimedHosts),
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,

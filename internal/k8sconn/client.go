@@ -31,6 +31,9 @@ type Config struct {
 	Resolver trafficpolicy.Resolver
 	Timeout  time.Duration
 	MaxBody  int64
+	// RelayDial, when set, reaches the API server through an outbound agent. The egress guard
+	// and the bearer token are skipped: the agent holds the only credential and enforces the policy.
+	RelayDial func(ctx context.Context) (net.Conn, error)
 }
 
 // Limits are the live runtime settings that bound one cluster call.
@@ -61,11 +64,21 @@ func AllowPrivateAPI(ctx context.Context, s SettingsReader) bool {
 	return s.Bool(ctx, runtimesettings.KeyK8sAllowPrivateAPI)
 }
 
+// GuardFor builds the egress guard for one cluster row. Only a local row, or the
+// global setting, opens loopback and private ranges; metadata and link-local stay refused.
+func GuardFor(local, allowPrivateSetting bool) trafficpolicy.EgressGuard {
+	allow := local || allowPrivateSetting
+	return trafficpolicy.EgressGuard{AllowPrivate: allow, AllowLoopback: allow}
+}
+
 // Client talks to one API server through a pinned, guard-checked address.
 type Client struct {
 	http    *http.Client
 	base    string
 	token   string
+	eks     *EKSCredentials
+	gke     *GKECredentials
+	aks     *AKSCredentials
 	maxBody int64
 }
 
@@ -90,6 +103,9 @@ func ParseServer(raw string) (*url.URL, error) {
 // NewClient checks the server address once and pins every dial to it, so a
 // DNS answer that changes later cannot redirect traffic to a refused host.
 func NewClient(ctx context.Context, cfg Config) (*Client, error) {
+	if cfg.RelayDial != nil {
+		return newRelayClient(cfg), nil
+	}
 	u, err := ParseServer(cfg.Creds.Server)
 	if err != nil {
 		return nil, err
@@ -147,8 +163,36 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 		},
 		base:    "https://" + u.Host + strings.TrimRight(u.EscapedPath(), "/"),
 		token:   cfg.Creds.Token,
+		eks:     cfg.Creds.EKS,
+		gke:     cfg.Creds.GKE,
+		aks:     cfg.Creds.AKS,
 		maxBody: limit,
 	}, nil
+}
+
+// bearer picks the static token, or mints a cached EKS, GKE or AKS token.
+func (c *Client) bearer(ctx context.Context) (string, error) {
+	switch {
+	case c.aks != nil:
+		tok, err := AKSTokenCached(ctx, *c.aks, time.Now(), c.http.Timeout, c.maxBody)
+		if err != nil {
+			return "", errors.New("k8sconn: aks token could not be minted")
+		}
+		return tok, nil
+	case c.gke != nil:
+		tok, err := GKETokenCached(ctx, *c.gke, time.Now(), c.http.Timeout, c.maxBody)
+		if err != nil {
+			return "", errors.New("k8sconn: gke token could not be minted")
+		}
+		return tok, nil
+	case c.eks != nil:
+		tok, err := EKSTokenCached(*c.eks, time.Now())
+		if err != nil {
+			return "", errors.New("k8sconn: eks token could not be minted")
+		}
+		return tok, nil
+	}
+	return c.token, nil
 }
 
 // Do sends one request and returns the body of a 2xx response.
@@ -169,8 +213,12 @@ func (c *Client) doType(ctx context.Context, method, path, contentType string, b
 	if body != nil {
 		req.Header.Set("Content-Type", contentType)
 	}
-	if c.token != "" {
-		req.Header.Set("Authorization", "Bearer "+c.token)
+	token, terr := c.bearer(ctx)
+	if terr != nil {
+		return nil, terr
+	}
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
@@ -203,4 +251,31 @@ func classify(err error) error {
 		return err
 	}
 	return errors.New("k8sconn: api server unreachable")
+}
+
+// newRelayClient sends plain HTTP over one relay connection per request, so the agent audits
+// each call and a stale tunnel is never reused.
+func newRelayClient(cfg Config) *Client {
+	limit, timeout := cfg.MaxBody, cfg.Timeout
+	if limit <= 0 {
+		limit = defaultMaxBody
+	}
+	if timeout <= 0 {
+		timeout = defaultTimeout
+	}
+	dial := cfg.RelayDial
+	tr := &http.Transport{
+		Proxy:             nil,
+		DisableKeepAlives: true,
+		DialContext:       func(ctx context.Context, _, _ string) (net.Conn, error) { return dial(ctx) },
+	}
+	return &Client{
+		http: &http.Client{
+			Transport:     tr,
+			Timeout:       timeout,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
+		base:    "http://relay",
+		maxBody: limit,
+	}
 }

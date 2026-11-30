@@ -17,6 +17,7 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsDeleteUsage(prog)) }
 	deleteData := fs.Bool("delete-data", false, "also destroy the app's data volumes (needs --confirm NAME)")
 	confirm := fs.String("confirm", "", "the app name again, required with --delete-data")
+	removeDNS := fs.Bool("remove-dns", false, "also delete the DNS records Levelrail created for the app's domains")
 	yes := fs.Bool("yes", false, "skip the confirmation prompt (required without a terminal or with --no-input)")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -36,16 +37,10 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	var res apiclient.DeleteAppResult
-	var err error
-	if *deleteData {
-		if *confirm != name {
-			return reportError(stdout, stderr, jsonOut, newValidationError("--delete-data needs --confirm %s: the data is destroyed and cannot be recovered", name))
-		}
-		res, err = client.DeleteAppAndData(context.Background(), name)
-	} else {
-		res, err = client.DeleteAppResult(context.Background(), name)
+	if *deleteData && *confirm != name {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--delete-data needs --confirm %s: the data is destroyed and cannot be recovered", name))
 	}
+	res, err := client.DeleteAppWith(context.Background(), name, apiclient.DeleteAppOptions{DeleteData: *deleteData, RemoveDNS: *removeDNS})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete app %q: %w", name, err))
 	}
@@ -103,6 +98,7 @@ retried until it succeeds (the command then reports it as pending).
 Flags:
   --delete-data             also destroy the app's data volumes (needs --confirm NAME); without it they are kept as orphaned data
   --confirm string          the app name again, required with --delete-data
+  --remove-dns              also delete the DNS records Levelrail created for the app's domains (kept by default)
   --yes                     skip the confirmation prompt (required without a terminal or with --no-input)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

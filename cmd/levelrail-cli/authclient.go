@@ -157,6 +157,8 @@ type tokenResource struct {
 	RevokesAt  *time.Time  `json:"revokes_at,omitempty"`
 	Agent      *tokenAgent `json:"agent,omitempty"`
 	Status     string      `json:"status,omitempty"`
+	// AllowedNetworks is empty when the token may be used from any address.
+	AllowedNetworks []string `json:"allowed_networks,omitempty"`
 }
 
 // tokenAgent mirrors internal/api's agentIdentity.
@@ -176,6 +178,8 @@ type createTokenRequest struct {
 	TeamID        string      `json:"team_id,omitempty"`
 	ProjectID     string      `json:"project_id,omitempty"`
 	TeamRole      string      `json:"team_role,omitempty"`
+	// AllowedNetworks limits the token to these CIDRs or addresses.
+	AllowedNetworks []string `json:"allowed_networks,omitempty"`
 }
 
 // createTokenResponse mirrors internal/api's createTokenResponse: Token
@@ -233,6 +237,18 @@ func (c *authSessionClient) ListUnusedTokens(ctx context.Context) (unusedTokensR
 // RevokeToken calls DELETE /api/v1/auth/tokens/{id}.
 func (c *authSessionClient) RevokeToken(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, "/api/v1/auth/tokens/"+pathEscape(id), nil, nil)
+}
+
+// SetTokenNetworks calls PUT /api/v1/auth/tokens/{id}/networks; an empty list lifts the limit.
+func (c *authSessionClient) SetTokenNetworks(ctx context.Context, id string, networks []string) ([]string, error) {
+	body := struct {
+		AllowedNetworks []string `json:"allowed_networks"`
+	}{AllowedNetworks: append([]string{}, networks...)}
+	var out struct {
+		AllowedNetworks []string `json:"allowed_networks"`
+	}
+	err := c.do(ctx, http.MethodPut, "/api/v1/auth/tokens/"+pathEscape(id)+"/networks", body, &out)
+	return out.AllowedNetworks, err
 }
 
 // RotateToken calls POST /api/v1/auth/tokens/{id}/rotate.

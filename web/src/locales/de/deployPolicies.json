@@ -56,6 +56,22 @@
       "title": "Replikat-Obergrenze",
       "hint": "Höchstzahl an Replikaten, die eine App betreiben darf.",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "Das Tag latest verbieten",
+      "hint": "Blockiert Images ohne Tag oder mit dem Tag latest. Ein Digest-Pin ist erlaubt."
+    },
+    "require_image_digest": {
+      "title": "Image-Digest verlangen",
+      "hint": "Images müssen als name@sha256:digest festgelegt sein."
+    },
+    "require_resource_limits": {
+      "title": "Ressourcenlimits verlangen",
+      "hint": "Apps müssen ein Speicher- und ein CPU-Limit setzen."
+    },
+    "require_image_signature": {
+      "title": "Signiertes Image verlangen",
+      "hint": "Nur per Digest festgelegte Images, die ein vertrauenswürdiger Signierer signiert hat, werden ausgerollt."
     }
   },
   "save": "Richtlinie speichern",
@@ -79,5 +95,9 @@
   "errors": {
     "idRequired": "Geben Sie die ID des Projekts oder der Umgebung für diesen Geltungsbereich ein.",
     "numberRequired": "{{rule}} benötigt eine Zahl über null."
+  },
+  "signers": {
+    "link": "Vertrauenswürdige Signierer verwalten",
+    "note": "Signierer, Prüf-Timeout und Cache sind Laufzeiteinstellungen."
   }
 }

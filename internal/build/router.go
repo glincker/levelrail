@@ -142,6 +142,16 @@ func NewDriverRouter(local Driver, nodes NodeSource, remote NodeBuilder, opts ..
 
 // Build implements internal/deploy.ImageBuilder.
 func (r *Router) Build(ctx context.Context, req Request, progress func(ProgressEvent)) (*Result, error) {
+	res, err := r.build(ctx, req, progress)
+	return res, r.withDriverHint(err)
+}
+
+func (r *Router) build(ctx context.Context, req Request, progress func(ProgressEvent)) (*Result, error) {
+	// Applied before any driver so ko and Buildah refuse an unenforceable mode too.
+	var err error
+	if req.Network, err = EffectiveNetwork(ctx, req.Network); err != nil {
+		return nil, err
+	}
 	nodeID, err := r.selectNode(ctx, AppFor(ctx, req.Tag))
 	if err != nil {
 		return nil, err
@@ -196,6 +206,26 @@ func platformForNode(nodes []NodeInfo, id string) string {
 
 // BuildRailpack implements internal/deploy.ImageBuilder.
 func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progress func(ProgressEvent)) (*Result, error) {
+	var nerr error
+	if req.Network, nerr = EffectiveNetwork(ctx, req.Network); nerr != nil {
+		return nil, nerr
+	}
+	// ko cannot run Railpack, so a Go app it can build goes to its own Build.
+	// ko takes no build env, so an app that sets one stays on the Railpack path.
+	goProvider := req.Provider == "" || strings.EqualFold(req.Provider, "go")
+	if r.local != nil && strings.EqualFold(r.local.Describe().Name, driverKo) && goProvider && len(req.Env) == 0 {
+		if target, ok := koGoTarget(ctx, req.SourceDir); ok {
+			return r.Build(ctx, Request{
+				ContextDir: req.SourceDir, RootDir: req.SourceDir, Tag: req.Tag, Target: target,
+				Push: req.Push, CgroupParent: req.CgroupParent, Network: req.Network, CacheID: req.CacheID,
+			}, progress)
+		}
+	}
+	res, err := r.buildRailpack(ctx, req, progress)
+	return res, r.withDriverHint(err)
+}
+
+func (r *Router) buildRailpack(ctx context.Context, req RailpackRequest, progress func(ProgressEvent)) (*Result, error) {
 	nodeID, err := r.selectNode(ctx, AppFor(ctx, req.Tag))
 	if err != nil {
 		return nil, err

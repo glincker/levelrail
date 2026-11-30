@@ -35,6 +35,7 @@ func MetaFor(id string) (TemplateMeta, bool) {
 	if m, ok := templateMeta[id]; ok {
 		return m, true
 	}
+	ensureBuilt()
 	m, ok := registryOnlyMeta[id]
 	return m, ok
 }

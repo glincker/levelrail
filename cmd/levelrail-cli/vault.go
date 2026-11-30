@@ -74,7 +74,7 @@ func runVaultGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get vault settings: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -131,7 +131,7 @@ func runVaultSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set vault settings: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -157,7 +157,7 @@ func runVaultDisconnect(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("disconnect vault: %w", err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, settings, func() { printVaultSettings(stdout, settings); printWarnings(stderr, settings.Warnings) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -178,5 +178,12 @@ func printVaultSettings(out io.Writer, s vaultSettingsResource) {
 	_, _ = fmt.Fprintf(out, "has_credential: %v\n", s.HasCredential)
 	if s.CredentialRotatedAt != "" {
 		_, _ = fmt.Fprintf(out, "last_rotated:   %s\n", s.CredentialRotatedAt)
+	}
+}
+
+// printWarnings goes to stderr so piped stdout stays machine-readable.
+func printWarnings(errOut io.Writer, warnings []string) {
+	for _, w := range warnings {
+		_, _ = fmt.Fprintf(errOut, "warning: %s\n", w)
 	}
 }

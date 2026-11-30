@@ -3,12 +3,29 @@ package tui
 import (
 	"fmt"
 	"strings"
+
+	tea "charm.land/bubbletea/v2"
 )
 
-// View renders header, tabs, body and footer to exactly m.h lines.
-func (m Model) View() string {
-	if m.w < 40 || m.h < 8 {
-		return "terminal too small (need at least 40x8), resize or press q to quit"
+const (
+	minWidth  = 40
+	minHeight = 8
+)
+
+// View draws the UI in the alternate screen, which bubbletea v2 sets per view instead of per program.
+func (m Model) View() tea.View {
+	v := tea.NewView(m.render())
+	v.AltScreen = true
+	return v
+}
+
+// render draws header, tabs, body and footer to exactly m.h lines.
+func (m Model) render() string {
+	if m.w <= 0 || m.h <= 0 {
+		return ""
+	}
+	if m.w < minWidth || m.h < minHeight {
+		return truncate(fmt.Sprintf("terminal too small (need %dx%d)", minWidth, minHeight), m.w)
 	}
 	body := m.bodyLines()
 	bodyH := m.h - 4
@@ -31,9 +48,7 @@ func (m Model) headerLine() string {
 	if m.opts.ReadOnly {
 		parts = append(parts, m.st.banner.Render("[READ-ONLY]"))
 	}
-	if m.opts.Profile != "" {
-		parts = append(parts, "profile:"+clean(m.opts.Profile))
-	}
+	parts = append(parts, "ctx:"+m.ctxLabel())
 	if m.opts.Host != "" {
 		parts = append(parts, clean(m.opts.Host))
 	}
@@ -55,7 +70,7 @@ func (m Model) headerLine() string {
 }
 
 func (m Model) meshText() string {
-	if !m.slowLoaded {
+	if m.panelState(SecMesh) == panelLoading {
 		return "mesh:?"
 	}
 	if !m.mesh.Enabled {
@@ -137,6 +152,8 @@ func (m Model) hintLine() string {
 	switch {
 	case m.mode == modeHelp:
 		h = "any key closes help"
+	case m.mode == modeSwitch:
+		h = "j/k move  enter switch  esc cancel"
 	case m.screen == screenLogs:
 		h = "j/k scroll  g/G top/bottom  f follow  c clear  esc back  ? help"
 	case m.screen == screenDetail && m.detailKind == LogDatabase:
@@ -144,7 +161,7 @@ func (m Model) hintLine() string {
 	case m.screen == screenDetail:
 		h = "l logs  " + m.mutationHints() + "esc back  ? help"
 	default:
-		h = "j/k move  enter open  / filter  : command  l logs  " + m.mutationHints() + "? help  q quit"
+		h = "j/k move  enter open  / filter  : cmd  c ctx  R refresh  l logs  " + m.mutationHints() + "? help  q quit"
 	}
 	return m.st.muted.Render(h)
 }
@@ -153,13 +170,15 @@ func (m Model) mutationHints() string {
 	if m.opts.ReadOnly {
 		return ""
 	}
-	return "r d b x o s e actions  "
+	return "r d b x o s e  "
 }
 
 func (m Model) bodyLines() []string {
 	switch {
 	case m.mode == modeHelp:
 		return m.helpLines()
+	case m.mode == modeSwitch:
+		return m.switchLines()
 	case m.screen == screenLogs:
 		return m.logLines()
 	case m.screen == screenDetail:
@@ -170,29 +189,27 @@ func (m Model) bodyLines() []string {
 
 func (m Model) listLines() []string {
 	name := strings.ToLower(viewNames[m.view])
-	if msg, bad := m.errs[m.sectionOf(m.view)]; bad {
-		if len(m.rows()) == 0 {
-			return []string{m.st.tone[ToneDanger].Render(fmt.Sprintf("Could not load %s: %s", name, clean(msg))), "Still retrying; check the API URL and token with `" + m.opts.Prog + " auth whoami`."}
-		}
+	sec := m.sectionOf(m.view)
+	if m.panelState(sec) == panelLoading {
+		return []string{m.loadingText(name)}
 	}
-	if !m.loadedFor(m.view) {
-		return []string{"Loading " + name + "..."}
+	if !m.panels[sec].loaded {
+		return m.offlinePanel(viewNames[m.view], sec)
 	}
+	var lines []string
 	rows := m.rows()
-	if len(rows) == 0 {
-		if m.filter != "" {
-			return []string{fmt.Sprintf("No %s match %q. Press esc to clear the filter.", name, m.filter)}
-		}
-		return []string{m.emptyCopy()}
+	switch {
+	case len(rows) == 0 && m.filter != "":
+		lines = []string{fmt.Sprintf("No %s match %q. Press esc to clear the filter.", name, m.filter)}
+	case len(rows) == 0:
+		lines = []string{m.emptyCopy()}
+	default:
+		lines = renderTable(m.st, m.columns(m.view), rows, m.w, m.listHeight(), m.cursor, m.offset)
 	}
-	return renderTable(m.st, m.columns(m.view), rows, m.w, m.listHeight(), m.cursor, m.offset)
-}
-
-func (m Model) loadedFor(v viewID) bool {
-	if v == viewApps || v == viewDeploys || v == viewAlerts {
-		return m.fastLoaded
+	if marker := m.panelMarker(sec); marker != "" {
+		lines = append([]string{marker}, lines...)
 	}
-	return m.slowLoaded
+	return lines
 }
 
 func (m Model) sectionOf(v viewID) string {
@@ -255,6 +272,7 @@ func (m Model) helpLines() []string {
 		"  j/k, up/down      move          g/G   top/bottom      ctrl-d/ctrl-u  half page",
 		"  1-7, tab          switch view   enter drill into row    esc/q          back",
 		"  /                 filter rows   :     command bar       l              logs",
+		"  c or :ctx         switch saved context (! = protected)   R  refresh panel (r too when stale/offline)",
 		"  f (in logs)       follow        c     clear logs      ctrl-c         quit",
 	}
 	if m.opts.ReadOnly {

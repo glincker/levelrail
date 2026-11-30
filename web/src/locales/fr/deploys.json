@@ -61,7 +61,28 @@
     "working": "Rollback en cours...",
     "started": "Rollback avec les données en cours.",
     "menuLabel": "Rollback avec les données",
-    "menuHint": "Annuler ce deploy et restaurer son snapshot d'avant deploy"
+    "menuHint": "Annuler ce deploy et restaurer son snapshot d'avant deploy",
+    "impact": {
+      "title": "Ce qui change",
+      "image": "Image",
+      "sameImage": "L'image reste la même.",
+      "sameConfig": "Aucune valeur de configuration ne diffère.",
+      "noSnapshot": "Cette version n'a pas enregistré de configuration, seule l'image change.",
+      "envRestored": "Env restaurées",
+      "envReverted": "Env rétablies",
+      "envDropped": "Env supprimées",
+      "more": "+{{count}} de plus",
+      "none": "aucun",
+      "kept": "Les domaines, volumes, ports de l'hôte et valeurs secrètes restent tels quels.",
+      "fields": {
+        "port": "Port",
+        "strategy": "Stratégie",
+        "replicas": "Réplicas",
+        "labels": "Étiquettes",
+        "resources": "Ressources",
+        "health": "Contrôle de santé"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "Rollback automatique en cas de consommation du SLO",
@@ -918,5 +939,51 @@
     "retry": "Recharger",
     "cliSummary": "Utiliser la CLI",
     "cliHelp": "Exécutez ceci sur une machine connectée à ce serveur :"
+  },
+  "diff": {
+    "title": "Ce qui a changé",
+    "jump": "Aller à un groupe",
+    "image": "Image",
+    "config": "Configuration",
+    "env": "Environnement",
+    "unchanged": "Aucun changement.",
+    "none": "(aucun)",
+    "hidden": "valeur non affichée",
+    "status": {
+      "added": "Ajouté",
+      "removed": "Supprimé",
+      "changed": "Modifié"
+    },
+    "kind": {
+      "secret": "Valeur secrète",
+      "database": "Valeur résolue par la base de données",
+      "vault": "Valeur résolue par Vault"
+    },
+    "fields": {
+      "image": "Image",
+      "image_digest": "Digest de l image",
+      "commit_sha": "Commit",
+      "source": "Source du déploiement",
+      "port": "Port",
+      "host_port": "Port hôte",
+      "bind_address": "Interface réseau",
+      "domains": "Domaines",
+      "resources_memory_bytes": "Limite de mémoire",
+      "resources_nano_cpus": "Limite de CPU",
+      "resources_swap_memory_bytes": "Limite de swap",
+      "resources_cpuset_cpus": "Ensemble de CPU",
+      "strategy": "Stratégie de déploiement",
+      "replicas": "Réplicas",
+      "volumes": "Volumes",
+      "labels": "Libellés",
+      "health_readiness_path": "Chemin de readiness",
+      "health_readiness_interval": "Intervalle de readiness",
+      "health_readiness_timeout": "Délai de readiness",
+      "health_readiness_failures": "Seuil d échecs de readiness",
+      "health_liveness_path": "Chemin de liveness",
+      "health_liveness_interval": "Intervalle de liveness",
+      "health_liveness_timeout": "Délai de liveness",
+      "health_liveness_failures": "Seuil d échecs de liveness"
+    }
   }
 }

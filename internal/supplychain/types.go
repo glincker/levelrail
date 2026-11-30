@@ -99,6 +99,14 @@ type ScanSummary struct {
 	Fixable int `json:"fixable"`
 	// Top lists the most severe, fixable-first findings.
 	Top []Vuln `json:"top,omitempty"`
+	// Gating lists every critical, high and unknown finding by ID so exceptions can be applied exactly.
+	Gating []GateRef `json:"gating,omitempty"`
+}
+
+// GateRef is one finding that can count toward a gate.
+type GateRef struct {
+	ID       string `json:"id"`
+	Severity string `json:"severity"`
 }
 
 // Scan statuses stored on a record.

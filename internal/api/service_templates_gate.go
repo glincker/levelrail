@@ -22,10 +22,10 @@ func templateAvailable(id string) bool {
 	return !gated || experimental.Enabled(f)
 }
 
-// availableTemplates is catalog.Templates minus the gated entries that are off.
+// availableTemplates is catalog.Templates() minus the gated entries that are off.
 func availableTemplates() []catalog.Template {
-	out := make([]catalog.Template, 0, len(catalog.Templates))
-	for _, tpl := range catalog.Templates {
+	out := make([]catalog.Template, 0, len(catalog.Templates()))
+	for _, tpl := range catalog.Templates() {
 		if templateAvailable(tpl.ID) {
 			out = append(out, tpl)
 		}

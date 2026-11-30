@@ -216,6 +216,7 @@
               "deployments-page",
               "images",
               "deploy-previews",
+              "preview-domains",
               "frameworks",
               "nextjs",
               "nextjs-image-cache",
@@ -467,6 +468,7 @@
             "pages": [
               "iac/index",
               "iac/templates",
+              "iac/typescript",
               "iac/how-it-works",
               "iac/ci",
               "iac/github-action",

@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -33,6 +34,9 @@ func TestListenRejectsUnsafeSocketPaths(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.name == "group readable dir" && runtime.GOOS == "windows" {
+				t.Skip("Windows has no mode bits; privateDir applies a protected ACL instead (TestGuardRunsOnWindows)")
+			}
 			g := New(Config{Mode: ModeEnforce, Upstream: "/nonexistent.sock", Tunables: Tunables{RecordQueue: 1}})
 			_, err := Listen(context.Background(), g, tt.socket)
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {

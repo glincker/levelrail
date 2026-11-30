@@ -563,6 +563,9 @@ func (rt *Router) approvalFreezeNote(ctx context.Context, a store.DeployApproval
 	if !status.Frozen {
 		return "", nil
 	}
+	if status.Locked {
+		return "", &deployApprovalDecisionError{http.StatusLocked, (&deploy.FrozenError{Status: status}).Error() + "; a saved override does not apply during an emergency lock"}
+	}
 	if a.FreezeOverride == "" {
 		return "", &deployApprovalDecisionError{http.StatusLocked, (&deploy.FrozenError{Status: status}).Error() + "; this request did not override the freeze, reject it and request again with override_freeze and override_reason (CLI: --override-freeze --override-reason)"}
 	}

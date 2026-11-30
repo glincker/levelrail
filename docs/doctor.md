@@ -75,6 +75,7 @@ One or more checks failed. See above.
 | | `docker_orphans` | Unreferenced images, build cache, anonymous volumes, orphan networks (`APP_DOCTOR_ORPHAN_WARN_BYTES`) |
 | | `container_log_rotation` | Running containers whose json-file log has no size limit, read with one inspect per container up to `APP_DOCTOR_LOG_ROTATION_MAX_INSPECT` (50) |
 | | `docker_live_restore` | Warns when Docker `live-restore` is off on Linux, so a daemon restart would stop every container; skipped on Podman, swarm mode and non-Linux hosts |
+| | `scanner_image` | Warns when the vulnerability scanner image is a bare tag with no `@sha256:` digest. The built-in defaults are pinned |
 | This server | `disk_space` | Free space on the data volume, with an auto cleanup fix |
 | | `inodes` | Free inodes on the data volume (`APP_DOCTOR_INODE_WARN_PERCENT`) |
 | | `docker_root_disk` | Free space under Docker's storage root |

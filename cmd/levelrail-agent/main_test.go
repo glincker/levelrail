@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -21,8 +22,8 @@ func testLogger() *slog.Logger {
 
 func TestIdentityFilePath_Default(t *testing.T) {
 	t.Setenv("APP_AGENT_IDENTITY_FILE", "")
-	if got := identityFilePath(); got != defaultIdentityFile {
-		t.Errorf("identityFilePath() = %q, want %q", got, defaultIdentityFile)
+	if got := identityFilePath(); got != defaultIdentityPath() {
+		t.Errorf("identityFilePath() = %q, want %q", got, defaultIdentityPath())
 	}
 }
 
@@ -132,6 +133,9 @@ func TestFloatFromEnv(t *testing.T) {
 }
 
 func TestLoadOrEnroll_UnwritableIdentityDirFailsBeforeJoin(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no directory mode bits to make the dir read-only")
+	}
 	if os.Geteuid() == 0 {
 		t.Skip("root ignores directory permissions")
 	}

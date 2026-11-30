@@ -399,6 +399,7 @@
       "close": "Cerrar",
       "rowCount": "{{count}} filas",
       "resultCapped": "Resultado limitado por el máximo de filas o tamaño del servidor.",
+      "warningsTitle": "Advertencias",
       "cellCapped": "Este valor se cortó en el límite de tamaño de celda del servidor.",
       "sortAscending": "Orden ascendente",
       "sortDescending": "Orden descendente",

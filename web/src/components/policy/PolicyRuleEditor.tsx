@@ -1,4 +1,6 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -57,6 +59,17 @@ export function PolicyRuleEditor({
               <p className="text-xs text-muted-foreground">
                 {t(`rules.${id}.hint`)}
               </p>
+              {id === 'require_image_signature' ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('signers.note')}{' '}
+                  <Link
+                    to="/settings/security-runtime"
+                    className={buttonVariants({ variant: 'link', size: 'sm' })}
+                  >
+                    {t('signers.link')}
+                  </Link>
+                </p>
+              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {hasValue && mode !== 'off' ? (

@@ -48,8 +48,8 @@ func ObjectKey(root, resourceID string, startNs int64) string {
 	return fmt.Sprintf("%s/%s/%s/%019d.ndjson.gz", root, resourcePath(resourceID), t.Format("2006/01/02/15"), startNs)
 }
 
-// appOfKey extracts the app name segment from a service log key, if any.
-func appOfKey(root, key string) (string, bool) {
+// AppOfKey extracts the app name segment from a service log key, if any.
+func AppOfKey(root, key string) (string, bool) {
 	rest, ok := strings.CutPrefix(key, root+"/"+appSegment+"/")
 	if !ok {
 		return "", false

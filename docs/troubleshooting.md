@@ -2,7 +2,7 @@
 title: "Troubleshooting"
 icon: "/assets/icons/lifebuoy.svg"
 sidebarTitle: "Troubleshooting"
-description: Fixes for the most common problems when deploying, logging in, or running Levelrail.
+description: "Fixes for failed deploys, login and certificate problems, unhealthy servers and what each levelrail-cli doctor finding means."
 "og:image": "https://docs.levelrail.com/public/og/troubleshooting.png"
 "twitter:image": "https://docs.levelrail.com/public/og/troubleshooting.png"
 "og:url": "https://docs.levelrail.com/troubleshooting"

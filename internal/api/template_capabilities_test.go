@@ -52,9 +52,7 @@ func addCapTemplateWith(t *testing.T, capLine, capAdd, extra string) {
 	if err != nil {
 		t.Fatalf("Template: %v", err)
 	}
-	saved := catalog.Templates
-	catalog.Templates = append(append([]catalog.Template(nil), saved...), tpl)
-	t.Cleanup(func() { catalog.Templates = saved })
+	catalog.SetTemplatesForTest(t, append(append([]catalog.Template(nil), catalog.Templates()...), tpl))
 }
 
 func TestInstallTemplate_CapabilityGrantAudited(t *testing.T) {
@@ -171,15 +169,14 @@ func replaceCapTemplate(t *testing.T, capLine, capAdd, image string) {
 	if err != nil {
 		t.Fatalf("Template: %v", err)
 	}
-	saved := catalog.Templates
+	saved := catalog.Templates()
 	next := make([]catalog.Template, 0, len(saved))
 	for _, c := range saved {
 		if c.ID != "captpl" {
 			next = append(next, c)
 		}
 	}
-	catalog.Templates = append(next, tpl)
-	t.Cleanup(func() { catalog.Templates = saved })
+	catalog.SetTemplatesForTest(t, append(next, tpl))
 }
 
 func enableElevatedTier(t *testing.T, rt *Router, db *store.DB) {

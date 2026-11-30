@@ -56,6 +56,22 @@
       "title": "Plafond de réplicas",
       "hint": "Nombre maximal de réplicas qu'une app peut exécuter.",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "Interdire le tag latest",
+      "hint": "Bloque les images sans tag ou avec le tag latest. Un digest épinglé passe."
+    },
+    "require_image_digest": {
+      "title": "Exiger un digest d'image",
+      "hint": "Les images doivent être épinglées sous la forme name@sha256:digest."
+    },
+    "require_resource_limits": {
+      "title": "Exiger des limites de ressources",
+      "hint": "Les apps doivent définir une limite de mémoire et de CPU."
+    },
+    "require_image_signature": {
+      "title": "Exiger une image signée",
+      "hint": "Seules les images épinglées par digest et signées par un signataire de confiance sont déployées."
     }
   },
   "save": "Enregistrer la politique",
@@ -79,5 +95,9 @@
   "errors": {
     "idRequired": "Saisissez l'ID du projet ou de l'environnement pour ce niveau.",
     "numberRequired": "{{rule}} nécessite un nombre supérieur à zéro."
+  },
+  "signers": {
+    "link": "Gérer les signataires de confiance",
+    "note": "Les signataires, le délai de contrôle et le cache sont des réglages d'exécution."
   }
 }

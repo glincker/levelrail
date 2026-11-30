@@ -51,10 +51,13 @@ type createFlags struct {
 	interactive bool
 
 	// nodeIDSet tells an omitted --node-id (control plane auto-places) apart from an explicit empty one (pins to local).
-	replicas  int
-	strategy  string
-	nodeID    string
-	nodeIDSet bool
+	replicas int
+	// cluster and clusterNamespace back --cluster and --cluster-namespace: deploy to a connected Kubernetes cluster.
+	cluster          string
+	clusterNamespace string
+	strategy         string
+	nodeID           string
+	nodeIDSet        bool
 
 	// attachDatabase* back --attach-database, applied with a separate PUT once the app exists.
 	attachDatabase       string
@@ -753,6 +756,9 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if f.strategy != "" {
 		plan.CreateBody.Strategy = f.strategy
 	}
+	if f.cluster != "" {
+		plan.CreateBody.Target = &apiclient.AppTarget{Kind: "kubernetes", Cluster: f.cluster, Namespace: f.clusterNamespace}
+	}
 	if err := applyCreateHealth(f, &plan.CreateBody, plan.DeploySpec != nil); err != nil {
 		return reportError(stdout, stderr, f.jsonOut, err)
 	}
@@ -941,7 +947,7 @@ func printSelfSignedNote(ctx context.Context, client *Client, out io.Writer, aut
 	if err != nil || status.State == "issued" {
 		return
 	}
-	_, _ = fmt.Fprintln(out, "note:     the auto url has no HTTPS certificate yet, so it shows a connection error and plain http shows a note instead of redirecting; enable HTTPS from Domains or with: levelrail-cli settings ingress https enable")
+	_, _ = fmt.Fprintln(out, "note:     the auto url has no HTTPS certificate yet, so it shows a connection error and plain http shows a note instead of redirecting; enable HTTPS from Domains or with: "+cliProg+" settings ingress https enable")
 }
 
 // ContinueOnError, not ExitOnError: a library os.Exit would make commands untestable, so only main() calls os.Exit.
@@ -968,6 +974,8 @@ func parseCreateFlags(prog string, args []string, errOut io.Writer, tokenFlag, a
 	fs.StringVar(&f.file, "file", "", "path to an app.yaml (or equivalent) spec file; an alternative to the flag-only paths above")
 	fs.StringVar(&f.service, "service", "", "which service in --file's services: map to create, required when it declares more than one")
 	fs.IntVar(&f.replicas, "replicas", 0, "number of container replicas (default 1, or the spec's replicas with --file)")
+	fs.StringVar(&f.cluster, "cluster", "", "deploy to this connected Kubernetes cluster instead of a local container (root; needs k8s.app_target_enabled)")
+	fs.StringVar(&f.clusterNamespace, "cluster-namespace", "", "namespace on the cluster (default: the k8s.default_namespace setting); only with --cluster")
 	fs.StringVar(&f.strategy, "strategy", "", "deploy strategy: rolling, recreate, or blue-green (default blue-green, or the spec's strategy with --file)")
 	fs.StringVar(&f.nodeID, "node-id", "", "node to place this app on (default: auto-placed on the least-loaded registered node, or the local node if only one exists)")
 	fs.StringVar(&f.attachDatabase, "attach-database", "", "name of an existing managed database to attach after create (injects a connection env var, see --attach-database-env-var/--attach-database-field)")
@@ -1014,9 +1022,31 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 		return exitOK
 	}
 	msg, inlineNext := splitInlineNext(err.Error())
-	_, _ = fmt.Fprintln(stderr, msg)
+	st := errorStyler(stderr, jsonOut)
 	var apiErr *apiError
-	if errors.As(err, &apiErr) {
+	isAPI := errors.As(err, &apiErr)
+	var why string
+	var guided []string
+	formatted := false
+	if !jsonOut {
+		if tmsg, twhy, tnext, ok := transportGuidance(cliProg, err); ok {
+			_, _ = io.WriteString(stderr, errorHeadLine(st, tmsg)+errorTailLines(st, twhy, tnext))
+			return exitCodeForError(err)
+		}
+		if isAPI {
+			why, guided, formatted = statusGuidance(cliProg, apiErr, inlineNext)
+		}
+	}
+	var ce *cliError
+	if !jsonOut && !isAPI && errors.As(err, &ce) && (ce.Why != "" || len(ce.Next) > 0) {
+		why, guided, formatted = ce.Why, ce.Next, true
+	}
+	if formatted {
+		_, _ = io.WriteString(stderr, errorHeadLine(st, msg))
+	} else {
+		_, _ = fmt.Fprintln(stderr, msg)
+	}
+	if isAPI {
 		if apiErr.Fix != "" {
 			_, _ = fmt.Fprintf(stderr, "fix: %s\n", apiErr.Fix)
 		} else if hint := publishedPortHint(apiErr.Code); hint != "" {
@@ -1028,13 +1058,22 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 		if apiErr.RequestID != "" {
 			_, _ = fmt.Fprintf(stderr, "request id: %s\n", apiErr.RequestID)
 		}
-		if inlineNext != "" {
+		if formatted {
+			_, _ = io.WriteString(stderr, errorTailLines(st, why, guided))
+		} else if inlineNext != "" {
 			_, _ = fmt.Fprintf(stderr, "next: %s\n", inlineNext)
 		} else if next := errorNextStepFor(apiErr.StatusCode, err.Error()); next != "" && !jsonOut && apiErr.Fix == "" && !errorHasGuidance(err.Error()) {
 			_, _ = fmt.Fprintf(stderr, "next: %s\n", next)
 		}
-	} else if inlineNext != "" {
-		_, _ = fmt.Fprintf(stderr, "next: %s\n", inlineNext)
+	} else {
+		if formatted {
+			_, _ = io.WriteString(stderr, errorTailLines(st, why, guided))
+		} else if inlineNext != "" {
+			_, _ = fmt.Fprintf(stderr, "next: %s\n", inlineNext)
+		}
+	}
+	if isAPI && !jsonOut {
+		_, _ = io.WriteString(stderr, explainHintLine(cliProg, apiErr.Code))
 	}
 	if jsonOut {
 		if jerr := writeJSONError(stdout, err); jerr != nil {
@@ -1104,6 +1143,10 @@ Manifest path:
 Rollout (any path above):
   --replicas int          number of container replicas (default 1, or the spec's replicas with --file)
   --strategy string       deploy strategy: rolling, recreate or blue-green (default blue-green, or the spec's strategy with --file)
+
+Cluster target (existing-image path):
+  --cluster string        deploy to a connected Kubernetes cluster; the app lists under the Kubernetes category
+  --cluster-namespace string  namespace on the cluster
 
 Placement (any path above):
   --node-id string        node to place this app on; omitted auto-places it on the

@@ -61,7 +61,28 @@
     "working": "Откатываем...",
     "started": "Выполняется откат с данными.",
     "menuLabel": "Откатить с данными",
-    "menuHint": "Отменить этот деплой и восстановить снимок, сделанный перед ним"
+    "menuHint": "Отменить этот деплой и восстановить снимок, сделанный перед ним",
+    "impact": {
+      "title": "Что изменится",
+      "image": "Образ",
+      "sameImage": "Образ останется прежним.",
+      "sameConfig": "Значения конфигурации не отличаются.",
+      "noSnapshot": "Для этого релиза конфигурация не записана, изменится только образ.",
+      "envRestored": "Env восстановятся",
+      "envReverted": "Env вернутся",
+      "envDropped": "Env удалятся",
+      "more": "еще {{count}}",
+      "none": "нет",
+      "kept": "Домены, тома, порты хоста и секретные значения останутся как сейчас.",
+      "fields": {
+        "port": "Порт",
+        "strategy": "Стратегия",
+        "replicas": "Реплики",
+        "labels": "Метки",
+        "resources": "Ресурсы",
+        "health": "Проверка здоровья"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "Автооткат при выгорании SLO",
@@ -931,5 +952,51 @@
     "retry": "Обновить",
     "cliSummary": "Использовать CLI",
     "cliHelp": "Выполните это на машине, подключённой к этому серверу:"
+  },
+  "diff": {
+    "title": "Что изменилось",
+    "jump": "Перейти к группе",
+    "image": "Образ",
+    "config": "Конфигурация",
+    "env": "Окружение",
+    "unchanged": "Без изменений.",
+    "none": "(нет)",
+    "hidden": "значение не показывается",
+    "status": {
+      "added": "Добавлено",
+      "removed": "Удалено",
+      "changed": "Изменено"
+    },
+    "kind": {
+      "secret": "Секретное значение",
+      "database": "Значение из базы данных",
+      "vault": "Значение из Vault"
+    },
+    "fields": {
+      "image": "Образ",
+      "image_digest": "Дайджест образа",
+      "commit_sha": "Коммит",
+      "source": "Источник запуска",
+      "port": "Порт",
+      "host_port": "Порт хоста",
+      "bind_address": "Сетевой интерфейс",
+      "domains": "Домены",
+      "resources_memory_bytes": "Лимит памяти",
+      "resources_nano_cpus": "Лимит CPU",
+      "resources_swap_memory_bytes": "Лимит swap",
+      "resources_cpuset_cpus": "Набор CPU",
+      "strategy": "Стратегия деплоя",
+      "replicas": "Реплики",
+      "volumes": "Тома",
+      "labels": "Метки",
+      "health_readiness_path": "Путь readiness",
+      "health_readiness_interval": "Интервал readiness",
+      "health_readiness_timeout": "Таймаут readiness",
+      "health_readiness_failures": "Порог ошибок readiness",
+      "health_liveness_path": "Путь liveness",
+      "health_liveness_interval": "Интервал liveness",
+      "health_liveness_timeout": "Таймаут liveness",
+      "health_liveness_failures": "Порог ошибок liveness"
+    }
   }
 }

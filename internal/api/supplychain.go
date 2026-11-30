@@ -28,6 +28,10 @@ type SupplyChainService interface {
 	ScanNow(ctx context.Context, app, attemptID string) (supplychain.Record, error)
 	Lookup(ctx context.Context, ids []string) (map[string]supplychain.Record, error)
 	DeleteApp(ctx context.Context, app string) error
+	CreateException(ctx context.Context, app string, in supplychain.ExceptionInput, actor string) (supplychain.Exception, error)
+	DeleteException(ctx context.Context, app, id string) (supplychain.Exception, bool, error)
+	Exceptions(ctx context.Context, app string) ([]supplychain.Exception, error)
+	ExceptionMaxDays(ctx context.Context) int
 }
 
 // SetSupplyChain enables the SBOM and scan routes.

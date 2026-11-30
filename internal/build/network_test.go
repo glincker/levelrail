@@ -179,7 +179,7 @@ func TestEffectiveNetworkTakesStricter(t *testing.T) {
 	for _, tt := range tests {
 		own := tt.own
 		SetNetworkResolver(func(context.Context) (string, error) { return own, nil })
-		got, err := effectiveNetwork(t.Context(), tt.carried)
+		got, err := EffectiveNetwork(t.Context(), tt.carried)
 		if (err != nil) != tt.wantErr || got != tt.want {
 			t.Errorf("%s: got %q, %v", tt.name, got, err)
 		}

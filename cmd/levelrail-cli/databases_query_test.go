@@ -41,6 +41,36 @@ func TestRun_DatabasesQuery_ReadOnlyByDefault(t *testing.T) {
 	}
 }
 
+func TestRun_DatabasesQuery_WarningsGoToStderr(t *testing.T) {
+	srv, _, _ := newQueryEchoServer(t, `{"columns":["id"],"rows":[["1"]],"row_count":1,"duration_ms":2,"warnings":["ran as superuser","second"]}`)
+
+	stdout, stderr := runCLIExpectOK(t, []string{"db", "query", "main", "--sql", "select id from t", "--api-url", srv.URL})
+	if stderr != "warning: ran as superuser\nwarning: second\n" {
+		t.Errorf("stderr = %q", stderr)
+	}
+	if strings.Contains(stdout, "warning") || !strings.Contains(stdout, "(1 rows, 2 ms)") {
+		t.Errorf("stdout = %q", stdout)
+	}
+}
+
+func TestRun_DatabasesQuery_WarningsStayInJSON(t *testing.T) {
+	srv, _, _ := newQueryEchoServer(t, `{"columns":["id"],"rows":[["1"]],"row_count":1,"warnings":["ran as superuser"]}`)
+
+	stdout, stderr := runCLIExpectOK(t, []string{"db", "query", "main", "--sql", "select id from t", "--json", "--api-url", srv.URL})
+	if strings.Contains(stderr, "warning:") {
+		t.Errorf("stderr = %q, want no human warnings in JSON mode", stderr)
+	}
+	var got struct {
+		Warnings []string `json:"warnings"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &got); err != nil {
+		t.Fatalf("stdout is not JSON: %v (%q)", err, stdout)
+	}
+	if len(got.Warnings) != 1 || got.Warnings[0] != "ran as superuser" {
+		t.Errorf("warnings = %v", got.Warnings)
+	}
+}
+
 func TestRun_DatabasesQuery_WriteNeedsConfirm(t *testing.T) {
 	srv, path, _ := newQueryEchoServer(t, `{"columns":[],"rows":[],"row_count":0}`)
 

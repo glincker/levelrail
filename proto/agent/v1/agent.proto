@@ -412,6 +412,10 @@ message TunnelOpenRequest {
   string service = 2;
   uint32 container_port = 3;
   int64 deadline_ns = 4;
+  // kind is empty for an ingress tunnel. "k8s_api" asks a cluster agent (one
+  // advertising "k8s_relay") to serve one Kubernetes API request on the tunnel;
+  // service and container_port are then ignored.
+  string kind = 5;
 }
 
 // TunnelOpenResponse acknowledges the open; failure_reason is empty when the
@@ -774,6 +778,10 @@ message ListByPrefixResponse {
 
 message EnsureVolumeRequest {
   string name = 1;
+  // Owner of the volume; an empty owner_app keeps the unchecked ensure older control planes relied on.
+  string owner_app = 2;
+  string owner_service = 3;
+  string owner_volume = 4;
 }
 
 // NetworkInfo mirrors internal/docker.NetworkInfo.

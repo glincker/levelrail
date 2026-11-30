@@ -29,6 +29,11 @@ func (rt *Router) sessionOrSelfToken(next http.HandlerFunc) http.HandlerFunc {
 	bearer := rt.requireAbility(AbilityWrite, next)
 	return func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := bearerToken(r); ok {
+			// The session cookie wins in requireAbility, so a bearer beside it would never be checked itself.
+			if c, err := r.Cookie(sessionCookieName); err == nil && c.Value != "" {
+				writeError(w, http.StatusUnauthorized, "send either a session cookie or a bearer token, not both")
+				return
+			}
 			bearer(w, r)
 			return
 		}
@@ -69,7 +74,7 @@ func (rt *Router) rotateToken(w http.ResponseWriter, r *http.Request, callerID s
 	if !fromSession {
 		raw, _ := bearerToken(r)
 		self, err := rt.lookupBearerToken(ctx, raw)
-		if err != nil {
+		if err != nil || !rt.bearerStillUsable(ctx, self) {
 			writeError(w, http.StatusUnauthorized, "authentication required")
 			return
 		}
@@ -282,6 +287,12 @@ func (rt *Router) mintReplacement(ctx context.Context, old tokenResource, expire
 		_ = rt.tokens.RevokeAPIToken(ctx, legacyID)
 		return "", tokenResource{}, err
 	}
+	// A rotated token keeps its network limit, or rotation would be a way around it.
+	if err := rt.copyTokenNetworks(ctx, old.ID, legacyID); err != nil {
+		undo()
+		_ = rt.tokens.RevokeAPIToken(ctx, legacyID)
+		return "", tokenResource{}, err
+	}
 	if err := rt.authLib.tokens.LinkToken(ctx, legacyID, rec.EngineID); err != nil {
 		undo()
 		_ = rt.tokens.RevokeAPIToken(ctx, legacyID)
@@ -290,6 +301,7 @@ func (rt *Router) mintReplacement(ctx context.Context, old tokenResource, expire
 	rt.copyTokenPolicies(ctx, old.ID, legacyID)
 	res := rt.withPolicyAccess(ctx, toTokenResource(legacy))
 	res.Scope = rt.tokenScopeOf(ctx, legacyID)
+	res.AllowedNetworks = old.AllowedNetworks
 	return raw, res, nil
 }
 
@@ -351,4 +363,14 @@ func (rt *Router) copyTokenPolicies(ctx context.Context, fromID, toID string) {
 			rt.logger.Warn("api: rotate token: attach policy failed", slog.String("token_id", toID), slog.String("policy_id", p.ID))
 		}
 	}
+}
+
+// bearerStillUsable re-checks the rotating token itself: the lookup returns revoked
+// and expired rows, and a rotation must never outlive them.
+func (rt *Router) bearerStillUsable(ctx context.Context, tok *store.APIToken) bool {
+	if tok.RevokedAt != nil || (tok.ExpiresAt != nil && !tok.ExpiresAt.After(time.Now())) {
+		return false
+	}
+	gone, err := rt.tokenOwnerGone(ctx, tok)
+	return err == nil && !gone
 }

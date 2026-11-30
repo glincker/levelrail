@@ -43,6 +43,39 @@
       "detail": "Uma release com uma vulnerabilidade alta ou crítica não vai ao ar. A release anterior continua atendendo e o deploy registra o motivo. Se o próprio scanner falhar, a release é permitida."
     }
   },
+  "scanFailure": {
+    "label": "Se a análise falhar",
+    "open": "Aberto",
+    "closed": "Fechado",
+    "openHint": "Aberto: um release ainda vai ao ar quando o scanner falha ou expira. Vale para todo app com portão bloqueante.",
+    "closedHint": "Fechado: um release fica retido quando o scanner falha ou expira, e severidades desconhecidas contam como críticas. Vale para todo app com portão bloqueante.",
+    "confirmWeaken": "Confirmar configuração mais fraca",
+    "saved": "Política de falha de análise atualizada.",
+    "error": "Não foi possível atualizar a política de falha de análise."
+  },
+  "exceptions": {
+    "title": "Exceções de CVE",
+    "hint": "Deixa um achado passar pelo portão neste app. Cada uma exige responsável, motivo e validade de no máximo {{max}} dias.",
+    "loading": "Carregando exceções",
+    "empty": "Sem exceções. O portão avalia todos os achados.",
+    "expired": "Expirada",
+    "active": "Ativa",
+    "until": "Até {{date}}",
+    "expiredOn": "Expirou em {{date}}",
+    "remove": "Remover",
+    "removeLabel": "Remover a exceção {{id}}",
+    "formLabel": "Adicionar uma exceção de CVE",
+    "vulnId": "ID da vulnerabilidade",
+    "vulnIdExample": "CVE-2024-12345",
+    "owner": "Responsável",
+    "reason": "Motivo",
+    "days": "Expira em (dias)",
+    "daysInvalid": "A validade deve estar entre 1 e {{max}} dias.",
+    "add": "Adicionar exceção",
+    "added": "Exceção adicionada.",
+    "addError": "Não foi possível adicionar a exceção.",
+    "removeError": "Não foi possível remover a exceção."
+  },
   "reach": {
     "title": "O que a internet pode alcançar",
     "description": "Cada domínio e porta publicada por app e banco de dados, com uma correção para o que não deveria estar aberto. As correções usam os mesmos controles das páginas de app, firewall e banco de dados.",
@@ -464,5 +497,16 @@
       "approve_token": "Um token signin:approve que você possui",
       "host_command": "O comando approve-signin no servidor"
     }
+  },
+  "supplyRuntime": {
+    "sbomLabel": "Escanear imagens implantadas de um registro",
+    "sbomHint": "Também gera uma lista de materiais para imagens de registro prontas no deploy, e as escaneia e controla como um build. Imagens atrás de login do registro são ignoradas. Vale para todo app com escaneamento ativo.",
+    "hoursLabel": "Reescanear versões em execução a cada (horas)",
+    "hoursHint": "0 desativa. Caso contrário, cada app com escaneamento ativo é reescaneado a partir da lista de materiais guardada com essa frequência (máx. {{max}}), nunca com o host ocupado. Novos achados críticos disparam o alerta de novo crítico.",
+    "perPassLabel": "Apps por passada",
+    "perPassHint": "Quantos apps cada varredura reescaneia, um por vez, para espalhar uma frota grande em várias passadas (1 a {{max}}).",
+    "save": "Salvar reescaneamento",
+    "saved": "Configuração da cadeia de suprimentos salva.",
+    "error": "Não foi possível salvar a configuração da cadeia de suprimentos."
   }
 }

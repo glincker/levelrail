@@ -1,0 +1,52 @@
+{
+  "banner": {
+    "title": "Der Notfall-Lock ist aktiv. Deploys sind eingefroren.",
+    "action": "Prüfen und entsperren"
+  },
+  "lockedBy": "Gesperrt von {{who}} am {{at}}.",
+  "reason": "Grund: {{reason}}",
+  "unknownActor": "einem Administrator",
+  "card": {
+    "title": "Notfall-Lock",
+    "description": "Friert Deploys ein und beendet sofort alle anderen Sitzungen und Benutzer-Tokens, zum Beispiel nach einem geleakten Zugang. Rollbacks und Neustarts bei Gesundheitsprüfungen laufen weiter.",
+    "stateOff": "Nicht gesperrt.",
+    "lock": "Diese Instanz sperren",
+    "unlock": "Sperre aufheben",
+    "docs": "Leitfaden für den Notfallzugang",
+    "loadError": "Der Sperrstatus konnte nicht gelesen werden.",
+    "resultOk": "Gesperrt. {{sessions}} andere Sitzungen und {{tokens}} Tokens beendet. {{kept}} interne Tokens behalten.",
+    "resultPartial": "Gesperrt, aber nicht alles wurde beendet: {{sessionFailures}} Sitzungen und {{tokenFailures}} Tokens konnten nicht entfernt werden. Deploys sind eingefroren. Widerrufen Sie den Rest von Hand und prüfen Sie das Audit-Log.",
+    "unlockedNote": "Sperre aufgehoben. Vom Lock beendete Sitzungen und Tokens bleiben widerrufen. Während der Sperre abgelehnte Pushes werden nicht nachgeholt, pushen Sie erneut. Vor der Sperre eingereihte Deploys laufen jetzt."
+  },
+  "dialog": {
+    "reasonLabel": "Grund",
+    "reasonHint": "Wird im Audit-Log gespeichert. Bis zu {{max}} Zeichen.",
+    "reasonPlaceholder": "Geleakter Deploy-Token gemeldet",
+    "lock": {
+      "title": "Diese Instanz sperren?",
+      "description": "Nutzen Sie dies bei Verdacht auf einen geleakten Zugang oder einen Eindringling. Es wirkt sofort.",
+      "confirm": "Jetzt sperren",
+      "pending": "Sperre wird gesetzt...",
+      "stepUp": "Bestätigen Sie, dass Sie es sind, um diese Instanz zu sperren.",
+      "effects": {
+        "deploys": "Deploys frieren ein: neue Deploys, Image-Updates, Stack- und IaC-Anwendungen und Push-Webhooks werden bis zur Entsperrung abgelehnt.",
+        "keeps": "Rollbacks und Neustarts bei Gesundheitsprüfungen laufen weiter.",
+        "sessions": "Alle anderen Sitzungen werden abgemeldet.",
+        "tokens": "Jeder Benutzer- und CI-Token endet. Die kurzlebigen Tokens der Control Plane selbst bleiben.",
+        "actor": "Diese Sitzung bleibt angemeldet."
+      }
+    },
+    "unlock": {
+      "title": "Notfall-Lock aufheben?",
+      "description": "Deploys funktionieren nach der Bestätigung wieder.",
+      "confirm": "Jetzt entsperren",
+      "pending": "Wird entsperrt...",
+      "stepUp": "Bestätigen Sie, dass Sie es sind, um die Sperre aufzuheben.",
+      "effects": {
+        "deploys": "Deploys funktionieren wieder. Vor der Sperre eingereihte Deploys laufen jetzt.",
+        "revoked": "Vom Lock beendete Sitzungen und Tokens bleiben widerrufen.",
+        "pushes": "Während der Sperre abgelehnte Pushes werden nicht nachgeholt. Pushen Sie erneut."
+      }
+    }
+  }
+}

@@ -23,7 +23,9 @@ Example: levelrail-cli search kind:action restart api
 Subcommands: add, list, rm
 
 ```
-levelrail-cli: unknown search saved subcommand "--help"
+error: unknown search saved subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli search saved --help
 
 Usage:
   levelrail-cli search <query...> [--kind K] [--limit N] [flags]   search apps, databases, nodes, domains, templates, settings and actions you may use

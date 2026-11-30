@@ -499,6 +499,8 @@ func (rt *Router) cloneOneApp(ctx context.Context, source store.DesiredService, 
 	if st, msg := rt.checkServiceImageRepo(ctx, desired); st != 0 {
 		return store.DesiredService{}, errors.New(msg)
 	}
+	// The project is assigned after the save; the hint checks the first claim against its team.
+	desired.ProjectID = source.ProjectID
 	if err := rt.apps.SaveDesiredService(ctx, desired); err != nil {
 		rt.releaseImageRepoClaim(ctx, newName)
 		return store.DesiredService{}, fmt.Errorf("save desired service: %w", err)

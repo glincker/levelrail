@@ -77,6 +77,15 @@ entries:
     outputs: ["docs/iac/reference.md", "docs/iac/errors.md"]
     deterministic: content
 
+  - id: iac-ts-types
+    kind: generator
+    run: ["node", "scripts/gen-iac-types.mjs"]
+    check_run: ["node", "scripts/gen-iac-types.mjs", "--check"]
+    needs: [node]
+    inputs: ["docs/schemas/resources.schema.json", "scripts/gen-iac-types.mjs"]
+    outputs: ["sdk/iac-typescript/src/generated/schema.ts"]
+    deterministic: content
+
   - id: status-reasons
     kind: generator
     run: ["go:./scripts/gen-status-reasons"]
@@ -103,6 +112,24 @@ entries:
     outputs: ["internal/clitree/dispatched_gen.go"]
     deterministic: content
     note: verb set only; the nesting in internal/clitree/tree.go stays hand-written, TestCommandTree_MatchesDispatchSwitches compares both
+
+  - id: errorcodes
+    kind: generator
+    run: ["go:./scripts/gen-errorcodes"]
+    check_run: ["go:./scripts/gen-errorcodes", "--check"]
+    inputs: ["internal/iac/codes.go", "internal/failure/classes.go", "internal/api/errclass.go", "scripts/gen-errorcodes/**"]
+    outputs: ["cmd/levelrail-cli/error_codes_gen.go"]
+    deterministic: content
+    note: registry of stable server error codes behind lrail explain
+
+  - id: clitheme
+    kind: generator
+    run: ["go:./scripts/gen-clitheme"]
+    check_run: ["go:./scripts/gen-clitheme", "--check"]
+    inputs: ["web/src/styles/tokens/glinr.tokens.json", "scripts/gen-clitheme/**"]
+    outputs: ["internal/clistyle/theme_tokens_gen.go"]
+    deterministic: content
+    note: CLI role colors derived from the shared web design tokens
 
   - id: template-catalog-docs
     kind: generator
@@ -252,10 +279,12 @@ entries:
       - "internal/agentinit/**"
       - "internal/appexport/**"
       - "internal/build/fakedriver/**"
+      - "internal/clistyle/**"
       - "internal/cloudiac/**"
       - "internal/importplan/**"
       - "internal/ingress/**"
       - "internal/k8simport/**"
+      - "internal/k8srelay/**"
       - "internal/loadbalancer/lbexport/**"
       - "internal/mailtemplates/**"
       - "internal/scaffold/**"

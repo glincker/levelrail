@@ -29,6 +29,7 @@ const (
 	msgAgentEnvLimit    = "agent access is not allowed in this environment"
 	msgAgentNoApprove   = "agents cannot approve deploys, a human must"
 	msgAgentNoSelfAdmin = "agents cannot change AI control settings"
+	msgAgentNoSafety    = "agents cannot change safety runtime settings"
 )
 
 var (
@@ -38,7 +39,30 @@ var (
 		regexp.MustCompile(`^/api/v1/apps/[^/]+/pipeline-runs/[^/]+/approvals/[^/]+$`),
 		regexp.MustCompile(`^/api/v1/apps/[^/]+/previews/[^/]+/approve$`),
 	}
+	// Runtime keys that govern agents, nodes or this gate; agents may read but never write them.
+	agentSafetySettingPrefixes = []string{
+		"ai_control.", // AI control mode and agent scopes
+		"agent.",      // agent.fence_required feeds the node agent fence
+		"nodes.",      // node agent updates, patching and scale-in
+	}
 )
+
+const runtimeSettingsPath = "/api/v1/settings/runtime/"
+
+// agentSafetySettingWrite reports a write to a safety runtime key, or an apply of pending changes.
+func agentSafetySettingWrite(method, path string) bool {
+	key, ok := strings.CutPrefix(path, runtimeSettingsPath)
+	if !ok || key == "" {
+		return false
+	}
+	if key == "apply" {
+		return method == http.MethodPost
+	}
+	if method != http.MethodPut && method != http.MethodDelete {
+		return false
+	}
+	return slices.ContainsFunc(agentSafetySettingPrefixes, func(p string) bool { return strings.HasPrefix(key, p) })
+}
 
 // AIControlStore is the store surface the AI control gate and settings routes need.
 type AIControlStore interface {
@@ -126,6 +150,9 @@ func evaluateAgentAccess(s store.AIControlSettings, adminEnabled bool, req agent
 	}
 	if req.Method != http.MethodGet && strings.HasPrefix(req.Path, "/api/v1/settings/ai-control") {
 		return false, msgAgentNoSelfAdmin, nil
+	}
+	if agentSafetySettingWrite(req.Method, req.Path) {
+		return false, msgAgentNoSafety, nil
 	}
 	if req.Method == http.MethodPost && slices.ContainsFunc(agentApprovePaths, func(p *regexp.Regexp) bool { return p.MatchString(req.Path) }) {
 		return false, msgAgentNoApprove, nil

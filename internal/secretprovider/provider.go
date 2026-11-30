@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretmask"
+	"github.com/glincker/levelrail/internal/vault"
 )
 
 // Provider types and their reference schemes.
@@ -42,6 +43,7 @@ var (
 	ErrNotFound        = errors.New("secret not found in provider")
 	ErrBlockedAddress  = errors.New("provider address is private or link-local and is not an admin set self-hosted URL")
 	ErrRedirectBlocked = errors.New("provider redirected to another host or scheme")
+	ErrInsecureAddress = errors.New("provider base URL must use https; plain http is only allowed to a loopback address, or to a private (RFC1918 or ULA) address on a self-hosted URL")
 	// ErrUnavailable marks a timeout, an unreachable host or a 5xx answer, as opposed to a refusal or a missing secret.
 	ErrUnavailable = errors.New("provider unavailable")
 )
@@ -86,6 +88,10 @@ func (c Config) Validate() error {
 		u, err := url.Parse(c.BaseURL)
 		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil {
 			return fmt.Errorf("base_url must be an http or https URL with a host and no credentials")
+		}
+		// A set base_url is the self-hosted case, the provider's allow-private switch.
+		if !vault.SchemeAllowed(u, true) {
+			return fmt.Errorf("base_url must use https; plain http is only allowed to a loopback, RFC1918 or ULA address")
 		}
 	}
 	return nil
@@ -215,15 +221,19 @@ func (r *Resolver) endpoint(cfg Config) (*url.URL, bool, error) {
 	if err != nil || u.Host == "" {
 		return nil, false, fmt.Errorf("%s: invalid base URL", cfg.Type)
 	}
+	// Configs saved before the https rule are refused here too, before the token is sent.
+	if !vault.SchemeAllowed(u, selfHosted) {
+		return nil, false, fmt.Errorf("%s: %w", cfg.Type, ErrInsecureAddress)
+	}
+	if u.Scheme == "http" {
+		vault.LogPlainHTTP("secretprovider", u.String())
+	}
 	return u, selfHosted, nil
 }
 
 // blockedIP rejects metadata and link-local always, private and loopback unless self-hosted.
 func blockedIP(ip net.IP, selfHosted bool) bool {
-	if ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() || ip.IsMulticast() {
-		return true
-	}
-	return !selfHosted && (ip.IsPrivate() || ip.IsLoopback())
+	return vault.BlockedIP(ip, selfHosted)
 }
 
 func httpClient(base *url.URL, selfHosted bool, timeout time.Duration) *http.Client {
@@ -232,15 +242,19 @@ func httpClient(base *url.URL, selfHosted bool, timeout time.Duration) *http.Cli
 		if err != nil {
 			return err
 		}
-		if ip := net.ParseIP(host); ip == nil || blockedIP(ip, selfHosted) {
+		ip := net.ParseIP(host)
+		if ip == nil || blockedIP(ip, selfHosted) {
 			return ErrBlockedAddress
+		}
+		if base.Scheme == "http" && !vault.HTTPDialAllowed(ip) {
+			return ErrInsecureAddress
 		}
 		return nil
 	}}
 	// Proxy is off so the dial check sees the real provider address.
 	transport := &http.Transport{Proxy: nil, DialContext: dialer.DialContext, TLSHandshakeTimeout: timeout, ResponseHeaderTimeout: timeout}
 	return &http.Client{Transport: transport, Timeout: timeout, CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if req.URL.Host != base.Host || req.URL.Scheme != base.Scheme || len(via) > 3 {
+		if vault.SameOriginRedirect(base)(req, via) != nil {
 			return ErrRedirectBlocked
 		}
 		return nil
@@ -584,6 +598,14 @@ func infisicalPath(limit, refPath string) (string, error) {
 		return "", fmt.Errorf("infisical: path %q is outside the provider's path %q", p, base)
 	}
 	return p, nil
+}
+
+// Warnings lists non-blocking problems with cfg, such as a plain http base URL.
+func (c Config) Warnings() []string {
+	if w := vault.PlainHTTPWarning(c.BaseURL); w != "" {
+		return []string{w}
+	}
+	return nil
 }
 
 // Test checks the token can list secret names in the configured scope, without reading values into the result.

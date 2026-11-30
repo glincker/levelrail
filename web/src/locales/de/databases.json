@@ -399,6 +399,7 @@
       "close": "Schließen",
       "rowCount": "{{count}} Zeilen",
       "resultCapped": "Ergebnis durch das Zeilen- oder Größenlimit des Servers begrenzt.",
+      "warningsTitle": "Warnungen",
       "cellCapped": "Dieser Wert wurde am Zellgrößenlimit des Servers abgeschnitten.",
       "sortAscending": "Aufsteigend sortieren",
       "sortDescending": "Absteigend sortieren",

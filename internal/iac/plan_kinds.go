@@ -174,6 +174,15 @@ func (p *planner) planDatabase(r *Resource) {
 	wantPooler, poolerDeclared := r.Fields["pooler"].(bool)
 	wantPool, wantMax := intField(r.Fields, "pooler_pool_size"), intField(r.Fields, "pooler_max_client_conn")
 	live, ok := p.st.databases[r.Name]
+	var liveRef *wireDatabase
+	if ok {
+		liveRef = &live
+	}
+	backupCh, backupOK := p.planBackup(r, liveRef)
+	if !backupOK {
+		return
+	}
+	wantBackup := backupField(r.Fields)
 	if !ok {
 		p.add(r, ActionCreate, addAll(r.Fields, nil), nil, func(ctx context.Context, x *executor) error {
 			body := map[string]string{"name": r.Name, "engine": stringField(r.Fields, "engine"), "version": stringField(r.Fields, "version")}
@@ -184,7 +193,12 @@ func (p *planner) planDatabase(r *Resource) {
 				return err
 			}
 			if wantPooler {
-				return x.setDatabasePooler(ctx, r.Name, true, wantPool, wantMax)
+				if err := x.setDatabasePooler(ctx, r.Name, true, wantPool, wantMax); err != nil {
+					return err
+				}
+			}
+			if wantBackup != nil {
+				return x.setDatabaseBackup(ctx, r.Name, wantBackup, nil)
 			}
 			return nil
 		})
@@ -215,11 +229,17 @@ func (p *planner) planDatabase(r *Resource) {
 		poolerChanged = true
 		ch = append(ch, FieldChange{Path: "pooler.max_client_conn", Op: OpChange, Old: strconv.Itoa(live.MaxConn), New: strconv.Itoa(wantMax)})
 	}
+	ch = append(ch, backupCh...)
 	if len(ch) == 0 {
 		p.add(r, ActionNoop, nil, nil, nil)
 		return
 	}
 	p.add(r, ActionUpdate, ch, nil, func(ctx context.Context, x *executor) error {
+		if len(backupCh) > 0 {
+			if err := x.setDatabaseBackup(ctx, r.Name, wantBackup, &live); err != nil {
+				return err
+			}
+		}
 		if projectChanged {
 			if err := x.setDatabaseProject(ctx, r.Name, project); err != nil {
 				return err

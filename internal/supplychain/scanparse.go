@@ -14,7 +14,24 @@ const (
 	ScannerGrype = "grype"
 )
 
-const topVulnLimit = 10
+const (
+	topVulnLimit = 10
+	// gatingLimit bounds the stored finding list; the counts stay exact beyond it.
+	gatingLimit = 1000
+)
+
+func gatingRefs(vulns []Vuln) []GateRef {
+	var out []GateRef
+	for _, v := range vulns {
+		switch v.Severity {
+		case SeverityCritical, SeverityHigh, SeverityUnknown:
+			if len(out) < gatingLimit {
+				out = append(out, GateRef{ID: v.ID, Severity: v.Severity})
+			}
+		}
+	}
+	return out
+}
 
 // ErrUnexpectedReport means the scanner output parsed as JSON but is not a report of the configured scanner.
 var ErrUnexpectedReport = errors.New("supplychain: unexpected scanner report")
@@ -142,6 +159,7 @@ func summarizeVulns(scanner string, vulns []Vuln) ScanSummary {
 			sum.Fixable++
 		}
 	}
+	sum.Gating = gatingRefs(uniq)
 	sort.SliceStable(uniq, func(i, j int) bool {
 		if ri, rj := severityRank(uniq[i].Severity), severityRank(uniq[j].Severity); ri != rj {
 			return ri < rj

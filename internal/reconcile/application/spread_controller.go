@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"sync"
 	"time"
@@ -30,12 +31,67 @@ type SpreadDeps struct {
 	Build func(node string, indexes []int, rec DeployRecorder) SpreadSub
 	// Recorder receives one deploy record per rollout, however many nodes deployed.
 	Recorder DeployRecorder
+	// Rollouts receives one rollout state per pass from the aggregate; subs only capture theirs. Nil records nothing.
+	Rollouts RolloutRecorder
+	// InspectFailThreshold is the consecutive InspectFailed passes before a release is failed; nil or 0 never records.
+	InspectFailThreshold func(ctx context.Context) int
+	// Inspect keeps the inspect failure count across the per-pass rebuild. Nil keeps it on the wrapper.
+	Inspect *SpreadInspectState
 	// Pending lists nodes that still hold replicas from an earlier plan, for cleanup retries.
 	Pending func() []string
-	// Track and Untrack bracket a node a pass deploys to before it is committed, so a later
-	// plan that drops it still cleans it. Begin resets per-pass state with the plan's nodes.
-	Track, Untrack func(node string)
-	Begin          func(planNodes []string)
+	// Track stores a node a pass deploys to before it is committed, or a committed node the plan
+	// drops, so a later plan or a restart still cleans it. A Track error stops the pass before any deploy.
+	// Untrack forgets it. Begin resets per-pass state with the plan's nodes.
+	Track   func(node string) error
+	Untrack func(node string)
+	Begin   func(planNodes []string)
+	// KnownNode reports whether a node still has a row; stale nodes without one are skipped. Nil means all do.
+	KnownNode func(node string) bool
+	// NextRetry is the wait until the earliest cleanup row is due again, 0 when none waits.
+	NextRetry func() time.Duration
+	// Hooks keeps the owed post-deploy hook flag across the per-pass controller rebuild. Nil keeps it on the wrapper.
+	Hooks *SpreadHookState
+	// Cutover keeps an unproven release change across the per-pass rebuild. Nil keeps it on the wrapper.
+	Cutover *SpreadCutoverState
+}
+
+// SpreadHookState holds, per service, a post-deploy hook that deployed but still waits for a commit.
+type SpreadHookState struct {
+	mu   sync.Mutex
+	owed map[string]bool
+}
+
+// NewSpreadHookState returns an empty state to share between passes.
+func NewSpreadHookState() *SpreadHookState { return &SpreadHookState{owed: map[string]bool{}} }
+
+// Retain forgets every service not in live, so a removed service cannot leak its owed hook to a
+// later service with the same name.
+func (h *SpreadHookState) Retain(live map[string]bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for name := range h.owed {
+		if !live[name] {
+			delete(h.owed, name)
+		}
+	}
+}
+
+func (h *SpreadHookState) get(name string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.owed[name]
+}
+
+func (h *SpreadHookState) set(name string, v bool) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	prev := h.owed[name]
+	if v {
+		h.owed[name] = true
+	} else {
+		delete(h.owed, name)
+	}
+	return prev
 }
 
 // spreadFinisher is the optional second step of a sub: it runs once the plan is committed.
@@ -58,9 +114,11 @@ type SpreadController struct {
 	name string
 	deps SpreadDeps
 
-	mu        sync.Mutex
-	lastNodes []string
-	hookOwed  bool // a pass deployed but a node failed, so the hook still waits for the commit
+	mu         sync.Mutex
+	lastNodes  []string
+	hookOwed   bool // a pass deployed but a node failed, so the hook still waits for the commit
+	cutover    bool // a release change deployed on some node and is not yet proven on all of them
+	ownInspect *inspectSlot
 }
 
 // NewSpreadController builds the wrapper for serviceName.
@@ -95,6 +153,165 @@ func (d *deployCapture) count() int {
 	return d.n
 }
 
+// rolloutCapture stands in for the sub controllers' deploy and rollout recorders.
+type rolloutCapture struct {
+	deployCapture
+	cmu       sync.Mutex
+	states    []capturedRollout
+	failures  []capturedFailure
+	recovered bool
+}
+
+type capturedRollout struct{ image, state, imageID string }
+
+type capturedFailure struct{ image, reason string }
+
+// WithSpreadCapture installs a spread wrapper's capture as the deploy recorder and the only rollout
+// recorder, so a sub never stamps history itself whatever option follows. Any other recorder only counts deploys.
+func WithSpreadCapture(rec DeployRecorder) Option {
+	return func(ctrl *Controller) {
+		ctrl.deployRecorder = rec
+		ctrl.capturing = true
+		if rc, ok := rec.(*rolloutCapture); ok {
+			ctrl.rollouts = rc
+			return
+		}
+		ctrl.rollouts = nil
+	}
+}
+
+func (r *rolloutCapture) RecordRollout(_ context.Context, _, image, state, running string) error {
+	r.cmu.Lock()
+	r.states = append(r.states, capturedRollout{image, state, running})
+	r.cmu.Unlock()
+	return nil
+}
+
+func (r *rolloutCapture) RecordRolloutFailure(_ context.Context, _, image, reason string) error {
+	r.cmu.Lock()
+	r.failures = append(r.failures, capturedFailure{image, reason})
+	r.cmu.Unlock()
+	return nil
+}
+
+func (r *rolloutCapture) RecoverRestartRollout(context.Context, string, string) error {
+	r.cmu.Lock()
+	r.recovered = true
+	r.cmu.Unlock()
+	return nil
+}
+
+// SpreadInspectState keeps the inspect failure count of each spread service across wrapper rebuilds.
+type SpreadInspectState struct {
+	mu    sync.Mutex
+	slots map[string]*inspectSlot
+}
+
+type inspectSlot struct {
+	mu sync.Mutex
+	t  *inspectTrack
+}
+
+// NewSpreadInspectState returns an empty state to share between passes.
+func NewSpreadInspectState() *SpreadInspectState {
+	return &SpreadInspectState{slots: map[string]*inspectSlot{}}
+}
+
+// Retain drops the slots of services not in live.
+func (h *SpreadInspectState) Retain(live map[string]bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for name := range h.slots {
+		if !live[name] {
+			delete(h.slots, name)
+		}
+	}
+}
+
+func (h *SpreadInspectState) slot(name string) *inspectSlot {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.slots[name] == nil {
+		h.slots[name] = &inspectSlot{}
+	}
+	return h.slots[name]
+}
+
+// recordRollout writes the one rollout state of a pass, only for the image the service still wants:
+// serving when every node is ready, a captured failure or non-serving state otherwise, and nothing
+// for recoverable errors or while the pass is in progress. A desired change mid-pass skips the write.
+func (s *SpreadController) recordRollout(ctx context.Context, svc *store.DesiredService, rc *rolloutCapture, agg reconcile.Result) {
+	rr := s.deps.Rollouts
+	if rr == nil {
+		return
+	}
+	now, gerr := s.deps.Store.GetDesiredService(ctx, s.name)
+	if errors.Is(gerr, store.ErrServiceNotFound) || (gerr == nil && now != nil && desiredChanged(svc, now)) {
+		return
+	}
+	image := svc.Image
+	rc.cmu.Lock()
+	states, failures, recovered := slices.Clone(rc.states), slices.Clone(rc.failures), rc.recovered
+	rc.cmu.Unlock()
+	foreign := false
+	states = slices.DeleteFunc(states, func(st capturedRollout) bool { foreign = foreign || st.image != image; return st.image != image })
+	failures = slices.DeleteFunc(failures, func(f capturedFailure) bool { foreign = foreign || f.image != image; return f.image != image })
+	ready := isReady(agg)
+	var werr error
+	switch {
+	case ready && foreign:
+	case ready:
+		running := ""
+		for _, st := range states {
+			if st.state == store.RolloutStateServing {
+				running = st.imageID
+				break
+			}
+		}
+		if recovered {
+			if r, ok := rr.(restartRecoverer); ok {
+				_ = r.RecoverRestartRollout(ctx, s.name, image)
+			}
+		}
+		werr = rr.RecordRollout(ctx, s.name, image, store.RolloutStateServing, running)
+		s.trackInspect(ctx, rr, image, running, agg)
+	case len(failures) > 0:
+		werr = rr.RecordRolloutFailure(ctx, s.name, image, failures[0].reason)
+	default:
+		if i := slices.IndexFunc(states, func(st capturedRollout) bool { return st.state != store.RolloutStateServing }); i >= 0 {
+			werr = rr.RecordRollout(ctx, s.name, image, states[i].state, states[i].imageID)
+		}
+	}
+	if !ready {
+		s.trackInspect(ctx, rr, image, "", agg)
+	}
+	if werr != nil {
+		slog.Warn("reconcile: spread rollout write failed", slog.String("service", s.name), slog.String("error", werr.Error()))
+	}
+}
+
+// trackInspect thresholds InspectFailed on the aggregate like a plain app, so one blip never fails a release.
+func (s *SpreadController) trackInspect(ctx context.Context, rr RolloutRecorder, image, serving string, agg reconcile.Result) {
+	rec, ok := rr.(InspectFailureRecorder)
+	if !ok {
+		return
+	}
+	slot := s.inspectSlot()
+	trackInspectFailure(ctx, rec, &slot.mu, &slot.t, s.deps.InspectFailThreshold, s.name, image, serving, agg)
+}
+
+func (s *SpreadController) inspectSlot() *inspectSlot {
+	if s.deps.Inspect != nil {
+		return s.deps.Inspect.slot(s.name)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.ownInspect == nil {
+		s.ownInspect = &inspectSlot{}
+	}
+	return s.ownInspect
+}
+
 // Reconcile implements reconcile.Controller.
 func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	svc, err := s.deps.Store.GetDesiredService(ctx, s.name)
@@ -107,10 +324,10 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 
 	plan := s.plan(ctx, svc)
 	groups := groupByNode(plan)
-	stale := staleNodes(svc, plan)
+	stale := s.known(staleNodes(svc, plan))
 	if s.deps.Pending != nil {
 		for _, node := range s.deps.Pending() {
-			if !slices.Contains(plan, node) && !slices.Contains(stale, node) {
+			if !slices.Contains(plan, node) && !slices.Contains(stale, node) && s.knownNode(node) {
 				stale = append(stale, node)
 			}
 		}
@@ -121,14 +338,21 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 	}
 	committed := committedPlacement(svc, len(plan))
 	if s.deps.Track != nil {
+		var trackErrs []error
 		for _, g := range groups {
 			if !slices.Contains(committed, g.node) {
-				s.deps.Track(g.node)
+				if terr := s.deps.Track(g.node); terr != nil {
+					trackErrs = append(trackErrs, terr)
+				}
 			}
+		}
+		if len(trackErrs) > 0 {
+			terr := errors.Join(trackErrs...)
+			return notReady("SpreadTrackFailed", terr), fmt.Errorf("application/%s: store spread cleanup node: %w", s.name, terr)
 		}
 	}
 
-	capture := &deployCapture{}
+	capture := &rolloutCapture{}
 	var results []nodeResult
 	var subs []SpreadSub
 	var errs []error
@@ -156,17 +380,45 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		}
 	}
 	agg := aggregateSpread(results)
+	s.recordRollout(ctx, svc, capture, agg)
+	armed := s.cutoverArmed()
+	if capture.count() > 0 && !armed && s.armsCutover(ctx, subs) {
+		armed = true
+		s.setCutover(true)
+	}
 	if !isReady(agg) {
+		// A failed node must not leave the proven ones serving the new release next to the old one.
+		if armed && len(errs) > 0 {
+			errs = append(errs, s.abortCutover(ctx, subs, results)...)
+			s.setCutover(false)
+		}
 		return agg, errors.Join(errs...)
 	}
-	owed := s.setHookOwed(false)
+	if armed || capture.count() > 0 {
+		for _, sub := range subs {
+			if g, ok := sub.(cutoverHolder); ok {
+				g.MarkCutover()
+			}
+		}
+	}
+	s.setCutover(false)
 
 	// New nodes are proven, so ingress may now route to them and the old ones can drain.
 	if want := committedNodes(svc, plan); !slices.Equal(want, svc.ReplicaNodes) && s.deps.Commit != nil {
+		// The placement stops naming the dropped nodes at the commit, so their rows must exist first.
+		if s.deps.Track != nil {
+			for _, node := range s.known(staleNodes(svc, plan)) {
+				if terr := s.deps.Track(node); terr != nil {
+					return notReady("SpreadTrackFailed", terr), fmt.Errorf("application/%s: store spread cleanup node: %w", s.name, terr)
+				}
+			}
+		}
 		if cerr := s.deps.Commit(ctx, s.name, want); cerr != nil {
 			return notReady("SpreadCommitFailed", cerr), fmt.Errorf("application/%s: commit replica nodes: %w", s.name, cerr)
 		}
 	}
+	// Read only after the commit: a failed commit above must keep the hook owed for the next pass.
+	owed := s.setHookOwed(false)
 	for _, sub := range subs {
 		if d, ok := sub.(hookDeferrer); ok && owed {
 			d.OweHook()
@@ -192,6 +444,11 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 			errs = append(errs, fmt.Errorf("record deploy metric: %w", rerr))
 		}
 	}
+	if s.deps.NextRetry != nil {
+		if wait := s.deps.NextRetry(); wait > 0 && (agg.RequeueAfter == 0 || wait < agg.RequeueAfter) {
+			agg.RequeueAfter = wait
+		}
+	}
 	return agg, errors.Join(errs...)
 }
 
@@ -213,13 +470,69 @@ func (s *SpreadController) Teardown(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
+func (s *SpreadController) cutoverArmed() bool {
+	if s.deps.Cutover != nil {
+		return s.deps.Cutover.get(s.name)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.cutover
+}
+
+func (s *SpreadController) setCutover(v bool) {
+	if s.deps.Cutover != nil {
+		s.deps.Cutover.set(s.name, v)
+		return
+	}
+	s.mu.Lock()
+	s.cutover = v
+	s.mu.Unlock()
+}
+
+// armsCutover reports whether a node deployed the new release while the old one still runs there or elsewhere.
+func (s *SpreadController) armsCutover(ctx context.Context, subs []SpreadSub) bool {
+	for _, sub := range subs {
+		if g, ok := sub.(cutoverHolder); ok && g.CutoverPending(ctx) {
+			return true
+		}
+	}
+	return false
+}
+
+// abortCutover removes the new replicas on nodes that were ready, so the old release alone keeps serving.
+func (s *SpreadController) abortCutover(ctx context.Context, subs []SpreadSub, results []nodeResult) []error {
+	var errs []error
+	for i, sub := range subs {
+		g, ok := sub.(cutoverHolder)
+		if !ok || !isReady(results[i].res) {
+			continue
+		}
+		if err := g.AbortCutover(ctx); err != nil {
+			errs = append(errs, fmt.Errorf("application/%s: abort cutover on %s: %w", s.name, nodeLabel(results[i].node), err))
+		}
+	}
+	return errs
+}
+
 // setHookOwed stores v and returns the previous value.
 func (s *SpreadController) setHookOwed(v bool) bool {
+	if s.deps.Hooks != nil {
+		return s.deps.Hooks.set(s.name, v)
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	prev := s.hookOwed
 	s.hookOwed = v
 	return prev
+}
+
+func (s *SpreadController) knownNode(node string) bool {
+	return s.deps.KnownNode == nil || s.deps.KnownNode(node)
+}
+
+// known drops nodes whose row is gone: nothing can be built or cleaned there.
+func (s *SpreadController) known(nodes []string) []string {
+	return slices.DeleteFunc(nodes, func(n string) bool { return !s.knownNode(n) })
 }
 
 func (s *SpreadController) remember(groups []spreadGroup, stale []string) {
@@ -287,10 +600,11 @@ func keptIndexes(committed []string, g spreadGroup) []int {
 	return out
 }
 
-// staleNodes lists nodes that held replicas before and have none in the new plan.
+// staleNodes lists nodes the committed placement used that have none in the new plan. A home node
+// the placement already left is not listed: its cleanup row waits out the retry window.
 func staleNodes(svc *store.DesiredService, plan []string) []string {
 	var out []string
-	for _, node := range append([]string{svc.NodeID}, svc.ReplicaNodes...) {
+	for _, node := range committedPlacement(svc, max(len(plan), len(svc.ReplicaNodes))) {
 		if !slices.Contains(plan, node) && !slices.Contains(out, node) {
 			out = append(out, node)
 		}

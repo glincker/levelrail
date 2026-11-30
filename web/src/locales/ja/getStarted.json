@@ -257,5 +257,14 @@
         "attention": "確認が必要"
       }
     }
+  },
+  "checklist": {
+    "title": "次のステップ",
+    "progress": "{{total}} 件中 {{done}} 件完了",
+    "state": {
+      "done": "完了",
+      "todo": "未完了",
+      "skipped": "スキップ"
+    }
   }
 }

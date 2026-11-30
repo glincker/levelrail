@@ -49,7 +49,7 @@ sudo sh install.sh
 levelrail-cli import https://github.com/your-org/your-app --deploy
 ```
 
-如果出现故障，请运行 `levelrail-cli doctor`，并参阅[安装](../../docs/installing.md#troubleshooting)。下一步：[前 15 分钟](../../docs/first-15-minutes.md)。仅需 CLI：`brew install glincker/tap/levelrail-cli` 或 `npx levelrail-cli --help`。
+如果出现故障，请运行 `levelrail-cli doctor`，并参阅[安装](../../docs/installing.md#troubleshooting)。下一步：[前 15 分钟](../../docs/first-15-minutes.md)。仅需 CLI：`brew install levelrail` 或 `npx levelrail-cli --help`。
 
 想先看看效果？[试用在线演示](https://demo.levelrail.com)，这是一个使用虚构数据的托管只读仪表盘演示（[运行方式](../../docs/run-a-read-only-demo.md)）。
 
@@ -58,7 +58,7 @@ levelrail-cli import https://github.com/your-org/your-app --deploy
 | 入口 | 开始 | 文档 |
 | --- | --- | --- |
 | Web 仪表盘 | 打开安装程序打印出的设置链接 | [前 15 分钟](../../docs/first-15-minutes.md) |
-| CLI | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/default.svg" alt="Apple" title="Apple" width="20" height="20"> `brew install glincker/tap/levelrail-cli`、`npx levelrail-cli --help` 或 `npm install --global levelrail-cli` | [安装](../../docs/installing.md) |
+| CLI | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/apple/default.svg" alt="Apple" title="Apple" width="20" height="20"> `brew install levelrail`、`npx levelrail-cli --help` 或 `npm install --global levelrail-cli` | [安装](../../docs/installing.md) |
 | HTTP API | Bearer 令牌，`/api/v1` | [API 参考](../../docs/api-reference.md) |
 | Terraform 和 OpenTofu | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/terraform/default.svg" alt="Terraform" title="Terraform" width="20" height="20"> <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/opentofu/default.svg" alt="OpenTofu" title="OpenTofu" width="20" height="20"> `source = "glincker/levelrail"` | [Terraform provider](../../docs/terraform-provider.md) |
 | MCP 和编码 agent | <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/model-context-protocol/default.svg" alt="MCP" title="MCP" width="20" height="20"> 259 个工具 | [MCP](../../docs/mcp.md) |

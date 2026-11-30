@@ -113,7 +113,8 @@ func (h *mfaHarness) enrollTOTP() {
 		h.t.Fatalf("setup: %d %s", rec.Code, rec.Body.String())
 	}
 	h.secret = setup.Secret
-	rec = h.do(http.MethodPost, "/api/v1/auth/2fa/confirm", `{"code":"`+h.code(0)+`"}`)
+	// Confirm with the previous step: the confirming step is burned, tests use the current one.
+	rec = h.do(http.MethodPost, "/api/v1/auth/2fa/confirm", `{"code":"`+h.code(-30*time.Second)+`"}`)
 	if rec.Code != http.StatusOK {
 		h.t.Fatalf("confirm: %d %s", rec.Code, rec.Body.String())
 	}

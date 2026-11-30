@@ -308,6 +308,7 @@ type Router struct {
 	imageVerifyIssue        string
 	imageVerifyRequested    string
 	imageVerifier           *imagelife.Verifier
+	imageTrust              imageTrustState
 	dockerPruner            DockerPruner          // nil is valid: POST /system/prune returns 501, same shape as builder/secrets above
 	orphanedVolumes         OrphanedVolumeManager // nil is valid: GET/POST /system/volumes/orphaned* return 501, same shape as dockerPruner above
 	janitor                 *janitor.Engine       // nil is valid: /system/janitor* return 501, and the disk fix falls back to a plain prune
@@ -384,6 +385,8 @@ type Router struct {
 	detectPublicIPs         func(context.Context) []string // nil uses ingress.DetectPublicIPs; tests stub it
 	standaloneSafety        StandaloneSafety               // see WithStandaloneSafety
 	publishedPortsMu        sync.Mutex                     // serializes published port admission through the save
+	pdState                 previewDomainState             // preview domain locks and cached provider answers
+	dcState                 domainConnectState             // Domain Connect discovery, flow rate limits and last results (ADR 091)
 	standaloneResolver      standalone.Resolver            // nil uses net.DefaultResolver; tests stub it
 	interfaceAddrs          func() ([]net.Addr, error)     // nil uses net.InterfaceAddrs; tests stub it
 	dashboardListenAddr     string                         // APP_HTTP_ADDR, so the reverse proxy guide can build an upstream
@@ -800,6 +803,7 @@ type Router struct {
 	secretConns                  SecretConnectionService                                    // nil until boot wires it: reads return an empty list, writes 501
 	k8sDeploymentRows            K8sDeploymentRows                                          // nil when the store lacks deployment tables: routes return 501
 	k8sClusterRows               K8sClusterRows                                             // nil when the store lacks cluster tables: routes return 501
+	k8sRelay                     K8sRelayOpener                                             // nil until boot wires the agent server: agent clusters report offline
 	cloudConnRows                cloudconn.Rows                                             // nil when the store lacks cloud connections: routes return 501
 	cloudProviders               cloudconn.Registry                                         // nil means the built-in not-implemented providers
 	vault                        VaultSettingsStore                                         // always set, same shape as cloudflareTunnel above

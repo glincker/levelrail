@@ -68,6 +68,9 @@ export function ClusterRow({ cluster }: Readonly<{ cluster: Cluster }>) {
           </span>
         </button>
         <Badge variant="muted">{t(`auth.${cluster.auth_mode}`)}</Badge>
+        <Badge variant={cluster.kind === 'local' ? 'warning' : 'muted'}>
+          {t(`kind.${cluster.kind}`)}
+        </Badge>
         <Badge
           variant={
             checkClass === 'ok' ? 'success' : known ? 'destructive' : 'muted'
@@ -127,7 +130,7 @@ export function ClusterRow({ cluster }: Readonly<{ cluster: Cluster }>) {
           </p>
         ) : null}
       </div>
-      {open ? <ClusterDetail name={cluster.name} /> : null}
+      {open ? <ClusterDetail name={cluster.name} kind={cluster.kind} /> : null}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

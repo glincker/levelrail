@@ -3,6 +3,7 @@ package agent
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -37,6 +38,9 @@ func TestIdentityFile_CheckWritable(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.wantErr != "" && runtime.GOOS == "windows" {
+				t.Skip("Windows has no directory mode bits; the DACL path is covered by TestIdentityFileWindowsDACL")
+			}
 			dir := tt.setup(t)
 			err := NewIdentityFile(filepath.Join(dir, "identity.json")).CheckWritable()
 			if tt.wantErr == "" {

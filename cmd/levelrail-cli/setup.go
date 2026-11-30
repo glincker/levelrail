@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -31,6 +33,12 @@ var setupReasonText = map[string]string{
 // runSetup implements "setup status|next|skip|undo|reset": the same Get
 // started checklist the dashboard shows, from GET /api/v1/setup/guide.
 func runSetup(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) == 0 && firstRunInteractive() {
+		return runSetupFlow(prog, nil, stdout, stderr, lookupEnv, os.Stdin, true, isTerminal(os.Stdout))
+	}
+	if len(args) > 0 && strings.HasPrefix(args[0], "-") && args[0] != "-h" && args[0] != "--help" {
+		return runSetupFlow(prog, args, stdout, stderr, lookupEnv, os.Stdin, firstRunInteractive(), isTerminal(os.Stdout))
+	}
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
 		_, _ = fmt.Fprint(stderr, setupUsage(prog))
 		if len(args) == 0 {
@@ -142,6 +150,8 @@ func setupNote(s apiclient.SetupGuideStep) string {
 
 func setupUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s setup [--api-url URL] [--profile NAME] [--device]  guided first run: sign in, pin the server, next steps
+  %[1]s setup [--api-url URL] [--profile NAME] [--device]  guided first run: sign in, pin the server, next steps
   %[1]s setup status [flags]       the Get started checklist and how ready this server is for production
   %[1]s setup next [flags]         the one step to do next
   %[1]s setup skip <step> [flags]  mark a step as skipped (undo with "setup undo")
