@@ -178,8 +178,13 @@ func runPrompt(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	status, stale := promptView(c, found, ttl, time.Now())
 	name := cleanPromptName(profile)
 	// Kept from the earlier plain prompt: the team of the active context follows the profile.
-	if sc, _ := apiclient.ReadContext(prog, profile); sc.Team != "" {
+	sc, _ := apiclient.ReadContext(prog, profile)
+	if sc.Team != "" {
 		name += "/" + cleanPromptName(sc.Team)
+	}
+	// A protected context gets a trailing ! so production is visible at a glance.
+	if sc.Protected {
+		name += "!"
 	}
 	if *jsonOut || *format == "json" {
 		out := promptJSON{Profile: name, Status: status, Stale: stale}
