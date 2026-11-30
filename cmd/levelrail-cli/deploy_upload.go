@@ -35,6 +35,7 @@ type deployUploadResult struct {
 	Deduped  bool   `json:"deduped,omitempty"`
 	DeployID string `json:"deploy_id,omitempty"`
 	Status   string `json:"status,omitempty"`
+	watch    *deployWatchOpts
 	URL      string `json:"url,omitempty"`
 	// Certificate is issued, pending or failed for the primary domain; empty for a fallback URL or when unknown.
 	Certificate string `json:"certificate,omitempty"`
@@ -90,7 +91,8 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, "deploy", "print the result as JSON to stdout and nothing else", stderr)
 	var appName, name, fromHash, timeoutStr string
 	var port int
-	var dryRun, yes, static, waitURL bool
+	var dryRun, yes, static, waitURL, watch bool
+	var watchTimeout string
 	env, buildEnv := stringMapFlag{}, stringMapFlag{}
 	var include []string
 	fs.StringVar(&appName, "app", "", "app to deploy to (default: the directory name, created on the first deploy)")
@@ -106,6 +108,8 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&timeoutStr, "timeout", defaultDeployUploadWait, "stop following the deploy after this long (the deploy itself keeps running)")
 	fs.BoolVar(&static, "static", false, "publish a folder or .zip as a static site: no build, no source control (implied by a .zip argument)")
 	fs.BoolVar(&waitURL, "wait-url", false, "after a healthy deploy, wait for the domain certificate to be issued (limit: "+envDeployCertWait+")")
+	fs.BoolVar(&watch, "watch", false, "follow the deploy live with folded phase logs and a final verdict; with a deploy id, re-attach to it")
+	fs.StringVar(&watchTimeout, "watch-timeout", "", "stop watching after this long, exit code 6 (default: "+envWatchTimeout+", then "+defaultWatchTimeout+")")
 	fs.BoolVar(&dryRun, "dry-run", false, "list the files that would be uploaded and change nothing")
 	fs.BoolVar(&yes, "yes", false, "do not ask for confirmation on a terminal")
 	fs.BoolVar(&yes, "y", false, "shorthand for --yes")
@@ -114,6 +118,12 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
+	}
+	if watch && len(fs.Args()) == 1 && !strings.ContainsAny(fs.Args()[0], `/\.`) {
+		if _, serr := os.Stat(fs.Args()[0]); serr != nil {
+			client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+			return runWatchedDeploy(context.Background(), client, prog, fs.Args()[0], watchTimeout, stdout, stderr, jsonOut, lookupEnv)
+		}
 	}
 	dir := "."
 	switch rest := fs.Args(); len(rest) {
@@ -180,6 +190,9 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	}
 	ctx := context.Background()
 	res := deployUploadResult{App: inf.Flags.name, DryRun: dryRun}
+	if watch {
+		res.watch = &deployWatchOpts{timeoutFlag: watchTimeout}
+	}
 
 	if fromHash == "" {
 		plan, err := sourceupload.Scan(ctx, dir, sourceupload.Options{Include: include, MaxBytes: maxBytes})
@@ -408,6 +421,9 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 		return reportError(stdout, stderr, jsonOut, createdAppNote(prog, res, fmt.Errorf("app %q is ready but the build may not have started, re-run \"%s deploy --upload-hash %s --app %s\" to retry: %w", name, prog, hash, name, err)))
 	}
 	res.DeployID = trig.ID
+	if res.watch != nil {
+		return runWatchedDeploy(ctx, client, prog, trig.ID, res.watch.timeoutFlag, stdout, stderr, jsonOut, lookupEnv)
+	}
 	buildStart := time.Now()
 	var logDone chan struct{}
 	stopLog := func() {}
@@ -534,6 +550,9 @@ Flags:
   --timeout duration    stop following the deploy after this long (default %[2]s)
   --static              publish as a static site, no build (implied for a .zip)
   --wait-url            after a healthy deploy, wait for the domain certificate (limit %[4]s, default %[5]s)
+  --watch               follow the deploy live: phases, folded logs, final verdict (Ctrl-C detaches, the deploy keeps running)
+                        "%[1]s deploy --watch DEPLOY-ID" re-attaches. Exit 0 healthy, 7 failed, 6 watch timeout, 130 detached
+  --watch-timeout dur   stop watching after this long (env APP_DEPLOY_WATCH_TIMEOUT, default 30m)
   --dry-run             list the files that would be uploaded, send nothing
   --yes, -y             do not ask for confirmation on a terminal
   --token, --api-url, --profile, --json, --output, --query as for every command
