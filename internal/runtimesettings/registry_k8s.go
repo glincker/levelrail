@@ -34,6 +34,8 @@ const (
 	KeyK8sEKSAnyHost          = "k8s.eks_any_server_host"
 	KeyK8sGKEEnabled          = "k8s.gke_enabled"
 	KeyK8sGKEAnyHost          = "k8s.gke_any_server_host"
+	KeyK8sAKSEnabled          = "k8s.aks_enabled"
+	KeyK8sAKSAnyHost          = "k8s.aks_any_server_host"
 	KeyK8sEnvAsSecret         = "k8s.env_as_secret" //nolint:gosec // a setting name, not a credential
 	KeyK8sAppTargetEnabled    = "k8s.app_target_enabled"
 	KeyK8sK3sVersion          = "k8s.k3s_version"
@@ -124,6 +126,10 @@ func init() {
 		"Lets root connect a Google GKE cluster with a service account key, minting short lived access tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
 	boolDef(KeyK8sGKEAnyHost, "APP_K8S_GKE_ANY_SERVER_HOST", "GKE any server host",
 		"Lets a Google GKE cluster use an API server that is neither a gke.goog name nor an IP address, so access tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
+	boolDef(KeyK8sAKSEnabled, "APP_K8S_AKS_ENABLED", "Azure AKS clusters",
+		"Lets root connect an Azure AKS cluster with a Microsoft Entra ID service principal, minting short lived tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
+	boolDef(KeyK8sAKSAnyHost, "APP_K8S_AKS_ANY_SERVER_HOST", "AKS any server host",
+		"Lets an Azure AKS cluster use an API server host that does not end in azmk8s.io, so access tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
 	boolDef(KeyK8sEnvAsSecret, "APP_K8S_ENV_AS_SECRET", "Kubernetes env as Secret",
 		"Writes deploy environment variables into a Secret Levelrail owns and reads them with envFrom, instead of plain values in the Deployment. Off by default.", RiskNormal)
 	boolDef(KeyK8sAppTargetEnabled, "APP_K8S_APP_TARGET_ENABLED", "Kubernetes app targets",

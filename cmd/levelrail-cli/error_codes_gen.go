@@ -59,6 +59,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "invalid_request", Source: "plan and apply", Why: "The request body or parameters are malformed.", Fix: ""},
 	{Code: "invalid_service_name", Source: "api", Why: "", Fix: ""},
 	{Code: "item_failed", Source: "plan and apply", Why: "The item failed and no more specific code applies.", Fix: ""},
+	{Code: "k8s_aks_disabled", Source: "api", Why: "", Fix: ""},
 	{Code: "k8s_app_target_cluster_not_connected", Source: "api", Why: "", Fix: ""},
 	{Code: "k8s_app_target_cluster_unknown", Source: "api", Why: "", Fix: ""},
 	{Code: "k8s_app_target_disabled", Source: "api", Why: "", Fix: ""},

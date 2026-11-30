@@ -56,6 +56,7 @@ func clustersUsage(prog string) string {
   %[1]s clusters connect <name> (--kubeconfig FILE | --server URL --token-file FILE [--ca-file FILE]) [--context C] [--local] [--allow-cluster-admin] [flags]
   %[1]s clusters connect <name> --eks --region R --eks-cluster C --server URL --ca-file FILE --aws-key-id ID --aws-secret-file FILE [--aws-session-file FILE] [flags]
   %[1]s clusters connect <name> --gke --server URL --ca-file FILE --gcp-key-file FILE [flags]
+  %[1]s clusters connect <name> --aks --server URL --ca-file FILE --azure-tenant ID --azure-client-id ID --azure-secret-file FILE [flags]
   %[1]s clusters list [flags]                 connected Kubernetes clusters
   %[1]s clusters show <name> [flags]          one cluster
   %[1]s clusters test <name> [flags]          read-only connection test
@@ -190,6 +191,8 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	var region, eksCluster, awsKeyID, awsSecretFile, awsSessionFile string
 	var gke bool
 	var gcpKeyFile string
+	var aks bool
+	var azureTenant, azureClientID, azureSecretFile string
 	fs.StringVar(&kubeconfig, "kubeconfig", "", "kubeconfig file to read, or - for stdin; sent once, never stored locally")
 	fs.StringVar(&ctxName, "context", "", "kubeconfig context to use (default: the current one)")
 	fs.StringVar(&server, "server", "", "API server URL, for a service-account token instead of a kubeconfig")
@@ -205,6 +208,10 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.StringVar(&awsSessionFile, "aws-session-file", "", "file holding an AWS session token, or - for stdin (optional)")
 	fs.BoolVar(&gke, "gke", false, "connect a Google GKE cluster; needs --server, --ca-file and --gcp-key-file")
 	fs.StringVar(&gcpKeyFile, "gcp-key-file", "", "file holding the Google service account key JSON, or - for stdin")
+	fs.BoolVar(&aks, "aks", false, "connect an Azure AKS cluster; needs --server, --ca-file, --azure-tenant, --azure-client-id and --azure-secret-file")
+	fs.StringVar(&azureTenant, "azure-tenant", "", "Microsoft Entra tenant id (a GUID or a verified domain)")
+	fs.StringVar(&azureClientID, "azure-client-id", "", "service principal application (client) id (not secret)")
+	fs.StringVar(&azureSecretFile, "azure-secret-file", "", "file holding the service principal client secret, or - for stdin")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -214,6 +221,12 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	if name == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("a cluster name is required"))
+	}
+	if aks {
+		return runClustersConnectAKS(prog, name, aksFlags{
+			server: server, caFile: caFile, tenant: azureTenant, clientID: azureClientID, secretFile: azureSecretFile,
+			kubeconfig: kubeconfig, tokenFile: tokenFile, ctxName: ctxName, allowAdmin: allowAdmin, local: local, eks: eks, gke: gke,
+		}, apiFlagVals{tokenFlag, apiURLFlag, profileFlag, jsonOut, of}, stdout, stderr, lookupEnv)
 	}
 	if gke {
 		return runClustersConnectGKE(prog, name, gkeFlags{

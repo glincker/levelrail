@@ -32,11 +32,20 @@ type ConnectK8sClusterRequest struct {
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
 	// Kind is remote (default) or local.
 	Kind string `json:"kind,omitempty"`
-	// Auth is empty, aws_eks (EKS object below) or gcp_gke (GKE object below).
+	// Auth is empty, aws_eks (EKS object below), gcp_gke (GKE object below) or azure_aks (AKS object below).
 	Auth string               `json:"auth,omitempty"`
 	EKS  *ConnectK8sEKSParams `json:"eks,omitempty"`
 	// GKE is the service account key for auth gcp_gke; it is never returned.
 	GKE *ConnectK8sGKEParams `json:"gke,omitempty"`
+	// AKS is the Entra ID service principal for auth azure_aks; the secret is never returned.
+	AKS *ConnectK8sAKSParams `json:"aks,omitempty"`
+}
+
+// ConnectK8sAKSParams carries the service principal the server seals.
+type ConnectK8sAKSParams struct {
+	TenantID     string `json:"tenant_id"`
+	ClientID     string `json:"client_id"`
+	ClientSecret string `json:"client_secret"`
 }
 
 // ConnectK8sGKEParams carries the service account key file text the server seals.

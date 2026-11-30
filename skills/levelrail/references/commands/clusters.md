@@ -11,6 +11,7 @@ Usage:
   levelrail-cli clusters connect <name> (--kubeconfig FILE | --server URL --token-file FILE [--ca-file FILE]) [--context C] [--local] [--allow-cluster-admin] [flags]
   levelrail-cli clusters connect <name> --eks --region R --eks-cluster C --server URL --ca-file FILE --aws-key-id ID --aws-secret-file FILE [--aws-session-file FILE] [flags]
   levelrail-cli clusters connect <name> --gke --server URL --ca-file FILE --gcp-key-file FILE [flags]
+  levelrail-cli clusters connect <name> --aks --server URL --ca-file FILE --azure-tenant ID --azure-client-id ID --azure-secret-file FILE [flags]
   levelrail-cli clusters list [flags]                 connected Kubernetes clusters
   levelrail-cli clusters show <name> [flags]          one cluster
   levelrail-cli clusters test <name> [flags]          read-only connection test
@@ -51,6 +52,7 @@ Usage:
   levelrail-cli clusters connect <name> (--kubeconfig FILE | --server URL --token-file FILE [--ca-file FILE]) [--context C] [--local] [--allow-cluster-admin] [flags]
   levelrail-cli clusters connect <name> --eks --region R --eks-cluster C --server URL --ca-file FILE --aws-key-id ID --aws-secret-file FILE [--aws-session-file FILE] [flags]
   levelrail-cli clusters connect <name> --gke --server URL --ca-file FILE --gcp-key-file FILE [flags]
+  levelrail-cli clusters connect <name> --aks --server URL --ca-file FILE --azure-tenant ID --azure-client-id ID --azure-secret-file FILE [flags]
   levelrail-cli clusters list [flags]                 connected Kubernetes clusters
   levelrail-cli clusters show <name> [flags]          one cluster
   levelrail-cli clusters test <name> [flags]          read-only connection test

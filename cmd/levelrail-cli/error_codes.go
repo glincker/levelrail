@@ -45,6 +45,7 @@ var apiCodeText = map[string]struct{ why, fix string }{
 	"k8s_app_target_immutable":             {"An app cannot move to another cluster or namespace after it is created.", "Create a new app that targets the other cluster."},
 	"k8s_app_target_root_only":             {"Only a root user can point an app at a cluster.", "Ask a root user, or use a root token."},
 	"k8s_app_target_unsupported":           {"This app setting is not supported for apps that deploy to a cluster.", "Remove the unsupported field, such as a secret or vault variable, and retry."},
+	"k8s_aks_disabled":                     {"Connecting an Azure AKS cluster is turned off.", "A root user can turn on the setting k8s.aks_enabled."},
 	"k8s_gke_disabled":                     {"Connecting a Google GKE cluster is turned off.", "A root user can turn on the setting k8s.gke_enabled."},
 	"k8s_eks_disabled":                     {"Connecting an Amazon EKS cluster is turned off.", "A root user can turn on the setting k8s.eks_enabled."},
 	"k8s_local_clusters_disabled":          {"Connecting a local or private address cluster is turned off.", "A root user can turn on the setting k8s.local_clusters_enabled."},

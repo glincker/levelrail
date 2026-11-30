@@ -930,6 +930,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ADDONS_TRUSTED_ROOTS` | [`addons.trusted_roots`](/runtime-settings#experimental) | empty |
 | `APP_ADDONS_UPDATE_INTERVAL_HOURS` | [`addons.update_interval_hours`](/runtime-settings#experimental) | `24` |
 | `APP_CLOUD_CONNECTIONS_ENABLED` | [`cloud.connections_enabled`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_AKS_ANY_SERVER_HOST` | [`k8s.aks_any_server_host`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_AKS_ENABLED` | [`k8s.aks_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_CLUSTER_ADMIN` | [`k8s.allow_cluster_admin`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_PRIVATE_API` | [`k8s.allow_private_api`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOW_UNVERIFIED_HOSTS` | [`k8s.allow_unverified_hosts`](/runtime-settings#experimental) | `false` |

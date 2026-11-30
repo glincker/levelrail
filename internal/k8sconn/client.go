@@ -75,6 +75,7 @@ type Client struct {
 	token   string
 	eks     *EKSCredentials
 	gke     *GKECredentials
+	aks     *AKSCredentials
 	maxBody int64
 }
 
@@ -158,13 +159,20 @@ func NewClient(ctx context.Context, cfg Config) (*Client, error) {
 		token:   cfg.Creds.Token,
 		eks:     cfg.Creds.EKS,
 		gke:     cfg.Creds.GKE,
+		aks:     cfg.Creds.AKS,
 		maxBody: limit,
 	}, nil
 }
 
-// bearer picks the static token, or mints a cached EKS or GKE token.
+// bearer picks the static token, or mints a cached EKS, GKE or AKS token.
 func (c *Client) bearer(ctx context.Context) (string, error) {
 	switch {
+	case c.aks != nil:
+		tok, err := AKSTokenCached(ctx, *c.aks, time.Now(), c.http.Timeout, c.maxBody)
+		if err != nil {
+			return "", errors.New("k8sconn: aks token could not be minted")
+		}
+		return tok, nil
 	case c.gke != nil:
 		tok, err := GKETokenCached(ctx, *c.gke, time.Now(), c.http.Timeout, c.maxBody)
 		if err != nil {
