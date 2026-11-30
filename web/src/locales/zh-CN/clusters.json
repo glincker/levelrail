@@ -109,7 +109,21 @@
     "pullSecretNone": "无(公开镜像)",
     "pullSecretMismatch": "镜像位于 {{image}},但 {{name}} 适用于 {{secret}}。",
     "pullSecretNoneStored": "没有已保存的拉取密钥。请在下方的拉取密钥中添加。",
-    "namespaceCreateHint": "该服务账号无法创建命名空间。请部署到其角色所对应的命名空间 (levelrail clusters rbac --namespace NS)，除非它是默认命名空间或带有 levelrail 标签，否则还需将其加入 k8s.allowed_namespaces。"
+    "namespaceCreateHint": "该服务账号无法创建命名空间。请部署到其角色所对应的命名空间 (levelrail clusters rbac --namespace NS)，除非它是默认命名空间或带有 levelrail 标签，否则还需将其加入 k8s.allowed_namespaces。",
+    "advanced": "高级",
+    "readinessPath": "就绪检查路径",
+    "readinessPathPlaceholder": "/healthz",
+    "readinessPathHint": "转发流量前探测的 HTTP 路径。以斜杠开头。",
+    "readinessPathInvalid": "必须以斜杠开头。",
+    "cpuRequest": "CPU 请求",
+    "cpuLimit": "CPU 上限",
+    "memoryRequest": "内存请求",
+    "memoryLimit": "内存上限",
+    "cpuHint": "例如 250m 或 1。",
+    "memoryHint": "例如 256Mi 或 1Gi。",
+    "cpuInvalid": "请使用数字或毫核,例如 250m。",
+    "memoryInvalid": "请使用类似 256Mi 或 1Gi 的数量。",
+    "createdObjects": "已创建的对象"
   },
   "deployments": {
     "title": "部署列表",

@@ -17,6 +17,7 @@ import type {
   ClusterTestResult,
   ConnectClusterInput,
   DeployK8sInput,
+  DeployK8sResult,
   K8sDeployment,
   K8sDeploymentStatus,
 } from '../types/clusters'
@@ -220,7 +221,7 @@ export function useDeployApp(name: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (input: DeployK8sInput) =>
-      request<{ app: string }>(
+      request<DeployK8sResult>(
         `${base(name)}/deployments`,
         {
           method: 'POST',

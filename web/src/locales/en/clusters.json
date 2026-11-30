@@ -109,7 +109,21 @@
     "pullSecretNone": "None (public image)",
     "pullSecretMismatch": "The image is on {{image}} but {{name}} is for {{secret}}.",
     "pullSecretNoneStored": "No pull secrets stored. Add one in Pull secrets below.",
-    "namespaceCreateHint": "The service account cannot create namespaces. Deploy into the namespace its role was made for (levelrail clusters rbac --namespace NS), and add it to k8s.allowed_namespaces unless it is the default namespace or carries the levelrail label."
+    "namespaceCreateHint": "The service account cannot create namespaces. Deploy into the namespace its role was made for (levelrail clusters rbac --namespace NS), and add it to k8s.allowed_namespaces unless it is the default namespace or carries the levelrail label.",
+    "advanced": "Advanced",
+    "readinessPath": "Readiness path",
+    "readinessPathPlaceholder": "/healthz",
+    "readinessPathHint": "HTTP path probed before traffic is sent. Starts with a slash.",
+    "readinessPathInvalid": "Must start with a slash.",
+    "cpuRequest": "CPU request",
+    "cpuLimit": "CPU limit",
+    "memoryRequest": "Memory request",
+    "memoryLimit": "Memory limit",
+    "cpuHint": "For example 250m or 1.",
+    "memoryHint": "For example 256Mi or 1Gi.",
+    "cpuInvalid": "Use a number or millicores, such as 250m.",
+    "memoryInvalid": "Use a quantity such as 256Mi or 1Gi.",
+    "createdObjects": "Created objects"
   },
   "deployments": {
     "title": "Deployments",

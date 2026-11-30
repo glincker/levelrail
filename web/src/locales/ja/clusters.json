@@ -109,7 +109,21 @@
     "pullSecretNone": "なし (公開イメージ)",
     "pullSecretMismatch": "イメージは {{image}} にありますが、{{name}} は {{secret}} 用です。",
     "pullSecretNoneStored": "保存済みのプルシークレットがありません。下のプルシークレットで追加してください。",
-    "namespaceCreateHint": "サービスアカウントは namespace を作成できません。ロールの作成時に指定した namespace にデプロイしてください (levelrail clusters rbac --namespace NS)。デフォルトの namespace か levelrail ラベル付きでない限り、k8s.allowed_namespaces への追加も必要です。"
+    "namespaceCreateHint": "サービスアカウントは namespace を作成できません。ロールの作成時に指定した namespace にデプロイしてください (levelrail clusters rbac --namespace NS)。デフォルトの namespace か levelrail ラベル付きでない限り、k8s.allowed_namespaces への追加も必要です。",
+    "advanced": "詳細設定",
+    "readinessPath": "レディネスパス",
+    "readinessPathPlaceholder": "/healthz",
+    "readinessPathHint": "トラフィックを送る前に確認する HTTP パス。スラッシュで始めます。",
+    "readinessPathInvalid": "スラッシュで始めてください。",
+    "cpuRequest": "CPU リクエスト",
+    "cpuLimit": "CPU 上限",
+    "memoryRequest": "メモリリクエスト",
+    "memoryLimit": "メモリ上限",
+    "cpuHint": "例: 250m または 1。",
+    "memoryHint": "例: 256Mi または 1Gi。",
+    "cpuInvalid": "250m のような数値またはミリコアを指定してください。",
+    "memoryInvalid": "256Mi や 1Gi のような量を指定してください。",
+    "createdObjects": "作成されたオブジェクト"
   },
   "deployments": {
     "title": "デプロイ一覧",

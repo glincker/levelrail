@@ -67,6 +67,16 @@ export interface DeployK8sInput {
   env?: Record<string, string>
   allow_root?: boolean
   pull_secret?: string
+  readiness_path?: string
+  cpu_request?: string
+  cpu_limit?: string
+  memory_request?: string
+  memory_limit?: string
+}
+
+export interface DeployK8sResult {
+  app: string
+  objects?: string[]
 }
 
 export interface PullSecret {

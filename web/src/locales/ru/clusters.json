@@ -109,7 +109,21 @@
     "pullSecretNone": "Нет (публичный образ)",
     "pullSecretMismatch": "Образ находится на {{image}}, но {{name}} предназначен для {{secret}}.",
     "pullSecretNoneStored": "Сохранённых секретов для загрузки нет. Добавьте один ниже, в разделе «Секреты для загрузки».",
-    "namespaceCreateHint": "Сервисный аккаунт не может создавать пространства имён. Разворачивайте в то пространство имён, для которого создана его роль (levelrail clusters rbac --namespace NS), и добавьте его в k8s.allowed_namespaces, если это не пространство имён по умолчанию и у него нет метки levelrail."
+    "namespaceCreateHint": "Сервисный аккаунт не может создавать пространства имён. Разворачивайте в то пространство имён, для которого создана его роль (levelrail clusters rbac --namespace NS), и добавьте его в k8s.allowed_namespaces, если это не пространство имён по умолчанию и у него нет метки levelrail.",
+    "advanced": "Дополнительно",
+    "readinessPath": "Путь проверки готовности",
+    "readinessPathPlaceholder": "/healthz",
+    "readinessPathHint": "HTTP-путь, который проверяется перед отправкой трафика. Начинается со слэша.",
+    "readinessPathInvalid": "Должен начинаться со слэша.",
+    "cpuRequest": "Запрос CPU",
+    "cpuLimit": "Лимит CPU",
+    "memoryRequest": "Запрос памяти",
+    "memoryLimit": "Лимит памяти",
+    "cpuHint": "Например, 250m или 1.",
+    "memoryHint": "Например, 256Mi или 1Gi.",
+    "cpuInvalid": "Укажите число или милликоры, например 250m.",
+    "memoryInvalid": "Укажите объём, например 256Mi или 1Gi.",
+    "createdObjects": "Созданные объекты"
   },
   "deployments": {
     "title": "Деплойменты",

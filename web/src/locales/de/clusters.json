@@ -109,7 +109,21 @@
     "pullSecretNone": "Keines (öffentliches Image)",
     "pullSecretMismatch": "Das Image liegt auf {{image}}, aber {{name}} gilt für {{secret}}.",
     "pullSecretNoneStored": "Keine Pull-Secrets gespeichert. Unten unter Pull-Secrets eines hinzufügen.",
-    "namespaceCreateHint": "Das Dienstkonto darf keine Namespaces anlegen. Stelle in den Namespace bereit, für den die Rolle erstellt wurde (levelrail clusters rbac --namespace NS), und füge ihn zu k8s.allowed_namespaces hinzu, außer er ist der Standard-Namespace oder trägt das levelrail-Label."
+    "namespaceCreateHint": "Das Dienstkonto darf keine Namespaces anlegen. Stelle in den Namespace bereit, für den die Rolle erstellt wurde (levelrail clusters rbac --namespace NS), und füge ihn zu k8s.allowed_namespaces hinzu, außer er ist der Standard-Namespace oder trägt das levelrail-Label.",
+    "advanced": "Erweitert",
+    "readinessPath": "Readiness-Pfad",
+    "readinessPathPlaceholder": "/healthz",
+    "readinessPathHint": "HTTP-Pfad, der vor dem Weiterleiten von Traffic geprüft wird. Beginnt mit einem Schrägstrich.",
+    "readinessPathInvalid": "Muss mit einem Schrägstrich beginnen.",
+    "cpuRequest": "CPU-Anforderung",
+    "cpuLimit": "CPU-Limit",
+    "memoryRequest": "Speicheranforderung",
+    "memoryLimit": "Speicherlimit",
+    "cpuHint": "Zum Beispiel 250m oder 1.",
+    "memoryHint": "Zum Beispiel 256Mi oder 1Gi.",
+    "cpuInvalid": "Zahl oder Millicores verwenden, etwa 250m.",
+    "memoryInvalid": "Menge wie 256Mi oder 1Gi verwenden.",
+    "createdObjects": "Erstellte Objekte"
   },
   "deployments": {
     "title": "Deployments",
