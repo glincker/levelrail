@@ -241,11 +241,8 @@ func Install(ctx context.Context, o Options, target string) (string, error) {
 	}
 	prev := PrevPath(o.ExePath)
 	_ = os.Remove(prev)
-	// A hard link keeps the running path valid at every instant; copy-free .prev.
-	if err := os.Link(o.ExePath, prev); err != nil {
-		if err := os.Rename(o.ExePath, prev); err != nil {
-			return detail, fmt.Errorf("keep the current binary as %s: %w", prev, err)
-		}
+	if err := keepAside(o.ExePath, prev); err != nil {
+		return detail, fmt.Errorf("keep the current binary as %s: %w", prev, err)
 	}
 	if err := replace(stage, o.ExePath, prev); err != nil {
 		return detail, fmt.Errorf("replace %s: %w", o.ExePath, err)
@@ -258,6 +255,18 @@ func Install(ctx context.Context, o Options, target string) (string, error) {
 		}
 	}
 	return detail, nil
+}
+
+// keepAside saves the binary at exe as aside. A hard link keeps the running
+// path valid at every instant; Windows renames instead, since older builds
+// cannot replace a running exe but can always rename it (ADR 093).
+func keepAside(exe, aside string) error {
+	if runtime.GOOS != "windows" {
+		if err := os.Link(exe, aside); err == nil {
+			return nil
+		}
+	}
+	return os.Rename(exe, aside)
 }
 
 // replace moves src over dst; when dst is missing (moved aside to prev on a
@@ -284,10 +293,8 @@ func Rollback(ctx context.Context, exe, dataDir string, svc Service) (Result, er
 	}
 	failed := exe + ".failed"
 	_ = os.Remove(failed)
-	if err := os.Link(exe, failed); err != nil {
-		if err := os.Rename(exe, failed); err != nil {
-			return Result{}, fmt.Errorf("move the failing binary aside: %w", err)
-		}
+	if err := keepAside(exe, failed); err != nil {
+		return Result{}, fmt.Errorf("move the failing binary aside: %w", err)
 	}
 	if err := os.Rename(prev, exe); err != nil {
 		_ = os.Rename(failed, exe)
