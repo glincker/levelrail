@@ -816,7 +816,7 @@ func newHolder(c stackCaller) string {
 }
 
 func (rt *Router) handleStackApply(w http.ResponseWriter, r *http.Request) {
-	if !rt.refuseApplyDisabled(w, r) {
+	if !rt.refuseApplyDisabled(w, r) || rt.refuseIfEmergencyLocked(w, r) {
 		return
 	}
 	ss, ok := rt.stackStoreOr501(w)

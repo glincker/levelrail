@@ -110,20 +110,38 @@ func (rt *Router) saveTokenNetworks(w http.ResponseWriter, r *http.Request, toke
 	return false
 }
 
-// tokenNetworkMiddleware refuses a bearer token used from outside its allowed networks, on every route.
+// requestTokenSecret is the bearer token, or the Basic password a Loki or git client sends it in.
+func requestTokenSecret(r *http.Request) (string, bool) {
+	if raw, ok := bearerToken(r); ok {
+		return raw, true
+	}
+	if strings.HasPrefix(strings.ToLower(r.Header.Get("Authorization")), "basic ") {
+		if _, pass, ok := r.BasicAuth(); ok && pass != "" {
+			return pass, true
+		}
+	}
+	return "", false
+}
+
+// tokenNetworkMiddleware refuses a token used from outside its allowed networks, on every route.
 // The address comes from policyClientAddr, so X-Forwarded-For counts only from a trusted proxy.
+// An unknown token is the handler's 401 to give; any other lookup failure fails closed.
 func (rt *Router) tokenNetworkMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s := rt.tokenNetworkDB()
-		raw, ok := bearerToken(r)
+		raw, ok := requestTokenSecret(r)
 		if s == nil || !ok {
 			next.ServeHTTP(w, r)
 			return
 		}
 		rec, err := rt.lookupBearerToken(r.Context(), raw)
-		if err != nil {
-			// An unknown or revoked token is the handler's 401 to give.
+		if errors.Is(err, store.ErrAPITokenNotFound) {
 			next.ServeHTTP(w, r)
+			return
+		}
+		if err != nil {
+			rt.logger.Error("api: token lookup failed for network check, refusing", slog.String("error", err.Error()))
+			writeCodedError(w, http.StatusServiceUnavailable, errCodeTokenNetworksUnavailable, "the token's allowed networks could not be checked")
 			return
 		}
 		list, err := s.GetAPITokenNetworks(r.Context(), rec.ID)

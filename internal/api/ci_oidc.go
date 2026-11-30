@@ -391,7 +391,7 @@ type ciExchangeResponse struct {
 // handleCIOIDCExchange handles POST /api/v1/ci/oidc-exchange: it swaps a verified CI identity
 // token for a short-lived token that can only read and deploy the one app the matching trust names.
 func (rt *Router) handleCIOIDCExchange(w http.ResponseWriter, r *http.Request) {
-	if !rt.allowTokenRedeem(w, r, "ci-oidc-exchange") {
+	if !rt.allowTokenRedeem(w, r, "ci-oidc-exchange") || rt.refuseIfEmergencyLocked(w, r) {
 		return
 	}
 	var req ciExchangeRequest

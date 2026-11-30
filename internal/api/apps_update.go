@@ -109,6 +109,9 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		appID = name
 	}
 	if imageChanged {
+		if rt.refuseIfEmergencyLocked(w, r) {
+			return
+		}
 		gate := desired
 		gate.ProjectID, gate.EnvironmentID = existing.ProjectID, existing.EnvironmentID
 		if !rt.policyAdmit(w, r, gate) {

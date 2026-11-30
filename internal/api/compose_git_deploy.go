@@ -290,6 +290,9 @@ func (rt *Router) refuseComposeReplay(ctx context.Context, name string) (int, st
 	if _, err := rt.composeMembers(ctx, name); errors.Is(err, store.ErrServiceNotFound) {
 		return http.StatusGone, "not deployed: the stack was removed; deploy it again before pushes apply\n", true
 	}
+	if rt.emergencyLockedNow(ctx) {
+		return http.StatusLocked, "not deployed: deploys are locked by an emergency lock\n", true
+	}
 	if rt.deploySafety == nil || freezeOverrideNoteFrom(ctx) != "" {
 		return 0, "", false
 	}

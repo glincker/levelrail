@@ -485,6 +485,9 @@ func (rt *Router) stackSyncApply(ctx context.Context, rec store.StackSyncRecord,
 		}
 		return stacksync.ApplyOutcome{}, &stacksync.CodedError{Code: code, Msg: msg}
 	}
+	if rt.emergencyLockedNow(ctx) {
+		return fail("", "deploys are locked by an emergency lock")
+	}
 	ss, ts := rt.stackStore(), rt.tokenStackScopes()
 	if ss == nil || ts == nil || rt.tokens == nil {
 		return fail("", "stack scoped tokens are not configured")

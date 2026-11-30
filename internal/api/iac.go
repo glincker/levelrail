@@ -162,7 +162,7 @@ func (rt *Router) handleIaCPlan(w http.ResponseWriter, r *http.Request) {
 }
 
 func (rt *Router) handleIaCApply(w http.ResponseWriter, r *http.Request) {
-	if !rt.refuseApplyDisabled(w, r) {
+	if !rt.refuseApplyDisabled(w, r) || rt.refuseIfEmergencyLocked(w, r) {
 		return
 	}
 	req, ok := decodeIaCRequest(w, r)

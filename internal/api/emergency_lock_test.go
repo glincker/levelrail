@@ -92,11 +92,14 @@ func TestEmergencyLock_RevokesOthersKeepsCallerFreezesDeploys(t *testing.T) {
 		t.Fatalf("audit rows: %+v", rows)
 	}
 
-	// Unlock is separate, confirmed, and revives nothing.
+	// Unlock is separate, confirmed, needs the same step-up, and revives nothing.
+	if rec := serveReq(rt, authedRequest(t, admin, http.MethodPost, "/api/v1/security/emergency-unlock", `{"confirm":"UNLOCK","reason":"cleared"}`)); rec.Code != http.StatusForbidden {
+		t.Fatalf("unlock without step-up: %d", rec.Code)
+	}
 	if rec := serveReq(rt, authedRequest(t, admin, http.MethodPost, "/api/v1/security/emergency-unlock", `{"confirm":"LOCK","reason":"x"}`)); rec.Code != http.StatusBadRequest {
 		t.Fatalf("unlock with wrong word: %d", rec.Code)
 	}
-	if rec := serveReq(rt, authedRequest(t, admin, http.MethodPost, "/api/v1/security/emergency-unlock", `{"confirm":"UNLOCK","reason":"cleared"}`)); rec.Code != http.StatusOK {
+	if rec := serveReq(rt, authedRequest(t, admin, http.MethodPost, "/api/v1/security/emergency-unlock", lockBody("UNLOCK", "cleared"))); rec.Code != http.StatusOK {
 		t.Fatalf("unlock: %d %s", rec.Code, rec.Body)
 	}
 	if st, _ := deploy.CheckFreeze(ctx, db, "web", time.Now()); st.Frozen {

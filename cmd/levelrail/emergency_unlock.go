@@ -30,10 +30,11 @@ func runEmergencyUnlock(ctx context.Context, args []string, stdout io.Writer, op
 		return fmt.Errorf("open store: %w", err)
 	}
 	defer func() { _ = db.Close() }()
-	was, err := db.ClearEmergencyLock(ctx, "host", time.Now())
+	cur, err := db.EmergencyLockState(ctx)
 	if err != nil {
 		return err
 	}
+	// Audit first: a lift with no record must not happen.
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		return err
@@ -42,9 +43,13 @@ func runEmergencyUnlock(ctx context.Context, args []string, stdout io.Writer, op
 		ID: id, ActorType: "system", ActorID: "host", ActorName: "emergency-unlock",
 		Ability: api.AbilityRoot, Method: "CLI", Path: "emergency-unlock", StatusCode: 200, RemoteAddr: "host",
 		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: "system", Action: "emergency.unlock",
-		Detail: fmt.Sprintf(`{"was_locked":%t}`, was),
+		Detail: fmt.Sprintf(`{"was_locked":%t}`, cur.Locked),
 	}); err != nil {
 		return fmt.Errorf("audit: %w", err)
+	}
+	was, err := db.ClearEmergencyLock(ctx, "host", time.Now())
+	if err != nil {
+		return err
 	}
 	if !was {
 		_, _ = fmt.Fprintln(stdout, "the emergency lock was not active")

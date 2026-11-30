@@ -33,6 +33,9 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	if rt.refuseIfEmergencyLocked(w, r) {
+		return
+	}
 	if err := validateAppResource(req); err != nil {
 		writeAppInvalid(w, err)
 		return

@@ -96,6 +96,9 @@ func (rt *Router) freezeGate(w http.ResponseWriter, r *http.Request, name string
 // freezeStatus reports whether name is inside a deploy freeze window right
 // now. A failed lookup reads as not frozen: the POST gate still enforces it.
 func (rt *Router) freezeStatus(ctx context.Context, name string) (bool, string) {
+	if rt.emergencyLockedNow(ctx) {
+		return true, "emergency lock"
+	}
 	if rt.deploySafety == nil {
 		return false, ""
 	}
@@ -193,6 +196,10 @@ func freezeOverrideNoteFrom(ctx context.Context) string {
 
 // holdIfFrozen parks an automatic git deploy during a freeze window.
 func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.HeldRequest, image string) (bool, string) {
+	// A lock refuses the push instead of holding it, so an unlock never replays it; a saved override does not apply.
+	if rt.emergencyLockedNow(ctx) {
+		return true, "refused: deploys are locked by an emergency lock, push again after it is lifted\n"
+	}
 	if rt.deploySafety == nil || freezeOverrideNoteFrom(ctx) != "" {
 		return false, ""
 	}

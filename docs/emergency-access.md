@@ -62,12 +62,12 @@ While you can still sign in, create a token in **Settings, CLI Access** named `b
 On a suspected compromise a root user can lock the instance with `POST /api/v1/security/emergency-lock`. The body carries `confirm: "LOCK"`, a `reason` and a fresh `step_up` proof (the dashboard's step-up grant or the owner's password). One action then:
 
 - freezes every deploy, including overrides, until unlocked. The freeze is stored in the database and survives a restart;
-- ends every other session and revokes every token that belongs to a user. The acting session (or the acting token) stays, and so do the control plane's own platform tokens;
+- ends every other session and revokes every token, including CI exchange and other owner-less tokens. The acting session (or the acting token) stays, and so do the control plane's own short-lived tokens (assistant, stack drift and stack sync). Node and agent credentials are certificates and join tokens, not API tokens, and are not touched. CI and stack OIDC exchanges are refused while locked;
 - writes one audit row (`emergency.lock`) with the reason and the counts, never a secret.
 
-Nothing is deleted. Rollbacks, the reconciler (health restarts, crash recovery) and backups keep running; scheduled restarts, scheduled deploys and git or webhook deploys are held or skipped. Held deploys run after the unlock.
+If any revocation fails, the call answers `207` with the failure counts, and the audit row records them; run it again. Nothing is deleted. Saved freeze overrides do not apply during a lock. Rollbacks, the reconciler (health restarts, crash recovery) and backups keep running; scheduled restarts and scheduled deploys are skipped, and git or webhook pushes are refused, not held, so push again after the unlock. Deploys queued before the lock run after it.
 
-Unlock with `POST /api/v1/security/emergency-unlock` (root, `confirm: "UNLOCK"`, a `reason`, audited as `emergency.unlock`). Check the state with `GET /api/v1/security/emergency-lock`. Unlocking lifts the deploy freeze only: revoked sessions and tokens stay revoked, so sign in again or mint new tokens.
+Unlock with `POST /api/v1/security/emergency-unlock` (root, `confirm: "UNLOCK"`, a `reason`, the same `step_up` as the lock, audited as `emergency.unlock`). Check the state with `GET /api/v1/security/emergency-lock`. Unlocking lifts the deploy freeze only: revoked sessions and tokens stay revoked, so sign in again or mint new tokens.
 
 If you locked yourself out of every root credential, lift the lock from the host. It works with the control plane stopped and writes an audit row:
 

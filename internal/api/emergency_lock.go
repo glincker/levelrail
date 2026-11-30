@@ -34,6 +34,36 @@ func (rt *Router) emergencyLockDB() emergencyLockStore {
 	return s
 }
 
+// emergencyLockedNow reads the lock. An unreadable lock reports locked: every caller is an
+// enforcement point, so it must fail closed.
+func (rt *Router) emergencyLockedNow(ctx context.Context) bool {
+	s := rt.emergencyLockDB()
+	if s == nil {
+		return false
+	}
+	l, err := s.EmergencyLockState(ctx)
+	if err != nil {
+		rt.logger.Error("api: emergency lock unreadable, treating as locked", slog.String("error", err.Error()))
+		return true
+	}
+	return l.Locked
+}
+
+// refuseIfEmergencyLocked answers 423 emergency_locked for a deploy-shaped request and reports whether it did.
+func (rt *Router) refuseIfEmergencyLocked(w http.ResponseWriter, r *http.Request) bool {
+	if !rt.emergencyLockedNow(r.Context()) {
+		return false
+	}
+	writeCodedError(w, http.StatusLocked, errCodeEmergencyLocked, "deploys are locked by an emergency lock; a root user lifts it with the emergency unlock")
+	return true
+}
+
+// internalTokenKept names the short-lived tokens the control plane mints for itself; a lock must not
+// break them. Everything else without an owner (CI exchange tokens, scrape tokens) is revoked.
+func internalTokenKept(t tokenResource) bool {
+	return t.Name == AIAssistantTokenName || t.Name == stackDriftTokenName || strings.HasPrefix(t.Name, stackSyncActorPrefix)
+}
+
 type emergencyLockRequest struct {
 	Confirm string       `json:"confirm"`
 	Reason  string       `json:"reason"`
@@ -45,15 +75,20 @@ type emergencyLockResource struct {
 	Reason   string     `json:"reason,omitempty"`
 	LockedBy string     `json:"locked_by,omitempty"`
 	LockedAt *time.Time `json:"locked_at,omitempty"`
+	// Note explains what unlocking does not undo.
+	Note string `json:"note,omitempty"`
 }
 
 type emergencyLockResult struct {
 	emergencyLockResource
-	SessionsRevoked     int `json:"sessions_revoked"`
-	TokensRevoked       int `json:"tokens_revoked"`
-	TokenRevokeFailures int `json:"token_revoke_failures"`
-	PlatformTokensKept  int `json:"platform_tokens_kept"`
+	SessionsRevoked       int `json:"sessions_revoked"`
+	SessionRevokeFailures int `json:"session_revoke_failures"`
+	TokensRevoked         int `json:"tokens_revoked"`
+	TokenRevokeFailures   int `json:"token_revoke_failures"`
+	InternalTokensKept    int `json:"internal_tokens_kept"`
 }
+
+const emergencyUnlockNote = "sessions and tokens ended by the lock stay revoked; pushes refused during the lock are not replayed, push again; deploys queued before the lock run now"
 
 // readEmergencyRequest checks the typed confirmation and reason; it writes the 400 itself.
 func readEmergencyRequest(w http.ResponseWriter, r *http.Request, confirm string) (emergencyLockRequest, bool) {
@@ -101,8 +136,9 @@ func toEmergencyLockResource(l store.EmergencyLock) emergencyLockResource {
 }
 
 // handleEmergencyLock handles POST /api/v1/security/emergency-lock (root, typed confirmation, reason,
-// fresh step-up). It freezes deploys first, then ends every other session and every user token. The acting
-// session or token and platform-internal tokens stay; no data is deleted.
+// fresh step-up). It freezes deploys first, then ends every other session and every token that is not
+// the caller's or one of the control plane's own. The work runs detached from the request so a dropped
+// connection cannot stop it half way; any failure is reported with a 207 and in the audit row.
 func (rt *Router) handleEmergencyLock(w http.ResponseWriter, r *http.Request) {
 	s := rt.emergencyLockDB()
 	if s == nil {
@@ -117,58 +153,71 @@ func (rt *Router) handleEmergencyLock(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	ctx := r.Context()
+	ctx := context.WithoutCancel(r.Context())
+	now := time.Now()
 	// Freeze first: a failure here must leave sessions and tokens alone.
-	if err := s.SetEmergencyLock(ctx, actor, req.Reason, time.Now()); err != nil {
+	if err := s.SetEmergencyLock(ctx, actor, req.Reason, now); err != nil {
 		rt.internalError(w, "api: set emergency lock failed", err)
 		return
 	}
-	res := emergencyLockResult{}
-	res.SessionsRevoked = rt.revokeAllSessionsExceptCaller(ctx, r, actor)
-	res.TokensRevoked, res.TokenRevokeFailures, res.PlatformTokensKept = rt.revokeUserTokensExceptCaller(ctx, r)
-	l, err := s.EmergencyLockState(ctx)
-	if err != nil {
-		rt.internalError(w, "api: read emergency lock failed", err)
-		return
+	res := emergencyLockResult{emergencyLockResource: emergencyLockResource{Locked: true, Reason: req.Reason, LockedBy: actor, LockedAt: &now}}
+	res.SessionsRevoked, res.SessionRevokeFailures = rt.revokeAllSessionsExceptCaller(ctx, r, actor)
+	res.TokensRevoked, res.TokenRevokeFailures, res.InternalTokensKept = rt.revokeUserTokensExceptCaller(ctx, r)
+	status := http.StatusOK
+	if res.SessionRevokeFailures > 0 || res.TokenRevokeFailures > 0 {
+		status = http.StatusMultiStatus
 	}
-	res.emergencyLockResource = toEmergencyLockResource(l)
-	rt.logger.Warn("api: emergency lock engaged", slog.String("actor", actor), slog.Int("sessions_revoked", res.SessionsRevoked), slog.Int("tokens_revoked", res.TokensRevoked))
-	rt.saveActionAudit(ctx, r, auditActionLock, auditActorSession, actor, http.StatusOK, map[string]any{
-		"reason": req.Reason, "sessions_revoked": res.SessionsRevoked, "tokens_revoked": res.TokensRevoked,
-		"token_revoke_failures": res.TokenRevokeFailures, "platform_tokens_kept": res.PlatformTokensKept,
+	rt.logger.Warn("api: emergency lock engaged", slog.String("actor", actor), slog.Int("sessions_revoked", res.SessionsRevoked), slog.Int("tokens_revoked", res.TokensRevoked), slog.Int("failures", res.SessionRevokeFailures+res.TokenRevokeFailures))
+	rt.saveActionAudit(ctx, r, auditActionLock, auditActorSession, actor, status, map[string]any{
+		"reason": req.Reason, "sessions_revoked": res.SessionsRevoked, "session_revoke_failures": res.SessionRevokeFailures,
+		"tokens_revoked": res.TokensRevoked, "token_revoke_failures": res.TokenRevokeFailures, "internal_tokens_kept": res.InternalTokensKept,
 	})
-	writeJSON(w, http.StatusOK, res)
+	writeJSON(w, status, res)
 }
 
-// revokeAllSessionsExceptCaller ends every session but the caller's own cookie session and returns the count.
-func (rt *Router) revokeAllSessionsExceptCaller(ctx context.Context, r *http.Request, actor string) int {
+// revokeAllSessionsExceptCaller ends every session but the caller's own cookie session and returns the
+// revoked and failed counts. A failure to list users counts as one failure.
+func (rt *Router) revokeAllSessionsExceptCaller(ctx context.Context, r *http.Request, actor string) (revoked, failed int) {
 	users, err := rt.auth.ListUsers(ctx)
 	if err != nil {
 		rt.logger.Error("api: emergency lock: list users failed", slog.String("error", err.Error()))
-		return 0
+		return 0, 1
 	}
 	keep := currentSessionToken(r)
-	n := 0
 	for _, u := range users {
+		var live int
 		if rt.libSessions != nil {
-			if live, lerr := rt.libSessions.ListUserSessions(ctx, u.ID, ""); lerr == nil {
-				n += len(live)
-				if u.ID == actor && keep != "" && len(live) > 0 {
-					n--
-				}
+			list, lerr := rt.libSessions.ListUserSessions(ctx, u.ID, "")
+			if lerr != nil {
+				failed++
+				continue
 			}
+			live = len(list)
 		}
-		if u.ID == actor && keep != "" {
-			rt.sessions.revokeAllExcept(u.ID, keep)
-		} else {
+		var rerr error
+		switch {
+		case rt.libSessions == nil:
+		case u.ID == actor && keep != "":
+			rerr = rt.libSessions.RevokeAllExcept(ctx, u.ID, keep)
+			live = max(live-1, 0)
+		default:
+			rerr = rt.libSessions.RevokeAll(ctx, u.ID)
+		}
+		if rerr != nil {
+			rt.logger.Error("api: emergency lock: revoke sessions failed", slog.String("user_id", u.ID), slog.String("error", rerr.Error()))
+			failed++
+			continue
+		}
+		revoked += live
+		if u.ID != actor || keep == "" {
 			rt.sessions.revokeAll(u.ID)
 		}
 	}
-	return n
+	return revoked, failed
 }
 
-// revokeUserTokensExceptCaller revokes every live token owned by a user except the calling token.
-// Platform tokens stay: the control plane's own components depend on them.
+// revokeUserTokensExceptCaller revokes every live token except the calling one and the control plane's
+// own short-lived tokens. Node and agent credentials are certificates and join tokens, not API tokens.
 func (rt *Router) revokeUserTokensExceptCaller(ctx context.Context, r *http.Request) (revoked, failed, kept int) {
 	all, err := rt.libraryListTokens(ctx, "", true)
 	if err != nil {
@@ -179,7 +228,7 @@ func (rt *Router) revokeUserTokensExceptCaller(ctx context.Context, r *http.Requ
 	for _, t := range all {
 		switch {
 		case t.ID == self || t.Status == tokenStatusRevoked:
-		case isPlatformToken(t) || t.OwnerUserID == "":
+		case t.OwnerUserID == "" && internalTokenKept(t):
 			kept++
 		default:
 			if err := rt.libraryRevokeToken(ctx, t.ID); err != nil && !errors.Is(err, store.ErrAPITokenNotFound) {
@@ -193,8 +242,8 @@ func (rt *Router) revokeUserTokensExceptCaller(ctx context.Context, r *http.Requ
 	return revoked, failed, kept
 }
 
-// handleEmergencyUnlock handles POST /api/v1/security/emergency-unlock: root, typed confirmation, reason.
-// It lifts only the deploy freeze; revoked sessions and tokens stay revoked.
+// handleEmergencyUnlock handles POST /api/v1/security/emergency-unlock: root, typed confirmation, reason
+// and the same step-up as the lock. It lifts the deploy freeze only.
 func (rt *Router) handleEmergencyUnlock(w http.ResponseWriter, r *http.Request) {
 	s := rt.emergencyLockDB()
 	if s == nil {
@@ -205,17 +254,17 @@ func (rt *Router) handleEmergencyUnlock(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	actor, _ := rt.currentSessionUserID(r)
-	actorType := auditActorSession
-	if actor == "" {
-		actorType, actor = "token", rt.selfTokenID(r)
+	actor, ok := rt.stepUpOwner(w, r, req.StepUp, emergencyLockStepUpApp, "lift the emergency lock", "the emergency unlock")
+	if !ok {
+		return
 	}
-	was, err := s.ClearEmergencyLock(r.Context(), actor, time.Now())
+	ctx := context.WithoutCancel(r.Context())
+	was, err := s.ClearEmergencyLock(ctx, actor, time.Now())
 	if err != nil {
 		rt.internalError(w, "api: clear emergency lock failed", err)
 		return
 	}
 	rt.logger.Warn("api: emergency lock lifted", slog.String("actor", actor), slog.Bool("was_locked", was))
-	rt.saveActionAudit(r.Context(), r, auditActionUnlock, actorType, actor, http.StatusOK, map[string]any{"reason": req.Reason, "was_locked": was})
-	writeJSON(w, http.StatusOK, emergencyLockResource{})
+	rt.saveActionAudit(ctx, r, auditActionUnlock, auditActorSession, actor, http.StatusOK, map[string]any{"reason": req.Reason, "was_locked": was})
+	writeJSON(w, http.StatusOK, emergencyLockResource{Note: emergencyUnlockNote})
 }

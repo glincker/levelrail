@@ -1,11 +1,15 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func tokenNetReq(token, remote, xff string) *http.Request {
@@ -142,5 +146,53 @@ func TestTokenNetworks_RotationKeepsLimit(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &fresh)
 	if code, got := serveTokenNet(rt, tokenNetReq(fresh.Token, "192.0.2.1:4000", "")); code != http.StatusForbidden || got != errCodeTokenIPNotAllowed {
 		t.Fatalf("replacement dropped the limit: %d %q", code, got)
+	}
+}
+
+func TestTokenNetworks_LokiBasicPasswordIsChecked(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	tok := mintTokenBody(t, rt, cookie, `{"name":"grafana","abilities":["read"],"allowed_networks":["203.0.113.0/24"]}`)
+	req := httptest.NewRequest(http.MethodGet, "/loki/api/v1/labels", nil)
+	req.SetBasicAuth("grafana", tok.Token)
+	req.RemoteAddr = "192.0.2.1:4000"
+	if code, got := serveTokenNet(rt, req); code != http.StatusForbidden || got != errCodeTokenIPNotAllowed {
+		t.Fatalf("basic auth skipped the network check: %d %q", code, got)
+	}
+}
+
+func TestTokenNetworks_LimitedTokenCannotMintSessionLink(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	tok := mintTokenBody(t, rt, cookie, `{"name":"root","abilities":["root"],"allowed_networks":["127.0.0.0/8"]}`)
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/session-links", nil)
+	req.Header.Set("Authorization", "Bearer "+tok.Token)
+	req.RemoteAddr = "127.0.0.1:1"
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("limited token minted a session link: %d %s", rec.Code, rec.Body)
+	}
+}
+
+type brokenNetworks struct{ *store.DB }
+
+func (brokenNetworks) GetAPITokenNetworks(context.Context, string) ([]string, error) {
+	return nil, errors.New("read failed")
+}
+
+func TestTokenNetworks_StoreErrorFailsClosedUnknownTokenPassesThrough(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	tok := mintTokenBody(t, rt, cookie, `{"name":"ci","abilities":["read"]}`)
+	rt.tokens = brokenNetworks{db}
+	if code, got := serveTokenNet(rt, tokenNetReq(tok.Token, "192.0.2.1:4000", "")); code != http.StatusServiceUnavailable || got != errCodeTokenNetworksUnavailable {
+		t.Fatalf("store error: %d %q", code, got)
+	}
+	if code, _ := serveTokenNet(rt, tokenNetReq("no-such-token", "192.0.2.1:4000", "")); code != http.StatusUnauthorized {
+		t.Fatalf("unknown token: %d", code)
 	}
 }
