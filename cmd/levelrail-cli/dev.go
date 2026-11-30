@@ -481,6 +481,10 @@ func devStop(prog string, o devOptions, stdout, stderr io.Writer) int {
 var devHTTPClient = &http.Client{Timeout: 2 * time.Second}
 
 func openBrowser(ctx context.Context, url string) error {
+	// Tests and locked-down hosts set this so no real browser tab ever opens.
+	if v := os.Getenv(envNoBrowser); v != "" && v != "0" {
+		return errBrowserDisabled
+	}
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "darwin":
@@ -496,6 +500,11 @@ func openBrowser(ctx context.Context, url string) error {
 	go func() { _ = cmd.Wait() }()
 	return nil
 }
+
+// envNoBrowser turns every browser launch into a no-op; the URL is still printed.
+const envNoBrowser = "LEVELRAIL_NO_BROWSER"
+
+var errBrowserDisabled = errors.New("browser launch disabled by " + envNoBrowser)
 
 const devLastDirFile = "last-custom-dir"
 
