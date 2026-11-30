@@ -40,6 +40,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "docker_unavailable", Source: "api", Why: "", Fix: ""},
 	{Code: "docker_unreachable", Source: "deploy", Why: "The control plane could not reach the Docker daemon on the target node.", Fix: "Confirm the Docker daemon is running and reachable on the node, then retry the deploy."},
 	{Code: "dockerfile_error", Source: "deploy", Why: "The Dockerfile is invalid or a file it references is missing from the build context.", Fix: "Check build.path and build.baseDirectory in the app spec, fix the Dockerfile syntax, and make sure every COPY source is committed and not excluded by .dockerignore. A repo with no Dockerfile builds with build.type railpack (--build-type railpack), which a manual rebuild does not remember."},
+	{Code: "domain_taken", Source: "api", Why: "", Fix: ""},
 	{Code: "emergency_locked", Source: "api", Why: "", Fix: ""},
 	{Code: "env_contract_blocked", Source: "deploy", Why: "The app's env contract is not met, so the deploy stopped before any container changed and the previous release keeps serving.", Fix: "Open the env editor and set or correct the listed keys, then redeploy. The CLI can list them with apps env contract check."},
 	{Code: "env_dual_home", Source: "api", Why: "", Fix: ""},
