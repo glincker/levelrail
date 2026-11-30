@@ -150,6 +150,10 @@ func (rt *Router) samlSettleUser(ctx context.Context, c store.SSOConnection, pla
 	return synced, "", nil
 }
 
+// samlUnlinkRaceHook lets a test write a concurrent link between the read and
+// the delete in samlUnlink. It is nil outside tests.
+var samlUnlinkRaceHook func()
+
 // samlUnlink undoes what the library wrote for a sign-in that was then
 // refused: a link to any user but the planned one would lock the NameID out.
 func (rt *Router) samlUnlink(ctx context.Context, c store.SSOConnection, plan samlPlan) {
@@ -161,11 +165,15 @@ func (rt *Router) samlUnlink(ctx context.Context, c store.SSOConnection, plan sa
 	if err != nil || linked == "" || linked == plan.expectEngine {
 		return
 	}
-	if err := rt.authEngine.ForgetSAMLIdentity(ctx, c.LibraryID, plan.nameID); err != nil {
+	if samlUnlinkRaceHook != nil {
+		samlUnlinkRaceHook()
+	}
+	orphan, err := rt.authEngine.ForgetSAMLIdentity(ctx, c.LibraryID, plan.nameID, linked)
+	if err != nil {
 		rt.logger.Error("api: saml: remove refused identity failed", slog.String("connection_id", c.ID), slog.String("error", err.Error()))
 		return
 	}
-	if legacy, err := rt.authEngine.LegacyUserFor(ctx, linked); err != nil || legacy != "" {
+	if !orphan {
 		return
 	}
 	if err := rt.authEngine.DiscardLibraryUser(ctx, linked); err != nil {
