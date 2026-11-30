@@ -22,6 +22,11 @@ type mfaEnv struct {
 
 func newMFAForTest(t *testing.T) *mfaEnv {
 	t.Helper()
+	return newMFAForTestWith(t, authengine.MFAConfig{DashboardURL: "https://levelrail.test"})
+}
+
+func newMFAForTestWith(t *testing.T, mfaCfg authengine.MFAConfig) *mfaEnv {
+	t.Helper()
 	ctx := context.Background()
 	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "levelrail.db"))
 	if err != nil {
@@ -35,7 +40,7 @@ func newMFAForTest(t *testing.T) *mfaEnv {
 	eng, err := authengine.New(db.DB, authengine.Config{
 		BaseURL: "https://levelrail.test", TokenPrefix: "tk", EncryptionKey: key, TOTPIssuer: "test",
 		Directory: authengine.NewDirectory(db.DB),
-		MFA:       authengine.MFAConfig{DashboardURL: "https://levelrail.test"},
+		MFA:       mfaCfg,
 	})
 	if err != nil {
 		t.Fatalf("authengine.New: %v", err)
@@ -65,7 +70,8 @@ func newMFAForTest(t *testing.T) *mfaEnv {
 	if err != nil {
 		t.Fatalf("TOTPBegin: %v", err)
 	}
-	if _, err := m.TOTPFinish(ctx, "user_aaaa", codeAt(t, enr.Secret, time.Now())); err != nil {
+	// Enroll with the previous step's code so tests can use the current step afterwards.
+	if _, err := m.TOTPFinish(ctx, "user_aaaa", codeAt(t, enr.Secret, time.Now().Add(-30*time.Second))); err != nil {
 		t.Fatalf("TOTPFinish: %v", err)
 	}
 	return &mfaEnv{MFA: m, secretA: enr.Secret}
