@@ -124,6 +124,7 @@ type k8sClusterResource struct {
 	LastCheckedAt  *time.Time `json:"last_checked_at,omitempty"`
 	LastCheckClass string     `json:"last_check_class,omitempty"`
 	Kind           string     `json:"kind"`
+	AgentNodeID    string     `json:"agent_node_id,omitempty"`
 }
 
 type k8sClusterListResponse struct {
@@ -140,8 +141,13 @@ type k8sConnectRequest struct {
 	CA         string `json:"ca,omitempty"`
 	// AllowClusterAdmin accepts a cluster-admin credential, and only works while k8s.allow_cluster_admin is on.
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
-	// Kind is remote (default) or local; agent is reserved and refused.
+	// Kind is remote (default), local or agent.
 	Kind string `json:"kind,omitempty"`
+	// Agent cluster scope: target namespaces, optional cluster-wide reads, and whether the agent may write.
+	Namespaces       []string `json:"namespaces,omitempty"`
+	ClusterRead      bool     `json:"cluster_read,omitempty"`
+	Writes           bool     `json:"writes,omitempty"`
+	ControlPlaneAddr string   `json:"control_plane_addr,omitempty"`
 	// Auth is empty (kubeconfig or token) or aws_eks, which needs the eks object and a server and ca.
 	Auth string         `json:"auth,omitempty"`
 	EKS  *k8sEKSRequest `json:"eks,omitempty"`
@@ -181,7 +187,7 @@ type k8sTestResponse struct {
 func toK8sClusterResource(c store.K8sCluster) k8sClusterResource {
 	res := k8sClusterResource{
 		Name: c.Name, Server: c.Server, AuthMode: c.AuthMode, CAFingerprint: c.CAFingerprint,
-		Context: c.ContextName, CreatedBy: c.CreatedBy, LastCheckClass: c.LastCheckClass, Kind: c.Kind,
+		Context: c.ContextName, CreatedBy: c.CreatedBy, LastCheckClass: c.LastCheckClass, Kind: c.Kind, AgentNodeID: c.AgentNodeID,
 	}
 	if !c.CreatedAt.IsZero() {
 		t := c.CreatedAt
@@ -268,11 +274,6 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 	if !rt.k8sGate(w, r) {
 		return
 	}
-	secrets, ok := rt.k8sSecrets()
-	if !ok {
-		writeError(w, http.StatusNotImplemented, k8sSecretsUnavailableMessage(os.Getenv("APP_MASTER_KEY") != ""))
-		return
-	}
 	ctx := r.Context()
 	lim := k8sconn.LoadLimits(ctx, rt.runtimeSettings)
 	// JSON escaping can multiply a document, so the body cap is looser than the document cap.
@@ -288,6 +289,15 @@ func (rt *Router) handleConnectK8sCluster(w http.ResponseWriter, r *http.Request
 	kind, err := k8sKindFromRequest(req.Kind)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if kind == store.K8sClusterKindAgent {
+		rt.connectK8sAgentCluster(w, r, req)
+		return
+	}
+	secrets, ok := rt.k8sSecrets()
+	if !ok {
+		writeError(w, http.StatusNotImplemented, k8sSecretsUnavailableMessage(os.Getenv("APP_MASTER_KEY") != ""))
 		return
 	}
 	if kind == store.K8sClusterKindLocal && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyK8sLocalClustersOn) {
@@ -441,7 +451,7 @@ func (rt *Router) k8sConnectFailed(w http.ResponseWriter, r *http.Request, statu
 	writeError(w, status, msg)
 }
 
-// k8sKindFromRequest defaults to remote; agent is reserved until the cluster agent exists.
+// k8sKindFromRequest defaults to remote; agent is gated by k8s.cluster_agent_enabled in its handler.
 func k8sKindFromRequest(k string) (string, error) {
 	switch k {
 	case "", store.K8sClusterKindRemote:
@@ -449,9 +459,9 @@ func k8sKindFromRequest(k string) (string, error) {
 	case store.K8sClusterKindLocal:
 		return k, nil
 	case store.K8sClusterKindAgent:
-		return "", errors.New("kind agent is reserved and not available yet")
+		return k, nil
 	}
-	return "", errors.New("kind must be remote or local")
+	return "", errors.New("kind must be remote, local or agent")
 }
 
 // k8sCredsFromRequest parses the kubeconfig, or takes the direct server and token form.
@@ -576,6 +586,9 @@ func caFingerprint(caPEM []byte) string {
 
 // loadK8sClient rebuilds a client from the stored credentials, for the test and read routes.
 func (rt *Router) loadK8sClient(ctx context.Context, c store.K8sCluster) (*k8sconn.Client, error) {
+	if c.Kind == store.K8sClusterKindAgent {
+		return rt.newK8sRelayClient(ctx, c)
+	}
 	secrets, ok := rt.k8sSecrets()
 	if !ok {
 		return nil, errors.New("secrets store unavailable")

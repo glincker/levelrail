@@ -567,6 +567,8 @@ k8s.allow_private_api
 k8s.allow_unverified_hosts
 k8s.allowed_namespaces
 k8s.app_target_enabled
+k8s.cluster_agent_enabled
+k8s.cluster_agent_image
 k8s.clusters_enabled
 k8s.cpu_limit
 k8s.cpu_request

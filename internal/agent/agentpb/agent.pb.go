@@ -2767,6 +2767,10 @@ type TunnelOpenRequest struct {
 	Service       string `protobuf:"bytes,2,opt,name=service,proto3" json:"service,omitempty"`
 	ContainerPort uint32 `protobuf:"varint,3,opt,name=container_port,json=containerPort,proto3" json:"container_port,omitempty"`
 	DeadlineNs    int64  `protobuf:"varint,4,opt,name=deadline_ns,json=deadlineNs,proto3" json:"deadline_ns,omitempty"`
+	// kind is empty for an ingress tunnel. "k8s_api" asks a cluster agent (one
+	// advertising "k8s_relay") to serve one Kubernetes API request on the tunnel;
+	// service and container_port are then ignored.
+	Kind          string `protobuf:"bytes,5,opt,name=kind,proto3" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2827,6 +2831,13 @@ func (x *TunnelOpenRequest) GetDeadlineNs() int64 {
 		return x.DeadlineNs
 	}
 	return 0
+}
+
+func (x *TunnelOpenRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
 }
 
 // TunnelOpenResponse acknowledges the open; failure_reason is empty when the
@@ -9917,13 +9928,14 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"tunnelOpen\x12?\n" +
 	"\acleanup\x18\x14 \x01(\v2#.levelrail.agent.v1.CleanupResponseH\x00R\acleanup\x12L\n" +
 	"\flist_volumes\x18\x15 \x01(\v2'.levelrail.agent.v1.ListVolumesResponseH\x00R\vlistVolumesB\b\n" +
-	"\x06result\"\x92\x01\n" +
+	"\x06result\"\xa6\x01\n" +
 	"\x11TunnelOpenRequest\x12\x1b\n" +
 	"\ttunnel_id\x18\x01 \x01(\fR\btunnelId\x12\x18\n" +
 	"\aservice\x18\x02 \x01(\tR\aservice\x12%\n" +
 	"\x0econtainer_port\x18\x03 \x01(\rR\rcontainerPort\x12\x1f\n" +
 	"\vdeadline_ns\x18\x04 \x01(\x03R\n" +
-	"deadlineNs\";\n" +
+	"deadlineNs\x12\x12\n" +
+	"\x04kind\x18\x05 \x01(\tR\x04kind\";\n" +
 	"\x12TunnelOpenResponse\x12%\n" +
 	"\x0efailure_reason\x18\x01 \x01(\tR\rfailureReason\"*\n" +
 	"\vTunnelHello\x12\x1b\n" +

@@ -797,6 +797,7 @@ func (rt *Router) handleCreateNodeJoinToken(w http.ResponseWriter, r *http.Reque
 // (never recoverable again once this call returns) plus the expiry
 // every caller needs to surface.
 type mintedJoinToken struct {
+	id        string
 	plaintext string
 	expiresAt time.Time
 }
@@ -853,7 +854,7 @@ func (rt *Router) mintNodeJoinTokenTier(ctx context.Context, ttl time.Duration, 
 	if err := rt.nodes.SaveNodeJoinToken(ctx, rec); err != nil {
 		return mintedJoinToken{}, fmt.Errorf("save: %w", err)
 	}
-	return mintedJoinToken{plaintext: plaintext, expiresAt: rec.ExpiresAt}, nil
+	return mintedJoinToken{id: id, plaintext: plaintext, expiresAt: rec.ExpiresAt}, nil
 }
 
 // randomNodeJoinTokenID generates a short, URL-safe, non-secret

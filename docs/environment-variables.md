@@ -937,6 +937,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_K8S_ALLOW_UNVERIFIED_HOSTS` | [`k8s.allow_unverified_hosts`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_ALLOWED_NAMESPACES` | [`k8s.allowed_namespaces`](/runtime-settings#experimental) | empty |
 | `APP_K8S_APP_TARGET_ENABLED` | [`k8s.app_target_enabled`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_CLUSTER_AGENT_ENABLED` | [`k8s.cluster_agent_enabled`](/runtime-settings#experimental) | `false` |
+| `APP_K8S_CLUSTER_AGENT_IMAGE` | [`k8s.cluster_agent_image`](/runtime-settings#experimental) | empty |
 | `APP_K8S_CLUSTERS_ENABLED` | [`k8s.clusters_enabled`](/runtime-settings#experimental) | `false` |
 | `APP_K8S_CPU_LIMIT` | [`k8s.cpu_limit`](/runtime-settings#experimental) | `500m` |
 | `APP_K8S_CPU_REQUEST` | [`k8s.cpu_request`](/runtime-settings#experimental) | `100m` |

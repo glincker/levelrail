@@ -258,7 +258,7 @@ func (s *bootState) wireRouter() {
 	})
 	apiRouter.SetControlPlaneProbe(api.ControlPlaneProbe{DB: db, Reconcile: engine.Stats, ResyncInterval: resyncInterval, Lag: engine.Lag, Telemetry: telemetryDB, MemoryLimit: footprint.CurrentMemoryLimit(), Integrity: s.integrity, Guard: engine.Guard(), AppCount: db.CountApps})
 	go db.RunWALMaintenance(ctx)
-	configureNodeCerts(apiRouter, agentServer, agentServer)
+	configureNodeCerts(apiRouter, agentServer, agentServer, agentServer)
 	apiRouter.SetMigrationAgent(s.migrationAgent)
 	setupEdgeFirewall(ctx, logger, b, apiRouter, secretsManager)
 	setupIaCPlanHashKey(secretsManager)

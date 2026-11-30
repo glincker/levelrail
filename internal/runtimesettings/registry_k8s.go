@@ -42,6 +42,8 @@ const (
 	KeyK8sMaxCPU              = "k8s.max_cpu"
 	KeyK8sMaxMemory           = "k8s.max_memory"
 	KeyK8sReadinessPeriod     = "k8s.readiness_period_seconds"
+	KeyK8sClusterAgentOn      = "k8s.cluster_agent_enabled"
+	KeyK8sClusterAgentImage   = "k8s.cluster_agent_image"
 	k8sKubeconfigMaxBytesCeil = 8 << 20
 	k8sMaxBodyBytesCeil       = 256 << 20
 	k8sLogTailLinesCeil       = 100000
@@ -134,6 +136,18 @@ func init() {
 		"Writes deploy environment variables into a Secret Levelrail owns and reads them with envFrom, instead of plain values in the Deployment. Off by default.", RiskNormal)
 	boolDef(KeyK8sAppTargetEnabled, "APP_K8S_APP_TARGET_ENABLED", "Kubernetes app targets",
 		"Lets root create and update apps that deploy to a connected Kubernetes cluster and list under a Kubernetes category. Experimental. Off by default.", RiskNormal)
+	boolDef(KeyK8sClusterAgentOn, "APP_K8S_CLUSTER_AGENT_ENABLED", "Kubernetes clusters behind a firewall",
+		"Lets root connect a cluster through an outbound agent that runs inside it, so the API server needs no inbound port. Needs k8s.clusters_enabled and k8s.cluster_agent_image. Experimental and not yet proven on a real cluster. Off by default.", RiskNormal)
+	Register(Definition{
+		Key: KeyK8sClusterAgentImage, Category: cat, Kind: KindString, Default: "", Env: "APP_K8S_CLUSTER_AGENT_IMAGE", Apply: ApplyLive,
+		CheckValue: func(v string) error {
+			if v != "" && !clusterAgentImageRe.MatchString(v) {
+				return fmt.Errorf("must be empty or an image reference pinned by digest, such as registry.example/agent@sha256:<64 hex>")
+			}
+			return nil
+		},
+		Title: "Kubernetes cluster agent image", Description: "Digest pinned image reference the cluster agent manifest runs. Empty by default, which refuses connecting an agent cluster until an operator sets it.",
+	})
 	Register(Definition{
 		Key: KeyK8sK3sVersion, Category: cat, Kind: KindString, Default: "v1.31.4+k3s1", Env: "APP_K8S_K3S_VERSION", Apply: ApplyLive,
 		CheckValue: func(v string) error {
@@ -157,9 +171,10 @@ func init() {
 }
 
 var (
-	k3sVersionRe = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+\+k3s[0-9]+$`)
-	k8sDNSLabel  = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
-	k8sQuantity  = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?(m|k|M|G|T|Ki|Mi|Gi|Ti)?$`)
+	clusterAgentImageRe = regexp.MustCompile(`^[a-z0-9][a-zA-Z0-9._:/-]{0,200}@sha256:[0-9a-f]{64}$`)
+	k3sVersionRe        = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+\+k3s[0-9]+$`)
+	k8sDNSLabel         = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
+	k8sQuantity         = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?(m|k|M|G|T|Ki|Mi|Gi|Ti)?$`)
 )
 
 // ParseK8sNamespaces splits a comma list, dropping blanks.

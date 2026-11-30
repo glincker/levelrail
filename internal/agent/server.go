@@ -171,13 +171,17 @@ func (s *Server) Enroll(ctx context.Context, req *agentpb.EnrollRequest) (*agent
 		return nil, err
 	}
 
+	cluster, err := s.bindClusterAgent(ctx, tok.ID, nodeID)
+	if err != nil {
+		return nil, err
+	}
 	now := s.now()
 	if err := s.store.SaveNode(ctx, store.Node{
 		ID: nodeID, Name: req.GetNodeName(), Status: store.NodeStatusPending,
 		CertFingerprint: issued.Fingerprint, CertNotAfter: &issued.NotAfter, CertSerial: issued.Serial, CertKeyOrigin: store.CertKeyOriginAgent,
 		CreatedAt: now, UpdatedAt: now,
-		AcceptsAppWorkloads:   tok.BuildTrust != store.BuildTrustPersonal,
-		AcceptsBuildWorkloads: tok.BuildTrust == store.BuildTrustPersonal,
+		AcceptsAppWorkloads:   cluster == "" && tok.BuildTrust != store.BuildTrustPersonal,
+		AcceptsBuildWorkloads: cluster == "" && tok.BuildTrust == store.BuildTrustPersonal,
 		BuildTrust:            tok.BuildTrust,
 	}); err != nil {
 		if errors.Is(err, store.ErrNodeNameTaken) {
@@ -187,6 +191,7 @@ func (s *Server) Enroll(ctx context.Context, req *agentpb.EnrollRequest) (*agent
 		return nil, status.Error(codes.Internal, "internal error")
 	}
 	enrolled = true
+	s.markClusterAgent(ctx, cluster, nodeID)
 	s.labelPersonalBuilder(ctx, nodeID, tok)
 	s.recordAgentInfo(ctx, nodeID, req.GetAgent())
 	s.recordEnrolled(ctx, store.SecurityKindEnroll, nodeID, tok.ID, req.GetCaPinState(), issued)
@@ -557,5 +562,49 @@ func (s *Server) labelPersonalBuilder(ctx context.Context, nodeID string, tok *s
 	}
 	if err := ls.SetNodeLabels(ctx, nodeID, map[string]string{"builder.owner": tok.OwnerID}); err != nil {
 		s.logger.Warn("agent: enroll: record builder owner failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
+	}
+}
+
+// clusterAgentStore is the optional store surface for tokens minted for a cluster agent.
+type clusterAgentStore interface {
+	NodeJoinTokenCluster(ctx context.Context, tokenID string) (string, error)
+	BindK8sClusterAgent(ctx context.Context, cluster, nodeID string) error
+	SetNodeRole(ctx context.Context, nodeID, role string) error
+}
+
+// bindClusterAgent ties a node enrolling with a cluster token to its pending cluster row, before the
+// node exists, so a token for a removed cluster enrolls nothing. It returns "" for an ordinary token.
+func (s *Server) bindClusterAgent(ctx context.Context, tokenID, nodeID string) (string, error) {
+	cs, ok := s.store.(clusterAgentStore)
+	if !ok {
+		return "", nil
+	}
+	cluster, err := cs.NodeJoinTokenCluster(ctx, tokenID)
+	if err != nil {
+		s.logger.Error("agent: enroll: read join token cluster failed", slog.String("error", err.Error()))
+		return "", status.Error(codes.Internal, "internal error")
+	}
+	if cluster == "" {
+		return "", nil
+	}
+	if err := cs.BindK8sClusterAgent(ctx, cluster, nodeID); err != nil {
+		if errors.Is(err, store.ErrK8sClusterNotFound) {
+			return "", status.Error(codes.FailedPrecondition, "the cluster for this token is gone or already has an agent")
+		}
+		s.logger.Error("agent: enroll: bind cluster agent failed", slog.String("error", err.Error()))
+		return "", status.Error(codes.Internal, "internal error")
+	}
+	return cluster, nil
+}
+
+// markClusterAgent gives the enrolled node the cluster agent role so placement skips it.
+func (s *Server) markClusterAgent(ctx context.Context, cluster, nodeID string) {
+	if cluster == "" {
+		return
+	}
+	if cs, ok := s.store.(clusterAgentStore); ok {
+		if err := cs.SetNodeRole(ctx, nodeID, store.NodeRoleClusterAgent); err != nil {
+			s.logger.Error("agent: enroll: set cluster agent role failed", slog.String("node_id", nodeID), slog.String("error", err.Error()))
+		}
 	}
 }

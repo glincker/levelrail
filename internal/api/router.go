@@ -803,6 +803,7 @@ type Router struct {
 	secretConns                  SecretConnectionService                                    // nil until boot wires it: reads return an empty list, writes 501
 	k8sDeploymentRows            K8sDeploymentRows                                          // nil when the store lacks deployment tables: routes return 501
 	k8sClusterRows               K8sClusterRows                                             // nil when the store lacks cluster tables: routes return 501
+	k8sRelay                     K8sRelayOpener                                             // nil until boot wires the agent server: agent clusters report offline
 	cloudConnRows                cloudconn.Rows                                             // nil when the store lacks cloud connections: routes return 501
 	cloudProviders               cloudconn.Registry                                         // nil means the built-in not-implemented providers
 	vault                        VaultSettingsStore                                         // always set, same shape as cloudflareTunnel above

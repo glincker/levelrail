@@ -38,14 +38,16 @@ type K8sCluster struct {
 	LastCheckedAt  time.Time
 	LastCheckClass string
 	Kind           string
+	// AgentNodeID is the node serving a kind agent cluster; empty until the agent enrolls.
+	AgentNodeID string
 }
 
-const k8sClusterCols = "name, server, server_name, auth_mode, ca_fingerprint, context_name, created_by, created_at, last_checked_at, last_check_class, kind" //nolint:gosec // column names, not credentials
+const k8sClusterCols = "name, server, server_name, auth_mode, ca_fingerprint, context_name, created_by, created_at, last_checked_at, last_check_class, kind, agent_node_id" //nolint:gosec // column names, not credentials
 
 func scanK8sCluster(sc interface{ Scan(...any) error }) (K8sCluster, error) {
 	var c K8sCluster
 	var created, checked string
-	if err := sc.Scan(&c.Name, &c.Server, &c.ServerName, &c.AuthMode, &c.CAFingerprint, &c.ContextName, &c.CreatedBy, &created, &checked, &c.LastCheckClass, &c.Kind); err != nil {
+	if err := sc.Scan(&c.Name, &c.Server, &c.ServerName, &c.AuthMode, &c.CAFingerprint, &c.ContextName, &c.CreatedBy, &created, &checked, &c.LastCheckClass, &c.Kind, &c.AgentNodeID); err != nil {
 		return K8sCluster{}, err
 	}
 	if c.Kind == "" {

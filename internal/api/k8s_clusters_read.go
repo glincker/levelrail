@@ -3,6 +3,7 @@ package api
 import (
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/glincker/levelrail/internal/k8sconn"
 	"github.com/glincker/levelrail/internal/store"
@@ -85,11 +86,33 @@ type k8sHealth struct {
 	NodesReady    int     `json:"nodes_ready"`
 	ReadyRatio    float64 `json:"ready_ratio"`
 	Healthy       bool    `json:"healthy"`
+	// Agent cluster fields; absent for a direct cluster.
+	AgentConnected *bool      `json:"agent_connected,omitempty"`
+	AgentVersion   string     `json:"agent_version,omitempty"`
+	AgentLastSeen  *time.Time `json:"agent_last_seen,omitempty"`
+	RelayClass     string     `json:"relay_class,omitempty"`
 }
 
 func (rt *Router) handleGetK8sClusterHealth(w http.ResponseWriter, r *http.Request) {
-	cl, ok := rt.k8sReadClient(w, r)
-	if !ok {
+	if !rt.k8sGate(w, r) {
+		return
+	}
+	c, err := rt.k8sClusterRows.GetK8sCluster(r.Context(), r.PathValue("name"))
+	if errors.Is(err, store.ErrK8sClusterNotFound) {
+		writeError(w, http.StatusNotFound, "cluster not found")
+		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: get k8s cluster failed", err)
+		return
+	}
+	if c.Kind == store.K8sClusterKindAgent {
+		rt.writeK8sAgentHealth(w, r, c)
+		return
+	}
+	cl, err := rt.loadK8sClient(r.Context(), c)
+	if err != nil {
+		writeK8sLoadError(w, err)
 		return
 	}
 	ver, err := cl.ServerVersion(r.Context())

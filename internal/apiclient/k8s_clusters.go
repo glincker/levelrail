@@ -18,6 +18,22 @@ type K8sClusterResource struct {
 	LastCheckedAt  *time.Time `json:"last_checked_at,omitempty"`
 	LastCheckClass string     `json:"last_check_class,omitempty"`
 	Kind           string     `json:"kind,omitempty"`
+	AgentNodeID    string     `json:"agent_node_id,omitempty"`
+}
+
+// K8sAgentConnectResult is the pending agent cluster and its one-time install manifest.
+type K8sAgentConnectResult struct {
+	K8sClusterResource
+	Manifest           string    `json:"manifest"`
+	JoinTokenExpiresAt time.Time `json:"join_token_expires_at"`
+}
+
+// ConnectK8sAgentCluster calls POST /api/v1/clusters with kind agent.
+func (c *Client) ConnectK8sAgentCluster(ctx context.Context, req ConnectK8sClusterRequest) (K8sAgentConnectResult, error) {
+	req.Kind = "agent"
+	var out K8sAgentConnectResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/clusters", req, &out)
+	return out, err
 }
 
 // ConnectK8sClusterRequest carries a kubeconfig, or a server with token and CA.
@@ -32,6 +48,11 @@ type ConnectK8sClusterRequest struct {
 	AllowClusterAdmin bool `json:"allow_cluster_admin,omitempty"`
 	// Kind is remote (default) or local.
 	Kind string `json:"kind,omitempty"`
+	// Agent cluster scope.
+	Namespaces       []string `json:"namespaces,omitempty"`
+	ClusterRead      bool     `json:"cluster_read,omitempty"`
+	Writes           bool     `json:"writes,omitempty"`
+	ControlPlaneAddr string   `json:"control_plane_addr,omitempty"`
 	// Auth is empty, aws_eks (EKS object below), gcp_gke (GKE object below) or azure_aks (AKS object below).
 	Auth string               `json:"auth,omitempty"`
 	EKS  *ConnectK8sEKSParams `json:"eks,omitempty"`
@@ -131,6 +152,11 @@ type K8sHealth struct {
 	NodesReady    int     `json:"nodes_ready"`
 	ReadyRatio    float64 `json:"ready_ratio"`
 	Healthy       bool    `json:"healthy"`
+	// Agent cluster fields.
+	AgentConnected *bool      `json:"agent_connected,omitempty"`
+	AgentVersion   string     `json:"agent_version,omitempty"`
+	AgentLastSeen  *time.Time `json:"agent_last_seen,omitempty"`
+	RelayClass     string     `json:"relay_class,omitempty"`
 }
 
 // GetK8sClusterHealth calls GET /api/v1/clusters/{name}/health.

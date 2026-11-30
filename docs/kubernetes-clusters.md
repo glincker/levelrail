@@ -255,3 +255,17 @@ The feature itself is experimental. See [Feature status](/feature-status) for ho
 - `the host cannot be verified: levelrail needs permission to list ingresses across namespaces`: apply `clusters rbac --cluster-read`. To override, send `skip_host_check` while `k8s.allow_unverified_hosts` is on; the CLI has no flag for it.
 - `an object with this name already exists in the namespace and is not managed by levelrail`: rename the app or remove the object.
 - `another deploy of this app on this cluster is already running`: wait and retry.
+
+## Clusters behind a firewall
+
+Experimental, off by default, and not yet proven on a real cluster. A cluster whose API server accepts no inbound connection can be connected through a small agent that runs inside it and dials out to Levelrail. Levelrail stores no credential for such a cluster: the agent uses its own ServiceAccount, and the Roles you apply are the hard limit.
+
+Requirements: the runtime settings `k8s.clusters_enabled`, `k8s.cluster_agent_enabled`, and a digest pinned `k8s.cluster_agent_image` (empty by default; connecting is refused with a clear message until a root user sets it).
+
+```
+levelrail-cli clusters connect edge --agent --namespace apps [--cluster-read] [--writes]
+```
+
+This creates a pending cluster row and prints a manifest: a Namespace, ServiceAccount, Roles scoped to the namespaces you name, and a Deployment with one replica (Recreate strategy, non-root, read-only filesystem) plus a Secret holding a single-use join token. Levelrail applies nothing. Apply it with your own kubectl before the token expires (the usual node join token lifetime). The manifest holds the token, so it is printed once and not stored. Without `--writes` the agent can only observe.
+
+Once the agent enrolls, the cluster row records its node. That node never receives app placement, and Levelrail opens relay tunnels only to the node stored on the row. `clusters health NAME` reports `agent_connected`, `agent_version`, `agent_last_seen` and `relay_class` (ok, pending, agent_offline, agent_unsupported). Writes honor the emergency lock and deploy freezes. Remove access at any time with `kubectl delete -f` on the manifest, and `clusters disconnect NAME` to forget the row.

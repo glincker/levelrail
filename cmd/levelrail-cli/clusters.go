@@ -57,6 +57,7 @@ func clustersUsage(prog string) string {
   %[1]s clusters connect <name> --eks --region R --eks-cluster C --server URL --ca-file FILE --aws-key-id ID --aws-secret-file FILE [--aws-session-file FILE] [flags]
   %[1]s clusters connect <name> --gke --server URL --ca-file FILE --gcp-key-file FILE [flags]
   %[1]s clusters connect <name> --aks --server URL --ca-file FILE --azure-tenant ID --azure-client-id ID --azure-secret-file FILE [flags]
+  %[1]s clusters connect <name> --agent [--namespace NS,...] [--cluster-read] [--writes] [--control-plane-addr HOST:PORT] [flags]  cluster behind a firewall (experimental)
   %[1]s clusters list [flags]                 connected Kubernetes clusters
   %[1]s clusters show <name> [flags]          one cluster
   %[1]s clusters test <name> [flags]          read-only connection test
@@ -191,7 +192,8 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	var region, eksCluster, awsKeyID, awsSecretFile, awsSessionFile string
 	var gke bool
 	var gcpKeyFile string
-	var aks bool
+	var aks, agentMode, clusterRead, writes bool
+	var namespaces, cpAddr string
 	var azureTenant, azureClientID, azureSecretFile string
 	fs.StringVar(&kubeconfig, "kubeconfig", "", "kubeconfig file to read, or - for stdin; sent once, never stored locally")
 	fs.StringVar(&ctxName, "context", "", "kubeconfig context to use (default: the current one)")
@@ -212,6 +214,11 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	fs.StringVar(&azureTenant, "azure-tenant", "", "Microsoft Entra tenant id (a GUID or a verified domain)")
 	fs.StringVar(&azureClientID, "azure-client-id", "", "service principal application (client) id (not secret)")
 	fs.StringVar(&azureSecretFile, "azure-secret-file", "", "file holding the service principal client secret, or - for stdin")
+	fs.BoolVar(&agentMode, "agent", false, "reach a cluster behind a firewall through an outbound agent; prints an install manifest to apply with your own kubectl")
+	fs.StringVar(&namespaces, "namespace", "", "agent: comma separated target namespaces (default: the server default namespace)")
+	fs.BoolVar(&clusterRead, "cluster-read", false, "agent: also allow read-only node, namespace and ingress lists")
+	fs.BoolVar(&writes, "writes", false, "agent: let the agent create and change workloads (default: observe only)")
+	fs.StringVar(&cpAddr, "control-plane-addr", "", "agent: host:port the agent dials (default: the server advertise address)")
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, rest, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -221,6 +228,27 @@ func runClustersConnect(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	if name == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("a cluster name is required"))
+	}
+	if agentMode {
+		req := apiclient.ConnectK8sClusterRequest{Name: name, ClusterRead: clusterRead, Writes: writes, ControlPlaneAddr: cpAddr}
+		for _, ns := range strings.Split(namespaces, ",") {
+			if ns = strings.TrimSpace(ns); ns != "" {
+				req.Namespaces = append(req.Namespaces, ns)
+			}
+		}
+		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+		res, err := client.ConnectK8sAgentCluster(context.Background(), req)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("connect cluster %q: %w", name, err))
+		}
+		if err := renderResult(stdout, of.Format, of.Query, res, func() {
+			_, _ = fmt.Fprint(stdout, res.Manifest)
+			_, _ = fmt.Fprintf(stderr, "Apply the manifest above with your own kubectl before %s. It holds a one-time join token: do not store it.\n", res.JoinTokenExpiresAt.Format("15:04:05 MST"))
+		}); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return exitOK
 	}
 	if aks {
 		return runClustersConnectAKS(prog, name, aksFlags{

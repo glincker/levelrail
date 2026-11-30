@@ -412,6 +412,10 @@ message TunnelOpenRequest {
   string service = 2;
   uint32 container_port = 3;
   int64 deadline_ns = 4;
+  // kind is empty for an ingress tunnel. "k8s_api" asks a cluster agent (one
+  // advertising "k8s_relay") to serve one Kubernetes API request on the tunnel;
+  // service and container_port are then ignored.
+  string kind = 5;
 }
 
 // TunnelOpenResponse acknowledges the open; failure_reason is empty when the

@@ -280,10 +280,12 @@ func TestK8sLocalKindAllowsLoopbackWithoutGlobalSetting(t *testing.T) {
 
 func TestK8sAgentAndUnknownKindRefused(t *testing.T) {
 	e := newK8sEnv(t, false, true)
-	for _, k := range []string{"agent", "bogus"} {
-		if rec := e.connectKind(e.rt, k); rec.Code != http.StatusBadRequest {
-			t.Fatalf("kind %q = %d, want 400", k, rec.Code)
-		}
+	if rec := e.connectKind(e.rt, "bogus"); rec.Code != http.StatusBadRequest {
+		t.Fatalf("kind bogus = %d, want 400", rec.Code)
+	}
+	// The agent kind is off until k8s.cluster_agent_enabled is set.
+	if rec := e.connectKind(e.rt, "agent"); rec.Code != http.StatusForbidden {
+		t.Fatalf("kind agent = %d, want 403", rec.Code)
 	}
 	if len(e.sec.vals) != 0 {
 		t.Fatal("refused kind stored secrets")
