@@ -116,25 +116,6 @@ func listenPrivate(socket string) (net.Listener, error) {
 	return ln, nil
 }
 
-// privateDir creates dir as 0700, or checks an existing one is not group
-// or world accessible.
-func privateDir(dir string) error {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("dockerguard: create socket dir: %w", err)
-	}
-	info, err := os.Stat(dir)
-	if err != nil {
-		return fmt.Errorf("dockerguard: stat socket dir: %w", err)
-	}
-	if info.Mode().Perm()&0o077 != 0 {
-		return fmt.Errorf("dockerguard: socket dir %s is %s, want 0700 so only this user can reach the guard", dir, info.Mode().Perm())
-	}
-	if uid, other := ownedByOtherUser(info); other {
-		return fmt.Errorf("dockerguard: socket dir %s is owned by uid %d, not this process", dir, uid)
-	}
-	return nil
-}
-
 // maxSocketPath fits sockaddr_un on both Linux (108) and macOS (104).
 const maxSocketPath = 103
 
