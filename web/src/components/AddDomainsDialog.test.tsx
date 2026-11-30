@@ -28,6 +28,13 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
+// The button has its own state tests; here we only check where it is mounted.
+vi.mock('./platform/DomainConnectButton', () => ({
+  DomainConnectButton: ({ domain, kind }: { domain: string; kind: string }) => (
+    <div data-testid="domain-connect">{`${kind}:${domain}`}</div>
+  ),
+}))
+
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
@@ -138,6 +145,9 @@ describe('AddDomainsDialog', () => {
     )
     expect(patches).toHaveLength(3)
     expect(screen.getByText('bad.com')).toBeInTheDocument()
+    expect(
+      screen.getAllByTestId('domain-connect').map((el) => el.textContent),
+    ).toEqual(['app:ok.com', 'app:fine.com'])
     expect(
       screen.getByRole('button', { name: 'Retry failed' }),
     ).toBeInTheDocument()

@@ -50,6 +50,7 @@ import { DomainDnsStatusBadge } from './DomainDnsStatusBadge'
 import { useIsDemo } from '../hooks/useDemo'
 import { DemoSampleDnsCheck } from './demo/DemoSampleResults'
 import { GoLivePanel } from './GoLivePanel'
+import { DomainConnectButton } from './platform/DomainConnectButton'
 import { ServerAddressLine } from './domains/ServerAddressCard'
 import { AddDomainWizard } from './domains/AddDomainWizard'
 import { StandaloneAddBody } from './domains/StandaloneAddBody'
@@ -143,6 +144,9 @@ function ResultRow({
           initial={outcome.result.go_live?.[0]}
           dns={outcome.result.dns_results?.[0]}
         />
+      </div>
+      <div className="mt-2 pl-6 empty:hidden">
+        <DomainConnectButton domain={outcome.domain} kind="app" />
       </div>
       {diagnoseOpen ? (
         <div className="mt-2 pl-6">
