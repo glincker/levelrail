@@ -326,7 +326,7 @@ var Tree = map[string]*Node{
 	"fields":             nil,
 	"channels":           {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "deliveries": nil, "quiet-hours": nil}},
 	"push-subscriptions": {Subs: map[string]*Node{"list": nil, "revoke": nil}},
-	"env":                {Subs: map[string]*Node{"set": nil, "unset": nil, "pull": nil, "push": nil}},
+	"env":                {Subs: map[string]*Node{"set": nil, "unset": nil, "pull": nil, "push": nil, "run": nil}},
 	"shared-env":         {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil}},
 	"backup-targets":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "scan-host-key": nil}},
 	"firewall": {Subs: map[string]*Node{"list": nil, "allow": nil, "deny": nil, "delete": nil, "exposure": nil, "restrict": nil, "unrestrict": nil,
