@@ -33,7 +33,7 @@ var readTopVerbs = map[string]bool{
 // readSubVerbs mark a read-only command inside a group; anything else in a group is guarded.
 var readSubVerbs = map[string]bool{
 	"list": true, "ls": true, "get": true, "show": true, "status": true, "logs": true, "describe": true, "history": true,
-	"search": true, "inspect": true, "tree": true, "health": true, "metrics": true, "events": true, "usage": true,
+	"search": true, "inspect": true, "tree": true, "health": true, "metrics": true, "events": true, "usage": true, "fleet": true,
 }
 
 // leadingValueFlags take a value and may precede the verb; a leading flag not listed here is guarded.

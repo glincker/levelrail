@@ -45,6 +45,7 @@ var Tree = map[string]*Node{
 	}},
 	"apps": {Subs: map[string]*Node{
 		"upgrade-plan":            nil,
+		"template-upgrade":        {Subs: map[string]*Node{"fleet": nil, "bulk": nil}},
 		"upgrade":                 {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil, "channel": nil, "check": nil, "history": nil, "dismiss-notice": nil}},
 		"freeze":                  {Subs: map[string]*Node{"set": nil, "show": nil, "clear": nil}},
 		"protect":                 nil,
