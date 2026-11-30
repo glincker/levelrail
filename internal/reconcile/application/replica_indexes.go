@@ -44,9 +44,13 @@ func (c *Controller) FinishSpread(ctx context.Context) error {
 		return nil
 	}
 	var errs []error
-	if len(c.keptIdx) > 0 {
+	if len(c.keptIdx) > 0 || c.gateOn {
 		c.keptIdx = nil
-		if err := c.retireStale(ctx, c.spreadTargets, c.spreadDesired, false); err != nil {
+		deployed := c.gateOn && c.cutoverDeployed
+		if deployed {
+			c.finishGatedCutover(ctx)
+		}
+		if err := c.retireStale(ctx, c.spreadTargets, c.spreadDesired, deployed); err != nil {
 			errs = append(errs, fmt.Errorf("application/%s: trim moved replicas: %w", c.serviceName, err))
 		}
 	}

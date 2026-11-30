@@ -12,9 +12,9 @@ func spreadSvc(name string, replicas int) store.DesiredService {
 	return store.DesiredService{Name: name, Image: "nginx:1", Port: 80, Replicas: replicas, BindAddress: "public"}
 }
 
-func enableSpread(t *testing.T, rt *Router, on string) {
+func enableSpread(t *testing.T, rt *Router) {
 	t.Helper()
-	if _, err := rt.runtimeSettings.Set(context.Background(), KeyPlacementReplicaSpread, json.RawMessage(on), "test"); err != nil {
+	if _, err := rt.runtimeSettings.Set(context.Background(), KeyPlacementReplicaSpread, json.RawMessage("true"), "test"); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -43,7 +43,7 @@ func TestPlanReplicaSpread_TaintedNodeGetsNone(t *testing.T) {
 	if err := db.SetNodeTaints(ctx, "n3", []store.NodeTaint{{Key: "gpu", Effect: "NoSchedule"}}); err != nil {
 		t.Fatal(err)
 	}
-	enableSpread(t, rt, "true")
+	enableSpread(t, rt)
 	svc := spreadSvc("web", 3)
 	if err := db.SaveDesiredService(ctx, svc); err != nil {
 		t.Fatal(err)
@@ -63,7 +63,7 @@ func TestPlanReplicaSpread_NamedVolumeRefuses(t *testing.T) {
 	ctx := context.Background()
 	seedMNNode(t, db, "n1", nil)
 	seedMNNode(t, db, "n2", nil)
-	enableSpread(t, rt, "true")
+	enableSpread(t, rt)
 	svc := spreadSvc("data", 2)
 	svc.Volumes = []store.ServiceVolume{{Name: "d", ContainerPath: "/data"}}
 	if err := db.SaveDesiredService(ctx, svc); err != nil {
@@ -96,7 +96,7 @@ func TestPlanReplicaSpread_NodeLossReplans(t *testing.T) {
 	seedMNNode(t, db, "n1", nil)
 	seedMNNode(t, db, "n2", nil)
 	seedMNNode(t, db, "n3", nil)
-	enableSpread(t, rt, "true")
+	enableSpread(t, rt)
 	svc := spreadSvc("web", 3)
 	if err := db.SaveDesiredService(ctx, svc); err != nil {
 		t.Fatal(err)
