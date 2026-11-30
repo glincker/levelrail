@@ -36,7 +36,7 @@ func disablePreviewDomain(t *testing.T, f *goLiveFixture) previewDomainDisableRe
 func TestPreviewDomainDisableKeepsAppsBaseWildcard(t *testing.T) {
 	base := libdns.RR{Name: "*.preview", Type: "A", Data: "203.0.113.5", TTL: time.Minute}
 	f := previewDomainSetupFixture(t, base)
-	setIngressDomainsGoLive(t, f, "preview.example.com", "dash.example.com")
+	setIngressDomainsGoLive(t, f, "preview.example.com")
 	trackWildcard(t, f, "*.preview.example.com", "*.preview", "203.0.113.5")
 	if rec := f.do(t, http.MethodPost, previewDomainBase+"/setup", `{"domain":"preview.example.com","confirm":true}`); rec.Code != http.StatusOK {
 		t.Fatalf("setup = %d %s", rec.Code, rec.Body.String())
@@ -198,7 +198,7 @@ func TestPreviewDomainStatusReusesCachedProviderAnswer(t *testing.T) {
 func TestPreviewDomainSettingIgnoresUnsafeValues(t *testing.T) {
 	for _, bad := range []string{"dash.example.com", "example.com", "co.uk"} {
 		f := previewDomainSetupFixture(t)
-		setIngressDomainsGoLive(t, f, "", "dash.example.com")
+		setIngressDomainsGoLive(t, f, "")
 		// Straight into the store, the way a check-skipping write would.
 		if err := f.db.SetRuntimeSetting(context.Background(), runtimesettings.KeyPreviewsDomain, bad, "test", time.Now()); err != nil {
 			t.Fatal(err)
@@ -215,7 +215,7 @@ func TestPreviewDomainSettingIgnoresUnsafeValues(t *testing.T) {
 		return "", false
 	}
 	f := previewDomainSetupFixture(t)
-	setIngressDomainsGoLive(t, f, "", "dash.example.com")
+	setIngressDomainsGoLive(t, f, "")
 	f.rt.runtimeSettings = runtimesettings.New(f.db, env)
 	if got := f.rt.previewDomainSetting(context.Background()); got != "" {
 		t.Fatalf("env seed reached the host code as %q", got)

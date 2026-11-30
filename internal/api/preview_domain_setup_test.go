@@ -63,10 +63,10 @@ func TestPreviewDomainSetupValidation(t *testing.T) {
 			f.patchDomains(t, `{"add":["app.example.com"]}`)
 		}, http.StatusConflict, "app web"},
 		{"primary domain", `{"domain":"dash.example.com"}`, func(t *testing.T, f *goLiveFixture) {
-			setIngressDomainsGoLive(t, f, "", "dash.example.com")
+			setIngressDomainsGoLive(t, f, "")
 		}, http.StatusBadRequest, "dedicated"},
 		{"parent of primary", `{"domain":"example.com"}`, func(t *testing.T, f *goLiveFixture) {
-			setIngressDomainsGoLive(t, f, "", "dash.example.com")
+			setIngressDomainsGoLive(t, f, "")
 		}, http.StatusBadRequest, "dedicated"},
 	}
 	for _, tc := range cases {
@@ -86,14 +86,14 @@ func TestPreviewDomainSetupValidation(t *testing.T) {
 	}
 }
 
-func setIngressDomainsGoLive(t *testing.T, f *goLiveFixture, base, primary string) {
+func setIngressDomainsGoLive(t *testing.T, f *goLiveFixture, base string) {
 	t.Helper()
 	ctx := context.Background()
 	s, err := f.db.GetIngressSettings(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.AppsBaseDomain, s.PrimaryDomain = base, primary
+	s.AppsBaseDomain, s.PrimaryDomain = base, "dash.example.com"
 	if err := f.db.UpdateIngressSettings(ctx, s); err != nil {
 		t.Fatal(err)
 	}

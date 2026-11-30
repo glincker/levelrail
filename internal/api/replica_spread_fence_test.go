@@ -30,7 +30,7 @@ func TestSpreadPlanSkipsNodeWithoutFenceCap(t *testing.T) {
 	for _, id := range []string{"n1", "n2", "n3"} {
 		seedMNNode(t, db, id, nil)
 	}
-	enableSpread(t, rt, "true")
+	enableSpread(t, rt)
 	setFenceRequired(t, rt, "true")
 	svc := spreadSvc("web", 3)
 	if err := db.SaveDesiredService(ctx, svc); err != nil {
@@ -49,7 +49,7 @@ func TestSpreadPlanKeepsNodeWithoutFenceCapWhenSettingOff(t *testing.T) {
 	for _, id := range []string{"n1", "n2", "n3"} {
 		seedMNNode(t, db, id, nil)
 	}
-	enableSpread(t, rt, "true")
+	enableSpread(t, rt)
 	svc := spreadSvc("web", 3)
 	if err := db.SaveDesiredService(ctx, svc); err != nil {
 		t.Fatal(err)
@@ -66,7 +66,7 @@ func TestSpreadPlanAllNodesLackFenceCapStaysHome(t *testing.T) {
 	for _, id := range []string{"n1", "n2"} {
 		seedMNNode(t, db, id, nil)
 	}
-	enableSpread(t, rt, "true")
+	enableSpread(t, rt)
 	setFenceRequired(t, rt, "true")
 	svc := spreadSvc("web", 2)
 	if err := db.SaveDesiredService(ctx, svc); err != nil {
