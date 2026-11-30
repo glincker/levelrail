@@ -3,6 +3,7 @@ package docker
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"sort"
 	"time"
 
@@ -22,6 +23,8 @@ type BuildCacheRecord struct {
 	UsageCount  int
 	CreatedAt   time.Time
 	LastUsedAt  time.Time
+	// Engine names a non-BuildKit source of the record, empty for BuildKit.
+	Engine string
 }
 
 // BuildCacheAdmin lists and prunes the BuildKit cache of one node.
@@ -50,6 +53,11 @@ func (c *Client) BuildCacheRecords(ctx context.Context) ([]BuildCacheRecord, err
 		}
 		out = append(out, rec)
 	}
+	if extra, err := c.extraRecords(ctx); err == nil {
+		out = append(out, extra...)
+	} else {
+		slog.Debug("extra build cache records unavailable", slog.String("error", err.Error()))
+	}
 	sort.Slice(out, func(i, j int) bool { return out[i].SizeBytes > out[j].SizeBytes })
 	return out, nil
 }
@@ -64,10 +72,18 @@ func (c *Client) PruneBuildCacheOlderThan(ctx context.Context, olderThan time.Du
 	if err != nil {
 		return PruneBuildCacheResult{}, fmt.Errorf("docker: prune build cache: %w", err)
 	}
-	if report == nil {
-		return PruneBuildCacheResult{}, nil
+	res := PruneBuildCacheResult{}
+	if report != nil {
+		res = PruneBuildCacheResult{Removed: report.CachesDeleted, ReclaimedBytes: report.SpaceReclaimed}
 	}
-	return PruneBuildCacheResult{Removed: report.CachesDeleted, ReclaimedBytes: report.SpaceReclaimed}, nil
+	if extra, err := c.extraPrune(ctx, olderThan); err == nil {
+		res.Removed = append(res.Removed, extra.Removed...)
+		res.ReclaimedBytes += extra.ReclaimedBytes
+		res.Skipped = extra.Skipped
+	} else {
+		slog.Debug("extra build cache prune failed", slog.String("error", err.Error()))
+	}
+	return res, nil
 }
 
 // PlanBuildCachePrune picks the records a prune of olderThan would remove: idle
