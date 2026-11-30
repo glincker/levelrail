@@ -10,7 +10,7 @@ var dashRunes = string(rune(0x2013)) + string(rune(0x2014))
 
 func TestTemplateMetaIsValid(t *testing.T) {
 	byID := map[string]Template{}
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		byID[tpl.ID] = tpl
 	}
 	for id, m := range templateMeta {

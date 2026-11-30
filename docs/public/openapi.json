@@ -156654,7 +156654,7 @@
     },
     "/api/v1/service-templates": {
       "get": {
-        "description": "Service template catalog (service_templates.go, ADR 015): read-only, static, served straight from internal/catalog.Templates, no store involved. AbilityRead like every other passive view.\n\nRequires the `read` ability.",
+        "description": "Service template catalog (service_templates.go, ADR 015): read-only, static, served straight from internal/catalog.Templates(), no store involved. AbilityRead like every other passive view.\n\nRequires the `read` ability.",
         "operationId": "handleListServiceTemplates",
         "responses": {
           "200": {
@@ -156713,7 +156713,7 @@
             ]
           }
         ],
-        "summary": "Service template catalog (service_templates.go, ADR 015): read-only, static, served straight from internal/catalog.Templates, no store involved.",
+        "summary": "Service template catalog (service_templates.go, ADR 015): read-only, static, served straight from internal/catalog.Templates(), no store involved.",
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],

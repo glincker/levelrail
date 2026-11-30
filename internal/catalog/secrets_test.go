@@ -11,7 +11,7 @@ import (
 // Generatable SERVICE_ tokens are rejected inside command entries, so a
 // template must route generated secrets through environment values.
 func TestTemplates_MagicVarsAllResolve(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		f, err := compose.Parse([]byte(tpl.Compose))
 		if err != nil {
 			continue
@@ -40,7 +40,7 @@ var (
 // A secret-like ${VAR} that nothing generates would resolve from the host
 // shell to an empty string, deploying the service with a blank credential.
 func TestTemplates_SecretRefsAreGeneratedOrDeclared(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		declared := map[string]bool{}
 		// A service's own environment key is expanded by the container
 		// shell, not the host, so $KEY in its command is safe.
@@ -75,7 +75,7 @@ func TestTemplates_SecretRefsAreGeneratedOrDeclared(t *testing.T) {
 // Only environment values and command entries are resolved at deploy
 // time; a SERVICE_ token in an entrypoint or healthcheck stays literal.
 func TestTemplates_NoMagicVarsInEntrypointOrHealthcheck(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		f, err := compose.Parse([]byte(tpl.Compose))
 		if err != nil {
 			continue
@@ -97,7 +97,7 @@ func TestTemplates_NoMagicVarsInEntrypointOrHealthcheck(t *testing.T) {
 // Laravel's AES-256 cipher needs a 32 byte key; "base64:" plus a 32 char
 // generated value decodes to 24 bytes and the app fails to boot.
 func TestTemplates_NoShortBase64AppKey(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		if strings.Contains(tpl.Compose, "base64:$SERVICE_BASE64_32") || strings.Contains(tpl.Compose, "base64:${SERVICE_BASE64_32") {
 			t.Errorf("template %q prefixes base64: to a 32 char generated value (24 decoded bytes); use $SERVICE_PASSWORD_32_APPKEY", tpl.ID)
 		}

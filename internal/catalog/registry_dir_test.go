@@ -16,7 +16,7 @@ func TestRegistryDirRoundTrip(t *testing.T) {
 	for _, g := range got {
 		have[g.ID] = g
 	}
-	for _, w := range Templates {
+	for _, w := range Templates() {
 		g, ok := have[w.ID]
 		if !ok {
 			t.Errorf("catalog template %s is missing from the registry", w.ID)

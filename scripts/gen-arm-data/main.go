@@ -199,7 +199,7 @@ func fail(err error) {
 func main() {
 	check := flag.Bool("check", false, "fail if the file is stale")
 	flag.Parse()
-	body, err := json.MarshalIndent(build(catalog.Templates, catalog.PlatformsData(), staleWindow()), "", "  ")
+	body, err := json.MarshalIndent(build(catalog.Templates(), catalog.PlatformsData(), staleWindow()), "", "  ")
 	if err != nil {
 		fail(err)
 	}

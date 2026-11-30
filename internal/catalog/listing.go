@@ -21,7 +21,7 @@ func ListingFor(t Template) Listing {
 		l := t.Manifest.Listing
 		return Listing{By: l.By, VendorOrg: l.VendorOrg, Proof: l.Proof}
 	}
-	for _, c := range contribTemplates {
+	for _, c := range contribTemplates() {
 		if c.ID == t.ID {
 			return Listing{By: ListingCommunity}
 		}

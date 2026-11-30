@@ -17,7 +17,7 @@ func TestHandleServiceTemplate_GoBatchDescription(t *testing.T) {
 	cookie := loginTestSession(t, rt, db)
 
 	var rustdesk catalog.Template
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		if tpl.ID == "rustdesk-server" {
 			rustdesk = tpl
 			break
@@ -94,7 +94,7 @@ func TestHandleServiceTemplate_GoBatchDescriptionIsPlainText(t *testing.T) {
 		t.Fatalf("decode: %v", err)
 	}
 	var want string
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		if tpl.ID == "mosquitto" {
 			want = tpl.Description
 		}
@@ -116,7 +116,7 @@ func TestHandleServiceTemplate_GoBatchDescriptionIsPlainText(t *testing.T) {
 // field is omitted from the detail body.
 func TestHandleServiceTemplate_GoBatchWithoutDescriptionOmitsField(t *testing.T) {
 	var target catalog.Template
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		if tpl.Manifest == nil && tpl.Description == "" {
 			target = tpl
 			break

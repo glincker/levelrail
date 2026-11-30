@@ -10,10 +10,9 @@ import (
 )
 
 func TestApplyFirstBootTimeout(t *testing.T) {
-	old := catalog.Templates
-	t.Cleanup(func() { catalog.Templates = old })
-	catalog.Templates = append(catalog.Templates[:len(catalog.Templates):len(catalog.Templates)],
-		catalog.Template{ID: "first-boot-fixture", Manifest: &catalog.Manifest{FirstBootSeconds: 600}})
+	cur := catalog.Templates()
+	catalog.SetTemplatesForTest(t, append(cur[:len(cur):len(cur)],
+		catalog.Template{ID: "first-boot-fixture", Manifest: &catalog.Manifest{FirstBootSeconds: 600}}))
 	t.Setenv("APP_TEMPLATE_FIRST_BOOT_MAX_SECONDS", "120")
 
 	rt := &Router{}

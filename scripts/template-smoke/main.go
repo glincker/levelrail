@@ -55,7 +55,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return 2
 	}
-	selected := selectTemplates(catalog.Templates, opts)
+	selected := selectTemplates(catalog.Templates(), opts)
 	if len(selected) == 0 {
 		_, _ = fmt.Fprintln(stderr, "template-smoke: no templates selected")
 		return 2

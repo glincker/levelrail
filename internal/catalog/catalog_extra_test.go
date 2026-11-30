@@ -6,7 +6,7 @@ import (
 )
 
 func TestTemplates_ImagesAreTagged(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		f := templateByID(t, tpl.ID)
 		for name, svc := range f.Services {
 			img := svc.Image
@@ -46,8 +46,8 @@ func TestTemplates_RequiresGPU(t *testing.T) {
 		{"text-embeddings-inference", false},
 		{"ollama", false},
 	}
-	byID := make(map[string]Template, len(Templates))
-	for _, tpl := range Templates {
+	byID := make(map[string]Template, len(Templates()))
+	for _, tpl := range Templates() {
 		byID[tpl.ID] = tpl
 	}
 	for _, tt := range tests {
@@ -67,8 +67,8 @@ func TestTemplates_NewEntriesPresent(t *testing.T) {
 		"vllm", "llama-cpp", "litellm", "langfuse", "flowise", "langflow", "weaviate", "chroma",
 		"milvus", "speaches", "mlflow", "label-studio", "librechat", "authentik", "temporal", "windmill",
 	}
-	have := make(map[string]bool, len(Templates))
-	for _, tpl := range Templates {
+	have := make(map[string]bool, len(Templates()))
+	for _, tpl := range Templates() {
 		have[tpl.ID] = true
 	}
 	for _, id := range ids {

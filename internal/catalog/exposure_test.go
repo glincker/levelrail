@@ -20,7 +20,7 @@ var dataStoreImages = map[string]bool{
 // gate it behind a generated credential, else it is open on every interface.
 // Container-only ports (no host mapping) stay reachable only by the platform.
 func TestTemplates_PublishedDataStorePortsRequireAuth(t *testing.T) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		f, err := compose.Parse([]byte(tpl.Compose))
 		if err != nil {
 			continue

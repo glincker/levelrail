@@ -132,7 +132,7 @@ func selectTop(n int) []catalog.Template {
 			add(tpl)
 		}
 	}
-	for _, tpl := range catalog.Templates {
+	for _, tpl := range catalog.Templates() {
 		add(tpl)
 	}
 	return out

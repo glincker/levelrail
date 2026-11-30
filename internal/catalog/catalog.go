@@ -8,6 +8,8 @@
 // its own comment.
 package catalog
 
+import "sync"
+
 // Template is one deployable entry in the catalog. Compose is a full
 // compose.yaml body, valid against internal/compose's supported
 // subset (see catalog_test.go, which parses and validates every one).
@@ -38,57 +40,89 @@ type Template struct {
 // and GET /api/v1/service-templates/{id}. contribTemplates (contrib.go)
 // are contributor-submitted YAML entries, merged in last so they're
 // indistinguishable from the hand-written Go ones to every consumer.
-var compiledTemplates = concat(
-	starterKitsTemplates,
-	automationTemplates,
-	monitoringTemplates,
-	storageTemplates,
-	analyticsTemplates,
-	infrastructureTemplates,
-	securityTemplates,
-	productivity1Templates,
-	productivity2Templates,
-	productivity3Templates,
-	applicationsTemplates,
-	devtools1Templates,
-	devtools2Templates,
-	dashboardTemplates,
-	financeTemplates,
-	media1Templates,
-	media2Templates,
-	communicationTemplates,
-	databasesTemplates,
-	iotTemplates,
-	aiml1Templates,
-	aiml2Templates,
-	selfhosted1Templates,
-	selfhosted2Templates,
-	selfhosted3Templates,
-	selfhosted4Templates,
-	aiTemplates,
-	devtoolsBatchTemplates,
-	productivityBatchTemplates,
-	automationBatchTemplates,
-	catalogBatch2Templates,
-	catalogBatch3Templates,
-	catalogBatch4Templates,
-	catalogBatch5Templates,
-	catalogBatch6Templates,
-	catalogRustDeskTemplates,
-	catalogGamesTemplates,
-	mailTemplates,
-	catalogDevtoolsInfraTemplates,
-	contribTemplates,
-	manifestTemplates,
+func buildCompiled() []Template {
+	return concat(
+		starterKitsTemplates,
+		automationTemplates,
+		monitoringTemplates,
+		storageTemplates,
+		analyticsTemplates,
+		infrastructureTemplates,
+		securityTemplates,
+		productivity1Templates,
+		productivity2Templates,
+		productivity3Templates,
+		applicationsTemplates,
+		devtools1Templates,
+		devtools2Templates,
+		dashboardTemplates,
+		financeTemplates,
+		media1Templates,
+		media2Templates,
+		communicationTemplates,
+		databasesTemplates,
+		iotTemplates,
+		aiml1Templates,
+		aiml2Templates,
+		selfhosted1Templates,
+		selfhosted2Templates,
+		selfhosted3Templates,
+		selfhosted4Templates,
+		aiTemplates,
+		devtoolsBatchTemplates,
+		productivityBatchTemplates,
+		automationBatchTemplates,
+		catalogBatch2Templates,
+		catalogBatch3Templates,
+		catalogBatch4Templates,
+		catalogBatch5Templates,
+		catalogBatch6Templates,
+		catalogRustDeskTemplates,
+		loadedGames(),
+		mailTemplates,
+		catalogDevtoolsInfraTemplates,
+		contribTemplates(),
+		loadedManifests(),
+	)
+}
+
+var (
+	buildOnce         sync.Once
+	built             bool
+	compiledTemplates []Template
+	allTemplates      []Template
+	registryOnlyMeta  map[string]TemplateMeta
 )
 
-// Templates is compiledTemplates plus the registry-only ids (registry_embed.go).
-var Templates = concat(compiledTemplates, registryOnlyTemplates)
+// ensureBuilt decodes the manifests, contrib files and registry on first use,
+// so a command that never reads the catalog pays nothing at process start.
+func ensureBuilt() {
+	buildOnce.Do(func() {
+		compiledTemplates = buildCompiled()
+		registryOnly, meta := mustLoadRegistryOnly(compiledTemplates)
+		registryOnlyMeta = meta
+		allTemplates = concat(compiledTemplates, registryOnly)
+		mergePlatforms(allTemplates)
+		built = true
+	})
+}
+
+func compiledTemplatesList() []Template {
+	ensureBuilt()
+	return compiledTemplates
+}
+
+// Templates is the compiled catalog plus the registry-only ids (registry_embed.go),
+// built on the first call. Callers must not mutate the returned slice.
+func Templates() []Template {
+	ensureBuilt()
+	return allTemplates
+}
 
 // IsCompiledID reports whether a template is defined by Go sources, contrib
 // files or manifests, as opposed to being served only from the registry folder.
 func IsCompiledID(id string) bool {
-	for _, tpl := range compiledTemplates {
+	for _, tpl := range compiledTemplatesList() {
 		if tpl.ID == id {
 			return true
 		}
@@ -99,7 +133,7 @@ func IsCompiledID(id string) bool {
 // TemplateByID returns the Templates entry with this ID, or false if
 // none matches.
 func TemplateByID(id string) (Template, bool) {
-	for _, tpl := range Templates {
+	for _, tpl := range Templates() {
 		if tpl.ID == id {
 			return tpl, true
 		}
