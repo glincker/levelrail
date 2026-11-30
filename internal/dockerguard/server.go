@@ -24,14 +24,16 @@ type Server struct {
 // Host is the docker host URL clients dial to reach the guard.
 func (s *Server) Host() string { return "unix://" + s.Socket }
 
-// UpstreamSocket turns a docker host URL into the Unix socket path the
-// guard forwards to. Only unix:// hosts can be guarded.
+// UpstreamSocket turns a docker host URL into the address the guard forwards
+// to: a unix socket path, or on Windows a named pipe path from npipe://.
 func UpstreamSocket(host string) (string, error) {
-	path, ok := strings.CutPrefix(host, "unix://")
-	if !ok || path == "" {
-		return "", fmt.Errorf("dockerguard: upstream %q is not a unix socket, only unix:// hosts can be guarded", host)
+	if path, ok := strings.CutPrefix(host, "unix://"); ok && path != "" {
+		return path, nil
 	}
-	return path, nil
+	if pipe, ok := upstreamPipe(host); ok {
+		return pipe, nil
+	}
+	return "", fmt.Errorf("dockerguard: upstream %q cannot be guarded: only unix:// hosts, and npipe:// on Windows", host)
 }
 
 // Listen creates the guard socket at socket (mode 0600, parent 0700) and
@@ -112,25 +114,6 @@ func listenPrivate(socket string) (net.Listener, error) {
 		return nil, fmt.Errorf("dockerguard: chmod %s: %w", socket, err)
 	}
 	return ln, nil
-}
-
-// privateDir creates dir as 0700, or checks an existing one is not group
-// or world accessible.
-func privateDir(dir string) error {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("dockerguard: create socket dir: %w", err)
-	}
-	info, err := os.Stat(dir)
-	if err != nil {
-		return fmt.Errorf("dockerguard: stat socket dir: %w", err)
-	}
-	if info.Mode().Perm()&0o077 != 0 {
-		return fmt.Errorf("dockerguard: socket dir %s is %s, want 0700 so only this user can reach the guard", dir, info.Mode().Perm())
-	}
-	if uid, other := ownedByOtherUser(info); other {
-		return fmt.Errorf("dockerguard: socket dir %s is owned by uid %d, not this process", dir, uid)
-	}
-	return nil
 }
 
 // maxSocketPath fits sockaddr_un on both Linux (108) and macOS (104).
