@@ -164,3 +164,15 @@
 - name: "breaking-change"
   color: "b60205"
   description: Needs an upgrade note in the release
+- name: "state/needs-author"
+  color: "d93f0b"
+  description: Bot state, the author has something to fix
+- name: "state/needs-review"
+  color: "fbca04"
+  description: Bot state, checks green and waiting on a maintainer
+- name: "state/ready"
+  color: "0e8a16"
+  description: Bot state, ready for a maintainer to merge
+- name: "state/blocked"
+  color: "b60205"
+  description: Bot state, held by a blocking label

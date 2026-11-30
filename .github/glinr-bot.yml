@@ -38,3 +38,16 @@ rules:
     authors: ["glinr-bot[bot]"]
     title_prefix: "chore: release"
     actions: [comment]
+
+# Shadow verdict table. Names are check run names; unlisted checks show as
+# advisory. Nothing here is enforced while mode is shadow.
+gate:
+  max_rows: 40
+  required:
+    - "CI required"
+    - "secret-scan / gitleaks"
+  advisory:
+    - "pr-security / zizmor"
+    - "pr-security / Dependency review"
+    - "commit-semver"
+    - "CI / Coverage gate"
