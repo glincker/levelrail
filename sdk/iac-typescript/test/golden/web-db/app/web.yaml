@@ -1,0 +1,37 @@
+version: 1
+kind: App
+metadata:
+  name: web
+spec:
+  project: shop
+  service:
+    build:
+      image: "ghcr.io/acme/web:1.2.3"
+      type: image
+    domains:
+      - shop.example.com
+    env:
+      DATABASE_URL:
+        from:
+          database: shop-db
+          field: url
+      LOG_LEVEL: info
+      STRIPE_KEY:
+        secretRef: STRIPE_KEY
+    health:
+      readiness:
+        interval: "5s"
+        path: "/healthz"
+        timeout: "2s"
+    jobs:
+      - command:
+          - node
+          - scripts/report.js
+        name: nightly-report
+        schedule: "0 3 * * *"
+        timeout: "10m"
+    port: 3000
+    replicas: 2
+    resources:
+      cpu: 0.5
+      memory: "512Mi"

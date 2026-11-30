@@ -1,0 +1,9 @@
+version: 1
+kind: Environment
+metadata:
+  name: production
+spec:
+  env:
+    REGION: eu
+  project: shop
+  protected: true
