@@ -496,5 +496,16 @@
       "approve_token": "Ein signin:approve-Token, das Ihnen gehört",
       "host_command": "Der Befehl approve-signin auf dem Server"
     }
+  },
+  "supplyRuntime": {
+    "sbomLabel": "Aus einer Registry deployte Images scannen",
+    "sbomHint": "Erzeugt beim Deploy auch für fertige Registry-Images eine Stückliste, scannt und prüft sie wie einen Build. Images hinter einem Registry-Login werden übersprungen. Gilt für jede App mit aktivem Scan.",
+    "hoursLabel": "Laufende Releases erneut scannen alle (Stunden)",
+    "hoursHint": "0 schaltet es aus. Sonst wird jede App mit aktivem Scan etwa so oft anhand ihrer gespeicherten Stückliste neu gescannt (max. {{max}}), nie bei ausgelastetem Host. Neue kritische Funde lösen den Alarm für neue kritische Lücken aus.",
+    "perPassLabel": "Apps pro Durchlauf",
+    "perPassHint": "Wie viele Apps ein Durchlauf nacheinander neu scannt, damit eine große Flotte auf mehrere Durchläufe verteilt wird (1 bis {{max}}).",
+    "save": "Neuscan speichern",
+    "saved": "Einstellung der Lieferkette gespeichert.",
+    "error": "Einstellung der Lieferkette konnte nicht gespeichert werden."
   }
 }
