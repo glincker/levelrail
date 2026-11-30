@@ -29,7 +29,9 @@ for app caps only. Setting block_deploys needs a root token.
 Subcommands: dry-run, list, override, paused, resume, rm, set, status
 
 ```
-levelrail-cli: unknown spend caps subcommand "--help"
+error: unknown spend caps subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli spend caps --help
 
 Usage:
   levelrail-cli spend caps list

@@ -168,3 +168,12 @@ func learnServerVersion(serverURL, ver string) {
 	}
 	recordServerVersion(cliProg, serverURL, ver)
 }
+
+// cachedServerVersion is the server version an earlier command recorded for the current URL, or empty.
+func cachedServerVersion(prog string, lookupEnv func(string) (string, bool)) string {
+	dir, err := configDir(prog)
+	if err != nil {
+		return ""
+	}
+	return cliupdate.ServerVersionFor(dir, skewServerURL(prog, lookupEnv))
+}

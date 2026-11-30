@@ -26,7 +26,9 @@ Evidence packs are records for an auditor to examine. They are not a certificati
 Subcommands: complete, keep, list, revoke, show, start
 
 ```
-levelrail-cli: unknown compliance access-review command "--help"
+error: unknown compliance access-review command "--help"
+why:   no command with that name
+next:  levelrail-cli compliance access-review --help
 
 Usage:
   levelrail-cli compliance evidence create --from DATE --to DATE [--out FILE] [--no-wait]   build a signed evidence pack and download it
@@ -47,7 +49,9 @@ Evidence packs are records for an auditor to examine. They are not a certificati
 Subcommands: create, download, list, verify
 
 ```
-levelrail-cli: unknown compliance evidence command "--help"
+error: unknown compliance evidence command "--help"
+why:   no command with that name
+next:  levelrail-cli compliance evidence --help
 
 Usage:
   levelrail-cli compliance evidence create --from DATE --to DATE [--out FILE] [--no-wait]   build a signed evidence pack and download it

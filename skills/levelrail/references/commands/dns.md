@@ -31,7 +31,9 @@ one when both are connected.
 Subcommands: create, delete, list
 
 ```
-levelrail-cli: unknown dns health-checks subcommand "--help"
+error: unknown dns health-checks subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli dns health-checks --help
 ```
 
 ## levelrail-cli dns records
@@ -39,7 +41,9 @@ levelrail-cli: unknown dns health-checks subcommand "--help"
 Subcommands: add, delete, export, import, list, template, update
 
 ```
-levelrail-cli: unknown dns records subcommand "--help"
+error: unknown dns records subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli dns records --help
 
 Usage:
   levelrail-cli dns zones list [--provider P]                       zones the connected provider can see
@@ -65,7 +69,9 @@ one when both are connected.
 Subcommands: create, delete, list, nameservers, verify
 
 ```
-levelrail-cli: unknown dns zones subcommand "--help"
+error: unknown dns zones subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli dns zones --help
 
 Usage:
   levelrail-cli dns zones list [--provider P]                       zones the connected provider can see

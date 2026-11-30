@@ -76,7 +76,9 @@ Usage:
 Subcommands: lift, list
 
 ```
-levelrail-cli: unknown bans subcommand "--help"
+error: unknown bans subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli bans --help
 ```
 
 ## levelrail-cli firewall ingress bots
@@ -94,7 +96,9 @@ Usage:
 Subcommands: add, delete, list, move, update
 
 ```
-levelrail-cli: unknown rules subcommand "--help"
+error: unknown rules subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli rules --help
 
 Usage:
   levelrail-cli firewall ingress status [--scope HOST] [--range 1h|6h|24h]

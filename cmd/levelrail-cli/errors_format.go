@@ -172,7 +172,7 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 			if len(pendingSignInFix) > 0 {
 				login = strings.Join(pendingSignInFix, " ")
 			}
-			return "no saved login or token for this profile", []string{login}, true
+			return "no saved login or token for this profile, a person signs in once; agents and CI pass --token or set " + apiTokenEnvHelp, []string{login}, true
 		}
 		// Only a request that carried a token gets the rejected-credential next line.
 		if inlineNext == "" {

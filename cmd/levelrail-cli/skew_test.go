@@ -125,7 +125,7 @@ func TestSkew_UnknownCommandExplains(t *testing.T) {
 		t.Fatalf("exit %d", code)
 	}
 	got := errb.String()
-	if !strings.Contains(got, "the server (1.5.16) is newer than this CLI (1.0.1)") || !strings.Contains(got, "next:") {
+	if !strings.Contains(got, "this CLI is older than the server, run levelrail-cli-test update") || !strings.Contains(got, "next:") {
 		t.Errorf("missing skew explanation: %q", got)
 	}
 }

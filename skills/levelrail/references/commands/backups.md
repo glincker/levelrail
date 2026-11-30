@@ -139,7 +139,9 @@ Run "levelrail-cli backups schedule <subcommand> -h" for a subcommand's own flag
 Subcommands: add, list
 
 ```
-levelrail-cli: unknown backups targets subcommand "--help"
+error: unknown backups targets subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli backups targets --help
 ```
 
 ## levelrail-cli backups volumes

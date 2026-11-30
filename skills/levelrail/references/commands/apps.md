@@ -678,7 +678,9 @@ or from the variable named by --id-token-env.
 Subcommands: add, list, remove
 
 ```
-levelrail-cli: unknown trust subcommand "--help" (want list, add or remove)
+error: unknown trust subcommand "--help" (want list, add or remove)
+why:   no command with that name
+next:  levelrail-cli trust --help
 ```
 
 ## levelrail-cli apps connections
@@ -1102,7 +1104,9 @@ on stderr, never a failed deploy.
 Subcommands: add, list, remove
 
 ```
-levelrail-cli: unknown trust subcommand "--help" (want list, add or remove)
+error: unknown trust subcommand "--help" (want list, add or remove)
+why:   no command with that name
+next:  levelrail-cli trust --help
 ```
 
 ## levelrail-cli apps health

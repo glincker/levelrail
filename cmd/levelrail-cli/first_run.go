@@ -10,8 +10,8 @@ import (
 )
 
 // notSignedInFix is the 401 message for a request sent with no token, naming the exact fix.
-func notSignedInFix(prog, profile, apiURL string) string {
-	return fmt.Sprintf("not signed in: no saved login for profile %q. A person must run once at a terminal: %s login --api-url %s --profile %s (agents and CI cannot answer the prompts or approve their own sign-in; or pass --token, or set %s). Machine-readable state: %s whoami --json", profile, prog, apiURL, profile, apiTokenEnvHelp, prog)
+func notSignedInFix(_, profile, _ string) string {
+	return fmt.Sprintf("not signed in: no saved login for profile %q", profile)
 }
 
 // signInFixArgv is the login command as argv, for JSON errors an agent can hand to a person or a runner.

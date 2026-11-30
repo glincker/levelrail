@@ -17,6 +17,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/clistyle"
+	"github.com/glincker/levelrail/internal/cliupdate"
 )
 
 // Thresholds and timeouts for the client-side checks, all overridable from the environment.
@@ -79,7 +80,9 @@ type doctorClientDeps struct {
 	LookupIPAddr  func(ctx context.Context, host string) ([]net.IPAddr, error)
 	TLSConfig     *tls.Config
 	RecordVersion func(serverURL, ver string)
-	CLIVersion    string
+	// CachedServerVersion is the version an earlier command recorded for this server, or empty.
+	CachedServerVersion func(serverURL string) string
+	CLIVersion          string
 }
 
 type doctorClientRun struct {
@@ -90,6 +93,7 @@ type doctorClientRun struct {
 	proxy      *url.URL
 	proxyVar   string
 	pinBad     bool
+	dnsFailed  bool
 	reachable  bool
 	serverVer  string
 	serverDate time.Time
@@ -106,7 +110,9 @@ func runDoctorClientChecks(ctx context.Context, in doctorClientInput, d doctorCl
 		return rep
 	}
 	r.proxy, r.proxyVar = doctorProxyFor(d.LookupEnv, r.u.Scheme, r.host, r.port)
-	rep.Checks = append(rep.Checks, r.checkDNS(ctx), r.checkTLS(ctx))
+	dns := r.checkDNS(ctx)
+	r.dnsFailed = dns.Status == doctorFail
+	rep.Checks = append(rep.Checks, dns, r.checkTLS(ctx))
 	api := r.checkAPI(ctx)
 	rep.Checks = append(rep.Checks, api, r.checkProxy(), r.checkSkew(), r.checkClock())
 	rep.OK = true
@@ -271,8 +277,14 @@ func (r *doctorClientRun) httpClient(timeout time.Duration) *http.Client {
 	}
 }
 
+const doctorSkipDNS = "skipped because DNS failed"
+
 func (r *doctorClientRun) checkTLS(ctx context.Context) doctorClientCheck {
 	c := doctorClientCheck{ID: "tls", Name: "TLS"}
+	if r.dnsFailed {
+		c.Status, c.Message = doctorSkipped, doctorSkipDNS
+		return c
+	}
 	if r.u.Scheme != "https" {
 		c.Status, c.Message = doctorSkipped, "the URL is plain http, there is no certificate to check"
 		return c
@@ -340,6 +352,10 @@ func (r *doctorClientRun) checkPin(ctx context.Context, c *doctorClientCheck) {
 // without one it is the public identity route, which still proves reachability and gives a Date header.
 func (r *doctorClientRun) checkAPI(ctx context.Context) doctorClientCheck {
 	c := doctorClientCheck{ID: "api", Name: "Server API"}
+	if r.dnsFailed {
+		c.Status, c.Message = doctorSkipped, doctorSkipDNS
+		return c
+	}
 	if r.pinBad {
 		c.Status, c.Message = doctorSkipped, "not sending the token to a server that does not match its pin"
 		return c
@@ -442,21 +458,35 @@ func (r *doctorClientRun) checkProxy() doctorClientCheck {
 
 func (r *doctorClientRun) checkSkew() doctorClientCheck {
 	c := doctorClientCheck{ID: "version", Name: "Version"}
-	if r.serverVer == "" {
-		c.Status, c.Message = doctorSkipped, "the server version is only read by a successful authenticated call"
+	if r.dnsFailed {
+		c.Status, c.Message = doctorSkipped, doctorSkipDNS
 		return c
 	}
-	if r.d.RecordVersion != nil {
-		r.d.RecordVersion(r.in.APIURL, r.serverVer)
+	server := r.serverVer
+	if server != "" {
+		if r.d.RecordVersion != nil {
+			r.d.RecordVersion(r.in.APIURL, server)
+		}
+	} else if r.d.CachedServerVersion != nil {
+		server = r.d.CachedServerVersion(strings.TrimRight(r.in.APIURL, "/"))
 	}
-	c.Message = fmt.Sprintf("this %s is %s, the server is %s", r.in.Prog, r.d.CLIVersion, r.serverVer)
-	v := evaluateSkew(r.d.CLIVersion, r.serverVer, skewMinorWindow)
+	if server == "" {
+		c.Status = doctorSkipped
+		if r.in.Token == "" {
+			c.Message = "sign in to compare"
+		} else {
+			c.Message = "the server version is only read by a successful authenticated call"
+		}
+		return c
+	}
+	c.Message = fmt.Sprintf("this %s is %s, the server is %s", r.in.Prog, r.d.CLIVersion, server)
+	v := evaluateSkew(r.d.CLIVersion, server, skewMinorWindow)
 	if _, ok := parseSkewVersion(r.d.CLIVersion); !ok {
 		c.Status, c.Message = doctorSkipped, "this is a development build, versions are not compared"
 		return c
 	}
 	if v == skewWarn {
-		_, why, next := skewMessage(r.in.Prog, r.d.CLIVersion, r.serverVer, v, r.d.LookupEnv)
+		_, why, next := skewMessage(r.in.Prog, r.d.CLIVersion, server, v, r.d.LookupEnv)
 		c.Status, c.Why, c.Next = doctorWarn, why, next
 		return c
 	}
@@ -616,6 +646,13 @@ func doctorClientDepsFromEnv(prog string, lookupEnv func(string) (string, bool))
 		CLIVersion:   localVersionInfo().Version,
 		RecordVersion: func(serverURL, ver string) {
 			recordServerVersion(prog, serverURL, ver)
+		},
+		CachedServerVersion: func(serverURL string) string {
+			dir, err := configDir(prog)
+			if err != nil {
+				return ""
+			}
+			return cliupdate.ServerVersionFor(dir, serverURL)
 		},
 	}
 }

@@ -54,6 +54,9 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	if colorDisabled(rawLookupEnv, ciMode) {
 		_ = os.Setenv(envNoColor, "1")
 	}
+	if len(args) > 0 && (args[0] == "--version" || args[0] == "-v") {
+		args = append([]string{"version"}, args[1:]...)
+	}
 	args, debug := extractDebugFlag(args)
 	args, noColorFlag = extractNoColorFlag(args)
 	args, insecureHTTP := extractInsecureHTTPFlag(args)
@@ -501,15 +504,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	case "environments":
 		return runEnvironments(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
-		why, next := splitHintLines(unknownCommandHint(prog, args))
-		if sw, sn, ok := skewExplanation(prog, lookupEnv); ok {
-			if why != "" {
-				sw += "; " + why
-			}
-			why, next = sw, append(sn, next...)
-		}
-		st := errorStyler(stderr, errorsAsJSON)
-		_, _ = fmt.Fprint(stderr, errorHeadLine(st, fmt.Sprintf("unknown command %q", args[0]))+errorTailLines(st, why, next))
+		_, _ = fmt.Fprint(stderr, unknownErrorBlock(stderr, prog, nil, args))
 		return exitUsage
 	}
 }

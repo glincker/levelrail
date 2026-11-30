@@ -18,6 +18,11 @@ var cliProg = "levelrail-cli"
 // closestMatches returns up to three candidates near got, best first. The
 // allowed distance scales with length so short verbs do not match noise.
 func closestMatches(candidates []string, got string) []string {
+	return closestMatchesOpt(candidates, got, true)
+}
+
+// closestMatchesOpt is closestMatches; prefix false keeps only close edits, not longer names that start with got.
+func closestMatchesOpt(candidates []string, got string, prefix bool) []string {
 	limit := 1
 	switch {
 	case len(got) >= 8:
@@ -40,7 +45,7 @@ func closestMatches(candidates []string, got string) []string {
 		if d == 2 && sameLetters(got, c) {
 			d = 1 // a swapped pair of letters is one typo
 		}
-		if d <= limit || (len(got) >= 3 && strings.HasPrefix(c, got)) {
+		if d <= limit || (prefix && len(got) >= 3 && strings.HasPrefix(c, got)) {
 			hits = append(hits, scored{c, d})
 		}
 	}
@@ -81,8 +86,12 @@ func verbCandidates(path []string) []string {
 // unknownVerbHint is the shared next-step text for a mistyped verb: a
 // did-you-mean line when something is close, then where to look next.
 func unknownVerbHint(prog string, path []string, got string) string {
+	return unknownVerbHintOpt(prog, path, got, true)
+}
+
+func unknownVerbHintOpt(prog string, path []string, got string, prefix bool) string {
 	var b strings.Builder
-	if m := closestMatches(verbCandidates(path), got); len(m) > 0 {
+	if m := closestMatchesOpt(verbCandidates(path), got, prefix); len(m) > 0 {
 		full := strings.TrimSpace(strings.Join(path, " "))
 		if full != "" {
 			full += " "
@@ -103,9 +112,9 @@ func unknownVerbHint(prog string, path []string, got string) string {
 
 // unknownCommandHint extends the top-level hint: when the typed noun is
 // close to a real one and the next word is a verb of it, suggest the pair.
-func unknownCommandHint(prog string, args []string) string {
+func unknownCommandHint(prog string, args []string, prefix bool) string {
 	if len(args) > 1 && !strings.HasPrefix(args[1], "-") {
-		for _, noun := range closestMatches(verbCandidates(nil), args[0]) {
+		for _, noun := range closestMatchesOpt(verbCandidates(nil), args[0], prefix) {
 			for _, v := range verbCandidates([]string{noun}) {
 				if v == args[1] {
 					return fmt.Sprintf("did you mean: %s %s %s?\n", prog, noun, v) +
@@ -114,7 +123,7 @@ func unknownCommandHint(prog string, args []string) string {
 			}
 		}
 	}
-	return unknownVerbHint(prog, nil, args[0])
+	return unknownVerbHintOpt(prog, nil, args[0], prefix)
 }
 
 var (
@@ -139,6 +148,10 @@ func (h *hintWriter) Write(p []byte) (int, error) {
 		h.seen = append(h.seen, p...)
 	}
 	h.mu.Unlock()
+	if out := rewriteLegacyUnknown(h.dst, cliProg, p); len(out) != len(p) || string(out) != string(p) {
+		_, err := h.dst.Write(out)
+		return len(p), err
+	}
 	return h.dst.Write(p)
 }
 

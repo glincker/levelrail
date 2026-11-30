@@ -72,7 +72,9 @@ Presets: fastmail, google, mailgun, postmark, proton, ses, zoho.
 Subcommands: list
 
 ```
-levelrail-cli: unknown subcommand "mail audiences --help"
+error: unknown subcommand "mail audiences --help"
+why:   no command with that name
+next:  levelrail-cli --help
 
 Usage:
   levelrail-cli mail status                       show whether the mail server is installed, running and ready
@@ -139,7 +141,9 @@ Presets: fastmail, google, mailgun, postmark, proton, ses, zoho.
 Subcommands: cancel, list, send
 
 ```
-levelrail-cli: unknown subcommand "mail broadcasts --help"
+error: unknown subcommand "mail broadcasts --help"
+why:   no command with that name
+next:  levelrail-cli --help
 
 Usage:
   levelrail-cli mail status                       show whether the mail server is installed, running and ready
@@ -206,7 +210,9 @@ Presets: fastmail, google, mailgun, postmark, proton, ses, zoho.
 Subcommands: apply, check, plan, status
 
 ```
-levelrail-cli: unknown mail dns subcommand "--help"
+error: unknown mail dns subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli mail dns --help
 
 Usage:
   levelrail-cli mail status                       show whether the mail server is installed, running and ready
@@ -273,7 +279,9 @@ Presets: fastmail, google, mailgun, postmark, proton, ses, zoho.
 Subcommands: add, list, remove
 
 ```
-levelrail-cli: unknown subcommand "mail suppressions --help"
+error: unknown subcommand "mail suppressions --help"
+why:   no command with that name
+next:  levelrail-cli --help
 
 Usage:
   levelrail-cli mail status                       show whether the mail server is installed, running and ready

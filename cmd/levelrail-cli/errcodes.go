@@ -34,6 +34,9 @@ type jsonError struct {
 	APICode   string `json:"api_code,omitempty"`
 	RequestID string `json:"request_id,omitempty"`
 	Fix       string `json:"fix,omitempty"`
+	// Why and Next mirror the error, why and next lines of the terminal format.
+	Why  string   `json:"why,omitempty"`
+	Next []string `json:"next,omitempty"`
 	// FixCommand is Fix as argv so an agent can run the remedy without parsing prose.
 	FixCommand []string `json:"fix_command,omitempty"`
 }
@@ -74,6 +77,10 @@ func newJSONError(err error) jsonError {
 		if apiErr.StatusCode == http.StatusUnauthorized {
 			out.FixCommand = pendingSignInFix
 		}
+		_, inline := splitInlineNext(err.Error())
+		if why, next, ok := statusGuidance(cliProg, apiErr, inline); ok {
+			out.Why, out.Next = why, next
+		}
 		if apiErr.RetryAfter > 0 {
 			out.RetryAfter = apiErr.RetryAfter.Round(time.Second).String()
 		}
@@ -82,6 +89,10 @@ func newJSONError(err error) jsonError {
 	default:
 		out.Code = errCodeNetwork
 		out.Hint = "could not reach the control plane: check --api-url and that it is running"
+	}
+	var ce *cliError
+	if apiErr == nil && errors.As(err, &ce) {
+		out.Why, out.Next = ce.Why, ce.Next
 	}
 	return out
 }

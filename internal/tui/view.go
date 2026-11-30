@@ -172,7 +172,7 @@ func (m Model) listLines() []string {
 	name := strings.ToLower(viewNames[m.view])
 	if msg, bad := m.errs[m.sectionOf(m.view)]; bad {
 		if len(m.rows()) == 0 {
-			return []string{m.st.tone[ToneDanger].Render(fmt.Sprintf("Could not load %s: %s", name, clean(msg))), "Still retrying; check the API URL and token with `" + m.opts.Prog + " auth whoami`."}
+			return []string{m.st.tone[ToneDanger].Render(fmt.Sprintf("Could not load %s: %s", name, clean(msg))), "Still retrying; check the API URL and token with `" + m.opts.Prog + " whoami`."}
 		}
 	}
 	if !m.loadedFor(m.view) {

@@ -27,7 +27,9 @@ Every command needs a root token. Run "levelrail-cli sso <area> <verb> -h" for i
 Subcommands: list, set
 
 ```
-levelrail-cli: unknown sso mappings subcommand "--help"
+error: unknown sso mappings subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli sso mappings --help
 ```
 
 ## levelrail-cli sso oidc
@@ -35,7 +37,9 @@ levelrail-cli: unknown sso mappings subcommand "--help"
 Subcommands: evaluate, get, list, set
 
 ```
-levelrail-cli: unknown sso oidc subcommand "--help"
+error: unknown sso oidc subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli sso oidc --help
 ```
 
 ## levelrail-cli sso saml
@@ -43,7 +47,9 @@ levelrail-cli: unknown sso oidc subcommand "--help"
 Subcommands: create, delete, get, import-metadata, list, metadata, update
 
 ```
-levelrail-cli: unknown sso saml subcommand "--help"
+error: unknown sso saml subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli sso saml --help
 ```
 
 ## levelrail-cli sso scim
@@ -71,7 +77,9 @@ Every command needs a root token. Run "levelrail-cli sso <area> <verb> -h" for i
 Subcommands: create, list, revoke, rotate
 
 ```
-levelrail-cli: unknown sso scim tokens subcommand "--help"
+error: unknown sso scim tokens subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli sso scim tokens --help
 ```
 
 ## levelrail-cli sso settings
@@ -79,6 +87,8 @@ levelrail-cli: unknown sso scim tokens subcommand "--help"
 Subcommands: get, set
 
 ```
-levelrail-cli: unknown sso settings subcommand "--help"
+error: unknown sso settings subcommand "--help"
+why:   no command with that name
+next:  levelrail-cli sso settings --help
 ```
 
