@@ -19,6 +19,7 @@ import type {
   DbViewerLimits,
 } from '../../types/databaseViewer'
 import { DataGrid, type GridColumn } from './explorer/DataGrid'
+import { ResultWarnings } from './ResultWarnings'
 import { RowDetailDrawer } from './explorer/RowDetailDrawer'
 import { useCopy } from './explorer/useCopy'
 import { formatSize } from '../../lib/format'
@@ -187,6 +188,7 @@ export function TableDataView({
         </p>
       ) : data ? (
         <>
+          <ResultWarnings warnings={data.warnings} />
           {data.rows.length === 0 ? (
             <p className="rounded-lg border border-border bg-muted/30 px-4 py-4 text-center text-sm text-muted-foreground">
               {filtering || offset > 0
