@@ -48,7 +48,7 @@
       "eks": "Amazon EKS",
       "gke": "Google GKE",
       "aks": "Azure AKS",
-      "eksOnHint": "EKS support is on. Connect it with its API server URL and a service account token for now.",
+      "eksOnHint": "EKS support is on. Connect it with an AWS access key, the cluster API server URL and its CA.",
       "eksOffHint": "Turn on the runtime setting k8s.eks_enabled to use EKS.",
       "settingsLink": "Open Security and runtime",
       "useToken": "Use server and token"

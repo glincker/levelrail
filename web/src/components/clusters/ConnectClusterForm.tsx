@@ -10,6 +10,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { ConnectGuide } from './ConnectGuide'
+import { EksConnectForm } from './EksConnectForm'
 import { suggestClusterName } from '../../lib/clusterName'
 import {
   isLocalClustersDisabled,
@@ -17,7 +18,7 @@ import {
 } from '../../queries/clusters'
 import type { ConnectClusterInput } from '../../types/clusters'
 
-type Mode = 'token' | 'kubeconfig'
+type Mode = 'token' | 'kubeconfig' | 'eks'
 
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
@@ -45,7 +46,7 @@ export function ConnectClusterForm({
   const credsReady =
     mode === 'token'
       ? server.trim() !== '' && token.trim() !== ''
-      : kubeconfig.trim() !== ''
+      : mode === 'kubeconfig' && kubeconfig.trim() !== ''
   const canSubmit = nameValid && credsReady && !connect.isPending
 
   // Secrets are cleared on success so a pasted kubeconfig is never shown again.
@@ -102,8 +103,29 @@ export function ConnectClusterForm({
           setIsLocal(local)
           setShowGuide(false)
         }}
+        onUseEks={() => {
+          setMode('eks')
+          setShowGuide(false)
+        }}
       />
     )
+  }
+
+  const modeSwitch = (
+    <SegmentedControl<Mode>
+      aria-label={t('connect.mode')}
+      value={mode}
+      onValueChange={setMode}
+      options={[
+        { value: 'token', label: t('connect.modeToken') },
+        { value: 'kubeconfig', label: t('connect.modeKubeconfig') },
+        { value: 'eks', label: t('connect.modeEks') },
+      ]}
+    />
+  )
+
+  if (mode === 'eks') {
+    return <EksConnectForm existing={existing} modeSwitch={modeSwitch} />
   }
 
   return (
@@ -124,15 +146,7 @@ export function ConnectClusterForm({
         >
           {t('guide.open')}
         </Button>
-        <SegmentedControl<Mode>
-          aria-label={t('connect.mode')}
-          value={mode}
-          onValueChange={setMode}
-          options={[
-            { value: 'token', label: t('connect.modeToken') },
-            { value: 'kubeconfig', label: t('connect.modeKubeconfig') },
-          ]}
-        />
+        {modeSwitch}
       </div>
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,12rem)_1fr_1fr]">

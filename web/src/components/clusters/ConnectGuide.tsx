@@ -19,7 +19,8 @@ const ROUTES: readonly GuideRoute[] = [
 
 export function ConnectGuide({
   onUseForm,
-}: Readonly<{ onUseForm: (local: boolean) => void }>) {
+  onUseEks,
+}: Readonly<{ onUseForm: (local: boolean) => void; onUseEks: () => void }>) {
   const { t } = useTranslation('clusters')
   const settings = useRuntimeSettings()
   const [reachable, setReachable] = useState<Answer>('unsure')
@@ -190,10 +191,10 @@ export function ConnectGuide({
                 type="button"
                 size="sm"
                 onClick={() => {
-                  onUseForm(false)
+                  onUseEks()
                 }}
               >
-                {t('guide.cloud.useToken')}
+                {t('guide.cloud.useEks')}
               </Button>
             </div>
           ) : (

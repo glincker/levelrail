@@ -55,6 +55,16 @@ export interface ConnectClusterInput {
   ca?: string
   allow_cluster_admin?: boolean
   kind?: ClusterKind
+  auth?: 'aws_eks'
+  eks?: EksConnectCredentials
+}
+
+export interface EksConnectCredentials {
+  region: string
+  cluster_name: string
+  access_key_id: string
+  secret_access_key: string
+  session_token?: string
 }
 
 export interface DeployK8sInput {
