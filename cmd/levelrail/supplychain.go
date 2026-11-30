@@ -10,6 +10,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/profile"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/supplychain"
 )
@@ -45,6 +46,7 @@ func newSupplyChainService(ctx context.Context, logger *slog.Logger, db *store.D
 		DataDir:   dataDir,
 		Namespace: namespace,
 		Logger:    logger,
+		Live:      runtimesettings.New(db, os.LookupEnv),
 	})
 	svc.Start(ctx)
 	return svc

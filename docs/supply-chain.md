@@ -67,7 +67,7 @@ Each deploy's **Supply chain** section (in the deployments drawer and on the per
 | `block_on_critical` | recorded | **does not go live** |
 | `block_on_high` | critical or high, recorded | **does not go live** |
 
-A blocked deploy fails with the reason, `desired state` is not changed and the previous release keeps serving. If the scanner is unavailable, times out or fails, the gate fails open and the deploy records that the scan did not complete. A scanner report that is not in the expected format counts as a failed scan, never as a clean one.
+A blocked deploy fails with the reason, `desired state` is not changed and the previous release keeps serving. If the scanner is unavailable, times out or fails, the gate fails open by default and the deploy records that the scan did not complete. Set the runtime setting `supply_chain.gate_on_scan_failure` to `closed` (API, `levelrail-cli settings runtime set`, or the dashboard) and a `block_on_critical` or `block_on_high` app is blocked instead, with the code `scan_unavailable` and the cause (scanner failed, timed out or returned an unreadable report) in the reason. The one-shot override still lets that release through. A registry or scanner outage blocks deploys of those apps while it is set to `closed`. A scanner report that is not in the expected format counts as a failed scan, never as a clean one.
 
 Every service of a multi-service deploy is gated on its own settings, and one blocked service does not let the others skip their gate. Changing scanning settings never arms, restores or extends an override: turning the gate away from `block_on_critical` disarms it.
 

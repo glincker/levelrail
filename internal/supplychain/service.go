@@ -50,6 +50,16 @@ type Deps struct {
 	// Namespace prefixes labels and names of scan containers (the brand short name).
 	Namespace string
 	Logger    *slog.Logger
+	// Live reads runtime settings on each decision; nil falls back to the Config seeds.
+	Live Live
+}
+
+// Live is the runtime settings reader; *runtimesettings.Service satisfies it.
+type Live interface {
+	String(ctx context.Context, key string) string
+	Int(ctx context.Context, key string) int
+	Duration(ctx context.Context, key string) time.Duration
+	Source(ctx context.Context, key string) string
 }
 
 // Service records SBOMs, scans them on demand and gates releases. It holds no
@@ -89,7 +99,8 @@ func New(cfg Config, deps Deps, opts ...Option) *Service {
 func (s *Service) Config() Config { return s.cfg }
 
 // BlockedError is returned to the deploy pipeline when the gate blocks a release.
-type BlockedError struct{ Reason string }
+// Code is one of the Code constants.
+type BlockedError struct{ Reason, Code string }
 
 func (e *BlockedError) Error() string { return "supply chain gate blocked this release: " + e.Reason }
 
@@ -183,9 +194,9 @@ func (s *Service) AfterBuild(ctx context.Context, app, attemptID string, att bui
 	}
 	scan, scanErr := s.scanAndStore(ctx, rec, att.SBOM)
 	if scanErr != nil {
-		s.log.Warn("supplychain: scan failed, release allowed", slog.String("app", app), slog.String("attempt_id", attemptID), slog.String("error", scanErr.Error()))
+		s.log.Warn("supplychain: scan did not complete", slog.String("app", app), slog.String("attempt_id", attemptID), slog.String("error", scanErr.Error()))
 	}
-	return s.applyGate(ctx, settings, rec, scan)
+	return s.applyGate(ctx, settings, rec, scan, scanErr)
 }
 
 // persist saves rec unless it is transient.
@@ -196,13 +207,14 @@ func (s *Service) persist(ctx context.Context, rec Record) error {
 	return s.deps.Store.SaveRecord(ctx, rec)
 }
 
-func (s *Service) applyGate(ctx context.Context, settings Settings, rec *Record, scan *ScanSummary) error {
+func (s *Service) applyGate(ctx context.Context, settings Settings, rec *Record, scan *ScanSummary, scanErr error) error {
 	override := ""
 	unknown := 0
-	if scan != nil && s.cfg.FailClosed {
+	failClosed := s.failClosed(ctx)
+	if scan != nil && failClosed {
 		unknown = scan.Counts.Unknown
 	}
-	needsOverride := scan == nil && s.cfg.FailClosed
+	needsOverride := scan == nil && failClosed
 	if scan != nil {
 		needsOverride = scan.Counts.Critical+unknown+gateHighCount(settings.Gate, scan) > 0
 	}
@@ -214,13 +226,16 @@ func (s *Service) applyGate(ctx context.Context, settings Settings, rec *Record,
 			override = reason
 		}
 	}
-	d := DecideStrict(settings.Gate, scan, override, s.cfg.FailClosed)
+	d := DecideStrict(settings.Gate, scan, override, failClosed)
+	if d.Code == CodeScanUnavailable && scanErr != nil {
+		d.Reason += " (" + scanFailureCause(scanErr) + ")"
+	}
 	rec.GateAction, rec.GateReason = d.Action, d.Reason
 	if err := s.persist(ctx, *rec); err != nil {
 		s.log.Warn("supplychain: save gate decision failed", slog.String("app", rec.App), slog.String("attempt_id", rec.AttemptID), slog.String("error", err.Error()))
 	}
 	if d.Blocked() {
-		return &BlockedError{Reason: d.Reason}
+		return &BlockedError{Reason: d.Reason, Code: d.Code}
 	}
 	return nil
 }
