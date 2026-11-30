@@ -149,6 +149,14 @@ func (rt *Router) handleListStorageBuckets(w http.ResponseWriter, r *http.Reques
 		if b.Purpose == store.StorageBucketPurposeAssets || (app != "" && !bucketBoundTo(apps[b.ID], app)) {
 			continue
 		}
+		allowed, err := rt.bucketAllowed(r, apps[b.ID], AbilityRead)
+		if err != nil {
+			rt.internalError(w, "api: bucket scope check failed", err)
+			return
+		}
+		if !allowed {
+			continue
+		}
 		out = append(out, bucketResource(b, apps[b.ID]))
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -277,6 +285,65 @@ func (rt *Router) loadBucket(w http.ResponseWriter, r *http.Request) (*StorageDe
 	return d, b, true
 }
 
+// loadBucketFor is loadBucket plus the bucket's team scope, refused like an
+// unknown id so a bucket outside the caller's teams does not leak its existence.
+func (rt *Router) loadBucketFor(w http.ResponseWriter, r *http.Request, ability string) (*StorageDeps, store.StorageBucket, bool) {
+	d, b, ok := rt.loadBucket(w, r)
+	if !ok {
+		return nil, store.StorageBucket{}, false
+	}
+	apps, err := rt.bucketAppRefs(r.Context(), d, b.ID)
+	if err != nil {
+		rt.internalError(w, "api: get bucket bindings failed", err)
+		return nil, store.StorageBucket{}, false
+	}
+	allowed, err := rt.bucketAllowed(r, apps, ability)
+	if err != nil {
+		rt.internalError(w, "api: bucket scope check failed", err)
+		return nil, store.StorageBucket{}, false
+	}
+	if !allowed {
+		writeError(w, http.StatusNotFound, "bucket not found")
+		return nil, store.StorageBucket{}, false
+	}
+	return d, b, true
+}
+
+// bucketAllowed scopes a bucket to the teams of the apps it is bound to. An
+// unbound bucket has no owning team, so like a storage destination it stays instance wide.
+func (rt *Router) bucketAllowed(r *http.Request, apps []bucketAppRef, ability string) (bool, error) {
+	if len(apps) > 0 {
+		names := make([]string, 0, len(apps))
+		for _, a := range apps {
+			names = append(names, a.AppName)
+		}
+		denied, err := rt.firstDeniedRef(r, ability, appRefs(names))
+		return denied == nil, err
+	}
+	_, _, abilities, err := rt.callerPrincipal(r)
+	if err != nil {
+		return false, err
+	}
+	if !hasAbility(abilities, ability) {
+		return false, nil
+	}
+	return rt.callerIsInstanceMember(r)
+}
+
+// callerIsInstanceMember reports whether the caller belongs to the default
+// team (or is root): storage destinations and their keys are instance wide.
+func (rt *Router) callerIsInstanceMember(r *http.Request) (bool, error) {
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		return false, err
+	}
+	scope, err := rt.principalTeamScope(r.Context(), principalType, principalID)
+	if err != nil {
+		return false, err
+	}
+	return scope == nil || scope.instance, nil
+}
+
 func (rt *Router) bucketAppRefs(ctx context.Context, d *StorageDeps, id string) ([]bucketAppRef, error) {
 	bindings, err := d.Buckets.ListStorageBucketBindings(ctx, "")
 	if err != nil {
@@ -287,7 +354,7 @@ func (rt *Router) bucketAppRefs(ctx context.Context, d *StorageDeps, id string) 
 
 // handleGetStorageBucket handles GET /api/v1/storage/buckets/{id}.
 func (rt *Router) handleGetStorageBucket(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityRead)
 	if !ok {
 		return
 	}
@@ -307,7 +374,7 @@ type updateStorageBucketRequest struct {
 
 // handleUpdateStorageBucket handles PATCH /api/v1/storage/buckets/{id}: only the fields sent change.
 func (rt *Router) handleUpdateStorageBucket(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityWriteSensitive)
 	if !ok {
 		return
 	}
@@ -342,7 +409,7 @@ func (rt *Router) handleUpdateStorageBucket(w http.ResponseWriter, r *http.Reque
 
 // handleDeleteStorageBucket handles DELETE /api/v1/storage/buckets/{id}; ?purge=true also deletes its objects.
 func (rt *Router) handleDeleteStorageBucket(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityWriteSensitive)
 	if !ok {
 		return
 	}
@@ -392,7 +459,7 @@ func (rt *Router) handleListAppBuckets(w http.ResponseWriter, r *http.Request) {
 
 // handleBindAppBucket handles PUT /api/v1/apps/{name}/buckets/{id}: the next container start gets the bucket's env vars.
 func (rt *Router) handleBindAppBucket(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityWriteSensitive)
 	if !ok {
 		return
 	}
@@ -462,7 +529,7 @@ type bucketObjectsResource struct {
 
 // handleListBucketObjects handles GET /api/v1/storage/buckets/{id}/objects?prefix=&token=&limit=. Keys are relative to the bucket.
 func (rt *Router) handleListBucketObjects(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityReadSensitive)
 	if !ok {
 		return
 	}
@@ -495,7 +562,7 @@ type bucketUsageResource struct {
 
 // handleBucketUsage handles GET /api/v1/storage/buckets/{id}/usage.
 func (rt *Router) handleBucketUsage(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityRead)
 	if !ok {
 		return
 	}
@@ -527,7 +594,7 @@ func (rt *Router) bucketHasRoom(ctx context.Context, client *objectstore.Client,
 
 // handleUploadBucketObject handles PUT /api/v1/storage/buckets/{id}/objects?key=: the raw body becomes the object.
 func (rt *Router) handleUploadBucketObject(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityWrite)
 	if !ok {
 		return
 	}
@@ -637,7 +704,7 @@ func (rt *Router) streamBucketObject(w http.ResponseWriter, r *http.Request, d *
 
 // handleDownloadBucketObject handles GET /api/v1/storage/buckets/{id}/objects/download?key=.
 func (rt *Router) handleDownloadBucketObject(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityReadSensitive)
 	if !ok {
 		return
 	}
@@ -646,7 +713,7 @@ func (rt *Router) handleDownloadBucketObject(w http.ResponseWriter, r *http.Requ
 
 // handleDeleteBucketObject handles DELETE /api/v1/storage/buckets/{id}/objects?key=.
 func (rt *Router) handleDeleteBucketObject(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityWrite)
 	if !ok {
 		return
 	}
@@ -682,7 +749,7 @@ type presignResource struct {
 
 // handlePresignBucketObject handles POST /api/v1/storage/buckets/{id}/presign.
 func (rt *Router) handlePresignBucketObject(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityReadSensitive)
 	if !ok {
 		return
 	}
@@ -696,6 +763,21 @@ func (rt *Router) handlePresignBucketObject(w http.ResponseWriter, r *http.Reque
 	if req.Method != http.MethodGet && req.Method != http.MethodPut {
 		writeError(w, http.StatusBadRequest, "method must be GET or PUT")
 		return
+	}
+	if req.Method == http.MethodPut {
+		apps, err := rt.bucketAppRefs(r.Context(), d, b.ID)
+		if err != nil {
+			rt.internalError(w, "api: get bucket bindings failed", err)
+			return
+		}
+		// A presigned PUT writes objects, so it needs the same ability as an upload.
+		if allowed, err := rt.bucketAllowed(r, apps, AbilityWrite); err != nil {
+			rt.internalError(w, "api: bucket scope check failed", err)
+			return
+		} else if !allowed {
+			writeError(w, http.StatusForbidden, "presigning an upload needs the write ability")
+			return
+		}
 	}
 	if req.ExpiresSeconds <= 0 {
 		req.ExpiresSeconds = defaultPresignSeconds
@@ -744,7 +826,7 @@ func (rt *Router) handlePresignBucketObject(w http.ResponseWriter, r *http.Reque
 
 // handleSweepStorageBucket handles POST /api/v1/storage/buckets/{id}/lifecycle/run.
 func (rt *Router) handleSweepStorageBucket(w http.ResponseWriter, r *http.Request) {
-	d, b, ok := rt.loadBucket(w, r)
+	d, b, ok := rt.loadBucketFor(w, r, AbilityWrite)
 	if !ok {
 		return
 	}

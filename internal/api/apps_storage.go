@@ -51,6 +51,14 @@ func (rt *Router) handleSetAppStorage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Destinations carry instance wide keys, so a tenant may not attach one.
+	if member, err := rt.callerIsInstanceMember(r); err != nil {
+		rt.internalError(w, "api: set app storage: scope check failed", err)
+		return
+	} else if !member {
+		writeError(w, http.StatusBadRequest, "unknown storage_target_id")
+		return
+	}
 	if _, err := rt.backupTargets.GetBackupTarget(r.Context(), req.StorageTargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusBadRequest, "unknown storage_target_id")
 		return
