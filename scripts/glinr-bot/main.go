@@ -178,7 +178,26 @@ func main() {
 	if policy.Mode == ModeEnforce {
 		done = act(ctx, c, repo, pr, p, v, info)
 	}
-	if err := upsertComment(ctx, c, repo, pr, renderComment(v, policy.Mode, done)); err != nil {
+	body := renderComment(v, policy.Mode, done)
+	state := ""
+	if runs, err := loadChecks(ctx, c, repo, p.Head.SHA); err != nil {
+		fmt.Fprintf(os.Stderr, "glinr-bot: checks unavailable: %v\n", err)
+	} else {
+		rep := BuildGate(policy.Gate, runs)
+		state = DecideState(StateInput{
+			Blocked:       blockedBy(policy, info),
+			Draft:         info.Draft,
+			RequiredFail:  len(rep.RequiredFailed) > 0,
+			RequiredWait:  len(rep.RequiredPending) > 0,
+			HumanApproved: humanApproved(ctx, c, repo, pr, p.Head.SHA),
+			RuleApproves:  ruleApproves(v),
+		})
+		body += renderGate(rep, state, policy.Gate.MaxRows)
+		if err := syncStateLabel(ctx, c, repo, pr, info.Labels, state); err != nil {
+			fmt.Fprintf(os.Stderr, "glinr-bot: state label: %v\n", err)
+		}
+	}
+	if err := upsertComment(ctx, c, repo, pr, body); err != nil {
 		fail("%v", err)
 	}
 	fmt.Printf("glinr-bot: %s#%s mode=%s rule=%q actions=%v done=%v\n", repo, pr, policy.Mode, v.Rule, v.Actions, done)

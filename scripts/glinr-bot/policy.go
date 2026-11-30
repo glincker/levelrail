@@ -24,11 +24,12 @@ const (
 
 // Policy is the repo's .github/glinr-bot.yml, always read from the base branch.
 type Policy struct {
-	Version     int      `yaml:"version"`
-	Mode        string   `yaml:"mode"`
-	DenyPaths   []string `yaml:"deny_paths"`
-	BlockLabels []string `yaml:"block_labels"`
-	Rules       []Rule   `yaml:"rules"`
+	Version     int        `yaml:"version"`
+	Mode        string     `yaml:"mode"`
+	DenyPaths   []string   `yaml:"deny_paths"`
+	BlockLabels []string   `yaml:"block_labels"`
+	Gate        GatePolicy `yaml:"gate"`
+	Rules       []Rule     `yaml:"rules"`
 }
 
 // Rule is one set of conditions and the actions earned when all hold.
