@@ -20,6 +20,11 @@ Each rule is **enforce** (blocks the deploy), **warn** (reported, never blocks) 
 | `forbid_host_mounts` | allowed path prefixes (optional) | `policy_host_mount_forbidden` |
 | `required_labels` | label keys | `policy_label_required` |
 | `max_replicas` | replica ceiling | `policy_replicas_exceeded` |
+| `forbid_latest_tag` | none | `policy_latest_tag_forbidden` |
+| `require_image_digest` | none | `policy_image_digest_required` |
+| `require_resource_limits` | none | `policy_resource_limits_required` |
+
+`forbid_latest_tag` flags an image with no tag or the `latest` tag; a digest pin passes. `require_image_digest` needs `name@sha256:digest`. `require_resource_limits` needs both a memory and a CPU limit. All three are off until you set a mode. A backup requirement is not available yet.
 
 A ceiling treats a missing limit as exceeding it, so an app with no memory limit fails a memory ceiling.
 
