@@ -50,7 +50,7 @@ var completeVerbKinds = buildVerbKinds(map[string][]string{
 		"apps get", "apps deploy", "apps wait", "apps restart", "apps stop", "apps start", "apps delete", "apps status",
 		"apps logs", "apps rollback", "apps scale", "apps sleep", "apps diagnose", "apps metrics", "apps exec",
 		"apps settings", "apps timeline", "apps revert", "apps summary",
-		"apps scan exceptions list", "apps scan exceptions add", "apps scan exceptions remove",
+		"env run", "apps scan exceptions list", "apps scan exceptions add", "apps scan exceptions remove",
 	},
 	kindNodes: {
 		"nodes get", "nodes delete", "nodes cordon", "nodes uncordon", "nodes drain", "nodes workloads", "nodes set-labels",
