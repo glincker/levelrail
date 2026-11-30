@@ -820,6 +820,7 @@ var DispatchedVerbs = []string{
 	"template",
 	"templates",
 	"test",
+	"theme",
 	"thresholds",
 	"timeline",
 	"tls",

@@ -61,6 +61,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	args, debug := extractDebugFlag(args)
 	args, noColorFlag = extractNoColorFlag(args)
+	args, themeFlag = extractThemeFlag(args)
 	args, insecureHTTP := extractInsecureHTTPFlag(args)
 	var noInput bool
 	args, noInput = extractNoInputFlag(args)
@@ -78,6 +79,7 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	errorsAsJSON = wantsJSONOutput(args)
 	// Reset every run so a saved setting never leaks between calls in one process.
 	defaultOutput = readSetting(prog, settingOutput)
+	resolveActiveTheme(prog, stderr, rawLookupEnv)
 	installServerTrust(prog, args, stderr, lookupEnv)
 	apiclient.ResetServerPins()
 	if debug {
@@ -374,6 +376,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runGoLiveChecklist(prog, args[1:], stdout, stderr, lookupEnv)
 	case "doctor":
 		return runDoctor(prog, args[1:], stdout, stderr, lookupEnv)
+	case "theme":
+		return runTheme(prog, args[1:], stdout, stderr, lookupEnv)
 	case "swap":
 		return runSwap(prog, args[1:], stdout, stderr, lookupEnv)
 	case "setup":

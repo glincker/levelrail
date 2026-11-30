@@ -55,7 +55,11 @@ func errorStyler(w io.Writer, jsonOut bool) clistyle.Styler {
 		w = hw.dst
 	}
 	mode := clistyle.DetectMode(clistyle.Lookup(lookup), w, clistyle.Options{NoColor: noColorFlag, JSON: jsonOut, CI: ciMode})
-	return clistyle.New(mode, false)
+	st := clistyle.New(mode, false)
+	if activeTheme.Name != "" {
+		st = st.WithTheme(activeTheme)
+	}
+	return st
 }
 
 // errorLines is the stable three-label block. Labels are padded so the values align.

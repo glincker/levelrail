@@ -104,6 +104,15 @@ entries:
     deterministic: content
     note: verb set only; the nesting in internal/clitree/tree.go stays hand-written, TestCommandTree_MatchesDispatchSwitches compares both
 
+  - id: clitheme
+    kind: generator
+    run: ["go:./scripts/gen-clitheme"]
+    check_run: ["go:./scripts/gen-clitheme", "--check"]
+    inputs: ["web/src/styles/tokens/glinr.tokens.json", "scripts/gen-clitheme/**"]
+    outputs: ["internal/clistyle/theme_tokens_gen.go"]
+    deterministic: content
+    note: CLI role colors derived from the shared web design tokens
+
   - id: template-catalog-docs
     kind: generator
     run: ["go:./scripts/gen-template-catalog-docs"]
