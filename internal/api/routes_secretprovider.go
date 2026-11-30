@@ -30,6 +30,7 @@ type secretProviderResource struct {
 	ClientID   string     `json:"client_id,omitempty"`
 	UpdatedAt  time.Time  `json:"updated_at"`
 	GraceUntil *time.Time `json:"rotation_grace_until,omitempty"`
+	Warnings   []string   `json:"warnings,omitempty"`
 }
 
 type secretProviderListResponse struct {
@@ -37,8 +38,9 @@ type secretProviderListResponse struct {
 }
 
 type secretProviderTestResponse struct {
-	OK     bool   `json:"ok"`
-	Reason string `json:"reason,omitempty"`
+	OK       bool     `json:"ok"`
+	Reason   string   `json:"reason,omitempty"`
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 type putSecretProviderRequest struct {
@@ -63,6 +65,7 @@ func toSecretProviderResource(cfg secretprovider.Config, hasToken bool) secretPr
 	res := secretProviderResource{
 		Name: cfg.Name, Type: cfg.Type, Project: cfg.Project, Environment: cfg.Environment,
 		Path: cfg.Path, BaseURL: cfg.BaseURL, SelfHosted: cfg.BaseURL != "", HasToken: hasToken, UpdatedAt: cfg.UpdatedAt,
+		Warnings: cfg.Warnings(),
 	}
 	if !cfg.GraceUntil.IsZero() && time.Now().Before(cfg.GraceUntil) {
 		g := cfg.GraceUntil
@@ -180,8 +183,8 @@ func (rt *Router) handleTestSecretProvider(w http.ResponseWriter, r *http.Reques
 	}
 	tun := secretprovider.TunablesFrom(rt.runtimeSettings)(r.Context())
 	if err := secretprovider.Default().Test(r.Context(), cfg, token, tun); err != nil {
-		writeJSON(w, http.StatusOK, secretProviderTestResponse{Reason: err.Error()})
+		writeJSON(w, http.StatusOK, secretProviderTestResponse{Reason: err.Error(), Warnings: cfg.Warnings()})
 		return
 	}
-	writeJSON(w, http.StatusOK, secretProviderTestResponse{OK: true})
+	writeJSON(w, http.StatusOK, secretProviderTestResponse{OK: true, Warnings: cfg.Warnings()})
 }

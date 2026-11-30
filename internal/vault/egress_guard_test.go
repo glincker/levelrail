@@ -12,16 +12,35 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-func TestVaultPlainHTTPOnlyToLoopback(t *testing.T) {
-	r := NewResolverWith(func(context.Context) Tunables { return Tunables{Timeout: time.Second, AllowPrivate: true} })
-	cfg := store.VaultSettings{Address: "http://10.0.0.5:8200", AuthMethod: store.VaultAuthMethodToken}
-	if _, err := r.Resolve(context.Background(), cfg, "static", "app", "k"); !errors.Is(err, ErrInsecureAddress) {
-		t.Fatalf("plain http to a remote host must be refused, got %v", err)
+func TestVaultPlainHTTPPrivateNeedsAllowPrivate(t *testing.T) {
+	for _, addr := range []string{"http://10.0.0.5:8200", "http://172.16.4.2:8200", "http://192.168.1.10:8200", "http://[fd12:3456::1]:8200"} {
+		if _, err := guardedClient(addr, true, time.Second); err != nil {
+			t.Fatalf("%s with private allowed must be accepted, got %v", addr, err)
+		}
+		if PlainHTTPWarning(addr) == "" {
+			t.Fatalf("%s must carry a plain http warning", addr)
+		}
+		if _, err := guardedClient(addr, false, time.Second); !errors.Is(err, ErrInsecureAddress) {
+			t.Fatalf("%s with private off must be refused, got %v", addr, err)
+		}
 	}
+	for _, addr := range []string{"http://8.8.8.8:8200", "http://100.64.1.1:8200", "http://[fd00:ec2::254]"} {
+		if _, err := guardedClient(addr, true, time.Second); !errors.Is(err, ErrInsecureAddress) {
+			t.Fatalf("%s must need https even with private allowed, got %v", addr, err)
+		}
+	}
+	// A hostname passes the scheme check and is held to the private rule at dial time.
+	if HTTPDialAllowed(net.ParseIP("93.184.216.34")) || HTTPDialAllowed(net.ParseIP("fd00:ec2::254")) {
+		t.Fatal("plain http must not dial a public or metadata address")
+	}
+	r := NewResolverWith(func(context.Context) Tunables { return Tunables{Timeout: time.Second, AllowPrivate: true} })
 	srv, _ := countingServer(t, 0)
-	cfg.Address = srv.URL
+	cfg := store.VaultSettings{Address: srv.URL, AuthMethod: store.VaultAuthMethodToken}
 	if _, err := r.Resolve(context.Background(), cfg, "static", "app", "k"); errors.Is(err, ErrInsecureAddress) {
 		t.Fatalf("loopback http must still work, got %v", err)
+	}
+	if PlainHTTPWarning(srv.URL) != "" {
+		t.Fatal("loopback http needs no warning")
 	}
 }
 
