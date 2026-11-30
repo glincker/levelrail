@@ -27,7 +27,6 @@ permissions:
 jobs:
   zizmor:
     name: zizmor (workflow audit)
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,7 +44,6 @@ jobs:
 
   dependency-review:
     name: Dependency review
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
