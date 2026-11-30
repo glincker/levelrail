@@ -350,5 +350,21 @@
     "iamSummary": "What permissions do I need?",
     "iamRole": "Give a dedicated service account the role roles/container.clusterViewer on the project, and nothing broader. Avoid cluster admin roles.",
     "iamBind": "Bind that service account email as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
+  },
+  "workloads": {
+    "title": "Other workloads in this cluster",
+    "description": "Deployments this cluster runs that were not deployed from here. Read-only.",
+    "namespace": "Namespace",
+    "allNamespaces": "All namespaces",
+    "colNamespace": "Namespace",
+    "colName": "Name",
+    "colImage": "Image",
+    "colReady": "Ready",
+    "ready": "{{ready}}/{{desired}}",
+    "extraContainers": "+{{n}}",
+    "empty": "No other workloads found.",
+    "error": "Could not list workloads: {{message}}",
+    "loadMore": "Load more",
+    "loading": "Loading"
   }
 }

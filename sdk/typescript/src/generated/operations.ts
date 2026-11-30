@@ -981,6 +981,7 @@ export const operations = {
   handleAddK8sPullSecret: ["POST","/api/v1/clusters/{name}/pull-secrets",1,0],
   handleDeleteK8sPullSecret: ["DELETE","/api/v1/clusters/{name}/pull-secrets/{secret}",0,0],
   handleTestK8sCluster: ["POST","/api/v1/clusters/{name}/test",1,0],
+  handleListK8sWorkloads: ["GET","/api/v1/clusters/{name}/workloads",0,0],
   handleListAccessReviews: ["GET","/api/v1/compliance/access-reviews",0,0],
   handleCreateAccessReview: ["POST","/api/v1/compliance/access-reviews",1,0],
   handleGetAccessReview: ["GET","/api/v1/compliance/access-reviews/{id}",0,0],

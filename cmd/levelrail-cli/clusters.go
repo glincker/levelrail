@@ -34,6 +34,8 @@ func runClusters(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runClustersDeploy(prog, rest, stdout, stderr, lookupEnv)
 	case "deployments", "status":
 		return runClustersDeployVerb(prog, sub, rest, stdout, stderr, lookupEnv)
+	case "workloads":
+		return runClustersWorkloads(prog, rest, stdout, stderr, lookupEnv)
 	case "logs":
 		return runClustersLogs(prog, rest, stdout, stderr, lookupEnv)
 	case "remove":
@@ -63,6 +65,7 @@ func clustersUsage(prog string) string {
   %[1]s clusters health <name> [flags]        server version, node count and ready ratio
   %[1]s clusters nodes <name> [flags]         nodes with readiness and roles
   %[1]s clusters namespaces <name> [flags]    namespaces
+  %[1]s clusters workloads <name> [--namespace NS] [--limit N] [--continue TOKEN]  other workloads: Deployments not deployed from here (read-only)
   %[1]s clusters disconnect <name> [flags]    forget the stored credential
   %[1]s clusters deploy <name> --app A --image I --port N [--env-file F] [--replicas N] [--host H] [--namespace NS] [--allow-root] [--pull-secret NAME]
   %[1]s clusters deployments <name> [flags]   apps deployed to a cluster

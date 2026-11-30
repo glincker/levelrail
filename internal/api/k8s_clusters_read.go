@@ -3,8 +3,10 @@ package api
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/glincker/levelrail/internal/k8sconn"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -130,4 +132,48 @@ func (rt *Router) handleListK8sNamespaces(w http.ResponseWriter, r *http.Request
 		out = append(out, k8sNamespaceRow{Name: n.Name, Phase: n.Phase})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"namespaces": out})
+}
+
+type k8sWorkloadRow struct {
+	Name            string `json:"name"`
+	Namespace       string `json:"namespace"`
+	Image           string `json:"image"`
+	ExtraContainers int    `json:"extra_containers"`
+	ReadyReplicas   int    `json:"ready_replicas"`
+	DesiredReplicas int    `json:"desired_replicas"`
+}
+
+// handleListK8sWorkloads lists Deployments Levelrail did not create, one page at a time.
+func (rt *Router) handleListK8sWorkloads(w http.ResponseWriter, r *http.Request) {
+	cl, ok := rt.k8sReadClient(w, r)
+	if !ok {
+		return
+	}
+	q := r.URL.Query()
+	maxLimit := rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyK8sWorkloadsPageSize)
+	limit := maxLimit
+	if raw := q.Get("limit"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1 {
+			writeError(w, http.StatusBadRequest, "limit must be a positive number")
+			return
+		}
+		limit = min(n, maxLimit)
+	}
+	page, err := cl.ListUnmanagedWorkloads(r.Context(), q.Get("namespace"), limit, q.Get("continue"))
+	if errors.Is(err, k8sconn.ErrInvalidNamespace) {
+		writeError(w, http.StatusBadRequest, "namespace must be a lowercase DNS label")
+		return
+	}
+	if err != nil {
+		// The --cluster-read ClusterRole lacks deployments, so its hint would mislead here.
+		writeK8sCallError(w, err, "")
+		return
+	}
+	out := make([]k8sWorkloadRow, 0, len(page.Items))
+	for _, it := range page.Items {
+		out = append(out, k8sWorkloadRow{Name: it.Name, Namespace: it.Namespace, Image: it.Image,
+			ExtraContainers: it.ExtraContainers, ReadyReplicas: it.ReadyReplicas, DesiredReplicas: it.DesiredReplicas})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"workloads": out, "truncated": page.Continue != "", "continue": page.Continue})
 }

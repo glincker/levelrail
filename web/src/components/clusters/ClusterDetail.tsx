@@ -7,6 +7,7 @@ import {
   useClusterNamespaces,
   useClusterNodes,
 } from '../../queries/clusters'
+import { OtherWorkloadsCard } from './OtherWorkloadsCard'
 
 export function ClusterDetail({
   name,
@@ -121,6 +122,7 @@ export function ClusterDetail({
           </ul>
         )}
       </section>
+      <OtherWorkloadsCard name={name} />
     </div>
   )
 }

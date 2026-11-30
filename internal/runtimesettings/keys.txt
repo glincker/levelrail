@@ -593,6 +593,7 @@ k8s.readiness_period_seconds
 k8s.request_timeout
 k8s.run_as_user
 k8s.status_poll_interval
+k8s.workloads_page_size
 log_rules.eval_interval
 log_rules.max_rows
 log_rules.max_window

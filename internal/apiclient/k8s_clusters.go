@@ -3,6 +3,8 @@ package apiclient
 import (
 	"context"
 	"net/http"
+	"net/url"
+	"strconv"
 	"time"
 )
 
@@ -245,4 +247,40 @@ func (c *Client) ListK8sDeployments(ctx context.Context, name string) ([]K8sDepl
 // GetK8sDeploymentStatus calls GET /api/v1/clusters/{name}/deployments/{app}.
 func (c *Client) GetK8sDeploymentStatus(ctx context.Context, name, app string) (K8sDeploymentStatus, error) {
 	return getJSON[K8sDeploymentStatus](ctx, c, k8sClusterPath(name)+"/deployments/"+PathEscape(app))
+}
+
+// K8sWorkloadRow is one Deployment in the cluster that Levelrail did not create.
+type K8sWorkloadRow struct {
+	Name            string `json:"name"`
+	Namespace       string `json:"namespace"`
+	Image           string `json:"image"`
+	ExtraContainers int    `json:"extra_containers"`
+	ReadyReplicas   int    `json:"ready_replicas"`
+	DesiredReplicas int    `json:"desired_replicas"`
+}
+
+// K8sWorkloadPage is one page from GET /clusters/{name}/workloads.
+type K8sWorkloadPage struct {
+	Workloads []K8sWorkloadRow `json:"workloads"`
+	Truncated bool             `json:"truncated"`
+	Continue  string           `json:"continue"`
+}
+
+// ListK8sWorkloads calls GET /api/v1/clusters/{name}/workloads.
+func (c *Client) ListK8sWorkloads(ctx context.Context, name, namespace string, limit int, cont string) (K8sWorkloadPage, error) {
+	q := url.Values{}
+	if namespace != "" {
+		q.Set("namespace", namespace)
+	}
+	if limit > 0 {
+		q.Set("limit", strconv.Itoa(limit))
+	}
+	if cont != "" {
+		q.Set("continue", cont)
+	}
+	path := k8sClusterPath(name) + "/workloads"
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	return getJSON[K8sWorkloadPage](ctx, c, path)
 }
