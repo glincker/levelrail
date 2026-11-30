@@ -468,6 +468,7 @@
             "pages": [
               "iac/index",
               "iac/templates",
+              "iac/typescript",
               "iac/how-it-works",
               "iac/ci",
               "iac/github-action",

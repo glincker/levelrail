@@ -257,5 +257,14 @@
         "attention": "Braucht einen Blick"
       }
     }
+  },
+  "checklist": {
+    "title": "Nächste Schritte",
+    "progress": "{{done}} von {{total}} erledigt",
+    "state": {
+      "done": "Erledigt",
+      "todo": "Offen",
+      "skipped": "Übersprungen"
+    }
   }
 }

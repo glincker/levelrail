@@ -40,7 +40,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Connect an app to a managed Postgres database](/tutorials/connect-an-app-to-postgres): Create a managed Postgres database on your own server, connect an app with one command, and confirm the connection string reaches the container.
 - [Deploy to your own server from GitHub Actions](/tutorials/deploy-from-github-actions): Build an image in GitHub Actions and deploy it to your own server with Levelrail on every push, failing the pipeline if the rollout fails. About 15 minutes.
 - [Deploy a Next.js app to your own server](/tutorials/deploy-nextjs): Deploy a Next.js app from a git repository to a server you run, with a domain, HTTPS, a health check and a rollback.
-- [Environment variables and secrets](/environment-and-secrets): Masking, reveal policies, and protection for app environment variables and secrets.
+- [Environment variables and secrets](/environment-and-secrets): How Levelrail masks, reveals and protects app environment variables and secrets, including audit logging and Vault references.
 - [Env contract](/env-contract): Declare the env keys an app needs once, and have a deploy warn or stop before any container changes when one is missing, empty or malformed.
 - [Back up Postgres to S3 and test the restore](/tutorials/back-up-postgres-to-s3): Send Postgres backups to S3, R2, or any S3-compatible bucket on a schedule, verify them, and prove the restore works on your own server.
 - [Zero-downtime deploys with health checks](/tutorials/zero-downtime-deploys-with-health-checks): Add a readiness health check so a bad release fails before it takes over, read the structured failure, then fix it or roll back.
@@ -50,7 +50,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Get a certificate behind CGNAT with DNS-01 and dynamic DNS](/tutorials/dns-01-behind-cgnat): Get trusted certificates for a home server behind carrier-grade NAT, where the certificate authority cannot reach the server on port 80, using DNS-01 and dynamic DNS.
 - [Multi-node quickstart](/multi-node-quickstart): The short path to a second server, what has been verified on real infrastructure, and what to check before relying on the WireGuard mesh across hosts.
 - [Self-host Vaultwarden on your own server](/tutorials/self-host-vaultwarden): Self-host Vaultwarden, a Bitwarden-compatible password manager, with one Levelrail command, then add a domain and back up its data.
-- [Troubleshooting](/troubleshooting): Fixes for the most common problems when deploying, logging in, or running Levelrail.
+- [Troubleshooting](/troubleshooting): Fixes for failed deploys, login and certificate problems, unhealthy servers and what each levelrail-cli doctor finding means.
 - [Troubleshooting by symptom](/troubleshooting-by-symptom): Start from what the dashboard shows. Each symptom lists what you see, why it happens, and the fix in the dashboard, the CLI and the API.
 - [Doctor](/doctor): One health check for the server, in the dashboard and the CLI, with a fix or a next step for every problem.
 - [Fix-it engine](/fix-it): Turn a failing readiness or doctor check into a previewable, verifiable fix.
@@ -105,7 +105,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [UDP published ports](/udp-ports): Publish a UDP port from a compose service directly on the host, with the accepted syntax, safety rules, errors and what is not supported yet.
 - [New app wizard](/new-app-wizard): How the New app wizard reads a repository, pre-fills build, port, health path, env keys and databases with evidence, and deploys with one click.
 - [Importing apps](/importing-apps): Import an app from a repo URL, a docker run command, an image, a compose file or a Dockerfile, review the deployment plan, then deploy it.
-- [Connect a Git source to an existing app](/connect-git-source): Switch an image, upload or CLI app to building from a Git repository without recreating it.
+- [Connect a Git source to an existing app](/connect-git-source): Switch an app deployed from an image, upload or CLI to building from a Git repository without recreating it or losing its settings.
 - [Static pages](/pages): Deploy static HTML sites directly from git with no container, served by the embedded ingress with full TLS and domain routing.
 - [Static site routing rules](/static-routing): Redirects, rewrites, response headers, single page app fallback, a custom 404 page and clean URLs for a static site, published with each deploy.
 - [Deploy safety](/deploy-safety): What stands between a deploy trigger and serving: readiness gate, drain, pinned rollback targets, post-deploy watch with auto rollback, and freeze windows.
@@ -197,7 +197,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 ### Databases and storage
 
-- [Managing databases](/managing-databases): Create and manage databases with backups, point-in-time restore, and lifecycle management.
+- [Managing databases](/managing-databases): Create, back up, restore, upgrade and delete Postgres, MySQL, MongoDB, Redis and other databases from the dashboard, CLI or API.
 - [Database branch per pull request](/database-branch-per-pull-request): Create a database branch for every pull request with a GitHub Action, see the schema diff in one comment, and delete the branch when the pull request closes.
 - [Managed databases from the command line](/managed-databases): Create a managed database, follow its provisioning steps, plan version upgrades, and rotate the owner password with levelrail-cli.
 - [Postgres connection pooler](/postgres-pooler): Run a pgbouncer style pooler next to a managed Postgres database in transaction pooling mode, so many app connections share a few server connections.
@@ -205,7 +205,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Database version catalog](/database-version-catalog): Where the database versions, release channels and end-of-life dates offered at create and upgrade time come from: a published, signed catalog file.
 - [External databases](/external-databases): Connect a database that already runs somewhere else, or adopt a running container, without moving or changing any data, and point apps at it.
 - [Connecting apps to databases](/connecting-apps-to-databases): Connect one app to several databases with connections, see reachability badges, and learn how connections differ from the older single database attachment.
-- [Backup targets, registry credentials, and app volume backups](/backups-and-storage): Configure backup targets, registry credentials, and automated backup schedules with retention policies.
+- [Backup targets, registry credentials and volumes](/backups-and-storage): Set up S3 compatible backup targets, registry credentials and scheduled database and volume backups with retention.
 - [Backup copies](/backup-copies): Copy every new backup to a second destination after it lands in the first, track how far behind the copy is, and get alerted when it falls behind.
 - [Backup target fields](/backup-target-fields): Every field of a backup target with its type, requirement, visibility rule and CLI flag.
 - [Log drain fields](/log-drain-fields): Every field of an app log drain with its type, requirement, visibility rule and CLI flag.
@@ -226,12 +226,12 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Traffic export](/traffic-export): Stream one record per finished edge request to PostHog, an OpenTelemetry collector or your own webhook, without visitor identity by default.
 - [Audit event schema](/audit-event-schema): The fields of an exported audit event and how Splunk, syslog and OpenTelemetry sinks map them.
 - [Audit log](/audit-log): Search the audit log by time, actor, method and status, verify its hash chain, and export what you filtered.
-- [Control plane backup and restore](/control-plane-backup): Back up and restore the control plane's database with automatic snapshots and offline restore.
+- [Control plane backup and restore](/control-plane-backup): Back up the Levelrail control plane SQLite database with a verified snapshot taken while the server runs, and restore it offline.
 - [Whole-server recovery](/whole-server-recovery): After restoring the control plane, pull every app volume and database back from its latest backup, with a dry-run plan and a per-resource report.
 - [Archives](/archives): Move cold audit events, deploy attempts and pipeline runs into compressed bundles instead of deleting them.
 - [Disaster recovery](/disaster-recovery): Encrypted off-box backups of the control plane database, master key escrow, offline restore and scheduled restore drills, with the threat model.
 - [Control plane recovery](/control-plane-recovery): What happens when the single control plane machine is lost, what survives, and how to recover onto a new host.
-- [Upgrade safely](/upgrade-safely): Upgrade the control plane safely with pre-flight checks and automatic rollback.
+- [Upgrade safely](/upgrade-safely): Upgrade a running Levelrail server with pre-flight checks, a data snapshot, a migration dry run and an automatic rollback if the new release is unhealthy.
 - [Database access and network](/database-access): Manage database users, issue short-lived credentials, see who can reach a database, and control its network exposure, scope and TLS from the UI, CLI or API.
 - [Private networks and allow rules](/private-networks): Group apps into named private networks, allow specific app to app paths, and fix blocked paths from the dashboard, CLI or API.
 - [Database explorer and fleet overview](/database-explorer): How the database explorer lists tables, what its empty and error states mean, and what the dashboard shows for databases, reserved resources and storage.
@@ -302,7 +302,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Prometheus scrape endpoint](/prometheus-scrape): Scrape app, database, node and deploy metrics from GET /metrics with a read token.
 - [Web vitals](/web-vitals): Collect real user LCP, INP, CLS, TTFB and FCP for an app without a vendor SDK.
 - [Public status page](/status-page): An opt-in public status page with operator-chosen components, 90 day uptime bars, incidents, maintenance announcements and an RSS feed.
-- [Monitors](/monitors): Experimental http, tcp, heartbeat, tls, dns and ping uptime monitors with a bounded result history and hourly rollups, off until the monitors.enabled runtime setting is on.
+- [Monitors](/monitors): Experimental http, tcp, heartbeat, tls, dns and ping uptime monitors with hourly rollups. Off until the monitors.enabled setting is on.
 - [External monitoring](/external-monitoring): Watch Levelrail from outside the server with the built-in public status page and the off-host heartbeat ping, and know which one answers which question.
 - [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys for the window.
 - [Deploy policies](/deploy-policies): Guardrails checked before every deploy at organization, project and environment scope, with warn or enforce modes and an audited override.
@@ -357,6 +357,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 
 - [IaC quickstart](/iac/index): Describe an app and a database as YAML, preview the change, apply it, and export what exists. Five minutes.
 - [IaC templates](/iac/templates): Copy a working Infrastructure as code starting point, one file per scenario, each checked against the schema in CI.
+- [IaC in TypeScript](/iac/typescript): Write apps and databases as typed TypeScript and synthesize the same version 1 resource documents that apply reads.
 - [How IaC apply works](/iac/how-it-works): How files become a plan, an approved revision and a ledger of owned resources, and how prune and drift use that ledger. One page, one diagram.
 - [IaC in CI](/iac/ci): Plan on every pull request and apply on merge, with the CLI or the stack Action. Copy blocks for GitHub Actions and notes for any other CI.
 - [GitHub Action for IaC](/iac/github-action): Plan on every pull request with one sticky comment, apply on the protected branch with the reviewed plan hash, and read the exit code as an output.
@@ -398,8 +399,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Server-side apply](/server-side-apply): Merge partial manifests on the server with per-field ownership, conflict detection, version preconditions and dry runs.
 - [Feature catalog](/feature-catalog): Inventory of Levelrail's dashboard pages by area, with pointers to the generated API and CLI references.
 - [Levelrail CLI Reference](/cli-reference): Complete reference of all Levelrail CLI commands, organized by group with examples and typical use cases.
-- [CLI output formats](/cli-output): Output formats for every list and get command, and how jsonpath maps to JMESPath.
-- [kubectl style CLI verbs](/cli-kubectl-parity): Generic get, describe, delete, edit, port-forward and cp verbs, and how each maps onto the existing commands.
+- [CLI output formats](/cli-output): Choose a format for any levelrail-cli list or get command with --output, and filter results with --query using jsonpath or JMESPath.
+- [kubectl style CLI verbs](/cli-kubectl-parity): Use kubectl style get, describe, delete, edit, port-forward and cp verbs on apps, databases and nodes, and see the commands they map to.
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
 - [Runtime settings](/runtime-settings): Every runtime setting with its type, default, range, environment seed variable and where to change it.

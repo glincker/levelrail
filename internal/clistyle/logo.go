@@ -15,22 +15,18 @@ const (
 	LogoWordmark
 )
 
-var compactLines = []string{
-	"    ▟████▙",
-	"  ▟████████▙",
-	"▟████████████▙",
+// The mark is one solid stack of three rails with chamfered corners, each tier two columns in from the one below, three rows tall like the
+// favicon's three bars; the color ramp tells the tiers apart. No gaps, so it reads as one shape.
+var markLines = []string{
+	"    ▟██▙",
+	"  ▟██████▙",
+	"▟██████████▙",
 }
 
-var mediumLines = []string{
-	"        ▄██████████▄",
-	"        ▀██████████▀",
-	"",
-	"    ▄██████████████████▄",
-	"    ▀██████████████████▀",
-	"",
-	"▄██████████████████████████▄",
-	"▀██████████████████████████▀",
-}
+var (
+	compactLines = markLines
+	mediumLines  = markLines
+)
 
 const (
 	wordmarkMark = "▟█▙"
@@ -64,7 +60,7 @@ func LogoString(size LogoSize, mode Mode, light, unicode bool) string {
 	switch size {
 	case LogoMedium:
 		for i, l := range mediumLines {
-			b.WriteString(paint(i/3, l))
+			b.WriteString(paint(i, l))
 			b.WriteByte('\n')
 		}
 	case LogoWordmark:
@@ -76,6 +72,56 @@ func LogoString(size LogoSize, mode Mode, light, unicode bool) string {
 			b.WriteString(paint(i, l))
 			b.WriteByte('\n')
 		}
+	}
+	return b.String()
+}
+
+// bold is local to the banner so the product name stands out beside the mark.
+const bold = "\x1b[1m"
+
+// bannerGap separates the mark from the text beside it.
+const bannerGap = "   "
+
+// BannerString draws the medium mark with up to six text lines beside it, vertically centered
+// on the mark: line 0 is the product name in the brand color, the rest are muted. The mark
+// is skipped without unicode, so the text stands alone. Escape-free when mode is ModeNone.
+func BannerString(mode Mode, light, unicode bool, info []string) string {
+	if !unicode {
+		return strings.Join(info, "\n") + "\n"
+	}
+	ramp := rampDark
+	if light {
+		ramp = rampLight
+	}
+	width := 0
+	for _, l := range mediumLines {
+		if n := len([]rune(l)); n > width {
+			width = n
+		}
+	}
+	top := (len(mediumLines) - len(info)) / 2
+	if top < 0 {
+		top = 0
+	}
+	var b strings.Builder
+	for i, l := range mediumLines {
+		if mode == ModeNone {
+			b.WriteString(l)
+		} else {
+			b.WriteString(fg(mode, ramp[i]) + l + reset)
+		}
+		if j := i - top; j >= 0 && j < len(info) {
+			b.WriteString(strings.Repeat(" ", width-len([]rune(l))) + bannerGap)
+			switch {
+			case mode == ModeNone:
+				b.WriteString(info[j])
+			case j == 0:
+				b.WriteString(bold + fg(mode, ramp[1]) + info[j] + reset)
+			default:
+				b.WriteString(dim + info[j] + reset)
+			}
+		}
+		b.WriteByte('\n')
 	}
 	return b.String()
 }

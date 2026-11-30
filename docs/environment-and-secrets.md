@@ -2,7 +2,7 @@
 title: "Environment variables and secrets"
 icon: "/assets/icons/key.svg"
 sidebarTitle: "Set variables and secrets"
-description: Masking, reveal policies, and protection for app environment variables and secrets.
+description: "How Levelrail masks, reveals and protects app environment variables and secrets, including audit logging and Vault references."
 "og:image": "https://docs.levelrail.com/public/og/environment-and-secrets.png"
 "twitter:image": "https://docs.levelrail.com/public/og/environment-and-secrets.png"
 "og:url": "https://docs.levelrail.com/environment-and-secrets"

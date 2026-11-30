@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/clistyle"
+	"github.com/glincker/levelrail/internal/cliupdate"
 )
 
 const firstRunDoneFile = "first-run-done"
@@ -72,13 +73,13 @@ func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	if creds, err := readCredentialsFile(prog, profile); err == nil && creds.InstanceID != "" {
 		_, _ = fmt.Fprintf(stdout, "Pinned server %s (fingerprint %s)\n", target, creds.Fingerprint)
 	}
-	printFirstRunLogo(prog, stdout, lookupEnv, tty)
+	printFirstRunLogo(prog, target, stdout, lookupEnv, tty)
 	_, _ = fmt.Fprintf(stdout, "Next steps:\n  %[1]s doctor   check this machine and the server\n  %[1]s up       deploy the app in this folder\n  %[1]s ls       list your apps\n", prog)
 	return exitOK
 }
 
 // printFirstRunLogo shows the medium logo once per machine, only at a terminal.
-func printFirstRunLogo(prog string, out io.Writer, lookupEnv func(string) (string, bool), tty bool) {
+func printFirstRunLogo(prog, serverURL string, out io.Writer, lookupEnv func(string) (string, bool), tty bool) {
 	dir, err := configDir(prog)
 	marker := ""
 	if err == nil {
@@ -94,10 +95,46 @@ func printFirstRunLogo(prog string, out io.Writer, lookupEnv func(string) (strin
 		return
 	}
 	mode := clistyle.DetectModeTTY(clistyle.Lookup(lookupEnv), tty, clistyle.Options{CI: ciMode})
-	_ = clistyle.RenderLogo(out, size, mode, false, true)
+	if size == clistyle.LogoMedium {
+		info := bannerInfo(prog, serverURL)
+		_, _ = io.WriteString(out, clistyle.BannerString(mode, false, true, info))
+	} else {
+		_ = clistyle.RenderLogo(out, size, mode, false, true)
+	}
 	if marker != "" && os.MkdirAll(dir, 0o700) == nil {
 		_ = os.WriteFile(marker, []byte("1\n"), 0o600)
 	}
+}
+
+// bannerInfo is the technical text beside the mark: this CLI's version, the server and the
+// version it last reported (from the local cache, never a network call), and the working folder.
+func bannerInfo(prog, serverURL string) []string {
+	info := []string{"Levelrail CLI " + localVersionInfo().Version}
+	server := serverURL
+	if u, err := url.Parse(serverURL); err == nil && u.Host != "" {
+		server = u.Host
+	}
+	if dir, err := configDir(prog); err == nil {
+		if v := cliupdate.ServerVersionFor(dir, strings.TrimRight(serverURL, "/")); v != "" {
+			server += "  server " + v
+		}
+	}
+	info = append(info, server)
+	if wd, err := os.Getwd(); err == nil {
+		info = append(info, shortPath(wd, 30))
+	}
+	return info
+}
+
+// shortPath writes a folder with ~ for the home directory and the middle elided when long.
+func shortPath(p string, limit int) string {
+	if home, err := os.UserHomeDir(); err == nil && home != "" && strings.HasPrefix(p, home) {
+		p = "~" + strings.TrimPrefix(p, home)
+	}
+	if len([]rune(p)) <= limit {
+		return p
+	}
+	return filepath.Join("~", "…", filepath.Base(filepath.Dir(p)), filepath.Base(p))
 }
 
 func envSet(lookupEnv func(string) (string, bool), key string) bool {

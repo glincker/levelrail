@@ -187,6 +187,9 @@ func (s *bootState) startAlerting() {
 		func(c context.Context) string {
 			return apiRouter.RuntimeSettings().String(c, runtimesettings.KeyAlertsAdvisoryMinSeverity)
 		})
+	if s.supplyChainSvc != nil {
+		alertingEngine.SetVulnWatch(vulnWatchSource{svc: s.supplyChainSvc})
+	}
 	alertingEngine.SetLogArchive(objectstore.HealthSource{Store: db})
 	alertingEngine.SetJobFailing(db, scheduledtask.FailureAlertWindow, scheduledtask.FailureAlertBatch)
 	alertingEngine.SetExportHealth(exportHealthSource{db: db})

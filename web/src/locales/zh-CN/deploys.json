@@ -61,7 +61,28 @@
     "working": "正在回滚...",
     "started": "正在连同数据回滚。",
     "menuLabel": "连同数据回滚",
-    "menuHint": "撤销此次部署并恢复其部署前快照"
+    "menuHint": "撤销此次部署并恢复其部署前快照",
+    "impact": {
+      "title": "将发生的变化",
+      "image": "镜像",
+      "sameImage": "镜像保持不变。",
+      "sameConfig": "没有配置值不同。",
+      "noSnapshot": "此版本未记录配置，因此只有镜像会变化。",
+      "envRestored": "将恢复的环境变量",
+      "envReverted": "将还原的环境变量",
+      "envDropped": "将移除的环境变量",
+      "more": "另有 {{count}} 个",
+      "none": "无",
+      "kept": "域名、卷、主机端口和密钥值保持现状。",
+      "fields": {
+        "port": "端口",
+        "strategy": "策略",
+        "replicas": "副本数",
+        "labels": "标签",
+        "resources": "资源",
+        "health": "健康检查"
+      }
+    }
   },
   "autoRollbackSloBurn": {
     "title": "SLO 消耗时自动回滚",
@@ -901,5 +922,51 @@
     "retry": "重新加载",
     "cliSummary": "使用 CLI",
     "cliHelp": "在已登录此服务器的机器上运行："
+  },
+  "diff": {
+    "title": "变更内容",
+    "jump": "跳转到分组",
+    "image": "镜像",
+    "config": "配置",
+    "env": "环境变量",
+    "unchanged": "无变化。",
+    "none": "(无)",
+    "hidden": "不显示值",
+    "status": {
+      "added": "新增",
+      "removed": "移除",
+      "changed": "修改"
+    },
+    "kind": {
+      "secret": "密钥值",
+      "database": "由数据库解析的值",
+      "vault": "由 Vault 解析的值"
+    },
+    "fields": {
+      "image": "镜像",
+      "image_digest": "镜像摘要",
+      "commit_sha": "提交",
+      "source": "触发来源",
+      "port": "端口",
+      "host_port": "主机端口",
+      "bind_address": "网络接口",
+      "domains": "域名",
+      "resources_memory_bytes": "内存限制",
+      "resources_nano_cpus": "CPU 限制",
+      "resources_swap_memory_bytes": "交换空间限制",
+      "resources_cpuset_cpus": "CPU 集",
+      "strategy": "部署策略",
+      "replicas": "副本数",
+      "volumes": "卷",
+      "labels": "标签",
+      "health_readiness_path": "就绪检查路径",
+      "health_readiness_interval": "就绪检查间隔",
+      "health_readiness_timeout": "就绪检查超时",
+      "health_readiness_failures": "就绪检查失败阈值",
+      "health_liveness_path": "存活检查路径",
+      "health_liveness_interval": "存活检查间隔",
+      "health_liveness_timeout": "存活检查超时",
+      "health_liveness_failures": "存活检查失败阈值"
+    }
   }
 }

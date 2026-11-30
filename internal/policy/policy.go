@@ -37,6 +37,9 @@ const (
 	RuleForbidHostMounts  = "forbid_host_mounts"
 	RuleRequiredLabels    = "required_labels"
 	RuleMaxReplicas       = "max_replicas"
+	RuleForbidLatestTag   = "forbid_latest_tag"
+	RuleRequireDigest     = "require_image_digest"
+	RuleRequireLimits     = "require_resource_limits"
 )
 
 // Stable machine readable violation codes.
@@ -49,6 +52,9 @@ const (
 	CodeHostMountForbidden  = "policy_host_mount_forbidden"
 	CodeLabelRequired       = "policy_label_required"
 	CodeReplicasExceeded    = "policy_replicas_exceeded"
+	CodeLatestTag           = "policy_latest_tag_forbidden"
+	CodeDigestRequired      = "policy_image_digest_required"
+	CodeLimitsRequired      = "policy_resource_limits_required"
 	// CodeViolation is the response code of a blocked deploy.
 	CodeViolation = "policy_violation"
 )
@@ -103,6 +109,7 @@ func RuleIDs() []string {
 	return []string{
 		RuleAllowedRegistries, RuleRequireReadiness, RuleMaxMemoryMB, RuleMaxCPU,
 		RuleForbidPrivileged, RuleForbidHostMounts, RuleRequiredLabels, RuleMaxReplicas,
+		RuleForbidLatestTag, RuleRequireDigest, RuleRequireLimits,
 	}
 }
 
@@ -239,8 +246,51 @@ func evalRule(id string, r Rule, s Subject) []Violation {
 		return []Violation{{Code: CodeReplicasExceeded,
 			Message:    fmt.Sprintf("%d replicas requested, the ceiling is %g", n, r.Limit),
 			NextAction: fmt.Sprintf("Lower replicas to %g or fewer, or raise the max_replicas limit in the policy.", r.Limit)}}
+	case RuleForbidLatestTag:
+		return evalLatestTag(s)
+	case RuleRequireDigest:
+		if s.Image == "" || strings.Contains(s.Image, "@sha256:") {
+			return nil
+		}
+		return []Violation{{Code: CodeDigestRequired,
+			Message:    "the image is not pinned by digest",
+			NextAction: "Reference the image as name@sha256:digest instead of a tag."}}
+	case RuleRequireLimits:
+		return evalLimits(s)
 	}
 	return nil
+}
+
+// evalLatestTag flags an image with no tag or the latest tag. A digest pin
+// wins over the tag since the content is fixed.
+func evalLatestTag(s Subject) []Violation {
+	if s.Image == "" || strings.Contains(s.Image, "@") {
+		return nil
+	}
+	last := s.Image[strings.LastIndex(s.Image, "/")+1:]
+	_, tag, hasTag := strings.Cut(last, ":")
+	if hasTag && !strings.EqualFold(tag, "latest") {
+		return nil
+	}
+	return []Violation{{Code: CodeLatestTag,
+		Message:    "the image uses the latest tag or no tag",
+		NextAction: "Pin the image to a version tag or a digest, for example name:1.2.3."}}
+}
+
+func evalLimits(s Subject) []Violation {
+	var missing []string
+	if s.MemoryBytes <= 0 {
+		missing = append(missing, "memory")
+	}
+	if s.NanoCPUs <= 0 {
+		missing = append(missing, "CPU")
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	return []Violation{{Code: CodeLimitsRequired,
+		Message:    "no resource limit is set for: " + strings.Join(missing, ", "),
+		NextAction: "Set a memory and a CPU limit on the app."}}
 }
 
 func evalRegistry(r Rule, s Subject) []Violation {

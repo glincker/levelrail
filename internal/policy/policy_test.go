@@ -26,6 +26,15 @@ func TestEvaluate(t *testing.T) {
 		{"prefix is not substring", Set{RuleForbidHostMounts: {Mode: ModeEnforce, Values: []string{"/srv/data"}}}, Subject{HostMounts: []string{"/srv/database"}}, []string{CodeHostMountForbidden}},
 		{"labels missing", Set{RuleRequiredLabels: {Mode: ModeEnforce, Values: []string{"team", "cost-center"}}}, Subject{Labels: map[string]string{"team": "a"}}, []string{CodeLabelRequired}},
 		{"replicas over", Set{RuleMaxReplicas: {Mode: ModeEnforce, Limit: 1}}, healthy, []string{CodeReplicasExceeded}},
+		{"latest tag", Set{RuleForbidLatestTag: {Mode: ModeEnforce}}, Subject{Image: "ghcr.io/acme/web:latest"}, []string{CodeLatestTag}},
+		{"no tag is latest", Set{RuleForbidLatestTag: {Mode: ModeWarn}}, Subject{Image: "nginx"}, []string{CodeLatestTag}},
+		{"registry port is not a tag", Set{RuleForbidLatestTag: {Mode: ModeEnforce}}, Subject{Image: "localhost:5000/web"}, []string{CodeLatestTag}},
+		{"versioned tag ok", Set{RuleForbidLatestTag: {Mode: ModeEnforce}}, Subject{Image: "localhost:5000/web:1.2"}, nil},
+		{"digest beats latest", Set{RuleForbidLatestTag: {Mode: ModeEnforce}}, Subject{Image: "web:latest@sha256:abc"}, nil},
+		{"digest missing", Set{RuleRequireDigest: {Mode: ModeEnforce}}, Subject{Image: "web:1"}, []string{CodeDigestRequired}},
+		{"digest present", Set{RuleRequireDigest: {Mode: ModeEnforce}}, Subject{Image: "web@sha256:abc"}, nil},
+		{"limits missing", Set{RuleRequireLimits: {Mode: ModeEnforce}}, Subject{MemoryBytes: 1 << 20}, []string{CodeLimitsRequired}},
+		{"limits present", Set{RuleRequireLimits: {Mode: ModeEnforce}}, healthy, nil},
 		{"default replica counts as one", Set{RuleMaxReplicas: {Mode: ModeEnforce, Limit: 1}}, Subject{}, nil},
 	}
 	for _, tc := range tests {

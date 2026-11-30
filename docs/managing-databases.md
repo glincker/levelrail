@@ -1,6 +1,6 @@
 ---
 title: "Managing databases"
-description: Create and manage databases with backups, point-in-time restore, and lifecycle management.
+description: "Create, back up, restore, upgrade and delete Postgres, MySQL, MongoDB, Redis and other databases from the dashboard, CLI or API."
 "og:url": "https://docs.levelrail.com/managing-databases"
 ---
 
@@ -976,7 +976,7 @@ Likely cause: The database and app are on different nodes, or internal DNS is no
 
 How to confirm: Check where the database is running: `levelrail-cli databases status <name>` shows the node. Check where the app is running: `levelrail-cli apps status <web-app>` shows "Nodes". If they differ, the network may need to be configured. Try pinging from inside the app container: `levelrail-cli apps exec web -- ping <database-name>`.
 
-Fix: Ensure both app and database are on the same node (use `levelrail-cli databases set-node <name> <node-id>`), or verify that WireGuard mesh networking is enabled and working between nodes. For single-node setups, they should both run on the local node by default.
+Fix: Put the app and the database on the same node (use `levelrail-cli databases set-node <name> <node-id>`), or verify that WireGuard mesh networking is enabled and working between nodes. For single-node setups, they should both run on the local node by default.
 
 See also [Connecting apps to databases](/connecting-apps-to-databases) and [Network topology](/network-topology) for cross-node reachability.
 

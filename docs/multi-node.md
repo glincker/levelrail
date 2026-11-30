@@ -991,7 +991,7 @@ Likely cause: the mesh was not enabled during enrollment, WireGuard is not avail
 
 How to confirm: run `levelrail-cli nodes connectivity` to see mesh status for each node, or check `levelrail-cli nodes mesh` to view the mesh config. On the node, check if the WireGuard device exists with `ip link show wg0` (or the configured device name).
 
-Fix: if the mesh was not enabled on enrollment, reenroll the node with mesh enabled or update the mesh config on the node. Ensure UDP traffic on the mesh port (default 51820) is open between all nodes, including the control plane. If WireGuard is not installed, the agent logs will say so; install it with `sudo apt-get install wireguard` (Ubuntu/Debian) or `sudo dnf install wireguard-tools` (RHEL/Fedora) and restart the agent.
+Fix: if the mesh was not enabled on enrollment, reenroll the node with mesh enabled or update the mesh config on the node. Allow UDP traffic on the mesh port (default 51820) is open between all nodes, including the control plane. If WireGuard is not installed, the agent logs will say so; install it with `sudo apt-get install wireguard` (Ubuntu/Debian) or `sudo dnf install wireguard-tools` (RHEL/Fedora) and restart the agent.
 
 ### A node move or drain is stuck or failed
 

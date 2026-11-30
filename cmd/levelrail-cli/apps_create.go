@@ -1064,6 +1064,9 @@ func reportError(stdout, stderr io.Writer, jsonOut bool, err error) int {
 			_, _ = fmt.Fprintf(stderr, "next: %s\n", inlineNext)
 		}
 	}
+	if isAPI && !jsonOut {
+		_, _ = io.WriteString(stderr, explainHintLine(cliProg, apiErr.Code))
+	}
 	if jsonOut {
 		if jerr := writeJSONError(stdout, err); jerr != nil {
 			_, _ = fmt.Fprintln(stderr, jerr)

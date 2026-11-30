@@ -115,6 +115,12 @@ func (s *bootState) startHostPressure() {
 		}
 	}
 	s.apiRouter.SetHostPressure(g)
+	if s.supplyChainSvc != nil {
+		s.supplyChainSvc.SetBusyGate(func(context.Context) bool {
+			st := g.Status()
+			return st.State != hostpressure.StateOK && st.Source != "unavailable"
+		})
+	}
 	build.SetHostGate(g)
 	build.SetLocalPressure(func() string { return string(g.Status().State) })
 	go g.Run(s.ctx)

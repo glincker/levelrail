@@ -10,10 +10,18 @@ const (
 	ActionOverride = "override"
 )
 
+// Block codes: why a release was blocked, stable for callers to branch on.
+const (
+	CodeScanUnavailable = "scan_unavailable"
+	CodeFindings        = "findings"
+)
+
 // Decision is what the gate concluded for one release.
 type Decision struct {
 	Action string
 	Reason string
+	// Code is set on a block or override and says which rule applied.
+	Code string
 }
 
 // Blocked reports whether the release must not go live.
@@ -36,9 +44,9 @@ func DecideStrict(mode GateMode, scan *ScanSummary, overrideReason string, failC
 	if scan == nil {
 		if strict {
 			if overrideReason != "" {
-				return Decision{Action: ActionOverride, Reason: "scan unavailable; overridden: " + overrideReason}
+				return Decision{Action: ActionOverride, Reason: "scan unavailable; overridden: " + overrideReason, Code: CodeScanUnavailable}
 			}
-			return Decision{Action: ActionBlock, Reason: "scan unavailable"}
+			return Decision{Action: ActionBlock, Reason: "scan unavailable", Code: CodeScanUnavailable}
 		}
 		return Decision{Action: ActionAllow, Reason: "scan did not complete, release allowed"}
 	}
@@ -57,9 +65,9 @@ func DecideStrict(mode GateMode, scan *ScanSummary, overrideReason string, failC
 	switch mode {
 	case GateBlockOnCritical, GateBlockOnHigh:
 		if overrideReason != "" {
-			return Decision{Action: ActionOverride, Reason: reason + "; overridden: " + overrideReason}
+			return Decision{Action: ActionOverride, Reason: reason + "; overridden: " + overrideReason, Code: CodeFindings}
 		}
-		return Decision{Action: ActionBlock, Reason: reason}
+		return Decision{Action: ActionBlock, Reason: reason, Code: CodeFindings}
 	default:
 		return Decision{Action: ActionWarn, Reason: reason}
 	}

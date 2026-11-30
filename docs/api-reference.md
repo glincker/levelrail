@@ -832,6 +832,9 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/pipeline-cache | AbilityWrite | handleClearPipelineStepCache |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
+| GET | /api/v1/apps/{name}/supply-chain/exceptions | AbilityRead | handleListScanExceptions |
+| POST | /api/v1/apps/{name}/supply-chain/exceptions | AbilityWrite | handleCreateScanException |
+| DELETE | /api/v1/apps/{name}/supply-chain/exceptions/{id} | AbilityWrite | handleDeleteScanException |
 
 </Accordion>
 

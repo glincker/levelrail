@@ -56,6 +56,18 @@
       "title": "レプリカ数の上限",
       "hint": "1つのアプリが実行できるレプリカの最大数です。",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "latest タグを禁止",
+      "hint": "タグなし、または latest タグのイメージをブロックします。ダイジェスト固定は通過します。"
+    },
+    "require_image_digest": {
+      "title": "イメージダイジェストを必須にする",
+      "hint": "イメージは name@sha256:digest の形式で固定する必要があります。"
+    },
+    "require_resource_limits": {
+      "title": "リソース上限を必須にする",
+      "hint": "アプリはメモリと CPU の両方の上限を設定する必要があります。"
     }
   },
   "save": "ポリシーを保存",

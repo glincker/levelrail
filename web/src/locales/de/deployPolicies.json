@@ -56,6 +56,18 @@
       "title": "Replikat-Obergrenze",
       "hint": "Höchstzahl an Replikaten, die eine App betreiben darf.",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "Das Tag latest verbieten",
+      "hint": "Blockiert Images ohne Tag oder mit dem Tag latest. Ein Digest-Pin ist erlaubt."
+    },
+    "require_image_digest": {
+      "title": "Image-Digest verlangen",
+      "hint": "Images müssen als name@sha256:digest festgelegt sein."
+    },
+    "require_resource_limits": {
+      "title": "Ressourcenlimits verlangen",
+      "hint": "Apps müssen ein Speicher- und ein CPU-Limit setzen."
     }
   },
   "save": "Richtlinie speichern",

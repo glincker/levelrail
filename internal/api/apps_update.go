@@ -109,6 +109,11 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		appID = name
 	}
 	if imageChanged {
+		gate := desired
+		gate.ProjectID, gate.EnvironmentID = existing.ProjectID, existing.EnvironmentID
+		if !rt.policyAdmit(w, r, gate) {
+			return
+		}
 		if st, msg := rt.checkFinalImageRepo(r.Context(), name, rt.ownImageRepo(r.Context(), name, desired.Image), false); st != 0 {
 			writeError(w, st, msg)
 			return

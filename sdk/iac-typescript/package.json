@@ -1,0 +1,31 @@
+{
+  "name": "@levelrail/iac",
+  "version": "0.1.0",
+  "description": "Typed builders that synthesize Levelrail version 1 resource documents. Zero runtime dependencies. Experimental.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "generate": "node ../../scripts/gen-iac-types.mjs",
+    "test": "node --test test/*.test.ts test/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

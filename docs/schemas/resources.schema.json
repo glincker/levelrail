@@ -908,6 +908,37 @@
     "databaseSpec": {
       "additionalProperties": false,
       "properties": {
+        "backup": {
+          "additionalProperties": false,
+          "description": "Scheduled backups of the database to an existing backup target. Removing the block does not clear a live schedule.",
+          "properties": {
+            "retain": {
+              "description": "Successful backups to keep. Left out keeps the server default.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "retain_days": {
+              "description": "Delete backups older than this many days. Left out keeps the live value.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "schedule": {
+              "description": "Cron expression in UTC.",
+              "minLength": 1,
+              "type": "string"
+            },
+            "target": {
+              "description": "Name of an existing backup target.",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "target",
+            "schedule"
+          ],
+          "type": "object"
+        },
         "engine": {
           "$ref": "#/$defs/database/properties/engine",
           "description": "Database engine."

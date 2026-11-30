@@ -76,3 +76,9 @@ Secrets, environment values and tokens are never fetched or shown in the TUI. To
 | `NO_COLOR` | unset | any non-empty value turns colours off |
 
 Apps, deployments and alerts refresh every interval with one batched list call each. Databases, nodes, domains, backups, mesh and the server version refresh every fifth interval. A request that is still running is never started twice, and a section that fails keeps its last data and shows the error when it has nothing else to show.
+
+## Related pages
+
+- [CLI reference](/cli-reference) lists every command and flag.
+- [CLI output formats](/cli-output) covers `--output` and `--query` for scripts.
+- [CLI console](/cli-console) is the line based interactive prompt.

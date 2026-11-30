@@ -56,6 +56,18 @@
       "title": "副本数上限",
       "hint": "单个应用最多可运行的副本数。",
       "placeholder": "5"
+    },
+    "forbid_latest_tag": {
+      "title": "禁止 latest 标签",
+      "hint": "阻止没有标签或使用 latest 标签的镜像。固定到摘要的镜像可通过。"
+    },
+    "require_image_digest": {
+      "title": "要求镜像摘要",
+      "hint": "镜像必须固定为 name@sha256:digest。"
+    },
+    "require_resource_limits": {
+      "title": "要求资源限制",
+      "hint": "应用必须同时设置内存和 CPU 限制。"
     }
   },
   "save": "保存策略",

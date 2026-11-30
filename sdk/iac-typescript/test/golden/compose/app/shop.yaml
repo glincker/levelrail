@@ -1,0 +1,15 @@
+version: 1
+kind: App
+metadata:
+  name: shop
+spec:
+  compose:
+    env:
+      APP_SECRET:
+        existing: true
+        secretRef: APP_SECRET
+      SHOP_TITLE: "My shop"
+    path: shop/compose.yaml
+    profiles:
+      - web
+  project: shop

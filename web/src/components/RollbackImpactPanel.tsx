@@ -1,0 +1,142 @@
+import { useTranslation } from 'react-i18next'
+import { ArrowRightGlassIcon } from '@thesvg/ui-react'
+import { Skeleton } from '@/components/ui/skeleton'
+import { formatBytes, formatNanoCpus } from '../lib/format'
+import { rollbackImpact } from '../lib/rollbackImpact'
+import { useDeployCompareQuery } from '../queries/deployCompare'
+import type { DeployCompare } from '../types/deployCompare'
+
+const MAX_KEYS = 6
+
+function value(field: string, v: string, none: string): string {
+  if (!v) return none
+  if (
+    field === 'resources.memory_bytes' ||
+    field === 'resources.swap_memory_bytes'
+  )
+    return formatBytes(Number(v))
+  if (field === 'resources.nano_cpus') return formatNanoCpus(Number(v))
+  return v
+}
+
+function Keys({ label, keys }: { label: string; keys: string[] }) {
+  const { t } = useTranslation('deploys')
+  if (keys.length === 0) return null
+  const shown = keys.slice(0, MAX_KEYS)
+  const more = keys.length - shown.length
+  return (
+    <li className="flex flex-wrap items-baseline gap-x-2">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-mono text-xs break-all">
+        {shown.join(', ')}
+        {more > 0
+          ? ` ${t('rollbackWithData.impact.more', { count: more })}`
+          : ''}
+      </span>
+    </li>
+  )
+}
+
+export function RollbackImpactView({ compare }: { compare: DeployCompare }) {
+  const { t } = useTranslation('deploys')
+  const none = t('rollbackWithData.impact.none')
+  const r = rollbackImpact(compare)
+  const hasEnv =
+    r.envDropped.length + r.envRestored.length + r.envReverted.length > 0
+  return (
+    <section
+      aria-label={t('rollbackWithData.impact.title')}
+      className="space-y-1.5 rounded-md border border-border bg-muted/40 p-3 text-sm"
+    >
+      <h3 className="text-xs font-semibold text-muted-foreground uppercase">
+        {t('rollbackWithData.impact.title')}
+      </h3>
+      <ul className="space-y-1">
+        {r.image ? (
+          <li className="flex flex-wrap items-center gap-x-2">
+            <span className="text-muted-foreground">
+              {t('rollbackWithData.impact.image')}
+            </span>
+            <span className="min-w-0 font-mono text-xs break-all">
+              {r.image.now}
+            </span>
+            <ArrowRightGlassIcon aria-hidden className="size-4 shrink-0" />
+            <span className="min-w-0 font-mono text-xs break-all">
+              {r.image.after}
+            </span>
+          </li>
+        ) : (
+          <li className="text-muted-foreground">
+            {t('rollbackWithData.impact.sameImage')}
+          </li>
+        )}
+        {r.restored.map((c) => (
+          <li key={c.field} className="flex flex-wrap items-center gap-x-2">
+            <span className="text-muted-foreground">
+              {t(
+                `rollbackWithData.impact.fields.${c.field.split('.')[0] ?? c.field}`,
+                {
+                  defaultValue: c.field,
+                },
+              )}
+            </span>
+            <span className="font-mono text-xs">
+              {value(c.field, c.now, none)}
+            </span>
+            <ArrowRightGlassIcon aria-hidden className="size-4 shrink-0" />
+            <span className="font-mono text-xs">
+              {value(c.field, c.after, none)}
+            </span>
+          </li>
+        ))}
+        <Keys
+          label={t('rollbackWithData.impact.envRestored')}
+          keys={r.envRestored}
+        />
+        <Keys
+          label={t('rollbackWithData.impact.envReverted')}
+          keys={r.envReverted}
+        />
+        <Keys
+          label={t('rollbackWithData.impact.envDropped')}
+          keys={r.envDropped}
+        />
+        {r.configRestored && r.restored.length === 0 && !hasEnv ? (
+          <li className="text-muted-foreground">
+            {t('rollbackWithData.impact.sameConfig')}
+          </li>
+        ) : null}
+        {!r.configRestored ? (
+          <li className="text-muted-foreground">
+            {t('rollbackWithData.impact.noSnapshot')}
+          </li>
+        ) : null}
+      </ul>
+      <p className="text-xs text-muted-foreground">
+        {t('rollbackWithData.impact.kept')}
+      </p>
+    </section>
+  )
+}
+
+/** RollbackImpactPanel shows what rolling back to a release would change; it renders nothing while loading or when the comparison fails. */
+export function RollbackImpactPanel({
+  appName,
+  targetDeployId,
+  enabled,
+}: {
+  appName: string
+  targetDeployId: string | undefined
+  enabled: boolean
+}) {
+  const { data, isPending } = useDeployCompareQuery(
+    appName,
+    targetDeployId,
+    enabled,
+  )
+  // Reserve the panel's height so the dialog does not jump when the comparison lands.
+  if (enabled && targetDeployId && isPending)
+    return <Skeleton aria-hidden className="h-24 w-full" />
+  if (!data || !data.from) return null
+  return <RollbackImpactView compare={data} />
+}

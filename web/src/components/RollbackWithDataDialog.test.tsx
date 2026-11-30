@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { RollbackWithDataDialog } from './RollbackWithDataDialog'
 import deploysEn from '../locales/en/deploys.json'
 import type { PredeploySnapshot } from '../types/predeploySnapshot'
+import type { DeployCompare } from '../types/deployCompare'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@/components/ui/toast', () => ({
@@ -37,15 +38,44 @@ const snap = (over: Partial<PredeploySnapshot> = {}): PredeploySnapshot => ({
   ...over,
 })
 
-function renderDialog(rows: PredeploySnapshot[], protectedEnv = false) {
+const compare: DeployCompare = {
+  service_name: 'web',
+  from: {
+    deploy_id: 'dep_0',
+    is_current: false,
+    image: 'web:1',
+    port: 3000,
+    env: [{ key: 'KEEP', kind: 'literal', value: '1' }],
+  },
+  to: { is_current: true, image: 'web:2', port: 3000 },
+  changes: [{ field: 'image', from: 'web:1', to: 'web:2' }],
+  env_changes: [
+    { key: 'ADDED_LATER', kind: 'literal', status: 'added' },
+    { key: 'FLAG', kind: 'literal', status: 'changed', from: 'a', to: 'b' },
+  ],
+  unsnapshotted_fields: [],
+  note: '',
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+function renderDialog(
+  rows: PredeploySnapshot[],
+  protectedEnv = false,
+  compareStatus = 200,
+) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
+    vi.fn((url: string) =>
       Promise.resolve(
-        new Response(JSON.stringify(rows), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
+        url.includes('/deploys/compare')
+          ? json(compare, compareStatus)
+          : json(rows),
       ),
     ),
   )
@@ -96,6 +126,28 @@ describe('RollbackWithDataDialog', () => {
       expect(
         screen.getByRole('button', { name: 'Roll back with data' }),
       ).toBeDisabled(),
+    )
+  })
+
+  it('shows the image and env keys the rollback would change', async () => {
+    renderDialog([snap()])
+    const panel = await screen.findByRole('region', { name: 'What changes' })
+    expect(panel).toHaveTextContent('web:2')
+    expect(panel).toHaveTextContent('web:1')
+    expect(panel).toHaveTextContent('Env removed')
+    expect(panel).toHaveTextContent('ADDED_LATER')
+    expect(panel).toHaveTextContent('Env reverted')
+    expect(panel).toHaveTextContent('FLAG')
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/deploys/compare?from=dep_0'),
+    )
+  })
+
+  it('omits the panel without claims when the comparison fails', async () => {
+    renderDialog([snap()], false, 500)
+    expect(await screen.findByText('orders-db')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'What changes' })).toBeNull(),
     )
   })
 })

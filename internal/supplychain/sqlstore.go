@@ -116,7 +116,7 @@ func (s *SQLStore) SaveRecord(ctx context.Context, r Record) error {
 		if counts, err = json.Marshal(r.Scan.Counts); err != nil {
 			return fmt.Errorf("store: marshal vuln counts: %w", err)
 		}
-		if top, err = json.Marshal(scanDetail{Fixable: r.Scan.Fixable, Top: r.Scan.Top}); err != nil {
+		if top, err = json.Marshal(scanDetail{Fixable: r.Scan.Fixable, Top: r.Scan.Top, Gating: r.Scan.Gating}); err != nil {
 			return fmt.Errorf("store: marshal top vulns: %w", err)
 		}
 	}
@@ -135,8 +135,9 @@ func (s *SQLStore) SaveRecord(ctx context.Context, r Record) error {
 }
 
 type scanDetail struct {
-	Fixable int    `json:"fixable"`
-	Top     []Vuln `json:"top,omitempty"`
+	Fixable int       `json:"fixable"`
+	Top     []Vuln    `json:"top,omitempty"`
+	Gating  []GateRef `json:"gating,omitempty"`
 }
 
 func scanRecord(scan func(dest ...any) error) (Record, error) {
@@ -158,7 +159,7 @@ func scanRecord(scan func(dest ...any) error) (Record, error) {
 		if err := json.Unmarshal([]byte(counts), &sc.Counts); err == nil {
 			var d scanDetail
 			if top != "" && json.Unmarshal([]byte(top), &d) == nil {
-				sc.Fixable, sc.Top = d.Fixable, d.Top
+				sc.Fixable, sc.Top, sc.Gating = d.Fixable, d.Top, d.Gating
 			}
 			r.Scan = sc
 		}
@@ -242,6 +243,12 @@ func (s *SQLStore) DeleteApp(ctx context.Context, app string) error {
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM deploy_supply_chain WHERE app_name = ?`, app); err != nil {
 		return fmt.Errorf("store: delete supply chain records of %q: %w", app, err)
 	}
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM supply_chain_exceptions WHERE app_name = ?`, app); err != nil {
+		return fmt.Errorf("store: delete supply chain exceptions of %q: %w", app, err)
+	}
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM supply_chain_rescan WHERE app_name = ?`, app); err != nil {
+		return fmt.Errorf("store: delete supply chain rescan of %q: %w", app, err)
+	}
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM app_supply_chain_settings WHERE app_name = ?`, app); err != nil {
 		return fmt.Errorf("store: delete supply chain settings of %q: %w", app, err)
 	}
@@ -259,4 +266,56 @@ func (s *SQLStore) AttemptExists(ctx context.Context, attemptID string) (bool, e
 		return false, fmt.Errorf("store: check deploy attempt %q: %w", attemptID, err)
 	}
 	return true, nil
+}
+
+const exceptionColumns = `id, app_name, vuln_id, owner, reason, expires_at, created_at, created_by`
+
+// SaveException upserts by (app, vuln id); a re-save renews owner, reason and expiry.
+func (s *SQLStore) SaveException(ctx context.Context, e Exception) (Exception, error) {
+	_, err := s.db.ExecContext(ctx, `INSERT INTO supply_chain_exceptions (`+exceptionColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT(app_name, vuln_id) DO UPDATE SET owner = excluded.owner, reason = excluded.reason, expires_at = excluded.expires_at,
+			created_at = excluded.created_at, created_by = excluded.created_by`,
+		e.ID, e.App, e.VulnID, e.Owner, e.Reason, fmtTime(e.ExpiresAt), fmtTime(e.CreatedAt), e.CreatedBy)
+	if err != nil {
+		return Exception{}, fmt.Errorf("store: save supply chain exception for %q: %w", e.App, err)
+	}
+	var out Exception
+	var exp, created string
+	err = s.db.QueryRowContext(ctx, `SELECT `+exceptionColumns+` FROM supply_chain_exceptions WHERE app_name = ? AND vuln_id = ?`, e.App, e.VulnID).
+		Scan(&out.ID, &out.App, &out.VulnID, &out.Owner, &out.Reason, &exp, &created, &out.CreatedBy)
+	if err != nil {
+		return Exception{}, fmt.Errorf("store: read supply chain exception for %q: %w", e.App, err)
+	}
+	out.ExpiresAt, out.CreatedAt = parseTime(exp), parseTime(created)
+	return out, nil
+}
+
+// DeleteException removes one exception of app and reports whether it existed.
+func (s *SQLStore) DeleteException(ctx context.Context, app, id string) (bool, error) {
+	res, err := s.db.ExecContext(ctx, `DELETE FROM supply_chain_exceptions WHERE app_name = ? AND id = ?`, app, id)
+	if err != nil {
+		return false, fmt.Errorf("store: delete supply chain exception %q: %w", id, err)
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
+// ListExceptions returns the exceptions of app, soonest expiry first.
+func (s *SQLStore) ListExceptions(ctx context.Context, app string) ([]Exception, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT `+exceptionColumns+` FROM supply_chain_exceptions WHERE app_name = ? ORDER BY expires_at, id`, app)
+	if err != nil {
+		return nil, fmt.Errorf("store: list supply chain exceptions of %q: %w", app, err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []Exception
+	for rows.Next() {
+		var e Exception
+		var exp, created string
+		if err := rows.Scan(&e.ID, &e.App, &e.VulnID, &e.Owner, &e.Reason, &exp, &created, &e.CreatedBy); err != nil {
+			return nil, fmt.Errorf("store: scan supply chain exception: %w", err)
+		}
+		e.ExpiresAt, e.CreatedAt = parseTime(exp), parseTime(created)
+		out = append(out, e)
+	}
+	return out, rows.Err()
 }
