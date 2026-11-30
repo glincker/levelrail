@@ -143,7 +143,40 @@ func controlPlaneBinary(prog, flagBin string, lookupEnv func(string) (string, bo
 	if p, err := lookPath(name); err == nil {
 		return p, nil
 	}
-	return "", fmt.Errorf("control plane binary %q not found next to %s or on PATH; install it or pass --bin", name, prog)
+	cached := ""
+	if dir, err := devCacheDir(); err == nil && dir != "" {
+		cached = filepath.Join(dir, stem, "bin", name)
+		if exists(cached) {
+			return cached, nil
+		}
+	}
+	return "", devBinaryNotFound(prog, name, cached, runtime.GOOS, runtime.GOARCH)
+}
+
+// devCacheDir is a seam so tests never read the real per-user cache.
+var devCacheDir = os.UserCacheDir
+
+// devBinaryNotFound names every place searched and the fix that works on this OS,
+// because releases publish the control plane for linux only.
+func devBinaryNotFound(prog, name, cached, goos, goarch string) error {
+	where := "next to " + prog + ", on PATH"
+	if cached != "" {
+		where += " or in " + cached
+	}
+	var fix string
+	if goos == "linux" {
+		fix = fmt.Sprintf("download %s-linux-%s from the release that matches this CLI, make it executable and put it on PATH", name, goarch)
+	} else {
+		fix = fmt.Sprintf("no prebuilt control plane is published for %s; build one from a source checkout with \"go build -tags embedweb -o %s ./cmd/%s\" (after npm run build in web/), or use \"%s connect user@host\" against a server", goos, cachedOr(cached, name), name, prog)
+	}
+	return fmt.Errorf("control plane binary %q not found %s; %s, or pass --bin", name, where, fix)
+}
+
+func cachedOr(cached, name string) string {
+	if cached != "" {
+		return cached
+	}
+	return name
 }
 
 type devEnvConfig struct {
