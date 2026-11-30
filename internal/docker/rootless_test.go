@@ -277,3 +277,36 @@ func TestDetectRuntimeSocketSkipsDeadSocket(t *testing.T) {
 		t.Fatalf("live candidate not chosen: %+v", got)
 	}
 }
+
+// Windows detection takes goos as input, so these run on every OS.
+func TestDetectRuntimeSocketWindowsDefault(t *testing.T) {
+	never := func(string) bool { return false }
+	got := detectRuntimeSocketOS(lookupFrom(map[string]string{}), never, "windows")
+	if got.Host != windowsDefaultPipe || got.Kind != RuntimeKindDocker || got.Source != "default" || got.Rootless {
+		t.Fatalf("windows default = %+v", got)
+	}
+	// The SDK's own default dials the same pipe, so the agent never sets one explicitly.
+	if h := ConnectHost(got, "windows"); h != "" {
+		t.Fatalf("ConnectHost(windows default) = %q, want empty", h)
+	}
+	env := lookupFrom(map[string]string{"DOCKER_HOST": "npipe:////./pipe/dockerDesktopLinuxEngine"})
+	if got := detectRuntimeSocketOS(env, never, "windows"); got.Source != "DOCKER_HOST" || got.Kind != RuntimeKindDockerDesktop {
+		t.Fatalf("DOCKER_HOST desktop pipe = %+v", got)
+	}
+	if got := detectRuntimeSocketOS(lookupFrom(map[string]string{}), never, "linux"); got.Host != "unix:///var/run/docker.sock" {
+		t.Fatalf("linux default changed: %+v", got)
+	}
+}
+
+func TestKindFromPathWindowsPipes(t *testing.T) {
+	for host, want := range map[string]RuntimeKind{
+		"npipe:////./pipe/docker_engine":            RuntimeKindDocker,
+		"npipe:////./pipe/dockerDesktopLinuxEngine": RuntimeKindDockerDesktop,
+		"npipe:////./pipe/podman-machine-default":   RuntimeKindPodman,
+		"npipe:////./pipe/some_other_engine":        RuntimeKindUnknown,
+	} {
+		if got := classifySocket(host, "DOCKER_HOST").Kind; got != want {
+			t.Errorf("%s: kind %q, want %q", host, got, want)
+		}
+	}
+}
