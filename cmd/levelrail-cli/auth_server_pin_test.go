@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -31,8 +32,17 @@ func TestCheckLoginServer_RefusesPinnedProfileWithoutReauth(t *testing.T) {
 
 	var stderr bytes.Buffer
 	_, err := checkLoginServer("cli", "default", srv.URL, false, &stderr)
-	if err == nil || !strings.HasPrefix(err.Error(), "fix: cli auth login --reauth --profile default") {
-		t.Fatalf("err = %v, want the exact fix command first", err)
+	if err == nil || !strings.Contains(err.Error(), "is pinned to") {
+		t.Fatalf("err = %v, want the pin mismatch", err)
+	}
+	var ce *cliError
+	if !errors.As(err, &ce) || len(ce.Next) != 2 || !strings.HasPrefix(ce.Next[0], "cli login --api-url "+srv.URL+" --profile ") || ce.Next[1] != "cli auth login --reauth --profile default" {
+		t.Fatalf("next = %+v, want separate-profile login first then reauth, each standing alone", ce)
+	}
+	for _, n := range ce.Next {
+		if strings.ContainsAny(n, "()") {
+			t.Fatalf("next line %q must be pasteable", n)
+		}
 	}
 	info, err := checkLoginServer("cli", "default", srv.URL, true, &stderr)
 	if err != nil || info == nil || !strings.Contains(stderr.String(), "cccc-dddd") {
@@ -62,5 +72,25 @@ func TestConfirmTrust_PinsOnYesAndRefusesNonInteractive(t *testing.T) {
 	}
 	if err := confirmTrust("cli", req, false, true, strings.NewReader("n\n"), &stderr); err == nil {
 		t.Fatal("answering n must decline")
+	}
+}
+
+func TestProfileNameFromURL(t *testing.T) {
+	if got := profileNameFromURL("https://Dash.Example.com:8443"); got != "dash-example-com" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestStatusGuidance_NeedsRootExplainsHow(t *testing.T) {
+	why, next, ok := statusGuidance("lrail", &apiError{StatusCode: 403, Message: "token lacks the required ability (needs root)"}, "")
+	if !ok || !strings.Contains(why, "device logins and normal tokens cannot") || len(next) != 2 || !strings.Contains(next[0], "dashboard") || !strings.Contains(next[1], "--token") {
+		t.Fatalf("why=%q next=%v", why, next)
+	}
+}
+
+func TestCheckCleartextHTTP_SuggestsHTTPSHost(t *testing.T) {
+	err := apiclient.CheckCleartextHTTP("http://203.0.113.5:8080", false, func(string) (string, bool) { return "", false })
+	if err == nil || !strings.Contains(err.Error(), "try https://203.0.113.5 (same host, no port)") || !strings.Contains(err.Error(), "private network you trust") {
+		t.Fatalf("err = %v", err)
 	}
 }
