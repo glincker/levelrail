@@ -1277,6 +1277,9 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// sessionStore reads its TTL once at construction, it isn't a field
 	// re-read on every create() call.
 	rt.sessions = newSessionStore(rt.sessionTTL)
+	if ps, ok := any(s).(PinnedSessionStore); ok {
+		rt.sessions.db = ps
+	}
 	rt.attachAuthEngine(s)
 	rt.attachSSO(s)
 	rt.attachEnvProtection(s)
