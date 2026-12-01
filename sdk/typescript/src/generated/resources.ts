@@ -559,6 +559,8 @@ export function createResources(op: Bind) {
       getCanary: op("handleGetCanary"),
       /** Get Cancel Superseded Requires `read`. GET /api/v1/apps/{name}/cancel-superseded */
       getCancelSuperseded: op("handleGetCancelSuperseded"),
+      /** Get Commit Signing Requires `read`. GET /api/v1/apps/{name}/commit-signing */
+      getCommitSigning: op("handleGetCommitSigning"),
       /** Get Compose Revision Requires `read`. GET /api/v1/apps/{name}/compose/revisions/{revision} */
       getComposeRevision: op("handleGetComposeRevision"),
       /** Get Compose Source Requires `read`. GET /api/v1/apps/{name}/compose-source */
@@ -935,6 +937,8 @@ export function createResources(op: Bind) {
       putAppProtection: op("handlePutAppProtection"),
       /** Put Autoscale Requires `deploy`. PUT /api/v1/apps/{name}/autoscale */
       putAutoscale: op("handlePutAutoscale"),
+      /** Put Commit Signing Requires `write:sensitive`. PUT /api/v1/apps/{name}/commit-signing */
+      putCommitSigning: op("handlePutCommitSigning"),
       /** Deploy tier, like auto-rollback: these thresholds decide when a release takes traffic and when it is rolled... Requires `deploy`. PUT /api/v1/apps/{name}/deploy-safety */
       putDeploySafety: op("handlePutDeploySafety"),
       /** Put Env Contract Requires `write:sensitive`. PUT /api/v1/apps/{name}/env/contract */

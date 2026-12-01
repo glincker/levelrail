@@ -163,6 +163,8 @@ export const operations = {
   handleGetCIWorkflow: ["GET","/api/v1/apps/{name}/ci/workflow",0,0],
   handleCloneApp: ["POST","/api/v1/apps/{name}/clone",1,0],
   handleClonePreview: ["GET","/api/v1/apps/{name}/clone/preview",0,0],
+  handleGetCommitSigning: ["GET","/api/v1/apps/{name}/commit-signing",0,0],
+  handlePutCommitSigning: ["PUT","/api/v1/apps/{name}/commit-signing",1,0],
   handleGetComposeStack: ["GET","/api/v1/apps/{name}/compose",0,0],
   handleDeployCompose: ["POST","/api/v1/apps/{name}/compose",1,0],
   handleComposeDown: ["DELETE","/api/v1/apps/{name}/compose",0,0],

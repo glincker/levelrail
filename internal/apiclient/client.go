@@ -5260,3 +5260,23 @@ func (c *Client) ListTemplateCompat(ctx context.Context) ([]TemplateCompatItem, 
 	err := c.do(ctx, http.MethodGet, "/api/v1/templates/compat", nil, &out)
 	return out, err
 }
+
+// CommitSigningResource is an app's signed-commit policy.
+type CommitSigningResource struct {
+	Required    bool     `json:"required"`
+	AllowedKeys []string `json:"allowed_keys"`
+}
+
+// GetCommitSigning calls GET /api/v1/apps/{name}/commit-signing.
+func (c *Client) GetCommitSigning(ctx context.Context, name string) (CommitSigningResource, error) {
+	var out CommitSigningResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/commit-signing", nil, &out)
+	return out, err
+}
+
+// PutCommitSigning calls PUT /api/v1/apps/{name}/commit-signing.
+func (c *Client) PutCommitSigning(ctx context.Context, name string, in CommitSigningResource) (CommitSigningResource, error) {
+	var out CommitSigningResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/commit-signing", in, &out)
+	return out, err
+}

@@ -173,6 +173,7 @@ var DispatchedVerbs = []string{
 	"code-login",
 	"collections",
 	"commands",
+	"commit-signing",
 	"commits",
 	"compare",
 	"compat",

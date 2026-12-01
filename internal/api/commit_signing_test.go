@@ -1,0 +1,103 @@
+package api
+
+import (
+	"context"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/glincker/levelrail/internal/commitsig"
+)
+
+// signedCommit builds a real commit in a temp repo signed with ssh-keygen and
+// returns the raw commit object and the public key line.
+func signedCommit(t *testing.T, dir, keyName string, sign bool) ([]byte, string) {
+	t.Helper()
+	if _, err := exec.LookPath("ssh-keygen"); err != nil {
+		t.Skip("ssh-keygen not installed")
+	}
+	key := filepath.Join(dir, keyName)
+	run := func(name string, args ...string) []byte {
+		cmd := exec.Command(name, args...) //nolint:gosec // fixed test tools
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%s %v: %v: %s", name, args, err, out)
+		}
+		return out
+	}
+	run("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key)
+	pub, err := os.ReadFile(key + ".pub") //nolint:gosec // temp test dir
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".git")); err != nil {
+		run("git", "init", "-q")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "f.txt"), []byte(keyName), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	run("git", "add", "f.txt")
+	args := []string{"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "gpg.format=ssh", "-c", "user.signingkey=" + key}
+	if sign {
+		args = append(args, "commit", "-q", "-S", "-m", "signed")
+	} else {
+		args = append(args, "commit", "-q", "-m", "plain")
+	}
+	run("git", args...)
+	return run("git", "cat-file", "commit", "HEAD"), strings.TrimSpace(string(pub))
+}
+
+func TestCommitSigningCodesWithRealSSHSignature(t *testing.T) {
+	dir := t.TempDir()
+	signed, pub := signedCommit(t, dir, "good", true)
+	other, otherPub := signedCommit(t, t.TempDir(), "other", true)
+	plain, _ := signedCommit(t, t.TempDir(), "p", false)
+
+	cases := []struct {
+		name string
+		raw  []byte
+		keys []string
+		want string
+	}{
+		{"allowed", signed, []string{pub}, ""},
+		{"unsigned", plain, []string{pub}, errCodeCommitUnsigned},
+		{"unknown key", other, []string{pub}, errCodeCommitUnknownKey},
+		{"other key allowed", other, []string{pub, otherPub}, ""},
+	}
+	for _, c := range cases {
+		if got := commitSigningCode(commitsig.Check(c.raw, c.keys)); got != c.want {
+			t.Errorf("%s: code %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+func TestCommitSigningPolicyRoundTrip(t *testing.T) {
+	rt, db, _, cookie := newRotationRouter(t)
+	_ = db
+	_, pub := signedCommit(t, t.TempDir(), "k", false)
+	path := "/api/v1/apps/web/commit-signing"
+	if rec := rotationDo(t, rt, cookie, http.MethodPut, path, `{"required":true,"allowed_keys":[]}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("require without keys = %d", rec.Code)
+	}
+	if rec := rotationDo(t, rt, cookie, http.MethodPut, path, `{"required":true,"allowed_keys":["not a key"]}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("bad key = %d", rec.Code)
+	}
+	if rec := rotationDo(t, rt, cookie, http.MethodPut, path, `{"required":true,"allowed_keys":["`+pub+`"]}`); rec.Code != http.StatusOK {
+		t.Fatalf("put = %d: %s", rec.Code, rec.Body.String())
+	}
+	got, err := db.GetCommitSigning(context.Background(), "web")
+	if err != nil || !got.Required || len(got.AllowedKeys) != 1 {
+		t.Fatalf("stored %+v %v", got, err)
+	}
+	if rec := rotationDo(t, rt, cookie, http.MethodGet, path, ""); !strings.Contains(rec.Body.String(), `"required":true`) {
+		t.Fatalf("get = %s", rec.Body.String())
+	}
+	if rec := rotationDo(t, rt, cookie, http.MethodPut, "/api/v1/apps/ghost/commit-signing", `{}`); rec.Code != http.StatusNotFound {
+		t.Fatalf("missing app = %d", rec.Code)
+	}
+}

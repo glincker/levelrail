@@ -247,6 +247,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runMonitors(prog, args[1:], stdout, stderr, lookupEnv)
 	case "env":
 		return runEnv(prog, args[1:], stdout, stderr, lookupEnv)
+	case "commit-signing":
+		return runCommitSigning(prog, args[1:], stdout, stderr, lookupEnv)
 	case "shared-env":
 		return runSharedEnv(prog, args[1:], stdout, stderr, lookupEnv)
 	case "storage":
@@ -590,6 +592,7 @@ Usage:
   %[1]s status-page get|set|preview|components|incidents    manage the opt-in public status page
   %[1]s mcp-clients create|list|delete                      pre-register OAuth clients for remote MCP (experimental, root only)
   %[1]s monitors create|list|results|delete                 uptime monitors (http, tcp, tls, dns, ping, heartbeat), turn on in Settings, Security and runtime
+  %[1]s commit-signing show|set <app> [--require] [--keys-file FILE]   deploy only commits signed by an allowed SSH key (off by default)
   %[1]s env pull|push <app> [--file .env] [flags]   sync an app's env vars with a local .env file
   %[1]s shared-env list|set|delete|rotate --scope SCOPE --id ID [flags]   manage project/organization/environment-scoped shared env vars, plain or secret
   %[1]s backup-targets list|get|create|update|delete [flags]   manage connected S3-compatible backup destinations

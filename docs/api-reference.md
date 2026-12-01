@@ -838,6 +838,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/supply-chain/exceptions | AbilityRead | handleListScanExceptions |
 | POST | /api/v1/apps/{name}/supply-chain/exceptions | AbilityWrite | handleCreateScanException |
 | DELETE | /api/v1/apps/{name}/supply-chain/exceptions/{id} | AbilityWrite | handleDeleteScanException |
+| GET | /api/v1/apps/{name}/commit-signing | AbilityRead | handleGetCommitSigning |
+| PUT | /api/v1/apps/{name}/commit-signing | AbilityWriteSensitive | handlePutCommitSigning |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

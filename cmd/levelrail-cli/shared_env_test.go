@@ -204,3 +204,17 @@ func TestRun_SharedEnvRotate(t *testing.T) {
 		t.Errorf("stdout = %q", stdout)
 	}
 }
+
+func TestRun_CommitSigningSet(t *testing.T) {
+	var gotPath, gotMethod string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath, gotMethod = r.URL.Path, r.Method
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"required":true,"allowed_keys":[]}`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"commit-signing", "show", "web", "--api-url", srv.URL})
+	if gotMethod != http.MethodGet || gotPath != "/api/v1/apps/web/commit-signing" || !strings.Contains(stdout, "require signed commits=true") {
+		t.Errorf("%s %s %q", gotMethod, gotPath, stdout)
+	}
+}

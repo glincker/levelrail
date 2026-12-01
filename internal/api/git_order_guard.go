@@ -102,6 +102,10 @@ func (rt *Router) noteGitHead(ctx context.Context, name, head string) {
 // to the inline path of a control plane without deploy safety. The check and
 // the enqueue run under one lock so a webhook and the poller never both queue a commit.
 func (rt *Router) admitGitPush(ctx context.Context, name string, ev webhook.PushEvent) (int, string, bool) {
+	// Outside the enqueue lock: verifying may fetch the commit from the git host.
+	if code, msg := rt.commitSigningRefusal(ctx, name, ev.After); code != "" {
+		return http.StatusOK, msg, true
+	}
 	rt.gitEnqueueMu.Lock()
 	defer rt.gitEnqueueMu.Unlock()
 	if status, msg, handled := rt.admitPushCheckLocked(ctx, name, ev); handled {
