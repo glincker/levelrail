@@ -2,7 +2,11 @@
 // page never download every app at once (GET /api/v1/apps with limit/offset
 // and X-Total-Count, GET /api/v1/apps-summary for the counts).
 
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
+import {
+  infiniteQueryOptions,
+  keepPreviousData,
+  queryOptions,
+} from '@tanstack/react-query'
 import type { AppListEntry } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { getEnvironmentScope } from '../lib/environmentScope'
@@ -176,6 +180,24 @@ export function appSampleQueryOptions() {
     },
     staleTime: DEDUPE_STALE_MS,
     gcTime: DASHBOARD_GC_MS,
+  })
+}
+
+// One bounded page for the home apps panel and phone list; q is the search box.
+export function appPanelQueryOptions(limit: number, q = '') {
+  return queryOptions({
+    queryKey: [
+      ...appKeys.all,
+      'panel',
+      limit,
+      q,
+      getEnvironmentScope(),
+      getProjectScope(),
+    ] as const,
+    queryFn: ({ signal }) => fetchAppPage({ q, limit }, 0, signal),
+    staleTime: DEDUPE_STALE_MS,
+    gcTime: DASHBOARD_GC_MS,
+    placeholderData: keepPreviousData,
   })
 }
 
