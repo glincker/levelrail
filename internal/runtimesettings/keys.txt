@@ -426,6 +426,7 @@ dns.rate_limit_qps
 dns.verify_provider_on_save
 doctor.reachability_dialback_allow_private
 doctor.reachability_dialback_url
+doctor.secret_ref_max_checks
 domainconnect.discovery_timeout
 domainconnect.enabled
 domainconnect.flow_ttl

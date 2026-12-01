@@ -103,6 +103,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DEPLOY_GIT_HISTORY_SCAN_DEPTH` | [`deploy.git_history_scan_depth`](/runtime-settings#security) | `0` |
 | `APP_DEPLOY_IMAGE_CONFIG_SCAN` | [`deploy.image_config_scan`](/runtime-settings#security) | `false` |
 | `APP_DESKTOP_SESSION_TTL` | [`desktop.session_ttl`](/runtime-settings#security) | `12h` |
+| `APP_DOCTOR_SECRET_REF_MAX_CHECKS` | [`doctor.secret_ref_max_checks`](/runtime-settings#security) | `50` |
 | `APP_ENV_CONTRACT_MODE` | [`env.contract.mode`](/runtime-settings#security) | `warn` |
 | `APP_ENV_DANGEROUS_KEYS_MODE` | [`env.dangerous_keys_mode`](/runtime-settings#security) | `refuse` |
 | `APP_ENV_KEY_MAX_LENGTH` | [`env.key_max_length`](/runtime-settings#security) | `255` |
