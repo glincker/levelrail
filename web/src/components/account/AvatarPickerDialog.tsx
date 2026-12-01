@@ -1,30 +1,29 @@
-import { useRef, useState, type DragEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  CameraGlassIcon,
+  ImageGlassIcon,
   LinkGlassIcon,
   SparklesGlassIcon,
-  TrashGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
 import { InfoTip } from '@/components/ui/info-tip'
-import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BrandIcon } from '../BrandIcon'
 import { GeneratedAvatar } from '../GeneratedAvatar'
-import { ImageUrlField } from '../ImageUrlField'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import { UserAvatar } from '../UserAvatar'
 import { SELF_AVATAR_URL, forgetAvatarMiss } from '../../lib/avatarMisses'
+import { cn } from '@/lib/utils'
+import { ApiError } from '../../lib/apiError'
 import { AVATAR_STYLES, type AvatarStyle } from '../../lib/generatedAvatar'
 import { imageUploadErrorKey } from '../../lib/imageUploadError'
 import {
@@ -76,11 +75,24 @@ export function AvatarPickerDialog({
   const prefs = useQuery(preferencesQueryOptions()).data
   const hasPhoto = useSelfHasUploadedPhoto(version) === true
   const [style, setStyle] = useSelfAvatarStyle(username)
-  const [preview, setPreview] = useState('')
+  const [picked, setPicked] = useState<File | null>(null)
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
+  const [url, setUrl] = useState('')
+  const [fetching, setFetching] = useState(false)
   const gravatarOn = prefs?.gravatar ?? false
+
+  const preview = useMemo(
+    () => (picked ? URL.createObjectURL(picked) : ''),
+    [picked],
+  )
+  // Revoked so a long session does not hold the picked image.
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview)
+    }
+  }, [preview])
 
   const teams = useQuery(teamListQueryOptions()).data
   const members = useQuery({
@@ -89,13 +101,14 @@ export function AvatarPickerDialog({
   }).data
   const selfId = members?.find((m) => m.email === username)?.user_id
 
-  const current = hasPhoto
-    ? t('avatarPicker.showingPhoto')
-    : gravatarOn
-      ? t('avatarPicker.showingGravatar')
-      : t('avatarPicker.showingGenerated')
+  const source = hasPhoto ? 'photo' : gravatarOn ? 'gravatar' : 'generated'
+  const currentLabel = {
+    photo: t('avatarPicker.showingPhoto'),
+    gravatar: t('avatarPicker.showingGravatar'),
+    generated: t('avatarPicker.showingGenerated'),
+  }[source]
 
-  function send(file: File) {
+  function pick(file: File) {
     if (!(ORG_AVATAR_TYPES as readonly string[]).includes(file.type)) {
       setError(t('imageUpload.unsupportedType'))
       return
@@ -105,17 +118,21 @@ export function AvatarPickerDialog({
       return
     }
     setError('')
+    setPicked(file)
+  }
+
+  function sendPicked() {
+    if (!picked) return
     setProgress(0)
-    setPreview(URL.createObjectURL(file))
     upload.mutate(
-      { file, onProgress: setProgress },
+      { file: picked, onProgress: setProgress },
       {
         onError: (err) => setError(t(imageUploadErrorKey(err))),
-        onSuccess: () => forgetAvatarMiss(SELF_AVATAR_URL),
-        onSettled: () => {
-          setProgress(null)
-          setPreview('')
+        onSuccess: () => {
+          forgetAvatarMiss(SELF_AVATAR_URL)
+          setPicked(null)
         },
+        onSettled: () => setProgress(null),
       },
     )
   }
@@ -124,46 +141,99 @@ export function AvatarPickerDialog({
     e.preventDefault()
     setDragging(false)
     const file = e.dataTransfer.files[0]
-    if (file) send(file)
+    if (file) pick(file)
   }
 
+  async function fetchUrl() {
+    if (url.trim() === '') return
+    setFetching(true)
+    setError('')
+    try {
+      await importUrl.mutateAsync(url.trim())
+      forgetAvatarMiss(SELF_AVATAR_URL)
+      setUrl('')
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404 && !err.code) {
+        onUrlUnsupported()
+      } else {
+        setError(t(imageUploadErrorKey(err)))
+      }
+    } finally {
+      setFetching(false)
+    }
+  }
+
+  async function paste() {
+    try {
+      setUrl((await navigator.clipboard.readText()).trim())
+    } catch {
+      // Clipboard access can be denied; typing still works.
+    }
+  }
+
+  const sourceIcon =
+    source === 'gravatar' ? (
+      <BrandIcon name="gravatar" className="size-4" />
+    ) : source === 'photo' ? (
+      <ImageGlassIcon aria-hidden="true" />
+    ) : (
+      <SparklesGlassIcon aria-hidden="true" />
+    )
+  const bodyCls = 'min-h-60'
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="confirm">
-        <DialogHeader>
-          <DialogTitle>{t('avatarPicker.title')}</DialogTitle>
-          <DialogDescription>{current}</DialogDescription>
+      <DialogContent size="confirm" className="sm:max-w-[32.5rem]">
+        <DialogHeader className="flex-row items-center gap-4 text-left">
+          <UserAvatar
+            src={SELF_AVATAR_URL}
+            version={version}
+            name={name}
+            avatarStyle={style ?? undefined}
+            size="xl"
+            className="size-[72px]"
+          />
+          <div className="min-w-0 space-y-1.5">
+            <DialogTitle>{t('avatarPicker.title')}</DialogTitle>
+            <Badge variant="muted" data-testid="avatar-source">
+              {sourceIcon}
+              {currentLabel}
+            </Badge>
+          </div>
         </DialogHeader>
         <Tabs defaultValue="upload">
-          <TabsList>
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger
               value="upload"
+              aria-label={t('accountPage.photo.upload')}
               icon={<UploadGlassIcon aria-hidden="true" />}
             >
-              {t('avatarPicker.upload')}
+              <span className="truncate">{t('avatarPicker.upload')}</span>
             </TabsTrigger>
             <TabsTrigger
               value="gravatar"
+              aria-label={t('avatarPicker.gravatar')}
               icon={<BrandIcon name="gravatar" className="size-4" />}
             >
-              {t('avatarPicker.gravatar')}
+              <span className="truncate">{t('avatarPicker.gravatar')}</span>
             </TabsTrigger>
             {urlSupported ? (
               <TabsTrigger
                 value="url"
+                aria-label={t('imageUpload.fromUrl')}
                 icon={<LinkGlassIcon aria-hidden="true" />}
               >
-                {t('imageUpload.fromUrl')}
+                <span className="truncate">{t('avatarPicker.url')}</span>
               </TabsTrigger>
             ) : null}
             <TabsTrigger
               value="generated"
+              aria-label={t('avatarPicker.generated')}
               icon={<SparklesGlassIcon aria-hidden="true" />}
             >
-              {t('avatarPicker.generated')}
+              <span className="truncate">{t('avatarPicker.style')}</span>
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="upload" className="pt-3">
+          <TabsContent value="upload" className={cn(bodyCls, 'pt-3')}>
             <input
               ref={inputRef}
               type="file"
@@ -174,100 +244,149 @@ export function AvatarPickerDialog({
               data-testid="avatar-picker-input"
               onChange={(e) => {
                 const file = e.target.files?.[0]
-                if (file) send(file)
+                if (file) pick(file)
                 e.target.value = ''
               }}
             />
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              onDragOver={(e) => {
-                e.preventDefault()
-                setDragging(true)
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={onDrop}
-              className={
-                'flex w-full items-center gap-4 rounded-lg border border-dashed p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
-                (dragging ? 'border-ring bg-muted' : 'border-border')
-              }
-            >
-              <span className="relative size-20 shrink-0 overflow-hidden rounded-full">
-                {preview ? (
+            {picked ? (
+              <div className="flex h-full min-h-60 flex-col items-center justify-center gap-3">
+                <span className="relative size-32 overflow-hidden rounded-full ring-1 ring-foreground/15">
                   <img
                     src={preview}
-                    alt=""
+                    alt={t('avatarPicker.cropPreview')}
                     className="absolute inset-0 size-full object-cover"
                   />
-                ) : (
-                  <UserAvatar
-                    src={SELF_AVATAR_URL}
-                    version={version}
-                    name={name}
-                    avatarStyle={style ?? undefined}
-                    size="xl"
-                    className="size-20"
+                </span>
+                {progress !== null ? (
+                  <progress
+                    className="h-1.5 w-40 accent-foreground"
+                    max={1}
+                    value={progress}
+                    aria-label={t('accountPage.photo.uploading')}
                   />
+                ) : null}
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={progress !== null}
+                    onClick={sendPicked}
+                  >
+                    {t('avatarPicker.save')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={progress !== null}
+                    onClick={() => setPicked(null)}
+                  >
+                    {t('imageUpload.cancel')}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  setDragging(true)
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={onDrop}
+                className={cn(
+                  'flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  dragging ? 'border-ring bg-muted' : 'border-border',
                 )}
-              </span>
-              <span className="min-w-0 text-sm">
-                <span className="block font-medium">
+              >
+                <UploadGlassIcon
+                  aria-hidden="true"
+                  className="size-10 text-muted-foreground"
+                />
+                <span className="text-sm font-medium">
                   {t('avatarPicker.drop')}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <Badge variant="muted">
                   {t('accountPage.photo.hint', { max: MAX_KB })}
-                </span>
-              </span>
-            </button>
-            {progress !== null ? (
-              <progress
-                className="mt-2 h-1.5 w-full accent-foreground"
-                max={1}
-                value={progress}
-                aria-label={t('accountPage.photo.uploading')}
-              />
-            ) : null}
+                </Badge>
+              </button>
+            )}
           </TabsContent>
-          <TabsContent value="gravatar" className="space-y-3 pt-3">
-            <div className="flex items-center gap-4">
+          <TabsContent value="gravatar" className={cn(bodyCls, 'pt-3')}>
+            <div className="flex min-h-60 flex-col items-center justify-center gap-3 text-center">
               {selfId && gravatarOn ? (
-                <UserAvatar userId={selfId} name={name} size="xl" />
+                <UserAvatar
+                  userId={selfId}
+                  name={name}
+                  size="xl"
+                  className="size-32 text-5xl"
+                />
               ) : (
-                <span className="flex size-[88px] items-center justify-center rounded-full bg-muted">
-                  <BrandIcon name="gravatar" className="size-9" />
+                <span className="flex size-32 items-center justify-center rounded-full bg-muted">
+                  <BrandIcon name="gravatar" className="size-14" />
                 </span>
               )}
-              <div className="min-w-0 space-y-1.5 text-sm">
-                <label className="flex items-center gap-2 font-medium">
-                  <Switch
-                    checked={gravatarOn}
-                    onCheckedChange={(on) => save.mutate({ gravatar: on })}
-                  />
-                  {t('avatarPicker.useGravatar')}
-                  <InfoTip label={t('avatarPicker.gravatarTip')}>
-                    {t('avatarPicker.gravatarNote')}
-                  </InfoTip>
-                </label>
-                <p className="text-xs text-muted-foreground">
+              <p className="flex items-center gap-1 text-sm text-muted-foreground">
+                {t('avatarPicker.gravatarShort')}
+                <InfoTip label={t('avatarPicker.gravatarTip')}>
                   {t('avatarPicker.gravatarNote')}
-                </p>
-              </div>
+                </InfoTip>
+              </p>
+              <Button
+                type="button"
+                disabled={save.isPending}
+                variant={gravatarOn ? 'outline' : 'default'}
+                onClick={() => save.mutate({ gravatar: !gravatarOn })}
+              >
+                {gravatarOn
+                  ? t('avatarPicker.gravatarStop')
+                  : t('avatarPicker.useGravatar')}
+              </Button>
             </div>
           </TabsContent>
           {urlSupported ? (
-            <TabsContent value="url" className="pt-3">
-              <ImageUrlField
-                onImport={(url) => importUrl.mutateAsync(url)}
-                onClose={() => onOpenChange(false)}
-                onUnsupported={onUrlUnsupported}
-              />
+            <TabsContent value="url" className={cn(bodyCls, 'pt-3')}>
+              <form
+                className="flex min-h-60 flex-col justify-center gap-3"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void fetchUrl()
+                }}
+              >
+                <label htmlFor="avatar-url" className="text-sm font-medium">
+                  {t('imageUpload.urlLabel')}
+                </label>
+                <div className="flex gap-2">
+                  <Input
+                    id="avatar-url"
+                    type="url"
+                    value={url}
+                    placeholder={t('imageUpload.urlPlaceholder')}
+                    onChange={(e) => setUrl(e.target.value)}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void paste()}
+                  >
+                    {t('avatarPicker.paste')}
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={fetching || url.trim() === ''}
+                  >
+                    {t('avatarPicker.fetch')}
+                  </Button>
+                </div>
+              </form>
             </TabsContent>
           ) : null}
-          <TabsContent value="generated" className="pt-3">
+          <TabsContent value="generated" className={cn(bodyCls, 'pt-3')}>
             <ul
               role="radiogroup"
               aria-label={t('avatarPicker.generated')}
-              className="grid grid-cols-6 gap-2"
+              className="grid min-h-60 grid-cols-3 content-center gap-3"
             >
               {AVATAR_STYLES.map((s: AvatarStyle) => (
                 <li key={s}>
@@ -278,12 +397,12 @@ export function AvatarPickerDialog({
                     aria-label={t(`avatarPicker.styles.${s}`)}
                     title={t(`avatarPicker.styles.${s}`)}
                     onClick={() => setStyle(s)}
-                    className={
-                      'relative block aspect-square w-full overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
-                      (style === s
-                        ? 'ring-2 ring-foreground'
-                        : 'ring-1 ring-foreground/15')
-                    }
+                    className={cn(
+                      'relative mx-auto block aspect-square w-20 overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      style === s
+                        ? 'ring-2 ring-foreground ring-offset-2 ring-offset-popover'
+                        : 'ring-1 ring-foreground/15',
+                    )}
                   >
                     <GeneratedAvatar id={username} name={name} style={s} />
                   </button>
@@ -297,11 +416,12 @@ export function AvatarPickerDialog({
             {error}
           </p>
         ) : null}
-        <DialogFooter>
+        <div className="flex items-center justify-between gap-2">
           {hasPhoto ? (
             <Button
               type="button"
               variant="ghost"
+              className="text-tone-danger-fg"
               disabled={remove.isPending}
               onClick={() =>
                 remove.mutate(undefined, {
@@ -309,15 +429,15 @@ export function AvatarPickerDialog({
                 })
               }
             >
-              <TrashGlassIcon size="1.2em" aria-hidden="true" />
               {t('accountPage.photo.remove')}
             </Button>
-          ) : null}
+          ) : (
+            <span />
+          )}
           <Button type="button" onClick={() => onOpenChange(false)}>
-            <CameraGlassIcon size="1.2em" aria-hidden="true" />
             {t('avatarPicker.done')}
           </Button>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   )

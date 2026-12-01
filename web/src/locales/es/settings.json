@@ -4458,6 +4458,14 @@
       "rings": "Rings",
       "stripes": "Stripes",
       "dots": "Dots"
-    }
+    },
+    "url": "URL",
+    "style": "Style",
+    "paste": "Paste",
+    "fetch": "Fetch",
+    "save": "Save",
+    "cropPreview": "Round crop preview",
+    "gravatarShort": "Use the picture linked to your email.",
+    "gravatarStop": "Turn off Gravatar"
   }
 }
