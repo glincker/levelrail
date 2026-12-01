@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2487 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2488 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2203,6 +2203,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnvSecret", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrganizations", Description: "Organizations (organizations.go): groups projects, same ordinary AbilityRead/AbilityWrite boundary as projects above."},
 	{Method: "POST", Path: "/api/v1/organizations", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateOrganization", Description: ""},
+	{Method: "GET", Path: "/api/v1/organizations/presets", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrganizationPresets", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/organizations/{id}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteOrganization", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/{id}", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetOrganization", Description: ""},
 	{Method: "PATCH", Path: "/api/v1/organizations/{id}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handlePatchOrganization", Description: "Profile and home (organization_profile.go): the team gate answers 404 to non-members."},

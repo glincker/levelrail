@@ -1491,6 +1491,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListOrganizationActivity": Operation("GET", "/api/v1/organizations/{id}/activity", False, False),
     "handleListOrganizationEnvAll": Operation("GET", "/api/v1/organizations/{id}/env/all", False, False),
     "handleListOrganizationEnvSecretKeys": Operation("GET", "/api/v1/organizations/{id}/env/secrets", False, False),
+    "handleListOrganizationPresets": Operation("GET", "/api/v1/organizations/presets", False, False),
     "handleListOrganizations": Operation("GET", "/api/v1/organizations", False, False),
     "handleListOrphanedVolumes": Operation("GET", "/api/v1/system/volumes/orphaned", False, False),
     "handleListOrphans": Operation("GET", "/api/v1/system/orphans", False, False),

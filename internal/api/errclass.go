@@ -47,6 +47,8 @@ const (
 	errCodeK8sTargetNotReady   = "k8s_app_target_cluster_not_connected"
 	errCodeK8sTargetUnsupport  = "k8s_app_target_unsupported"
 	errCodeK8sTargetImmutable  = "k8s_app_target_immutable"
+	errCodeOrgBannerInvalid    = "org_banner_invalid"
+	errCodeOrgAccentInvalid    = "org_accent_invalid"
 	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"

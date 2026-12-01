@@ -74,6 +74,8 @@ type patchOrganizationRequest struct {
 	Name        *string `json:"name"`
 	Slug        *string `json:"slug"`
 	Description *string `json:"description"`
+	Banner      *string `json:"banner"`
+	Accent      *string `json:"accent"`
 }
 
 // handlePatchOrganization handles PATCH /api/v1/organizations/{id} and
@@ -89,8 +91,8 @@ func (rt *Router) handlePatchOrganization(w http.ResponseWriter, r *http.Request
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.Name == nil && req.Slug == nil && req.Description == nil {
-		writeError(w, http.StatusBadRequest, "nothing to change; send name, slug or description")
+	if req.Name == nil && req.Slug == nil && req.Description == nil && req.Banner == nil && req.Accent == nil {
+		writeError(w, http.StatusBadRequest, "nothing to change; send name, slug, description, banner or accent")
 		return
 	}
 	if req.Name != nil {
@@ -111,6 +113,16 @@ func (rt *Router) handlePatchOrganization(w http.ResponseWriter, r *http.Request
 			return
 		}
 		req.Description = &d
+	}
+	if req.Banner != nil {
+		if err := store.ValidateOrgBanner(*req.Banner); writeOrgDesignError(w, err) {
+			return
+		}
+	}
+	if req.Accent != nil {
+		if err := store.ValidateOrgAccent(*req.Accent); writeOrgDesignError(w, err) {
+			return
+		}
 	}
 	caller, err := rt.resolveTeamCaller(r, id)
 	if err != nil {
@@ -135,7 +147,7 @@ func (rt *Router) handlePatchOrganization(w http.ResponseWriter, r *http.Request
 		s := identity.NormalizeEmail(*req.Slug)
 		slug = &s
 	}
-	after, err := db.UpdateOrganizationProfile(r.Context(), id, store.OrgProfilePatch{Name: req.Name, Slug: slug, Description: req.Description})
+	after, err := db.UpdateOrganizationProfile(r.Context(), id, store.OrgProfilePatch{Name: req.Name, Slug: slug, Description: req.Description, Banner: req.Banner, Accent: req.Accent})
 	switch {
 	case errors.Is(err, store.ErrOrgSlugTaken):
 		writeError(w, http.StatusConflict, "that slug is already in use")
@@ -173,6 +185,12 @@ func changedOrgFields(before, after store.Organization) []string {
 	}
 	if before.Description != after.Description {
 		out = append(out, "description")
+	}
+	if before.Banner != after.Banner {
+		out = append(out, "banner")
+	}
+	if before.Accent != after.Accent {
+		out = append(out, "accent")
 	}
 	return out
 }

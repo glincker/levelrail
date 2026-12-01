@@ -1816,6 +1816,7 @@ export const operations = {
   handleOpenAPISpec: ["GET","/api/v1/openapi.json",0,0],
   handleListOrganizations: ["GET","/api/v1/organizations",0,0],
   handleCreateOrganization: ["POST","/api/v1/organizations",1,0],
+  handleListOrganizationPresets: ["GET","/api/v1/organizations/presets",0,0],
   handleGetOrganization: ["GET","/api/v1/organizations/{id}",0,0],
   handlePatchOrganization: ["PATCH","/api/v1/organizations/{id}",1,0],
   handleDeleteOrganization: ["DELETE","/api/v1/organizations/{id}",0,0],

@@ -1483,6 +1483,7 @@ var Operations = map[string]Operation{
 	"handleListOrganizationActivity":           {Method: "GET", Path: "/api/v1/organizations/{id}/activity", HasBody: false, Stream: false},
 	"handleListOrganizationEnvAll":             {Method: "GET", Path: "/api/v1/organizations/{id}/env/all", HasBody: false, Stream: false},
 	"handleListOrganizationEnvSecretKeys":      {Method: "GET", Path: "/api/v1/organizations/{id}/env/secrets", HasBody: false, Stream: false},
+	"handleListOrganizationPresets":            {Method: "GET", Path: "/api/v1/organizations/presets", HasBody: false, Stream: false},
 	"handleListOrganizations":                  {Method: "GET", Path: "/api/v1/organizations", HasBody: false, Stream: false},
 	"handleListOrphanedVolumes":                {Method: "GET", Path: "/api/v1/system/volumes/orphaned", HasBody: false, Stream: false},
 	"handleListOrphans":                        {Method: "GET", Path: "/api/v1/system/orphans", HasBody: false, Stream: false},

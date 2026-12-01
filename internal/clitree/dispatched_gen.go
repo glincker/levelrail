@@ -734,6 +734,8 @@ var DispatchedVerbs = []string{
 	"sessions",
 	"set",
 	"set-abilities",
+	"set-accent",
+	"set-banner",
 	"set-context",
 	"set-credential",
 	"set-default",

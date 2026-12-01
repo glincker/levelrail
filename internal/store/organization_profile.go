@@ -53,6 +53,8 @@ type OrgProfilePatch struct {
 	Name        *string
 	Slug        *string
 	Description *string
+	Banner      *string
+	Accent      *string
 }
 
 // UpdateOrganizationProfile applies a patch and returns the stored organization.
@@ -67,6 +69,18 @@ func (db *DB) UpdateOrganizationProfile(ctx context.Context, id string, p OrgPro
 	if p.Description != nil {
 		cur.Description = *p.Description
 	}
+	if p.Banner != nil {
+		if err := ValidateOrgBanner(*p.Banner); err != nil {
+			return Organization{}, err
+		}
+		cur.Banner = *p.Banner
+	}
+	if p.Accent != nil {
+		if err := ValidateOrgAccent(*p.Accent); err != nil {
+			return Organization{}, err
+		}
+		cur.Accent = *p.Accent
+	}
 	if p.Slug != nil {
 		cur.Slug = strings.ToLower(*p.Slug)
 		if cur.Slug != "" {
@@ -80,8 +94,8 @@ func (db *DB) UpdateOrganizationProfile(ctx context.Context, id string, p OrgPro
 	}
 	cur.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
 	_, err = db.ExecContext(ctx, `
-		UPDATE organizations SET name = ?, slug = ?, description = ?, updated_at = ? WHERE id = ?`,
-		cur.Name, sql.NullString{String: cur.Slug, Valid: cur.Slug != ""}, cur.Description, cur.UpdatedAt, id)
+		UPDATE organizations SET name = ?, slug = ?, description = ?, banner = ?, accent = ?, updated_at = ? WHERE id = ?`,
+		cur.Name, sql.NullString{String: cur.Slug, Valid: cur.Slug != ""}, cur.Description, cur.Banner, cur.Accent, cur.UpdatedAt, id)
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
 			return Organization{}, ErrOrgSlugTaken

@@ -17,21 +17,62 @@ import (
 
 // organizationResource is the wire shape for an organization.
 type organizationResource struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	CreatedAt   string `json:"created_at"`
-	Slug        string `json:"slug,omitempty"`
-	Description string `json:"description,omitempty"`
-	AvatarURL   string `json:"avatar_url,omitempty"`
-	UpdatedAt   string `json:"updated_at,omitempty"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	CreatedAt    string `json:"created_at"`
+	Slug         string `json:"slug,omitempty"`
+	Description  string `json:"description,omitempty"`
+	AvatarURL    string `json:"avatar_url,omitempty"`
+	UpdatedAt    string `json:"updated_at,omitempty"`
+	Banner       string `json:"banner"`
+	Accent       string `json:"accent"`
+	ProjectCount int    `json:"project_count"`
+	AppCount     int    `json:"app_count"`
+	MemberCount  int    `json:"member_count"`
+	IsDefault    bool   `json:"is_default"`
 }
 
 func toOrganizationResource(o store.Organization) organizationResource {
-	return organizationResource{ID: o.ID, Name: o.Name, CreatedAt: o.CreatedAt, Slug: o.Slug, Description: o.Description, AvatarURL: orgAvatarURL(o), UpdatedAt: o.UpdatedAt}
+	return organizationResource{ID: o.ID, Name: o.Name, CreatedAt: o.CreatedAt, Slug: o.Slug, Description: o.Description, AvatarURL: orgAvatarURL(o), UpdatedAt: o.UpdatedAt,
+		Banner: orElse(o.Banner, store.DefaultOrgBanner), Accent: orElse(o.Accent, store.DefaultOrgAccent), ProjectCount: o.ProjectCount,
+		AppCount: o.AppCount, MemberCount: o.MemberCount, IsDefault: o.ID == store.DefaultTeamID}
+}
+
+func orElse(v, def string) string {
+	if v == "" {
+		return def
+	}
+	return v
 }
 
 type createOrganizationRequest struct {
-	Name string `json:"name"`
+	Name   string `json:"name"`
+	Banner string `json:"banner"`
+	Accent string `json:"accent"`
+}
+
+type organizationPresetsResource struct {
+	Banners []string `json:"banner_presets"`
+	Accents []string `json:"accent_presets"`
+}
+
+// handleListOrganizationPresets handles GET /api/v1/organizations/presets so the UI
+// does not duplicate the allowlists.
+func (rt *Router) handleListOrganizationPresets(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, organizationPresetsResource{Banners: store.OrgBannerPresets, Accents: store.OrgAccentPresets})
+}
+
+// writeOrgDesignError maps a design validation error to its coded 400; false if err is another error.
+func writeOrgDesignError(w http.ResponseWriter, err error) bool {
+	switch {
+	case errors.Is(err, store.ErrInvalidOrgBanner):
+		writeCodedError(w, http.StatusBadRequest, errCodeOrgBannerInvalid, "unknown banner; use one of: "+strings.Join(store.OrgBannerPresets, ", "))
+	case errors.Is(err, store.ErrInvalidOrgAccent):
+		writeCodedError(w, http.StatusBadRequest, errCodeOrgAccentInvalid, "unknown accent; use one of: "+strings.Join(store.OrgAccentPresets, ", "))
+	default:
+		return false
+	}
+	return true
 }
 
 // handleListOrganizations handles GET /api/v1/organizations.
@@ -77,6 +118,16 @@ func (rt *Router) handleCreateOrganization(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	req.Name = name
+	if req.Banner != "" {
+		if err := store.ValidateOrgBanner(req.Banner); writeOrgDesignError(w, err) {
+			return
+		}
+	}
+	if req.Accent != "" {
+		if err := store.ValidateOrgAccent(req.Accent); writeOrgDesignError(w, err) {
+			return
+		}
+	}
 
 	caller, err := rt.resolveTeamCaller(r, "")
 	if err != nil {
@@ -87,7 +138,7 @@ func (rt *Router) handleCreateOrganization(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusForbidden, "creating an organization needs the root ability")
 		return
 	}
-	o, err := rt.createOrganizationWithOwner(r.Context(), req.Name, caller.userID)
+	o, err := rt.createOrganizationDesigned(r.Context(), store.Organization{Name: req.Name, Banner: req.Banner, Accent: req.Accent}, caller.userID)
 	if err != nil {
 		rt.internalError(w, "api: create organization failed", err)
 		return
@@ -99,11 +150,17 @@ func (rt *Router) handleCreateOrganization(w http.ResponseWriter, r *http.Reques
 // /organizations and POST /teams, so both give the creator an owner row.
 // An empty ownerUserID (a token with no owner) creates the org without one.
 func (rt *Router) createOrganizationWithOwner(ctx context.Context, name, ownerUserID string) (store.Organization, error) {
+	return rt.createOrganizationDesigned(ctx, store.Organization{Name: name}, ownerUserID)
+}
+
+func (rt *Router) createOrganizationDesigned(ctx context.Context, in store.Organization, ownerUserID string) (store.Organization, error) {
 	id, err := randomOrganizationID()
 	if err != nil {
 		return store.Organization{}, fmt.Errorf("generate id: %w", err)
 	}
-	o := store.Organization{ID: id, Name: strings.TrimSpace(name), CreatedAt: time.Now().UTC().Format(time.RFC3339)}
+	in.ID, in.Name, in.CreatedAt = id, strings.TrimSpace(in.Name), time.Now().UTC().Format(time.RFC3339)
+	in.Banner, in.Accent = orElse(in.Banner, store.DefaultOrgBanner), orElse(in.Accent, store.DefaultOrgAccent)
+	o := in
 	if err := rt.organizations.SaveOrganization(ctx, o); err != nil {
 		return store.Organization{}, fmt.Errorf("save: %w", err)
 	}

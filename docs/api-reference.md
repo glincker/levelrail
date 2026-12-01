@@ -1159,6 +1159,7 @@ Endpoints for:
 | POST | /api/v1/projects/import | AbilityWriteSensitive | handleImportProject |
 | GET | /api/v1/projects/{id}/apps | AbilityRead | handleListProjectApps |
 | GET | /api/v1/projects/{id}/databases | AbilityRead | handleListProjectDatabases |
+| GET | /api/v1/organizations/presets | AbilityRead | handleListOrganizationPresets |
 
 ## Nodes
 

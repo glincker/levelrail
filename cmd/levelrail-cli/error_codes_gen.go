@@ -79,6 +79,8 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "node_cluster_agent", Source: "api", Why: "", Fix: ""},
 	{Code: "node_out_of_room", Source: "deploy", Why: "The node refused this deploy because it is out of room, so nothing was started and the running version keeps serving.", Fix: "Free space on the node (prune unused images and build cache), or open Nodes, then Capacity, to review the limits, then retry."},
 	{Code: "oom_killed", Source: "deploy", Why: "The container was killed for exceeding its memory limit.", Fix: "Raise the app's memory limit or reduce its memory use, then redeploy."},
+	{Code: "org_accent_invalid", Source: "api", Why: "", Fix: ""},
+	{Code: "org_banner_invalid", Source: "api", Why: "", Fix: ""},
 	{Code: "ownership_conflict", Source: "plan and apply", Why: "Another stack or a manual change already owns the resource.", Fix: ""},
 	{Code: "permission_denied", Source: "plan and apply", Why: "The token may not read or write the resource.", Fix: ""},
 	{Code: "plan_hash_version", Source: "plan and apply", Why: "The saved plan was made with a plan format this server no longer accepts.", Fix: ""},

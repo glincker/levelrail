@@ -17,6 +17,8 @@ func orgsUsage(prog string) string {
   %[1]s orgs rename <org> <name>                   change the display name (org admins)
   %[1]s orgs set-slug <org> <slug>                 3 to 40 chars: lowercase letters, digits, single hyphens; "" clears
   %[1]s orgs set-description <org> <text>          at most 500 characters; "" clears
+  %[1]s orgs set-banner <org> <preset>             banner preset id, see GET /api/v1/organizations/presets
+  %[1]s orgs set-accent <org> <preset>             accent preset id
   %[1]s orgs avatar set <org> <file>               upload a PNG or JPEG avatar
   %[1]s orgs avatar rm <org> [--yes]               remove the avatar
 
@@ -43,6 +45,10 @@ func runOrgs(prog string, args []string, stdout, stderr io.Writer, lookupEnv loo
 		return runOrgsPatch(prog, "set-slug", "slug", rest, stdout, stderr, lookupEnv)
 	case "set-description":
 		return runOrgsPatch(prog, "set-description", "description", rest, stdout, stderr, lookupEnv)
+	case "set-banner":
+		return runOrgsPatch(prog, "set-banner", "banner", rest, stdout, stderr, lookupEnv)
+	case "set-accent":
+		return runOrgsPatch(prog, "set-accent", "accent", rest, stdout, stderr, lookupEnv)
 	case "avatar":
 		return runOrgsAvatar(prog, rest, stdout, stderr, lookupEnv)
 	}

@@ -2985,15 +2985,24 @@ type ProjectTopologyResource struct {
 // OrganizationResource mirrors internal/api's organizationResource
 // (internal/api/organizations.go).
 type OrganizationResource struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	CreatedAt string `json:"created_at"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	CreatedAt    string `json:"created_at"`
+	Description  string `json:"description,omitempty"`
+	Banner       string `json:"banner,omitempty"`
+	Accent       string `json:"accent,omitempty"`
+	ProjectCount int    `json:"project_count"`
+	AppCount     int    `json:"app_count"`
+	MemberCount  int    `json:"member_count"`
+	IsDefault    bool   `json:"is_default"`
 }
 
 // CreateOrganizationRequest mirrors internal/api's
 // createOrganizationRequest.
 type CreateOrganizationRequest struct {
-	Name string `json:"name"`
+	Name   string `json:"name"`
+	Banner string `json:"banner,omitempty"`
+	Accent string `json:"accent,omitempty"`
 }
 
 // ProjectResource mirrors internal/api's projectResource

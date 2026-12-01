@@ -67,7 +67,10 @@ flags.
 func runAppsOrganizationsCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps organizations create", "print the created organization as JSON to stdout and nothing else", stderr)
 	var name string
+	var banner, accent string
 	fs.StringVar(&name, "name", "", "organization name (required)")
+	fs.StringVar(&banner, "banner", "", "banner preset id (default: default)")
+	fs.StringVar(&accent, "accent", "", "accent preset id (default: blue)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsOrganizationsCreateUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -80,7 +83,7 @@ func runAppsOrganizationsCreate(prog string, args []string, stdout, stderr io.Wr
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	created, err := client.CreateOrganization(context.Background(), createOrganizationRequest{Name: name})
+	created, err := client.CreateOrganization(context.Background(), createOrganizationRequest{Name: name, Banner: banner, Accent: accent})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create organization %q: %w", name, err))
 	}
@@ -98,6 +101,8 @@ Creates a new organization.
 
 Flags:
   --name string            organization name (required)
+  --banner string          banner preset id (default: default)
+  --accent string          accent preset id (default: blue)
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")
