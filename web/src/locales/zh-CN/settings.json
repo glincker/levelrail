@@ -774,7 +774,11 @@
     "revoke": "撤销",
     "revokeTitle": "撤销 {{name}}？",
     "revokeDescription": "该手机会立即失去访问权限，需要重新配对。",
-    "revoked": "{{name}} 已撤销"
+    "revoked": "{{name}} 已撤销",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
   },
   "oauthPage": {
     "eyebrow": "登录",

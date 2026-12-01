@@ -3696,7 +3696,11 @@
     "revokeTitle": "¿Revocar {{name}}?",
     "revoked": "{{name}} revocado",
     "serverLabel": "Dirección del servidor",
-    "title": "Dispositivos móviles"
+    "title": "Dispositivos móviles",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
   },
   "nodeProvidersPage": {
     "banner": {

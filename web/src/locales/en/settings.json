@@ -782,7 +782,11 @@
     "revoke": "Revoke",
     "revokeTitle": "Revoke {{name}}?",
     "revokeDescription": "The phone loses access at once and has to be paired again.",
-    "revoked": "{{name}} revoked"
+    "revoked": "{{name}} revoked",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
   },
   "oauthPage": {
     "eyebrow": "Sign-in",

@@ -4,23 +4,25 @@ import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
   CopyGlassIcon,
+  EllipsisGlassIcon,
+  TrashGlassIcon,
   QrCodeGlassIcon,
   SmartphoneGlassIcon,
 } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataListRow } from '@/components/ui/data-list-row'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { SectionCard } from '@/components/ui/section-card'
+import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { toast } from '@/components/ui/toast'
 import { StepUpDialog } from '../../components/env/StepUpDialog'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
@@ -119,16 +121,24 @@ function MobileDevicesPage() {
       }
     >
       {pairing ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('mobileDevices.pairingTitle')}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              {t('mobileDevices.pairingHint', {
-                time: formatTime(pairing.expires_at),
-              })}
-            </p>
+        <SectionCard
+          icon={<QrCodeGlassIcon className="size-5" />}
+          title={t('mobileDevices.pairingTitle')}
+          description={t('mobileDevices.pairingHint', {
+            time: formatTime(pairing.expires_at),
+          })}
+          actions={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPairing(null)}
+            >
+              {t('mobileDevices.done')}
+            </Button>
+          }
+        >
+          <div className="space-y-3">
             <CopyRow
               value={pairing.code}
               label={t('mobileDevices.codeLabel')}
@@ -141,16 +151,8 @@ function MobileDevicesPage() {
               value={pairing.server_url}
               label={t('mobileDevices.serverLabel')}
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setPairing(null)}
-            >
-              {t('mobileDevices.done')}
-            </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       ) : null}
       {isLoading ? (
         <TableSkeleton columnCount={6} rowCount={3} />
@@ -162,49 +164,70 @@ function MobileDevicesPage() {
           description={t('mobileDevices.emptyDescription')}
         />
       ) : (
-        <Table aria-label={t('a11y.tables.mobileDevices', { ns: 'common' })}>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('mobileDevices.colName')}</TableHead>
-              <TableHead>{t('mobileDevices.colPlatform')}</TableHead>
-              <TableHead>{t('mobileDevices.colCreated')}</TableHead>
-              <TableHead>{t('mobileDevices.colLastSeen')}</TableHead>
-              <TableHead>{t('mobileDevices.colExpires')}</TableHead>
-              <TableHead className="text-right">
-                <span className="sr-only">{t('mobileDevices.revoke')}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+        <SectionCard
+          icon={<SmartphoneGlassIcon className="size-5" />}
+          title={t('mobileDevices.devicesTitle')}
+          description={t('mobileDevices.devicesCount', {
+            count: devices.length,
+          })}
+        >
+          <ul aria-label={t('a11y.tables.mobileDevices', { ns: 'common' })}>
             {devices.map((d) => (
-              <TableRow key={d.id}>
-                <TableCell className="font-medium">{d.name}</TableCell>
-                <TableCell>{d.platform}</TableCell>
-                <TableCell>{formatTime(d.created_at)}</TableCell>
-                <TableCell>
-                  {d.last_seen_at
-                    ? formatTime(d.last_seen_at)
-                    : t('mobileDevices.never')}
-                </TableCell>
-                <TableCell>
-                  {d.expired
-                    ? t('mobileDevices.expired')
-                    : formatTime(d.expires_at)}
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setTarget(d)}
-                  >
-                    {t('mobileDevices.revoke')}
-                  </Button>
-                </TableCell>
-              </TableRow>
+              <DataListRow
+                key={d.id}
+                leading={<SmartphoneGlassIcon className="size-5" />}
+                title={d.name}
+                subtitle={[
+                  d.platform,
+                  `${t('mobileDevices.colLastSeen')}: ${
+                    d.last_seen_at
+                      ? formatTime(d.last_seen_at)
+                      : t('mobileDevices.never')
+                  }`,
+                  `${t('mobileDevices.colCreated')}: ${formatTime(d.created_at)}`,
+                ].join(' · ')}
+                status={
+                  d.expired ? (
+                    <Badge variant="destructive">
+                      {t('mobileDevices.expired')}
+                    </Badge>
+                  ) : (
+                    <Badge variant="muted">
+                      {t('mobileDevices.colExpires')} {formatTime(d.expires_at)}
+                    </Badge>
+                  )
+                }
+                menu={
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={t('mobileDevices.rowActions', {
+                            name: d.name,
+                          })}
+                        />
+                      }
+                    >
+                      <EllipsisGlassIcon size="1.4em" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onClick={() => setTarget(d)}
+                      >
+                        <TrashGlassIcon size="1.4em" />
+                        {t('mobileDevices.revoke')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                }
+              />
             ))}
-          </TableBody>
-        </Table>
+          </ul>
+        </SectionCard>
       )}
       <ConfirmDialog
         open={target !== null}

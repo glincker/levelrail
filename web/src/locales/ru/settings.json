@@ -798,7 +798,11 @@
     "revoke": "Отозвать",
     "revokeTitle": "Отозвать {{name}}?",
     "revokeDescription": "Телефон сразу потеряет доступ, и его придётся привязывать заново.",
-    "revoked": "{{name}} отозван"
+    "revoked": "{{name}} отозван",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
   },
   "oauthPage": {
     "eyebrow": "Вход",

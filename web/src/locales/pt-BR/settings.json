@@ -790,7 +790,11 @@
     "revoke": "Revogar",
     "revokeTitle": "Revogar {{name}}?",
     "revokeDescription": "O celular perde o acesso na hora e precisa ser pareado novamente.",
-    "revoked": "{{name}} revogado"
+    "revoked": "{{name}} revogado",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
   },
   "oauthPage": {
     "eyebrow": "Login",
