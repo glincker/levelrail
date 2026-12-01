@@ -23,6 +23,9 @@ const (
 const (
 	SourceFile = "file"
 	SourceEnv  = "env"
+	// SourceImageEnv and SourceImageHistory come from a built image's config, not its layers.
+	SourceImageEnv     = "image_env"
+	SourceImageHistory = "image_history"
 )
 
 // Gate actions stored on a run.

@@ -185,6 +185,45 @@ func ScanEnv(env map[string]string, lim Limits) Result {
 	return res
 }
 
+// ScanImageConfig checks a built image's Env entries (KEY=value) and history lines
+// for credentials. Layers are not read, so a file copied in is still out of scope.
+func ScanImageConfig(env, history []string, lim Limits) Result {
+	var res Result
+	seen := map[string]bool{}
+	for _, e := range env {
+		k, v, ok := strings.Cut(e, "=")
+		if !ok {
+			continue
+		}
+		ms := matchRules(v)
+		if len(ms) == 0 && entropyValueOK(k, v) {
+			ms = []match{{rule: RuleHighEntropy, value: v}}
+		}
+		for _, m := range ms {
+			addImageFinding(&res, seen, lim, Finding{RuleID: m.rule, Source: SourceImageEnv, Var: k, Fingerprint: Fingerprint(m.rule, m.value)})
+		}
+	}
+	for i, h := range history {
+		for _, m := range matchRules(h) {
+			addImageFinding(&res, seen, lim, Finding{RuleID: m.rule, Source: SourceImageHistory, Line: i + 1, Fingerprint: Fingerprint(m.rule, m.value)})
+		}
+	}
+	return res
+}
+
+func addImageFinding(res *Result, seen map[string]bool, lim Limits, f Finding) {
+	key := f.Source + f.Var + f.Fingerprint + fmt.Sprint(f.Line)
+	if seen[key] {
+		return
+	}
+	if len(res.Findings) >= lim.MaxFindings {
+		res.Truncated = true
+		return
+	}
+	seen[key] = true
+	res.Findings = append(res.Findings, f)
+}
+
 func sortFindings(f []Finding) {
 	sort.SliceStable(f, func(i, j int) bool {
 		if f[i].Path != f[j].Path {

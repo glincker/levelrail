@@ -259,3 +259,28 @@ func TestLimitsFromEnv(t *testing.T) {
 		t.Fatalf("unexpected limits %+v", l)
 	}
 }
+
+func TestScanImageConfig_FindsEnvAndHistoryWithoutPreviews(t *testing.T) {
+	fx := fixtures()
+	res := ScanImageConfig(
+		[]string{"PATH=/usr/bin", "AWS_KEY=" + fx["aws-access-key-id"], "NOTE"},
+		[]string{"/bin/sh -c #(nop) CMD [sh]", "RUN export TOKEN=" + fx["github-token"] + " && build"},
+		DefaultLimits(),
+	)
+	if len(res.Findings) != 2 {
+		t.Fatalf("findings = %+v, want 2", res.Findings)
+	}
+	srcs := map[string]bool{}
+	for _, f := range res.Findings {
+		srcs[f.Source] = true
+		if f.Fingerprint == "" || strings.Contains(f.Fingerprint, fx["aws-access-key-id"]) {
+			t.Errorf("finding must carry only a fingerprint: %+v", f)
+		}
+	}
+	if !srcs[SourceImageEnv] || !srcs[SourceImageHistory] {
+		t.Errorf("sources = %v, want image env and image history", srcs)
+	}
+	if clean := ScanImageConfig([]string{"PATH=/usr/bin"}, []string{"RUN apt-get update"}, DefaultLimits()); len(clean.Findings) != 0 {
+		t.Errorf("clean config reported %+v", clean.Findings)
+	}
+}
