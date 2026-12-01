@@ -388,7 +388,14 @@
       "secrets": "シークレット",
       "configured": "設定済み",
       "notConfigured": "未設定",
-      "docs": "ドキュメント"
+      "docs": "ドキュメント",
+      "disk": "Disk",
+      "diskValue": "{{used}} of {{total}}",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide"
     },
     "eyebrow": "プラットフォーム",
     "title": "一般",

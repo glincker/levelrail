@@ -1267,7 +1267,14 @@
       "secrets": "Секреты",
       "configured": "Настроены",
       "notConfigured": "Не настроены",
-      "docs": "Документация"
+      "docs": "Документация",
+      "disk": "Disk",
+      "diskValue": "{{used}} of {{total}}",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide"
     },
     "eyebrow": "Платформа",
     "title": "Общие",

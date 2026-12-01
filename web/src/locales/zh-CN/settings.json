@@ -1237,7 +1237,14 @@
       "secrets": "密钥",
       "configured": "已配置",
       "notConfigured": "未配置",
-      "docs": "文档"
+      "docs": "文档",
+      "disk": "Disk",
+      "diskValue": "{{used}} of {{total}}",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide"
     },
     "eyebrow": "平台",
     "title": "常规",

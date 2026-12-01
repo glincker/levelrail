@@ -586,7 +586,14 @@
       "notConfigured": "Sin configurar",
       "secrets": "Secretos",
       "url": "URL de la instancia",
-      "version": "Versión"
+      "version": "Versión",
+      "disk": "Disk",
+      "diskValue": "{{used}} of {{total}}",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide"
     },
     "status": {
       "attention": "Requiere atención",

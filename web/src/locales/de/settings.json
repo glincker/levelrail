@@ -388,7 +388,14 @@
       "secrets": "Secrets",
       "configured": "Konfiguriert",
       "notConfigured": "Nicht konfiguriert",
-      "docs": "Doku"
+      "docs": "Doku",
+      "disk": "Disk",
+      "diskValue": "{{used}} of {{total}}",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide"
     },
     "eyebrow": "Plattform",
     "title": "Allgemein",

@@ -1257,7 +1257,14 @@
       "secrets": "Segredos",
       "configured": "Configurado",
       "notConfigured": "Não configurado",
-      "docs": "Documentação"
+      "docs": "Documentação",
+      "disk": "Disk",
+      "diskValue": "{{used}} of {{total}}",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide"
     },
     "eyebrow": "Plataforma",
     "title": "Geral",
