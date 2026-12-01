@@ -420,7 +420,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 
 		rec, err := rt.lookupBearerToken(r.Context(), token)
 		if errors.Is(err, store.ErrAPITokenNotFound) {
-			writeError(w, http.StatusUnauthorized, "invalid token")
+			rt.rejectBadToken(r.Context(), w, r, token, "invalid token")
 			return
 		}
 		if err != nil {
@@ -428,11 +428,11 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 			return
 		}
 		if rec.RevokedAt != nil {
-			writeError(w, http.StatusUnauthorized, "token revoked")
+			rt.rejectBadToken(r.Context(), w, r, token, "token revoked")
 			return
 		}
 		if rec.ExpiresAt != nil && time.Now().After(*rec.ExpiresAt) {
-			writeError(w, http.StatusUnauthorized, "token expired")
+			rt.rejectBadToken(r.Context(), w, r, token, "token expired")
 			return
 		}
 		if gone, oerr := rt.tokenOwnerGone(r.Context(), rec); oerr != nil {

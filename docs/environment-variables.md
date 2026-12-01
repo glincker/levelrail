@@ -62,6 +62,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ABUSE_SUGGEST_CLIENT_SHARE` | [`abuse.suggest_client_share`](/runtime-settings#security) | `0.25` |
 | `APP_ACCOUNT_AVATAR_MAX_BYTES` | [`account.avatar_max_bytes`](/runtime-settings#security) | `262144` |
 | `APP_ACCOUNT_AVATAR_MAX_DIMENSION` | [`account.avatar_max_dimension`](/runtime-settings#security) | `1024` |
+| `APP_API_RATE_LIMIT_FAILED_AUTH_RPM` | [`api.rate_limit_failed_auth_rpm`](/runtime-settings#security) | `30` |
 | `APP_API_RATE_LIMIT_READ_RPM` | [`api.rate_limit_read_rpm`](/runtime-settings#security) | `600` |
 | `APP_API_RATE_LIMIT_TOKEN_REDEEM_RPM` | [`api.rate_limit_redeem_rpm`](/runtime-settings#security) | `10` |
 | `APP_API_RATE_LIMIT_WRITE_RPM` | [`api.rate_limit_write_rpm`](/runtime-settings#security) | `120` |

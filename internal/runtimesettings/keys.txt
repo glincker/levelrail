@@ -59,6 +59,7 @@ api.conditional_get_max_bytes
 api.expensive_read_ttl
 api.max_body_bytes
 api.max_header_bytes
+api.rate_limit_failed_auth_rpm
 api.rate_limit_read_rpm
 api.rate_limit_redeem_rpm
 api.rate_limit_write_rpm

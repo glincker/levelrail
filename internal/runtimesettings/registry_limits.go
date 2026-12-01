@@ -10,6 +10,7 @@ const (
 	KeyAPIRateLimitRead        = "api.rate_limit_read_rpm"
 	KeyAPIRateLimitWrite       = "api.rate_limit_write_rpm"
 	KeyAPIRateLimitRedeem      = "api.rate_limit_redeem_rpm"
+	KeyAPIRateLimitFailedAuth  = "api.rate_limit_failed_auth_rpm"
 	KeyAuthRateLimitPerIP      = "auth.engine_rate_limit_per_ip"
 	KeyAuthRateLimitPerEmail   = "auth.engine_rate_limit_per_email"
 	KeyAPIMaxBodyBytes         = "api.max_body_bytes"
@@ -91,6 +92,11 @@ func init() {
 		Title:       "Password reset and invite redeem rate limit",
 		Description: "Password reset and invite accept requests per minute allowed from one client address. Requests over the budget get HTTP 429. Minimum 3; a change applies at once. A limit cannot be switched off: an environment value of 0 or below the minimum is raised to the minimum (older releases treated 0 as off).",
 	}, 3, rateLimitCeiling)
+	registerLimit(Definition{
+		Key: KeyAPIRateLimitFailedAuth, Category: CategorySecurity, Default: "30", Env: "APP_API_RATE_LIMIT_FAILED_AUTH_RPM", Apply: ApplyLive, Risk: RiskWeakensSecurity, HigherIsWeaker: true,
+		Title:       "Failed API token rate limit",
+		Description: "Failed bearer token attempts per minute allowed from one client address and token prefix. Past the budget the answer is HTTP 429 with a Retry-After header instead of 401. Valid tokens are never throttled by this limit. Minimum 5; a change applies at once.",
+	}, 5, rateLimitCeiling)
 	registerLimit(Definition{
 		Key: KeyAuthRateLimitPerIP, Category: CategorySecurity, Default: "60", Env: "APP_AUTH_ENGINE_RATE_LIMIT_PER_IP", Apply: ApplyRestart, Risk: RiskWeakensSecurity, HigherIsWeaker: true,
 		Title:       "Sign-in rate limit per address",

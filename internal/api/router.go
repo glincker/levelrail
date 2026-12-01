@@ -476,6 +476,9 @@ type Router struct {
 	// tokenRedeemRateLimit throttles the unauthenticated token-redeeming
 	// routes (reset-password, invite accept) per client IP. nil means unthrottled.
 	tokenRedeemRateLimit *apiRateLimiter
+	// failedAuthLimit throttles failed bearer attempts per address and token prefix; built lazily by failedAuth.
+	failedAuthLimit *apiRateLimiter
+	failedAuthOnce  sync.Once
 	// devLoginToken is set only when dev token login passed its boot checks.
 	devLoginToken string
 	// fetchLatestRelease is handleGetUpdates' GitHub Releases lookup;
