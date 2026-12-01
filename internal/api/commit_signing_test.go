@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"errors"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/exec"
@@ -10,6 +12,8 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/commitsig"
+	"github.com/glincker/levelrail/internal/sourcecache"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // signedCommit builds a real commit in a temp repo signed with ssh-keygen and
@@ -99,5 +103,55 @@ func TestCommitSigningPolicyRoundTrip(t *testing.T) {
 	}
 	if rec := rotationDo(t, rt, cookie, http.MethodPut, "/api/v1/apps/ghost/commit-signing", `{}`); rec.Code != http.StatusNotFound {
 		t.Fatalf("missing app = %d", rec.Code)
+	}
+}
+
+func TestCheckoutSeamsRefuseUnallowedCommitsPerApp(t *testing.T) {
+	repo := t.TempDir()
+	_, goodPub := signedCommit(t, repo, "good", true)
+	shaOut, err := exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output() //nolint:gosec // test repo
+	if err != nil {
+		t.Fatal(err)
+	}
+	sha := strings.TrimSpace(string(shaOut))
+	other := t.TempDir()
+	_, otherPub := signedCommit(t, other, "other", true)
+
+	db := openTestDB(t)
+	seedApp(t, db, "web")
+	cache := sourcecache.New(sourcecache.Config{Dir: t.TempDir()}, nil)
+	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithSourceCache(cache))
+	ctx := context.Background()
+	policy := func(keys ...string) {
+		t.Helper()
+		if err := db.SaveCommitSigning(ctx, store.CommitSigning{AppName: "web", Required: true, AllowedKeys: keys}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	appCtx := withCommitSigningApp(ctx, "web")
+
+	// Class one: fetchFunc seam (manual builds, redeploys, rollbacks to a git release).
+	policy(otherPub)
+	_, _, _, err = rt.gitCheckout(appCtx, repo, sha, "")
+	var ce *commitSigningError
+	if !errors.As(err, &ce) || ce.code != errCodeCommitUnknownKey {
+		t.Fatalf("manual checkout err = %v, want %s", err, errCodeCommitUnknownKey)
+	}
+	// Class two: gitSourceFetch seam (push, preview, branch deploy, compose and release deploys).
+	if _, _, err := rt.gitCheckoutWithToken(appCtx, repo, sha, ""); !errors.As(err, &ce) || ce.code != errCodeCommitUnknownKey {
+		t.Fatalf("source checkout err = %v", err)
+	}
+	// An allowed key and an app with no name in ctx both pass.
+	policy(goodPub)
+	if _, _, cleanup, err := rt.gitCheckout(appCtx, repo, sha, ""); err != nil {
+		t.Fatalf("allowed commit refused: %v", err)
+	} else {
+		cleanup()
+	}
+	policy(otherPub)
+	if _, _, cleanup, err := rt.gitCheckout(ctx, repo, sha, ""); err != nil {
+		t.Fatalf("no app in ctx must not be gated: %v", err)
+	} else {
+		cleanup()
 	}
 }

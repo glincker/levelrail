@@ -58,6 +58,11 @@ const (
 	errCodeImageURLFetchFailed = "image_url_fetch_failed"
 	errCodeImageURLDisabled    = "image_url_import_disabled"
 	errCodeImageImportBusy     = "image_import_busy"
+	errCodeCommitUnsigned      = "commit_signature_unsigned"
+	errCodeCommitUnknownKey    = "commit_signature_unknown_key"
+	errCodeCommitBadSignature  = "commit_signature_invalid"
+	errCodeCommitUnsupported   = "commit_signature_unsupported"
+	errCodeCommitUnverifiable  = "commit_signature_unverifiable"
 	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"

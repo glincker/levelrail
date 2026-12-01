@@ -12,17 +12,11 @@ import (
 	"golang.org/x/crypto/ssh"
 
 	"github.com/glincker/levelrail/internal/commitsig"
+	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// Typed refusal codes, shown in webhook responses and deploy attempt notes.
 const (
-	errCodeCommitUnsigned     = "commit_signature_unsigned"
-	errCodeCommitUnknownKey   = "commit_signature_unknown_key"
-	errCodeCommitBadSignature = "commit_signature_invalid"
-	errCodeCommitUnsupported  = "commit_signature_unsupported"
-	errCodeCommitUnverifiable = "commit_signature_unverifiable"
-
 	envCommitSigningMaxKeys     = "APP_COMMIT_SIGNING_MAX_KEYS"
 	defaultCommitSigningMaxKeys = 50
 )
@@ -127,6 +121,46 @@ func commitSigningCode(outcome string) string {
 	default:
 		return errCodeCommitBadSignature
 	}
+}
+
+type commitSigningAppKey struct{}
+
+// withCommitSigningApp names the app a checkout is for, so the fetch seams can apply its signing policy.
+func withCommitSigningApp(ctx context.Context, name string) context.Context {
+	return context.WithValue(ctx, commitSigningAppKey{}, name)
+}
+
+// commitSigningError is a checkout refused by an app's signed-commit policy.
+type commitSigningError struct{ code, msg string }
+
+func (e *commitSigningError) Error() string { return e.code + ": " + e.msg }
+
+// verifyCheckoutSigning refuses a checked out commit that fails the policy of the app in ctx.
+// The commit is already in the mirror, so this never touches the network.
+func (rt *Router) verifyCheckoutSigning(ctx context.Context, repoURL, commit string) error {
+	name, _ := ctx.Value(commitSigningAppKey{}).(string)
+	if name == "" {
+		return nil
+	}
+	st, ok := rt.apps.(commitSigningStore)
+	if !ok {
+		return nil
+	}
+	policy, err := st.GetCommitSigning(ctx, name)
+	if err != nil {
+		return &commitSigningError{errCodeCommitUnverifiable, "the signing policy could not be read"}
+	}
+	if !policy.Required {
+		return nil
+	}
+	raw, err := rt.sourceCache.CommitObject(sourcecache.WithOffline(ctx), repoURL, commit, "")
+	if err != nil {
+		return &commitSigningError{errCodeCommitUnverifiable, "commit " + webhookShortSHA(commit) + " could not be read to check its signature"}
+	}
+	if code := commitSigningCode(commitsig.Check(raw, policy.AllowedKeys)); code != "" {
+		return &commitSigningError{code, "commit " + webhookShortSHA(commit) + " is not signed by an allowed key"}
+	}
+	return nil
 }
 
 // commitSigningRefusal verifies sha against the app's policy locally, never

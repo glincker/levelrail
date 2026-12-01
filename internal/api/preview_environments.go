@@ -177,7 +177,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		return http.StatusInternalServerError, "deploy failed\n"
 	}
 
-	sourceDir, cleanup, err := rt.gitSourceFetch(sourcecache.WithScope(ctx, scope), gs.RepoURL, ev.HeadSHA, token)
+	sourceDir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), appName), gs.RepoURL, ev.HeadSHA, token)
 	if err != nil {
 		rt.logger.Error("api: pull request webhook: fetch source failed", slog.String("error", err.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
 		rt.finishPreviewFailed(ctx, gs, preview, "fetch source: "+err.Error())

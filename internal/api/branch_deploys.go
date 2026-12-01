@@ -250,7 +250,7 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 		rt.failBranchDeploy(ctx, row, "resolve deploy token: "+err.Error())
 		return http.StatusInternalServerError, "deploy failed\n"
 	}
-	sourceDir, cleanup, err := rt.gitSourceFetch(sourcecache.WithScope(ctx, scope), gs.RepoURL, ev.After, token)
+	sourceDir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), appName), gs.RepoURL, ev.After, token)
 	if err != nil {
 		rt.logger.Error("api: branch deploy: fetch source failed", slog.String("error", err.Error()), slog.String("app_name", appName), slog.String("branch", branch))
 		rt.failBranchDeploy(ctx, row, "fetch source: "+err.Error())
