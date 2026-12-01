@@ -3654,6 +3654,17 @@ func (c *Client) DeleteSharedEnvSecret(ctx context.Context, scope, id, key strin
 	return c.do(ctx, http.MethodDelete, path+"/env/secrets/"+PathEscape(key), nil, nil)
 }
 
+// RotateSharedEnvSecret calls POST /api/v1/{scope}s/{id}/env/secrets/{key}/rotate:
+// writes a new value (value, or a generated one when empty) and restarts the
+// consuming apps. No value is returned.
+func (c *Client) RotateSharedEnvSecret(ctx context.Context, scope, id, key, value string) error {
+	path, err := sharedEnvBasePath(scope, id)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodPost, path+"/env/secrets/"+PathEscape(key)+"/rotate", SetSharedEnvSecretRequest{Value: value}, nil)
+}
+
 // SetAppEnvironment calls PUT /api/v1/apps/{name}/environment. An empty
 // environmentID clears the assignment. Returns the updated app.
 func (c *Client) SetAppEnvironment(ctx context.Context, name, environmentID string) (AppResource, error) {

@@ -11,6 +11,7 @@ Usage:
   levelrail-cli shared-env list   --scope SCOPE --id ID [flags]                     list shared vars, plain and secret-marked alike
   levelrail-cli shared-env set    --scope SCOPE --id ID <key> <value> [--secret]    set (or replace) one shared var
   levelrail-cli shared-env delete --scope SCOPE --id ID <key> [--secret]            remove one shared var
+  levelrail-cli shared-env rotate --scope SCOPE --id ID <key> [--value V]           rotate a secret shared var and restart its apps one at a time
 
 SCOPE is one of: project, organization, environment.
 

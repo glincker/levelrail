@@ -34,6 +34,8 @@ func runSharedEnv(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runSharedEnvSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runSharedEnvDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "rotate":
+		return runSharedEnvRotate(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown shared-env subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, sharedEnvUsage(prog))
@@ -46,6 +48,7 @@ func sharedEnvUsage(prog string) string {
   %[1]s shared-env list   --scope SCOPE --id ID [flags]                     list shared vars, plain and secret-marked alike
   %[1]s shared-env set    --scope SCOPE --id ID <key> <value> [--secret]    set (or replace) one shared var
   %[1]s shared-env delete --scope SCOPE --id ID <key> [--secret]            remove one shared var
+  %[1]s shared-env rotate --scope SCOPE --id ID <key> [--value V]           rotate a secret shared var and restart its apps one at a time
 
 SCOPE is one of: project, organization, environment.
 
@@ -258,4 +261,34 @@ func setPlainSharedEnv(ctx context.Context, client *Client, scope, id string, va
 		_, err = client.SetEnvironmentEnv(ctx, id, vars)
 	}
 	return err
+}
+
+// Rotating a repeat call after a failed restart restarts only the apps that did not finish.
+func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, _, _ := apiFlagSet(prog, "shared-env rotate", "unused for this subcommand", stderr)
+	scopeP, idP := sharedEnvScopeFlags(fs)
+	value := fs.String("value", "", "the new value (default: a generated one)")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nAfter a failed restart, run it again to restart only the apps that did not finish.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitUsage
+	}
+	if code, ok := validateSharedEnvScope(stdout, stderr, *jsonOutP, *scopeP, *idP); !ok {
+		return code
+	}
+	key, ok := requireOneArg(fs, stderr, prog, "shared-env rotate", "key")
+	if !ok {
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
+	if err := client.RotateSharedEnvSecret(context.Background(), *scopeP, *idP, key, *value); err != nil {
+		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("rotate shared var %q for %s %q: %w", key, *scopeP, *idP, err))
+	}
+	_, _ = fmt.Fprintf(stdout, "secret shared var %q rotated for %s %q\n", key, *scopeP, *idP)
+	return exitOK
 }

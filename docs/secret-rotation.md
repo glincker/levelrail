@@ -131,3 +131,13 @@ How to confirm: Check if the env variable still exists: `levelrail-cli apps env 
 Fix: The `<KEY>_PREVIOUS` will be automatically deleted when the grace window expires and the app is next restarted. To remove it immediately, delete it manually: `levelrail-cli apps secrets delete <app> <KEY>_PREVIOUS` (add `--force` if the key is locked).
 
 Still stuck: See [Dashboard](/secret-rotation#dashboard) or [Environment](/environment-and-secrets) to delete env variables manually.
+
+## Shared variables
+
+A secret shared variable at a project, organization or environment scope can be rotated in one call:
+
+```
+levelrail shared-env rotate --scope project --id <id> DB_PASS
+```
+
+The route is `POST /api/v1/{projects|organizations|environments}/{id}/env/secrets/{key}/rotate`. It writes a new value (the request value, or a generated one) and restarts the apps that inherit the scope one at a time, stopping at the first failed restart. Run it again after a failure: the value already written is kept and only the apps that have not restarted since the rotation are restarted. Apps are matched by their project or environment, and an organization covers the apps of its projects.

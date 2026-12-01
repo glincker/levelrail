@@ -401,3 +401,48 @@ func TestSharedRotationStopsAtFirstFailedConsumer(t *testing.T) {
 		t.Fatalf("not recovered: %s", got.State)
 	}
 }
+
+type trackedBackend struct {
+	*sharedBackend
+	done map[string]bool
+}
+
+func (b *trackedBackend) Restart(ctx context.Context, app string) error {
+	if err := b.sharedBackend.Restart(ctx, app); err != nil {
+		return err
+	}
+	b.done[app] = true
+	return nil
+}
+
+func (b *trackedBackend) RestartedSince(_ context.Context, app string, _ time.Time) (bool, error) {
+	return b.done[app], nil
+}
+
+func TestSharedRetryRestartsOnlyUnfinishedConsumers(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, State: store.SecretRotationIdle}
+	e, st, fb, _ := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false, "c": false}
+	tb := &trackedBackend{sharedBackend: &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b", "c"}, failOn: "b"}, done: map[string]bool{}}
+	e.Backend = tb
+
+	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err == nil {
+		t.Fatal("expected restart failure")
+	}
+	newVal := fb.values[scope+"/DB_PASS"]
+	tb.failOn = ""
+	tb.restarted = nil
+	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(tb.restarted, ","); got != "b,c" {
+		t.Fatalf("retry restarted %q, want only b,c", got)
+	}
+	if fb.values[scope+"/DB_PASS"] != newVal {
+		t.Fatal("retry must keep the value already written")
+	}
+	if st.policies[scope+"/DB_PASS"].State != store.SecretRotationIdle {
+		t.Fatalf("state = %s", st.policies[scope+"/DB_PASS"].State)
+	}
+}

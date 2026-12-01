@@ -83,6 +83,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/organizations/{id}/env/all", rt.requireAbility(AbilityRead, rt.handleListOrganizationEnvAll))
 	mux.HandleFunc("GET /api/v1/organizations/{id}/env/secrets", rt.requireAbility(AbilityRead, rt.handleListOrganizationEnvSecretKeys))
 	mux.HandleFunc("PUT /api/v1/organizations/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.handleSetOrganizationEnvSecret))
+	mux.HandleFunc("POST /api/v1/organizations/{id}/env/secrets/{key}/rotate", rt.requireAbility(AbilityWriteSensitive, rt.handleRotateOrganizationEnvSecret))
 	mux.HandleFunc("DELETE /api/v1/organizations/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.handleDeleteOrganizationEnvSecret))
 
 	// Environments (environments.go): staging/production-style labels
@@ -134,6 +135,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/environments/{id}/env/all", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleListEnvironmentEnvAll)))
 	mux.HandleFunc("GET /api/v1/environments/{id}/env/secrets", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleListEnvironmentEnvSecretKeys)))
 	mux.HandleFunc("PUT /api/v1/environments/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleSetEnvironmentEnvSecret)))
+	mux.HandleFunc("POST /api/v1/environments/{id}/env/secrets/{key}/rotate", rt.requireAbility(AbilityWriteSensitive, rt.requireEnvironmentGrant(AbilityWriteSensitive, rt.handleRotateEnvironmentEnvSecret)))
 	mux.HandleFunc("DELETE /api/v1/environments/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteEnvironmentEnvSecret)))
 
 	// Shared env vars every app filed under this project inherits
@@ -147,6 +149,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/projects/{id}/env/all", rt.requireAbility(AbilityRead, rt.handleListProjectEnvAll))
 	mux.HandleFunc("GET /api/v1/projects/{id}/env/secrets", rt.requireAbility(AbilityRead, rt.handleListProjectEnvSecretKeys))
 	mux.HandleFunc("PUT /api/v1/projects/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.handleSetProjectEnvSecret))
+	mux.HandleFunc("POST /api/v1/projects/{id}/env/secrets/{key}/rotate", rt.requireAbility(AbilityWriteSensitive, rt.handleRotateProjectEnvSecret))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.handleDeleteProjectEnvSecret))
 
 	// Move an app or database into a project (project_id "" removes it): AbilityWrite, since

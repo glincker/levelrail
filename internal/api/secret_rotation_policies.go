@@ -63,6 +63,9 @@ func (b rotationBackend) AppState(ctx context.Context, app string) (bool, bool, 
 }
 
 func (b rotationBackend) Value(ctx context.Context, app, key string) (string, error) {
+	if secretrotation.IsSharedScope(app) {
+		return b.sharedValue(ctx, app, key)
+	}
 	if err := secrets.AppNamespace(app); err != nil {
 		return "", err
 	}
@@ -70,6 +73,9 @@ func (b rotationBackend) Value(ctx context.Context, app, key string) (string, er
 }
 
 func (b rotationBackend) SetValue(ctx context.Context, app, key, value string) error {
+	if secretrotation.IsSharedScope(app) {
+		return b.sharedSetValue(ctx, app, key, value)
+	}
 	if err := secrets.AppNamespace(app); err != nil {
 		return err
 	}
@@ -81,6 +87,9 @@ func (b rotationBackend) SetValue(ctx context.Context, app, key, value string) e
 }
 
 func (b rotationBackend) DeleteValue(ctx context.Context, app, key string) error {
+	if secretrotation.IsSharedScope(app) {
+		return b.sharedDeleteValue(ctx, app, key)
+	}
 	deleter, ok := b.rt.apps.(secretValueDeleter)
 	if !ok {
 		return errors.New("secret deletion is not supported by this store")
@@ -93,6 +102,9 @@ func (b rotationBackend) DeleteValue(ctx context.Context, app, key string) error
 }
 
 func (b rotationBackend) KeyState(ctx context.Context, app, key string) (bool, bool, time.Time, error) {
+	if secretrotation.IsSharedScope(app) {
+		return b.sharedKeyState(ctx, app, key)
+	}
 	if err := secrets.AppNamespace(app); err != nil {
 		return false, false, time.Time{}, err
 	}

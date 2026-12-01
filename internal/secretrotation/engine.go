@@ -72,6 +72,12 @@ type SharedBackend interface {
 	Consumers(ctx context.Context, scope string) ([]string, error)
 }
 
+// RestartTracker is an optional backend part that reports whether an app was
+// already restarted since a time, so a retry skips consumers that finished.
+type RestartTracker interface {
+	RestartedSince(ctx context.Context, app string, since time.Time) (bool, error)
+}
+
 // Auditor records one rotation event. It is never handed a value.
 type Auditor interface {
 	Record(ctx context.Context, action, app, key, actor string)
@@ -148,6 +154,22 @@ func (e *Engine) rotateLocked(ctx context.Context, p store.SecretRotationPolicy,
 		return e.retryRestart(ctx, p, actor)
 	}
 	return e.apply(ctx, p, actor, "", true)
+}
+
+// RotateNow rotates a policy on request, whether or not it is auto-rotatable,
+// then restarts its consumers. When an earlier run left the restart unfinished
+// it only retries the restart and keeps the value already written.
+func (e *Engine) RotateNow(ctx context.Context, app, key, value, actor string) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	p, err := e.Store.GetSecretRotationPolicy(ctx, app, key)
+	if err != nil {
+		return fmt.Errorf("secretrotation: load policy: %w", err)
+	}
+	if p.State == store.SecretRotationRestartFailed || p.State == store.SecretRotationPending {
+		return e.retryRestart(ctx, p, actor)
+	}
+	return e.apply(ctx, p, actor, value, true)
 }
 
 // RotateValue writes a new value for a secret (value, or a generated one
@@ -274,7 +296,17 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 	if err != nil {
 		return e.restartFailed(ctx, p, actor, err)
 	}
+	tracker, _ := e.Backend.(RestartTracker)
 	for _, app := range apps {
+		if tracker != nil && !p.LastRotatedAt.IsZero() {
+			done, terr := tracker.RestartedSince(ctx, app, p.LastRotatedAt)
+			if terr != nil {
+				return e.restartFailed(ctx, p, actor, terr)
+			}
+			if done {
+				continue
+			}
+		}
 		exists, suspended, serr := e.Backend.AppState(ctx, app)
 		if serr != nil {
 			return e.restartFailed(ctx, p, actor, serr)

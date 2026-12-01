@@ -31,6 +31,8 @@ export function createResources(op: Bind) {
       listEnvironmentEnvAll: op("handleListEnvironmentEnvAll"),
       /** List Environment Env Secret Keys Requires `read`. GET /api/v1/environments/{id}/env/secrets */
       listEnvironmentEnvSecretKeys: op("handleListEnvironmentEnvSecretKeys"),
+      /** Rotate Environment Env Secret Requires `write:sensitive`. POST /api/v1/environments/{id}/env/secrets/{key}/rotate */
+      rotateEnvironmentEnvSecret: op("handleRotateEnvironmentEnvSecret"),
       /** Set Environment Env Requires `write`. PUT /api/v1/environments/{id}/env */
       setEnvironmentEnv: op("handleSetEnvironmentEnv"),
       /** Set Environment Env Secret Requires `write`. PUT /api/v1/environments/{id}/env/secrets/{key} */
