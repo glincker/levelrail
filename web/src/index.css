@@ -963,7 +963,7 @@ body {
     black 80%,
     transparent
   );
-  opacity: 0.35;
+  opacity: 0.12;
 }
 
 @media (prefers-reduced-motion: no-preference) {

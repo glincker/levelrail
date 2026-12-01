@@ -37,7 +37,7 @@ export function TelemetryPanel({
       aria-label={label}
       data-slot="telemetry-panel"
       className={cn(
-        'relative isolate flex overflow-clip min-w-0 flex-col gap-4 border-t border-border pt-4 font-mono @min-[80rem]/page:border-t-0 @min-[80rem]/page:border-l @min-[80rem]/page:pt-0 @min-[80rem]/page:pl-5',
+        'relative isolate flex min-w-0 flex-col gap-3 overflow-clip rounded-(--glinr-radius-card) bg-card/60 p-3 font-mono ring-1 ring-foreground/10',
         className,
       )}
     >
@@ -60,14 +60,18 @@ export function TelemetrySection({
 }) {
   const id = useId()
   return (
-    <section aria-labelledby={id}>
+    <section
+      aria-labelledby={id}
+      className="relative rounded-md bg-card px-2.5 py-2"
+    >
       <h2
         id={id}
-        className="border-b border-border/60 pb-1.5 text-xs leading-4 font-medium text-muted-foreground"
+        className="flex items-center gap-2 pb-1 text-xs leading-4 font-medium text-muted-foreground"
       >
         {title}
+        <span aria-hidden="true" className="h-px w-6 bg-border" />
       </h2>
-      <dl className="divide-y divide-border/40 [&>div:nth-child(2)]:motion-safe:[animation-delay:60ms] [&>div:nth-child(3)]:motion-safe:[animation-delay:120ms] [&>div:nth-child(4)]:motion-safe:[animation-delay:180ms]">
+      <dl className="divide-y divide-border/30 [&>div:nth-child(2)]:motion-safe:[animation-delay:60ms] [&>div:nth-child(3)]:motion-safe:[animation-delay:120ms] [&>div:nth-child(4)]:motion-safe:[animation-delay:180ms]">
         {children}
       </dl>
     </section>
