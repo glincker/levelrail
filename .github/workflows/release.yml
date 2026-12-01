@@ -452,7 +452,7 @@ jobs:
           grep -q ' release-manifest.json$' checksums.txt || { echo "::error::release-manifest.json is missing, so this release would publish no schema version"; exit 1; }
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Sign checksums.txt (keyless)
         working-directory: dist
@@ -924,7 +924,7 @@ jobs:
         run: docker buildx imagetools inspect ghcr.io/glincker/levelrail:${{ needs.image-channel.outputs.primary_tag }}
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       # Sign the manifest-list digest, not a tag: tags are mutable
       # (:latest and :edge move), the digest is the exact content that
@@ -1127,7 +1127,7 @@ jobs:
         run: docker buildx imagetools inspect ghcr.io/glincker/levelrail-agent:${{ needs.image-channel.outputs.primary_tag }}
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Sign image
         run: |
@@ -1494,7 +1494,7 @@ jobs:
           ref: ${{ env.RELEASE_TAG }}
 
       - name: Set up Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -1509,7 +1509,7 @@ jobs:
           python -m build --outdir dist sdk-build
 
       - name: Publish with trusted publishing
-        uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc # v1.12.4
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
           skip-existing: true
@@ -1557,7 +1557,7 @@ jobs:
 
       - name: Install cosign
         if: env.HAS_QUAY == 'true'
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       # Copies the pushed multi-arch index, so Quay gets the same digest and
       # the cosign signature covers it, as with the Docker Hub mirror.
@@ -1608,7 +1608,7 @@ jobs:
 
       - name: Set up Python
         if: env.HAS_CLOUDSMITH == 'true'
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -1685,7 +1685,7 @@ jobs:
 
       - name: Set up oras
         if: env.ARTIFACTHUB_REPOSITORY_ID != ''
-        uses: oras-project/setup-oras@8d34698a59f5ffe24821f0b48ab62a3de8b64b20 # v1.2.3
+        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
         with:
           version: 1.2.0
 
