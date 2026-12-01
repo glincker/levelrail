@@ -1,10 +1,12 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
 export interface SegmentedOption<T extends string> {
   value: T
   label: string
+  /** Decorative glyph before the label. */
+  icon?: ReactNode
 }
 
 interface SegmentedControlProps<T extends string> {
@@ -83,7 +85,7 @@ export function SegmentedControl<T extends string>({
         <label
           key={o.value}
           className={cn(
-            'relative z-10 flex items-center justify-center rounded-full px-3 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring',
+            'relative z-10 flex items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring',
             o.value === value ? 'text-foreground' : 'text-muted-foreground',
             disabled ? 'cursor-not-allowed' : 'cursor-pointer',
           )}
@@ -97,6 +99,11 @@ export function SegmentedControl<T extends string>({
             onChange={() => onValueChange(o.value)}
             className="sr-only"
           />
+          {o.icon ? (
+            <span aria-hidden="true" className="inline-flex">
+              {o.icon}
+            </span>
+          ) : null}
           {o.label}
         </label>
       ))}

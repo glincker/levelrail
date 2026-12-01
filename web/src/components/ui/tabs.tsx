@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import { cva, type VariantProps } from 'class-variance-authority'
 
@@ -89,7 +89,13 @@ function TabsList({
   )
 }
 
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+/** `icon` renders a decorative glyph before the label; the label stays the accessible name. */
+function TabsTrigger({
+  className,
+  icon,
+  children,
+  ...props
+}: TabsPrimitive.Tab.Props & { icon?: ReactNode }) {
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
@@ -101,7 +107,14 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
         className,
       )}
       {...props}
-    />
+    >
+      {icon ? (
+        <span aria-hidden="true" className="inline-flex">
+          {icon}
+        </span>
+      ) : null}
+      {children}
+    </TabsPrimitive.Tab>
   )
 }
 
