@@ -20,14 +20,17 @@ var ErrDrillUnsupported = errors.New("backup target does not support the restore
 
 // DrillReport is the outcome of writing a sample object and reading it back.
 type DrillReport struct {
-	OK           bool   `json:"ok"`
-	Stage        string `json:"stage,omitempty"`
-	Bytes        int    `json:"bytes"`
-	UploadMs     int64  `json:"upload_ms"`
-	DownloadMs   int64  `json:"download_ms"`
-	CleanedUp    bool   `json:"cleaned_up"`
-	ChecksumOK   bool   `json:"checksum_ok"`
-	FailureError string `json:"error,omitempty"`
+	OK         bool   `json:"ok"`
+	Stage      string `json:"stage,omitempty"`
+	Bytes      int    `json:"bytes"`
+	UploadMs   int64  `json:"upload_ms"`
+	DownloadMs int64  `json:"download_ms"`
+	CleanedUp  bool   `json:"cleaned_up"`
+	ChecksumOK bool   `json:"checksum_ok"`
+	// DeleteAllowed is true when the credentials removed the drill's own sample, so they could remove a backup too.
+	DeleteAllowed bool   `json:"delete_allowed"`
+	Warning       string `json:"warning,omitempty"`
+	FailureError  string `json:"error,omitempty"`
 }
 
 type drillStorage interface {
@@ -74,7 +77,10 @@ func runDrill(ctx context.Context, st drillStorage, dest Destination, size int) 
 	rep.UploadMs = time.Since(start).Milliseconds()
 	defer func() {
 		if err := st.Delete(context.WithoutCancel(ctx), dest, key); err == nil {
-			rep.CleanedUp = true
+			rep.CleanedUp, rep.DeleteAllowed = true, true
+			if rep.OK {
+				rep.Warning = "these credentials can delete objects, so a leaked key could erase backups; turn on object lock or a delete-denying policy"
+			}
 		}
 	}()
 

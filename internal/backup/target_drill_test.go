@@ -71,3 +71,22 @@ func TestRunDrill(t *testing.T) {
 		})
 	}
 }
+
+type lockedDrillStorage struct{ memDrillStorage }
+
+func (l *lockedDrillStorage) Delete(context.Context, Destination, string) error {
+	return errors.New("object lock: delete refused")
+}
+
+func TestRunDrill_DeleteProbeWarnsOnlyWhenSampleCouldBeDeleted(t *testing.T) {
+	open := &memDrillStorage{objs: map[string][]byte{}}
+	rep := runDrill(context.Background(), open, Destination{}, 64)
+	if !rep.OK || !rep.DeleteAllowed || rep.Warning == "" {
+		t.Fatalf("open bucket report = %+v, want ok with delete_allowed and a warning", rep)
+	}
+	locked := &lockedDrillStorage{memDrillStorage{objs: map[string][]byte{}}}
+	rep = runDrill(context.Background(), locked, Destination{}, 64)
+	if !rep.OK || rep.DeleteAllowed || rep.Warning != "" || rep.CleanedUp {
+		t.Fatalf("locked bucket report = %+v, want ok, delete refused, no warning", rep)
+	}
+}
