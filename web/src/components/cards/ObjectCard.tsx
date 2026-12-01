@@ -135,7 +135,7 @@ export function ObjectCard({
       <div className="flex items-start gap-3 px-(--card-spacing)">
         {icon ? <IconTile>{icon}</IconTile> : null}
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <Heading className="min-w-0 truncate font-(family-name:--glinr-font-display) text-(length:--glinr-type-size-banner) leading-(--glinr-type-leading-banner) font-(weight:--glinr-type-heading-weight) text-foreground">
                 {title}
