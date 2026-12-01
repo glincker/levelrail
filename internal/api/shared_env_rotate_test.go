@@ -2,10 +2,13 @@ package api
 
 import (
 	"context"
+	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -52,5 +55,123 @@ func TestRotateProjectSharedSecretRestartsConsumersAndHidesValue(t *testing.T) {
 		if (svc.RestartNonce != before[n]) != want {
 			t.Fatalf("app %s restarted = %v, want %v", n, !want, want)
 		}
+	}
+}
+
+type flakyRestartStore struct {
+	*store.DB
+	failApp string
+}
+
+func (s *flakyRestartStore) RestartService(ctx context.Context, name string) error {
+	if name == s.failApp {
+		return errors.New("unhealthy")
+	}
+	return s.DB.RestartService(ctx, name)
+}
+
+func newSharedRotationRig(t *testing.T, failApp string) (*Router, *store.DB, *secrets.Manager, *http.Cookie, *flakyRestartStore) {
+	t.Helper()
+	db := openTestDB(t)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mgr := secrets.NewManager(db, mk)
+	fs := &flakyRestartStore{DB: db, failApp: failApp}
+	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithSecretSetter(mgr))
+	rt.apps = fs
+	rt.SetSecretRotation(db, 5, 0)
+	return rt, db, mgr, loginTestSession(t, rt, db), fs
+}
+
+func TestRotateEnvironmentAndOrganizationSharedSecrets(t *testing.T) {
+	rt, db, mgr, cookie, _ := newSharedRotationRig(t, "")
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "shop", CreatedAt: "2026-12-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveOrganization(ctx, store.Organization{ID: "org_1", Name: "acme", CreatedAt: "2026-12-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetProjectOrganization(ctx, "proj_1", "org_1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveEnvironment(ctx, store.Environment{ID: "env_1", ProjectID: "proj_1", Name: "staging", CreatedAt: "2026-12-01T00:00:00Z", Kind: store.EnvironmentKindDev, Scope: store.EnvironmentScopeProject}); err != nil {
+		t.Fatal(err)
+	}
+	seedApp(t, db, "envapp")
+	seedApp(t, db, "orgapp")
+	seedApp(t, db, "loose")
+	if err := db.SetServiceEnvironment(ctx, "envapp", "env_1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceProject(ctx, "orgapp", "proj_1"); err != nil {
+		t.Fatal(err)
+	}
+	nonce := func(n string) string { s, _ := db.GetDesiredService(ctx, n); return s.RestartNonce }
+
+	cases := []struct {
+		base, ns, restarted string
+	}{
+		{"/api/v1/environments/env_1", store.EnvironmentEnvSecretsKey("env_1"), "envapp"},
+		{"/api/v1/organizations/org_1", store.OrganizationEnvSecretsKey("org_1"), "orgapp"},
+	}
+	for _, c := range cases {
+		if rec := rotationDo(t, rt, cookie, http.MethodPut, c.base+"/env/secrets/TOKEN", `{"value":"v1"}`); rec.Code != http.StatusNoContent {
+			t.Fatalf("%s set = %d: %s", c.base, rec.Code, rec.Body.String())
+		}
+		before, looseBefore := nonce(c.restarted), nonce("loose")
+		rec := rotationDo(t, rt, cookie, http.MethodPost, c.base+"/env/secrets/TOKEN/rotate", `{"value":"v2"}`)
+		if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "v2") {
+			t.Fatalf("%s rotate = %d: %s", c.base, rec.Code, rec.Body.String())
+		}
+		if v, _ := mgr.Resolve(ctx, c.ns, "TOKEN"); v != "v2" {
+			t.Fatalf("%s value = %q", c.base, v)
+		}
+		if nonce(c.restarted) == before || nonce("loose") != looseBefore {
+			t.Fatalf("%s restarted wrong apps", c.base)
+		}
+	}
+}
+
+func TestRotateSharedSecretRepeatCallRestartsOnlyUnfinished(t *testing.T) {
+	rt, db, mgr, cookie, fs := newSharedRotationRig(t, "bravo")
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "shop", CreatedAt: "2026-12-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"alpha", "bravo", "charlie"} {
+		seedApp(t, db, n)
+		if err := db.UpdateServiceProject(ctx, n, "proj_1"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	nonce := func(n string) string { s, _ := db.GetDesiredService(ctx, n); return s.RestartNonce }
+	rotationDo(t, rt, cookie, http.MethodPut, "/api/v1/projects/proj_1/env/secrets/TOKEN", `{"value":"v1"}`)
+	path := "/api/v1/projects/proj_1/env/secrets/TOKEN/rotate"
+
+	rec := rotationDo(t, rt, cookie, http.MethodPost, path, `{"value":"v2"}`)
+	if rec.Code != http.StatusBadGateway {
+		t.Fatalf("failed restart = %d: %s", rec.Code, rec.Body.String())
+	}
+	alphaDone, charlieBefore := nonce("alpha"), nonce("charlie")
+	if alphaDone == "" || charlieBefore != "" {
+		t.Fatalf("first run must restart alpha only: alpha=%q charlie=%q", alphaDone, charlieBefore)
+	}
+
+	fs.failApp = ""
+	rec = rotationDo(t, rt, cookie, http.MethodPost, path, `{"value":"ignored"}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("repeat = %d: %s", rec.Code, rec.Body.String())
+	}
+	if nonce("alpha") != alphaDone {
+		t.Fatal("repeat call restarted alpha again")
+	}
+	if nonce("bravo") == "" || nonce("charlie") == "" {
+		t.Fatal("repeat call did not restart the unfinished apps")
+	}
+	if v, _ := mgr.Resolve(ctx, store.ProjectEnvSecretsKey("proj_1"), "TOKEN"); v != "v2" {
+		t.Fatalf("repeat call changed the value to %q", v)
 	}
 }
