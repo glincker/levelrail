@@ -3,12 +3,6 @@ import { cn } from '@/lib/utils'
 
 export type TelemetryState = 'ok' | 'warn' | 'fault'
 
-const LED: Record<TelemetryState, string> = {
-  ok: 'bg-tone-success-solid shadow-[0_0_6px_1px_var(--tone-success-solid)]',
-  warn: 'bg-tone-warning-solid shadow-[0_0_6px_1px_var(--tone-warning-solid)]',
-  fault: 'bg-tone-danger-solid shadow-[0_0_6px_1px_var(--tone-danger-solid)]',
-}
-
 const SEGMENT_ON: Record<TelemetryState, string> = {
   ok: 'bg-tone-success-solid',
   warn: 'bg-tone-warning-solid',
@@ -90,11 +84,7 @@ export function TelemetryLed({
     <span
       aria-hidden="true"
       data-state={state}
-      className={cn(
-        'inline-block size-2 shrink-0 rounded-full',
-        LED[state],
-        className,
-      )}
+      className={cn('glinr-led', className)}
     />
   )
 }
