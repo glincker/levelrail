@@ -649,7 +649,15 @@ func (rt *Router) currentPinnedSession(r *http.Request) (session, bool) {
 	if err != nil {
 		return session{}, false
 	}
-	return rt.sessions.getPinned(c.Value)
+	pinned, ok := rt.sessions.getPinned(c.Value)
+	if !ok {
+		return session{}, false
+	}
+	// Abilities follow the owner on every use, so an ended grant removes them at once.
+	if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
+		pinned.pinnedAbilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, pinned.pinnedAbilities)
+	}
+	return pinned, true
 }
 
 // callerAbilities resolves the requesting principal's own resolved

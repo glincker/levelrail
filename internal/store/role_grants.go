@@ -30,10 +30,6 @@ type RoleGrant struct {
 // GrantTimedRole assigns roleID until expires. A user already on a grant keeps the
 // original prior role, so chained grants cannot make a temporary role permanent.
 func (db *DB) GrantTimedRole(ctx context.Context, userID, roleID, grantedBy string, expires, now time.Time) (RoleGrant, error) {
-	role, err := db.GetRole(ctx, roleID)
-	if err != nil {
-		return RoleGrant{}, err
-	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
@@ -41,6 +37,10 @@ func (db *DB) GrantTimedRole(ctx context.Context, userID, roleID, grantedBy stri
 	defer func() { _ = tx.Rollback() }()
 	// The first statement is a write, so the lock is held before the current role is read.
 	if _, err := revertDueTx(ctx, tx, userID, now); err != nil {
+		return RoleGrant{}, err
+	}
+	role, err := getRoleTx(ctx, tx, roleID)
+	if err != nil {
 		return RoleGrant{}, err
 	}
 	var cur sql.NullString

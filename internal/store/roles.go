@@ -85,6 +85,18 @@ func (db *DB) GetRole(ctx context.Context, id string) (Role, error) {
 	return r, nil
 }
 
+// getRoleTx reads a role inside tx so it is consistent with the write that follows.
+func getRoleTx(ctx context.Context, tx *sql.Tx, id string) (Role, error) {
+	r, err := scanRole(tx.QueryRowContext(ctx, `SELECT `+roleColumns+` FROM roles WHERE id = ?`, id).Scan)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Role{}, ErrRoleNotFound
+	}
+	if err != nil {
+		return Role{}, fmt.Errorf("store: get role %q: %w", id, err)
+	}
+	return r, nil
+}
+
 func isUniqueViolation(err error) bool {
 	return err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed")
 }
@@ -148,6 +160,13 @@ func (db *DB) DeleteRole(ctx context.Context, id string) error {
 	if counts[id] > 0 {
 		return ErrRoleInUse
 	}
+	var pending int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM role_grants WHERE ended_at IS NULL AND (prior_role_id = ? OR role_id = ?)`, id, id).Scan(&pending); err != nil {
+		return fmt.Errorf("store: count role grants for %q: %w", id, err)
+	}
+	if pending > 0 {
+		return ErrRoleInUse
+	}
 	if _, err := db.ExecContext(ctx, `DELETE FROM roles WHERE id = ?`, id); err != nil {
 		return fmt.Errorf("store: delete role %q: %w", id, err)
 	}
@@ -189,14 +208,6 @@ func (db *DB) UserRoleID(ctx context.Context, userID string) (string, error) {
 // SetUserRole assigns a role and copies its abilities onto the user in one
 // transaction, so the abilities the gate enforces never drift from the role.
 func (db *DB) SetUserRole(ctx context.Context, userID, roleID string) error {
-	role, err := db.GetRole(ctx, roleID)
-	if err != nil {
-		return err
-	}
-	abilities, err := json.Marshal(nonNilSlice(role.Abilities))
-	if err != nil {
-		return fmt.Errorf("store: set user role: %w", err)
-	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: set user role %q: %w", userID, err)
@@ -206,6 +217,15 @@ func (db *DB) SetUserRole(ctx context.Context, userID, roleID string) error {
 	if _, err := tx.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'replaced' WHERE user_id = ? AND ended_at IS NULL`,
 		time.Now().UTC().Format(roleGrantTime), userID); err != nil {
 		return fmt.Errorf("store: end role grants %q: %w", userID, err)
+	}
+	// The role is read after the write lock is held, so an edit cannot slip in between.
+	role, err := getRoleTx(ctx, tx, roleID)
+	if err != nil {
+		return err
+	}
+	abilities, err := json.Marshal(nonNilSlice(role.Abilities))
+	if err != nil {
+		return fmt.Errorf("store: set user role: %w", err)
 	}
 	res, err := tx.ExecContext(ctx, `UPDATE users SET role_id = ?, abilities = ? WHERE id = ?`, roleID, string(abilities), userID)
 	if err != nil {
