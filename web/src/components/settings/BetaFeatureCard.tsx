@@ -123,23 +123,29 @@ export function BetaFeatureCard({
           ) : null}
         </div>
         {feature.pending_restart ? <RestartNeeded /> : null}
-        {feature.locked ? null : (
-          <Button
-            type="button"
-            variant="link"
-            size="sm"
-            className="h-auto p-0"
-            onClick={() => setOptionsOpen(true)}
-          >
-            {t('options.open')}
-          </Button>
-        )}
-        <BetaFeatureServerOptions
-          feature={feature}
-          open={optionsOpen}
-          onOpenChange={setOptionsOpen}
-        />
-        <HelpLink path={feature.docs_path} label={t('docs')} variant="inline" />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {feature.locked ? null : (
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto p-0"
+              onClick={() => setOptionsOpen(true)}
+            >
+              {t('options.open')}
+            </Button>
+          )}
+          <BetaFeatureServerOptions
+            feature={feature}
+            open={optionsOpen}
+            onOpenChange={setOptionsOpen}
+          />
+          <HelpLink
+            path={feature.docs_path}
+            label={t('docs')}
+            variant="inline"
+          />
+        </div>
       </CardContent>
     </Card>
   )
