@@ -518,7 +518,9 @@
       "editAbilities": "Berechtigungen bearbeiten",
       "selfEditHint": "Sie können Ihre eigenen Berechtigungen nicht bearbeiten",
       "disabled": "Deaktiviert",
-      "mustChangePassword": "Passwortänderung erforderlich"
+      "mustChangePassword": "Passwortänderung erforderlich",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "Passwortänderung verlangen",
@@ -532,7 +534,9 @@
       "saving": "Wird gespeichert...",
       "required": "{{email}} muss das Passwort ändern.",
       "cleared": "{{email}} kann sich mit dem aktuellen Passwort anmelden."
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "accountPage": {
     "title": "Konto",

@@ -1844,7 +1844,9 @@
       "editAbilities": "Edit abilities",
       "selfEditHint": "You cannot edit your own abilities",
       "disabled": "Disabled",
-      "mustChangePassword": "Password change required"
+      "mustChangePassword": "Password change required",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "Require password change",
@@ -1859,7 +1861,9 @@
       "saving": "Saving...",
       "required": "{{email}} must change their password.",
       "cleared": "{{email}} can sign in with their current password."
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "cliAccessPage": {
     "eyebrow": "Access",
@@ -2807,7 +2811,10 @@
     "removeTitle": "Remove this rule?",
     "removeAllowBody": "This will stop allowing traffic to port {{port}}/{{protocol}} once the next reconcile pass removes it, unless something else on this host still allows it.",
     "removeDenyBody": "This will stop denying traffic to port {{port}}/{{protocol}} once the next reconcile pass removes it.",
-    "removedToast": "Firewall rule removed."
+    "removedToast": "Firewall rule removed.",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
   },
   "storageDestinations": {
     "accountLabel": {

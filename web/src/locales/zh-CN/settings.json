@@ -1814,7 +1814,9 @@
       "editAbilities": "编辑权限",
       "selfEditHint": "你不能编辑自己的权限",
       "disabled": "已停用",
-      "mustChangePassword": "需要更改密码"
+      "mustChangePassword": "需要更改密码",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "要求更改密码",
@@ -1829,7 +1831,9 @@
       "saving": "保存中...",
       "required": "{{email}} 必须更改其密码。",
       "cleared": "{{email}} 可以使用其当前密码登录。"
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "cliAccessPage": {
     "eyebrow": "访问",
@@ -2764,7 +2768,10 @@
     "removeTitle": "要移除此规则吗？",
     "removeAllowBody": "下一次协调周期移除此规则后，将停止允许端口 {{port}}/{{protocol}} 的流量，除非此主机上的其他规则仍允许该流量。",
     "removeDenyBody": "下一次协调周期移除此规则后，将停止拒绝端口 {{port}}/{{protocol}} 的流量。",
-    "removedToast": "已移除防火墙规则。"
+    "removedToast": "已移除防火墙规则。",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
   },
   "storageDestinations": {
     "accountLabel": {

@@ -516,7 +516,9 @@
       "editAbilities": "権限を編集",
       "selfEditHint": "自分自身の権限は編集できません",
       "disabled": "無効",
-      "mustChangePassword": "パスワードの変更が必要"
+      "mustChangePassword": "パスワードの変更が必要",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "パスワードの変更を必須にする",
@@ -530,7 +532,9 @@
       "saving": "保存中...",
       "required": "{{email}} はパスワードを変更する必要があります。",
       "cleared": "{{email}} は現在のパスワードでサインインできます。"
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "accountPage": {
     "title": "アカウント",

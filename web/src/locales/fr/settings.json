@@ -526,7 +526,9 @@
       "editAbilities": "Modifier les capacités",
       "selfEditHint": "Vous ne pouvez pas modifier vos propres capacités",
       "disabled": "Désactivé",
-      "mustChangePassword": "Changement de mot de passe requis"
+      "mustChangePassword": "Changement de mot de passe requis",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "Exiger un changement de mot de passe",
@@ -540,7 +542,9 @@
       "saving": "Enregistrement...",
       "required": "{{email}} doit changer son mot de passe.",
       "cleared": "{{email}} peut se connecter avec son mot de passe actuel."
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "accountPage": {
     "title": "Compte",

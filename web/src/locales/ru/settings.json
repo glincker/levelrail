@@ -1904,7 +1904,9 @@
       "editAbilities": "Изменить права",
       "selfEditHint": "Нельзя изменить собственные права",
       "disabled": "Отключён",
-      "mustChangePassword": "Требуется смена пароля"
+      "mustChangePassword": "Требуется смена пароля",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "Потребовать смену пароля",
@@ -1919,7 +1921,9 @@
       "saving": "Сохранение...",
       "required": "{{email}} должен сменить пароль.",
       "cleared": "{{email}} может входить с текущим паролем."
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "cliAccessPage": {
     "eyebrow": "Доступ",
@@ -2893,7 +2897,10 @@
     "removeTitle": "Удалить это правило?",
     "removeAllowBody": "После следующего прохода реконсайла, который его удалит, трафик на порт {{port}}/{{protocol}} перестанет разрешаться, если только его не разрешает что-то ещё на этом хосте.",
     "removeDenyBody": "После следующего прохода реконсайла, который его удалит, трафик на порт {{port}}/{{protocol}} перестанет запрещаться.",
-    "removedToast": "Правило файервола удалено."
+    "removedToast": "Правило файервола удалено.",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
   },
   "storageDestinations": {
     "accountLabel": {

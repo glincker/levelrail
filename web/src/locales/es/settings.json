@@ -835,9 +835,13 @@
       "role": "Rol",
       "selfEditHint": "No puedes editar tus propios permisos",
       "signsInWith": "Inicia sesión con",
-      "you": "Tú"
+      "you": "Tú",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
-    "title": "Usuarios"
+    "title": "Usuarios",
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "accountPage": {
     "access": {
@@ -3159,7 +3163,10 @@
     "restrictBody": "El tráfico desde fuera de este CIDR ya no llegará a este puerto. Una regla que apunte a la API de gestión, a las conexiones de agentes o al ingreso se rechaza automáticamente.",
     "restrictTitle": "Esta regla restringe un puerto a un solo origen",
     "sourceCidr": "CIDR de origen (opcional)",
-    "sourceCidrPlaceholder": "10.0.0.0/24 (déjelo en blanco para cualquier origen)"
+    "sourceCidrPlaceholder": "10.0.0.0/24 (déjelo en blanco para cualquier origen)",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
   },
   "gitConnection": {
     "fields": {
