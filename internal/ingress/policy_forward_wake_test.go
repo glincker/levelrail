@@ -26,7 +26,7 @@ func TestForwardHandleAppStates(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got := tc.policy.forwardHandle(rule)
+			got := tc.policy.forwardHandle(rule, 0)
 			if len(got) != tc.wantLen {
 				t.Fatalf("handlers = %d, want %d", len(got), tc.wantLen)
 			}

@@ -27,17 +27,19 @@ type forwardProxyHandler struct {
 	Upstreams []Upstream           `json:"upstreams"`
 	Transport *HTTPTransport       `json:"transport,omitempty"`
 	Headers   *forwardProxyHeaders `json:"headers,omitempty"`
+	// StreamCloseDelay keeps forwarded WebSockets open across config reloads.
+	StreamCloseDelay string `json:"stream_close_delay,omitempty"`
 }
 
 // forwardersHandler compiles ordered path rules into one subroute; the
 // first matching route ends the request, and a request no rule matches
 // falls through to the domain's own reverse proxy.
-func (p *RoutePolicy) forwardersHandler(fw trafficpolicy.Forwarders) policySubroute {
+func (p *RoutePolicy) forwardersHandler(fw trafficpolicy.Forwarders, streamCloseDelay time.Duration) policySubroute {
 	routes := make([]policyRoute, 0, len(fw.Rules))
 	for _, f := range fw.Rules {
 		routes = append(routes, policyRoute{
 			Match:    []policyMatcher{forwardMatcher(f.Match)},
-			Handle:   p.forwardHandle(f),
+			Handle:   p.forwardHandle(f, streamCloseDelay),
 			Terminal: true,
 		})
 	}
@@ -62,7 +64,7 @@ func forwardMatcher(m trafficpolicy.Match) policyMatcher {
 	return pm
 }
 
-func (p *RoutePolicy) forwardHandle(f trafficpolicy.Forwarder) []any {
+func (p *RoutePolicy) forwardHandle(f trafficpolicy.Forwarder, streamCloseDelay time.Duration) []any {
 	if f.Action == trafficpolicy.ActionRedirect {
 		status := f.RedirectStatus
 		if status == 0 {
@@ -111,9 +113,10 @@ func (p *RoutePolicy) forwardHandle(f trafficpolicy.Forwarder) []any {
 		timeout = time.Duration(f.TimeoutSeconds) * time.Second
 	}
 	rp := forwardProxyHandler{
-		Handler:   "reverse_proxy",
-		Upstreams: []Upstream{{Dial: dial}},
-		Transport: &HTTPTransport{Protocol: "http", DialTimeout: durationString(p.Limits.ForwardDialTimeout), ResponseHeaderTimeout: durationString(timeout)},
+		Handler:          "reverse_proxy",
+		Upstreams:        []Upstream{{Dial: dial}},
+		Transport:        &HTTPTransport{Protocol: "http", DialTimeout: durationString(p.Limits.ForwardDialTimeout), ResponseHeaderTimeout: durationString(timeout)},
+		StreamCloseDelay: durationString(streamCloseDelay),
 	}
 	if serverName != "" {
 		rp.Transport.TLS = &UpstreamTLSConfig{ServerName: serverName}

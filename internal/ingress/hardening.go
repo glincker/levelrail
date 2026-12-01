@@ -292,8 +292,8 @@ func (h Hardening) applyProxy(rp *ReverseProxyHandler) {
 			rp.Transport.DialTimeout = h.DialTimeout.String()
 		}
 	}
-	if h.StreamCloseDelay > 0 && rp.StreamCloseDelay == "" {
-		rp.StreamCloseDelay = h.StreamCloseDelay.String()
+	if rp.StreamCloseDelay == "" {
+		rp.StreamCloseDelay = durationString(h.StreamCloseDelay)
 	}
 	if rp.Headers == nil {
 		rp.Headers = &ProxyHeaders{}
@@ -304,6 +304,14 @@ func (h Hardening) applyProxy(rp *ReverseProxyHandler) {
 	if _, ok := rp.Headers.Request.Set["X-Real-IP"]; !ok {
 		rp.Headers.Request.Set["X-Real-IP"] = []string{"{http.vars.client_ip}"}
 	}
+}
+
+// streamCloseDelay is nil-safe so route builders can pass it without checking Hardening.
+func (h *Hardening) streamCloseDelay() time.Duration {
+	if h == nil {
+		return 0
+	}
+	return h.StreamCloseDelay
 }
 
 // bodyLimitFor returns the request_body handler to prepend, or nil when

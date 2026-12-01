@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 func hardenedConfig(t *testing.T, addr, storage string, httpPort int, h Hardening, routes []ProxyRoute, hold []HoldRoute) *Config {
@@ -235,7 +237,14 @@ func TestHardening_Live_WebSocketSurvivesReload(t *testing.T) {
 	build := func(routes ...ProxyRoute) *Config {
 		return hardenedConfig(t, addr, storage, httpPort, h, routes, nil)
 	}
-	first := ProxyRoute{Hosts: []string{"ws.test"}, BackendDial: backend.Listener.Addr().String()}
+	// The socket goes through a path forwarder: the route's own backend is dead.
+	first := ProxyRoute{Hosts: []string{"ws.test"}, BackendDial: "127.0.0.1:1", Policy: &RoutePolicy{
+		Policy: trafficpolicy.Policy{Forwarders: &trafficpolicy.Forwarders{Rules: []trafficpolicy.Forwarder{
+			{Match: trafficpolicy.Match{Kind: trafficpolicy.MatchPrefix, Path: "/ws"}, Action: trafficpolicy.ActionApp, App: "ws"},
+		}}},
+		AppDials: map[string]string{"ws": backend.Listener.Addr().String()},
+		Limits:   trafficpolicy.DefaultLimits(),
+	}}
 	d := New(testLogger(t))
 	if err := d.Apply(context.Background(), build(first)); err != nil {
 		t.Fatalf("apply: %v", err)

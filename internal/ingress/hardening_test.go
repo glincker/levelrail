@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 func TestHardeningFromEnv(t *testing.T) {
@@ -131,5 +133,17 @@ func TestHardeningStreamCloseDelay(t *testing.T) {
 	h.applyProxy(&tuned)
 	if tuned.StreamCloseDelay != "90s" {
 		t.Errorf("an explicit delay must win over the instance default, got %q", tuned.StreamCloseDelay)
+	}
+}
+
+func TestForwardHandleStreamCloseDelay(t *testing.T) {
+	p := RoutePolicy{AppDials: map[string]string{"api": "127.0.0.1:9"}}
+	rule := trafficpolicy.Forwarder{Match: trafficpolicy.Match{Kind: trafficpolicy.MatchPrefix, Path: "/api"}, Action: trafficpolicy.ActionApp, App: "api"}
+	for delay, want := range map[time.Duration]string{0: "", time.Hour: "1h0m0s"} {
+		got := p.forwardHandle(rule, delay)
+		rp, ok := got[len(got)-1].(forwardProxyHandler)
+		if !ok || rp.StreamCloseDelay != want {
+			t.Errorf("delay %s: handler = %+v, want stream_close_delay %q", delay, got[len(got)-1], want)
+		}
 	}
 }
