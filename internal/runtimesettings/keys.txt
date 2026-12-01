@@ -420,6 +420,7 @@ dns.mesh_resolver_interval
 dns.query_log_app_refresh
 dns.query_log_enabled
 dns.query_log_privacy
+dns.query_log_retention_hours
 dns.query_log_size
 dns.rate_limit_burst
 dns.rate_limit_qps

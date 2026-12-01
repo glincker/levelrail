@@ -365,6 +365,7 @@ func (s *bootState) startMesh() error {
 		qlog := newMeshDNSQueryLog(meshCfg.settings, client, logger)
 		meshCfg.dnsServer.SetQueryLog(qlog)
 		meshCfg.queryLog = qlog
+		persistMeshDNSQueryLog(ctx, qlog, meshCfg.settings, filepath.Join(agentDataDir, "dns-query-log.json"), logger)
 		apiRouter.SetDNSQueryLog(qlog)
 	}
 	// Resolved once: the bridge gateway IP does not change while the process runs.

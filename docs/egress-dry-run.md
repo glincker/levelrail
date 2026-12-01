@@ -14,7 +14,7 @@ An app with an egress allowlist can reach only the hosts you list. Before you ti
 - The app resolves through the mesh DNS server on its node ([Mesh DNS on the bridge gateways](/mesh-dns)). Lookups that never reach that server are not seen.
 - An egress allowlist on the app (`levelrail-cli apps egress set`). Without one the report says nothing would be denied.
 
-The log lives in memory and is gone after a restart, so run the app through its normal traffic first.
+The log lives in memory by default and is gone after a restart. Set `dns.query_log_retention_hours` (for example `168`) and it is saved to disk every minute and restored at boot, so a week of observation survives an upgrade. It follows the privacy level, so `counters_only` still stores no names.
 
 ## Read the report
 
