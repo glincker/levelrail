@@ -276,7 +276,8 @@
     "resetting": "Rétablissement",
     "invalid": "Saisissez un nombre entier.",
     "envCopy": "Copier {{env}}",
-    "envHint": "Variable d'environnement : {{env}}"
+    "envHint": "Variable d'environnement : {{env}}",
+    "moreInfo": "More about {{title}}"
   },
   "toast": {
     "saved": "{{title}} enregistré.",

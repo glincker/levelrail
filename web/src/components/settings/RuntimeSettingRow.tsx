@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DurationInput } from '@/components/ui/duration-input'
+import { InfoTip } from '@/components/ui/info-tip'
 import { Input } from '@/components/ui/input'
 import { SettingRow } from '@/components/ui/setting-row'
 import { HighlightedText } from './HighlightedText'
@@ -37,6 +38,18 @@ import type {
 } from '../../types/runtimeSettings'
 
 const INT_RE = /^-?\d+$/
+// Longer help moves behind the info tip so rows stay a heading plus one line.
+const DESCRIPTION_INLINE_MAX = Number(
+  import.meta.env.VITE_SETTING_DESCRIPTION_INLINE_MAX ?? 90,
+)
+
+// First sentence stays inline; the rest is only worth a tip when it exists.
+function splitDescription(text: string): { lead: string; long: boolean } {
+  if (text.length <= DESCRIPTION_INLINE_MAX) return { lead: text, long: false }
+  const end = text.search(/[.!?](\s|$)/)
+  const lead = end > 0 ? text.slice(0, end + 1) : text
+  return { lead, long: lead.length < text.length || end <= 0 }
+}
 
 export function RuntimeSettingRow({
   setting,
@@ -68,6 +81,7 @@ export function RuntimeSettingRow({
   const description = t(`items.${itemId}.description`, {
     defaultValue: setting.description,
   })
+  const { lead, long } = splitDescription(description)
   const busy = save.isPending || reset.isPending
 
   // Compare by content and source: a reset to an equal value or a fresh list
@@ -141,6 +155,9 @@ export function RuntimeSettingRow({
 
   const badges = (
     <>
+      {long ? (
+        <InfoTip label={t('row.moreInfo', { title })}>{description}</InfoTip>
+      ) : null}
       {setting.risk !== 'normal' ? (
         setting.weaker_than_default ? (
           <Badge variant="destructive">{t('badges.weakens')}</Badge>
@@ -167,7 +184,11 @@ export function RuntimeSettingRow({
   return (
     <SettingRow
       title={<HighlightedText text={title} query={highlight} />}
-      description={<HighlightedText text={description} query={highlight} />}
+      description={
+        <span className="line-clamp-1">
+          <HighlightedText text={lead} query={highlight} />
+        </span>
+      }
       badge={badges}
     >
       <div className="space-y-1" data-setting={setting.key}>
