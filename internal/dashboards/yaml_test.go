@@ -89,3 +89,29 @@ func TestEmbeddedPacksAreValid(t *testing.T) {
 		}
 	}
 }
+
+func TestKubernetesPackRoundTrip(t *testing.T) {
+	var pack *Template
+	for _, tp := range Templates() {
+		if tp.Key == "kubernetes" {
+			pack = &tp
+		}
+	}
+	if pack == nil {
+		t.Fatal("kubernetes pack missing")
+	}
+	if len(pack.Requires) != 1 || pack.Requires[0] != "kubernetes" || pack.NeedsTarget != "" {
+		t.Fatalf("pack must require kubernetes and take no target: %+v", pack)
+	}
+	out, err := MarshalYAML(pack.Doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := Parse(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(back.Widgets) != len(pack.Doc.Widgets) || len(back.Requires) != 1 {
+		t.Fatalf("round trip lost data:\n%s", out)
+	}
+}

@@ -17,6 +17,11 @@ export type WidgetType =
   | 'deploy_activity'
   | 'fleet_capacity'
   | 'attention'
+  | 'cluster_health'
+  | 'cluster_nodes'
+  | 'cluster_workloads'
+  | 'rollout_activity'
+  | 'apps_on_clusters'
 
 export type WidgetSize = 'S' | 'M' | 'L'
 export type TargetKind = 'app' | 'database' | 'node'

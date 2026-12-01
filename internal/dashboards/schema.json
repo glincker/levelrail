@@ -50,7 +50,12 @@
               "top_apps",
               "deploy_activity",
               "fleet_capacity",
-              "attention"
+              "attention",
+              "cluster_health",
+              "cluster_nodes",
+              "cluster_workloads",
+              "rollout_activity",
+              "apps_on_clusters"
             ]
           },
           "title": { "type": "string", "maxLength": 80 },

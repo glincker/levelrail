@@ -27,7 +27,12 @@
       "top_apps": "上位のアプリ",
       "deploy_activity": "デプロイのアクティビティ",
       "fleet_capacity": "フリートの容量",
-      "attention": "要対応"
+      "attention": "要対応",
+      "cluster_health": "Cluster health",
+      "cluster_nodes": "Cluster nodes",
+      "cluster_workloads": "Workloads by state",
+      "rollout_activity": "Rollout activity",
+      "apps_on_clusters": "Apps on clusters"
     },
     "noTraffic": "直近のウィンドウにリクエストはありません。",
     "p95": "p95レイテンシ",
@@ -128,7 +133,11 @@
     "needs": "Connect {{source}} to use this",
     "suggest": "Add the {{name}} dashboard",
     "suggestAdd": "Add",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "kubernetes": {
+      "name": "Kubernetes",
+      "description": "Cluster health, nodes, workloads and rollouts for the clusters you connected."
+    }
   },
   "empty": {
     "widgetsTitle": "このダッシュボードは空です",
@@ -193,5 +202,28 @@
       "viewAll": "ステータスを開く",
       "more": "ステータスにさらに {{count}} 件"
     }
+  },
+  "k8s": {
+    "off": "Kubernetes clusters are turned off.",
+    "none": "No clusters connected yet.",
+    "checking": "Checking",
+    "unreachable": "Unreachable",
+    "state": {
+      "ok": "Healthy",
+      "warn": "Degraded",
+      "fault": "Unreachable"
+    },
+    "nodesReady": "{{ready}} of {{total}} nodes ready",
+    "nodesReadyLabel": "Nodes ready",
+    "noNodes": "No nodes to show.",
+    "someFailed": "Some clusters did not answer.",
+    "noWorkloads": "No other workloads found.",
+    "healthy": "Healthy",
+    "degraded": "Degraded",
+    "scaledToZero": "Scaled to zero",
+    "firstPage": "Counts cover the first page per cluster.",
+    "appCount": "{{count}} apps",
+    "noRollouts": "No rollouts yet.",
+    "revision": "revision {{n}} on {{cluster}}"
   }
 }

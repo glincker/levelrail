@@ -27,7 +27,12 @@
       "top_apps": "Principais apps",
       "deploy_activity": "Atividade de deploys",
       "fleet_capacity": "Capacidade da frota",
-      "attention": "Requer atenção"
+      "attention": "Requer atenção",
+      "cluster_health": "Cluster health",
+      "cluster_nodes": "Cluster nodes",
+      "cluster_workloads": "Workloads by state",
+      "rollout_activity": "Rollout activity",
+      "apps_on_clusters": "Apps on clusters"
     },
     "noTraffic": "Nenhuma requisição na última janela.",
     "p95": "latência p95",
@@ -128,7 +133,11 @@
     "needs": "Connect {{source}} to use this",
     "suggest": "Add the {{name}} dashboard",
     "suggestAdd": "Add",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "kubernetes": {
+      "name": "Kubernetes",
+      "description": "Cluster health, nodes, workloads and rollouts for the clusters you connected."
+    }
   },
   "empty": {
     "widgetsTitle": "Este painel está vazio",
@@ -193,5 +202,28 @@
       "viewAll": "Abrir status",
       "more": "Mais {{count}} em Status"
     }
+  },
+  "k8s": {
+    "off": "Kubernetes clusters are turned off.",
+    "none": "No clusters connected yet.",
+    "checking": "Checking",
+    "unreachable": "Unreachable",
+    "state": {
+      "ok": "Healthy",
+      "warn": "Degraded",
+      "fault": "Unreachable"
+    },
+    "nodesReady": "{{ready}} of {{total}} nodes ready",
+    "nodesReadyLabel": "Nodes ready",
+    "noNodes": "No nodes to show.",
+    "someFailed": "Some clusters did not answer.",
+    "noWorkloads": "No other workloads found.",
+    "healthy": "Healthy",
+    "degraded": "Degraded",
+    "scaledToZero": "Scaled to zero",
+    "firstPage": "Counts cover the first page per cluster.",
+    "appCount": "{{count}} apps",
+    "noRollouts": "No rollouts yet.",
+    "revision": "revision {{n}} on {{cluster}}"
   }
 }

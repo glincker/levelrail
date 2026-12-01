@@ -22,6 +22,11 @@ export const WIDGET_TYPES: WidgetType[] = [
   'deploy_activity',
   'fleet_capacity',
   'attention',
+  'cluster_health',
+  'cluster_nodes',
+  'cluster_workloads',
+  'rollout_activity',
+  'apps_on_clusters',
 ]
 
 export const WIDGET_SIZES: WidgetSize[] = ['S', 'M', 'L']
@@ -135,7 +140,12 @@ export function isDashboardMetric(m: string): m is DashboardMetric {
   )
 }
 
-export const TEMPLATE_KEYS = ['app-health', 'fleet-overview', 'cost'] as const
+export const TEMPLATE_KEYS = [
+  'app-health',
+  'fleet-overview',
+  'cost',
+  'kubernetes',
+] as const
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number]
 
 export function isTemplateKey(k: string): k is TemplateKey {

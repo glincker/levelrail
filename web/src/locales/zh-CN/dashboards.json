@@ -27,7 +27,12 @@
       "top_apps": "热门应用",
       "deploy_activity": "部署活动",
       "fleet_capacity": "集群容量",
-      "attention": "需要处理"
+      "attention": "需要处理",
+      "cluster_health": "Cluster health",
+      "cluster_nodes": "Cluster nodes",
+      "cluster_workloads": "Workloads by state",
+      "rollout_activity": "Rollout activity",
+      "apps_on_clusters": "Apps on clusters"
     },
     "noTraffic": "上一个窗口内没有请求。",
     "p95": "p95 延迟",
@@ -128,7 +133,11 @@
     "needs": "Connect {{source}} to use this",
     "suggest": "Add the {{name}} dashboard",
     "suggestAdd": "Add",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "kubernetes": {
+      "name": "Kubernetes",
+      "description": "Cluster health, nodes, workloads and rollouts for the clusters you connected."
+    }
   },
   "empty": {
     "widgetsTitle": "此仪表盘是空的",
@@ -193,5 +202,28 @@
       "viewAll": "打开状态",
       "more": "状态页还有 {{count}} 项"
     }
+  },
+  "k8s": {
+    "off": "Kubernetes clusters are turned off.",
+    "none": "No clusters connected yet.",
+    "checking": "Checking",
+    "unreachable": "Unreachable",
+    "state": {
+      "ok": "Healthy",
+      "warn": "Degraded",
+      "fault": "Unreachable"
+    },
+    "nodesReady": "{{ready}} of {{total}} nodes ready",
+    "nodesReadyLabel": "Nodes ready",
+    "noNodes": "No nodes to show.",
+    "someFailed": "Some clusters did not answer.",
+    "noWorkloads": "No other workloads found.",
+    "healthy": "Healthy",
+    "degraded": "Degraded",
+    "scaledToZero": "Scaled to zero",
+    "firstPage": "Counts cover the first page per cluster.",
+    "appCount": "{{count}} apps",
+    "noRollouts": "No rollouts yet.",
+    "revision": "revision {{n}} on {{cluster}}"
   }
 }

@@ -44,6 +44,13 @@ const (
 	WidgetDeployActivity = "deploy_activity"
 	WidgetFleetCapacity  = "fleet_capacity"
 	WidgetAttention      = "attention"
+
+	// Cluster types read every connected Kubernetes cluster, so they take no target either.
+	WidgetClusterHealth    = "cluster_health"
+	WidgetClusterNodes     = "cluster_nodes"
+	WidgetClusterWorkloads = "cluster_workloads"
+	WidgetRolloutActivity  = "rollout_activity"
+	WidgetAppsOnClusters   = "apps_on_clusters"
 )
 
 // Target names the app, database or node a widget reads from.
