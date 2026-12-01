@@ -10,8 +10,13 @@ import (
 const queryLogFileMode = 0o600
 
 type queryLogSnapshot struct {
-	Records []QueryRecord    `json:"records"`
-	Apps    []AppDNSCounters `json:"apps"`
+	Records []QueryRecord   `json:"records"`
+	Apps    []savedCounters `json:"apps"`
+}
+
+type savedCounters struct {
+	AppDNSCounters
+	LastSeen time.Time `json:"last_seen"`
 }
 
 // SaveFile writes the records newer than now-retention and the counters to
@@ -28,7 +33,9 @@ func (l *QueryLog) SaveFile(path string, retention time.Duration, now time.Time)
 		}
 	}
 	for _, c := range l.counters {
-		snap.Apps = append(snap.Apps, *c)
+		if seen := l.seen[c.App]; now.Sub(seen) <= retention {
+			snap.Apps = append(snap.Apps, savedCounters{AppDNSCounters: *c, LastSeen: seen})
+		}
 	}
 	l.mu.Unlock()
 	data, err := json.Marshal(snap)
@@ -70,8 +77,12 @@ func (l *QueryLog) LoadFile(path string, retention time.Duration, now time.Time)
 		}
 	}
 	for i := range snap.Apps {
-		c := snap.Apps[i]
+		if now.Sub(snap.Apps[i].LastSeen) > retention {
+			continue
+		}
+		c := snap.Apps[i].AppDNSCounters
 		l.counters[c.App] = &c
+		l.seen[c.App] = snap.Apps[i].LastSeen
 	}
 	return nil
 }

@@ -78,11 +78,13 @@ type QueryLog struct {
 	next     int
 	full     bool
 	counters map[string]*AppDNSCounters
+	// seen is the last query time per counter, so a saved counter can age out with the records.
+	seen map[string]time.Time
 }
 
 // NewQueryLog builds a log that stays inert until cfg.Enabled reports true.
 func NewQueryLog(cfg QueryLogConfig) *QueryLog {
-	return &QueryLog{cfg: cfg, counters: map[string]*AppDNSCounters{}}
+	return &QueryLog{cfg: cfg, counters: map[string]*AppDNSCounters{}, seen: map[string]time.Time{}}
 }
 
 // Enabled reports whether queries are being recorded right now.
@@ -125,6 +127,7 @@ func (l *QueryLog) Observe(src netip.Addr, qname, qtype, rcode, reason string, a
 		l.counters[key] = c
 	}
 	c.Queries++
+	l.seen[key] = now.UTC()
 	switch rcode {
 	case "NXDOMAIN":
 		c.NXDomain++
