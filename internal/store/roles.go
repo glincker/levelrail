@@ -214,9 +214,13 @@ func (db *DB) SetUserRole(ctx context.Context, userID, roleID string) error {
 	}
 	defer func() { _ = tx.Rollback() }()
 	// A permanent assignment replaces any temporary grant, which must not revert it later.
-	if _, err := tx.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'replaced' WHERE user_id = ? AND ended_at IS NULL`,
-		time.Now().UTC().Format(roleGrantTime), userID); err != nil {
-		return fmt.Errorf("store: end role grants %q: %w", userID, err)
+	// A grant already due ends as expired, not replaced.
+	now := time.Now()
+	if _, err := revertDueTx(ctx, tx, userID, now); err != nil {
+		return err
+	}
+	if err := endActiveGrantsTx(ctx, tx, userID, "replaced", now); err != nil {
+		return err
 	}
 	// The role is read after the write lock is held, so an edit cannot slip in between.
 	role, err := getRoleTx(ctx, tx, roleID)

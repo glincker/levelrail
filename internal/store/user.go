@@ -189,9 +189,12 @@ func (db *DB) UpdateUserAbilities(ctx context.Context, id string, abilities []st
 	}
 	defer func() { _ = tx.Rollback() }()
 	// A demotion must outlive a temporary grant, so the grant ends with it.
-	if _, err := tx.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'replaced' WHERE user_id = ? AND ended_at IS NULL`,
-		time.Now().UTC().Format(roleGrantTime), id); err != nil {
-		return fmt.Errorf("store: update user %q abilities: %w", id, err)
+	now := time.Now()
+	if _, err := revertDueTx(ctx, tx, id, now); err != nil {
+		return err
+	}
+	if err := endActiveGrantsTx(ctx, tx, id, "replaced", now); err != nil {
+		return err
 	}
 	res, err := tx.ExecContext(ctx, `
 		UPDATE users SET abilities = ?, role_id = NULL WHERE id = ?

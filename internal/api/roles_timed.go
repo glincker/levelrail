@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -75,34 +74,11 @@ func (rt *Router) expireRoleGrantsCtx(ctx context.Context, userID string) error 
 	if rt.roles == nil || userID == "" {
 		return nil
 	}
-	done, err := rt.roles.RevertExpiredRoleGrants(ctx, userID, time.Now())
+	_, err := rt.roles.RevertExpiredRoleGrants(ctx, userID, time.Now())
 	if err != nil {
 		return err
 	}
-	rt.auditRoleGrantExpiries(ctx, done)
 	return nil
-}
-
-// auditRoleGrantExpiries writes one system-actor row per expired grant.
-func (rt *Router) auditRoleGrantExpiries(ctx context.Context, done []store.RoleGrant) {
-	if rt.auditLog == nil {
-		return
-	}
-	for _, g := range done {
-		id, err := store.NewAuditEntryID()
-		if err != nil {
-			continue
-		}
-		raw, _ := json.Marshal(map[string]any{"user_id": g.UserID, "role_id": g.RoleID, "returned_to": g.PriorRoleID, "granted_by": g.GrantedBy})
-		entry := store.AuditEntry{
-			ID: id, ActorType: auditActorSystem, ActorID: "role-grant-expiry", ActorName: "system", Ability: AbilityWrite,
-			Method: "SYSTEM", Path: "role-grant-expiry", StatusCode: http.StatusOK, CreatedAt: store.FormatAuditTime(time.Now()),
-			Action: auditActionRoleGrantExpired, Detail: string(raw),
-		}
-		if err := rt.auditLog.SaveAuditEntry(ctx, entry); err != nil {
-			rt.logger.Error("api: audit role grant expiry failed")
-		}
-	}
 }
 
 // sweepRoleGrants ends every due grant and audits each as the system actor.
@@ -110,11 +86,10 @@ func (rt *Router) sweepRoleGrants(ctx context.Context) error {
 	if rt.roles == nil {
 		return nil
 	}
-	done, err := rt.roles.RevertExpiredRoleGrants(ctx, "", time.Now())
+	_, err := rt.roles.RevertExpiredRoleGrants(ctx, "", time.Now())
 	if err != nil {
 		return err
 	}
-	rt.auditRoleGrantExpiries(ctx, done)
 	return nil
 }
 
@@ -139,11 +114,10 @@ func (rt *Router) clampToOwnerAbilities(ctx context.Context, ownerID string, abi
 	}
 	if had {
 		// A token must not outrun a due grant that no request or sweep has ended yet.
-		done, rerr := rt.roles.RevertExpiredRoleGrants(ctx, ownerID, time.Now())
+		_, rerr := rt.roles.RevertExpiredRoleGrants(ctx, ownerID, time.Now())
 		if rerr != nil {
 			return nil
 		}
-		rt.auditRoleGrantExpiries(ctx, done)
 	}
 	if !had {
 		return abilities

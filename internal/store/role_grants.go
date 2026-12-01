@@ -62,8 +62,8 @@ func (db *DB) GrantTimedRole(ctx context.Context, userID, roleID, grantedBy stri
 		return RoleGrant{}, ErrNoPriorRole
 	}
 	stamp := now.UTC().Format(roleGrantTime)
-	if _, err := tx.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'superseded' WHERE user_id = ? AND ended_at IS NULL`, stamp, userID); err != nil {
-		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
+	if err := endActiveGrantsTx(ctx, tx, userID, "superseded", now); err != nil {
+		return RoleGrant{}, err
 	}
 	abilities, err := marshalAbilities(role.Abilities)
 	if err != nil {
@@ -125,6 +125,57 @@ func revertDueTx(ctx context.Context, tx *sql.Tx, userID string, now time.Time) 
 	if err != nil {
 		return nil, fmt.Errorf("store: end due role grants: %w", err)
 	}
+	due, err := scanEndedGrants(rows)
+	if err != nil {
+		return nil, err
+	}
+	for _, g := range due {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE users SET role_id = ?, abilities = COALESCE((SELECT abilities FROM roles WHERE id = ?), '[]') WHERE id = ?`,
+			g.PriorRoleID, g.PriorRoleID, g.UserID); err != nil {
+			return nil, fmt.Errorf("store: revert role grant: %w", err)
+		}
+		if err := auditGrantEndTx(ctx, tx, g, RoleGrantActionExpired, "expired"); err != nil {
+			return nil, err
+		}
+	}
+	return due, nil
+}
+
+// RoleGrantActionExpired and the two below are the audit actions for a grant that ended.
+const (
+	RoleGrantActionExpired    = "role.grant_expired"
+	RoleGrantActionSuperseded = "role.grant_superseded"
+	RoleGrantActionReplaced   = "role.grant_replaced"
+)
+
+// endActiveGrantsTx ends a user's running grant with reason and audits it in tx, so the
+// access change and its record commit together or not at all.
+func endActiveGrantsTx(ctx context.Context, tx *sql.Tx, userID, reason string, now time.Time) error {
+	rows, err := tx.QueryContext(ctx,
+		`UPDATE role_grants SET ended_at = ?, end_reason = ? WHERE user_id = ? AND ended_at IS NULL
+		 RETURNING id, user_id, role_id, prior_role_id, granted_by, expires_at, created_at`,
+		now.UTC().Format(roleGrantTime), reason, userID)
+	if err != nil {
+		return fmt.Errorf("store: end role grants %q: %w", userID, err)
+	}
+	ended, err := scanEndedGrants(rows)
+	if err != nil {
+		return err
+	}
+	action := RoleGrantActionReplaced
+	if reason == "superseded" {
+		action = RoleGrantActionSuperseded
+	}
+	for _, g := range ended {
+		if err := auditGrantEndTx(ctx, tx, g, action, reason); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func scanEndedGrants(rows *sql.Rows) ([]RoleGrant, error) {
 	var due []RoleGrant
 	for rows.Next() {
 		var g RoleGrant
@@ -140,14 +191,24 @@ func revertDueTx(ctx context.Context, tx *sql.Tx, userID string, now time.Time) 
 	if err := rows.Close(); err != nil {
 		return nil, err
 	}
-	for _, g := range due {
-		if _, err := tx.ExecContext(ctx,
-			`UPDATE users SET role_id = ?, abilities = COALESCE((SELECT abilities FROM roles WHERE id = ?), '[]') WHERE id = ?`,
-			g.PriorRoleID, g.PriorRoleID, g.UserID); err != nil {
-			return nil, fmt.Errorf("store: revert role grant: %w", err)
-		}
-	}
 	return due, nil
+}
+
+func auditGrantEndTx(ctx context.Context, tx *sql.Tx, g RoleGrant, action, reason string) error {
+	id, err := NewAuditEntryID()
+	if err != nil {
+		return err
+	}
+	raw, _ := json.Marshal(map[string]any{"user_id": g.UserID, "role_id": g.RoleID, "returned_to": g.PriorRoleID, "granted_by": g.GrantedBy, "reason": reason})
+	e := AuditEntry{
+		ID: id, ActorType: "system", ActorID: "role-grant-expiry", ActorName: "system", Ability: "write",
+		Method: "SYSTEM", Path: "role-grant-expiry", StatusCode: 200, CreatedAt: FormatAuditTime(time.Now()),
+		ClientKind: "system", Action: action, Detail: string(raw),
+	}
+	if err := SaveAuditEntryTx(ctx, tx, e); err != nil {
+		return fmt.Errorf("store: audit role grant end: %w", err)
+	}
+	return nil
 }
 
 // UserHasRoleGrants reports whether the user ever held a time-boxed grant, so callers know
