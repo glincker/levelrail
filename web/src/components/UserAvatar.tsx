@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { avatarInitials, avatarTone } from '../lib/avatar'
 import { avatarUrlFor, misses } from '../lib/avatarMisses'
+import { GeneratedAvatar } from './GeneratedAvatar'
+import type { AvatarStyle } from '../lib/generatedAvatar'
 import { cn } from '@/lib/utils'
 
 const SIZES = {
@@ -19,6 +21,8 @@ export interface UserAvatarProps {
   /** Changes after an upload or removal so the browser refetches. */
   version?: number
   name: string
+  /** Generated art for the fallback chip; omitted keeps the initials. */
+  avatarStyle?: AvatarStyle
   size?: keyof typeof SIZES
   className?: string
 }
@@ -29,6 +33,7 @@ export function UserAvatar({
   src,
   version = 0,
   name,
+  avatarStyle,
   size = 'sm',
   className,
 }: UserAvatarProps) {
@@ -49,7 +54,15 @@ export function UserAvatar({
         className,
       )}
     >
-      <span aria-hidden="true">{avatarInitials(name)}</span>
+      {avatarStyle ? (
+        <GeneratedAvatar
+          id={userId ?? base ?? name}
+          name={name}
+          style={avatarStyle}
+        />
+      ) : (
+        <span aria-hidden="true">{avatarInitials(name)}</span>
+      )}
       {missed ? null : (
         <img
           src={url}

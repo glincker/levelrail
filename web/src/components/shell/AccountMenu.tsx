@@ -29,7 +29,10 @@ import { sessionQueryOptions } from '../../queries/security'
 import { useLogout } from '../../queries/auth'
 import { UserAvatar } from '../UserAvatar'
 import { SELF_AVATAR_URL } from '../../lib/avatarMisses'
-import { useSelfAvatarVersion } from '../../queries/accountAvatar'
+import {
+  useSelfAvatarStyle,
+  useSelfAvatarVersion,
+} from '../../queries/accountAvatar'
 import { teamListQueryOptions } from '../../queries/teams'
 import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import { useTheme, type Theme } from '../ThemeProvider'
@@ -109,6 +112,7 @@ export function AccountMenu() {
   const logout = useLogout()
   const session = useQuery(sessionQueryOptions()).data
   const avatarVersion = useSelfAvatarVersion()
+  const [avatarStyle] = useSelfAvatarStyle(username ?? '')
   const teams = useQuery(teamListQueryOptions()).data
   const role = teams?.length === 1 ? teams[0]?.role : undefined
   const name = session?.display_name || username || '?'
@@ -117,6 +121,7 @@ export function AccountMenu() {
     <UserAvatar
       src={SELF_AVATAR_URL}
       version={avatarVersion}
+      avatarStyle={avatarStyle ?? undefined}
       name={name}
       size="sm"
     />

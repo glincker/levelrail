@@ -1,6 +1,11 @@
 // Own profile photo: raw-body PUT/DELETE /api/v1/account/avatar (internal/api/profile_images.go).
 
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  readAvatarStyle,
+  writeAvatarStyle,
+  type AvatarStyle,
+} from '../lib/generatedAvatar'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { postImageImport, putImage } from './organizationProfile'
 import { useApiMutation } from './useApiMutation'
@@ -59,4 +64,30 @@ export function useImportMyAvatar() {
     fn: (url: string) => postImageImport(`${PATH}/import`, url),
     invalidate: [selfAvatarVersionKey],
   })
+}
+
+// The generated style has no API field, so it is kept per user in localStorage and mirrored in the cache.
+export function useSelfAvatarStyle(username: string) {
+  const qc = useQueryClient()
+  const key = ['account', 'avatar-style', username] as const
+  const { data } = useQuery({
+    queryKey: key,
+    queryFn: () => readAvatarStyle(username),
+    initialData: () => readAvatarStyle(username),
+    staleTime: Infinity,
+  })
+  const set = (style: AvatarStyle) => {
+    writeAvatarStyle(username, style)
+    qc.setQueryData(key, style)
+  }
+  return [data ?? null, set] as const
+}
+
+// Resolves which source is shown: an uploaded photo is the only one the client can confirm.
+export function useSelfHasUploadedPhoto(version: number) {
+  return useQuery({
+    queryKey: ['account', 'avatar-present', version],
+    queryFn: async () => (await fetch(PATH, { cache: 'no-store' })).ok,
+    staleTime: Infinity,
+  }).data
 }

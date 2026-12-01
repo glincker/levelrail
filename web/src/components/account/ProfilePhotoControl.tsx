@@ -1,33 +1,17 @@
-import { useRef, useState, type DragEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useState, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CameraGlassIcon,
-  LinkGlassIcon,
-  TrashGlassIcon,
-  UploadGlassIcon,
-} from '@thesvg/ui-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { CameraGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
-import { BrandIcon } from '../BrandIcon'
+import { AvatarPickerDialog } from './AvatarPickerDialog'
 import { UserAvatar } from '../UserAvatar'
 import { SELF_AVATAR_URL, forgetAvatarMiss } from '../../lib/avatarMisses'
 import { imageUploadErrorKey } from '../../lib/imageUploadError'
 import {
   ACCOUNT_AVATAR_MAX_BYTES,
-  useRemoveMyAvatar,
+  useSelfAvatarStyle,
   useSelfAvatarVersion,
   useUploadMyAvatar,
 } from '../../queries/accountAvatar'
-import {
-  preferencesQueryOptions,
-  useSavePreferences,
-} from '../../queries/accountSelf'
 import { ORG_AVATAR_TYPES } from '../../queries/organizationProfile'
 
 const RING_RADIUS = 46
@@ -35,23 +19,21 @@ const RING_RADIUS = 46
 // The avatar is the control: menu on click, drop an image to upload, ring while sending.
 export function ProfilePhotoControl({
   name,
+  username,
   onError,
-  onFromUrl,
 }: {
   name: string
+  username: string
   onError: (message: string) => void
-  /** Opens the inline URL field; omitted when the server has no import route. */
-  onFromUrl?: () => void
 }) {
   const { t } = useTranslation('settings')
-  const inputRef = useRef<HTMLInputElement>(null)
   const version = useSelfAvatarVersion()
   const upload = useUploadMyAvatar()
-  const remove = useRemoveMyAvatar()
-  const save = useSavePreferences()
-  const prefs = useQuery(preferencesQueryOptions()).data
+  const [style] = useSelfAvatarStyle(username)
   const [progress, setProgress] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [urlUnsupported, setUrlUnsupported] = useState(false)
 
   function send(file: File) {
     if (!(ORG_AVATAR_TYPES as readonly string[]).includes(file.type)) {
@@ -81,13 +63,11 @@ export function ProfilePhotoControl({
     if (file) send(file)
   }
 
-  const busy = progress !== null || remove.isPending
-  const gravatarOn = prefs?.gravatar ?? false
   return (
     <div
       className={cn(
         'group relative size-[88px] shrink-0 rounded-full',
-        dragging && 'ring-ring',
+        dragging && 'ring-2 ring-ring',
       )}
       onDragOver={(e) => {
         e.preventDefault()
@@ -96,75 +76,35 @@ export function ProfilePhotoControl({
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
     >
-      <input
-        ref={inputRef}
-        type="file"
-        accept={ORG_AVATAR_TYPES.join(',')}
-        className="sr-only"
-        tabIndex={-1}
-        aria-label={t('accountPage.photo.input')}
-        data-testid="profile-photo-input"
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          if (file) send(file)
-          e.target.value = ''
-        }}
+      <button
+        type="button"
+        disabled={progress !== null}
+        aria-label={t('accountPage.photo.change')}
+        onClick={() => setPickerOpen(true)}
+        className="relative block size-full overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <UserAvatar
+          src={SELF_AVATAR_URL}
+          version={version}
+          name={name}
+          avatarStyle={style ?? undefined}
+          size="xl"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 motion-safe:transition-opacity"
+        >
+          <CameraGlassIcon className="size-7" />
+        </span>
+      </button>
+      <AvatarPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        name={name}
+        username={username}
+        urlSupported={!urlUnsupported}
+        onUrlUnsupported={() => setUrlUnsupported(true)}
       />
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          disabled={busy}
-          aria-label={t('accountPage.photo.change')}
-          className="relative block size-full overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <UserAvatar
-            src={SELF_AVATAR_URL}
-            version={version}
-            name={name}
-            size="xl"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 motion-safe:transition-opacity"
-          >
-            <CameraGlassIcon className="size-7" />
-          </span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          side="bottom"
-          align="start"
-          sideOffset={8}
-          className="w-52 p-1"
-        >
-          <DropdownMenuItem onClick={() => inputRef.current?.click()}>
-            <UploadGlassIcon aria-hidden="true" />
-            {t('accountPage.photo.upload')}
-          </DropdownMenuItem>
-          {onFromUrl ? (
-            <DropdownMenuItem onClick={onFromUrl}>
-              <LinkGlassIcon aria-hidden="true" />
-              {t('imageUpload.fromUrl')}
-            </DropdownMenuItem>
-          ) : null}
-          <DropdownMenuItem
-            onClick={() => save.mutate({ gravatar: !gravatarOn })}
-          >
-            <BrandIcon name="gravatar" className="size-5" />
-            {gravatarOn
-              ? t('accountPage.photo.gravatarOff')
-              : t('accountPage.photo.gravatarOn')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() =>
-              remove.mutate(undefined, {
-                onError: (err) => onError(t(imageUploadErrorKey(err))),
-              })
-            }
-          >
-            <TrashGlassIcon aria-hidden="true" />
-            {t('accountPage.photo.remove')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
       {progress !== null ? (
         <svg
           viewBox="0 0 100 100"
