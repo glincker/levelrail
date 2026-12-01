@@ -137,6 +137,7 @@ export function OrgHome({ organization, actions }: OrgHomeProps) {
         <OrgBanner
           banner={resolveBanner(organization.banner)}
           accent={resolveAccent(organization.accent)}
+          imageUrl={organization.banner_image_url}
         />
         <div className="px-(--glinr-card-pad) pb-(--glinr-card-pad)">
           <div className="flex flex-wrap items-end gap-x-4 gap-y-2">

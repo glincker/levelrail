@@ -13,6 +13,7 @@ import {
 } from '../../queries/organizationProfile'
 import { OrgAvatarUploader } from './OrgAvatarUploader'
 import { OrgBanner, OrgDesignPicker } from './OrgDesign'
+import { OrgBannerImageControl } from './OrgBannerImageControl'
 import { resolveAccent, resolveBanner } from '@/lib/orgPresets'
 import { ORG_SLUG_MAX, ORG_SLUG_MIN, slugProblem } from './orgSlug'
 
@@ -41,6 +42,7 @@ export function OrgProfileCard({
   const [saved, setSaved] = useState(false)
   const [banner, setBanner] = useState(resolveBanner(organization.banner))
   const [accent, setAccent] = useState(resolveAccent(organization.accent))
+  const [bannerPreview, setBannerPreview] = useState('')
   const designChanged =
     banner !== resolveBanner(organization.banner) ||
     accent !== resolveAccent(organization.accent)
@@ -102,7 +104,12 @@ export function OrgProfileCard({
         data-org-accent={accent}
         className="overflow-hidden rounded-(--glinr-radius-card) ring-1 ring-foreground/10"
       >
-        <OrgBanner banner={banner} accent={accent} className="h-16 sm:h-20" />
+        <OrgBanner
+          banner={banner}
+          accent={accent}
+          imageUrl={bannerPreview || organization.banner_image_url}
+          className="h-16 sm:h-20"
+        />
         <p className="truncate px-3 py-2 text-sm font-medium text-(--org-accent-fg)">
           {name.trim() || organization.name}
         </p>
@@ -170,6 +177,13 @@ export function OrgProfileCard({
               accent={accent}
               onBanner={setBanner}
               onAccent={setAccent}
+              bannerExtra={
+                <OrgBannerImageControl
+                  orgId={organization.id}
+                  hasImage={Boolean(organization.banner_image_url)}
+                  onPreview={setBannerPreview}
+                />
+              }
             />
           </div>
         ) : null}

@@ -156,6 +156,7 @@ function OrganizationCard({
         <OrgBanner
           banner={resolveBanner(org.banner)}
           accent={resolveAccent(org.accent)}
+          imageUrl={org.banner_image_url}
           className="h-16 sm:h-16"
         />
       </div>
