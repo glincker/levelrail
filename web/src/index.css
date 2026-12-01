@@ -1030,171 +1030,82 @@ body {
   --org-accent-fg: oklch(0.8 0.1 190);
   --org-accent-soft: oklch(0.3 0.05 190);
 }
-/* Organization banners: a base gradient under four soft radial blobs (a mesh
-   look; CSS has no native mesh), plus a faint grain layer against banding.
-   Tokens per preset, dark theme overrides the same tokens. Never animated. */
+/* Organization banners: one flat hue with a single crisp vector pattern in a close tone.
+   Pure CSS, hard edges, no blobs or grain. An uploaded image replaces it in the component. */
 [data-org-banner] {
-  --org-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  background-color: oklch(var(--org-base));
-  background-image: var(--org-grain),
-    radial-gradient(ellipse 60% 90% at 8% 12%, oklch(var(--org-b1)) 0, transparent 70%),
-    radial-gradient(ellipse 55% 85% at 92% 8%, oklch(var(--org-b2)) 0, transparent 68%),
-    radial-gradient(ellipse 60% 80% at 70% 105%, oklch(var(--org-b3)) 0, transparent 70%),
-    radial-gradient(ellipse 45% 70% at 35% 95%, oklch(var(--org-b4)) 0, transparent 65%),
-    linear-gradient(135deg, oklch(var(--org-base)), oklch(var(--org-base)));
-  background-blend-mode: overlay, normal, normal, normal, normal, normal;
-}
-[data-org-banner] {
-  --org-base: 0.96 0.03 235;
-  --org-b1: 0.88 0.09 175;
-  --org-b2: 0.86 0.09 235;
-  --org-b3: 0.88 0.08 290;
-  --org-b4: 0.93 0.06 200;
-}
-[data-org-banner='aurora'] {
-  --org-base: 0.95 0.03 250;
-  --org-b1: 0.87 0.1 165;
-  --org-b2: 0.85 0.09 250;
-  --org-b3: 0.86 0.1 300;
-  --org-b4: 0.92 0.06 120;
-}
-[data-org-banner='dusk'] {
-  --org-base: 0.95 0.03 300;
-  --org-b1: 0.85 0.09 270;
-  --org-b2: 0.86 0.1 320;
-  --org-b3: 0.9 0.08 20;
-  --org-b4: 0.9 0.06 240;
-}
-[data-org-banner='grid'] {
-  --org-base: 0.96 0.01 250;
-  --org-b1: 0.9 0.04 250;
-  --org-b2: 0.9 0.05 215;
-  --org-b3: 0.92 0.04 280;
-  --org-b4: 0.94 0.03 200;
-}
-[data-org-banner='topo'] {
-  --org-base: 0.96 0.03 130;
-  --org-b1: 0.89 0.08 140;
-  --org-b2: 0.88 0.07 190;
-  --org-b3: 0.92 0.06 100;
-  --org-b4: 0.9 0.06 160;
-}
-[data-org-banner='mesh'] {
-  --org-base: 0.96 0.02 260;
-  --org-b1: 0.86 0.09 235;
-  --org-b2: 0.87 0.1 290;
-  --org-b3: 0.89 0.09 160;
-  --org-b4: 0.9 0.09 20;
-}
-[data-org-banner='sunrise'] {
-  --org-base: 0.96 0.03 60;
-  --org-b1: 0.9 0.09 60;
-  --org-b2: 0.87 0.1 20;
-  --org-b3: 0.86 0.09 340;
-  --org-b4: 0.9 0.07 290;
-}
-[data-org-banner='slate'] {
-  --org-base: 0.96 0.005 250;
-  --org-b1: 0.9 0.015 250;
-  --org-b2: 0.88 0.02 265;
-  --org-b3: 0.92 0.015 230;
-  --org-b4: 0.93 0.01 280;
-}
-[data-org-banner='forest'] {
-  --org-base: 0.96 0.03 150;
-  --org-b1: 0.88 0.09 150;
-  --org-b2: 0.88 0.08 185;
-  --org-b3: 0.91 0.07 115;
-  --org-b4: 0.9 0.06 210;
-}
-[data-org-banner='ocean'] {
-  --org-base: 0.96 0.03 230;
-  --org-b1: 0.86 0.09 215;
-  --org-b2: 0.86 0.09 255;
-  --org-b3: 0.9 0.07 190;
-  --org-b4: 0.88 0.08 280;
-}
-[data-org-banner='ember'] {
-  --org-base: 0.96 0.03 50;
-  --org-b1: 0.89 0.1 40;
-  --org-b2: 0.88 0.1 15;
-  --org-b3: 0.92 0.08 80;
-  --org-b4: 0.87 0.09 350;
+  --org-hue: 235;
+  --org-chroma: 0.03;
+  --org-base: oklch(0.95 var(--org-chroma) var(--org-hue));
+  --org-ink: oklch(0.55 0.08 var(--org-hue) / 0.2);
+  background-color: var(--org-base);
+  background-image:
+    radial-gradient(circle, var(--org-ink) 1.5px, transparent 1.6px);
+  background-size: 14px 14px;
 }
 .dark [data-org-banner] {
-  --org-base: 0.18 0.015 235;
-  --org-b1: 0.34 0.09 175;
-  --org-b2: 0.34 0.09 235;
-  --org-b3: 0.34 0.08 290;
-  --org-b4: 0.34 0.06 200;
+  --org-base: oklch(0.3 calc(var(--org-chroma) + 0.01) var(--org-hue));
+  --org-ink: oklch(0.85 0.06 var(--org-hue) / 0.14);
 }
-.dark [data-org-banner='aurora'] {
-  --org-base: 0.18 0.015 250;
-  --org-b1: 0.34 0.09 165;
-  --org-b2: 0.34 0.09 250;
-  --org-b3: 0.34 0.09 300;
-  --org-b4: 0.34 0.06 120;
+[data-org-banner='default'] {
+  --org-hue: 235;
 }
-.dark [data-org-banner='dusk'] {
-  --org-base: 0.18 0.015 300;
-  --org-b1: 0.34 0.09 270;
-  --org-b2: 0.34 0.09 320;
-  --org-b3: 0.34 0.08 20;
-  --org-b4: 0.34 0.06 240;
+[data-org-banner='aurora'] {
+  --org-hue: 175;
+  --org-chroma: 0.03;
+  background-image: radial-gradient(circle at 10px 0, transparent 6px, var(--org-ink) 6px 7px, transparent 7px);
+  background-size: 20px 10px;
 }
-.dark [data-org-banner='grid'] {
-  --org-base: 0.18 0.015 250;
-  --org-b1: 0.34 0.04 250;
-  --org-b2: 0.34 0.05 215;
-  --org-b3: 0.34 0.04 280;
-  --org-b4: 0.34 0.03 200;
+[data-org-banner='dusk'] {
+  --org-hue: 295;
+  --org-chroma: 0.03;
+  background-image: repeating-linear-gradient(45deg, var(--org-ink) 0 1px, transparent 1px 10px);
+  background-size: auto;
 }
-.dark [data-org-banner='topo'] {
-  --org-base: 0.18 0.015 130;
-  --org-b1: 0.34 0.08 140;
-  --org-b2: 0.34 0.07 190;
-  --org-b3: 0.34 0.06 100;
-  --org-b4: 0.34 0.06 160;
+[data-org-banner='grid'] {
+  --org-hue: 250;
+  --org-chroma: 0.03;
+  background-image: linear-gradient(var(--org-ink) 1px, transparent 1px), linear-gradient(90deg, var(--org-ink) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
-.dark [data-org-banner='mesh'] {
-  --org-base: 0.18 0.015 260;
-  --org-b1: 0.34 0.09 235;
-  --org-b2: 0.34 0.09 290;
-  --org-b3: 0.34 0.09 160;
-  --org-b4: 0.34 0.09 20;
+[data-org-banner='topo'] {
+  --org-hue: 135;
+  --org-chroma: 0.03;
+  background-image: repeating-radial-gradient(circle at 30% 130%, transparent 0 12px, var(--org-ink) 12px 13px);
+  background-size: auto;
 }
-.dark [data-org-banner='sunrise'] {
-  --org-base: 0.18 0.015 60;
-  --org-b1: 0.34 0.09 60;
-  --org-b2: 0.34 0.09 20;
-  --org-b3: 0.34 0.09 340;
-  --org-b4: 0.34 0.07 290;
+[data-org-banner='mesh'] {
+  --org-hue: 215;
+  --org-chroma: 0.03;
+  background-image: conic-gradient(var(--org-ink) 25%, transparent 0 50%, var(--org-ink) 0 75%, transparent 0);
+  background-size: 14px 14px;
 }
-.dark [data-org-banner='slate'] {
-  --org-base: 0.18 0.015 250;
-  --org-b1: 0.34 0.015 250;
-  --org-b2: 0.34 0.02 265;
-  --org-b3: 0.34 0.015 230;
-  --org-b4: 0.34 0.01 280;
+[data-org-banner='sunrise'] {
+  --org-hue: 60;
+  --org-chroma: 0.03;
+  background-image: repeating-linear-gradient(0deg, var(--org-ink) 0 2px, transparent 2px 6px);
+  background-size: auto;
 }
-.dark [data-org-banner='forest'] {
-  --org-base: 0.18 0.015 150;
-  --org-b1: 0.34 0.09 150;
-  --org-b2: 0.34 0.08 185;
-  --org-b3: 0.34 0.07 115;
-  --org-b4: 0.34 0.06 210;
+[data-org-banner='slate'] {
+  --org-hue: 260;
+  --org-chroma: 0.01;
+  background-image: repeating-linear-gradient(45deg, var(--org-ink) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, var(--org-ink) 0 1px, transparent 1px 9px);
+  background-size: auto;
 }
-.dark [data-org-banner='ocean'] {
-  --org-base: 0.18 0.015 230;
-  --org-b1: 0.34 0.09 215;
-  --org-b2: 0.34 0.09 255;
-  --org-b3: 0.34 0.07 190;
-  --org-b4: 0.34 0.08 280;
+[data-org-banner='forest'] {
+  --org-hue: 155;
+  --org-chroma: 0.03;
+  background-image: radial-gradient(circle, transparent 5px, var(--org-ink) 5px 6px, transparent 6px);
+  background-size: 20px 20px;
 }
-.dark [data-org-banner='ember'] {
-  --org-base: 0.18 0.015 50;
-  --org-b1: 0.34 0.09 40;
-  --org-b2: 0.34 0.09 15;
-  --org-b3: 0.34 0.08 80;
-  --org-b4: 0.34 0.09 350;
+[data-org-banner='ocean'] {
+  --org-hue: 230;
+  --org-chroma: 0.03;
+  background-image: radial-gradient(circle at 16px 0, transparent 11px, var(--org-ink) 11px 12.5px, transparent 12.5px);
+  background-size: 32px 16px;
+}
+[data-org-banner='ember'] {
+  --org-hue: 35;
+  --org-chroma: 0.03;
+  background-image: repeating-linear-gradient(-45deg, var(--org-ink) 0 2px, transparent 2px 8px);
+  background-size: auto;
 }
