@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -49,5 +50,41 @@ func TestFailedBearerThrottle_429AfterBudgetValidTokenStillWorks(t *testing.T) {
 	rt.Handler().ServeHTTP(out, req)
 	if out.Code != http.StatusUnauthorized {
 		t.Fatalf("other address status = %d, want 401", out.Code)
+	}
+}
+
+func TestFailedBearerLimit_LiveSettingReachesLimiter(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if code := putLimit(t, rt, cookie, runtimesettings.KeyAPIRateLimitFailedAuth, "5"); code != http.StatusOK {
+		t.Fatalf("put failed auth rpm = %d", code)
+	}
+	l := rt.failedAuth()
+	for i := 0; i < 5; i++ {
+		if ok, _ := l.allow("k"); !ok {
+			t.Fatalf("attempt %d refused under the saved budget of 5", i+1)
+		}
+	}
+	if ok, _ := l.allow("k"); ok {
+		t.Fatal("attempt 6 passed although the saved budget is 5")
+	}
+}
+
+func TestFailedBearerThrottle_AuditsOncePerAddress(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	l := rt.failedAuth()
+	l.source, l.ratePerMinute = nil, 1
+	for i := 0; i < 4; i++ {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/apps", nil)
+		req.RemoteAddr = "203.0.113.50:1"
+		req.Header.Set("Authorization", "Bearer rl-bad-token")
+		rt.Handler().ServeHTTP(httptest.NewRecorder(), req)
+	}
+	entries, err := rt.auditLog.ListAuditEntries(context.Background(), 10, nil, store.AuditEntryFilter{Action: auditFailedAuthThrottled})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("audit rows = %d, want 1", len(entries))
 	}
 }

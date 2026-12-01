@@ -23,9 +23,9 @@ func (rt *Router) failedAuth() *apiRateLimiter {
 	return rt.failedAuthLimit
 }
 
-// rejectBadToken answers a failed bearer attempt: 429 once the address and token prefix spent the failure budget, else 401.
-// Only failures are counted, so a valid token from the same address is never throttled.
-func (rt *Router) rejectBadToken(ctx context.Context, w http.ResponseWriter, r *http.Request, token, msg string) {
+// failedBearerThrottled counts one failed bearer attempt and, once the address and token prefix spent
+// the budget, answers 429 and reports true. Only failures are counted, so a valid token is never throttled.
+func (rt *Router) failedBearerThrottled(ctx context.Context, w http.ResponseWriter, r *http.Request, token string) bool {
 	prefix := token
 	if len(prefix) > failedAuthPrefixLen {
 		prefix = prefix[:failedAuthPrefixLen]
@@ -33,10 +33,31 @@ func (rt *Router) rejectBadToken(ctx context.Context, w http.ResponseWriter, r *
 	if ok, retry := rt.failedAuth().allow("bad:" + clientIP(r) + "|" + prefix); !ok {
 		rt.noteFailedAuthThrottled(ctx, r)
 		writeRateLimited(w, retry)
+		return true
+	}
+	return false
+}
+
+// rejectBadToken answers a failed bearer attempt: 429 once throttled, else 401.
+func (rt *Router) rejectBadToken(ctx context.Context, w http.ResponseWriter, r *http.Request, token, msg string) {
+	if rt.failedBearerThrottled(ctx, w, r, token) {
 		return
 	}
 	writeError(w, http.StatusUnauthorized, msg)
 }
 
-// noteFailedAuthThrottled is a hook point for audit; kept empty until the anomaly feed takes it.
-func (rt *Router) noteFailedAuthThrottled(context.Context, *http.Request) {}
+// auditFailedAuthThrottled is the audit action written when a client address is throttled.
+const auditFailedAuthThrottled = "auth.failed_bearer_throttled"
+
+// noteFailedAuthThrottled writes one audit row per address per minute, so an attack cannot flood the log.
+func (rt *Router) noteFailedAuthThrottled(_ context.Context, r *http.Request) {
+	if ok, _ := rt.failedAuthAuditLimiter().allow("audit:" + clientIP(r)); !ok {
+		return
+	}
+	rt.recordAuthAudit(r, "", auditFailedAuthThrottled, http.StatusTooManyRequests, nil)
+}
+
+func (rt *Router) failedAuthAuditLimiter() *apiRateLimiter {
+	rt.failedAuthAuditOnce.Do(func() { rt.failedAuthAudit = newAPIRateLimiter(1) })
+	return rt.failedAuthAudit
+}

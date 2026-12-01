@@ -479,6 +479,9 @@ type Router struct {
 	// failedAuthLimit throttles failed bearer attempts per address and token prefix; built lazily by failedAuth.
 	failedAuthLimit *apiRateLimiter
 	failedAuthOnce  sync.Once
+	// failedAuthAudit keeps the throttle audit row to one per address per minute.
+	failedAuthAudit     *apiRateLimiter
+	failedAuthAuditOnce sync.Once
 	// devLoginToken is set only when dev token login passed its boot checks.
 	devLoginToken string
 	// fetchLatestRelease is handleGetUpdates' GitHub Releases lookup;
