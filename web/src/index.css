@@ -949,3 +949,37 @@ body {
 }
 
 /* The sidebar nav list takes the global scrollbar skin from styles/scrollbar.css. */
+
+/* Decorative telemetry grid; drifts at about a third of scroll speed where scroll timelines exist. */
+.telemetry-backdrop {
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 20%,
+    black 80%,
+    transparent
+  );
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .telemetry-backdrop {
+      animation: telemetry-drift linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes telemetry-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-120px);
+  }
+}

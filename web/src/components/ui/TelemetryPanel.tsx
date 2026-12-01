@@ -37,10 +37,14 @@ export function TelemetryPanel({
       aria-label={label}
       data-slot="telemetry-panel"
       className={cn(
-        'flex min-w-0 flex-col gap-4 border-t border-border pt-4 font-mono @min-[80rem]/page:border-t-0 @min-[80rem]/page:border-l @min-[80rem]/page:pt-0 @min-[80rem]/page:pl-5',
+        'relative isolate flex overflow-clip min-w-0 flex-col gap-4 border-t border-border pt-4 font-mono @min-[80rem]/page:border-t-0 @min-[80rem]/page:border-l @min-[80rem]/page:pt-0 @min-[80rem]/page:pl-5',
         className,
       )}
     >
+      <span
+        aria-hidden="true"
+        className="telemetry-backdrop pointer-events-none absolute -inset-y-32 inset-x-0 -z-10"
+      />
       {children}
     </div>
   )
