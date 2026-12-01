@@ -5,5 +5,7 @@
       "nav-variables": "Where shared variables live: organisations, projects and apps, with counts.",
       "action-templates": "Browse the template catalogue."
     }
-  }
+  },
+  "switchOrg": "Switch organization",
+  "switchOrgKeywords": "org organization team tenant scope change"
 }

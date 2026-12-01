@@ -81,7 +81,14 @@
     "allTeams": "Todas as equipes",
     "allProjects": "Todos os projetos",
     "team": "Equipe",
-    "project": "Projeto"
+    "project": "Projeto",
+    "pinned": "Pinned",
+    "recent": "Recent",
+    "allOrgs": "All organizations",
+    "search": "Search organizations",
+    "noMatch": "No organization matches.",
+    "pin": "Pin {{name}}",
+    "manage": "Manage organizations"
   },
   "forbidden": {
     "title": "Você não tem acesso aqui",

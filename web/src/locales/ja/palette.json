@@ -301,5 +301,7 @@
     "label": "パレットを移動",
     "hint": "ドラッグで移動、または Alt か Option を押しながら矢印キーで移動します。Shift を加えると端へ移動します。Home で中央に戻ります。",
     "moved": "{{x}}, {{y}} に移動しました"
-  }
+  },
+  "switchOrg": "Switch organization",
+  "switchOrgKeywords": "org organization team tenant scope change"
 }

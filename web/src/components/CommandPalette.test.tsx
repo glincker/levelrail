@@ -337,12 +337,13 @@ describe('CommandPalette', () => {
     await openResults(user)
     await screen.findByRole('option', { name: /prod apis/ })
     const urls = fetchMock.mock.calls.map((c) => c[0])
-    // Mail actions need the mail status and the caller's abilities, both cheap reads.
+    // Mail actions need the mail status and the caller's abilities, and the org switcher entry the org list, all cheap reads.
     expect(
       urls.every(
         (u) =>
           u.startsWith('/api/v1/search') ||
           u.startsWith('/api/v1/mail/status') ||
+          u.startsWith('/api/v1/teams') ||
           u.startsWith('/api/v1/users'),
       ),
     ).toBe(true)
