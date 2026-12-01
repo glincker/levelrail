@@ -13,25 +13,30 @@ import (
 	"time"
 )
 
-func applyHardenedConfig(t *testing.T, backendDial string, h Hardening, hold []HoldRoute) string {
+func hardenedConfig(t *testing.T, addr, storage string, httpPort int, h Hardening, routes []ProxyRoute, hold []HoldRoute) *Config {
 	t.Helper()
-	port := freePort(t)
-	addr := fmt.Sprintf("127.0.0.1:%d", port)
 	cfg, err := BuildRoutesConfig(RoutesOptions{
 		ServerName: "hardened",
 		ListenAddr: addr,
-		Routes:     []ProxyRoute{{Hosts: []string{"app.test"}, BackendDial: backendDial}},
+		Routes:     routes,
 		HoldRoutes: hold,
-		HTTPPort:   freePort(t),
-		StorageDir: t.TempDir(),
+		HTTPPort:   httpPort,
+		StorageDir: storage,
 		Hardening:  &h,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	cfg.Apps.HTTP.Servers["hardened"].AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
+	return cfg
+}
+
+func applyHardenedConfig(t *testing.T, backendDial string, h Hardening, hold []HoldRoute) string {
+	t.Helper()
+	addr := fmt.Sprintf("127.0.0.1:%d", freePort(t))
+	routes := []ProxyRoute{{Hosts: []string{"app.test"}, BackendDial: backendDial}}
 	d := New(testLogger(t))
-	if err := d.Apply(context.Background(), cfg); err != nil {
+	if err := d.Apply(context.Background(), hardenedConfig(t, addr, t.TempDir(), freePort(t), h, routes, hold)); err != nil {
 		t.Fatalf("apply: %v", err)
 	}
 	t.Cleanup(func() { _ = d.Stop(context.Background()) })
@@ -228,15 +233,7 @@ func TestHardening_Live_WebSocketSurvivesReload(t *testing.T) {
 	storage := t.TempDir()
 	h := DefaultHardening()
 	build := func(routes ...ProxyRoute) *Config {
-		cfg, err := BuildRoutesConfig(RoutesOptions{
-			ServerName: "hardened", ListenAddr: addr, Routes: routes,
-			HTTPPort: httpPort, StorageDir: storage, Hardening: &h,
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		cfg.Apps.HTTP.Servers["hardened"].AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
-		return cfg
+		return hardenedConfig(t, addr, storage, httpPort, h, routes, nil)
 	}
 	first := ProxyRoute{Hosts: []string{"ws.test"}, BackendDial: backend.Listener.Addr().String()}
 	d := New(testLogger(t))
@@ -251,6 +248,7 @@ func TestHardening_Live_WebSocketSurvivesReload(t *testing.T) {
 	}
 	defer func() { _ = conn.Close() }()
 	_, _ = fmt.Fprint(conn, "GET /ws HTTP/1.1\r\nHost: ws.test\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n")
+	_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
 	br := bufio.NewReader(conn)
 	status, err := br.ReadString('\n')
 	if err != nil || !strings.Contains(status, "101") {
