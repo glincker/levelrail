@@ -60,14 +60,14 @@ func (r *RuntimeOptions) validateCapAdd() error {
 	if len(r.CapAdd) > len(allowedCapAdd) {
 		return fmt.Errorf("runtime.cap_add: too many entries")
 	}
-	if runtimeLimit(envRuntimeCapAddEnabled, 0) != 1 {
+	if !runtimeGate(envRuntimeCapAddEnabled) {
 		return &CapAddError{Gated: true}
 	}
 	return nil
 }
 
 func (r *RuntimeOptions) validateNoNewPrivileges() error {
-	if r.NoNewPrivileges != nil && !*r.NoNewPrivileges && runtimeLimit(envRuntimeNnpOffEnabled, 0) != 1 {
+	if r.NoNewPrivileges != nil && !*r.NoNewPrivileges && !runtimeGate(envRuntimeNnpOffEnabled) {
 		return fmt.Errorf("runtime.no_new_privileges: false is disabled, an operator must enable the runtime.no_new_privileges_off_enabled setting")
 	}
 	return nil

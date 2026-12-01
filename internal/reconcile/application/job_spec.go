@@ -48,6 +48,7 @@ func (c *Controller) BuildJobSpec(ctx context.Context, desired *store.DesiredSer
 	}
 	// A user-chosen command must never run with a service's template grants.
 	spec.CapAdd = nil
+	spec.NoNewPrivilegesOff = false
 	spec.Ports = nil
 	spec.GPU = nil
 	spec.Labels = nil

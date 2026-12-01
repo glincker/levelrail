@@ -1509,6 +1509,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if err := c.refuseRemotePublishedPorts(desired); err != nil {
 		return err
 	}
+	if err := c.refuseRemoteNoNewPrivilegesOff(desired); err != nil {
+		return err
+	}
 	streamHosts, err := c.streamHostPorts(ctx, desired.Name)
 	if err != nil {
 		return fmt.Errorf("app streams: %w", err)

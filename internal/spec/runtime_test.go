@@ -69,7 +69,7 @@ func TestRuntimeZoneRejected(t *testing.T) {
 func TestRuntimeCapAddRefusals(t *testing.T) {
 	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
 	SetRuntimeLimitSource(func(_ string) (int, bool) { return 1, true })
-	for _, c := range []string{"SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE", "SYS_MODULE", "SYS_RAWIO", "SYS_BOOT", "ALL", "CAP_SYS_ADMIN", "DAC_READ_SEARCH"} {
+	for _, c := range []string{"SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE", "SYS_MODULE", "SYS_RAWIO", "SYS_BOOT", "ALL", "CAP_SYS_ADMIN", "DAC_READ_SEARCH", " SYS_ADMIN ", "sys_admin", "-ALL", "CAP_CAP_SYS_ADMIN", "NET_RAW\u200b", "\u212aILL", "NET_RAW,SYS_ADMIN"} {
 		err := (&RuntimeOptions{CapAdd: []string{c}}).Validate()
 		var ce *CapAddError
 		if !errors.As(err, &ce) || ce.Gated {
@@ -103,5 +103,14 @@ func TestRuntimeCapAddAndNnpGatedByDefault(t *testing.T) {
 func TestRuntimePidsLimitClamped(t *testing.T) {
 	if err := (&RuntimeOptions{PidsLimit: defaultRuntimePidsMax + 1}).Validate(); err == nil {
 		t.Fatal("pids_limit above the ceiling must be refused")
+	}
+}
+
+func TestRuntimeCapAddSettingZeroOverridesEnvSeed(t *testing.T) {
+	t.Setenv("APP_RUNTIME_CAP_ADD_ENABLED", "1")
+	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
+	SetRuntimeLimitSource(func(_ string) (int, bool) { return 0, true })
+	if err := (&RuntimeOptions{CapAdd: []string{"NET_RAW"}}).Validate(); err == nil {
+		t.Fatal("a saved 0 must refuse cap_add even with the env seed at 1")
 	}
 }

@@ -57,6 +57,17 @@ func SetRuntimeLimitSource(fn func(env string) (int, bool)) {
 	runtimeLimitSource.Store(&fn)
 }
 
+// runtimeGate reads an on/off setting; a bound source answers even with 0, so a saved
+// 0 switches the gate off whatever the env seed says.
+func runtimeGate(envKey string) bool {
+	if src := runtimeLimitSource.Load(); src != nil {
+		if n, ok := (*src)(envKey); ok {
+			return n == 1
+		}
+	}
+	return envPositive(envKey, 0) == 1
+}
+
 func runtimeLimit(envKey string, def int) int {
 	if src := runtimeLimitSource.Load(); src != nil {
 		if n, ok := (*src)(envKey); ok && n > 0 {
@@ -430,7 +441,7 @@ func (r *RuntimeOptions) ComposeKeys() map[string]any {
 		out["pids_limit"] = r.PidsLimit
 	}
 	if len(r.CapAdd) > 0 {
-		out["cap_add"] = r.CapAdd
+		out["cap_add"] = r.NormalizedCapAdd()
 	}
 	if r.NoNewPrivileges != nil {
 		out["security_opt"] = []string{"no-new-privileges:" + strconv.FormatBool(*r.NoNewPrivileges)}
