@@ -12,11 +12,13 @@ const (
 	KeyAgentUpdateChannel      = "nodes.agent_update_channel"
 	KeyAgentUpdateHeldNodes    = "nodes.agent_update_held_nodes"
 	KeyAgentUpdateForceNodes   = "nodes.agent_update_force_nodes"
+	KeyAgentUpdateWaveSize     = "nodes.agent_update_wave_size"
 	KeyNodeDrainStallSeconds   = "nodes.drain_stall_seconds"
 	KeyAgentFenceRequired      = "agent.fence_required"
 	agentBufferItemsCeiling    = 100000
 	agentBufferBytesCeiling    = 256 << 20
 	agentUpdateFailuresCeiling = 20
+	agentUpdateWaveCeiling     = 100
 )
 
 func windowCheck(v string) error {
@@ -72,6 +74,12 @@ func init() {
 		Env: "APP_NODE_AGENT_UPDATE_FORCE_NODES", Apply: ApplyLive,
 		Title:       "Agent update anyway queue",
 		Description: "Node ids with a one-time Update anyway request. Each entry is cleared when that agent picks it up; it never turns on automatic updates.",
+	})
+	Register(Definition{
+		Key: KeyAgentUpdateWaveSize, Category: CategoryObservability, Kind: KindInt, Default: "0",
+		Env: "APP_NODE_AGENT_UPDATE_WAVE_SIZE", Apply: ApplyLive, CheckValue: intRangeCheck(0, agentUpdateWaveCeiling),
+		Title:       "Agent update wave size",
+		Description: "How many nodes update first, in node id order. The rest wait until the wave runs the new version and is online, and the rollout halts if a wave node rolls back. 0 updates every node as soon as it is allowed.",
 	})
 	Register(Definition{
 		Key: KeyAgentFenceRequired, Category: CategoryObservability, Kind: KindBool, Default: "false",

@@ -183,6 +183,7 @@ type Router struct {
 	doctorLookupHost       func(ctx context.Context, host string) ([]string, error) // nil uses the system resolver
 	agentCAFingerprint     string                                                   // empty: join tokens are returned without a CA pin
 	nodeCerts              nodeCertConfig
+	rolloutHalt            nodeinsight.RolloutHalt     // staged agent update halt, see waveWait
 	agentVersions          nodeinsight.VersionTracker  // rollback target per node, see handleNodeAgentUpdate
 	packageRegistries      PackageRegistryStore        // always set, private package registry rows and registry credential usage
 	nodeProviderConns      NodeProviderConnectionStore // always set, connection metadata for node providers

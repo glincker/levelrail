@@ -652,6 +652,7 @@ nodes.agent_update_channel
 nodes.agent_update_force_nodes
 nodes.agent_update_health_failures
 nodes.agent_update_held_nodes
+nodes.agent_update_wave_size
 nodes.agent_update_window
 nodes.alert_cpu_percent
 nodes.alert_disk_percent

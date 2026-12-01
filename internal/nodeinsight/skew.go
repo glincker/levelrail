@@ -54,6 +54,8 @@ type SkewReport struct {
 	Plan                []PlanStep `json:"plan"`
 	// AutoUpdate mirrors the nodes.agent_auto_update runtime setting.
 	AutoUpdate bool `json:"auto_update"`
+	// Rollout is the staged update state; WaveSize 0 means staging is off.
+	Rollout Rollout `json:"rollout"`
 }
 
 // Classify compares an agent version with the control plane version.

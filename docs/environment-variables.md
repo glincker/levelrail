@@ -819,6 +819,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_AGENT_UPDATE_FORCE_NODES` | [`nodes.agent_update_force_nodes`](/runtime-settings#observability) | empty |
 | `APP_NODE_AGENT_UPDATE_HEALTH_FAILURES` | [`nodes.agent_update_health_failures`](/runtime-settings#observability) | `3` |
 | `APP_NODE_AGENT_UPDATE_HELD_NODES` | [`nodes.agent_update_held_nodes`](/runtime-settings#observability) | empty |
+| `APP_NODE_AGENT_UPDATE_WAVE_SIZE` | [`nodes.agent_update_wave_size`](/runtime-settings#observability) | `0` |
 | `APP_NODE_AGENT_UPDATE_WINDOW` | [`nodes.agent_update_window`](/runtime-settings#observability) | empty |
 | `APP_ALERT_NODE_CPU_PERCENT` | [`nodes.alert_cpu_percent`](/runtime-settings#observability) | `85` |
 | `APP_ALERT_NODE_DISK_SPACE_THRESHOLD_PERCENT` | [`nodes.alert_disk_percent`](/runtime-settings#observability) | `90` |
