@@ -25,6 +25,8 @@ export function DeleteProjectDialog({
   id,
   name,
   onDeleted,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   id: string
   name: string
@@ -33,8 +35,17 @@ export function DeleteProjectDialog({
    *  is gone) can navigate away; the list page doesn't need this, its
    *  row just disappears via useDeleteProject's own list invalidation. */
   onDeleted?: () => void
+  /** Controlled mode: a menu item opens the dialog and no trigger button renders. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [innerOpen, setInnerOpen] = useState(false)
+  const controlled = controlledOpen !== undefined
+  const open = controlled ? controlledOpen : innerOpen
+  const setOpen = (next: boolean) => {
+    setInnerOpen(next)
+    onOpenChange?.(next)
+  }
   const [cascade, setCascade] = useState(false)
   const deleteProject = useDeleteProject()
 
@@ -47,10 +58,12 @@ export function DeleteProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-        <TrashGlassIcon className="size-5" aria-hidden="true" />
-        Delete
-      </DialogTrigger>
+      {controlled ? null : (
+        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+          <TrashGlassIcon className="size-5" aria-hidden="true" />
+          Delete
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5 text-destructive">

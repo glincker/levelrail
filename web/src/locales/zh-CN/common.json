@@ -1162,6 +1162,13 @@
       "title": "无法加载项目",
       "description": "{{error}}",
       "retry": "重试"
+    },
+    "card": {
+      "actions": "Actions for {{name}}",
+      "pinned": "Pinned",
+      "clone": "Clone",
+      "delete": "Delete",
+      "created": "Created {{when}}"
     }
   },
   "apiError": {

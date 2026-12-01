@@ -902,6 +902,13 @@
       "title": "No se pudieron cargar los proyectos",
       "description": "{{error}}",
       "retry": "Reintentar"
+    },
+    "card": {
+      "actions": "Actions for {{name}}",
+      "pinned": "Pinned",
+      "clone": "Clone",
+      "delete": "Delete",
+      "created": "Created {{when}}"
     }
   },
   "apiError": {

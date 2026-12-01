@@ -3,15 +3,10 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from '@tanstack/react-router'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { TriangleAlertGlassIcon, FolderGlassIcon } from '@thesvg/ui-react'
 import { projectListQueryOptions, useProjects } from '../../queries/projects'
-import {
-  PROJECT_LIST_GRID,
-  ProjectRow,
-  RowSkeleton,
-} from '../../components/ProjectRow'
+import { ProjectCard, ProjectCardSkeleton } from '../../components/ProjectCard'
 import { ListKeyboardHint } from '../../components/ListKeyboardHint'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { CreateProjectDialog } from '../../components/CreateProjectDialog'
@@ -33,14 +28,7 @@ import {
   type ProjectSort,
 } from '../../lib/projectSort'
 
-// Typed loader primes the Query cache, the component only reads that
-// cache via useProjects() (suspense), mirroring routes/nodes/index.tsx
-// exactly. Virtualized unconditionally per the project's own "every
-// list over 50 items must be virtualized" rule, the same
-// follow-the-rule-even-at-small-scale reasoning NodeListPage's own
-// comment gives: a project list realistically stays small for this
-// product's 3-50-service target audience, but there's no reason to
-// special-case it out of the standing convention.
+// Loader primes the Query cache; the component reads it via useProjects().
 export const Route = createFileRoute('/projects/')({
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(projectListQueryOptions()),
@@ -48,20 +36,6 @@ export const Route = createFileRoute('/projects/')({
   pendingComponent: ProjectListPending,
   errorComponent: ProjectListError,
 })
-
-function ListHeader() {
-  const { t } = useTranslation('common')
-  return (
-    <div
-      className={`${PROJECT_LIST_GRID} sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[13px] font-medium text-muted-foreground`}
-    >
-      <span aria-hidden="true" />
-      <span>{t('projectsPage.list.name')}</span>
-      <span>{t('projectsPage.list.created')}</span>
-      <span aria-hidden="true" />
-    </div>
-  )
-}
 
 function ProjectListPage() {
   const { data: unsorted } = useProjects()
@@ -78,19 +52,11 @@ function ProjectListPage() {
     setPins(next)
     storeProjectPins(next)
   }
-  const parentRef = useRef<HTMLDivElement>(null)
   const {
     setContainer: setListContainer,
     hintOpen,
     closeHint,
-  } = useListKeyboard<HTMLDivElement>()
-
-  const virtualizer = useVirtualizer({
-    count: projects.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 60,
-    overscan: 8,
-  })
+  } = useListKeyboard<HTMLUListElement>()
 
   const { t } = useTranslation('common')
   const isEmpty = projects.length === 0
@@ -153,49 +119,23 @@ function ProjectListPage() {
               ))}
             </NativeSelect>
           </div>
-          <div
+          <ul
             ref={(el) => {
-              parentRef.current = el
               setListContainer(el)
             }}
-            className="h-[70vh] overflow-auto rounded-lg border border-border bg-card"
+            aria-label={t('banners.projects.title')}
+            className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
           >
-            <ListHeader />
-            <div
-              style={{
-                height: virtualizer.getTotalSize(),
-                position: 'relative',
-              }}
-            >
-              {virtualizer.getVirtualItems().map((virtualRow) => {
-                const project = projects[virtualRow.index]
-                if (!project) {
-                  return null
-                }
-                return (
-                  <div
-                    key={virtualRow.key}
-                    data-index={virtualRow.index}
-                    data-list-row
-                    ref={virtualizer.measureElement}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      transform: `translateY(${virtualRow.start}px)`,
-                    }}
-                  >
-                    <ProjectRow
-                      project={project}
-                      pinned={pins.includes(project.id)}
-                      onTogglePin={togglePin}
-                    />
-                  </div>
-                )
-              })}
-            </div>
-          </div>
+            {projects.map((project) => (
+              <li key={project.id} data-list-row className="min-w-0">
+                <ProjectCard
+                  project={project}
+                  pinned={pins.includes(project.id)}
+                  onTogglePin={togglePin}
+                />
+              </li>
+            ))}
+          </ul>
         </>
       )}
     </PageTemplate>
@@ -235,10 +175,9 @@ function ProjectListPending() {
   const { t } = useTranslation('common')
   return (
     <PageTemplate title={t('banners.projects.title')}>
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
-        <ListHeader />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
-          <RowSkeleton key={i} />
+          <ProjectCardSkeleton key={i} />
         ))}
       </div>
     </PageTemplate>

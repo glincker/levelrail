@@ -1176,6 +1176,13 @@
       "title": "Projects could not load",
       "description": "{{error}}",
       "retry": "Retry"
+    },
+    "card": {
+      "actions": "Actions for {{name}}",
+      "pinned": "Pinned",
+      "clone": "Clone",
+      "delete": "Delete",
+      "created": "Created {{when}}"
     }
   },
   "apiError": {
