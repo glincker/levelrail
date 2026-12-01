@@ -125,6 +125,14 @@ func (rt *Router) clampToOwnerAbilities(ctx context.Context, ownerID string, abi
 	if err != nil {
 		return nil
 	}
+	if had {
+		// A token must not outrun a due grant that no request or sweep has ended yet.
+		done, rerr := rt.roles.RevertExpiredRoleGrants(ctx, ownerID, time.Now())
+		if rerr != nil {
+			return nil
+		}
+		rt.auditRoleGrantExpiries(ctx, done)
+	}
 	if !had {
 		return abilities
 	}
@@ -142,6 +150,30 @@ func (rt *Router) clampToOwnerAbilities(ctx context.Context, ownerID string, abi
 		}
 	}
 	return kept
+}
+
+// activeGrantEnd returns when the owner's running temporary grant ends, if one runs.
+func (rt *Router) activeGrantEnd(ctx context.Context, ownerID string) (time.Time, bool, error) {
+	if rt.roles == nil || ownerID == "" {
+		return time.Time{}, false, nil
+	}
+	g, ok, err := rt.roles.ActiveRoleGrant(ctx, ownerID)
+	if err != nil || !ok {
+		return time.Time{}, false, err
+	}
+	return g.ExpiresAt, true, nil
+}
+
+// capExpiryAtGrant shortens expires to the owner's grant end so a token never outlives it.
+func (rt *Router) capExpiryAtGrant(ctx context.Context, ownerID string, expires *time.Time) (*time.Time, error) {
+	end, ok, err := rt.activeGrantEnd(ctx, ownerID)
+	if err != nil || !ok {
+		return expires, err
+	}
+	if expires == nil || expires.After(end) {
+		return &end, nil
+	}
+	return expires, nil
 }
 
 // auditRoleGrantRevoked records a temporary grant ended early by a permanent assignment.

@@ -209,6 +209,11 @@ func (rt *Router) mintOwnedToken(ctx context.Context, userID, label string, abil
 	if err := validateTokenAbilities(abilities); err != nil {
 		return "", cliConsoleTokenIDs{}, err
 	}
+	capped, err := rt.capExpiryAtGrant(ctx, userID, &expires)
+	if err != nil {
+		return "", cliConsoleTokenIDs{}, err
+	}
+	expires = *capped
 	legacyID, err := randomTokenID()
 	if err != nil {
 		return "", cliConsoleTokenIDs{}, err
