@@ -12,6 +12,7 @@ import {
   useSecuritySummary,
   useSloSummary,
 } from '@/queries/fleetSummaries'
+import { securityTone } from '@/lib/securityScore'
 import { BigStat, Muted, WidgetSkeleton } from './parts'
 
 const SEVERITIES = [
@@ -160,12 +161,6 @@ export function BackupsSummaryWidget() {
   )
 }
 
-function gradeTone(score: number): Tone {
-  if (score >= 80) return 'success'
-  if (score >= 50) return 'warning'
-  return 'danger'
-}
-
 /** Posture score and grade, findings by severity, exposure and policy state. */
 export function SecuritySummaryWidget() {
   const { t } = useTranslation('dashboards')
@@ -173,7 +168,7 @@ export function SecuritySummaryWidget() {
   if (q.isLoading) return <WidgetSkeleton />
   if (q.error || !q.data) return <Muted>{t('fleet.loadFailed')}</Muted>
   const s = q.data
-  const tone = gradeTone(s.score)
+  const tone = securityTone(s.score)
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-4">
