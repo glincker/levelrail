@@ -430,6 +430,13 @@
       "title": "Darstellung",
       "description": "Theme, Schrift, Seitenbreite und Dichte finden Sie jetzt an einem Ort.",
       "open": "Darstellung öffnen"
+    },
+    "product": {
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available",
+      "docs": "Docs",
+      "support": "Support",
+      "email": "Email"
     }
   },
   "tokensPage": {

@@ -618,6 +618,13 @@
       "title": "Apariencia",
       "description": "Tema, fuente, ancho de página y densidad ahora están en un solo lugar.",
       "open": "Abrir apariencia"
+    },
+    "product": {
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available",
+      "docs": "Docs",
+      "support": "Support",
+      "email": "Email"
     }
   },
   "securityPage": {

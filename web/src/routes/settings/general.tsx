@@ -1,10 +1,15 @@
+import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { createFileRoute } from '@tanstack/react-router'
+import { BrandMarkGlyph } from '../../components/BrandMarkGlyph'
+import { Badge } from '@/components/ui/badge'
+import { updatesQueryOptions } from '../../queries/updates'
 import {
   BookOpenGlassIcon,
   CircleCheckGlassIcon,
   CircleXGlassIcon,
   MailGlassIcon,
-  SettingsGlassIcon,
 } from '@thesvg/ui-react'
 import { CircleQuestionMarkGlassIcon } from '@thesvg/ui-react'
 import {
@@ -112,86 +117,82 @@ function ConfiguredRow({
   )
 }
 
-function GeneralSettingsPage() {
+function PlatformCard() {
+  const { t } = useTranslation('settings')
   const brand = useBrand()
+  const updates = useQuery(updatesQueryOptions())
+  const name = brand.ShortName || brand.Name
+  const link = (href: string, icon: ReactNode, label: string) => (
+    <Button
+      variant="outline"
+      size="sm"
+      render={<a href={href} target="_blank" rel="noreferrer" />}
+      nativeButton={false}
+    >
+      {icon}
+      <span>{label}</span>
+    </Button>
+  )
+  return (
+    <Card size="sm">
+      <CardContent className="flex flex-wrap items-center gap-3">
+        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
+          <BrandMarkGlyph />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-foreground">{name}</span>
+          {updates.data ? (
+            <span className="font-mono text-xs text-muted-foreground">
+              {updates.data.current_version}
+            </span>
+          ) : null}
+          {updates.data ? (
+            <Badge
+              variant={updates.data.update_available ? 'warning' : 'success'}
+            >
+              {updates.data.update_available
+                ? t('generalPage.product.updateAvailable')
+                : t('generalPage.product.upToDate')}
+            </Badge>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {brand.DocsURL
+            ? link(
+                brand.DocsURL,
+                <BookOpenGlassIcon size="1.4em" />,
+                t('generalPage.product.docs'),
+              )
+            : null}
+          {brand.SupportURL
+            ? link(
+                brand.SupportURL,
+                <CircleQuestionMarkGlassIcon size="1.4em" />,
+                t('generalPage.product.support'),
+              )
+            : null}
+          {brand.SupportEmail
+            ? link(
+                `mailto:${brand.SupportEmail}`,
+                <MailGlassIcon size="1.4em" />,
+                t('generalPage.product.email'),
+              )
+            : null}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function GeneralSettingsPage() {
   const { data: status } = useSystemStatus()
-  const displayName = brand.ShortName || brand.Name
 
   return (
     <GeneralPageShell>
       <div className="space-y-(--glinr-page-gap)">
         <SettingsHealthCard />
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                <SettingsGlassIcon className="size-5" />
-              </div>
-              <div>
-                <CardTitle>{displayName}</CardTitle>
-                <CardDescription>Platform information</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              You&apos;re running {displayName}, a self-hosted deployment
-              platform: push to a git repo and get a running app back, with TLS,
-              logs, metrics, and rollback handled for you. This instance and
-              everything it manages runs on your own infrastructure.
-            </p>
-            {(brand.SupportURL || brand.SupportEmail || brand.DocsURL) && (
-              <div className="flex flex-wrap gap-2">
-                {brand.SupportURL ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    render={
-                      <a
-                        href={brand.SupportURL}
-                        target="_blank"
-                        rel="noreferrer"
-                      />
-                    }
-                    nativeButton={false}
-                  >
-                    <CircleQuestionMarkGlassIcon size="1.4em" />
-                    <span>Support</span>
-                  </Button>
-                ) : null}
-                {brand.SupportEmail ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    render={<a href={`mailto:${brand.SupportEmail}`} />}
-                    nativeButton={false}
-                  >
-                    <MailGlassIcon size="1.4em" />
-                    <span>{brand.SupportEmail}</span>
-                  </Button>
-                ) : null}
-                {brand.DocsURL ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    render={
-                      <a
-                        href={brand.DocsURL}
-                        target="_blank"
-                        rel="noreferrer"
-                      />
-                    }
-                    nativeButton={false}
-                  >
-                    <BookOpenGlassIcon size="1.4em" />
-                    <span>Documentation</span>
-                  </Button>
-                ) : null}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <PlatformCard />
 
         <Card>
           <CardHeader>

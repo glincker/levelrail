@@ -430,6 +430,13 @@
       "title": "外観",
       "description": "テーマ、フォント、ページ幅、密度は 1 か所にまとまりました。",
       "open": "外観を開く"
+    },
+    "product": {
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available",
+      "docs": "Docs",
+      "support": "Support",
+      "email": "Email"
     }
   },
   "tokensPage": {

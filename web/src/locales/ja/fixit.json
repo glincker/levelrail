@@ -46,7 +46,12 @@
     "title": "設定の健全性",
     "loading": "このインスタンスを確認中...",
     "summary": "{{total}}件のチェックのうち{{failing}}件で対応が必要です",
-    "allGood": "対応が必要なものはありません。"
+    "allGood": "対応が必要なものはありません。",
+    "score": "{{passing}} of {{total}} passing",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks"
   },
   "blockers_other": "ブロック要因{{count}}件、{{dependent}}件が依存しています",
   "showDependent": "依存するチェックを表示",
@@ -109,5 +114,8 @@
     "openFullLogs": "すべてのログを開く",
     "crashSummary": "直近{{minutes}}分間に{{count}}回再起動しました。",
     "sectionWarnings": "警告({{count}})"
-  }
+  },
+  "fixShort": "Fix",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details"
 }
