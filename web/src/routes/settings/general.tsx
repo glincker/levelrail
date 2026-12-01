@@ -45,6 +45,7 @@ import { CertificatesCard } from '@/components/settings/CertificatesCard'
 import { MasterKeyCard } from '@/components/settings/MasterKeyCard'
 import { SettingsHealthCard } from '@/components/settings/SettingsHealthCard'
 import { EncryptionKeysCard } from '@/components/settings/EncryptionKeysCard'
+import { ModeSettingsCard } from '@/components/mode/ModeSettingsCard'
 import { AppearanceLinkCard } from '@/components/settings/AppearanceLinkCard'
 import { PanelHost } from '../../components/plugins/PanelHost'
 
@@ -230,6 +231,8 @@ function GeneralSettingsPage() {
             </SettingRows>
           </CardContent>
         </Card>
+
+        <ModeSettingsCard />
 
         <AppearanceLinkCard />
 

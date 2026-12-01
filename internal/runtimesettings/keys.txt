@@ -941,6 +941,7 @@ tokens.expiry_warning_days
 tokens.site_deploy_max_days
 tokens.system_rotation_lead_minutes
 tokens.unused_alert_days
+ui.mode
 ui.outbound_utm
 updates.announcements
 updates.announcements_clock_skew

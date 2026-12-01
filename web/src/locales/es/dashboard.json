@@ -371,5 +371,50 @@
     "rollingBack": "Revirtiendo \"{{name}}\".",
     "rollbackWaiting": "La reversión de \"{{name}}\" espera aprobación.",
     "cancel": "Cancelar"
+  },
+  "mode": {
+    "title": "Where is Levelrail running?",
+    "skip": "Skip",
+    "none": "Not chosen yet",
+    "current": "Current: {{mode}}",
+    "applied": "Mode applied",
+    "failed": "Could not apply the mode",
+    "applyAll": "Apply for everyone",
+    "applyMe": "Apply for me",
+    "back": "Back",
+    "diff": {
+      "pack": "Opens the {{pack}} dashboard",
+      "hide": "Hides by default: {{groups}}",
+      "navKept": "Sidebar stays as it is",
+      "checklist": "Checklist: {{steps}}",
+      "settings": "Sets defaults: {{keys}}",
+      "safe": "Nothing is deleted and your own choices stay."
+    },
+    "modes": {
+      "laptop": {
+        "name": "Laptop",
+        "hint": "Trying it locally"
+      },
+      "homelab": {
+        "name": "Homelab",
+        "hint": "Home server on your LAN"
+      },
+      "vps-single": {
+        "name": "One server",
+        "hint": "One site on a VPS"
+      },
+      "vps-multi": {
+        "name": "Many sites",
+        "hint": "Agency or side projects"
+      },
+      "team-k8s": {
+        "name": "Team or Kubernetes",
+        "hint": "Several people, clusters"
+      },
+      "iac": {
+        "name": "Infrastructure as code",
+        "hint": "Everything from files"
+      }
+    }
   }
 }
