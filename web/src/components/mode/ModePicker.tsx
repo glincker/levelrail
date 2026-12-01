@@ -56,6 +56,7 @@ export function ModePicker({
   onDone: () => void
 }) {
   const { t } = useTranslation('dashboard')
+  const { t: tSteps } = useTranslation('getStarted')
   const isRoot = useIsRoot()
   const navigate = useNavigate()
   const settings = useRuntimeSettings()
@@ -129,7 +130,7 @@ export function ModePicker({
           <li>
             {t('mode.diff.checklist', {
               steps: diff.checklist
-                .map((s) => t(`getStarted:steps.${s}.title`))
+                .map((s) => tSteps(`steps.${s}.title`))
                 .join(', '),
             })}
           </li>
