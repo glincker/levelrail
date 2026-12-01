@@ -76,6 +76,13 @@
     "avatar": {
       "input": "Organisation avatar file",
       "removeBody": "The organisation goes back to its initials."
+    },
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
   "nodeProviders": {
@@ -248,5 +255,34 @@
     "askOwner": "Ask an owner",
     "viewMembers": "View members",
     "saved": "Organization profile saved."
+  },
+  "imageUpload": {
+    "unsupportedType": "Only PNG or JPEG images work.",
+    "tooLarge": "That image is too large.",
+    "dimensions": "That image has too many pixels.",
+    "invalid": "That file is not a readable image.",
+    "generic": "Upload failed. Try again."
+  },
+  "accountPage": {
+    "photo": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "input": "Profile photo file",
+      "uploading": "Uploading photo",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "tip": "Photo rules",
+      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
+      "change": "Change profile photo",
+      "gravatarOn": "Use Gravatar",
+      "gravatarOff": "Stop using Gravatar"
+    },
+    "profile": {
+      "emailVerifiedTip": "This email address is confirmed.",
+      "emailUnverifiedTip": "This email address is not confirmed yet.",
+      "authPassword": "Password",
+      "authPasskey": "Passkey",
+      "authSso": "Single sign-on",
+      "authLabel": "Sign-in methods"
+    }
   }
 }

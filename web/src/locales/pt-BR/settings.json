@@ -1972,7 +1972,13 @@
       "saved": "Nome de exibição atualizado",
       "saving": "Salvando...",
       "counter": "{{used}} de {{max}} caracteres",
-      "saveError": "Não foi possível salvar seu nome de exibição. Verifique sua conexão e tente novamente."
+      "saveError": "Não foi possível salvar seu nome de exibição. Verifique sua conexão e tente novamente.",
+      "emailVerifiedTip": "This email address is confirmed.",
+      "emailUnverifiedTip": "This email address is not confirmed yet.",
+      "authPassword": "Password",
+      "authPasskey": "Passkey",
+      "authSso": "Single sign-on",
+      "authLabel": "Sign-in methods"
     },
     "loading": "Carregando...",
     "loadError": "Não foi possível carregar esta seção.",
@@ -2141,6 +2147,18 @@
       "useRecoveryCode": "Usar um código de recuperação",
       "disableAction": "Desativar",
       "disabling": "Desativando..."
+    },
+    "photo": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "input": "Profile photo file",
+      "uploading": "Uploading photo",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "tip": "Photo rules",
+      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
+      "change": "Change profile photo",
+      "gravatarOn": "Use Gravatar",
+      "gravatarOff": "Stop using Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2435,6 +2453,13 @@
       "uploading": "Enviando avatar",
       "removeTitle": "Remover o avatar?",
       "removeBody": "A organização volta a exibir as iniciais."
+    },
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
   "agentsPage": {
@@ -4442,5 +4467,12 @@
     "askOwner": "Ask an owner",
     "viewMembers": "View members",
     "saved": "Organization profile saved."
+  },
+  "imageUpload": {
+    "unsupportedType": "Only PNG or JPEG images work.",
+    "tooLarge": "That image is too large.",
+    "dimensions": "That image has too many pixels.",
+    "invalid": "That file is not a readable image.",
+    "generic": "Upload failed. Try again."
   }
 }

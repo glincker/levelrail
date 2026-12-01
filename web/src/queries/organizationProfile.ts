@@ -20,6 +20,9 @@ export const ORG_DESCRIPTION_MAX = Number(
 export const ORG_AVATAR_MAX_BYTES = Number(
   import.meta.env.VITE_ORG_AVATAR_MAX_BYTES ?? 262144,
 )
+export const ORG_BANNER_MAX_BYTES = Number(
+  import.meta.env.VITE_ORG_BANNER_MAX_BYTES ?? 1048576,
+)
 export const ORG_AVATAR_TYPES = ['image/png', 'image/jpeg'] as const
 export const ORG_ACTIVITY_PAGE = Number(
   import.meta.env.VITE_ORG_ACTIVITY_PAGE ?? 20,
@@ -125,14 +128,14 @@ export async function patchOrganization(
 }
 
 // XHR rather than fetch only because fetch has no upload progress events.
-export function putOrganizationAvatar(
-  id: string,
+export function putImage(
+  path: string,
   file: Blob,
   onProgress?: (fraction: number) => void,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('PUT', `${orgPath(id)}/avatar`)
+    xhr.open('PUT', path)
     xhr.setRequestHeader('Content-Type', file.type)
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total)
@@ -144,19 +147,46 @@ export function putOrganizationAvatar(
       }
       const text = xhr.responseText.trim()
       let message = text
+      let code = ''
       try {
-        const parsed = JSON.parse(text) as { error?: string }
+        const parsed = JSON.parse(text) as { error?: string; code?: string }
         message = parsed.error ?? text
+        code = parsed.code ?? ''
       } catch {
         // plain-text body, keep as is
       }
       reject(
-        new ApiError(xhr.status, message || `upload failed: ${xhr.status}`),
+        new ApiError(
+          xhr.status,
+          message || `upload failed: ${xhr.status}`,
+          code ? { code } : undefined,
+        ),
       )
     }
     xhr.onerror = () => reject(new ApiError(0, 'upload failed: network error'))
     xhr.send(file)
   })
+}
+
+export function putOrganizationAvatar(
+  id: string,
+  file: Blob,
+  onProgress?: (fraction: number) => void,
+): Promise<void> {
+  return putImage(`${orgPath(id)}/avatar`, file, onProgress)
+}
+
+export function putOrganizationBannerImage(
+  id: string,
+  file: Blob,
+  onProgress?: (fraction: number) => void,
+): Promise<void> {
+  return putImage(`${orgPath(id)}/banner-image`, file, onProgress)
+}
+
+export async function deleteOrganizationBannerImage(id: string): Promise<void> {
+  const res = await fetch(`${orgPath(id)}/banner-image`, { method: 'DELETE' })
+  await failIfNotOk(res, 'remove organization banner image')
 }
 
 export async function deleteOrganizationAvatar(id: string): Promise<void> {
@@ -228,6 +258,30 @@ export function useRemoveOrgAvatar(id: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: () => deleteOrganizationAvatar(id),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUploadOrgBannerImage(id: string) {
+  const invalidate = useInvalidateOrg(id)
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: ({
+      file,
+      onProgress,
+    }: {
+      file: Blob
+      onProgress?: (fraction: number) => void
+    }) => putOrganizationBannerImage(id, file, onProgress),
+    onSuccess: invalidate,
+  })
+}
+
+export function useRemoveOrgBannerImage(id: string) {
+  const invalidate = useInvalidateOrg(id)
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: () => deleteOrganizationBannerImage(id),
     onSuccess: invalidate,
   })
 }

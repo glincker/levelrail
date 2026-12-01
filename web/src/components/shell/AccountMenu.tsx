@@ -25,10 +25,11 @@ import {
 import { cn } from '@/lib/utils'
 import { useAuthUsername } from '../../hooks/useAuthUsername'
 import { useBrand } from '../../hooks/useBrand'
-import { preferencesQueryOptions } from '../../queries/accountSelf'
 import { sessionQueryOptions } from '../../queries/security'
 import { useLogout } from '../../queries/auth'
-import { UserAvatar } from '../account/UserAvatar'
+import { UserAvatar } from '../UserAvatar'
+import { SELF_AVATAR_URL } from '../../lib/avatarMisses'
+import { useSelfAvatarVersion } from '../../queries/accountAvatar'
 import { teamListQueryOptions } from '../../queries/teams'
 import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import { useTheme, type Theme } from '../ThemeProvider'
@@ -107,17 +108,16 @@ export function AccountMenu() {
   const username = useAuthUsername()
   const logout = useLogout()
   const session = useQuery(sessionQueryOptions()).data
-  const prefs = useQuery(preferencesQueryOptions()).data
+  const avatarVersion = useSelfAvatarVersion()
   const teams = useQuery(teamListQueryOptions()).data
   const role = teams?.length === 1 ? teams[0]?.role : undefined
   const name = session?.display_name || username || '?'
   const email = session?.username.includes('@') ? session.username : undefined
   const avatar = (
     <UserAvatar
+      src={SELF_AVATAR_URL}
+      version={avatarVersion}
       name={name}
-      seed={username ?? name}
-      email={email}
-      gravatar={prefs?.gravatar}
       size="sm"
     />
   )

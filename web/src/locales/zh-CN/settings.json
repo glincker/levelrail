@@ -1910,7 +1910,13 @@
       "saved": "显示名称已更新",
       "saving": "保存中...",
       "counter": "{{used}} / {{max}} 个字符",
-      "saveError": "无法保存你的显示名称。请检查网络连接后重试。"
+      "saveError": "无法保存你的显示名称。请检查网络连接后重试。",
+      "emailVerifiedTip": "This email address is confirmed.",
+      "emailUnverifiedTip": "This email address is not confirmed yet.",
+      "authPassword": "Password",
+      "authPasskey": "Passkey",
+      "authSso": "Single sign-on",
+      "authLabel": "Sign-in methods"
     },
     "loading": "加载中...",
     "loadError": "无法加载此部分。",
@@ -2073,6 +2079,18 @@
       "useRecoveryCode": "使用恢复码",
       "disableAction": "停用",
       "disabling": "停用中..."
+    },
+    "photo": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "input": "Profile photo file",
+      "uploading": "Uploading photo",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "tip": "Photo rules",
+      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
+      "change": "Change profile photo",
+      "gravatarOn": "Use Gravatar",
+      "gravatarOff": "Stop using Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2363,6 +2381,13 @@
       "uploading": "正在上传头像",
       "removeTitle": "移除头像？",
       "removeBody": "该组织将恢复显示其首字母。"
+    },
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
   "agentsPage": {
@@ -4347,5 +4372,12 @@
     "askOwner": "Ask an owner",
     "viewMembers": "View members",
     "saved": "Organization profile saved."
+  },
+  "imageUpload": {
+    "unsupportedType": "Only PNG or JPEG images work.",
+    "tooLarge": "That image is too large.",
+    "dimensions": "That image has too many pixels.",
+    "invalid": "That file is not a readable image.",
+    "generic": "Upload failed. Try again."
   }
 }

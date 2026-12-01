@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { toast } from '@/components/ui/toast'
 import { formatRelativeTime } from '@/lib/relativeTime'
+import { UserAvatar } from '../UserAvatar'
 import { teamMembersQueryOptions } from '../../queries/teams'
 import { useSetProjectOrganization } from '../../queries/organizations'
 import type { ProjectResource } from '../../types/projectDetail'
@@ -31,7 +32,6 @@ import type { OrganizationResource } from '../../types/organization'
 import { OrganizationEnvEditor } from '../OrganizationEnvEditor'
 import { SharedEnvSecretsCard } from '../SharedEnvSecretsCard'
 import { DeleteOrganizationDialog } from '../DeleteOrganizationDialog'
-import { orgInitials } from './orgSlug'
 import type { OrgAccess } from '@/lib/orgAccess'
 
 const MEMBER_STACK_MAX = 8
@@ -256,12 +256,13 @@ export function OrgMembersCard({
           <span className="font-medium">{t('organizationHome.members')}</span>
           <ul className="flex -space-x-1.5">
             {shown.map((m) => (
-              <li
-                key={m.user_id}
-                title={m.display_name || m.email}
-                className="inline-flex size-7 items-center justify-center rounded-full bg-muted text-xs font-semibold ring-2 ring-card"
-              >
-                {orgInitials(m.display_name || m.email)}
+              <li key={m.user_id} title={m.display_name || m.email}>
+                <UserAvatar
+                  userId={m.user_id}
+                  name={m.display_name || m.email}
+                  size="xs"
+                  className="ring-2 ring-card"
+                />
               </li>
             ))}
           </ul>

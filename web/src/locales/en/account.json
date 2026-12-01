@@ -27,7 +27,7 @@
     "landingAlerts": "Alerts",
     "landingAccount": "Account settings",
     "gravatar": "Use my Gravatar",
-    "gravatarHint": "When on, your browser asks Gravatar for a picture using a hash of your email address, which tells Gravatar you use this dashboard.",
+    "gravatarHint": "When on, the server fetches your Gravatar for members who see you, sending only a hash of your email. An admin must allow it, and an uploaded photo always wins.",
     "saving": "Saving",
     "saved": "Saved",
     "saveFailed": "Preferences could not be saved.",
