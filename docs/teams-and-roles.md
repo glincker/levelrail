@@ -140,3 +140,7 @@ Avatars are PNG or JPEG, checked from the header, decoded and stored as PNG. The
 - [Projects, organizations, and environments](/projects-and-organizations) covers how apps are grouped.
 - [Audit log](/audit-log) records role and membership changes.
 - [OAuth and OIDC single sign-on](/sso-oidc) covers external login.
+
+## Time-boxed role grants
+
+`PUT /api/v1/users/{id}/role` accepts `expires_in` (a duration such as `8h`) and a `step_up` password proof. The user holds the role until the time is up, then returns to the role they had before. The longest grant is the runtime setting `security.role_grant_max_duration` (default 720h). Expiry is checked on every authenticated request, so a signed-in session loses the access at once, not at the next sweep. Granting, expiring and ending a grant early each write an audit row (`role.grant_timed`, `role.grant_expired`, `role.grant_revoked`). A later permanent assignment cancels the grant. A user with no current role cannot receive one (`role_grant_no_prior_role`).

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 )
 
 // Role visibility: a role either sees every resource its abilities allow, or
@@ -202,6 +203,11 @@ func (db *DB) SetUserRole(ctx context.Context, userID, roleID string) error {
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrUserNotFound
+	}
+	// A permanent assignment replaces any temporary grant, which must not revert it later.
+	if _, err := db.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'replaced' WHERE user_id = ? AND ended_at IS NULL`,
+		time.Now().UTC().Format(roleGrantTime), userID); err != nil {
+		return fmt.Errorf("store: end role grants %q: %w", userID, err)
 	}
 	return nil
 }

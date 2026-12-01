@@ -150,6 +150,9 @@ func (rt *Router) handleDeleteRole(w http.ResponseWriter, r *http.Request) {
 
 type setUserRoleRequest struct {
 	RoleID string `json:"role_id"`
+	// ExpiresIn makes the role temporary, as a Go duration such as "8h"; empty means permanent.
+	ExpiresIn string       `json:"expires_in,omitempty"`
+	StepUp    *stepUpProof `json:"step_up,omitempty"`
 }
 
 // handleSetUserRole handles PUT /api/v1/users/{id}/role: assigns a stored role and copies its abilities onto the user.
@@ -191,13 +194,21 @@ func (rt *Router) handleSetUserRole(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if err := rt.roles.SetUserRole(r.Context(), id, role.ID); err != nil {
+	active, hadGrant, _ := rt.roles.ActiveRoleGrant(r.Context(), id)
+	if req.ExpiresIn != "" {
+		if !rt.grantTimedRole(w, r, id, role, req) {
+			return
+		}
+	} else if err := rt.roles.SetUserRole(r.Context(), id, role.ID); err != nil {
 		if errors.Is(err, store.ErrUserNotFound) {
 			writeError(w, http.StatusNotFound, "user not found")
 			return
 		}
 		rt.writeRoleStoreError(w, "set user role", err)
 		return
+	}
+	if hadGrant && req.ExpiresIn == "" {
+		rt.auditRoleGrantRevoked(r, active)
 	}
 	user, err := rt.auth.GetUserByID(r.Context(), id)
 	if err != nil {

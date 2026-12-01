@@ -169,10 +169,14 @@ func writePolicyRefusal(w http.ResponseWriter, status int, v accesspolicy.Verdic
 func (rt *Router) accessPolicyMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if rt.accessPolicy == nil {
+			if rt.roles != nil {
+				rt.expireRoleGrants(r, rt.subjectOf(r).userID)
+			}
 			next.ServeHTTP(w, r)
 			return
 		}
 		sub := rt.subjectOf(r)
+		rt.expireRoleGrants(r, sub.userID)
 		if sub.userID == "" {
 			next.ServeHTTP(w, r)
 			return

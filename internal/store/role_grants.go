@@ -1,0 +1,150 @@
+package store
+
+import (
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"time"
+)
+
+// ErrNoPriorRole is returned when a time-boxed grant has no role to return to.
+var ErrNoPriorRole = errors.New("store: the user has no current role to return to")
+
+const roleGrantTime = "2006-01-02T15:04:05.000000000Z"
+
+// RoleGrant is a role held until ExpiresAt, after which the user returns to PriorRoleID.
+type RoleGrant struct {
+	ID          string
+	UserID      string
+	RoleID      string
+	PriorRoleID string
+	GrantedBy   string
+	ExpiresAt   time.Time
+	CreatedAt   time.Time
+}
+
+// GrantTimedRole assigns roleID until expires. A user already on a grant keeps the
+// original prior role, so chained grants cannot make a temporary role permanent.
+func (db *DB) GrantTimedRole(ctx context.Context, userID, roleID, grantedBy string, expires, now time.Time) (RoleGrant, error) {
+	role, err := db.GetRole(ctx, roleID)
+	if err != nil {
+		return RoleGrant{}, err
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	var cur sql.NullString
+	if err := tx.QueryRowContext(ctx, `SELECT role_id FROM users WHERE id = ?`, userID).Scan(&cur); errors.Is(err, sql.ErrNoRows) {
+		return RoleGrant{}, ErrUserNotFound
+	} else if err != nil {
+		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
+	}
+	prior := cur.String
+	var activePrior sql.NullString
+	err = tx.QueryRowContext(ctx, `SELECT prior_role_id FROM role_grants WHERE user_id = ? AND ended_at IS NULL`, userID).Scan(&activePrior)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
+	}
+	if activePrior.Valid {
+		prior = activePrior.String
+	}
+	if prior == "" {
+		return RoleGrant{}, ErrNoPriorRole
+	}
+	stamp := now.UTC().Format(roleGrantTime)
+	if _, err := tx.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'superseded' WHERE user_id = ? AND ended_at IS NULL`, stamp, userID); err != nil {
+		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
+	}
+	abilities, err := marshalAbilities(role.Abilities)
+	if err != nil {
+		return RoleGrant{}, err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE users SET role_id = ?, abilities = ? WHERE id = ?`, roleID, abilities, userID); err != nil {
+		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
+	}
+	raw := make([]byte, 8)
+	if _, err := rand.Read(raw); err != nil {
+		return RoleGrant{}, fmt.Errorf("store: grant role id: %w", err)
+	}
+	g := RoleGrant{ID: "rg_" + hex.EncodeToString(raw), UserID: userID, RoleID: roleID, PriorRoleID: prior, GrantedBy: grantedBy, ExpiresAt: expires.UTC(), CreatedAt: now.UTC()}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO role_grants (id, user_id, role_id, prior_role_id, granted_by, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		g.ID, userID, roleID, prior, grantedBy, g.ExpiresAt.Format(roleGrantTime), stamp); err != nil {
+		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
+	}
+	return g, tx.Commit()
+}
+
+// RevertExpiredRoleGrants returns users whose grant is due to their prior role. An empty
+// userID covers every user. It is called at authorization time, not only from a sweep.
+func (db *DB) RevertExpiredRoleGrants(ctx context.Context, userID string, now time.Time) ([]RoleGrant, error) {
+	stamp := now.UTC().Format(roleGrantTime)
+	rows, err := db.QueryContext(ctx,
+		`SELECT id, user_id, role_id, prior_role_id, granted_by, expires_at, created_at FROM role_grants
+		 WHERE ended_at IS NULL AND expires_at <= ? AND (? = '' OR user_id = ?)`, stamp, userID, userID)
+	if err != nil {
+		return nil, fmt.Errorf("store: list due role grants: %w", err)
+	}
+	var due []RoleGrant
+	for rows.Next() {
+		var g RoleGrant
+		var exp, created string
+		if err := rows.Scan(&g.ID, &g.UserID, &g.RoleID, &g.PriorRoleID, &g.GrantedBy, &exp, &created); err != nil {
+			_ = rows.Close()
+			return nil, fmt.Errorf("store: scan role grant: %w", err)
+		}
+		g.ExpiresAt, _ = time.Parse(roleGrantTime, exp)
+		g.CreatedAt, _ = time.Parse(roleGrantTime, created)
+		due = append(due, g)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	var done []RoleGrant
+	for _, g := range due {
+		res, err := db.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'expired' WHERE id = ? AND ended_at IS NULL`, stamp, g.ID)
+		if err != nil {
+			return done, fmt.Errorf("store: end role grant: %w", err)
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			continue
+		}
+		if _, err := db.ExecContext(ctx,
+			`UPDATE users SET role_id = ?, abilities = COALESCE((SELECT abilities FROM roles WHERE id = ?), '[]') WHERE id = ?`,
+			g.PriorRoleID, g.PriorRoleID, g.UserID); err != nil {
+			return done, fmt.Errorf("store: revert role grant: %w", err)
+		}
+		done = append(done, g)
+	}
+	return done, nil
+}
+
+func marshalAbilities(a []string) (string, error) {
+	b, err := json.Marshal(nonNilSlice(a))
+	if err != nil {
+		return "", fmt.Errorf("store: marshal abilities: %w", err)
+	}
+	return string(b), nil
+}
+
+// ActiveRoleGrant returns the user's running temporary grant, if any.
+func (db *DB) ActiveRoleGrant(ctx context.Context, userID string) (RoleGrant, bool, error) {
+	var g RoleGrant
+	var exp string
+	err := db.QueryRowContext(ctx, `SELECT id, user_id, role_id, prior_role_id, granted_by, expires_at FROM role_grants WHERE user_id = ? AND ended_at IS NULL`, userID).
+		Scan(&g.ID, &g.UserID, &g.RoleID, &g.PriorRoleID, &g.GrantedBy, &exp)
+	if errors.Is(err, sql.ErrNoRows) {
+		return RoleGrant{}, false, nil
+	}
+	if err != nil {
+		return RoleGrant{}, false, fmt.Errorf("store: active role grant: %w", err)
+	}
+	g.ExpiresAt, _ = time.Parse(roleGrantTime, exp)
+	return g, true, nil
+}
