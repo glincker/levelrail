@@ -159,7 +159,7 @@ CLI: `levelrail-cli registry-credentials test <id>`. Dashboard: the **Test conne
 
 ### Run a write and restore drill on a backup target
 
-`POST /api/v1/backup-targets/{id}/drill` (ability `write:sensitive`) uploads a random 256 byte sample under the `.drill/` prefix, downloads it, compares the bytes and deletes it. A pass proves the key can write, read back and delete.
+`POST /api/v1/backup-targets/{id}/drill` (ability `write:sensitive`) uploads a random 256 byte sample under the `.drill/` prefix, downloads it, compares the bytes and deletes it. A pass proves the key can write, read back and delete. Because it can delete, the result carries `delete_allowed: true` and a `warning` that a leaked key could erase backups; the CLI prints it as `warning: ...`. Use object lock or a policy that denies delete to harden the target.
 
 ```bash
 levelrail-cli backup-targets drill bkt_9f2a1c...
