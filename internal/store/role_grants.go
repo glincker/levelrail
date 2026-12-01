@@ -88,6 +88,17 @@ func (db *DB) GrantTimedRole(ctx context.Context, userID, roleID, grantedBy stri
 // RevertExpiredRoleGrants returns users whose grant is due to their prior role, in one transaction.
 // An empty userID covers every user. It is called at authorization time, not only from a sweep.
 func (db *DB) RevertExpiredRoleGrants(ctx context.Context, userID string, now time.Time) ([]RoleGrant, error) {
+	// A read first keeps the common nothing-due request off the single write connection.
+	var one int
+	err := db.reader().QueryRowContext(ctx,
+		`SELECT 1 FROM role_grants WHERE ended_at IS NULL AND expires_at <= ? AND (? = '' OR user_id = ?) LIMIT 1`,
+		now.UTC().Format(roleGrantTime), userID, userID).Scan(&one)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("store: check due role grants: %w", err)
+	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, fmt.Errorf("store: revert role grants: %w", err)
