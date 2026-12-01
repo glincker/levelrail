@@ -65,9 +65,9 @@ func init() {
 		Description: "How long a fetched Gravatar, or a missing one, is kept in memory, from 1m to 24h.",
 	})
 	Register(Definition{
-		Key: KeyProfileGravatarMax, Category: CategorySecurity, Kind: KindInt, Default: "512",
-		Env: "APP_PROFILE_GRAVATAR_CACHE_MAX", Apply: ApplyLive, CheckValue: intRangeCheck(16, 10000),
+		Key: KeyProfileGravatarMax, Category: CategorySecurity, Kind: KindInt, Default: "256",
+		Env: "APP_PROFILE_GRAVATAR_CACHE_MAX", Apply: ApplyLive, CheckValue: intRangeCheck(16, 500),
 		Title:       "Gravatar cache size",
-		Description: "Most Gravatar images kept in memory at once, from 16 to 10000.",
+		Description: "Most Gravatar images kept in memory at once, from 16 to 500, which keeps the cache under about 64 MiB.",
 	})
 }

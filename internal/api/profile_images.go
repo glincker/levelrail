@@ -60,7 +60,7 @@ func reencodeImage(raw []byte, declared string, maxDim int, maxStored int64) ([]
 		return nil, &imageProblem{http.StatusBadRequest, errCodeImageInvalid, "the image could not be read"}
 	}
 	var buf bytes.Buffer
-	if err := (&png.Encoder{CompressionLevel: png.BestCompression}).Encode(&buf, img); err != nil {
+	if err := (&png.Encoder{CompressionLevel: png.DefaultCompression}).Encode(&buf, img); err != nil {
 		return nil, &imageProblem{http.StatusBadRequest, errCodeImageInvalid, "the image could not be re-encoded"}
 	}
 	if int64(buf.Len()) > maxStored {

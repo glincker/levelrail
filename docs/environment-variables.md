@@ -133,7 +133,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
 | `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
 | `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings#security) | empty |
-| `APP_PROFILE_GRAVATAR_CACHE_MAX` | [`profile.gravatar_cache_max`](/runtime-settings#security) | `512` |
+| `APP_PROFILE_GRAVATAR_CACHE_MAX` | [`profile.gravatar_cache_max`](/runtime-settings#security) | `256` |
 | `APP_PROFILE_GRAVATAR_CACHE_TTL` | [`profile.gravatar_cache_ttl`](/runtime-settings#security) | `1h` |
 | `APP_PROFILE_GRAVATAR_ENABLED` | [`profile.gravatar_enabled`](/runtime-settings#security) | `false` |
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings#security) | `12` |

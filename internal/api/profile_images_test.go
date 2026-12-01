@@ -224,3 +224,25 @@ func TestProfileImages_GravatarNegativeCacheAndBadBody(t *testing.T) {
 		t.Errorf("cache grew to %d past its limit 4", n)
 	}
 }
+
+func TestProfileImages_GravatarRedirectPolicy(t *testing.T) {
+	var g gravatarResolver
+	check := g.httpClient().CheckRedirect
+	mk := func(u string) *http.Request {
+		r, err := http.NewRequestWithContext(context.Background(), http.MethodGet, u, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	via := []*http.Request{mk("https://gravatar.com/avatar/x")}
+	if err := check(mk("https://secure.gravatar.com/avatar/x"), via); err != nil {
+		t.Errorf("gravatar https redirect refused: %v", err)
+	}
+	if err := check(mk("https://evil.example/avatar/x"), via); err == nil {
+		t.Error("redirect to a foreign host allowed")
+	}
+	if err := check(mk("http://gravatar.com/avatar/x"), via); err == nil {
+		t.Error("cleartext redirect allowed")
+	}
+}
