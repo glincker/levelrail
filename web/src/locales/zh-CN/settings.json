@@ -4255,5 +4255,25 @@
       "deleteTitle": "删除 {{name}} 导出？",
       "deleteConsequence": "日志和指标将不再发送到此服务。"
     }
+  },
+  "organizationsList": {
+    "intro": "Group related projects under an organization.",
+    "helpLabel": "About organizations",
+    "emptyTitle": "No organizations yet",
+    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
+    "defaultBadge": "Default",
+    "projects_one": "{{count}} project",
+    "projects_other": "{{count}} projects",
+    "created": "Created {{when}}",
+    "search": "Search organizations",
+    "sortLabel": "Sort organizations",
+    "sortName": "Name",
+    "sortNewest": "Newest",
+    "noMatches": "No organizations match your search.",
+    "actions": "Actions for {{name}}",
+    "delete": "Delete",
+    "deleteDisabled": "The default organization cannot be deleted.",
+    "deleteHolds_one": "This organization holds {{count}} project.",
+    "deleteHolds_other": "This organization holds {{count}} projects."
   }
 }
