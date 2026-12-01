@@ -283,7 +283,7 @@
     "label": "管理",
     "new": "新規ボード",
     "starter": "スターターから新規作成",
-    "import": "JSONをインポート",
+    "import": "YAMLまたはJSONをインポート",
     "importFile": "ダッシュボードのJSONファイル",
     "edit": "ボードを編集",
     "doneEditing": "編集を終了",

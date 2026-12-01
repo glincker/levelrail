@@ -325,7 +325,7 @@
     "label": "Gérer",
     "new": "Nouveau tableau",
     "starter": "Nouveau depuis un modèle de départ",
-    "import": "Importer un JSON",
+    "import": "Importer du YAML ou du JSON",
     "importFile": "Fichier JSON du tableau de bord",
     "edit": "Modifier le tableau",
     "doneEditing": "Arrêter la modification",

@@ -283,7 +283,7 @@
     "label": "管理",
     "new": "新建面板",
     "starter": "从入门模板新建",
-    "import": "导入 JSON",
+    "import": "导入 YAML 或 JSON",
     "importFile": "仪表盘 JSON 文件",
     "edit": "编辑面板",
     "doneEditing": "停止编辑",

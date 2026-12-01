@@ -325,7 +325,7 @@
     "label": "Gerenciar",
     "new": "Novo quadro",
     "starter": "Novo a partir de um modelo inicial",
-    "import": "Importar JSON",
+    "import": "Importar YAML ou JSON",
     "importFile": "Arquivo JSON do painel",
     "edit": "Editar quadro",
     "doneEditing": "Parar de editar",

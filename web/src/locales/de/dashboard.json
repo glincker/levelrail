@@ -304,7 +304,7 @@
     "label": "Verwalten",
     "new": "Neues Board",
     "starter": "Neu aus einer Vorlage",
-    "import": "JSON importieren",
+    "import": "YAML oder JSON importieren",
     "importFile": "Dashboard-JSON-Datei",
     "edit": "Board bearbeiten",
     "doneEditing": "Bearbeitung beenden",
