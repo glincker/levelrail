@@ -2,6 +2,7 @@ package spec
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -48,12 +49,28 @@ func TestParseRuntimeBlockAndRefusedKeys(t *testing.T) {
 	if rt := s.Services["web"].Runtime; rt == nil || rt.Init == nil || rt.Ulimits["nofile"].Hard != 4096 {
 		t.Fatalf("runtime not parsed: %+v", rt)
 	}
-	for _, key := range []string{"cap_add: [SYS_ADMIN]", "privileged: true", "devices: [/dev/fuse]", "security_opt: [seccomp=unconfined]", "network_mode: host", "pid: host"} {
+	for _, key := range []string{"privileged: true", "devices: [/dev/fuse]", "security_opt: [seccomp=unconfined]", "network_mode: host", "pid: host"} {
 		_, err := Parse([]byte(strings.Replace(doc, "      init: true\n", "      "+key+"\n", 1)))
 		name := strings.SplitN(key, ":", 2)[0]
 		if err == nil || !strings.Contains(err.Error(), "runtime."+name+" is not allowed") {
 			t.Errorf("%s: err = %v", name, err)
 		}
+	}
+}
+
+func TestParseRuntimeCapAddValidated(t *testing.T) {
+	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
+	doc := "version: 1\nservices:\n  web:\n    build: {type: image, image: nginx:1}\n    port: 80\n    runtime:\n      cap_add: [%s]\n"
+	SetRuntimeLimitSource(func(_ string) (int, bool) { return 1, true })
+	if _, err := Parse([]byte(fmt.Sprintf(doc, "SYS_ADMIN"))); err == nil || !strings.Contains(err.Error(), "SYS_ADMIN is never allowed") {
+		t.Fatalf("SYS_ADMIN: err = %v", err)
+	}
+	if _, err := Parse([]byte(fmt.Sprintf(doc, "NET_RAW"))); err != nil {
+		t.Fatalf("allowed cap with the gate on: %v", err)
+	}
+	SetRuntimeLimitSource(func(_ string) (int, bool) { return 0, true })
+	if _, err := Parse([]byte(fmt.Sprintf(doc, "NET_RAW"))); err == nil {
+		t.Fatal("allowed cap must be refused with the gate off")
 	}
 }
 
