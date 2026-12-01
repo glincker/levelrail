@@ -11,7 +11,11 @@ import {
 import { cn } from '@/lib/utils'
 import { fillTemplateTarget, isTemplateKey } from '@/lib/dashboardGrid'
 import { useAppListOptional } from '@/queries/apps'
-import { missingSources, useConnectedSources } from '@/queries/connectedSources'
+import {
+  missingAnySources,
+  missingSources,
+  useConnectedSources,
+} from '@/queries/connectedSources'
 import { useDashboardTemplates } from '@/queries/customDashboards'
 import type { DashboardDoc, DashboardTemplate } from '@/types/dashboards'
 
@@ -32,7 +36,10 @@ function TemplateCard({
   const [app, setApp] = useState('')
   const needsApp = tpl.needs_target === 'app'
   const key = tpl.key
-  const missing = missingSources(tpl.requires, connected)
+  const missing = [
+    ...missingSources(tpl.requires, connected),
+    ...missingAnySources(tpl.requires_any, connected),
+  ]
   const name = isTemplateKey(key) ? t(`template.${key}.name`) : tpl.doc.name
   const description = isTemplateKey(key)
     ? t(`template.${key}.description`)
@@ -50,7 +57,7 @@ function TemplateCard({
       </div>
       {missing.length > 0 ? (
         <p className="text-xs text-muted-foreground">
-          {t('template.needs', { source: missing.join(', ') })}
+          {t('template.needs', { source: missing.join(' / ') })}
         </p>
       ) : null}
       {needsApp ? (

@@ -16,6 +16,7 @@ type Template struct {
 	Doc         Doc      `json:"doc"`
 	NeedsTarget string   `json:"needs_target,omitempty"`
 	Requires    []string `json:"requires,omitempty"`
+	RequiresAny []string `json:"requires_any,omitempty"`
 }
 
 //go:embed packs/*.yaml
@@ -42,7 +43,7 @@ func loadPacks() ([]Template, error) {
 		if err != nil {
 			return nil, fmt.Errorf("pack %s: %w", e.Name(), err)
 		}
-		t := Template{Doc: d, Requires: d.Requires}
+		t := Template{Doc: d, Requires: d.Requires, RequiresAny: d.RequiresAny}
 		if d.Pack != nil {
 			t.Key = d.Pack.ID
 		}

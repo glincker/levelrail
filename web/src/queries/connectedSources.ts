@@ -12,6 +12,17 @@ export function useConnectedSources(): Set<string> {
   return out
 }
 
+/** Names of the sources a pack needs when none of its any-of list is connected; empty means usable. */
+export function missingAnySources(
+  requiresAny: readonly string[] | undefined,
+  connected: ReadonlySet<string>,
+): string[] {
+  if (!requiresAny?.length || requiresAny.some((s) => connected.has(s))) {
+    return []
+  }
+  return [...requiresAny]
+}
+
 /** The sources a pack needs that are not connected; empty means it can be used. */
 export function missingSources(
   requires: readonly string[] | undefined,
@@ -30,9 +41,11 @@ export function pickSuggestion(
 ): DashboardTemplate | undefined {
   return templates.find(
     (tpl) =>
-      (tpl.requires?.length ?? 0) > 0 &&
+      ((tpl.requires?.length ?? 0) > 0 ||
+        (tpl.requires_any?.length ?? 0) > 0) &&
       !tpl.needs_target &&
       missingSources(tpl.requires, connected).length === 0 &&
+      missingAnySources(tpl.requires_any, connected).length === 0 &&
       !dismissed(keyOf(tpl)),
   )
 }

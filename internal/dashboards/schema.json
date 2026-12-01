@@ -15,6 +15,12 @@
       "uniqueItems": true,
       "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" }
     },
+    "requires_any": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" }
+    },
     "pack": {
       "type": "object",
       "required": ["id", "version"],

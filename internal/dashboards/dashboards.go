@@ -91,6 +91,7 @@ type Doc struct {
 	TimeRange      string   `json:"time_range,omitempty" yaml:"time_range,omitempty"`
 	RefreshSeconds int      `json:"refresh_seconds,omitempty" yaml:"refresh_seconds,omitempty"`
 	Requires       []string `json:"requires,omitempty" yaml:"requires,omitempty"`
+	RequiresAny    []string `json:"requires_any,omitempty" yaml:"requires_any,omitempty"`
 	Pack           *Pack    `json:"pack,omitempty" yaml:"pack,omitempty"`
 	Widgets        []Widget `json:"widgets" yaml:"widgets"`
 }

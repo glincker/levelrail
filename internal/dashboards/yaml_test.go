@@ -115,3 +115,23 @@ func TestKubernetesPackRoundTrip(t *testing.T) {
 		t.Fatalf("round trip lost data:\n%s", out)
 	}
 }
+
+func TestRequiresAnyRoundTrip(t *testing.T) {
+	d, err := Parse([]byte("version: 1\nname: Cloud\nrequires_any: [aws, oracle]\nwidgets:\n  - id: a\n    type: cloud_summary\n    size: M\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := MarshalYAML(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := Parse(out)
+	if err != nil || len(back.RequiresAny) != 2 {
+		t.Fatalf("requires_any lost: %v\n%s", err, out)
+	}
+	for _, tp := range Templates() {
+		if tp.Key == "cloud" && len(tp.RequiresAny) != 3 {
+			t.Fatalf("cloud pack requires_any: %+v", tp.RequiresAny)
+		}
+	}
+}

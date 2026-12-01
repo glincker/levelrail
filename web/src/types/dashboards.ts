@@ -55,6 +55,7 @@ export interface DashboardDoc {
   time_range?: TimeRangeKey
   refresh_seconds?: number
   requires?: string[]
+  requires_any?: string[]
   pack?: { id: string; version: string }
   widgets: DashboardWidget[]
 }
@@ -77,6 +78,7 @@ export interface DashboardTemplate {
   key: string
   needs_target?: TargetKind
   requires?: string[]
+  requires_any?: string[]
   doc: DashboardDoc
 }
 
