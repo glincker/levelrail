@@ -1,7 +1,7 @@
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/levelrail-lockup-dark.svg"><img src="docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
-<p><strong>Git push to production on your own servers.</strong><br>
-A self-hosted deployment platform in one Go binary. The control plane idles at about 200 MB of RAM (<a href="docs/performance.md">measured</a>), with 570+ one-click apps, rollbacks, previews, HTTPS and databases built in.</p>
+<p><strong>Deploy apps to your own server with git push. Light enough for a small VPS.</strong><br>
+A lightweight, self-hosted deployment platform that idles at about 200 MB of RAM (<a href="docs/performance.md">measured</a>). One Go binary gives you 570+ one-click apps, free HTTPS, databases, previews and instant rollbacks.</p>
 <p><code>brew install levelrail</code> &middot; <a href="#install"><b>Install</b></a> &middot; <a href="https://demo.levelrail.com"><b>Try the live demo</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub stars"></a>
