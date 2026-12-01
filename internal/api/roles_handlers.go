@@ -197,6 +197,11 @@ func (rt *Router) handleSetUserRole(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseRootWithoutPasskey(w, r, id, role.Abilities) {
 		return
 	}
+	if req.ExpiresIn == "" && slices.Contains(role.Abilities, AbilityRoot) {
+		if _, ok := rt.stepUpOwner(w, r, req.StepUp, roleGrantStepUpScope, "assign a role that carries root", "a root role assignment"); !ok {
+			return
+		}
+	}
 	active, hadGrant, gerr := rt.roles.ActiveRoleGrant(r.Context(), id)
 	if gerr != nil {
 		rt.internalError(w, "api: set user role: active grant lookup failed", gerr, slog.String("user_id", id))

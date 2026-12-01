@@ -185,8 +185,11 @@ func (rt *Router) capExpiryAtGrant(ctx context.Context, ownerID string, expires 
 
 // auditRoleGrantRevoked records a temporary grant ended early by a permanent assignment.
 func (rt *Router) auditRoleGrantRevoked(r *http.Request, g store.RoleGrant) {
-	_, actorID, _, _ := rt.currentActor(r)
-	rt.saveActionAudit(r.Context(), r, auditActionRoleGrantRevoked, auditActorSession, actorID, http.StatusOK, map[string]any{
+	actorType, actorID, _, _ := rt.currentActor(r)
+	if actorType != store.PrincipalTypeToken {
+		actorType = auditActorSession
+	}
+	rt.saveActionAudit(r.Context(), r, auditActionRoleGrantRevoked, actorType, actorID, http.StatusOK, map[string]any{
 		"user_id": g.UserID, "role_id": g.RoleID, "returned_to": g.PriorRoleID,
 	})
 }
