@@ -27,6 +27,7 @@ const (
 	EnvFailDuration      = "APP_INGRESS_PASSIVE_FAIL_DURATION"
 	EnvRetryAfter        = "APP_INGRESS_UNAVAILABLE_RETRY_AFTER"
 	EnvGracePeriod       = "APP_INGRESS_GRACE_PERIOD"
+	EnvStreamCloseDelay  = "APP_INGRESS_STREAM_CLOSE_DELAY"
 )
 
 // Hardening is the edge policy applied to every proxied route and to the shared
@@ -53,6 +54,10 @@ type Hardening struct {
 	// GracePeriod lets in-flight requests finish when the config is replaced or
 	// the process stops. Zero closes them at once.
 	GracePeriod time.Duration
+	// StreamCloseDelay keeps upgraded connections (WebSockets) open on the old
+	// proxy handler after a config reload; Caddy closes them at once by default,
+	// and every app route reloads whenever any app changes. Zero restores that.
+	StreamCloseDelay time.Duration
 	// BrandName and DocsURL label the diagnostic page for unmatched hosts and
 	// backendless apps; both come from the brand layer.
 	BrandName string
@@ -81,6 +86,7 @@ func DefaultHardening() Hardening {
 		DialTimeout:       2 * time.Second,
 		FailDuration:      5 * time.Second,
 		RetryAfterSeconds: 5,
+		StreamCloseDelay:  24 * time.Hour,
 	}
 }
 
@@ -100,6 +106,7 @@ func HardeningFromEnv(getenv func(string) string) (Hardening, error) {
 		{EnvDialTimeout, &h.DialTimeout},
 		{EnvFailDuration, &h.FailDuration},
 		{EnvGracePeriod, &h.GracePeriod},
+		{EnvStreamCloseDelay, &h.StreamCloseDelay},
 	}
 	for _, d := range durations {
 		raw := strings.TrimSpace(getenv(d.env))
@@ -284,6 +291,9 @@ func (h Hardening) applyProxy(rp *ReverseProxyHandler) {
 		if rp.Transport.DialTimeout == "" {
 			rp.Transport.DialTimeout = h.DialTimeout.String()
 		}
+	}
+	if h.StreamCloseDelay > 0 && rp.StreamCloseDelay == "" {
+		rp.StreamCloseDelay = h.StreamCloseDelay.String()
 	}
 	if rp.Headers == nil {
 		rp.Headers = &ProxyHeaders{}

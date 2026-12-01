@@ -93,3 +93,43 @@ func TestHardeningApplyServer(t *testing.T) {
 		t.Error("friendly error routes missing")
 	}
 }
+
+func TestHardeningStreamCloseDelay(t *testing.T) {
+	h, err := HardeningFromEnv(func(string) string { return "" })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h.StreamCloseDelay != 24*time.Hour {
+		t.Fatalf("default stream close delay = %s, want 24h", h.StreamCloseDelay)
+	}
+	rp := NewReverseProxyHandler("127.0.0.1:1")
+	h.applyProxy(&rp)
+	if rp.StreamCloseDelay != "24h0m0s" {
+		t.Errorf("stream_close_delay = %q, want 24h0m0s", rp.StreamCloseDelay)
+	}
+
+	h, err = HardeningFromEnv(func(k string) string {
+		if k == EnvStreamCloseDelay {
+			return "30m"
+		}
+		return ""
+	})
+	if err != nil || h.StreamCloseDelay != 30*time.Minute {
+		t.Fatalf("env override = %s, %v", h.StreamCloseDelay, err)
+	}
+
+	h.StreamCloseDelay = 0
+	off := NewReverseProxyHandler("127.0.0.1:1")
+	h.applyProxy(&off)
+	if off.StreamCloseDelay != "" {
+		t.Errorf("zero must leave Caddy's default, got %q", off.StreamCloseDelay)
+	}
+
+	h.StreamCloseDelay = time.Hour
+	tuned := NewReverseProxyHandler("127.0.0.1:1")
+	tuned.StreamCloseDelay = "90s"
+	h.applyProxy(&tuned)
+	if tuned.StreamCloseDelay != "90s" {
+		t.Errorf("an explicit delay must win over the instance default, got %q", tuned.StreamCloseDelay)
+	}
+}
