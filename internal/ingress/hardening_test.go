@@ -97,42 +97,35 @@ func TestHardeningApplyServer(t *testing.T) {
 }
 
 func TestHardeningStreamCloseDelay(t *testing.T) {
-	h, err := HardeningFromEnv(func(string) string { return "" })
-	if err != nil {
-		t.Fatal(err)
+	tests := []struct {
+		name     string
+		env      string
+		explicit string
+		want     string
+	}{
+		{name: "default is 24h", want: "24h0m0s"},
+		{name: "env override", env: "30m", want: "30m0s"},
+		{name: "zero disables", env: "0", want: ""},
+		{name: "explicit handler value wins", env: "1h", explicit: "90s", want: "90s"},
 	}
-	if h.StreamCloseDelay != 24*time.Hour {
-		t.Fatalf("default stream close delay = %s, want 24h", h.StreamCloseDelay)
-	}
-	rp := NewReverseProxyHandler("127.0.0.1:1")
-	h.applyProxy(&rp)
-	if rp.StreamCloseDelay != "24h0m0s" {
-		t.Errorf("stream_close_delay = %q, want 24h0m0s", rp.StreamCloseDelay)
-	}
-
-	h, err = HardeningFromEnv(func(k string) string {
-		if k == EnvStreamCloseDelay {
-			return "30m"
-		}
-		return ""
-	})
-	if err != nil || h.StreamCloseDelay != 30*time.Minute {
-		t.Fatalf("env override = %s, %v", h.StreamCloseDelay, err)
-	}
-
-	h.StreamCloseDelay = 0
-	off := NewReverseProxyHandler("127.0.0.1:1")
-	h.applyProxy(&off)
-	if off.StreamCloseDelay != "" {
-		t.Errorf("zero must leave Caddy's default, got %q", off.StreamCloseDelay)
-	}
-
-	h.StreamCloseDelay = time.Hour
-	tuned := NewReverseProxyHandler("127.0.0.1:1")
-	tuned.StreamCloseDelay = "90s"
-	h.applyProxy(&tuned)
-	if tuned.StreamCloseDelay != "90s" {
-		t.Errorf("an explicit delay must win over the instance default, got %q", tuned.StreamCloseDelay)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h, err := HardeningFromEnv(func(k string) string {
+				if k == EnvStreamCloseDelay {
+					return tt.env
+				}
+				return ""
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			rp := NewReverseProxyHandler("127.0.0.1:1")
+			rp.StreamCloseDelay = tt.explicit
+			h.applyProxy(&rp)
+			if rp.StreamCloseDelay != tt.want {
+				t.Errorf("stream_close_delay = %q, want %q", rp.StreamCloseDelay, tt.want)
+			}
+		})
 	}
 }
 
