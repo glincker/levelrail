@@ -1168,7 +1168,7 @@ Endpoints for:
 | DELETE | /api/v1/organizations/{id}/banner-image | AbilityWrite | handleDeleteOrganizationBannerImage |
 | POST | /api/v1/organizations/{id}/banner-image/import | AbilityWrite | handleImportOrganizationBannerImage |
 | POST | /api/v1/organizations/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateOrganizationEnvSecret |
-| POST | /api/v1/environments/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateEnvironmentEnvSecret |
+| POST | /api/v1/environments/{id}/env/secrets/{key}/rotate | Session | handleRotateEnvironmentEnvSecret |
 | POST | /api/v1/projects/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateProjectEnvSecret |
 
 ## Nodes

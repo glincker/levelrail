@@ -2208,7 +2208,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/environments/{id}/env/secrets", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironmentEnvSecretKeys", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteEnvironmentEnvSecret", Description: ""},
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnvSecret", Description: ""},
-	{Method: "POST", Path: "/api/v1/environments/{id}/env/secrets/{key}/rotate", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleRotateEnvironmentEnvSecret", Description: ""},
+	{Method: "POST", Path: "/api/v1/environments/{id}/env/secrets/{key}/rotate", Ability: "Session", Group: "Projects / Organizations / Environments", Handler: "handleRotateEnvironmentEnvSecret", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrganizations", Description: "Organizations (organizations.go): groups projects, same ordinary AbilityRead/AbilityWrite boundary as projects above."},
 	{Method: "POST", Path: "/api/v1/organizations", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateOrganization", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/presets", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrganizationPresets", Description: ""},

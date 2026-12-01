@@ -100796,7 +100796,7 @@
     },
     "/api/v1/environments/{id}/env/secrets/{key}/rotate": {
       "post": {
-        "description": "Requires the `write:sensitive` ability.",
+        "description": "Requires a signed-in dashboard session.",
         "operationId": "handleRotateEnvironmentEnvSecret",
         "parameters": [
           {
@@ -100844,17 +100844,7 @@
                 }
               }
             },
-            "description": "Missing or invalid credentials."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "The token lacks the required ability."
+            "description": "Not signed in."
           },
           "4XX": {
             "content": {
@@ -100879,16 +100869,14 @@
         },
         "security": [
           {
-            "bearerAuth": [
-              "write:sensitive"
-            ]
+            "sessionAuth": []
           }
         ],
         "summary": "Rotate Environment Env Secret",
         "tags": [
           "Projects / Organizations / Environments"
         ],
-        "x-required-ability": "write:sensitive"
+        "x-required-ability": "session"
       }
     },
     "/api/v1/event-webhook-deliveries/{id}/replay": {
