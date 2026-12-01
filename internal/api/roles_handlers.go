@@ -194,6 +194,9 @@ func (rt *Router) handleSetUserRole(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if rt.refuseRootWithoutPasskey(w, r, id, role.Abilities) {
+		return
+	}
 	active, hadGrant, gerr := rt.roles.ActiveRoleGrant(r.Context(), id)
 	if gerr != nil {
 		rt.internalError(w, "api: set user role: active grant lookup failed", gerr, slog.String("user_id", id))

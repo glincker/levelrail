@@ -144,6 +144,10 @@ func (l *authLibMFA) deletePasskey(w http.ResponseWriter, r *http.Request) {
 		writeCodedError(w, http.StatusConflict, codeLastSignInMethod, "this is your only way to sign in: add a password, two-factor or another passkey first")
 		return
 	}
+	if l.lastRootPasskey(r, userID) {
+		writeCodedError(w, http.StatusConflict, errCodeRootPasskeyMissing, "passkeys are required for root accounts: add another passkey before removing this one")
+		return
+	}
 	err := l.mfa.PasskeyDelete(r.Context(), userID, r.PathValue("id"))
 	if errors.Is(err, authengine.ErrPasskeyNotFound) {
 		writeError(w, http.StatusNotFound, "passkey not found")

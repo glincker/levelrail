@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"sort"
@@ -41,7 +42,11 @@ func (rt *Router) hasPasskey(ctx context.Context, userID string) (bool, error) {
 // rootsWithoutPasskey returns the sorted emails of root accounts that have no passkey.
 func (rt *Router) rootsWithoutPasskey(ctx context.Context) ([]string, error) {
 	var missing []string
-	for id, email := range rt.adminIDs(ctx) {
+	roots, err := rt.rootIDs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for id, email := range roots {
 		ok, err := rt.hasPasskey(ctx, id)
 		if err != nil {
 			return nil, err
@@ -56,7 +61,11 @@ func (rt *Router) rootsWithoutPasskey(ctx context.Context) ([]string, error) {
 
 // refuseRootPasskeyEnable blocks turning the rule on while a root account would be locked out.
 func (rt *Router) refuseRootPasskeyEnable(w http.ResponseWriter, r *http.Request, key string, value []byte) bool {
-	if key != runtimesettings.KeyRequirePasskeyForRoot || strings.TrimSpace(string(value)) != "true" {
+	if key != runtimesettings.KeyRequirePasskeyForRoot {
+		return false
+	}
+	var on bool
+	if err := json.Unmarshal(value, &on); err != nil || !on {
 		return false
 	}
 	missing, err := rt.rootsWithoutPasskey(r.Context())
@@ -78,7 +87,13 @@ func (rt *Router) rootPasskeyHeld(w http.ResponseWriter, r *http.Request, userID
 	if !rt.rootPasskeyRequired(ctx) {
 		return false
 	}
-	if _, root := rt.adminIDs(ctx)[userID]; !root {
+	roots, err := rt.rootIDs(ctx)
+	if err != nil {
+		rt.logger.Error("api: root list failed, refusing")
+		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
+		return true
+	}
+	if _, root := roots[userID]; !root {
 		return false
 	}
 	ok, err := rt.hasPasskey(ctx, userID)
@@ -93,4 +108,56 @@ func (rt *Router) rootPasskeyHeld(w http.ResponseWriter, r *http.Request, userID
 	writeCodedError(w, http.StatusForbidden, errCodePasskeyEnrollmentRequired,
 		"root accounts must register a passkey: add one under Settings, Account")
 	return true
+}
+
+// rootIDs maps root-level user ids to emails and reports a user list failure, unlike adminIDs.
+func (rt *Router) rootIDs(ctx context.Context) (map[string]string, error) {
+	out := map[string]string{}
+	if rt.auth == nil {
+		return out, nil
+	}
+	users, err := rt.auth.ListUsers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, u := range users {
+		if hasAbility(u.Abilities, AbilityRoot) {
+			out[u.ID] = u.Email
+		}
+	}
+	return out, nil
+}
+
+// refuseRootWithoutPasskey blocks giving root to a user with no passkey while the rule is on.
+func (rt *Router) refuseRootWithoutPasskey(w http.ResponseWriter, r *http.Request, userID string, abilities []string) bool {
+	if !hasAbility(abilities, AbilityRoot) || !rt.rootPasskeyRequired(r.Context()) {
+		return false
+	}
+	ok, err := rt.hasPasskey(r.Context(), userID)
+	if err != nil {
+		rt.internalError(w, "api: root passkey check", err)
+		return true
+	}
+	if ok {
+		return false
+	}
+	writeCodedError(w, http.StatusConflict, errCodeRootPasskeyMissing, "this user has no passkey: register one before granting root while passkeys are required for root")
+	return true
+}
+
+// lastRootPasskey reports whether deleting passkeyID would leave a root user without one.
+func (l *authLibMFA) lastRootPasskey(r *http.Request, userID string) bool {
+	rt := l.rt
+	if !rt.rootPasskeyRequired(r.Context()) {
+		return false
+	}
+	roots, err := rt.rootIDs(r.Context())
+	if err != nil {
+		return true
+	}
+	if _, root := roots[userID]; !root {
+		return false
+	}
+	keys, err := l.mfa.PasskeyList(r.Context(), userID)
+	return err != nil || len(keys) <= 1
 }

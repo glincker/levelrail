@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"testing"
@@ -42,5 +43,23 @@ func TestRootPasskeyRule(t *testing.T) {
 	}
 	if rec := servePolicy(rt, authedRequest(t, admin, http.MethodGet, "/api/v1/auth/passkeys", "")); rec.Code == http.StatusForbidden && strings.Contains(rec.Body.String(), errCodePasskeyEnrollmentRequired) {
 		t.Fatal("enrollment route blocked")
+	}
+}
+
+func TestRootPasskeyRuleBlocksRootGrantWithoutKey(t *testing.T) {
+	enableAccessRoles(t)
+	rt, db := newTestRouter(t)
+	admin := loginTestSession(t, rt, db)
+	passkeyLookupHook = func(string) bool { return true }
+	t.Cleanup(func() { passkeyLookupHook = nil })
+	if code := setRootPasskeyRule(t, rt, admin, " true "); code != http.StatusOK {
+		t.Fatalf("enable = %d", code)
+	}
+	u := storeUserForTest(t, db, "newroot@example.com")
+	adminUser, _ := db.GetUserByEmail(context.Background(), testAdminUsername)
+	passkeyLookupHook = func(id string) bool { return id == adminUser.ID }
+	rec := roleReq(t, rt, admin, http.MethodPut, "/api/v1/users/"+u.ID+"/role", `{"role_id":"role_admin"}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), errCodeRootPasskeyMissing) {
+		t.Fatalf("root grant without a passkey: %d %s", rec.Code, rec.Body)
 	}
 }
