@@ -175,6 +175,8 @@ const (
 	accountEventProfileUpdated   = "account.profile_updated"
 	accountEventTokenCreated     = "account.token_created"
 	accountEventPrefsUpdated     = "account.preferences_updated"
+	accountEventAvatarUpdated    = "account.avatar_updated"
+	accountEventAvatarRemoved    = "account.avatar_removed"
 	accountEventExportRequested  = "account.export_requested"
 	accountEventExportDownloaded = "account.export_downloaded"
 	accountEventProviderUnlinked = "account.provider_unlinked"

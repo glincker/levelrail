@@ -60,6 +60,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ABUSE_SHARDS` | [`abuse.shards`](/runtime-settings#security) | `64` |
 | `APP_ABUSE_SUGGEST_BURST_SECONDS` | [`abuse.suggest_burst_seconds`](/runtime-settings#security) | `2` |
 | `APP_ABUSE_SUGGEST_CLIENT_SHARE` | [`abuse.suggest_client_share`](/runtime-settings#security) | `0.25` |
+| `APP_ACCOUNT_AVATAR_MAX_BYTES` | [`account.avatar_max_bytes`](/runtime-settings#security) | `262144` |
+| `APP_ACCOUNT_AVATAR_MAX_DIMENSION` | [`account.avatar_max_dimension`](/runtime-settings#security) | `1024` |
 | `APP_API_RATE_LIMIT_READ_RPM` | [`api.rate_limit_read_rpm`](/runtime-settings#security) | `600` |
 | `APP_API_RATE_LIMIT_TOKEN_REDEEM_RPM` | [`api.rate_limit_redeem_rpm`](/runtime-settings#security) | `10` |
 | `APP_API_RATE_LIMIT_WRITE_RPM` | [`api.rate_limit_write_rpm`](/runtime-settings#security) | `120` |
@@ -125,10 +127,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODES_PROTECTED_TAINT_KEYS` | [`nodes.protected_taint_keys`](/runtime-settings#security) | empty |
 | `APP_ORGS_AVATAR_MAX_BYTES` | [`orgs.avatar_max_bytes`](/runtime-settings#security) | `262144` |
 | `APP_ORGS_AVATAR_MAX_DIMENSION` | [`orgs.avatar_max_dimension`](/runtime-settings#security) | `1024` |
+| `APP_ORGS_BANNER_MAX_BYTES` | [`orgs.banner_max_bytes`](/runtime-settings#security) | `1048576` |
+| `APP_ORGS_BANNER_MAX_DIMENSION` | [`orgs.banner_max_dimension`](/runtime-settings#security) | `4096` |
 | `APP_ORGS_STRICT_ISOLATION` | [`orgs.strict_isolation`](/runtime-settings#security) | `false` |
 | `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
 | `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
 | `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings#security) | empty |
+| `APP_PROFILE_GRAVATAR_CACHE_MAX` | [`profile.gravatar_cache_max`](/runtime-settings#security) | `512` |
+| `APP_PROFILE_GRAVATAR_CACHE_TTL` | [`profile.gravatar_cache_ttl`](/runtime-settings#security) | `1h` |
+| `APP_PROFILE_GRAVATAR_ENABLED` | [`profile.gravatar_enabled`](/runtime-settings#security) | `false` |
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings#security) | `12` |
 | `APP_REGISTRY_TOKEN_RATE_LIMIT_RPM` | [`registry.token_rate_limit_rpm`](/runtime-settings#security) | `120` |
 | `APP_SECRET_PROVIDER_CACHE_TTL_SECONDS` | [`secrets.provider_cache_ttl_seconds`](/runtime-settings#security) | `60` |

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2488 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2495 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -789,6 +789,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/users", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListUsers", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/users/{id}", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleDeleteUser", Description: ""},
 	{Method: "PUT", Path: "/api/v1/users/{id}/abilities", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateUserAbilities", Description: "PUT .../abilities is AbilityRoot like the delete route above, and refuses self-edits inside the handler (self-lockout guard): a root caller may change any other user's abilities, never their own."},
+	{Method: "GET", Path: "/api/v1/users/{id}/avatar", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetUserAvatar", Description: ""},
 	{Method: "GET", Path: "/api/v1/users/{id}/environment-grants", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetEnvironmentGrants", Description: ""},
 	{Method: "PUT", Path: "/api/v1/users/{id}/environment-grants", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutEnvironmentGrants", Description: ""},
 	{Method: "PUT", Path: "/api/v1/users/{id}/password-change-required", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSetPasswordChangeRequired", Description: ""},
@@ -1205,6 +1206,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/.well-known/oauth-authorization-server", Ability: "Public", Group: "Other", Handler: "handleMCPAuthServerMetadata", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-protected-resource", Ability: "Public", Group: "Other", Handler: "handleMCPProtectedResource", Description: ""},
 	{Method: "GET", Path: "/.well-known/oauth-protected-resource/mcp", Ability: "Public", Group: "Other", Handler: "handleMCPProtectedResource", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handleDeleteMyAvatar", Description: ""},
+	{Method: "GET", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handleGetMyAvatar", Description: ""},
+	{Method: "PUT", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handlePutMyAvatar", Description: ""},
 	{Method: "GET", Path: "/api/v1/addons", Ability: "AbilityRead", Group: "Other", Handler: "handleListAddons", Description: ""},
 	{Method: "GET", Path: "/api/v1/addons/index", Ability: "AbilityRead", Group: "Other", Handler: "handleAddonsIndex", Description: ""},
 	{Method: "POST", Path: "/api/v1/addons/install", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsInstall", Description: ""},
@@ -2211,6 +2215,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/organizations/{id}/avatar", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteOrganizationAvatar", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/{id}/avatar", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetOrganizationAvatar", Description: ""},
 	{Method: "PUT", Path: "/api/v1/organizations/{id}/avatar", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handlePutOrganizationAvatar", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/organizations/{id}/banner-image", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteOrganizationBannerImage", Description: ""},
+	{Method: "GET", Path: "/api/v1/organizations/{id}/banner-image", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetOrganizationBannerImage", Description: ""},
+	{Method: "PUT", Path: "/api/v1/organizations/{id}/banner-image", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handlePutOrganizationBannerImage", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/{id}/bindings", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrgBindings", Description: ""},
 	{Method: "POST", Path: "/api/v1/organizations/{id}/bindings", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleCreateOrgBinding", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/organizations/{id}/bindings/{bid}", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleDeleteOrgBinding", Description: ""},

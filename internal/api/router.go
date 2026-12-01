@@ -1011,6 +1011,7 @@ type Router struct {
 	authLibOAuth AuthLibOAuth
 
 	accountSelf  accountSelfState
+	gravatar     gravatarResolver
 	cpDRMaterial EscrowMaterialReader
 	authLib      authLibState // the library engine behind token and device routes
 

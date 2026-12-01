@@ -13,6 +13,8 @@ abuse.max_tracked_clients
 abuse.shards
 abuse.suggest_burst_seconds
 abuse.suggest_client_share
+account.avatar_max_bytes
+account.avatar_max_dimension
 account.preferences_max_bytes
 addons.auto_update_data_packs
 addons.enabled
@@ -665,6 +667,8 @@ onboarding.restore_reminder_days
 orgs.admins_can_create
 orgs.avatar_max_bytes
 orgs.avatar_max_dimension
+orgs.banner_max_bytes
+orgs.banner_max_dimension
 orgs.provisioned_default_membership
 orgs.strict_isolation
 otlp.ingest_enabled
@@ -711,6 +715,9 @@ previews.domain_reserved_labels
 previews.domain_wildcard_state_ttl
 previews.migrate_timeout
 previews.migrate_wait
+profile.gravatar_cache_max
+profile.gravatar_cache_ttl
+profile.gravatar_enabled
 projects.archive_max_entries
 projects.archive_max_spec_bytes
 projects.archive_max_total_bytes

@@ -348,6 +348,7 @@ Endpoints for:
 | GET | /api/v1/security/emergency-lock | AbilityRoot | handleGetEmergencyLock |
 | POST | /api/v1/security/emergency-lock | AbilityRoot | handleEmergencyLock |
 | POST | /api/v1/security/emergency-unlock | AbilityRoot | handleEmergencyUnlock |
+| GET | /api/v1/users/{id}/avatar | Public | handleGetUserAvatar |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -1160,6 +1161,9 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/apps | AbilityRead | handleListProjectApps |
 | GET | /api/v1/projects/{id}/databases | AbilityRead | handleListProjectDatabases |
 | GET | /api/v1/organizations/presets | AbilityRead | handleListOrganizationPresets |
+| GET | /api/v1/organizations/{id}/banner-image | AbilityRead | handleGetOrganizationBannerImage |
+| PUT | /api/v1/organizations/{id}/banner-image | AbilityWrite | handlePutOrganizationBannerImage |
+| DELETE | /api/v1/organizations/{id}/banner-image | AbilityWrite | handleDeleteOrganizationBannerImage |
 
 ## Nodes
 
@@ -2719,6 +2723,9 @@ Routes that do not fit an existing group.
 | GET | /api/v1/clusters/{name}/deployments/{app}/rollout/history | AbilityRoot | handleGetK8sRolloutHistory |
 | POST | /api/v1/clusters/{name}/deployments/{app}/rollout/undo | AbilityRoot | handleUndoK8sRollout |
 | GET | /api/v1/clusters/{name}/workloads | AbilityRoot | handleListK8sWorkloads |
+| GET | /api/v1/account/avatar | Public | handleGetMyAvatar |
+| PUT | /api/v1/account/avatar | Public | handlePutMyAvatar |
+| DELETE | /api/v1/account/avatar | Public | handleDeleteMyAvatar |
 | POST | /mcp | Public |  |
 
 ## See also

@@ -17,24 +17,26 @@ import (
 
 // organizationResource is the wire shape for an organization.
 type organizationResource struct {
-	ID           string `json:"id"`
-	Name         string `json:"name"`
-	CreatedAt    string `json:"created_at"`
-	Slug         string `json:"slug,omitempty"`
-	Description  string `json:"description,omitempty"`
-	AvatarURL    string `json:"avatar_url,omitempty"`
-	UpdatedAt    string `json:"updated_at,omitempty"`
-	Banner       string `json:"banner"`
-	Accent       string `json:"accent"`
-	ProjectCount int    `json:"project_count"`
-	AppCount     int    `json:"app_count"`
-	MemberCount  int    `json:"member_count"`
-	IsDefault    bool   `json:"is_default"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	CreatedAt   string `json:"created_at"`
+	Slug        string `json:"slug,omitempty"`
+	Description string `json:"description,omitempty"`
+	AvatarURL   string `json:"avatar_url,omitempty"`
+	UpdatedAt   string `json:"updated_at,omitempty"`
+	Banner      string `json:"banner"`
+	Accent      string `json:"accent"`
+	// BannerImageURL is set when an uploaded banner exists; it takes precedence over the Banner preset.
+	BannerImageURL string `json:"banner_image_url,omitempty"`
+	ProjectCount   int    `json:"project_count"`
+	AppCount       int    `json:"app_count"`
+	MemberCount    int    `json:"member_count"`
+	IsDefault      bool   `json:"is_default"`
 }
 
 func toOrganizationResource(o store.Organization) organizationResource {
 	return organizationResource{ID: o.ID, Name: o.Name, CreatedAt: o.CreatedAt, Slug: o.Slug, Description: o.Description, AvatarURL: orgAvatarURL(o), UpdatedAt: o.UpdatedAt,
-		Banner: orElse(o.Banner, store.DefaultOrgBanner), Accent: orElse(o.Accent, store.DefaultOrgAccent), ProjectCount: o.ProjectCount,
+		Banner: orElse(o.Banner, store.DefaultOrgBanner), Accent: orElse(o.Accent, store.DefaultOrgAccent), BannerImageURL: orgBannerImageURL(o), ProjectCount: o.ProjectCount,
 		AppCount: o.AppCount, MemberCount: o.MemberCount, IsDefault: o.ID == store.DefaultTeamID}
 }
 

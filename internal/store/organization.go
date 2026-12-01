@@ -24,19 +24,20 @@ type Organization struct {
 	UpdatedAt    string
 	Banner       string
 	Accent       string
+	BannerSHA    string
 	ProjectCount int
 	AppCount     int
 	MemberCount  int
 }
 
-const organizationColumns = `id, name, created_at, COALESCE(slug, ''), description, avatar_sha, updated_at, banner, accent,
+const organizationColumns = `id, name, created_at, COALESCE(slug, ''), description, avatar_sha, updated_at, banner, accent, banner_sha,
 	(SELECT COUNT(*) FROM projects p WHERE p.org_id = organizations.id),
 	(SELECT COUNT(*) FROM desired_services s JOIN projects p ON p.id = s.project_id WHERE p.org_id = organizations.id AND s.parent_service = ''),
 	(SELECT COUNT(*) FROM team_members m WHERE m.team_id = organizations.id)`
 
 func scanOrganization(scan func(...any) error) (Organization, error) {
 	var o Organization
-	err := scan(&o.ID, &o.Name, &o.CreatedAt, &o.Slug, &o.Description, &o.AvatarSHA, &o.UpdatedAt, &o.Banner, &o.Accent, &o.ProjectCount, &o.AppCount, &o.MemberCount)
+	err := scan(&o.ID, &o.Name, &o.CreatedAt, &o.Slug, &o.Description, &o.AvatarSHA, &o.UpdatedAt, &o.Banner, &o.Accent, &o.BannerSHA, &o.ProjectCount, &o.AppCount, &o.MemberCount)
 	return o, err
 }
 

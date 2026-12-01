@@ -49,6 +49,10 @@ const (
 	errCodeK8sTargetImmutable  = "k8s_app_target_immutable"
 	errCodeOrgBannerInvalid    = "org_banner_invalid"
 	errCodeOrgAccentInvalid    = "org_accent_invalid"
+	errCodeImageUnsupported    = "image_unsupported_type"
+	errCodeImageTooLarge       = "image_too_large"
+	errCodeImageDimensions     = "image_dimensions_too_large"
+	errCodeImageInvalid        = "image_invalid"
 	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"

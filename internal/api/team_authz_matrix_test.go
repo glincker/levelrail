@@ -101,6 +101,10 @@ func otherTeamPath(pattern string) string {
 // tenantSessionOnly are routes outside the team gate (requireAuth or public)
 // a tenant may reach; each must only touch the caller's own records.
 var tenantSessionOnly = map[string]string{
+	"GET /api/v1/account/avatar":                               "the caller's own uploaded photo",
+	"PUT /api/v1/account/avatar":                               "replaces only the caller's own photo",
+	"DELETE /api/v1/account/avatar":                            "removes only the caller's own photo",
+	"GET /api/v1/users/{id}/avatar":                            "a profile photo is visible to every signed-in member, no listing, 404 when none",
 	"GET /internal/diagnostic":                                 "token gated ingress hop, 404 without the token",
 	"GET /api/v1/mcp/oauth/consent/{id}":                       "shows the caller's own pending OAuth request, capped at the caller's own abilities",
 	"POST /api/v1/mcp/oauth/consent/{id}/approve":              "approves only for the caller's own abilities",
