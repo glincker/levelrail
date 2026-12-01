@@ -142,7 +142,11 @@ function SettingsNavLink({
 // Renders straight from settingsNavSections so this sidebar and the
 // hub page (routes/settings/index.tsx) can never drift out of sync.
 export function SettingsScopedSidebar() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const rawPath = useRouterState({ select: (s) => s.location.pathname })
+  // Highlights Organizations while on an organization's detail page.
+  const pathname = rawPath.startsWith('/organizations/')
+    ? '/settings/organizations'
+    : rawPath
   const { t } = useTranslation('settings')
   const sections = useSettingsNav()
   const [query, setQuery] = useState('')

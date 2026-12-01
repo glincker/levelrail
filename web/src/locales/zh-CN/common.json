@@ -524,7 +524,9 @@
     },
     "breadcrumb": {
       "label": "面包屑导航",
-      "home": "首页"
+      "home": "首页",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "首页",

@@ -10,6 +10,8 @@ const SETTINGS_SCOPE_PATTERN = /^\/settings(\/|$)/
 export function sidebarArea(pathname: string): SidebarArea {
   if (appScopeName(pathname) !== undefined) return 'app'
   if (databaseScopeName(pathname) !== undefined) return 'database'
+  // The organization detail page lives under Settings > Organizations.
+  if (pathname.startsWith('/organizations/')) return 'settings'
   const ownedByGlobalNav = GLOBAL_NAV_GROUPS.some((g) =>
     g.items.some((i) => isGlobalItemActive(pathname, i)),
   )

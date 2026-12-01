@@ -540,7 +540,9 @@
     },
     "breadcrumb": {
       "label": "Trilha de navegação",
-      "home": "Início"
+      "home": "Início",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "Início",

@@ -2,7 +2,10 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
+  BoxGlassIcon,
   EllipsisGlassIcon,
+  UsersGlassIcon,
+  FolderGlassIcon,
   SearchGlassIcon,
   TrashGlassIcon,
   UniversityGlassIcon,
@@ -26,6 +29,8 @@ import { formatAbsoluteTime, formatRelativeTime } from '@/lib/relativeTime'
 import { DeleteOrganizationDialog } from '../DeleteOrganizationDialog'
 import type { OrganizationResource } from '../../types/organization'
 import { OrgAvatar } from './OrgAvatar'
+import { OrgBanner } from './OrgDesign'
+import { resolveAccent, resolveBanner } from '@/lib/orgPresets'
 
 // Search and sort only earn their space once the list stops fitting at a glance.
 export const ORG_FILTER_THRESHOLD = 5
@@ -117,8 +122,8 @@ export function OrganizationCards({
             <li key={org.id}>
               <OrganizationCard
                 org={org}
-                projectCount={projectCounts?.[org.id]}
-                isDefault={defaultIds?.has(org.id) === true}
+                projectCount={org.project_count ?? projectCounts?.[org.id]}
+                isDefault={org.is_default ?? defaultIds?.has(org.id) === true}
               />
             </li>
           ))}
@@ -142,15 +147,28 @@ function OrganizationCard({
   return (
     <Card
       size="sm"
-      className="relative h-full transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-foreground/5"
+      className="relative h-full gap-3 transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-foreground/5"
     >
-      <div className="flex items-start gap-3 px-(--card-spacing)">
+      <div
+        data-org-accent={resolveAccent(org.accent)}
+        className="-mt-(--card-spacing)"
+      >
+        <OrgBanner
+          banner={resolveBanner(org.banner)}
+          accent={resolveAccent(org.accent)}
+          className="h-16 sm:h-16"
+        />
+      </div>
+      <div
+        data-org-accent={resolveAccent(org.accent)}
+        className="flex items-start gap-3 px-(--card-spacing)"
+      >
         <OrgAvatar
           id={org.id}
           name={org.name}
           avatarUrl={org.avatar_url}
           size="lg"
-          className="size-10 text-base"
+          className="-mt-9 size-11 rounded-xl text-base shadow-md ring-2 ring-white/80 dark:ring-white/15"
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -162,15 +180,33 @@ function OrganizationCard({
               {org.name}
             </Link>
             {isDefault ? (
-              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+              <span className="shrink-0 rounded-full bg-(--org-accent-soft) px-2 py-0.5 text-xs font-medium text-(--org-accent-fg)">
                 {t('organizationsList.defaultBadge')}
               </span>
             ) : null}
           </div>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          {org.description ? (
+            <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">
+              {org.description}
+            </p>
+          ) : null}
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
             {projectCount !== undefined ? (
-              <span>
+              <span className="inline-flex items-center gap-1">
+                <FolderGlassIcon className="size-4" aria-hidden="true" />
                 {t('organizationsList.projects', { count: projectCount })}
+              </span>
+            ) : null}
+            {org.app_count !== undefined ? (
+              <span className="inline-flex items-center gap-1">
+                <BoxGlassIcon className="size-4" aria-hidden="true" />
+                {t('organizationsList.apps', { count: org.app_count })}
+              </span>
+            ) : null}
+            {org.member_count !== undefined ? (
+              <span className="inline-flex items-center gap-1">
+                <UsersGlassIcon className="size-4" aria-hidden="true" />
+                {t('organizationsList.members', { count: org.member_count })}
               </span>
             ) : null}
             <Tooltip>

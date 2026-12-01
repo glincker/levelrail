@@ -535,7 +535,9 @@
     },
     "breadcrumb": {
       "label": "Breadcrumb",
-      "home": "Home"
+      "home": "Home",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "Home",

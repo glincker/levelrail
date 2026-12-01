@@ -22,6 +22,8 @@ import {
   type OrgActivityItem,
 } from '../../queries/organizationProfile'
 import { OrgAvatar } from './OrgAvatar'
+import { OrgBanner } from './OrgDesign'
+import { resolveAccent, resolveBanner } from '@/lib/orgPresets'
 
 function CountChip({
   icon,
@@ -42,7 +44,7 @@ function CountChip({
     </>
   )
   const cls =
-    'inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs text-foreground'
+    'inline-flex items-center gap-1.5 rounded-full bg-(--org-accent-soft) px-2.5 py-1 text-xs text-(--org-accent-fg)'
   return (
     <li>
       {to ? (
@@ -75,9 +77,14 @@ function toTimeline(
 
 export interface OrgHomeProps {
   organization: OrganizationResource
+  // Header action slot, e.g. the Edit profile button.
+  actions?: ReactNode
 }
 
-export function OrgHome({ organization }: OrgHomeProps) {
+const DESCRIPTION_CLAMP = 140
+
+export function OrgHome({ organization, actions }: OrgHomeProps) {
+  const [expanded, setExpanded] = useState(false)
   const { t } = useTranslation('settings')
   const summary = useQuery(orgSummaryQueryOptions(organization.id))
   const [more, setMore] = useState(false)
@@ -123,68 +130,99 @@ export function OrgHome({ organization }: OrgHomeProps) {
 
   return (
     <div className="space-y-4">
-      {/* A banner strip (banner and accent preset) renders above this row inside the same card. */}
-      <div className="flex flex-wrap items-center gap-4 rounded-xl bg-card p-(--glinr-card-pad) shadow-card ring-1 ring-foreground/10">
-        <OrgAvatar
-          id={organization.id}
-          name={organization.name}
-          avatarUrl={organization.avatar_url}
-          size="lg"
+      <div
+        data-org-accent={resolveAccent(organization.accent)}
+        className="overflow-hidden rounded-(--glinr-radius-card) bg-card shadow-card ring-1 ring-foreground/10"
+      >
+        <OrgBanner
+          banner={resolveBanner(organization.banner)}
+          accent={resolveAccent(organization.accent)}
         />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-semibold">
-            {organization.name}
-          </h2>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            {organization.slug ? (
-              <>
-                <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
-                  {organization.slug}
-                </code>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={copySlug}
-                >
-                  <CopyGlassIcon size="1.2em" aria-hidden="true" />
-                  {copied
-                    ? t('organizationHome.copied')
-                    : t('organizationHome.copySlug')}
-                </Button>
-              </>
-            ) : (
-              <span>{t('organizationHome.noSlug')}</span>
-            )}
+        <div className="px-(--glinr-card-pad) pb-(--glinr-card-pad)">
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+            <OrgAvatar
+              id={organization.id}
+              name={organization.name}
+              avatarUrl={organization.avatar_url}
+              size="lg"
+              className="-mt-10 size-20 rounded-2xl text-2xl shadow-md ring-2 ring-white/80 dark:ring-white/15"
+            />
+            <div className="min-w-0 flex-1 self-end">
+              <h2 className="truncate text-xl font-semibold">
+                {organization.name}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                {organization.slug ? (
+                  <>
+                    <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                      {organization.slug}
+                    </code>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={copySlug}
+                    >
+                      <CopyGlassIcon size="1.2em" aria-hidden="true" />
+                      {copied
+                        ? t('organizationHome.copied')
+                        : t('organizationHome.copySlug')}
+                    </Button>
+                  </>
+                ) : (
+                  <span>{t('organizationHome.noSlug')}</span>
+                )}
+              </div>
+            </div>
+            {actions}
           </div>
           {organization.description ? (
-            <p className="mt-1 text-sm">{organization.description}</p>
+            <div className="mt-3 max-w-3xl text-sm">
+              <p className={expanded ? '' : 'line-clamp-2'}>
+                {organization.description}
+              </p>
+              {organization.description.length > DESCRIPTION_CLAMP ? (
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  className="mt-0.5 rounded text-xs text-muted-foreground underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  onClick={() => {
+                    setExpanded((v) => !v)
+                  }}
+                >
+                  {expanded
+                    ? t('organizationDetail.showLess')
+                    : t('organizationDetail.showMore')}
+                </button>
+              ) : null}
+            </div>
           ) : null}
           {loaded ? (
             <ul
               aria-label={t('organizationToc.counts')}
-              className="mt-2 flex flex-wrap gap-1.5"
+              className="mt-3 flex flex-wrap gap-2"
             >
               <CountChip
-                icon={<UsersGlassIcon size="1.1em" aria-hidden="true" />}
+                icon={<UsersGlassIcon size="1.2em" aria-hidden="true" />}
                 label={t('organizationHome.members')}
                 count={counts?.members ?? 0}
                 to="/settings/teams"
               />
               <CountChip
-                icon={<FolderGlassIcon size="1.1em" aria-hidden="true" />}
+                icon={<FolderGlassIcon size="1.2em" aria-hidden="true" />}
                 label={t('organizationHome.projects')}
                 count={counts?.projects ?? 0}
                 to="/projects"
               />
               <CountChip
-                icon={<LayersGlassIcon size="1.1em" aria-hidden="true" />}
+                icon={<LayersGlassIcon size="1.2em" aria-hidden="true" />}
                 label={t('organizationHome.environments')}
                 count={counts?.environments ?? 0}
               />
               {(counts?.pending_invites ?? 0) > 0 ? (
                 <CountChip
-                  icon={<MailGlassIcon size="1.1em" aria-hidden="true" />}
+                  icon={<MailGlassIcon size="1.2em" aria-hidden="true" />}
+
                   label={t('organizationHome.pendingInvites')}
                   count={counts?.pending_invites ?? 0}
                   to="/settings/teams"

@@ -524,7 +524,9 @@
     },
     "breadcrumb": {
       "label": "パンくずリスト",
-      "home": "ホーム"
+      "home": "ホーム",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "ホーム",

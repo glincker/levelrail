@@ -53,9 +53,11 @@ const scopeLabel: Record<SharedEnvScope, string> = {
 export function SharedEnvSecretsCard({
   scope,
   id,
+  bare = false,
 }: {
   scope: SharedEnvScope
   id: string
+  bare?: boolean
 }) {
   const [revealValue, setRevealValue] = useState(false)
   const [notConfigured, setNotConfigured] = useState(false)
@@ -100,20 +102,26 @@ export function SharedEnvSecretsCard({
         : null
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <LockGlassIcon className="size-5" />
-          Secret shared variables
-        </CardTitle>
-        <CardDescription>
-          Encrypted values shared with every app filed under this{' '}
-          {scopeLabel[scope]}, resolved fresh at deploy time. There is no way to
-          view a value once saved: this only writes a value, it never reads one
-          back.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <Card
+      className={
+        bare ? 'gap-0 bg-transparent py-0 shadow-none ring-0' : undefined
+      }
+    >
+      {bare ? null : (
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <LockGlassIcon className="size-5" />
+            Secret shared variables
+          </CardTitle>
+          <CardDescription>
+            Encrypted values shared with every app filed under this{' '}
+            {scopeLabel[scope]}, resolved fresh at deploy time. There is no way
+            to view a value once saved: this only writes a value, it never reads
+            one back.
+          </CardDescription>
+        </CardHeader>
+      )}
+      <CardContent className={bare ? 'px-0' : undefined}>
         {secretKeys.length > 0 ? (
           <ul className="mb-4 space-y-1 rounded-md border border-border p-2">
             {secretKeys.map((k) => (
@@ -147,6 +155,7 @@ export function SharedEnvSecretsCard({
           }}
         >
           <SecretKeyValueFields
+            inline={bare}
             idPrefix={`${scope}-${id}-shared-secret`}
             register={register}
             errors={formState.errors}

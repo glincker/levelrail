@@ -383,7 +383,9 @@
     },
     "breadcrumb": {
       "label": "Ruta de navegación",
-      "home": "Inicio"
+      "home": "Inicio",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "Inicio",

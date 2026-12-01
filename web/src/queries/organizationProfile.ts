@@ -60,6 +60,8 @@ export interface OrgProfilePatch {
   name?: string
   slug?: string
   description?: string
+  banner?: string
+  accent?: string
 }
 
 export const orgHomeKeys = {
@@ -173,11 +175,36 @@ function useInvalidateOrg(id: string) {
 }
 
 export function useUpdateOrganization(id: string) {
+  const qc = useQueryClient()
   const invalidate = useInvalidateOrg(id)
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (patch: OrgProfilePatch) => patchOrganization(id, patch),
-    onSuccess: invalidate,
+    // Optimistic so the header, cards and swatches follow the click at once.
+    onMutate: async (patch) => {
+      await qc.cancelQueries({ queryKey: organizationKeys.all })
+      const detail = qc.getQueryData<OrganizationResource>(
+        organizationKeys.detail(id),
+      )
+      const list = qc.getQueryData<OrganizationResource[]>(
+        organizationKeys.list(),
+      )
+      if (detail) {
+        qc.setQueryData(organizationKeys.detail(id), { ...detail, ...patch })
+      }
+      if (list) {
+        qc.setQueryData(
+          organizationKeys.list(),
+          list.map((o) => (o.id === id ? { ...o, ...patch } : o)),
+        )
+      }
+      return { detail, list }
+    },
+    onError: (_err, _patch, ctx) => {
+      if (ctx?.detail) qc.setQueryData(organizationKeys.detail(id), ctx.detail)
+      if (ctx?.list) qc.setQueryData(organizationKeys.list(), ctx.list)
+    },
+    onSettled: invalidate,
   })
 }
 

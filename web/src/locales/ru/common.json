@@ -551,7 +551,9 @@
     },
     "breadcrumb": {
       "label": "Навигационная цепочка",
-      "home": "Главная"
+      "home": "Главная",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "Главная",
