@@ -4473,6 +4473,15 @@
     "tooLarge": "That image is too large.",
     "dimensions": "That image has too many pixels.",
     "invalid": "That file is not a readable image.",
-    "generic": "Upload failed. Try again."
+    "generic": "Upload failed. Try again.",
+    "urlInvalid": "That is not a valid image address.",
+    "urlBlocked": "That address is not allowed.",
+    "urlFetchFailed": "The server could not download that image.",
+    "urlDisabled": "Importing from a URL is turned off.",
+    "fromUrl": "From URL",
+    "urlLabel": "Image address",
+    "urlPlaceholder": "https://example.com/photo.png",
+    "import": "Import",
+    "cancel": "Cancel"
   }
 }

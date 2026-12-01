@@ -1164,6 +1164,7 @@ Endpoints for:
 | GET | /api/v1/organizations/{id}/banner-image | AbilityRead | handleGetOrganizationBannerImage |
 | PUT | /api/v1/organizations/{id}/banner-image | AbilityWrite | handlePutOrganizationBannerImage |
 | DELETE | /api/v1/organizations/{id}/banner-image | AbilityWrite | handleDeleteOrganizationBannerImage |
+| POST | /api/v1/organizations/{id}/banner-image/import | AbilityWrite | handleImportOrganizationBannerImage |
 
 ## Nodes
 
@@ -2726,6 +2727,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/account/avatar | Public | handleGetMyAvatar |
 | PUT | /api/v1/account/avatar | Public | handlePutMyAvatar |
 | DELETE | /api/v1/account/avatar | Public | handleDeleteMyAvatar |
+| POST | /api/v1/account/avatar/import | Public | handleImportMyAvatar |
 | POST | /mcp | Public |  |
 
 ## See also

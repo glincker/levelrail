@@ -168,6 +168,26 @@ export function putImage(
   })
 }
 
+// Server-side fetch of an image URL; a 404 means an older server without the route.
+export async function postImageImport(
+  path: string,
+  url: string,
+): Promise<void> {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  })
+  await failIfNotOk(res, 'import image')
+}
+
+export function importOrganizationBannerImage(
+  id: string,
+  url: string,
+): Promise<void> {
+  return postImageImport(`${orgPath(id)}/banner-image/import`, url)
+}
+
 export function putOrganizationAvatar(
   id: string,
   file: Blob,
@@ -282,6 +302,15 @@ export function useRemoveOrgBannerImage(id: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: () => deleteOrganizationBannerImage(id),
+    onSuccess: invalidate,
+  })
+}
+
+export function useImportOrgBannerImage(id: string) {
+  const invalidate = useInvalidateOrg(id)
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (url: string) => importOrganizationBannerImage(id, url),
     onSuccess: invalidate,
   })
 }

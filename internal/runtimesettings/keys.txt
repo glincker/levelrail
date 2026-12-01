@@ -718,6 +718,7 @@ previews.migrate_wait
 profile.gravatar_cache_max
 profile.gravatar_cache_ttl
 profile.gravatar_enabled
+profile.image_url_import_enabled
 projects.archive_max_entries
 projects.archive_max_spec_bytes
 projects.archive_max_total_bytes

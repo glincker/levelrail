@@ -1232,6 +1232,8 @@ OPERATIONS: Dict[str, Operation] = {
     "handleImportDashboard": Operation("POST", "/api/v1/dashboards/import", True, False),
     "handleImportK8s": Operation("POST", "/api/v1/import/k8s", True, False),
     "handleImportLoadBalancer": Operation("POST", "/api/v1/apps/{name}/loadbalancer/import", True, False),
+    "handleImportMyAvatar": Operation("POST", "/api/v1/account/avatar/import", True, False),
+    "handleImportOrganizationBannerImage": Operation("POST", "/api/v1/organizations/{id}/banner-image/import", True, False),
     "handleImportPlan": Operation("POST", "/api/v1/imports/plan", True, False),
     "handleImportProject": Operation("POST", "/api/v1/projects/import", True, False),
     "handleImportProjectPlan": Operation("POST", "/api/v1/projects/import/plan", True, False),

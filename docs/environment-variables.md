@@ -136,6 +136,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROFILE_GRAVATAR_CACHE_MAX` | [`profile.gravatar_cache_max`](/runtime-settings#security) | `256` |
 | `APP_PROFILE_GRAVATAR_CACHE_TTL` | [`profile.gravatar_cache_ttl`](/runtime-settings#security) | `1h` |
 | `APP_PROFILE_GRAVATAR_ENABLED` | [`profile.gravatar_enabled`](/runtime-settings#security) | `false` |
+| `APP_PROFILE_IMAGE_URL_IMPORT_ENABLED` | [`profile.image_url_import_enabled`](/runtime-settings#security) | `true` |
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings#security) | `12` |
 | `APP_REGISTRY_TOKEN_RATE_LIMIT_RPM` | [`registry.token_rate_limit_rpm`](/runtime-settings#security) | `120` |
 | `APP_SECRET_PROVIDER_CACHE_TTL_SECONDS` | [`secrets.provider_cache_ttl_seconds`](/runtime-settings#security) | `60` |

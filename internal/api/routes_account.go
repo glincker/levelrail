@@ -13,6 +13,7 @@ func (rt *Router) registerAccountSelfRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/account/avatar", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleGetMyAvatar))
 	mux.HandleFunc("PUT /api/v1/account/avatar", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handlePutMyAvatar))
 	mux.HandleFunc("DELETE /api/v1/account/avatar", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleDeleteMyAvatar))
+	mux.HandleFunc("POST /api/v1/account/avatar/import", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleImportMyAvatar))
 	mux.HandleFunc("GET /api/v1/users/{id}/avatar", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleGetUserAvatar))
 	mux.HandleFunc("POST /api/v1/auth/export", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleStartExport))
 	mux.HandleFunc("GET /api/v1/auth/export/{id}", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleExportStatus))

@@ -268,6 +268,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"DELETE /api/v1/organizations/{id}":                                                     "requireAbility, handler checks scope: handleDeleteOrganization",
 	"DELETE /api/v1/organizations/{id}/banner-image":                                        "requireAbility, handler checks scope: handleDeleteOrganizationBannerImage",
 	"GET /api/v1/organizations/{id}/banner-image":                                           "requireAbility, handler checks scope: handleGetOrganizationBannerImage",
+	"POST /api/v1/organizations/{id}/banner-image/import":                                   "requireAbility, handler checks scope: handleImportOrganizationBannerImage",
 	"PUT /api/v1/organizations/{id}/banner-image":                                           "requireAbility, handler checks scope: handlePutOrganizationBannerImage",
 	"GET /api/v1/users/{id}/avatar":                                                         "requireAbilityDecided wrapper, handler checks scope: handleGetUserAvatar",
 	"DELETE /api/v1/organizations/{id}/avatar":                                              "requireAbility, handler checks scope: handleDeleteOrganizationAvatar",

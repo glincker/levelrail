@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { putImage } from './organizationProfile'
+import { postImageImport, putImage } from './organizationProfile'
 import { useApiMutation } from './useApiMutation'
 
 export const ACCOUNT_AVATAR_MAX_BYTES = Number(
@@ -49,6 +49,14 @@ export function useRemoveMyAvatar() {
         )
       }
     },
+    invalidate: [selfAvatarVersionKey],
+  })
+}
+
+export function useImportMyAvatar() {
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: (url: string) => postImageImport(`${PATH}/import`, url),
     invalidate: [selfAvatarVersionKey],
   })
 }

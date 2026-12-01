@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2495 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2497 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1209,6 +1209,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handleDeleteMyAvatar", Description: ""},
 	{Method: "GET", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handleGetMyAvatar", Description: ""},
 	{Method: "PUT", Path: "/api/v1/account/avatar", Ability: "Public", Group: "Other", Handler: "handlePutMyAvatar", Description: ""},
+	{Method: "POST", Path: "/api/v1/account/avatar/import", Ability: "Public", Group: "Other", Handler: "handleImportMyAvatar", Description: ""},
 	{Method: "GET", Path: "/api/v1/addons", Ability: "AbilityRead", Group: "Other", Handler: "handleListAddons", Description: ""},
 	{Method: "GET", Path: "/api/v1/addons/index", Ability: "AbilityRead", Group: "Other", Handler: "handleAddonsIndex", Description: ""},
 	{Method: "POST", Path: "/api/v1/addons/install", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsInstall", Description: ""},
@@ -2218,6 +2219,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/organizations/{id}/banner-image", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteOrganizationBannerImage", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/{id}/banner-image", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetOrganizationBannerImage", Description: ""},
 	{Method: "PUT", Path: "/api/v1/organizations/{id}/banner-image", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handlePutOrganizationBannerImage", Description: ""},
+	{Method: "POST", Path: "/api/v1/organizations/{id}/banner-image/import", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleImportOrganizationBannerImage", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/{id}/bindings", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrgBindings", Description: ""},
 	{Method: "POST", Path: "/api/v1/organizations/{id}/bindings", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleCreateOrgBinding", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/organizations/{id}/bindings/{bid}", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleDeleteOrgBinding", Description: ""},

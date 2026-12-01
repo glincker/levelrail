@@ -1224,6 +1224,8 @@ var Operations = map[string]Operation{
 	"handleImportDashboard":                    {Method: "POST", Path: "/api/v1/dashboards/import", HasBody: true, Stream: false},
 	"handleImportK8s":                          {Method: "POST", Path: "/api/v1/import/k8s", HasBody: true, Stream: false},
 	"handleImportLoadBalancer":                 {Method: "POST", Path: "/api/v1/apps/{name}/loadbalancer/import", HasBody: true, Stream: false},
+	"handleImportMyAvatar":                     {Method: "POST", Path: "/api/v1/account/avatar/import", HasBody: true, Stream: false},
+	"handleImportOrganizationBannerImage":      {Method: "POST", Path: "/api/v1/organizations/{id}/banner-image/import", HasBody: true, Stream: false},
 	"handleImportPlan":                         {Method: "POST", Path: "/api/v1/imports/plan", HasBody: true, Stream: false},
 	"handleImportProject":                      {Method: "POST", Path: "/api/v1/projects/import", HasBody: true, Stream: false},
 	"handleImportProjectPlan":                  {Method: "POST", Path: "/api/v1/projects/import/plan", HasBody: true, Stream: false},

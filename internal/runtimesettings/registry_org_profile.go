@@ -13,6 +13,7 @@ const (
 	KeyProfileGravatarEnabled = "profile.gravatar_enabled"
 	KeyProfileGravatarTTL     = "profile.gravatar_cache_ttl"
 	KeyProfileGravatarMax     = "profile.gravatar_cache_max"
+	KeyProfileImageURLImport  = "profile.image_url_import_enabled"
 )
 
 func init() {
@@ -69,5 +70,11 @@ func init() {
 		Env: "APP_PROFILE_GRAVATAR_CACHE_MAX", Apply: ApplyLive, CheckValue: intRangeCheck(16, 500),
 		Title:       "Gravatar cache size",
 		Description: "Most Gravatar images kept in memory at once, from 16 to 500, which keeps the cache under about 64 MiB.",
+	})
+	Register(Definition{
+		Key: KeyProfileImageURLImport, Category: CategorySecurity, Kind: KindBool, Default: "true",
+		Env: "APP_PROFILE_IMAGE_URL_IMPORT_ENABLED", Apply: ApplyLive,
+		Title:       "Import profile images from a URL",
+		Description: "Let users give an https link for their photo or an organization banner. The server downloads, checks and re-encodes the image and never stores the link.",
 	})
 }

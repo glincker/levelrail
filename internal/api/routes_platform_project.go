@@ -63,6 +63,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/organizations/{id}/banner-image", rt.requireAbility(AbilityRead, rt.handleGetOrganizationBannerImage))
 	mux.HandleFunc("PUT /api/v1/organizations/{id}/banner-image", rt.requireAbility(AbilityWrite, rt.handlePutOrganizationBannerImage))
 	mux.HandleFunc("DELETE /api/v1/organizations/{id}/banner-image", rt.requireAbility(AbilityWrite, rt.handleDeleteOrganizationBannerImage))
+	mux.HandleFunc("POST /api/v1/organizations/{id}/banner-image/import", rt.requireAbility(AbilityWrite, rt.handleImportOrganizationBannerImage))
 	mux.HandleFunc("GET /api/v1/organizations/presets", rt.requireAbility(AbilityRead, rt.handleListOrganizationPresets))
 	mux.HandleFunc("GET /api/v1/organizations/{id}/summary", rt.requireAbility(AbilityRead, rt.handleGetOrganizationSummary))
 	mux.HandleFunc("GET /api/v1/organizations/{id}/activity", rt.requireAbility(AbilityRead, rt.handleListOrganizationActivity))

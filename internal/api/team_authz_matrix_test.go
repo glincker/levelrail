@@ -102,6 +102,7 @@ func otherTeamPath(pattern string) string {
 // a tenant may reach; each must only touch the caller's own records.
 var tenantSessionOnly = map[string]string{
 	"GET /api/v1/account/avatar":                               "the caller's own uploaded photo",
+	"POST /api/v1/account/avatar/import":                       "fetches a public https image and replaces only the caller's own photo",
 	"PUT /api/v1/account/avatar":                               "replaces only the caller's own photo",
 	"DELETE /api/v1/account/avatar":                            "removes only the caller's own photo",
 	"GET /api/v1/users/{id}/avatar":                            "a profile photo is visible to every signed-in member, no listing, 404 when none",

@@ -28,6 +28,8 @@ import { passkeysQueryOptions } from '../../queries/passkeys'
 import { teamListQueryOptions } from '../../queries/teams'
 import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import { MAX_DISPLAY_NAME } from './profileLimits'
+import { ImageUrlField } from '../ImageUrlField'
+import { useImportMyAvatar } from '../../queries/accountAvatar'
 import { ProfilePhotoControl } from './ProfilePhotoControl'
 
 export function ProfileCard() {
@@ -40,6 +42,9 @@ export function ProfileCard() {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [photoError, setPhotoError] = useState('')
+  const [urlOpen, setUrlOpen] = useState(false)
+  const [urlUnsupported, setUrlUnsupported] = useState(false)
+  const importAvatar = useImportMyAvatar()
   const editRef = useRef<HTMLButtonElement>(null)
   const inputId = useId()
   const titleId = useId()
@@ -91,7 +96,11 @@ export function ProfileCard() {
       </div>
       <div className="flex flex-col items-center gap-3 px-4 pb-4 sm:flex-row sm:items-end">
         <div className="-mt-12">
-          <ProfilePhotoControl name={name} onError={setPhotoError} />
+          <ProfilePhotoControl
+            name={name}
+            onError={setPhotoError}
+            onFromUrl={urlUnsupported ? undefined : () => setUrlOpen(true)}
+          />
         </div>
         <div className="min-w-0 flex-1 space-y-1.5 text-center sm:text-left">
           {editing ? (
@@ -221,6 +230,13 @@ export function ProfileCard() {
               </li>
             ) : null}
           </ul>
+          {urlOpen ? (
+            <ImageUrlField
+              onImport={(url) => importAvatar.mutateAsync(url)}
+              onClose={() => setUrlOpen(false)}
+              onUnsupported={() => setUrlUnsupported(true)}
+            />
+          ) : null}
           {photoError ? (
             <p role="alert" className="text-xs text-tone-danger-fg">
               {photoError}

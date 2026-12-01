@@ -1012,6 +1012,7 @@ type Router struct {
 
 	accountSelf  accountSelfState
 	gravatar     gravatarResolver
+	imageImport  imageImporter
 	cpDRMaterial EscrowMaterialReader
 	authLib      authLibState // the library engine behind token and device routes
 

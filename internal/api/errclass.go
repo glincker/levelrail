@@ -53,6 +53,10 @@ const (
 	errCodeImageTooLarge       = "image_too_large"
 	errCodeImageDimensions     = "image_dimensions_too_large"
 	errCodeImageInvalid        = "image_invalid"
+	errCodeImageURLInvalid     = "image_url_invalid"
+	errCodeImageURLBlocked     = "image_url_blocked"
+	errCodeImageURLFetchFailed = "image_url_fetch_failed"
+	errCodeImageURLDisabled    = "image_url_import_disabled"
 	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   CameraGlassIcon,
+  LinkGlassIcon,
   TrashGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
@@ -34,9 +35,12 @@ const RING_RADIUS = 46
 export function ProfilePhotoControl({
   name,
   onError,
+  onFromUrl,
 }: {
   name: string
   onError: (message: string) => void
+  /** Opens the inline URL field; omitted when the server has no import route. */
+  onFromUrl?: () => void
 }) {
   const { t } = useTranslation('settings')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -129,6 +133,12 @@ export function ProfilePhotoControl({
             <UploadGlassIcon aria-hidden="true" />
             {t('accountPage.photo.upload')}
           </DropdownMenuItem>
+          {onFromUrl ? (
+            <DropdownMenuItem onClick={onFromUrl}>
+              <LinkGlassIcon aria-hidden="true" />
+              {t('imageUpload.fromUrl')}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem
             onClick={() => save.mutate({ gravatar: !gravatarOn })}
           >

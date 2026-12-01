@@ -246,3 +246,113 @@ func TestProfileImages_GravatarRedirectPolicy(t *testing.T) {
 		t.Error("cleartext redirect allowed")
 	}
 }
+
+type importRT struct {
+	body     []byte
+	ctype    string
+	code     int
+	location string
+	calls    atomic.Int32
+}
+
+func (g *importRT) RoundTrip(r *http.Request) (*http.Response, error) {
+	g.calls.Add(1)
+	h := http.Header{"Content-Type": []string{g.ctype}}
+	if g.location != "" {
+		h.Set("Location", g.location)
+	}
+	return &http.Response{StatusCode: g.code, Header: h, Body: io.NopCloser(bytes.NewReader(g.body)), Request: r}, nil
+}
+
+func importPost(t *testing.T, f *teamFixture, path, url, role string) *httptest.ResponseRecorder {
+	t.Helper()
+	return imgDo(t, f, http.MethodPost, path, []byte(`{"url":"`+url+`"}`), "application/json", role)
+}
+
+func TestProfileImages_URLImport(t *testing.T) {
+	f := newTeamFixture(t)
+	acct := "/api/v1/account/avatar/import"
+	banner := "/api/v1/organizations/" + teamA + "/banner-image/import"
+	fake := &importRT{body: orgPNG(t, 40, 40), ctype: "text/html", code: http.StatusOK}
+	f.rt.imageImport.client = &http.Client{Transport: fake}
+
+	// Happy path: declared content type is ignored, bytes are sniffed and re-encoded.
+	if rec := importPost(t, f, acct, "https://img.example/a.png?token=secret", store.TeamRoleDeveloper); rec.Code != http.StatusOK {
+		t.Fatalf("import = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := imgDo(t, f, http.MethodGet, "/api/v1/account/avatar", nil, "", store.TeamRoleDeveloper); rec.Code != http.StatusOK {
+		t.Errorf("stored avatar = %d", rec.Code)
+	}
+	// Another user's import never touches someone else's photo.
+	if rec := imgDo(t, f, http.MethodGet, "/api/v1/account/avatar", nil, "", store.TeamRoleViewer); rec.Code != http.StatusNotFound {
+		t.Errorf("viewer got a photo they never set: %d", rec.Code)
+	}
+	// Banner needs manage rights.
+	if rec := importPost(t, f, banner, "https://img.example/b.png", store.TeamRoleViewer); rec.Code != http.StatusForbidden {
+		t.Errorf("viewer banner import = %d, want 403", rec.Code)
+	}
+	if rec := importPost(t, f, banner, "https://img.example/b.png", store.TeamRoleAdmin); rec.Code != http.StatusOK {
+		t.Errorf("admin banner import = %d %s", rec.Code, rec.Body.String())
+	}
+
+	for _, u := range []string{"http://img.example/a.png", "https://user:pw@img.example/a.png", "https://img.example:8443/a.png", "ftp://img.example/a.png", "not a url"} {
+		before := fake.calls.Load()
+		rec := importPost(t, f, acct, u, store.TeamRoleDeveloper)
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), errCodeImageURLInvalid) || fake.calls.Load() != before {
+			t.Errorf("%q = %d %s calls %d", u, rec.Code, rec.Body.String(), fake.calls.Load()-before)
+		}
+	}
+
+	for name, c := range map[string]struct {
+		body []byte
+		want string
+	}{
+		"svg":  {[]byte(`<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>`), errCodeImageUnsupported},
+		"html": {[]byte("<html><script>alert(1)</script></html>"), errCodeImageUnsupported},
+	} {
+		fake.body = c.body
+		if rec := importPost(t, f, acct, "https://img.example/x", store.TeamRoleDeveloper); rec.Code != http.StatusUnsupportedMediaType || !strings.Contains(rec.Body.String(), c.want) {
+			t.Errorf("%s = %d %s", name, rec.Code, rec.Body.String())
+		}
+	}
+	fake.body = append(orgPNG(t, 20, 20), make([]byte, 300<<10)...)
+	if rec := importPost(t, f, acct, "https://img.example/big", store.TeamRoleDeveloper); rec.Code != http.StatusRequestEntityTooLarge {
+		t.Errorf("oversize = %d %s", rec.Code, rec.Body.String())
+	}
+	fake.code = http.StatusNotFound
+	if rec := importPost(t, f, acct, "https://img.example/gone", store.TeamRoleDeveloper); rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), errCodeImageURLFetchFailed) {
+		t.Errorf("404 = %d %s", rec.Code, rec.Body.String())
+	}
+
+	env := map[string]string{"APP_PROFILE_IMAGE_URL_IMPORT_ENABLED": "false"}
+	f.rt.runtimeSettings = runtimesettings.New(f.db, func(k string) (string, bool) { v, ok := env[k]; return v, ok })
+	if rec := importPost(t, f, acct, "https://img.example/a.png", store.TeamRoleDeveloper); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), errCodeImageURLDisabled) {
+		t.Errorf("disabled = %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// The real guarded client refuses private, loopback and metadata targets at dial time, and
+// refuses a redirect to http or off the default port.
+func TestProfileImages_URLImportRealGuard(t *testing.T) {
+	f := newTeamFixture(t)
+	for _, u := range []string{"https://127.0.0.1/a.png", "https://localhost/a.png", "https://169.254.169.254/latest", "https://10.0.0.5/a.png", "https://[::1]/a.png"} {
+		rec := importPost(t, f, "/api/v1/account/avatar/import", u, store.TeamRoleDeveloper)
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), errCodeImageURLBlocked) {
+			t.Errorf("%s = %d %s, want blocked", u, rec.Code, rec.Body.String())
+		}
+	}
+	check := f.rt.imageImport.httpClient().CheckRedirect
+	mk := func(u string) *http.Request {
+		r, _ := http.NewRequestWithContext(context.Background(), http.MethodGet, u, nil)
+		return r
+	}
+	if check(mk("http://img.example/a"), nil) == nil || check(mk("https://img.example:8443/a"), nil) == nil {
+		t.Error("insecure redirect allowed")
+	}
+	if check(mk("https://img.example/a"), nil) != nil {
+		t.Error("https redirect refused")
+	}
+	if check(mk("https://img.example/a"), make([]*http.Request, 4)) == nil {
+		t.Error("fourth redirect allowed")
+	}
+}

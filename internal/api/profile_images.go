@@ -79,7 +79,12 @@ func (rt *Router) readUploadImage(w http.ResponseWriter, r *http.Request, bytesK
 		writeCodedError(w, http.StatusRequestEntityTooLarge, errCodeImageTooLarge, fmt.Sprintf("the image is larger than %d bytes", maxBytes))
 		return nil, "", false
 	}
-	encoded, prob := reencodeImage(raw, r.Header.Get("Content-Type"), maxDim, maxBytes*imageStoredFactor)
+	return finishImage(w, raw, r.Header.Get("Content-Type"), maxBytes, maxDim)
+}
+
+// finishImage validates and re-encodes raw, writing the problem response on failure.
+func finishImage(w http.ResponseWriter, raw []byte, declared string, maxBytes int64, maxDim int) (encoded []byte, sha string, ok bool) {
+	encoded, prob := reencodeImage(raw, declared, maxDim, maxBytes*imageStoredFactor)
 	if prob != nil {
 		writeCodedError(w, prob.status, prob.code, prob.msg)
 		return nil, "", false
@@ -107,6 +112,13 @@ func serveStoredImage(w http.ResponseWriter, r *http.Request, a store.OrgAvatar)
 
 // handlePutOrganizationBannerImage handles PUT /api/v1/organizations/{id}/banner-image.
 func (rt *Router) handlePutOrganizationBannerImage(w http.ResponseWriter, r *http.Request) {
+	rt.putOrganizationBannerImage(w, r, func(string) ([]byte, string, bool) {
+		return rt.readUploadImage(w, r, runtimesettings.KeyOrgsBannerMaxBytes, runtimesettings.KeyOrgsBannerMaxDimension)
+	}, new(string))
+}
+
+// putOrganizationBannerImage checks the caller, then stores what read produces; read gets the org id.
+func (rt *Router) putOrganizationBannerImage(w http.ResponseWriter, r *http.Request, read func(string) ([]byte, string, bool), sourceHost *string) {
 	id := r.PathValue("id")
 	db := rt.orgProfile()
 	if db == nil {
@@ -129,7 +141,7 @@ func (rt *Router) handlePutOrganizationBannerImage(w http.ResponseWriter, r *htt
 		rt.internalError(w, "api: put banner image: load", err, slog.String("id", id))
 		return
 	}
-	encoded, sha, ok := rt.readUploadImage(w, r, runtimesettings.KeyOrgsBannerMaxBytes, runtimesettings.KeyOrgsBannerMaxDimension)
+	encoded, sha, ok := read(id)
 	if !ok {
 		return
 	}
@@ -137,7 +149,7 @@ func (rt *Router) handlePutOrganizationBannerImage(w http.ResponseWriter, r *htt
 		rt.internalError(w, "api: put banner image", err, slog.String("id", id))
 		return
 	}
-	rt.auditOrgAction(r, AuditActionOrgBannerImageUpdated, id, map[string]any{"org_id": id, "bytes": len(encoded)})
+	rt.auditOrgAction(r, AuditActionOrgBannerImageUpdated, id, map[string]any{"org_id": id, "bytes": len(encoded), "source_host": *sourceHost})
 	rt.recordTeamEvent(r, id, caller.userID, AuditActionOrgBannerImageUpdated, "", "")
 	o, err := rt.organizations.GetOrganization(r.Context(), id)
 	if err != nil {
@@ -216,6 +228,12 @@ func (rt *Router) userAvatarDB() userAvatarStore {
 
 // handlePutMyAvatar handles PUT /api/v1/account/avatar: the caller's own photo, raw image body.
 func (rt *Router) handlePutMyAvatar(w http.ResponseWriter, r *http.Request) {
+	rt.putMyAvatar(w, r, func() ([]byte, string, bool) {
+		return rt.readUploadImage(w, r, runtimesettings.KeyAccountAvatarMaxBytes, runtimesettings.KeyAccountAvatarMaxDim)
+	})
+}
+
+func (rt *Router) putMyAvatar(w http.ResponseWriter, r *http.Request, read func() ([]byte, string, bool)) {
 	userID, viaSession, ok := rt.accountCaller(w, r, AbilityWrite)
 	if !ok {
 		return
@@ -225,7 +243,7 @@ func (rt *Router) handlePutMyAvatar(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "profile photos are not available on this server")
 		return
 	}
-	encoded, sha, ok := rt.readUploadImage(w, r, runtimesettings.KeyAccountAvatarMaxBytes, runtimesettings.KeyAccountAvatarMaxDim)
+	encoded, sha, ok := read()
 	if !ok {
 		return
 	}
