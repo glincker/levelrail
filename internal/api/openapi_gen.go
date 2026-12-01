@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2502 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2506 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -708,6 +708,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/security/sessions", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListSecuritySessions", Description: ""},
 	{Method: "POST", Path: "/api/v1/security/sessions/revoke-others", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeOtherSecuritySessions", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/security/sessions/{id}", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeSecuritySession", Description: ""},
+	{Method: "GET", Path: "/api/v1/security/summary", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSecuritySummary", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/ai-assistant", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetAIAssistantSettings", Description: "BYOK AI assistant settings (ai_settings.go): GET is AbilityRead; PUT is AbilityRoot, the same tier PUT /api/v1/settings/ email uses for any other platform-wide credential-bearing config."},
 	{Method: "PUT", Path: "/api/v1/settings/ai-assistant", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateAIAssistantSettings", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/ai-assistant/providers", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListAIProviders", Description: ""},
@@ -817,6 +818,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/backups/health", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleBackupHealth", Description: "App service volume backups (app_volume_backups.go/ app_volume_backup_download.go/app_volume_backup_verify.go): the exact same ability tiers as the database routes just above, applied to a service's named volume instead of a managed database. See those handlers' own doc comments for the per-route reasoning this mirrors."},
 	{Method: "POST", Path: "/api/v1/backups/protect-all", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleProtectAll", Description: ""},
 	{Method: "POST", Path: "/api/v1/backups/protection/refresh", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleRefreshBackupProtection", Description: ""},
+	{Method: "GET", Path: "/api/v1/backups/summary", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleBackupsSummary", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/databases/{name}/backup-schedule", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleClearBackupSchedule", Description: ""},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/backup-schedule", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleSetBackupSchedule", Description: "Scheduled backup config: AbilityWriteSensitive, it decides where unattended backups go. No GET: handleGetDatabase already returns these fields."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/backup-schedule/pause", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handlePauseBackupSchedule", Description: ""},
@@ -1423,6 +1425,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/cloud-accounts/{id}/spend/estimate", Ability: "Public", Group: "Other", Handler: "handleCloudSpendEstimate", Description: ""},
 	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/spend/refresh", Ability: "Public", Group: "Other", Handler: "handleRefreshCloudSpend", Description: ""},
 	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/verify", Ability: "AbilityRoot", Group: "Other", Handler: "handleVerifyCloudAccount", Description: ""},
+	{Method: "GET", Path: "/api/v1/cloud/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleCloudSummary", Description: ""},
 	{Method: "GET", Path: "/api/v1/clusters", Ability: "AbilityRoot", Group: "Other", Handler: "handleListK8sClusters", Description: ""},
 	{Method: "POST", Path: "/api/v1/clusters", Ability: "AbilityRoot", Group: "Other", Handler: "handleConnectK8sCluster", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/clusters/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDisconnectK8sCluster", Description: ""},
@@ -2038,6 +2041,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/silences/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteSilence", Description: ""},
 	{Method: "GET", Path: "/api/v1/sleep", Ability: "AbilityRead", Group: "Other", Handler: "handleSleepFleet", Description: ""},
 	{Method: "GET", Path: "/api/v1/sleep/overview", Ability: "AbilityRead", Group: "Other", Handler: "handleSleepOverview", Description: ""},
+	{Method: "GET", Path: "/api/v1/slo/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleSLOSummary", Description: ""},
 	{Method: "GET", Path: "/api/v1/ssh-node-provisions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListSSHNodeProvisions", Description: ""},
 	{Method: "GET", Path: "/api/v1/ssh-node-provisions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetSSHNodeProvision", Description: ""},
 	{Method: "GET", Path: "/api/v1/sso/group-mappings", Ability: "AbilityRoot", Group: "Other", Handler: "handleListSSOGroupMappings", Description: ""},

@@ -362,6 +362,7 @@ Endpoints for:
 | PATCH | /api/v1/auth/passkeys/{id} | Session |  |
 | POST | /api/v1/auth/passkey-login/begin | Public |  |
 | POST | /api/v1/auth/passkey-login/finish | Public |  |
+| GET | /api/v1/security/summary | AbilityRead | handleSecuritySummary |
 
 </Accordion>
 
@@ -1591,6 +1592,7 @@ Endpoints for:
 | POST | /api/v1/backups/drill | AbilityWriteSensitive | handleBackupDrillLatest |
 | PUT | /api/v1/databases/{name}/backups/{historyId}/pin | AbilityWriteSensitive | handlePinBackup |
 | DELETE | /api/v1/databases/{name}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinBackup |
+| GET | /api/v1/backups/summary | AbilityRead | handleBackupsSummary |
 
 ## App Volume Backups / Restore
 
@@ -2734,6 +2736,8 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/account/avatar | Public | handleDeleteMyAvatar |
 | POST | /api/v1/account/avatar/import | Public | handleImportMyAvatar |
 | POST | /mcp | Public |  |
+| GET | /api/v1/slo/summary | AbilityRead | handleSLOSummary |
+| GET | /api/v1/cloud/summary | AbilityRead | handleCloudSummary |
 
 ## See also
 

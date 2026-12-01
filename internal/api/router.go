@@ -164,6 +164,7 @@ type Router struct {
 	siteDiag    siteDiagnosisCache
 
 	statusBuckets statusBucketCache
+	summaries     fleetSummaryCache
 
 	logger                 *slog.Logger
 	brand                  *brand.Brand
