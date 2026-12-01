@@ -17,6 +17,7 @@ import { DashboardTabBar } from './DashboardTabBar'
 import { ManageMenu } from './ManageMenu'
 import { ImportBoardDialog } from './ImportBoardDialog'
 import { NewDashboardDialog } from './NewDashboardDialog'
+import { PackSuggestion } from './PackSuggestion'
 import { RenameBoardDialog } from './RenameBoardDialog'
 import { useBoardActions } from './useBoardActions'
 
@@ -162,6 +163,10 @@ export function DashboardViews({
             }}
           />
         }
+      />
+      <PackSuggestion
+        busy={actions.busy}
+        onAdd={(doc) => actions.create(doc)}
       />
       <div
         role="tabpanel"

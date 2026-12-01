@@ -124,7 +124,11 @@
     "cost": {
       "name": "コスト",
       "description": "タグ別の月初来の支出と、その元となるリソース使用量。"
-    }
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "widgetsTitle": "このダッシュボードは空です",
@@ -135,7 +139,6 @@
     "saveFailed": "ダッシュボードを保存できませんでした",
     "imported": "{{name}} をインポートしました",
     "importFailed": "ダッシュボードをインポートできませんでした",
-    "notJson": "そのファイルは有効なJSONではありません。",
     "deleted": "ダッシュボードを削除しました",
     "deleteFailed": "ダッシュボードを削除できませんでした",
     "created": "{{name}} を作成しました",

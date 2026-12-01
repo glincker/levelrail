@@ -1,0 +1,25 @@
+version: 1
+name: App reliability
+description: Latency, error rate, open alerts and deploys for one app, to spot a regression fast.
+time_range: 6h
+refresh_seconds: 30
+pack:
+  id: app-reliability
+  version: "1"
+widgets:
+  - id: errors
+    type: error_rate
+    size: M
+    target: {kind: app, name: "{app}"}
+  - id: latency
+    type: request_percentiles
+    size: M
+    target: {kind: app, name: "{app}"}
+  - id: alerts
+    type: alert_status
+    size: S
+    target: {kind: app, name: "{app}"}
+  - id: deploys
+    type: deploy_timeline
+    size: M
+    target: {kind: app, name: "{app}"}

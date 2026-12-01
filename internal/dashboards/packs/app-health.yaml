@@ -1,0 +1,39 @@
+version: 1
+name: App health
+description: Resource use, traffic, errors and recent deploys for one app.
+time_range: 1h
+refresh_seconds: 30
+pack:
+  id: app-health
+  version: "1"
+widgets:
+  - id: cpu
+    type: metric_chart
+    size: M
+    metric: cpu_percent
+    target: {kind: app, name: "{app}"}
+  - id: memory
+    type: metric_chart
+    size: M
+    metric: memory_usage_bytes
+    target: {kind: app, name: "{app}"}
+  - id: latency
+    type: request_percentiles
+    size: S
+    target: {kind: app, name: "{app}"}
+  - id: errors
+    type: error_rate
+    size: S
+    target: {kind: app, name: "{app}"}
+  - id: alerts
+    type: alert_status
+    size: S
+    target: {kind: app, name: "{app}"}
+  - id: deploys
+    type: deploy_timeline
+    size: M
+    target: {kind: app, name: "{app}"}
+  - id: logs
+    type: log_tail
+    size: L
+    target: {kind: app, name: "{app}"}

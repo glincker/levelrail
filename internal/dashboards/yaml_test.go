@@ -71,3 +71,21 @@ func TestYAMLRoundTrip(t *testing.T) {
 		t.Fatalf("round trip changed the document:\n%s\n---\n%s", out, again)
 	}
 }
+
+func TestEmbeddedPacksAreValid(t *testing.T) {
+	if err := PacksError(); err != nil {
+		t.Fatal(err)
+	}
+	tpls := Templates()
+	if len(tpls) < 4 {
+		t.Fatalf("expected the starter packs, got %d", len(tpls))
+	}
+	for _, p := range tpls {
+		if p.Key == "" || p.Doc.Pack == nil || p.Doc.Pack.ID != p.Key {
+			t.Errorf("pack %q needs a pack id", p.Key)
+		}
+		if err := p.Doc.Validate(); err != nil {
+			t.Errorf("pack %s: %v", p.Key, err)
+		}
+	}
+}

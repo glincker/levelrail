@@ -228,6 +228,10 @@ func (rt *Router) handleImportDashboard(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	if len(raw) > limit {
+		writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("dashboard document is larger than %d bytes", limit))
+		return
+	}
 	doc, err := dashboards.ParseLimit(raw, limit)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())

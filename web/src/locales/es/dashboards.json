@@ -124,7 +124,11 @@
     "cost": {
       "name": "Coste",
       "description": "Gasto del mes hasta hoy por etiqueta junto al uso de recursos que lo origina."
-    }
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "widgetsTitle": "Este panel está vacío",
@@ -135,7 +139,6 @@
     "saveFailed": "No se pudo guardar el panel",
     "imported": "Se importó {{name}}",
     "importFailed": "No se pudo importar el panel",
-    "notJson": "Ese archivo no es un JSON válido.",
     "deleted": "Panel eliminado",
     "deleteFailed": "No se pudo eliminar el panel",
     "created": "Se creó {{name}}",

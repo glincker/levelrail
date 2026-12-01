@@ -124,7 +124,11 @@
     "cost": {
       "name": "Coût",
       "description": "Dépenses du mois en cours par tag, à côté de l'utilisation des ressources qui les explique."
-    }
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "widgetsTitle": "Ce tableau de bord est vide",
@@ -135,7 +139,6 @@
     "saveFailed": "Impossible d'enregistrer le tableau de bord",
     "imported": "{{name}} importé",
     "importFailed": "Impossible d'importer le tableau de bord",
-    "notJson": "Ce fichier n'est pas un JSON valide.",
     "deleted": "Tableau de bord supprimé",
     "deleteFailed": "Impossible de supprimer le tableau de bord",
     "created": "{{name}} créé",

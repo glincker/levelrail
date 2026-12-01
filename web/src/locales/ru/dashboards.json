@@ -124,7 +124,11 @@
     "cost": {
       "name": "Стоимость",
       "description": "Расходы с начала месяца по тегам рядом с потреблением ресурсов."
-    }
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "widgetsTitle": "Эта панель пуста",
@@ -135,7 +139,6 @@
     "saveFailed": "Не удалось сохранить панель",
     "imported": "Импортировано: {{name}}",
     "importFailed": "Не удалось импортировать панель",
-    "notJson": "Этот файл не является корректным JSON.",
     "deleted": "Панель удалена",
     "deleteFailed": "Не удалось удалить панель",
     "created": "Создано: {{name}}",

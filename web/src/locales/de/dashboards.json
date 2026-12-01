@@ -124,7 +124,11 @@
     "cost": {
       "name": "Kosten",
       "description": "Ausgaben im Monat bis heute nach Tag, neben der dahinterstehenden Ressourcennutzung."
-    }
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "widgetsTitle": "Dieses Dashboard ist leer",
@@ -135,7 +139,6 @@
     "saveFailed": "Das Dashboard konnte nicht gespeichert werden",
     "imported": "{{name}} importiert",
     "importFailed": "Das Dashboard konnte nicht importiert werden",
-    "notJson": "Diese Datei ist kein gültiges JSON.",
     "deleted": "Dashboard gelöscht",
     "deleteFailed": "Das Dashboard konnte nicht gelöscht werden",
     "created": "{{name}} erstellt",

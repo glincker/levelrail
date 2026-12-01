@@ -299,7 +299,6 @@
     "exportYaml": "Export as YAML",
     "importPaste": "Paste YAML or JSON",
     "importChoose": "Choose file",
-    "importWidgets_one": "{{count}} widget",
     "importWidgets_other": "{{count}} widgets",
     "importRequires": "needs {{list}}",
     "importSubmit": "Import"

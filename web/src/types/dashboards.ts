@@ -67,6 +67,7 @@ export interface CustomDashboard {
 export interface DashboardTemplate {
   key: string
   needs_target?: TargetKind
+  requires?: string[]
   doc: DashboardDoc
 }
 

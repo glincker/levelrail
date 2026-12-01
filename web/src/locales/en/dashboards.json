@@ -124,7 +124,11 @@
     "cost": {
       "name": "Cost",
       "description": "Month to date spend by tag next to the resource use behind it."
-    }
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "widgetsTitle": "This dashboard is empty",
@@ -135,7 +139,6 @@
     "saveFailed": "Could not save the dashboard",
     "imported": "Imported {{name}}",
     "importFailed": "Could not import the dashboard",
-    "notJson": "That file is not valid JSON.",
     "deleted": "Dashboard deleted",
     "deleteFailed": "Could not delete the dashboard",
     "created": "Created {{name}}",

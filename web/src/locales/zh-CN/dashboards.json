@@ -124,7 +124,11 @@
     "cost": {
       "name": "成本",
       "description": "按标签统计的本月至今支出,以及其背后的资源用量。"
-    }
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "widgetsTitle": "此仪表盘是空的",
@@ -135,7 +139,6 @@
     "saveFailed": "无法保存仪表盘",
     "imported": "已导入 {{name}}",
     "importFailed": "无法导入仪表盘",
-    "notJson": "该文件不是有效的 JSON。",
     "deleted": "仪表盘已删除",
     "deleteFailed": "无法删除仪表盘",
     "created": "已创建 {{name}}",

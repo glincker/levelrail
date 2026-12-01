@@ -124,7 +124,11 @@
     "cost": {
       "name": "Custo",
       "description": "Gasto do mês até agora por tag ao lado do uso de recursos por trás dele."
-    }
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss"
   },
   "empty": {
     "widgetsTitle": "Este painel está vazio",
@@ -135,7 +139,6 @@
     "saveFailed": "Não foi possível salvar o painel",
     "imported": "{{name}} importado",
     "importFailed": "Não foi possível importar o painel",
-    "notJson": "Esse arquivo não é um JSON válido.",
     "deleted": "Painel excluído",
     "deleteFailed": "Não foi possível excluir o painel",
     "created": "{{name}} criado",

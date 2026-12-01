@@ -362,10 +362,12 @@
     "exportYaml": "Export as YAML",
     "importPaste": "Paste YAML or JSON",
     "importChoose": "Choose file",
-    "importWidgets_one": "{{count}} widget",
-    "importWidgets_other": "{{count}} widgets",
     "importRequires": "needs {{list}}",
-    "importSubmit": "Import"
+    "importSubmit": "Import",
+    "importWidgets_one": "{{count}} виджет",
+    "importWidgets_few": "{{count}} виджета",
+    "importWidgets_many": "{{count}} виджетов",
+    "importWidgets_other": "{{count}} виджета"
   },
   "updateStrip": {
     "label": "Доступно обновление",
