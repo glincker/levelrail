@@ -183,13 +183,26 @@ func (db *DB) UpdateUserAbilities(ctx context.Context, id string, abilities []st
 	if err != nil {
 		return fmt.Errorf("store: marshal abilities for user %q: %w", id, err)
 	}
-	res, err := db.ExecContext(ctx, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: update user %q abilities: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	// A demotion must outlive a temporary grant, so the grant ends with it.
+	if _, err := tx.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'replaced' WHERE user_id = ? AND ended_at IS NULL`,
+		time.Now().UTC().Format(roleGrantTime), id); err != nil {
+		return fmt.Errorf("store: update user %q abilities: %w", id, err)
+	}
+	res, err := tx.ExecContext(ctx, `
 		UPDATE users SET abilities = ?, role_id = NULL WHERE id = ?
 	`, string(abilitiesJSON), id)
 	if err != nil {
 		return fmt.Errorf("store: update user %q abilities: %w", id, err)
 	}
-	return rowsAffectedOrNotFound(res, ErrUserNotFound, "update user %q abilities", id)
+	if err := rowsAffectedOrNotFound(res, ErrUserNotFound, "update user %q abilities", id); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // UpdateUserLastLogin stamps last_login_at, called once per successful
