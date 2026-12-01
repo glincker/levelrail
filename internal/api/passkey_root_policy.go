@@ -22,6 +22,9 @@ func (rt *Router) rootPasskeyRequired(ctx context.Context) bool {
 	return rt.runtimeSettings != nil && rt.runtimeSettings.Bool(ctx, runtimesettings.KeyRequirePasskeyForRoot)
 }
 
+// passkeyCountHook lets tests stand in for the library passkey count; nil in production.
+var passkeyCountHook func(userID string) (int, error)
+
 // passkeyLookupHook lets tests stand in for the library passkey list; nil in production.
 var passkeyLookupHook func(userID string) bool
 
@@ -194,6 +197,10 @@ func (l *authLibMFA) lastRootPasskey(r *http.Request, userID string) bool {
 	}
 	if _, root := roots[userID]; !root {
 		return false
+	}
+	if h := passkeyCountHook; h != nil {
+		n, herr := h(userID)
+		return herr != nil || n <= 1
 	}
 	keys, err := l.mfa.PasskeyList(r.Context(), userID)
 	return err != nil || len(keys) <= 1
