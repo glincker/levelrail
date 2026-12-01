@@ -44,6 +44,9 @@ var errCallerGone = errors.New("caller is no longer valid")
 
 func (rt *Router) resolveCaller(ctx context.Context, r *http.Request) (principalType, principalID string, abilities []string, err error) {
 	if userID, ok := rt.currentSessionUserID(r); ok {
+		if gerr := rt.expireRoleGrantsCtx(ctx, userID); gerr != nil {
+			return "", "", nil, fmt.Errorf("expire role grants: %w", gerr)
+		}
 		user, uerr := rt.auth.GetUserByID(ctx, userID)
 		if errors.Is(uerr, store.ErrUserNotFound) {
 			return "", "", nil, errCallerGone
@@ -72,7 +75,11 @@ func (rt *Router) resolveCaller(ctx context.Context, r *http.Request) (principal
 	} else if gone {
 		return "", "", nil, errCallerGone
 	}
-	return store.PrincipalTypeToken, rec.ID, rec.Abilities, nil
+	abilities = rec.Abilities
+	if rec.OwnerUserID != "" {
+		abilities = rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities)
+	}
+	return store.PrincipalTypeToken, rec.ID, abilities, nil
 }
 
 // watchAuthorization re-checks r's caller every streamRecheckInterval and

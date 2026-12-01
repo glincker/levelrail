@@ -67,14 +67,19 @@ func (rt *Router) grantTimedRole(w http.ResponseWriter, r *http.Request, userID 
 // abilities are read on a request, so a cached session never outlives the grant. A failure
 // is returned so the caller refuses the request instead of serving stale access.
 func (rt *Router) expireRoleGrants(r *http.Request, userID string) error {
+	return rt.expireRoleGrantsCtx(r.Context(), userID)
+}
+
+// expireRoleGrantsCtx is expireRoleGrants for callers without a request.
+func (rt *Router) expireRoleGrantsCtx(ctx context.Context, userID string) error {
 	if rt.roles == nil || userID == "" {
 		return nil
 	}
-	done, err := rt.roles.RevertExpiredRoleGrants(r.Context(), userID, time.Now())
+	done, err := rt.roles.RevertExpiredRoleGrants(ctx, userID, time.Now())
 	if err != nil {
 		return err
 	}
-	rt.auditRoleGrantExpiries(r.Context(), done)
+	rt.auditRoleGrantExpiries(ctx, done)
 	return nil
 }
 
