@@ -211,7 +211,7 @@ func TestHardening_Live_DeadReplicaCostsNoRequests(t *testing.T) {
 // A config reload (any app published) must not drop sockets already upgraded.
 func TestHardening_Live_WebSocketSurvivesReload(t *testing.T) {
 	skipUnderLoad(t)
-	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		conn, rw, err := w.(http.Hijacker).Hijack()
 		if err != nil {
 			return
