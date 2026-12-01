@@ -139,7 +139,8 @@
     "deleted": "仪表盘已删除",
     "deleteFailed": "无法删除仪表盘",
     "created": "已创建 {{name}}",
-    "createFailed": "无法创建仪表盘"
+    "createFailed": "无法创建仪表盘",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "无法加载此数据。",

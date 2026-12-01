@@ -358,7 +358,14 @@
     "deleteTitle": "Удалить {{name}}?",
     "deleteBody": "Панель будет удалена для всех, кто ее видит. Экспортированные JSON-файлы не затрагиваются.",
     "cancel": "Отмена",
-    "save": "Сохранить"
+    "save": "Сохранить",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import"
   },
   "updateStrip": {
     "label": "Доступно обновление",

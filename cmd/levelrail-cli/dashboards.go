@@ -10,6 +10,7 @@ import (
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/dashboards"
 )
 
 const dashboardsHelpFlags = `
@@ -28,8 +29,8 @@ func dashboardsUsage(prog string) string {
   %[1]s dashboards list [--project ID] [flags]     list the dashboards you can see (yours plus shared)
   %[1]s dashboards show <id|name> [flags]          print one dashboard with its widgets
   %[1]s dashboards create --name NAME [--template KEY --target NAME] [--scope user|shared] [--project ID] [--default] [flags]
-  %[1]s dashboards export <id|name> [flags]        print the portable JSON document, ready to commit to git
-  %[1]s dashboards import <file|-> [--scope user|shared] [--project ID] [flags]   create a dashboard from an exported document
+  %[1]s dashboards export <id|name> [flags]        print the portable document (JSON, or YAML with --format yaml), ready to commit to git
+  %[1]s dashboards import <file|-> [--scope user|shared] [--project ID] [flags]   create a dashboard from an exported JSON or YAML document
   %[1]s dashboards delete <id|name> [flags]        delete a dashboard
 
 Templates: app-health, fleet-overview, cost. App templates need --target APP.
@@ -230,7 +231,8 @@ func dashboardDocFromTemplate(ctx context.Context, client *Client, key, target, 
 }
 
 func runDashboardsExport(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenP, apiP, profP, jsonP, outP, qP := apiFlagSet(prog, "dashboards export", "accepted for symmetry, export always prints JSON", stderr)
+	fs, tokenP, apiP, profP, jsonP, outP, qP := apiFlagSet(prog, "dashboards export", "accepted for symmetry, export prints the document", stderr)
+	format := fs.String("format", "json", "document format: json or yaml")
 	token, api, prof, jsonOut, _, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiP, profP, jsonP, outP, qP}, prog, stderr)
 	if !ok {
 		return code
@@ -247,6 +249,18 @@ func runDashboardsExport(prog string, args []string, stdout, stderr io.Writer, l
 	doc, err := c.client.ExportDashboard(context.Background(), id)
 	if err != nil {
 		return c.fail(stdout, stderr, fmt.Errorf("export dashboard %q: %w", ref, err))
+	}
+	if *format == "yaml" {
+		var d dashboards.Doc
+		if err := json.Unmarshal(doc, &d); err != nil {
+			return c.fail(stdout, stderr, fmt.Errorf("export dashboard %q: %w", ref, err))
+		}
+		out, err := dashboards.MarshalYAML(d)
+		if err != nil {
+			return c.fail(stdout, stderr, fmt.Errorf("export dashboard %q: %w", ref, err))
+		}
+		_, _ = stdout.Write(out)
+		return exitOK
 	}
 	_, _ = stdout.Write(prettyJSON(doc))
 	return exitOK
@@ -273,6 +287,16 @@ func runDashboardsImport(prog string, args []string, stdout, stderr io.Writer, l
 	}
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s: read %s: %v\n", prog, path, err)
+		return exitValidation
+	}
+	// The API client sends JSON, so YAML is parsed and checked here against the same schema first.
+	doc, err := dashboards.Parse(raw)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
+		return exitValidation
+	}
+	if raw, err = json.Marshal(doc); err != nil {
+		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
 		return exitValidation
 	}
 	c := dashboardsCmd{client: apiClientFromFlags(prog, api, token, prof, lookupEnv), jsonOut: jsonOut, of: of}

@@ -48,30 +48,38 @@ const (
 
 // Target names the app, database or node a widget reads from.
 type Target struct {
-	Kind string `json:"kind"`
-	Name string `json:"name"`
+	Kind string `json:"kind" yaml:"kind"`
+	Name string `json:"name" yaml:"name"`
 }
 
 // Widget is one tile on the dashboard grid.
 type Widget struct {
-	ID     string  `json:"id"`
-	Type   string  `json:"type"`
-	Title  string  `json:"title,omitempty"`
-	Size   string  `json:"size"`
-	Target *Target `json:"target,omitempty"`
-	Metric string  `json:"metric,omitempty"`
-	Query  string  `json:"query,omitempty"`
-	URL    string  `json:"url,omitempty"`
+	ID     string  `json:"id" yaml:"id"`
+	Type   string  `json:"type" yaml:"type"`
+	Title  string  `json:"title,omitempty" yaml:"title,omitempty"`
+	Size   string  `json:"size" yaml:"size"`
+	Target *Target `json:"target,omitempty" yaml:"target,omitempty"`
+	Metric string  `json:"metric,omitempty" yaml:"metric,omitempty"`
+	Query  string  `json:"query,omitempty" yaml:"query,omitempty"`
+	URL    string  `json:"url,omitempty" yaml:"url,omitempty"`
+}
+
+// Pack records where a imported board came from; stored, not enforced yet.
+type Pack struct {
+	ID      string `json:"id" yaml:"id"`
+	Version string `json:"version" yaml:"version"`
 }
 
 // Doc is the exportable body of a dashboard.
 type Doc struct {
-	Version        int      `json:"version"`
-	Name           string   `json:"name"`
-	Description    string   `json:"description,omitempty"`
-	TimeRange      string   `json:"time_range,omitempty"`
-	RefreshSeconds int      `json:"refresh_seconds,omitempty"`
-	Widgets        []Widget `json:"widgets"`
+	Version        int      `json:"version" yaml:"version"`
+	Name           string   `json:"name" yaml:"name"`
+	Description    string   `json:"description,omitempty" yaml:"description,omitempty"`
+	TimeRange      string   `json:"time_range,omitempty" yaml:"time_range,omitempty"`
+	RefreshSeconds int      `json:"refresh_seconds,omitempty" yaml:"refresh_seconds,omitempty"`
+	Requires       []string `json:"requires,omitempty" yaml:"requires,omitempty"`
+	Pack           *Pack    `json:"pack,omitempty" yaml:"pack,omitempty"`
+	Widgets        []Widget `json:"widgets" yaml:"widgets"`
 }
 
 // allowedTargets lists the target kinds each widget type can read from; types absent here take no target.
@@ -114,8 +122,21 @@ func compiled() (*jsonschema.Schema, error) {
 // ErrInvalid wraps every validation failure so callers can answer 400.
 var ErrInvalid = errors.New("invalid dashboard")
 
-// Parse decodes and validates an exported dashboard document.
-func Parse(raw []byte) (Doc, error) {
+// Parse decodes and validates an exported dashboard document in JSON or YAML, capped at DefaultImportMaxBytes.
+func Parse(raw []byte) (Doc, error) { return ParseLimit(raw, DefaultImportMaxBytes) }
+
+// ParseLimit is Parse with an explicit size cap in bytes.
+func ParseLimit(raw []byte, maxBytes int) (Doc, error) {
+	if len(raw) > maxBytes {
+		return Doc{}, fmt.Errorf("%w: document is larger than %d bytes", ErrInvalid, maxBytes)
+	}
+	if !looksLikeJSON(raw) {
+		conv, err := yamlToJSON(raw)
+		if err != nil {
+			return Doc{}, err
+		}
+		raw = conv
+	}
 	sch, err := compiled()
 	if err != nil {
 		return Doc{}, err

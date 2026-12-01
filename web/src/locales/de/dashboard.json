@@ -316,7 +316,14 @@
     "deleteTitle": "{{name}} löschen?",
     "deleteBody": "Das Board wird für jeden entfernt, der es sehen kann. Exportierte JSON-Dateien sind davon nicht betroffen.",
     "cancel": "Abbrechen",
-    "save": "Speichern"
+    "save": "Speichern",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import"
   },
   "updateStrip": {
     "label": "Update verfügbar",

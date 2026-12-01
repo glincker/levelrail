@@ -572,8 +572,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ROLLOUT_MAX_SURGE` | [`rollout.max_surge`](/runtime-settings#deploys) | `1` |
 | `APP_ROLLOUT_MAX_UNAVAILABLE` | [`rollout.max_unavailable`](/runtime-settings#deploys) | `0` |
 | `APP_ROLLOUT_MIN_AVAILABLE` | [`rollout.min_available`](/runtime-settings#deploys) | `0` |
+| `APP_RUNTIME_CAP_ADD_ENABLED` | [`runtime.cap_add_enabled`](/runtime-settings#deploys) | `0` |
 | `APP_RUNTIME_DNS_MAX` | [`runtime.dns_max`](/runtime-settings#deploys) | `3` |
 | `APP_RUNTIME_EXTRA_HOSTS_MAX` | [`runtime.extra_hosts_max`](/runtime-settings#deploys) | `32` |
+| `APP_RUNTIME_NO_NEW_PRIVILEGES_OFF_ENABLED` | [`runtime.no_new_privileges_off_enabled`](/runtime-settings#deploys) | `0` |
 | `APP_RUNTIME_PIDS_LIMIT_MAX` | [`runtime.pids_limit_max`](/runtime-settings#deploys) | `32768` |
 | `APP_RUNTIME_SHM_MAX_BYTES` | [`runtime.shm_max_bytes`](/runtime-settings#deploys) | `4294967296` |
 | `APP_RUNTIME_STOP_TIMEOUT_MAX_SECONDS` | [`runtime.stop_timeout_max_seconds`](/runtime-settings#deploys) | `600` |

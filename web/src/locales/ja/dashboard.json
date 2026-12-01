@@ -295,7 +295,14 @@
     "deleteTitle": "{{name}} を削除しますか?",
     "deleteBody": "このボードは、閲覧できるすべてのユーザーから削除されます。エクスポート済みのJSONファイルには影響しません。",
     "cancel": "キャンセル",
-    "save": "保存"
+    "save": "保存",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import"
   },
   "updateStrip": {
     "label": "アップデートがあります",

@@ -139,7 +139,8 @@
     "deleted": "Панель удалена",
     "deleteFailed": "Не удалось удалить панель",
     "created": "Создано: {{name}}",
-    "createFailed": "Не удалось создать панель"
+    "createFailed": "Не удалось создать панель",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "Не удалось загрузить эти данные.",

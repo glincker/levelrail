@@ -139,7 +139,8 @@
     "deleted": "Dashboard gelöscht",
     "deleteFailed": "Das Dashboard konnte nicht gelöscht werden",
     "created": "{{name}} erstellt",
-    "createFailed": "Das Dashboard konnte nicht erstellt werden"
+    "createFailed": "Das Dashboard konnte nicht erstellt werden",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "Diese Daten konnten nicht geladen werden.",

@@ -15,6 +15,7 @@ import { useDashboards } from '@/queries/customDashboards'
 import { useSetupGuide } from '@/queries/setupGuide'
 import { DashboardTabBar } from './DashboardTabBar'
 import { ManageMenu } from './ManageMenu'
+import { ImportBoardDialog } from './ImportBoardDialog'
 import { NewDashboardDialog } from './NewDashboardDialog'
 import { RenameBoardDialog } from './RenameBoardDialog'
 import { useBoardActions } from './useBoardActions'
@@ -61,6 +62,7 @@ export function DashboardViews({
   )
   const [starterOpen, setStarterOpen] = useState(false)
   const [renaming, setRenaming] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [editing, setEditing] = useState(false)
   const actions = useBoardActions((id) => {
@@ -143,15 +145,17 @@ export function DashboardViews({
             onStarter={() => {
               setStarterOpen(true)
             }}
-            onImportFile={(f) => void actions.importFile(f)}
+            onImport={() => {
+              setImporting(true)
+            }}
             onEdit={() => {
               setEditing((e) => !e)
             }}
             onRename={() => {
               setRenaming(true)
             }}
-            onExport={() => {
-              if (current) actions.exportBoard(current)
+            onExport={(format) => {
+              if (current) actions.exportBoard(current, format)
             }}
             onDelete={() => {
               setDeleting(true)
@@ -179,6 +183,17 @@ export function DashboardViews({
           })
         }}
       />
+      {importing ? (
+        <ImportBoardDialog
+          busy={actions.busy}
+          onOpenChange={setImporting}
+          onImport={(text) => {
+            actions.importText(text, () => {
+              setImporting(false)
+            })
+          }}
+        />
+      ) : null}
       {renaming && current ? (
         <RenameBoardDialog
           name={current.name}

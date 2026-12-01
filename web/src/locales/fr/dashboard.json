@@ -337,7 +337,14 @@
     "deleteTitle": "Supprimer {{name}} ?",
     "deleteBody": "Le tableau est supprimé pour toutes les personnes qui peuvent le voir. Les fichiers JSON exportés ne sont pas affectés.",
     "cancel": "Annuler",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import"
   },
   "updateStrip": {
     "label": "Mise à jour disponible",

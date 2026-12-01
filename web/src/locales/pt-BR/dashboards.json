@@ -139,7 +139,8 @@
     "deleted": "Painel excluído",
     "deleteFailed": "Não foi possível excluir o painel",
     "created": "{{name}} criado",
-    "createFailed": "Não foi possível criar o painel"
+    "createFailed": "Não foi possível criar o painel",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "Não foi possível carregar estes dados.",

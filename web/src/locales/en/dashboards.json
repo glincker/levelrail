@@ -139,7 +139,8 @@
     "deleted": "Dashboard deleted",
     "deleteFailed": "Could not delete the dashboard",
     "created": "Created {{name}}",
-    "createFailed": "Could not create the dashboard"
+    "createFailed": "Could not create the dashboard",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "Could not load this data.",

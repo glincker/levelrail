@@ -139,7 +139,8 @@
     "deleted": "Panel eliminado",
     "deleteFailed": "No se pudo eliminar el panel",
     "created": "Se creó {{name}}",
-    "createFailed": "No se pudo crear el panel"
+    "createFailed": "No se pudo crear el panel",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "No se pudieron cargar estos datos.",

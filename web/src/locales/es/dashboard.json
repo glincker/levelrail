@@ -316,7 +316,14 @@
     "deleteTitle": "¿Eliminar {{name}}?",
     "deleteBody": "El tablero se elimina para todos los que pueden verlo. Los archivos JSON exportados no se ven afectados.",
     "cancel": "Cancelar",
-    "save": "Guardar"
+    "save": "Guardar",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import"
   },
   "updateStrip": {
     "label": "Actualización disponible",

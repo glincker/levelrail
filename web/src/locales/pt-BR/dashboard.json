@@ -337,7 +337,14 @@
     "deleteTitle": "Excluir {{name}}?",
     "deleteBody": "O quadro é removido para todos que podem vê-lo. Os arquivos JSON exportados não são afetados.",
     "cancel": "Cancelar",
-    "save": "Salvar"
+    "save": "Salvar",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import"
   },
   "updateStrip": {
     "label": "Atualização disponível",

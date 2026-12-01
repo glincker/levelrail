@@ -139,7 +139,8 @@
     "deleted": "ダッシュボードを削除しました",
     "deleteFailed": "ダッシュボードを削除できませんでした",
     "created": "{{name}} を作成しました",
-    "createFailed": "ダッシュボードを作成できませんでした"
+    "createFailed": "ダッシュボードを作成できませんでした",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "このデータを読み込めませんでした。",

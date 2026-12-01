@@ -139,7 +139,8 @@
     "deleted": "Tableau de bord supprimé",
     "deleteFailed": "Impossible de supprimer le tableau de bord",
     "created": "{{name}} créé",
-    "createFailed": "Impossible de créer le tableau de bord"
+    "createFailed": "Impossible de créer le tableau de bord",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "Impossible de charger ces données.",

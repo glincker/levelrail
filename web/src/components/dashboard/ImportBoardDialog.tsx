@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { UploadGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
+import { previewDashboardImport } from '@/queries/customDashboards'
+import type { DashboardDoc } from '@/types/dashboards'
+
+const PREVIEW_DEBOUNCE_MS = 300
+
+type Preview =
+  | { state: 'idle' }
+  | { state: 'ok'; doc: DashboardDoc }
+  | { state: 'error'; message: string }
+
+/** Paste or pick a YAML or JSON board; the server validates it and the summary shows before anything is saved. */
+export function ImportBoardDialog({
+  busy,
+  onOpenChange,
+  onImport,
+}: {
+  busy: boolean
+  onOpenChange: (open: boolean) => void
+  onImport: (text: string) => void
+}) {
+  const { t } = useTranslation('dashboard')
+  const [text, setText] = useState('')
+  const [preview, setPreview] = useState<Preview>({ state: 'idle' })
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!text.trim()) return
+    const ctl = new AbortController()
+    const timer = setTimeout(() => {
+      previewDashboardImport(text, ctl.signal).then(
+        (doc) => {
+          setPreview({ state: 'ok', doc })
+        },
+        (e: Error) => {
+          if (ctl.signal.aborted) return
+          setPreview({ state: 'error', message: e.message })
+        },
+      )
+    }, PREVIEW_DEBOUNCE_MS)
+    return () => {
+      clearTimeout(timer)
+      ctl.abort()
+    }
+  }, [text])
+
+  const shown: Preview = text.trim() ? preview : { state: 'idle' }
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('manage.import')}</DialogTitle>
+        </DialogHeader>
+        <Textarea
+          value={text}
+          rows={10}
+          spellCheck={false}
+          className="font-mono"
+          placeholder={t('manage.importPaste')}
+          aria-label={t('manage.importPaste')}
+          onChange={(e) => {
+            setText(e.target.value)
+          }}
+        />
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              fileRef.current?.click()
+            }}
+          >
+            <UploadGlassIcon size="1.4em" aria-hidden="true" />
+            {t('manage.importChoose')}
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".yaml,.yml,.json,application/json,application/yaml,text/yaml"
+            className="sr-only"
+            tabIndex={-1}
+            aria-label={t('manage.importFile')}
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) void f.text().then(setText)
+              e.target.value = ''
+            }}
+          />
+        </div>
+        <div aria-live="polite" className="min-h-10 text-sm">
+          {shown.state === 'error' ? (
+            <p className="text-destructive">{shown.message}</p>
+          ) : null}
+          {shown.state === 'ok' ? (
+            <p>
+              <span className="font-medium">{shown.doc.name}</span>
+              {' · '}
+              {t('manage.importWidgets', { count: shown.doc.widgets.length })}
+              {shown.doc.requires?.length
+                ? ` · ${t('manage.importRequires', { list: shown.doc.requires.join(', ') })}`
+                : ''}
+            </p>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false)
+            }}
+          >
+            {t('manage.cancel')}
+          </Button>
+          <Button
+            type="button"
+            disabled={busy || shown.state !== 'ok'}
+            onClick={() => {
+              onImport(text)
+            }}
+          >
+            {t('manage.importSubmit')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

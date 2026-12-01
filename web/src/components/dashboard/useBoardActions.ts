@@ -4,18 +4,16 @@ import {
   useCreateDashboard,
   useDeleteDashboard,
   useImportDashboard,
+  fetchDashboardYaml,
   useUpdateDashboard,
 } from '@/queries/customDashboards'
 import type { CustomDashboard, DashboardDoc } from '@/types/dashboards'
 
-function downloadJson(name: string, doc: DashboardDoc) {
-  const blob = new Blob([JSON.stringify(doc, null, 2)], {
-    type: 'application/json',
-  })
-  const url = URL.createObjectURL(blob)
+function download(name: string, ext: string, body: string, type: string) {
+  const url = URL.createObjectURL(new Blob([body], { type }))
   const a = document.createElement('a')
   a.href = url
-  a.download = `${name.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}.json`
+  a.download = `${name.replace(/[^a-z0-9-]+/gi, '-').toLowerCase()}.${ext}`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -54,28 +52,20 @@ export function useBoardActions(onSaved: (dashboardId: string) => void) {
         },
       )
     },
-    async importFile(file: File) {
-      try {
-        const parsed = JSON.parse(await file.text()) as DashboardDoc
-        importer.mutate(parsed, {
-          onSuccess: (d) => {
-            onSaved(d.id)
-            toast.add({
-              title: t('toast.imported', { name: d.name }),
-              type: 'success',
-            })
-          },
-          onError: (e) => {
-            fail(t('toast.importFailed'), e)
-          },
-        })
-      } catch {
-        toast.add({
-          title: t('toast.importFailed'),
-          description: t('toast.notJson'),
-          type: 'error',
-        })
-      }
+    importText(text: string, done?: () => void) {
+      importer.mutate(text, {
+        onSuccess: (d) => {
+          done?.()
+          onSaved(d.id)
+          toast.add({
+            title: t('toast.imported', { name: d.name }),
+            type: 'success',
+          })
+        },
+        onError: (e) => {
+          fail(t('toast.importFailed'), e)
+        },
+      })
     },
     rename(board: CustomDashboard, name: string, done: () => void) {
       update.mutate(
@@ -99,8 +89,24 @@ export function useBoardActions(onSaved: (dashboardId: string) => void) {
         },
       )
     },
-    exportBoard(board: CustomDashboard) {
-      downloadJson(board.name, board.doc)
+    exportBoard(board: CustomDashboard, format: 'yaml' | 'json') {
+      if (format === 'json') {
+        download(
+          board.name,
+          'json',
+          JSON.stringify(board.doc, null, 2),
+          'application/json',
+        )
+        return
+      }
+      fetchDashboardYaml(board.id).then(
+        (text) => {
+          download(board.name, 'yaml', text, 'application/yaml')
+        },
+        (e: Error) => {
+          fail(t('toast.exportFailed'), e)
+        },
+      )
     },
     delete(board: CustomDashboard, done: () => void) {
       remove.mutate(board.id, {

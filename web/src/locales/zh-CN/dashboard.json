@@ -295,7 +295,14 @@
     "deleteTitle": "删除 {{name}}?",
     "deleteBody": "该面板将对所有能看到它的人移除。已导出的 JSON 文件不受影响。",
     "cancel": "取消",
-    "save": "保存"
+    "save": "保存",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import"
   },
   "updateStrip": {
     "label": "有可用更新",
