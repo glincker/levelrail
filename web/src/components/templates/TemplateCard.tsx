@@ -7,6 +7,7 @@ import {
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ResourceBanner } from '@/components/ui/resource-card'
 import { cn } from '@/lib/utils'
 import { formatBytes } from '../../lib/format'
 import { memoryTier } from '../../lib/templateCatalogView'
@@ -192,8 +193,11 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
   }
 
   return (
-    <div className={cn(CARD_SHELL, 'h-full flex-col gap-3 p-4')}>
-      <div className="flex items-start gap-2">
+    <div
+      className={cn(CARD_SHELL, 'h-full flex-col gap-3 overflow-hidden pb-4')}
+    >
+      <ResourceBanner seed={template.category} className="h-8" />
+      <div className="flex items-start gap-2 px-4">
         <div className="min-w-0 flex-1">{heading}</div>
         {isCustom ? (
           <DeleteCustomTemplateDialog id={template.id} name={template.name} />
@@ -205,14 +209,17 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
           onSelect(template.id)
         }}
         title={template.slogan}
-        className={cn('flex flex-1 flex-col gap-3 rounded-md text-left', focus)}
+        className={cn(
+          'mx-4 flex flex-1 flex-col gap-3 rounded-md text-left',
+          focus,
+        )}
       >
         <span className="line-clamp-2 text-sm leading-5 text-foreground/70">
           {template.slogan}
         </span>
         <Chips template={template} />
       </button>
-      <DeployButton {...props} className="w-full" />
+      <DeployButton {...props} className="mx-4 w-auto" />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { Children, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/card'
+import { ResourceBanner } from '@/components/ui/resource-card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
@@ -94,6 +95,8 @@ export type ObjectCardProps = Omit<ComponentProps<'div'>, 'title'> & {
   /** Actions sit on the header row instead of a footer, for dense catalogue grids. */
   inlineActions?: boolean
   highlight?: boolean
+  /** Adds the flat pastel banner strip, colored by this seed. */
+  bannerSeed?: string
 }
 
 /** One object (connection, method, step) as a card: header, optional body, footer actions. */
@@ -107,6 +110,7 @@ export function ObjectCard({
   actions,
   inlineActions = false,
   highlight = false,
+  bannerSeed,
   children,
   className,
   ...props
@@ -123,6 +127,11 @@ export function ObjectCard({
       )}
       {...props}
     >
+      {bannerSeed ? (
+        <div className="-mt-(--card-spacing)">
+          <ResourceBanner seed={bannerSeed} className="h-8" />
+        </div>
+      ) : null}
       <div className="flex items-start gap-3 px-(--card-spacing)">
         {icon ? <IconTile>{icon}</IconTile> : null}
         <div className="min-w-0 flex-1 space-y-1">
