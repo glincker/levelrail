@@ -130,9 +130,19 @@ export function TwoFactorNudgeDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
-        // Escape, the overlay and the close button all count as "remind me later".
-        if (!next) onRemind()
+      onOpenChange={(next, details) => {
+        if (next) return
+        // A stray click or a focus change (password manager, another window) must not
+        // silently snooze the prompt for a day. Only a deliberate dismissal counts.
+        if (
+          details.reason === 'outside-press' ||
+          details.reason === 'focus-out'
+        ) {
+          details.cancel()
+          return
+        }
+        // Escape and the close button count as "remind me later".
+        onRemind()
       }}
     >
       <DialogContent size="confirm" data-two-factor-nudge="">

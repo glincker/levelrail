@@ -130,6 +130,15 @@ describe('TwoFactorNudge', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
+  it('a click outside does not close it or snooze it', async () => {
+    stubApi(OPEN)
+    renderNudge()
+    await screen.findByRole('dialog', { name: /secure your account/i })
+    await userEvent.click(document.body)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(readRemindUntil('ada')).toBe(0)
+  })
+
   it('setup navigates to the 2FA card', async () => {
     stubApi(OPEN)
     renderNudge()
