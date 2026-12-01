@@ -270,7 +270,9 @@
     "access": {
       "read_only": "Только чтение",
       "can_change": "Может менять"
-    }
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
     "title": "Файервол хоста",
@@ -802,7 +804,9 @@
     "devicesTitle": "Paired devices",
     "devicesCount_one": "{{count}} device",
     "devicesCount_other": "{{count}} devices",
-    "rowActions": "Actions for {{name}}"
+    "rowActions": "Actions for {{name}}",
+    "devicesCount_few": "{{count}} devices",
+    "devicesCount_many": "{{count}} devices"
   },
   "oauthPage": {
     "eyebrow": "Вход",
@@ -1927,7 +1931,9 @@
       "cleared": "{{email}} может входить с текущим паролем."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "pendingCount_few": "{{count}} pending",
+    "pendingCount_many": "{{count}} pending"
   },
   "cliAccessPage": {
     "eyebrow": "Доступ",
@@ -4461,7 +4467,15 @@
     "apps_one": "{{count}} app",
     "apps_other": "{{count}} apps",
     "members_one": "{{count}} member",
-    "members_other": "{{count}} members"
+    "members_other": "{{count}} members",
+    "apps_few": "{{count}} apps",
+    "apps_many": "{{count}} apps",
+    "deleteHolds_few": "This organization holds {{count}} projects.",
+    "deleteHolds_many": "This organization holds {{count}} projects.",
+    "members_few": "{{count}} members",
+    "members_many": "{{count}} members",
+    "projects_few": "{{count}} projects",
+    "projects_many": "{{count}} projects"
   },
   "organizationToc": {
     "overview": "Overview",

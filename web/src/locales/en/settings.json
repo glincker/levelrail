@@ -254,7 +254,9 @@
     "access": {
       "read_only": "Read only",
       "can_change": "Can change"
-    }
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
     "title": "Host firewall",

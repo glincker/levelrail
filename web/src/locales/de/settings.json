@@ -1121,5 +1121,20 @@
     "cropPreview": "Round crop preview",
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar"
+  },
+  "tokens": {
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
+  },
+  "mobileDevices": {
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
+  },
+  "firewallRules": {
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
   }
 }

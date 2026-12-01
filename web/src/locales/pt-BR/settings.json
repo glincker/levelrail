@@ -262,7 +262,9 @@
     "access": {
       "read_only": "Somente leitura",
       "can_change": "Pode alterar"
-    }
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
     "title": "Firewall do host",

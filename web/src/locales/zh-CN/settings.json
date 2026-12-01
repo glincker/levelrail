@@ -246,7 +246,9 @@
     "access": {
       "read_only": "只读",
       "can_change": "可更改"
-    }
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
     "title": "主机防火墙",

@@ -747,7 +747,9 @@
     "access": {
       "read_only": "Solo lectura",
       "can_change": "Puede cambiar"
-    }
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
   },
   "tokensPage": {
     "activeCount_one": "{{count}} token activo",
