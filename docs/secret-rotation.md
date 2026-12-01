@@ -65,7 +65,7 @@ levelrail-cli apps secrets rotation replace web JWT_SECRET --value-file ./new-se
 
 ## Limits
 
-- Only per-app secrets are covered. Shared variables at project, organization and environment level are not rotated by policy.
+- Per-app secrets are covered by policy. The rotation engine can also rotate a shared variable (policy service name starting with `shared:`) and restarts its consuming apps one at a time, stopping at the first failure. Dashboard and API wiring for shared policies is not shipped yet.
 - Database role passwords keep their own [rotation path](database-access.md). A policy does not rotate them, because nothing would receive the new password.
 - Generated values are random hex strings. A secret that must follow a specific format should not be auto-rotated.
 - Apps that read `<KEY>_PREVIOUS` get a grace window. Apps that do not move to the new value at the restart.
