@@ -17,9 +17,18 @@ import { useSetPasswordChangeRequired } from '../queries/users'
 import type { UserResource } from '../queries/users'
 
 /** RequirePasswordChangeDialog sets or clears a forced password change for one user. */
-export function RequirePasswordChangeDialog({ user }: { user: UserResource }) {
+export function RequirePasswordChangeDialog({
+  user,
+  controlled,
+}: {
+  user: UserResource
+  /** When set, the dialog has no trigger and a row menu drives it. */
+  controlled?: { open: boolean; onOpenChange: (open: boolean) => void }
+}) {
   const { t } = useTranslation('settings')
-  const [open, setOpen] = useState(false)
+  const [innerOpen, setInnerOpen] = useState(false)
+  const open = controlled?.open ?? innerOpen
+  const setOpen = controlled?.onOpenChange ?? setInnerOpen
   const mutation = useSetPasswordChangeRequired()
   const requiring = !user.must_change_password
 
@@ -32,11 +41,13 @@ export function RequirePasswordChangeDialog({ user }: { user: UserResource }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        {requiring
-          ? t('usersPage.passwordChange.require')
-          : t('usersPage.passwordChange.clear')}
-      </DialogTrigger>
+      {controlled ? null : (
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          {requiring
+            ? t('usersPage.passwordChange.require')
+            : t('usersPage.passwordChange.clear')}
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
