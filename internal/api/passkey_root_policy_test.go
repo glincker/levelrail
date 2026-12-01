@@ -63,3 +63,25 @@ func TestRootPasskeyRuleBlocksRootGrantWithoutKey(t *testing.T) {
 		t.Fatalf("root grant without a passkey: %d %s", rec.Code, rec.Body)
 	}
 }
+
+// The env seed and every other writer face the same guard as the settings endpoint.
+func TestRootPasskeyEnvSeedAndDirectWriteUseTheGuard(t *testing.T) {
+	rt, db := newTestRouter(t)
+	admin := loginTestSession(t, rt, db)
+	passkeyLookupHook = func(string) bool { return false }
+	t.Cleanup(func() { passkeyLookupHook = nil })
+
+	_, err := rt.runtimeSettings.Set(context.Background(), "security.require_passkey_for_root", []byte("true"), "test")
+	if err == nil {
+		t.Fatal("a direct write enabled the rule while a root had no passkey")
+	}
+	t.Setenv("APP_REQUIRE_PASSKEY_FOR_ROOT", "true")
+	rec := servePolicy(rt, authedRequest(t, admin, http.MethodGet, "/api/v1/apps", ""))
+	if rec.Code == http.StatusForbidden && strings.Contains(rec.Body.String(), errCodePasskeyEnrollmentRequired) {
+		t.Fatalf("the env seed enforced the rule past the guard: %s", rec.Body)
+	}
+	passkeyLookupHook = func(string) bool { return true }
+	if rec := servePolicy(rt, authedRequest(t, admin, http.MethodGet, "/api/v1/apps", "")); rec.Code == http.StatusForbidden {
+		t.Fatalf("root with a passkey held under the env seed: %s", rec.Body)
+	}
+}

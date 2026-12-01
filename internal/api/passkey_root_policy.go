@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -59,6 +60,24 @@ func (rt *Router) rootsWithoutPasskey(ctx context.Context) ([]string, error) {
 	return missing, nil
 }
 
+// errRootPasskeyMissing marks a refusal because a root account has no passkey yet.
+var errRootPasskeyMissing = errors.New("these root accounts have no passkey yet, register one first")
+
+// settingWriteGuard is the one check every runtime setting writer and the env seed share.
+func (rt *Router) settingWriteGuard(ctx context.Context, key, canonical string) error {
+	if key != runtimesettings.KeyRequirePasskeyForRoot || canonical != "true" {
+		return nil
+	}
+	missing, err := rt.rootsWithoutPasskey(ctx)
+	if err != nil {
+		return err
+	}
+	if len(missing) > 0 {
+		return fmt.Errorf("%w: %s", errRootPasskeyMissing, strings.Join(missing, ", "))
+	}
+	return nil
+}
+
 // refuseRootPasskeyEnable blocks turning the rule on while a root account would be locked out.
 func (rt *Router) refuseRootPasskeyEnable(w http.ResponseWriter, r *http.Request, key string, value []byte) bool {
 	if key != runtimesettings.KeyRequirePasskeyForRoot {
@@ -68,16 +87,15 @@ func (rt *Router) refuseRootPasskeyEnable(w http.ResponseWriter, r *http.Request
 	if err := json.Unmarshal(value, &on); err != nil || !on {
 		return false
 	}
-	missing, err := rt.rootsWithoutPasskey(r.Context())
-	if err != nil {
+	err := rt.settingWriteGuard(r.Context(), key, "true")
+	if err == nil {
+		return false
+	}
+	if !errors.Is(err, errRootPasskeyMissing) {
 		rt.internalError(w, "api: root passkey check", err)
 		return true
 	}
-	if len(missing) == 0 {
-		return false
-	}
-	writeCodedError(w, http.StatusConflict, errCodeRootPasskeyMissing,
-		"these root accounts have no passkey yet, register one first: "+strings.Join(missing, ", "))
+	writeCodedError(w, http.StatusConflict, errCodeRootPasskeyMissing, err.Error())
 	return true
 }
 
@@ -90,6 +108,18 @@ func (rt *Router) rootPasskeyHeld(w http.ResponseWriter, r *http.Request, userID
 	if passkeyLookupHook == nil && (rt.mfaLib == nil || rt.mfaLib.mfa == nil || !rt.mfaLib.mfa.PasskeysAvailable()) {
 		rt.logger.Warn("api: passkeys unavailable on this instance, root passkey rule not enforced")
 		return false
+	}
+	if rt.runtimeSettings.Source(ctx, runtimesettings.KeyRequirePasskeyForRoot) == runtimesettings.SourceEnv {
+		// The env seed faces the same guard as the settings endpoint.
+		if gerr := rt.settingWriteGuard(ctx, runtimesettings.KeyRequirePasskeyForRoot, "true"); gerr != nil {
+			if errors.Is(gerr, errRootPasskeyMissing) {
+				rt.logger.Warn("api: root passkey rule from the environment not enforced while a root account has no passkey")
+				return false
+			}
+			rt.logger.Error("api: root passkey guard failed, refusing")
+			writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
+			return true
+		}
 	}
 	roots, err := rt.rootIDs(ctx)
 	if err != nil {

@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -61,6 +62,9 @@ type Service struct {
 	index  map[string]Definition
 	// live follows the global registry, so a setting registered after New (a cleanup target) still resolves.
 	live bool
+
+	// guard vets a canonical value before any writer saves it.
+	guard atomic.Pointer[WriteGuard]
 
 	mu     sync.RWMutex
 	saved  map[string]store.RuntimeSettingRow
@@ -317,6 +321,22 @@ type WriteOptions struct {
 	RefuseSensitive  bool
 }
 
+// WriteGuard refuses a canonical value for key when the wider system state makes it unsafe.
+type WriteGuard func(ctx context.Context, key, canonical string) error
+
+// SetWriteGuard installs the guard every writer (ValidateForWrite and Set) must pass.
+func (s *Service) SetWriteGuard(g WriteGuard) {
+	s.guard.Store(&g)
+}
+
+// CheckGuard runs the installed guard; with none installed every value passes.
+func (s *Service) CheckGuard(ctx context.Context, key, canonical string) error {
+	if g := s.guard.Load(); g != nil && *g != nil {
+		return (*g)(ctx, key, canonical)
+	}
+	return nil
+}
+
 // ValidateForWrite checks raw against key's type, range, enum and floor rules and the
 // caller's permissions, returning the canonical value. Every writer goes through it.
 func (s *Service) ValidateForWrite(ctx context.Context, key string, raw json.RawMessage, opts WriteOptions) (string, error) {
@@ -332,6 +352,9 @@ func (s *Service) ValidateForWrite(ctx context.Context, key string, raw json.Raw
 		return "", err
 	}
 	if err := s.checkTierSet(ctx, key, c); err != nil {
+		return "", err
+	}
+	if err := s.CheckGuard(ctx, key, c); err != nil {
 		return "", err
 	}
 	if !opts.ConfirmWeakening && s.WeakensTo(ctx, key, raw) {
@@ -354,6 +377,9 @@ func (s *Service) Set(ctx context.Context, key string, raw json.RawMessage, acto
 		return Setting{}, err
 	}
 	if err := s.checkTierSet(ctx, key, c); err != nil {
+		return Setting{}, err
+	}
+	if err := s.CheckGuard(ctx, key, c); err != nil {
 		return Setting{}, err
 	}
 	if err := s.store.SetRuntimeSetting(ctx, key, c, actor, time.Now()); err != nil {
