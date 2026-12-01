@@ -328,7 +328,8 @@ var Tree = map[string]*Node{
 	"channels":           {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "deliveries": nil, "quiet-hours": nil}},
 	"push-subscriptions": {Subs: map[string]*Node{"list": nil, "revoke": nil}},
 	"env":                {Subs: map[string]*Node{"set": nil, "unset": nil, "pull": nil, "push": nil, "run": nil}},
-	"shared-env":         {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil}},
+	"shared-env":         {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil, "rotate": nil}},
+	"commit-signing":     {Subs: map[string]*Node{"show": nil, "set": nil}},
 	"backup-targets":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "scan-host-key": nil}},
 	"firewall": {Subs: map[string]*Node{"list": nil, "allow": nil, "deny": nil, "delete": nil, "exposure": nil, "restrict": nil, "unrestrict": nil,
 		"ingress": {Subs: map[string]*Node{
@@ -458,7 +459,7 @@ var Tree = map[string]*Node{
 		"scim":     {Subs: map[string]*Node{"tokens": {Subs: map[string]*Node{"list": nil, "create": nil, "rotate": nil, "revoke": nil}}}},
 	}},
 	"invites": {Subs: map[string]*Node{"create": nil, "list": nil, "revoke": nil}},
-	"orgs": {Subs: map[string]*Node{"show": nil, "rename": nil, "set-slug": nil, "set-description": nil,
+	"orgs": {Subs: map[string]*Node{"show": nil, "rename": nil, "set-slug": nil, "set-description": nil, "set-banner": nil, "set-accent": nil,
 		"avatar": {Subs: map[string]*Node{"set": nil, "rm": nil}}}},
 	"teams": {Subs: map[string]*Node{"list": nil, "create": nil, "show": nil, "rename": nil, "delete": nil, "use": nil, "roles": nil, "transfer": nil, "events": nil,
 		"set-slug": nil, "set-description": nil, "avatar": {Subs: map[string]*Node{"set": nil, "rm": nil}},
