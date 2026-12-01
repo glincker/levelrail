@@ -970,5 +970,12 @@
     "deleteDisabled": "The default organization cannot be deleted.",
     "deleteHolds_one": "This organization holds {{count}} project.",
     "deleteHolds_other": "This organization holds {{count}} projects."
+  },
+  "organizationToc": {
+    "overview": "Overview",
+    "profile": "Profile",
+    "env": "Environment variables",
+    "projects": "Projects",
+    "counts": "Organization counts"
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +15,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { Tile, TileGrid, Timeline, type TimelineItem } from '@/components/kit'
 import type { OrganizationResource } from '../../types/organization'
-import { teamMembersQueryOptions } from '../../queries/teams'
 import {
   ORG_ACTIVITY_PAGE,
   orgSummaryQueryOptions,
@@ -23,47 +22,40 @@ import {
   type OrgActivityItem,
 } from '../../queries/organizationProfile'
 import { OrgAvatar } from './OrgAvatar'
-import { orgInitials } from './orgSlug'
 
-const MEMBER_STACK_MAX = 5
-
-function CountLink({
+function CountChip({
+  icon,
+  label,
   count,
   to,
-  label,
 }: {
-  count: number
-  to: '/projects' | '/settings/teams'
+  icon: ReactNode
   label: string
+  count: number
+  to?: '/projects' | '/settings/teams'
 }) {
-  return (
-    <div className="flex items-baseline justify-between gap-2">
-      <span className="text-3xl font-semibold tabular-nums">{count}</span>
-      <Link
-        to={to}
-        className="rounded text-sm underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        {label}
-      </Link>
-    </div>
+  const body = (
+    <>
+      {icon}
+      <span className="font-semibold tabular-nums">{count}</span>
+      {label}
+    </>
   )
-}
-
-function MemberStack({ orgId }: { orgId: string }) {
-  const { data } = useQuery(teamMembersQueryOptions(orgId))
-  const shown = (data ?? []).slice(0, MEMBER_STACK_MAX)
-  if (shown.length === 0) return null
+  const cls =
+    'inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs text-foreground'
   return (
-    <ul className="flex -space-x-1.5" aria-hidden="true">
-      {shown.map((m) => (
-        <li
-          key={m.user_id}
-          className="inline-flex size-7 items-center justify-center rounded-full bg-muted text-xs font-semibold ring-2 ring-card"
+    <li>
+      {to ? (
+        <Link
+          to={to}
+          className={`${cls} hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
         >
-          {orgInitials(m.display_name || m.email)}
-        </li>
-      ))}
-    </ul>
+          {body}
+        </Link>
+      ) : (
+        <span className={cls}>{body}</span>
+      )}
+    </li>
   )
 }
 
@@ -131,6 +123,7 @@ export function OrgHome({ organization }: OrgHomeProps) {
 
   return (
     <div className="space-y-4">
+      {/* A banner strip (banner and accent preset) renders above this row inside the same card. */}
       <div className="flex flex-wrap items-center gap-4 rounded-xl bg-card p-(--glinr-card-pad) shadow-card ring-1 ring-foreground/10">
         <OrgAvatar
           id={organization.id}
@@ -167,71 +160,42 @@ export function OrgHome({ organization }: OrgHomeProps) {
           {organization.description ? (
             <p className="mt-1 text-sm">{organization.description}</p>
           ) : null}
+          {loaded ? (
+            <ul
+              aria-label={t('organizationToc.counts')}
+              className="mt-2 flex flex-wrap gap-1.5"
+            >
+              <CountChip
+                icon={<UsersGlassIcon size="1.1em" aria-hidden="true" />}
+                label={t('organizationHome.members')}
+                count={counts?.members ?? 0}
+                to="/settings/teams"
+              />
+              <CountChip
+                icon={<FolderGlassIcon size="1.1em" aria-hidden="true" />}
+                label={t('organizationHome.projects')}
+                count={counts?.projects ?? 0}
+                to="/projects"
+              />
+              <CountChip
+                icon={<LayersGlassIcon size="1.1em" aria-hidden="true" />}
+                label={t('organizationHome.environments')}
+                count={counts?.environments ?? 0}
+              />
+              {(counts?.pending_invites ?? 0) > 0 ? (
+                <CountChip
+                  icon={<MailGlassIcon size="1.1em" aria-hidden="true" />}
+                  label={t('organizationHome.pendingInvites')}
+                  count={counts?.pending_invites ?? 0}
+                  to="/settings/teams"
+                />
+              ) : null}
+            </ul>
+          ) : null}
         </div>
       </div>
 
       <TileGrid>
-        <Tile
-          title={t('organizationHome.members')}
-          size="S"
-          icon={<UsersGlassIcon />}
-          loading={summary.isPending}
-          empty={loaded && counts?.members === 0}
-          hideWhenEmpty
-          {...err}
-        >
-          <div className="space-y-2">
-            <MemberStack orgId={organization.id} />
-            <CountLink
-              count={counts?.members ?? 0}
-              to="/settings/teams"
-              label={t('organizationHome.viewMembers')}
-            />
-          </div>
-        </Tile>
-        <Tile
-          title={t('organizationHome.projects')}
-          size="S"
-          icon={<FolderGlassIcon />}
-          loading={summary.isPending}
-          empty={loaded && counts?.projects === 0}
-          hideWhenEmpty
-          {...err}
-        >
-          <CountLink
-            count={counts?.projects ?? 0}
-            to="/projects"
-            label={t('organizationHome.viewProjects')}
-          />
-        </Tile>
-        <Tile
-          title={t('organizationHome.environments')}
-          size="S"
-          icon={<LayersGlassIcon />}
-          loading={summary.isPending}
-          empty={loaded && counts?.environments === 0}
-          hideWhenEmpty
-          {...err}
-        >
-          <span className="text-3xl font-semibold tabular-nums">
-            {counts?.environments ?? 0}
-          </span>
-        </Tile>
-        <Tile
-          title={t('organizationHome.pendingInvites')}
-          size="S"
-          icon={<MailGlassIcon />}
-          loading={summary.isPending}
-          empty={loaded && counts?.pending_invites === 0}
-          hideWhenEmpty
-          {...err}
-        >
-          <CountLink
-            count={counts?.pending_invites ?? 0}
-            to="/settings/teams"
-            label={t('organizationHome.viewInvites')}
-          />
-        </Tile>
         <Tile
           title={t('organizationHome.workloads')}
           size="M"

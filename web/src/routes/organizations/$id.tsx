@@ -18,6 +18,8 @@ import { OrgHome } from '../../components/organizations/OrgHome'
 import { OrgProfileCard } from '../../components/organizations/OrgProfileCard'
 import { teamListQueryOptions } from '../../queries/teams'
 import { useIsRoot } from '../../hooks/useIsRoot'
+import { PageToc, type TocItem } from '../../components/PageToc'
+import { useTranslation } from 'react-i18next'
 import { Breadcrumbs } from '../../components/Breadcrumbs'
 import { DeleteOrganizationDialog } from '../../components/DeleteOrganizationDialog'
 import { OrganizationEnvEditor } from '../../components/OrganizationEnvEditor'
@@ -58,6 +60,13 @@ function OrganizationDetailPage() {
   const canManage =
     root || (!isDefault && (team?.role === 'owner' || team?.role === 'admin'))
   const parentRef = useRef<HTMLDivElement>(null)
+  const { t } = useTranslation('settings')
+  const toc: TocItem[] = [
+    { id: 'org-overview', label: t('organizationToc.overview') },
+    { id: 'org-profile', label: t('organizationToc.profile') },
+    { id: 'org-env', label: t('organizationToc.env') },
+    { id: 'org-projects', label: t('organizationToc.projects') },
+  ]
 
   const virtualizer = useVirtualizer({
     count: orgProjects.length,
@@ -82,74 +91,83 @@ function OrganizationDetailPage() {
         }
       />
 
-      <OrgHome organization={organization} />
-      <OrgProfileCard
-        organization={organization}
-        canManage={canManage}
-        isDefault={isDefault}
-      />
-
-      <OrganizationEnvEditor organizationId={id} />
-      <SharedEnvSecretsCard scope="organization" id={id} />
-
-      {orgProjects.length === 0 ? (
-        <EmptyState
-          icon={<FolderGlassIcon className="size-6" />}
-          title="No projects filed under this organization yet"
-          description="File a project into this organization from the project's own detail page."
-          action={
-            <Link
-              to="/projects"
-              className="inline-block text-sm text-foreground underline"
-            >
-              Go to projects
-            </Link>
-          }
+      <PageToc items={toc} />
+      <section id="org-overview" className="scroll-mt-20">
+        <OrgHome organization={organization} />
+      </section>
+      <section id="org-profile" className="scroll-mt-20">
+        <OrgProfileCard
+          organization={organization}
+          canManage={canManage}
+          isDefault={isDefault}
         />
-      ) : (
-        <div
-          ref={parentRef}
-          className="h-[70vh] overflow-auto rounded-lg border border-border bg-card"
-        >
+      </section>
+
+      <section id="org-env" className="scroll-mt-20 space-y-6">
+        <OrganizationEnvEditor organizationId={id} />
+        <SharedEnvSecretsCard scope="organization" id={id} />
+      </section>
+
+      <section id="org-projects" className="scroll-mt-20">
+        {orgProjects.length === 0 ? (
+          <EmptyState
+            icon={<FolderGlassIcon className="size-6" />}
+            title="No projects filed under this organization yet"
+            description="File a project into this organization from the project's own detail page."
+            action={
+              <Link
+                to="/projects"
+                className="inline-block text-sm text-foreground underline"
+              >
+                Go to projects
+              </Link>
+            }
+          />
+        ) : (
           <div
-            className={`${PROJECT_LIST_GRID} sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[13px] font-medium text-muted-foreground`}
+            ref={parentRef}
+            className="h-[70vh] overflow-auto rounded-lg border border-border bg-card"
           >
-            <span aria-hidden="true" />
-            <span>Name</span>
-            <span>Created</span>
-            <span aria-hidden="true" />
+            <div
+              className={`${PROJECT_LIST_GRID} sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[13px] font-medium text-muted-foreground`}
+            >
+              <span aria-hidden="true" />
+              <span>Name</span>
+              <span>Created</span>
+              <span aria-hidden="true" />
+            </div>
+            <div
+              style={{
+                height: virtualizer.getTotalSize(),
+                position: 'relative',
+              }}
+            >
+              {virtualizer.getVirtualItems().map((virtualRow) => {
+                const project = orgProjects[virtualRow.index]
+                if (!project) {
+                  return null
+                }
+                return (
+                  <div
+                    key={virtualRow.key}
+                    data-index={virtualRow.index}
+                    ref={virtualizer.measureElement}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      transform: `translateY(${virtualRow.start}px)`,
+                    }}
+                  >
+                    <ProjectRow project={project} />
+                  </div>
+                )
+              })}
+            </div>
           </div>
-          <div
-            style={{
-              height: virtualizer.getTotalSize(),
-              position: 'relative',
-            }}
-          >
-            {virtualizer.getVirtualItems().map((virtualRow) => {
-              const project = orgProjects[virtualRow.index]
-              if (!project) {
-                return null
-              }
-              return (
-                <div
-                  key={virtualRow.key}
-                  data-index={virtualRow.index}
-                  ref={virtualizer.measureElement}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    transform: `translateY(${virtualRow.start}px)`,
-                  }}
-                >
-                  <ProjectRow project={project} />
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
+        )}
+      </section>
     </div>
   )
 }
