@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/exposure"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -373,5 +374,41 @@ func TestExposureWarnsWhenCallerCannotBeChecked(t *testing.T) {
 	}
 	if code, out := exposureCall(t, rt, cookie, http.MethodPost, "/api/v1/firewall/exposure/preview", `{"port":8108,"allow":["192.0.2.1"]}`); code != http.StatusOK || strings.Contains(out, "caller_warning") {
 		t.Fatalf("checked caller warned: %d %s", code, out)
+	}
+}
+
+func TestExposureReportListsRuntimeOverrides(t *testing.T) {
+	db := openTestDB(t)
+	off := false
+	ctx := context.Background()
+	for _, svc := range []store.DesiredService{
+		{Name: "plain", Image: "nginx:1", Port: 80},
+		{Name: "raw", Image: "nginx:1", Port: 80, Runtime: &spec.RuntimeOptions{CapAdd: []string{"NET_RAW"}, NoNewPrivileges: &off}},
+	} {
+		if err := db.SaveDesiredService(ctx, svc); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ipt := &fakeIptables{rules: []string{"-j RETURN"}}
+	mgr := exposure.NewFakeManager("acme:", []int{22, 8080, 9443, 80, 443}, ipt.run,
+		func(string) (string, error) { return "/sbin/iptables", nil }, "linux")
+	rt := NewRouter(discardLogger(), testBrand(), db, WithExposure(mgr, db), WithContainerLister(exposureLister{nil}))
+	cookie := loginTestSession(t, rt, db)
+	code, body := exposureCall(t, rt, cookie, http.MethodGet, "/api/v1/firewall/exposure", "")
+	if code != http.StatusOK {
+		t.Fatalf("status = %d: %s", code, body)
+	}
+	var rep struct {
+		Overrides []struct {
+			App    string   `json:"app"`
+			CapAdd []string `json:"cap_add"`
+			Off    bool     `json:"no_new_privileges_off"`
+		} `json:"runtime_overrides"`
+	}
+	if err := json.Unmarshal([]byte(body), &rep); err != nil {
+		t.Fatal(err)
+	}
+	if len(rep.Overrides) != 1 || rep.Overrides[0].App != "raw" || !rep.Overrides[0].Off || len(rep.Overrides[0].CapAdd) != 1 {
+		t.Fatalf("overrides = %+v", rep.Overrides)
 	}
 }
