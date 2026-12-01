@@ -240,74 +240,101 @@
     "manage": "管理集群",
     "notFound": "未找到"
   },
-  "guide": {
-    "open": "选择连接方式",
-    "title": "选择连接方式",
-    "intro": "选择与集群运行位置相符的选项。",
-    "back": "返回选项",
-    "recommended": "推荐",
-    "available": "可用",
-    "turnOnInSettings": "在设置中开启",
-    "needs": "你需要",
-    "questions": {
-      "label": "两个简单问题",
-      "reachable": "能从此服务器访问该集群吗?",
-      "local": "它在这台机器上吗?",
-      "yes": "是",
-      "no": "否",
-      "unsure": "不确定"
+  "beta": {
+    "label": "Beta",
+    "hint": "Not yet proven on a real cluster."
+  },
+  "chooser": {
+    "title": "Where does your cluster run?",
+    "intro": "Pick one. Levelrail shows the steps and opens the matching form.",
+    "open": "Choose how to connect",
+    "recommended": "Recommended",
+    "turnOnInSettings": "Turn on in settings",
+    "eks": {
+      "title": "Amazon EKS",
+      "description": "Managed Kubernetes on AWS, connected with an access key."
     },
-    "suggestion": {
-      "label": "为你推荐",
-      "reachable": "我的集群可从此服务器访问",
-      "local": "本机上的本地集群",
-      "firewalled": "位于防火墙后或家庭网络中"
+    "gke": {
+      "title": "Google GKE",
+      "description": "Managed Kubernetes on Google Cloud, connected with a service account key."
     },
-    "reachable": {
-      "title": "我的集群可从此服务器访问",
-      "description": "Levelrail 直接调用 Kubernetes API。适合集群有公网地址或 VPN 地址的情况。",
-      "needs": "一个 kubeconfig，或 API 服务器 URL 加服务账号令牌。"
+    "aks": {
+      "title": "Azure AKS",
+      "description": "Managed Kubernetes on Azure, connected with a service principal."
     },
-    "local": {
-      "title": "本机上的本地集群",
-      "description": "连接在此主机上运行的 k3s 或 kind，它们使用回环地址或私有地址。",
-      "needs": "开启运行时设置 k8s.local_clusters_enabled，并准备 kubeconfig 或令牌。在表单中勾选本地或私有地址复选框。"
+    "any": {
+      "title": "Any cluster",
+      "description": "Use a kubeconfig, or the API URL with a service account token. Works for k3s, kind and self-managed clusters.",
+      "hint": "Works without turning on a setting."
     },
-    "firewalled": {
-      "title": "位于防火墙后或家庭网络中",
-      "description": "集群内的代理主动连接 Levelrail，因此无需开放入站端口。",
-      "needs": "集群内代理尚不可用。",
-      "imageNote": "Experimental. The cluster agent image is not published yet, so a root user must build one and set k8s.cluster_agent_image.",
-      "onHint": "Agent clusters are on. Create an install manifest and apply it with kubectl.",
-      "offHint": "turn on the runtime setting k8s.cluster_agent_enabled to use an agent.",
-      "useAgent": "Use the agent form"
+    "agent": {
+      "title": "Homelab or behind a firewall",
+      "description": "An agent in the cluster dials out to Levelrail, so no inbound port is needed."
+    }
+  },
+  "pathGuide": {
+    "title": "How to connect",
+    "permissions": "Minimum permissions",
+    "next": "What happens next",
+    "eks": {
+      "steps": {
+        "endpoint": "Get the API server URL.",
+        "ca": "Get the CA certificate as PEM.",
+        "key": "Create an access key for a dedicated IAM user or role.",
+        "fill": "Enter the region, cluster name, URL, CA and key below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
     },
-    "cloud": {
-      "title": "Amazon EKS, Google GKE, Azure AKS",
-      "description": "云服务商提供的托管集群，使用该服务商的账号连接。",
-      "needs": "一个云账号和集群 API 地址。",
-      "eks": "Amazon EKS",
-      "gke": "Google GKE",
-      "aks": "Azure AKS",
-      "eksOnHint": "EKS 支持已开启。请使用 AWS 访问密钥、集群 API 服务器 URL 及其 CA 连接。",
-      "eksOffHint": "开启运行时设置 k8s.eks_enabled 以使用 EKS。",
-      "settingsLink": "打开安全与运行时",
-      "useToken": "使用服务器和令牌",
-      "useEks": "使用 Amazon EKS 表单",
-      "gkeOnHint": "GKE 支持已开启。请使用服务账号密钥、集群 API 服务器 URL 及其 CA 连接。",
-      "gkeOffHint": "开启运行时设置 k8s.gke_enabled 以使用 GKE。",
-      "useGke": "使用 Google GKE 表单",
-      "aksOnHint": "AKS 支持已开启。请使用服务主体、集群 API 服务器 URL 及其 CA 连接。",
-      "aksOffHint": "开启运行时设置 k8s.aks_enabled 以使用 AKS。",
-      "useAks": "使用 Azure AKS 表单"
+    "gke": {
+      "steps": {
+        "endpoint": "Get the API endpoint and use it as https://ENDPOINT.",
+        "ca": "Get the CA certificate as PEM.",
+        "key": "Create a key for a dedicated service account.",
+        "fill": "Enter the URL, CA and key file below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
     },
-    "useForm": "继续",
-    "localOffNote": "本地集群目前已在设置中关闭。",
-    "experimental": "Experimental"
+    "aks": {
+      "steps": {
+        "endpoint": "Get the cluster FQDN and use it as https://FQDN.",
+        "ca": "Get the CA certificate as PEM.",
+        "principal": "Create a dedicated service principal.",
+        "fill": "Enter the tenant, client ID, client secret, URL and CA below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+    },
+    "any": {
+      "steps": {
+        "rbac": "Create a namespaced Role and service account for Levelrail.",
+        "kubeconfig": "Either export a kubeconfig and paste it below.",
+        "token": "Or create a token and paste it with the API server URL.",
+        "fill": "Enter a name and the credentials below."
+      },
+      "permissions": "Read access to nodes and namespaces, and write access only in the namespaces you deploy to. A namespaced Role is safer than cluster admin.",
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status."
+    },
+    "agent": {
+      "steps": {
+        "options": "Enter a name and the namespaces the agent may see.",
+        "manifest": "Create the install manifest below, then apply it with the kubectl command shown.",
+        "wait": "Wait for the agent to dial in."
+      },
+      "permissions": "The agent is read only by default. Allow writes only for the namespaces you deploy to.",
+      "result": "After you apply the manifest the agent connects out, and the cluster shows as reachable."
+    }
+  },
+  "connected": {
+    "title": "{{name}} is connected.",
+    "deploy": "Deploy an app to this cluster",
+    "health": "Check health",
+    "checking": "Checking",
+    "dismiss": "Dismiss"
   },
   "eks": {
     "title": "连接 Amazon EKS 集群",
-    "experimental": "实验性功能，尚未在真实集群上测试。",
     "region": "AWS 区域",
     "regionPlaceholder": "eu-west-1",
     "regionInvalid": "请使用类似 eu-west-1 的区域。",
@@ -337,7 +364,6 @@
   },
   "gke": {
     "title": "连接 Google GKE 集群",
-    "experimental": "实验性功能，尚未在真实集群上测试。",
     "server": "API 服务器 URL",
     "serverHint": "来自 gcloud container clusters describe 的集群端点。必须是 IP 地址或以 .gke.goog 结尾。",
     "serverHostWarning": "此主机不是 IP 地址，也不以 .gke.goog 结尾。除非开启运行时设置 k8s.gke_any_server_host，否则 Levelrail 会拒绝它。",
@@ -362,7 +388,6 @@
   },
   "aks": {
     "title": "连接 Azure AKS 集群",
-    "experimental": "实验性功能，尚未在真实集群上测试。",
     "server": "API 服务器 URL",
     "serverHint": "来自 az aks show 的集群 FQDN。必须以 .azmk8s.io、.azmk8s.us 或 .chinacloudapi.cn 结尾。",
     "serverHostWarning": "此主机不以 .azmk8s.io、.azmk8s.us 或 .chinacloudapi.cn 结尾。除非开启运行时设置 k8s.aks_any_server_host，否则 Levelrail 会拒绝它。",
@@ -405,8 +430,6 @@
   },
   "agent": {
     "title": "Connect a cluster behind a firewall",
-    "experimentalBadge": "Experimental",
-    "experimental": "Experimental, untested against a real cluster.",
     "imageNotPublished": "The cluster agent image is not published yet. A root user must set the runtime setting k8s.cluster_agent_image to a digest pinned image before an install manifest can be made.",
     "off": "Agent clusters are turned off. Turn on the runtime setting k8s.cluster_agent_enabled first.",
     "settingsLink": "Open Security and runtime",

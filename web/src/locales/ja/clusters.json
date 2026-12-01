@@ -240,74 +240,101 @@
     "manage": "クラスターを管理",
     "notFound": "見つかりません"
   },
-  "guide": {
-    "open": "接続方法を選択",
-    "title": "接続方法を選択",
-    "intro": "クラスターの実行場所に合ったオプションを選んでください。",
-    "back": "選択肢に戻る",
-    "recommended": "推奨",
-    "available": "利用可能",
-    "turnOnInSettings": "設定で有効化",
-    "needs": "必要なもの",
-    "questions": {
-      "label": "2つの簡単な質問",
-      "reachable": "このサーバーからクラスターに到達できますか?",
-      "local": "このマシン上にありますか?",
-      "yes": "はい",
-      "no": "いいえ",
-      "unsure": "わからない"
+  "beta": {
+    "label": "Beta",
+    "hint": "Not yet proven on a real cluster."
+  },
+  "chooser": {
+    "title": "Where does your cluster run?",
+    "intro": "Pick one. Levelrail shows the steps and opens the matching form.",
+    "open": "Choose how to connect",
+    "recommended": "Recommended",
+    "turnOnInSettings": "Turn on in settings",
+    "eks": {
+      "title": "Amazon EKS",
+      "description": "Managed Kubernetes on AWS, connected with an access key."
     },
-    "suggestion": {
-      "label": "おすすめ",
-      "reachable": "このサーバーからクラスターに到達できる",
-      "local": "このマシン上のローカルクラスター",
-      "firewalled": "ファイアウォールの内側、または自宅ネットワーク上"
+    "gke": {
+      "title": "Google GKE",
+      "description": "Managed Kubernetes on Google Cloud, connected with a service account key."
     },
-    "reachable": {
-      "title": "このサーバーからクラスターに到達できる",
-      "description": "Levelrail が Kubernetes API を直接呼び出します。クラスターにパブリックアドレスまたは VPN アドレスがある場合に最適です。",
-      "needs": "kubeconfig、または API サーバーの URL とサービスアカウントトークン。"
+    "aks": {
+      "title": "Azure AKS",
+      "description": "Managed Kubernetes on Azure, connected with a service principal."
     },
-    "local": {
-      "title": "このマシン上のローカルクラスター",
-      "description": "このホストで動作している k3s や kind を接続します。ループバックまたはプライベートアドレスを使用します。",
-      "needs": "ランタイム設定 k8s.local_clusters_enabled の有効化と、kubeconfig またはトークン。フォームでローカルまたはプライベートアドレスのチェックボックスをオンにしてください。"
+    "any": {
+      "title": "Any cluster",
+      "description": "Use a kubeconfig, or the API URL with a service account token. Works for k3s, kind and self-managed clusters.",
+      "hint": "Works without turning on a setting."
     },
-    "firewalled": {
-      "title": "ファイアウォールの内側、または自宅ネットワーク上",
-      "description": "クラスター内のエージェントが Levelrail へ外向きに接続するため、受信ポートは不要です。",
-      "needs": "クラスター内エージェントはまだ利用できません。",
-      "imageNote": "Experimental. The cluster agent image is not published yet, so a root user must build one and set k8s.cluster_agent_image.",
-      "onHint": "Agent clusters are on. Create an install manifest and apply it with kubectl.",
-      "offHint": "turn on the runtime setting k8s.cluster_agent_enabled to use an agent.",
-      "useAgent": "Use the agent form"
+    "agent": {
+      "title": "Homelab or behind a firewall",
+      "description": "An agent in the cluster dials out to Levelrail, so no inbound port is needed."
+    }
+  },
+  "pathGuide": {
+    "title": "How to connect",
+    "permissions": "Minimum permissions",
+    "next": "What happens next",
+    "eks": {
+      "steps": {
+        "endpoint": "Get the API server URL.",
+        "ca": "Get the CA certificate as PEM.",
+        "key": "Create an access key for a dedicated IAM user or role.",
+        "fill": "Enter the region, cluster name, URL, CA and key below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
     },
-    "cloud": {
-      "title": "Amazon EKS, Google GKE, Azure AKS",
-      "description": "クラウドプロバイダーのマネージドクラスターです。そのプロバイダーのアカウントで接続します。",
-      "needs": "クラウドアカウントとクラスターの API アドレス。",
-      "eks": "Amazon EKS",
-      "gke": "Google GKE",
-      "aks": "Azure AKS",
-      "eksOnHint": "EKS サポートは有効です。AWS アクセスキー、クラスターの API サーバー URL、その CA で接続してください。",
-      "eksOffHint": "EKS を使うには、ランタイム設定 k8s.eks_enabled を有効にしてください。",
-      "settingsLink": "セキュリティとランタイムを開く",
-      "useToken": "サーバーとトークンを使用",
-      "useEks": "Amazon EKS フォームを使用",
-      "gkeOnHint": "GKE サポートは有効です。サービスアカウントキー、クラスターの API サーバー URL、その CA で接続してください。",
-      "gkeOffHint": "GKE を使うには、ランタイム設定 k8s.gke_enabled を有効にしてください。",
-      "useGke": "Google GKE フォームを使用",
-      "aksOnHint": "AKS サポートは有効です。サービスプリンシパル、クラスターの API サーバー URL、その CA で接続してください。",
-      "aksOffHint": "AKS を使うには、ランタイム設定 k8s.aks_enabled を有効にしてください。",
-      "useAks": "Azure AKS フォームを使用"
+    "gke": {
+      "steps": {
+        "endpoint": "Get the API endpoint and use it as https://ENDPOINT.",
+        "ca": "Get the CA certificate as PEM.",
+        "key": "Create a key for a dedicated service account.",
+        "fill": "Enter the URL, CA and key file below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
     },
-    "useForm": "続行",
-    "localOffNote": "ローカルクラスターは現在、設定で無効になっています。",
-    "experimental": "Experimental"
+    "aks": {
+      "steps": {
+        "endpoint": "Get the cluster FQDN and use it as https://FQDN.",
+        "ca": "Get the CA certificate as PEM.",
+        "principal": "Create a dedicated service principal.",
+        "fill": "Enter the tenant, client ID, client secret, URL and CA below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+    },
+    "any": {
+      "steps": {
+        "rbac": "Create a namespaced Role and service account for Levelrail.",
+        "kubeconfig": "Either export a kubeconfig and paste it below.",
+        "token": "Or create a token and paste it with the API server URL.",
+        "fill": "Enter a name and the credentials below."
+      },
+      "permissions": "Read access to nodes and namespaces, and write access only in the namespaces you deploy to. A namespaced Role is safer than cluster admin.",
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status."
+    },
+    "agent": {
+      "steps": {
+        "options": "Enter a name and the namespaces the agent may see.",
+        "manifest": "Create the install manifest below, then apply it with the kubectl command shown.",
+        "wait": "Wait for the agent to dial in."
+      },
+      "permissions": "The agent is read only by default. Allow writes only for the namespaces you deploy to.",
+      "result": "After you apply the manifest the agent connects out, and the cluster shows as reachable."
+    }
+  },
+  "connected": {
+    "title": "{{name}} is connected.",
+    "deploy": "Deploy an app to this cluster",
+    "health": "Check health",
+    "checking": "Checking",
+    "dismiss": "Dismiss"
   },
   "eks": {
     "title": "Amazon EKS クラスターを接続",
-    "experimental": "試験的機能です。実際のクラスターでは未検証です。",
     "region": "AWS リージョン",
     "regionPlaceholder": "eu-west-1",
     "regionInvalid": "eu-west-1 のようなリージョンを指定してください。",
@@ -337,7 +364,6 @@
   },
   "gke": {
     "title": "Google GKE クラスターを接続",
-    "experimental": "試験的機能です。実際のクラスターでは未検証です。",
     "server": "API サーバー URL",
     "serverHint": "gcloud container clusters describe で得られるクラスターのエンドポイントです。IP アドレスであるか、.gke.goog で終わる必要があります。",
     "serverHostWarning": "このホストは IP アドレスではなく、.gke.goog でも終わっていません。ランタイム設定 k8s.gke_any_server_host が有効でない限り、Levelrail は拒否します。",
@@ -362,7 +388,6 @@
   },
   "aks": {
     "title": "Azure AKS クラスターを接続",
-    "experimental": "試験的機能です。実際のクラスターでは未検証です。",
     "server": "API サーバー URL",
     "serverHint": "az aks show で得られるクラスターの FQDN です。.azmk8s.io、.azmk8s.us、.chinacloudapi.cn のいずれかで終わる必要があります。",
     "serverHostWarning": "このホストは .azmk8s.io、.azmk8s.us、.chinacloudapi.cn のいずれでも終わっていません。ランタイム設定 k8s.aks_any_server_host が有効でない限り、Levelrail は拒否します。",
@@ -405,8 +430,6 @@
   },
   "agent": {
     "title": "Connect a cluster behind a firewall",
-    "experimentalBadge": "Experimental",
-    "experimental": "Experimental, untested against a real cluster.",
     "imageNotPublished": "The cluster agent image is not published yet. A root user must set the runtime setting k8s.cluster_agent_image to a digest pinned image before an install manifest can be made.",
     "off": "Agent clusters are turned off. Turn on the runtime setting k8s.cluster_agent_enabled first.",
     "settingsLink": "Open Security and runtime",

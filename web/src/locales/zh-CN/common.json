@@ -557,6 +557,7 @@
       "firewall": "防火墙",
       "private-networks": "专用网络",
       "nodes": "服务器",
+      "clusters": "Kubernetes",
       "network": "拓扑",
       "cdn": "CDN 与缓存",
       "registry": "镜像仓库",

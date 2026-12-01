@@ -416,6 +416,7 @@
       "firewall": "Cortafuegos",
       "private-networks": "Redes privadas",
       "nodes": "Nodos",
+      "clusters": "Kubernetes",
       "network": "Topología",
       "cdn": "CDN y cachés",
       "registry": "Registro de contenedores",

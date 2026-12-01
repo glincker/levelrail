@@ -13,6 +13,10 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@/components/ui/toast', () => ({ toast: { add: vi.fn() } }))
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: ReactNode }) => <a href="/x">{children}</a>,
+}))
+
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
   lng: 'en',
@@ -127,7 +131,6 @@ describe('ConnectClusterForm', () => {
     vi.stubGlobal('fetch', fetchMock)
     wrap(<ConnectClusterForm existing={[]} />)
 
-    expect(screen.getByText(/Experimental/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('Name'), 'lab')
     await user.type(screen.getByLabelText('Server URL'), 'https://x:6443')
     await user.click(screen.getByLabelText('Service account token'))

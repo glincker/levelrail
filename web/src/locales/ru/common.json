@@ -584,6 +584,7 @@
       "firewall": "Файервол",
       "private-networks": "Приватная сеть",
       "nodes": "Серверы",
+      "clusters": "Kubernetes",
       "network": "Топология",
       "cdn": "CDN и кеши",
       "registry": "Реестр",

@@ -568,6 +568,7 @@
       "firewall": "Firewall",
       "private-networks": "Private network",
       "nodes": "Servers",
+      "clusters": "Kubernetes",
       "network": "Topology",
       "cdn": "CDN and caches",
       "registry": "Registry",

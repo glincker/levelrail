@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { AgentConnectForm } from './AgentConnectForm'
 import { AksConnectForm } from './AksConnectForm'
-import { ConnectGuide } from './ConnectGuide'
+import { ConnectGuide, type ConnectMode } from './ConnectGuide'
+import { ConnectedNextStep } from './ConnectedNextStep'
+import { ConnectPathGuide } from './ConnectPathGuide'
 import { EksConnectForm } from './EksConnectForm'
 import { GkeConnectForm } from './GkeConnectForm'
 import { suggestClusterName } from '../../lib/clusterName'
@@ -21,7 +23,7 @@ import {
 } from '../../queries/clusters'
 import type { ConnectClusterInput } from '../../types/clusters'
 
-type Mode = 'token' | 'kubeconfig' | 'eks' | 'gke' | 'aks' | 'agent'
+type Mode = ConnectMode
 
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
@@ -42,6 +44,7 @@ export function ConnectClusterForm({
   const [allowAdmin, setAllowAdmin] = useState(false)
   const [isLocal, setIsLocal] = useState(false)
   const [showGuide, setShowGuide] = useState(startWithGuide)
+  const [connected, setConnected] = useState<string | null>(null)
 
   const effectiveName = nameTouched ? name : suggestClusterName(server)
   const taken = existing.includes(effectiveName)
@@ -89,6 +92,7 @@ export function ConnectClusterForm({
     connect.mutate(input, {
       onSuccess: () => {
         toast.add({ title: t('connect.done'), type: 'success' })
+        setConnected(effectiveName)
         reset()
       },
     })
@@ -102,24 +106,9 @@ export function ConnectClusterForm({
   if (showGuide) {
     return (
       <ConnectGuide
-        onUseForm={(local) => {
-          setIsLocal(local)
-          setShowGuide(false)
-        }}
-        onUseEks={() => {
-          setMode('eks')
-          setShowGuide(false)
-        }}
-        onUseGke={() => {
-          setMode('gke')
-          setShowGuide(false)
-        }}
-        onUseAks={() => {
-          setMode('aks')
-          setShowGuide(false)
-        }}
-        onUseAgent={() => {
-          setMode('agent')
+        onPick={(picked) => {
+          setMode(picked)
+          setConnected(null)
           setShowGuide(false)
         }}
       />
@@ -127,38 +116,87 @@ export function ConnectClusterForm({
   }
 
   const modeSwitch = (
-    <SegmentedControl<Mode>
-      aria-label={t('connect.mode')}
-      value={mode}
-      onValueChange={setMode}
-      options={[
-        { value: 'token', label: t('connect.modeToken') },
-        { value: 'kubeconfig', label: t('connect.modeKubeconfig') },
-        { value: 'eks', label: t('connect.modeEks') },
-        { value: 'gke', label: t('connect.modeGke') },
-        { value: 'aks', label: t('connect.modeAks') },
-        { value: 'agent', label: t('connect.modeAgent') },
-      ]}
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          setShowGuide(true)
+        }}
+      >
+        {t('chooser.open')}
+      </Button>
+      <SegmentedControl<Mode>
+        aria-label={t('connect.mode')}
+        value={mode}
+        onValueChange={setMode}
+        options={[
+          { value: 'token', label: t('connect.modeToken') },
+          { value: 'kubeconfig', label: t('connect.modeKubeconfig') },
+          { value: 'eks', label: t('connect.modeEks') },
+          { value: 'gke', label: t('connect.modeGke') },
+          { value: 'aks', label: t('connect.modeAks') },
+          { value: 'agent', label: t('connect.modeAgent') },
+        ]}
+      />
+    </div>
+  )
+
+  const next = connected ? (
+    <ConnectedNextStep
+      name={connected}
+      onDismiss={() => {
+        setConnected(null)
+      }}
     />
+  ) : null
+
+  const frame = (form: ReactNode) => (
+    <div className="flex flex-col gap-3">
+      {next}
+      <ConnectPathGuide mode={mode} />
+      {form}
+    </div>
   )
 
   if (mode === 'eks') {
-    return <EksConnectForm existing={existing} modeSwitch={modeSwitch} />
+    return frame(
+      <EksConnectForm
+        existing={existing}
+        modeSwitch={modeSwitch}
+        onConnected={setConnected}
+      />,
+    )
   }
 
   if (mode === 'gke') {
-    return <GkeConnectForm existing={existing} modeSwitch={modeSwitch} />
+    return frame(
+      <GkeConnectForm
+        existing={existing}
+        modeSwitch={modeSwitch}
+        onConnected={setConnected}
+      />,
+    )
   }
 
   if (mode === 'agent') {
-    return <AgentConnectForm existing={existing} modeSwitch={modeSwitch} />
+    return frame(
+      <AgentConnectForm existing={existing} modeSwitch={modeSwitch} />,
+    )
   }
 
   if (mode === 'aks') {
-    return <AksConnectForm existing={existing} modeSwitch={modeSwitch} />
+    return frame(
+      <AksConnectForm
+        existing={existing}
+        modeSwitch={modeSwitch}
+        onConnected={setConnected}
+      />,
+    )
   }
 
-  return (
+  return frame(
     <form
       onSubmit={submit}
       aria-label={t('connect.title')}
@@ -166,16 +204,6 @@ export function ConnectClusterForm({
     >
       <div className="flex flex-wrap items-end gap-3">
         <h2 className="mr-auto text-sm font-semibold">{t('connect.title')}</h2>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setShowGuide(true)
-          }}
-        >
-          {t('guide.open')}
-        </Button>
         {modeSwitch}
       </div>
 
@@ -344,6 +372,6 @@ export function ConnectClusterForm({
           {connect.isPending ? t('connect.pending') : t('connect.submit')}
         </Button>
       </div>
-    </form>
+    </form>,
   )
 }

@@ -557,6 +557,7 @@
       "firewall": "ファイアウォール",
       "private-networks": "プライベートネットワーク",
       "nodes": "サーバー",
+      "clusters": "Kubernetes",
       "network": "トポロジー",
       "cdn": "CDNとキャッシュ",
       "registry": "レジストリ",

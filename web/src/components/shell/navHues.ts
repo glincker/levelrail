@@ -27,6 +27,7 @@ const ITEM_HUE: Record<string, NavHue> = {
   databases: 'data',
   domains: 'network',
   nodes: 'fleet',
+  clusters: 'fleet',
   alerts: 'security',
   assistant: 'ai',
   console: 'ai',

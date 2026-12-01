@@ -278,6 +278,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'clusters',
+    path: '/clusters',
+    area: 'infrastructure',
+    titleKey: 'shell.nav.clusters',
+    icon: 'Boxes',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'network',
     path: '/network',
     area: 'infrastructure',
