@@ -835,6 +835,7 @@ security.bind_allowed_roots
 security.bind_block_credential_dirs
 security.docker_guard_max_items
 security.protected_silence_max_days
+security.require_passkey_for_root
 security.trust_loopback_forwarded_headers
 security.webhook_replay_protection
 security.webhook_replay_window

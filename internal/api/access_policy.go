@@ -218,6 +218,9 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 	if !rt.enforceSessionCap(w, r, sub, rules, now) {
 		return false
 	}
+	if act.Method != signInMethodSAML && !mfaExempt(r) && rt.rootPasskeyHeld(w, r, sub.userID) {
+		return false
+	}
 	if !rules.RequireMFA || act.Method == signInMethodSAML || mfaExempt(r) {
 		return true
 	}

@@ -160,6 +160,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BIND_ALLOWED_ROOTS` | [`security.bind_allowed_roots`](/runtime-settings#security) | empty |
 | `APP_BIND_BLOCK_CREDENTIAL_DIRS` | [`security.bind_block_credential_dirs`](/runtime-settings#security) | `true` |
 | `APP_BUILD_NETWORK` | [`security.build_network`](/runtime-settings#security) | `open` |
+| `APP_REQUIRE_PASSKEY_FOR_ROOT` | [`security.require_passkey_for_root`](/runtime-settings#security) | `false` |
 | `APP_WEBHOOK_REPLAY_PROTECTION` | [`security.webhook_replay_protection`](/runtime-settings#security) | `true` |
 | `APP_WEBHOOK_REPLAY_WINDOW` | [`security.webhook_replay_window`](/runtime-settings#security) | `10m` |
 | `APP_STACK_DRIFT_TOKEN_TTL` | [`stacks.drift_rotation_minutes`](/runtime-settings#security) | `120` |

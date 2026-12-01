@@ -185,6 +185,9 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 		rt.writeSettingError(w, "api: set runtime setting", err)
 		return
 	}
+	if rt.refuseRootPasskeyEnable(w, r, key, req.Value) {
+		return
+	}
 	// Operators may write sensitive settings here; stack-driven writers set RefuseSensitive.
 	opts := runtimesettings.WriteOptions{ConfirmWeakening: req.ConfirmWeakening}
 	if _, err := rt.runtimeSettings.ValidateForWrite(r.Context(), key, req.Value, opts); err != nil {
