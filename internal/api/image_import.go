@@ -18,19 +18,46 @@ const (
 	imageImportTimeout   = 5 * time.Second
 	imageImportRedirects = 3
 	imageURLMaxLen       = 2048
+	imageImportPerUser   = 2
 )
 
 // imageImporter owns the SSRF-guarded client used to download profile images; the zero value is ready.
 type imageImporter struct {
 	mu     sync.Mutex
 	client *http.Client
+	busy   map[string]int
+}
+
+// acquire takes one of the caller's import slots; false when imageImportPerUser are in flight.
+func (g *imageImporter) acquire(key string) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.busy == nil {
+		g.busy = map[string]int{}
+	}
+	if g.busy[key] >= imageImportPerUser {
+		return false
+	}
+	g.busy[key]++
+	return true
+}
+
+func (g *imageImporter) release(key string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.busy[key] <= 1 {
+		delete(g.busy, key)
+		return
+	}
+	g.busy[key]--
 }
 
 func (g *imageImporter) httpClient() *http.Client {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.client == nil {
-		c := netguard.NewClient()
+		// No opt-in env names: private ranges stay blocked even when an operator allows them for webhooks.
+		c := netguard.NewClientAllowing()
 		c.Timeout = imageImportTimeout
 		c.Jar = nil
 		c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
@@ -73,6 +100,12 @@ func (rt *Router) importImage(w http.ResponseWriter, r *http.Request, bytesKey, 
 		return nil, "", false
 	}
 	*host = u.Hostname()
+	slot := rt.accessActor(r).id
+	if !rt.imageImport.acquire(slot) {
+		writeCodedError(w, http.StatusTooManyRequests, errCodeImageImportBusy, "two image imports are already running for you; wait for one to finish")
+		return nil, "", false
+	}
+	defer rt.imageImport.release(slot)
 	maxBytes := int64(rt.runtimeSettings.Int(r.Context(), bytesKey))
 	maxDim := rt.runtimeSettings.Int(r.Context(), dimKey)
 	raw, status, code, msg := rt.fetchImage(r.Context(), u, maxBytes)
@@ -85,7 +118,7 @@ func (rt *Router) importImage(w http.ResponseWriter, r *http.Request, bytesKey, 
 }
 
 func (rt *Router) fetchImage(ctx context.Context, u *url.URL, maxBytes int64) (raw []byte, status int, code, msg string) {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), imageImportTimeout)
+	ctx, cancel := context.WithTimeout(ctx, imageImportTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
@@ -128,8 +161,8 @@ func (rt *Router) handleImportOrganizationBannerImage(w http.ResponseWriter, r *
 
 // handleImportMyAvatar handles POST /api/v1/account/avatar/import.
 func (rt *Router) handleImportMyAvatar(w http.ResponseWriter, r *http.Request) {
+	var host string
 	rt.putMyAvatar(w, r, func() ([]byte, string, bool) {
-		var host string
 		return rt.importImage(w, r, runtimesettings.KeyAccountAvatarMaxBytes, runtimesettings.KeyAccountAvatarMaxDim, &host)
-	})
+	}, &host)
 }

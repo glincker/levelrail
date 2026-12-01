@@ -51,6 +51,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "health_check_failed", Source: "deploy", Why: "The container started but never passed its readiness health check.", Fix: "Confirm health.readiness.path returns a success status quickly, or raise health.readyTimeout if the app just starts slowly."},
 	{Code: "image_corrupt", Source: "deploy", Why: "The image or one of its layers is corrupt or incomplete on the node, so Docker could not unpack or start it.", Fix: "Redeploy so the image is pulled or rebuilt again; if it keeps failing, prune the node's image cache from the resilience card first."},
 	{Code: "image_dimensions_too_large", Source: "api", Why: "", Fix: ""},
+	{Code: "image_import_busy", Source: "api", Why: "", Fix: ""},
 	{Code: "image_invalid", Source: "api", Why: "", Fix: ""},
 	{Code: "image_pull_failed", Source: "deploy", Why: "The image could not be pulled: it does not exist, the tag is wrong, or the registry denied access.", Fix: "Check the image name and tag, and add or refresh the registry credential if the registry is private."},
 	{Code: "image_too_large", Source: "api", Why: "", Fix: ""},

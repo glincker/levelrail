@@ -52,7 +52,7 @@ func (g *gravatarResolver) httpClient() *http.Client {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.client == nil {
-		c := netguard.NewClient()
+		c := netguard.NewClientAllowing()
 		c.Timeout = gravatarTimeout
 		c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 			if len(via) > gravatarMaxRedir || req.URL.Scheme != "https" || !gravatarHosts[req.URL.Hostname()] {

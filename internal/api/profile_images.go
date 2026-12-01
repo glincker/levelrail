@@ -230,10 +230,10 @@ func (rt *Router) userAvatarDB() userAvatarStore {
 func (rt *Router) handlePutMyAvatar(w http.ResponseWriter, r *http.Request) {
 	rt.putMyAvatar(w, r, func() ([]byte, string, bool) {
 		return rt.readUploadImage(w, r, runtimesettings.KeyAccountAvatarMaxBytes, runtimesettings.KeyAccountAvatarMaxDim)
-	})
+	}, new(string))
 }
 
-func (rt *Router) putMyAvatar(w http.ResponseWriter, r *http.Request, read func() ([]byte, string, bool)) {
+func (rt *Router) putMyAvatar(w http.ResponseWriter, r *http.Request, read func() ([]byte, string, bool), sourceHost *string) {
 	userID, viaSession, ok := rt.accountCaller(w, r, AbilityWrite)
 	if !ok {
 		return
@@ -251,7 +251,11 @@ func (rt *Router) putMyAvatar(w http.ResponseWriter, r *http.Request, read func(
 		rt.internalError(w, "api: put account avatar", err)
 		return
 	}
-	rt.recordAccountAction(r, userID, viaSession, accountEventAvatarUpdated, http.StatusOK)
+	detail := ""
+	if *sourceHost != "" {
+		detail = `{"source_host":"` + *sourceHost + `"}`
+	}
+	rt.recordAccountActionDetail(r, userID, viaSession, accountEventAvatarUpdated, http.StatusOK, detail)
 	writeJSON(w, http.StatusOK, map[string]any{"avatar": true, "url": userAvatarURL(userID, sha)})
 }
 

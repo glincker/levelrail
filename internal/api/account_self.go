@@ -253,17 +253,26 @@ func (rt *Router) recordAccountEvent(ctx context.Context, r *http.Request, userI
 
 // recordAccountAction records an event for whichever credential made the call.
 func (rt *Router) recordAccountAction(r *http.Request, userID string, viaSession bool, action string, status int) {
+	rt.recordAccountActionDetail(r, userID, viaSession, action, status, "")
+}
+
+// recordAccountActionDetail is recordAccountAction with a short detail string, never a secret or a full URL.
+func (rt *Router) recordAccountActionDetail(r *http.Request, userID string, viaSession bool, action string, status int, detail string) {
 	ctx := context.WithoutCancel(r.Context())
 	if viaSession {
-		rt.recordAccountEvent(ctx, r, userID, action, status)
+		rt.recordAccountEntryDetail(ctx, r, auditActorSession, userID, rt.auditActorName(ctx, auditActorSession, userID, ""), action, status, detail)
 		return
 	}
 	if rec, ok := r.Context().Value(tokenIdentityKey{}).(*store.APIToken); ok {
-		rt.recordAccountEntry(ctx, r, "token", rec.ID, rec.Name, action, status)
+		rt.recordAccountEntryDetail(ctx, r, "token", rec.ID, rec.Name, action, status, detail)
 	}
 }
 
 func (rt *Router) recordAccountEntry(ctx context.Context, r *http.Request, actorType, actorID, actorName, action string, status int) {
+	rt.recordAccountEntryDetail(ctx, r, actorType, actorID, actorName, action, status, "")
+}
+
+func (rt *Router) recordAccountEntryDetail(ctx context.Context, r *http.Request, actorType, actorID, actorName, action string, status int, detail string) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -276,7 +285,7 @@ func (rt *Router) recordAccountEntry(ctx context.Context, r *http.Request, actor
 		ID: id, ActorType: actorType, ActorID: actorID, ActorName: actorName,
 		Ability: AbilityWrite, Method: r.Method, Path: r.URL.Path, StatusCode: status,
 		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
-		ClientKind: clientKindFromUserAgent(r.UserAgent()), Action: action,
+		ClientKind: clientKindFromUserAgent(r.UserAgent()), Action: action, Detail: detail,
 	}
 	if err := rt.auditLog.SaveAuditEntry(ctx, entry); err != nil {
 		rt.logger.Warn("api: save account event failed", slog.String("action", action), slog.String("error", err.Error()))

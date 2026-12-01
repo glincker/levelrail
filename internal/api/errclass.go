@@ -57,6 +57,7 @@ const (
 	errCodeImageURLBlocked     = "image_url_blocked"
 	errCodeImageURLFetchFailed = "image_url_fetch_failed"
 	errCodeImageURLDisabled    = "image_url_import_disabled"
+	errCodeImageImportBusy     = "image_import_busy"
 	errCodeTokenIPNotAllowed   = "token_ip_not_allowed" //nolint:gosec // error code, not a credential
 
 	envLeftoverVolumeTimeout = "APP_LEFTOVER_VOLUME_CHECK_TIMEOUT"
