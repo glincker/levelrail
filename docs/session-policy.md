@@ -76,4 +76,4 @@ The runtime setting `security.require_passkey_for_root` (off by default) holds e
 
 Turning it on while any root account has no passkey is refused with `409 root_passkey_missing`, which names the accounts. Set it with `levelrail settings runtime set security.require_passkey_for_root true` or under Settings, Runtime.
 
-The rule applies to dashboard sessions. API tokens owned by a root user are not held by it, so automation keeps working. While the rule is on, root cannot be granted to a user without a passkey, and a root user cannot remove their last passkey. If passkeys are unavailable on the instance, the rule cannot be satisfied and root accounts stay held, so check before turning it on.
+The rule applies to dashboard sessions. API tokens owned by a root user are not held by it, so automation keeps working. While the rule is on, root cannot be granted to a user without a passkey, and a root user cannot remove their last passkey. If passkeys are unavailable on the instance, the rule is not enforced and a warning is logged, so root is never locked out by it.

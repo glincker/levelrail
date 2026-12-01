@@ -87,6 +87,10 @@ func (rt *Router) rootPasskeyHeld(w http.ResponseWriter, r *http.Request, userID
 	if !rt.rootPasskeyRequired(ctx) {
 		return false
 	}
+	if passkeyLookupHook == nil && (rt.mfaLib == nil || rt.mfaLib.mfa == nil || !rt.mfaLib.mfa.PasskeysAvailable()) {
+		rt.logger.Warn("api: passkeys unavailable on this instance, root passkey rule not enforced")
+		return false
+	}
 	roots, err := rt.rootIDs(ctx)
 	if err != nil {
 		rt.logger.Error("api: root list failed, refusing")
