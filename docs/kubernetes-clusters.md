@@ -9,10 +9,10 @@ Levelrail can connect a Kubernetes cluster you already run and deploy a containe
 
 ## How do I turn it on?
 
-Set the runtime setting `k8s.clusters_enabled` to `true`. It is off by default and applies without a restart.
+The runtime setting `k8s.clusters_enabled` is on by default (since 1.5.19). Turn it off to hide the feature; it applies without a restart. On installs that already stored a value, the stored value wins.
 
 ```bash
-levelrail-cli settings runtime set k8s.clusters_enabled true
+lrail settings runtime set k8s.clusters_enabled false
 ```
 
 You can also use Settings > Security and runtime, Experimental card. While it is off, the cluster API refuses requests with `kubernetes clusters are off; enable the runtime setting k8s.clusters_enabled`, and the Clusters page in the dashboard shows "Kubernetes clusters are off". All cluster routes are root only. Every `k8s.*` setting is listed in [Runtime settings](/runtime-settings).
@@ -38,7 +38,7 @@ The output looks like `ok=true class=ok cluster_admin=false`.
 
 ## Connect an Amazon EKS cluster
 
-This is experimental and untested against a real EKS cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.eks_enabled` (off by default, applies without a restart). While it is off, an EKS connect is refused with the code `k8s_eks_disabled`.
+This is experimental and untested against a real EKS cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.eks_enabled` (on by default, applies without a restart). While it is off, an EKS connect is refused with the code `k8s_eks_disabled`.
 
 Levelrail signs the EKS login token itself with an AWS access key. It runs no `aws` or exec plugin and reads no file from its own host. You send the region, the EKS cluster name, the API server URL, the cluster CA and the access key. The secret access key and any session token come from a file or stdin, never from an argument value.
 
@@ -60,7 +60,7 @@ A token is valid for 60 seconds and Levelrail reuses it until 30 seconds before 
 
 ## Connect a Google GKE cluster
 
-This is experimental and untested against a real GKE cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.gke_enabled` (off by default, applies without a restart). While it is off, a GKE connect is refused with the code `k8s_gke_disabled`.
+This is experimental and untested against a real GKE cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.gke_enabled` (on by default, applies without a restart). While it is off, a GKE connect is refused with the code `k8s_gke_disabled`.
 
 Levelrail mints the access token itself from a Google service account key. It runs no `gcloud` or exec plugin and reads no file from its own host. It signs a short JWT (RS256) with the key's private key and exchanges it at `https://oauth2.googleapis.com/token` for an access token with the `cloud-platform` scope (the scope GKE accepts for API server access; a narrower one is unverified, so it is not offered). The token endpoint is pinned: a key that names another `token_uri` is refused, and redirects are never followed. Tokens are cached until 60 seconds before they expire.
 
@@ -81,7 +81,7 @@ GKE endpoints are often raw public IP addresses, so the server host rule is wide
 
 ## Connect an Azure AKS cluster
 
-This is experimental and untested against a real AKS cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.aks_enabled` (off by default, applies without a restart). While it is off, an AKS connect is refused with the code `k8s_aks_disabled`.
+This is experimental and untested against a real AKS cluster. It needs `k8s.clusters_enabled` and the extra runtime setting `k8s.aks_enabled` (on by default, applies without a restart). While it is off, an AKS connect is refused with the code `k8s_aks_disabled`.
 
 Levelrail mints the access token itself from a Microsoft Entra ID service principal. It runs no `az`, `kubelogin` or exec plugin and reads no file from its own host. It runs the OAuth2 client-credentials grant against `https://login.microsoftonline.com/TENANT/oauth2/v2.0/token` with the scope `6dae42f8-4368-4678-94ff-3960e28e3630/.default`, which is the well known application id of the AKS Entra server application, the audience AKS accepts. The login host is pinned, the tenant must be a GUID or a verified domain name (anything else is refused before any request), redirects are never followed, no proxy is used, responses are size capped and error bodies are never echoed. Tokens are cached until 60 seconds before they expire. Sovereign cloud login hosts (such as the US government or China ones) are not supported yet, so only public cloud tenants can sign in.
 
@@ -148,7 +148,7 @@ Both are needed. Weakening the setting asks for confirmation, and the connect is
 
 ## Can I connect a local or private cluster?
 
-Yes, once root turns on the experimental runtime setting `k8s.local_clusters_enabled` (off by default, applies without a restart). While it is off, connecting with `--local` is refused with the code `k8s_local_clusters_disabled`. Then mark the cluster as local with `--local`. A local cluster (a Kind or k3d cluster on this host, or an API server on a private address) may use a loopback or private API server address, for that cluster only. Every other cluster keeps the default refusal, and metadata and link-local addresses are always refused.
+Yes, once root turns on the experimental runtime setting `k8s.local_clusters_enabled` (on by default, applies without a restart). While it is off, connecting with `--local` is refused with the code `k8s_local_clusters_disabled`. Then mark the cluster as local with `--local`. A local cluster (a Kind or k3d cluster on this host, or an API server on a private address) may use a loopback or private API server address, for that cluster only. Every other cluster keeps the default refusal, and metadata and link-local addresses are always refused.
 
 ```bash
 levelrail-cli clusters connect dev --local --kubeconfig ./kind-kubeconfig.yaml
@@ -220,7 +220,7 @@ Credentials are stored in Levelrail's secrets store, which needs the secrets mas
 
 ## Can a cluster deploy be a normal Levelrail app?
 
-Yes, once root turns on the experimental runtime setting `k8s.app_target_enabled` (off by default, applies without a restart). An app can then carry a cluster target. It deploys through the same path as `clusters deploy`, and the apps list shows it under a Kubernetes category. Apps without a target behave exactly as before.
+Yes, once root turns on the experimental runtime setting `k8s.app_target_enabled` (on by default, applies without a restart). An app can then carry a cluster target. It deploys through the same path as `clusters deploy`, and the apps list shows it under a Kubernetes category. Apps without a target behave exactly as before.
 
 ```bash
 levelrail-cli apps create --name whoami --image traefik/whoami:v1.10 --port 80 --cluster dev [--cluster-namespace NS]

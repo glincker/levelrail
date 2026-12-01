@@ -173,8 +173,8 @@ Dashboard: app, Source tab, "Wait for CI before deploying".
 CLI:
 
 ```
-levelrail apps git-source settings my-app --wait-for-ci --ci-check build --ci-check test
-levelrail apps git-source settings my-app --wait-for-ci=false
+lrail apps git-source settings my-app --wait-for-ci --ci-check build --ci-check test
+lrail apps git-source settings my-app --wait-for-ci=false
 ```
 
 API: `PUT /api/v1/apps/{name}/git-source/deploy-settings` with `wait_for_ci`

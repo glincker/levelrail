@@ -72,7 +72,7 @@ Volume contents travel as a `tar.gz`, in or out of Levelrail.
 
 ```bash
 levelrail volumes export web data --out web-data.tar.gz
-levelrail apps stop web
+lrail apps stop web
 levelrail volumes import web data --in web-data.tar.gz
 ```
 

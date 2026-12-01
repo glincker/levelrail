@@ -72,7 +72,7 @@ A reason is required. The entry records who added it and when, and the API call 
 levelrail secrets scan --path .          # local directory, no control plane needed
 levelrail secrets scan web               # the app's plain env values now
 levelrail secrets scan web --deploy ID   # what a deploy's scan recorded
-levelrail apps deploys gate web          # includes the secret scan result
+lrail apps deploys gate web          # includes the secret scan result
 ```
 
 A scan with active findings exits 1, so it can gate a CI job.

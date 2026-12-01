@@ -43,4 +43,4 @@ Applied live, the environment variable only seeds the default:
 
 ## Verify it
 
-Run `levelrail registry-credentials status <id>`. A valid token prints its scopes and the pull limit. Run `levelrail doctor` to see the same checks with fixes. See [private registries](/private-registries#docker-hub) for the scopes to grant.
+Run `levelrail registry-credentials status <id>`. A valid token prints its scopes and the pull limit. Run `lrail doctor` to see the same checks with fixes. See [private registries](/private-registries#docker-hub) for the scopes to grant.

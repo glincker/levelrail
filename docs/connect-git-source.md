@@ -20,16 +20,16 @@ Apps in a protected environment only offer Link only: push to the branch so the 
 
 ```sh
 # Preview what changes, nothing is saved
-levelrail apps git-source plan web --repo https://github.com/org/web
+lrail apps git-source plan web --repo https://github.com/org/web
 
 # Read a private GitLab, Gitea or Bitbucket Server repo with a provider connection
-levelrail apps git-source plan web --repo https://gitlab.com/org/private --connection gc_123
+lrail apps git-source plan web --repo https://gitlab.com/org/private --connection gc_123
 
 # Attach and build now
-levelrail apps git-source set web --repo https://github.com/org/web --branch main --deploy
+lrail apps git-source set web --repo https://github.com/org/web --branch main --deploy
 
 # Build the connected branch again later
-levelrail apps git-source deploy web
+lrail apps git-source deploy web
 ```
 
 The plan output lists the other services of the app under `also in app`.

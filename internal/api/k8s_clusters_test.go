@@ -143,8 +143,11 @@ func TestK8sConnectStoresSecretsAndNeverReturnsThem(t *testing.T) {
 	}
 }
 
-func TestK8sRoutesOffByDefault(t *testing.T) {
+func TestK8sRoutesOffWhenSettingOff(t *testing.T) {
 	rt, db := newTestRouter(t)
+	rt.runtimeSettings = runtimesettings.New(db, func(k string) (string, bool) {
+		return "false", k == "APP_K8S_CLUSTERS_ENABLED"
+	})
 	cookie := loginTestSession(t, rt, db)
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, "GET", k8sClustersPath, ""))

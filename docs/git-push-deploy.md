@@ -76,7 +76,7 @@ Git sources set by a team scoped user no longer clone with the connected GitHub 
 Builds skip git submodules and LFS objects unless you turn them on per app. The toggles apply to push deploys only; preview and branch deploys (including pull requests from forks) never fetch submodules or LFS objects.
 
 ```sh
-levelrail apps git-source settings my-app --submodules --lfs
+lrail apps git-source settings my-app --submodules --lfs
 ```
 
 The same toggles are on the app's Source tab and in `PUT /api/v1/apps/{name}/git-source/deploy-settings` (`fetch_submodules`, `fetch_lfs`). Changing them needs the same access as other git source settings.
