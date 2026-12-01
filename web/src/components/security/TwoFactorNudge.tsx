@@ -14,7 +14,10 @@ import {
 } from '@/components/ui/dialog'
 import { useAuthUsername } from '../../hooks/useAuthUsername'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
-import { useOnboardingCardShown } from '../../queries/meOnboarding'
+import {
+  useMeOnboarding,
+  useOnboardingCardShown,
+} from '../../queries/meOnboarding'
 import { passkeysQueryOptions } from '../../queries/passkeys'
 import { sessionQueryOptions } from '../../queries/security'
 import { twoFactorStatusQueryOptions } from '../../queries/twoFactor'
@@ -186,8 +189,9 @@ export default function TwoFactorNudge() {
     () => (username ? readRemindUntil(username) : 0) > Date.now(),
   )
   const quiet = QUIET_PATHS.some((p) => pathname.startsWith(p))
+  const onboarding = useMeOnboarding()
   const onboardingShown = useOnboardingCardShown()
-  const eligible = Boolean(username) && !snoozed && !quiet && !onboardingShown
+  const eligible = Boolean(username) && !snoozed && !quiet
 
   const session = useQuery({ ...sessionQueryOptions(), enabled: eligible })
   const status = useQuery({
@@ -196,8 +200,14 @@ export default function TwoFactorNudge() {
   })
   const passkeys = useQuery({ ...passkeysQueryOptions(), enabled: eligible })
 
+  // Never decide before every input settled, or a late answer would flash the dialog.
+  const settled = !onboarding.isPending
+  const gained =
+    status.data?.enabled === true || (passkeys.data?.length ?? 0) > 0
   const needsNudge =
     eligible &&
+    settled &&
+    !onboardingShown &&
     // A password-less account signs in through an external provider that owns its own MFA.
     session.data?.has_password === true &&
     status.data?.available === true &&
@@ -205,30 +215,20 @@ export default function TwoFactorNudge() {
     passkeys.data !== undefined &&
     passkeys.data.length === 0
 
-  const [blocked, setBlocked] = useState(true)
+  const [otherOpen, setOtherOpen] = useState(true)
   useEffect(() => {
-    if (!needsNudge) return undefined
-    let observer: MutationObserver | undefined
-    let cancelled = false
-    // Evaluated in a microtask so state is never set synchronously inside the effect.
-    queueMicrotask(() => {
-      if (cancelled) return
-      const busy = otherDialogOpen()
-      setBlocked(busy)
-      if (!busy) return
-      // Portaled dialogs are direct children of body, so no subtree is needed.
-      observer = new MutationObserver(() => {
-        if (otherDialogOpen()) return
-        observer?.disconnect()
-        setBlocked(false)
-      })
-      observer.observe(document.body, { childList: true })
-    })
-    return () => {
-      cancelled = true
-      observer?.disconnect()
-    }
-  }, [needsNudge, pathname])
+    if (!eligible) return undefined
+    // Portaled dialogs are direct children of body, so no subtree is needed.
+    const observer = new MutationObserver(() => setOtherOpen(otherDialogOpen()))
+    observer.observe(document.body, { childList: true })
+    // A microtask keeps the first read out of the effect body's synchronous path.
+    queueMicrotask(() => setOtherOpen(otherDialogOpen()))
+    return () => observer.disconnect()
+  }, [eligible, pathname])
+
+  // Once shown, only a deliberate action or a gained factor may close it.
+  const [latched, setLatched] = useState(false)
+  if (!latched && needsNudge && !otherOpen) setLatched(true)
 
   if (!username) return null
 
@@ -236,11 +236,12 @@ export default function TwoFactorNudge() {
     if (!username) return
     writeRemindUntil(username)
     setSnoozed(true)
+    setLatched(false)
   }
 
   return (
     <TwoFactorNudgeDialog
-      open={needsNudge && !blocked}
+      open={latched && !snoozed && !gained}
       onRemind={remind}
       onSetup={() => {
         remind()
