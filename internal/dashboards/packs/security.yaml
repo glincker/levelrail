@@ -1,0 +1,15 @@
+version: 1
+name: Security posture
+description: Posture score, findings by severity, exposure and access policy.
+time_range: 1h
+refresh_seconds: 30
+pack:
+  id: security
+  version: "1"
+widgets:
+  - id: posture
+    type: security_summary
+    size: M
+  - id: alerts
+    type: attention
+    size: M

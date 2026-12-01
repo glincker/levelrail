@@ -22,6 +22,10 @@ export type WidgetType =
   | 'cluster_workloads'
   | 'rollout_activity'
   | 'apps_on_clusters'
+  | 'backups_summary'
+  | 'security_summary'
+  | 'slo_summary'
+  | 'cloud_summary'
 
 export type WidgetSize = 'S' | 'M' | 'L'
 export type TargetKind = 'app' | 'database' | 'node'

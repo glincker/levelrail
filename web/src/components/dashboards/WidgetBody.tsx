@@ -36,6 +36,12 @@ import {
   ClusterWorkloadsWidget,
   RolloutActivityWidget,
 } from './widgets/ClusterWidgets'
+import {
+  BackupsSummaryWidget,
+  CloudSummaryWidget,
+  SecuritySummaryWidget,
+  SloSummaryWidget,
+} from './widgets/FleetSummaryWidgets'
 import { TopAppsWidget } from './widgets/TopAppsWidget'
 import type { DashboardWidget } from '@/types/dashboards'
 import type { MetricName } from '@/types/metrics'
@@ -391,5 +397,13 @@ export function WidgetBody({
       return <RolloutActivityWidget />
     case 'apps_on_clusters':
       return <AppsOnClustersWidget />
+    case 'backups_summary':
+      return <BackupsSummaryWidget />
+    case 'security_summary':
+      return <SecuritySummaryWidget />
+    case 'slo_summary':
+      return <SloSummaryWidget />
+    case 'cloud_summary':
+      return <CloudSummaryWidget />
   }
 }

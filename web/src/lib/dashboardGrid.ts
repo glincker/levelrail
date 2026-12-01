@@ -27,6 +27,10 @@ export const WIDGET_TYPES: WidgetType[] = [
   'cluster_workloads',
   'rollout_activity',
   'apps_on_clusters',
+  'backups_summary',
+  'security_summary',
+  'slo_summary',
+  'cloud_summary',
 ]
 
 export const WIDGET_SIZES: WidgetSize[] = ['S', 'M', 'L']
@@ -145,6 +149,10 @@ export const TEMPLATE_KEYS = [
   'fleet-overview',
   'cost',
   'kubernetes',
+  'backups',
+  'security',
+  'slo',
+  'cloud',
 ] as const
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number]
 

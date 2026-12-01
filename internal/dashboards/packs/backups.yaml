@@ -1,0 +1,15 @@
+version: 1
+name: Backups and restores
+description: Protected resources, last results and the latest restore drill.
+time_range: 1h
+refresh_seconds: 30
+pack:
+  id: backups
+  version: "1"
+widgets:
+  - id: summary
+    type: backups_summary
+    size: M
+  - id: alerts
+    type: attention
+    size: M

@@ -1,0 +1,18 @@
+version: 1
+name: Uptime and SLO
+description: Burn alerts firing and paging, and the apps burning budget fastest.
+time_range: 1h
+refresh_seconds: 30
+pack:
+  id: slo
+  version: "1"
+widgets:
+  - id: slo
+    type: slo_summary
+    size: L
+  - id: health
+    type: fleet_health
+    size: M
+  - id: traffic
+    type: fleet_traffic
+    size: M
