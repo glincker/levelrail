@@ -194,7 +194,11 @@ func (rt *Router) handleSetUserRole(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	active, hadGrant, _ := rt.roles.ActiveRoleGrant(r.Context(), id)
+	active, hadGrant, gerr := rt.roles.ActiveRoleGrant(r.Context(), id)
+	if gerr != nil {
+		rt.internalError(w, "api: set user role: active grant lookup failed", gerr, slog.String("user_id", id))
+		return
+	}
 	if req.ExpiresIn != "" {
 		if !rt.grantTimedRole(w, r, id, role, req) {
 			return

@@ -169,14 +169,20 @@ func writePolicyRefusal(w http.ResponseWriter, status int, v accesspolicy.Verdic
 func (rt *Router) accessPolicyMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if rt.accessPolicy == nil {
-			if rt.roles != nil {
-				rt.expireRoleGrants(r, rt.subjectOf(r).userID)
+			if err := rt.expireRoleGrants(r, rt.subjectOf(r).userID); err != nil {
+				rt.logger.Error("api: role grant expiry failed, refusing")
+				writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "role grants could not be evaluated")
+				return
 			}
 			next.ServeHTTP(w, r)
 			return
 		}
 		sub := rt.subjectOf(r)
-		rt.expireRoleGrants(r, sub.userID)
+		if err := rt.expireRoleGrants(r, sub.userID); err != nil {
+			rt.logger.Error("api: role grant expiry failed, refusing", slog.String("user_id", sub.userID))
+			writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "role grants could not be evaluated")
+			return
+		}
 		if sub.userID == "" {
 			next.ServeHTTP(w, r)
 			return

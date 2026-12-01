@@ -556,6 +556,13 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
+	// Ends time-boxed role grants for users who send no request.
+	go func() {
+		if err := apiRouter.RunRoleGrantSweeper(ctx, time.Minute); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("role grant sweeper stopped", slog.String("error", err.Error()))
+		}
+	}()
+
 	go func() { _ = apiRouter.RunVitalsWorker(ctx) }() // flushes buffered web vitals counters and prunes old rows
 
 	// Scrapes apps that configured their own metrics endpoint; idle when none did.

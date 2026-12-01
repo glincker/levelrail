@@ -582,7 +582,11 @@ func (rt *Router) callerHasAbility(r *http.Request, ability string) bool {
 // for IAM policy filtering inside a list handler.
 func (rt *Router) callerPrincipal(r *http.Request) (principalType, principalID string, abilities []string, err error) {
 	if pinned, ok := rt.currentPinnedSession(r); ok {
-		return store.PrincipalTypeToken, pinned.userID, pinned.pinnedAbilities, nil
+		abilities := pinned.pinnedAbilities
+		if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
+			abilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, abilities)
+		}
+		return store.PrincipalTypeToken, pinned.userID, abilities, nil
 	}
 	if userID, ok := rt.currentSessionUserID(r); ok {
 		user, err := rt.auth.GetUserByID(r.Context(), userID)

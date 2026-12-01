@@ -197,19 +197,24 @@ func (db *DB) SetUserRole(ctx context.Context, userID, roleID string) error {
 	if err != nil {
 		return fmt.Errorf("store: set user role: %w", err)
 	}
-	res, err := db.ExecContext(ctx, `UPDATE users SET role_id = ?, abilities = ? WHERE id = ?`, roleID, string(abilities), userID)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: set user role %q: %w", userID, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	// A permanent assignment replaces any temporary grant, which must not revert it later.
+	if _, err := tx.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'replaced' WHERE user_id = ? AND ended_at IS NULL`,
+		time.Now().UTC().Format(roleGrantTime), userID); err != nil {
+		return fmt.Errorf("store: end role grants %q: %w", userID, err)
+	}
+	res, err := tx.ExecContext(ctx, `UPDATE users SET role_id = ?, abilities = ? WHERE id = ?`, roleID, string(abilities), userID)
 	if err != nil {
 		return fmt.Errorf("store: set user role %q: %w", userID, err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrUserNotFound
 	}
-	// A permanent assignment replaces any temporary grant, which must not revert it later.
-	if _, err := db.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'replaced' WHERE user_id = ? AND ended_at IS NULL`,
-		time.Now().UTC().Format(roleGrantTime), userID); err != nil {
-		return fmt.Errorf("store: end role grants %q: %w", userID, err)
-	}
-	return nil
+	return tx.Commit()
 }
 
 // ListUserEnvironmentGrants returns the environment IDs granted to a user.

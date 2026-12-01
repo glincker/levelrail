@@ -113,3 +113,58 @@ func TestTimedGrantExpiresUnderOpenSession(t *testing.T) {
 		t.Fatalf("after expiry the same session must have root again: %d %s", rec.Code, rec.Body)
 	}
 }
+
+// A token minted while a grant ran stops carrying the granted abilities once the grant ends.
+func TestTokenClampedAfterGrantExpiry(t *testing.T) {
+	enableAccessRoles(t)
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	u := storeUserForTest(t, db, "tok@example.com")
+	_ = db.SetUserRole(ctx, u.ID, "role_viewer")
+	now := time.Now()
+	if _, err := db.GrantTimedRole(ctx, u.ID, "role_operator", "x", now.Add(time.Hour), now); err != nil {
+		t.Fatal(err)
+	}
+	granted := []string{AbilityRead, AbilityDeploy}
+	if got := rt.clampToOwnerAbilities(ctx, u.ID, granted); !slices.Contains(got, AbilityDeploy) {
+		t.Fatalf("clamped while the grant is live: %v", got)
+	}
+	if _, err := db.RevertExpiredRoleGrants(ctx, "", now.Add(2*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if got := rt.clampToOwnerAbilities(ctx, u.ID, granted); slices.Contains(got, AbilityDeploy) {
+		t.Fatalf("token kept deploy after expiry: %v", got)
+	}
+}
+
+// A failing expiry check refuses the request instead of serving stale access.
+func TestGrantExpiryFailureRefuses(t *testing.T) {
+	enableAccessRoles(t)
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if _, err := db.ExecContext(context.Background(), `DROP TABLE role_grants`); err != nil {
+		t.Fatal(err)
+	}
+	rec := servePolicy(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps", ""))
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want 503: %s", rec.Code, rec.Body)
+	}
+}
+
+// A sweep with no request ends due grants for every user.
+func TestSweepEndsGrantsForAllUsers(t *testing.T) {
+	enableAccessRoles(t)
+	_, db := newTestRouter(t)
+	ctx := context.Background()
+	u := storeUserForTest(t, db, "sw@example.com")
+	_ = db.SetUserRole(ctx, u.ID, "role_viewer")
+	now := time.Now()
+	_, _ = db.GrantTimedRole(ctx, u.ID, "role_operator", "x", now.Add(time.Minute), now)
+	done, err := db.RevertExpiredRoleGrants(ctx, "", now.Add(time.Hour))
+	if err != nil || len(done) != 1 {
+		t.Fatalf("sweep = %v %v", done, err)
+	}
+	if id, _ := db.UserRoleID(ctx, u.ID); id != "role_viewer" {
+		t.Fatalf("role = %q", id)
+	}
+}

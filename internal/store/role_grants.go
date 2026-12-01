@@ -39,6 +39,10 @@ func (db *DB) GrantTimedRole(ctx context.Context, userID, roleID, grantedBy stri
 		return RoleGrant{}, fmt.Errorf("store: grant role: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	// The first statement is a write, so the lock is held before the current role is read.
+	if _, err := revertDueTx(ctx, tx, userID, now); err != nil {
+		return RoleGrant{}, err
+	}
 	var cur sql.NullString
 	if err := tx.QueryRowContext(ctx, `SELECT role_id FROM users WHERE id = ?`, userID).Scan(&cur); errors.Is(err, sql.ErrNoRows) {
 		return RoleGrant{}, ErrUserNotFound
@@ -81,15 +85,34 @@ func (db *DB) GrantTimedRole(ctx context.Context, userID, roleID, grantedBy stri
 	return g, tx.Commit()
 }
 
-// RevertExpiredRoleGrants returns users whose grant is due to their prior role. An empty
-// userID covers every user. It is called at authorization time, not only from a sweep.
+// RevertExpiredRoleGrants returns users whose grant is due to their prior role, in one transaction.
+// An empty userID covers every user. It is called at authorization time, not only from a sweep.
 func (db *DB) RevertExpiredRoleGrants(ctx context.Context, userID string, now time.Time) ([]RoleGrant, error) {
-	stamp := now.UTC().Format(roleGrantTime)
-	rows, err := db.QueryContext(ctx,
-		`SELECT id, user_id, role_id, prior_role_id, granted_by, expires_at, created_at FROM role_grants
-		 WHERE ended_at IS NULL AND expires_at <= ? AND (? = '' OR user_id = ?)`, stamp, userID, userID)
+	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
-		return nil, fmt.Errorf("store: list due role grants: %w", err)
+		return nil, fmt.Errorf("store: revert role grants: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	done, err := revertDueTx(ctx, tx, userID, now)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("store: revert role grants: %w", err)
+	}
+	return done, nil
+}
+
+// revertDueTx ends due grants and restores each user's prior role inside tx. Its first
+// statement is a write, which takes the database write lock before anything is read.
+func revertDueTx(ctx context.Context, tx *sql.Tx, userID string, now time.Time) ([]RoleGrant, error) {
+	stamp := now.UTC().Format(roleGrantTime)
+	rows, err := tx.QueryContext(ctx,
+		`UPDATE role_grants SET ended_at = ?, end_reason = 'expired'
+		 WHERE ended_at IS NULL AND expires_at <= ? AND (? = '' OR user_id = ?)
+		 RETURNING id, user_id, role_id, prior_role_id, granted_by, expires_at, created_at`, stamp, stamp, userID, userID)
+	if err != nil {
+		return nil, fmt.Errorf("store: end due role grants: %w", err)
 	}
 	var due []RoleGrant
 	for rows.Next() {
@@ -106,23 +129,24 @@ func (db *DB) RevertExpiredRoleGrants(ctx context.Context, userID string, now ti
 	if err := rows.Close(); err != nil {
 		return nil, err
 	}
-	var done []RoleGrant
 	for _, g := range due {
-		res, err := db.ExecContext(ctx, `UPDATE role_grants SET ended_at = ?, end_reason = 'expired' WHERE id = ? AND ended_at IS NULL`, stamp, g.ID)
-		if err != nil {
-			return done, fmt.Errorf("store: end role grant: %w", err)
-		}
-		if n, _ := res.RowsAffected(); n == 0 {
-			continue
-		}
-		if _, err := db.ExecContext(ctx,
+		if _, err := tx.ExecContext(ctx,
 			`UPDATE users SET role_id = ?, abilities = COALESCE((SELECT abilities FROM roles WHERE id = ?), '[]') WHERE id = ?`,
 			g.PriorRoleID, g.PriorRoleID, g.UserID); err != nil {
-			return done, fmt.Errorf("store: revert role grant: %w", err)
+			return nil, fmt.Errorf("store: revert role grant: %w", err)
 		}
-		done = append(done, g)
 	}
-	return done, nil
+	return due, nil
+}
+
+// UserHasRoleGrants reports whether the user ever held a time-boxed grant, so callers know
+// to clamp credentials that snapshot abilities.
+func (db *DB) UserHasRoleGrants(ctx context.Context, userID string) (bool, error) {
+	var n int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(1) FROM role_grants WHERE user_id = ?`, userID).Scan(&n); err != nil {
+		return false, fmt.Errorf("store: role grants count: %w", err)
+	}
+	return n > 0, nil
 }
 
 func marshalAbilities(a []string) (string, error) {

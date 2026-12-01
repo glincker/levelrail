@@ -33,6 +33,7 @@ func (rt *Router) lookupBearerToken(ctx context.Context, raw string) (*store.API
 		return nil, fmt.Errorf("api: library token lookup: %w", err)
 	}
 	out := libraryTokenToStore(rec)
+	out.Abilities = rt.clampToOwnerAbilities(ctx, out.OwnerUserID, out.Abilities)
 	if !rt.mcpOAuthAudienceOK(ctx, out) {
 		return nil, store.ErrAPITokenNotFound
 	}
