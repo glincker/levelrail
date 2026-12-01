@@ -10,6 +10,10 @@ import { setStoredUsername, clearStoredUsername } from '../../lib/authStore'
 
 const navigate = vi.fn()
 
+vi.mock('../../hooks/useBrand', () => ({
+  useBrand: () => ({ Name: 'Levelrail', ShortName: 'L', LogoSVG: '' }),
+}))
+
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
   return {
