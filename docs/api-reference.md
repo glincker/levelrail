@@ -349,6 +349,7 @@ Endpoints for:
 | POST | /api/v1/security/emergency-lock | AbilityRoot | handleEmergencyLock |
 | POST | /api/v1/security/emergency-unlock | AbilityRoot | handleEmergencyUnlock |
 | GET | /api/v1/users/{id}/avatar | Public | handleGetUserAvatar |
+| GET | /api/v1/security/summary | AbilityRead | handleSecuritySummary |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -362,7 +363,6 @@ Endpoints for:
 | PATCH | /api/v1/auth/passkeys/{id} | Session |  |
 | POST | /api/v1/auth/passkey-login/begin | Public |  |
 | POST | /api/v1/auth/passkey-login/finish | Public |  |
-| GET | /api/v1/security/summary | AbilityRead | handleSecuritySummary |
 
 </Accordion>
 
@@ -2735,9 +2735,9 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/account/avatar | Public | handlePutMyAvatar |
 | DELETE | /api/v1/account/avatar | Public | handleDeleteMyAvatar |
 | POST | /api/v1/account/avatar/import | Public | handleImportMyAvatar |
-| POST | /mcp | Public |  |
 | GET | /api/v1/slo/summary | AbilityRead | handleSLOSummary |
 | GET | /api/v1/cloud/summary | AbilityRead | handleCloudSummary |
+| POST | /mcp | Public |  |
 
 ## See also
 

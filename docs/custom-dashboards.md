@@ -91,6 +91,17 @@ Widget ids are lowercase letters, digits and dashes and must be unique inside a 
 | `POST /api/v1/dashboards/import` | Create from an exported document |
 | `GET /api/v1/dashboards/templates` | The starters |
 
+## Fleet summary endpoints
+
+Four small read-only summaries back the fleet widget types `backups_summary`, `security_summary`, `slo_summary` and `cloud_summary`. None takes a target. Each needs the read ability and is instance wide, so members of other organizations get no access. Results are cached for a few seconds, shared between callers with the same abilities.
+
+| Route | Returns |
+| --- | --- |
+| `GET /api/v1/backups/summary` | Protected and unprotected counts, last success and last failure time, the stalest newest-backup age, the latest restore drill |
+| `GET /api/v1/security/summary` | Posture score and counts by severity, exposure audit counts, approval and token policy |
+| `GET /api/v1/slo/summary` | Counts of `slo_burn` rules firing, paging and healthy, and the worst burning apps |
+| `GET /api/v1/cloud/summary` | Connected cloud accounts per provider and status, limited to accounts you may view |
+
 ## MCP
 
 The MCP server exposes `list_dashboards` and `get_dashboard` (read only), so an assistant can see which views an operator keeps and which resources they watch.

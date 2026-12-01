@@ -51,6 +51,12 @@ const (
 	WidgetClusterWorkloads = "cluster_workloads"
 	WidgetRolloutActivity  = "rollout_activity"
 	WidgetAppsOnClusters   = "apps_on_clusters"
+
+	// Summary types read one fleet summary endpoint each and take no target.
+	WidgetBackupsSummary  = "backups_summary"
+	WidgetSecuritySummary = "security_summary"
+	WidgetSLOSummary      = "slo_summary"
+	WidgetCloudSummary    = "cloud_summary"
 )
 
 // Target names the app, database or node a widget reads from.

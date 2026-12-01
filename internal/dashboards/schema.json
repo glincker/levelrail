@@ -55,7 +55,11 @@
               "cluster_nodes",
               "cluster_workloads",
               "rollout_activity",
-              "apps_on_clusters"
+              "apps_on_clusters",
+              "backups_summary",
+              "security_summary",
+              "slo_summary",
+              "cloud_summary"
             ]
           },
           "title": { "type": "string", "maxLength": 80 },
