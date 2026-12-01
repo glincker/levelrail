@@ -805,8 +805,10 @@ retention.webhook_delivery_days
 rollout.max_surge
 rollout.max_unavailable
 rollout.min_available
+runtime.cap_add_enabled
 runtime.dns_max
 runtime.extra_hosts_max
+runtime.no_new_privileges_off_enabled
 runtime.pids_limit_max
 runtime.shm_max_bytes
 runtime.stop_timeout_max_seconds

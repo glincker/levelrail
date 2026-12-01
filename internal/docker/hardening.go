@@ -206,7 +206,9 @@ func (h HardeningConfig) apply(hc *container.HostConfig, spec ContainerSpec) {
 	}
 	hc.CapDrop = []string{"ALL"}
 	hc.CapAdd = h.capAdd(spec.CapAdd)
-	hc.SecurityOpt = append(hc.SecurityOpt, securityOptNoNewPrivileges)
+	if !spec.NoNewPrivilegesOff {
+		hc.SecurityOpt = append(hc.SecurityOpt, securityOptNoNewPrivileges)
+	}
 	if h.PidsLimit > 0 && hc.PidsLimit == nil {
 		limit := h.PidsLimit
 		hc.PidsLimit = &limit

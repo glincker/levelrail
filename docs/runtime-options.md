@@ -18,6 +18,8 @@ description: The allowlisted container options a service can set under runtime, 
 | `dns` | Up to 3 resolver IPs, used after the mesh resolver |
 | `sysctls` | `net.core.somaxconn`, `net.ipv4.ip_local_port_range`, `net.ipv4.ip_unprivileged_port_start`, `net.ipv4.ping_group_range`, `net.ipv4.tcp_fin_timeout`, `net.ipv4.tcp_keepalive_{time,intvl,probes}`, `net.ipv4.tcp_max_syn_backlog`, `net.ipv4.tcp_syncookies`, `net.ipv4.tcp_tw_reuse`; not with `egress` |
 | `cap_drop` | Capability names such as `NET_RAW`, or `ALL`. The `CAP_` prefix is optional. |
+| `cap_add` | `NET_RAW`, `SYS_CHROOT`, `AUDIT_WRITE`, `MKNOD`, `SETFCAP`, `SETPCAP`. Refused unless the `runtime.cap_add_enabled` setting is 1. Dangerous capabilities are never accepted. |
+| `no_new_privileges` | `false` needs the `runtime.no_new_privileges_off_enabled` setting; `true` is always accepted. |
 | `pids_limit` | Process cap, at most the `runtime.pids_limit_max` setting (default 32768). Unset, the container keeps the platform default, `APP_CONTAINER_PIDS_LIMIT` (4096). |
 
 Counts and sizes are bounded by the `runtime.*` [runtime settings](/runtime-settings#deploys), for example `runtime.dns_max`, `runtime.ulimit_count_max` and `runtime.tmpfs_max`. Change them in Settings, with the CLI or the API and they apply to the next deploy or edit without a restart. The `APP_RUNTIME_*` variables only seed the defaults.

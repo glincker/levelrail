@@ -618,7 +618,9 @@
         "dns": { "description": "DNS servers (IP addresses).", "type": "array", "items": { "type": "string" } },
         "sysctls": { "description": "Namespaced kernel settings from a fixed net.* allowlist.", "type": "object", "additionalProperties": { "type": ["string", "integer"] } },
         "cap_drop": { "description": "Linux capabilities to drop, such as NET_RAW or ALL.", "type": "array", "items": { "type": "string" } },
-        "pids_limit": { "description": "Maximum processes in the container.", "type": "integer", "minimum": 1 }
+        "pids_limit": { "description": "Maximum processes in the container.", "type": "integer", "minimum": 1 },
+        "cap_add": { "description": "Extra capabilities from a short fixed list; needs the runtime.cap_add_enabled setting.", "type": "array", "items": { "type": "string" } },
+        "no_new_privileges": { "description": "false turns no-new-privileges off; needs the runtime.no_new_privileges_off_enabled setting.", "type": "boolean" }
       }
     },
     "security": {

@@ -28,6 +28,10 @@ const (
 	envRuntimePidsMax        = "APP_RUNTIME_PIDS_LIMIT_MAX"
 	envRuntimeUlimitCount    = "APP_RUNTIME_ULIMIT_COUNT_MAX"
 	envRuntimeUlimitBytes    = "APP_RUNTIME_ULIMIT_BYTES_MAX"
+	// Both gates default off: an app may not add capabilities or turn
+	// no-new-privileges off until the operator allows it.
+	envRuntimeCapAddEnabled = "APP_RUNTIME_CAP_ADD_ENABLED"
+	envRuntimeNnpOffEnabled = "APP_RUNTIME_NO_NEW_PRIVILEGES_OFF_ENABLED"
 
 	defaultRuntimeTmpfsMax       = 16
 	defaultRuntimeTmpfsBytes     = 1 << 30
@@ -83,6 +87,10 @@ type RuntimeOptions struct {
 	Sysctls     map[string]string `yaml:"sysctls,omitempty" json:"sysctls,omitempty"`
 	CapDrop     []string          `yaml:"cap_drop,omitempty" json:"cap_drop,omitempty"`
 	PidsLimit   int               `yaml:"pids_limit,omitempty" json:"pids_limit,omitempty"`
+	// CapAdd is limited to a fixed allowlist and needs the instance setting runtime.cap_add_enabled.
+	CapAdd []string `yaml:"cap_add,omitempty" json:"cap_add,omitempty"`
+	// NoNewPrivileges false needs runtime.no_new_privileges_off_enabled; true is always allowed.
+	NoNewPrivileges *bool `yaml:"no_new_privileges,omitempty" json:"no_new_privileges,omitempty"`
 	// Platform pins the image architecture, "linux/amd64" style.
 	Platform string `yaml:"platform,omitempty" json:"platform,omitempty"`
 }
@@ -109,7 +117,7 @@ func (u *Ulimit) UnmarshalYAML(node *yaml.Node) error {
 
 // refusedRuntimeKeys are docker options kept out of runtime on purpose.
 var refusedRuntimeKeys = map[string]bool{
-	"cap_add": true, "privileged": true, "devices": true, "security_opt": true,
+	"privileged": true, "devices": true, "security_opt": true,
 	"pid": true, "ipc": true, "uts": true, "network_mode": true, "userns_mode": true,
 	"cgroup": true, "cgroup_parent": true, "volumes": true, "binds": true, "volumes_from": true,
 }
@@ -215,7 +223,7 @@ func (r *RuntimeOptions) Validate() error {
 			return fmt.Errorf("runtime.shm_size: %w", err)
 		}
 	}
-	for _, check := range []func() error{r.validateTmpfs, r.validateUlimits, r.validateHosts, r.validateSysctls, r.validateCaps, r.validateNumbers, r.validatePlatform} {
+	for _, check := range []func() error{r.validateTmpfs, r.validateUlimits, r.validateHosts, r.validateSysctls, r.validateCaps, r.validateCapAdd, r.validateNoNewPrivileges, r.validateNumbers, r.validatePlatform} {
 		if err := check(); err != nil {
 			return err
 		}
@@ -421,6 +429,12 @@ func (r *RuntimeOptions) ComposeKeys() map[string]any {
 	if r.PidsLimit > 0 {
 		out["pids_limit"] = r.PidsLimit
 	}
+	if len(r.CapAdd) > 0 {
+		out["cap_add"] = r.CapAdd
+	}
+	if r.NoNewPrivileges != nil {
+		out["security_opt"] = []string{"no-new-privileges:" + strconv.FormatBool(*r.NoNewPrivileges)}
+	}
 	if r.Platform != "" {
 		out["platform"] = r.Platform
 	}
@@ -478,6 +492,8 @@ func (r *RuntimeOptions) Sanitize() (*RuntimeOptions, []string, error) {
 		{"dns", false, func(d, s *RuntimeOptions) { d.DNS = s.DNS }},
 		{"sysctls", false, func(d, s *RuntimeOptions) { d.Sysctls = s.Sysctls }},
 		{"cap_drop", true, func(d, s *RuntimeOptions) { d.CapDrop = s.CapDrop }},
+		{"cap_add", true, func(d, s *RuntimeOptions) { d.CapAdd = s.CapAdd }},
+		{"no_new_privileges", true, func(d, s *RuntimeOptions) { d.NoNewPrivileges = s.NoNewPrivileges }},
 		{"pids_limit", false, func(d, s *RuntimeOptions) { d.PidsLimit = s.PidsLimit }},
 		{"platform", false, func(d, s *RuntimeOptions) { d.Platform = s.Platform }},
 	}
@@ -520,7 +536,9 @@ func (r *RuntimeOptions) IdentityKey() string {
 		Sysctls     map[string]string `json:"sysctls,omitempty"`
 		PidsLimit   int               `json:"pids_limit,omitempty"`
 		Platform    string            `json:"platform,omitempty"`
-	}{r.Tmpfs, r.Ulimits, r.Init, r.StopTimeout, r.ExtraHosts, r.DNS, r.Sysctls, r.PidsLimit, r.Platform}
+		CapAdd      []string          `json:"cap_add,omitempty"`
+		NNP         *bool             `json:"no_new_privileges,omitempty"`
+	}{r.Tmpfs, r.Ulimits, r.Init, r.StopTimeout, r.ExtraHosts, r.DNS, r.Sysctls, r.PidsLimit, r.Platform, r.CapAdd, r.NoNewPrivileges}
 	raw, err := json.Marshal(v)
 	if err != nil || string(raw) == "{}" {
 		return ""

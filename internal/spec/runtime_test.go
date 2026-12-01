@@ -1,6 +1,7 @@
 package spec
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -62,5 +63,45 @@ func TestRuntimeZoneRejected(t *testing.T) {
 	}
 	if err := (&RuntimeOptions{ExtraHosts: []string{"h:fe80::1%eth0"}}).Validate(); err == nil {
 		t.Fatal("zone accepted in extra_hosts")
+	}
+}
+
+func TestRuntimeCapAddRefusals(t *testing.T) {
+	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
+	SetRuntimeLimitSource(func(_ string) (int, bool) { return 1, true })
+	for _, c := range []string{"SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE", "SYS_MODULE", "SYS_RAWIO", "SYS_BOOT", "ALL", "CAP_SYS_ADMIN", "DAC_READ_SEARCH"} {
+		err := (&RuntimeOptions{CapAdd: []string{c}}).Validate()
+		var ce *CapAddError
+		if !errors.As(err, &ce) || ce.Gated {
+			t.Fatalf("%s: want refusal, got %v", c, err)
+		}
+	}
+	if err := (&RuntimeOptions{CapAdd: []string{"net_raw", "SYS_CHROOT"}}).Validate(); err != nil {
+		t.Fatalf("allowed caps refused: %v", err)
+	}
+}
+
+func TestRuntimeCapAddAndNnpGatedByDefault(t *testing.T) {
+	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
+	SetRuntimeLimitSource(nil)
+	f, tr := false, true
+	var ce *CapAddError
+	if err := (&RuntimeOptions{CapAdd: []string{"NET_RAW"}}).Validate(); !errors.As(err, &ce) || !ce.Gated {
+		t.Fatalf("cap_add must be gated off by default, got %v", err)
+	}
+	if err := (&RuntimeOptions{NoNewPrivileges: &f}).Validate(); err == nil {
+		t.Fatal("no_new_privileges false must be gated off by default")
+	}
+	if err := (&RuntimeOptions{NoNewPrivileges: &tr}).Validate(); err != nil {
+		t.Fatalf("tightening must always pass: %v", err)
+	}
+	if k := (&RuntimeOptions{}).IdentityKey(); k != "" {
+		t.Fatalf("unset options must keep an empty identity key, got %q", k)
+	}
+}
+
+func TestRuntimePidsLimitClamped(t *testing.T) {
+	if err := (&RuntimeOptions{PidsLimit: defaultRuntimePidsMax + 1}).Validate(); err == nil {
+		t.Fatal("pids_limit above the ceiling must be refused")
 	}
 }

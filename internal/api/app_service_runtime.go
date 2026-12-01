@@ -178,7 +178,7 @@ func mergeServiceRuntime(svc *store.DesiredService, raw map[string]json.RawMessa
 	// PUT replaces the editable keys; the ones the spec owns carry over.
 	next := spec.RuntimeOptions{}
 	if svc.Runtime != nil {
-		next = spec.RuntimeOptions{ShmSize: svc.Runtime.ShmSize, ReadOnly: svc.Runtime.ReadOnly, CapDrop: svc.Runtime.CapDrop}
+		next = spec.RuntimeOptions{ShmSize: svc.Runtime.ShmSize, ReadOnly: svc.Runtime.ReadOnly, CapDrop: svc.Runtime.CapDrop, CapAdd: svc.Runtime.CapAdd, NoNewPrivileges: svc.Runtime.NoNewPrivileges}
 	}
 	for key, val := range raw {
 		if !slices.Contains(editableRuntimeKeys, key) {

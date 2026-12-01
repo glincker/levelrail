@@ -3087,6 +3087,9 @@ func toContainerSpec(name string, desired *store.DesiredService) (docker.Contain
 	applyRuntimeOptions(&spec, desired.Runtime)
 	// The hardening profile drops ALL and adds this record back, so only approved grants reach the container.
 	spec.CapAdd = plainCaps(desired.GrantedCaps)
+	if extra := desired.Runtime.NormalizedCapAdd(); len(extra) > 0 {
+		spec.CapAdd = append(spec.CapAdd, extra...)
+	}
 	if desired.Port != 0 {
 		// BindAddress (migrations/0103_service_bind_address.sql): which
 		// interface Port (and HostPort, if pinned) binds to. Every
