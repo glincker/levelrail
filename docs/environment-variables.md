@@ -663,6 +663,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_APPS_SUMMARY_CACHE_MAX_ENTRIES` | [`apps.summary_cache_max_entries`](/runtime-settings#observability) | `500` |
 | `APP_APPS_SUMMARY_CACHE_SECONDS` | [`apps.summary_cache_seconds`](/runtime-settings#observability) | `30` |
 | `APP_APPS_SUMMARY_TIMEOUT` | [`apps.summary_timeout`](/runtime-settings#observability) | `800ms` |
+| `APP_AUDIT_VERIFY_INTERVAL_MINUTES` | [`audit.verify_interval_minutes`](/runtime-settings#observability) | `1440` |
 | `APP_AUTOSCALE_GAUGE_MAX_BYTES` | [`autoscale.gauge_max_bytes`](/runtime-settings#observability) | `1048576` |
 | `APP_AUTOSCALE_GAUGE_TIMEOUT` | [`autoscale.gauge_timeout`](/runtime-settings#observability) | `3s` |
 | `APP_CLOUD_AWS_NAME_PREFIX` | [`cloud.aws.name_prefix`](/runtime-settings#observability) | `levelrail` |

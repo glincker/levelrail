@@ -62,6 +62,9 @@ const (
 	// KindReconcilerLagging is platform-wide: it fires while a reconciler has a desired change unobserved past the lag warning.
 	KindReconcilerLagging Kind = "reconciler_lagging"
 
+	// KindAuditChainBroken is platform-wide: it fires while the newest scheduled audit chain verification found a break.
+	KindAuditChainBroken Kind = "audit_chain_broken"
+
 	// KindVersionSkew is platform-wide: it fires while the running build
 	// is behind the configured update channel's latest release
 	// (update_settings.channel, migrations/0258_update_settings.sql).

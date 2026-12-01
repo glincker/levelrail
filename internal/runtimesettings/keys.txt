@@ -100,6 +100,7 @@ appsleep.wake_wait_seconds
 assets.upload_max_bytes
 audit.anchor_webhook_secret
 audit.anchor_webhook_url
+audit.verify_interval_minutes
 auth.engine_rate_limit_per_email
 auth.engine_rate_limit_per_ip
 auth.password_min_length

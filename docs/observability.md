@@ -562,6 +562,7 @@ Each rule tracks its own pending and firing state and notifies only on transitio
 | `control_plane_backup_stale` | platform-wide | the newest control plane self-backup snapshot (see [control plane backup](/control-plane-backup)) being older than a maximum age; quiet when scheduled backups are disabled or no snapshot exists yet | `for_duration` (reused as the maximum age, default 3d) |
 | `restore_drill_failed` | platform-wide | a resource's latest restore drill is failed (see [backups and storage](/backups-and-storage)) | none required |
 | `log_archive_stale` | platform-wide | a log archive policy's last run failed, or it has not succeeded within a maximum age (see [log archive](/log-archive)) | `for_duration` (reused as the maximum age, default three intervals, at least 2h) |
+| `audit_chain_broken` | platform-wide | the newest scheduled audit chain verification found a break, and names the first bad sequence number (interval: `audit.verify_interval_minutes`, 0 turns it off; see [audit log](/audit-log)) | none required |
 | `version_skew` | platform-wide | the running build is behind the latest release on the configured update channel | none required |
 | `budget_threshold` | platform-wide | any project or team budget is at its warning level, over its limit or forecast to overrun this month | none required, see [usage and cost](/usage-and-cost) |
 

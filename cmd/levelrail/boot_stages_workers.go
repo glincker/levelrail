@@ -196,6 +196,11 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetReconcilerLag(reconcilerLagAlertSource{lag: engine.Lag, warn: func(c context.Context) time.Duration {
 		return time.Duration(apiRouter.RuntimeSettings().Int(c, runtimesettings.KeyReconcileLagWarnSeconds)) * time.Second
 	}})
+	auditWatch := &auditChainWatcher{db: db, logger: logger, interval: func(c context.Context) time.Duration {
+		return time.Duration(apiRouter.RuntimeSettings().Int(c, runtimesettings.KeyAuditVerifyIntervalMinutes)) * time.Minute
+	}}
+	alertingEngine.SetAuditChain(auditWatch)
+	go auditWatch.run(ctx)
 	alertingEngine.SetBackupCopy(backupCopyAlertSource{db: db}, backup.CopyLagAlertFromEnv(os.LookupEnv))
 	alertingEngine.SetBackupSizeAnomaly(backupSizeAlertSource{db: db}, func(c context.Context) alerting.BackupSizePolicy {
 		live := apiRouter.RuntimeSettings()
