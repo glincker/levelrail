@@ -59,6 +59,7 @@ export type BrandIconName =
   | 'pagerduty'
   | 'microsoft-teams'
   | 'github'
+  | 'gravatar'
   | 'github-actions'
   | 'circleci'
   | 'jenkins'
@@ -232,6 +233,7 @@ const LOADERS: Record<
   pagerduty: () => import('@thesvg/react/pagerduty'),
   'microsoft-teams': () => import('@thesvg/react/microsoft-teams'),
   github: () => import('@thesvg/react/github'),
+  gravatar: () => import('@thesvg/react/gravatar'),
   'github-actions': () => import('@thesvg/react/github-actions'),
   circleci: () => import('@thesvg/react/circleci'),
   jenkins: () => import('@thesvg/react/jenkins'),

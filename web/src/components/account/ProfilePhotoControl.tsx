@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { BrandIcon } from '../BrandIcon'
 import { UserAvatar } from '../UserAvatar'
 import { SELF_AVATAR_URL, forgetAvatarMiss } from '../../lib/avatarMisses'
 import { imageUploadErrorKey } from '../../lib/imageUploadError'
@@ -85,7 +86,7 @@ export function ProfilePhotoControl({
   return (
     <div
       className={cn(
-        'group relative size-24 shrink-0 rounded-full ring-4 ring-card',
+        'group relative size-[88px] shrink-0 rounded-full',
         dragging && 'ring-ring',
       )}
       onDragOver={(e) => {
@@ -128,7 +129,12 @@ export function ProfilePhotoControl({
             <CameraGlassIcon className="size-7" />
           </span>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-52 p-1">
+        <DropdownMenuContent
+          side="bottom"
+          align="start"
+          sideOffset={8}
+          className="w-52 p-1"
+        >
           <DropdownMenuItem onClick={() => inputRef.current?.click()}>
             <UploadGlassIcon aria-hidden="true" />
             {t('accountPage.photo.upload')}
@@ -142,7 +148,7 @@ export function ProfilePhotoControl({
           <DropdownMenuItem
             onClick={() => save.mutate({ gravatar: !gravatarOn })}
           >
-            <CameraGlassIcon aria-hidden="true" />
+            <BrandIcon name="gravatar" className="size-5" />
             {gravatarOn
               ? t('accountPage.photo.gravatarOff')
               : t('accountPage.photo.gravatarOn')}

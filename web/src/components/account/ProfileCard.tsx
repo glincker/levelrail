@@ -76,32 +76,20 @@ export function ProfileCard() {
   return (
     <section
       aria-labelledby={titleId}
-      className="glinr-surface overflow-hidden"
+      className="glinr-surface flex flex-col gap-3 p-4"
     >
-      <div
-        data-org-banner="default"
-        data-org-accent="default"
-        className="relative h-20"
-      >
-        <span className="absolute inset-0 bg-gradient-to-b from-background/60 to-transparent" />
-        <h2
-          id={titleId}
-          className="glinr-panel-header absolute top-2 left-3 text-foreground"
-        >
-          {t('accountPage.profile.title')}
-          <InfoTip label={t('accountPage.profile.title')}>
-            {t('accountPage.profile.description')}
-          </InfoTip>
-        </h2>
-      </div>
-      <div className="flex flex-col items-center gap-3 px-4 pb-4 sm:flex-row sm:items-end">
-        <div className="-mt-12">
-          <ProfilePhotoControl
-            name={name}
-            onError={setPhotoError}
-            onFromUrl={urlUnsupported ? undefined : () => setUrlOpen(true)}
-          />
-        </div>
+      <h2 id={titleId} className="glinr-panel-header">
+        {t('accountPage.profile.title')}
+        <InfoTip label={t('accountPage.profile.title')}>
+          {t('accountPage.profile.description')}
+        </InfoTip>
+      </h2>
+      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+        <ProfilePhotoControl
+          name={name}
+          onError={setPhotoError}
+          onFromUrl={urlUnsupported ? undefined : () => setUrlOpen(true)}
+        />
         <div className="min-w-0 flex-1 space-y-1.5 text-center sm:text-left">
           {editing ? (
             <div className="space-y-1">
