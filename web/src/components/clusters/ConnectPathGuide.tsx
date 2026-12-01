@@ -84,7 +84,11 @@ export function ConnectPathGuide({ mode }: Readonly<{ mode: ConnectMode }>) {
       <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5">
         {STEPS[group].map((s) => (
           <li key={s.key} className="flex flex-col gap-1">
-            <span>{t(`pathGuide.${group}.steps.${s.key}`)}</span>
+            <span>
+              {t(
+                `pathGuide.${group}.steps.${s.key}` as 'pathGuide.eks.steps.fill',
+              )}
+            </span>
             {s.cmd ? <CommandBlock code={s.cmd} wrap /> : null}
           </li>
         ))}
