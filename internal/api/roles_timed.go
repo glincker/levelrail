@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"slices"
 	"time"
@@ -99,20 +100,26 @@ func (rt *Router) auditRoleGrantExpiries(ctx context.Context, done []store.RoleG
 	}
 }
 
-// RunRoleGrantSweeper ends due grants for every user on interval, so access ends even for
-// users who send no request.
-func (rt *Router) RunRoleGrantSweeper(ctx context.Context, interval time.Duration) error {
-	return footprint.Every(ctx, "role grant sweep", interval, rt.logger, func(ctx context.Context) error {
-		if rt.roles == nil {
-			return nil
-		}
-		done, err := rt.roles.RevertExpiredRoleGrants(ctx, "", time.Now())
-		if err != nil {
-			return err
-		}
-		rt.auditRoleGrantExpiries(ctx, done)
+// sweepRoleGrants ends every due grant and audits each as the system actor.
+func (rt *Router) sweepRoleGrants(ctx context.Context) error {
+	if rt.roles == nil {
 		return nil
-	})
+	}
+	done, err := rt.roles.RevertExpiredRoleGrants(ctx, "", time.Now())
+	if err != nil {
+		return err
+	}
+	rt.auditRoleGrantExpiries(ctx, done)
+	return nil
+}
+
+// RunRoleGrantSweeper ends due grants for every user once at startup and then on interval,
+// so access ends even for users who send no request and grants due while the server was down.
+func (rt *Router) RunRoleGrantSweeper(ctx context.Context, interval time.Duration) error {
+	if err := rt.sweepRoleGrants(ctx); err != nil {
+		rt.logger.Error("api: startup role grant sweep failed", slog.String("error", err.Error()))
+	}
+	return footprint.Every(ctx, "role grant sweep", interval, rt.logger, rt.sweepRoleGrants)
 }
 
 // clampToOwnerAbilities limits a credential that snapshots abilities to what its owner holds

@@ -120,6 +120,9 @@ func (rt *Router) rootIDs(ctx context.Context) (map[string]string, error) {
 	if rt.auth == nil {
 		return out, nil
 	}
+	if err := rt.sweepRoleGrants(ctx); err != nil {
+		return nil, err
+	}
 	users, err := rt.auth.ListUsers(ctx)
 	if err != nil {
 		return nil, err
