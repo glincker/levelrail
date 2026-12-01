@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { PlugGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
+import { PlugGlassIcon, PlusGlassIcon, StoreGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -62,8 +62,15 @@ function PluginsPage() {
     >
       <Tabs defaultValue="installed">
         <TabsList>
-          <TabsTrigger value="installed">{t('tabs.installed')}</TabsTrigger>
-          <TabsTrigger value="marketplace">{t('tabs.marketplace')}</TabsTrigger>
+          <TabsTrigger value="installed" icon={<PlugGlassIcon size="1.4em" />}>
+            {t('tabs.installed')}
+          </TabsTrigger>
+          <TabsTrigger
+            value="marketplace"
+            icon={<StoreGlassIcon size="1.4em" />}
+          >
+            {t('tabs.marketplace')}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="installed" className="space-y-4">
           {error ? (
