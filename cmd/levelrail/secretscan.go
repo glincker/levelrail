@@ -30,7 +30,11 @@ func (h secretScanHook) AfterImage(ctx context.Context, app, attemptID string, e
 }
 
 func (h secretScanHook) BeforeDeploy(ctx context.Context, app, attemptID, root string, env map[string]string) error {
-	return h.svc.BeforeDeploy(ctx, secretscan.Input{App: app, AttemptID: attemptID, Root: root, Env: env})
+	depth := 0
+	if h.settings != nil {
+		depth = h.settings.Int(ctx, runtimesettings.KeyDeployHistoryScanDepth)
+	}
+	return h.svc.BeforeDeploy(ctx, secretscan.Input{App: app, AttemptID: attemptID, Root: root, Env: env, HistoryDepth: depth})
 }
 
 func secretScanDeployOptions(db *store.DB, logger *slog.Logger) []deploy.Option {

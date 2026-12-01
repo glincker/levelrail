@@ -30,6 +30,8 @@ type Input struct {
 	// ImageEnv and ImageHistory come from a built image's config; empty skips that scan.
 	ImageEnv     []string
 	ImageHistory []string
+	// HistoryDepth is how many recent commits to scan under Root; 0 is off.
+	HistoryDepth int
 }
 
 // BlockedError is returned to the deploy pipeline when the policy blocks a release.
@@ -114,6 +116,18 @@ func (s *Service) evaluate(ctx context.Context, policy Policy, in Input) Run {
 		img := ScanImageConfig(in.ImageEnv, in.ImageHistory, s.lim)
 		res.Findings = append(res.Findings, img.Findings...)
 		res.Truncated = res.Truncated || img.Truncated
+	}
+	if in.Root != "" && in.HistoryDepth > 0 {
+		hist, state, herr := ScanGitHistory(scanCtx, in.Root, in.HistoryDepth, s.lim)
+		switch {
+		case herr != nil:
+			s.log.Warn("secretscan: git history scan failed", slog.String("app", in.App), slog.String("error", herr.Error()))
+		case state == HistoryShallow:
+			s.log.Info("secretscan: git history not checked, clone is shallow", slog.String("app", in.App))
+		default:
+			res.Findings = append(res.Findings, hist.Findings...)
+			res.Truncated = res.Truncated || hist.Truncated
+		}
 	}
 	allow, err := s.store.ListAllow(ctx, in.App)
 	if err != nil && scanErr == nil {

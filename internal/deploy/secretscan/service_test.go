@@ -3,6 +3,7 @@ package secretscan
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -184,5 +185,37 @@ func TestBeforeDeployScansImageConfigFingerprintOnly(t *testing.T) {
 	}
 	if strings.Contains(be.Reason, secret) {
 		t.Fatal("reason leaks the value")
+	}
+}
+
+func TestBeforeDeployScansGitHistoryOnlyWhenDepthSet(t *testing.T) {
+	dir := t.TempDir()
+	gitIn(t, dir, "init", "-q")
+	f := filepath.Join(dir, "app.env")
+	if err := os.WriteFile(f, []byte("KEY="+fixtures()["aws-access-key-id"]+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gitIn(t, dir, "add", "app.env")
+	gitIn(t, dir, "commit", "-q", "-m", "add")
+	if err := os.WriteFile(f, []byte("KEY=\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gitIn(t, dir, "commit", "-q", "-am", "remove")
+
+	clean := func(context.Context, string, Limits) (Result, error) { return Result{FilesScanned: 1}, nil }
+	svc, st := newService(t, clean)
+	ctx := context.Background()
+	if err := svc.BeforeDeploy(ctx, Input{App: "web", AttemptID: "off", Root: dir}); err != nil {
+		t.Fatal(err)
+	}
+	if run, _ := st.GetRun(ctx, "off"); len(run.Findings) != 0 {
+		t.Fatalf("depth 0 found %+v", run.Findings)
+	}
+	if err := svc.BeforeDeploy(ctx, Input{App: "web", AttemptID: "on", Root: dir, HistoryDepth: 5}); err != nil {
+		t.Fatal(err)
+	}
+	run, _ := st.GetRun(ctx, "on")
+	if len(run.Findings) != 1 || run.Findings[0].Source != SourceGitHistory || run.Action != ActionWarn {
+		t.Fatalf("depth 5 run = %+v", run)
 	}
 }

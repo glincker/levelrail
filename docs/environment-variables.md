@@ -100,6 +100,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CREDENTIAL_REMINDER_WINDOWS_DAYS` | [`credential_expiry.reminder_windows_days`](/runtime-settings#security) | `14:7:1` |
 | `APP_CREDENTIAL_ROTATION_GRACE` | [`credential_expiry.rotation_grace`](/runtime-settings#security) | `24h` |
 | `APP_EXTERNAL_DB_PROBE_CONCURRENCY` | [`databases.external_probe_concurrency`](/runtime-settings#security) | `2` |
+| `APP_DEPLOY_GIT_HISTORY_SCAN_DEPTH` | [`deploy.git_history_scan_depth`](/runtime-settings#security) | `0` |
 | `APP_DEPLOY_IMAGE_CONFIG_SCAN` | [`deploy.image_config_scan`](/runtime-settings#security) | `false` |
 | `APP_DESKTOP_SESSION_TTL` | [`desktop.session_ttl`](/runtime-settings#security) | `12h` |
 | `APP_ENV_CONTRACT_MODE` | [`env.contract.mode`](/runtime-settings#security) | `warn` |
