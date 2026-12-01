@@ -46,4 +46,4 @@ None found by this pack. These are limits of what the tests prove, not failing t
 
 - The two live tests inject the daemon and disk faults at the runtime boundary on top of a real daemon. They do not stop `dockerd` or fill a real filesystem, because that would take down the nightly host.
 - Agent severing is exercised with a fake transport and a fake gRPC stream, not a real mTLS connection. The real-agent reconnect path is measured in `test/e2e/reconcile` (`break_glass_agent_reconnect_test.go`).
-- Disk full is proven at the points a deploy writes (pull, start, volume, build, log, metric). A full disk under the Caddy certificate store or the backup writer has its own guards and is not part of this pack.
+- Disk full is proven at the points a deploy writes (pull, start, volume, build, log, metric). For the Caddy certificate store and the backup writer the pack proves the refusal side (`TestChaos_FullDataVolumeUnderCertStoreAndBackupWriter`: typed `disk_full`, backup preflight refuses and leaves no file, the stored certificate is untouched). It does not fill a real filesystem, so a Caddy renewal failing on ENOSPC mid write is not exercised.
