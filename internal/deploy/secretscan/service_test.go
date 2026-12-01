@@ -165,3 +165,24 @@ func TestSetPolicyValidates(t *testing.T) {
 		t.Fatalf("p=%v err=%v", p, err)
 	}
 }
+
+func TestBeforeDeployScansImageConfigFingerprintOnly(t *testing.T) {
+	svc, st := newService(t, nil)
+	ctx := context.Background()
+	if err := st.SetPolicy(ctx, "web", PolicyBlock); err != nil {
+		t.Fatal(err)
+	}
+	secret := "ghp_" + strings.Repeat("a1B2", 9)
+	err := svc.BeforeDeploy(ctx, Input{App: "web", AttemptID: "a1", ImageEnv: []string{"TOKEN=" + secret}})
+	var be *BlockedError
+	if !errors.As(err, &be) {
+		t.Fatalf("want block, got %v", err)
+	}
+	run, _ := st.GetRun(ctx, "a1")
+	if len(run.Findings) == 0 || run.Findings[0].Source != SourceImageEnv {
+		t.Fatalf("findings: %+v", run.Findings)
+	}
+	if strings.Contains(be.Reason, secret) {
+		t.Fatal("reason leaks the value")
+	}
+}

@@ -27,6 +27,9 @@ type Input struct {
 	AttemptID string
 	Root      string
 	Env       map[string]string
+	// ImageEnv and ImageHistory come from a built image's config; empty skips that scan.
+	ImageEnv     []string
+	ImageHistory []string
 }
 
 // BlockedError is returned to the deploy pipeline when the policy blocks a release.
@@ -106,6 +109,11 @@ func (s *Service) evaluate(ctx context.Context, policy Policy, in Input) Run {
 		res.Findings = append(res.Findings, dirRes.Findings...)
 		res.FilesScanned, res.FilesSkipped = dirRes.FilesScanned, dirRes.FilesSkipped
 		res.Truncated = res.Truncated || dirRes.Truncated
+	}
+	if len(in.ImageEnv) > 0 || len(in.ImageHistory) > 0 {
+		img := ScanImageConfig(in.ImageEnv, in.ImageHistory, s.lim)
+		res.Findings = append(res.Findings, img.Findings...)
+		res.Truncated = res.Truncated || img.Truncated
 	}
 	allow, err := s.store.ListAllow(ctx, in.App)
 	if err != nil && scanErr == nil {

@@ -372,6 +372,7 @@ deploy.cutover_gap_queued_over
 deploy.cutover_gap_window
 deploy.drain_timeout
 deploy.explain_log_lines
+deploy.image_config_scan
 deploy.inline_source_keep
 deploy.inline_source_max_bytes
 deploy.inline_source_max_files

@@ -65,3 +65,43 @@ func TestPipeline_SecretScan_PassesBuildContext(t *testing.T) {
 		t.Fatalf("root = %q, want the build context", hook.root)
 	}
 }
+
+type fakeImageScan struct {
+	fakeSecretScan
+	enabled  bool
+	imageEnv []string
+	calls    int
+}
+
+func (f *fakeImageScan) ImageScanEnabled(context.Context) bool { return f.enabled }
+func (f *fakeImageScan) AfterImage(_ context.Context, _, _ string, _ map[string]string, imageEnv, _ []string) error {
+	f.calls++
+	f.imageEnv = imageEnv
+	return f.err
+}
+
+type fakeConfigInspector struct{ fakeInspector }
+
+func (fakeConfigInspector) InspectImageConfig(context.Context, string) ([]string, []string, bool, error) {
+	return []string{"K=v"}, []string{"RUN x"}, true, nil
+}
+
+func TestPipeline_ImageConfigScanOnlyWhenEnabled(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		hook := &fakeImageScan{enabled: enabled}
+		p := New(&fakeBuilder{}, &fakeServiceStore{}, WithSecretScan(hook), WithImageInspector(fakeConfigInspector{}))
+		_, err := p.Deploy(context.Background(), Request{
+			ServiceName: "web", AttemptID: "d1",
+			Service: spec.Service{Port: 80, Build: spec.Build{Type: spec.BuildImage, Image: "nginx:latest"}},
+		}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := map[bool]int{false: 0, true: 1}[enabled]; hook.calls != want {
+			t.Fatalf("enabled=%v calls=%d want %d", enabled, hook.calls, want)
+		}
+		if enabled && len(hook.imageEnv) != 1 {
+			t.Fatalf("image env not passed: %v", hook.imageEnv)
+		}
+	}
+}
