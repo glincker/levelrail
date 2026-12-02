@@ -151,6 +151,14 @@ export interface BackupsFleet {
   generated_at: string
 }
 
+interface CloudResourceCounts {
+  ebs_volumes: number | null
+  ebs_snapshots: number | null
+  rds_clusters: number | null
+  elasticache_clusters: number | null
+  idle: number | null
+}
+
 export interface CloudResources {
   accounts: {
     id: string
@@ -158,13 +166,12 @@ export interface CloudResources {
     name: string
     region?: string
     supported: boolean
-    resources: {
-      ebs_volumes: number | null
-      ebs_snapshots: number | null
-      rds_clusters: number | null
-      elasticache_clusters: number | null
-      idle: number | null
-    } | null
+    resources: CloudResourceCounts | null
+    regions?: {
+      region: string
+      resources: CloudResourceCounts | null
+      error?: string
+    }[]
     error?: string
   }[]
   truncated: boolean

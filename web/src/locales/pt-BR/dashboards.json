@@ -312,7 +312,9 @@
       "idle": "{{count}} ociosos",
       "unsupported": "As contagens de recursos ainda não estão disponíveis para este provedor.",
       "unreachable": "Não foi possível ler a conta.",
-      "truncated": "Apenas as primeiras contas são listadas."
+      "truncated": "Apenas as primeiras contas são listadas.",
+      "regions": "{{count}} regiões",
+      "regionFailed": "Não foi possível ler {{region}}"
     },
     "findings": {
       "empty": "Nenhum app com varredura de release ainda.",

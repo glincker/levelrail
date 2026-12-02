@@ -312,7 +312,9 @@
       "idle": "{{count}} idle",
       "unsupported": "Resource counts are not available for this provider yet.",
       "unreachable": "Account could not be read.",
-      "truncated": "Only the first accounts are listed."
+      "truncated": "Only the first accounts are listed.",
+      "regions": "{{count}} regions",
+      "regionFailed": "{{region}} could not be read"
     },
     "findings": {
       "empty": "No apps with a release scan yet.",

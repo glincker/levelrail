@@ -555,6 +555,18 @@ export function CloudResourcesWidget() {
               .filter((x): x is string => typeof x === 'string')
               .join(', ')
             if (r.idle !== null && r.idle > 0) state = 'warn'
+            const regions = a.regions ?? []
+            if (regions.length > 1)
+              reason += ` (${t('summary.cloudResources.regions', { count: regions.length })})`
+            const bad = regions.filter((x) => x.error).map((x) => x.region)
+            if (bad.length > 0) {
+              state = 'warn'
+              reason += `. ${bad
+                .map((region) =>
+                  t('summary.cloudResources.regionFailed', { region }),
+                )
+                .join(', ')}`
+            }
           } else {
             state = 'warn'
           }

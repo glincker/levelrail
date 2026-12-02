@@ -312,7 +312,9 @@
       "idle": "{{count}} im Leerlauf",
       "unsupported": "Für diesen Anbieter sind noch keine Ressourcenzahlen verfügbar.",
       "unreachable": "Das Konto konnte nicht gelesen werden.",
-      "truncated": "Es werden nur die ersten Konten angezeigt."
+      "truncated": "Es werden nur die ersten Konten angezeigt.",
+      "regions": "{{count}} Regionen",
+      "regionFailed": "{{region}} konnte nicht gelesen werden"
     },
     "findings": {
       "empty": "Noch keine Apps mit Release-Scan.",

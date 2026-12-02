@@ -312,7 +312,9 @@
       "idle": "アイドル {{count}}",
       "unsupported": "このプロバイダーのリソース数はまだ利用できません。",
       "unreachable": "アカウントを読み取れませんでした。",
-      "truncated": "先頭のアカウントのみ表示しています。"
+      "truncated": "先頭のアカウントのみ表示しています。",
+      "regions": "{{count}} リージョン",
+      "regionFailed": "{{region}} を読み取れませんでした"
     },
     "findings": {
       "empty": "リリーススキャン済みのアプリはまだありません。",

@@ -312,7 +312,9 @@
       "idle": "{{count}} inactivos",
       "unsupported": "Aún no hay recuentos de recursos para este proveedor.",
       "unreachable": "No se pudo leer la cuenta.",
-      "truncated": "Solo se muestran las primeras cuentas."
+      "truncated": "Solo se muestran las primeras cuentas.",
+      "regions": "{{count}} regiones",
+      "regionFailed": "{{region}} no se pudo leer"
     },
     "findings": {
       "empty": "Aún no hay apps con análisis de release.",
