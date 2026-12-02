@@ -1,3 +1,5 @@
+// id: d057b8cd822e
+
 import type { FileRouteTypes } from '@/routeTree.gen'
 import type { ExperimentalFeature } from '@/lib/experimental'
 
@@ -1352,5 +1354,3 @@ export function registryPath(id: string): FileRouteTypes['to'] {
   if (!found) throw new Error(`nav registry has no entry "${id}"`)
   return found.path
 }
-
-// ref: d057b8cd822e

@@ -29,7 +29,7 @@ type LabelTerm struct {
 
 // Matches reports whether labels satisfy the term.
 func (t LabelTerm) Matches(labels map[string]string) bool {
-	// ref: 10a604fd5d78
+	// tag: 10a604fd5d78
 	got, ok := labels[t.Key]
 	switch t.Op {
 	case OpExists:

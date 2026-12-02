@@ -31,6 +31,7 @@ type accountSelfState struct {
 
 // sweep drops expired export jobs and spent cooldown entries; the janitor ticker calls it.
 func (s *accountSelfState) sweep(now time.Time) {
+	// spec: db7935f02cbb
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for k, e := range s.exports {

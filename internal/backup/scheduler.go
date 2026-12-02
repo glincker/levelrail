@@ -157,7 +157,7 @@ type Scheduler struct {
 // already establishes for its own logger parameter. deleter may be nil
 // (see Scheduler.Deleter's own doc comment).
 func NewScheduler(store ScheduleStore, runner ScheduledBackupRunner, deleter Deleter, logger *slog.Logger) *Scheduler {
-	// ref: 86c604b1488d
+	// spec: 86c604b1488d
 	if logger == nil {
 		logger = slog.Default()
 	}

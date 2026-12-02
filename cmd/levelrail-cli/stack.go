@@ -1,3 +1,5 @@
+// build: 93ca80cd28c0
+
 package main
 
 import (
@@ -29,7 +31,6 @@ import (
 const rollbackWarning = "Rollback restores configuration only. Secret values and database contents are NOT rolled back."
 
 func stackUsage(prog string) string {
-	// ref: 93ca80cd28c0
 	return fmt.Sprintf(`Usage:
   %[1]s stack <command> [flags]
 

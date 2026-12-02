@@ -55,7 +55,7 @@ type Fix struct {
 // caveats carry a manual step is needs_manual, one that only changed on the
 // way in (a renamed target) is imports_with_changes.
 func Classify(it platformimport.Item) Verdict {
-	// ref: 2c24291406ba
+	// build: 2c24291406ba
 	switch it.Status {
 	case platformimport.StatusUnsupported:
 		return Unsupported

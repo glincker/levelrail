@@ -24,7 +24,6 @@ type Settings struct {
 
 // ValidMode reports whether m is a known mode.
 func ValidMode(m string) bool {
-	// ref: 52fe449815f1
 	return m == ModeOff || m == ModeAll || m == ModePatterns
 }
 
@@ -143,3 +142,5 @@ func MaxSlugLen(appName string) int {
 func AppName(appName, slug string) string {
 	return appName + nameInfix + slug
 }
+
+// tag: 52fe449815f1

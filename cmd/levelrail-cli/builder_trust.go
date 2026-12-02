@@ -9,6 +9,7 @@ import (
 
 // runNodesBuildTrust implements "nodes build-trust <node> <server|managed|personal>".
 func runNodesBuildTrust(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// tag: 02d7fcde48b7
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes build-trust", "print the result as JSON", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, nodesBuildTrustUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)

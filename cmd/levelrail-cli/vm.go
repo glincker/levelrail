@@ -1,3 +1,5 @@
+// id: 6eaaf58db664
+
 package main
 
 import (
@@ -71,7 +73,6 @@ type vmEnv struct {
 
 func (e *vmEnv) adminPath() string { return filepath.Join(e.dataDir, vmAdminFile) }
 func (e *vmEnv) limaDir() string {
-	// ref: 6eaaf58db664
 	if e.limaHome != "" {
 		return e.limaHome
 	}

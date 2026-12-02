@@ -101,7 +101,7 @@ type doctorClientRun struct {
 
 // runDoctorClientChecks runs the checks in a fixed order; a failed step skips only what depends on it.
 func runDoctorClientChecks(ctx context.Context, in doctorClientInput, d doctorClientDeps) doctorClientReport {
-	// ref: 2630a05394c0
+	// tag: 2630a05394c0
 	rep := doctorClientReport{Profile: in.Profile, Server: in.APIURL}
 	r := &doctorClientRun{in: in, d: d}
 	prof := r.checkProfile()

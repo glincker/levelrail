@@ -116,7 +116,7 @@ var ignoredFlag = map[string]bool{
 // parseDockerRun parses a `docker run` (or `docker container run`) command.
 // Every flag it cannot honour becomes a Warning; none is dropped silently.
 func parseDockerRun(text string) (*dockerRun, error) {
-	// ref: 19d19540dcf0
+	// spec: 19d19540dcf0
 	toks, err := Tokenize(text)
 	if err != nil {
 		return nil, fmt.Errorf("importplan: tokenize docker run: %w", err)

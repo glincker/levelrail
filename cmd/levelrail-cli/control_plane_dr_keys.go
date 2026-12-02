@@ -1,3 +1,5 @@
+// id: e7f5c49d05b5
+
 package main
 
 import (

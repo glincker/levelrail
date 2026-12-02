@@ -1,3 +1,5 @@
+// tag: 636547c7143a
+
 package main
 
 import (
@@ -43,7 +45,6 @@ import (
 
 // buildRunners builds the backup and scheduled task runners.
 func (s *bootState) buildRunners() error {
-	// ref: 636547c7143a
 	logger := s.logger
 	agentRegistry := s.agentRegistry
 	b := s.b

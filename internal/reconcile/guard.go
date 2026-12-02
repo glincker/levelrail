@@ -1,3 +1,5 @@
+// id: d0da0f0c19d0
+
 package reconcile
 
 import (
@@ -44,7 +46,6 @@ type GuardConfig struct {
 
 // GuardConfigFromEnv reads the APP_RECONCILE_* overrides over generous defaults.
 func GuardConfigFromEnv(getenv func(string) string) GuardConfig {
-	// ref: d0da0f0c19d0
 	if getenv == nil {
 		getenv = os.Getenv
 	}

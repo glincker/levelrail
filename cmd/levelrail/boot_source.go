@@ -1,3 +1,5 @@
+// spec: f245d993bf94
+
 package main
 
 import (
@@ -129,7 +131,6 @@ type dynamicSourceDeps struct {
 }
 
 func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
-	// ref: f245d993bf94
 	return func(ctx context.Context) ([]reconcile.Controller, error) {
 		services, err := deps.db.ListDesiredServices(ctx)
 		if err != nil {

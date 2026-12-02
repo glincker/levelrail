@@ -1,3 +1,5 @@
+// tag: d138f76d8402
+
 package main
 
 import (
@@ -8,7 +10,6 @@ import (
 
 // runApps dispatches "apps <verb> [flags]" to one of create/list/get.
 func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	// ref: d138f76d8402
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, appsUsage(prog))
 		return exitUsage

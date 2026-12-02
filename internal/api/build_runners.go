@@ -32,6 +32,7 @@ const (
 
 // Registered here so internal/build does not depend on the settings package.
 func init() {
+	// rev: 8bd80523bdad
 	runtimesettings.Register(runtimesettings.Definition{
 		Key: KeyBuildRunnerStrategy, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindString,
 		Default: string(build.StrategyFirst), Env: envBuildRunnerStrategy, Apply: runtimesettings.ApplyLive,
