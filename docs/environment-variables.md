@@ -574,6 +574,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_QUOTA_DEFAULT_MAX_PREVIEWS` | [`quota.default_max_previews`](/runtime-settings#deploys) | `0` |
 | `APP_REGISTRY_DOCKERHUB_LIMIT_WARN_PERCENT` | [`registry.dockerhub.limit_warn_percent`](/runtime-settings#deploys) | `20` |
 | `APP_REGISTRY_DOCKERHUB_LIMITS_CACHE_SECONDS` | [`registry.dockerhub.limits_cache_seconds`](/runtime-settings#deploys) | `300` |
+| `APP_REGISTRY_DOCKERHUB_TAG_CACHE_SECONDS` | [`registry.dockerhub.tag_cache_seconds`](/runtime-settings#deploys) | `300` |
+| `APP_REGISTRY_DOCKERHUB_TAG_MAX_LIMIT` | [`registry.dockerhub.tag_max_limit`](/runtime-settings#deploys) | `100` |
 | `APP_REGISTRY_DOCKERHUB_TAG_PAGE_SIZE` | [`registry.dockerhub.tag_page_size`](/runtime-settings#deploys) | `25` |
 | `APP_REGISTRY_DOCKERHUB_USE_CREDENTIAL` | [`registry.dockerhub.use_credential`](/runtime-settings#deploys) | `true` |
 | `APP_REGISTRY_MIRROR_PREFIX` | [`registry.mirror_prefix`](/runtime-settings#deploys) | empty |
@@ -763,6 +765,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_DNS_QUERY_LOG_PRIVACY` | [`dns.query_log_privacy`](/runtime-settings#observability) | `names_only` |
 | `LEVELRAIL_DNS_QUERY_LOG_RETENTION_HOURS` | [`dns.query_log_retention_hours`](/runtime-settings#observability) | `0` |
 | `LEVELRAIL_DNS_QUERY_LOG_SIZE` | [`dns.query_log_size`](/runtime-settings#observability) | `1000` |
+| `APP_DOCTOR_CERT_STORE_MIN_FREE_MB` | [`doctor.cert_store_min_free_mb`](/runtime-settings#observability) | `200` |
 | `APP_DOCTOR_LOW_MEMORY_MB` | [`doctor.low_memory_mb`](/runtime-settings#observability) | `1536` |
 | `APP_ENV_CHANGE_FEED_HOURS` | [`env.change_feed.hours`](/runtime-settings#observability) | `24` |
 | `APP_ERROR_DEDUP_HOURS` | [`errors.dedup_hours`](/runtime-settings#observability) | `168` |

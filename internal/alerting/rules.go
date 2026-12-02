@@ -67,6 +67,8 @@ const (
 
 	// KindSecretRefFailing is platform-wide: it fires while an app env reference to an external secret store does not resolve.
 	KindSecretRefFailing Kind = "secret_ref_failing" //nolint:gosec // a rule kind name, not a credential
+	// KindCertWriteFailing is platform-wide: it fires while a certificate write to storage failed and no later write for that domain succeeded.
+	KindCertWriteFailing Kind = "cert_write_failing"
 
 	// KindVersionSkew is platform-wide: it fires while the running build
 	// is behind the configured update channel's latest release

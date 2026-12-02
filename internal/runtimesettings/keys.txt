@@ -447,6 +447,7 @@ dns.query_log_size
 dns.rate_limit_burst
 dns.rate_limit_qps
 dns.verify_provider_on_save
+doctor.cert_store_min_free_mb
 doctor.low_memory_mb
 doctor.reachability_dialback_allow_private
 doctor.reachability_dialback_url
@@ -805,6 +806,8 @@ reconcile.resync_seconds
 reconcile.status_timeout
 registry.dockerhub.limit_warn_percent
 registry.dockerhub.limits_cache_seconds
+registry.dockerhub.tag_cache_seconds
+registry.dockerhub.tag_max_limit
 registry.dockerhub.tag_page_size
 registry.dockerhub.use_credential
 registry.mirror_prefix
