@@ -10,7 +10,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
-import { previewDashboardImport } from '@/queries/customDashboards'
+import { Input } from '@/components/ui/input'
+import {
+  previewDashboardImport,
+  previewDashboardUrl,
+} from '@/queries/customDashboards'
 import type { DashboardDoc } from '@/types/dashboards'
 
 const PREVIEW_DEBOUNCE_MS = 300
@@ -25,14 +29,19 @@ export function ImportBoardDialog({
   busy,
   onOpenChange,
   onImport,
+  onImportUrl,
 }: {
   busy: boolean
   onOpenChange: (open: boolean) => void
   onImport: (text: string) => void
+  onImportUrl?: (url: string) => void
 }) {
   const { t } = useTranslation('dashboard')
   const [text, setText] = useState('')
   const [preview, setPreview] = useState<Preview>({ state: 'idle' })
+  const [address, setAddress] = useState('')
+  const [fetched, setFetched] = useState<Preview>({ state: 'idle' })
+  const [fetching, setFetching] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -55,7 +64,26 @@ export function ImportBoardDialog({
     }
   }, [text])
 
-  const shown: Preview = text.trim() ? preview : { state: 'idle' }
+  const fromUrl = !text.trim() && fetched.state !== 'idle'
+  const shown: Preview = text.trim()
+    ? preview
+    : fromUrl
+      ? fetched
+      : { state: 'idle' }
+
+  const fetchAddress = () => {
+    setFetching(true)
+    previewDashboardUrl(address.trim()).then(
+      (doc) => {
+        setFetched({ state: 'ok', doc })
+        setFetching(false)
+      },
+      (e: Error) => {
+        setFetched({ state: 'error', message: e.message })
+        setFetching(false)
+      },
+    )
+  }
   return (
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent>
@@ -99,6 +127,29 @@ export function ImportBoardDialog({
             }}
           />
         </div>
+        {onImportUrl ? (
+          <div className="flex items-center gap-2">
+            <Input
+              type="url"
+              value={address}
+              placeholder={t('manage.importUrlPlaceholder')}
+              aria-label={t('manage.importUrl')}
+              onChange={(e) => {
+                setAddress(e.target.value)
+                setFetched({ state: 'idle' })
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={fetching || !address.trim().startsWith('https://')}
+              onClick={fetchAddress}
+            >
+              {t('manage.importFetch')}
+            </Button>
+          </div>
+        ) : null}
         <div aria-live="polite" className="min-h-10 text-sm">
           {shown.state === 'error' ? (
             <p className="text-destructive">{shown.message}</p>
@@ -128,7 +179,8 @@ export function ImportBoardDialog({
             type="button"
             disabled={busy || shown.state !== 'ok'}
             onClick={() => {
-              onImport(text)
+              if (fromUrl && onImportUrl) onImportUrl(address.trim())
+              else onImport(text)
             }}
           >
             {t('manage.importSubmit')}

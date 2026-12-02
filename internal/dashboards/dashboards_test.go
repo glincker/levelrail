@@ -94,3 +94,22 @@ func TestLinkWidget(t *testing.T) {
 		})
 	}
 }
+
+func TestCloudProviderPacksExist(t *testing.T) {
+	t.Parallel()
+	if err := PacksError(); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"aws": "aws", "azure": "azure", "gcp": "gcp", "kubernetes": "kubernetes"}
+	for _, tp := range Templates() {
+		if src, ok := want[tp.Key]; ok {
+			if len(tp.Requires) != 1 || tp.Requires[0] != src {
+				t.Errorf("pack %s requires %v", tp.Key, tp.Requires)
+			}
+			delete(want, tp.Key)
+		}
+	}
+	if len(want) != 0 {
+		t.Errorf("missing packs: %v", want)
+	}
+}

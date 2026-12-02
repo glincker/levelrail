@@ -367,7 +367,10 @@
     "importWidgets_one": "{{count}} виджет",
     "importWidgets_few": "{{count}} виджета",
     "importWidgets_many": "{{count}} виджетов",
-    "importWidgets_other": "{{count}} виджета"
+    "importWidgets_other": "{{count}} виджета",
+    "importUrl": "Или загрузите по адресу https",
+    "importUrlPlaceholder": "https://example.com/board.yaml",
+    "importFetch": "Загрузить"
   },
   "updateStrip": {
     "label": "Доступно обновление",

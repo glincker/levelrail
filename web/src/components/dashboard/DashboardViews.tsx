@@ -197,6 +197,11 @@ export function DashboardViews({
               setImporting(false)
             })
           }}
+          onImportUrl={(url) => {
+            actions.importUrl(url, () => {
+              setImporting(false)
+            })
+          }}
         />
       ) : null}
       {renaming && current ? (

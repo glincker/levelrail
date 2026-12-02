@@ -301,7 +301,10 @@
     "importChoose": "Choose file",
     "importWidgets_other": "{{count}} widgets",
     "importRequires": "needs {{list}}",
-    "importSubmit": "Import"
+    "importSubmit": "Import",
+    "importUrl": "または https アドレスから読み込む",
+    "importUrlPlaceholder": "https://example.com/board.yaml",
+    "importFetch": "読み込む"
   },
   "updateStrip": {
     "label": "アップデートがあります",

@@ -301,7 +301,10 @@
     "importChoose": "Choose file",
     "importWidgets_other": "{{count}} widgets",
     "importRequires": "needs {{list}}",
-    "importSubmit": "Import"
+    "importSubmit": "Import",
+    "importUrl": "或从 https 地址加载",
+    "importUrlPlaceholder": "https://example.com/board.yaml",
+    "importFetch": "加载"
   },
   "updateStrip": {
     "label": "有可用更新",

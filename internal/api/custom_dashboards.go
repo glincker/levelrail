@@ -228,6 +228,11 @@ func (rt *Router) handleImportDashboard(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	rt.finishDashboardImport(w, r, owner, raw, limit)
+}
+
+// finishDashboardImport validates a fetched or pasted document, then previews or saves it.
+func (rt *Router) finishDashboardImport(w http.ResponseWriter, r *http.Request, owner string, raw []byte, limit int) {
 	if len(raw) > limit {
 		writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("dashboard document is larger than %d bytes", limit))
 		return

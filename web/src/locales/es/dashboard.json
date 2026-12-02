@@ -323,7 +323,10 @@
     "importWidgets_one": "{{count}} widget",
     "importWidgets_other": "{{count}} widgets",
     "importRequires": "needs {{list}}",
-    "importSubmit": "Import"
+    "importSubmit": "Import",
+    "importUrl": "O cargarlo desde una dirección https",
+    "importUrlPlaceholder": "https://example.com/board.yaml",
+    "importFetch": "Cargar"
   },
   "updateStrip": {
     "label": "Actualización disponible",

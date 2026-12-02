@@ -4,6 +4,7 @@ import {
   useCreateDashboard,
   useDeleteDashboard,
   useImportDashboard,
+  useImportDashboardUrl,
   fetchDashboardYaml,
   useUpdateDashboard,
 } from '@/queries/customDashboards'
@@ -25,13 +26,14 @@ export function useBoardActions(onSaved: (dashboardId: string) => void) {
   const update = useUpdateDashboard()
   const remove = useDeleteDashboard()
   const importer = useImportDashboard()
+  const urlImporter = useImportDashboardUrl()
 
   const fail = (title: string, e: Error) => {
     toast.add({ title, description: e.message, type: 'error' })
   }
 
   return {
-    busy: create.isPending || importer.isPending,
+    busy: create.isPending || importer.isPending || urlImporter.isPending,
     renaming: update.isPending,
     deleting: remove.isPending,
     create(doc: DashboardDoc, done?: () => void) {
@@ -54,6 +56,21 @@ export function useBoardActions(onSaved: (dashboardId: string) => void) {
     },
     importText(text: string, done?: () => void) {
       importer.mutate(text, {
+        onSuccess: (d) => {
+          done?.()
+          onSaved(d.id)
+          toast.add({
+            title: t('toast.imported', { name: d.name }),
+            type: 'success',
+          })
+        },
+        onError: (e) => {
+          fail(t('toast.importFailed'), e)
+        },
+      })
+    },
+    importUrl(url: string, done?: () => void) {
+      urlImporter.mutate(url, {
         onSuccess: (d) => {
           done?.()
           onSaved(d.id)

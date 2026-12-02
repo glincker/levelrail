@@ -161,6 +161,18 @@
     "cloud": {
       "name": "Cloud accounts",
       "description": "Connected cloud accounts per provider with status and last check."
+    },
+    "aws": {
+      "name": "Amazon Web Services",
+      "description": "Ihre AWS-Konten, ihr Status und die enthaltenen Ressourcen."
+    },
+    "azure": {
+      "name": "Azure",
+      "description": "Ihre Azure-Konten, ihr Status und die enthaltenen Ressourcen."
+    },
+    "gcp": {
+      "name": "Google Cloud",
+      "description": "Ihre Google-Cloud-Konten, ihr Status und die enthaltenen Ressourcen."
     }
   },
   "empty": {

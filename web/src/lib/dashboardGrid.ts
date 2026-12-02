@@ -157,6 +157,9 @@ export const TEMPLATE_KEYS = [
   'security',
   'slo',
   'cloud',
+  'aws',
+  'azure',
+  'gcp',
 ] as const
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number]
 

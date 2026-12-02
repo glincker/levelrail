@@ -1,0 +1,19 @@
+version: 1
+name: AWS
+description: Your AWS accounts, their status and the resources they hold.
+time_range: 1h
+refresh_seconds: 60
+requires: [aws]
+pack:
+  id: aws
+  version: "1"
+widgets:
+  - id: accounts
+    type: cloud_summary
+    size: M
+  - id: resources
+    type: cloud_resources
+    size: M
+  - id: cost
+    type: cost
+    size: M

@@ -122,6 +122,25 @@ export function previewDashboardImport(
   )
 }
 
+const urlInit = (url: string, signal?: AbortSignal): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ url }),
+  signal,
+})
+
+/** Fetch a board file from an https address on the server and return the parsed document without saving it. */
+export function previewDashboardUrl(
+  url: string,
+  signal?: AbortSignal,
+): Promise<DashboardDoc> {
+  return request<DashboardDoc>(
+    '/api/v1/dashboards/import-url?preview=1',
+    urlInit(url, signal),
+    'preview dashboard',
+  )
+}
+
 /** Download a board as YAML from the server, which owns the stable key order. */
 export async function fetchDashboardYaml(id: string): Promise<string> {
   const res = await fetch(
@@ -142,6 +161,18 @@ export function useImportDashboard() {
       request<CustomDashboard>(
         '/api/v1/dashboards/import',
         importInit(text),
+        'import dashboard',
+      ),
+    invalidate: [dashboardKeys.list()],
+  })
+}
+
+export function useImportDashboardUrl() {
+  return useApiMutation({
+    fn: (url: string) =>
+      request<CustomDashboard>(
+        '/api/v1/dashboards/import-url',
+        urlInit(url),
         'import dashboard',
       ),
     invalidate: [dashboardKeys.list()],

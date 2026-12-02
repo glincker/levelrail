@@ -161,6 +161,18 @@
     "cloud": {
       "name": "Cloud accounts",
       "description": "Connected cloud accounts per provider with status and last check."
+    },
+    "aws": {
+      "name": "Amazon Web Services",
+      "description": "你的 AWS 账号、状态以及其中的资源。"
+    },
+    "azure": {
+      "name": "Azure",
+      "description": "你的 Azure 账号、状态以及其中的资源。"
+    },
+    "gcp": {
+      "name": "Google Cloud",
+      "description": "你的 Google Cloud 账号、状态以及其中的资源。"
     }
   },
   "empty": {
