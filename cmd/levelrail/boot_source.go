@@ -299,6 +299,15 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 	}
 }
 
+// removeAnonVolumesOption wires deploy.remove_anonymous_volumes into every controller that removes containers,
+// including delete teardown, which builds its own controllers.
+func removeAnonVolumesOption(settings func() *runtimesettings.Service) application.Option {
+	return application.WithRemoveAnonymousVolumes(func(ctx context.Context) bool {
+		s := settings()
+		return s != nil && s.Bool(ctx, runtimesettings.KeyDeployRemoveAnonymousVolumes)
+	})
+}
+
 // appOptionsFor builds the options every application.Controller shares:
 // the reconcile path and scheduled job containers both resolve a service's
 // env, volumes and network through them.
@@ -307,10 +316,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 	sharedEnvResolver := sharedenv.NewResolver(deps.db, deps.secretsManager)
 	appOpts := []application.Option{
 		application.WithStopGrace(application.StopGraceFromEnv(os.Getenv)),
-		application.WithRemoveAnonymousVolumes(func(ctx context.Context) bool {
-			s := deps.settingsService()
-			return s != nil && s.Bool(ctx, runtimesettings.KeyDeployRemoveAnonymousVolumes)
-		}),
+		removeAnonVolumesOption(deps.settingsService),
 		application.WithDeployRecorder(deps.telemetryDB),
 		application.WithHookRunRecorder(deps.db),
 		application.WithProbeAttemptRecorder(deps.db),
@@ -514,7 +520,7 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 	}
 	controllers = append(controllers, application.NewDeleteFinalizer(deps.db, func(nodeID string) (docker.Runtime, error) {
 		return resolveNodeTransport(deps.runtime, deps.agentRegistry, runtimeNodeID(deps, nodeID))
-	}, deps.logger, application.WithNetworkPrefix(deps.networkPrefix), application.WithInstanceID(deps.instanceID)))
+	}, deps.logger, application.WithNetworkPrefix(deps.networkPrefix), application.WithInstanceID(deps.instanceID), removeAnonVolumesOption(deps.settingsService)))
 	return controllers
 }
 

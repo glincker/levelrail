@@ -347,7 +347,7 @@ func (s *bootState) startMesh() error {
 		meshEndpoints.Attach(meshCfg.coordinator, meshCfg.localNodeID)
 		wireMeshWake(meshCfg, s.engine.Nudge, agentRegistry, meshEndpoints)
 	}
-	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID))
+	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
 	apiRouter.SetPrivateNetworks(privateNetworkConfig(db, client, b.ShortName, instanceID))
 	if meshCfg != nil {
 		s.later(func() { meshCfg.close() })

@@ -3,6 +3,8 @@ package application
 import (
 	"context"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 type volumeRemoverRuntime struct {
@@ -41,5 +43,23 @@ func TestRemoveContainer_AnonymousVolumesFollowSetting(t *testing.T) {
 				t.Errorf("container still present: %v", rt.names())
 			}
 		})
+	}
+}
+
+func TestDeleteFinalizer_RemovesAnonymousVolumesWithContainer(t *testing.T) {
+	ctx := context.Background()
+	db := newFinalizerStore(t)
+	rt := &volumeRemoverRuntime{fakeRuntime: newFakeRuntime(0)}
+	rt.seed(ContainerName("web", "img:v1", ""), true)
+	f := NewDeleteFinalizer(db, func(string) (docker.Runtime, error) { return rt, nil }, nil,
+		WithRemoveAnonymousVolumes(func(context.Context) bool { return true }))
+	if err := f.Begin(ctx, "web", ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Finalize(ctx, "web", ""); err != nil {
+		t.Fatal(err)
+	}
+	if rt.withVolumes != 1 || len(rt.names()) != 0 {
+		t.Errorf("withVolumes = %d, containers = %v, want 1 and none", rt.withVolumes, rt.names())
 	}
 }
