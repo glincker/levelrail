@@ -181,8 +181,18 @@ func (t *GRPCTransport) Stop(ctx context.Context, id string, timeout time.Durati
 
 // Remove implements Transport (docker.Runtime).
 func (t *GRPCTransport) Remove(ctx context.Context, id string, force bool) error {
+	return t.remove(ctx, id, force, false)
+}
+
+// RemoveWithVolumes implements docker.AnonVolumeRemover. An agent that predates
+// the remove_volumes field ignores it and keeps the volumes until it updates.
+func (t *GRPCTransport) RemoveWithVolumes(ctx context.Context, id string, force bool) error {
+	return t.remove(ctx, id, force, true)
+}
+
+func (t *GRPCTransport) remove(ctx context.Context, id string, force, volumes bool) error {
 	_, err := t.destructive(ctx, "remove", func(tok uint64, tg string) *agentpb.AgentRequest {
-		return &agentpb.AgentRequest{Op: &agentpb.AgentRequest_Remove{Remove: &agentpb.RemoveRequest{Id: id, Force: force, FenceToken: tok, FenceTarget: tg}}}
+		return &agentpb.AgentRequest{Op: &agentpb.AgentRequest_Remove{Remove: &agentpb.RemoveRequest{Id: id, Force: force, RemoveVolumes: volumes, FenceToken: tok, FenceTarget: tg}}}
 	})
 	return err
 }
