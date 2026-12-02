@@ -1050,6 +1050,7 @@ var Operations = map[string]Operation{
 	"handleGetK8sDeploymentLogs":               {Method: "GET", Path: "/api/v1/clusters/{name}/deployments/{app}/logs", HasBody: false, Stream: false},
 	"handleGetK8sDeploymentStatus":             {Method: "GET", Path: "/api/v1/clusters/{name}/deployments/{app}", HasBody: false, Stream: false},
 	"handleGetK8sRolloutHistory":               {Method: "GET", Path: "/api/v1/clusters/{name}/deployments/{app}/rollout/history", HasBody: false, Stream: false},
+	"handleGetKafkaView":                       {Method: "GET", Path: "/api/v1/apps/{name}/kafka", HasBody: false, Stream: false},
 	"handleGetLoadBalancer":                    {Method: "GET", Path: "/api/v1/apps/{name}/loadbalancer", HasBody: false, Stream: false},
 	"handleGetLocalMode":                       {Method: "GET", Path: "/api/v1/local-mode", HasBody: false, Stream: false},
 	"handleGetLogBudget":                       {Method: "GET", Path: "/api/v1/apps/{name}/log-budget", HasBody: false, Stream: false},

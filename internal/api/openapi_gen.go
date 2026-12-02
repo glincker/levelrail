@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2521 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2522 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -368,6 +368,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/jobs/{id}/run", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRunScheduledTaskNow", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/jobs/{id}/runs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListScheduledTaskRuns", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/jobs/{id}/runs/{run}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetScheduledTaskRun", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/kafka", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetKafkaView", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/keep", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleKeepTrialApp", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/listening-ports", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppListeningPorts", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/loadbalancer", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteLoadBalancer", Description: ""},

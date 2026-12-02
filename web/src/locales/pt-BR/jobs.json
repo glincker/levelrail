@@ -266,5 +266,37 @@
       "driverLog": "O texto que o Spark imprimiu durante o job, salvo em um arquivo por execução.",
       "retention": "Definido por jobs.spark_log_retention_days."
     }
+  },
+  "kafka": {
+    "title": "Tópicos e atraso dos consumidores",
+    "summary": "Uma visão somente leitura deste cluster Kafka, lida ao vivo de um broker. Nada aqui altera o cluster.",
+    "topicsTitle": "Tópicos",
+    "groupsTitle": "Grupos de consumidores",
+    "columns": {
+      "topic": "Tópico",
+      "partitions": "Partições",
+      "copies": "Cópias",
+      "health": "Saúde",
+      "group": "Grupo",
+      "members": "Membros",
+      "lag": "Mensagens atrasadas"
+    },
+    "internal": "interno",
+    "healthy": "Todas as cópias sincronizadas",
+    "outOfSync_one": "{{count}} partição fora de sincronia",
+    "outOfSync_other": "{{count}} partições fora de sincronia",
+    "lagPartial": "(alguns desconhecidos)",
+    "noTopics": "Ainda não há tópicos. Os tópicos não são criados automaticamente.",
+    "noGroups": "Ainda não há grupos de consumidores.",
+    "groupsUnavailable": "Não foi possível ler os grupos de consumidores agora.",
+    "unavailable": "Não foi possível ler o cluster. Verifique se os brokers estão rodando e saudáveis.",
+    "truncated": "A saída foi cortada no limite de tamanho, algumas linhas podem faltar.",
+    "term": {
+      "partitions": "Partições: as fatias em que um tópico é dividido para os consumidores lerem em paralelo.",
+      "copies": "Fator de replicação: quantos brokers guardam uma cópia de cada partição.",
+      "lag": "Consumer lag: quantas mensagens o grupo ainda não leu, somadas em todas as partições.",
+      "members": "Consumidores conectados agora no grupo.",
+      "outOfSync": "Partições sub-replicadas: menos réplicas sincronizadas (ISR) do que réplicas."
+    }
   }
 }

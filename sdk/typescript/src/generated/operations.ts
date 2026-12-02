@@ -433,6 +433,7 @@ export const operations = {
   handleRunScheduledTaskNow: ["POST","/api/v1/apps/{name}/jobs/{id}/run",1,0],
   ListScheduledTaskRunsGetapiv1appsnamejobsidruns: ["GET","/api/v1/apps/{name}/jobs/{id}/runs",0,0],
   handleGetScheduledTaskRun: ["GET","/api/v1/apps/{name}/jobs/{id}/runs/{run}",0,0],
+  handleGetKafkaView: ["GET","/api/v1/apps/{name}/kafka",0,0],
   handleKeepTrialApp: ["POST","/api/v1/apps/{name}/keep",1,0],
   handleAppListeningPorts: ["GET","/api/v1/apps/{name}/listening-ports",0,0],
   handleGetLoadBalancer: ["GET","/api/v1/apps/{name}/loadbalancer",0,0],

@@ -637,6 +637,8 @@ export function createResources(op: Bind) {
       getImageAutoUpdate: op("handleGetImageAutoUpdate"),
       /** Get Image Retention Requires `read`. GET /api/v1/apps/{name}/image-retention */
       getImageRetention: op("handleGetImageRetention"),
+      /** Get Kafka View Requires `read`. GET /api/v1/apps/{name}/kafka */
+      getKafkaView: op("handleGetKafkaView"),
       /** Get Load Balancer Requires `read`. GET /api/v1/apps/{name}/loadbalancer */
       getLoadBalancer: op("handleGetLoadBalancer"),
       /** Get Log Budget Requires `read`. GET /api/v1/apps/{name}/log-budget */

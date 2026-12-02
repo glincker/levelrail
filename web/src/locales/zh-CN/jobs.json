@@ -262,5 +262,37 @@
       "driverLog": "Spark 在任务运行时输出的文本，每次运行保存为一个文件。",
       "retention": "由 jobs.spark_log_retention_days 设置。"
     }
+  },
+  "kafka": {
+    "title": "主题与消费者滞后",
+    "summary": "此 Kafka 集群的只读视图,实时从一个 broker 读取。这里的任何内容都不会修改集群。",
+    "topicsTitle": "主题",
+    "groupsTitle": "消费者组",
+    "columns": {
+      "topic": "主题",
+      "partitions": "分区",
+      "copies": "副本数",
+      "health": "状态",
+      "group": "组",
+      "members": "成员",
+      "lag": "未读消息"
+    },
+    "internal": "内部",
+    "healthy": "所有副本已同步",
+    "outOfSync_one": "{{count}} 个分区未同步",
+    "outOfSync_other": "{{count}} 个分区未同步",
+    "lagPartial": "(部分未知)",
+    "noTopics": "还没有主题。主题不会自动创建。",
+    "noGroups": "还没有消费者组。",
+    "groupsUnavailable": "暂时无法读取消费者组。",
+    "unavailable": "无法读取集群。请检查 broker 是否在运行且状态正常。",
+    "truncated": "输出在大小上限处被截断,可能缺少部分行。",
+    "term": {
+      "partitions": "分区:主题被拆分成的部分,方便消费者并行读取。",
+      "copies": "复制因子:有多少个 broker 保存每个分区的副本。",
+      "lag": "消费者滞后:组尚未读取的消息数,按分区求和。",
+      "members": "当前连接到该组的消费者。",
+      "outOfSync": "副本不足的分区:同步副本 (ISR) 少于副本总数。"
+    }
   }
 }

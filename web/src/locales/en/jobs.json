@@ -264,5 +264,37 @@
       "driverLog": "The text Spark printed while the job ran, saved as one file per run.",
       "retention": "Set by jobs.spark_log_retention_days."
     }
+  },
+  "kafka": {
+    "title": "Topics and consumer lag",
+    "summary": "A read-only look at this Kafka cluster, read live from a broker. Nothing here changes the cluster.",
+    "topicsTitle": "Topics",
+    "groupsTitle": "Consumer groups",
+    "columns": {
+      "topic": "Topic",
+      "partitions": "Partitions",
+      "copies": "Copies",
+      "health": "Health",
+      "group": "Group",
+      "members": "Members",
+      "lag": "Messages behind"
+    },
+    "internal": "internal",
+    "healthy": "All copies in sync",
+    "outOfSync_one": "{{count}} partition out of sync",
+    "outOfSync_other": "{{count}} partitions out of sync",
+    "lagPartial": "(some unknown)",
+    "noTopics": "No topics yet. Topics are not created automatically.",
+    "noGroups": "No consumer groups yet.",
+    "groupsUnavailable": "Consumer groups could not be read right now.",
+    "unavailable": "The cluster could not be read. Check that the brokers are running and healthy.",
+    "truncated": "The output was cut at the size limit, so some rows may be missing.",
+    "term": {
+      "partitions": "Partitions: the slices a topic is split into so consumers can read in parallel.",
+      "copies": "Replication factor: how many brokers hold a copy of each partition.",
+      "lag": "Consumer lag: how many messages the group has not read yet, summed over partitions.",
+      "members": "Consumers currently connected in the group.",
+      "outOfSync": "Under-replicated partitions: fewer in-sync replicas (ISR) than replicas."
+    }
   }
 }

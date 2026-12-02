@@ -1058,6 +1058,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetK8sDeploymentLogs": Operation("GET", "/api/v1/clusters/{name}/deployments/{app}/logs", False, False),
     "handleGetK8sDeploymentStatus": Operation("GET", "/api/v1/clusters/{name}/deployments/{app}", False, False),
     "handleGetK8sRolloutHistory": Operation("GET", "/api/v1/clusters/{name}/deployments/{app}/rollout/history", False, False),
+    "handleGetKafkaView": Operation("GET", "/api/v1/apps/{name}/kafka", False, False),
     "handleGetLoadBalancer": Operation("GET", "/api/v1/apps/{name}/loadbalancer", False, False),
     "handleGetLocalMode": Operation("GET", "/api/v1/local-mode", False, False),
     "handleGetLogBudget": Operation("GET", "/api/v1/apps/{name}/log-budget", False, False),
