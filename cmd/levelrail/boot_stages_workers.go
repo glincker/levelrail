@@ -219,6 +219,7 @@ func (s *bootState) startAlerting() {
 	})
 	alertingEngine.SetRegistryRefresh(registryRefreshSource{db: db})
 	alertingEngine.SetDNSCredentials(apiRouter)
+	alertingEngine.SetSecretRefs(apiRouter)
 	alertingEngine.SetNodeCertThresholds(nodeCertThresholds())
 	alertingEngine.SetTrafficSources(db, alerting.NewSuppressedACMESource(ingressdriver.DefaultACMEFailures(), tlsSuppress))
 	alertingEngine.SetRegistrationExpiry(dnszones.NewRDAP(netguard.NewClient(), dnszones.RDAPOptionsFromEnv()))

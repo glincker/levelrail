@@ -65,6 +65,9 @@ const (
 	// KindAuditChainBroken is platform-wide: it fires while the newest scheduled audit chain verification found a break.
 	KindAuditChainBroken Kind = "audit_chain_broken"
 
+	// KindSecretRefFailing is platform-wide: it fires while an app env reference to an external secret store does not resolve.
+	KindSecretRefFailing Kind = "secret_ref_failing" //nolint:gosec // a rule kind name, not a credential
+
 	// KindVersionSkew is platform-wide: it fires while the running build
 	// is behind the configured update channel's latest release
 	// (update_settings.channel, migrations/0258_update_settings.sql).

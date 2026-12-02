@@ -95,6 +95,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		kind      Kind
 		severity  string
 	}{
+		{"secret-ref-failing", "A secret reference does not resolve", KindSecretRefFailing, SeverityWarning},
 		{"audit-chain-broken", "Audit log chain is broken", KindAuditChainBroken, SeverityCritical},
 		{"reconciler-lagging", "A reconciler is lagging", KindReconcilerLagging, SeverityWarning},
 		{"restore-drill-failed", "Restore drill failed", KindRestoreDrillFailed, SeverityCritical},

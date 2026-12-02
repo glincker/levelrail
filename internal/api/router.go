@@ -1036,6 +1036,8 @@ type Router struct {
 
 	// dnsCredCache holds the last scheduled DNS credential access check.
 	dnsCredCache dnsCredentialCache
+	// secretRefCache holds the last scheduled secret reference check.
+	secretRefCache secretRefHealthCache
 }
 
 // NewRouter builds a Router. logger defaults to slog.Default() if nil.
