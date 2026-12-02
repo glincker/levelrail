@@ -78,6 +78,20 @@ A minimal document:
 
 Widget ids are lowercase letters, digits and dashes and must be unique inside a dashboard. A dashboard holds at most 40 widgets. Documents with an unknown widget type, size or field are rejected.
 
+## Fleet findings, certificates and backup runs
+
+Three more fleet types take no target and need the read ability. They only show what the caller may read.
+
+| Widget | Endpoint | Shows |
+| --- | --- | --- |
+| `security_findings` | `GET /api/v1/security/findings` | Vulnerabilities by severity, open secret scan findings and the five worst apps |
+| `certs_expiring` | `GET /api/v1/security/certificates/expiring` | App certificates expiring inside the window, soonest first |
+| `backup_runs` | `GET /api/v1/backups/fleet?limit=` | The newest backup runs (1 to 50) and a restore test rollup |
+
+## Pack requirements
+
+A pack or document can list integrations it needs. `requires` lists integrations that must all be connected. `requires_any` lists integrations of which at least one must be connected. A pack that names neither is always offered. The security and backups packs name neither.
+
 ## API
 
 | Route | Purpose |

@@ -10,6 +10,9 @@ widgets:
   - id: summary
     type: backups_summary
     size: M
+  - id: runs
+    type: backup_runs
+    size: M
   - id: alerts
     type: attention
     size: M

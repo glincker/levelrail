@@ -10,6 +10,12 @@ widgets:
   - id: posture
     type: security_summary
     size: M
+  - id: findings
+    type: security_findings
+    size: M
+  - id: certs
+    type: certs_expiring
+    size: M
   - id: alerts
     type: attention
     size: M
