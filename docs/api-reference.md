@@ -2746,6 +2746,7 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/me/preferences/ui-mode | Public | handlePutMeUIMode |
 | DELETE | /api/v1/me/preferences/ui-mode | Public | handleDeleteMeUIMode |
 | GET | /api/v1/cloud/resources | AbilityRead | handleCloudResources |
+| POST | /api/v1/dashboards/import-url | AbilityWrite | handleImportDashboardURL |
 | POST | /mcp | Public |  |
 
 ## See also

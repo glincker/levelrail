@@ -1231,6 +1231,7 @@ var Operations = map[string]Operation{
 	"handleImportCustomTemplate":               {Method: "POST", Path: "/api/v1/templates/custom", HasBody: true, Stream: false},
 	"handleImportDNSZoneRecords":               {Method: "POST", Path: "/api/v1/dns/zones/{zone}/records/import", HasBody: true, Stream: false},
 	"handleImportDashboard":                    {Method: "POST", Path: "/api/v1/dashboards/import", HasBody: true, Stream: false},
+	"handleImportDashboardURL":                 {Method: "POST", Path: "/api/v1/dashboards/import-url", HasBody: true, Stream: false},
 	"handleImportK8s":                          {Method: "POST", Path: "/api/v1/import/k8s", HasBody: true, Stream: false},
 	"handleImportLoadBalancer":                 {Method: "POST", Path: "/api/v1/apps/{name}/loadbalancer/import", HasBody: true, Stream: false},
 	"handleImportMyAvatar":                     {Method: "POST", Path: "/api/v1/account/avatar/import", HasBody: true, Stream: false},

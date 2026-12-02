@@ -1023,6 +1023,7 @@ export const operations = {
   handleListDashboards: ["GET","/api/v1/dashboards",0,0],
   handleCreateDashboard: ["POST","/api/v1/dashboards",1,0],
   handleImportDashboard: ["POST","/api/v1/dashboards/import",1,0],
+  handleImportDashboardURL: ["POST","/api/v1/dashboards/import-url",1,0],
   handleDashboardTemplates: ["GET","/api/v1/dashboards/templates",0,0],
   handleGetDashboard: ["GET","/api/v1/dashboards/{id}",0,0],
   handleUpdateDashboard: ["PUT","/api/v1/dashboards/{id}",1,0],
