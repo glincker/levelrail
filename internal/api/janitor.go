@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/janitor"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -213,6 +214,45 @@ func (rt *Router) handleListJanitorRuns(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	writeJSON(w, http.StatusOK, runs)
+}
+
+// ReclaimOnLowDisk is the disk guard's low-space hook. It removes only unused
+// images and idle build cache, and stands down while a build runs or another
+// pass holds the janitor.
+func (rt *Router) ReclaimOnLowDisk(ctx context.Context) {
+	rs := rt.RuntimeSettings()
+	if rt.janitor == nil || rt.janitorStore == nil || rs == nil || !rs.Bool(ctx, runtimesettings.KeyDiskAutoReclaim) {
+		return
+	}
+	policy, err := janitor.LoadPolicy(ctx, rt.janitorStore)
+	if err != nil || !policy.Enabled {
+		return
+	}
+	if len(rt.activeBuilds()) > 0 {
+		rt.logger.Info("auto reclaim skipped, a build is running")
+		return
+	}
+	rep, err := rt.janitor.Run(ctx, janitor.Options{
+		Trigger: janitor.TriggerAutoReclaim, DryRun: policy.DryRun, Force: true,
+		Stages: []janitor.Stage{janitor.StageImages, janitor.StageBuildCache},
+	})
+	switch {
+	case errors.Is(err, janitor.ErrBusy):
+		rt.logger.Info("auto reclaim skipped, a cleanup pass is running")
+	case err != nil:
+		rt.logger.Warn("auto reclaim failed", slog.String("error", err.Error()))
+	default:
+		rt.logger.Info("auto reclaim done", slog.Int64("reclaimed_bytes", rep.ReclaimedBytes), slog.Bool("dry_run", rep.DryRun))
+	}
+}
+
+// ReclaimCooldown reads the minimum gap between automatic reclaims.
+func (rt *Router) ReclaimCooldown() time.Duration {
+	minutes := 60
+	if rs := rt.RuntimeSettings(); rs != nil {
+		minutes = rs.Int(context.Background(), runtimesettings.KeyDiskAutoReclaimCooldown)
+	}
+	return time.Duration(minutes) * time.Minute
 }
 
 // janitorDiskFix runs a forced, real pass for the disk Fix button and returns the bytes freed.

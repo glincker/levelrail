@@ -397,6 +397,8 @@ deploys.registry_push_debounce
 deploys.registry_push_max_body_bytes
 deploys.registry_push_timeout
 desktop.session_ttl
+disk.auto_reclaim
+disk.auto_reclaim_cooldown_minutes
 disk.critical_free_mb
 disk.forecast_min_days
 disk.forecast_window_days

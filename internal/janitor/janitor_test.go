@@ -2,6 +2,7 @@ package janitor
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -337,5 +338,87 @@ func TestBuildahBytesStayOutOfTheBuildKitBudget(t *testing.T) {
 	}
 	if got := stage(t, rep, StageBuildCache).Items; len(got) != 0 {
 		t.Fatalf("buildah bytes must not push BuildKit over budget, got %+v", got)
+	}
+}
+
+type keepDocker struct {
+	*fakeDocker
+	recs    []docker.ImageRecord
+	removed []string
+}
+
+func (d *keepDocker) ListAllImages(context.Context) ([]docker.ImageRecord, error) { return d.recs, nil }
+
+func (d *keepDocker) RemoveImage(_ context.Context, id string) error {
+	d.removed = append(d.removed, id)
+	return nil
+}
+
+func TestKeepImagesSurvivePressurePass(t *testing.T) {
+	fs := &fakeStore{quarantine: map[string]store.JanitorQuarantine{}}
+	pol := DefaultPolicy()
+	pol.KeepImages = []string{"registry.example/keep@*", "sha256:cccc*"}
+	if err := SavePolicy(context.Background(), fs, pol, "t", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	kd := &keepDocker{fakeDocker: &fakeDocker{}, recs: []docker.ImageRecord{
+		{ID: "sha256:aaaaaaaaaaaaaaaa", SizeBytes: 10, RepoDigests: []string{"registry.example/keep@sha256:1"}},
+		{ID: "sha256:cccccccccccccccc", SizeBytes: 20},
+		{ID: "sha256:dddddddddddddddd", SizeBytes: 30},
+		{ID: "sha256:eeeeeeeeeeeeeeee", SizeBytes: 40, Containers: 1},
+		{ID: "sha256:ffffffffffffffff", SizeBytes: 50, Tags: []string{"web:1"}},
+	}}
+	now := time.Now()
+	var removed []string
+	e := newEngine(fs, kd.fakeDocker, 5, nil, &now, &removed)
+	e.Docker = kd
+	rep, err := e.Run(context.Background(), Options{Trigger: TriggerManual, Stages: []Stage{StageImages}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(kd.removed) != 1 || kd.removed[0] != "sha256:dddddddddddddddd" {
+		t.Fatalf("removed = %v, want only the unused unmatched image", kd.removed)
+	}
+	if kd.imagesPruned != 0 {
+		t.Error("blanket dangling prune must not run when a keep list exists")
+	}
+	if got := stage(t, rep, StageImages).ReclaimedBytes; got != 30 {
+		t.Errorf("reclaimed = %d, want 30", got)
+	}
+}
+
+func TestKeepImagesValidate(t *testing.T) {
+	p := DefaultPolicy()
+	p.KeepImages = []string{"[bad"}
+	if p.Validate() == nil {
+		t.Error("malformed glob must be rejected")
+	}
+	p.KeepImages = []string{""}
+	if p.Validate() == nil {
+		t.Error("empty pattern must be rejected")
+	}
+}
+
+func TestAutoReclaimStagesNeverTouchVolumesAndStandDownWhenBusy(t *testing.T) {
+	fs := &fakeStore{quarantine: map[string]store.JanitorQuarantine{}}
+	d := &fakeDocker{}
+	now := time.Now()
+	var removed []string
+	vols := []docker.NamedVolume{{Name: "orphan"}}
+	e := newEngine(fs, d, 5, vols, &now, &removed)
+	if _, err := e.Run(context.Background(), Options{Trigger: TriggerAutoReclaim, Force: true, Stages: []Stage{StageImages, StageBuildCache}}); err != nil {
+		t.Fatal(err)
+	}
+	if len(removed) != 0 || d.containersPruned != 0 {
+		t.Fatalf("volumes removed=%v containers pruned=%d, want none", removed, d.containersPruned)
+	}
+	if d.imagesPruned != 1 || d.cachePruned != 1 {
+		t.Fatalf("images=%d cache=%d, want 1 each", d.imagesPruned, d.cachePruned)
+	}
+	e.mu.Lock()
+	_, err := e.Run(context.Background(), Options{Trigger: TriggerAutoReclaim, Force: true})
+	e.mu.Unlock()
+	if !errors.Is(err, ErrBusy) {
+		t.Fatalf("err = %v, want ErrBusy while another pass holds the engine", err)
 	}
 }
