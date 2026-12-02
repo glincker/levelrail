@@ -342,6 +342,7 @@ var Operations = map[string]Operation{
 	"handleCloudInstanceResize":                {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/instances/{iid}/resize", HasBody: true, Stream: false},
 	"handleCloudInstanceTags":                  {Method: "PUT", Path: "/api/v1/cloud-accounts/{id}/instances/{iid}/tags", HasBody: true, Stream: false},
 	"handleCloudInstanceTerminate":             {Method: "DELETE", Path: "/api/v1/cloud-accounts/{id}/instances/{iid}", HasBody: false, Stream: false},
+	"handleCloudResources":                     {Method: "GET", Path: "/api/v1/cloud/resources", HasBody: false, Stream: false},
 	"handleCloudSpendEstimate":                 {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/spend/estimate", HasBody: false, Stream: false},
 	"handleCloudSummary":                       {Method: "GET", Path: "/api/v1/cloud/summary", HasBody: false, Stream: false},
 	"handleCloudWatchLogEvents":                {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/cloudwatch/log-events", HasBody: false, Stream: false},

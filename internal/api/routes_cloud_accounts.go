@@ -7,6 +7,7 @@ import "net/http"
 func (rt *Router) registerCloudAccountRoutes(mux *http.ServeMux) {
 	db := cloudAuthzRef{rt: rt}
 	mux.HandleFunc("GET /api/v1/cloud-accounts", rt.requireAbility(AbilityRead, rt.handleListCloudAccounts))
+	mux.HandleFunc("GET /api/v1/cloud/resources", rt.requireAbility(AbilityRead, rt.handleCloudResources))
 	mux.HandleFunc("POST /api/v1/cloud-accounts", rt.requireAbility(AbilityRoot, rt.handleCreateCloudAccount))
 	mux.HandleFunc("GET /api/v1/cloud-accounts/aws/control-identity", rt.requireAbility(AbilityRoot, rt.handleAWSControlIdentity))
 	mux.HandleFunc("GET /api/v1/cloud-accounts/doctor/preflight", rt.requireAbility(AbilityRoot, rt.handleCloudDoctorPreflight))

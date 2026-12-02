@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2514 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2515 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1428,6 +1428,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/cloud-accounts/{id}/spend/estimate", Ability: "Public", Group: "Other", Handler: "handleCloudSpendEstimate", Description: ""},
 	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/spend/refresh", Ability: "Public", Group: "Other", Handler: "handleRefreshCloudSpend", Description: ""},
 	{Method: "POST", Path: "/api/v1/cloud-accounts/{id}/verify", Ability: "AbilityRoot", Group: "Other", Handler: "handleVerifyCloudAccount", Description: ""},
+	{Method: "GET", Path: "/api/v1/cloud/resources", Ability: "AbilityRead", Group: "Other", Handler: "handleCloudResources", Description: ""},
 	{Method: "GET", Path: "/api/v1/cloud/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleCloudSummary", Description: ""},
 	{Method: "GET", Path: "/api/v1/clusters", Ability: "AbilityRoot", Group: "Other", Handler: "handleListK8sClusters", Description: ""},
 	{Method: "POST", Path: "/api/v1/clusters", Ability: "AbilityRoot", Group: "Other", Handler: "handleConnectK8sCluster", Description: ""},

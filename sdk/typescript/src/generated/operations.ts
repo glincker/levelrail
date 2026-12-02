@@ -972,6 +972,7 @@ export const operations = {
   handleCloudSpendEstimate: ["GET","/api/v1/cloud-accounts/{id}/spend/estimate",0,0],
   handleRefreshCloudSpend: ["POST","/api/v1/cloud-accounts/{id}/spend/refresh",1,0],
   handleVerifyCloudAccount: ["POST","/api/v1/cloud-accounts/{id}/verify",1,0],
+  handleCloudResources: ["GET","/api/v1/cloud/resources",0,0],
   handleCloudSummary: ["GET","/api/v1/cloud/summary",0,0],
   handleListK8sClusters: ["GET","/api/v1/clusters",0,0],
   handleConnectK8sCluster: ["POST","/api/v1/clusters",1,0],

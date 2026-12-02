@@ -350,6 +350,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleCloudInstanceResize": Operation("POST", "/api/v1/cloud-accounts/{id}/instances/{iid}/resize", True, False),
     "handleCloudInstanceTags": Operation("PUT", "/api/v1/cloud-accounts/{id}/instances/{iid}/tags", True, False),
     "handleCloudInstanceTerminate": Operation("DELETE", "/api/v1/cloud-accounts/{id}/instances/{iid}", False, False),
+    "handleCloudResources": Operation("GET", "/api/v1/cloud/resources", False, False),
     "handleCloudSpendEstimate": Operation("GET", "/api/v1/cloud-accounts/{id}/spend/estimate", False, False),
     "handleCloudSummary": Operation("GET", "/api/v1/cloud/summary", False, False),
     "handleCloudWatchLogEvents": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/cloudwatch/log-events", False, False),
