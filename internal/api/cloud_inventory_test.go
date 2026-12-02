@@ -103,3 +103,17 @@ func TestCloudInventoryErrorsAreFixedPhrases(t *testing.T) {
 		t.Fatalf("denied got %d %s", code, body)
 	}
 }
+
+func TestCloudResourcesFeedAzureGCPFailureIsFixedPhrase(t *testing.T) {
+	rt, root := inventoryRouter(t)
+	swapListers(t, errors.New("raw provider text super-secret-value tenant 42"))
+	code, body := teamDo(t, rt, http.MethodGet, "/api/v1/cloud/resources", "", withCookie(root))
+	if code != http.StatusOK || !strings.Contains(body, cloudResourcesUnreachable) || strings.Contains(body, "super-secret") || strings.Contains(body, "tenant") {
+		t.Fatalf("got %d %s", code, body)
+	}
+	swapListers(t, nil)
+	_, body = teamDo(t, rt, http.MethodGet, "/api/v1/cloud/resources", "", withCookie(root))
+	if !strings.Contains(body, `"machines":1`) || !strings.Contains(body, `"resource_groups":1`) {
+		t.Fatalf("counts missing: %s", body)
+	}
+}

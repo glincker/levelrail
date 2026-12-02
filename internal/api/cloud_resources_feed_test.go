@@ -64,8 +64,8 @@ func TestCloudResourcesFeed_ScopedPartialAndNoSecrets(t *testing.T) {
 	if bad := got["aws-broken"]; bad.Error == "" {
 		t.Fatalf("failing account must carry an error, got %+v", bad)
 	}
-	if az := got["azure-one"]; az.Supported || az.Resources != nil {
-		t.Fatalf("azure must be unsupported with null resources, got %+v", az)
+	if az := got["azure-one"]; !az.Supported || az.Error != cloudResourcesUnreachable {
+		t.Fatalf("azure without a stored credential must be supported but unreadable, got %+v", az)
 	}
 	for _, leak := range []string{"AKIA", "secret_access_key", "missing-ref"} {
 		if strings.Contains(body, leak) {

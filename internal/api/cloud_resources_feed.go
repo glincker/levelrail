@@ -28,6 +28,11 @@ type cloudResourceCounts struct {
 	RDSClusters        *int `json:"rds_clusters"`
 	ElastiCacheCluster *int `json:"elasticache_clusters"`
 	Idle               *int `json:"idle"`
+	// Azure and Google Cloud counts; Machines and Disks and Databases apply to both.
+	ResourceGroups *int `json:"resource_groups"`
+	Machines       *int `json:"machines"`
+	Disks          *int `json:"disks"`
+	Databases      *int `json:"databases"`
 }
 
 type cloudResourcesAccount struct {
@@ -89,7 +94,7 @@ func (rt *Router) handleCloudResources(w http.ResponseWriter, r *http.Request) {
 	sem := make(chan struct{}, conc)
 	var wg sync.WaitGroup
 	for i, a := range accts {
-		rows[i] = cloudResourcesAccount{ID: a.ID, Provider: a.Provider, Name: a.DisplayName, Supported: a.Provider == "aws"}
+		rows[i] = cloudResourcesAccount{ID: a.ID, Provider: a.Provider, Name: a.DisplayName, Supported: a.Provider == "aws" || a.Provider == "azure" || a.Provider == "gcp"}
 		if !rows[i].Supported {
 			continue
 		}
@@ -98,7 +103,11 @@ func (rt *Router) handleCloudResources(w http.ResponseWriter, r *http.Request) {
 		go func() {
 			defer wg.Done()
 			defer func() { <-sem }()
-			rt.fillAWSCounts(ctx, a, &rows[i], resourceRegions(a, policy, maxRegions), timeout)
+			if a.Provider == "aws" {
+				rt.fillAWSCounts(ctx, a, &rows[i], resourceRegions(a, policy, maxRegions), timeout)
+				return
+			}
+			rt.fillInventoryCounts(ctx, a, &rows[i], timeout)
 		}()
 	}
 	wg.Wait()
@@ -163,6 +172,10 @@ func (c *cloudResourceCounts) add(o *cloudResourceCounts) {
 	addCount(&c.RDSClusters, o.RDSClusters)
 	addCount(&c.ElastiCacheCluster, o.ElastiCacheCluster)
 	addCount(&c.Idle, o.Idle)
+	addCount(&c.ResourceGroups, o.ResourceGroups)
+	addCount(&c.Machines, o.Machines)
+	addCount(&c.Disks, o.Disks)
+	addCount(&c.Databases, o.Databases)
 }
 
 // awsRegionCounts reads one region; want "" means the account default region.

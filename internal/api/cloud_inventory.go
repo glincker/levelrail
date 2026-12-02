@@ -136,3 +136,46 @@ func (rt *Router) registerCloudInventoryRoutes(mux *http.ServeMux) {
 	mux.HandleFunc(base+"gcp/disks", rt.requireCloudAccess(db, "view", acct, rt.gcpInventoryHandler(gcpLister.Disks)))
 	mux.HandleFunc(base+"gcp/sql-instances", rt.requireCloudAccess(db, "view", acct, rt.gcpInventoryHandler(gcpLister.SQLInstances)))
 }
+
+// fillInventoryCounts counts one Azure or Google Cloud account; a failed type stays null and the
+// row carries a fixed error only when every type failed, so no provider text reaches the feed.
+func (rt *Router) fillInventoryCounts(ctx context.Context, a store.CloudAccount, row *cloudResourcesAccount, timeout time.Duration) {
+	counts := &cloudResourceCounts{}
+	row.Resources = counts
+	cred, err := rt.accountCredential(ctx, a)
+	if err != nil || cred == "" || a.Status == store.CloudAccountStatusDisabled {
+		row.Error = cloudResourcesUnreachable
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	lim := rt.inventoryLimits(ctx)
+	ok := false
+	count := func(l provision.InventoryList, err error) *int {
+		if err != nil {
+			return nil
+		}
+		ok = true
+		return countPtr(len(l.Items))
+	}
+	switch a.Provider {
+	case "azure":
+		l, lerr := newAzureLister(cred, lim)
+		if lerr == nil {
+			counts.ResourceGroups = count(l.ResourceGroups(ctx))
+			counts.Machines = count(l.VirtualMachines(ctx))
+			counts.Disks = count(l.Disks(ctx))
+			counts.Databases = count(l.Databases(ctx))
+		}
+	case "gcp":
+		l, lerr := newGCPLister(cred, lim)
+		if lerr == nil {
+			counts.Machines = count(l.Instances(ctx))
+			counts.Disks = count(l.Disks(ctx))
+			counts.Databases = count(l.SQLInstances(ctx))
+		}
+	}
+	if !ok {
+		row.Error = cloudResourcesUnreachable
+	}
+}
