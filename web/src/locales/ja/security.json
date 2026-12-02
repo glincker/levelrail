@@ -32,7 +32,7 @@
   },
   "status": {
     "pass": "合格",
-    "fail": "要対応",
+    "fail": "要修正",
     "recommended": "推奨",
     "unknown": "不明"
   },

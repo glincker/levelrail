@@ -19,7 +19,7 @@
       "healthy": "健康",
       "warning": "需要关注",
       "failing": "失败中",
-      "unverified": "未验证",
+      "unverified": "已备份,尚未测试恢复",
       "unprotected": "无备份"
     },
     "never": "从未验证",

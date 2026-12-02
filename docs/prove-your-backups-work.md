@@ -61,7 +61,7 @@ The **Backups** page groups every backed up database and app volume by app:
 
 | Column | Meaning |
 | --- | --- |
-| State | Healthy, Needs attention, Failing, Not verified, or No backup. The reason is printed under the badge. |
+| State | Healthy, Needs attention, Failing, Backed up (restore not tested), or No backup. The reason is printed under the badge. |
 | Last backup | When the newest succeeded backup started. |
 | Last verified restore | When a drill last passed. "Never verified" means you only know a file exists. |
 | Size | Total stored size of the resource's succeeded backups. |

@@ -19,7 +19,7 @@
       "healthy": "Fehlerfrei",
       "warning": "Erfordert Aufmerksamkeit",
       "failing": "Fehlerhaft",
-      "unverified": "Nicht verifiziert",
+      "unverified": "Gesichert, Wiederherstellung nicht getestet",
       "unprotected": "Kein Backup"
     },
     "never": "Nie verifiziert",

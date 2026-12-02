@@ -19,7 +19,7 @@
       "healthy": "Healthy",
       "warning": "Needs attention",
       "failing": "Failing",
-      "unverified": "Not verified",
+      "unverified": "Backed up, restore not tested",
       "unprotected": "No backup"
     },
     "never": "Never verified",
@@ -651,7 +651,10 @@
     "nodeOffline": "{{name}} (offline)",
     "review": "These items will be restored onto {{node}}.",
     "reviewEmpty": "There is nothing to restore for this app.",
-    "kind": { "volume": "Volume", "database": "Database" },
+    "kind": {
+      "volume": "Volume",
+      "database": "Database"
+    },
     "status": {
       "planned": "Ready",
       "started": "Restoring",
