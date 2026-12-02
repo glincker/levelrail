@@ -221,7 +221,7 @@ func (rt *Router) fetchUpload(app, repoURL string) (dir, commit string, cleanup 
 		return "", "", nil, errors.New("source upload is not configured")
 	}
 	hash := strings.TrimPrefix(repoURL, uploadURLPrefix)
-	tmp, err := os.MkdirTemp("", "upload-src-*")
+	tmp, err := os.MkdirTemp("", "upload-src-d711722ef8c5-*")
 	if err != nil {
 		return "", "", nil, fmt.Errorf("create build directory: %w", err)
 	}

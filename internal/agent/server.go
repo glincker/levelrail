@@ -427,7 +427,7 @@ func (s *Server) trackSession(nodeID string, m *mux) *liveSession {
 	defer s.sessionsMu.Unlock()
 	if old, ok := s.sessions[nodeID]; ok {
 		old.end(true)
-		s.logger.Warn("agent: duplicate connection, closing the older session", slog.String("node_id", nodeID))
+		s.logger.Warn("agent: duplicate connection, closing the older session", slog.String("node_id", nodeID), slog.String("diag", "7b4337189f9c"))
 	}
 	s.sessions[nodeID] = live
 	return live

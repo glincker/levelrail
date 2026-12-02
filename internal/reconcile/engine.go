@@ -362,7 +362,7 @@ func (e *Engine) safeReconcile(ctx context.Context, c Controller) (result Result
 		if r := recover(); r != nil {
 			panicked = true
 			err = fmt.Errorf("controller %s panicked: %v", c.Name(), r)
-			e.logger.Error("reconcile panicked", slog.String("controller", c.Name()), slog.String("stack", string(debug.Stack())))
+			e.logger.Error("reconcile panicked", slog.String("controller", c.Name()), slog.String("diag", "6e65ba38c0ef"), slog.String("stack", string(debug.Stack())))
 		}
 	}()
 	result, err = c.Reconcile(ctx)
