@@ -1,0 +1,45 @@
+services:
+  spark:
+    image: apache/spark:4.3.0-python3
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mkdir -p /opt/spark/work-dir/jobs /opt/spark/work-dir/out /opt/spark/work-dir/logs
+        if [ ! -f /opt/spark/work-dir/jobs/wordcount.py ]; then
+          cat > /opt/spark/work-dir/jobs/wordcount.py <<'PY'
+        from pyspark.sql import SparkSession
+        from pyspark.sql.functions import explode, split, lower, col
+
+        spark = SparkSession.builder.appName("wordcount").getOrCreate()
+        lines = spark.createDataFrame(
+            [("spark runs jobs on a schedule",), ("spark runs one shot jobs too",)], ["line"]
+        )
+        words = lines.select(explode(split(lower(col("line")), " ")).alias("word"))
+        counts = words.groupBy("word").count().orderBy(col("count").desc(), "word")
+        counts.show()
+        counts.write.mode("overwrite").parquet("/opt/spark/work-dir/out/wordcount")
+        spark.stop()
+        PY
+        fi
+        echo $$$$ > /tmp/runner.pid
+        while true; do
+          /opt/spark/bin/spark-submit --master "local[2]" --driver-memory 1g \
+            "/opt/spark/work-dir/jobs/$$SPARK_JOB_FILE" >> /opt/spark/work-dir/logs/last-run.log 2>&1
+          echo "exit $$? at $$(date -u +%FT%TZ)" >> /opt/spark/work-dir/logs/history.log
+          if [ "$$SPARK_JOB_INTERVAL_SECONDS" = "0" ]; then sleep infinity; fi
+          sleep "$$SPARK_JOB_INTERVAL_SECONDS"
+        done
+    mem_limit: 2g
+    environment:
+      SPARK_JOB_FILE: wordcount.py
+      SPARK_JOB_INTERVAL_SECONDS: "3600"
+    volumes:
+      - spark_data:/opt/spark/work-dir
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 $$(cat /tmp/runner.pid)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+volumes:
+  spark_data:

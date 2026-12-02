@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-448 listed, 15 amd64 only, 180 unknown, of 643 templates.
+450 listed, 15 amd64 only, 180 unknown, of 645 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -555,6 +555,8 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `sonarqube` | listed | pass |
 | `sonarr` | listed | not tested |
 | `sonic` | unknown | not tested |
+| `spark-local` | listed | not tested |
+| `spark-notebook` | listed | not tested |
 | `sparkyfitness` | listed | not tested |
 | `speaches` | listed | not tested |
 | `speedtest-tracker` | listed | not tested |

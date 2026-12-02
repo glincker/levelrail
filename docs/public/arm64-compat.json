@@ -2,14 +2,14 @@
   "generated_at": "2026-11-20T08:25:50Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 643,
-    "images": 692,
+    "templates": 645,
+    "images": 693,
     "arm64_yes": 395,
     "arm64_no": 15,
-    "arm64_unknown": 233,
+    "arm64_unknown": 235,
     "image_arm64_yes": 436,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 241
+    "image_arm64_unknown": 242
   },
   "templates": [
     {
@@ -11919,6 +11919,34 @@
       "images": [
         {
           "ref": "valeriansaliou/sonic:v1.10.2",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "spark-local",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "apache/spark:4.3.0-python3",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "spark-notebook",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "apache/spark:4.3.0-python3",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",

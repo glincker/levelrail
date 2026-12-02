@@ -880,6 +880,7 @@
           {
             "group": "Developer Tools",
             "pages": [
+              "self-host/spark-local",
               "self-host/tika",
               "self-host/appsmith",
               "self-host/appwrite",
@@ -950,6 +951,7 @@
               "self-host/soketi",
               "self-host/sonarqube",
               "self-host/nexus",
+              "self-host/spark-notebook",
               "self-host/sshwifty",
               "self-host/strapi",
               "self-host/svix",
