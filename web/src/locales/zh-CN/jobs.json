@@ -285,6 +285,8 @@
     "noTopics": "还没有主题。主题不会自动创建。",
     "noGroups": "还没有消费者组。",
     "groupsUnavailable": "暂时无法读取消费者组。",
+    "topicsUnavailable": "暂时无法读取主题。下方的消费者组可能仍会显示。",
+    "loading": "正在读取集群。在小型主机上最多可能需要半分钟。",
     "unavailable": "无法读取集群。请检查 broker 是否在运行且状态正常。",
     "truncated": "输出在大小上限处被截断,可能缺少部分行。",
     "term": {

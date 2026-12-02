@@ -289,6 +289,8 @@
     "noTopics": "Ainda não há tópicos. Os tópicos não são criados automaticamente.",
     "noGroups": "Ainda não há grupos de consumidores.",
     "groupsUnavailable": "Não foi possível ler os grupos de consumidores agora.",
+    "topicsUnavailable": "Não foi possível ler os tópicos agora. Os grupos de consumidores ainda podem ser exibidos.",
+    "loading": "Lendo o cluster. Em um host pequeno isso pode levar até meio minuto.",
     "unavailable": "Não foi possível ler o cluster. Verifique se os brokers estão rodando e saudáveis.",
     "truncated": "A saída foi cortada no limite de tamanho, algumas linhas podem faltar.",
     "term": {

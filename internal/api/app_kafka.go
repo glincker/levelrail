@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -23,9 +24,21 @@ const (
 	kafkaClientConfig          = "/tmp/client.properties"
 	envKafkaViewTimeout        = "APP_KAFKA_VIEW_TIMEOUT"
 	envKafkaViewMaxOutputBytes = "APP_KAFKA_VIEW_MAX_OUTPUT_BYTES"
-	defaultKafkaViewTimeout    = 20 * time.Second
+	envKafkaViewCacheSeconds   = "APP_KAFKA_VIEW_CACHE_SECONDS"
+	defaultKafkaViewTimeout    = 30 * time.Second
 	defaultKafkaViewMaxOutput  = 1 << 20
+	defaultKafkaViewCacheSecs  = 15
 )
+
+type kafkaCacheEntry struct {
+	resp kafkaViewResponse
+	at   time.Time
+}
+
+// kafkaViewCache holds the last good view per app. The view is app-level data
+// behind the same read ability and per-app check on every call, never shaped by
+// the caller, so one entry can serve any caller that passed those checks.
+var kafkaViewCache sync.Map
 
 // kafkaBrokers are the template's broker service keys, tried in order.
 var kafkaBrokers = []string{"kafka-1", "kafka-2", "kafka-3"}
@@ -34,6 +47,7 @@ type kafkaViewResponse struct {
 	Broker      string            `json:"broker"`
 	Topics      []kafkaview.Topic `json:"topics"`
 	Groups      []kafkaview.Group `json:"groups"`
+	TopicsError string            `json:"topics_error,omitempty"`
 	GroupsError string            `json:"groups_error,omitempty"`
 	Truncated   bool              `json:"truncated,omitempty"`
 }
@@ -71,33 +85,74 @@ func (rt *Router) handleGetKafkaView(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	cacheTTL := rt.kafkaViewCacheTTL(r.Context())
+	if v, ok := kafkaViewCache.Load(svc.AppID); ok && cacheTTL > 0 {
+		if e := v.(kafkaCacheEntry); time.Since(e.at) < cacheTTL {
+			writeJSON(w, http.StatusOK, e.resp)
+			return
+		}
+	}
+
 	timeout := rt.tunableDuration(r.Context(), runtimesettings.KeyKafkaViewTimeout, envKafkaViewTimeout, defaultKafkaViewTimeout)
 	limit := rt.tunableInt(r.Context(), runtimesettings.KeyKafkaViewMaxOutputBytes, envKafkaViewMaxOutputBytes, defaultKafkaViewMaxOutput)
-	ctx, cancel := context.WithTimeout(r.Context(), timeout)
-	defer cancel()
-
 	bootstrap := broker + ":9092"
-	topicsOut, topicsTrunc, err := runKafkaTool(ctx, nodeRuntime, containerID, limit, "kafka-topics.sh", bootstrap, "--describe")
-	if err != nil {
-		rt.logger.Warn("api: kafka view: topics command failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
-		writeError(w, http.StatusBadGateway, "could not read topics from the cluster, check the brokers are healthy")
-		return
+
+	// Each JVM call gets its own timeout and they run side by side, so one slow
+	// section cannot starve the other on a single core host.
+	var topicsOut, groupsOut string
+	var topicsTrunc, groupsTrunc bool
+	var topicsErr, groupsErr error
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		ctx, cancel := context.WithTimeout(r.Context(), timeout)
+		defer cancel()
+		topicsOut, topicsTrunc, topicsErr = runKafkaTool(ctx, nodeRuntime, containerID, limit, "kafka-topics.sh", bootstrap, "--describe")
+	}()
+	go func() {
+		defer wg.Done()
+		ctx, cancel := context.WithTimeout(r.Context(), timeout)
+		defer cancel()
+		groupsOut, groupsTrunc, groupsErr = runKafkaTool(ctx, nodeRuntime, containerID, limit, "kafka-consumer-groups.sh", bootstrap, "--describe", "--all-groups")
+	}()
+	wg.Wait()
+
+	resp := kafkaViewResponse{Broker: broker, Truncated: topicsTrunc || groupsTrunc}
+	if topicsErr != nil {
+		rt.logger.Warn("api: kafka view: topics command failed", slog.String("name", svc.Name), slog.String("error", topicsErr.Error()))
+		resp.TopicsError = "could not read topics"
+	} else {
+		resp.Topics = kafkaview.ParseTopics(topicsOut)
 	}
-	resp := kafkaViewResponse{Broker: broker, Topics: kafkaview.ParseTopics(topicsOut), Truncated: topicsTrunc}
-	groupsOut, groupsTrunc, err := runKafkaTool(ctx, nodeRuntime, containerID, limit, "kafka-consumer-groups.sh", bootstrap, "--describe", "--all-groups")
-	if err != nil {
-		rt.logger.Warn("api: kafka view: groups command failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
+	if groupsErr != nil {
+		rt.logger.Warn("api: kafka view: groups command failed", slog.String("name", svc.Name), slog.String("error", groupsErr.Error()))
 		resp.GroupsError = "could not read consumer groups"
+	} else {
+		resp.Groups = kafkaview.ParseGroups(groupsOut)
 	}
-	resp.Groups = kafkaview.ParseGroups(groupsOut)
-	resp.Truncated = resp.Truncated || groupsTrunc
 	if resp.Topics == nil {
 		resp.Topics = []kafkaview.Topic{}
 	}
 	if resp.Groups == nil {
 		resp.Groups = []kafkaview.Group{}
 	}
+	if topicsErr != nil && groupsErr != nil {
+		writeError(w, http.StatusBadGateway, "could not read topics from the cluster, check the brokers are healthy")
+		return
+	}
+	if topicsErr == nil && groupsErr == nil && cacheTTL > 0 {
+		kafkaViewCache.Store(svc.AppID, kafkaCacheEntry{resp: resp, at: time.Now()})
+	}
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// kafkaViewCacheTTL reads kafka.view_cache_seconds; 0 turns the cache off.
+func (rt *Router) kafkaViewCacheTTL(ctx context.Context) time.Duration {
+	if rt.runtimeSettings != nil {
+		return time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyKafkaViewCacheSeconds)) * time.Second
+	}
+	return time.Duration(envIntDefault(envKafkaViewCacheSeconds, defaultKafkaViewCacheSecs)) * time.Second
 }
 
 // findKafkaBroker returns the short name and container ID of the first running

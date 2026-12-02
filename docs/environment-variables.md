@@ -801,8 +801,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_INCIDENT_POSTMORTEM_ACTION_ITEMS_MAX` | [`incidents.postmortem_action_items_max`](/runtime-settings#observability) | `50` |
 | `APP_INCIDENT_POSTMORTEM_BODY_MAX` | [`incidents.postmortem_body_max`](/runtime-settings#observability) | `1048576` |
 | `APP_INCIDENT_POSTMORTEM_FIELD_MAX` | [`incidents.postmortem_field_max`](/runtime-settings#observability) | `8000` |
+| `APP_KAFKA_VIEW_CACHE_SECONDS` | [`kafka.view_cache_seconds`](/runtime-settings#observability) | `15` |
 | `APP_KAFKA_VIEW_MAX_OUTPUT_BYTES` | [`kafka.view_max_output_bytes`](/runtime-settings#observability) | `1048576` |
-| `APP_KAFKA_VIEW_TIMEOUT` | [`kafka.view_timeout`](/runtime-settings#observability) | `20s` |
+| `APP_KAFKA_VIEW_TIMEOUT` | [`kafka.view_timeout`](/runtime-settings#observability) | `30s` |
 | `APP_LOG_RULE_EVAL_INTERVAL` | [`log_rules.eval_interval`](/runtime-settings#observability) | `1m` |
 | `APP_LOG_RULE_MAX_ROWS` | [`log_rules.max_rows`](/runtime-settings#observability) | `5000` |
 | `APP_LOG_RULE_MAX_WINDOW` | [`log_rules.max_window`](/runtime-settings#observability) | `1h` |

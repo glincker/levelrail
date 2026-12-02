@@ -287,6 +287,8 @@
     "noTopics": "No topics yet. Topics are not created automatically.",
     "noGroups": "No consumer groups yet.",
     "groupsUnavailable": "Consumer groups could not be read right now.",
+    "topicsUnavailable": "Topics could not be read right now. Consumer groups below may still be shown.",
+    "loading": "Reading the cluster. This can take up to half a minute on a small host.",
     "unavailable": "The cluster could not be read. Check that the brokers are running and healthy.",
     "truncated": "The output was cut at the size limit, so some rows may be missing.",
     "term": {

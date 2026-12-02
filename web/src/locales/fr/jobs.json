@@ -289,6 +289,8 @@
     "noTopics": "Aucun topic pour l'instant. Les topics ne sont pas créés automatiquement.",
     "noGroups": "Aucun groupe de consommateurs pour l'instant.",
     "groupsUnavailable": "Les groupes de consommateurs n'ont pas pu être lus pour le moment.",
+    "topicsUnavailable": "Les topics n'ont pas pu être lus pour le moment. Les groupes de consommateurs peuvent quand même s'afficher.",
+    "loading": "Lecture du cluster en cours. Sur un petit hôte, cela peut prendre jusqu'à une demi-minute.",
     "unavailable": "Le cluster n'a pas pu être lu. Vérifiez que les brokers tournent et sont sains.",
     "truncated": "La sortie a été coupée à la limite de taille, des lignes peuvent manquer.",
     "term": {

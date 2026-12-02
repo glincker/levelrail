@@ -30,6 +30,7 @@ export interface KafkaView {
   broker: string
   topics: KafkaTopic[]
   groups: KafkaGroup[]
+  topics_error?: string
   groups_error?: string
   truncated?: boolean
 }

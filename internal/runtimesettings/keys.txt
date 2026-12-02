@@ -625,6 +625,7 @@ k8s.request_timeout
 k8s.run_as_user
 k8s.status_poll_interval
 k8s.workloads_page_size
+kafka.view_cache_seconds
 kafka.view_max_output_bytes
 kafka.view_timeout
 log_rules.eval_interval

@@ -287,6 +287,8 @@
     "noTopics": "Noch keine Topics. Topics werden nicht automatisch angelegt.",
     "noGroups": "Noch keine Consumer-Gruppen.",
     "groupsUnavailable": "Consumer-Gruppen konnten gerade nicht gelesen werden.",
+    "topicsUnavailable": "Die Topics konnten gerade nicht gelesen werden. Die Consumer-Gruppen werden eventuell trotzdem angezeigt.",
+    "loading": "Der Cluster wird gelesen. Auf einem kleinen Host kann das bis zu eine halbe Minute dauern.",
     "unavailable": "Der Cluster konnte nicht gelesen werden. Prüfe, ob die Broker laufen und gesund sind.",
     "truncated": "Die Ausgabe wurde am Größenlimit abgeschnitten, es können Zeilen fehlen.",
     "term": {

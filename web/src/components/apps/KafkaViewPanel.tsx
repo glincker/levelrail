@@ -124,14 +124,23 @@ export default function KafkaViewPanel({ appName }: { appName: string }) {
       </p>
       <div className="mt-3 space-y-4">
         {isLoading ? (
-          <TableSkeleton columnCount={4} rowCount={2} />
+          <div role="status" aria-live="polite" className="space-y-2">
+            <p className="text-sm text-muted-foreground">
+              {t('kafka.loading')}
+            </p>
+            <TableSkeleton columnCount={4} rowCount={2} />
+          </div>
         ) : error ? (
           <p role="alert" className="text-sm text-muted-foreground">
             {t('kafka.unavailable')}
           </p>
         ) : data ? (
           <>
-            {data.topics.length === 0 ? (
+            {data.topics_error ? (
+              <p role="alert" className="text-sm text-muted-foreground">
+                {t('kafka.topicsUnavailable')}
+              </p>
+            ) : data.topics.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {t('kafka.noTopics')}
               </p>
