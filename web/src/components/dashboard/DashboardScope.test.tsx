@@ -214,7 +214,13 @@ describe('Start widgets follow the scope', () => {
     setProjectScope('p1')
     renderUi(<AppsPanel />)
     await waitFor(() => {
-      expect(urls).toContain('/api/v1/apps?project=p1')
+      expect(
+        urls.some(
+          (u) =>
+            u.startsWith('/api/v1/apps?') &&
+            new URLSearchParams(u.split('?')[1]).get('project') === 'p1',
+        ),
+      ).toBe(true)
     })
   })
 

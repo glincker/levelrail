@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/dashboards"
 )
 
 const dashDoc = `{"name":"Web","widgets":[{"id":"cpu","type":"metric_chart","size":"M","metric":"cpu_percent","target":{"kind":"app","name":"web"}}]}`
@@ -90,5 +92,44 @@ func TestDashboardsImportAndTemplates(t *testing.T) {
 	rec := do(http.MethodGet, "/api/v1/dashboards/templates", "")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "app-health") {
 		t.Fatalf("templates = %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestDashboardsYAMLImportPreviewAndExport(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	do := func(method, path, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, path, body))
+		return rec
+	}
+	const doc = "version: 1\nname: Yaml board\nrequires: [aws]\nwidgets:\n  - id: counts\n    type: resource_counts\n    size: M\n"
+
+	if rec := do(http.MethodPost, "/api/v1/dashboards/import?preview=1", doc); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Yaml board") {
+		t.Fatalf("preview = %d: %s", rec.Code, rec.Body.String())
+	}
+	var list []dashboardResource
+	_ = json.NewDecoder(do(http.MethodGet, "/api/v1/dashboards", "").Body).Decode(&list)
+	if len(list) != 0 {
+		t.Fatalf("preview saved a board: %+v", list)
+	}
+
+	rec := do(http.MethodPost, "/api/v1/dashboards/import", doc)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("import = %d: %s", rec.Code, rec.Body.String())
+	}
+	var created dashboardResource
+	_ = json.NewDecoder(rec.Body).Decode(&created)
+
+	rec = do(http.MethodGet, "/api/v1/dashboards/"+created.ID+"/export?format=yaml", "")
+	if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "application/yaml") ||
+		!strings.HasPrefix(rec.Body.String(), "# Levelrail dashboard, schema version 1\n") {
+		t.Fatalf("yaml export = %d %q: %s", rec.Code, rec.Header().Get("Content-Type"), rec.Body.String())
+	}
+
+	big := doc + "description: " + strings.Repeat("x", dashboards.DefaultImportMaxBytes)
+	if rec := do(http.MethodPost, "/api/v1/dashboards/import", big); rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("oversize = %d", rec.Code)
 	}
 }

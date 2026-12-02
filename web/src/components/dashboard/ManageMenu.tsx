@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ChevronDownGlassIcon,
@@ -26,10 +25,10 @@ export interface ManageMenuProps {
   busy: boolean
   onNew: () => void
   onStarter: () => void
-  onImportFile: (file: File) => void
+  onImport: () => void
   onEdit: () => void
   onRename: () => void
-  onExport: () => void
+  onExport: (format: 'yaml' | 'json') => void
   onDelete: () => void
 }
 
@@ -40,14 +39,13 @@ export function ManageMenu({
   busy,
   onNew,
   onStarter,
-  onImportFile,
+  onImport,
   onEdit,
   onRename,
   onExport,
   onDelete,
 }: ManageMenuProps) {
   const { t } = useTranslation('dashboard')
-  const fileRef = useRef<HTMLInputElement>(null)
   return (
     <>
       <DropdownMenu>
@@ -68,11 +66,7 @@ export function ManageMenu({
             <LayoutGridGlassIcon size="1.4em" aria-hidden="true" />
             {t('manage.starter')}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
-              fileRef.current?.click()
-            }}
-          >
+          <DropdownMenuItem onClick={onImport}>
             <UploadGlassIcon size="1.4em" aria-hidden="true" />
             {t('manage.import')}
           </DropdownMenuItem>
@@ -91,7 +85,19 @@ export function ManageMenu({
                   {t('manage.rename')}
                 </DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem onClick={onExport}>
+              <DropdownMenuItem
+                onClick={() => {
+                  onExport('yaml')
+                }}
+              >
+                <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+                {t('manage.exportYaml')}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  onExport('json')
+                }}
+              >
                 <DownloadGlassIcon size="1.4em" aria-hidden="true" />
                 {t('manage.export')}
               </DropdownMenuItem>
@@ -105,19 +111,6 @@ export function ManageMenu({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
-      <input
-        ref={fileRef}
-        type="file"
-        accept="application/json,.json"
-        className="sr-only"
-        tabIndex={-1}
-        aria-label={t('manage.importFile')}
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) onImportFile(f)
-          e.target.value = ''
-        }}
-      />
     </>
   )
 }

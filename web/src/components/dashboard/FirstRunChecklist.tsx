@@ -11,6 +11,8 @@ import {
   buildFirstRunChecklist,
   type FirstRunChecklist as Model,
 } from '../../lib/firstRunChecklist'
+import { useUiMode } from '../../hooks/useUiMode'
+import { MODE_PRESETS } from '../../lib/uiMode'
 import { useSetGuideHidden, useSetupGuide } from '../../queries/setupGuide'
 
 export function FirstRunChecklistView({
@@ -95,7 +97,11 @@ export function FirstRunChecklistView({
 export function FirstRunChecklist() {
   const { data: guide } = useSetupGuide()
   const hide = useSetGuideHidden()
-  const model = buildFirstRunChecklist(guide)
+  const { mode } = useUiMode()
+  const model = buildFirstRunChecklist(
+    guide,
+    mode ? MODE_PRESETS[mode].checklist : undefined,
+  )
   if (!model) return null
   return (
     <FirstRunChecklistView

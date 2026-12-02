@@ -27,7 +27,20 @@
       "top_apps": "Apps principales",
       "deploy_activity": "Activité de deploy",
       "fleet_capacity": "Capacité de la flotte",
-      "attention": "Nécessite votre attention"
+      "attention": "Nécessite votre attention",
+      "cluster_health": "Cluster health",
+      "cluster_nodes": "Cluster nodes",
+      "cluster_workloads": "Workloads by state",
+      "rollout_activity": "Rollout activity",
+      "apps_on_clusters": "Apps on clusters",
+      "backups_summary": "Backups and restores",
+      "security_summary": "Security posture",
+      "slo_summary": "Uptime and SLO",
+      "cloud_summary": "Cloud accounts",
+      "security_findings": "Constats par gravité",
+      "certs_expiring": "Certificats bientôt expirés",
+      "backup_runs": "Dernières sauvegardes",
+      "cloud_resources": "Ressources cloud"
     },
     "noTraffic": "Aucune requête dans la dernière fenêtre.",
     "p95": "latence p95",
@@ -124,6 +137,42 @@
     "cost": {
       "name": "Coût",
       "description": "Dépenses du mois en cours par tag, à côté de l'utilisation des ressources qui les explique."
+    },
+    "needs": "Connect {{source}} to use this",
+    "suggest": "Add the {{name}} dashboard",
+    "suggestAdd": "Add",
+    "dismiss": "Dismiss",
+    "kubernetes": {
+      "name": "Kubernetes",
+      "description": "Cluster health, nodes, workloads and rollouts for the clusters you connected."
+    },
+    "backups": {
+      "name": "Backups and restores",
+      "description": "Protected resources, last results and the latest restore drill."
+    },
+    "security": {
+      "name": "Security posture",
+      "description": "Posture score, findings by severity, exposure and access policy."
+    },
+    "slo": {
+      "name": "Uptime and SLO",
+      "description": "Burn alerts firing and paging, the worst apps and their reliability."
+    },
+    "cloud": {
+      "name": "Cloud accounts",
+      "description": "Connected cloud accounts per provider with status and last check."
+    },
+    "aws": {
+      "name": "Amazon Web Services",
+      "description": "Vos comptes AWS, leur état et les ressources qu'ils contiennent."
+    },
+    "azure": {
+      "name": "Azure",
+      "description": "Vos comptes Azure, leur état et les ressources qu'ils contiennent."
+    },
+    "gcp": {
+      "name": "Google Cloud",
+      "description": "Vos comptes Google Cloud, leur état et les ressources qu'ils contiennent."
     }
   },
   "empty": {
@@ -135,11 +184,11 @@
     "saveFailed": "Impossible d'enregistrer le tableau de bord",
     "imported": "{{name}} importé",
     "importFailed": "Impossible d'importer le tableau de bord",
-    "notJson": "Ce fichier n'est pas un JSON valide.",
     "deleted": "Tableau de bord supprimé",
     "deleteFailed": "Impossible de supprimer le tableau de bord",
     "created": "{{name}} créé",
-    "createFailed": "Impossible de créer le tableau de bord"
+    "createFailed": "Impossible de créer le tableau de bord",
+    "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
     "loadFailed": "Impossible de charger ces données.",
@@ -149,7 +198,7 @@
       "running": "En marche",
       "failing": "En échec",
       "stopped": "Arrêtées",
-      "nodesOnline": "Nodes en ligne"
+      "nodesOnline": "Serveurs en ligne"
     },
     "traffic": {
       "notConfigured": "La télémétrie n'est pas configurée.",
@@ -188,6 +237,124 @@
       "info": "Avis",
       "viewAll": "Ouvrir le statut",
       "more": "{{count}} de plus dans Statut"
+    }
+  },
+  "k8s": {
+    "off": "Kubernetes clusters are turned off.",
+    "none": "No clusters connected yet.",
+    "checking": "Checking",
+    "unreachable": "Unreachable",
+    "state": {
+      "ok": "Healthy",
+      "warn": "Degraded",
+      "fault": "Unreachable"
+    },
+    "nodesReady": "{{ready}} of {{total}} nodes ready",
+    "nodesReadyLabel": "Nodes ready",
+    "noNodes": "No nodes to show.",
+    "someFailed": "Some clusters did not answer.",
+    "noWorkloads": "No other workloads found.",
+    "healthy": "Healthy",
+    "degraded": "Degraded",
+    "scaledToZero": "Scaled to zero",
+    "firstPage": "Counts cover the first page per cluster.",
+    "appCount": "{{count}} apps",
+    "noRollouts": "No rollouts yet.",
+    "revision": "revision {{n}} on {{cluster}}"
+  },
+  "summary": {
+    "never": "Never",
+    "backups": {
+      "empty": "No backup targets yet.",
+      "barLabel": "{{protected}} protected, {{unprotected}} unprotected",
+      "protected": "Protected",
+      "unprotected": "Unprotected",
+      "failing": "Failing",
+      "lastSuccess": "Last success",
+      "lastFailure": "Last failure",
+      "stalest": "Stalest backup",
+      "days": "{{count}} days old",
+      "lastDrill": "Restore drill",
+      "open": "Open backups",
+      "drill": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "running": "Running",
+        "unknown": "Unknown",
+        "none": "No drill yet"
+      }
+    },
+    "security": {
+      "critical": "{{count}} critical",
+      "high": "{{count}} high",
+      "medium": "{{count}} medium",
+      "low": "{{count}} low",
+      "passing": "{{count}} passing",
+      "exposed": "{{count}} exposed",
+      "dockerApi": "{{count}} Docker API",
+      "approvalOn": "Device approval on",
+      "approvalOff": "Device approval off",
+      "tokenDays": "Tokens up to {{count}} days",
+      "open": "Open security"
+    },
+    "slo": {
+      "empty": "No SLO burn rules yet.",
+      "firing": "Firing",
+      "paging": "Paging",
+      "healthy": "Healthy",
+      "noneBurning": "No app is burning budget.",
+      "burn": "Burn {{burn}}x, objective {{objective}}"
+    },
+    "cloud": {
+      "empty": "No cloud accounts connected.",
+      "verified": "Verified",
+      "neverVerified": "Never verified",
+      "status": {
+        "ok": "Active",
+        "warn": "Not active",
+        "fault": "Error"
+      }
+    },
+    "cloudResources": {
+      "empty": "Aucun compte cloud connecté.",
+      "volumes": "{{count}} volumes",
+      "snapshots": "{{count}} instantanés",
+      "rds": "{{count}} bases de données",
+      "cache": "{{count}} caches",
+      "idle": "{{count}} inactifs",
+      "resourceGroups": "{{count}} groupes de ressources",
+      "machines": "{{count}} machines",
+      "running": "{{count}} en cours",
+      "disks": "{{count}} disques",
+      "databases": "{{count}} serveurs de base de données",
+      "unsupported": "Les totaux de ressources ne sont pas encore disponibles pour ce fournisseur.",
+      "unreachable": "Le compte n'a pas pu être lu.",
+      "truncated": "Seuls les premiers comptes sont listés.",
+      "regions": "{{count}} régions",
+      "regionFailed": "{{region}} n'a pas pu être lue"
+    },
+    "findings": {
+      "empty": "Aucune app avec analyse de release pour l'instant.",
+      "clean": "Aucun constat ouvert.",
+      "secrets": "{{count}} secrets",
+      "row": "{{critical}} critiques, {{high}} élevées, {{secrets}} secrets",
+      "truncated": "Les totaux ne couvrent que les premières apps."
+    },
+    "certs": {
+      "none": "Aucun certificat n'expire dans les {{count}} prochains jours.",
+      "label": "Expirent sous {{count}} jours",
+      "daysLeft": "{{count}} jours restants"
+    },
+    "runs": {
+      "empty": "Aucune sauvegarde pour l'instant.",
+      "succeeded": "{{count}} réussies",
+      "failed": "{{count}} échouées",
+      "restore": "Tests de restauration {{passed}} sur {{total}} réussis",
+      "status": {
+        "ok": "Réussie",
+        "warn": "En cours",
+        "fault": "Échouée"
+      }
     }
   }
 }

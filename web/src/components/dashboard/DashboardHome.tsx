@@ -25,6 +25,7 @@ import { FleetTiles } from './FleetTiles'
 import { OnboardingCard } from '../onboarding/OnboardingCard'
 import { RestoreDueCard } from './RestoreDueCard'
 import { FirstRunChecklist } from './FirstRunChecklist'
+import { ModeCard } from '../mode/ModeCard'
 import { NextSteps } from './NextSteps'
 import { RecentActivity } from './RecentActivity'
 import { AppsPanel } from './AppsPanel'
@@ -274,6 +275,7 @@ export function DashboardHome({
         </div>
         <div className="min-w-0 space-y-4 empty:hidden">
           {hasApps ? null : <RecommendationsLine showSetup={isRoot} />}
+          <ModeCard />
           {isRoot ? <FirstRunChecklist /> : null}
           <OnboardingCard />
         </div>
@@ -293,6 +295,7 @@ export function DashboardHome({
   return (
     <DashboardHero>
       <AutoUpdateNotice />
+      <ModeCard />
       <DashboardViews
         start={<StartView summary={summary} sample={sample} />}
         hasApps

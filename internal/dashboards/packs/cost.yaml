@@ -1,0 +1,22 @@
+version: 1
+name: Cost
+description: Month to date cost by tag next to the resources driving it.
+time_range: 24h
+refresh_seconds: 300
+pack:
+  id: cost
+  version: "1"
+widgets:
+  - id: cost
+    type: cost
+    size: M
+  - id: cpu
+    type: metric_chart
+    size: M
+    metric: cpu_percent
+    target: {kind: app, name: "{app}"}
+  - id: memory
+    type: metric_chart
+    size: M
+    metric: memory_usage_bytes
+    target: {kind: app, name: "{app}"}

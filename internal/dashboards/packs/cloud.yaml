@@ -1,0 +1,16 @@
+version: 1
+name: Cloud accounts
+description: Connected cloud accounts per provider with status and last check.
+time_range: 1h
+refresh_seconds: 30
+requires_any: [aws, oracle, digitalocean]
+pack:
+  id: cloud
+  version: "1"
+widgets:
+  - id: accounts
+    type: cloud_summary
+    size: M
+  - id: resources
+    type: cloud_resources
+    size: M

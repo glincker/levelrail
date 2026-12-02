@@ -1,0 +1,30 @@
+version: 1
+name: Fleet overview
+description: Every resource at a glance, with health, traffic, capacity and what needs attention.
+time_range: 6h
+refresh_seconds: 60
+pack:
+  id: fleet-overview
+  version: "1"
+widgets:
+  - id: health
+    type: fleet_health
+    size: M
+  - id: attention
+    type: attention
+    size: M
+  - id: traffic
+    type: fleet_traffic
+    size: M
+  - id: capacity
+    type: fleet_capacity
+    size: M
+  - id: top-apps
+    type: top_apps
+    size: M
+  - id: activity
+    type: deploy_activity
+    size: M
+  - id: counts
+    type: resource_counts
+    size: M

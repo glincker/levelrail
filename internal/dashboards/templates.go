@@ -1,47 +1,74 @@
 package dashboards
 
-// Template is a one-click starter dashboard; the picker fills the empty target names of NeedsTarget kind.
+import (
+	"embed"
+	"fmt"
+	"sort"
+	"sync"
+)
+
+// PlaceholderName stands in for the app a starter reads from until the picker fills it.
+const PlaceholderName = "{app}"
+
+// Template is a one-click starter dashboard; the picker fills the placeholder target names of NeedsTarget kind.
 type Template struct {
-	Key         string `json:"key"`
-	Doc         Doc    `json:"doc"`
-	NeedsTarget string `json:"needs_target,omitempty"`
+	Key         string   `json:"key"`
+	Doc         Doc      `json:"doc"`
+	NeedsTarget string   `json:"needs_target,omitempty"`
+	Requires    []string `json:"requires,omitempty"`
+	RequiresAny []string `json:"requires_any,omitempty"`
 }
 
-func w(id, typ, size string, t *Target, metric string) Widget {
-	return Widget{ID: id, Type: typ, Size: size, Target: t, Metric: metric}
-}
+//go:embed packs/*.yaml
+var packFS embed.FS
 
-// Templates returns the built-in starters.
-func Templates() []Template {
-	app := func() *Target { return &Target{Kind: TargetApp} }
-	return []Template{
-		{
-			Key:         "app-health",
-			NeedsTarget: TargetApp,
-			Doc: Doc{Version: Version, Name: "App health", Description: "Resource use, traffic, errors and recent deploys for one app.", TimeRange: "1h", RefreshSeconds: 30, Widgets: []Widget{
-				w("cpu", WidgetMetricChart, "M", app(), "cpu_percent"),
-				w("memory", WidgetMetricChart, "M", app(), "memory_usage_bytes"),
-				w("latency", WidgetRequestPcts, "S", app(), ""),
-				w("errors", WidgetErrorRate, "S", app(), ""),
-				w("alerts", WidgetAlertStatus, "S", app(), ""),
-				w("deploys", WidgetDeployTimeline, "M", app(), ""),
-				w("logs", WidgetLogTail, "L", app(), ""),
-			}},
-		},
-		{
-			Key: "fleet-overview",
-			Doc: Doc{Version: Version, Name: "Fleet overview", Description: "Every resource at a glance.", TimeRange: "6h", RefreshSeconds: 60, Widgets: []Widget{
-				w("counts", WidgetResourceCounts, "M", nil, ""),
-			}},
-		},
-		{
-			Key:         "cost",
-			NeedsTarget: TargetApp,
-			Doc: Doc{Version: Version, Name: "Cost", Description: "Month to date cost by tag next to the resources driving it.", TimeRange: "24h", RefreshSeconds: 300, Widgets: []Widget{
-				w("cost", WidgetCost, "M", nil, ""),
-				w("cpu", WidgetMetricChart, "M", app(), "cpu_percent"),
-				w("memory", WidgetMetricChart, "M", app(), "memory_usage_bytes"),
-			}},
-		},
+var (
+	packsOnce sync.Once
+	packs     []Template
+	packsErr  error
+)
+
+func loadPacks() ([]Template, error) {
+	entries, err := packFS.ReadDir("packs")
+	if err != nil {
+		return nil, err
 	}
+	var out []Template
+	for _, e := range entries {
+		raw, err := packFS.ReadFile("packs/" + e.Name())
+		if err != nil {
+			return nil, err
+		}
+		d, err := Parse(raw)
+		if err != nil {
+			return nil, fmt.Errorf("pack %s: %w", e.Name(), err)
+		}
+		t := Template{Doc: d, Requires: d.Requires, RequiresAny: d.RequiresAny}
+		if d.Pack != nil {
+			t.Key = d.Pack.ID
+		}
+		for _, w := range d.Widgets {
+			if w.Target != nil && w.Target.Name == PlaceholderName {
+				t.NeedsTarget = w.Target.Kind
+			}
+		}
+		out = append(out, t)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	return out, nil
+}
+
+// Templates returns the built-in starter packs from the embedded YAML files.
+func Templates() []Template {
+	packsOnce.Do(func() { packs, packsErr = loadPacks() })
+	if packsErr != nil {
+		return nil
+	}
+	return packs
+}
+
+// PacksError reports why the embedded packs failed to load, so a test fails on a bad pack.
+func PacksError() error {
+	Templates()
+	return packsErr
 }
