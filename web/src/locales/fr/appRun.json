@@ -17,5 +17,11 @@
   "timeoutPlaceholder": "3600",
   "cancel": "Annuler",
   "history": "Exécutions récentes",
-  "outputWithheld": "La sortie est masquée. Consulter la sortie d'un job nécessite un accès en lecture aux données sensibles."
+  "outputWithheld": "La sortie est masquée. Consulter la sortie d'un job nécessite un accès en lecture aux données sensibles.",
+  "cancelTitle": "Annuler cette exécution ?",
+  "cancelBody": "Le conteneur est arrêté et supprimé. Le travail déjà effectué par la commande n'est pas annulé.",
+  "cancelConfirm": "Annuler l'exécution",
+  "keepRunning": "Continuer",
+  "cancelRequested": "Annulation demandée.",
+  "cancelFailed": "Impossible d'annuler l'exécution."
 }

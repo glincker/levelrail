@@ -167,6 +167,10 @@ describe('RunCommandCard', () => {
     await user.type(screen.getByLabelText('Timeout (s)'), '30')
     await user.click(screen.getByRole('button', { name: 'Run' }))
     await user.click(await screen.findByRole('button', { name: 'Cancel' }))
+    expect(
+      fetchMock.mock.calls.some(([u]) => String(u).endsWith('/cancel')),
+    ).toBe(false)
+    await user.click(await screen.findByRole('button', { name: 'Cancel run' }))
 
     expect(
       await screen.findByText('Recent runs', {}, { timeout: 4000 }),

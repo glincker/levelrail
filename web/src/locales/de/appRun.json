@@ -17,5 +17,11 @@
   "timeoutPlaceholder": "3600",
   "cancel": "Abbrechen",
   "history": "Letzte Ausführungen",
-  "outputWithheld": "Die Ausgabe wird zurückgehalten. Zum Anzeigen von Job-Ausgaben ist Lesezugriff auf sensible Daten erforderlich."
+  "outputWithheld": "Die Ausgabe wird zurückgehalten. Zum Anzeigen von Job-Ausgaben ist Lesezugriff auf sensible Daten erforderlich.",
+  "cancelTitle": "Diesen Lauf abbrechen?",
+  "cancelBody": "Der Container wird gestoppt und entfernt. Bereits ausgeführte Arbeit des Befehls wird nicht rückgängig gemacht.",
+  "cancelConfirm": "Lauf abbrechen",
+  "keepRunning": "Weiterlaufen lassen",
+  "cancelRequested": "Abbruch angefordert.",
+  "cancelFailed": "Der Lauf konnte nicht abgebrochen werden."
 }

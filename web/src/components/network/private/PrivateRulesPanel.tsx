@@ -24,6 +24,7 @@ import {
   useDeletePrivateNetworkRule,
   type PrivateNetworkRule,
 } from '../../../queries/privateNetworks'
+import { MemberDnsNames } from './PrivateNetworksPanel'
 
 function AppSelect({
   label,
@@ -59,9 +60,11 @@ function AppSelect({
 export function PrivateRulesPanel({
   rules,
   apps,
+  remoteApps = [],
 }: {
   rules: PrivateNetworkRule[]
   apps: string[]
+  remoteApps?: string[]
 }) {
   const { t } = useTranslation('privateNetworks')
   const isRoot = useIsRoot()
@@ -137,7 +140,7 @@ export function PrivateRulesPanel({
                 key={r.id}
                 className="flex items-center justify-between gap-3 px-3 py-2"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 space-y-1">
                   <p className="truncate text-sm font-medium">
                     {r.from} / {r.to}
                   </p>
@@ -146,6 +149,11 @@ export function PrivateRulesPanel({
                       {r.note}
                     </p>
                   ) : null}
+                  <MemberDnsNames
+                    members={[r.from, r.to]}
+                    names={r.member_names}
+                    remoteApps={remoteApps}
+                  />
                 </div>
                 {isRoot ? (
                   <Button

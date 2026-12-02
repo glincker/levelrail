@@ -49,6 +49,7 @@ function PrivateNetworksPage() {
   }
 
   const appNames = map.data.apps.map((a) => a.name)
+  const remoteApps = map.data.apps.filter((a) => a.node_id).map((a) => a.name)
 
   const empty = list.data.networks.length === 0
   const size = empty ? 'hero' : 'compact'
@@ -90,8 +91,16 @@ function PrivateNetworksPage() {
         }
       />
       <PrivateNetworkMap data={map.data} />
-      <PrivateNetworksPanel networks={list.data.networks} apps={appNames} />
-      <PrivateRulesPanel rules={list.data.rules} apps={appNames} />
+      <PrivateNetworksPanel
+        networks={list.data.networks}
+        apps={appNames}
+        remoteApps={remoteApps}
+      />
+      <PrivateRulesPanel
+        rules={list.data.rules}
+        apps={appNames}
+        remoteApps={remoteApps}
+      />
     </div>
   )
 }
