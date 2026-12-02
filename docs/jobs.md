@@ -82,3 +82,53 @@ For a one-shot run use `levelrail-cli jobs run spark-local --spark /opt/spark/wo
 - The full driver log is written to a file under `spark.log_dir` (default `/opt/spark/work-dir/logs`, a folder of the template volume), one file per run. The same text is shown in the run output, which is cut to the usual output limit.
 - The container memory cap is `memory_limit_mb` on the job, or the live setting `jobs.spark_memory_limit_mb` (default 1024). The driver heap is `jobs.spark_driver_memory_percent` of it (default 60). The template proof of the word count job peaked at 616 to 707 MiB, so the default fits a server with about 1 GB to spare for the job.
 - The timeout is `timeout_seconds` on the job, or `jobs.spark_timeout_seconds` (default 3600). A run that passes it is killed.
+
+## Read a Kafka topic from a Spark job
+
+This example reads a topic from the `kafka-cluster` template, counts messages per key and writes the result as Parquet. It has not been run against a live cluster yet, so treat it as a starting point. It needs the Spark app and the Kafka brokers on one project network, and the first run downloads the Kafka connector from Maven, so the server needs outbound internet.
+
+Save this as `/opt/spark/work-dir/jobs/kafka_counts.py` in the Spark app volume:
+
+```python
+import os
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col
+
+user = os.environ["KAFKA_USER"]
+password = os.environ["KAFKA_PASSWORD"]
+jaas = (
+    "org.apache.kafka.common.security.scram.ScramLoginModule required "
+    f'username="{user}" password="{password}";'
+)
+
+spark = (
+    SparkSession.builder.appName("kafka-counts")
+    .config("spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.13:4.3.0")
+    .config("spark.jars.ivy", "/opt/spark/work-dir/.ivy2")
+    .getOrCreate()
+)
+
+events = (
+    spark.read.format("kafka")
+    .option("kafka.bootstrap.servers", "kafka-1:9092,kafka-2:9092,kafka-3:9092")
+    .option("kafka.security.protocol", "SASL_PLAINTEXT")
+    .option("kafka.sasl.mechanism", "SCRAM-SHA-512")
+    .option("kafka.sasl.jaas.config", jaas)
+    .option("subscribe", "events")
+    .option("startingOffsets", "earliest")
+    .load()
+)
+
+counts = events.select(col("key").cast("string").alias("key")).groupBy("key").count()
+counts.show()
+counts.write.mode("overwrite").parquet("/opt/spark/work-dir/out/kafka_counts")
+spark.stop()
+```
+
+Set `KAFKA_USER` to `admin` and `KAFKA_PASSWORD` to the generated Kafka password as environment values on the Spark app, create the `events` topic first (the cluster does not create topics on its own), then run it:
+
+```bash
+levelrail-cli jobs run spark-local --spark /opt/spark/work-dir/jobs/kafka_counts.py --wait
+```
+
+With TLS turned on in the Kafka template, use `SASL_SSL` as the protocol and add `kafka.ssl.truststore.location` and `kafka.ssl.truststore.password` options that point at a copy of the template's `truststore.p12`.
