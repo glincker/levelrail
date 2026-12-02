@@ -91,6 +91,7 @@
               "install-on-oracle-cloud",
               "local-development",
               "desktop-runtime",
+              "desktop-app",
               "getting-started",
               "zero-to-https",
               "quickstart-one-command",

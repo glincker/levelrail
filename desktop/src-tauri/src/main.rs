@@ -4,6 +4,7 @@ mod commands;
 mod notify;
 mod state;
 mod tray;
+mod updater;
 mod window;
 
 use levelrail_desktop_core::profile::ProfileStore;
@@ -16,14 +17,18 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             let store = ProfileStore::load(&dir.join("profiles.json"))?;
             app.manage(AppState {
                 store: Mutex::new(store),
                 tracker: Mutex::new(StatusTracker::default()),
+                active: Mutex::new(None),
+                pending_update: Mutex::new(None),
             });
             tray::install(app.handle())?;
+            updater::start(app.handle());
             let handle = app.handle().clone();
             tauri::async_runtime::spawn_blocking(move || commands::refresh(&handle));
             Ok(())

@@ -1,7 +1,8 @@
 use crate::state::AppState;
 use levelrail_desktop_core::status::Status;
 use tauri::image::Image;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use levelrail_desktop_core::tray_model::{self, Action, Entry};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager};
 
@@ -16,28 +17,73 @@ fn icon_for(s: Status) -> Image<'static> {
     Image::from_bytes(bytes).expect("bundled tray icon is valid png")
 }
 
+fn render(app: &AppHandle, entries: &[Entry]) -> tauri::Result<Menu<tauri::Wry>> {
+    let menu = Menu::new(app)?;
+    for e in entries {
+        match e {
+            Entry::Separator => menu.append(&PredefinedMenuItem::separator(app)?)?,
+            Entry::Header(l) => menu.append(&MenuItem::with_id(app, "hdr", l, false, None::<&str>)?)?,
+            Entry::Item { id, label, enabled } => {
+                menu.append(&MenuItem::with_id(app, id, label, *enabled, None::<&str>)?)?
+            }
+            Entry::Check { id, label, checked } => {
+                menu.append(&CheckMenuItem::with_id(app, id, label, true, *checked, None::<&str>)?)?
+            }
+            Entry::Submenu { label, children } => {
+                let sub = Submenu::new(app, label, true)?;
+                for c in children {
+                    if let Entry::Check { id, label, checked } = c {
+                        sub.append(&CheckMenuItem::with_id(app, id, label, true, *checked, None::<&str>)?)?;
+                    }
+                }
+                menu.append(&sub)?
+            }
+        }
+    }
+    Ok(menu)
+}
+
 fn build_menu(app: &AppHandle) -> tauri::Result<(Menu<tauri::Wry>, Status)> {
     let state = app.state::<AppState>();
     let store = state.store.lock().unwrap();
     let tracker = state.tracker.lock().unwrap();
-    let ids: Vec<String> = store.list().iter().map(|p| p.id.clone()).collect();
-    let overall = tracker.overall(&ids);
+    let active = state.active.lock().unwrap().clone();
+    let pending = state.pending_update.lock().unwrap().clone();
+    let (entries, overall) = tray_model::build(store.list(), &tracker, active.as_deref(), pending.as_deref());
+    Ok((render(app, &entries)?, overall))
+}
 
-    let menu = Menu::new(app)?;
-    menu.append(&MenuItem::with_id(app, "hdr", format!("Levelrail: {}", overall.label()), false, None::<&str>)?)?;
-    menu.append(&PredefinedMenuItem::separator(app)?)?;
-    for p in store.list() {
-        let label = format!("{} ({})", p.name, tracker.get(&p.id).label());
-        menu.append(&MenuItem::with_id(app, format!("open:{}", p.id), label, true, None::<&str>)?)?;
+fn handle(app: &AppHandle, id: &str) {
+    match tray_model::parse_action(id) {
+        Action::OpenActive => {
+            let profile = {
+                let state = app.state::<AppState>();
+                let store = state.store.lock().unwrap();
+                let chosen = state.active.lock().unwrap().clone();
+                tray_model::resolve_active(store.list(), chosen.as_deref()).cloned()
+            };
+            if let Some(p) = profile {
+                let _ = crate::window::open_dashboard(app, &p);
+            }
+        }
+        Action::Select(pid) => {
+            *app.state::<AppState>().active.lock().unwrap() = Some(pid);
+            update(app);
+        }
+        Action::ShowProfiles => {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }
+        Action::Refresh => {
+            let app = app.clone();
+            tauri::async_runtime::spawn_blocking(move || crate::commands::refresh(&app));
+        }
+        Action::InstallUpdate => crate::updater::install(app),
+        Action::Quit => app.exit(0),
+        Action::Unknown => {}
     }
-    if !store.list().is_empty() {
-        menu.append(&PredefinedMenuItem::separator(app)?)?;
-    }
-    menu.append(&MenuItem::with_id(app, "show", "Profiles...", true, None::<&str>)?)?;
-    menu.append(&MenuItem::with_id(app, "refresh", "Refresh now", true, None::<&str>)?)?;
-    menu.append(&PredefinedMenuItem::separator(app)?)?;
-    menu.append(&MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?)?;
-    Ok((menu, overall))
 }
 
 pub fn install(app: &AppHandle) -> tauri::Result<()> {
@@ -46,32 +92,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         .icon(icon_for(overall))
         .tooltip(format!("Levelrail: {}", overall.label()))
         .menu(&menu)
-        .on_menu_event(|app, event| {
-            let id = event.id().as_ref();
-            if let Some(pid) = id.strip_prefix("open:") {
-                let profile = app.state::<AppState>().store.lock().unwrap().get(pid).cloned();
-                if let Some(p) = profile {
-                    let _ = crate::window::open_dashboard(app, &p);
-                }
-                return;
-            }
-            match id {
-                "show" => {
-                    if let Some(w) = app.get_webview_window("main") {
-                        let _ = w.show();
-                        let _ = w.set_focus();
-                    }
-                }
-                "refresh" => {
-                    let app = app.clone();
-                    tauri::async_runtime::spawn_blocking(move || {
-                        crate::commands::refresh(&app);
-                    });
-                }
-                "quit" => app.exit(0),
-                _ => {}
-            }
-        })
+        .on_menu_event(|app, event| handle(app, event.id().as_ref()))
         .build(app)?;
     Ok(())
 }
