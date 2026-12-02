@@ -4,6 +4,10 @@ description: Measured idle footprint of the control plane at 0, 100, and 500 app
 "og:url": "https://docs.levelrail.com/performance"
 ---
 
+## Idle footprint on a 1 vCPU Ampere A1 VM
+
+Control plane idle RSS on a 1 vCPU Ampere A1 VM (Ubuntu 24.04, 5.8 GB RAM, v1.5.3, 4 test containers running) is 223 MB, measured 2026-11-18 (one run, 6 samples 30 seconds apart, range 212 to 223 MB, about 0.4 percent of one vCPU). The raw record is in [benchmark-results/2026-11-18-oracle-arm-1vcpu.md](benchmark-results/2026-11-18-oracle-arm-1vcpu.md).
+
 ## Method
 
 `scripts/bench-idle.sh` builds the control plane, boots it in dev mode in a

@@ -4,7 +4,7 @@ description: Every Levelrail feature by area, with a docs link and a stable, bet
 "og:url": "https://docs.levelrail.com/features"
 ---
 
-Levelrail is a lightweight, self-hosted deployment platform: one Go binary whose control plane idles at about 200 MB of RAM and 1.5 percent of one CPU on a 2 vCPU box ([Performance](/performance), [Benchmarks](/benchmarks)). This page lists what the 1.4.0 tree contains, grouped into eight areas. Labels follow [Feature status](/feature-status): a feature with no label there is core and on by default. For a shorter view, see the [README](https://github.com/glincker/levelrail#what-you-get).
+Levelrail is a lightweight, self-hosted deployment platform: one Go binary whose control plane idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026-11-18 ([Performance](/performance), [Benchmarks](/benchmarks)). This page lists what the 1.4.0 tree contains, grouped into eight areas. Labels follow [Feature status](/feature-status): a feature with no label there is core and on by default. For a shorter view, see the [README](https://github.com/glincker/levelrail#what-you-get).
 
 ## Ship with git push (deploy)
 
@@ -93,4 +93,4 @@ Guide: [CLI reference](/cli-reference).
 
 ## Footprint
 
-About 200 MB idle RAM and 1.5% of one CPU on a 2 vCPU box, measured with the method included in [Benchmarks](/benchmarks). Runs on Linux amd64 and arm64 with systemd and Docker.
+About 223 MB idle RAM on a 1 vCPU Ampere A1 VM, measured 2026-11-18, with the method included in [Benchmarks](/benchmarks). Runs on Linux amd64 and arm64 with systemd and Docker.
