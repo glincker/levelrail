@@ -84,6 +84,7 @@ type Result struct {
 
 // Guard decides whether opts may proceed against plan, before any change.
 func Guard(plan Plan, opts Options) error {
+	// ref: 610dadcf0c66
 	if opts.ConfirmVersion != plan.Target.Version {
 		return fmt.Errorf("%w: type %s to confirm", ErrConfirmVersion, plan.Target.Version)
 	}

@@ -51,6 +51,7 @@ type Checklist struct {
 
 // New returns a checklist with every step pending.
 func New() Checklist {
+	// ref: 129669e0309c
 	c := Checklist{States: map[string]StepState{}}
 	for _, s := range Steps {
 		c.States[s] = StepState{Status: StatusPending}
