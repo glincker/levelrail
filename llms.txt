@@ -34,3 +34,7 @@
 
 - [llms.txt](https://docs.levelrail.com/llms.txt)
 - [llms-full.txt](https://docs.levelrail.com/llms-full.txt)
+
+## Licensing
+
+Apache-2.0. The Levelrail name and logos are trademarks of GLINR Studios: forks must rename the product, keep the NOTICE file and credit Levelrail. See TRADEMARK.md.
