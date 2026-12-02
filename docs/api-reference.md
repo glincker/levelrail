@@ -844,6 +844,7 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/supply-chain/exceptions/{id} | AbilityWrite | handleDeleteScanException |
 | GET | /api/v1/apps/{name}/commit-signing | AbilityRead | handleGetCommitSigning |
 | PUT | /api/v1/apps/{name}/commit-signing | AbilityWriteSensitive | handlePutCommitSigning |
+| GET | /api/v1/apps/{name}/egress-log | AbilityRead | handleAppEgressLog |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2747,6 +2748,10 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/me/preferences/ui-mode | Public | handleDeleteMeUIMode |
 | GET | /api/v1/cloud/resources | AbilityRead | handleCloudResources |
 | POST | /api/v1/dashboards/import-url | AbilityWrite | handleImportDashboardURL |
+| GET | /api/v1/agent-update/rollout | AbilityRoot | handleAgentUpdateRollout |
+| POST | /api/v1/agent-update/rollout/pause | AbilityRoot | handleAgentUpdateRolloutControl |
+| POST | /api/v1/agent-update/rollout/resume | AbilityRoot | handleAgentUpdateRolloutControl |
+| POST | /api/v1/agent-update/rollout/abort | AbilityRoot | handleAgentUpdateRolloutControl |
 | POST | /mcp | Public |  |
 
 ## See also

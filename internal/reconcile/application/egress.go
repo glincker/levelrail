@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"strconv"
 	"strings"
 	"time"
 
@@ -119,11 +118,19 @@ resolve_allowlist() {
   for entry in $` + egressAllowEnv + `; do
     host="${entry%%:*}"
     port="${entry##*:}"
+    case "$port" in
+      *-*) lo="${port%-*}"; hi="${port#*-}" ;;
+      *) lo="$port"; hi="$port" ;;
+    esac
     for ip in $(getent ahostsv4 "$host" 2>/dev/null | awk '{print $1}'); do
       case "$ip" in
         *:*) continue ;; # this ipset is IPv4-only (hash:ip,port defaults to family inet) and no ip6tables rules are installed, so an IPv6 address here would abort the whole script under set -e; ahostsv4 already filters to A records, this is defense in depth
       esac
-      ipset add "${IPSET}_tmp" "$ip,$port" -exist
+      p="$lo"
+      while [ "$p" -le "$hi" ]; do
+        ipset add "${IPSET}_tmp" "$ip,$p" -exist
+        p=$((p + 1))
+      done
     done
   done
   ipset swap "$IPSET" "${IPSET}_tmp"
@@ -164,7 +171,7 @@ func isEgressSidecarName(serviceName, name string) (target string, ok bool) {
 func egressAllowEnvValue(allow []store.ServiceEgressAllow) string {
 	parts := make([]string, len(allow))
 	for i, a := range allow {
-		parts[i] = a.Host + ":" + strconv.Itoa(a.Port)
+		parts[i] = a.Host + ":" + a.PortSpec()
 	}
 	return strings.Join(parts, " ")
 }

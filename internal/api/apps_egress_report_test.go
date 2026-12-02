@@ -104,3 +104,48 @@ func TestBuildEgressReportTruncates(t *testing.T) {
 		t.Fatalf("rows %+v cut %d", rows, cut)
 	}
 }
+
+type fakeEgressLog struct{ recs []store.EgressDryRunRecord }
+
+func (f fakeEgressLog) ListEgressDryRun(_ context.Context, app string, limit int) ([]store.EgressDryRunRecord, error) {
+	out := []store.EgressDryRunRecord{}
+	for _, r := range f.recs {
+		if r.App == app && len(out) < limit {
+			out = append(out, r)
+		}
+	}
+	return out, nil
+}
+
+func TestAppEgressLogRoute(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	rt.SetEgressDryRunLog(fakeEgressLog{recs: []store.EgressDryRunRecord{{App: "web", QName: "a.test"}, {App: "other", QName: "z.test"}}})
+	get := func(path string) (int, egressLogResponse) {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, path, ""))
+		var out egressLogResponse
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return rec.Code, out
+	}
+	if code, out := get("/api/v1/apps/web/egress-log"); code != http.StatusOK || out.Message == "" {
+		t.Fatalf("retention 0 should explain itself: %d %+v", code, out)
+	}
+	if code, _ := get("/api/v1/apps/missing/egress-log"); code != http.StatusNotFound {
+		t.Fatalf("missing app = %d", code)
+	}
+	if code, _ := get("/api/v1/apps/web/egress-log?limit=0"); code != http.StatusBadRequest {
+		t.Fatalf("limit 0 = %d", code)
+	}
+	assertRoutesRequireAuth(t, rt, []routeCase{{http.MethodGet, "/api/v1/apps/web/egress-log"}})
+}
+
+func TestSetEgressPolicyPortRange(t *testing.T) {
+	if err := (store.ServiceEgressAllow{Host: "a.test", Port: 8000, PortEnd: 8100}).ValidatePorts(); err != nil {
+		t.Fatal(err)
+	}
+	if err := (store.ServiceEgressAllow{Host: "a.test", Port: 8100, PortEnd: 8000}).ValidatePorts(); err == nil {
+		t.Fatal("reversed range accepted")
+	}
+}

@@ -23,6 +23,8 @@ func runAppsEgress(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return runAppsEgressSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clear":
 		return runAppsEgressClear(prog, args[1:], stdout, stderr, lookupEnv)
+	case "log":
+		return runAppsEgressLog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "report":
 		return runAppsEgressReport(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -35,9 +37,12 @@ func runAppsEgress(prog string, args []string, stdout, stderr io.Writer, lookupE
 func appsEgressUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps egress get <name> [flags]                                    show an app's current outbound network allowlist
-  %[1]s apps egress set <name> --allow host:port [--allow host:port ...]  restrict an app's outbound traffic to an allowlist
+  %[1]s apps egress set <name> --allow host:port[-port] [--allow ...]  restrict an app's outbound traffic to an allowlist
   %[1]s apps egress clear <name> [flags]                                  opt an app back out to unrestricted egress
   %[1]s apps egress report <name> [flags]                                 dry run: names the app asked for that the allowlist would deny
+  %[1]s apps egress log <name> [--limit N]                                saved dry run lookups, newest first (survives restarts)
+
+A port can be a range such as api.example.com:8000-8100.
 
 Unconfigured (the default) means unrestricted egress, unchanged from
 today. "set" restricts an app's container to only reach the declared
@@ -133,6 +138,6 @@ func printAppEgressPolicyHuman(out io.Writer, r appEgressPolicyResource) {
 	_, _ = fmt.Fprintf(out, "mode:     %s\n", r.Mode)
 	_, _ = fmt.Fprintln(out, "allow:")
 	for _, a := range r.Allow {
-		_, _ = fmt.Fprintf(out, "  - %s:%d\n", a.Host, a.Port)
+		_, _ = fmt.Fprintf(out, "  - %s:%s\n", a.Host, egressPortSpec(a))
 	}
 }

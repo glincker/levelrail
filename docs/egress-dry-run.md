@@ -14,7 +14,15 @@ An app with an egress allowlist can reach only the hosts you list. Before you ti
 - The app resolves through the mesh DNS server on its node ([Mesh DNS on the bridge gateways](/mesh-dns)). Lookups that never reach that server are not seen.
 - An egress allowlist on the app (`levelrail-cli apps egress set`). Without one the report says nothing would be denied.
 
-The log lives in memory by default and is gone after a restart. Set `dns.query_log_retention_hours` (for example `168`) and it is saved to disk every minute and restored at boot, so a week of observation survives an upgrade. It follows the privacy level, so `counters_only` still stores no names.
+The log lives in memory by default and is gone after a restart. Set `dns.query_log_retention_hours` (for example `168`) and it is saved every minute and restored at boot, so a week of observation survives an upgrade. It follows the privacy level, so `counters_only` still stores no names.
+
+With retention on, each lookup is also written to the control plane database. Rows older than the retention are deleted, and `dns.egress_log_max_rows` (default `50000`, range 100 to 1000000, live) caps the table, oldest rows first. Read it back after any restart:
+
+```sh
+levelrail-cli apps egress log web --limit 100
+```
+
+or `GET /api/v1/apps/{name}/egress-log?limit=100` (read access to the app). The saved log is covered by unit tests with fakes only. It has not been run against a real host.
 
 ## Read the report
 
@@ -43,3 +51,7 @@ Use `--json` for the full body, or call `GET /api/v1/apps/{name}/egress-report`.
 
 - It matches names against the allowlist hosts. It does not look at ports or at connections to a bare IP address.
 - Enforcement works on resolved addresses, so a name that shares an address with an allowed host is not blocked even if the report lists it as denied.
+
+## Ports and port ranges
+
+Allowlist entries take `host:port` or `host:first-last`, for example `api.example.com:8000-8100`. A single port behaves exactly as before. The range end must be at or above the start, and one entry may cover at most `LEVELRAIL_EGRESS_MAX_PORT_SPAN` ports (default `1024`), because every port becomes one firewall set member per resolved address. The API takes `port` plus an optional `port_end`. The report still matches names only, ports are enforced by the egress sidecar. The sidecar script change is checked by unit tests only, not on a real host.

@@ -851,9 +851,12 @@ Subcommands: clear, get, report, set
 ```
 Usage:
   levelrail-cli apps egress get <name> [flags]                                    show an app's current outbound network allowlist
-  levelrail-cli apps egress set <name> --allow host:port [--allow host:port ...]  restrict an app's outbound traffic to an allowlist
+  levelrail-cli apps egress set <name> --allow host:port[-port] [--allow ...]  restrict an app's outbound traffic to an allowlist
   levelrail-cli apps egress clear <name> [flags]                                  opt an app back out to unrestricted egress
   levelrail-cli apps egress report <name> [flags]                                 dry run: names the app asked for that the allowlist would deny
+  levelrail-cli apps egress log <name> [--limit N]                                saved dry run lookups, newest first (survives restarts)
+
+A port can be a range such as api.example.com:8000-8100.
 
 Unconfigured (the default) means unrestricted egress, unchanged from
 today. "set" restricts an app's container to only reach the declared

@@ -746,6 +746,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DISK_HISTORY_SAMPLE_INTERVAL` | [`disk.history_sample_interval`](/runtime-settings#observability) | `24h` |
 | `APP_DISK_LOW_FREE_MB` | [`disk.low_free_mb`](/runtime-settings#observability) | `1024` |
 | `APP_DISK_RESERVE_MB` | [`disk.reserve_mb`](/runtime-settings#observability) | `16` |
+| `LEVELRAIL_DNS_EGRESS_LOG_MAX_ROWS` | [`dns.egress_log_max_rows`](/runtime-settings#observability) | `50000` |
 | `LEVELRAIL_DNS_EGRESS_REPORT_MAX_NAMES` | [`dns.egress_report_max_names`](/runtime-settings#observability) | `500` |
 | `LEVELRAIL_DNS_INTERNAL_LABEL_MAX_LENGTH` | [`dns.internal_label_max_length`](/runtime-settings#observability) | `63` |
 | `LEVELRAIL_DNS_INTERNAL_NAME_MAX_LENGTH` | [`dns.internal_name_max_length`](/runtime-settings#observability) | `120` |
@@ -828,7 +829,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_AGENT_UPDATE_FORCE_NODES` | [`nodes.agent_update_force_nodes`](/runtime-settings#observability) | empty |
 | `APP_NODE_AGENT_UPDATE_HEALTH_FAILURES` | [`nodes.agent_update_health_failures`](/runtime-settings#observability) | `3` |
 | `APP_NODE_AGENT_UPDATE_HELD_NODES` | [`nodes.agent_update_held_nodes`](/runtime-settings#observability) | empty |
+| `APP_NODE_AGENT_UPDATE_ROLLOUT` | [`nodes.agent_update_rollout`](/runtime-settings#observability) | empty |
+| `APP_NODE_AGENT_UPDATE_WAVE_COUNT` | [`nodes.agent_update_wave_count`](/runtime-settings#observability) | `2` |
+| `APP_NODE_AGENT_UPDATE_WAVE_PERCENT` | [`nodes.agent_update_wave_percent`](/runtime-settings#observability) | `0` |
 | `APP_NODE_AGENT_UPDATE_WAVE_SIZE` | [`nodes.agent_update_wave_size`](/runtime-settings#observability) | `0` |
+| `APP_NODE_AGENT_UPDATE_WAVE_SOAK_SECONDS` | [`nodes.agent_update_wave_soak_seconds`](/runtime-settings#observability) | `0` |
 | `APP_NODE_AGENT_UPDATE_WINDOW` | [`nodes.agent_update_window`](/runtime-settings#observability) | empty |
 | `APP_ALERT_NODE_CPU_PERCENT` | [`nodes.alert_cpu_percent`](/runtime-settings#observability) | `85` |
 | `APP_ALERT_NODE_DISK_SPACE_THRESHOLD_PERCENT` | [`nodes.alert_disk_percent`](/runtime-settings#observability) | `90` |

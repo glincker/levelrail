@@ -19,8 +19,9 @@ var egressHostRe = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0
 // egressPolicyResource's allow list, the wire shape of
 // store.ServiceEgressAllow.
 type egressAllowResource struct {
-	Host string `json:"host"`
-	Port int    `json:"port"`
+	Host    string `json:"host"`
+	Port    int    `json:"port"`
+	PortEnd int    `json:"port_end,omitempty"`
 }
 
 // egressPolicyResource is the GET and PUT egress-policy body; mode and allow are omitted when no policy is set.
@@ -44,7 +45,7 @@ func egressPolicyResourceFrom(name string, policy *store.ServiceEgressPolicy) eg
 	res.Mode = policy.Mode
 	res.Allow = make([]egressAllowResource, len(policy.Allow))
 	for i, a := range policy.Allow {
-		res.Allow[i] = egressAllowResource{Host: a.Host, Port: a.Port}
+		res.Allow[i] = egressAllowResource{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
 	}
 	return res
 }
@@ -90,11 +91,12 @@ func (rt *Router) handleSetAppEgressPolicy(w http.ResponseWriter, r *http.Reques
 			writeError(w, http.StatusBadRequest, "allow entries require a hostname or IPv4 address")
 			return
 		}
-		if a.Port < 1 || a.Port > 65535 {
-			writeError(w, http.StatusBadRequest, "allow entries require a port between 1 and 65535")
+		entry := store.ServiceEgressAllow{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
+		if err := entry.ValidatePorts(); err != nil {
+			writeError(w, http.StatusBadRequest, "allow entries: "+err.Error())
 			return
 		}
-		allow[i] = store.ServiceEgressAllow{Host: a.Host, Port: a.Port}
+		allow[i] = entry
 	}
 	policy := &store.ServiceEgressPolicy{Mode: req.Mode, Allow: allow}
 	// The sidecar shares the app's network namespace, so NET_ADMIN or NET_RAW could remove the rules.

@@ -85,7 +85,7 @@ func (f *egressAllowFlag) String() string {
 	}
 	parts := make([]string, len(*f))
 	for i, a := range *f {
-		parts[i] = fmt.Sprintf("%s:%d", a.Host, a.Port)
+		parts[i] = a.Host + ":" + egressPortSpec(a)
 	}
 	return strings.Join(parts, ",")
 }
@@ -100,12 +100,33 @@ func (f *egressAllowFlag) Set(s string) error {
 	if host == "" {
 		return fmt.Errorf("invalid host:port %q, host must not be empty", s)
 	}
-	port, err := strconv.Atoi(portStr)
-	if err != nil || port < 1 || port > 65535 {
-		return fmt.Errorf("invalid host:port %q, port must be a number between 1 and 65535", s)
+	port, portEnd, err := parseEgressPortSpec(portStr)
+	if err != nil {
+		return fmt.Errorf("invalid host:port %q, %w", s, err)
 	}
-	*f = append(*f, appEgressAllow{Host: host, Port: port})
+	*f = append(*f, appEgressAllow{Host: host, Port: port, PortEnd: portEnd})
 	return nil
+}
+
+// Syntax only; the server also enforces the widest allowed range.
+func parseEgressPortSpec(s string) (port, portEnd int, err error) {
+	lo, hi, isRange := strings.Cut(s, "-")
+	if port, err = strconv.Atoi(lo); err != nil || port < 1 || port > 65535 {
+		return 0, 0, fmt.Errorf("port must be a number between 1 and 65535, or a range like 8000-8100")
+	}
+	if isRange {
+		if portEnd, err = strconv.Atoi(hi); err != nil || portEnd < port || portEnd > 65535 {
+			return 0, 0, fmt.Errorf("port range end must be between the start port and 65535")
+		}
+	}
+	return port, portEnd, nil
+}
+
+func egressPortSpec(a appEgressAllow) string {
+	if a.PortEnd > a.Port {
+		return strconv.Itoa(a.Port) + "-" + strconv.Itoa(a.PortEnd)
+	}
+	return strconv.Itoa(a.Port)
 }
 
 // parseQuietOnError keeps the full usage for -h only. For a bad flag the flag

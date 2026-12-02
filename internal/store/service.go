@@ -130,6 +130,8 @@ type ServiceHooks struct {
 type ServiceEgressAllow struct {
 	Host string `json:"host"`
 	Port int    `json:"port"`
+	// PortEnd closes a port range starting at Port; 0 means the single port.
+	PortEnd int `json:"port_end,omitempty"`
 }
 
 // EgressModeAllowlist is the only meaningful ServiceEgressPolicy.Mode

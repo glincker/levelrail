@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2516 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2521 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -272,6 +272,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/dns-provider/test", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleTestAppDNSProvider", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/edge", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppEdge", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/effective-config", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetEffectiveConfig", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/egress-log", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppEgressLog", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/egress-policy", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleClearAppEgressPolicy", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/egress-policy", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppEgressPolicy", Description: "Outbound allowlist per app: AbilityWriteSensitive, it changes the exfiltration surface. GET has its own route since an unset policy is the common case."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/egress-policy", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppEgressPolicy", Description: ""},
@@ -1225,6 +1226,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/addons/refresh", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRefresh", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/addons/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRemove", Description: ""},
 	{Method: "POST", Path: "/api/v1/addons/{id}/rollback", Ability: "AbilityRoot", Group: "Other", Handler: "handleAddonsRollback", Description: ""},
+	{Method: "GET", Path: "/api/v1/agent-update/rollout", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRollout", Description: ""},
+	{Method: "POST", Path: "/api/v1/agent-update/rollout/abort", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRolloutControl", Description: ""},
+	{Method: "POST", Path: "/api/v1/agent-update/rollout/pause", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRolloutControl", Description: ""},
+	{Method: "POST", Path: "/api/v1/agent-update/rollout/resume", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRolloutControl", Description: ""},
 	{Method: "GET", Path: "/api/v1/ai/sessions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListAIChatSessions", Description: ""},
 	{Method: "POST", Path: "/api/v1/ai/sessions", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateAIChatSession", Description: "AI assistant chat sessions (ai_chat.go): AbilityRoot throughout, not a lower tier, because a confirmed message can execute any mutating tool the platform exposes (deploy, rollback, restart, and so on) once a human approves it, the same blast radius as the scoped token itself would need to reach those actions directly."},
 	{Method: "DELETE", Path: "/api/v1/ai/sessions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteAIChatSession", Description: ""},

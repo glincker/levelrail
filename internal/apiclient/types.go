@@ -3439,8 +3439,9 @@ type ConnectableDatabaseResource struct {
 // AppEgressAllow mirrors internal/api's egressAllowResource: one host+port
 // pair in an app's outbound network allowlist.
 type AppEgressAllow struct {
-	Host string `json:"host"`
-	Port int    `json:"port"`
+	Host    string `json:"host"`
+	Port    int    `json:"port"`
+	PortEnd int    `json:"port_end,omitempty"`
 }
 
 // SetAppEgressPolicyRequest mirrors internal/api's setEgressPolicyRequest
