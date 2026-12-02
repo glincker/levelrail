@@ -155,3 +155,41 @@ func TestPrivateNetworks_ListSortsByName(t *testing.T) {
 		}
 	}
 }
+
+func TestPrivateNetworks_ListShowsMemberNames(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.SetPrivateNetworks(PrivateNetworkConfig{Store: db})
+	seedPrivnetApps(t, db, "kafka")
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "app_kafka-kafka-1", AppID: "app_kafka", Image: "i"}); err != nil {
+		t.Fatalf("SaveDesiredService: %v", err)
+	}
+	if w := privnetCall(t, rt, cookie, http.MethodPost, "/api/v1/private-networks", `{"name":"data","members":["kafka"]}`); w.Code != http.StatusCreated {
+		t.Fatalf("create = %d %s", w.Code, w.Body.String())
+	}
+	var list privateNetworkListResponse
+	w := privnetCall(t, rt, cookie, http.MethodGet, "/api/v1/private-networks", "")
+	if err := json.Unmarshal(w.Body.Bytes(), &list); err != nil || len(list.Networks) != 1 || len(list.Networks[0].MemberNames) != 1 {
+		t.Fatalf("list = %s err=%v", w.Body.String(), err)
+	}
+	if got := strings.Join(list.Networks[0].MemberNames[0].Names, ","); got != "kafka,kafka-1" {
+		t.Fatalf("names = %q", got)
+	}
+}
+
+func TestPrivateNetworks_ListShowsWithheldNames(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.SetPrivateNetworks(PrivateNetworkConfig{Store: db})
+	seedPrivnetApps(t, db, "db-orders")
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "app_db-orders", AppID: "app_db-orders", Image: "i"}); err != nil {
+		t.Fatalf("SaveDesiredService: %v", err)
+	}
+	if w := privnetCall(t, rt, cookie, http.MethodPost, "/api/v1/private-networks", `{"name":"data","members":["db-orders"]}`); w.Code != http.StatusCreated {
+		t.Fatalf("create = %d %s", w.Code, w.Body.String())
+	}
+	w := privnetCall(t, rt, cookie, http.MethodGet, "/api/v1/private-networks", "")
+	if !strings.Contains(w.Body.String(), `"names":[],"withheld":["db-orders"]`) {
+		t.Fatalf("list = %s", w.Body.String())
+	}
+}

@@ -653,6 +653,27 @@ func (c *Client) removeNetwork(ctx context.Context, name string, onlyManaged boo
 // and each entry's own Name field, confirmed live: a name-keyed-only
 // check let a real "already exists" error through on the second call.
 func (c *Client) NetworkConnect(ctx context.Context, name, containerID string) error {
+	return c.connectNetwork(ctx, name, containerID, nil)
+}
+
+// NetworkConnectAliased implements NetworkAliasRuntime.
+func (c *Client) NetworkConnectAliased(ctx context.Context, name, containerID string, aliases []string) error {
+	return c.connectNetwork(ctx, name, containerID, &dockernetwork.EndpointSettings{Aliases: aliases})
+}
+
+// NetworkAliases implements NetworkAliasRuntime.
+func (c *Client) NetworkAliases(ctx context.Context, name, containerID string) ([]string, error) {
+	resp, err := c.cli.ContainerInspect(ctx, containerID)
+	if err != nil {
+		return nil, fmt.Errorf("docker: inspect container %q for aliases on %q: %w", containerID, name, err)
+	}
+	if resp.NetworkSettings == nil || resp.NetworkSettings.Networks[name] == nil {
+		return nil, nil
+	}
+	return resp.NetworkSettings.Networks[name].Aliases, nil
+}
+
+func (c *Client) connectNetwork(ctx context.Context, name, containerID string, settings *dockernetwork.EndpointSettings) error {
 	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
 	if err != nil {
 		return fmt.Errorf("docker: inspect network %q before connect: %w", name, err)
@@ -660,7 +681,7 @@ func (c *Client) NetworkConnect(ctx context.Context, name, containerID string) e
 	if alreadyConnected(inspect.Containers, containerID) {
 		return nil
 	}
-	if err := c.cli.NetworkConnect(ctx, name, containerID, nil); err != nil {
+	if err := c.cli.NetworkConnect(ctx, name, containerID, settings); err != nil {
 		if cerrdefs.IsConflict(err) || cerrdefs.IsAlreadyExists(err) || strings.Contains(err.Error(), "already exists in network") {
 			return nil
 		}
