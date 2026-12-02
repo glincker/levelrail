@@ -207,7 +207,6 @@ func TestTakeover_NarrowAppsKeepOverlap(t *testing.T) {
 			}
 		}, true},
 		{"two replicas with a volume", func(d *store.DesiredService) { d.Replicas = 2 }, true},
-		{"writable volume without ports or streams", func(*store.DesiredService) {}, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

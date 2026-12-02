@@ -230,8 +230,10 @@ func socketPath(p string) bool {
 // a named volume, or a writable bind that is not a socket. Read-only
 // binds (config, certs) are safe to share.
 func writableData(desired *store.DesiredService) bool {
-	if len(desired.Volumes) > 0 {
-		return true
+	for _, v := range desired.Volumes {
+		if !v.ReadOnly {
+			return true
+		}
 	}
 	for _, m := range desired.BindMounts {
 		if !m.ReadOnly && !socketPath(m.HostPath) {
@@ -242,20 +244,11 @@ func writableData(desired *store.DesiredService) bool {
 }
 
 // holdsExclusiveData is the stop-first rule for single-writer data: one
-// replica with writable storage AND a host-level claim (a fixed host port or
-// a stream port) that already forces a single running release. A volume
-// alone keeps the overlap; databases that lock a volume use
-// strategy: recreate.
-func holdsExclusiveData(desired *store.DesiredService, pinned []store.PublishedPort, streamPorts map[int]bool) bool {
-	if desired.Replicas > 1 || !writableData(desired) {
-		return false
-	}
-	for _, p := range pinned {
-		if p.HostPort > 0 {
-			return true
-		}
-	}
-	return len(streamPorts) > 0
+// replica with writable storage always stops the old release before the new
+// one starts, since two writers on one volume corrupt stores that lock or
+// journal it (KRaft logs, databases). Stateless services keep the overlap.
+func holdsExclusiveData(desired *store.DesiredService, _ []store.PublishedPort, _ map[int]bool) bool {
+	return desired.Replicas <= 1 && writableData(desired)
 }
 
 func holdsStreamHostPort(cs docker.ContainerState, ports map[int]bool) bool {
