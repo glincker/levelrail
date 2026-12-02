@@ -554,7 +554,12 @@
       "test": "Probar conexión",
       "testFailed": "\"{{name}}\" no pudo conectarse.",
       "testOk": "\"{{name}}\" se conectó correctamente.",
-      "testing": "Probando..."
+      "testing": "Probando...",
+      "drill": "Simulacro de restauración",
+      "drilling": "Ejecutando simulacro...",
+      "drillOk": "\"{{name}}\" superó el simulacro de restauración.",
+      "drillFailed": "\"{{name}}\" falló el simulacro de restauración.",
+      "drillDeleteAllowed": "Estas credenciales pueden borrar objetos, así que una clave filtrada podría borrar copias. Activa el bloqueo de objetos o una política que impida borrar."
     },
     "title": "Destinos de copias de seguridad"
   },
@@ -4480,5 +4485,17 @@
     "cropPreview": "Round crop preview",
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar"
+  },
+  "cpBackupStatus": {
+    "title": "Estado de la programación",
+    "lastOk": "Última copia",
+    "lastSkip": "Última omitida",
+    "lastSkipHint": "Poco disco",
+    "lastError": "Último error",
+    "retention": "Retención",
+    "never": "Nunca",
+    "none": "Ninguno",
+    "scheduleOff": "Las copias programadas están desactivadas.",
+    "refresh": "Actualizar"
   }
 }

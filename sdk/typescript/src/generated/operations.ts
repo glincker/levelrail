@@ -2314,6 +2314,7 @@ export const operations = {
   handleListStorageProviders: ["GET","/api/v1/storage/providers",0,0],
   handleListControlPlaneBackups: ["GET","/api/v1/system/backups",0,0],
   handleCreateControlPlaneBackup: ["POST","/api/v1/system/backups",1,0],
+  handleControlPlaneBackupStatus: ["GET","/api/v1/system/backups/status",0,0],
   handleDeleteControlPlaneBackup: ["DELETE","/api/v1/system/backups/{name}",0,0],
   handleDownloadControlPlaneBackup: ["GET","/api/v1/system/backups/{name}/download",0,0],
   handleVerifyControlPlaneBackup: ["POST","/api/v1/system/backups/{name}/verify",1,0],

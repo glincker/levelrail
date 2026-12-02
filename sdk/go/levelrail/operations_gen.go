@@ -365,6 +365,7 @@ var Operations = map[string]Operation{
 	"handleConnectionCatalog":                  {Method: "GET", Path: "/api/v1/connections/catalog", HasBody: false, Stream: false},
 	"handleConsumeSessionLink":                 {Method: "POST", Path: "/api/v1/auth/session-links/consume", HasBody: true, Stream: false},
 	"handleConsumeSessionLinkGET":              {Method: "GET", Path: "/api/v1/auth/session-links/{token}/consume", HasBody: false, Stream: false},
+	"handleControlPlaneBackupStatus":           {Method: "GET", Path: "/api/v1/system/backups/status", HasBody: false, Stream: false},
 	"handleControlPlaneDREscrow":               {Method: "POST", Path: "/api/v1/system/control-plane-dr/escrow", HasBody: true, Stream: false},
 	"handleConvertEnvToSecret":                 {Method: "POST", Path: "/api/v1/apps/{name}/env/{key}/convert-to-secret", HasBody: true, Stream: false},
 	"handleCoolifyExitReport":                  {Method: "POST", Path: "/api/v1/migration/coolify/exit-report", HasBody: true, Stream: false},

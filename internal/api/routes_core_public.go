@@ -62,6 +62,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	// token hash, so every verb is AbilityRoot, including the read ones.
 	mux.HandleFunc("POST /api/v1/system/backups", rt.requireAbility(AbilityRoot, rt.handleCreateControlPlaneBackup))
 	mux.HandleFunc("GET /api/v1/system/backups", rt.requireAbility(AbilityRoot, rt.handleListControlPlaneBackups))
+	mux.HandleFunc("GET /api/v1/system/backups/status", rt.requireAbility(AbilityRoot, rt.handleControlPlaneBackupStatus))
 	mux.HandleFunc("GET /api/v1/system/backups/{name}/download", rt.requireAbility(AbilityRoot, rt.handleDownloadControlPlaneBackup))
 	mux.HandleFunc("POST /api/v1/system/backups/{name}/verify", rt.requireAbility(AbilityRoot, rt.handleVerifyControlPlaneBackup))
 	mux.HandleFunc("DELETE /api/v1/system/backups/{name}", rt.requireAbility(AbilityRoot, rt.handleDeleteControlPlaneBackup))

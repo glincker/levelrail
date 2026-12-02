@@ -1147,5 +1147,26 @@
     "rulesTitle": "Rules",
     "rulesCount": "{{count}} rules, applied on the next reconcile pass",
     "rowActions": "Actions for rule {{target}}"
+  },
+  "cpBackupStatus": {
+    "title": "État de la planification",
+    "lastOk": "Dernière sauvegarde",
+    "lastSkip": "Dernière ignorée",
+    "lastSkipHint": "Disque presque plein",
+    "lastError": "Dernière erreur",
+    "retention": "Rétention",
+    "never": "Jamais",
+    "none": "Aucune",
+    "scheduleOff": "Les sauvegardes planifiées sont désactivées.",
+    "refresh": "Actualiser"
+  },
+  "backupTargetsPage": {
+    "table": {
+      "drill": "Exercice de restauration",
+      "drilling": "Exercice en cours...",
+      "drillOk": "\"{{name}}\" a réussi l'exercice de restauration.",
+      "drillFailed": "\"{{name}}\" a échoué à l'exercice de restauration.",
+      "drillDeleteAllowed": "Ces identifiants peuvent supprimer des objets, donc une clé divulguée pourrait effacer des sauvegardes. Activez le verrouillage d'objets ou une politique qui interdit la suppression."
+    }
   }
 }

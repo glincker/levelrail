@@ -1737,7 +1737,12 @@
       "testing": "Testing...",
       "testOk": "\"{{name}}\" connected successfully.",
       "testFailed": "\"{{name}}\" failed to connect.",
-      "encryption": "Dump encryption"
+      "encryption": "Dump encryption",
+      "drill": "Restore drill",
+      "drilling": "Drilling...",
+      "drillOk": "\"{{name}}\" passed the restore drill.",
+      "drillFailed": "\"{{name}}\" failed the restore drill.",
+      "drillDeleteAllowed": "These credentials can delete objects, so a leaked key could erase backups. Turn on object lock or a delete-denying policy."
     },
     "encryption": {
       "on": "Encrypted",
@@ -4480,5 +4485,17 @@
     "cropPreview": "Round crop preview",
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar"
+  },
+  "cpBackupStatus": {
+    "title": "Schedule status",
+    "lastOk": "Last backup",
+    "lastSkip": "Last skipped",
+    "lastSkipHint": "Low disk",
+    "lastError": "Last error",
+    "retention": "Retention",
+    "never": "Never",
+    "none": "None",
+    "scheduleOff": "Scheduled backups are off.",
+    "refresh": "Refresh"
   }
 }

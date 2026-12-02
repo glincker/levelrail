@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2506 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2507 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2415,6 +2415,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/onboarding/progress", Ability: "AbilityRoot", Group: "System", Handler: "handleUpdateOnboardingProgress", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/backups", Ability: "AbilityRoot", Group: "System", Handler: "handleListControlPlaneBackups", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/backups", Ability: "AbilityRoot", Group: "System", Handler: "handleCreateControlPlaneBackup", Description: "Control plane self-backups hold every stored secret ciphertext and token hash, so every verb is AbilityRoot, including the read ones."},
+	{Method: "GET", Path: "/api/v1/system/backups/status", Ability: "AbilityRoot", Group: "System", Handler: "handleControlPlaneBackupStatus", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/system/backups/{name}", Ability: "AbilityRoot", Group: "System", Handler: "handleDeleteControlPlaneBackup", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/backups/{name}/download", Ability: "AbilityRoot", Group: "System", Handler: "handleDownloadControlPlaneBackup", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/backups/{name}/verify", Ability: "AbilityRoot", Group: "System", Handler: "handleVerifyControlPlaneBackup", Description: ""},

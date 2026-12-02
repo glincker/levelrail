@@ -1134,5 +1134,26 @@
     "rulesTitle": "Rules",
     "rulesCount": "{{count}} rules, applied on the next reconcile pass",
     "rowActions": "Actions for rule {{target}}"
+  },
+  "cpBackupStatus": {
+    "title": "スケジュールの状態",
+    "lastOk": "最後のバックアップ",
+    "lastSkip": "最後のスキップ",
+    "lastSkipHint": "ディスク容量不足",
+    "lastError": "最後のエラー",
+    "retention": "保持数",
+    "never": "なし",
+    "none": "なし",
+    "scheduleOff": "スケジュールバックアップはオフです。",
+    "refresh": "更新"
+  },
+  "backupTargetsPage": {
+    "table": {
+      "drill": "復元ドリル",
+      "drilling": "ドリル実行中...",
+      "drillOk": "「{{name}}」は復元ドリルに合格しました。",
+      "drillFailed": "「{{name}}」は復元ドリルに失敗しました。",
+      "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。"
+    }
   }
 }

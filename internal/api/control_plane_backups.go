@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/diskguard"
@@ -88,6 +89,36 @@ func (rt *Router) handleListControlPlaneBackups(w http.ResponseWriter, _ *http.R
 		return
 	}
 	writeJSON(w, http.StatusOK, list)
+}
+
+// controlPlaneBackupStatusResource is the scheduler's last outcome; absent
+// fields mean that outcome has not happened in this process.
+type controlPlaneBackupStatusResource struct {
+	LastOKAt    *time.Time `json:"last_ok_at,omitempty"`
+	LastSkipAt  *time.Time `json:"last_skip_at,omitempty"`
+	LastSkip    string     `json:"last_skip,omitempty"`
+	LastErrorAt *time.Time `json:"last_error_at,omitempty"`
+	LastError   string     `json:"last_error,omitempty"`
+	Retain      int        `json:"retain"`
+	ScheduleOff bool       `json:"schedule_off"`
+}
+
+// handleControlPlaneBackupStatus sits beside the list route because the list
+// is a bare array that existing clients decode as one.
+func (rt *Router) handleControlPlaneBackupStatus(w http.ResponseWriter, _ *http.Request) {
+	if _, ok := rt.cpBackupsOrNotImplemented(w); !ok {
+		return
+	}
+	st := cpbackup.LocalBackupStatus()
+	out := controlPlaneBackupStatusResource{
+		LastOKAt: optTime(st.LastOKAt), LastSkipAt: optTime(st.LastSkipAt), LastSkip: st.LastSkip,
+		LastErrorAt: optTime(st.LastErrorAt), LastError: st.LastError,
+		ScheduleOff: rt.cpBackupScheduleDisabled(),
+	}
+	if rs := rt.RuntimeSettings(); rs != nil {
+		out.Retain = rs.Int(context.Background(), runtimesettings.KeyCPBackupRetain)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (rt *Router) handleDownloadControlPlaneBackup(w http.ResponseWriter, r *http.Request) {

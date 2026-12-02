@@ -1754,7 +1754,12 @@
       "testing": "Testando...",
       "testOk": "\"{{name}}\" conectou com sucesso.",
       "testFailed": "\"{{name}}\" falhou ao conectar.",
-      "encryption": "Criptografia de dumps"
+      "encryption": "Criptografia de dumps",
+      "drill": "Simulação de restauração",
+      "drilling": "Executando simulação...",
+      "drillOk": "\"{{name}}\" passou na simulação de restauração.",
+      "drillFailed": "\"{{name}}\" falhou na simulação de restauração.",
+      "drillDeleteAllowed": "Essas credenciais podem excluir objetos, então uma chave vazada poderia apagar backups. Ative o bloqueio de objetos ou uma política que negue exclusão."
     },
     "encryption": {
       "on": "Criptografado",
@@ -4526,5 +4531,17 @@
     "cropPreview": "Round crop preview",
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar"
+  },
+  "cpBackupStatus": {
+    "title": "Status do agendamento",
+    "lastOk": "Último backup",
+    "lastSkip": "Último ignorado",
+    "lastSkipHint": "Pouco disco",
+    "lastError": "Último erro",
+    "retention": "Retenção",
+    "never": "Nunca",
+    "none": "Nenhum",
+    "scheduleOff": "Os backups agendados estão desativados.",
+    "refresh": "Atualizar"
   }
 }

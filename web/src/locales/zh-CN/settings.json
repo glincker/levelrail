@@ -1718,7 +1718,12 @@
       "testing": "测试中...",
       "testOk": "“{{name}}”连接成功。",
       "testFailed": "“{{name}}”连接失败。",
-      "encryption": "转储加密"
+      "encryption": "转储加密",
+      "drill": "恢复演练",
+      "drilling": "演练中...",
+      "drillOk": "“{{name}}”通过了恢复演练。",
+      "drillFailed": "“{{name}}”未通过恢复演练。",
+      "drillDeleteAllowed": "这些凭据可以删除对象，因此泄露的密钥可能会清除备份。请开启对象锁定或禁止删除的策略。"
     },
     "encryption": {
       "on": "已加密",
@@ -4431,5 +4436,17 @@
     "cropPreview": "Round crop preview",
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar"
+  },
+  "cpBackupStatus": {
+    "title": "计划状态",
+    "lastOk": "上次备份",
+    "lastSkip": "上次跳过",
+    "lastSkipHint": "磁盘空间不足",
+    "lastError": "上次错误",
+    "retention": "保留数量",
+    "never": "从未",
+    "none": "无",
+    "scheduleOff": "计划备份已关闭。",
+    "refresh": "刷新"
   }
 }

@@ -24,9 +24,20 @@ export interface ControlPlaneBackupVerification {
   verified_at: string
 }
 
+export interface ControlPlaneBackupStatus {
+  last_ok_at?: string
+  last_skip_at?: string
+  last_skip?: string
+  last_error_at?: string
+  last_error?: string
+  retain: number
+  schedule_off: boolean
+}
+
 export const controlPlaneBackupKeys = {
   all: ['control-plane-backups'] as const,
   list: () => [...controlPlaneBackupKeys.all, 'list'] as const,
+  status: () => [...controlPlaneBackupKeys.all, 'status'] as const,
 }
 
 const BASE = '/api/v1/system/backups'
@@ -46,6 +57,25 @@ export async function fetchControlPlaneBackups(): Promise<
     )
   }
   return ((await res.json()) as ControlPlaneBackup[] | null) ?? []
+}
+
+export async function fetchControlPlaneBackupStatus(): Promise<ControlPlaneBackupStatus> {
+  const res = await fetch(`${BASE}/status`)
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `backup status failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as ControlPlaneBackupStatus
+}
+
+export function useControlPlaneBackupStatus() {
+  return useQuery({
+    queryKey: controlPlaneBackupKeys.status(),
+    queryFn: fetchControlPlaneBackupStatus,
+    retry: false,
+  })
 }
 
 export async function createControlPlaneBackup(): Promise<ControlPlaneBackup> {

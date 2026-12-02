@@ -1136,5 +1136,26 @@
     "rulesTitle": "Rules",
     "rulesCount": "{{count}} rules, applied on the next reconcile pass",
     "rowActions": "Actions for rule {{target}}"
+  },
+  "cpBackupStatus": {
+    "title": "Zeitplanstatus",
+    "lastOk": "Letztes Backup",
+    "lastSkip": "Zuletzt übersprungen",
+    "lastSkipHint": "Wenig Speicherplatz",
+    "lastError": "Letzter Fehler",
+    "retention": "Aufbewahrung",
+    "never": "Nie",
+    "none": "Keine",
+    "scheduleOff": "Geplante Backups sind ausgeschaltet.",
+    "refresh": "Aktualisieren"
+  },
+  "backupTargetsPage": {
+    "table": {
+      "drill": "Wiederherstellungsübung",
+      "drilling": "Übung läuft...",
+      "drillOk": "\"{{name}}\" hat die Wiederherstellungsübung bestanden.",
+      "drillFailed": "\"{{name}}\" hat die Wiederherstellungsübung nicht bestanden.",
+      "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet."
+    }
   }
 }

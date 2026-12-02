@@ -1777,7 +1777,12 @@
       "testing": "Проверка...",
       "testOk": "«{{name}}»: подключение успешно.",
       "testFailed": "«{{name}}»: не удалось подключиться.",
-      "encryption": "Шифрование дампов"
+      "encryption": "Шифрование дампов",
+      "drill": "Проверка восстановления",
+      "drilling": "Проверка...",
+      "drillOk": "«{{name}}» прошла проверку восстановления.",
+      "drillFailed": "«{{name}}» не прошла проверку восстановления.",
+      "drillDeleteAllowed": "Эти учётные данные могут удалять объекты, поэтому утёкший ключ мог бы стереть копии. Включите блокировку объектов или политику, запрещающую удаление."
     },
     "encryption": {
       "on": "Зашифровано",
@@ -4590,5 +4595,17 @@
     "cropPreview": "Round crop preview",
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar"
+  },
+  "cpBackupStatus": {
+    "title": "Состояние расписания",
+    "lastOk": "Последняя копия",
+    "lastSkip": "Последний пропуск",
+    "lastSkipHint": "Мало места на диске",
+    "lastError": "Последняя ошибка",
+    "retention": "Хранение",
+    "never": "Никогда",
+    "none": "Нет",
+    "scheduleOff": "Резервные копии по расписанию выключены.",
+    "refresh": "Обновить"
   }
 }

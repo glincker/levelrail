@@ -373,6 +373,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleConnectionCatalog": Operation("GET", "/api/v1/connections/catalog", False, False),
     "handleConsumeSessionLink": Operation("POST", "/api/v1/auth/session-links/consume", True, False),
     "handleConsumeSessionLinkGET": Operation("GET", "/api/v1/auth/session-links/{token}/consume", False, False),
+    "handleControlPlaneBackupStatus": Operation("GET", "/api/v1/system/backups/status", False, False),
     "handleControlPlaneDREscrow": Operation("POST", "/api/v1/system/control-plane-dr/escrow", True, False),
     "handleConvertEnvToSecret": Operation("POST", "/api/v1/apps/{name}/env/{key}/convert-to-secret", True, False),
     "handleCoolifyExitReport": Operation("POST", "/api/v1/migration/coolify/exit-report", True, False),
