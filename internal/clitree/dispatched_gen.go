@@ -270,6 +270,7 @@ var DispatchedVerbs = []string{
 	"dns01",
 	"do-app",
 	"docker-guard",
+	"dockerhub",
 	"docs",
 	"doctor",
 	"dokploy",

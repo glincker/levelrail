@@ -26,8 +26,12 @@ func runRegistries(prog string, args []string, stdout, stderr io.Writer, lookupE
 	case args[0] == "-h" || args[0] == "--help" || args[0] == "help":
 		_, _ = fmt.Fprint(stdout, registriesUsage(prog))
 		return exitOK
-	case args[0] == "dockerhub" && len(args) > 1 && args[1] == "tags":
-		return runRegistriesDockerHubTags(prog, args[2:], stdout, stderr, lookupEnv)
+	}
+	switch args[0] {
+	case "dockerhub":
+		if len(args) > 1 && args[1] == "tags" {
+			return runRegistriesDockerHubTags(prog, args[2:], stdout, stderr, lookupEnv)
+		}
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: unknown registries subcommand %q\n\n", prog, args[0])
 	_, _ = fmt.Fprint(stderr, registriesUsage(prog))
