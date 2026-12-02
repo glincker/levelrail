@@ -4,6 +4,10 @@ description: Measured idle footprint of the control plane at 0, 100, and 500 app
 "og:url": "https://docs.levelrail.com/performance"
 ---
 
+## Idle footprint on a 1 vCPU Ampere A1 VM
+
+Control plane idle RSS on a 1 vCPU Ampere A1 VM (Ubuntu 24.04, 5.8 GB RAM, v1.5.3, 4 test containers running) is 223 MB, measured 2026-11-18 (one run, 6 samples 30 seconds apart, range 212 to 223 MB, about 0.4 percent of one vCPU). The raw record is in [benchmark-results/2026-11-18-oracle-arm-1vcpu.md](benchmark-results/2026-11-18-oracle-arm-1vcpu.md).
+
 ## Method
 
 `scripts/bench-idle.sh` builds the control plane, boots it in dev mode in a
@@ -55,6 +59,8 @@ Read this honestly:
 - RSS and CPU are inside the run to run variance (10 to 15%). A profile does not make the process smaller, it makes less of it run.
 - The savings the profile is for do not show up as goroutines: a shorter retention, no listener on a public port, no mesh or plugin runtime, and fewer warnings. The pipeline engine now backs off to a one minute poll with no active run, which cuts wakeups from 30 per minute to 1 but is the same goroutine count.
 - The Linux baseline in `cmd/levelrail/testdata/footprint_baseline.json` has no profile rows yet. Record them on a Linux host with `FOOTPRINT_RECORD=1`.
+
+Set `APP_FOOTPRINT_RSS_BUDGET_MB` to a number to make the run fail when the minimal profile's idle RSS goes over it. Unset, no budget is asserted.
 
 Reproduce it: `APP_FOOTPRINT_IDLE_SECONDS=20 go test ./cmd/levelrail -run '^TestFootprint$' -v -count=1`. It takes about four minutes and is skipped under `-short`.
 

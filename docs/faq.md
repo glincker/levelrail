@@ -9,7 +9,7 @@ Levelrail, a self-hosted deployment platform, runs on your own Linux servers. Th
 
 ## What is Levelrail?
 
-Levelrail is a lightweight, self-hosted deployment platform. The control plane is one Go binary that idles at about 200 MB of RAM and 1.5 percent of one CPU on a 2 vCPU box; your apps use their own resources on top. For the full list by area, see [All features](/features).
+Levelrail is a lightweight, self-hosted deployment platform. The control plane is one Go binary that idles at 223 MB of RAM on a 1 vCPU Ampere A1 VM, measured 2026-11-18; your apps use their own resources on top. For the full list by area, see [All features](/features).
 
 ## Does Levelrail need Kubernetes?
 
@@ -21,7 +21,7 @@ Run the install script as root on a Linux server (amd64 or arm64, with systemd).
 
 ## How much memory does it use?
 
-About 200 MB of RAM and 1.5% of one CPU when idle, measured on a 2 vCPU box on 2026-10-19. The benchmark method is published so you can repeat it on your own hardware. See [Benchmarks](/benchmarks).
+About 223 MB of RAM when idle, measured on a 1 vCPU Ampere A1 VM on 2026-11-18 (one run). The benchmark method is published so you can repeat it on your own hardware. See [Benchmarks](/benchmarks).
 
 ## How do I deploy with git push?
 

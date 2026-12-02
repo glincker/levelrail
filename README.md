@@ -1,7 +1,7 @@
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/levelrail-lockup-dark.svg"><img src="docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
-<p><strong>Git push to production on your own servers.</strong><br>
-A self-hosted deployment platform in one Go binary. The control plane idles at about 200 MB of RAM (<a href="docs/performance.md">measured</a>), with 570+ one-click apps, rollbacks, previews, HTTPS and databases built in.</p>
+<p><strong>Deploy apps to your own server with git push. Light enough for a small VPS.</strong><br>
+A lightweight, self-hosted deployment platform that idles at 223 MB of RAM (1 vCPU Ampere A1 VM, <a href="docs/performance.md">measured</a> 2026-11-18). One Go binary gives you 570+ one-click apps, free HTTPS, databases, previews and instant rollbacks.</p>
 <p><code>brew install levelrail</code> &middot; <a href="#install"><b>Install</b></a> &middot; <a href="https://demo.levelrail.com"><b>Try the live demo</b></a></p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub stars"></a>
@@ -30,7 +30,7 @@ A self-hosted deployment platform in one Go binary. The control plane idles at a
 
 Levelrail is an open source, self-hosted PaaS that fits in one Go binary. It is a lighter alternative to Coolify, Dokku, Dokploy, CapRover and Kamal, and it gives you the Heroku, Vercel, Netlify or Railway workflow on servers you own: push to git, get a build, HTTPS and a URL.
 
-Running your own apps usually means gluing together Docker, a reverse proxy, certificates, CI, backups, a database and some monitoring, then keeping all of it patched. Levelrail is that glue, already assembled. The control plane idles at about 200 MB of RAM ([measured](docs/performance.md)), so a small VPS or a spare homelab machine is enough, and you can add more servers later with the node agent (beta). It suits solo developers, small teams, homelabs and agencies, and coding agents can drive it through an MCP server.
+Running your own apps usually means gluing together Docker, a reverse proxy, certificates, CI, backups, a database and some monitoring, then keeping all of it patched. Levelrail is that glue, already assembled. The control plane idles at 223 MB of RAM (1 vCPU Ampere A1 VM, [measured](docs/performance.md) 2026-11-18), so a small VPS or a spare homelab machine is enough, and you can add more servers later with the node agent (beta). It suits solo developers, small teams, homelabs and agencies, and coding agents can drive it through an MCP server.
 
 ```mermaid
 flowchart LR
@@ -238,7 +238,7 @@ Each claim links to the page that backs it. The status column follows [Feature s
 
 | What you get | Status | Evidence |
 | --- | --- | --- |
-| A control plane that idles at about 200 MB of RAM, in one Go binary | measured | [Performance](docs/performance.md), [Benchmarks](docs/benchmarks.md) |
+| A control plane that idles at 223 MB of RAM (1 vCPU Ampere A1 VM, measured 2026-11-18), in one Go binary | measured | [Performance](docs/performance.md), [Benchmarks](docs/benchmarks.md) |
 | `git push` to your own server over HTTPS, no provider, webhook or SSH key (GitHub webhook deploys are stable) | beta | [Deploy with git push](docs/git-push-deploy.md) |
 | Pinned-image rollback, readiness-gated rollouts and automatic rollback on a post-deploy watch | stable (latency signal beta) | [Deploy safety](docs/deploy-safety.md) |
 | Backups that are verified, with restore drills into a scratch resource | Postgres stable, other engines beta | [Prove your backups work](docs/prove-your-backups-work.md), [Backups and storage](docs/backups-and-storage.md) |
@@ -256,7 +256,7 @@ An open source (Apache 2.0) self-hosted PaaS in one Go binary. You push to git a
 
 ### Is it an alternative to Coolify, Dokku or Dokploy?
 
-They solve the same problem: deploying apps to your own servers. Levelrail is one Go binary whose control plane idles around 200 MB, and it comes with databases (backups and branches), preview environments, a multi-node agent (beta) and an MCP server. Side by side: [Coolify](docs/coolify-alternative.md), [Dokku](docs/dokku-alternative.md), [Dokploy](docs/dokploy-alternative.md).
+They solve the same problem: deploying apps to your own servers. Levelrail is one Go binary whose control plane idles at 223 MB (1 vCPU Ampere A1 VM, measured 2026-11-18), and it comes with databases (backups and branches), preview environments, a multi-node agent (beta) and an MCP server. Side by side: [Coolify](docs/coolify-alternative.md), [Dokku](docs/dokku-alternative.md), [Dokploy](docs/dokploy-alternative.md).
 
 ### Can it replace Heroku, Vercel, Netlify or Railway?
 
@@ -286,5 +286,5 @@ If Levelrail saves you a weekend, a [star](https://github.com/glincker/levelrail
 
 ## License
 
-Apache 2.0, see [LICENSE](LICENSE). Levelrail is built and maintained by [GLINR Studios](https://glinr.com) (Gagan Singh, aka GDS K S), who also make [theSVG](https://thesvg.org).
+Apache 2.0, see [LICENSE](LICENSE). Levelrail is built and maintained by [GLINR Studios](https://glinr.com) (Gagan Singh, aka GDS K S), who also make [theSVG](https://thesvg.org). Contributions are welcome, see [CONTRIBUTING](.github/CONTRIBUTING.md). The Levelrail name and logos are trademarks of GLINR Studios, and anything built on the code must keep the [NOTICE](NOTICE) and credit Levelrail, see [TRADEMARK.md](TRADEMARK.md).
 

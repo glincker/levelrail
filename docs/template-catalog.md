@@ -25,7 +25,7 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (643 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (646 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
@@ -36,10 +36,10 @@ Generated from `internal/catalog.Templates` plus registry-only templates (643 en
 | [Communication](#communication) | 31 |
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 51 |
-| [Developer Tools](#developer-tools) | 88 |
+| [Developer Tools](#developer-tools) | 90 |
 | [Finance](#finance) | 14 |
 | [Games](#games) | 5 |
-| [Infrastructure](#infrastructure) | 34 |
+| [Infrastructure](#infrastructure) | 35 |
 | [IoT](#iot) | 3 |
 | [Media](#media) | 60 |
 | [Monitoring](#monitoring) | 55 |
@@ -309,6 +309,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 
 | Template | Slogan | ID | Notes |
 | --- | --- | --- | --- |
+| [Apache Spark (local jobs)](https://spark.apache.org/docs/latest/submitting-applications.html) | Run Apache Spark jobs in a single container, once or on a repeating schedule, with results kept on a volume. | `spark-local` |  |
 | [Apache Tika Server](https://tika.apache.org/) | Detects and extracts text and metadata from over a thousand file types over a simple HTTP API. Single container, no storage. | `tika` |  |
 | [Appsmith](https://docs.appsmith.com) | A low-code platform for building internal tools and admin panels on top of your own data. | `appsmith` |  |
 | [Appwrite](https://appwrite.io/docs) | An open-source backend-as-a-service with auth, databases, storage, and functions behind one API. | `appwrite` |  |
@@ -379,6 +380,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Soketi](https://docs.soketi.app) | A simple, fast, Pusher-protocol-compatible WebSockets server for real-time app features. | `soketi` |  |
 | [SonarQube Community](https://docs.sonarsource.com/sonarqube-community-build) | Continuous code quality and security analysis across 30+ languages, with quality gates for every pull request. | `sonarqube` |  |
 | [Sonatype Nexus Repository](https://help.sonatype.com/en/sonatype-nexus-repository.html) | A universal artifact repository for Maven, npm, Docker, PyPI, and more, with proxying and caching. | `nexus` |  |
+| [Spark Notebook](https://spark.apache.org/docs/latest/api/python/getting_started/index.html) | JupyterLab with PySpark in local mode, protected by a generated access token, for learning and exploring data. | `spark-notebook` |  |
 | [Sshwifty](https://github.com/nirui/sshwifty) | A web based SSH and Telnet client you can open from any browser. | `sshwifty` |  |
 | [Strapi](https://docs.strapi.io/) | An open-source headless CMS with a customizable admin panel and a REST/GraphQL content API. | `strapi` |  |
 | [Svix](https://docs.svix.com/) | A webhooks sending service with retries, signatures, a message log and an HTTP API, backed by Postgres and Redis. Create applications and send events through the API with a token signed by your JWT secret. | `svix` |  |
@@ -434,6 +436,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [ActiveMQ Classic](https://activemq.apache.org/components/classic/documentation) | A message broker with JMS, AMQP and MQTT support and a web console, with a data volume. The console login is admin with the password admin, so change it right after the first sign in. | `activemq` |  |
 | [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome/wiki/Docker) | Network-wide ad and tracker blocking with a DNS server and a friendly admin dashboard. | `adguard-home` |  |
 | [Apache Kafka](https://kafka.apache.org/documentation/) | A single broker Apache Kafka in KRaft mode (no ZooKeeper) on the official image, with a persistent volume. It is not published on the host and speaks plaintext, so reach it only from other services in this project at kafka:9092. | `kafka` |  |
+| [Apache Kafka cluster](https://kafka.apache.org/documentation/) | A three broker Apache Kafka cluster in KRaft mode (no ZooKeeper) with SASL/SCRAM-SHA-512 sign in, topics replicated three times with two in sync, and an optional TLS switch. Brokers are not published on the host, so reach them from other services in this project at kafka-1:9092, kafka-2:9092 and kafka-3:9092 as user admin with the generated password. With TLS on, trust /tls/ca.crt from the kafka_tls volume. Topics are not created automatically. | `kafka-cluster` |  |
 | [Caddy](https://caddyserver.com/docs/) | A fast web server with automatic HTTPS and a simple config file, on the official image serving its default page. Mount your own Caddyfile or site files to host real sites. | `caddy` |  |
 | [Chisel](https://github.com/jpillora/chisel) | A fast TCP and UDP tunnel over HTTP secured by SSH, for reaching services behind firewalls. MIT licensed. The tunnel password is generated for you. | `chisel` |  |
 | [Cloudflare DDNS](https://github.com/favonia/cloudflare-ddns) | Keeps Cloudflare DNS records pointed at your current public IP address. | `cloudflare-ddns` |  |

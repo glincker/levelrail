@@ -440,7 +440,7 @@ proxy holds no certificate for this host. It is not an expired certificate.
 | `cert_expired` | A trusted certificate passed its end date. | Check why renewal fails in the proxy logs. |
 
 The wait budget is the runtime setting `ingress.proxy_cert_wait` (default 5m, seeded
-by `APP_PROXY_CERT_WAIT`, listed by `levelrail settings runtime`). A change applies on
+by `APP_PROXY_CERT_WAIT`, listed by `lrail settings runtime`). A change applies on
 the next check.
 
 Retry certificate request rewrites the route file twice, about two seconds apart, with a

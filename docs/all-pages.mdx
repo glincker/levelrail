@@ -25,6 +25,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Install on Oracle Cloud Always Free (Arm)](/install-on-oracle-cloud): Create an Always Free Arm VM on Oracle Cloud, open both firewall layers, install Levelrail, and what to know about capacity and idle reclamation.
 - [Run it on your laptop](/local-development): Start a private Levelrail instance on macOS or Linux with one command, deploy apps to name.localhost addresses, and reset it whenever you like.
 - [Desktop runtime (managed VM)](/desktop-runtime): Run Levelrail in a private Linux VM on your Mac. Experimental, Apple silicon first. Apps run isolated from your files, with no host Docker install.
+- [Desktop app](/desktop-app): A small macOS and Windows app that watches your Levelrail servers from the tray and opens each dashboard in its own window. Built from the open repository, with unsigned CI builds.
 - [Getting started](/getting-started): Install Levelrail on a Linux server with one command, open the dashboard, deploy a template and a Git app, then add a domain with HTTPS in about ten minutes.
 - [Zero to HTTPS](/zero-to-https): From the install command to a trusted HTTPS address, first on a test address and then on your own domain, with what each failure means.
 - [One command quickstart](/quickstart-one-command): Deploy a project with `levelrail-cli up`, which infers the name, port and build, then keep every advanced flag when you need it.
@@ -151,6 +152,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Running Levelrail in Docker](/docker): Run the Levelrail control plane and node agent as Docker containers from GitHub Container Registry or Docker Hub, with image tags and signatures.
 - [Zero-downtime deploys with Docker: readiness-gated cutover and rollback](/zero-downtime-deploys): How Levelrail ships without downtime: blue-green, rolling or recreate strategies gated on real readiness probes and digest-pinned images.
 - [Rollout control](/rollout-control): Tune rolling deploys with max_surge and max_unavailable, and protect running replicas with a min_available disruption budget.
+- [Staged agent update waves](/agent-update-waves): Update node agents in waves sized by a count or a percent, with a health gate between waves and pause, resume and abort from the CLI or API.
 - [Preview environments](/preview-environments): Run a copy of an app for each pull request with its own URL, caps and optional database, and have it torn down automatically when the pull request closes.
 - [Deploy contexts: env and build settings per kind of deploy](/deploy-contexts): Set env vars and static build settings separately for pull request previews, branch deploys and specific branches, and see the effective config for any deploy.
 
@@ -284,6 +286,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Command palette](/command-palette): Keyboard-first command palette and shortcuts for navigating the dashboard and running quick app actions.
 - [Keyboard shortcuts](/keyboard): Single-key shortcuts for the dashboard lists and the deployments page.
 - [Lower infrastructure cost](/lower-infrastructure-cost): Where Levelrail lowers infrastructure cost: one control plane instead of several paid services, commodity servers, sleep when idle, and no per-seat pricing.
+- [Running on a small server](/low-scale): What to set when Levelrail runs on a 1 GiB single CPU server, which numbers are measured, and which are still unproven.
 - [Cost estimate](/cost-estimate): How the app cost estimate of what this would cost elsewhere is calculated, its assumptions, and the env vars that correct the reference rates for your region.
 - [Usage and cost](/usage-and-cost): Cost showback per app, project, environment and team, how your own prices and server bills are allocated by measured usage, budgets with alerts and CSV export.
 - [Cost explorer and budgets](/cost-explorer): Explore cost by app, project, tag, node or kind, see a month end forecast, and set budgets that alert at thresholds or pause and throttle apps.

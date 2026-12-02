@@ -21,6 +21,7 @@ levelrail registry-credentials status <id> -o json
 levelrail registry-credentials limits <id> --refresh
 levelrail registry-credentials tags <id> library/nginx
 levelrail registry-credentials delete <id>
+levelrail-cli registries dockerhub tags nginx --q 1.27 --limit 20
 ```
 
 `status` and `limits` reuse a recent reading unless you pass `--refresh`.
@@ -30,6 +31,7 @@ levelrail registry-credentials delete <id>
 - `GET /api/v1/registry-credentials/{id}/dockerhub`: token status and limits.
 - `GET /api/v1/registry-credentials/{id}/limits`: pull limit only.
 - `GET /api/v1/registry-credentials/{id}/tags?repository=library/nginx`: tags.
+- `GET /api/v1/registries/dockerhub/tags?image=owner/name&q=prefix&limit=N`: tags with size and update time plus the pull limit left, also sent as `RateLimit-Limit` and `RateLimit-Remaining` headers. It uses the saved token when the caller may read sensitive data and browses anonymously otherwise. Results are cached in memory. The new app image field has a Browse tags button that calls it.
 - `POST /api/v1/registry-credentials/dockerhub/test`: check a token before saving it.
 
 ## Settings
@@ -39,8 +41,14 @@ Applied live, the environment variable only seeds the default:
 - `registry.dockerhub.limit_warn_percent`: warn below this percent of the limit.
 - `registry.dockerhub.limits_cache_seconds`: how long a reading is reused.
 - `registry.dockerhub.tag_page_size`: tags or repositories per request.
+- `registry.dockerhub.tag_cache_seconds`: how long the tag picker reuses a tag list (0 turns it off).
+- `registry.dockerhub.tag_max_limit`: most tags one picker request may ask for.
 - `registry.dockerhub.use_credential`: use the token for `docker.io` pulls.
+
+## Tested against
+
+The tag picker is tested against a fake Docker Hub only, not the live service.
 
 ## Verify it
 
-Run `levelrail registry-credentials status <id>`. A valid token prints its scopes and the pull limit. Run `levelrail doctor` to see the same checks with fixes. See [private registries](/private-registries#docker-hub) for the scopes to grant.
+Run `levelrail registry-credentials status <id>`. A valid token prints its scopes and the pull limit. Run `lrail doctor` to see the same checks with fixes. See [private registries](/private-registries#docker-hub) for the scopes to grant.

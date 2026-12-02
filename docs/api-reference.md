@@ -129,6 +129,7 @@ System endpoints for:
 | GET | /api/v1/system/slow-statements | AbilityRoot | handleGetSlowStatements |
 | GET | /api/v1/updates/self-upgrade/smoke | AbilityRead | handleSelfUpgradeSmoke |
 | POST | /api/v1/system/disk/gc | AbilityRoot | handleDiskGC |
+| GET | /api/v1/system/backups/status | AbilityRoot | handleControlPlaneBackupStatus |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 
@@ -348,6 +349,10 @@ Endpoints for:
 | GET | /api/v1/security/emergency-lock | AbilityRoot | handleGetEmergencyLock |
 | POST | /api/v1/security/emergency-lock | AbilityRoot | handleEmergencyLock |
 | POST | /api/v1/security/emergency-unlock | AbilityRoot | handleEmergencyUnlock |
+| GET | /api/v1/users/{id}/avatar | Public | handleGetUserAvatar |
+| GET | /api/v1/security/summary | AbilityRead | handleSecuritySummary |
+| GET | /api/v1/security/findings | AbilityRead | handleSecurityFindings |
+| GET | /api/v1/security/certificates/expiring | AbilityRead | handleExpiringCertificates |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -837,6 +842,10 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/supply-chain/exceptions | AbilityRead | handleListScanExceptions |
 | POST | /api/v1/apps/{name}/supply-chain/exceptions | AbilityWrite | handleCreateScanException |
 | DELETE | /api/v1/apps/{name}/supply-chain/exceptions/{id} | AbilityWrite | handleDeleteScanException |
+| GET | /api/v1/apps/{name}/commit-signing | AbilityRead | handleGetCommitSigning |
+| PUT | /api/v1/apps/{name}/commit-signing | AbilityWriteSensitive | handlePutCommitSigning |
+| GET | /api/v1/apps/{name}/egress-log | AbilityRead | handleAppEgressLog |
+| GET | /api/v1/apps/{name}/kafka | AbilityRead | handleGetKafkaView |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -1159,6 +1168,14 @@ Endpoints for:
 | POST | /api/v1/projects/import | AbilityWriteSensitive | handleImportProject |
 | GET | /api/v1/projects/{id}/apps | AbilityRead | handleListProjectApps |
 | GET | /api/v1/projects/{id}/databases | AbilityRead | handleListProjectDatabases |
+| GET | /api/v1/organizations/presets | AbilityRead | handleListOrganizationPresets |
+| GET | /api/v1/organizations/{id}/banner-image | AbilityRead | handleGetOrganizationBannerImage |
+| PUT | /api/v1/organizations/{id}/banner-image | AbilityWrite | handlePutOrganizationBannerImage |
+| DELETE | /api/v1/organizations/{id}/banner-image | AbilityWrite | handleDeleteOrganizationBannerImage |
+| POST | /api/v1/organizations/{id}/banner-image/import | AbilityWrite | handleImportOrganizationBannerImage |
+| POST | /api/v1/organizations/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateOrganizationEnvSecret |
+| POST | /api/v1/environments/{id}/env/secrets/{key}/rotate | Session | handleRotateEnvironmentEnvSecret |
+| POST | /api/v1/projects/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateProjectEnvSecret |
 
 ## Nodes
 
@@ -1490,6 +1507,7 @@ Endpoints for:
 | POST | /api/v1/domains/{domain}/dns/connect/start | AbilityRoot | handleDomainConnectStart |
 | GET | /api/v1/domains/dns/connect/return | AbilityRoot | handleDomainConnectReturn |
 | GET | /api/v1/domains/{domain}/dns/connect/status | AbilityRoot | handleDomainConnectStatus |
+| GET | /api/v1/backup-targets/local-status | AbilityRead | handleLocalBackupStatus |
 
 ## Built-in Container Registry
 
@@ -1580,6 +1598,8 @@ Endpoints for:
 | POST | /api/v1/backups/drill | AbilityWriteSensitive | handleBackupDrillLatest |
 | PUT | /api/v1/databases/{name}/backups/{historyId}/pin | AbilityWriteSensitive | handlePinBackup |
 | DELETE | /api/v1/databases/{name}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinBackup |
+| GET | /api/v1/backups/summary | AbilityRead | handleBackupsSummary |
+| GET | /api/v1/backups/fleet | AbilityRead | handleBackupsFleet |
 
 ## App Volume Backups / Restore
 
@@ -2718,6 +2738,22 @@ Routes that do not fit an existing group.
 | GET | /api/v1/clusters/{name}/deployments/{app}/rollout/history | AbilityRoot | handleGetK8sRolloutHistory |
 | POST | /api/v1/clusters/{name}/deployments/{app}/rollout/undo | AbilityRoot | handleUndoK8sRollout |
 | GET | /api/v1/clusters/{name}/workloads | AbilityRoot | handleListK8sWorkloads |
+| GET | /api/v1/account/avatar | Public | handleGetMyAvatar |
+| PUT | /api/v1/account/avatar | Public | handlePutMyAvatar |
+| DELETE | /api/v1/account/avatar | Public | handleDeleteMyAvatar |
+| POST | /api/v1/account/avatar/import | Public | handleImportMyAvatar |
+| GET | /api/v1/slo/summary | AbilityRead | handleSLOSummary |
+| GET | /api/v1/cloud/summary | AbilityRead | handleCloudSummary |
+| GET | /api/v1/me/preferences/ui-mode | Public | handleGetMeUIMode |
+| PUT | /api/v1/me/preferences/ui-mode | Public | handlePutMeUIMode |
+| DELETE | /api/v1/me/preferences/ui-mode | Public | handleDeleteMeUIMode |
+| GET | /api/v1/cloud/resources | AbilityRead | handleCloudResources |
+| POST | /api/v1/dashboards/import-url | AbilityWrite | handleImportDashboardURL |
+| GET | /api/v1/agent-update/rollout | AbilityRoot | handleAgentUpdateRollout |
+| POST | /api/v1/agent-update/rollout/pause | AbilityRoot | handleAgentUpdateRolloutControl |
+| POST | /api/v1/agent-update/rollout/resume | AbilityRoot | handleAgentUpdateRolloutControl |
+| POST | /api/v1/agent-update/rollout/abort | AbilityRoot | handleAgentUpdateRolloutControl |
+| GET | /api/v1/registries/dockerhub/tags | AbilityRead | handleDockerHubTagBrowse |
 | POST | /mcp | Public |  |
 
 ## See also
