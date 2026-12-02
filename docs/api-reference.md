@@ -364,6 +364,8 @@ Endpoints for:
 | PATCH | /api/v1/auth/passkeys/{id} | Session |  |
 | POST | /api/v1/auth/passkey-login/begin | Public |  |
 | POST | /api/v1/auth/passkey-login/finish | Public |  |
+| GET | /api/v1/security/findings | AbilityRead | handleSecurityFindings |
+| GET | /api/v1/security/certificates/expiring | AbilityRead | handleExpiringCertificates |
 
 </Accordion>
 
@@ -1595,6 +1597,7 @@ Endpoints for:
 | PUT | /api/v1/databases/{name}/backups/{historyId}/pin | AbilityWriteSensitive | handlePinBackup |
 | DELETE | /api/v1/databases/{name}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinBackup |
 | GET | /api/v1/backups/summary | AbilityRead | handleBackupsSummary |
+| GET | /api/v1/backups/fleet | AbilityRead | handleBackupsFleet |
 
 ## App Volume Backups / Restore
 
