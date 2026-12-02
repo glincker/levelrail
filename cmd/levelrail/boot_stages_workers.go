@@ -532,13 +532,15 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
-	if interval := controlPlaneBackupInterval(logger); interval > 0 {
-		cpBackups := cpbackup.NewManager(db, agentDataDir)
-		retain := controlPlaneBackupRetain(logger)
-		go cpBackups.Run(ctx, interval, retain, logger)
-	} else {
-		logger.Info("scheduled control plane backups disabled (APP_CONTROL_PLANE_BACKUP_INTERVAL=0)")
-	}
+	cpBackups := cpbackup.NewManager(db, agentDataDir)
+	go cpBackups.RunLive(ctx, func(c context.Context) cpbackup.Tuning {
+		rs := apiRouter.RuntimeSettings()
+		return cpbackup.Tuning{
+			Interval:     rs.Duration(c, runtimesettings.KeyCPBackupInterval),
+			Retain:       rs.Int(c, runtimesettings.KeyCPBackupRetain),
+			MinFreeBytes: int64(rs.Int(c, runtimesettings.KeyCPBackupMinFreeMB)) << 20,
+		}
+	}, logger)
 
 	// Fallback for a PR-closed webhook that never arrived; needs no master key.
 	go sweepOrphanPreviewsOnce(ctx, logger, apiRouter)

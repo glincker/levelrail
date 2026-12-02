@@ -18,7 +18,6 @@ import (
 
 const (
 	defaultControlPlaneBackupInterval = 24 * time.Hour
-	defaultControlPlaneBackupRetain   = 7
 )
 
 func controlPlaneBackupInterval(logger *slog.Logger) time.Duration {
@@ -32,19 +31,6 @@ func controlPlaneBackupInterval(logger *slog.Logger) time.Duration {
 		return defaultControlPlaneBackupInterval
 	}
 	return d
-}
-
-func controlPlaneBackupRetain(logger *slog.Logger) int {
-	raw := os.Getenv("APP_CONTROL_PLANE_BACKUP_RETAIN")
-	if raw == "" {
-		return defaultControlPlaneBackupRetain
-	}
-	var n int
-	if _, err := fmt.Sscanf(raw, "%d", &n); err != nil || n < 0 {
-		logger.Warn("invalid APP_CONTROL_PLANE_BACKUP_RETAIN, using the default", slog.String("value", raw))
-		return defaultControlPlaneBackupRetain
-	}
-	return n
 }
 
 // preMigrateSnapshotHook snapshots an existing database before pending

@@ -306,6 +306,9 @@ connections.expiry_warn
 containers.log_max_files
 containers.log_max_size_mb
 containers.restart_policy
+cp_backup.interval
+cp_backup.min_free_mb
+cp_backup.retain
 credential_expiry.reminder_interval
 credential_expiry.reminder_windows_days
 credential_expiry.rotation_grace

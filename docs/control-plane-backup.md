@@ -61,7 +61,8 @@ Snapshots sit on the same disk as the database. To survive losing the machine, s
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_CONTROL_PLANE_BACKUP_INTERVAL` | `24h` | How often a scheduled snapshot is taken. Go duration syntax. `0` disables scheduled snapshots. |
-| `APP_CONTROL_PLANE_BACKUP_RETAIN` | `7` | How many scheduled snapshots to keep. Older scheduled ones are deleted. |
+| `APP_CONTROL_PLANE_BACKUP_RETAIN` | `5` | How many scheduled snapshots to keep (1 to 365). Older scheduled ones are deleted, the newest verified one never is. Also a live setting. |
+| `APP_CONTROL_PLANE_BACKUP_MIN_FREE_MB` | `512` | A scheduled snapshot is skipped with a warning when free disk is below this plus the last snapshot size. `0` turns it off. Also a live setting. |
 
 Manual snapshots (created from the CLI or API) and pre-upgrade snapshots are never deleted automatically.
 
