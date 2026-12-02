@@ -67,6 +67,7 @@ type Effective struct {
 
 // BuiltinDefaults are the defaults with no environment set.
 func BuiltinDefaults() Effective {
+	// ref: c4ba533d0af6
 	return Effective{
 		SuccessThreshold:     2,
 		StableWindow:         10 * time.Second,

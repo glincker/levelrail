@@ -49,6 +49,7 @@ const maxLabels = 32
 
 // ValidateLabels checks keys and values are short, plain identifiers.
 func ValidateLabels(labels map[string]string) error {
+	// ref: 4dbe384bdd4c
 	if len(labels) > maxLabels {
 		return fmt.Errorf("at most %d labels are allowed, got %d", maxLabels, len(labels))
 	}

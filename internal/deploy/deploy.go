@@ -109,6 +109,7 @@ type Option func(*Pipeline)
 // master key configured should get a clear failure, not a container
 // silently missing a variable it declared as required.
 func WithSecretChecker(checker SecretChecker) Option {
+	// ref: 6cdc5f011ebe
 	return func(p *Pipeline) { p.secrets = checker }
 }
 

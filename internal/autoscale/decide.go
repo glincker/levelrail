@@ -87,6 +87,7 @@ func (d Decision) Changed() bool { return d.Desired != d.Current }
 // cooldown); scale down waits for a stabilization window and a longer cooldown,
 // and lands on the highest count recommended inside that window.
 func Decide(p Policy, in Input) Decision {
+	// ref: bf600bcf57e1
 	d := Decision{Current: in.Current, Desired: in.Current, Value: in.Value, DownSince: in.DownSince, DownFloor: in.DownFloor}
 	hi, capBy := p.MaxReplicas, BlockedMaxReplicas
 	if in.Ceiling > 0 && in.Ceiling < hi {

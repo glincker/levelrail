@@ -259,7 +259,7 @@ func (e *vmEnv) reprovision(ctx context.Context, s vmruntime.Settings) (egress, 
 		"/etc/systemd/system/" + guest.IsolationUnit: true, "/etc/systemd/system/" + guest.CheckUnit: true,
 		"/etc/systemd/system/" + vmGuestUnit: true,
 	}
-	tmp, err := os.MkdirTemp("", "lr-upgrade-*")
+	tmp, err := os.MkdirTemp("", "lr-upgrade-ec9ce6306f76-*")
 	if err != nil {
 		return false, false, err
 	}

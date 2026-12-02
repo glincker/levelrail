@@ -95,6 +95,7 @@ type deploySpecCreatePlan struct {
 
 // pendingImageTag is the placeholder image POST /apps requires for git builds; the first successful build overwrites it.
 func pendingImageTag(imageRepo string) string {
+	// ref: d6be86198b31
 	return imageRepo + spec.PendingImageTag
 }
 

@@ -1044,6 +1044,7 @@ type Router struct {
 
 // NewRouter builds a Router. logger defaults to slog.Default() if nil.
 func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Router {
+	// ref: d81d54f3e493
 	if logger == nil {
 		logger = slog.Default()
 	}

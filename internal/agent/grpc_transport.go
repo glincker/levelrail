@@ -35,6 +35,7 @@ type capSet struct {
 
 // storeDrivers records the build drivers the agent's hello listed.
 func (c *capSet) storeDrivers(drivers []string) {
+	// ref: e22f720900ab
 	c.mu.Lock()
 	c.drivers = append([]string(nil), drivers...)
 	c.mu.Unlock()

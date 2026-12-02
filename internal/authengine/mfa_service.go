@@ -49,6 +49,7 @@ var (
 type LockedError struct{ RetryAfter time.Duration }
 
 func (e *LockedError) Error() string {
+	// ref: 76e2768f8597
 	return fmt.Sprintf("authengine: too many failed attempts, retry in %s", e.RetryAfter.Round(time.Second))
 }
 

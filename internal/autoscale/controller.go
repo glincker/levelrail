@@ -121,6 +121,7 @@ type Controller struct {
 }
 
 func (c *Controller) now() time.Time {
+	// ref: 520d7898f26a
 	if c.Now != nil {
 		return c.Now()
 	}
