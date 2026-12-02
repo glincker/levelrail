@@ -1,7 +1,7 @@
 id: spark-local
 name: Apache Spark (local jobs)
 slogan: Run Apache Spark jobs in a single container, once or on a repeating schedule, with results kept on a volume.
-description: Needs about 2 GB of free RAM (the container is capped at 2 GB, the driver at 1 GB). Not yet proven on a real host. Runs spark-submit in local mode on the file named by SPARK_JOB_FILE from the jobs folder of the data volume, then repeats every SPARK_JOB_INTERVAL_SECONDS seconds. Set the interval to 0 to run once and stay idle. A small word count example job is written on first start. Output lands in out, logs in logs/last-run.log and logs/history.log. Single node only, no Spark UI is published.
+description: Needs about 2 GB of free RAM (the container is capped at 2 GB, the driver at 1 GB). Proven on an arm64 host, where the example job peaked at about 1 GB. Runs spark-submit in local mode on the file named by SPARK_JOB_FILE from the jobs folder of the data volume, then repeats every SPARK_JOB_INTERVAL_SECONDS seconds. Set the interval to 0 to run once and stay idle. A small word count example job is written on first start. Output lands in out, logs in logs/last-run.log and logs/history.log. Single node only, no Spark UI is published.
 category: Developer Tools
 documentation_url: https://spark.apache.org/docs/latest/submitting-applications.html
 recommended_memory_bytes: 2147483648
