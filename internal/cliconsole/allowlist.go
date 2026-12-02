@@ -45,6 +45,7 @@ var allowlist = []AllowEntry{
 	{"apps egress get", "read: shows one record from the API, secrets masked server side"},
 	{"apps egress log", "read: lists records from the API"},
 	{"apps egress report", "read: lists records from the API"},
+	{"apps kafka", "read: shows topics and consumer lag from the API"},
 	{"apps error-tracking status", "read: reports status from the API"},
 	{"apps errors get", "read: shows one record from the API, secrets masked server side"},
 	{"apps errors list", "read: lists records from the API"},

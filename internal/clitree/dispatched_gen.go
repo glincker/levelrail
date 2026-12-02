@@ -422,6 +422,7 @@ var DispatchedVerbs = []string{
 	"join-token",
 	"join-tokens",
 	"k8s",
+	"kafka",
 	"keep",
 	"key-policy",
 	"key-status",

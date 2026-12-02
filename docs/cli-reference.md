@@ -425,6 +425,7 @@ levelrail-cli apps egress set <name> --allow host:port[-port] [--allow host:port
 levelrail-cli apps egress clear <name> [flags]
 levelrail-cli apps egress report <name> [flags]
 levelrail-cli apps egress log <name> [--limit N] [flags]
+levelrail-cli apps kafka <name> [flags]
 levelrail-cli apps exec-access enable|disable|status <name> [flags]
 levelrail-cli apps runtime show <name> [--service NAME] [flags]
 levelrail-cli apps runtime set <name> [--service NAME] [--tmpfs P:size=64m] [--ulimit nofile=65536] [--init] [--stop-timeout N] [--extra-host H:IP] [--dns IP] [--sysctl K=V] [--pids-limit N] [--unset KEYS] [flags]
@@ -435,6 +436,7 @@ levelrail-cli apps runtime set <name> [--service NAME] [--tmpfs P:size=64m] [--u
 - `apps streams` forwards a host port to one container port as raw TCP (only `tcp` is supported). A stream change takes effect on the app's next container recreation, such as an image change or `apps restart`.
 - `apps egress` restricts an app's outbound traffic to the declared `host:port` pairs; with nothing configured, egress is unrestricted. DNS and loopback traffic stay open regardless.
 - `apps runtime` shows or changes a service's container options (see [Runtime options](/runtime-options)). A flag replaces that option and the rest stay; `--unset` clears options. A change recreates the container.
+- `apps kafka` shows a Kafka cluster app's topics and consumer group lag (read only).
 - `apps exec-access` is on by default. When disabled, `apps exec` and the interactive terminal are refused whatever abilities the token has.
 
 ### Run, logs and metrics
