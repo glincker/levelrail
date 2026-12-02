@@ -286,5 +286,5 @@ If Levelrail saves you a weekend, a [star](https://github.com/glincker/levelrail
 
 ## License
 
-Apache 2.0, see [LICENSE](LICENSE). Levelrail is built and maintained by [GLINR Studios](https://glinr.com) (Gagan Singh, aka GDS K S), who also make [theSVG](https://thesvg.org).
+Apache 2.0, see [LICENSE](LICENSE). Levelrail is built and maintained by [GLINR Studios](https://glinr.com) (Gagan Singh, aka GDS K S), who also make [theSVG](https://thesvg.org). The Levelrail name and logos are trademarks of GLINR Studios, see [TRADEMARK.md](TRADEMARK.md). Forks must rename the product and keep the [NOTICE](NOTICE).
 
