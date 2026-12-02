@@ -91,7 +91,7 @@ The Jobs tab of a Spark app has a Spark section with the run history, a driver l
 
 ## Read a Kafka topic from a Spark job
 
-This example reads a topic from the `kafka-cluster` template, counts messages per key and writes the result as Parquet. It has not been run against a live cluster yet, so treat it as a starting point. It needs the Spark app and the Kafka brokers on one project network, and the first run downloads the Kafka connector from Maven, so the server needs outbound internet.
+This example reads a topic from the `kafka-cluster` template, counts messages per key and writes the result as Parquet. It has not been run to the end against a live cluster yet, so treat it as a starting point. The Spark app and the Kafka brokers are separate apps on separate Docker networks, so put them on one private network first (`levelrail-cli private-networks create data --members <kafka-app>,<spark-app>`, see [Private networks](/private-networks)). On that shared network a broker answers to its container name, not to `kafka-1`, and the brokers advertise `kafka-1` to clients, so name resolution of the advertised address is not proven yet. The first run downloads the Kafka connector from Maven, so the server needs outbound internet, and the 4.3.0 connector pulls about 60 MB of jars into the ivy folder.
 
 Save this as `/opt/spark/work-dir/jobs/kafka_counts.py` in the Spark app volume:
 
@@ -109,8 +109,6 @@ jaas = (
 
 spark = (
     SparkSession.builder.appName("kafka-counts")
-    .config("spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.13:4.3.0")
-    .config("spark.jars.ivy", "/opt/spark/work-dir/.ivy2")
     .getOrCreate()
 )
 
@@ -131,7 +129,9 @@ counts.write.mode("overwrite").parquet("/opt/spark/work-dir/out/kafka_counts")
 spark.stop()
 ```
 
-Set `KAFKA_USER` to `admin` and `KAFKA_PASSWORD` to the generated Kafka password as environment values on the Spark app, create the `events` topic first (the cluster does not create topics on its own), then run it:
+`spark-submit` starts the JVM before the script runs, so `spark.jars.packages` set inside the script is ignored and the read fails with `KAFKA_DATA_SOURCE_NOT_ENABLED`. Put the connector in a Spark conf folder on the volume instead: create `/opt/spark/work-dir/conf/spark-defaults.conf` with the two lines `spark.jars.packages org.apache.spark:spark-sql-kafka-0-10_2.13:4.3.0` and `spark.jars.ivy /opt/spark/work-dir/.ivy2` (the container user has no home, so Ivy needs that folder), copy the files of `/opt/spark/conf` next to it, and set `SPARK_CONF_DIR=/opt/spark/work-dir/conf` on the Spark app.
+
+Set `KAFKA_USER` to `admin` and `KAFKA_PASSWORD` to the generated Kafka password as environment values on the Spark app (a template app is named `<name>-spark`, for example `levelrail-cli env set spark-local-spark KAFKA_USER=admin ...`), create the `events` topic first (the cluster does not create topics on its own), then run it:
 
 ```bash
 levelrail-cli jobs run spark-local --spark /opt/spark/work-dir/jobs/kafka_counts.py --wait
