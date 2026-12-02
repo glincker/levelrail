@@ -65,7 +65,7 @@ levelrail-cli apps secrets rotation replace web JWT_SECRET --value-file ./new-se
 
 ## Limits
 
-- Per-app secrets are covered by policy. The rotation engine can also rotate a shared variable (policy service name starting with `shared:`) and restarts its consuming apps one at a time, stopping at the first failure. Dashboard and API wiring for shared policies is not shipped yet.
+- Per-app secrets are covered by policy. The rotation engine can also rotate a shared variable (policy service name starting with `shared:`) and restarts its consuming apps one at a time, stopping at the first failure.
 - Database role passwords keep their own [rotation path](database-access.md). A policy does not rotate them, because nothing would receive the new password.
 - Generated values are random hex strings. A secret that must follow a specific format should not be auto-rotated.
 - Apps that read `<KEY>_PREVIOUS` get a grace window. Apps that do not move to the new value at the restart.
@@ -141,3 +141,5 @@ levelrail shared-env rotate --scope project --id <id> DB_PASS
 ```
 
 The route is `POST /api/v1/{projects|organizations|environments}/{id}/env/secrets/{key}/rotate`. It writes a new value (the request value, or a generated one) and restarts the apps that inherit the scope one at a time, stopping at the first failed restart. Run it again after a failure: the value already written is kept and only the apps that have not restarted since the rotation are restarted. Apps are matched by their project or environment, and an organization covers the apps of its projects.
+
+Each app that picks up the new value gets its own audit entry (`secret.rotate.consumer`, or `secret.rotate.consumer_failed` for the one that stopped the run). A failed run names the apps updated so far in the server log. Two live settings pace the run: `secrets.rotation_batch_size` (apps per run, 0 for all, the next call or sweep continues with the rest) and `secrets.rotation_pause` (wait between apps, default 5s). This path is covered by unit tests with fakes and is unproven on a real host.

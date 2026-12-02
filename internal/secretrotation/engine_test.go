@@ -446,3 +446,57 @@ func TestSharedRetryRestartsOnlyUnfinishedConsumers(t *testing.T) {
 		t.Fatalf("state = %s", st.policies[scope+"/DB_PASS"].State)
 	}
 }
+
+func TestSharedRotationBatchAuditsEachApp(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, State: store.SecretRotationIdle}
+	e, st, fb, au := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false, "c": false}
+	tb := &trackedBackend{sharedBackend: &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b", "c"}}, done: map[string]bool{}}
+	e.Backend = tb
+	e.ConsumerBatch = func(context.Context) int { return 2 }
+
+	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(tb.restarted, ","); got != "a,b" {
+		t.Fatalf("first run restarted %q, want a,b", got)
+	}
+	if st.policies[scope+"/DB_PASS"].State != store.SecretRotationPending {
+		t.Fatalf("state = %s, want pending", st.policies[scope+"/DB_PASS"].State)
+	}
+	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(tb.restarted, ","); got != "a,b,c" {
+		t.Fatalf("restarted %q, want a,b,c", got)
+	}
+	n := 0
+	for _, a := range au.actions {
+		if strings.HasPrefix(a, ActionRotateConsumer+":") {
+			n++
+		}
+	}
+	if n != 3 {
+		t.Fatalf("consumer audit entries = %d, want 3: %v", n, au.actions)
+	}
+}
+
+func TestSharedRotationFailureNamesUpdatedApps(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, State: store.SecretRotationIdle}
+	e, _, fb, au := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false}
+	e.Backend = &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b"}, failOn: "b"}
+	err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice")
+	if err == nil || !strings.Contains(err.Error(), "b failed, apps updated so far: [a]") {
+		t.Fatalf("error = %v", err)
+	}
+	found := false
+	for _, a := range au.actions {
+		found = found || strings.HasPrefix(a, ActionRotateConsumerFailed+":b/")
+	}
+	if !found {
+		t.Fatalf("no failed-consumer audit: %v", au.actions)
+	}
+}

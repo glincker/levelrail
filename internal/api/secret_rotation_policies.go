@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretrotation"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -41,6 +42,18 @@ func (rt *Router) SetSecretRotation(st SecretRotationStore, maxPerPass int, dueS
 		Audit:      rotationAuditor{rt: rt},
 		Logger:     rt.logger,
 		MaxPerPass: maxPerPass,
+		ConsumerBatch: func(ctx context.Context) int {
+			if rt.runtimeSettings == nil {
+				return 0
+			}
+			return rt.runtimeSettings.Int(ctx, runtimesettings.KeySecretRotationBatch)
+		},
+		ConsumerPause: func(ctx context.Context) time.Duration {
+			if rt.runtimeSettings == nil {
+				return 0
+			}
+			return rt.runtimeSettings.Duration(ctx, runtimesettings.KeySecretRotationPause)
+		},
 	}
 	if dueSoon <= 0 {
 		dueSoon = secretrotation.DefaultDueSoon

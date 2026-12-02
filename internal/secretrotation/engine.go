@@ -28,6 +28,9 @@ const (
 	ActionRestartFailed = "secret.rotate.restart_failed"
 	ActionRotateFailed  = "secret.rotate.failed"
 	ActionGraceExpired  = "secret.rotate.grace_expired"
+	// ActionRotateConsumer is one audit entry per app that picked up a shared value.
+	ActionRotateConsumer       = "secret.rotate.consumer"
+	ActionRotateConsumerFailed = "secret.rotate.consumer_failed"
 
 	secretByteLen = 32
 	systemActor   = "system"
@@ -92,7 +95,12 @@ type Engine struct {
 	Now     func() time.Time
 	// MaxPerPass bounds scheduled rotations per pass so restarts spread out.
 	MaxPerPass int
-	mu         sync.Mutex
+	// ConsumerBatch caps apps restarted per shared rotation run (live setting,
+	// 0 means no cap). The rest stay pending and a repeat call or sweep goes on.
+	ConsumerBatch func(ctx context.Context) int
+	// ConsumerPause is the wait between two consumer restarts (live setting).
+	ConsumerPause func(ctx context.Context) time.Duration
+	mu            sync.Mutex
 }
 
 func (e *Engine) now() time.Time {
@@ -297,7 +305,16 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 		return e.restartFailed(ctx, p, actor, err)
 	}
 	tracker, _ := e.Backend.(RestartTracker)
-	for _, app := range apps {
+	batch := 0
+	if e.ConsumerBatch != nil {
+		batch = e.ConsumerBatch(ctx)
+	}
+	var pause time.Duration
+	if e.ConsumerPause != nil {
+		pause = e.ConsumerPause(ctx)
+	}
+	var updated []string
+	for i, app := range apps {
 		if tracker != nil && !p.LastRotatedAt.IsZero() {
 			done, terr := tracker.RestartedSince(ctx, app, p.LastRotatedAt)
 			if terr != nil {
@@ -314,8 +331,23 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 		if !exists || suspended {
 			continue
 		}
+		if len(updated) > 0 && pause > 0 {
+			if werr := sleepCtx(ctx, pause); werr != nil {
+				return e.restartFailed(ctx, p, actor, werr)
+			}
+		}
 		if rerr := e.Backend.Restart(ctx, app); rerr != nil {
-			return e.restartFailed(ctx, p, actor, rerr)
+			e.audit(ctx, ActionRotateConsumerFailed, app, p.EnvKey, actor)
+			return e.restartFailed(ctx, p, actor, fmt.Errorf("%s failed, apps updated so far: [%s]: %w", app, strings.Join(updated, ", "), rerr))
+		}
+		e.audit(ctx, ActionRotateConsumer, app, p.EnvKey, actor)
+		updated = append(updated, app)
+		if batch > 0 && len(updated) >= batch && i < len(apps)-1 {
+			p.State, p.LastError = store.SecretRotationPending, ""
+			if err := e.Store.SaveSecretRotationProgress(ctx, p, e.now()); err != nil {
+				return fmt.Errorf("secretrotation: save progress: %w", err)
+			}
+			return nil
 		}
 	}
 	p.State, p.LastError = store.SecretRotationIdle, ""
@@ -323,6 +355,17 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 		return fmt.Errorf("secretrotation: save progress: %w", err)
 	}
 	return nil
+}
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
 }
 
 func (e *Engine) restartFailed(ctx context.Context, p store.SecretRotationPolicy, actor string, cause error) error {

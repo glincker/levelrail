@@ -154,6 +154,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SECRETREF_MAX_REF` | [`secrets.ref_max_ref_bytes`](/runtime-settings#security) | `1024` |
 | `APP_SECRETS_REQUIRE_REF_ENVIRONMENTS` | [`secrets.require_ref_environments`](/runtime-settings#security) | empty |
 | `APP_SECRETS_REQUIRE_REF_MODE` | [`secrets.require_ref_mode`](/runtime-settings#security) | `off` |
+| `APP_SECRET_ROTATION_BATCH` | [`secrets.rotation_batch_size`](/runtime-settings#security) | `0` |
+| `APP_SECRET_ROTATION_PAUSE` | [`secrets.rotation_pause`](/runtime-settings#security) | `5s` |
 | `APP_VAULT_CACHE_TTL_SECONDS` | [`secrets.vault_cache_ttl_seconds`](/runtime-settings#security) | `30` |
 | `APP_VAULT_TOKEN_RENEW_PERCENT` | [`secrets.vault_token_renew_percent`](/runtime-settings#security) | `80` |
 | `APP_AUDIT_SENSITIVE_READS` | [`security.audit_sensitive_reads`](/runtime-settings#security) | `true` |
