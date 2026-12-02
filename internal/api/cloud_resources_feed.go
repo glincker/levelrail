@@ -37,6 +37,14 @@ type cloudResourcesAccount struct {
 	Region    string               `json:"region,omitempty"`
 	Supported bool                 `json:"supported"`
 	Resources *cloudResourceCounts `json:"resources"`
+	// Regions is the per-region breakdown, present when several regions were read or one failed.
+	Regions []cloudResourcesRegion `json:"regions,omitempty"`
+	Error   string                 `json:"error,omitempty"`
+}
+
+type cloudResourcesRegion struct {
+	Region    string               `json:"region"`
+	Resources *cloudResourceCounts `json:"resources"`
 	Error     string               `json:"error,omitempty"`
 }
 
@@ -65,11 +73,13 @@ func (rt *Router) handleCloudResources(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: cloud resources: visibility", err)
 		return
 	}
-	limit, conc, timeout := 50, 4, 10*time.Second
+	limit, conc, timeout, maxRegions, policy := 50, 4, 10*time.Second, 5, runtimesettings.CloudRegionsDefault
 	if rt.runtimeSettings != nil {
 		limit = rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDashboardCloudAccounts)
 		conc = rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDashboardCloudConcurrency)
 		timeout = time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDashboardCloudTimeout)) * time.Second
+		maxRegions = rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDashboardCloudMaxRegions)
+		policy = rt.runtimeSettings.String(ctx, runtimesettings.KeyDashboardCloudRegions)
 	}
 	out := cloudResourcesResponse{Accounts: []cloudResourcesAccount{}, GeneratedAt: time.Now().UTC().Format(time.RFC3339)}
 	if len(accts) > limit {
@@ -88,9 +98,7 @@ func (rt *Router) handleCloudResources(w http.ResponseWriter, r *http.Request) {
 		go func() {
 			defer wg.Done()
 			defer func() { <-sem }()
-			cctx, cancel := context.WithTimeout(ctx, timeout)
-			defer cancel()
-			rt.fillAWSCounts(cctx, a, &rows[i])
+			rt.fillAWSCounts(ctx, a, &rows[i], resourceRegions(a, policy, maxRegions), timeout)
 		}()
 	}
 	wg.Wait()
@@ -98,22 +106,80 @@ func (rt *Router) handleCloudResources(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// fillAWSCounts reads the default region of one account; errors are reduced to a fixed phrase so no provider text leaks.
-func (rt *Router) fillAWSCounts(ctx context.Context, a store.CloudAccount, row *cloudResourcesAccount) {
+// resourceRegions lists the regions to read: the account default, or its configured allowlist when the policy says so, capped.
+func resourceRegions(a store.CloudAccount, policy string, maxRegions int) []string {
+	if policy == runtimesettings.CloudRegionsAllowed {
+		if l := allowedRegions(a); len(l) > 0 {
+			if len(l) > maxRegions {
+				l = l[:maxRegions]
+			}
+			return l
+		}
+	}
+	return []string{""}
+}
+
+// fillAWSCounts reads each chosen region of one account in turn and sums them; errors are reduced to a fixed phrase so no provider text leaks.
+func (rt *Router) fillAWSCounts(ctx context.Context, a store.CloudAccount, row *cloudResourcesAccount, regions []string, timeout time.Duration) {
+	total := &cloudResourceCounts{}
+	row.Resources = total
+	failedAll := true
+	for _, want := range regions {
+		rctx, cancel := context.WithTimeout(ctx, timeout)
+		rr := rt.awsRegionCounts(rctx, a, want)
+		cancel()
+		if rr.Error == "" {
+			failedAll = false
+		}
+		if rr.Region != "" && row.Region == "" {
+			row.Region = rr.Region
+		}
+		total.add(rr.Resources)
+		if len(regions) > 1 || rr.Error != "" {
+			row.Regions = append(row.Regions, rr)
+		}
+	}
+	if failedAll {
+		row.Error = cloudResourcesUnreachable
+	}
+}
+
+func addCount(dst **int, src *int) {
+	if src == nil {
+		return
+	}
+	if *dst == nil {
+		*dst = countPtr(0)
+	}
+	**dst += *src
+}
+
+func (c *cloudResourceCounts) add(o *cloudResourceCounts) {
+	if o == nil {
+		return
+	}
+	addCount(&c.EBSVolumes, o.EBSVolumes)
+	addCount(&c.EBSSnapshots, o.EBSSnapshots)
+	addCount(&c.RDSClusters, o.RDSClusters)
+	addCount(&c.ElastiCacheCluster, o.ElastiCacheCluster)
+	addCount(&c.Idle, o.Idle)
+}
+
+// awsRegionCounts reads one region; want "" means the account default region.
+func (rt *Router) awsRegionCounts(ctx context.Context, a store.CloudAccount, want string) cloudResourcesRegion {
 	counts := &cloudResourceCounts{}
-	row.Resources = counts
+	out := cloudResourcesRegion{Region: want, Resources: counts}
 	failed := false
-	region := ""
 	call := func(svc string, read func(c awsCall) (int, error)) *int {
 		if failed || !rt.awsServiceOn(svc) {
 			return nil
 		}
-		c, status, _ := rt.awsCallForAccount(ctx, a, svc, "")
+		c, status, _ := rt.awsCallForAccount(ctx, a, svc, want)
 		if status != 0 {
 			failed = true
 			return nil
 		}
-		region = c.region
+		out.Region = c.region
 		n, err := read(c)
 		if err != nil {
 			failed = true
@@ -141,8 +207,8 @@ func (rt *Router) fillAWSCounts(ctx context.Context, a store.CloudAccount, row *
 		l, err := rt.idleSuggestions(ctx, c)
 		return len(l), err
 	})
-	row.Region = region
 	if failed {
-		row.Error = cloudResourcesUnreachable
+		out.Error = cloudResourcesUnreachable
 	}
+	return out
 }

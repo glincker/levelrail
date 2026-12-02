@@ -299,6 +299,7 @@ cloud.vault.auth_method
 cloud.vault.aws_auth_mount
 cloud.vault.aws_auth_role
 cloud.vault.server_id_header
+cloud_inventory.max_items
 compose.depends_on_timeout
 compose.repo_deploy_timeout
 compose.repo_file_max_bytes
@@ -324,6 +325,8 @@ cutover.verify_timeout
 dashboards.cert_expiry_window_days
 dashboards.cloud_resources_concurrency
 dashboards.cloud_resources_max_accounts
+dashboards.cloud_resources_max_regions
+dashboards.cloud_resources_regions
 dashboards.cloud_resources_timeout_seconds
 dashboards.findings_max_apps
 database_viewer.max_bytes

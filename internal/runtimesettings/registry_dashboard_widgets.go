@@ -8,6 +8,12 @@ const (
 	KeyDashboardCloudTimeout     = "dashboards.cloud_resources_timeout_seconds"
 	KeyDashboardCloudConcurrency = "dashboards.cloud_resources_concurrency"
 	KeyDashboardCloudAccounts    = "dashboards.cloud_resources_max_accounts"
+	KeyDashboardCloudRegions     = "dashboards.cloud_resources_regions"
+	KeyDashboardCloudMaxRegions  = "dashboards.cloud_resources_max_regions"
+
+	// CloudRegionsDefault reads only an account's default region; CloudRegionsAllowed reads its configured region list.
+	CloudRegionsDefault = "default"
+	CloudRegionsAllowed = "allowed"
 )
 
 func init() {
@@ -36,4 +42,15 @@ func init() {
 		Title:       "Cloud resources widget account cap",
 		Description: "Most cloud accounts the cloud resources widget lists; the rest are left out and the widget says so. From 1 to 500. The next request uses a changed value.",
 	}, 1, 500)
+	Register(Definition{
+		Key: KeyDashboardCloudRegions, Category: CategorySecurity, Kind: KindString, Default: CloudRegionsDefault, Apply: ApplyLive,
+		AllowedStrings: []string{CloudRegionsDefault, CloudRegionsAllowed},
+		Title:          "Cloud resources widget regions",
+		Description:    "Which regions the cloud resources widget reads per account: default (the account's default region only) or allowed (the regions in the account's allowed regions list, falling back to the default region when it has none). No region discovery call is made. The next request uses a changed value.",
+	})
+	registerLimit(Definition{
+		Key: KeyDashboardCloudMaxRegions, Category: CategorySecurity, Default: "5", Apply: ApplyLive,
+		Title:       "Cloud resources widget region cap",
+		Description: "Most regions the cloud resources widget reads per account when the regions policy is allowed; the rest are left out. From 1 to 20. The next request uses a changed value.",
+	}, 1, 20)
 }

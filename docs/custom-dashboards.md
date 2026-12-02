@@ -87,7 +87,7 @@ Four more fleet types take no target and need the read ability. They only show w
 | `security_findings` | `GET /api/v1/security/findings` | Vulnerabilities by severity, open secret scan findings and the five worst apps |
 | `certs_expiring` | `GET /api/v1/security/certificates/expiring` | App certificates expiring inside the window, soonest first |
 | `backup_runs` | `GET /api/v1/backups/fleet?limit=` | The newest backup runs (1 to 50) and a restore test rollup |
-| `cloud_resources` | `GET /api/v1/cloud/resources` | Per connected account the count of volumes, snapshots, database clusters, cache clusters and idle suggestions in its default region. An account that cannot be read shows an error on its own row. Providers without a resource endpoint yet are listed as unsupported |
+| `cloud_resources` | `GET /api/v1/cloud/resources` | Per connected account the count of volumes, snapshots, database clusters, cache clusters and idle suggestions, summed over the regions read and broken down per region in `regions`. By default only the account default region is read; set `dashboards.cloud_resources_regions` to `allowed` to read the account's allowed regions list, capped by `dashboards.cloud_resources_max_regions`. A region that cannot be read shows a fixed error on its own entry. An account that cannot be read shows an error on its own row. Providers without a resource endpoint yet are listed as unsupported |
 
 ## Pack requirements
 
