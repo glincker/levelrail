@@ -23,7 +23,7 @@
       "reservedBar": "{{resource}} réservé",
       "usedBar": "{{resource}} utilisé",
       "verdict": {
-        "overCommitted": "Surengagé de {{amount}}",
+        "overCommitted": "Plus promis que ce serveur ne possède, de {{amount}}",
         "idle": "Réservé mais inactif",
         "headroom": "Marge saine",
         "noLimits": "Aucune limite définie",
@@ -80,7 +80,7 @@
     }
   },
   "status": {
-    "ok": "Tous les systèmes sont normaux",
+    "ok": "Tout fonctionne",
     "incidents_one": "{{count}} incident",
     "incidents_many": "{{count}} incidents",
     "incidents_other": "{{count}} incidents"
@@ -88,10 +88,10 @@
   "tiles": {
     "appsRunning": "Apps en marche",
     "requests": "Requêtes",
-    "errorRate": "Taux d'erreurs",
-    "noTraffic": "Aucun trafic",
-    "deploys24h": "Deploys 24 h",
-    "nodesOnline": "Nodes en ligne",
+    "errorRate": "Requêtes en échec",
+    "noTraffic": "Pas encore de visiteurs",
+    "deploys24h": "Mises à jour des dernières 24 heures",
+    "nodesOnline": "Serveurs en ligne",
     "lastHour": "Dernière heure, toutes les apps.",
     "addDomain": "Ajouter un domaine",
     "deployApp": "Deployer une app",
@@ -167,7 +167,7 @@
     "nodesTitle_one": "{{count}} node est hors ligne",
     "nodesTitle_many": "{{count}} nodes sont hors ligne",
     "nodesTitle_other": "{{count}} nodes sont hors ligne",
-    "nodesDetail": "Les apps d'un node hors ligne continuent de tourner mais ne peuvent pas être modifiées, et leur ingress mesh est arrêté.",
+    "nodesDetail": "Les apps de ce serveur continuent de tourner, mais vous ne pouvez pas les modifier, et les visiteurs ne peuvent pas les atteindre via les autres serveurs.",
     "nodesAction": "Voir les nodes"
   },
   "nextSteps": {
@@ -175,7 +175,7 @@
     "seeAll": "Page de statut",
     "continue": "Continuer",
     "setupProgress": "Configuration prête à {{percent}} %",
-    "quiet": "Rien ne vous attend. {{running}} apps sur {{total}} en marche, {{deploys}} deploys au cours des dernières 24 heures.",
+    "quiet": "Rien ne demande votre attention. {{running}} apps sur {{total}} en marche, {{deploys}} mises à jour au cours des dernières 24 heures.",
     "group": {
       "copy_one": "Échec de la copie de données sur {{count}} base de données",
       "copy_many": "Échec de la copie de données sur {{count}} bases de données",

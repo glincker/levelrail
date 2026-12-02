@@ -111,7 +111,7 @@
     },
     "summary": "{{total}}件中{{pass}}件のチェックに合格",
     "allClear": "すべてのチェックに合格しました。対応が必要な項目はありません。",
-    "needsAction": "要対応"
+    "needsAction": "要修正"
   },
   "healthExplain": {
     "label": "理由",
@@ -614,7 +614,7 @@
       "changelog": "変更履歴",
       "help": "ヘルプ",
       "docs": "ドキュメント",
-      "allNormal": "すべてのシステムが正常です",
+      "allNormal": "すべて動いています",
       "issues_other": "{{count}}件の問題に対応が必要です"
     },
     "banner": {

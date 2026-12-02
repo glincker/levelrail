@@ -344,7 +344,7 @@ describe('DashboardHome', () => {
       screen.getByRole('region', { name: 'Recommended next steps' }),
     ).toBeInTheDocument()
     expect(
-      await screen.findByText(/Nothing needs you\. 1 of 1 apps/),
+      await screen.findByText(/Nothing needs your attention\. 1 of 1 apps/),
     ).toBeInTheDocument()
   })
 
@@ -555,7 +555,7 @@ describe('NextStepsView', () => {
     renderView({ steps: [] })
     expect(
       screen.getByText(
-        'Nothing needs you. 3 of 4 apps running, 2 deploys in the last 24 hours.',
+        'Nothing needs your attention. 3 of 4 apps are running, 2 updates in the last 24 hours.',
       ),
     ).toBeInTheDocument()
   })

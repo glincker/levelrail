@@ -186,7 +186,7 @@
       "running": "Running",
       "failing": "Failing",
       "stopped": "Stopped",
-      "nodesOnline": "Nodes online"
+      "nodesOnline": "Servers online"
     },
     "traffic": {
       "notConfigured": "Telemetry is not configured.",

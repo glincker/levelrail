@@ -186,7 +186,7 @@
       "running": "运行中",
       "failing": "失败",
       "stopped": "已停止",
-      "nodesOnline": "在线节点"
+      "nodesOnline": "在线服务器"
     },
     "traffic": {
       "notConfigured": "未配置遥测。",

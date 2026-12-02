@@ -186,7 +186,7 @@
       "running": "En ejecución",
       "failing": "Con fallos",
       "stopped": "Detenidas",
-      "nodesOnline": "Nodos en línea"
+      "nodesOnline": "Servidores en línea"
     },
     "traffic": {
       "notConfigured": "La telemetría no está configurada.",

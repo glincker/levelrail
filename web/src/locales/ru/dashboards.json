@@ -186,7 +186,7 @@
       "running": "Работают",
       "failing": "Сбоят",
       "stopped": "Остановлены",
-      "nodesOnline": "Узлов онлайн"
+      "nodesOnline": "Серверов онлайн"
     },
     "traffic": {
       "notConfigured": "Телеметрия не настроена.",

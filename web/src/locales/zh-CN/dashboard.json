@@ -21,7 +21,7 @@
       "reservedBar": "{{resource}}预留",
       "usedBar": "{{resource}}已用",
       "verdict": {
-        "overCommitted": "超配 {{amount}}",
+        "overCommitted": "承诺的资源比这台服务器拥有的多 {{amount}}",
         "idle": "已预留但空闲",
         "headroom": "余量充足",
         "noLimits": "未设置限制",
@@ -68,16 +68,16 @@
     }
   },
   "status": {
-    "ok": "所有系统正常",
+    "ok": "一切运行正常",
     "incidents_other": "{{count}} 个事件"
   },
   "tiles": {
     "appsRunning": "运行中的应用",
     "requests": "请求数",
-    "errorRate": "错误率",
-    "noTraffic": "无流量",
-    "deploys24h": "24 小时部署",
-    "nodesOnline": "在线节点",
+    "errorRate": "失败的请求",
+    "noTraffic": "暂无访客",
+    "deploys24h": "最近 24 小时的更新",
+    "nodesOnline": "在线服务器",
     "lastHour": "最近一小时,所有应用。",
     "addDomain": "添加域名",
     "deployApp": "部署应用",
@@ -143,7 +143,7 @@
     "doctorDetail": "每个问题都有修复方法或下一步操作。",
     "doctorAction": "打开 Doctor",
     "nodesTitle_other": "{{count}} 个节点已离线",
-    "nodesDetail": "离线节点上的应用继续运行,但无法更改,其 mesh 入口也已中断。",
+    "nodesDetail": "这台服务器上的应用继续运行,但无法更改,访客也无法通过其他服务器访问它们。",
     "nodesAction": "查看节点"
   },
   "nextSteps": {
@@ -151,7 +151,7 @@
     "seeAll": "状态页",
     "continue": "继续",
     "setupProgress": "设置已就绪 {{percent}}%",
-    "quiet": "没有需要你处理的内容。{{total}} 个应用中有 {{running}} 个在运行,最近 24 小时有 {{deploys}} 次部署。",
+    "quiet": "没有需要你处理的内容。{{total}} 个应用中有 {{running}} 个在运行,最近 24 小时有 {{deploys}} 次更新。",
     "group": {
       "copy_other": "{{count}} 个数据库的数据复制失败",
       "show_other": "显示全部 {{count}} 项",

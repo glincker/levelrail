@@ -21,7 +21,7 @@
       "reservedBar": "{{resource}}の予約量",
       "usedBar": "{{resource}}の使用量",
       "verdict": {
-        "overCommitted": "{{amount}} オーバーコミットしています",
+        "overCommitted": "このサーバーの容量を {{amount}} 超えて割り当てています",
         "idle": "予約済みですが未使用です",
         "headroom": "十分な余裕があります",
         "noLimits": "上限が設定されていません",
@@ -68,16 +68,16 @@
     }
   },
   "status": {
-    "ok": "すべて正常です",
+    "ok": "すべて動いています",
     "incidents_other": "インシデント {{count}} 件"
   },
   "tiles": {
     "appsRunning": "実行中のアプリ",
     "requests": "リクエスト",
-    "errorRate": "エラー率",
-    "noTraffic": "トラフィックなし",
-    "deploys24h": "24時間のデプロイ",
-    "nodesOnline": "オンラインのノード",
+    "errorRate": "失敗したリクエスト",
+    "noTraffic": "まだ訪問者はいません",
+    "deploys24h": "直近24時間の更新",
+    "nodesOnline": "オンラインのサーバー",
     "lastHour": "直近1時間、全アプリ。",
     "addDomain": "ドメインを追加",
     "deployApp": "アプリをデプロイ",
@@ -143,7 +143,7 @@
     "doctorDetail": "それぞれに修正方法または次の手順があります。",
     "doctorAction": "Doctorを開く",
     "nodesTitle_other": "{{count}} 台のノードがオフラインです",
-    "nodesDetail": "オフラインのノード上のアプリは動作し続けますが、変更はできず、メッシュのイングレスも停止しています。",
+    "nodesDetail": "このサーバー上のアプリは動作し続けますが、変更はできず、訪問者は他のサーバー経由でもアクセスできません。",
     "nodesAction": "ノードを表示"
   },
   "nextSteps": {
@@ -151,7 +151,7 @@
     "seeAll": "ステータスページ",
     "continue": "続ける",
     "setupProgress": "セットアップ {{percent}}% 完了",
-    "quiet": "対応が必要なものはありません。{{total}} 件中 {{running}} 件のアプリが実行中で、直近24時間のデプロイは {{deploys}} 件です。",
+    "quiet": "対応が必要なものはありません。{{total}} 件中 {{running}} 件のアプリが実行中で、直近24時間の更新は {{deploys}} 件です。",
     "group": {
       "copy_other": "{{count}} 件のデータベースでデータコピーに失敗しました",
       "show_other": "{{count}} 件すべてを表示",

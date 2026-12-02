@@ -360,7 +360,7 @@
     "addressNotSet": "未设置",
     "agentUnknown": "未知",
     "resourceCount_other": "{{count}} 个资源",
-    "emptyTitle": "此服务器是你唯一的节点",
+    "emptyTitle": "你有一台服务器",
     "emptyDescription": "所有内容都运行在托管控制平面的那台机器上。添加服务器，即可把应用和数据库分散到多台机器上，让构建远离生产环境，或者在不调整这台机器规格的情况下增加容量。"
   },
   "status": {
@@ -802,7 +802,7 @@
     "steps": {
       "token": "加入令牌已创建",
       "contacted": "Agent 已联系控制平面",
-      "connected": "已通过 mTLS 连接",
+      "connected": "已安全连接",
       "preflight": "预检"
     },
     "waiting": "正在等待 agent 联系控制平面。此页面会自动更新。",

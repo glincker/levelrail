@@ -111,7 +111,7 @@
     },
     "summary": "{{pass}} of {{total}} checks pass",
     "allClear": "All checks pass. Nothing needs your attention.",
-    "needsAction": "Needs action"
+    "needsAction": "Fix this"
   },
   "healthExplain": {
     "label": "Why",
@@ -625,7 +625,7 @@
       "changelog": "Changelog",
       "help": "Help",
       "docs": "Docs",
-      "allNormal": "All systems normal",
+      "allNormal": "Everything is running",
       "issues_one": "{{count}} issue needs attention",
       "issues_other": "{{count}} issues need attention"
     },

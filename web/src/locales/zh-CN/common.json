@@ -111,7 +111,7 @@
     },
     "summary": "{{total}} 项检查中有 {{pass}} 项通过",
     "allClear": "所有检查均已通过。无需你处理。",
-    "needsAction": "需要处理"
+    "needsAction": "需要修复"
   },
   "healthExplain": {
     "label": "原因",
@@ -614,7 +614,7 @@
       "changelog": "更新日志",
       "help": "帮助",
       "docs": "文档",
-      "allNormal": "所有系统正常",
+      "allNormal": "一切运行正常",
       "issues_other": "{{count}} 个问题需要处理"
     },
     "banner": {

@@ -22,7 +22,7 @@
       "reservedBar": "{{resource}} reserviert",
       "usedBar": "{{resource}} genutzt",
       "verdict": {
-        "overCommitted": "Überbucht um {{amount}}",
+        "overCommitted": "Mehr zugesagt, als dieser Server hat, um {{amount}}",
         "idle": "Reserviert, aber ungenutzt",
         "headroom": "Gesunder Spielraum",
         "noLimits": "Keine Limits gesetzt",
@@ -74,17 +74,17 @@
     }
   },
   "status": {
-    "ok": "Alle Systeme normal",
+    "ok": "Alles läuft",
     "incidents_one": "{{count}} Vorfall",
     "incidents_other": "{{count}} Vorfälle"
   },
   "tiles": {
     "appsRunning": "Laufende Apps",
     "requests": "Anfragen",
-    "errorRate": "Fehlerrate",
-    "noTraffic": "Kein Traffic",
-    "deploys24h": "Deploys 24 h",
-    "nodesOnline": "Nodes online",
+    "errorRate": "Fehlgeschlagene Anfragen",
+    "noTraffic": "Noch keine Besucher",
+    "deploys24h": "Updates in den letzten 24 Stunden",
+    "nodesOnline": "Server online",
     "lastHour": "Letzte Stunde, alle Apps.",
     "addDomain": "Domain hinzufügen",
     "deployApp": "App deployen",
@@ -155,7 +155,7 @@
     "doctorAction": "Doctor öffnen",
     "nodesTitle_one": "{{count}} Node ist offline",
     "nodesTitle_other": "{{count}} Nodes sind offline",
-    "nodesDetail": "Apps auf einem Offline-Node laufen weiter, können aber nicht geändert werden, und ihr Mesh-Ingress ist ausgefallen.",
+    "nodesDetail": "Apps auf diesem Server laufen weiter, lassen sich aber nicht ändern, und Besucher erreichen sie nicht über die anderen Server.",
     "nodesAction": "Nodes anzeigen"
   },
   "nextSteps": {
@@ -163,7 +163,7 @@
     "seeAll": "Statusseite",
     "continue": "Fortfahren",
     "setupProgress": "Einrichtung zu {{percent}}% bereit",
-    "quiet": "Nichts braucht Sie. {{running}} von {{total}} Apps laufen, {{deploys}} Deploys in den letzten 24 Stunden.",
+    "quiet": "Nichts braucht Ihre Aufmerksamkeit. {{running}} von {{total}} Apps laufen, {{deploys}} Updates in den letzten 24 Stunden.",
     "group": {
       "copy_one": "Datenkopie bei {{count}} Datenbank fehlgeschlagen",
       "copy_other": "Datenkopie bei {{count}} Datenbanken fehlgeschlagen",

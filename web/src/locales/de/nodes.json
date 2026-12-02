@@ -364,7 +364,7 @@
     "agentUnknown": "Unbekannt",
     "resourceCount_one": "{{count}} Ressource",
     "resourceCount_other": "{{count}} Ressourcen",
-    "emptyTitle": "Dieser Server ist Ihr einziger Node",
+    "emptyTitle": "Sie haben einen Server",
     "emptyDescription": "Alles läuft auf dem Rechner, der die Control Plane hostet. Fügen Sie einen Server hinzu, um Apps und Datenbanken über Rechner zu verteilen, Builds von der Produktion fernzuhalten oder Kapazität hinzuzufügen, ohne diesen zu vergrößern."
   },
   "status": {
@@ -810,7 +810,7 @@
     "steps": {
       "token": "Join-Token erstellt",
       "contacted": "Agent hat die Control Plane kontaktiert",
-      "connected": "Über mTLS verbunden",
+      "connected": "Sicher verbunden",
       "preflight": "Vorabprüfungen"
     },
     "waiting": "Warten darauf, dass der Agent die Control Plane kontaktiert. Diese Seite aktualisiert sich von selbst.",

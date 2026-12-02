@@ -23,7 +23,7 @@
       "reservedBar": "{{resource}} reservado",
       "usedBar": "{{resource}} usado",
       "verdict": {
-        "overCommitted": "Sobrecomprometido em {{amount}}",
+        "overCommitted": "Prometido mais do que este servidor tem, em {{amount}}",
         "idle": "Reservado, mas ocioso",
         "headroom": "Folga saudável",
         "noLimits": "Nenhum limite definido",
@@ -80,7 +80,7 @@
     }
   },
   "status": {
-    "ok": "Todos os sistemas normais",
+    "ok": "Tudo está funcionando",
     "incidents_one": "{{count}} incidente",
     "incidents_many": "{{count}} incidentes",
     "incidents_other": "{{count}} incidentes"
@@ -88,10 +88,10 @@
   "tiles": {
     "appsRunning": "Apps em execução",
     "requests": "Requisições",
-    "errorRate": "Taxa de erros",
-    "noTraffic": "Sem tráfego",
-    "deploys24h": "Deploys 24h",
-    "nodesOnline": "Nodes online",
+    "errorRate": "Requisições com falha",
+    "noTraffic": "Ainda sem visitantes",
+    "deploys24h": "Atualizações nas últimas 24 horas",
+    "nodesOnline": "Servidores online",
     "lastHour": "Última hora, todos os apps.",
     "addDomain": "Adicionar um domínio",
     "deployApp": "Fazer deploy de um app",
@@ -167,7 +167,7 @@
     "nodesTitle_one": "{{count}} node está offline",
     "nodesTitle_many": "{{count}} nodes estão offline",
     "nodesTitle_other": "{{count}} nodes estão offline",
-    "nodesDetail": "Os apps em um node offline continuam rodando, mas não podem ser alterados, e o ingress da malha deles está fora do ar.",
+    "nodesDetail": "Os apps deste servidor continuam rodando, mas não podem ser alterados, e os visitantes não conseguem acessá-los pelos outros servidores.",
     "nodesAction": "Ver nodes"
   },
   "nextSteps": {
@@ -175,7 +175,7 @@
     "seeAll": "Página de status",
     "continue": "Continuar",
     "setupProgress": "Configuração {{percent}}% pronta",
-    "quiet": "Nada precisa de você. {{running}} de {{total}} apps em execução, {{deploys}} deploys nas últimas 24 horas.",
+    "quiet": "Nada precisa da sua atenção. {{running}} de {{total}} apps em execução, {{deploys}} atualizações nas últimas 24 horas.",
     "group": {
       "copy_one": "A cópia de dados falhou em {{count}} banco de dados",
       "copy_many": "A cópia de dados falhou em {{count}} bancos de dados",

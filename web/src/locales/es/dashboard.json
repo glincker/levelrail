@@ -22,7 +22,7 @@
       "reservedBar": "{{resource}} reservado",
       "usedBar": "{{resource}} usado",
       "verdict": {
-        "overCommitted": "Sobrecomprometido por {{amount}}",
+        "overCommitted": "Prometido más de lo que tiene este servidor, por {{amount}}",
         "idle": "Reservado pero inactivo",
         "headroom": "Margen saludable",
         "noLimits": "Sin límites definidos",
@@ -74,17 +74,17 @@
     }
   },
   "status": {
-    "ok": "Todos los sistemas funcionan con normalidad",
+    "ok": "Todo está funcionando",
     "incidents_one": "{{count}} incidente",
     "incidents_other": "{{count}} incidentes"
   },
   "tiles": {
     "appsRunning": "Aplicaciones en ejecución",
     "requests": "Solicitudes",
-    "errorRate": "Tasa de errores",
-    "noTraffic": "Sin tráfico",
-    "deploys24h": "Despliegues 24 h",
-    "nodesOnline": "Nodos en línea",
+    "errorRate": "Solicitudes fallidas",
+    "noTraffic": "Aún no hay visitantes",
+    "deploys24h": "Actualizaciones en las últimas 24 horas",
+    "nodesOnline": "Servidores en línea",
     "lastHour": "Última hora, todas las aplicaciones.",
     "addDomain": "Agregar un dominio",
     "deployApp": "Desplegar una aplicación",
@@ -155,7 +155,7 @@
     "doctorAction": "Abrir Doctor",
     "nodesTitle_one": "{{count}} nodo está sin conexión",
     "nodesTitle_other": "{{count}} nodos están sin conexión",
-    "nodesDetail": "Las aplicaciones de un nodo sin conexión siguen funcionando pero no se pueden modificar, y su ingreso por la malla está caído.",
+    "nodesDetail": "Las aplicaciones de este servidor siguen funcionando, pero no se pueden modificar, y los visitantes no pueden llegar a ellas a través de los otros servidores.",
     "nodesAction": "Ver nodos"
   },
   "nextSteps": {
@@ -163,7 +163,7 @@
     "seeAll": "Página de estado",
     "continue": "Continuar",
     "setupProgress": "Configuración al {{percent}}%",
-    "quiet": "Nada requiere tu atención. {{running}} de {{total}} aplicaciones en ejecución, {{deploys}} despliegues en las últimas 24 horas.",
+    "quiet": "Nada requiere tu atención. {{running}} de {{total}} aplicaciones en ejecución, {{deploys}} actualizaciones en las últimas 24 horas.",
     "group": {
       "copy_one": "Falló la copia de datos en {{count}} base de datos",
       "copy_other": "Falló la copia de datos en {{count}} bases de datos",

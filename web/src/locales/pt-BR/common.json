@@ -111,7 +111,7 @@
     },
     "summary": "{{pass}} de {{total}} verificações passam",
     "allClear": "Todas as verificações passam. Nada requer a sua atenção.",
-    "needsAction": "Requer ação"
+    "needsAction": "Corrigir"
   },
   "healthExplain": {
     "label": "Por quê",
@@ -630,7 +630,7 @@
       "changelog": "Changelog",
       "help": "Ajuda",
       "docs": "Documentação",
-      "allNormal": "Todos os sistemas normais",
+      "allNormal": "Tudo está funcionando",
       "issues_one": "{{count}} problema requer atenção",
       "issues_many": "{{count}} problemas requerem atenção",
       "issues_other": "{{count}} problemas requerem atenção"

@@ -22,7 +22,7 @@
       "reservedBar": "{{resource}} reserved",
       "usedBar": "{{resource}} used",
       "verdict": {
-        "overCommitted": "Over-committed by {{amount}}",
+        "overCommitted": "Promised more than this server has, by {{amount}}",
         "idle": "Reserved but idle",
         "headroom": "Healthy headroom",
         "noLimits": "No limits set",
@@ -74,17 +74,17 @@
     }
   },
   "status": {
-    "ok": "All systems normal",
+    "ok": "Everything is running",
     "incidents_one": "{{count}} incident",
     "incidents_other": "{{count}} incidents"
   },
   "tiles": {
     "appsRunning": "Apps running",
     "requests": "Requests",
-    "errorRate": "Error rate",
-    "noTraffic": "No traffic",
-    "deploys24h": "Deploys 24h",
-    "nodesOnline": "Nodes online",
+    "errorRate": "Failed requests",
+    "noTraffic": "No visitors yet",
+    "deploys24h": "Updates in the last 24 hours",
+    "nodesOnline": "Servers online",
     "lastHour": "Last hour, all apps.",
     "addDomain": "Add a domain",
     "deployApp": "Deploy an app",
@@ -155,7 +155,7 @@
     "doctorAction": "Open Doctor",
     "nodesTitle_one": "{{count}} node is offline",
     "nodesTitle_other": "{{count}} nodes are offline",
-    "nodesDetail": "Apps on an offline node keep running but cannot be changed, and their mesh ingress is down.",
+    "nodesDetail": "Apps on this server keep running, but you cannot change them, and visitors cannot reach them through the other servers.",
     "nodesAction": "View nodes"
   },
   "nextSteps": {
@@ -163,7 +163,7 @@
     "seeAll": "Status page",
     "continue": "Continue",
     "setupProgress": "Setup {{percent}}% ready",
-    "quiet": "Nothing needs you. {{running}} of {{total}} apps running, {{deploys}} deploys in the last 24 hours.",
+    "quiet": "Nothing needs your attention. {{running}} of {{total}} apps are running, {{deploys}} updates in the last 24 hours.",
     "group": {
       "copy_one": "Data copy failed on {{count}} database",
       "copy_other": "Data copy failed on {{count}} databases",

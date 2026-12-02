@@ -77,7 +77,7 @@
     },
     "summary": "{{pass}} de {{total}} comprobaciones superadas",
     "allClear": "Todas las comprobaciones se superan. Nada requiere tu atención.",
-    "needsAction": "Requiere acción"
+    "needsAction": "Corregir"
   },
   "healthExplain": {
     "label": "Por qué",
@@ -526,7 +526,7 @@
       "changelog": "Novedades",
       "help": "Ayuda",
       "docs": "Documentación",
-      "allNormal": "Todos los sistemas funcionan con normalidad",
+      "allNormal": "Todo está funcionando",
       "issues_one": "{{count}} problema requiere atención",
       "issues_other": "{{count}} problemas requieren atención"
     },

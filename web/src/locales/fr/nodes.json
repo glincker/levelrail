@@ -368,7 +368,7 @@
     "resourceCount_one": "{{count}} ressource",
     "resourceCount_other": "{{count}} ressources",
     "resourceCount_many": "{{count}} ressources",
-    "emptyTitle": "Ce serveur est votre seul node",
+    "emptyTitle": "Vous avez un serveur",
     "emptyDescription": "Tout s'exécute sur la machine qui héberge le control plane. Ajoutez un serveur pour répartir les apps et bases de données sur plusieurs machines, garder les builds hors de la production, ou ajouter de la capacité sans redimensionner celle-ci."
   },
   "status": {
@@ -818,7 +818,7 @@
     "steps": {
       "token": "Token d'adhésion créé",
       "contacted": "L'agent a contacté le control plane",
-      "connected": "Connecté via mTLS",
+      "connected": "Connecté de façon sécurisée",
       "preflight": "Contrôles préalables"
     },
     "waiting": "En attente que l'agent contacte le control plane. Cette page se met à jour d'elle-même.",

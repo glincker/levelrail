@@ -368,7 +368,7 @@
     "resourceCount_one": "{{count}} recurso",
     "resourceCount_many": "{{count}} recursos",
     "resourceCount_other": "{{count}} recursos",
-    "emptyTitle": "Este servidor é seu único node",
+    "emptyTitle": "Você tem um servidor",
     "emptyDescription": "Tudo roda na máquina que hospeda o plano de controle. Adicione um servidor para distribuir apps e bancos de dados entre máquinas, manter os builds fora da produção ou ganhar capacidade sem redimensionar esta."
   },
   "status": {
@@ -818,7 +818,7 @@
     "steps": {
       "token": "Token de adesão criado",
       "contacted": "O agent contatou o plano de controle",
-      "connected": "Conectado via mTLS",
+      "connected": "Conectado com segurança",
       "preflight": "Verificações preliminares"
     },
     "waiting": "Aguardando o agent contatar o plano de controle. Esta página se atualiza sozinha.",

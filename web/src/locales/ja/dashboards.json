@@ -186,7 +186,7 @@
       "running": "実行中",
       "failing": "失敗中",
       "stopped": "停止中",
-      "nodesOnline": "オンラインのノード"
+      "nodesOnline": "オンラインのサーバー"
     },
     "traffic": {
       "notConfigured": "テレメトリーが構成されていません。",
