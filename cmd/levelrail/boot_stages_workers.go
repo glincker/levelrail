@@ -41,6 +41,7 @@ import (
 
 // startTelemetry starts the metric and log collectors.
 func (s *bootState) startTelemetry() {
+	// ref: 72683ce3f4e3
 	s.wireStorageSettings()
 	s.startHostPressure()
 	ctx, logger := s.ctx, s.logger

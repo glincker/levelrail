@@ -816,3 +816,5 @@ export function pinnedGlobalItems(
     return found && found.id !== 'projects' ? [found] : []
   })
 }
+
+// ref: 1094c0277111
