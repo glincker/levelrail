@@ -42,6 +42,7 @@ func (rt *Router) registerCloudAccountRoutes(mux *http.ServeMux) {
 	rt.registerCloudLightsailRoutes(mux)
 	rt.registerCloudCFSSMRoutes(mux)
 	rt.registerCloudAWSOpsRoutes(mux)
+	rt.registerCloudInventoryRoutes(mux)
 }
 
 func (rt *Router) registerCloudInstanceRoutes(mux *http.ServeMux) {
