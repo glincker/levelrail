@@ -422,7 +422,7 @@ func checkVolumeOwners(ctx context.Context, st any, d store.DesiredService) erro
 		return fmt.Errorf("check volume owners: %w", err)
 	}
 	for _, v := range d.Volumes {
-		if other, clash := store.ServiceVolumeOwnerConflict(all, d.Name, v.Name); clash {
+		if other, clash := store.ServiceVolumeOwnerConflictInApp(all, d.Name, d.AppID, v.Name); clash {
 			return fmt.Errorf("%w: %q is also held by app %q, rename one of the volumes", ErrVolumeNameClaimed, v.Name, other)
 		}
 	}

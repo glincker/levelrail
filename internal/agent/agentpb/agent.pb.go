@@ -5423,8 +5423,10 @@ type RemoveRequest struct {
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Force bool                   `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
 	// fence_token is the control plane's placement token for fence_target; 0 means not fenced (older control plane).
-	FenceToken    uint64 `protobuf:"varint,3,opt,name=fence_token,json=fenceToken,proto3" json:"fence_token,omitempty"`
-	FenceTarget   string `protobuf:"bytes,4,opt,name=fence_target,json=fenceTarget,proto3" json:"fence_target,omitempty"`
+	FenceToken  uint64 `protobuf:"varint,3,opt,name=fence_token,json=fenceToken,proto3" json:"fence_token,omitempty"`
+	FenceTarget string `protobuf:"bytes,4,opt,name=fence_target,json=fenceTarget,proto3" json:"fence_target,omitempty"`
+	// remove_volumes deletes the container's anonymous volumes (docker rm -v). Additive: an older agent ignores it.
+	RemoveVolumes bool `protobuf:"varint,5,opt,name=remove_volumes,json=removeVolumes,proto3" json:"remove_volumes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5485,6 +5487,13 @@ func (x *RemoveRequest) GetFenceTarget() string {
 		return x.FenceTarget
 	}
 	return ""
+}
+
+func (x *RemoveRequest) GetRemoveVolumes() bool {
+	if x != nil {
+		return x.RemoveVolumes
+	}
+	return false
 }
 
 // UpdateResourcesRequest applies new memory/CPU/swap/cpuset limits to an
@@ -10148,13 +10157,14 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"timeout_ms\x18\x02 \x01(\x03R\ttimeoutMs\x12\x1f\n" +
 	"\vfence_token\x18\x03 \x01(\x04R\n" +
 	"fenceToken\x12!\n" +
-	"\ffence_target\x18\x04 \x01(\tR\vfenceTarget\"y\n" +
+	"\ffence_target\x18\x04 \x01(\tR\vfenceTarget\"\xa0\x01\n" +
 	"\rRemoveRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05force\x18\x02 \x01(\bR\x05force\x12\x1f\n" +
 	"\vfence_token\x18\x03 \x01(\x04R\n" +
 	"fenceToken\x12!\n" +
-	"\ffence_target\x18\x04 \x01(\tR\vfenceTarget\"e\n" +
+	"\ffence_target\x18\x04 \x01(\tR\vfenceTarget\x12%\n" +
+	"\x0eremove_volumes\x18\x05 \x01(\bR\rremoveVolumes\"e\n" +
 	"\x16UpdateResourcesRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12;\n" +
 	"\tresources\x18\x02 \x01(\v2\x1d.levelrail.agent.v1.ResourcesR\tresources\"'\n" +

@@ -3,6 +3,7 @@ package secretscan
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -163,5 +164,58 @@ func TestSetPolicyValidates(t *testing.T) {
 	p, err := svc.SetPolicy(context.Background(), "web", "block")
 	if err != nil || p != PolicyBlock {
 		t.Fatalf("p=%v err=%v", p, err)
+	}
+}
+
+func TestBeforeDeployScansImageConfigFingerprintOnly(t *testing.T) {
+	svc, st := newService(t, nil)
+	ctx := context.Background()
+	if err := st.SetPolicy(ctx, "web", PolicyBlock); err != nil {
+		t.Fatal(err)
+	}
+	secret := "ghp_" + strings.Repeat("a1B2", 9)
+	err := svc.BeforeDeploy(ctx, Input{App: "web", AttemptID: "a1", ImageEnv: []string{"TOKEN=" + secret}})
+	var be *BlockedError
+	if !errors.As(err, &be) {
+		t.Fatalf("want block, got %v", err)
+	}
+	run, _ := st.GetRun(ctx, "a1")
+	if len(run.Findings) == 0 || run.Findings[0].Source != SourceImageEnv {
+		t.Fatalf("findings: %+v", run.Findings)
+	}
+	if strings.Contains(be.Reason, secret) {
+		t.Fatal("reason leaks the value")
+	}
+}
+
+func TestBeforeDeployScansGitHistoryOnlyWhenDepthSet(t *testing.T) {
+	dir := t.TempDir()
+	gitIn(t, dir, "init", "-q")
+	f := filepath.Join(dir, "app.env")
+	if err := os.WriteFile(f, []byte("KEY="+fixtures()["aws-access-key-id"]+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gitIn(t, dir, "add", "app.env")
+	gitIn(t, dir, "commit", "-q", "-m", "add")
+	if err := os.WriteFile(f, []byte("KEY=\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gitIn(t, dir, "commit", "-q", "-am", "remove")
+
+	clean := func(context.Context, string, Limits) (Result, error) { return Result{FilesScanned: 1}, nil }
+	svc, st := newService(t, clean)
+	ctx := context.Background()
+	if err := svc.BeforeDeploy(ctx, Input{App: "web", AttemptID: "off", Root: dir}); err != nil {
+		t.Fatal(err)
+	}
+	if run, _ := st.GetRun(ctx, "off"); len(run.Findings) != 0 {
+		t.Fatalf("depth 0 found %+v", run.Findings)
+	}
+	if err := svc.BeforeDeploy(ctx, Input{App: "web", AttemptID: "on", Root: dir, HistoryDepth: 5}); err != nil {
+		t.Fatal(err)
+	}
+	run, _ := st.GetRun(ctx, "on")
+	if len(run.Findings) != 1 || run.Findings[0].Source != SourceGitHistory || run.Action != ActionWarn {
+		t.Fatalf("depth 5 run = %+v", run)
 	}
 }

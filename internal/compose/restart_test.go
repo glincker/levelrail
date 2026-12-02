@@ -90,3 +90,29 @@ services:
 		t.Fatalf("DependsOnHealthy = %v, want [db]", web.DependsOnHealthy)
 	}
 }
+
+func TestToDesiredServices_CompletedDependencyWithoutRestartIsOneShot(t *testing.T) {
+	f, err := Parse([]byte(`
+services:
+  certs:
+    image: app:v1
+  broker:
+    image: app:v1
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+`))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	svcs, _, err := ToDesiredServices("app", f)
+	if err != nil {
+		t.Fatalf("ToDesiredServices: %v", err)
+	}
+	for _, s := range svcs {
+		want := s.Name == "app-certs"
+		if s.RunsToCompletion() != want {
+			t.Fatalf("%s RunsToCompletion = %v, want %v", s.Name, s.RunsToCompletion(), want)
+		}
+	}
+}

@@ -98,3 +98,11 @@ Registry blob garbage collection, remote node stores, log size caps and schedule
 ## Row limit per app
 
 `retention.max_rows_per_app` caps app events and finished deploy attempts at the newest N rows for each app, on top of the day windows. It runs with those windows, so a window of 0 days keeps everything. The default 0 means no row limit.
+
+## Unnamed volumes of replaced containers
+
+Many images declare a `VOLUME` line. Docker creates an unnamed (anonymous) volume for it, and without cleanup it stays on disk after the container is removed. A single multi-service template install could leave a dozen on a small server.
+
+When a container is replaced by a redeploy or removed with its app, Levelrail now removes that container's unnamed volumes too (the same as `docker rm -v`). Docker only ever removes unnamed volumes this way, so every volume you attach to an app or database (a named volume) is kept. The replacement container never reused the old unnamed volumes, and an app rollback restarts from the retained image with the same named volumes. A container that is still serving is never removed before its replacement is ready.
+
+Turn it off with the runtime setting `deploy.remove_anonymous_volumes` (default on, applies live). Unnamed volumes left by earlier versions are picked up by the cleanup above. Containers on a remote node are covered once that node's agent is updated: the control plane sends a `remove_volumes` flag on the remove call, an older agent ignores it and keeps the volumes, and an older control plane never sets it.

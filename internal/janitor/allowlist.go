@@ -263,3 +263,12 @@ func (d scopedDocker) ListDanglingAnonymousVolumes(ctx context.Context) ([]docke
 	}
 	return l.ListDanglingAnonymousVolumes(ctx)
 }
+
+// RemoveImage forwards to the daemon; candidates already come from the scoped listing.
+func (d scopedDocker) RemoveImage(ctx context.Context, id string) error {
+	rm, ok := d.Docker.(imageRemover)
+	if !ok {
+		return errors.New("removing single images is not available on this daemon")
+	}
+	return rm.RemoveImage(ctx, id)
+}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/spec"
 )
 
@@ -12,6 +13,13 @@ import (
 // release keeps serving.
 type SecretScanHook interface {
 	BeforeDeploy(ctx context.Context, app, attemptID, root string, env map[string]string) error
+}
+
+// ImageSecretScanHook scans a resolved image's baked-in env and history. It is
+// an optional extension of SecretScanHook, off unless Enabled reports true.
+type ImageSecretScanHook interface {
+	ImageScanEnabled(ctx context.Context) bool
+	AfterImage(ctx context.Context, app, attemptID string, env map[string]string, imageEnv, history []string) error
 }
 
 // WithSecretScan enables deploy-time secret scanning.
@@ -42,6 +50,30 @@ func (p *Pipeline) scanSecrets(ctx context.Context, req Request) error {
 		}
 	}
 	if err := p.secretScan.BeforeDeploy(ctx, req.ServiceName, req.AttemptID, root, plainEnv(req.Service.Env)); err != nil {
+		return fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
+	return nil
+}
+
+// scanImageConfig checks the resolved image's config when the setting is on and the
+// image is already on this host; otherwise it does nothing.
+func (p *Pipeline) scanImageConfig(ctx context.Context, req Request, image string) error {
+	h, ok := p.secretScan.(ImageSecretScanHook)
+	if !ok || p.inspector == nil || !h.ImageScanEnabled(ctx) {
+		return nil
+	}
+	ci, ok := p.inspector.(docker.ImageConfigInspector)
+	if !ok {
+		return nil
+	}
+	env, history, found, err := ci.InspectImageConfig(ctx, image)
+	if err != nil || !found {
+		if err != nil && p.logger != nil {
+			p.logger.Warn("deploy: image secret scan skipped", "service", req.ServiceName, "error", err)
+		}
+		return nil
+	}
+	if err := h.AfterImage(ctx, req.ServiceName, req.AttemptID, plainEnv(req.Service.Env), env, history); err != nil {
 		return fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
 	return nil

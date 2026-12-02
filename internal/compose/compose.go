@@ -34,6 +34,9 @@ type File struct {
 	// ingress routing) and to resolve any ${SERVICE_FQDN_*} reference
 	// within that same service's environment (ResolveMagicVars).
 	Domains map[string]string
+	// SharedVolumes lists top-level volumes marked x-levelrail-shared: true, the only
+	// ones mounted as one volume by every service that lists them.
+	SharedVolumes map[string]bool
 	// RuntimeDomains holds domains assigned after deploy (service key to
 	// host). Only SERVICE_FQDN and SERVICE_URL resolution reads it, so a
 	// re-render never changes what ToDesiredServices persists.
@@ -141,6 +144,8 @@ type Service struct {
 	// Node is x-levelrail-node: where this service should run, as a node name
 	// or a key=value label selector. The API resolves it; empty means no pin.
 	Node string
+	// VolumeOverlap is x-levelrail-volume-overlap: true lets old and new releases overlap on a writable volume.
+	VolumeOverlap *bool
 	// DependsOnHealthy lists the DependsOn entries declared with
 	// condition: service_healthy, which wait for readiness, not just start.
 	DependsOnHealthy []string
@@ -217,11 +222,12 @@ func Parse(data []byte) (*File, error) {
 	}
 
 	f := &File{
-		Version:     raw.Version,
-		Services:    make(map[string]Service, len(raw.Services)),
-		Domains:     raw.Domains,
-		HasConfigs:  len(raw.Configs) > 0,
-		Unsupported: findUnsupported(data),
+		Version:       raw.Version,
+		Services:      make(map[string]Service, len(raw.Services)),
+		Domains:       raw.Domains,
+		SharedVolumes: sharedFromRaw(raw.Volumes),
+		HasConfigs:    len(raw.Configs) > 0,
+		Unsupported:   findUnsupported(data),
 	}
 	healthy, completed, err := parseDependsOnConditions(data)
 	if err != nil {
@@ -232,6 +238,15 @@ func Parse(data []byte) (*File, error) {
 		svc.DependsOnCompleted = completed[name]
 		svc.EnvFiles = envFiles[name]
 		f.Services[name] = Service(svc)
+	}
+	// A service others wait on with service_completed_successfully is a one-shot even when it omits restart.
+	for _, deps := range completed {
+		for _, dep := range deps {
+			if svc, ok := f.Services[dep]; ok && svc.Restart == "" {
+				svc.Restart = "no"
+				f.Services[dep] = svc
+			}
+		}
 	}
 	if err := resolveConfigFiles(f, raw.Configs); err != nil {
 		return nil, err
@@ -480,4 +495,17 @@ func validateStrategies(f *File) []error {
 		}
 	}
 	return errs
+}
+
+func sharedFromRaw(vols map[string]rawTopVolume) map[string]bool {
+	var out map[string]bool
+	for name, v := range vols {
+		if v.Shared {
+			if out == nil {
+				out = map[string]bool{}
+			}
+			out[name] = true
+		}
+	}
+	return out
 }

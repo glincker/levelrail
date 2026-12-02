@@ -224,6 +224,34 @@ func (c *Client) InspectImageID(ctx context.Context, ref string) (string, error)
 	return resp.ID, nil
 }
 
+// ImageConfigInspector reports a local image's Env entries and the build
+// commands from its history. found is false when the image is not local.
+type ImageConfigInspector interface {
+	InspectImageConfig(ctx context.Context, ref string) (env, history []string, found bool, err error)
+}
+
+// InspectImageConfig implements ImageConfigInspector.
+func (c *Client) InspectImageConfig(ctx context.Context, ref string) (env, history []string, found bool, err error) {
+	resp, err := c.cli.ImageInspect(ctx, ref)
+	if err != nil {
+		if cerrdefs.IsNotFound(err) {
+			return nil, nil, false, nil
+		}
+		return nil, nil, false, fmt.Errorf("docker: inspect image config %q: %w", ref, err)
+	}
+	if resp.Config != nil {
+		env = resp.Config.Env
+	}
+	items, err := c.cli.ImageHistory(ctx, ref)
+	if err != nil {
+		return nil, nil, false, fmt.Errorf("docker: image history %q: %w", ref, err)
+	}
+	for _, it := range items {
+		history = append(history, it.CreatedBy)
+	}
+	return env, history, true, nil
+}
+
 // InspectImageLayers implements ImageLayerInspector.
 func (c *Client) InspectImageLayers(ctx context.Context, ref string) ([]string, error) {
 	resp, err := c.cli.ImageInspect(ctx, ref)

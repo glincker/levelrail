@@ -19,6 +19,7 @@ func applyRuntimeOptions(s *docker.ContainerSpec, r *spec.RuntimeOptions) {
 	s.PidsLimit = int64(r.PidsLimit)
 	s.StopTimeoutSeconds = r.StopTimeout
 	s.Platform = r.Platform
+	s.NoNewPrivilegesOff = r.NoNewPrivileges != nil && !*r.NoNewPrivileges
 	if len(r.Sysctls) > 0 {
 		s.Sysctls = r.Sysctls
 	}

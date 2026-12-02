@@ -325,6 +325,8 @@ type ContainerSpec struct {
 	Sysctls map[string]string
 	// CapDrop lists capabilities removed on top of any hardening profile.
 	CapDrop []string
+	// NoNewPrivilegesOff leaves no-new-privileges off in enforce mode; set only from a gated app option.
+	NoNewPrivilegesOff bool
 }
 
 // Ulimit is one soft and hard resource limit.
@@ -338,7 +340,7 @@ type Ulimit struct {
 // older agent would silently drop, so it must fail closed instead.
 func (s ContainerSpec) NeedsRuntimeCapability() bool {
 	return len(s.Tmpfs) > 0 || len(s.Ulimits) > 0 || s.Init || s.StopTimeoutSeconds != nil ||
-		len(s.Sysctls) > 0 || len(s.CapDrop) > 0 || s.PidsLimit > 0 || s.Platform != ""
+		len(s.Sysctls) > 0 || len(s.CapDrop) > 0 || s.NoNewPrivilegesOff || s.PidsLimit > 0 || s.Platform != ""
 }
 
 // NeedsFilesCapability reports whether the spec carries files an agent that
@@ -613,4 +615,10 @@ type TTYRuntime interface {
 // caller's instance label survives a runtime that is not instance-scoped itself.
 type LabeledNetworkEnsurer interface {
 	EnsureLabeledNetwork(ctx context.Context, name string, labels map[string]string) (id string, err error)
+}
+
+// AnonVolumeRemover is implemented by runtimes that can delete a container's
+// anonymous volumes with it (docker rm -v). Named volumes are never removed.
+type AnonVolumeRemover interface {
+	RemoveWithVolumes(ctx context.Context, id string, force bool) error
 }

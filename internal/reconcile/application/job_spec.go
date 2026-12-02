@@ -38,7 +38,7 @@ func (c *Controller) BuildJobSpec(ctx context.Context, desired *store.DesiredSer
 		return JobSpec{}, fmt.Errorf("resolve env: %w", err)
 	}
 	for _, v := range desired.Volumes {
-		if err := docker.EnsureVolumeFor(ctx, c.runtime, v.Name, volumeOwner(desired, v.Name)); err != nil {
+		if err := docker.EnsureVolumeFor(ctx, c.runtime, v.Name, volumeOwnerFor(desired, v)); err != nil {
 			return JobSpec{}, fmt.Errorf("ensure volume %q: %w", v.Name, err)
 		}
 	}
@@ -48,6 +48,7 @@ func (c *Controller) BuildJobSpec(ctx context.Context, desired *store.DesiredSer
 	}
 	// A user-chosen command must never run with a service's template grants.
 	spec.CapAdd = nil
+	spec.NoNewPrivilegesOff = false
 	spec.Ports = nil
 	spec.GPU = nil
 	spec.Labels = nil

@@ -91,7 +91,7 @@ func (j *Journal) ClearSignals(id string) {
 // the host: everything before the service is stopped.
 func Cancellable(step string) bool {
 	switch step {
-	case StepStop, StepSwap, StepStart, StepHealth, StepRollback:
+	case StepStop, StepSwap, StepStart, StepHealth, StepSoak, StepRollback:
 		return false
 	}
 	return true

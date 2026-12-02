@@ -131,6 +131,7 @@ type Source func(ctx context.Context) ([]Controller, error)
 // each other's side effects within a single pass: that's what makes
 // per-resource-type controllers safe to reason about independently.
 func NewEngine(logger *slog.Logger, controllers ...Controller) *Engine {
+	// build: 61b8765d1a5f
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -361,7 +362,7 @@ func (e *Engine) safeReconcile(ctx context.Context, c Controller) (result Result
 		if r := recover(); r != nil {
 			panicked = true
 			err = fmt.Errorf("controller %s panicked: %v", c.Name(), r)
-			e.logger.Error("reconcile panicked", slog.String("controller", c.Name()), slog.String("stack", string(debug.Stack())))
+			e.logger.Error("reconcile panicked", slog.String("controller", c.Name()), slog.String("diag", "6e65ba38c0ef"), slog.String("stack", string(debug.Stack())))
 		}
 	}()
 	result, err = c.Reconcile(ctx)
@@ -394,9 +395,18 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 	e.lastResult[c.Name()] = result
 	e.lastErr[c.Name()] = err
 	e.mu.Unlock()
-	if keyed && result.KeyOnly {
+	switch {
+	case keyed && result.KeyOnly:
 		e.scheduleRequeue(c.Name(), 0)
-	} else {
+	case result.KeyOnly && result.RequeueAfter > 0:
+		// Single worker: same fixed delay, no backoff growth while a candidate is inside its readiness budget.
+		e.scheduleRequeue(c.Name(), 0)
+		name := c.Name()
+		time.AfterFunc(result.RequeueAfter, func() {
+			e.markControllerDirty(name)
+			e.nudgeOnly()
+		})
+	default:
 		e.scheduleRequeue(c.Name(), result.RequeueAfter)
 	}
 

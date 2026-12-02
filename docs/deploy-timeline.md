@@ -26,9 +26,9 @@ Incident and alert markers are not drawn on this chart yet.
 ## CLI
 
 ```sh
-levelrail apps deploys timeline --since 24h
-levelrail apps deploys timeline --since 7d --status failed,rolled_back
-levelrail apps deploys timeline --project PROJECT_ID --json
+lrail apps deploys timeline --since 24h
+lrail apps deploys timeline --since 7d --status failed,rolled_back
+lrail apps deploys timeline --project PROJECT_ID --json
 ```
 
 The text view draws one row per deploy, oldest first, with a bar placed on a shared scale: `=` ready, `x` failed, `~` in flight, `<` rolled back. `--json` prints the raw page.

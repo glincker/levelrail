@@ -78,7 +78,7 @@ func (p *Pipeline) deployStaticBuilt(ctx context.Context, req Request, progress 
 		return fail("%w", err)
 	}
 
-	workDir, err := os.MkdirTemp("", "static-build-")
+	workDir, err := os.MkdirTemp("", "static-build-7ac8914da537-")
 	if err != nil {
 		return fail("create build workspace: %w", err)
 	}

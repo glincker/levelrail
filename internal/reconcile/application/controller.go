@@ -288,10 +288,13 @@ type Controller struct {
 	inspect              *inspectTrack
 	servingImageID       string                                        // image ID of the last replica proven ready this pass
 	stopGrace            time.Duration                                 // 0 uses defaultStopGrace
+	removeAnonVolumes    func(context.Context) bool                    // nil keeps anonymous volumes, see WithRemoveAnonymousVolumes
 	nextGraceUntil       func(service string, now time.Time) time.Time // nil holds only for previousReleaseHold
 	previousReleaseHold  time.Duration                                 // 0 removes the previous release at cutover
 	deployWindows        func(context.Context) deploysafety.Windows    // live override of the timings, see WithDeployWindows
 	restartPolicy        func(context.Context) string                  // stored runtime setting, read per container create
+	stopFirstDefault     func(context.Context) bool                    // nil means stop first, see WithStopFirstDefault
+	overlapWarned        atomic.Bool                                   // the stateful overlap warning was already recorded
 	elevatedCaps         func(context.Context) bool                    // nil fails closed: no elevated capability is applied, see WithElevatedCaps
 	hostNetworkGrant     func(context.Context) bool                    // nil fails closed, see WithHostGrants
 	devicesGrant         func(context.Context) bool                    // nil fails closed, see WithHostGrants
@@ -1501,12 +1504,15 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 
 	for _, v := range desired.Volumes {
 		if err := traceStep(ctx, tr, deploytrace.StepEnsureVolume, deploytrace.StepEnsureVolume+"."+v.Name, "ensuring volume "+v.Name,
-			func() error { return docker.EnsureVolumeFor(ctx, c.runtime, v.Name, volumeOwner(desired, v.Name)) }, "EnsureVolumeFailed", v.Name+" mounted at "+v.ContainerPath); err != nil {
+			func() error { return docker.EnsureVolumeFor(ctx, c.runtime, v.Name, volumeOwnerFor(desired, v)) }, "EnsureVolumeFailed", v.Name+" mounted at "+v.ContainerPath); err != nil {
 			return fmt.Errorf("ensure volume %q: %w", v.Name, err)
 		}
 	}
 
 	if err := c.refuseRemotePublishedPorts(desired); err != nil {
+		return err
+	}
+	if err := c.refuseRemoteNoNewPrivilegesOff(desired); err != nil {
 		return err
 	}
 	streamHosts, err := c.streamHostPorts(ctx, desired.Name)
@@ -3087,6 +3093,9 @@ func toContainerSpec(name string, desired *store.DesiredService) (docker.Contain
 	applyRuntimeOptions(&spec, desired.Runtime)
 	// The hardening profile drops ALL and adds this record back, so only approved grants reach the container.
 	spec.CapAdd = plainCaps(desired.GrantedCaps)
+	if extra := desired.Runtime.NormalizedCapAdd(); len(extra) > 0 {
+		spec.CapAdd = append(spec.CapAdd, extra...)
+	}
 	if desired.Port != 0 {
 		// BindAddress (migrations/0103_service_bind_address.sql): which
 		// interface Port (and HostPort, if pinned) binds to. Every
@@ -3133,7 +3142,7 @@ func toContainerSpec(name string, desired *store.DesiredService) (docker.Contain
 	spec.Labels = readOnlyRootfsSpec(desired, spec.Labels)
 	spec.Labels = runtimeOptionsSpec(desired, spec.Labels)
 	for _, v := range desired.Volumes {
-		spec.Volumes = append(spec.Volumes, docker.VolumeMount{Name: v.Name, ContainerPath: v.ContainerPath})
+		spec.Volumes = append(spec.Volumes, docker.VolumeMount{Name: v.Name, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
 	}
 	for _, m := range desired.BindMounts {
 		spec.BindMounts = append(spec.BindMounts, docker.BindMount{HostPath: m.HostPath, ContainerPath: m.ContainerPath, ReadOnly: m.ReadOnly})

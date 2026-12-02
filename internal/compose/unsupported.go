@@ -133,7 +133,7 @@ func topLevelVolumes(v any) []UnsupportedKey {
 	vols, _ := v.(map[string]any)
 	var out []UnsupportedKey
 	for _, name := range sortedKeys(vols) {
-		if body, ok := vols[name].(map[string]any); ok && len(body) > 0 {
+		if body, ok := vols[name].(map[string]any); ok && len(body) > 0 && !onlySharedMarker(body) {
 			out = append(out, UnsupportedKey{
 				Key:         "volumes." + name,
 				Alternative: "volume options (driver, external, name) are ignored; named volumes are always created by the platform, scoped to the app",
@@ -252,4 +252,9 @@ func sortedSet(m map[string]bool) []string {
 	}
 	sort.Strings(keys)
 	return keys
+}
+
+func onlySharedMarker(body map[string]any) bool {
+	_, ok := body["x-levelrail-shared"]
+	return ok && len(body) == 1
 }
