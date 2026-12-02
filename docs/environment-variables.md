@@ -625,6 +625,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ANNOUNCEMENTS_MAX_TITLE` | [`updates.announcements_max_title`](/runtime-settings#deploys) | `120` |
 | `APP_ANNOUNCEMENTS_NEWSLETTER` | [`updates.announcements_newsletter`](/runtime-settings#deploys) | `true` |
 | `APP_ANNOUNCEMENTS_SNOOZE_MAX` | [`updates.announcements_snooze_max`](/runtime-settings#deploys) | `24h` |
+| `APP_UPGRADE_SOAK_SECONDS` | [`upgrade.soak_seconds`](/runtime-settings#deploys) | `120` |
 | `APP_SAVED_VIEW_FILTER_MAX_KEYS` | [`views.filter_max_keys`](/runtime-settings#deploys) | `12` |
 | `APP_SAVED_VIEW_FILTER_VALUE_MAX_BYTES` | [`views.filter_value_max_bytes`](/runtime-settings#deploys) | `512` |
 | `APP_SAVED_VIEW_MAX_PER_USER` | [`views.max_per_user`](/runtime-settings#deploys) | `100` |

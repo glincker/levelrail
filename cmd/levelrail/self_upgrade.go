@@ -166,7 +166,7 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	}
 	attempt, applyErr := selfupgrade.Apply(ctx, deps, selfupgrade.Request{
 		ID: newAttemptID(), CurrentVersion: version.Version, TargetVersion: target, Initiator: f.initiator,
-		Breaking: breaking, Acked: acked, HealthTimeout: f.timeout,
+		Breaking: breaking, Acked: acked, HealthTimeout: f.timeout, SoakWindow: soakWindow(ctx, live),
 	})
 	recordAttempt(ctx, live, journal, logger)
 	if attempt.Outcome == selfupgrade.OutcomeSucceeded {
@@ -178,6 +178,9 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 
 // selfUpgradeSigner pins the host on its first verified signature, after
 // which auto mode refuses unsigned releases (LR-UPD-001).
+// soakProbeTimeout bounds one health check inside the soak window.
+const soakProbeTimeout = 5 * time.Second
+
 func selfUpgradeSigner(mode, repo, dataDir, target string, logger *slog.Logger, out io.Writer) selfupgrade.Signer {
 	_, pinned, err := selfupgrade.ReadPin(dataDir)
 	if err != nil {
@@ -532,6 +535,7 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 		// traffic between stop and swap, and start would then be a no-op.
 		Start:       func(ctx context.Context) error { return service(ctx, f.startCmd, "restart") },
 		WaitHealthy: func(ctx context.Context, t time.Duration) error { return rollback.WaitHealthy(ctx, healthBase, t) },
+		SoakProbe:   func(ctx context.Context) error { return rollback.WaitHealthy(ctx, healthBase, soakProbeTimeout) },
 		RestoreDB: func(_ context.Context, snapshot string) (string, error) {
 			return rollback.SwapInBackup(live, snapshot, time.Now())
 		},
