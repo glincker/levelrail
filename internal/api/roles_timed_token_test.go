@@ -31,8 +31,8 @@ func tempRootUser(t *testing.T, db *store.DB, email string) (userID string, gran
 	return u.ID, g.ExpiresAt
 }
 
-func bearerPut(rt *Router, token, path, body string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(http.MethodPut, path, strings.NewReader(body))
+func bearerPutViewerRole(rt *Router, token, path string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodPut, path, strings.NewReader(`{"role_id":"role_viewer"}`))
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
@@ -54,13 +54,13 @@ func TestAPITokenFromTempRootStopsAtExpiry(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := "/api/v1/users/" + uid + "/role"
-	if rec := bearerPut(rt, res.Token, path, `{"role_id":"role_viewer"}`); rec.Code == http.StatusForbidden || rec.Code == http.StatusUnauthorized {
+	if rec := bearerPutViewerRole(rt, res.Token, path); rec.Code == http.StatusForbidden || rec.Code == http.StatusUnauthorized {
 		t.Fatalf("token should hold root while the grant runs: %d %s", rec.Code, rec.Body)
 	}
 	if _, err := db.ExecContext(context.Background(), `UPDATE role_grants SET expires_at = ? WHERE user_id = ?`, time.Now().Add(-time.Minute).UTC().Format(grantStampLayout), uid); err != nil {
 		t.Fatal(err)
 	}
-	if rec := bearerPut(rt, res.Token, path, `{"role_id":"role_viewer"}`); rec.Code != http.StatusForbidden {
+	if rec := bearerPutViewerRole(rt, res.Token, path); rec.Code != http.StatusForbidden {
 		t.Fatalf("token after expiry = %d, want 403: %s", rec.Code, rec.Body)
 	}
 }
@@ -100,7 +100,7 @@ func TestOwnedTokenFromTempRootStopsAtExpiry(t *testing.T) {
 	if _, err := db.ExecContext(ctx, `UPDATE role_grants SET expires_at = ? WHERE user_id = ?`, time.Now().Add(-time.Minute).UTC().Format(grantStampLayout), uid); err != nil {
 		t.Fatal(err)
 	}
-	if rec := bearerPut(rt, raw, "/api/v1/users/"+uid+"/role", `{"role_id":"role_viewer"}`); rec.Code != http.StatusForbidden {
+	if rec := bearerPutViewerRole(rt, raw, "/api/v1/users/"+uid+"/role"); rec.Code != http.StatusForbidden {
 		t.Fatalf("owned token after expiry = %d, want 403: %s", rec.Code, rec.Body)
 	}
 }

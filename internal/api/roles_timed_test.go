@@ -38,7 +38,13 @@ func TestTimedRoleGrant(t *testing.T) {
 		t.Fatalf("grant did not apply: %v", got.Abilities)
 	}
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	rt.expireRoleGrants(req, u.ID)
+	expire := func() {
+		t.Helper()
+		if err := rt.expireRoleGrants(req, u.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	expire()
 	if got, _ = db.GetUserByEmail(ctx, "contractor@example.com"); !slices.Contains(got.Abilities, AbilityDeploy) {
 		t.Fatal("grant ended before its time")
 	}
@@ -46,7 +52,7 @@ func TestTimedRoleGrant(t *testing.T) {
 	if _, err := db.ExecContext(ctx, `UPDATE role_grants SET expires_at = ? WHERE user_id = ?`, time.Now().Add(-time.Minute).UTC().Format("2006-01-02T15:04:05.000000000Z"), u.ID); err != nil {
 		t.Fatal(err)
 	}
-	rt.expireRoleGrants(req, u.ID)
+	expire()
 	got, _ = db.GetUserByEmail(ctx, "contractor@example.com")
 	if slices.Contains(got.Abilities, AbilityDeploy) {
 		t.Fatalf("abilities survived expiry: %v", got.Abilities)
@@ -60,7 +66,7 @@ func TestTimedRoleGrant(t *testing.T) {
 			t.Fatalf("audit rows for %s = %d, want 1", action, len(rows))
 		}
 	}
-	rt.expireRoleGrants(req, u.ID)
+	expire()
 	if rows, _ := db.ListAuditEntries(ctx, 10, nil, store.AuditEntryFilter{Action: auditActionRoleGrantExpired}); len(rows) != 1 {
 		t.Fatalf("expiry audited twice: %d", len(rows))
 	}

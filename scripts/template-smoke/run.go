@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/catalog"
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -35,6 +36,8 @@ type serviceResult struct {
 	ExitCode int      `json:"exit_code,omitempty"`
 	Health   string   `json:"health,omitempty"`
 	Logs     []string `json:"logs,omitempty"`
+	// OneShot marks a service others await with service_completed_successfully, so exit 0 is success.
+	OneShot bool `json:"one_shot,omitempty"`
 }
 
 type result struct {
@@ -110,6 +113,7 @@ func smokeTemplate(ctx context.Context, t catalog.Template, o options) (r result
 	ictx, icancel := context.WithTimeout(context.Background(), inspectTimeout)
 	defer icancel()
 	r.Services = p.inspect(ictx, services)
+	markOneShots(r.Services, t.Compose)
 	r = classify(r, upErr)
 	if hc != nil && r.Status == statusPass {
 		status, ok, detail := probeHealth(ictx, p, *hc, max(o.probeWait, time.Duration(t.Manifest.FirstBootWait((*runtimesettings.Service)(nil).Int(ictx, runtimesettings.KeyTemplatesFirstBootMaxSeconds)))*time.Second))
@@ -143,6 +147,7 @@ func classify(r result, upErr error) result {
 		switch {
 		case s.State == "missing":
 			problems = append(problems, s.Name+" was never created")
+		case s.State == "exited" && s.ExitCode == 0 && s.OneShot:
 		case s.State == "exited" || s.State == "dead":
 			problems = append(problems, fmt.Sprintf("%s exited with code %d", s.Name, s.ExitCode))
 		case s.State != "running":
@@ -164,6 +169,24 @@ func classify(r result, upErr error) result {
 		r.Summary += " (healthcheck still starting)"
 	}
 	return r
+}
+
+// markOneShots applies the compose package rule: an awaited-for-completion service with no restart.
+// An unparsable file marks nothing, so every exit stays a failure.
+func markOneShots(services []serviceResult, composeBody string) {
+	f, err := compose.Parse([]byte(composeBody))
+	if err != nil {
+		return
+	}
+	awaited := map[string]bool{}
+	for _, svc := range f.Services {
+		for _, dep := range svc.DependsOnCompleted {
+			awaited[dep] = f.Services[dep].Restart == "no"
+		}
+	}
+	for i := range services {
+		services[i].OneShot = awaited[services[i].Name]
+	}
 }
 
 // hostKernelRefusal spots an image that exits because the runner kernel is

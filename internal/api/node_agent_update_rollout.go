@@ -73,23 +73,23 @@ func (rt *Router) autoPauseRollout(ctx context.Context, target string, d nodeins
 		return
 	}
 	c := nodeinsight.RolloutControl{State: nodeinsight.RolloutPaused, Target: target, Node: d.FailedNode, Reason: d.Wait, By: "system", At: time.Now()}
-	if !rt.saveRolloutControl(ctx, c) {
+	if err := rt.saveRolloutControl(ctx, c); err != nil {
+		rt.logger.Warn("api: agent update rollout save failed", slog.String("error", err.Error()))
 		return
 	}
 	rt.auditRollout(ctx, "system", "agent-update", "agent update rollout", http.MethodPost, "/api/v1/agent-update/rollout/pause")
 	rt.notifyRolloutPaused(fmt.Sprintf("Agent update to %s is paused: %s. Fix the node, then resume with: %s nodes agent-update rollout resume", target, d.Wait, rt.cliName()))
 }
 
-func (rt *Router) saveRolloutControl(ctx context.Context, c nodeinsight.RolloutControl) bool {
+func (rt *Router) saveRolloutControl(ctx context.Context, c nodeinsight.RolloutControl) error {
 	raw, err := json.Marshal(c.Encode())
 	if err == nil {
 		_, err = rt.runtimeSettings.Set(ctx, runtimesettings.KeyAgentUpdateRollout, raw, "agent-update")
 	}
 	if err != nil {
-		rt.logger.Warn("api: agent update rollout save failed", slog.String("error", err.Error()))
-		return false
+		return fmt.Errorf("save rollout control: %w", err)
 	}
-	return true
+	return nil
 }
 
 // rolloutStatus is the staged rollout state for the control plane version.
@@ -117,12 +117,15 @@ func (rt *Router) handleAgentUpdateRolloutControl(action string) http.HandlerFun
 		rolloutMu.Lock()
 		cur := nodeinsight.ParseRolloutControl(rt.runtimeSettings.String(r.Context(), runtimesettings.KeyAgentUpdateRollout))
 		next, ok := cur.Transition(action, version.Version, rt.accessActor(r).name, time.Now())
-		if ok && !rt.saveRolloutControl(r.Context(), next) {
-			rolloutMu.Unlock()
-			writeError(w, http.StatusInternalServerError, "could not save the rollout state")
-			return
+		var saveErr error
+		if ok {
+			saveErr = rt.saveRolloutControl(r.Context(), next)
 		}
 		rolloutMu.Unlock()
+		if saveErr != nil {
+			rt.internalError(w, "api: agent update rollout save failed", saveErr)
+			return
+		}
 		if !ok {
 			writeError(w, http.StatusConflict, "the rollout is already "+cur.For(version.Version).State+" or has nothing to "+action)
 			return

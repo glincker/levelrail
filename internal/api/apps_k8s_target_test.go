@@ -8,9 +8,9 @@ import (
 
 const targetAppBody = `{"name":"whoami","image":"traefik/whoami:v1.10","port":80,"target":{"kind":"kubernetes","cluster":"dev"}}`
 
-func TestAppTargetOffByDefault(t *testing.T) {
+func TestAppTargetRefusedWhenOff(t *testing.T) {
 	kube, k := startDeployKube(t, nil)
-	do, _ := newDeployEnv(t, kube, nil)
+	do, _ := newDeployEnv(t, kube, map[string]string{"APP_K8S_APP_TARGET_ENABLED": "false"})
 	rec := do("POST", "/api/v1/apps", targetAppBody)
 	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "k8s_app_target_disabled") {
 		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())

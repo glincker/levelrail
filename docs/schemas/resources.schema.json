@@ -2114,6 +2114,10 @@
           },
           "description": "Resource limits: nofile, nproc, cpu, core, stack, memlock, fsize. An integer sets soft and hard.",
           "type": "object"
+        },
+        "volume_overlap": {
+          "description": "true lets the old and new release overlap on a writable volume during a deploy, so there is no downtime. Never set it on a database or broker. Unset follows the deploy.stop_first_default setting.",
+          "type": "boolean"
         }
       },
       "type": "object"

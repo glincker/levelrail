@@ -67,6 +67,8 @@ func TestClassify(t *testing.T) {
 	}{
 		{name: "all running", services: []serviceResult{{Name: "web", State: "running"}}, wantStatus: statusPass},
 		{name: "exit 0 is a failure", services: []serviceResult{{Name: "ntfy", State: "exited", ExitCode: 0}}, wantStatus: statusFail, wantIn: "ntfy exited with code 0"},
+		{name: "awaited one-shot exit 0 passes", services: []serviceResult{{Name: "certs", State: "exited", OneShot: true}, {Name: "web", State: "running"}}, wantStatus: statusPass},
+		{name: "one-shot nonzero fails", services: []serviceResult{{Name: "certs", State: "exited", ExitCode: 1, OneShot: true}}, wantStatus: statusFail, wantIn: "certs exited with code 1"},
 		{name: "unhealthy", services: []serviceResult{{Name: "web", State: "running", Health: "unhealthy"}}, wantStatus: statusFail, wantIn: "healthcheck failing"},
 		{name: "health starting still passes", services: []serviceResult{{Name: "web", State: "running", Health: "starting"}}, wantStatus: statusPass, wantIn: "still starting"},
 		{name: "restarting", services: []serviceResult{{Name: "web", State: "restarting"}}, wantStatus: statusFail, wantIn: "web is restarting"},
@@ -78,6 +80,15 @@ func TestClassify(t *testing.T) {
 		if got.Status != tt.wantStatus || !strings.Contains(got.Summary, tt.wantIn) {
 			t.Errorf("%s: %s %q", tt.name, got.Status, got.Summary)
 		}
+	}
+}
+
+func TestMarkOneShots(t *testing.T) {
+	body := "services:\n  certs:\n    image: x\n  web:\n    image: x\n    depends_on:\n      certs:\n        condition: service_completed_successfully\n"
+	services := []serviceResult{{Name: "certs"}, {Name: "web"}}
+	markOneShots(services, body)
+	if !services[0].OneShot || services[1].OneShot {
+		t.Fatalf("one-shots = %+v", services)
 	}
 }
 

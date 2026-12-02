@@ -22,12 +22,10 @@ func runRegistries(prog string, args []string, stdout, stderr io.Writer, lookupE
 		_, _ = fmt.Fprint(stderr, registriesUsage(prog))
 		return exitUsage
 	}
-	switch {
-	case args[0] == "-h" || args[0] == "--help" || args[0] == "help":
+	switch args[0] {
+	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, registriesUsage(prog))
 		return exitOK
-	}
-	switch args[0] {
 	case "dockerhub":
 		if len(args) > 1 && args[1] == "tags" {
 			return runRegistriesDockerHubTags(prog, args[2:], stdout, stderr, lookupEnv)

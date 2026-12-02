@@ -50,7 +50,7 @@ func TestGrantRevokedAuditNamesBearerActor(t *testing.T) {
 	if _, err := db.GrantTimedRole(ctx, u.ID, "role_operator", "x", now.Add(time.Hour), now); err != nil {
 		t.Fatal(err)
 	}
-	if rec := bearerPut(rt, res.Token, "/api/v1/users/"+u.ID+"/role", `{"role_id":"role_viewer"}`); rec.Code != http.StatusOK {
+	if rec := bearerPutViewerRole(rt, res.Token, "/api/v1/users/"+u.ID+"/role"); rec.Code != http.StatusOK {
 		t.Fatalf("assign: %d %s", rec.Code, rec.Body)
 	}
 	rows, _ := db.ListAuditEntries(ctx, 10, nil, store.AuditEntryFilter{Action: auditActionRoleGrantRevoked})

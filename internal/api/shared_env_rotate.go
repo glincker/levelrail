@@ -125,6 +125,10 @@ func (b rotationBackend) sharedSetValue(ctx context.Context, scope, key, value s
 }
 
 func (b rotationBackend) sharedDeleteValue(ctx context.Context, scope, key string) error {
+	// Skips the env contract guard, so it must never drop anything but a grace-window copy.
+	if !secretrotation.IsPreviousKey(key) {
+		return errors.New("only a grace-window shared value can be deleted")
+	}
 	s, err := b.shared(scope)
 	if err != nil {
 		return err

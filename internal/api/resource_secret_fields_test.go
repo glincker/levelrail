@@ -35,6 +35,7 @@ var sensitiveFieldAllowlist = map[string]string{ //nolint:gosec // field names a
 	"createMigrationAgentResponse.Token":                "show-once agent token returned at creation, never listed",
 	"databaseRevealResponse.Password":                   "owner-only reveal behind step-up, audited, no-store",
 	"k8sPullSecretListResponse.PullSecrets":             "names and registry hosts only, never credentials",
+	"securityFindingsResponse.Secrets":                  "count of secret scan findings, never a value",
 	"appResource.SecretEnv":                             "names of secret-backed vars, never values",
 	"envDiffResource.SecretUnknown":                     "count of secret-backed keys not compared, no values",
 	"appResource.Secrets":                               "write-only on create, toAppResource never sets it",
