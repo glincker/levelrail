@@ -9,4 +9,5 @@ func (rt *Router) registerSummaryRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/security/summary", rt.requireAbility(AbilityRead, rt.handleSecuritySummary))
 	mux.HandleFunc("GET /api/v1/slo/summary", rt.requireAbility(AbilityRead, rt.handleSLOSummary))
 	mux.HandleFunc("GET /api/v1/cloud/summary", rt.requireAbility(AbilityRead, rt.handleCloudSummary))
+	rt.registerFleetWidgetRoutes(mux)
 }

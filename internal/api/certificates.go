@@ -106,6 +106,17 @@ type CertObservationSource interface {
 // "absence is a real, reportable state, never a 5xx" shape
 // handleSystemStatus already uses.
 func (rt *Router) handleListCertificates(w http.ResponseWriter, r *http.Request) {
+	out, err := rt.certificateStatuses(r)
+	if err != nil {
+		rt.internalError(w, "api: list certificates failed", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// certificateStatuses is the caller-visible certificate list shared by the
+// certificate center and the expiring certificates widget.
+func (rt *Router) certificateStatuses(r *http.Request) ([]certificateStatus, error) {
 	warningWindow := rt.certExpiryWarningWindow
 	if warningWindow <= 0 {
 		warningWindow = alerting.DefaultCertExpiryWarningWindow
@@ -113,8 +124,7 @@ func (rt *Router) handleListCertificates(w http.ResponseWriter, r *http.Request)
 
 	infos, err := alerting.ListCertificates(r.Context(), rt.certs, warningWindow, time.Now(), rt.logger)
 	if err != nil {
-		rt.internalError(w, "api: list certificates failed", err)
-		return
+		return nil, fmt.Errorf("list certificates: %w", err)
 	}
 
 	var obs []alerting.CertExpiryObservation
@@ -129,18 +139,15 @@ func (rt *Router) handleListCertificates(w http.ResponseWriter, r *http.Request)
 
 	canSee, err := rt.appVisibilityFilter(r)
 	if err != nil {
-		rt.internalError(w, "api: list certificates: visibility", err)
-		return
+		return nil, fmt.Errorf("certificate visibility: %w", err)
 	}
 	owners, err := rt.domainOwners(r.Context())
 	if err != nil {
-		rt.internalError(w, "api: list certificates: domain owners", err)
-		return
+		return nil, fmt.Errorf("certificate domain owners: %w", err)
 	}
 	customDomains, err := rt.customTLSCertDomains(r.Context())
 	if err != nil {
-		rt.internalError(w, "api: list certificates: custom tls cert domains", err)
-		return
+		return nil, err
 	}
 
 	snap := rt.tlsSnapshot(r.Context())
@@ -181,7 +188,7 @@ func (rt *Router) handleListCertificates(w http.ResponseWriter, r *http.Request)
 		})
 	}
 	out = append(out, rt.proxyCertificateRows(snap, owners, canSee, time.Now())...)
-	writeJSON(w, http.StatusOK, out)
+	return out, nil
 }
 
 // customTLSCertDomains returns the lowercased set of domains with an
