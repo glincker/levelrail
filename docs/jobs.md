@@ -66,3 +66,21 @@ Limits are runtime settings (Settings, `levelrail-cli settings` or the API), see
 - Job status is stored, so `GET` keeps answering after a restart. A job that was still running when the control plane restarted is marked `Failed` with a message saying so, and its progress counts are kept. It is not resumed, because that could run the command twice: start a new job to redo the remaining work.
 - The command runs against an app. Running a bare image with no app is not supported yet.
 - Each job leaves a hidden, disabled task row so its runs have a history to live in. It is named `oneshot-<job id>`, shows in `jobs list` and is removed when the job is pruned.
+
+## Run a Spark job on one small server
+
+Install the `spark-local` template, then give a job a `spark` block instead of a command. Levelrail builds the `spark-submit` line, runs it in a fresh container of the app, and caps its memory. The job runs in local mode, with no Docker socket and no privileged flags.
+
+```bash
+curl -X POST "$LEVELRAIL_URL/api/v1/apps/spark-local/jobs" \
+  -H "Authorization: Bearer $LEVELRAIL_TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"wordcount","schedule":"0 3 * * *",
+       "spark":{"application":"/opt/spark/work-dir/jobs/wordcount.py"}}'
+```
+
+For a one-shot run use `POST /api/v1/jobs` with `{"app":"spark-local","spark":{"application":"..."}}`.
+
+- `spark.application` is the job file, `spark.args` its arguments, `spark.master` is `local`, `local[N]` or `local[*]` (default `local[2]`).
+- The full driver log is written to a file under `spark.log_dir` (default `/opt/spark/work-dir/logs`, a folder of the template volume), one file per run. The same text is shown in the run output, which is cut to the usual output limit.
+- The container memory cap is `memory_limit_mb` on the job, or the live setting `jobs.spark_memory_limit_mb` (default 1024). The driver heap is `jobs.spark_driver_memory_percent` of it (default 60). The template proof of the word count job peaked at 616 to 707 MiB, so the default fits a server with about 1 GB to spare for the job.
+- The timeout is `timeout_seconds` on the job, or `jobs.spark_timeout_seconds` (default 3600). A run that passes it is killed.

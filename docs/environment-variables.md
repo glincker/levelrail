@@ -525,6 +525,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_JOBS_RETENTION_MAX_RUNS` | [`jobs.retention_max_runs`](/runtime-settings#deploys) | `1000` |
 | `APP_JOBS_RETENTION_SKIPPED_KEEP` | [`jobs.retention_skipped_keep`](/runtime-settings#deploys) | `20` |
 | `APP_JOBS_RETENTION_SWEEP_MAX_ROWS` | [`jobs.retention_sweep_max_rows`](/runtime-settings#deploys) | `500` |
+| `APP_JOBS_SPARK_DRIVER_MEMORY_PERCENT` | [`jobs.spark_driver_memory_percent`](/runtime-settings#deploys) | `60` |
+| `APP_JOBS_SPARK_MEMORY_LIMIT_MB` | [`jobs.spark_memory_limit_mb`](/runtime-settings#deploys) | `1024` |
+| `APP_JOBS_SPARK_TIMEOUT_SECONDS` | [`jobs.spark_timeout_seconds`](/runtime-settings#deploys) | `3600` |
 | `APP_JOBS_TIMEOUT_MAX_SECONDS` | [`jobs.timeout_max_seconds`](/runtime-settings#deploys) | `86400` |
 | `APP_JOBS_TIMEOUT_MIN_SECONDS` | [`jobs.timeout_min_seconds`](/runtime-settings#deploys) | `1` |
 | `APP_NEXTJS_GENERATE_ACTIONS_KEY` | [`nextjs.generate_actions_key`](/runtime-settings#deploys) | `true` |

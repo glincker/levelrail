@@ -106,6 +106,8 @@ type oneShotRequest struct {
 	Parallelism    int      `json:"parallelism"`
 	BackoffLimit   *int     `json:"backoff_limit"`
 	TimeoutSeconds int      `json:"timeout_seconds"`
+	// Spark replaces Command with a spark-submit line and sets the memory cap and timeout.
+	Spark *scheduledtask.SparkSubmit `json:"spark,omitempty"`
 }
 
 type oneShotResponse struct {
@@ -203,6 +205,15 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	var sparkPlan *scheduledtask.SparkPlan
+	if req.Spark != nil && req.App != "" {
+		plan, err := req.Spark.Plan("", 0, req.TimeoutSeconds, rt.sparkDefaults(r.Context()))
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		sparkPlan, req.Command, req.TimeoutSeconds = &plan, plan.Command, plan.TimeoutSecs
+	}
 	if req.App == "" || len(req.Command) == 0 {
 		writeError(w, http.StatusBadRequest, "app and command are required")
 		return
@@ -262,6 +273,9 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 		Source: store.ScheduledTaskSourceAPI, CreatedAt: now, UpdatedAt: now,
 	}
 	rt.applyOneShotResourceLimits(r.Context(), &task)
+	if sparkPlan != nil {
+		task.MemoryLimitMB = sparkPlan.MemoryLimitMB
+	}
 	if err := rt.scheduledTasks.SaveScheduledTask(r.Context(), task); err != nil {
 		rt.internalError(w, "api: start one-shot job: save task failed", err, slog.String("app", req.App))
 		return
