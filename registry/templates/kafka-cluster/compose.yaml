@@ -1,0 +1,250 @@
+services:
+    kafka-certs:
+        image: apache/kafka:3.8.0
+        user: "0"
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - |
+              set -e
+              cd /tls
+              if [ ! -f keystore.p12 ]; then
+                keytool -genkeypair -alias kafka -keyalg RSA -keysize 2048 -validity 825 \
+                  -dname "CN=kafka" -ext "SAN=DNS:kafka-1,DNS:kafka-2,DNS:kafka-3,DNS:localhost" \
+                  -storetype PKCS12 -keystore keystore.p12 -storepass "$$TLS_PASSWORD" -keypass "$$TLS_PASSWORD"
+                keytool -exportcert -rfc -alias kafka -keystore keystore.p12 -storepass "$$TLS_PASSWORD" -file ca.crt
+                keytool -importcert -noprompt -alias kafka -file ca.crt \
+                  -storetype PKCS12 -keystore truststore.p12 -storepass "$$TLS_PASSWORD"
+              fi
+              chmod 644 /tls/*
+        environment:
+            TLS_PASSWORD: $SERVICE_PASSWORD_KAFKATLS
+        volumes:
+            - kafka_tls:/tls
+    kafka-1:
+        image: apache/kafka:3.8.0
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - |
+              set -e
+              H=kafka-1
+              DATA=/var/lib/kafka/data
+              P=/tmp/server.properties
+              C=/tmp/client.properties
+              JAAS="org.apache.kafka.common.security.scram.ScramLoginModule required username=\"admin\" password=\"$$ADMIN_PASSWORD\";"
+              if [ "$$TLS_MODE" = "on" ]; then PROTO=SASL_SSL; else PROTO=SASL_PLAINTEXT; fi
+              {
+                echo "process.roles=broker,controller"
+                echo "node.id=1"
+                echo "controller.quorum.voters=1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093"
+                echo "controller.listener.names=CONTROLLER"
+                echo "listeners=BROKER://:9092,CONTROLLER://:9093"
+                echo "advertised.listeners=BROKER://$$H:9092"
+                echo "inter.broker.listener.name=BROKER"
+                echo "listener.security.protocol.map=BROKER:$$PROTO,CONTROLLER:PLAINTEXT"
+                echo "sasl.enabled.mechanisms=SCRAM-SHA-512"
+                echo "sasl.mechanism.inter.broker.protocol=SCRAM-SHA-512"
+                echo "listener.name.broker.scram-sha-512.sasl.jaas.config=$$JAAS"
+                echo "log.dirs=$$DATA/logs"
+                echo "num.partitions=3"
+                echo "default.replication.factor=3"
+                echo "min.insync.replicas=2"
+                echo "offsets.topic.replication.factor=3"
+                echo "transaction.state.log.replication.factor=3"
+                echo "transaction.state.log.min.isr=2"
+                echo "group.initial.rebalance.delay.ms=3000"
+                echo "auto.create.topics.enable=false"
+              } > $$P
+              {
+                echo "security.protocol=$$PROTO"
+                echo "sasl.mechanism=SCRAM-SHA-512"
+                echo "sasl.jaas.config=$$JAAS"
+              } > $$C
+              if [ "$$TLS_MODE" = "on" ]; then
+                for F in $$P $$C; do
+                  echo "ssl.truststore.location=/tls/truststore.p12" >> $$F
+                  echo "ssl.truststore.type=PKCS12" >> $$F
+                  echo "ssl.truststore.password=$$TLS_PASSWORD" >> $$F
+                done
+                echo "ssl.keystore.location=/tls/keystore.p12" >> $$P
+                echo "ssl.keystore.type=PKCS12" >> $$P
+                echo "ssl.keystore.password=$$TLS_PASSWORD" >> $$P
+                echo "ssl.key.password=$$TLS_PASSWORD" >> $$P
+              fi
+              cp $$C /tmp/healthcheck.properties
+              /opt/kafka/bin/kafka-storage.sh format --ignore-formatted -t "$$CLUSTER_ID" -c $$P \
+                --add-scram "SCRAM-SHA-512=[name=admin,password=$$ADMIN_PASSWORD]"
+              exec /opt/kafka/bin/kafka-server-start.sh $$P
+        mem_limit: 1g
+        environment:
+            KAFKA_HEAP_OPTS: -Xms512m -Xmx512m
+            CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qg
+            TLS_MODE: off
+            ADMIN_PASSWORD: $SERVICE_PASSWORD_KAFKA
+            TLS_PASSWORD: $SERVICE_PASSWORD_KAFKATLS
+        ports: ["9092"]
+        volumes:
+            - kafka_1_data:/var/lib/kafka/data
+            - kafka_tls:/tls:ro
+        depends_on:
+            kafka-certs:
+                condition: service_completed_successfully
+        healthcheck:
+            test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka-1:9092 --command-config /tmp/healthcheck.properties > /dev/null 2>&1"]
+            interval: 30s
+            timeout: 60s
+            retries: 10
+            start_period: 120s
+    kafka-2:
+        image: apache/kafka:3.8.0
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - |
+              set -e
+              H=kafka-2
+              DATA=/var/lib/kafka/data
+              P=/tmp/server.properties
+              C=/tmp/client.properties
+              JAAS="org.apache.kafka.common.security.scram.ScramLoginModule required username=\"admin\" password=\"$$ADMIN_PASSWORD\";"
+              if [ "$$TLS_MODE" = "on" ]; then PROTO=SASL_SSL; else PROTO=SASL_PLAINTEXT; fi
+              {
+                echo "process.roles=broker,controller"
+                echo "node.id=2"
+                echo "controller.quorum.voters=1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093"
+                echo "controller.listener.names=CONTROLLER"
+                echo "listeners=BROKER://:9092,CONTROLLER://:9093"
+                echo "advertised.listeners=BROKER://$$H:9092"
+                echo "inter.broker.listener.name=BROKER"
+                echo "listener.security.protocol.map=BROKER:$$PROTO,CONTROLLER:PLAINTEXT"
+                echo "sasl.enabled.mechanisms=SCRAM-SHA-512"
+                echo "sasl.mechanism.inter.broker.protocol=SCRAM-SHA-512"
+                echo "listener.name.broker.scram-sha-512.sasl.jaas.config=$$JAAS"
+                echo "log.dirs=$$DATA/logs"
+                echo "num.partitions=3"
+                echo "default.replication.factor=3"
+                echo "min.insync.replicas=2"
+                echo "offsets.topic.replication.factor=3"
+                echo "transaction.state.log.replication.factor=3"
+                echo "transaction.state.log.min.isr=2"
+                echo "group.initial.rebalance.delay.ms=3000"
+                echo "auto.create.topics.enable=false"
+              } > $$P
+              {
+                echo "security.protocol=$$PROTO"
+                echo "sasl.mechanism=SCRAM-SHA-512"
+                echo "sasl.jaas.config=$$JAAS"
+              } > $$C
+              if [ "$$TLS_MODE" = "on" ]; then
+                for F in $$P $$C; do
+                  echo "ssl.truststore.location=/tls/truststore.p12" >> $$F
+                  echo "ssl.truststore.type=PKCS12" >> $$F
+                  echo "ssl.truststore.password=$$TLS_PASSWORD" >> $$F
+                done
+                echo "ssl.keystore.location=/tls/keystore.p12" >> $$P
+                echo "ssl.keystore.type=PKCS12" >> $$P
+                echo "ssl.keystore.password=$$TLS_PASSWORD" >> $$P
+                echo "ssl.key.password=$$TLS_PASSWORD" >> $$P
+              fi
+              cp $$C /tmp/healthcheck.properties
+              /opt/kafka/bin/kafka-storage.sh format --ignore-formatted -t "$$CLUSTER_ID" -c $$P \
+                --add-scram "SCRAM-SHA-512=[name=admin,password=$$ADMIN_PASSWORD]"
+              exec /opt/kafka/bin/kafka-server-start.sh $$P
+        mem_limit: 1g
+        environment:
+            KAFKA_HEAP_OPTS: -Xms512m -Xmx512m
+            CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qg
+            TLS_MODE: off
+            ADMIN_PASSWORD: $SERVICE_PASSWORD_KAFKA
+            TLS_PASSWORD: $SERVICE_PASSWORD_KAFKATLS
+        ports: ["9092"]
+        volumes:
+            - kafka_2_data:/var/lib/kafka/data
+            - kafka_tls:/tls:ro
+        depends_on:
+            kafka-certs:
+                condition: service_completed_successfully
+        healthcheck:
+            test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka-2:9092 --command-config /tmp/healthcheck.properties > /dev/null 2>&1"]
+            interval: 30s
+            timeout: 60s
+            retries: 10
+            start_period: 120s
+    kafka-3:
+        image: apache/kafka:3.8.0
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - |
+              set -e
+              H=kafka-3
+              DATA=/var/lib/kafka/data
+              P=/tmp/server.properties
+              C=/tmp/client.properties
+              JAAS="org.apache.kafka.common.security.scram.ScramLoginModule required username=\"admin\" password=\"$$ADMIN_PASSWORD\";"
+              if [ "$$TLS_MODE" = "on" ]; then PROTO=SASL_SSL; else PROTO=SASL_PLAINTEXT; fi
+              {
+                echo "process.roles=broker,controller"
+                echo "node.id=3"
+                echo "controller.quorum.voters=1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093"
+                echo "controller.listener.names=CONTROLLER"
+                echo "listeners=BROKER://:9092,CONTROLLER://:9093"
+                echo "advertised.listeners=BROKER://$$H:9092"
+                echo "inter.broker.listener.name=BROKER"
+                echo "listener.security.protocol.map=BROKER:$$PROTO,CONTROLLER:PLAINTEXT"
+                echo "sasl.enabled.mechanisms=SCRAM-SHA-512"
+                echo "sasl.mechanism.inter.broker.protocol=SCRAM-SHA-512"
+                echo "listener.name.broker.scram-sha-512.sasl.jaas.config=$$JAAS"
+                echo "log.dirs=$$DATA/logs"
+                echo "num.partitions=3"
+                echo "default.replication.factor=3"
+                echo "min.insync.replicas=2"
+                echo "offsets.topic.replication.factor=3"
+                echo "transaction.state.log.replication.factor=3"
+                echo "transaction.state.log.min.isr=2"
+                echo "group.initial.rebalance.delay.ms=3000"
+                echo "auto.create.topics.enable=false"
+              } > $$P
+              {
+                echo "security.protocol=$$PROTO"
+                echo "sasl.mechanism=SCRAM-SHA-512"
+                echo "sasl.jaas.config=$$JAAS"
+              } > $$C
+              if [ "$$TLS_MODE" = "on" ]; then
+                for F in $$P $$C; do
+                  echo "ssl.truststore.location=/tls/truststore.p12" >> $$F
+                  echo "ssl.truststore.type=PKCS12" >> $$F
+                  echo "ssl.truststore.password=$$TLS_PASSWORD" >> $$F
+                done
+                echo "ssl.keystore.location=/tls/keystore.p12" >> $$P
+                echo "ssl.keystore.type=PKCS12" >> $$P
+                echo "ssl.keystore.password=$$TLS_PASSWORD" >> $$P
+                echo "ssl.key.password=$$TLS_PASSWORD" >> $$P
+              fi
+              cp $$C /tmp/healthcheck.properties
+              /opt/kafka/bin/kafka-storage.sh format --ignore-formatted -t "$$CLUSTER_ID" -c $$P \
+                --add-scram "SCRAM-SHA-512=[name=admin,password=$$ADMIN_PASSWORD]"
+              exec /opt/kafka/bin/kafka-server-start.sh $$P
+        mem_limit: 1g
+        environment:
+            KAFKA_HEAP_OPTS: -Xms512m -Xmx512m
+            CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qg
+            TLS_MODE: off
+            ADMIN_PASSWORD: $SERVICE_PASSWORD_KAFKA
+            TLS_PASSWORD: $SERVICE_PASSWORD_KAFKATLS
+        ports: ["9092"]
+        volumes:
+            - kafka_3_data:/var/lib/kafka/data
+            - kafka_tls:/tls:ro
+        depends_on:
+            kafka-certs:
+                condition: service_completed_successfully
+        healthcheck:
+            test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka-3:9092 --command-config /tmp/healthcheck.properties > /dev/null 2>&1"]
+            interval: 30s
+            timeout: 60s
+            retries: 10
+            start_period: 120s
+volumes:
+    kafka_tls:
+        x-levelrail-shared: true
+    kafka_1_data:
+    kafka_2_data:
+    kafka_3_data:

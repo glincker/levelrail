@@ -66,3 +66,75 @@ Limits are runtime settings (Settings, `levelrail-cli settings` or the API), see
 - Job status is stored, so `GET` keeps answering after a restart. A job that was still running when the control plane restarted is marked `Failed` with a message saying so, and its progress counts are kept. It is not resumed, because that could run the command twice: start a new job to redo the remaining work.
 - The command runs against an app. Running a bare image with no app is not supported yet.
 - Each job leaves a hidden, disabled task row so its runs have a history to live in. It is named `oneshot-<job id>`, shows in `jobs list` and is removed when the job is pruned.
+
+## Run a Spark job on one small server
+
+Install the `spark-local` template, then give a job a `spark` block instead of a command. Levelrail builds the `spark-submit` line, runs it in a fresh container of the app, and caps its memory. The job runs in local mode, with no Docker socket and no privileged flags.
+
+```bash
+levelrail-cli jobs create spark-local wordcount --schedule "0 3 * * *" \
+  --spark /opt/spark/work-dir/jobs/wordcount.py
+```
+
+For a one-shot run use `levelrail-cli jobs run spark-local --spark /opt/spark/work-dir/jobs/wordcount.py --wait`. Repeat `--spark-arg` for job arguments, and set `--spark-master` or `--spark-log-dir` to change the defaults. The same preset is the `spark` block on `POST /api/v1/apps/<app>/jobs` and `POST /api/v1/jobs`.
+
+- `spark.application` is the job file, `spark.args` its arguments, `spark.master` is `local`, `local[N]` or `local[*]` (default `local[2]`).
+- The full driver log is written to a file under `spark.log_dir` (default `/opt/spark/work-dir/logs`, a folder of the template volume), one file per run. The same text is shown in the run output, which is cut to the usual output limit.
+- The container memory cap is `memory_limit_mb` on the job, or the live setting `jobs.spark_memory_limit_mb` (default 1024). The driver heap is `jobs.spark_driver_memory_percent` of it (default 60). The template proof of the word count job peaked at 616 to 707 MiB, so the default fits a server with about 1 GB to spare for the job.
+- The timeout is `timeout_seconds` on the job, or `jobs.spark_timeout_seconds` (default 3600). A run that passes it is killed.
+
+### Spark jobs in the dashboard
+
+The Jobs tab of a Spark app has a Spark section with the run history, a driver log viewer, a schedule editor and a resource preset picker (memory cap and driver share). The `spark-local` template runs a job and exits, and the `spark-notebook` template starts JupyterLab with PySpark in local mode behind a generated access token. Everything runs in local mode on one server, so a job is limited by that server's memory and CPU, not spread over a cluster.
+
+**Status and limits.** The preset and both templates ran on an arm64 server. The Spark section of the Jobs tab is covered by unit tests and has not been checked in a browser against a real run. The Kafka example below has not run against a live cluster. Tracked in [issue 1846](https://github.com/glincker/levelrail/issues/1846).
+
+## Read a Kafka topic from a Spark job
+
+This example reads a topic from the `kafka-cluster` template, counts messages per key and writes the result as Parquet. It has not been run to the end against a live cluster yet, so treat it as a starting point. The Spark app and the Kafka brokers are separate apps on separate Docker networks, so put them on one private network first (`levelrail-cli private-networks create data --members <kafka-app>,<spark-app>`, see [Private networks](/private-networks)). On that shared network a broker answers to its container name, not to `kafka-1`, and the brokers advertise `kafka-1` to clients, so name resolution of the advertised address is not proven yet. The first run downloads the Kafka connector from Maven, so the server needs outbound internet, and the 4.3.0 connector pulls about 60 MB of jars into the ivy folder.
+
+Save this as `/opt/spark/work-dir/jobs/kafka_counts.py` in the Spark app volume:
+
+```python
+import os
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col
+
+user = os.environ["KAFKA_USER"]
+password = os.environ["KAFKA_PASSWORD"]
+jaas = (
+    "org.apache.kafka.common.security.scram.ScramLoginModule required "
+    f'username="{user}" password="{password}";'
+)
+
+spark = (
+    SparkSession.builder.appName("kafka-counts")
+    .getOrCreate()
+)
+
+events = (
+    spark.read.format("kafka")
+    .option("kafka.bootstrap.servers", "kafka-1:9092,kafka-2:9092,kafka-3:9092")
+    .option("kafka.security.protocol", "SASL_PLAINTEXT")
+    .option("kafka.sasl.mechanism", "SCRAM-SHA-512")
+    .option("kafka.sasl.jaas.config", jaas)
+    .option("subscribe", "events")
+    .option("startingOffsets", "earliest")
+    .load()
+)
+
+counts = events.select(col("key").cast("string").alias("key")).groupBy("key").count()
+counts.show()
+counts.write.mode("overwrite").parquet("/opt/spark/work-dir/out/kafka_counts")
+spark.stop()
+```
+
+`spark-submit` starts the JVM before the script runs, so `spark.jars.packages` set inside the script is ignored and the read fails with `KAFKA_DATA_SOURCE_NOT_ENABLED`. Put the connector in a Spark conf folder on the volume instead: create `/opt/spark/work-dir/conf/spark-defaults.conf` with the two lines `spark.jars.packages org.apache.spark:spark-sql-kafka-0-10_2.13:4.3.0` and `spark.jars.ivy /opt/spark/work-dir/.ivy2` (the container user has no home, so Ivy needs that folder), copy the files of `/opt/spark/conf` next to it, and set `SPARK_CONF_DIR=/opt/spark/work-dir/conf` on the Spark app.
+
+Set `KAFKA_USER` to `admin` and `KAFKA_PASSWORD` to the generated Kafka password as environment values on the Spark app (a template app is named `<name>-spark`, for example `levelrail-cli env set spark-local-spark KAFKA_USER=admin ...`), create the `events` topic first (the cluster does not create topics on its own), then run it:
+
+```bash
+levelrail-cli jobs run spark-local --spark /opt/spark/work-dir/jobs/kafka_counts.py --wait
+```
+
+With TLS turned on in the Kafka template, use `SASL_SSL` as the protocol and add `kafka.ssl.truststore.location` and `kafka.ssl.truststore.password` options that point at a copy of the template's `truststore.p12`.
