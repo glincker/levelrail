@@ -157,6 +157,10 @@ interface CloudResourceCounts {
   rds_clusters: number | null
   elasticache_clusters: number | null
   idle: number | null
+  resource_groups: number | null
+  machines: number | null
+  disks: number | null
+  databases: number | null
 }
 
 export interface CloudResources {

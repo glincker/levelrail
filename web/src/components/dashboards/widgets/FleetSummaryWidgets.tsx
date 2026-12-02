@@ -551,6 +551,16 @@ export function CloudResourcesWidget() {
                 }),
               r.idle !== null &&
                 t('summary.cloudResources.idle', { count: r.idle }),
+              r.resource_groups !== null &&
+                t('summary.cloudResources.resourceGroups', {
+                  count: r.resource_groups,
+                }),
+              r.machines !== null &&
+                t('summary.cloudResources.machines', { count: r.machines }),
+              r.disks !== null &&
+                t('summary.cloudResources.disks', { count: r.disks }),
+              r.databases !== null &&
+                t('summary.cloudResources.databases', { count: r.databases }),
             ]
               .filter((x): x is string => typeof x === 'string')
               .join(', ')
