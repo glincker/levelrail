@@ -82,7 +82,7 @@ func (c *Controller) planHandoff(ctx context.Context, desired *store.DesiredServ
 	// A stream listener binds its host port in ingress, so a previous
 	// release still publishing it must stop first.
 	streams, _ := c.streamHostPorts(ctx, desired.Name)
-	return handoffPlan{pinned: pinned, streams: streams, exclusive: holdsExclusiveData(desired, pinned, streams)}
+	return handoffPlan{pinned: pinned, streams: streams, exclusive: c.holdsExclusiveData(ctx, desired)}
 }
 
 // rolloutBudgetError means an explicit rollout budget forbids taking the
@@ -244,11 +244,68 @@ func writableData(desired *store.DesiredService) bool {
 }
 
 // holdsExclusiveData is the stop-first rule for single-writer data: one
-// replica with writable storage always stops the old release before the new
-// one starts, since two writers on one volume corrupt stores that lock or
-// journal it (KRaft logs, databases). Stateless services keep the overlap.
-func holdsExclusiveData(desired *store.DesiredService, _ []store.PublishedPort, _ map[int]bool) bool {
-	return desired.Replicas <= 1 && writableData(desired)
+// replica with writable storage stops the old release before the new one
+// starts, since two writers on one volume corrupt stores that lock or
+// journal it (KRaft logs, databases). The service's own volume_overlap
+// choice wins, then deploy.stop_first_default (on when unset). Stateless
+// services keep the overlap.
+func (c *Controller) holdsExclusiveData(ctx context.Context, desired *store.DesiredService) bool {
+	if desired.Replicas > 1 || !writableData(desired) {
+		return false
+	}
+	if desired.Runtime != nil && desired.Runtime.VolumeOverlap != nil {
+		if *desired.Runtime.VolumeOverlap {
+			c.warnStatefulOverlap(desired)
+		}
+		return !*desired.Runtime.VolumeOverlap
+	}
+	return c.stopFirstDefault == nil || c.stopFirstDefault(ctx)
+}
+
+// WithStopFirstDefault wires deploy.stop_first_default; unset keeps the safe stop-first default.
+func WithStopFirstDefault(on func(context.Context) bool) Option {
+	return func(ctrl *Controller) { ctrl.stopFirstDefault = on }
+}
+
+// statefulImageNames are image names of databases and brokers, matched on
+// the last path segment. Best effort: a custom image can still hide one.
+var statefulImageNames = map[string]bool{
+	"postgres": true, "postgis": true, "mysql": true, "mariadb": true, "mongo": true, "mongodb": true,
+	"redis": true, "valkey": true, "keydb": true, "memcached": true, "clickhouse": true, "cassandra": true,
+	"couchdb": true, "influxdb": true, "timescaledb": true, "cockroach": true, "etcd": true,
+	"kafka": true, "redpanda": true, "rabbitmq": true, "nats": true, "zookeeper": true, "pulsar": true,
+}
+
+func looksStateful(image string) bool {
+	name := path.Base(image)
+	name, _, _ = strings.Cut(name, "@")
+	name, _, _ = strings.Cut(name, ":")
+	name = strings.ToLower(name)
+	return statefulImageNames[name] || statefulImageNames[strings.TrimSuffix(name, "-server")]
+}
+
+// warnStatefulOverlap tells the operator that a database or broker was set to overlap, once per
+// service so a retry loop cannot flood the timeline. The choice itself is honoured.
+func (c *Controller) warnStatefulOverlap(desired *store.DesiredService) {
+	if !looksStateful(desired.Image) || !c.overlapWarned.CompareAndSwap(false, true) {
+		return
+	}
+	slog.Warn("deploy: volume overlap is on for an image that looks like a database or broker, two writers may corrupt its data",
+		slog.String("service", c.serviceName), slog.String("image", desired.Image), slog.String("event", store.AppEventVolumeOverlapStateful))
+	adder, ok := c.store.(appEventAdder)
+	if !ok {
+		return
+	}
+	ev := store.AppEvent{
+		AppName: c.serviceName,
+		Kind:    store.AppEventVolumeOverlapStateful,
+		Actor:   "reconciler",
+		Title:   "Volume overlap is on for a database or broker image",
+		Detail:  "Old and new releases will share the volume during a deploy. Remove volume_overlap unless this image tolerates two writers.",
+	}
+	if err := adder.AddAppEvent(context.Background(), ev); err != nil {
+		slog.Warn("reconcile: record volume overlap event failed", slog.String("service", c.serviceName), slog.String("error", err.Error()))
+	}
 }
 
 func holdsStreamHostPort(cs docker.ContainerState, ports map[int]bool) bool {

@@ -76,6 +76,8 @@ type rawService struct {
 	PublishedTCP []int `yaml:"x-levelrail-published-ports"`
 	// Node is x-levelrail-node: a node name or a key=value label selector.
 	Node string `yaml:"x-levelrail-node"`
+	// VolumeOverlap is x-levelrail-volume-overlap: true lets old and new releases overlap on a writable volume.
+	VolumeOverlap *bool `yaml:"x-levelrail-volume-overlap"`
 	// DependsOnHealthy is filled by Parse from depends_on's long form.
 	DependsOnHealthy []string `yaml:"-"`
 	// DependsOnCompleted is filled by Parse from depends_on's long form.

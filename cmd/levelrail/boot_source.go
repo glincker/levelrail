@@ -308,6 +308,14 @@ func removeAnonVolumesOption(settings func() *runtimesettings.Service) applicati
 	})
 }
 
+// stopFirstDefaultOption wires deploy.stop_first_default into the controllers that plan a handoff.
+func stopFirstDefaultOption(settings func() *runtimesettings.Service) application.Option {
+	return application.WithStopFirstDefault(func(ctx context.Context) bool {
+		s := settings()
+		return s == nil || s.Bool(ctx, runtimesettings.KeyDeployStopFirstDefault)
+	})
+}
+
 // appOptionsFor builds the options every application.Controller shares:
 // the reconcile path and scheduled job containers both resolve a service's
 // env, volumes and network through them.
@@ -317,6 +325,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 	appOpts := []application.Option{
 		application.WithStopGrace(application.StopGraceFromEnv(os.Getenv)),
 		removeAnonVolumesOption(deps.settingsService),
+		stopFirstDefaultOption(deps.settingsService),
 		application.WithDeployRecorder(deps.telemetryDB),
 		application.WithHookRunRecorder(deps.db),
 		application.WithProbeAttemptRecorder(deps.db),

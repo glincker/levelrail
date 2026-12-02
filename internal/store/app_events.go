@@ -46,6 +46,8 @@ const (
 	AppEventDatabaseRefRefused = "database_ref_refused"
 	// AppEventLegacyVaultPathRefused marks the reconciler refusing an unvetted legacy Vault path outside the allowed prefixes.
 	AppEventLegacyVaultPathRefused = "legacy_vault_path_refused"
+	// AppEventVolumeOverlapStateful marks a volume overlap opt-out on an image that looks like a database or broker.
+	AppEventVolumeOverlapStateful = "volume_overlap_stateful"
 )
 
 const (

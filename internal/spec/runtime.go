@@ -104,6 +104,9 @@ type RuntimeOptions struct {
 	NoNewPrivileges *bool `yaml:"no_new_privileges,omitempty" json:"no_new_privileges,omitempty"`
 	// Platform pins the image architecture, "linux/amd64" style.
 	Platform string `yaml:"platform,omitempty" json:"platform,omitempty"`
+	// VolumeOverlap true lets the old and new release run side by side on a writable volume during a
+	// deploy. Unset follows the deploy.stop_first_default setting. It never recreates the container.
+	VolumeOverlap *bool `yaml:"volume_overlap,omitempty" json:"volume_overlap,omitempty"`
 }
 
 // Ulimit is a soft and hard resource limit. In YAML a bare integer sets both.
@@ -449,6 +452,9 @@ func (r *RuntimeOptions) ComposeKeys() map[string]any {
 	if r.Platform != "" {
 		out["platform"] = r.Platform
 	}
+	if r.VolumeOverlap != nil {
+		out["x-levelrail-volume-overlap"] = *r.VolumeOverlap
+	}
 	return out
 }
 
@@ -507,6 +513,7 @@ func (r *RuntimeOptions) Sanitize() (*RuntimeOptions, []string, error) {
 		{"no_new_privileges", true, func(d, s *RuntimeOptions) { d.NoNewPrivileges = s.NoNewPrivileges }},
 		{"pids_limit", false, func(d, s *RuntimeOptions) { d.PidsLimit = s.PidsLimit }},
 		{"platform", false, func(d, s *RuntimeOptions) { d.Platform = s.Platform }},
+		{"volume_overlap", false, func(d, s *RuntimeOptions) { d.VolumeOverlap = s.VolumeOverlap }},
 	}
 	out := &RuntimeOptions{}
 	var warns []string

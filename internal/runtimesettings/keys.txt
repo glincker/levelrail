@@ -402,6 +402,7 @@ deploy.procfile_default_port
 deploy.receipt_approval_window
 deploy.remove_anonymous_volumes
 deploy.stable_window
+deploy.stop_first_default
 deploy.upload_max_bytes
 deploy.watch_window
 deployments.summary_cache_seconds

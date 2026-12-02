@@ -96,7 +96,8 @@ func runtimeFromService(svc Service) (*spec.RuntimeOptions, []string, error) {
 	r := &spec.RuntimeOptions{
 		Ulimits: svc.Ulimits, Init: svc.Init, ExtraHosts: svc.ExtraHosts,
 		DNS: svc.DNS, Sysctls: svc.Sysctls, PidsLimit: svc.PidsLimit,
-		Platform: strings.ToLower(strings.TrimSpace(svc.Platform)),
+		Platform:      strings.ToLower(strings.TrimSpace(svc.Platform)),
+		VolumeOverlap: svc.VolumeOverlap,
 	}
 	for _, t := range svc.Tmpfs {
 		r.Tmpfs = append(r.Tmpfs, spec.NormalizeTmpfs(t))

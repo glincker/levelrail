@@ -144,6 +144,8 @@ type Service struct {
 	// Node is x-levelrail-node: where this service should run, as a node name
 	// or a key=value label selector. The API resolves it; empty means no pin.
 	Node string
+	// VolumeOverlap is x-levelrail-volume-overlap: true lets old and new releases overlap on a writable volume.
+	VolumeOverlap *bool
 	// DependsOnHealthy lists the DependsOn entries declared with
 	// condition: service_healthy, which wait for readiness, not just start.
 	DependsOnHealthy []string

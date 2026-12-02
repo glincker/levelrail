@@ -293,6 +293,8 @@ type Controller struct {
 	previousReleaseHold  time.Duration                                 // 0 removes the previous release at cutover
 	deployWindows        func(context.Context) deploysafety.Windows    // live override of the timings, see WithDeployWindows
 	restartPolicy        func(context.Context) string                  // stored runtime setting, read per container create
+	stopFirstDefault     func(context.Context) bool                    // nil means stop first, see WithStopFirstDefault
+	overlapWarned        atomic.Bool                                   // the stateful overlap warning was already recorded
 	elevatedCaps         func(context.Context) bool                    // nil fails closed: no elevated capability is applied, see WithElevatedCaps
 	hostNetworkGrant     func(context.Context) bool                    // nil fails closed, see WithHostGrants
 	devicesGrant         func(context.Context) bool                    // nil fails closed, see WithHostGrants

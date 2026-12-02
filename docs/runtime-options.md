@@ -20,6 +20,7 @@ description: The allowlisted container options a service can set under runtime, 
 | `cap_drop` | Capability names such as `NET_RAW`, or `ALL`. The `CAP_` prefix is optional. |
 | `cap_add` | `NET_RAW`, `SYS_CHROOT`, `AUDIT_WRITE`, `MKNOD`, `SETFCAP`, `SETPCAP`. Refused unless the `runtime.cap_add_enabled` setting is 1. Dangerous capabilities are never accepted. |
 | `no_new_privileges` | `false` needs the `runtime.no_new_privileges_off_enabled` setting; `true` is always accepted. |
+| `volume_overlap` | `true` lets the old and new release overlap on a writable volume during a deploy (no downtime). Unset follows the `deploy.stop_first_default` setting. Never use it for a database or broker. In compose it is `x-levelrail-volume-overlap`. |
 | `pids_limit` | Process cap, at most the `runtime.pids_limit_max` setting (default 32768). Unset, the container keeps the platform default, `APP_CONTAINER_PIDS_LIMIT` (4096). |
 
 Counts and sizes are bounded by the `runtime.*` [runtime settings](/runtime-settings#deploys), for example `runtime.dns_max`, `runtime.ulimit_count_max` and `runtime.tmpfs_max`. Change them in Settings, with the CLI or the API and they apply to the next deploy or edit without a restart. The `APP_RUNTIME_*` variables only seed the defaults.
