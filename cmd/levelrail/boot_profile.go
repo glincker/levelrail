@@ -25,8 +25,25 @@ func resolveServerProfile(ctx context.Context, db *store.DB, logger *slog.Logger
 	}
 	p, src := profile.Resolve(os.LookupEnv, saved.Profile)
 	profile.SetActive(p, src)
+	seedMinimalEnv(p, logger)
 	profileRetention = profile.Retention(p, diskTotalBytes(dataDirFromEnv()), os.LookupEnv)
 	logger.Info("server profile", slog.String("profile", string(p)), slog.String("source", src))
+}
+
+// seedMinimalEnv exports the minimal profile's env seeds so runtime settings
+// pick them up as defaults; a real env var or a stored setting still wins.
+func seedMinimalEnv(p profile.Profile, logger *slog.Logger) {
+	if p != profile.Minimal {
+		return
+	}
+	for k, v := range profile.For(p).EnvDefaults {
+		if _, set := os.LookupEnv(k); set {
+			continue
+		}
+		if err := os.Setenv(k, v); err != nil {
+			logger.Warn("profile env seed failed", slog.String("key", k), slog.String("error", err.Error()))
+		}
+	}
 }
 
 func diskTotalBytes(dir string) int64 {

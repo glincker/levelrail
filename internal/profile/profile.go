@@ -94,7 +94,15 @@ type Settings struct {
 func For(p Profile) Settings {
 	switch p {
 	case Minimal:
-		return Settings{LazyLoops: true, LoopbackAgent: true, Recommendations: true, MinRAMBytes: minimalMinRAMBytes, MinCPUCount: 1}
+		return Settings{
+			LazyLoops: true, LoopbackAgent: true, Recommendations: true, MinRAMBytes: minimalMinRAMBytes, MinCPUCount: 1,
+			// Seeds only: a stored setting or a real env var still wins.
+			EnvDefaults: map[string]string{
+				"APP_CONTAINER_LOG_MAX_SIZE_MB": "10",
+				"APP_CONTAINER_LOG_MAX_FILES":   "3",
+				"APP_BUILD_MAX_PARALLEL":        "1",
+			},
+		}
 	case Suite:
 		return Settings{Mesh: true, Features: experimental.All(), EnvDefaults: map[string]string{"APP_BUILD_ATTEST": "true"}}
 	}
