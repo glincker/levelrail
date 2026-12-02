@@ -233,6 +233,15 @@ func Parse(data []byte) (*File, error) {
 		svc.EnvFiles = envFiles[name]
 		f.Services[name] = Service(svc)
 	}
+	// A service others wait on with service_completed_successfully is a one-shot even when it omits restart.
+	for _, deps := range completed {
+		for _, dep := range deps {
+			if svc, ok := f.Services[dep]; ok && svc.Restart == "" {
+				svc.Restart = "no"
+				f.Services[dep] = svc
+			}
+		}
+	}
 	if err := resolveConfigFiles(f, raw.Configs); err != nil {
 		return nil, err
 	}
