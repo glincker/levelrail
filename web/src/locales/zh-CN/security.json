@@ -32,7 +32,7 @@
   },
   "status": {
     "pass": "通过",
-    "fail": "需要处理",
+    "fail": "需要修复",
     "recommended": "推荐",
     "unknown": "未知"
   },

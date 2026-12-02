@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -27,6 +28,9 @@ const (
 	ActionRestartFailed = "secret.rotate.restart_failed"
 	ActionRotateFailed  = "secret.rotate.failed"
 	ActionGraceExpired  = "secret.rotate.grace_expired"
+	// ActionRotateConsumer is one audit entry per app that picked up a shared value.
+	ActionRotateConsumer       = "secret.rotate.consumer"
+	ActionRotateConsumerFailed = "secret.rotate.consumer_failed"
 
 	secretByteLen = 32
 	systemActor   = "system"
@@ -58,6 +62,25 @@ type Backend interface {
 	Restart(ctx context.Context, app string) error
 }
 
+// SharedPrefix marks a policy whose service name is a shared variable scope
+// (for example "shared:project:<id>") instead of an app.
+const SharedPrefix = "shared:"
+
+// IsSharedScope reports whether a policy service name is a shared scope.
+func IsSharedScope(service string) bool { return strings.HasPrefix(service, SharedPrefix) }
+
+// SharedBackend lists the apps that consume a shared scope. A backend that
+// does not implement it cannot rotate shared variables.
+type SharedBackend interface {
+	Consumers(ctx context.Context, scope string) ([]string, error)
+}
+
+// RestartTracker is an optional backend part that reports whether an app was
+// already restarted since a time, so a retry skips consumers that finished.
+type RestartTracker interface {
+	RestartedSince(ctx context.Context, app string, since time.Time) (bool, error)
+}
+
 // Auditor records one rotation event. It is never handed a value.
 type Auditor interface {
 	Record(ctx context.Context, action, app, key, actor string)
@@ -72,7 +95,12 @@ type Engine struct {
 	Now     func() time.Time
 	// MaxPerPass bounds scheduled rotations per pass so restarts spread out.
 	MaxPerPass int
-	mu         sync.Mutex
+	// ConsumerBatch caps apps restarted per shared rotation run (live setting,
+	// 0 means no cap). The rest stay pending and a repeat call or sweep goes on.
+	ConsumerBatch func(ctx context.Context) int
+	// ConsumerPause is the wait between two consumer restarts (live setting).
+	ConsumerPause func(ctx context.Context) time.Duration
+	mu            sync.Mutex
 }
 
 func (e *Engine) now() time.Time {
@@ -134,6 +162,22 @@ func (e *Engine) rotateLocked(ctx context.Context, p store.SecretRotationPolicy,
 		return e.retryRestart(ctx, p, actor)
 	}
 	return e.apply(ctx, p, actor, "", true)
+}
+
+// RotateNow rotates a policy on request, whether or not it is auto-rotatable,
+// then restarts its consumers. When an earlier run left the restart unfinished
+// it only retries the restart and keeps the value already written.
+func (e *Engine) RotateNow(ctx context.Context, app, key, value, actor string) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	p, err := e.Store.GetSecretRotationPolicy(ctx, app, key)
+	if err != nil {
+		return fmt.Errorf("secretrotation: load policy: %w", err)
+	}
+	if p.State == store.SecretRotationRestartFailed || p.State == store.SecretRotationPending {
+		return e.retryRestart(ctx, p, actor)
+	}
+	return e.apply(ctx, p, actor, value, true)
 }
 
 // RotateValue writes a new value for a secret (value, or a generated one
@@ -227,6 +271,9 @@ func (e *Engine) cleanupPrevious(ctx context.Context, p store.SecretRotationPoli
 }
 
 func (e *Engine) retryRestart(ctx context.Context, p store.SecretRotationPolicy, actor string) error {
+	if IsSharedScope(p.ServiceName) {
+		return e.restartConsumers(ctx, p, actor)
+	}
 	exists, suspended, err := e.Backend.AppState(ctx, p.ServiceName)
 	if err != nil {
 		return e.restartFailed(ctx, p, actor, err)
@@ -244,6 +291,81 @@ func (e *Engine) retryRestart(ctx context.Context, p store.SecretRotationPolicy,
 		return fmt.Errorf("secretrotation: save progress: %w", err)
 	}
 	return nil
+}
+
+// restartConsumers restarts each consumer of a shared variable one at a time
+// and stops at the first failure so one bad app never takes the rest down.
+func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPolicy, actor string) error {
+	sb, ok := e.Backend.(SharedBackend)
+	if !ok {
+		return e.fail(ctx, p, ReasonMissing, actor)
+	}
+	apps, err := sb.Consumers(ctx, p.ServiceName)
+	if err != nil {
+		return e.restartFailed(ctx, p, actor, err)
+	}
+	tracker, _ := e.Backend.(RestartTracker)
+	batch := 0
+	if e.ConsumerBatch != nil {
+		batch = e.ConsumerBatch(ctx)
+	}
+	var pause time.Duration
+	if e.ConsumerPause != nil {
+		pause = e.ConsumerPause(ctx)
+	}
+	var updated []string
+	for i, app := range apps {
+		if tracker != nil && !p.LastRotatedAt.IsZero() {
+			done, terr := tracker.RestartedSince(ctx, app, p.LastRotatedAt)
+			if terr != nil {
+				return e.restartFailed(ctx, p, actor, terr)
+			}
+			if done {
+				continue
+			}
+		}
+		exists, suspended, serr := e.Backend.AppState(ctx, app)
+		if serr != nil {
+			return e.restartFailed(ctx, p, actor, serr)
+		}
+		if !exists || suspended {
+			continue
+		}
+		if len(updated) > 0 && pause > 0 {
+			if werr := sleepCtx(ctx, pause); werr != nil {
+				return e.restartFailed(ctx, p, actor, werr)
+			}
+		}
+		if rerr := e.Backend.Restart(ctx, app); rerr != nil {
+			e.audit(ctx, ActionRotateConsumerFailed, app, p.EnvKey, actor)
+			return e.restartFailed(ctx, p, actor, fmt.Errorf("%s failed, apps updated so far: [%s]: %w", app, strings.Join(updated, ", "), rerr))
+		}
+		e.audit(ctx, ActionRotateConsumer, app, p.EnvKey, actor)
+		updated = append(updated, app)
+		if batch > 0 && len(updated) >= batch && i < len(apps)-1 {
+			p.State, p.LastError = store.SecretRotationPending, ""
+			if err := e.Store.SaveSecretRotationProgress(ctx, p, e.now()); err != nil {
+				return fmt.Errorf("secretrotation: save progress: %w", err)
+			}
+			return nil
+		}
+	}
+	p.State, p.LastError = store.SecretRotationIdle, ""
+	if err := e.Store.SaveSecretRotationProgress(ctx, p, e.now()); err != nil {
+		return fmt.Errorf("secretrotation: save progress: %w", err)
+	}
+	return nil
+}
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
 }
 
 func (e *Engine) restartFailed(ctx context.Context, p store.SecretRotationPolicy, actor string, cause error) error {
@@ -306,6 +428,9 @@ func (e *Engine) Sweep(ctx context.Context) int {
 }
 
 func (e *Engine) dropIfAppGone(ctx context.Context, p store.SecretRotationPolicy) bool {
+	if IsSharedScope(p.ServiceName) {
+		return false
+	}
 	exists, _, err := e.Backend.AppState(ctx, p.ServiceName)
 	if err != nil || exists {
 		return false

@@ -17,8 +17,11 @@
 #   LEVELRAIL_CLI_INSTALL_DIR  where the binary goes
 #                              (default: $env:LOCALAPPDATA\Levelrail\bin)
 #   LEVELRAIL_BINARY_FILE      install this local binary instead of downloading
-#   LEVELRAIL_SKIP_CHECKSUM=1  install even when checksums.txt is missing or
-#                              does not list the binary (unverified; opt-out only)
+#   LEVELRAIL_UNSAFE_INSTALL_WITHOUT_CHECKSUM=1  test and recovery only: install even when
+#                              checksums.txt is missing or does not list the binary. The
+#                              binary is NOT verified; prints a loud warning.
+#   LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE=1  test and recovery only: install on the
+#                              checksum alone when the signature bundle cannot be fetched.
 #   APP_INSTALL_VERIFY         signature check on checksums.txt (cosign keyless):
 #                              auto, require, or off
 #   LEVELRAIL_RELEASE_BASE_URL download release assets from this https mirror
@@ -242,7 +245,10 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     }
 
     function Confirm-Signature([string]$SumsFile, [string]$BaseUrl, [string]$VersionTag) {
-        if ($verifyMode -eq 'off') { return }
+        if ($verifyMode -eq 'off') {
+            Write-Warn 'UNSAFE: APP_INSTALL_VERIFY=off, the release signature is NOT verified'
+            return
+        }
         $cosign = Get-Command cosign -ErrorAction SilentlyContinue
         if (-not $cosign) {
             if ($verifyMode -eq 'require') {
@@ -257,11 +263,11 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         } catch {
             if ($verifyMode -eq 'require') { Stop-Install "APP_INSTALL_VERIFY=require but $VersionTag publishes no checksums.txt.sigstore.json" }
             if (Test-SignedEra $VersionTag) {
-                if ((Get-EnvValue 'LEVELRAIL_SKIP_VERIFY') -eq '1') {
-                    Write-Warn "LEVELRAIL_SKIP_VERIFY=1: $VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, installing on the checksum alone"
+                if ((Get-EnvValue 'LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE') -eq '1') {
+                    Write-Warn "UNSAFE: LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE=1, $VersionTag should publish checksums.txt.sigstore.json but it could not be fetched. Installing on the checksum alone, the release signature was NOT verified."
                     return
                 }
-                Stop-Install "$VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry, or set LEVELRAIL_SKIP_VERIFY=1 (or APP_INSTALL_VERIFY=off) to install on the checksum alone."
+                Stop-Install "$VersionTag should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry in a moment or pick another release with LEVELRAIL_VERSION."
             }
             Write-Warn "$VersionTag publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
             return
@@ -287,11 +293,11 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
         if ($verifyMode -eq 'require') {
             Stop-Install "$Reason, and APP_INSTALL_VERIFY=require does not allow an unverified install"
         }
-        if ((Get-EnvValue 'LEVELRAIL_SKIP_CHECKSUM') -eq '1') {
-            Write-Warn "$Reason, skipping verification because LEVELRAIL_SKIP_CHECKSUM=1"
+        if ((Get-EnvValue 'LEVELRAIL_UNSAFE_INSTALL_WITHOUT_CHECKSUM') -eq '1') {
+            Write-Warn "UNSAFE: $Reason. LEVELRAIL_UNSAFE_INSTALL_WITHOUT_CHECKSUM=1 is set, so the binary is installed WITHOUT any verification."
             return
         }
-        Stop-Install "$Reason, refusing to install an unverified binary. Pick another release with LEVELRAIL_VERSION, or set LEVELRAIL_SKIP_CHECKSUM=1 to install without verification."
+        Stop-Install "$Reason, refusing to install an unverified binary. Pick another release with LEVELRAIL_VERSION."
     }
 
     # Returns the version label; the binary lands at $Dest.
@@ -404,6 +410,21 @@ public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint M
     try {
         $tmpBin = Join-Path $tmpDir $exeName
         $tag = Get-Binary $tmpBin $asset
+        # Never replace an executable we did not install unless it answers `version` like Levelrail.
+        if (Test-Path -LiteralPath $binPath -PathType Leaf) {
+            $recorded = @()
+            if (Test-Path -LiteralPath $recordPath -PathType Leaf) {
+                $recorded = @(Get-Content -LiteralPath $recordPath | ForEach-Object { $_.Trim() })
+            }
+            $sameBytes = (Get-FileHash -LiteralPath $binPath -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $tmpBin -Algorithm SHA256).Hash
+            if (($recorded -notcontains $binPath) -and -not $sameBytes) {
+                $probe = ''
+                try { $probe = (& $binPath version 2>&1 | Out-String) } catch { $probe = '' }
+                if ($probe -notmatch '(?m)^cli version:') {
+                    Stop-Install "$binPath exists and is not a Levelrail CLI (it did not answer 'version' like one), so it was left untouched. Move it away or pick another folder with LEVELRAIL_CLI_INSTALL_DIR."
+                }
+            }
+        }
         try {
             Move-Item -LiteralPath $tmpBin -Destination $binPath -Force
         } catch {

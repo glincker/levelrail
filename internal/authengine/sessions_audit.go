@@ -44,7 +44,7 @@ func (s *Sessions) eventSink(_ context.Context, e theauth.AuthEvent) {
 	select {
 	case s.events <- e:
 	default:
-		s.logger.Warn("authengine: audit queue full, dropping event", "type", string(e.Type))
+		s.logger.Warn("authengine: audit queue full, dropping event", "type", string(e.Type), "diag", "6922f7517510")
 	}
 }
 

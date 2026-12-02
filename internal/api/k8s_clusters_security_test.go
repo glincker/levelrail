@@ -77,6 +77,9 @@ func (e *k8sEnv) router(t *testing.T, enabled, allowPrivate, withSecrets bool) *
 		if (k == "APP_K8S_CLUSTERS_ENABLED" && enabled) || (k == "APP_K8S_LOCAL_CLUSTERS_ENABLED" && enabled) || (k == "APP_K8S_ALLOW_PRIVATE_API" && allowPrivate) {
 			return "true", true
 		}
+		if k == "APP_K8S_CLUSTERS_ENABLED" {
+			return "false", true
+		}
 		return "", false
 	})
 	return rt

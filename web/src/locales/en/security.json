@@ -32,7 +32,7 @@
   },
   "status": {
     "pass": "Pass",
-    "fail": "Needs action",
+    "fail": "Fix this",
     "recommended": "Recommended",
     "unknown": "Unknown"
   },

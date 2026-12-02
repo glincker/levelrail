@@ -354,3 +354,149 @@ func TestRotateValueGeneratesWhenEmpty(t *testing.T) {
 		t.Fatal("expected a generated value")
 	}
 }
+
+type sharedBackend struct {
+	*fakeBackend
+	consumers []string
+	failOn    string
+	restarted []string
+}
+
+func (b *sharedBackend) Consumers(_ context.Context, _ string) ([]string, error) {
+	return b.consumers, nil
+}
+
+func (b *sharedBackend) Restart(_ context.Context, app string) error {
+	b.restarted = append(b.restarted, app)
+	if app == b.failOn {
+		return errors.New("unhealthy")
+	}
+	return nil
+}
+
+func TestSharedRotationStopsAtFirstFailedConsumer(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, AutoRotate: true, State: store.SecretRotationIdle}
+	e, st, fb, _ := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false, "c": false}
+	sb := &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b", "c"}, failOn: "b"}
+	e.Backend = sb
+
+	if err := e.Rotate(context.Background(), scope, "DB_PASS", "alice"); err == nil {
+		t.Fatal("expected restart failure")
+	}
+	if got := strings.Join(sb.restarted, ","); got != "a,b" {
+		t.Fatalf("restarted %q, the third app must not be touched", got)
+	}
+	if got := st.policies[scope+"/DB_PASS"]; got.State != store.SecretRotationRestartFailed {
+		t.Fatalf("state = %s", got.State)
+	}
+	newVal := fb.values[scope+"/DB_PASS"]
+	sb.failOn = ""
+	e.Sweep(context.Background())
+	if fb.values[scope+"/DB_PASS"] != newVal {
+		t.Fatal("retry must not generate a second value")
+	}
+	if got := st.policies[scope+"/DB_PASS"]; got.State != store.SecretRotationIdle {
+		t.Fatalf("not recovered: %s", got.State)
+	}
+}
+
+type trackedBackend struct {
+	*sharedBackend
+	done map[string]bool
+}
+
+func (b *trackedBackend) Restart(ctx context.Context, app string) error {
+	if err := b.sharedBackend.Restart(ctx, app); err != nil {
+		return err
+	}
+	b.done[app] = true
+	return nil
+}
+
+func (b *trackedBackend) RestartedSince(_ context.Context, app string, _ time.Time) (bool, error) {
+	return b.done[app], nil
+}
+
+func TestSharedRetryRestartsOnlyUnfinishedConsumers(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, State: store.SecretRotationIdle}
+	e, st, fb, _ := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false, "c": false}
+	tb := &trackedBackend{sharedBackend: &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b", "c"}, failOn: "b"}, done: map[string]bool{}}
+	e.Backend = tb
+
+	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err == nil {
+		t.Fatal("expected restart failure")
+	}
+	newVal := fb.values[scope+"/DB_PASS"]
+	tb.failOn = ""
+	tb.restarted = nil
+	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(tb.restarted, ","); got != "b,c" {
+		t.Fatalf("retry restarted %q, want only b,c", got)
+	}
+	if fb.values[scope+"/DB_PASS"] != newVal {
+		t.Fatal("retry must keep the value already written")
+	}
+	if st.policies[scope+"/DB_PASS"].State != store.SecretRotationIdle {
+		t.Fatalf("state = %s", st.policies[scope+"/DB_PASS"].State)
+	}
+}
+
+func TestSharedRotationBatchAuditsEachApp(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, State: store.SecretRotationIdle}
+	e, st, fb, au := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false, "c": false}
+	tb := &trackedBackend{sharedBackend: &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b", "c"}}, done: map[string]bool{}}
+	e.Backend = tb
+	e.ConsumerBatch = func(context.Context) int { return 2 }
+
+	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(tb.restarted, ","); got != "a,b" {
+		t.Fatalf("first run restarted %q, want a,b", got)
+	}
+	if st.policies[scope+"/DB_PASS"].State != store.SecretRotationPending {
+		t.Fatalf("state = %s, want pending", st.policies[scope+"/DB_PASS"].State)
+	}
+	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(tb.restarted, ","); got != "a,b,c" {
+		t.Fatalf("restarted %q, want a,b,c", got)
+	}
+	n := 0
+	for _, a := range au.actions {
+		if strings.HasPrefix(a, ActionRotateConsumer+":") {
+			n++
+		}
+	}
+	if n != 3 {
+		t.Fatalf("consumer audit entries = %d, want 3: %v", n, au.actions)
+	}
+}
+
+func TestSharedRotationFailureNamesUpdatedApps(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, State: store.SecretRotationIdle}
+	e, _, fb, au := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false}
+	e.Backend = &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b"}, failOn: "b"}
+	err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice")
+	if err == nil || !strings.Contains(err.Error(), "b failed, apps updated so far: [a]") {
+		t.Fatalf("error = %v", err)
+	}
+	found := false
+	for _, a := range au.actions {
+		found = found || strings.HasPrefix(a, ActionRotateConsumerFailed+":b/")
+	}
+	if !found {
+		t.Fatalf("no failed-consumer audit: %v", au.actions)
+	}
+}

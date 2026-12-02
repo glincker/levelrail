@@ -140,3 +140,21 @@ Avatars are PNG or JPEG, checked from the header, decoded and stored as PNG. The
 - [Projects, organizations, and environments](/projects-and-organizations) covers how apps are grouped.
 - [Audit log](/audit-log) records role and membership changes.
 - [OAuth and OIDC single sign-on](/sso-oidc) covers external login.
+
+## Time-boxed role grants
+
+`PUT /api/v1/users/{id}/role` accepts `expires_in` (a duration such as `8h`) and a `step_up` password proof. The user holds the role until the time is up, then returns to the role they had before. The longest grant is the runtime setting `security.role_grant_max_duration` (default 720h). Expiry is checked on every authenticated request, so a signed-in session loses the access at once, not at the next sweep. Granting, expiring and ending a grant early each write an audit row (`role.grant_timed`, `role.grant_expired`, `role.grant_revoked`). A later permanent assignment cancels the grant. A user with no current role cannot receive one (`role_grant_no_prior_role`).
+
+## Passkey required roles and signed commits
+
+Two settings tighten access beyond roles. Both are live settings (Settings, Security and runtime, or `levelrail-cli settings runtime set`).
+
+```bash
+levelrail-cli settings runtime set security.passkey_required_roles admin:operator
+levelrail-cli settings runtime set security.webhook_require_signed_commits true
+```
+
+- `security.passkey_required_roles` is a colon separated list of role names (admin, operator, viewer). A user in a listed role who has no registered passkey can only reach passkey enrollment and sign out until one is registered. Empty turns the rule off. Roots follow a separate root passkey rule, and SAML sign-ins are exempt.
+- `security.webhook_require_signed_commits` (off by default) makes a git push webhook deploy only a commit the git host reports as signature verified. Only Gitea and Forgejo send that flag today. With the setting on, GitHub and GitLab pushes are ignored, so leave it off for those hosts.
+
+**Status and limits.** The role grant expiry, the passkey rule and the signed commit check are covered by unit tests, including the denial paths. They have not been run end to end on a real host. Tracked in [issue 1851](https://github.com/glincker/levelrail/issues/1851).

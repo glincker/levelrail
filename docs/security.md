@@ -200,7 +200,7 @@ What `enforce` sets:
 - `SecurityOpt: no-new-privileges`, so a process cannot gain privileges through setuid binaries.
 - `PidsLimit` from `APP_CONTAINER_PIDS_LIMIT` (default `4096`, `0` disables), which stops a fork bomb from exhausting the host.
 
-`APP_CONTAINER_HARDENING_CAP_ADD` (comma separated, for example `SYS_CHROOT,NET_RAW`) adds capabilities for every container on that host, for images that need more than the minimal set (SSH or FTP servers, tools using `ping`). It applies host-wide; per-app capability overrides are future work. Privileged containers are never set by these defaults.
+`APP_CONTAINER_HARDENING_CAP_ADD` (comma separated, for example `SYS_CHROOT,NET_RAW`) adds capabilities for every container on that host, for images that need more than the minimal set (SSH or FTP servers, tools using `ping`). It applies host-wide. For one app, `runtime.cap_add` adds only `NET_RAW`, `SYS_CHROOT`, `AUDIT_WRITE`, `MKNOD`, `SETFCAP` or `SETPCAP`, and only when the instance setting `runtime.cap_add_enabled` is 1 (default 0). `SYS_ADMIN`, `NET_ADMIN`, `SYS_PTRACE`, `SYS_MODULE`, `SYS_RAWIO`, `SYS_BOOT` and `ALL` are always refused. `runtime.no_new_privileges: false` needs `runtime.no_new_privileges_off_enabled` (default 0); `true` is always accepted. Both apply only in enforce hardening mode, are set in the spec only, and no-new-privileges false is refused for apps on remote nodes, and `pids_limit` stays capped by `runtime.pids_limit_max`. Privileged containers are never set by these defaults.
 
 Read-only root filesystems are opt-in. `security.read_only_rootfs` in `app.yaml` sets it for one app, and `APP_CONTAINER_READONLY_ROOTFS=true` makes it the default for apps that do not set it (`false` per app opts out). The root is mounted read-only with a tmpfs on `/tmp` and `/run` (`APP_CONTAINER_READONLY_TMPFS_MB`, default 64); declared volumes stay writable. See [app.yaml](/app-spec-reference#security) for the limits. The setting is read by the process that creates the container, so it applies to remote nodes when set on the agent, and the doctor reports the control plane's own value.
 
@@ -305,9 +305,9 @@ Levelrail does not yet have a dedicated security disclosure address. Until one e
 - One control plane runs the whole install. There is no high-availability control plane, so back it up.
 - No LDAP. Sign-in is local password, passkey, email sign-in code, OAuth or OIDC (20 providers plus generic OpenID Connect, see [Identity and access](/identity-and-access)), or beta [SAML](/sso-saml) single sign-on (off by default), with beta [SCIM](/scim) provisioning. SAML and SCIM sit behind the `saml-scim` feature toggle and have not been verified against a live identity provider yet.
 - [Secret scanning](/secret-scanning) checks the checked-out tree and plain env values at deploy time, but not git history or image layers.
-- Dashboard sessions are stored in the database and survive a restart. Sessions minted from API-token session links are held in memory and end on restart. API tokens are unaffected.
+- Dashboard sessions are stored in the database and survive a restart. Sessions minted from API-token session links are stored too, and end when their token is revoked or expires. API tokens are unaffected.
 - `GET /api/v1/system/containers` lists containers Levelrail does not manage only to `root` callers. Other callers with `read` see managed containers only.
-- Capabilities, `no-new-privileges` and the PID limit have no per-app override yet (see [Container hardening](#container-hardening)).
+- Per-app capability additions (`runtime.cap_add`, a short fixed list) and `no_new_privileges: false` exist, but stay off until the `runtime.cap_add_enabled` and `runtime.no_new_privileges_off_enabled` settings are 1. The PID limit is a per-app setting capped by `runtime.pids_limit_max`. See [Container hardening](#container-hardening) and [Runtime options](/runtime-options).
 - Rootless Docker and Podman detection and hardening adjustment ([above](#rootless-and-podman)) exist but are not verified against a real installation; bind-mount ownership and cgroup resource limits beyond `PidsLimit` are known gaps.
 
 ## Next steps

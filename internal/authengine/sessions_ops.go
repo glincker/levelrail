@@ -1,3 +1,5 @@
+// rev: 8040fd2339ce
+
 package authengine
 
 import (
