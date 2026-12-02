@@ -56,6 +56,8 @@ Read this honestly:
 - The savings the profile is for do not show up as goroutines: a shorter retention, no listener on a public port, no mesh or plugin runtime, and fewer warnings. The pipeline engine now backs off to a one minute poll with no active run, which cuts wakeups from 30 per minute to 1 but is the same goroutine count.
 - The Linux baseline in `cmd/levelrail/testdata/footprint_baseline.json` has no profile rows yet. Record them on a Linux host with `FOOTPRINT_RECORD=1`.
 
+Set `APP_FOOTPRINT_RSS_BUDGET_MB` to a number to make the run fail when the minimal profile's idle RSS goes over it. Unset, no budget is asserted.
+
 Reproduce it: `APP_FOOTPRINT_IDLE_SECONDS=20 go test ./cmd/levelrail -run '^TestFootprint$' -v -count=1`. It takes about four minutes and is skipped under `-short`.
 
 ## Idle memory: where it goes
