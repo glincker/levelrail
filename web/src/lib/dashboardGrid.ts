@@ -31,6 +31,9 @@ export const WIDGET_TYPES: WidgetType[] = [
   'security_summary',
   'slo_summary',
   'cloud_summary',
+  'security_findings',
+  'certs_expiring',
+  'backup_runs',
 ]
 
 export const WIDGET_SIZES: WidgetSize[] = ['S', 'M', 'L']

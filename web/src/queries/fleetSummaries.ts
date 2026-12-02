@@ -93,3 +93,73 @@ export const useSloSummary = () =>
   useSummary<SloSummary>('slo', '/api/v1/slo/summary')
 export const useCloudSummary = () =>
   useSummary<CloudSummary>('cloud', '/api/v1/cloud/summary')
+
+export interface SeverityCounts {
+  critical: number
+  high: number
+  medium: number
+  low: number
+  unknown: number
+}
+
+export interface SecurityFindings {
+  apps: number
+  apps_with_findings: number
+  vulnerabilities: SeverityCounts
+  secrets: number
+  truncated: boolean
+  top: { app: string; vulnerabilities: SeverityCounts; secrets: number }[]
+  generated_at: string
+}
+
+export interface ExpiringCerts {
+  window_days: number
+  total: number
+  items: {
+    domain: string
+    not_after: string
+    days_left: number
+    status: string
+    renewal: string
+    apps: string[]
+  }[]
+  generated_at: string
+}
+
+export interface BackupsFleet {
+  runs: {
+    id: string
+    kind: string
+    resource: string
+    status: string
+    started_at: string
+    finished_at?: string
+    size_bytes: number
+  }[]
+  succeeded: number
+  failed: number
+  running: number
+  restore: {
+    resources: number
+    passed: number
+    failed: number
+    running: number
+    last_at?: string
+    last_status?: string
+  }
+  restore_available: boolean
+  generated_at: string
+}
+
+const BACKUP_RUNS_LIMIT =
+  Number(import.meta.env.VITE_BACKUP_RUNS_WIDGET_LIMIT) || 8
+
+export const useSecurityFindings = () =>
+  useSummary<SecurityFindings>('findings', '/api/v1/security/findings')
+export const useExpiringCerts = () =>
+  useSummary<ExpiringCerts>('certs', '/api/v1/security/certificates/expiring')
+export const useBackupsFleet = () =>
+  useSummary<BackupsFleet>(
+    'backup-runs',
+    `/api/v1/backups/fleet?limit=${BACKUP_RUNS_LIMIT}`,
+  )

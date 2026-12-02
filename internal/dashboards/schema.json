@@ -65,7 +65,10 @@
               "backups_summary",
               "security_summary",
               "slo_summary",
-              "cloud_summary"
+              "cloud_summary",
+              "security_findings",
+              "certs_expiring",
+              "backup_runs"
             ]
           },
           "title": { "type": "string", "maxLength": 80 },

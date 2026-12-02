@@ -39,6 +39,9 @@ import {
 import {
   BackupsSummaryWidget,
   CloudSummaryWidget,
+  SecurityFindingsWidget,
+  CertsExpiringWidget,
+  BackupRunsWidget,
   SecuritySummaryWidget,
   SloSummaryWidget,
 } from './widgets/FleetSummaryWidgets'
@@ -405,5 +408,11 @@ export function WidgetBody({
       return <SloSummaryWidget />
     case 'cloud_summary':
       return <CloudSummaryWidget />
+    case 'security_findings':
+      return <SecurityFindingsWidget />
+    case 'certs_expiring':
+      return <CertsExpiringWidget />
+    case 'backup_runs':
+      return <BackupRunsWidget />
   }
 }

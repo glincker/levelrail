@@ -7,8 +7,11 @@ import { HealthRow, type HealthState } from '@/components/ui/health-row'
 import { allocateWidths, widthClass } from '@/components/dashboard/widthClass'
 import { cn } from '@/lib/utils'
 import {
+  useBackupsFleet,
   useBackupsSummary,
   useCloudSummary,
+  useExpiringCerts,
+  useSecurityFindings,
   useSecuritySummary,
   useSloSummary,
 } from '@/queries/fleetSummaries'
@@ -354,6 +357,160 @@ export function CloudSummaryWidget() {
           )
         })}
       </ul>
+    </div>
+  )
+}
+
+/** Vulnerabilities by severity and open secret findings, with the worst apps. */
+export function SecurityFindingsWidget() {
+  const { t } = useTranslation('dashboards')
+  const q = useSecurityFindings()
+  if (q.isLoading) return <WidgetSkeleton />
+  if (q.error || !q.data) return <Muted>{t('fleet.loadFailed')}</Muted>
+  const s = q.data
+  if (s.apps === 0) return <Muted>{t('summary.findings.empty')}</Muted>
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-1.5">
+        {SEVERITIES.map((x) => (
+          <Chip
+            key={x.key}
+            tone={s.vulnerabilities[x.key] > 0 ? x.tone : 'neutral'}
+          >
+            {t(`summary.security.${x.key}`, {
+              count: s.vulnerabilities[x.key],
+            })}
+          </Chip>
+        ))}
+        <Chip tone={s.secrets > 0 ? 'danger' : 'neutral'}>
+          {t('summary.findings.secrets', { count: s.secrets })}
+        </Chip>
+      </div>
+      {s.top.length === 0 ? (
+        <Muted>{t('summary.findings.clean')}</Muted>
+      ) : (
+        <ul className="divide-y divide-border">
+          {s.top.map((a) => {
+            const v = a.vulnerabilities
+            let state: HealthState = 'warn'
+            if (v.critical > 0 || a.secrets > 0) state = 'fault'
+            return (
+              <HealthRow
+                key={a.app}
+                state={state}
+                stateText={t(`k8s.state.${state}`)}
+                title={
+                  <Link
+                    to="/apps/$name/overview"
+                    params={{ name: a.app }}
+                    className={linkClass}
+                  >
+                    {a.app}
+                  </Link>
+                }
+                reason={t('summary.findings.row', {
+                  critical: v.critical,
+                  high: v.high,
+                  secrets: a.secrets,
+                })}
+              />
+            )
+          })}
+        </ul>
+      )}
+      {s.truncated ? (
+        <p className="text-xs text-muted-foreground">
+          {t('summary.findings.truncated')}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/** Certificates expiring inside the configured window, soonest first. */
+export function CertsExpiringWidget() {
+  const { t } = useTranslation('dashboards')
+  const q = useExpiringCerts()
+  if (q.isLoading) return <WidgetSkeleton />
+  if (q.error || !q.data) return <Muted>{t('fleet.loadFailed')}</Muted>
+  const s = q.data
+  if (s.total === 0)
+    return <Muted>{t('summary.certs.none', { count: s.window_days })}</Muted>
+  return (
+    <div className="space-y-3">
+      <BigStat
+        value={s.total}
+        label={t('summary.certs.label', { count: s.window_days })}
+        tone="warning"
+      />
+      <ul className="divide-y divide-border">
+        {s.items.map((c) => {
+          let state: HealthState = 'warn'
+          if (c.days_left <= 7) state = 'fault'
+          return (
+            <HealthRow
+              key={c.domain}
+              state={state}
+              stateText={t(`k8s.state.${state}`)}
+              title={c.domain}
+              reason={t('summary.certs.daysLeft', { count: c.days_left })}
+            />
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+function runState(status: string): HealthState {
+  if (status === 'succeeded') return 'ok'
+  if (status === 'failed') return 'fault'
+  return 'warn'
+}
+
+/** Newest backup runs across the fleet and the restore test rollup. */
+export function BackupRunsWidget() {
+  const { t } = useTranslation('dashboards')
+  const q = useBackupsFleet()
+  if (q.isLoading) return <WidgetSkeleton />
+  if (q.error || !q.data) return <Muted>{t('fleet.loadFailed')}</Muted>
+  const s = q.data
+  if (s.runs.length === 0) return <Muted>{t('summary.runs.empty')}</Muted>
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-1.5">
+        <Chip tone="success">
+          {t('summary.runs.succeeded', { count: s.succeeded })}
+        </Chip>
+        <Chip tone={s.failed > 0 ? 'danger' : 'neutral'}>
+          {t('summary.runs.failed', { count: s.failed })}
+        </Chip>
+        {s.restore_available ? (
+          <Chip tone={s.restore.failed > 0 ? 'danger' : 'neutral'}>
+            {t('summary.runs.restore', {
+              passed: s.restore.passed,
+              total: s.restore.resources,
+            })}
+          </Chip>
+        ) : null}
+      </div>
+      <ul className="divide-y divide-border">
+        {s.runs.map((r) => {
+          const state = runState(r.status)
+          return (
+            <HealthRow
+              key={r.id}
+              state={state}
+              stateText={t(`summary.runs.status.${state}`)}
+              title={r.resource}
+              reason={<RelativeTime at={r.started_at} />}
+            />
+          )
+        })}
+      </ul>
+      <Link to="/backups" className={cn('text-xs', linkClass)}>
+        {t('summary.backups.open')}
+      </Link>
     </div>
   )
 }

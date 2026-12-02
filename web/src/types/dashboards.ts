@@ -26,6 +26,9 @@ export type WidgetType =
   | 'security_summary'
   | 'slo_summary'
   | 'cloud_summary'
+  | 'security_findings'
+  | 'certs_expiring'
+  | 'backup_runs'
 
 export type WidgetSize = 'S' | 'M' | 'L'
 export type TargetKind = 'app' | 'database' | 'node'
