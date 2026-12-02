@@ -846,7 +846,7 @@ Run "levelrail-cli apps domains <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps egress
 
-Subcommands: clear, get, report, set
+Subcommands: clear, get, log, report, set
 
 ```
 Usage:
