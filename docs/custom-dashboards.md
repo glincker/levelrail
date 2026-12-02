@@ -78,6 +78,44 @@ A minimal document:
 
 Widget ids are lowercase letters, digits and dashes and must be unique inside a dashboard. A dashboard holds at most 40 widgets. Documents with an unknown widget type, size or field are rejected.
 
+## YAML, import by https address and packs
+
+Dashboards can be written as YAML or JSON. Export either format, and import either one from a file or from an https address.
+
+```bash
+levelrail-cli dashboards export "Web health" --format yaml > web-health.yaml
+levelrail-cli dashboards import web-health.yaml --scope shared --project my-project
+```
+
+The same document as YAML:
+
+```yaml
+version: 1
+name: Web health
+time_range: 1h
+refresh_seconds: 30
+widgets:
+  - id: cpu
+    type: metric_chart
+    size: M
+    metric: cpu_percent
+    target:
+      kind: app
+      name: web
+  - id: logs
+    type: log_tail
+    size: L
+    target:
+      kind: app
+      name: web
+```
+
+**Import by https address.** The server downloads the file, validates it against the dashboard schema and can return a preview of the document before anything is saved. The API is `POST /api/v1/dashboards/import-url` with `{"url": "https://..."}` (add `?preview=1` to preview only). It needs write ability. Only plain https addresses without a user name or password are accepted, addresses that resolve to an internal network are refused, a download takes at most 15 seconds, and the file may not exceed `dashboards.import_max_bytes` (default 262144 bytes, live setting). There is no CLI flag for the address form yet: download the file and use `dashboards import <file>`.
+
+**Packs.** A pack is a ready made dashboard for a part of the platform. The packs shipped in this release are Kubernetes, AWS, Azure, GCP, cloud, backups, security, SLO, app reliability, app health, fleet overview and cost. A pack that lists `requires` is suggested once the matching integration or cloud account is connected, as described under [Pack requirements](#pack-requirements).
+
+**Status and limits.** YAML and JSON handling, validation and the import refusals are covered by unit tests. The remote fetch path is tested for refusals only and has not been used against a real host, so a failed fetch from your own file host is the case to report. The packs have not been checked against live Kubernetes, Azure or Google Cloud accounts. Tracked in [issue 1848](https://github.com/glincker/levelrail/issues/1848).
+
 ## Fleet findings, certificates, backup runs and cloud resources
 
 Four more fleet types take no target and need the read ability. They only show what the caller may read.
