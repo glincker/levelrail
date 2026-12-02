@@ -161,6 +161,7 @@ interface CloudResourceCounts {
   machines: number | null
   disks: number | null
   databases: number | null
+  running?: number | null
 }
 
 export interface CloudResources {

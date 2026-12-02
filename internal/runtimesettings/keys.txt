@@ -299,6 +299,7 @@ cloud.vault.auth_method
 cloud.vault.aws_auth_mount
 cloud.vault.aws_auth_role
 cloud.vault.server_id_header
+cloud_inventory.azure_max_groups
 cloud_inventory.max_items
 compose.depends_on_timeout
 compose.repo_deploy_timeout
@@ -422,6 +423,7 @@ dns.cache_bytes
 dns.cache_max_ttl
 dns.cache_negative_max_ttl
 dns.container_fallback
+dns.egress_log_max_rows
 dns.egress_report_max_names
 dns.forward_attempt_timeout
 dns.forward_enabled
@@ -669,7 +671,11 @@ nodes.agent_update_channel
 nodes.agent_update_force_nodes
 nodes.agent_update_health_failures
 nodes.agent_update_held_nodes
+nodes.agent_update_rollout
+nodes.agent_update_wave_count
+nodes.agent_update_wave_percent
 nodes.agent_update_wave_size
+nodes.agent_update_wave_soak_seconds
 nodes.agent_update_window
 nodes.alert_cpu_percent
 nodes.alert_disk_percent

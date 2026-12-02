@@ -324,6 +324,7 @@
       "idle": "{{count}} ociosos",
       "resourceGroups": "{{count}} grupos de recursos",
       "machines": "{{count}} máquinas",
+      "running": "{{count}} em execução",
       "disks": "{{count}} discos",
       "databases": "{{count}} servidores de banco de dados",
       "unsupported": "As contagens de recursos ainda não estão disponíveis para este provedor.",

@@ -324,6 +324,7 @@
       "idle": "{{count}} idle",
       "resourceGroups": "{{count}} resource groups",
       "machines": "{{count}} machines",
+      "running": "{{count}} running",
       "disks": "{{count}} disks",
       "databases": "{{count}} database servers",
       "unsupported": "Resource counts are not available for this provider yet.",

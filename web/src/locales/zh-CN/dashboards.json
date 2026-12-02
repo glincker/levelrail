@@ -324,6 +324,7 @@
       "idle": "{{count}} 个闲置",
       "resourceGroups": "{{count}} 个资源组",
       "machines": "{{count}} 台机器",
+      "running": "{{count}} 台运行中",
       "disks": "{{count}} 个磁盘",
       "databases": "{{count}} 个数据库服务器",
       "unsupported": "此提供商的资源数量暂不可用。",

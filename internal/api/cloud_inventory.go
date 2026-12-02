@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"sort"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/provision"
@@ -42,11 +44,12 @@ var (
 )
 
 func (rt *Router) inventoryLimits(ctx context.Context) provision.InventoryLimits {
-	n := 500
+	n, groups := 500, 0
 	if rt.runtimeSettings != nil {
 		n = rt.runtimeSettings.Limit(ctx, runtimesettings.KeyCloudInventoryMaxItems)
+		groups = rt.runtimeSettings.Limit(ctx, runtimesettings.KeyCloudInventoryAzureMaxGroups)
 	}
-	return provision.InventoryLimits{MaxItems: n}
+	return provision.InventoryLimits{MaxItems: n, MaxGroups: groups}
 }
 
 // inventoryAccount loads the account, checks its provider and returns its stored credential.
@@ -151,29 +154,73 @@ func (rt *Router) fillInventoryCounts(ctx context.Context, a store.CloudAccount,
 	defer cancel()
 	lim := rt.inventoryLimits(ctx)
 	ok := false
-	count := func(l provision.InventoryList, err error) *int {
+	byRegion := map[string]*cloudResourceCounts{}
+	region := func(name string) *cloudResourceCounts {
+		if byRegion[name] == nil {
+			byRegion[name] = &cloudResourceCounts{}
+		}
+		return byRegion[name]
+	}
+	count := func(l provision.InventoryList, err error, field func(*cloudResourceCounts) **int) *int {
 		if err != nil {
 			return nil
 		}
 		ok = true
+		for _, rc := range l.Regions {
+			addCount(field(region(rc.Region)), countPtr(rc.Count))
+		}
 		return countPtr(len(l.Items))
+	}
+	machines := func(c *cloudResourceCounts) **int { return &c.Machines }
+	disks := func(c *cloudResourceCounts) **int { return &c.Disks }
+	dbs := func(c *cloudResourceCounts) **int { return &c.Databases }
+	groups := func(c *cloudResourceCounts) **int { return &c.ResourceGroups }
+	running := func(l provision.InventoryList, err error) {
+		if err != nil {
+			return
+		}
+		n := 0
+		for _, it := range l.Items {
+			if it.Power == "running" {
+				n++
+				addCount(&region(strings.ToLower(it.Location)).Running, countPtr(1))
+			}
+		}
+		counts.Running = countPtr(n)
 	}
 	switch a.Provider {
 	case "azure":
 		l, lerr := newAzureLister(cred, lim)
 		if lerr == nil {
-			counts.ResourceGroups = count(l.ResourceGroups(ctx))
-			counts.Machines = count(l.VirtualMachines(ctx))
-			counts.Disks = count(l.Disks(ctx))
-			counts.Databases = count(l.Databases(ctx))
+			rg, err := l.ResourceGroups(ctx)
+			counts.ResourceGroups = count(rg, err, groups)
+			vms, verr := l.VirtualMachines(ctx)
+			counts.Machines = count(vms, verr, machines)
+			running(vms, verr)
+			dk, err := l.Disks(ctx)
+			counts.Disks = count(dk, err, disks)
+			db, err := l.Databases(ctx)
+			counts.Databases = count(db, err, dbs)
 		}
 	case "gcp":
 		l, lerr := newGCPLister(cred, lim)
 		if lerr == nil {
-			counts.Machines = count(l.Instances(ctx))
-			counts.Disks = count(l.Disks(ctx))
-			counts.Databases = count(l.SQLInstances(ctx))
+			vms, verr := l.Instances(ctx)
+			counts.Machines = count(vms, verr, machines)
+			running(vms, verr)
+			dk, err := l.Disks(ctx)
+			counts.Disks = count(dk, err, disks)
+			db, err := l.SQLInstances(ctx)
+			counts.Databases = count(db, err, dbs)
 		}
+	}
+	names := make([]string, 0, len(byRegion))
+	for n := range byRegion {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		row.Regions = append(row.Regions, cloudResourcesRegion{Region: n, Resources: byRegion[n]})
 	}
 	if !ok {
 		row.Error = cloudResourcesUnreachable

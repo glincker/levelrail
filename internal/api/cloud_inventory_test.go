@@ -19,7 +19,7 @@ func (f fakeAzureLister) list(n string) (provision.InventoryList, error) {
 	if f.err != nil {
 		return provision.InventoryList{}, f.err
 	}
-	return provision.InventoryList{Items: []provision.CloudResource{{Name: n, Location: "westeurope"}}}, nil
+	return provision.InventoryList{Items: []provision.CloudResource{{Name: n, Location: "westeurope", Power: "running"}}, Regions: []provision.RegionCount{{Region: "westeurope", Count: 1}}}, nil
 }
 func (f fakeAzureLister) ResourceGroups(context.Context) (provision.InventoryList, error) {
 	return f.list("rg")
@@ -113,7 +113,7 @@ func TestCloudResourcesFeedAzureGCPFailureIsFixedPhrase(t *testing.T) {
 	}
 	swapListers(t, nil)
 	_, body = teamDo(t, rt, http.MethodGet, "/api/v1/cloud/resources", "", withCookie(root))
-	if !strings.Contains(body, `"machines":1`) || !strings.Contains(body, `"resource_groups":1`) {
+	if !strings.Contains(body, `"machines":1`) || !strings.Contains(body, `"resource_groups":1`) || !strings.Contains(body, `"running":1`) || !strings.Contains(body, `"region":"westeurope"`) {
 		t.Fatalf("counts missing: %s", body)
 	}
 }

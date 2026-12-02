@@ -33,6 +33,8 @@ type cloudResourceCounts struct {
 	Machines       *int `json:"machines"`
 	Disks          *int `json:"disks"`
 	Databases      *int `json:"databases"`
+	// Running counts machines whose power state is running.
+	Running *int `json:"running"`
 }
 
 type cloudResourcesAccount struct {
@@ -176,6 +178,7 @@ func (c *cloudResourceCounts) add(o *cloudResourceCounts) {
 	addCount(&c.Machines, o.Machines)
 	addCount(&c.Disks, o.Disks)
 	addCount(&c.Databases, o.Databases)
+	addCount(&c.Running, o.Running)
 }
 
 // awsRegionCounts reads one region; want "" means the account default region.

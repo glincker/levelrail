@@ -97,6 +97,9 @@ func (g *GCPInventory) aggregated(ctx context.Context, kind string) (InventoryLi
 			}
 			for _, it := range list {
 				r := CloudResource{Name: it.Name, Location: lastSegment(it.Zone), State: it.Status, Type: lastSegment(it.MachineType)}
+				if kind == "instances" {
+					r.Power = gcpPower(it.Status)
+				}
 				if kind == "disks" {
 					r.Type = lastSegment(it.Type)
 					r.SizeGB, _ = strconv.Atoi(it.SizeGB)
@@ -106,6 +109,19 @@ func (g *GCPInventory) aggregated(ctx context.Context, kind string) (InventoryLi
 		}
 		return out, resp.NextPageToken, nil
 	})
+}
+
+// gcpPower maps a Compute Engine status to the same words Azure uses.
+func gcpPower(status string) string {
+	switch status {
+	case "RUNNING":
+		return "running"
+	case "TERMINATED", "STOPPED", "SUSPENDED":
+		return "stopped"
+	case "":
+		return ""
+	}
+	return strings.ToLower(status)
 }
 
 // Instances lists Compute Engine instances across all zones.

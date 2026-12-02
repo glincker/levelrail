@@ -557,6 +557,8 @@ export function CloudResourcesWidget() {
                 }),
               r.machines !== null &&
                 t('summary.cloudResources.machines', { count: r.machines }),
+              r.running != null &&
+                t('summary.cloudResources.running', { count: r.running }),
               r.disks !== null &&
                 t('summary.cloudResources.disks', { count: r.disks }),
               r.databases !== null &&

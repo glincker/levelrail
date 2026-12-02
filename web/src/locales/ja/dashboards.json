@@ -324,6 +324,7 @@
       "idle": "アイドル {{count}}",
       "resourceGroups": "リソースグループ {{count}}",
       "machines": "マシン {{count}}",
+      "running": "稼働中 {{count}}",
       "disks": "ディスク {{count}}",
       "databases": "データベースサーバー {{count}}",
       "unsupported": "このプロバイダーのリソース数はまだ利用できません。",

@@ -324,6 +324,7 @@
       "idle": "{{count}} inactifs",
       "resourceGroups": "{{count}} groupes de ressources",
       "machines": "{{count}} machines",
+      "running": "{{count}} en cours",
       "disks": "{{count}} disques",
       "databases": "{{count}} serveurs de base de données",
       "unsupported": "Les totaux de ressources ne sont pas encore disponibles pour ce fournisseur.",

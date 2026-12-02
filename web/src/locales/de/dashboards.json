@@ -324,6 +324,7 @@
       "idle": "{{count}} im Leerlauf",
       "resourceGroups": "{{count}} Ressourcengruppen",
       "machines": "{{count}} Maschinen",
+      "running": "{{count}} laufen",
       "disks": "{{count}} Datenträger",
       "databases": "{{count}} Datenbankserver",
       "unsupported": "Für diesen Anbieter sind noch keine Ressourcenzahlen verfügbar.",

@@ -324,6 +324,7 @@
       "idle": "{{count}} inactivos",
       "resourceGroups": "{{count}} grupos de recursos",
       "machines": "{{count}} máquinas",
+      "running": "{{count}} en marcha",
       "disks": "{{count}} discos",
       "databases": "{{count}} servidores de base de datos",
       "unsupported": "Aún no hay recuentos de recursos para este proveedor.",

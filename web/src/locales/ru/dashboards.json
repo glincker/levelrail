@@ -324,6 +324,7 @@
       "idle": "Простаивает: {{count}}",
       "resourceGroups": "Групп ресурсов: {{count}}",
       "machines": "Машин: {{count}}",
+      "running": "Работает: {{count}}",
       "disks": "Дисков: {{count}}",
       "databases": "Серверов БД: {{count}}",
       "unsupported": "Для этого провайдера подсчёт ресурсов пока недоступен.",
