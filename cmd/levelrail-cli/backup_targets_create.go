@@ -39,7 +39,7 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 	}
 	if provider == "local" {
 		if localPath == "" {
-			return reportError(stdout, stderr, jsonOut, newValidationError("--path is required for the local type"))
+			localPath = "local"
 		}
 		bucket = localPath
 	}

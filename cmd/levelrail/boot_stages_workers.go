@@ -373,6 +373,12 @@ func (s *bootState) startSchedulers() {
 		scheduler.DefaultRetentionHours = func(ctx context.Context) int {
 			return s.apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyBackupDefaultRetentionHours)
 		}
+		scheduler.DefaultLocalKeep = func(ctx context.Context) int {
+			return s.apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyBackupLocalKeep)
+		}
+		backup.SetLocalMinFreeSource(func() int {
+			return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyBackupLocalMinFreeMB)
+		})
 		scheduler.RunWindow = func(ctx context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(ctx, runtimesettings.KeyBackupRunWindow)
 		}

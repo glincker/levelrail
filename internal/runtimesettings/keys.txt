@@ -113,6 +113,8 @@ backup.auto_protect_target
 backup.default_retention_hours
 backup.hook_max_output_bytes
 backup.hook_timeout_seconds
+backup.local_keep
+backup.local_min_free_mb
 backup.local_root
 backup.run_window
 backup.sftp_allow_private_networks
