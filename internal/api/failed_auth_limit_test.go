@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -86,5 +88,8 @@ func TestFailedBearerThrottle_AuditsOncePerAddress(t *testing.T) {
 	}
 	if len(entries) != 1 {
 		t.Fatalf("audit rows = %d, want 1", len(entries))
+	}
+	if blob := fmt.Sprintf("%+v", entries[0]); strings.Contains(blob, "rl-bad-token") {
+		t.Fatalf("audit row leaks the presented token: %s", blob)
 	}
 }
