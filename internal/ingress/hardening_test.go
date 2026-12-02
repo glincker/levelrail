@@ -1,9 +1,12 @@
 package ingress
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 func TestHardeningFromEnv(t *testing.T) {
@@ -91,5 +94,79 @@ func TestHardeningApplyServer(t *testing.T) {
 	}
 	if s.Errors == nil || len(s.Errors.Routes) != 3 {
 		t.Error("friendly error routes missing")
+	}
+}
+
+func TestHardeningStreamCloseDelay(t *testing.T) {
+	tests := []struct {
+		name     string
+		env      string
+		explicit string
+		want     string
+	}{
+		{name: "default is 24h", want: "24h0m0s"},
+		{name: "env override", env: "30m", want: "30m0s"},
+		{name: "zero disables", env: "0", want: ""},
+		{name: "explicit handler value wins", env: "1h", explicit: "90s", want: "90s"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h, err := HardeningFromEnv(func(k string) string {
+				if k == EnvStreamCloseDelay {
+					return tt.env
+				}
+				return ""
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			rp := NewReverseProxyHandler("127.0.0.1:1")
+			rp.StreamCloseDelay = tt.explicit
+			h.applyProxy(&rp)
+			if rp.StreamCloseDelay != tt.want {
+				t.Errorf("stream_close_delay = %q, want %q", rp.StreamCloseDelay, tt.want)
+			}
+		})
+	}
+}
+
+func TestForwardHandleStreamCloseDelay(t *testing.T) {
+	p := RoutePolicy{AppDials: map[string]string{"api": "127.0.0.1:9"}}
+	rule := trafficpolicy.Forwarder{Match: trafficpolicy.Match{Kind: trafficpolicy.MatchPrefix, Path: "/api"}, Action: trafficpolicy.ActionApp, App: "api"}
+	for delay, want := range map[time.Duration]string{0: "", time.Hour: "1h0m0s"} {
+		got := p.forwardHandle(rule, delay)
+		rp, ok := got[len(got)-1].(forwardProxyHandler)
+		if !ok || rp.StreamCloseDelay != want {
+			t.Errorf("delay %s: handler = %+v, want stream_close_delay %q", delay, got[len(got)-1], want)
+		}
+	}
+}
+
+// A domain's own stream close delay must reach its path forwarders too.
+func TestBuildRoutesConfigForwarderHonorsDomainStreamCloseDelay(t *testing.T) {
+	h := DefaultHardening()
+	route := ProxyRoute{
+		Hosts:       []string{"ws.test"},
+		BackendDial: "127.0.0.1:1",
+		Tuning:      &DomainTuning{StreamCloseDelay: time.Minute},
+		Policy: &RoutePolicy{
+			Policy: trafficpolicy.Policy{Forwarders: &trafficpolicy.Forwarders{Rules: []trafficpolicy.Forwarder{
+				{Match: trafficpolicy.Match{Kind: trafficpolicy.MatchPrefix, Path: "/ws"}, Action: trafficpolicy.ActionApp, App: "ws"},
+			}}},
+			AppDials: map[string]string{"ws": "127.0.0.1:2"},
+			Limits:   trafficpolicy.DefaultLimits(),
+		},
+	}
+	cfg := hardenedConfig(t, "127.0.0.1:0", t.TempDir(), 80, h, []ProxyRoute{route}, nil)
+	raw, err := json.Marshal(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := string(raw)
+	if got := strings.Count(body, `"stream_close_delay":"1m0s"`); got != 2 {
+		t.Errorf("domain delay applied %d times, want 2 (proxy and forwarder)", got)
+	}
+	if strings.Contains(body, `"stream_close_delay":"24h0m0s"`) {
+		t.Error("instance default leaked past the domain delay")
 	}
 }

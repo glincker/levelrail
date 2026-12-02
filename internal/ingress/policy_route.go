@@ -2,6 +2,7 @@ package ingress
 
 import (
 	"sync/atomic"
+	"time"
 
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
@@ -73,7 +74,7 @@ func newPolicySubroute(routes []policyRoute) policySubroute {
 
 // wrapBackend inserts the cache and forwarder handlers directly in front of
 // the route's reverse proxy (handle's last element), after auth and WAF.
-func (p *RoutePolicy) wrapBackend(host string, handle []any) []any {
+func (p *RoutePolicy) wrapBackend(host string, handle []any, streamCloseDelay time.Duration) []any {
 	if p == nil || len(handle) == 0 {
 		return handle
 	}
@@ -82,7 +83,7 @@ func (p *RoutePolicy) wrapBackend(host string, handle []any) []any {
 		inserted = append(inserted, newCacheHandler(host, *c, p.Limits))
 	}
 	if fw := p.Policy.Forwarders; fw != nil && len(fw.Rules) > 0 {
-		inserted = append(inserted, p.forwardersHandler(*fw))
+		inserted = append(inserted, p.forwardersHandler(*fw, streamCloseDelay))
 	}
 	if len(inserted) == 0 {
 		return handle

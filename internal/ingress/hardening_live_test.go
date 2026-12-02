@@ -1,35 +1,44 @@
 package ingress
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
-func applyHardenedConfig(t *testing.T, backendDial string, h Hardening, hold []HoldRoute) string {
+func hardenedConfig(t *testing.T, addr, storage string, httpPort int, h Hardening, routes []ProxyRoute, hold []HoldRoute) *Config {
 	t.Helper()
-	port := freePort(t)
-	addr := fmt.Sprintf("127.0.0.1:%d", port)
 	cfg, err := BuildRoutesConfig(RoutesOptions{
 		ServerName: "hardened",
 		ListenAddr: addr,
-		Routes:     []ProxyRoute{{Hosts: []string{"app.test"}, BackendDial: backendDial}},
+		Routes:     routes,
 		HoldRoutes: hold,
-		HTTPPort:   freePort(t),
-		StorageDir: t.TempDir(),
+		HTTPPort:   httpPort,
+		StorageDir: storage,
 		Hardening:  &h,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	cfg.Apps.HTTP.Servers["hardened"].AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
+	return cfg
+}
+
+func applyHardenedConfig(t *testing.T, backendDial string, h Hardening, hold []HoldRoute) string {
+	t.Helper()
+	addr := fmt.Sprintf("127.0.0.1:%d", freePort(t))
+	routes := []ProxyRoute{{Hosts: []string{"app.test"}, BackendDial: backendDial}}
 	d := New(testLogger(t))
-	if err := d.Apply(context.Background(), cfg); err != nil {
+	if err := d.Apply(context.Background(), hardenedConfig(t, addr, t.TempDir(), freePort(t), h, routes, hold)); err != nil {
 		t.Fatalf("apply: %v", err)
 	}
 	t.Cleanup(func() { _ = d.Stop(context.Background()) })
@@ -197,4 +206,84 @@ func TestHardening_Live_DeadReplicaCostsNoRequests(t *testing.T) {
 			t.Fatalf("request %d: status=%d body=%q, a dead replica must be retried onto the live one", i, resp.StatusCode, body)
 		}
 	}
+}
+
+// A config reload (any app published) must not drop sockets already upgraded.
+func TestHardening_Live_WebSocketSurvivesReload(t *testing.T) {
+	skipUnderLoad(t)
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		conn, rw, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			return
+		}
+		defer func() { _ = conn.Close() }()
+		_, _ = rw.WriteString("HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n")
+		_ = rw.Flush()
+		for {
+			line, err := rw.ReadString('\n')
+			if err != nil {
+				return
+			}
+			_, _ = rw.WriteString(line)
+			_ = rw.Flush()
+		}
+	}))
+	defer backend.Close()
+
+	addr := fmt.Sprintf("127.0.0.1:%d", freePort(t))
+	httpPort := freePort(t)
+	storage := t.TempDir()
+	h := DefaultHardening()
+	build := func(routes ...ProxyRoute) *Config {
+		return hardenedConfig(t, addr, storage, httpPort, h, routes, nil)
+	}
+	// The socket goes through a path forwarder: the route's own backend is dead.
+	first := ProxyRoute{Hosts: []string{"ws.test"}, BackendDial: "127.0.0.1:1", Policy: &RoutePolicy{
+		Policy: trafficpolicy.Policy{Forwarders: &trafficpolicy.Forwarders{Rules: []trafficpolicy.Forwarder{
+			{Match: trafficpolicy.Match{Kind: trafficpolicy.MatchPrefix, Path: "/ws"}, Action: trafficpolicy.ActionApp, App: "ws"},
+		}}},
+		AppDials: map[string]string{"ws": backend.Listener.Addr().String()},
+		Limits:   trafficpolicy.DefaultLimits(),
+	}}
+	d := New(testLogger(t))
+	if err := d.Apply(context.Background(), build(first)); err != nil {
+		t.Fatalf("apply: %v", err)
+	}
+	t.Cleanup(func() { _ = d.Stop(context.Background()) })
+
+	dialCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	conn, err := (&net.Dialer{}).DialContext(dialCtx, "tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+	_, _ = fmt.Fprint(conn, "GET /ws HTTP/1.1\r\nHost: ws.test\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n")
+	br := bufio.NewReader(conn)
+	status, err := br.ReadString('\n')
+	if err != nil || !strings.Contains(status, "101") {
+		t.Fatalf("upgrade status = %q, err = %v", status, err)
+	}
+	for {
+		if line, err := br.ReadString('\n'); err != nil || line == "\r\n" {
+			break
+		}
+	}
+	echo := func(msg string) {
+		t.Helper()
+		_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+		_, _ = fmt.Fprintln(conn, msg)
+		got, err := br.ReadString('\n')
+		if err != nil || strings.TrimSpace(got) != msg {
+			t.Fatalf("echo %q = %q, err = %v", msg, got, err)
+		}
+	}
+	echo("before")
+
+	other := ProxyRoute{Hosts: []string{"other.test"}, BackendDial: backend.Listener.Addr().String()}
+	if err := d.Apply(context.Background(), build(first, other)); err != nil {
+		t.Fatalf("reload: %v", err)
+	}
+	echo("after")
 }
