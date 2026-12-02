@@ -134,6 +134,17 @@ function RunLogsDialog({ appName, run }: { appName: string; run: JobRun }) {
         {data?.message ? (
           <p className="text-sm text-muted-foreground">{data.message}</p>
         ) : null}
+        {data?.driver_log_path ? (
+          <div className="space-y-1">
+            <p className="text-xs text-muted-foreground">
+              {t('history.driverLog', { path: data.driver_log_path })}
+            </p>
+            <CodeBlock
+              code={`levelrail-cli apps exec ${appName} -- cat ${data.driver_log_path}`}
+              wrap
+            />
+          </div>
+        ) : null}
         {isLoading ? (
           <p className="text-sm text-muted-foreground">
             {t('history.logsLoading')}

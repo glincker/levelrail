@@ -20,6 +20,8 @@ func init() {
 			"Share of the container cap given to the driver heap; the rest is left for JVM off-heap memory and Python workers.", 10, 90},
 		{scheduledtask.KeySparkTimeoutSeconds, scheduledtask.EnvSparkTimeoutSeconds, "3600", "Spark job timeout (seconds)",
 			"Run timeout for a spark-submit job that sets none; the run is killed when it passes this.", 1, 604800},
+		{scheduledtask.KeySparkLogRetentionDays, scheduledtask.EnvSparkLogRetentionDays, "14", "Spark driver log retention (days)",
+			"Driver log files of the spark-submit preset older than this are deleted after each run, in the job's log folder only; the newest log is always kept. 0 keeps every log.", 0, 3650},
 	} {
 		lo, hi := d.lo, d.hi
 		runtimesettings.Register(runtimesettings.Definition{
@@ -34,9 +36,10 @@ func init() {
 
 func (rt *Router) sparkDefaults(ctx context.Context) scheduledtask.SparkDefaults {
 	return scheduledtask.SparkDefaults{
-		MemoryLimitMB: rt.runtimeSettings.Int(ctx, scheduledtask.KeySparkMemoryLimitMB),
-		DriverPercent: rt.runtimeSettings.Int(ctx, scheduledtask.KeySparkDriverMemoryPct),
-		TimeoutSecs:   rt.runtimeSettings.Int(ctx, scheduledtask.KeySparkTimeoutSeconds),
+		MemoryLimitMB:    rt.runtimeSettings.Int(ctx, scheduledtask.KeySparkMemoryLimitMB),
+		DriverPercent:    rt.runtimeSettings.Int(ctx, scheduledtask.KeySparkDriverMemoryPct),
+		TimeoutSecs:      rt.runtimeSettings.Int(ctx, scheduledtask.KeySparkTimeoutSeconds),
+		LogRetentionDays: rt.runtimeSettings.Int(ctx, scheduledtask.KeySparkLogRetentionDays),
 	}
 }
 

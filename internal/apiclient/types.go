@@ -2491,6 +2491,8 @@ type JobRunResource struct {
 	Mode         string     `json:"mode,omitempty"`
 	Message      string     `json:"message,omitempty"`
 	Output       string     `json:"output,omitempty"`
+	// DriverLogPath is the full spark-submit driver log on the app volume.
+	DriverLogPath string `json:"driver_log_path,omitempty"`
 	// OutputWithheld means the run printed output this token may not read (it lacks read_sensitive).
 	OutputWithheld bool `json:"output_withheld,omitempty"`
 }

@@ -648,6 +648,8 @@ type scheduledTaskRunResource struct {
 	Mode         string     `json:"mode,omitempty"`
 	Message      string     `json:"message,omitempty"`
 	Output       string     `json:"output,omitempty"`
+	// DriverLogPath is the full spark-submit driver log on the app volume; the output is cut to the usual limit.
+	DriverLogPath string `json:"driver_log_path,omitempty"`
 	// OutputWithheld is set when the run printed output the caller may not read without read_sensitive.
 	OutputWithheld bool `json:"output_withheld,omitempty"`
 }
@@ -658,6 +660,7 @@ func toJobRunResource(run store.ScheduledTaskRun, withOutput bool) scheduledTask
 		ScheduledFor: run.ScheduledFor, StartedAt: run.StartedAt, FinishedAt: run.FinishedAt, ExitCode: run.ExitCode,
 		DurationMS: run.DurationMS, Attempts: run.Attempts, NodeID: run.NodeID, Mode: run.Mode, Message: run.Message,
 	}
+	res.DriverLogPath = scheduledtask.SparkDriverLogPath(run.Output)
 	if withOutput {
 		res.Output = run.Output
 	}
