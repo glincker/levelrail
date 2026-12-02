@@ -27,13 +27,22 @@ export interface ModePreset {
   settings: Record<string, string>
 }
 
+// Low-resource defaults for small single-host modes, applied only where unset.
+const LOW_RESOURCE_SETTINGS: Record<string, string> = {
+  'footprint.memlimit_percent': '75',
+  'footprint.gc_percent': '40',
+  'build.max_parallel': '1',
+  'containers.log_max_size_mb': '10',
+  'containers.log_max_files': '3',
+}
+
 // Never add a setting that weakens security here; the test guards the prefix.
 export const MODE_PRESETS: Record<UiMode, ModePreset> = {
   laptop: {
     pack: 'app-health',
     hiddenGroups: ['traffic'],
     checklist: ['first_app', 'notifications'],
-    settings: {},
+    settings: { ...LOW_RESOURCE_SETTINGS },
   },
   homelab: {
     pack: 'fleet-overview',
@@ -45,7 +54,7 @@ export const MODE_PRESETS: Record<UiMode, ModePreset> = {
     pack: 'app-health',
     hiddenGroups: ['platform'],
     checklist: ['first_app', 'app_domain', 'first_backup', 'notifications'],
-    settings: {},
+    settings: { ...LOW_RESOURCE_SETTINGS },
   },
   'vps-multi': {
     pack: 'fleet-overview',
