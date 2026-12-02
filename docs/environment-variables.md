@@ -917,6 +917,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CONTROL_PLANE_BACKUP_INTERVAL` | [`cp_backup.interval`](/runtime-settings#data-retention) | `24h` |
 | `APP_CONTROL_PLANE_BACKUP_MIN_FREE_MB` | [`cp_backup.min_free_mb`](/runtime-settings#data-retention) | `512` |
 | `APP_CONTROL_PLANE_BACKUP_RETAIN` | [`cp_backup.retain`](/runtime-settings#data-retention) | `5` |
+| `APP_CONTROL_PLANE_DR_DRILL_TARGET_MINUTES` | [`cp_dr.drill_target_minutes`](/runtime-settings#data-retention) | `0` |
 | `APP_DISK_AUTO_RECLAIM` | [`disk.auto_reclaim`](/runtime-settings#data-retention) | `false` |
 | `APP_DISK_AUTO_RECLAIM_COOLDOWN_MINUTES` | [`disk.auto_reclaim_cooldown_minutes`](/runtime-settings#data-retention) | `60` |
 | `APP_ENV_REVISIONS_KEEP` | [`env.revisions_keep`](/runtime-settings#data-retention) | `20` |

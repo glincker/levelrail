@@ -309,6 +309,7 @@ containers.restart_policy
 cp_backup.interval
 cp_backup.min_free_mb
 cp_backup.retain
+cp_dr.drill_target_minutes
 credential_expiry.reminder_interval
 credential_expiry.reminder_windows_days
 credential_expiry.rotation_grace

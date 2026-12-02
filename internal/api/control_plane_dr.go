@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/fixit"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 // ControlPlaneDR is the surface the /system/control-plane-dr routes need.
@@ -307,9 +308,24 @@ func (rt *Router) doctorCheckControlPlaneDR(ctx context.Context) doctorCheckReso
 			Fix: fix, DocsPath: docs,
 		}
 	}
+	if target := rt.cpDRDrillTarget(ctx); target > 0 && st.LastDrill.DurationMs > target.Milliseconds() {
+		return doctorCheckResource{
+			Code: code, Name: name, Status: doctorStatusWarn,
+			Message: "the last restore drill took " + (time.Duration(st.LastDrill.DurationMs) * time.Millisecond).Round(time.Second).String() + ", over the " + target.String() + " target (cp_dr.drill_target_minutes)",
+			Fix:     fix, DocsPath: docs,
+		}
+	}
 	msg := "encrypted off-box backups are running and the last restore drill passed"
 	if st.LastBackupAt != nil {
 		msg += " (newest backup " + time.Since(*st.LastBackupAt).Round(time.Minute).String() + " ago)"
 	}
 	return doctorCheckResource{Code: code, Name: name, Status: doctorStatusOK, Message: msg}
+}
+
+func (rt *Router) cpDRDrillTarget(ctx context.Context) time.Duration {
+	rs := rt.RuntimeSettings()
+	if rs == nil {
+		return 0
+	}
+	return time.Duration(rs.Int(ctx, runtimesettings.KeyCPDRDrillTarget)) * time.Minute
 }

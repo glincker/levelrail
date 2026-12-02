@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -179,5 +180,21 @@ func TestControlPlaneDR_DoctorMasterKeyMissing(t *testing.T) {
 	c := rt.doctorCheckControlPlaneDR(context.Background())
 	if c.Status != doctorStatusWarn || c.Message != fake.status.Warnings[0].Message {
 		t.Fatalf("doctor check = %+v", c)
+	}
+}
+
+func TestControlPlaneDR_DoctorDrillOverTarget(t *testing.T) {
+	db := openTestDB(t)
+	fake := &fakeDR{status: cpbackup.Status{Enabled: true, Warnings: []cpbackup.Warning{}, LastDrill: cpbackup.DrillStatus{OK: true, DurationMs: 90_000}}}
+	rt := NewRouter(discardLogger(), testBrand(), db, WithControlPlaneDR(fake, nil))
+	setTarget := func(v string) {
+		env := map[string]string{"APP_CONTROL_PLANE_DR_DRILL_TARGET_MINUTES": v}
+		rt.runtimeSettings = runtimesettings.New(db, func(k string) (string, bool) { x, ok := env[k]; return x, ok })
+	}
+	for v, want := range map[string]string{"1": doctorStatusWarn, "5": doctorStatusOK, "0": doctorStatusOK} {
+		setTarget(v)
+		if c := rt.doctorCheckControlPlaneDR(t.Context()); c.Status != want {
+			t.Fatalf("target %s: status = %s, want %s (%s)", v, c.Status, want, c.Message)
+		}
 	}
 }
