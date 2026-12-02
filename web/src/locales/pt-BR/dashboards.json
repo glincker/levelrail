@@ -36,7 +36,10 @@
       "backups_summary": "Backups and restores",
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
-      "cloud_summary": "Cloud accounts"
+      "cloud_summary": "Cloud accounts",
+      "security_findings": "Achados por gravidade",
+      "certs_expiring": "Certificados a vencer",
+      "backup_runs": "Últimas execuções de backup"
     },
     "noTraffic": "Nenhuma requisição na última janela.",
     "p95": "latência p95",
@@ -297,6 +300,29 @@
         "ok": "Active",
         "warn": "Not active",
         "fault": "Error"
+      }
+    },
+    "findings": {
+      "empty": "Nenhum app com varredura de release ainda.",
+      "clean": "Nenhum achado aberto.",
+      "secrets": "{{count}} segredos",
+      "row": "{{critical}} críticos, {{high}} altos, {{secrets}} segredos",
+      "truncated": "As contagens cobrem apenas os primeiros apps."
+    },
+    "certs": {
+      "none": "Nenhum certificado vence nos próximos {{count}} dias.",
+      "label": "Vencem em {{count}} dias",
+      "daysLeft": "faltam {{count}} dias"
+    },
+    "runs": {
+      "empty": "Nenhuma execução de backup ainda.",
+      "succeeded": "{{count}} concluídos",
+      "failed": "{{count}} com falha",
+      "restore": "Testes de restauração {{passed}} de {{total}} aprovados",
+      "status": {
+        "ok": "Concluído",
+        "warn": "Em andamento",
+        "fault": "Falhou"
       }
     }
   }

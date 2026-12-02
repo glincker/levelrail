@@ -36,7 +36,10 @@
       "backups_summary": "Backups and restores",
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
-      "cloud_summary": "Cloud accounts"
+      "cloud_summary": "Cloud accounts",
+      "security_findings": "Находки по критичности",
+      "certs_expiring": "Истекающие сертификаты",
+      "backup_runs": "Последние запуски бэкапа"
     },
     "noTraffic": "В последнем окне запросов не было.",
     "p95": "задержка p95",
@@ -297,6 +300,29 @@
         "ok": "Active",
         "warn": "Not active",
         "fault": "Error"
+      }
+    },
+    "findings": {
+      "empty": "Пока нет приложений со сканированием релиза.",
+      "clean": "Открытых находок нет.",
+      "secrets": "секретов: {{count}}",
+      "row": "критичных {{critical}}, высоких {{high}}, секретов {{secrets}}",
+      "truncated": "Подсчёт охватывает только первые приложения."
+    },
+    "certs": {
+      "none": "В ближайшие {{count}} дн. сертификаты не истекают.",
+      "label": "Истекают в течение {{count}} дн.",
+      "daysLeft": "осталось {{count}} дн."
+    },
+    "runs": {
+      "empty": "Запусков бэкапа пока нет.",
+      "succeeded": "успешно: {{count}}",
+      "failed": "с ошибкой: {{count}}",
+      "restore": "Тесты восстановления: {{passed}} из {{total}} пройдено",
+      "status": {
+        "ok": "Успешно",
+        "warn": "Выполняется",
+        "fault": "Ошибка"
       }
     }
   }

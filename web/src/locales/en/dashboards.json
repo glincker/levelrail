@@ -36,7 +36,10 @@
       "backups_summary": "Backups and restores",
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
-      "cloud_summary": "Cloud accounts"
+      "cloud_summary": "Cloud accounts",
+      "security_findings": "Findings by severity",
+      "certs_expiring": "Expiring certificates",
+      "backup_runs": "Recent backup runs"
     },
     "noTraffic": "No requests in the last window.",
     "p95": "p95 latency",
@@ -297,6 +300,29 @@
         "ok": "Active",
         "warn": "Not active",
         "fault": "Error"
+      }
+    },
+    "findings": {
+      "empty": "No apps with a release scan yet.",
+      "clean": "No open findings.",
+      "secrets": "{{count}} secrets",
+      "row": "{{critical}} critical, {{high}} high, {{secrets}} secrets",
+      "truncated": "Counts cover the first apps only."
+    },
+    "certs": {
+      "none": "No certificates expire in the next {{count}} days.",
+      "label": "Expiring in {{count}} days",
+      "daysLeft": "{{count}} days left"
+    },
+    "runs": {
+      "empty": "No backup runs yet.",
+      "succeeded": "{{count}} succeeded",
+      "failed": "{{count}} failed",
+      "restore": "Restore tests {{passed}} of {{total}} passed",
+      "status": {
+        "ok": "Succeeded",
+        "warn": "Running",
+        "fault": "Failed"
       }
     }
   }

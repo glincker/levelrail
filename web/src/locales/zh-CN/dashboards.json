@@ -36,7 +36,10 @@
       "backups_summary": "Backups and restores",
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
-      "cloud_summary": "Cloud accounts"
+      "cloud_summary": "Cloud accounts",
+      "security_findings": "按严重程度的发现",
+      "certs_expiring": "即将到期的证书",
+      "backup_runs": "最近的备份运行"
     },
     "noTraffic": "上一个窗口内没有请求。",
     "p95": "p95 延迟",
@@ -297,6 +300,29 @@
         "ok": "Active",
         "warn": "Not active",
         "fault": "Error"
+      }
+    },
+    "findings": {
+      "empty": "还没有已扫描发布的应用。",
+      "clean": "没有未处理的发现。",
+      "secrets": "密钥 {{count}} 个",
+      "row": "严重 {{critical}},高 {{high}},密钥 {{secrets}}",
+      "truncated": "统计仅涵盖前面的应用。"
+    },
+    "certs": {
+      "none": "未来 {{count}} 天内没有证书到期。",
+      "label": "{{count}} 天内到期",
+      "daysLeft": "剩余 {{count}} 天"
+    },
+    "runs": {
+      "empty": "还没有备份运行。",
+      "succeeded": "成功 {{count}} 次",
+      "failed": "失败 {{count}} 次",
+      "restore": "恢复测试 {{total}} 项中 {{passed}} 项通过",
+      "status": {
+        "ok": "成功",
+        "warn": "进行中",
+        "fault": "失败"
       }
     }
   }

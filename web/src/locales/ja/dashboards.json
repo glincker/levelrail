@@ -36,7 +36,10 @@
       "backups_summary": "Backups and restores",
       "security_summary": "Security posture",
       "slo_summary": "Uptime and SLO",
-      "cloud_summary": "Cloud accounts"
+      "cloud_summary": "Cloud accounts",
+      "security_findings": "重大度別の検出",
+      "certs_expiring": "期限が近い証明書",
+      "backup_runs": "最近のバックアップ実行"
     },
     "noTraffic": "直近のウィンドウにリクエストはありません。",
     "p95": "p95レイテンシ",
@@ -297,6 +300,29 @@
         "ok": "Active",
         "warn": "Not active",
         "fault": "Error"
+      }
+    },
+    "findings": {
+      "empty": "リリーススキャン済みのアプリはまだありません。",
+      "clean": "未解決の検出はありません。",
+      "secrets": "シークレット {{count}} 件",
+      "row": "致命的 {{critical}}、高 {{high}}、シークレット {{secrets}}",
+      "truncated": "集計は先頭のアプリのみが対象です。"
+    },
+    "certs": {
+      "none": "今後 {{count}} 日以内に期限切れになる証明書はありません。",
+      "label": "{{count}} 日以内に期限切れ",
+      "daysLeft": "残り {{count}} 日"
+    },
+    "runs": {
+      "empty": "バックアップの実行はまだありません。",
+      "succeeded": "成功 {{count}} 件",
+      "failed": "失敗 {{count}} 件",
+      "restore": "復元テスト {{total}} 件中 {{passed}} 件が合格",
+      "status": {
+        "ok": "成功",
+        "warn": "実行中",
+        "fault": "失敗"
       }
     }
   }
