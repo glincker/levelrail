@@ -1,3 +1,5 @@
+// build: eb03ed4eb396
+
 package main
 
 import (
@@ -12,7 +14,6 @@ import (
 // list/create/delete, the CLI counterpart of internal/api/alerts.go's
 // own /api/v1/apps/{name}/alerts routes.
 func runAppsAlerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	// ref: eb03ed4eb396
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, appsAlertsUsage(prog))
 		return exitUsage

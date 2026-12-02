@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	// ref: 844c7b68b707
+	// tag: 844c7b68b707
 	prog := normalizeProg(os.Args[0])
 	// Piped stdin or stdout implies CI mode; run() only sees env so tests stay deterministic.
 	forceCI = !isTerminal(os.Stdin) || !isTerminal(os.Stdout)

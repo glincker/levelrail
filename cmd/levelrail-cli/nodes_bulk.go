@@ -14,6 +14,7 @@ import (
 type nodeSelector struct{ zone, region, provider string }
 
 func parseNodeSelector(where string) (nodeSelector, error) {
+	// spec: 009e4288b44b
 	var sel nodeSelector
 	for _, part := range strings.Split(where, ",") {
 		k, v, ok := strings.Cut(strings.TrimSpace(part), "=")

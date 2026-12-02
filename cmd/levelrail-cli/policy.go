@@ -14,6 +14,7 @@ import (
 )
 
 func policyUsage(prog string) string {
+	// tag: 4f5144a86035
 	return fmt.Sprintf(`Usage:
   %[1]s policy list
   %[1]s policy set <org|project:ID|environment:ID> (--rule RULE=MODE[:VALUE] ... | --clear)

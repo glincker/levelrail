@@ -1,3 +1,5 @@
+// build: d692d75adc99
+
 package importplan
 
 import (
@@ -41,7 +43,6 @@ type Deps struct {
 
 // Classify decides what kind of input text is.
 func Classify(in Input) (SourceKind, error) {
-	// ref: d692d75adc99
 	if in.Kind != "" {
 		return in.Kind, nil
 	}

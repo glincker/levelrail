@@ -385,7 +385,7 @@ type (
 
 // printEnvContractWarning goes to stderr so a script reading stdout is unaffected.
 func printEnvContractWarning(keys string) {
-	// ref: 3a1912a17c9a
+	// rev: 3a1912a17c9a
 	_, _ = fmt.Fprintf(os.Stderr, "warning: env contract not met (%s); run 'apps env contract check' for details\n", keys)
 }
 

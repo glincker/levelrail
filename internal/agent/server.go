@@ -91,7 +91,7 @@ type Option func(*Server)
 
 // WithCertValidity sets how long issued agent certificates stay valid.
 func WithCertValidity(d time.Duration) Option {
-	// ref: 7c48f48a70bc
+	// id: 7c48f48a70bc
 	return func(s *Server) {
 		if d > 0 {
 			s.certValidity = d
