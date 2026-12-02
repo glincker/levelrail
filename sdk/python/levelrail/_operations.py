@@ -12,6 +12,8 @@ class Operation(NamedTuple):
 
 
 OPERATIONS: Dict[str, Operation] = {
+    "AgentUpdateRolloutControlPostapiv1agentupdaterolloutpause": Operation("POST", "/api/v1/agent-update/rollout/pause", True, False),
+    "AgentUpdateRolloutControlPostapiv1agentupdaterolloutresume": Operation("POST", "/api/v1/agent-update/rollout/resume", True, False),
     "AnalyzeImportPostapiv1importsanalyze": Operation("POST", "/api/v1/imports/analyze", True, False),
     "AppImportRetirePostapiv1migrationappssessionsidretire": Operation("POST", "/api/v1/migration/apps/sessions/{id}/retire", True, False),
     "ApplyPatchapiv2databasesname": Operation("PATCH", "/api/v2/databases/{name}", True, False),
@@ -166,6 +168,8 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAddonsRollback": Operation("POST", "/api/v1/addons/{id}/rollback", True, False),
     "handleAdoptExternalDatabase": Operation("POST", "/api/v1/external-databases/adopt", True, False),
     "handleAdvisoryRefresh": Operation("POST", "/api/v1/apps/{name}/advisory-refresh", True, False),
+    "handleAgentUpdateRollout": Operation("GET", "/api/v1/agent-update/rollout", False, False),
+    "handleAgentUpdateRolloutControl": Operation("POST", "/api/v1/agent-update/rollout/abort", True, False),
     "handleAlertDigestPreview": Operation("GET", "/api/v1/alert-defaults/digest-preview", False, False),
     "handleAllowSecretScan": Operation("POST", "/api/v1/apps/{name}/secret-scan/allow", True, False),
     "handleAnalyzeImport": Operation("POST", "/api/v1/git-sources/analyze", True, False),
@@ -177,6 +181,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAppAccessSearch": Operation("GET", "/api/v1/apps/{name}/access/search", False, False),
     "handleAppChanges": Operation("GET", "/api/v1/apps/{name}/changes", False, False),
     "handleAppCostEstimate": Operation("GET", "/api/v1/apps/{name}/cost-estimate", False, False),
+    "handleAppEgressLog": Operation("GET", "/api/v1/apps/{name}/egress-log", False, False),
     "handleAppEgressReport": Operation("GET", "/api/v1/apps/{name}/egress-report", False, False),
     "handleAppImportCutover": Operation("GET", "/api/v1/migration/apps/sessions/{id}/cutover", False, False),
     "handleAppImportCutoverPlan": Operation("GET", "/api/v1/migration/apps/sessions/{id}/items/{item}/cutover/plan", False, False),

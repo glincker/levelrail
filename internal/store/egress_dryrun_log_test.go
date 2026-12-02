@@ -34,7 +34,6 @@ func TestEgressDryRunLogAppendListSweep(t *testing.T) {
 }
 
 func TestEgressAllowPorts(t *testing.T) {
-	t.Setenv(egressMaxPortSpanEnv, "10")
 	cases := []struct {
 		in      string
 		port    int
@@ -51,7 +50,7 @@ func TestEgressAllowPorts(t *testing.T) {
 		{"80-", 0, 0, true},
 	}
 	for _, c := range cases {
-		p, e, err := ParseEgressPortSpec(c.in)
+		p, e, err := ParseEgressPortSpec(c.in, 10)
 		if (err != nil) != c.wantErr || p != c.port || e != c.end {
 			t.Errorf("%q = %d,%d,%v", c.in, p, e, err)
 		}

@@ -4,6 +4,8 @@ package levelrail
 
 // Operations maps every OpenAPI operationId to its method and path template.
 var Operations = map[string]Operation{
+	"AgentUpdateRolloutControlPostapiv1agentupdaterolloutpause":       {Method: "POST", Path: "/api/v1/agent-update/rollout/pause", HasBody: true, Stream: false},
+	"AgentUpdateRolloutControlPostapiv1agentupdaterolloutresume":      {Method: "POST", Path: "/api/v1/agent-update/rollout/resume", HasBody: true, Stream: false},
 	"AnalyzeImportPostapiv1importsanalyze":                            {Method: "POST", Path: "/api/v1/imports/analyze", HasBody: true, Stream: false},
 	"AppImportRetirePostapiv1migrationappssessionsidretire":           {Method: "POST", Path: "/api/v1/migration/apps/sessions/{id}/retire", HasBody: true, Stream: false},
 	"ApplyPatchapiv2databasesname":                                    {Method: "PATCH", Path: "/api/v2/databases/{name}", HasBody: true, Stream: false},
@@ -158,6 +160,8 @@ var Operations = map[string]Operation{
 	"handleAddonsRollback":                     {Method: "POST", Path: "/api/v1/addons/{id}/rollback", HasBody: true, Stream: false},
 	"handleAdoptExternalDatabase":              {Method: "POST", Path: "/api/v1/external-databases/adopt", HasBody: true, Stream: false},
 	"handleAdvisoryRefresh":                    {Method: "POST", Path: "/api/v1/apps/{name}/advisory-refresh", HasBody: true, Stream: false},
+	"handleAgentUpdateRollout":                 {Method: "GET", Path: "/api/v1/agent-update/rollout", HasBody: false, Stream: false},
+	"handleAgentUpdateRolloutControl":          {Method: "POST", Path: "/api/v1/agent-update/rollout/abort", HasBody: true, Stream: false},
 	"handleAlertDigestPreview":                 {Method: "GET", Path: "/api/v1/alert-defaults/digest-preview", HasBody: false, Stream: false},
 	"handleAllowSecretScan":                    {Method: "POST", Path: "/api/v1/apps/{name}/secret-scan/allow", HasBody: true, Stream: false},
 	"handleAnalyzeImport":                      {Method: "POST", Path: "/api/v1/git-sources/analyze", HasBody: true, Stream: false},
@@ -169,6 +173,7 @@ var Operations = map[string]Operation{
 	"handleAppAccessSearch":                    {Method: "GET", Path: "/api/v1/apps/{name}/access/search", HasBody: false, Stream: false},
 	"handleAppChanges":                         {Method: "GET", Path: "/api/v1/apps/{name}/changes", HasBody: false, Stream: false},
 	"handleAppCostEstimate":                    {Method: "GET", Path: "/api/v1/apps/{name}/cost-estimate", HasBody: false, Stream: false},
+	"handleAppEgressLog":                       {Method: "GET", Path: "/api/v1/apps/{name}/egress-log", HasBody: false, Stream: false},
 	"handleAppEgressReport":                    {Method: "GET", Path: "/api/v1/apps/{name}/egress-report", HasBody: false, Stream: false},
 	"handleAppImportCutover":                   {Method: "GET", Path: "/api/v1/migration/apps/sessions/{id}/cutover", HasBody: false, Stream: false},
 	"handleAppImportCutoverPlan":               {Method: "GET", Path: "/api/v1/migration/apps/sessions/{id}/items/{item}/cutover/plan", HasBody: false, Stream: false},

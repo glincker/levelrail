@@ -142,10 +142,10 @@ func TestAppEgressLogRoute(t *testing.T) {
 }
 
 func TestSetEgressPolicyPortRange(t *testing.T) {
-	if err := (store.ServiceEgressAllow{Host: "a.test", Port: 8000, PortEnd: 8100}).ValidatePorts(); err != nil {
+	if err := (store.ServiceEgressAllow{Host: "a.test", Port: 8000, PortEnd: 8100}).ValidatePorts(1024); err != nil {
 		t.Fatal(err)
 	}
-	if err := (store.ServiceEgressAllow{Host: "a.test", Port: 8100, PortEnd: 8000}).ValidatePorts(); err == nil {
+	if err := (store.ServiceEgressAllow{Host: "a.test", Port: 8100, PortEnd: 8000}).ValidatePorts(1024); err == nil {
 		t.Fatal("reversed range accepted")
 	}
 }

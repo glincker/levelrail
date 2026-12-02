@@ -424,6 +424,7 @@ dns.cache_max_ttl
 dns.cache_negative_max_ttl
 dns.container_fallback
 dns.egress_log_max_rows
+dns.egress_max_port_span
 dns.egress_report_max_names
 dns.forward_attempt_timeout
 dns.forward_enabled

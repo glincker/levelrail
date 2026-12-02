@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -8,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -92,7 +94,7 @@ func (rt *Router) handleSetAppEgressPolicy(w http.ResponseWriter, r *http.Reques
 			return
 		}
 		entry := store.ServiceEgressAllow{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
-		if err := entry.ValidatePorts(); err != nil {
+		if err := entry.ValidatePorts(rt.egressMaxPortSpan(r.Context())); err != nil {
 			writeError(w, http.StatusBadRequest, "allow entries: "+err.Error())
 			return
 		}
@@ -133,4 +135,12 @@ func (rt *Router) handleClearAppEgressPolicy(w http.ResponseWriter, r *http.Requ
 
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// egressMaxPortSpan reads dns.egress_max_port_span live, so a saved change applies to the next policy.
+func (rt *Router) egressMaxPortSpan(ctx context.Context) int {
+	if rt.runtimeSettings == nil {
+		return runtimesettings.DNSEgressMaxPortSpanDefault
+	}
+	return rt.runtimeSettings.Int(ctx, runtimesettings.KeyDNSEgressMaxPortSpan)
 }

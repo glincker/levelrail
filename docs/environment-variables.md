@@ -747,6 +747,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DISK_LOW_FREE_MB` | [`disk.low_free_mb`](/runtime-settings#observability) | `1024` |
 | `APP_DISK_RESERVE_MB` | [`disk.reserve_mb`](/runtime-settings#observability) | `16` |
 | `LEVELRAIL_DNS_EGRESS_LOG_MAX_ROWS` | [`dns.egress_log_max_rows`](/runtime-settings#observability) | `50000` |
+| `LEVELRAIL_DNS_EGRESS_MAX_PORT_SPAN` | [`dns.egress_max_port_span`](/runtime-settings#observability) | `1024` |
 | `LEVELRAIL_DNS_EGRESS_REPORT_MAX_NAMES` | [`dns.egress_report_max_names`](/runtime-settings#observability) | `500` |
 | `LEVELRAIL_DNS_INTERNAL_LABEL_MAX_LENGTH` | [`dns.internal_label_max_length`](/runtime-settings#observability) | `63` |
 | `LEVELRAIL_DNS_INTERNAL_NAME_MAX_LENGTH` | [`dns.internal_name_max_length`](/runtime-settings#observability) | `120` |
