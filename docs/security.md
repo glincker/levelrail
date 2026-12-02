@@ -307,7 +307,7 @@ Levelrail does not yet have a dedicated security disclosure address. Until one e
 - [Secret scanning](/secret-scanning) checks the checked-out tree and plain env values at deploy time, but not git history or image layers.
 - Dashboard sessions are stored in the database and survive a restart. Sessions minted from API-token session links are stored too, and end when their token is revoked or expires. API tokens are unaffected.
 - `GET /api/v1/system/containers` lists containers Levelrail does not manage only to `root` callers. Other callers with `read` see managed containers only.
-- Capabilities, `no-new-privileges` and the PID limit have no per-app override yet (see [Container hardening](#container-hardening)).
+- Per-app capability additions (`runtime.cap_add`, a short fixed list) and `no_new_privileges: false` exist, but stay off until the `runtime.cap_add_enabled` and `runtime.no_new_privileges_off_enabled` settings are 1. The PID limit is a per-app setting capped by `runtime.pids_limit_max`. See [Container hardening](#container-hardening) and [Runtime options](/runtime-options).
 - Rootless Docker and Podman detection and hardening adjustment ([above](#rootless-and-podman)) exist but are not verified against a real installation; bind-mount ownership and cgroup resource limits beyond `PidsLimit` are known gaps.
 
 ## Next steps
