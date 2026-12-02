@@ -243,6 +243,11 @@ type DatabaseAttachment struct {
 type ServiceVolume struct {
 	Name          string `json:"name"`
 	ContainerPath string `json:"container_path"`
+	// ReadOnly mounts the volume read-only (compose ":ro").
+	ReadOnly bool `json:"read_only,omitempty"`
+	// Owner is the service that created a volume shared inside one compose app;
+	// empty when the service owns the volume itself.
+	Owner string `json:"owner,omitempty"`
 }
 
 // ServiceBindMount is one host directory an application service's

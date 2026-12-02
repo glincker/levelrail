@@ -1502,7 +1502,7 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 
 	for _, v := range desired.Volumes {
 		if err := traceStep(ctx, tr, deploytrace.StepEnsureVolume, deploytrace.StepEnsureVolume+"."+v.Name, "ensuring volume "+v.Name,
-			func() error { return docker.EnsureVolumeFor(ctx, c.runtime, v.Name, volumeOwner(desired, v.Name)) }, "EnsureVolumeFailed", v.Name+" mounted at "+v.ContainerPath); err != nil {
+			func() error { return docker.EnsureVolumeFor(ctx, c.runtime, v.Name, volumeOwnerFor(desired, v)) }, "EnsureVolumeFailed", v.Name+" mounted at "+v.ContainerPath); err != nil {
 			return fmt.Errorf("ensure volume %q: %w", v.Name, err)
 		}
 	}
@@ -3140,7 +3140,7 @@ func toContainerSpec(name string, desired *store.DesiredService) (docker.Contain
 	spec.Labels = readOnlyRootfsSpec(desired, spec.Labels)
 	spec.Labels = runtimeOptionsSpec(desired, spec.Labels)
 	for _, v := range desired.Volumes {
-		spec.Volumes = append(spec.Volumes, docker.VolumeMount{Name: v.Name, ContainerPath: v.ContainerPath})
+		spec.Volumes = append(spec.Volumes, docker.VolumeMount{Name: v.Name, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
 	}
 	for _, m := range desired.BindMounts {
 		spec.BindMounts = append(spec.BindMounts, docker.BindMount{HostPath: m.HostPath, ContainerPath: m.ContainerPath, ReadOnly: m.ReadOnly})

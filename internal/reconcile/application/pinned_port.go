@@ -180,7 +180,7 @@ func (c *Controller) releasePinnedPort(ctx context.Context, target string, desir
 	if plan.exclusive {
 		// Fail on a broken volume or missing host path before the serving release is stopped, not after.
 		for _, v := range desired.Volumes {
-			if err := docker.EnsureVolumeFor(ctx, c.runtime, v.Name, volumeOwner(desired, v.Name)); err != nil {
+			if err := docker.EnsureVolumeFor(ctx, c.runtime, v.Name, volumeOwnerFor(desired, v)); err != nil {
 				return nil, fmt.Errorf("ensure volume %q: %w", v.Name, err)
 			}
 		}

@@ -30,6 +30,8 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 	}
 
 	names := sortedServiceNames(f)
+	shared, sharedWarns := sharedNamedVolumes(f, names)
+	warnings = append(warnings, sharedWarns...)
 	out := make([]store.DesiredService, 0, len(names))
 	for _, key := range names {
 		svc := f.Services[key]
@@ -122,10 +124,18 @@ func ToDesiredServices(appName string, f *File) (services []store.DesiredService
 				})
 				continue
 			}
-			d.Volumes = append(d.Volumes, store.ServiceVolume{
+			sv := store.ServiceVolume{
 				Name:          volumeName(appName, key, v.Name),
 				ContainerPath: v.ContainerPath,
-			})
+				ReadOnly:      v.ReadOnly,
+			}
+			if owner, ok := shared[v.Name]; ok {
+				sv.Name = volumeName(appName, owner, v.Name)
+				if owner != key {
+					sv.Owner = appName + "-" + owner
+				}
+			}
+			d.Volumes = append(d.Volumes, sv)
 		}
 
 		health, warning, err := resolveServiceHealth(key, svc.Healthcheck, svc.PlatformProbe, main)
@@ -192,6 +202,55 @@ func splitPorts(ports []Port, publishTCP []int) (int, []spec.PublishedPort, erro
 		return 0, nil, err
 	}
 	return main, published, nil
+}
+
+// sharedNamedVolumes maps each named volume referenced by several services to
+// the first service key (sorted), whose per-service name every user then mounts,
+// as compose does. Replicated services and services pinned to different nodes
+// keep per-service volumes, since one volume cannot be shared across instances
+// or hosts; the node case adds a warning.
+func sharedNamedVolumes(f *File, names []string) (map[string]string, []string) {
+	users := map[string][]string{}
+	for _, key := range names {
+		seen := map[string]bool{}
+		for _, v := range f.Services[key].Volumes {
+			if v.HostPath != "" || v.Name == "" || seen[v.Name] {
+				continue
+			}
+			seen[v.Name] = true
+			users[v.Name] = append(users[v.Name], key)
+		}
+	}
+	shared := map[string]string{}
+	var warns []string
+	volNames := make([]string, 0, len(users))
+	for vol := range users {
+		volNames = append(volNames, vol)
+	}
+	sort.Strings(volNames)
+	for _, vol := range volNames {
+		keys := users[vol]
+		if len(keys) < 2 {
+			continue
+		}
+		ok := true
+		for _, k := range keys {
+			svc := f.Services[k]
+			if r, err := replicasFromDeploy(svc.Deploy); err != nil || r > 1 {
+				ok = false
+				break
+			}
+			if svc.Node != f.Services[keys[0]].Node {
+				ok = false
+				warns = append(warns, fmt.Sprintf("volume %q is used by services pinned to different nodes, so each service keeps its own copy", vol))
+				break
+			}
+		}
+		if ok {
+			shared[vol] = keys[0]
+		}
+	}
+	return shared, warns
 }
 
 // volumeName gives a compose service's own logical volume name a

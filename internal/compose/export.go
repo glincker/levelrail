@@ -130,11 +130,19 @@ func exportVolumes(appName, serviceKey string, vols []store.ServiceVolume) []str
 	prefix := "app-" + appName + "-" + serviceKey + "-"
 	out := make([]string, 0, len(vols))
 	for _, v := range vols {
-		logical := strings.TrimPrefix(v.Name, prefix)
+		p := prefix
+		if v.Owner != "" {
+			p = "app-" + v.Owner + "-"
+		}
+		logical := strings.TrimPrefix(v.Name, p)
 		if logical == "" {
 			logical = v.Name
 		}
-		out = append(out, logical+":"+v.ContainerPath)
+		entry := logical + ":" + v.ContainerPath
+		if v.ReadOnly {
+			entry += ":ro"
+		}
+		out = append(out, entry)
 	}
 	return out
 }
