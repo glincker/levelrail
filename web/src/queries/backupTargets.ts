@@ -164,6 +164,40 @@ export function useTestBackupTarget() {
   })
 }
 
+export interface BackupTargetDrillReport {
+  ok: boolean
+  stage?: string
+  checksum_ok: boolean
+  delete_allowed: boolean
+  warning?: string
+  error?: string
+}
+
+// POST /api/v1/backup-targets/{id}/drill: uploads a sample, reads it back and
+// removes it. A 200 can still carry ok=false with the failing stage.
+export async function drillBackupTarget(
+  id: string,
+): Promise<BackupTargetDrillReport> {
+  const res = await fetch(
+    `/api/v1/backup-targets/${encodeURIComponent(id)}/drill`,
+    { method: 'POST' },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `drill backup target failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as BackupTargetDrillReport
+}
+
+export function useDrillBackupTarget() {
+  return useMutation<BackupTargetDrillReport, ApiError, string>({
+    meta: { errorToast: false },
+    mutationFn: drillBackupTarget,
+  })
+}
+
 // POST /api/v1/backup-targets/sftp-host-key (handleScanSFTPHostKey): reads the key a server
 // offers, sends no credentials and stores nothing. The user must still confirm it.
 export async function scanSftpHostKey(
