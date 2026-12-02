@@ -31,5 +31,16 @@
   "saving": "Salvando",
   "saved": "Opções de runtime salvas",
   "recreates": "Salvar recria o container.",
-  "readOnly": "Você precisa da permissão de escrita sensível para alterar as opções de runtime."
+  "readOnly": "Você precisa da permissão de escrita sensível para alterar as opções de runtime.",
+  "overlap": {
+    "label": "Durante um redeploy",
+    "default": "Seguir o padrão da instância",
+    "stop": "Parar primeiro o contêiner antigo (seguro para bancos de dados, pequena pausa)",
+    "keep": "Manter o antigo rodando até o novo ficar pronto (sem pausa)",
+    "instanceDefault": "padrão da instância: {{value}}",
+    "stopShort": "parar primeiro",
+    "keepShort": "manter rodando",
+    "hint": "Vale a partir do próximo deploy. Só importa para uma única cópia com volume gravável.",
+    "warning": "Somente para apps que podem compartilhar seus dados. Nunca para banco de dados ou broker de mensagens: duas cópias gravando em um volume podem corrompê-lo."
+  }
 }

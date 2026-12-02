@@ -46,7 +46,12 @@
     "title": "设置健康状况",
     "loading": "正在检查此实例...",
     "summary": "{{total}} 项检查中有 {{failing}} 项需要处理",
-    "allGood": "没有需要处理的内容。"
+    "allGood": "没有需要处理的内容。",
+    "score": "{{passing}} of {{total}} passing",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks"
   },
   "blockers_other": "{{count}} 个阻塞项，{{dependent}} 项依赖它们",
   "showDependent": "显示依赖项检查",
@@ -109,5 +114,8 @@
     "openFullLogs": "打开完整日志",
     "crashSummary": "最近 {{minutes}} 分钟内重启 {{count}} 次。",
     "sectionWarnings": "警告（{{count}}）"
-  }
+  },
+  "fixShort": "Fix",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details"
 }

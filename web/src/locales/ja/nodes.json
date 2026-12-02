@@ -360,7 +360,7 @@
     "addressNotSet": "未設定",
     "agentUnknown": "不明",
     "resourceCount_other": "リソース{{count}}件",
-    "emptyTitle": "このサーバーが、唯一のノードです",
+    "emptyTitle": "サーバーは1台です",
     "emptyDescription": "すべてが、コントロールプレーンをホストしているマシンで動作しています。サーバーを追加すると、アプリとデータベースをマシン間で分散したり、ビルドを本番から切り離したり、このマシンのサイズを変えずに容量を追加したりできます。"
   },
   "status": {
@@ -802,7 +802,7 @@
     "steps": {
       "token": "参加トークンを作成済み",
       "contacted": "エージェントがコントロールプレーンに接続",
-      "connected": "mTLSで接続済み",
+      "connected": "安全に接続しました",
       "preflight": "プリフライトチェック"
     },
     "waiting": "エージェントがコントロールプレーンに接続するのを待っています。このページは自動で更新されます。",
@@ -1299,6 +1299,12 @@
     "autoUpdate": {
       "on": "エージェントの自動更新は有効です。エージェントはコントロールプレーンのバージョンを自分でインストールします。",
       "off": "エージェントの自動更新は無効です。ノードで levelrail-agent self-update --apply を実行するか、設定で nodes.agent_auto_update を有効にしてください。"
+    },
+    "rollout": {
+      "staged": "段階的ロールアウト: ウェーブ {{wave}}/{{waves}}、{{total}} ノード中 {{done}} ノードが新バージョンで動作中です。",
+      "paused": "段階的ロールアウトは一時停止中です: {{reason}}。再開または中止するには levelrail nodes agent-update rollout resume|abort を実行してください。",
+      "aborted": "段階的ロールアウトは中止されました。これ以上のノードはこのバージョンに更新されません。",
+      "resumed": "段階的ロールアウトを再開しました: {{total}} ノード中 {{done}} ノードが新バージョンで動作中です。"
     },
     "updateAnyway": {
       "action": "今すぐ更新",

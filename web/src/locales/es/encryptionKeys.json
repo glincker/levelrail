@@ -64,5 +64,28 @@
   },
   "title": "Claves de cifrado",
   "description": "Cada secreto se cifra con una clave de datos de su app, y esas claves están protegidas por la clave maestra. Rótalas para limitar durante cuánto tiempo se usa cada clave.",
-  "guide": "Guía de rotación de claves"
+  "guide": "Guía de rotación de claves",
+  "descriptionShort": "Keys that encrypt this instance's secrets.",
+  "noMatch": "No keys match.",
+  "groups": {
+    "platform": "Platform",
+    "apps": "Apps and mail"
+  },
+  "search": {
+    "label": "Search keys",
+    "placeholder": "Search keys"
+  },
+  "filter": {
+    "overdue": "Needs rotation"
+  },
+  "summary": {
+    "maxAgeOff": "No age limit",
+    "rotateAll": "Rotate all",
+    "keys_one": "{{count}} key",
+    "keys_other": "{{count}} keys",
+    "oldest_one": "oldest {{count}} day",
+    "oldest_other": "oldest {{count}} days",
+    "maxAge_one": "Max age {{count}} day",
+    "maxAge_other": "Max age {{count}} days"
+  }
 }

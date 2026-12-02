@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { BetaBadge } from './BetaBadge'
 import { isGkeDisabled, useConnectCluster } from '../../queries/clusters'
 
 // Mirrors the server name pattern so a typo is caught before the key is sent.
@@ -58,7 +59,12 @@ function keyEmail(text: string): string | null {
 export function GkeConnectForm({
   existing,
   modeSwitch,
-}: Readonly<{ existing: readonly string[]; modeSwitch: ReactNode }>) {
+  onConnected,
+}: Readonly<{
+  existing: readonly string[]
+  modeSwitch: ReactNode
+  onConnected?: (name: string) => void
+}>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectCluster()
   const caFileRef = useRef<HTMLInputElement>(null)
@@ -108,6 +114,7 @@ export function GkeConnectForm({
       {
         onSuccess: () => {
           toast.add({ title: t('connect.done'), type: 'success' })
+          onConnected?.(effectiveName)
           setName('')
           setNameTouched(false)
           setServer('')
@@ -140,12 +147,12 @@ export function GkeConnectForm({
       className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3"
     >
       <div className="flex flex-wrap items-end gap-3">
-        <h2 className="mr-auto text-sm font-semibold">{t('gke.title')}</h2>
+        <h2 className="mr-auto flex items-center gap-2 text-sm font-semibold">
+          {t('gke.title')}
+          <BetaBadge />
+        </h2>
         {modeSwitch}
       </div>
-      <p role="note" className="text-xs text-muted-foreground">
-        {t('gke.experimental')}
-      </p>
 
       <div className="grid gap-3 md:grid-cols-3">
         <div className="flex flex-col gap-1">

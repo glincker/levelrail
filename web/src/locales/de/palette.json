@@ -302,5 +302,7 @@
     "label": "Palette verschieben",
     "hint": "Ziehen zum Verschieben oder Alt bzw. Option mit den Pfeiltasten halten. Mit Umschalt springen Sie an einen Rand. Pos1 zentriert neu.",
     "moved": "Verschoben nach {{x}}, {{y}}"
-  }
+  },
+  "switchOrg": "Switch organization",
+  "switchOrgKeywords": "org organization team tenant scope change"
 }

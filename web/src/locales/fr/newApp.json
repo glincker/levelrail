@@ -704,5 +704,17 @@
     "notFound": "Ce serveur n'a aucun modèle nommé {{id}}.",
     "platforms": "Plateformes",
     "title": "Modèle depuis un lien"
+  },
+  "tagBrowse": {
+    "button": "Voir les tags",
+    "public": "Tags de {{image}} sur Docker Hub (vue publique).",
+    "signedIn": "Tags de {{image}} sur Docker Hub, lus avec votre jeton enregistré.",
+    "filter": "Commence par",
+    "loading": "Chargement des tags",
+    "failed": "Impossible de charger les tags : {{message}}",
+    "none": "Aucun tag trouvé.",
+    "more": "D'autres tags existent. Saisissez le début d'un tag pour réduire la liste.",
+    "limit": "Il reste {{remaining}} téléchargements d'images sur {{limit}} dans cette fenêtre.",
+    "limitLow": "Il ne reste que {{remaining}} téléchargements d'images sur {{limit}}. Connectez un jeton Docker Hub pour relever la limite."
   }
 }

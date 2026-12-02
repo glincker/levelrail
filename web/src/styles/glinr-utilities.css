@@ -1,0 +1,88 @@
+/*
+ * glinr- utility convention
+ * - Every design value is a --glinr-* token in styles/glinr-tokens.css: light in :root,
+ *   dark in .dark, glass in look-glass. index.css only maps tokens into @theme.
+ * - Tailwind utilities handle layout and one-off composition.
+ * - A glinr- class is only for a multi-property recipe reused 10+ times that no
+ *   component can own. These read tokens, so dark and glass need no variants here.
+ * - Prefer a React component first, and style variants with data attributes.
+ */
+
+/* Glass card surface: the Card recipe without the layout. */
+@utility glinr-surface {
+  border-radius: var(--glinr-radius-card);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),
+    var(--glinr-elev-card);
+}
+
+/* One step above glinr-surface, for rows and tiles that sit inside a card. */
+@utility glinr-surface-raised {
+  border-radius: var(--glinr-radius-card);
+  background-color: var(--glinr-surface-raised);
+  color: var(--card-foreground);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),
+    var(--glinr-elev-1);
+}
+
+/* Compact title row at the top of a panel. */
+@utility glinr-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-family: var(--glinr-font-display);
+  font-size: var(--glinr-type-size-section);
+  line-height: var(--glinr-type-leading-section);
+  font-weight: var(--glinr-type-heading-weight);
+  letter-spacing: -0.01em;
+}
+
+/* Numeric tile text: digits keep their width so values do not jitter on refresh. */
+@utility glinr-stat {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--glinr-type-size-page);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Status dot with a soft glow; data-state picks the tone, neutral by default. */
+@utility glinr-led {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--tone-neutral-solid);
+  &[data-state='ok'] {
+    background-color: var(--tone-success-solid);
+    box-shadow: 0 0 6px 1px var(--tone-success-solid);
+  }
+  &[data-state='warn'] {
+    background-color: var(--tone-warning-solid);
+    box-shadow: 0 0 6px 1px var(--tone-warning-solid);
+  }
+  &[data-state='fault'] {
+    background-color: var(--tone-danger-solid);
+    box-shadow: 0 0 6px 1px var(--tone-danger-solid);
+  }
+}
+
+/* One-pixel divider that follows the theme border token. */
+@utility glinr-hairline {
+  border-color: var(--border);
+  border-style: solid;
+  border-width: 0;
+  border-top-width: 1px;
+}
+
+/* Full-screen dimmer behind dialogs and sheets, same black wash dialogs use. */
+@utility glinr-scrim {
+  position: fixed;
+  inset: 0;
+  background-color: color-mix(in oklab, black 60%, transparent);
+}

@@ -1,7 +1,9 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  CodeGlassIcon,
   FileCodeGlassIcon,
+  FileGlassIcon,
   RefreshCwGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
@@ -152,8 +154,12 @@ export function InfrastructurePage() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="files">{t('iacStudio.tabFiles')}</TabsTrigger>
-          <TabsTrigger value="studio">{t('iacStudio.tabStudio')}</TabsTrigger>
+          <TabsTrigger value="files" icon={<FileGlassIcon size="1.4em" />}>
+            {t('iacStudio.tabFiles')}
+          </TabsTrigger>
+          <TabsTrigger value="studio" icon={<CodeGlassIcon size="1.4em" />}>
+            {t('iacStudio.tabStudio')}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="studio">
           <IacStudio seed={seed} />

@@ -14,6 +14,7 @@ import { useAuthUsername } from '../../hooks/useAuthUsername'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Badge } from '@/components/ui/badge'
+import { SectionCard } from '@/components/ui/section-card'
 import { Banner } from '@/components/ui/banner'
 import { useTranslation } from 'react-i18next'
 import { hasAbility } from '../../types/token'
@@ -74,7 +75,6 @@ function UsersSettingsPage() {
   return (
     <PageTemplate
       icon={<UsersGlassIcon size="1.4em" />}
-      eyebrow={t('usersPage.eyebrow')}
       title={t('usersPage.title')}
       description={t('usersPage.description')}
       helpPath="/teams-and-roles"
@@ -109,20 +109,18 @@ function UsersSettingsPage() {
       <UserTable users={users} />
 
       {canInvite ? (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <MailGlassIcon className="size-5 text-muted-foreground" />
-            <h2 className="text-sm font-semibold text-foreground">
-              {t('usersPage.pendingInvites')}
-            </h2>
-          </div>
+        <SectionCard
+          icon={<MailGlassIcon className="size-5" />}
+          title={t('usersPage.pendingInvites')}
+          description={t('usersPage.pendingCount', { count: pendingInvites })}
+        >
           <InvitesTable
             invites={invites}
             links={inviteLinks}
             isRoot={isRoot}
             ownUserID={ownUser?.id}
           />
-        </div>
+        </SectionCard>
       ) : null}
     </PageTemplate>
   )

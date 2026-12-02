@@ -79,7 +79,14 @@
     "allTeams": "所有团队",
     "allProjects": "所有项目",
     "team": "团队",
-    "project": "项目"
+    "project": "项目",
+    "pinned": "Pinned",
+    "recent": "Recent",
+    "allOrgs": "All organizations",
+    "search": "Search organizations",
+    "noMatch": "No organization matches.",
+    "pin": "Pin {{name}}",
+    "manage": "Manage organizations"
   },
   "forbidden": {
     "title": "你无权访问此处",

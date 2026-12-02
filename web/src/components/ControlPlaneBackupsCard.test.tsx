@@ -115,6 +115,27 @@ describe('ControlPlaneBackupsCard', () => {
     })
   })
 
+  it('shows the scheduler status with the low disk skip and retention', async () => {
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('/status')
+          ? json({
+              last_ok_at: '2026-09-23T03:00:00Z',
+              last_skip_at: '2026-09-24T03:00:00Z',
+              last_skip: 'only 100 MB free, need 600 MB',
+              retain: 5,
+              schedule_off: false,
+            })
+          : json([backup]),
+      ),
+    )
+    renderCard()
+    expect(
+      await screen.findByText('only 100 MB free, need 600 MB'),
+    ).toBeTruthy()
+    expect(screen.getByText('5')).toBeTruthy()
+  })
+
   it('shows the empty state', async () => {
     fetchMock.mockResolvedValue(json([]))
     renderCard()

@@ -1,7 +1,7 @@
 {
   "deviceLogin": {
     "tableLabel": "Logins da CLI pendentes",
-    "bannerTitle": "Um login da CLI está aguardando sua aprovação",
+    "bannerTitle": "Um login pela linha de comando precisa da sua aprovação",
     "bannerMore_one": "Mais {{count}} login está aguardando.",
     "bannerMore_many": "Mais {{count}} logins estão aguardando.",
     "bannerMore_other": "Mais {{count}} logins estão aguardando.",

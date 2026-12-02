@@ -1,9 +1,18 @@
 import { useState } from 'react'
-import { CheckGlassIcon, CopyGlassIcon, MailGlassIcon } from '@thesvg/ui-react'
 import {
-  ResponsiveTable,
-  type ResponsiveColumn,
-} from '@/components/ui/responsive-table'
+  CheckGlassIcon,
+  CopyGlassIcon,
+  EllipsisGlassIcon,
+  MailGlassIcon,
+  TrashGlassIcon,
+} from '@thesvg/ui-react'
+import { DataListRow } from '@/components/ui/data-list-row'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -83,88 +92,96 @@ export function InvitesTable({
     )
   }
 
-  const columns: ResponsiveColumn<InviteResource>[] = [
-    {
-      id: 'email',
-      primary: true,
-      header: 'Email',
-      cell: (invite) => (
-        <span className="font-medium break-all text-foreground">
-          {invite.email}
-        </span>
-      ),
-    },
-    {
-      id: 'role',
-      header: 'Role',
-      priority: 2,
-      cell: (invite) => invite.role ?? 'custom',
-    },
-    {
-      id: 'sent',
-      header: 'Sent',
-      priority: 3,
-      cell: (invite) => (
-        <span className="text-muted-foreground">
-          {new Date(invite.created_at).toLocaleDateString()}
-        </span>
-      ),
-    },
-    {
-      id: 'expires',
-      header: 'Expires',
-      priority: 3,
-      cell: (invite) => (
-        <span className="text-muted-foreground">
-          {new Date(invite.expires_at).toLocaleDateString()}
-        </span>
-      ),
-    },
-    {
-      id: 'status',
-      header: 'Status',
-      cell: (invite) =>
-        invite.expired ? (
-          <Badge variant="destructive">Expired</Badge>
-        ) : (
-          <Badge variant="muted">Pending</Badge>
-        ),
-    },
-  ]
-
   return (
-    <ResponsiveTable
-      rows={invites}
-      columns={columns}
-      getRowId={(invite) => invite.id}
-      ariaLabel={t('tables.invites')}
-      getRowProps={(invite) => ({
-        className: invite.expired ? 'opacity-60' : undefined,
-      })}
-      renderActions={(invite) => {
-        const link = links[invite.id]
-        return (
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {link ? (
-              <CopyLinkButton link={link} />
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled
-                title="The invite link was only shown when this invite was created. Revoke and send a new one if it's needed again."
+    <ul aria-label={t('tables.invites')}>
+      {invites.map((invite) => (
+        <InviteRow
+          key={invite.id}
+          invite={invite}
+          link={links[invite.id]}
+          canRevoke={isRoot || invite.created_by === ownUserID}
+        />
+      ))}
+    </ul>
+  )
+}
+
+function InviteRow({
+  invite,
+  link,
+  canRevoke,
+}: {
+  invite: InviteResource
+  link?: string
+  canRevoke: boolean
+}) {
+  const [revokeOpen, setRevokeOpen] = useState(false)
+  return (
+    <>
+      <DataListRow
+        className={invite.expired ? 'opacity-60' : undefined}
+        leading={<MailGlassIcon className="size-5" />}
+        title={invite.email}
+        subtitle={`${invite.role ?? 'custom'} · Sent ${new Date(invite.created_at).toLocaleDateString()} · Expires ${new Date(invite.expires_at).toLocaleDateString()}`}
+        status={
+          invite.expired ? (
+            <Badge variant="destructive">Expired</Badge>
+          ) : (
+            <Badge variant="muted">Pending</Badge>
+          )
+        }
+        actions={
+          link ? (
+            <CopyLinkButton link={link} />
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled
+              title="The invite link was only shown when this invite was created. Revoke and send a new one if it's needed again."
+            >
+              <CopyGlassIcon size="1.4em" />
+              Copy link
+            </Button>
+          )
+        }
+        menu={
+          canRevoke ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Actions for ${invite.email}`}
+                  />
+                }
               >
-                <CopyGlassIcon size="1.4em" />
-                Copy link
-              </Button>
-            )}
-            {isRoot || invite.created_by === ownUserID ? (
-              <RevokeInviteDialog invite={invite} />
-            ) : null}
-          </div>
-        )
-      }}
-    />
+                <EllipsisGlassIcon size="1.4em" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  className="text-destructive"
+                  onClick={() => {
+                    setRevokeOpen(true)
+                  }}
+                >
+                  <TrashGlassIcon size="1.4em" />
+                  Revoke
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null
+        }
+      />
+      {canRevoke ? (
+        <RevokeInviteDialog
+          invite={invite}
+          controlled={{ open: revokeOpen, onOpenChange: setRevokeOpen }}
+        />
+      ) : null}
+    </>
   )
 }

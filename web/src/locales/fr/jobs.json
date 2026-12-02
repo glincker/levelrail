@@ -174,6 +174,7 @@
     "logsEmpty": "Cette exécution n'a produit aucune sortie.",
     "logsLoading": "Chargement de la sortie...",
     "logsRedacted": "Les secrets sont masqués dans cette sortie.",
+    "driverLog": "Fichier complet du journal du driver : {{path}}. Affichez-le avec :",
     "alertsHint": "Soyez notifié quand un job échoue, manque des exécutions ou s'exécute trop longtemps avec Alertes, en utilisant les types échec de job, exécution manquée ou exécution trop longue.",
     "outputWithheld": "La sortie est masquée. Consulter la sortie d'un job nécessite un accès en lecture aux données sensibles."
   },
@@ -227,6 +228,77 @@
       "keepDays_one": "Conserve {{count}} jour",
       "keepDays_other": "Conserve {{count}} jours",
       "keepDays_many": "Conserve {{count}} jours"
+    }
+  },
+  "spark": {
+    "title": "Jobs Spark",
+    "create": "Nouveau job Spark",
+    "createTitle": "Nouveau job Spark",
+    "editTitle": "Modifier le job Spark",
+    "dialogHint": "Exécute un fichier Spark en mode local sur ce serveur, sans cluster. Choisissez les ressources et le planning.",
+    "cores": "Cœurs CPU",
+    "masterInvalid": "Utilisez local, local[N] ou local[*].",
+    "application": "Fichier du job",
+    "applicationHint": "Chemin du fichier .py ou .jar dans l'image ou le volume de l'app.",
+    "applicationInvalid": "Saisissez un chemin de fichier qui ne commence pas par un tiret.",
+    "args": "Arguments",
+    "argsHint": "Un argument par ligne.",
+    "resources": "Ressources",
+    "memory": "Mémoire (Mo)",
+    "timeout": "Limite de temps (secondes)",
+    "heapHint": "Heap Spark : {{heap}} Mo ({{percent}} % de la mémoire).",
+    "presetSummary": "Valeurs du serveur : {{memory}} Mo de mémoire, {{heap}} Mo de heap Spark, limite de {{timeout}} s.",
+    "empty": "Aucun job Spark pour l'instant. Créez-en un pour exécuter un fichier selon un planning.",
+    "runsTitle": "Historique des exécutions Spark",
+    "noRuns": "Aucune exécution pour l'instant.",
+    "viewLog": "Voir le journal",
+    "logTitle": "Journal de l'exécution",
+    "retention_one": "Les journaux sont conservés {{count}} jour.",
+    "retention_other": "Les journaux sont conservés {{count}} jours.",
+    "retentionForever": "Les journaux sont conservés jusqu'à leur suppression.",
+    "preset": {
+      "defaults": "Valeurs du serveur",
+      "custom": "Personnalisé"
+    },
+    "term": {
+      "master": "Spark master : combien de cœurs Spark peut utiliser, sous la forme local[N].",
+      "memory": "Plafond de mémoire du conteneur. Le heap du driver Spark en est une part (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
+      "driverLog": "Le texte affiché par Spark pendant le job, enregistré dans un fichier par exécution.",
+      "retention": "Défini par jobs.spark_log_retention_days."
+    }
+  },
+  "kafka": {
+    "title": "Topics et retard des consommateurs",
+    "summary": "Une vue en lecture seule de ce cluster Kafka, lue en direct depuis un broker. Rien ici ne modifie le cluster.",
+    "topicsTitle": "Topics",
+    "groupsTitle": "Groupes de consommateurs",
+    "columns": {
+      "topic": "Topic",
+      "partitions": "Partitions",
+      "copies": "Copies",
+      "health": "État",
+      "group": "Groupe",
+      "members": "Membres",
+      "lag": "Messages en retard"
+    },
+    "internal": "interne",
+    "healthy": "Toutes les copies synchronisées",
+    "outOfSync_one": "{{count}} partition désynchronisée",
+    "outOfSync_other": "{{count}} partitions désynchronisées",
+    "lagPartial": "(certains inconnus)",
+    "noTopics": "Aucun topic pour l'instant. Les topics ne sont pas créés automatiquement.",
+    "noGroups": "Aucun groupe de consommateurs pour l'instant.",
+    "groupsUnavailable": "Les groupes de consommateurs n'ont pas pu être lus pour le moment.",
+    "topicsUnavailable": "Les topics n'ont pas pu être lus pour le moment. Les groupes de consommateurs peuvent quand même s'afficher.",
+    "loading": "Lecture du cluster en cours. Sur un petit hôte, cela peut prendre jusqu'à une demi-minute.",
+    "unavailable": "Le cluster n'a pas pu être lu. Vérifiez que les brokers tournent et sont sains.",
+    "truncated": "La sortie a été coupée à la limite de taille, des lignes peuvent manquer.",
+    "term": {
+      "partitions": "Partitions : les parts en lesquelles un topic est découpé pour que les consommateurs lisent en parallèle.",
+      "copies": "Facteur de réplication : combien de brokers gardent une copie de chaque partition.",
+      "lag": "Consumer lag : combien de messages le groupe n'a pas encore lus, sommés sur les partitions.",
+      "members": "Consommateurs actuellement connectés dans le groupe.",
+      "outOfSync": "Partitions sous-répliquées : moins de réplicas synchronisés (ISR) que de réplicas."
     }
   }
 }

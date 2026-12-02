@@ -246,7 +246,9 @@
     "access": {
       "read_only": "只读",
       "can_change": "可更改"
-    }
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
     "title": "主机防火墙",
@@ -774,7 +776,11 @@
     "revoke": "撤销",
     "revokeTitle": "撤销 {{name}}？",
     "revokeDescription": "该手机会立即失去访问权限，需要重新配对。",
-    "revoked": "{{name}} 已撤销"
+    "revoked": "{{name}} 已撤销",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
   },
   "oauthPage": {
     "eyebrow": "登录",
@@ -1237,7 +1243,26 @@
       "secrets": "密钥",
       "configured": "已配置",
       "notConfigured": "未配置",
-      "docs": "文档"
+      "docs": "文档",
+      "disk": "Disk",
+      "diskValue": "{{used}} used of {{total}} ({{percent}}%)",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide",
+      "system": "System",
+      "capacity": "Capacity",
+      "network": "Network",
+      "updates": "Updates",
+      "updateAvailable": "Update available",
+      "upToDate": "Up to date",
+      "diskFree": "Disk free",
+      "dockerStorage": "Docker storage",
+      "dockerStorageValue": "{{total}}, {{reclaimable}} reclaimable",
+      "certificates": "Certificates",
+      "certsAtRisk_other": "{{count}} of {{total}} need attention",
+      "certsOk_other": "{{count}} valid"
     },
     "eyebrow": "平台",
     "title": "常规",
@@ -1277,6 +1302,13 @@
       "title": "外观",
       "description": "主题、字体、页面宽度和密度现在集中在一处。",
       "open": "打开外观"
+    },
+    "product": {
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available",
+      "docs": "Docs",
+      "support": "Support",
+      "email": "Email"
     }
   },
   "emailPage": {
@@ -1686,7 +1718,12 @@
       "testing": "测试中...",
       "testOk": "“{{name}}”连接成功。",
       "testFailed": "“{{name}}”连接失败。",
-      "encryption": "转储加密"
+      "encryption": "转储加密",
+      "drill": "恢复演练",
+      "drilling": "演练中...",
+      "drillOk": "“{{name}}”通过了恢复演练。",
+      "drillFailed": "“{{name}}”未通过恢复演练。",
+      "drillDeleteAllowed": "这些凭据可以删除对象，因此泄露的密钥可能会清除备份。请开启对象锁定或禁止删除的策略。"
     },
     "encryption": {
       "on": "已加密",
@@ -1788,7 +1825,9 @@
       "editAbilities": "编辑权限",
       "selfEditHint": "你不能编辑自己的权限",
       "disabled": "已停用",
-      "mustChangePassword": "需要更改密码"
+      "mustChangePassword": "需要更改密码",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "要求更改密码",
@@ -1803,7 +1842,9 @@
       "saving": "保存中...",
       "required": "{{email}} 必须更改其密码。",
       "cleared": "{{email}} 可以使用其当前密码登录。"
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "cliAccessPage": {
     "eyebrow": "访问",
@@ -1884,7 +1925,13 @@
       "saved": "显示名称已更新",
       "saving": "保存中...",
       "counter": "{{used}} / {{max}} 个字符",
-      "saveError": "无法保存你的显示名称。请检查网络连接后重试。"
+      "saveError": "无法保存你的显示名称。请检查网络连接后重试。",
+      "emailVerifiedTip": "This email address is confirmed.",
+      "emailUnverifiedTip": "This email address is not confirmed yet.",
+      "authPassword": "Password",
+      "authPasskey": "Passkey",
+      "authSso": "Single sign-on",
+      "authLabel": "Sign-in methods"
     },
     "loading": "加载中...",
     "loadError": "无法加载此部分。",
@@ -2047,6 +2094,18 @@
       "useRecoveryCode": "使用恢复码",
       "disableAction": "停用",
       "disabling": "停用中..."
+    },
+    "photo": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "input": "Profile photo file",
+      "uploading": "Uploading photo",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "tip": "Photo rules",
+      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
+      "change": "Change profile photo",
+      "gravatarOn": "Use Gravatar",
+      "gravatarOff": "Stop using Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2337,6 +2396,13 @@
       "uploading": "正在上传头像",
       "removeTitle": "移除头像？",
       "removeBody": "该组织将恢复显示其首字母。"
+    },
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
   "agentsPage": {
@@ -2713,7 +2779,10 @@
     "removeTitle": "要移除此规则吗？",
     "removeAllowBody": "下一次协调周期移除此规则后，将停止允许端口 {{port}}/{{protocol}} 的流量，除非此主机上的其他规则仍允许该流量。",
     "removeDenyBody": "下一次协调周期移除此规则后，将停止拒绝端口 {{port}}/{{protocol}} 的流量。",
-    "removedToast": "已移除防火墙规则。"
+    "removedToast": "已移除防火墙规则。",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
   },
   "storageDestinations": {
     "accountLabel": {
@@ -4229,5 +4298,181 @@
       "deleteTitle": "删除 {{name}} 导出？",
       "deleteConsequence": "日志和指标将不再发送到此服务。"
     }
+  },
+  "organizationsList": {
+    "intro": "Group related projects under an organization.",
+    "helpLabel": "About organizations",
+    "emptyTitle": "No organizations yet",
+    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
+    "defaultBadge": "Default",
+    "projects_one": "{{count}} project",
+    "projects_other": "{{count}} projects",
+    "created": "Created {{when}}",
+    "search": "Search organizations",
+    "sortLabel": "Sort organizations",
+    "sortName": "Name",
+    "sortNewest": "Newest",
+    "noMatches": "No organizations match your search.",
+    "actions": "Actions for {{name}}",
+    "delete": "Delete",
+    "deleteDisabled": "The default organization cannot be deleted.",
+    "deleteHolds_one": "This organization holds {{count}} project.",
+    "deleteHolds_other": "This organization holds {{count}} projects.",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members"
+  },
+  "organizationToc": {
+    "overview": "Overview",
+    "profile": "Profile",
+    "env": "Environment variables",
+    "projects": "Projects",
+    "counts": "Organization counts",
+    "variables": "Variables",
+    "danger": "Danger zone",
+    "title": "On this page"
+  },
+  "organizationDetail": {
+    "banner": "Banner",
+    "accent": "Accent",
+    "bannerNames": {
+      "default": "Default",
+      "aurora": "Aurora",
+      "dusk": "Dusk",
+      "grid": "Grid",
+      "topo": "Topo",
+      "mesh": "Mesh",
+      "sunrise": "Sunrise",
+      "slate": "Slate",
+      "forest": "Forest",
+      "ocean": "Ocean",
+      "ember": "Ember"
+    },
+    "accentNames": {
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "amber": "Amber",
+      "rose": "Rose",
+      "teal": "Teal",
+      "slate": "Slate"
+    },
+    "editProfile": "Edit profile",
+    "editTitle": "Edit organization profile",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "projectActions": "Actions for {{name}}",
+    "copyId": "Copy project ID",
+    "removeFromOrg": "Remove from organization",
+    "removed": "{{name}} removed from this organization.",
+    "open": "Open",
+    "fileProject": "File a project here",
+    "noProjects": "No projects in this organization yet",
+    "noProjectsHint": "File a project here from its own detail page to group it with the others.",
+    "manageMembers": "Manage members",
+    "tabVars": "Variables",
+    "tabSecrets": "Secrets",
+    "varsNote": "Inherited by every project in this organization. A project or app can override a key.",
+    "secretsNote": "Write only. Values are never shown again.",
+    "secretsHelpLabel": "About secret variables",
+    "secretsHelp": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. A saved value cannot be read back, only replaced or removed.",
+    "dangerNote": "Deleting removes the organization label only. Its projects keep running and become organization-less.",
+    "preview": "Preview",
+    "newTitle": "New organization",
+    "newDescription": "Description (optional)",
+    "create": "Create organization",
+    "creating": "Creating...",
+    "created": "Organization \"{{name}}\" created.",
+    "previewName": "Your organization",
+    "nameLabel": "Name",
+    "newHint": "A name to group related projects under. Pick a look so it is easy to spot.",
+    "askOwner": "Ask an owner",
+    "viewMembers": "View members",
+    "saved": "Organization profile saved."
+  },
+  "imageUpload": {
+    "unsupportedType": "Only PNG or JPEG images work.",
+    "tooLarge": "That image is too large.",
+    "dimensions": "That image has too many pixels.",
+    "invalid": "That file is not a readable image.",
+    "generic": "Upload failed. Try again.",
+    "urlInvalid": "That is not a valid image address.",
+    "urlBlocked": "That address is not allowed.",
+    "urlFetchFailed": "The server could not download that image.",
+    "urlDisabled": "Importing from a URL is turned off.",
+    "fromUrl": "From URL",
+    "urlLabel": "Image address",
+    "urlPlaceholder": "https://example.com/photo.png",
+    "import": "Import",
+    "cancel": "Cancel"
+  },
+  "avatarPicker": {
+    "title": "Profile photo",
+    "showingPhoto": "Showing: uploaded photo",
+    "showingGravatar": "Showing: your Gravatar",
+    "showingGenerated": "Showing: generated avatar",
+    "upload": "Upload",
+    "gravatar": "Gravatar",
+    "generated": "Generated",
+    "drop": "Drop an image or click to choose",
+    "useGravatar": "Use my Gravatar",
+    "gravatarTip": "How Gravatar works",
+    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
+    "done": "Done",
+    "styles": {
+      "solid": "Initials",
+      "duotone": "Duotone",
+      "identicon": "Pattern",
+      "rings": "Rings",
+      "stripes": "Stripes",
+      "dots": "Dots"
+    },
+    "url": "URL",
+    "style": "Style",
+    "paste": "Paste",
+    "fetch": "Fetch",
+    "save": "Save",
+    "cropPreview": "Round crop preview",
+    "gravatarShort": "Use the picture linked to your email.",
+    "gravatarStop": "Turn off Gravatar"
+  },
+  "cpBackupStatus": {
+    "title": "计划状态",
+    "lastOk": "上次备份",
+    "lastSkip": "上次跳过",
+    "lastSkipHint": "磁盘空间不足",
+    "lastError": "上次错误",
+    "retention": "保留数量",
+    "never": "从未",
+    "none": "无",
+    "scheduleOff": "计划备份已关闭。",
+    "refresh": "刷新",
+    "kept": "保留的副本",
+    "free": "磁盘剩余空间",
+    "freeValue": "剩余 {{free}} MB。低于 {{floor}} MB 时备份将暂停。",
+    "freeLow": "空间不足。腾出空间之前，定时备份将暂停。",
+    "nextRun": "下次备份",
+    "nextPrune": "下次清理",
+    "prunePending": "将删除的旧副本：{{count}}",
+    "nothingToPrune": "没有需要删除的内容",
+    "off": "已关闭",
+    "drill": "测试恢复",
+    "drilling": "测试中...",
+    "drillPass": "恢复测试通过。你的最新备份可以恢复。",
+    "drillFail": "恢复测试失败。请重新备份后再测试。",
+    "drillError": "无法运行恢复测试"
+  },
+  "localBackupStatus": {
+    "title": "本地备份",
+    "lastOk": "上次本地备份",
+    "lastSkip": "上次跳过",
+    "lowDisk": "磁盘空间不足",
+    "keep": "保留数量",
+    "keepValue_other": "{{count}} 个备份",
+    "floor": "最低可用空间",
+    "floorValue": "{{mb}} MB",
+    "never": "从未",
+    "none": "无"
   }
 }

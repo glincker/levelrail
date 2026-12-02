@@ -174,6 +174,7 @@
     "logsEmpty": "この実行では、出力がありませんでした。",
     "logsLoading": "出力を読み込み中...",
     "logsRedacted": "この出力では、シークレットがマスクされています。",
+    "driverLog": "ドライバーログの全文ファイル: {{path}}。次のコマンドで表示します:",
     "alertsHint": "ジョブの失敗、未実行、実行時間超過の種類を使ったアラートで、ジョブが失敗したり、実行されなかったり、実行に時間がかかりすぎたりしたときに通知を受け取れます。",
     "outputWithheld": "出力は非表示です。ジョブの出力を表示するには、機密情報の読み取り権限が必要です。"
   },
@@ -223,6 +224,77 @@
       "alerts": "失敗時にアラート",
       "keepRuns_other": "{{count}}件の実行を保持",
       "keepDays_other": "{{count}}日間保持"
+    }
+  },
+  "spark": {
+    "title": "Spark ジョブ",
+    "create": "新しい Spark ジョブ",
+    "createTitle": "新しい Spark ジョブ",
+    "editTitle": "Spark ジョブを編集",
+    "dialogHint": "このサーバー上でクラスターなしのローカルモードで Spark ファイルを実行します。リソースとスケジュールを選んでください。",
+    "cores": "CPU コア数",
+    "masterInvalid": "local、local[N]、local[*] のいずれかを指定してください。",
+    "application": "ジョブファイル",
+    "applicationHint": "アプリのイメージまたはボリューム内の .py または .jar ファイルのパス。",
+    "applicationInvalid": "ハイフンで始まらないファイルパスを入力してください。",
+    "args": "引数",
+    "argsHint": "1 行に 1 つの引数。",
+    "resources": "リソース",
+    "memory": "メモリ (MB)",
+    "timeout": "時間制限 (秒)",
+    "heapHint": "Spark ヒープ: {{heap}} MB (メモリの {{percent}}%)。",
+    "presetSummary": "サーバーの既定値: メモリ {{memory}} MB、Spark ヒープ {{heap}} MB、時間制限 {{timeout}} 秒。",
+    "empty": "Spark ジョブはまだありません。作成すると、ファイルをスケジュール実行できます。",
+    "runsTitle": "Spark 実行履歴",
+    "noRuns": "実行はまだありません。",
+    "viewLog": "ログを表示",
+    "logTitle": "実行ログ",
+    "retention_one": "ログは {{count}} 日間保持されます。",
+    "retention_other": "ログは {{count}} 日間保持されます。",
+    "retentionForever": "ログは削除するまで保持されます。",
+    "preset": {
+      "defaults": "サーバーの既定値を使う",
+      "custom": "カスタム"
+    },
+    "term": {
+      "master": "Spark master: Spark が使えるコア数。local[N] の形式で指定します。",
+      "memory": "コンテナーのメモリ上限。Spark ドライバーのヒープはその一部です (jobs.spark_memory_limit_mb、jobs.spark_driver_memory_percent)。",
+      "driverLog": "ジョブの実行中に Spark が出力したテキスト。実行ごとに 1 ファイルで保存されます。",
+      "retention": "jobs.spark_log_retention_days で設定します。"
+    }
+  },
+  "kafka": {
+    "title": "トピックとコンシューマーの遅延",
+    "summary": "この Kafka クラスターを読み取り専用で表示します。ブローカーからリアルタイムで取得し、クラスターは変更しません。",
+    "topicsTitle": "トピック",
+    "groupsTitle": "コンシューマーグループ",
+    "columns": {
+      "topic": "トピック",
+      "partitions": "パーティション",
+      "copies": "コピー数",
+      "health": "状態",
+      "group": "グループ",
+      "members": "メンバー",
+      "lag": "未読メッセージ"
+    },
+    "internal": "内部",
+    "healthy": "すべてのコピーが同期済み",
+    "outOfSync_one": "{{count}} 個のパーティションが非同期",
+    "outOfSync_other": "{{count}} 個のパーティションが非同期",
+    "lagPartial": "(一部不明)",
+    "noTopics": "トピックはまだありません。トピックは自動では作成されません。",
+    "noGroups": "コンシューマーグループはまだありません。",
+    "groupsUnavailable": "コンシューマーグループを今は読み取れませんでした。",
+    "topicsUnavailable": "現在トピックを読み取れません。コンシューマーグループは表示される場合があります。",
+    "loading": "クラスターを読み取っています。小さなホストでは最大30秒ほどかかることがあります。",
+    "unavailable": "クラスターを読み取れませんでした。ブローカーが起動して正常か確認してください。",
+    "truncated": "出力がサイズ上限で切れたため、行が欠けている可能性があります。",
+    "term": {
+      "partitions": "パーティション: コンシューマーが並列に読めるようにトピックを分割した単位。",
+      "copies": "レプリケーション係数: 各パーティションのコピーを持つブローカーの数。",
+      "lag": "コンシューマーラグ: グループがまだ読んでいないメッセージ数をパーティション全体で合計したもの。",
+      "members": "グループに現在接続しているコンシューマー。",
+      "outOfSync": "レプリカ不足のパーティション: 同期済みレプリカ (ISR) がレプリカ数より少ない状態。"
     }
   }
 }

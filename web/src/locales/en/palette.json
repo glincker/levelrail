@@ -302,5 +302,7 @@
     "label": "Move palette",
     "hint": "Drag to move, or hold Alt or Option with the arrow keys. Add Shift to jump to an edge. Home recenters.",
     "moved": "Moved to {{x}}, {{y}}"
-  }
+  },
+  "switchOrg": "Switch organization",
+  "switchOrgKeywords": "org organization team tenant scope change"
 }

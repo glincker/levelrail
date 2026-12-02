@@ -126,8 +126,17 @@ export function StepUpDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
         if (!next) {
+          // A password manager popup or a click away counts as an outside press; closing
+          // then would drop what the person typed. Escape and the close button still work.
+          if (
+            details.reason === 'outside-press' ||
+            details.reason === 'focus-out'
+          ) {
+            details.cancel()
+            return
+          }
           reset()
           onCancel()
         }

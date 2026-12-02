@@ -1,7 +1,7 @@
 {
   "deviceLogin": {
     "tableLabel": "待处理的 CLI 登录",
-    "bannerTitle": "有一个 CLI 登录正在等待你的批准",
+    "bannerTitle": "有一个命令行登录需要你的批准",
     "bannerMore_other": "另有 {{count}} 个登录正在等待。",
     "codeLabel": "验证码",
     "serverLabel": "服务器",

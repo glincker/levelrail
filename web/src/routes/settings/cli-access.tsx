@@ -7,7 +7,7 @@ import { TokenTable } from '../../components/TokenTable'
 import { ConnectedClientsCard } from '../../components/mcp/ConnectedClientsCard'
 import { CliServerCard } from '../../components/settings/CliServerCard'
 import { useTranslation } from 'react-i18next'
-import { ChevronDownGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
+import { KeyGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
 import {
   deviceAuthRequestsQueryOptions,
   useDeviceAuthRequests,
@@ -17,11 +17,8 @@ import { HelpLink } from '../../components/HelpLink'
 import { CommandBlock } from '@/components/ui/code-block'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
+import { InfoTip } from '@/components/ui/info-tip'
+import { SectionCard } from '@/components/ui/section-card'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { FormSection } from '@/components/ui/form-section'
@@ -76,7 +73,6 @@ function CliAccessPage() {
   return (
     <PageTemplate
       icon={<TerminalGlassIcon size="1.4em" />}
-      eyebrow={t('cliAccessPage.eyebrow')}
       title={t('cliAccessPage.title')}
       description={t('cliAccessPage.description')}
       aside={<CliAccessRail pending={requests.length} apiUrl={apiUrl} />}
@@ -107,58 +103,57 @@ function CliAccessPage() {
         highlightUserCode={highlightUserCode}
       />
 
-      <Collapsible className="rounded-lg border border-border px-4 py-3">
-        <CollapsibleTrigger className="flex items-center justify-between gap-2 text-sm font-medium">
-          {t('cliAccessPage.setup.toggle')}
-          <ChevronDownGlassIcon className="size-5" aria-hidden="true" />
-        </CollapsibleTrigger>
-        <CollapsiblePanel className="space-y-2 pt-3">
-          <p className="text-sm text-muted-foreground">
-            {t('cliAccessPage.setup.hint')}
+      <SectionCard
+        icon={<TerminalGlassIcon className="size-5" />}
+        title={t('cliAccessPage.setup.toggle')}
+        description={t('cliAccessPage.setup.hint')}
+        collapsible
+        defaultOpen={false}
+        persistKey="cli-access-setup"
+        toggleLabel={t('cliAccessPage.setup.toggle')}
+      >
+        <FormSection
+          step={1}
+          title={t('cliAccessPage.steps.install.title')}
+          description={t('cliAccessPage.steps.install.body')}
+        >
+          <CommandBlock code={CLI_INSTALL_COMMAND} />
+          <p className="text-xs text-muted-foreground">
+            {t('cliAccessPage.steps.install.note')}
           </p>
-          <div>
-            <FormSection
-              step={1}
-              title={t('cliAccessPage.steps.install.title')}
-              description={t('cliAccessPage.steps.install.body')}
-            >
-              <CommandBlock code={CLI_INSTALL_COMMAND} />
-              <p className="text-xs text-muted-foreground">
-                {t('cliAccessPage.steps.install.note')}
-              </p>
-            </FormSection>
-            <FormSection
-              step={2}
-              title={t('cliAccessPage.steps.point.title')}
-              description={t('cliAccessPage.steps.point.body')}
-            >
-              <CommandBlock code={`export APP_API_URL=${apiUrl}`} />
-            </FormSection>
-            <FormSection
-              step={3}
-              title={t('cliAccessPage.steps.login.title')}
-              description={t('cliAccessPage.steps.login.body')}
-            >
-              <CommandBlock code="levelrail-cli auth login --device" />
-            </FormSection>
-          </div>
-        </CollapsiblePanel>
-      </Collapsible>
+        </FormSection>
+        <FormSection
+          step={2}
+          title={t('cliAccessPage.steps.point.title')}
+          description={t('cliAccessPage.steps.point.body')}
+        >
+          <CommandBlock code={`export APP_API_URL=${apiUrl}`} />
+        </FormSection>
+        <FormSection
+          step={3}
+          title={t('cliAccessPage.steps.login.title')}
+          description={t('cliAccessPage.steps.login.body')}
+        >
+          <CommandBlock code="levelrail-cli auth login --device" />
+        </FormSection>
+      </SectionCard>
 
       <ConnectedClientsCard />
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-medium">
-          {t('cliAccessPage.tokens.title')}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {t('cliAccessPage.tokens.body')}
-        </p>
+      <SectionCard
+        icon={<KeyGlassIcon className="size-5" />}
+        title={t('cliAccessPage.tokens.title')}
+        help={
+          <InfoTip label={t('cliAccessPage.tokens.title')}>
+            {t('cliAccessPage.tokens.body')}
+          </InfoTip>
+        }
+      >
         <TokenTable
           tokens={(tokens ?? []).filter((tok) => !tok.agent)}
           rotatableIds={rotatableIds}
         />
-      </section>
+      </SectionCard>
     </PageTemplate>
   )
 }

@@ -46,7 +46,12 @@
     "title": "Santé des paramètres",
     "loading": "Vérification de cette instance...",
     "summary": "{{failing}} vérifications sur {{total}} nécessitent votre attention",
-    "allGood": "Rien ne nécessite votre attention."
+    "allGood": "Rien ne nécessite votre attention.",
+    "score": "{{passing}} of {{total}} passing",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks"
   },
   "blockers_one": "{{count}} blocage, {{dependent}} en dépendent",
   "blockers_other": "{{count}} blocages, {{dependent}} en dépendent",
@@ -111,5 +116,8 @@
     "openFullLogs": "Ouvrir les logs complets",
     "crashSummary": "{{count}} redémarrages au cours des {{minutes}} dernières minutes.",
     "sectionWarnings": "Avertissements ({{count}})"
-  }
+  },
+  "fixShort": "Fix",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details"
 }

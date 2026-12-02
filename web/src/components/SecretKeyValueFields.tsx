@@ -87,7 +87,9 @@ export function SecretKeyValueFields({
   errors,
   revealValue,
   onToggleReveal,
+  inline = false,
 }: {
+  inline?: boolean
   idPrefix: string
   register: UseFormRegister<SecretKeyValueFormValues>
   errors: FieldErrors<SecretKeyValueFormValues>
@@ -95,7 +97,11 @@ export function SecretKeyValueFields({
   onToggleReveal: () => void
 }) {
   return (
-    <FieldGroup>
+    <FieldGroup
+      className={
+        inline ? 'sm:grid sm:grid-cols-[12rem_minmax(0,1fr)]' : undefined
+      }
+    >
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-key`}>Key</FieldLabel>
         <Input

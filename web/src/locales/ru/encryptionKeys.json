@@ -72,5 +72,34 @@
   },
   "title": "Ключи шифрования",
   "description": "Каждый секрет шифруется ключом данных своего приложения, а эти ключи защищены мастер-ключом. Обновляйте их, чтобы ограничить срок использования каждого ключа.",
-  "guide": "Руководство по обновлению ключей"
+  "guide": "Руководство по обновлению ключей",
+  "descriptionShort": "Keys that encrypt this instance's secrets.",
+  "noMatch": "No keys match.",
+  "groups": {
+    "platform": "Platform",
+    "apps": "Apps and mail"
+  },
+  "search": {
+    "label": "Search keys",
+    "placeholder": "Search keys"
+  },
+  "filter": {
+    "overdue": "Needs rotation"
+  },
+  "summary": {
+    "maxAgeOff": "No age limit",
+    "rotateAll": "Rotate all",
+    "keys_few": "{{count}} keys",
+    "keys_many": "{{count}} keys",
+    "keys_one": "{{count}} key",
+    "keys_other": "{{count}} keys",
+    "oldest_few": "oldest {{count}} days",
+    "oldest_many": "oldest {{count}} days",
+    "oldest_one": "oldest {{count}} day",
+    "oldest_other": "oldest {{count}} days",
+    "maxAge_few": "Max age {{count}} days",
+    "maxAge_many": "Max age {{count}} days",
+    "maxAge_one": "Max age {{count}} day",
+    "maxAge_other": "Max age {{count}} days"
+  }
 }

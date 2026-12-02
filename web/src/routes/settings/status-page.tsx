@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { RadioTowerGlassIcon } from '@thesvg/ui-react'
+import {
+  BoxGlassIcon,
+  LinkGlassIcon,
+  RadioTowerGlassIcon,
+  SlidersHorizontalGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
 import { StatusComponentsPanel } from '../../components/StatusComponentsPanel'
 import { StatusIncidentsPanel } from '../../components/StatusIncidentsPanel'
 import { StatusPageSettingsPanel } from '../../components/StatusPageSettingsPanel'
@@ -34,17 +40,27 @@ function StatusPageSettingsRoute() {
     body = (
       <Tabs defaultValue="settings">
         <TabsList>
-          <TabsTrigger value="settings">{t('page.tabSettings')}</TabsTrigger>
-          <TabsTrigger value="components">
+          <TabsTrigger
+            value="settings"
+            icon={<SlidersHorizontalGlassIcon size="1.4em" />}
+          >
+            {t('page.tabSettings')}
+          </TabsTrigger>
+          <TabsTrigger value="components" icon={<BoxGlassIcon size="1.4em" />}>
             {t('page.tabComponents')}
           </TabsTrigger>
           {has('incidents') ? (
-            <TabsTrigger value="incidents">
+            <TabsTrigger
+              value="incidents"
+              icon={<TriangleAlertGlassIcon size="1.4em" />}
+            >
               {t('page.tabIncidents')}
             </TabsTrigger>
           ) : null}
           {has('webhooks') ? (
-            <TabsTrigger value="webhooks">{t('page.tabWebhooks')}</TabsTrigger>
+            <TabsTrigger value="webhooks" icon={<LinkGlassIcon size="1.4em" />}>
+              {t('page.tabWebhooks')}
+            </TabsTrigger>
           ) : null}
         </TabsList>
         <TabsContent value="settings" className="pt-3">

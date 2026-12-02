@@ -105,6 +105,8 @@ export interface EnvVarsFormProps {
   // exportSecretKeys are exported empty, never with a value.
   exportFilename?: string
   exportSecretKeys?: string[]
+  // Drops the card chrome and heading when the caller supplies its own.
+  bare?: boolean
 }
 
 // Wraps a single row's key badge in its own component so only that
@@ -142,6 +144,7 @@ export function EnvVarsForm({
   availableSharedVars,
   exportFilename,
   exportSecretKeys,
+  bare = false,
 }: EnvVarsFormProps) {
   // Memoized on the values prop itself, not recreated on every render:
   // react-hook-form's own values-sync effect re-runs whenever this object's
@@ -244,16 +247,22 @@ export function EnvVarsForm({
   }
 
   return (
-    <Card>
+    <Card
+      className={
+        bare ? 'gap-0 bg-transparent py-0 shadow-none ring-0' : undefined
+      }
+    >
       {unsavedGuard}
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <BracesGlassIcon className="size-5" />
-          {title}
-        </CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>
+      {bare ? null : (
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BracesGlassIcon className="size-5" />
+            {title}
+          </CardTitle>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+      )}
+      <CardContent className={bare ? 'px-0' : undefined}>
         <form
           onSubmit={(e) => {
             void onSubmit(e)

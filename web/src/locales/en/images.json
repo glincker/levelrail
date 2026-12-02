@@ -83,10 +83,11 @@
   },
   "dockerDegraded": {
     "message": "Docker is not responding. Deploys and containers are paused.",
-    "recheck": "Re-check",
+    "recheck": "Re-check now",
     "rechecking": "Checking...",
     "details": "Docker health",
-    "dismiss": "Dismiss until Docker recovers"
+    "dismiss": "Dismiss until Docker recovers",
+    "guide": "Troubleshooting guide"
   },
   "dockerHealth": {
     "title": "Docker engine",
@@ -235,5 +236,24 @@
       "app_default": "Keeps the newest {{count}} deploy images (the default for apps).",
       "global": "Keeps the newest {{count}} deploy images (the global setting, {{global}})."
     }
+  },
+  "dockerProblem": {
+    "meaning": "Deploys and containers are paused until Docker answers again.",
+    "causesTitle": "Likely causes",
+    "cause": {
+      "stopped": "Docker Desktop or the docker service is stopped or stuck.",
+      "disk": "The disk is full.",
+      "socket": "The socket path is wrong."
+    },
+    "checkLabel": "Check Docker from a terminal",
+    "details": "Technical details",
+    "reason": {
+      "timeout": "Docker did not answer in time (it may be stuck).",
+      "notRunning": "Docker is not running.",
+      "other": "Docker returned an error."
+    },
+    "title": "Docker is not responding",
+    "expand": "Show details",
+    "collapse": "Hide details"
   }
 }

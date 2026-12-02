@@ -11,6 +11,9 @@ vi.mock('../../queries/dockerIntegration', () => ({
 vi.mock('@tanstack/react-router', () => ({
   Link: () => <a href="/images">link</a>,
 }))
+vi.mock('@/components/HelpLink', () => ({
+  HelpLink: ({ label }: { label: string }) => <a href="/help">{label}</a>,
+}))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }))
@@ -48,6 +51,7 @@ describe('DockerDegradedBanner', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'dockerDegraded.message',
     )
+    expect(screen.getByText('dockerDegraded.guide')).toBeInTheDocument()
     const user = userEvent.setup()
     await user.click(
       screen.getByRole('button', { name: 'dockerDegraded.recheck' }),

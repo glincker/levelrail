@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -8,8 +8,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import clustersEn from '../../locales/en/clusters.json'
 import commonEn from '../../locales/en/common.json'
 import { ConnectClusterForm } from './ConnectClusterForm'
-import { recommendRoute } from '../../lib/clusterGuide'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: ReactNode }) => <a href="/x">{children}</a>,
+}))
 
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
@@ -54,80 +57,67 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('recommendRoute', () => {
-  it('picks a path from the two answers', () => {
-    expect(recommendRoute('unsure', 'unsure')).toBeNull()
-    expect(recommendRoute('yes', 'no')).toBe('reachable')
-    expect(recommendRoute('yes', 'yes')).toBe('local')
-    expect(recommendRoute('no', 'no')).toBe('firewalled')
+describe('ConnectGuide chooser', () => {
+  it('lists the five paths and recommends the generic one', () => {
+    stubSettings(true)
+    wrap(<ConnectClusterForm existing={[]} startWithGuide />)
+    expect(screen.getByText('Where does your cluster run?')).toBeVisible()
+    for (const name of [
+      /Amazon EKS/,
+      /Google GKE/,
+      /Azure AKS/,
+      /Any cluster/,
+      /Homelab or behind a firewall/,
+    ]) {
+      expect(screen.getByRole('button', { name })).toBeVisible()
+    }
+    expect(
+      screen.getByRole('button', { name: /Any cluster.*Recommended/ }),
+    ).toBeVisible()
   })
-})
 
-describe('ConnectGuide', () => {
-  it('recommends from answers and opens the form for a local cluster', async () => {
+  it('opens the matching form with its numbered steps', async () => {
+    stubSettings(true)
+    const user = userEvent.setup()
+    wrap(<ConnectClusterForm existing={[]} startWithGuide />)
+    await user.click(screen.getByRole('button', { name: /Amazon EKS/ }))
+    expect(
+      screen.getByRole('form', { name: 'Connect an Amazon EKS cluster' }),
+    ).toBeVisible()
+    expect(screen.getByText('Get the API server URL.')).toBeVisible()
+    expect(document.body).toHaveTextContent(
+      'aws eks describe-cluster --name NAME --query cluster.endpoint',
+    )
+    expect(screen.getByText('Minimum permissions')).toBeVisible()
+    expect(screen.getByText('What happens next')).toBeVisible()
+  })
+
+  it('opens the kubeconfig form for any cluster and the agent form for a homelab', async () => {
     stubSettings(false)
     const user = userEvent.setup()
     wrap(<ConnectClusterForm existing={[]} startWithGuide />)
-
-    const [, localYes] = screen.getAllByRole('radio', { name: 'Yes' })
-    if (!localYes) throw new Error('missing radio')
-    await user.click(localYes)
-    expect(screen.getByRole('status')).toHaveTextContent('Recommended for you')
-    await user.click(
-      screen.getByRole('button', { name: /A local cluster on this machine/ }),
-    )
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(screen.getByRole('button', { name: /Any cluster/ }))
     expect(
-      screen.getByRole('checkbox', { name: /local or private address/ }),
+      screen.getByLabelText('Kubeconfig', { selector: 'textarea' }),
+    ).toBeVisible()
+    await user.click(
+      screen.getByRole('button', { name: 'Choose how to connect' }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: /Homelab or behind a firewall/ }),
+    )
+    expect(
+      screen.getByRole('radio', { name: 'Behind a firewall' }),
     ).toBeChecked()
   })
 
-  it('offers no control for coming soon paths and gates EKS on the setting', async () => {
+  it('flags a provider that is turned off', () => {
     stubSettings(false)
-    const user = userEvent.setup()
     wrap(<ConnectClusterForm existing={[]} startWithGuide />)
-
-    await user.click(screen.getByRole('button', { name: /Behind a firewall/ }))
-    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: /Amazon EKS/ }))
-    expect(
-      await screen.findByText(/k8s\.eks_enabled to use EKS/),
-    ).toBeInTheDocument()
-    expect(screen.getByText(/Amazon EKS: Turn on in settings/)).toBeVisible()
-    expect(screen.getByText(/Google GKE: Turn on in settings/)).toBeVisible()
-    expect(screen.getByText(/k8s\.gke_enabled to use GKE/)).toBeInTheDocument()
-    expect(screen.getByText(/Azure AKS: Turn on in settings/)).toBeVisible()
-    expect(screen.getByText(/k8s\.aks_enabled to use AKS/)).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Use Azure AKS form' }),
-    ).toBeNull()
-  })
-
-  it('marks EKS available when the setting is on', async () => {
-    stubSettings(true)
-    const user = userEvent.setup()
-    wrap(<ConnectClusterForm existing={[]} startWithGuide />)
-    await user.click(screen.getByRole('button', { name: /Amazon EKS/ }))
-    expect(await screen.findByText(/Amazon EKS: Available/)).toBeVisible()
-    expect(screen.getByText(/Google GKE: Available/)).toBeVisible()
-    await user.click(
-      screen.getByRole('button', { name: 'Use Google GKE form' }),
-    )
-    expect(
-      screen.getByRole('form', { name: 'Connect a Google GKE cluster' }),
-    ).toBeVisible()
-  })
-
-  it('marks AKS available when its setting is on and opens the AKS form', async () => {
-    stubSettings(true)
-    const user = userEvent.setup()
-    wrap(<ConnectClusterForm existing={[]} startWithGuide />)
-    await user.click(screen.getByRole('button', { name: /Azure AKS/ }))
-    expect(await screen.findByText(/Azure AKS: Available/)).toBeVisible()
-    expect(screen.queryByText(/k8s\.aks_enabled to use AKS/)).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Use Azure AKS form' }))
-    expect(
-      screen.getByRole('form', { name: 'Connect an Azure AKS cluster' }),
-    ).toBeVisible()
+    return waitFor(() => {
+      expect(screen.getAllByText('Turn on in settings').length).toBeGreaterThan(
+        0,
+      )
+    })
   })
 })

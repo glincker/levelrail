@@ -18,8 +18,17 @@ import type { UserResource } from '../queries/users'
 // DELETE /api/v1/users/{id} is destructive (revokes every session for
 // that user) and irreversible from this UI, so this is a confirm
 // dialog, matching RevokeTokenDialog's shape for the same reason.
-export function RemoveUserDialog({ user }: { user: UserResource }) {
-  const [open, setOpen] = useState(false)
+export function RemoveUserDialog({
+  user,
+  controlled,
+}: {
+  user: UserResource
+  /** When set, the dialog has no trigger and a row menu drives it. */
+  controlled?: { open: boolean; onOpenChange: (open: boolean) => void }
+}) {
+  const [innerOpen, setInnerOpen] = useState(false)
+  const open = controlled?.open ?? innerOpen
+  const setOpen = controlled?.onOpenChange ?? setInnerOpen
   const deleteUser = useDeleteUser()
 
   function handleOpenChange(next: boolean) {
@@ -31,9 +40,11 @@ export function RemoveUserDialog({ user }: { user: UserResource }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-        Remove
-      </DialogTrigger>
+      {controlled ? null : (
+        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+          Remove
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

@@ -174,6 +174,7 @@
     "logsEmpty": "This run produced no output.",
     "logsLoading": "Loading output...",
     "logsRedacted": "Secrets are redacted from this output.",
+    "driverLog": "Full driver log file: {{path}}. Print it with:",
     "alertsHint": "Get notified when a job fails, misses runs or runs too long with Alerts, using the job failure, missed run or running too long kinds.",
     "outputWithheld": "Output is withheld. Viewing job output needs sensitive read access."
   },
@@ -225,6 +226,77 @@
       "keepRuns_other": "Keeps {{count}} runs",
       "keepDays_one": "Keeps {{count}} day",
       "keepDays_other": "Keeps {{count}} days"
+    }
+  },
+  "spark": {
+    "title": "Spark jobs",
+    "create": "New Spark job",
+    "createTitle": "New Spark job",
+    "editTitle": "Edit Spark job",
+    "dialogHint": "Runs a Spark file in local mode on this server, with no cluster. Pick the resources and the schedule.",
+    "cores": "CPU cores",
+    "masterInvalid": "Use local, local[N] or local[*].",
+    "application": "Job file",
+    "applicationHint": "Path of the .py or .jar file inside the app image or volume.",
+    "applicationInvalid": "Enter a file path that does not start with a dash.",
+    "args": "Arguments",
+    "argsHint": "One argument per line.",
+    "resources": "Resources",
+    "memory": "Memory (MB)",
+    "timeout": "Time limit (seconds)",
+    "heapHint": "Spark heap: {{heap}} MB ({{percent}}% of memory).",
+    "presetSummary": "Server defaults: {{memory}} MB memory, {{heap}} MB Spark heap, {{timeout}} s time limit.",
+    "empty": "No Spark jobs yet. Create one to run a file on a schedule.",
+    "runsTitle": "Spark run history",
+    "noRuns": "No runs yet.",
+    "viewLog": "View log",
+    "logTitle": "Run log",
+    "retention_one": "Logs are kept for {{count}} day.",
+    "retention_other": "Logs are kept for {{count}} days.",
+    "retentionForever": "Logs are kept until you delete them.",
+    "preset": {
+      "defaults": "Use server defaults",
+      "custom": "Custom"
+    },
+    "term": {
+      "master": "Spark master: how many cores Spark may use, as local[N].",
+      "memory": "Container memory cap. Spark driver heap is a share of it (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
+      "driverLog": "The text Spark printed while the job ran, saved as one file per run.",
+      "retention": "Set by jobs.spark_log_retention_days."
+    }
+  },
+  "kafka": {
+    "title": "Topics and consumer lag",
+    "summary": "A read-only look at this Kafka cluster, read live from a broker. Nothing here changes the cluster.",
+    "topicsTitle": "Topics",
+    "groupsTitle": "Consumer groups",
+    "columns": {
+      "topic": "Topic",
+      "partitions": "Partitions",
+      "copies": "Copies",
+      "health": "Health",
+      "group": "Group",
+      "members": "Members",
+      "lag": "Messages behind"
+    },
+    "internal": "internal",
+    "healthy": "All copies in sync",
+    "outOfSync_one": "{{count}} partition out of sync",
+    "outOfSync_other": "{{count}} partitions out of sync",
+    "lagPartial": "(some unknown)",
+    "noTopics": "No topics yet. Topics are not created automatically.",
+    "noGroups": "No consumer groups yet.",
+    "groupsUnavailable": "Consumer groups could not be read right now.",
+    "topicsUnavailable": "Topics could not be read right now. Consumer groups below may still be shown.",
+    "loading": "Reading the cluster. This can take up to half a minute on a small host.",
+    "unavailable": "The cluster could not be read. Check that the brokers are running and healthy.",
+    "truncated": "The output was cut at the size limit, so some rows may be missing.",
+    "term": {
+      "partitions": "Partitions: the slices a topic is split into so consumers can read in parallel.",
+      "copies": "Replication factor: how many brokers hold a copy of each partition.",
+      "lag": "Consumer lag: how many messages the group has not read yet, summed over partitions.",
+      "members": "Consumers currently connected in the group.",
+      "outOfSync": "Under-replicated partitions: fewer in-sync replicas (ISR) than replicas."
     }
   }
 }

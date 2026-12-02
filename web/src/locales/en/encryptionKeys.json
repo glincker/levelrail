@@ -64,5 +64,28 @@
   },
   "title": "Encryption keys",
   "description": "Every secret is encrypted with a data key for its app, and those keys are protected by the master key. Rotate them to limit how long any one key is in use.",
-  "guide": "Key rotation guide"
+  "guide": "Key rotation guide",
+  "descriptionShort": "Keys that encrypt this instance's secrets.",
+  "noMatch": "No keys match.",
+  "groups": {
+    "platform": "Platform",
+    "apps": "Apps and mail"
+  },
+  "search": {
+    "label": "Search keys",
+    "placeholder": "Search keys"
+  },
+  "filter": {
+    "overdue": "Needs rotation"
+  },
+  "summary": {
+    "maxAgeOff": "No age limit",
+    "rotateAll": "Rotate all",
+    "keys_one": "{{count}} key",
+    "keys_other": "{{count}} keys",
+    "oldest_one": "oldest {{count}} day",
+    "oldest_other": "oldest {{count}} days",
+    "maxAge_one": "Max age {{count}} day",
+    "maxAge_other": "Max age {{count}} days"
+  }
 }

@@ -276,7 +276,8 @@
     "resetting": "Сброс",
     "invalid": "Введите целое число.",
     "envCopy": "Скопировать {{env}}",
-    "envHint": "Переменная окружения: {{env}}"
+    "envHint": "Переменная окружения: {{env}}",
+    "moreInfo": "More about {{title}}"
   },
   "toast": {
     "saved": "{{title}}: сохранено.",

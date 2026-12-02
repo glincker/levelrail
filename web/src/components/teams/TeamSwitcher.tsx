@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { UsersGlassIcon } from '@thesvg/ui-react'
 import {
   Select,
   SelectContent,
@@ -11,7 +10,7 @@ import {
 import { setTeamScope, useTeamScope } from '../../lib/teamScope'
 import { projectListQueryOptions } from '../../queries/projects'
 import { teamListQueryOptions } from '../../queries/teams'
-import { OrgAvatar } from '../organizations/OrgAvatar'
+import { OrgSwitcher } from './OrgSwitcher'
 import { TeamRoleBadge } from './TeamRoleBadge'
 
 const ALL = '__all__'
@@ -38,35 +37,13 @@ export function TeamSwitcher() {
 
   return (
     <div className="flex items-center gap-2">
-      <Select
-        value={scope.team === '' ? ALL : scope.team}
-        onValueChange={(next) => {
-          apply(!next || next === ALL ? '' : next, '')
+      <OrgSwitcher
+        teams={teams}
+        value={scope.team}
+        onChange={(next) => {
+          apply(next, '')
         }}
-      >
-        <SelectTrigger
-          size="sm"
-          className="w-40"
-          aria-label={t('switcher.team')}
-        >
-          <UsersGlassIcon size="1.4em" aria-hidden="true" />
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL}>{t('switcher.allTeams')}</SelectItem>
-          {teams.map((tm) => (
-            <SelectItem key={tm.id} value={tm.id}>
-              <OrgAvatar
-                id={tm.id}
-                name={tm.name}
-                avatarUrl={tm.avatar_url}
-                size="xs"
-              />
-              {tm.default ? t('page.defaultTeam') : tm.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      />
       {teamProjects.length > 0 && (
         <Select
           value={scope.project === '' ? ALL : scope.project}

@@ -35,6 +35,9 @@ const AppAnalysis = lazy(() =>
   })),
 )
 
+const KafkaViewPanel = lazy(
+  () => import('../../../components/apps/KafkaViewPanel'),
+)
 const ResourceNotesCard = lazy(() =>
   import('../../../components/apps/ResourceNotesCard').then((m) => ({
     default: m.ResourceNotesCard,
@@ -77,6 +80,11 @@ function OverviewSection() {
         <AppAnalysis appName={name} />
         <ResourceNotesCard path="apps" name={name} />
       </Suspense>
+      {app.template_id === 'kafka-cluster' ? (
+        <Suspense fallback={null}>
+          <KafkaViewPanel appName={name} />
+        </Suspense>
+      ) : null}
       <SleepHistoryCard appName={name} hideWhenOff />
       <ResourceLabelsCard path="apps" name={name} />
       <PanelHost slot="app-detail" appId={name} />

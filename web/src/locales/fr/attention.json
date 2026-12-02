@@ -1,7 +1,7 @@
 {
   "deviceLogin": {
     "tableLabel": "Connexions CLI en attente",
-    "bannerTitle": "Une connexion CLI attend votre approbation",
+    "bannerTitle": "Une connexion en ligne de commande attend votre approbation",
     "bannerMore_one": "{{count}} autre connexion est en attente.",
     "bannerMore_many": "{{count}} autres connexions sont en attente.",
     "bannerMore_other": "{{count}} autres connexions sont en attente.",

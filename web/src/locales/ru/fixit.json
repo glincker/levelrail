@@ -46,7 +46,14 @@
     "title": "Состояние настроек",
     "loading": "Проверка этого экземпляра...",
     "summary": "Проверок, требующих внимания: {{failing}} из {{total}}",
-    "allGood": "Ничего не требует внимания."
+    "allGood": "Ничего не требует внимания.",
+    "score": "{{passing}} of {{total}} passing",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks",
+    "passingLine_few": "{{count}} checks passing",
+    "passingLine_many": "{{count}} checks passing"
   },
   "blockers_one": "{{count}} блокер, зависящих от него: {{dependent}}",
   "blockers_few": "{{count}} блокера, зависящих от них: {{dependent}}",
@@ -112,5 +119,8 @@
     "openFullLogs": "Открыть полные логи",
     "crashSummary": "Перезапусков за последние {{minutes}} мин: {{count}}.",
     "sectionWarnings": "Предупреждения ({{count}})"
-  }
+  },
+  "fixShort": "Fix",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details"
 }

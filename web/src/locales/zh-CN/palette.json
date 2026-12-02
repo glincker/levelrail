@@ -301,5 +301,7 @@
     "label": "移动面板",
     "hint": "拖动即可移动，或按住 Alt 或 Option 配合方向键移动。加上 Shift 可跳到边缘，按 Home 重新居中。",
     "moved": "已移动到 {{x}}, {{y}}"
-  }
+  },
+  "switchOrg": "Switch organization",
+  "switchOrgKeywords": "org organization team tenant scope change"
 }

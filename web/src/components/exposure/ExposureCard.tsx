@@ -8,16 +8,10 @@ import {
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataListRow } from '@/components/ui/data-list-row'
+import { InfoTip } from '@/components/ui/info-tip'
+import { SectionCard } from '@/components/ui/section-card'
 import { EmptyState } from '@/components/ui/empty-state'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { toast } from '@/components/ui/toast'
 import type {
   ExposureClass,
@@ -82,30 +76,30 @@ function FindingRow({
 
   return (
     <Fragment>
-      <TableRow>
-        <TableCell>
-          <Badge variant={SEVERITY_VARIANT[finding.severity]}>
-            {t(`severity.${finding.severity}`)}
-          </Badge>
-        </TableCell>
-        <TableCell className="font-mono text-xs">{port}</TableCell>
-        <TableCell className="text-xs">{finding.container}</TableCell>
-        <TableCell className="text-xs">
-          {t(`owner.${finding.owner.kind}`, { name: finding.owner.name })}
-        </TableCell>
-        <TableCell className="font-mono text-xs">
-          {finding.binds.join(', ')}
-        </TableCell>
-        <TableCell>
-          <Badge variant={CLASS_VARIANT[finding.class]}>
-            {t(`class.${finding.class}`)}
-          </Badge>
-        </TableCell>
-        <TableCell className="text-right">
+      <DataListRow
+        leading={<GlobeGlassIcon className="size-5" />}
+        title={
+          <span className="font-mono">
+            {port} <span className="font-sans">{finding.container}</span>
+          </span>
+        }
+        subtitle={`${t(`owner.${finding.owner.kind}`, { name: finding.owner.name })} · ${finding.binds.join(', ')}`}
+        status={
+          <span className="flex items-center gap-1">
+            <Badge variant={SEVERITY_VARIANT[finding.severity]}>
+              {t(`severity.${finding.severity}`)}
+            </Badge>
+            <Badge variant={CLASS_VARIANT[finding.class]}>
+              {t(`class.${finding.class}`)}
+            </Badge>
+          </span>
+        }
+        menu={
           <Button
             variant="ghost"
-            size="sm"
+            size="icon-sm"
             aria-expanded={open}
+            aria-label={open ? t('hideDetails') : t('details')}
             onClick={onToggle}
           >
             {open ? (
@@ -113,63 +107,60 @@ function FindingRow({
             ) : (
               <ChevronRightGlassIcon size="1.4em" aria-hidden="true" />
             )}
-            {open ? t('hideDetails') : t('details')}
           </Button>
-        </TableCell>
-      </TableRow>
+        }
+      />
       {open ? (
-        <TableRow>
-          <TableCell colSpan={7} className="space-y-2 bg-muted/30 text-sm">
-            <p>{finding.explanation}</p>
-            {finding.recommendation ? (
-              <p className="text-muted-foreground">{finding.recommendation}</p>
+        <li className="space-y-2 rounded-md bg-muted/30 p-3 text-sm">
+          <p>{finding.explanation}</p>
+          {finding.recommendation ? (
+            <p className="text-muted-foreground">{finding.recommendation}</p>
+          ) : null}
+          {finding.restriction ? (
+            <p className="text-xs">
+              {t('restrictedTo', {
+                sources: finding.restriction.allow.join(', '),
+              })}
+            </p>
+          ) : null}
+          {finding.outside_check.status !== 'not_run' ? (
+            <p className="text-xs text-muted-foreground">
+              {t(`outside.${finding.outside_check.status}`)}
+              {finding.outside_check.detail
+                ? `: ${finding.outside_check.detail}`
+                : ''}
+            </p>
+          ) : null}
+          {finding.cannot_restrict_reason ? (
+            <p className="text-xs text-muted-foreground">
+              {finding.cannot_restrict_reason}
+            </p>
+          ) : null}
+          <div className="flex gap-2">
+            {local && finding.can_restrict ? (
+              <Button size="sm" onClick={() => setRestricting(true)}>
+                {t('restrict')}
+              </Button>
             ) : null}
-            {finding.restriction ? (
-              <p className="text-xs">
-                {t('restrictedTo', {
-                  sources: finding.restriction.allow.join(', '),
-                })}
-              </p>
+            {local && finding.restriction ? (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={remove.isPending}
+                onClick={onRemove}
+              >
+                {t('remove')}
+              </Button>
             ) : null}
-            {finding.outside_check.status !== 'not_run' ? (
-              <p className="text-xs text-muted-foreground">
-                {t(`outside.${finding.outside_check.status}`)}
-                {finding.outside_check.detail
-                  ? `: ${finding.outside_check.detail}`
-                  : ''}
-              </p>
-            ) : null}
-            {finding.cannot_restrict_reason ? (
-              <p className="text-xs text-muted-foreground">
-                {finding.cannot_restrict_reason}
-              </p>
-            ) : null}
-            <div className="flex gap-2">
-              {local && finding.can_restrict ? (
-                <Button size="sm" onClick={() => setRestricting(true)}>
-                  {t('restrict')}
-                </Button>
-              ) : null}
-              {local && finding.restriction ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={remove.isPending}
-                  onClick={onRemove}
-                >
-                  {t('remove')}
-                </Button>
-              ) : null}
-            </div>
-            {restricting ? (
-              <ExposureRestrictDialog
-                finding={finding}
-                open={restricting}
-                onOpenChange={setRestricting}
-              />
-            ) : null}
-          </TableCell>
-        </TableRow>
+          </div>
+          {restricting ? (
+            <ExposureRestrictDialog
+              finding={finding}
+              open={restricting}
+              onOpenChange={setRestricting}
+            />
+          ) : null}
+        </li>
       ) : null}
     </Fragment>
   )
@@ -189,27 +180,22 @@ export function ExposureCard() {
   const unreadable = data.nodes.filter((n) => !n.rules_readable && n.local)
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm">
-          <GlobeGlassIcon
-            className="size-5 text-muted-foreground"
-            aria-hidden="true"
-          />
-          {t('title')}
-          <Button
-            variant="outline"
-            size="sm"
-            className="ml-auto"
-            disabled={isFetching}
-            onClick={() => setProbe(true)}
-          >
-            {isFetching && probe ? t('probing') : t('probe')}
-          </Button>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4 text-sm">
-        <p className="text-muted-foreground">{t('description')}</p>
+    <SectionCard
+      icon={<GlobeGlassIcon className="size-5" />}
+      title={t('title')}
+      help={<InfoTip label={t('title')}>{t('description')}</InfoTip>}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={isFetching}
+          onClick={() => setProbe(true)}
+        >
+          {isFetching && probe ? t('probing') : t('probe')}
+        </Button>
+      }
+    >
+      <div className="space-y-3 text-sm">
         {probe ? (
           <p className="text-xs text-muted-foreground">{t('probeNote')}</p>
         ) : null}
@@ -236,42 +222,22 @@ export function ExposureCard() {
             description={t('emptyBody')}
           />
         ) : (
-          <div
-            role="region"
-            aria-label={t('tableLabel')}
-            tabIndex={0}
-            className="overflow-x-auto rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <Table aria-label={t('a11y.tables.exposure', { ns: 'common' })}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('columns.severity')}</TableHead>
-                  <TableHead>{t('columns.port')}</TableHead>
-                  <TableHead>{t('columns.container')}</TableHead>
-                  <TableHead>{t('columns.owner')}</TableHead>
-                  <TableHead>{t('columns.bind')}</TableHead>
-                  <TableHead>{t('columns.state')}</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map(({ node, finding }) => {
-                  const key = `${node.node_id}:${finding.protocol}:${finding.host_port}:${finding.container}`
-                  return (
-                    <FindingRow
-                      key={key}
-                      finding={finding}
-                      local={node.local}
-                      open={openKey === key}
-                      onToggle={() => setOpenKey(openKey === key ? null : key)}
-                    />
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </div>
+          <ul aria-label={t('tableLabel')}>
+            {rows.map(({ node, finding }) => {
+              const key = `${node.node_id}:${finding.protocol}:${finding.host_port}:${finding.container}`
+              return (
+                <FindingRow
+                  key={key}
+                  finding={finding}
+                  local={node.local}
+                  open={openKey === key}
+                  onToggle={() => setOpenKey(openKey === key ? null : key)}
+                />
+              )
+            })}
+          </ul>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </SectionCard>
   )
 }

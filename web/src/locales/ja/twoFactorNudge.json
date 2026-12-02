@@ -1,17 +1,24 @@
 {
   "title": "2FAでアカウントを保護しましょう",
-  "why": "認証アプリのコードにより、ログイン情報が漏えいした場合でも、本人がログインしていることを確認できます。",
   "preview": {
     "label": "サンプルコード（実際のものではありません）",
-    "note": "サンプルです。実際のコードはお使いのアプリに表示されます。",
     "account": {
-      "one": "サンプルアカウント A",
-      "two": "サンプルアカウント B",
-      "three": "サンプルアカウント C"
+      "google": "Google",
+      "github": "GitHub",
+      "levelrail": "Levelrail"
     }
   },
-  "works": "1Password や Google Authenticator などのアプリで利用できます。",
   "future": "将来、認証アプリが必須になる場合があります。",
   "remind": "1日後に通知",
-  "setup": "認証アプリを設定"
+  "setup": "認証アプリを設定",
+  "rows": {
+    "second": {
+      "title": "Add a second check",
+      "body": "Help protect your account if your login details are stolen."
+    },
+    "app": {
+      "title": "Have an authenticator app ready",
+      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
+    }
+  }
 }

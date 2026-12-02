@@ -111,7 +111,7 @@
     },
     "summary": "{{pass}} of {{total}} checks pass",
     "allClear": "All checks pass. Nothing needs your attention.",
-    "needsAction": "Needs action"
+    "needsAction": "Fix this"
   },
   "healthExplain": {
     "label": "Why",
@@ -535,7 +535,9 @@
     },
     "breadcrumb": {
       "label": "Breadcrumb",
-      "home": "Home"
+      "home": "Home",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "Home",
@@ -568,6 +570,7 @@
       "firewall": "Firewall",
       "private-networks": "Private network",
       "nodes": "Servers",
+      "clusters": "Kubernetes",
       "network": "Topology",
       "cdn": "CDN and caches",
       "registry": "Registry",
@@ -622,7 +625,7 @@
       "changelog": "Changelog",
       "help": "Help",
       "docs": "Docs",
-      "allNormal": "All systems normal",
+      "allNormal": "Everything is running",
       "issues_one": "{{count}} issue needs attention",
       "issues_other": "{{count}} issues need attention"
     },
@@ -1173,6 +1176,13 @@
       "title": "Projects could not load",
       "description": "{{error}}",
       "retry": "Retry"
+    },
+    "card": {
+      "actions": "Actions for {{name}}",
+      "pinned": "Pinned",
+      "clone": "Clone",
+      "delete": "Delete",
+      "created": "Created {{when}}"
     }
   },
   "apiError": {

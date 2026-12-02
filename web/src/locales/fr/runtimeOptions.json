@@ -34,5 +34,16 @@
   "saving": "Enregistrement",
   "saved": "Options d'exécution enregistrées",
   "recreates": "L'enregistrement recrée le container.",
-  "readOnly": "Vous avez besoin de la capacité d'écriture sensible pour modifier les options d'exécution."
+  "readOnly": "Vous avez besoin de la capacité d'écriture sensible pour modifier les options d'exécution.",
+  "overlap": {
+    "label": "Pendant un redéploiement",
+    "default": "Suivre le réglage de l'instance",
+    "stop": "Arrêter d'abord l'ancien conteneur (sûr pour les bases de données, courte coupure)",
+    "keep": "Garder l'ancien actif jusqu'à ce que le nouveau soit prêt (sans coupure)",
+    "instanceDefault": "réglage de l'instance : {{value}}",
+    "stopShort": "arrêter d'abord",
+    "keepShort": "garder actif",
+    "hint": "S'applique dès le prochain déploiement. Ne compte que pour une seule copie avec un volume inscriptible.",
+    "warning": "Seulement pour les apps qui peuvent partager leurs données. Jamais pour une base de données ou un broker de messages : deux copies qui écrivent sur un volume peuvent le corrompre."
+  }
 }

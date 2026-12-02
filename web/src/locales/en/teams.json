@@ -80,7 +80,14 @@
     "allTeams": "All teams",
     "allProjects": "All projects",
     "team": "Team",
-    "project": "Project"
+    "project": "Project",
+    "pinned": "Pinned",
+    "recent": "Recent",
+    "allOrgs": "All organizations",
+    "search": "Search organizations",
+    "noMatch": "No organization matches.",
+    "pin": "Pin {{name}}",
+    "manage": "Manage organizations"
   },
   "forbidden": {
     "title": "You do not have access here",

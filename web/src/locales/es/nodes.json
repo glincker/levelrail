@@ -364,7 +364,7 @@
     "agentUnknown": "Desconocido",
     "resourceCount_one": "{{count}} recurso",
     "resourceCount_other": "{{count}} recursos",
-    "emptyTitle": "Este servidor es tu único nodo",
+    "emptyTitle": "Tienes un servidor",
     "emptyDescription": "Todo se ejecuta en la máquina que aloja el plano de control. Añade un servidor para repartir apps y bases de datos entre máquinas, mantener las compilaciones fuera de producción o sumar capacidad sin redimensionar esta."
   },
   "status": {
@@ -810,7 +810,7 @@
     "steps": {
       "token": "Token de unión creado",
       "contacted": "El agente contactó al plano de control",
-      "connected": "Conectado por mTLS",
+      "connected": "Conectado de forma segura",
       "preflight": "Comprobaciones previas"
     },
     "waiting": "Esperando a que el agente contacte al plano de control. Esta página se actualiza sola.",
@@ -1315,6 +1315,12 @@
     "autoUpdate": {
       "on": "Las actualizaciones automáticas del agente están activadas. Los agentes instalan por sí mismos la versión del plano de control.",
       "off": "Las actualizaciones automáticas del agente están desactivadas. Ejecute levelrail-agent self-update --apply en un nodo o active nodes.agent_auto_update en los ajustes."
+    },
+    "rollout": {
+      "staged": "Despliegue escalonado: oleada {{wave}} de {{waves}}, {{done}} de {{total}} nodos usan la nueva versión.",
+      "paused": "El despliegue escalonado está en pausa: {{reason}}. Reanúdalo o cancélalo con: levelrail nodes agent-update rollout resume|abort.",
+      "aborted": "Se canceló el despliegue escalonado. Ningún otro nodo se actualizará a esta versión.",
+      "resumed": "Se reanudó el despliegue escalonado: {{done}} de {{total}} nodos usan la nueva versión."
     },
     "updateAnyway": {
       "action": "Actualizar igualmente",

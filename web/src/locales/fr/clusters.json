@@ -33,7 +33,7 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Accepter un identifiant administrateur du cluster",
-    "allowClusterAdminWarning": "Réduit la sécurité : cet identifiant peut tout faire dans le cluster. Préférez un Role limité à un namespace via levelrail clusters rbac. Ne fonctionne que si le réglage k8s.allow_cluster_admin est activé.",
+    "allowClusterAdminWarning": "Réduit la sécurité : cet identifiant peut tout faire dans le cluster. Préférez un Role limité à un namespace via lrail clusters rbac. Ne fonctionne que si le réglage k8s.allow_cluster_admin est activé.",
     "local": "Ce cluster tourne sur une adresse locale ou privée",
     "localHint": "Expérimental. Réservé aux clusters de cette machine ou de votre réseau privé.",
     "localDisabled": "Les clusters locaux sont désactivés.",
@@ -113,7 +113,7 @@
     "pullSecretNone": "Aucun (image publique)",
     "pullSecretMismatch": "L'image est sur {{image}} mais {{name}} concerne {{secret}}.",
     "pullSecretNoneStored": "Aucun secret de pull. Ajoutez-en un dans Secrets de pull ci-dessous.",
-    "namespaceCreateHint": "Le compte de service ne peut pas créer de namespaces. Déployez dans le namespace pour lequel son rôle a été créé (levelrail clusters rbac --namespace NS) et ajoutez-le à k8s.allowed_namespaces, sauf s'il s'agit du namespace par défaut ou s'il porte le label levelrail.",
+    "namespaceCreateHint": "Le compte de service ne peut pas créer de namespaces. Déployez dans le namespace pour lequel son rôle a été créé (lrail clusters rbac --namespace NS) et ajoutez-le à k8s.allowed_namespaces, sauf s'il s'agit du namespace par défaut ou s'il porte le label levelrail.",
     "advanced": "Avancé",
     "readinessPath": "Chemin de disponibilité",
     "readinessPathPlaceholder": "/healthz",
@@ -240,74 +240,101 @@
     "manage": "Gérer les clusters",
     "notFound": "Introuvable"
   },
-  "guide": {
-    "open": "Choisir comment se connecter",
-    "title": "Choisir comment se connecter",
-    "intro": "Choisissez l'option qui correspond à l'endroit où tourne votre cluster.",
-    "back": "Retour aux choix",
-    "recommended": "Recommandé",
-    "available": "Disponible",
-    "turnOnInSettings": "Activer dans les réglages",
-    "needs": "Il vous faut",
-    "questions": {
-      "label": "Deux questions rapides",
-      "reachable": "Le cluster est-il joignable depuis ce serveur ?",
-      "local": "Est-il sur cette machine ?",
-      "yes": "Oui",
-      "no": "Non",
-      "unsure": "Je ne sais pas"
+  "beta": {
+    "label": "Beta",
+    "hint": "Not yet proven on a real cluster."
+  },
+  "chooser": {
+    "title": "Where does your cluster run?",
+    "intro": "Pick one. Levelrail shows the steps and opens the matching form.",
+    "open": "Choose how to connect",
+    "recommended": "Recommended",
+    "turnOnInSettings": "Turn on in settings",
+    "eks": {
+      "title": "Amazon EKS",
+      "description": "Managed Kubernetes on AWS, connected with an access key."
     },
-    "suggestion": {
-      "label": "Recommandé pour vous",
-      "reachable": "Mon cluster est joignable depuis ce serveur",
-      "local": "Un cluster local sur cette machine",
-      "firewalled": "Derrière un pare-feu ou sur un réseau domestique"
+    "gke": {
+      "title": "Google GKE",
+      "description": "Managed Kubernetes on Google Cloud, connected with a service account key."
     },
-    "reachable": {
-      "title": "Mon cluster est joignable depuis ce serveur",
-      "description": "Levelrail appelle directement l'API Kubernetes. Idéal si le cluster a une adresse publique ou VPN.",
-      "needs": "Un kubeconfig, ou l'URL du serveur d'API et un jeton de compte de service."
+    "aks": {
+      "title": "Azure AKS",
+      "description": "Managed Kubernetes on Azure, connected with a service principal."
     },
-    "local": {
-      "title": "Un cluster local sur cette machine",
-      "description": "Connectez k3s ou kind tournant sur cet hôte, qui utilise une adresse loopback ou privée.",
-      "needs": "Le réglage d'exécution k8s.local_clusters_enabled activé, et un kubeconfig ou un jeton. Cochez la case d'adresse locale ou privée dans le formulaire."
+    "any": {
+      "title": "Any cluster",
+      "description": "Use a kubeconfig, or the API URL with a service account token. Works for k3s, kind and self-managed clusters.",
+      "hint": "Works without turning on a setting."
     },
-    "firewalled": {
-      "title": "Derrière un pare-feu ou sur un réseau domestique",
-      "description": "Un agent dans le cluster se connecte vers Levelrail, aucun port entrant n'est donc nécessaire.",
-      "needs": "L'agent dans le cluster n'est pas encore disponible.",
-      "imageNote": "Experimental. The cluster agent image is not published yet, so a root user must build one and set k8s.cluster_agent_image.",
-      "onHint": "Agent clusters are on. Create an install manifest and apply it with kubectl.",
-      "offHint": "turn on the runtime setting k8s.cluster_agent_enabled to use an agent.",
-      "useAgent": "Use the agent form"
+    "agent": {
+      "title": "Homelab or behind a firewall",
+      "description": "An agent in the cluster dials out to Levelrail, so no inbound port is needed."
+    }
+  },
+  "pathGuide": {
+    "title": "How to connect",
+    "permissions": "Minimum permissions",
+    "next": "What happens next",
+    "eks": {
+      "steps": {
+        "endpoint": "Get the API server URL.",
+        "ca": "Get the CA certificate as PEM.",
+        "key": "Create an access key for a dedicated IAM user or role.",
+        "fill": "Enter the region, cluster name, URL, CA and key below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
     },
-    "cloud": {
-      "title": "Amazon EKS, Google GKE, Azure AKS",
-      "description": "Clusters managés d'un fournisseur cloud, connectés avec le compte de ce fournisseur.",
-      "needs": "Un compte cloud et l'adresse de l'API du cluster.",
-      "eks": "Amazon EKS",
-      "gke": "Google GKE",
-      "aks": "Azure AKS",
-      "eksOnHint": "La prise en charge d'EKS est active. Connectez-le avec une clé d'accès AWS, l'URL du serveur d'API du cluster et sa CA.",
-      "eksOffHint": "Activez le réglage d'exécution k8s.eks_enabled pour utiliser EKS.",
-      "settingsLink": "Ouvrir Sécurité et exécution",
-      "useToken": "Utiliser serveur et jeton",
-      "useEks": "Utiliser le formulaire Amazon EKS",
-      "gkeOnHint": "La prise en charge de GKE est active. Connectez-le avec une clé de compte de service, l'URL du serveur d'API du cluster et sa CA.",
-      "gkeOffHint": "Activez le réglage d'exécution k8s.gke_enabled pour utiliser GKE.",
-      "useGke": "Utiliser le formulaire Google GKE",
-      "aksOnHint": "La prise en charge d'AKS est active. Connectez-le avec un principal de service, l'URL du serveur d'API du cluster et sa CA.",
-      "aksOffHint": "Activez le réglage d'exécution k8s.aks_enabled pour utiliser AKS.",
-      "useAks": "Utiliser le formulaire Azure AKS"
+    "gke": {
+      "steps": {
+        "endpoint": "Get the API endpoint and use it as https://ENDPOINT.",
+        "ca": "Get the CA certificate as PEM.",
+        "key": "Create a key for a dedicated service account.",
+        "fill": "Enter the URL, CA and key file below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
     },
-    "useForm": "Continuer",
-    "localOffNote": "Les clusters locaux sont actuellement désactivés dans les réglages.",
-    "experimental": "Experimental"
+    "aks": {
+      "steps": {
+        "endpoint": "Get the cluster FQDN and use it as https://FQDN.",
+        "ca": "Get the CA certificate as PEM.",
+        "principal": "Create a dedicated service principal.",
+        "fill": "Enter the tenant, client ID, client secret, URL and CA below."
+      },
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status.",
+      "permissions": "Use a dedicated, least privilege identity. The exact roles are under the permissions help in the form below."
+    },
+    "any": {
+      "steps": {
+        "rbac": "Create a namespaced Role and service account for Levelrail.",
+        "kubeconfig": "Either export a kubeconfig and paste it below.",
+        "token": "Or create a token and paste it with the API server URL.",
+        "fill": "Enter a name and the credentials below."
+      },
+      "permissions": "Read access to nodes and namespaces, and write access only in the namespaces you deploy to. A namespaced Role is safer than cluster admin.",
+      "result": "Levelrail tests the connection, then the cluster appears in the list with its status."
+    },
+    "agent": {
+      "steps": {
+        "options": "Enter a name and the namespaces the agent may see.",
+        "manifest": "Create the install manifest below, then apply it with the kubectl command shown.",
+        "wait": "Wait for the agent to dial in."
+      },
+      "permissions": "The agent is read only by default. Allow writes only for the namespaces you deploy to.",
+      "result": "After you apply the manifest the agent connects out, and the cluster shows as reachable."
+    }
+  },
+  "connected": {
+    "title": "{{name}} is connected.",
+    "deploy": "Deploy an app to this cluster",
+    "health": "Check health",
+    "checking": "Checking",
+    "dismiss": "Dismiss"
   },
   "eks": {
     "title": "Connecter un cluster Amazon EKS",
-    "experimental": "Expérimental, non testé sur un vrai cluster.",
     "region": "Région AWS",
     "regionPlaceholder": "eu-west-1",
     "regionInvalid": "Utilisez une région comme eu-west-1.",
@@ -337,7 +364,6 @@
   },
   "gke": {
     "title": "Connecter un cluster Google GKE",
-    "experimental": "Expérimental, non testé sur un vrai cluster.",
     "server": "URL du serveur d'API",
     "serverHint": "L'endpoint du cluster indiqué par gcloud container clusters describe. Il doit s'agir d'une adresse IP ou se terminer par .gke.goog.",
     "serverHostWarning": "Cet hôte n'est pas une adresse IP et ne se termine pas par .gke.goog. Levelrail le refuse sauf si le réglage d'exécution k8s.gke_any_server_host est activé.",
@@ -362,7 +388,6 @@
   },
   "aks": {
     "title": "Connecter un cluster Azure AKS",
-    "experimental": "Expérimental, non testé sur un vrai cluster.",
     "server": "URL du serveur d'API",
     "serverHint": "Le FQDN du cluster indiqué par az aks show. Il doit se terminer par .azmk8s.io, .azmk8s.us ou .chinacloudapi.cn.",
     "serverHostWarning": "Cet hôte ne se termine pas par .azmk8s.io, .azmk8s.us ou .chinacloudapi.cn. Levelrail le refuse sauf si le réglage d'exécution k8s.aks_any_server_host est activé.",
@@ -405,8 +430,6 @@
   },
   "agent": {
     "title": "Connect a cluster behind a firewall",
-    "experimentalBadge": "Experimental",
-    "experimental": "Experimental, untested against a real cluster.",
     "imageNotPublished": "The cluster agent image is not published yet. A root user must set the runtime setting k8s.cluster_agent_image to a digest pinned image before an install manifest can be made.",
     "off": "Agent clusters are turned off. Turn on the runtime setting k8s.cluster_agent_enabled first.",
     "settingsLink": "Open Security and runtime",

@@ -18,8 +18,17 @@ import type { InviteResource } from '../queries/invites'
 // DELETE /api/v1/invites/{id} is irreversible from this UI (there is no
 // un-revoke endpoint), same reasoning RevokeTokenDialog documents for
 // tokens: a confirm dialog, never a bare one-click button.
-export function RevokeInviteDialog({ invite }: { invite: InviteResource }) {
-  const [open, setOpen] = useState(false)
+export function RevokeInviteDialog({
+  invite,
+  controlled,
+}: {
+  invite: InviteResource
+  /** When set, the dialog has no trigger and a row menu drives it. */
+  controlled?: { open: boolean; onOpenChange: (open: boolean) => void }
+}) {
+  const [innerOpen, setInnerOpen] = useState(false)
+  const open = controlled?.open ?? innerOpen
+  const setOpen = controlled?.onOpenChange ?? setInnerOpen
   const revokeInvite = useRevokeInvite()
 
   function handleOpenChange(next: boolean) {
@@ -31,9 +40,11 @@ export function RevokeInviteDialog({ invite }: { invite: InviteResource }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-        Revoke
-      </DialogTrigger>
+      {controlled ? null : (
+        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+          Revoke
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

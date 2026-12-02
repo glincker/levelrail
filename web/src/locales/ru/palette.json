@@ -304,5 +304,7 @@
     "label": "Переместить палитру",
     "hint": "Перетащите, чтобы переместить, или удерживайте Alt или Option со стрелками. Добавьте Shift, чтобы прыгнуть к краю. Home возвращает в центр.",
     "moved": "Перемещено в {{x}}, {{y}}"
-  }
+  },
+  "switchOrg": "Switch organization",
+  "switchOrgKeywords": "org organization team tenant scope change"
 }

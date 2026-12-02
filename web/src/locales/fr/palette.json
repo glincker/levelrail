@@ -303,5 +303,7 @@
     "hint": "Glissez pour déplacer, ou maintenez Alt ou Option avec les flèches. Ajoutez Maj pour aller à un bord. Origine recentre.",
     "moved": "Déplacée vers {{x}}, {{y}}"
   },
-  "resultCount_many": "{{count}} résultats"
+  "resultCount_many": "{{count}} résultats",
+  "switchOrg": "Switch organization",
+  "switchOrgKeywords": "org organization team tenant scope change"
 }

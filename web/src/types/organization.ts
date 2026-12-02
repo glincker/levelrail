@@ -14,4 +14,13 @@ export interface OrganizationResource {
   description?: string
   avatar_url?: string
   updated_at?: string
+  // Preset ids, see lib/orgPresets.ts; absent on servers without them.
+  banner?: string
+  // Uploaded banner, with ?v=sha; wins over the preset when present.
+  banner_image_url?: string
+  project_count?: number
+  app_count?: number
+  member_count?: number
+  is_default?: boolean
+  accent?: string
 }

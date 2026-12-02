@@ -276,7 +276,8 @@
     "resetting": "Restableciendo",
     "invalid": "Introduce un número entero.",
     "envCopy": "Copiar {{env}}",
-    "envHint": "Variable de entorno: {{env}}"
+    "envHint": "Variable de entorno: {{env}}",
+    "moreInfo": "More about {{title}}"
   },
   "toast": {
     "saved": "{{title}} guardado.",

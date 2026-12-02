@@ -276,7 +276,8 @@
     "resetting": "リセット中",
     "invalid": "整数を入力してください。",
     "envCopy": "{{env}} をコピー",
-    "envHint": "環境変数: {{env}}"
+    "envHint": "環境変数: {{env}}",
+    "moreInfo": "More about {{title}}"
   },
   "toast": {
     "saved": "{{title}} を保存しました。",

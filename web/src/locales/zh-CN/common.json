@@ -111,7 +111,7 @@
     },
     "summary": "{{total}} 项检查中有 {{pass}} 项通过",
     "allClear": "所有检查均已通过。无需你处理。",
-    "needsAction": "需要处理"
+    "needsAction": "需要修复"
   },
   "healthExplain": {
     "label": "原因",
@@ -524,7 +524,9 @@
     },
     "breadcrumb": {
       "label": "面包屑导航",
-      "home": "首页"
+      "home": "首页",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "首页",
@@ -557,6 +559,7 @@
       "firewall": "防火墙",
       "private-networks": "专用网络",
       "nodes": "服务器",
+      "clusters": "Kubernetes",
       "network": "拓扑",
       "cdn": "CDN 与缓存",
       "registry": "镜像仓库",
@@ -611,7 +614,7 @@
       "changelog": "更新日志",
       "help": "帮助",
       "docs": "文档",
-      "allNormal": "所有系统正常",
+      "allNormal": "一切运行正常",
       "issues_other": "{{count}} 个问题需要处理"
     },
     "banner": {
@@ -1159,6 +1162,13 @@
       "title": "无法加载项目",
       "description": "{{error}}",
       "retry": "重试"
+    },
+    "card": {
+      "actions": "Actions for {{name}}",
+      "pinned": "Pinned",
+      "clone": "Clone",
+      "delete": "Delete",
+      "created": "Created {{when}}"
     }
   },
   "apiError": {

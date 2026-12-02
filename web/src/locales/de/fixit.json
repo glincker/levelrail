@@ -46,7 +46,12 @@
     "title": "Zustand der Einstellungen",
     "loading": "Diese Instanz wird geprüft...",
     "summary": "{{failing}} von {{total}} Prüfungen erfordern Aufmerksamkeit",
-    "allGood": "Nichts erfordert Aufmerksamkeit."
+    "allGood": "Nichts erfordert Aufmerksamkeit.",
+    "score": "{{passing}} of {{total}} passing",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks"
   },
   "blockers_one": "{{count}} Blocker, {{dependent}} hängen davon ab",
   "blockers_other": "{{count}} Blocker, {{dependent}} hängen davon ab",
@@ -110,5 +115,8 @@
     "openFullLogs": "Vollständige Logs öffnen",
     "crashSummary": "{{count}} Neustarts in den letzten {{minutes}} Minuten.",
     "sectionWarnings": "Warnungen ({{count}})"
-  }
+  },
+  "fixShort": "Fix",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details"
 }

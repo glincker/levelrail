@@ -16,7 +16,10 @@ import {
   DumpEncryptionBadge,
   EnableDumpEncryptionButton,
 } from './BackupTargetEncryption'
-import { useTestBackupTarget } from '../queries/backupTargets'
+import {
+  useDrillBackupTarget,
+  useTestBackupTarget,
+} from '../queries/backupTargets'
 import type { BackupTarget } from '../types/backupTarget'
 import { labelOf } from '@/lib/labelOf'
 
@@ -63,6 +66,60 @@ function TestButton({ target }: { target: BackupTarget }) {
       {testTarget.isPending
         ? t('backupTargetsPage.table.testing')
         : t('backupTargetsPage.table.test')}
+    </Button>
+  )
+}
+
+// Runs the upload, read back and delete drill. A passing drill whose
+// credentials can still delete objects gets a warning toast on top.
+function DrillButton({ target }: { target: BackupTarget }) {
+  const { t } = useTranslation('settings')
+  const drill = useDrillBackupTarget()
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={drill.isPending}
+      onClick={() => {
+        drill.mutate(target.id, {
+          onSuccess: (rep) => {
+            const name = target.name
+            if (!rep.ok) {
+              toast.add({
+                title: t('backupTargetsPage.table.drillFailed', { name }),
+                description: rep.error,
+                type: 'error',
+              })
+              return
+            }
+            toast.add({
+              title: t('backupTargetsPage.table.drillOk', { name }),
+              type: 'success',
+            })
+            if (rep.delete_allowed) {
+              toast.add({
+                title: t('backupTargetsPage.table.drillDeleteAllowed'),
+                type: 'warning',
+              })
+            }
+          },
+          onError: (error) => {
+            toast.add({
+              title: t('backupTargetsPage.table.drillFailed', {
+                name: target.name,
+              }),
+              description: error.message,
+              type: 'error',
+            })
+          },
+        })
+      }}
+    >
+      <UploadGlassIcon className="size-5" aria-hidden="true" />
+      {drill.isPending
+        ? t('backupTargetsPage.table.drilling')
+        : t('backupTargetsPage.table.drill')}
     </Button>
   )
 }
@@ -167,6 +224,7 @@ export function BackupTargetTable({
         <div className="flex flex-wrap items-center justify-end gap-2">
           <EnableDumpEncryptionButton target={target} />
           <TestButton target={target} />
+          <DrillButton target={target} />
           <DeleteBackupTargetDialog target={target} />
         </div>
       )}

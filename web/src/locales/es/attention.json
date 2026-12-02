@@ -1,7 +1,7 @@
 {
   "deviceLogin": {
     "tableLabel": "Inicios de sesión de CLI pendientes",
-    "bannerTitle": "Un inicio de sesión de CLI espera tu aprobación",
+    "bannerTitle": "Un inicio de sesión desde la línea de comandos necesita tu aprobación",
     "bannerMore_one": "{{count}} inicio de sesión más está en espera.",
     "bannerMore_other": "{{count}} inicios de sesión más están en espera.",
     "codeLabel": "Código",

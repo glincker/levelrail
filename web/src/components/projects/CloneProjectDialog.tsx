@@ -118,14 +118,25 @@ export function CloneProjectDialog({
   projectId,
   projectName,
   size = 'sm',
+  open: controlledOpen,
+  onOpenChange,
 }: {
   projectId: string
   projectName: string
   size?: 'sm' | 'icon-sm'
+  /** Controlled mode: a menu item opens the dialog and no trigger button renders. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
   const { t } = useTranslation('projectClone')
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+  const [innerOpen, setInnerOpen] = useState(false)
+  const controlled = controlledOpen !== undefined
+  const open = controlled ? controlledOpen : innerOpen
+  const setOpen = (next: boolean) => {
+    setInnerOpen(next)
+    onOpenChange?.(next)
+  }
   const [name, setName] = useState(`${projectName}-copy`)
   const [envVars, setEnvVars] = useState(true)
   const [settings, setSettings] = useState(true)
@@ -167,18 +178,20 @@ export function CloneProjectDialog({
         }
       }}
     >
-      <DialogTrigger
-        render={
-          <Button
-            variant="outline"
-            size={size}
-            aria-label={size === 'icon-sm' ? t('trigger') : undefined}
-          />
-        }
-      >
-        <CopyGlassIcon size="1.4em" aria-hidden="true" />
-        {size === 'icon-sm' ? null : t('trigger')}
-      </DialogTrigger>
+      {controlled ? null : (
+        <DialogTrigger
+          render={
+            <Button
+              variant="outline"
+              size={size}
+              aria-label={size === 'icon-sm' ? t('trigger') : undefined}
+            />
+          }
+        >
+          <CopyGlassIcon size="1.4em" aria-hidden="true" />
+          {size === 'icon-sm' ? null : t('trigger')}
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>

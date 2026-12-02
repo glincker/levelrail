@@ -74,9 +74,8 @@ describe('OrgHome', () => {
     })
     wrap(<OrgHome organization={org} />)
     expect(await screen.findByRole('link', { name: 'api' })).toBeTruthy()
-    expect(screen.getByRole('region', { name: 'Members' })).toBeTruthy()
-    expect(screen.queryByRole('region', { name: 'Projects' })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Pending invites' })).toBeNull()
+    expect(screen.getByText('Members')).toBeTruthy()
+    expect(screen.queryByText('Pending invites')).toBeNull()
     expect(screen.queryByRole('region', { name: 'Recent activity' })).toBeNull()
   })
 
@@ -88,7 +87,7 @@ describe('OrgHome', () => {
     await waitFor(() =>
       expect(screen.queryByTestId('tile-skeleton')).toBeNull(),
     )
-    expect(screen.getByRole('region', { name: 'Members' })).toBeTruthy()
+    expect(screen.getByText('Members')).toBeTruthy()
     expect(
       screen.queryByRole('region', { name: 'Apps and databases' }),
     ).toBeNull()

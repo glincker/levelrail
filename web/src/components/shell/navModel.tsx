@@ -138,7 +138,7 @@ export const REGISTRY_GROUP_PATHS = [
   '/settings/registry-credentials',
 ] as const
 
-// Cloud providers move under Integrations; /clusters stays a Servers tab.
+// Cloud providers move under Integrations.
 export const INTEGRATIONS_GROUP_PATHS = [
   '/settings/integrations',
   '/settings/git-connections',
@@ -301,7 +301,12 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Servers',
         to: '/nodes',
         icon: glass('Server'),
-        alsoActive: ['/clusters'],
+      },
+      {
+        id: 'clusters',
+        label: 'Kubernetes',
+        to: '/clusters',
+        icon: glass('Boxes'),
       },
       {
         id: 'integrations',
@@ -407,7 +412,6 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     '/security/image-scanning',
     glass('ShieldAlert'),
   ),
-  folded('clusters', 'Kubernetes', '/clusters', glass('Boxes')),
   folded(
     'bootstrap',
     'Bootstrap scripts',
@@ -812,3 +816,5 @@ export function pinnedGlobalItems(
     return found && found.id !== 'projects' ? [found] : []
   })
 }
+
+// id: 1094c0277111

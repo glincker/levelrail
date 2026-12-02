@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
@@ -5,7 +6,14 @@ import { toast } from '@/components/ui/toast'
 import { useRevokeToken } from '../queries/tokens'
 import type { TokenResource } from '../types/token'
 
-export function RevokeTokenDialog({ token }: { token: TokenResource }) {
+export function RevokeTokenDialog({
+  token,
+  renderTrigger,
+}: {
+  token: TokenResource
+  /** Replaces the default Revoke button, e.g. with a row menu that calls open. */
+  renderTrigger?: (open: () => void) => ReactNode
+}) {
   const { t } = useTranslation('common')
   const revokeToken = useRevokeToken()
 
@@ -37,11 +45,15 @@ export function RevokeTokenDialog({ token }: { token: TokenResource }) {
 
   return (
     <ConfirmAction
-      trigger={(openDialog) => (
-        <Button variant="destructive" size="sm" onClick={openDialog}>
-          {t('confirmAction.token.trigger', { defaultValue: 'Revoke' })}
-        </Button>
-      )}
+      trigger={(openDialog) =>
+        renderTrigger ? (
+          renderTrigger(openDialog)
+        ) : (
+          <Button variant="destructive" size="sm" onClick={openDialog}>
+            {t('confirmAction.token.trigger', { defaultValue: 'Revoke' })}
+          </Button>
+        )
+      }
       title={t('confirmAction.token.title', {
         defaultValue: 'Revoke "{{name}}"?',
         name: token.name,

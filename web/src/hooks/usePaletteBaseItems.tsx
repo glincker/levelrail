@@ -6,9 +6,13 @@ import {
   GlobeGlassIcon,
   KeyboardGlassIcon,
   TerminalGlassIcon,
+  UsersGlassIcon,
 } from '@thesvg/ui-react'
 import { usePageActions } from '@/lib/pageActions'
 import { openCliModal } from '@/lib/cliModalStore'
+import { openOrgSwitcher } from '@/lib/orgSwitcherStore'
+import { useQuery } from '@tanstack/react-query'
+import { teamListQueryOptions } from '../queries/teams'
 import { useTheme, type Theme } from '../components/ThemeProvider'
 import {
   mergeSettingsEntries,
@@ -58,6 +62,8 @@ export function usePaletteBaseItems(
   const appTabItems = useAppTabPaletteItems()
   const mailItems = useMailPaletteItems()
   const settingsEntries = useSettingsPaletteEntries()
+  const { data: orgs } = useQuery(teamListQueryOptions())
+  const multiOrg = (orgs?.length ?? 0) > 1
 
   return React.useMemo<PaletteItem[]>(() => {
     const go =
@@ -121,6 +127,16 @@ export function usePaletteBaseItems(
         run: onShowShortcuts,
       })
     }
+    if (multiOrg) {
+      items.push({
+        key: 'action-switch-org',
+        label: t('switchOrg'),
+        keywords: t('switchOrgKeywords'),
+        group: 'Actions',
+        icon: <UsersGlassIcon size="1.4em" />,
+        run: openOrgSwitcher,
+      })
+    }
     items.push({
       key: 'action-cli-setup',
       label: tCli('cliModal.openAction'),
@@ -139,6 +155,7 @@ export function usePaletteBaseItems(
     resourceItems,
     appTabItems,
     mailItems,
+    multiOrg,
     onShowShortcuts,
     pageActions,
     settingsEntries,

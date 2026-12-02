@@ -696,5 +696,17 @@
     "noGrants": "Sin permisos especiales",
     "loading": "Cargando plantilla",
     "notFound": "Este servidor no tiene una plantilla llamada {{id}}."
+  },
+  "tagBrowse": {
+    "button": "Ver etiquetas",
+    "public": "Etiquetas de {{image}} en Docker Hub (vista pública).",
+    "signedIn": "Etiquetas de {{image}} en Docker Hub, leídas con su token guardado.",
+    "filter": "Empieza por",
+    "loading": "Cargando etiquetas",
+    "failed": "No se pudieron cargar las etiquetas: {{message}}",
+    "none": "No se encontraron etiquetas.",
+    "more": "Hay más etiquetas. Escriba el inicio de una etiqueta para acotar la lista.",
+    "limit": "Quedan {{remaining}} de {{limit}} descargas de imágenes en esta ventana.",
+    "limitLow": "Solo quedan {{remaining}} de {{limit}} descargas de imágenes. Conecte un token de Docker Hub para subir el límite."
   }
 }

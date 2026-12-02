@@ -46,7 +46,12 @@
     "title": "Salud de los ajustes",
     "loading": "Comprobando esta instancia...",
     "summary": "{{failing}} de {{total}} comprobaciones requieren atención",
-    "allGood": "Nada requiere atención."
+    "allGood": "Nada requiere atención.",
+    "score": "{{passing}} of {{total}} passing",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks"
   },
   "blockers_one": "{{count}} bloqueo, {{dependent}} dependen de él",
   "blockers_other": "{{count}} bloqueos, {{dependent}} dependen de ellos",
@@ -110,5 +115,8 @@
     "openFullLogs": "Abrir registros completos",
     "crashSummary": "{{count}} reinicios en los últimos {{minutes}} minutos.",
     "sectionWarnings": "Advertencias ({{count}})"
-  }
+  },
+  "fixShort": "Fix",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details"
 }

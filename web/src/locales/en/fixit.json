@@ -46,7 +46,12 @@
     "title": "Settings health",
     "loading": "Checking this instance...",
     "summary": "{{failing}} of {{total}} checks need attention",
-    "allGood": "Nothing needs attention."
+    "allGood": "Nothing needs attention.",
+    "score": "{{passing}} of {{total}} passing",
+    "passingLine_one": "{{count}} check passing",
+    "passingLine_other": "{{count}} checks passing",
+    "showPassing": "Show passing checks",
+    "hidePassing": "Hide passing checks"
   },
   "blockers_one": "{{count}} blocker, {{dependent}} depend on it",
   "blockers_other": "{{count}} blockers, {{dependent}} depend on them",
@@ -110,5 +115,8 @@
     "openFullLogs": "Open full logs",
     "crashSummary": "{{count}} restarts in the last {{minutes}} minutes.",
     "sectionWarnings": "Warnings ({{count}})"
-  }
+  },
+  "fixShort": "Fix",
+  "showDetails": "Show details",
+  "hideDetails": "Hide details"
 }

@@ -22,10 +22,9 @@ vi.mock('../../queries/projects', () => ({
 vi.mock('../../components/CreateProjectDialog', () => ({
   CreateProjectDialog: () => <button type="button">New project</button>,
 }))
-vi.mock('../../components/ProjectRow', () => ({
-  PROJECT_LIST_GRID: '',
-  ProjectRow: () => <div />,
-  RowSkeleton: () => <div />,
+vi.mock('../../components/ProjectCard', () => ({
+  ProjectCard: () => <div />,
+  ProjectCardSkeleton: () => <div />,
 }))
 
 function renderProjects() {
