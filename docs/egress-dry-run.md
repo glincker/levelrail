@@ -55,3 +55,11 @@ Use `--json` for the full body, or call `GET /api/v1/apps/{name}/egress-report`.
 ## Ports and port ranges
 
 Allowlist entries take `host:port` or `host:first-last`, for example `api.example.com:8000-8100`. A single port behaves exactly as before. The range end must be at or above the start, and one entry may cover at most `dns.egress_max_port_span` ports (default `1024`, range 1 to 65535, live), because every port becomes one firewall set member per resolved address. The API takes `port` plus an optional `port_end`. The report still matches names only, ports are enforced by the egress sidecar. The sidecar script change is checked by unit tests only, not on a real host.
+
+## Status and limits
+
+- The saved dry run log and the port range entries are covered by unit tests. The firewall change for port ranges has not been proven on a real host, so test an allowlist on a staging app before you rely on it.
+- The log stores names the app asked the mesh DNS server for. Connections to a bare IP address never appear in it.
+- `levelrail-cli apps egress log` and the report both read the app's saved lookups, so an app that does not use the mesh DNS server shows nothing.
+
+Tracked in [issue 1850](https://github.com/glincker/levelrail/issues/1850).

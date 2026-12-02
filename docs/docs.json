@@ -236,6 +236,7 @@
               "docker",
               "zero-downtime-deploys",
               "rollout-control",
+              "agent-update-waves",
               "preview-environments",
               "deploy-contexts"
             ],
