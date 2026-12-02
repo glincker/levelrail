@@ -696,5 +696,17 @@
     "noGrants": "No special grants",
     "loading": "Loading template",
     "notFound": "This server has no template called {{id}}."
+  },
+  "tagBrowse": {
+    "button": "Browse tags",
+    "public": "Tags of {{image}} on Docker Hub (public view).",
+    "signedIn": "Tags of {{image}} on Docker Hub, read with your saved token.",
+    "filter": "Starts with",
+    "loading": "Loading tags",
+    "failed": "Could not load tags: {{message}}",
+    "none": "No tags found.",
+    "more": "More tags exist. Type the start of a tag to narrow the list.",
+    "limit": "{{remaining}} of {{limit}} image pulls left in this window.",
+    "limitLow": "Only {{remaining}} of {{limit}} image pulls left. Connect a Docker Hub token to raise the limit."
   }
 }

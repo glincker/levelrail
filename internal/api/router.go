@@ -819,6 +819,7 @@ type Router struct {
 	registryCatalog              RegistryCatalogClient                                      // always set (NewRouter defaults it to a real *registrycatalog.Client, which needs no configuration to construct), overridable in this package's own tests the same way githubAppClient is
 	registryCatalogExternal      RegistryCatalogClient                                      // guarded client for operator-supplied registry addresses; nil falls back to registryCatalog (tests)
 	registryCatalogSecrets       RegistryCatalogSecrets                                     // nil is valid: GET /api/v1/registry/repositories and /api/v1/registry/tags return 501, same shape as registrySecrets above
+	dockerHubTagCache            dockerHubTagCache                                          // zero is valid: in-memory tag picker results
 	dockerHubClient              DockerHubClient                                            // always set (NewRouter defaults it to a real *dockerhub.Client, unauthenticated so no secrets wiring needed), overridable in this package's own tests the same way registryCatalog is
 	emailSender                  email.Sender                                               // nil is valid: forgot-password still returns its generic success response
 	dnsAuthority                 dnsAuthorityDeps                                           // zero is valid: the who-answers check uses the system resolver and host addresses

@@ -723,6 +723,7 @@ var Operations = map[string]Operation{
 	"handleDockerHubLimits":                    {Method: "GET", Path: "/api/v1/registry-credentials/{id}/limits", HasBody: false, Stream: false},
 	"handleDockerHubSearch":                    {Method: "GET", Path: "/api/v1/dockerhub/search", HasBody: false, Stream: false},
 	"handleDockerHubStatus":                    {Method: "GET", Path: "/api/v1/registry-credentials/{id}/dockerhub", HasBody: false, Stream: false},
+	"handleDockerHubTagBrowse":                 {Method: "GET", Path: "/api/v1/registries/dockerhub/tags", HasBody: false, Stream: false},
 	"handleDockerHubTags":                      {Method: "GET", Path: "/api/v1/dockerhub/repositories/{namespace}/{repo}/tags", HasBody: false, Stream: false},
 	"handleDoctorExplain":                      {Method: "GET", Path: "/api/v1/doctor/explain", HasBody: false, Stream: false},
 	"handleDoctorReachability":                 {Method: "GET", Path: "/api/v1/doctor/reachability", HasBody: false, Stream: false},

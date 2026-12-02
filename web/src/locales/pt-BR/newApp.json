@@ -704,5 +704,17 @@
     "notFound": "Este servidor não tem um template chamado {{id}}.",
     "platforms": "Plataformas",
     "title": "Template de um link"
+  },
+  "tagBrowse": {
+    "button": "Ver tags",
+    "public": "Tags de {{image}} no Docker Hub (visão pública).",
+    "signedIn": "Tags de {{image}} no Docker Hub, lidas com o seu token salvo.",
+    "filter": "Começa com",
+    "loading": "Carregando tags",
+    "failed": "Não foi possível carregar as tags: {{message}}",
+    "none": "Nenhuma tag encontrada.",
+    "more": "Existem mais tags. Digite o início de uma tag para reduzir a lista.",
+    "limit": "Restam {{remaining}} de {{limit}} downloads de imagem nesta janela.",
+    "limitLow": "Restam só {{remaining}} de {{limit}} downloads de imagem. Conecte um token do Docker Hub para aumentar o limite."
   }
 }

@@ -688,5 +688,17 @@
     "notFound": "このサーバーには{{id}}という名前のテンプレートがありません。",
     "platforms": "プラットフォーム",
     "title": "リンクからのテンプレート"
+  },
+  "tagBrowse": {
+    "button": "タグを見る",
+    "public": "Docker Hub 上の {{image}} のタグ(公開ビュー)。",
+    "signedIn": "Docker Hub 上の {{image}} のタグ(保存済みトークンで取得)。",
+    "filter": "先頭の文字",
+    "loading": "タグを読み込み中",
+    "failed": "タグを読み込めませんでした: {{message}}",
+    "none": "タグが見つかりません。",
+    "more": "ほかにもタグがあります。タグの先頭を入力して絞り込んでください。",
+    "limit": "この期間のイメージ取得は残り {{remaining}} / {{limit}} 回です。",
+    "limitLow": "イメージ取得の残りは {{remaining}} / {{limit}} 回だけです。Docker Hub トークンを接続すると上限が上がります。"
   }
 }

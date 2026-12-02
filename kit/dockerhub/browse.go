@@ -72,6 +72,12 @@ type TagPage struct {
 // and falls back to the older route for a personal token the namespace
 // route refuses. Without a token only public repositories answer.
 func (c *Client) ListTagsPage(ctx context.Context, cred Credentials, namespace, repository string, page, pageSize int) (TagPage, error) {
+	return c.ListTagsMatching(ctx, cred, namespace, repository, "", page, pageSize)
+}
+
+// ListTagsMatching is ListTagsPage narrowed by Docker Hub's own name filter
+// (a substring match, so callers wanting a prefix filter the result).
+func (c *Client) ListTagsMatching(ctx context.Context, cred Credentials, namespace, repository, nameFilter string, page, pageSize int) (TagPage, error) {
 	if namespace == "" {
 		namespace = officialNamespace
 	}
@@ -79,6 +85,9 @@ func (c *Client) ListTagsPage(ctx context.Context, cred Credentials, namespace, 
 		page = 1
 	}
 	q := fmt.Sprintf("?page=%d&page_size=%d", page, pageSize)
+	if nameFilter != "" {
+		q += "&name=" + url.QueryEscape(nameFilter)
+	}
 	ns, repo := url.PathEscape(namespace), url.PathEscape(repository)
 	legacy := fmt.Sprintf("%s/v2/repositories/%s/%s/tags%s", c.baseURL(), ns, repo, q)
 	var out tagsResponse

@@ -1332,6 +1332,7 @@ levelrail-cli registry-credentials delete <id> [flags]
 levelrail-cli registry-credentials test <id> [flags]
 levelrail-cli registry-credentials repositories <id> [flags]
 levelrail-cli registry-credentials tags <id> <repository> [flags]
+levelrail-cli registries dockerhub tags <image> [--q PREFIX] [--limit N] [flags]
 levelrail-cli registry credentials list|vendors|add|test|delete [flags]
 levelrail-cli registry package-registries list|add|test|delete [flags]
 ```

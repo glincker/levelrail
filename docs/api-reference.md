@@ -2753,6 +2753,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agent-update/rollout/pause | AbilityRoot | handleAgentUpdateRolloutControl |
 | POST | /api/v1/agent-update/rollout/resume | AbilityRoot | handleAgentUpdateRolloutControl |
 | POST | /api/v1/agent-update/rollout/abort | AbilityRoot | handleAgentUpdateRolloutControl |
+| GET | /api/v1/registries/dockerhub/tags | AbilityRead | handleDockerHubTagBrowse |
 | POST | /mcp | Public |  |
 
 ## See also

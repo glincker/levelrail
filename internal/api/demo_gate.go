@@ -130,6 +130,7 @@ var demoReadDenylist = []string{
 	"/api/v1/apps/{name}/domains/{domain}/go-live",
 	"/api/v1/apps/{name}/domains/{domain}/dns-records",
 	"/api/v1/dockerhub/search",
+	"/api/v1/registries/dockerhub/tags",
 	"/api/v1/dockerhub/repositories/{namespace}/{repo}/tags",
 	"/api/v1/registry/repositories",
 	"/api/v1/registry/tags",

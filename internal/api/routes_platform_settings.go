@@ -115,6 +115,8 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/git-providers/{provider}/validate", rt.requireAbility(AbilityRoot, rt.handleValidateGitProvider))
 	mux.HandleFunc("GET /api/v1/dockerhub/search", rt.requireAbility(AbilityRead, rt.handleDockerHubSearch))
 	mux.HandleFunc("GET /api/v1/dockerhub/repositories/{namespace}/{repo}/tags", rt.requireAbility(AbilityRead, rt.handleDockerHubTags))
+	// Tag picker (dockerhub_tag_browse.go): saved token view for sensitive readers, anonymous otherwise; instance class like registry-credentials.
+	mux.HandleFunc("GET /api/v1/registries/dockerhub/tags", rt.requireAbility(AbilityRead, rt.handleDockerHubTagBrowse))
 
 	// Domains (centralized cross-app list, web/src/routes/domains):
 	// every service_domains row, AbilityRead like GET /api/v1/apps,

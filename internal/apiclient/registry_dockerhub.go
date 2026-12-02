@@ -2,6 +2,8 @@ package apiclient
 
 import (
 	"context"
+	"net/url"
+	"strconv"
 	"time"
 )
 
@@ -61,4 +63,35 @@ func (c *Client) GetDockerHubLimits(ctx context.Context, id string, refresh bool
 		path += "?refresh=true"
 	}
 	return getJSON[DockerHubLimitsResource](ctx, c, path)
+}
+
+// DockerHubTagEntry is one tag of GET /api/v1/registries/dockerhub/tags.
+type DockerHubTagEntry struct {
+	Name          string   `json:"name"`
+	SizeBytes     int64    `json:"size_bytes"`
+	UpdatedAt     string   `json:"updated_at,omitempty"`
+	Digest        string   `json:"digest,omitempty"`
+	Architectures []string `json:"architectures"`
+}
+
+// DockerHubTagBrowseResource mirrors GET /api/v1/registries/dockerhub/tags.
+type DockerHubTagBrowseResource struct {
+	Image         string                   `json:"image"`
+	Authenticated bool                     `json:"authenticated"`
+	Tags          []DockerHubTagEntry      `json:"tags"`
+	HasMore       bool                     `json:"has_more"`
+	PullLimit     *DockerHubLimitsResource `json:"pull_limit"`
+	Cached        bool                     `json:"cached"`
+}
+
+// BrowseDockerHubTags calls GET /api/v1/registries/dockerhub/tags.
+func (c *Client) BrowseDockerHubTags(ctx context.Context, image, prefix string, limit int) (DockerHubTagBrowseResource, error) {
+	q := url.Values{"image": {image}}
+	if prefix != "" {
+		q.Set("q", prefix)
+	}
+	if limit > 0 {
+		q.Set("limit", strconv.Itoa(limit))
+	}
+	return getJSON[DockerHubTagBrowseResource](ctx, c, "/api/v1/registries/dockerhub/tags?"+q.Encode())
 }

@@ -731,6 +731,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleDockerHubLimits": Operation("GET", "/api/v1/registry-credentials/{id}/limits", False, False),
     "handleDockerHubSearch": Operation("GET", "/api/v1/dockerhub/search", False, False),
     "handleDockerHubStatus": Operation("GET", "/api/v1/registry-credentials/{id}/dockerhub", False, False),
+    "handleDockerHubTagBrowse": Operation("GET", "/api/v1/registries/dockerhub/tags", False, False),
     "handleDockerHubTags": Operation("GET", "/api/v1/dockerhub/repositories/{namespace}/{repo}/tags", False, False),
     "handleDoctorExplain": Operation("GET", "/api/v1/doctor/explain", False, False),
     "handleDoctorReachability": Operation("GET", "/api/v1/doctor/reachability", False, False),

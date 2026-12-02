@@ -1950,6 +1950,7 @@ export const operations = {
   handlePrometheusRead: ["POST","/api/v1/prometheus/read",1,0],
   handleListRecentlyDeleted: ["GET","/api/v1/recently-deleted",0,0],
   handleRestoreRecentlyDeleted: ["POST","/api/v1/recently-deleted/{kind}/{name}/restore",1,0],
+  handleDockerHubTagBrowse: ["GET","/api/v1/registries/dockerhub/tags",0,0],
   handleListRegistryCredentials: ["GET","/api/v1/registry-credentials",0,0],
   handleCreateRegistryCredential: ["POST","/api/v1/registry-credentials",1,0],
   handleProbeDockerHub: ["POST","/api/v1/registry-credentials/dockerhub/test",1,0],
