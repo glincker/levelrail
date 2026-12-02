@@ -72,13 +72,11 @@ Limits are runtime settings (Settings, `levelrail-cli settings` or the API), see
 Install the `spark-local` template, then give a job a `spark` block instead of a command. Levelrail builds the `spark-submit` line, runs it in a fresh container of the app, and caps its memory. The job runs in local mode, with no Docker socket and no privileged flags.
 
 ```bash
-curl -X POST "$LEVELRAIL_URL/api/v1/apps/spark-local/jobs" \
-  -H "Authorization: Bearer $LEVELRAIL_TOKEN" -H "Content-Type: application/json" \
-  -d '{"name":"wordcount","schedule":"0 3 * * *",
-       "spark":{"application":"/opt/spark/work-dir/jobs/wordcount.py"}}'
+levelrail-cli jobs create spark-local wordcount --schedule "0 3 * * *" \
+  --spark /opt/spark/work-dir/jobs/wordcount.py
 ```
 
-For a one-shot run use `POST /api/v1/jobs` with `{"app":"spark-local","spark":{"application":"..."}}`.
+For a one-shot run use `levelrail-cli jobs run spark-local --spark /opt/spark/work-dir/jobs/wordcount.py --wait`. Repeat `--spark-arg` for job arguments, and set `--spark-master` or `--spark-log-dir` to change the defaults. The same preset is the `spark` block on `POST /api/v1/apps/<app>/jobs` and `POST /api/v1/jobs`.
 
 - `spark.application` is the job file, `spark.args` its arguments, `spark.master` is `local`, `local[N]` or `local[*]` (default `local[2]`).
 - The full driver log is written to a file under `spark.log_dir` (default `/opt/spark/work-dir/logs`, a folder of the template volume), one file per run. The same text is shown in the run output, which is cut to the usual output limit.

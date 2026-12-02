@@ -16,6 +16,7 @@ const jobsUsage = `Usage:
   %[1]s jobs list <app>
   %[1]s jobs get <app> <job>
   %[1]s jobs create <app> <name> --schedule CRON [flags] -- <command> [args...]
+  %[1]s jobs create <app> <name> --schedule CRON --spark FILE [--spark-arg ARG]...
   %[1]s jobs update <app> <job> [flags] [-- <command> [args...]]
   %[1]s jobs run <app> <job>
   %[1]s jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
@@ -67,6 +68,12 @@ Flags for create and update:
   --memory MB            memory limit in MiB for a fresh container
   --warn-after DURATION  alert when a run exceeds this
   --disabled             create the job disabled
+  --spark FILE           spark-submit job preset: the job file inside the app (no
+                         command needed; local mode, memory and timeout from the
+                         live jobs.spark_* settings)
+  --spark-arg ARG        argument for the job file (repeatable)
+  --spark-master M       local, local[N] or local[*] (default local[2])
+  --spark-log-dir DIR    where the driver log file lands (default set by the server)
 
 Run "%[1]s apps alerts create <app> --kind scheduled_task_failure
 --scheduled-task-id ID --restart-count-threshold 1" to be alerted on failure
@@ -111,6 +118,24 @@ type jobFlags struct {
 	overlap                                        string
 	alertOnFailure                                 *bool
 	keepRuns, keepDays                             *int
+	sparkApp, sparkMaster, sparkLogDir             string
+	sparkArgs                                      sparkArgList
+}
+
+// sparkArgList collects repeated --spark-arg values.
+type sparkArgList []string
+
+func (l *sparkArgList) String() string { return strings.Join(*l, " ") }
+func (l *sparkArgList) Set(v string) error {
+	*l = append(*l, v)
+	return nil
+}
+
+func (f jobFlags) sparkBody() *apiclient.JobSpark {
+	if f.sparkApp == "" {
+		return nil
+	}
+	return &apiclient.JobSpark{Application: f.sparkApp, Args: f.sparkArgs, Master: f.sparkMaster, LogDir: f.sparkLogDir}
 }
 
 func (f jobFlags) apply(req *scheduledTaskRequest) {
@@ -127,6 +152,7 @@ func (f jobFlags) apply(req *scheduledTaskRequest) {
 		req.ConcurrencyPolicy = f.overlap
 	}
 	req.AlertOnFailure, req.KeepRuns, req.KeepDays = f.alertOnFailure, f.keepRuns, f.keepDays
+	req.Spark = f.sparkBody()
 }
 
 // intPtrFlag parses a non-negative int flag into a pointer so unset stays nil.
@@ -166,6 +192,10 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 	})
 	fs.Func("keep-runs", "keep at most this many runs (0: server default)", intPtrFlag(&f.keepRuns))
 	fs.Func("keep-days", "keep runs for at most this many days (0: server default)", intPtrFlag(&f.keepDays))
+	fs.StringVar(&f.sparkApp, "spark", "", "spark-submit preset: job file path inside the app")
+	fs.Var(&f.sparkArgs, "spark-arg", "spark preset: argument for the job file (repeatable)")
+	fs.StringVar(&f.sparkMaster, "spark-master", "", "spark preset: local, local[N] or local[*]")
+	fs.StringVar(&f.sparkLogDir, "spark-log-dir", "", "spark preset: driver log directory")
 	fs.StringVar(&f.catchUp, "catch-up", "", "skip or run_once")
 	fs.DurationVar(&f.timeout, "timeout", 0, "per-attempt timeout")
 	fs.DurationVar(&f.retryBackoff, "retry-backoff", 0, "first retry delay")
@@ -195,7 +225,7 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 	pos := fs.Args()
 	label := "jobs " + verb
 	need := map[string]int{"list": 1, "get": 2, "create": 3, "update": 2, "run": 2, "history": 1, "logs": 2, "enable": 2, "disable": 2, "pause": 2, "resume": 2, "delete": 2, "next": 0}[verb]
-	if verb == "create" && f.mode == "http" {
+	if verb == "create" && (f.mode == "http" || f.sparkApp != "") {
 		need = 2
 	}
 	if len(pos) < need || (verb != "create" && verb != "update" && verb != "history" && len(pos) != need) || (verb == "history" && len(pos) > 2) {
@@ -231,10 +261,13 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		if f.mode == "http" && f.httpPath == "" {
 			return fail(newValidationError("--http-path is required with --mode http"))
 		}
-		if f.mode != "http" && len(pos) < 4 {
+		if f.mode != "http" && f.sparkApp == "" && len(pos) < 4 {
 			return fail(newValidationError("a command is required after -- (jobs create <app> <name> --schedule CRON -- <command>)"))
 		}
 		req := scheduledTaskRequest{Name: pos[1], Command: pos[2:], Enabled: !f.disabled}
+		if f.sparkApp != "" && len(pos) > 2 {
+			return fail(newValidationError("--spark builds the command; remove the arguments after the job name"))
+		}
 		f.apply(&req)
 		job, err := client.CreateJob(ctx, app, req)
 		if err != nil {

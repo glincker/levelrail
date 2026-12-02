@@ -2530,6 +2530,16 @@ type ScheduledTaskRequest struct {
 	AlertOnFailure *bool `json:"alert_on_failure,omitempty"`
 	KeepRuns       *int  `json:"keep_runs,omitempty"`
 	KeepDays       *int  `json:"keep_days,omitempty"`
+	// Spark builds the command, memory cap and timeout for a spark-submit job.
+	Spark *JobSpark `json:"spark,omitempty"`
+}
+
+// JobSpark mirrors the spark-submit job preset body.
+type JobSpark struct {
+	Application string   `json:"application"`
+	Args        []string `json:"args,omitempty"`
+	Master      string   `json:"master,omitempty"`
+	LogDir      string   `json:"log_dir,omitempty"`
 }
 
 // JobHTTP mirrors internal/api's jobHTTPResource. Background jobs are
