@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/diskguard"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 // ControlPlaneBackupManager is the surface the /system/backups routes need.
@@ -32,6 +33,15 @@ func WithControlPlaneBackups(m ControlPlaneBackupManager) Option {
 // scheduled snapshots are switched off, so it reports unknown, not a warning.
 func WithControlPlaneBackupScheduleDisabled(disabled bool) Option {
 	return func(rt *Router) { rt.cpBackupScheduleOff = disabled }
+}
+
+// cpBackupScheduleDisabled reads cp_backup.interval live; the boot option is
+// only the fallback when no settings service is wired.
+func (rt *Router) cpBackupScheduleDisabled() bool {
+	if rs := rt.RuntimeSettings(); rs != nil {
+		return rs.Duration(context.Background(), runtimesettings.KeyCPBackupInterval) == 0
+	}
+	return rt.cpBackupScheduleOff
 }
 
 func (rt *Router) cpBackupsOrNotImplemented(w http.ResponseWriter) (ControlPlaneBackupManager, bool) {

@@ -16,23 +16,6 @@ import (
 	"github.com/glincker/levelrail/internal/upgradehistory"
 )
 
-const (
-	defaultControlPlaneBackupInterval = 24 * time.Hour
-)
-
-func controlPlaneBackupInterval(logger *slog.Logger) time.Duration {
-	raw := os.Getenv("APP_CONTROL_PLANE_BACKUP_INTERVAL")
-	if raw == "" {
-		return defaultControlPlaneBackupInterval
-	}
-	d, err := time.ParseDuration(raw)
-	if err != nil || d < 0 {
-		logger.Warn("invalid APP_CONTROL_PLANE_BACKUP_INTERVAL, using the default", slog.String("value", raw))
-		return defaultControlPlaneBackupInterval
-	}
-	return d
-}
-
 // preMigrateSnapshotHook snapshots an existing database before pending
 // migrations run. A failed snapshot is logged, not fatal, so a full disk
 // cannot stop an upgrade the operator asked for.

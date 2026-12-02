@@ -154,7 +154,6 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		multiNodeOption(db),
 		api.WithNodeFailure(db, nodefailure.ConfigFromEnv(os.LookupEnv)),
 		api.WithNodeJoinTokenTTL(nodeJoinTokenTTL(logger)),
-		api.WithControlPlaneBackupScheduleDisabled(controlPlaneBackupInterval(logger) == 0),
 		api.WithDockerPinger(client),
 		api.WithImageLister(client),
 		api.WithContainerLister(client),

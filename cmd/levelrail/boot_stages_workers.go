@@ -312,9 +312,10 @@ func (s *bootState) startAlerting() {
 			logger.Error("status page sampler stopped", slog.String("error", err.Error()))
 		}
 	}()
-	if localScheduled := controlPlaneBackupInterval(logger) > 0; localScheduled || cpDR != nil {
-		alertingEngine.SetControlPlaneBackups(cpbackup.AlertSource{Local: cpbackup.NewManager(db, agentDataDir), Svc: cpDR, LocalScheduled: localScheduled}, 0)
-	}
+	// Always wired: cp_backup.interval is live, so scheduling can be turned on later.
+	alertingEngine.SetControlPlaneBackups(cpbackup.AlertSource{Local: cpbackup.NewManager(db, agentDataDir), Svc: cpDR, Scheduled: func() bool {
+		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyCPBackupInterval) > 0
+	}}, 0)
 	// Opt-in per app (AutoRollbackOnCrashloop, off by default), so wiring it unconditionally is safe.
 	alertingEngine.SetAutoRollback(db, engine)
 	// Opt-in per app (AutoRollbackOnSLOBurn, off by default), like the crashloop rollback.
