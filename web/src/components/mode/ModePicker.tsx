@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   BoxesGlassIcon,
   ContainerGlassIcon,
@@ -30,6 +31,11 @@ import {
   useRuntimeSettings,
   useSetRuntimeSetting,
 } from '@/queries/runtimeSettings'
+import {
+  deleteServerUiMode,
+  putServerUiMode,
+  serverUiModeKey,
+} from '@/queries/uiModeSync'
 import {
   useCreateDashboard,
   useDashboardTemplates,
@@ -64,6 +70,7 @@ export function ModePicker({
   const boards = useDashboards()
   const setSetting = useSetRuntimeSetting()
   const create = useCreateDashboard()
+  const queryClient = useQueryClient()
   const [picked, setPicked] = useState<UiMode | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -77,8 +84,21 @@ export function ModePicker({
       if (everyone) {
         await setSetting.mutateAsync({ key: UI_MODE_KEY, value: mode })
         setLocalMode(UI_MODE_USER_STORAGE_KEY, null)
+        await deleteServerUiMode().catch(() => undefined)
+        queryClient.setQueryData(serverUiModeKey, {
+          available: true,
+          mode: null,
+        })
       } else {
         setLocalMode(UI_MODE_USER_STORAGE_KEY, mode)
+        // The local copy already applies; a failed server write only limits the sync.
+        const saved = await putServerUiMode(mode).then(
+          () => true,
+          () => false,
+        )
+        if (saved) {
+          queryClient.setQueryData(serverUiModeKey, { available: true, mode })
+        }
       }
       setLocalMode(UI_MODE_DISMISSED_STORAGE_KEY, '1')
       if (diff.hiddenGroups !== null) {

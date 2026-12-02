@@ -75,6 +75,7 @@ var nullableFieldAllowlist = map[string]bool{
 	"/api/v1/me/onboarding dismissed_at":                     true,
 	"/api/v1/me/onboarding completed_at":                     true,
 	"/api/v1/me/preferences/appearance value":                true,
+	"/api/v1/me/preferences/ui-mode mode":                    true,
 	"/api/v1/migration/takeover/plan run":                    true,
 	// Null means no release is known yet; the dashboard types these string | null.
 	"/api/v1/updates latest_version":                    true,
