@@ -188,6 +188,29 @@
         "web/src/components/SettingsScopedSidebar.tsx",
         "web/src/components/settings/**"
       ]
+    },
+    {
+      "id": "app-runtime-options",
+      "route": "/apps/storefront-web/services",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-runtime-options.png",
+      "globs": [
+        "web/src/routes/apps/$name/services.tsx",
+        "web/src/components/apps/RuntimeOptionsCard.tsx",
+        "web/src/locales/en/runtimeOptions.json"
+      ]
+    },
+    {
+      "id": "dashboard-import",
+      "route": "/?board=start",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/dashboard-import.png",
+      "globs": [
+        "web/src/components/dashboard/ImportBoardDialog.tsx",
+        "web/src/components/dashboard/DashboardViews.tsx"
+      ]
     }
   ]
 }

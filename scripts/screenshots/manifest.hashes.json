@@ -1,1 +1,16 @@
-{}
+{
+  "alerts": "47c190f95c34266a",
+  "app-analysis": "03a14226a2feac7d",
+  "app-runtime-options": "7fbac4f0a9329095",
+  "apps-list": "b52f50c85e456405",
+  "dashboard-home": "3a1c754926de23a9",
+  "dashboard-import": "d1a7afa6db887243",
+  "deploy-history": "27c1b3d5e6dfa5aa",
+  "deployments-all": "4776901d5f037666",
+  "inbox": "26077620ec222829",
+  "new-app-wizard": "20a916f41090e947",
+  "nodes": "135ca554926ba20e",
+  "settings-hub": "a9f407c76a3781d5",
+  "status-page-admin": "1693c0b9500d2835",
+  "status-page-public": "225043d9cdc18814"
+}

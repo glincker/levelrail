@@ -86,8 +86,11 @@ fi
 
 # --- capture, one run per scenario --------------------------------------------------
 FAILED=0
-for scenario in $(jq -r --arg ids ",$ONLY_LIST," '[.shots[] | select($ids | contains("," + .id + ",")) | .scenario] | unique[]' "$MANIFEST"); do
-  ids="$(jq -r --arg s "$scenario" --arg ids ",$ONLY_LIST," '[.shots[] | select(.scenario==$s and ($ids | contains("," + .id + ","))) | .id] | join(",")' "$MANIFEST")"
+PICK='.shots[] | select(.id as $i | $ids | contains("," + $i + ","))'
+SCENARIOS="$(jq -r --arg ids ",$ONLY_LIST," "[$PICK | .scenario] | unique[]" "$MANIFEST")" || die "could not read scenarios from the manifest"
+[ -n "$SCENARIOS" ] || die "no scenario found for $ONLY_LIST, nothing captured"
+for scenario in $SCENARIOS; do
+  ids="$(jq -r --arg s "$scenario" --arg ids ",$ONLY_LIST," "[$PICK | select(.scenario==\$s) | .id] | join(\",\")" "$MANIFEST")" || die "could not read ids for $scenario"
   log "capturing [$ids] scenario=$scenario"
   if ONLY="$ids" SCENARIO="$scenario" "$SCRIPT_DIR/capture-demo.sh"; then
     IFS=, read -r -a arr <<<"$ids"

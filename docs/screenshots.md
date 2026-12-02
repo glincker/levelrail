@@ -85,6 +85,8 @@ Prerequisites are Go, Node/npm, Python 3 with Playwright, and shot-scraper. Set 
 
 Speed: the web bundle and binary are cached under `${XDG_CACHE_HOME:-$HOME/.cache}/levelrail-screenshots` and rebuilt only when the git HEAD or the `web/`, `cmd/`, `internal/` changes differ (`FORCE_BUILD=1` rebuilds). Dark and light run in parallel, each split into `SHOT_WORKERS` (default 4) `shot-scraper` processes, and every shot waits for the page to be ready (main mounted, no skeleton or `aria-busy`) with only a short floor (`WAIT_FLOOR_MS`, default 800). Subset runs: `ONLY="dashboard-home,apps-list"` (output names without `.png` or `-light`) and `THEMES=dark`. A timing summary prints at the end.
 
+`demo serve` refuses to start on a host that has a Docker socket. There, run it in an isolated Linux root without the socket (a container or VM chroot) and pass `DEMO_URL=http://127.0.0.1:<port>` to `capture-demo.sh` or `refresh.sh`.
+
 Use `capture.sh` for settings, setup and anything that needs real containers (logs, load balancer, database detail). The page list for the demo run lives in `scripts/screenshots/shots-demo.yml`.
 
 ## Targeted refresh
