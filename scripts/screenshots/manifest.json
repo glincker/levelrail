@@ -1,0 +1,193 @@
+{
+  "capture": "scripts/screenshots/capture-demo.sh",
+  "config": "scripts/screenshots/shots-demo.yml",
+  "shared": [
+    "web/src/index.css",
+    "web/src/styles/**",
+    "web/src/locales/en/nav.json",
+    "web/src/routes/__root.tsx",
+    "scripts/screenshots/shots-demo.yml",
+    "scripts/screenshots/capture-demo.sh",
+    "internal/demo/**"
+  ],
+  "shots": [
+    {
+      "id": "dashboard-home",
+      "route": "/?board=start",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/dashboard-home.png",
+      "globs": [
+        "web/src/routes/index.tsx",
+        "web/src/components/dashboard/**",
+        "web/src/components/dashboards/**",
+        "web/src/routes/dashboards.tsx"
+      ]
+    },
+    {
+      "id": "apps-list",
+      "route": "/apps/",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/apps-list.png",
+      "globs": [
+        "web/src/routes/apps/index.tsx",
+        "web/src/components/App*Row*.tsx",
+        "web/src/components/NewAppMenu.tsx"
+      ]
+    },
+    {
+      "id": "app-overview",
+      "route": "/apps/marketing-site/metrics",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-overview.png",
+      "globs": [
+        "web/src/routes/apps/$name.tsx",
+        "web/src/routes/apps/$name/metrics.tsx",
+        "web/src/components/Metric*.tsx"
+      ]
+    },
+    {
+      "id": "app-metrics",
+      "route": "/apps/marketing-site/metrics",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-metrics.png",
+      "globs": [
+        "web/src/routes/apps/$name/metrics.tsx",
+        "web/src/components/Metric*.tsx"
+      ]
+    },
+    {
+      "id": "deploy-history",
+      "route": "/apps/marketing-site/deploys",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/deploy-history.png",
+      "globs": [
+        "web/src/routes/apps/$name/deploys/**",
+        "web/src/components/Deploy*.tsx",
+        "web/src/components/deploy*/**"
+      ]
+    },
+    {
+      "id": "deployments-all",
+      "route": "/deployments",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/deployments-all.png",
+      "globs": [
+        "web/src/routes/deployments.tsx",
+        "web/src/components/deployments/**",
+        "web/src/components/Deploy*.tsx"
+      ]
+    },
+    {
+      "id": "nodes",
+      "route": "/nodes/",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/nodes.png",
+      "globs": [
+        "web/src/routes/nodes/**",
+        "web/src/components/Node*.tsx",
+        "web/src/components/nodes/**"
+      ]
+    },
+    {
+      "id": "alerts",
+      "route": "/alerts",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/alerts.png",
+      "globs": [
+        "web/src/routes/alerts*.ts*",
+        "web/src/components/Alert*.tsx",
+        "web/src/components/alertKindCopy.ts",
+        "web/src/locales/en/alert*.json"
+      ]
+    },
+    {
+      "id": "inbox",
+      "route": "/inbox",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/inbox.png",
+      "globs": [
+        "web/src/routes/inbox.tsx",
+        "web/src/components/inbox/**"
+      ]
+    },
+    {
+      "id": "app-releases",
+      "route": "/apps/marketing-site/overview",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-releases.png",
+      "globs": [
+        "web/src/routes/apps/$name/overview.tsx",
+        "web/src/components/*Release*.tsx",
+        "scripts/screenshots/demo-extra-seed.sql"
+      ]
+    },
+    {
+      "id": "app-analysis",
+      "route": "/apps/marketing-site/overview",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/app-analysis.png",
+      "globs": [
+        "web/src/routes/apps/$name/overview.tsx",
+        "web/src/components/*Analysis*.tsx"
+      ]
+    },
+    {
+      "id": "status-page-public",
+      "route": "/public/status",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/status-page-public.png",
+      "globs": [
+        "web/src/routes/status.tsx",
+        "web/src/components/StatusPage*.tsx"
+      ]
+    },
+    {
+      "id": "status-page-admin",
+      "route": "/settings/status-page",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/status-page-admin.png",
+      "globs": [
+        "web/src/routes/settings/status-page.tsx",
+        "web/src/components/StatusPage*.tsx",
+        "web/src/components/settings/**"
+      ]
+    },
+    {
+      "id": "new-app-wizard",
+      "route": "/apps/new",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/new-app-wizard.png",
+      "globs": [
+        "web/src/routes/apps/new.tsx",
+        "web/src/components/newapp/**"
+      ]
+    },
+    {
+      "id": "settings-hub",
+      "route": "/settings",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/settings-hub.png",
+      "globs": [
+        "web/src/routes/settings/index.tsx",
+        "web/src/components/SettingsCard.tsx",
+        "web/src/components/SettingsScopedSidebar.tsx",
+        "web/src/components/settings/**"
+      ]
+    }
+  ]
+}
