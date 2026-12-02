@@ -608,7 +608,11 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		}
 		// Traffic controls, backend side: cache and path forwarders sit
 		// right before the reverse proxy, behind auth and WAF.
-		handle = r.Policy.wrapBackend(r.Hosts[0], handle, opts.Hardening.streamCloseDelay())
+		streamDelay := opts.Hardening.streamCloseDelay()
+		if r.Tuning != nil && r.Tuning.StreamCloseDelay > 0 {
+			streamDelay = r.Tuning.StreamCloseDelay
+		}
+		handle = r.Policy.wrapBackend(r.Hosts[0], handle, streamDelay)
 		if r.Upstream != nil && (r.LB == nil || len(r.LB.Upstreams) == 0) {
 			// After forwarders so their path rules match the original path.
 			handle = r.Upstream.apply(handle)

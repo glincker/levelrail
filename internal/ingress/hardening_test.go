@@ -1,6 +1,7 @@
 package ingress
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -138,5 +139,34 @@ func TestForwardHandleStreamCloseDelay(t *testing.T) {
 		if !ok || rp.StreamCloseDelay != want {
 			t.Errorf("delay %s: handler = %+v, want stream_close_delay %q", delay, got[len(got)-1], want)
 		}
+	}
+}
+
+// A domain's own stream close delay must reach its path forwarders too.
+func TestBuildRoutesConfigForwarderHonorsDomainStreamCloseDelay(t *testing.T) {
+	h := DefaultHardening()
+	route := ProxyRoute{
+		Hosts:       []string{"ws.test"},
+		BackendDial: "127.0.0.1:1",
+		Tuning:      &DomainTuning{StreamCloseDelay: time.Minute},
+		Policy: &RoutePolicy{
+			Policy: trafficpolicy.Policy{Forwarders: &trafficpolicy.Forwarders{Rules: []trafficpolicy.Forwarder{
+				{Match: trafficpolicy.Match{Kind: trafficpolicy.MatchPrefix, Path: "/ws"}, Action: trafficpolicy.ActionApp, App: "ws"},
+			}}},
+			AppDials: map[string]string{"ws": "127.0.0.1:2"},
+			Limits:   trafficpolicy.DefaultLimits(),
+		},
+	}
+	cfg := hardenedConfig(t, "127.0.0.1:0", t.TempDir(), 80, h, []ProxyRoute{route}, nil)
+	raw, err := json.Marshal(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := string(raw)
+	if got := strings.Count(body, `"stream_close_delay":"1m0s"`); got != 2 {
+		t.Errorf("domain delay applied %d times, want 2 (proxy and forwarder)", got)
+	}
+	if strings.Contains(body, `"stream_close_delay":"24h0m0s"`) {
+		t.Error("instance default leaked past the domain delay")
 	}
 }
