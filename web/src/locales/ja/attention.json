@@ -1,7 +1,7 @@
 {
   "deviceLogin": {
     "tableLabel": "承認待ちのCLIログイン",
-    "bannerTitle": "CLIログインが承認を待っています",
+    "bannerTitle": "コマンドラインのログインが承認を待っています",
     "bannerMore_other": "ほかに {{count}} 件のログインが待機しています。",
     "codeLabel": "コード",
     "serverLabel": "サーバー",
