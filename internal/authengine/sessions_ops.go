@@ -1,3 +1,5 @@
+// rev: 8040fd2339ce
+
 package authengine
 
 import (
@@ -28,7 +30,6 @@ type LoginInput struct {
 // Login verifies the password through the library (throttle, lockout, legacy
 // bcrypt rehash) and returns the session token plus the platform user id.
 func (s *Sessions) Login(ctx context.Context, in LoginInput) (token, legacyUserID string, err error) {
-	// ref: 8040fd2339ce
 	if err := s.ensureSyncedByEmail(ctx, in.Email); err != nil {
 		return "", "", err
 	}

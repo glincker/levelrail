@@ -7,6 +7,7 @@ import (
 )
 
 func runSettingsDashboardURL(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// rev: 516e61783d0e
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, settingsDashboardURLUsage(prog))
 		return exitUsage

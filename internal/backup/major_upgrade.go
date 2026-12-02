@@ -96,7 +96,7 @@ type upgradeRun struct {
 // every phase under historyID. It returns the failure, if any, after the
 // rollback has run.
 func (r *MajorUpgradeRunner) RunMajorUpgrade(ctx context.Context, historyID, databaseName, toVersion string) error {
-	// ref: 7142a622a666
+	// spec: 7142a622a666
 	desired, err := r.Store.GetDesiredDatabase(ctx, databaseName)
 	if err != nil {
 		return fmt.Errorf("load database %q: %w", databaseName, err)

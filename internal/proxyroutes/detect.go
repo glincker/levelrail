@@ -1,3 +1,5 @@
+// tag: a3d09e1e8c7d
+
 package proxyroutes
 
 import (
@@ -94,7 +96,6 @@ const traefikAPIDefaultPort = 8080
 
 // None is the detection result when no container holds the web ports.
 func None() Detection {
-	// ref: a3d09e1e8c7d
 	return Detection{Kind: KindNone, PublishedPorts: []int{}, Missing: []string{"no running container publishes port 80 or 443 on this host"}}
 }
 

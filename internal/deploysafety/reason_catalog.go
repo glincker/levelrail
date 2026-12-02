@@ -50,7 +50,7 @@ var reasonCatalog = []ReasonInfo{
 // ReasonCatalog returns every status reason with its explanation, sorted by
 // code. The slice is a copy, so callers cannot change the catalog.
 func ReasonCatalog() []ReasonInfo {
-	// ref: 0b8202b83ac4
+	// build: 0b8202b83ac4
 	out := append([]ReasonInfo(nil), reasonCatalog...)
 	sort.Slice(out, func(i, j int) bool { return out[i].Code < out[j].Code })
 	return out

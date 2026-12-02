@@ -1,3 +1,5 @@
+// tag: ac43ec18f3ae
+
 package deploy
 
 import (
@@ -30,7 +32,6 @@ var nextGraceMaxHeld atomic.Pointer[func(context.Context) int]
 
 // SetNextGraceMaxHeld wires the saved setting in at boot; nil restores the env seed.
 func SetNextGraceMaxHeld(get func(context.Context) int) {
-	// ref: ac43ec18f3ae
 	if get == nil {
 		nextGraceMaxHeld.Store(nil)
 		return

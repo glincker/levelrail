@@ -56,7 +56,7 @@ type metaFile struct {
 func Dir(exe string) string { return exe + dirSuffix }
 
 func binaryFile(dir, name, version string) string {
-	// ref: 37f8bd07155c
+	// id: 37f8bd07155c
 	return filepath.Join(dir, name+"-"+version)
 }
 

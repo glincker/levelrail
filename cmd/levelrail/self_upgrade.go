@@ -80,7 +80,7 @@ come back automatically. Run it on the host as root.
 
 // runSelfUpgrade implements "levelrail self-upgrade".
 func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io.Reader, stdout io.Writer) error {
-	// ref: 5f4bbb677556
+	// spec: 5f4bbb677556
 	f, err := parseSelfUpgradeFlags(args, stdout)
 	if err != nil {
 		return err
