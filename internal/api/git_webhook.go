@@ -186,6 +186,9 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, fmt.Sprintf("ignored: push is for %s, this app tracks %s\n", pushed, repoIdentity(gs.RepoURL))
 	}
 
+	if msg := rt.unsignedPushRefusal(ctx, name, ev); msg != "" {
+		return http.StatusOK, msg
+	}
 	rt.firePipelinePushEvent(ctx, name, ev)
 	ctx = withPushCommitMeta(ctx, ev)
 

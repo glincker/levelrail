@@ -416,6 +416,9 @@ type PushEvent struct {
 	// author name, empty when the payload carries none.
 	HeadMessage string `json:"-"`
 	HeadAuthor  string `json:"-"`
+	// HeadVerified is true only when the payload itself says the head commit
+	// carries a valid signature. Providers that omit the flag leave it false.
+	HeadVerified bool `json:"-"`
 	// RepoNames and RepoURLs identify the repository the push is for
 	// (full_name, path_with_namespace, clone/ssh/html URLs). Empty when
 	// the payload does not say, which callers must treat as "unknown".
@@ -441,6 +444,10 @@ type pushCommit struct {
 	Added    []string `json:"added"`
 	Modified []string `json:"modified"`
 	Removed  []string `json:"removed"`
+	// Verification is sent by Gitea and Forgejo; GitHub and GitLab push payloads omit it.
+	Verification *struct {
+		Verified bool `json:"verified"`
+	} `json:"verification"`
 }
 
 // changedFromCommits unions the per-commit file lists, or returns nil when
@@ -538,6 +545,7 @@ func ParsePushEvent(body []byte) (PushEvent, error) {
 			ev.HeadCommitAt = t
 		}
 		ev.HeadMessage, ev.HeadAuthor = head.Message, head.Author.Name
+		ev.HeadVerified = head.Verification != nil && head.Verification.Verified
 	}
 	return ev, nil
 }

@@ -855,12 +855,14 @@ security.audit_sensitive_reads
 security.bind_allowed_roots
 security.bind_block_credential_dirs
 security.docker_guard_max_items
+security.passkey_required_roles
 security.protected_silence_max_days
 security.require_passkey_for_root
 security.role_grant_max_duration
 security.trust_loopback_forwarded_headers
 security.webhook_replay_protection
 security.webhook_replay_window
+security.webhook_require_signed_commits
 setup.https_issuing_window_minutes
 shell.section_timeout
 sizing.cpu_margin_pct
