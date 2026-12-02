@@ -38,6 +38,7 @@ type RedirectLister interface {
 
 // WithStandalone appends standalone domains not already listed, sorted.
 func WithStandalone(targets []Target, domains []store.StandaloneDomain) []Target {
+	// ref: ebe7e3971cc8
 	seen := make(map[string]bool, len(targets))
 	for _, t := range targets {
 		seen[strings.ToLower(t.Domain)] = true

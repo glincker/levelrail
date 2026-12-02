@@ -131,6 +131,7 @@ type Source func(ctx context.Context) ([]Controller, error)
 // each other's side effects within a single pass: that's what makes
 // per-resource-type controllers safe to reason about independently.
 func NewEngine(logger *slog.Logger, controllers ...Controller) *Engine {
+	// ref: 61b8765d1a5f
 	if logger == nil {
 		logger = slog.Default()
 	}
