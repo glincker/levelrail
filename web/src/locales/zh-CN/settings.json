@@ -4447,7 +4447,21 @@
     "never": "从未",
     "none": "无",
     "scheduleOff": "计划备份已关闭。",
-    "refresh": "刷新"
+    "refresh": "刷新",
+    "kept": "保留的副本",
+    "free": "磁盘剩余空间",
+    "freeValue": "剩余 {{free}} MB。低于 {{floor}} MB 时备份将暂停。",
+    "freeLow": "空间不足。腾出空间之前，定时备份将暂停。",
+    "nextRun": "下次备份",
+    "nextPrune": "下次清理",
+    "prunePending": "将删除的旧副本：{{count}}",
+    "nothingToPrune": "没有需要删除的内容",
+    "off": "已关闭",
+    "drill": "测试恢复",
+    "drilling": "测试中...",
+    "drillPass": "恢复测试通过。你的最新备份可以恢复。",
+    "drillFail": "恢复测试失败。请重新备份后再测试。",
+    "drillError": "无法运行恢复测试"
   },
   "localBackupStatus": {
     "title": "本地备份",

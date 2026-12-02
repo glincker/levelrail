@@ -147,3 +147,24 @@ func TestTickRespectsInterval(t *testing.T) {
 		t.Fatalf("got %d backups, want 1", len(list))
 	}
 }
+
+func TestRotationReportsKeptPruneAndNextRun(t *testing.T) {
+	m := scheduledManager(t, 7)
+	orig := diskFree
+	t.Cleanup(func() { diskFree = orig })
+	diskFree = func(string) (int64, error) { return 3 << 30, nil }
+	r := m.Rotation(5, 24*time.Hour)
+	if r.ScheduledCount != 7 || r.PrunePending != 2 {
+		t.Fatalf("rotation = %+v, want 7 kept and 2 pending", r)
+	}
+	if !r.FreeKnown || r.FreeBytes != 3<<30 {
+		t.Fatalf("free = %d known=%v", r.FreeBytes, r.FreeKnown)
+	}
+	newest, _, _ := m.Newest()
+	if !r.NextRunAt.Equal(newest.Add(24 * time.Hour)) {
+		t.Fatalf("next run = %v, want newest plus interval", r.NextRunAt)
+	}
+	if off := m.Rotation(5, 0); !off.NextRunAt.IsZero() {
+		t.Fatal("next run set while the schedule is off")
+	}
+}

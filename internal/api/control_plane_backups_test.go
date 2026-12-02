@@ -139,4 +139,9 @@ func TestControlPlaneBackups_Status(t *testing.T) {
 	if _, ok := got["retain"]; !ok {
 		t.Fatalf("missing retain: %v", got)
 	}
+	for _, k := range []string{"kept_count", "prune_pending", "min_free_mb"} {
+		if _, ok := got[k]; !ok {
+			t.Fatalf("missing %s: %v", k, got)
+		}
+	}
 }

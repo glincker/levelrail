@@ -4496,7 +4496,21 @@
     "never": "Never",
     "none": "None",
     "scheduleOff": "Scheduled backups are off.",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "kept": "Copies kept",
+    "free": "Free disk space",
+    "freeValue": "{{free}} MB free. Backups pause below {{floor}} MB.",
+    "freeLow": "Low on space. Scheduled backups will pause until you free some.",
+    "nextRun": "Next backup",
+    "nextPrune": "Next clean up",
+    "prunePending": "Removes old copies: {{count}}",
+    "nothingToPrune": "Nothing to remove",
+    "off": "Off",
+    "drill": "Test a restore",
+    "drilling": "Testing...",
+    "drillPass": "Restore test passed. Your newest backup can be restored.",
+    "drillFail": "Restore test failed. Take a fresh backup and test again.",
+    "drillError": "Restore test could not run"
   },
   "localBackupStatus": {
     "title": "Local backups",

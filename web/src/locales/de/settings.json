@@ -1147,7 +1147,21 @@
     "never": "Nie",
     "none": "Keine",
     "scheduleOff": "Geplante Backups sind ausgeschaltet.",
-    "refresh": "Aktualisieren"
+    "refresh": "Aktualisieren",
+    "kept": "Gespeicherte Kopien",
+    "free": "Freier Speicherplatz",
+    "freeValue": "{{free}} MB frei. Backups pausieren unter {{floor}} MB.",
+    "freeLow": "Wenig Platz. Geplante Backups pausieren, bis Platz frei wird.",
+    "nextRun": "Nächstes Backup",
+    "nextPrune": "Nächstes Aufräumen",
+    "prunePending": "Alte Kopien zu entfernen: {{count}}",
+    "nothingToPrune": "Nichts zu entfernen",
+    "off": "Aus",
+    "drill": "Wiederherstellung testen",
+    "drilling": "Test läuft...",
+    "drillPass": "Wiederherstellungstest bestanden. Dein neuestes Backup lässt sich wiederherstellen.",
+    "drillFail": "Wiederherstellungstest fehlgeschlagen. Erstelle ein neues Backup und teste erneut.",
+    "drillError": "Der Wiederherstellungstest konnte nicht laufen"
   },
   "backupTargetsPage": {
     "table": {

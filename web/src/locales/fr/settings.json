@@ -1158,7 +1158,21 @@
     "never": "Jamais",
     "none": "Aucune",
     "scheduleOff": "Les sauvegardes planifiées sont désactivées.",
-    "refresh": "Actualiser"
+    "refresh": "Actualiser",
+    "kept": "Copies conservées",
+    "free": "Espace disque libre",
+    "freeValue": "{{free}} Mo libres. Les sauvegardes se mettent en pause sous {{floor}} Mo.",
+    "freeLow": "Peu d'espace. Les sauvegardes planifiées sont en pause jusqu'à ce que vous libériez de la place.",
+    "nextRun": "Prochaine sauvegarde",
+    "nextPrune": "Prochain nettoyage",
+    "prunePending": "Anciennes copies à supprimer : {{count}}",
+    "nothingToPrune": "Rien à supprimer",
+    "off": "Désactivé",
+    "drill": "Tester une restauration",
+    "drilling": "Test en cours...",
+    "drillPass": "Test de restauration réussi. Votre sauvegarde la plus récente peut être restaurée.",
+    "drillFail": "Échec du test de restauration. Faites une nouvelle sauvegarde et réessayez.",
+    "drillError": "Le test de restauration n'a pas pu s'exécuter"
   },
   "backupTargetsPage": {
     "table": {

@@ -166,3 +166,43 @@ func sortedScheduled(m *Manager) ([]string, error) {
 	sort.Strings(out)
 	return out, nil
 }
+
+// Rotation is a read-only view of the scheduled local rotation for display.
+type Rotation struct {
+	ScheduledCount int
+	// PrunePending is how many scheduled backups the next run would delete.
+	PrunePending int
+	FreeBytes    int64
+	FreeKnown    bool
+	// NextRunAt is zero when the schedule is off.
+	NextRunAt time.Time
+}
+
+// Rotation reports what the scheduler holds and when it acts next, without changing anything.
+func (m *Manager) Rotation(retain int, interval time.Duration) Rotation {
+	var r Rotation
+	if names, err := sortedScheduled(m); err == nil {
+		r.ScheduledCount = len(names)
+		if retain < 1 {
+			retain = 1
+		}
+		if len(names) > retain {
+			r.PrunePending = len(names) - retain
+		}
+	}
+	probe := m.dir
+	if _, err := os.Stat(probe); err != nil {
+		probe = filepath.Dir(probe)
+	}
+	if free, err := diskFree(probe); err == nil {
+		r.FreeBytes, r.FreeKnown = free, true
+	}
+	if interval > 0 {
+		next := m.now().UTC()
+		if newest, ok, err := m.Newest(); err == nil && ok {
+			next = newest.Add(interval)
+		}
+		r.NextRunAt = next
+	}
+	return r
+}

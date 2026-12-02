@@ -4542,7 +4542,21 @@
     "never": "Nunca",
     "none": "Nenhum",
     "scheduleOff": "Os backups agendados estão desativados.",
-    "refresh": "Atualizar"
+    "refresh": "Atualizar",
+    "kept": "Cópias mantidas",
+    "free": "Espaço livre em disco",
+    "freeValue": "{{free}} MB livres. Os backups pausam abaixo de {{floor}} MB.",
+    "freeLow": "Pouco espaço. Os backups agendados vão pausar até você liberar espaço.",
+    "nextRun": "Próximo backup",
+    "nextPrune": "Próxima limpeza",
+    "prunePending": "Cópias antigas a remover: {{count}}",
+    "nothingToPrune": "Nada a remover",
+    "off": "Desativado",
+    "drill": "Testar uma restauração",
+    "drilling": "Testando...",
+    "drillPass": "Teste de restauração aprovado. Seu backup mais recente pode ser restaurado.",
+    "drillFail": "O teste de restauração falhou. Faça um backup novo e teste de novo.",
+    "drillError": "Não foi possível executar o teste de restauração"
   },
   "localBackupStatus": {
     "title": "Backups locais",

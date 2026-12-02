@@ -4496,7 +4496,21 @@
     "never": "Nunca",
     "none": "Ninguno",
     "scheduleOff": "Las copias programadas están desactivadas.",
-    "refresh": "Actualizar"
+    "refresh": "Actualizar",
+    "kept": "Copias guardadas",
+    "free": "Espacio libre en disco",
+    "freeValue": "{{free}} MB libres. Las copias se pausan por debajo de {{floor}} MB.",
+    "freeLow": "Poco espacio. Las copias programadas se pausarán hasta que liberes espacio.",
+    "nextRun": "Próxima copia",
+    "nextPrune": "Próxima limpieza",
+    "prunePending": "Copias antiguas a eliminar: {{count}}",
+    "nothingToPrune": "Nada que eliminar",
+    "off": "Desactivado",
+    "drill": "Probar una restauración",
+    "drilling": "Probando...",
+    "drillPass": "Prueba de restauración superada. Tu copia más reciente se puede restaurar.",
+    "drillFail": "La prueba de restauración falló. Haz una copia nueva y vuelve a probar.",
+    "drillError": "No se pudo ejecutar la prueba de restauración"
   },
   "localBackupStatus": {
     "title": "Copias locales",

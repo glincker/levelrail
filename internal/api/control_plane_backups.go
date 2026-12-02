@@ -101,12 +101,25 @@ type controlPlaneBackupStatusResource struct {
 	LastError   string     `json:"last_error,omitempty"`
 	Retain      int        `json:"retain"`
 	ScheduleOff bool       `json:"schedule_off"`
+	// Rotation view: how many scheduled copies exist, free space against the
+	// guard floor, and when the next run (which also prunes) is due.
+	KeptCount    int        `json:"kept_count"`
+	PrunePending int        `json:"prune_pending"`
+	FreeMB       *int64     `json:"free_mb,omitempty"`
+	MinFreeMB    int        `json:"min_free_mb"`
+	NextRunAt    *time.Time `json:"next_run_at,omitempty"`
+}
+
+// cpRotationReporter is implemented by the real manager; test fakes may skip it.
+type cpRotationReporter interface {
+	Rotation(retain int, interval time.Duration) cpbackup.Rotation
 }
 
 // handleControlPlaneBackupStatus sits beside the list route because the list
 // is a bare array that existing clients decode as one.
 func (rt *Router) handleControlPlaneBackupStatus(w http.ResponseWriter, _ *http.Request) {
-	if _, ok := rt.cpBackupsOrNotImplemented(w); !ok {
+	m, ok := rt.cpBackupsOrNotImplemented(w)
+	if !ok {
 		return
 	}
 	st := cpbackup.LocalBackupStatus()
@@ -115,8 +128,21 @@ func (rt *Router) handleControlPlaneBackupStatus(w http.ResponseWriter, _ *http.
 		LastErrorAt: optTime(st.LastErrorAt), LastError: st.LastError,
 		ScheduleOff: rt.cpBackupScheduleDisabled(),
 	}
+	var interval time.Duration
 	if rs := rt.RuntimeSettings(); rs != nil {
-		out.Retain = rs.Int(context.Background(), runtimesettings.KeyCPBackupRetain)
+		ctx := context.Background()
+		out.Retain = rs.Int(ctx, runtimesettings.KeyCPBackupRetain)
+		out.MinFreeMB = rs.Int(ctx, runtimesettings.KeyCPBackupMinFreeMB)
+		interval = rs.Duration(ctx, runtimesettings.KeyCPBackupInterval)
+	}
+	if rr, ok := m.(cpRotationReporter); ok {
+		rot := rr.Rotation(out.Retain, interval)
+		out.KeptCount, out.PrunePending = rot.ScheduledCount, rot.PrunePending
+		if rot.FreeKnown {
+			mb := rot.FreeBytes >> 20
+			out.FreeMB = &mb
+		}
+		out.NextRunAt = optTime(rot.NextRunAt)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

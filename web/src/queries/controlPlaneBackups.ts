@@ -32,6 +32,33 @@ export interface ControlPlaneBackupStatus {
   last_error?: string
   retain: number
   schedule_off: boolean
+  kept_count?: number
+  prune_pending?: number
+  free_mb?: number
+  min_free_mb?: number
+  next_run_at?: string
+}
+
+// POST /api/v1/backups/drill with control_plane: verifies the newest backup.
+export interface ControlPlaneDrillResult {
+  status: 'pass' | 'fail'
+  duration_ms?: number
+  error?: string
+}
+
+export async function drillControlPlaneBackup(): Promise<ControlPlaneDrillResult> {
+  const res = await fetch('/api/v1/backups/drill', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ control_plane: true }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `restore test failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as ControlPlaneDrillResult
 }
 
 export const controlPlaneBackupKeys = {
@@ -145,5 +172,12 @@ export function useDeleteControlPlaneBackup() {
     mutationFn: deleteControlPlaneBackup,
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: controlPlaneBackupKeys.all }),
+  })
+}
+
+export function useDrillControlPlaneBackup() {
+  return useApiMutation({
+    fn: drillControlPlaneBackup,
+    invalidate: [controlPlaneBackupKeys.all],
   })
 }

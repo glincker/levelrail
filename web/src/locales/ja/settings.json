@@ -1145,7 +1145,21 @@
     "never": "なし",
     "none": "なし",
     "scheduleOff": "スケジュールバックアップはオフです。",
-    "refresh": "更新"
+    "refresh": "更新",
+    "kept": "保存中のコピー",
+    "free": "ディスクの空き容量",
+    "freeValue": "空き {{free}} MB。{{floor}} MB を下回るとバックアップは一時停止します。",
+    "freeLow": "空き容量が少なくなっています。空きを確保するまで定期バックアップは一時停止します。",
+    "nextRun": "次のバックアップ",
+    "nextPrune": "次の整理",
+    "prunePending": "削除される古いコピー: {{count}}",
+    "nothingToPrune": "削除するものはありません",
+    "off": "オフ",
+    "drill": "復元をテスト",
+    "drilling": "テスト中...",
+    "drillPass": "復元テストに成功しました。最新のバックアップは復元できます。",
+    "drillFail": "復元テストに失敗しました。新しいバックアップを取ってもう一度お試しください。",
+    "drillError": "復元テストを実行できませんでした"
   },
   "backupTargetsPage": {
     "table": {

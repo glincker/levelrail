@@ -36,6 +36,8 @@ import {
   useVerifyControlPlaneBackup,
 } from '../queries/controlPlaneBackups'
 import type { ControlPlaneBackup } from '../queries/controlPlaneBackups'
+import { ControlPlaneDrillButton } from './ControlPlaneDrillButton'
+import { ControlPlaneRotationStatus } from './ControlPlaneRotationStatus'
 
 function StatusItem({
   label,
@@ -287,29 +289,33 @@ export function ControlPlaneBackupsCard() {
               </CardDescription>
             </div>
           </div>
-          <Button
-            size="sm"
-            disabled={create.isPending}
-            onClick={() => {
-              create.mutate(undefined, {
-                onSuccess: (b) => {
-                  toast.add({
-                    title: `Backup ${b.name} created.`,
-                    type: 'success',
-                  })
-                },
-                onError: (e) => {
-                  toast.add({ title: e.message, type: 'error' })
-                },
-              })
-            }}
-          >
-            {create.isPending ? 'Backing up...' : 'Back up now'}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {backups.length > 0 ? <ControlPlaneDrillButton /> : null}
+            <Button
+              size="sm"
+              disabled={create.isPending}
+              onClick={() => {
+                create.mutate(undefined, {
+                  onSuccess: (b) => {
+                    toast.add({
+                      title: `Backup ${b.name} created.`,
+                      type: 'success',
+                    })
+                  },
+                  onError: (e) => {
+                    toast.add({ title: e.message, type: 'error' })
+                  },
+                })
+              }}
+            >
+              {create.isPending ? 'Backing up...' : 'Back up now'}
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
         <BackupStatusStrip />
+        <ControlPlaneRotationStatus />
         <Banner
           variant="info"
           icon={<KeyGlassIcon size="1.4em" />}
