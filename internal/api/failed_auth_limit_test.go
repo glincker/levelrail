@@ -93,3 +93,23 @@ func TestFailedBearerThrottle_AuditsOncePerAddress(t *testing.T) {
 		t.Fatalf("audit row leaks the presented token: %s", blob)
 	}
 }
+
+func TestFailedBearerThrottle_FeedsAnomalyOnceWithoutToken(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	l := rt.failedAuth()
+	l.source, l.ratePerMinute = nil, 1
+	const secret = "rl-secretvalue-zzz" //nolint:gosec // fake fixture
+	for i := 0; i < 4; i++ {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/apps", nil)
+		req.RemoteAddr = "203.0.113.50:9"
+		req.Header.Set("Authorization", "Bearer "+secret)
+		rt.Handler().ServeHTTP(httptest.NewRecorder(), req)
+	}
+	ev := rt.sec.failures.recent(time.Now())
+	if len(ev) != 1 || ev[0].Kind != anomalyKindBearerIP || ev[0].Subject != "203.0.113.50" {
+		t.Fatalf("events = %+v, want one bearer_ip entry for the address", ev)
+	}
+	if strings.Contains(fmt.Sprintf("%+v", ev), "secretvalue") {
+		t.Fatal("anomaly entry contains token text")
+	}
+}

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
@@ -55,6 +56,8 @@ func (rt *Router) noteFailedAuthThrottled(_ context.Context, r *http.Request) {
 		return
 	}
 	rt.recordAuthAudit(r, "", auditFailedAuthThrottled, http.StatusTooManyRequests, nil)
+	// Only the address is recorded, never the token.
+	rt.sec.failures.addEvent(anomalyKindBearerIP, clientIP(r), time.Now())
 }
 
 func (rt *Router) failedAuthAuditLimiter() *apiRateLimiter {
