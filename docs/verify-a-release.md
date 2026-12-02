@@ -71,7 +71,7 @@ docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ js
 
 ### The CLI installer
 
-`install-cli.sh` and `install-cli.ps1` always check the SHA-256 checksum and refuse to install when it is missing or wrong. Without `cosign` they say so and verify the checksum only. When a release should carry a signature but the bundle cannot be fetched, the install stops. `LEVELRAIL_SKIP_VERIFY=1` installs on the checksum alone and prints a warning. `LEVELRAIL_SKIP_CHECKSUM=1` skips the checksum and is never the default. `install-cli.ps1` leaves an existing `lrail.exe` it did not create untouched and skips the completions instead of replacing it.
+`install-cli.sh` and `install-cli.ps1` always check the SHA-256 checksum and refuse to install when it is missing or wrong. Without `cosign` they say so and verify the checksum only. When a release should carry a signature but the bundle cannot be fetched, the install stops. `install-cli.ps1` installs per user, refuses to replace a `levelrail-cli.exe` that does not answer `version` like Levelrail, and leaves an existing `lrail.exe` it did not create untouched. There is no supported way to skip verification.
 
 ## Using a mirror
 
