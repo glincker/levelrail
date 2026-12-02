@@ -311,3 +311,41 @@ func TestStartPack_RejectsBadRange(t *testing.T) {
 		}
 	}
 }
+
+func TestSnapshotShowsAndEndsTimedRoles(t *testing.T) {
+	db := storetest.Open(t)
+	ctx := context.Background()
+	if err := db.CreateUser(ctx, store.User{ID: "user_t", Email: "t@example.com", DisplayName: "t", CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetUserRole(ctx, "user_t", "role_viewer"); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	if _, err := db.GrantTimedRole(ctx, "user_t", "role_admin", "x", now.Add(time.Hour), now); err != nil {
+		t.Fatal(err)
+	}
+	userRole := func() string {
+		t.Helper()
+		items, err := Snapshot(ctx, db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, it := range items {
+			if it.Kind == store.AccessSubjectUser && it.SubjectID == "user_t" {
+				return it.Role
+			}
+		}
+		t.Fatal("user missing from snapshot")
+		return ""
+	}
+	if got := userRole(); !strings.Contains(got, "temporary role admin until ") {
+		t.Fatalf("role = %q", got)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE role_grants SET expires_at = ?`, now.Add(-time.Minute).UTC().Format("2006-01-02T15:04:05.000000000Z")); err != nil {
+		t.Fatal(err)
+	}
+	if got := userRole(); strings.Contains(got, "temporary") || strings.Contains(got, "root") {
+		t.Fatalf("role after expiry = %q", got)
+	}
+}

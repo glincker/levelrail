@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { EnvApiError } from './envProtection'
 import { userKeys } from './users'
 import type { UserResource } from './users'
 
@@ -63,25 +64,47 @@ export function useEnvironmentChoices(enabled: boolean) {
 
 export interface AssignRoleRequest {
   userId: string
-  roleId: string
+  // Omitted writes only the grants, so a running expiry is left alone.
+  roleId?: string
   environmentIds?: string[]
+  // A Go duration such as "8h"; omitted means permanent.
+  expiresIn?: string
 }
 
 // Grants are written after the role so a role change that fails never
 // leaves grants saved for a user who still holds the old role.
-export async function assignRole(
-  req: AssignRoleRequest,
+async function putRole(
+  base: string,
+  roleId: string,
+  expiresIn?: string,
 ): Promise<UserResource> {
-  const base = `/api/v1/users/${encodeURIComponent(req.userId)}`
   const roleRes = await fetch(`${base}/role`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role_id: req.roleId }),
+    body: JSON.stringify({ role_id: roleId, expires_in: expiresIn }),
   })
+  // Throws EnvApiError so useStepUpGate can catch step_up_required.
   if (!roleRes.ok) {
-    throw await failed(roleRes, 'set role')
+    const body = (await roleRes.json().catch(() => null)) as {
+      error?: string
+      code?: string
+    } | null
+    throw new EnvApiError(
+      roleRes.status,
+      body?.error ?? `set role failed: ${roleRes.status}`,
+      body?.code ?? '',
+    )
   }
-  const user = (await roleRes.json()) as UserResource
+  return (await roleRes.json()) as UserResource
+}
+
+export async function assignRole(
+  req: AssignRoleRequest,
+): Promise<UserResource | null> {
+  const base = `/api/v1/users/${encodeURIComponent(req.userId)}`
+  const user = req.roleId
+    ? await putRole(base, req.roleId, req.expiresIn)
+    : null
   if (req.environmentIds) {
     const grantsRes = await fetch(`${base}/environment-grants`, {
       method: 'PUT',
@@ -97,7 +120,7 @@ export async function assignRole(
 
 export function useAssignRole() {
   const queryClient = useQueryClient()
-  return useMutation<UserResource, ApiError, AssignRoleRequest>({
+  return useMutation<UserResource | null, ApiError, AssignRoleRequest>({
     mutationFn: assignRole,
     onSuccess: (_user, req) => {
       void queryClient.invalidateQueries({ queryKey: userKeys.list() })

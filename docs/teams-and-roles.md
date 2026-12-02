@@ -143,7 +143,7 @@ Avatars are PNG or JPEG, checked from the header, decoded and stored as PNG. The
 
 ## Time-boxed role grants
 
-`PUT /api/v1/users/{id}/role` accepts `expires_in` (a duration such as `8h`) and a `step_up` password proof. The user holds the role until the time is up, then returns to the role they had before. The longest grant is the runtime setting `security.role_grant_max_duration` (default 720h). Expiry is checked on every authenticated request, so a signed-in session loses the access at once, not at the next sweep. Granting, expiring and ending a grant early each write an audit row (`role.grant_timed`, `role.grant_expired`, `role.grant_revoked`). A later permanent assignment cancels the grant. A user with no current role cannot receive one (`role_grant_no_prior_role`).
+`PUT /api/v1/users/{id}/role` accepts `expires_in` (a duration such as `8h`) and a `step_up` password proof. In the CLI use `levelrail-cli users role set <user> <role> --expires 8h` (or an RFC3339 time); in the dashboard pick a duration in **Change role**. The user list and each [access review](/compliance-evidence) show when a temporary role ends. The user holds the role until the time is up, then returns to the role they had before. The longest grant is the runtime setting `security.role_grant_max_duration` (default 720h). Expiry is checked on every authenticated request, so a signed-in session loses the access at once, not at the next sweep. Granting, expiring and ending a grant early each write an audit row (`role.grant_timed`, `role.grant_expired`, `role.grant_revoked`). A later permanent assignment cancels the grant. A user with no current role cannot receive one (`role_grant_no_prior_role`).
 
 ## Passkey required roles and signed commits
 

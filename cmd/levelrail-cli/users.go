@@ -46,7 +46,7 @@ func usersUsage(prog string) string {
   %[1]s users set-abilities <id> (--role ROLE | --abilities LIST) [flags]                          replace a user's abilities, directly or via a curated role
   %[1]s users delete <id> [flags]                                    remove a user
   %[1]s users roles [flags]                                          list the curated role presets --role accepts
-  %[1]s users role set <user> <role> [flags]                         assign a stored role (id or name)
+  %[1]s users role set <user> <role> [--expires 8h|TIME] [flags]     assign a stored role (id or name)
   %[1]s users grants get|set <user> [--environment ID ...] [flags]   read or replace a guest's environment grants
   %[1]s users require-password-change <id> [--off] [flags]           make a user choose a new password before signing in again
 

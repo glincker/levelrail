@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   IdCardLanyardGlassIcon,
@@ -25,13 +26,30 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { EnvironmentGrantsEditor } from './EnvironmentGrantsEditor'
+import { StepUpDialog } from '../env/StepUpDialog'
+import { useStepUpGate } from '../../hooks/useStepUpGate'
+import { formatDate } from '../../lib/format'
+import { isStepUpRequired } from '../../queries/envProtection'
 import { useRoles } from '../../queries/roles'
 import {
-  fetchGrants,
+  grantsQueryOptions,
   useAssignRole,
   useEnvironmentChoices,
 } from '../../queries/userAccess'
 import type { UserResource } from '../../queries/users'
+
+const STEP_UP_SCOPE = { action: 'manage', app: 'roles' } as const
+
+// Offered, and preselected, only while a temporary grant is running.
+const KEEP = { value: 'keep', label: 'userRole.keep' } as const
+
+const DURATIONS = [
+  { value: 'permanent', label: 'userRole.permanent' },
+  { value: '1h', label: 'userRole.hour1' },
+  { value: '8h', label: 'userRole.hours8' },
+  { value: '24h', label: 'userRole.hours24' },
+  { value: '168h', label: 'userRole.days7' },
+] as const
 
 export function UserRoleDialog({
   user,
@@ -45,50 +63,72 @@ export function UserRoleDialog({
   const [innerOpen, setInnerOpen] = useState(false)
   const open = controlled?.open ?? innerOpen
   const setOpen = controlled?.onOpenChange ?? setInnerOpen
-  const [roleId, setRoleId] = useState(user.role_id ?? '')
-  const [grants, setGrants] = useState<string[]>([])
+  // Null means untouched, so a dialog opened by its parent starts from the user.
+  const [roleChoice, setRoleChoice] = useState<string | null>(null)
+  const [grantsChoice, setGrantsChoice] = useState<string[] | null>(null)
+  const [durationChoice, setDurationChoice] = useState<string | null>(null)
   const { data: roles } = useRoles()
   const assign = useAssignRole()
+  // Other failures show in the dialog through assign.error.
+  const gate = useStepUpGate(() => undefined)
+
+  const roleId = roleChoice ?? user.role_id ?? ''
+  const active = Boolean(user.role_expires_at)
+  const duration = durationChoice ?? (active ? KEEP.value : 'permanent')
+  const durations = active ? [KEEP, ...DURATIONS] : DURATIONS
+  const roleChanged = roleId !== (user.role_id ?? '')
+  const keepRole = duration === KEEP.value && !roleChanged
+  const needsDuration = duration === KEEP.value && roleChanged
 
   const selected = roles.find((r) => r.id === roleId)
   const granted = selected?.visibility === 'granted'
   const environments = useEnvironmentChoices(open && granted)
+  const savedGrants = useQuery({
+    ...grantsQueryOptions(user.id),
+    enabled: open && granted,
+  })
+  // Grants are a full replace, so nothing is written before they are known.
+  const grants = grantsChoice ?? savedGrants.data
+  const nothingToSave = granted ? grants === undefined : keepRole
+  const saveError = isStepUpRequired(assign.error) ? null : assign.error
+  const failure = saveError ?? (granted ? savedGrants.error : null)
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
-    if (next) {
-      setRoleId(user.role_id ?? '')
-      setGrants([])
-      void fetchGrants(user.id)
-        .then(setGrants)
-        .catch(() => {
-          setGrants([])
-        })
-    } else {
+    if (!next) {
+      setRoleChoice(null)
+      setGrantsChoice(null)
+      setDurationChoice(null)
       assign.reset()
     }
   }
 
-  function handleSave() {
-    assign.mutate(
-      {
-        userId: user.id,
-        roleId,
-        ...(granted ? { environmentIds: grants } : {}),
-      },
-      {
-        onSuccess: () => {
-          setOpen(false)
-          toast.add({
-            title: t('userRole.toast', {
-              email: user.email,
-              role: selected?.name ?? '',
-            }),
-            type: 'success',
-          })
-        },
-      },
-    )
+  async function save() {
+    const timed = !keepRole && duration !== 'permanent'
+    await assign.mutateAsync({
+      userId: user.id,
+      ...(keepRole ? {} : { roleId }),
+      ...(granted ? { environmentIds: grants } : {}),
+      ...(timed ? { expiresIn: duration } : {}),
+    })
+    handleOpenChange(false)
+    const key = keepRole
+      ? 'userRole.toastGrants'
+      : timed
+        ? 'userRole.toastTimed'
+        : 'userRole.toast'
+    toast.add({
+      title: t(key, { email: user.email, role: selected?.name ?? '' }),
+      type: 'success',
+    })
+  }
+
+  function durationHelp() {
+    if (needsDuration) return t('userRole.chooseDuration')
+    if (!user.role_expires_at) return t('userRole.durationHint')
+    return t('userRole.until', {
+      time: formatDate(user.role_expires_at, ''),
+    })
   }
 
   return (
@@ -114,7 +154,7 @@ export function UserRoleDialog({
             <Select
               value={roleId}
               onValueChange={(next) => {
-                setRoleId(next ?? '')
+                setRoleChoice(next ?? '')
               }}
             >
               <SelectTrigger id="user-role-select" className="w-full">
@@ -134,22 +174,51 @@ export function UserRoleDialog({
               {selected?.description}
             </FieldDescription>
           </Field>
+          <Field>
+            <FieldLabel htmlFor="user-role-duration">
+              {t('userRole.durationLabel')}
+            </FieldLabel>
+            <Select
+              value={duration}
+              items={durations.map((d) => ({
+                value: d.value,
+                label: t(d.label),
+              }))}
+              onValueChange={(next) => {
+                setDurationChoice(next)
+              }}
+            >
+              <SelectTrigger id="user-role-duration" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {durations.map((d) => (
+                  <SelectItem key={d.value} value={d.value}>
+                    {t(d.label)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldDescription className="text-xs">
+              {durationHelp()}
+            </FieldDescription>
+          </Field>
           {granted ? (
             <EnvironmentGrantsEditor
               environments={environments.data ?? []}
-              loading={environments.isLoading}
-              value={grants}
-              onChange={setGrants}
+              loading={environments.isLoading || savedGrants.isLoading}
+              value={grants ?? []}
+              onChange={setGrantsChoice}
             />
           ) : null}
         </div>
-        {assign.isError ? (
+        {failure ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
               className="text-tone-warning"
               size="1.7em"
             />
-            <AlertDescription>{assign.error.message}</AlertDescription>
+            <AlertDescription>{failure.message}</AlertDescription>
           </Alert>
         ) : null}
         <DialogFooter>
@@ -164,12 +233,27 @@ export function UserRoleDialog({
           </Button>
           <Button
             type="button"
-            disabled={assign.isPending || roleId === ''}
-            onClick={handleSave}
+            disabled={
+              assign.isPending ||
+              roleId === '' ||
+              needsDuration ||
+              nothingToSave
+            }
+            onClick={() => {
+              void gate.guard(STEP_UP_SCOPE, save)
+            }}
           >
             {assign.isPending ? t('userRole.saving') : t('userRole.save')}
           </Button>
         </DialogFooter>
+        <StepUpDialog
+          scope={gate.pending?.scope ?? null}
+          description={t('userRole.stepUp')}
+          onVerified={() => {
+            void gate.onVerified()
+          }}
+          onCancel={gate.cancel}
+        />
       </DialogContent>
     </Dialog>
   )
