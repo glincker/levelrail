@@ -1,0 +1,32 @@
+services:
+  notebook:
+    image: apache/spark:4.3.0-python3
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export PIP_TARGET=/opt/spark/work-dir/.pylib PYTHONPATH=/opt/spark/work-dir/.pylib:/opt/spark/python
+        if [ ! -d /opt/spark/work-dir/.pylib/jupyterlab ]; then
+          python3 -m pip install --quiet --no-cache-dir jupyterlab
+        fi
+        mkdir -p /opt/spark/work-dir/notebooks
+        exec python3 -m jupyterlab --ip=0.0.0.0 --port=8888 --no-browser \
+          --notebook-dir=/opt/spark/work-dir/notebooks
+    mem_limit: 3g
+    environment:
+      JUPYTER_TOKEN: $SERVICE_PASSWORD_TOKEN
+      JUPYTER_RUNTIME_DIR: /tmp/jupyter-runtime
+      JUPYTER_DATA_DIR: /opt/spark/work-dir/.jupyter
+      SPARK_HOME: /opt/spark
+      PYSPARK_PYTHON: python3
+      PYSPARK_SUBMIT_ARGS: --master local[2] --driver-memory 1g pyspark-shell
+    ports: ["8888"]
+    volumes:
+      - spark_notebook_data:/opt/spark/work-dir
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:8888/api')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+volumes:
+  spark_notebook_data:

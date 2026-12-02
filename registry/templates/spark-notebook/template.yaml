@@ -1,0 +1,15 @@
+id: spark-notebook
+name: Spark Notebook
+slogan: JupyterLab with PySpark in local mode, protected by a generated access token, for learning and exploring data.
+description: Needs about 3 GB of free RAM (the container is capped at 3 GB, the Spark driver at 1 GB). Not yet proven on a real host. On first start it installs JupyterLab from PyPI into the data volume, so the first boot needs internet access and takes a few minutes. Later starts reuse it. Open a notebook and call SparkSession.builder.getOrCreate() to get a local Spark. Notebooks are saved in the notebooks folder of the data volume. The access token is shown in the deployment variables.
+category: Developer Tools
+documentation_url: https://spark.apache.org/docs/latest/api/python/getting_started/index.html
+recommended_memory_bytes: 3221225472
+requires_gpu: false
+source_repo: https://github.com/apache/spark
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/apache/spark/blob/master/LICENSE
+platforms:
+    - linux/amd64
+    - linux/arm64
