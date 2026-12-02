@@ -204,7 +204,7 @@ func splitPorts(ports []Port, publishTCP []int) (int, []spec.PublishedPort, erro
 	return main, published, nil
 }
 
-// sharedNamedVolumes maps each named volume referenced by several services to
+// sharedNamedVolumes maps each volume marked x-levelrail-shared and referenced by several services to
 // the first service key (sorted), whose per-service name every user then mounts,
 // as compose does. Replicated services and services pinned to different nodes
 // keep per-service volumes, since one volume cannot be shared across instances
@@ -214,7 +214,7 @@ func sharedNamedVolumes(f *File, names []string) (map[string]string, []string) {
 	for _, key := range names {
 		seen := map[string]bool{}
 		for _, v := range f.Services[key].Volumes {
-			if v.HostPath != "" || v.Name == "" || seen[v.Name] {
+			if v.HostPath != "" || v.Name == "" || seen[v.Name] || !f.SharedVolumes[v.Name] {
 				continue
 			}
 			seen[v.Name] = true

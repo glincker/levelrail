@@ -25,7 +25,7 @@ func TestToDesiredServices_SharedNamedVolumes(t *testing.T) {
 		},
 		{
 			name: "shared by writer job and readers, ro kept",
-			yaml: "services:\n  certs:\n    image: x\n    volumes: [\"tls:/tls\"]\n  k1:\n    image: x\n    volumes: [\"tls:/tls:ro\"]\n    depends_on:\n      certs:\n        condition: service_completed_successfully\n  k2:\n    image: x\n    volumes: [\"tls:/tls:ro\"]\n",
+			yaml: "volumes:\n  tls:\n    x-levelrail-shared: true\n" + "services:\n  certs:\n    image: x\n    volumes: [\"tls:/tls\"]\n  k1:\n    image: x\n    volumes: [\"tls:/tls:ro\"]\n    depends_on:\n      certs:\n        condition: service_completed_successfully\n  k2:\n    image: x\n    volumes: [\"tls:/tls:ro\"]\n",
 			want: map[string][]store.ServiceVolume{
 				"app-certs": {{Name: "app-app-certs-tls", ContainerPath: "/tls"}},
 				"app-k1":    {{Name: "app-app-certs-tls", ContainerPath: "/tls", ReadOnly: true, Owner: "app-certs"}},
@@ -33,8 +33,16 @@ func TestToDesiredServices_SharedNamedVolumes(t *testing.T) {
 			},
 		},
 		{
+			name: "unmarked volume used by two services keeps per-service names",
+			yaml: "volumes:\n  data:\nservices:\n  a:\n    image: x\n    volumes: [\"data:/d\"]\n  b:\n    image: x\n    volumes: [\"data:/d\"]\n",
+			want: map[string][]store.ServiceVolume{
+				"app-a": {{Name: "app-app-a-data", ContainerPath: "/d"}},
+				"app-b": {{Name: "app-app-b-data", ContainerPath: "/d"}},
+			},
+		},
+		{
 			name: "replicated user keeps per-service volumes",
-			yaml: "services:\n  a:\n    image: x\n    deploy:\n      replicas: 2\n    volumes: [\"data:/d\"]\n  b:\n    image: x\n    volumes: [\"data:/d\"]\n",
+			yaml: "volumes:\n  data:\n    x-levelrail-shared: true\n" + "services:\n  a:\n    image: x\n    deploy:\n      replicas: 2\n    volumes: [\"data:/d\"]\n  b:\n    image: x\n    volumes: [\"data:/d\"]\n",
 			want: map[string][]store.ServiceVolume{
 				"app-a": {{Name: "app-app-a-data", ContainerPath: "/d"}},
 				"app-b": {{Name: "app-app-b-data", ContainerPath: "/d"}},
@@ -42,7 +50,7 @@ func TestToDesiredServices_SharedNamedVolumes(t *testing.T) {
 		},
 		{
 			name: "different nodes keep per-service volumes and warn",
-			yaml: "services:\n  a:\n    image: x\n    x-levelrail-node: n1\n    volumes: [\"data:/d\"]\n  b:\n    image: x\n    x-levelrail-node: n2\n    volumes: [\"data:/d\"]\n",
+			yaml: "volumes:\n  data:\n    x-levelrail-shared: true\n" + "services:\n  a:\n    image: x\n    x-levelrail-node: n1\n    volumes: [\"data:/d\"]\n  b:\n    image: x\n    x-levelrail-node: n2\n    volumes: [\"data:/d\"]\n",
 			want: map[string][]store.ServiceVolume{
 				"app-a": {{Name: "app-app-a-data", ContainerPath: "/d"}},
 				"app-b": {{Name: "app-app-b-data", ContainerPath: "/d"}},

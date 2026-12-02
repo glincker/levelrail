@@ -244,6 +244,7 @@ services:
             start_period: 120s
 volumes:
     kafka_tls:
+        x-levelrail-shared: true
     kafka_1_data:
     kafka_2_data:
     kafka_3_data:

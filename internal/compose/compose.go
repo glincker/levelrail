@@ -34,6 +34,9 @@ type File struct {
 	// ingress routing) and to resolve any ${SERVICE_FQDN_*} reference
 	// within that same service's environment (ResolveMagicVars).
 	Domains map[string]string
+	// SharedVolumes lists top-level volumes marked x-levelrail-shared: true, the only
+	// ones mounted as one volume by every service that lists them.
+	SharedVolumes map[string]bool
 	// RuntimeDomains holds domains assigned after deploy (service key to
 	// host). Only SERVICE_FQDN and SERVICE_URL resolution reads it, so a
 	// re-render never changes what ToDesiredServices persists.
@@ -217,11 +220,12 @@ func Parse(data []byte) (*File, error) {
 	}
 
 	f := &File{
-		Version:     raw.Version,
-		Services:    make(map[string]Service, len(raw.Services)),
-		Domains:     raw.Domains,
-		HasConfigs:  len(raw.Configs) > 0,
-		Unsupported: findUnsupported(data),
+		Version:       raw.Version,
+		Services:      make(map[string]Service, len(raw.Services)),
+		Domains:       raw.Domains,
+		SharedVolumes: sharedFromRaw(raw.Volumes),
+		HasConfigs:    len(raw.Configs) > 0,
+		Unsupported:   findUnsupported(data),
 	}
 	healthy, completed, err := parseDependsOnConditions(data)
 	if err != nil {
@@ -489,4 +493,17 @@ func validateStrategies(f *File) []error {
 		}
 	}
 	return errs
+}
+
+func sharedFromRaw(vols map[string]rawTopVolume) map[string]bool {
+	var out map[string]bool
+	for name, v := range vols {
+		if v.Shared {
+			if out == nil {
+				out = map[string]bool{}
+			}
+			out[name] = true
+		}
+	}
+	return out
 }

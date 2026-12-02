@@ -15,6 +15,8 @@ type rawFile struct {
 	Version  string                `yaml:"version"`
 	Services map[string]rawService `yaml:"services"`
 	Domains  map[string]string     `yaml:"x-levelrail-domains"`
+	// Volumes is top-level volumes:, read only for x-levelrail-shared.
+	Volumes map[string]rawTopVolume `yaml:"volumes"`
 	// Networks is top-level networks:, decoded down to just its keys
 	// (a network's driver/config body decodes into the zero-field
 	// struct{} and is discarded): Notices only needs to know whether
@@ -468,4 +470,9 @@ func (b *rawBuild) UnmarshalYAML(node *yaml.Node) error {
 	}
 	b.Context, b.Dockerfile = obj.Context, obj.Dockerfile
 	return nil
+}
+
+// rawTopVolume reads the one extension this package honors on a top-level volume.
+type rawTopVolume struct {
+	Shared bool `yaml:"x-levelrail-shared"`
 }
