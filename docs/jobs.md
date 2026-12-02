@@ -83,6 +83,12 @@ For a one-shot run use `levelrail-cli jobs run spark-local --spark /opt/spark/wo
 - The container memory cap is `memory_limit_mb` on the job, or the live setting `jobs.spark_memory_limit_mb` (default 1024). The driver heap is `jobs.spark_driver_memory_percent` of it (default 60). The template proof of the word count job peaked at 616 to 707 MiB, so the default fits a server with about 1 GB to spare for the job.
 - The timeout is `timeout_seconds` on the job, or `jobs.spark_timeout_seconds` (default 3600). A run that passes it is killed.
 
+### Spark jobs in the dashboard
+
+The Jobs tab of a Spark app has a Spark section with the run history, a driver log viewer, a schedule editor and a resource preset picker (memory cap and driver share). The `spark-local` template runs a job and exits, and the `spark-notebook` template starts JupyterLab with PySpark in local mode behind a generated access token. Everything runs in local mode on one server, so a job is limited by that server's memory and CPU, not spread over a cluster.
+
+**Status and limits.** The preset and both templates ran on an arm64 server. The Spark section of the Jobs tab is covered by unit tests and has not been checked in a browser against a real run. The Kafka example below has not run against a live cluster. Tracked in [issue 1846](https://github.com/glincker/levelrail/issues/1846).
+
 ## Read a Kafka topic from a Spark job
 
 This example reads a topic from the `kafka-cluster` template, counts messages per key and writes the result as Parquet. It has not been run against a live cluster yet, so treat it as a starting point. It needs the Spark app and the Kafka brokers on one project network, and the first run downloads the Kafka connector from Maven, so the server needs outbound internet.
