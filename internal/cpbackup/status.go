@@ -263,6 +263,15 @@ type AlertSource struct {
 	// LocalScheduled is false when scheduled local snapshots are switched off,
 	// so their absence is not staleness.
 	LocalScheduled bool
+	// Scheduled, when set, is read on every check and wins over LocalScheduled.
+	Scheduled func() bool
+}
+
+func (a AlertSource) scheduled() bool {
+	if a.Scheduled != nil {
+		return a.Scheduled()
+	}
+	return a.LocalScheduled
 }
 
 // Newest reports the newest off-box backup when enabled, else the newest local snapshot.
@@ -274,7 +283,7 @@ func (a AlertSource) Newest() (time.Time, bool, error) {
 			return cfg.LastBackupAt, !cfg.LastBackupAt.IsZero(), nil
 		}
 	}
-	if !a.LocalScheduled {
+	if !a.scheduled() {
 		return time.Time{}, false, nil
 	}
 	return a.Local.Newest()

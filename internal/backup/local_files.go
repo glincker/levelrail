@@ -157,7 +157,7 @@ func (r Routed) localUpload(dest Destination, key string, rd io.Reader) error {
 		return fmt.Errorf("backup: local upload: %w", err)
 	}
 	// Same floor as other backup writes, so a full disk fails fast instead of mid-stream.
-	if err := checkDiskSpace(filepath.Dir(p)); err != nil {
+	if err := guardLocalSpace(filepath.Dir(p)); err != nil {
 		return err
 	}
 	tmp, err := os.CreateTemp(filepath.Dir(p), ".upload-*")

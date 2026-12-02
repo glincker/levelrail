@@ -776,3 +776,21 @@ func TestHandleUpdateBackupTarget_ClearCABundle(t *testing.T) {
 		t.Fatalf("ca_bundle not cleared: %+v", setter.calls)
 	}
 }
+
+func TestLocalBackupStatus(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouterWithCPBackups(t)
+	cookie := loginTestSession(t, rt, db)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/backup-targets/local-status", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200: %s", rec.Code, rec.Body.String())
+	}
+	var got map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := got["keep"]; !ok {
+		t.Fatalf("missing keep: %v", got)
+	}
+}

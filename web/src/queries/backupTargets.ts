@@ -164,6 +164,40 @@ export function useTestBackupTarget() {
   })
 }
 
+export interface BackupTargetDrillReport {
+  ok: boolean
+  stage?: string
+  checksum_ok: boolean
+  delete_allowed: boolean
+  warning?: string
+  error?: string
+}
+
+// POST /api/v1/backup-targets/{id}/drill: uploads a sample, reads it back and
+// removes it. A 200 can still carry ok=false with the failing stage.
+export async function drillBackupTarget(
+  id: string,
+): Promise<BackupTargetDrillReport> {
+  const res = await fetch(
+    `/api/v1/backup-targets/${encodeURIComponent(id)}/drill`,
+    { method: 'POST' },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `drill backup target failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as BackupTargetDrillReport
+}
+
+export function useDrillBackupTarget() {
+  return useMutation<BackupTargetDrillReport, ApiError, string>({
+    meta: { errorToast: false },
+    mutationFn: drillBackupTarget,
+  })
+}
+
 // POST /api/v1/backup-targets/sftp-host-key (handleScanSFTPHostKey): reads the key a server
 // offers, sends no credentials and stores nothing. The user must still confirm it.
 export async function scanSftpHostKey(
@@ -186,5 +220,34 @@ export async function scanSftpHostKey(
 export function useScanSftpHostKey() {
   return useMutation<SftpHostKeyScan, ApiError, string>({
     mutationFn: scanSftpHostKey,
+  })
+}
+
+// GET /api/v1/backup-targets/local-status (handleLocalBackupStatus): the
+// last local disk backup outcome plus the live retention settings.
+export interface LocalBackupStatus {
+  last_ok_at?: string
+  last_skip_at?: string
+  last_skip?: string
+  keep: number
+  min_free_mb: number
+}
+
+export async function fetchLocalBackupStatus(): Promise<LocalBackupStatus> {
+  const res = await fetch('/api/v1/backup-targets/local-status')
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `local backup status failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as LocalBackupStatus
+}
+
+export function useLocalBackupStatus() {
+  return useQuery({
+    queryKey: [...backupTargetKeys.all, 'local-status'] as const,
+    queryFn: fetchLocalBackupStatus,
+    retry: false,
   })
 }

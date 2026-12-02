@@ -14,7 +14,10 @@ type BackupTargetDrill struct {
 	DownloadMs int64  `json:"download_ms"`
 	CleanedUp  bool   `json:"cleaned_up"`
 	ChecksumOK bool   `json:"checksum_ok"`
-	Error      string `json:"error,omitempty"`
+	// DeleteAllowed and Warning mean the credentials could erase backups.
+	DeleteAllowed bool   `json:"delete_allowed"`
+	Warning       string `json:"warning,omitempty"`
+	Error         string `json:"error,omitempty"`
 }
 
 // DrillBackupTarget calls POST /api/v1/backup-targets/{id}/drill.

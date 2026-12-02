@@ -27,6 +27,9 @@ func runBackupTargetsDrill(prog string, args []string, stdout, stderr io.Writer,
 	if err := renderResult(stdout, of.Format, of.Query, res, func() {
 		if res.OK {
 			_, _ = fmt.Fprintf(stdout, "backup target %q: wrote and restored a %d byte sample (upload %d ms, download %d ms), cleaned up: %t\n", id, res.Bytes, res.UploadMs, res.DownloadMs, res.CleanedUp)
+			if res.Warning != "" {
+				_, _ = fmt.Fprintf(stdout, "warning: %s\n", res.Warning)
+			}
 			return
 		}
 		_, _ = fmt.Fprintf(stdout, "backup target %q: drill failed at %s: %s\n", id, res.Stage, res.Error)

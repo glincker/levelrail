@@ -159,7 +159,7 @@ CLI: `levelrail-cli registry-credentials test <id>`. Dashboard: the **Test conne
 
 ### Run a write and restore drill on a backup target
 
-`POST /api/v1/backup-targets/{id}/drill` (ability `write:sensitive`) uploads a random 256 byte sample under the `.drill/` prefix, downloads it, compares the bytes and deletes it. A pass proves the key can write, read back and delete.
+`POST /api/v1/backup-targets/{id}/drill` (ability `write:sensitive`) uploads a random 256 byte sample under the `.drill/` prefix, downloads it, compares the bytes and deletes it. A pass proves the key can write, read back and delete. Because it can delete, the result carries `delete_allowed: true` and a `warning` that a leaked key could erase backups; the CLI prints it as `warning: ...`. Use object lock or a policy that denies delete to harden the target.
 
 ```bash
 levelrail-cli backup-targets drill bkt_9f2a1c...
@@ -269,6 +269,8 @@ levelrail-cli backup-targets create --name nightly --provider local --path night
 The directory lives under `APP_BACKUP_LOCAL_ROOT` (default `backups/` under `APP_DATA_DIR`, which must be an absolute path; otherwise local targets are refused until one is set). The path must be relative and cannot leave the root, symlinks included. Directories are created with mode `0700`. Each write checks free space against `APP_MIN_BACKUP_DISK_MB` (default `256`) and refuses with an error when the disk is below it.
 
 <Warning>
+**One-line setup for a small server.** `levelrail-cli backup-targets create --name disk --provider local` needs no credentials and no `--path` (it defaults to `local` under the root). Scheduled backups to a local target keep the newest 5 when the database or volume has no count or age rule of its own (`backup.local_keep`, live, seeded by `APP_BACKUP_LOCAL_KEEP`; the newest backup is never removed). A write is skipped with a warning when free disk is below `backup.local_min_free_mb` (default 512, seeded by `APP_BACKUP_LOCAL_MIN_FREE_MB`); 0 falls back to `APP_MIN_BACKUP_DISK_MB`. Deletes stay inside the backup root and never follow a symlink out of it. Data is streamed, so memory use stays small.
+
 A local target lives on the server it protects. It does not help if the server is lost, wiped or its disk fails. Use an off-server target (S3, R2, B2) for data you care about.
 </Warning>
 

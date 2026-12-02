@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -14,7 +13,6 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
-	"github.com/glincker/levelrail/kit/ticker"
 )
 
 // DirName is the backup directory's name under the data dir.
@@ -214,61 +212,58 @@ func (m *Manager) Delete(name string) error {
 	return nil
 }
 
-// Prune deletes the oldest scheduled backups beyond retain. Manual backups
-// are never touched.
+// Prune deletes the oldest scheduled backups beyond retain, keeping at least
+// one. Manual backups, symlinks and anything outside the backup dir are never
+// touched, and it never removes the last backup whose checksum still matches.
 func (m *Manager) Prune(retain int) (int, error) {
 	if retain < 0 {
 		return 0, nil
 	}
-	entries, err := os.ReadDir(m.dir)
+	if retain < 1 {
+		retain = 1
+	}
+	if !m.dirSafe() {
+		return 0, nil
+	}
+	scheduled, err := sortedScheduled(m)
 	if os.IsNotExist(err) {
 		return 0, nil
 	}
 	if err != nil {
 		return 0, fmt.Errorf("read backup dir: %w", err)
 	}
-	var scheduled []string
-	for _, e := range entries {
-		if !ValidName(e.Name()) {
-			continue
-		}
-		if _, err := os.Stat(filepath.Join(m.dir, e.Name()+scheduledSuffix)); err == nil {
-			scheduled = append(scheduled, e.Name())
+	if len(scheduled) <= retain {
+		return 0, nil
+	}
+	cut := len(scheduled) - retain
+	doomed, kept := scheduled[:cut], scheduled[cut:]
+	good := false
+	for _, n := range kept {
+		if m.verified(n) {
+			good = true
+			break
 		}
 	}
-	sort.Strings(scheduled)
+	if !good {
+		// Spare the newest older backup that still verifies; with none, delete nothing.
+		spare := -1
+		for i := len(doomed) - 1; i >= 0; i-- {
+			if m.verified(doomed[i]) {
+				spare = i
+				break
+			}
+		}
+		if spare < 0 {
+			return 0, nil
+		}
+		doomed = append(doomed[:spare:spare], doomed[spare+1:]...)
+	}
 	removed := 0
-	for len(scheduled)-removed > retain {
-		if err := m.Delete(scheduled[removed]); err != nil {
+	for _, n := range doomed {
+		if err := m.Delete(n); err != nil {
 			return removed, err
 		}
 		removed++
 	}
 	return removed, nil
-}
-
-// Run takes a scheduled snapshot every interval and prunes to retain. It
-// returns when ctx is done.
-func (m *Manager) Run(ctx context.Context, interval time.Duration, retain int, logger *slog.Logger) {
-	interval = ticker.Safe(interval, ticker.DefaultInterval)
-	t := time.NewTicker(interval)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			info, err := m.CreateScheduled(ctx)
-			if err != nil {
-				logger.Error("scheduled control plane backup failed", slog.String("error", err.Error()))
-				continue
-			}
-			logger.Info("scheduled control plane backup taken", slog.String("name", info.Name), slog.Int64("size_bytes", info.SizeBytes))
-			if n, err := m.Prune(retain); err != nil {
-				logger.Error("prune control plane backups failed", slog.String("error", err.Error()))
-			} else if n > 0 {
-				logger.Info("pruned old scheduled control plane backups", slog.Int("removed", n))
-			}
-		}
-	}
 }
