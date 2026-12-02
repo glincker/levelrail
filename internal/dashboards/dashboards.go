@@ -60,6 +60,7 @@ const (
 	WidgetSecurityFindings = "security_findings"
 	WidgetCertsExpiring    = "certs_expiring"
 	WidgetBackupRuns       = "backup_runs"
+	WidgetCloudResources   = "cloud_resources"
 )
 
 // Target names the app, database or node a widget reads from.

@@ -39,7 +39,8 @@
       "cloud_summary": "Cloud accounts",
       "security_findings": "Constats par gravité",
       "certs_expiring": "Certificats bientôt expirés",
-      "backup_runs": "Dernières sauvegardes"
+      "backup_runs": "Dernières sauvegardes",
+      "cloud_resources": "Ressources cloud"
     },
     "noTraffic": "Aucune requête dans la dernière fenêtre.",
     "p95": "latence p95",
@@ -301,6 +302,17 @@
         "warn": "Not active",
         "fault": "Error"
       }
+    },
+    "cloudResources": {
+      "empty": "Aucun compte cloud connecté.",
+      "volumes": "{{count}} volumes",
+      "snapshots": "{{count}} instantanés",
+      "rds": "{{count}} bases de données",
+      "cache": "{{count}} caches",
+      "idle": "{{count}} inactifs",
+      "unsupported": "Les totaux de ressources ne sont pas encore disponibles pour ce fournisseur.",
+      "unreachable": "Le compte n'a pas pu être lu.",
+      "truncated": "Seuls les premiers comptes sont listés."
     },
     "findings": {
       "empty": "Aucune app avec analyse de release pour l'instant.",

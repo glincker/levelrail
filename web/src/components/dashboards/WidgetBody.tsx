@@ -39,6 +39,7 @@ import {
 import {
   BackupsSummaryWidget,
   CloudSummaryWidget,
+  CloudResourcesWidget,
   SecurityFindingsWidget,
   CertsExpiringWidget,
   BackupRunsWidget,
@@ -414,5 +415,7 @@ export function WidgetBody({
       return <CertsExpiringWidget />
     case 'backup_runs':
       return <BackupRunsWidget />
+    case 'cloud_resources':
+      return <CloudResourcesWidget />
   }
 }

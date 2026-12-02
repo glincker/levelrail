@@ -78,15 +78,16 @@ A minimal document:
 
 Widget ids are lowercase letters, digits and dashes and must be unique inside a dashboard. A dashboard holds at most 40 widgets. Documents with an unknown widget type, size or field are rejected.
 
-## Fleet findings, certificates and backup runs
+## Fleet findings, certificates, backup runs and cloud resources
 
-Three more fleet types take no target and need the read ability. They only show what the caller may read.
+Four more fleet types take no target and need the read ability. They only show what the caller may read.
 
 | Widget | Endpoint | Shows |
 | --- | --- | --- |
 | `security_findings` | `GET /api/v1/security/findings` | Vulnerabilities by severity, open secret scan findings and the five worst apps |
 | `certs_expiring` | `GET /api/v1/security/certificates/expiring` | App certificates expiring inside the window, soonest first |
 | `backup_runs` | `GET /api/v1/backups/fleet?limit=` | The newest backup runs (1 to 50) and a restore test rollup |
+| `cloud_resources` | `GET /api/v1/cloud/resources` | Per connected account the count of volumes, snapshots, database clusters, cache clusters and idle suggestions in its default region. An account that cannot be read shows an error on its own row. Providers without a resource endpoint yet are listed as unsupported |
 
 ## Pack requirements
 

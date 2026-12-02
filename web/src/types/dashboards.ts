@@ -29,6 +29,7 @@ export type WidgetType =
   | 'security_findings'
   | 'certs_expiring'
   | 'backup_runs'
+  | 'cloud_resources'
 
 export type WidgetSize = 'S' | 'M' | 'L'
 export type TargetKind = 'app' | 'database' | 'node'

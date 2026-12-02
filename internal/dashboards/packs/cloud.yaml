@@ -11,3 +11,6 @@ widgets:
   - id: accounts
     type: cloud_summary
     size: M
+  - id: resources
+    type: cloud_resources
+    size: M

@@ -39,7 +39,8 @@
       "cloud_summary": "Cloud accounts",
       "security_findings": "Achados por gravidade",
       "certs_expiring": "Certificados a vencer",
-      "backup_runs": "Últimas execuções de backup"
+      "backup_runs": "Últimas execuções de backup",
+      "cloud_resources": "Recursos de nuvem"
     },
     "noTraffic": "Nenhuma requisição na última janela.",
     "p95": "latência p95",
@@ -301,6 +302,17 @@
         "warn": "Not active",
         "fault": "Error"
       }
+    },
+    "cloudResources": {
+      "empty": "Nenhuma conta de nuvem conectada.",
+      "volumes": "{{count}} volumes",
+      "snapshots": "{{count}} snapshots",
+      "rds": "{{count}} bancos de dados",
+      "cache": "{{count}} caches",
+      "idle": "{{count}} ociosos",
+      "unsupported": "As contagens de recursos ainda não estão disponíveis para este provedor.",
+      "unreachable": "Não foi possível ler a conta.",
+      "truncated": "Apenas as primeiras contas são listadas."
     },
     "findings": {
       "empty": "Nenhum app com varredura de release ainda.",

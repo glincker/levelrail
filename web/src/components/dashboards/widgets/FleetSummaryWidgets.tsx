@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import {
   useBackupsFleet,
   useBackupsSummary,
+  useCloudResources,
   useCloudSummary,
   useExpiringCerts,
   useSecurityFindings,
@@ -511,6 +512,78 @@ export function BackupRunsWidget() {
       <Link to="/backups" className={cn('text-xs', linkClass)}>
         {t('summary.backups.open')}
       </Link>
+    </div>
+  )
+}
+
+/** Resource counts per connected cloud account; one failing account only marks its own row. */
+export function CloudResourcesWidget() {
+  const { t } = useTranslation('dashboards')
+  const q = useCloudResources()
+  if (q.isLoading) return <WidgetSkeleton />
+  if (q.error || !q.data) return <Muted>{t('fleet.loadFailed')}</Muted>
+  const s = q.data
+  if (s.accounts.length === 0)
+    return <Muted>{t('summary.cloudResources.empty')}</Muted>
+  return (
+    <div className="space-y-3">
+      <ul className="divide-y divide-border">
+        {s.accounts.map((a) => {
+          let state: HealthState = 'ok'
+          let reason: string = t('summary.cloudResources.unsupported')
+          if (a.error) {
+            state = 'fault'
+            reason = t('summary.cloudResources.unreachable')
+          } else if (a.resources) {
+            const r = a.resources
+            reason = [
+              r.ebs_volumes !== null &&
+                t('summary.cloudResources.volumes', { count: r.ebs_volumes }),
+              r.ebs_snapshots !== null &&
+                t('summary.cloudResources.snapshots', {
+                  count: r.ebs_snapshots,
+                }),
+              r.rds_clusters !== null &&
+                t('summary.cloudResources.rds', { count: r.rds_clusters }),
+              r.elasticache_clusters !== null &&
+                t('summary.cloudResources.cache', {
+                  count: r.elasticache_clusters,
+                }),
+              r.idle !== null &&
+                t('summary.cloudResources.idle', { count: r.idle }),
+            ]
+              .filter((x): x is string => typeof x === 'string')
+              .join(', ')
+            if (r.idle !== null && r.idle > 0) state = 'warn'
+          } else {
+            state = 'warn'
+          }
+          return (
+            <HealthRow
+              key={a.id}
+              state={state}
+              stateText={t(`k8s.state.${state}`)}
+              title={
+                <span className="inline-flex items-center gap-1.5">
+                  {CLOUD_BRANDS[a.provider] ? (
+                    <BrandIcon
+                      name={CLOUD_BRANDS[a.provider] as BrandIconName}
+                      className="size-4 shrink-0"
+                    />
+                  ) : null}
+                  {a.name}
+                </span>
+              }
+              reason={reason}
+            />
+          )
+        })}
+      </ul>
+      {s.truncated ? (
+        <p className="text-xs text-muted-foreground">
+          {t('summary.cloudResources.truncated')}
+        </p>
+      ) : null}
     </div>
   )
 }

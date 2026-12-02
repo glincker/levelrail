@@ -34,6 +34,7 @@ export const WIDGET_TYPES: WidgetType[] = [
   'security_findings',
   'certs_expiring',
   'backup_runs',
+  'cloud_resources',
 ]
 
 export const WIDGET_SIZES: WidgetSize[] = ['S', 'M', 'L']

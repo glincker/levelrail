@@ -39,7 +39,8 @@
       "cloud_summary": "Cloud accounts",
       "security_findings": "Funde nach Schweregrad",
       "certs_expiring": "Ablaufende Zertifikate",
-      "backup_runs": "Letzte Backup-Läufe"
+      "backup_runs": "Letzte Backup-Läufe",
+      "cloud_resources": "Cloud-Ressourcen"
     },
     "noTraffic": "Keine Anfragen im letzten Zeitfenster.",
     "p95": "p95-Latenz",
@@ -301,6 +302,17 @@
         "warn": "Not active",
         "fault": "Error"
       }
+    },
+    "cloudResources": {
+      "empty": "Keine Cloud-Konten verbunden.",
+      "volumes": "{{count}} Volumes",
+      "snapshots": "{{count}} Snapshots",
+      "rds": "{{count}} Datenbanken",
+      "cache": "{{count}} Caches",
+      "idle": "{{count}} im Leerlauf",
+      "unsupported": "Für diesen Anbieter sind noch keine Ressourcenzahlen verfügbar.",
+      "unreachable": "Das Konto konnte nicht gelesen werden.",
+      "truncated": "Es werden nur die ersten Konten angezeigt."
     },
     "findings": {
       "empty": "Noch keine Apps mit Release-Scan.",

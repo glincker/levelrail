@@ -39,7 +39,8 @@
       "cloud_summary": "Cloud accounts",
       "security_findings": "按严重程度的发现",
       "certs_expiring": "即将到期的证书",
-      "backup_runs": "最近的备份运行"
+      "backup_runs": "最近的备份运行",
+      "cloud_resources": "云资源"
     },
     "noTraffic": "上一个窗口内没有请求。",
     "p95": "p95 延迟",
@@ -301,6 +302,17 @@
         "warn": "Not active",
         "fault": "Error"
       }
+    },
+    "cloudResources": {
+      "empty": "尚未连接云账号。",
+      "volumes": "{{count}} 个卷",
+      "snapshots": "{{count}} 个快照",
+      "rds": "{{count}} 个数据库",
+      "cache": "{{count}} 个缓存",
+      "idle": "{{count}} 个闲置",
+      "unsupported": "此提供商的资源数量暂不可用。",
+      "unreachable": "无法读取该账号。",
+      "truncated": "仅列出前几个账号。"
     },
     "findings": {
       "empty": "还没有已扫描发布的应用。",

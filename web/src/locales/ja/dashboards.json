@@ -39,7 +39,8 @@
       "cloud_summary": "Cloud accounts",
       "security_findings": "重大度別の検出",
       "certs_expiring": "期限が近い証明書",
-      "backup_runs": "最近のバックアップ実行"
+      "backup_runs": "最近のバックアップ実行",
+      "cloud_resources": "クラウドリソース"
     },
     "noTraffic": "直近のウィンドウにリクエストはありません。",
     "p95": "p95レイテンシ",
@@ -301,6 +302,17 @@
         "warn": "Not active",
         "fault": "Error"
       }
+    },
+    "cloudResources": {
+      "empty": "接続されたクラウドアカウントはありません。",
+      "volumes": "ボリューム {{count}}",
+      "snapshots": "スナップショット {{count}}",
+      "rds": "データベース {{count}}",
+      "cache": "キャッシュ {{count}}",
+      "idle": "アイドル {{count}}",
+      "unsupported": "このプロバイダーのリソース数はまだ利用できません。",
+      "unreachable": "アカウントを読み取れませんでした。",
+      "truncated": "先頭のアカウントのみ表示しています。"
     },
     "findings": {
       "empty": "リリーススキャン済みのアプリはまだありません。",

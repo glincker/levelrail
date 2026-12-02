@@ -39,7 +39,8 @@
       "cloud_summary": "Cloud accounts",
       "security_findings": "Findings by severity",
       "certs_expiring": "Expiring certificates",
-      "backup_runs": "Recent backup runs"
+      "backup_runs": "Recent backup runs",
+      "cloud_resources": "Cloud resources"
     },
     "noTraffic": "No requests in the last window.",
     "p95": "p95 latency",
@@ -301,6 +302,17 @@
         "warn": "Not active",
         "fault": "Error"
       }
+    },
+    "cloudResources": {
+      "empty": "No cloud accounts connected.",
+      "volumes": "{{count}} volumes",
+      "snapshots": "{{count}} snapshots",
+      "rds": "{{count}} databases",
+      "cache": "{{count}} caches",
+      "idle": "{{count}} idle",
+      "unsupported": "Resource counts are not available for this provider yet.",
+      "unreachable": "Account could not be read.",
+      "truncated": "Only the first accounts are listed."
     },
     "findings": {
       "empty": "No apps with a release scan yet.",

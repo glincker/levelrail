@@ -151,11 +151,33 @@ export interface BackupsFleet {
   generated_at: string
 }
 
+export interface CloudResources {
+  accounts: {
+    id: string
+    provider: string
+    name: string
+    region?: string
+    supported: boolean
+    resources: {
+      ebs_volumes: number | null
+      ebs_snapshots: number | null
+      rds_clusters: number | null
+      elasticache_clusters: number | null
+      idle: number | null
+    } | null
+    error?: string
+  }[]
+  truncated: boolean
+  generated_at: string
+}
+
 const BACKUP_RUNS_LIMIT =
   Number(import.meta.env.VITE_BACKUP_RUNS_WIDGET_LIMIT) || 8
 
 export const useSecurityFindings = () =>
   useSummary<SecurityFindings>('findings', '/api/v1/security/findings')
+export const useCloudResources = () =>
+  useSummary<CloudResources>('cloud-resources', '/api/v1/cloud/resources')
 export const useExpiringCerts = () =>
   useSummary<ExpiringCerts>('certs', '/api/v1/security/certificates/expiring')
 export const useBackupsFleet = () =>

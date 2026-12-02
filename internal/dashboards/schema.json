@@ -68,7 +68,8 @@
               "cloud_summary",
               "security_findings",
               "certs_expiring",
-              "backup_runs"
+              "backup_runs",
+              "cloud_resources"
             ]
           },
           "title": { "type": "string", "maxLength": 80 },
