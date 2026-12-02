@@ -145,7 +145,7 @@ Fixed in the wave N pass: `valkey` interpolated its password from the host shell
 
 Generated from the registry scan in `internal/catalog/platforms.json` (`scripts/scan-catalog-platforms`), not from the smoke run. A template is `yes` only when every image it uses lists `linux/arm64` in its manifest. `not checked` means unknown, not unsupported: the scan could not read a manifest or the image tag is set at install time.
 
-Last scan: 2026-11-20T08:25:50Z. **450 yes, 15 amd64 only, 180 not checked** of 645 templates.
+Last scan: 2026-11-20T08:25:50Z. **450 yes, 15 amd64 only, 181 not checked** of 646 templates.
 
 | Template | arm64 | Verified platforms |
 | --- | --- | --- |
@@ -386,6 +386,7 @@ Last scan: 2026-11-20T08:25:50Z. **450 yes, 15 amd64 only, 180 not checked** of 
 | `jupyter-notebook-python` | yes | linux/amd64, linux/arm64 |
 | `jupyterhub` | not checked | - |
 | `kafka` | not checked | - |
+| `kafka-cluster` | not checked | - |
 | `kafka-ui` | yes | linux/amd64, linux/arm64 |
 | `kanboard` | yes | linux/amd64, linux/arm, linux/arm64 |
 | `kapowarr` | not checked | - |

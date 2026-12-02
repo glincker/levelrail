@@ -1008,6 +1008,7 @@
               "self-host/activemq",
               "self-host/adguard-home",
               "self-host/kafka",
+              "self-host/kafka-cluster",
               "self-host/caddy",
               "self-host/chisel",
               "self-host/cloudflare-ddns",

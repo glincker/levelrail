@@ -1,0 +1,86 @@
+---
+title: "Self-host Apache Kafka cluster with Docker"
+sidebarTitle: "Apache Kafka cluster"
+description: "A three broker Apache Kafka cluster in KRaft mode (no ZooKeeper) with SASL/SCRAM-SHA-512 sign in, topics replicated three times with two in sync, and an optional TLS switch. Brokers are not published on the host, so reach them from other services in this project at kafka-1:9092, kafka-2:9092 and kafka-3:9092 as user admin with the generated password. With TLS on, trust /tls/ca.crt from the kafka_tls volume. Topics are not created automatically."
+"og:url": "https://docs.levelrail.com/self-host/kafka-cluster"
+---
+
+A three broker Apache Kafka cluster in KRaft mode (no ZooKeeper) with SASL/SCRAM-SHA-512 sign in, topics replicated three times with two in sync, and an optional TLS switch. Brokers are not published on the host, so reach them from other services in this project at kafka-1:9092, kafka-2:9092 and kafka-3:9092 as user admin with the generated password. With TLS on, trust /tls/ca.crt from the kafka_tls volume. Topics are not created automatically.
+
+This page describes the Levelrail template for Apache Kafka cluster (Infrastructure). It deploys the services below as one Docker Compose app on your own server. Project site: https://kafka.apache.org/documentation/.
+
+Recommended memory: about 3072 MiB.
+
+## Services, ports and volumes
+
+| Service | Image | Container ports | Volumes |
+| --- | --- | --- | --- |
+| `kafka-1` | `apache/kafka:3.8.0` | 9092 | `kafka_1_data -&#62; /var/lib/kafka/data`<br />`kafka_tls -&#62; /tls` |
+| `kafka-2` | `apache/kafka:3.8.0` | 9092 | `kafka_2_data -&#62; /var/lib/kafka/data`<br />`kafka_tls -&#62; /tls` |
+| `kafka-3` | `apache/kafka:3.8.0` | 9092 | `kafka_3_data -&#62; /var/lib/kafka/data`<br />`kafka_tls -&#62; /tls` |
+| `kafka-certs` | `apache/kafka:3.8.0` | none | `kafka_tls -&#62; /tls` |
+
+## Environment variables
+
+| Service | Variable | Value |
+| --- | --- | --- |
+| `kafka-1` | `ADMIN_PASSWORD` | Generated at deploy |
+| `kafka-1` | `CLUSTER_ID` | Preset in the template |
+| `kafka-1` | `KAFKA_HEAP_OPTS` | Preset in the template |
+| `kafka-1` | `TLS_MODE` | Preset in the template |
+| `kafka-1` | `TLS_PASSWORD` | Generated at deploy |
+| `kafka-2` | `ADMIN_PASSWORD` | Generated at deploy |
+| `kafka-2` | `CLUSTER_ID` | Preset in the template |
+| `kafka-2` | `KAFKA_HEAP_OPTS` | Preset in the template |
+| `kafka-2` | `TLS_MODE` | Preset in the template |
+| `kafka-2` | `TLS_PASSWORD` | Generated at deploy |
+| `kafka-3` | `ADMIN_PASSWORD` | Generated at deploy |
+| `kafka-3` | `CLUSTER_ID` | Preset in the template |
+| `kafka-3` | `KAFKA_HEAP_OPTS` | Preset in the template |
+| `kafka-3` | `TLS_MODE` | Preset in the template |
+| `kafka-3` | `TLS_PASSWORD` | Generated at deploy |
+| `kafka-certs` | `TLS_PASSWORD` | Generated at deploy |
+
+Passwords and keys marked as generated are created for you when the app is deployed and stored as secrets. Values are not shown here.
+
+## Security and requirements
+
+Level: **Standard**.
+
+What this template needs:
+
+- Passwords and keys are generated at deploy time (`kafka-1`, `kafka-2`, `kafka-3`, `kafka-certs`): ADMIN_PASSWORD, TLS_PASSWORD, TLS_PASSWORD.
+- No health check, so a deploy is judged by the process starting (`kafka-certs`).
+- Stores data in named volumes (`kafka-1`, `kafka-2`, `kafka-3`, `kafka-certs`): kafka_1_data, kafka_2_data, kafka_3_data, kafka_tls.
+
+What Levelrail adds around it:
+
+- Automatic HTTPS and an ingress shield in front of every domain.
+- Secrets are generated, stored encrypted and masked in logs and the UI.
+- Named volumes can be backed up and restored.
+- Deploys are gated on the health check before traffic switches.
+- One-step rollback to the previous revision.
+- Exposure report shows what is reachable from outside.
+- Host firewall rules managed for published ports.
+
+## Deploy Apache Kafka cluster with Levelrail
+
+In the dashboard, open **Apps**, choose **New app**, then **Browse templates**, and select Apache Kafka cluster. Review the Compose body and deploy.
+
+With the CLI:
+
+```bash
+levelrail-cli templates deploy kafka-cluster --name my-kafka-cluster
+```
+
+See the [service template catalog](/templates-and-registry) for how templates work, and [Getting started](/getting-started) if you have not installed Levelrail yet.
+
+## More Infrastructure templates
+
+- [ActiveMQ Classic](/self-host/activemq)
+- [AdGuard Home](/self-host/adguard-home)
+- [Caddy](/self-host/caddy)
+- [Chisel](/self-host/chisel)
+- [Cloudflare DDNS](/self-host/cloudflare-ddns)
+
+All templates are listed in the [self-host gallery](/self-host).
