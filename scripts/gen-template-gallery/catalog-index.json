@@ -34901,6 +34901,284 @@
    }
   },
   {
+   "id": "kafka-cluster",
+   "aliases": [],
+   "name": "Apache Kafka cluster",
+   "slogan": "A three broker Apache Kafka cluster in KRaft mode (no ZooKeeper) with SASL/SCRAM-SHA-512 sign in, topics replicated three times with two in sync, and an optional TLS switch. Brokers are not published on the host, so reach them from other services in this project at kafka-1:9092, kafka-2:9092 and kafka-3:9092 as user admin with the generated password. With TLS on, trust /tls/ca.crt from the kafka_tls volume. Topics are not created automatically.",
+   "description": "A three broker Apache Kafka cluster in KRaft mode (no ZooKeeper) with SASL/SCRAM-SHA-512 sign in, topics replicated three times with two in sync, and an optional TLS switch. Brokers are not published on the host, so reach them from other services in this project at kafka-1:9092, kafka-2:9092 and kafka-3:9092 as user admin with the generated password. With TLS on, trust /tls/ca.crt from the kafka_tls volume. Topics are not created automatically.",
+   "first_run": [
+    "Read the generated admin password from the app secrets, then point clients at kafka-1:9092,kafka-2:9092,kafka-3:9092 with SASL SCRAM-SHA-512 and user admin.",
+    "Create topics with kafka-topics.sh from any broker container using the admin client settings, since topics are not created automatically."
+   ],
+   "category": "Infrastructure",
+   "status": "active",
+   "source_repo": "https://github.com/apache/kafka",
+   "documentation_url": "https://kafka.apache.org/documentation/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/apache/kafka/blob/trunk/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "kafka-1",
+     "image": "apache/kafka",
+     "tag": "3.8.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "kafka-2",
+     "image": "apache/kafka",
+     "tag": "3.8.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "kafka-3",
+     "image": "apache/kafka",
+     "tag": "3.8.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "kafka-certs",
+     "image": "apache/kafka",
+     "tag": "3.8.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 3072,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "KAFKA_TLS",
+      "label": "Encrypt traffic with TLS",
+      "required": false,
+      "default_kind": "preset"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "kafka-1",
+     "image": "apache/kafka:3.8.0",
+     "ports": [
+      9092
+     ],
+     "volumes": [
+      "kafka_1_data -> /var/lib/kafka/data",
+      "kafka_tls -> /tls"
+     ]
+    },
+    {
+     "name": "kafka-2",
+     "image": "apache/kafka:3.8.0",
+     "ports": [
+      9092
+     ],
+     "volumes": [
+      "kafka_2_data -> /var/lib/kafka/data",
+      "kafka_tls -> /tls"
+     ]
+    },
+    {
+     "name": "kafka-3",
+     "image": "apache/kafka:3.8.0",
+     "ports": [
+      9092
+     ],
+     "volumes": [
+      "kafka_3_data -> /var/lib/kafka/data",
+      "kafka_tls -> /tls"
+     ]
+    },
+    {
+     "name": "kafka-certs",
+     "image": "apache/kafka:3.8.0",
+     "ports": [],
+     "volumes": [
+      "kafka_tls -> /tls"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "kafka-1",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "kafka-1",
+     "name": "CLUSTER_ID",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-1",
+     "name": "KAFKA_HEAP_OPTS",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-1",
+     "name": "TLS_MODE",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-1",
+     "name": "TLS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "kafka-2",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "kafka-2",
+     "name": "CLUSTER_ID",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-2",
+     "name": "KAFKA_HEAP_OPTS",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-2",
+     "name": "TLS_MODE",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-2",
+     "name": "TLS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "kafka-3",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "kafka-3",
+     "name": "CLUSTER_ID",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-3",
+     "name": "KAFKA_HEAP_OPTS",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-3",
+     "name": "TLS_MODE",
+     "kind": "preset"
+    },
+    {
+     "service": "kafka-3",
+     "name": "TLS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "kafka-certs",
+     "name": "TLS_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "kafka-1",
+       "kafka-2",
+       "kafka-3",
+       "kafka-certs"
+      ],
+      "detail": "ADMIN_PASSWORD, TLS_PASSWORD, TLS_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "kafka-certs"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "kafka-1",
+       "kafka-2",
+       "kafka-3",
+       "kafka-certs"
+      ],
+      "detail": "kafka_1_data, kafka_2_data, kafka_3_data, kafka_tls",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "kafka-ui",
    "aliases": [],
    "name": "Kafka UI",
