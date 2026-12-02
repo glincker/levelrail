@@ -4,7 +4,8 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        export PIP_TARGET=/opt/spark/work-dir/.pylib PYTHONPATH=/opt/spark/work-dir/.pylib:/opt/spark/python
+        export PIP_TARGET=/opt/spark/work-dir/.pylib
+        export PYTHONPATH="/opt/spark/work-dir/.pylib:/opt/spark/python:$$(ls /opt/spark/python/lib/py4j-*-src.zip)"
         if [ ! -d /opt/spark/work-dir/.pylib/jupyterlab ]; then
           python3 -m pip install --quiet --no-cache-dir jupyterlab
         fi
