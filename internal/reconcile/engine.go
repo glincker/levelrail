@@ -394,9 +394,18 @@ func (e *Engine) runOne(ctx context.Context, c Controller, keyed bool) Result {
 	e.lastResult[c.Name()] = result
 	e.lastErr[c.Name()] = err
 	e.mu.Unlock()
-	if keyed && result.KeyOnly {
+	switch {
+	case keyed && result.KeyOnly:
 		e.scheduleRequeue(c.Name(), 0)
-	} else {
+	case result.KeyOnly && result.RequeueAfter > 0:
+		// Single worker: same fixed delay, no backoff growth while a candidate is inside its readiness budget.
+		e.scheduleRequeue(c.Name(), 0)
+		name := c.Name()
+		time.AfterFunc(result.RequeueAfter, func() {
+			e.markControllerDirty(name)
+			e.nudgeOnly()
+		})
+	default:
 		e.scheduleRequeue(c.Name(), result.RequeueAfter)
 	}
 

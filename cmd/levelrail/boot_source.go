@@ -367,9 +367,8 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 	}
 	appOpts = append(appOpts, deps.deployGate.appOptions(deps.db)...)
-	if reconcile.WorkersFromEnv(os.Getenv) > 1 {
-		appOpts = append(appOpts, application.WithReadinessRequeue(pendingReadiness(), application.ReadinessRequeueFromEnv(os.Getenv)))
-	}
+	// Always on: a quorum app (KRaft) is not ready until its siblings run, so a blocking wait would starve them even with one worker.
+	appOpts = append(appOpts, application.WithReadinessRequeue(pendingReadiness(), application.ReadinessRequeueFromEnv(os.Getenv)))
 	skewHold, _ := nextSkewOptions(context.Background(), deps.db, deps.logger)
 	appOpts = append(appOpts, skewHold)
 	if deps.deployWindows != nil {
