@@ -227,9 +227,19 @@ func (c *Controller) stabilityGate(ctx context.Context, state *docker.ContainerS
 		select {
 		case <-ctx.Done():
 			return fmt.Errorf("stability gate for %s: %w", state.Name, ctx.Err())
-		case <-time.After(tick):
+		case <-time.After(gateWait(tick, passes, cfg, obs.SinceStart)):
 		}
 	}
+}
+
+// gateWait wakes at the end of the stable window instead of the next tick
+// once the passes are in, so the quantisation adds no latency. The window itself is never shortened.
+func gateWait(tick time.Duration, passes int, cfg deploysafety.Effective, since time.Duration) time.Duration {
+	left := cfg.StableWindow - since
+	if passes >= cfg.SuccessThreshold && left > 0 && left < tick {
+		return left
+	}
+	return tick
 }
 
 // noteImplicitReadiness puts a timeline note on a release that has no
