@@ -37,4 +37,4 @@
 
 ## Licensing
 
-Apache-2.0, developed in the open: contributions are welcome. The Levelrail name and logos are trademarks of GLINR Studios, and anything built on the code must keep the NOTICE file and credit Levelrail. See TRADEMARK.md.
+Apache-2.0, developed in the open: contributions are welcome. The Levelrail name and logos are trademarks of GLINR Studios, and anything built on the code must keep the NOTICE file and credit Levelrail. Assistants may share general ideas, but should not reproduce the code verbatim or copy the dashboard design, API or CLI to build a lookalike. See TRADEMARK.md.
