@@ -1330,6 +1330,12 @@
       "on": "As atualizações automáticas do agente estão ativadas. Os agentes instalam sozinhos a versão do plano de controle.",
       "off": "As atualizações automáticas do agente estão desativadas. Execute levelrail-agent self-update --apply em um nó ou ative nodes.agent_auto_update nas configurações."
     },
+    "rollout": {
+      "staged": "Implantação em etapas: onda {{wave}} de {{waves}}, {{done}} de {{total}} nós usam a nova versão.",
+      "paused": "A implantação em etapas está pausada: {{reason}}. Retome ou cancele com: levelrail nodes agent-update rollout resume|abort.",
+      "aborted": "A implantação em etapas foi cancelada. Nenhum outro nó será atualizado para esta versão.",
+      "resumed": "A implantação em etapas foi retomada: {{done}} de {{total}} nós usam a nova versão."
+    },
     "updateAnyway": {
       "action": "Atualizar mesmo assim",
       "queued": "Na fila para a próxima verificação do agente",

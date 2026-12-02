@@ -80,35 +80,6 @@ func (rt *Router) canaryWait(ctx context.Context, n *store.Node, target string) 
 	return nodeinsight.CanaryWait(labels[n.ID][nodeinsight.LabelAgentCanary] == "true", canaries, target)
 }
 
-// waveWait holds a node outside the first wave until the wave runs the target,
-// and records the halt when a wave node rolled back from it.
-func (rt *Router) waveWait(ctx context.Context, n *store.Node, target string) string {
-	size := rt.runtimeSettings.Int(ctx, runtimesettings.KeyAgentUpdateWaveSize)
-	if size <= 0 {
-		return ""
-	}
-	nodes, err := rt.nodes.ListNodes(ctx)
-	if err != nil {
-		return ""
-	}
-	in := make([]nodeinsight.WaveNode, 0, len(nodes))
-	for i := range nodes {
-		v := nodes[i].AgentVersion
-		if rt.isLocalNodeRecord(&nodes[i]) {
-			v = version.Version
-		}
-		in = append(in, nodeinsight.WaveNode{
-			ID: nodes[i].ID, Online: nodes[i].Status == store.NodeStatusOnline, Version: v,
-			RolledBackFrom: rt.agentVersions.Snapshot(nodes[i].ID).RolledBackFrom,
-		})
-	}
-	d := nodeinsight.WaveCheck(n.ID, size, in, target)
-	if d.Halted {
-		rt.rolloutHalt.Record(target, d.FailedNode, d.Wait, time.Now())
-	}
-	return d.Wait
-}
-
 // setNodeList adds or removes one node id in a list setting.
 func (rt *Router) setNodeList(ctx context.Context, key, id string, add bool) {
 	list := slices.DeleteFunc(slices.Clone(rt.runtimeSettings.List(ctx, key)), func(s string) bool { return s == id })

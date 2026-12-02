@@ -1330,6 +1330,12 @@
       "on": "Les mises à jour automatiques de l'agent sont activées. Les agents installent eux-mêmes la version du plan de contrôle.",
       "off": "Les mises à jour automatiques de l'agent sont désactivées. Exécutez levelrail-agent self-update --apply sur un nœud ou activez nodes.agent_auto_update dans les paramètres."
     },
+    "rollout": {
+      "staged": "Déploiement progressif : vague {{wave}} sur {{waves}}, {{done}} nœuds sur {{total}} exécutent la nouvelle version.",
+      "paused": "Le déploiement progressif est en pause : {{reason}}. Reprenez ou annulez avec : levelrail nodes agent-update rollout resume|abort.",
+      "aborted": "Le déploiement progressif a été annulé. Aucun autre nœud ne passera à cette version.",
+      "resumed": "Le déploiement progressif a repris : {{done}} nœuds sur {{total}} exécutent la nouvelle version."
+    },
     "updateAnyway": {
       "action": "Mettre à jour quand même",
       "queued": "Planifié pour la prochaine vérification de l'agent",

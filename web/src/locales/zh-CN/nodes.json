@@ -1300,6 +1300,12 @@
       "on": "代理自动更新已开启。代理会自行安装控制平面的版本。",
       "off": "代理自动更新已关闭。请在节点上运行 levelrail-agent self-update --apply，或在设置中开启 nodes.agent_auto_update。"
     },
+    "rollout": {
+      "staged": "分批更新:第 {{wave}} 批,共 {{waves}} 批,{{total}} 个节点中有 {{done}} 个已运行新版本。",
+      "paused": "分批更新已暂停:{{reason}}。可使用 levelrail nodes agent-update rollout resume|abort 继续或中止。",
+      "aborted": "分批更新已中止。其余节点不会再更新到此版本。",
+      "resumed": "分批更新已继续:{{total}} 个节点中有 {{done}} 个已运行新版本。"
+    },
     "updateAnyway": {
       "action": "仍然更新",
       "queued": "已排队，将在代理下次检查时执行",

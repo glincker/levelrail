@@ -1316,6 +1316,12 @@
       "on": "Automatische Agent-Updates sind aktiv. Agents installieren die Version der Steuerungsebene selbst.",
       "off": "Automatische Agent-Updates sind aus. Führen Sie auf einem Node levelrail-agent self-update --apply aus oder aktivieren Sie nodes.agent_auto_update in den Einstellungen."
     },
+    "rollout": {
+      "staged": "Gestaffeltes Update: Welle {{wave}} von {{waves}}, {{done}} von {{total}} Knoten nutzen die neue Version.",
+      "paused": "Das gestaffelte Update ist pausiert: {{reason}}. Fortsetzen oder abbrechen mit: levelrail nodes agent-update rollout resume|abort.",
+      "aborted": "Das gestaffelte Update wurde abgebrochen. Keine weiteren Knoten wechseln auf diese Version.",
+      "resumed": "Das gestaffelte Update wurde fortgesetzt: {{done}} von {{total}} Knoten nutzen die neue Version."
+    },
     "updateAnyway": {
       "action": "Trotzdem aktualisieren",
       "queued": "Für die nächste Agent-Prüfung vorgemerkt",

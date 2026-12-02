@@ -146,12 +146,15 @@ func printNodeVersionSkew(out io.Writer, rep apiclient.NodeVersionSkew) {
 }
 
 func runNodesAgentUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "rollout" {
+		return runNodesAgentRollout(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	if len(args) > 0 && (args[0] == "hold" || args[0] == "unhold" || args[0] == "apply") {
 		return runNodesAgentUpdateControl(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes agent-update", "print the decision as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes agent-update <id> [flags]\n\nShows which agent version the node should run, following the control plane update channel,\nand why an update is waiting.\n\n  %s nodes agent-update hold|unhold <id>      stop or resume automatic updates for one node\n  %s nodes agent-update apply <id> --force    update anyway on the next agent check\n", prog, prog, prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes agent-update <id> [flags]\n\nShows which agent version the node should run, following the control plane update channel,\nand why an update is waiting.\n\n  %s nodes agent-update hold|unhold <id>      stop or resume automatic updates for one node\n  %s nodes agent-update apply <id> --force    update anyway on the next agent check\n  %s nodes agent-update rollout [status|pause|resume|abort]   staged rollout state and control\n", prog, prog, prog, prog)
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {

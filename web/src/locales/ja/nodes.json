@@ -1300,6 +1300,12 @@
       "on": "エージェントの自動更新は有効です。エージェントはコントロールプレーンのバージョンを自分でインストールします。",
       "off": "エージェントの自動更新は無効です。ノードで levelrail-agent self-update --apply を実行するか、設定で nodes.agent_auto_update を有効にしてください。"
     },
+    "rollout": {
+      "staged": "段階的ロールアウト: ウェーブ {{wave}}/{{waves}}、{{total}} ノード中 {{done}} ノードが新バージョンで動作中です。",
+      "paused": "段階的ロールアウトは一時停止中です: {{reason}}。再開または中止するには levelrail nodes agent-update rollout resume|abort を実行してください。",
+      "aborted": "段階的ロールアウトは中止されました。これ以上のノードはこのバージョンに更新されません。",
+      "resumed": "段階的ロールアウトを再開しました: {{total}} ノード中 {{done}} ノードが新バージョンで動作中です。"
+    },
     "updateAnyway": {
       "action": "今すぐ更新",
       "queued": "次のエージェント確認で実行します",

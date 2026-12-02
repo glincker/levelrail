@@ -13,12 +13,18 @@ const (
 	KeyAgentUpdateHeldNodes    = "nodes.agent_update_held_nodes"
 	KeyAgentUpdateForceNodes   = "nodes.agent_update_force_nodes"
 	KeyAgentUpdateWaveSize     = "nodes.agent_update_wave_size"
+	KeyAgentUpdateWavePercent  = "nodes.agent_update_wave_percent"
+	KeyAgentUpdateWaveCount    = "nodes.agent_update_wave_count"
+	KeyAgentUpdateWaveSoak     = "nodes.agent_update_wave_soak_seconds"
+	KeyAgentUpdateRollout      = "nodes.agent_update_rollout"
 	KeyNodeDrainStallSeconds   = "nodes.drain_stall_seconds"
 	KeyAgentFenceRequired      = "agent.fence_required"
 	agentBufferItemsCeiling    = 100000
 	agentBufferBytesCeiling    = 256 << 20
 	agentUpdateFailuresCeiling = 20
 	agentUpdateWaveCeiling     = 100
+	agentUpdateWaveCountMax    = 20
+	agentUpdateWaveSoakMax     = 86400
 )
 
 func windowCheck(v string) error {
@@ -80,6 +86,30 @@ func init() {
 		Env: "APP_NODE_AGENT_UPDATE_WAVE_SIZE", Apply: ApplyLive, CheckValue: intRangeCheck(0, agentUpdateWaveCeiling),
 		Title:       "Agent update wave size",
 		Description: "How many nodes update first, in node id order. The rest wait until the wave runs the new version and is online, and the rollout halts if a wave node rolls back. 0 updates every node as soon as it is allowed.",
+	})
+	Register(Definition{
+		Key: KeyAgentUpdateWavePercent, Category: CategoryObservability, Kind: KindInt, Default: "0",
+		Env: "APP_NODE_AGENT_UPDATE_WAVE_PERCENT", Apply: ApplyLive, CheckValue: intRangeCheck(0, agentUpdateWaveCeiling),
+		Title:       "Agent update wave percent",
+		Description: "Wave size as a percent of the fleet, rounded up. When both this and the wave size are set the larger wave wins. 0 uses only the wave size.",
+	})
+	Register(Definition{
+		Key: KeyAgentUpdateWaveCount, Category: CategoryObservability, Kind: KindInt, Default: "2",
+		Env: "APP_NODE_AGENT_UPDATE_WAVE_COUNT", Apply: ApplyLive, CheckValue: intRangeCheck(2, agentUpdateWaveCountMax),
+		Title:       "Agent update wave count",
+		Description: "How many waves a staged rollout uses, from 2 to 20. Each wave waits for the one before it to run the new version, stay online and finish the health window. The last wave takes every remaining node.",
+	})
+	Register(Definition{
+		Key: KeyAgentUpdateWaveSoak, Category: CategoryObservability, Kind: KindInt, Default: "0",
+		Env: "APP_NODE_AGENT_UPDATE_WAVE_SOAK_SECONDS", Apply: ApplyLive, CheckValue: intRangeCheck(0, agentUpdateWaveSoakMax),
+		Title:       "Agent update wave health window",
+		Description: "Seconds a wave must run the new version before the next wave may start, from 0 to 86400. 0 moves on as soon as the wave is online on the new version.",
+	})
+	Register(Definition{
+		Key: KeyAgentUpdateRollout, Category: CategoryObservability, Kind: KindString, Default: "",
+		Env: "APP_NODE_AGENT_UPDATE_ROLLOUT", Apply: ApplyLive,
+		Title:       "Agent update rollout control",
+		Description: "Saved pause, abort or resume of the current staged agent rollout. Managed with levelrail nodes agent-update rollout; do not edit by hand.",
 	})
 	Register(Definition{
 		Key: KeyAgentFenceRequired, Category: CategoryObservability, Kind: KindBool, Default: "false",

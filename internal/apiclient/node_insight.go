@@ -111,3 +111,30 @@ func (c *Client) NodeAgentUpdateControl(ctx context.Context, id, action string) 
 	}
 	return c.do(ctx, method, nodePath(id)+"/agent-update/"+leaf, nil, nil)
 }
+
+// AgentRollout mirrors internal/nodeinsight.Rollout.
+type AgentRollout struct {
+	WaveSize    int       `json:"wave_size"`
+	Waves       int       `json:"waves,omitempty"`
+	State       string    `json:"state,omitempty"`
+	CurrentWave int       `json:"current_wave,omitempty"`
+	OnTarget    int       `json:"on_target,omitempty"`
+	Total       int       `json:"total,omitempty"`
+	Halted      bool      `json:"halted"`
+	Target      string    `json:"target,omitempty"`
+	FailedNode  string    `json:"failed_node,omitempty"`
+	Reason      string    `json:"reason,omitempty"`
+	At          time.Time `json:"at,omitempty"`
+}
+
+// GetAgentRollout calls GET /api/v1/agent-update/rollout.
+func (c *Client) GetAgentRollout(ctx context.Context) (AgentRollout, error) {
+	return getJSON[AgentRollout](ctx, c, "/api/v1/agent-update/rollout")
+}
+
+// AgentRolloutControl calls POST /api/v1/agent-update/rollout/{pause|resume|abort}.
+func (c *Client) AgentRolloutControl(ctx context.Context, action string) (AgentRollout, error) {
+	var out AgentRollout
+	err := c.do(ctx, http.MethodPost, "/api/v1/agent-update/rollout/"+action, nil, &out)
+	return out, err
+}
