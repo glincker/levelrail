@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { UploadGlassIcon } from '@thesvg/ui-react'
 import { backupTargetListQueryOptions } from '../../queries/backupTargets'
 import { BackupTargetTable } from '../../components/BackupTargetTable'
+import { LocalBackupStatusStrip } from '../../components/LocalBackupStatusStrip'
 import { BackupCopiesSection } from '../../components/BackupCopiesSection'
 import { CreateBackupTargetDialog } from '../../components/CreateBackupTargetDialog'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -53,6 +54,7 @@ function BackupTargetsPage() {
       }
     >
       <SetupStepHint step="backup_target" />
+      <LocalBackupStatusStrip />
       <BackupTargetTable
         targets={targets}
         action={<CreateBackupTargetDialog />}

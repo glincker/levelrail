@@ -1622,6 +1622,7 @@ var Operations = map[string]Operation{
 	"handleLoadBalancerCheck":                  {Method: "POST", Path: "/api/v1/apps/{name}/loadbalancer/check", HasBody: true, Stream: false},
 	"handleLoadBalancerHistory":                {Method: "GET", Path: "/api/v1/apps/{name}/loadbalancer/history", HasBody: false, Stream: false},
 	"handleLoadBalancerStatus":                 {Method: "GET", Path: "/api/v1/apps/{name}/loadbalancer/status", HasBody: false, Stream: false},
+	"handleLocalBackupStatus":                  {Method: "GET", Path: "/api/v1/backup-targets/local-status", HasBody: false, Stream: false},
 	"handleLocalModeReset":                     {Method: "POST", Path: "/api/v1/local-mode/reset", HasBody: true, Stream: false},
 	"handleLogArchiveDump":                     {Method: "POST", Path: "/api/v1/log-archive/dump", HasBody: true, Stream: false},
 	"handleLogSignatures":                      {Method: "GET", Path: "/api/v1/apps/{name}/logs/signatures", HasBody: false, Stream: false},

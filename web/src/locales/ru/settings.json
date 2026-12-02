@@ -4607,5 +4607,20 @@
     "none": "Нет",
     "scheduleOff": "Резервные копии по расписанию выключены.",
     "refresh": "Обновить"
+  },
+  "localBackupStatus": {
+    "title": "Локальные бэкапы",
+    "lastOk": "Последний локальный бэкап",
+    "lastSkip": "Последний пропуск",
+    "lowDisk": "Мало места на диске",
+    "keep": "Хранить",
+    "keepValue_one": "{{count}} бэкап",
+    "keepValue_few": "{{count}} бэкапа",
+    "keepValue_many": "{{count}} бэкапов",
+    "keepValue_other": "{{count}} бэкапа",
+    "floor": "Минимум свободного места",
+    "floorValue": "{{mb}} МБ",
+    "never": "Никогда",
+    "none": "Нет"
   }
 }

@@ -4543,5 +4543,18 @@
     "none": "Nenhum",
     "scheduleOff": "Os backups agendados estão desativados.",
     "refresh": "Atualizar"
+  },
+  "localBackupStatus": {
+    "title": "Backups locais",
+    "lastOk": "Último backup local",
+    "lastSkip": "Último ignorado",
+    "lowDisk": "Pouco disco",
+    "keep": "Retenção",
+    "keepValue_one": "{{count}} backup",
+    "keepValue_other": "{{count}} backups",
+    "floor": "Espaço livre mínimo",
+    "floorValue": "{{mb}} MB",
+    "never": "Nunca",
+    "none": "Nenhum"
   }
 }

@@ -799,6 +799,7 @@ export const operations = {
   handleListBackupTargets: ["GET","/api/v1/backup-targets",0,0],
   handleCreateBackupTarget: ["POST","/api/v1/backup-targets",1,0],
   handleGetBackupTargetFields: ["GET","/api/v1/backup-targets/field-descriptors",0,0],
+  handleLocalBackupStatus: ["GET","/api/v1/backup-targets/local-status",0,0],
   handleScanSFTPHostKey: ["POST","/api/v1/backup-targets/sftp-host-key",1,0],
   handleGetBackupTarget: ["GET","/api/v1/backup-targets/{id}",0,0],
   handleUpdateBackupTarget: ["PUT","/api/v1/backup-targets/{id}",1,0],

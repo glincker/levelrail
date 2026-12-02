@@ -4497,5 +4497,18 @@
     "none": "None",
     "scheduleOff": "Scheduled backups are off.",
     "refresh": "Refresh"
+  },
+  "localBackupStatus": {
+    "title": "Local backups",
+    "lastOk": "Last local backup",
+    "lastSkip": "Last skipped",
+    "lowDisk": "Low disk",
+    "keep": "Keep",
+    "keepValue_one": "{{count}} backup",
+    "keepValue_other": "{{count}} backups",
+    "floor": "Free space floor",
+    "floorValue": "{{mb}} MB",
+    "never": "Never",
+    "none": "None"
   }
 }

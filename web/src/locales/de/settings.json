@@ -1157,5 +1157,18 @@
       "drillFailed": "\"{{name}}\" hat die Wiederherstellungsübung nicht bestanden.",
       "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet."
     }
+  },
+  "localBackupStatus": {
+    "title": "Lokale Backups",
+    "lastOk": "Letztes lokales Backup",
+    "lastSkip": "Zuletzt übersprungen",
+    "lowDisk": "Speicher knapp",
+    "keep": "Aufbewahrung",
+    "keepValue_one": "{{count}} Backup",
+    "keepValue_other": "{{count}} Backups",
+    "floor": "Mindestens frei",
+    "floorValue": "{{mb}} MB",
+    "never": "Nie",
+    "none": "Keine"
   }
 }

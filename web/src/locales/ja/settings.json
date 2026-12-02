@@ -1155,5 +1155,17 @@
       "drillFailed": "「{{name}}」は復元ドリルに失敗しました。",
       "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。"
     }
+  },
+  "localBackupStatus": {
+    "title": "ローカルバックアップ",
+    "lastOk": "最後のローカルバックアップ",
+    "lastSkip": "最後のスキップ",
+    "lowDisk": "ディスク残量不足",
+    "keep": "保持数",
+    "keepValue_other": "{{count}} 件",
+    "floor": "最低空き容量",
+    "floorValue": "{{mb}} MB",
+    "never": "なし",
+    "none": "なし"
   }
 }

@@ -4448,5 +4448,17 @@
     "none": "无",
     "scheduleOff": "计划备份已关闭。",
     "refresh": "刷新"
+  },
+  "localBackupStatus": {
+    "title": "本地备份",
+    "lastOk": "上次本地备份",
+    "lastSkip": "上次跳过",
+    "lowDisk": "磁盘空间不足",
+    "keep": "保留数量",
+    "keepValue_other": "{{count}} 个备份",
+    "floor": "最低可用空间",
+    "floorValue": "{{mb}} MB",
+    "never": "从未",
+    "none": "无"
   }
 }

@@ -1503,6 +1503,7 @@ Endpoints for:
 | POST | /api/v1/domains/{domain}/dns/connect/start | AbilityRoot | handleDomainConnectStart |
 | GET | /api/v1/domains/dns/connect/return | AbilityRoot | handleDomainConnectReturn |
 | GET | /api/v1/domains/{domain}/dns/connect/status | AbilityRoot | handleDomainConnectStatus |
+| GET | /api/v1/backup-targets/local-status | AbilityRead | handleLocalBackupStatus |
 
 ## Built-in Container Registry
 

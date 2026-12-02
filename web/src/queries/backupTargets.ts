@@ -222,3 +222,32 @@ export function useScanSftpHostKey() {
     mutationFn: scanSftpHostKey,
   })
 }
+
+// GET /api/v1/backup-targets/local-status (handleLocalBackupStatus): the
+// last local disk backup outcome plus the live retention settings.
+export interface LocalBackupStatus {
+  last_ok_at?: string
+  last_skip_at?: string
+  last_skip?: string
+  keep: number
+  min_free_mb: number
+}
+
+export async function fetchLocalBackupStatus(): Promise<LocalBackupStatus> {
+  const res = await fetch('/api/v1/backup-targets/local-status')
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `local backup status failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as LocalBackupStatus
+}
+
+export function useLocalBackupStatus() {
+  return useQuery({
+    queryKey: [...backupTargetKeys.all, 'local-status'] as const,
+    queryFn: fetchLocalBackupStatus,
+    retry: false,
+  })
+}

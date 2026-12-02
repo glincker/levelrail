@@ -1630,6 +1630,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleLoadBalancerCheck": Operation("POST", "/api/v1/apps/{name}/loadbalancer/check", True, False),
     "handleLoadBalancerHistory": Operation("GET", "/api/v1/apps/{name}/loadbalancer/history", False, False),
     "handleLoadBalancerStatus": Operation("GET", "/api/v1/apps/{name}/loadbalancer/status", False, False),
+    "handleLocalBackupStatus": Operation("GET", "/api/v1/backup-targets/local-status", False, False),
     "handleLocalModeReset": Operation("POST", "/api/v1/local-mode/reset", True, False),
     "handleLogArchiveDump": Operation("POST", "/api/v1/log-archive/dump", True, False),
     "handleLogSignatures": Operation("GET", "/api/v1/apps/{name}/logs/signatures", False, False),

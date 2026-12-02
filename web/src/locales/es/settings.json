@@ -4497,5 +4497,18 @@
     "none": "Ninguno",
     "scheduleOff": "Las copias programadas están desactivadas.",
     "refresh": "Actualizar"
+  },
+  "localBackupStatus": {
+    "title": "Copias locales",
+    "lastOk": "Última copia local",
+    "lastSkip": "Última omitida",
+    "lowDisk": "Disco lleno",
+    "keep": "Retención",
+    "keepValue_one": "{{count}} copia",
+    "keepValue_other": "{{count}} copias",
+    "floor": "Espacio libre mínimo",
+    "floorValue": "{{mb}} MB",
+    "never": "Nunca",
+    "none": "Ninguna"
   }
 }
