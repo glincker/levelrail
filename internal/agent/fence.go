@@ -148,7 +148,7 @@ func (b *FenceBook) SetPath(path string) {
 	if jerr := json.Unmarshal(raw, &m); jerr != nil {
 		// Keep the bad file for the operator; the next save would overwrite it.
 		_ = os.Rename(path, path+".corrupt")
-		slog.Error("fence book corrupt, moved aside and starting empty", slog.String("path", path), slog.String("error", jerr.Error()))
+		slog.Error("fence book corrupt, moved aside and starting empty", slog.String("path", path), slog.String("diag", "a9ea6a580e72"), slog.String("error", jerr.Error()))
 		return
 	}
 	for k, v := range m {

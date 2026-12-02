@@ -189,7 +189,7 @@ func Apply(ctx context.Context, d Deps, plan Plan, opts Options) (Result, error)
 		if d.ClearMarker != nil {
 			d.ClearMarker()
 		}
-		d.Log.Error("rolled-back release failed to start, restoring previous", slog.String("to", res.To), slog.String("error", startErr.Error()))
+		d.Log.Error("rolled-back release failed to start, restoring previous", slog.String("to", res.To), slog.String("diag", "0e023f2550ca"), slog.String("error", startErr.Error()))
 		if err := d.recoverAndVerify(ctx, prev, keptDB, opts.HealthTimeout); err != nil {
 			keepPrev = true
 			return res, fmt.Errorf("target failed to start (%w) and recovery also failed: %w. Previous binary is at %s, previous database at %q", startErr, err, prev, keptDB)
