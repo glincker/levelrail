@@ -133,3 +133,47 @@ func TestDNSServerRecordsReasons(t *testing.T) {
 		t.Fatalf("totals %+v", total)
 	}
 }
+
+func TestQueryLogSurvivesRestartAndTrimsByRetention(t *testing.T) {
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	src := netip.MustParseAddr("172.18.0.5")
+	l := testQueryLog(true, 10, QueryPrivacyNamesOnly)
+	l.Observe(src, "old.example.com.", "A", "NOERROR", ReasonForwarded, 1, time.Millisecond, now.Add(-48*time.Hour))
+	l.Observe(src, "new.example.com.", "A", "NOERROR", ReasonForwarded, 1, time.Millisecond, now.Add(-time.Hour))
+	path := t.TempDir() + "/qlog.json"
+	if err := l.SaveFile(path, 24*time.Hour, now); err != nil {
+		t.Fatal(err)
+	}
+
+	fresh := testQueryLog(true, 10, QueryPrivacyNamesOnly)
+	if err := fresh.LoadFile(path, 24*time.Hour, now); err != nil {
+		t.Fatal(err)
+	}
+	got := fresh.Query(QueryFilter{App: "web"})
+	if len(got) != 1 || got[0].QName != "new.example.com." {
+		t.Fatalf("restored records = %+v", got)
+	}
+	if _, total := fresh.Stats(); total.Queries != 2 {
+		t.Fatalf("counters = %d", total.Queries)
+	}
+	if err := fresh.LoadFile(path+".none", 24*time.Hour, now); err != nil {
+		t.Fatalf("missing file: %v", err)
+	}
+}
+
+func TestQueryLogDropsCountersPastRetention(t *testing.T) {
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	l := testQueryLog(true, 10, QueryPrivacyNamesOnly)
+	l.Observe(netip.MustParseAddr("172.18.0.5"), "a.example.com.", "A", "NOERROR", ReasonForwarded, 1, time.Millisecond, now.Add(-48*time.Hour))
+	path := t.TempDir() + "/qlog.json"
+	if err := l.SaveFile(path, 24*time.Hour, now); err != nil {
+		t.Fatal(err)
+	}
+	fresh := testQueryLog(true, 10, QueryPrivacyNamesOnly)
+	if err := fresh.LoadFile(path, 24*time.Hour, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, total := fresh.Stats(); total.Queries != 0 {
+		t.Fatalf("stale counters kept: %d", total.Queries)
+	}
+}
