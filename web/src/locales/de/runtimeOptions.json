@@ -34,5 +34,16 @@
   "saving": "Speichern",
   "saved": "Laufzeitoptionen gespeichert",
   "recreates": "Beim Speichern wird der Container neu erstellt.",
-  "readOnly": "Zum Ändern der Laufzeitoptionen benötigen Sie die Berechtigung für sensible Schreibzugriffe."
+  "readOnly": "Zum Ändern der Laufzeitoptionen benötigen Sie die Berechtigung für sensible Schreibzugriffe.",
+  "overlap": {
+    "label": "Bei einem Redeploy",
+    "default": "Instanzstandard verwenden",
+    "stop": "Alten Container zuerst stoppen (sicher für Datenbanken, kurze Lücke)",
+    "keep": "Alten weiterlaufen lassen, bis der neue bereit ist (keine Lücke)",
+    "instanceDefault": "Instanzstandard: {{value}}",
+    "stopShort": "zuerst stoppen",
+    "keepShort": "weiterlaufen lassen",
+    "hint": "Gilt ab dem nächsten Deploy. Nur relevant bei einer einzelnen Kopie mit beschreibbarem Volume.",
+    "warning": "Nur für Apps, die ihre Daten teilen können. Nie für eine Datenbank oder einen Message Broker: Zwei Kopien auf einem Volume können es beschädigen."
+  }
 }

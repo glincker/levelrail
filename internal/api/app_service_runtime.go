@@ -27,7 +27,7 @@ const (
 
 // editableRuntimeKeys is what this endpoint may change. Keys outside it
 // (shm_size, read_only, cap_drop) stay as the app spec set them.
-var editableRuntimeKeys = []string{"dns", "extra_hosts", "init", "pids_limit", "stop_timeout", "sysctls", "tmpfs", "ulimits"}
+var editableRuntimeKeys = []string{"dns", "extra_hosts", "init", "pids_limit", "stop_timeout", "sysctls", "tmpfs", "ulimits", "volume_overlap"}
 
 // neverRuntimeKeys widen the container's reach into the host and are named in the refusal.
 var neverRuntimeKeys = map[string]bool{"cap_add": true, "privileged": true, "devices": true, "security_opt": true}
@@ -237,6 +237,8 @@ func setRuntimeKey(o *spec.RuntimeOptions, key string, val json.RawMessage) erro
 		o.Tmpfs, dst = nil, &o.Tmpfs
 	case "ulimits":
 		o.Ulimits, dst = nil, &o.Ulimits
+	case "volume_overlap":
+		o.VolumeOverlap, dst = nil, &o.VolumeOverlap
 	default:
 		return fmt.Errorf("unknown key")
 	}

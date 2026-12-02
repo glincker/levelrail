@@ -20,6 +20,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { useAbilities } from '../../hooks/useAbilities'
+import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import {
   runtimeOptionsQueryOptions,
   useSetRuntimeOptions,
@@ -85,6 +86,8 @@ export function RuntimeOptionsCard({
     />
   )
 }
+
+type OverlapChoice = 'default' | 'stop' | 'keep'
 
 const lines = (v: string[] | undefined): string => (v ?? []).join('\n')
 const splitLines = (v: string): string[] =>
@@ -157,6 +160,18 @@ function RuntimeOptionsForm({
   const [pids, setPids] = useState(
     runtime.pids_limit ? String(runtime.pids_limit) : '',
   )
+  const [overlap, setOverlap] = useState<OverlapChoice>(
+    runtime.volume_overlap === undefined
+      ? 'default'
+      : runtime.volume_overlap
+        ? 'keep'
+        : 'stop',
+  )
+  // Read-only hint; a role that cannot list settings simply sees no default.
+  const settings = useRuntimeSettings()
+  const stopFirstDefault = settings.data?.settings.find(
+    (s) => s.key === 'deploy.stop_first_default',
+  )?.value
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [failure, setFailure] = useState<string | null>(null)
 
@@ -182,6 +197,9 @@ function RuntimeOptionsForm({
     }
     if (has('pids_limit') && pids.trim() !== '') {
       values.pids_limit = Number(pids)
+    }
+    if (has('volume_overlap') && overlap !== 'default') {
+      values.volume_overlap = overlap === 'keep'
     }
     setFailure(null)
     setErrors(next)
@@ -309,6 +327,47 @@ function RuntimeOptionsForm({
             )}
           </div>
         </div>
+        {has('volume_overlap') && (
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Label htmlFor={`${base}-volume_overlap`}>
+                {t('overlap.label')}
+              </Label>
+              <select
+                id={`${base}-volume_overlap`}
+                value={overlap}
+                onChange={(e) => setOverlap(e.target.value as OverlapChoice)}
+                disabled={!writable || save.isPending}
+                aria-describedby={`${base}-volume_overlap-msg`}
+                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
+              >
+                <option value="default">{t('overlap.default')}</option>
+                <option value="stop">{t('overlap.stop')}</option>
+                <option value="keep">{t('overlap.keep')}</option>
+              </select>
+              {typeof stopFirstDefault === 'boolean' && (
+                <span className="text-xs text-muted-foreground">
+                  {t('overlap.instanceDefault', {
+                    value: stopFirstDefault
+                      ? t('overlap.stopShort')
+                      : t('overlap.keepShort'),
+                  })}
+                </span>
+              )}
+            </div>
+            <p
+              id={`${base}-volume_overlap-msg`}
+              role={overlap === 'keep' ? 'alert' : undefined}
+              className={
+                overlap === 'keep'
+                  ? 'text-xs text-destructive'
+                  : 'text-xs text-muted-foreground'
+              }
+            >
+              {overlap === 'keep' ? t('overlap.warning') : t('overlap.hint')}
+            </p>
+          </div>
+        )}
         {has('init') && (
           <div className="flex items-center gap-2">
             <Switch

@@ -73,7 +73,7 @@ func runAppsRuntimeShow(prog string, args []string, stdout, stderr io.Writer, lo
 func runAppsRuntimeSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var service, ulimits, sysctls, unset string
 	var tmpfs, hosts, dns stringList
-	var initOn bool
+	var initOn, overlap bool
 	var stopTimeout, pids int
 	label := "apps runtime set"
 	usage := fmt.Sprintf(`Usage:
@@ -91,6 +91,7 @@ Flags:
   --dns string           resolver IP; repeatable
   --sysctl string        key=value, comma separated, from the allowed list shown by "runtime show"
   --pids-limit int       process cap
+  --volume-overlap       keep the old release running until the new one is ready (--volume-overlap=false stops it first)
   --unset string         comma separated options to clear, such as tmpfs,dns
 %s`, prog, label, commonFlagsHelp)
 	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
@@ -103,6 +104,7 @@ Flags:
 		fs.Var(&dns, "dns", "resolver IP")
 		fs.StringVar(&sysctls, "sysctl", "", "sysctls")
 		fs.IntVar(&pids, "pids-limit", 0, "process cap")
+		fs.BoolVar(&overlap, "volume-overlap", false, "overlap old and new release on a volume")
 		fs.StringVar(&unset, "unset", "", "options to clear")
 	})
 	if !ok {
@@ -145,6 +147,8 @@ Flags:
 			next.Sysctls, perr = parseSysctls(sysctls, perr)
 		case "pids-limit":
 			next.PidsLimit = pids
+		case "volume-overlap":
+			next.VolumeOverlap = &overlap
 		}
 	})
 	if perr != nil {
@@ -177,6 +181,8 @@ func clearRuntimeOption(o *apiclient.ServiceRuntimeOptions, key string) bool {
 		o.Sysctls = nil
 	case "pids_limit":
 		o.PidsLimit = 0
+	case "volume_overlap":
+		o.VolumeOverlap = nil
 	default:
 		return false
 	}
@@ -252,6 +258,14 @@ func printRuntime(w io.Writer, res apiclient.ServiceRuntime) {
 	}
 	sort.Strings(sc)
 	p("  sysctls:       %s", noneIfEmpty(strings.Join(sc, " ")))
+	switch {
+	case r.VolumeOverlap == nil:
+		p("  volume overlap: instance default (deploy.stop_first_default)")
+	case *r.VolumeOverlap:
+		p("  volume overlap: on, the old release keeps running until the new one is ready")
+	default:
+		p("  volume overlap: off, the old release stops first")
+	}
 	if r.PidsLimit > 0 {
 		p("  pids limit:    %d (at most %d)", r.PidsLimit, res.Bounds.PidsLimitMax)
 	} else {
