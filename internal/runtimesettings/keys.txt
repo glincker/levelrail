@@ -400,6 +400,7 @@ deploy.preview_skip_drafts
 deploy.previous_release_hold
 deploy.procfile_default_port
 deploy.receipt_approval_window
+deploy.remove_anonymous_volumes
 deploy.stable_window
 deploy.upload_max_bytes
 deploy.watch_window

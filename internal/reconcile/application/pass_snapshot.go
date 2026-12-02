@@ -211,7 +211,16 @@ func (c *Controller) stopContainer(ctx context.Context, id string) error {
 
 func (c *Controller) removeContainer(ctx context.Context, id string) error {
 	defer c.invalidateSnapshot()
+	// Anonymous volumes of a removed container are unreachable by its replacement, so they only leak disk.
+	if vr, ok := c.runtime.(docker.AnonVolumeRemover); ok && c.removeAnonVolumes != nil && c.removeAnonVolumes(ctx) {
+		return vr.RemoveWithVolumes(ctx, id, true)
+	}
 	return c.runtime.Remove(ctx, id, true)
+}
+
+// WithRemoveAnonymousVolumes wires deploy.remove_anonymous_volumes; unset keeps them.
+func WithRemoveAnonymousVolumes(on func(context.Context) bool) Option {
+	return func(ctrl *Controller) { ctrl.removeAnonVolumes = on }
 }
 
 type imageIDEntry struct {

@@ -288,6 +288,7 @@ type Controller struct {
 	inspect              *inspectTrack
 	servingImageID       string                                        // image ID of the last replica proven ready this pass
 	stopGrace            time.Duration                                 // 0 uses defaultStopGrace
+	removeAnonVolumes    func(context.Context) bool                    // nil keeps anonymous volumes, see WithRemoveAnonymousVolumes
 	nextGraceUntil       func(service string, now time.Time) time.Time // nil holds only for previousReleaseHold
 	previousReleaseHold  time.Duration                                 // 0 removes the previous release at cutover
 	deployWindows        func(context.Context) deploysafety.Windows    // live override of the timings, see WithDeployWindows

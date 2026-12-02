@@ -307,6 +307,10 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 	sharedEnvResolver := sharedenv.NewResolver(deps.db, deps.secretsManager)
 	appOpts := []application.Option{
 		application.WithStopGrace(application.StopGraceFromEnv(os.Getenv)),
+		application.WithRemoveAnonymousVolumes(func(ctx context.Context) bool {
+			s := deps.settingsService()
+			return s != nil && s.Bool(ctx, runtimesettings.KeyDeployRemoveAnonymousVolumes)
+		}),
 		application.WithDeployRecorder(deps.telemetryDB),
 		application.WithHookRunRecorder(deps.db),
 		application.WithProbeAttemptRecorder(deps.db),

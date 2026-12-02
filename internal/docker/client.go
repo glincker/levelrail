@@ -977,10 +977,20 @@ func (c *Client) Stop(ctx context.Context, id string, timeout time.Duration) err
 
 // Remove implements Runtime.
 func (c *Client) Remove(ctx context.Context, id string, force bool) error {
+	return c.remove(ctx, id, force, false)
+}
+
+// RemoveWithVolumes implements AnonVolumeRemover. Like docker rm -v it deletes
+// only the container's anonymous volumes; named volumes always survive.
+func (c *Client) RemoveWithVolumes(ctx context.Context, id string, force bool) error {
+	return c.remove(ctx, id, force, true)
+}
+
+func (c *Client) remove(ctx context.Context, id string, force, volumes bool) error {
 	if force && c.isPodman(ctx) {
 		return c.removePodman(ctx, id)
 	}
-	if err := c.cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: force}); err != nil {
+	if err := c.cli.ContainerRemove(ctx, id, container.RemoveOptions{Force: force, RemoveVolumes: volumes}); err != nil {
 		if strings.Contains(err.Error(), "already in progress") && c.waitContainerGone(ctx, id) {
 			return nil
 		}

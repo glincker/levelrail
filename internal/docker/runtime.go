@@ -616,3 +616,9 @@ type TTYRuntime interface {
 type LabeledNetworkEnsurer interface {
 	EnsureLabeledNetwork(ctx context.Context, name string, labels map[string]string) (id string, err error)
 }
+
+// AnonVolumeRemover is implemented by runtimes that can delete a container's
+// anonymous volumes with it (docker rm -v). Named volumes are never removed.
+type AnonVolumeRemover interface {
+	RemoveWithVolumes(ctx context.Context, id string, force bool) error
+}
