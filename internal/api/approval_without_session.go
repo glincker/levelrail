@@ -113,6 +113,10 @@ func (rt *Router) adminIDs(ctx context.Context) map[string]string {
 	if rt.auth == nil {
 		return out
 	}
+	// A grant due but not yet swept must not leave its holder listed as root.
+	if err := rt.sweepRoleGrants(ctx); err != nil {
+		return out
+	}
 	users, err := rt.auth.ListUsers(ctx)
 	if err != nil {
 		return out

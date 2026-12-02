@@ -39,6 +39,10 @@ func (rt *Router) gitCheckout(ctx context.Context, repoURL, ref, token string) (
 	if err != nil {
 		return "", "", nil, err
 	}
+	if err := rt.verifyCheckoutSigning(ctx, repoURL, co.Commit); err != nil {
+		co.Cleanup()
+		return "", "", nil, err
+	}
 	return co.Dir, co.Commit, co.Cleanup, nil
 }
 
@@ -47,6 +51,10 @@ func (rt *Router) gitCheckout(ctx context.Context, repoURL, ref, token string) (
 func (rt *Router) gitCheckoutWithToken(ctx context.Context, repoURL, checkoutRef, token string) (dir string, cleanup func(), err error) {
 	co, err := rt.sourceCache.Checkout(rt.withSSHDeployKey(ctx, repoURL), repoURL, checkoutRef, token)
 	if err != nil {
+		return "", nil, err
+	}
+	if err := rt.verifyCheckoutSigning(ctx, repoURL, co.Commit); err != nil {
+		co.Cleanup()
 		return "", nil, err
 	}
 	return co.Dir, co.Cleanup, nil

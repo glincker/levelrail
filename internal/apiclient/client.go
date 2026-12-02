@@ -3654,6 +3654,17 @@ func (c *Client) DeleteSharedEnvSecret(ctx context.Context, scope, id, key strin
 	return c.do(ctx, http.MethodDelete, path+"/env/secrets/"+PathEscape(key), nil, nil)
 }
 
+// RotateSharedEnvSecret calls POST /api/v1/{scope}s/{id}/env/secrets/{key}/rotate:
+// writes a new value (value, or a generated one when empty) and restarts the
+// consuming apps. No value is returned.
+func (c *Client) RotateSharedEnvSecret(ctx context.Context, scope, id, key, value string) error {
+	path, err := sharedEnvBasePath(scope, id)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodPost, path+"/env/secrets/"+PathEscape(key)+"/rotate", SetSharedEnvSecretRequest{Value: value}, nil)
+}
+
 // SetAppEnvironment calls PUT /api/v1/apps/{name}/environment. An empty
 // environmentID clears the assignment. Returns the updated app.
 func (c *Client) SetAppEnvironment(ctx context.Context, name, environmentID string) (AppResource, error) {
@@ -5247,5 +5258,25 @@ func (c *Client) ListCleanupRuns(ctx context.Context, q CleanupRunsQuery) (Clean
 func (c *Client) ListTemplateCompat(ctx context.Context) ([]TemplateCompatItem, error) {
 	var out []TemplateCompatItem
 	err := c.do(ctx, http.MethodGet, "/api/v1/templates/compat", nil, &out)
+	return out, err
+}
+
+// CommitSigningResource is an app's signed-commit policy.
+type CommitSigningResource struct {
+	Required    bool     `json:"required"`
+	AllowedKeys []string `json:"allowed_keys"`
+}
+
+// GetCommitSigning calls GET /api/v1/apps/{name}/commit-signing.
+func (c *Client) GetCommitSigning(ctx context.Context, name string) (CommitSigningResource, error) {
+	var out CommitSigningResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/commit-signing", nil, &out)
+	return out, err
+}
+
+// PutCommitSigning calls PUT /api/v1/apps/{name}/commit-signing.
+func (c *Client) PutCommitSigning(ctx context.Context, name string, in CommitSigningResource) (CommitSigningResource, error) {
+	var out CommitSigningResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/commit-signing", in, &out)
 	return out, err
 }

@@ -94,6 +94,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerPrivateNetworkRoutes(mux)
 	rt.registerIAMBuilderRoutes(mux)
 	rt.registerSecurityRoutes(mux)
+	rt.registerSummaryRoutes(mux)
 	rt.registerSSORoutes(mux)
 	rt.registerProxyIntegrationRoutes(mux)
 	rt.registerSetupGuideRoutes(mux)

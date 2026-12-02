@@ -129,6 +129,7 @@ func (rt *Router) handleNodeVersionSkew(w http.ResponseWriter, r *http.Request) 
 	report := nodeinsight.BuildSkew(version.Version, in)
 	if rt.runtimeSettings != nil {
 		report.AutoUpdate = rt.runtimeSettings.Bool(r.Context(), runtimesettings.KeyAgentAutoUpdate)
+		report.Rollout = rt.rolloutStatus(r.Context())
 	}
 	writeJSON(w, http.StatusOK, report)
 }

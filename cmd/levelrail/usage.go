@@ -67,7 +67,13 @@ func bootArgsExit(args []string, argv0 string, stdout, stderr io.Writer) (code i
 		return 0, false
 	default:
 		_, _ = fmt.Fprintf(stderr, "unknown command or flag %q\n\n", first)
+		if cliCommandNames[first] {
+			_, _ = fmt.Fprintf(stderr, "that is a CLI command, use lrail %s\n\n", first)
+		}
 		_, _ = fmt.Fprintf(stderr, serverUsageBody, name)
 		return 2, true
 	}
 }
+
+// cliCommandNames are verbs that belong to the lrail CLI, not this server binary.
+var cliCommandNames = map[string]bool{"apps": true, "clusters": true, "deploy": true, "doctor": true, "settings": true, "status": true, "auth": true, "login": true}

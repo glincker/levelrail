@@ -15,30 +15,40 @@ var ErrOrganizationNotFound = errors.New("store: organization not found")
 // opaque-id, no-auth-attached shape). Deleting an organization leaves
 // its projects in place, org-less again (ON DELETE SET NULL).
 type Organization struct {
-	ID          string
-	Name        string
-	CreatedAt   string
-	Slug        string
-	Description string
-	AvatarSHA   string
-	UpdatedAt   string
+	ID           string
+	Name         string
+	CreatedAt    string
+	Slug         string
+	Description  string
+	AvatarSHA    string
+	UpdatedAt    string
+	Banner       string
+	Accent       string
+	BannerSHA    string
+	ProjectCount int
+	AppCount     int
+	MemberCount  int
 }
 
-const organizationColumns = `id, name, created_at, COALESCE(slug, ''), description, avatar_sha, updated_at`
+const organizationColumns = `id, name, created_at, COALESCE(slug, ''), description, avatar_sha, updated_at, banner, accent, banner_sha,
+	(SELECT COUNT(*) FROM projects p WHERE p.org_id = organizations.id),
+	(SELECT COUNT(*) FROM desired_services s JOIN projects p ON p.id = s.project_id WHERE p.org_id = organizations.id AND s.parent_service = ''),
+	(SELECT COUNT(*) FROM team_members m WHERE m.team_id = organizations.id)`
 
 func scanOrganization(scan func(...any) error) (Organization, error) {
 	var o Organization
-	err := scan(&o.ID, &o.Name, &o.CreatedAt, &o.Slug, &o.Description, &o.AvatarSHA, &o.UpdatedAt)
+	err := scan(&o.ID, &o.Name, &o.CreatedAt, &o.Slug, &o.Description, &o.AvatarSHA, &o.UpdatedAt, &o.Banner, &o.Accent, &o.BannerSHA, &o.ProjectCount, &o.AppCount, &o.MemberCount)
 	return o, err
 }
 
 // SaveOrganization inserts a new organization row, insert-only like
 // SaveProject.
 func (db *DB) SaveOrganization(ctx context.Context, o Organization) error {
+	banner, accent := orgDesignOrDefault(o.Banner, o.Accent)
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO organizations (id, name, created_at)
-		VALUES (?, ?, ?)
-	`, o.ID, o.Name, o.CreatedAt)
+		INSERT INTO organizations (id, name, created_at, banner, accent)
+		VALUES (?, ?, ?, ?, ?)
+	`, o.ID, o.Name, o.CreatedAt, banner, accent)
 	if err != nil {
 		return fmt.Errorf("store: save organization %q: %w", o.ID, err)
 	}

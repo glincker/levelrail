@@ -13,6 +13,7 @@ import (
 const jobsRunOneShotUsage = `Usage:
   %[1]s jobs run <app> --command "CMD ARGS" [flags]
   %[1]s jobs run <app> [flags] -- <command> [args...]
+  %[1]s jobs run <app> --spark FILE [--spark-arg ARG]...
   %[1]s jobs run <app> <job>        run an existing scheduled job now
 
 Run a command once, to completion, in a fresh container built from the app.
@@ -25,6 +26,10 @@ Flags:
   --parallelism P     most runs at the same time (default 1)
   --backoff-limit B   failed attempts tolerated before the job fails
   --timeout DURATION  per-attempt timeout, e.g. 10m
+  --spark FILE        spark-submit preset: job file inside the app (no command needed)
+  --spark-arg ARG     argument for the job file (repeatable)
+  --spark-master M    local, local[N] or local[*]
+  --spark-log-dir DIR driver log directory
   --wait              block until the job settles; exit 5 when it failed
   --poll DURATION     status poll interval with --wait (default 2s)
 `
@@ -35,7 +40,7 @@ func wantsOneShot(args []string) bool {
 		if a == "--" {
 			return true
 		}
-		if a == "--command" || strings.HasPrefix(a, "--command=") || a == "-command" {
+		if a == "--spark" || strings.HasPrefix(a, "--spark=") || a == "--command" || strings.HasPrefix(a, "--command=") || a == "-command" {
 			return true
 		}
 	}
@@ -84,6 +89,11 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 	backoffLimit := -1
 	var timeout, poll time.Duration
 	var wait bool
+	var sf jobFlags
+	fs.StringVar(&sf.sparkApp, "spark", "", "spark-submit preset: job file path inside the app")
+	fs.Var(&sf.sparkArgs, "spark-arg", "spark preset: argument for the job file (repeatable)")
+	fs.StringVar(&sf.sparkMaster, "spark-master", "", "spark preset: local, local[N] or local[*]")
+	fs.StringVar(&sf.sparkLogDir, "spark-log-dir", "", "spark preset: driver log directory")
 	fs.StringVar(&command, "command", "", "command to run")
 	fs.IntVar(&completions, "completions", 1, "runs that must succeed")
 	fs.IntVar(&parallelism, "parallelism", 1, "most runs at the same time")
@@ -116,11 +126,14 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 		}
 		argv = append(parsed, argv...)
 	}
-	if len(argv) == 0 {
+	if sf.sparkApp != "" && len(argv) > 0 {
+		return fail(newValidationError("--spark builds the command; remove --command and the arguments"))
+	}
+	if len(argv) == 0 && sf.sparkApp == "" {
 		return fail(newValidationError("a command is required (--command \"...\" or after --)"))
 	}
 
-	req := apiclient.OneShotJobRequest{App: app, Command: argv, Completions: completions, Parallelism: parallelism, TimeoutSeconds: int(timeout.Seconds())}
+	req := apiclient.OneShotJobRequest{App: app, Command: argv, Completions: completions, Parallelism: parallelism, TimeoutSeconds: int(timeout.Seconds()), Spark: sf.sparkBody()}
 	if backoffLimit >= 0 {
 		req.BackoffLimit = &backoffLimit
 	}

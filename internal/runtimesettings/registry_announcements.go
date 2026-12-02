@@ -32,10 +32,10 @@ const (
 
 func init() {
 	Register(Definition{
-		Key: KeyAnnouncements, Category: CategoryDeploys, Kind: KindString, Default: "off",
+		Key: KeyAnnouncements, Category: CategoryDeploys, Kind: KindString, Default: "all",
 		Env: "APP_ANNOUNCEMENTS", Apply: ApplyLive, AllowedStrings: []string{"off", "security", "all"},
 		Title:       "Announcement feed",
-		Description: "Which signed announcements to fetch: off, security (security notices only) or all. The request is one public file with no instance identifiers. Off fetches nothing.",
+		Description: "Which signed announcements to fetch: off, security (security notices only) or all. The request is one public file with no instance identifiers. On by default; set it to off to fetch nothing.",
 	})
 	Register(Definition{
 		Key: KeyAnnouncementsURL, Category: CategoryDeploys, Kind: KindString, Default: DefaultAnnouncementsFeedURL,

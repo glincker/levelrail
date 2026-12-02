@@ -8,6 +8,7 @@ const (
 	KeyDNSQueryLogEnabled    = "dns.query_log_enabled"
 	KeyDNSQueryLogSize       = "dns.query_log_size"
 	KeyDNSQueryLogPrivacy    = "dns.query_log_privacy"
+	KeyDNSQueryLogRetention  = "dns.query_log_retention_hours"
 	// DNSQueryLogSizeMin and Max clamp how many records the ring may hold.
 	DNSQueryLogSizeMin = 10
 	DNSQueryLogSizeMax = 100000
@@ -39,5 +40,12 @@ func init() {
 		AllowedStrings: []string{"full", "names_only", "counters_only"},
 		Title:          "Mesh DNS query log privacy",
 		Description:    "full keeps the source IP, names_only drops it, counters_only stores no records and keeps only per-app counters.",
+	})
+	Register(Definition{
+		Key: KeyDNSQueryLogRetention, Category: CategoryObservability, Kind: KindInt, Default: "0",
+		Env: "LEVELRAIL_DNS_QUERY_LOG_RETENTION_HOURS", Apply: ApplyLive,
+		CheckValue:  intRangeCheck(0, 720),
+		Title:       "Mesh DNS query log retention",
+		Description: "Keep query records and counters on disk for this many hours so the egress dry run survives a restart. 0 keeps them in memory only. Follows the privacy level.",
 	})
 }

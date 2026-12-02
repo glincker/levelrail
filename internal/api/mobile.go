@@ -315,6 +315,10 @@ func (rt *Router) handleMobilePair(w http.ResponseWriter, r *http.Request) {
 
 // mobileAbilitiesFor caps the mobile profile at what the pairing owner still holds.
 func (rt *Router) mobileAbilitiesFor(ctx context.Context, ownerID string) ([]string, bool) {
+	// A due grant must end before abilities are read, or pairing would mint above the owner's role.
+	if err := rt.expireRoleGrantsCtx(ctx, ownerID); err != nil {
+		return nil, false
+	}
 	user, err := rt.auth.GetUserByID(ctx, ownerID)
 	if err != nil {
 		return nil, false

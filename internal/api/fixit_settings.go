@@ -81,7 +81,7 @@ func (rt *Router) checkBackupsConfigured(context.Context) (bool, string) {
 	switch {
 	case rt.cpBackups == nil:
 		return true, "control plane backups are not configured"
-	case rt.cpBackupScheduleOff:
+	case rt.cpBackupScheduleDisabled():
 		return true, "scheduled backups are off"
 	}
 	return false, "scheduled backups are on"

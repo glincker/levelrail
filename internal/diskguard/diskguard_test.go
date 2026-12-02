@@ -9,6 +9,7 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 )
 
 func fakeStat(free *int64) StatFunc {
@@ -170,5 +171,39 @@ func TestRefuseBranchBadFactors(t *testing.T) {
 	}
 	if err := g.RefuseBranch(math.MaxInt64, 10, true); !errors.As(err, &low) {
 		t.Errorf("max bytes = %v", err)
+	}
+}
+
+func TestOnLowFiresOncePerDropAndHonorsCooldown(t *testing.T) {
+	free := int64(500 * mib)
+	g := New(t.TempDir(), "", testThresholds(), fakeStat(&free), nil)
+	now := time.Unix(1000, 0)
+	g.Now = func() time.Time { return now }
+	g.Cooldown = func() time.Duration { return time.Hour }
+	calls := 0
+	g.OnLow = func(context.Context) { calls++ }
+	ctx := context.Background()
+	_ = g.Tick(ctx)
+	free = 80 * mib
+	_ = g.Tick(ctx)
+	_ = g.Tick(ctx)
+	if calls != 1 {
+		t.Fatalf("calls = %d, want 1 (no repeat while still low)", calls)
+	}
+	free = 500 * mib
+	_ = g.Tick(ctx)
+	free = 80 * mib
+	now = now.Add(10 * time.Minute)
+	_ = g.Tick(ctx)
+	if calls != 1 {
+		t.Fatalf("calls = %d, want 1 inside the cooldown", calls)
+	}
+	free = 500 * mib
+	_ = g.Tick(ctx)
+	now = now.Add(2 * time.Hour)
+	free = 80 * mib
+	_ = g.Tick(ctx)
+	if calls != 2 {
+		t.Fatalf("calls = %d, want 2 after the cooldown", calls)
 	}
 }

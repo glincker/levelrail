@@ -31,6 +31,8 @@ export function createResources(op: Bind) {
       listEnvironmentEnvAll: op("handleListEnvironmentEnvAll"),
       /** List Environment Env Secret Keys Requires `read`. GET /api/v1/environments/{id}/env/secrets */
       listEnvironmentEnvSecretKeys: op("handleListEnvironmentEnvSecretKeys"),
+      /** Rotate Environment Env Secret Requires `session`. POST /api/v1/environments/{id}/env/secrets/{key}/rotate */
+      rotateEnvironmentEnvSecret: op("handleRotateEnvironmentEnvSecret"),
       /** Set Environment Env Requires `write`. PUT /api/v1/environments/{id}/env */
       setEnvironmentEnv: op("handleSetEnvironmentEnv"),
       /** Set Environment Env Secret Requires `write`. PUT /api/v1/environments/{id}/env/secrets/{key} */
@@ -149,6 +151,8 @@ export function createResources(op: Bind) {
       appChanges: op("handleAppChanges"),
       /** Read-only "what this would cost elsewhere" estimate (cost_estimate.go): compares the app's declared or obse... Requires `read`. GET /api/v1/apps/{name}/cost-estimate */
       appCostEstimate: op("handleAppCostEstimate"),
+      /** App Egress Log Requires `read`. GET /api/v1/apps/{name}/egress-log */
+      appEgressLog: op("handleAppEgressLog"),
       /** App Egress Report Requires `read`. GET /api/v1/apps/{name}/egress-report */
       appEgressReport: op("handleAppEgressReport"),
       /** App Listening Ports Requires `read`. GET /api/v1/apps/{name}/listening-ports */
@@ -557,6 +561,8 @@ export function createResources(op: Bind) {
       getCanary: op("handleGetCanary"),
       /** Get Cancel Superseded Requires `read`. GET /api/v1/apps/{name}/cancel-superseded */
       getCancelSuperseded: op("handleGetCancelSuperseded"),
+      /** Get Commit Signing Requires `read`. GET /api/v1/apps/{name}/commit-signing */
+      getCommitSigning: op("handleGetCommitSigning"),
       /** Get Compose Revision Requires `read`. GET /api/v1/apps/{name}/compose/revisions/{revision} */
       getComposeRevision: op("handleGetComposeRevision"),
       /** Get Compose Source Requires `read`. GET /api/v1/apps/{name}/compose-source */
@@ -631,6 +637,8 @@ export function createResources(op: Bind) {
       getImageAutoUpdate: op("handleGetImageAutoUpdate"),
       /** Get Image Retention Requires `read`. GET /api/v1/apps/{name}/image-retention */
       getImageRetention: op("handleGetImageRetention"),
+      /** Get Kafka View Requires `read`. GET /api/v1/apps/{name}/kafka */
+      getKafkaView: op("handleGetKafkaView"),
       /** Get Load Balancer Requires `read`. GET /api/v1/apps/{name}/loadbalancer */
       getLoadBalancer: op("handleGetLoadBalancer"),
       /** Get Log Budget Requires `read`. GET /api/v1/apps/{name}/log-budget */
@@ -933,6 +941,8 @@ export function createResources(op: Bind) {
       putAppProtection: op("handlePutAppProtection"),
       /** Put Autoscale Requires `deploy`. PUT /api/v1/apps/{name}/autoscale */
       putAutoscale: op("handlePutAutoscale"),
+      /** Put Commit Signing Requires `write:sensitive`. PUT /api/v1/apps/{name}/commit-signing */
+      putCommitSigning: op("handlePutCommitSigning"),
       /** Deploy tier, like auto-rollback: these thresholds decide when a release takes traffic and when it is rolled... Requires `deploy`. PUT /api/v1/apps/{name}/deploy-safety */
       putDeploySafety: op("handlePutDeploySafety"),
       /** Put Env Contract Requires `write:sensitive`. PUT /api/v1/apps/{name}/env/contract */

@@ -180,7 +180,7 @@ func (rt *Router) doctorCheckDataDirWritable() doctorCheckResource {
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusUnknown, Message: "data directory not configured"}
 	}
 
-	f, err := os.CreateTemp(rt.dataDir, ".doctor-write-check-*")
+	f, err := os.CreateTemp(rt.dataDir, ".doctor-write-check-8eaaf4fbd9d2-*")
 	if err != nil {
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusFail, Message: err.Error()}
 	}
@@ -273,7 +273,7 @@ func (rt *Router) doctorCheckControlPlaneBackup() doctorCheckResource {
 	if rt.cpBackups == nil {
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusUnknown, Message: "control plane backups are not configured"}
 	}
-	if rt.cpBackupScheduleOff {
+	if rt.cpBackupScheduleDisabled() {
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusUnknown, Message: "scheduled backups are disabled (APP_CONTROL_PLANE_BACKUP_INTERVAL=0)"}
 	}
 	list, err := rt.cpBackups.List()

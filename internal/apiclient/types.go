@@ -2491,6 +2491,8 @@ type JobRunResource struct {
 	Mode         string     `json:"mode,omitempty"`
 	Message      string     `json:"message,omitempty"`
 	Output       string     `json:"output,omitempty"`
+	// DriverLogPath is the full spark-submit driver log on the app volume.
+	DriverLogPath string `json:"driver_log_path,omitempty"`
 	// OutputWithheld means the run printed output this token may not read (it lacks read_sensitive).
 	OutputWithheld bool `json:"output_withheld,omitempty"`
 }
@@ -2530,6 +2532,16 @@ type ScheduledTaskRequest struct {
 	AlertOnFailure *bool `json:"alert_on_failure,omitempty"`
 	KeepRuns       *int  `json:"keep_runs,omitempty"`
 	KeepDays       *int  `json:"keep_days,omitempty"`
+	// Spark builds the command, memory cap and timeout for a spark-submit job.
+	Spark *JobSpark `json:"spark,omitempty"`
+}
+
+// JobSpark mirrors the spark-submit job preset body.
+type JobSpark struct {
+	Application string   `json:"application"`
+	Args        []string `json:"args,omitempty"`
+	Master      string   `json:"master,omitempty"`
+	LogDir      string   `json:"log_dir,omitempty"`
 }
 
 // JobHTTP mirrors internal/api's jobHTTPResource. Background jobs are
@@ -2985,15 +2997,24 @@ type ProjectTopologyResource struct {
 // OrganizationResource mirrors internal/api's organizationResource
 // (internal/api/organizations.go).
 type OrganizationResource struct {
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	CreatedAt string `json:"created_at"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	CreatedAt    string `json:"created_at"`
+	Description  string `json:"description,omitempty"`
+	Banner       string `json:"banner,omitempty"`
+	Accent       string `json:"accent,omitempty"`
+	ProjectCount int    `json:"project_count"`
+	AppCount     int    `json:"app_count"`
+	MemberCount  int    `json:"member_count"`
+	IsDefault    bool   `json:"is_default"`
 }
 
 // CreateOrganizationRequest mirrors internal/api's
 // createOrganizationRequest.
 type CreateOrganizationRequest struct {
-	Name string `json:"name"`
+	Name   string `json:"name"`
+	Banner string `json:"banner,omitempty"`
+	Accent string `json:"accent,omitempty"`
 }
 
 // ProjectResource mirrors internal/api's projectResource
@@ -3418,8 +3439,9 @@ type ConnectableDatabaseResource struct {
 // AppEgressAllow mirrors internal/api's egressAllowResource: one host+port
 // pair in an app's outbound network allowlist.
 type AppEgressAllow struct {
-	Host string `json:"host"`
-	Port int    `json:"port"`
+	Host    string `json:"host"`
+	Port    int    `json:"port"`
+	PortEnd int    `json:"port_end,omitempty"`
 }
 
 // SetAppEgressPolicyRequest mirrors internal/api's setEgressPolicyRequest

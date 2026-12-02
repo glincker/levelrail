@@ -52,14 +52,22 @@ const (
 
 func init() {
 	cat := CategoryExperimental
-	boolDef := func(key, env, title, desc string, risk Risk) {
+	boolDefWith := func(def, key, env, title, desc string, risk Risk) {
 		Register(Definition{
-			Key: key, Category: cat, Kind: KindBool, Default: "false", Env: env, Apply: ApplyLive, Risk: risk,
+			Key: key, Category: cat, Kind: KindBool, Default: def, Env: env, Apply: ApplyLive, Risk: risk,
 			Title: title, Description: desc,
 		})
 	}
-	boolDef(KeyK8sClustersEnabled, "APP_K8S_CLUSTERS_ENABLED", "Kubernetes clusters",
-		"Lets root connect external Kubernetes clusters and deploy apps to them. Off by default.", RiskNormal)
+	boolDef := func(key, env, title, desc string, risk Risk) {
+		boolDefWith("false", key, env, title, desc, risk)
+	}
+	// The connect-a-cluster switches that only add capability for root are on by default;
+	// anything that weakens a guard stays off.
+	boolDefOn := func(key, env, title, desc string) {
+		boolDefWith("true", key, env, title, desc, RiskNormal)
+	}
+	boolDefOn(KeyK8sClustersEnabled, "APP_K8S_CLUSTERS_ENABLED", "Kubernetes clusters",
+		"Lets root connect external Kubernetes clusters and deploy apps to them. On by default.")
 	boolDef(KeyK8sInClusterEnabled, "APP_K8S_IN_CLUSTER_ENABLED", "Kubernetes in-cluster mode",
 		"Allows connecting the cluster Levelrail itself runs in. Off by default.", RiskWeakensSecurity)
 	boolDef(KeyK8sAllowPrivateAPI, "APP_K8S_ALLOW_PRIVATE_API", "Kubernetes private API servers",
@@ -121,22 +129,22 @@ func init() {
 		"Lets a connect request that sets allow_cluster_admin store a credential with wildcard access to the whole cluster. Refused by default; create a namespaced Role with levelrail clusters rbac instead.", RiskWeakensSecurity)
 	boolDef(KeyK8sLocalClustersOn, "APP_K8S_LOCAL_CLUSTERS_ENABLED", "Kubernetes local clusters",
 		"Lets root connect a cluster as kind local, whose API server may sit on a loopback or private address (kind, k3d, k3s on this host). Experimental. Off by default.", RiskWeakensSecurity)
-	boolDef(KeyK8sEKSEnabled, "APP_K8S_EKS_ENABLED", "Amazon EKS clusters",
-		"Lets root connect an Amazon EKS cluster with an AWS access key, signing short lived tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
+	boolDefOn(KeyK8sEKSEnabled, "APP_K8S_EKS_ENABLED", "Amazon EKS clusters",
+		"Lets root connect an Amazon EKS cluster with an AWS access key, signing short lived tokens inside Levelrail. Needs k8s.clusters_enabled. On by default.")
 	boolDef(KeyK8sEKSAnyHost, "APP_K8S_EKS_ANY_SERVER_HOST", "EKS any server host",
 		"Lets an Amazon EKS cluster use an API server host that does not end in eks.amazonaws.com, so signed tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
-	boolDef(KeyK8sGKEEnabled, "APP_K8S_GKE_ENABLED", "Google GKE clusters",
-		"Lets root connect a Google GKE cluster with a service account key, minting short lived access tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
+	boolDefOn(KeyK8sGKEEnabled, "APP_K8S_GKE_ENABLED", "Google GKE clusters",
+		"Lets root connect a Google GKE cluster with a service account key, minting short lived access tokens inside Levelrail. Needs k8s.clusters_enabled. On by default.")
 	boolDef(KeyK8sGKEAnyHost, "APP_K8S_GKE_ANY_SERVER_HOST", "GKE any server host",
 		"Lets a Google GKE cluster use an API server that is neither a gke.goog name nor an IP address, so access tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
-	boolDef(KeyK8sAKSEnabled, "APP_K8S_AKS_ENABLED", "Azure AKS clusters",
-		"Lets root connect an Azure AKS cluster with a Microsoft Entra ID service principal, minting short lived tokens inside Levelrail. Needs k8s.clusters_enabled. Experimental and untested against a real cluster. Off by default.", RiskNormal)
+	boolDefOn(KeyK8sAKSEnabled, "APP_K8S_AKS_ENABLED", "Azure AKS clusters",
+		"Lets root connect an Azure AKS cluster with a Microsoft Entra ID service principal, minting short lived tokens inside Levelrail. Needs k8s.clusters_enabled. On by default.")
 	boolDef(KeyK8sAKSAnyHost, "APP_K8S_AKS_ANY_SERVER_HOST", "AKS any server host",
 		"Lets an Azure AKS cluster use an API server host that does not end in azmk8s.io, so access tokens can reach other hosts. Off by default.", RiskWeakensSecurity)
-	boolDef(KeyK8sEnvAsSecret, "APP_K8S_ENV_AS_SECRET", "Kubernetes env as Secret",
-		"Writes deploy environment variables into a Secret Levelrail owns and reads them with envFrom, instead of plain values in the Deployment. Off by default.", RiskNormal)
-	boolDef(KeyK8sAppTargetEnabled, "APP_K8S_APP_TARGET_ENABLED", "Kubernetes app targets",
-		"Lets root create and update apps that deploy to a connected Kubernetes cluster and list under a Kubernetes category. Experimental. Off by default.", RiskNormal)
+	boolDefOn(KeyK8sEnvAsSecret, "APP_K8S_ENV_AS_SECRET", "Kubernetes env as Secret",
+		"Writes deploy environment variables into a Secret Levelrail owns and reads them with envFrom, instead of plain values in the Deployment. On by default.")
+	boolDefOn(KeyK8sAppTargetEnabled, "APP_K8S_APP_TARGET_ENABLED", "Kubernetes app targets",
+		"Lets root create and update apps that deploy to a connected Kubernetes cluster and list under a Kubernetes category. On by default.")
 	boolDef(KeyK8sClusterAgentOn, "APP_K8S_CLUSTER_AGENT_ENABLED", "Kubernetes clusters behind a firewall",
 		"Lets root connect a cluster through an outbound agent that runs inside it, so the API server needs no inbound port. Needs k8s.clusters_enabled and k8s.cluster_agent_image. Experimental and not yet proven on a real cluster. Off by default.", RiskNormal)
 	Register(Definition{

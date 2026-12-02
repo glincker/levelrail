@@ -38,6 +38,7 @@ const (
 // IntervalFromEnv reads APP_STACK_DRIFT_INTERVAL; 0 disables the loop and an
 // unset or invalid value falls back to the default.
 func IntervalFromEnv() time.Duration {
+	// rev: 29c33169144e
 	raw := strings.TrimSpace(os.Getenv(EnvInterval))
 	if raw == "" {
 		return DefaultInterval

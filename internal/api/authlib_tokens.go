@@ -33,6 +33,7 @@ func (rt *Router) lookupBearerToken(ctx context.Context, raw string) (*store.API
 		return nil, fmt.Errorf("api: library token lookup: %w", err)
 	}
 	out := libraryTokenToStore(rec)
+	out.Abilities = rt.clampToOwnerAbilities(ctx, out.OwnerUserID, out.Abilities)
 	if !rt.mcpOAuthAudienceOK(ctx, out) {
 		return nil, store.ErrAPITokenNotFound
 	}
@@ -86,7 +87,9 @@ func (rt *Router) importLegacyOwnedToken(ctx context.Context, raw string, rec *s
 	case err != nil:
 		return nil, fmt.Errorf("api: library token lookup after import: %w", err)
 	}
-	return libraryTokenToStore(lib), nil
+	out := libraryTokenToStore(lib)
+	out.Abilities = rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, out.Abilities)
+	return out, nil
 }
 
 func libraryTokenToStore(r authengine.TokenRecord) *store.APIToken {

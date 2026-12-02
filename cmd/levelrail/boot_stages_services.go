@@ -1,3 +1,5 @@
+// tag: 636547c7143a
+
 package main
 
 import (
@@ -347,7 +349,7 @@ func (s *bootState) startMesh() error {
 		meshEndpoints.Attach(meshCfg.coordinator, meshCfg.localNodeID)
 		wireMeshWake(meshCfg, s.engine.Nudge, agentRegistry, meshEndpoints)
 	}
-	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID))
+	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
 	apiRouter.SetPrivateNetworks(privateNetworkConfig(db, client, b.ShortName, instanceID))
 	if meshCfg != nil {
 		s.later(func() { meshCfg.close() })
@@ -365,7 +367,10 @@ func (s *bootState) startMesh() error {
 		qlog := newMeshDNSQueryLog(meshCfg.settings, client, logger)
 		meshCfg.dnsServer.SetQueryLog(qlog)
 		meshCfg.queryLog = qlog
+		persistMeshDNSQueryLog(ctx, qlog, meshCfg.settings, filepath.Join(agentDataDir, "dns-query-log.json"), logger)
 		apiRouter.SetDNSQueryLog(qlog)
+		persistEgressDryRunLog(ctx, qlog, db, meshCfg.settings, logger)
+		apiRouter.SetEgressDryRunLog(db)
 	}
 	// Resolved once: the bridge gateway IP does not change while the process runs.
 	meshDNSAddr := containerDNSAddr(ctx, client, meshCfg, logger)

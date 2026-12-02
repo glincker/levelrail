@@ -111,7 +111,7 @@ func (rt *Router) runManualBuild(m manualBuildRun) {
 			sourceDir, commit, cleanup, err = rt.fetchInline(ctx, name, m.repoURL)
 		} else {
 			token, scope := rt.cloneCredential(ctx, name, m.repoURL, m.allowPrivateRepoAuth)
-			fetchCtx := sourcecache.WithScope(ctx, scope)
+			fetchCtx := withCommitSigningApp(sourcecache.WithScope(ctx, scope), name)
 			if m.fromCache {
 				fetchCtx = sourcecache.WithOffline(fetchCtx)
 			}

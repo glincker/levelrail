@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/gitprovider/reporef"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
@@ -218,4 +219,17 @@ func (rt *Router) duplicateWebhookDelivery(ctx context.Context, name, deliveryID
 		return nil
 	}
 	return d
+}
+
+// unsignedPushRefusal returns an ignore note when signed commits are required and
+// the payload does not vouch for the head commit. Deleted refs deploy nothing, so pass.
+func (rt *Router) unsignedPushRefusal(ctx context.Context, name string, ev webhook.PushEvent) string {
+	if rt.runtimeSettings == nil || !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyWebhookRequireSignedCommits) {
+		return ""
+	}
+	if ev.Deleted || ev.HeadVerified {
+		return ""
+	}
+	rt.logger.Warn("api: git push webhook: head commit not reported as signed", slog.String("name", name))
+	return "ignored: signed commits are required and this push does not report a verified signature\n"
 }

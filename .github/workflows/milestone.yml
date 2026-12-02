@@ -1,0 +1,105 @@
+name: Milestone
+
+# Tags every PR, and the issues it names, with the release milestone, and rolls
+# the milestone forward when a release PR merges to main. pull_request_target
+# runs with the base repo token, so this job never checks out or runs anything
+# from the PR. PR text and branch names only reach the shell as env.
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, edited, closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: milestone-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  milestone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tag the PR and linked issues, roll the milestone forward on release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          set -u
+          semver='^v[0-9]+\.[0-9]+\.[0-9]+$'
+
+          # Milestone title: the release branch version if the PR is on one, else
+          # the highest open vX.Y.Z milestone (the release in progress).
+          title=""
+          for ref in "$HEAD_REF" "$BASE_REF"; do
+            if [[ "$ref" =~ ^release/(v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+              title="${BASH_REMATCH[1]}"
+              break
+            fi
+          done
+          open_json=$(gh api "repos/$REPO/milestones?state=open&per_page=100")
+          if [[ -z "$title" ]]; then
+            title=$(printf '%s' "$open_json" | jq -r '.[].title' | grep -E "$semver" | sort -V | tail -1 || true)
+          fi
+          if [[ -z "$title" ]]; then
+            echo "No release milestone found, nothing to tag."
+            exit 0
+          fi
+
+          ensure_milestone() {
+            local t="$1" num
+            num=$(gh api "repos/$REPO/milestones?state=all&per_page=100" --jq ".[] | select(.title==\"$t\") | .number" | head -1)
+            if [[ -z "$num" ]]; then
+              num=$(gh api -X POST "repos/$REPO/milestones" -f "title=$t" -f "description=Levelrail $t release" --jq .number)
+            fi
+            printf '%s' "$num"
+          }
+
+          set_milestone() {
+            local n="$1" num="$2" current
+            current=$(gh api "repos/$REPO/issues/$n" --jq '.milestone.number // empty' 2>/dev/null || true)
+            if [[ -n "$current" ]]; then
+              echo "#$n already has milestone $current, leaving it."
+              return 0
+            fi
+            gh api -X PATCH "repos/$REPO/issues/$n" -F "milestone=$num" >/dev/null \
+              || echo "::warning::Could not set the milestone on #$n"
+          }
+
+          if [[ "$ACTION" != "closed" || "$MERGED" == "true" ]]; then
+            num=$(ensure_milestone "$title")
+            set_milestone "$PR_NUMBER" "$num"
+
+            # Issues the PR names. Fork PRs leave issues alone.
+            if [[ "$HEAD_REPO" == "$REPO" ]]; then
+              linked=$(printf '%s\n' "$PR_BODY" | grep -Eio '(closes|fixes|resolves|tracks|refs)[[:space:]]+#[0-9]+' | grep -Eo '[0-9]+$' || true)
+              for n in $(printf '%s\n' "$linked" | grep -E '^[0-9]+$' | sort -un); do
+                [[ "$n" == "$PR_NUMBER" ]] && continue
+                set_milestone "$n" "$num"
+              done
+            fi
+          fi
+
+          # A release PR merged into main finishes its milestone and opens the next.
+          if [[ "$ACTION" == "closed" && "$MERGED" == "true" && "$BASE_REF" == "main" && "$HEAD_REF" =~ ^release/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            num=$(ensure_milestone "$title")
+            gh api -X PATCH "repos/$REPO/milestones/$num" -f state=closed >/dev/null \
+              || echo "::warning::Could not close milestone $title"
+            core="${title#v}"
+            major="${core%%.*}"
+            rest="${core#*.}"
+            minor="${rest%%.*}"
+            patch="${rest#*.}"
+            next="v${major}.${minor}.$((patch + 1))"
+            ensure_milestone "$next" >/dev/null
+            echo "Closed $title, next milestone is $next."
+          fi

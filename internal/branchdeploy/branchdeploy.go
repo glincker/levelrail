@@ -142,3 +142,5 @@ func MaxSlugLen(appName string) int {
 func AppName(appName, slug string) string {
 	return appName + nameInfix + slug
 }
+
+// tag: 52fe449815f1

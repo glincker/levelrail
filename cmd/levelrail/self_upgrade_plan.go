@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/diskfree"
@@ -54,6 +55,16 @@ func verifyBackupEnabled(ctx context.Context, live string) bool {
 	}
 	defer func() { _ = db.Close() }()
 	return runtimesettings.New(db, nil).Bool(ctx, runtimesettings.KeyUpgradeVerifyBackup)
+}
+
+// soakWindow reads the live soak setting; an unreadable database means the default.
+func soakWindow(ctx context.Context, live string) time.Duration {
+	secs := 120
+	if db, err := store.Open(ctx, live); err == nil {
+		defer func() { _ = db.Close() }()
+		secs = runtimesettings.New(db, nil).Int(ctx, runtimesettings.KeyUpgradeSoakSeconds)
+	}
+	return time.Duration(secs) * time.Second
 }
 
 // fallbackReleaseURL reads the live fallback download setting; an unreadable database means no fallback.

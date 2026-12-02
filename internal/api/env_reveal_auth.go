@@ -140,7 +140,7 @@ func (rt *Router) authorizeTokenReveal(w http.ResponseWriter, r *http.Request, p
 	}
 	rec, err := rt.lookupBearerToken(r.Context(), token)
 	if err != nil || rec.RevokedAt != nil || (rec.ExpiresAt != nil && time.Now().After(*rec.ExpiresAt)) {
-		writeError(w, http.StatusUnauthorized, "invalid token")
+		rt.rejectBadToken(r.Context(), w, r, token, "invalid token")
 		return envAuditActor{}, false
 	}
 	if !slices.Contains(rec.Abilities, AbilitySecretsReveal) {

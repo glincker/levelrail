@@ -120,6 +120,9 @@ func (m *mcpHTTP) serve(w http.ResponseWriter, r *http.Request) {
 	rec, status, msg := m.authenticate(r.Context(), token)
 	if rec == nil {
 		if status == http.StatusUnauthorized {
+			if m.rt.failedBearerThrottled(r.Context(), w, r, token) {
+				return
+			}
 			w.Header().Set("WWW-Authenticate", mcpChallenge(r))
 		}
 		writeError(w, status, msg)

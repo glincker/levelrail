@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"os"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -44,4 +45,23 @@ func TestStartWhenWork(t *testing.T) {
 			t.Fatal("never started once work appeared")
 		}
 	})
+}
+
+func TestSeedMinimalEnv(t *testing.T) {
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	for _, k := range []string{"APP_CONTAINER_LOG_MAX_SIZE_MB", "APP_CONTAINER_LOG_MAX_FILES"} {
+		t.Setenv(k, "")
+		if err := os.Unsetenv(k); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("APP_BUILD_MAX_PARALLEL", "4")
+	seedMinimalEnv(profile.Standard, logger)
+	if _, ok := os.LookupEnv("APP_CONTAINER_LOG_MAX_SIZE_MB"); ok {
+		t.Fatal("standard must not seed")
+	}
+	seedMinimalEnv(profile.Minimal, logger)
+	if os.Getenv("APP_CONTAINER_LOG_MAX_SIZE_MB") != "10" || os.Getenv("APP_BUILD_MAX_PARALLEL") != "4" {
+		t.Fatal("minimal must seed unset keys and keep explicit ones")
+	}
 }

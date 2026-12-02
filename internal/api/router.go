@@ -164,6 +164,7 @@ type Router struct {
 	siteDiag    siteDiagnosisCache
 
 	statusBuckets statusBucketCache
+	summaries     fleetSummaryCache
 
 	logger                 *slog.Logger
 	brand                  *brand.Brand
@@ -183,6 +184,7 @@ type Router struct {
 	doctorLookupHost       func(ctx context.Context, host string) ([]string, error) // nil uses the system resolver
 	agentCAFingerprint     string                                                   // empty: join tokens are returned without a CA pin
 	nodeCerts              nodeCertConfig
+	rolloutHalt            nodeinsight.RolloutHalt     // staged agent update halt, see waveWait
 	agentVersions          nodeinsight.VersionTracker  // rollback target per node, see handleNodeAgentUpdate
 	packageRegistries      PackageRegistryStore        // always set, private package registry rows and registry credential usage
 	nodeProviderConns      NodeProviderConnectionStore // always set, connection metadata for node providers
@@ -476,6 +478,12 @@ type Router struct {
 	// tokenRedeemRateLimit throttles the unauthenticated token-redeeming
 	// routes (reset-password, invite accept) per client IP. nil means unthrottled.
 	tokenRedeemRateLimit *apiRateLimiter
+	// failedAuthLimit throttles failed bearer attempts per address and token prefix; built lazily by failedAuth.
+	failedAuthLimit *apiRateLimiter
+	failedAuthOnce  sync.Once
+	// failedAuthAudit keeps the throttle audit row to one per address per minute.
+	failedAuthAudit     *apiRateLimiter
+	failedAuthAuditOnce sync.Once
 	// devLoginToken is set only when dev token login passed its boot checks.
 	devLoginToken string
 	// fetchLatestRelease is handleGetUpdates' GitHub Releases lookup;
@@ -811,6 +819,7 @@ type Router struct {
 	registryCatalog              RegistryCatalogClient                                      // always set (NewRouter defaults it to a real *registrycatalog.Client, which needs no configuration to construct), overridable in this package's own tests the same way githubAppClient is
 	registryCatalogExternal      RegistryCatalogClient                                      // guarded client for operator-supplied registry addresses; nil falls back to registryCatalog (tests)
 	registryCatalogSecrets       RegistryCatalogSecrets                                     // nil is valid: GET /api/v1/registry/repositories and /api/v1/registry/tags return 501, same shape as registrySecrets above
+	dockerHubTagCache            dockerHubTagCache                                          // zero is valid: in-memory tag picker results
 	dockerHubClient              DockerHubClient                                            // always set (NewRouter defaults it to a real *dockerhub.Client, unauthenticated so no secrets wiring needed), overridable in this package's own tests the same way registryCatalog is
 	emailSender                  email.Sender                                               // nil is valid: forgot-password still returns its generic success response
 	dnsAuthority                 dnsAuthorityDeps                                           // zero is valid: the who-answers check uses the system resolver and host addresses
@@ -937,6 +946,8 @@ type Router struct {
 	meshHubResolver *meshnet.HubHostResolver
 	// dnsQueryLog is nil when mesh DNS query visibility is not wired; the routes then report disabled.
 	dnsQueryLog *meshnet.QueryLog
+	// egressLog serves the persisted dry run log; nil means the log route reports it as unavailable.
+	egressLog EgressDryRunLogReader
 	// meshDNSStatus is nil unless the bridge gateway resolver is wired; the doctor check then stays silent.
 	meshDNSStatus func(ctx context.Context) meshnet.GatewayStatus
 	// multiNode holds node moves, drains, labels and selectors; nil means 501.
@@ -1011,6 +1022,8 @@ type Router struct {
 	authLibOAuth AuthLibOAuth
 
 	accountSelf  accountSelfState
+	gravatar     gravatarResolver
+	imageImport  imageImporter
 	cpDRMaterial EscrowMaterialReader
 	authLib      authLibState // the library engine behind token and device routes
 
@@ -1026,10 +1039,13 @@ type Router struct {
 
 	// dnsCredCache holds the last scheduled DNS credential access check.
 	dnsCredCache dnsCredentialCache
+	// secretRefCache holds the last scheduled secret reference check.
+	secretRefCache secretRefHealthCache
 }
 
 // NewRouter builds a Router. logger defaults to slog.Default() if nil.
 func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Router {
+	// build: d81d54f3e493
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -1269,6 +1285,9 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// sessionStore reads its TTL once at construction, it isn't a field
 	// re-read on every create() call.
 	rt.sessions = newSessionStore(rt.sessionTTL)
+	if ps, ok := any(s).(PinnedSessionStore); ok {
+		rt.sessions.db = ps
+	}
 	rt.attachAuthEngine(s)
 	rt.attachSSO(s)
 	rt.attachEnvProtection(s)

@@ -23,6 +23,7 @@ func TestSaveAndGetOrganization(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetOrganization() error = %v", err)
 	}
+	want.Banner, want.Accent = DefaultOrgBanner, DefaultOrgAccent
 	if got != want {
 		t.Errorf("GetOrganization() = %+v, want %+v", got, want)
 	}

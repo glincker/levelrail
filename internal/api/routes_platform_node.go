@@ -107,6 +107,10 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/{id}/agent-update/hold", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeAgentUpdateControl("hold")))
 	mux.HandleFunc("DELETE /api/v1/nodes/{id}/agent-update/hold", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeAgentUpdateControl("unhold")))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/agent-update/override", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeAgentUpdateControl("override")))
+	mux.HandleFunc("GET /api/v1/agent-update/rollout", rt.requireAbility(AbilityRoot, rt.handleAgentUpdateRollout))
+	mux.HandleFunc("POST /api/v1/agent-update/rollout/pause", rt.requireAbility(AbilityRoot, rt.handleAgentUpdateRolloutControl("pause")))
+	mux.HandleFunc("POST /api/v1/agent-update/rollout/resume", rt.requireAbility(AbilityRoot, rt.handleAgentUpdateRolloutControl("resume")))
+	mux.HandleFunc("POST /api/v1/agent-update/rollout/abort", rt.requireAbility(AbilityRoot, rt.handleAgentUpdateRolloutControl("abort")))
 	mux.HandleFunc("GET /api/v1/nodes/version-skew", rt.requireAbility(AbilityRoot, rt.handleNodeVersionSkew))
 	// Rough disk/memory exhaustion projection (node_capacity_forecast.go),
 	// a read-and-suggest layer over the same host samples

@@ -41,6 +41,8 @@ var activityKindOfEvent = map[string]string{
 	accountEventTokenCreated:     activityKindTokens,
 	accountEventProfileUpdated:   activityKindAccount,
 	accountEventPrefsUpdated:     activityKindAccount,
+	accountEventAvatarUpdated:    activityKindAccount,
+	accountEventAvatarRemoved:    activityKindAccount,
 	accountEventExportRequested:  activityKindAccount,
 	accountEventExportDownloaded: activityKindAccount,
 	accountEventProviderUnlinked: activityKindSecurity,

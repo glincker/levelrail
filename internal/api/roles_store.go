@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/store"
@@ -28,6 +29,10 @@ type RoleStore interface {
 	CountRootUsersOutsideRole(ctx context.Context, roleID string) (int, error)
 	SyncRoleAbilities(ctx context.Context, roleID string) error
 	UpdateRoleAndSync(ctx context.Context, r store.Role) error
+	GrantTimedRole(ctx context.Context, userID, roleID, grantedBy string, expires, now time.Time) (store.RoleGrant, error)
+	UserHasRoleGrants(ctx context.Context, userID string) (bool, error)
+	ActiveRoleGrant(ctx context.Context, userID string) (store.RoleGrant, bool, error)
+	RevertExpiredRoleGrants(ctx context.Context, userID string, now time.Time) ([]store.RoleGrant, error)
 }
 
 const maxRoleNameLength = 64

@@ -102,6 +102,7 @@ type Finding struct {
 
 // DefaultThresholds reads the APP_CPHEALTH_* env vars over built in defaults.
 func DefaultThresholds(getenv func(string) string) Thresholds {
+	// rev: 6aa8283c0090
 	if getenv == nil {
 		getenv = os.Getenv
 	}

@@ -37,8 +37,21 @@ func ServiceVolumeName(serviceName, logicalName string) string {
 // ServiceVolumeOwnerConflict returns another service in all that already holds
 // the Docker volume dockerName, so a volume is never shared by name collision.
 func ServiceVolumeOwnerConflict(all []DesiredService, owner, dockerName string) (string, bool) {
+	appID := ""
+	for _, s := range all {
+		if s.Name == owner {
+			appID = s.AppID
+			break
+		}
+	}
+	return ServiceVolumeOwnerConflictInApp(all, owner, appID, dockerName)
+}
+
+// ServiceVolumeOwnerConflictInApp is ServiceVolumeOwnerConflict for an owner
+// not yet stored: services of the same compose app may share a volume.
+func ServiceVolumeOwnerConflictInApp(all []DesiredService, owner, appID, dockerName string) (string, bool) {
 	for _, other := range all {
-		if other.Name == owner {
+		if other.Name == owner || (appID != "" && other.AppID == appID) {
 			continue
 		}
 		for _, v := range other.Volumes {

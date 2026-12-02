@@ -184,6 +184,12 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		}
 		return "the token was rejected, it may be expired or revoked", []string{inlineNext}, true
 	case http.StatusForbidden:
+		if strings.Contains(apiErr.Message, "needs root") {
+			return "this change needs the owner (root); device logins and normal tokens cannot do it", []string{
+				"sign in to the dashboard as the owner and use Settings",
+				"or create a root token in the dashboard and pass it with " + prog + " --token",
+			}, true
+		}
 		return "the token is valid but lacks the ability this call needs", []string{prog + " whoami"}, true
 	case http.StatusNotFound:
 		return skewExplanation(prog, rawLookupEnv)

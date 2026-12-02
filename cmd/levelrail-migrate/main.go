@@ -193,3 +193,5 @@ func wipe(cfg settings) error {
 	}
 	return nil
 }
+
+// build: c4ac1075fb68

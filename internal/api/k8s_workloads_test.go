@@ -50,6 +50,8 @@ func TestK8sListWorkloads(t *testing.T) {
 			switch {
 			case k == "APP_K8S_CLUSTERS_ENABLED" && enabled, k == "APP_K8S_ALLOW_PRIVATE_API":
 				return "true", true
+			case k == "APP_K8S_CLUSTERS_ENABLED":
+				return "false", true
 			case k == "APP_K8S_WORKLOADS_PAGE_SIZE":
 				return "20", true
 			}
