@@ -227,5 +227,42 @@
       "keepDays_one": "Conserva {{count}} día",
       "keepDays_other": "Conserva {{count}} días"
     }
+  },
+  "spark": {
+    "title": "Trabajos Spark",
+    "create": "Nuevo trabajo Spark",
+    "createTitle": "Nuevo trabajo Spark",
+    "editTitle": "Editar trabajo Spark",
+    "dialogHint": "Ejecuta un archivo de Spark en modo local en este servidor, sin clúster. Elige los recursos y la programación.",
+    "cores": "Núcleos de CPU",
+    "masterInvalid": "Usa local, local[N] o local[*].",
+    "application": "Archivo del trabajo",
+    "applicationHint": "Ruta del archivo .py o .jar dentro de la imagen o el volumen de la app.",
+    "applicationInvalid": "Introduce una ruta de archivo que no empiece por un guion.",
+    "args": "Argumentos",
+    "argsHint": "Un argumento por línea.",
+    "resources": "Recursos",
+    "memory": "Memoria (MB)",
+    "timeout": "Límite de tiempo (segundos)",
+    "heapHint": "Heap de Spark: {{heap}} MB ({{percent}} % de la memoria).",
+    "presetSummary": "Valores del servidor: {{memory}} MB de memoria, {{heap}} MB de heap de Spark, {{timeout}} s de límite.",
+    "empty": "Aún no hay trabajos Spark. Crea uno para ejecutar un archivo con programación.",
+    "runsTitle": "Historial de ejecuciones Spark",
+    "noRuns": "Aún no hay ejecuciones.",
+    "viewLog": "Ver registro",
+    "logTitle": "Registro de la ejecución",
+    "retention_one": "Los registros se conservan {{count}} día.",
+    "retention_other": "Los registros se conservan {{count}} días.",
+    "retentionForever": "Los registros se conservan hasta que los borres.",
+    "preset": {
+      "defaults": "Usar valores del servidor",
+      "custom": "Personalizado"
+    },
+    "term": {
+      "master": "Spark master: cuántos núcleos puede usar Spark, como local[N].",
+      "memory": "Límite de memoria del contenedor. El heap del driver de Spark es una parte (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
+      "driverLog": "El texto que Spark imprimió durante el trabajo, guardado en un archivo por ejecución.",
+      "retention": "Definido por jobs.spark_log_retention_days."
+    }
   }
 }

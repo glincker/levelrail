@@ -229,5 +229,42 @@
       "keepDays_many": "Mantém {{count}} dias",
       "keepDays_other": "Mantém {{count}} dias"
     }
+  },
+  "spark": {
+    "title": "Jobs Spark",
+    "create": "Novo job Spark",
+    "createTitle": "Novo job Spark",
+    "editTitle": "Editar job Spark",
+    "dialogHint": "Executa um arquivo Spark em modo local neste servidor, sem cluster. Escolha os recursos e o agendamento.",
+    "cores": "Núcleos de CPU",
+    "masterInvalid": "Use local, local[N] ou local[*].",
+    "application": "Arquivo do job",
+    "applicationHint": "Caminho do arquivo .py ou .jar dentro da imagem ou do volume do app.",
+    "applicationInvalid": "Informe um caminho de arquivo que não comece com hífen.",
+    "args": "Argumentos",
+    "argsHint": "Um argumento por linha.",
+    "resources": "Recursos",
+    "memory": "Memória (MB)",
+    "timeout": "Limite de tempo (segundos)",
+    "heapHint": "Heap do Spark: {{heap}} MB ({{percent}}% da memória).",
+    "presetSummary": "Padrões do servidor: {{memory}} MB de memória, {{heap}} MB de heap do Spark, limite de {{timeout}} s.",
+    "empty": "Nenhum job Spark ainda. Crie um para executar um arquivo em um agendamento.",
+    "runsTitle": "Histórico de execuções Spark",
+    "noRuns": "Nenhuma execução ainda.",
+    "viewLog": "Ver log",
+    "logTitle": "Log da execução",
+    "retention_one": "Os logs são mantidos por {{count}} dia.",
+    "retention_other": "Os logs são mantidos por {{count}} dias.",
+    "retentionForever": "Os logs são mantidos até você apagá-los.",
+    "preset": {
+      "defaults": "Usar padrões do servidor",
+      "custom": "Personalizado"
+    },
+    "term": {
+      "master": "Spark master: quantos núcleos o Spark pode usar, como local[N].",
+      "memory": "Limite de memória do contêiner. O heap do driver do Spark é uma parte dele (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
+      "driverLog": "O texto que o Spark imprimiu durante o job, salvo em um arquivo por execução.",
+      "retention": "Definido por jobs.spark_log_retention_days."
+    }
   }
 }

@@ -225,5 +225,42 @@
       "keepRuns_other": "{{count}}件の実行を保持",
       "keepDays_other": "{{count}}日間保持"
     }
+  },
+  "spark": {
+    "title": "Spark ジョブ",
+    "create": "新しい Spark ジョブ",
+    "createTitle": "新しい Spark ジョブ",
+    "editTitle": "Spark ジョブを編集",
+    "dialogHint": "このサーバー上でクラスターなしのローカルモードで Spark ファイルを実行します。リソースとスケジュールを選んでください。",
+    "cores": "CPU コア数",
+    "masterInvalid": "local、local[N]、local[*] のいずれかを指定してください。",
+    "application": "ジョブファイル",
+    "applicationHint": "アプリのイメージまたはボリューム内の .py または .jar ファイルのパス。",
+    "applicationInvalid": "ハイフンで始まらないファイルパスを入力してください。",
+    "args": "引数",
+    "argsHint": "1 行に 1 つの引数。",
+    "resources": "リソース",
+    "memory": "メモリ (MB)",
+    "timeout": "時間制限 (秒)",
+    "heapHint": "Spark ヒープ: {{heap}} MB (メモリの {{percent}}%)。",
+    "presetSummary": "サーバーの既定値: メモリ {{memory}} MB、Spark ヒープ {{heap}} MB、時間制限 {{timeout}} 秒。",
+    "empty": "Spark ジョブはまだありません。作成すると、ファイルをスケジュール実行できます。",
+    "runsTitle": "Spark 実行履歴",
+    "noRuns": "実行はまだありません。",
+    "viewLog": "ログを表示",
+    "logTitle": "実行ログ",
+    "retention_one": "ログは {{count}} 日間保持されます。",
+    "retention_other": "ログは {{count}} 日間保持されます。",
+    "retentionForever": "ログは削除するまで保持されます。",
+    "preset": {
+      "defaults": "サーバーの既定値を使う",
+      "custom": "カスタム"
+    },
+    "term": {
+      "master": "Spark master: Spark が使えるコア数。local[N] の形式で指定します。",
+      "memory": "コンテナーのメモリ上限。Spark ドライバーのヒープはその一部です (jobs.spark_memory_limit_mb、jobs.spark_driver_memory_percent)。",
+      "driverLog": "ジョブの実行中に Spark が出力したテキスト。実行ごとに 1 ファイルで保存されます。",
+      "retention": "jobs.spark_log_retention_days で設定します。"
+    }
   }
 }

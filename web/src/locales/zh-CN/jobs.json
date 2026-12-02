@@ -225,5 +225,42 @@
       "keepRuns_other": "保留 {{count}} 次运行",
       "keepDays_other": "保留 {{count}} 天"
     }
+  },
+  "spark": {
+    "title": "Spark 任务",
+    "create": "新建 Spark 任务",
+    "createTitle": "新建 Spark 任务",
+    "editTitle": "编辑 Spark 任务",
+    "dialogHint": "在此服务器上以本地模式运行 Spark 文件，无需集群。选择资源和计划。",
+    "cores": "CPU 核数",
+    "masterInvalid": "使用 local、local[N] 或 local[*]。",
+    "application": "任务文件",
+    "applicationHint": "应用镜像或卷内 .py 或 .jar 文件的路径。",
+    "applicationInvalid": "请输入不以连字符开头的文件路径。",
+    "args": "参数",
+    "argsHint": "每行一个参数。",
+    "resources": "资源",
+    "memory": "内存（MB）",
+    "timeout": "时间限制（秒）",
+    "heapHint": "Spark 堆内存：{{heap}} MB（内存的 {{percent}}%）。",
+    "presetSummary": "服务器默认值：内存 {{memory}} MB，Spark 堆 {{heap}} MB，时间限制 {{timeout}} 秒。",
+    "empty": "还没有 Spark 任务。创建一个，按计划运行文件。",
+    "runsTitle": "Spark 运行历史",
+    "noRuns": "还没有运行记录。",
+    "viewLog": "查看日志",
+    "logTitle": "运行日志",
+    "retention_one": "日志保留 {{count}} 天。",
+    "retention_other": "日志保留 {{count}} 天。",
+    "retentionForever": "日志会一直保留，直到你删除。",
+    "preset": {
+      "defaults": "使用服务器默认值",
+      "custom": "自定义"
+    },
+    "term": {
+      "master": "Spark master：Spark 可使用的核数，格式为 local[N]。",
+      "memory": "容器内存上限。Spark driver 堆是其中的一部分（jobs.spark_memory_limit_mb、jobs.spark_driver_memory_percent）。",
+      "driverLog": "Spark 在任务运行时输出的文本，每次运行保存为一个文件。",
+      "retention": "由 jobs.spark_log_retention_days 设置。"
+    }
   }
 }

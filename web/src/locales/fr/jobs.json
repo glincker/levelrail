@@ -229,5 +229,42 @@
       "keepDays_other": "Conserve {{count}} jours",
       "keepDays_many": "Conserve {{count}} jours"
     }
+  },
+  "spark": {
+    "title": "Jobs Spark",
+    "create": "Nouveau job Spark",
+    "createTitle": "Nouveau job Spark",
+    "editTitle": "Modifier le job Spark",
+    "dialogHint": "Exécute un fichier Spark en mode local sur ce serveur, sans cluster. Choisissez les ressources et le planning.",
+    "cores": "Cœurs CPU",
+    "masterInvalid": "Utilisez local, local[N] ou local[*].",
+    "application": "Fichier du job",
+    "applicationHint": "Chemin du fichier .py ou .jar dans l'image ou le volume de l'app.",
+    "applicationInvalid": "Saisissez un chemin de fichier qui ne commence pas par un tiret.",
+    "args": "Arguments",
+    "argsHint": "Un argument par ligne.",
+    "resources": "Ressources",
+    "memory": "Mémoire (Mo)",
+    "timeout": "Limite de temps (secondes)",
+    "heapHint": "Heap Spark : {{heap}} Mo ({{percent}} % de la mémoire).",
+    "presetSummary": "Valeurs du serveur : {{memory}} Mo de mémoire, {{heap}} Mo de heap Spark, limite de {{timeout}} s.",
+    "empty": "Aucun job Spark pour l'instant. Créez-en un pour exécuter un fichier selon un planning.",
+    "runsTitle": "Historique des exécutions Spark",
+    "noRuns": "Aucune exécution pour l'instant.",
+    "viewLog": "Voir le journal",
+    "logTitle": "Journal de l'exécution",
+    "retention_one": "Les journaux sont conservés {{count}} jour.",
+    "retention_other": "Les journaux sont conservés {{count}} jours.",
+    "retentionForever": "Les journaux sont conservés jusqu'à leur suppression.",
+    "preset": {
+      "defaults": "Valeurs du serveur",
+      "custom": "Personnalisé"
+    },
+    "term": {
+      "master": "Spark master : combien de cœurs Spark peut utiliser, sous la forme local[N].",
+      "memory": "Plafond de mémoire du conteneur. Le heap du driver Spark en est une part (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
+      "driverLog": "Le texte affiché par Spark pendant le job, enregistré dans un fichier par exécution.",
+      "retention": "Défini par jobs.spark_log_retention_days."
+    }
   }
 }

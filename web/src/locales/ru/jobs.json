@@ -231,5 +231,44 @@
       "keepDays_many": "Хранит {{count}} дней",
       "keepDays_other": "Хранит {{count}} дня"
     }
+  },
+  "spark": {
+    "title": "Задания Spark",
+    "create": "Новое задание Spark",
+    "createTitle": "Новое задание Spark",
+    "editTitle": "Изменить задание Spark",
+    "dialogHint": "Запускает файл Spark в локальном режиме на этом сервере, без кластера. Выберите ресурсы и расписание.",
+    "cores": "Ядра CPU",
+    "masterInvalid": "Используйте local, local[N] или local[*].",
+    "application": "Файл задания",
+    "applicationHint": "Путь к файлу .py или .jar в образе или томе приложения.",
+    "applicationInvalid": "Укажите путь к файлу, который не начинается с дефиса.",
+    "args": "Аргументы",
+    "argsHint": "По одному аргументу в строке.",
+    "resources": "Ресурсы",
+    "memory": "Память (МБ)",
+    "timeout": "Лимит времени (секунды)",
+    "heapHint": "Куча Spark: {{heap}} МБ ({{percent}}% памяти).",
+    "presetSummary": "По умолчанию на сервере: память {{memory}} МБ, куча Spark {{heap}} МБ, лимит {{timeout}} с.",
+    "empty": "Заданий Spark пока нет. Создайте одно, чтобы запускать файл по расписанию.",
+    "runsTitle": "История запусков Spark",
+    "noRuns": "Запусков пока нет.",
+    "viewLog": "Показать журнал",
+    "logTitle": "Журнал запуска",
+    "retention_one": "Журналы хранятся {{count}} день.",
+    "retention_other": "Журналы хранятся {{count}} дня.",
+    "retentionForever": "Журналы хранятся, пока вы их не удалите.",
+    "preset": {
+      "defaults": "Значения сервера по умолчанию",
+      "custom": "Свои значения"
+    },
+    "term": {
+      "master": "Spark master: сколько ядер может использовать Spark, в виде local[N].",
+      "memory": "Лимит памяти контейнера. Куча драйвера Spark составляет его часть (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
+      "driverLog": "Текст, который Spark выводил во время задания, сохранён в один файл на запуск.",
+      "retention": "Задаётся параметром jobs.spark_log_retention_days."
+    },
+    "retention_few": "Журналы хранятся {{count}} дня.",
+    "retention_many": "Журналы хранятся {{count}} дней."
   }
 }

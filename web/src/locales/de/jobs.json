@@ -227,5 +227,42 @@
       "keepDays_one": "Behält {{count}} Tag",
       "keepDays_other": "Behält {{count}} Tage"
     }
+  },
+  "spark": {
+    "title": "Spark-Jobs",
+    "create": "Neuer Spark-Job",
+    "createTitle": "Neuer Spark-Job",
+    "editTitle": "Spark-Job bearbeiten",
+    "dialogHint": "Führt eine Spark-Datei im lokalen Modus auf diesem Server aus, ohne Cluster. Wähle Ressourcen und Zeitplan.",
+    "cores": "CPU-Kerne",
+    "masterInvalid": "Verwende local, local[N] oder local[*].",
+    "application": "Job-Datei",
+    "applicationHint": "Pfad der .py- oder .jar-Datei im App-Image oder Volume.",
+    "applicationInvalid": "Gib einen Dateipfad ein, der nicht mit einem Bindestrich beginnt.",
+    "args": "Argumente",
+    "argsHint": "Ein Argument pro Zeile.",
+    "resources": "Ressourcen",
+    "memory": "Arbeitsspeicher (MB)",
+    "timeout": "Zeitlimit (Sekunden)",
+    "heapHint": "Spark-Heap: {{heap}} MB ({{percent}} % des Speichers).",
+    "presetSummary": "Server-Standard: {{memory}} MB Speicher, {{heap}} MB Spark-Heap, {{timeout}} s Zeitlimit.",
+    "empty": "Noch keine Spark-Jobs. Lege einen an, um eine Datei nach Zeitplan auszuführen.",
+    "runsTitle": "Spark-Laufverlauf",
+    "noRuns": "Noch keine Läufe.",
+    "viewLog": "Log ansehen",
+    "logTitle": "Lauf-Log",
+    "retention_one": "Logs werden {{count}} Tag aufbewahrt.",
+    "retention_other": "Logs werden {{count}} Tage aufbewahrt.",
+    "retentionForever": "Logs werden aufbewahrt, bis du sie löschst.",
+    "preset": {
+      "defaults": "Server-Standard verwenden",
+      "custom": "Benutzerdefiniert"
+    },
+    "term": {
+      "master": "Spark Master: wie viele Kerne Spark nutzen darf, als local[N].",
+      "memory": "Speicherlimit des Containers. Der Spark-Driver-Heap ist ein Anteil davon (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
+      "driverLog": "Der Text, den Spark während des Jobs ausgegeben hat, pro Lauf in einer Datei gespeichert.",
+      "retention": "Festgelegt durch jobs.spark_log_retention_days."
+    }
   }
 }
