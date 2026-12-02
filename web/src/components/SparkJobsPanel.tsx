@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BoltGlassIcon } from '@thesvg/ui-react'
+import { ZapIcon } from '@thesvg/ui-react'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -230,7 +230,7 @@ export default function SparkJobsPanel({ appName }: { appName: string }) {
             id="spark-jobs-title"
             className="flex items-center gap-1.5 text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground"
           >
-            <BoltGlassIcon
+            <ZapIcon
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
