@@ -62,16 +62,23 @@ func asIssues(err error) error {
 
 // PlanIaC calls POST /api/v1/apply/plan.
 func (c *Client) PlanIaC(ctx context.Context, req IaCRequest) (iac.Plan, error) {
+	plan, _, err := c.PlanIaCEstimated(ctx, req)
+	return plan, err
+}
+
+// PlanIaCEstimated is PlanIaC plus the cost and capacity estimate, which may be nil.
+func (c *Client) PlanIaCEstimated(ctx context.Context, req IaCRequest) (iac.Plan, *iac.PlanEstimate, error) {
 	var out struct {
-		Plan *iac.Plan `json:"plan"`
+		Plan     *iac.Plan         `json:"plan"`
+		Estimate *iac.PlanEstimate `json:"estimate"`
 	}
 	if err := c.do(ctx, http.MethodPost, "/api/v1/apply/plan", req, &out); err != nil {
-		return iac.Plan{}, asIssues(err)
+		return iac.Plan{}, nil, asIssues(err)
 	}
 	if out.Plan == nil {
-		return iac.Plan{}, errors.New("plan response held no plan")
+		return iac.Plan{}, nil, errors.New("plan response held no plan")
 	}
-	return *out.Plan, nil
+	return *out.Plan, out.Estimate, nil
 }
 
 // ApplyIaC calls POST /api/v1/apply.
