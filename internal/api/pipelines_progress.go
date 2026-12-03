@@ -318,8 +318,31 @@ func excerptLine(s string) string {
 	return s
 }
 
+// excerptAllowed keeps logs that may hold secrets off pull requests anyone can
+// read. Fork output is attacker controlled, so it is never quoted.
+func excerptAllowed(run store.PipelineRun, private func() bool) bool {
+	if run.TriggerKind != pipeline.TriggerPullRequest || run.Isolation == store.PipelineIsolationFork {
+		return false
+	}
+	return run.Isolation == store.PipelineIsolationRestricted || private()
+}
+
+// repoIsPrivate is false whenever the forge cannot say.
+func (rt *Router) repoIsPrivate(ctx context.Context, f *forge) bool {
+	if rt.githubAppClient == nil {
+		return false
+	}
+	owner, name := f.ownerName()
+	repo, err := rt.githubAppClient.GetRepo(ctx, f.instanceURL, f.token, owner, name)
+	if err != nil {
+		rt.logger.Info("api: repository visibility unknown, log excerpt left out", slog.String("error", describeForgeError(err)))
+		return false
+	}
+	return repo.Private
+}
+
 // renderPipelineComment lists the latest run of each pipeline on head's commit.
-func (rt *Router) renderPipelineComment(ctx context.Context, st pipelineReportStore, head store.PipelineRun, runs []store.PipelineRun) string {
+func (rt *Router) renderPipelineComment(ctx context.Context, st pipelineReportStore, f *forge, head store.PipelineRun, runs []store.PipelineRun) string {
 	var b strings.Builder
 	b.WriteString(prCommentMarker + "\n" + pipelineCommentMarkerFor(head.AppName) + "\n")
 	fmt.Fprintf(&b, "### Pipelines for %s\n", codeSpan(shortSHA(head.CommitSHA)))
@@ -327,6 +350,7 @@ func (rt *Router) renderPipelineComment(ctx context.Context, st pipelineReportSt
 	lines := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPipelinePRExcerptLines)
 	excerpted := false
 	rows := 0
+	private := sync.OnceValue(func() bool { return rt.repoIsPrivate(ctx, f) })
 	for _, r := range runs {
 		if r.CommitSHA != head.CommitSHA || seen[r.PipelineID] {
 			continue
@@ -352,8 +376,7 @@ func (rt *Router) renderPipelineComment(ctx context.Context, st pipelineReportSt
 			}
 			fmt.Fprintf(&b, "| %s | %s | %s | %s |\n", sanitizeCommentText(j.Stage, prCommentFieldMax), sanitizeCommentText(j.Key, prCommentFieldMax), j.Status, strings.TrimPrefix(jobDuration(j), " in "))
 		}
-		// Fork output is attacker controlled, so it is never quoted.
-		if failed == "" || excerpted || lines <= 0 || r.Isolation == store.PipelineIsolationFork {
+		if failed == "" || excerpted || lines <= 0 || !excerptAllowed(r, private) {
 			continue
 		}
 		tail, err := st.TailPipelineJobLogs(ctx, r.ID, failed, lines)
@@ -382,7 +405,7 @@ func (rt *Router) syncPipelineComment(ctx context.Context, st pipelineReportStor
 		return
 	}
 	// The newest run's commit is shown, so a late older run cannot rewind the comment.
-	body := rt.renderPipelineComment(ctx, st, runs[0], runs)
+	body := rt.renderPipelineComment(ctx, st, f, runs[0], runs)
 	id, last, err := st.GetPipelinePRComment(ctx, run.AppName, run.PRNumber)
 	if err != nil {
 		return

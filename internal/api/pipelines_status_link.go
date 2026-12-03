@@ -7,6 +7,8 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -17,6 +19,11 @@ import (
 const (
 	pipelineStatusPrefix   = "/api/v1/hooks/pipeline-status/"
 	pipelineStatusTokenLen = 32
+
+	// AuditActionPipelineStatusLinkCreate is the audit event for handing out unauthenticated run status.
+	AuditActionPipelineStatusLinkCreate = "pipeline.status_link.create"
+	// AuditActionPipelineStatusLinkRevoke is the audit event for withdrawing a run's status links.
+	AuditActionPipelineStatusLinkRevoke = "pipeline.status_link.revoke"
 )
 
 type pipelineStatusLinkStore interface {
@@ -66,6 +73,7 @@ func (rt *Router) handleCreatePipelineStatusLink(w http.ResponseWriter, r *http.
 		rt.internalError(w, "api: create status link failed", err)
 		return
 	}
+	rt.auditPipelineStatusLink(r, AuditActionPipelineStatusLinkCreate, run, http.StatusCreated, fmt.Sprintf(`{"run_id":%q,"expires_at":%q}`, run.ID, expires.Format(time.RFC3339)))
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusCreated, map[string]any{
 		"path": pipelineStatusPrefix + token, "url": rt.dashboardLink(r.Context(), pipelineStatusPrefix+token), "expires_at": expires,
@@ -87,7 +95,32 @@ func (rt *Router) handleRevokePipelineStatusLinks(w http.ResponseWriter, r *http
 		rt.internalError(w, "api: revoke status links failed", err)
 		return
 	}
+	rt.auditPipelineStatusLink(r, AuditActionPipelineStatusLinkRevoke, run, http.StatusOK, fmt.Sprintf(`{"run_id":%q,"revoked":%d}`, run.ID, n))
 	writeJSON(w, http.StatusOK, map[string]int64{"revoked": n})
+}
+
+// auditPipelineStatusLink never records the token or its hash.
+func (rt *Router) auditPipelineStatusLink(r *http.Request, action string, run store.PipelineRun, status int, detail string) {
+	if rt.auditLog == nil {
+		return
+	}
+	a := rt.accessActor(r)
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		rt.logger.Warn("api: status link audit id failed", slog.String("error", err.Error()))
+		return
+	}
+	entry := store.AuditEntry{
+		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
+		Ability: AbilityDeploy, Method: r.Method, Path: "/api/v1/apps/" + run.AppName + "/pipeline-runs/" + run.ID + "/status-link", StatusCode: status,
+		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
+		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
+		Action:     action,
+		Detail:     detail,
+	}
+	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
+		rt.logger.Warn("api: status link audit save failed", slog.String("error", err.Error()), slog.String("run_id", run.ID))
+	}
 }
 
 type publicPipelineJob struct {

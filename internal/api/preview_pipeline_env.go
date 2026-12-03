@@ -14,7 +14,7 @@ import (
 // PREVIEW_BRANCH and PREVIEW_URL of the live preview built from its branch.
 // Other runs, and runs with no live preview, get nothing.
 func (rt *Router) PipelineRunEnv(ctx context.Context, run store.PipelineRun) map[string]string {
-	if run.TriggerKind != pipeline.TriggerPullRequest {
+	if !pipeline.PullRequestRun(run) {
 		return nil
 	}
 	branch, ok := strings.CutPrefix(run.Ref, "refs/heads/")

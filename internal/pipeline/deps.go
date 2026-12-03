@@ -135,6 +135,8 @@ type Config struct {
 	RunEnv func(ctx context.Context, run store.PipelineRun) map[string]string
 	// ForkOnControlPlane lets fork pull request runs use the control plane; nil refuses.
 	ForkOnControlPlane func(ctx context.Context) bool
+	// IsLocalNode reports whether a node ID is the control plane's own host.
+	IsLocalNode func(nodeID string) bool
 	// RestrictedPidsLimit caps processes in isolated jobs; nil uses the default.
 	RestrictedPidsLimit func(ctx context.Context) int64
 	// OIDCIssuer mints a job's oidc token; nil means opting a job into

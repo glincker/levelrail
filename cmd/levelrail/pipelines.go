@@ -57,7 +57,7 @@ func envDuration(name string, def time.Duration) time.Duration {
 // startPipelines builds the pipeline engine and scheduler, attaches them to
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
-	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router) {
+	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) {
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
 	cfg := pipeline.Config{
 		Store:   db,
@@ -67,6 +67,9 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		Placer:  placer,
 		ForkOnControlPlane: func(ctx context.Context) bool {
 			return acts.settings.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane)
+		},
+		IsLocalNode: func(nodeID string) bool {
+			return nodeID == readLocalNodeID(agentDataDir)
 		},
 		RestrictedPidsLimit: func(ctx context.Context) int64 {
 			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineRestrictedPids))

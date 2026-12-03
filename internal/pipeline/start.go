@@ -129,10 +129,11 @@ func (e *Engine) Rerun(ctx context.Context, runID, actor string, p store.Pipelin
 			trig = TriggerAPI
 		}
 	}
+	isolation, prNumber := InheritedTrust(old)
 	return e.Start(ctx, p, StartOptions{
 		Trigger: trig, Actor: actor, Ref: old.Ref, SHA: old.CommitSHA, Inputs: inputs,
 		Payload: []byte(old.TriggerPayload), PayloadContentType: old.TriggerContentType,
-		Isolation: old.Isolation, PRNumber: old.PRNumber,
+		Isolation: isolation, PRNumber: prNumber,
 	})
 }
 

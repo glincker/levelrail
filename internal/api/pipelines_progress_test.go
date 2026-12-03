@@ -22,10 +22,19 @@ func TestPipelineProgressReporting(t *testing.T) {
 	var calls []string
 	var comments []string
 	denyChecks := false
+	repoBody := `{"private":true}`
 	gh := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		defer mu.Unlock()
 		raw, _ := io.ReadAll(r.Body)
+		if r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/repos/org/web") {
+			if repoBody == "" {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
+			_, _ = w.Write([]byte(repoBody))
+			return
+		}
 		calls = append(calls, r.Method+" "+r.URL.Path)
 		if strings.Contains(r.URL.Path, "/check-runs") && denyChecks {
 			w.WriteHeader(http.StatusForbidden)
@@ -59,6 +68,28 @@ func TestPipelineProgressReporting(t *testing.T) {
 	if !strings.Contains(body, "boom") || strings.Contains(body, "hunter2-very-secret") || strings.Contains(body, "```\n@") {
 		t.Fatalf("excerpt missing or unredacted: %s", body)
 	}
+	manual := run
+	manual.TriggerKind = pipeline.TriggerManual
+	restricted := run
+	restricted.Isolation = store.PipelineIsolationRestricted
+	for _, tc := range []struct {
+		name, repo string
+		run        store.PipelineRun
+		quoted     bool
+	}{
+		{"private", `{"private":true}`, run, true},
+		{"public", `{"private":false}`, run, false},
+		{"unknown", "", run, false},
+		{"public without secrets", `{"private":false}`, restricted, true},
+		{"not a pull_request trigger", `{"private":true}`, manual, false},
+	} {
+		repoBody = tc.repo
+		got := rt.renderPipelineComment(ctx, st, f, tc.run, []store.PipelineRun{tc.run})
+		if strings.Contains(got, "boom") != tc.quoted {
+			t.Fatalf("%s: quoted=%v: %s", tc.name, !tc.quoted, got)
+		}
+	}
+	repoBody = `{"private":true}`
 	rt.syncPipelineComment(ctx, st, f, fork)
 	if b := comments[len(comments)-1]; strings.Contains(b, "boom") {
 		t.Fatalf("fork comment quotes logs: %s", b)
@@ -100,6 +131,30 @@ func TestPipelineProgressReporting(t *testing.T) {
 	}
 	if w := get(); w.Code != http.StatusNotFound {
 		t.Fatalf("revoked: %d", w.Code)
+	}
+	for _, h := range []http.HandlerFunc{rt.handleCreatePipelineStatusLink, rt.handleRevokePipelineStatusLinks} {
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/apps/web/pipeline-runs/r1/status-link", nil)
+		r.SetPathValue("name", "web")
+		r.SetPathValue("id", run.ID)
+		w := httptest.NewRecorder()
+		h(w, r)
+		if w.Code >= http.StatusBadRequest {
+			t.Fatalf("status link: %d %s", w.Code, w.Body)
+		}
+	}
+	entries, err := db.ListAuditEntries(ctx, 10, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	audited := map[string]bool{}
+	for _, e := range entries {
+		audited[e.Action] = true
+		if strings.Contains(e.Detail+e.Path, pipelineStatusPrefix) {
+			t.Fatalf("link in audit row: %+v", e)
+		}
+	}
+	if !audited[AuditActionPipelineStatusLinkCreate] || !audited[AuditActionPipelineStatusLinkRevoke] {
+		t.Fatalf("audit rows missing: %+v", entries)
 	}
 	if got := loggablePath(pipelineStatusPrefix + "s3cret"); strings.Contains(got, "s3cret") {
 		t.Fatalf("token logged: %s", got)

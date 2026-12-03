@@ -32,7 +32,7 @@ type Placement struct {
 type Placer func(ctx context.Context, req PlacementRequest) (Placement, error)
 
 func untrustedRun(run store.PipelineRun) bool {
-	return run.TriggerKind == TriggerPullRequest || run.HoldState != "" || run.Isolation != ""
+	return PullRequestRun(run) || run.HoldState != "" || run.Isolation != ""
 }
 
 // place picks a node for j when the definition names none. A named node is never touched.

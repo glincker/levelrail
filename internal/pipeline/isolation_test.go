@@ -112,3 +112,43 @@ jobs:
 		t.Fatalf("oidc must be off: %v %v", env, err)
 	}
 }
+
+func TestRerunKeepsPullRequestTrust(t *testing.T) {
+	hs := newHarness(t, okHandler)
+	p := hs.save(isoPipeline)
+	for _, tc := range []struct {
+		name      string
+		number    int
+		isolation string
+	}{{"numbered", 7, ""}, {"unnumbered fails closed", 0, store.PipelineIsolationRestricted}} {
+		r := hs.start(p, StartOptions{Trigger: TriggerPullRequest, Ref: "refs/heads/x", SHA: "abc", PRNumber: tc.number})
+		hs.done(r.ID)
+		again, err := hs.e.Rerun(context.Background(), r.ID, "me", p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		hs.done(again.ID)
+		if again.PRNumber != tc.number || again.Isolation != tc.isolation || !untrustedRun(again) || stepCacheWritable(again) {
+			t.Fatalf("%s: rerun is trusted: %+v", tc.name, again)
+		}
+	}
+	numbered := store.PipelineRun{TriggerKind: TriggerManual, PRNumber: 7}
+	if !untrustedRun(numbered) || stepCacheWritable(numbered) {
+		t.Fatal("a run with a pull request number is a pull request run")
+	}
+}
+
+func TestForkRunRefusesLocalNodeByID(t *testing.T) {
+	hs := newHarness(t, okHandler)
+	hs.e.cfg.IsLocalNode = func(id string) bool { return id == "cp-node" }
+	fork := store.PipelineRun{Isolation: store.PipelineIsolationFork}
+	if err := hs.e.refuseForkNode(context.Background(), fork, "cp-node"); err == nil {
+		t.Fatal("the control plane's own node id must be refused")
+	}
+	if err := hs.e.refuseForkNode(context.Background(), fork, "builder"); err != nil {
+		t.Fatalf("other node refused: %v", err)
+	}
+	if err := hs.e.refuseForkNode(context.Background(), store.PipelineRun{}, "cp-node"); err != nil {
+		t.Fatalf("trusted run refused: %v", err)
+	}
+}

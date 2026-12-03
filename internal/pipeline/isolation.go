@@ -31,7 +31,7 @@ func runIsolation(def *Definition, opt StartOptions) string {
 		return store.PipelineIsolationFork
 	case opt.Isolation != "":
 		return store.PipelineIsolationRestricted
-	case opt.Trigger == TriggerPullRequest && def.On.PullRequest != nil && def.On.PullRequest.Secrets != "" && def.On.PullRequest.Secrets != PRSecretsAll:
+	case (opt.Trigger == TriggerPullRequest || opt.PRNumber > 0) && def.On.PullRequest != nil && def.On.PullRequest.Secrets != "" && def.On.PullRequest.Secrets != PRSecretsAll:
 		return store.PipelineIsolationRestricted
 	}
 	return ""
@@ -39,9 +39,24 @@ func runIsolation(def *Definition, opt StartOptions) string {
 
 func forkRun(run store.PipelineRun) bool { return run.Isolation == store.PipelineIsolationFork }
 
+// PullRequestRun reports a run of pull request code, whatever started this attempt.
+func PullRequestRun(run store.PipelineRun) bool {
+	return run.PRNumber > 0 || run.TriggerKind == TriggerPullRequest
+}
+
+// InheritedTrust is what a new run of old's commit must carry. A pull request
+// run with no number has nothing else to mark it, so it becomes restricted.
+func InheritedTrust(old store.PipelineRun) (isolation string, prNumber int) {
+	if old.Isolation == "" && old.PRNumber == 0 && old.TriggerKind == TriggerPullRequest {
+		return store.PipelineIsolationRestricted, 0
+	}
+	return old.Isolation, old.PRNumber
+}
+
 // refuseForkNode blocks a fork run from the control plane unless the operator allowed it.
 func (e *Engine) refuseForkNode(ctx context.Context, run store.PipelineRun, nodeID string) error {
-	if !forkRun(run) || nodeID != "" || (e.cfg.ForkOnControlPlane != nil && e.cfg.ForkOnControlPlane(ctx)) {
+	local := nodeID == "" || (e.cfg.IsLocalNode != nil && e.cfg.IsLocalNode(nodeID))
+	if !forkRun(run) || !local || (e.cfg.ForkOnControlPlane != nil && e.cfg.ForkOnControlPlane(ctx)) {
 		return nil
 	}
 	return errForkPlacement
