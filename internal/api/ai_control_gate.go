@@ -76,6 +76,8 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"PUT /api/v1/apps/{name}/env/settings",
 		"POST /api/v1/apps/{name}/secrets/{key}/lock",
 		"PUT /api/v1/apps/{name}/protection",
+		"POST /api/v1/apps/{name}/open-network",
+		"DELETE /api/v1/apps/{name}/open-network",
 		"DELETE /api/v1/apps/{name}/protection",
 		"POST /api/v1/stacks/{name}/unlock",
 		"PUT /api/v1/system/docker-guard",

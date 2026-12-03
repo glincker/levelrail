@@ -43,12 +43,13 @@
     "codeRequired": "Geben Sie einen Code ein",
     "remember_one": "Diesen Browser {{count}} Tag lang merken",
     "remember_other": "Diesen Browser {{count}} Tage lang merken",
-    "rateLimited": "Zu viele Versuche. Versuchen Sie es in {{seconds}} s erneut.",
+    "rateLimited": "Zu viele Versuche. Erneut versuchen in {{wait}}.",
     "verify": "Verifizieren",
     "verifying": "Wird verifiziert...",
     "back": "Zurück zur Anmeldung",
     "useAuthenticator": "Authenticator-Code verwenden",
-    "useRecovery": "Einen Wiederherstellungscode verwenden"
+    "useRecovery": "Einen Wiederherstellungscode verwenden",
+    "lockedHelp": "Warten, einen Wiederherstellungscode nutzen oder einen Administrator um das Zurücksetzen bitten."
   },
   "requests": {
     "bannerTitle": "Jemand meldet sich bei Ihrem Konto an",

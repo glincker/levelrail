@@ -40,9 +40,7 @@ function ForgotPasswordPage() {
       <Card className="w-full max-w-sm shadow-sm">
         <CardHeader>
           <CardTitle>Reset your password</CardTitle>
-          <CardDescription>
-            We'll email a reset link if the address matches an account.
-          </CardDescription>
+          <CardDescription>Get back into your account.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <ForgotPasswordForm />

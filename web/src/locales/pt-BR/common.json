@@ -1012,6 +1012,10 @@
       "approve": {
         "title": "Aprovar um login em espera",
         "body": "Use o ID da requisição e o número exibido na tela de aprovação do novo navegador."
+      },
+      "twofactor": {
+        "title": "Perdeu o autenticador",
+        "body": "Redefine a senha e remove a verificação em duas etapas dessa conta."
       }
     }
   },

@@ -44,12 +44,13 @@
     "remember_one": "Mémoriser ce navigateur pendant {{count}} jour",
     "remember_other": "Mémoriser ce navigateur pendant {{count}} jours",
     "remember_many": "Mémoriser ce navigateur pendant {{count}} jours",
-    "rateLimited": "Trop de tentatives. Réessayez dans {{seconds}} s.",
+    "rateLimited": "Trop de tentatives. Réessayez dans {{wait}}.",
     "verify": "Vérifier",
     "verifying": "Vérification...",
     "back": "Retour à la connexion",
     "useAuthenticator": "Utiliser un code d'authentification",
-    "useRecovery": "Utiliser un code de récupération"
+    "useRecovery": "Utiliser un code de récupération",
+    "lockedHelp": "Patientez, utilisez un code de récupération ou demandez à un administrateur de réinitialiser votre double authentification."
   },
   "requests": {
     "bannerTitle": "Quelqu'un se connecte à votre compte",

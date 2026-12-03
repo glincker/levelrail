@@ -1876,7 +1876,14 @@
       "cleared": "{{email}} can sign in with their current password."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Reset two-factor",
+      "body": "Removes the authenticator and recovery codes of {{email}} and signs them out everywhere.",
+      "confirm": "Reset two-factor",
+      "stepUp": "confirm it is you to reset two-factor authentication",
+      "done": "Two-factor authentication reset for {{email}}"
+    }
   },
   "cliAccessPage": {
     "eyebrow": "Access",
@@ -2131,7 +2138,9 @@
       "useAuthCode": "Use authenticator code",
       "useRecoveryCode": "Use a recovery code",
       "disableAction": "Disable",
-      "disabling": "Disabling..."
+      "disabling": "Disabling...",
+      "download": "Download",
+      "closeWarning": "These codes will not be shown again. Copy or download them first, then close again to discard this view."
     },
     "photo": {
       "upload": "Upload photo",

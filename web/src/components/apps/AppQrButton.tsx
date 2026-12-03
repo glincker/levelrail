@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QrCodeGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -8,7 +8,10 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import type { UrlReachability } from '../../lib/urlReachability'
-import { AppQrPanel } from './AppQrPanel'
+
+const AppQrPanel = lazy(() =>
+  import('./AppQrPanel').then((m) => ({ default: m.AppQrPanel })),
+)
 
 /** QR icon for the URL row; always present, locked inside when a phone cannot open the address. */
 export function AppQrButton({
@@ -44,12 +47,14 @@ export function AppQrButton({
         align="end"
         className="w-80"
       >
-        <AppQrPanel
-          appName={appName}
-          url={url}
-          shareUrl={shareUrl}
-          reach={reach}
-        />
+        <Suspense fallback={<div className="h-72" aria-busy="true" />}>
+          <AppQrPanel
+            appName={appName}
+            url={url}
+            shareUrl={shareUrl}
+            reach={reach}
+          />
+        </Suspense>
       </PopoverContent>
     </Popover>
   )

@@ -43,12 +43,13 @@
     "codeRequired": "Ingresa un código",
     "remember_one": "Recordar este navegador por {{count}} día",
     "remember_other": "Recordar este navegador por {{count}} días",
-    "rateLimited": "Demasiados intentos. Inténtalo de nuevo en {{seconds}}s.",
+    "rateLimited": "Demasiados intentos. Vuelve a intentarlo en {{wait}}.",
     "verify": "Verificar",
     "verifying": "Verificando...",
     "back": "Volver a iniciar sesión",
     "useAuthenticator": "Usar el código del autenticador",
-    "useRecovery": "Usar un código de recuperación"
+    "useRecovery": "Usar un código de recuperación",
+    "lockedHelp": "Espera, usa un código de recuperación o pide a un administrador que restablezca tu segundo factor."
   },
   "requests": {
     "bannerTitle": "Alguien está iniciando sesión en tu cuenta",

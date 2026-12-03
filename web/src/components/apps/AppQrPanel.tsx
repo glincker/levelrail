@@ -10,10 +10,12 @@ import {
 } from '@/components/ui/tooltip'
 import { useBrand } from '../../hooks/useBrand'
 import type { UrlReachability } from '../../lib/urlReachability'
+import { useAppLanOpen } from '../../queries/appLanOpen'
 import { useAppUrls } from '../../queries/appUrls'
 import { StudioMark } from '../StudioMark'
 import { QrPlaceholder } from '../security/QrPlaceholder'
 import { downloadQrSvg } from '../security/downloadQr'
+import { AppLanOpenControls } from './AppLanOpenControls'
 import { AppQrTile } from './AppQrTile'
 import { qrLockKey } from './qrLock'
 
@@ -45,7 +47,13 @@ export function AppQrPanel({
           (a) => a.kind === 'lan' && a.reachable_hint === 'reachable',
         )?.url
       : undefined
-  const encoded = shareUrl ?? (useLan ? (lan ?? null) : null)
+  const { data: net } = useAppLanOpen(
+    appName,
+    !shareUrl || reach.state === 'local_only',
+  )
+  // The code unblurs for an opening only once the address really answers.
+  const opened = net?.active && net.ready ? net.url : undefined
+  const encoded = shareUrl ?? opened ?? (useLan ? (lan ?? null) : null)
   const target = encoded ?? url
   const why = tStatus(`status.qr.locked.${qrLockKey(reach)}`)
   let note = why
@@ -85,6 +93,7 @@ export function AppQrPanel({
       <p className="w-full truncate text-sm" title={target}>
         {target}
       </p>
+      {net ? <AppLanOpenControls appName={appName} state={net} /> : null}
       <div className="flex flex-wrap justify-center gap-2">
         <Button
           type="button"

@@ -42,12 +42,13 @@
     "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
     "codeRequired": "コードを入力してください",
     "remember_other": "このブラウザーを{{count}}日間記憶する",
-    "rateLimited": "試行回数が多すぎます。{{seconds}}秒後にもう一度お試しください。",
+    "rateLimited": "試行回数が多すぎます。{{wait}} 後に再試行してください。",
     "verify": "確認",
     "verifying": "確認中...",
     "back": "サインインに戻る",
     "useAuthenticator": "認証アプリのコードを使う",
-    "useRecovery": "リカバリーコードを使う"
+    "useRecovery": "リカバリーコードを使う",
+    "lockedHelp": "待つか、リカバリーコードを使うか、管理者に二要素認証のリセットを依頼してください。"
   },
   "requests": {
     "bannerTitle": "誰かがあなたのアカウントにサインインしようとしています",

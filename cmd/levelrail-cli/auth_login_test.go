@@ -30,6 +30,10 @@ func fakeControlPlane(t *testing.T, wantAbilities []string) *httptest.Server {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(loginResponse{Username: req.Username})
 	})
+	mux.HandleFunc("GET /api/v1/auth/my-access", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"abilities":["root"]}`))
+	})
 	mux.HandleFunc("POST /api/v1/auth/tokens", func(w http.ResponseWriter, r *http.Request) {
 		c, err := r.Cookie(cookieName)
 		if err != nil || c.Value != "sess-abc" {
@@ -60,7 +64,7 @@ func fakeControlPlane(t *testing.T, wantAbilities []string) *httptest.Server {
 
 // The session cookie from login must carry into token creation, then the token is persisted.
 func TestRun_AuthLogin_MintsAndPersistsToken(t *testing.T) {
-	srv := fakeControlPlane(t, []string{"root"})
+	srv := fakeControlPlane(t, []string{"read", "read:sensitive", "write", "write:sensitive", "deploy"})
 
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -158,7 +162,7 @@ func TestRun_AuthLogin_Help(t *testing.T) {
 }
 
 func TestRun_AuthLogin_PrintTokenShowsValue(t *testing.T) {
-	srv := fakeControlPlane(t, []string{"root"})
+	srv := fakeControlPlane(t, []string{"read", "read:sensitive", "write", "write:sensitive", "deploy"})
 	t.Setenv("HOME", t.TempDir())
 
 	var stdout, stderr bytes.Buffer
@@ -204,5 +208,25 @@ func TestRun_AuthLogin_WithTokenFromStdin(t *testing.T) {
 	}
 	if got := runAuthLogin(prog, []string{"--with-token", "--api-url", srv.URL}, &stdout, &stderr, envMap(), strings.NewReader("")); got == exitOK {
 		t.Errorf("an empty stdin must fail")
+	}
+}
+
+func TestCappedLoginAbilities(t *testing.T) {
+	tests := []struct {
+		name string
+		held []string
+		want string
+	}{
+		{name: "root account never gets a root token by default", held: []string{"root"}, want: "read,read:sensitive,write,write:sensitive,deploy"},
+		{name: "operator gets only what it holds", held: []string{"read", "write", "deploy"}, want: "read,write,deploy"},
+		{name: "viewer", held: []string{"read"}, want: "read"},
+		{name: "nothing held", held: nil, want: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := strings.Join(cappedLoginAbilities(tt.held), ","); got != tt.want {
+				t.Errorf("cappedLoginAbilities(%v) = %q, want %q", tt.held, got, tt.want)
+			}
+		})
 	}
 }

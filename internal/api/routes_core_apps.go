@@ -419,4 +419,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/exposure/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePreviewAppExposure))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/exposure", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetAppExposure))
 	mux.HandleFunc("POST /api/v1/apps/{name}/exposure/check", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleCheckAppExposure))
+	// Temporary opening on the private network, same tier as a manual exposure.
+	mux.HandleFunc("GET /api/v1/apps/{name}/open-network", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppLANOpen))
+	mux.HandleFunc("POST /api/v1/apps/{name}/open-network", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleOpenAppLAN))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/open-network", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleCloseAppLAN))
 }

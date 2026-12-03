@@ -211,7 +211,34 @@
       "lanShow": "Utiliser l'adresse du réseau privé",
       "lanHide": "Masquer le code du réseau privé",
       "addDomain": "Ajouter un domaine",
-      "download": "Télécharger le SVG"
+      "download": "Télécharger le SVG",
+      "net": {
+        "open": "Ouvrir sur mon réseau",
+        "confirm": "Ouvrir",
+        "cancel": "Annuler",
+        "close": "Fermer maintenant",
+        "address": "Adresse",
+        "port": "Port",
+        "duration": "Ouverte pendant",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "restartNote": "L’app redémarre pour appliquer ce changement, puis à la fermeture.",
+        "restarting": "Redémarrage en cours. Le code se débloque dès que l’app répond.",
+        "warning": "HTTP non chiffré. Toute personne sur ce réseau peut ouvrir l’app, et d’autres aussi si votre routeur ou cloud redirige le port.",
+        "closesIn": "Fermeture dans {{time}}",
+        "refused": "Ouverture sur votre réseau impossible : {{reason}}",
+        "blocked": {
+          "remote_node": "Seules les applications du serveur du plan de contrôle peuvent être ouvertes.",
+          "managed_vm": "La VM gérée ne transfère pas les ports des applications vers votre réseau.",
+          "not_http": "Seules les applications avec un port HTTP peuvent être ouvertes.",
+          "no_private_address": "Ce serveur n'a pas d'adresse de réseau privé.",
+          "already_reachable": "Cette application est déjà publiée au-delà de ce serveur.",
+          "behind_nat": "Ce serveur est derrière un NAT (comme les VM cloud), une adresse privée peut donc être accessible depuis Internet.",
+          "firewall_unenforceable": "Impossible de limiter l'accès à votre réseau sur ce serveur : ufw ne filtre pas les ports Docker."
+        },
+        "hours_one": "{{count}} heure",
+        "hours_other": "{{count}} heures"
+      }
     },
     "deploy": {
       "title": "Dernier déploiement"

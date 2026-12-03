@@ -210,7 +210,34 @@
       "lanShow": "使用专用网络地址",
       "lanHide": "隐藏专用网络二维码",
       "addDomain": "添加域名",
-      "download": "下载 SVG"
+      "download": "下载 SVG",
+      "net": {
+        "open": "在我的网络中开放",
+        "confirm": "开放",
+        "cancel": "取消",
+        "close": "立即关闭",
+        "address": "地址",
+        "port": "端口",
+        "duration": "开放时长",
+        "minutes_one": "{{count}} 分钟",
+        "minutes_other": "{{count}} 分钟",
+        "restartNote": "应用会重启以生效，关闭时也会再次重启。",
+        "restarting": "正在重启。应用响应后二维码即可使用。",
+        "warning": "未加密的 HTTP。此网络中的任何人都能打开该应用；如果路由器或云转发了端口，外部访问者也能打开。",
+        "closesIn": "{{time}} 后关闭",
+        "refused": "无法在您的网络中开放：{{reason}}",
+        "blocked": {
+          "remote_node": "只能开放控制平面所在服务器上的应用。",
+          "managed_vm": "托管虚拟机不会将应用端口转发到您的网络。",
+          "not_http": "只能开放带有 HTTP 端口的应用。",
+          "no_private_address": "此服务器没有专用网络地址。",
+          "already_reachable": "此应用已发布到本服务器之外。",
+          "behind_nat": "此服务器位于 NAT 之后（与云虚拟机相同），私有地址可能可从互联网访问。",
+          "firewall_unenforceable": "无法在此服务器上将访问限制在你的网络内：ufw 不过滤 Docker 端口。"
+        },
+        "hours_one": "{{count}} 小时",
+        "hours_other": "{{count}} 小时"
+      }
     },
     "deploy": {
       "title": "最近一次部署"

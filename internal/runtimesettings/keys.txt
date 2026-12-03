@@ -112,6 +112,8 @@ audit.anchor_webhook_url
 audit.verify_interval_minutes
 auth.engine_rate_limit_per_email
 auth.engine_rate_limit_per_ip
+auth.mfa_lockout
+auth.mfa_max_failures
 auth.password_min_length
 auth.password_require_classes
 auth.sso_auto_redirect

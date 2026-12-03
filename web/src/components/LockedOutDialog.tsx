@@ -19,12 +19,12 @@ import {
 import { useBrand } from '../hooks/useBrand'
 
 interface Route {
-  id: 'password' | 'token' | 'approve'
+  id: 'password' | 'twofactor' | 'token' | 'approve'
   icon: typeof KeyGlassIcon
   command: string
 }
 
-function CopyLine({ value }: { value: string }) {
+export function CopyLine({ value }: { value: string }) {
   const { t } = useTranslation('common')
   const [copied, setCopied] = useState(false)
   return (
@@ -69,6 +69,11 @@ export function LockedOutDialog() {
       id: 'password',
       icon: KeyGlassIcon,
       command: `sudo ${bin} recover-admin --username <your username>`,
+    },
+    {
+      id: 'twofactor',
+      icon: KeyGlassIcon,
+      command: `sudo ${bin} recover-admin --username <your username> --reset-2fa`,
     },
     {
       id: 'token',

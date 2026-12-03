@@ -33,6 +33,11 @@ func (c *Client) SetPasswordChangeRequired(ctx context.Context, id string, requi
 	return out, err
 }
 
+// ResetUserTwoFactor removes another user's two-factor authentication after a step-up.
+func (c *Client) ResetUserTwoFactor(ctx context.Context, id string, proof *StepUpProof) error {
+	return c.do(ctx, http.MethodPost, "/api/v1/users/"+PathEscape(id)+"/2fa/reset", map[string]any{"step_up": proof}, nil)
+}
+
 // CreateUserRequest mirrors internal/api's createUserRequest. Role, when
 // set, takes precedence server-side over Abilities (roles.go's
 // resolveAbilities): set one or the other, not both.

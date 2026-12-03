@@ -1846,7 +1846,14 @@
       "cleared": "{{email}} 可以使用其当前密码登录。"
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "重置双重验证",
+      "body": "移除 {{email}} 的验证器和恢复代码,并退出其所有会话。",
+      "confirm": "重置",
+      "stepUp": "请确认是你本人以重置双重验证",
+      "done": "已重置 {{email}} 的双重验证"
+    }
   },
   "cliAccessPage": {
     "eyebrow": "访问",
@@ -2096,7 +2103,9 @@
       "useAuthCode": "使用验证器代码",
       "useRecoveryCode": "使用恢复码",
       "disableAction": "停用",
-      "disabling": "停用中..."
+      "disabling": "停用中...",
+      "download": "下载",
+      "closeWarning": "这些代码不会再次显示。请先复制或下载，然后再次关闭。"
     },
     "photo": {
       "upload": "Upload photo",

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon, XGlassIcon } from '@thesvg/ui-react'
@@ -8,7 +8,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { AppQrPanel } from './AppQrPanel'
 import { AppQrTile } from './AppQrTile'
 import { NextStepBanner } from './NextStepBanner'
 import { qrLockKey } from './qrLock'
@@ -22,6 +21,10 @@ import {
 } from '../../lib/nextStepBanner'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
+
+const AppQrPanel = lazy(() =>
+  import('./AppQrPanel').then((m) => ({ default: m.AppQrPanel })),
+)
 
 const storageKey = (app: string) => `launch-success-dismissed:${app}`
 
@@ -87,12 +90,14 @@ export function LaunchSuccessCard({
           align="start"
           className="w-80"
         >
-          <AppQrPanel
-            appName={app.name}
-            url={url}
-            shareUrl={shareUrl}
-            reach={reach}
-          />
+          <Suspense fallback={<div className="h-72" aria-busy="true" />}>
+            <AppQrPanel
+              appName={app.name}
+              url={url}
+              shareUrl={shareUrl}
+              reach={reach}
+            />
+          </Suspense>
         </PopoverContent>
       </Popover>
       <div className="min-w-0 flex-1 basis-40 space-y-0.5">

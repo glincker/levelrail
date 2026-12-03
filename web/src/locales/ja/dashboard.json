@@ -185,6 +185,7 @@
     "causes_other": "{{causes}} 件の根本原因による {{count}} 件の問題",
     "details": "詳細",
     "notices_other": "お知らせ {{count}} 件",
+    "warnings_other": "警告 {{count}} 件",
     "showSnoozed_other": "スヌーズ中の {{count}} 件を表示"
   },
   "scope": {
@@ -317,7 +318,7 @@
   },
   "restoreDue": {
     "title": "リストアをテスト",
-    "body": "バックアップはありますが、リストアはまだテストされていません。一度もリストアしていないバックアップは、当てにできません。",
+    "body": "復元テストはまだ行われていません。",
     "action": "リストアをテスト",
     "dismiss": "閉じる"
   },
@@ -395,6 +396,22 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    }
+  },
+  "quiet": {
+    "label": "お知らせ",
+    "details": "詳細",
+    "review": "確認",
+    "copied": "コピーしました",
+    "autoUpdate": {
+      "title": "自動更新はオン",
+      "line": "毎晩実行。先にバックアップし、失敗時はロールバックします。",
+      "dismiss": "自動更新のお知らせを閉じる",
+      "window": "実行時間帯",
+      "cron": "{{cron}}、{{minutes}} 分",
+      "channel": "チャンネル",
+      "turnOff": "無効にする",
+      "copy": "コマンドをコピー"
     }
   }
 }

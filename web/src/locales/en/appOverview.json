@@ -211,7 +211,34 @@
       "lanShow": "Use private network address",
       "lanHide": "Hide private network code",
       "addDomain": "Add a domain",
-      "download": "Download SVG"
+      "download": "Download SVG",
+      "net": {
+        "open": "Open on my network",
+        "confirm": "Open it",
+        "cancel": "Cancel",
+        "close": "Close now",
+        "address": "Address",
+        "port": "Port",
+        "duration": "Open for",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "restartNote": "The app restarts to apply this, and again when it closes.",
+        "restarting": "Restarting. The code unlocks once the app answers.",
+        "warning": "Plain HTTP, not encrypted. Anyone on this network can open the app, and so can others if your router or cloud forwards the port.",
+        "closesIn": "Closes in {{time}}",
+        "refused": "Cannot open on your network: {{reason}}",
+        "blocked": {
+          "remote_node": "Only apps on the control plane's own server can be opened.",
+          "managed_vm": "The managed VM does not forward app ports to your network.",
+          "not_http": "Only apps with an HTTP port can be opened.",
+          "no_private_address": "This server has no private network address.",
+          "already_reachable": "This app is already published beyond this server.",
+          "behind_nat": "This server sits behind NAT (as cloud VMs do), so a private address may be reachable from the internet.",
+          "firewall_unenforceable": "Access cannot be limited to your network on this server: ufw does not filter Docker ports."
+        },
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours"
+      }
     },
     "deploy": {
       "title": "Latest deploy"

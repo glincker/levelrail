@@ -689,6 +689,10 @@
       "approve": {
         "title": "Aprobar un inicio de sesión en espera",
         "body": "Usa el identificador de la solicitud y el número que aparece en la pantalla de aprobación del navegador nuevo."
+      },
+      "twofactor": {
+        "title": "Perdiste tu autenticador",
+        "body": "Restablece la contraseña y quita la verificación en dos pasos de esa cuenta."
       }
     }
   },

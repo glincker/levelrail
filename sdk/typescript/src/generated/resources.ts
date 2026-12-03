@@ -287,6 +287,8 @@ export function createResources(op: Bind) {
       cloneApp: op("handleCloneApp"),
       /** Clone: duplicates an app's desired state under a new name. Requires `read`. GET /api/v1/apps/{name}/clone/preview */
       clonePreview: op("handleClonePreview"),
+      /** Close App LAN Requires `write:sensitive`. DELETE /api/v1/apps/{name}/open-network */
+      closeAppLAN: op("handleCloseAppLAN"),
       /** Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler. Requires `write`. DELETE /api/v1/apps/{name}/compose */
       composeDown: op("handleComposeDown"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
@@ -525,6 +527,8 @@ export function createResources(op: Bind) {
       getAppHookRuns: op("handleGetAppHookRuns"),
       /** Get App Ingress Limits Requires `read`. GET /api/v1/apps/{name}/ingress-limits */
       getAppIngressLimits: op("handleGetAppIngressLimits"),
+      /** Temporary opening on the private network, same tier as a manual exposure. Requires `read`. GET /api/v1/apps/{name}/open-network */
+      getAppLANOpen: op("handleGetAppLANOpen"),
       /** Get App Log Drain Requires `read`. GET /api/v1/apps/{name}/log-drain */
       getAppLogDrain: op("handleGetAppLogDrain"),
       /** Maintenance mode: GET is AbilityRead, matching the auth routes' own passive-visibility tier. Requires `read`. GET /api/v1/apps/{name}/maintenance */
@@ -889,6 +893,8 @@ export function createResources(op: Bind) {
       moveAppWithVolumes: op("handleMoveAppWithVolumes"),
       /** Next.js checks of the saved app and its latest successful release, no build needed. Requires `read`. GET /api/v1/apps/{name}/next-advisor */
       nextAdvisor: op("handleNextAdvisor"),
+      /** Open App LAN Requires `write:sensitive`. POST /api/v1/apps/{name}/open-network */
+      openAppLAN: op("handleOpenAppLAN"),
       /** Patch Error Requires `write:sensitive`. PATCH /api/v1/apps/{name}/errors/{fingerprint} */
       patchError: op("handlePatchError"),
       /** Pause Compose DB Backup Schedule Requires `write:sensitive`. POST /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule/pause */

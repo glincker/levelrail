@@ -353,6 +353,7 @@ Endpoints for:
 | GET | /api/v1/security/summary | AbilityRead | handleSecuritySummary |
 | GET | /api/v1/security/findings | AbilityRead | handleSecurityFindings |
 | GET | /api/v1/security/certificates/expiring | AbilityRead | handleExpiringCertificates |
+| POST | /api/v1/users/{id}/2fa/reset | AbilityRoot | handleResetUserTwoFactor |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -846,6 +847,9 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/commit-signing | AbilityWriteSensitive | handlePutCommitSigning |
 | GET | /api/v1/apps/{name}/egress-log | AbilityRead | handleAppEgressLog |
 | GET | /api/v1/apps/{name}/kafka | AbilityRead | handleGetKafkaView |
+| GET | /api/v1/apps/{name}/open-network | AbilityRead | handleGetAppLANOpen |
+| POST | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleOpenAppLAN |
+| DELETE | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleCloseAppLAN |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

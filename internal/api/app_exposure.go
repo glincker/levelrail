@@ -248,14 +248,20 @@ func (rt *Router) planExposure(ctx context.Context, svc *store.DesiredService, r
 		}
 	} else {
 		plan.HostPort = 0
-		plan.BindAddress = bindaddr.Private
+		if curMode == exposureModeDirect || req.Mode == exposureModeProxied {
+			plan.BindAddress = bindaddr.Private
+		}
 		if curMode == exposureModeDirect {
 			plan.Changes = append(plan.Changes,
 				exposureChange{Kind: "host_port", From: strconv.Itoa(*svc.HostPort), To: "automatic"},
-				exposureChange{Kind: "bind_address", From: svc.BindAddress, To: bindaddr.Private},
 				exposureChange{Kind: "firewall", From: "open", To: "closed"})
 			plan.Recreates = true
 		}
+	}
+	// Every bind change is listed, whichever field asked for it.
+	if !sameBind(svc.BindAddress, plan.BindAddress) {
+		plan.Changes = append(plan.Changes, exposureChange{Kind: "bind_address", From: svc.BindAddress, To: plan.BindAddress})
+		plan.Recreates = true
 	}
 	rt.fillExposureURLs(ctx, svc, &plan)
 	return plan, nil
@@ -296,19 +302,51 @@ func (rt *Router) planDirect(ctx context.Context, svc *store.DesiredService, req
 		prevPort = strconv.Itoa(*svc.HostPort)
 	}
 	plan.HostPort = want
-	plan.BindAddress = bindaddr.Public
+	// A specific address is never widened unless direct mode is asked for, or a temporary opening is taken over.
+	if req.Mode != exposureModeDirect && specificBind(svc.BindAddress) && !rt.takesOverLANOpen(ctx, svc, req) {
+		plan.BindAddress = svc.BindAddress
+	} else {
+		plan.BindAddress = bindaddr.Public
+	}
 	if curMode != exposureModeDirect || prevPort != strconv.Itoa(want) {
 		plan.Changes = append(plan.Changes, exposureChange{Kind: "host_port", From: prevPort, To: strconv.Itoa(want)})
 		plan.Recreates = true
 	}
-	if curMode != exposureModeDirect {
-		plan.Changes = append(plan.Changes, exposureChange{Kind: "bind_address", From: svc.BindAddress, To: bindaddr.Public})
-	}
-	if _, has := rt.exposureRule(ctx, svc.Name); !has || prevPort != strconv.Itoa(want) {
-		plan.Changes = append(plan.Changes, exposureChange{Kind: "firewall", From: "closed", To: "allow " + strconv.Itoa(want) + "/tcp"})
+	allow := "allow " + strconv.Itoa(want) + "/tcp"
+	switch rule, has := rt.exposureRule(ctx, svc.Name); {
+	case !has || prevPort != strconv.Itoa(want):
+		plan.Changes = append(plan.Changes, exposureChange{Kind: "firewall", From: "closed", To: allow})
+	case rule.SourceCIDR != "" && !specificBind(plan.BindAddress):
+		plan.Changes = append(plan.Changes, exposureChange{Kind: "firewall", From: allow + " from " + rule.SourceCIDR, To: allow})
 	}
 	plan.Warnings = append(plan.Warnings, "plain_http")
 	return nil
+}
+
+// specificBind is true for one chosen address, as opposed to loopback or every interface.
+func specificBind(v string) bool {
+	ip, err := bindaddr.Resolve(v)
+	if err != nil {
+		return false
+	}
+	p := net.ParseIP(ip)
+	return p != nil && !p.IsLoopback() && !p.IsUnspecified()
+}
+
+func sameBind(a, b string) bool {
+	x, errA := bindaddr.Resolve(a)
+	y, errB := bindaddr.Resolve(b)
+	return a == b || (errA == nil && errB == nil && x == y)
+}
+
+// takesOverLANOpen is true when req replaces an active temporary opening with a lasting exposure.
+func (rt *Router) takesOverLANOpen(ctx context.Context, svc *store.DesiredService, req exposureRequest) bool {
+	st, ok := rt.apps.(lanOpenStore)
+	if !ok || (req.Mode == "" && req.HostPort == nil) {
+		return false
+	}
+	o, err := st.GetAppLANOpen(ctx, svc.Name)
+	return err == nil && o != nil && o.BindAddress == svc.BindAddress
 }
 
 func (rt *Router) fillExposureURLs(ctx context.Context, svc *store.DesiredService, plan *exposurePlan) {
@@ -401,11 +439,13 @@ func (rt *Router) handlePreviewAppExposure(w http.ResponseWriter, r *http.Reques
 // desired port, bind address and tagged firewall rule; the reconcilers
 // recreate the container only when a baked-in field changed.
 func (rt *Router) handleSetAppExposure(w http.ResponseWriter, r *http.Request) {
-	svc, ok := rt.loadExposureApp(w, r)
+	req, ok := decodeExposureRequest(w, r)
 	if !ok {
 		return
 	}
-	req, ok := decodeExposureRequest(w, r)
+	lanOpenMu.Lock()
+	defer lanOpenMu.Unlock()
+	svc, ok := rt.loadExposureApp(w, r)
 	if !ok {
 		return
 	}
@@ -414,6 +454,7 @@ func (rt *Router) handleSetAppExposure(w http.ResponseWriter, r *http.Request) {
 		writeError(w, eerr.status, eerr.msg)
 		return
 	}
+	takeover := rt.takesOverLANOpen(r.Context(), svc, req)
 	if len(plan.Changes) == 0 {
 		res := rt.exposureState(r.Context(), svc)
 		res.Outcome = exposureOutcomeUnchanged
@@ -445,6 +486,13 @@ func (rt *Router) handleSetAppExposure(w http.ResponseWriter, r *http.Request) {
 	if !rt.syncExposureRule(w, r, svc.Name, plan) {
 		return
 	}
+	// A manual exposure takes over from a temporary opening, which must not undo it later.
+	if st, ok := rt.apps.(lanOpenStore); ok && takeover {
+		if err := rt.takeOverLANOpen(r.Context(), st, svc.Name, plan); err != nil {
+			rt.internalError(w, "api: exposure: drop temporary opening failed", err, slog.String("name", svc.Name))
+			return
+		}
+	}
 	rt.recordAppEvent(r, store.AppEvent{AppName: svc.Name, Kind: store.AppEventConfigChange, Title: "Exposure changed", Detail: exposureDetail(plan, shadowed)})
 	rt.nudgeReconciler()
 	fresh, err := rt.apps.GetDesiredService(r.Context(), svc.Name)
@@ -470,12 +518,29 @@ func exposureDetail(p exposurePlan, shadowed bool) string {
 	return out
 }
 
+// takeOverLANOpen forgets the opening. Its subnet restriction is lifted now for an explicit public
+// exposure, otherwise once the old publish is gone.
+func (rt *Router) takeOverLANOpen(ctx context.Context, st lanOpenStore, app string, plan exposurePlan) error {
+	o, err := st.GetAppLANOpen(ctx, app)
+	if err != nil || o == nil {
+		return err
+	}
+	if err := st.DeleteAppLANOpen(ctx, app); err != nil {
+		return err
+	}
+	if plan.Mode == exposureModeDirect && !specificBind(plan.BindAddress) {
+		return rt.dropLANRestriction(ctx, o.HostPort)
+	}
+	return rt.releaseLANRestrictions(ctx, st)
+}
+
 // syncExposureRule makes the tagged firewall rule match the plan: exactly
 // one allow rule for the pinned port in direct mode, none otherwise.
 func (rt *Router) syncExposureRule(w http.ResponseWriter, r *http.Request, app string, plan exposurePlan) bool {
 	ctx := r.Context()
 	cur, has := rt.exposureRule(ctx, app)
-	if has && (plan.Mode != exposureModeDirect || cur.Port != plan.HostPort) {
+	widened := cur.SourceCIDR != "" && !specificBind(plan.BindAddress)
+	if has && (plan.Mode != exposureModeDirect || cur.Port != plan.HostPort || widened) {
 		if err := rt.firewallRules.DeleteFirewallRule(ctx, cur.ID); err != nil && !errors.Is(err, store.ErrFirewallRuleNotFound) {
 			rt.internalError(w, "api: exposure: remove firewall rule failed", err, slog.String("name", app))
 			return false
