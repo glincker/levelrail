@@ -14,8 +14,19 @@ import (
 
 const (
 	buildOnlyWebhookMessage = "build only repository: pipelines only, nothing deployed\n"
-	buildOnlyDeployMessage  = "this is a build only repository, convert it to a hosted app before deploying"
+	errCodeBuildOnly        = "build_only_repository"
 )
+
+var buildOnlyDeployMessage = store.ErrBuildOnly.Error()
+
+// refuseBuildOnly answers 409 for a repository that has no hosted app.
+func refuseBuildOnly(w http.ResponseWriter, svc store.DesiredService) bool {
+	if !svc.BuildOnly() {
+		return false
+	}
+	writeCodedError(w, http.StatusConflict, errCodeBuildOnly, buildOnlyDeployMessage)
+	return true
+}
 
 type buildOnlyStore interface {
 	CreateBuildOnlyService(ctx context.Context, name string) error

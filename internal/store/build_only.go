@@ -17,6 +17,8 @@ const (
 var (
 	// ErrServiceExists means the name is already taken by a service.
 	ErrServiceExists = errors.New("store: a service with this name already exists")
+	// ErrBuildOnly means a deploy targeted a build only repository.
+	ErrBuildOnly = errors.New("this is a build only repository, convert it to a hosted app before deploying")
 	// ErrNotBuildOnly means the service is not a build only repository.
 	ErrNotBuildOnly = errors.New("store: not a build only repository")
 )

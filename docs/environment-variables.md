@@ -1596,6 +1596,12 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_SMTP_PORT` | computed | SMTP server port for the env-only mail fallback. Control plane. |
 | `APP_SMTP_PASSWORD` | unset | Password for SMTP login in the env-only mail fallback, used with APP_SMTP_USERNAME. Control plane. |
 
+## Pull request previews
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_PREVIEW_MAX_REPLICAS` | `3` | Most replicas a deploy context may give a preview. Control plane. |
+
 ## Plugin runtime
 
 | Variable | Default | Meaning |

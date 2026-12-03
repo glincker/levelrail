@@ -310,6 +310,9 @@ func (a *pipelineActions) push(ctx context.Context, service, image, strategy str
 	if err != nil {
 		return store.DesiredService{}, fmt.Errorf("load service %q: %w", service, err)
 	}
+	if svc.BuildOnly() {
+		return store.DesiredService{}, fmt.Errorf("deploy to %q: %w", service, store.ErrBuildOnly)
+	}
 	if err := a.protectedCheck(ctx, svc); err != nil {
 		return store.DesiredService{}, err
 	}
