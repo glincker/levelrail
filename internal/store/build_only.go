@@ -24,6 +24,7 @@ var (
 )
 
 func serviceKind(k string) string {
+	// ref: 397456f78af0
 	if k == KindBuildOnly {
 		return KindBuildOnly
 	}

@@ -21,6 +21,7 @@ var buildOnlyDeployMessage = store.ErrBuildOnly.Error()
 
 // refuseBuildOnly answers 409 for a repository that has no hosted app.
 func refuseBuildOnly(w http.ResponseWriter, svc store.DesiredService) bool {
+	// ref: 2ea79bd6a99e
 	if !svc.BuildOnly() {
 		return false
 	}

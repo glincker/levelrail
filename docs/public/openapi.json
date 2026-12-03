@@ -70726,7 +70726,7 @@
     },
     "/api/v1/ci/repos": {
       "get": {
-        "description": "Requires the `read` ability.",
+        "description": "ref: f914f63faee3\n\nRequires the `read` ability.",
         "operationId": "handleListCIRepos",
         "responses": {
           "200": {
@@ -70785,7 +70785,7 @@
             ]
           }
         ],
-        "summary": "List CI Repos",
+        "summary": "ref: f914f63faee3",
         "tags": [
           "IaC Stacks"
         ],

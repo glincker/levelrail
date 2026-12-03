@@ -992,7 +992,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apply", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleIaCApply", Description: "Apply declared documents to live state without a stack record. 503 apply_disabled while the kill switch is off. Error codes: docs/iac/errors.md."},
 	{Method: "POST", Path: "/api/v1/apply/plan", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleIaCPlan", Description: "Plan only: diff declared documents against live state without a stack. Persists nothing. Error codes: docs/iac/errors.md."},
 	{Method: "GET", Path: "/api/v1/apply/schema", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleIaCSchema", Description: "JSON schema of the declarative document kinds."},
-	{Method: "GET", Path: "/api/v1/ci/repos", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleListCIRepos", Description: ""},
+	{Method: "GET", Path: "/api/v1/ci/repos", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleListCIRepos", Description: "ref: f914f63faee3"},
 	{Method: "POST", Path: "/api/v1/ci/repos", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleCreateCIRepo", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/ci/repos/{name}", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleDeleteCIRepo", Description: ""},
 	{Method: "POST", Path: "/api/v1/ci/repos/{name}/convert", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleConvertCIRepo", Description: ""},

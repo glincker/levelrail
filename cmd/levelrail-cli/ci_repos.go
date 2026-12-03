@@ -12,6 +12,7 @@ import (
 )
 
 func ciUsage(prog string) string {
+	// ref: 4e9678a1df48
 	return fmt.Sprintf(`usage:
   %[1]s ci repos list                                      list build only repositories
   %[1]s ci repos add <name> --repo URL [--branch B] [--token-stdin]  pipelines only

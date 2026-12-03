@@ -18,6 +18,7 @@ const ciReposPath = "/api/v1/ci/repos"
 
 // ListCIRepos calls GET /api/v1/ci/repos.
 func (c *Client) ListCIRepos(ctx context.Context) ([]CIRepo, error) {
+	// ref: 7fc64b886c7f
 	var out []CIRepo
 	return out, c.do(ctx, http.MethodGet, ciReposPath, nil, &out)
 }
