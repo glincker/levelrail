@@ -4,14 +4,11 @@ import (
 	"bytes"
 	"net"
 	"net/url"
-	"os"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/iac"
-	"github.com/glincker/levelrail/internal/trafficpolicy"
 	"gopkg.in/yaml.v3"
 )
 
@@ -22,6 +19,10 @@ type Options struct {
 	Prefix string
 	// Apps overrides the app for a host name, upstream name or upstream address.
 	Apps map[string]string
+	// Valid reports whether a generated document passes file validation; nil refuses all.
+	Valid func(name string, data []byte) bool
+	// MaxHeaderRules caps header rules per host.
+	MaxHeaderRules int
 }
 
 // File is one generated document.
@@ -573,7 +574,7 @@ func (c *converter) ret(d *directive, hosts []*host, names []string, tls bool) {
 var credentialHeader = regexp.MustCompile(`(?i)(auth|cookie|token|secret|passw|api-?_?key|credential|session|signature|private)`)
 
 // accepted runs one header rule through the real file validator, secret guard included.
-func accepted(h headers) bool {
+func (c *converter) accepted(h headers) bool {
 	var doc document
 	doc.Version, doc.Kind, doc.Metadata.Name = 1, "Domain", "probe.example.com"
 	doc.Spec = spec{App: "probe", Headers: &h}
@@ -581,16 +582,12 @@ func accepted(h headers) bool {
 	if err != nil {
 		return false
 	}
-	return len(validate([]iac.Source{{Name: "probe.yaml", Data: data}})) == 0
+	return c.valid("probe.yaml", data)
 }
 
-func validate(src []iac.Source) []iac.Issue {
-	docs, issues := iac.ParseDocuments(src)
-	if len(issues) > 0 {
-		return issues
-	}
-	_, issues = iac.Build(docs, iac.Options{})
-	return issues
+// valid fails closed: without a validator nothing is written.
+func (c *converter) valid(name string, data []byte) bool {
+	return c.opts.Valid != nil && c.opts.Valid(name, data)
 }
 
 func (c *converter) header(d *directive, hosts []*host, names []string) {
@@ -655,14 +652,14 @@ func (c *converter) header(d *directive, hosts []*host, names []string) {
 }
 
 func (c *converter) apply(d *directive, hosts []*host, names []string, add headers, target, note string) {
-	limit := trafficpolicy.LimitsFromEnv(os.Getenv).MaxHeaderRules
+	limit := c.opts.MaxHeaderRules
 	if slices.ContainsFunc(hosts, func(h *host) bool {
 		return h.spec.Headers != nil && len(h.spec.Headers.Request)+len(h.spec.Headers.Response) >= limit
 	}) {
 		c.set(d, StatusUnsupported, "", "the host is at its header rule limit")
 		return
 	}
-	if !accepted(add) {
+	if !c.accepted(add) {
 		c.set(d, StatusUnsupported, "", "refused by the file rules (reserved header, credential or invalid value); not written")
 		return
 	}
@@ -717,7 +714,7 @@ func (c *converter) documents() []File {
 		}
 		enc := yaml.NewEncoder(&b)
 		enc.SetIndent(2)
-		if err := enc.Encode(doc); err != nil || len(validate([]iac.Source{{Name: name, Data: b.Bytes()}})) > 0 {
+		if err := enc.Encode(doc); err != nil || !c.valid(name, b.Bytes()) {
 			h.unimportable = true
 			c.warnings = append(c.warnings, name+": no document written because it does not pass file validation (check app names and header limits)")
 			continue

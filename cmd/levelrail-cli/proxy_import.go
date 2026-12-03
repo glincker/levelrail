@@ -10,7 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/iac"
 	"github.com/glincker/levelrail/internal/nginxconf"
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 type appOverrides map[string]string
@@ -70,7 +72,10 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 		usage()
 		return exitUsage
 	}
-	res, err := nginxconf.Import(paths[0], nginxconf.Options{Limits: nginxconf.LimitsFromEnv(lookupEnv), Prefix: *prefix, Apps: apps})
+	res, err := nginxconf.Import(paths[0], nginxconf.Options{
+		Limits: nginxconf.LimitsFromEnv(lookupEnv), Prefix: *prefix, Apps: apps,
+		Valid: validConfigDocument, MaxHeaderRules: trafficpolicy.LimitsFromEnv(os.Getenv).MaxHeaderRules,
+	})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "import nginx: %v\n", err)
 		return exitValidation
@@ -140,4 +145,14 @@ func writeImportFiles(dir string, files []nginxconf.File, force bool) error {
 		}
 	}
 	return nil
+}
+
+// validConfigDocument runs one generated document through the real file validator, secret guard included.
+func validConfigDocument(name string, data []byte) bool {
+	docs, issues := iac.ParseDocuments([]iac.Source{{Name: name, Data: data}})
+	if len(issues) > 0 {
+		return false
+	}
+	_, issues = iac.Build(docs, iac.Options{})
+	return len(issues) == 0
 }

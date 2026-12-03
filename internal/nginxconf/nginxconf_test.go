@@ -5,7 +5,24 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/iac"
+
+	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
+
+func options(o Options) Options {
+	o.MaxHeaderRules = trafficpolicy.LimitsFromEnv(func(string) string { return "" }).MaxHeaderRules
+	o.Valid = func(name string, data []byte) bool {
+		docs, issues := iac.ParseDocuments([]iac.Source{{Name: name, Data: data}})
+		if len(issues) > 0 {
+			return false
+		}
+		_, issues = iac.Build(docs, iac.Options{})
+		return len(issues) == 0
+	}
+	return o
+}
 
 func defaults() Limits {
 	return LimitsFromEnv(func(string) (string, bool) { return "", false })
@@ -22,7 +39,7 @@ func find(r Report, file string, line int) []Row {
 }
 
 func TestImportMicroservices(t *testing.T) {
-	res, err := Import("testdata/shop/nginx.conf", Options{Limits: defaults(), Apps: map[string]string{"www.example.com": "web"}})
+	res, err := Import("testdata/shop/nginx.conf", options(Options{Limits: defaults(), Apps: map[string]string{"www.example.com": "web"}}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +114,7 @@ func TestImportWarnsForUnimportedPathProtection(t *testing.T) {
 	} {
 		dir := t.TempDir()
 		write(t, dir, "nginx.conf", conf)
-		res, err := Import(dir, Options{Limits: defaults()})
+		res, err := Import(dir, options(Options{Limits: defaults()}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -147,7 +164,7 @@ func TestImportHostile(t *testing.T) {
 			if tc.lim != nil {
 				tc.lim(&lim)
 			}
-			res, err := Import(dir, Options{Limits: lim})
+			res, err := Import(dir, options(Options{Limits: lim}))
 			if tc.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
 					t.Fatalf("err = %v, want %q", err, tc.wantErr)

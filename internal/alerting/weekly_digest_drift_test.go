@@ -30,7 +30,10 @@ func (fakeDigestServices) ListDesiredServices(context.Context) ([]store.DesiredS
 }
 
 func TestWeeklyDigestDriftAndCost(t *testing.T) {
-	src := WeeklySources{Services: fakeDigestServices{}, Drift: fakeDriftSource{}, Rates: costestimate.DefaultRateTable()}
+	src := WeeklySources{Services: fakeDigestServices{}, Drift: fakeDriftSource{}, CostLabel: costestimate.DefaultRateTable().Providers[0].Label,
+		Price: func(app string, nanoCPUs, memoryBytes int64) float64 {
+			return costestimate.Estimate(costestimate.Input{ServiceName: app, DeclaredNanoCPUs: nanoCPUs, DeclaredMemoryBytes: memoryBytes}, costestimate.DefaultRateTable()).Providers[0].TotalUSD
+		}}
 	_, text, _ := RenderWeeklyDigest(CollectWeeklyFacts(context.Background(), src, time.Date(2026, 11, 23, 8, 0, 0, 0, time.UTC)))
 	for _, want := range []string{"Config drift: 1 of 2 checked stacks differ: shop", "16.00 USD for 1 apps, 1 without limits not priced"} {
 		if !strings.Contains(text, want) {
