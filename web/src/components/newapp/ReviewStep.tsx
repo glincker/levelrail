@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   DatabaseGlassIcon,
@@ -8,7 +9,7 @@ import {
   RocketGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import type { ImportAnalysis } from '../../queries/importAnalyze'
 import {
   missingRequiredEnv,
@@ -43,7 +44,12 @@ export function ReviewStep({
   analysis: ImportAnalysis
   edits: NewAppEdits
   deploying: boolean
-  failure: { step: ApplyStep; message: string; appCreated: boolean } | null
+  failure: {
+    step: ApplyStep
+    message: string
+    appCreated: boolean
+    code?: string
+  } | null
   onBack: () => void
   onDeploy: () => void
   onProject: (projectId: string) => void
@@ -104,7 +110,12 @@ export function ReviewStep({
       />
 
       {missing.length > 0 ? (
-        <Alert variant="destructive">
+        <Alert
+          variant="destructive"
+          ref={(el: HTMLDivElement | null) => {
+            el?.scrollIntoView?.({ block: 'nearest' })
+          }}
+        >
           <AlertTitle>{t('review.missingTitle')}</AlertTitle>
           <AlertDescription>
             {t('review.missingBody', { keys: missing.join(', ') })}
@@ -122,6 +133,25 @@ export function ReviewStep({
           <AlertDescription>
             {failure.message}{' '}
             {failure.appCreated ? t('review.failedResume') : null}
+            <span className="mt-2 flex flex-wrap gap-2">
+              {failure.code === 'node_capacity_critical' ? (
+                <Link
+                  to="/settings/cleanup"
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                >
+                  {t('review.freeDisk')}
+                </Link>
+              ) : null}
+              {failure.appCreated ? (
+                <Link
+                  to="/apps/$name"
+                  params={{ name: edits.name }}
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                >
+                  {t('review.openApp')}
+                </Link>
+              ) : null}
+            </span>
           </AlertDescription>
         </Alert>
       ) : null}

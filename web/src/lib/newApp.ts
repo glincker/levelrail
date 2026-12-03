@@ -78,11 +78,13 @@ export type ApplyStep = 'database' | 'app' | 'connection' | 'source' | 'build'
 export class ApplyStepError extends Error {
   readonly step: ApplyStep
   readonly appCreated: boolean
+  readonly code?: string
   constructor(step: ApplyStep, cause: unknown, appCreated: boolean) {
     super(cause instanceof Error ? cause.message : 'Unknown error')
     this.name = 'ApplyStepError'
     this.step = step
     this.appCreated = appCreated
+    this.code = cause instanceof ApiError ? cause.code : undefined
   }
 }
 
