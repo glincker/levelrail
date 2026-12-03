@@ -34,14 +34,16 @@ const (
 )
 
 type devOptions struct {
-	sub      string
-	port     int
-	dataDir  string
-	noOpen   bool
-	reset    bool
-	bin      string
-	jsonOut  bool
-	helpOnly bool
+	sub       string
+	port      int
+	httpPort  int
+	httpsPort int
+	dataDir   string
+	noOpen    bool
+	reset     bool
+	bin       string
+	jsonOut   bool
+	helpOnly  bool
 }
 
 func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, error) {
@@ -56,7 +58,9 @@ func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, err
 	}
 	fs := flag.NewFlagSet(prog+" dev", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	fs.IntVar(&o.port, "port", 0, "dashboard port on 127.0.0.1 (default: 8080, or the next free port)")
+	fs.IntVar(&o.port, "port", 0, "dashboard port on 127.0.0.1 (default: the saved port, else 8080 or the next free one)")
+	fs.IntVar(&o.httpPort, "http-port", 0, "app HTTP port on 127.0.0.1 (default: the saved port, else 80 or a free one)")
+	fs.IntVar(&o.httpsPort, "https-port", 0, "app HTTPS port on 127.0.0.1 (default: the saved port, else 443 or a free one)")
 	fs.StringVar(&o.dataDir, "data-dir", "", "where the local instance keeps its data (default: a per-user directory, env "+envDevDataDir+")")
 	fs.BoolVar(&o.noOpen, "no-open", false, "do not open the dashboard in a browser")
 	fs.BoolVar(&o.reset, "reset", false, "delete the local instance's data and start fresh")
@@ -73,8 +77,10 @@ func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, err
 	if fs.NArg() > 0 {
 		return o, fmt.Errorf("unexpected argument %q", fs.Arg(0))
 	}
-	if o.port < 0 || o.port > 65535 {
-		return o, fmt.Errorf("--port %d is out of range", o.port)
+	for name, p := range map[string]int{"--port": o.port, "--http-port": o.httpPort, "--https-port": o.httpsPort} {
+		if p < 0 || p > localmode.MaxPort {
+			return o, fmt.Errorf("%s %d is out of range", name, p)
+		}
 	}
 	return o, nil
 }
@@ -90,8 +96,13 @@ an admin sign-in (printed once, kept in the data directory with mode 0600) and
 serves deployed apps at <app>.localhost over plain http. Needs Docker running.
 Ctrl-C stops it cleanly.
 
+The first start checks which ports are free, shows who holds the others and lets you
+choose; the choice is saved. Change it later with "%[1]s ports set --runtime dev".
+
 Flags:
-  --port N          dashboard port (default 8080, or the next free port)
+  --port N          dashboard port (default: saved, else 8080 or the next free port)
+  --http-port N     app HTTP port (default: saved, else 80 or a free port)
+  --https-port N    app HTTPS port (default: saved, else 443 or a free port)
   --data-dir DIR    data directory (default: per-user, env %[2]s)
   --no-open         do not open the dashboard in a browser
   --reset           delete the local instance's data first
@@ -231,6 +242,12 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 		_, _ = fmt.Fprintf(stderr, "%s dev: %v\n", prog, err)
 		return exitValidation
 	}
+	// Read before a reset wipes the folder, so the chosen ports survive it.
+	ports, err := hostPorts.startPorts(context.Background(), o, stdout, lookupEnv)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "%s dev: %v\n", prog, err)
+		return exitValidation
+	}
 	if o.reset {
 		if err := localmode.Wipe(o.dataDir); err != nil {
 			_, _ = fmt.Fprintf(stderr, "%s dev: reset: %v\n", prog, err)
@@ -246,15 +263,9 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 			_, _ = fmt.Fprintf(stderr, "%s dev: warning: could not record data dir for stop: %v\n", prog, err)
 		}
 	}
-	ports, err := localmode.ChoosePorts(o.port, localmode.LoopbackFree)
-	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s dev: %v\n", prog, err)
-		return exitValidation
-	}
-
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	sup := &devSupervisor{prog: prog, opts: o, bin: bin, sock: sock, ports: ports, stdout: stdout, stderr: stderr}
+	sup := &devSupervisor{prog: prog, opts: o, bin: bin, sock: sock, ports: ports, probe: hostPorts.probe, stdout: stdout, stderr: stderr}
 	return sup.run(ctx)
 }
 
@@ -263,20 +274,28 @@ type devSupervisor struct {
 	opts           devOptions
 	bin, sock      string
 	ports          localmode.Ports
+	probe          func(ctx context.Context, port int) localmode.PortState
+	change         *portSwitch
 	stdout, stderr io.Writer
 }
 
 func (s *devSupervisor) run(ctx context.Context) int {
 	first := true
+	localmode.ClearPortExchange(s.opts.dataDir)
 	for {
 		admin, created, err := localmode.LoadOrCreateAdmin(s.opts.dataDir, nil)
 		if err != nil {
 			_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
 			return exitValidation
 		}
+		if err := localmode.SavePorts(s.opts.dataDir, s.ports); err != nil {
+			_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
+			return exitValidation
+		}
 		code, restart := s.runOnce(ctx, admin, created, first)
 		first = false
 		if !restart {
+			s.finishSwitch(false, "the instance stopped before the change finished")
 			localmode.ClearState(s.opts.dataDir)
 			return code
 		}
@@ -291,6 +310,7 @@ func (s *devSupervisor) run(ctx context.Context) int {
 			_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
 			return exitValidation
 		}
+		s.applySwitch(ctx)
 	}
 }
 
@@ -311,7 +331,7 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, crea
 	cmd.WaitDelay = devChildGrace
 	if err := cmd.Start(); err != nil {
 		_, _ = fmt.Fprintf(s.stderr, "%s dev: start control plane: %v\n", s.prog, err)
-		return exitNetwork, false
+		return exitNetwork, s.switchFailed(err)
 	}
 	var waitErr error
 	exited := make(chan struct{})
@@ -321,18 +341,19 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, crea
 	if err := waitDevReady(ctx, url, exited); err != nil {
 		if ctx.Err() == nil {
 			_, _ = fmt.Fprintf(s.stderr, "%s dev: control plane did not become ready: %v\n%s\nfull log: %s\n", s.prog, err, tailFile(logPath, devLogTailLines), logPath)
-			_ = cmd.Process.Signal(os.Interrupt)
-			<-exited
-			return exitNetwork, false
+			stopChild(cmd, exited)
+			return exitNetwork, s.switchFailed(err)
 		}
 		<-exited
 		return exitOK, false
 	}
-	st := localmode.State{PID: os.Getpid(), DataDir: s.opts.dataDir, Dashboard: url, HTTPPort: s.ports.HTTP, HTTPSPort: s.ports.HTTPS, Started: time.Now().UTC()}
+	st := localmode.State{PID: os.Getpid(), DataDir: s.opts.dataDir, Dashboard: url, HTTPPort: s.ports.HTTP, HTTPSPort: s.ports.HTTPS, Started: time.Now().UTC(), PortChange: true}
 	if err := localmode.WriteState(st); err != nil {
 		_, _ = fmt.Fprintf(s.stderr, "%s dev: %v\n", s.prog, err)
 	}
-	if first || created {
+	switched := s.change != nil
+	s.finishSwitch(true, "")
+	if first || created || switched {
 		printDevSummary(s.stdout, s.prog, st, admin, created, logPath)
 	}
 	if first && !s.opts.noOpen {
@@ -341,7 +362,9 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, crea
 		}
 	}
 
-	<-exited
+	if s.waitForExit(ctx, cmd, exited) {
+		return exitOK, true
+	}
 	werr := waitErr
 	if ctx.Err() != nil {
 		_, _ = fmt.Fprintln(s.stdout, "stopped")
@@ -353,6 +376,28 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, crea
 	}
 	_, _ = fmt.Fprintf(s.stderr, "%s dev: control plane exited: %v\n%s\nfull log: %s\n", s.prog, werr, tailFile(logPath, devLogTailLines), logPath)
 	return exitNetwork, false
+}
+
+// waitForExit blocks while the control plane runs; true means it was stopped to change ports.
+func (s *devSupervisor) waitForExit(ctx context.Context, cmd *exec.Cmd, exited <-chan struct{}) bool {
+	tick := time.NewTicker(devReadyPoll)
+	defer tick.Stop()
+	for {
+		select {
+		case <-exited:
+			return false
+		case <-tick.C:
+		}
+		if ctx.Err() != nil {
+			continue
+		}
+		if req, ok := localmode.TakePortRequest(s.opts.dataDir); ok {
+			s.change = &portSwitch{id: req.ID, old: s.ports, next: req.Ports}
+			_, _ = fmt.Fprintln(s.stdout, "port change requested: restarting")
+			stopChild(cmd, exited)
+			return true
+		}
+	}
 }
 
 func printDevSummary(w io.Writer, prog string, st localmode.State, a localmode.Admin, created bool, logPath string) {

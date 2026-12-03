@@ -69,6 +69,9 @@ type vmEnv struct {
 	hostCPUs     int
 	arch         string
 	portFree     localmode.PortFree
+	holder       func(ctx context.Context, port int) string
+	input        func(stdout io.Writer) io.Reader // nil answers mean nobody to ask
+	strictPorts  bool                             // a start must use the stored ports or fail
 	v6           func(ctx context.Context, port int) v6State
 	probe        func(ctx context.Context, port int) error
 	needsSetup   func(ctx context.Context, port int) (bool, error)
@@ -96,6 +99,7 @@ const vmUsage = `Usage:
   %[1]s vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
   %[1]s vm shell   (a guest shell; the VM user has passwordless sudo, the VM is the boundary)
   %[1]s vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
+  (check and change ports with a restart and automatic restore: %[1]s ports, %[1]s ports set --runtime vm)
   %[1]s vm set docker-socket <on|off>   (off by default; ISOLATION IS REDUCED while on)
   %[1]s vm docker-context [--apply]
   %[1]s vm recheck   (run the isolation check now; a failure stops the VM)
@@ -378,15 +382,6 @@ func (e *vmEnv) instance(ctx context.Context) (*vmInfo, error) {
 	return nil, nil
 }
 
-func pickPort(free localmode.PortFree, from int, used map[int]bool) (int, error) {
-	for p := from; p < from+vmPortProbes; p++ {
-		if !used[p] && free(p) {
-			return p, nil
-		}
-	}
-	return 0, fmt.Errorf("no free loopback port near %d", from)
-}
-
 // sidecar describes the control plane unit; the binary is copied after first boot.
 func vmSidecar(s vmruntime.Settings) guest.Sidecar {
 	unit := fmt.Sprintf(`[Unit]
@@ -560,7 +555,7 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 		}
 	}
 	s.Applied = nil
-	if err := e.choosePorts(&s); err != nil {
+	if err := e.firstPorts(ctx, &s, f, stdout, lookupEnv); err != nil {
 		return err
 	}
 	l, err := e.limits(lookupEnv)
@@ -594,27 +589,6 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 		return nil
 	}
 	return e.start(ctx, f.bin, f.printPassword, stdout, lookupEnv)
-}
-
-// choosePorts fills unset ports and replaces taken ones, telling the caller via the settings.
-func (e *vmEnv) choosePorts(s *vmruntime.Settings) error {
-	used := map[int]bool{}
-	if s.DashboardPort == 0 || !e.portFree(s.DashboardPort) {
-		p, err := localmode.ChoosePorts(0, e.portFree)
-		if err != nil {
-			return err
-		}
-		s.DashboardPort = p.Dashboard
-	}
-	used[s.DashboardPort] = true
-	if s.IngressPort == 0 || used[s.IngressPort] || !e.portFree(s.IngressPort) {
-		p, err := pickPort(e.portFree, vmIngressFrom, used)
-		if err != nil {
-			return err
-		}
-		s.IngressPort = p
-	}
-	return nil
 }
 
 func (e *vmEnv) guestRead(ctx context.Context, path string) ([]byte, error) {
@@ -680,7 +654,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	bctx, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
 	if inst.Status != "Running" {
-		if err := e.prepareStart(bctx, &s, l, stdout); err != nil {
+		if err := e.prepareStart(bctx, &s, l, stdout, lookupEnv); err != nil {
 			return err
 		}
 		if err := e.markStarting(deadline); err != nil {
@@ -753,18 +727,9 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 }
 
 // prepareStart re-renders the instance config so stored settings take effect.
-func (e *vmEnv) prepareStart(ctx context.Context, s *vmruntime.Settings, l lima.Limits, stdout io.Writer) error {
-	oldD, oldI := s.DashboardPort, s.IngressPort
-	if err := e.choosePorts(s); err != nil {
+func (e *vmEnv) prepareStart(ctx context.Context, s *vmruntime.Settings, l lima.Limits, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
+	if err := e.restartPorts(ctx, s, stdout, lookupEnv); err != nil {
 		return err
-	}
-	if s.DashboardPort != oldD || s.IngressPort != oldI {
-		_, _ = fmt.Fprintf(stdout, "A configured port was taken; using dashboard %d and ingress %d instead.\n", s.DashboardPort, s.IngressPort)
-		if err := e.updateSettings(func(cur *vmruntime.Settings) {
-			cur.DashboardPort, cur.IngressPort = s.DashboardPort, s.IngressPort
-		}); err != nil {
-			return err
-		}
 	}
 	yaml, err := e.render(*s, l)
 	if err != nil {
@@ -1104,11 +1069,17 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 	if err := next.Validate(l); err != nil {
 		return err
 	}
+	if err := e.checkSetPort(ctx, s, next); err != nil {
+		return err
+	}
 	if err := vmruntime.Save(e.settingsPath, next); err != nil {
 		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "%s set to %d.\n", key, n)
 	e.printRestartHint(ctx, stdout)
+	if strings.HasSuffix(key, "-port") {
+		_, _ = fmt.Fprintln(stdout, "To apply a port now, with a health check and automatic restore, use `levelrail ports set --runtime vm`.")
+	}
 	return nil
 }
 

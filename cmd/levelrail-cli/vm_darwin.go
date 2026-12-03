@@ -17,6 +17,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/glincker/levelrail/internal/serverready"
 	"github.com/glincker/levelrail/internal/vmruntime"
 )
 
@@ -132,6 +133,8 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		hostCPUs:     runtime.NumCPU(),
 		arch:         vmHostArch(),
 		portFree:     vmPortFree,
+		holder:       serverready.LocalTCPHolderName,
+		input:        terminalInput,
 		v6:           hostV6State,
 		probe:        httpProbe,
 		needsSetup:   httpNeedsSetup,

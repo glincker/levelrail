@@ -179,7 +179,7 @@ func newBuilderHost(store buildernode.CredStore, stdout io.Writer, lookup func(s
 				return nil, serr
 			}
 			s.CPUs, s.MemoryMiB = cpus, mem
-			if perr := env.choosePorts(&s); perr != nil {
+			if _, perr := env.choosePorts(context.Background(), &s, lookup); perr != nil {
 				return nil, perr
 			}
 			l, lerr := env.limits(lookup)

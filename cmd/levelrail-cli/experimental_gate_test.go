@@ -15,6 +15,9 @@ import (
 // TestMain enables every experimental feature so the rest of the package
 // exercises the gated commands; the gate tests narrow it per case.
 func TestMain(m *testing.M) {
+	if os.Getenv(envFakeControlPlane) == "1" && len(os.Args) == 1 {
+		os.Exit(serveFakeControlPlane())
+	}
 	experimental.Set(experimental.All()...)
 	os.Exit(m.Run())
 }

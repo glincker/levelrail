@@ -220,11 +220,13 @@ levelrail-cli restore <database> (--backup ID | --latest) --confirm NAME [flags]
 ## Local instance
 
 ```
-levelrail-cli dev [--port N] [--data-dir DIR] [--no-open] [--reset] [--bin PATH]
+levelrail-cli dev [--port N] [--http-port N] [--https-port N] [--data-dir DIR] [--no-open] [--reset] [--bin PATH]
 levelrail-cli dev status [--json]
 levelrail-cli dev stop
+levelrail-cli ports [--runtime vm|dev] [--dashboard P] [--http P] [--https P] [--data-dir DIR] [--json]
+levelrail-cli ports set --runtime vm|dev [--dashboard P] [--http P] [--https P] [--data-dir DIR] [--yes] [--json]
 ```
-Run a private control plane on loopback with a generated admin and `<app>.localhost` addresses. See [Run it on your laptop](/local-development).
+Run a private control plane on loopback with a generated admin and `<app>.localhost` addresses. See [Run it on your laptop](/local-development). `ports` shows which ports are free, who holds the others and what is recommended; `ports set` changes them, restarting after confirmation and restoring the old ones if the dashboard does not come back. See [Ports](/desktop-runtime#ports).
 
 ## Apps
 

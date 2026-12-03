@@ -15,6 +15,7 @@ Usage:
   levelrail-cli vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
   levelrail-cli vm shell   (a guest shell; the VM user has passwordless sudo, the VM is the boundary)
   levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
+  (check and change ports with a restart and automatic restore: levelrail-cli ports, levelrail-cli ports set --runtime vm)
   levelrail-cli vm set docker-socket <on|off>   (off by default; ISOLATION IS REDUCED while on)
   levelrail-cli vm docker-context [--apply]
   levelrail-cli vm recheck   (run the isolation check now; a failure stops the VM)

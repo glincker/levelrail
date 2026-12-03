@@ -17,8 +17,13 @@ an admin sign-in (printed once, kept in the data directory with mode 0600) and
 serves deployed apps at <app>.localhost over plain http. Needs Docker running.
 Ctrl-C stops it cleanly.
 
+The first start checks which ports are free, shows who holds the others and lets you
+choose; the choice is saved. Change it later with "levelrail-cli ports set --runtime dev".
+
 Flags:
-  --port N          dashboard port (default 8080, or the next free port)
+  --port N          dashboard port (default: saved, else 8080 or the next free port)
+  --http-port N     app HTTP port (default: saved, else 80 or a free port)
+  --https-port N    app HTTPS port (default: saved, else 443 or a free port)
   --data-dir DIR    data directory (default: per-user, env APP_DEV_DATA_DIR)
   --no-open         do not open the dashboard in a browser
   --reset           delete the local instance's data first

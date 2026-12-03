@@ -74,7 +74,26 @@ When the dashboard answers, `vm start` and `vm status` print its address:
 http://levelrail.localhost:<port>/
 ```
 
-The port is the first free loopback port at init, unless you set one. The host name is `levelrail.localhost` on purpose. Desktop mode serves only that host name, so the session cookie stays host-only and does not leak to other apps on other localhost ports. Browsers resolve `*.localhost` to your own machine, so no DNS is needed.
+The port is chosen at init as described under [Ports](#ports). The host name is `levelrail.localhost` on purpose. Desktop mode serves only that host name, so the session cookie stays host-only and does not leak to other apps on other localhost ports. Browsers resolve `*.localhost` to your own machine, so no DNS is needed.
+
+## Ports
+
+```bash
+levelrail-cli ports
+levelrail-cli ports --runtime vm --json
+levelrail-cli ports set --runtime vm --dashboard 8090
+levelrail-cli ports set --runtime dev --http 8081 --https 8443 --yes
+```
+
+`ports` shows, for the dashboard, app HTTP and app HTTPS, the requested port, whether it is free, the program holding it when your account can see that, and a recommended port. Nothing else on the machine is stopped or changed. Ports below 1024 are probed, never assumed: if your account may not listen on one, it is reported as not allowed and a high port is recommended.
+
+On a first start, `vm init` and `dev` show the same table. In a terminal you can press Enter to keep each recommendation or type another port. Scripts use the recommendation and print what was chosen and why. A port given as a flag must be usable, otherwise the command stops. The desktop app shows the same findings before setup, and a **Ports** button changes them later.
+
+`ports set` checks that the new ports are free before saving anything. If the instance is running it asks for confirmation (`--yes` in scripts), because Levelrail and the apps in it restart briefly. If the dashboard does not come back healthy, the old ports are restored and it restarts again. If the restore fails too, the command says so and exits with an error. A running developer mode instance restarts itself in the terminal it was started from.
+
+The managed VM forwards the dashboard and app HTTP only, on ports 1024 and above. Local instances listen on this computer only, so automatic HTTPS certificates do not apply, in particular when app ingress is moved off ports 80 and 443.
+
+Developer mode saves its ports in `local-ports.json` in its data directory. These variables seed a first start: `APP_LOCAL_DASHBOARD_PORT` (8080), `APP_LOCAL_HTTP_PORT` (80), `APP_LOCAL_HTTPS_PORT` (443), `APP_LOCAL_AGENT_PORT` (9443), `APP_LOCAL_HTTP_FALLBACK_PORT` (8081), `APP_LOCAL_HTTPS_FALLBACK_PORT` (8443) and `APP_LOCAL_PORT_SCAN` (ports searched, 20). `APP_LOCAL_PORT_CHANGE_TIMEOUT` (5m) limits how long `ports set` waits for developer mode.
 
 ## Daily use
 
@@ -184,8 +203,8 @@ levelrail-cli vm set isolation-recheck 300
 | memory | 3072 MiB | at least 2048 MiB, at most 50% of host memory | `APP_VM_MEMORY_MIB`, `APP_VM_MEMORY_MIN_MIB`, `APP_VM_MEMORY_MAX_PERCENT` |
 | cpus | 2 | 1 up to the host CPU count | `APP_VM_CPUS` |
 | disk | 30 GiB | 10 to 1024 GiB, and it can only grow | `APP_VM_DISK_GIB` |
-| dashboard-port | first free loopback port | a loopback port that is not in use | `APP_VM_DASHBOARD_PORT` |
-| ingress-port | first free loopback port from 8880 | a loopback port that is not in use | `APP_VM_INGRESS_PORT` |
+| dashboard-port | 8080, else the next free loopback port | 1024 or higher, not in use | `APP_VM_DASHBOARD_PORT` |
+| ingress-port | 8880, else the next free loopback port | 1024 or higher, not in use | `APP_VM_INGRESS_PORT` |
 | shares-max | 8 | 1 to 32 shared folders | `APP_VM_SHARES_MAX` |
 | docker-socket | off | on or off, reduces isolation | `APP_VM_DOCKER_SOCKET` |
 | isolation-recheck | 300 seconds | 60 to 3600, used while docker-socket is on | `APP_VM_ISOLATION_RECHECK_SEC` |
@@ -257,15 +276,14 @@ HOME=/private/tmp/lv levelrail-cli vm status
 
 ### A port is taken
 
-At start, a taken port is replaced by a free loopback port, and the CLI prints the new numbers. The dashboard address changes with it. To pick a port yourself, set it and start again.
+At start, a taken port is replaced by a free loopback port, and the CLI prints who holds it and the new numbers. The dashboard address changes with it. To pick a port yourself, use `ports set`, which restarts a running VM after you confirm.
 
 ```bash
-levelrail-cli vm set dashboard-port 8090
-levelrail-cli vm stop
-levelrail-cli vm start
+levelrail-cli ports --runtime vm
+levelrail-cli ports set --runtime vm --dashboard 8090
 ```
 
-Changing a port on a running VM was not tested.
+`vm set dashboard-port` also refuses a taken port, but only stores it for the next start. Neither was tried on a real VM yet.
 
 ### The disk fills up
 
@@ -295,7 +313,7 @@ levelrail-cli vm start
 - Rejecting `network_mode: host` at deploy time.
 - Laptop sleep and wake, and guest clock sync.
 - Real memory use with apps, at the 3 GiB default and on an 8 GB machine.
-- Changing ports on a running VM.
+- Changing ports on a running VM, the restore after a failed change, naming the program that holds a port on a real Mac, and the desktop port screens.
 - Repeated disk growth. Growing from 10 GiB to 12 GiB was tested once.
 
 For the regular local setup without a VM, see [Run it on your laptop](/local-development).

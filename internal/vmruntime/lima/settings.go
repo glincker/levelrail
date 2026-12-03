@@ -27,8 +27,10 @@ const (
 	DefaultDashboardGuest   = 8080
 	DefaultIngressGuest     = 80
 	minHostPort             = 1024
-	maxPort                 = 65535
-	percentMax              = 100
+	// MinHostPort is the lowest host port the VM forwards.
+	MinHostPort = minHostPort
+	maxPort     = 65535
+	percentMax  = 100
 	// DefaultSharesMax seeds APP_VM_SHARES_MAX; SharesCeiling bounds any stored value.
 	DefaultSharesMax = 8
 	SharesCeiling    = 32

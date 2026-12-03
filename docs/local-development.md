@@ -16,11 +16,12 @@ You need Docker running (Docker Desktop on macOS, or the Docker daemon on Linux)
 levelrail-cli dev
 ```
 
-The command checks that Docker answers, picks free ports, starts the control plane, waits until it is healthy, prints the dashboard address and a generated admin sign-in, and opens the dashboard in your browser. The password is printed once and kept in `local-admin.json` inside the data directory (mode `0600`). Press Ctrl-C to stop; the control plane shuts down cleanly.
+The command checks that Docker answers, checks which ports are free (see [Ports](/desktop-runtime#ports)), starts the control plane, waits until it is healthy, prints the dashboard address and a generated admin sign-in, and opens the dashboard in your browser. The password is printed once and kept in `local-admin.json` inside the data directory (mode `0600`). Press Ctrl-C to stop; the control plane shuts down cleanly.
 
 | Flag | What it does |
 | --- | --- |
-| `--port N` | Dashboard port. Default is 8080, or the next free port. |
+| `--port N` | Dashboard port. Default is the saved port, else 8080 or the next free port. |
+| `--http-port N`, `--https-port N` | App ingress ports. Default is the saved port, else 80 and 443 or free high ports. |
 | `--data-dir DIR` | Where the instance keeps its data. Default is a per-user directory under `~/.local/share`, or `APP_DEV_DATA_DIR`. |
 | `--no-open` | Do not open a browser. |
 | `--reset` | Delete the instance's data first and start fresh. |
