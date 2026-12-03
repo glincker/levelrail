@@ -36,6 +36,15 @@ pub fn probe(origin: &str, timeout: Duration) -> Result<(), String> {
     }
 }
 
+/// The VM forwards IPv4 only, while `*.localhost` resolves to `::1` first. Anything answering
+/// there is some other program that would receive the page, its setup code and the password.
+pub fn foreign_ipv6_listener(origin: &str) -> bool {
+    let Ok(url) = url::Url::parse(origin) else { return false };
+    let Some(port) = url.port_or_known_default() else { return false };
+    let addr = std::net::SocketAddr::from((std::net::Ipv6Addr::LOCALHOST, port));
+    std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(1)).is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,6 +80,15 @@ mod tests {
         assert_eq!(check(&o, T), Status::Offline);
         let o = serve_once("HTTP/1.1 302 Found\r\nLocation: http://x\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
         assert_eq!(check(&o, T), Status::Offline);
+    }
+
+    #[test]
+    fn detects_a_listener_on_ipv6_loopback() {
+        let Ok(l) = TcpListener::bind("[::1]:0") else { return };
+        let origin = format!("http://levelrail.localhost:{}", l.local_addr().unwrap().port());
+        assert!(foreign_ipv6_listener(&origin));
+        drop(l);
+        assert!(!foreign_ipv6_listener(&origin));
     }
 
     #[test]
