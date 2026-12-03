@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { PackageGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { TemplateDeployPrefill } from '../../components/templates/TemplateDeployPrefill'
 import { TemplateDeployResult } from '../../components/templates/TemplateDeployResult'
+import { CreateProjectSelect } from '../../components/projects/CreateProjectSelect'
 import { useDeployTemplateNow } from '../../hooks/useDeployTemplateNow'
 
 const TemplateUpgradeFleetCard = lazy(
@@ -39,8 +40,10 @@ function TemplatesPage() {
   const { t } = useTranslation('templates')
   const navigate = useNavigate()
   const { deploy } = Route.useSearch()
+  const [projectId, setProjectId] = useState<string>()
   const deployTemplateNow = useDeployTemplateNow(undefined, {
     showResult: true,
+    projectId,
   })
   const newFromTemplate = (
     <CreateResourceWizard
@@ -78,7 +81,19 @@ function TemplatesPage() {
         onSelect={(id) => {
           void navigate({ to: '/templates/$id', params: { id } })
         }}
+        toolbarExtra={
+          <CreateProjectSelect
+            id="templates-project"
+            value={projectId}
+            onChange={setProjectId}
+          />
+        }
         onDeployNow={(template) => {
+          // Required settings need the form first, not a blind deploy.
+          if (template.requires_configuration) {
+            void navigate({ to: '/templates/$id', params: { id: template.id } })
+            return
+          }
           deployTemplateNow.deploy(template.id)
         }}
         deployingId={deployTemplateNow.pendingId}

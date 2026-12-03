@@ -57,6 +57,8 @@ export interface NewAppEdits {
   /** Operator-typed env values; the repository's own values are never read. */
   env: Record<string, string>
   databases: DatabaseEdit[]
+  /** Project the app and its new databases are filed under, '' for none. */
+  projectId?: string
   /** Applied after the app exists, see applyDeployOptions. */
   deployOptions?: DeployOptionsValue
 }
@@ -255,7 +257,10 @@ async function applyBuildOptions(
   }
 }
 
-async function ensureDatabase(d: DatabaseEdit): Promise<void> {
+async function ensureDatabase(
+  d: DatabaseEdit,
+  projectId: string | undefined,
+): Promise<void> {
   try {
     await fetchDatabase(d.name)
     return
@@ -266,6 +271,7 @@ async function ensureDatabase(d: DatabaseEdit): Promise<void> {
     name: d.name,
     engine: d.engine,
     version: d.version,
+    ...(projectId ? { project_id: projectId } : {}),
     ...(d.backup
       ? {
           backup_target_id: d.backup.targetId,
@@ -299,7 +305,7 @@ export async function applyNewApp(
   let step: ApplyStep = 'database'
   let appCreated = false
   try {
-    for (const d of dbs) await ensureDatabase(d)
+    for (const d of dbs) await ensureDatabase(d, e.projectId)
     step = 'app'
     const secretKeys = a.env.filter((k) => k.secret).map((k) => k.key)
     const env: Record<string, string> = {}
@@ -314,6 +320,7 @@ export async function applyNewApp(
         name: e.name,
         image: `${e.name}${PENDING_IMAGE_TAG}`,
         port: e.port,
+        ...(e.projectId ? { project_id: e.projectId } : {}),
         ...(e.domain.trim() !== '' ? { domains: [e.domain.trim()] } : {}),
         ...(e.healthPath
           ? { health: { readiness: { path: e.healthPath } } }

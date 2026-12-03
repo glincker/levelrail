@@ -1,5 +1,6 @@
 // id: c03355ba00a0
 
+import { defaultCreateProject } from '../../lib/createProject'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
@@ -122,7 +123,9 @@ export function ImportPlanEditor({
 
   const projects = useProjectListOptional().data ?? []
   const projectId =
-    projectPick ?? (projects.length === 1 ? (projects[0]?.id ?? '') : '')
+    projectPick ??
+    projects.find((p) => p.id === defaultCreateProject())?.id ??
+    (projects.length === 1 ? (projects[0]?.id ?? '') : '')
   const environments = useEnvironmentListOptional(projectId).data ?? []
   const open = environments.filter((e) => !e.protected)
   const environmentId =

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -208,6 +208,10 @@ export function NewAppWizard({
     })
   }, [source, step, edits?.baseDirectory])
 
+  const setProject = useCallback((projectId: string) => {
+    setEdits((prev) => (prev ? { ...prev, projectId } : prev))
+  }, [])
+
   const current = STEPS.indexOf(step)
   const last = STEPS.length - 1
 
@@ -319,6 +323,7 @@ export function NewAppWizard({
 
       {step === 'review' && analysis && edits && !sampleDone ? (
         <ReviewStep
+          onProject={setProject}
           analysis={analysis}
           edits={edits}
           deploying={deploy.isPending}

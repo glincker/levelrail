@@ -30,7 +30,7 @@ import { FormErrorSummary } from '@/components/ui/form-error-summary'
 import { useCreateApp } from '../queries/apps'
 import { useNodeListOptional } from '../queries/nodes'
 import { useProjectListOptional } from '../queries/projects'
-import { getProjectScope } from '../lib/projectScope'
+import { defaultCreateProject } from '../lib/createProject'
 import { useFormDraft } from '../hooks/useFormDraft'
 import { usePersistedFlag } from '../hooks/usePersistedFlag'
 import { useAppForm } from '../hooks/useAppForm'
@@ -173,7 +173,7 @@ const BASE_VALUES: CreateAppFormInput = {
 
 // New apps start in the project picked in the scope picker.
 function initialValues(): CreateAppFormInput {
-  return { ...BASE_VALUES, project: getProjectScope() || NO_PROJECT_VALUE }
+  return { ...BASE_VALUES, project: defaultCreateProject() || NO_PROJECT_VALUE }
 }
 
 // The name/image/port(/node/health) field set and its submit logic,

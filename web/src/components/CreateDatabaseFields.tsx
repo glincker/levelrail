@@ -46,7 +46,7 @@ import {
   resolveSubmittedProjectId,
 } from '../lib/createResourcePlacement'
 import { CreateFormShell } from './CreateFormShell'
-import { getProjectScope } from '../lib/projectScope'
+import { defaultCreateProject } from '../lib/createProject'
 import { PostgresFlavorField } from './PostgresFlavorField'
 import {
   CACHE_AUTH_MODES,
@@ -205,7 +205,7 @@ export function CreateDatabaseFields({
     engine: engine ?? engines[0]?.id ?? '',
     version: '',
     node: AUTO_NODE_VALUE,
-    project: getProjectScope() || NO_PROJECT_VALUE,
+    project: defaultCreateProject() || NO_PROJECT_VALUE,
     tls: DEFAULT_CACHE_TLS,
     auth: DEFAULT_CACHE_AUTH,
   }

@@ -17,6 +17,7 @@ import {
   type ChangeKind,
   type NewAppEdits,
 } from '../../lib/newApp'
+import { CreateProjectSelect } from '../projects/CreateProjectSelect'
 
 const KIND_ICON: Record<ChangeKind, typeof PlusGlassIcon> = {
   app: RocketGlassIcon,
@@ -37,6 +38,7 @@ export function ReviewStep({
   failure,
   onBack,
   onDeploy,
+  onProject,
 }: {
   analysis: ImportAnalysis
   edits: NewAppEdits
@@ -44,6 +46,7 @@ export function ReviewStep({
   failure: { step: ApplyStep; message: string; appCreated: boolean } | null
   onBack: () => void
   onDeploy: () => void
+  onProject: (projectId: string) => void
 }) {
   const { t } = useTranslation('newApp')
   const changes = plannedChanges(analysis, edits)
@@ -93,6 +96,12 @@ export function ReviewStep({
           )
         })}
       </ul>
+
+      <CreateProjectSelect
+        id="new-app-project"
+        value={edits.projectId}
+        onChange={onProject}
+      />
 
       {missing.length > 0 ? (
         <Alert variant="destructive">

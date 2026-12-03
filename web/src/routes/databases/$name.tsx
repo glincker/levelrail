@@ -35,9 +35,14 @@ export const Route = createFileRoute('/databases/$name')({
     ]),
   validateSearch: (
     search: Record<string, unknown>,
-  ): { action?: DatabasePaletteAction } => {
+  ): { action?: DatabasePaletteAction; created?: '1' } => {
     const action = parseDatabaseAction(search.action)
-    return action ? { action } : {}
+    return {
+      ...(action ? { action } : {}),
+      ...(search.created === '1' || search.created === 1
+        ? { created: '1' as const }
+        : {}),
+    }
   },
   component: DatabaseDetailLayout,
   pendingComponent: DatabaseDetailSkeleton,
