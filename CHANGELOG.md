@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.5.19](https://github.com/glincker/levelrail/compare/v1.5.18...v1.5.19) (2026-12-03)
+
+
+### Features
+
+* Levelrail v1.5.19, small server backups, Kafka and Spark, staged agent updates and safer redeploys ([#1834](https://github.com/glincker/levelrail/issues/1834)) ([7784fc6](https://github.com/glincker/levelrail/commit/7784fc61bbad42bfea48aa834d2ee3c3406fd9c0))
+
+
+### Bug Fixes
+
+* forwarded websockets honor the domain stream close delay ([eef9346](https://github.com/glincker/levelrail/commit/eef9346da3d538ec2c807f3eb60f5ae228135963))
+* keep forwarded websockets open across ingress reloads ([06cabab](https://github.com/glincker/levelrail/commit/06cabab8f7b2f020c7e0a82ccd9404d586e38a38))
+* keep websockets open across ingress reloads ([a4950dd](https://github.com/glincker/levelrail/commit/a4950dd934023295b5c0d14e28f57888f716ae0f))
+* keep websockets open across ingress reloads ([#1832](https://github.com/glincker/levelrail/issues/1832)) ([373d2d1](https://github.com/glincker/levelrail/commit/373d2d15a51c2fd72163984908785978881e23aa))
+
 ## [1.5.18](https://github.com/glincker/levelrail/compare/v1.5.17...v1.5.18) (2026-11-30)
 
 

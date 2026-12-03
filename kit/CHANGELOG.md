@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.10](https://github.com/glincker/levelrail/compare/kit/v1.5.9...kit/v1.5.10) (2026-12-03)
+
+
+### Features
+
+* Levelrail v1.5.19, small server backups, Kafka and Spark, staged agent updates and safer redeploys ([#1834](https://github.com/glincker/levelrail/issues/1834)) ([7784fc6](https://github.com/glincker/levelrail/commit/7784fc61bbad42bfea48aa834d2ee3c3406fd9c0))
+
 ## [1.5.9](https://github.com/glincker/levelrail/compare/kit/v1.5.8...kit/v1.5.9) (2026-11-22)
 
 
