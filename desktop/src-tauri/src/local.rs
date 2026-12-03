@@ -4,6 +4,7 @@
 use levelrail_desktop_core::config::{cli_timeout, detect_timeout, http_timeout, min_free_gib, poll_interval, setup_timeout, socket_path_max};
 use levelrail_desktop_core::detect::{self, Welcome};
 use levelrail_desktop_core::health;
+use levelrail_desktop_core::lima;
 use levelrail_desktop_core::local::{self, DockerAccess, Runtime, Tools};
 use levelrail_desktop_core::onboard;
 use levelrail_desktop_core::ports;
@@ -37,6 +38,8 @@ pub struct Report {
     /// Host Docker access of the VM, when the CLI reports it.
     docker: Option<DockerAccess>,
     disk_warning: Option<String>,
+    /// Present when Lima is missing and the CLI can download it.
+    lima: Option<lima::Offer>,
     /// Present only when no local runtime exists yet.
     welcome: Option<Welcome>,
 }
@@ -72,7 +75,7 @@ fn full_status(t: &Tools, kind: Kind) -> (Runtime, Option<DockerAccess>) {
     }
     let (args, parse): (&[&str], fn(&local::Output) -> Runtime) = match kind {
         Kind::Vm if !APPLE_SILICON => return unavailable("needs a Mac with Apple silicon".into()),
-        Kind::Vm if t.limactl.is_none() => return unavailable("needs Lima: brew install lima".into()),
+        Kind::Vm if t.limactl.is_none() => return unavailable("needs Lima, which runs the VM".into()),
         Kind::Vm => (&["vm", "status", "--json"], local::parse_vm_status),
         Kind::Dev => (&["dev", "status", "--json"], local::parse_dev_status),
     };
@@ -80,6 +83,13 @@ fn full_status(t: &Tools, kind: Kind) -> (Runtime, Option<DockerAccess>) {
         Ok(o) => (parse(&o), matches!(kind, Kind::Vm).then(|| local::parse_vm_docker(&o)).flatten()),
         Err(detail) => (Runtime::Error { detail }, None),
     }
+}
+
+fn lima_offer(t: &Tools) -> Option<lima::Offer> {
+    if !APPLE_SILICON || t.limactl.is_some() {
+        return None;
+    }
+    lima::parse_offer(&call(t, &lima::STATUS_ARGS, STATUS_TIMEOUT).ok()?)
 }
 
 async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
@@ -97,6 +107,8 @@ pub async fn local_status() -> Result<Report, String> {
             (vm.join(), dev.join(), facts)
         });
         let ((vm, docker), dev) = (vm.map_err(|_| "status check failed")?, dev.map_err(|_| "status check failed")?);
+        let offer = lima_offer(&t);
+        let facts = detect::Facts { lima_download: offer.is_some(), ..facts };
         Ok(Report {
             cli_found: t.cli.is_some(),
             disk_warning: detect::disk_warning(facts.free_gib, facts.min_free_gib),
@@ -104,6 +116,7 @@ pub async fn local_status() -> Result<Report, String> {
             vm,
             dev,
             docker,
+            lima: offer,
         })
     })
     .await
@@ -247,6 +260,7 @@ fn tool(program: &str, args: &[&str], timeout: Duration) -> Result<local::Output
 #[derive(Clone)]
 struct Setup {
     step: u8,
+    steps: u8,
     label: &'static str,
     file: Option<PathBuf>,
     total: Option<u64>,
@@ -266,19 +280,23 @@ pub struct Progress {
 }
 
 fn stage(step: u8, label: &'static str, file: Option<&Path>, total: Option<u64>) {
-    *SETUP.lock().unwrap() = Some(Setup { step, label, file: file.map(Path::to_path_buf), total });
+    report_stage(Setup { step, steps: SETUP_STEPS, label, file: file.map(Path::to_path_buf), total });
+}
+
+fn report_stage(s: Setup) {
+    *SETUP.lock().unwrap() = Some(s);
 }
 
 #[tauri::command]
 pub fn local_setup_progress(app: AppHandle) -> Option<Progress> {
     let s = SETUP.lock().unwrap().clone()?;
-    let activity = (s.step == SETUP_STEPS)
+    let activity = (s.steps == SETUP_STEPS && s.step == SETUP_STEPS)
         .then(|| app.path().home_dir().ok())
         .flatten()
         .and_then(|h| std::fs::read_to_string(h.join(HOST_AGENT_LOG)).ok())
         .and_then(|log| local::boot_activity(&log));
     let done = s.file.as_ref().map(|f| std::fs::metadata(f).map(|m| m.len()).unwrap_or(0));
-    Some(Progress { step: s.step, steps: SETUP_STEPS, label: s.label, done, total: s.total, activity })
+    Some(Progress { step: s.step, steps: s.steps, label: s.label, done, total: s.total, activity })
 }
 
 /// Downloads the control plane that matches the CLI, verifies it and creates the VM.
@@ -317,19 +335,40 @@ fn setup_vm(t: &Tools, dir: &Path, chosen: ports::Choice) -> Result<(), String> 
     expect_ok(call_owned(t, &ports::vm_init_args(path, chosen), setup_timeout()))
 }
 
-#[tauri::command]
-pub async fn local_setup(app: AppHandle, ports: Option<ports::Choice>) -> Result<(), String> {
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("downloads");
+/// Only one setup runs at a time, and its progress is cleared when it ends.
+async fn exclusive(first: Setup, f: impl FnOnce() -> Result<(), String> + Send + 'static) -> Result<(), String> {
     {
         let mut s = SETUP.lock().unwrap();
         if s.is_some() {
             return Err("setup is already running".into());
         }
-        *s = Some(Setup { step: 1, label: "Starting", file: None, total: None });
+        *s = Some(first);
     }
-    let result = blocking(move || setup_vm(&local::discover(), &dir, ports.unwrap_or_default())).await;
+    let result = blocking(f).await;
     *SETUP.lock().unwrap() = None;
     result
+}
+
+fn starting(steps: u8) -> Setup {
+    Setup { step: 1, steps, label: "Starting", file: None, total: None }
+}
+
+/// Has the CLI download the pinned Lima. The page asks the person before calling this.
+#[tauri::command]
+pub async fn local_install_lima() -> Result<(), String> {
+    exclusive(starting(1), || {
+        let t = local::discover();
+        let offer = lima_offer(&t).ok_or("there is nothing to download")?;
+        report_stage(Setup { step: 1, steps: 1, label: "Downloading and checking Lima", file: Some(offer.part_path), total: Some(offer.bytes) });
+        expect_ok(call(&t, &lima::INSTALL_ARGS, setup_timeout()))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn local_setup(app: AppHandle, ports: Option<ports::Choice>) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("downloads");
+    exclusive(starting(SETUP_STEPS), move || setup_vm(&local::discover(), &dir, ports.unwrap_or_default())).await
 }
 
 /// Held from the window check to window creation so a double click opens once.

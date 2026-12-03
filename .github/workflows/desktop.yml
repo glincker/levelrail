@@ -37,6 +37,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Go
+        if: runner.os == 'macOS'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
       - name: Rust toolchain
         run: rustup toolchain install stable --profile minimal --component clippy
 
@@ -52,15 +59,23 @@ jobs:
       - name: Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
 
+      - name: Build bundled CLI (macOS)
+        if: runner.os == 'macOS'
+        run: echo "CLI_VERSION=$(release/build-cli.sh)" >> "$GITHUB_ENV"
+
+      # The config is passed here only, so plain cargo builds need no CLI binary.
       - name: Bundle unsigned (macOS)
         if: runner.os == 'macOS'
-        run: cargo tauri build --ci --bundles app,dmg
+        run: cargo tauri build --ci --bundles app,dmg --config src-tauri/tauri.bundle.conf.json
 
       # An unsealed bundle opens as "damaged" once downloaded on Apple silicon.
       - name: Verify app signature (macOS)
         if: runner.os == 'macOS'
         run: |
           codesign --verify --deep --strict --verbose=2 target/release/bundle/macos/Levelrail.app
+          cli=target/release/bundle/macos/Levelrail.app/Contents/MacOS/levelrail-cli
+          codesign --verify --strict --verbose=2 "$cli"
+          "$cli" version | grep -E "^cli version: +${CLI_VERSION}$"
           # Without this the local dashboards load as a blank window.
           plutil -extract NSAppTransportSecurity.NSExceptionDomains.localhost xml1 -o /dev/null target/release/bundle/macos/Levelrail.app/Contents/Info.plist
 

@@ -17,6 +17,8 @@ pub struct Facts {
     pub apple_silicon: bool,
     pub cli: bool,
     pub lima: bool,
+    /// The CLI can download Lima itself.
+    pub lima_download: bool,
     pub brew: bool,
     pub docker: bool,
     pub control_plane: bool,
@@ -76,6 +78,9 @@ fn install(title: &'static str, detail: &str, command: &'static str) -> Step {
 
 fn recommend(f: &Facts) -> Step {
     if f.apple_silicon {
+        if f.cli && !f.lima && f.lima_download {
+            return (Action::SetupVm, "Run Levelrail on this Mac", "Creates a private Linux VM that listens on this computer only. It needs Lima, which Levelrail downloads after you confirm.".into(), None);
+        }
         return match (f.cli, f.lima, f.brew) {
             (false, _, _) => install("Install the Levelrail command line tool", "Run this in Terminal, then check again.", INSTALL_CLI),
             (true, false, true) => install("Install Lima", "Lima runs the private VM. Run this in Terminal, then check again.", INSTALL_LIMA),
@@ -101,7 +106,7 @@ fn checks(f: &Facts) -> Vec<Check> {
     vec![
         check("Apple silicon", f.apple_silicon, "yes", "no, the private VM is not available".into()),
         check("levelrail-cli", f.cli, "installed", format!("missing: {INSTALL_CLI}")),
-        check("Lima", f.lima, "installed", format!("missing: {INSTALL_LIMA}")),
+        check("Lima", f.lima, "installed", if f.lima_download { "missing, can be downloaded here".into() } else { format!("missing: {INSTALL_LIMA}") }),
         check("Docker", f.docker, "answering", "not answering (only developer mode needs it)".into()),
         disk,
         check("Existing VM", f.vm_exists, "found", "none".into()),
@@ -210,6 +215,7 @@ pub fn gather(t: &Tools, apple_silicon: bool, min_free_gib: u64, timeout: Durati
         apple_silicon,
         cli: t.cli.is_some(),
         lima: t.limactl.is_some(),
+        lima_download: false,
         brew: local::find_tool("brew", &dirs).is_some(),
         docker,
         control_plane,
@@ -225,7 +231,7 @@ mod tests {
     use super::*;
 
     fn mac() -> Facts {
-        Facts { apple_silicon: true, cli: true, lima: true, brew: true, docker: false, control_plane: false, free_gib: Some(100), min_free_gib: 10, vm_exists: false, dev_exists: false }
+        Facts { apple_silicon: true, cli: true, lima: true, lima_download: false, brew: true, docker: false, control_plane: false, free_gib: Some(100), min_free_gib: 10, vm_exists: false, dev_exists: false }
     }
 
     fn first(f: &Facts) -> Welcome {
@@ -238,6 +244,7 @@ mod tests {
         assert_eq!(first(&Facts { cli: false, lima: false, ..mac() }).command, Some(INSTALL_CLI));
         assert_eq!(first(&Facts { lima: false, ..mac() }).command, Some(INSTALL_LIMA));
         assert_eq!(first(&Facts { lima: false, brew: false, ..mac() }).command, Some(INSTALL_BREW));
+        assert_eq!(first(&Facts { lima: false, brew: false, lima_download: true, ..mac() }).action, Action::SetupVm);
         let intel = Facts { apple_silicon: false, ..mac() };
         assert_eq!(first(&intel).action, Action::AddServer);
         assert_eq!(first(&Facts { docker: true, control_plane: true, ..intel }).action, Action::StartDev);

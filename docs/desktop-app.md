@@ -10,18 +10,22 @@ The desktop app is a thin native shell around your own Levelrail dashboard. The 
 
 ## Run it on this Mac
 
-The app can drive a Levelrail on the same computer through the installed `levelrail-cli`. Both choices listen on loopback only.
+The macOS app ships its own `levelrail-cli` and drives a Levelrail on the same computer with it. `APP_DESKTOP_CLI` overrides it, and an installed copy is used when the app has none (Windows, source builds). Both choices listen on loopback only.
 
-- **Private VM** uses the experimental [desktop runtime](desktop-runtime.md). It needs Apple silicon and Lima. Set up downloads the control plane that matches your CLI version, checks it against the release checksums and creates the VM.
+- **Private VM** uses the experimental [desktop runtime](desktop-runtime.md). It needs Apple silicon and Lima. A `limactl` you already have is used. Without one, the app asks, then downloads the pinned Lima release and checks it against a checksum built into the CLI. Set up downloads the control plane that matches your CLI version, checks it against the release checksums and creates the VM.
 - **Developer mode** runs `levelrail-cli dev` against your existing Docker. It needs a control plane binary for your system, which releases do not ship for macOS yet.
 
 ### First run
 
-With no server added and no local runtime yet, the app shows one welcome view. It checks for Apple silicon, `levelrail-cli`, Lima, a Docker socket that answers, an existing VM or developer instance and free disk space, then suggests one next step. A missing tool comes with the command that installs it. Each check has a time limit. When free disk is below `APP_DESKTOP_MIN_FREE_GIB`, Set up asks for a second click first.
+With no server added and no local runtime yet, the app shows one welcome view. It checks for Apple silicon, `levelrail-cli`, Lima, a Docker socket that answers, an existing VM or developer instance and free disk space, then suggests one next step. A missing tool comes with the command that installs it, or with a download the app can do after you agree. Each check has a time limit. When free disk is below `APP_DESKTOP_MIN_FREE_GIB`, Set up asks for a second click first.
 
 ### Registering on the private VM
 
 When the running VM has no account yet, Open reads the one time setup code from inside the VM with `limactl shell levelrail sudo env APP_DATA_DIR=/var/lib/levelrail/data /usr/local/bin/levelrail setup-token --plain` and opens the dashboard at `/login#setup=<code>`, so the registration form is already filled in. You choose the username and password. The code is not logged or handed to the app's own page. Once an account exists, Open shows the normal login page. A CLI whose `vm init` still creates an `admin` account keeps the older flow: use the Sign-in file button. Developer mode and remote servers are unchanged.
+
+### Moving or updating the app
+
+While host Docker access is on, `vm start` leaves a `vm watch` process running from the app's bundle. It keeps running after you quit or move the app, and after an update it stays on the old version until the VM stops. Stop and start the VM after an update. Move the app out of the DMG to Applications before setting up, since a watcher started from the DMG keeps it from ejecting. Lima itself lives in the data folder, so moving the app does not affect it. A `levelrail-cli` you run in Terminal is separate from the bundled one and may be a different version.
 
 ## What it does
 
@@ -69,7 +73,7 @@ cargo build -p levelrail-desktop
 | --- | --- | --- |
 | `APP_DESKTOP_HTTP_TIMEOUT_SECONDS` | `10` | Timeout for the health check request. Invalid or zero values use the default. |
 | `APP_DESKTOP_POLL_SECONDS` | `30` | Seconds between status checks of your servers. |
-| `APP_DESKTOP_CLI` | unset | Path to `levelrail-cli` when it is not in a usual install folder. |
+| `APP_DESKTOP_CLI` | unset | Path to a `levelrail-cli` to use instead of the bundled or installed one. |
 | `APP_DESKTOP_CLI_TIMEOUT_SECONDS` | `300` | Upper bound for starting or stopping a local runtime. |
 | `APP_DESKTOP_SETUP_TIMEOUT_SECONDS` | `1800` | Upper bound for downloading and creating the VM. |
 | `APP_DESKTOP_DETECT_TIMEOUT_SECONDS` | `5` | Upper bound for each first run check (Docker, disk, developer instance). |

@@ -3,6 +3,7 @@
 pub mod config;
 pub mod detect;
 pub mod health;
+pub mod lima;
 pub mod local;
 pub mod nav;
 pub mod onboard;

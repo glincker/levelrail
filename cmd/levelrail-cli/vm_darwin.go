@@ -19,12 +19,10 @@ import (
 
 	"github.com/glincker/levelrail/internal/serverready"
 	"github.com/glincker/levelrail/internal/vmruntime"
+	"github.com/glincker/levelrail/internal/vmruntime/limadist"
 )
 
-const (
-	bytesPerMiB      = 1 << 20
-	limactlWaitDelay = 10 * time.Second
-)
+const limactlWaitDelay = 10 * time.Second
 
 type limactlRunner struct {
 	bin  string
@@ -92,12 +90,10 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		return nil, err
 	}
 	dataDir := filepath.Dir(settings)
-	// limactl comes from the data dir (pinned download, later slice) or PATH.
-	bin := filepath.Join(dataDir, "bin", "limactl")
-	if _, serr := os.Stat(bin); serr != nil {
-		if bin, err = exec.LookPath("limactl"); err != nil {
-			return nil, errLimactlMissing
-		}
+	// limactl comes from the data dir (the pinned download) or PATH.
+	bin, _, err := limadist.Find(dataDir, exec.LookPath)
+	if err != nil {
+		return nil, errLimactlMissing
 	}
 	maxPath, err := vmruntime.SocketPathMax(lookup)
 	if err != nil {

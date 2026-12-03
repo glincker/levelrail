@@ -51,7 +51,7 @@ const (
 var setupTokenRe = regexp.MustCompile(`^[A-Za-z0-9_-]{32,128}$`)
 
 // errLimactlMissing carries the install hint so every vm subcommand fails the same clear way.
-var errLimactlMissing = errors.New("limactl not found; install Lima with `brew install lima`, then retry")
+var errLimactlMissing = errors.New("limactl not found; run `levelrail-cli vm lima install` or `brew install lima`, then retry")
 
 var errVMUnsupported = errors.New("the managed VM is not supported on this platform yet (macOS only for now; use `levelrail dev` instead)")
 
@@ -99,6 +99,7 @@ const vmUsage = `Usage:
   %[1]s vm stop
   %[1]s vm status [--json]
   %[1]s vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
+  %[1]s vm lima status|install   (download the pinned Lima when there is no limactl; see vm lima --help)
   %[1]s vm shell   (a guest shell; the VM user has passwordless sudo, the VM is the boundary)
   %[1]s vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
   (check and change ports with a restart and automatic restore: %[1]s ports, %[1]s ports set --runtime vm)
@@ -163,6 +164,10 @@ func runVM(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		_, _ = fmt.Fprintf(stdout, vmUsage, prog)
 		return exitOK
+	}
+	// Before newVMEnv, which needs the limactl this command installs.
+	if args[0] == "lima" {
+		return runVMLima(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	// Parse flags first so a bad flag reports itself even while the gate is closed.
 	if _, _, err := parseVMFlags(prog, args[0], args[1:], stderr); err != nil {

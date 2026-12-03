@@ -14,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/vmruntime/limadist"
 )
 
 // limaExec runs limactl for the builder instance in the shared Lima home.
@@ -42,7 +44,14 @@ func builderDir() (string, error) {
 	return filepath.Join(base, "Levelrail", "builder"), nil
 }
 
-func lookupLimactl() (string, error) { return exec.LookPath("limactl") }
+func lookupLimactl() (string, error) {
+	dir, err := vmDataDir()
+	if err != nil {
+		return exec.LookPath("limactl")
+	}
+	p, _, err := limadist.Find(dir, exec.LookPath)
+	return p, err
+}
 
 func hostMemMiB() int {
 	switch runtime.GOOS {

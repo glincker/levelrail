@@ -12,8 +12,8 @@ let loading = false;
 let profileCount = null;
 // The open ports panel: which runtime, why, what was found and what the fields hold.
 let panel = null;
-// Set after a first click on Set up while disk is low; the next click proceeds.
-let diskConfirmed = false;
+// Set after a first click on Set up when there is something to agree to; the next click proceeds.
+let setupConfirmed = false;
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -113,14 +113,37 @@ async function openLocal(kind) {
   });
 }
 
+// What a person should know before Set up: low disk, and a download that has not happened yet.
+function setupNotice() {
+  const lima = report?.lima;
+  const download = lima && `Lima ${lima.version} runs the VM and is not installed. About ${megabytes(lima.bytes)} will be downloaded from the Lima project's release and checked before use.`;
+  return [report?.disk_warning, download].filter(Boolean).join(" ") || null;
+}
+
+function setupLabel(fallback) {
+  if (!setupConfirmed) return fallback;
+  return report?.lima ? "Download Lima" : "Set up anyway";
+}
+
 function setupVm() {
-  if (report?.disk_warning && !diskConfirmed) {
-    diskConfirmed = true;
+  if (setupNotice() && !setupConfirmed) {
+    setupConfirmed = true;
     renderLocal();
     return;
   }
-  diskConfirmed = false;
-  run(async () => openPorts("vm", "setup", await invoke("local_ports", { kind: "vm" })));
+  setupConfirmed = false;
+  if (report?.lima) return installLima();
+  return chooseSetupPorts();
+}
+
+function chooseSetupPorts() {
+  return run(async () => openPorts("vm", "setup", await invoke("local_ports", { kind: "vm" })));
+}
+
+async function installLima() {
+  await whileBusy("vm", { title: "Getting Lima", detail: "Downloading and checking it.", polls: true }, () => invoke("local_install_lima"));
+  // A new Mac goes straight on to the VM; an existing one only needed limactl back.
+  if (!report?.lima && report?.vm.state === "not_set_up") await chooseSetupPorts();
 }
 
 const STARTING = { title: "Starting", detail: "This can take a minute." };
@@ -233,7 +256,7 @@ async function applyPorts() {
   }
   const confirmed = current.confirming;
   closePorts();
-  if (mode === "setup") return act(kind, { title: "Setting up", detail: "Downloading and creating the VM. This takes several minutes." }, "local_setup", { ports: values });
+  if (mode === "setup") return act(kind, { title: "Setting up", detail: "Downloading and creating the VM. This takes several minutes.", polls: true }, "local_setup", { ports: values });
   if (mode === "first" && kind === "dev") return act(kind, STARTING, "local_start", { ports: values });
   const label = confirmed ? { title: "Changing ports", detail: "Restarting and checking the dashboard." } : STARTING;
   return whileBusy(kind, label, async () => {
@@ -254,7 +277,7 @@ function localActions(kind, state) {
   const ports = button("Ports", "quiet", () => changePorts(kind));
   if (state === "running") return [open, signIn, ports, stop];
   if (state === "stopped") return [button("Start", "primary", () => startRuntime(kind)), ports];
-  if (state === "not_set_up") return [button(diskConfirmed ? "Set up anyway" : "Set up", "primary", setupVm)];
+  if (state === "not_set_up" || (kind === "vm" && report.lima)) return [button(setupLabel("Set up"), "primary", setupVm)];
   if (state === "error" && kind === "vm") return [stop];
   return [];
 }
@@ -279,10 +302,10 @@ function renderWelcome() {
   $("welcome-detail").textContent = w.detail;
   $("welcome-command").textContent = w.command || "";
   $("welcome-command").hidden = !w.command;
-  const warning = w.action === "setup_vm" ? report.disk_warning : null;
+  const warning = w.action === "setup_vm" ? setupNotice() : null;
   $("welcome-warning").textContent = warning || "";
   $("welcome-warning").hidden = !warning;
-  $("welcome-action").textContent = loading ? "Checking" : warning && diskConfirmed ? "Set up anyway" : WELCOME_BUTTONS[w.action];
+  $("welcome-action").textContent = loading ? "Checking" : warning ? setupLabel(WELCOME_BUTTONS[w.action]) : WELCOME_BUTTONS[w.action];
   $("welcome-action").disabled = loading;
   $("welcome-action").onclick = () => welcomeAction(w.action);
   $("welcome-checks").replaceChildren(
@@ -330,7 +353,7 @@ function renderLocal() {
       const s = report[kind];
       const working = busy.get(kind);
       const status = working ? working.title : LABELS[s.state];
-      const warning = kind === "vm" && s.state === "not_set_up" && diskConfirmed ? report.disk_warning : null;
+      const warning = kind === "vm" && setupConfirmed ? setupNotice() : null;
       const extra = working ? (working.progress ? setupText(working.progress) : working.detail) : warning || s.url || s.detail || about;
       const dot = working ? "busy" : { running: "online", error: "offline" }[s.state] || "unknown";
       const li = row(dot, title, extra, working ? [el("span", "timer", elapsed(working.since))] : localActions(kind, s.state));
@@ -347,7 +370,7 @@ function renderLocal() {
 // Updates the busy rows in place, so the indeterminate animation is not restarted each second.
 async function tick() {
   const vm = busy.get("vm");
-  if (vm?.title === "Setting up") {
+  if (vm?.polls) {
     const next = await invoke("local_setup_progress").catch(() => null);
     if (next && busy.get("vm") === vm) {
       const changed = vm.progress?.step !== next.step || (vm.progress?.total ?? null) !== next.total;
@@ -401,7 +424,7 @@ $("ports-check").addEventListener("click", () => run(checkPorts));
 $("ports-cancel").addEventListener("click", closePorts);
 
 $("refresh").addEventListener("click", () => {
-  diskConfirmed = false;
+  setupConfirmed = false;
   run(() => invoke("refresh_all").then(renderProfiles));
   loadLocal();
 });

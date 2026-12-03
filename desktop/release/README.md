@@ -17,6 +17,20 @@ Keep the `.p8` file outside the repo.
 | `APPLE_API_KEY_PATH` | path to the `.p8` file |
 | `NOTARY_TIMEOUT` | optional, wait per submission, default `30m` |
 
+## Build the app
+
+The bundle ships `levelrail-cli` built from the same commit. Build it first, then pass the extra config:
+
+```sh
+cd desktop
+release/build-cli.sh   # host target; pass aarch64-apple-darwin or x86_64-apple-darwin to pick one
+cargo tauri build --bundles app --config src-tauri/tauri.bundle.conf.json
+```
+
+The CLI is stamped with the version in `.github/release-please/.release-please-manifest.json`
+(override with `APP_RELEASE_VERSION`), and setup downloads that release's control plane.
+The signing script refuses an app without it and checks its signature separately.
+
 ## Run
 
 ```sh

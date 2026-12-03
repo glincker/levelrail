@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-local-install-lima"
+description = "Enables the local_install_lima command without any pre-configured scope."
+commands.allow = ["local_install_lima"]
+
+[[permission]]
+identifier = "deny-local-install-lima"
+description = "Denies the local_install_lima command without any pre-configured scope."
+commands.deny = ["local_install_lima"]

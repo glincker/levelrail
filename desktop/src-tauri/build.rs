@@ -12,6 +12,7 @@ fn main() {
         "local_stop",
         "local_setup",
         "local_setup_progress",
+        "local_install_lima",
         "local_open",
         "local_reveal_credentials",
         "local_set_docker_socket",

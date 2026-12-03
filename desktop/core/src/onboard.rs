@@ -1,7 +1,7 @@
 //! First registration on the local VM: when it has no user yet, the one time setup
 //! code is fetched over the trusted VM shell and put in the login link fragment.
 
-use crate::local::{self, Tools};
+use crate::local::{self, Tools, VM_DATA};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
@@ -9,7 +9,6 @@ use url::Url;
 
 const VM_HOST: &str = "levelrail.localhost";
 const INSTANCE: &str = "levelrail";
-const VM_DATA: &str = "Library/Application Support/Levelrail/vm";
 /// sudo drops the unit's environment, so the guest data folder is named again.
 const TOKEN_ARGS: [&str; 8] = ["shell", INSTANCE, "sudo", "env", "APP_DATA_DIR=/var/lib/levelrail/data", "/usr/local/bin/levelrail", "setup-token", "--plain"];
 
@@ -64,8 +63,7 @@ pub fn lima_home(home: &Path, socket_max: usize) -> PathBuf {
 
 /// Runs the fixed token command in the VM. Errors never carry command output.
 pub fn fetch_vm_token(tools: &Tools, home: &Path, socket_max: usize, timeout: Duration) -> Result<SetupToken, &'static str> {
-    let pinned = Some(home.join(VM_DATA).join("bin/limactl")).filter(|p| p.is_file());
-    let limactl = pinned.or_else(|| tools.limactl.clone()).ok_or("limactl was not found")?;
+    let limactl = tools.limactl.as_ref().ok_or("limactl was not found")?;
     let mut c = Command::new(limactl);
     c.args(TOKEN_ARGS).env("PATH", &tools.path).env("LIMA_HOME", lima_home(home, socket_max)).stdin(std::process::Stdio::null());
     let o = local::run(c, timeout).map_err(|_| "the VM did not answer in time")?;

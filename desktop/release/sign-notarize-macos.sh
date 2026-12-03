@@ -141,6 +141,8 @@ executable=$(plist_value CFBundleExecutable)
 version=$(plist_value CFBundleShortVersionString)
 main_binary=$app/Contents/MacOS/$executable
 [ -f "$main_binary" ] || die "main executable not found: Contents/MacOS/$executable"
+bundled_cli=Contents/MacOS/levelrail-cli
+[ -f "$app/$bundled_cli" ] || die "$bundled_cli not found, bundle with src-tauri/tauri.bundle.conf.json"
 arch=$(lipo -archs "$main_binary" | tr ' ' '-')
 
 volname=${app_name%.app}
@@ -171,14 +173,21 @@ while IFS= read -r -d '' b; do
 done <"$work/bundles"
 sign --options runtime --entitlements "$entitlements" "$app"
 
+check_signature() {
+  codesign -dvv "$1" >"$work/sig" 2>&1 || die "could not read the signature of $1"
+  grep -Eq '^CodeDirectory .*flags=0x[0-9a-f]+\([^)]*runtime' "$work/sig" || die "hardened runtime flag is missing on $1"
+  if [ "$dry_run" -eq 0 ]; then
+    grep -q '^Authority=Developer ID Application:' "$work/sig" || die "$1 is not signed with a Developer ID Application certificate"
+    grep -q '^Timestamp=' "$work/sig" || die "secure timestamp is missing on $1"
+  fi
+}
+
+# --deep does not check the signing options of a nested binary, so the bundled CLI is read on its own.
 verify_app() {
   codesign --verify --deep --strict --verbose=2 "$1" || die "codesign verification failed for $1"
-  codesign -dvv "$1" >"$work/sig" 2>&1 || die "could not read the signature of $1"
-  grep -Eq '^CodeDirectory .*flags=0x[0-9a-f]+\([^)]*runtime' "$work/sig" || die "hardened runtime flag is missing"
-  if [ "$dry_run" -eq 0 ]; then
-    grep -q '^Authority=Developer ID Application:' "$work/sig" || die "not signed with a Developer ID Application certificate"
-    grep -q '^Timestamp=' "$work/sig" || die "secure timestamp is missing"
-  fi
+  codesign --verify --strict --verbose=2 "$1/$bundled_cli" || die "codesign verification failed for the bundled CLI"
+  check_signature "$1"
+  check_signature "$1/$bundled_cli"
 }
 verify_app "$app"
 

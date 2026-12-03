@@ -13,7 +13,7 @@ This is experimental and not yet proven outside one test Mac. Every number and c
 ## Requirements
 
 - macOS on Apple silicon (arm64). Intel Macs are not tested.
-- Lima installed, with `limactl` on your `PATH`. The pinned Lima download is not in this release yet, so `vm init` uses the copy it finds.
+- Lima. A `limactl` on your `PATH` is used as is. Without one, `levelrail-cli vm lima install --yes` (the desktop app asks first) downloads the pinned Lima release into the Levelrail data folder and checks it against a checksum built into the CLI. An interrupted download resumes. `APP_LIMA_DOWNLOAD_BASE` points at a mirror (https only), and `APP_LIMA_DOWNLOAD_TIMEOUT` (30m) and `APP_LIMA_DOWNLOAD_STALL_TIMEOUT` (60s) bound the download.
 - Hardware virtualization and a macOS version that supports the `vz` backend.
 - An 8 GB laptop is the smallest budget we plan for. The default VM memory is 3 GiB (3072 MiB), which leaves macOS about 5 GB.
 

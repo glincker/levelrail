@@ -13,6 +13,7 @@ Usage:
   levelrail-cli vm stop
   levelrail-cli vm status [--json]
   levelrail-cli vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
+  levelrail-cli vm lima status|install   (download the pinned Lima when there is no limactl; see vm lima --help)
   levelrail-cli vm shell   (a guest shell; the VM user has passwordless sudo, the VM is the boundary)
   levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
   (check and change ports with a restart and automatic restore: levelrail-cli ports, levelrail-cli ports set --runtime vm)

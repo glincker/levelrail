@@ -10,6 +10,8 @@ use std::time::{Duration, Instant};
 
 pub const CLI_NAME: &str = "levelrail-cli";
 const CLI_ENV: &str = "APP_DESKTOP_CLI";
+/// The CLI's data folder for the managed VM, below the home folder.
+pub const VM_DATA: &str = "Library/Application Support/Levelrail/vm";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
@@ -47,15 +49,38 @@ pub struct Tools {
 pub fn discover() -> Tools {
     let home = std::env::var_os("HOME").map(PathBuf::from);
     let dirs = search_dirs(home.as_deref(), std::env::var_os("PATH"));
-    let cli = match std::env::var_os(CLI_ENV) {
-        Some(p) => Some(PathBuf::from(p)).filter(|p| p.is_file()),
-        None => find_tool(CLI_NAME, &dirs),
-    };
+    let exe = std::env::current_exe().ok();
     Tools {
-        cli,
-        limactl: find_tool("limactl", &dirs),
+        cli: find_cli(std::env::var_os(CLI_ENV), exe.as_deref().and_then(Path::parent), &dirs),
+        limactl: home.as_deref().and_then(managed_limactl).or_else(|| find_tool("limactl", &dirs)),
         path: std::env::join_paths(&dirs).unwrap_or_default(),
     }
+}
+
+/// The override wins, then the copy shipped inside the app, then the usual folders.
+pub fn find_cli(explicit: Option<OsString>, app_dir: Option<&Path>, dirs: &[PathBuf]) -> Option<PathBuf> {
+    if let Some(p) = explicit {
+        return Some(PathBuf::from(p)).filter(|p| p.is_file());
+    }
+    let name = format!("{CLI_NAME}{}", std::env::consts::EXE_SUFFIX);
+    app_dir.map(|d| d.join(name)).filter(|p| p.is_file()).or_else(|| find_tool(CLI_NAME, dirs))
+}
+
+/// A limactl in the CLI's data folder: placed by hand, else the newest pinned download.
+pub fn managed_limactl(home: &Path) -> Option<PathBuf> {
+    let data = home.join(VM_DATA);
+    let manual = data.join("bin/limactl");
+    if manual.is_file() {
+        return Some(manual);
+    }
+    let version = |name: &str| name.split('.').map(|p| p.parse::<u64>().ok()).collect::<Option<Vec<_>>>().filter(|v| v.len() == 3);
+    std::fs::read_dir(data.join("limactl-dist"))
+        .ok()?
+        .filter_map(Result::ok)
+        .filter_map(|e| Some((version(e.file_name().to_str()?)?, e.path().join("bin/limactl"))))
+        .filter(|(_, p)| p.is_file())
+        .max_by(|a, b| a.0.cmp(&b.0))
+        .map(|(_, p)| p)
 }
 
 impl Tools {
@@ -328,6 +353,45 @@ mod tests {
         let log = "{\"level\":\"info\",\"msg\":\"Booting\"}\n{\"level\":\"debug\",\"msg\":\"noise\"}\nnot json\n";
         assert_eq!(boot_activity(log), Some("Booting".into()));
         assert_eq!(boot_activity(""), None);
+    }
+
+    #[test]
+    fn cli_order_is_override_then_bundled_then_search() {
+        let dir = tempfile::tempdir().unwrap();
+        let put = |rel: &str| {
+            let p = dir.path().join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, b"").unwrap();
+            p
+        };
+        let name = format!("{CLI_NAME}{}", std::env::consts::EXE_SUFFIX);
+        let searched = put(&format!("search/{CLI_NAME}"));
+        let dirs = [dir.path().join("search")];
+        let app = dir.path().join("app");
+        assert_eq!(find_cli(None, Some(&app), &dirs), Some(searched));
+        let bundled = put(&format!("app/{name}"));
+        assert_eq!(find_cli(None, Some(&app), &dirs), Some(bundled));
+        let explicit = put("other/cli");
+        assert_eq!(find_cli(Some(explicit.clone().into()), Some(&app), &dirs), Some(explicit));
+        assert_eq!(find_cli(Some("/nonexistent".into()), Some(&app), &dirs), None);
+    }
+
+    #[test]
+    fn newest_managed_limactl() {
+        let home = tempfile::tempdir().unwrap();
+        assert_eq!(managed_limactl(home.path()), None);
+        let put = |rel: &str| {
+            let p = home.path().join(VM_DATA).join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, b"").unwrap();
+            p
+        };
+        put("limactl-dist/1.9.0/bin/limactl");
+        let newer = put("limactl-dist/1.10.0/bin/limactl");
+        put("limactl-dist/.staging-1/bin/limactl");
+        assert_eq!(managed_limactl(home.path()), Some(newer));
+        let manual = put("bin/limactl");
+        assert_eq!(managed_limactl(home.path()), Some(manual));
     }
 
     #[test]

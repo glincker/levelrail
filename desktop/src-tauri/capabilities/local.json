@@ -15,6 +15,7 @@
     "allow-local-stop",
     "allow-local-setup",
     "allow-local-setup-progress",
+    "allow-local-install-lima",
     "allow-local-open",
     "allow-local-reveal-credentials",
     "allow-local-set-docker-socket",
