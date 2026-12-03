@@ -100,5 +100,39 @@
       "node": "ノード",
       "server": "サーバー"
     }
+  },
+  "egress": {
+    "rules": {
+      "portsError": "443 のようなポートか 8000-8100 のような範囲を指定してください。",
+      "portsPlaceholder": "443 または 8000-8100",
+      "portsLabel": "許可するポートまたはポート範囲"
+    },
+    "report": {
+      "title": "外向き通信のドライラン",
+      "beta": "ベータ",
+      "windowSaved": "{{date}} 以降に保存した名前解決（{{hours}} 時間保持）。",
+      "windowMemory": "名前解決はメモリのみに保持され、再起動で失われます。",
+      "namesOnly": "判定は名前のみを比較し、ポートは見ません。",
+      "portsLabel": "追加するホストのポート",
+      "added": "{{host}}:{{ports}} を許可リストに追加しました。",
+      "empty": {
+        "off": "DNS クエリの可視化が無効です（設定 dns.query_log_enabled）。",
+        "countersOnly": "クエリログのプライバシーが counters_only のため、名前は保存されません。",
+        "noPolicy": "このアプリには外向き許可リストがないため、拒否されるものはありません。",
+        "noNames": "外向きの名前解決はまだありません。"
+      },
+      "columns": {
+        "name": "名前",
+        "count": "回数",
+        "firstSeen": "初回",
+        "lastSeen": "最終",
+        "verdict": "判定"
+      },
+      "denied": "拒否される",
+      "allowed": "許可",
+      "add": "許可リストに追加",
+      "addLabel": "{{host}} を許可リストに追加",
+      "truncated": "ほかに {{hidden}} 件の名前は表示していません。"
+    }
   }
 }

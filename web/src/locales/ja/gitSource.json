@@ -281,5 +281,16 @@
     },
     "dockerfilePlaceholder": "Dockerfile",
     "targetPlaceholder": "runtime"
+  },
+  "signing": {
+    "title": "署名付きコミット",
+    "description": "許可した SSH 鍵で署名されていないコミットのデプロイを拒否します。",
+    "require": "署名付きコミットを必須にする",
+    "keys": "許可する SSH 公開鍵",
+    "keysHint": "鍵ごとに authorized_keys 形式で 1 行。GPG 署名は確認しません。",
+    "needKey": "署名を必須にするには鍵を 1 つ以上追加してください。",
+    "save": "署名ポリシーを保存",
+    "saving": "保存中",
+    "saved": "署名ポリシーを保存しました。"
   }
 }

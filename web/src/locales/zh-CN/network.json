@@ -100,5 +100,39 @@
       "node": "节点",
       "server": "服务器"
     }
+  },
+  "egress": {
+    "rules": {
+      "portsError": "请填写端口（如 443）或端口范围（如 8000-8100）。",
+      "portsPlaceholder": "443 或 8000-8100",
+      "portsLabel": "允许的端口或端口范围"
+    },
+    "report": {
+      "title": "出站试运行",
+      "beta": "测试版",
+      "windowSaved": "自 {{date}} 起保存的查询（保留 {{hours}} 小时）。",
+      "windowMemory": "查询仅保存在内存中，重启后丢失。",
+      "namesOnly": "判定只比较名称，不比较端口。",
+      "portsLabel": "新增主机的端口",
+      "added": "已将 {{host}}:{{ports}} 加入允许列表。",
+      "empty": {
+        "off": "DNS 查询可见性已关闭（设置 dns.query_log_enabled）。",
+        "countersOnly": "查询日志隐私级别为 counters_only，因此不保存名称。",
+        "noPolicy": "此应用没有出站允许列表，因此不会拒绝任何请求。",
+        "noNames": "尚未发现出站查询。"
+      },
+      "columns": {
+        "name": "名称",
+        "count": "查询次数",
+        "firstSeen": "首次出现",
+        "lastSeen": "最近出现",
+        "verdict": "判定"
+      },
+      "denied": "将被拒绝",
+      "allowed": "允许",
+      "add": "加入允许列表",
+      "addLabel": "将 {{host}} 加入允许列表",
+      "truncated": "另有 {{hidden}} 个名称未显示。"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { LockGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -29,6 +29,12 @@ import {
   secretKeyValueSchema,
   type SecretKeyValueFormValues,
 } from '@/lib/secretKeyValueSchema'
+
+const SharedSecretRotation = lazy(() =>
+  import('./env/SharedSecretRotation').then((m) => ({
+    default: m.SharedSecretRotation,
+  })),
+)
 
 const scopeLabel: Record<SharedEnvScope, string> = {
   project: 'project',
@@ -127,12 +133,21 @@ export function SharedEnvSecretsCard({
             {secretKeys.map((k) => (
               <li
                 key={k.key}
-                className="flex items-center justify-between gap-2 rounded px-2 py-1 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded px-2 py-1 text-sm"
               >
-                <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="font-mono">{k.key}</span>
                   <SecretAgeBadge updatedAt={k.updatedAt} stale={k.stale} />
                 </span>
+                {k.key.endsWith('_PREVIOUS') ? null : (
+                  <Suspense fallback={null}>
+                    <SharedSecretRotation
+                      scope={scope}
+                      id={id}
+                      secretKey={k.key}
+                    />
+                  </Suspense>
+                )}
                 <Button
                   type="button"
                   variant="ghost"
