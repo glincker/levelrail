@@ -15,6 +15,8 @@ import (
 // TestMain enables every experimental feature so the rest of the package
 // exercises the gated commands; the gate tests narrow it per case.
 func TestMain(m *testing.M) {
+	// Completion starts a detached copy of this binary, which under go test reruns the whole suite.
+	spawnNamesRefresh = func(string, string) {}
 	experimental.Set(experimental.All()...)
 	os.Exit(m.Run())
 }

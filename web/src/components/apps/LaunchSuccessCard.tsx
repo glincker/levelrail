@@ -19,6 +19,7 @@ import {
   readNextStepDismissed,
   writeNextStepDismissed,
 } from '../../lib/nextStepBanner'
+import { useDiagnosisShown } from '../overview/useDiagnosisShown'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
 
@@ -53,9 +54,11 @@ export function LaunchSuccessCard({
   const { copied, copy } = useCopyToClipboard()
   const succeeded = attempts.filter((a) => a.status === 'succeeded').length
   const { reach, shareUrl } = useUrlReachability(app, url)
+  const diagnosisShown = useDiagnosisShown(app.name)
   // Only a ready app earns the success banner; a down or pending one stays quiet.
   if (
     dismissed ||
+    diagnosisShown ||
     succeeded !== 1 ||
     attempts[0]?.status !== 'succeeded' ||
     !url ||

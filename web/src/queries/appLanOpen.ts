@@ -17,6 +17,8 @@ export interface AppLanOpen {
   recreates: boolean
   changes: { kind: string; from?: string; to?: string }[]
   warnings?: string[]
+  unrestricted?: boolean
+  nat_reason?: string
   default_seconds: number
   max_seconds: number
 }
@@ -46,7 +48,8 @@ export function useAppLanOpen(app: string, enabled: boolean) {
   })
 }
 
-export type LanOpenAction = 'close' | { seconds: number }
+export type LanOpenAction =
+  'close' | { seconds: number; allowUnrestricted?: boolean }
 
 export function useSetAppLanOpen(app: string) {
   const qc = useQueryClient()
@@ -54,7 +57,10 @@ export function useSetAppLanOpen(app: string) {
     fn: (action: LanOpenAction) =>
       action === 'close'
         ? call(app, 'DELETE')
-        : call(app, 'POST', { for: `${String(action.seconds)}s` }),
+        : call(app, 'POST', {
+            for: `${String(action.seconds)}s`,
+            allow_unrestricted: action.allowUnrestricted,
+          }),
     invalidate: [['apps', app]],
     onSuccess: (data) => {
       qc.setQueryData(key(app), data)

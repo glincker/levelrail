@@ -153,6 +153,9 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 		return ExportResult{}, err
 	}
 	for _, a := range apps {
+		if err := e.domainDocs(ctx, a); err != nil {
+			return ExportResult{}, err
+		}
 		if err := e.app(ctx, l, a); err != nil {
 			return ExportResult{}, err
 		}
@@ -551,6 +554,10 @@ func (e *exporter) settings(ctx context.Context, l loader) error {
 		}
 		if def, ok := settingDefinition(s.Key); !ok || def.Sensitive || s.Sensitive {
 			e.warns = append(e.warns, fmt.Sprintf("setting %s holds a credential or is unknown and was skipped", s.Key))
+			continue
+		}
+		if s.Key == runtimesettings.KeyLANOpenAllowUnrestricted && string(s.Value) != "false" {
+			e.warns = append(e.warns, fmt.Sprintf("setting %s cannot be turned on from files and was skipped", s.Key))
 			continue
 		}
 		v, err := settingExportValue(s.Value)

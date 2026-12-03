@@ -225,6 +225,9 @@
         "restartNote": "L’app redémarre pour appliquer ce changement, puis à la fermeture.",
         "restarting": "Redémarrage en cours. Le code se débloque dès que l’app répond.",
         "warning": "HTTP non chiffré. Toute personne sur ce réseau peut ouvrir l’app, et d’autres aussi si votre routeur ou cloud redirige le port.",
+        "nat": "Ce serveur est derrière un NAT (box ou réseau cloud). La limite au sous-réseau reste appliquée, mais vérifiez que votre routeur ne redirige pas ce port.",
+        "unrestricted": "Ce serveur ne peut pas limiter l'accès. Toute personne sur ce réseau peut atteindre l'application en HTTP non chiffré. À éviter sur un Wi-Fi public.",
+        "accept": "Je comprends que toute personne sur ce réseau peut atteindre l'application",
         "closesIn": "Fermeture dans {{time}}",
         "refused": "Ouverture sur votre réseau impossible : {{reason}}",
         "blocked": {
@@ -233,7 +236,7 @@
           "not_http": "Seules les applications avec un port HTTP peuvent être ouvertes.",
           "no_private_address": "Ce serveur n'a pas d'adresse de réseau privé.",
           "already_reachable": "Cette application est déjà publiée au-delà de ce serveur.",
-          "behind_nat": "Ce serveur est derrière un NAT (comme les VM cloud), une adresse privée peut donc être accessible depuis Internet.",
+          "unrestricted_off": "Ce serveur ne peut pas limiter l'accès à votre réseau. Un utilisateur root peut autoriser l'ouverture sans cette limite dans les réglages d'exécution.",
           "firewall_unenforceable": "Impossible de limiter l'accès à votre réseau sur ce serveur : ufw ne filtre pas les ports Docker."
         },
         "hours_one": "{{count}} heure",

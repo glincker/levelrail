@@ -147,8 +147,6 @@ backup.webdav_max_response_bytes
 backup.webdav_request_timeout
 backups.compose_restore_timeout
 backups.documentdb_tool_image
-databases.documentdb_upgrade_backup_max_age_hours
-databases.volume_chown_timeout
 backups.drill_interval_hours
 backups.drill_max_concurrent
 backups.drill_reserved_scheduled
@@ -372,6 +370,7 @@ databases.bulk_concurrency
 databases.bulk_max_items
 databases.crash_loop_restarts
 databases.crash_loop_window_seconds
+databases.documentdb_upgrade_backup_max_age_hours
 databases.dynamodb.describe_tables_max
 databases.dynamodb.page_items
 databases.dynamodb.page_items_max
@@ -390,6 +389,7 @@ databases.stats_interval_seconds
 databases.stats_max_databases
 databases.stats_timeout_seconds
 databases.viewer_cache_seconds
+databases.volume_chown_timeout
 db.compact_min_free_percent
 db.space_report_rows
 deploy.approval_claim_timeout_seconds
@@ -682,6 +682,8 @@ monitors.enabled
 monitors.raw_retention
 net.outbound_timeout
 network.gc_max_removals
+networking.lan_open_allow_unrestricted
+networking.lan_open_unrestricted_max_duration
 nextjs.generate_actions_key
 nextjs.memory_floor_mb
 node_move.prepull

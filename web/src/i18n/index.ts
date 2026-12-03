@@ -23,6 +23,7 @@ export const NAMESPACES = [
   'networkProxy',
   'privateNetworks',
   'databases',
+  'createFrom',
   'https',
   'golive',
   'nodes',

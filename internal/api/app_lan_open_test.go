@@ -154,9 +154,6 @@ func TestLANOpen_Refusals(t *testing.T) {
 	t.Setenv("APP_DESKTOP_MODE", "true")
 	check("web", "", 409, lanOpenBlockedManagedVM)
 	t.Setenv("APP_DESKTOP_MODE", "")
-	rt.publicHost = "203.0.113.7"
-	check("web", "", 409, lanOpenBlockedNAT)
-	rt.publicHost = ""
 	for _, nets := range []string{"203.0.113.7/24", "10.0.0.5/32", "cni0=10.0.0.5/24", "virbr0=192.168.122.1/24"} {
 		lanOpenFakes(t, nets)
 		check("web", "", 409, lanOpenBlockedNoLAN)
@@ -174,7 +171,7 @@ func TestLANOpen_Refusals(t *testing.T) {
 		t.Fatalf("refusals wrote rules: %v", rules)
 	}
 	remote := &store.DesiredService{Name: "far", Image: "i:1", Port: 3000, NodeID: "node-2"}
-	if _, _, block := rt.planLANOpen(ctx, remote); block == nil || block.code != lanOpenBlockedRemoteNode {
+	if _, block := rt.planLANOpen(ctx, remote); block == nil || block.code != lanOpenBlockedRemoteNode {
 		t.Fatalf("remote node not refused: %+v", block)
 	}
 }
@@ -223,7 +220,11 @@ func TestAppExposure_NeverWidensSpecificBind(t *testing.T) {
 	if o, _ := db.GetAppLANOpen(ctx, "web"); o == nil {
 		t.Fatal("a container port change made the opening permanent")
 	}
-	body := fmt.Sprintf(`{"host_port":%d}`, opened.HostPort+1)
+	moved := fmt.Sprintf(`{"host_port":%d}`, opened.HostPort+1)
+	if code, out := exposureCall(t, rt, cookie, http.MethodPut, "/api/v1/apps/web/exposure", moved); code != 409 {
+		t.Fatalf("port change during an opening: %d %s", code, out)
+	}
+	body := fmt.Sprintf(`{"mode":"direct","host_port":%d}`, opened.HostPort+1)
 	if code, out := exposureCall(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/exposure/preview", body); code != 200 || !strings.Contains(out, `"kind":"bind_address","from":"192.168.1.20","to":"public"`) {
 		t.Fatalf("bind change not listed: %d %s", code, out)
 	}
@@ -246,6 +247,38 @@ func TestLANOpen_AgentRefused(t *testing.T) {
 			agentRequest{Ability: AbilityWriteSensitive, Method: http.MethodPost, Pattern: pattern}, nil)
 		if allowed || err != nil {
 			t.Fatalf("%s allowed for an agent: %v", pattern, err)
+		}
+	}
+}
+
+func TestLANOpen_PreviewProbesAreCached(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	ctx := context.Background()
+	runs := 0
+	run := func() string { runs++; return "" }
+	rt.lanProbe(ctx, true, "k", run)
+	rt.lanProbe(ctx, true, "k", run)
+	if runs != 1 {
+		t.Fatalf("preview probed %d times", runs)
+	}
+	rt.lanProbe(ctx, false, "k", run)
+	t.Setenv(envLANOpenProbeTTL, "0s")
+	rt.lanProbe(ctx, true, "k", run)
+	if runs != 3 {
+		t.Fatalf("fresh probes = %d", runs)
+	}
+}
+
+func TestClone_DropsSpecificBind(t *testing.T) {
+	for in, want := range map[string]string{"192.168.1.20": "", "public": "public", "private": "private", "": ""} {
+		src := store.DesiredService{Name: "web", Image: "i:1", Port: 3000, BindAddress: in}
+		if got := cloneDesiredService(src, "copy", nil).BindAddress; got != want {
+			t.Errorf("clone of %q: %q", in, got)
+		}
+		plan := &projectClonePlan{}
+		_, got := cloneService(src, map[string]string{"web": "copy"}, projectCloneInclude{Settings: true}, "x", plan)
+		if got.BindAddress != want {
+			t.Errorf("project clone of %q: %q", in, got.BindAddress)
 		}
 	}
 }

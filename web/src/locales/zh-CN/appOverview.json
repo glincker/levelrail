@@ -224,6 +224,9 @@
         "restartNote": "应用会重启以生效，关闭时也会再次重启。",
         "restarting": "正在重启。应用响应后二维码即可使用。",
         "warning": "未加密的 HTTP。此网络中的任何人都能打开该应用；如果路由器或云转发了端口，外部访问者也能打开。",
+        "nat": "此服务器位于 NAT 之后（家用路由器或云网络）。子网限制仍然生效，但请确认路由器没有转发此端口。",
+        "unrestricted": "此服务器无法限制访问。此网络中的任何人都可以通过未加密的 HTTP 访问应用。请勿在公共 Wi-Fi 上使用。",
+        "accept": "我了解此网络中的任何人都可以访问该应用",
         "closesIn": "{{time}} 后关闭",
         "refused": "无法在您的网络中开放：{{reason}}",
         "blocked": {
@@ -232,7 +235,7 @@
           "not_http": "只能开放带有 HTTP 端口的应用。",
           "no_private_address": "此服务器没有专用网络地址。",
           "already_reachable": "此应用已发布到本服务器之外。",
-          "behind_nat": "此服务器位于 NAT 之后（与云虚拟机相同），私有地址可能可从互联网访问。",
+          "unrestricted_off": "此服务器无法将访问限制在你的网络内。root 用户可以在运行时设置中允许无此限制的开放。",
           "firewall_unenforceable": "无法在此服务器上将访问限制在你的网络内：ufw 不过滤 Docker 端口。"
         },
         "hours_one": "{{count}} 小时",

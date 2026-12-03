@@ -179,7 +179,9 @@
       "source": "Das Repository konnte nicht verbunden werden",
       "build": "Der Build konnte nicht gestartet werden"
     },
-    "failedResume": "Der App-Datensatz existiert. Klicken Sie auf Deployen, um dort fortzufahren, wo es gestoppt hat."
+    "failedResume": "Der App-Datensatz existiert. Klicken Sie auf Deployen, um dort fortzufahren, wo es gestoppt hat.",
+    "freeDisk": "Speicherplatz freigeben",
+    "openApp": "App öffnen"
   },
   "toast": {
     "created": "\"{{name}}\" wird erstellt.",

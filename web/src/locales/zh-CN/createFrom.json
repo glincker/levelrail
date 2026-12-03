@@ -1,0 +1,25 @@
+{
+  "project": {
+    "actions": "在此项目中创建",
+    "newApp": "新建应用",
+    "newDatabase": "新建数据库",
+    "template": "部署模板",
+    "emptyTitle": "此项目为空",
+    "emptyDescription": "在这里创建应用或数据库。项目已预先选中。"
+  },
+  "picker": {
+    "label": "项目",
+    "none": "无项目",
+    "failed": "已部署，但未归入项目"
+  },
+  "connect": {
+    "title": "连接到 {{name}}",
+    "dismiss": "关闭",
+    "app": "从应用连接",
+    "appHint": "关联后会自动注入连接字符串",
+    "computer": "从这台电脑连接",
+    "computerHint": "隧道或公网地址，附带密码",
+    "code": "从代码连接",
+    "codeHint": "复制所用语言的代码片段"
+  }
+}

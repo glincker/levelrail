@@ -37,7 +37,11 @@ func TestMain(m *testing.M) {
 	}
 	_ = warmupDB.Close()
 	_ = os.RemoveAll(warmupDir)
-	os.Exit(m.Run())
+	code := m.Run()
+	for _, dir := range testTempDirs {
+		_ = os.RemoveAll(dir)
+	}
+	os.Exit(code)
 }
 
 func TestExperimentalGateMiddleware(t *testing.T) {

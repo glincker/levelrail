@@ -11,8 +11,10 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/desktopmode"
 	"github.com/glincker/levelrail/internal/exposure"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -126,7 +128,7 @@ func privateLANNetwork() (ip, subnet string) {
 	return "", ""
 }
 
-// lanOpenBehindNAT explains why the public address points at a NAT in front of this server, or "".
+// lanOpenBehindNAT explains why the public address points at a NAT in front of this server, or ""; it only warns.
 func (rt *Router) lanOpenBehindNAT(ctx context.Context) string {
 	if rt.publicHost == "" {
 		return ""
@@ -150,6 +152,49 @@ func (rt *Router) lanOpenBehindNAT(ctx context.Context) string {
 		}
 	}
 	return ""
+}
+
+const (
+	envLANOpenProbeTTL     = "APP_LAN_OPEN_PROBE_CACHE_TTL"
+	lanOpenProbeTTLDefault = 10 * time.Second
+)
+
+type lanProbeResult struct {
+	why string
+	at  time.Time
+}
+
+type lanProbeCache struct {
+	mu   sync.Mutex
+	seen map[string]lanProbeResult
+}
+
+// lanProbe runs a DNS or firewall probe, reusing a recent answer when cached is set.
+func (rt *Router) lanProbe(ctx context.Context, cached bool, key string, run func() string) string {
+	ttl := lanOpenProbeTTLDefault
+	if v, err := time.ParseDuration(os.Getenv(envLANOpenProbeTTL)); err == nil && v >= 0 {
+		ttl = v
+	}
+	c := &rt.lanProbes
+	if cached {
+		c.mu.Lock()
+		r, ok := c.seen[key]
+		c.mu.Unlock()
+		if ok && time.Since(r.at) < ttl {
+			return r.why
+		}
+	}
+	why := run()
+	// A cancelled request says nothing about the host.
+	if ctx.Err() == nil {
+		c.mu.Lock()
+		if c.seen == nil {
+			c.seen = map[string]lanProbeResult{}
+		}
+		c.seen[key] = lanProbeResult{why, time.Now()}
+		c.mu.Unlock()
+	}
+	return why
 }
 
 func lanRestriction(port int, subnet string) exposure.Restriction {
@@ -209,6 +254,9 @@ func (rt *Router) assertLANOpen(ctx context.Context, o store.AppLANOpen) error {
 	if _, err := rt.apps.GetDesiredService(ctx, o.AppName); err != nil {
 		return fmt.Errorf("api: lan open: %w", err)
 	}
+	if o.Unrestricted {
+		return rt.assertUnrestrictedLANOpen(ctx, o)
+	}
 	if rt.exposure == nil || rt.exposureStore == nil {
 		return errors.New("api: lan open: restrictions are not configured")
 	}
@@ -221,6 +269,38 @@ func (rt *Router) assertLANOpen(ctx context.Context, o store.AppLANOpen) error {
 	}
 	if _, err := rt.exposure.Apply(ctx, lanRestriction(o.HostPort, row.Allow[0])); err != nil {
 		return fmt.Errorf("api: lan open: %w", err)
+	}
+	return nil
+}
+
+// assertUnrestrictedLANOpen rechecks every condition that allowed an opening with no subnet limit.
+func (rt *Router) assertUnrestrictedLANOpen(ctx context.Context, o store.AppLANOpen) error {
+	if !rt.lanOpenUnrestrictedAllowed(ctx) {
+		return errors.New("api: lan open: opening without a subnet limit is turned off")
+	}
+	if rt.exposure == nil || !rt.exposure.Unsupported() {
+		return errors.New("api: lan open: this host must enforce a subnet limit")
+	}
+	if on, err := desktopmode.Mode(osGetenv); on || err != nil {
+		return errors.New("api: lan open: not available in the managed VM")
+	}
+	// A laptop that moved to another network must not stay open there.
+	if ip, subnet := privateLANNetwork(); ip != o.BindAddress || subnet != o.Subnet {
+		return errors.New("api: lan open: the network changed")
+	}
+	if rt.containers == nil {
+		return nil
+	}
+	list, err := rt.containers.ListByPrefix(ctx, "")
+	if err != nil {
+		return fmt.Errorf("api: lan open: %w", err)
+	}
+	for _, c := range list {
+		for _, b := range c.Ports {
+			if c.Running && b.HostPort == o.HostPort && (b.HostIP == "" || net.ParseIP(b.HostIP).IsUnspecified()) {
+				return errors.New("api: lan open: the port is published on every interface")
+			}
+		}
 	}
 	return nil
 }

@@ -106,10 +106,11 @@ var (
 	agentResourcePath = regexp.MustCompile(`^/api/v1/(apps|databases)/([^/]+)(/|$)`)
 	// Runtime keys that govern agents, nodes or this gate; agents may read but never write them.
 	agentSafetySettingPrefixes = []string{
-		"ai_control.", // AI control mode and agent scopes
-		"auth.",       // sign-in, session and second factor policy
-		"agent.",      // agent.fence_required feeds the node agent fence
-		"nodes.",      // node agent updates, patching and scale-in
+		"ai_control.",          // AI control mode and agent scopes
+		"auth.",                // sign-in, session and second factor policy
+		"agent.",               // agent.fence_required feeds the node agent fence
+		"nodes.",               // node agent updates, patching and scale-in
+		"networking.lan_open_", // temporary network openings, including the one without a subnet limit
 	}
 )
 

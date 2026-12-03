@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useSetAppLanOpen, type AppLanOpen } from '../../queries/appLanOpen'
 
@@ -14,9 +15,25 @@ const TRANSLATED = [
   'not_http',
   'no_private_address',
   'already_reachable',
-  'behind_nat',
+  'unrestricted_off',
   'firewall_unenforceable',
 ] as const
+
+function Warnings({ state }: { state: AppLanOpen }) {
+  const { t } = useTranslation('appOverview')
+  return (
+    <>
+      {state.nat_reason ? (
+        <p className="text-xs text-destructive">{t('status.qr.net.nat')}</p>
+      ) : null}
+      {state.unrestricted ? (
+        <p className="text-xs font-medium text-destructive">
+          {t('status.qr.net.unrestricted')}
+        </p>
+      ) : null}
+    </>
+  )
+}
 
 function durationChoices(def: number, max: number): number[] {
   const all = [...CHOICES.filter((s) => s < max), def, max]
@@ -61,6 +78,7 @@ export function AppLanOpenControls({
   const change = useSetAppLanOpen(appName)
   const [confirming, setConfirming] = useState(false)
   const [picked, setPicked] = useState<number | null>(null)
+  const [accepted, setAccepted] = useState(false)
   const durationId = useId()
   const seconds = Math.min(picked ?? state.default_seconds, state.max_seconds)
   const error = change.error ? (
@@ -79,6 +97,7 @@ export function AppLanOpenControls({
         <p className="text-xs text-muted-foreground">
           {t('status.qr.net.warning')}
         </p>
+        <Warnings state={state} />
         {state.expires_at ? <Countdown until={state.expires_at} /> : null}
         <Button
           type="button"
@@ -151,13 +170,25 @@ export function AppLanOpenControls({
       </dl>
       <p className="text-xs">{t('status.qr.net.restartNote')}</p>
       <p className="text-xs text-destructive">{t('status.qr.net.warning')}</p>
+      <Warnings state={state} />
+      {state.unrestricted ? (
+        <label className="flex items-start gap-2 text-left text-xs">
+          <Checkbox
+            checked={accepted}
+            onCheckedChange={(v) => {
+              setAccepted(v)
+            }}
+          />
+          {t('status.qr.net.accept')}
+        </label>
+      ) : null}
       <div className="flex gap-2">
         <Button
           type="button"
           size="sm"
-          disabled={change.isPending}
+          disabled={change.isPending || (state.unrestricted && !accepted)}
           onClick={() => {
-            change.mutate({ seconds })
+            change.mutate({ seconds, allowUnrestricted: state.unrestricted })
           }}
         >
           {t('status.qr.net.confirm')}
@@ -167,6 +198,7 @@ export function AppLanOpenControls({
           size="sm"
           variant="outline"
           onClick={() => {
+            setAccepted(false)
             setConfirming(false)
           }}
         >

@@ -287,5 +287,33 @@
     "handledTitle": "Déjà traitée",
     "handledBody": "Cette connexion a déjà été approuvée ou refusée, ou elle est terminée.",
     "failedTitle": "Impossible d'approuver cette connexion"
+  },
+  "forgot": {
+    "title": "Réinitialiser votre mot de passe",
+    "subtitle": "Retrouvez l'accès à votre compte.",
+    "hint": "Un lien de réinitialisation ne peut atteindre que les comptes qui se connectent avec une adresse e-mail.",
+    "identifier": "Adresse e-mail ou nom d'utilisateur",
+    "received": "Demande reçue",
+    "receivedBody": "Si elle correspond à un compte avec une adresse e-mail, un lien de réinitialisation est en route.",
+    "unavailable": "La réinitialisation du mot de passe par e-mail n'est pas disponible sur ce serveur.",
+    "otherWaysAdmin": "Demandez à un administrateur de ce serveur de vous aider à vous reconnecter.",
+    "otherWaysHost": "Si vous gérez le serveur, définissez un nouveau mot de passe sur l'hôte :",
+    "resetTwoFactor": "Ajoutez --reset-2fa si vous avez aussi perdu votre second facteur.",
+    "checking": "Vérification...",
+    "send": "Envoyer le lien de réinitialisation",
+    "sending": "Envoi...",
+    "back": "Retour à la connexion"
+  },
+  "login": {
+    "username": "Nom d'utilisateur",
+    "usernameRequired": "Le nom d'utilisateur est obligatoire",
+    "password": "Mot de passe",
+    "passwordRequired": "Le mot de passe est obligatoire",
+    "forgot": "Mot de passe oublié ?",
+    "capsLock": "Verr. Maj. est activé.",
+    "tooMany": "Trop de tentatives",
+    "tryAgain": "Réessayez dans {{wait}}.",
+    "signIn": "Se connecter",
+    "signingIn": "Connexion en cours..."
   }
 }

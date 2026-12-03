@@ -225,6 +225,9 @@
         "restartNote": "Die App startet dafür neu, und beim Schließen erneut.",
         "restarting": "Neustart läuft. Der Code wird freigegeben, sobald die App antwortet.",
         "warning": "Unverschlüsseltes HTTP. Jeder in diesem Netzwerk kann die App öffnen, und auch andere, wenn Router oder Cloud den Port weiterleiten.",
+        "nat": "Dieser Server steht hinter NAT (Heimrouter oder Cloud-Netzwerk). Die Subnetzbegrenzung gilt weiterhin, aber prüfe, dass dein Router diesen Port nicht weiterleitet.",
+        "unrestricted": "Dieser Server kann den Zugriff nicht begrenzen. Jeder in diesem Netzwerk erreicht die App über unverschlüsseltes HTTP. Nicht in öffentlichem WLAN verwenden.",
+        "accept": "Mir ist klar, dass jeder in diesem Netzwerk die App erreichen kann",
         "closesIn": "Schließt in {{time}}",
         "refused": "Öffnen im Netzwerk nicht möglich: {{reason}}",
         "blocked": {
@@ -233,7 +236,7 @@
           "not_http": "Nur Apps mit einem HTTP-Port können geöffnet werden.",
           "no_private_address": "Dieser Server hat keine private Netzwerkadresse.",
           "already_reachable": "Diese App ist bereits über diesen Server hinaus veröffentlicht.",
-          "behind_nat": "Dieser Server liegt hinter NAT (wie Cloud-VMs), daher kann eine private Adresse aus dem Internet erreichbar sein.",
+          "unrestricted_off": "Dieser Server kann den Zugriff nicht auf dein Netzwerk begrenzen. Ein Root-Benutzer kann das Öffnen ohne diese Begrenzung in den Laufzeiteinstellungen erlauben.",
           "firewall_unenforceable": "Der Zugriff kann auf diesem Server nicht auf dein Netzwerk begrenzt werden: ufw filtert keine Docker-Ports."
         },
         "hours_one": "{{count}} Stunde",

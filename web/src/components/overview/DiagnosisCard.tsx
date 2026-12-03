@@ -13,6 +13,7 @@ import { deployHasBuild } from '../../lib/deployHasBuild'
 import { failureLinesToText } from '../../lib/observabilityFormat'
 import { useFailureContext } from '../../queries/investigate'
 import { useStuck, type StuckAction } from '../../queries/stuck'
+import { isStuckReportActionable } from '../../lib/stuckReport'
 import { useAppHealthScore } from '../../queries/healthScore'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { ActionButton, CauseCard } from '../StuckPanel'
@@ -63,7 +64,7 @@ export function DiagnosisCard({
   const [copied, setCopied] = useState(false)
 
   const failing = failure !== undefined && failure.state !== 'healthy'
-  const stuckShown = stuck !== undefined && !stuck.ready
+  const stuckShown = isStuckReportActionable(stuck)
   if (!failing && !stuckShown) return null
 
   const crash = failure?.state === 'crashlooping'

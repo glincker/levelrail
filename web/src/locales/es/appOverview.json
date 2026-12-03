@@ -225,6 +225,9 @@
         "restartNote": "La app se reinicia para aplicarlo, y otra vez al cerrar.",
         "restarting": "Reiniciando. El código se desbloquea cuando la app responda.",
         "warning": "HTTP sin cifrar. Cualquiera en esta red puede abrir la app, y también otros si tu router o nube reenvía el puerto.",
+        "nat": "Este servidor está detrás de NAT (router doméstico o red en la nube). El límite de subred sigue activo, pero comprueba que tu router no reenvíe este puerto.",
+        "unrestricted": "Este servidor no puede limitar el acceso. Cualquiera en esta red puede acceder a la aplicación por HTTP sin cifrar. No lo uses en una red Wi-Fi pública.",
+        "accept": "Entiendo que cualquiera en esta red puede acceder a la aplicación",
         "closesIn": "Se cierra en {{time}}",
         "refused": "No se puede abrir en tu red: {{reason}}",
         "blocked": {
@@ -233,7 +236,7 @@
           "not_http": "Solo se pueden abrir apps con un puerto HTTP.",
           "no_private_address": "Este servidor no tiene una dirección de red privada.",
           "already_reachable": "Esta app ya está publicada fuera de este servidor.",
-          "behind_nat": "Este servidor está detrás de NAT (como las máquinas en la nube), así que una dirección privada podría ser accesible desde internet.",
+          "unrestricted_off": "Este servidor no puede limitar el acceso a tu red. Un usuario root puede permitir la apertura sin ese límite en los ajustes de ejecución.",
           "firewall_unenforceable": "No se puede limitar el acceso a tu red en este servidor: ufw no filtra los puertos de Docker."
         },
         "hours_one": "{{count}} hora",

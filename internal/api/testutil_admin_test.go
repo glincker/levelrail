@@ -45,6 +45,7 @@ func buildBakedAdmin(t *testing.T) (*bakedAdmin, error) {
 	if err != nil {
 		return nil, err
 	}
+	testTempDirs = append(testTempDirs, dir)
 	path := filepath.Join(dir, "admin.db")
 	if err := copyFileContents(plain, path); err != nil {
 		return nil, err

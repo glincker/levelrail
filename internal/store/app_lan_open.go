@@ -21,15 +21,18 @@ type AppLANOpen struct {
 	PrevBind      string
 	PrevHostPort  int
 	PrevPublished []PublishedPort
+	// Unrestricted marks an opening with no subnet limit in front of it.
+	Unrestricted bool
+	Subnet       string
 }
 
-const appLANOpenColumns = `app_name, incarnation, opened_at, expires_at, opened_by, bind_address, host_port, rule_id, prev_bind_address, prev_host_port, prev_published`
+const appLANOpenColumns = `app_name, incarnation, opened_at, expires_at, opened_by, bind_address, host_port, rule_id, prev_bind_address, prev_host_port, prev_published, unrestricted, subnet`
 
 func scanAppLANOpen(scan func(...any) error) (AppLANOpen, error) {
 	// ref: dbcc88bbabd1
 	var o AppLANOpen
 	var published string
-	if err := scan(&o.AppName, &o.Incarnation, &o.OpenedAt, &o.ExpiresAt, &o.OpenedBy, &o.BindAddress, &o.HostPort, &o.RuleID, &o.PrevBind, &o.PrevHostPort, &published); err != nil {
+	if err := scan(&o.AppName, &o.Incarnation, &o.OpenedAt, &o.ExpiresAt, &o.OpenedBy, &o.BindAddress, &o.HostPort, &o.RuleID, &o.PrevBind, &o.PrevHostPort, &published, &o.Unrestricted, &o.Subnet); err != nil {
 		return o, err
 	}
 	if err := json.Unmarshal([]byte(published), &o.PrevPublished); err != nil {
@@ -56,8 +59,8 @@ func (db *DB) InsertAppLANOpen(ctx context.Context, o AppLANOpen) error {
 	if err != nil {
 		return fmt.Errorf("store: encode lan open published ports: %w", err)
 	}
-	if _, err := db.ExecContext(ctx, `INSERT INTO app_lan_open (`+appLANOpenColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		o.AppName, o.Incarnation, o.OpenedAt, o.ExpiresAt, o.OpenedBy, o.BindAddress, o.HostPort, o.RuleID, o.PrevBind, o.PrevHostPort, string(published)); err != nil {
+	if _, err := db.ExecContext(ctx, `INSERT INTO app_lan_open (`+appLANOpenColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		o.AppName, o.Incarnation, o.OpenedAt, o.ExpiresAt, o.OpenedBy, o.BindAddress, o.HostPort, o.RuleID, o.PrevBind, o.PrevHostPort, string(published), o.Unrestricted, o.Subnet); err != nil {
 		return fmt.Errorf("store: save lan open for %q: %w", o.AppName, err)
 	}
 	return nil

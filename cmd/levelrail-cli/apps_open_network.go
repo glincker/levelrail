@@ -9,12 +9,13 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// runAppsOpenNetwork implements "apps open-network <app> [--for 1h | --close | --preview]".
+// runAppsOpenNetwork implements "apps open-network <app> [--for 1h | --allow-unrestricted | --close | --preview]".
 func runAppsOpenNetwork(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: 385902abe924
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps open-network", "print the result as JSON to stdout and nothing else", stderr)
 	var forFlag time.Duration
-	var closeNow, preview bool
+	var closeNow, preview, unrestricted bool
+	fs.BoolVar(&unrestricted, "allow-unrestricted", false, "confirm opening on a server that cannot limit access, so anyone on the network can reach the app")
 	fs.DurationVar(&forFlag, "for", 0, "how long to stay open, for example 30m or 2h (default: the server setting)")
 	fs.BoolVar(&closeNow, "close", false, "close the opening now and restore the previous exposure")
 	fs.BoolVar(&preview, "preview", false, "show the current opening, or what opening would change")
@@ -46,7 +47,7 @@ func runAppsOpenNetwork(prog string, args []string, stdout, stderr io.Writer, lo
 		if forFlag != 0 {
 			d = forFlag.String()
 		}
-		res, err = client.OpenAppLAN(ctx, name, d)
+		res, err = client.OpenAppLAN(ctx, name, d, unrestricted)
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("open-network for app %q: %w", name, err))
@@ -58,7 +59,17 @@ func runAppsOpenNetwork(prog string, args []string, stdout, stderr io.Writer, lo
 	return exitOK
 }
 
+func printAppLANWarnings(out io.Writer, r apiclient.AppLANOpen) {
+	if r.NATReason != "" {
+		_, _ = fmt.Fprintf(out, "warning:  behind NAT: %s\n", r.NATReason)
+	}
+	if r.Unrestricted {
+		_, _ = fmt.Fprintln(out, "warning:  no subnet limit: anyone on this network can reach it over plain HTTP, do not use on public Wi-Fi")
+	}
+}
+
 func printAppLANOpen(out io.Writer, prog string, r apiclient.AppLANOpen) {
+	defer printAppLANWarnings(out, r)
 	switch {
 	case r.Active:
 		_, _ = fmt.Fprintf(out, "open:     %s\nuntil:    %s\n", r.URL, r.ExpiresAt)
@@ -68,6 +79,9 @@ func printAppLANOpen(out io.Writer, prog string, r apiclient.AppLANOpen) {
 		_, _ = fmt.Fprintln(out, "warning:  plain HTTP, anyone on this network can reach it")
 	case r.Available:
 		_, _ = fmt.Fprintf(out, "closed\nwould open: %s (the container restarts)\n", r.URL)
+		if r.Unrestricted {
+			_, _ = fmt.Fprintln(out, "confirm:  opening needs --allow-unrestricted")
+		}
 		for _, c := range r.Changes {
 			_, _ = fmt.Fprintf(out, "change:     %s %s -> %s\n", c.Kind, c.From, c.To)
 		}

@@ -64,4 +64,24 @@ The probe runs from the control plane host only. It cannot prove a port is open 
 
 Automatic hostnames and domains are issued by the embedded ACME client, which serializes challenges on the single port 80 and 443 listeners and backs off on its own after a failure. If the public CA rejects or throttles a host (a rate limit, closed ports, DNS), the host keeps answering over HTTPS with a certificate from the platform's own CA, and the public CA is retried on the fallback certificate's renewal cycle (`APP_INGRESS_FALLBACK_CERT_LIFETIME`, default `6h`). The reason (`rate_limited`, `unreachable`, `dns`, `caa`) is shown next to the certificate. See [Domains and ingress](/domains-and-ingress#firewall-ports-80-and-443).
 
-Opening on the network is limited to the subnet of the chosen private address, enforced in the `DOCKER-USER` chain (ufw does not filter Docker published ports). It is refused when that chain cannot be read or changed, when the interface has no usable private subnet, and when the public address of the server is not on one of its interfaces (NAT, as on most cloud VMs and on home routers with public IP detection on).
+Opening on the network is limited to the subnet of the chosen private address, enforced in the `DOCKER-USER` chain (ufw does not filter Docker published ports). On Linux it is refused when that chain cannot be read or changed, and when the interface has no usable private subnet.
+
+Behind NAT (home routers, carrier-grade NAT, cloud VMs with 1:1 NAT) the opening is allowed with the same enforced subnet limit, and the preview, API (`nat_reason`), CLI and dashboard warn about it. Check that your router does not forward the port.
+
+### Hosts without a subnet limit
+
+Hosts that are not Linux, such as macOS with Docker Desktop, have no `DOCKER-USER` chain. Opening there is refused unless a root user turns on `networking.lan_open_allow_unrestricted` (off by default). Then:
+
+- The app is published on the private LAN IPv4 only, never on `0.0.0.0`. This relies on Docker honouring the host IP of a published port. Check from another device that the app answers only where you expect.
+- Anyone on that network can reach it over plain HTTP. Do not use it on public Wi-Fi.
+- It needs an extra confirmation in the dashboard and `--allow-unrestricted` in the CLI (`allow_unrestricted` in the API).
+- It lasts at most `networking.lan_open_unrestricted_max_duration` (1h).
+- An audit row `app.lan_open.opened_unrestricted` records it.
+- It closes early when the setting is turned off, the server's network changes, or the port shows up on every interface.
+
+It never applies on Linux, in the managed macOS VM, or when the server has only public addresses. Agent tokens cannot change these settings, and configuration files cannot turn the first one on.
+
+```
+levelrail-cli settings runtime set networking.lan_open_allow_unrestricted true --confirm-weakening
+levelrail-cli apps open-network web --for 30m --allow-unrestricted
+```

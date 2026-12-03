@@ -21,6 +21,8 @@ type AppLANOpen struct {
 	Recreates      bool                `json:"recreates"`
 	Changes        []AppExposureChange `json:"changes"`
 	Warnings       []string            `json:"warnings,omitempty"`
+	Unrestricted   bool                `json:"unrestricted"`
+	NATReason      string              `json:"nat_reason,omitempty"`
 	DefaultSeconds int                 `json:"default_seconds"`
 	MaxSeconds     int                 `json:"max_seconds"`
 	Restore        *AppLANOpenRestore  `json:"restore,omitempty"`
@@ -34,7 +36,8 @@ type AppLANOpenRestore struct {
 }
 
 type appLANOpenRequest struct {
-	For string `json:"for,omitempty"`
+	For               string `json:"for,omitempty"`
+	AllowUnrestricted bool   `json:"allow_unrestricted,omitempty"`
 }
 
 func lanOpenPath(name string) string { return "/api/v1/apps/" + url.PathEscape(name) + "/open-network" }
@@ -48,9 +51,9 @@ func (c *Client) GetAppLANOpen(ctx context.Context, name string) (AppLANOpen, er
 }
 
 // OpenAppLAN calls POST /api/v1/apps/{name}/open-network; an empty forDuration uses the server default.
-func (c *Client) OpenAppLAN(ctx context.Context, name, forDuration string) (AppLANOpen, error) {
+func (c *Client) OpenAppLAN(ctx context.Context, name, forDuration string, allowUnrestricted bool) (AppLANOpen, error) {
 	var out AppLANOpen
-	err := c.do(ctx, http.MethodPost, lanOpenPath(name), appLANOpenRequest{For: forDuration}, &out)
+	err := c.do(ctx, http.MethodPost, lanOpenPath(name), appLANOpenRequest{For: forDuration, AllowUnrestricted: allowUnrestricted}, &out)
 	return out, err
 }
 

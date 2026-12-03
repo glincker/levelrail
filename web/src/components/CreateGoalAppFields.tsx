@@ -8,7 +8,7 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { FormErrorSummary } from '@/components/ui/form-error-summary'
 import { useCreateApp } from '../queries/apps'
 import { useAppForm } from '../hooks/useAppForm'
-import { getProjectScope } from '../lib/projectScope'
+import { defaultCreateProject } from '../lib/createProject'
 import { healthCheckFrom } from '../lib/healthCheckDefaults'
 import {
   buildCreateResourceSuccessHandler,
@@ -78,7 +78,7 @@ export function CreateGoalAppFields({
   }, [open])
 
   const onSubmit = handleSubmit((values) => {
-    const project = getProjectScope() || NO_PROJECT_VALUE
+    const project = defaultCreateProject() || NO_PROJECT_VALUE
     createApp.mutate(
       {
         name: values.name,

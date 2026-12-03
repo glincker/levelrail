@@ -179,7 +179,9 @@
       "source": "No se pudo conectar el repositorio",
       "build": "No se pudo iniciar la compilación"
     },
-    "failedResume": "El registro de la aplicación ya existe, pulsa Desplegar para continuar desde donde se detuvo."
+    "failedResume": "El registro de la aplicación ya existe, pulsa Desplegar para continuar desde donde se detuvo.",
+    "freeDisk": "Liberar espacio en disco",
+    "openApp": "Abrir la app"
   },
   "toast": {
     "created": "Creando \"{{name}}\".",
