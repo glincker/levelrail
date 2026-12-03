@@ -199,7 +199,19 @@
     "qr": {
       "open": "Mostrar código QR",
       "title": "Código QR de esta app",
-      "fallback": "Esta app es local. Escanea esta dirección pública en su lugar."
+      "fallback": "Esta app es local. Escanea esta dirección pública en su lugar.",
+      "locked": {
+        "local_only": "Esta dirección solo funciona en este equipo, así que un teléfono no puede abrirla. Añade un dominio o una dirección pública para desbloquear el código.",
+        "waiting_dns": "El dominio todavía no apunta aquí. El código se desbloquea cuando el DNS esté listo.",
+        "down": "La app todavía no responde. El código se desbloquea cuando esté lista.",
+        "unknown": "La dirección aún no está confirmada, así que no hay código que escanear."
+      },
+      "lockedLabel": "Código QR bloqueado",
+      "lanNote": "Este código solo funciona en dispositivos de la misma red privada.",
+      "lanShow": "Usar dirección de red privada",
+      "lanHide": "Ocultar código de red privada",
+      "addDomain": "Añadir un dominio",
+      "download": "Descargar SVG"
     },
     "deploy": {
       "title": "Último despliegue"

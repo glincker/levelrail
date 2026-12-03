@@ -199,7 +199,19 @@
     "qr": {
       "open": "Show QR code",
       "title": "QR code for this app",
-      "fallback": "This app is local. Scan this public address instead."
+      "fallback": "This app is local. Scan this public address instead.",
+      "locked": {
+        "local_only": "This address only works on this computer, so a phone cannot open it. Add a domain or public address to unlock the code.",
+        "waiting_dns": "The domain does not point here yet. The code unlocks once DNS is ready.",
+        "down": "The app is not answering yet. The code unlocks once it is ready.",
+        "unknown": "The address is not confirmed yet, so there is no code to scan."
+      },
+      "lockedLabel": "QR code locked",
+      "lanNote": "This code only works for devices on the same private network.",
+      "lanShow": "Use private network address",
+      "lanHide": "Hide private network code",
+      "addDomain": "Add a domain",
+      "download": "Download SVG"
     },
     "deploy": {
       "title": "Latest deploy"
