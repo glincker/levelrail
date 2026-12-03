@@ -426,6 +426,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runContext(prog, args[1:], stdout, stderr, lookupEnv)
 	case "prompt":
 		return runPrompt(prog, args[1:], stdout, stderr, lookupEnv)
+	case "agents":
+		return runAgents(prog, args[1:], stdout, stderr, lookupEnv)
 	case "mcp":
 		return runMCP(prog, args[1:], stdout, stderr, lookupEnv)
 	case "docs":

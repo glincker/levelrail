@@ -3,6 +3,7 @@ package mcptools
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -33,13 +34,18 @@ func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_onboarding_status",
-		Description: "Get whether the control plane's first-run onboarding flow has been completed.",
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.OnboardingStateResource, error) {
+		Description: "First-run state and setup steps; call this first.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, onboardingStatus, error) {
 		state, err := client.GetOnboardingState(ctx)
 		if err != nil {
-			return nil, apiclient.OnboardingStateResource{}, fmt.Errorf("get onboarding status: %w", err)
+			return nil, onboardingStatus{}, fmt.Errorf("get onboarding status: %w", err)
 		}
-		return nil, state, nil
+		out := onboardingStatus{OnboardingStateResource: state}
+		// An older server has no setup guide; the first-run state still answers.
+		if guide, err := client.GetSetupGuide(ctx); err == nil {
+			out.Next, out.Steps = guide.NextStep, setupStepLines(guide)
+		}
+		return nil, out, nil
 	})
 
 	addTool(server, &mcp.Tool{
@@ -63,6 +69,28 @@ func registerSystemTools(server *mcp.Server, client *apiclient.Client) {
 		}
 		return nil, result, nil
 	})
+}
+
+type onboardingStatus struct {
+	apiclient.OnboardingStateResource
+	Next  string   `json:"next,omitempty"`
+	Steps []string `json:"steps,omitempty"`
+}
+
+// setupStepLines renders one line per step to keep the tool's context cost small.
+func setupStepLines(g apiclient.SetupGuideResource) []string {
+	lines := make([]string, 0, len(g.Steps))
+	for _, s := range g.Steps {
+		line := fmt.Sprintf("%s [%s] %s (%s)", s.ID, s.State, s.Title, s.Href)
+		if s.Optional {
+			line += " optional"
+		}
+		if len(s.BlockedBy) > 0 {
+			line += " blocked by " + strings.Join(s.BlockedBy, ", ")
+		}
+		lines = append(lines, line)
+	}
+	return lines
 }
 
 type exposureSummaryItem struct {

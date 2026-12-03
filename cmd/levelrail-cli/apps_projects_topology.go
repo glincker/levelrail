@@ -10,6 +10,8 @@ import (
 // Every edge traces to a stored field; docs/service-topology-graph.md defines the edge kinds.
 func runAppsProjectsTopology(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps projects topology", "print the topology graph as JSON to stdout and nothing else", stderr)
+	format := fs.String("format", "", "print the graph as mermaid or dot text")
+	all := fs.Bool("all", false, "graph every project instead of one")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsProjectsTopologyUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -17,16 +19,35 @@ func runAppsProjectsTopology(prog string, args []string, stdout, stderr io.Write
 		return exitCode
 	}
 
-	id, ok := requireOneArg(fs, stderr, prog, "apps projects topology", "project id")
-	if !ok {
-		return exitUsage
+	id := ""
+	if !*all {
+		if id, ok = requireOneArg(fs, stderr, prog, "apps projects topology", "project id"); !ok {
+			return exitUsage
+		}
+	} else if fs.NArg() != 0 {
+		return usageError(stderr, prog, "apps projects topology --all takes no project id")
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	graph, err := client.GetProjectTopology(context.Background(), id)
+	if *format != "" {
+		text, err := client.RenderTopology(context.Background(), id, *format)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("render topology: %w", err))
+		}
+		_, _ = stdout.Write(text)
+		return exitOK
+	}
+
+	var graph projectTopologyResource
+	var err error
+	if *all {
+		graph, err = client.GetTopology(context.Background())
+	} else {
+		graph, err = client.GetProjectTopology(context.Background(), id)
+	}
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get project %q topology: %w", id, err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get topology: %w", err))
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, graph, func() { printProjectTopologyHuman(stdout, graph) }); err != nil {
@@ -38,7 +59,7 @@ func runAppsProjectsTopology(prog string, args []string, stdout, stderr io.Write
 
 func printProjectTopologyHuman(out io.Writer, g projectTopologyResource) {
 	if len(g.Nodes) == 0 {
-		_, _ = fmt.Fprintln(out, "no apps, databases, domains, or volumes in this project")
+		_, _ = fmt.Fprintln(out, "no apps, databases, domains, or volumes found")
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
@@ -65,7 +86,8 @@ func printProjectTopologyHuman(out io.Writer, g projectTopologyResource) {
 
 func appsProjectsTopologyUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps projects topology <id> [flags]
+  %[1]s apps projects topology <id> [--format mermaid|dot] [flags]
+  %[1]s apps projects topology --all [--format mermaid|dot] [flags]
 
 Shows a diagram-ready graph of one project's apps, databases, domains,
 and shared volumes: each edge is a real relationship (database binding,

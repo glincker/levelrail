@@ -13,14 +13,14 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | --- | ---: | ---: |
 | account | 5 | 315 |
 | alerts | 12 | 1141 |
-| apps | 19 | 2272 |
+| apps | 20 | 2436 |
 | audit | 2 | 253 |
 | backups | 14 | 992 |
 | builds | 5 | 454 |
 | canary | 4 | 450 |
 | dashboards | 2 | 133 |
 | databases | 11 | 743 |
-| deploys | 25 | 2957 |
+| deploys | 26 | 2995 |
 | diagnostics | 5 | 470 |
 | domains | 12 | 852 |
 | environments | 3 | 351 |
@@ -41,7 +41,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | nodes | 7 | 540 |
 | notifications | 3 | 213 |
 | orgs | 2 | 81 |
-| pipelines | 3 | 371 |
+| pipelines | 4 | 428 |
 | plugins | 3 | 158 |
 | previews | 2 | 114 |
 | registry | 3 | 206 |
@@ -51,17 +51,17 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | settings | 3 | 140 |
 | stacks | 4 | 438 |
 | storage | 5 | 549 |
-| system | 13 | 653 |
+| system | 13 | 646 |
 | teams | 2 | 88 |
 | templates | 2 | 118 |
 | webhooks | 1 | 124 |
-| **total** | **261** | **23865** |
+| **total** | **264** | **24117** |
 
 ## Default session (progressive disclosure)
 
 `levelrail-mcp` lists only a small core plus `list_toolsets`, `enable_toolset` and `disable_toolset`. Enabling a toolset adds its tools for the rest of the session and sends `tools/list_changed`; the table above is what each toolset costs. `--all` (or `APP_MCP_ALL=1`), `--toolsets` and `--tool-profile` keep the static listing for clients without `list_changed` support. The mode and the token's abilities bound every call either way.
 
-21 tools, 1924 estimated tokens (ratchet 3150, ceiling per toolset 4000).
+21 tools, 1999 estimated tokens (ratchet 3150, ceiling per toolset 4000).
 
 - `cancel_deploy`
 - `deploy_app`
@@ -89,7 +89,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 
 Select with `--tool-profile agent-core` or `APP_MCP_TOOL_PROFILE=agent-core`. It is an allowlist independent of the read-only, standard and full modes; the API token's abilities still apply.
 
-15 tools, 1577 estimated tokens (cap 4000).
+15 tools, 1652 estimated tokens (cap 4000).
 
 - `cancel_deploy`
 - `deploy_app`

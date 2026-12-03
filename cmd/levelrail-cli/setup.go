@@ -151,7 +151,6 @@ func setupNote(s apiclient.SetupGuideStep) string {
 func setupUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s setup [--api-url URL] [--profile NAME] [--device]  guided first run: sign in, pin the server, next steps
-  %[1]s setup [--api-url URL] [--profile NAME] [--device]  guided first run: sign in, pin the server, next steps
   %[1]s setup status [flags]       the Get started checklist and how ready this server is for production
   %[1]s setup next [flags]         the one step to do next
   %[1]s setup skip <step> [flags]  mark a step as skipped (undo with "setup undo")

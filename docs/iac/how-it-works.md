@@ -23,6 +23,8 @@ flowchart LR
 
 Every document is checked against the [schema](/iac/reference) first. If any document has an issue, nothing is planned. Then live state is read with your permissions and a plan is computed: create, update with a field level diff, delete (only with prune) or no change. Env values show as `(hidden)`. `levelrail-cli diff -f infra/` is a plan that exits 2 when something would change.
 
+To see what no stack owns yet, run `lrail stack unmanaged`.
+
 The plan carries a hash. The CLI, dashboard and MCP send it back so an apply proceeds only if live state still matches what was reviewed.
 
 ## Approve and apply

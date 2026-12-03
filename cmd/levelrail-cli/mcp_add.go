@@ -49,12 +49,17 @@ func mcpClientNames() string {
 func mcpUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s mcp add <client> [--mode agent-core|read-only|standard|full] [--dry-run] [--yes] [--json]
+  %[1]s mcp verify [client] [--api-url URL] [--token T] [--profile NAME] [--json]
 
 Adds the MCP server to a client's config file. Clients: %[2]s.
 Shows a diff and asks before writing; --yes skips the question (needed when
 not on a terminal). The API token is referenced by environment variable and
 never written into the file.
 --json prints {client, config_path, changed, dry_run, diff_summary} and never prompts.
+
+verify checks the configured client (every configured one when omitted): config
+entry, server binary, token, server reachability, abilities, mode and tool count.
+It exits non-zero when a check fails and prints a fix for each problem.
 `, prog, mcpClientNames())
 }
 
@@ -109,6 +114,9 @@ func mcpEntryTOML(existing string, o agentinit.Options) (string, error) {
 }
 
 func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "verify" {
+		return runMCPVerify(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	if len(args) == 0 || args[0] != "add" {
 		_, _ = fmt.Fprint(stderr, mcpUsage(prog))
 		return exitUsage
@@ -146,11 +154,7 @@ func runMCP(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 	if !agentinit.ValidMode(*mode) {
 		return fail(fmt.Sprintf("--mode must be agent-core, read-only, standard or full, got %q", *mode))
 	}
-	home, _ := os.UserHomeDir()
-	if h, ok := lookupEnv("HOME"); ok && h != "" {
-		home = h
-	}
-	cwd, _ := os.Getwd()
+	home, cwd := userDirs(lookupEnv)
 	path := c.path(home, cwd)
 	o := agentinit.Options{Names: initNames(prog, "", lookupEnv), Mode: *mode}
 	if u, ok := lookupEnv(agentinit.URLEnvVar); ok {
