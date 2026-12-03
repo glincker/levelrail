@@ -107,6 +107,9 @@ func (s *Spec) Validate() error {
 }
 
 func (svc *Service) validate(name string) error {
+	if err := svc.validateProcesses(name); err != nil {
+		return err
+	}
 	if _, err := ParseRestartPolicy(svc.Restart); err != nil {
 		return fmt.Errorf("spec: service %q: %w", name, err)
 	}

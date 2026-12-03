@@ -329,6 +329,35 @@ Defaults for a staged canary release (`levelrail-cli apps canary start --stages 
 | `max_error_rate` | number | `0.02` | Roll back when the canary's 5xx rate exceeds the stable release's by more than this fraction (0.02 is two points). |
 | `max_p95_ratio` | number | `1.5` | Roll back when the canary's p95 latency exceeds this multiple of the stable release's. |
 
+### `processes` (web, worker, release)
+
+One build, several processes. Every process runs the service's image with the same env, secrets and volumes, and they deploy and roll back together.
+
+```yaml
+services:
+  shop:
+    build: { type: dockerfile }
+    port: 3000
+    processes:
+      web: { replicas: 2 }
+      worker: { command: [bundle, exec, sidekiq], replicas: 2, resources: { memory: 512Mi } }
+      release: { command: [bin/rails, "db:migrate"], timeout: 10m }
+```
+
+| Name | Fields | Behaviour |
+| --- | --- | --- |
+| `web` | `command`, `replicas`, `resources` | Optional. Another way to write the service's own settings. Only web gets ports and domains. |
+| `release` | `command` (required), `timeout` | Runs once per new image in a fresh container before cutover. If it fails, the old release keeps serving and workers are not changed. |
+| any other name | `command` (required), `replicas` (default 1, `0` stops it), `resources` (`memory`, `cpu`) | A worker. It moves to a new image after web is ready, and is restarted if it exits. |
+
+- A failed release is not retried for the same image. Retry it with `levelrail apps release retry <app>`, or deploy a fix.
+- A release cut off by a control plane restart counts as failed, so a half applied migration is never rerun on its own.
+- Rolling back to an image that was already released does not run the command again.
+- Omitting `processes` keeps what is stored. `processes: {}` removes it.
+- Previews run the release command but start no workers.
+- Sleep when idle stops web only. Suspending the app stops workers too.
+- Not supported with `egress`, `restart`, or the `static` and `compose` build types.
+
 ### `Hooks`
 
 Shell commands the reconciler runs inside the service's own container via the Docker Engine API's exec facility (`sh -c <command>`), not by shelling out.

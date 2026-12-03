@@ -109,6 +109,11 @@
           "items": { "$ref": "#/$defs/volume" }
         },
         "hooks": { "description": "Commands run before and after a deploy.", "$ref": "#/$defs/hooks" },
+        "processes": {
+          "description": "Named processes run from this one build: web, release (gates the rollout) and workers.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/process" }
+        },
         "files": {
           "description": "Inline text files written into the container before it starts.",
           "type": "array",
@@ -512,6 +517,16 @@
         "content": { "description": "File contents.", "type": "string" },
         "mode": { "description": "Octal file mode.", "default": "0644", "type": "string", "pattern": "^0?[0-7]{3,4}$" },
         "secret": { "description": "Treat the content as a secret.", "type": "boolean" }
+      }
+    },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "description": "Argv run in a container of the service image.", "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "replicas": { "description": "Container count, 0 stops a worker.", "type": "integer", "minimum": 0 },
+        "resources": { "description": "Resource limits for this process.", "$ref": "#/$defs/resources" },
+        "timeout": { "description": "Release command time limit, for example 10m.", "type": "string" }
       }
     },
     "hooks": {

@@ -126,6 +126,10 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 	if err := commitPoint(req); err != nil {
 		return false, err
 	}
+	// Before any desired write or hold, so a new image never rolls out ungated.
+	if err := p.saveProcesses(ctx, req, desired); err != nil {
+		return false, err
+	}
 	if held, err := p.holdForLock(ctx, req, desired); held || err != nil {
 		return held, err
 	}
