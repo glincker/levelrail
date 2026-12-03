@@ -7,19 +7,31 @@
     <link rel="stylesheet" href="app.css" />
   </head>
   <body>
+    <header>
+      <img src="logo.png" alt="" width="32" height="32" />
+      <h1>Levelrail</h1>
+      <button id="refresh" type="button" class="quiet">Refresh</button>
+    </header>
     <main>
-      <header>
-        <h1>Levelrail</h1>
-        <button id="refresh" type="button">Refresh</button>
-      </header>
-      <ul id="profiles" aria-live="polite"></ul>
-      <p id="empty" hidden>No servers yet. Add the URL of your Levelrail.</p>
-      <form id="add" autocomplete="off">
-        <label>Name <input id="name" type="text" placeholder="Production" /></label>
-        <label>URL <input id="url" type="url" required placeholder="https://levelrail.example.com" /></label>
-        <button type="submit">Add server</button>
-        <p id="error" role="alert"></p>
-      </form>
+      <p id="error" role="alert" hidden></p>
+
+      <section aria-labelledby="local-title">
+        <h2 id="local-title">This Mac</h2>
+        <p class="hint">Your Mac is the server. It listens on this computer only, so other devices cannot reach it.</p>
+        <ul id="local" aria-live="polite"></ul>
+        <p id="cli-help" class="hint" hidden>Install the command line tool, then refresh: <code>curl -fsSL https://raw.githubusercontent.com/glincker/levelrail/main/install-cli.sh | sh</code></p>
+      </section>
+
+      <section aria-labelledby="remote-title">
+        <h2 id="remote-title">Remote servers</h2>
+        <ul id="profiles" aria-live="polite"></ul>
+        <p id="empty" class="hint" hidden>None yet. Add a Levelrail you already run elsewhere.</p>
+        <form id="add" autocomplete="off">
+          <label class="grow">Address <input id="url" type="url" required placeholder="https://levelrail.example.com" /></label>
+          <label>Name <input id="name" type="text" placeholder="Optional" /></label>
+          <button type="submit" class="primary">Add</button>
+        </form>
+      </section>
     </main>
     <script src="app.js"></script>
   </body>

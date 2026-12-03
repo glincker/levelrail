@@ -1,12 +1,14 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod local;
 mod notify;
 mod state;
 mod tray;
 mod updater;
 mod window;
 
+use levelrail_desktop_core::config::poll_interval;
 use levelrail_desktop_core::profile::ProfileStore;
 use levelrail_desktop_core::status::StatusTracker;
 use state::AppState;
@@ -30,7 +32,10 @@ fn main() {
             tray::install(app.handle())?;
             updater::start(app.handle());
             let handle = app.handle().clone();
-            tauri::async_runtime::spawn_blocking(move || commands::refresh(&handle));
+            tauri::async_runtime::spawn_blocking(move || loop {
+                commands::refresh(&handle);
+                std::thread::sleep(poll_interval());
+            });
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -48,6 +53,12 @@ fn main() {
             commands::remove_profile,
             commands::open_dashboard,
             commands::refresh_all,
+            local::local_status,
+            local::local_start,
+            local::local_stop,
+            local::local_setup,
+            local::local_open,
+            local::local_reveal_credentials,
         ])
         .run(tauri::generate_context!())
         .expect("failed to run the Levelrail desktop app");

@@ -72,7 +72,7 @@ pub fn remove_profile(app: AppHandle, id: String) -> Result<Vec<ProfileView>, St
 }
 
 #[tauri::command]
-pub fn open_dashboard(app: AppHandle, id: String) -> Result<(), String> {
+pub async fn open_dashboard(app: AppHandle, id: String) -> Result<(), String> {
     let profile = app
         .state::<AppState>()
         .store
@@ -81,6 +81,16 @@ pub fn open_dashboard(app: AppHandle, id: String) -> Result<(), String> {
         .get(&id)
         .cloned()
         .ok_or("profile not found")?;
+    open_checked(app, profile).await
+}
+
+/// Opens the window only for a server that answers; a failed load would be a blank page.
+pub async fn open_checked(app: AppHandle, profile: Profile) -> Result<(), String> {
+    let origin = profile.origin.clone();
+    tauri::async_runtime::spawn_blocking(move || health::probe(&origin, http_timeout()))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|why| format!("{} is not reachable: {why}", profile.origin))?;
     crate::window::open_dashboard(&app, &profile)
 }
 

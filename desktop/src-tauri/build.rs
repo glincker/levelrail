@@ -7,6 +7,12 @@ fn main() {
         "remove_profile",
         "open_dashboard",
         "refresh_all",
+        "local_status",
+        "local_start",
+        "local_stop",
+        "local_setup",
+        "local_open",
+        "local_reveal_credentials",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("tauri build failed");

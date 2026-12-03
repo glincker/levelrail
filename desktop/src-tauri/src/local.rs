@@ -1,0 +1,214 @@
+//! "This Mac": local runtimes driven through the installed CLI. Only a fixed
+//! runtime name crosses IPC, so the page cannot choose programs or arguments.
+
+use levelrail_desktop_core::config::{cli_timeout, setup_timeout};
+use levelrail_desktop_core::local::{self, Runtime, Tools};
+use levelrail_desktop_core::profile::Profile;
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+use tauri::{AppHandle, Manager};
+use tauri_plugin_opener::OpenerExt;
+
+const STATUS_TIMEOUT: Duration = Duration::from_secs(20);
+const GUEST_ASSET: &str = "levelrail-linux-arm64";
+const RELEASES: &str = "https://github.com/glincker/levelrail/releases/download";
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    Vm,
+    Dev,
+}
+
+#[derive(Serialize)]
+pub struct Report {
+    cli_found: bool,
+    vm: Runtime,
+    dev: Runtime,
+}
+
+fn no_cli() -> String {
+    "levelrail-cli is not installed".into()
+}
+
+fn call(t: &Tools, args: &[&str], timeout: Duration) -> Result<local::Output, String> {
+    let cli = t.cli.as_deref().ok_or_else(no_cli)?;
+    let mut c = t.command(cli);
+    c.args(args);
+    local::run(c, timeout)
+}
+
+fn expect_ok(r: Result<local::Output, String>) -> Result<(), String> {
+    let o = r?;
+    if o.ok {
+        Ok(())
+    } else {
+        Err(local::reason(&o.stderr))
+    }
+}
+
+fn status_of(t: &Tools, kind: Kind) -> Runtime {
+    if t.cli.is_none() {
+        return Runtime::Unavailable { detail: no_cli() };
+    }
+    let (args, parse): (&[&str], fn(&local::Output) -> Runtime) = match kind {
+        Kind::Vm if !cfg!(all(target_os = "macos", target_arch = "aarch64")) => {
+            return Runtime::Unavailable { detail: "needs a Mac with Apple silicon".into() }
+        }
+        Kind::Vm if t.limactl.is_none() => {
+            return Runtime::Unavailable { detail: "needs Lima: brew install lima".into() }
+        }
+        Kind::Vm => (&["vm", "status", "--json"], local::parse_vm_status),
+        Kind::Dev => (&["dev", "status", "--json"], local::parse_dev_status),
+    };
+    match call(t, args, STATUS_TIMEOUT) {
+        Ok(o) => parse(&o),
+        Err(detail) => Runtime::Error { detail },
+    }
+}
+
+async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn local_status() -> Result<Report, String> {
+    blocking(|| {
+        let t = local::discover();
+        Ok(Report { cli_found: t.cli.is_some(), vm: status_of(&t, Kind::Vm), dev: status_of(&t, Kind::Dev) })
+    })
+    .await
+}
+
+/// `dev` stays in the foreground, so it is detached and watched until it reports ready.
+fn start_dev(t: &Tools, log: &Path) -> Result<(), String> {
+    let cli = t.cli.as_deref().ok_or_else(no_cli)?;
+    if let Some(dir) = log.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let errors = std::fs::File::create(log).map_err(|e| e.to_string())?;
+    let mut c = t.command(cli);
+    // stdout is dropped on purpose: the first run prints the admin password there.
+    c.args(["dev", "start", "--no-open"]).stdout(Stdio::null()).stderr(errors);
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut c, 0);
+    let mut child = c.spawn().map_err(|e| format!("could not start: {e}"))?;
+    let deadline = Instant::now() + cli_timeout();
+    while Instant::now() < deadline {
+        if child.try_wait().map_err(|e| e.to_string())?.is_some() {
+            return Err(local::reason(&std::fs::read_to_string(log).unwrap_or_default()));
+        }
+        if matches!(status_of(t, Kind::Dev), Runtime::Running { .. }) {
+            std::thread::spawn(move || child.wait());
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_secs(1));
+    }
+    let _ = child.kill();
+    Err("the local instance did not become ready in time".into())
+}
+
+#[tauri::command]
+pub async fn local_start(app: AppHandle, kind: Kind) -> Result<(), String> {
+    let log = app.path().app_data_dir().map_err(|e| e.to_string())?.join("dev-start.log");
+    blocking(move || {
+        let t = local::discover();
+        match kind {
+            Kind::Vm => expect_ok(call(&t, &["vm", "start"], cli_timeout())),
+            Kind::Dev => start_dev(&t, &log),
+        }
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn local_stop(kind: Kind) -> Result<(), String> {
+    blocking(move || {
+        let args: &[&str] = match kind {
+            Kind::Vm => &["vm", "stop"],
+            Kind::Dev => &["dev", "stop"],
+        };
+        expect_ok(call(&local::discover(), args, cli_timeout()))
+    })
+    .await
+}
+
+fn tool(program: &str, args: &[&str], timeout: Duration) -> Result<local::Output, String> {
+    let mut c = Command::new(program);
+    c.args(args).stdin(Stdio::null());
+    let o = local::run(c, timeout)?;
+    if o.ok {
+        Ok(o)
+    } else {
+        Err(local::reason(&o.stderr))
+    }
+}
+
+/// Downloads the control plane that matches the CLI, verifies it and creates the VM.
+fn setup_vm(t: &Tools, dir: &Path) -> Result<(), String> {
+    let version = call(t, &["version"], STATUS_TIMEOUT)?;
+    let tag = local::parse_cli_version(&version.stdout).ok_or("this CLI is not a release build; install a released levelrail-cli")?;
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    let sums = tool("/usr/bin/curl", &["-fsSL", "--proto", "=https", &format!("{RELEASES}/{tag}/checksums.txt")], Duration::from_secs(60))?;
+    let want = local::checksum_for(&sums.stdout, GUEST_ASSET).ok_or("the release has no checksum for the control plane")?;
+    let bin: PathBuf = dir.join(format!("{GUEST_ASSET}-{tag}"));
+    let path = bin.to_str().ok_or("unsupported data folder path")?;
+    let matches = |p: &str| {
+        tool("/usr/bin/shasum", &["-a", "256", p], Duration::from_secs(120))
+            .map(|o| o.stdout.split_whitespace().next() == Some(want.as_str()))
+            .unwrap_or(false)
+    };
+    if !matches(path) {
+        tool("/usr/bin/curl", &["-fsSL", "--proto", "=https", "-o", path, &format!("{RELEASES}/{tag}/{GUEST_ASSET}")], setup_timeout())?;
+        if !matches(path) {
+            let _ = std::fs::remove_file(&bin);
+            return Err("the download did not match its published checksum".into());
+        }
+    }
+    expect_ok(call(t, &["vm", "init", "--control-plane-bin", path], setup_timeout()))
+}
+
+#[tauri::command]
+pub async fn local_setup(app: AppHandle) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("downloads");
+    blocking(move || setup_vm(&local::discover(), &dir)).await
+}
+
+#[tauri::command]
+pub async fn local_open(app: AppHandle, kind: Kind) -> Result<(), String> {
+    let status = blocking(move || Ok(status_of(&local::discover(), kind))).await?;
+    let Runtime::Running { url } = status else {
+        return Err("it is not running".into());
+    };
+    let (id, name) = match kind {
+        Kind::Vm => ("local-vm", "This Mac (VM)"),
+        Kind::Dev => ("local-dev", "This Mac (dev)"),
+    };
+    // The port can change between runs, and an old window would stay pinned to the old origin.
+    if let Some(w) = app.get_webview_window(&format!("dashboard-{id}")) {
+        if w.url().map(|u| !levelrail_desktop_core::nav::is_same_origin(&url, &u)).unwrap_or(true) {
+            let _ = w.destroy();
+        }
+    }
+    crate::commands::open_checked(app, Profile { id: id.into(), name: name.into(), origin: url }).await
+}
+
+/// Shows the first sign in file in the file manager; its content never enters the page.
+#[tauri::command]
+pub fn local_reveal_credentials(app: AppHandle, kind: Kind) -> Result<(), String> {
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    let file = match kind {
+        Kind::Vm => home.join("Library/Application Support/Levelrail/vm/admin-credentials"),
+        Kind::Dev => {
+            let o = call(&local::discover(), &["dev", "status", "--json"], STATUS_TIMEOUT)?;
+            let v: serde_json::Value = serde_json::from_str(&o.stdout).map_err(|e| e.to_string())?;
+            PathBuf::from(v.get("admin_file").and_then(|f| f.as_str()).ok_or("start it first")?)
+        }
+    };
+    if !file.is_file() {
+        return Err("no sign in file yet".into());
+    }
+    app.opener().reveal_item_in_dir(file).map_err(|e| e.to_string())
+}

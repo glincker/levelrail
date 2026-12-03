@@ -8,6 +8,12 @@
     "allow-add-profile",
     "allow-remove-profile",
     "allow-open-dashboard",
-    "allow-refresh-all"
+    "allow-refresh-all",
+    "allow-local-status",
+    "allow-local-start",
+    "allow-local-stop",
+    "allow-local-setup",
+    "allow-local-open",
+    "allow-local-reveal-credentials"
   ]
 }

@@ -4,6 +4,14 @@ use std::time::Duration;
 /// Probes the server's public `/healthz` endpoint. Certificate errors count as offline;
 /// there is no bypass.
 pub fn check(origin: &str, timeout: Duration) -> Status {
+    match probe(origin, timeout) {
+        Ok(()) => Status::Online,
+        Err(_) => Status::Offline,
+    }
+}
+
+/// Like `check`, but says why the server did not answer.
+pub fn probe(origin: &str, timeout: Duration) -> Result<(), String> {
     let url = format!("{}/healthz", origin.trim_end_matches('/'));
     let agent = ureq::AgentBuilder::new()
         .timeout(timeout)
@@ -17,12 +25,14 @@ pub fn check(origin: &str, timeout: Duration) -> Status {
                 .and_then(|v| v.get("status").and_then(|s| s.as_str()).map(|s| s == "ok"))
                 .unwrap_or(false);
             if ok {
-                Status::Online
+                Ok(())
             } else {
-                Status::Offline
+                Err("the address answered but is not a healthy Levelrail".into())
             }
         }
-        _ => Status::Offline,
+        Ok(resp) => Err(format!("the server answered with HTTP {}", resp.status())),
+        Err(ureq::Error::Status(code, _)) => Err(format!("the server answered with HTTP {code}")),
+        Err(ureq::Error::Transport(t)) => Err(t.to_string()),
     }
 }
 

@@ -27,10 +27,13 @@ pub fn normalize_profile_url(input: &str) -> Result<String, UrlError> {
     Ok(url.origin().ascii_serialization())
 }
 
-// Only the two names the product documents; other loopback forms stay https only.
+/// Host name the managed VM serves its dashboard on; it resolves to loopback.
+const VM_DASHBOARD_HOST: &str = "levelrail.localhost";
+
+// Only the names the product documents; other loopback forms stay https only.
 fn is_loopback_name(host: &Host<&str>) -> bool {
     match host {
-        Host::Domain(d) => d.eq_ignore_ascii_case("localhost"),
+        Host::Domain(d) => d.eq_ignore_ascii_case("localhost") || d.eq_ignore_ascii_case(VM_DASHBOARD_HOST),
         Host::Ipv4(ip) => ip.octets() == [127, 0, 0, 1],
         Host::Ipv6(_) => false,
     }
@@ -53,6 +56,8 @@ mod tests {
     fn http_only_for_localhost() {
         assert_eq!(normalize_profile_url("http://localhost:8080").unwrap(), "http://localhost:8080");
         assert_eq!(normalize_profile_url("http://127.0.0.1:9").unwrap(), "http://127.0.0.1:9");
+        assert_eq!(normalize_profile_url("http://levelrail.localhost:8090/").unwrap(), "http://levelrail.localhost:8090");
+        assert_eq!(normalize_profile_url("http://evil.localhost"), Err(UrlError::InsecureScheme));
         assert_eq!(normalize_profile_url("http://example.com"), Err(UrlError::InsecureScheme));
         assert_eq!(normalize_profile_url("http://127.0.0.2"), Err(UrlError::InsecureScheme));
         assert_eq!(normalize_profile_url("http://[::1]:80"), Err(UrlError::InsecureScheme));

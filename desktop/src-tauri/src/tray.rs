@@ -63,7 +63,12 @@ fn handle(app: &AppHandle, id: &str) {
                 tray_model::resolve_active(store.list(), chosen.as_deref()).cloned()
             };
             if let Some(p) = profile {
-                let _ = crate::window::open_dashboard(app, &p);
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = crate::commands::open_checked(app.clone(), p).await {
+                        crate::notify::open_failed(&app, &e);
+                    }
+                });
             }
         }
         Action::Select(pid) => {

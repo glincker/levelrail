@@ -12,3 +12,7 @@ pub fn status_changed(app: &AppHandle, profile_name: &str, t: &Transition) {
         .body(format!("{}: {} to {}", profile_name, t.from.label(), t.to.label()))
         .show();
 }
+
+pub fn open_failed(app: &AppHandle, why: &str) {
+    let _ = app.notification().builder().title("Levelrail").body(why).show();
+}

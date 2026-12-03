@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-local-setup"
+description = "Enables the local_setup command without any pre-configured scope."
+commands.allow = ["local_setup"]
+
+[[permission]]
+identifier = "deny-local-setup"
+description = "Denies the local_setup command without any pre-configured scope."
+commands.deny = ["local_setup"]

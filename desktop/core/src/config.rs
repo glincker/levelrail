@@ -9,10 +9,26 @@ pub fn http_timeout() -> Duration {
 }
 
 pub fn timeout_from(raw: Option<&str>) -> Duration {
-    let secs = raw
-        .and_then(|v| v.trim().parse::<u64>().ok())
-        .filter(|v| *v > 0)
-        .unwrap_or(DEFAULT_TIMEOUT_SECONDS);
+    secs_from(raw, DEFAULT_TIMEOUT_SECONDS)
+}
+
+/// Seconds between background status checks, from `APP_DESKTOP_POLL_SECONDS`.
+pub fn poll_interval() -> Duration {
+    secs_from(std::env::var("APP_DESKTOP_POLL_SECONDS").ok().as_deref(), 30)
+}
+
+/// Upper bound for starting or stopping a local runtime, from `APP_DESKTOP_CLI_TIMEOUT_SECONDS`.
+pub fn cli_timeout() -> Duration {
+    secs_from(std::env::var("APP_DESKTOP_CLI_TIMEOUT_SECONDS").ok().as_deref(), 300)
+}
+
+/// Upper bound for downloading and creating the VM, from `APP_DESKTOP_SETUP_TIMEOUT_SECONDS`.
+pub fn setup_timeout() -> Duration {
+    secs_from(std::env::var("APP_DESKTOP_SETUP_TIMEOUT_SECONDS").ok().as_deref(), 1800)
+}
+
+pub fn secs_from(raw: Option<&str>, default: u64) -> Duration {
+    let secs = raw.and_then(|v| v.trim().parse::<u64>().ok()).filter(|v| *v > 0).unwrap_or(default);
     Duration::from_secs(secs)
 }
 

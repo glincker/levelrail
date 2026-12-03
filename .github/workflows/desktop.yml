@@ -54,7 +54,12 @@ jobs:
 
       - name: Bundle unsigned (macOS)
         if: runner.os == 'macOS'
-        run: cargo tauri build --ci --bundles dmg
+        run: cargo tauri build --ci --bundles app,dmg
+
+      # An unsealed bundle opens as "damaged" once downloaded on Apple silicon.
+      - name: Verify app signature (macOS)
+        if: runner.os == 'macOS'
+        run: codesign --verify --deep --strict --verbose=2 target/release/bundle/macos/Levelrail.app
 
       - name: Bundle unsigned (Windows)
         if: runner.os == 'Windows'

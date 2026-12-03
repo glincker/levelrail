@@ -1,0 +1,248 @@
+//! Drives the local runtimes through the Levelrail CLI. The app never reimplements them.
+
+use crate::url_rules::normalize_profile_url;
+use serde::{Deserialize, Serialize};
+use std::ffi::OsString;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+pub const CLI_NAME: &str = "levelrail-cli";
+const CLI_ENV: &str = "APP_DESKTOP_CLI";
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum Runtime {
+    /// A prerequisite is missing; `detail` says which.
+    Unavailable { detail: String },
+    NotSetUp,
+    Stopped,
+    Running { url: String },
+    Error { detail: String },
+}
+
+/// GUI apps start with a minimal PATH, so the usual install folders are added.
+pub fn search_dirs(home: Option<&Path>, path: Option<OsString>) -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = path.map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
+    if let Some(h) = home {
+        dirs.push(h.join(".local/bin"));
+    }
+    dirs.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"].map(PathBuf::from));
+    let mut seen = std::collections::HashSet::new();
+    dirs.retain(|d| seen.insert(d.clone()));
+    dirs
+}
+
+pub fn find_tool(name: &str, dirs: &[PathBuf]) -> Option<PathBuf> {
+    dirs.iter().map(|d| d.join(name)).find(|p| p.is_file())
+}
+
+pub struct Tools {
+    pub cli: Option<PathBuf>,
+    pub limactl: Option<PathBuf>,
+    pub path: OsString,
+}
+
+pub fn discover() -> Tools {
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let dirs = search_dirs(home.as_deref(), std::env::var_os("PATH"));
+    let cli = match std::env::var_os(CLI_ENV) {
+        Some(p) => Some(PathBuf::from(p)).filter(|p| p.is_file()),
+        None => find_tool(CLI_NAME, &dirs),
+    };
+    Tools {
+        cli,
+        limactl: find_tool("limactl", &dirs),
+        path: std::env::join_paths(&dirs).unwrap_or_default(),
+    }
+}
+
+impl Tools {
+    pub fn command(&self, program: &Path) -> Command {
+        let mut c = Command::new(program);
+        c.env("PATH", &self.path).env("APP_VM_EXPERIMENTAL", "on").stdin(Stdio::null());
+        c
+    }
+}
+
+pub struct Output {
+    pub ok: bool,
+    pub stdout: String,
+    pub stderr: String,
+}
+
+/// Runs a command and kills it when the deadline passes, so a hung tool cannot freeze the app.
+pub fn run(mut cmd: Command, timeout: Duration) -> Result<Output, String> {
+    let mut child = cmd
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("could not start: {e}"))?;
+    let drain = |r: Option<Box<dyn Read + Send>>| {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut s = String::new();
+            if let Some(mut r) = r {
+                let _ = r.read_to_string(&mut s);
+            }
+            let _ = tx.send(s);
+        });
+        rx
+    };
+    let out = drain(child.stdout.take().map(|r| Box::new(r) as Box<dyn Read + Send>));
+    let err = drain(child.stderr.take().map(|r| Box::new(r) as Box<dyn Read + Send>));
+    let deadline = Instant::now() + timeout;
+    let status = loop {
+        if let Some(s) = child.try_wait().map_err(|e| e.to_string())? {
+            break s;
+        }
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(format!("timed out after {} seconds", timeout.as_secs()));
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    };
+    // A grandchild can keep the pipe open after exit, so reading is bounded too.
+    let grace = Duration::from_secs(2);
+    Ok(Output {
+        ok: status.success(),
+        stdout: out.recv_timeout(grace).unwrap_or_default(),
+        stderr: err.recv_timeout(grace).unwrap_or_default(),
+    })
+}
+
+/// Last non empty line, which is where the CLI puts its reason.
+pub fn reason(stderr: &str) -> String {
+    stderr
+        .lines()
+        .rev()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .unwrap_or("the command failed without a message")
+        .to_string()
+}
+
+fn running(url: &str) -> Runtime {
+    match normalize_profile_url(url) {
+        Ok(url) => Runtime::Running { url },
+        Err(e) => Runtime::Error { detail: format!("unexpected dashboard address: {e}") },
+    }
+}
+
+#[derive(Deserialize)]
+struct DevStatus {
+    running: bool,
+    #[serde(default)]
+    dashboard_url: String,
+}
+
+pub fn parse_dev_status(o: &Output) -> Runtime {
+    if !o.ok {
+        return Runtime::Error { detail: reason(&o.stderr) };
+    }
+    match serde_json::from_str::<DevStatus>(&o.stdout) {
+        Ok(s) if s.running => running(&s.dashboard_url),
+        Ok(_) => Runtime::Stopped,
+        Err(_) => Runtime::Error { detail: "unreadable status from the CLI; update it".into() },
+    }
+}
+
+#[derive(Deserialize)]
+struct VmStatus {
+    state: String,
+    #[serde(default)]
+    dashboard_url: String,
+}
+
+pub fn parse_vm_status(o: &Output) -> Runtime {
+    if !o.ok {
+        if o.stderr.contains("not initialised") {
+            return Runtime::NotSetUp;
+        }
+        return Runtime::Error { detail: reason(&o.stderr) };
+    }
+    match serde_json::from_str::<VmStatus>(&o.stdout) {
+        Ok(s) => match s.state.as_str() {
+            "running" => running(&s.dashboard_url),
+            "not created" => Runtime::NotSetUp,
+            _ => Runtime::Stopped,
+        },
+        Err(_) => Runtime::Error { detail: "unreadable status from the CLI; update it".into() },
+    }
+}
+
+/// Release tag from `levelrail-cli version`, used to fetch the matching control plane.
+pub fn parse_cli_version(stdout: &str) -> Option<String> {
+    let v = stdout.lines().find_map(|l| l.trim().strip_prefix("cli version:"))?.trim();
+    let digits = v.strip_prefix('v')?;
+    let ok = digits.split('.').count() == 3 && digits.split('.').all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()));
+    ok.then(|| v.to_string())
+}
+
+/// Expected sha256 of `asset` from a `checksums.txt` body.
+pub fn checksum_for(checksums: &str, asset: &str) -> Option<String> {
+    checksums.lines().find_map(|l| {
+        let mut it = l.split_whitespace();
+        let (sum, name) = (it.next()?, it.next()?);
+        let hex = sum.len() == 64 && sum.bytes().all(|b| b.is_ascii_hexdigit());
+        (hex && name.trim_start_matches('*') == asset).then(|| sum.to_ascii_lowercase())
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn out(ok: bool, stdout: &str, stderr: &str) -> Output {
+        Output { ok, stdout: stdout.into(), stderr: stderr.into() }
+    }
+
+    #[test]
+    fn dev_states() {
+        assert_eq!(parse_dev_status(&out(true, r#"{"running":false,"data_dir":"/x"}"#, "")), Runtime::Stopped);
+        assert_eq!(
+            parse_dev_status(&out(true, r#"{"running":true,"dashboard_url":"http://127.0.0.1:8080"}"#, "")),
+            Runtime::Running { url: "http://127.0.0.1:8080".into() }
+        );
+        assert!(matches!(
+            parse_dev_status(&out(true, r#"{"running":true,"dashboard_url":"http://evil.example.com"}"#, "")),
+            Runtime::Error { .. }
+        ));
+        assert!(matches!(parse_dev_status(&out(true, "nope", "")), Runtime::Error { .. }));
+    }
+
+    #[test]
+    fn vm_states() {
+        assert_eq!(parse_vm_status(&out(false, "", "x vm status: not initialised; run init\n")), Runtime::NotSetUp);
+        assert_eq!(parse_vm_status(&out(true, r#"{"state":"stopped"}"#, "")), Runtime::Stopped);
+        assert_eq!(
+            parse_vm_status(&out(true, r#"{"state":"running","dashboard_url":"http://levelrail.localhost:8090/"}"#, "")),
+            Runtime::Running { url: "http://levelrail.localhost:8090".into() }
+        );
+        assert_eq!(parse_vm_status(&out(false, "", "a\nboom\n\n")), Runtime::Error { detail: "boom".into() });
+    }
+
+    #[test]
+    fn version_and_checksum() {
+        assert_eq!(parse_cli_version("cli version:      v1.5.18\ncommit: x\n"), Some("v1.5.18".into()));
+        assert_eq!(parse_cli_version("cli version: dev\n"), None);
+        assert_eq!(parse_cli_version("cli version: v1.5.18/../x\n"), None);
+        let sum = "a".repeat(64);
+        let body = format!("{sum}  levelrail-linux-arm64\n{}  other\n", "b".repeat(64));
+        assert_eq!(checksum_for(&body, "levelrail-linux-arm64"), Some(sum));
+        assert_eq!(checksum_for(&body, "missing"), None);
+    }
+
+    #[test]
+    fn finds_tools_and_times_out() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("levelrail-cli"), b"").unwrap();
+        let dirs = search_dirs(None, Some(dir.path().as_os_str().to_os_string()));
+        assert_eq!(find_tool("levelrail-cli", &dirs), Some(dir.path().join("levelrail-cli")));
+        let mut c = Command::new("/bin/sleep");
+        c.arg("5");
+        assert!(run(c, Duration::from_millis(200)).is_err());
+    }
+}

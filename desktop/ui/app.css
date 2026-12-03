@@ -1,21 +1,34 @@
-:root { color-scheme: light dark; --fg: #0f1a1f; --bg: #ffffff; --muted: #5b6b73; --line: #d5dde1; --accent: #107292; --bad: #b42318; --good: #0f7a4a; }
-@media (prefers-color-scheme: dark) { :root { --fg: #e6eef1; --bg: #0c1519; --muted: #8fa1a9; --line: #22343c; --accent: #58b1ce; --bad: #f87171; --good: #4ade80; } }
-body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
-main { padding: 16px; display: grid; gap: 14px; }
-header { display: flex; justify-content: space-between; align-items: center; }
-h1 { font-size: 18px; margin: 0; }
+:root { color-scheme: light dark; --fg: #0f1a1f; --bg: #f5f8f9; --card: #ffffff; --muted: #566770; --line: #dbe3e7; --accent: #107292; --accent-fg: #ffffff; --bad: #b42318; --good: #0f7a4a; --warn: #b7791f; }
+@media (prefers-color-scheme: dark) { :root { --fg: #e6eef1; --bg: #0b1317; --card: #111d23; --muted: #93a6ae; --line: #22343c; --accent: #2fb3dc; --accent-fg: #06232c; --bad: #f87171; --good: #4ade80; --warn: #fbbf24; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 13px/1.45 -apple-system, system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+header { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+h1 { font-size: 16px; margin: 0; flex: 1; letter-spacing: -0.01em; }
+main { padding: 20px; display: grid; gap: 24px; }
+section { display: grid; gap: 8px; }
+h2 { font-size: 13px; margin: 0; }
+.hint, .detail { color: var(--muted); font-size: 12px; margin: 0; }
+code { font-family: ui-monospace, monospace; font-size: 11px; user-select: all; overflow-wrap: anywhere; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-li .info { flex: 1; min-width: 0; }
-li .name { font-weight: 600; }
-li .origin { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.info { flex: 1 1 220px; min-width: 0; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.detail { overflow-wrap: anywhere; }
+.actions { display: flex; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
 .dot.online { background: var(--good); }
 .dot.offline { background: var(--bad); }
-form { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
-label { display: grid; gap: 4px; color: var(--muted); }
-input { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--fg); background: var(--bg); }
-button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); color: var(--fg); background: transparent; cursor: pointer; }
+.dot.busy { background: var(--warn); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .dot.busy { animation: none; } }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding-top: 4px; }
+label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+label.grow { flex: 1 1 240px; }
+input { font: inherit; width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--fg); background: var(--card); }
+button { font: inherit; font-weight: 500; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); color: var(--fg); background: var(--card); cursor: pointer; }
+button:hover { border-color: var(--accent); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-form button { background: var(--accent); color: #fff; border-color: var(--accent); }
-#error { color: var(--bad); margin: 0; min-height: 1.4em; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+#error { margin: 0; padding: 10px 12px; border: 1px solid var(--bad); border-radius: 8px; color: var(--bad); overflow-wrap: anywhere; }

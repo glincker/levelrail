@@ -8,6 +8,13 @@ description: A small macOS and Windows app that watches your Levelrail servers f
 
 The desktop app is a thin native shell around your own Levelrail dashboard. The source lives in the `desktop/` folder of the repository and is one Tauri 2 codebase for macOS and Windows. This page describes what works today.
 
+## Run it on this Mac
+
+The app can drive a Levelrail on the same computer through the installed `levelrail-cli`. Both choices listen on loopback only.
+
+- **Private VM** uses the experimental [desktop runtime](desktop-runtime.md). It needs Apple silicon and Lima. Set up downloads the control plane that matches your CLI version, checks it against the release checksums and creates the VM.
+- **Developer mode** runs `levelrail-cli dev` against your existing Docker. It needs a control plane binary for your system, which releases do not ship for macOS yet.
+
 ## What it does
 
 - Adds a server profile from a URL. The URL must use `https`. Plain `http` is accepted only for `localhost` and `127.0.0.1`. A URL with a username or password is rejected, and only the origin (scheme, host, port) is kept.
@@ -28,8 +35,7 @@ Updates use the Tauri updater and are off until you set both variables below. Th
 
 
 - No sign in handling beyond the dashboard's own login page. The app stores no credentials, tokens or cookies of its own.
-- No background polling. Status is checked at startup, when you add a profile, and when you press refresh.
-- No per-profile separation of cookies, no local VM control, no autostart.
+- No per-profile separation of cookies, no autostart.
 - No signing or notarization. CI builds an unsigned DMG (macOS) and NSIS installer (Windows) as workflow artifacts. They are not published as a download, and the OS will warn on first launch.
 - Not tested on Windows by hand. The Windows build is compiled and unit tested in CI only.
 
@@ -54,6 +60,10 @@ cargo build -p levelrail-desktop
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_DESKTOP_HTTP_TIMEOUT_SECONDS` | `10` | Timeout for the health check request. Invalid or zero values use the default. |
+| `APP_DESKTOP_POLL_SECONDS` | `30` | Seconds between status checks of your servers. |
+| `APP_DESKTOP_CLI` | unset | Path to `levelrail-cli` when it is not in a usual install folder. |
+| `APP_DESKTOP_CLI_TIMEOUT_SECONDS` | `300` | Upper bound for starting or stopping a local runtime. |
+| `APP_DESKTOP_SETUP_TIMEOUT_SECONDS` | `1800` | Upper bound for downloading and creating the VM. |
 | `APP_DESKTOP_UPDATE_ENDPOINT` | unset | HTTPS URL of the update feed. Updates stay off while this or the key is unset. |
 | `APP_DESKTOP_UPDATE_PUBKEY` | unset | Public key that update signatures are checked against. |
 | `APP_DESKTOP_UPDATE_CHECK_HOURS` | `24` | Hours between update checks. Invalid or zero values use the default. |
