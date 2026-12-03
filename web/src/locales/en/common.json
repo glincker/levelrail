@@ -148,6 +148,11 @@
     "cancelled": "Automatic redirect cancelled.",
     "passwordInstead": "Sign in with a password instead"
   },
+  "insecureBanner": {
+    "title": "This connection is not encrypted",
+    "body": "Your password and session travel in plain text. Use your own domain, or the free HTTPS address if this server is reachable from the internet on ports 80 and 443.",
+    "action": "Set up HTTPS"
+  },
   "sessionEnded": {
     "notice": "You were signed out because your session ended, for example after an upgrade or restart. Sign in again to continue. API tokens are not affected."
   },

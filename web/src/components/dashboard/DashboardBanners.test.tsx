@@ -41,6 +41,10 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => true }))
+const connection = vi.hoisted(() => ({ insecure: true }))
+vi.mock('../../lib/connection', () => ({
+  isInsecureRemoteConnection: () => connection.insecure,
+}))
 
 const HTTPS_TITLE = 'This dashboard is on plain HTTP'
 const DOCTOR_TITLE_ONE = 'Doctor found 1 problem'
@@ -103,6 +107,7 @@ function renderBanners() {
 }
 
 afterEach(() => {
+  connection.insecure = true
   vi.unstubAllGlobals()
 })
 
@@ -124,5 +129,15 @@ describe('dashboard notices', () => {
 
     expect(await screen.findByText(HTTPS_TITLE)).toBeInTheDocument()
     expect(await screen.findByText(DOCTOR_TITLE_ONE)).toBeInTheDocument()
+  })
+
+  it('shows no HTTPS banner on a local connection', async () => {
+    connection.insecure = false
+    stubApi([failingCheck('disk_free', 'Free disk space')])
+    renderBanners()
+
+    expect(await screen.findByText(DOCTOR_TITLE_ONE)).toBeInTheDocument()
+    expect(screen.queryByText(HTTPS_TITLE)).not.toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalledWith('/api/v1/settings/ingress/https')
   })
 })

@@ -148,6 +148,11 @@
     "cancelled": "Redirecionamento automático cancelado.",
     "passwordInstead": "Entrar com uma senha"
   },
+  "insecureBanner": {
+    "title": "Esta conexão não é criptografada",
+    "body": "Sua senha e sua sessão trafegam em texto puro. Use seu próprio domínio, ou o endereço HTTPS gratuito se este servidor puder ser acessado pela internet nas portas 80 e 443.",
+    "action": "Configurar HTTPS"
+  },
   "sessionEnded": {
     "notice": "Você foi desconectado porque sua sessão terminou, por exemplo após uma atualização ou reinício. Faça login novamente para continuar. Os tokens de API não são afetados."
   },

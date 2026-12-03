@@ -148,6 +148,11 @@
     "cancelled": "已取消自动重定向。",
     "passwordInstead": "改用密码登录"
   },
+  "insecureBanner": {
+    "title": "此连接未加密",
+    "body": "你的密码和会话以明文传输。请使用自己的域名；如果可以从互联网通过 80 和 443 端口访问此服务器，也可以使用免费的 HTTPS 地址。",
+    "action": "设置 HTTPS"
+  },
   "sessionEnded": {
     "notice": "由于会话已结束（例如升级或重启之后），你已退出登录。请重新登录以继续。API 令牌不受影响。"
   },

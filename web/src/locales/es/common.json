@@ -114,6 +114,11 @@
     "cancelled": "Redirección automática cancelada.",
     "passwordInstead": "Iniciar sesión con contraseña"
   },
+  "insecureBanner": {
+    "title": "Esta conexión no está cifrada",
+    "body": "Tu contraseña y tu sesión viajan en texto plano. Usa tu propio dominio, o la dirección HTTPS gratuita si este servidor es accesible desde internet por los puertos 80 y 443.",
+    "action": "Configurar HTTPS"
+  },
   "sessionEnded": {
     "notice": "Se cerró tu sesión porque terminó, por ejemplo tras una actualización o un reinicio. Inicia sesión de nuevo para continuar. Los tokens de API no se ven afectados."
   },
