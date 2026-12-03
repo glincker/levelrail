@@ -25,6 +25,9 @@ const (
 	testAdminPassword = "correct-horse-battery-staple"
 )
 
+// testTempDirs outlive any one test, so TestMain removes them after the run.
+var testTempDirs []string
+
 // openTestDB opens a fresh temp-file SQLite store, the same pattern
 // internal/store's own tests use (internal/store/store_test.go), not a
 // mock: the project favors real behavior under test, and the store
@@ -47,6 +50,7 @@ func migrationTemplateDB(t testing.TB) string {
 			migrationTemplateErr = err
 			return
 		}
+		testTempDirs = append(testTempDirs, dir)
 		path := filepath.Join(dir, "template.db")
 		db, err := store.Open(context.Background(), path)
 		if err != nil {

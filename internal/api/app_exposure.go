@@ -268,6 +268,10 @@ func (rt *Router) planExposure(ctx context.Context, svc *store.DesiredService, r
 }
 
 func (rt *Router) planDirect(ctx context.Context, svc *store.DesiredService, req exposureRequest, curMode string, plan *exposurePlan) *exposureError {
+	// Moving the port of a temporary opening would publish it with no limit or expiry.
+	if req.Mode == "" && req.HostPort != nil && (svc.HostPort == nil || *req.HostPort != *svc.HostPort) && rt.hasLANOpen(ctx, svc) {
+		return &exposureError{http.StatusConflict, `this app is temporarily open on your network: close it first, or set mode "direct" to publish it for good`}
+	}
 	taken := rt.takenHostPorts(ctx, svc.Name)
 	for _, p := range rt.selfHostPorts(ctx, svc) {
 		if h, ok := taken[p]; ok && h.Kind == holderKindListener {
@@ -302,8 +306,8 @@ func (rt *Router) planDirect(ctx context.Context, svc *store.DesiredService, req
 		prevPort = strconv.Itoa(*svc.HostPort)
 	}
 	plan.HostPort = want
-	// A specific address is never widened unless direct mode is asked for, or a temporary opening is taken over.
-	if req.Mode != exposureModeDirect && specificBind(svc.BindAddress) && !rt.takesOverLANOpen(ctx, svc, req) {
+	// A specific address is never widened unless direct mode is asked for.
+	if req.Mode != exposureModeDirect && specificBind(svc.BindAddress) {
 		plan.BindAddress = svc.BindAddress
 	} else {
 		plan.BindAddress = bindaddr.Public
@@ -341,8 +345,13 @@ func sameBind(a, b string) bool {
 
 // takesOverLANOpen is true when req replaces an active temporary opening with a lasting exposure.
 func (rt *Router) takesOverLANOpen(ctx context.Context, svc *store.DesiredService, req exposureRequest) bool {
+	return req.Mode != "" && rt.hasLANOpen(ctx, svc)
+}
+
+// hasLANOpen is true while svc is still published at a temporary opening's address.
+func (rt *Router) hasLANOpen(ctx context.Context, svc *store.DesiredService) bool {
 	st, ok := rt.apps.(lanOpenStore)
-	if !ok || (req.Mode == "" && req.HostPort == nil) {
+	if !ok {
 		return false
 	}
 	o, err := st.GetAppLANOpen(ctx, svc.Name)

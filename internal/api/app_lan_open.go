@@ -143,6 +143,11 @@ func isLoopbackBind(v string) bool {
 
 // planLANOpen returns the exposure plan bound to the private address, or why it is refused.
 func (rt *Router) planLANOpen(ctx context.Context, svc *store.DesiredService) (exposurePlan, string, *lanOpenBlock) {
+	return rt.planLANOpenProbed(ctx, svc, false)
+}
+
+// planLANOpenProbed may reuse recent DNS and firewall probes, for previews only.
+func (rt *Router) planLANOpenProbed(ctx context.Context, svc *store.DesiredService, cached bool) (exposurePlan, string, *lanOpenBlock) {
 	var none exposurePlan
 	if svc.NodeID != "" {
 		return none, "", &lanOpenBlock{http.StatusConflict, lanOpenBlockedRemoteNode, "only apps on the control plane's own server can be opened on the network"}
@@ -160,7 +165,7 @@ func (rt *Router) planLANOpen(ctx context.Context, svc *store.DesiredService) (e
 	if addr == "" {
 		return none, "", &lanOpenBlock{http.StatusConflict, lanOpenBlockedNoLAN, "this server has no private network address with a usable subnet"}
 	}
-	if why := rt.lanOpenBehindNAT(ctx); why != "" {
+	if why := rt.lanProbe(ctx, cached, "nat:"+rt.publicHost, func() string { return rt.lanOpenBehindNAT(ctx) }); why != "" {
 		return none, "", &lanOpenBlock{http.StatusConflict, lanOpenBlockedNAT, why}
 	}
 	frozen, why, err := rt.freezeCheck(ctx, svc.Name)
@@ -186,7 +191,8 @@ func (rt *Router) planLANOpen(ctx context.Context, svc *store.DesiredService) (e
 	}
 	plan.Recreates = true
 	plan.Warnings = append(plan.Warnings, lanOpenWarningAnyone)
-	if why := rt.lanOpenUnenforceable(ctx, plan.HostPort, subnet); why != "" {
+	fwKey := fmt.Sprintf("fw:%d:%s", plan.HostPort, subnet)
+	if why := rt.lanProbe(ctx, cached, fwKey, func() string { return rt.lanOpenUnenforceable(ctx, plan.HostPort, subnet) }); why != "" {
 		return none, "", &lanOpenBlock{http.StatusConflict, lanOpenBlockedFirewall, why}
 	}
 	return plan, subnet, nil
@@ -221,7 +227,7 @@ func (rt *Router) lanOpenState(ctx context.Context, svc *store.DesiredService, s
 		res.Restore = &lanOpenRestore{BindAddress: prev.BindAddress, HostPort: prev.HostPort, PublishedPorts: prev.PublishedPorts}
 		return res, nil
 	}
-	plan, _, block := rt.planLANOpen(ctx, svc)
+	plan, _, block := rt.planLANOpenProbed(ctx, svc, true)
 	if block != nil {
 		res.Blocked, res.Reason = block.code, block.msg
 		return res, nil

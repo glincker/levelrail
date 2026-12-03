@@ -158,3 +158,19 @@ func TestDomainSectionsRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestDomainPlanHidesSecretRedirectTarget(t *testing.T) {
+	canary := "https://user:" + "hunter2value" + "@old.example.com/"
+	for _, c := range flatChanges(sectionRedirect, map[string]any{"to": canary}, map[string]any{"to": "https://new.example.com/"}) {
+		if c.Old != "(hidden)" || c.New != "https://new.example.com/" {
+			t.Fatalf("change = %+v", c)
+		}
+	}
+	rules := showDomainValue([]any{map[string]any{"from": "/a", "to": canary}})
+	if strings.Contains(rules, "hunter2value") {
+		t.Fatalf("rules = %s", rules)
+	}
+	if got := hideTarget("https://old.example.com/?token=" + "hunter2value"); got != "(hidden)" {
+		t.Fatalf("query target = %v", got)
+	}
+}

@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/exposure"
@@ -150,6 +151,49 @@ func (rt *Router) lanOpenBehindNAT(ctx context.Context) string {
 		}
 	}
 	return ""
+}
+
+const (
+	envLANOpenProbeTTL     = "APP_LAN_OPEN_PROBE_CACHE_TTL"
+	lanOpenProbeTTLDefault = 10 * time.Second
+)
+
+type lanProbeResult struct {
+	why string
+	at  time.Time
+}
+
+type lanProbeCache struct {
+	mu   sync.Mutex
+	seen map[string]lanProbeResult
+}
+
+// lanProbe runs a DNS or firewall probe, reusing a recent answer when cached is set.
+func (rt *Router) lanProbe(ctx context.Context, cached bool, key string, run func() string) string {
+	ttl := lanOpenProbeTTLDefault
+	if v, err := time.ParseDuration(os.Getenv(envLANOpenProbeTTL)); err == nil && v >= 0 {
+		ttl = v
+	}
+	c := &rt.lanProbes
+	if cached {
+		c.mu.Lock()
+		r, ok := c.seen[key]
+		c.mu.Unlock()
+		if ok && time.Since(r.at) < ttl {
+			return r.why
+		}
+	}
+	why := run()
+	// A cancelled request says nothing about the host.
+	if ctx.Err() == nil {
+		c.mu.Lock()
+		if c.seen == nil {
+			c.seen = map[string]lanProbeResult{}
+		}
+		c.seen[key] = lanProbeResult{why, time.Now()}
+		c.mu.Unlock()
+	}
+	return why
 }
 
 func lanRestriction(port int, subnet string) exposure.Restriction {

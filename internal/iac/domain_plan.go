@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"reflect"
 	"strconv"
 	"strings"
@@ -174,6 +175,9 @@ func flatChanges(section string, have, want map[string]any) []FieldChange {
 			continue
 		}
 		c := FieldChange{Path: section + "." + k, Op: OpChange}
+		if k == "to" {
+			o, n = hideTarget(o), hideTarget(n)
+		}
 		if inOld {
 			c.Old = showDomainValue(o)
 		} else {
@@ -187,6 +191,32 @@ func flatChanges(section string, have, want map[string]any) []FieldChange {
 		out = append(out, c)
 	}
 	return out
+}
+
+// hideTarget replaces a redirect target that may hold a credential.
+func hideTarget(v any) any {
+	s, ok := v.(string)
+	if !ok || s == "" {
+		return v
+	}
+	if looksSecret("redirect_to", s) {
+		return "(hidden)"
+	}
+	u, err := url.Parse(s)
+	if err != nil {
+		return v
+	}
+	if u.User != nil {
+		return "(hidden)"
+	}
+	for k, vals := range u.Query() {
+		for _, q := range vals {
+			if looksSecret(headerSecretKey(k), q) {
+				return "(hidden)"
+			}
+		}
+	}
+	return v
 }
 
 // showDomainValue renders a section value, hiding credential headers set outside the files.
@@ -214,6 +244,9 @@ func showDomainValue(v any) string {
 		parts := make([]string, 0, len(t))
 		for _, k := range sortedKeys(t) {
 			s := showDomainValue(t[k])
+			if k == "to" {
+				s = showDomainValue(hideTarget(t[k]))
+			}
 			if k == "value" && headerLooksSecret(name, s) {
 				s = "(hidden)"
 			}
