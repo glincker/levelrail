@@ -1258,5 +1258,12 @@
     "fromTo": "De {{before}} à {{after}}",
     "unsized": "Non dimensionné (sans limites CPU et mémoire) : {{names}}",
     "note": "Estimation seulement, pas une facture. Limites déclarées aux tarifs de référence et vérification simple de capacité."
+  },
+  "gitConnection": {
+    "permissions": {
+      "title": "De nouvelles autorisations sont à approuver",
+      "body": "Les check runs de pipeline exigent l’écriture sur checks et les commentaires de pull request sur pull requests. Pour une App enregistrée auparavant, ajoutez-les dans GitHub puis acceptez-les sur chaque installation.",
+      "docs": "Comment accepter"
+    }
   }
 }

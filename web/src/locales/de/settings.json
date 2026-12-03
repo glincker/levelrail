@@ -1247,5 +1247,12 @@
     "fromTo": "{{before}} auf {{after}}",
     "unsized": "Ohne Größe (keine CPU- und Speicherlimits): {{names}}",
     "note": "Nur eine Schätzung, keine Rechnung. Deklarierte Limits mit Referenzpreisen und eine einfache Kapazitätsprüfung."
+  },
+  "gitConnection": {
+    "permissions": {
+      "title": "Neue Berechtigungen müssen bestätigt werden",
+      "body": "Pipeline-Check-Runs benötigen Schreibzugriff auf checks, Pull-Request-Kommentare auf pull requests. Bei einer früher registrierten App in GitHub hinzufügen und für jede Installation akzeptieren.",
+      "docs": "So akzeptieren"
+    }
   }
 }

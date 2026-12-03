@@ -65,9 +65,11 @@ type pipelineResource struct {
 	// Parameters are the values a manual run, API call, or webhook may set.
 	Parameters []pipeline.Parameter `json:"parameters,omitempty"`
 	Jobs       int                  `json:"jobs"`
-	LastRun    *runBrief            `json:"last_run,omitempty"`
-	CreatedAt  time.Time            `json:"created_at"`
-	UpdatedAt  time.Time            `json:"updated_at"`
+	// PRSecrets is "none" when on.pull_request.secrets opts pull requests out.
+	PRSecrets string    `json:"pr_secrets,omitempty"`
+	LastRun   *runBrief `json:"last_run,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 	// SourceSHA is the commit a repo-sourced definition was synced from, and
 	// Diverged is true when it was edited after that sync.
 	SourceSHA string `json:"source_sha,omitempty"`
@@ -106,6 +108,9 @@ type pipelineRunResource struct {
 	Issues    []pipeline.Issue   `json:"issues,omitempty"`
 	Hold      *pipelineHold      `json:"hold,omitempty"`
 	Report    *pipelineReport    `json:"report,omitempty"`
+	// Isolation is "restricted" or "fork" for an untrusted run, else empty.
+	Isolation string `json:"isolation,omitempty"`
+	PRNumber  int    `json:"pr_number,omitempty"`
 }
 
 // pipelineReport is the run's commit status as posted to the git forge.
@@ -234,6 +239,9 @@ func toPipelineResource(p store.Pipeline, withYAML bool) pipelineResource {
 		res.Jobs = len(def.Jobs)
 		res.Triggers = triggerNames(def.On)
 		res.Parameters = def.DeclaredParameters()
+		if pr := def.On.PullRequest; pr != nil && pr.Secrets != "" && pr.Secrets != pipeline.PRSecretsAll {
+			res.PRSecrets = pipeline.PRSecretsNone
+		}
 	}
 	return res
 }
@@ -272,6 +280,7 @@ func toRunResource(r store.PipelineRun, pipelineName string) pipelineRunResource
 		ID: r.ID, PipelineID: r.PipelineID, PipelineName: pipelineName, App: r.AppName, Number: r.Number, Trigger: r.TriggerKind,
 		Actor: r.TriggerActor, Ref: r.Ref, CommitSHA: r.CommitSHA, Status: r.Status, Reason: r.Reason,
 		CreatedAt: r.CreatedAt, StartedAt: r.StartedAt, FinishedAt: r.FinishedAt,
+		Isolation: r.Isolation, PRNumber: r.PRNumber,
 	}
 	_ = json.Unmarshal([]byte(r.InputsJSON), &res.Inputs)
 	res.PayloadBytes, res.PayloadType = len(r.TriggerPayload), r.TriggerContentType

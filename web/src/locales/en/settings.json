@@ -2519,6 +2519,11 @@
       "change": "Change it in domain settings",
       "docs": "Manifest flow docs",
       "manualHint": "No public address? Use manual setup instead."
+    },
+    "permissions": {
+      "title": "New permissions need approval",
+      "body": "Pipeline check runs need checks write access and pull request comments need pull requests write access. For an App registered earlier, add them in GitHub, then accept them on each installation.",
+      "docs": "How to accept"
     }
   },
   "nodeProviders": {

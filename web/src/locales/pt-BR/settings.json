@@ -2554,6 +2554,11 @@
       "change": "Altere nas configurações de domínio",
       "docs": "Documentação do fluxo de manifesto",
       "manualHint": "Sem endereço público? Use a configuração manual."
+    },
+    "permissions": {
+      "title": "Novas permissões precisam de aprovação",
+      "body": "Check runs de pipeline precisam de escrita em checks e comentários de pull request em pull requests. Em um App registrado antes, adicione-as no GitHub e aceite em cada instalação.",
+      "docs": "Como aceitar"
     }
   },
   "nodeProviders": {

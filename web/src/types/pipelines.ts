@@ -37,6 +37,7 @@ export interface Pipeline {
   triggers?: PipelineTrigger[]
   parameters?: PipelineParameter[]
   jobs: number
+  pr_secrets?: 'none'
   last_run?: PipelineRunBrief
   created_at: string
   updated_at: string
@@ -109,6 +110,8 @@ export interface PipelineRun {
   approvals?: PipelineApproval[]
   hold?: PipelineHold
   report?: PipelineRunReport
+  isolation?: 'restricted' | 'fork'
+  pr_number?: number
   // view is the additive shared run model: stages with node and cache info.
   view?: PipelineRunView
 }

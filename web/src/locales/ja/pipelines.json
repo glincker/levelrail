@@ -222,5 +222,33 @@
     "confirmTitle": "ステップキャッシュを消去しますか?",
     "confirmBody": "パイプラインのステップは次回の実行でゼロから再構築されます。実行中のジョブには影響しません。",
     "cleared": "ステップキャッシュを消去し、{{size}} を解放しました。"
+  },
+  "trust": {
+    "trustTitle": "実行の信頼レベル",
+    "fork": "フォークからのプルリクエスト",
+    "pr": "プルリクエスト #{{number}}",
+    "prPlain": "プルリクエスト",
+    "restricted": "制限付き",
+    "trusted": "同じリポジトリ",
+    "why": "一部のステップやシークレットが使えない理由",
+    "noSecrets": "パイプラインのシークレットと OIDC トークンは利用できません。シークレットを参照するステップは失敗します。",
+    "noSteps": "run、test、artifact、approval、notify のステップのみ動作します。build、deploy、promote、rollback、backup、run-job は失敗します。",
+    "hardened": "ジョブのコンテナはケーパビリティを削除し、no-new-privileges とプロセス数の上限を設定します。",
+    "noCache": "ジョブのキャッシュはマウントされないため、キャッシュなしで開始します。",
+    "offControlPlane": "管理者が許可しない限り、ジョブはコントロールプレーンのホストでは実行されません。ビルドノードが必要です。",
+    "ownCache": "この実行はパイプラインのシークレットを保持し、信頼された実行とは別のジョブキャッシュを使います。",
+    "prBadge": "PR はシークレットなしで実行",
+    "prBadgeTitle": "on.pull_request.secrets: none。プルリクエストの実行はシークレットや OIDC トークンを受け取らず、build と deploy のステップは失敗します。"
+  },
+  "statusLink": {
+    "title": "ステータスリンク",
+    "body": "サインインせずに実行とジョブの状態を表示します。ログ、シークレット、操作は含みません。有効期限があります。",
+    "create": "リンクを作成",
+    "creating": "作成中...",
+    "revoke": "すべてのリンクを取り消す",
+    "revoked": "取り消したリンク: {{count}}",
+    "url": "ステータスリンクの URL",
+    "expires": "一度だけ表示されます。有効期限: {{when}}。",
+    "settings": "レポート設定"
   }
 }
