@@ -1759,6 +1759,10 @@ Declarative plan, apply, export, stacks, revisions, approvals and CI trusts.
 | PUT | /api/v1/stacks/{name}/sync | AbilityRoot | handlePutStackSync |
 | POST | /api/v1/stacks/{name}/sync/refresh | AbilityRoot | handleRefreshStackSync |
 | POST | /api/v1/stacks/{name}/sync/webhook-secret/rotate | AbilityRoot | handleRotateStackSyncWebhookSecret |
+| GET | /api/v1/ci/repos | AbilityRead | handleListCIRepos |
+| POST | /api/v1/ci/repos | AbilityWrite | handleCreateCIRepo |
+| DELETE | /api/v1/ci/repos/{name} | AbilityWrite | handleDeleteCIRepo |
+| POST | /api/v1/ci/repos/{name}/convert | AbilityWrite | handleConvertCIRepo |
 
 ## Other
 

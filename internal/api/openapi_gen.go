@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2537 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2541 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -992,6 +992,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apply", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleIaCApply", Description: "Apply declared documents to live state without a stack record. 503 apply_disabled while the kill switch is off. Error codes: docs/iac/errors.md."},
 	{Method: "POST", Path: "/api/v1/apply/plan", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleIaCPlan", Description: "Plan only: diff declared documents against live state without a stack. Persists nothing. Error codes: docs/iac/errors.md."},
 	{Method: "GET", Path: "/api/v1/apply/schema", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleIaCSchema", Description: "JSON schema of the declarative document kinds."},
+	{Method: "GET", Path: "/api/v1/ci/repos", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleListCIRepos", Description: ""},
+	{Method: "POST", Path: "/api/v1/ci/repos", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleCreateCIRepo", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/ci/repos/{name}", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleDeleteCIRepo", Description: ""},
+	{Method: "POST", Path: "/api/v1/ci/repos/{name}/convert", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleConvertCIRepo", Description: ""},
 	{Method: "POST", Path: "/api/v1/ci/stack-oidc-exchange", Ability: "Public", Group: "IaC Stacks", Handler: "handleStackOIDCExchange", Description: ""},
 	{Method: "GET", Path: "/api/v1/export", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleIaCExport", Description: "Export live state as declarative documents. Secret values are never included."},
 	{Method: "POST", Path: "/api/v1/import/k8s", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleImportK8s", Description: ""},

@@ -104,6 +104,7 @@ func (db *DB) ListDesiredServices(ctx context.Context) ([]DesiredService, error)
 	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+desiredServiceColumns+`
 		FROM desired_services
+		WHERE kind <> 'ci'
 		ORDER BY name
 	`)
 	if err != nil {
@@ -124,7 +125,7 @@ func (db *DB) ListDesiredServicesByNode(ctx context.Context, nodeID string) ([]D
 	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+desiredServiceColumns+`
 		FROM desired_services
-		WHERE node_id = ?
+		WHERE node_id = ? AND kind <> 'ci'
 		ORDER BY name
 	`, nodeID)
 	if err != nil {
@@ -142,7 +143,7 @@ func (db *DB) ListDesiredServicesByProject(ctx context.Context, projectID string
 	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+desiredServiceColumns+`
 		FROM desired_services
-		WHERE project_id = ?
+		WHERE project_id = ? AND kind <> 'ci'
 		ORDER BY name
 	`, projectID)
 	if err != nil {
@@ -162,7 +163,7 @@ func (db *DB) ListDesiredServicesByEnvironment(ctx context.Context, environmentI
 	rows, err := db.reader().QueryContext(ctx, `
 		SELECT `+desiredServiceColumns+`
 		FROM desired_services
-		WHERE environment_id = ?
+		WHERE environment_id = ? AND kind <> 'ci'
 		ORDER BY name
 	`, environmentID)
 	if err != nil {

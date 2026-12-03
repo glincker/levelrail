@@ -280,6 +280,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runTags(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dashboards":
 		return runDashboards(prog, args[1:], stdout, stderr, lookupEnv)
+	case "ci":
+		return runCI(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pipelines":
 		return runPipelines(prog, args[1:], stdout, stderr, lookupEnv)
 	case "hub":

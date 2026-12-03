@@ -53,10 +53,35 @@ func InheritedTrust(old store.PipelineRun) (isolation string, prNumber int) {
 	return old.Isolation, old.PRNumber
 }
 
+// InheritedHold keeps a new run of a held or rejected one waiting for its own
+// approval, so starting it again never skips the gate.
+func InheritedHold(old store.PipelineRun) string {
+	if old.HoldState != store.HoldPending && old.HoldState != store.HoldRejected {
+		return ""
+	}
+	if old.HoldReason != "" {
+		return old.HoldReason
+	}
+	return "rerun of a held run"
+}
+
+// buildOnly reports whether the run's app is a repository without a hosted app.
+func (e *Engine) buildOnly(ctx context.Context, app string) bool {
+	st, ok := e.cfg.Store.(interface {
+		GetDesiredService(context.Context, string) (*store.DesiredService, error)
+	})
+	if !ok {
+		return false
+	}
+	svc, err := st.GetDesiredService(ctx, app)
+	return err == nil && svc.BuildOnly()
+}
+
 // refuseForkNode blocks a fork run from the control plane unless the operator allowed it.
 func (e *Engine) refuseForkNode(ctx context.Context, run store.PipelineRun, nodeID string) error {
 	local := nodeID == "" || (e.cfg.IsLocalNode != nil && e.cfg.IsLocalNode(nodeID))
-	if !forkRun(run) || !local || (e.cfg.ForkOnControlPlane != nil && e.cfg.ForkOnControlPlane(ctx)) {
+	// Build only repositories never put fork code on the control plane, whatever the setting.
+	if !forkRun(run) || !local || (e.cfg.ForkOnControlPlane != nil && e.cfg.ForkOnControlPlane(ctx) && !e.buildOnly(ctx, run.AppName)) {
 		return nil
 	}
 	return errForkPlacement

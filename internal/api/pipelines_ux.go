@@ -176,7 +176,7 @@ func (rt *Router) handleApplyPipelineRunFix(w http.ResponseWriter, r *http.Reque
 		var inputs map[string]string
 		_ = json.Unmarshal([]byte(run.InputsJSON), &inputs)
 		isolation, prNumber := pipeline.InheritedTrust(run)
-		nr, err := rt.pipelineRunner.Start(r.Context(), saved, pipeline.StartOptions{Trigger: pipeline.TriggerManual, Actor: rt.pipelineActor(r), Ref: run.Ref, SHA: run.CommitSHA, Inputs: inputs, Isolation: isolation, PRNumber: prNumber})
+		nr, err := rt.pipelineRunner.Start(r.Context(), saved, pipeline.StartOptions{Trigger: pipeline.TriggerManual, Actor: rt.pipelineActor(r), Ref: run.Ref, SHA: run.CommitSHA, Inputs: inputs, Isolation: isolation, PRNumber: prNumber, Hold: pipeline.InheritedHold(run)})
 		if err != nil && !errors.Is(err, pipeline.ErrInvalidInput) {
 			writeError(w, http.StatusBadRequest, err.Error())
 			return
