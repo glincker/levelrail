@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -312,6 +313,21 @@ func TestDeployTimeline_StreamSettledDeployEndsWithSnapshot(t *testing.T) {
 	}
 }
 
+// snapshotSignalRecorder closes sent on the first flush that carries a stream message.
+// Body is only read on the handler goroutine until the handler returns.
+type snapshotSignalRecorder struct {
+	*httptest.ResponseRecorder
+	once sync.Once
+	sent chan struct{}
+}
+
+func (r *snapshotSignalRecorder) Flush() {
+	r.ResponseRecorder.Flush()
+	if strings.Contains(r.Body.String(), "data: ") {
+		r.once.Do(func() { close(r.sent) })
+	}
+}
+
 func TestDeployTimeline_StreamFollowsLiveDeploy(t *testing.T) {
 	setTimelineEnv(t)
 	h := newTimelineHarness(t)
@@ -330,14 +346,18 @@ func TestDeployTimeline_StreamFollowsLiveDeploy(t *testing.T) {
 	reqCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	req := authedRequest(t, h.cookie, http.MethodGet, "/api/v1/deployments/dep_live/timeline/stream", "").WithContext(reqCtx)
-	rec := httptest.NewRecorder()
+	rec := &snapshotSignalRecorder{ResponseRecorder: httptest.NewRecorder(), sent: make(chan struct{})}
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
 		h.rt.Handler().ServeHTTP(rec, req)
 	}()
 
-	time.Sleep(150 * time.Millisecond)
+	select {
+	case <-rec.sent:
+	case <-done:
+		t.Fatalf("stream ended before the first message: %s", rec.Body.String())
+	}
 	if err := h.db.SaveDeployTraceStep(ctx, store.DeployTraceStep{AttemptID: "dep_live", Step: "building", Status: "done", StartedAt: started.Add(time.Second), EndedAt: started.Add(3 * time.Second)}); err != nil {
 		t.Fatal(err)
 	}

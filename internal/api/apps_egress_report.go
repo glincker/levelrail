@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -17,6 +18,7 @@ import (
 type egressReportName struct {
 	Name      string    `json:"name"`
 	Count     int       `json:"count"`
+	FirstSeen time.Time `json:"first_seen"`
 	LastSeen  time.Time `json:"last_seen"`
 	WouldDeny bool      `json:"would_deny"`
 	Reason    string    `json:"reason,omitempty"`
@@ -24,14 +26,18 @@ type egressReportName struct {
 
 // egressReportResponse is the body of GET /api/v1/apps/{name}/egress-report (read only, beta).
 type egressReportResponse struct {
-	App       string             `json:"app"`
-	Enabled   bool               `json:"enabled"`
-	Privacy   string             `json:"privacy"`
-	Mode      string             `json:"mode,omitempty"`
-	Allow     []string           `json:"allow,omitempty"`
-	Message   string             `json:"message,omitempty"`
-	Names     []egressReportName `json:"names"`
-	Truncated int                `json:"truncated,omitempty"`
+	App     string `json:"app"`
+	Enabled bool   `json:"enabled"`
+	Privacy string `json:"privacy"`
+	// RetentionHours 0 means the report covers memory only and is lost on restart.
+	RetentionHours int `json:"retention_hours"`
+	// WindowStart is the oldest time a saved report covers, absent for a memory only report.
+	WindowStart *time.Time         `json:"window_start,omitempty"`
+	Mode        string             `json:"mode,omitempty"`
+	Allow       []string           `json:"allow,omitempty"`
+	Message     string             `json:"message,omitempty"`
+	Names       []egressReportName `json:"names"`
+	Truncated   int                `json:"truncated,omitempty"`
 }
 
 // egressHostMatches compares a queried name with one allowlist host. Hosts are
@@ -54,10 +60,19 @@ func egressMeshReason(reason string) bool {
 	return false
 }
 
-// buildEgressReport folds log records for one app into per name rows, newest name first.
-func buildEgressReport(records []network.QueryRecord, allow []string, maxNames int) (rows []egressReportName, truncated int) {
+// egressHits treats each in memory record as one lookup.
+func egressHits(records []network.QueryRecord) []store.EgressDryRunName {
+	out := make([]store.EgressDryRunName, len(records))
+	for i, r := range records {
+		out[i] = store.EgressDryRunName{QName: r.QName, Reason: r.Reason, Count: 1, FirstSeen: r.Time, LastSeen: r.Time}
+	}
+	return out
+}
+
+// buildEgressReport folds lookups for one app into per name rows, would be denied and newest first.
+func buildEgressReport(hits []store.EgressDryRunName, allow []string, maxNames int) (rows []egressReportName, truncated int) {
 	byName := map[string]*egressReportName{}
-	for _, r := range records {
+	for _, r := range hits {
 		if egressMeshReason(r.Reason) {
 			continue
 		}
@@ -73,9 +88,12 @@ func buildEgressReport(records []network.QueryRecord, allow []string, maxNames i
 			}
 			byName[name] = row
 		}
-		row.Count++
-		if r.Time.After(row.LastSeen) {
-			row.LastSeen = r.Time
+		row.Count += r.Count
+		if row.FirstSeen.IsZero() || r.FirstSeen.Before(row.FirstSeen) {
+			row.FirstSeen = r.FirstSeen
+		}
+		if r.LastSeen.After(row.LastSeen) {
+			row.LastSeen = r.LastSeen
 		}
 	}
 	rows = make([]egressReportName, 0, len(byName))
@@ -110,6 +128,9 @@ func (rt *Router) handleAppEgressReport(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	out := egressReportResponse{App: name, Enabled: rt.dnsQueryLog.Enabled(), Privacy: rt.dnsQueryLog.Privacy(), Names: []egressReportName{}}
+	if rt.egressLog != nil && rt.runtimeSettings != nil {
+		out.RetentionHours = rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyDNSQueryLogRetention)
+	}
 	switch {
 	case !out.Enabled:
 		out.Message = "dns query log is off (set dns.query_log_enabled to true)"
@@ -129,7 +150,29 @@ func (rt *Router) handleAppEgressReport(w http.ResponseWriter, r *http.Request) 
 		if rt.runtimeSettings != nil {
 			maxNames = rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyDNSEgressReportMaxNames)
 		}
-		out.Names, out.Truncated = buildEgressReport(rt.dnsQueryLog.Query(network.QueryFilter{App: name}), out.Allow, maxNames)
+		hits, since, err := rt.egressReportHits(r.Context(), name, out.RetentionHours)
+		if err != nil {
+			rt.internalError(w, "api: egress report: read saved names failed", err, slog.String("name", name))
+			return
+		}
+		out.WindowStart = since
+		out.Names, out.Truncated = buildEgressReport(hits, out.Allow, maxNames)
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// egressReportHits reads the saved counters while retention is set, otherwise the memory ring.
+func (rt *Router) egressReportHits(ctx context.Context, app string, retentionHours int) ([]store.EgressDryRunName, *time.Time, error) {
+	if retentionHours <= 0 {
+		return egressHits(rt.dnsQueryLog.Query(network.QueryFilter{App: app})), nil, nil
+	}
+	if rt.egressFlush != nil {
+		// A failed flush only means the newest lookups are missing from this read.
+		if err := rt.egressFlush(ctx); err != nil {
+			rt.logger.Warn("api: egress report: save pending lookups failed", slog.String("error", err.Error()))
+		}
+	}
+	since := time.Now().UTC().Add(-time.Duration(retentionHours) * time.Hour)
+	hits, err := rt.egressLog.ListEgressDryRunNames(ctx, app, since)
+	return hits, &since, err
 }
