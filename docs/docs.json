@@ -480,6 +480,7 @@
               "iac/resources",
               "iac/cron-and-alerts",
               "iac/importers",
+              "iac/nginx-import",
               "iac/compose",
               "iac/reference",
               "iac/errors",
