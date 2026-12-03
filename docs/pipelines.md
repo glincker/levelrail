@@ -246,7 +246,19 @@ on:
 | --- | --- |
 | `block` (default) | No run is created. The decision is recorded in the trigger log. |
 | `approve` | A run is created held for approval. No job starts, no container is created, and no secret is read until someone with the `deploy` ability approves it on the run page or with `levelrail-cli pipelines approve`. A rejected run is cancelled. |
-| `allow` | The run starts as for any other pull request. |
+| `allow` | The run starts without an approval. |
+
+A run of a fork pull request, approved or allowed, and any rerun of it, is isolated:
+
+- It gets no pipeline secrets and no OIDC tokens. A step that references a secret fails.
+- Only `run`, `test`, artifact, approval and notify steps work. Build, deploy, promote, rollback, backup and run-job steps fail.
+- Job `cache:` entries are not mounted, so every run starts cold.
+- The job container drops all capabilities beyond the instance defaults, sets no-new-privileges and a process limit (`pipelines.restricted_pids_limit`).
+- It does not run on the control plane host. Add a build node, name one with the job's `node`, or turn on the `pipelines.fork_runs_on_control_plane` setting.
+
+Pull requests from the same repository keep the pipeline's secrets, but use their own job cache volumes. Set `secrets: none` on the `pull_request` trigger to run them without secrets, OIDC tokens or the build and deploy steps.
+
+Pull request runs recorded before this behaviour existed are treated as fork runs if they are queued, still running or rerun.
 
 A pull request whose head repository cannot be determined from the webhook payload (for example a deleted fork) is treated as a fork. Held runs never delay other runs in the same concurrency group. GitHub, GitLab, Gitea, and Bitbucket are all checked.
 

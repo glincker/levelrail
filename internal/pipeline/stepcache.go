@@ -106,7 +106,7 @@ func sortedUnique(in []string) []string {
 // stepCacheWritable is the trust policy: runs that start from untrusted
 // sources (pull requests, runs held for approval) may read the cache but never write it.
 func stepCacheWritable(run store.PipelineRun) bool {
-	return run.HoldState == "" && run.TriggerKind != TriggerPullRequest
+	return run.Isolation == "" && run.HoldState == "" && run.TriggerKind != TriggerPullRequest
 }
 
 // stepCacheFamily names the group of entries a step's restore keys may fall back to.

@@ -543,6 +543,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_JOBS_RETENTION_MAX_RUNS` | [`jobs.retention_max_runs`](/runtime-settings#deploys) | `1000` |
 | `APP_JOBS_RETENTION_SKIPPED_KEEP` | [`jobs.retention_skipped_keep`](/runtime-settings#deploys) | `20` |
 | `APP_JOBS_RETENTION_SWEEP_MAX_ROWS` | [`jobs.retention_sweep_max_rows`](/runtime-settings#deploys) | `500` |
+| `APP_JOBS_SPARK_BACKOFF_LIMIT` | [`jobs.spark_backoff_limit`](/runtime-settings#deploys) | `0` |
 | `APP_JOBS_SPARK_DRIVER_MEMORY_PERCENT` | [`jobs.spark_driver_memory_percent`](/runtime-settings#deploys) | `60` |
 | `APP_JOBS_SPARK_LOG_RETENTION_DAYS` | [`jobs.spark_log_retention_days`](/runtime-settings#deploys) | `14` |
 | `APP_JOBS_SPARK_MEMORY_LIMIT_MB` | [`jobs.spark_memory_limit_mb`](/runtime-settings#deploys) | `1024` |
@@ -555,7 +556,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PAGES_PREVIEW_MAX_PER_SITE` | [`pages.preview_max_per_site`](/runtime-settings#deploys) | `20` |
 | `APP_PAGES_SERVING_WAIT` | [`pages.serving_wait`](/runtime-settings#deploys) | `8s` |
 | `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
+| `APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE` | [`pipelines.fork_runs_on_control_plane`](/runtime-settings#deploys) | `false` |
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
+| `APP_PIPELINE_RESTRICTED_PIDS_LIMIT` | [`pipelines.restricted_pids_limit`](/runtime-settings#deploys) | `1024` |
 | `APP_PLACEMENT_AFFINITY_MAX_TERMS` | [`placement.affinity_max_terms`](/runtime-settings#deploys) | `8` |
 | `APP_PLACEMENT_REPLICA_SPREAD` | [`placement.replica_spread`](/runtime-settings#deploys) | `false` |
 | `APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_MAX_AGE` | [`placement.replica_spread_cleanup_max_age`](/runtime-settings#deploys) | `168h0m0s` |

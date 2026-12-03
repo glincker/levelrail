@@ -746,8 +746,10 @@ perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
 pipelines.finally_timeout
+pipelines.fork_runs_on_control_plane
 pipelines.oidc_listen_port
 pipelines.placement.shared_slots
+pipelines.restricted_pids_limit
 pipelines.step_cache.max_bytes
 pipelines.step_cache.ttl
 pipelines.stream_poll

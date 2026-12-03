@@ -1,0 +1,83 @@
+package pipeline
+
+import (
+	"context"
+	"errors"
+
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/store"
+)
+
+// Values of on.pull_request.secrets.
+const (
+	PRSecretsAll  = "all"
+	PRSecretsNone = "none"
+)
+
+// DefaultRestrictedPidsLimit caps processes in an isolated job when no setting is wired.
+const DefaultRestrictedPidsLimit int64 = 1024
+
+var (
+	errIsolatedSecrets = errors.New("secrets are not available to untrusted runs (pull request from a fork, or on.pull_request.secrets: none)")
+	errIsolatedStep    = errors.New("this step is not available to untrusted runs (pull request from a fork, or on.pull_request.secrets: none)")
+	errForkPlacement   = errors.New("pull request runs from a fork do not run on the control plane: add a build node or name one with the job's node, or turn on the pipelines.fork_runs_on_control_plane setting")
+)
+
+// runIsolation picks a new run's level; an inherited level is never lowered.
+func runIsolation(def *Definition, opt StartOptions) string {
+	switch {
+	case opt.Fork || opt.Isolation == store.PipelineIsolationFork:
+		return store.PipelineIsolationFork
+	case opt.Isolation != "":
+		return store.PipelineIsolationRestricted
+	case opt.Trigger == TriggerPullRequest && def.On.PullRequest != nil && def.On.PullRequest.Secrets != "" && def.On.PullRequest.Secrets != PRSecretsAll:
+		return store.PipelineIsolationRestricted
+	}
+	return ""
+}
+
+func forkRun(run store.PipelineRun) bool { return run.Isolation == store.PipelineIsolationFork }
+
+// refuseForkNode blocks a fork run from the control plane unless the operator allowed it.
+func (e *Engine) refuseForkNode(ctx context.Context, run store.PipelineRun, nodeID string) error {
+	if !forkRun(run) || nodeID != "" || (e.cfg.ForkOnControlPlane != nil && e.cfg.ForkOnControlPlane(ctx)) {
+		return nil
+	}
+	return errForkPlacement
+}
+
+// jobCacheMounts gives pull request runs their own cache volumes and fork runs
+// none, so code under review never writes what a trusted run reads.
+func (jr *jobRun) jobCacheMounts() []jobCacheMount {
+	if forkRun(jr.run) {
+		return nil
+	}
+	pr := jr.run.Isolation != "" || untrustedRun(jr.run)
+	out := make([]jobCacheMount, 0, len(jr.jd.Cache))
+	for _, c := range jr.jd.Cache {
+		m := jobCacheMount{volume: jr.e.cacheVolume(jr.run.AppName, c.Key), owner: "plcache-" + c.Key, path: c.Path}
+		if pr {
+			m.volume, m.owner = jr.e.prCacheVolume(jr.run.AppName, c.Key), "plcache-pr-"+c.Key
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
+type jobCacheMount struct{ volume, owner, path string }
+
+// restrict tightens an isolated job's container whatever the global hardening mode.
+func (jr *jobRun) restrict(spec *docker.ContainerSpec) {
+	if jr.run.Isolation == "" {
+		return
+	}
+	limit := DefaultRestrictedPidsLimit
+	if f := jr.e.cfg.RestrictedPidsLimit; f != nil {
+		if n := f(context.Background()); n > 0 {
+			limit = n
+		}
+	}
+	spec.PidsLimit = limit
+	spec.CapDrop = []string{"ALL"}
+	spec.SecurityOpt = []string{"no-new-privileges"}
+}

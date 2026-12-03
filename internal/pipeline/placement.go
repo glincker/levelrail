@@ -16,6 +16,8 @@ type PlacementRequest struct {
 	JobKey     string
 	// Untrusted marks a run from a pull request or one held for approval.
 	Untrusted bool
+	// Fork marks a pull request from another repository.
+	Fork bool
 	// Active counts the pipeline jobs this engine runs per node ("" is the control plane).
 	Active map[string]int
 }
@@ -30,21 +32,27 @@ type Placement struct {
 type Placer func(ctx context.Context, req PlacementRequest) (Placement, error)
 
 func untrustedRun(run store.PipelineRun) bool {
-	return run.TriggerKind == TriggerPullRequest || run.HoldState != ""
+	return run.TriggerKind == TriggerPullRequest || run.HoldState != "" || run.Isolation != ""
 }
 
 // place picks a node for j when the definition names none. A named node is never touched.
 func (e *Engine) place(ctx context.Context, run store.PipelineRun, j store.PipelineJob) (store.PipelineJob, error) {
-	if j.NodeID != "" || e.cfg.Placer == nil || j.Status != store.PipelineStatusPending {
+	if j.NodeID != "" || j.Status != store.PipelineStatusPending {
 		return j, nil
+	}
+	if e.cfg.Placer == nil {
+		return j, e.refuseForkNode(ctx, run, "")
 	}
 	e.mu.Lock()
 	active := maps.Clone(e.nodeJobs)
 	e.mu.Unlock()
 	pl, err := e.cfg.Placer(ctx, PlacementRequest{
-		App: run.AppName, PipelineID: run.PipelineID, JobKey: j.Key, Untrusted: untrustedRun(run), Active: active,
+		App: run.AppName, PipelineID: run.PipelineID, JobKey: j.Key, Untrusted: untrustedRun(run), Fork: forkRun(run), Active: active,
 	})
 	if err != nil {
+		return j, err
+	}
+	if err := e.refuseForkNode(ctx, run, pl.NodeID); err != nil {
 		return j, err
 	}
 	j.NodeID = pl.NodeID

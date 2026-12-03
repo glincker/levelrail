@@ -159,6 +159,9 @@ type PRTrigger struct {
 	// Forks is block (the default), approve (hold the run until an
 	// approver releases it), or allow.
 	Forks string `yaml:"forks,omitempty" json:"forks,omitempty"`
+	// Secrets is all (the default for same repository pull requests) or none.
+	// Fork pull requests never get secrets.
+	Secrets string `yaml:"secrets,omitempty" json:"secrets,omitempty"`
 }
 
 // ForkPolicy returns the effective fork policy, defaulting to block.

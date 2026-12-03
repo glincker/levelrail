@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/build"
@@ -27,6 +28,9 @@ func pipelinePlacer(db *store.DB, agentRegistry *agent.Registry, hostReports *ag
 		nodes, err := source(ctx)
 		if err != nil {
 			return pipeline.Placement{}, fmt.Errorf("list build nodes: %w", err)
+		}
+		if req.Fork && !rs.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane) {
+			nodes = slices.DeleteFunc(nodes, func(n build.NodeInfo) bool { return n.Local })
 		}
 		nodes = pipelineSlots(ctx, nodes, req, rs, loads, slots)
 		q := build.Query{App: req.App, WarmNodes: warmNodes(ctx, db, req)}

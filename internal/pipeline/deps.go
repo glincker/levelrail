@@ -133,6 +133,10 @@ type Config struct {
 	// RunEnv returns extra environment variables for a run's steps, for
 	// example the preview environment a pull request run belongs to. Optional.
 	RunEnv func(ctx context.Context, run store.PipelineRun) map[string]string
+	// ForkOnControlPlane lets fork pull request runs use the control plane; nil refuses.
+	ForkOnControlPlane func(ctx context.Context) bool
+	// RestrictedPidsLimit caps processes in isolated jobs; nil uses the default.
+	RestrictedPidsLimit func(ctx context.Context) int64
 	// OIDCIssuer mints a job's oidc token; nil means opting a job into
 	// oidc fails with a clear error rather than silently getting none.
 	OIDCIssuer OIDCIssuer
