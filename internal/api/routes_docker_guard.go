@@ -20,6 +20,7 @@ func (rt *Router) registerDockerGuardRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/system/restart", rt.requireAbility(AbilityRead, rt.handleGetSystemRestart))
 	// Exiting the process drops every in-flight request and node session, so AbilityRoot.
 	mux.HandleFunc("POST /api/v1/system/restart", rt.requireAbility(AbilityRoot, rt.handleSystemRestart))
+	mux.HandleFunc("GET /api/v1/system/mode-suggestion", rt.requireAbility(AbilityRoot, rt.handleGetModeSuggestion))
 	mux.HandleFunc("GET /api/v1/local-mode", rt.requireAbility(AbilityRead, rt.handleGetLocalMode))
 	// A reset deletes every app, secret and database record of the instance, so AbilityRoot.
 	mux.HandleFunc("POST /api/v1/local-mode/reset", rt.requireAbility(AbilityRoot, rt.handleLocalModeReset))

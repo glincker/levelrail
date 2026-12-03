@@ -18,7 +18,7 @@ import {
 
 const listeners = new Set<() => void>()
 
-function subscribe(cb: () => void) {
+export function subscribeLocalMode(cb: () => void) {
   listeners.add(cb)
   return () => {
     listeners.delete(cb)
@@ -40,8 +40,12 @@ export function useUiMode(): {
   dismissed: boolean
   loaded: boolean
 } {
-  const user = useSyncExternalStore(subscribe, userRaw, userRaw)
-  const dismissed = useSyncExternalStore(subscribe, dismissedRaw, dismissedRaw)
+  const user = useSyncExternalStore(subscribeLocalMode, userRaw, userRaw)
+  const dismissed = useSyncExternalStore(
+    subscribeLocalMode,
+    dismissedRaw,
+    dismissedRaw,
+  )
   const { data } = useRuntimeSettings()
   const server = useQuery(serverUiModeQueryOptions()).data
   useEffect(() => {

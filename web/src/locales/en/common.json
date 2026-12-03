@@ -837,8 +837,8 @@
     "setupTab": "Set up admin account"
   },
   "localMode": {
-    "title": "This is a local instance",
-    "body": "Everything here lives on this machine and is only reachable from it. Data directory:",
+    "title": "Running on this computer",
+    "body": "Your apps and data stay on this computer, and only this computer can open them.",
     "resetUnavailable": "Reset is available when the instance was started with the dev command.",
     "reset": "Reset",
     "failed": "The reset could not be started.",
@@ -850,7 +850,11 @@
       "confirm": "Reset instance",
       "resetting": "Resetting...",
       "cancel": "Cancel"
-    }
+    },
+    "titleHost": "Running on this {{host}}",
+    "details": "Details",
+    "dataDir": "Data folder:",
+    "dataDirVm": "Data folder inside the private virtual machine:"
   },
   "controlPlaneRestart": {
     "action": "Restart control plane",

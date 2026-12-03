@@ -1354,7 +1354,7 @@
     "startOver": "Empezar de nuevo"
   },
   "localMode": {
-    "body": "Todo lo de aquí vive en esta máquina y solo es accesible desde ella. Directorio de datos:",
+    "body": "Tus aplicaciones y datos se quedan en este equipo y solo este equipo puede abrirlos.",
     "dialog": {
       "cancel": "Cancelar",
       "confirm": "Restablecer instancia",
@@ -1367,7 +1367,11 @@
     "failed": "No se pudo iniciar el restablecimiento.",
     "reset": "Restablecer",
     "resetUnavailable": "El restablecimiento está disponible cuando la instancia se inició con el comando de desarrollo.",
-    "title": "Esta es una instancia local"
+    "title": "Funcionando en este equipo",
+    "titleHost": "Funcionando en este {{host}}",
+    "details": "Detalles",
+    "dataDir": "Carpeta de datos:",
+    "dataDirVm": "Carpeta de datos dentro de la máquina virtual privada:"
   },
   "nodeSelect": {
     "auto": "Automático (el menos cargado)",

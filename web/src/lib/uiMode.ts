@@ -1,6 +1,6 @@
 import { NAV_PREFS_STORAGE_KEY } from './navConfig'
 import { parseNavPrefs } from './navPrefs'
-import type { SetupGuideStepId } from './setupGuide'
+import type { SetupGuide, SetupGuideStepId } from './setupGuide'
 
 export const UI_MODE_KEY = 'ui.mode'
 export const UI_MODE_USER_STORAGE_KEY = 'shell.mode.user'
@@ -74,6 +74,36 @@ export const MODE_PRESETS: Record<UiMode, ModePreset> = {
     checklist: ['first_app', 'first_backup', 'notifications'],
     settings: {},
   },
+}
+
+// Steps that only make sense for an instance reachable from the internet.
+export const MODE_SKIPPED_STEPS: Partial<
+  Record<UiMode, readonly SetupGuideStepId[]>
+> = {
+  laptop: ['public_address', 'app_domain', 'dns', 'tls'],
+}
+
+/** The guide without the next steps that do not fit the mode. */
+export function fitGuide(
+  guide: SetupGuide | undefined,
+  mode: UiMode | null,
+): SetupGuide | undefined {
+  const skip = mode ? MODE_SKIPPED_STEPS[mode] : undefined
+  if (!guide || !skip) return guide
+  return {
+    ...guide,
+    steps: guide.steps
+      .filter((s) => !skip.includes(s.id))
+      .map((s) =>
+        s.blocked_by
+          ? { ...s, blocked_by: s.blocked_by.filter((b) => !skip.includes(b)) }
+          : s,
+      ),
+    next_step:
+      guide.next_step && skip.includes(guide.next_step)
+        ? undefined
+        : guide.next_step,
+  }
 }
 
 export function isUiMode(v: unknown): v is UiMode {

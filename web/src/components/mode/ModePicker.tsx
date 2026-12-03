@@ -1,7 +1,5 @@
 import { useState, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from '@tanstack/react-router'
-import { useQueryClient } from '@tanstack/react-query'
 import {
   BoxesGlassIcon,
   ContainerGlassIcon,
@@ -11,36 +9,10 @@ import {
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
+import { useApplyMode } from '@/hooks/useApplyMode'
 import { useIsRoot } from '@/hooks/useIsRoot'
-import { setLocalMode } from '@/hooks/useUiMode'
-import { writeNavRaw } from '@/components/shell/useNavPrefs'
-import { NAV_PREFS_STORAGE_KEY } from '@/lib/navConfig'
-import { EMPTY_NAV_PREFS } from '@/lib/navPrefs'
-import {
-  UI_MODES,
-  UI_MODE_DISMISSED_STORAGE_KEY,
-  UI_MODE_KEY,
-  UI_MODE_USER_STORAGE_KEY,
-  modeDiff,
-  storedNavRaw,
-  type UiMode,
-} from '@/lib/uiMode'
-import {
-  useRuntimeSettings,
-  useSetRuntimeSetting,
-} from '@/queries/runtimeSettings'
-import {
-  deleteServerUiMode,
-  putServerUiMode,
-  serverUiModeKey,
-} from '@/queries/uiModeSync'
-import {
-  useCreateDashboard,
-  useDashboardTemplates,
-  useDashboards,
-} from '@/queries/customDashboards'
+import { UI_MODES, modeDiff, storedNavRaw, type UiMode } from '@/lib/uiMode'
 
 type Icon = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 
@@ -53,84 +25,21 @@ const ICONS: Record<UiMode, Icon> = {
   iac: FileCodeGlassIcon,
 }
 
-/** ModePicker shows six tiles, then a short diff of what the chosen mode changes before applying it. */
+/** ModePicker lists the modes, then a short diff of what the chosen one changes before applying it. */
 export function ModePicker({
   current,
+  detected,
   onDone,
 }: {
   current: UiMode | null
+  detected?: UiMode | null
   onDone: () => void
 }) {
   const { t } = useTranslation('dashboard')
   const { t: tSteps } = useTranslation('getStarted')
   const isRoot = useIsRoot()
-  const navigate = useNavigate()
-  const settings = useRuntimeSettings()
-  const templates = useDashboardTemplates()
-  const boards = useDashboards()
-  const setSetting = useSetRuntimeSetting()
-  const create = useCreateDashboard()
-  const queryClient = useQueryClient()
+  const { apply, busy, sources } = useApplyMode(onDone)
   const [picked, setPicked] = useState<UiMode | null>(null)
-  const [busy, setBusy] = useState(false)
-
-  const sources: Record<string, string | undefined> = {}
-  for (const s of settings.data?.settings ?? []) sources[s.key] = s.source
-
-  async function apply(mode: UiMode, everyone: boolean) {
-    setBusy(true)
-    try {
-      const diff = modeDiff(mode, storedNavRaw(), sources)
-      if (everyone) {
-        await setSetting.mutateAsync({ key: UI_MODE_KEY, value: mode })
-        setLocalMode(UI_MODE_USER_STORAGE_KEY, null)
-        await deleteServerUiMode().catch(() => undefined)
-        queryClient.setQueryData(serverUiModeKey, {
-          available: true,
-          mode: null,
-        })
-      } else {
-        setLocalMode(UI_MODE_USER_STORAGE_KEY, mode)
-        // The local copy already applies; a failed server write only limits the sync.
-        const saved = await putServerUiMode(mode).then(
-          () => true,
-          () => false,
-        )
-        if (saved) {
-          queryClient.setQueryData(serverUiModeKey, { available: true, mode })
-        }
-      }
-      setLocalMode(UI_MODE_DISMISSED_STORAGE_KEY, '1')
-      if (diff.hiddenGroups !== null) {
-        writeNavRaw(
-          NAV_PREFS_STORAGE_KEY,
-          JSON.stringify({
-            ...EMPTY_NAV_PREFS,
-            hiddenGroups: diff.hiddenGroups,
-          }),
-        )
-      }
-      for (const [key, value] of Object.entries(diff.settings)) {
-        await setSetting.mutateAsync({ key, value })
-      }
-      const tpl = templates.data?.find((x) => x.key === diff.pack)
-      const exists = boards.data?.some((d) => d.name === tpl?.doc.name)
-      if (tpl && !tpl.needs_target && !exists) {
-        const made = await create.mutateAsync({ scope: 'user', doc: tpl.doc })
-        await navigate({ to: '/', search: { board: made.id } })
-      }
-      toast.add({ title: t('mode.applied'), type: 'success' })
-      onDone()
-    } catch (e) {
-      toast.add({
-        title: t('mode.failed'),
-        description: e instanceof Error ? e.message : undefined,
-        type: 'error',
-      })
-    } finally {
-      setBusy(false)
-    }
-  }
 
   if (picked) {
     const diff = modeDiff(picked, storedNavRaw(), sources)
@@ -196,39 +105,48 @@ export function ModePicker({
     )
   }
 
+  // Sized by the container: the same list sits in a narrow column and a wide settings page.
   return (
-    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-      {UI_MODES.map((m) => {
-        const Icon = ICONS[m]
-        return (
-          <li key={m}>
-            <button
-              type="button"
-              onClick={() => {
-                setPicked(m)
-              }}
-              aria-pressed={m === current}
-              className={cn(
-                'flex w-full items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left hover:bg-muted pointer-coarse:min-h-10',
-                m === current && 'border-primary bg-muted',
-              )}
-            >
-              <Icon
-                aria-hidden
-                className="size-5 shrink-0 text-muted-foreground"
-              />
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-foreground">
-                  {t(`mode.modes.${m}.name`)}
+    <div className="@container">
+      <ul className="grid grid-cols-1 gap-1.5 @lg:grid-cols-2">
+        {UI_MODES.map((m) => {
+          const Icon = ICONS[m]
+          return (
+            <li key={m} className="min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setPicked(m)
+                }}
+                aria-pressed={m === current}
+                className={cn(
+                  'flex h-full w-full items-start gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left hover:bg-muted pointer-coarse:min-h-10',
+                  (m === current || m === detected) &&
+                    'border-primary bg-muted',
+                )}
+              >
+                <Icon
+                  aria-hidden
+                  className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+                />
+                <span className="min-w-0 break-words hyphens-auto">
+                  <span className="block text-sm font-medium text-foreground">
+                    {t(`mode.modes.${m}.name`)}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {t(`mode.modes.${m}.hint`)}
+                  </span>
+                  {m === detected && m !== current ? (
+                    <span className="block text-xs font-medium text-foreground">
+                      {t('mode.detected.tag')}
+                    </span>
+                  ) : null}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {t(`mode.modes.${m}.hint`)}
-                </span>
-              </span>
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }

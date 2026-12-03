@@ -20,6 +20,8 @@ func runSystem(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return exitOK
 	case "address":
 		return runSystemAddress(prog, args[1:], stdout, stderr, lookupEnv)
+	case "mode-suggestion":
+		return runSystemModeSuggestion(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restart":
 		return runSystemRestart(prog, args[1:], stdout, stderr, lookupEnv)
 	case "health":
@@ -48,6 +50,7 @@ func systemUsage(prog string) string {
   %[1]s system address [--domain NAME] [flags]   show this server's public IPv4 and IPv6
   %[1]s system address --ipv4 IP [--ipv6 IP]     override the detected addresses
   %[1]s system address --clear                   go back to detection
+  %[1]s system mode-suggestion                    where this instance appears to run, from local facts
   %[1]s system restart [--wait] [--yes]          restart the control plane process
   %[1]s system restart status                    show the restart state and boot id
   %[1]s system health [--fix ID]                 show control plane saturation, optionally apply a fix

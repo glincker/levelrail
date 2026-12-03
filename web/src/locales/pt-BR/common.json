@@ -843,8 +843,8 @@
     "setupTab": "Configurar conta de admin"
   },
   "localMode": {
-    "title": "Esta é uma instância local",
-    "body": "Tudo aqui vive nesta máquina e só é acessível a partir dela. Diretório de dados:",
+    "title": "Rodando neste computador",
+    "body": "Seus apps e dados ficam neste computador, e só ele consegue abri-los.",
     "resetUnavailable": "A redefinição está disponível quando a instância foi iniciada com o comando dev.",
     "reset": "Redefinir",
     "failed": "Não foi possível iniciar a redefinição.",
@@ -856,7 +856,11 @@
       "confirm": "Redefinir instância",
       "resetting": "Redefinindo...",
       "cancel": "Cancelar"
-    }
+    },
+    "titleHost": "Rodando neste {{host}}",
+    "details": "Detalhes",
+    "dataDir": "Pasta de dados:",
+    "dataDirVm": "Pasta de dados dentro da máquina virtual privada:"
   },
   "controlPlaneRestart": {
     "action": "Reiniciar o control plane",

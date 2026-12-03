@@ -18,6 +18,9 @@ type localModeResource struct {
 	// ResetSupported is false when no supervisor would relaunch the process after a reset.
 	ResetSupported bool   `json:"reset_supported"`
 	ResetHint      string `json:"reset_hint,omitempty"`
+	// ManagedVM and HostLabel describe the Mac a managed VM runs on; the label is a model family only.
+	ManagedVM bool   `json:"managed_vm,omitempty"`
+	HostLabel string `json:"host_label,omitempty"`
 }
 
 func (rt *Router) localModeResource() localModeResource {
@@ -25,6 +28,7 @@ func (rt *Router) localModeResource() localModeResource {
 		return localModeResource{}
 	}
 	res := localModeResource{Enabled: true, DataDir: rt.dataDir}
+	res.ManagedVM, res.HostLabel = managedVM()
 	rt.restart.mu.Lock()
 	supported := rt.restart.r.Supported()
 	rt.restart.mu.Unlock()

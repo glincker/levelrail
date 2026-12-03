@@ -130,6 +130,7 @@ System endpoints for:
 | GET | /api/v1/updates/self-upgrade/smoke | AbilityRead | handleSelfUpgradeSmoke |
 | POST | /api/v1/system/disk/gc | AbilityRoot | handleDiskGC |
 | GET | /api/v1/system/backups/status | AbilityRoot | handleControlPlaneBackupStatus |
+| GET | /api/v1/system/mode-suggestion | AbilityRoot | handleGetModeSuggestion |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

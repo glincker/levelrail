@@ -9,6 +9,8 @@ export interface LocalModeInfo {
   data_dir?: string
   reset_supported: boolean
   reset_hint?: string
+  managed_vm?: boolean
+  host_label?: string
 }
 
 const URL = '/api/v1/local-mode'
