@@ -87,3 +87,13 @@ test("work in progress elsewhere offers nothing that could interrupt it", () => 
     }
   }
 });
+
+test("an unfinished setup is resumed, then offered again with a confirmation", () => {
+  const stopped = (vm_setup) => report({ vm: { state: "stopped" }, vm_setup });
+  assert.strictEqual(card({ report: stopped({ recreate_advised: false }) }).primary.action, "start");
+  assert.strictEqual(card({ report: stopped({ recreate_advised: true }) }).primary.action, "recreate_ask");
+  assert.strictEqual(card({ report: stopped({ recreate_advised: true }), confirmRecreate: true }).primary.action, "recreate");
+  const failure = { action: "setup", problem: { code: "setup_unfinished", fix: "retry", message: "m", detail: "d" } };
+  assert.strictEqual(card({ report: stopped({ recreate_advised: false }), failure }).primary.action, "start");
+  assert.strictEqual(card({ failure: { action: "start", problem: { code: "setup_stuck", fix: "recreate", message: "m", detail: "d" } } }).primary.action, "recreate_ask");
+});

@@ -113,7 +113,14 @@ type Settings struct {
 	// StartingUntil marks a start in progress, when a recheck would see a half provisioned guest.
 	StartingUntil string `json:"starting_until,omitempty"`
 	// UpgradeHealth is a Go duration, seeded from env at init; the stored value wins.
-	UpgradeHealth string         `json:"upgrade_health_timeout,omitempty"`
+	UpgradeHealth string `json:"upgrade_health_timeout,omitempty"`
+	// First boot limits and the setup attempt count, seeded from env at init; the stored values win.
+	FirstBootTimeout string `json:"first_boot_timeout,omitempty"`
+	FirstBootMax     string `json:"first_boot_max,omitempty"`
+	FirstBootStall   string `json:"first_boot_stall,omitempty"`
+	SetupAttempts    int    `json:"setup_attempts,omitempty"`
+	// Setup is set while setup is unfinished.
+	Setup         *Setup         `json:"setup,omitempty"`
 	UpgradeBackup *UpgradeBackup `json:"upgrade_backup,omitempty"`
 }
 
@@ -264,6 +271,9 @@ func SeedFromEnv(env Lookup) (Settings, error) {
 		s.UpgradeHealth = raw
 	} else {
 		s.UpgradeHealth = DefaultUpgradeHealth.String()
+	}
+	if err := s.seedBoot(env); err != nil {
+		return s, err
 	}
 	return s, nil
 }

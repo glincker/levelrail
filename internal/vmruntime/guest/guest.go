@@ -10,6 +10,7 @@ import (
 	"net/netip"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"text/template"
 
@@ -74,6 +75,8 @@ type Options struct {
 	// DockerSocket opens the guest Docker socket to the Lima user and adds the periodic self-check.
 	DockerSocket bool
 	RecheckSec   int // Seconds between self-checks while DockerSocket is on.
+	// HostLabel is the model family of the host, one of HostLabels, or empty.
+	HostLabel string
 	// LoopbackRelayPorts get a guest [::1] listener relaying to 127.0.0.1, so the host can forward [::1] too.
 	LoopbackRelayPorts []int
 }
@@ -165,6 +168,9 @@ func (o Options) Validate() error {
 	}
 	if o.DockerSocket && (o.RecheckSec < MinRecheckSec || o.RecheckSec > MaxRecheckSec) {
 		return fmt.Errorf("isolation recheck interval %d outside %d to %d seconds", o.RecheckSec, MinRecheckSec, MaxRecheckSec)
+	}
+	if o.HostLabel != "" && !slices.Contains(HostLabels, o.HostLabel) {
+		return fmt.Errorf("host label %q is not a known model family", o.HostLabel)
 	}
 	if o.ExpectedShares < 0 {
 		return fmt.Errorf("expected shares must not be negative")
@@ -344,6 +350,8 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 	}
 	var b strings.Builder
 	b.WriteString("#!/bin/bash\nset -eux -o pipefail\n")
+	b.WriteString(stageHelpers)
+	b.WriteString(markerScript(o))
 	for i, f := range files {
 		delim := fmt.Sprintf("LR_EOF_%d", i)
 		if strings.Contains(f.Content, delim) {
@@ -354,10 +362,15 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 		fmt.Fprintf(&b, "chmod %s %s\n", f.Mode, f.Path)
 	}
 	b.WriteString("export DEBIAN_FRONTEND=noninteractive\n")
-	b.WriteString("apt-get update -y\napt-get install -y --no-install-recommends nftables iproute2\n")
+	// A boot that was cut off mid install leaves dpkg half done, which blocks every later apt run.
+	// The units are loaded first, so a package configured here still starts behind the baseline.
+	b.WriteString("lr_stage repair\nsystemctl daemon-reload\ndpkg --configure -a || true\n")
+	b.WriteString("lr_stage index\napt-get update -y\n")
+	b.WriteString("lr_stage repair\napt-get install -y -f --no-install-recommends\n")
+	b.WriteString("lr_stage firewall\napt-get install -y --no-install-recommends nftables iproute2\n")
 	// restart, not enable --now: an already active unit would keep stale rules.
 	b.WriteString("systemctl daemon-reload\nsystemctl enable " + IsolationUnit + "\nsystemctl restart " + IsolationUnit + "\n")
-	b.WriteString("apt-get install -y --no-install-recommends docker.io\n")
+	b.WriteString("lr_stage docker\napt-get install -y --no-install-recommends docker.io\n")
 	b.WriteString("systemctl enable --now docker.service\n")
 	b.WriteString(socketAccess(o))
 	if sc.UnitContent != "" {
@@ -367,7 +380,8 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 	for _, p := range o.LoopbackRelayPorts {
 		fmt.Fprintf(&b, "systemctl enable %[1]s.socket\nsystemctl restart %[1]s.socket || true\n", relayName(p))
 	}
-	b.WriteString("systemctl enable " + CheckUnit + "\nsystemctl restart " + CheckUnit + " || true\n")
+	b.WriteString("lr_stage check\nsystemctl enable " + CheckUnit + "\nsystemctl restart " + CheckUnit + " || true\n")
+	b.WriteString("lr_stage done\n")
 	return b.String(), nil
 }
 

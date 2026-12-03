@@ -38,6 +38,8 @@ pub struct Report {
     dev: Runtime,
     /// Host Docker access of the VM, when the CLI reports it.
     docker: Option<DockerAccess>,
+    /// Present while the VM's setup is unfinished.
+    vm_setup: Option<local::VmSetup>,
     disk_warning: Option<String>,
     /// Present when Lima is missing and the CLI can download it.
     lima: Option<lima::Offer>,
@@ -79,8 +81,8 @@ fn status_of(t: &Tools, kind: Kind) -> Runtime {
     full_status(t, kind).0
 }
 
-fn full_status(t: &Tools, kind: Kind) -> (Runtime, Option<DockerAccess>) {
-    let unavailable = |detail: String| (Runtime::Unavailable { detail }, None);
+fn full_status(t: &Tools, kind: Kind) -> (Runtime, Option<DockerAccess>, Option<local::VmSetup>) {
+    let unavailable = |detail: String| (Runtime::Unavailable { detail }, None, None);
     if t.cli.is_none() {
         return unavailable(no_cli());
     }
@@ -91,8 +93,11 @@ fn full_status(t: &Tools, kind: Kind) -> (Runtime, Option<DockerAccess>) {
         Kind::Dev => (&["dev", "status", "--json"], local::parse_dev_status),
     };
     match call(t, args, STATUS_TIMEOUT) {
-        Ok(o) => (parse(&o), matches!(kind, Kind::Vm).then(|| local::parse_vm_docker(&o)).flatten()),
-        Err(detail) => (Runtime::Error { detail }, None),
+        Ok(o) => {
+            let vm = matches!(kind, Kind::Vm);
+            (parse(&o), vm.then(|| local::parse_vm_docker(&o)).flatten(), vm.then(|| local::parse_vm_setup(&o)).flatten())
+        }
+        Err(detail) => (Runtime::Error { detail }, None, None),
     }
 }
 
@@ -147,7 +152,7 @@ pub async fn local_status(app: AppHandle) -> Result<Report, String> {
             let facts = detect::gather(&t, APPLE_SILICON, min_free_gib(), detect_timeout());
             (vm.join(), dev.join(), facts)
         });
-        let ((vm, docker), dev) = (vm.map_err(|_| "status check failed")?, dev.map_err(|_| "status check failed")?);
+        let ((vm, docker, vm_setup), dev) = (vm.map_err(|_| "status check failed")?, dev.map_err(|_| "status check failed")?);
         let (vm, vm_needs_account) = check_vm_address(vm);
         let offer = lima_offer(&t);
         let facts = detect::Facts { lima_download: offer.is_some(), ..facts };
@@ -163,6 +168,7 @@ pub async fn local_status(app: AppHandle) -> Result<Report, String> {
             vm,
             dev,
             docker,
+            vm_setup,
             lima: offer,
             vm_account_file,
         })
@@ -238,7 +244,8 @@ pub async fn local_start(app: AppHandle, kind: Kind, ports: Option<ports::Choice
     plain(move || {
         let t = local::discover();
         match kind {
-            Kind::Vm => expect_ok(call(&t, &["vm", "start"], cli_timeout())),
+            // A start may have to finish a setup, which takes as long as the first one.
+            Kind::Vm => expect_ok(call(&t, &["vm", "start"], setup_timeout())),
             Kind::Dev => start_dev(&t, &log, ports.unwrap_or_default()),
         }
     })
@@ -276,7 +283,7 @@ pub fn watch_isolation(app: &AppHandle) {
         if local::recheck_due(last.map(|t| t.elapsed()), local::recheck_interval(seen.as_ref())) {
             last = Some(Instant::now());
             let t = local::discover();
-            let (_, now) = full_status(&t, Kind::Vm);
+            let (_, now, _) = full_status(&t, Kind::Vm);
             let was_active = seen.as_ref().is_some_and(|d| d.active);
             if now.as_ref().is_some_and(|d| d.active) {
                 // Long enough that the app never kills a check before the CLI can stop the VM.
@@ -348,8 +355,8 @@ pub fn local_setup_progress(app: AppHandle) -> Option<Progress> {
     Some(Progress { step: s.step, steps: s.steps, label: s.label, done, total: s.total, activity })
 }
 
-/// Downloads the control plane that matches the CLI, verifies it and creates the VM.
-fn setup_vm(t: &Tools, dir: &Path, chosen: ports::Choice) -> Result<(), String> {
+/// Downloads the control plane that matches the CLI and verifies it.
+fn fetch_control_plane(t: &Tools, dir: &Path) -> Result<String, String> {
     stage(1, "Checking the release", None, None);
     let version = call(t, &["version"], STATUS_TIMEOUT)?;
     let tag = local::parse_cli_version(&version.stdout).ok_or("this CLI is not a release build; install a released levelrail-cli")?;
@@ -382,8 +389,22 @@ fn setup_vm(t: &Tools, dir: &Path, chosen: ports::Choice) -> Result<(), String> 
         }
         std::fs::rename(&part, &bin).map_err(|e| e.to_string())?;
     }
-    stage(4, "Creating and starting the VM, usually a few minutes", None, None);
-    expect_ok(call_owned(t, &ports::vm_init_args(path, chosen), setup_timeout()))
+    Ok(path.to_string())
+}
+
+const BOOT_STAGE: &str = "Creating and starting the VM, usually a few minutes";
+
+fn setup_vm(t: &Tools, dir: &Path, chosen: ports::Choice) -> Result<(), String> {
+    let path = fetch_control_plane(t, dir)?;
+    stage(4, BOOT_STAGE, None, None);
+    expect_ok(call_owned(t, &ports::vm_init_args(&path, chosen), setup_timeout()))
+}
+
+/// Deletes a half set up VM and creates it again. The CLI refuses a VM that finished setup.
+fn recreate_vm(t: &Tools, dir: &Path) -> Result<(), String> {
+    let path = fetch_control_plane(t, dir)?;
+    stage(4, BOOT_STAGE, None, None);
+    expect_ok(call(t, &["vm", "recreate", "--yes", "--control-plane-bin", &path], setup_timeout()))
 }
 
 /// Only one setup runs at a time, and its progress is cleared when it ends.
@@ -420,6 +441,13 @@ pub async fn local_install_lima() -> Result<(), Problem> {
 pub async fn local_setup(app: AppHandle, ports: Option<ports::Choice>) -> Result<(), Problem> {
     let dir = app_data(&app)?.join("downloads");
     exclusive(starting(SETUP_STEPS), move || setup_vm(&local::discover(), &dir, ports.unwrap_or_default())).await
+}
+
+/// The page asks the person before calling this.
+#[tauri::command]
+pub async fn local_recreate_vm(app: AppHandle) -> Result<(), Problem> {
+    let dir = app_data(&app)?.join("downloads");
+    exclusive(starting(SETUP_STEPS), move || recreate_vm(&local::discover(), &dir)).await
 }
 
 /// Held from the window check to window creation so a double click opens once.

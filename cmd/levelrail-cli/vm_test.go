@@ -82,6 +82,8 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 		f.status = "Running"
 	case args[0] == "stop":
 		f.status = "Stopped"
+	case args[0] == "delete":
+		f.status = ""
 	case strings.HasSuffix(line, "/proc/sys/kernel/random/boot_id"):
 		return []byte(fakeBoot + "\n"), nil
 	case strings.Contains(line, "isolation-status.json"):
@@ -306,7 +308,7 @@ func TestVMStartFailingIsolationStopsVM(t *testing.T) {
 
 func TestVMStartStaleStatusFailsClosed(t *testing.T) {
 	e, f := testVM(t)
-	_ = vmruntime.Save(e.settingsPath, vmruntime.Settings{MemoryMiB: 3072, CPUs: 2, DiskGiB: 30, DashboardPort: 9000, IngressPort: 9001})
+	_ = vmruntime.Save(e.settingsPath, vmruntime.Settings{MemoryMiB: 3072, CPUs: 2, DiskGiB: 30, DashboardPort: 9000, IngressPort: 9001, Applied: &vmruntime.Applied{}})
 	_ = os.MkdirAll(e.instanceDir(), 0o700)
 	f.status, f.bootID = "Stopped", "old-boot"
 	if code, _, _ := runVMCmd(e, map[string]string{"APP_VM_BOOT_TIMEOUT": "50ms"}, "start"); code == 0 || !f.did("stop --force") {

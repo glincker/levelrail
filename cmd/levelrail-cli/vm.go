@@ -82,6 +82,8 @@ type vmEnv struct {
 	docker       func(ctx context.Context, args ...string) ([]byte, error)
 	limaHome     string // empty means dataDir/lima
 	limaShort    bool
+	hostLabel    string           // model family of this Mac, empty when unknown
+	now          func() time.Time // nil means time.Now
 }
 
 func (e *vmEnv) adminPath() string { return filepath.Join(e.dataDir, vmAdminFile) }
@@ -95,7 +97,8 @@ func (e *vmEnv) instanceDir() string { return filepath.Join(e.limaDir(), vmInsta
 
 const vmUsage = `Usage:
   %[1]s vm init [--memory MiB] [--cpus N] [--disk GiB] [--dashboard-port P] [--ingress-port P] [--control-plane-bin PATH] [--no-start] [--print-password]
-  %[1]s vm start [--control-plane-bin PATH]
+  %[1]s vm start [--control-plane-bin PATH]   (also finishes a setup that was cut off)
+  %[1]s vm recreate [--yes] [--control-plane-bin PATH]   (delete a half set up VM and create it again)
   %[1]s vm stop [--force]
   %[1]s vm status [--json]
   %[1]s vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
@@ -117,7 +120,12 @@ const vmUsage = `Usage:
   %[1]s vm destroy --yes   (same as uninstall: deletes the VM and all its data)
   %[1]s vm token (--check | --exchange --cookie-jar PATH) [--json]
 
-One of init, start, stop, upgrade, export, reset, uninstall and ports set runs at a time. A second
+The first boot installs packages and may take long: it gets APP_VM_FIRST_BOOT_TIMEOUT (20m) and
+keeps waiting while the guest shows progress, up to APP_VM_FIRST_BOOT_MAX (45m). A VM whose setup
+failed APP_VM_SETUP_ATTEMPTS (3) times should be recreated. Later starts use APP_VM_BOOT_TIMEOUT.
+In every case a VM that has not passed the isolation check when its window ends is stopped.
+
+One of init, start, recreate, stop, upgrade, export, reset, uninstall and ports set runs at a time. A second
 one is refused and changes nothing; only vm stop --force interrupts the first.
 
 A new VM has no account: open the printed registration link (shown on a terminal; run vm start
@@ -162,6 +170,8 @@ Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_
 Limits: APP_VM_WATCH_LIST_ERRORS (3, stored in the settings file): failed VM listings in a row before
 the watcher stops a VM with host Docker access on.
 Limits: APP_VM_MEMORY_MAX_PERCENT (50), APP_VM_MEMORY_MIN_MIB (2048), APP_VM_BOOT_TIMEOUT (180s).
+Limits: APP_VM_FIRST_BOOT_TIMEOUT (20m), APP_VM_FIRST_BOOT_MAX (45m), APP_VM_FIRST_BOOT_STALL (5m),
+APP_VM_SETUP_ATTEMPTS (3), all stored in the settings file at init.
 `
 
 func runVM(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -225,6 +235,9 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to copy into the guest")
 	case "start":
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to copy into the guest")
+	case "recreate":
+		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary (default: the one saved at init)")
+		fs.BoolVar(&f.yes, "yes", false, "confirm deleting the half set up VM")
 	case "stop":
 		fs.BoolVar(&f.force, "force", false, "stop even while another operation is in progress, which will then fail")
 	case "docker-context":
@@ -257,9 +270,9 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	sub := args[0]
 	switch sub {
-	case "init", "start", "stop", "status", "logs", "shell", "set", "share", "export", "upgrade", "reset", "uninstall", "destroy", "token", "docker-context", "recheck", "watch":
+	case "init", "start", "recreate", "stop", "status", "logs", "shell", "set", "share", "export", "upgrade", "reset", "uninstall", "destroy", "token", "docker-context", "recheck", "watch":
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, stop, status, logs, shell, set, share, export, upgrade, reset, uninstall, destroy, token, docker-context, recheck, watch)\n", prog, sub)
+		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, recreate, stop, status, logs, shell, set, share, export, upgrade, reset, uninstall, destroy, token, docker-context, recheck, watch)\n", prog, sub)
 		return exitUsage
 	}
 	if sub == "share" {
@@ -282,6 +295,12 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 		err = env.exclusive(sub, func() error { return env.init(ctx, f, stdout, lookupEnv) })
 	case "start":
 		err = env.exclusive(sub, func() error { return env.start(ctx, f.bin, false, stdout, lookupEnv) })
+	case "recreate":
+		err = env.exclusive(sub, func() error { return env.recreate(ctx, f, stdout, lookupEnv) })
+		if errors.Is(err, errNotConfirmed) {
+			_, _ = fmt.Fprintf(stderr, "%s vm recreate: %v\n", prog, err)
+			return exitUsage
+		}
 	case "stop":
 		err = env.stopCommand(ctx, f.force, stdout)
 	case "status":
@@ -440,6 +459,7 @@ func (e *vmEnv) render(s vmruntime.Settings, l lima.Limits) ([]byte, error) {
 	}
 	ls := pinned.ToLima()
 	ls.Sidecar = vmSidecar(s)
+	ls.Guest.HostLabel = e.hostLabel
 	if s.DockerSocket {
 		ls.DockerSocketHostPath = e.dockerSocketPath()
 	}
@@ -574,6 +594,9 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 		}
 	}
 	s.Applied = nil
+	if s.Setup, err = newSetup(f.bin); err != nil {
+		return err
+	}
 	if err := e.firstPorts(ctx, &s, f, stdout, lookupEnv); err != nil {
 		return err
 	}
@@ -598,7 +621,7 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 	}
 	// Only what init decides is written over a file that exists, so a `vm set` made meanwhile stays.
 	if err := vmruntime.Upsert(e.settingsPath, s, func(cur *vmruntime.Settings) {
-		cur.DashboardPort, cur.IngressPort, cur.Applied = s.DashboardPort, s.IngressPort, nil
+		cur.DashboardPort, cur.IngressPort, cur.Applied, cur.Setup = s.DashboardPort, s.IngressPort, nil, s.Setup
 		if f.memory > 0 {
 			cur.MemoryMiB = s.MemoryMiB
 		}
@@ -637,27 +660,48 @@ func (e *vmEnv) bootID(ctx context.Context) (string, error) {
 
 // waitIsolation polls the guest self-check; a fail result returns at once.
 func (e *vmEnv) waitIsolation(ctx context.Context, deadline time.Time) error {
+	return e.waitCheck(ctx, e.fixedClock(deadline))
+}
+
+func (e *vmEnv) waitCheck(ctx context.Context, clock *bootClock) error {
 	for {
 		if errors.Is(ctx.Err(), context.Canceled) {
 			return fmt.Errorf("interrupted: %w", ctx.Err())
 		}
-		raw, err := e.guestRead(ctx, guest.StatusPath)
-		if err == nil {
-			boot, berr := e.bootID(ctx)
-			if berr == nil {
-				if st, perr := guest.ParseStatus(raw, boot); perr == nil {
-					if !st.Passed() {
-						return errors.New("guest isolation check failed")
-					}
-					return nil
-				}
-			}
+		rctx, cancel := context.WithDeadline(ctx, clock.readBy(e.clockNow()))
+		passed, err := e.isolationPassed(rctx)
+		if err == nil && !passed {
+			err = clock.follow(rctx, e)
 		}
-		if time.Now().After(deadline) {
+		cancel()
+		if err != nil || passed {
+			return err
+		}
+		if clock.expired() {
 			return errors.New("guest isolation status did not appear in time")
 		}
 		e.sleep(vmPollInterval)
 	}
+}
+
+// isolationPassed is true on a pass from this boot, an error on a fail, and neither while there is no result.
+func (e *vmEnv) isolationPassed(ctx context.Context) (bool, error) {
+	raw, err := e.guestRead(ctx, guest.StatusPath)
+	if err != nil {
+		return false, nil //nolint:nilerr // no result yet, the caller keeps waiting
+	}
+	boot, err := e.bootID(ctx)
+	if err != nil {
+		return false, nil //nolint:nilerr // no result yet
+	}
+	st, err := guest.ParseStatus(raw, boot)
+	if err != nil {
+		return false, nil //nolint:nilerr // a stale or half written file
+	}
+	if !st.Passed() {
+		return false, errors.New("guest isolation check failed")
+	}
+	return true, nil
 }
 
 func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
@@ -676,7 +720,11 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	if inst == nil {
 		return errors.New("no VM found; run `" + cliProg + " vm init`")
 	}
-	timeout, err := vmruntime.BootTimeout(lookupEnv)
+	window, err := s.Window(lookupEnv)
+	if err != nil {
+		return err
+	}
+	normal, err := vmruntime.BootTimeout(lookupEnv)
 	if err != nil {
 		return err
 	}
@@ -685,36 +733,56 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		return err
 	}
 	booting := inst.Status != "Running"
-	if booting {
+	setup := s.SetupIncomplete()
+	if booting || setup {
 		var release func()
 		ctx, release = bootSignals(ctx)
 		defer release()
 	}
-	deadline := time.Now().Add(timeout)
-	bctx, cancel := context.WithDeadline(ctx, deadline)
-	defer cancel()
+	if setup {
+		bin = setupBinary(s, bin, stdout)
+	}
+	clock := e.newClock(window)
+	// fail stops the VM, first noting how far an unfinished setup got.
+	fail := func(cause, msg error) error {
+		if !setup {
+			e.failClosed(ctx)
+			return msg
+		}
+		stage := e.lastStage(ctx, clock)
+		e.failClosed(ctx)
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return msg
+		}
+		return e.noteSetupFailure(msg, cause, stage, lookupEnv)
+	}
 	switch {
 	case booting:
 		if err := e.adoptShares(&s, l); err != nil {
 			return err
 		}
-		if err := e.prepareStart(bctx, &s, l, stdout, lookupEnv); err != nil {
+		if err := e.prepareWithin(ctx, clock, &s, l, stdout, lookupEnv); err != nil {
 			return err
 		}
-		if err := e.markStarting(deadline); err != nil {
+		if err := e.markStarting(clock.current()); err != nil {
 			return err
 		}
 		defer e.clearStarting()
+		// A longer window moves the recheck pause with it, so a killed start still ends it.
+		clock.extended = func(until time.Time) { _ = e.markStarting(until) }
 		// Before the boot, so a start that is killed cannot leave the socket open and unwatched.
 		if s.DockerSocket {
 			if err := e.ensureWatch(); err != nil {
 				return fmt.Errorf("could not start the isolation watcher, VM not started: %w", err)
 			}
 		}
-		_, _ = fmt.Fprintln(stdout, "Starting the VM...")
-		if _, err := e.runner.Run(bctx, "start", "--tty=false", vmInstance); err != nil {
-			e.failClosed(ctx)
-			return fmt.Errorf("start failed, VM stopped: %w", err)
+		if setup {
+			_, _ = fmt.Fprintf(stdout, "Starting the VM. First setup installs packages: up to %s, longer while it makes progress (at most %s).\n", window.Base, window.Max)
+		} else {
+			_, _ = fmt.Fprintln(stdout, "Starting the VM...")
+		}
+		if err := e.bootInstance(ctx, clock); err != nil {
+			return fail(err, fmt.Errorf("start failed, VM stopped: %w", err))
 		}
 		if errors.Is(ctx.Err(), context.Canceled) {
 			e.failClosed(ctx)
@@ -736,9 +804,21 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		}
 		_, _ = fmt.Fprintf(stdout, "Warning: %s.\n", dockerReducedNote)
 	}
-	if err := e.waitIsolation(bctx, deadline); err != nil {
-		e.failClosed(ctx)
-		return fmt.Errorf("%w; the VM was stopped (limit %s)", err, timeout)
+	if err := e.waitCheck(ctx, clock); err != nil {
+		return fail(err, fmt.Errorf("%w; the VM was stopped (limit %s)", err, clock.limit()))
+	}
+	// The check passed, so the remaining steps of a setup get a normal boot limit of their own,
+	// not whatever is left of (or far beyond) the long first boot window.
+	deadline := clock.current()
+	if setup {
+		deadline = time.Now().Add(normal)
+	}
+	bctx, cancel := context.WithDeadline(ctx, deadline)
+	defer cancel()
+	if booting && deadline.After(clock.current()) {
+		if err := e.markStarting(deadline); err != nil {
+			return fail(err, fmt.Errorf("%w; the VM was stopped", err))
+		}
 	}
 	// Recorded once the guest is up, so mounted shares are known even if a later step fails.
 	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort, Shares: s.Shares, DockerSocket: s.DockerSocket}
@@ -747,18 +827,28 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	}
 	if booting {
 		// Applied is what this boot mounted, even if the stored settings changed meanwhile.
-		if err := e.updateSettings(func(cur *vmruntime.Settings) { cur.Applied, cur.LastRecheck = s.Applied, nil }); err != nil {
+		if err := e.updateSettings(func(cur *vmruntime.Settings) {
+			// Setup stays marked until the control plane is in, so a cut off start is still resumed.
+			if setup && cur.Setup == nil {
+				cur.Setup = &vmruntime.Setup{}
+			}
+			cur.Applied, cur.LastRecheck = s.Applied, nil
+		}); err != nil {
 			e.failClosed(ctx)
 			return fmt.Errorf("%w; the VM was stopped", err)
 		}
 	}
 	if err := e.installAdmin(bctx); err != nil {
-		e.failClosed(ctx)
-		return fmt.Errorf("%w; the VM was stopped", err)
+		return fail(err, fmt.Errorf("%w; the VM was stopped", err))
 	}
 	if err := e.installBinary(bctx, bin); err != nil {
-		e.failClosed(ctx)
-		return fmt.Errorf("%w; the VM was stopped", err)
+		return fail(err, fmt.Errorf("%w; the VM was stopped", err))
+	}
+	if setup {
+		if err := e.updateSettings(func(cur *vmruntime.Settings) { cur.Setup = nil }); err != nil {
+			e.failClosed(ctx)
+			return fmt.Errorf("%w; the VM was stopped", err)
+		}
 	}
 	// Before the dashboard wait, which can fail and leave the VM up: an open socket must not run unwatched.
 	if booting && e.socketActive(s, true) {
@@ -1009,6 +1099,10 @@ type vmStatusReport struct {
 	LimaHomeShort  bool                     `json:"lima_home_short"`
 	UpgradeBackup  *vmruntime.UpgradeBackup `json:"upgrade_backup,omitempty"`
 	Notes          []string                 `json:"notes"`
+	// SetupIncomplete means setup never finished; `vm start` resumes it.
+	SetupIncomplete bool   `json:"setup_incomplete,omitempty"`
+	RecreateAdvised bool   `json:"recreate_advised,omitempty"`
+	SetupStage      string `json:"setup_stage,omitempty"`
 }
 
 func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
@@ -1035,6 +1129,12 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 	}
 	if r.Pending == nil {
 		r.Pending = []string{}
+	}
+	if inst != nil && !busy && s.SetupIncomplete() {
+		r.SetupIncomplete, r.RecreateAdvised = true, s.RecreateAdvised(lookupEnv)
+		if s.Setup != nil {
+			r.SetupStage = s.Setup.Stage
+		}
 	}
 	seed, serr := vmruntime.SeedFromEnv(lookupEnv)
 	if serr == nil {
@@ -1088,6 +1188,12 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 	_, _ = fmt.Fprintf(stdout, "State:      %s\nMemory:     %d MiB\nCPUs:       %d\nDisk:       %d GiB\nDashboard:  %s\nIsolation:  %s\n", r.State, r.MemoryMiB, r.CPUs, r.DiskGiB, r.dashboardLine(), r.Isolation)
 	for _, c := range r.IsolationInfo {
 		_, _ = fmt.Fprintf(stdout, "  check %-24s %s\n", c.Name, c.Result)
+	}
+	switch {
+	case r.RecreateAdvised:
+		_, _ = fmt.Fprintf(stdout, "Setup:      half set up and resuming has not completed it; recreate it with `%s vm recreate`\n", cliProg)
+	case r.SetupIncomplete:
+		_, _ = fmt.Fprintf(stdout, "Setup:      unfinished; `%s vm start` resumes it\n", cliProg)
 	}
 	for _, f := range r.Forwards {
 		_, _ = fmt.Fprintf(stdout, "Forward:    %s\n", f)

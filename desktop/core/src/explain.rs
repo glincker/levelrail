@@ -11,6 +11,8 @@ pub enum Fix {
     Restart,
     /// Stop now; it is not safe to leave it running.
     Stop,
+    /// Delete the half set up VM and create it again, after asking.
+    Recreate,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -38,8 +40,12 @@ const RULES: &[Rule] = &[
         "Levelrail is already busy setting up, starting or changing. Wait for it to finish. Nothing was interrupted."),
     ("isolation_unconfirmed", |t| t.contains("could not be confirmed stopped"), Fix::Stop,
         "A safety check failed and Levelrail could not confirm that it stopped. Press Stop now."),
+    ("setup_stuck", |t| t.contains("recreate it with"), Fix::Recreate,
+        "Levelrail is only half set up and trying again has not finished it. It has to be set up again from the start. It holds no apps or data yet."),
     ("isolation_failed", |t| t.contains("isolation") && any(t, &["check failed", "recheck failed"]), Fix::Retry,
         "A safety check failed, so Levelrail was stopped to protect your Mac."),
+    ("setup_unfinished", |t| t.contains("setup is unfinished"), Fix::Retry,
+        "Setup did not finish. Trying again carries on where it stopped. Keep your Mac awake and online."),
     ("address_taken", |t| t.contains("another program on this mac is listening"), Fix::Restart,
         "Another app on this Mac is using the address Levelrail needs, so Levelrail is not opened. Quit that app if you know which one, then restart Levelrail."),
     ("address_lost", |t| t.contains("is not holding") && any(t, &["[::1]", "ipv6"]), Fix::Restart,
@@ -131,6 +137,12 @@ mod tests {
     #[test]
     fn a_refused_second_operation_offers_no_restart() {
         check("another operation on this VM is already in progress (init, since x). Nothing was changed: wait for it to finish, or force a stop with `levelrail-cli vm stop --force`", "busy_elsewhere", Fix::Retry);
+    }
+
+    #[test]
+    fn unfinished_setup_is_resumed_then_recreated() {
+        check("x vm start: guest isolation status did not appear in time; the VM was stopped (limit 20m0s). Setup is unfinished (last step: docker): `x vm start` resumes it, or `x vm recreate` starts over", "setup_unfinished", Fix::Retry);
+        check("x vm start: start failed, VM stopped: boom. The VM is only half set up and resuming has not completed it (last step: docker): recreate it with `x vm recreate` (it holds no apps or data yet)", "setup_stuck", Fix::Recreate);
     }
 
     #[test]

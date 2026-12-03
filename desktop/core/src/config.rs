@@ -22,9 +22,15 @@ pub fn cli_timeout() -> Duration {
     secs_from(std::env::var("APP_DESKTOP_CLI_TIMEOUT_SECONDS").ok().as_deref(), 300)
 }
 
-/// Upper bound for downloading and creating the VM, from `APP_DESKTOP_SETUP_TIMEOUT_SECONDS`.
+/// Upper bound for downloading, creating and booting the VM, from `APP_DESKTOP_SETUP_TIMEOUT_SECONDS`.
+/// Longer than the CLI's own first boot maximum, so the CLI is the one that gives up.
 pub fn setup_timeout() -> Duration {
-    secs_from(std::env::var("APP_DESKTOP_SETUP_TIMEOUT_SECONDS").ok().as_deref(), 1800)
+    secs_from(std::env::var("APP_DESKTOP_SETUP_TIMEOUT_SECONDS").ok().as_deref(), 3600)
+}
+
+/// How long a timed out command gets to clean up before it is killed, from `APP_DESKTOP_STOP_GRACE_SECONDS`.
+pub fn stop_grace() -> Duration {
+    secs_from(std::env::var("APP_DESKTOP_STOP_GRACE_SECONDS").ok().as_deref(), 150)
 }
 
 /// Bound for each first run probe, from `APP_DESKTOP_DETECT_TIMEOUT_SECONDS`.

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-local-recreate-vm"
+description = "Enables the local_recreate_vm command without any pre-configured scope."
+commands.allow = ["local_recreate_vm"]
+
+[[permission]]
+identifier = "deny-local-recreate-vm"
+description = "Denies the local_recreate_vm command without any pre-configured scope."
+commands.deny = ["local_recreate_vm"]

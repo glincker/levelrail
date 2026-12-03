@@ -78,7 +78,8 @@ cargo build -p levelrail-desktop
 | `APP_DESKTOP_POLL_SECONDS` | `30` | Seconds between status checks of your servers. |
 | `APP_DESKTOP_CLI` | unset | Path to a `levelrail-cli` to use instead of the bundled or installed one. |
 | `APP_DESKTOP_CLI_TIMEOUT_SECONDS` | `300` | Upper bound for starting or stopping a local runtime. |
-| `APP_DESKTOP_SETUP_TIMEOUT_SECONDS` | `1800` | Upper bound for downloading and creating the VM. |
+| `APP_DESKTOP_SETUP_TIMEOUT_SECONDS` | `3600` | Upper bound for downloading, creating and starting the VM. Keep it above `APP_VM_FIRST_BOOT_MAX`. |
+| `APP_DESKTOP_STOP_GRACE_SECONDS` | `150` | How long a command that timed out may clean up before it is killed. |
 | `APP_DESKTOP_DETECT_TIMEOUT_SECONDS` | `5` | Upper bound for each first run check (Docker, disk, developer instance). |
 | `APP_DESKTOP_MIN_FREE_GIB` | `10` | Free disk below this warns before VM setup. Invalid or zero values use the default. |
 | `APP_VM_SOCKET_PATH_MAX` | `104` | Socket path limit used to find the VM's Lima folder, the same setting the CLI reads. |

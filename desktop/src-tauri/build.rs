@@ -11,6 +11,7 @@ fn main() {
         "local_start",
         "local_stop",
         "local_setup",
+        "local_recreate_vm",
         "local_setup_progress",
         "local_install_lima",
         "local_open",

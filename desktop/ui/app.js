@@ -18,6 +18,7 @@ const failures = new Map();
 let panel = null;
 let conflict = null;
 let confirmDisk = false;
+let confirmRecreate = false;
 let fixTried = false;
 let opening = false;
 // Something worth saying on the home card without changing its state.
@@ -88,7 +89,7 @@ function heroKind() {
 
 function model() {
   const kind = heroKind();
-  return { report, now: Date.now(), busy: busy.get(kind), failure: failures.get(kind), conflict, confirmDisk, fixTried, opening };
+  return { report, now: Date.now(), busy: busy.get(kind), failure: failures.get(kind), conflict, confirmDisk, confirmRecreate, fixTried, opening };
 }
 
 function renderFacts(facts) {
@@ -285,6 +286,7 @@ function loadLocal() {
       if (report.vm.state === "busy") {
         failures.delete("vm");
         confirmDisk = false;
+        confirmRecreate = false;
         note = null;
         if (panel?.kind === "vm") closePorts();
       }
@@ -306,6 +308,7 @@ async function attempt(kind, name, working, fn) {
   note = null;
   conflict = null;
   confirmDisk = false;
+  confirmRecreate = false;
   busy.set(kind, { ...working, since: Date.now() });
   render();
   let failure = null;
@@ -352,9 +355,14 @@ function setUp(chosen) {
   });
 }
 
+function recreate() {
+  return attempt("vm", "setup", { kind: "setup", helper: false, phase: "vm" }, () => invoke("local_recreate_vm"));
+}
+
 // A saved port that is now taken is explained before anything starts.
 function startRuntime(kind) {
-  return attempt(kind, "start", { kind: "start" }, async () => {
+  const finishing = kind === "vm" && Boolean(report?.vm_setup);
+  return attempt(kind, "start", { kind: "start", finishing }, async () => {
     const found = await invoke("local_ports", { kind }).catch(() => null);
     if (found && kind === "dev" && (needsChoice(found) || !found.exists)) return openPorts(kind, found.exists ? "fix" : "first", found);
     if (found && needsChoice(found)) {
@@ -431,6 +439,7 @@ function checkAgain() {
   failures.clear();
   conflict = null;
   confirmDisk = false;
+  confirmRecreate = false;
   note = null;
   render();
   invoke("refresh_all").then(renderProfiles, showServerProblem);
@@ -449,6 +458,11 @@ function perform(name) {
       return setUp();
     },
     helper: () => setUp(),
+    recreate_ask: () => {
+      confirmRecreate = true;
+      render();
+    },
+    recreate,
     start: () => startRuntime(kind),
     use_free: useFreePorts,
     fix: restart,
@@ -464,6 +478,7 @@ function perform(name) {
       failures.delete(kind);
       conflict = null;
       confirmDisk = false;
+      confirmRecreate = false;
       note = null;
       render();
     },

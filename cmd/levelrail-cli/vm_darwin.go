@@ -135,6 +135,7 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		probe:        httpProbe,
 		needsSetup:   httpNeedsSetup,
 		sleep:        time.Sleep,
+		hostLabel:    macModelFamily(context.Background()),
 	}, nil
 }
 
@@ -165,4 +166,16 @@ func hostDocker(ctx context.Context, args ...string) ([]byte, error) {
 		return nil, errDockerCLIMissing
 	}
 	return exec.CommandContext(ctx, bin, args...).CombinedOutput() //nolint:gosec // docker from PATH, fixed argv
+}
+
+// macModelFamily reads the product name from the device tree. Only a known family name is kept,
+// so no serial number, user or host name can reach the guest.
+func macModelFamily(ctx context.Context) string {
+	ctx, cancel := context.WithTimeout(ctx, vmProgressTimeout)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "/usr/sbin/ioreg", "-r", "-d1", "-n", "product").Output()
+	if err != nil {
+		return ""
+	}
+	return productFamily(string(out))
 }

@@ -99,7 +99,26 @@ pub struct Output {
     pub stderr: String,
 }
 
-/// Runs a command and kills it when the deadline passes, so a hung tool cannot freeze the app.
+/// Asks first, so the CLI can still stop a VM it was booting, then kills.
+fn end(child: &mut std::process::Child, grace: Duration) {
+    #[cfg(unix)]
+    {
+        let asked = Command::new("/bin/kill").args(["-TERM", &child.id().to_string()]).status();
+        let deadline = Instant::now() + grace;
+        while asked.as_ref().is_ok_and(|s| s.success()) && Instant::now() < deadline {
+            if !matches!(child.try_wait(), Ok(None)) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = grace;
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+/// Runs a command and ends it when the deadline passes, so a hung tool cannot freeze the app.
 pub fn run(mut cmd: Command, timeout: Duration) -> Result<Output, String> {
     let mut child = cmd
         .stdout(Stdio::piped())
@@ -125,8 +144,7 @@ pub fn run(mut cmd: Command, timeout: Duration) -> Result<Output, String> {
             break s;
         }
         if Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
+            end(&mut child, crate::config::stop_grace());
             return Err(format!("timed out after {} seconds", timeout.as_secs()));
         }
         std::thread::sleep(Duration::from_millis(100));
@@ -212,6 +230,20 @@ pub fn parse_vm_status(o: &Output) -> Runtime {
         },
         Err(_) => Runtime::Error { detail: "unreadable status from the CLI; update it".into() },
     }
+}
+
+/// An unfinished VM setup as `vm status --json` reports it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct VmSetup {
+    /// Resuming has not helped, so only creating it again is likely to.
+    pub recreate_advised: bool,
+}
+
+/// None when setup is complete, work is in progress or the status is unreadable.
+pub fn parse_vm_setup(o: &Output) -> Option<VmSetup> {
+    let v: serde_json::Value = serde_json::from_str(&o.stdout).ok().filter(|_| o.ok)?;
+    let flag = |k: &str| v.get(k).and_then(serde_json::Value::as_bool).unwrap_or(false);
+    flag("setup_incomplete").then(|| VmSetup { recreate_advised: flag("recreate_advised") })
 }
 
 /// Opt-in host Docker access as `vm status --json` reports it.
@@ -338,6 +370,13 @@ mod tests {
         assert_eq!(parse_vm_status(&o), busy("start", ""));
         let o = out(true, r#"{"state":"stopped","operation":"start"}"#, "");
         assert_eq!(parse_vm_status(&o), busy("start", ""));
+    }
+
+    #[test]
+    fn unfinished_setup() {
+        assert_eq!(parse_vm_setup(&out(true, r#"{"state":"stopped"}"#, "")), None);
+        assert_eq!(parse_vm_setup(&out(true, r#"{"state":"stopped","setup_incomplete":true}"#, "")), Some(VmSetup { recreate_advised: false }));
+        assert_eq!(parse_vm_setup(&out(true, r#"{"setup_incomplete":true,"recreate_advised":true}"#, "")), Some(VmSetup { recreate_advised: true }));
     }
 
     #[test]

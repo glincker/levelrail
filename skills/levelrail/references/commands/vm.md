@@ -9,7 +9,8 @@ Subcommands: destroy, docker-context, export, init, logs, recheck, reset, set, s
 ```
 Usage:
   levelrail-cli vm init [--memory MiB] [--cpus N] [--disk GiB] [--dashboard-port P] [--ingress-port P] [--control-plane-bin PATH] [--no-start] [--print-password]
-  levelrail-cli vm start [--control-plane-bin PATH]
+  levelrail-cli vm start [--control-plane-bin PATH]   (also finishes a setup that was cut off)
+  levelrail-cli vm recreate [--yes] [--control-plane-bin PATH]   (delete a half set up VM and create it again)
   levelrail-cli vm stop [--force]
   levelrail-cli vm status [--json]
   levelrail-cli vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
@@ -31,7 +32,12 @@ Usage:
   levelrail-cli vm destroy --yes   (same as uninstall: deletes the VM and all its data)
   levelrail-cli vm token (--check | --exchange --cookie-jar PATH) [--json]
 
-One of init, start, stop, upgrade, export, reset, uninstall and ports set runs at a time. A second
+The first boot installs packages and may take long: it gets APP_VM_FIRST_BOOT_TIMEOUT (20m) and
+keeps waiting while the guest shows progress, up to APP_VM_FIRST_BOOT_MAX (45m). A VM whose setup
+failed APP_VM_SETUP_ATTEMPTS (3) times should be recreated. Later starts use APP_VM_BOOT_TIMEOUT.
+In every case a VM that has not passed the isolation check when its window ends is stopped.
+
+One of init, start, recreate, stop, upgrade, export, reset, uninstall and ports set runs at a time. A second
 one is refused and changes nothing; only vm stop --force interrupts the first.
 
 A new VM has no account: open the printed registration link (shown on a terminal; run vm start
@@ -76,6 +82,8 @@ Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_
 Limits: APP_VM_WATCH_LIST_ERRORS (3, stored in the settings file): failed VM listings in a row before
 the watcher stops a VM with host Docker access on.
 Limits: APP_VM_MEMORY_MAX_PERCENT (50), APP_VM_MEMORY_MIN_MIB (2048), APP_VM_BOOT_TIMEOUT (180s).
+Limits: APP_VM_FIRST_BOOT_TIMEOUT (20m), APP_VM_FIRST_BOOT_MAX (45m), APP_VM_FIRST_BOOT_STALL (5m),
+APP_VM_SETUP_ATTEMPTS (3), all stored in the settings file at init.
 ```
 
 ## levelrail-cli vm share

@@ -74,6 +74,7 @@
     }
     if (b.kind === "stop") return view({ ...base, key: "stopping", status: "Stopping", title: "Stopping Levelrail", body: "Shutting down cleanly." });
     if (b.kind === "ports") return view({ ...base, key: "changing", status: "Restarting", title: "Applying your change", body: "Levelrail restarts and checks that the dashboard answers." });
+    if (b.finishing) return view({ ...base, key: "finishing", status: "Setting up", title: "Finishing setup", body: "This can take a while. You can leave this window open. Keep your Mac awake and online." });
     return view({ ...base, key: "starting", status: "Starting", title: "Starting Levelrail", body: "This can take a minute or two." });
   }
 
@@ -82,6 +83,7 @@
     start: ["Starting", "Levelrail is starting"],
     stop: ["Stopping", "Levelrail is stopping"],
     ports: ["Restarting", "Levelrail is restarting"],
+    recreate: ["Setting up", "Levelrail is being set up again"],
     upgrade: ["Updating", "Levelrail is being updated"],
     export: ["Backing up", "Levelrail is being backed up"],
     reset: ["Removing", "Levelrail is being reset"],
@@ -119,6 +121,27 @@
     });
   }
 
+  const AGAIN = action("Set up again", "recreate_ask");
+
+  function confirmRecreate() {
+    return view({
+      key: "recreate_confirm",
+      tone: "warn",
+      status: "Please confirm",
+      title: "Start setup over?",
+      body: "This deletes the unfinished copy of Levelrail and sets it up again from the start. It holds no apps or data yet.",
+      primary: action("Delete it and set up again", "recreate"),
+      secondary: [BACK],
+    });
+  }
+
+  function unfinished(setup, detail) {
+    if (setup.recreate_advised) {
+      return view({ key: "setup_stuck", tone: "bad", status: "Setup stuck", title: "Setup has to start over", body: "Levelrail is only half set up and trying again has not finished it. It holds no apps or data yet.", primary: AGAIN, secondary: [action("Try once more", "start")], details: detail });
+    }
+    return view({ key: "setup_unfinished", tone: "warn", status: "Not finished", title: "Setup did not finish", body: "Finishing it carries on where it stopped. Keep your Mac awake and online.", primary: action("Finish setting up", "start"), secondary: [AGAIN], details: detail });
+  }
+
   function failed(problem, retry, secondary) {
     if (problem.fix === "stop") {
       return view({ key: "unsafe", tone: "bad", status: "Action needed", title: "Stop Levelrail now", body: problem.message, primary: action("Stop now", "stop"), details: problem.detail });
@@ -132,7 +155,9 @@
     const { action: name, problem } = m.failure;
     if (name === "fix" && problem.fix !== "stop") return needsRestart(m, problem, true);
     if (problem.fix === "restart") return needsRestart(m, problem, false);
-    const again = name === "helper" ? "setup" : name;
+    if (problem.fix === "recreate") return unfinished({ recreate_advised: true }, problem.detail);
+    // Once the VM exists, setting up again would only be refused; starting it finishes the job.
+    const again = ["setup", "helper"].includes(name) ? (m.report?.vm_setup ? "start" : "setup") : name;
     return failed(problem, { title: FAILED_TITLES[name] || "Something went wrong", action: again }, name === "check" ? [] : [BACK]);
   }
 
@@ -248,10 +273,11 @@
     return { ...card, details: details([problem.detail, hint]) };
   }
 
-  /** `m` is {report, now, busy, failure, conflict, confirmDisk, fixTried, opening}. */
+  /** `m` is {report, now, busy, failure, conflict, confirmDisk, confirmRecreate, fixTried, opening}. */
   function home(m) {
     if (m.busy) return workingView(m);
     if (m.report?.vm.state === "busy") return busyElsewhere(m);
+    if (m.confirmRecreate) return confirmRecreate();
     if (m.failure) return failureView(m);
     if (m.conflict) return conflictView();
     if (!m.report) return view({ key: "checking", status: "Checking", title: "Checking this Mac", body: "One moment.", progress: { done: null, total: null, text: "" } });
@@ -260,6 +286,7 @@
     if (runtime.state === "running") return runningView(m, kind);
     if (runtime.state === "not_set_up") return notSetUp(m);
     if (runtime.state === "unavailable") return unavailable(m);
+    if (runtime.state === "stopped" && kind === "vm" && m.report.vm_setup) return unfinished(m.report.vm_setup, "");
     if (runtime.state === "stopped") {
       return view({ key: "stopped", status: "Stopped", title: "Levelrail is stopped", body: "Your apps and data are kept. Start it to use them again.", primary: action("Start", "start") });
     }
