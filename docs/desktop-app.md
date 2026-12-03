@@ -15,6 +15,14 @@ The app can drive a Levelrail on the same computer through the installed `levelr
 - **Private VM** uses the experimental [desktop runtime](desktop-runtime.md). It needs Apple silicon and Lima. Set up downloads the control plane that matches your CLI version, checks it against the release checksums and creates the VM.
 - **Developer mode** runs `levelrail-cli dev` against your existing Docker. It needs a control plane binary for your system, which releases do not ship for macOS yet.
 
+### First run
+
+With no server added and no local runtime yet, the app shows one welcome view. It checks for Apple silicon, `levelrail-cli`, Lima, a Docker socket that answers, an existing VM or developer instance and free disk space, then suggests one next step. A missing tool comes with the command that installs it. Each check has a time limit. When free disk is below `APP_DESKTOP_MIN_FREE_GIB`, Set up asks for a second click first.
+
+### Registering on the private VM
+
+When the running VM has no account yet, Open reads the one time setup code from inside the VM with `limactl shell levelrail sudo env APP_DATA_DIR=/var/lib/levelrail/data /usr/local/bin/levelrail setup-token --plain` and opens the dashboard at `/login#setup=<code>`, so the registration form is already filled in. You choose the username and password. The code is not logged or handed to the app's own page. Once an account exists, Open shows the normal login page. A CLI whose `vm init` still creates an `admin` account keeps the older flow: use the Sign-in file button. Developer mode and remote servers are unchanged.
+
 ## What it does
 
 - Adds a server profile from a URL. The URL must use `https`. Plain `http` is accepted only for `localhost` and `127.0.0.1`. A URL with a username or password is rejected, and only the origin (scheme, host, port) is kept.
@@ -64,6 +72,9 @@ cargo build -p levelrail-desktop
 | `APP_DESKTOP_CLI` | unset | Path to `levelrail-cli` when it is not in a usual install folder. |
 | `APP_DESKTOP_CLI_TIMEOUT_SECONDS` | `300` | Upper bound for starting or stopping a local runtime. |
 | `APP_DESKTOP_SETUP_TIMEOUT_SECONDS` | `1800` | Upper bound for downloading and creating the VM. |
+| `APP_DESKTOP_DETECT_TIMEOUT_SECONDS` | `5` | Upper bound for each first run check (Docker, disk, developer instance). |
+| `APP_DESKTOP_MIN_FREE_GIB` | `10` | Free disk below this warns before VM setup. Invalid or zero values use the default. |
+| `APP_VM_SOCKET_PATH_MAX` | `104` | Socket path limit used to find the VM's Lima folder, the same setting the CLI reads. |
 | `APP_DESKTOP_UPDATE_ENDPOINT` | unset | HTTPS URL of the update feed. Updates stay off while this or the key is unset. |
 | `APP_DESKTOP_UPDATE_PUBKEY` | unset | Public key that update signatures are checked against. |
 | `APP_DESKTOP_UPDATE_CHECK_HOURS` | `24` | Hours between update checks. Invalid or zero values use the default. |

@@ -14,12 +14,21 @@ fn open_external(app: &AppHandle, url: &Url) {
 /// Opens (or focuses) the dashboard window. The window loads the profile's own origin,
 /// has no capability file entry (so no IPC), and cannot navigate elsewhere.
 pub fn open_dashboard(app: &AppHandle, profile: &Profile) -> Result<(), String> {
+    let target = Url::parse(&profile.origin).map_err(|e| e.to_string())?;
+    open_at(app, profile, target)
+}
+
+/// Like `open_dashboard`, but a new window starts at `target`, which must be on the profile's origin.
+/// `target` may carry the setup code, so it is never logged or put in an error.
+pub fn open_at(app: &AppHandle, profile: &Profile, target: Url) -> Result<(), String> {
+    if !is_same_origin(&profile.origin, &target) {
+        return Err("refusing to open a page outside the server".into());
+    }
     let label = format!("dashboard-{}", profile.id);
     if let Some(w) = app.get_webview_window(&label) {
         let _ = w.show();
         return w.set_focus().map_err(|e| e.to_string());
     }
-    let target = Url::parse(&profile.origin).map_err(|e| e.to_string())?;
     let origin = profile.origin.clone();
     let nav_app = app.clone();
     let win_app = app.clone();

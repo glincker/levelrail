@@ -9,6 +9,9 @@ const busy = new Map();
 if (navigator.userAgent.includes("Mac")) document.documentElement.classList.add("mac");
 let report = null;
 let loading = false;
+let profileCount = null;
+// Set after a first click on Set up while disk is low; the next click proceeds.
+let diskConfirmed = false;
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -86,18 +89,76 @@ function progress(p) {
   return bar;
 }
 
+async function openLocal(kind) {
+  await run(async () => {
+    const notice = await invoke("local_open", { kind });
+    if (notice) showError(notice);
+  });
+}
+
+function setupVm() {
+  if (report?.disk_warning && !diskConfirmed) {
+    diskConfirmed = true;
+    renderLocal();
+    return;
+  }
+  diskConfirmed = false;
+  act("vm", { title: "Setting up", detail: "Downloading and creating the VM. This takes several minutes." }, "local_setup");
+}
+
+function startRuntime(kind) {
+  act(kind, { title: "Starting", detail: "This can take a minute." }, "local_start");
+}
+
 function localActions(kind, state) {
-  const open = button("Open", "primary", () => run(() => invoke("local_open", { kind })));
+  const open = button("Open", "primary", () => openLocal(kind));
   const signIn = button("Sign-in file", "quiet", () => run(() => invoke("local_reveal_credentials", { kind })));
   const stop = button("Stop", "", () => act(kind, { title: "Stopping", detail: "Shutting down cleanly." }, "local_stop"));
   if (state === "running") return [open, signIn, stop];
-  if (state === "stopped") return [button("Start", "primary", () => act(kind, { title: "Starting", detail: "This can take a minute." }, "local_start"))];
-  if (state === "not_set_up") return [button("Set up", "primary", () => act(kind, { title: "Setting up", detail: "Downloading and creating the VM. This takes several minutes." }, "local_setup"))];
+  if (state === "stopped") return [button("Start", "primary", () => startRuntime(kind))];
+  if (state === "not_set_up") return [button(diskConfirmed ? "Set up anyway" : "Set up", "primary", setupVm)];
   if (state === "error" && kind === "vm") return [stop];
   return [];
 }
 
+const WELCOME_BUTTONS = { setup_vm: "Set up this Mac", start_dev: "Start developer mode", install: "Check again", add_server: "Add a server" };
+
+function welcomeAction(action) {
+  if (action === "setup_vm") return setupVm();
+  if (action === "start_dev") return startRuntime("dev");
+  if (action === "add_server") return $("url").focus();
+  return loadLocal();
+}
+
+// First run only: no servers, no local runtime and nothing in progress.
+function renderWelcome() {
+  const w = profileCount === 0 && busy.size === 0 ? report?.welcome : null;
+  $("welcome").hidden = !w;
+  $("local-section").hidden = Boolean(w);
+  if (!w) return;
+  $("welcome-title").textContent = w.title;
+  $("welcome-detail").textContent = w.detail;
+  $("welcome-command").textContent = w.command || "";
+  $("welcome-command").hidden = !w.command;
+  const warning = w.action === "setup_vm" ? report.disk_warning : null;
+  $("welcome-warning").textContent = warning || "";
+  $("welcome-warning").hidden = !warning;
+  $("welcome-action").textContent = loading ? "Checking" : warning && diskConfirmed ? "Set up anyway" : WELCOME_BUTTONS[w.action];
+  $("welcome-action").disabled = loading;
+  $("welcome-action").onclick = () => welcomeAction(w.action);
+  $("welcome-checks").replaceChildren(
+    ...w.checks.map((c) => {
+      const li = el("li");
+      const info = el("div", "info");
+      info.append(el("div", "name", c.label), el("div", "detail", c.detail));
+      li.append(el("span", "dot " + (c.ok ? "online" : "unknown")), info);
+      return li;
+    }),
+  );
+}
+
 function renderLocal() {
+  renderWelcome();
   const list = $("local");
   if (!report) {
     list.replaceChildren(row("unknown", "Checking this Mac", "", []));
@@ -109,7 +170,8 @@ function renderLocal() {
       const s = report[kind];
       const working = busy.get(kind);
       const status = working ? working.title : LABELS[s.state];
-      const extra = working ? (working.progress ? setupText(working.progress) : working.detail) : s.url || s.detail || about;
+      const warning = kind === "vm" && s.state === "not_set_up" && diskConfirmed ? report.disk_warning : null;
+      const extra = working ? (working.progress ? setupText(working.progress) : working.detail) : warning || s.url || s.detail || about;
       const dot = working ? "busy" : { running: "online", error: "offline" }[s.state] || "unknown";
       const li = row(dot, title, extra, working ? [el("span", "timer", elapsed(working.since))] : localActions(kind, s.state));
       li.querySelector(".name").append(el("span", "pill " + dot, status));
@@ -148,6 +210,7 @@ setInterval(tick, 1000);
 async function loadLocal() {
   if (loading) return;
   loading = true;
+  renderWelcome();
   await run(async () => {
     report = await invoke("local_status");
   });
@@ -156,6 +219,9 @@ async function loadLocal() {
 }
 
 function renderProfiles(profiles) {
+  const changed = profileCount !== profiles.length;
+  profileCount = profiles.length;
+  if (changed) renderLocal();
   $("empty").hidden = profiles.length > 0;
   $("profiles").replaceChildren(
     ...profiles.map((p) =>
@@ -168,6 +234,7 @@ function renderProfiles(profiles) {
 }
 
 $("refresh").addEventListener("click", () => {
+  diskConfirmed = false;
   run(() => invoke("refresh_all").then(renderProfiles));
   loadLocal();
 });

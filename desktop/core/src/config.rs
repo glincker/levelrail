@@ -27,9 +27,27 @@ pub fn setup_timeout() -> Duration {
     secs_from(std::env::var("APP_DESKTOP_SETUP_TIMEOUT_SECONDS").ok().as_deref(), 1800)
 }
 
+/// Bound for each first run probe, from `APP_DESKTOP_DETECT_TIMEOUT_SECONDS`.
+pub fn detect_timeout() -> Duration {
+    secs_from(std::env::var("APP_DESKTOP_DETECT_TIMEOUT_SECONDS").ok().as_deref(), 5)
+}
+
+/// Free disk below this warns before VM setup, from `APP_DESKTOP_MIN_FREE_GIB`.
+pub fn min_free_gib() -> u64 {
+    positive_from(std::env::var("APP_DESKTOP_MIN_FREE_GIB").ok().as_deref(), 10)
+}
+
+/// Longest unix socket path Lima may bind, shared with the CLI through `APP_VM_SOCKET_PATH_MAX`.
+pub fn socket_path_max() -> usize {
+    positive_from(std::env::var("APP_VM_SOCKET_PATH_MAX").ok().as_deref(), 104) as usize
+}
+
+fn positive_from(raw: Option<&str>, default: u64) -> u64 {
+    raw.and_then(|v| v.trim().parse::<u64>().ok()).filter(|v| *v > 0).unwrap_or(default)
+}
+
 pub fn secs_from(raw: Option<&str>, default: u64) -> Duration {
-    let secs = raw.and_then(|v| v.trim().parse::<u64>().ok()).filter(|v| *v > 0).unwrap_or(default);
-    Duration::from_secs(secs)
+    Duration::from_secs(positive_from(raw, default))
 }
 
 #[cfg(test)]

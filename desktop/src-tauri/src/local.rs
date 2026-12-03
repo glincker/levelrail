@@ -1,8 +1,11 @@
 //! "This Mac": local runtimes driven through the installed CLI. Only a fixed
 //! runtime name crosses IPC, so the page cannot choose programs or arguments.
 
-use levelrail_desktop_core::config::{cli_timeout, setup_timeout};
+use levelrail_desktop_core::config::{cli_timeout, detect_timeout, http_timeout, min_free_gib, setup_timeout, socket_path_max};
+use levelrail_desktop_core::detect::{self, Welcome};
+use levelrail_desktop_core::health;
 use levelrail_desktop_core::local::{self, Runtime, Tools};
+use levelrail_desktop_core::onboard;
 use levelrail_desktop_core::profile::Profile;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -12,6 +15,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
 
+const APPLE_SILICON: bool = cfg!(all(target_os = "macos", target_arch = "aarch64"));
 const STATUS_TIMEOUT: Duration = Duration::from_secs(20);
 const HOST_AGENT_LOG: &str = "Library/Application Support/Levelrail/vm/lima/levelrail/ha.stderr.log";
 const GUEST_ASSET: &str = "levelrail-linux-arm64";
@@ -29,6 +33,9 @@ pub struct Report {
     cli_found: bool,
     vm: Runtime,
     dev: Runtime,
+    disk_warning: Option<String>,
+    /// Present only when no local runtime exists yet.
+    welcome: Option<Welcome>,
 }
 
 fn no_cli() -> String {
@@ -56,7 +63,7 @@ fn status_of(t: &Tools, kind: Kind) -> Runtime {
         return Runtime::Unavailable { detail: no_cli() };
     }
     let (args, parse): (&[&str], fn(&local::Output) -> Runtime) = match kind {
-        Kind::Vm if !cfg!(all(target_os = "macos", target_arch = "aarch64")) => {
+        Kind::Vm if !APPLE_SILICON => {
             return Runtime::Unavailable { detail: "needs a Mac with Apple silicon".into() }
         }
         Kind::Vm if t.limactl.is_none() => {
@@ -79,7 +86,20 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Sen
 pub async fn local_status() -> Result<Report, String> {
     blocking(|| {
         let t = local::discover();
-        Ok(Report { cli_found: t.cli.is_some(), vm: status_of(&t, Kind::Vm), dev: status_of(&t, Kind::Dev) })
+        let (vm, dev, facts) = std::thread::scope(|s| {
+            let vm = s.spawn(|| status_of(&t, Kind::Vm));
+            let dev = s.spawn(|| status_of(&t, Kind::Dev));
+            let facts = detect::gather(&t, APPLE_SILICON, min_free_gib(), detect_timeout());
+            (vm.join(), dev.join(), facts)
+        });
+        let (vm, dev) = (vm.map_err(|_| "status check failed")?, dev.map_err(|_| "status check failed")?);
+        Ok(Report {
+            cli_found: t.cli.is_some(),
+            disk_warning: detect::disk_warning(facts.free_gib, facts.min_free_gib),
+            welcome: detect::welcome(&facts, &vm, &dev),
+            vm,
+            dev,
+        })
     })
     .await
 }
@@ -236,23 +256,51 @@ pub async fn local_setup(app: AppHandle) -> Result<(), String> {
     result
 }
 
+/// Held from the window check to window creation so a double click opens once.
+static OPENING: Mutex<()> = Mutex::new(());
+
+/// Opens the local dashboard. The text, when present, is a note for the user.
 #[tauri::command]
-pub async fn local_open(app: AppHandle, kind: Kind) -> Result<(), String> {
-    let status = blocking(move || Ok(status_of(&local::discover(), kind))).await?;
-    let Runtime::Running { url } = status else {
+pub async fn local_open(app: AppHandle, kind: Kind) -> Result<Option<String>, String> {
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    blocking(move || open_local(&app, kind, &home)).await
+}
+
+fn open_local(app: &AppHandle, kind: Kind, home: &Path) -> Result<Option<String>, String> {
+    let _one = OPENING.lock().unwrap_or_else(|e| e.into_inner());
+    let tools = local::discover();
+    let Runtime::Running { url } = status_of(&tools, kind) else {
         return Err("it is not running".into());
     };
     let (id, name) = match kind {
         Kind::Vm => ("local-vm", "This Mac (VM)"),
         Kind::Dev => ("local-dev", "This Mac (dev)"),
     };
+    let profile = Profile { id: id.into(), name: name.into(), origin: url };
     // The port can change between runs, and an old window would stay pinned to the old origin.
     if let Some(w) = app.get_webview_window(&format!("dashboard-{id}")) {
-        if w.url().map(|u| !levelrail_desktop_core::nav::is_same_origin(&url, &u)).unwrap_or(true) {
+        if w.url().map(|u| !levelrail_desktop_core::nav::is_same_origin(&profile.origin, &u)).unwrap_or(true) {
             let _ = w.destroy();
+        } else {
+            return crate::window::open_dashboard(app, &profile).map(|_| None);
         }
     }
-    crate::commands::open_checked(app, Profile { id: id.into(), name: name.into(), origin: url }).await
+    health::probe(&profile.origin, http_timeout()).map_err(|why| format!("{} is not reachable: {why}", profile.origin))?;
+    // Only the managed VM, and only while nobody has registered; remote profiles never come here.
+    let unclaimed = matches!(kind, Kind::Vm) && onboard::is_vm_dashboard(&profile.origin) && onboard::needs_setup(&profile.origin, http_timeout());
+    if !unclaimed {
+        return crate::window::open_dashboard(app, &profile).map(|_| None);
+    }
+    match onboard::fetch_vm_token(&tools, home, socket_path_max(), STATUS_TIMEOUT) {
+        Ok(token) => {
+            let link = token.login_url(&profile.origin).ok_or("unexpected dashboard address")?;
+            crate::window::open_at(app, &profile, link).map(|_| None)
+        }
+        Err(why) => {
+            crate::window::open_dashboard(app, &profile)?;
+            Ok(Some(format!("The setup code could not be filled in ({why}). Run levelrail setup-token inside the VM to get it.")))
+        }
+    }
 }
 
 /// Shows the first sign in file in the file manager; its content never enters the page.

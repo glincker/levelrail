@@ -15,7 +15,19 @@
     <main>
       <p id="error" role="alert" hidden></p>
 
-      <section aria-labelledby="local-title">
+      <section id="welcome" aria-labelledby="welcome-title" hidden>
+        <h2>Welcome</h2>
+        <div class="card">
+          <h3 id="welcome-title"></h3>
+          <p id="welcome-detail" class="hint"></p>
+          <code id="welcome-command" class="command" hidden></code>
+          <p id="welcome-warning" class="warning" role="alert" hidden></p>
+          <div class="actions"><button id="welcome-action" type="button" class="primary"></button></div>
+          <ul id="welcome-checks" class="checks" aria-label="What was found on this computer"></ul>
+        </div>
+      </section>
+
+      <section id="local-section" aria-labelledby="local-title">
         <h2 id="local-title">This Mac</h2>
         <p class="hint">Your Mac is the server. It listens on this computer only, so other devices cannot reach it.</p>
         <ul id="local" aria-live="polite"></ul>
