@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/costestimate"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -27,6 +28,21 @@ type WeeklyFacts struct {
 	// AdvisorFindings and AdvisorReclaimMB are the dry-run right-sizing totals, zero when none.
 	AdvisorFindings  int
 	AdvisorReclaimMB int64
+	// DriftKnown is set when drift checks were read; DriftedStacks names the ones that differ.
+	DriftKnown    bool
+	StacksChecked int
+	DriftedStacks []string
+	// CostLabel is empty when no cost estimate was made; unsized apps are not priced.
+	CostLabel    string
+	CostUSD      float64
+	CostApps     int
+	CostUnpriced int
+}
+
+// DriftSource reads the latest drift check of each stack.
+type DriftSource interface {
+	ListStacks(ctx context.Context) ([]store.StackRecord, error)
+	ListStackDrift(ctx context.Context) ([]store.StackDrift, error)
 }
 
 // NamedCount is a label with a number, used for restarts per app and days left per certificate.
@@ -49,6 +65,9 @@ type WeeklySources struct {
 	Tracker   *RestartTracker
 	// Advisor returns the right-sizing finding count and reclaimable MiB; nil or ok=false leaves the section out.
 	Advisor func(ctx context.Context) (findings int, reclaimMB int64, ok bool)
+	Drift   DriftSource
+	// Rates prices declared app limits; an empty table leaves the cost section out.
+	Rates costestimate.RateTable
 	// CertWarnDays lists certificates expiring within this many days.
 	CertWarnDays int
 	Logger       *slog.Logger
@@ -67,6 +86,9 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 			logger.Warn("weekly digest: list apps failed", slog.String("error", err.Error()))
 		}
 		f.Apps = len(svcs)
+		if err == nil {
+			addDigestCost(&f, svcs, src.Rates)
+		}
 		for _, s := range svcs {
 			if src.Attempts != nil {
 				at, err := src.Attempts.ListDeployAttempts(ctx, s.Name)
@@ -150,7 +172,58 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 			f.AdvisorFindings, f.AdvisorReclaimMB = n, mb
 		}
 	}
+	if src.Drift != nil {
+		if err := addDigestDrift(ctx, &f, src.Drift); err != nil {
+			logger.Warn("weekly digest: read drift failed", slog.String("error", err.Error()))
+		}
+	}
 	return f
+}
+
+// addDigestCost prices declared limits under the table's first rate card.
+func addDigestCost(f *WeeklyFacts, svcs []store.DesiredService, table costestimate.RateTable) {
+	if len(table.Providers) == 0 {
+		return
+	}
+	f.CostLabel = table.Providers[0].Label
+	for _, s := range svcs {
+		if s.Resources == nil || s.Resources.NanoCPUs <= 0 || s.Resources.MemoryBytes <= 0 {
+			f.CostUnpriced++
+			continue
+		}
+		n := int64(max(s.Replicas, 1))
+		res := costestimate.Estimate(costestimate.Input{ServiceName: s.Name, DeclaredNanoCPUs: n * s.Resources.NanoCPUs, DeclaredMemoryBytes: n * s.Resources.MemoryBytes}, table)
+		f.CostUSD += res.Providers[0].TotalUSD
+		f.CostApps++
+	}
+}
+
+func addDigestDrift(ctx context.Context, f *WeeklyFacts, src DriftSource) error {
+	stacks, err := src.ListStacks(ctx)
+	if err != nil {
+		return err
+	}
+	checks, err := src.ListStackDrift(ctx)
+	if err != nil {
+		return err
+	}
+	names := make(map[string]string, len(stacks))
+	for _, s := range stacks {
+		names[s.ID] = s.Name
+	}
+	f.DriftKnown = true
+	for _, d := range checks {
+		name, ok := names[d.StackID]
+		if !ok {
+			continue
+		}
+		f.StacksChecked++
+		if d.Status == store.StackDriftDrifted {
+			f.DriftedStacks = append(f.DriftedStacks, name)
+		}
+	}
+	sort.Strings(f.DriftedStacks)
+	return nil
 }
 
 // RenderWeeklyDigest returns the subject, plain text and HTML bodies. The plain text is what the mail carries today and what the CLI preview prints.
@@ -186,6 +259,16 @@ func RenderWeeklyDigest(f WeeklyFacts) (subject, text, htmlBody string) {
 	}
 	if f.AdvisorFindings > 0 {
 		lines = append(lines, fmt.Sprintf("Right-sizing (dry run, nothing applied): %d suggestions, %d MB reclaimable", f.AdvisorFindings, f.AdvisorReclaimMB))
+	}
+	switch {
+	case !f.DriftKnown || f.StacksChecked == 0:
+	case len(f.DriftedStacks) == 0:
+		lines = append(lines, fmt.Sprintf("Config drift: none in %d checked stacks", f.StacksChecked))
+	default:
+		lines = append(lines, fmt.Sprintf("Config drift: %d of %d checked stacks differ: %s", len(f.DriftedStacks), f.StacksChecked, strings.Join(f.DriftedStacks, ", ")))
+	}
+	if f.CostLabel != "" && f.CostApps+f.CostUnpriced > 0 {
+		lines = append(lines, fmt.Sprintf("Estimated monthly cost (%s reference rates, not a bill): %.2f USD for %d apps, %d without limits not priced", f.CostLabel, f.CostUSD, f.CostApps, f.CostUnpriced))
 	}
 	head := fmt.Sprintf("Week of %s to %s", f.Since.UTC().Format("2006-01-02"), f.Until.UTC().Format("2006-01-02"))
 	text = head + "\n\n" + strings.Join(lines, "\n") + "\n"

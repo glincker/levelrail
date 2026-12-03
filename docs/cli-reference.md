@@ -128,7 +128,7 @@ levelrail-cli apps deploy web 2>&1 | levelrail-cli feedback bug --include-last-e
 
 `feedback` builds a GitHub link from the repository's own issue forms (bug report, feature request) or a Q&A discussion, and opens it in your browser. The CLI makes no network call, sends no telemetry and writes no file: nothing leaves your machine until you submit the form, so read the prefilled text first. The body carries the CLI version, OS and architecture, the install method when the binary's location shows it, and the server version this CLI last saw. It never carries tokens, server URLs, host names, profile names, env var values or paths.
 
-`--include-last-error` adds error text piped on stdin. Tokens, keys and secret values, URLs, host names and IP addresses, emails, the home directory and absolute paths, and env var values are replaced before it goes into the body, and shell prompt lines are dropped. Without a pipe the flag says so and the command continues. With `--print`, `--json`, `--non-interactive`, CI mode or no terminal, the link is printed instead of opened.
+`--template <id>` names the catalog template the report is about, and the body also lists the local doctor check codes and statuses. `--include-last-error` adds error text piped on stdin. Tokens, keys and secret values, URLs, host names and IP addresses, emails, the home directory and absolute paths, and env var values are replaced before it goes into the body, and shell prompt lines are dropped. Without a pipe the flag says so and the command continues. With `--print`, `--json`, `--non-interactive`, CI mode or no terminal, the link is printed instead of opened.
 
 | Environment variable | Meaning | Default |
 | --- | --- | --- |
