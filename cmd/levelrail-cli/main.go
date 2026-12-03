@@ -432,6 +432,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runDocs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "schema":
 		return runSchema(prog, args[1:], stdout, stderr, lookupEnv)
+	case "api":
+		return runAPIRaw(prog, args[1:], stdout, stderr, lookupEnv)
 	case "api-docs":
 		return runAPIDocs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy-link":
@@ -696,6 +698,7 @@ Usage:
   %[1]s cp <app/volume:path> <local>                           copy a file to or from an app volume
   %[1]s mcp add <client> [--yes] [--dry-run]                  add the MCP server to a client config, token by env reference
   %[1]s docs [--format markdown|json] [--out-dir DIR]        dump the command tree with help text, offline
+  %[1]s api <path> [-X METHOD] [-f key=value] [--input FILE]  call any API route with your profile
   %[1]s api-docs [flags]                                      every registered HTTP route, the same data as Settings > API explorer
   %[1]s deploy-link --image REF --name N --port P [flags]     print a "Deploy with" link and README button for an image, git repo or template
   %[1]s containers [flags]                                    every container on this node, managed by %[1]s or not

@@ -291,6 +291,10 @@ func decodeResponse(resp *http.Response, out any) error {
 		_ = json.Unmarshal(data, &coded)
 		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues}
 	}
+	if raw, ok := out.(*rawBody); ok {
+		raw.data = data
+		return nil
+	}
 	if out != nil && len(data) > 0 {
 		if err := json.Unmarshal(data, out); err != nil {
 			return fmt.Errorf("decode response body: %w", err)

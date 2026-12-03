@@ -114,6 +114,34 @@ Go exposes typed helpers such as `GetApp`, `CreateApp`, `DeployApp`, `RollbackAp
 
 Pass an idempotency key to make a create or deploy call safe to retry. Go uses `WithIdempotencyKey(ctx, key)`, and Python uses the `idempotency_key` argument.
 
+## Wait for a deploy and follow its log
+
+Go:
+
+```go
+for entry, err := range client.FollowDeployLog(ctx, "web", "latest", levelrail.FollowOptions{}) {
+	if err != nil {
+		return err
+	}
+	fmt.Println(entry.Line)
+}
+_, err := client.WaitForDeploy(ctx, "web", "latest", levelrail.WaitOptions{Timeout: 10 * time.Minute})
+```
+
+Python:
+
+```python
+for entry in client.follow_deploy_log("web"):
+    print(entry["line"])
+client.wait_for_deploy("web", timeout=600)
+```
+
+A deploy that ends any other way than healthy raises `*levelrail.DeployError` (Go) or `DeployError` (Python) carrying the server's reason. Running out of time raises `DeployTimeoutError`. Pass a concrete deploy id when you have one.
+
+## Event types
+
+The known event type names are generated from the server list: `levelrail.EventTypes` in Go, `EVENT_TYPES` in Python and `EventType` in TypeScript. Regenerate with `go run ./scripts/gen-sdk-events`.
+
 ## Examples
 
 Runnable Go examples are in [`go/levelrail/example_test.go`](go/levelrail/example_test.go). Python examples are in [`python/examples`](python/examples). They point at `https://levelrail.example.com`, so replace that URL with your control plane before running them.

@@ -114,9 +114,9 @@ class Client:
         except ValueError:
             raise LevelrailError("levelrail: decode response failed") from None
 
-    def open_stream(self, op_id: str) -> Any:
+    def open_stream(self, op_id: str, params: Sequence[str] = ()) -> Any:
         """Open a text/event-stream response. The caller closes it."""
-        return self._open(op_id, (), None, None, "text/event-stream", None)
+        return self._open(op_id, params, None, None, "text/event-stream", None)
 
     def list_apps(
         self, limit: int = 0, cursor: str = "", query: str = ""
@@ -175,6 +175,22 @@ class Client:
         from .pagination import paginate
 
         return paginate(lambda cursor: self.list_apps(limit, cursor, query))
+
+    def wait_for_deploy(
+        self, name: str, deploy_id: str = "latest", timeout: float = 600.0, interval: float = 2.0
+    ) -> Object:
+        """Block until a deploy is healthy. See deploys.wait_for_deploy."""
+        from .deploys import wait_for_deploy
+
+        return wait_for_deploy(self, name, deploy_id, timeout, interval)
+
+    def follow_deploy_log(
+        self, name: str, deploy_id: str = "latest", interval: float = 2.0, quiet: float = 2.0
+    ) -> Iterator[Object]:
+        """Yield deploy log entries. See deploys.follow_deploy_log."""
+        from .deploys import follow_deploy_log
+
+        return follow_deploy_log(self, name, deploy_id, interval, quiet)
 
     def changes(self) -> Iterator[Object]:
         """Stream events/changes. See pagination.changes for the event shape."""

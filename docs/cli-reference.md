@@ -1606,9 +1606,9 @@ A boolean, plus an optional gradual rollout percentage, that the app's own code 
 Experimental: requires `APP_EXPERIMENTAL=iac`. See [Platform as code](/platform-as-code) for the document format, secrets handling, prune rules and CI use.
 
 ```
-levelrail-cli apply -f file|dir|- [--dry-run] [--exit-code] [--prune --source NAME] [--project P] [--yes] [--secret K=env:VAR] [--var NAME=VALUE] [--values FILE.yaml] [--var-file PATH] [--allow-env NAME[,NAME...]] [--no-deploy] [--continue-on-error] [--wait [--ready-timeout D] [--ready-interval D]] [flags]
+levelrail-cli apply -f file|dir|- [--dry-run] [--exit-code] [--summary] [--prune --source NAME] [--project P] [--yes] [--secret K=env:VAR] [--var NAME=VALUE] [--values FILE.yaml] [--var-file PATH] [--allow-env NAME[,NAME...]] [--no-deploy] [--continue-on-error] [--wait [--ready-timeout D] [--ready-interval D]] [flags]
 ```
-Validates resource files, prints the plan, and applies it through the API with your own permissions. Exit 0 no changes or applied, 1 error, 2 changes pending (with `--dry-run --exit-code`). <span v-pre>`${{ env.NAME }}`</span> placeholders are filled only from `--var`, `--var-file` or the names listed with `--allow-env` (a trailing `*` allows a prefix, but never covers credential looking names such as `AWS_*`, `GITHUB_TOKEN` or anything containing `TOKEN`, `SECRET`, `PASSW` or `_KEY`, which must be named exactly). An unresolved placeholder fails before anything is sent.
+Validates resource files, prints the plan, and applies it through the API with your own permissions. `--summary` (also on `diff`) prints the plan as markdown for a pull request comment, with the same redaction as the plan output, and never applies anything. Exit 0 no changes or applied, 1 error, 2 changes pending (with `--dry-run --exit-code`). <span v-pre>`${{ env.NAME }}`</span> placeholders are filled only from `--var`, `--var-file` or the names listed with `--allow-env` (a trailing `*` allows a prefix, but never covers credential looking names such as `AWS_*`, `GITHUB_TOKEN` or anything containing `TOKEN`, `SECRET`, `PASSW` or `_KEY`, which must be named exactly). An unresolved placeholder fails before anything is sent.
 
 `apply` and `stack apply` only record desired state, so an app whose image cannot be pulled still reports applied. Add `--wait` to poll every app the run wrote until it is running, stopped or failed (`Attention needed`, with the reason such as an image pull error or a crash loop). Exit 1 when any app failed or was still not settled at the end. `--ready-timeout` and `--ready-interval` set the limits (defaults from `LEVELRAIL_APPLY_WAIT_TIMEOUT`, 5m, and `LEVELRAIL_APPLY_WAIT_INTERVAL`, 3s). With `--json` the output is `{"result": ..., "wait": [...]}` for `apply` and `{"apply": ..., "wait": [...]}` for `stack apply`. `--wait` is not supported with `--server-side`.
 
@@ -1835,6 +1835,18 @@ Prints JSON for one command, or for every command with no argument: its position
 
 ```
 levelrail-cli schema apps list
+```
+
+## Raw API calls
+
+```
+levelrail-cli api <path> [-X METHOD] [-f key=value] [--input FILE|-] [flags]
+```
+Calls one route of the control plane with your profile's token and prints the response. The method is GET, or POST when `-f` or `--input` is given. `-f` fields are strings: query parameters for GET, HEAD, DELETE or with `--input`, otherwise a JSON body. Supports `--query` and `--output`. A URL on any other host is refused, and so is a redirect away from the control plane. Streaming routes are not supported.
+
+```
+levelrail-cli api /api/v1/apps --query "[].name"
+levelrail-cli api /api/v1/apps/web/deploys -X POST --input body.json
 ```
 
 ## API docs

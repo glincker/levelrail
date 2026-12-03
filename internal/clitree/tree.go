@@ -426,6 +426,7 @@ var Tree = map[string]*Node{
 	"onboarding":               {Subs: map[string]*Node{"status": nil, "skip": nil, "reset": nil}},
 	"proxy":                    {Subs: map[string]*Node{"setup": nil, "status": nil, "routes": nil, "apply": nil, "verify": nil, "disable": nil}},
 	"auth-engine":              {Subs: map[string]*Node{"status": nil}},
+	"api":                      nil,
 	"api-docs":                 nil,
 	"api-resources":            nil,
 	"label":                    nil,

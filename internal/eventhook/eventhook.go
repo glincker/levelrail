@@ -14,12 +14,12 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"sort"
 	"strings"
 	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/dataexport"
+	"github.com/glincker/levelrail/internal/eventhook/eventtypes"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/backoff"
 	"github.com/glincker/levelrail/kit/netguard"
@@ -377,7 +377,5 @@ func (s *Service) Deliveries(ctx context.Context, webhookID string, limit int) (
 
 // EventTypes lists the event types the platform emits today, sorted.
 func EventTypes() []string {
-	out := append([]string(nil), knownEventTypes...)
-	sort.Strings(out)
-	return out
+	return eventtypes.All()
 }
