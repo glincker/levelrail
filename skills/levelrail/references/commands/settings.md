@@ -355,13 +355,14 @@ Flags:
 
 ## levelrail-cli settings ingress
 
-Subcommands: cloudflare, dns01, get, https, set
+Subcommands: ca, cloudflare, dns01, get, https, set
 
 ```
 Usage:
   levelrail-cli settings ingress get [flags]
   levelrail-cli settings ingress set [--primary-domain DOMAIN] [--acme-enabled] [--acme-email EMAIL] [--hsts-enabled] [--fallback-domains=false] [--public-https-port N] [--tls-terminated-upstream] [--apps-base-domain HOST] [--dns-cname-target HOST] [--dns-ttl SECONDS] [--dns-proxied] [flags]
   levelrail-cli settings ingress https [status] | enable --email EMAIL [--staging] [--wait] [flags]
+  levelrail-cli settings ingress ca [--out FILE] [flags]
   levelrail-cli settings ingress dns01 [show] | enable | disable [flags]
   levelrail-cli settings ingress cloudflare [show] | set --preset none|cloudflare [--confirm-weakening] [flags]
 

@@ -4566,6 +4566,15 @@ type IngressSettingsResource struct {
 	DNSProxied     bool   `json:"dns_proxied,omitempty"`
 }
 
+// IngressCARootResource mirrors GET /api/v1/settings/ingress/ca-root: the
+// public certificate of the server's own certificate authority.
+type IngressCARootResource struct {
+	Certificate       string    `json:"certificate"`
+	SHA256Fingerprint string    `json:"sha256_fingerprint"`
+	Subject           string    `json:"subject"`
+	NotAfter          time.Time `json:"not_after"`
+}
+
 // HTTPSStatusResource mirrors internal/api's httpsStatusResource (GET/POST
 // /api/v1/settings/ingress/https): state is off, pending, issued or failed.
 type HTTPSStatusResource struct {

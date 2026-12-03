@@ -1,6 +1,9 @@
 package main
 
 import (
+	"crypto/x509"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -57,5 +60,63 @@ func TestIssuingFromLedger(t *testing.T) {
 	}
 	if issuingFromLedger([]store.CertLedgerEntry{row(certflow.KindStarted, time.Hour)}, "d", now, w) {
 		t.Fatal("stale start is not issuing")
+	}
+}
+
+func TestChooseSetupLinkIPCert(t *testing.T) {
+	base := SetupLinkInput{PublicIP: "203.0.113.7", IngressOwns: true, DashboardPort: "8080", SetupPath: "/login#setup=tok", CAFingerprint: "AB:CD"}
+	const ipURL, sslipURL = "https://203.0.113.7/login#setup=tok", "https://203-0-113-7.sslip.io/login#setup=tok"
+	cases := []struct {
+		name     string
+		mod      func(*SetupLinkInput)
+		wantURL  string
+		wantInfo string
+	}{
+		{"trusted ip cert", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert = "public", IPCertTrusted }, ipURL, ""},
+		{"trusted ip keeps sslip for passkeys", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert, i.Cert = "both", IPCertTrusted, CertReady }, ipURL, "for passkeys open https://203-0-113-7.sslip.io"},
+		{"own CA beats plain http", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert = "public", IPCertOwnCA }, ipURL, "SHA-256 AB:CD"},
+		{"trusted sslip beats own CA", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert, i.Cert = "public", IPCertOwnCA, CertReady }, sslipURL, ""},
+		{"lan only host", func(i *SetupLinkInput) {
+			i.PublicIP, i.IPHosting, i.LANIP, i.LANCert = "", "lan", "192.168.1.5", IPCertOwnCA
+		}, "https://192.168.1.5/login#setup=tok", "settings ingress ca"},
+		{"nothing served yet", func(i *SetupLinkInput) { i.IPHosting = "public" }, "http://203.0.113.7:8080/login#setup=tok", "https enable"},
+		{"coexist", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert, i.Coexist = "public", IPCertTrusted, true }, "http://127.0.0.1:8080/login#setup=tok", "another proxy"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			in := base
+			c.mod(&in)
+			got := chooseSetupLink(in)
+			if got.URL != c.wantURL || !strings.Contains(got.Reason+" "+got.Command, c.wantInfo) {
+				t.Fatalf("got %q (%q %q), want %q with %q", got.URL, got.Reason, got.Command, c.wantURL, c.wantInfo)
+			}
+		})
+	}
+}
+
+func TestChooseSetupLinkIPHostingOffUnchanged(t *testing.T) {
+	for _, publicIP := range []string{"203.0.113.7", ""} {
+		for _, cert := range []CertState{CertNone, CertIssuing, CertReady} {
+			plain := SetupLinkInput{PublicIP: publicIP, IngressOwns: true, DashboardPort: "8080", Cert: cert}
+			off := plain
+			off.IPHosting, off.PublicIPCert, off.LANIP, off.LANCert = "off", IPCertTrusted, "192.168.1.5", IPCertOwnCA
+			if got, want := chooseSetupLink(off), chooseSetupLink(plain); got != want {
+				t.Fatalf("ip hosting off changed the link: %+v, want %+v", got, want)
+			}
+		}
+	}
+}
+
+func TestProbeIPCert(t *testing.T) {
+	srv := httptest.NewTLSServer(http.NotFoundHandler())
+	defer srv.Close()
+	own := x509.NewCertPool()
+	own.AddCert(srv.Certificate())
+	addr := srv.Listener.Addr().String()
+	if got := probeIPCert(t.Context(), addr, "127.0.0.1", own); got != IPCertOwnCA {
+		t.Errorf("own CA = %v", got)
+	}
+	if got := probeIPCert(t.Context(), addr, "127.0.0.1", nil); got != IPCertNone {
+		t.Errorf("unknown CA = %v", got)
 	}
 }

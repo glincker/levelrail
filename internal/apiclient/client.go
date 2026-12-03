@@ -4691,6 +4691,13 @@ func (c *Client) UpdateIngressSettings(ctx context.Context, req IngressSettingsR
 	return out, err
 }
 
+// GetIngressCARoot calls GET /api/v1/settings/ingress/ca-root.
+func (c *Client) GetIngressCARoot(ctx context.Context) (IngressCARootResource, error) {
+	var out IngressCARootResource
+	err := c.do(ctx, http.MethodGet, "/api/v1/settings/ingress/ca-root", nil, &out)
+	return out, err
+}
+
 // GetHTTPSStatus calls GET /api/v1/settings/ingress/https.
 func (c *Client) GetHTTPSStatus(ctx context.Context) (HTTPSStatusResource, error) {
 	var out HTTPSStatusResource

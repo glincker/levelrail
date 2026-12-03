@@ -78,7 +78,32 @@ It prints every step with its status, why, the next action, and the fix commands
 
 Fixes use the existing routes: `POST /api/v1/fixes/{id}/apply` (root), `POST /api/v1/domains/{domain}/cert` (root) and the DNS record routes. The stream refreshes every `APP_GOLIVE_POLL_INTERVAL` (default 10s) for at most `APP_GOLIVE_STREAM_ROUNDS` rounds (default 60), and ends after two live snapshots in a row. `APP_GOLIVE_FIREWALL_TIMEOUT` (default 5s) bounds the firewall read.
 
+## No domain yet: the dashboard on the server's IP
+
+`ingress.ip_hosting` serves the dashboard over TLS on the server's own address. It is `off` unless you turn it on.
+
+```bash
+levelrail-cli settings runtime set ingress.ip_hosting lan --confirm-weakening
+levelrail-cli settings ingress ca --out ca.crt
+```
+
+| Value | Addresses served | Certificate |
+| --- | --- | --- |
+| `public` | The public IPv4 address | This server's own authority. With ACME on, a certificate under the `ingress.ip_cert_profile` profile is requested first |
+| `lan` | Private IPv4 addresses (`ingress.ip_lan_addresses`) | This server's own authority |
+| `both` | Both of the above | As above |
+
+Browsers warn about the server's own authority until you trust `ca.crt`. Compare the SHA-256 fingerprint with the one `levelrail setup-token` prints on the server before trusting it:
+
+- macOS: `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ca.crt`
+- Debian and Ubuntu: copy it to `/usr/local/share/ca-certificates/` and run `sudo update-ca-certificates`
+- Windows (administrator): `certutil -addstore -f Root ca.crt`
+
+A trusted authority can sign any name for that machine, so trust it only on machines you control. Passkeys do not work on an IP address. Apps are not routed on the IP, only the dashboard, and IPv6 is not covered. Behind carrier-grade NAT `public` serves nothing.
+
 ## What has not been verified
+
+Public IP certificates have not been issued by a real certificate authority yet. Only the server's own authority has been exercised, on a local machine, and the trust commands above have not been run on every system.
 
 The firewall reader and the fixes are tested against recorded tool output and a fake command runner, not against real ufw, firewalld, nftables or iptables hosts. The provider detection and the provider steps and documentation links are tested against fake DMI and metadata responders, not against real cloud accounts. The certificate step uses the same issuance code as [Get a real certificate](/domains-and-ingress); a live Let's Encrypt run of the whole checklist has not been recorded.
 

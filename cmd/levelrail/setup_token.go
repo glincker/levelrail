@@ -12,6 +12,8 @@ import (
 	"strconv"
 
 	"github.com/glincker/levelrail/internal/api"
+	ingressdriver "github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -84,17 +86,25 @@ func runSetupToken(ctx context.Context, stdout io.Writer, plain bool, openStore 
 		return nil
 	}
 	host := publicHost()
-	link := chooseSetupLink(SetupLinkInput{
+	input := SetupLinkInput{
 		PublicIP:      host,
 		IngressOwns:   ingressOwnsWebPorts(),
 		Coexist:       !ingressOwnsWebPorts(),
 		Cert:          probeCertState(ctx, db, sslipName(host)),
 		DashboardPort: dashboardPort(),
 		SetupPath:     setupURLPath(token),
-	})
+	}
+	addrs, err := ingressdriver.HostInterfaceAddrs()
+	if err != nil {
+		addrs = nil // only the lan link needs them
+	}
+	link := chooseSetupLink(withIPHosting(ctx, db, runtimesettings.New(db, os.LookupEnv), input, addrs))
 	_, _ = fmt.Fprintf(stdout, "open: %s\n%s\n", link.URL, token)
 	if link.Reason != "" {
-		_, _ = fmt.Fprintf(stdout, "note: %s\nnext: %s\n", link.Reason, link.Command)
+		_, _ = fmt.Fprintf(stdout, "note: %s\n", link.Reason)
+	}
+	if link.Command != "" {
+		_, _ = fmt.Fprintf(stdout, "next: %s\n", link.Command)
 	}
 	return nil
 }

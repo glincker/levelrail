@@ -5,6 +5,7 @@ Troubleshooting: find out why something failed.
   {prog} apps deploys show <app>    the failed deploy's step, cause, log excerpt and suggested fix
   {prog} logs failure <app>         last lines of the crashlooping container or failed deploy
   {prog} apps status <app>          the app's current reconcile conditions
+  {prog} settings ingress ca        the server's own authority, for a browser warning on its IP address
   {prog} --debug <command>          trace every request to stderr, tokens redacted
   {prog} <command> --json           a JSON error object with code, exit_code, why and next
 

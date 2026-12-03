@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2523 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2524 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1130,6 +1130,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/settings/ingress", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleUpdateIngressSettings", Description: ""},
 	{Method: "POST", Path: "/api/v1/settings/ingress/apps-base-domain/backfill", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleBackfillBaseDomain", Description: ""},
 	{Method: "POST", Path: "/api/v1/settings/ingress/apps-base-domain/wildcard", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleBaseDomainWildcard", Description: ""},
+	{Method: "GET", Path: "/api/v1/settings/ingress/ca-root", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetIngressCARoot", Description: "The public certificate of this server's own CA, for trusting IP address HTTPS."},
 	{Method: "GET", Path: "/api/v1/settings/ingress/check", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleCheckIngressDomain", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/ingress/cloudflare", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetIngressCloudflare", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/ingress/cloudflare", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handlePutIngressCloudflare", Description: ""},

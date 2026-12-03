@@ -125,6 +125,12 @@ On a fresh install the login page asks for a **setup token**. Print it with `sud
 </Accordion>
 
 
+<Accordion title="The browser warns on the server's IP address" id="ip-address-certificate-warning">
+
+With `ingress.ip_hosting` on, the address may be served with a certificate from this server's own authority, which browsers do not know. Compare fingerprints and trust it as described in [Go live](/go-live), or use a domain. Passkeys never work on an IP address. If nothing answers on the IP, check that ports 80 and 443 are open and look for an "ip hosting" warning in the control plane log.
+
+</Accordion>
+
 <Accordion title="TLS certificate won't issue" id="tls-certificate-won-t-issue">
 
 There is a dedicated runbook: [ACME verification runbook](/acme-verification-runbook). Start there; it covers DNS propagation, rate limits, and staging-vs-production ACME directories.

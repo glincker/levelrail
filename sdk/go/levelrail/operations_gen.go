@@ -1040,6 +1040,7 @@ var Operations = map[string]Operation{
 	"handleGetInboxPrefs":                      {Method: "GET", Path: "/api/v1/inbox/preferences", HasBody: false, Stream: false},
 	"handleGetIncident":                        {Method: "GET", Path: "/api/v1/incidents/{id}", HasBody: false, Stream: false},
 	"handleGetIncidentPostmortem":              {Method: "GET", Path: "/api/v1/incidents/{id}/postmortem", HasBody: false, Stream: false},
+	"handleGetIngressCARoot":                   {Method: "GET", Path: "/api/v1/settings/ingress/ca-root", HasBody: false, Stream: false},
 	"handleGetIngressCloudflare":               {Method: "GET", Path: "/api/v1/settings/ingress/cloudflare", HasBody: false, Stream: false},
 	"handleGetIngressDNS01":                    {Method: "GET", Path: "/api/v1/settings/ingress/dns01", HasBody: false, Stream: false},
 	"handleGetIngressEdge":                     {Method: "GET", Path: "/api/v1/settings/ingress/edge", HasBody: false, Stream: false},

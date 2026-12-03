@@ -3,13 +3,16 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"net"
 	"net/netip"
 	"os"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/certflow"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -32,7 +35,24 @@ type SetupLinkInput struct {
 	Cert          CertState
 	DashboardPort string
 	SetupPath     string // "/login#setup=<token>" or empty
+
+	// The rest matters only when ingress.ip_hosting is not off.
+	IPHosting     string
+	PublicIPCert  IPCertState
+	LANIP         string
+	LANCert       IPCertState
+	CAFingerprint string
 }
+
+// IPCertState is what the local listener serves for an IP address.
+type IPCertState int
+
+const (
+	IPCertNone IPCertState = iota
+	// IPCertOwnCA is signed by this server's internal CA, which browsers warn about.
+	IPCertOwnCA
+	IPCertTrusted
+)
 
 // SetupLink is the best dashboard URL plus why it is not HTTPS and the one
 // command that fixes it.
@@ -53,6 +73,9 @@ func sslipName(ip string) string {
 }
 
 func chooseSetupLink(in SetupLinkInput) SetupLink {
+	if link, ok := ipSetupLink(in); ok {
+		return link
+	}
 	name := sslipName(in.PublicIP)
 	if name == "" {
 		return SetupLink{
@@ -89,6 +112,95 @@ func chooseSetupLink(in SetupLinkInput) SetupLink {
 		Reason:  "no HTTPS certificate exists yet for " + name,
 		Command: "levelrail-cli settings ingress https enable --email you@example.com",
 	}
+}
+
+// ipSetupLink picks an https link on an IP address when ip hosting serves one
+// that beats the other choices. A trusted sslip.io name beats an own CA address.
+func ipSetupLink(in SetupLinkInput) (SetupLink, bool) {
+	public := in.IPHosting == runtimesettings.IPHostingPublic || in.IPHosting == runtimesettings.IPHostingBoth
+	lan := in.IPHosting == runtimesettings.IPHostingLAN || in.IPHosting == runtimesettings.IPHostingBoth
+	if in.Coexist || (!public && !lan) {
+		return SetupLink{}, false
+	}
+	name := sslipName(in.PublicIP)
+	if public && name != "" {
+		switch {
+		case in.PublicIPCert == IPCertTrusted:
+			link := SetupLink{URL: "https://" + in.PublicIP + in.SetupPath, HTTPS: true}
+			if in.Cert == CertReady {
+				link.Reason = authengine.PasskeyIPReason + "; for passkeys open https://" + name
+			}
+			return link, true
+		case in.PublicIPCert == IPCertOwnCA && in.Cert != CertReady:
+			return ownCALink(in, in.PublicIP), true
+		}
+	}
+	if lan && name == "" && in.LANIP != "" && in.LANCert != IPCertNone {
+		return ownCALink(in, in.LANIP), true
+	}
+	return SetupLink{}, false
+}
+
+func ownCALink(in SetupLinkInput, ip string) SetupLink {
+	reason := "the certificate for " + ip + " is signed by this server's own authority, so the browser warns until you trust it"
+	if in.CAFingerprint != "" {
+		reason += " (SHA-256 " + in.CAFingerprint + ")"
+	}
+	return SetupLink{
+		URL: "https://" + ip + in.SetupPath, HTTPS: true,
+		Reason:  reason + "; " + authengine.PasskeyIPReason,
+		Command: "levelrail-cli settings ingress ca --out ca.crt (after signing in)",
+	}
+}
+
+// withIPHosting fills the ip hosting fields from the saved setting and what the
+// local listener serves. With the setting off, in is returned untouched.
+func withIPHosting(ctx context.Context, db *store.DB, rs *runtimesettings.Service, in SetupLinkInput, addrs []ingress.InterfaceAddr) SetupLinkInput {
+	mode := rs.IPHosting(ctx)
+	if mode == runtimesettings.IPHostingOff {
+		return in
+	}
+	in.IPHosting = mode
+	root, err := ingress.LoadInternalRootCA(ctx, db)
+	var own *x509.CertPool
+	if err == nil {
+		own = x509.NewCertPool()
+		own.AddCert(root.Certificate)
+		in.CAFingerprint = root.Fingerprint
+	}
+	port := portOf(os.Getenv("APP_INGRESS_HTTPS_ADDR"), "443")
+	if sslipName(in.PublicIP) != "" {
+		// Loopback works behind 1:1 NAT: the default server name selects the public certificate.
+		in.PublicIPCert = probeIPCert(ctx, net.JoinHostPort("127.0.0.1", port), in.PublicIP, own)
+	}
+	if lan := ingress.LANAddresses(rs.List(ctx, runtimesettings.KeyIngressIPLANAddresses), addrs); len(lan) > 0 {
+		in.LANIP = lan[0]
+		in.LANCert = probeIPCert(ctx, net.JoinHostPort(in.LANIP, port), in.LANIP, own)
+	}
+	return in
+}
+
+// probeIPCert reports who signed the certificate served at dial for ip.
+func probeIPCert(ctx context.Context, dial, ip string, own *x509.CertPool) IPCertState {
+	verifies := func(roots *x509.CertPool) bool {
+		pctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		defer cancel()
+		d := tls.Dialer{Config: &tls.Config{ServerName: ip, RootCAs: roots, MinVersion: tls.VersionTLS12}}
+		conn, err := d.DialContext(pctx, "tcp", dial)
+		if err != nil {
+			return false
+		}
+		_ = conn.Close()
+		return true
+	}
+	// The own CA goes first: a machine that trusts it would otherwise report it as public.
+	switch {
+	case own != nil && verifies(own):
+		return IPCertOwnCA
+	case verifies(nil):
+		return IPCertTrusted
+	}
+	return IPCertNone
 }
 
 // ingressOwnsWebPorts is true when the configured ingress addresses are the

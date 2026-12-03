@@ -94,6 +94,19 @@ func MFAConfigFromEnv(base MFAConfig) MFAConfig {
 	return base
 }
 
+// PasskeyIPReason says why a dashboard on a bare IP address offers no passkeys.
+const PasskeyIPReason = "passkeys need a domain name: browsers refuse them on an IP address"
+
+// PasskeyUnavailableReason returns PasskeyIPReason when dashboardURL's host is
+// an IP address, else an empty string.
+func PasskeyUnavailableReason(dashboardURL string) string {
+	u, err := url.Parse(strings.TrimSpace(dashboardURL))
+	if err != nil || net.ParseIP(u.Hostname()) == nil {
+		return ""
+	}
+	return PasskeyIPReason
+}
+
 // deriveRP returns the RP ID (host, no port) and origin of the dashboard URL.
 // IP hosts yield no RP ID: browsers refuse WebAuthn there.
 func deriveRP(dashboardURL string) (rpID, origin string) {
@@ -101,11 +114,10 @@ func deriveRP(dashboardURL string) (rpID, origin string) {
 	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
 		return "", ""
 	}
-	host := u.Hostname()
-	if net.ParseIP(host) != nil {
+	if PasskeyUnavailableReason(dashboardURL) != "" {
 		return "", ""
 	}
-	return host, u.Scheme + "://" + u.Host
+	return u.Hostname(), u.Scheme + "://" + u.Host
 }
 
 // httpsTwin is the https origin for an http one: a TLS-fronted dashboard saved

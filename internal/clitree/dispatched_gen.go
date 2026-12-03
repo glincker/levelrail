@@ -116,6 +116,7 @@ var DispatchedVerbs = []string{
 	"bulk",
 	"bundles",
 	"bypass",
+	"ca",
 	"cache",
 	"canary",
 	"cancel",

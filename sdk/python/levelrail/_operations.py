@@ -1048,6 +1048,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetInboxPrefs": Operation("GET", "/api/v1/inbox/preferences", False, False),
     "handleGetIncident": Operation("GET", "/api/v1/incidents/{id}", False, False),
     "handleGetIncidentPostmortem": Operation("GET", "/api/v1/incidents/{id}/postmortem", False, False),
+    "handleGetIngressCARoot": Operation("GET", "/api/v1/settings/ingress/ca-root", False, False),
     "handleGetIngressCloudflare": Operation("GET", "/api/v1/settings/ingress/cloudflare", False, False),
     "handleGetIngressDNS01": Operation("GET", "/api/v1/settings/ingress/dns01", False, False),
     "handleGetIngressEdge": Operation("GET", "/api/v1/settings/ingress/edge", False, False),

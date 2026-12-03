@@ -32,6 +32,8 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	// toggle can actually succeed.
 	mux.HandleFunc("GET /api/v1/settings/ingress/https", rt.requireAbility(AbilityRead, rt.handleGetHTTPSStatus))
 	mux.HandleFunc("POST /api/v1/settings/ingress/https", rt.requireAbility(AbilityRoot, rt.handleEnableHTTPS))
+	// The public certificate of this server's own CA, for trusting IP address HTTPS.
+	mux.HandleFunc("GET /api/v1/settings/ingress/ca-root", rt.requireAbility(AbilityRoot, rt.handleGetIngressCARoot))
 	mux.HandleFunc("GET /api/v1/settings/ingress/dns01", rt.requireAbility(AbilityRoot, rt.handleGetIngressDNS01))
 	mux.HandleFunc("PUT /api/v1/settings/ingress/dns01", rt.requireAbility(AbilityRoot, rt.handlePutIngressDNS01))
 	mux.HandleFunc("GET /api/v1/settings/ingress/cloudflare", rt.requireAbility(AbilityRoot, rt.handleGetIngressCloudflare))
