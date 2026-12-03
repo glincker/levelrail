@@ -281,5 +281,33 @@
     "handledTitle": "Bereits bearbeitet",
     "handledBody": "Diese Anmeldung wurde bereits freigegeben oder abgelehnt oder ist beendet.",
     "failedTitle": "Diese Anmeldung konnte nicht freigegeben werden"
+  },
+  "forgot": {
+    "title": "Passwort zurücksetzen",
+    "subtitle": "Melden Sie sich wieder bei Ihrem Konto an.",
+    "hint": "Ein Link zum Zurücksetzen erreicht nur Konten, die sich mit einer E-Mail-Adresse anmelden.",
+    "identifier": "E-Mail-Adresse oder Benutzername",
+    "received": "Anfrage eingegangen",
+    "receivedBody": "Passt die Angabe zu einem Konto mit E-Mail-Adresse, ist ein Link zum Zurücksetzen unterwegs.",
+    "unavailable": "Das Zurücksetzen des Passworts per E-Mail ist auf diesem Server nicht verfügbar.",
+    "otherWaysAdmin": "Bitten Sie einen Administrator dieses Servers, Ihnen beim Wiederanmelden zu helfen.",
+    "otherWaysHost": "Wenn Sie den Server selbst betreiben, setzen Sie auf dem Host ein neues Passwort:",
+    "resetTwoFactor": "Fügen Sie --reset-2fa hinzu, wenn Sie auch Ihren zweiten Faktor verloren haben.",
+    "checking": "Wird geprüft...",
+    "send": "Link zum Zurücksetzen senden",
+    "sending": "Wird gesendet...",
+    "back": "Zurück zur Anmeldung"
+  },
+  "login": {
+    "username": "Benutzername",
+    "usernameRequired": "Benutzername ist erforderlich",
+    "password": "Passwort",
+    "passwordRequired": "Passwort ist erforderlich",
+    "forgot": "Passwort vergessen?",
+    "capsLock": "Feststelltaste ist aktiv.",
+    "tooMany": "Zu viele Versuche",
+    "tryAgain": "Versuchen Sie es in {{wait}} erneut.",
+    "signIn": "Anmelden",
+    "signingIn": "Wird angemeldet..."
   }
 }

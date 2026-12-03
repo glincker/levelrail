@@ -281,5 +281,33 @@
     "handledTitle": "Already handled",
     "handledBody": "This sign-in was already approved or denied, or it has ended.",
     "failedTitle": "Could not approve this sign-in"
+  },
+  "forgot": {
+    "title": "Reset your password",
+    "subtitle": "Get back into your account.",
+    "hint": "A reset link can only reach accounts that sign in with an email address.",
+    "identifier": "Email or username",
+    "received": "Request received",
+    "receivedBody": "If that matches an account with an email address, a reset link is on its way.",
+    "unavailable": "Password reset by email is not available on this server.",
+    "otherWaysAdmin": "Ask an administrator of this server to help you back in.",
+    "otherWaysHost": "If you run the server, set a new password on the host:",
+    "resetTwoFactor": "Add --reset-2fa if you also lost your second factor.",
+    "checking": "Checking...",
+    "send": "Send reset link",
+    "sending": "Sending...",
+    "back": "Back to sign in"
+  },
+  "login": {
+    "username": "Username",
+    "usernameRequired": "Username is required",
+    "password": "Password",
+    "passwordRequired": "Password is required",
+    "forgot": "Forgot password?",
+    "capsLock": "Caps Lock is on.",
+    "tooMany": "Too many attempts",
+    "tryAgain": "Try again in {{wait}}.",
+    "signIn": "Sign in",
+    "signingIn": "Signing in..."
   }
 }

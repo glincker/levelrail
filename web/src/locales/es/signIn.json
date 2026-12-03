@@ -281,5 +281,33 @@
     "handledTitle": "Ya se resolvió",
     "handledBody": "Este inicio de sesión ya fue aprobado, rechazado o terminó.",
     "failedTitle": "No se pudo aprobar este inicio de sesión"
+  },
+  "forgot": {
+    "title": "Restablezca su contraseña",
+    "subtitle": "Vuelva a entrar en su cuenta.",
+    "hint": "Un enlace de restablecimiento solo llega a las cuentas que inician sesión con una dirección de correo electrónico.",
+    "identifier": "Correo electrónico o nombre de usuario",
+    "received": "Solicitud recibida",
+    "receivedBody": "Si coincide con una cuenta que tiene correo electrónico, el enlace de restablecimiento ya está en camino.",
+    "unavailable": "El restablecimiento de contraseña por correo electrónico no está disponible en este servidor.",
+    "otherWaysAdmin": "Pida a un administrador de este servidor que le ayude a volver a entrar.",
+    "otherWaysHost": "Si administra el servidor, establezca una contraseña nueva en el host:",
+    "resetTwoFactor": "Añada --reset-2fa si también perdió su segundo factor.",
+    "checking": "Comprobando...",
+    "send": "Enviar enlace de restablecimiento",
+    "sending": "Enviando...",
+    "back": "Volver a iniciar sesión"
+  },
+  "login": {
+    "username": "Nombre de usuario",
+    "usernameRequired": "El nombre de usuario es obligatorio",
+    "password": "Contraseña",
+    "passwordRequired": "La contraseña es obligatoria",
+    "forgot": "¿Olvidó su contraseña?",
+    "capsLock": "Bloq Mayús está activado.",
+    "tooMany": "Demasiados intentos",
+    "tryAgain": "Vuelva a intentarlo en {{wait}}.",
+    "signIn": "Iniciar sesión",
+    "signingIn": "Iniciando sesión..."
   }
 }
