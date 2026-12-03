@@ -169,6 +169,8 @@ type Matcher struct {
 	Vars       map[string][]string `json:"vars,omitempty"`
 	Header     map[string][]string `json:"header,omitempty"`
 	ClientIP   *ClientIPMatcher    `json:"client_ip,omitempty"`
+	// RemoteIP matches the connecting peer, ignoring forwarded headers.
+	RemoteIP *ClientIPMatcher `json:"remote_ip,omitempty"`
 }
 
 // ExpressionMatcher mirrors Caddy's http.matchers.expression module: a
@@ -519,6 +521,8 @@ type InternalIssuer struct {
 	// Lifetime bounds the certificate it signs, so a fallback certificate
 	// is replaced (and the public issuer retried) soon after it is issued.
 	Lifetime string `json:"lifetime,omitempty"`
+	// CA names a pki app authority; empty is Caddy's default "local".
+	CA string `json:"ca,omitempty"`
 }
 
 // NewInternalIssuer returns the JSON shape for Caddy's internal issuer
@@ -720,6 +724,10 @@ type CA struct {
 	// TLS builder pins it to false explicitly rather than relying on
 	// Caddy's default.
 	InstallTrust *bool `json:"install_trust,omitempty"`
+	// Name, RootCommonName and IntermediateCommonName are set only for the IP hosting authority.
+	Name                   string `json:"name,omitempty"`
+	RootCommonName         string `json:"root_common_name,omitempty"`
+	IntermediateCommonName string `json:"intermediate_common_name,omitempty"`
 }
 
 // ProxyOptions is the input to BuildProxyConfig: everything needed to

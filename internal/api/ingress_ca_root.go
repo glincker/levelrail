@@ -16,13 +16,13 @@ type ingressCARootResource struct {
 	NotAfter          time.Time `json:"not_after"`
 }
 
-// handleGetIngressCARoot returns the public certificate and fingerprint of this
-// instance's own certificate authority, never any key.
+// handleGetIngressCARoot returns the public certificate and fingerprint of the
+// IP hosting certificate authority, never any key.
 func (rt *Router) handleGetIngressCARoot(w http.ResponseWriter, r *http.Request) {
 	// ref: ba630b3ca6f0
-	root, err := ingress.LoadInternalRootCA(r.Context(), rt.certs)
+	root, err := ingress.LoadIPRootCA(r.Context(), rt.certs)
 	if errors.Is(err, ingress.ErrNoInternalRoot) {
-		writeError(w, http.StatusNotFound, "this server has not created its own certificate authority yet: it does once a route uses it")
+		writeError(w, http.StatusNotFound, "ip hosting is not serving any address, so there is no certificate authority to export: see the ingress.ip_hosting setting")
 		return
 	}
 	if err != nil {

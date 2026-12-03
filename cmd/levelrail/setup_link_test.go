@@ -4,11 +4,14 @@ import (
 	"crypto/x509"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/certflow"
+	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -75,6 +78,7 @@ func TestChooseSetupLinkIPCert(t *testing.T) {
 		{"trusted ip cert", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert = "public", IPCertTrusted }, ipURL, ""},
 		{"trusted ip keeps sslip for passkeys", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert, i.Cert = "both", IPCertTrusted, CertReady }, ipURL, "for passkeys open https://203-0-113-7.sslip.io"},
 		{"own CA beats plain http", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert = "public", IPCertOwnCA }, ipURL, "SHA-256 AB:CD"},
+		{"own CA root travels over ssh", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert = "public", IPCertOwnCA }, ipURL, "warning page cannot be used to check that root"},
 		{"trusted sslip beats own CA", func(i *SetupLinkInput) { i.IPHosting, i.PublicIPCert, i.Cert = "public", IPCertOwnCA, CertReady }, sslipURL, ""},
 		{"lan only host", func(i *SetupLinkInput) {
 			i.PublicIP, i.IPHosting, i.LANIP, i.LANCert = "", "lan", "192.168.1.5", IPCertOwnCA
@@ -118,5 +122,32 @@ func TestProbeIPCert(t *testing.T) {
 	}
 	if got := probeIPCert(t.Context(), addr, "127.0.0.1", nil); got != IPCertNone {
 		t.Errorf("unknown CA = %v", got)
+	}
+}
+
+func TestWithIPHostingUsesServerState(t *testing.T) {
+	ctx := t.Context()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	rs := runtimesettings.New(db, func(string) (string, bool) { return "", false })
+	in := SetupLinkInput{}
+	if got := withIPHosting(ctx, db, rs, in, nil); got != in {
+		t.Fatalf("off must leave the input alone: %+v", got)
+	}
+	// The server runs with ip hosting on through an environment this shell lacks.
+	id, err := ingress.EnsureIPCA(ctx, db, []string{"192.168.1.5"}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ingress.SaveIPHostingState(ctx, db, &ingress.IPHostingState{Mode: "lan", CAID: id, LANIPs: []string{"192.168.1.5"}}); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("APP_INGRESS_HTTPS_ADDR", "127.0.0.1:1")
+	got := withIPHosting(ctx, db, rs, in, nil)
+	if got.IPHosting != "lan" || got.LANIP != "192.168.1.5" || got.CAFingerprint == "" || !strings.Contains(got.CAPEM, "BEGIN CERTIFICATE") {
+		t.Fatalf("server state ignored: %+v", got)
 	}
 }

@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"path"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -33,16 +35,25 @@ func WithIPHosting(settings func(context.Context) IPHostingSettings, addrs func(
 	return func(c *Controller) { c.ipHosting, c.interfaceAddrs = settings, addrs }
 }
 
-// planIPHosting returns the dashboard route for the instance's IP addresses and
+// lanSourceRanges are the peers a LAN address answers: private and loopback
+// space. Carrier grade NAT space is left out, since its neighbours are strangers.
+var lanSourceRanges = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "::1/128", "fc00::/7"}
+
+// planIPHosting returns the dashboard routes for the instance's IP addresses and
 // their certificate plan, or nils when ip hosting is off or has no address.
-func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSettings, claimed map[string]string) (*ingress.ProxyRoute, *ingress.IPHosting, time.Duration) {
-	if c.ipHosting == nil || c.dashboardDial == "" || settings.TLSTerminatedUpstream {
+func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSettings, claimed map[string]string, now time.Time) ([]ingress.ProxyRoute, *ingress.IPHosting, time.Duration) {
+	if c.ipHosting == nil {
 		return nil, nil, 0
 	}
 	s := c.ipHosting(ctx)
 	wantPublic := s.Mode == runtimesettings.IPHostingPublic || s.Mode == runtimesettings.IPHostingBoth
 	wantLAN := s.Mode == runtimesettings.IPHostingLAN || s.Mode == runtimesettings.IPHostingBoth
-	if !wantPublic && !wantLAN {
+	if c.dashboardDial == "" || settings.TLSTerminatedUpstream || (!wantPublic && !wantLAN) {
+		c.saveIPHostingState(ctx, nil)
+		return nil, nil, 0
+	}
+	if c.certStore == nil {
+		c.logger.WarnContext(ctx, "ingress: ip hosting needs certificate storage, skipping")
 		return nil, nil, 0
 	}
 	addrs, err := c.interfaceAddrs()
@@ -50,7 +61,6 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 		c.logger.WarnContext(ctx, "ingress: ip hosting cannot read network interfaces", slog.String("error", err.Error()))
 	}
 	plan := &ingress.IPHosting{Profile: s.Profile}
-	var hosts []string
 	claim := func(ip string) bool {
 		if owner, taken := claimed[ip]; taken {
 			c.logger.WarnContext(ctx, "ingress: ip address is already routed, skipping its dashboard route",
@@ -58,7 +68,6 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 			return false
 		}
 		claimed[ip] = dashboardRouteOwner
-		hosts = append(hosts, ip)
 		return true
 	}
 	if wantPublic {
@@ -78,55 +87,94 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 			}
 		}
 	}
+	hosts := append(append([]string{}, plan.PublicIPs...), plan.LANIPs...)
 	if len(hosts) == 0 {
+		c.saveIPHostingState(ctx, nil)
 		return nil, nil, 0
 	}
-	return &ingress.ProxyRoute{Hosts: hosts, BackendDial: c.dashboardDial, RequestHeaders: controlPlaneHopHeaders()}, plan, s.RenewAlert
+	if plan.CAID, err = ingress.EnsureIPCA(ctx, c.certStore, hosts, now); err != nil {
+		c.logger.WarnContext(ctx, "ingress: ip hosting has no certificate authority, skipping", slog.String("error", err.Error()))
+		for _, ip := range hosts {
+			delete(claimed, ip)
+		}
+		return nil, nil, 0
+	}
+	c.saveIPHostingState(ctx, &ingress.IPHostingState{Mode: s.Mode, CAID: plan.CAID, PublicIPs: plan.PublicIPs, LANIPs: plan.LANIPs})
+	var routes []ingress.ProxyRoute
+	if len(plan.PublicIPs) > 0 {
+		routes = append(routes, ingress.ProxyRoute{Hosts: plan.PublicIPs, BackendDial: c.dashboardDial, RequestHeaders: controlPlaneHopHeaders()})
+	}
+	if len(plan.LANIPs) > 0 {
+		routes = append(routes, ingress.ProxyRoute{Hosts: plan.LANIPs, BackendDial: c.dashboardDial, RequestHeaders: controlPlaneHopHeaders(), SourceRanges: lanSourceRanges})
+	}
+	return routes, plan, s.RenewAlert
+}
+
+func (c *Controller) saveIPHostingState(ctx context.Context, st *ingress.IPHostingState) {
+	if c.certStore == nil {
+		return
+	}
+	if err := ingress.SaveIPHostingState(ctx, c.certStore, st); err != nil {
+		c.logger.WarnContext(ctx, "ingress: ip hosting state not saved", slog.String("error", err.Error()))
+	}
 }
 
 // alertExpiringIPCerts reports a public IP certificate close to expiry through
-// the ACME failure tracker, which alerting already watches.
-func (c *Controller) alertExpiringIPCerts(ctx context.Context, plan *ingress.IPHosting, lead time.Duration, now time.Time) {
+// the ACME failure tracker, which alerting already watches, and drops records
+// for addresses no longer served. The lead is capped below the normal renewal
+// point, so a healthy certificate is never reported.
+func (c *Controller) alertExpiringIPCerts(ctx context.Context, plan *ingress.IPHosting, lead time.Duration, claimed map[string]string, now time.Time) {
+	if c.ipHosting == nil {
+		return
+	}
+	failures := ingress.DefaultACMEFailures()
+	failures.DropUnroutedIPs(func(ip string) bool { _, ok := claimed[ip]; return ok })
 	if plan == nil || c.certStore == nil || lead <= 0 || len(plan.PublicIPs) == 0 {
 		return
 	}
-	keys, err := c.certStore.ListCertStorageKeys(ctx, "certificates", true)
+	// One directory per issuer, then direct reads: no need to walk every certificate.
+	issuers, err := c.certStore.ListCertStorageKeys(ctx, "certificates", false)
 	if err != nil {
 		c.logger.DebugContext(ctx, "ingress: ip certificate expiry check skipped", slog.String("error", err.Error()))
 		return
 	}
 	for _, ip := range plan.PublicIPs {
-		var latest time.Time
-		for _, key := range keys {
-			if strings.HasPrefix(key, "certificates/local/") || !strings.HasSuffix(key, "/"+ip+"/"+ip+".crt") {
+		var latest *x509.Certificate
+		for _, dir := range issuers {
+			if issuer := path.Base(dir); issuer == "local" || ingress.IsIPCAKey(issuer) {
 				continue
 			}
-			if notAfter, ok := c.storedCertNotAfter(ctx, key); ok && notAfter.After(latest) {
-				latest = notAfter
+			if cert, ok := c.storedCert(ctx, path.Join(dir, ip, ip+".crt")); ok && (latest == nil || cert.NotAfter.After(latest.NotAfter)) {
+				latest = cert
 			}
 		}
-		if latest.IsZero() || latest.Sub(now) >= lead {
+		if latest == nil || latest.NotAfter.Sub(now) >= min(lead, alerting.CertRenewalOverdueLead(latest.NotAfter.Sub(latest.NotBefore))) {
+			failures.ClearIPExpiry(ip)
 			continue
 		}
-		ingress.DefaultACMEFailures().Record(ingress.ACMEFailure{
-			Identifier: ip, Renewal: true, At: now,
-			Error: fmt.Sprintf("the IP certificate expires at %s and has not been renewed", latest.UTC().Format(time.RFC3339)),
+		// A real error from the certificate authority says more than this record.
+		if f, ok := failures.Get(ip); ok && !f.IPExpiry {
+			continue
+		}
+		failures.Record(ingress.ACMEFailure{
+			Identifier: ip, Renewal: true, At: now, IPExpiry: true,
+			Error: fmt.Sprintf("the IP certificate expires at %s and has not been renewed", latest.NotAfter.UTC().Format(time.RFC3339)),
 		})
 	}
 }
 
-func (c *Controller) storedCertNotAfter(ctx context.Context, key string) (time.Time, bool) {
+func (c *Controller) storedCert(ctx context.Context, key string) (*x509.Certificate, bool) {
 	v, err := c.certStore.GetCertStorageValue(ctx, key)
 	if err != nil {
-		return time.Time{}, false
+		return nil, false
 	}
 	block, _ := pem.Decode(v.Value)
 	if block == nil {
-		return time.Time{}, false
+		return nil, false
 	}
 	cert, err := x509.ParseCertificate(block.Bytes)
 	if err != nil {
-		return time.Time{}, false
+		return nil, false
 	}
-	return cert.NotAfter, true
+	return cert, true
 }

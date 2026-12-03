@@ -3,6 +3,7 @@ package alerting
 import (
 	"fmt"
 	"math"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -18,6 +19,10 @@ const (
 	envCertLastResortHours  = "APP_ALERT_CERT_LAST_RESORT_HOURS"
 	envCertReminderInterval = "APP_ALERT_CERT_REMINDER_INTERVAL"
 	envCertRenewalRatio     = "APP_ALERT_CERT_RENEW_RATIO"
+	envCertShortLifetime    = "APP_ALERT_CERT_SHORT_LIFETIME"
+
+	// DefaultCertShortLifetime is the total lifetime under which a certificate is judged by its renewal point, not by fixed windows.
+	DefaultCertShortLifetime = 10 * 24 * time.Hour
 )
 
 // Fix actions a cert alert can offer.
@@ -97,6 +102,41 @@ func CertPolicyFromEnv(lookup func(string) string) CertExpiryPolicy {
 	return p
 }
 
+// isShortLived reports a certificate whose whole lifetime is too short for the fixed warning windows.
+func isShortLived(notBefore, notAfter time.Time) bool {
+	limit := DefaultCertShortLifetime
+	if d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(envCertShortLifetime))); err == nil && d >= 0 {
+		limit = d
+	}
+	lifetime := notAfter.Sub(notBefore)
+	return lifetime > 0 && lifetime < limit
+}
+
+// overdueLead is the remaining time below which renewal counts as overdue. Grace is capped so it cannot swallow the renewal window.
+func overdueLead(lifetime time.Duration, ratio float64, grace time.Duration) time.Duration {
+	window := time.Duration(float64(lifetime) * ratio)
+	return window - min(grace, window/2)
+}
+
+// CertRenewalOverdueLead is overdueLead with the configured renewal ratio and the default grace.
+func CertRenewalOverdueLead(lifetime time.Duration) time.Duration {
+	return overdueLead(lifetime, CertPolicyFromEnv(os.Getenv).RenewRatio, DefaultCertRenewalStalledThreshold)
+}
+
+// shortCertStatus is CertExpiryStatus for a short lived certificate.
+func shortCertStatus(notBefore, notAfter, now time.Time) string {
+	return CertExpiryStatus(notAfter, now, CertRenewalOverdueLead(notAfter.Sub(notBefore)))
+}
+
+// acmeFailingShortCert reports a renewable short lived certificate with a recorded ACME failure, which alerts even while its status is healthy.
+func (p CertExpiryPolicy) acmeFailingShortCert(info CertInfo) bool {
+	if !p.Enabled || p.ACME == nil || info.Internal || !isShortLived(info.NotBefore, info.NotAfter) {
+		return false
+	}
+	_, failing := p.ACME.ACMEFailing(info.Domain)
+	return failing
+}
+
 // tightest returns the smallest window the remaining time still falls inside.
 func (p CertExpiryPolicy) tightest(left time.Duration) time.Duration {
 	best := time.Duration(0)
@@ -130,6 +170,13 @@ func (p CertExpiryPolicy) assess(info CertInfo, now time.Time, grace time.Durati
 			}
 			return fact, true
 		}
+	}
+	if isShortLived(info.NotBefore, info.NotAfter) {
+		if left > overdueLead(info.NotAfter.Sub(info.NotBefore), p.RenewRatio, grace) {
+			return fact, false
+		}
+		fact.Reason = "Automatic renewal is overdue"
+		return fact, true
 	}
 	switch {
 	case left <= p.LastResort:

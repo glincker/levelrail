@@ -133,7 +133,11 @@ func EvaluateCertExpiring(ctx context.Context, certs CertSource, r Rule, now tim
 		}
 		left := info.NotAfter.Sub(now).Hours() / 24
 		minDays = math.Min(minDays, left)
-		if info.NotAfter.Before(now.Add(window)) {
+		due := info.NotAfter.Before(now.Add(window))
+		if isShortLived(info.NotBefore, info.NotAfter) {
+			due = info.Status != certStatusHealthy
+		}
+		if due {
 			notices = append(notices, fmt.Sprintf("%s: expires %s (%.0f days)", info.Domain, info.NotAfter.UTC().Format(time.DateOnly), left))
 		}
 	}

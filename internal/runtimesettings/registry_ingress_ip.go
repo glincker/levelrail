@@ -40,7 +40,7 @@ func init() {
 		AllowedStrings: []string{IPHostingOff, IPHostingPublic, IPHostingLAN, IPHostingBoth},
 		StrengthOrder:  []string{IPHostingBoth, IPHostingPublic, IPHostingLAN, IPHostingOff},
 		Title:          "Dashboard on the server IP address",
-		Description:    "Serve the dashboard over TLS on the server's IP address, for a server with no domain. public uses the public IPv4 address and, when ACME is on, asks the certificate authority for an IP certificate (not yet proven against a public authority) with this server's own CA as the fallback. lan uses private addresses with this server's own CA, which each browser must be told to trust. both does the two. Passkeys never work on an IP address. A saved change re-renders the ingress config at once, with no restart.",
+		Description:    "Serve the dashboard over TLS on the server's IP address, for a server with no domain. public uses the public IPv4 address and, when ACME is on, asks the certificate authority for an IP certificate (not yet proven against a public authority) with this server's own CA as the fallback. lan uses private addresses with this server's own CA, which each browser must be told to trust, and answers only private and loopback sources. That CA is limited to the served addresses, so changing them creates a new one that must be trusted again. both does the two. Passkeys never work on an IP address. A saved change re-renders the ingress config at once, with no restart.",
 	})
 	Register(Definition{
 		Key: KeyIngressIPCertProfile, Category: CategoryNetworking, Kind: KindString, Default: defaultIPCertProfile,
@@ -58,7 +58,7 @@ func init() {
 		Key: KeyIngressIPRenewAlertHours, Category: CategoryNetworking, Kind: KindInt, Default: strconv.Itoa(defaultIPRenewAlert),
 		Env: "APP_INGRESS_IP_RENEW_ALERT_HOURS", Apply: ApplyLive, CheckValue: intRangeCheck(1, maxIPRenewAlert),
 		Title:       "IP certificate renewal alert",
-		Description: "Report a public IP certificate as failing to renew when it has fewer than this many hours left, from 1 to 144. These certificates last about six days.",
+		Description: "Report a public IP certificate as failing to renew when it has fewer than this many hours left, from 1 to 144. These certificates last about six days. The value is capped below the normal renewal point, so a healthy certificate is never reported.",
 	})
 }
 

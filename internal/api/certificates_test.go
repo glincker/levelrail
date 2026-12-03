@@ -84,7 +84,7 @@ func TestHandleListCertificates_StatusBuckets(t *testing.T) {
 	now := time.Now()
 
 	seedCert(t, db, "healthy.example.com", now.Add(-24*time.Hour), now.Add(60*24*time.Hour))
-	seedCert(t, db, "soon.example.com", now.Add(-24*time.Hour), now.Add(5*24*time.Hour))
+	seedCert(t, db, "soon.example.com", now.Add(-80*24*time.Hour), now.Add(5*24*time.Hour))
 	seedCert(t, db, "expired.example.com", now.Add(-100*24*time.Hour), now.Add(-1*time.Hour))
 
 	rec := httptest.NewRecorder()

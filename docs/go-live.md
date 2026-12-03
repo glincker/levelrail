@@ -93,13 +93,17 @@ levelrail-cli settings ingress ca --out ca.crt
 | `lan` | Private IPv4 addresses (`ingress.ip_lan_addresses`) | This server's own authority |
 | `both` | Both of the above | As above |
 
-Browsers warn about the server's own authority until you trust `ca.crt`. Compare the SHA-256 fingerprint with the one `levelrail setup-token` prints on the server before trusting it:
+The authority behind these certificates is made for IP hosting only. Its root carries X.509 name constraints that allow just the served addresses, so it cannot sign a certificate for a domain name or another address in a client that enforces constraints. Browsers warn until you trust that root, and the warning page cannot be used to check it. Fetch it over a channel you already trust: run `levelrail setup-token` (before the first account) or `levelrail-cli settings ingress ca --out ca.crt` on the server over SSH, copy the file to your machine, and check that its SHA-256 fingerprint matches the one printed on the server:
 
 - macOS: `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ca.crt`
 - Debian and Ubuntu: copy it to `/usr/local/share/ca-certificates/` and run `sudo update-ca-certificates`
 - Windows (administrator): `certutil -addstore -f Root ca.crt`
 
-A trusted authority can sign any name for that machine, so trust it only on machines you control. Passkeys do not work on an IP address. Apps are not routed on the IP, only the dashboard, and IPv6 is not covered. Behind carrier-grade NAT `public` serves nothing.
+When the served addresses change (a new public or LAN address, or a different mode) the server makes a new root with a new fingerprint. Fetch and trust it again, and remove the old one.
+
+`lan` addresses answer only peers connecting from private or loopback addresses, judged by the connection itself and not by forwarded headers. Carrier-grade NAT space is not included. A router that rewrites the source address of outside traffic to a private one defeats this, so do not forward ports 80 and 443 that way. Automatic LAN address selection prefers the default route interface and picks nothing inside a container; list `ingress.ip_lan_addresses` there. With `both` behind 1:1 NAT, a client that sends no server name is matched by the local address first, so the public URL may present the LAN certificate.
+
+Passkeys do not work on an IP address. Apps are not routed on the IP, only the dashboard, and IPv6 is not covered. Behind carrier-grade NAT `public` serves nothing.
 
 ## What has not been verified
 

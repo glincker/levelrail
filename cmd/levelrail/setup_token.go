@@ -106,6 +106,9 @@ func runSetupToken(ctx context.Context, stdout io.Writer, plain bool, openStore 
 	if link.Command != "" {
 		_, _ = fmt.Fprintf(stdout, "next: %s\n", link.Command)
 	}
+	if link.CAPEM != "" {
+		_, _ = fmt.Fprintf(stdout, "root certificate (save as ca.crt on your machine):\n%s", link.CAPEM)
+	}
 	return nil
 }
 

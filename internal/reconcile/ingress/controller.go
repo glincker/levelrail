@@ -1189,10 +1189,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 	}
 
-	ipRoute, ipPlan, ipAlertLead := c.planIPHosting(ctx, settings, claimedHosts)
-	if ipRoute != nil {
-		routes = append(routes, *ipRoute)
-	}
+	ipRoutes, ipPlan, ipAlertLead := c.planIPHosting(ctx, settings, claimedHosts, now)
+	routes = append(routes, ipRoutes...)
 
 	// Built-in registry (store.RegistrySettings): one more reverse-proxy
 	// route, the exact same shape the dashboard route above has (plain
@@ -1312,7 +1310,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return notReady("ApplyFailed", err), fmt.Errorf("ingress: apply config: %w", err)
 	}
 	ingress.EndPass(pass)
-	c.alertExpiringIPCerts(ctx, ipPlan, ipAlertLead, now)
+	c.alertExpiringIPCerts(ctx, ipPlan, ipAlertLead, claimedHosts, now)
 	for _, host := range droppedTuning {
 		c.issues.note(host, store.DomainCondTuningDropped, store.DomainConditionDegraded, "proxy tuning was rejected by the ingress and is not applied; change or clear it")
 	}

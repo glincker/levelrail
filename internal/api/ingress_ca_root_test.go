@@ -14,6 +14,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/ingress"
 )
 
 func TestIngressCARoot(t *testing.T) {
@@ -53,10 +55,14 @@ func TestIngressCARoot(t *testing.T) {
 	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
 	// A key appended to the stored value must never be echoed back.
 	stored := append(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), keyPEM...)
-	if err := db.SaveCertStorageValue(t.Context(), "pki/authorities/local/root.crt", stored); err != nil {
+	if err := db.SaveCertStorageValue(t.Context(), "pki/authorities/levelrail-ip-test/root.crt", stored); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.SaveCertStorageValue(t.Context(), "pki/authorities/local/root.key", keyPEM); err != nil {
+	if err := db.SaveCertStorageValue(t.Context(), "pki/authorities/levelrail-ip-test/root.key", keyPEM); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := ingress.SaveIPHostingState(t.Context(), db, &ingress.IPHostingState{Mode: "lan", CAID: "levelrail-ip-test"}); err != nil {
 		t.Fatal(err)
 	}
 

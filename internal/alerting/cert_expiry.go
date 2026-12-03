@@ -106,13 +106,17 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 				slog.String("key", key), slog.String("error", err.Error()))
 			continue
 		}
+		status := CertExpiryStatus(cert.NotAfter, now, warningWindow)
+		if isShortLived(cert.NotBefore, cert.NotAfter) {
+			status = shortCertStatus(cert.NotBefore, cert.NotAfter, now)
+		}
 		out = append(out, CertInfo{
 			Domain:    certDomain(cert, key),
 			SANs:      cert.DNSNames,
 			Issuer:    cert.Issuer.CommonName,
 			NotBefore: cert.NotBefore,
 			NotAfter:  cert.NotAfter,
-			Status:    CertExpiryStatus(cert.NotAfter, now, warningWindow),
+			Status:    status,
 			Internal:  isInternalCert(cert, key),
 			OriginCA:  isOriginCACert(cert),
 		})
@@ -285,7 +289,7 @@ func EvaluateCertExpiryPolicy(ctx context.Context, certs CertSource, snapshots C
 			minDays, haveMinDays = days, true
 		}
 
-		if info.Status == certStatusHealthy {
+		if info.Status == certStatusHealthy && !policy.acmeFailingShortCert(info) {
 			obs := CertExpiryObservation{
 				RuleID: r.ID, Domain: info.Domain, Status: info.Status, NotAfter: info.NotAfter,
 				EpisodeNotAfter: info.NotAfter, EpisodeStartedAt: now, ObservedAt: now,

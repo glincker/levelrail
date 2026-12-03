@@ -823,6 +823,7 @@ The seeded `Certificate expires within N days` rules (14, 7, 3 and 1 days) are t
 | `APP_ALERT_CERT_LAST_RESORT_HOURS` | `72` | Alert regardless of renewal state inside this window |
 | `APP_ALERT_CERT_REMINDER_INTERVAL` | `24h` | Minimum gap between reminders |
 | `APP_ALERT_CERT_RENEW_RATIO` | `0.333` | Fraction of lifetime left at which the ingress renews |
+| `APP_ALERT_CERT_SHORT_LIFETIME` | `240h` | Certificates living shorter than this ignore the warning windows: they count as expiring only once renewal is overdue, or on an ACME failure |
 
 API: `GET` and `PUT /api/v1/alert-defaults/cert-expiry/email` read and set the email opt-in.
 

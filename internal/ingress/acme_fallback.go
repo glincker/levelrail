@@ -16,6 +16,11 @@ import (
 // fallbackKeyInternal is certmagic's issuer key for Caddy's internal issuer.
 const fallbackKeyInternal = "local"
 
+// internalIssuerKey reports an issuer key belonging to a locally signing CA.
+func internalIssuerKey(key string) bool {
+	return key == fallbackKeyInternal || IsIPCAKey(key)
+}
+
 // acmeUnissuableSuffixes are TLDs a public CA never signs (RFC 2606, RFC 6761
 // and Let's Encrypt's own policy), so ACME for them can only fail.
 var acmeUnissuableSuffixes = []string{
@@ -143,7 +148,7 @@ func recordACMELogLine(line []byte) {
 	if err := json.Unmarshal(line, &l); err != nil {
 		return
 	}
-	if l.Msg != "could not get certificate from issuer" || l.Identifier == "" || l.Issuer == fallbackKeyInternal {
+	if l.Msg != "could not get certificate from issuer" || l.Identifier == "" || internalIssuerKey(l.Issuer) {
 		return
 	}
 	defaultACMEFailures.Record(ACMEFailure{

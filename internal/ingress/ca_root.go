@@ -13,19 +13,15 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// internalRootCertKey is where Caddy stores the internal CA's public root.
-// Its private key lives under a different key, which nothing here reads.
-const internalRootCertKey = "pki/authorities/local/root.crt"
-
-// ErrNoInternalRoot means the internal CA has not been created yet.
-var ErrNoInternalRoot = errors.New("ingress: the internal certificate authority has not been created yet")
+// ErrNoInternalRoot means ip hosting has no certificate authority in use.
+var ErrNoInternalRoot = errors.New("ingress: ip hosting has no certificate authority in use")
 
 // RootCAReader is the one cert storage read the root export needs.
 type RootCAReader interface {
 	GetCertStorageValue(ctx context.Context, key string) (*store.CertStorageValue, error)
 }
 
-// InternalRootCA is the public half of this instance's own certificate authority.
+// InternalRootCA is the public half of the IP hosting certificate authority.
 type InternalRootCA struct {
 	PEM         []byte
 	Certificate *x509.Certificate
@@ -35,11 +31,27 @@ type InternalRootCA struct {
 	Fingerprint string
 }
 
-// LoadInternalRootCA reads the internal CA root certificate. The returned PEM
-// is re-encoded from the parsed certificate, so no other stored block can leak.
-func LoadInternalRootCA(ctx context.Context, r RootCAReader) (InternalRootCA, error) {
+// LoadIPRootCA reads the root certificate of the authority ip hosting uses now.
+// The returned PEM is re-encoded from the parsed certificate, so no other
+// stored block can leak.
+func LoadIPRootCA(ctx context.Context, r RootCAReader) (InternalRootCA, error) {
 	// ref: 4798b7b23d5e
-	v, err := r.GetCertStorageValue(ctx, internalRootCertKey)
+	st, ok, err := LoadIPHostingState(ctx, r)
+	if err != nil {
+		return InternalRootCA{}, err
+	}
+	if !ok {
+		return InternalRootCA{}, ErrNoInternalRoot
+	}
+	return loadRootCA(ctx, r, st.CAID)
+}
+
+func loadRootCA(ctx context.Context, r RootCAReader, id string) (InternalRootCA, error) {
+	// Only an address constrained authority is ever exported.
+	if !IsIPCAKey(id) {
+		return InternalRootCA{}, ErrNoInternalRoot
+	}
+	v, err := r.GetCertStorageValue(ctx, ipCAStorageKey(id, "root.crt"))
 	if errors.Is(err, store.ErrCertStorageKeyNotFound) {
 		return InternalRootCA{}, ErrNoInternalRoot
 	}

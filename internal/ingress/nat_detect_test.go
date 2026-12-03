@@ -36,10 +36,28 @@ func TestLANAddresses(t *testing.T) {
 		iface("eth0", "192.168.1.5"), iface("eth1", "10.0.0.5"), iface("docker0", "172.17.0.1"),
 		{Interface: "x0", IP: net.ParseIP("10.8.0.1"), PointToPoint: true}, iface("eth2", "203.0.113.7"),
 	}
-	if got := LANAddresses([]string{"auto"}, addrs); !slices.Equal(got, []string{"10.0.0.5", "192.168.1.5"}) {
+	if got := LANAddresses([]string{"auto"}, addrs); !slices.Equal(got, []string{"192.168.1.5", "10.0.0.5"}) {
 		t.Errorf("auto = %v", got)
 	}
 	if got := LANAddresses([]string{"172.20.0.9", "8.8.8.8", "172.20.0.9"}, addrs); !slices.Equal(got, []string{"172.20.0.9"}) {
 		t.Errorf("listed = %v", got)
+	}
+}
+
+func TestLANAddressesAutoSelection(t *testing.T) {
+	var addrs []InterfaceAddr
+	for i, name := range []string{"bridge100", "vboxnet0", "incusbr0", "cilium_host", "nerdctl0", "weave", "vxlan.calico"} {
+		addrs = append(addrs, InterfaceAddr{Interface: name, IP: net.IPv4(10, 1, 0, byte(i+1))})
+	}
+	addrs = append(addrs, iface("eth1", "10.0.0.5"), InterfaceAddr{Interface: "eth0", IP: net.ParseIP("192.168.1.5"), DefaultRoute: true})
+	if got := LANAddresses(nil, addrs); !slices.Equal(got, []string{"192.168.1.5", "10.0.0.5"}) {
+		t.Errorf("auto = %v", got)
+	}
+	contained := []InterfaceAddr{{Interface: "eth0", IP: net.ParseIP("172.17.0.2"), DefaultRoute: true, InContainer: true}}
+	if got := LANAddresses(nil, contained); len(got) != 0 {
+		t.Errorf("auto in a container = %v", got)
+	}
+	if got := LANAddresses([]string{"192.168.9.9"}, contained); !slices.Equal(got, []string{"192.168.9.9"}) {
+		t.Errorf("listed in a container = %v", got)
 	}
 }

@@ -42,6 +42,7 @@ type SetupLinkInput struct {
 	LANIP         string
 	LANCert       IPCertState
 	CAFingerprint string
+	CAPEM         string
 }
 
 // IPCertState is what the local listener serves for an IP address.
@@ -61,6 +62,8 @@ type SetupLink struct {
 	HTTPS   bool
 	Reason  string
 	Command string
+	// CAPEM is the root to trust, shown on the server so it can travel over a channel the reader trusts.
+	CAPEM string
 }
 
 // sslipName returns the dashed sslip.io host for a plain IPv4, or "".
@@ -142,38 +145,50 @@ func ipSetupLink(in SetupLinkInput) (SetupLink, bool) {
 }
 
 func ownCALink(in SetupLinkInput, ip string) SetupLink {
-	reason := "the certificate for " + ip + " is signed by this server's own authority, so the browser warns until you trust it"
+	reason := "the certificate for " + ip + " is signed by an authority this server made for its own addresses, so the browser warns until you trust its root; " +
+		"the warning page cannot be used to check that root, so take it from this server over SSH instead: the copy printed below, or the command below run on the server"
 	if in.CAFingerprint != "" {
 		reason += " (SHA-256 " + in.CAFingerprint + ")"
 	}
 	return SetupLink{
 		URL: "https://" + ip + in.SetupPath, HTTPS: true,
 		Reason:  reason + "; " + authengine.PasskeyIPReason,
-		Command: "levelrail-cli settings ingress ca --out ca.crt (after signing in)",
+		Command: "levelrail-cli settings ingress ca --out ca.crt (on the server, after signing in), then copy ca.crt over SSH",
+		CAPEM:   in.CAPEM,
 	}
 }
 
-// withIPHosting fills the ip hosting fields from the saved setting and what the
-// local listener serves. With the setting off, in is returned untouched.
+// withIPHosting fills the ip hosting fields from the server's reported state or
+// the saved setting, and what the local listener serves. With the setting off, in is returned untouched.
 func withIPHosting(ctx context.Context, db *store.DB, rs *runtimesettings.Service, in SetupLinkInput, addrs []ingress.InterfaceAddr) SetupLinkInput {
+	// What the running server reports serving wins: this shell may lack its environment.
+	state, serving, err := ingress.LoadIPHostingState(ctx, db)
+	serving = serving && err == nil
 	mode := rs.IPHosting(ctx)
+	if serving {
+		mode = state.Mode
+	}
 	if mode == runtimesettings.IPHostingOff {
 		return in
 	}
 	in.IPHosting = mode
-	root, err := ingress.LoadInternalRootCA(ctx, db)
+	root, err := ingress.LoadIPRootCA(ctx, db)
 	var own *x509.CertPool
 	if err == nil {
 		own = x509.NewCertPool()
 		own.AddCert(root.Certificate)
-		in.CAFingerprint = root.Fingerprint
+		in.CAFingerprint, in.CAPEM = root.Fingerprint, string(root.PEM)
 	}
 	port := portOf(os.Getenv("APP_INGRESS_HTTPS_ADDR"), "443")
 	if sslipName(in.PublicIP) != "" {
 		// Loopback works behind 1:1 NAT: the default server name selects the public certificate.
 		in.PublicIPCert = probeIPCert(ctx, net.JoinHostPort("127.0.0.1", port), in.PublicIP, own)
 	}
-	if lan := ingress.LANAddresses(rs.List(ctx, runtimesettings.KeyIngressIPLANAddresses), addrs); len(lan) > 0 {
+	lan := state.LANIPs
+	if !serving {
+		lan = ingress.LANAddresses(rs.List(ctx, runtimesettings.KeyIngressIPLANAddresses), addrs)
+	}
+	if len(lan) > 0 {
 		in.LANIP = lan[0]
 		in.LANCert = probeIPCert(ctx, net.JoinHostPort(in.LANIP, port), in.LANIP, own)
 	}

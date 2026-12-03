@@ -10,8 +10,8 @@ func TestSuppressedCertSourceSilencesRules(t *testing.T) {
 	now := time.Now().UTC()
 	soon := now.Add(48 * time.Hour)
 	src := newFakeCertSource()
-	src.seed(t, "app.example.com", now.Add(-time.Hour), soon)
-	src.seed(t, "other.example.com", now.Add(-time.Hour), soon)
+	src.seed(t, "app.example.com", now.Add(-80*24*time.Hour), soon)
+	src.seed(t, "other.example.com", now.Add(-80*24*time.Hour), soon)
 	only := func(skip func(string) bool) CertSuppressor {
 		return func(context.Context) func(string) bool { return skip }
 	}

@@ -234,7 +234,7 @@ func TestEvaluateCertExpiry_ExactlyAtWindowBoundary_DoesNotFireEarly(t *testing.
 func TestEvaluateCertExpiry_ResolvesOnceRenewed(t *testing.T) {
 	certs := newFakeCertSource()
 	now := time.Now()
-	certs.seed(t, "renews.example.com", now.Add(-24*time.Hour), now.Add(5*24*time.Hour))
+	certs.seed(t, "renews.example.com", now.Add(-80*24*time.Hour), now.Add(5*24*time.Hour))
 	snapshots := newFakeCertExpiryObservationStore()
 	r := Rule{ID: "r1", Name: "cert watch", Kind: KindCertExpiry, Enabled: true}
 
@@ -305,7 +305,7 @@ func TestEvaluateCertExpiry_StalledRenewal_FlaggedAfterThreshold(t *testing.T) {
 func TestEngine_Tick_CertExpiryFires_NotifiesOnceThenDoesNotDoubleFire(t *testing.T) {
 	certs := newFakeCertSource()
 	now := time.Now()
-	certs.seed(t, "soon.example.com", now.Add(-24*time.Hour), now.Add(5*24*time.Hour))
+	certs.seed(t, "soon.example.com", now.Add(-80*24*time.Hour), now.Add(5*24*time.Hour))
 
 	r := Rule{ID: "r1", Name: "cert watch", Kind: KindCertExpiry, Enabled: true}
 	rules := newFakeRuleStore(r)

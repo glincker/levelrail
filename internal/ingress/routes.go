@@ -58,6 +58,8 @@ type ProxyRoute struct {
 	Hosts []string
 	// BackendDial is the reverse-proxy target, e.g. "127.0.0.1:9090".
 	BackendDial string
+	// SourceRanges, if non-empty, limits the route to peers connecting from these CIDRs.
+	SourceRanges []string
 	// RequestHeaders are set on the upstream request, replacing any the
 	// client sent. Used to mark hops to the control plane.
 	RequestHeaders map[string][]string
@@ -692,8 +694,12 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 				routes = append(routes, skew)
 			}
 		}
+		match := Matcher{Host: r.Hosts}
+		if len(r.SourceRanges) > 0 {
+			match.RemoteIP = &ClientIPMatcher{Ranges: r.SourceRanges}
+		}
 		routes = append(routes, Route{
-			Match:  []Matcher{{Host: r.Hosts}},
+			Match:  []Matcher{match},
 			Handle: handle,
 		})
 		allHosts = append(allHosts, r.Hosts...)
@@ -896,7 +902,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			}
 			cfg.Apps.PKI = newInternalPKIApp()
 		}
-		ip.apply(server, cfg.Apps.TLS, opts)
+		ip.apply(server, cfg.Apps, opts)
 
 		deferHostCerts(cfg.Apps.TLS, opts.LazyCertHosts)
 

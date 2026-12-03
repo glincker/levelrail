@@ -3,6 +3,7 @@ package ingress
 import (
 	"context"
 	"fmt"
+	"net"
 	"sync"
 	"time"
 
@@ -20,6 +21,8 @@ type ACMEFailure struct {
 	Error      string
 	Renewal    bool
 	At         time.Time
+	// IPExpiry marks a record the ingress filed for an IP certificate near expiry.
+	IPExpiry bool
 }
 
 // ACMEFailures remembers each hostname's most recent failed obtain or
@@ -62,6 +65,26 @@ func (a *ACMEFailures) Clear(identifier string) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	delete(a.last, identifier)
+}
+
+// ClearIPExpiry forgets identifier's record only if the ingress filed it for expiry.
+func (a *ACMEFailures) ClearIPExpiry(identifier string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.last[identifier].IPExpiry {
+		delete(a.last, identifier)
+	}
+}
+
+// DropUnroutedIPs forgets failures for IP addresses that routed no longer reports as served.
+func (a *ACMEFailures) DropUnroutedIPs(routed func(ip string) bool) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for id := range a.last {
+		if net.ParseIP(id) != nil && !routed(id) {
+			delete(a.last, id)
+		}
+	}
 }
 
 // ClearAll forgets every recorded failure, for when a proxy takes over TLS
@@ -129,7 +152,7 @@ func (acmeEventsModule) Handle(_ context.Context, ev caddy.Event) error {
 		})
 	case "cert_obtained":
 		// A fallback certificate says the public CA failed, not that it recovered.
-		if issuer, _ := ev.Data["issuer"].(string); issuer != fallbackKeyInternal {
+		if issuer, _ := ev.Data["issuer"].(string); !internalIssuerKey(issuer) {
 			defaultACMEFailures.Clear(id)
 		}
 	}
