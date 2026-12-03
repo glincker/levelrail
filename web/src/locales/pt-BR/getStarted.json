@@ -278,5 +278,24 @@
       "todo": "Pendente",
       "skipped": "Ignorado"
     }
+  },
+  "project": {
+    "title": "Projeto de exemplo",
+    "description": "Um pequeno app web com um banco Postgres vinculado no projeto Sample project.",
+    "create": "Criar projeto de exemplo",
+    "finish": "Concluir projeto de exemplo",
+    "creating": "Criando...",
+    "remove": "Remover exemplo",
+    "linked": "Banco vinculado como {{env}}",
+    "taken": "Não criado: {{names}} já existe fora do projeto de exemplo.",
+    "createError": "Não foi possível criar o projeto de exemplo: {{message}}",
+    "confirmTitle": "Remover o projeto de exemplo?",
+    "confirmBody": "Isso exclui {{app}}, {{database}} e os dados desse banco.",
+    "state": {
+      "live": "No ar",
+      "failed": "Falhou",
+      "deploying": "Implantando",
+      "created": "Criado"
+    }
   }
 }

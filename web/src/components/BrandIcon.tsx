@@ -162,6 +162,11 @@ export type BrandIconName =
   | 'android'
   | 'curl'
   | 'openai'
+  | 'claude-code'
+  | 'cursor'
+  | 'codex'
+  | 'vscode'
+  | 'windsurf'
   | 'anthropic'
   | 'google-gemini'
   | 'mistral'
@@ -342,6 +347,11 @@ const LOADERS: Record<
   android: () => import('@thesvg/react/android'),
   curl: () => import('@thesvg/react/curl'),
   openai: () => import('@thesvg/react/openai'),
+  'claude-code': () => import('@thesvg/react/claude-code'),
+  cursor: () => import('@thesvg/react/cursor'),
+  codex: () => import('@thesvg/react/codex-openai'),
+  vscode: () => import('@thesvg/react/visual-studio-code'),
+  windsurf: () => import('@thesvg/react/windsurf'),
   anthropic: () => import('@thesvg/react/claude'),
   'google-gemini': () => import('@thesvg/react/google-gemini'),
   mistral: () => import('@thesvg/react/mistral'),
@@ -399,6 +409,9 @@ const MONO_NAMES: ReadonlySet<BrandIconName> = new Set<BrandIconName>([
   'minio',
   'harbor',
   'jfrog',
+  'cursor',
+  'codex',
+  'windsurf',
 ])
 
 const NAME_SET: ReadonlySet<string> = new Set(BRAND_ICON_NAMES)

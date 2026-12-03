@@ -278,5 +278,24 @@
       "todo": "Offen",
       "skipped": "Übersprungen"
     }
+  },
+  "project": {
+    "title": "Beispielprojekt",
+    "description": "Eine kleine Web-App mit verknüpfter Postgres-Datenbank im Projekt Sample project.",
+    "create": "Beispielprojekt erstellen",
+    "finish": "Beispielprojekt vervollständigen",
+    "creating": "Wird erstellt...",
+    "remove": "Beispiel entfernen",
+    "linked": "Datenbank verknüpft als {{env}}",
+    "taken": "Nicht erstellt: {{names}} existiert bereits außerhalb des Beispielprojekts.",
+    "createError": "Beispielprojekt konnte nicht erstellt werden: {{message}}",
+    "confirmTitle": "Beispielprojekt entfernen?",
+    "confirmBody": "Dies löscht {{app}}, {{database}} und die Daten dieser Datenbank.",
+    "state": {
+      "live": "Online",
+      "failed": "Fehlgeschlagen",
+      "deploying": "Wird bereitgestellt",
+      "created": "Erstellt"
+    }
   }
 }

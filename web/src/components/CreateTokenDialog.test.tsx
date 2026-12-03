@@ -90,7 +90,7 @@ describe('CreateTokenDialog', () => {
     expect(screen.getByText('Token created')).toBeInTheDocument()
     expect(screen.getByText('levelrail_sk_abc123')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Copy' }))
+    await user.click(screen.getByRole('button', { name: /copy/i }))
     expect(writeText).toHaveBeenCalledWith('levelrail_sk_abc123')
 
     await user.click(screen.getByRole('button', { name: 'Done' }))

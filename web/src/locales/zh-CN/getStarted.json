@@ -278,5 +278,24 @@
       "todo": "待办",
       "skipped": "已跳过"
     }
+  },
+  "project": {
+    "title": "示例项目",
+    "description": "在名为 Sample project 的项目中创建一个小型 Web 应用及关联的 Postgres 数据库。",
+    "create": "创建示例项目",
+    "finish": "完成示例项目",
+    "creating": "创建中...",
+    "remove": "移除示例",
+    "linked": "数据库已关联为 {{env}}",
+    "taken": "未创建: {{names}} 已存在于示例项目之外。",
+    "createError": "无法创建示例项目: {{message}}",
+    "confirmTitle": "移除示例项目?",
+    "confirmBody": "这将删除 {{app}}, {{database}} 及该数据库中的数据。",
+    "state": {
+      "live": "运行中",
+      "failed": "失败",
+      "deploying": "部署中",
+      "created": "已创建"
+    }
   }
 }

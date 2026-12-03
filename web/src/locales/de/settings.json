@@ -1200,5 +1200,38 @@
     "floorValue": "{{mb}} MB",
     "never": "Nie",
     "none": "Keine"
+  },
+  "agentsPage": {
+    "connector": {
+      "title": "KI-Agent verbinden",
+      "description": "Drei Schritte: Werkzeug wählen, eingeschränktes Token erstellen, Verbindung beobachten.",
+      "client": "Client wählen",
+      "token": "Eingeschränktes Token erstellen",
+      "connected": "Verbindung prüfen",
+      "mode": "Werkzeugmodus",
+      "tools": "Werkzeuge",
+      "cost": "Geschätzte Tokens",
+      "use": "Verwendung",
+      "config": "MCP-Konfiguration",
+      "command": "CLI-Befehl",
+      "orCli": "Oder die CLI schreibt die Datei:",
+      "compare": "Werkzeugmodi vergleichen",
+      "agentName": "Agentenname",
+      "scope": "Token-Berechtigung",
+      "create": "Token erstellen",
+      "creating": "Wird erstellt...",
+      "once": "Jetzt kopieren. Das Token wird nur einmal angezeigt.",
+      "exportLabel": "Token-Variable setzen",
+      "createFirst": "Erstellen Sie zuerst in Schritt 2 ein Token.",
+      "waiting": "Warten auf die erste Anfrage mit diesem Token. Starten Sie den Client und lassen Sie Ihre Apps auflisten.",
+      "seen": "Verbunden. Token zuletzt verwendet",
+      "revoked": "Dieses Token wurde widerrufen."
+    },
+    "access": {
+      "level": "KI-Steuerung: {{level}}.",
+      "off": "Anfragen von Agenten werden abgelehnt, bis Sie die KI-Steuerung einschalten.",
+      "observeOnly": "Diese Stufe erlaubt nur Lesen, Änderungen mit diesem Token werden abgelehnt.",
+      "change": "Stufe ändern"
+    }
   }
 }

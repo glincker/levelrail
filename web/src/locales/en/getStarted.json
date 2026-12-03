@@ -278,5 +278,24 @@
       "todo": "To do",
       "skipped": "Skipped"
     }
+  },
+  "project": {
+    "title": "Sample project",
+    "description": "A small web app plus a linked Postgres database in a project named Sample project.",
+    "create": "Create sample project",
+    "finish": "Finish sample project",
+    "creating": "Creating...",
+    "remove": "Remove sample",
+    "linked": "Database linked as {{env}}",
+    "taken": "Not created: {{names}} already exists outside the sample project.",
+    "createError": "Could not create the sample project: {{message}}",
+    "confirmTitle": "Remove the sample project?",
+    "confirmBody": "This deletes {{app}}, {{database}} and the data in that database.",
+    "state": {
+      "live": "Live",
+      "failed": "Failed",
+      "deploying": "Deploying",
+      "created": "Created"
+    }
   }
 }

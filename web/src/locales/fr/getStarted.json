@@ -278,5 +278,24 @@
       "todo": "À faire",
       "skipped": "Ignoré"
     }
+  },
+  "project": {
+    "title": "Projet exemple",
+    "description": "Une petite app web et une base Postgres liée dans le projet Sample project.",
+    "create": "Créer le projet exemple",
+    "finish": "Terminer le projet exemple",
+    "creating": "Création...",
+    "remove": "Supprimer l'exemple",
+    "linked": "Base liée sous {{env}}",
+    "taken": "Non créé : {{names}} existe déjà hors du projet exemple.",
+    "createError": "Impossible de créer le projet exemple : {{message}}",
+    "confirmTitle": "Supprimer le projet exemple ?",
+    "confirmBody": "Ceci supprime {{app}}, {{database}} et les données de cette base.",
+    "state": {
+      "live": "En ligne",
+      "failed": "Échec",
+      "deploying": "Déploiement",
+      "created": "Créée"
+    }
   }
 }

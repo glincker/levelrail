@@ -278,5 +278,24 @@
       "todo": "未完了",
       "skipped": "スキップ"
     }
+  },
+  "project": {
+    "title": "サンプルプロジェクト",
+    "description": "Sample project というプロジェクトに小さな Web アプリと連携した Postgres を作成します。",
+    "create": "サンプルプロジェクトを作成",
+    "finish": "サンプルプロジェクトを完成",
+    "creating": "作成中...",
+    "remove": "サンプルを削除",
+    "linked": "データベースを {{env}} として連携",
+    "taken": "未作成: {{names}} はサンプルプロジェクト外に既に存在します。",
+    "createError": "サンプルプロジェクトを作成できません: {{message}}",
+    "confirmTitle": "サンプルプロジェクトを削除しますか?",
+    "confirmBody": "{{app}}、{{database}} とそのデータを削除します。",
+    "state": {
+      "live": "稼働中",
+      "failed": "失敗",
+      "deploying": "デプロイ中",
+      "created": "作成済み"
+    }
   }
 }

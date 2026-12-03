@@ -278,5 +278,24 @@
       "todo": "Pendiente",
       "skipped": "Omitido"
     }
+  },
+  "project": {
+    "title": "Proyecto de ejemplo",
+    "description": "Una pequeña app web con una base de datos Postgres vinculada en el proyecto Sample project.",
+    "create": "Crear proyecto de ejemplo",
+    "finish": "Completar proyecto de ejemplo",
+    "creating": "Creando...",
+    "remove": "Eliminar ejemplo",
+    "linked": "Base de datos vinculada como {{env}}",
+    "taken": "No creado: {{names}} ya existe fuera del proyecto de ejemplo.",
+    "createError": "No se pudo crear el proyecto de ejemplo: {{message}}",
+    "confirmTitle": "¿Eliminar el proyecto de ejemplo?",
+    "confirmBody": "Se eliminan {{app}}, {{database}} y los datos de esa base de datos.",
+    "state": {
+      "live": "Activo",
+      "failed": "Fallido",
+      "deploying": "Desplegando",
+      "created": "Creada"
+    }
   }
 }

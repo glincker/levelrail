@@ -30,6 +30,7 @@ function AgentsPage() {
       <AgentConnectCard
         serverKey={brand.ShortName.toLowerCase()}
         binary={`${brand.BinaryName}-mcp`}
+        cli={brand.CLIBinaryName ?? `${brand.BinaryName}-cli`}
         apiURL={window.location.origin}
       />
       <AgentTokensCard tokens={tokens} />
