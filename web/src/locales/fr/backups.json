@@ -124,7 +124,8 @@
     "status": {
       "running": "En cours",
       "passed": "Réussi",
-      "failed": "Échec"
+      "failed": "Échec",
+      "unverified": "restauré, contenu non vérifié"
     },
     "trigger": {
       "manual": "Manuel",
@@ -637,7 +638,8 @@
     "failed": "Dernier test de restauration : échoué {{when}}, {{seconds}} s",
     "startedTitle": "Test de restauration lancé.",
     "startedBody": "Le résultat apparaît ici une fois terminé.",
-    "startFailed": "Impossible de lancer le test de restauration."
+    "startFailed": "Impossible de lancer le test de restauration.",
+    "unverified": "Restauré {{when}} en {{seconds}} s ({{size}}). Contenu non vérifié : aucun décompte enregistré à comparer."
   },
   "sameDisk": {
     "title": "Si ce serveur tombe, les sauvegardes aussi.",

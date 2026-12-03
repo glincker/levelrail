@@ -69,9 +69,9 @@ func BuildConnectSnippets(t ConnectSnippetTarget, password string, reveal bool) 
 			{"python", "Python (redis-py)", fmt.Sprintf("r = redis.Redis.from_url(%q)", u)},
 		}
 	case "mongodb", "documentdb":
-		var q map[string]string
+		q := map[string]string{"authSource": "admin"}
 		if t.Engine == "documentdb" {
-			q = map[string]string{"tls": "true", "tlsAllowInvalidCertificates": "true"}
+			q = map[string]string{"tls": "true", "tlsAllowInvalidCertificates": "true", "authSource": "admin", "directConnection": "true"}
 		}
 		u := snippetURL("mongodb", t, pw, addr, t.Database, q)
 		return []ConnectSnippet{

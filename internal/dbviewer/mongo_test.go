@@ -156,11 +156,11 @@ func TestRunMongoEndMarkerAndCursor(t *testing.T) {
 }
 
 func TestMongoCmdWrapsInTimeout(t *testing.T) {
-	cmd := mongoCmd(15 * time.Second)
+	cmd := mongoCmd(15*time.Second, "")
 	if !strings.Contains(cmd[2], "exec timeout -k 2 15 mongosh") {
 		t.Fatalf("cmd = %v", cmd)
 	}
-	if got := mongoCmd(1500 * time.Millisecond)[2]; !strings.Contains(got, "timeout -k 2 2 ") {
+	if got := mongoCmd(1500*time.Millisecond, "")[2]; !strings.Contains(got, "timeout -k 2 2 ") {
 		t.Fatalf("cmd = %s", got)
 	}
 }

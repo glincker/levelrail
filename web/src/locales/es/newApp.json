@@ -473,7 +473,8 @@
     "nameError": {
       "required": "Ponle un nombre a la base de datos.",
       "format": "Usa letras minúsculas, números y guiones.",
-      "taken": "Ya existe una base de datos con este nombre."
+      "taken": "Ya existe una base de datos con este nombre.",
+      "reserved": "DocumentDB reserva los nombres que empiezan por documentdb, citus, pg o internal_role, además de public y none. Elige otro nombre."
     },
     "backups": "Respaldarla a diario",
     "noDestination": "Las copias de seguridad diarias necesitan un destino de respaldo (aún no hay ninguno configurado).",

@@ -66,7 +66,11 @@ export function DrillTimeline() {
                   <p className="truncate">
                     <span className="font-medium">{resourceName(d)}</span>{' '}
                     <span className="text-muted-foreground">
-                      {t(`drills.status.${d.status}`)}
+                      {t(
+                        d.status === 'passed' && !d.content_ok
+                          ? 'drills.status.unverified'
+                          : `drills.status.${d.status}`,
+                      )}
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">

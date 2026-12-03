@@ -2295,6 +2295,9 @@ func (c *Controller) resolveDatabaseURL(ctx context.Context, dbName, engine, hos
 	}
 	if engine == store.EngineDocumentDB {
 		u.RawQuery = database.DocumentDBClientQuery
+	} else if engine == store.EngineMongoDB {
+		// The root user lives in admin, so the database in the path cannot be the auth source.
+		u.RawQuery = "authSource=admin"
 	} else if tlsEnabled {
 		q := url.Values{}
 		q.Set("sslmode", "require")

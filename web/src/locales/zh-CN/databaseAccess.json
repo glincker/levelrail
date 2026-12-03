@@ -338,6 +338,7 @@
     "scheduleSaving": "正在保存",
     "scheduleSaved": "轮换计划已保存",
     "scheduleNext": "每 {{days}} 天自动轮换。下次在 {{date}}。",
-    "scheduleOff": "自动轮换已关闭。输入天数即可开启。"
+    "scheduleOff": "自动轮换已关闭。输入天数即可开启。",
+    "interruption": "数据库会重启一次，连接会短暂中断。"
   }
 }

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbviewer"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -76,7 +77,7 @@ func (g *mongoGate) acquire(ctx context.Context, db, principal string, limit int
 	}
 }
 
-// mongoViewerTarget resolves a managed MongoDB container to exec mongosh in.
+// mongoViewerTarget resolves a managed MongoDB or DocumentDB container to exec mongosh in.
 // Credentials stay in the container, as for the SQL viewer.
 func (rt *Router) mongoViewerTarget(w http.ResponseWriter, r *http.Request) (dbviewer.Target, *store.DesiredDatabase, bool) {
 	name := r.PathValue("name")
@@ -89,7 +90,13 @@ func (rt *Router) mongoViewerTarget(w http.ResponseWriter, r *http.Request) (dbv
 		rt.internalError(w, "api: mongo viewer: load database failed", err, slog.String("name", name))
 		return dbviewer.Target{}, nil, false
 	}
-	if desired.Engine != store.EngineMongoDB {
+	dialect, gateway := dbviewer.DialectMongo, ""
+	switch desired.Engine {
+	case store.EngineMongoDB:
+	case store.EngineDocumentDB:
+		dialect = dbviewer.DialectDocumentDB
+		gateway = database.DocumentDBConnectJS("process.env.USERNAME", "process.env.PASSWORD")
+	default:
 		writeError(w, http.StatusBadRequest, "mongo viewer is not supported for engine "+desired.Engine)
 		return dbviewer.Target{}, desired, false
 	}
@@ -102,10 +109,11 @@ func (rt *Router) mongoViewerTarget(w http.ResponseWriter, r *http.Request) (dbv
 		return dbviewer.Target{}, desired, false
 	}
 	return dbviewer.Target{
-		Exec:        nodeRuntime,
-		ContainerID: state.ID,
-		Dialect:     dbviewer.DialectMongo,
-		Limits:      rt.databaseViewerLimits(r.Context()),
+		GatewayConnect: gateway,
+		Exec:           nodeRuntime,
+		ContainerID:    state.ID,
+		Dialect:        dialect,
+		Limits:         rt.databaseViewerLimits(r.Context()),
 	}, desired, true
 }
 

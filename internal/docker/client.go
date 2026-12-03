@@ -806,6 +806,7 @@ func buildHostConfig(spec ContainerSpec, portBindings nat.PortMap) *container.Ho
 	for _, d := range spec.Devices {
 		hostConfig.Devices = append(hostConfig.Devices, toDeviceMapping(d))
 	}
+	hostConfig.AutoRemove = spec.AutoRemove
 	if spec.RestartPolicy != "" {
 		hostConfig.RestartPolicy = container.RestartPolicy{Name: container.RestartPolicyMode(spec.RestartPolicy)}
 	}

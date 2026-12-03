@@ -8,6 +8,8 @@ import (
 	"io"
 	"slices"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // Redeclared rather than imported, so this binary depends only on the wire contract the API accepts.
@@ -16,6 +18,7 @@ const (
 	engineParamRedis       = "redis"
 	engineParamMySQL       = "mysql"
 	engineParamMongoDB     = "mongodb"
+	engineParamDocumentDB  = "documentdb"
 	engineParamMariaDB     = "mariadb"
 	engineParamKeyDB       = "keydb"
 	engineParamDragonfly   = "dragonfly"
@@ -34,13 +37,14 @@ var pinnedVersionExample = map[string]string{
 	engineParamQdrant:      "v1.19",
 	engineParamTypesense:   "30.2",
 	engineParamMemcached:   "1.6",
+	engineParamDocumentDB:  "pg17-1.2.0",
 }
 
 // supportedEngineParams is every engineParam* above, in the order they
 // should be listed in an error or usage message.
 var supportedEngineParams = []string{
 	engineParamPostgres, engineParamRedis, engineParamMySQL, engineParamMongoDB,
-	engineParamMariaDB, engineParamKeyDB, engineParamDragonfly, engineParamClickHouse,
+	engineParamDocumentDB, engineParamMariaDB, engineParamKeyDB, engineParamDragonfly, engineParamClickHouse,
 	engineParamValkey, engineParamMeilisearch, engineParamQdrant, engineParamTypesense,
 	engineParamMemcached,
 }
@@ -75,6 +79,9 @@ func planDatabaseCreate(f createDatabaseFlags) (databaseResource, error) {
 	}
 	if !slices.Contains(supportedEngineParams, f.engine) {
 		return databaseResource{}, newValidationError("--engine must be one of %s", strings.Join(supportedEngineParams, ", "))
+	}
+	if err := spec.CheckDatabaseNameForEngine(f.engine, f.name); err != nil {
+		return databaseResource{}, newValidationError("%s", err)
 	}
 	if example, ok := pinnedVersionExample[f.engine]; ok {
 		if f.version != "" && f.version != "latest" && strings.HasPrefix(example, "v") != strings.HasPrefix(f.version, "v") {
@@ -202,7 +209,8 @@ Flags:
   --engine string        database engine: %[5]s (required)
   --version string      engine version, e.g. "16" (required). postgres also takes
                                     "<major>-pgvector", "<major>-timescaledb" or "<major>-postgis", e.g. "17-pgvector";
-                                    meilisearch and qdrant take "v"-prefixed tags, e.g. "v1.55"; typesense e.g. "30.2"
+                                    meilisearch and qdrant take "v"-prefixed tags, e.g. "v1.55"; typesense e.g. "30.2";
+                                    documentdb e.g. "pg17-1.2.0"
   --node-id string        node to place this database on; omitted auto-places it on the
                                     least-loaded registered node (or the local node if only one exists)
   --existing-volume string  reuse or discard the data volume a deleted database of this name

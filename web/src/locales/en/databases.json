@@ -244,7 +244,8 @@
     "submit": "Change version",
     "submitting": "Changing...",
     "toast": "Database \"{{name}}\" will be recreated on version {{version}}.",
-    "pgvectorHint": "A pgvector database uses a version like \"17-pgvector\". Switching between plain and pgvector in place is refused: use the guarded major upgrade below, or restore a backup into a new database."
+    "pgvectorHint": "A pgvector database uses a version like \"17-pgvector\". Switching between plain and pgvector in place is refused: use the guarded major upgrade below, or restore a backup into a new database.",
+    "documentdbHint": "DocumentDB version changes need a recently verified backup and cannot be undone in place."
   },
   "existingVolume": {
     "title": "A deleted database with this name left its data behind",
@@ -322,7 +323,6 @@
       "console": "SQL Console"
     },
     "unsupported": "The viewer supports Postgres, MySQL, MariaDB, and Redis-compatible engines. This database is {{engine}}.",
-    "unsupportedDocumentdb": "The explorer for DocumentDB is not available yet. Connect with the snippets in the Connect dialog.",
     "notRunning": "The viewer needs a running database. Start the database and try again.",
     "beta": {
       "label": "Beta",
@@ -1132,7 +1132,8 @@
       "meilisearch": "Search engine",
       "qdrant": "Vector search",
       "typesense": "Search engine",
-      "memcached": "In-memory cache"
+      "memcached": "In-memory cache",
+      "documentdb": "MongoDB compatible, on Postgres"
     },
     "secretsWarning": "No secrets master key is configured, so this database is created but will not start until one is.",
     "secretsLink": "Configure it in Settings.",
@@ -1140,7 +1141,8 @@
       "name": {
         "required": "Enter a name.",
         "format": "Use lowercase letters, numbers and dashes, starting with a letter or number.",
-        "taken": "A database with this name already exists."
+        "taken": "A database with this name already exists.",
+        "reserved": "DocumentDB reserves names starting with documentdb, citus, pg or internal_role, and the names public and none. Choose another name."
       },
       "version": {
         "required": "Choose a version."

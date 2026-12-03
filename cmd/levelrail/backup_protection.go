@@ -113,6 +113,9 @@ func newBackupProtection(db *store.DB, secretsManager *secrets.Manager, client *
 	drills.ScratchMemoryBytes, drills.ScratchNanoCPUs = backup.DrillLimitsFromEnv(os.LookupEnv)
 	drills.PidsLimit = backup.DrillPidsFromEnv(os.LookupEnv)
 	drillSettings := runtimesettings.New(db, nil)
+	backup.SetDocumentDBToolImage(func() string {
+		return drillSettings.String(context.Background(), runtimesettings.KeyDocumentDBToolImage)
+	})
 	drills.MaxConcurrentFn = func() int {
 		return drillSettings.Int(context.Background(), runtimesettings.KeyBackupsDrillMaxConcurrent)
 	}

@@ -481,7 +481,8 @@
     "nameError": {
       "required": "Donnez un nom à la base de données.",
       "format": "Utilisez des lettres minuscules, des chiffres et des tirets.",
-      "taken": "Une base de données portant ce nom existe déjà."
+      "taken": "Une base de données portant ce nom existe déjà.",
+      "reserved": "DocumentDB réserve les noms commençant par documentdb, citus, pg ou internal_role, ainsi que public et none. Choisissez un autre nom."
     },
     "backups": "La sauvegarder chaque jour",
     "noDestination": "Les sauvegardes quotidiennes nécessitent une destination de sauvegarde, et aucune n'est encore configurée.",

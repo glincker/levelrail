@@ -345,6 +345,7 @@
     "scheduleSaving": "Saving",
     "scheduleSaved": "Rotation schedule saved",
     "scheduleNext": "Rotates automatically every {{days}} days. Next on {{date}}.",
-    "scheduleOff": "Automatic rotation is off. Enter a number of days to turn it on."
+    "scheduleOff": "Automatic rotation is off. Enter a number of days to turn it on.",
+    "interruption": "The database restarts once, so connections drop for a short moment."
   }
 }

@@ -124,7 +124,8 @@
     "status": {
       "running": "Em execução",
       "passed": "Aprovado",
-      "failed": "Falhou"
+      "failed": "Falhou",
+      "unverified": "restaurado, conteúdo não verificado"
     },
     "trigger": {
       "manual": "Manual",
@@ -637,7 +638,8 @@
     "failed": "Último teste de restauração: falhou {{when}}, {{seconds}} s",
     "startedTitle": "Teste de restauração iniciado.",
     "startedBody": "O resultado aparece aqui quando terminar.",
-    "startFailed": "Não foi possível iniciar o teste de restauração."
+    "startFailed": "Não foi possível iniciar o teste de restauração.",
+    "unverified": "Restaurado {{when}} em {{seconds}} s ({{size}}). Conteúdo não verificado: não há contagens registradas para comparar."
   },
   "sameDisk": {
     "title": "Se este servidor cair, os backups caem junto.",

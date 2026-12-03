@@ -10,6 +10,8 @@ import {
   validate,
   validateName,
   type DbValues,
+  CREDENTIALED_ENGINES,
+  supportsBackups,
 } from './logic'
 
 const base: DbValues = {
@@ -84,5 +86,21 @@ describe('summaryKey', () => {
     expect(summaryKey({ ...base, engine: 'memcached' }, true)).toBe(
       'flow.summary.noBackups',
     )
+  })
+})
+
+describe('documentdb', () => {
+  it('rejects reserved names and suggests a free one', () => {
+    for (const name of ['documentdb', 'pg-main', 'citus1', 'none', 'public']) {
+      expect(validateName(name, [], 'documentdb')).toBe('reserved')
+    }
+    expect(validateName('pg-main', [], 'postgres')).toBeUndefined()
+    expect(suggestName('documentdb', [])).toBe('docdb')
+  })
+
+  it('is credentialed, backed up and sized as a heavy engine', () => {
+    expect(CREDENTIALED_ENGINES.has('documentdb')).toBe(true)
+    expect(supportsBackups('documentdb')).toBe(true)
+    expect(defaultPreset('documentdb')).toBe('medium')
   })
 })

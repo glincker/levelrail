@@ -92,6 +92,9 @@ func (s *Spec) Validate() error {
 		if !supportedSpecEngines[db.Engine] {
 			return fmt.Errorf("spec: database %q: engine %q is not supported (supports %s)", name, db.Engine, supportedSpecEngineList())
 		}
+		if err := CheckDatabaseNameForEngine(db.Engine, name); err != nil {
+			return fmt.Errorf("spec: database %q: %w", name, err)
+		}
 		if db.SeedFrom != "" && db.SeedFrom != SeedFromNone && db.SeedFrom != SeedFromLatest {
 			return fmt.Errorf("spec: database %q: seedFrom %q is not one of %s, %s", name, db.SeedFrom, SeedFromLatest, SeedFromNone)
 		}

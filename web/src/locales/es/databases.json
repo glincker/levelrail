@@ -244,7 +244,8 @@
     "submit": "Cambiar versión",
     "submitting": "Cambiando...",
     "toast": "La base de datos \"{{name}}\" se recreará en la versión {{version}}.",
-    "pgvectorHint": "Una base de datos pgvector usa una versión como \"17-pgvector\". Cambiar en el lugar entre normal y pgvector se rechaza: usa la actualización mayor guiada de abajo, o restaura una copia de seguridad en una base de datos nueva."
+    "pgvectorHint": "Una base de datos pgvector usa una versión como \"17-pgvector\". Cambiar en el lugar entre normal y pgvector se rechaza: usa la actualización mayor guiada de abajo, o restaura una copia de seguridad en una base de datos nueva.",
+    "documentdbHint": "Los cambios de versión de DocumentDB requieren una copia de seguridad verificada reciente y no se pueden deshacer en el mismo sitio."
   },
   "existingVolume": {
     "title": "Una base de datos eliminada con este nombre dejó sus datos",
@@ -322,7 +323,6 @@
       "console": "Consola SQL"
     },
     "unsupported": "El visor es compatible con Postgres, MySQL, MariaDB y motores compatibles con Redis. Esta base de datos es {{engine}}.",
-    "unsupportedDocumentdb": "El explorador de DocumentDB aún no está disponible. Conéctate con los fragmentos del cuadro de diálogo Conectar.",
     "notRunning": "El visor necesita una base de datos en ejecución. Inicia la base de datos e inténtalo de nuevo.",
     "beta": {
       "label": "Beta",
@@ -1132,7 +1132,8 @@
       "meilisearch": "Motor de búsqueda",
       "qdrant": "Búsqueda vectorial",
       "typesense": "Motor de búsqueda",
-      "memcached": "Caché simple en memoria"
+      "memcached": "Caché simple en memoria",
+      "documentdb": "Compatible con MongoDB, sobre Postgres"
     },
     "secretsWarning": "No hay una clave maestra de secretos configurada, así que esta base de datos se crea pero no iniciará hasta que haya una.",
     "secretsLink": "Configúrala en Ajustes.",
@@ -1140,7 +1141,8 @@
       "name": {
         "required": "Ingresa un nombre.",
         "format": "Usa letras minúsculas, números y guiones, empezando con una letra o un número.",
-        "taken": "Ya existe una base de datos con este nombre."
+        "taken": "Ya existe una base de datos con este nombre.",
+        "reserved": "DocumentDB reserva los nombres que empiezan por documentdb, citus, pg o internal_role, además de public y none. Elige otro nombre."
       },
       "version": {
         "required": "Elige una versión."

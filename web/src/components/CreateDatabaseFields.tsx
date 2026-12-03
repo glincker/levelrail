@@ -64,26 +64,8 @@ import {
   NodeSelectField,
   ProjectSelectField,
 } from './PlacementFields'
-
-// Engines whose reconciler branch (internal/reconcile/database/
-// controller.go's Reconcile switch) refuses to start the container
-// without generated credentials, reported as the CredentialsNotConfigured
-// condition (ConditionsPanel.tsx's own reason-specific translation).
-// Redis, KeyDB, and Dragonfly are deliberately excluded: all three
-// reconcile unconditionally, no secrets master key involved, see that
-// controller's own package doc comment. Mirrors
-// store.EnginePostgres/store.EngineMySQL/store.EngineMongoDB/
-// store.EngineMariaDB/store.EngineClickHouse by value rather than
-// importing them, the same "plain non-empty string, not a literal
-// union" reasoning createDatabaseSchema's own comment gives for why
-// this file doesn't hardcode a second typed copy of the engine registry.
-const CREDENTIALED_ENGINES = new Set([
-  'postgres',
-  'mysql',
-  'mongodb',
-  'mariadb',
-  'clickhouse',
-])
+import { CREDENTIALED_ENGINES, isReservedName } from './databaseFlow/logic'
+import i18n from '@/i18n'
 
 // Presentation-only mapping from engine id to Docker Hub's official
 // image slug, used solely to build the version field's "see available
@@ -111,21 +93,31 @@ const DOCKER_HUB_OFFICIAL_IMAGE: Record<string, string> = {
 // createAppSchema's own comment gives: the real request still goes out
 // on submit and the real response (including a 409 on a duplicate name,
 // or an unrecognized engine) is what onSubmit below shows.
-const createDatabaseSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  engine: z.string().trim().min(1, 'Engine is required'),
-  version: z.string().trim().min(1, 'Version is required'),
-  // Optional target node id, empty string means the local node. Only
-  // ever populated from the Select below, which only ever offers real
-  // node ids or the local sentinel, so no further validation is needed
-  // beyond what the Select already constrains it to.
-  node: z.string().optional(),
-  // Optional project id, same shape as node above.
-  project: z.string().optional(),
-  // Redis, Valkey and KeyDB only, ignored for other engines on submit.
-  tls: z.string().optional(),
-  auth: z.string().optional(),
-})
+const createDatabaseSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Name is required'),
+    engine: z.string().trim().min(1, 'Engine is required'),
+    version: z.string().trim().min(1, 'Version is required'),
+    // Optional target node id, empty string means the local node. Only
+    // ever populated from the Select below, which only ever offers real
+    // node ids or the local sentinel, so no further validation is needed
+    // beyond what the Select already constrains it to.
+    node: z.string().optional(),
+    // Optional project id, same shape as node above.
+    project: z.string().optional(),
+    // Redis, Valkey and KeyDB only, ignored for other engines on submit.
+    tls: z.string().optional(),
+    auth: z.string().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (isReservedName(v.engine, v.name)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['name'],
+        message: i18n.t('flow.errors.name.reserved', { ns: 'databases' }),
+      })
+    }
+  })
 
 type CreateDatabaseFormInput = z.input<typeof createDatabaseSchema>
 type CreateDatabaseFormOutput = z.output<typeof createDatabaseSchema>

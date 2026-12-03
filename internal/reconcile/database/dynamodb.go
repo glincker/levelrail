@@ -2,8 +2,6 @@ package database
 
 import (
 	"context"
-	"fmt"
-	"io"
 	"strconv"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -49,18 +47,8 @@ func (c *Controller) prepareDynamoDBVolume(ctx context.Context) (reconcile.Resul
 	if err := docker.EnsureVolumeFor(ctx, c.runtime, vol, c.volumeOwner(vol)); err != nil {
 		return notReady(reasonVolumeFailed, err), true
 	}
-	id, err := createCertsHelper(ctx, c.runtime, vol)
-	if err != nil {
+	if err := c.chownVolume(ctx, vol, dynamoDBUID); err != nil {
 		return notReady(reasonVolumeFailed, err), true
-	}
-	defer func() { _ = c.runtime.Remove(context.Background(), id, true) }()
-	rc, err := c.runtime.Exec(ctx, id, []string{"chown", "-R", fmt.Sprintf("%d:%d", dynamoDBUID, dynamoDBUID), certsHelperMountPath})
-	if err != nil {
-		return notReady(reasonVolumeFailed, fmt.Errorf("chown dynamodb volume: %w", err)), true
-	}
-	defer func() { _ = rc.Close() }()
-	if _, err := io.Copy(io.Discard, rc); err != nil {
-		return notReady(reasonVolumeFailed, fmt.Errorf("chown dynamodb volume: %w", err)), true
 	}
 	return reconcile.Result{}, false
 }
