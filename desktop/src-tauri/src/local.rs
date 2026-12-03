@@ -42,7 +42,11 @@ pub struct Report {
     lima: Option<lima::Offer>,
     /// Present only when no local runtime exists yet.
     welcome: Option<Welcome>,
+    /// The VM's admin was created automatically, so its details are in a file.
+    vm_account_file: bool,
 }
+
+const VM_CREDENTIALS: &str = "Library/Application Support/Levelrail/vm/admin-credentials";
 
 fn no_cli() -> String {
     "levelrail-cli is not installed".into()
@@ -97,8 +101,9 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Sen
 }
 
 #[tauri::command]
-pub async fn local_status() -> Result<Report, String> {
-    blocking(|| {
+pub async fn local_status(app: AppHandle) -> Result<Report, String> {
+    let vm_account_file = app.path().home_dir().is_ok_and(|h| h.join(VM_CREDENTIALS).is_file());
+    blocking(move || {
         let t = local::discover();
         let (vm, dev, facts) = std::thread::scope(|s| {
             let vm = s.spawn(|| full_status(&t, Kind::Vm));
@@ -117,6 +122,7 @@ pub async fn local_status() -> Result<Report, String> {
             dev,
             docker,
             lima: offer,
+            vm_account_file,
         })
     })
     .await
@@ -429,7 +435,7 @@ fn open_local(app: &AppHandle, kind: Kind, home: &Path) -> Result<Option<String>
 pub fn local_reveal_credentials(app: AppHandle, kind: Kind) -> Result<(), String> {
     let home = app.path().home_dir().map_err(|e| e.to_string())?;
     let file = match kind {
-        Kind::Vm => home.join("Library/Application Support/Levelrail/vm/admin-credentials"),
+        Kind::Vm => home.join(VM_CREDENTIALS),
         Kind::Dev => {
             let o = call(&local::discover(), &["dev", "status", "--json"], STATUS_TIMEOUT)?;
             let v: serde_json::Value = serde_json::from_str(&o.stdout).map_err(|e| e.to_string())?;

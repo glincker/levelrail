@@ -270,12 +270,19 @@ function changePorts(kind) {
   run(async () => openPorts(kind, "change", await invoke("local_ports", { kind })));
 }
 
+// A VM made without registration has a file with its admin; newer ones have none.
+function hasSignInFile(kind) {
+  return kind !== "vm" || Boolean(report?.vm_account_file);
+}
+
+const AUTO_ACCOUNT = "This VM already has an admin account that was created for you. Open, then sign in with the details in the sign-in file.";
+
 function localActions(kind, state) {
   const open = button("Open", "primary", () => openLocal(kind));
   const signIn = button("Sign-in file", "quiet", () => run(() => invoke("local_reveal_credentials", { kind })));
   const stop = button("Stop", "", () => act(kind, { title: "Stopping", detail: "Shutting down cleanly." }, "local_stop"));
   const ports = button("Ports", "quiet", () => changePorts(kind));
-  if (state === "running") return [open, signIn, ports, stop];
+  if (state === "running") return hasSignInFile(kind) ? [open, signIn, ports, stop] : [open, ports, stop];
   if (state === "stopped") return [button("Start", "primary", () => startRuntime(kind)), ports];
   if (state === "not_set_up" || (kind === "vm" && report.lima)) return [button(setupLabel("Set up"), "primary", setupVm)];
   if (state === "error" && kind === "vm") return [stop];
@@ -354,7 +361,8 @@ function renderLocal() {
       const working = busy.get(kind);
       const status = working ? working.title : LABELS[s.state];
       const warning = kind === "vm" && setupConfirmed ? setupNotice() : null;
-      const extra = working ? (working.progress ? setupText(working.progress) : working.detail) : warning || s.url || s.detail || about;
+      const account = kind === "vm" && s.state === "running" && report.vm_account_file ? AUTO_ACCOUNT : null;
+      const extra = working ? (working.progress ? setupText(working.progress) : working.detail) : warning || account || s.url || s.detail || about;
       const dot = working ? "busy" : { running: "online", error: "offline" }[s.state] || "unknown";
       const li = row(dot, title, extra, working ? [el("span", "timer", elapsed(working.since))] : localActions(kind, s.state));
       li.querySelector(".name").append(el("span", "pill " + dot, status));
