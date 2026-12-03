@@ -64,7 +64,7 @@ function AccountSettingsPage() {
       title={t('accountPage.title')}
       description={t('accountPage.description')}
     >
-      <div className="grid items-start gap-4 [--glinr-card-pad:--spacing(4)] xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 [--glinr-card-pad:--spacing(4)] xl:grid-cols-2">
         <ProfileCard />
         <div className="xl:col-start-2 xl:row-span-3 xl:row-start-1">
           <PreferencesCard />

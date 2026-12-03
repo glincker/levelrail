@@ -24,7 +24,7 @@ interface Route {
   command: string
 }
 
-function CopyLine({ value }: { value: string }) {
+export function CopyLine({ value }: { value: string }) {
   const { t } = useTranslation('common')
   const [copied, setCopied] = useState(false)
   return (

@@ -54,11 +54,20 @@ export function LoginForm({
     null,
   )
   const [usernameTouched, setUsernameTouched] = useState(false)
-  const { register, handleSubmit, formState } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { password: '' },
-  })
+  const [capsLock, setCapsLock] = useState(false)
+  const { register, handleSubmit, formState, setFocus } =
+    useForm<LoginFormValues>({
+      resolver: zodResolver(loginSchema),
+      defaultValues: { password: '' },
+    })
   const usernameMissing = usernameTouched && username.trim() === ''
+
+  // The password step replaces the focused button, so focus would otherwise fall to the body.
+  useEffect(() => {
+    if (!showUsernameField) {
+      setFocus('password')
+    }
+  }, [showUsernameField, setFocus])
 
   // A plain decrementing counter, not a target-timestamp computed against
   // Date.now() at render time: React's rules-of-hooks purity lint flags
@@ -154,6 +163,19 @@ export function LoginForm({
       }}
       className="mt-4 space-y-4"
     >
+      {showUsernameField ? null : (
+        // Password managers need the username in the same form to match and save.
+        <input
+          className="sr-only"
+          type="text"
+          name="username"
+          autoComplete="username"
+          value={username}
+          readOnly
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
       <FieldGroup>
         {showUsernameField ? (
           <Field data-invalid={usernameMissing ? true : undefined}>
@@ -196,8 +218,16 @@ export function LoginForm({
             type="password"
             autoComplete="current-password"
             aria-invalid={!!formState.errors.password}
+            onKeyUp={(e) => {
+              setCapsLock(e.getModifierState('CapsLock'))
+            }}
             {...register('password')}
           />
+          {capsLock ? (
+            <p role="status" className="text-xs text-muted-foreground">
+              Caps Lock is on.
+            </p>
+          ) : null}
           <FieldError errors={[formState.errors.password]} />
         </Field>
       </FieldGroup>

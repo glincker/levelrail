@@ -103,6 +103,7 @@ export interface RouterContext {
 // (routes/accept-invite.tsx) joins it for the same reason.
 const PUBLIC_ROUTE_PATHS = [
   '/login',
+  '/forgot-password',
   '/reset-password',
   '/accept-invite',
   '/sign-in-alert',
