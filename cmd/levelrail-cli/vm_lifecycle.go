@@ -373,21 +373,19 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	gateErr := e.swapAndGate(ctx, s, bin, timeout, stdout)
 	if gateErr == nil {
 		rec.Result = "ok"
-		s.UpgradeBackup = rec
 		_ = e.guestSh(ctx, "sudo", "find", vmGuestRoot, "-maxdepth", "1", "-name", vmBackupPrefix+"*", "!", "-name", vmBackupPrefix+stamp, "-exec", "rm", "-rf", "{}", "+")
-		if err := vmruntime.Save(e.settingsPath, s); err != nil {
+		if err := e.recordUpgrade(rec); err != nil {
 			return err
 		}
 		_, _ = fmt.Fprintf(stdout, "Upgraded. Backup kept at %s in the guest.\n", backup)
 		return nil
 	}
 	rec.Result = "rolled_back"
-	s.UpgradeBackup = rec
 	rbErr := e.rollback(context.WithoutCancel(ctx), s, backup, hadBin, stdout)
-	_ = vmruntime.Save(e.settingsPath, s)
+	_ = e.recordUpgrade(rec)
 	if rbErr != nil {
 		rec.Result = "rollback_failed"
-		_ = vmruntime.Save(e.settingsPath, s)
+		_ = e.recordUpgrade(rec)
 		return fmt.Errorf("upgrade failed (%w) and the rollback also failed (%w); backup is at %s", gateErr, rbErr, backup)
 	}
 	if errors.Is(gateErr, errIsolation) {
@@ -396,6 +394,10 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 		return fmt.Errorf("upgrade failed and was rolled back, and the VM was stopped: %w", gateErr)
 	}
 	return fmt.Errorf("upgrade failed and was rolled back: %w", gateErr)
+}
+
+func (e *vmEnv) recordUpgrade(rec *vmruntime.UpgradeBackup) error {
+	return e.updateSettings(func(cur *vmruntime.Settings) { cur.UpgradeBackup = rec })
 }
 
 var errIsolation = errors.New("isolation check failed after the upgrade")

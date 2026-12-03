@@ -5,8 +5,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -15,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -36,13 +35,18 @@ const (
 	vmGuestAgent   = 8081
 	vmAdminFile    = "admin-credentials"
 	vmAdminName    = "admin"
-	vmAdminBytes   = 18
+	vmAdminUserEnv = "APP_ADMIN_USERNAME"
 	vmGuestToken   = vmGuestData + "/desktop-token" //nolint:gosec // a file path, not a credential
 	vmPollInterval = 2 * time.Second
 	vmIngressFrom  = 8880
 	vmPortProbes   = 50
-	vmExitFail     = 1
+
+	vmStatusMaxBytes = 4 << 10
+	vmExitFail       = 1
 )
+
+// setupTokenRe is the shape the control plane generates: one line of base64url.
+var setupTokenRe = regexp.MustCompile(`^[A-Za-z0-9_-]{32,128}$`)
 
 // errLimactlMissing carries the install hint so every vm subcommand fails the same clear way.
 var errLimactlMissing = errors.New("limactl not found; install Lima with `brew install lima`, then retry")
@@ -66,6 +70,7 @@ type vmEnv struct {
 	arch         string
 	portFree     localmode.PortFree
 	probe        func(ctx context.Context, port int) error
+	needsSetup   func(ctx context.Context, port int) (bool, error)
 	sleep        func(time.Duration)
 	limaHome     string // empty means dataDir/lima
 	limaShort    bool
@@ -98,6 +103,10 @@ const vmUsage = `Usage:
   %[1]s vm destroy --yes   (same as uninstall: deletes the VM and all its data)
   %[1]s vm token (--check | --exchange --cookie-jar PATH) [--json]
 
+A new VM has no account: open the printed registration link (shown on a terminal; run vm start
+again to reprint it) and create the admin. Headless: set APP_ADMIN_PASSWORD (and optionally
+APP_ADMIN_USERNAME, default admin) at vm init to create the admin without registering.
+
 Runs Levelrail in a private Linux VM with no host folders mounted unless you share one (macOS, experimental).
 Shared folders are opt in, always read-only and apply on the next start.
 Enable with APP_VM_EXPERIMENTAL=on. Settings live in a host file; env only seeds it at init.
@@ -110,7 +119,7 @@ Flags:
   --ingress-port P         host loopback app ingress port (env APP_VM_INGRESS_PORT, default: first free)
   --control-plane-bin PATH linux control plane binary to copy into the guest
   --no-start               init: create the VM but do not boot it
-  --print-password         init: also print the first admin password (for scripts; off by default)
+  --print-password         init: deprecated, prints the registration link even when not on a terminal
   --json                   status: print JSON
 
   --encrypt RECIPIENT      export: encrypt with an age X25519 public key (age1...)
@@ -178,7 +187,7 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 		fs.IntVar(&f.disk, "disk", 0, "VM disk in GiB (env APP_VM_DISK_GIB, default 30)")
 		fs.IntVar(&f.dashPort, "dashboard-port", 0, "host loopback dashboard port (env APP_VM_DASHBOARD_PORT)")
 		fs.IntVar(&f.ingPort, "ingress-port", 0, "host loopback app ingress port (env APP_VM_INGRESS_PORT)")
-		fs.BoolVar(&f.printPassword, "print-password", false, "print the first admin password on the terminal")
+		fs.BoolVar(&f.printPassword, "print-password", false, "deprecated: print the registration link even when not on a terminal")
 		fs.BoolVar(&f.noStart, "no-start", false, "create the VM but do not boot it")
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to copy into the guest")
 	case "start":
@@ -235,7 +244,7 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 	case "init":
 		err = env.init(ctx, f, stdout, lookupEnv)
 	case "start":
-		err = env.start(ctx, f.bin, stdout, lookupEnv)
+		err = env.start(ctx, f.bin, false, stdout, lookupEnv)
 	case "stop":
 		err = env.stop(ctx, stdout)
 	case "status":
@@ -304,6 +313,17 @@ func (e *vmEnv) load() (vmruntime.Settings, error) {
 		return s, errors.New("not initialised; run `levelrail vm init` first")
 	}
 	return s, err
+}
+
+// updateSettings reloads before writing, so a slow command never undoes a
+// `vm set` or `vm share` change made while it ran. Callers set only their own fields.
+func (e *vmEnv) updateSettings(apply func(*vmruntime.Settings)) error {
+	s, err := e.load()
+	if err != nil {
+		return err
+	}
+	apply(&s)
+	return vmruntime.Save(e.settingsPath, s)
 }
 
 // vmInfo is the subset of `limactl list --json` we use.
@@ -381,22 +401,76 @@ func (e *vmEnv) render(s vmruntime.Settings, l lima.Limits) ([]byte, error) {
 	return lima.Render(ls, l, lima.RenderOptions{Arch: e.arch, ImageSHA256Override: lima.ImageOverrideFromEnv()})
 }
 
-// ensureAdmin creates the first-admin password once, host side, mode 0600. It returns the
-// password only when newly made, so the caller can show it exactly once.
-func (e *vmEnv) ensureAdmin() (string, error) {
+// ensureAdmin writes the headless admin file (mode 0600) only when APP_ADMIN_PASSWORD
+// is set; otherwise the first account is registered with the setup code.
+func (e *vmEnv) ensureAdmin(stdout io.Writer, lookupEnv vmruntime.Lookup) error {
+	pw, _ := lookupEnv(envAdminPassword)
 	if _, err := os.Stat(e.adminPath()); err == nil {
-		return "", nil
+		_, _ = fmt.Fprintf(stdout, "Reusing the kept first-admin credentials in %s (mode 0600).\n", e.adminPath())
+		return nil
 	}
-	b := make([]byte, vmAdminBytes)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
+	if pw == "" {
+		return nil
 	}
-	pw := hex.EncodeToString(b)
-	body := "APP_ADMIN_USERNAME=" + vmAdminName + "\nAPP_ADMIN_PASSWORD=" + pw + "\n"
+	user, _ := lookupEnv(vmAdminUserEnv)
+	if user == "" {
+		user = vmAdminName
+	}
+	if strings.ContainsAny(user+pw, "\r\n\x00") {
+		return fmt.Errorf("%s and %s must be single lines", vmAdminUserEnv, envAdminPassword)
+	}
+	// Quoted so systemd's EnvironmentFile parser keeps spaces, quotes and backslashes.
+	q := strings.NewReplacer(`\`, `\\`, `"`, `\"`)
+	body := fmt.Sprintf("%s=\"%s\"\n%s=\"%s\"\n", vmAdminUserEnv, q.Replace(user), envAdminPassword, q.Replace(pw))
 	if err := os.MkdirAll(e.dataDir, 0o700); err != nil {
-		return "", err
+		return err
 	}
-	return pw, os.WriteFile(e.adminPath(), []byte(body), 0o600)
+	if err := os.WriteFile(e.adminPath(), []byte(body), 0o600); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintf(stdout, "Headless install: the admin from %s will be created; credentials are in %s (mode 0600).\n", envAdminPassword, e.adminPath())
+	return nil
+}
+
+// printRegistration tells how to claim a VM that has no user yet. The setup code is
+// shown only on a terminal or on explicit request, so captured output never holds it.
+func (e *vmEnv) printRegistration(ctx context.Context, port int, showLink bool, stdout io.Writer) {
+	if _, err := os.Stat(e.adminPath()); err == nil {
+		return
+	}
+	needs, err := e.needsSetup(ctx, port)
+	if err == nil && !needs {
+		return
+	}
+	login := vmruntime.DashboardURL(port) + "login"
+	manual := fmt.Sprintf("get the setup code with `levelrail vm shell`, then `sudo env APP_DATA_DIR=%s %s setup-token --plain`", vmGuestData, vmGuestBin)
+	if err != nil {
+		_, _ = fmt.Fprintf(stdout, "Could not check for an account. If there is none, register at %s and %s.\n", login, manual)
+		return
+	}
+	if showLink || (!ciMode && stdoutIsTerminal(stdout)) {
+		if token, terr := e.setupToken(ctx); terr == nil {
+			_, _ = fmt.Fprintf(stdout, "No account yet. Create the first admin with this one time link (keep it private):\n  %s#setup=%s\n", login, token)
+			return
+		}
+		_, _ = fmt.Fprintf(stdout, "No account yet, and the setup code could not be read. Register at %s and %s.\n", login, manual)
+		return
+	}
+	_, _ = fmt.Fprintf(stdout, "No account yet. Run `levelrail vm start` in a terminal to print the registration link, or register at %s and %s.\n", login, manual)
+}
+
+// setupToken reads the code over the VM shell. Errors never carry command output.
+func (e *vmEnv) setupToken(ctx context.Context) (string, error) {
+	// sudo drops the unit's environment, so the guest data folder is named again.
+	out, err := e.runner.Run(ctx, "shell", vmInstance, "--", "sudo", "env", "APP_DATA_DIR="+vmGuestData, vmGuestBin, "setup-token", "--plain")
+	if err != nil {
+		return "", errors.New("the VM could not print the setup code")
+	}
+	token := strings.TrimSpace(string(out))
+	if !setupTokenRe.MatchString(token) {
+		return "", errors.New("the VM sent something unexpected instead of a setup code")
+	}
+	return token, nil
 }
 
 // installAdmin puts the admin env file in the guest once; the control plane reads it only
@@ -465,15 +539,8 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 	if err := os.MkdirAll(e.limaDir(), 0o700); err != nil {
 		return err
 	}
-	adminPW, err := e.ensureAdmin()
-	if err != nil {
+	if err := e.ensureAdmin(stdout, lookupEnv); err != nil {
 		return err
-	}
-	if adminPW != "" {
-		_, _ = fmt.Fprintf(stdout, "First admin: %s. The password is in %s (mode 0600); show it with: cat %s\n", vmAdminName, e.adminPath(), e.adminPath())
-		if f.printPassword {
-			_, _ = fmt.Fprintf(stdout, "First admin password: %s\n", adminPW)
-		}
 	}
 	tmpl := filepath.Join(e.dataDir, "levelrail.yaml")
 	if err := os.WriteFile(tmpl, yaml, 0o600); err != nil {
@@ -490,7 +557,7 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 		_, _ = fmt.Fprintln(stdout, "Created. Boot it with `levelrail vm start`.")
 		return nil
 	}
-	return e.start(ctx, f.bin, stdout, lookupEnv)
+	return e.start(ctx, f.bin, f.printPassword, stdout, lookupEnv)
 }
 
 // choosePorts fills unset ports and replaces taken ones, telling the caller via the settings.
@@ -549,7 +616,7 @@ func (e *vmEnv) waitIsolation(ctx context.Context, deadline time.Time) error {
 	}
 }
 
-func (e *vmEnv) start(ctx context.Context, bin string, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
+func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
 	if err := e.checkLimaHome(); err != nil {
 		return err
 	}
@@ -593,7 +660,8 @@ func (e *vmEnv) start(ctx context.Context, bin string, stdout io.Writer, lookupE
 	// Recorded once the guest is up, so mounted shares are known even if a later step fails.
 	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort, Shares: s.Shares}
 	if inst.Status != "Running" {
-		if err := vmruntime.Save(e.settingsPath, s); err != nil {
+		// Applied is what this boot mounted, even if the stored settings changed meanwhile.
+		if err := e.updateSettings(func(cur *vmruntime.Settings) { cur.Applied = s.Applied }); err != nil {
 			e.failClosed(ctx)
 			return fmt.Errorf("%w; the VM was stopped", err)
 		}
@@ -611,6 +679,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, stdout io.Writer, lookupE
 		return fmt.Errorf("%w (the VM is running; check `levelrail vm status`)", err)
 	}
 	_, _ = fmt.Fprintf(stdout, "Dashboard: %s\nDesktop token: %s (inside the VM, root only)\n", url, vmGuestToken)
+	e.printRegistration(bctx, s.DashboardPort, showLink, stdout)
 	return nil
 }
 
@@ -622,7 +691,9 @@ func (e *vmEnv) prepareStart(ctx context.Context, s *vmruntime.Settings, l lima.
 	}
 	if s.DashboardPort != oldD || s.IngressPort != oldI {
 		_, _ = fmt.Fprintf(stdout, "A configured port was taken; using dashboard %d and ingress %d instead.\n", s.DashboardPort, s.IngressPort)
-		if err := vmruntime.Save(e.settingsPath, *s); err != nil {
+		if err := e.updateSettings(func(cur *vmruntime.Settings) {
+			cur.DashboardPort, cur.IngressPort = s.DashboardPort, s.IngressPort
+		}); err != nil {
 			return err
 		}
 	}
@@ -683,17 +754,40 @@ func (e *vmEnv) waitDashboard(ctx context.Context, port int, deadline time.Time)
 	}
 }
 
-// httpProbe dials loopback but sends the desktop Host name, which is all the
+// vmGet dials loopback but sends the desktop Host name, which is all the
 // control plane accepts.
-func httpProbe(ctx context.Context, port int) error {
+func vmGet(ctx context.Context, port int, path string) (*http.Response, error) {
 	p := strconv.Itoa(port)
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:"+p+"/healthz", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:"+p+path, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	req.Host = vmruntime.DashboardHost + ":" + p
 	c := http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	resp, err := c.Do(req)
+	return c.Do(req)
+}
+
+// httpNeedsSetup asks the public setup status whether the VM still has no user.
+func httpNeedsSetup(ctx context.Context, port int) (bool, error) {
+	resp, err := vmGet(ctx, port, "/api/v1/auth/setup-status")
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return false, fmt.Errorf("setup status returned %d", resp.StatusCode)
+	}
+	var body struct {
+		NeedsSetup *bool `json:"needs_setup"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, vmStatusMaxBytes)).Decode(&body); err != nil || body.NeedsSetup == nil {
+		return false, errors.New("setup status was not understood")
+	}
+	return *body.NeedsSetup, nil
+}
+
+func httpProbe(ctx context.Context, port int) error {
+	resp, err := vmGet(ctx, port, "/healthz")
 	if err != nil {
 		return err
 	}

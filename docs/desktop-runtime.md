@@ -41,11 +41,32 @@ levelrail-cli vm init --control-plane-bin /path/to/levelrail-linux-arm64
 Init creates these files and folders, all under `~/Library/Application Support/Levelrail/vm/`:
 
 - `settings.json`: the VM settings (memory, CPUs, disk, ports).
-- `admin-credentials`: the first admin user and password, mode `0600`.
+- `admin-credentials`: only for headless installs (see below), mode `0600`.
 - `levelrail.yaml`: the VM template, mode `0600`.
 - `lima/`: a private Lima home. The VM instance lives in `lima/levelrail`.
 
-The first admin password is not printed by default, so it stays out of terminal history and logs. Init prints the path of `admin-credentials` (mode `0600`, readable only by your user) and the command to show it, `cat <path>`. Scripts can pass `--print-password` to also get `First admin password: <password>` once. The file is written once, so running init again prints nothing.
+### Create your account
+
+A new VM has no account and no password. When you run `vm init` or `vm start` in a terminal and nobody has registered yet, it prints a one time link:
+
+```
+http://levelrail.localhost:<port>/login#setup=<code>
+```
+
+Open it, choose a username and password, and you are signed in. Keep the link private: whoever uses it first becomes the admin. The code stops working once an account exists. The desktop app fills it in for you.
+
+When output is captured by a script or CI, the code is not printed. Run `vm start` again in a terminal, or print the code yourself and paste it into the form at `/login`:
+
+```bash
+levelrail-cli vm shell
+sudo env APP_DATA_DIR=/var/lib/levelrail/data /usr/local/bin/levelrail setup-token --plain
+```
+
+### Headless installs
+
+Set `APP_ADMIN_PASSWORD` (and optionally `APP_ADMIN_USERNAME`, default `admin`) when you run `vm init`. The admin is created at first boot, and the credentials are kept in `admin-credentials` (mode `0600`, readable only by your user). The password is never printed. `--print-password` is deprecated: it now prints the registration link even when output is not a terminal.
+
+VMs created by an earlier release already have an admin and keep working; their `admin-credentials` file still holds that password.
 
 When the dashboard answers, `vm start` and `vm status` print its address:
 

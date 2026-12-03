@@ -76,6 +76,38 @@ func TestVMShareAddListStartRemove(t *testing.T) {
 	}
 }
 
+func TestVMShareRemovedDuringBootStaysRemoved(t *testing.T) {
+	e, f := testVM(t)
+	if code, _, errs := runVMCmd(e, nil, "init", "--no-start"); code != exitOK {
+		t.Fatal(errs)
+	}
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errs := runVMCmd(e, nil, "share", "add", dir, "--guest-path", "/mnt/shares/work"); code != exitOK {
+		t.Fatal(errs)
+	}
+	f.hook = func(line string) {
+		if !strings.HasPrefix(line, "start ") {
+			return
+		}
+		if code, _, errs := runVMCmd(e, nil, "share", "rm", "/mnt/shares/work"); code != exitOK {
+			t.Errorf("rm during boot: %s", errs)
+		}
+	}
+	if code, _, errs := runVMCmd(e, nil, "start", "--control-plane-bin", "/bin/x"); code != exitOK {
+		t.Fatal(errs)
+	}
+	s, err := vmruntime.Load(e.settingsPath)
+	if err != nil || len(s.Shares) != 0 {
+		t.Fatalf("the removed share came back: %+v %v", s.Shares, err)
+	}
+	if s.Applied == nil || len(s.Applied.Shares) != 1 {
+		t.Fatalf("applied must record what this boot mounted: %+v", s.Applied)
+	}
+}
+
 func TestVMShareSwappedForSymlinkBlocksStart(t *testing.T) {
 	e, f := testVM(t)
 	if code, _, errs := runVMCmd(e, nil, "init", "--no-start"); code != exitOK {

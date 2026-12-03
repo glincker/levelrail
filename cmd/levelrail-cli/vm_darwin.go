@@ -126,6 +126,7 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		arch:         vmHostArch(),
 		portFree:     localmode.LoopbackFree,
 		probe:        httpProbe,
+		needsSetup:   httpNeedsSetup,
 		sleep:        time.Sleep,
 	}, nil
 }

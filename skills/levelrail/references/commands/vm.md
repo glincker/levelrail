@@ -25,6 +25,10 @@ Usage:
   levelrail-cli vm destroy --yes   (same as uninstall: deletes the VM and all its data)
   levelrail-cli vm token (--check | --exchange --cookie-jar PATH) [--json]
 
+A new VM has no account: open the printed registration link (shown on a terminal; run vm start
+again to reprint it) and create the admin. Headless: set APP_ADMIN_PASSWORD (and optionally
+APP_ADMIN_USERNAME, default admin) at vm init to create the admin without registering.
+
 Runs Levelrail in a private Linux VM with no host folders mounted unless you share one (macOS, experimental).
 Shared folders are opt in, always read-only and apply on the next start.
 Enable with APP_VM_EXPERIMENTAL=on. Settings live in a host file; env only seeds it at init.
@@ -37,7 +41,7 @@ Flags:
   --ingress-port P         host loopback app ingress port (env APP_VM_INGRESS_PORT, default: first free)
   --control-plane-bin PATH linux control plane binary to copy into the guest
   --no-start               init: create the VM but do not boot it
-  --print-password         init: also print the first admin password (for scripts; off by default)
+  --print-password         init: deprecated, prints the registration link even when not on a terminal
   --json                   status: print JSON
 
   --encrypt RECIPIENT      export: encrypt with an age X25519 public key (age1...)

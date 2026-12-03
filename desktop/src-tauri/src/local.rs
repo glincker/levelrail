@@ -320,7 +320,7 @@ pub fn local_reveal_credentials(app: AppHandle, kind: Kind) -> Result<(), String
         }
     };
     if !file.is_file() {
-        return Err("no sign in file yet".into());
+        return Err("this runtime has no sign in file. Press Open to create your account or sign in".into());
     }
     app.opener().reveal_item_in_dir(file).map_err(|e| e.to_string())
 }
