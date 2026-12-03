@@ -1,6 +1,11 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PlugGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
+import {
+  PlugGlassIcon,
+  TriangleAlertGlassIcon,
+  UploadGlassIcon,
+} from '@thesvg/ui-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -19,6 +24,7 @@ import {
 import {
   useDrillBackupTarget,
   useTestBackupTarget,
+  type BackupTargetDrillReport,
 } from '../queries/backupTargets'
 import type { BackupTarget } from '../types/backupTarget'
 import { labelOf } from '@/lib/labelOf'
@@ -70,9 +76,15 @@ function TestButton({ target }: { target: BackupTarget }) {
   )
 }
 
-// Runs the upload, read back and delete drill. A passing drill whose
-// credentials can still delete objects gets a warning toast on top.
-function DrillButton({ target }: { target: BackupTarget }) {
+// Runs the upload, read back and delete drill. The report goes to the caller
+// so a delete warning stays on screen after the toast is gone.
+function DrillButton({
+  target,
+  onReport,
+}: {
+  target: BackupTarget
+  onReport: (report: BackupTargetDrillReport) => void
+}) {
   const { t } = useTranslation('settings')
   const drill = useDrillBackupTarget()
   return (
@@ -85,6 +97,7 @@ function DrillButton({ target }: { target: BackupTarget }) {
         drill.mutate(target.id, {
           onSuccess: (rep) => {
             const name = target.name
+            onReport(rep)
             if (!rep.ok) {
               toast.add({
                 title: t('backupTargetsPage.table.drillFailed', { name }),
@@ -95,14 +108,11 @@ function DrillButton({ target }: { target: BackupTarget }) {
             }
             toast.add({
               title: t('backupTargetsPage.table.drillOk', { name }),
+              description: rep.delete_allowed
+                ? undefined
+                : t('backupTargetsPage.table.drillDeleteDenied'),
               type: 'success',
             })
-            if (rep.delete_allowed) {
-              toast.add({
-                title: t('backupTargetsPage.table.drillDeleteAllowed'),
-                type: 'warning',
-              })
-            }
           },
           onError: (error) => {
             toast.add({
@@ -137,6 +147,9 @@ export function BackupTargetTable({
   action?: ReactNode
 }) {
   const { t } = useTranslation('settings')
+  const [reports, setReports] = useState<
+    Record<string, BackupTargetDrillReport>
+  >({})
   if (targets.length === 0) {
     return (
       <EmptyState
@@ -214,7 +227,9 @@ export function BackupTargetTable({
     },
   ]
 
-  return (
+  const deletable = targets.filter((tg) => reports[tg.id]?.delete_allowed)
+
+  const table = (
     <ResponsiveTable
       rows={targets}
       columns={columns}
@@ -224,10 +239,40 @@ export function BackupTargetTable({
         <div className="flex flex-wrap items-center justify-end gap-2">
           <EnableDumpEncryptionButton target={target} />
           <TestButton target={target} />
-          <DrillButton target={target} />
+          <DrillButton
+            target={target}
+            onReport={(report) =>
+              setReports((prev) => ({ ...prev, [target.id]: report }))
+            }
+          />
           <DeleteBackupTargetDialog target={target} />
         </div>
       )}
     />
+  )
+
+  return (
+    <div className="space-y-3">
+      {table}
+      <div aria-live="polite" className="space-y-2">
+        {deletable.map((tg) => (
+          <Alert key={tg.id}>
+            <TriangleAlertGlassIcon
+              className="text-tone-warning"
+              size="1.7em"
+              aria-hidden="true"
+            />
+            <AlertTitle>
+              {t('backupTargetsPage.table.drillDeleteAllowedTitle', {
+                name: tg.name,
+              })}
+            </AlertTitle>
+            <AlertDescription>
+              {t('backupTargetsPage.table.drillDeleteAllowed')}
+            </AlertDescription>
+          </Alert>
+        ))}
+      </div>
+    </div>
   )
 }

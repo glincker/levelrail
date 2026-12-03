@@ -1723,7 +1723,9 @@
       "drilling": "演练中...",
       "drillOk": "“{{name}}”通过了恢复演练。",
       "drillFailed": "“{{name}}”未通过恢复演练。",
-      "drillDeleteAllowed": "这些凭据可以删除对象，因此泄露的密钥可能会清除备份。请开启对象锁定或禁止删除的策略。"
+      "drillDeleteAllowed": "这些凭据可以删除对象，因此泄露的密钥可能会清除备份。请开启对象锁定或禁止删除的策略。",
+      "drillDeleteAllowedTitle": "“{{name}}”：此凭据可以删除备份",
+      "drillDeleteDenied": "无法删除测试样本，因此此凭据可能无法删除备份。"
     },
     "encryption": {
       "on": "已加密",

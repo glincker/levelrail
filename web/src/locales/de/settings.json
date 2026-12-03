@@ -1169,7 +1169,9 @@
       "drilling": "Übung läuft...",
       "drillOk": "\"{{name}}\" hat die Wiederherstellungsübung bestanden.",
       "drillFailed": "\"{{name}}\" hat die Wiederherstellungsübung nicht bestanden.",
-      "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet."
+      "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet.",
+      "drillDeleteAllowedTitle": "\"{{name}}\": Diese Zugangsdaten können Backups löschen",
+      "drillDeleteDenied": "Das Testobjekt konnte nicht gelöscht werden, diese Zugangsdaten können Backups also möglicherweise nicht löschen."
     }
   },
   "localBackupStatus": {

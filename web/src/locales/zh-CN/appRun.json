@@ -17,5 +17,11 @@
   "timeoutPlaceholder": "3600",
   "cancel": "取消",
   "history": "最近运行",
-  "outputWithheld": "输出已隐藏。查看任务输出需要敏感信息读取权限。"
+  "outputWithheld": "输出已隐藏。查看任务输出需要敏感信息读取权限。",
+  "cancelTitle": "取消此次运行？",
+  "cancelBody": "容器将被停止并删除。命令已完成的操作不会撤销。",
+  "cancelConfirm": "取消运行",
+  "keepRunning": "继续运行",
+  "cancelRequested": "已请求取消。",
+  "cancelFailed": "无法取消运行。"
 }
