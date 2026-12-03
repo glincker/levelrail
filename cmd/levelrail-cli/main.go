@@ -13,6 +13,7 @@ import (
 )
 
 func main() {
+	// tag: 844c7b68b707
 	prog := normalizeProg(os.Args[0])
 	// Piped stdin or stdout implies CI mode; run() only sees env so tests stay deterministic.
 	forceCI = !isTerminal(os.Stdin) || !isTerminal(os.Stdout)
@@ -247,6 +248,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runMonitors(prog, args[1:], stdout, stderr, lookupEnv)
 	case "env":
 		return runEnv(prog, args[1:], stdout, stderr, lookupEnv)
+	case "commit-signing":
+		return runCommitSigning(prog, args[1:], stdout, stderr, lookupEnv)
 	case "shared-env":
 		return runSharedEnv(prog, args[1:], stdout, stderr, lookupEnv)
 	case "storage":
@@ -259,6 +262,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runBackupTargets(prog, args[1:], stdout, stderr, lookupEnv)
 	case "bootstrap-script":
 		return runBootstrapScript(prog, args[1:], stdout, stderr, lookupEnv)
+	case "registries":
+		return runRegistries(prog, args[1:], stdout, stderr, lookupEnv)
 	case "registry-credentials":
 		return runRegistryCredentials(prog, args[1:], stdout, stderr, lookupEnv)
 	case "network-shares":
@@ -590,8 +595,9 @@ Usage:
   %[1]s status-page get|set|preview|components|incidents    manage the opt-in public status page
   %[1]s mcp-clients create|list|delete                      pre-register OAuth clients for remote MCP (experimental, root only)
   %[1]s monitors create|list|results|delete                 uptime monitors (http, tcp, tls, dns, ping, heartbeat), turn on in Settings, Security and runtime
+  %[1]s commit-signing show|set <app> [--require] [--keys-file FILE]   deploy only commits signed by an allowed SSH key (off by default)
   %[1]s env pull|push <app> [--file .env] [flags]   sync an app's env vars with a local .env file
-  %[1]s shared-env list|set|delete --scope SCOPE --id ID [flags]   manage project/organization/environment-scoped shared env vars, plain or secret
+  %[1]s shared-env list|set|delete|rotate --scope SCOPE --id ID [flags]   manage project/organization/environment-scoped shared env vars, plain or secret
   %[1]s backup-targets list|get|create|update|delete [flags]   manage connected S3-compatible backup destinations
   %[1]s storage providers|list|add|test|delete [flags]   manage S3-compatible storage destinations (AWS S3, R2, B2, MinIO, Wasabi, custom)
   %[1]s logs archive set|status|remove, logs dump|ls|fetch [flags]   archive node-local logs to a storage destination
@@ -604,6 +610,7 @@ Usage:
   %[1]s builds list|show|cancel|retry|cache|prune [flags]   build queue and history, cancel and retry, BuildKit cache inventory and prune preview
   %[1]s images list|layers|gc|verify [flags] image inventory per node with size and owners, layer breakdown, retention GC that keeps rollback targets, signature check
   %[1]s bootstrap-script list|show|create|delete [flags]   saved cloud-init scripts appended to new cloud nodes
+  %[1]s registries dockerhub tags <image> [flags]   browse Docker Hub tags with size, update time and pull limit
   %[1]s registry-credentials list|get|create|update|delete [flags]   manage private container registry pull credentials
   %[1]s network-shares list|get|create|update|delete|test [flags]    manage NFS/CIFS network share mounts
   %[1]s private-networks list|map|create|set|delete|allow|deny|apply [flags]    private networks and app to app allow rules

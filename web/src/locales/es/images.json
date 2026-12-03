@@ -86,7 +86,8 @@
     "recheck": "Volver a comprobar",
     "rechecking": "Comprobando...",
     "details": "Salud de Docker",
-    "dismiss": "Descartar hasta que Docker se recupere"
+    "dismiss": "Descartar hasta que Docker se recupere",
+    "guide": "Troubleshooting guide"
   },
   "dockerHealth": {
     "title": "Motor de Docker",
@@ -235,5 +236,24 @@
       "app_default": "Conserva las {{count}} imágenes de despliegue más recientes (valor por defecto de las apps).",
       "global": "Conserva las {{count}} imágenes de despliegue más recientes (ajuste global, {{global}})."
     }
+  },
+  "dockerProblem": {
+    "meaning": "Deploys and containers are paused until Docker answers again.",
+    "causesTitle": "Likely causes",
+    "cause": {
+      "stopped": "Docker Desktop or the docker service is stopped or stuck.",
+      "disk": "The disk is full.",
+      "socket": "The socket path is wrong."
+    },
+    "checkLabel": "Check Docker from a terminal",
+    "details": "Technical details",
+    "reason": {
+      "timeout": "Docker did not answer in time (it may be stuck).",
+      "notRunning": "Docker is not running.",
+      "other": "Docker returned an error."
+    },
+    "title": "Docker is not responding",
+    "expand": "Show details",
+    "collapse": "Hide details"
   }
 }

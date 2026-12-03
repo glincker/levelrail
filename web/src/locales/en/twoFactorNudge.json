@@ -1,17 +1,24 @@
 {
   "title": "Secure your account with 2FA",
-  "why": "A code from your authenticator app helps make sure it is really you logging in, even if someone gets your login details.",
   "preview": {
     "label": "Example codes, not real",
-    "note": "Example only. Your app shows its own codes.",
     "account": {
-      "one": "Example account A",
-      "two": "Example account B",
-      "three": "Example account C"
+      "google": "Google",
+      "github": "GitHub",
+      "levelrail": "Levelrail"
     }
   },
-  "works": "Works with apps like 1Password and Google Authenticator.",
   "future": "An authenticator app may be required in the future.",
   "remind": "Remind me in 1 day",
-  "setup": "Set up authenticator app"
+  "setup": "Set up authenticator app",
+  "rows": {
+    "second": {
+      "title": "Add a second check",
+      "body": "Help protect your account if your login details are stolen."
+    },
+    "app": {
+      "title": "Have an authenticator app ready",
+      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
+    }
+  }
 }

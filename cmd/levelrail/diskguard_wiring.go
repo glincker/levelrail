@@ -36,6 +36,8 @@ func startDiskGuard(ctx context.Context, logger *slog.Logger, dataDir string, ch
 			}
 		}
 	}
+	g.OnLow = router.ReclaimOnLowDisk
+	g.Cooldown = router.ReclaimCooldown
 	router.SetDiskGuard(g)
 	router.SetNodeGuardrails(db, g.Notify)
 	go router.RunNodeGuardrailWatcher(ctx)

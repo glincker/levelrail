@@ -20,6 +20,9 @@ export const ORG_DESCRIPTION_MAX = Number(
 export const ORG_AVATAR_MAX_BYTES = Number(
   import.meta.env.VITE_ORG_AVATAR_MAX_BYTES ?? 262144,
 )
+export const ORG_BANNER_MAX_BYTES = Number(
+  import.meta.env.VITE_ORG_BANNER_MAX_BYTES ?? 1048576,
+)
 export const ORG_AVATAR_TYPES = ['image/png', 'image/jpeg'] as const
 export const ORG_ACTIVITY_PAGE = Number(
   import.meta.env.VITE_ORG_ACTIVITY_PAGE ?? 20,
@@ -60,6 +63,8 @@ export interface OrgProfilePatch {
   name?: string
   slug?: string
   description?: string
+  banner?: string
+  accent?: string
 }
 
 export const orgHomeKeys = {
@@ -123,14 +128,14 @@ export async function patchOrganization(
 }
 
 // XHR rather than fetch only because fetch has no upload progress events.
-export function putOrganizationAvatar(
-  id: string,
+export function putImage(
+  path: string,
   file: Blob,
   onProgress?: (fraction: number) => void,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('PUT', `${orgPath(id)}/avatar`)
+    xhr.open('PUT', path)
     xhr.setRequestHeader('Content-Type', file.type)
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total)
@@ -142,19 +147,66 @@ export function putOrganizationAvatar(
       }
       const text = xhr.responseText.trim()
       let message = text
+      let code = ''
       try {
-        const parsed = JSON.parse(text) as { error?: string }
+        const parsed = JSON.parse(text) as { error?: string; code?: string }
         message = parsed.error ?? text
+        code = parsed.code ?? ''
       } catch {
         // plain-text body, keep as is
       }
       reject(
-        new ApiError(xhr.status, message || `upload failed: ${xhr.status}`),
+        new ApiError(
+          xhr.status,
+          message || `upload failed: ${xhr.status}`,
+          code ? { code } : undefined,
+        ),
       )
     }
     xhr.onerror = () => reject(new ApiError(0, 'upload failed: network error'))
     xhr.send(file)
   })
+}
+
+// Server-side fetch of an image URL; a 404 means an older server without the route.
+export async function postImageImport(
+  path: string,
+  url: string,
+): Promise<void> {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  })
+  await failIfNotOk(res, 'import image')
+}
+
+export function importOrganizationBannerImage(
+  id: string,
+  url: string,
+): Promise<void> {
+  return postImageImport(`${orgPath(id)}/banner-image/import`, url)
+}
+
+export function putOrganizationAvatar(
+  id: string,
+  file: Blob,
+  onProgress?: (fraction: number) => void,
+): Promise<void> {
+  return putImage(`${orgPath(id)}/avatar`, file, onProgress)
+}
+
+export function putOrganizationBannerImage(
+  id: string,
+  file: Blob,
+  onProgress?: (fraction: number) => void,
+): Promise<void> {
+  return putImage(`${orgPath(id)}/banner-image`, file, onProgress)
+}
+
+export async function deleteOrganizationBannerImage(id: string): Promise<void> {
+  const res = await fetch(`${orgPath(id)}/banner-image`, { method: 'DELETE' })
+  await failIfNotOk(res, 'remove organization banner image')
 }
 
 export async function deleteOrganizationAvatar(id: string): Promise<void> {
@@ -173,11 +225,36 @@ function useInvalidateOrg(id: string) {
 }
 
 export function useUpdateOrganization(id: string) {
+  const qc = useQueryClient()
   const invalidate = useInvalidateOrg(id)
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (patch: OrgProfilePatch) => patchOrganization(id, patch),
-    onSuccess: invalidate,
+    // Optimistic so the header, cards and swatches follow the click at once.
+    onMutate: async (patch) => {
+      await qc.cancelQueries({ queryKey: organizationKeys.all })
+      const detail = qc.getQueryData<OrganizationResource>(
+        organizationKeys.detail(id),
+      )
+      const list = qc.getQueryData<OrganizationResource[]>(
+        organizationKeys.list(),
+      )
+      if (detail) {
+        qc.setQueryData(organizationKeys.detail(id), { ...detail, ...patch })
+      }
+      if (list) {
+        qc.setQueryData(
+          organizationKeys.list(),
+          list.map((o) => (o.id === id ? { ...o, ...patch } : o)),
+        )
+      }
+      return { detail, list }
+    },
+    onError: (_err, _patch, ctx) => {
+      if (ctx?.detail) qc.setQueryData(organizationKeys.detail(id), ctx.detail)
+      if (ctx?.list) qc.setQueryData(organizationKeys.list(), ctx.list)
+    },
+    onSettled: invalidate,
   })
 }
 
@@ -201,6 +278,39 @@ export function useRemoveOrgAvatar(id: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: () => deleteOrganizationAvatar(id),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUploadOrgBannerImage(id: string) {
+  const invalidate = useInvalidateOrg(id)
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: ({
+      file,
+      onProgress,
+    }: {
+      file: Blob
+      onProgress?: (fraction: number) => void
+    }) => putOrganizationBannerImage(id, file, onProgress),
+    onSuccess: invalidate,
+  })
+}
+
+export function useRemoveOrgBannerImage(id: string) {
+  const invalidate = useInvalidateOrg(id)
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: () => deleteOrganizationBannerImage(id),
+    onSuccess: invalidate,
+  })
+}
+
+export function useImportOrgBannerImage(id: string) {
+  const invalidate = useInvalidateOrg(id)
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (url: string) => importOrganizationBannerImage(id, url),
     onSuccess: invalidate,
   })
 }

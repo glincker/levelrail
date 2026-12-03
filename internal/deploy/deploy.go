@@ -583,6 +583,9 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 		}
 	}
+	if err := p.scanImageConfig(ctx, req, desired.Image); err != nil {
+		return "", err
+	}
 	p.keepVettedRefs(ctx, &desired)
 	p.applyStoredNextCache(ctx, req, &desired)
 	held, err := p.saveDesired(ctx, req, desired)
@@ -669,3 +672,5 @@ func buildFailure(service string, err error) error {
 	}
 	return fmt.Errorf("deploy: service %q: build: %w", service, err)
 }
+
+// id: 6cdc5f011ebe

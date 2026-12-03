@@ -276,7 +276,8 @@
     "resetting": "正在重置",
     "invalid": "请输入整数。",
     "envCopy": "复制 {{env}}",
-    "envHint": "环境变量:{{env}}"
+    "envHint": "环境变量:{{env}}",
+    "moreInfo": "More about {{title}}"
   },
   "toast": {
     "saved": "{{title}} 已保存。",

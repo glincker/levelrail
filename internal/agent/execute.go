@@ -74,7 +74,7 @@ func Execute(ctx context.Context, rt docker.Runtime, req *agentpb.AgentRequest, 
 		resp.Result = emptyResult()
 
 	case *agentpb.AgentRequest_Remove:
-		if err := rt.Remove(ctx, op.Remove.GetId(), op.Remove.GetForce()); err != nil {
+		if err := removeContainer(ctx, rt, op.Remove); err != nil {
 			resp.Error = err.Error()
 			return resp
 		}
@@ -318,4 +318,12 @@ func ensureNetwork(ctx context.Context, rt docker.Runtime, name string, labels m
 		return le.EnsureLabeledNetwork(ctx, name, labels)
 	}
 	return rt.EnsureNetwork(ctx, name)
+}
+
+// removeContainer honors remove_volumes only when the runtime can; others keep plain Remove.
+func removeContainer(ctx context.Context, rt docker.Runtime, req *agentpb.RemoveRequest) error {
+	if vr, ok := rt.(docker.AnonVolumeRemover); ok && req.GetRemoveVolumes() {
+		return vr.RemoveWithVolumes(ctx, req.GetId(), req.GetForce())
+	}
+	return rt.Remove(ctx, req.GetId(), req.GetForce())
 }

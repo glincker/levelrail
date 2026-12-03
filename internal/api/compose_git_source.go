@@ -167,7 +167,7 @@ func (rt *Router) fetchRepoComposeMeta(ctx context.Context, name string, gs stor
 		rt.logger.Error("api: compose git source: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
 		return nil, order, http.StatusInternalServerError, "internal error"
 	}
-	dir, cleanup, err := rt.gitSourceFetch(sourcecache.WithScope(ctx, scope), gs.RepoURL, ref, token)
+	dir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), name), gs.RepoURL, ref, token)
 	if err != nil {
 		rt.logger.Error("api: compose git source: fetch failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("ref", ref))
 		if errors.Is(err, errGitCommitNotFound) {

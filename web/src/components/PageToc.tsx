@@ -19,7 +19,16 @@ function hashId(): string | null {
 }
 
 /** Small right rail of dots, one per section; labels open on hover or focus. Hidden under xl. */
-export function PageToc({ items }: Readonly<{ items: readonly TocItem[] }>) {
+export function PageToc({
+  items,
+  variant = 'dots',
+  title,
+}: Readonly<{
+  items: readonly TocItem[]
+  /** `list` is a labelled sticky column for wide screens, `dots` the fixed rail. */
+  variant?: 'dots' | 'list'
+  title?: string
+}>) {
   const { t } = useTranslation('dbOverview')
   const [active, setActive] = useState<string | null>(null)
   const ids = useMemo(() => items.map((i) => i.id), [items])
@@ -53,6 +62,48 @@ export function PageToc({ items }: Readonly<{ items: readonly TocItem[] }>) {
     // idKey stands in for ids so a new array with the same sections does not re-observe.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idKey])
+
+  if (variant === 'list') {
+    return (
+      <nav
+        aria-label={title ?? t('toc.label')}
+        className="sticky top-(--glinr-aside-top,5rem) hidden self-start xl:block"
+      >
+        {title ? (
+          <p className="mb-2 px-2 text-sm font-medium text-foreground">
+            {title}
+          </p>
+        ) : null}
+        <ul className="flex flex-col border-l border-border">
+          {items.map((item) => {
+            const on = item.id === active
+            return (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  aria-current={on ? 'location' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    scrollTo(item.id)
+                    window.history.replaceState(null, '', `#${item.id}`)
+                    setActive(item.id)
+                  }}
+                  className={cn(
+                    '-ml-px block border-l-2 px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    on
+                      ? 'border-foreground font-medium text-foreground'
+                      : 'border-transparent text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {item.label}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+    )
+  }
 
   return (
     <nav

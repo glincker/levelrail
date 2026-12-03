@@ -138,8 +138,10 @@ func (s *SQLiteStorage) Store(ctx context.Context, key string, value []byte) err
 	}
 
 	if err := s.store.SaveCertStorageValue(ctx, key, value); err != nil {
+		DefaultCertWriteHealth().Record(key, err, time.Now())
 		return fmt.Errorf("ingress: cert storage: store %q: %w", key, err)
 	}
+	DefaultCertWriteHealth().Record(key, nil, time.Now())
 
 	if isLeafCert {
 		s.recordCertEvent(ctx, key, existedBefore)

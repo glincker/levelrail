@@ -79,7 +79,14 @@
     "allTeams": "すべてのチーム",
     "allProjects": "すべてのプロジェクト",
     "team": "チーム",
-    "project": "プロジェクト"
+    "project": "プロジェクト",
+    "pinned": "Pinned",
+    "recent": "Recent",
+    "allOrgs": "All organizations",
+    "search": "Search organizations",
+    "noMatch": "No organization matches.",
+    "pin": "Pin {{name}}",
+    "manage": "Manage organizations"
   },
   "forbidden": {
     "title": "ここにはアクセスできません",

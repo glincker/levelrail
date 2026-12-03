@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { SecretInput } from '@/components/ui/secret-input'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { BetaBadge } from './BetaBadge'
 import { isEksDisabled, useConnectCluster } from '../../queries/clusters'
 
 // These mirror the server patterns so a typo is caught before the secret is sent.
@@ -36,7 +37,12 @@ function hostLooksValid(server: string): boolean {
 export function EksConnectForm({
   existing,
   modeSwitch,
-}: Readonly<{ existing: readonly string[]; modeSwitch: ReactNode }>) {
+  onConnected,
+}: Readonly<{
+  existing: readonly string[]
+  modeSwitch: ReactNode
+  onConnected?: (name: string) => void
+}>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectCluster()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -103,6 +109,7 @@ export function EksConnectForm({
       {
         onSuccess: () => {
           toast.add({ title: t('connect.done'), type: 'success' })
+          onConnected?.(effectiveName)
           setName('')
           setNameTouched(false)
           setRegion('')
@@ -137,12 +144,12 @@ export function EksConnectForm({
       className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3"
     >
       <div className="flex flex-wrap items-end gap-3">
-        <h2 className="mr-auto text-sm font-semibold">{t('eks.title')}</h2>
+        <h2 className="mr-auto flex items-center gap-2 text-sm font-semibold">
+          {t('eks.title')}
+          <BetaBadge />
+        </h2>
         {modeSwitch}
       </div>
-      <p role="note" className="text-xs text-muted-foreground">
-        {t('eks.experimental')}
-      </p>
 
       <div className="grid gap-3 md:grid-cols-4">
         <div className="flex flex-col gap-1">

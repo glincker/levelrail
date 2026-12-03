@@ -52,7 +52,7 @@
   width: 1440
   height: 900
   wait: 2500
-  javascript: "__CHROME_JS__"
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { window.scrollTo({top: 0, behavior: 'instant'}); setTimeout(done, 600); }, 1500))"
 
 - output: __OUT_DIR__/alerts.png
   url: __BASE_URL__/alerts
@@ -115,3 +115,17 @@
   height: 900
   wait: 6000
   javascript: "__CHROME_JS__; new Promise((done) => { const b = [...document.querySelectorAll('button,[role=tab],[role=radio]')].find(e => /^(7d|7 days|last 7 days)$/i.test((e.textContent || '').trim())); if (b) b.click(); setTimeout(done, 3500); })"
+
+- output: __OUT_DIR__/app-runtime-options.png
+  url: __BASE_URL__/apps/storefront-web/services
+  width: 1440
+  height: 900
+  wait: 4000
+  javascript: "__CHROME_JS__; new Promise((done) => { let n = 0; const tick = () => { const l = [...document.querySelectorAll('label,span')].find(e => (e.textContent || '').trim() === 'During a redeploy'); if (l) { l.scrollIntoView({block: 'center', behavior: 'instant'}); setTimeout(done, 800); } else if (n++ < 40) { setTimeout(tick, 250); } else { done(); } }; tick(); })"
+
+- output: __OUT_DIR__/dashboard-import.png
+  url: __BASE_URL__/?board=start
+  width: 1440
+  height: 900
+  wait: 4000
+  javascript: "__CHROME_JS__; new Promise((done) => { const m = [...document.querySelectorAll('button')].find(e => (e.textContent || '').trim() === 'Manage'); if (m) m.click(); setTimeout(() => { const i = [...document.querySelectorAll('[role=menuitem]')].find(e => /import yaml/i.test(e.textContent || '')); if (i) i.click(); setTimeout(done, 1200); }, 800); })"

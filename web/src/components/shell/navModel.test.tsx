@@ -143,7 +143,7 @@ describe('global nav model', () => {
     expect(GLOBAL_NAV_GROUPS.length).toBeLessThanOrEqual(8)
   })
 
-  it('shows the Overview rows ungrouped and twenty-two or fewer sidebar rows', () => {
+  it('shows the Overview rows ungrouped and twenty-three or fewer sidebar rows', () => {
     const primary = GLOBAL_NAV_GROUPS.filter((g) => g.ungrouped)
     expect(primary).toHaveLength(1)
     expect(primary[0]?.items.map((i) => i.label)).toEqual([
@@ -154,7 +154,7 @@ describe('global nav model', () => {
     ])
     const rows = GLOBAL_NAV_GROUPS.flatMap((g) => g.items)
     // Pages got its own Build row, so the cap is one higher than before.
-    expect(rows.length).toBeLessThanOrEqual(22)
+    expect(rows.length).toBeLessThanOrEqual(23)
   })
 
   it('groups Domains, Traffic, Firewall and Mail under Network', () => {
@@ -390,7 +390,7 @@ describe('Integrations row', () => {
     ['/settings/integrations', 'integrations'],
     ['/settings/git-connections', 'integrations'],
     ['/settings/node-providers', 'integrations'],
-    ['/clusters', 'nodes'],
+    ['/clusters', 'clusters'],
     ['/nodes', 'nodes'],
   ])('%s lights only the %s row', (path, id) => {
     const active = rows.filter((r) => isGlobalItemActive(path, r))

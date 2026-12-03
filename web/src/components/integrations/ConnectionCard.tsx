@@ -86,6 +86,7 @@ export function ConnectionCard({
         id={`integration-${conn.ref}`}
         data-highlighted={highlight || undefined}
         highlight={highlight}
+        bannerSeed={conn.provider}
         icon={<ConnectionGlyph provider={conn.provider} kind={conn.kind} />}
         title={conn.label}
         status={

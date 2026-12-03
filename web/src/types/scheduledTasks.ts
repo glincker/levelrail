@@ -134,5 +134,6 @@ export interface JobRun {
   mode?: ScheduledTaskMode
   message?: string
   output?: string
+  driver_log_path?: string
   output_withheld?: boolean
 }

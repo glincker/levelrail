@@ -1,11 +1,13 @@
 import { Suspense } from 'react'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { UserTable } from '../UserTable'
 import accessEn from '../../locales/en/access.json'
+import settingsEn from '../../locales/en/settings.json'
 import { roleKeys } from '../../queries/roles'
 import type { UserResource } from '../../queries/users'
 
@@ -23,9 +25,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['access'],
+  ns: ['access', 'settings'],
   defaultNS: 'access',
-  resources: { en: { access: accessEn } },
+  resources: { en: { access: accessEn, settings: settingsEn } },
 })
 
 const users: UserResource[] = [
@@ -59,33 +61,42 @@ function renderTable() {
   )
 }
 
+async function openRowActions() {
+  const user = userEvent.setup()
+  renderTable()
+  await user.click(
+    screen.getByRole('button', { name: 'Actions for g@example.com' }),
+  )
+  await screen.findByRole('menu')
+}
+
 describe('UserTable role assignment', () => {
   beforeEach(() => {
     state.root = true
     state.features = ['access-roles']
   })
 
-  it('offers Change role to a root user when access-roles is on', () => {
-    renderTable()
+  it('offers Change role to a root user when access-roles is on', async () => {
+    await openRowActions()
     expect(
-      screen.getByRole('button', { name: 'Change role' }),
+      screen.getByRole('menuitem', { name: 'Change role' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Guest')).toBeInTheDocument()
   })
 
-  it('hides Change role when the flag is off', () => {
+  it('hides Change role when the flag is off', async () => {
     state.features = []
-    renderTable()
+    await openRowActions()
     expect(
-      screen.queryByRole('button', { name: 'Change role' }),
+      screen.queryByRole('menuitem', { name: 'Change role' }),
     ).not.toBeInTheDocument()
   })
 
-  it('hides Change role from a non-root user', () => {
+  it('hides Change role from a non-root user', async () => {
     state.root = false
-    renderTable()
+    await openRowActions()
     expect(
-      screen.queryByRole('button', { name: 'Change role' }),
+      screen.queryByRole('menuitem', { name: 'Change role' }),
     ).not.toBeInTheDocument()
   })
 })

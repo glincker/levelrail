@@ -17,6 +17,19 @@ export type WidgetType =
   | 'deploy_activity'
   | 'fleet_capacity'
   | 'attention'
+  | 'cluster_health'
+  | 'cluster_nodes'
+  | 'cluster_workloads'
+  | 'rollout_activity'
+  | 'apps_on_clusters'
+  | 'backups_summary'
+  | 'security_summary'
+  | 'slo_summary'
+  | 'cloud_summary'
+  | 'security_findings'
+  | 'certs_expiring'
+  | 'backup_runs'
+  | 'cloud_resources'
 
 export type WidgetSize = 'S' | 'M' | 'L'
 export type TargetKind = 'app' | 'database' | 'node'
@@ -45,6 +58,9 @@ export interface DashboardDoc {
   description?: string
   time_range?: TimeRangeKey
   refresh_seconds?: number
+  requires?: string[]
+  requires_any?: string[]
+  pack?: { id: string; version: string }
   widgets: DashboardWidget[]
 }
 
@@ -65,6 +81,8 @@ export interface CustomDashboard {
 export interface DashboardTemplate {
   key: string
   needs_target?: TargetKind
+  requires?: string[]
+  requires_any?: string[]
   doc: DashboardDoc
 }
 

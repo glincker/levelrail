@@ -10,6 +10,10 @@ import { setStoredUsername, clearStoredUsername } from '../../lib/authStore'
 
 const navigate = vi.fn()
 
+vi.mock('../../hooks/useBrand', () => ({
+  useBrand: () => ({ Name: 'Levelrail', ShortName: 'L', LogoSVG: '' }),
+}))
+
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
   return {
@@ -25,7 +29,12 @@ interface Scenario {
   passkeys: number
 }
 
-function stubApi({ enabled, available, passkeys }: Scenario) {
+interface Late {
+  onboardingDelayMs?: number
+  onboardingState?: string
+}
+
+function stubApi({ enabled, available, passkeys }: Scenario, late: Late = {}) {
   vi.stubGlobal(
     'fetch',
     vi.fn((input: string) => {
@@ -45,7 +54,19 @@ function stubApi({ enabled, available, passkeys }: Scenario) {
       } else if (url.endsWith('/auth/passkeys')) {
         body = Array.from({ length: passkeys }, (_, i) => ({ id: `p${i}` }))
       } else if (url.endsWith('/me/onboarding')) {
-        status = 404
+        if (late.onboardingState) {
+          body = { enabled: true, state: late.onboardingState }
+        } else {
+          status = 404
+        }
+        const resp = {
+          ok: status === 200,
+          status,
+          json: () => Promise.resolve(body),
+        } as Response
+        return new Promise<Response>((r) =>
+          setTimeout(() => r(resp), late.onboardingDelayMs ?? 0),
+        )
       }
       return Promise.resolve({
         ok: status === 200,
@@ -130,6 +151,15 @@ describe('TwoFactorNudge', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
+  it('a click outside does not close it or snooze it', async () => {
+    stubApi(OPEN)
+    renderNudge()
+    await screen.findByRole('dialog', { name: /secure your account/i })
+    await userEvent.click(document.body)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(readRemindUntil('ada')).toBe(0)
+  })
+
   it('setup navigates to the 2FA card', async () => {
     stubApi(OPEN)
     renderNudge()
@@ -190,5 +220,36 @@ describe('TwoFactorNudge', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('does not flash when the onboarding card resolves late', async () => {
+    stubApi(OPEN, { onboardingDelayMs: 150, onboardingState: 'in_progress' })
+    renderNudge()
+    await new Promise((r) => setTimeout(r, 400))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('stays open when a refetch returns the same data', async () => {
+    stubApi(OPEN)
+    const { client } = renderNudge()
+    await screen.findByRole('dialog', { name: /secure your account/i })
+    await act(async () => {
+      await client.refetchQueries()
+    })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('does not hide when another dialog opens after it showed', async () => {
+    stubApi(OPEN)
+    renderNudge()
+    await screen.findByRole('dialog', { name: /secure your account/i })
+    const other = document.createElement('div')
+    other.setAttribute('role', 'dialog')
+    document.body.appendChild(other)
+    await new Promise((r) => setTimeout(r, 50))
+    expect(
+      screen.getByRole('dialog', { name: /secure your account/i }),
+    ).toBeInTheDocument()
+    other.remove()
   })
 })

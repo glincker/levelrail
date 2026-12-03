@@ -174,6 +174,7 @@
     "logsEmpty": "Diese Ausführung hat keine Ausgabe erzeugt.",
     "logsLoading": "Ausgabe wird geladen...",
     "logsRedacted": "Secrets sind in dieser Ausgabe geschwärzt.",
+    "driverLog": "Vollständige Treiber-Logdatei: {{path}}. Ausgabe mit:",
     "alertsHint": "Lassen Sie sich mit Alarmen benachrichtigen, wenn ein Job fehlschlägt, Ausführungen verpasst oder zu lange läuft, über die Arten Job-Fehler, Verpasste Ausführung oder Zu lange Laufzeit.",
     "outputWithheld": "Die Ausgabe wird zurückgehalten. Zum Anzeigen von Job-Ausgaben ist Lesezugriff auf sensible Daten erforderlich."
   },
@@ -225,6 +226,77 @@
       "keepRuns_other": "Behält {{count}} Ausführungen",
       "keepDays_one": "Behält {{count}} Tag",
       "keepDays_other": "Behält {{count}} Tage"
+    }
+  },
+  "spark": {
+    "title": "Spark-Jobs",
+    "create": "Neuer Spark-Job",
+    "createTitle": "Neuer Spark-Job",
+    "editTitle": "Spark-Job bearbeiten",
+    "dialogHint": "Führt eine Spark-Datei im lokalen Modus auf diesem Server aus, ohne Cluster. Wähle Ressourcen und Zeitplan.",
+    "cores": "CPU-Kerne",
+    "masterInvalid": "Verwende local, local[N] oder local[*].",
+    "application": "Job-Datei",
+    "applicationHint": "Pfad der .py- oder .jar-Datei im App-Image oder Volume.",
+    "applicationInvalid": "Gib einen Dateipfad ein, der nicht mit einem Bindestrich beginnt.",
+    "args": "Argumente",
+    "argsHint": "Ein Argument pro Zeile.",
+    "resources": "Ressourcen",
+    "memory": "Arbeitsspeicher (MB)",
+    "timeout": "Zeitlimit (Sekunden)",
+    "heapHint": "Spark-Heap: {{heap}} MB ({{percent}} % des Speichers).",
+    "presetSummary": "Server-Standard: {{memory}} MB Speicher, {{heap}} MB Spark-Heap, {{timeout}} s Zeitlimit.",
+    "empty": "Noch keine Spark-Jobs. Lege einen an, um eine Datei nach Zeitplan auszuführen.",
+    "runsTitle": "Spark-Laufverlauf",
+    "noRuns": "Noch keine Läufe.",
+    "viewLog": "Log ansehen",
+    "logTitle": "Lauf-Log",
+    "retention_one": "Logs werden {{count}} Tag aufbewahrt.",
+    "retention_other": "Logs werden {{count}} Tage aufbewahrt.",
+    "retentionForever": "Logs werden aufbewahrt, bis du sie löschst.",
+    "preset": {
+      "defaults": "Server-Standard verwenden",
+      "custom": "Benutzerdefiniert"
+    },
+    "term": {
+      "master": "Spark Master: wie viele Kerne Spark nutzen darf, als local[N].",
+      "memory": "Speicherlimit des Containers. Der Spark-Driver-Heap ist ein Anteil davon (jobs.spark_memory_limit_mb, jobs.spark_driver_memory_percent).",
+      "driverLog": "Der Text, den Spark während des Jobs ausgegeben hat, pro Lauf in einer Datei gespeichert.",
+      "retention": "Festgelegt durch jobs.spark_log_retention_days."
+    }
+  },
+  "kafka": {
+    "title": "Topics und Consumer-Rückstand",
+    "summary": "Ein schreibgeschützter Blick auf diesen Kafka-Cluster, live von einem Broker gelesen. Nichts hier ändert den Cluster.",
+    "topicsTitle": "Topics",
+    "groupsTitle": "Consumer-Gruppen",
+    "columns": {
+      "topic": "Topic",
+      "partitions": "Partitionen",
+      "copies": "Kopien",
+      "health": "Zustand",
+      "group": "Gruppe",
+      "members": "Mitglieder",
+      "lag": "Nachrichten im Rückstand"
+    },
+    "internal": "intern",
+    "healthy": "Alle Kopien synchron",
+    "outOfSync_one": "{{count}} Partition nicht synchron",
+    "outOfSync_other": "{{count}} Partitionen nicht synchron",
+    "lagPartial": "(teils unbekannt)",
+    "noTopics": "Noch keine Topics. Topics werden nicht automatisch angelegt.",
+    "noGroups": "Noch keine Consumer-Gruppen.",
+    "groupsUnavailable": "Consumer-Gruppen konnten gerade nicht gelesen werden.",
+    "topicsUnavailable": "Die Topics konnten gerade nicht gelesen werden. Die Consumer-Gruppen werden eventuell trotzdem angezeigt.",
+    "loading": "Der Cluster wird gelesen. Auf einem kleinen Host kann das bis zu eine halbe Minute dauern.",
+    "unavailable": "Der Cluster konnte nicht gelesen werden. Prüfe, ob die Broker laufen und gesund sind.",
+    "truncated": "Die Ausgabe wurde am Größenlimit abgeschnitten, es können Zeilen fehlen.",
+    "term": {
+      "partitions": "Partitionen: die Teile, in die ein Topic zerlegt wird, damit Consumer parallel lesen können.",
+      "copies": "Replikationsfaktor: wie viele Broker eine Kopie jeder Partition halten.",
+      "lag": "Consumer-Lag: wie viele Nachrichten die Gruppe noch nicht gelesen hat, über alle Partitionen summiert.",
+      "members": "Aktuell verbundene Consumer der Gruppe.",
+      "outOfSync": "Unterreplizierte Partitionen: weniger synchrone Replikate (ISR) als Replikate."
     }
   }
 }

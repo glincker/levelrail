@@ -27,14 +27,16 @@
 #                            no root needed). Without PREFIX, completions and man
 #                            pages are skipped (with a notice) and the install
 #                            record sits next to the binary. PREFIX must also be absolute.
-#   LEVELRAIL_SKIP_VERIFY=1  install a release that should be signed but whose signature
-#                            bundle cannot be fetched, on the checksum alone. When the bundle
-#                            downloads, cosign still verifies it (APP_INSTALL_VERIFY=off skips
-#                            the check entirely). With cosign installed and no bundle, releases
-#                            from LEVELRAIL_SIGNED_FROM (default 0.2.0) up fail closed.
+#   With cosign installed and no signature bundle, releases from
+#                            LEVELRAIL_SIGNED_FROM (default 0.2.0) up fail closed.
+#   LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE=1  test and recovery only: install on the
+#                            checksum alone when the signature bundle cannot be fetched.
+#                            Prints a loud warning. When the bundle downloads, cosign still
+#                            verifies it.
 #   LEVELRAIL_BINARY_FILE    install this local binary instead of downloading
-#   LEVELRAIL_SKIP_CHECKSUM=1  install even when checksums.txt is missing or
-#                            does not list the binary (unverified; opt-out only)
+#   LEVELRAIL_UNSAFE_INSTALL_WITHOUT_CHECKSUM=1  test and recovery only: install even when
+#                            checksums.txt is missing or does not list the binary. The
+#                            binary is NOT verified; prints a loud warning.
 #   APP_INSTALL_VERIFY       signature check on checksums.txt (cosign keyless),
 #                            same meaning as install.sh: auto, require, or off
 #   LEVELRAIL_RELEASE_BASE_URL  download release assets from this https mirror
@@ -279,7 +281,10 @@ verify_signature() {
 	sums="$1"
 	base_url="$2"
 	proto="$3"
-	[ "$VERIFY_MODE" != "off" ] || return 0
+	if [ "$VERIFY_MODE" = "off" ]; then
+		warn "UNSAFE: APP_INSTALL_VERIFY=off, the release signature is NOT verified"
+		return 0
+	fi
 	if ! command -v cosign >/dev/null 2>&1; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but cosign is not installed. Install it from https://docs.sigstore.dev/cosign/system_config/installation/ or unset APP_INSTALL_VERIFY."
 		log "cosign not found: verifying the SHA-256 checksum only (install cosign to also verify the release signature)."
@@ -289,11 +294,11 @@ verify_signature() {
 	if ! curl -fsSL --proto "$proto" --tlsv1.2 --connect-timeout 10 --max-time 60 -o "$bundle" "${base_url}/checksums.txt.sigstore.json" 2>/dev/null; then
 		[ "$VERIFY_MODE" != "require" ] || fatal "APP_INSTALL_VERIFY=require but ${VERSION} publishes no checksums.txt.sigstore.json"
 		if release_is_signed_era "$VERSION"; then
-			if [ "${LEVELRAIL_SKIP_VERIFY:-}" = "1" ]; then
-				warn "LEVELRAIL_SKIP_VERIFY=1: ${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, installing on the checksum alone"
+			if [ "${LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE:-}" = "1" ]; then
+				warn "UNSAFE: LEVELRAIL_UNSAFE_INSTALL_WITHOUT_SIGNATURE=1, ${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched. Installing on the checksum alone, the release signature was NOT verified."
 				return 0
 			fi
-			fatal "${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry, or set LEVELRAIL_SKIP_VERIFY=1 (or APP_INSTALL_VERIFY=off) to install on the checksum alone."
+			fatal "${VERSION} should publish checksums.txt.sigstore.json but it could not be fetched, so the signature cannot be checked. Retry in a moment or pick another release with LEVELRAIL_VERSION."
 		fi
 		warn "${VERSION} publishes no signature for checksums.txt, verifying the SHA-256 checksum only"
 		return 0
@@ -309,11 +314,11 @@ checksum_unavailable() {
 	if [ "$VERIFY_MODE" = "require" ]; then
 		fatal "$1, and APP_INSTALL_VERIFY=require does not allow an unverified install"
 	fi
-	if [ "${LEVELRAIL_SKIP_CHECKSUM:-}" = "1" ]; then
-		warn "$1, skipping verification because LEVELRAIL_SKIP_CHECKSUM=1"
+	if [ "${LEVELRAIL_UNSAFE_INSTALL_WITHOUT_CHECKSUM:-}" = "1" ]; then
+		warn "UNSAFE: $1. LEVELRAIL_UNSAFE_INSTALL_WITHOUT_CHECKSUM=1 is set, so the binary is installed WITHOUT any verification."
 		return 0
 	fi
-	fatal "$1, refusing to install an unverified binary. Pick another release with LEVELRAIL_VERSION, or set LEVELRAIL_SKIP_CHECKSUM=1 to install without verification."
+	fatal "$1, refusing to install an unverified binary. Pick another release with LEVELRAIL_VERSION."
 }
 
 fetch_binary() {

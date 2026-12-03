@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataListRow } from '@/components/ui/data-list-row'
+import { SectionCard } from '@/components/ui/section-card'
 import { CodeBlock } from '@/components/ui/code-block'
 import { HostFirewallToggle } from './HostFirewallToggle'
 import { useHostFirewall } from '../queries/hostFirewall'
@@ -44,85 +45,80 @@ export function HostFirewallCard() {
       ? 'hostFirewall.statusNone'
       : 'hostFirewall.statusUnmanaged'
 
+  const helpKey = managed
+    ? 'hostFirewall.description'
+    : backend === 'none'
+      ? 'hostFirewall.noneHelp'
+      : 'hostFirewall.unmanagedHelp'
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm">
-          <ShieldCheckGlassIcon
-            className="size-5 text-muted-foreground"
-            aria-hidden="true"
-          />
-          {t('hostFirewall.title')}
-          <Badge variant={data.active ? 'success' : 'muted'}>
-            {t(statusKey, { backend })}
-          </Badge>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4 text-sm">
-        <p className="text-muted-foreground">
-          {t(
-            managed
-              ? 'hostFirewall.description'
-              : backend === 'none'
-                ? 'hostFirewall.noneHelp'
-                : 'hostFirewall.unmanagedHelp',
-          )}
-        </p>
+    <SectionCard
+      icon={<ShieldCheckGlassIcon className="size-5" />}
+      title={t('hostFirewall.title')}
+      description={t(helpKey)}
+      actions={
+        <Badge variant={data.active ? 'success' : 'muted'}>
+          {t(statusKey, { backend })}
+        </Badge>
+      }
+    >
+      <div className="space-y-3 text-sm">
         {!managed && data.detail ? (
           <p className="text-xs text-muted-foreground">{data.detail}</p>
         ) : null}
-        <>
-          <p className="text-xs text-muted-foreground">
-            {t('hostFirewall.required')}:{' '}
-            <span className="break-all font-mono">
-              {data.required.map((p) => `${p.port}/${p.protocol}`).join(', ')}
-            </span>
-          </p>
-          {data.published_ports?.length ? (
-            <ul
-              aria-label={t('hostFirewall.published')}
-              className="space-y-1 text-xs"
-            >
-              {data.published_ports.map((p) => (
-                <li
+        <p className="text-xs text-muted-foreground">
+          {t('hostFirewall.required')}:{' '}
+          <span className="break-all font-mono">
+            {data.required.map((p) => `${p.port}/${p.protocol}`).join(', ')}
+          </span>
+        </p>
+        {data.published_ports?.length ? (
+          <ul aria-label={t('hostFirewall.published')}>
+            {data.published_ports.map((p) => {
+              const state = portState(p, managed)
+              return (
+                <DataListRow
                   key={`${p.port}/${p.protocol}/${p.app}/${p.service ?? ''}`}
-                  className="flex flex-wrap items-center gap-2"
-                >
-                  <span className="font-mono">{p.port}</span>
-                  <Badge variant={p.protocol === 'udp' ? 'info' : 'muted'}>
-                    {p.protocol.toUpperCase()}
-                  </Badge>
-                  <span className="text-muted-foreground">
-                    {p.service ? `${p.app} / ${p.service}` : p.app}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="font-mono text-muted-foreground">
-                      {p.bind_address}
+                  title={
+                    <span className="flex items-center gap-1.5">
+                      <span className="font-mono">{p.port}</span>
+                      <Badge variant={p.protocol === 'udp' ? 'info' : 'muted'}>
+                        {p.protocol.toUpperCase()}
+                      </Badge>
                     </span>
-                    <Badge variant={portState(p, managed).variant}>
-                      {t(portState(p, managed).label)}
-                    </Badge>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {!managed && data.commands?.length ? (
-            <div className="space-y-1.5">
-              <p className="text-xs text-muted-foreground">
-                {t('hostFirewall.guidance')}
-              </p>
-              <CodeBlock code={data.commands.join('\n')} language="bash" />
-            </div>
-          ) : null}
-          {managed ? (
+                  }
+                  subtitle={
+                    <>
+                      <span>
+                        {p.service ? `${p.app} / ${p.service}` : p.app}
+                      </span>
+                      {' · '}
+                      <span className="font-mono">{p.bind_address}</span>
+                    </>
+                  }
+                  status={
+                    <Badge variant={state.variant}>{t(state.label)}</Badge>
+                  }
+                />
+              )
+            })}
+          </ul>
+        ) : null}
+        {!managed && data.commands?.length ? (
+          <div className="space-y-1.5">
             <p className="text-xs text-muted-foreground">
-              {t('hostFirewall.sshNote')}
+              {t('hostFirewall.guidance')}
             </p>
-          ) : null}
-          {managed ? <HostFirewallToggle /> : null}
-        </>
-      </CardContent>
-    </Card>
+            <CodeBlock code={data.commands.join('\n')} language="bash" />
+          </div>
+        ) : null}
+        {managed ? (
+          <p className="text-xs text-muted-foreground">
+            {t('hostFirewall.sshNote')}
+          </p>
+        ) : null}
+        {managed ? <HostFirewallToggle /> : null}
+      </div>
+    </SectionCard>
   )
 }

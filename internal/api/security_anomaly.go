@@ -28,6 +28,8 @@ const (
 
 	anomalyKindAccount = "account"
 	anomalyKindIP      = "ip"
+	// anomalyKindBearerIP is an address the failed bearer throttle tripped on.
+	anomalyKindBearerIP = "bearer_ip"
 )
 
 // loginAnomaly is one threshold crossing: too many failed passwords for one
@@ -93,6 +95,16 @@ func (c *failedLoginCounter) record(account, ip string, now time.Time) []loginAn
 		c.events = c.events[len(c.events)-failedLoginMaxEvents:]
 	}
 	return out
+}
+
+// addEvent records an anomaly raised elsewhere (the bearer throttle) so it shows in the same feed.
+func (c *failedLoginCounter) addEvent(kind, subject string, now time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.events = append(c.events, loginAnomaly{Kind: kind, Subject: subject, At: now})
+	if len(c.events) > failedLoginMaxEvents {
+		c.events = c.events[len(c.events)-failedLoginMaxEvents:]
+	}
 }
 
 func (c *failedLoginCounter) pruneLocked(now time.Time) {
@@ -165,8 +177,12 @@ func (rt *Router) loginAnomalyItems(r *http.Request, abilities []string, now tim
 		if a.Kind == anomalyKindIP {
 			subject = safeSignInIP(a.Subject)
 		}
+		text := strconv.Itoa(a.Count) + " failed password sign-ins for " + a.Kind + " " + subject
+		if a.Kind == anomalyKindBearerIP {
+			text = "Repeated failed API token attempts from address " + subject
+		}
 		it := feedItem(attention.Warning, attention.KindLoginAnomaly, subject,
-			strconv.Itoa(a.Count)+" failed password sign-ins for "+a.Kind+" "+subject,
+			text,
 			map[string]string{"kind": a.Kind, "subject": subject, "count": strconv.Itoa(a.Count), "at": a.At.UTC().Format(time.RFC3339)})
 		it.ID += ":" + a.Kind
 		items = append(items, it)

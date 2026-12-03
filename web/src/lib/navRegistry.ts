@@ -1,3 +1,5 @@
+// id: d057b8cd822e
+
 import type { FileRouteTypes } from '@/routeTree.gen'
 import type { ExperimentalFeature } from '@/lib/experimental'
 
@@ -272,6 +274,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     area: 'infrastructure',
     titleKey: 'shell.nav.nodes',
     icon: 'Server',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
+    id: 'clusters',
+    path: '/clusters',
+    area: 'infrastructure',
+    titleKey: 'shell.nav.clusters',
+    icon: 'Boxes',
     helpPath: null,
     gated: null,
     palette: true,

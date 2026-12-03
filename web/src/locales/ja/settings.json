@@ -388,7 +388,26 @@
       "secrets": "シークレット",
       "configured": "設定済み",
       "notConfigured": "未設定",
-      "docs": "ドキュメント"
+      "docs": "ドキュメント",
+      "disk": "Disk",
+      "diskValue": "{{used}} used of {{total}} ({{percent}}%)",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide",
+      "system": "System",
+      "capacity": "Capacity",
+      "network": "Network",
+      "updates": "Updates",
+      "updateAvailable": "Update available",
+      "upToDate": "Up to date",
+      "diskFree": "Disk free",
+      "dockerStorage": "Docker storage",
+      "dockerStorageValue": "{{total}}, {{reclaimable}} reclaimable",
+      "certificates": "Certificates",
+      "certsAtRisk_other": "{{count}} of {{total}} need attention",
+      "certsOk_other": "{{count}} valid"
     },
     "eyebrow": "プラットフォーム",
     "title": "一般",
@@ -423,6 +442,13 @@
       "title": "外観",
       "description": "テーマ、フォント、ページ幅、密度は 1 か所にまとまりました。",
       "open": "外観を開く"
+    },
+    "product": {
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available",
+      "docs": "Docs",
+      "support": "Support",
+      "email": "Email"
     }
   },
   "tokensPage": {
@@ -490,7 +516,9 @@
       "editAbilities": "権限を編集",
       "selfEditHint": "自分自身の権限は編集できません",
       "disabled": "無効",
-      "mustChangePassword": "パスワードの変更が必要"
+      "mustChangePassword": "パスワードの変更が必要",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "パスワードの変更を必須にする",
@@ -504,7 +532,9 @@
       "saving": "保存中...",
       "required": "{{email}} はパスワードを変更する必要があります。",
       "cleared": "{{email}} は現在のパスワードでサインインできます。"
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "accountPage": {
     "title": "アカウント",
@@ -521,7 +551,13 @@
       "cancel": "キャンセル",
       "saved": "表示名を更新しました",
       "saving": "保存中...",
-      "counter": "{{used}} / {{max}} 文字"
+      "counter": "{{used}} / {{max}} 文字",
+      "emailVerifiedTip": "This email address is confirmed.",
+      "emailUnverifiedTip": "This email address is not confirmed yet.",
+      "authPassword": "Password",
+      "authPasskey": "Passkey",
+      "authSso": "Single sign-on",
+      "authLabel": "Sign-in methods"
     },
     "loading": "読み込み中...",
     "loadError": "このセクションを読み込めませんでした。",
@@ -671,6 +707,18 @@
       "useRecoveryCode": "リカバリーコードを使用",
       "disableAction": "無効にする",
       "disabling": "無効にしています..."
+    },
+    "photo": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "input": "Profile photo file",
+      "uploading": "Uploading photo",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "tip": "Photo rules",
+      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
+      "change": "Change profile photo",
+      "gravatarOn": "Use Gravatar",
+      "gravatarOff": "Stop using Gravatar"
     }
   },
   "appearancePage": {
@@ -924,5 +972,214 @@
   },
   "secretBackend": {
     "warningsTitle": "接続に関する警告"
+  },
+  "organizationsList": {
+    "intro": "Group related projects under an organization.",
+    "helpLabel": "About organizations",
+    "emptyTitle": "No organizations yet",
+    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
+    "defaultBadge": "Default",
+    "projects_one": "{{count}} project",
+    "projects_other": "{{count}} projects",
+    "created": "Created {{when}}",
+    "search": "Search organizations",
+    "sortLabel": "Sort organizations",
+    "sortName": "Name",
+    "sortNewest": "Newest",
+    "noMatches": "No organizations match your search.",
+    "actions": "Actions for {{name}}",
+    "delete": "Delete",
+    "deleteDisabled": "The default organization cannot be deleted.",
+    "deleteHolds_one": "This organization holds {{count}} project.",
+    "deleteHolds_other": "This organization holds {{count}} projects.",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members"
+  },
+  "organizationToc": {
+    "overview": "Overview",
+    "profile": "Profile",
+    "env": "Environment variables",
+    "projects": "Projects",
+    "counts": "Organization counts",
+    "variables": "Variables",
+    "danger": "Danger zone",
+    "title": "On this page"
+  },
+  "organizationDetail": {
+    "banner": "Banner",
+    "accent": "Accent",
+    "bannerNames": {
+      "default": "Default",
+      "aurora": "Aurora",
+      "dusk": "Dusk",
+      "grid": "Grid",
+      "topo": "Topo",
+      "mesh": "Mesh",
+      "sunrise": "Sunrise",
+      "slate": "Slate",
+      "forest": "Forest",
+      "ocean": "Ocean",
+      "ember": "Ember"
+    },
+    "accentNames": {
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "amber": "Amber",
+      "rose": "Rose",
+      "teal": "Teal",
+      "slate": "Slate"
+    },
+    "editProfile": "Edit profile",
+    "editTitle": "Edit organization profile",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "projectActions": "Actions for {{name}}",
+    "copyId": "Copy project ID",
+    "removeFromOrg": "Remove from organization",
+    "removed": "{{name}} removed from this organization.",
+    "open": "Open",
+    "fileProject": "File a project here",
+    "noProjects": "No projects in this organization yet",
+    "noProjectsHint": "File a project here from its own detail page to group it with the others.",
+    "manageMembers": "Manage members",
+    "tabVars": "Variables",
+    "tabSecrets": "Secrets",
+    "varsNote": "Inherited by every project in this organization. A project or app can override a key.",
+    "secretsNote": "Write only. Values are never shown again.",
+    "secretsHelpLabel": "About secret variables",
+    "secretsHelp": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. A saved value cannot be read back, only replaced or removed.",
+    "dangerNote": "Deleting removes the organization label only. Its projects keep running and become organization-less.",
+    "preview": "Preview",
+    "newTitle": "New organization",
+    "newDescription": "Description (optional)",
+    "create": "Create organization",
+    "creating": "Creating...",
+    "created": "Organization \"{{name}}\" created.",
+    "previewName": "Your organization",
+    "nameLabel": "Name",
+    "newHint": "A name to group related projects under. Pick a look so it is easy to spot.",
+    "askOwner": "Ask an owner",
+    "viewMembers": "View members",
+    "saved": "Organization profile saved."
+  },
+  "imageUpload": {
+    "unsupportedType": "Only PNG or JPEG images work.",
+    "tooLarge": "That image is too large.",
+    "dimensions": "That image has too many pixels.",
+    "invalid": "That file is not a readable image.",
+    "generic": "Upload failed. Try again.",
+    "urlInvalid": "That is not a valid image address.",
+    "urlBlocked": "That address is not allowed.",
+    "urlFetchFailed": "The server could not download that image.",
+    "urlDisabled": "Importing from a URL is turned off.",
+    "fromUrl": "From URL",
+    "urlLabel": "Image address",
+    "urlPlaceholder": "https://example.com/photo.png",
+    "import": "Import",
+    "cancel": "Cancel"
+  },
+  "organizationHome": {
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
+    }
+  },
+  "avatarPicker": {
+    "title": "Profile photo",
+    "showingPhoto": "Showing: uploaded photo",
+    "showingGravatar": "Showing: your Gravatar",
+    "showingGenerated": "Showing: generated avatar",
+    "upload": "Upload",
+    "gravatar": "Gravatar",
+    "generated": "Generated",
+    "drop": "Drop an image or click to choose",
+    "useGravatar": "Use my Gravatar",
+    "gravatarTip": "How Gravatar works",
+    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
+    "done": "Done",
+    "styles": {
+      "solid": "Initials",
+      "duotone": "Duotone",
+      "identicon": "Pattern",
+      "rings": "Rings",
+      "stripes": "Stripes",
+      "dots": "Dots"
+    },
+    "url": "URL",
+    "style": "Style",
+    "paste": "Paste",
+    "fetch": "Fetch",
+    "save": "Save",
+    "cropPreview": "Round crop preview",
+    "gravatarShort": "Use the picture linked to your email.",
+    "gravatarStop": "Turn off Gravatar"
+  },
+  "tokens": {
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
+  },
+  "mobileDevices": {
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
+  },
+  "firewallRules": {
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
+  },
+  "cpBackupStatus": {
+    "title": "スケジュールの状態",
+    "lastOk": "最後のバックアップ",
+    "lastSkip": "最後のスキップ",
+    "lastSkipHint": "ディスク容量不足",
+    "lastError": "最後のエラー",
+    "retention": "保持数",
+    "never": "なし",
+    "none": "なし",
+    "scheduleOff": "スケジュールバックアップはオフです。",
+    "refresh": "更新",
+    "kept": "保存中のコピー",
+    "free": "ディスクの空き容量",
+    "freeValue": "空き {{free}} MB。{{floor}} MB を下回るとバックアップは一時停止します。",
+    "freeLow": "空き容量が少なくなっています。空きを確保するまで定期バックアップは一時停止します。",
+    "nextRun": "次のバックアップ",
+    "nextPrune": "次の整理",
+    "prunePending": "削除される古いコピー: {{count}}",
+    "nothingToPrune": "削除するものはありません",
+    "off": "オフ",
+    "drill": "復元をテスト",
+    "drilling": "テスト中...",
+    "drillPass": "復元テストに成功しました。最新のバックアップは復元できます。",
+    "drillFail": "復元テストに失敗しました。新しいバックアップを取ってもう一度お試しください。",
+    "drillError": "復元テストを実行できませんでした"
+  },
+  "backupTargetsPage": {
+    "table": {
+      "drill": "復元ドリル",
+      "drilling": "ドリル実行中...",
+      "drillOk": "「{{name}}」は復元ドリルに合格しました。",
+      "drillFailed": "「{{name}}」は復元ドリルに失敗しました。",
+      "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。"
+    }
+  },
+  "localBackupStatus": {
+    "title": "ローカルバックアップ",
+    "lastOk": "最後のローカルバックアップ",
+    "lastSkip": "最後のスキップ",
+    "lowDisk": "ディスク残量不足",
+    "keep": "保持数",
+    "keepValue_other": "{{count}} 件",
+    "floor": "最低空き容量",
+    "floorValue": "{{mb}} MB",
+    "never": "なし",
+    "none": "なし"
   }
 }

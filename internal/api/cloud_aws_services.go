@@ -108,22 +108,28 @@ func (rt *Router) awsCallFor(w http.ResponseWriter, r *http.Request, svc, region
 	if !ok {
 		return awsCall{}, false
 	}
-	if a.Provider != "aws" {
-		writeError(w, http.StatusBadRequest, "this route is only available for AWS accounts")
+	c, status, msg := rt.awsCallForAccount(r.Context(), a, svc, region)
+	if status != 0 {
+		writeError(w, status, msg)
 		return awsCall{}, false
+	}
+	return c, true
+}
+
+// awsCallForAccount is awsCallFor for an account already loaded; a non zero status carries the refusal.
+func (rt *Router) awsCallForAccount(ctx context.Context, a store.CloudAccount, svc, region string) (awsCall, int, string) {
+	if a.Provider != "aws" {
+		return awsCall{}, http.StatusBadRequest, "this route is only available for AWS accounts"
 	}
 	if svc != "" && !rt.awsServiceOn(svc) {
-		writeError(w, http.StatusConflict, awsServiceOffMessage)
-		return awsCall{}, false
+		return awsCall{}, http.StatusConflict, awsServiceOffMessage
 	}
 	if a.Status == store.CloudAccountStatusDisabled {
-		writeError(w, http.StatusConflict, "cloud account is disabled")
-		return awsCall{}, false
+		return awsCall{}, http.StatusConflict, "cloud account is disabled"
 	}
-	creds, err := rt.accountAWSCredentials(r.Context(), a)
+	creds, err := rt.accountAWSCredentials(ctx, a)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, "no usable credential is stored for this account")
-		return awsCall{}, false
+		return awsCall{}, http.StatusBadRequest, "no usable credential is stored for this account"
 	}
 	if region == "" {
 		region = creds.Region
@@ -132,31 +138,28 @@ func (rt *Router) awsCallFor(w http.ResponseWriter, r *http.Request, svc, region
 		region = awsDefaultRegion
 	}
 	if !regionAllowed(a, region) {
-		writeError(w, http.StatusForbidden, "this region is not allowed for the account")
-		return awsCall{}, false
+		return awsCall{}, http.StatusForbidden, "this region is not allowed for the account"
 	}
-	p, err := creds.CredentialsProvider(r.Context(), region)
+	p, err := creds.CredentialsProvider(ctx, region)
 	var got awsx.Credentials
 	if err == nil {
 		var c aws.Credentials
-		if c, err = p.Retrieve(r.Context()); err == nil {
+		if c, err = p.Retrieve(ctx); err == nil {
 			got = awsx.Credentials{AccessKeyID: c.AccessKeyID, SecretAccessKey: c.SecretAccessKey, SessionToken: c.SessionToken}
 		}
 	}
 	if err != nil {
-		writeError(w, http.StatusBadGateway, "the AWS credential could not be used")
-		return awsCall{}, false
+		return awsCall{}, http.StatusBadGateway, "the AWS credential could not be used"
 	}
 	client, err := newAWSXClient(got)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, "the AWS credential could not be used")
-		return awsCall{}, false
+		return awsCall{}, http.StatusBadGateway, "the AWS credential could not be used"
 	}
 	var src cloudguard.SpendSource
-	if rd, rerr := rt.cloudSpendReader(r.Context(), a); rerr == nil {
+	if rd, rerr := rt.cloudSpendReader(ctx, a); rerr == nil {
 		src = cloudguard.CacheSpend{Cache: rt.cloudSpendCache(), Fetch: func(string) cloudspend.Fetch { return rt.spendFetch(a, rd) }}
 	}
-	return awsCall{acct: a, client: client, region: region, guard: cloudguard.New(rt.cloudGuardConfig, src)}, true
+	return awsCall{acct: a, client: client, region: region, guard: cloudguard.New(rt.cloudGuardConfig, src)}, 0, ""
 }
 
 // writeAWSError hides provider messages, which can echo request values.

@@ -11,6 +11,7 @@ Usage:
   levelrail-cli jobs list <app>
   levelrail-cli jobs get <app> <job>
   levelrail-cli jobs create <app> <name> --schedule CRON [flags] -- <command> [args...]
+  levelrail-cli jobs create <app> <name> --schedule CRON --spark FILE [--spark-arg ARG]...
   levelrail-cli jobs update <app> <job> [flags] [-- <command> [args...]]
   levelrail-cli jobs run <app> <job>
   levelrail-cli jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
@@ -62,6 +63,12 @@ Flags for create and update:
   --memory MB            memory limit in MiB for a fresh container
   --warn-after DURATION  alert when a run exceeds this
   --disabled             create the job disabled
+  --spark FILE           spark-submit job preset: the job file inside the app (no
+                         command needed; local mode, memory and timeout from the
+                         live jobs.spark_* settings)
+  --spark-arg ARG        argument for the job file (repeatable)
+  --spark-master M       local, local[N] or local[*] (default local[2])
+  --spark-log-dir DIR    where the driver log file lands (default set by the server)
 
 Run "levelrail-cli apps alerts create <app> --kind scheduled_task_failure
 --scheduled-task-id ID --restart-count-threshold 1" to be alerted on failure

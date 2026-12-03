@@ -1,15 +1,20 @@
 import type { ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { SettingsGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Banner } from '@/components/ui/banner'
 import { Badge } from '@/components/ui/badge'
 import { GeneralRail } from './SettingsRails'
-import { useSystemStatus } from '../../queries/systemStatus'
+import { DockerProblem } from './DockerProblem'
+import { useDockerDegradedPoll } from '../../queries/dockerIntegration'
+import { systemStatusKeys, useSystemStatus } from '../../queries/systemStatus'
 
 export function GeneralPageShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation('settings')
   const { data: status } = useSystemStatus()
+  const queryClient = useQueryClient()
+  const dockerHealth = useDockerDegradedPoll()
   const healthy = status.docker_connected && status.secrets_configured
 
   return (
@@ -31,9 +36,16 @@ export function GeneralPageShell({ children }: { children: ReactNode }) {
       }
       banners={
         !status.docker_connected ? (
-          <Banner variant="critical" title={t('generalPage.banner.docker')}>
-            {status.docker_error ?? t('generalPage.banner.dockerBody')}
-          </Banner>
+          <DockerProblem
+            error={status.docker_error}
+            checking={dockerHealth.isFetching}
+            onRecheck={() => {
+              void dockerHealth.refetch()
+              void queryClient.invalidateQueries({
+                queryKey: systemStatusKeys.all,
+              })
+            }}
+          />
         ) : !status.secrets_configured ? (
           <Banner variant="warning" title={t('generalPage.banner.secrets')}>
             {t('generalPage.banner.secretsBody')}

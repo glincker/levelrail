@@ -61,9 +61,35 @@ Snapshots sit on the same disk as the database. To survive losing the machine, s
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_CONTROL_PLANE_BACKUP_INTERVAL` | `24h` | How often a scheduled snapshot is taken. Go duration syntax. `0` disables scheduled snapshots. |
-| `APP_CONTROL_PLANE_BACKUP_RETAIN` | `7` | How many scheduled snapshots to keep. Older scheduled ones are deleted. |
+| `APP_CONTROL_PLANE_BACKUP_RETAIN` | `5` | How many scheduled snapshots to keep (1 to 365). Older scheduled ones are deleted, the newest verified one never is. Also a live setting. |
+| `APP_CONTROL_PLANE_BACKUP_MIN_FREE_MB` | `512` | A scheduled snapshot is skipped with a warning when free disk is below this plus the last snapshot size. `0` turns it off. Also a live setting. |
 
 Manual snapshots (created from the CLI or API) and pre-upgrade snapshots are never deleted automatically.
+
+### Rotation, status card and restore test
+
+Scheduled snapshots rotate on their own. After each run the control plane keeps the newest `cp_backup.retain` scheduled snapshots (default 5, so about 5 days at the default 24h interval) and deletes the older ones. Before it writes a snapshot it checks free space and skips the run, with a warning, when the disk holding the backup folder is below `cp_backup.min_free_mb` (default 512) plus the last snapshot size. All three keys are live settings, so a change applies without a restart:
+
+```bash
+levelrail-cli settings runtime set cp_backup.interval 12h
+levelrail-cli settings runtime set cp_backup.retain 7
+levelrail-cli settings runtime set cp_backup.min_free_mb 1024
+```
+
+The status card in the dashboard (Settings, Control plane backup) shows the last backup, the last skip and the last error, how many copies are kept, free disk space against the floor, when the next backup runs and how many old copies the next clean up removes. The same data is `GET /api/v1/system/backups/status` (root token).
+
+The **Test a restore** button on that card runs a restore test of the newest local backup without touching live data and reports pass or fail. Run the same check from a script with `levelrail-cli control-plane-backups verify <name>`, which exits 1 on a failed check. A real restore is still the offline command in [Restoring](#restoring).
+
+Measured restore times, one run each, synthetic data on a 1 vCPU arm64 server (not an average and not a benchmark of your hardware):
+
+| Control plane database | Restore time |
+| --- | --- |
+| Small database | 0.27 s |
+| 1 GB database | 56 s |
+
+Plan for the restore time to grow with the database size and the disk speed on your own server.
+
+**Status and limits.** Rotation, the free space guard, the status card and the restore test button are covered by unit tests. The rotation has not run on a real host over several days. Only the two restore times above were measured on a server. Snapshots stay on the same disk as the database, so this does not replace the [off-box backups](/disaster-recovery). Tracked in [issue 1847](https://github.com/glincker/levelrail/issues/1847).
 
 ### Doctor check
 

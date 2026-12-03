@@ -151,6 +151,11 @@ func (rt *Router) teamRouteDecision(r *http.Request, scope *teamScope, required 
 	if strings.HasPrefix(path, "/api/v1/auth/") {
 		return 0, "", nil
 	}
+	// By design any signed-in principal may read any user's photo by id; it is the same image shown beside their name.
+	// Profile photos are account level: any signed-in member may read one, and writes act on the caller only.
+	if path == "/api/v1/account/avatar" || path == "/api/v1/account/avatar/import" || path == "/api/v1/users/{id}/avatar" {
+		return 0, "", nil
+	}
 	if strings.HasPrefix(path, "/api/v1/deploy-approvals/{id}") {
 		return rt.approvalDecision(r, scope, required, abilities)
 	}

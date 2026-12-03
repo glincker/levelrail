@@ -1,11 +1,11 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { BetaBadge } from './BetaBadge'
 import { AgentManifestStep, type AgentManifest } from './AgentManifestStep'
 import {
   isAgentDisabled,
@@ -122,14 +122,13 @@ export function AgentConnectForm({
       <div className="flex flex-wrap items-end gap-3">
         <h2 className="mr-auto flex items-center gap-2 text-sm font-semibold">
           {t('agent.title')}
-          <Badge variant="warning">{t('agent.experimentalBadge')}</Badge>
+          <BetaBadge />
         </h2>
         {modeSwitch}
       </div>
-      <div role="note" className="flex flex-col gap-0.5 text-xs">
-        <p className="text-muted-foreground">{t('agent.experimental')}</p>
-        <p className="text-muted-foreground">{t('agent.imageNotPublished')}</p>
-      </div>
+      <p role="note" className="text-xs text-muted-foreground">
+        {t('agent.imageNotPublished')}
+      </p>
 
       {settingOff ? (
         <p role="status" className="text-sm text-muted-foreground">

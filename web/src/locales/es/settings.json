@@ -554,7 +554,12 @@
       "test": "Probar conexión",
       "testFailed": "\"{{name}}\" no pudo conectarse.",
       "testOk": "\"{{name}}\" se conectó correctamente.",
-      "testing": "Probando..."
+      "testing": "Probando...",
+      "drill": "Simulacro de restauración",
+      "drilling": "Ejecutando simulacro...",
+      "drillOk": "\"{{name}}\" superó el simulacro de restauración.",
+      "drillFailed": "\"{{name}}\" falló el simulacro de restauración.",
+      "drillDeleteAllowed": "Estas credenciales pueden borrar objetos, así que una clave filtrada podría borrar copias. Activa el bloqueo de objetos o una política que impida borrar."
     },
     "title": "Destinos de copias de seguridad"
   },
@@ -586,7 +591,28 @@
       "notConfigured": "Sin configurar",
       "secrets": "Secretos",
       "url": "URL de la instancia",
-      "version": "Versión"
+      "version": "Versión",
+      "disk": "Disk",
+      "diskValue": "{{used}} used of {{total}} ({{percent}}%)",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide",
+      "system": "System",
+      "capacity": "Capacity",
+      "network": "Network",
+      "updates": "Updates",
+      "updateAvailable": "Update available",
+      "upToDate": "Up to date",
+      "diskFree": "Disk free",
+      "dockerStorage": "Docker storage",
+      "dockerStorageValue": "{{total}}, {{reclaimable}} reclaimable",
+      "certificates": "Certificates",
+      "certsAtRisk_one": "{{count}} of {{total}} need attention",
+      "certsAtRisk_other": "{{count}} of {{total}} need attention",
+      "certsOk_one": "{{count}} valid",
+      "certsOk_other": "{{count}} valid"
     },
     "status": {
       "attention": "Requiere atención",
@@ -611,6 +637,13 @@
       "title": "Apariencia",
       "description": "Tema, fuente, ancho de página y densidad ahora están en un solo lugar.",
       "open": "Abrir apariencia"
+    },
+    "product": {
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available",
+      "docs": "Docs",
+      "support": "Support",
+      "email": "Email"
     }
   },
   "securityPage": {
@@ -719,7 +752,9 @@
     "access": {
       "read_only": "Solo lectura",
       "can_change": "Puede cambiar"
-    }
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
   },
   "tokensPage": {
     "activeCount_one": "{{count}} token activo",
@@ -807,9 +842,13 @@
       "role": "Rol",
       "selfEditHint": "No puedes editar tus propios permisos",
       "signsInWith": "Inicia sesión con",
-      "you": "Tú"
+      "you": "Tú",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
-    "title": "Usuarios"
+    "title": "Usuarios",
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending"
   },
   "accountPage": {
     "access": {
@@ -895,7 +934,13 @@
       "saveError": "No se pudo guardar tu nombre para mostrar. Revisa tu conexión e inténtalo de nuevo.",
       "saved": "Nombre para mostrar actualizado",
       "saving": "Guardando...",
-      "title": "Perfil"
+      "title": "Perfil",
+      "emailVerifiedTip": "This email address is confirmed.",
+      "emailUnverifiedTip": "This email address is not confirmed yet.",
+      "authPassword": "Password",
+      "authPasskey": "Passkey",
+      "authSso": "Single sign-on",
+      "authLabel": "Sign-in methods"
     },
     "providers": {
       "configure": "Configurar proveedores",
@@ -995,6 +1040,18 @@
       "useRecoveryCode": "Usar un código de recuperación",
       "verify": "Verificar y activar",
       "verifying": "Verificando..."
+    },
+    "photo": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "input": "Profile photo file",
+      "uploading": "Uploading photo",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "tip": "Photo rules",
+      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
+      "change": "Change profile photo",
+      "gravatarOn": "Use Gravatar",
+      "gravatarOff": "Stop using Gravatar"
     }
   },
   "emailDelivery": {
@@ -3113,7 +3170,10 @@
     "restrictBody": "El tráfico desde fuera de este CIDR ya no llegará a este puerto. Una regla que apunte a la API de gestión, a las conexiones de agentes o al ingreso se rechaza automáticamente.",
     "restrictTitle": "Esta regla restringe un puerto a un solo origen",
     "sourceCidr": "CIDR de origen (opcional)",
-    "sourceCidrPlaceholder": "10.0.0.0/24 (déjelo en blanco para cualquier origen)"
+    "sourceCidrPlaceholder": "10.0.0.0/24 (déjelo en blanco para cualquier origen)",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
   },
   "gitConnection": {
     "fields": {
@@ -3643,7 +3703,11 @@
     "revokeTitle": "¿Revocar {{name}}?",
     "revoked": "{{name}} revocado",
     "serverLabel": "Dirección del servidor",
-    "title": "Dispositivos móviles"
+    "title": "Dispositivos móviles",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
   },
   "nodeProvidersPage": {
     "banner": {
@@ -3715,6 +3779,13 @@
       "uploading": "Subiendo avatar",
       "removeTitle": "¿Quitar el avatar?",
       "removeBody": "La organización vuelve a mostrar sus iniciales."
+    },
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
   "orphans": {
@@ -4276,5 +4347,182 @@
       "deleteTitle": "¿Eliminar la exportación {{name}}?",
       "deleteConsequence": "Los registros y las métricas dejan de enviarse a este servicio."
     }
+  },
+  "organizationsList": {
+    "intro": "Group related projects under an organization.",
+    "helpLabel": "About organizations",
+    "emptyTitle": "No organizations yet",
+    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
+    "defaultBadge": "Default",
+    "projects_one": "{{count}} project",
+    "projects_other": "{{count}} projects",
+    "created": "Created {{when}}",
+    "search": "Search organizations",
+    "sortLabel": "Sort organizations",
+    "sortName": "Name",
+    "sortNewest": "Newest",
+    "noMatches": "No organizations match your search.",
+    "actions": "Actions for {{name}}",
+    "delete": "Delete",
+    "deleteDisabled": "The default organization cannot be deleted.",
+    "deleteHolds_one": "This organization holds {{count}} project.",
+    "deleteHolds_other": "This organization holds {{count}} projects.",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members"
+  },
+  "organizationToc": {
+    "overview": "Overview",
+    "profile": "Profile",
+    "env": "Environment variables",
+    "projects": "Projects",
+    "counts": "Organization counts",
+    "variables": "Variables",
+    "danger": "Danger zone",
+    "title": "On this page"
+  },
+  "organizationDetail": {
+    "banner": "Banner",
+    "accent": "Accent",
+    "bannerNames": {
+      "default": "Default",
+      "aurora": "Aurora",
+      "dusk": "Dusk",
+      "grid": "Grid",
+      "topo": "Topo",
+      "mesh": "Mesh",
+      "sunrise": "Sunrise",
+      "slate": "Slate",
+      "forest": "Forest",
+      "ocean": "Ocean",
+      "ember": "Ember"
+    },
+    "accentNames": {
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "amber": "Amber",
+      "rose": "Rose",
+      "teal": "Teal",
+      "slate": "Slate"
+    },
+    "editProfile": "Edit profile",
+    "editTitle": "Edit organization profile",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "projectActions": "Actions for {{name}}",
+    "copyId": "Copy project ID",
+    "removeFromOrg": "Remove from organization",
+    "removed": "{{name}} removed from this organization.",
+    "open": "Open",
+    "fileProject": "File a project here",
+    "noProjects": "No projects in this organization yet",
+    "noProjectsHint": "File a project here from its own detail page to group it with the others.",
+    "manageMembers": "Manage members",
+    "tabVars": "Variables",
+    "tabSecrets": "Secrets",
+    "varsNote": "Inherited by every project in this organization. A project or app can override a key.",
+    "secretsNote": "Write only. Values are never shown again.",
+    "secretsHelpLabel": "About secret variables",
+    "secretsHelp": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. A saved value cannot be read back, only replaced or removed.",
+    "dangerNote": "Deleting removes the organization label only. Its projects keep running and become organization-less.",
+    "preview": "Preview",
+    "newTitle": "New organization",
+    "newDescription": "Description (optional)",
+    "create": "Create organization",
+    "creating": "Creating...",
+    "created": "Organization \"{{name}}\" created.",
+    "previewName": "Your organization",
+    "nameLabel": "Name",
+    "newHint": "A name to group related projects under. Pick a look so it is easy to spot.",
+    "askOwner": "Ask an owner",
+    "viewMembers": "View members",
+    "saved": "Organization profile saved."
+  },
+  "imageUpload": {
+    "unsupportedType": "Only PNG or JPEG images work.",
+    "tooLarge": "That image is too large.",
+    "dimensions": "That image has too many pixels.",
+    "invalid": "That file is not a readable image.",
+    "generic": "Upload failed. Try again.",
+    "urlInvalid": "That is not a valid image address.",
+    "urlBlocked": "That address is not allowed.",
+    "urlFetchFailed": "The server could not download that image.",
+    "urlDisabled": "Importing from a URL is turned off.",
+    "fromUrl": "From URL",
+    "urlLabel": "Image address",
+    "urlPlaceholder": "https://example.com/photo.png",
+    "import": "Import",
+    "cancel": "Cancel"
+  },
+  "avatarPicker": {
+    "title": "Profile photo",
+    "showingPhoto": "Showing: uploaded photo",
+    "showingGravatar": "Showing: your Gravatar",
+    "showingGenerated": "Showing: generated avatar",
+    "upload": "Upload",
+    "gravatar": "Gravatar",
+    "generated": "Generated",
+    "drop": "Drop an image or click to choose",
+    "useGravatar": "Use my Gravatar",
+    "gravatarTip": "How Gravatar works",
+    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
+    "done": "Done",
+    "styles": {
+      "solid": "Initials",
+      "duotone": "Duotone",
+      "identicon": "Pattern",
+      "rings": "Rings",
+      "stripes": "Stripes",
+      "dots": "Dots"
+    },
+    "url": "URL",
+    "style": "Style",
+    "paste": "Paste",
+    "fetch": "Fetch",
+    "save": "Save",
+    "cropPreview": "Round crop preview",
+    "gravatarShort": "Use the picture linked to your email.",
+    "gravatarStop": "Turn off Gravatar"
+  },
+  "cpBackupStatus": {
+    "title": "Estado de la programación",
+    "lastOk": "Última copia",
+    "lastSkip": "Última omitida",
+    "lastSkipHint": "Poco disco",
+    "lastError": "Último error",
+    "retention": "Retención",
+    "never": "Nunca",
+    "none": "Ninguno",
+    "scheduleOff": "Las copias programadas están desactivadas.",
+    "refresh": "Actualizar",
+    "kept": "Copias guardadas",
+    "free": "Espacio libre en disco",
+    "freeValue": "{{free}} MB libres. Las copias se pausan por debajo de {{floor}} MB.",
+    "freeLow": "Poco espacio. Las copias programadas se pausarán hasta que liberes espacio.",
+    "nextRun": "Próxima copia",
+    "nextPrune": "Próxima limpieza",
+    "prunePending": "Copias antiguas a eliminar: {{count}}",
+    "nothingToPrune": "Nada que eliminar",
+    "off": "Desactivado",
+    "drill": "Probar una restauración",
+    "drilling": "Probando...",
+    "drillPass": "Prueba de restauración superada. Tu copia más reciente se puede restaurar.",
+    "drillFail": "La prueba de restauración falló. Haz una copia nueva y vuelve a probar.",
+    "drillError": "No se pudo ejecutar la prueba de restauración"
+  },
+  "localBackupStatus": {
+    "title": "Copias locales",
+    "lastOk": "Última copia local",
+    "lastSkip": "Última omitida",
+    "lowDisk": "Disco lleno",
+    "keep": "Retención",
+    "keepValue_one": "{{count}} copia",
+    "keepValue_other": "{{count}} copias",
+    "floor": "Espacio libre mínimo",
+    "floorValue": "{{mb}} MB",
+    "never": "Nunca",
+    "none": "Ninguna"
   }
 }

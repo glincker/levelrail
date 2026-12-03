@@ -368,7 +368,7 @@
     "resourceCount_one": "{{count}} ressource",
     "resourceCount_other": "{{count}} ressources",
     "resourceCount_many": "{{count}} ressources",
-    "emptyTitle": "Ce serveur est votre seul node",
+    "emptyTitle": "Vous avez un serveur",
     "emptyDescription": "Tout s'exécute sur la machine qui héberge le control plane. Ajoutez un serveur pour répartir les apps et bases de données sur plusieurs machines, garder les builds hors de la production, ou ajouter de la capacité sans redimensionner celle-ci."
   },
   "status": {
@@ -818,7 +818,7 @@
     "steps": {
       "token": "Token d'adhésion créé",
       "contacted": "L'agent a contacté le control plane",
-      "connected": "Connecté via mTLS",
+      "connected": "Connecté de façon sécurisée",
       "preflight": "Contrôles préalables"
     },
     "waiting": "En attente que l'agent contacte le control plane. Cette page se met à jour d'elle-même.",
@@ -1329,6 +1329,12 @@
     "autoUpdate": {
       "on": "Les mises à jour automatiques de l'agent sont activées. Les agents installent eux-mêmes la version du plan de contrôle.",
       "off": "Les mises à jour automatiques de l'agent sont désactivées. Exécutez levelrail-agent self-update --apply sur un nœud ou activez nodes.agent_auto_update dans les paramètres."
+    },
+    "rollout": {
+      "staged": "Déploiement progressif : vague {{wave}} sur {{waves}}, {{done}} nœuds sur {{total}} exécutent la nouvelle version.",
+      "paused": "Le déploiement progressif est en pause : {{reason}}. Reprenez ou annulez avec : levelrail nodes agent-update rollout resume|abort.",
+      "aborted": "Le déploiement progressif a été annulé. Aucun autre nœud ne passera à cette version.",
+      "resumed": "Le déploiement progressif a repris : {{done}} nœuds sur {{total}} exécutent la nouvelle version."
     },
     "updateAnyway": {
       "action": "Mettre à jour quand même",

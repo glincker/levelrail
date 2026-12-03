@@ -6,16 +6,55 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/dashboards"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 const maxDashboardBodyBytes = 256 << 10
+
+// KeyDashboardsImportMaxBytes caps one dashboard import, JSON or YAML.
+const KeyDashboardsImportMaxBytes = "dashboards.import_max_bytes"
+
+func init() {
+	runtimesettings.Register(runtimesettings.Definition{
+		Key: KeyDashboardsImportMaxBytes, Category: runtimesettings.CategoryObservability, Kind: runtimesettings.KindInt,
+		Default: strconv.Itoa(dashboards.DefaultImportMaxBytes), Apply: runtimesettings.ApplyLive,
+		CheckValue: func(canonical string) error {
+			if n, err := strconv.Atoi(canonical); err != nil || n < 1024 || n > 4<<20 {
+				return fmt.Errorf("value must be between 1024 and %d", 4<<20)
+			}
+			return nil
+		},
+		Title:       "Dashboard import: max bytes",
+		Description: "Largest YAML or JSON dashboard document an import accepts, from 1 KiB to 4 MiB.",
+	})
+}
+
+func (rt *Router) dashboardImportLimit(ctx context.Context) int {
+	if rt.runtimeSettings == nil {
+		return dashboards.DefaultImportMaxBytes
+	}
+	if n := rt.runtimeSettings.Int(ctx, KeyDashboardsImportMaxBytes); n >= 1024 {
+		return n
+	}
+	return dashboards.DefaultImportMaxBytes
+}
+
+func wantsYAML(r *http.Request) bool {
+	if f := r.URL.Query().Get("format"); f != "" {
+		return f == "yaml" || f == "yml"
+	}
+	a := r.Header.Get("Accept")
+	return strings.Contains(a, "yaml") && !strings.Contains(a, "json")
+}
 
 // DashboardStore persists custom dashboards.
 type DashboardStore interface {
@@ -152,6 +191,16 @@ func (rt *Router) handleExportDashboard(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: decode dashboard", err)
 		return
 	}
+	if wantsYAML(r) {
+		out, err := dashboards.MarshalYAML(res.Doc)
+		if err != nil {
+			rt.internalError(w, "api: encode dashboard yaml", err)
+			return
+		}
+		w.Header().Set("Content-Type", "application/yaml; charset=utf-8")
+		_, _ = w.Write(out)
+		return
+	}
 	writeJSON(w, http.StatusOK, res.Doc)
 }
 
@@ -173,17 +222,32 @@ func (rt *Router) handleImportDashboard(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	raw, err := io.ReadAll(io.LimitReader(r.Body, maxDashboardBodyBytes))
+	limit := rt.dashboardImportLimit(r.Context())
+	raw, err := io.ReadAll(io.LimitReader(r.Body, int64(limit)+1))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	doc, err := dashboards.Parse(raw)
+	rt.finishDashboardImport(w, r, owner, raw, limit)
+}
+
+// finishDashboardImport validates a fetched or pasted document, then previews or saves it.
+func (rt *Router) finishDashboardImport(w http.ResponseWriter, r *http.Request, owner string, raw []byte, limit int) {
+	if len(raw) > limit {
+		writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("dashboard document is larger than %d bytes", limit))
+		return
+	}
+	doc, err := dashboards.ParseLimit(raw, limit)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	q := r.URL.Query()
+	// A preview validates and echoes the document so the UI can show it before anything is saved.
+	if q.Get("preview") != "" {
+		writeJSON(w, http.StatusOK, doc)
+		return
+	}
 	rt.createDashboard(w, r, owner, dashboardRequest{Scope: q.Get("scope"), ProjectID: q.Get("project"), Doc: doc})
 }
 

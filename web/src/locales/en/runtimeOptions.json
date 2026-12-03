@@ -28,5 +28,16 @@
   "saving": "Saving",
   "saved": "Runtime options saved",
   "recreates": "Saving recreates the container.",
-  "readOnly": "You need the sensitive write ability to change runtime options."
+  "readOnly": "You need the sensitive write ability to change runtime options.",
+  "overlap": {
+    "label": "During a redeploy",
+    "default": "Follow the instance default",
+    "stop": "Stop the old container first (safe for databases, short gap)",
+    "keep": "Keep the old one running until the new one is ready (no gap)",
+    "instanceDefault": "instance default: {{value}}",
+    "stopShort": "stop first",
+    "keepShort": "keep running",
+    "hint": "Applies from the next deploy. It only matters for a single copy with a writable volume.",
+    "warning": "Only for apps that can share their data. Never use this for a database or message broker: two copies writing to one volume can corrupt it."
+  }
 }

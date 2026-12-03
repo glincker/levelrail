@@ -23,6 +23,8 @@ export interface RuntimeOptionValues {
   dns?: string[]
   sysctls?: Record<string, string>
   pids_limit?: number
+  // Absent follows the deploy.stop_first_default instance setting.
+  volume_overlap?: boolean
 }
 
 export interface RuntimeBounds {

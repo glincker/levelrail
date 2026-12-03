@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
@@ -8,6 +9,10 @@ import clustersEn from '../../locales/en/clusters.json'
 import commonEn from '../../locales/en/common.json'
 import { ConnectClusterForm } from './ConnectClusterForm'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: ReactNode }) => <a href="/x">{children}</a>,
+}))
 
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
@@ -69,11 +74,9 @@ describe('AksConnectForm', () => {
     const user = userEvent.setup()
     renderForm()
     await user.click(screen.getByRole('radio', { name: 'Azure AKS' }))
-    expect(screen.getByRole('note')).toHaveTextContent('Experimental')
+    expect(screen.getByText('Beta')).toBeInTheDocument()
     await user.type(screen.getByLabelText('API server URL'), 'https://x.test')
-    expect(screen.getByRole('status')).toHaveTextContent(
-      /does not end in \.azmk8s\.io/,
-    )
+    expect(screen.getByText(/does not end in \.azmk8s\.io/)).toBeVisible()
     await user.type(screen.getByLabelText('Tenant ID'), 'not a tenant')
     expect(screen.getByText(/tenant GUID or a verified domain/)).toBeVisible()
     await user.type(screen.getByLabelText('Client ID'), 'abc')

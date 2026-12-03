@@ -1,17 +1,24 @@
 {
   "title": "Защитите аккаунт с помощью 2FA",
-  "why": "Код из приложения-аутентификатора помогает убедиться, что в аккаунт входите именно вы, даже если кто-то узнал ваши данные для входа.",
   "preview": {
     "label": "Примеры кодов, не настоящие",
-    "note": "Только пример. Ваше приложение показывает собственные коды.",
     "account": {
-      "one": "Пример аккаунта A",
-      "two": "Пример аккаунта B",
-      "three": "Пример аккаунта C"
+      "google": "Google",
+      "github": "GitHub",
+      "levelrail": "Levelrail"
     }
   },
-  "works": "Работает с приложениями вроде 1Password и Google Authenticator.",
   "future": "В будущем приложение-аутентификатор может стать обязательным.",
   "remind": "Напомнить через 1 день",
-  "setup": "Настроить приложение-аутентификатор"
+  "setup": "Настроить приложение-аутентификатор",
+  "rows": {
+    "second": {
+      "title": "Add a second check",
+      "body": "Help protect your account if your login details are stolen."
+    },
+    "app": {
+      "title": "Have an authenticator app ready",
+      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
+    }
+  }
 }

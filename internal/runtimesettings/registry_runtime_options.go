@@ -19,6 +19,8 @@ const (
 	KeyRuntimePidsMax        = "runtime.pids_limit_max"
 	KeyRuntimeUlimitCount    = "runtime.ulimit_count_max"
 	KeyRuntimeUlimitBytes    = "runtime.ulimit_bytes_max"
+	KeyRuntimeCapAdd         = "runtime.cap_add_enabled"
+	KeyRuntimeNnpOff         = "runtime.no_new_privileges_off_enabled"
 )
 
 // runtimeOptionEnvKeys maps the env seed name to its setting, for the spec package.
@@ -54,6 +56,10 @@ func init() {
 		"Largest value for a counting ulimit (nofile, nproc, cpu), from 1 to 1073741824.", 4194304, 1, gib)
 	registerRuntimeOption(KeyRuntimeUlimitBytes, "APP_RUNTIME_ULIMIT_BYTES_MAX", "Runtime options: ulimit byte value limit",
 		"Largest value in bytes for a size ulimit (core, stack, memlock, fsize), from 1 to 1 TiB.", gib, 1, 1<<40)
+	registerRuntimeOption(KeyRuntimeCapAdd, "APP_RUNTIME_CAP_ADD_ENABLED", "Runtime options: allow per-app cap_add",
+		"1 lets an app add capabilities from a short fixed list (NET_RAW, SYS_CHROOT, AUDIT_WRITE and similar). 0 refuses cap_add. Dangerous capabilities are always refused.", 0, 0, 1)
+	registerRuntimeOption(KeyRuntimeNnpOff, "APP_RUNTIME_NO_NEW_PRIVILEGES_OFF_ENABLED", "Runtime options: allow turning no-new-privileges off",
+		"1 lets an app set no_new_privileges to false, for images with setuid helpers. 0 keeps it on for every app.", 0, 0, 1)
 }
 
 // BindRuntimeLimits points the spec bounds at s. Only the service that handles settings

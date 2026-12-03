@@ -696,5 +696,17 @@
     "notFound": "Dieser Server hat keine Vorlage namens {{id}}.",
     "platforms": "Plattformen",
     "title": "Vorlage aus einem Link"
+  },
+  "tagBrowse": {
+    "button": "Tags ansehen",
+    "public": "Tags von {{image}} auf Docker Hub (öffentliche Ansicht).",
+    "signedIn": "Tags von {{image}} auf Docker Hub, mit Ihrem gespeicherten Token gelesen.",
+    "filter": "Beginnt mit",
+    "loading": "Tags werden geladen",
+    "failed": "Tags konnten nicht geladen werden: {{message}}",
+    "none": "Keine Tags gefunden.",
+    "more": "Es gibt weitere Tags. Geben Sie den Anfang eines Tags ein, um die Liste einzugrenzen.",
+    "limit": "Noch {{remaining}} von {{limit}} Image-Pulls in diesem Zeitfenster.",
+    "limitLow": "Nur noch {{remaining}} von {{limit}} Image-Pulls. Verbinden Sie ein Docker-Hub-Token, um das Limit zu erhöhen."
   }
 }

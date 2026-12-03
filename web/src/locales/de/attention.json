@@ -1,7 +1,7 @@
 {
   "deviceLogin": {
     "tableLabel": "Ausstehende CLI-Anmeldungen",
-    "bannerTitle": "Eine CLI-Anmeldung wartet auf Ihre Genehmigung",
+    "bannerTitle": "Eine Anmeldung über die Befehlszeile braucht Ihre Genehmigung",
     "bannerMore_one": "{{count}} weitere Anmeldung wartet.",
     "bannerMore_other": "{{count}} weitere Anmeldungen warten.",
     "codeLabel": "Code",

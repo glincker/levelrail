@@ -190,7 +190,7 @@ A command is a line at the start of a pull request comment, outside code fences,
 
 | Comment | Effect |
 | --- | --- |
-| `/levelrail status` | Read-only status reply. |
+| `/lrail status` | Read-only status reply. |
 | `/levelrail redeploy` | Redeploys the app. |
 | `/levelrail rollback` | Rolls back to the earlier deploy. |
 | `/levelrail preview redeploy` | Redeploys this pull request's preview (previews must be enabled). |

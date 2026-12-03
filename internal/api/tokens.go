@@ -143,7 +143,15 @@ func (rt *Router) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "no_expiry and expires_in_days are mutually exclusive")
 		return
 	}
+	ownerForGrant, _ := rt.currentSessionUserID(r)
 	if req.NoExpiry {
+		if _, active, gerr := rt.activeGrantEnd(r.Context(), ownerForGrant); gerr != nil {
+			rt.internalError(w, "api: create token: role grant lookup failed", gerr)
+			return
+		} else if active {
+			writeError(w, http.StatusBadRequest, "a token cannot be created without an expiry while a temporary role grant is active")
+			return
+		}
 		callerAbs, aerr := rt.callerAbilities(r)
 		if aerr != nil || !hasAbility(callerAbs, AbilityRoot) {
 			writeError(w, http.StatusForbidden, "only a root caller can create a token that never expires")
@@ -196,6 +204,11 @@ func (rt *Router) handleCreateToken(w http.ResponseWriter, r *http.Request) {
 	if req.ExpiresInDays > 0 {
 		expires := time.Now().Add(time.Duration(req.ExpiresInDays) * 24 * time.Hour)
 		expiresAt = &expires
+	}
+
+	if expiresAt, err = rt.capExpiryAtGrant(r.Context(), ownerForGrant, expiresAt); err != nil {
+		rt.internalError(w, "api: create token: role grant lookup failed", err)
+		return
 	}
 
 	agent, err := validateAgentIdentity(req.Agent)

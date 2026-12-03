@@ -24,9 +24,47 @@ export interface ControlPlaneBackupVerification {
   verified_at: string
 }
 
+export interface ControlPlaneBackupStatus {
+  last_ok_at?: string
+  last_skip_at?: string
+  last_skip?: string
+  last_error_at?: string
+  last_error?: string
+  retain: number
+  schedule_off: boolean
+  kept_count?: number
+  prune_pending?: number
+  free_mb?: number
+  min_free_mb?: number
+  next_run_at?: string
+}
+
+// POST /api/v1/backups/drill with control_plane: verifies the newest backup.
+export interface ControlPlaneDrillResult {
+  status: 'pass' | 'fail'
+  duration_ms?: number
+  error?: string
+}
+
+export async function drillControlPlaneBackup(): Promise<ControlPlaneDrillResult> {
+  const res = await fetch('/api/v1/backups/drill', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ control_plane: true }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `restore test failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as ControlPlaneDrillResult
+}
+
 export const controlPlaneBackupKeys = {
   all: ['control-plane-backups'] as const,
   list: () => [...controlPlaneBackupKeys.all, 'list'] as const,
+  status: () => [...controlPlaneBackupKeys.all, 'status'] as const,
 }
 
 const BASE = '/api/v1/system/backups'
@@ -46,6 +84,25 @@ export async function fetchControlPlaneBackups(): Promise<
     )
   }
   return ((await res.json()) as ControlPlaneBackup[] | null) ?? []
+}
+
+export async function fetchControlPlaneBackupStatus(): Promise<ControlPlaneBackupStatus> {
+  const res = await fetch(`${BASE}/status`)
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `backup status failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as ControlPlaneBackupStatus
+}
+
+export function useControlPlaneBackupStatus() {
+  return useQuery({
+    queryKey: controlPlaneBackupKeys.status(),
+    queryFn: fetchControlPlaneBackupStatus,
+    retry: false,
+  })
 }
 
 export async function createControlPlaneBackup(): Promise<ControlPlaneBackup> {
@@ -115,5 +172,12 @@ export function useDeleteControlPlaneBackup() {
     mutationFn: deleteControlPlaneBackup,
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: controlPlaneBackupKeys.all }),
+  })
+}
+
+export function useDrillControlPlaneBackup() {
+  return useApiMutation({
+    fn: drillControlPlaneBackup,
+    invalidate: [controlPlaneBackupKeys.all],
   })
 }

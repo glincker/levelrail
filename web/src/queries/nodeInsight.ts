@@ -64,6 +64,19 @@ export interface NodeVersionSkew {
   unknown: number
   plan: NodeUpgradeStep[]
   auto_update: boolean
+  rollout?: AgentRollout
+}
+
+export interface AgentRollout {
+  wave_size: number
+  waves?: number
+  state?: 'staged' | 'paused' | 'aborted' | 'resumed'
+  current_wave?: number
+  on_target?: number
+  total?: number
+  halted: boolean
+  failed_node?: string
+  reason?: string
 }
 
 async function getJson<T>(url: string, what: string): Promise<T> {

@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import { CircleAlertGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { BrandIcon } from '@/components/BrandIcon'
+import { TelemetryLed } from '@/components/ui/TelemetryPanel'
+import { HelpLink } from '@/components/HelpLink'
 import type { useDockerDegraded } from './useDockerDegraded'
 
 export function DockerDegradedBanner({
@@ -14,14 +17,19 @@ export function DockerDegradedBanner({
   return (
     <div
       role="alert"
-      className="flex h-9 shrink-0 items-center gap-2 border-b border-destructive/20 bg-destructive/10 px-4 text-sm text-destructive"
+      className="mx-3 mt-2 flex min-h-9 shrink-0 flex-wrap items-center gap-2 rounded-(--glinr-radius-card) bg-destructive/10 px-3 py-1 text-sm text-destructive shadow-[inset_0_0_14px_0_var(--tone-danger-soft)] ring-1 ring-destructive/20"
     >
-      <span aria-hidden="true" className="[&_svg]:size-5">
-        <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-      </span>
+      <BrandIcon name="docker" className="size-5 shrink-0" />
+      <TelemetryLed state="fault" />
       <span className="min-w-0 flex-1 truncate">
         {t('dockerDegraded.message')}
       </span>
+      <HelpLink
+        path="/troubleshooting"
+        label={t('dockerDegraded.guide')}
+        variant="inline"
+        className="shrink-0 text-xs"
+      />
       <Button size="sm" variant="ghost" render={<Link to="/images" />}>
         {t('dockerDegraded.details')}
       </Button>

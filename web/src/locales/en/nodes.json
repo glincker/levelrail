@@ -364,7 +364,7 @@
     "agentUnknown": "Unknown",
     "resourceCount_one": "{{count}} resource",
     "resourceCount_other": "{{count}} resources",
-    "emptyTitle": "This server is your only node",
+    "emptyTitle": "You have one server",
     "emptyDescription": "Everything runs on the machine hosting the control plane. Add a server to spread apps and databases across machines, keep builds off production, or add capacity without resizing this one."
   },
   "status": {
@@ -810,7 +810,7 @@
     "steps": {
       "token": "Join token created",
       "contacted": "Agent contacted the control plane",
-      "connected": "Connected over mTLS",
+      "connected": "Connected securely",
       "preflight": "Preflight checks"
     },
     "waiting": "Waiting for the agent to contact the control plane. This page updates by itself.",
@@ -1315,6 +1315,12 @@
     "autoUpdate": {
       "on": "Automatic agent updates are on. Agents install the control plane version themselves.",
       "off": "Automatic agent updates are off. Run levelrail-agent self-update --apply on a node, or turn on nodes.agent_auto_update in settings."
+    },
+    "rollout": {
+      "staged": "Staged rollout: wave {{wave}} of {{waves}}, {{done}} of {{total}} nodes run the new version.",
+      "paused": "Staged rollout is paused: {{reason}}. Resume or abort it with: levelrail nodes agent-update rollout resume|abort.",
+      "aborted": "Staged rollout was aborted. No more nodes will update to this version.",
+      "resumed": "Staged rollout was resumed: {{done}} of {{total}} nodes run the new version."
     },
     "updateAnyway": {
       "action": "Update anyway",

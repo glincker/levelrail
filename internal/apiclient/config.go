@@ -427,5 +427,5 @@ func CheckCleartextHTTP(rawURL string, allow bool, lookupEnv func(string) (strin
 	if v, ok := lookupEnv(EnvInsecureHTTP); ok && envTruthy(v) {
 		return nil
 	}
-	return fmt.Errorf("refusing to send credentials over plain http to %s: use an https:// URL, or pass --insecure-http (or set %s=1) if you accept that risk", u.Host, EnvInsecureHTTP)
+	return fmt.Errorf("refusing to send credentials over plain http to %s: use an https:// URL, or pass --insecure-http (or set %s=1) if you accept that risk. If this host has a public https address, try https://%s (same host, no port). --insecure-http is only for a private network you trust", u.Host, EnvInsecureHTTP, u.Hostname())
 }

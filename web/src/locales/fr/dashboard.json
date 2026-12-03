@@ -23,7 +23,7 @@
       "reservedBar": "{{resource}} réservé",
       "usedBar": "{{resource}} utilisé",
       "verdict": {
-        "overCommitted": "Surengagé de {{amount}}",
+        "overCommitted": "Plus promis que ce serveur ne possède, de {{amount}}",
         "idle": "Réservé mais inactif",
         "headroom": "Marge saine",
         "noLimits": "Aucune limite définie",
@@ -80,7 +80,7 @@
     }
   },
   "status": {
-    "ok": "Tous les systèmes sont normaux",
+    "ok": "Tout fonctionne",
     "incidents_one": "{{count}} incident",
     "incidents_many": "{{count}} incidents",
     "incidents_other": "{{count}} incidents"
@@ -88,10 +88,10 @@
   "tiles": {
     "appsRunning": "Apps en marche",
     "requests": "Requêtes",
-    "errorRate": "Taux d'erreurs",
-    "noTraffic": "Aucun trafic",
-    "deploys24h": "Deploys 24 h",
-    "nodesOnline": "Nodes en ligne",
+    "errorRate": "Requêtes en échec",
+    "noTraffic": "Pas encore de visiteurs",
+    "deploys24h": "Mises à jour des dernières 24 heures",
+    "nodesOnline": "Serveurs en ligne",
     "lastHour": "Dernière heure, toutes les apps.",
     "addDomain": "Ajouter un domaine",
     "deployApp": "Deployer une app",
@@ -167,7 +167,7 @@
     "nodesTitle_one": "{{count}} node est hors ligne",
     "nodesTitle_many": "{{count}} nodes sont hors ligne",
     "nodesTitle_other": "{{count}} nodes sont hors ligne",
-    "nodesDetail": "Les apps d'un node hors ligne continuent de tourner mais ne peuvent pas être modifiées, et leur ingress mesh est arrêté.",
+    "nodesDetail": "Les apps de ce serveur continuent de tourner, mais vous ne pouvez pas les modifier, et les visiteurs ne peuvent pas les atteindre via les autres serveurs.",
     "nodesAction": "Voir les nodes"
   },
   "nextSteps": {
@@ -175,7 +175,7 @@
     "seeAll": "Page de statut",
     "continue": "Continuer",
     "setupProgress": "Configuration prête à {{percent}} %",
-    "quiet": "Rien ne vous attend. {{running}} apps sur {{total}} en marche, {{deploys}} deploys au cours des dernières 24 heures.",
+    "quiet": "Rien ne demande votre attention. {{running}} apps sur {{total}} en marche, {{deploys}} mises à jour au cours des dernières 24 heures.",
     "group": {
       "copy_one": "Échec de la copie de données sur {{count}} base de données",
       "copy_many": "Échec de la copie de données sur {{count}} bases de données",
@@ -325,7 +325,7 @@
     "label": "Gérer",
     "new": "Nouveau tableau",
     "starter": "Nouveau depuis un modèle de départ",
-    "import": "Importer un JSON",
+    "import": "Importer du YAML ou du JSON",
     "importFile": "Fichier JSON du tableau de bord",
     "edit": "Modifier le tableau",
     "doneEditing": "Arrêter la modification",
@@ -337,7 +337,17 @@
     "deleteTitle": "Supprimer {{name}} ?",
     "deleteBody": "Le tableau est supprimé pour toutes les personnes qui peuvent le voir. Les fichiers JSON exportés ne sont pas affectés.",
     "cancel": "Annuler",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "exportYaml": "Export as YAML",
+    "importPaste": "Paste YAML or JSON",
+    "importChoose": "Choose file",
+    "importWidgets_one": "{{count}} widget",
+    "importWidgets_other": "{{count}} widgets",
+    "importRequires": "needs {{list}}",
+    "importSubmit": "Import",
+    "importUrl": "Ou le charger depuis une adresse https",
+    "importUrlPlaceholder": "https://example.com/board.yaml",
+    "importFetch": "Charger"
   },
   "updateStrip": {
     "label": "Mise à jour disponible",
@@ -386,5 +396,50 @@
     "rollingBack": "Retour arrière de \"{{name}}\".",
     "rollbackWaiting": "Le retour arrière de \"{{name}}\" attend une approbation.",
     "cancel": "Annuler"
+  },
+  "mode": {
+    "title": "Where is Levelrail running?",
+    "skip": "Skip",
+    "none": "Not chosen yet",
+    "current": "Current: {{mode}}",
+    "applied": "Mode applied",
+    "failed": "Could not apply the mode",
+    "applyAll": "Apply for everyone",
+    "applyMe": "Apply for me",
+    "back": "Back",
+    "diff": {
+      "pack": "Opens the {{pack}} dashboard",
+      "hide": "Hides by default: {{groups}}",
+      "navKept": "Sidebar stays as it is",
+      "checklist": "Checklist: {{steps}}",
+      "settings": "Sets defaults: {{keys}}",
+      "safe": "Nothing is deleted and your own choices stay."
+    },
+    "modes": {
+      "laptop": {
+        "name": "Laptop",
+        "hint": "Trying it locally"
+      },
+      "homelab": {
+        "name": "Homelab",
+        "hint": "Home server on your LAN"
+      },
+      "vps-single": {
+        "name": "One server",
+        "hint": "One site on a VPS"
+      },
+      "vps-multi": {
+        "name": "Many sites",
+        "hint": "Agency or side projects"
+      },
+      "team-k8s": {
+        "name": "Team or Kubernetes",
+        "hint": "Several people, clusters"
+      },
+      "iac": {
+        "name": "Infrastructure as code",
+        "hint": "Everything from files"
+      }
+    }
   }
 }

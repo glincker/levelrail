@@ -34,5 +34,16 @@
   "saving": "Guardando",
   "saved": "Opciones de ejecucion guardadas",
   "recreates": "Al guardar se vuelve a crear el contenedor.",
-  "readOnly": "Necesitas la capacidad de escritura sensible para cambiar las opciones de ejecucion."
+  "readOnly": "Necesitas la capacidad de escritura sensible para cambiar las opciones de ejecucion.",
+  "overlap": {
+    "label": "Durante un redespliegue",
+    "default": "Seguir el valor de la instancia",
+    "stop": "Detener primero el contenedor antiguo (seguro para bases de datos, breve interrupción)",
+    "keep": "Mantener el antiguo en marcha hasta que el nuevo esté listo (sin interrupción)",
+    "instanceDefault": "valor de la instancia: {{value}}",
+    "stopShort": "detener primero",
+    "keepShort": "mantener en marcha",
+    "hint": "Se aplica desde el próximo despliegue. Solo importa con una sola copia y un volumen con escritura.",
+    "warning": "Solo para apps que pueden compartir sus datos. Nunca para una base de datos o un broker de mensajes: dos copias escribiendo en un volumen pueden dañarlo."
+  }
 }

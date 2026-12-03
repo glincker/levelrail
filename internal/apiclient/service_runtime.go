@@ -33,6 +33,8 @@ type ServiceRuntimeOptions struct {
 	DNS         []string                 `json:"dns,omitempty"`
 	Sysctls     map[string]string        `json:"sysctls,omitempty"`
 	PidsLimit   int                      `json:"pids_limit,omitempty"`
+	// VolumeOverlap nil follows deploy.stop_first_default.
+	VolumeOverlap *bool `json:"volume_overlap,omitempty"`
 }
 
 // ServiceRuntimeBounds are the server's live limits.

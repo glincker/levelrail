@@ -1,3 +1,5 @@
+// spec: c321b5ccf4c5
+
 package main
 
 import (

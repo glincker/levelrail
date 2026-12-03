@@ -147,13 +147,19 @@ export function AppTabStrip({ name }: { name: string }) {
                     params={{ name }}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      '-mb-px flex shrink-0 items-center gap-1 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                      '-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
                       FOCUS,
                       active
                         ? 'border-primary text-foreground'
                         : 'border-transparent text-muted-foreground hover:text-foreground',
                     )}
                   >
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex shrink-0 [&_svg]:size-4"
+                    >
+                      {item.icon}
+                    </span>
                     {t(`appTabs.items.${item.slug}`, {
                       defaultValue: item.label,
                     })}

@@ -30,6 +30,7 @@ func TestEgressAllowEnvValue(t *testing.T) {
 			},
 			want: "api.anthropic.com:443 github.com:443",
 		},
+		{name: "range", allow: []store.ServiceEgressAllow{{Host: "a.test", Port: 8000, PortEnd: 8100}, {Host: "b.test", Port: 443}}, want: "a.test:8000-8100 b.test:443"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -38,3 +38,27 @@ func TestOrganizationProfile_SlugUniqueAndAvatar(t *testing.T) {
 		t.Errorf("second delete = %v", err)
 	}
 }
+
+func TestOrganizationDesign_DefaultsAndValidation(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveOrganization(ctx, Organization{ID: "org_d", Name: "d", CreatedAt: "2026-10-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	o, _ := db.GetOrganization(ctx, "org_d")
+	if o.Banner != "default" || o.Accent != "blue" || o.ProjectCount != 0 || o.AppCount != 0 || o.MemberCount != 0 {
+		t.Errorf("defaults = %q %q %d", o.Banner, o.Accent, o.ProjectCount)
+	}
+	b, a := "aurora", "rose"
+	got, err := db.UpdateOrganizationProfile(ctx, "org_d", OrgProfilePatch{Banner: &b, Accent: &a})
+	if err != nil || got.Banner != "aurora" || got.Accent != "rose" {
+		t.Fatalf("update = %+v, %v", got, err)
+	}
+	bad := "neon"
+	if _, err := db.UpdateOrganizationProfile(ctx, "org_d", OrgProfilePatch{Banner: &bad}); !errors.Is(err, ErrInvalidOrgBanner) {
+		t.Errorf("bad banner = %v", err)
+	}
+	if _, err := db.UpdateOrganizationProfile(ctx, "org_d", OrgProfilePatch{Accent: &bad}); !errors.Is(err, ErrInvalidOrgAccent) {
+		t.Errorf("bad accent = %v", err)
+	}
+}

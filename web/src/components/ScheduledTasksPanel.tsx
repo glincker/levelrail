@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CountdownGlassIcon } from '@thesvg/ui-react'
 import {
@@ -29,6 +29,9 @@ import {
   useSetScheduledTaskEnabled,
 } from '../queries/scheduledTasks'
 import type { ScheduledTask } from '../types/scheduledTasks'
+
+// Spark section loads on demand to stay inside the route chunk budget.
+const SparkJobsPanel = lazy(() => import('./SparkJobsPanel'))
 
 function jobTarget(task: ScheduledTask): string {
   if (task.mode === 'http' && task.http) {
@@ -269,6 +272,10 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
           )}
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <SparkJobsPanel appName={appName} />
+      </Suspense>
 
       <HistoryKeptCard />
 

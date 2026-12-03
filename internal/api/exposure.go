@@ -92,6 +92,33 @@ type exposureReportResource struct {
 	High        int                    `json:"high"`
 	// Drift lists where declared exposure and the control plane's own host disagree.
 	Drift []exposure.DriftFinding `json:"drift"`
+	// RuntimeOverrides lists apps running with added capabilities or no-new-privileges turned off.
+	RuntimeOverrides []exposureRuntimeOverride `json:"runtime_overrides"`
+}
+
+type exposureRuntimeOverride struct {
+	App                string   `json:"app"`
+	CapAdd             []string `json:"cap_add,omitempty"`
+	NoNewPrivilegesOff bool     `json:"no_new_privileges_off,omitempty"`
+}
+
+// exposureRuntimeOverrides names the apps that widen their container's privileges beyond the hardened default.
+func (rt *Router) exposureRuntimeOverrides(ctx context.Context) []exposureRuntimeOverride {
+	out := []exposureRuntimeOverride{}
+	services, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return out
+	}
+	for _, svc := range services {
+		if svc.Runtime == nil {
+			continue
+		}
+		o := exposureRuntimeOverride{App: svc.Name, CapAdd: svc.Runtime.NormalizedCapAdd(), NoNewPrivilegesOff: svc.Runtime.NoNewPrivileges != nil && !*svc.Runtime.NoNewPrivileges}
+		if len(o.CapAdd) > 0 || o.NoNewPrivilegesOff {
+			out = append(out, o)
+		}
+	}
+	return out
 }
 
 const localNodeLabel = "local"
@@ -261,7 +288,7 @@ func (rt *Router) exposureReport(ctx context.Context, only string, probe bool) (
 		return exposureReportResource{}, fmt.Errorf("resolve owners: %w", err)
 	}
 	chain := rt.exposure.ReadChain(ctx)
-	rep := exposureReportResource{GeneratedAt: time.Now().UTC().Format(time.RFC3339), Nodes: []exposureNodeResource{}, Drift: []exposure.DriftFinding{}}
+	rep := exposureReportResource{GeneratedAt: time.Now().UTC().Format(time.RFC3339), Nodes: []exposureNodeResource{}, Drift: []exposure.DriftFinding{}, RuntimeOverrides: rt.exposureRuntimeOverrides(ctx)}
 	for _, ref := range rt.exposureNodeRefs(ctx, only) {
 		n := rt.exposureAuditNode(ctx, ref, owners, chain)
 		if probe {

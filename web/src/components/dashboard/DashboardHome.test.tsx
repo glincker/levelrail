@@ -185,6 +185,38 @@ describe('DashboardHome', () => {
     expect(screen.queryByText('Deploy sample app')).not.toBeInTheDocument()
   })
 
+  it('keeps the tab bar live and skeletons only the panel while the boards list is pending', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    )
+    window.localStorage.clear()
+    window.localStorage.setItem('dashboard.tab.v1', 'd:abc')
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <DashboardHome
+            summary={{
+              total: 3,
+              running: 3,
+              failing: 0,
+              deploying: 0,
+              stopped: 0,
+              attention: 0,
+              by_environment: {},
+            }}
+            sample={[makeApp('web', true)]}
+          />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    expect(
+      await screen.findByRole('tab', { name: 'Start' }),
+    ).toBeInTheDocument()
+    const panel = screen.getByRole('tabpanel')
+    expect(panel.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
+  })
+
   it('shows the deploys section from the sample while the fleet summary is still pending', async () => {
     routeFetch({ '/api/v1/apps?limit=1': [{ name: 'web' }] })
     window.localStorage.clear()
@@ -312,7 +344,7 @@ describe('DashboardHome', () => {
       screen.getByRole('region', { name: 'Recommended next steps' }),
     ).toBeInTheDocument()
     expect(
-      await screen.findByText(/Nothing needs you\. 1 of 1 apps/),
+      await screen.findByText(/Nothing needs your attention\. 1 of 1 apps/),
     ).toBeInTheDocument()
   })
 
@@ -523,7 +555,7 @@ describe('NextStepsView', () => {
     renderView({ steps: [] })
     expect(
       screen.getByText(
-        'Nothing needs you. 3 of 4 apps running, 2 deploys in the last 24 hours.',
+        'Nothing needs your attention. 3 of 4 apps are running, 2 updates in the last 24 hours.',
       ),
     ).toBeInTheDocument()
   })

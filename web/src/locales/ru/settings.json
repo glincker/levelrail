@@ -270,7 +270,9 @@
     "access": {
       "read_only": "Только чтение",
       "can_change": "Может менять"
-    }
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
     "title": "Файервол хоста",
@@ -798,7 +800,13 @@
     "revoke": "Отозвать",
     "revokeTitle": "Отозвать {{name}}?",
     "revokeDescription": "Телефон сразу потеряет доступ, и его придётся привязывать заново.",
-    "revoked": "{{name}} отозван"
+    "revoked": "{{name}} отозван",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}",
+    "devicesCount_few": "{{count}} devices",
+    "devicesCount_many": "{{count}} devices"
   },
   "oauthPage": {
     "eyebrow": "Вход",
@@ -1267,7 +1275,32 @@
       "secrets": "Секреты",
       "configured": "Настроены",
       "notConfigured": "Не настроены",
-      "docs": "Документация"
+      "docs": "Документация",
+      "disk": "Disk",
+      "diskValue": "{{used}} used of {{total}} ({{percent}}%)",
+      "link": "Link",
+      "nominal": "Nominal",
+      "degraded": "Degraded",
+      "offline": "Offline",
+      "guide": "Guide",
+      "system": "System",
+      "capacity": "Capacity",
+      "network": "Network",
+      "updates": "Updates",
+      "updateAvailable": "Update available",
+      "upToDate": "Up to date",
+      "diskFree": "Disk free",
+      "dockerStorage": "Docker storage",
+      "dockerStorageValue": "{{total}}, {{reclaimable}} reclaimable",
+      "certificates": "Certificates",
+      "certsAtRisk_one": "{{count}} of {{total}} need attention",
+      "certsAtRisk_few": "{{count}} of {{total}} need attention",
+      "certsAtRisk_many": "{{count}} of {{total}} need attention",
+      "certsAtRisk_other": "{{count}} of {{total}} need attention",
+      "certsOk_one": "{{count}} valid",
+      "certsOk_few": "{{count}} valid",
+      "certsOk_many": "{{count}} valid",
+      "certsOk_other": "{{count}} valid"
     },
     "eyebrow": "Платформа",
     "title": "Общие",
@@ -1307,6 +1340,13 @@
       "title": "Внешний вид",
       "description": "Тема, шрифт, ширина страницы и плотность теперь собраны в одном месте.",
       "open": "Открыть внешний вид"
+    },
+    "product": {
+      "upToDate": "Up to date",
+      "updateAvailable": "Update available",
+      "docs": "Docs",
+      "support": "Support",
+      "email": "Email"
     }
   },
   "emailPage": {
@@ -1737,7 +1777,12 @@
       "testing": "Проверка...",
       "testOk": "«{{name}}»: подключение успешно.",
       "testFailed": "«{{name}}»: не удалось подключиться.",
-      "encryption": "Шифрование дампов"
+      "encryption": "Шифрование дампов",
+      "drill": "Проверка восстановления",
+      "drilling": "Проверка...",
+      "drillOk": "«{{name}}» прошла проверку восстановления.",
+      "drillFailed": "«{{name}}» не прошла проверку восстановления.",
+      "drillDeleteAllowed": "Эти учётные данные могут удалять объекты, поэтому утёкший ключ мог бы стереть копии. Включите блокировку объектов или политику, запрещающую удаление."
     },
     "encryption": {
       "on": "Зашифровано",
@@ -1872,7 +1917,9 @@
       "editAbilities": "Изменить права",
       "selfEditHint": "Нельзя изменить собственные права",
       "disabled": "Отключён",
-      "mustChangePassword": "Требуется смена пароля"
+      "mustChangePassword": "Требуется смена пароля",
+      "rowActions": "Actions for {{email}}",
+      "remove": "Remove"
     },
     "passwordChange": {
       "require": "Потребовать смену пароля",
@@ -1887,7 +1934,11 @@
       "saving": "Сохранение...",
       "required": "{{email}} должен сменить пароль.",
       "cleared": "{{email}} может входить с текущим паролем."
-    }
+    },
+    "pendingCount_one": "{{count}} pending",
+    "pendingCount_other": "{{count}} pending",
+    "pendingCount_few": "{{count}} pending",
+    "pendingCount_many": "{{count}} pending"
   },
   "cliAccessPage": {
     "eyebrow": "Доступ",
@@ -1974,7 +2025,13 @@
       "saved": "Отображаемое имя обновлено",
       "saving": "Сохранение...",
       "counter": "{{used}} из {{max}} символов",
-      "saveError": "Не удалось сохранить отображаемое имя. Проверьте подключение и повторите."
+      "saveError": "Не удалось сохранить отображаемое имя. Проверьте подключение и повторите.",
+      "emailVerifiedTip": "This email address is confirmed.",
+      "emailUnverifiedTip": "This email address is not confirmed yet.",
+      "authPassword": "Password",
+      "authPasskey": "Passkey",
+      "authSso": "Single sign-on",
+      "authLabel": "Sign-in methods"
     },
     "loading": "Загрузка...",
     "loadError": "Не удалось загрузить этот раздел.",
@@ -2146,6 +2203,18 @@
       "useRecoveryCode": "Использовать резервный код",
       "disableAction": "Отключить",
       "disabling": "Отключение..."
+    },
+    "photo": {
+      "upload": "Upload photo",
+      "remove": "Remove photo",
+      "input": "Profile photo file",
+      "uploading": "Uploading photo",
+      "hint": "PNG or JPEG, up to {{max}} KB.",
+      "tip": "Photo rules",
+      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
+      "change": "Change profile photo",
+      "gravatarOn": "Use Gravatar",
+      "gravatarOff": "Stop using Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2442,6 +2511,13 @@
       "uploading": "Загрузка аватара",
       "removeTitle": "Удалить аватар?",
       "removeBody": "Организация вернётся к инициалам."
+    },
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
     }
   },
   "agentsPage": {
@@ -2836,7 +2912,10 @@
     "removeTitle": "Удалить это правило?",
     "removeAllowBody": "После следующего прохода реконсайла, который его удалит, трафик на порт {{port}}/{{protocol}} перестанет разрешаться, если только его не разрешает что-то ещё на этом хосте.",
     "removeDenyBody": "После следующего прохода реконсайла, который его удалит, трафик на порт {{port}}/{{protocol}} перестанет запрещаться.",
-    "removedToast": "Правило файервола удалено."
+    "removedToast": "Правило файервола удалено.",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
   },
   "storageDestinations": {
     "accountLabel": {
@@ -4370,5 +4449,192 @@
       "deleteTitle": "Удалить экспорт {{name}}?",
       "deleteConsequence": "Логи и метрики перестанут отправляться в этот сервис."
     }
+  },
+  "organizationsList": {
+    "intro": "Group related projects under an organization.",
+    "helpLabel": "About organizations",
+    "emptyTitle": "No organizations yet",
+    "emptyDescription": "Organizations keep related projects together. A project with no organization is just as valid.",
+    "defaultBadge": "Default",
+    "projects_one": "{{count}} project",
+    "projects_other": "{{count}} projects",
+    "created": "Created {{when}}",
+    "search": "Search organizations",
+    "sortLabel": "Sort organizations",
+    "sortName": "Name",
+    "sortNewest": "Newest",
+    "noMatches": "No organizations match your search.",
+    "actions": "Actions for {{name}}",
+    "delete": "Delete",
+    "deleteDisabled": "The default organization cannot be deleted.",
+    "deleteHolds_one": "This organization holds {{count}} project.",
+    "deleteHolds_other": "This organization holds {{count}} projects.",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "apps_few": "{{count}} apps",
+    "apps_many": "{{count}} apps",
+    "deleteHolds_few": "This organization holds {{count}} projects.",
+    "deleteHolds_many": "This organization holds {{count}} projects.",
+    "members_few": "{{count}} members",
+    "members_many": "{{count}} members",
+    "projects_few": "{{count}} projects",
+    "projects_many": "{{count}} projects"
+  },
+  "organizationToc": {
+    "overview": "Overview",
+    "profile": "Profile",
+    "env": "Environment variables",
+    "projects": "Projects",
+    "counts": "Organization counts",
+    "variables": "Variables",
+    "danger": "Danger zone",
+    "title": "On this page"
+  },
+  "organizationDetail": {
+    "banner": "Banner",
+    "accent": "Accent",
+    "bannerNames": {
+      "default": "Default",
+      "aurora": "Aurora",
+      "dusk": "Dusk",
+      "grid": "Grid",
+      "topo": "Topo",
+      "mesh": "Mesh",
+      "sunrise": "Sunrise",
+      "slate": "Slate",
+      "forest": "Forest",
+      "ocean": "Ocean",
+      "ember": "Ember"
+    },
+    "accentNames": {
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "amber": "Amber",
+      "rose": "Rose",
+      "teal": "Teal",
+      "slate": "Slate"
+    },
+    "editProfile": "Edit profile",
+    "editTitle": "Edit organization profile",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "projectActions": "Actions for {{name}}",
+    "copyId": "Copy project ID",
+    "removeFromOrg": "Remove from organization",
+    "removed": "{{name}} removed from this organization.",
+    "open": "Open",
+    "fileProject": "File a project here",
+    "noProjects": "No projects in this organization yet",
+    "noProjectsHint": "File a project here from its own detail page to group it with the others.",
+    "manageMembers": "Manage members",
+    "tabVars": "Variables",
+    "tabSecrets": "Secrets",
+    "varsNote": "Inherited by every project in this organization. A project or app can override a key.",
+    "secretsNote": "Write only. Values are never shown again.",
+    "secretsHelpLabel": "About secret variables",
+    "secretsHelp": "Encrypted values shared with every app filed under this organization, resolved fresh at deploy time. A saved value cannot be read back, only replaced or removed.",
+    "dangerNote": "Deleting removes the organization label only. Its projects keep running and become organization-less.",
+    "preview": "Preview",
+    "newTitle": "New organization",
+    "newDescription": "Description (optional)",
+    "create": "Create organization",
+    "creating": "Creating...",
+    "created": "Organization \"{{name}}\" created.",
+    "previewName": "Your organization",
+    "nameLabel": "Name",
+    "newHint": "A name to group related projects under. Pick a look so it is easy to spot.",
+    "askOwner": "Ask an owner",
+    "viewMembers": "View members",
+    "saved": "Organization profile saved."
+  },
+  "imageUpload": {
+    "unsupportedType": "Only PNG or JPEG images work.",
+    "tooLarge": "That image is too large.",
+    "dimensions": "That image has too many pixels.",
+    "invalid": "That file is not a readable image.",
+    "generic": "Upload failed. Try again.",
+    "urlInvalid": "That is not a valid image address.",
+    "urlBlocked": "That address is not allowed.",
+    "urlFetchFailed": "The server could not download that image.",
+    "urlDisabled": "Importing from a URL is turned off.",
+    "fromUrl": "From URL",
+    "urlLabel": "Image address",
+    "urlPlaceholder": "https://example.com/photo.png",
+    "import": "Import",
+    "cancel": "Cancel"
+  },
+  "avatarPicker": {
+    "title": "Profile photo",
+    "showingPhoto": "Showing: uploaded photo",
+    "showingGravatar": "Showing: your Gravatar",
+    "showingGenerated": "Showing: generated avatar",
+    "upload": "Upload",
+    "gravatar": "Gravatar",
+    "generated": "Generated",
+    "drop": "Drop an image or click to choose",
+    "useGravatar": "Use my Gravatar",
+    "gravatarTip": "How Gravatar works",
+    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
+    "done": "Done",
+    "styles": {
+      "solid": "Initials",
+      "duotone": "Duotone",
+      "identicon": "Pattern",
+      "rings": "Rings",
+      "stripes": "Stripes",
+      "dots": "Dots"
+    },
+    "url": "URL",
+    "style": "Style",
+    "paste": "Paste",
+    "fetch": "Fetch",
+    "save": "Save",
+    "cropPreview": "Round crop preview",
+    "gravatarShort": "Use the picture linked to your email.",
+    "gravatarStop": "Turn off Gravatar"
+  },
+  "cpBackupStatus": {
+    "title": "Состояние расписания",
+    "lastOk": "Последняя копия",
+    "lastSkip": "Последний пропуск",
+    "lastSkipHint": "Мало места на диске",
+    "lastError": "Последняя ошибка",
+    "retention": "Хранение",
+    "never": "Никогда",
+    "none": "Нет",
+    "scheduleOff": "Резервные копии по расписанию выключены.",
+    "refresh": "Обновить",
+    "kept": "Хранится копий",
+    "free": "Свободное место на диске",
+    "freeValue": "Свободно {{free}} МБ. Бэкапы приостанавливаются ниже {{floor}} МБ.",
+    "freeLow": "Мало места. Плановые бэкапы будут приостановлены, пока вы не освободите место.",
+    "nextRun": "Следующий бэкап",
+    "nextPrune": "Следующая очистка",
+    "prunePending": "Старых копий к удалению: {{count}}",
+    "nothingToPrune": "Удалять нечего",
+    "off": "Выключено",
+    "drill": "Проверить восстановление",
+    "drilling": "Проверка...",
+    "drillPass": "Проверка восстановления пройдена. Самый свежий бэкап можно восстановить.",
+    "drillFail": "Проверка восстановления не пройдена. Сделайте новый бэкап и проверьте снова.",
+    "drillError": "Не удалось запустить проверку восстановления"
+  },
+  "localBackupStatus": {
+    "title": "Локальные бэкапы",
+    "lastOk": "Последний локальный бэкап",
+    "lastSkip": "Последний пропуск",
+    "lowDisk": "Мало места на диске",
+    "keep": "Хранить",
+    "keepValue_one": "{{count}} бэкап",
+    "keepValue_few": "{{count}} бэкапа",
+    "keepValue_many": "{{count}} бэкапов",
+    "keepValue_other": "{{count}} бэкапа",
+    "floor": "Минимум свободного места",
+    "floorValue": "{{mb}} МБ",
+    "never": "Никогда",
+    "none": "Нет"
   }
 }

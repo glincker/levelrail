@@ -15,6 +15,8 @@ type rawFile struct {
 	Version  string                `yaml:"version"`
 	Services map[string]rawService `yaml:"services"`
 	Domains  map[string]string     `yaml:"x-levelrail-domains"`
+	// Volumes is top-level volumes:, read only for x-levelrail-shared.
+	Volumes map[string]rawTopVolume `yaml:"volumes"`
 	// Networks is top-level networks:, decoded down to just its keys
 	// (a network's driver/config body decodes into the zero-field
 	// struct{} and is discarded): Notices only needs to know whether
@@ -74,6 +76,8 @@ type rawService struct {
 	PublishedTCP []int `yaml:"x-levelrail-published-ports"`
 	// Node is x-levelrail-node: a node name or a key=value label selector.
 	Node string `yaml:"x-levelrail-node"`
+	// VolumeOverlap is x-levelrail-volume-overlap: true lets old and new releases overlap on a writable volume.
+	VolumeOverlap *bool `yaml:"x-levelrail-volume-overlap"`
 	// DependsOnHealthy is filled by Parse from depends_on's long form.
 	DependsOnHealthy []string `yaml:"-"`
 	// DependsOnCompleted is filled by Parse from depends_on's long form.
@@ -468,4 +472,9 @@ func (b *rawBuild) UnmarshalYAML(node *yaml.Node) error {
 	}
 	b.Context, b.Dockerfile = obj.Context, obj.Dockerfile
 	return nil
+}
+
+// rawTopVolume reads the one extension this package honors on a top-level volume.
+type rawTopVolume struct {
+	Shared bool `yaml:"x-levelrail-shared"`
 }

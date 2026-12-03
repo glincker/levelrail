@@ -111,7 +111,7 @@
     },
     "summary": "Проверок пройдено: {{pass}} из {{total}}",
     "allClear": "Все проверки пройдены. Ничего не требует вашего внимания.",
-    "needsAction": "Нужны действия"
+    "needsAction": "Исправить"
   },
   "healthExplain": {
     "label": "Почему",
@@ -551,7 +551,9 @@
     },
     "breadcrumb": {
       "label": "Навигационная цепочка",
-      "home": "Главная"
+      "home": "Главная",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "Главная",
@@ -584,6 +586,7 @@
       "firewall": "Файервол",
       "private-networks": "Приватная сеть",
       "nodes": "Серверы",
+      "clusters": "Kubernetes",
       "network": "Топология",
       "cdn": "CDN и кеши",
       "registry": "Реестр",
@@ -638,7 +641,7 @@
       "changelog": "История изменений",
       "help": "Справка",
       "docs": "Документация",
-      "allNormal": "Все системы в норме",
+      "allNormal": "Всё работает",
       "issues_one": "{{count}} проблема требует внимания",
       "issues_few": "{{count}} проблемы требуют внимания",
       "issues_many": "{{count}} проблем требуют внимания",
@@ -1195,6 +1198,13 @@
       "title": "Не удалось загрузить проекты",
       "description": "{{error}}",
       "retry": "Повторить"
+    },
+    "card": {
+      "actions": "Actions for {{name}}",
+      "pinned": "Pinned",
+      "clone": "Clone",
+      "delete": "Delete",
+      "created": "Created {{when}}"
     }
   },
   "apiError": {

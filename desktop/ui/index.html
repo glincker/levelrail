@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Levelrail</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Levelrail</h1>
+        <button id="refresh" type="button">Refresh</button>
+      </header>
+      <ul id="profiles" aria-live="polite"></ul>
+      <p id="empty" hidden>No servers yet. Add the URL of your Levelrail.</p>
+      <form id="add" autocomplete="off">
+        <label>Name <input id="name" type="text" placeholder="Production" /></label>
+        <label>URL <input id="url" type="url" required placeholder="https://levelrail.example.com" /></label>
+        <button type="submit">Add server</button>
+        <p id="error" role="alert"></p>
+      </form>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

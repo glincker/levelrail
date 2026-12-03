@@ -111,7 +111,7 @@
     },
     "summary": "{{pass}} de {{total}} verificações passam",
     "allClear": "Todas as verificações passam. Nada requer a sua atenção.",
-    "needsAction": "Requer ação"
+    "needsAction": "Corrigir"
   },
   "healthExplain": {
     "label": "Por quê",
@@ -540,7 +540,9 @@
     },
     "breadcrumb": {
       "label": "Trilha de navegação",
-      "home": "Início"
+      "home": "Início",
+      "settings": "Settings",
+      "organizations": "Organizations"
     },
     "navGroup": {
       "home": "Início",
@@ -573,6 +575,7 @@
       "firewall": "Firewall",
       "private-networks": "Rede privada",
       "nodes": "Servidores",
+      "clusters": "Kubernetes",
       "network": "Topologia",
       "cdn": "CDN e caches",
       "registry": "Registry",
@@ -627,7 +630,7 @@
       "changelog": "Changelog",
       "help": "Ajuda",
       "docs": "Documentação",
-      "allNormal": "Todos os sistemas normais",
+      "allNormal": "Tudo está funcionando",
       "issues_one": "{{count}} problema requer atenção",
       "issues_many": "{{count}} problemas requerem atenção",
       "issues_other": "{{count}} problemas requerem atenção"
@@ -1181,6 +1184,13 @@
       "title": "Não foi possível carregar os projetos",
       "description": "{{error}}",
       "retry": "Tentar novamente"
+    },
+    "card": {
+      "actions": "Actions for {{name}}",
+      "pinned": "Pinned",
+      "clone": "Clone",
+      "delete": "Delete",
+      "created": "Created {{when}}"
     }
   },
   "apiError": {

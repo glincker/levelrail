@@ -1,6 +1,8 @@
 package spec
 
 import (
+	"errors"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -47,12 +49,28 @@ func TestParseRuntimeBlockAndRefusedKeys(t *testing.T) {
 	if rt := s.Services["web"].Runtime; rt == nil || rt.Init == nil || rt.Ulimits["nofile"].Hard != 4096 {
 		t.Fatalf("runtime not parsed: %+v", rt)
 	}
-	for _, key := range []string{"cap_add: [SYS_ADMIN]", "privileged: true", "devices: [/dev/fuse]", "security_opt: [seccomp=unconfined]", "network_mode: host", "pid: host"} {
+	for _, key := range []string{"privileged: true", "devices: [/dev/fuse]", "security_opt: [seccomp=unconfined]", "network_mode: host", "pid: host"} {
 		_, err := Parse([]byte(strings.Replace(doc, "      init: true\n", "      "+key+"\n", 1)))
 		name := strings.SplitN(key, ":", 2)[0]
 		if err == nil || !strings.Contains(err.Error(), "runtime."+name+" is not allowed") {
 			t.Errorf("%s: err = %v", name, err)
 		}
+	}
+}
+
+func TestParseRuntimeCapAddValidated(t *testing.T) {
+	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
+	doc := "version: 1\nservices:\n  web:\n    build: {type: image, image: nginx:1}\n    port: 80\n    runtime:\n      cap_add: [%s]\n"
+	SetRuntimeLimitSource(func(_ string) (int, bool) { return 1, true })
+	if _, err := Parse([]byte(fmt.Sprintf(doc, "SYS_ADMIN"))); err == nil || !strings.Contains(err.Error(), "SYS_ADMIN is never allowed") {
+		t.Fatalf("SYS_ADMIN: err = %v", err)
+	}
+	if _, err := Parse([]byte(fmt.Sprintf(doc, "NET_RAW"))); err != nil {
+		t.Fatalf("allowed cap with the gate on: %v", err)
+	}
+	SetRuntimeLimitSource(func(_ string) (int, bool) { return 0, true })
+	if _, err := Parse([]byte(fmt.Sprintf(doc, "NET_RAW"))); err == nil {
+		t.Fatal("allowed cap must be refused with the gate off")
 	}
 }
 
@@ -62,5 +80,54 @@ func TestRuntimeZoneRejected(t *testing.T) {
 	}
 	if err := (&RuntimeOptions{ExtraHosts: []string{"h:fe80::1%eth0"}}).Validate(); err == nil {
 		t.Fatal("zone accepted in extra_hosts")
+	}
+}
+
+func TestRuntimeCapAddRefusals(t *testing.T) {
+	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
+	SetRuntimeLimitSource(func(_ string) (int, bool) { return 1, true })
+	for _, c := range []string{"SYS_ADMIN", "NET_ADMIN", "SYS_PTRACE", "SYS_MODULE", "SYS_RAWIO", "SYS_BOOT", "ALL", "CAP_SYS_ADMIN", "DAC_READ_SEARCH", " SYS_ADMIN ", "sys_admin", "-ALL", "CAP_CAP_SYS_ADMIN", "NET_RAW\u200b", "\u212aILL", "NET_RAW,SYS_ADMIN"} {
+		err := (&RuntimeOptions{CapAdd: []string{c}}).Validate()
+		var ce *CapAddError
+		if !errors.As(err, &ce) || ce.Gated {
+			t.Fatalf("%s: want refusal, got %v", c, err)
+		}
+	}
+	if err := (&RuntimeOptions{CapAdd: []string{"net_raw", "SYS_CHROOT"}}).Validate(); err != nil {
+		t.Fatalf("allowed caps refused: %v", err)
+	}
+}
+
+func TestRuntimeCapAddAndNnpGatedByDefault(t *testing.T) {
+	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
+	SetRuntimeLimitSource(nil)
+	f, tr := false, true
+	var ce *CapAddError
+	if err := (&RuntimeOptions{CapAdd: []string{"NET_RAW"}}).Validate(); !errors.As(err, &ce) || !ce.Gated {
+		t.Fatalf("cap_add must be gated off by default, got %v", err)
+	}
+	if err := (&RuntimeOptions{NoNewPrivileges: &f}).Validate(); err == nil {
+		t.Fatal("no_new_privileges false must be gated off by default")
+	}
+	if err := (&RuntimeOptions{NoNewPrivileges: &tr}).Validate(); err != nil {
+		t.Fatalf("tightening must always pass: %v", err)
+	}
+	if k := (&RuntimeOptions{}).IdentityKey(); k != "" {
+		t.Fatalf("unset options must keep an empty identity key, got %q", k)
+	}
+}
+
+func TestRuntimePidsLimitClamped(t *testing.T) {
+	if err := (&RuntimeOptions{PidsLimit: defaultRuntimePidsMax + 1}).Validate(); err == nil {
+		t.Fatal("pids_limit above the ceiling must be refused")
+	}
+}
+
+func TestRuntimeCapAddSettingZeroOverridesEnvSeed(t *testing.T) {
+	t.Setenv("APP_RUNTIME_CAP_ADD_ENABLED", "1")
+	t.Cleanup(func() { SetRuntimeLimitSource(nil) })
+	SetRuntimeLimitSource(func(_ string) (int, bool) { return 0, true })
+	if err := (&RuntimeOptions{CapAdd: []string{"NET_RAW"}}).Validate(); err == nil {
+		t.Fatal("a saved 0 must refuse cap_add even with the env seed at 1")
 	}
 }

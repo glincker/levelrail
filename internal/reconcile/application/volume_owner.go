@@ -13,3 +13,13 @@ func appLabelValue(desired *store.DesiredService) string { return volumeOwner(de
 func volumeOwner(desired *store.DesiredService, volName string) docker.VolumeOwner {
 	return docker.VolumeOwner{App: desired.Name, Name: volName}
 }
+
+// volumeOwnerFor stamps a volume shared inside one app with the service that
+// owns it, so every sibling passes the same owner check.
+func volumeOwnerFor(desired *store.DesiredService, v store.ServiceVolume) docker.VolumeOwner {
+	o := volumeOwner(desired, v.Name)
+	if v.Owner != "" {
+		o.App = v.Owner
+	}
+	return o
+}

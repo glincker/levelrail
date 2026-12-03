@@ -8,9 +8,11 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/diskguard"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 // ControlPlaneBackupManager is the surface the /system/backups routes need.
@@ -32,6 +34,15 @@ func WithControlPlaneBackups(m ControlPlaneBackupManager) Option {
 // scheduled snapshots are switched off, so it reports unknown, not a warning.
 func WithControlPlaneBackupScheduleDisabled(disabled bool) Option {
 	return func(rt *Router) { rt.cpBackupScheduleOff = disabled }
+}
+
+// cpBackupScheduleDisabled reads cp_backup.interval live; the boot option is
+// only the fallback when no settings service is wired.
+func (rt *Router) cpBackupScheduleDisabled() bool {
+	if rs := rt.RuntimeSettings(); rs != nil {
+		return rs.Duration(context.Background(), runtimesettings.KeyCPBackupInterval) == 0
+	}
+	return rt.cpBackupScheduleOff
 }
 
 func (rt *Router) cpBackupsOrNotImplemented(w http.ResponseWriter) (ControlPlaneBackupManager, bool) {
@@ -78,6 +89,62 @@ func (rt *Router) handleListControlPlaneBackups(w http.ResponseWriter, _ *http.R
 		return
 	}
 	writeJSON(w, http.StatusOK, list)
+}
+
+// controlPlaneBackupStatusResource is the scheduler's last outcome; absent
+// fields mean that outcome has not happened in this process.
+type controlPlaneBackupStatusResource struct {
+	LastOKAt    *time.Time `json:"last_ok_at,omitempty"`
+	LastSkipAt  *time.Time `json:"last_skip_at,omitempty"`
+	LastSkip    string     `json:"last_skip,omitempty"`
+	LastErrorAt *time.Time `json:"last_error_at,omitempty"`
+	LastError   string     `json:"last_error,omitempty"`
+	Retain      int        `json:"retain"`
+	ScheduleOff bool       `json:"schedule_off"`
+	// Rotation view: how many scheduled copies exist, free space against the
+	// guard floor, and when the next run (which also prunes) is due.
+	KeptCount    int        `json:"kept_count"`
+	PrunePending int        `json:"prune_pending"`
+	FreeMB       *int64     `json:"free_mb,omitempty"`
+	MinFreeMB    int        `json:"min_free_mb"`
+	NextRunAt    *time.Time `json:"next_run_at,omitempty"`
+}
+
+// cpRotationReporter is implemented by the real manager; test fakes may skip it.
+type cpRotationReporter interface {
+	Rotation(retain int, interval time.Duration) cpbackup.Rotation
+}
+
+// handleControlPlaneBackupStatus sits beside the list route because the list
+// is a bare array that existing clients decode as one.
+func (rt *Router) handleControlPlaneBackupStatus(w http.ResponseWriter, _ *http.Request) {
+	m, ok := rt.cpBackupsOrNotImplemented(w)
+	if !ok {
+		return
+	}
+	st := cpbackup.LocalBackupStatus()
+	out := controlPlaneBackupStatusResource{
+		LastOKAt: optTime(st.LastOKAt), LastSkipAt: optTime(st.LastSkipAt), LastSkip: st.LastSkip,
+		LastErrorAt: optTime(st.LastErrorAt), LastError: st.LastError,
+		ScheduleOff: rt.cpBackupScheduleDisabled(),
+	}
+	var interval time.Duration
+	if rs := rt.RuntimeSettings(); rs != nil {
+		ctx := context.Background()
+		out.Retain = rs.Int(ctx, runtimesettings.KeyCPBackupRetain)
+		out.MinFreeMB = rs.Int(ctx, runtimesettings.KeyCPBackupMinFreeMB)
+		interval = rs.Duration(ctx, runtimesettings.KeyCPBackupInterval)
+	}
+	if rr, ok := m.(cpRotationReporter); ok {
+		rot := rr.Rotation(out.Retain, interval)
+		out.KeptCount, out.PrunePending = rot.ScheduledCount, rot.PrunePending
+		if rot.FreeKnown {
+			mb := rot.FreeBytes >> 20
+			out.FreeMB = &mb
+		}
+		out.NextRunAt = optTime(rot.NextRunAt)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (rt *Router) handleDownloadControlPlaneBackup(w http.ResponseWriter, r *http.Request) {

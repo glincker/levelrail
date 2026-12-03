@@ -10,14 +10,17 @@ import { toast } from '@/components/ui/toast'
 // internal/reconcile/application's resolveEnv.
 export function OrganizationEnvEditor({
   organizationId,
+  bare = false,
 }: {
   organizationId: string
+  bare?: boolean
 }) {
   const { data: env } = useOrganizationEnv(organizationId)
   const setEnv = useSetOrganizationEnv(organizationId)
 
   return (
     <EnvVarsForm
+      bare={bare}
       title="Shared env vars"
       description="Inherited by every project filed under this organization, and by extension every app in those projects. A project or app declaring the same key overrides the value set here."
       emptyMessage="No shared env vars set."

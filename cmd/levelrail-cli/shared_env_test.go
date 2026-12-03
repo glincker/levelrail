@@ -187,3 +187,34 @@ func TestRun_SharedEnv_Help(t *testing.T) {
 		t.Errorf("stdout = %q, want usage text", stdout)
 	}
 }
+
+func TestRun_SharedEnvRotate(t *testing.T) {
+	var gotPath, gotMethod string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath, gotMethod = r.URL.Path, r.Method
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+
+	stdout, _ := runCLIExpectOK(t, []string{"shared-env", "rotate", "--scope", "project", "--id", "proj_1", "DB_PASS", "--api-url", srv.URL})
+	if gotMethod != http.MethodPost || gotPath != "/api/v1/projects/proj_1/env/secrets/DB_PASS/rotate" {
+		t.Errorf("request = %s %s", gotMethod, gotPath)
+	}
+	if !strings.Contains(stdout, `"DB_PASS" rotated`) {
+		t.Errorf("stdout = %q", stdout)
+	}
+}
+
+func TestRun_CommitSigningSet(t *testing.T) {
+	var gotPath, gotMethod string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath, gotMethod = r.URL.Path, r.Method
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"required":true,"allowed_keys":[]}`))
+	}))
+	defer srv.Close()
+	stdout, _ := runCLIExpectOK(t, []string{"commit-signing", "show", "web", "--api-url", srv.URL})
+	if gotMethod != http.MethodGet || gotPath != "/api/v1/apps/web/commit-signing" || !strings.Contains(stdout, "require signed commits=true") {
+		t.Errorf("%s %s %q", gotMethod, gotPath, stdout)
+	}
+}

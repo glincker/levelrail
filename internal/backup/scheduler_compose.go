@@ -116,7 +116,7 @@ func (s *Scheduler) runScheduledCompose(ctx context.Context, cs ComposeServiceSc
 			slog.String("service_ref", label), slog.String("id", runID), slog.String("error", runErr.Error()))
 		return runErr
 	}
-	keep, olderThan, ok := s.retentionRule(ctx, c.BackupRetain, c.BackupRetainDays)
+	keep, olderThan, ok := s.ruleFor(ctx, c.BackupTargetID, c.BackupRetain, c.BackupRetainDays)
 	if !ok {
 		return nil
 	}

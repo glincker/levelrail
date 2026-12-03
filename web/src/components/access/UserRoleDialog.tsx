@@ -33,9 +33,18 @@ import {
 } from '../../queries/userAccess'
 import type { UserResource } from '../../queries/users'
 
-export function UserRoleDialog({ user }: { user: UserResource }) {
+export function UserRoleDialog({
+  user,
+  controlled,
+}: {
+  user: UserResource
+  /** When set, the dialog has no trigger and a row menu drives it. */
+  controlled?: { open: boolean; onOpenChange: (open: boolean) => void }
+}) {
   const { t } = useTranslation('access')
-  const [open, setOpen] = useState(false)
+  const [innerOpen, setInnerOpen] = useState(false)
+  const open = controlled?.open ?? innerOpen
+  const setOpen = controlled?.onOpenChange ?? setInnerOpen
   const [roleId, setRoleId] = useState(user.role_id ?? '')
   const [grants, setGrants] = useState<string[]>([])
   const { data: roles } = useRoles()
@@ -84,10 +93,12 @@ export function UserRoleDialog({ user }: { user: UserResource }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <IdCardLanyardGlassIcon size="1.4em" />
-        {t('userRole.trigger')}
-      </DialogTrigger>
+      {controlled ? null : (
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <IdCardLanyardGlassIcon size="1.4em" />
+          {t('userRole.trigger')}
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>

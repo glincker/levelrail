@@ -8,12 +8,13 @@ import (
 
 // OneShotJobRequest is the body of POST /api/v1/jobs/runs.
 type OneShotJobRequest struct {
-	App            string   `json:"app"`
-	Command        []string `json:"command"`
-	Completions    int      `json:"completions,omitempty"`
-	Parallelism    int      `json:"parallelism,omitempty"`
-	BackoffLimit   *int     `json:"backoff_limit,omitempty"`
-	TimeoutSeconds int      `json:"timeout_seconds,omitempty"`
+	App            string    `json:"app"`
+	Command        []string  `json:"command"`
+	Completions    int       `json:"completions,omitempty"`
+	Parallelism    int       `json:"parallelism,omitempty"`
+	BackoffLimit   *int      `json:"backoff_limit,omitempty"`
+	TimeoutSeconds int       `json:"timeout_seconds,omitempty"`
+	Spark          *JobSpark `json:"spark,omitempty"`
 }
 
 // OneShotJob is a one-shot job's status.

@@ -9,13 +9,19 @@ import (
 
 // OrganizationProfile mirrors the organization resource with its profile fields.
 type OrganizationProfile struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	CreatedAt   string `json:"created_at"`
-	Slug        string `json:"slug,omitempty"`
-	Description string `json:"description,omitempty"`
-	AvatarURL   string `json:"avatar_url,omitempty"`
-	UpdatedAt   string `json:"updated_at,omitempty"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	CreatedAt    string `json:"created_at"`
+	Slug         string `json:"slug,omitempty"`
+	Description  string `json:"description,omitempty"`
+	AvatarURL    string `json:"avatar_url,omitempty"`
+	UpdatedAt    string `json:"updated_at,omitempty"`
+	Banner       string `json:"banner,omitempty"`
+	Accent       string `json:"accent,omitempty"`
+	ProjectCount int    `json:"project_count"`
+	AppCount     int    `json:"app_count"`
+	MemberCount  int    `json:"member_count"`
+	IsDefault    bool   `json:"is_default"`
 }
 
 // OrganizationEvent is one activity item of an organization.

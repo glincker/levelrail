@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 import {
   BanGlassIcon,
   CircleCheckGlassIcon,
+  EllipsisGlassIcon,
   PlusGlassIcon,
   ShieldGlassIcon,
   TrashGlassIcon,
@@ -19,20 +20,22 @@ import {
   useSystemDoctor,
 } from '../../queries/systemDoctor'
 import type {
+  FirewallRule,
   FirewallRuleAction,
   FirewallRuleProtocol,
 } from '../../types/firewallRule'
 import { DoctorCheckRow } from '@/components/DoctorCheckRow'
 import { HostFirewallCard } from '@/components/HostFirewallCard'
 import { ExposureCard } from '@/components/exposure/ExposureCard'
+import { DataListRow } from '@/components/ui/data-list-row'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { InfoTip } from '@/components/ui/info-tip'
+import { SectionCard } from '@/components/ui/section-card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -55,7 +58,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
 import { useTranslation } from 'react-i18next'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -97,23 +99,17 @@ function FirewallPage() {
       <ExposureCard />
 
       {firewallCheck ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <ShieldGlassIcon
-                className="size-5 text-muted-foreground"
-                aria-hidden="true"
-              />
-              {t('firewallRules.liveStatus')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DoctorCheckRow check={firewallCheck} />
-            <p className="mt-4 text-xs text-muted-foreground">
+        <SectionCard
+          icon={<ShieldGlassIcon className="size-5" />}
+          title={t('firewallRules.liveStatus')}
+          help={
+            <InfoTip label={t('firewallRules.liveStatus')}>
               {t('firewallRules.liveStatusNote')}
-            </p>
-          </CardContent>
-        </Card>
+            </InfoTip>
+          }
+        >
+          <DoctorCheckRow check={firewallCheck} />
+        </SectionCard>
       ) : null}
 
       {rules.length === 0 ? (
@@ -125,72 +121,88 @@ function FirewallPage() {
           action={<AddFirewallRuleDialog />}
         />
       ) : (
-        <div className="rounded-lg border border-border">
-          <Table aria-label={t('a11y.tables.firewallRules', { ns: 'common' })}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('firewallRules.cols.action')}</TableHead>
-                <TableHead>{t('firewallRules.cols.port')}</TableHead>
-                <TableHead>{t('firewallRules.cols.protocol')}</TableHead>
-                <TableHead>{t('firewallRules.cols.source')}</TableHead>
-                <TableHead>{t('firewallRules.cols.label')}</TableHead>
-                <TableHead>{t('firewallRules.cols.added')}</TableHead>
-                <TableHead className="text-right">
-                  {t('firewallRules.cols.actions')}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rules.map((rule) => (
-                <TableRow key={rule.id}>
-                  <TableCell>
-                    <ActionBadge action={rule.action} />
-                  </TableCell>
-                  <TableCell className="font-mono text-foreground">
-                    {rule.port}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground uppercase">
-                    {rule.protocol}
-                  </TableCell>
-                  <TableCell className="font-mono text-muted-foreground">
-                    {rule.source_cidr || t('firewallRules.anywhere')}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {rule.label || t('firewallRules.none')}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {formatDate(rule.created_at)}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <DeleteFirewallRuleDialog rule={rule} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <SectionCard
+          icon={<ShieldGlassIcon className="size-5" />}
+          title={t('firewallRules.rulesTitle')}
+          description={t('firewallRules.rulesCount', { count: rules.length })}
+        >
+          <ul aria-label={t('a11y.tables.firewallRules', { ns: 'common' })}>
+            {rules.map((rule) => (
+              <FirewallRuleRow key={rule.id} rule={rule} />
+            ))}
+          </ul>
+        </SectionCard>
       )}
     </PageTemplate>
   )
 }
 
+function FirewallRuleRow({ rule }: { rule: FirewallRule }) {
+  const { t } = useTranslation('settings')
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const target = `${rule.port}/${rule.protocol.toUpperCase()}`
+  const subtitle = [
+    rule.source_cidr || t('firewallRules.anywhere'),
+    rule.label,
+    formatDate(rule.created_at),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return (
+    <>
+      <DataListRow
+        leading={
+          rule.action === 'deny' ? (
+            <BanGlassIcon className="size-5 text-tone-danger" />
+          ) : (
+            <CircleCheckGlassIcon className="size-5 text-tone-success" />
+          )
+        }
+        title={<span className="font-mono">{target}</span>}
+        subtitle={subtitle}
+        status={<ActionBadge action={rule.action} />}
+        menu={
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t('firewallRules.rowActions', { target })}
+                />
+              }
+            >
+              <EllipsisGlassIcon size="1.4em" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                className="text-destructive"
+                onClick={() => {
+                  setRemoveOpen(true)
+                }}
+              >
+                <TrashGlassIcon size="1.4em" aria-hidden="true" />
+                {t('firewallRules.remove')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+      />
+      <DeleteFirewallRuleDialog
+        rule={rule}
+        open={removeOpen}
+        onOpenChange={setRemoveOpen}
+      />
+    </>
+  )
+}
+
 function ActionBadge({ action }: { action: FirewallRuleAction }) {
   const { t } = useTranslation('settings')
-  if (action === 'deny') {
-    return (
-      <Badge variant="destructive" className="gap-1">
-        <BanGlassIcon className="size-4.5" aria-hidden="true" />
-        {t('firewallRules.deny')}
-      </Badge>
-    )
-  }
   return (
-    <Badge variant="success" className="gap-1">
-      <CircleCheckGlassIcon
-        className="size-4.5 text-tone-success"
-        aria-hidden="true"
-      />
-      {t('firewallRules.allow')}
+    <Badge variant={action === 'deny' ? 'destructive' : 'success'}>
+      {action === 'deny' ? t('firewallRules.deny') : t('firewallRules.allow')}
     </Badge>
   )
 }
@@ -425,16 +437,15 @@ function AddFirewallRuleDialog() {
 
 function DeleteFirewallRuleDialog({
   rule,
+  open,
+  onOpenChange,
 }: {
-  rule: {
-    id: string
-    port: number
-    protocol: string
-    action: FirewallRuleAction
-  }
+  rule: FirewallRule
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation('settings')
-  const [open, setOpen] = useState(false)
+  const setOpen = onOpenChange
   const deleteRule = useDeleteFirewallRule()
 
   function handleOpenChange(next: boolean) {
@@ -446,10 +457,6 @@ function DeleteFirewallRuleDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <TrashGlassIcon size="1.4em" aria-hidden="true" />
-        {t('firewallRules.remove')}
-      </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

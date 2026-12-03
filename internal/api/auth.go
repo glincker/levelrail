@@ -59,6 +59,8 @@ type sessionStore struct {
 	sessions map[string]session
 	ttl      time.Duration
 	lib      *authengine.Sessions
+	// db keeps pinned sessions across a restart; nil keeps them in memory only.
+	db PinnedSessionStore
 }
 
 // newSessionStore builds a sessionStore. ttl <= 0 falls back to defaultSessionTTL.
@@ -77,14 +79,22 @@ func (s *sessionStore) createPinned(principalID string, abilities []string, disp
 	if err != nil {
 		return "", fmt.Errorf("api: generate session token: %w", err)
 	}
-	s.mu.Lock()
-	s.sessions[token] = session{
+	now := time.Now()
+	sess := session{
 		userID:            principalID,
 		principalType:     store.PrincipalTypeToken,
 		pinnedAbilities:   abilities,
 		pinnedDisplayName: displayName,
-		expiresAt:         time.Now().Add(s.ttl),
+		expiresAt:         now.Add(s.ttl),
 	}
+	if s.db != nil {
+		rec := store.PinnedSession{TokenHash: hashToken(token), PrincipalID: principalID, Abilities: abilities, DisplayName: displayName, CreatedAt: now, ExpiresAt: sess.expiresAt}
+		if err := s.db.SavePinnedSession(context.Background(), rec); err != nil {
+			return "", fmt.Errorf("api: persist pinned session: %w", err)
+		}
+	}
+	s.mu.Lock()
+	s.sessions[token] = sess
 	s.mu.Unlock()
 	return token, nil
 }
@@ -110,10 +120,22 @@ func (s *sessionStore) getPinned(token string) (session, bool) {
 	defer s.mu.Unlock()
 	sess, ok := s.sessions[token]
 	if !ok {
-		return session{}, false
+		// After a restart the session lives only in the database.
+		if s.db == nil {
+			return session{}, false
+		}
+		rec, err := s.db.GetPinnedSession(context.Background(), hashToken(token))
+		if err != nil {
+			return session{}, false
+		}
+		sess = session{userID: rec.PrincipalID, principalType: store.PrincipalTypeToken, pinnedAbilities: rec.Abilities, pinnedDisplayName: rec.DisplayName, expiresAt: rec.ExpiresAt}
+		s.sessions[token] = sess
 	}
 	if time.Now().After(sess.expiresAt) {
 		delete(s.sessions, token)
+		if s.db != nil {
+			_ = s.db.DeletePinnedSession(context.Background(), hashToken(token))
+		}
 		return session{}, false
 	}
 	if sess.principalType != store.PrincipalTypeToken {
@@ -124,6 +146,9 @@ func (s *sessionStore) getPinned(token string) (session, bool) {
 
 func (s *sessionStore) revoke(token string) {
 	s.lib.Revoke(context.Background(), token)
+	if s.db != nil {
+		_ = s.db.DeletePinnedSession(context.Background(), hashToken(token))
+	}
 	s.mu.Lock()
 	delete(s.sessions, token)
 	s.mu.Unlock()
@@ -138,6 +163,9 @@ func (s *sessionStore) revokeAllExcept(userID, keepToken string) {
 // revokeAll ends every session of userID, library and pinned alike.
 func (s *sessionStore) revokeAll(userID string) {
 	_ = s.lib.RevokeAll(context.Background(), userID)
+	if s.db != nil {
+		_ = s.db.DeletePinnedSessionsFor(context.Background(), userID)
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for token, sess := range s.sessions {
@@ -420,7 +448,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 
 		rec, err := rt.lookupBearerToken(r.Context(), token)
 		if errors.Is(err, store.ErrAPITokenNotFound) {
-			writeError(w, http.StatusUnauthorized, "invalid token")
+			rt.rejectBadToken(r.Context(), w, r, token, "invalid token")
 			return
 		}
 		if err != nil {
@@ -428,11 +456,11 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 			return
 		}
 		if rec.RevokedAt != nil {
-			writeError(w, http.StatusUnauthorized, "token revoked")
+			rt.rejectBadToken(r.Context(), w, r, token, "token revoked")
 			return
 		}
 		if rec.ExpiresAt != nil && time.Now().After(*rec.ExpiresAt) {
-			writeError(w, http.StatusUnauthorized, "token expired")
+			rt.rejectBadToken(r.Context(), w, r, token, "token expired")
 			return
 		}
 		if gone, oerr := rt.tokenOwnerGone(r.Context(), rec); oerr != nil {
@@ -582,7 +610,11 @@ func (rt *Router) callerHasAbility(r *http.Request, ability string) bool {
 // for IAM policy filtering inside a list handler.
 func (rt *Router) callerPrincipal(r *http.Request) (principalType, principalID string, abilities []string, err error) {
 	if pinned, ok := rt.currentPinnedSession(r); ok {
-		return store.PrincipalTypeToken, pinned.userID, pinned.pinnedAbilities, nil
+		abilities := pinned.pinnedAbilities
+		if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
+			abilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, abilities)
+		}
+		return store.PrincipalTypeToken, pinned.userID, abilities, nil
 	}
 	if userID, ok := rt.currentSessionUserID(r); ok {
 		user, err := rt.auth.GetUserByID(r.Context(), userID)
@@ -645,7 +677,15 @@ func (rt *Router) currentPinnedSession(r *http.Request) (session, bool) {
 	if err != nil {
 		return session{}, false
 	}
-	return rt.sessions.getPinned(c.Value)
+	pinned, ok := rt.sessions.getPinned(c.Value)
+	if !ok {
+		return session{}, false
+	}
+	// Abilities follow the owner on every use, so an ended grant removes them at once.
+	if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
+		pinned.pinnedAbilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, pinned.pinnedAbilities)
+	}
+	return pinned, true
 }
 
 // callerAbilities resolves the requesting principal's own resolved

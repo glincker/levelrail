@@ -62,20 +62,39 @@ func (e *Engine) containers(ctx context.Context, dry, pressure bool) StageResult
 
 // images removes dangling images only. Tagged images, which include every
 // rollback target, are never candidates.
-func (e *Engine) images(ctx context.Context, dry, pressure bool) StageResult {
+func (e *Engine) images(ctx context.Context, p Policy, dry, pressure bool) StageResult {
 	if !pressure {
 		return skipped(StageImages, noPressure)
 	}
-	if dry {
+	if dry || len(p.KeepImages) > 0 {
 		recs, err := e.Docker.ListAllImages(ctx)
 		if err != nil {
 			return failed(StageImages, err)
 		}
 		res := StageResult{Stage: StageImages, Status: StatusRan, Items: []Item{}}
+		rm, canRemove := e.Docker.(imageRemover)
+		if !dry && !canRemove {
+			return skipped(StageImages, "keep list needs per image removal, which this runtime lacks")
+		}
 		for _, r := range recs {
-			if len(r.Tags) == 0 && r.Containers == 0 {
-				res.Items = append(res.Items, Item{Name: shortID(r.ID), SizeBytes: r.SizeBytes, Action: ActionWouldRemove})
+			if len(r.Tags) != 0 || r.Containers != 0 {
+				continue
 			}
+			if p.imageKept(r.Tags, r.RepoDigests, r.ID) {
+				res.Items = append(res.Items, Item{Name: shortID(r.ID), Detail: "matches keep_images", SizeBytes: r.SizeBytes, Action: ActionKept})
+				continue
+			}
+			if dry {
+				res.Items = append(res.Items, Item{Name: shortID(r.ID), SizeBytes: r.SizeBytes, Action: ActionWouldRemove})
+				continue
+			}
+			// Non-forced removal: the daemon refuses an image a container uses.
+			if err := rm.RemoveImage(ctx, r.ID); err != nil {
+				res.Items = append(res.Items, Item{Name: shortID(r.ID), Detail: err.Error(), SizeBytes: r.SizeBytes, Action: ActionKept})
+				continue
+			}
+			res.ReclaimedBytes += r.SizeBytes
+			res.Items = append(res.Items, Item{Name: shortID(r.ID), SizeBytes: r.SizeBytes, Action: ActionRemoved})
 		}
 		return res
 	}

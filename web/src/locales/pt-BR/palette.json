@@ -302,5 +302,7 @@
     "title": "Idioma"
   },
   "resultCount_one": "{{count}} resultado",
-  "resultCount_other": "{{count}} resultados"
+  "resultCount_other": "{{count}} resultados",
+  "switchOrg": "Switch organization",
+  "switchOrgKeywords": "org organization team tenant scope change"
 }

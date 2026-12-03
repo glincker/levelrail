@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CascadeDeleteOption } from './CascadeDeleteOption'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
@@ -22,12 +23,26 @@ export function DeleteOrganizationDialog({
   id,
   name,
   onDeleted,
+  projectCount,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   id: string
   name: string
   onDeleted?: () => void
+  // Known only when the caller has the project list; omitted otherwise.
+  projectCount?: number
+  // Controlled mode (opened from a card menu) renders no trigger button.
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const { t } = useTranslation('settings')
+  const [innerOpen, setInnerOpen] = useState(false)
+  const controlled = controlledOpen !== undefined
+  const open = controlled ? controlledOpen : innerOpen
+  const setOpen = controlled
+    ? (onOpenChange ?? (() => undefined))
+    : setInnerOpen
   const [cascade, setCascade] = useState(false)
   const deleteOrganization = useDeleteOrganization()
 
@@ -40,10 +55,12 @@ export function DeleteOrganizationDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-        <TrashGlassIcon className="size-5" aria-hidden="true" />
-        Delete
-      </DialogTrigger>
+      {controlled ? null : (
+        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+          <TrashGlassIcon className="size-5" aria-hidden="true" />
+          Delete
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5 text-destructive">
@@ -59,6 +76,11 @@ export function DeleteOrganizationDialog({
             organization-less again. This cannot be undone from here.
           </DialogDescription>
         </DialogHeader>
+        {projectCount !== undefined && projectCount > 0 ? (
+          <p className="text-sm text-foreground">
+            {t('organizationsList.deleteHolds', { count: projectCount })}
+          </p>
+        ) : null}
         {deleteOrganization.isError ? (
           <p className="text-sm text-destructive">
             {deleteOrganization.error.message}

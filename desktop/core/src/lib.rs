@@ -1,0 +1,10 @@
+//! Plain logic for the desktop shell. No GUI types, so `cargo test` runs anywhere.
+
+pub mod config;
+pub mod health;
+pub mod nav;
+pub mod profile;
+pub mod status;
+pub mod tray_model;
+pub mod update_config;
+pub mod url_rules;

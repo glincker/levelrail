@@ -1,3 +1,5 @@
+// tag: 72683ce3f4e3
+
 package main
 
 import (
@@ -196,6 +198,11 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetReconcilerLag(reconcilerLagAlertSource{lag: engine.Lag, warn: func(c context.Context) time.Duration {
 		return time.Duration(apiRouter.RuntimeSettings().Int(c, runtimesettings.KeyReconcileLagWarnSeconds)) * time.Second
 	}})
+	auditWatch := &auditChainWatcher{db: db, logger: logger, interval: func(c context.Context) time.Duration {
+		return time.Duration(apiRouter.RuntimeSettings().Int(c, runtimesettings.KeyAuditVerifyIntervalMinutes)) * time.Minute
+	}}
+	alertingEngine.SetAuditChain(auditWatch)
+	go auditWatch.run(ctx)
 	alertingEngine.SetBackupCopy(backupCopyAlertSource{db: db}, backup.CopyLagAlertFromEnv(os.LookupEnv))
 	alertingEngine.SetBackupSizeAnomaly(backupSizeAlertSource{db: db}, func(c context.Context) alerting.BackupSizePolicy {
 		live := apiRouter.RuntimeSettings()
@@ -214,6 +221,8 @@ func (s *bootState) startAlerting() {
 	})
 	alertingEngine.SetRegistryRefresh(registryRefreshSource{db: db})
 	alertingEngine.SetDNSCredentials(apiRouter)
+	alertingEngine.SetSecretRefs(apiRouter)
+	alertingEngine.SetCertWrites(certWriteSource{health: ingressdriver.DefaultCertWriteHealth()})
 	alertingEngine.SetNodeCertThresholds(nodeCertThresholds())
 	alertingEngine.SetTrafficSources(db, alerting.NewSuppressedACMESource(ingressdriver.DefaultACMEFailures(), tlsSuppress))
 	alertingEngine.SetRegistrationExpiry(dnszones.NewRDAP(netguard.NewClient(), dnszones.RDAPOptionsFromEnv()))
@@ -307,9 +316,10 @@ func (s *bootState) startAlerting() {
 			logger.Error("status page sampler stopped", slog.String("error", err.Error()))
 		}
 	}()
-	if localScheduled := controlPlaneBackupInterval(logger) > 0; localScheduled || cpDR != nil {
-		alertingEngine.SetControlPlaneBackups(cpbackup.AlertSource{Local: cpbackup.NewManager(db, agentDataDir), Svc: cpDR, LocalScheduled: localScheduled}, 0)
-	}
+	// Always wired: cp_backup.interval is live, so scheduling can be turned on later.
+	alertingEngine.SetControlPlaneBackups(cpbackup.AlertSource{Local: cpbackup.NewManager(db, agentDataDir), Svc: cpDR, Scheduled: func() bool {
+		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyCPBackupInterval) > 0
+	}}, 0)
 	// Opt-in per app (AutoRollbackOnCrashloop, off by default), so wiring it unconditionally is safe.
 	alertingEngine.SetAutoRollback(db, engine)
 	// Opt-in per app (AutoRollbackOnSLOBurn, off by default), like the crashloop rollback.
@@ -366,6 +376,12 @@ func (s *bootState) startSchedulers() {
 		scheduler.DefaultRetentionHours = func(ctx context.Context) int {
 			return s.apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyBackupDefaultRetentionHours)
 		}
+		scheduler.DefaultLocalKeep = func(ctx context.Context) int {
+			return s.apiRouter.RuntimeSettings().Int(ctx, runtimesettings.KeyBackupLocalKeep)
+		}
+		backup.SetLocalMinFreeSource(func() int {
+			return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyBackupLocalMinFreeMB)
+		})
 		scheduler.RunWindow = func(ctx context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(ctx, runtimesettings.KeyBackupRunWindow)
 		}
@@ -527,13 +543,15 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
-	if interval := controlPlaneBackupInterval(logger); interval > 0 {
-		cpBackups := cpbackup.NewManager(db, agentDataDir)
-		retain := controlPlaneBackupRetain(logger)
-		go cpBackups.Run(ctx, interval, retain, logger)
-	} else {
-		logger.Info("scheduled control plane backups disabled (APP_CONTROL_PLANE_BACKUP_INTERVAL=0)")
-	}
+	cpBackups := cpbackup.NewManager(db, agentDataDir)
+	go cpBackups.RunLive(ctx, func(c context.Context) cpbackup.Tuning {
+		rs := apiRouter.RuntimeSettings()
+		return cpbackup.Tuning{
+			Interval:     rs.Duration(c, runtimesettings.KeyCPBackupInterval),
+			Retain:       rs.Int(c, runtimesettings.KeyCPBackupRetain),
+			MinFreeBytes: int64(rs.Int(c, runtimesettings.KeyCPBackupMinFreeMB)) << 20,
+		}
+	}, logger)
 
 	// Fallback for a PR-closed webhook that never arrived; needs no master key.
 	go sweepOrphanPreviewsOnce(ctx, logger, apiRouter)
@@ -553,6 +571,13 @@ func (s *bootState) startSchedulers() {
 	go func() {
 		if err := apiRouter.RunAuditLogSweeper(ctx, auditLogSweepInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("audit log sweeper stopped", slog.String("error", err.Error()))
+		}
+	}()
+
+	// Ends time-boxed role grants for users who send no request.
+	go func() {
+		if err := apiRouter.RunRoleGrantSweeper(ctx, time.Minute); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("role grant sweeper stopped", slog.String("error", err.Error()))
 		}
 	}()
 

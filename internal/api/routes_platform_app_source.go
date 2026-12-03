@@ -24,6 +24,8 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/secrets/{key}/rotation", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetSecretRotation))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/secrets/{key}/rotation", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteSecretRotation))
 	mux.HandleFunc("POST /api/v1/apps/{name}/secrets/{key}/rotation/rotate", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateSecretNow))
+	mux.HandleFunc("GET /api/v1/apps/{name}/commit-signing", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetCommitSigning))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/commit-signing", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePutCommitSigning))
 	mux.HandleFunc("POST /api/v1/apps/{name}/secrets/{key}/rotate", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateSecretValue))
 	mux.HandleFunc("GET /api/v1/secret-rotation", rt.requireAbility(AbilityRoot, rt.handleListAllSecretRotation))
 

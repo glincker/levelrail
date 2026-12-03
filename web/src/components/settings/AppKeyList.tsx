@@ -1,99 +1,214 @@
-import { useRef } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { RefreshCwGlassIcon } from '@thesvg/ui-react'
-import { Badge } from '@/components/ui/badge'
+import { ChevronDownGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
+import { groupKeys } from '../../lib/keyGroups'
 import type { AppKeyStatus } from '../../queries/encryptionKeys'
 
-const ROW_HEIGHT = 56
-const VIRTUALIZE_ABOVE = 50
-
-function AppKeyRow({
-  entry,
-  onRotate,
-}: Readonly<{ entry: AppKeyStatus; onRotate: (app: string) => void }>) {
-  const { t } = useTranslation('encryptionKeys')
-  const when = new Date(
-    entry.rotated_at ?? entry.created_at,
-  ).toLocaleDateString()
+const SEARCH_ABOVE = 8
+const SEGMENTS = 10
+function AgeBar({
+  age,
+  max,
+  overdue,
+}: Readonly<{ age: number; max: number; overdue: boolean }>) {
+  const lit =
+    max > 0
+      ? Math.min(SEGMENTS, Math.max(1, Math.round((age / max) * SEGMENTS)))
+      : 0
   return (
-    <div className="flex h-14 items-center justify-between gap-3 border-b border-border px-3 last:border-b-0">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium">{entry.app}</span>
-          {entry.overdue ? (
-            <Badge variant="destructive">{t('apps.overdue')}</Badge>
-          ) : null}
-        </div>
-        <p className="truncate text-xs text-muted-foreground">
-          {t('apps.age', { count: entry.age_days })}
-          {' · '}
-          {t('apps.values', { count: entry.value_count })}
-          {' · '}
-          {entry.rotated_at
-            ? t('apps.rotatedOn', { date: when })
-            : t('apps.neverRotated', { date: when })}
-        </p>
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => onRotate(entry.app)}
-        aria-label={`${t('apps.rotate')}: ${entry.app}`}
-      >
-        <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-        {t('apps.rotate')}
-      </Button>
-    </div>
+    <span aria-hidden="true" className="flex w-24 shrink-0 gap-px">
+      {Array.from({ length: SEGMENTS }, (_, i) => (
+        <span
+          key={i}
+          className={cn(
+            'h-1.5 flex-1 rounded-xs',
+            i < lit
+              ? overdue
+                ? 'bg-tone-warning-solid'
+                : 'bg-tone-success-solid'
+              : 'bg-muted',
+          )}
+        />
+      ))}
+    </span>
   )
 }
 
-function VirtualRows({
-  apps,
+function KeyRow({
+  entry,
+  max,
   onRotate,
-}: Readonly<{ apps: AppKeyStatus[]; onRotate: (app: string) => void }>) {
-  const parentRef = useRef<HTMLDivElement>(null)
-  const virtualizer = useVirtualizer({
-    count: apps.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => ROW_HEIGHT,
-    overscan: 8,
-  })
+}: Readonly<{
+  entry: AppKeyStatus
+  max: number
+  onRotate: (app: string) => void
+}>) {
+  const { t } = useTranslation('encryptionKeys')
   return (
-    <div ref={parentRef} className="max-h-80 overflow-auto">
-      <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map((row) => {
-          const entry = apps[row.index]
-          if (!entry) return null
-          return (
-            <div
-              key={row.key}
-              className="absolute top-0 left-0 w-full"
-              style={{ transform: `translateY(${row.start}px)` }}
-            >
-              <AppKeyRow entry={entry} onRotate={onRotate} />
-            </div>
-          )
-        })}
-      </div>
+    <li className="flex min-h-10 items-center gap-3 border-b border-border px-3 py-1 last:border-b-0">
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+        {entry.app}
+      </span>
+      <AgeBar age={entry.age_days} max={max} overdue={entry.overdue} />
+      <span
+        className={cn(
+          'w-16 shrink-0 text-right text-xs tabular-nums',
+          entry.overdue ? 'text-tone-warning' : 'text-muted-foreground',
+        )}
+      >
+        {t('apps.age', { count: entry.age_days })}
+      </span>
+      <span className="hidden w-20 shrink-0 text-right text-xs text-muted-foreground tabular-nums sm:block">
+        {t('apps.values', { count: entry.value_count })}
+      </span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        onClick={() => onRotate(entry.app)}
+        aria-label={`${t('apps.rotate')}: ${entry.app}`}
+        title={t('apps.rotate')}
+      >
+        <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
+      </Button>
+    </li>
+  )
+}
+
+function Group({
+  title,
+  keys,
+  max,
+  defaultOpen,
+  forceOpen,
+  onRotate,
+}: Readonly<{
+  title: string
+  keys: AppKeyStatus[]
+  max: number
+  defaultOpen: boolean
+  forceOpen: boolean
+  onRotate: (app: string) => void
+}>) {
+  const id = useId()
+  const [open, setOpen] = useState(defaultOpen)
+  if (keys.length === 0) return null
+  const shown = open || forceOpen
+  return (
+    <div className="rounded-lg border border-border bg-card">
+      <button
+        type="button"
+        aria-expanded={shown}
+        aria-controls={id}
+        onClick={() => {
+          setOpen(!open)
+        }}
+        className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <ChevronDownGlassIcon
+          size="1.4em"
+          aria-hidden="true"
+          className={cn(
+            'transition-transform motion-reduce:transition-none',
+            !shown && '-rotate-90',
+          )}
+        />
+        {title}
+        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+          {keys.length}
+        </span>
+      </button>
+      {shown ? (
+        <ul id={id} className="max-h-80 overflow-auto border-t border-border">
+          {keys.map((entry) => (
+            <KeyRow
+              key={entry.app}
+              entry={entry}
+              max={max}
+              onRotate={onRotate}
+            />
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }
 
 export function AppKeyList({
   apps,
+  maxAgeDays,
   onRotate,
-}: Readonly<{ apps: AppKeyStatus[]; onRotate: (app: string) => void }>) {
+}: Readonly<{
+  apps: AppKeyStatus[]
+  maxAgeDays: number
+  onRotate: (app: string) => void
+}>) {
+  const { t } = useTranslation('encryptionKeys')
+  const [query, setQuery] = useState('')
+  const [overdueOnly, setOverdueOnly] = useState(false)
+  const searchable = apps.length > SEARCH_ABOVE
+  const needle = query.trim().toLowerCase()
+  const filtered = apps.filter(
+    (a) =>
+      (!overdueOnly || a.overdue) &&
+      (needle === '' || a.app.toLowerCase().includes(needle)),
+  )
+  const groups = groupKeys(filtered)
+  const oldest = apps.reduce((m, a) => (a.age_days > m ? a.age_days : m), -1)
+  const holdsAttention = (list: AppKeyStatus[]) =>
+    list.some((a) => a.overdue || a.age_days === oldest)
+  const all = groupKeys(apps)
+  const filtering = needle !== '' || overdueOnly
+
   return (
-    <div className="rounded-lg border border-border bg-card">
-      {apps.length > VIRTUALIZE_ABOVE ? (
-        <VirtualRows apps={apps} onRotate={onRotate} />
-      ) : (
-        apps.map((entry) => (
-          <AppKeyRow key={entry.app} entry={entry} onRotate={onRotate} />
-        ))
-      )}
+    <div className="space-y-2">
+      {searchable ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            type="search"
+            className="max-w-64"
+            aria-label={t('search.label')}
+            placeholder={t('search.placeholder')}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+            }}
+          />
+          <Button
+            type="button"
+            size="sm"
+            variant={overdueOnly ? 'default' : 'outline'}
+            aria-pressed={overdueOnly}
+            onClick={() => {
+              setOverdueOnly(!overdueOnly)
+            }}
+          >
+            {t('filter.overdue')}
+          </Button>
+        </div>
+      ) : null}
+      <Group
+        title={t('groups.platform')}
+        keys={groups.platform}
+        max={maxAgeDays}
+        defaultOpen={holdsAttention(all.platform)}
+        forceOpen={filtering}
+        onRotate={onRotate}
+      />
+      <Group
+        title={t('groups.apps')}
+        keys={groups.apps}
+        max={maxAgeDays}
+        defaultOpen={holdsAttention(all.apps) && !holdsAttention(all.platform)}
+        forceOpen={filtering}
+        onRotate={onRotate}
+      />
+      {filtered.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('noMatch')}</p>
+      ) : null}
     </div>
   )
 }

@@ -65,6 +65,9 @@ type Deps struct {
 	// Verify judges the new release inside the health window. When nil,
 	// WaitHealthy alone decides.
 	Verify func(ctx context.Context, window time.Duration, want VerifyExpect) (string, error)
+	// SoakProbe answers one health check while the soak window runs. Optional.
+	SoakProbe    func(ctx context.Context) error
+	SoakInterval time.Duration
 	// RestoreUnit puts a saved unit file back and reloads the service manager.
 	RestoreUnit func(ctx context.Context, savedPath string) error
 	// RestoreDB puts the snapshot in place of the live database and returns
@@ -94,6 +97,9 @@ type Request struct {
 	Breaking       []Breaking
 	Acked          []string
 	HealthTimeout  time.Duration
+	// SoakWindow is how long the new release must stay healthy before the
+	// upgrade settles. Zero skips the soak.
+	SoakWindow time.Duration
 }
 
 // Apply runs the upgrade: guard, download, verify, back up, migration dry
@@ -260,6 +266,13 @@ func Apply(ctx context.Context, d Deps, req Request) (Attempt, error) {
 		return "healthz and readyz answered", nil
 	}); err != nil {
 		return r.rollbackAndFinish(ctx, StepHealth, err)
+	}
+	if req.SoakWindow > 0 && d.SoakProbe != nil {
+		if err := r.step(StepSoak, func() (string, error) {
+			return soak(ctx, req.SoakWindow, d.SoakInterval, d.SoakProbe)
+		}); err != nil {
+			return r.rollbackAndFinish(ctx, StepSoak, err)
+		}
 	}
 	a.Outcome, a.FinishedAt = OutcomeSucceeded, d.now()
 	r.save()

@@ -16,7 +16,7 @@ A command is a comment line that starts with the command at the first column, ou
 | --- | --- |
 | `/levelrail redeploy` | Redeploys the app's tracked branch. It deploys the branch tip, not the pull request's code. |
 | `/levelrail rollback` | Rolls back to the newest earlier successful deploy of a different image. |
-| `/levelrail status` | Replies with the running image, the latest deploy and any freeze. Changes nothing. |
+| `/lrail status` | Replies with the running image, the latest deploy and any freeze. Changes nothing. |
 | `/levelrail preview redeploy` | Rebuilds this pull request's preview environment. Needs previews on. |
 | `/levelrail help` | Replies with the supported commands. Only users with write access get the reply. |
 

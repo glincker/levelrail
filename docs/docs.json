@@ -91,6 +91,7 @@
               "install-on-oracle-cloud",
               "local-development",
               "desktop-runtime",
+              "desktop-app",
               "getting-started",
               "zero-to-https",
               "quickstart-one-command",
@@ -235,6 +236,7 @@
               "docker",
               "zero-downtime-deploys",
               "rollout-control",
+              "agent-update-waves",
               "preview-environments",
               "deploy-contexts"
             ],
@@ -383,6 +385,7 @@
               "command-palette",
               "keyboard",
               "lower-infrastructure-cost",
+              "low-scale",
               "cost-estimate",
               "usage-and-cost",
               "cost-explorer",
@@ -879,6 +882,7 @@
           {
             "group": "Developer Tools",
             "pages": [
+              "self-host/spark-local",
               "self-host/tika",
               "self-host/appsmith",
               "self-host/appwrite",
@@ -949,6 +953,7 @@
               "self-host/soketi",
               "self-host/sonarqube",
               "self-host/nexus",
+              "self-host/spark-notebook",
               "self-host/sshwifty",
               "self-host/strapi",
               "self-host/svix",
@@ -1004,6 +1009,7 @@
               "self-host/activemq",
               "self-host/adguard-home",
               "self-host/kafka",
+              "self-host/kafka-cluster",
               "self-host/caddy",
               "self-host/chisel",
               "self-host/cloudflare-ddns",

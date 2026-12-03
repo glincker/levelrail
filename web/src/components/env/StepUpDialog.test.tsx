@@ -110,4 +110,30 @@ describe('StepUpDialog', () => {
       app: 'demo',
     })
   })
+
+  it('stays open when focus or a click lands outside the dialog', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(json({ methods: ['password'], code_required: false })),
+      ),
+    )
+    const onCancel = vi.fn()
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <QueryClientProvider client={createTestQueryClient()}>
+          <StepUpDialog
+            scope={{ action: 'reveal', app: 'demo' }}
+            onVerified={() => undefined}
+            onCancel={onCancel}
+          />
+        </QueryClientProvider>
+      </I18nextProvider>,
+    )
+    const input = await screen.findByLabelText('Password')
+    await userEvent.type(input, 'secret')
+    await userEvent.click(document.body)
+    expect(onCancel).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Password')).toHaveValue('secret')
+  })
 })

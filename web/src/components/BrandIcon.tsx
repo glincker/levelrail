@@ -59,6 +59,7 @@ export type BrandIconName =
   | 'pagerduty'
   | 'microsoft-teams'
   | 'github'
+  | 'gravatar'
   | 'github-actions'
   | 'circleci'
   | 'jenkins'
@@ -173,6 +174,9 @@ export type BrandIconName =
   | 'perplexity'
   | 'vllm'
   | 'lm-studio'
+  | 'kubernetes'
+  | 'amazon-eks'
+  | 'azure-aks'
 
 type LogoComponent = ComponentType<SVGProps<SVGSVGElement>>
 type VariantLogo = ComponentType<SVGProps<SVGSVGElement> & { variant?: string }>
@@ -229,6 +233,7 @@ const LOADERS: Record<
   pagerduty: () => import('@thesvg/react/pagerduty'),
   'microsoft-teams': () => import('@thesvg/react/microsoft-teams'),
   github: () => import('@thesvg/react/github'),
+  gravatar: () => import('@thesvg/react/gravatar'),
   'github-actions': () => import('@thesvg/react/github-actions'),
   circleci: () => import('@thesvg/react/circleci'),
   jenkins: () => import('@thesvg/react/jenkins'),
@@ -345,6 +350,10 @@ const LOADERS: Record<
   perplexity: () => import('@thesvg/react/perplexity'),
   vllm: () => import('@thesvg/react/vllm'),
   'lm-studio': () => import('@thesvg/react/lm-studio'),
+  kubernetes: () => import('@thesvg/react/kubernetes'),
+  'amazon-eks': () =>
+    import('@thesvg/react/aws-amazon-elastic-kubernetes-service'),
+  'azure-aks': () => import('@thesvg/react/azure-kubernetes-services'),
 }
 
 // All names in LOADERS, for callers that enumerate the available marks (a

@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -43,7 +44,7 @@ func TestGkeConnectGateRefusals(t *testing.T) {
 		case "APP_K8S_CLUSTERS_ENABLED", "APP_K8S_ALLOW_PRIVATE_API":
 			return "true", true
 		case "APP_K8S_GKE_ENABLED":
-			return "true", gkeOn
+			return strconv.FormatBool(gkeOn), true
 		case "APP_K8S_GKE_ANY_SERVER_HOST":
 			return "true", anyHost
 		}

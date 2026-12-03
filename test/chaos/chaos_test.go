@@ -14,6 +14,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/failure"
 )
@@ -128,5 +129,43 @@ func TestChaos_SQLiteSurvivesNoSpaceMidTransaction(t *testing.T) {
 	}
 	if err := write(nil); err != nil {
 		t.Fatalf("database not writable after the failure: %v", err)
+	}
+}
+
+// A full data volume (which holds the certificate store and the backup work directory) is typed disk_full,
+// refuses a backup before any file is written, and the guard marks the volume critical.
+func TestChaos_FullDataVolumeUnderCertStoreAndBackupWriter(t *testing.T) {
+	dir := t.TempDir()
+	certDir := filepath.Join(dir, "certificates")
+	if err := os.MkdirAll(certDir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	cert := filepath.Join(certDir, "example.crt")
+	if err := os.WriteFile(cert, []byte("served"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadDir(dir)
+
+	free := int64(50) << 20
+	g := diskguard.New(dir, "", diskguard.Thresholds{LowFree: 1024 << 20, CriticalFree: 512 << 20}, func(string) (int64, int64, error) { return free, int64(8192) << 20, nil }, nil)
+	var low *diskguard.LowDiskError
+	if err := g.Refuse(diskguard.OpBackup); !errors.As(err, &low) {
+		t.Fatalf("backup on a full volume = %v, want a LowDiskError", err)
+	}
+	if got, ok := failure.Classify(failure.Input{Status: "failed", Error: low.Error()}, failure.Options{}); !ok || got.Code != failure.CodeDiskFull {
+		t.Fatalf("classified %q, want %q", got.Code, failure.CodeDiskFull)
+	}
+
+	t.Setenv("APP_DATA_DIR", dir)
+	t.Setenv("APP_MIN_BACKUP_DISK_MB", "999999999")
+	if err := backup.CheckWorkDirSpace(); err == nil {
+		t.Fatal("backup preflight allowed a run on a full work directory")
+	}
+	after, _ := os.ReadDir(dir)
+	if len(after) != len(before) {
+		t.Fatalf("a refused backup left files behind: %d entries, was %d", len(after), len(before))
+	}
+	if b, err := os.ReadFile(cert); err != nil || string(b) != "served" {
+		t.Fatalf("certificate store changed: %q %v", b, err)
 	}
 }

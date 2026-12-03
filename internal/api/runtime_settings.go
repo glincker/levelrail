@@ -42,6 +42,7 @@ func (rt *Router) attachRuntimeSettings(s Store) {
 		rt.logger.Warn("api: capture runtime settings at boot failed", slog.String("error", err.Error()))
 	}
 	rt.runtimeSettings = svc
+	svc.SetWriteGuard(rt.settingWriteGuard)
 	runtimesettings.BindRuntimeLimits(svc)
 	runtimesettings.BindRolloutDefaults(svc)
 	build.SetNetworkResolver(func(ctx context.Context) (string, error) { return svc.StringChecked(ctx, build.KeyBuildNetwork) })
@@ -183,6 +184,9 @@ func (rt *Router) handleSetRuntimeSetting(w http.ResponseWriter, r *http.Request
 	before, err := rt.runtimeSettings.Get(r.Context(), key)
 	if err != nil {
 		rt.writeSettingError(w, "api: set runtime setting", err)
+		return
+	}
+	if rt.refuseRootPasskeyEnable(w, r, key, req.Value) {
 		return
 	}
 	// Operators may write sensitive settings here; stack-driven writers set RefuseSensitive.

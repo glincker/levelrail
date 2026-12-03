@@ -85,7 +85,23 @@ Prerequisites are Go, Node/npm, Python 3 with Playwright, and shot-scraper. Set 
 
 Speed: the web bundle and binary are cached under `${XDG_CACHE_HOME:-$HOME/.cache}/levelrail-screenshots` and rebuilt only when the git HEAD or the `web/`, `cmd/`, `internal/` changes differ (`FORCE_BUILD=1` rebuilds). Dark and light run in parallel, each split into `SHOT_WORKERS` (default 4) `shot-scraper` processes, and every shot waits for the page to be ready (main mounted, no skeleton or `aria-busy`) with only a short floor (`WAIT_FLOOR_MS`, default 800). Subset runs: `ONLY="dashboard-home,apps-list"` (output names without `.png` or `-light`) and `THEMES=dark`. A timing summary prints at the end.
 
+`demo serve` refuses to start on a host that has a Docker socket. There, run it in an isolated Linux root without the socket (a container or VM chroot) and pass `DEMO_URL=http://127.0.0.1:<port>` to `capture-demo.sh` or `refresh.sh`.
+
 Use `capture.sh` for settings, setup and anything that needs real containers (logs, load balancer, database detail). The page list for the demo run lives in `scripts/screenshots/shots-demo.yml`.
+
+## Targeted refresh
+
+`scripts/screenshots/refresh.sh` recaptures only the demo screens a change affects, instead of the whole set. `scripts/screenshots/manifest.json` maps each screenshot id to its route, viewport, scenario, output path and the source globs that affect it (plus a `shared` list such as global CSS). `manifest.hashes.json` stores a hash of each id's inputs from its last capture, so an unchanged screen costs nothing.
+
+```
+scripts/screenshots/refresh.sh --list
+scripts/screenshots/refresh.sh --changed --dry-run          # base: merge base with origin/main
+scripts/screenshots/refresh.sh --changed origin/release/x   # explicit base
+scripts/screenshots/refresh.sh --ids nodes,alerts --preview /tmp/pr-shots
+scripts/screenshots/refresh.sh --files web/src/components/NodesTable.tsx --dry-run
+```
+
+A run starts one demo control plane per scenario and one browser session per theme through `capture-demo.sh` with `ONLY=<ids>`, and replaces the PNGs (dark and `-light`) in place. `--preview DIR` also writes `before/`, `after/` (resized, stripped, size capped by `PREVIEW_WIDTH` and `PREVIEW_MAX_KB`) and `preview.md`, a table with one row per id to paste into a PR description. Demo data only. The disk guard stays: the script refuses below 7 percent free, and writes only to `docs/assets/screenshots`, the hash sidecar and the preview dir. Add the globs for a new screen to the manifest when you add it to `shots-demo.yml`.
 
 ## Files
 

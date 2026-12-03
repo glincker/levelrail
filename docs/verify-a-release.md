@@ -69,6 +69,10 @@ docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ js
 
 `install.sh` always checks the SHA-256 checksum. It checks the signature when `cosign` is installed and the release has a bundle. `levelrail self-upgrade` and the dashboard upgrade verify the signature inside the server and need no `cosign` binary. After the first verified signature the host is pinned and refuses unsigned releases. The settings and the escape hatches are in [Installing](/installing#verifying-release-binaries).
 
+### The CLI installer
+
+`install-cli.sh` and `install-cli.ps1` always check the SHA-256 checksum and refuse to install when it is missing or wrong. Without `cosign` they say so and verify the checksum only. When a release should carry a signature but the bundle cannot be fetched, the install stops. `install-cli.ps1` installs per user, refuses to replace a `levelrail-cli.exe` that does not answer `version` like Levelrail, and leaves an existing `lrail.exe` it did not create untouched. There is no supported way to skip verification.
+
 ## Using a mirror
 
 A mirror changes where bytes come from, not what they must be. Keep these rules:

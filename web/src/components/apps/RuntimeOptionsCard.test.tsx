@@ -27,7 +27,7 @@ const resource = {
   service: 'web',
   revision: 'abc123',
   runtime: {},
-  editable: ['tmpfs', 'ulimits', 'init'],
+  editable: ['tmpfs', 'ulimits', 'init', 'volume_overlap'],
   bounds: {
     tmpfs_max: 8,
     tmpfs_bytes_max: 1,
@@ -56,6 +56,37 @@ describe('RuntimeOptionsCard', () => {
     vi.stubGlobal('fetch', fetchMock)
   })
 
+  // The card also reads the instance settings; answer each URL on its own.
+  function route(get: unknown, putError?: unknown) {
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      if (url.includes('/settings/runtime')) {
+        return Promise.resolve(
+          json({
+            settings: [{ key: 'deploy.stop_first_default', value: true }],
+          }),
+        )
+      }
+      if (init?.method === 'PUT') {
+        return Promise.resolve(putError ? json(putError, 422) : json(get))
+      }
+      return Promise.resolve(json(get))
+    })
+  }
+
+  async function putInit(): Promise<RequestInit> {
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          (c) => (c[1] as RequestInit | undefined)?.method === 'PUT',
+        ),
+      ).toBe(true),
+    )
+    const call = fetchMock.mock.calls.find(
+      (c) => (c[1] as RequestInit | undefined)?.method === 'PUT',
+    ) as [string, RequestInit]
+    return call[1]
+  }
+
   function mount() {
     render(
       <QueryClientProvider client={createTestQueryClient()}>
@@ -67,9 +98,7 @@ describe('RuntimeOptionsCard', () => {
   }
 
   it('sends tmpfs and ulimits with the revision, only for editable keys', async () => {
-    fetchMock
-      .mockResolvedValueOnce(json(resource))
-      .mockResolvedValueOnce(json(resource))
+    route(resource)
     mount()
     await userEvent.type(
       await screen.findByLabelText('Tmpfs mounts'),
@@ -77,8 +106,7 @@ describe('RuntimeOptionsCard', () => {
     )
     await userEvent.type(screen.getByLabelText('Ulimits'), 'nofile=1024:4096')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit]
+    const init = await putInit()
     expect(init.method).toBe('PUT')
     expect((init.headers as Record<string, string>)['If-Match']).toBe(
       '"abc123"',
@@ -91,19 +119,30 @@ describe('RuntimeOptionsCard', () => {
   })
 
   it('shows the server error at its field', async () => {
-    fetchMock.mockResolvedValueOnce(json(resource)).mockResolvedValueOnce(
-      json(
-        {
-          error: 'tmpfs: size required',
-          code: 'invalid_runtime',
-          errors: { tmpfs: 'size is required' },
-        },
-        422,
-      ),
-    )
+    route(resource, {
+      error: 'tmpfs: size required',
+      code: 'invalid_runtime',
+      errors: { tmpfs: 'size is required' },
+    })
     mount()
     await userEvent.type(await screen.findByLabelText('Tmpfs mounts'), '/run')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('size is required')).toBeTruthy()
+  })
+
+  it('writes volume_overlap and shows the instance default', async () => {
+    route({ ...resource, runtime: { volume_overlap: false } })
+    mount()
+    const select = await screen.findByLabelText('During a redeploy')
+    expect((select as HTMLSelectElement).value).toBe('stop')
+    expect(await screen.findByText('instance default: stop first')).toBeTruthy()
+    await userEvent.selectOptions(select, 'keep')
+    expect(screen.getByRole('alert').textContent).toContain('Never use this')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const init = await putInit()
+    expect(
+      (JSON.parse(init.body as string) as { volume_overlap: boolean })
+        .volume_overlap,
+    ).toBe(true)
   })
 })

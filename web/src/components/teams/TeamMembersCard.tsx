@@ -25,6 +25,7 @@ import {
   type TeamResource,
   type TeamRole,
 } from '../../queries/teams'
+import { UserAvatar } from '../UserAvatar'
 import { TeamRoleBadge } from './TeamRoleBadge'
 
 function assignable(myRole: TeamResource['role'], root: boolean): TeamRole[] {
@@ -76,7 +77,14 @@ export function TeamMembersCard({
       header: t('members.email'),
       primary: true,
       cell: (m) => (
-        <span className="font-mono text-xs break-all">{m.email}</span>
+        <span className="flex items-center gap-2">
+          <UserAvatar
+            userId={m.user_id}
+            name={m.display_name || m.email}
+            size="xs"
+          />
+          <span className="font-mono text-xs break-all">{m.email}</span>
+        </span>
       ),
     },
     {

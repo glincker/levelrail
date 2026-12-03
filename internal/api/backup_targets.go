@@ -19,6 +19,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/fielddesc"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -879,4 +880,29 @@ func (rt *Router) handleGetBackupTargetFields(w http.ResponseWriter, _ *http.Req
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+// localBackupStatusResource is the local disk backup outcome of this process
+// plus the live retention settings; absent times mean it has not happened yet.
+type localBackupStatusResource struct {
+	LastOKAt   *time.Time `json:"last_ok_at,omitempty"`
+	LastSkipAt *time.Time `json:"last_skip_at,omitempty"`
+	LastSkip   string     `json:"last_skip,omitempty"`
+	Keep       int        `json:"keep"`
+	MinFreeMB  int        `json:"min_free_mb"`
+}
+
+// handleLocalBackupStatus handles GET /api/v1/backup-targets/local-status.
+// It carries no target data, so it is instance-level like the field descriptors.
+func (rt *Router) handleLocalBackupStatus(w http.ResponseWriter, _ *http.Request) {
+	st := backup.LastLocalStatus()
+	out := localBackupStatusResource{
+		LastOKAt: optTime(st.LastOKAt), LastSkipAt: optTime(st.LastSkipAt), LastSkip: st.LastSkip,
+	}
+	if rs := rt.RuntimeSettings(); rs != nil {
+		ctx := context.Background()
+		out.Keep = rs.Int(ctx, runtimesettings.KeyBackupLocalKeep)
+		out.MinFreeMB = rs.Int(ctx, runtimesettings.KeyBackupLocalMinFreeMB)
+	}
+	writeJSON(w, http.StatusOK, out)
 }

@@ -1,3 +1,5 @@
+// rev: d6be86198b31
+
 package main
 
 import (

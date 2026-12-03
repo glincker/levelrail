@@ -31,6 +31,12 @@ func TestParseImportSchema(t *testing.T) {
 		{"deploy_activity no target", fleetDoc("deploy_activity", ""), true},
 		{"fleet_capacity no target", fleetDoc("fleet_capacity", ""), true},
 		{"attention no target", fleetDoc("attention", ""), true},
+		{"cluster_health no target", fleetDoc("cluster_health", ""), true},
+		{"cluster_nodes no target", fleetDoc("cluster_nodes", ""), true},
+		{"cluster_workloads no target", fleetDoc("cluster_workloads", ""), true},
+		{"rollout_activity no target", fleetDoc("rollout_activity", ""), true},
+		{"apps_on_clusters no target", fleetDoc("apps_on_clusters", ""), true},
+		{"cluster_health with target", fleetDoc("cluster_health", `,"target":{"kind":"app","name":"web"}`), true},
 		{"resource_counts with target", fleetDoc("resource_counts", `,"target":{"kind":"app","name":"web"}`), true},
 		{"fleet_health with target", fleetDoc("fleet_health", `,"target":{"kind":"app","name":"web"}`), true},
 		{"not json", `nope`, false},
@@ -86,5 +92,24 @@ func TestLinkWidget(t *testing.T) {
 				t.Fatalf("Parse error = %v, wantErr %v", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestCloudProviderPacksExist(t *testing.T) {
+	t.Parallel()
+	if err := PacksError(); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"aws": "aws", "azure": "azure", "gcp": "gcp", "kubernetes": "kubernetes"}
+	for _, tp := range Templates() {
+		if src, ok := want[tp.Key]; ok {
+			if len(tp.Requires) != 1 || tp.Requires[0] != src {
+				t.Errorf("pack %s requires %v", tp.Key, tp.Requires)
+			}
+			delete(want, tp.Key)
+		}
+	}
+	if len(want) != 0 {
+		t.Errorf("missing packs: %v", want)
 	}
 }

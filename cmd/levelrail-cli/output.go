@@ -32,6 +32,7 @@ const (
 
 // errors.As unwraps wrapped errors, so classification survives any added context.
 func exitCodeForError(err error) int {
+	// tag: ec7062a6f072
 	var dry *apiclient.DryRunError
 	if errors.As(err, &dry) {
 		return exitOK

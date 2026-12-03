@@ -48,4 +48,4 @@ No numbers are promised. The documents say:
 - **RTO** is however long a person takes to provision, restore and repoint DNS. ADR 047 states this directly.
 - The runbook was run end to end on one machine against a local S3 server. It was not timed and not run across real regions ([Disaster recovery](/disaster-recovery)).
 
-To get a real RPO, set the backup schedule and retention yourself and run the drill regularly. Measure your own RTO.
+To get a real RPO, set the backup schedule and retention yourself and run the drill regularly. Measure your own RTO. Set `cp_dr.drill_target_minutes` to make the doctor warn when a drill takes longer than the time you can accept (0 turns it off).

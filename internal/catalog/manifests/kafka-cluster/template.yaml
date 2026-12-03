@@ -1,0 +1,32 @@
+id: kafka-cluster
+name: Apache Kafka cluster
+description: A three broker Apache Kafka cluster in KRaft mode (no ZooKeeper) with SASL/SCRAM-SHA-512 sign in, topics replicated three times with two in sync, and an optional TLS switch. Brokers are not published on the host, so reach them from other services in this project at kafka-1:9092, kafka-2:9092 and kafka-3:9092 as user admin with the generated password. With TLS on, trust /tls/ca.crt from the kafka_tls volume. Topics are not created automatically.
+icon: network
+category: Infrastructure
+documentation_url: https://kafka.apache.org/documentation/
+source_repo: https://github.com/apache/kafka
+license: Apache-2.0
+license_class: permissive
+license_url: https://github.com/apache/kafka/blob/trunk/LICENSE
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 3221225472
+first_run:
+  - Read the generated admin password from the app secrets, then point clients at kafka-1:9092,kafka-2:9092,kafka-3:9092 with SASL SCRAM-SHA-512 and user admin.
+  - Create topics with kafka-topics.sh from any broker container using the admin client settings, since topics are not created automatically.
+env:
+  - key: KAFKA_TLS
+    label: Encrypt traffic with TLS
+    description: Type on to encrypt client and broker traffic with a self-signed certificate, or off to use SASL over plain connections on the project network. Changing it later needs a redeploy.
+    default: "off"
+domains:
+  - service: kafka-1
+    port: 9092
+    description: This is a TCP broker with no web page, so leave it empty and connect over the project network.
+healthcheck:
+  service: kafka-1
+  port: 9092
+  kind: tcp
+first_boot_seconds: 90

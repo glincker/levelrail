@@ -10,7 +10,7 @@ import (
 func (db *DB) CountRootUsersExcept(ctx context.Context, userID string) (int, error) {
 	var n int
 	err := db.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM users WHERE id != ? AND EXISTS (SELECT 1 FROM json_each(users.abilities) WHERE value = 'root')`,
+		`SELECT COUNT(*) FROM users WHERE id != ? AND EXISTS (SELECT 1 FROM json_each(users.abilities) WHERE value = 'root') AND NOT EXISTS (SELECT 1 FROM role_grants g WHERE g.user_id = users.id AND g.ended_at IS NULL)`,
 		userID).Scan(&n)
 	if err != nil {
 		return 0, fmt.Errorf("store: count root users: %w", err)
@@ -22,7 +22,7 @@ func (db *DB) CountRootUsersExcept(ctx context.Context, userID string) (int, err
 func (db *DB) CountRootUsersOutsideRole(ctx context.Context, roleID string) (int, error) {
 	var n int
 	err := db.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM users WHERE COALESCE(role_id, '') != ? AND EXISTS (SELECT 1 FROM json_each(users.abilities) WHERE value = 'root')`,
+		`SELECT COUNT(*) FROM users WHERE COALESCE(role_id, '') != ? AND EXISTS (SELECT 1 FROM json_each(users.abilities) WHERE value = 'root') AND NOT EXISTS (SELECT 1 FROM role_grants g WHERE g.user_id = users.id AND g.ended_at IS NULL)`,
 		roleID).Scan(&n)
 	if err != nil {
 		return 0, fmt.Errorf("store: count root users outside role: %w", err)

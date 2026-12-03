@@ -60,5 +60,25 @@
   },
   "title": "暗号化キー",
   "description": "すべてのシークレットはアプリごとのデータキーで暗号化され、それらのキーはマスターキーで保護されています。1つのキーが使われる期間を限定するため、ローテーションしてください。",
-  "guide": "キーのローテーションガイド"
+  "guide": "キーのローテーションガイド",
+  "descriptionShort": "Keys that encrypt this instance's secrets.",
+  "noMatch": "No keys match.",
+  "groups": {
+    "platform": "Platform",
+    "apps": "Apps and mail"
+  },
+  "search": {
+    "label": "Search keys",
+    "placeholder": "Search keys"
+  },
+  "filter": {
+    "overdue": "Needs rotation"
+  },
+  "summary": {
+    "maxAgeOff": "No age limit",
+    "rotateAll": "Rotate all",
+    "keys_other": "{{count}} keys",
+    "oldest_other": "oldest {{count}} days",
+    "maxAge_other": "Max age {{count}} days"
+  }
 }

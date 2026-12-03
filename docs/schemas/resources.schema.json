@@ -80,6 +80,7 @@
         "type": {
           "description": "Kind of alert rule. Decides which other fields apply, such as metric, comparator and threshold for a threshold rule.",
           "enum": [
+            "audit_chain_broken",
             "backup_copy_behind",
             "backup_failed",
             "backup_missing",
@@ -2011,6 +2012,13 @@
     "runtime": {
       "additionalProperties": false,
       "properties": {
+        "cap_add": {
+          "description": "Extra capabilities from a short fixed list; needs the runtime.cap_add_enabled setting.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "cap_drop": {
           "description": "Linux capabilities to drop, such as NET_RAW or ALL.",
           "items": {
@@ -2034,6 +2042,10 @@
         },
         "init": {
           "description": "Run a minimal init as PID 1 to reap zombies and forward signals.",
+          "type": "boolean"
+        },
+        "no_new_privileges": {
+          "description": "false turns no-new-privileges off; needs the runtime.no_new_privileges_off_enabled setting.",
           "type": "boolean"
         },
         "pids_limit": {
@@ -2102,6 +2114,10 @@
           },
           "description": "Resource limits: nofile, nproc, cpu, core, stack, memlock, fsize. An integer sets soft and hard.",
           "type": "object"
+        },
+        "volume_overlap": {
+          "description": "true lets the old and new release overlap on a writable volume during a deploy, so there is no downtime. Never set it on a database or broker. Unset follows the deploy.stop_first_default setting.",
+          "type": "boolean"
         }
       },
       "type": "object"

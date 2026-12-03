@@ -7,6 +7,16 @@ import {
   PageRailSection,
 } from '@/components/shell/PageRail'
 import { Badge } from '@/components/ui/badge'
+import {
+  TelemetryGauge,
+  TelemetryLink,
+  TelemetryPanel,
+  TelemetryRow,
+  TelemetrySection,
+} from '@/components/ui/TelemetryPanel'
+import { formatBytes } from '@/lib/format'
+import { diskState } from '@/lib/diskLevels'
+import { certificatesQueryOptions } from '../../queries/certificates'
 import { HelpLink } from '../HelpLink'
 import { formatAbsolute } from '../../lib/dateFormat'
 import { usePasskeys } from '../../queries/passkeys'
@@ -73,51 +83,128 @@ export function SecurityRail() {
   )
 }
 
-/** GeneralRail shows where this instance is served from and the state of its core dependencies. */
+/** GeneralRail is the telemetry column: system, capacity and network readouts from data already loaded here. */
 export function GeneralRail() {
   const { t } = useTranslation('settings')
   const { data: status } = useSystemStatus()
   const updates = useQuery(updatesQueryOptions())
+  const certs = useQuery(certificatesQueryOptions())
   const version = updates.data?.current_version
+  const total = status.data_dir_total_bytes
+  const free = status.data_dir_free_bytes
+  const hasDisk = total !== undefined && total > 0 && free !== undefined
+  const used = hasDisk ? total - free : 0
+  const usedPercent = hasDisk ? Math.round((used / total) * 100) : 0
+  const docker = status.docker_disk_usage
+  const dockerTotal = docker
+    ? docker.images_total_bytes +
+      docker.containers_total_bytes +
+      docker.volumes_total_bytes +
+      docker.build_cache_total_bytes
+    : 0
+  const dockerReclaimable = docker
+    ? docker.images_reclaimable_bytes +
+      docker.containers_reclaimable_bytes +
+      docker.volumes_reclaimable_bytes +
+      docker.build_cache_reclaimable_bytes
+    : 0
+  const certList = certs.data ?? []
+  const certsAtRisk = certList.filter((c) => c.status !== 'healthy').length
 
   return (
-    <PageRail>
-      <PageRailSection title={t('generalPage.rail.instance')}>
-        <PageRailRow label={t('generalPage.rail.url')}>
-          <span className="font-mono text-xs break-all">
-            {window.location.origin}
-          </span>
-        </PageRailRow>
+    <TelemetryPanel label={t('generalPage.rail.label')}>
+      <TelemetrySection title={t('generalPage.rail.system')}>
+        <TelemetryRow label={t('generalPage.rail.url')}>
+          {window.location.origin}
+        </TelemetryRow>
         {version ? (
-          <PageRailRow label={t('generalPage.rail.version')}>
-            <span className="font-mono text-xs">{version}</span>
-          </PageRailRow>
+          <TelemetryRow label={t('generalPage.rail.version')}>
+            {version}
+          </TelemetryRow>
         ) : null}
-      </PageRailSection>
-      <PageRailSection title={t('generalPage.rail.health')}>
-        <PageRailRow label={t('generalPage.rail.docker')}>
-          <Badge variant={status.docker_connected ? 'success' : 'destructive'}>
-            {status.docker_connected
-              ? t('generalPage.rail.connected')
-              : t('generalPage.rail.disconnected')}
-          </Badge>
-        </PageRailRow>
-        <PageRailRow label={t('generalPage.rail.secrets')}>
-          <Badge variant={status.secrets_configured ? 'success' : 'warning'}>
-            {status.secrets_configured
-              ? t('generalPage.rail.configured')
-              : t('generalPage.rail.notConfigured')}
-          </Badge>
-        </PageRailRow>
-      </PageRailSection>
-      <PageRailSection title={t('generalPage.rail.docs')}>
-        <HelpLink
-          path="/troubleshooting"
-          label={t('generalPage.help')}
-          variant="inline"
+        {updates.data ? (
+          <TelemetryRow
+            label={t('generalPage.rail.updates')}
+            state={updates.data.update_available ? 'warn' : 'ok'}
+          >
+            {updates.data.update_available
+              ? t('generalPage.rail.updateAvailable')
+              : t('generalPage.rail.upToDate')}
+          </TelemetryRow>
+        ) : null}
+        <TelemetryLink
+          label={t('generalPage.rail.docker')}
+          state={status.docker_connected ? 'ok' : 'fault'}
+          stateText={
+            status.docker_connected
+              ? t('generalPage.rail.nominal')
+              : t('generalPage.rail.offline')
+          }
         />
-      </PageRailSection>
-    </PageRail>
+        <TelemetryLink
+          label={t('generalPage.rail.secrets')}
+          state={status.secrets_configured ? 'ok' : 'warn'}
+          stateText={
+            status.secrets_configured
+              ? t('generalPage.rail.nominal')
+              : t('generalPage.rail.degraded')
+          }
+        />
+      </TelemetrySection>
+      {hasDisk || docker ? (
+        <TelemetrySection title={t('generalPage.rail.capacity')}>
+          {hasDisk ? (
+            <TelemetryGauge
+              label={t('generalPage.rail.disk')}
+              fraction={used / total}
+              state={diskState(usedPercent)}
+              valueText={t('generalPage.rail.diskValue', {
+                used: formatBytes(used),
+                total: formatBytes(total),
+                percent: usedPercent,
+              })}
+            />
+          ) : null}
+          {hasDisk ? (
+            <TelemetryRow label={t('generalPage.rail.diskFree')}>
+              {formatBytes(free)}
+            </TelemetryRow>
+          ) : null}
+          {docker ? (
+            <TelemetryRow label={t('generalPage.rail.dockerStorage')}>
+              {t('generalPage.rail.dockerStorageValue', {
+                total: formatBytes(dockerTotal),
+                reclaimable: formatBytes(dockerReclaimable),
+              })}
+            </TelemetryRow>
+          ) : null}
+        </TelemetrySection>
+      ) : null}
+      {certList.length > 0 ? (
+        <TelemetrySection title={t('generalPage.rail.network')}>
+          <TelemetryRow
+            label={t('generalPage.rail.certificates')}
+            state={certsAtRisk > 0 ? 'warn' : 'ok'}
+          >
+            {certsAtRisk > 0
+              ? t('generalPage.rail.certsAtRisk', {
+                  count: certsAtRisk,
+                  total: certList.length,
+                })
+              : t('generalPage.rail.certsOk', { count: certList.length })}
+          </TelemetryRow>
+        </TelemetrySection>
+      ) : null}
+      <TelemetrySection title={t('generalPage.rail.docs')}>
+        <TelemetryRow label={t('generalPage.rail.guide')}>
+          <HelpLink
+            path="/troubleshooting"
+            label={t('generalPage.help')}
+            variant="inline"
+          />
+        </TelemetryRow>
+      </TelemetrySection>
+    </TelemetryPanel>
   )
 }
 

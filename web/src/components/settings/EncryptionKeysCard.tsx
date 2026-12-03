@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { TelemetryLed } from '@/components/ui/TelemetryPanel'
 import { toast } from '@/components/ui/toast'
 import { HelpLink } from '@/components/HelpLink'
 import { RotateMasterKeyDialog } from '@/components/RotateMasterKeyDialog'
@@ -56,6 +57,7 @@ function PolicyForm({ status }: Readonly<{ status: EncryptionKeysStatus }>) {
 
   return (
     <form
+      id="key-policy"
       className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault()
@@ -256,6 +258,7 @@ export function EncryptionKeysCard() {
 
   const masterAge = status.master_key.age_days
   const apps = status.apps
+  const oldestAge = apps.reduce((m, a) => Math.max(m, a.age_days), 0)
   const rotatingAll = target?.all === true
 
   return (
@@ -271,19 +274,9 @@ export function EncryptionKeysCard() {
                 {t('title')}
                 <HelpLink path="/master-key-rotation" label={t('guide')} />
               </CardTitle>
-              <CardDescription>{t('description')}</CardDescription>
+              <CardDescription>{t('descriptionShort')}</CardDescription>
             </div>
           </div>
-          {apps.length > 0 ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setTarget({ all: true })}
-            >
-              <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-              {t('apps.rotateAll')}
-            </Button>
-          ) : null}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -295,17 +288,52 @@ export function EncryptionKeysCard() {
           />
         ))}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
-          <span className="text-sm font-medium">{t('master.title')}</span>
-          <span className="text-sm text-muted-foreground">
-            {masterAge === undefined
-              ? t('master.never')
-              : t('master.age', { count: masterAge })}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
+          <span className="flex items-center gap-2">
+            <TelemetryLed
+              state={
+                status.master_key.overdue
+                  ? 'fault'
+                  : masterAge === undefined
+                    ? 'warn'
+                    : 'ok'
+              }
+            />
+            <span className="font-medium">{t('master.title')}</span>
+            <span className="text-muted-foreground">
+              {masterAge === undefined
+                ? t('master.never')
+                : t('master.age', { count: masterAge })}
+            </span>
           </span>
+          <span className="text-muted-foreground tabular-nums">
+            {t('summary.keys', { count: apps.length })}
+            {apps.length > 0
+              ? ` · ${t('summary.oldest', { count: oldestAge })}`
+              : ''}
+          </span>
+          <a
+            href="#key-policy"
+            className="text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            {status.policy.max_key_age_days > 0
+              ? t('summary.maxAge', { count: status.policy.max_key_age_days })
+              : t('summary.maxAgeOff')}
+          </a>
+          {apps.length > 0 ? (
+            <Button
+              className="ml-auto"
+              variant="outline"
+              size="sm"
+              onClick={() => setTarget({ all: true })}
+            >
+              <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
+              {t('summary.rotateAll')}
+            </Button>
+          ) : null}
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-sm font-medium">{t('apps.title')}</h3>
           {apps.length === 0 ? (
             <EmptyState
               compact
@@ -315,6 +343,7 @@ export function EncryptionKeysCard() {
           ) : (
             <AppKeyList
               apps={apps}
+              maxAgeDays={status.policy.max_key_age_days}
               onRotate={(app) => setTarget({ service: app })}
             />
           )}

@@ -25,6 +25,7 @@ const (
 	envFootprintPhase  = "FOOTPRINT_PHASE"
 	envFootprintIdle   = "APP_FOOTPRINT_IDLE_SECONDS"
 	envFootprintRecord = "FOOTPRINT_RECORD"
+	envFootprintBudget = "APP_FOOTPRINT_RSS_BUDGET_MB"
 	footprintResultTag = "FOOTPRINT_RESULT "
 	footprintBaseline  = "testdata/footprint_baseline.json"
 	rssGrowthLimit     = 1.15
@@ -125,6 +126,9 @@ func TestFootprint(t *testing.T) {
 	if lo.Goroutines >= std.Goroutines || lo.Loops >= std.Loops {
 		t.Errorf("minimal must start less than standard: goroutines %d vs %d, loops %d vs %d", lo.Goroutines, std.Goroutines, lo.Loops, std.Loops)
 	}
+	if budget, ok := rssBudgetMB(os.Getenv(envFootprintBudget)); ok && lo.RSSMB > budget {
+		t.Errorf("minimal profile idle RSS %.1f MB exceeds %s=%.0f", lo.RSSMB, envFootprintBudget, budget)
+	}
 
 	key := func(mode string) string { return runtime.GOOS + "/" + mode }
 	baseline := footprintBaselineFile{}
@@ -161,6 +165,26 @@ func TestFootprint(t *testing.T) {
 		if r.RSSMB > want.RSSMB*rssGrowthLimit {
 			t.Errorf("%s: idle RSS %.1f MB is more than 15 percent over baseline %.1f MB", mode, r.RSSMB, want.RSSMB)
 		}
+	}
+}
+
+// rssBudgetMB parses the optional budget; unset or invalid means no assertion, never a built-in number.
+func rssBudgetMB(raw string) (float64, bool) {
+	v, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
+	if err != nil || v <= 0 {
+		return 0, false
+	}
+	return v, true
+}
+
+func TestRSSBudgetUnsetSkips(t *testing.T) {
+	for _, raw := range []string{"", " ", "abc", "0", "-5"} {
+		if _, ok := rssBudgetMB(raw); ok {
+			t.Errorf("%q should not set a budget", raw)
+		}
+	}
+	if v, ok := rssBudgetMB("200"); !ok || v != 200 {
+		t.Errorf("200 should parse, got %v %v", v, ok)
 	}
 }
 

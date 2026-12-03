@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/scheduledtask"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
@@ -61,10 +62,12 @@ type scheduledTaskResource struct {
 	Mode        string   `json:"mode,omitempty"`
 	Command     []string `json:"command"`
 	// HTTP is the request an http-mode job sends instead of running Command.
-	HTTP     *jobHTTPResource `json:"http,omitempty"`
-	Schedule string           `json:"schedule"`
-	Timezone string           `json:"timezone,omitempty"`
-	Enabled  bool             `json:"enabled"`
+	HTTP *jobHTTPResource `json:"http,omitempty"`
+	// Spark builds Command, memory cap and timeout for a spark-submit job; it is write-only.
+	Spark    *scheduledtask.SparkSubmit `json:"spark,omitempty"`
+	Schedule string                     `json:"schedule"`
+	Timezone string                     `json:"timezone,omitempty"`
+	Enabled  bool                       `json:"enabled"`
 	// ConcurrencyPolicy is allow, forbid (skip), replace, queue or queue-one.
 	ConcurrencyPolicy string `json:"concurrency_policy"`
 	// OverlapPolicy is the read-only overlap name of ConcurrencyPolicy.
@@ -326,6 +329,10 @@ func (rt *Router) handleCreateScheduledTask(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	if err := rt.applySparkPreset(r.Context(), req.Spark, &req); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if err := validateScheduledTaskInput(&req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -499,6 +506,10 @@ func (rt *Router) handleUpdateScheduledTask(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	if err := rt.applySparkPreset(r.Context(), req.Spark, &req); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if err := validateScheduledTaskInput(&req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -637,6 +648,8 @@ type scheduledTaskRunResource struct {
 	Mode         string     `json:"mode,omitempty"`
 	Message      string     `json:"message,omitempty"`
 	Output       string     `json:"output,omitempty"`
+	// DriverLogPath is the full spark-submit driver log on the app volume; the output is cut to the usual limit.
+	DriverLogPath string `json:"driver_log_path,omitempty"`
 	// OutputWithheld is set when the run printed output the caller may not read without read_sensitive.
 	OutputWithheld bool `json:"output_withheld,omitempty"`
 }
@@ -647,6 +660,7 @@ func toJobRunResource(run store.ScheduledTaskRun, withOutput bool) scheduledTask
 		ScheduledFor: run.ScheduledFor, StartedAt: run.StartedAt, FinishedAt: run.FinishedAt, ExitCode: run.ExitCode,
 		DurationMS: run.DurationMS, Attempts: run.Attempts, NodeID: run.NodeID, Mode: run.Mode, Message: run.Message,
 	}
+	res.DriverLogPath = scheduledtask.SparkDriverLogPath(run.Output)
 	if withOutput {
 		res.Output = run.Output
 	}

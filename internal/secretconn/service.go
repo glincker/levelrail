@@ -593,3 +593,11 @@ func (s *Service) savedPolicy(ctx context.Context, typ string, p Policy, resolve
 	}
 	return pol, nil
 }
+
+// CheckRefs reports each reference's state through the resolver, never a value.
+func (s *Service) CheckRefs(ctx context.Context, refs []secretsource.Ref) []secretsource.RefHealth {
+	if s.Sources == nil {
+		return nil
+	}
+	return s.Sources.CheckRefs(ctx, refs)
+}

@@ -1,5 +1,7 @@
+// id: 5fd764997dc4
+
 import { NewAppPreflight } from './PreflightPanel'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
@@ -50,6 +52,12 @@ import {
   ProjectSelectField,
 } from './PlacementFields'
 import { RegistryImagePicker } from './RegistryImagePicker'
+
+const DockerHubTagPopover = lazy(() =>
+  import('./newapp/DockerHubTagPopover').then((m) => ({
+    default: m.DockerHubTagPopover,
+  })),
+)
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
 import { targetErrorKey, useK8sTargetState } from '../lib/k8sTarget'
 
@@ -363,6 +371,17 @@ export function CreateAppFields({
             placeholder={t('fields.imagePlaceholder')}
             {...register('image')}
           />
+          <Suspense fallback={null}>
+            <DockerHubTagPopover
+              image={watch('image') ?? ''}
+              onPick={(ref) =>
+                setValue('image', ref, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
+            />
+          </Suspense>
           <FieldHint>{t('fields.imageHint')}</FieldHint>
           <FieldError errors={[formState.errors.image]} />
         </Field>

@@ -29,6 +29,7 @@ const (
 	TriggerManual           = "manual"
 	TriggerDiskFix          = "disk_fix"
 	TriggerNodeGuardrail    = "node_guardrail"
+	TriggerAutoReclaim      = "auto_reclaim"
 	historyKeep             = 200
 	maxAttemptsPerPass      = 500
 	maxVolumeRemovalsPerRun = 5
@@ -191,7 +192,7 @@ func (e *Engine) Run(ctx context.Context, opts Options) (Report, error) {
 		run   func() StageResult
 	}{
 		{StageContainers, func() StageResult { return eng.containers(ctx, opts.DryRun, pressure) }},
-		{StageImages, func() StageResult { return eng.images(ctx, opts.DryRun, pressure) }},
+		{StageImages, func() StageResult { return eng.images(ctx, policy, opts.DryRun, pressure) }},
 		{StageBuildCache, func() StageResult { return eng.buildCache(ctx, policy, opts.DryRun, pressure, now) }},
 		{StageVolumes, func() StageResult { return eng.volumes(ctx, policy, opts.DryRun, volPressure, now) }},
 		{StageAttempts, func() StageResult { return eng.attempts(ctx, policy, opts.DryRun, now) }},

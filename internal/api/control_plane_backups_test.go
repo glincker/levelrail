@@ -122,3 +122,26 @@ func TestControlPlaneBackups_RequireRoot(t *testing.T) {
 	}
 	assertRoutesRequireAuth(t, rt, []routeCase{{http.MethodGet, "/api/v1/system/backups"}})
 }
+
+func TestControlPlaneBackups_Status(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouterWithCPBackups(t)
+	cookie := loginTestSession(t, rt, db)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/system/backups/status", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200: %s", rec.Code, rec.Body.String())
+	}
+	var got map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := got["retain"]; !ok {
+		t.Fatalf("missing retain: %v", got)
+	}
+	for _, k := range []string{"kept_count", "prune_pending", "min_free_mb"} {
+		if _, ok := got[k]; !ok {
+			t.Fatalf("missing %s: %v", k, got)
+		}
+	}
+}

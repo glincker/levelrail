@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
+  ChevronDownGlassIcon,
   RefreshCwGlassIcon,
   WrenchGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { TelemetryLed } from '@/components/ui/TelemetryPanel'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
@@ -36,10 +39,13 @@ const RISK_VARIANT: Record<FixRisk, 'success' | 'warning' | 'destructive'> = {
 export function FixAction({
   fix,
   autoApply = false,
+  compact = false,
   onResult,
 }: {
   fix: Fix
   autoApply?: boolean
+  /** One slim row with the explanation behind a disclosure. */
+  compact?: boolean
   /** Called after any apply or re-check, so a page can refresh the check it shows. */
   onResult?: (r: FixResult) => void
 }) {
@@ -49,6 +55,8 @@ export function FixAction({
   const [confirm, setConfirm] = useState(false)
   const [param, setParam] = useState(fix.param?.default ?? '')
   const [result, setResult] = useState<FixResult | null>(null)
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
 
   const auto = fix.kind === 'auto'
   const rateLimited = fix.state === 'rate_limited'
@@ -88,6 +96,175 @@ export function FixAction({
           onResult?.(r)
         },
       },
+    )
+  }
+
+  if (compact) {
+    const note = fix.reason || fix.detail || fix.why
+    const notable = fix.risk !== 'safe' || !fix.reversible
+    return (
+      <div className="rounded-md border border-border">
+        <div className="flex min-h-11 items-center gap-2 px-3 py-1">
+          <TelemetryLed state="warn" />
+          <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-2">
+            <p className="shrink-0 text-sm font-medium text-foreground">
+              {fix.title}
+            </p>
+            <p
+              className="min-w-0 truncate text-xs text-muted-foreground"
+              title={note}
+            >
+              {note}
+            </p>
+          </div>
+          {notable ? (
+            <Badge
+              variant={RISK_VARIANT[fix.risk]}
+              title={`${t(`risk.${fix.risk}`)}, ${fix.reversible ? t('reversible') : t('irreversible')}`}
+            >
+              {t(fix.risk === 'safe' ? 'irreversible' : `risk.${fix.risk}`)}
+            </Badge>
+          ) : null}
+          {auto && isRoot ? (
+            <Button
+              type="button"
+              size="sm"
+              disabled={apply.isPending || rateLimited}
+              onClick={() => {
+                setConfirm(true)
+              }}
+            >
+              {apply.isPending ? t('applying') : t('fixShort')}
+            </Button>
+          ) : null}
+          {isRoot && (!auto || result) ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              disabled={apply.isPending}
+              aria-label={t('recheck')}
+              title={t('recheck')}
+              onClick={run}
+            >
+              <RefreshCwGlassIcon size="1.4em" />
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={t(open ? 'hideDetails' : 'showDetails')}
+            title={t(open ? 'hideDetails' : 'showDetails')}
+            onClick={() => {
+              setOpen(!open)
+            }}
+          >
+            <ChevronDownGlassIcon
+              size="1.4em"
+              className={cn(
+                'transition-transform motion-reduce:transition-none',
+                open && 'rotate-180',
+              )}
+            />
+          </Button>
+        </div>
+        <div
+          id={panelId}
+          className={cn(
+            'grid transition-[grid-template-rows] duration-200 motion-reduce:transition-none',
+            open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+          )}
+        >
+          <div className="min-h-0 overflow-hidden" inert={!open}>
+            <div className="space-y-2 border-t border-border px-3 py-2">
+              <p className="text-sm text-muted-foreground">{fix.why}</p>
+              {fix.reason ? (
+                <p className="text-sm text-muted-foreground">{fix.reason}</p>
+              ) : null}
+
+              {fix.changes.length > 0 ? (
+                <div>
+                  <p className="text-xs font-medium text-foreground">
+                    {t('willChange')}
+                  </p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
+                    {fix.changes.map((c) => (
+                      <li key={c.label + (c.detail ?? '')}>
+                        {c.label}
+                        {c.detail ? `: ${c.detail}` : ''}
+                        {c.bytes ? ` (${formatBytes(c.bytes)})` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {fix.blocked && !rateLimited ? (
+                <p className="text-xs text-muted-foreground">{fix.blocked}</p>
+              ) : null}
+              {rateLimited ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('rateLimited')}
+                </p>
+              ) : null}
+
+              {auto && fix.param ? (
+                <div>
+                  <label
+                    className="text-xs font-medium text-foreground"
+                    htmlFor={`fix-${fix.id}`}
+                  >
+                    {t('paramLabel')}
+                  </label>
+                  <Input
+                    id={`fix-${fix.id}`}
+                    list={`fix-${fix.id}-options`}
+                    value={param}
+                    placeholder={t('paramPlaceholder')}
+                    onChange={(e) => {
+                      setParam(e.target.value)
+                    }}
+                  />
+                  <datalist id={`fix-${fix.id}-options`}>
+                    {fix.param.options.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </datalist>
+                </div>
+              ) : null}
+
+              {apply.isError ? (
+                <p role="alert" className="text-xs text-destructive">
+                  {apply.error.message}
+                </p>
+              ) : null}
+              {result ? <FixResultLine result={result} /> : null}
+              {fix.command && !auto ? (
+                <FixCli steps={[{ command: fix.command }]} />
+              ) : null}
+            </div>
+          </div>
+        </div>
+        <ConfirmDialog
+          open={confirm}
+          onOpenChange={setConfirm}
+          title={t('confirmTitle')}
+          description={t('confirmBody', { title: fix.title })}
+          consequences={fix.changes.map(
+            (c) => c.label + (c.detail ? `: ${c.detail}` : ''),
+          )}
+          confirmLabel={t('apply')}
+          pendingLabel={t('applying')}
+          pending={apply.isPending}
+          error={apply.isError ? apply.error.message : null}
+          onConfirm={run}
+        />
+      </div>
     )
   }
 

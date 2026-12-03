@@ -16,7 +16,7 @@ Experimental. Set `APP_VM_EXPERIMENTAL=on` to use the `vm` commands. The checks 
 
 ```bash
 brew install lima
-levelrail doctor macos
+lrail doctor macos
 APP_VM_EXPERIMENTAL=on levelrail vm init
 APP_VM_EXPERIMENTAL=on levelrail vm status
 ```

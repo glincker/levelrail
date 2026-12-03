@@ -1,7 +1,7 @@
 {
   "deviceLogin": {
     "tableLabel": "Ожидающие входы через CLI",
-    "bannerTitle": "Вход через CLI ждёт вашего одобрения",
+    "bannerTitle": "Вход через командную строку ждёт вашего одобрения",
     "bannerMore_one": "Ещё {{count}} вход ожидает.",
     "bannerMore_few": "Ещё {{count}} входа ожидают.",
     "bannerMore_many": "Ещё {{count}} входов ожидают.",

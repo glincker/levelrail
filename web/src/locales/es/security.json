@@ -32,7 +32,7 @@
   },
   "status": {
     "pass": "Correcto",
-    "fail": "Requiere acción",
+    "fail": "Corregir",
     "recommended": "Recomendado",
     "unknown": "Desconocido"
   },

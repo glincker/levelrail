@@ -32,6 +32,15 @@ type SessionLinkTokenStore interface {
 	ClaimSessionLinkToken(ctx context.Context, id string) error
 }
 
+// PinnedSessionStore persists sessions minted from API token session links so
+// they survive a restart. It is optional: without it they stay in memory.
+type PinnedSessionStore interface {
+	SavePinnedSession(ctx context.Context, s store.PinnedSession) error
+	GetPinnedSession(ctx context.Context, tokenHash string) (store.PinnedSession, error)
+	DeletePinnedSession(ctx context.Context, tokenHash string) error
+	DeletePinnedSessionsFor(ctx context.Context, principalID string) error
+}
+
 // InviteStore is the store surface the team-invite flow needs: always
 // set, part of the core Store interface, same shape as
 // PasswordResetTokenStore above.

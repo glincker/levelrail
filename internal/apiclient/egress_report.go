@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"strconv"
 	"time"
 )
 
@@ -29,4 +30,29 @@ type EgressReport struct {
 // AppEgressReport calls GET /api/v1/apps/{name}/egress-report.
 func (c *Client) AppEgressReport(ctx context.Context, name string) (EgressReport, error) {
 	return getJSON[EgressReport](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/egress-report")
+}
+
+// EgressLogRecord is one saved lookup in an app's dry run log.
+type EgressLogRecord struct {
+	App    string    `json:"app"`
+	QName  string    `json:"qname"`
+	Reason string    `json:"reason,omitempty"`
+	SeenAt time.Time `json:"seen_at"`
+}
+
+// EgressLog is the body of GET /api/v1/apps/{name}/egress-log.
+type EgressLog struct {
+	App            string            `json:"app"`
+	RetentionHours int               `json:"retention_hours"`
+	Message        string            `json:"message,omitempty"`
+	Records        []EgressLogRecord `json:"records"`
+}
+
+// AppEgressLog calls GET /api/v1/apps/{name}/egress-log. A limit of 0 uses the server default.
+func (c *Client) AppEgressLog(ctx context.Context, name string, limit int) (EgressLog, error) {
+	path := "/api/v1/apps/" + PathEscape(name) + "/egress-log"
+	if limit > 0 {
+		path += "?limit=" + strconv.Itoa(limit)
+	}
+	return getJSON[EgressLog](ctx, c, path)
 }

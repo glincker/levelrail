@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -34,7 +35,7 @@ func TestEksConnectGateStoresSealedAndSignsTokens(t *testing.T) {
 		case "APP_K8S_CLUSTERS_ENABLED", "APP_K8S_ALLOW_PRIVATE_API":
 			return "true", true
 		case "APP_K8S_EKS_ENABLED":
-			return "true", eksOn
+			return strconv.FormatBool(eksOn), true
 		case "APP_K8S_EKS_ANY_SERVER_HOST":
 			return "true", anyHost
 		}

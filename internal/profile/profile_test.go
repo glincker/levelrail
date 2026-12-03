@@ -148,3 +148,20 @@ func TestSuiteEnablesEveryExperimentalFeatureAndMinimalNone(t *testing.T) {
 		t.Errorf("standard must keep today's defaults, got %+v", s)
 	}
 }
+
+func TestMinimalEnvDefaultsBoundLogsAndBuilds(t *testing.T) {
+	want := map[string]string{"APP_CONTAINER_LOG_MAX_SIZE_MB": "10", "APP_CONTAINER_LOG_MAX_FILES": "3", "APP_BUILD_MAX_PARALLEL": "1"}
+	unset := env(nil)
+	for k, v := range want {
+		if got, ok := Lookup(unset, Minimal)(k); !ok || got != v {
+			t.Errorf("%s = %q, %v; want %q", k, got, ok, v)
+		}
+		if _, ok := Lookup(unset, Standard)(k); ok {
+			t.Errorf("%s must not be seeded outside minimal", k)
+		}
+	}
+	explicit := env(map[string]string{"APP_BUILD_MAX_PARALLEL": "4"})
+	if v, _ := Lookup(explicit, Minimal)("APP_BUILD_MAX_PARALLEL"); v != "4" {
+		t.Errorf("explicit env must win, got %q", v)
+	}
+}

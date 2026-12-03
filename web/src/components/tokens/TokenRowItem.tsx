@@ -1,6 +1,17 @@
 import { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BotGlassIcon } from '@thesvg/ui-react'
+import {
+  BotGlassIcon,
+  EllipsisGlassIcon,
+  RefreshCwGlassIcon,
+  TrashGlassIcon,
+} from '@thesvg/ui-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/status-badge'
@@ -144,18 +155,45 @@ export const TokenRowItem = memo(function TokenRowItem({
             >
               {tn('edit.button')}
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={platform}
-              aria-label={ts('tokens.rotateLabel', { name: token.name })}
-              onClick={() => {
-                onRotate(token)
-              }}
-            >
-              {ts('tokens.rotate')}
-            </Button>
-            <RevokeTokenDialog token={token} />
+            <RevokeTokenDialog
+              token={token}
+              renderTrigger={(openRevoke) => (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={ts('tokens.rowActions', {
+                          name: token.name,
+                        })}
+                      />
+                    }
+                  >
+                    <EllipsisGlassIcon size="1.4em" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      disabled={platform}
+                      onClick={() => {
+                        onRotate(token)
+                      }}
+                    >
+                      <RefreshCwGlassIcon size="1.4em" />
+                      {ts('tokens.rotate')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-destructive"
+                      onClick={openRevoke}
+                    >
+                      <TrashGlassIcon size="1.4em" />
+                      {ts('tokens.revoke')}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            />
             {editing ? (
               <EditTokenNetworksDialog
                 token={token}

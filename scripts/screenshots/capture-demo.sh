@@ -10,7 +10,8 @@
 # Requires: Go, sqlite3 (optional, release rows), Node/npm, Python 3 with playwright, and shot-scraper on PATH.
 # Env: OUT_DIR (default docs/assets/screenshots), SCALE_FACTOR (device pixel ratio, default 1), NO_OPTIMIZE=1, KEEP_SCRATCH=1, SHOT_WORKERS (parallel
 # shot-scraper processes per theme, default 4), ONLY="name1,name2" (output names),
-# THEMES="dark,light", FORCE_BUILD=1 (ignore the build cache), WAIT_FLOOR_MS (default 800).
+# THEMES="dark,light", FORCE_BUILD=1 (ignore the build cache), WAIT_FLOOR_MS (default 800),
+# DEMO_URL (shoot an already running demo instance, skips build, seed and serve).
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -69,9 +70,22 @@ pick_port() {
   return 1
 }
 
-HTTP_PORT="$(pick_port 8095)" || fail "no free HTTP port found near 8095"
-BASE_URL="http://127.0.0.1:${HTTP_PORT}"
-log "using HTTP port $HTTP_PORT"
+if [ -n "${DEMO_URL:-}" ]; then
+  BASE_URL="${DEMO_URL%/}"
+  log "using the running demo instance at $BASE_URL"
+  curl -s "$BASE_URL/api/v1/demo" | grep -q '"enabled":[[:space:]]*true' || fail "DEMO_URL is not a demo instance"
+else
+  HTTP_PORT="$(pick_port 8095)" || fail "no free HTTP port found near 8095"
+  BASE_URL="http://127.0.0.1:${HTTP_PORT}"
+  log "using HTTP port $HTTP_PORT"
+fi
+
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright}"
+T_BUILD=0
+T_SEED=0
+
+# DEMO_URL skips build, seed and serve, for hosts where demo serve refuses to start.
+if [ -z "${DEMO_URL:-}" ]; then
 
 # --- build ----------------------------------------------------------------
 
@@ -110,8 +124,6 @@ T_BUILD="$(( $(date +%s) - T_BUILD0 ))"
 
 # --- seed and serve -----------------------------------------------------------
 
-export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/Library/Caches/ms-playwright}"
-
 T_SEED0="$(date +%s)"
 log "seeding demo data"
 APP_BRAND_FILE="$REPO_ROOT/brand.yaml" APP_DATA_DIR="$DATA_DIR" "$BIN" demo seed --seed 1 --scenario "${SCENARIO:-calm}" >"$SCRATCH_DIR/seed.log" 2>&1 \
@@ -149,6 +161,8 @@ until curl -s "$BASE_URL/api/v1/demo" | grep -q '"enabled":[[:space:]]*true'; do
 done
 log "demo server ready"
 T_SEED="$(( $(date +%s) - T_SEED0 ))"
+
+fi
 
 # --- login ----------------------------------------------------------------------
 
@@ -202,7 +216,7 @@ sed -e "s#__BASE_URL__#${BASE_URL}#g" -e "s#__OUT_DIR__#${OUT_DIR}#g" -e "s#__CH
   "$SCRIPT_DIR/shots-demo.yml" >"$BASE_CFG"
 
 # Page-ready condition: main mounted and no loading skeleton or busy region left.
-WAIT_FOR_JS="document.querySelector('main') !== null && !document.querySelector('[aria-busy=true], [data-slot=skeleton]')"
+WAIT_FOR_JS="document.querySelector('main') !== null && !document.querySelector('[aria-busy=true], [data-slot=skeleton], .animate-pulse.bg-muted')"
 
 T_CAP0="$(date +%s)"
 CHUNKS="$(python3 "$SCRIPT_DIR/shard.py" "$BASE_CFG" "$SCRATCH_DIR/shots" "$SHOT_WORKERS" "$ONLY" "$WAIT_FLOOR_MS" "$WAIT_FOR_JS" "$THEMES")" \

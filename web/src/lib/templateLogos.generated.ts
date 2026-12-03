@@ -206,6 +206,7 @@ export const TEMPLATE_LOGO_LOADERS: Record<
   'jupyter-notebook-python': () => import('@thesvg/react/jupyter'),
   jupyterhub: () => import('@thesvg/react/jupyter'),
   kafka: () => import('@thesvg/react/kafka'),
+  'kafka-cluster': () => import('@thesvg/react/kafka'),
   kanboard: () => import('@thesvg/react/kanboard'),
   karakeep: () => import('@thesvg/react/karakeep'),
   karma: () => import('@thesvg/react/karma'),

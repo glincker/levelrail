@@ -1,30 +1,29 @@
-import { useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { FolderGlassIcon } from '@thesvg/ui-react'
 import {
   organizationDetailQueryOptions,
   useOrganization,
 } from '../../queries/organizations'
 import { organizationEnvQueryOptions } from '../../queries/organizationEnv'
 import { projectListQueryOptions, useProjects } from '../../queries/projects'
-import {
-  PROJECT_LIST_GRID,
-  ProjectRow,
-  RowSkeleton,
-} from '../../components/ProjectRow'
+import { PROJECT_LIST_GRID, RowSkeleton } from '../../components/ProjectRow'
 import { OrgHome } from '../../components/organizations/OrgHome'
-import { OrgProfileCard } from '../../components/organizations/OrgProfileCard'
 import { teamListQueryOptions } from '../../queries/teams'
 import { useIsRoot } from '../../hooks/useIsRoot'
+import { OrgEditProfile } from '../../components/organizations/OrgEditProfile'
+import {
+  OrgDangerSection,
+  OrgMembersCard,
+  OrgProjectsSection,
+  OrgVariablesSection,
+} from '../../components/organizations/OrgSections'
+import { orgAccess } from '@/lib/orgAccess'
+import { resolveAccent } from '@/lib/orgPresets'
+import { PageToc, type TocItem } from '../../components/PageToc'
+import { useTranslation } from 'react-i18next'
 import { Breadcrumbs } from '../../components/Breadcrumbs'
-import { DeleteOrganizationDialog } from '../../components/DeleteOrganizationDialog'
-import { OrganizationEnvEditor } from '../../components/OrganizationEnvEditor'
-import { SharedEnvSecretsCard } from '../../components/SharedEnvSecretsCard'
 import { routeErrorMessage } from '../../lib/apiError'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { EmptyState } from '../../components/ui/empty-state'
 import { PageHeader } from '@/components/shell/PageHeader'
 
 // Organization detail route: the org's own name plus every project
@@ -55,101 +54,67 @@ function OrganizationDetailPage() {
   const { data: teams } = useQuery(teamListQueryOptions())
   const team = teams?.find((tm) => tm.id === id)
   const isDefault = team?.default === true
-  const canManage =
-    root || (!isDefault && (team?.role === 'owner' || team?.role === 'admin'))
-  const parentRef = useRef<HTMLDivElement>(null)
-
-  const virtualizer = useVirtualizer({
-    count: orgProjects.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 60,
-    overscan: 8,
-  })
+  const access = orgAccess(team?.role, root, isDefault)
+  const canManage = access.canEdit && (root || !isDefault)
+  const { t } = useTranslation('settings')
+  const toc: TocItem[] = [
+    { id: 'org-overview', label: t('organizationToc.overview') },
+    { id: 'org-projects', label: t('organizationToc.projects') },
+    ...(access.canSeeVariables
+      ? [{ id: 'org-variables', label: t('organizationToc.variables') }]
+      : []),
+    ...(access.canDelete
+      ? [{ id: 'org-danger', label: t('organizationToc.danger') }]
+      : []),
+  ]
 
   return (
-    <div className="space-y-6">
+    <div
+      className="space-y-6"
+      data-org-accent={resolveAccent(organization.accent)}
+    >
       <PageHeader
         breadcrumb={<Breadcrumbs organizationId={id} />}
         title={organization.name}
-        actions={
-          <DeleteOrganizationDialog
-            id={organization.id}
-            name={organization.name}
+      />
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_12rem]">
+        <div className="min-w-0 space-y-8 pb-6">
+          <section id="org-overview" className="scroll-mt-20 space-y-3">
+            <OrgHome
+              organization={organization}
+              actions={
+                canManage ? (
+                  <OrgEditProfile
+                    organization={organization}
+                    isDefault={isDefault}
+                  />
+                ) : undefined
+              }
+            />
+            <OrgMembersCard orgId={id} canManage={access.canManageMembers} />
+          </section>
+          <OrgProjectsSection
+            orgId={id}
+            projects={orgProjects}
+            access={access}
+          />
+          <OrgVariablesSection orgId={id} access={access} />
+          <OrgDangerSection
+            organization={organization}
+            isDefault={isDefault}
+            access={access}
+            projectCount={orgProjects.length}
             onDeleted={() => {
               void navigate({ to: '/settings/organizations' })
             }}
           />
-        }
-      />
-
-      <OrgHome organization={organization} />
-      <OrgProfileCard
-        organization={organization}
-        canManage={canManage}
-        isDefault={isDefault}
-      />
-
-      <OrganizationEnvEditor organizationId={id} />
-      <SharedEnvSecretsCard scope="organization" id={id} />
-
-      {orgProjects.length === 0 ? (
-        <EmptyState
-          icon={<FolderGlassIcon className="size-6" />}
-          title="No projects filed under this organization yet"
-          description="File a project into this organization from the project's own detail page."
-          action={
-            <Link
-              to="/projects"
-              className="inline-block text-sm text-foreground underline"
-            >
-              Go to projects
-            </Link>
-          }
-        />
-      ) : (
-        <div
-          ref={parentRef}
-          className="h-[70vh] overflow-auto rounded-lg border border-border bg-card"
-        >
-          <div
-            className={`${PROJECT_LIST_GRID} sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-[13px] font-medium text-muted-foreground`}
-          >
-            <span aria-hidden="true" />
-            <span>Name</span>
-            <span>Created</span>
-            <span aria-hidden="true" />
-          </div>
-          <div
-            style={{
-              height: virtualizer.getTotalSize(),
-              position: 'relative',
-            }}
-          >
-            {virtualizer.getVirtualItems().map((virtualRow) => {
-              const project = orgProjects[virtualRow.index]
-              if (!project) {
-                return null
-              }
-              return (
-                <div
-                  key={virtualRow.key}
-                  data-index={virtualRow.index}
-                  ref={virtualizer.measureElement}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    transform: `translateY(${virtualRow.start}px)`,
-                  }}
-                >
-                  <ProjectRow project={project} />
-                </div>
-              )
-            })}
-          </div>
         </div>
-      )}
+        <PageToc
+          items={toc}
+          variant="list"
+          title={t('organizationToc.title')}
+        />
+      </div>
     </div>
   )
 }

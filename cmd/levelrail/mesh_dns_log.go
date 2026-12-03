@@ -60,3 +60,28 @@ func (m *appIPMap) refresh(client *docker.Client, logger *slog.Logger) {
 	}
 	m.ips = ips
 }
+
+// persistMeshDNSQueryLog restores the saved log at boot and saves it on an interval while retention is set.
+func persistMeshDNSQueryLog(ctx context.Context, qlog *network.QueryLog, settings *runtimesettings.Service, path string, logger *slog.Logger) {
+	retention := func() time.Duration {
+		return time.Duration(settings.Int(ctx, runtimesettings.KeyDNSQueryLogRetention)) * time.Hour
+	}
+	if err := qlog.LoadFile(path, retention(), time.Now()); err != nil {
+		logger.Warn("mesh dns: restore query log failed", slog.String("error", err.Error()))
+	}
+	go func() {
+		t := time.NewTicker(time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				_ = qlog.SaveFile(path, retention(), time.Now())
+				return
+			case <-t.C:
+				if err := qlog.SaveFile(path, retention(), time.Now()); err != nil {
+					logger.Warn("mesh dns: save query log failed", slog.String("error", err.Error()))
+				}
+			}
+		}
+	}()
+}

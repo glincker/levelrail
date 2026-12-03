@@ -2,7 +2,6 @@ import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { DashboardPending } from './DashboardPending'
 import { useDashboardTabs } from '@/hooks/useDashboardTabs'
 import {
   METRICS_TAB,
@@ -16,7 +15,9 @@ import { useDashboards } from '@/queries/customDashboards'
 import { useSetupGuide } from '@/queries/setupGuide'
 import { DashboardTabBar } from './DashboardTabBar'
 import { ManageMenu } from './ManageMenu'
+import { ImportBoardDialog } from './ImportBoardDialog'
 import { NewDashboardDialog } from './NewDashboardDialog'
+import { PackSuggestion } from './PackSuggestion'
 import { RenameBoardDialog } from './RenameBoardDialog'
 import { useBoardActions } from './useBoardActions'
 
@@ -62,6 +63,7 @@ export function DashboardViews({
   )
   const [starterOpen, setStarterOpen] = useState(false)
   const [renaming, setRenaming] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [editing, setEditing] = useState(false)
   const actions = useBoardActions((id) => {
@@ -89,7 +91,8 @@ export function DashboardViews({
   const current = rows.find((d) => d.id === savedDashboardId(tabs.selected))
 
   let body: ReactNode = start
-  if (waiting) body = <DashboardPending />
+  // Only the panel waits: the tab bar above is already live.
+  if (waiting) body = <Skeleton aria-busy="true" className="h-64 w-full" />
   else if (tabs.selected === METRICS_TAB) {
     body = (
       <MetricsView
@@ -143,21 +146,27 @@ export function DashboardViews({
             onStarter={() => {
               setStarterOpen(true)
             }}
-            onImportFile={(f) => void actions.importFile(f)}
+            onImport={() => {
+              setImporting(true)
+            }}
             onEdit={() => {
               setEditing((e) => !e)
             }}
             onRename={() => {
               setRenaming(true)
             }}
-            onExport={() => {
-              if (current) actions.exportBoard(current)
+            onExport={(format) => {
+              if (current) actions.exportBoard(current, format)
             }}
             onDelete={() => {
               setDeleting(true)
             }}
           />
         }
+      />
+      <PackSuggestion
+        busy={actions.busy}
+        onAdd={(doc) => actions.create(doc)}
       />
       <div
         role="tabpanel"
@@ -179,6 +188,22 @@ export function DashboardViews({
           })
         }}
       />
+      {importing ? (
+        <ImportBoardDialog
+          busy={actions.busy}
+          onOpenChange={setImporting}
+          onImport={(text) => {
+            actions.importText(text, () => {
+              setImporting(false)
+            })
+          }}
+          onImportUrl={(url) => {
+            actions.importUrl(url, () => {
+              setImporting(false)
+            })
+          }}
+        />
+      ) : null}
       {renaming && current ? (
         <RenameBoardDialog
           name={current.name}

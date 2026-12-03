@@ -22,7 +22,7 @@ function setup(over: Partial<ManageMenuProps> = {}) {
     busy: false,
     onNew: vi.fn(),
     onStarter: vi.fn(),
-    onImportFile: vi.fn(),
+    onImport: vi.fn(),
     onEdit: vi.fn(),
     onRename: vi.fn(),
     onExport: vi.fn(),
@@ -49,7 +49,7 @@ describe('ManageMenu', () => {
     ['New from a starter', 'onStarter'],
     ['Edit board', 'onEdit'],
     ['Rename', 'onRename'],
-    ['Export JSON', 'onExport'],
+    ['Import YAML or JSON', 'onImport'],
     ['Delete', 'onDelete'],
   ] as const)('%s calls %s', async (label, handler) => {
     const props = setup()
@@ -65,7 +65,9 @@ describe('ManageMenu', () => {
       await screen.findByRole('menuitem', { name: 'New board' }),
     ).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Delete' })).toBeNull()
-    expect(screen.queryByRole('menuitem', { name: 'Export JSON' })).toBeNull()
+    expect(
+      screen.queryByRole('menuitem', { name: 'Export as JSON' }),
+    ).toBeNull()
   })
 
   it('hides edit, rename and delete on a read-only board', async () => {
@@ -73,17 +75,17 @@ describe('ManageMenu', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Manage' }))
     expect(
-      await screen.findByRole('menuitem', { name: 'Export JSON' }),
+      await screen.findByRole('menuitem', { name: 'Export as JSON' }),
     ).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Rename' })).toBeNull()
     expect(screen.queryByRole('menuitem', { name: 'Delete' })).toBeNull()
   })
 
-  it('passes a chosen JSON file to onImportFile', async () => {
+  it('exports YAML and JSON', async () => {
     const props = setup()
-    const user = userEvent.setup()
-    const file = new File(['{}'], 'board.json', { type: 'application/json' })
-    await user.upload(screen.getByLabelText('Dashboard JSON file'), file)
-    expect(props.onImportFile).toHaveBeenCalledWith(file)
+    await open('Export as YAML')
+    await open('Export as JSON')
+    expect(props.onExport).toHaveBeenNthCalledWith(1, 'yaml')
+    expect(props.onExport).toHaveBeenNthCalledWith(2, 'json')
   })
 })

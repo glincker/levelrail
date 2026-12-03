@@ -158,9 +158,34 @@ type Guard struct {
 	logger  *slog.Logger
 	// Notify receives a plain-text message on a level change to low or critical.
 	Notify func(ctx context.Context, text string)
+	// OnLow runs when the level drops into low or critical, at most once per Cooldown.
+	OnLow func(ctx context.Context)
+	// Cooldown returns the minimum gap between OnLow calls; nil means one hour.
+	Cooldown func() time.Duration
+	// Now is the clock; nil means time.Now.
+	Now func() time.Time
 
 	mu        sync.Mutex
 	lastLevel Level
+	lastOnLow time.Time
+}
+
+func (g *Guard) shouldRunOnLow() bool {
+	now := time.Now
+	if g.Now != nil {
+		now = g.Now
+	}
+	gap := time.Hour
+	if g.Cooldown != nil {
+		gap = g.Cooldown()
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if !g.lastOnLow.IsZero() && now().Sub(g.lastOnLow) < gap {
+		return false
+	}
+	g.lastOnLow = now()
+	return true
 }
 
 // New builds a Guard for the data dir and the Docker root. stat nil means the real reader.
@@ -279,6 +304,9 @@ func (g *Guard) Tick(ctx context.Context) error {
 		g.logger.Warn("diskguard: low disk space", slog.String("level", string(st.Worst)), slog.String("detail", msg))
 		if g.Notify != nil {
 			g.Notify(ctx, msg)
+		}
+		if g.OnLow != nil && g.shouldRunOnLow() {
+			g.OnLow(ctx)
 		}
 	}
 	return nil

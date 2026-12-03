@@ -1,18 +1,11 @@
 package api
 
 import (
-	"bytes"
 	"context"
-	"crypto/sha256"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"image"
-	_ "image/jpeg" // registers the JPEG decoder for image.Decode
-	"image/png"
-	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -32,6 +25,9 @@ const (
 	AuditActionOrgAvatarUpdated = "org.avatar.updated"
 	AuditActionOrgAvatarRemoved = "org.avatar.removed"
 	AuditActionOrgSlugChanged   = "org.slug.changed"
+
+	AuditActionOrgBannerImageUpdated = "org.banner_image.updated"
+	AuditActionOrgBannerImageRemoved = "org.banner_image.removed"
 )
 
 const (
@@ -40,9 +36,6 @@ const (
 	orgSummaryActivity     = 20
 	orgActivityPageMax     = 100
 	orgFailingAppsMax      = 100
-	// A re-encoded PNG can be larger than a compressed JPEG upload; this bounds the growth.
-	orgAvatarStoredFactor = 8
-	orgAvatarSniffBytes   = 512
 )
 
 // orgProfileStore is the store surface of the organization profile and home handlers.
@@ -51,6 +44,9 @@ type orgProfileStore interface {
 	SetOrganizationAvatar(ctx context.Context, orgID string, a store.OrgAvatar) error
 	GetOrganizationAvatar(ctx context.Context, orgID string) (store.OrgAvatar, error)
 	DeleteOrganizationAvatar(ctx context.Context, orgID string) error
+	SetOrganizationBannerImage(ctx context.Context, orgID string, a store.OrgAvatar) error
+	GetOrganizationBannerImage(ctx context.Context, orgID string) (store.OrgAvatar, error)
+	DeleteOrganizationBannerImage(ctx context.Context, orgID string) error
 	OrganizationCounts(ctx context.Context, orgID string, now time.Time) (store.OrgCounts, error)
 	OrganizationFailingApps(ctx context.Context, orgID string, limit int) ([]string, error)
 	ListTeamEventsPage(ctx context.Context, teamID, curCreated, curID string, limit int) ([]store.TeamEvent, error)
@@ -70,10 +66,19 @@ func orgAvatarURL(o store.Organization) string {
 	return "/api/v1/organizations/" + o.ID + "/avatar?v=" + o.AvatarSHA[:min(12, len(o.AvatarSHA))]
 }
 
+func orgBannerImageURL(o store.Organization) string {
+	if o.BannerSHA == "" {
+		return ""
+	}
+	return "/api/v1/organizations/" + o.ID + "/banner-image?v=" + o.BannerSHA[:min(12, len(o.BannerSHA))]
+}
+
 type patchOrganizationRequest struct {
 	Name        *string `json:"name"`
 	Slug        *string `json:"slug"`
 	Description *string `json:"description"`
+	Banner      *string `json:"banner"`
+	Accent      *string `json:"accent"`
 }
 
 // handlePatchOrganization handles PATCH /api/v1/organizations/{id} and
@@ -89,8 +94,8 @@ func (rt *Router) handlePatchOrganization(w http.ResponseWriter, r *http.Request
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if req.Name == nil && req.Slug == nil && req.Description == nil {
-		writeError(w, http.StatusBadRequest, "nothing to change; send name, slug or description")
+	if req.Name == nil && req.Slug == nil && req.Description == nil && req.Banner == nil && req.Accent == nil {
+		writeError(w, http.StatusBadRequest, "nothing to change; send name, slug, description, banner or accent")
 		return
 	}
 	if req.Name != nil {
@@ -111,6 +116,16 @@ func (rt *Router) handlePatchOrganization(w http.ResponseWriter, r *http.Request
 			return
 		}
 		req.Description = &d
+	}
+	if req.Banner != nil {
+		if err := store.ValidateOrgBanner(*req.Banner); writeOrgDesignError(w, err) {
+			return
+		}
+	}
+	if req.Accent != nil {
+		if err := store.ValidateOrgAccent(*req.Accent); writeOrgDesignError(w, err) {
+			return
+		}
 	}
 	caller, err := rt.resolveTeamCaller(r, id)
 	if err != nil {
@@ -135,7 +150,7 @@ func (rt *Router) handlePatchOrganization(w http.ResponseWriter, r *http.Request
 		s := identity.NormalizeEmail(*req.Slug)
 		slug = &s
 	}
-	after, err := db.UpdateOrganizationProfile(r.Context(), id, store.OrgProfilePatch{Name: req.Name, Slug: slug, Description: req.Description})
+	after, err := db.UpdateOrganizationProfile(r.Context(), id, store.OrgProfilePatch{Name: req.Name, Slug: slug, Description: req.Description, Banner: req.Banner, Accent: req.Accent})
 	switch {
 	case errors.Is(err, store.ErrOrgSlugTaken):
 		writeError(w, http.StatusConflict, "that slug is already in use")
@@ -173,6 +188,12 @@ func changedOrgFields(before, after store.Organization) []string {
 	}
 	if before.Description != after.Description {
 		out = append(out, "description")
+	}
+	if before.Banner != after.Banner {
+		out = append(out, "banner")
+	}
+	if before.Accent != after.Accent {
+		out = append(out, "accent")
 	}
 	return out
 }
@@ -228,20 +249,11 @@ func (rt *Router) handlePutOrganizationAvatar(w http.ResponseWriter, r *http.Req
 		rt.internalError(w, "api: put avatar: load", err, slog.String("id", id))
 		return
 	}
-	maxBytes := int64(rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyOrgsAvatarMaxBytes))
-	maxDim := rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyOrgsAvatarMaxDimension)
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBytes))
-	if err != nil {
-		writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("the image is larger than %d bytes", maxBytes))
+	encoded, sha, ok := rt.readUploadImage(w, r, runtimesettings.KeyOrgsAvatarMaxBytes, runtimesettings.KeyOrgsAvatarMaxDimension)
+	if !ok {
 		return
 	}
-	encoded, status, msg := reencodeAvatar(raw, maxDim, maxBytes*orgAvatarStoredFactor)
-	if status != 0 {
-		writeError(w, status, msg)
-		return
-	}
-	sum := sha256.Sum256(encoded)
-	if err := db.SetOrganizationAvatar(r.Context(), id, store.OrgAvatar{Mime: "image/png", Bytes: encoded, SHA: hex.EncodeToString(sum[:])}); err != nil {
+	if err := db.SetOrganizationAvatar(r.Context(), id, store.OrgAvatar{Mime: "image/png", Bytes: encoded, SHA: sha}); err != nil {
 		rt.internalError(w, "api: put avatar", err, slog.String("id", id))
 		return
 	}
@@ -253,38 +265,6 @@ func (rt *Router) handlePutOrganizationAvatar(w http.ResponseWriter, r *http.Req
 		return
 	}
 	writeJSON(w, http.StatusOK, toOrganizationResource(o))
-}
-
-// reencodeAvatar returns the PNG bytes, or a non-zero status and message. The header is
-// read with DecodeConfig first so a tiny file that declares a huge size is never decoded.
-func reencodeAvatar(raw []byte, maxDim int, maxStored int64) ([]byte, int, string) {
-	if len(raw) == 0 {
-		return nil, http.StatusBadRequest, "the image is empty"
-	}
-	switch http.DetectContentType(raw[:min(orgAvatarSniffBytes, len(raw))]) {
-	case "image/png", "image/jpeg":
-	default:
-		return nil, http.StatusUnsupportedMediaType, "only PNG and JPEG images are accepted"
-	}
-	cfg, _, err := image.DecodeConfig(bytes.NewReader(raw))
-	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
-		return nil, http.StatusBadRequest, "the image could not be read"
-	}
-	if cfg.Width > maxDim || cfg.Height > maxDim {
-		return nil, http.StatusBadRequest, fmt.Sprintf("the image is larger than %d by %d pixels", maxDim, maxDim)
-	}
-	img, _, err := image.Decode(bytes.NewReader(raw))
-	if err != nil {
-		return nil, http.StatusBadRequest, "the image could not be read"
-	}
-	var buf bytes.Buffer
-	if err := (&png.Encoder{CompressionLevel: png.BestCompression}).Encode(&buf, img); err != nil {
-		return nil, http.StatusBadRequest, "the image could not be re-encoded"
-	}
-	if int64(buf.Len()) > maxStored {
-		return nil, http.StatusRequestEntityTooLarge, "the image is too detailed; use a smaller one"
-	}
-	return buf.Bytes(), 0, ""
 }
 
 // handleGetOrganizationAvatar handles GET /api/v1/organizations/{id}/avatar.
@@ -304,19 +284,7 @@ func (rt *Router) handleGetOrganizationAvatar(w http.ResponseWriter, r *http.Req
 		rt.internalError(w, "api: get avatar", err, slog.String("id", id))
 		return
 	}
-	etag := `"` + a.SHA + `"`
-	h := w.Header()
-	h.Set("Content-Type", a.Mime)
-	h.Set("X-Content-Type-Options", "nosniff")
-	h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
-	h.Set("Cache-Control", "private, no-cache")
-	h.Set("ETag", etag)
-	if r.Header.Get("If-None-Match") == etag {
-		w.WriteHeader(http.StatusNotModified)
-		return
-	}
-	h.Set("Content-Length", strconv.Itoa(len(a.Bytes)))
-	_, _ = w.Write(a.Bytes)
+	serveStoredImage(w, r, a)
 }
 
 // handleDeleteOrganizationAvatar handles DELETE /api/v1/organizations/{id}/avatar.

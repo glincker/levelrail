@@ -29,6 +29,23 @@ import { DeployActivityWidget } from './widgets/DeployActivityWidget'
 import { FleetCapacityWidget } from './widgets/FleetCapacityWidget'
 import { FleetHealthWidget } from './widgets/FleetHealthWidget'
 import { FleetTrafficWidget } from './widgets/FleetTrafficWidget'
+import {
+  AppsOnClustersWidget,
+  ClusterHealthWidget,
+  ClusterNodesWidget,
+  ClusterWorkloadsWidget,
+  RolloutActivityWidget,
+} from './widgets/ClusterWidgets'
+import {
+  BackupsSummaryWidget,
+  CloudSummaryWidget,
+  CloudResourcesWidget,
+  SecurityFindingsWidget,
+  CertsExpiringWidget,
+  BackupRunsWidget,
+  SecuritySummaryWidget,
+  SloSummaryWidget,
+} from './widgets/FleetSummaryWidgets'
 import { TopAppsWidget } from './widgets/TopAppsWidget'
 import type { DashboardWidget } from '@/types/dashboards'
 import type { MetricName } from '@/types/metrics'
@@ -374,5 +391,31 @@ export function WidgetBody({
       return <FleetCapacityWidget />
     case 'attention':
       return <AttentionWidget />
+    case 'cluster_health':
+      return <ClusterHealthWidget />
+    case 'cluster_nodes':
+      return <ClusterNodesWidget />
+    case 'cluster_workloads':
+      return <ClusterWorkloadsWidget />
+    case 'rollout_activity':
+      return <RolloutActivityWidget />
+    case 'apps_on_clusters':
+      return <AppsOnClustersWidget />
+    case 'backups_summary':
+      return <BackupsSummaryWidget />
+    case 'security_summary':
+      return <SecuritySummaryWidget />
+    case 'slo_summary':
+      return <SloSummaryWidget />
+    case 'cloud_summary':
+      return <CloudSummaryWidget />
+    case 'security_findings':
+      return <SecurityFindingsWidget />
+    case 'certs_expiring':
+      return <CertsExpiringWidget />
+    case 'backup_runs':
+      return <BackupRunsWidget />
+    case 'cloud_resources':
+      return <CloudResourcesWidget />
   }
 }

@@ -1,3 +1,5 @@
+// spec: afde62059446
+
 package main
 
 import (

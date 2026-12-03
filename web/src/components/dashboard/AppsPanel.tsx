@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import type { AppListEntry } from '../../types/appDetail'
 import { VARIANT_TONE, sortApps } from '../../lib/dashboardApps'
 import { useEnvironmentScope } from '../../lib/environmentScope'
-import { appListQueryOptions } from '../../queries/apps'
+import { appPanelQueryOptions } from '../../queries/appPages'
 import { AppLogo } from '../apps/AppMetaChips'
 import { NewAppMenu } from '../NewAppMenu'
 import { FLOATING_CARD } from './cardStyle'
@@ -81,14 +81,13 @@ export function AppsPanel() {
   const { t } = useTranslation('dashboard')
   useEnvironmentScope()
   const scopeName = useScopeName()
-  const { data: apps = [], isPending } = useQuery(appListQueryOptions())
   const [query, setQuery] = useState('')
+  const q = useDeferredValue(query.trim())
+  const { data, isPending } = useQuery(appPanelQueryOptions(SHOWN, q))
   const [view, setView] = useState<View>(readView)
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const all = sortApps(apps)
-    return q ? all.filter((a) => a.name.toLowerCase().includes(q)) : all
-  }, [apps, query])
+  const apps = data?.items
+  const total = data?.total ?? 0
+  const rows = useMemo(() => sortApps(apps ?? []), [apps])
   const pick = (next: View) => {
     setView(next)
     try {
@@ -148,7 +147,7 @@ export function AppsPanel() {
       </div>
       {isPending ? (
         <SkeletonList rows={3} />
-      ) : apps.length === 0 && scopeName !== '' ? (
+      ) : total === 0 && q === '' && scopeName !== '' ? (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg bg-muted/40 p-4">
           <div className="min-w-0 space-y-1">
             <p className="text-sm font-medium text-foreground">
@@ -180,12 +179,12 @@ export function AppsPanel() {
           ))}
         </ul>
       )}
-      {rows.length > SHOWN ? (
+      {total > SHOWN ? (
         <Link
           to="/apps"
           className="block text-xs text-muted-foreground hover:text-foreground"
         >
-          {t('apps.viewAll', { count: rows.length })}
+          {t('apps.viewAll', { count: total })}
         </Link>
       ) : null}
     </section>

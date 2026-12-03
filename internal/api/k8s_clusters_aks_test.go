@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -29,7 +30,7 @@ func TestAksConnectGateRefusals(t *testing.T) {
 		case "APP_K8S_CLUSTERS_ENABLED", "APP_K8S_ALLOW_PRIVATE_API":
 			return "true", true
 		case "APP_K8S_AKS_ENABLED":
-			return "true", aksOn
+			return strconv.FormatBool(aksOn), true
 		}
 		return "", false
 	})

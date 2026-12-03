@@ -34,13 +34,16 @@ def tune(block):
     if "  wait:" not in block:
         block += f"  wait: {floor_ms}\n"
     # wait_for would need eval, which the app CSP blocks; poll inside the javascript step instead.
+    # Ready must hold for a few ticks: queries start in waves after the first paint.
     poll = (
-        "await new Promise(r => { const t0 = Date.now(); const tick = () => { "
-        f"if (({wait_for}) || Date.now() - t0 > 20000) r(); else setTimeout(tick, 100); }}; tick(); }})"
+        "await new Promise(r => { const t0 = Date.now(); let ok = 0; const tick = () => { "
+        f"ok = ({wait_for}) ? ok + 1 : 0; if (ok >= 15 || Date.now() - t0 > 20000) r(); else setTimeout(tick, 100); }}; tick(); }})"
     )
+    awaited = lambda js: js.replace("; new Promise(", "; await new Promise(")
+    # Poll before the shot script too, so its clicks and scrolls find a loaded page.
     return re.sub(
         r'(?m)^(  javascript: ")(.*)("\s*)$',
-        lambda m: f"{m.group(1)}(async () => {{ {m.group(2)}; {poll}; }})(){m.group(3)}",
+        lambda m: f"{m.group(1)}(async () => {{ {poll}; {awaited(m.group(2))}; {poll}; }})(){m.group(3)}",
         block,
     )
 

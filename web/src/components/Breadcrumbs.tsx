@@ -57,6 +57,8 @@ export function Breadcrumbs({
     ? environmentList.data?.find((e) => e.id === environmentId)
     : undefined
 
+  // Directly on the organization page the trail is Settings > Organizations.
+  const settingsTrail = Boolean(organizationId) && !projectId
   const hasAfterOrg = Boolean(projectId)
   const hasAfterProject =
     Boolean(environmentId) || Boolean(appName) || Boolean(page)
@@ -75,6 +77,21 @@ export function Breadcrumbs({
       >
         <HouseGlassIcon className="size-5" aria-hidden="true" />
       </Link>
+
+      {settingsTrail ? (
+        <>
+          <Separator />
+          <Link to="/settings" className={CRUMB_LINK_CLASS}>
+            {t('shell.breadcrumb.settings', { defaultValue: 'Settings' })}
+          </Link>
+          <Separator />
+          <Link to="/settings/organizations" className={CRUMB_LINK_CLASS}>
+            {t('shell.breadcrumb.organizations', {
+              defaultValue: 'Organizations',
+            })}
+          </Link>
+        </>
+      ) : null}
 
       {resolvedOrgId ? (
         <>

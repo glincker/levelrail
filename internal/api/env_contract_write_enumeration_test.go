@@ -62,6 +62,7 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"platform_import.go:importApplier.CreateApp":                  "creates a new app, no contract exists yet",
 	"recently_deleted.go:Router.restoreDeletedApp":                "re-creates a deleted app whose contract was removed with it",
 	"routes_project_clone_apply.go:Router.saveClonedServiceRow":   "creates a new app, no contract exists yet",
+	"shared_env_rotate.go:rotationBackend.sharedDeleteValue":      "reviewed safe: refuses every key but the grace-window previous copy that rotation itself wrote",
 	"secret_rotation_policies.go:rotationBackend.DeleteValue":     "reviewed safe: rotation drops a value only after the policy has replaced the key with a new one",
 }
 

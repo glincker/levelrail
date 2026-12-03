@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"path"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -45,7 +46,15 @@ type Policy struct {
 	AttemptRetentionDays int     `json:"attempt_retention_days"`
 	AttemptKeepPerApp    int     `json:"attempt_keep_per_app"`
 	DisabledStages       []Stage `json:"disabled_stages"`
+	// KeepImages are glob patterns (path.Match) over an image's tags, repo
+	// digests and id. A matching image is never removed by a pass.
+	KeepImages []string `json:"keep_images"`
 }
+
+const (
+	maxKeepImages     = 100
+	maxKeepImageGlobL = 200
+)
 
 // DefaultPolicy removes only unused data on its safe stages. Orphaned volumes
 // are never deleted until an operator turns DeleteOrphanVolumes on.
@@ -54,7 +63,7 @@ func DefaultPolicy() Policy {
 		Enabled: true, DryRun: false, IntervalMinutes: 60,
 		DiskFreeBudgetPercent: 15, BuildCacheBudgetMB: 10240, BuildCacheMaxAgeHours: 168,
 		VolumeQuarantineDays: 14, AttemptRetentionDays: 30, AttemptKeepPerApp: 20,
-		DisabledStages: []Stage{},
+		DisabledStages: []Stage{}, KeepImages: []string{},
 	}
 }
 
@@ -75,6 +84,17 @@ func (p Policy) Validate() error {
 		return fmt.Errorf("attempt_retention_days must be at least 1")
 	case p.AttemptKeepPerApp < 1:
 		return fmt.Errorf("attempt_keep_per_app must be at least 1")
+	}
+	if len(p.KeepImages) > maxKeepImages {
+		return fmt.Errorf("keep_images allows at most %d patterns", maxKeepImages)
+	}
+	for _, g := range p.KeepImages {
+		if g == "" || len(g) > maxKeepImageGlobL {
+			return fmt.Errorf("keep_images patterns must be 1 to %d characters", maxKeepImageGlobL)
+		}
+		if _, err := path.Match(g, ""); err != nil {
+			return fmt.Errorf("keep_images pattern %q is not valid: %w", g, err)
+		}
 	}
 	for _, s := range p.DisabledStages {
 		if !validStage(s) {
@@ -102,6 +122,23 @@ func (p Policy) stageOn(s Stage) bool {
 	return true
 }
 
+// imageKept reports whether a keep pattern matches the image by tag, repo
+// digest, full id or short id.
+func (p Policy) imageKept(tags, digests []string, id string) bool {
+	if len(p.KeepImages) == 0 {
+		return false
+	}
+	names := append(append([]string{id, shortID(id)}, tags...), digests...)
+	for _, g := range p.KeepImages {
+		for _, n := range names {
+			if ok, err := path.Match(g, n); err == nil && ok {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // StageEnabled reports whether the policy lets s run.
 func (p Policy) StageEnabled(s Stage) bool { return p.stageOn(s) }
 
@@ -126,6 +163,9 @@ func LoadPolicy(ctx context.Context, s PolicyStore) (Policy, error) {
 	}
 	if p.DisabledStages == nil {
 		p.DisabledStages = []Stage{}
+	}
+	if p.KeepImages == nil {
+		p.KeepImages = []string{}
 	}
 	return p, nil
 }

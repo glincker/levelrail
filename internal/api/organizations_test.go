@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -161,5 +162,37 @@ func TestHandleSetProjectOrganization_UnknownProject_NotFound(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/projects/ghost/organization", `{"org_id":""}`))
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusNotFound)
+	}
+}
+
+func TestOrganizationDesign_CreatePatchPresets(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	do := func(method, path, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, path, body))
+		return rec
+	}
+	rec := do(http.MethodPost, "/api/v1/organizations", `{"name":"acme","banner":"ocean","accent":"teal"}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
+	}
+	var got organizationResource
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	if got.Banner != "ocean" || got.Accent != "teal" {
+		t.Errorf("created = %+v", got)
+	}
+	if rec := do(http.MethodPost, "/api/v1/organizations", `{"name":"x","banner":"neon"}`); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "org_banner_invalid") {
+		t.Errorf("bad banner = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do(http.MethodPatch, "/api/v1/organizations/"+got.ID, `{"accent":"neon"}`); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "org_accent_invalid") {
+		t.Errorf("bad accent = %d %s", rec.Code, rec.Body.String())
+	}
+	rec = do(http.MethodPatch, "/api/v1/organizations/"+got.ID, `{"banner":"ember"}`)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"banner":"ember"`) {
+		t.Errorf("patch = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := do(http.MethodGet, "/api/v1/organizations/presets", ""); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "banner_presets") {
+		t.Errorf("presets = %d %s", rec.Code, rec.Body.String())
 	}
 }

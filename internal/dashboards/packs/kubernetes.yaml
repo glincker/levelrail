@@ -1,0 +1,25 @@
+version: 1
+name: Kubernetes
+description: Cluster health, nodes, workloads and rollouts for the clusters you connected.
+time_range: 1h
+refresh_seconds: 30
+requires: [kubernetes]
+pack:
+  id: kubernetes
+  version: "1"
+widgets:
+  - id: health
+    type: cluster_health
+    size: M
+  - id: nodes
+    type: cluster_nodes
+    size: S
+  - id: workloads
+    type: cluster_workloads
+    size: S
+  - id: apps
+    type: apps_on_clusters
+    size: M
+  - id: rollouts
+    type: rollout_activity
+    size: M

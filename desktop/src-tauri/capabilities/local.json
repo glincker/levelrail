@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local",
+  "description": "Bundled local pages only. No remote URL is listed, so a loaded dashboard gets no IPC.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-list-profiles",
+    "allow-add-profile",
+    "allow-remove-profile",
+    "allow-open-dashboard",
+    "allow-refresh-all"
+  ]
+}

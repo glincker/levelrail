@@ -217,7 +217,7 @@ func (e *moveExecutor) Stop(ctx context.Context, kind, name, nodeID string) erro
 	if err := e.rt.apps.UpdateServiceSuspended(ctx, name, true); err != nil {
 		return err
 	}
-	return application.New(name, e.rt.apps, runtime).Teardown(e.rt.fenced(ctx, name))
+	return application.New(name, e.rt.apps, runtime, e.rt.teardownOpts...).Teardown(e.rt.fenced(ctx, name))
 }
 
 func (e *moveExecutor) CopyVolume(ctx context.Context, fromNodeID, toNodeID, volume string) error {
@@ -316,7 +316,7 @@ func (e *moveExecutor) RemoveFrom(ctx context.Context, kind, name, nodeID string
 		if kind == store.NodeMoveKindDatabase {
 			err = database.New(name, e.rt.databases, runtime).Teardown(ctx)
 		} else {
-			err = application.New(name, e.rt.apps, runtime).Teardown(e.rt.fenced(ctx, name))
+			err = application.New(name, e.rt.apps, runtime, e.rt.teardownOpts...).Teardown(e.rt.fenced(ctx, name))
 		}
 	}
 	return err

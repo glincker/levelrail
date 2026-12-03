@@ -20,16 +20,16 @@ Apps in a protected environment only offer Link only: push to the branch so the 
 
 ```sh
 # Preview what changes, nothing is saved
-levelrail apps git-source plan web --repo https://github.com/org/web
+lrail apps git-source plan web --repo https://github.com/org/web
 
 # Read a private GitLab, Gitea or Bitbucket Server repo with a provider connection
-levelrail apps git-source plan web --repo https://gitlab.com/org/private --connection gc_123
+lrail apps git-source plan web --repo https://gitlab.com/org/private --connection gc_123
 
 # Attach and build now
-levelrail apps git-source set web --repo https://github.com/org/web --branch main --deploy
+lrail apps git-source set web --repo https://github.com/org/web --branch main --deploy
 
 # Build the connected branch again later
-levelrail apps git-source deploy web
+lrail apps git-source deploy web
 ```
 
 The plan output lists the other services of the app under `also in app`.
@@ -50,3 +50,14 @@ The plan output lists the other services of the app under `also in app`.
 - [Git integrations](/git-integrations) covers provider connections and tokens.
 - [Deploy with git push](/git-push-deploy) sets up webhook deploys after you connect.
 - [Roll back](/rollback) returns to an earlier deploy if the first Git build fails.
+
+## Deploy only signed commits
+
+An app can refuse commits that are not signed by a key you list. It is off by default and applies per app.
+
+```
+levelrail commit-signing set my-app --require --keys-file allowed_signers.pub
+levelrail commit-signing show my-app
+```
+
+The keys are SSH public keys in authorized_keys format. The check runs on the pushed commit itself (Levelrail fetches the commit object, it does not trust the provider's "verified" flag), for push webhooks and the git poller. A refused push is reported as `commit_signature_unsigned`, `commit_signature_unknown_key`, `commit_signature_invalid`, `commit_signature_unsupported` (GPG signatures are not checked) or `commit_signature_unverifiable` (the commit could not be fetched, so nothing deploys). The API is `GET` and `PUT /api/v1/apps/{name}/commit-signing`; the number of keys is capped by `APP_COMMIT_SIGNING_MAX_KEYS`.

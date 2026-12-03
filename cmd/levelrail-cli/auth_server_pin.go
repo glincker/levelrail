@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"strings"
 
@@ -40,8 +41,7 @@ func checkLoginServer(prog, profile, apiURL string, reauth bool, stderr io.Write
 			if info != nil {
 				got = describeServer(*info)
 			}
-			return nil, fmt.Errorf("fix: %s auth login --reauth --profile %s (if the server was reinstalled), or use the right --api-url. Profile %q is pinned to %q (%s) but %s is %s",
-				prog, profile, profile, existing.ServerName, apiclient.ShortInstanceID(existing.InstanceID), apiURL, got)
+			return nil, pinMismatchError(prog, profile, apiURL, existing, got)
 		}
 	}
 	if info != nil {
@@ -257,4 +257,40 @@ Flags:
   --query string     JMESPath expression to filter the result before printing
   -h, --help         show this help
 `, prog, apiURLEnvHelp, defaultAPIURL)
+}
+
+// pinMismatchError keeps every command on its own next line so a paste never carries prose.
+func pinMismatchError(prog, profile, apiURL string, existing credentials, got string) error {
+	msg := fmt.Sprintf("profile %q is pinned to %q (%s) but %s is %s",
+		profile, existing.ServerName, apiclient.ShortInstanceID(existing.InstanceID), apiURL, got)
+	return &cliError{
+		Msg: msg,
+		Why: "this profile only talks to the server it was first logged in to; to use this server too, log in under a separate profile",
+		Next: []string{
+			fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiURL, profileNameFromURL(apiURL)),
+			fmt.Sprintf("%s auth login --reauth --profile %s", prog, profile),
+		},
+	}
+}
+
+// profileNameFromURL suggests a profile name from the host, without port or dots.
+func profileNameFromURL(raw string) string {
+	u, err := url.Parse(raw)
+	host := ""
+	if err == nil {
+		host = u.Hostname()
+	}
+	var b strings.Builder
+	for _, r := range strings.ToLower(host) {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9':
+			b.WriteRune(r)
+		default:
+			b.WriteByte('-')
+		}
+	}
+	if name := strings.Trim(b.String(), "-"); name != "" {
+		return name
+	}
+	return "server"
 }

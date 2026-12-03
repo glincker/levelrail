@@ -124,6 +124,9 @@ type Scheduler struct {
 	// DefaultRetentionHours, if set, gives backups with no count or age rule of their own a
 	// maximum age in hours (0 keeps them). It runs right after a fresh success, so the newest backup always survives.
 	DefaultRetentionHours func(ctx context.Context) int
+	// DefaultLocalKeep, if set, keeps this many backups on a local disk target when the
+	// resource has no rule of its own (0 turns it off). The newest is always kept.
+	DefaultLocalKeep func(ctx context.Context) int
 	// RunWindow, if set, returns "HH:MM-HH:MM" server local time; a due backup waits until the window is open.
 	RunWindow func(ctx context.Context) string
 	Logger    *slog.Logger
@@ -157,6 +160,7 @@ type Scheduler struct {
 // already establishes for its own logger parameter. deleter may be nil
 // (see Scheduler.Deleter's own doc comment).
 func NewScheduler(store ScheduleStore, runner ScheduledBackupRunner, deleter Deleter, logger *slog.Logger) *Scheduler {
+	// spec: 86c604b1488d
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -195,6 +199,18 @@ func (s *Scheduler) retentionRule(ctx context.Context, keep, days int) (int, tim
 		return 0, time.Time{}, false
 	}
 	return keep, olderThan, true
+}
+
+// ruleFor is retentionRule plus the local disk default: a local target with no rule of its own keeps the newest N.
+func (s *Scheduler) ruleFor(ctx context.Context, targetID string, keep, days int) (int, time.Time, bool) {
+	if keep == 0 && days == 0 && s.DefaultLocalKeep != nil && s.Runner != nil {
+		if n := s.DefaultLocalKeep(ctx); n > 0 {
+			if dest, err := s.Runner.ResolveDestination(ctx, targetID); err == nil && dest.IsLocal() {
+				return n, time.Time{}, true
+			}
+		}
+	}
+	return s.retentionRule(ctx, keep, days)
 }
 
 // windowOpen reports whether scheduled backups may start now. A bad or empty window never blocks.
@@ -461,7 +477,7 @@ func (s *Scheduler) runScheduled(ctx context.Context, d store.DesiredDatabase) e
 		s.runScheduledBaseBackup(ctx, d, containerName, d.BackupTargetID)
 	}
 
-	if keep, olderThan, ok := s.retentionRule(ctx, d.BackupRetain, d.BackupRetainDays); ok {
+	if keep, olderThan, ok := s.ruleFor(ctx, d.BackupTargetID, d.BackupRetain, d.BackupRetainDays); ok {
 		pruned, pruneErr := s.Store.PruneBackupHistory(ctx, d.Name, keep, olderThan)
 		if pruneErr != nil {
 			s.log().Error("backup: scheduled retention prune failed",
@@ -530,7 +546,7 @@ func (s *Scheduler) runScheduledVolume(ctx context.Context, v store.ServiceVolum
 
 	s.pruneGFS(ctx, v)
 
-	if keep, olderThan, ok := s.retentionRule(ctx, v.BackupRetain, v.BackupRetainDays); ok {
+	if keep, olderThan, ok := s.ruleFor(ctx, v.BackupTargetID, v.BackupRetain, v.BackupRetainDays); ok {
 		pruned, pruneErr := s.Store.PruneServiceVolumeBackupHistory(ctx, v.ServiceName, v.VolumeName, keep, olderThan)
 		if pruneErr != nil {
 			s.log().Error("backup: scheduled volume retention prune failed",

@@ -19,7 +19,7 @@
       "healthy": "Sano",
       "warning": "Requiere atención",
       "failing": "Con fallos",
-      "unverified": "Sin verificar",
+      "unverified": "Con respaldo, restauración sin probar",
       "unprotected": "Sin respaldo"
     },
     "never": "Nunca verificado",

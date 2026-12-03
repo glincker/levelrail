@@ -19,7 +19,7 @@
       "healthy": "正常",
       "warning": "要対応",
       "failing": "失敗中",
-      "unverified": "未検証",
+      "unverified": "バックアップ済み、リストア未テスト",
       "unprotected": "バックアップなし"
     },
     "never": "未検証",

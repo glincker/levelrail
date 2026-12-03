@@ -26,8 +26,17 @@ import type { Ability } from '../types/token'
 // never rendering this dialog's trigger on the caller's own row in the
 // first place, so the restriction is visible in the UI, not just
 // enforced server-side after a wasted round trip.
-export function EditUserAbilitiesDialog({ user }: { user: UserResource }) {
-  const [open, setOpen] = useState(false)
+export function EditUserAbilitiesDialog({
+  user,
+  controlled,
+}: {
+  user: UserResource
+  /** When set, the dialog has no trigger and a row menu drives it. */
+  controlled?: { open: boolean; onOpenChange: (open: boolean) => void }
+}) {
+  const [innerOpen, setInnerOpen] = useState(false)
+  const open = controlled?.open ?? innerOpen
+  const setOpen = controlled?.onOpenChange ?? setInnerOpen
   const [abilities, setAbilities] = useState<Ability[]>(user.abilities)
   const updateAbilities = useUpdateUserAbilities()
   const { data: roles } = useRoles()
@@ -62,10 +71,12 @@ export function EditUserAbilitiesDialog({ user }: { user: UserResource }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <PencilGlassIcon size="1.4em" />
-        Edit abilities
-      </DialogTrigger>
+      {controlled ? null : (
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <PencilGlassIcon size="1.4em" />
+          Edit abilities
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Edit abilities for {user.email}</DialogTitle>

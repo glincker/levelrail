@@ -119,9 +119,12 @@ type Engine struct {
 
 	registryRefresh RegistryRefreshSource
 	dnsCredentials  DNSCredentialSource
+	secretRefs      SecretRefSource
+	certWrites      CertWriteSource
 
 	restoreDrills        RestoreDrillSource
 	reconcilerLag        ReconcilerLagSource
+	auditChain           AuditChainSource
 	databaseAlerts       DatabaseAlertSource
 	databaseAlertsPolicy DatabaseAlertPolicySource
 
@@ -243,6 +246,12 @@ func (e *Engine) SetRegistryRefresh(src RegistryRefreshSource) { e.registryRefre
 // SetDNSCredentials enables kind=dns_credential_failing rules.
 func (e *Engine) SetDNSCredentials(src DNSCredentialSource) { e.dnsCredentials = src }
 
+// SetSecretRefs enables kind=secret_ref_failing rules.
+func (e *Engine) SetSecretRefs(src SecretRefSource) { e.secretRefs = src }
+
+// SetCertWrites enables kind=cert_write_failing rules.
+func (e *Engine) SetCertWrites(src CertWriteSource) { e.certWrites = src }
+
 // SetExportHealth enables kind=export_behind rules.
 func (e *Engine) SetExportHealth(src ExportHealthSource) { e.exportHealth = src }
 
@@ -268,6 +277,9 @@ func (e *Engine) SetDatabaseAlerts(src DatabaseAlertSource, policy DatabaseAlert
 
 // SetReconcilerLag enables kind=reconciler_lagging rules.
 func (e *Engine) SetReconcilerLag(src ReconcilerLagSource) { e.reconcilerLag = src }
+
+// SetAuditChain enables kind=audit_chain_broken rules.
+func (e *Engine) SetAuditChain(src AuditChainSource) { e.auditChain = src }
 
 // SetRestoreDrills enables kind=restore_drill_failed rules.
 func (e *Engine) SetRestoreDrills(src RestoreDrillSource) { e.restoreDrills = src }
@@ -757,6 +769,24 @@ func (e *Engine) Tick(ctx context.Context) error {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
 			}
+		case KindCertWriteFailing:
+			if e.certWrites == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateCertWriteFailing(ctx, e.certWrites, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
+		case KindSecretRefFailing:
+			if e.secretRefs == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateSecretRefFailing(ctx, e.secretRefs, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
 		case KindDatabaseCrashLoop, KindDatabaseDiskGrowth, KindDatabaseConnectionsSaturated, KindDatabaseBackupMissing:
 			if e.databaseAlerts == nil || e.databaseAlertsPolicy == nil {
 				continue
@@ -771,6 +801,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 			next, backupMissingNoticeText, err = EvaluateReconcilerLagging(ctx, e.reconcilerLag, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
+		case KindAuditChainBroken:
+			if e.auditChain == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = EvaluateAuditChainBroken(ctx, e.auditChain, r, now)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
@@ -984,7 +1023,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 	if (r.Kind == KindDomainHealth || r.Kind == KindDomainNotResolving || r.Kind == KindDomainTrafficDrop) && !resolved {
 		ev.DomainHealthNotices = domainHealthNotices
 	}
-	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || IsDefaultRule(r)) && !resolved {
+	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindCertWriteFailing || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || IsDefaultRule(r)) && !resolved {
 		ev.BackupMissingNotice = backupMissingNotice
 	}
 	if r.Kind == KindVersionSkew && !resolved {

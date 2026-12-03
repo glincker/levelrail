@@ -37,6 +37,11 @@ func (rt *Router) applyUpdatePolicy(ctx context.Context, n *store.Node, current 
 			apply, why = false, wait
 		}
 	}
+	if apply && d.Action == nodeinsight.UpdateInstall {
+		if wait := rt.waveWait(ctx, n, d.Target); wait != "" {
+			apply, why = false, wait
+		}
+	}
 	d.AutoApply = apply
 	if force && consume {
 		rt.setNodeList(ctx, runtimesettings.KeyAgentUpdateForceNodes, n.ID, false)

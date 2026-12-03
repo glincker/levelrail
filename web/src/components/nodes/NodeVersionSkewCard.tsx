@@ -59,6 +59,17 @@ export function NodeVersionSkewCard() {
         <p className="text-xs text-muted-foreground">
           {t('skew.updateAnyway.disclaimer')}
         </p>
+        {data.rollout?.state && (
+          <p className="text-xs text-muted-foreground">
+            {t(`skew.rollout.${data.rollout.state}`, {
+              wave: data.rollout.current_wave ?? 1,
+              waves: data.rollout.waves ?? 2,
+              done: data.rollout.on_target ?? 0,
+              total: data.rollout.total ?? 0,
+              reason: data.rollout.reason ?? '',
+            })}
+          </p>
+        )}
         <p className="text-xs text-muted-foreground">
           {data.auto_update
             ? t('skew.autoUpdate.on')

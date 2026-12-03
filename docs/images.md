@@ -79,7 +79,7 @@ The **Validate** button in the Images page signature card (and `levelrail-cli im
 ## Limits
 
 - Per node inventory works for the control plane's own node today. Remote agents answer once they report images.
-- Signature checks read the `sha256-<digest>.sig` tag cosign pushes next to the image. Keyless (Fulcio) signatures are not supported.
+- Signature checks for `require_image_signature` accept cosign key signatures, read from the `sha256-<digest>.sig` tag pushed next to the image, and keyless signatures pinned to an exact issuer and identity, read as Sigstore bundles through the registry's referrers API. Keyless checks are not yet proven against a live registry. See [Deploy policies](/deploy-policies).
 
 ## Docker engine health
 

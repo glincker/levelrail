@@ -99,5 +99,6 @@
   "wallabag-postgres": "wallabag",
   "calibre-web-automated": "calibre-web",
   "n8n-mcp": "n8n",
-  "mysql-phpmyadmin": "phpmyadmin"
+  "mysql-phpmyadmin": "phpmyadmin",
+  "kafka-cluster": "kafka"
 }

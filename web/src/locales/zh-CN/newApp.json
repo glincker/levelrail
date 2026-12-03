@@ -687,5 +687,17 @@
     "notFound": "此服务器上没有名为 {{id}} 的模板。",
     "platforms": "平台",
     "title": "来自链接的模板"
+  },
+  "tagBrowse": {
+    "button": "浏览标签",
+    "public": "Docker Hub 上 {{image}} 的标签(公开视图)。",
+    "signedIn": "Docker Hub 上 {{image}} 的标签(使用已保存的令牌读取)。",
+    "filter": "开头为",
+    "loading": "正在加载标签",
+    "failed": "无法加载标签:{{message}}",
+    "none": "未找到标签。",
+    "more": "还有更多标签。输入标签开头以缩小列表。",
+    "limit": "此时间窗口内还剩 {{remaining}} / {{limit}} 次镜像拉取。",
+    "limitLow": "镜像拉取仅剩 {{remaining}} / {{limit}} 次。连接 Docker Hub 令牌可提高上限。"
   }
 }
