@@ -42,7 +42,13 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 		fs.PrintDefaults()
 	}
 	fs.Usage = usage
-	if len(args) == 0 || args[0] != "nginx" {
+	if len(args) == 0 {
+		usage()
+		return exitUsage
+	}
+	switch args[0] {
+	case "nginx":
+	default:
 		usage()
 		return exitUsage
 	}
