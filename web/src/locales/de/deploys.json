@@ -278,7 +278,8 @@
       "succeeded": "Upgrade abgeschlossen und die App ist in Ordnung",
       "rolled_back": "Das Upgrade ist fehlgeschlagen und wurde zurückgerollt",
       "rollback_failed": "Das Upgrade ist fehlgeschlagen und das Rollback wurde abgelehnt",
-      "refused": "Das Upgrade wurde abgelehnt. Nichts hat sich geändert."
+      "refused": "Das Upgrade wurde abgelehnt. Nichts hat sich geändert.",
+      "interrupted": "Upgrade durch einen Neustart unterbrochen. Prüfen Sie die App."
     },
     "risk": {
       "none": "Keine Änderungen",

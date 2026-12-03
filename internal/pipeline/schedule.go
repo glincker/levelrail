@@ -102,6 +102,11 @@ func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definit
 		e.mu.Unlock()
 		return
 	}
+	if fresh {
+		// A retried job reuses its id, so earlier cancels must not stick to it.
+		delete(e.finally.requested, j.ID)
+		delete(e.finally.aborted, j.ID)
+	}
 	jctx, cancel := context.WithCancelCause(e.base)
 	e.active[j.ID] = cancel
 	e.wg.Add(1)

@@ -276,7 +276,8 @@
       "succeeded": "升级完成,应用健康",
       "rolled_back": "升级失败并已回滚",
       "rollback_failed": "升级失败,回滚被拒绝",
-      "refused": "升级被拒绝。没有任何更改。"
+      "refused": "升级被拒绝。没有任何更改。",
+      "interrupted": "升级因重启而中断。请检查应用。"
     },
     "risk": {
       "none": "无变化",

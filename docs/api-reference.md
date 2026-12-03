@@ -1176,6 +1176,9 @@ Endpoints for:
 | POST | /api/v1/organizations/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateOrganizationEnvSecret |
 | POST | /api/v1/environments/{id}/env/secrets/{key}/rotate | Session | handleRotateEnvironmentEnvSecret |
 | POST | /api/v1/projects/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateProjectEnvSecret |
+| GET | /api/v1/organizations/{id}/env/usage | AbilityRead | handleOrganizationEnvUsage |
+| GET | /api/v1/environments/{id}/env/usage | AbilityRead | handleEnvironmentEnvUsage |
+| GET | /api/v1/projects/{id}/env/usage | AbilityRead | handleProjectEnvUsage |
 
 ## Nodes
 
@@ -2754,6 +2757,8 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agent-update/rollout/resume | AbilityRoot | handleAgentUpdateRolloutControl |
 | POST | /api/v1/agent-update/rollout/abort | AbilityRoot | handleAgentUpdateRolloutControl |
 | GET | /api/v1/registries/dockerhub/tags | AbilityRead | handleDockerHubTagBrowse |
+| GET | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityRead | handleResourceAdvisorAuto |
+| PUT | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityWrite | handleResourceAdvisorAuto |
 | POST | /mcp | Public |  |
 
 ## See also

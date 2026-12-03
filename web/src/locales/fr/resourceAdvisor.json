@@ -227,5 +227,24 @@
     "save": "Save prices",
     "saved": "Node prices saved",
     "invalid": "Each row needs a node name and a positive price."
+  },
+  "auto": {
+    "title": "Application automatique",
+    "on": "Activée",
+    "off": "Désactivée",
+    "allow": "Autoriser pour cette app",
+    "none": "Aucun changement automatique pour le moment",
+    "dimension": {
+      "memory": "mémoire",
+      "cpu": "CPU"
+    },
+    "status": {
+      "verifying": "Vérification d'un changement ({{dimension}}) du {{when}}",
+      "applied": "Changement ({{dimension}}) du {{when}} conservé",
+      "reverted": "Changement ({{dimension}}) du {{when}} annulé",
+      "failed": "Échec d'un changement ({{dimension}}) le {{when}}",
+      "superseded": "Changement ({{dimension}}) du {{when}} remplacé depuis",
+      "inconclusive": "Une modification ({{dimension}}) du {{when}} a été conservée sans pouvoir être vérifiée"
+    }
   }
 }

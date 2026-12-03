@@ -432,6 +432,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runDocs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "schema":
 		return runSchema(prog, args[1:], stdout, stderr, lookupEnv)
+	case "api":
+		return runAPIRaw(prog, args[1:], stdout, stderr, lookupEnv)
 	case "api-docs":
 		return runAPIDocs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploy-link":
@@ -597,7 +599,7 @@ Usage:
   %[1]s monitors create|list|results|delete                 uptime monitors (http, tcp, tls, dns, ping, heartbeat), turn on in Settings, Security and runtime
   %[1]s commit-signing show|set <app> [--require] [--keys-file FILE]   deploy only commits signed by an allowed SSH key (off by default)
   %[1]s env pull|push <app> [--file .env] [flags]   sync an app's env vars with a local .env file
-  %[1]s shared-env list|set|delete|rotate --scope SCOPE --id ID [flags]   manage project/organization/environment-scoped shared env vars, plain or secret
+  %[1]s shared-env list|set|delete|usage|rotate --scope SCOPE --id ID [flags]   manage project/organization/environment-scoped shared env vars, plain or secret
   %[1]s backup-targets list|get|create|update|delete [flags]   manage connected S3-compatible backup destinations
   %[1]s storage providers|list|add|test|delete [flags]   manage S3-compatible storage destinations (AWS S3, R2, B2, MinIO, Wasabi, custom)
   %[1]s logs archive set|status|remove, logs dump|ls|fetch [flags]   archive node-local logs to a storage destination
@@ -696,6 +698,7 @@ Usage:
   %[1]s cp <app/volume:path> <local>                           copy a file to or from an app volume
   %[1]s mcp add <client> [--yes] [--dry-run]                  add the MCP server to a client config, token by env reference
   %[1]s docs [--format markdown|json] [--out-dir DIR]        dump the command tree with help text, offline
+  %[1]s api <path> [-X METHOD] [-f key=value] [--input FILE]  call any API route with your profile
   %[1]s api-docs [flags]                                      every registered HTTP route, the same data as Settings > API explorer
   %[1]s deploy-link --image REF --name N --port P [flags]     print a "Deploy with" link and README button for an image, git repo or template
   %[1]s containers [flags]                                    every container on this node, managed by %[1]s or not

@@ -99,6 +99,37 @@ func (c *Client) SetAdvisorFindingState(ctx context.Context, id, verb, duration 
 	return out, err
 }
 
+// AdvisorAutoApply is one app's automatic apply status.
+type AdvisorAutoApply struct {
+	App          string `json:"app"`
+	Enabled      bool   `json:"enabled"`
+	OptOut       bool   `json:"opt_out"`
+	Status       string `json:"status,omitempty"`
+	Dimension    string `json:"dimension,omitempty"`
+	Before       int64  `json:"before,omitempty"`
+	After        int64  `json:"after,omitempty"`
+	AppliedAt    string `json:"applied_at,omitempty"`
+	BackoffUntil string `json:"backoff_until,omitempty"`
+	Failures     int    `json:"failures,omitempty"`
+	Message      string `json:"message,omitempty"`
+}
+
+func advisorAutoPath(app string) string {
+	return "/api/v1/resource-advisor/apps/" + PathEscape(app) + "/auto-apply"
+}
+
+// GetAdvisorAutoApply calls GET /api/v1/resource-advisor/apps/{name}/auto-apply.
+func (c *Client) GetAdvisorAutoApply(ctx context.Context, app string) (AdvisorAutoApply, error) {
+	return getJSON[AdvisorAutoApply](ctx, c, advisorAutoPath(app))
+}
+
+// SetAdvisorAutoApplyOptOut calls PUT on the same path.
+func (c *Client) SetAdvisorAutoApplyOptOut(ctx context.Context, app string, optOut bool) (AdvisorAutoApply, error) {
+	var out AdvisorAutoApply
+	err := c.do(ctx, http.MethodPut, advisorAutoPath(app), map[string]bool{"opt_out": optOut}, &out)
+	return out, err
+}
+
 // BetaFeature is one gated feature as the API describes it.
 type BetaFeature struct {
 	ID              string `json:"id"`

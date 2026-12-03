@@ -15,10 +15,11 @@ import (
 func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps promote", "print the result as JSON to stdout and nothing else", stderr)
 	var to, target string
-	var preview, confirm, includeEnv, force, overrideFreeze bool
+	var preview, confirm, includeEnv, force, overrideFreeze, overrideSoak bool
 	var overrideReason, idemKey, releaseID string
 	fs.BoolVar(&includeEnv, "include-env", false, "also apply added and removed plain env keys (values of keys both apps have stay as they are)")
 	fs.BoolVar(&force, "force", false, "promote even if the source app is unhealthy or its last deploy failed")
+	fs.BoolVar(&overrideSoak, "override-soak", false, "promote before the source passed the minimum healthy time (audited)")
 	fs.BoolVar(&overrideFreeze, "override-freeze", false, "promote even though a deploy freeze window is active")
 	fs.StringVar(&overrideReason, "override-reason", "", "required with --override-freeze, recorded on the deploy")
 	fs.StringVar(&idemKey, "idempotency-key", "", "override the derived Idempotency-Key so a retried run is applied once")
@@ -57,7 +58,7 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	ctx = apiclient.WithIdempotencyKey(ctx, idemKey)
 	result, err := confirmProtectedEnvironment(confirm, stdin, stderr, func(confirm bool) (deployTriggerResult, error) {
-		return client.PromoteApp(ctx, name, promoteAppRequest{To: to, Target: target, Confirm: confirm, IncludeEnv: includeEnv, Force: force, ReleaseID: releaseID, OverrideFreeze: overrideFreeze, OverrideReason: overrideReason})
+		return client.PromoteApp(ctx, name, promoteAppRequest{To: to, Target: target, Confirm: confirm, IncludeEnv: includeEnv, Force: force, OverrideSoak: overrideSoak, ReleaseID: releaseID, OverrideFreeze: overrideFreeze, OverrideReason: overrideReason})
 	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("promote app %q: %w", name, err))
@@ -121,8 +122,24 @@ func printPromotePreviewHuman(w io.Writer, prev promotePreviewResource) {
 	if prev.Frozen {
 		_, _ = fmt.Fprintf(w, "frozen: %s (use --override-freeze with --override-reason to promote anyway)\n", prev.FreezeReason)
 	}
+	if s := prev.Soak; s != nil {
+		_, _ = fmt.Fprintf(w, "\n%s\n", promoteSoakLine(*s))
+	}
 	for _, b := range prev.Blockers {
 		_, _ = fmt.Fprintf(w, "blocked: %s (use --force to override)\n", b)
+	}
+}
+
+func promoteSoakLine(s apiclient.PromoteSoak) string {
+	need := time.Duration(s.RequiredSeconds) * time.Second
+	switch {
+	case !s.Healthy:
+		return fmt.Sprintf("soak: source is not healthy, needs %s (use --override-soak to promote anyway)", need)
+	case s.RemainingSeconds > 0:
+		return fmt.Sprintf("soak: %s of %s healthy, %s left (use --override-soak to promote anyway)",
+			time.Duration(s.HealthySeconds)*time.Second, need, time.Duration(s.RemainingSeconds)*time.Second)
+	default:
+		return fmt.Sprintf("soak: passed, source healthy for at least %s", need)
 	}
 }
 
@@ -159,6 +176,7 @@ Flags:
   --include-env              also apply added and removed plain env keys (values never overwrite the target)
   --release string           promote this release id of the app instead of its bound one
   --force                    promote even if the source is unhealthy or its last deploy failed
+  --override-soak            promote before the source passed the minimum healthy time (audited)
   --preview                 show what would change, don't apply it
   --dry-run                 alias for --preview
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)

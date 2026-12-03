@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"time"
 
@@ -41,7 +42,7 @@ type PipelineStore interface {
 type PipelineRunner interface {
 	Start(ctx context.Context, p store.Pipeline, opt pipeline.StartOptions) (store.PipelineRun, error)
 	Cancel(ctx context.Context, runID string) error
-	Rerun(ctx context.Context, runID, actor string) (store.PipelineRun, error)
+	Rerun(ctx context.Context, runID, actor string, p store.Pipeline) (store.PipelineRun, error)
 	// RerunFailed, RetryJob and CancelJob act on single jobs of one run.
 	RerunFailed(ctx context.Context, runID string) ([]string, error)
 	RetryJob(ctx context.Context, runID, jobKey string) ([]string, error)
@@ -150,6 +151,8 @@ type pipelineStepView struct {
 	Attempt    int        `json:"attempt"`
 	StartedAt  *time.Time `json:"started_at,omitempty"`
 	FinishedAt *time.Time `json:"finished_at,omitempty"`
+	// Finally marks a step of the job's finally block.
+	Finally bool `json:"finally,omitempty"`
 }
 
 type pipelineApproval struct {
@@ -281,6 +284,12 @@ func toRunResource(r store.PipelineRun, pipelineName string) pipelineRunResource
 	return res
 }
 
+func markFinallySteps(steps []pipelineStepView, start int) {
+	for i := range steps {
+		steps[i].Finally = start >= 0 && steps[i].Index >= start
+	}
+}
+
 func toJobView(j store.PipelineJob) pipelineJobView {
 	v := pipelineJobView{Key: j.Key, Name: j.DisplayName, Stage: j.Stage, NodeID: j.NodeID, Status: j.Status, Reason: j.Reason,
 		Attempt: j.Attempt, StartedAt: j.StartedAt, FinishedAt: j.FinishedAt, Steps: make([]pipelineStepView, 0, len(j.Steps))}
@@ -362,6 +371,9 @@ func (rt *Router) decodePipelineSave(w http.ResponseWriter, r *http.Request) (pi
 	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusBadRequest, ""), appRefs(targets)...) {
 		return req, nil, false
 	}
+	if !rt.authorizePipelineSteps(w, r, def, r.PathValue("name")) {
+		return req, nil, false
+	}
 	return req, def, true
 }
 
@@ -392,7 +404,11 @@ func (rt *Router) handleCreatePipeline(w http.ResponseWriter, r *http.Request) {
 	}
 	enabled := req.Enabled == nil || *req.Enabled
 	now := time.Now().UTC()
-	saved, err := rt.pipelineStore.SavePipeline(r.Context(), store.Pipeline{ID: newPipelineID(), AppName: app, Name: name, YAML: req.YAML, Enabled: enabled, CreatedAt: now, UpdatedAt: now})
+	p := store.Pipeline{ID: newPipelineID(), AppName: app, Name: name, YAML: req.YAML, Enabled: enabled, CreatedAt: now, UpdatedAt: now}
+	if !rt.stampPipelineGrant(w, r, def, &p) {
+		return
+	}
+	saved, err := rt.pipelineStore.SavePipeline(r.Context(), p)
 	if err != nil {
 		rt.internalError(w, "api: create pipeline failed", err)
 		return
@@ -409,8 +425,11 @@ func (rt *Router) handleUpdatePipeline(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	req, _, ok := rt.decodePipelineSave(w, r)
+	req, def, ok := rt.decodePipelineSave(w, r)
 	if !ok {
+		return
+	}
+	if !rt.stampPipelineGrant(w, r, def, &existing) {
 		return
 	}
 	existing.YAML = req.YAML
@@ -568,6 +587,9 @@ func (rt *Router) handleStartPipelineRun(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, "pipeline is disabled")
 		return
 	}
+	if !rt.authorizePipelineYAML(w, r, p.YAML, p.AppName) {
+		return
+	}
 	run, err := rt.pipelineRunner.Start(r.Context(), p, pipeline.StartOptions{Trigger: pipelineTrigger(r), Actor: rt.pipelineActor(r), Ref: req.Ref, SHA: req.SHA, Inputs: req.Inputs})
 	if errors.Is(err, pipeline.ErrInvalidInput) {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -643,13 +665,18 @@ func (rt *Router) handleGetPipelineRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res := toRunResource(run, "")
-	if def, perr := pipeline.Parse([]byte(run.Definition)); perr == nil {
+	def, perr := pipeline.Parse([]byte(run.Definition))
+	if perr == nil {
 		res.PipelineName = def.Name
 	}
 	keyByID := map[string]string{}
 	for _, j := range jobs {
 		keyByID[j.ID] = j.Key
-		res.Jobs = append(res.Jobs, toJobView(j))
+		view := toJobView(j)
+		if perr == nil {
+			markFinallySteps(view.Steps, pipeline.FinallyStart(def, j.Key))
+		}
+		res.Jobs = append(res.Jobs, view)
 	}
 	for _, a := range approvals {
 		res.Approvals = append(res.Approvals, pipelineApproval{ID: a.ID, Job: keyByID[a.JobID], StepIndex: a.StepIndex, Message: a.Message,
@@ -799,7 +826,21 @@ func (rt *Router) handleRerunPipelineRun(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	run, err := rt.pipelineRunner.Rerun(r.Context(), old.ID, rt.pipelineActor(r))
+	pipes, err := rt.pipelineStore.ListPipelines(r.Context(), old.AppName)
+	if err != nil {
+		rt.internalError(w, "api: rerun pipeline: lookup failed", err)
+		return
+	}
+	i := slices.IndexFunc(pipes, func(p store.Pipeline) bool { return p.ID == old.PipelineID })
+	if i < 0 {
+		writeError(w, http.StatusNotFound, "pipeline not found")
+		return
+	}
+	// A rerun uses the pipeline as it is now, so that is what gets authorized and started.
+	if !rt.authorizePipelineYAML(w, r, pipes[i].YAML, pipes[i].AppName) {
+		return
+	}
+	run, err := rt.pipelineRunner.Rerun(r.Context(), old.ID, rt.pipelineActor(r), pipes[i])
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

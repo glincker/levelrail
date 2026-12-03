@@ -1,0 +1,40 @@
+{
+  "title_one": "{{count}} app tiene una actualización de plantilla",
+  "title_many": "{{count}} apps tienen una actualización de plantilla",
+  "title_other": "{{count}} apps tienen una actualización de plantilla",
+  "upToDate": "Las apps de plantilla están al día",
+  "listLabel": "Apps con actualización de plantilla",
+  "upgrade": "Actualizar",
+  "upgradeApp": "Actualizar {{app}}",
+  "bulk_one": "Actualizar {{count}} app de bajo riesgo",
+  "bulk_many": "Actualizar {{count}} apps de bajo riesgo",
+  "bulk_other": "Actualizar {{count}} apps de bajo riesgo",
+  "bulkTitle": "¿Actualizar las apps de bajo riesgo?",
+  "bulkBody": "Cada versión se vigila y se revierte si falla. Las apps sin una copia reciente de sus volúmenes se rechazan.",
+  "willUpgrade": "{{app}}: se actualizará",
+  "willSkip": "{{app}}: no se actualiza. {{reason}}",
+  "starting": "Iniciando",
+  "bulkStarted_one": "{{count}} actualización iniciada",
+  "bulkStarted_many": "{{count}} actualizaciones iniciadas",
+  "bulkStarted_other": "{{count}} actualizaciones iniciadas",
+  "recent": "Últimas actualizaciones",
+  "showAll": "Mostrar las {{count}}",
+  "showFewer": "Mostrar menos",
+  "dismiss": "Descartar",
+  "planUnavailable": "{{app}} no se puede actualizar ahora. Abre la app para ver los detalles.",
+  "loadFailed": "No se pudieron cargar las actualizaciones de plantillas: {{message}}",
+  "risk": {
+    "none": "Sin cambios",
+    "low": "Riesgo bajo",
+    "medium": "Riesgo medio",
+    "high": "Riesgo alto"
+  },
+  "state": {
+    "watching": "Actualizando",
+    "succeeded": "Completada",
+    "rolled_back": "Revertida",
+    "rollback_failed": "Reversión rechazada",
+    "refused": "Rechazada",
+    "interrupted": "Interrumpida"
+  }
+}

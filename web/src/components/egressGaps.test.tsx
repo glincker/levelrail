@@ -3,12 +3,18 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithQueryI18n } from '@/test/renderWithQuery'
 import { parseEgressPorts } from '../lib/egressRules'
+import { AppEgressPolicyCard } from './AppEgressPolicyCard'
 import { AppEgressReportCard } from './AppEgressReportCard'
 import { CommitSigningCard } from './CommitSigningCard'
+import { SharedEnvSecretsCard } from './SharedEnvSecretsCard'
 import { SharedSecretRotation } from './env/SharedSecretRotation'
 
 vi.mock('../hooks/useCanWriteSensitive', () => ({
   useCanWriteSensitive: () => true,
+}))
+
+vi.mock('../hooks/useBrand', () => ({
+  useBrand: () => ({ DocsURL: 'https://docs.test' }),
 }))
 
 type Handler = (url: string) => unknown
@@ -92,6 +98,109 @@ describe('AppEgressReportCard', () => {
         mode: 'allowlist',
         allow: [stored, { host: 'bad.test', port: 443 }],
       })
+    })
+  })
+})
+
+describe('open egress policy form', () => {
+  it('picks up a rule added from the report without losing edits', async () => {
+    const stored = { host: 'a.test', port: 443 }
+    let allow = [stored]
+    const mock = vi.fn(
+      (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        const url = urlOf(input)
+        if (init?.method === 'PUT') {
+          allow = (JSON.parse(init.body as string) as { allow: typeof allow })
+            .allow
+        }
+        const body: unknown = url.endsWith('/egress-report')
+          ? {
+              app: 'web',
+              enabled: true,
+              privacy: 'names_only',
+              retention_hours: 0,
+              mode: 'allowlist',
+              names: [
+                {
+                  name: 'bad.test',
+                  count: 1,
+                  first_seen: '2026-12-01T10:00:00Z',
+                  last_seen: '2026-12-01T11:00:00Z',
+                  would_deny: true,
+                },
+              ],
+            }
+          : url.endsWith('/egress-policy')
+            ? { app_name: 'web', mode: 'allowlist', allow }
+            : []
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve(body),
+        } as unknown as Response)
+      },
+    )
+    vi.stubGlobal('fetch', mock)
+    renderWithQueryI18n(
+      <>
+        <AppEgressPolicyCard appName="web" />
+        <AppEgressReportCard appName="web" />
+      </>,
+    )
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Edit rules' }),
+    )
+    const host = screen.getByRole('textbox', { name: 'Allowed host' })
+    await userEvent.clear(host)
+    await userEvent.type(host, 'edited.test')
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Add bad.test to the allowlist',
+      }),
+    )
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole('textbox', { name: 'Allowed host' }),
+      ).toHaveLength(2)
+    })
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Save allowlist' }),
+    )
+    await waitFor(() => {
+      expect(allow).toEqual([
+        { host: 'edited.test', port: 443 },
+        { host: 'bad.test', port: 443 },
+      ])
+    })
+  })
+})
+
+describe('shared env in use', () => {
+  it('lists the consumers and forces the delete only after confirming', async () => {
+    const mock = stubFetch((url) => {
+      if (url.endsWith('/env/usage')) {
+        return [{ key: 'API_KEY', apps: ['web'], hidden_apps: 1 }]
+      }
+      return url.endsWith('/env/all')
+        ? [{ key: 'API_KEY', value: '', secret: true }]
+        : []
+    })
+    renderWithQueryI18n(<SharedEnvSecretsCard scope="project" id="p1" />)
+    await screen.findByText('Used by web, 1 app you cannot see')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Remove API_KEY' }),
+    )
+    expect(mock.mock.calls.some(([, i]) => i?.method === 'DELETE')).toBe(false)
+    const confirm = await screen.findByRole('button', { name: 'Remove anyway' })
+    mock.mockImplementation(() =>
+      Promise.resolve({ ok: true, status: 204 } as unknown as Response),
+    )
+    await userEvent.click(confirm)
+    await waitFor(() => {
+      const del = mock.mock.calls.find(([, i]) => i?.method === 'DELETE')
+      expect(del && urlOf(del[0])).toBe(
+        '/api/v1/projects/p1/env/secrets/API_KEY?force=true',
+      )
     })
   })
 })

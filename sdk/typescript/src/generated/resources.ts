@@ -23,6 +23,8 @@ export function createResources(op: Bind) {
       environmentClone: op("handleEnvironmentClone"),
       /** Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new e... Requires `read`. GET /api/v1/environments/{id}/clone/preview */
       environmentClonePreview: op("handleEnvironmentClonePreview"),
+      /** Environment Env Usage Requires `read`. GET /api/v1/environments/{id}/env/usage */
+      environmentEnvUsage: op("handleEnvironmentEnvUsage"),
       /** Shared env vars every service tagged with this environment inherits (environment_env.go): the tier between... Requires `read`. GET /api/v1/environments/{id}/env */
       getEnvironmentEnv: op("handleGetEnvironmentEnv"),
       /** Global typed environments (environments_global.go, environment_move.go), behind the global-environments exp... Requires `read`. GET /api/v1/environments */

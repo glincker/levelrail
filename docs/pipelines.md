@@ -278,7 +278,7 @@ jobs:
         continue_on_error: true
 ```
 
-Steps that run in the container: `run` (a shell script), `test` (`with.command`), `artifact-upload`, and `artifact-download`. Steps that act through the control plane, with no container: `build`, `deploy`, `promote`, `rollback`, `notify`, and `approval`. A job made only of those steps starts no container and needs no `image`.
+Steps that run in the container: `run` (a shell script), `test` (`with.command`), `artifact-upload`, and `artifact-download`. Steps that act through the control plane, with no container: `build`, `deploy`, `promote`, `rollback`, `notify`, `approval`, `backup`, and `run-job`. A job made only of those steps starts no container and needs no `image`.
 
 | Step | `with` keys | Effect |
 | --- | --- | --- |
@@ -288,12 +288,39 @@ Steps that run in the container: `run` (a shell script), `test` (`with.command`)
 | `rollback` | `service` | Redeploys the previous known-good image. |
 | `notify` | `message`, `app`, `on` (`always`, `success`, `failure`) | Sends a message to the app's deploy notification targets. |
 | `approval` | `message`, `approvers` (`deploy`, `write`, `root`), `timeout` | Pauses the job until someone with that ability decides. |
+| `backup` | `database`, `target`, `label` | Backs up a managed database to a backup target (by ID) and waits for it. Sets the output `backup_id`. |
+| `run-job` | `command`, `app` | Runs `command` with `sh -c` as a one-off job on `app` (default: the pipeline's app) and waits for it to succeed. Needs exec access enabled on the app. Output stays in the app's job run history. |
 | `artifact-upload` | `name`, `path` | Copies files from the workspace into a run-wide artifact. |
 | `artifact-download` | `name`, `path` | Copies an artifact into the workspace. |
 
 Approval steps must come before any step that uses the container, because the container is not started while a job waits. `service`, `from`, `to`, and `app` must be literal names. Steps that target a different app than the pipeline's own can only be saved by a caller with the `root` ability.
 
 Every step accepts `if`, `timeout`, `retries`, `continue_on_error`, `env`, and `secrets`. A step after a failed one is skipped unless its `if` says otherwise (`if: failure()` or `if: always()`).
+
+`backup` and `run-job` are privileged. Their `with` values must be literals. Saving, manually starting, rerunning, retrying, or replaying a pipeline with them needs `root` on every `run-job` app and `write_sensitive` on every backed up database. Repository sync refuses such files, and the steps fail on pull request and held runs. If a `backup` step times out or is cancelled, the backup itself keeps running.
+
+Schedule, push, tag, merge group, and webhook runs have no caller, so the control plane records who last saved the pipeline and what its app and database names pointed to. At run start the run fails if that user or token is gone or lost the ability, or if a name now belongs to a different app or database. Pipelines saved before this was recorded fail the same way until saved again. A plain rerun is authorized against, and runs, the current definition.
+
+### Finally steps
+
+A job's `finally` list runs after its `steps`, whether they succeeded, failed, timed out, or were cancelled. The block has its own limit, `finally_timeout`, separate from the job `timeout`. The runtime setting `pipelines.finally_timeout` (default 10m, seeded by `APP_PIPELINE_FINALLY_TIMEOUT`) is both the default and the maximum. A failed or cancelled job keeps that result and reason. A succeeded job with a failing `finally` step fails, unless the step sets `continue_on_error`. Cancelling stops the main steps and still runs `finally`; cancel again to stop the block too. After a control plane restart only the unfinished `finally` steps run, and the main result is kept.
+
+```yaml
+jobs:
+  migrate:
+    finally_timeout: 5m
+    steps:
+      - uses: backup
+        with: { database: main-db, target: bkt_example }
+      - uses: run-job
+        with: { command: ./migrate.sh }
+    finally:
+      - uses: notify
+        if: failure()
+        with: { message: migration failed }
+```
+
+Finally steps without an `if` always run. `success()` and `failure()` refer to the main steps; after a cancel both are false. Container finally steps get `PIPELINE_JOB_STATUS` (`success`, `failure`, or `cancelled`). `approval` and step `cache` are not allowed there. The block does not run for a job that never started.
 
 ### Reusable steps
 
@@ -629,7 +656,7 @@ The reason for the choice shows next to the node in the run view, and as a `node
 
 The engine stores every run, job, and step in the database with a status and a reason, and re-derives what to do from that state on each pass. If the control plane restarts, jobs recorded as running are picked up again: leftover containers are removed, finished steps are skipped, and the interrupted step runs again. Write steps so that running them twice is safe.
 
-Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default 4), `APP_PIPELINE_MAX_LOG_LINES` (50000 per job), `APP_PIPELINE_STEP_TIMEOUT` (30m), `APP_PIPELINE_JOB_TIMEOUT` (1h), `APP_PIPELINE_APPROVAL_TIMEOUT` (72h), `APP_PIPELINE_KEEP_RUNS` (100), `APP_PIPELINE_GIT_IMAGE` (the image used for checkout, default `alpine/git`), `APP_PIPELINE_TICK_INTERVAL` (default 2s, only while a run is active) and `APP_PIPELINE_IDLE_INTERVAL` (default 1m, the safety net poll when no run is active; starting a run wakes the engine at once). Artifact, parameter, and webhook limits are listed in their own sections above.
+Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default 4), `APP_PIPELINE_MAX_LOG_LINES` (50000 per job), `APP_PIPELINE_STEP_TIMEOUT` (30m), `APP_PIPELINE_JOB_TIMEOUT` (1h), `APP_PIPELINE_FINALLY_TIMEOUT` (10m, seeds `pipelines.finally_timeout`), `APP_PIPELINE_APPROVAL_TIMEOUT` (72h), `APP_PIPELINE_KEEP_RUNS` (100), `APP_PIPELINE_GIT_IMAGE` (the image used for checkout, default `alpine/git`), `APP_PIPELINE_TICK_INTERVAL` (default 2s, only while a run is active) and `APP_PIPELINE_IDLE_INTERVAL` (default 1m, the safety net poll when no run is active; starting a run wakes the engine at once). Artifact, parameter, and webhook limits are listed in their own sections above.
 
 ## Current limits
 

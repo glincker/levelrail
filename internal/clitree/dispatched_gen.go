@@ -37,6 +37,7 @@ var DispatchedVerbs = []string{
 	"analytics",
 	"analyze",
 	"announcements",
+	"api",
 	"api-docs",
 	"api-resources",
 	"app-types",

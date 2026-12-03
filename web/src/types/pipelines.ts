@@ -51,6 +51,7 @@ export interface PipelineStep {
   status: PipelineStatus
   reason?: string
   exit_code?: number
+  finally?: boolean
   attempt: number
   started_at?: string
   finished_at?: string
