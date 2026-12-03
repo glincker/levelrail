@@ -27,6 +27,50 @@ describe('redactText', () => {
   })
 })
 
+// Shaped like key material but generated, never a real secret.
+const body = 'Qk9HVVMrZmFrZS9rZXk0'.repeat(3) + 'Ab1+'
+const awsShaped = ['wJalrXUtnFEMI', 'K7MDENG', 'bPxRfiCYFAKEKEY99'].join('/')
+const hex = 'a1b2c3d4'.repeat(5)
+const marker = (edge: string, kind: string) => `-----${edge} ${kind}-----`
+
+describe('redactText secret shapes', () => {
+  it.each([
+    [
+      `${marker('BEGIN', 'PGP PRIVATE KEY BLOCK')}\nVersion: x\n\n${body}`,
+      body,
+    ],
+    [`Zm9v${fake}Zm9v\n${marker('END', 'RSA PRIVATE KEY')}`, fake],
+    [`build: ${body}\nbuild: ${body}`, body],
+    [`key is ${awsShaped}`, awsShaped],
+    [`session ${hex}`, hex],
+    [`  DATABASE_HOST: ${fake}`, fake],
+    [`DB_PASS=${fake}`, fake],
+    [`{"pass": "${fake}"}`, fake],
+    [`signing_key: ${fake}`, fake],
+    [`postgres://u:a@${fake}@db:5432/x`, fake],
+    [`postgres://u:ab/${fake}@db:5432/x`, fake],
+  ])('hides the secret in %s', (input, secret) => {
+    expect(redactText(input)).not.toContain(secret)
+  })
+
+  it.each([
+    '--- PASS: TestThing (0.00s)',
+    'tests_passed: 12',
+    'ERR_MODULE_NOT_FOUND: Cannot find module',
+    'GET http://localhost:3000/@vite/client 200',
+    'at /home/runner/work/MyProject2/src/components/AppShell',
+    `pulling img@sha256:${'ab12'.repeat(16)}`,
+    'commit 1a2b3c4 built in 12s',
+  ])('keeps %s', (line) => {
+    expect(redactText(line)).toBe(line)
+  })
+
+  it('does not swallow the log after a quoted key marker', () => {
+    const text = `expected ${marker('BEGIN', 'PRIVATE KEY')}\nerror: no start line`
+    expect(redactText(text)).toContain('error: no start line')
+  })
+})
+
 describe('buildDiagnosisBundle', () => {
   it('redacts log text and never includes fix values', () => {
     const out = buildDiagnosisBundle({

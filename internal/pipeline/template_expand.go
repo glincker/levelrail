@@ -49,7 +49,7 @@ func (b *templateBudget) step() error {
 	return nil
 }
 
-// take charges n substituted bytes; false once the budget is spent.
+// take charges n expanded bytes; false once the budget is spent.
 func (b *templateBudget) take(n int) bool {
 	if n > b.bytes {
 		b.bytes = -1
@@ -63,7 +63,7 @@ func (b *templateBudget) sizeErr() error {
 	if b.bytes >= 0 {
 		return nil
 	}
-	return fmt.Errorf("template parameters exceed the expanded size limit of %d bytes (%s)", b.maxBytes, envTemplateBytes)
+	return fmt.Errorf("templates exceed the expanded size limit of %d bytes (%s)", b.maxBytes, envTemplateBytes)
 }
 
 // checkTemplateCycles walks every declared template, used or not.

@@ -353,6 +353,10 @@ func firstLine(s string) string {
 // excerpt returns the window of lines ending just after the last line that
 // matches pattern (or the tail when pattern is empty), cleaned and redacted.
 func excerpt(lines []string, pattern string, opts Options) string {
+	// Keys span lines, so they are masked on the whole log before it is windowed.
+	if len(lines) > 0 {
+		lines = strings.Split(untrusted.RedactKeyBlocks(untrusted.Clean(strings.Join(lines, "\n"))), "\n")
+	}
 	if len(lines) == 0 {
 		return ""
 	}
@@ -368,7 +372,7 @@ func excerpt(lines []string, pattern string, opts Options) string {
 	start := max(0, end-opts.MaxLines)
 	out := make([]string, 0, end-start)
 	for _, l := range lines[start:end] {
-		out = append(out, strings.ReplaceAll(untrusted.Redact(untrusted.Clean(l)), "build: build: ", "build: "))
+		out = append(out, strings.ReplaceAll(untrusted.Redact(l), "build: build: ", "build: "))
 	}
 	return untrusted.Truncate(strings.Join(out, "\n"), opts.MaxBytes)
 }

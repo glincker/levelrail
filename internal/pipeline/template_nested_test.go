@@ -38,11 +38,12 @@ jobs:
 func TestNestedTemplateLimits(t *testing.T) {
 	job := "jobs:\n  a:\n    steps:\n      - uses: template/a\n"
 	for name, tc := range map[string]struct{ env, val, templates, want string }{
-		"cycle":        {templates: "  a:\n    steps: [{uses: template/b}]\n  b:\n    steps: [{uses: template/a}]\n", want: "cycle"},
-		"unused cycle": {templates: "  a:\n    steps: [{run: ls}]\n  b:\n    steps: [{uses: template/b}]\n", want: "cycle"},
-		"depth":        {env: envTemplateDepth, val: "1", templates: "  a:\n    steps: [{uses: template/b}]\n  b:\n    steps: [{run: ls}]\n", want: "depth"},
-		"steps":        {env: envTemplateSteps, val: "3", templates: "  a:\n    steps: [{uses: template/b}, {uses: template/b}]\n  b:\n    steps: [{run: ls}, {run: ls}]\n", want: "expanded steps"},
-		"bytes":        {env: envTemplateBytes, val: "64", templates: "  a:\n    steps: [{uses: template/b, with: {p: " + strings.Repeat("x", 40) + "}}]\n  b:\n    params: [p]\n    steps: [{run: \"${{ inputs.p }}${{ inputs.p }}\"}]\n", want: "expanded size"},
+		"cycle":         {templates: "  a:\n    steps: [{uses: template/b}]\n  b:\n    steps: [{uses: template/a}]\n", want: "cycle"},
+		"unused cycle":  {templates: "  a:\n    steps: [{run: ls}]\n  b:\n    steps: [{uses: template/b}]\n", want: "cycle"},
+		"depth":         {env: envTemplateDepth, val: "1", templates: "  a:\n    steps: [{uses: template/b}]\n  b:\n    steps: [{run: ls}]\n", want: "depth"},
+		"steps":         {env: envTemplateSteps, val: "3", templates: "  a:\n    steps: [{uses: template/b}, {uses: template/b}]\n  b:\n    steps: [{run: ls}, {run: ls}]\n", want: "expanded steps"},
+		"literal bytes": {env: envTemplateBytes, val: "64", templates: "  a:\n    steps: [{uses: template/b}, {uses: template/b}]\n  b:\n    steps: [{run: " + strings.Repeat("y", 40) + "}]\n", want: "expanded size"},
+		"bytes":         {env: envTemplateBytes, val: "64", templates: "  a:\n    steps: [{uses: template/b, with: {p: " + strings.Repeat("x", 40) + "}}]\n  b:\n    params: [p]\n    steps: [{run: \"${{ inputs.p }}${{ inputs.p }}\"}]\n", want: "expanded size"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if tc.env != "" {

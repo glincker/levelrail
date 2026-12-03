@@ -51,18 +51,25 @@ func expandSteps(def *Definition, key string, in []Step, budget *templateBudget)
 
 func substituteInputs(s Step, inputs map[string]string, budget *templateBudget) Step {
 	sub := func(v string) string {
-		return exprRe.ReplaceAllStringFunc(v, func(m string) string {
+		charged := 0
+		out := exprRe.ReplaceAllStringFunc(v, func(m string) string {
 			inner := strings.TrimSpace(exprRe.FindStringSubmatch(m)[1])
 			if name, ok := strings.CutPrefix(inner, "inputs."); ok {
 				if val, ok := inputs[name]; ok {
 					if !budget.take(len(val)) {
 						return ""
 					}
+					charged += len(val)
 					return val
 				}
 			}
 			return m
 		})
+		// Literal template text is copied on every call, so it counts too.
+		if budget.bytes >= 0 && !budget.take(len(out)-charged) {
+			return ""
+		}
+		return out
 	}
 	s.Run = sub(s.Run)
 	s.Name = sub(s.Name)
