@@ -23,6 +23,8 @@ export interface UserResource {
   // doesn't match any preset (the "Custom" case).
   role?: string
   role_id?: string
+  // Set while a temporary role grant runs.
+  role_expires_at?: string
   is_first_user: boolean
   created_at: string
   last_login_at?: string

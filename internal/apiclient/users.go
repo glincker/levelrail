@@ -8,18 +8,20 @@ import (
 
 // UserResource mirrors internal/api's userResource (internal/api/users.go).
 type UserResource struct {
-	ID          string     `json:"id"`
-	Email       string     `json:"email"`
-	DisplayName string     `json:"display_name"`
-	HasPassword bool       `json:"has_password"`
-	Providers   []string   `json:"providers"`
-	Abilities   []string   `json:"abilities"`
-	Role        string     `json:"role,omitempty"`
-	RoleID      string     `json:"role_id,omitempty"`
-	IsFirstUser bool       `json:"is_first_user"`
-	CreatedAt   time.Time  `json:"created_at"`
-	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
-	Disabled    bool       `json:"disabled"`
+	ID          string   `json:"id"`
+	Email       string   `json:"email"`
+	DisplayName string   `json:"display_name"`
+	HasPassword bool     `json:"has_password"`
+	Providers   []string `json:"providers"`
+	Abilities   []string `json:"abilities"`
+	Role        string   `json:"role,omitempty"`
+	RoleID      string   `json:"role_id,omitempty"`
+	IsFirstUser bool     `json:"is_first_user"`
+	// RoleExpiresAt is set while a temporary role grant runs.
+	RoleExpiresAt *time.Time `json:"role_expires_at,omitempty"`
+	CreatedAt     time.Time  `json:"created_at"`
+	LastLoginAt   *time.Time `json:"last_login_at,omitempty"`
+	Disabled      bool       `json:"disabled"`
 	// MustChangePassword: sign-in is refused until a password reset completes.
 	MustChangePassword bool `json:"must_change_password"`
 }

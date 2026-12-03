@@ -100,5 +100,39 @@
       "node": "Node",
       "server": "Serveur"
     }
+  },
+  "egress": {
+    "rules": {
+      "portsError": "Indiquez un port comme 443 ou une plage comme 8000-8100.",
+      "portsPlaceholder": "443 ou 8000-8100",
+      "portsLabel": "Port ou plage de ports autorisé"
+    },
+    "report": {
+      "title": "Simulation de sortie",
+      "beta": "Bêta",
+      "windowSaved": "Requêtes enregistrées depuis {{date}} (conservées {{hours}} h).",
+      "windowMemory": "Requêtes en mémoire uniquement, perdues au redémarrage.",
+      "namesOnly": "Le verdict compare seulement les noms, pas les ports.",
+      "portsLabel": "Port des hôtes ajoutés",
+      "added": "{{host}}:{{ports}} ajouté à la liste autorisée.",
+      "empty": {
+        "off": "La visibilité des requêtes DNS est désactivée (réglage dns.query_log_enabled).",
+        "countersOnly": "La confidentialité du journal est counters_only, aucun nom n’est enregistré.",
+        "noPolicy": "Cette app n’a pas de liste de sortie autorisée, rien ne serait refusé.",
+        "noNames": "Aucune requête sortante observée pour le moment."
+      },
+      "columns": {
+        "name": "Nom",
+        "count": "Requêtes",
+        "firstSeen": "Vu en premier",
+        "lastSeen": "Vu en dernier",
+        "verdict": "Verdict"
+      },
+      "denied": "Serait refusé",
+      "allowed": "Autorisé",
+      "add": "Ajouter à la liste",
+      "addLabel": "Ajouter {{host}} à la liste autorisée",
+      "truncated": "{{hidden}} autres noms non affichés."
+    }
   }
 }

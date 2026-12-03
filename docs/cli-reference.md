@@ -2077,7 +2077,7 @@ levelrail-cli users list [flags]
 levelrail-cli users create --email EMAIL --password PASSWORD (--role ROLE | --abilities LIST) [flags]
 levelrail-cli users set-abilities <id> (--role ROLE | --abilities LIST) [flags]
 levelrail-cli users roles [flags]
-levelrail-cli users role set <id> <role> [flags]
+levelrail-cli users role set <id> <role> [--expires 8h|TIME] [flags]
 levelrail-cli users grants get <id> [flags]
 levelrail-cli users grants set <id> [--environment ID ...] [flags]
 levelrail-cli users delete <id> [flags]
@@ -2086,7 +2086,7 @@ levelrail-cli invites list [flags]
 levelrail-cli invites revoke <id> [flags]
 ```
 
-`--role` is a curated preset (`admin`, `operator`, `viewer`, `guest`, or a custom role by name; `users roles` lists the curated presets and `roles list` lists every stored role); `--abilities` is a comma separated list from `read`, `read:sensitive`, `write`, `write:sensitive`, `deploy`, `root`. `users role set` changes a user's role; `users grants` manages which environments a guest can see. `invites create` invites a teammate by email; `invites list` and `invites revoke` manage pending invites. See [Access control](/access-control) for details.
+`--role` is a curated preset (`admin`, `operator`, `viewer`, `guest`, or a custom role by name; `users roles` lists the curated presets and `roles list` lists every stored role); `--abilities` is a comma separated list from `read`, `read:sensitive`, `write`, `write:sensitive`, `deploy`, `root`. `users role set` changes a user's role (add `--expires` with a duration or RFC3339 time to make it temporary); `users grants` manages which environments a guest can see. `invites create` invites a teammate by email; `invites list` and `invites revoke` manage pending invites. See [Access control](/access-control) for details.
 
 ## Roles
 

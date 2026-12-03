@@ -100,5 +100,39 @@
       "node": "Nodo",
       "server": "Servidor"
     }
+  },
+  "egress": {
+    "rules": {
+      "portsError": "Usa un puerto como 443 o un rango como 8000-8100.",
+      "portsPlaceholder": "443 u 8000-8100",
+      "portsLabel": "Puerto o rango de puertos permitido"
+    },
+    "report": {
+      "title": "Simulación de salida",
+      "beta": "Beta",
+      "windowSaved": "Consultas guardadas desde {{date}} (se conservan {{hours}} h).",
+      "windowMemory": "Consultas solo en memoria, se pierden al reiniciar.",
+      "namesOnly": "El veredicto compara solo nombres, no puertos.",
+      "portsLabel": "Puerto para hosts añadidos",
+      "added": "{{host}}:{{ports}} añadido a la lista permitida.",
+      "empty": {
+        "off": "La visibilidad de consultas DNS está desactivada (ajuste dns.query_log_enabled).",
+        "countersOnly": "La privacidad del registro es counters_only, así que no se guardan nombres.",
+        "noPolicy": "Esta app no tiene lista de salida permitida, así que no se denegaría nada.",
+        "noNames": "Todavía no se han visto consultas salientes."
+      },
+      "columns": {
+        "name": "Nombre",
+        "count": "Consultas",
+        "firstSeen": "Primera vez",
+        "lastSeen": "Última vez",
+        "verdict": "Veredicto"
+      },
+      "denied": "Se denegaría",
+      "allowed": "Permitido",
+      "add": "Añadir a la lista",
+      "addLabel": "Añadir {{host}} a la lista permitida",
+      "truncated": "{{hidden}} nombres más no mostrados."
+    }
   }
 }

@@ -17,18 +17,20 @@ import (
 // userResource is the wire shape for a user in list/create responses:
 // never PasswordHash, only whether one is set.
 type userResource struct {
-	ID          string     `json:"id"`
-	Email       string     `json:"email"`
-	DisplayName string     `json:"display_name"`
-	HasPassword bool       `json:"has_password"`
-	Providers   []string   `json:"providers"`
-	Abilities   []string   `json:"abilities"`
-	Role        string     `json:"role,omitempty"`
-	RoleID      string     `json:"role_id,omitempty"`
-	IsFirstUser bool       `json:"is_first_user"`
-	CreatedAt   time.Time  `json:"created_at"`
-	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
-	Disabled    bool       `json:"disabled"`
+	ID          string   `json:"id"`
+	Email       string   `json:"email"`
+	DisplayName string   `json:"display_name"`
+	HasPassword bool     `json:"has_password"`
+	Providers   []string `json:"providers"`
+	Abilities   []string `json:"abilities"`
+	Role        string   `json:"role,omitempty"`
+	RoleID      string   `json:"role_id,omitempty"`
+	IsFirstUser bool     `json:"is_first_user"`
+	// RoleExpiresAt is when a temporary role grant ends and the prior role returns.
+	RoleExpiresAt *time.Time `json:"role_expires_at,omitempty"`
+	CreatedAt     time.Time  `json:"created_at"`
+	LastLoginAt   *time.Time `json:"last_login_at,omitempty"`
+	Disabled      bool       `json:"disabled"`
 	// MustChangePassword: sign-in is refused until a password reset completes.
 	MustChangePassword bool `json:"must_change_password"`
 }
@@ -60,6 +62,10 @@ func (rt *Router) handleListUsers(w http.ResponseWriter, r *http.Request) {
 	principalType, principalID, abilities, err := rt.callerPrincipal(r)
 	if err != nil {
 		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	if err := rt.sweepRoleGrants(r.Context()); err != nil {
+		rt.internalError(w, "api: list users: expire role grants failed", err)
 		return
 	}
 	users, err := rt.auth.ListUsers(r.Context())
@@ -111,6 +117,9 @@ func (rt *Router) userResourceFor(ctx context.Context, u store.User, providers [
 	res.RoleID = role.ID
 	if abilitySetsEqual(role.Abilities, u.Abilities) {
 		res.Role = role.Name
+	}
+	if end, ok, err := rt.activeGrantEnd(ctx, u.ID); err == nil && ok {
+		res.RoleExpiresAt = &end
 	}
 	return res
 }

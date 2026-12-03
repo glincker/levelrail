@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, type ReactElement } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppEgressPolicyCard } from './AppEgressPolicyCard'
 import type { Brand } from '../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '@/test/allI18n'
 
 // AppEgressPolicyCard now renders a HelpLink, which reads brand.DocsURL
 // via useBrand; mocked the same way CreateRegistryCredentialDialog.test.tsx
@@ -24,6 +25,10 @@ vi.mock('../hooks/useBrand', () => ({
     RepoURL: '',
   }),
 }))
+
+function renderI18n(ui: ReactElement) {
+  return render(ui, { wrapper: AllI18n })
+}
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
@@ -65,7 +70,7 @@ function stubFetch({
 
 function renderCard() {
   const queryClient = createTestQueryClient()
-  render(
+  renderI18n(
     <QueryClientProvider client={queryClient}>
       <Suspense fallback={<div>loading</div>}>
         <AppEgressPolicyCard appName="demo-app" />
@@ -191,7 +196,7 @@ describe('AppEgressPolicyCard', () => {
       await screen.findByRole('button', { name: 'Restrict outbound traffic' }),
     )
     await user.type(screen.getByLabelText('Allowed host'), 'api.example.com')
-    await user.type(screen.getByLabelText('Allowed port'), '443')
+    await user.type(screen.getByLabelText('Allowed port or port range'), '443')
     await user.click(screen.getByRole('button', { name: 'Save allowlist' }))
 
     await waitFor(() => {
@@ -205,6 +210,44 @@ describe('AppEgressPolicyCard', () => {
       }
       expect(body.mode).toBe('allowlist')
       expect(body.allow).toEqual([{ host: 'api.example.com', port: 443 }])
+    })
+  })
+})
+
+describe('AppEgressPolicyCard saving stored rules', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps a stored port range and unknown rule fields on save', async () => {
+    const policy = {
+      app_name: 'web',
+      mode: 'allowlist',
+      allow: [
+        { host: 'a.example.com', port: 8000, port_end: 8100, note: 'keep' },
+      ],
+    }
+    stubFetch({ policy, conditions: [] })
+    const user = userEvent.setup()
+    renderI18n(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <Suspense fallback={null}>
+          <AppEgressPolicyCard appName="web" />
+        </Suspense>
+      </QueryClientProvider>,
+    )
+    await user.click(await screen.findByRole('button', { name: /edit rules/i }))
+    await user.click(screen.getByRole('button', { name: /save allowlist/i }))
+
+    await waitFor(() => {
+      const put = vi
+        .mocked(fetch)
+        .mock.calls.find(([, init]) => init?.method === 'PUT')
+      expect(put).toBeDefined()
+      expect(JSON.parse(put?.[1]?.body as string)).toEqual({
+        mode: 'allowlist',
+        allow: policy.allow,
+      })
     })
   })
 })

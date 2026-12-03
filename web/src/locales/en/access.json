@@ -64,6 +64,19 @@
     "save": "Save",
     "saving": "Saving...",
     "cancel": "Cancel",
-    "toast": "{{email}} is now {{role}}."
+    "toast": "{{email}} is now {{role}}.",
+    "durationLabel": "Duration",
+    "keep": "Keep current expiry",
+    "chooseDuration": "Choose a duration for the new role.",
+    "toastGrants": "Environments for {{email}} saved.",
+    "permanent": "Permanent",
+    "hour1": "1 hour",
+    "hours8": "8 hours",
+    "hours24": "24 hours",
+    "days7": "7 days",
+    "durationHint": "The previous role returns when the time is up.",
+    "until": "Temporary until {{time}}",
+    "toastTimed": "{{email}} is {{role}} for a limited time.",
+    "stepUp": "Confirm it's you to change this role."
   }
 }

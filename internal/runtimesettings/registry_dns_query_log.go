@@ -46,6 +46,6 @@ func init() {
 		Env: "LEVELRAIL_DNS_QUERY_LOG_RETENTION_HOURS", Apply: ApplyLive,
 		CheckValue:  intRangeCheck(0, 720),
 		Title:       "Mesh DNS query log retention",
-		Description: "Keep query records and counters on disk for this many hours so the egress dry run survives a restart. 0 keeps them in memory only. Follows the privacy level.",
+		Description: "Keep query records, counters and the egress dry run report for this many hours, so they survive a restart. 0 keeps them in memory only. Follows the privacy level.",
 	})
 }

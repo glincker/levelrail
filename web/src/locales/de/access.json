@@ -64,6 +64,19 @@
     "save": "Speichern",
     "saving": "Speichern...",
     "cancel": "Abbrechen",
-    "toast": "{{email}} ist jetzt {{role}}."
+    "toast": "{{email}} ist jetzt {{role}}.",
+    "durationLabel": "Dauer",
+    "keep": "Aktuelles Ablaufdatum beibehalten",
+    "chooseDuration": "Wähle eine Dauer für die neue Rolle.",
+    "toastGrants": "Umgebungen für {{email}} gespeichert.",
+    "permanent": "Dauerhaft",
+    "hour1": "1 Stunde",
+    "hours8": "8 Stunden",
+    "hours24": "24 Stunden",
+    "days7": "7 Tage",
+    "durationHint": "Nach Ablauf der Zeit gilt wieder die vorherige Rolle.",
+    "until": "Befristet bis {{time}}",
+    "toastTimed": "{{email}} ist befristet {{role}}.",
+    "stepUp": "Bestätigen Sie Ihre Identität, um diese Rolle zu ändern."
   }
 }

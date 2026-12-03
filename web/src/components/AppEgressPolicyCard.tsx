@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
@@ -32,16 +33,21 @@ import {
   useAppEgressPolicy,
   useClearAppEgressPolicy,
   useSetAppEgressPolicy,
+  type EgressAllowRule,
 } from '../queries/appEgress'
 import { useDeployStatus } from '../queries/deploys'
+import { formatEgressPorts, parseEgressPorts } from '../lib/egressRules'
 
-type RuleRow = { host: string; port: string }
+// original keeps fields this form does not edit, so saving never drops them.
+type RuleRow = { host: string; ports: string; original?: EgressAllowRule }
 
-function toRuleRows(
-  allow: { host: string; port: number }[] | undefined,
-): RuleRow[] {
-  if (!allow || allow.length === 0) return [{ host: '', port: '' }]
-  return allow.map((a) => ({ host: a.host, port: String(a.port) }))
+function toRuleRows(allow: EgressAllowRule[] | undefined): RuleRow[] {
+  if (!allow || allow.length === 0) return [{ host: '', ports: '' }]
+  return allow.map((a) => ({
+    host: a.host,
+    ports: formatEgressPorts(a),
+    original: a,
+  }))
 }
 
 // Translated status for EgressPolicyReady's own reason strings
@@ -91,12 +97,13 @@ function liveStatusLabel(reason: string): string {
 // layout route already primes (routes/apps/$name.tsx's loader), so
 // rendering this needs no extra request.
 export function AppEgressPolicyCard({ appName }: { appName: string }) {
+  const { t } = useTranslation('network')
   const policyQuery = useAppEgressPolicy(appName)
   const { data: conditions } = useDeployStatus(appName)
   const setPolicy = useSetAppEgressPolicy(appName)
   const clearPolicy = useClearAppEgressPolicy(appName)
   const [editing, setEditing] = useState(false)
-  const [rows, setRows] = useState<RuleRow[]>([{ host: '', port: '' }])
+  const [rows, setRows] = useState<RuleRow[]>([{ host: '', ports: '' }])
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
 
   if (policyQuery.isLoading) {
@@ -141,15 +148,12 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
   }
 
   function addRow() {
-    setRows((prev) => [...prev, { host: '', port: '' }])
+    setRows((prev) => [...prev, { host: '', ports: '' }])
   }
 
   function rowError(row: RuleRow): string | undefined {
     if (row.host.trim().length === 0) return 'Host is required'
-    const port = Number.parseInt(row.port, 10)
-    if (!Number.isFinite(port) || port < 1 || port > 65535) {
-      return 'Port must be between 1 and 65535'
-    }
+    if (!parseEgressPorts(row.ports)) return t('egress.rules.portsError')
     return undefined
   }
 
@@ -158,10 +162,18 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
 
   function handleSave() {
     if (hasErrors) return
-    const allow = rows.map((r) => ({
-      host: r.host.trim(),
-      port: Number.parseInt(r.port, 10),
-    }))
+    const allow = rows.flatMap((r) => {
+      const ports = parseEgressPorts(r.ports)
+      if (!ports) return []
+      return [
+        {
+          ...r.original,
+          host: r.host.trim(),
+          port: ports.port,
+          port_end: ports.port_end,
+        },
+      ]
+    })
     setPolicy.mutate(
       { mode: 'allowlist', allow },
       {
@@ -303,9 +315,9 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
         {!editing && configured && policy?.allow && policy.allow.length > 0 ? (
           <ul className="flex flex-wrap gap-2">
             {policy.allow.map((rule) => (
-              <li key={`${rule.host}:${rule.port}`}>
+              <li key={`${rule.host}:${formatEgressPorts(rule)}`}>
                 <Badge variant="outline" className="font-mono">
-                  {rule.host}:{rule.port}
+                  {rule.host}:{formatEgressPorts(rule)}
                 </Badge>
               </li>
             ))}
@@ -336,16 +348,14 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                   </div>
                   <div className="flex flex-1 items-start gap-2">
                     <Input
-                      value={row.port}
+                      value={row.ports}
                       onChange={(e) =>
-                        updateRow(index, { port: e.target.value })
+                        updateRow(index, { ports: e.target.value })
                       }
-                      type="number"
-                      min={1}
-                      max={65535}
-                      className="w-28 font-mono"
-                      placeholder="443"
-                      aria-label="Allowed port"
+                      inputMode="numeric"
+                      className="w-36 font-mono"
+                      placeholder={t('egress.rules.portsPlaceholder')}
+                      aria-label={t('egress.rules.portsLabel')}
                     />
                     <Button
                       type="button"

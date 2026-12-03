@@ -99,13 +99,17 @@ func TestBuildEgressReportTruncates(t *testing.T) {
 		{QName: "a.test.", Reason: network.ReasonRefused, Time: now},
 		{QName: "b.test.", Reason: network.ReasonRefused, Time: now},
 	}
-	rows, cut := buildEgressReport(recs, []string{"a.test"}, 1)
+	rows, cut := buildEgressReport(egressHits(recs), []string{"a.test"}, 1)
 	if len(rows) != 1 || cut != 1 || rows[0].Name != "b.test" {
 		t.Fatalf("rows %+v cut %d", rows, cut)
 	}
 }
 
 type fakeEgressLog struct{ recs []store.EgressDryRunRecord }
+
+func (fakeEgressLog) ListEgressDryRunNames(context.Context, string, time.Time) ([]store.EgressDryRunName, error) {
+	return nil, nil
+}
 
 func (f fakeEgressLog) ListEgressDryRun(_ context.Context, app string, limit int) ([]store.EgressDryRunRecord, error) {
 	out := []store.EgressDryRunRecord{}

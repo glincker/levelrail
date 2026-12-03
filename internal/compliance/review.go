@@ -36,6 +36,10 @@ func stamp(t *time.Time) string {
 // Snapshot lists every user, team membership, live API token and
 // environment grant with its last-active time.
 func Snapshot(ctx context.Context, db *store.DB) ([]store.AccessReviewItem, error) {
+	// Due temporary grants end first, so a review never lists access that is already over.
+	if _, err := db.RevertExpiredRoleGrants(ctx, "", time.Now()); err != nil {
+		return nil, fmt.Errorf("compliance: expire role grants: %w", err)
+	}
 	users, err := db.ListUsers(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("compliance: list users: %w", err)
@@ -56,8 +60,12 @@ func Snapshot(ctx context.Context, db *store.DB) ([]store.AccessReviewItem, erro
 		active[u.ID] = seen
 		abilities := slices.Clone(u.Abilities)
 		slices.Sort(abilities)
+		temporary, err := temporaryRoleNote(ctx, db, u.ID)
+		if err != nil {
+			return nil, err
+		}
 		if err := add(store.AccessReviewItem{Kind: store.AccessSubjectUser, SubjectID: u.ID, Label: u.Email,
-			Role: strings.Join(abilities, ","), Detail: u.DisplayName, LastActiveAt: seen}); err != nil {
+			Role: strings.Join(abilities, ",") + temporary, Detail: u.DisplayName, LastActiveAt: seen}); err != nil {
 			return nil, err
 		}
 	}
@@ -110,6 +118,22 @@ func Snapshot(ctx context.Context, db *store.DB) ([]store.AccessReviewItem, erro
 		}
 	}
 	return items, nil
+}
+
+// temporaryRoleNote names a running time-boxed grant and its end, or returns "".
+func temporaryRoleNote(ctx context.Context, db *store.DB, userID string) (string, error) {
+	g, ok, err := db.ActiveRoleGrant(ctx, userID)
+	if err != nil {
+		return "", fmt.Errorf("compliance: active role grant: %w", err)
+	}
+	if !ok {
+		return "", nil
+	}
+	role, err := db.GetRole(ctx, g.RoleID)
+	if err != nil {
+		return "", fmt.Errorf("compliance: temporary role: %w", err)
+	}
+	return " (temporary role " + role.Name + " until " + stamp(&g.ExpiresAt) + ")", nil
 }
 
 // applyRevocation removes one subject's access through the same store

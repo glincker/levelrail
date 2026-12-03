@@ -948,6 +948,8 @@ type Router struct {
 	dnsQueryLog *meshnet.QueryLog
 	// egressLog serves the persisted dry run log; nil means the log route reports it as unavailable.
 	egressLog EgressDryRunLogReader
+	// egressFlush saves lookups still in memory before the egress report reads the store.
+	egressFlush func(context.Context) error
 	// meshDNSStatus is nil unless the bridge gateway resolver is wired; the doctor check then stays silent.
 	meshDNSStatus func(ctx context.Context) meshnet.GatewayStatus
 	// multiNode holds node moves, drains, labels and selectors; nil means 501.

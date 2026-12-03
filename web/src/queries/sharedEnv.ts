@@ -33,7 +33,7 @@ interface SharedEnvVarResource {
   stale?: boolean
 }
 
-function scopePath(scope: SharedEnvScope, id: string): string {
+export function scopePath(scope: SharedEnvScope, id: string): string {
   const collection =
     scope === 'project'
       ? 'projects'

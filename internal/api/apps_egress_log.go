@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -13,13 +14,17 @@ import (
 // egressLogDefaultLimit is the page size when the caller sends no limit.
 const egressLogDefaultLimit = 200
 
-// EgressDryRunLogReader reads the persisted dry run log.
+// EgressDryRunLogReader reads the persisted dry run log and its name counters.
 type EgressDryRunLogReader interface {
 	ListEgressDryRun(ctx context.Context, app string, limit int) ([]store.EgressDryRunRecord, error)
+	ListEgressDryRunNames(ctx context.Context, app string, since time.Time) ([]store.EgressDryRunName, error)
 }
 
 // SetEgressDryRunLog wires the persisted dry run log; nil leaves the route reporting it unavailable.
 func (rt *Router) SetEgressDryRunLog(l EgressDryRunLogReader) { rt.egressLog = l }
+
+// SetEgressDryRunFlush wires the writer that saves pending lookups before a report reads them.
+func (rt *Router) SetEgressDryRunFlush(flush func(context.Context) error) { rt.egressFlush = flush }
 
 // egressLogResponse is the body of GET /api/v1/apps/{name}/egress-log (read only, beta).
 type egressLogResponse struct {
