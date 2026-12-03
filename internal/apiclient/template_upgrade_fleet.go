@@ -19,6 +19,8 @@ type TemplateUpgradeFleetItem struct {
 // TemplateUpgradeFleet mirrors the GET /api/v1/template-upgrades body.
 type TemplateUpgradeFleet struct {
 	Apps []TemplateUpgradeFleetItem `json:"apps"`
+	// RecentRuns holds the latest upgrade run of each app.
+	RecentRuns []TemplateUpgradeRun `json:"recent_runs,omitempty"`
 }
 
 // TemplateUpgradeBulkRequest is the POST /api/v1/template-upgrades/bulk body. DryRun is a

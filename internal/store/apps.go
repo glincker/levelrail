@@ -119,13 +119,9 @@ func (db *DB) ListApps(ctx context.Context) ([]App, error) {
 // lifecycle, a project is only a label. Returns ErrAppNotFound if id
 // doesn't exist.
 func (db *DB) DeleteApp(ctx context.Context, id string) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM apps WHERE id = ?`, id)
+	n, err := db.deleteAppRow(ctx, `DELETE FROM apps WHERE id = ?`, id, id)
 	if err != nil {
 		return fmt.Errorf("store: delete app %q: %w", id, err)
-	}
-	n, err := res.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("store: delete app %q: rows affected: %w", id, err)
 	}
 	if n == 0 {
 		return ErrAppNotFound
@@ -137,15 +133,35 @@ func (db *DB) DeleteApp(ctx context.Context, id string) error {
 // in one statement so a concurrent create cannot link between check and delete
 // (the FK cascade would otherwise delete the new service). Reports whether a row was removed.
 func (db *DB) DeleteAppIfOrphaned(ctx context.Context, id string) (bool, error) {
-	res, err := db.ExecContext(ctx, `DELETE FROM apps WHERE id = ? AND NOT EXISTS (SELECT 1 FROM desired_services WHERE app_id = ?)`, id, id)
+	n, err := db.deleteAppRow(ctx, `DELETE FROM apps WHERE id = ? AND NOT EXISTS (SELECT 1 FROM desired_services WHERE app_id = ?)`, id, id, id)
 	if err != nil {
 		return false, fmt.Errorf("store: delete orphaned app %q: %w", id, err)
 	}
+	return n > 0, nil
+}
+
+// deleteAppRow runs an apps delete and, when a row went, drops the history keyed by its id,
+// so a later app of the same name does not show it.
+func (db *DB) deleteAppRow(ctx context.Context, query, id string, args ...any) (int64, error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, query, args...)
+	if err != nil {
+		return 0, err
+	}
 	n, err := res.RowsAffected()
 	if err != nil {
-		return false, fmt.Errorf("store: delete orphaned app %q: rows affected: %w", id, err)
+		return 0, fmt.Errorf("rows affected: %w", err)
 	}
-	return n > 0, nil
+	if n > 0 {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM template_upgrade_runs WHERE app_id = ?`, id); err != nil {
+			return 0, fmt.Errorf("template upgrade runs: %w", err)
+		}
+	}
+	return n, tx.Commit()
 }
 
 // ListServicesByApp returns every service belonging to appID, ordered

@@ -623,6 +623,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_TEMPLATE_SOURCES_MAX_MB` | [`templates.sources_max_mb`](/runtime-settings#deploys) | `20` |
 | `APP_TEMPLATE_SOURCES_MAX_WIRE_MB` | [`templates.sources_max_wire_mb`](/runtime-settings#deploys) | `1` |
 | `APP_TEMPLATE_SOURCES_TIMEOUT_SECONDS` | [`templates.sources_timeout_seconds`](/runtime-settings#deploys) | `60` |
+| `APP_TEMPLATE_UPGRADE_RUN_HISTORY` | [`templates.upgrade_run_history`](/runtime-settings#deploys) | `20` |
 | `APP_UI_MODE` | [`ui.mode`](/runtime-settings#deploys) | empty |
 | `APP_ANNOUNCEMENTS` | [`updates.announcements`](/runtime-settings#deploys) | `all` |
 | `APP_ANNOUNCEMENTS_CLOCK_SKEW` | [`updates.announcements_clock_skew`](/runtime-settings#deploys) | `24h` |

@@ -81,7 +81,7 @@ func (rt *Router) templateUpgradeFleet(r *http.Request, allowed func(resourceRef
 }
 
 // handleListTemplateUpgrades handles GET /api/v1/template-upgrades: the fleet view of apps that
-// can move to a newer catalog entry. Apps the caller cannot read are left out.
+// can move to a newer catalog entry, plus the latest upgrade run per app. Apps the caller cannot read are left out.
 func (rt *Router) handleListTemplateUpgrades(w http.ResponseWriter, r *http.Request) {
 	allowed, err := rt.authorizeRefPredicate(r, AbilityRead)
 	if err != nil {
@@ -93,7 +93,15 @@ func (rt *Router) handleListTemplateUpgrades(w http.ResponseWriter, r *http.Requ
 		rt.internalError(w, "api: template upgrades: list failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"apps": items})
+	runs, err := rt.recentTemplateUpgradeRuns(r.Context(), allowed)
+	if err != nil {
+		rt.internalError(w, "api: template upgrades: list runs failed", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"apps": items, "recent_runs": runs,
+		"bulk_max_apps": rt.bulkLimit(r.Context(), runtimesettings.KeyTemplateBulkUpgradeMaxApps),
+	})
 }
 
 type templateUpgradeBulkRequest struct {

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { PackageGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
@@ -10,6 +11,10 @@ import { PageTemplate } from '@/components/shell/PageTemplate'
 import { TemplateDeployPrefill } from '../../components/templates/TemplateDeployPrefill'
 import { TemplateDeployResult } from '../../components/templates/TemplateDeployResult'
 import { useDeployTemplateNow } from '../../hooks/useDeployTemplateNow'
+
+const TemplateUpgradeFleetCard = lazy(
+  () => import('../../components/templates/TemplateUpgradeFleetCard'),
+)
 
 // Standalone, shareable "what's in the catalog" page, separate from the
 // in-wizard picker BrowseTemplatesFields owns: this route has no dialog
@@ -66,6 +71,9 @@ function TemplatesPage() {
         />
       }
     >
+      <Suspense fallback={null}>
+        <TemplateUpgradeFleetCard />
+      </Suspense>
       <TemplateMarketplace
         onSelect={(id) => {
           void navigate({ to: '/templates/$id', params: { id } })

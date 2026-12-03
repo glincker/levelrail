@@ -278,7 +278,8 @@
       "succeeded": "La actualización terminó y la aplicación está en buen estado",
       "rolled_back": "La actualización falló y se revirtió",
       "rollback_failed": "La actualización falló y se rechazó la reversión",
-      "refused": "Se rechazó la actualización, no cambió nada"
+      "refused": "Se rechazó la actualización, no cambió nada",
+      "interrupted": "Actualización interrumpida por un reinicio. Revisa la app."
     },
     "risk": {
       "none": "Sin cambios",

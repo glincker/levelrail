@@ -194,6 +194,7 @@ import type monitors from '../locales/en/monitors.json'
 import type secretRotation from '../locales/en/secretRotation.json'
 import type encryptionKeys from '../locales/en/encryptionKeys.json'
 import type templates from '../locales/en/templates.json'
+import type templateFleet from '../locales/en/templateFleet.json'
 import type models from '../locales/en/models.json'
 import type hubs from '../locales/en/hubs.json'
 import type aiAssistant from '../locales/en/aiAssistant.json'
@@ -378,6 +379,7 @@ declare module 'i18next' {
       models: typeof models
       hubs: typeof hubs
       templates: typeof templates
+      templateFleet: typeof templateFleet
       aiAssistant: typeof aiAssistant
       demo: typeof demo
       statePlaceholders: typeof statePlaceholders

@@ -970,6 +970,7 @@ templates.sources_max_files
 templates.sources_max_mb
 templates.sources_max_wire_mb
 templates.sources_timeout_seconds
+templates.upgrade_run_history
 tokens.bulk_max
 tokens.default_ttl_days
 tokens.emergency_max_live
