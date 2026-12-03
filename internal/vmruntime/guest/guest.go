@@ -28,6 +28,9 @@ const (
 	dockerDaemonPath = "/etc/docker/daemon.json"
 	dockerDropinPath = "/etc/systemd/system/docker.service.d/10-lr-isolation.conf"
 	maxUnitBytes     = 64 * 1024
+	maxPort          = 65535
+	unitDir          = "/etc/systemd/system/"
+	socketProxy      = "/usr/lib/systemd/systemd-socket-proxyd"
 )
 
 // Defaults block: the only place guest network numbers live.
@@ -59,6 +62,8 @@ type Options struct {
 	LANProbe        string   // Address the self-check expects to be unreachable.
 	ProbeTimeoutSec int
 	ExpectedShares  int // Read-only host mounts the self-check should find.
+	// LoopbackRelayPorts get a guest [::1] listener relaying to 127.0.0.1, so the host can forward [::1] too.
+	LoopbackRelayPorts []int
 }
 
 // DefaultOptions returns the ADR baseline.
@@ -139,6 +144,11 @@ func (o Options) Validate() error {
 	}
 	if o.ProbeTimeoutSec < 1 {
 		return fmt.Errorf("probe timeout must be at least 1 second")
+	}
+	for _, p := range o.LoopbackRelayPorts {
+		if p < 1 || p > maxPort {
+			return fmt.Errorf("loopback relay port %d out of range", p)
+		}
 	}
 	if o.ExpectedShares < 0 {
 		return fmt.Errorf("expected shares must not be negative")
@@ -249,10 +259,25 @@ func Files(o Options, sc Sidecar) ([]File, error) {
 			return nil, err
 		}
 	}
+	out = append(out, relayFiles(o)...)
 	if sc.UnitContent != "" {
 		out = append(out, File{Path: "/etc/systemd/system/" + sc.UnitName, Mode: "0644", Content: sc.UnitContent})
 	}
 	return out, nil
+}
+
+func relayName(port int) string { return fmt.Sprintf("lr-loopback6-%d", port) }
+
+func relayFiles(o Options) []File {
+	var out []File
+	for _, p := range o.LoopbackRelayPorts {
+		name := relayName(p)
+		out = append(out,
+			File{Path: unitDir + name + ".socket", Mode: "0644", Content: fmt.Sprintf("[Unit]\nDescription=Levelrail IPv6 loopback relay\n\n[Socket]\nListenStream=[::1]:%d\n\n[Install]\nWantedBy=sockets.target\n", p)},
+			File{Path: unitDir + name + ".service", Mode: "0644", Content: fmt.Sprintf("[Unit]\nDescription=Levelrail IPv6 loopback relay\n\n[Service]\nExecStart=%s 127.0.0.1:%d\n", socketProxy, p)},
+		)
+	}
+	return out
 }
 
 func ensureTrailingNewline(s string) string {
@@ -289,6 +314,10 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 	if sc.UnitContent != "" {
 		fmt.Fprintf(&b, "if [ -x %s ]; then systemctl enable --now %s; fi\n", sc.BinaryPath, sc.UnitName)
 	}
+	// Tolerated on failure: the host side verifies who holds [::1] before showing any link.
+	for _, p := range o.LoopbackRelayPorts {
+		fmt.Fprintf(&b, "systemctl enable %[1]s.socket\nsystemctl restart %[1]s.socket || true\n", relayName(p))
+	}
 	b.WriteString("systemctl enable " + CheckUnit + "\nsystemctl restart " + CheckUnit + " || true\n")
 	return b.String(), nil
 }
@@ -324,6 +353,9 @@ func UserData(o Options, sc Sidecar) (string, error) {
 		{"apt-get", "install", "-y", "--no-install-recommends", "docker.io"},
 		{"systemctl", "enable", "--now", "docker.service"},
 		{"systemctl", "enable", "--now", CheckUnit},
+	}
+	for _, p := range o.LoopbackRelayPorts {
+		cc.RunCmd = append(cc.RunCmd, []string{"systemctl", "enable", "--now", relayName(p) + ".socket"})
 	}
 	if sc.UnitContent != "" {
 		cc.RunCmd = append(cc.RunCmd, []string{"systemctl", "enable", "--now", sc.UnitName})

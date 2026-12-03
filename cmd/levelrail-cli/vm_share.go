@@ -155,10 +155,15 @@ func (e *vmEnv) shareAdd(ctx context.Context, hostPath, guestPath string, stdout
 	if err != nil {
 		return err
 	}
+	// Identity is read before validating and compared after, so both describe the same folder.
+	id, idErr := vmruntime.ShareIdentity(hostPath)
 	next := s
-	next.Shares = append(slices.Clone(s.Shares), vmruntime.Share{HostPath: hostPath, GuestPath: guestPath})
+	next.Shares = append(slices.Clone(s.Shares), vmruntime.Share{HostPath: hostPath, GuestPath: guestPath, Identity: id})
 	if err := next.Validate(l); err != nil {
 		return err
+	}
+	if after, err := vmruntime.ShareIdentity(hostPath); idErr != nil || err != nil || after != id {
+		return fmt.Errorf("share %q changed or cannot be identified while it was checked: %w", hostPath, errors.Join(idErr, err))
 	}
 	if err := vmruntime.Save(e.settingsPath, next); err != nil {
 		return err

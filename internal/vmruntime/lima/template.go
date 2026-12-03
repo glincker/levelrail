@@ -22,6 +22,7 @@ const (
 	ImageSHAEnv = "APP_VM_IMAGE_SHA256"
 
 	loopback         = "127.0.0.1"
+	loopback6        = "::1"
 	minLimaVersion   = "2.0.0"
 	archARM64        = "aarch64"
 	archAMD64        = "x86_64"
@@ -61,6 +62,7 @@ type limaMount struct {
 }
 
 type limaForward struct {
+	GuestIP        string `yaml:"guestIP,omitempty"`
 	GuestPort      int    `yaml:"guestPort,omitempty"`
 	GuestPortRange []int  `yaml:"guestPortRange,omitempty"`
 	HostPort       int    `yaml:"hostPort,omitempty"`
@@ -164,8 +166,7 @@ func Render(s Settings, l Limits, ro RenderOptions) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	opts := s.Guest
-	opts.ExpectedShares = len(s.Shares)
+	opts := s.guestOptions()
 	script, err := guest.ProvisionScript(opts, s.Sidecar)
 	if err != nil {
 		return nil, err
@@ -181,7 +182,11 @@ func Render(s Settings, l Limits, ro RenderOptions) ([]byte, error) {
 		Mounts:             []limaMount{},
 		SSH:                limaSSH{},
 		Video:              limaDisplay{Display: "none"},
+		// The [::1] rules come first: Lima takes the first match, and an IPv4 rule also matches guest ::1.
+		// Holding [::1] stops another program from receiving what a browser sends to *.localhost.
 		PortForwards: []limaForward{
+			{GuestIP: loopback6, GuestPort: s.DashboardGuestPort, HostPort: s.DashboardPort, HostIP: loopback6, Static: true},
+			{GuestIP: loopback6, GuestPort: s.IngressGuestPort, HostPort: s.IngressPort, HostIP: loopback6, Static: true},
 			{GuestPort: s.DashboardGuestPort, HostPort: s.DashboardPort, HostIP: loopback, Static: true},
 			{GuestPort: s.IngressGuestPort, HostPort: s.IngressPort, HostIP: loopback, Static: true},
 		},

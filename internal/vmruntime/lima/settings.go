@@ -153,12 +153,19 @@ func (s Settings) Validate(l Limits) error {
 	if err := s.validateShares(l); err != nil {
 		return err
 	}
-	opts := s.Guest
-	opts.ExpectedShares = len(s.Shares)
+	opts := s.guestOptions()
 	if err := opts.Validate(); err != nil {
 		return err
 	}
 	return s.Sidecar.Validate()
+}
+
+// guestOptions fills in what the guest baseline derives from the template settings.
+func (s Settings) guestOptions() guest.Options {
+	opts := s.Guest
+	opts.ExpectedShares = len(s.Shares)
+	opts.LoopbackRelayPorts = []int{s.DashboardGuestPort, s.IngressGuestPort}
+	return opts
 }
 
 func checkHostPort(name string, p int) error {

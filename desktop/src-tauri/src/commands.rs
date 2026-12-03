@@ -1,6 +1,7 @@
 use crate::state::AppState;
 use levelrail_desktop_core::config::http_timeout;
 use levelrail_desktop_core::health;
+use levelrail_desktop_core::onboard;
 use levelrail_desktop_core::profile::Profile;
 use levelrail_desktop_core::status::Status;
 use serde::Serialize;
@@ -87,10 +88,16 @@ pub async fn open_dashboard(app: AppHandle, id: String) -> Result<(), String> {
 /// Opens the window only for a server that answers; a failed load would be a blank page.
 pub async fn open_checked(app: AppHandle, profile: Profile) -> Result<(), String> {
     let origin = profile.origin.clone();
-    tauri::async_runtime::spawn_blocking(move || health::probe(&origin, http_timeout()))
-        .await
-        .map_err(|e| e.to_string())?
-        .map_err(|why| format!("{} is not reachable: {why}", profile.origin))?;
+    tauri::async_runtime::spawn_blocking(move || {
+        health::probe(&origin, http_timeout()).map_err(|why| format!("{origin} is not reachable: {why}"))?;
+        // A saved profile can name the VM address too.
+        if onboard::is_vm_dashboard(&origin) && health::foreign_ipv6_listener(&origin) {
+            return Err("another program on this Mac is listening on the dashboard port over IPv6".to_string());
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
     crate::window::open_dashboard(&app, &profile)
 }
 

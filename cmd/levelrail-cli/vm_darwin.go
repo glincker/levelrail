@@ -16,7 +16,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/internal/vmruntime"
 )
 
@@ -124,7 +123,8 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		hostMemMiB:   int(mem / bytesPerMiB),
 		hostCPUs:     runtime.NumCPU(),
 		arch:         vmHostArch(),
-		portFree:     localmode.LoopbackFree,
+		portFree:     vmPortFree,
+		v6:           hostV6State,
 		probe:        httpProbe,
 		needsSetup:   httpNeedsSetup,
 		sleep:        time.Sleep,

@@ -470,6 +470,10 @@ func (e *vmEnv) token(ctx context.Context, f vmFlags, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	// The saved cookie is for the *.localhost name, so it must not be handed to a [::1] squatter.
+	if why := e.loopbackBlock(ctx, s.DashboardPort, e.isRunning(ctx)); why != "" {
+		return errors.New(why)
+	}
 	tok, err := vmruntime.ReadToken(ctx, e.runner)
 	if err != nil {
 		return err

@@ -71,13 +71,15 @@ func TestRenderIsolationDefaults(t *testing.T) {
 	}
 
 	fw, _ := m["portForwards"].([]any)
-	if len(fw) != 2 {
-		t.Fatalf("want exactly two forwards, got %d", len(fw))
+	if len(fw) != 4 {
+		t.Fatalf("want the two ports on both loopback families, got %d", len(fw))
 	}
-	wantHost := []int{18080, 18088}
+	// [::1] must precede 127.0.0.1: Lima takes the first rule that matches a guest address.
+	wantHost := []int{18080, 18088, 18080, 18088}
+	wantIP := []string{"::1", "::1", "127.0.0.1", "127.0.0.1"}
 	for i, f := range fw {
 		fm := f.(map[string]any)
-		if fm["hostIP"] != "127.0.0.1" || fm["static"] != true || fm["hostPort"] != wantHost[i] {
+		if fm["hostIP"] != wantIP[i] || fm["static"] != true || fm["hostPort"] != wantHost[i] || (i < 2) != (fm["guestIP"] == "::1") {
 			t.Errorf("forward %d not loopback static: %v", i, fm)
 		}
 	}
@@ -106,8 +108,8 @@ func TestRenderSharesAreReadOnlyAndKeepAutoForwardOff(t *testing.T) {
 			forwards++
 		}
 	}
-	if forwards != 2 || ignores != 1 {
-		t.Errorf("want 2 forwards plus one catch-all ignore, got %d and %d", forwards, ignores)
+	if forwards != 4 || ignores != 1 {
+		t.Errorf("want 4 forwards plus one catch-all ignore, got %d and %d", forwards, ignores)
 	}
 }
 
@@ -243,10 +245,10 @@ func TestRenderForwardOrderAndSSHDefaults(t *testing.T) {
 	s.Shares = []Share{{HostPath: realDir(t)}}
 	m, _ := renderMap(t, s, RenderOptions{})
 	fw := m["portForwards"].([]any)
-	if len(fw) != 3 {
-		t.Fatalf("want 3 forward entries, got %d", len(fw))
+	if len(fw) != 5 {
+		t.Fatalf("want 5 forward entries, got %d", len(fw))
 	}
-	last := fw[2].(map[string]any)
+	last := fw[4].(map[string]any)
 	rng, _ := last["guestPortRange"].([]any)
 	if last["ignore"] != true || len(rng) != 2 || rng[0] != 1 || rng[1] != 65535 {
 		t.Errorf("catch-all ignore must come last with [1,65535]: %v", last)
@@ -255,6 +257,15 @@ func TestRenderForwardOrderAndSSHDefaults(t *testing.T) {
 	for _, k := range []string{"forwardAgent", "forwardX11", "loadDotSSHPubKeys"} {
 		if v, ok := ssh[k]; !ok || v != false {
 			t.Errorf("ssh.%s must be explicitly false, got %v", k, v)
+		}
+	}
+}
+
+func TestRenderGuestRelaysIPv6Loopback(t *testing.T) {
+	_, raw := renderMap(t, testSettings(), RenderOptions{})
+	for _, want := range []string{"ListenStream=[::1]:8080", "ListenStream=[::1]:80", "systemd-socket-proxyd 127.0.0.1:8080", "systemctl restart lr-loopback6-80.socket"} {
+		if !strings.Contains(raw, want) {
+			t.Errorf("provision lacks %q", want)
 		}
 	}
 }

@@ -69,6 +69,7 @@ type vmEnv struct {
 	hostCPUs     int
 	arch         string
 	portFree     localmode.PortFree
+	v6           func(ctx context.Context, port int) v6State
 	probe        func(ctx context.Context, port int) error
 	needsSetup   func(ctx context.Context, port int) (bool, error)
 	sleep        func(time.Duration)
@@ -396,7 +397,11 @@ WantedBy=multi-user.target
 }
 
 func (e *vmEnv) render(s vmruntime.Settings, l lima.Limits) ([]byte, error) {
-	ls := s.ToLima()
+	pinned, err := s.PinShares()
+	if err != nil {
+		return nil, err
+	}
+	ls := pinned.ToLima()
 	ls.Sidecar = vmSidecar(s)
 	return lima.Render(ls, l, lima.RenderOptions{Arch: e.arch, ImageSHA256Override: lima.ImageOverrideFromEnv()})
 }
@@ -440,6 +445,10 @@ func (e *vmEnv) printRegistration(ctx context.Context, port int, showLink bool, 
 	}
 	needs, err := e.needsSetup(ctx, port)
 	if err == nil && !needs {
+		return
+	}
+	if why := e.loopbackBlock(ctx, port, true); why != "" {
+		_, _ = fmt.Fprintf(stdout, "Registration link withheld: %s.\n", why)
 		return
 	}
 	login := vmruntime.DashboardURL(port) + "login"
@@ -652,6 +661,11 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 			e.failClosed(ctx)
 			return fmt.Errorf("start failed, VM stopped: %w", err)
 		}
+		// Checked again after the mount, so a folder swapped while booting does not stay shared.
+		if _, err := s.PinShares(); err != nil {
+			e.failClosed(ctx)
+			return fmt.Errorf("%w; the VM was stopped", err)
+		}
 	}
 	if err := e.waitIsolation(bctx, deadline); err != nil {
 		e.failClosed(ctx)
@@ -677,6 +691,15 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	url := vmruntime.DashboardURL(s.DashboardPort)
 	if err := e.waitDashboard(bctx, s.DashboardPort, deadline); err != nil {
 		return fmt.Errorf("%w (the VM is running; check `levelrail vm status`)", err)
+	}
+	if why := e.loopbackBlock(bctx, s.DashboardPort, true); why != "" {
+		return fmt.Errorf("the VM is running, but the dashboard link is withheld: %s", why)
+	}
+	if why := e.loopbackBlock(bctx, s.IngressPort, true); why != "" {
+		_, _ = fmt.Fprintf(stdout, "warning: do not open apps yet: %s.\n", why)
+	}
+	if e.v6(bctx, s.DashboardPort) == v6Unheld {
+		_, _ = fmt.Fprintln(stdout, "warning: the VM does not hold [::1] on the dashboard port; restart it before relying on the link.")
 	}
 	_, _ = fmt.Fprintf(stdout, "Dashboard: %s\nDesktop token: %s (inside the VM, root only)\n", url, vmGuestToken)
 	e.printRegistration(bctx, s.DashboardPort, showLink, stdout)
@@ -860,23 +883,25 @@ var vmNotes = []string{
 }
 
 type vmStatusReport struct {
-	State         string                   `json:"state"`
-	MemoryMiB     int                      `json:"memory_mib"`
-	CPUs          int                      `json:"cpus"`
-	DiskGiB       int                      `json:"disk_gib"`
-	DashboardURL  string                   `json:"dashboard_url"`
-	IngressPort   int                      `json:"ingress_port"`
-	Forwards      []string                 `json:"forwards"`
-	Shares        []string                 `json:"shares"`
-	Pending       []string                 `json:"pending_restart"`
-	EnvDiffers    []string                 `json:"env_differs,omitempty"`
-	Isolation     string                   `json:"isolation"`
-	IsolationInfo []guest.Check            `json:"isolation_checks,omitempty"`
-	DiskUsage     string                   `json:"disk_usage,omitempty"`
-	ImageOverride bool                     `json:"image_override"`
-	LimaHomeShort bool                     `json:"lima_home_short"`
-	UpgradeBackup *vmruntime.UpgradeBackup `json:"upgrade_backup,omitempty"`
-	Notes         []string                 `json:"notes"`
+	State        string `json:"state"`
+	MemoryMiB    int    `json:"memory_mib"`
+	CPUs         int    `json:"cpus"`
+	DiskGiB      int    `json:"disk_gib"`
+	DashboardURL string `json:"dashboard_url"`
+	// DashboardBlocked says why the address is withheld.
+	DashboardBlocked string                   `json:"dashboard_blocked,omitempty"`
+	IngressPort      int                      `json:"ingress_port"`
+	Forwards         []string                 `json:"forwards"`
+	Shares           []string                 `json:"shares"`
+	Pending          []string                 `json:"pending_restart"`
+	EnvDiffers       []string                 `json:"env_differs,omitempty"`
+	Isolation        string                   `json:"isolation"`
+	IsolationInfo    []guest.Check            `json:"isolation_checks,omitempty"`
+	DiskUsage        string                   `json:"disk_usage,omitempty"`
+	ImageOverride    bool                     `json:"image_override"`
+	LimaHomeShort    bool                     `json:"lima_home_short"`
+	UpgradeBackup    *vmruntime.UpgradeBackup `json:"upgrade_backup,omitempty"`
+	Notes            []string                 `json:"notes"`
 }
 
 func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
@@ -935,12 +960,13 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 			r.DiskUsage = strings.Join(strings.Fields(strings.ReplaceAll(string(out), "\n", " ")), " ")
 		}
 	}
+	e.guardStatus(ctx, &r, s, inst != nil && inst.Status == "Running")
 	if jsonOut {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		return enc.Encode(r)
 	}
-	_, _ = fmt.Fprintf(stdout, "State:      %s\nMemory:     %d MiB\nCPUs:       %d\nDisk:       %d GiB\nDashboard:  %s\nIsolation:  %s\n", r.State, r.MemoryMiB, r.CPUs, r.DiskGiB, r.DashboardURL, r.Isolation)
+	_, _ = fmt.Fprintf(stdout, "State:      %s\nMemory:     %d MiB\nCPUs:       %d\nDisk:       %d GiB\nDashboard:  %s\nIsolation:  %s\n", r.State, r.MemoryMiB, r.CPUs, r.DiskGiB, r.dashboardLine(), r.Isolation)
 	for _, c := range r.IsolationInfo {
 		_, _ = fmt.Fprintf(stdout, "  check %-24s %s\n", c.Name, c.Result)
 	}

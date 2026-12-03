@@ -113,6 +113,7 @@ func testVM(t *testing.T) (*vmEnv, *fakeLima) {
 		hostCPUs:     8,
 		arch:         "aarch64",
 		portFree:     func(int) bool { return true },
+		v6:           func(context.Context, int) v6State { return v6Unheld },
 		probe:        func(context.Context, int) error { return nil },
 		sleep:        func(time.Duration) {},
 		needsSetup:   func(context.Context, int) (bool, error) { return true, nil },

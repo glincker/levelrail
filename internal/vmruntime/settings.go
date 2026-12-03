@@ -73,6 +73,8 @@ type Applied struct {
 type Share struct {
 	HostPath  string `json:"host_path"`
 	GuestPath string `json:"guest_path"`
+	// Identity pins the folder object chosen at `vm share add`.
+	Identity string `json:"identity,omitempty"`
 }
 
 // Settings is the host settings file. Ports are host loopback ports.

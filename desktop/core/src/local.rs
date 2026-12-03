@@ -154,6 +154,8 @@ struct VmStatus {
     state: String,
     #[serde(default)]
     dashboard_url: String,
+    #[serde(default)]
+    dashboard_blocked: String,
 }
 
 pub fn parse_vm_status(o: &Output) -> Runtime {
@@ -165,6 +167,7 @@ pub fn parse_vm_status(o: &Output) -> Runtime {
     }
     match serde_json::from_str::<VmStatus>(&o.stdout) {
         Ok(s) => match s.state.as_str() {
+            "running" if !s.dashboard_blocked.is_empty() => Runtime::Error { detail: s.dashboard_blocked },
             "running" => running(&s.dashboard_url),
             "not created" => Runtime::NotSetUp,
             _ => Runtime::Stopped,
@@ -245,6 +248,10 @@ mod tests {
             Runtime::Running { url: "http://levelrail.localhost:8090".into() }
         );
         assert_eq!(parse_vm_status(&out(false, "", "a\nboom\n\n")), Runtime::Error { detail: "boom".into() });
+        assert_eq!(
+            parse_vm_status(&out(true, r#"{"state":"running","dashboard_url":"","dashboard_blocked":"port taken"}"#, "")),
+            Runtime::Error { detail: "port taken".into() }
+        );
     }
 
     #[test]
