@@ -21,6 +21,7 @@ type processQuotaAdmitter interface {
 // attachProcesses hands the spec's process definitions to the desired save, so
 // they pass the same ordering and revision checks. A nil block keeps what is stored.
 func (p *Pipeline) attachProcesses(req Request, desired *store.DesiredService) error {
+	// ref: 5749b1c80722
 	procs := req.Service.Processes
 	if procs == nil {
 		return nil

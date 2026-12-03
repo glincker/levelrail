@@ -46,6 +46,7 @@ type scaleProcessRequest struct {
 
 // loadAppProcesses writes the error response itself and reports ok false.
 func (rt *Router) loadAppProcesses(w http.ResponseWriter, r *http.Request) (processAPIStore, *store.DesiredService, map[string]spec.Process, bool) {
+	// ref: be27c8755926
 	name := r.PathValue("name")
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {

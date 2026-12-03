@@ -6,3 +6,5 @@ export interface CIRepo {
   repo_url?: string
   branch?: string
 }
+
+// ref: 25e3622ec8e9

@@ -12,3 +12,5 @@ export function suggestRepoName(url: string): string {
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/^-+|-+$/g, '')
 }
+
+// ref: b1eb88a9d931

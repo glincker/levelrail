@@ -28,6 +28,7 @@ type Process struct {
 
 // WorkerNames lists the non-reserved process names, sorted.
 func WorkerNames(p map[string]Process) []string {
+	// ref: 63d98da0f555
 	var out []string
 	for name := range p {
 		if name != ProcessWeb && name != ProcessRelease {

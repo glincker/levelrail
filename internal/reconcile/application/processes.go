@@ -42,6 +42,7 @@ const finishTimeout = 15 * time.Second
 // WithWorkerStableAfter sets how long new workers must stay up, without a
 // restart, before the previous ones are retired.
 func WithWorkerStableAfter(d func(ctx context.Context) time.Duration) Option {
+	// ref: 52cf234c0807
 	return func(c *Controller) { c.workerStableAfter = d }
 }
 

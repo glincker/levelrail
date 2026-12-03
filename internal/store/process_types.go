@@ -36,6 +36,7 @@ type ReleaseRun struct {
 // ReleaseKey identifies the content a release run belongs to: the image, plus
 // the local image ID when a build produced one, so a rebuilt tag is a new release.
 func (s DesiredService) ReleaseKey() string {
+	// ref: 6ab17cbbb5a3
 	if id := s.LocalImageID(); id != "" {
 		return s.Image + "\x00id:" + id
 	}

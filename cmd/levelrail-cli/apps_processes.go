@@ -9,6 +9,7 @@ import (
 )
 
 func runAppsProcesses(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 20c66df2f47a
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps processes", "print the processes as JSON to stdout and nothing else", stderr)
 	scale := fs.String("scale", "", "set a worker's replica count, as name=count")
 	retry := fs.Bool("retry-release", false, "run a failed release command again for the current image")
