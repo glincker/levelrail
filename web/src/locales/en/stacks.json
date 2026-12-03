@@ -241,5 +241,12 @@
       "title": "Apply from the CLI",
       "hint": "Writes the files to a new folder, then applies them as a stack. Applying from the dashboard is not available yet."
     }
+  },
+  "unmanaged": {
+    "title": "Not managed by a stack",
+    "description": "Apps and databases that no stack owns.",
+    "none": "Every app and database you can see is owned by a stack.",
+    "app": "app",
+    "failed": "Could not load unmanaged resources."
   }
 }

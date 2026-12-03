@@ -300,5 +300,12 @@
       "members": "Consumidores conectados agora no grupo.",
       "outOfSync": "Partições sub-replicadas: menos réplicas sincronizadas (ISR) do que réplicas."
     }
+  },
+  "chain": {
+    "label": "Executar após outro job",
+    "none": "Não, usar um agendamento",
+    "hint": "Executa sempre que o job escolhido deste app é concluído com sucesso.",
+    "after": "Após {{name}}",
+    "onSuccess": "Após sucesso"
   }
 }

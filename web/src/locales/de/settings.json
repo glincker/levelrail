@@ -1233,5 +1233,19 @@
       "observeOnly": "Diese Stufe erlaubt nur Lesen, Änderungen mit diesem Token werden abgelehnt.",
       "change": "Stufe ändern"
     }
+  },
+  "iacEstimate": {
+    "title": "Schätzung",
+    "verdict": {
+      "fits": "Passt",
+      "does_not_fit": "Passt nicht",
+      "unknown": "Passung unbekannt"
+    },
+    "added": "Zusätzlich: {{cpu}}m CPU, {{memory}} Speicher",
+    "nodes": "Platziert auf: {{names}}",
+    "perMonth": "{{amount}} pro Monat",
+    "fromTo": "{{before}} auf {{after}}",
+    "unsized": "Ohne Größe (keine CPU- und Speicherlimits): {{names}}",
+    "note": "Nur eine Schätzung, keine Rechnung. Deklarierte Limits mit Referenzpreisen und eine einfache Kapazitätsprüfung."
   }
 }

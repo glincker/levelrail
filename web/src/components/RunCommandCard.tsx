@@ -52,6 +52,7 @@ export function RunCommandCard({
     cancel,
     history,
     job,
+    otherRunning,
     startError,
     startForbidden,
     pollError,
@@ -186,6 +187,14 @@ export function RunCommandCard({
           {error ? (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          ) : null}
+
+          {otherRunning > 0 ? (
+            <Alert variant="warning" className="mb-2">
+              <AlertDescription>
+                {t('otherRunning', { count: otherRunning })}
+              </AlertDescription>
             </Alert>
           ) : null}
 

@@ -23,5 +23,8 @@
   "cancelConfirm": "Cancelar ejecución",
   "keepRunning": "Seguir ejecutando",
   "cancelRequested": "Cancelación solicitada.",
-  "cancelFailed": "No se pudo cancelar la ejecución."
+  "cancelFailed": "No se pudo cancelar la ejecución.",
+  "otherRunning_one": "Ya había {{count}} otra ejecución puntual de esta app activa al iniciar esta.",
+  "otherRunning_many": "Ya había {{count}} ejecuciones puntuales más de esta app activas al iniciar esta.",
+  "otherRunning_other": "Ya había {{count}} ejecuciones puntuales más de esta app activas al iniciar esta."
 }

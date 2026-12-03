@@ -4567,5 +4567,19 @@
     "floorValue": "{{mb}} MB",
     "never": "Nunca",
     "none": "Ninguna"
+  },
+  "iacEstimate": {
+    "title": "Estimación",
+    "verdict": {
+      "fits": "Cabe",
+      "does_not_fit": "No cabe",
+      "unknown": "Capacidad desconocida"
+    },
+    "added": "Añadido: {{cpu}}m de CPU, {{memory}} de memoria",
+    "nodes": "Ubicado en: {{names}}",
+    "perMonth": "{{amount}} al mes",
+    "fromTo": "De {{before}} a {{after}}",
+    "unsized": "Sin tamaño (sin límites de CPU y memoria): {{names}}",
+    "note": "Solo una estimación, no una factura. Límites declarados con tarifas de referencia y una comprobación simple de capacidad."
   }
 }

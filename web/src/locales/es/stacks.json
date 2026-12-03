@@ -241,5 +241,12 @@
       "title": "Aplicar desde la CLI",
       "hint": "Escribe los archivos en una carpeta nueva y luego los aplica como un stack. Aplicar desde el panel aún no está disponible."
     }
+  },
+  "unmanaged": {
+    "title": "Sin stack que lo gestione",
+    "description": "Apps y bases de datos que no pertenecen a ningún stack.",
+    "none": "Todas las apps y bases de datos visibles pertenecen a un stack.",
+    "app": "app",
+    "failed": "No se pudieron cargar los recursos sin gestionar."
   }
 }

@@ -95,6 +95,13 @@ function LastRunCell({ task }: { task: ScheduledTask }) {
 
 function NextRunCell({ task }: { task: ScheduledTask }) {
   const { t } = useTranslation('jobs')
+  if (task.after_job) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        {t('chain.onSuccess')}
+      </span>
+    )
+  }
   if (!task.enabled || !task.next_run_at) {
     return <span className="text-xs text-muted-foreground">-</span>
   }
@@ -195,14 +202,21 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
         id: 'schedule',
         header: t('columns.schedule'),
         priority: 2,
-        cell: (task) => (
-          <span className="font-mono text-xs text-muted-foreground">
-            {task.schedule}
-            {task.timezone && task.timezone !== 'UTC' ? (
-              <span className="block font-sans">{task.timezone}</span>
-            ) : null}
-          </span>
-        ),
+        cell: (task) =>
+          task.after_job ? (
+            <Badge variant="outline">
+              {t('chain.after', {
+                name: task.after_job_name || task.after_job,
+              })}
+            </Badge>
+          ) : (
+            <span className="font-mono text-xs text-muted-foreground">
+              {task.schedule}
+              {task.timezone && task.timezone !== 'UTC' ? (
+                <span className="block font-sans">{task.timezone}</span>
+              ) : null}
+            </span>
+          ),
       },
       {
         id: 'nextRun',
@@ -240,7 +254,7 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
               {t('description')}
             </p>
           </div>
-          <JobDialog appName={appName} />
+          <JobDialog appName={appName} jobs={tasks} />
         </div>
 
         <div className="mt-3">
@@ -253,7 +267,7 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
               icon={<CountdownGlassIcon className="size-6" />}
               title={t('empty.title')}
               description={t('empty.description')}
-              action={<JobDialog appName={appName} />}
+              action={<JobDialog appName={appName} jobs={tasks} />}
             />
           ) : (
             <ResponsiveTable
@@ -264,7 +278,7 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
               renderActions={(task) => (
                 <span className="flex flex-wrap justify-end gap-2">
                   <RunScheduledTaskButton appName={appName} task={task} />
-                  <JobDialog appName={appName} task={task} />
+                  <JobDialog appName={appName} task={task} jobs={tasks} />
                   <DeleteScheduledTaskDialog appName={appName} task={task} />
                 </span>
               )}

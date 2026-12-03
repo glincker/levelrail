@@ -23,5 +23,6 @@
   "cancelConfirm": "取消运行",
   "keepRunning": "继续运行",
   "cancelRequested": "已请求取消。",
-  "cancelFailed": "无法取消运行。"
+  "cancelFailed": "无法取消运行。",
+  "otherRunning_other": "启动时此应用已有 {{count}} 个其他一次性运行处于活动状态。"
 }

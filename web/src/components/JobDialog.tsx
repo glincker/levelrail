@@ -56,15 +56,19 @@ import { jobErrorMessage } from '../lib/jobAccess'
 import { CronScheduleFields } from './CronScheduleFields'
 import { CronPreview } from './CronPreview'
 import { JobHttpFields } from './JobHttpFields'
+import { JobChainField } from './JobChainField'
 
 const JobGuardsSection = lazy(() => import('./JobGuardsSection'))
 
 export function JobDialog({
   appName,
   task,
+  jobs = [],
 }: {
   appName: string
   task?: ScheduledTask
+  // The app's other jobs, offered as the upstream of a chain.
+  jobs?: ScheduledTask[]
 }) {
   const { t } = useTranslation('jobs')
   const [open, setOpen] = useState(false)
@@ -85,6 +89,7 @@ export function JobDialog({
   const mode = watch('mode')
   const catchUp = watch('catchUp')
   const timezone = watch('timezone')
+  const chained = watch('afterJob') !== ''
   const cron = toCron({
     frequency,
     time: watch('time'),
@@ -106,6 +111,7 @@ export function JobDialog({
     if (isEdit) {
       delete req.concurrency_policy
       delete req.timeout_seconds
+      req.after_job = values.afterJob
     }
     const onSuccess = () => {
       handleOpenChange(false)
@@ -237,30 +243,36 @@ export function JobDialog({
             </Field>
           )}
 
-          <CronScheduleFields<JobFormValues>
-            idPrefix="job-schedule"
-            control={control}
-            register={register}
-            formState={formState}
-            frequency={frequency}
-          />
+          <JobChainField jobs={jobs} task={task} field={register('afterJob')} />
 
-          <Field>
-            <FieldLabel htmlFor="job-timezone">
-              {t('dialog.timezone')}
-            </FieldLabel>
-            <Input id="job-timezone" {...register('timezone')} />
-            <FieldDescription>{t('dialog.timezoneHint')}</FieldDescription>
-            <FieldError
-              errors={[
-                formState.errors.timezone && {
-                  message: t('dialog.timezoneRequired'),
-                },
-              ]}
-            />
-          </Field>
+          {chained ? null : (
+            <>
+              <CronScheduleFields<JobFormValues>
+                idPrefix="job-schedule"
+                control={control}
+                register={register}
+                formState={formState}
+                frequency={frequency}
+              />
 
-          <CronPreview cron={cron} timezone={timezone} />
+              <Field>
+                <FieldLabel htmlFor="job-timezone">
+                  {t('dialog.timezone')}
+                </FieldLabel>
+                <Input id="job-timezone" {...register('timezone')} />
+                <FieldDescription>{t('dialog.timezoneHint')}</FieldDescription>
+                <FieldError
+                  errors={[
+                    formState.errors.timezone && {
+                      message: t('dialog.timezoneRequired'),
+                    },
+                  ]}
+                />
+              </Field>
+
+              <CronPreview cron={cron} timezone={timezone} />
+            </>
+          )}
 
           {isEdit ? null : (
             <Field>

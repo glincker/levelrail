@@ -300,5 +300,12 @@
       "members": "Consommateurs actuellement connectés dans le groupe.",
       "outOfSync": "Partitions sous-répliquées : moins de réplicas synchronisés (ISR) que de réplicas."
     }
+  },
+  "chain": {
+    "label": "Exécuter après une autre tâche",
+    "none": "Non, utiliser une planification",
+    "hint": "S'exécute à chaque réussite de la tâche choisie de cette application.",
+    "after": "Après {{name}}",
+    "onSuccess": "Après réussite"
   }
 }

@@ -4567,5 +4567,19 @@
     "floorValue": "{{mb}} MB",
     "never": "Never",
     "none": "None"
+  },
+  "iacEstimate": {
+    "title": "Estimate",
+    "verdict": {
+      "fits": "Fits",
+      "does_not_fit": "Does not fit",
+      "unknown": "Fit unknown"
+    },
+    "added": "Added: {{cpu}}m CPU, {{memory}} memory",
+    "nodes": "Placed on: {{names}}",
+    "perMonth": "{{amount}} per month",
+    "fromTo": "{{before}} to {{after}}",
+    "unsized": "Not sized (no CPU and memory limits): {{names}}",
+    "note": "Estimate only, not a bill. Declared limits against reference rates, and a first fit capacity check."
   }
 }
