@@ -124,7 +124,8 @@
     "status": {
       "running": "运行中",
       "passed": "通过",
-      "failed": "失败"
+      "failed": "失败",
+      "unverified": "已恢复，内容未验证"
     },
     "trigger": {
       "manual": "手动",
@@ -619,7 +620,8 @@
     "failed": "上次恢复测试：失败 {{when}}，{{seconds}} 秒",
     "startedTitle": "恢复测试已开始。",
     "startedBody": "完成后结果会显示在此处。",
-    "startFailed": "无法开始恢复测试。"
+    "startFailed": "无法开始恢复测试。",
+    "unverified": "{{when}}在 {{seconds}} 秒内完成恢复（{{size}}）。内容未验证：没有可比对的记录计数。"
   },
   "sameDisk": {
     "title": "这台服务器出故障时，备份也会一起丢失。",

@@ -334,6 +334,8 @@ type ContainerSpec struct {
 	Sysctls map[string]string
 	// CapDrop lists capabilities removed on top of any hardening profile.
 	CapDrop []string
+	// AutoRemove deletes the container once it exits. Local nodes only.
+	AutoRemove bool
 	// NoNewPrivilegesOff leaves no-new-privileges off in enforce mode; set only from a gated app option.
 	NoNewPrivilegesOff bool
 }

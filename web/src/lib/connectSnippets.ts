@@ -91,7 +91,7 @@ export function connectHasPassword(engine: string): boolean {
 export function connectFamily(engine: string): ConnectFamily {
   if (engine === 'postgres') return 'postgres'
   if (engine === 'mysql' || engine === 'mariadb') return 'mysql'
-  if (engine === 'mongodb') return 'mongodb'
+  if (engine === 'mongodb' || engine === 'documentdb') return 'mongodb'
   if (REDIS_ENGINES.has(engine)) return 'redis'
   return 'other'
 }
@@ -144,6 +144,13 @@ export function envVarName(engine: string): string {
   return 'DATABASE_URL'
 }
 
+// The DocumentDB gateway only speaks TLS, with a self signed certificate.
+function mongoTlsQuery(i: ConnectInput): string {
+  if (i.engine === 'documentdb')
+    return '&tls=true&tlsAllowInvalidCertificates=true'
+  return i.tls ? '&tls=true' : ''
+}
+
 /** Driver agnostic URL, the one to paste into a client. */
 export function connectUrl(i: ConnectInput): string {
   const addr = `${i.host}:${i.port}`
@@ -153,7 +160,7 @@ export function connectUrl(i: ConnectInput): string {
     case 'mysql':
       return `mysql://${userUrl(i)}:${pwUrl(i)}@${addr}/${i.database}${i.tls ? '?ssl-mode=REQUIRED' : ''}`
     case 'mongodb':
-      return `mongodb://${userUrl(i)}:${pwUrl(i)}@${addr}/${i.database}?authSource=${MONGO_AUTH_DB}&directConnection=true${i.tls ? '&tls=true' : ''}`
+      return `mongodb://${userUrl(i)}:${pwUrl(i)}@${addr}/${i.database}?authSource=${MONGO_AUTH_DB}&directConnection=true${mongoTlsQuery(i)}`
     case 'redis':
       return `${i.tls ? 'rediss' : 'redis'}://${addr}`
     default:

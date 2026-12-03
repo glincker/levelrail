@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"time"
@@ -80,6 +81,11 @@ func (r *RestoreRunner) now() time.Time {
 // applies it to containerName (running engine) as databaseName's new
 // contents, recording the attempt in store.RestoreHistory throughout: a.
 func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName, backupHistoryID, engine, containerName string) error {
+	ctx, release, lockErr := LockRestore(ctx, containerName)
+	if lockErr != nil {
+		return lockErr
+	}
+	defer release()
 	if err := checkDiskSpace(resolveWorkDir(r.WorkDir)); err != nil {
 		return err
 	}
@@ -97,6 +103,11 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 
 	runErr := r.runDownloadAndRestore(ctx, databaseName, backupHistoryID, engine, containerName)
 
+	var stepErr *restoreStepError
+	if engine == store.EngineDocumentDB && errors.As(runErr, &stepErr) {
+		runErr = fmt.Errorf("%w. %s", runErr, r.fallbackBackup(ctx, databaseName, backupHistoryID))
+	}
+
 	status := store.BackupStatusSucceeded
 	errMsg := ""
 	if runErr != nil {
@@ -108,6 +119,26 @@ func (r *RestoreRunner) RunRestore(ctx context.Context, historyID, databaseName,
 		return fmt.Errorf("backup: finish restore history %q: %w", historyID, err)
 	}
 	return runErr
+}
+
+type backupLister interface {
+	ListBackupHistory(ctx context.Context, databaseName string, limit int, before *time.Time) ([]store.BackupHistory, error)
+}
+
+// fallbackScanLimit bounds the search for another good backup to name in a failure.
+const fallbackScanLimit = 50
+
+// fallbackBackup names the way back after a failed restore; this flow takes no backup of its own.
+func (r *RestoreRunner) fallbackBackup(ctx context.Context, databaseName, used string) string {
+	if lister, ok := r.Store.(backupLister); ok {
+		rows, err := lister.ListBackupHistory(context.WithoutCancel(ctx), databaseName, fallbackScanLimit, nil)
+		for i := 0; err == nil && i < len(rows); i++ {
+			if rows[i].Status == store.BackupStatusSucceeded && rows[i].ID != used {
+				return fmt.Sprintf("To recover, retry backup %s or restore backup %s taken at %s", used, rows[i].ID, rows[i].StartedAt)
+			}
+		}
+	}
+	return "No other succeeded backup was found, retry backup " + used
 }
 
 // runDownloadAndRestore is RunRestore's actual work, split out the same
@@ -169,7 +200,7 @@ func downloadAndRestore(ctx context.Context, resolver backupResolver, secrets Se
 		plain = sealed
 	}
 
-	if err := restorer.Restore(ctx, engine, containerName, plain); err != nil {
+	if err := restorer.Restore(withRestoreSource(ctx, bh.DatabaseName), engine, containerName, plain); err != nil {
 		return &restoreStepError{fmt.Errorf("restore database %q from backup %q: %w", databaseName, backupHistoryID, err)}
 	}
 	return nil

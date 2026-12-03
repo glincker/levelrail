@@ -215,6 +215,7 @@ func ClickHouseIdent(name string) string {
 // from Store on every Reconcile, never cached) to a running,
 // volume-backed container.
 type Controller struct {
+	chownTimeout    func() time.Duration
 	dbName          string
 	store           Store
 	runtime         docker.Runtime
@@ -521,21 +522,7 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 		return c.reconcileEngine(ctx, desired, env, mongoCommand(c.tls), mongoDataPath, mongoContainerPort, c.tls, c.engineParamsSpec(desired))
 
 	case store.EngineDocumentDB:
-		if c.mongoCreds == nil {
-			return credentialsBlockedResult(), nil
-		}
-		// The image reads USERNAME and PASSWORD and serves SCRAM auth plus a self-signed TLS gateway.
-		env := map[string]string{
-			"USERNAME": c.mongoCreds.Username,
-			"PASSWORD": c.mongoCreds.Password,
-			// Both telemetry switches off: a self-hosted platform sends nothing upstream.
-			"ENABLE_TELEMETRY":           "false",
-			"DOCUMENTDB_USAGE_TELEMETRY": "false",
-		}
-		if desired.PubliclyAccessible {
-			env["TLS_MODE"] = "requireTLS"
-		}
-		return c.reconcileEngine(ctx, desired, env, nil, documentdbDataPath, documentdbContainerPort, nil)
+		return c.reconcileDocumentDB(ctx, desired)
 
 	case store.EngineMariaDB:
 		if c.mariadbCreds == nil {
@@ -707,8 +694,15 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 		if res, stop := c.settleVolume(ctx, desired, volName, fresh); stop {
 			return res, nil
 		}
+		// A restored or copied volume can be root owned, which the capability free engine cannot repair.
+		reclaim := desired.Engine == store.EngineDocumentDB && fresh && c.volumeExists(ctx, volName)
 		if err := docker.EnsureVolumeFor(ctx, c.runtime, volName, c.volumeOwner(volName)); err != nil {
 			return notReady(reasonVolumeFailed, err), fmt.Errorf("database/%s: ensure volume %q: %w", c.dbName, volName, err)
+		}
+		if reclaim {
+			if err := c.chownVolume(ctx, volName, documentdbUID); err != nil {
+				return notReady(reasonVolumeFailed, err), fmt.Errorf("database/%s: %w", c.dbName, err)
+			}
 		}
 		c.markVolumeResolved(ctx, desired, fresh)
 		c.prov.Done(dbprovision.StepCreateVolume, volName)
@@ -960,7 +954,7 @@ func (c *Controller) reconcileEngine(ctx context.Context, desired *store.Desired
 			return notReady("VanishedAfterStart", nil), fmt.Errorf("database/%s: %q not running immediately after starting it", c.dbName, target)
 		}
 	}
-	if res, ok := c.probeReady(ctx, state, meshPort); !ok {
+	if res, ok := c.probeReady(ctx, state, desired.Engine, meshPort); !ok {
 		return res, nil
 	}
 	c.prov.Start(dbprovision.StepApplySettings, settingsSummary(desired))
@@ -1037,7 +1031,11 @@ func (c *Controller) replaceContainer(ctx context.Context, old *docker.Container
 		return err
 	}
 	if old.Running {
-		if err := c.runtime.Stop(ctx, old.ID, defaultStopTimeout); err != nil {
+		grace := defaultStopTimeout
+		if spec.StopTimeoutSeconds != nil {
+			grace = time.Duration(*spec.StopTimeoutSeconds) * time.Second
+		}
+		if err := c.runtime.Stop(ctx, old.ID, grace); err != nil {
 			return fmt.Errorf("stop %q before replace: %w", old.Name, err)
 		}
 	}

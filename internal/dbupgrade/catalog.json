@@ -71,6 +71,16 @@
       ],
       "advisories": []
     },
+    "documentdb": {
+      "levels": ["major", "minor", "patch"],
+      "auto_max": "none",
+      "image_revert": false,
+      "manual_reason": "A DocumentDB release upgrades its extensions on the data volume at first start and an older release then fails every write. Upgrade by hand after a verified backup; roll back by restoring into a new database.",
+      "notes": "Only releases on the same Postgres major move in place.",
+      "versions": ["pg17-1.0.1", "pg17-1.2.0"],
+      "lines": [],
+      "advisories": []
+    },
     "clickhouse": {
       "levels": ["major", "major", "patch", "patch"],
       "auto_max": "patch",

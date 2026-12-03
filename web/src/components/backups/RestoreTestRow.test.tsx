@@ -21,8 +21,11 @@ describe('restoreTestSummary', () => {
     expect(restoreTestSummary(t, undefined)).toBe('restoreTest.neverRun')
   })
   it('reports ok', () => {
-    const text = restoreTestSummary(t, { ...base, status: 'passed' })
-    expect(text).toBe('restoreTest.ok')
+    const done = { ...base, status: 'passed' as const, content_ok: true }
+    expect(restoreTestSummary(t, done)).toBe('restoreTest.ok')
+    expect(restoreTestSummary(t, { ...done, content_ok: false })).toBe(
+      'restoreTest.unverified',
+    )
   })
   it('reports failed and running', () => {
     expect(restoreTestSummary(t, { ...base, status: 'failed' })).toBe(

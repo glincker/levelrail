@@ -473,7 +473,8 @@
     "nameError": {
       "required": "Geben Sie der Datenbank einen Namen.",
       "format": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche.",
-      "taken": "Eine Datenbank mit diesem Namen existiert bereits."
+      "taken": "Eine Datenbank mit diesem Namen existiert bereits.",
+      "reserved": "DocumentDB reserviert Namen, die mit documentdb, citus, pg oder internal_role beginnen, sowie die Namen public und none. Wähle einen anderen Namen."
     },
     "backups": "Täglich sichern",
     "noDestination": "Tägliche Backups benötigen ein Backup-Ziel, und es ist noch keines eingerichtet.",

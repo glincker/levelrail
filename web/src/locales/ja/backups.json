@@ -124,7 +124,8 @@
     "status": {
       "running": "実行中",
       "passed": "合格",
-      "failed": "失敗"
+      "failed": "失敗",
+      "unverified": "復元済み、内容は未検証"
     },
     "trigger": {
       "manual": "手動",
@@ -619,7 +620,8 @@
     "failed": "前回のリストアテスト: 失敗 {{when}}、{{seconds}}秒",
     "startedTitle": "リストアテストを開始しました。",
     "startedBody": "完了するとここに結果が表示されます。",
-    "startFailed": "リストアテストを開始できませんでした。"
+    "startFailed": "リストアテストを開始できませんでした。",
+    "unverified": "{{when}}に {{seconds}} 秒で復元しました（{{size}}）。内容は未検証: 比較する記録件数がありません。"
   },
   "sameDisk": {
     "title": "このサーバーが故障すると、バックアップも失われます。",

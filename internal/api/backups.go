@@ -42,7 +42,7 @@ func refuseNoBackups(w http.ResponseWriter, engine string) bool {
 	if store.EngineSupportsBackups(engine) {
 		return false
 	}
-	if engine == store.EngineDocumentDB || engine == store.EngineDynamoDB {
+	if engine == store.EngineDynamoDB {
 		writeError(w, http.StatusBadRequest, "backups are not supported for "+engine+" databases yet")
 		return true
 	}

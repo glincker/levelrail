@@ -191,4 +191,4 @@ func ClientScheme(engine string) string {
 }
 
 // DocumentDBClientQuery is the URI query the gateway needs while its certificate is self signed.
-const DocumentDBClientQuery = "tls=true&tlsAllowInvalidCertificates=true"
+const DocumentDBClientQuery = "tls=true&tlsAllowInvalidCertificates=true&authSource=admin&directConnection=true"

@@ -38,6 +38,8 @@ type Target struct {
 	// External marks a database this platform does not run: Exec starts a
 	// helper that carries the connection, and ContainerID is unused.
 	External bool
+	// GatewayConnect is the mongosh expression that opens a DocumentDB gateway, supplied by the caller.
+	GatewayConnect string
 	// SuperuserReads is the explorer.external_superuser_reads mode; empty means warn.
 	SuperuserReads string
 }

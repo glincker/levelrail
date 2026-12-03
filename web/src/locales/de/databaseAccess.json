@@ -345,6 +345,7 @@
     "scheduleSaving": "Speichern",
     "scheduleSaved": "Rotationszeitplan gespeichert",
     "scheduleNext": "Wird automatisch alle {{days}} Tage rotiert. Nächste am {{date}}.",
-    "scheduleOff": "Die automatische Rotation ist aus. Geben Sie eine Anzahl Tage ein, um sie einzuschalten."
+    "scheduleOff": "Die automatische Rotation ist aus. Geben Sie eine Anzahl Tage ein, um sie einzuschalten.",
+    "interruption": "Die Datenbank wird einmal neu gestartet, Verbindungen werden kurz unterbrochen."
   }
 }

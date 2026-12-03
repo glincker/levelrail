@@ -63,7 +63,11 @@ export function ChangeDatabaseVersionDialog({
           />
         </label>
         <p className="text-xs text-muted-foreground">
-          {t('version.pgvectorHint')}
+          {t(
+            engine === 'documentdb'
+              ? 'version.documentdbHint'
+              : 'version.pgvectorHint',
+          )}
         </p>
         {setDatabaseVersion.isError ? (
           <p className="text-sm text-destructive" role="alert">

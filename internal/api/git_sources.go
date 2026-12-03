@@ -319,7 +319,7 @@ func validateGitSourceDatabases(databases map[string]spec.Database) error {
 		default:
 			return fmt.Errorf("databases[%q]: engine %q is not supported", name, d.Engine)
 		}
-		if (d.Engine == spec.EngineDocumentDB && !experimental.Enabled(experimental.DocumentDB)) || (d.Engine == spec.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB)) {
+		if d.Engine == spec.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB) {
 			return fmt.Errorf("databases[%q]: engine %q is not supported", name, d.Engine)
 		}
 	}

@@ -473,7 +473,8 @@
     "nameError": {
       "required": "Give the database a name.",
       "format": "Use lowercase letters, numbers and dashes.",
-      "taken": "A database with this name already exists."
+      "taken": "A database with this name already exists.",
+      "reserved": "DocumentDB reserves names starting with documentdb, citus, pg or internal_role, and the names public and none. Choose another name."
     },
     "backups": "Back it up daily",
     "noDestination": "Daily backups need a backup destination, and none is set up yet.",

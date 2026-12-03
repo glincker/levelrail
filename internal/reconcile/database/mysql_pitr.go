@@ -52,7 +52,7 @@ func mysqlBinlogFlags() []string {
 }
 
 func (c *Controller) provisionBinlogVolume(ctx context.Context, volName string) error {
-	id, err := createCertsHelper(ctx, c.runtime, volName)
+	id, err := createCertsHelper(ctx, c.runtime, volName, []string{"sleep", "300"})
 	if err != nil {
 		return fmt.Errorf("provision binlog volume: %w", err)
 	}

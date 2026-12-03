@@ -244,7 +244,8 @@
     "submit": "バージョンを変更",
     "submitting": "変更中...",
     "toast": "データベース「{{name}}」をバージョン{{version}}で再作成します。",
-    "pgvectorHint": "pgvectorデータベースでは「17-pgvector」のようなバージョンを使用します。通常版とpgvector版のその場での切り替えは拒否されます。下記の保護付きメジャーアップグレードを使うか、新しいデータベースにバックアップを復元してください。"
+    "pgvectorHint": "pgvectorデータベースでは「17-pgvector」のようなバージョンを使用します。通常版とpgvector版のその場での切り替えは拒否されます。下記の保護付きメジャーアップグレードを使うか、新しいデータベースにバックアップを復元してください。",
+    "documentdbHint": "DocumentDB のバージョン変更には最近の検証済みバックアップが必要で、その場で元に戻すことはできません。"
   },
   "existingVolume": {
     "title": "同じ名前の削除済みデータベースのデータが残っています",
@@ -322,7 +323,6 @@
       "console": "SQLコンソール"
     },
     "unsupported": "ビューアーはPostgres、MySQL、MariaDB、Redis互換エンジンに対応しています。このデータベースは{{engine}}です。",
-    "unsupportedDocumentdb": "DocumentDB のエクスプローラーはまだ利用できません。接続ダイアログのスニペットを使って接続してください。",
     "notRunning": "ビューアーには実行中のデータベースが必要です。データベースを起動して、もう一度お試しください。",
     "beta": {
       "label": "ベータ",
@@ -1124,7 +1124,8 @@
       "meilisearch": "検索エンジン",
       "qdrant": "ベクトル検索",
       "typesense": "検索エンジン",
-      "memcached": "インメモリキャッシュ"
+      "memcached": "インメモリキャッシュ",
+      "documentdb": "MongoDB 互換、Postgres 上で動作"
     },
     "secretsWarning": "シークレットのマスターキーが設定されていないため、このデータベースは作成されますが、設定されるまで起動しません。",
     "secretsLink": "設定で構成してください。",
@@ -1132,7 +1133,8 @@
       "name": {
         "required": "名前を入力してください。",
         "format": "小文字、数字、ハイフンを使用し、英字または数字で始めてください。",
-        "taken": "この名前のデータベースはすでに存在します。"
+        "taken": "この名前のデータベースはすでに存在します。",
+        "reserved": "DocumentDB では documentdb、citus、pg、internal_role で始まる名前と、public、none は予約されています。別の名前を選んでください。"
       },
       "version": {
         "required": "バージョンを選択してください。"
