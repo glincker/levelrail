@@ -144,7 +144,7 @@ docker --context levelrail ps
 
 `vm docker-context` without `--apply` only prints the socket path and the command. Neither form changes your current docker context. The desktop app has the same switch.
 
-While it is on, the isolation check is repeated every 300 seconds (`vm set isolation-recheck <60 to 3600>`). `vm start` leaves a background `vm watch` process on your Mac that runs a fresh copy of the check, and the desktop app does the same while it is open. If a check fails, or cannot run, the VM is stopped from the Mac side. `vm recheck` runs one now, and `vm status` shows the last result. Something that breaks isolation and repairs it between two checks is not seen.
+While it is on, the isolation check is repeated every 300 seconds (`vm set isolation-recheck <60 to 3600>`). `vm start` starts a background `vm watch` process on your Mac before the VM boots, and `vm status` and `vm recheck` start one again if none is running. It runs a fresh copy of the check, and the desktop app does the same while it is open. If the Mac cannot list the VM several times in a row (`APP_VM_WATCH_LIST_ERRORS`, 3, stored at `vm init`), the watcher stops the VM. Interrupting `vm start` during the boot stops the VM. If a check fails, or cannot run, the VM is stopped from the Mac side. `vm recheck` runs one now, and `vm status` shows the last result. Something that breaks isolation and repairs it between two checks is not seen.
 
 - Ports published by these containers are not forwarded to your Mac.
 - Publishing on `0.0.0.0` (for example `-p 0.0.0.0:8080:80`) fails the check and stops the VM. A container with a restart policy that does this keeps the VM from starting.
@@ -231,7 +231,7 @@ On every start, the guest runs an eleven-check self-check, and `vm status` shows
 - **No host files by default.** Nothing from your Mac is mounted unless you share a folder, and your home folder cannot be shared.
 - **Shares are read-only.** `host_mounts` checks the number of mounts and `shares_readonly` checks that each is mounted read-only in the guest. Root inside the guest could try to remount one; whether the Mac side also refuses writes is not yet proven.
 - **Only two ports leave the VM.** The dashboard and the app ingress are forwarded, both to loopback on your Mac (`127.0.0.1` and `[::1]`). Other guest ports are not forwarded automatically.
-- **Links are withheld from a port squatter.** Browsers try `[::1]` first for `*.localhost`. The VM holds it, and the CLI and desktop app do not print or open the dashboard or registration link while another program listens there. A taken port is replaced at the next start. This is not yet proven on a real Mac.
+- **Links are withheld from a port squatter.** Browsers try `[::1]` first for `*.localhost`. While the VM runs, the CLI and desktop app print or open the dashboard or registration link only when the VM itself holds that address. If it is unheld or another program listens there, the link is withheld. A taken port is replaced at the next start. This is not yet proven on a real Mac.
 - **No Docker socket on the host,** unless you turn on [host Docker CLI access](#host-docker-cli-access). The host needs no Docker installation.
 - **No host clipboard or sound device.**
 - **The guest cannot reach your Mac.** Guest and container traffic to the Mac's loopback is blocked, including through the gateway address and from containers that use host networking. The guest also cannot reach private and LAN addresses. Internet access works, and DNS works through the gateway.

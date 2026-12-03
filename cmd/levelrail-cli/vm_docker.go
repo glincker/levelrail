@@ -21,6 +21,8 @@ const (
 	vmDockerContext = "levelrail"
 	vmWatchLog      = "watch.log"
 	vmWatchOwner    = "watch.owner"
+	// Each watcher holds a lock on its own file for as long as it lives.
+	vmWatchLockPrefix = "watch.lock-"
 	// A host check older than this many intervals means nobody is rechecking.
 	vmStaleIntervals = 2
 
@@ -82,16 +84,69 @@ func starting(s vmruntime.Settings) bool {
 	return err == nil && time.Now().Before(t)
 }
 
-// guardSocket records a pass for the boot check and starts the host side watcher.
+// guardSocket records a pass for the boot check of this boot and makes sure the watcher runs.
 func (e *vmEnv) guardSocket(stdout io.Writer) error {
 	if err := e.recordRecheck("pass", "boot check"); err != nil {
 		return err
 	}
-	if err := e.startWatch(); err != nil {
+	if err := e.ensureWatch(); err != nil {
 		return fmt.Errorf("could not start the isolation watcher: %w", err)
 	}
 	_, _ = fmt.Fprintf(stdout, "Warning: %s.\n", dockerReducedNote)
 	return nil
+}
+
+func (e *vmEnv) watchLockPath(id string) string {
+	return filepath.Join(e.dataDir, vmWatchLockPrefix+filepath.Base(id))
+}
+
+func (e *vmEnv) watchOwnerID() string {
+	raw, err := os.ReadFile(filepath.Join(e.dataDir, vmWatchOwner))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(raw))
+}
+
+// lockHeld reports whether a live process holds the lock file at path.
+func lockHeld(path string) bool {
+	f, err := os.OpenFile(path, os.O_RDWR, 0) //nolint:gosec // our data dir
+	if err != nil {
+		return false
+	}
+	defer func() { _ = f.Close() }()
+	return !vmruntime.TryLockFile(f)
+}
+
+// ensureWatch starts a watcher unless a live one owns the VM.
+func (e *vmEnv) ensureWatch() error {
+	if id := e.watchOwnerID(); id != "" && lockHeld(e.watchLockPath(id)) {
+		return nil
+	}
+	return e.startWatch()
+}
+
+// claimWatch makes this process the owning watcher. The returned func releases it.
+func (e *vmEnv) claimWatch(id string) (func(), error) {
+	path := e.watchLockPath(id)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, vmFileMode) //nolint:gosec // our data dir
+	if err != nil {
+		return nil, err
+	}
+	release := func() { _ = f.Close(); _ = os.Remove(path) }
+	if err := vmruntime.LockFile(f); err != nil {
+		release()
+		return nil, err
+	}
+	// A watcher that was killed leaves its lock file behind.
+	if old := e.watchOwnerID(); old != "" && !lockHeld(e.watchLockPath(old)) {
+		_ = os.Remove(e.watchLockPath(old))
+	}
+	if err := os.WriteFile(filepath.Join(e.dataDir, vmWatchOwner), []byte(id), vmFileMode); err != nil {
+		release()
+		return nil, err
+	}
+	return release, nil
 }
 
 func (e *vmEnv) recordRecheck(result, detail string) error {
@@ -188,6 +243,10 @@ func (e *vmEnv) recheck(ctx context.Context, stdout io.Writer, lookupEnv vmrunti
 		_, _ = fmt.Fprintln(stdout, "Host Docker access is not active; nothing to recheck.")
 		return nil
 	}
+	// A killed start or a lost watcher must not leave the socket unwatched.
+	if err := e.ensureWatch(); err != nil {
+		_, _ = fmt.Fprintf(stdout, "Warning: could not start the isolation watcher: %v\n", err)
+	}
 	if starting(s) {
 		_, _ = fmt.Fprintln(stdout, "A start is in progress; it runs its own check.")
 		return nil
@@ -229,12 +288,19 @@ func (e *vmEnv) recheck(ctx context.Context, stdout io.Writer, lookupEnv vmrunti
 }
 
 // watch rechecks on the interval until the VM stops, the socket closes or a newer watcher starts.
+// It may start before the VM does: while a start is in progress it only waits for it to end.
 func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
-	owner := filepath.Join(e.dataDir, vmWatchOwner)
 	me := strconv.Itoa(os.Getpid()) + "-" + strconv.FormatInt(time.Now().UnixNano(), 36)
-	if err := os.WriteFile(owner, []byte(me), vmFileMode); err != nil {
+	release, err := e.claimWatch(me)
+	if err != nil {
 		return err
 	}
+	defer release()
+	timeout, err := vmruntime.BootTimeout(lookupEnv)
+	if err != nil {
+		return err
+	}
+	wasStarting, listFails := false, 0
 	for {
 		s, err := e.load()
 		if err != nil {
@@ -244,18 +310,45 @@ func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime
 		if s.Applied != nil && s.Applied.RecheckSec > 0 {
 			interval = s.Applied.RecheckSec
 		}
-		e.sleep(time.Duration(interval) * time.Second)
-		if cur, rerr := os.ReadFile(owner); rerr != nil || string(cur) != me || ctx.Err() != nil { //nolint:gosec // our data dir
-			return nil
+		wait := time.Duration(interval) * time.Second
+		switch {
+		case starting(s):
+			wait = vmPollInterval
+		case wasStarting:
+			wait = 0 // check as soon as the start is over
+		case listFails > 0:
+			wait /= time.Duration(s.ListErrorLimit(lookupEnv))
 		}
-		inst, err := e.instance(ctx)
-		if err != nil {
-			_, _ = fmt.Fprintf(stdout, "%s cannot list the VM, trying again: %v\n", time.Now().UTC().Format(time.RFC3339), err)
-			continue
+		if wait > 0 {
+			e.sleep(wait)
+		}
+		if e.watchOwnerID() != me || ctx.Err() != nil {
+			return nil
 		}
 		if s, err = e.load(); err != nil {
 			return err
 		}
+		if wasStarting = starting(s); wasStarting {
+			continue
+		}
+		lctx, cancel := context.WithTimeout(ctx, timeout)
+		inst, err := e.instance(lctx)
+		cancel()
+		if err != nil {
+			listFails++
+			_, _ = fmt.Fprintf(stdout, "%s cannot list the VM (%d in a row): %v\n", time.Now().UTC().Format(time.RFC3339), listFails, err)
+			if listFails < s.ListErrorLimit(lookupEnv) || !e.socketActive(s, true) {
+				continue
+			}
+			// Unknown state with the socket open is not safe to leave running.
+			serr := e.stopUnsafe(ctx, fmt.Sprintf("the VM could not be listed %d times in a row", listFails))
+			if e.confirmedStopped(ctx) {
+				return serr
+			}
+			_, _ = fmt.Fprintf(stdout, "%s %v\n", time.Now().UTC().Format(time.RFC3339), serr)
+			continue
+		}
+		listFails = 0
 		if !e.socketActive(s, inst != nil && inst.Status == "Running") {
 			return nil
 		}
@@ -305,6 +398,9 @@ func (e *vmEnv) dockerStatus(ctx context.Context, r *vmStatusReport, s vmruntime
 		}
 		d.Stale = time.Since(last) > time.Duration(vmStaleIntervals*d.RecheckSec)*time.Second
 		r.Forwards = append(r.Forwards, "unix socket "+d.HostPath+" -> guest Docker engine")
+		if err := e.ensureWatch(); err != nil {
+			r.Notes = append(slices.Clone(r.Notes), "the isolation watcher could not be started: "+err.Error())
+		}
 	}
 	if d.Enabled || d.Active {
 		r.Notes = append(slices.Clone(r.Notes), dockerReducedNote)
@@ -331,20 +427,21 @@ func (d vmDockerStatus) lines() []string {
 	return out
 }
 
-func (e *vmEnv) setDockerSocket(ctx context.Context, s vmruntime.Settings, value string, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
+func (e *vmEnv) setDockerSocket(ctx context.Context, value string, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
 	on, err := vmruntime.ParseOnOff(value)
 	if err != nil {
 		return fmt.Errorf("docker-socket: %w", err)
 	}
-	s.DockerSocket = on
 	l, err := e.limits(lookupEnv)
 	if err != nil {
 		return err
 	}
-	if err := s.Validate(l); err != nil {
-		return err
-	}
-	if err := vmruntime.Save(e.settingsPath, s); err != nil {
+	var s vmruntime.Settings
+	if err := e.mutate(func(cur *vmruntime.Settings) error {
+		cur.DockerSocket = on
+		s = *cur
+		return cur.Validate(l)
+	}); err != nil {
 		return err
 	}
 	if on {

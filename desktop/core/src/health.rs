@@ -36,15 +36,19 @@ pub fn probe(origin: &str, timeout: Duration) -> Result<(), String> {
     }
 }
 
-/// `*.localhost` resolves to `::1` first. The VM holds that address with its own ssh forward;
-/// anything else answering there would receive the page, its setup code and the password.
-pub fn foreign_ipv6_listener(origin: &str) -> bool {
-    let Ok(url) = url::Url::parse(origin) else { return false };
-    let Some(port) = url.port_or_known_default() else { return false };
+const V6_UNHELD: &str = "the VM is not holding the dashboard port on IPv6 ([::1]), which a browser tries first; stop and start the VM";
+const V6_FOREIGN: &str = "another program on this Mac is listening on the dashboard port over IPv6; quit it, or stop and start the VM";
+
+/// `*.localhost` resolves to `::1` first, so the VM dashboard opens only while the VM's own ssh
+/// forward holds that address. Returns why it must not be opened.
+pub fn ipv6_block(origin: &str) -> Option<&'static str> {
+    let port = url::Url::parse(origin).ok().and_then(|u| u.port_or_known_default());
+    let Some(port) = port else { return Some("unexpected dashboard address") };
     let addr = std::net::SocketAddr::from((std::net::Ipv6Addr::LOCALHOST, port));
     match std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(1)) {
-        Err(e) if e.kind() != std::io::ErrorKind::TimedOut => false,
-        _ => !listeners(port).is_some_and(|out| held_by_forward(&out, port)),
+        Err(e) if e.kind() != std::io::ErrorKind::TimedOut => Some(V6_UNHELD),
+        _ if listeners(port).is_some_and(|out| held_by_forward(&out, port)) => None,
+        _ => Some(V6_FOREIGN),
     }
 }
 
@@ -120,12 +124,12 @@ mod tests {
     }
 
     #[test]
-    fn detects_a_listener_on_ipv6_loopback() {
+    fn blocks_a_foreign_or_unheld_ipv6_port() {
         let Ok(l) = TcpListener::bind("[::1]:0") else { return };
         let origin = format!("http://levelrail.localhost:{}", l.local_addr().unwrap().port());
-        assert!(foreign_ipv6_listener(&origin));
+        assert_eq!(ipv6_block(&origin), Some(V6_FOREIGN));
         drop(l);
-        assert!(!foreign_ipv6_listener(&origin));
+        assert_eq!(ipv6_block(&origin), Some(V6_UNHELD));
     }
 
     #[test]

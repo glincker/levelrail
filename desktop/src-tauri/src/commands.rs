@@ -91,8 +91,8 @@ pub async fn open_checked(app: AppHandle, profile: Profile) -> Result<(), String
     tauri::async_runtime::spawn_blocking(move || {
         health::probe(&origin, http_timeout()).map_err(|why| format!("{origin} is not reachable: {why}"))?;
         // A saved profile can name the VM address too.
-        if onboard::is_vm_dashboard(&origin) && health::foreign_ipv6_listener(&origin) {
-            return Err("another program on this Mac is listening on the dashboard port over IPv6".to_string());
+        if let Some(why) = onboard::is_vm_dashboard(&origin).then(|| health::ipv6_block(&origin)).flatten() {
+            return Err(why.to_string());
         }
         Ok(())
     })

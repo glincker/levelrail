@@ -51,7 +51,7 @@
         <ul id="local" aria-live="polite"></ul>
         <div id="docker-access" class="card" hidden>
           <label class="toggle"><input id="docker-toggle" type="checkbox" aria-describedby="docker-warning" /> Let the docker command on this Mac use the VM</label>
-          <p id="docker-warning" class="warning">Isolation is reduced while this is on. Containers started that way skip Levelrail's deploy rules, and a privileged one can read VM data and remove the firewall that protects this Mac and your network. A failed periodic check stops the VM.</p>
+          <p id="docker-warning" class="warning">Isolation is reduced while this is on. Containers started that way skip Levelrail's deploy rules, and a privileged one can read VM data, remove the firewall that protects this Mac and your network, and fake the isolation check. A failed periodic check stops the VM.</p>
           <p id="docker-state" class="hint" aria-live="polite"></p>
         </div>
         <p id="cli-help" class="hint" hidden>Install the command line tool, then refresh: <code>curl -fsSL https://raw.githubusercontent.com/glincker/levelrail/main/install-cli.sh | sh</code></p>

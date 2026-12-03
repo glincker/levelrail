@@ -30,6 +30,8 @@ const (
 	lsofPath      = "/usr/sbin/lsof"
 	forwardHolder = "ssh"
 	dialWait      = time.Second
+	// The forwards can come up a moment after the dashboard answers on 127.0.0.1.
+	vmForwardTries = 5
 )
 
 // loopbackAnswers reports whether something accepts on addr. Only a clear refusal counts as free.
@@ -108,15 +110,24 @@ func vmPortFree(port int) bool {
 }
 
 // loopbackBlock says why a link to this port must not be shown or opened, or "" when it may.
+// A running VM must hold [::1] itself; before a boot nobody may hold it.
 func (e *vmEnv) loopbackBlock(ctx context.Context, port int, running bool) string {
-	st := e.v6(ctx, port)
-	if st == v6Unheld || (st == v6Forward && running) {
+	switch st := e.v6(ctx, port); {
+	case running && st == v6Forward, !running && st == v6Unheld:
 		return ""
+	case st == v6Unheld:
+		return fmt.Sprintf("the VM is not holding [::1]:%d, which a browser tries first, so another program could take it. Run `levelrail vm stop` and `levelrail vm start`", port)
 	}
 	return fmt.Sprintf("another program on this Mac is listening on [::1]:%d, where a browser would send the page, setup code and password. Quit it, or run `levelrail vm stop` and `levelrail vm start` to move to a free port", port)
 }
 
-// guardStatus withholds the address while a foreign program holds [::1], and lists what the VM holds.
+func (e *vmEnv) waitForward(ctx context.Context, port int) {
+	for i := 1; i < vmForwardTries && ctx.Err() == nil && e.v6(ctx, port) == v6Unheld; i++ {
+		e.sleep(vmPollInterval)
+	}
+}
+
+// guardStatus withholds the address while [::1] is not safe, and lists what the VM holds.
 func (e *vmEnv) guardStatus(ctx context.Context, r *vmStatusReport, s vmruntime.Settings, running bool) {
 	if why := e.loopbackBlock(ctx, s.DashboardPort, running); why != "" {
 		r.DashboardURL, r.DashboardBlocked = "", why

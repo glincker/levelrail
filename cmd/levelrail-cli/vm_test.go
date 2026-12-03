@@ -27,6 +27,7 @@ type fakeLima struct {
 	failStart bool
 	hook      func(line string)
 	recheck   string // result printed by a host run check, empty means pass; "broken" prints nothing
+	listErr   bool
 	token     string
 	setup     string // setup-token output, empty means the command fails
 }
@@ -63,6 +64,9 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 	case strings.Contains(line, "tar -C"):
 		return []byte("TARDATA"), nil
 	case args[0] == "list":
+		if f.listErr {
+			return nil, errors.New("limactl is broken")
+		}
 		if f.status == "" {
 			return nil, nil
 		}
@@ -123,12 +127,17 @@ func testVM(t *testing.T) (*vmEnv, *fakeLima) {
 		hostCPUs:     8,
 		arch:         "aarch64",
 		portFree:     func(int) bool { return true },
-		v6:           func(context.Context, int) v6State { return v6Unheld },
-		startWatch:   func() error { return nil },
-		docker:       func(context.Context, ...string) ([]byte, error) { return nil, errDockerCLIMissing },
-		probe:        func(context.Context, int) error { return nil },
-		sleep:        func(time.Duration) {},
-		needsSetup:   func(context.Context, int) (bool, error) { return true, nil },
+		v6: func(context.Context, int) v6State {
+			if f.status == "Running" {
+				return v6Forward
+			}
+			return v6Unheld
+		},
+		startWatch: func() error { return nil },
+		docker:     func(context.Context, ...string) ([]byte, error) { return nil, errDockerCLIMissing },
+		probe:      func(context.Context, int) error { return nil },
+		sleep:      func(time.Duration) {},
+		needsSetup: func(context.Context, int) (bool, error) { return true, nil },
 	}, f
 }
 

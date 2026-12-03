@@ -6,8 +6,10 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/vmruntime"
 )
@@ -133,5 +135,101 @@ func TestVMShareReplacedFolderBlocksStart(t *testing.T) {
 	s, err := vmruntime.Load(e.settingsPath)
 	if err != nil || len(s.Shares) != 1 || s.Shares[0].Identity == "" {
 		t.Fatalf("settings: %v %+v", err, s.Shares)
+	}
+}
+
+func TestVMRunningUnheldIPv6WithholdsLinks(t *testing.T) {
+	e, f := testVM(t)
+	f.setup = fakeSetupToken
+	e.v6 = func(context.Context, int) v6State { return v6Unheld }
+	code, out, errs := runVMCmd(e, nil, "init", "--control-plane-bin", "/bin/x", "--print-password")
+	if code == 0 || strings.Contains(out+errs, "levelrail.localhost:") || !strings.Contains(errs, "vm stop") {
+		t.Fatalf("code=%d out=%q err=%q", code, out, errs)
+	}
+	if _, out, _ := runVMCmd(e, nil, "status"); !strings.Contains(out, "withheld") {
+		t.Fatalf("running status: %s", out)
+	}
+	var buf strings.Builder
+	e.printRegistration(context.Background(), 9000, true, &buf)
+	if strings.Contains(buf.String(), "http://") || !strings.Contains(buf.String(), "withheld") {
+		t.Fatalf("registration: %s", buf.String())
+	}
+	// Stopped and unheld is the normal state before a boot.
+	f.status = "Stopped"
+	if _, out, _ := runVMCmd(e, nil, "status"); strings.Contains(out, "withheld") {
+		t.Fatalf("stopped status: %s", out)
+	}
+}
+
+func TestVMShareWithoutIdentityIsAdoptedOnce(t *testing.T) {
+	e, f := testVM(t)
+	if code, _, errs := runVMCmd(e, nil, "init", "--no-start"); code != exitOK {
+		t.Fatal(errs)
+	}
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir, link := filepath.Join(root, "work"), filepath.Join(root, "link")
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(dir, link); err != nil {
+		t.Fatal(err)
+	}
+	legacy := func(path string) {
+		if err := e.updateSettings(func(s *vmruntime.Settings) {
+			s.Shares = []vmruntime.Share{{HostPath: path, GuestPath: "/mnt/shares/work"}}
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	legacy(link)
+	if code, _, errs := runVMCmd(e, nil, "start", "--control-plane-bin", "/bin/x"); code == exitOK || f.did("start") || !strings.Contains(errs, "symlink") {
+		t.Fatalf("code=%d err=%s", code, errs)
+	}
+	if s, _ := e.load(); s.Shares[0].Identity != "" {
+		t.Fatal("a refused share must not be recorded")
+	}
+	legacy(dir)
+	if code, _, errs := runVMCmd(e, nil, "start", "--control-plane-bin", "/bin/x"); code != exitOK {
+		t.Fatal(errs)
+	}
+	s, _ := e.load()
+	if s.Shares[0].Identity == "" || len(s.Pending()) != 0 {
+		t.Fatalf("%+v pending %v", s.Shares, s.Pending())
+	}
+	// A running VM that was started before identities can still be upgraded.
+	if err := e.updateSettings(func(s *vmruntime.Settings) { s.Shares[0].Identity, s.Applied.Shares[0].Identity = "", "" }); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errs := runVMCmd(e, nil, "upgrade", "--control-plane-bin", os.Args[0]); code != exitOK {
+		t.Fatal(errs)
+	}
+}
+
+func TestVMInterruptedStartStopsVM(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no signals to send")
+	}
+	e, f := testVM(t)
+	if code, _, errs := runVMCmd(e, nil, "init", "--no-start"); code != exitOK {
+		t.Fatal(errs)
+	}
+	f.hook = func(line string) {
+		if !strings.HasPrefix(line, "start ") {
+			return
+		}
+		p, err := os.FindProcess(os.Getpid())
+		if err == nil {
+			err = p.Signal(os.Interrupt)
+		}
+		if err != nil {
+			t.Error(err)
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	if code, _, errs := runVMCmd(e, nil, "start", "--control-plane-bin", "/bin/x"); code == exitOK || !f.did("stop --force levelrail") || !strings.Contains(errs, "interrupted") {
+		t.Fatalf("code=%d calls=%v err=%s", code, f.calls, errs)
 	}
 }

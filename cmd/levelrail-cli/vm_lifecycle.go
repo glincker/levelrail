@@ -189,6 +189,9 @@ type vmDeletion struct {
 
 func (e *vmEnv) deletionPlan(uninstall, keepCreds bool) vmDeletion {
 	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog)}}
+	d.paths = append(d.paths, vmruntime.LockPath(e.settingsPath))
+	locks, _ := filepath.Glob(filepath.Join(e.dataDir, vmWatchLockPrefix+"*"))
+	d.paths = append(d.paths, locks...)
 	if uninstall {
 		d.paths = append(d.paths, e.limaDir())
 	}
@@ -320,15 +323,18 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	if err := e.requireRunning(ctx); err != nil {
 		return err
 	}
+	l, err := e.limits(lookupEnv)
+	if err != nil {
+		return err
+	}
+	if err := e.adoptShares(&s, l); err != nil {
+		return err
+	}
 	if slices.Contains(s.Pending(), "shares") {
 		return errors.New("shared folders changed since the last start; run `levelrail vm stop` and `levelrail vm start` first")
 	}
 	if p := s.Pending(); slices.Contains(p, "docker-socket") || slices.Contains(p, "isolation-recheck") {
 		return errors.New("host Docker access settings changed since the last start; run `levelrail vm stop` and `levelrail vm start` first")
-	}
-	l, err := e.limits(lookupEnv)
-	if err != nil {
-		return err
 	}
 	yaml, err := e.render(s, l)
 	if err != nil {

@@ -68,6 +68,8 @@ An export archive holds the control plane database and its secrets. Keep it priv
 Limits: APP_VM_SHARES_MAX (8, stored in the settings file, at most 32).
 Seeds: APP_VM_DOCKER_SOCKET (off), APP_VM_ISOLATION_RECHECK_SEC (300), read at vm init only.
 Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_SOCKET_PATH_MAX (104).
+Limits: APP_VM_WATCH_LIST_ERRORS (3, stored in the settings file): failed VM listings in a row before
+the watcher stops a VM with host Docker access on.
 Limits: APP_VM_MEMORY_MAX_PERCENT (50), APP_VM_MEMORY_MIN_MIB (2048), APP_VM_BOOT_TIMEOUT (180s).
 ```
 

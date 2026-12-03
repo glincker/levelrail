@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -86,7 +87,8 @@ func TestVMDockerSocketOffByDefault(t *testing.T) {
 
 func TestVMDockerSocketStartStatusAndContext(t *testing.T) {
 	e, f, watches := dockerVM(t)
-	if *watches != 1 {
+	// One before the boot, one after it because the fake watcher holds no lock.
+	if *watches != 2 {
 		t.Fatalf("watcher started %d times", *watches)
 	}
 	if fi, err := os.Stat(filepath.Dir(e.dockerSocketPath())); err != nil || fi.Mode().Perm() != 0o700 {
@@ -166,7 +168,7 @@ func TestVMDockerStartFailsWithoutWatcher(t *testing.T) {
 	_ = vmruntime.Save(e.settingsPath, vmruntime.Settings{MemoryMiB: 3072, CPUs: 2, DiskGiB: 30, DashboardPort: 9000, IngressPort: 9001, DockerSocket: true})
 	_ = os.MkdirAll(e.instanceDir(), 0o700)
 	f.status = "Stopped"
-	if code, _, errs := runVMCmd(e, nil, "start", "--control-plane-bin", "/bin/x"); code == exitOK || !f.did("stop --force") || !strings.Contains(errs, "watcher") {
+	if code, _, errs := runVMCmd(e, nil, "start", "--control-plane-bin", "/bin/x"); code == exitOK || f.did("start") || !strings.Contains(errs, "watcher") {
 		t.Fatalf("code=%d err=%s", code, errs)
 	}
 }
@@ -189,5 +191,122 @@ func TestVMWatchRechecksUntilFailureOrReplacement(t *testing.T) {
 	e.sleep = func(time.Duration) { _ = os.WriteFile(filepath.Join(e.dataDir, vmWatchOwner), []byte("newer"), 0o600) }
 	if err := e.watch(context.Background(), io.Discard, vmEnvMap(nil)); err != nil || f.did("stop --force") {
 		t.Fatalf("a replaced watcher must exit quietly: %v", err)
+	}
+}
+
+func TestVMWatcherRunsBeforeBootAndToleratesStarting(t *testing.T) {
+	e, f := testVM(t)
+	shortHome(t, e)
+	var order []string
+	e.startWatch = func() error {
+		s, err := vmruntime.Load(e.settingsPath)
+		order = append(order, "watch starting="+strconv.FormatBool(err == nil && starting(s)))
+		return nil
+	}
+	f.hook = func(line string) {
+		if strings.HasPrefix(line, "start ") {
+			order = append(order, "boot")
+		}
+	}
+	runVMCmd(e, nil, "init", "--no-start")
+	runVMCmd(e, nil, "set", "docker-socket", "on")
+	if code, _, errs := runVMCmd(e, nil, "start", "--control-plane-bin", "/bin/x"); code != exitOK {
+		t.Fatal(errs)
+	}
+	if len(order) < 2 || order[0] != "watch starting=true" || order[1] != "boot" {
+		t.Fatalf("order %v", order)
+	}
+	// The start was killed: the VM is not up yet and the marker is still there.
+	f.hook, f.status, f.calls = nil, "Stopped", nil
+	if err := e.markStarting(time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	var naps []time.Duration
+	e.sleep = func(d time.Duration) {
+		naps = append(naps, d)
+		if len(naps) == 2 {
+			f.status, f.recheck = "Running", "fail"
+			e.clearStarting()
+		}
+	}
+	if err := e.watch(context.Background(), io.Discard, vmEnvMap(nil)); err == nil || !f.did("stop --force levelrail") || len(naps) != 2 || naps[0] != vmPollInterval {
+		t.Fatalf("err=%v naps=%v calls=%v", err, naps, f.calls)
+	}
+}
+
+func TestVMStatusAndRecheckReplaceALostWatcher(t *testing.T) {
+	e, _, watches := dockerVM(t)
+	*watches = 0
+	dockerStatusOf(t, e)
+	runVMCmd(e, nil, "recheck")
+	if *watches != 2 {
+		t.Fatalf("no live watcher, started %d", *watches)
+	}
+	release, err := e.claimWatch("1-live")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dockerStatusOf(t, e)
+	runVMCmd(e, nil, "recheck")
+	if *watches != 2 {
+		t.Fatalf("a live watcher was replaced: %d", *watches)
+	}
+	release()
+	dockerStatusOf(t, e)
+	if *watches != 3 {
+		t.Fatalf("released watcher still counted: %d", *watches)
+	}
+}
+
+func TestVMStartOnRunningVMRechecksFromHost(t *testing.T) {
+	e, f, _ := dockerVM(t)
+	f.calls = nil
+	if code, out, errs := runVMCmd(e, nil, "start"); code != exitOK || !strings.Contains(out, "Isolation recheck passed") {
+		t.Fatalf("%d %s %s", code, out, errs)
+	}
+	if err := e.recordRecheck("fail", "earlier"); err != nil {
+		t.Fatal(err)
+	}
+	// Mid start nothing is checked, so the recorded failure must stay.
+	if err := e.markStarting(time.Now().Add(time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	runVMCmd(e, nil, "start")
+	if s, _ := e.load(); s.LastRecheck == nil || s.LastRecheck.Result != "fail" {
+		t.Fatalf("unearned pass: %+v", s.LastRecheck)
+	}
+	e.clearStarting()
+	f.recheck, f.calls = "fail", nil
+	if code, _, _ := runVMCmd(e, nil, "start"); code == exitOK || !f.did("stop --force levelrail") {
+		t.Fatalf("calls %v", f.calls)
+	}
+	if s, _ := e.load(); s.LastRecheck == nil || s.LastRecheck.Result != "fail" {
+		t.Fatalf("%+v", s.LastRecheck)
+	}
+}
+
+func TestVMWatchFailsClosedWhenListingKeepsFailing(t *testing.T) {
+	e, f, _ := dockerVM(t)
+	var naps []time.Duration
+	f.listErr, f.calls = true, nil
+	e.sleep = func(d time.Duration) {
+		naps = append(naps, d)
+		if len(naps) == 4 {
+			// The first forced stop could not be confirmed; now listing works again.
+			f.listErr, f.status = false, "Stopped"
+		}
+	}
+	var log strings.Builder
+	if err := e.watch(context.Background(), &log, vmEnvMap(nil)); err != nil {
+		t.Fatal(err)
+	}
+	stops := 0
+	for _, c := range f.calls {
+		if strings.HasPrefix(c, "stop --force") {
+			stops++
+		}
+	}
+	if stops != 1 || len(naps) != 4 || naps[1] != 100*time.Second || !strings.Contains(log.String(), "COULD NOT BE CONFIRMED") {
+		t.Fatalf("stops=%d naps=%v log=%s", stops, naps, log.String())
 	}
 }

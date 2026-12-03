@@ -192,7 +192,9 @@ func (s Settings) validateSocket() error {
 	}
 	// Lima expands templates in socket paths, so braces are refused.
 	if !filepath.IsAbs(p) || filepath.Clean(p) != p || filepath.Base(p) != socketName || filepath.Base(filepath.Dir(p)) != "sock" ||
-		!utf8.ValidString(p) || strings.ContainsFunc(p, unicode.IsControl) || strings.Contains(p, "{{") {
+		!utf8.ValidString(p) || strings.ContainsFunc(p, unicode.IsControl) || strings.Contains(p, "{{") ||
+		// docker reads its --docker option as comma separated, quoted fields.
+		strings.ContainsAny(p, `,"`) {
 		return fmt.Errorf("docker socket path %q is not a socket inside an instance folder", p)
 	}
 	if len(p) >= socketPathMax {

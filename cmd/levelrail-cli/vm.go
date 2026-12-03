@@ -12,11 +12,13 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/localmode"
@@ -152,6 +154,8 @@ An export archive holds the control plane database and its secrets. Keep it priv
 Limits: APP_VM_SHARES_MAX (8, stored in the settings file, at most 32).
 Seeds: APP_VM_DOCKER_SOCKET (off), APP_VM_ISOLATION_RECHECK_SEC (300), read at vm init only.
 Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_SOCKET_PATH_MAX (104).
+Limits: APP_VM_WATCH_LIST_ERRORS (3, stored in the settings file): failed VM listings in a row before
+the watcher stops a VM with host Docker access on.
 Limits: APP_VM_MEMORY_MAX_PERCENT (50), APP_VM_MEMORY_MIN_MIB (2048), APP_VM_BOOT_TIMEOUT (180s).
 `
 
@@ -346,12 +350,16 @@ func (e *vmEnv) load() (vmruntime.Settings, error) {
 // updateSettings reloads before writing, so a slow command never undoes a
 // `vm set` or `vm share` change made while it ran. Callers set only their own fields.
 func (e *vmEnv) updateSettings(apply func(*vmruntime.Settings)) error {
-	s, err := e.load()
-	if err != nil {
-		return err
+	return e.mutate(func(s *vmruntime.Settings) error { apply(s); return nil })
+}
+
+// mutate is updateSettings for changes that can be refused against the freshly loaded file.
+func (e *vmEnv) mutate(apply func(*vmruntime.Settings) error) error {
+	err := vmruntime.Update(e.settingsPath, apply)
+	if errors.Is(err, vmruntime.ErrNotFound) {
+		return errors.New("not initialised; run `levelrail vm init` first")
 	}
-	apply(&s)
-	return vmruntime.Save(e.settingsPath, s)
+	return err
 }
 
 // vmInfo is the subset of `limactl list --json` we use.
@@ -577,7 +585,19 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 	if err := os.WriteFile(tmpl, yaml, 0o600); err != nil {
 		return err
 	}
-	if err := vmruntime.Save(e.settingsPath, s); err != nil {
+	// Only what init decides is written over a file that exists, so a `vm set` made meanwhile stays.
+	if err := vmruntime.Upsert(e.settingsPath, s, func(cur *vmruntime.Settings) {
+		cur.DashboardPort, cur.IngressPort, cur.Applied = s.DashboardPort, s.IngressPort, nil
+		if f.memory > 0 {
+			cur.MemoryMiB = s.MemoryMiB
+		}
+		if f.cpus > 0 {
+			cur.CPUs = s.CPUs
+		}
+		if f.disk > 0 {
+			cur.DiskGiB = s.DiskGiB
+		}
+	}); err != nil {
 		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "Creating the VM (%d MiB, %d CPUs, %d GiB disk)...\n", s.MemoryMiB, s.CPUs, s.DiskGiB)
@@ -607,6 +627,9 @@ func (e *vmEnv) bootID(ctx context.Context) (string, error) {
 // waitIsolation polls the guest self-check; a fail result returns at once.
 func (e *vmEnv) waitIsolation(ctx context.Context, deadline time.Time) error {
 	for {
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return fmt.Errorf("interrupted: %w", ctx.Err())
+		}
 		raw, err := e.guestRead(ctx, guest.StatusPath)
 		if err == nil {
 			boot, berr := e.bootID(ctx)
@@ -650,10 +673,20 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	if err != nil {
 		return err
 	}
+	booting := inst.Status != "Running"
+	if booting {
+		var release func()
+		ctx, release = bootSignals(ctx)
+		defer release()
+	}
 	deadline := time.Now().Add(timeout)
 	bctx, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
-	if inst.Status != "Running" {
+	switch {
+	case booting:
+		if err := e.adoptShares(&s, l); err != nil {
+			return err
+		}
 		if err := e.prepareStart(bctx, &s, l, stdout, lookupEnv); err != nil {
 			return err
 		}
@@ -661,28 +694,47 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 			return err
 		}
 		defer e.clearStarting()
+		// Before the boot, so a start that is killed cannot leave the socket open and unwatched.
+		if s.DockerSocket {
+			if err := e.ensureWatch(); err != nil {
+				return fmt.Errorf("could not start the isolation watcher, VM not started: %w", err)
+			}
+		}
 		_, _ = fmt.Fprintln(stdout, "Starting the VM...")
 		if _, err := e.runner.Run(bctx, "start", "--tty=false", vmInstance); err != nil {
 			e.failClosed(ctx)
 			return fmt.Errorf("start failed, VM stopped: %w", err)
+		}
+		if errors.Is(ctx.Err(), context.Canceled) {
+			e.failClosed(ctx)
+			return errors.New("start interrupted; the VM was stopped")
 		}
 		// Checked again after the mount, so a folder swapped while booting does not stay shared.
 		if _, err := s.PinShares(); err != nil {
 			e.failClosed(ctx)
 			return fmt.Errorf("%w; the VM was stopped", err)
 		}
+	case e.socketActive(s, true):
+		// The guest's own file never earns a pass for a VM that has been up: check from the host.
+		if err := e.ensureWatch(); err != nil {
+			e.failClosed(ctx)
+			return fmt.Errorf("could not start the isolation watcher: %w; the VM was stopped", err)
+		}
+		if err := e.recheck(ctx, stdout, lookupEnv); err != nil {
+			return err
+		}
+		_, _ = fmt.Fprintf(stdout, "Warning: %s.\n", dockerReducedNote)
 	}
 	if err := e.waitIsolation(bctx, deadline); err != nil {
 		e.failClosed(ctx)
 		return fmt.Errorf("%w; the VM was stopped (limit %s)", err, timeout)
 	}
-	before := s
 	// Recorded once the guest is up, so mounted shares are known even if a later step fails.
 	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort, Shares: s.Shares, DockerSocket: s.DockerSocket}
 	if s.DockerSocket {
 		s.Applied.RecheckSec = s.RecheckInterval()
 	}
-	if inst.Status != "Running" {
+	if booting {
 		// Applied is what this boot mounted, even if the stored settings changed meanwhile.
 		if err := e.updateSettings(func(cur *vmruntime.Settings) { cur.Applied, cur.LastRecheck = s.Applied, nil }); err != nil {
 			e.failClosed(ctx)
@@ -697,12 +749,8 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		e.failClosed(ctx)
 		return fmt.Errorf("%w; the VM was stopped", err)
 	}
-	live := before
-	if inst.Status != "Running" {
-		live = s
-	}
 	// Before the dashboard wait, which can fail and leave the VM up: an open socket must not run unwatched.
-	if e.socketActive(live, true) {
+	if booting && e.socketActive(s, true) {
 		if err := e.guardSocket(stdout); err != nil {
 			e.failClosed(ctx)
 			return fmt.Errorf("%w; the VM was stopped", err)
@@ -710,20 +758,48 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	}
 	url := vmruntime.DashboardURL(s.DashboardPort)
 	if err := e.waitDashboard(bctx, s.DashboardPort, deadline); err != nil {
+		if booting && errors.Is(ctx.Err(), context.Canceled) {
+			e.failClosed(ctx)
+			return errors.New("start interrupted; the VM was stopped")
+		}
 		return fmt.Errorf("%w (the VM is running; check `levelrail vm status`)", err)
 	}
+	e.waitForward(bctx, s.DashboardPort)
 	if why := e.loopbackBlock(bctx, s.DashboardPort, true); why != "" {
 		return fmt.Errorf("the VM is running, but the dashboard link is withheld: %s", why)
 	}
 	if why := e.loopbackBlock(bctx, s.IngressPort, true); why != "" {
 		_, _ = fmt.Fprintf(stdout, "warning: do not open apps yet: %s.\n", why)
 	}
-	if e.v6(bctx, s.DashboardPort) == v6Unheld {
-		_, _ = fmt.Fprintln(stdout, "warning: the VM does not hold [::1] on the dashboard port; restart it before relying on the link.")
-	}
 	_, _ = fmt.Fprintf(stdout, "Dashboard: %s\nDesktop token: %s (inside the VM, root only)\n", url, vmGuestToken)
 	e.printRegistration(bctx, s.DashboardPort, showLink, stdout)
 	return nil
+}
+
+// bootSignals turns an interrupt into a cancelled context, so a half finished boot is stopped. A
+// second signal kills the process as usual; the watcher started before the boot covers that.
+func bootSignals(ctx context.Context) (context.Context, func()) {
+	sigs := []os.Signal{os.Interrupt, syscall.SIGTERM}
+	if !signal.Ignored(syscall.SIGHUP) {
+		sigs = append(sigs, syscall.SIGHUP)
+	}
+	sctx, stop := signal.NotifyContext(ctx, sigs...)
+	context.AfterFunc(sctx, stop)
+	return sctx, stop
+}
+
+// adoptShares records identities for shares added before they were stored, and reloads s.
+func (e *vmEnv) adoptShares(s *vmruntime.Settings, l lima.Limits) error {
+	if !s.NeedsShareIdentity() {
+		return nil
+	}
+	return e.mutate(func(cur *vmruntime.Settings) error {
+		if err := cur.AdoptShareIdentities(l); err != nil {
+			return err
+		}
+		*s = *cur
+		return nil
+	})
 }
 
 // prepareStart re-renders the instance config so stored settings take effect.
@@ -1028,39 +1104,15 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 		return err
 	}
 	if key == "docker-socket" {
-		return e.setDockerSocket(ctx, s, value, stdout, lookupEnv)
+		return e.setDockerSocket(ctx, value, stdout, lookupEnv)
 	}
 	n, err := strconv.Atoi(strings.TrimSpace(value))
 	if err != nil {
 		return fmt.Errorf("%s: %q is not a whole number", key, value)
 	}
 	next := s
-	switch key {
-	case "memory":
-		next.MemoryMiB = n
-	case "cpus":
-		next.CPUs = n
-	case "disk":
-		if n < s.DiskGiB {
-			return fmt.Errorf("disk can only grow (currently %d GiB)", s.DiskGiB)
-		}
-		next.DiskGiB = n
-	case "dashboard-port":
-		next.DashboardPort = n
-	case "ingress-port":
-		next.IngressPort = n
-	case "shares-max":
-		if n < 1 || n > lima.SharesCeiling {
-			return fmt.Errorf("shares-max must be 1 to %d", lima.SharesCeiling)
-		}
-		next.SharesMax = n
-	case "isolation-recheck":
-		if n < guest.MinRecheckSec || n > guest.MaxRecheckSec {
-			return fmt.Errorf("isolation-recheck must be %d to %d seconds", guest.MinRecheckSec, guest.MaxRecheckSec)
-		}
-		next.RecheckSec = n
-	default:
-		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max, docker-socket, isolation-recheck)", key)
+	if err := applySetting(&next, key, n); err != nil {
+		return err
 	}
 	l, err := e.limits(lookupEnv)
 	if err != nil {
@@ -1072,13 +1124,50 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 	if err := e.checkSetPort(ctx, s, next); err != nil {
 		return err
 	}
-	if err := vmruntime.Save(e.settingsPath, next); err != nil {
+	// Applied again to the file as it is now, so only this key changes.
+	if err := e.mutate(func(cur *vmruntime.Settings) error {
+		if err := applySetting(cur, key, n); err != nil {
+			return err
+		}
+		return cur.Validate(l)
+	}); err != nil {
 		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "%s set to %d.\n", key, n)
 	e.printRestartHint(ctx, stdout)
 	if strings.HasSuffix(key, "-port") {
 		_, _ = fmt.Fprintln(stdout, "To apply a port now, with a health check and automatic restore, use `levelrail ports set --runtime vm`.")
+	}
+	return nil
+}
+
+func applySetting(s *vmruntime.Settings, key string, n int) error {
+	switch key {
+	case "memory":
+		s.MemoryMiB = n
+	case "cpus":
+		s.CPUs = n
+	case "disk":
+		if n < s.DiskGiB {
+			return fmt.Errorf("disk can only grow (currently %d GiB)", s.DiskGiB)
+		}
+		s.DiskGiB = n
+	case "dashboard-port":
+		s.DashboardPort = n
+	case "ingress-port":
+		s.IngressPort = n
+	case "shares-max":
+		if n < 1 || n > lima.SharesCeiling {
+			return fmt.Errorf("shares-max must be 1 to %d", lima.SharesCeiling)
+		}
+		s.SharesMax = n
+	case "isolation-recheck":
+		if n < guest.MinRecheckSec || n > guest.MaxRecheckSec {
+			return fmt.Errorf("isolation-recheck must be %d to %d seconds", guest.MinRecheckSec, guest.MaxRecheckSec)
+		}
+		s.RecheckSec = n
+	default:
+		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max, docker-socket, isolation-recheck)", key)
 	}
 	return nil
 }

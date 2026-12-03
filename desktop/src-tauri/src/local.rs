@@ -353,6 +353,12 @@ fn open_local(app: &AppHandle, kind: Kind, home: &Path) -> Result<Option<String>
         Kind::Dev => ("local-dev", "This Mac (dev)"),
     };
     let profile = Profile { id: id.into(), name: name.into(), origin: url };
+    // Checked before any request or window, so a squatter never sees the page or the setup code.
+    if matches!(kind, Kind::Vm) {
+        if let Some(why) = health::ipv6_block(&profile.origin) {
+            return Err(why.into());
+        }
+    }
     // The port can change between runs, and an old window would stay pinned to the old origin.
     if let Some(w) = app.get_webview_window(&format!("dashboard-{id}")) {
         if w.url().map(|u| !levelrail_desktop_core::nav::is_same_origin(&profile.origin, &u)).unwrap_or(true) {
@@ -363,10 +369,6 @@ fn open_local(app: &AppHandle, kind: Kind, home: &Path) -> Result<Option<String>
     }
     health::probe(&profile.origin, http_timeout()).map_err(|why| format!("{} is not reachable: {why}", profile.origin))?;
     // Only the managed VM, and only while nobody has registered; remote profiles never come here.
-    // Checked before any request or window, so a squatter never sees the setup code.
-    if matches!(kind, Kind::Vm) && health::foreign_ipv6_listener(&profile.origin) {
-        return Err("another program on this Mac is listening on the dashboard port over IPv6; quit it, or stop and start the VM".into());
-    }
     let unclaimed = matches!(kind, Kind::Vm) && onboard::is_vm_dashboard(&profile.origin) && onboard::needs_setup(&profile.origin, http_timeout());
     if !unclaimed {
         return crate::window::open_dashboard(app, &profile).map(|_| None);

@@ -143,10 +143,6 @@ func trimSlash(p string) string {
 }
 
 func (e *vmEnv) shareAdd(ctx context.Context, hostPath, guestPath string, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
-	s, err := e.load()
-	if err != nil {
-		return err
-	}
 	hostPath = trimSlash(hostPath)
 	if guestPath == "" {
 		guestPath = lima.DefaultGuestPath(hostPath)
@@ -155,17 +151,18 @@ func (e *vmEnv) shareAdd(ctx context.Context, hostPath, guestPath string, stdout
 	if err != nil {
 		return err
 	}
-	// Identity is read before validating and compared after, so both describe the same folder.
-	id, idErr := vmruntime.ShareIdentity(hostPath)
-	next := s
-	next.Shares = append(slices.Clone(s.Shares), vmruntime.Share{HostPath: hostPath, GuestPath: guestPath, Identity: id})
-	if err := next.Validate(l); err != nil {
-		return err
-	}
-	if after, err := vmruntime.ShareIdentity(hostPath); idErr != nil || err != nil || after != id {
-		return fmt.Errorf("share %q changed or cannot be identified while it was checked: %w", hostPath, errors.Join(idErr, err))
-	}
-	if err := vmruntime.Save(e.settingsPath, next); err != nil {
+	if err := e.mutate(func(s *vmruntime.Settings) error {
+		// Identity is read before validating and compared after, so both describe the same folder.
+		id, idErr := vmruntime.ShareIdentity(hostPath)
+		s.Shares = append(slices.Clone(s.Shares), vmruntime.Share{HostPath: hostPath, GuestPath: guestPath, Identity: id})
+		if err := s.Validate(l); err != nil {
+			return err
+		}
+		if after, err := vmruntime.ShareIdentity(hostPath); idErr != nil || err != nil || after != id {
+			return fmt.Errorf("share %q changed or cannot be identified while it was checked: %w", hostPath, errors.Join(idErr, err))
+		}
+		return nil
+	}); err != nil {
 		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "Sharing %s read-only at %s. Everything in that folder, including hidden files, is readable in the VM.\n", hostPath, guestPath)
@@ -175,18 +172,17 @@ func (e *vmEnv) shareAdd(ctx context.Context, hostPath, guestPath string, stdout
 
 // shareRemove never validates: removing access must work even when a folder is gone.
 func (e *vmEnv) shareRemove(ctx context.Context, target string, stdout io.Writer) error {
-	s, err := e.load()
-	if err != nil {
-		return err
-	}
 	target = trimSlash(target)
-	i := slices.IndexFunc(s.Shares, func(sh vmruntime.Share) bool { return sh.HostPath == target || sh.GuestPath == target })
-	if i < 0 {
-		return fmt.Errorf("no share matches %q; see `levelrail vm share list`", target)
-	}
-	gone := s.Shares[i]
-	s.Shares = slices.Delete(slices.Clone(s.Shares), i, i+1)
-	if err := vmruntime.Save(e.settingsPath, s); err != nil {
+	var gone vmruntime.Share
+	if err := e.mutate(func(s *vmruntime.Settings) error {
+		i := slices.IndexFunc(s.Shares, func(sh vmruntime.Share) bool { return sh.HostPath == target || sh.GuestPath == target })
+		if i < 0 {
+			return fmt.Errorf("no share matches %q; see `levelrail vm share list`", target)
+		}
+		gone = s.Shares[i]
+		s.Shares = slices.Delete(slices.Clone(s.Shares), i, i+1)
+		return nil
+	}); err != nil {
 		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "Removed the share of %s. Apps that use %s will stop finding it.\n", gone.HostPath, gone.GuestPath)

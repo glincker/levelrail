@@ -135,7 +135,7 @@ func TestRenderDockerSocketIsOptInAndKeepsAutoForwardOff(t *testing.T) {
 	if sockets != 1 || len(fw) != 6 || strings.Contains(raw, "tcp://") {
 		t.Fatalf("want one socket, the four loopback forwards and the ignore rule: %v", fw)
 	}
-	for _, bad := range []string{"relative/sock/docker.sock", "/tmp/docker.sock", "/tmp/{{.Dir}}/sock/docker.sock", "/tmp/" + strings.Repeat("x", 110) + "/sock/docker.sock"} {
+	for _, bad := range []string{"relative/sock/docker.sock", "/tmp/docker.sock", "/tmp/{{.Dir}}/sock/docker.sock", "/tmp/a,b/sock/docker.sock", `/tmp/a"b/sock/docker.sock`, "/tmp/" + strings.Repeat("x", 110) + "/sock/docker.sock"} {
 		s.DockerSocketHostPath = bad
 		if s.Validate(testLimits()) == nil {
 			t.Errorf("%q must be refused", bad)

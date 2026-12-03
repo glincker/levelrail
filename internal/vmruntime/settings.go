@@ -37,11 +37,14 @@ const (
 	EnvSharesMax       = "APP_VM_SHARES_MAX"
 	EnvDockerSocket    = "APP_VM_DOCKER_SOCKET"
 	EnvRecheckSec      = "APP_VM_ISOLATION_RECHECK_SEC"
+	EnvWatchListErrors = "APP_VM_WATCH_LIST_ERRORS"
 	DefaultBootTimeout = 180 * time.Second
 	// DefaultUpgradeHealth is how long vm upgrade waits for the new control plane before rolling back.
 	DefaultUpgradeHealth = 5 * time.Minute
 	// DefaultSocketPathMax is the unix socket path limit on macOS (sun_path, with its NUL).
 	DefaultSocketPathMax = 104
+	// DefaultWatchListErrors is how many failed VM listings in a row the watcher tolerates.
+	DefaultWatchListErrors = 3
 )
 
 // Guest names the host side reaches over limactl.
@@ -105,6 +108,8 @@ type Settings struct {
 	DockerSocket bool     `json:"docker_socket,omitempty"`
 	RecheckSec   int      `json:"isolation_recheck_seconds,omitempty"`
 	LastRecheck  *Recheck `json:"last_recheck,omitempty"`
+	// WatchListErrors is seeded from env at init; the stored value wins.
+	WatchListErrors int `json:"watch_list_errors,omitempty"`
 	// StartingUntil marks a start in progress, when a recheck would see a half provisioned guest.
 	StartingUntil string `json:"starting_until,omitempty"`
 	// UpgradeHealth is a Go duration, seeded from env at init; the stored value wins.
@@ -134,6 +139,17 @@ func (s Settings) UpgradeTimeout(env Lookup) (time.Duration, error) {
 		return 0, fmt.Errorf("%s must be a positive duration such as 5m, got %q", EnvUpgradeHealth, raw)
 	}
 	return d, nil
+}
+
+// ListErrorLimit is the stored count, else env, else the default; never below one.
+func (s Settings) ListErrorLimit(env Lookup) int {
+	if s.WatchListErrors > 0 {
+		return s.WatchListErrors
+	}
+	if n, err := IntEnv(env, EnvWatchListErrors, DefaultWatchListErrors); err == nil && n > 0 {
+		return n
+	}
+	return DefaultWatchListErrors
 }
 
 // SocketPathMax reads the unix socket path limit used to choose the Lima home.
@@ -233,6 +249,12 @@ func SeedFromEnv(env Lookup) (Settings, error) {
 	}
 	if s.RecheckSec < guest.MinRecheckSec || s.RecheckSec > guest.MaxRecheckSec {
 		return s, fmt.Errorf("%s must be %d to %d seconds", EnvRecheckSec, guest.MinRecheckSec, guest.MaxRecheckSec)
+	}
+	if s.WatchListErrors, err = IntEnv(env, EnvWatchListErrors, DefaultWatchListErrors); err != nil {
+		return s, err
+	}
+	if s.WatchListErrors < 1 {
+		return s, fmt.Errorf("%s must be at least 1", EnvWatchListErrors)
 	}
 	raw, _ := env(EnvUpgradeHealth)
 	if raw = strings.TrimSpace(raw); raw != "" {
