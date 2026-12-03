@@ -134,6 +134,14 @@
     "googleCloudDns": {
       "title": "Google Cloud DNS",
       "description": "用于 Cloud DNS 区域的服务账号。"
+    },
+    "defaultApp": {
+      "title": "默认应用",
+      "description": "响应服务器 IP 地址和无人认领主机名的应用。"
+    },
+    "dashboardIp": {
+      "title": "服务器 IP 上的控制台",
+      "description": "在 IP 地址上提供控制台并下载 CA 证书。"
     }
   },
   "strip": {

@@ -31,7 +31,11 @@
     "none": "无(RUN 步骤没有网络)",
     "block-private": "阻止私有网段(暂不可强制执行)",
     "read_only": "只读",
-    "read_write": "读写"
+    "read_write": "读写",
+    "off": "关闭",
+    "public": "公网 IP",
+    "lan": "LAN",
+    "both": "公网 IP 和 LAN"
   },
   "items": {
     "buildNetwork": {
@@ -261,6 +265,22 @@
     "containersInspectTimeout": {
       "title": "容器检查超时",
       "description": "应用容器视图等待节点实时检查(健康、重启、网络、挂载)多久,范围从 1s 到 2m。超时后视图仍会响应,但这些字段会标记为不可用。下一个请求会使用更改后的值。"
+    },
+    "ipHosting": {
+      "title": "服务器 IP 地址上的控制台",
+      "description": "在服务器 IP 地址上通过 TLS 提供控制台。public 使用公网 IPv4(公共机构签发的 IP 证书尚未验证,本服务器自己的 CA 作为后备)。lan 使用私有地址和本服务器自己的 CA,每个浏览器都需要信任它。通行密钥在 IP 地址上无法使用。"
+    },
+    "ipLanAddresses": {
+      "title": "LAN 地址",
+      "description": "lan 模式提供服务的私有 IPv4 地址。auto 从物理网络接口中选择,也可以每行填写一个地址。"
+    },
+    "ipCertProfile": {
+      "title": "IP 证书配置",
+      "description": "为公网 IP 地址申请的 ACME 证书配置。"
+    },
+    "ipRenewAlertHours": {
+      "title": "IP 证书续期告警",
+      "description": "当公网 IP 证书剩余时间少于该小时数时报告续期失败,范围 1 到 144。"
     }
   },
   "row": {

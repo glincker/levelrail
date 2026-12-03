@@ -83,6 +83,10 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-platform-apps-base-domain': 'apps base domain wildcard subdomain',
   'settings-platform-fallback-domains': 'fallback sslip nip automatic hostname',
   'settings-platform-ingress-settings': 'ingress primary domain acme hsts',
+  'settings-platform-default-app':
+    'default app server ip address unmatched hosts catch all',
+  'settings-platform-dashboard-ip':
+    'dashboard ip address no domain lan tls ca root certificate download',
   'settings-platform-reverse-proxy':
     'reverse proxy nginx caddy traefik behind guide',
   'settings-platform-cloudflare-dns': 'cloudflare dns token zone provider',

@@ -31,7 +31,11 @@
     "none": "Nenhuma (as etapas RUN não têm rede)",
     "block-private": "Bloquear faixas privadas (ainda não pode ser imposto)",
     "read_only": "Somente leitura",
-    "read_write": "Leitura e escrita"
+    "read_write": "Leitura e escrita",
+    "off": "Desativado",
+    "public": "IP público",
+    "lan": "LAN",
+    "both": "IP público e LAN"
   },
   "items": {
     "buildNetwork": {
@@ -261,6 +265,22 @@
     "containersInspectTimeout": {
       "title": "Timeout de inspeção de containers",
       "description": "Quanto tempo a visualização de containers do app espera pela inspeção ao vivo de um node (saúde, reinícios, redes, montagens), de 1s a 2m. Quando esgota, a visualização ainda responde, com esses campos marcados como indisponíveis. A próxima requisição usa um valor alterado."
+    },
+    "ipHosting": {
+      "title": "Painel no IP do servidor",
+      "description": "Sirva o painel com TLS no IP do servidor. public usa o IPv4 público (um certificado de IP de uma autoridade pública ainda não foi comprovado; a CA própria é a reserva). lan usa endereços privados com a CA própria, na qual cada navegador precisa confiar. Passkeys nunca funcionam em um IP."
+    },
+    "ipLanAddresses": {
+      "title": "Endereços LAN",
+      "description": "Quais endereços IPv4 privados o modo lan atende. auto os escolhe das interfaces físicas, ou liste um por linha."
+    },
+    "ipCertProfile": {
+      "title": "Perfil de certificado de IP",
+      "description": "O perfil de certificado ACME solicitado para um IP público."
+    },
+    "ipRenewAlertHours": {
+      "title": "Alerta de renovação do certificado de IP",
+      "description": "Informa que um certificado de IP público não está renovando quando restam menos horas que isto, de 1 a 144."
     }
   },
   "row": {

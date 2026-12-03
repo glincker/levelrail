@@ -9,6 +9,8 @@ import { IngressSettingsCard } from '../IngressSettingsCard'
 import { ReverseProxyGuideCard } from '../ReverseProxyGuideCard'
 import { PreviewDomainCard, PREVIEW_DOMAIN_ANCHOR } from './PreviewDomainCard'
 import { PlatformCardSection } from './PlatformCardSection'
+import { DefaultAppCard } from './DefaultAppCard'
+import { DashboardIpCard } from './DashboardIpCard'
 
 export function PlatformIngressPage() {
   const { data: settings } = useSuspenseQuery(ingressSettingsQueryOptions())
@@ -20,6 +22,12 @@ export function PlatformIngressPage() {
     <>
       <PlatformCardSection anchor={PLATFORM_ANCHORS.ingressSettings}>
         <IngressSettingsCard settings={settings} primaryCert={primaryCert} />
+      </PlatformCardSection>
+      <PlatformCardSection anchor={PLATFORM_ANCHORS.defaultApp}>
+        <DefaultAppCard />
+      </PlatformCardSection>
+      <PlatformCardSection anchor={PLATFORM_ANCHORS.dashboardIp}>
+        <DashboardIpCard />
       </PlatformCardSection>
       <PlatformCardSection anchor={PREVIEW_DOMAIN_ANCHOR}>
         <PreviewDomainCard />

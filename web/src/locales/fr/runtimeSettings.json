@@ -31,7 +31,11 @@
     "none": "Aucun (les étapes RUN n'ont pas de réseau)",
     "block-private": "Bloquer les plages privées (pas encore applicable)",
     "read_only": "Lecture seule",
-    "read_write": "Lecture et écriture"
+    "read_write": "Lecture et écriture",
+    "off": "Désactivé",
+    "public": "IP publique",
+    "lan": "LAN",
+    "both": "IP publique et LAN"
   },
   "items": {
     "buildNetwork": {
@@ -261,6 +265,22 @@
     "containersInspectTimeout": {
       "title": "Délai d'inspection des containers",
       "description": "Durée pendant laquelle la vue des containers d'apps attend l'inspection en direct d'un node (santé, redémarrages, réseaux, montages), de 1s à 2m. À l'expiration, la vue répond quand même, avec ces champs marqués indisponibles. La requête suivante utilise la valeur modifiée."
+    },
+    "ipHosting": {
+      "title": "Tableau de bord sur l'IP du serveur",
+      "description": "Servir le tableau de bord en TLS sur l'adresse IP du serveur. public utilise l'IPv4 publique (un certificat IP d'une autorité publique n'est pas encore éprouvé ; la CA propre sert de repli). lan utilise des adresses privées avec la CA propre, que chaque navigateur doit approuver. Les passkeys ne fonctionnent jamais sur une adresse IP."
+    },
+    "ipLanAddresses": {
+      "title": "Adresses LAN",
+      "description": "Les adresses IPv4 privées servies par le mode lan. auto les choisit sur les interfaces physiques, ou indiquez une adresse par ligne."
+    },
+    "ipCertProfile": {
+      "title": "Profil de certificat IP",
+      "description": "Le profil de certificat ACME demandé pour une adresse IP publique."
+    },
+    "ipRenewAlertHours": {
+      "title": "Alerte de renouvellement du certificat IP",
+      "description": "Signaler qu'un certificat IP public ne se renouvelle pas quand il reste moins que ce nombre d'heures, de 1 à 144."
     }
   },
   "row": {

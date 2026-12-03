@@ -31,7 +31,11 @@
     "none": "Keines (RUN-Schritte haben kein Netzwerk)",
     "block-private": "Private Bereiche blockieren (noch nicht durchsetzbar)",
     "read_only": "Nur Lesen",
-    "read_write": "Lesen und Schreiben"
+    "read_write": "Lesen und Schreiben",
+    "off": "Aus",
+    "public": "Öffentliche IP",
+    "lan": "LAN",
+    "both": "Öffentliche IP und LAN"
   },
   "items": {
     "buildNetwork": {
@@ -261,6 +265,22 @@
     "containersInspectTimeout": {
       "title": "Timeout der Container-Inspektion",
       "description": "Wie lange die Container-Ansicht der App auf die Live-Inspektion eines Nodes (Health, Neustarts, Netzwerke, Mounts) wartet, von 1s bis 2m. Läuft sie ab, antwortet die Ansicht weiterhin, mit diesen Feldern als nicht verfügbar markiert. Die nächste Anfrage verwendet einen geänderten Wert."
+    },
+    "ipHosting": {
+      "title": "Dashboard auf der Server-IP",
+      "description": "Das Dashboard per TLS auf der IP-Adresse des Servers bereitstellen. public nutzt die öffentliche IPv4-Adresse (ein IP-Zertifikat einer öffentlichen Stelle ist noch nicht erprobt; die eigene CA ist der Rückfall). lan nutzt private Adressen mit der eigenen CA, der jeder Browser vertrauen muss. Passkeys funktionieren auf einer IP-Adresse nie."
+    },
+    "ipLanAddresses": {
+      "title": "LAN-Adressen",
+      "description": "Welche privaten IPv4-Adressen der Modus lan bedient. auto wählt sie aus den physischen Netzwerkschnittstellen, oder eine Adresse pro Zeile angeben."
+    },
+    "ipCertProfile": {
+      "title": "Profil für IP-Zertifikate",
+      "description": "Das ACME-Zertifikatsprofil, das für eine öffentliche IP-Adresse angefordert wird."
+    },
+    "ipRenewAlertHours": {
+      "title": "Warnung zur Erneuerung des IP-Zertifikats",
+      "description": "Ein öffentliches IP-Zertifikat als nicht erneuert melden, wenn weniger als so viele Stunden verbleiben, von 1 bis 144."
     }
   },
   "row": {

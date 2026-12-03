@@ -43,6 +43,8 @@ export const PLATFORM_ANCHORS = {
   ingressEdge: 'ingress-edge',
   ddns: 'dynamic-dns',
   dns01: 'dns01-all-hosts',
+  defaultApp: 'default-app',
+  dashboardIp: 'dashboard-on-ip',
   connectivity: 'connectivity',
   reverseProxy: 'reverse-proxy-guide',
   dashboardUrl: DASHBOARD_URL_ANCHOR,
@@ -72,6 +74,18 @@ export const PLATFORM_SETTINGS: readonly PlatformSettingEntry[] = [
     page: 'ingress',
     anchor: PLATFORM_ANCHORS.ingressSettings,
     keywords: 'ingress primary domain acme email hsts proxy',
+  },
+  {
+    id: 'defaultApp',
+    page: 'ingress',
+    anchor: PLATFORM_ANCHORS.defaultApp,
+    keywords: 'default app server ip address unmatched hosts catch all',
+  },
+  {
+    id: 'dashboardIp',
+    page: 'ingress',
+    anchor: PLATFORM_ANCHORS.dashboardIp,
+    keywords: 'dashboard ip address no domain lan tls ca root certificate',
   },
   {
     id: 'dns01',

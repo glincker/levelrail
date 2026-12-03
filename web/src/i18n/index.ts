@@ -53,6 +53,7 @@ export const NAMESPACES = [
   'ddns',
   'dns01',
   'ingressProtection',
+  'ipAccess',
   'exposure',
   'appExposure',
   'appAccess',

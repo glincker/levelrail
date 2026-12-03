@@ -137,6 +137,14 @@
     "googleCloudDns": {
       "title": "Google Cloud DNS",
       "description": "Сервисный аккаунт для зон Cloud DNS."
+    },
+    "defaultApp": {
+      "title": "Приложение по умолчанию",
+      "description": "Какое приложение отвечает на IP сервера и незанятые хосты."
+    },
+    "dashboardIp": {
+      "title": "Панель на IP сервера",
+      "description": "Панель на IP-адресе и скачивание сертификата CA."
     }
   },
   "strip": {

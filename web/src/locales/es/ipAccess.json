@@ -1,0 +1,74 @@
+{
+  "rootOnly": "Solo una cuenta root puede cambiar esto.",
+  "defaultApp": {
+    "title": "App predeterminada",
+    "description": "Una app responde a la IP del servidor y a los nombres de host que nadie más reclama. Desactivada por defecto.",
+    "state": {
+      "off": "Desactivada",
+      "waiting": "Esperando al ingress",
+      "routed": "Enrutada",
+      "notRouted": "Sin enrutar"
+    },
+    "app": "App",
+    "choose": "Elige una app",
+    "set": "Fijar app predeterminada",
+    "turnOff": "Desactivar",
+    "saved": "{{app}} es ahora la app predeterminada",
+    "cleared": "App predeterminada desactivada",
+    "reason": "Motivo: {{reason}}",
+    "urls": "Accesible en",
+    "httpsOnly": "Solo se llega a la app por HTTPS.",
+    "fromEnv": "Este valor viene del entorno. Guardar aquí lo reemplaza.",
+    "blockedByIp": "El panel en la IP del servidor está en {{mode}}. Desactívalo antes de elegir una app predeterminada.",
+    "loadFailed": "No se pudo leer la app predeterminada: {{message}}",
+    "restored": "Sin cambios: se restauró el valor anterior",
+    "failed": "No se pudo cambiar la app predeterminada",
+    "confirm": {
+      "title": "¿Exponer {{app}} en la IP del servidor?",
+      "body": "Cualquiera que llegue a este servidor puede abrir {{app}} sin conocer ninguno de sus dominios.",
+      "hosts": "Responde a las peticiones a la IP del servidor y a los nombres de host que nadie más reclama. Se aplican los controles de acceso de sus dominios.",
+      "cookie": "Si abres el panel por HTTP sin cifrar en esta misma dirección y otro puerto, el navegador también envía su cookie de sesión a {{app}}. Dale al panel su propio dominio.",
+      "wait": "El cambio se aplica al momento y se deshace si el ingress no puede enrutarlo.",
+      "action": "Exponer app",
+      "pending": "Aplicando"
+    }
+  },
+  "dashboardIp": {
+    "title": "Panel en la IP del servidor",
+    "description": "Sirve el panel con TLS en una dirección IP, para un servidor sin dominio. Desactivado por defecto y no se combina con una app predeterminada.",
+    "publicUnproven": "Los certificados para una IP pública aún no se han probado contra una autoridad certificadora pública. Cuenta con la CA propia del servidor y un aviso del navegador hasta que confíes en ella.",
+    "blockedByDefaultApp": "{{app}} es la app predeterminada. Desactívala antes de servir el panel en la IP del servidor."
+  },
+  "caRoot": {
+    "title": "Certificado de CA para direcciones IP",
+    "show": "Mostrar certificado",
+    "loading": "Cargando",
+    "download": "Descargar certificado",
+    "trust": "Obtenlo por un canal de confianza. La página de aviso del navegador no sirve para comprobarlo: compara la huella con la que imprime el comando de CLI settings ingress ca en el servidor por SSH y confía solo en una copia que coincida.",
+    "scope": "Esta CA solo cubre las direcciones IP que sirve este servidor. Si cambian, se crea una CA nueva: confía en la nueva y elimina la antigua.",
+    "none": "Aún no hay autoridad certificadora que exportar: el panel en la IP del servidor no sirve ninguna dirección.",
+    "failed": "No se pudo leer el certificado: {{message}}",
+    "details": "{{subject}}, válido hasta {{date}}",
+    "fingerprint": "Huella SHA-256"
+  },
+  "proxyChoices": {
+    "title": "Comparar opciones de proxy",
+    "description": "Qué cambia con cada opción y los pasos para cambiar. Solo lectura: nada aquí modifica el servidor.",
+    "recommended": "Recomendado",
+    "inUse": "En uso",
+    "detected": "Detectado",
+    "restart": "Requiere reinicio",
+    "legend": "Opción de proxy",
+    "https": "HTTPS",
+    "deploys": "Despliegues",
+    "domain": "Dominio para la configuración",
+    "domainPlaceholder": "Dominio del panel",
+    "show": "Mostrar",
+    "reset": "Restablecer",
+    "steps": "Pasos para cambiar, ejecútalos tú",
+    "rebind": "Comando para reasignar el puerto",
+    "snippet": "Configuración para {{domain}}",
+    "holder": "El puerto {{port}} lo ocupa {{container}} ({{image}}).",
+    "failed": "No se pudieron leer las opciones de proxy: {{message}}"
+  }
+}

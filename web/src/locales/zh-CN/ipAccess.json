@@ -1,0 +1,74 @@
+{
+  "rootOnly": "只有 root 账户可以更改。",
+  "defaultApp": {
+    "title": "默认应用",
+    "description": "由一个应用响应服务器 IP 地址以及无人认领的主机名。默认关闭。",
+    "state": {
+      "off": "关闭",
+      "waiting": "等待 ingress",
+      "routed": "已路由",
+      "notRouted": "未路由"
+    },
+    "app": "应用",
+    "choose": "选择应用",
+    "set": "设为默认应用",
+    "turnOff": "关闭",
+    "saved": "{{app}} 已成为默认应用",
+    "cleared": "已关闭默认应用",
+    "reason": "原因:{{reason}}",
+    "urls": "访问地址",
+    "httpsOnly": "只能通过 HTTPS 访问该应用。",
+    "fromEnv": "此值来自环境变量。在这里保存会覆盖它。",
+    "blockedByIp": "服务器 IP 上的控制台设置为 {{mode}}。请先关闭,再选择默认应用。",
+    "loadFailed": "无法读取默认应用:{{message}}",
+    "restored": "未更改:已恢复之前的值",
+    "failed": "无法更改默认应用",
+    "confirm": {
+      "title": "在服务器 IP 地址上公开 {{app}}?",
+      "body": "任何能访问此服务器的人都可以打开 {{app}},无需知道它的任何域名。",
+      "hosts": "它会响应发往服务器 IP 地址和无人认领主机名的请求。其域名上的访问控制仍然生效。",
+      "cookie": "如果你在同一地址的其他端口上通过明文 HTTP 打开控制台,浏览器也会把会话 Cookie 发送给 {{app}}。请给控制台单独的域名。",
+      "wait": "更改立即应用;如果 ingress 无法路由,则会撤销。",
+      "action": "公开应用",
+      "pending": "应用中"
+    }
+  },
+  "dashboardIp": {
+    "title": "服务器 IP 地址上的控制台",
+    "description": "为没有域名的服务器在 IP 地址上通过 TLS 提供控制台。默认关闭,且不能与默认应用同时使用。",
+    "publicUnproven": "公网 IP 地址的证书尚未在公共证书颁发机构上得到验证。在你信任之前,请预期使用本服务器自己的 CA 并出现浏览器警告。",
+    "blockedByDefaultApp": "{{app}} 是默认应用。请先关闭它,再在服务器 IP 地址上提供控制台。"
+  },
+  "caRoot": {
+    "title": "IP 地址用的 CA 证书",
+    "show": "显示证书",
+    "loading": "加载中",
+    "download": "下载证书",
+    "trust": "请通过可信渠道获取。浏览器警告页面无法用来核对:请与通过 SSH 在服务器上运行 CLI 命令 settings ingress ca 显示的指纹比较,只信任一致的副本。",
+    "scope": "此 CA 仅覆盖本服务器提供服务的 IP 地址。地址变化时会生成新的 CA:请信任新的并删除旧的。",
+    "none": "尚无可导出的证书颁发机构:服务器 IP 上的控制台未提供任何地址。",
+    "failed": "无法读取证书:{{message}}",
+    "details": "{{subject}},有效期至 {{date}}",
+    "fingerprint": "SHA-256 指纹"
+  },
+  "proxyChoices": {
+    "title": "比较代理方案",
+    "description": "每种方案带来的变化以及切换步骤。只读:这里不会更改服务器。",
+    "recommended": "推荐",
+    "inUse": "使用中",
+    "detected": "已检测到",
+    "restart": "需要重启",
+    "legend": "代理方案",
+    "https": "HTTPS",
+    "deploys": "部署",
+    "domain": "生成配置的域名",
+    "domainPlaceholder": "控制台域名",
+    "show": "显示",
+    "reset": "重置",
+    "steps": "切换步骤,请自行执行",
+    "rebind": "端口重新绑定命令",
+    "snippet": "{{domain}} 的配置",
+    "holder": "端口 {{port}} 被 {{container}}({{image}})占用。",
+    "failed": "无法读取代理方案:{{message}}"
+  }
+}

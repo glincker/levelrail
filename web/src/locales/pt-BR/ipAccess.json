@@ -1,0 +1,74 @@
+{
+  "rootOnly": "Somente uma conta root pode alterar isto.",
+  "defaultApp": {
+    "title": "App padrão",
+    "description": "Um app responde ao IP do servidor e aos nomes de host que ninguém mais reivindica. Desativado por padrão.",
+    "state": {
+      "off": "Desativado",
+      "waiting": "Aguardando o ingress",
+      "routed": "Roteado",
+      "notRouted": "Não roteado"
+    },
+    "app": "App",
+    "choose": "Escolha um app",
+    "set": "Definir app padrão",
+    "turnOff": "Desativar",
+    "saved": "{{app}} agora é o app padrão",
+    "cleared": "App padrão desativado",
+    "reason": "Motivo: {{reason}}",
+    "urls": "Acessível em",
+    "httpsOnly": "O app só é alcançado por HTTPS.",
+    "fromEnv": "Este valor vem do ambiente. Salvar aqui o substitui.",
+    "blockedByIp": "O painel no IP do servidor está em {{mode}}. Desative antes de escolher um app padrão.",
+    "loadFailed": "Não foi possível ler o app padrão: {{message}}",
+    "restored": "Sem alteração: o valor anterior foi restaurado",
+    "failed": "Não foi possível alterar o app padrão",
+    "confirm": {
+      "title": "Expor {{app}} no IP do servidor?",
+      "body": "Qualquer pessoa que alcance este servidor pode abrir {{app}} sem conhecer um dos seus domínios.",
+      "hosts": "Ele responde às requisições ao IP do servidor e aos nomes de host que ninguém mais reivindica. Os controles de acesso dos domínios dele se aplicam.",
+      "cookie": "Se você abrir o painel por HTTP sem criptografia neste mesmo endereço em outra porta, o navegador também envia o cookie de sessão para {{app}}. Dê ao painel um domínio próprio.",
+      "wait": "A mudança é aplicada na hora e desfeita se o ingress não conseguir roteá-la.",
+      "action": "Expor app",
+      "pending": "Aplicando"
+    }
+  },
+  "dashboardIp": {
+    "title": "Painel no IP do servidor",
+    "description": "Sirva o painel com TLS em um endereço IP, para um servidor sem domínio. Desativado por padrão e não pode ser combinado com um app padrão.",
+    "publicUnproven": "Certificados para um IP público ainda não foram comprovados com uma autoridade certificadora pública. Espere a CA do próprio servidor e um aviso do navegador até você confiar nela.",
+    "blockedByDefaultApp": "{{app}} é o app padrão. Desative antes de servir o painel no IP do servidor."
+  },
+  "caRoot": {
+    "title": "Certificado da CA para endereços IP",
+    "show": "Mostrar certificado",
+    "loading": "Carregando",
+    "download": "Baixar certificado",
+    "trust": "Obtenha por um canal confiável. A página de aviso do navegador não serve para conferir: compare a impressão digital com a que o comando de CLI settings ingress ca imprime no servidor via SSH e confie só em uma cópia idêntica.",
+    "scope": "Esta CA cobre apenas os endereços IP que este servidor atende. Quando eles mudam, uma nova CA é criada: confie na nova e remova a antiga.",
+    "none": "Ainda não há autoridade certificadora para exportar: o painel no IP do servidor não atende nenhum endereço.",
+    "failed": "Não foi possível ler o certificado: {{message}}",
+    "details": "{{subject}}, válido até {{date}}",
+    "fingerprint": "Impressão digital SHA-256"
+  },
+  "proxyChoices": {
+    "title": "Comparar opções de proxy",
+    "description": "O que muda em cada opção e os passos para trocar. Somente leitura: nada aqui altera o servidor.",
+    "recommended": "Recomendado",
+    "inUse": "Em uso",
+    "detected": "Detectado",
+    "restart": "Requer reinício",
+    "legend": "Opção de proxy",
+    "https": "HTTPS",
+    "deploys": "Deploys",
+    "domain": "Domínio para a configuração",
+    "domainPlaceholder": "Domínio do painel",
+    "show": "Mostrar",
+    "reset": "Redefinir",
+    "steps": "Passos para trocar, execute você mesmo",
+    "rebind": "Comando para religar a porta",
+    "snippet": "Configuração para {{domain}}",
+    "holder": "A porta {{port}} está com {{container}} ({{image}}).",
+    "failed": "Não foi possível ler as opções de proxy: {{message}}"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "rootOnly": "Only a root account can change this.",
+  "defaultApp": {
+    "title": "Default app",
+    "description": "One app answers the server IP address and hostnames that nothing else claims. Off by default.",
+    "state": {
+      "off": "Off",
+      "waiting": "Waiting for ingress",
+      "routed": "Routed",
+      "notRouted": "Not routed"
+    },
+    "app": "App",
+    "choose": "Choose an app",
+    "set": "Set default app",
+    "turnOff": "Turn off",
+    "saved": "{{app}} is now the default app",
+    "cleared": "Default app turned off",
+    "reason": "Reason: {{reason}}",
+    "urls": "Reachable at",
+    "httpsOnly": "Only HTTPS reaches the app.",
+    "fromEnv": "This value comes from the environment. Saving here overrides it.",
+    "blockedByIp": "Dashboard on the server IP is set to {{mode}}. Turn it off before choosing a default app.",
+    "loadFailed": "Could not read the default app: {{message}}",
+    "restored": "Not changed: the previous value was restored",
+    "failed": "Could not change the default app",
+    "confirm": {
+      "title": "Expose {{app}} on the server IP address?",
+      "body": "Anyone who can reach this server can open {{app}} without knowing one of its domains.",
+      "hosts": "It answers requests for the server IP address and for hostnames nothing else claims. The access controls on its domains apply.",
+      "cookie": "If you open the dashboard over plain HTTP on this same address on another port, the browser also sends its session cookie to {{app}}. Give the dashboard its own domain.",
+      "wait": "The change is applied right away and undone if the ingress cannot route it.",
+      "action": "Expose app",
+      "pending": "Applying"
+    }
+  },
+  "dashboardIp": {
+    "title": "Dashboard on the server IP address",
+    "description": "Serve the dashboard over TLS on an IP address, for a server with no domain. Off by default and cannot be combined with a default app.",
+    "publicUnproven": "Certificates for a public IP address have not yet been proven against a public certificate authority. Expect this server's own CA and a browser warning until you trust it.",
+    "blockedByDefaultApp": "{{app}} is the default app. Turn it off before serving the dashboard on the server IP address."
+  },
+  "caRoot": {
+    "title": "CA certificate for IP addresses",
+    "show": "Show certificate",
+    "loading": "Loading",
+    "download": "Download certificate",
+    "trust": "Fetch it over a trusted channel. A browser warning page cannot be used to check it: compare the fingerprint with the one the CLI command settings ingress ca prints on the server over SSH, and trust only a matching copy.",
+    "scope": "This CA only covers the IP addresses this server serves. When they change, a new CA is made: trust the new one and remove the old one.",
+    "none": "No certificate authority to export yet: dashboard on the server IP is not serving any address.",
+    "failed": "Could not read the certificate: {{message}}",
+    "details": "{{subject}}, valid until {{date}}",
+    "fingerprint": "SHA-256 fingerprint"
+  },
+  "proxyChoices": {
+    "title": "Compare proxy choices",
+    "description": "What changes with each choice and the steps to switch. Read only: nothing here changes the server.",
+    "recommended": "Recommended",
+    "inUse": "In use",
+    "detected": "Detected",
+    "restart": "Restart needed",
+    "legend": "Proxy choice",
+    "https": "HTTPS",
+    "deploys": "Deploys",
+    "domain": "Domain for the configuration",
+    "domainPlaceholder": "Dashboard domain",
+    "show": "Show",
+    "reset": "Reset",
+    "steps": "Steps to switch, run them yourself",
+    "rebind": "Rebind command",
+    "snippet": "Configuration for {{domain}}",
+    "holder": "Port {{port}} is held by {{container}} ({{image}}).",
+    "failed": "Could not read the proxy choices: {{message}}"
+  }
+}

@@ -83,6 +83,7 @@ import type dnsProviders from '../locales/en/dnsProviders.json'
 import type ddns from '../locales/en/ddns.json'
 import type dns01 from '../locales/en/dns01.json'
 import type ingressProtection from '../locales/en/ingressProtection.json'
+import type ipAccess from '../locales/en/ipAccess.json'
 import type platformSettings from '../locales/en/platformSettings.json'
 import type databaseAccess from '../locales/en/databaseAccess.json'
 import type dbNav from '../locales/en/dbNav.json'
@@ -280,6 +281,7 @@ declare module 'i18next' {
       ddns: typeof ddns
       dns01: typeof dns01
       ingressProtection: typeof ingressProtection
+      ipAccess: typeof ipAccess
       databaseAccess: typeof databaseAccess
       dbNav: typeof dbNav
       dbIntegrations: typeof dbIntegrations

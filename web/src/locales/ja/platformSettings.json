@@ -134,6 +134,14 @@
     "googleCloudDns": {
       "title": "Google Cloud DNS",
       "description": "Cloud DNSゾーン用のサービスアカウント。"
+    },
+    "defaultApp": {
+      "title": "デフォルトアプリ",
+      "description": "サーバー IP と未割り当てのホストに応答するアプリです。"
+    },
+    "dashboardIp": {
+      "title": "サーバー IP のダッシュボード",
+      "description": "IP アドレスでダッシュボードを提供し、CA 証明書をダウンロードします。"
     }
   },
   "strip": {

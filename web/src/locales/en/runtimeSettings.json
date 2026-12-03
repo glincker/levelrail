@@ -31,7 +31,11 @@
     "none": "None (RUN steps have no network)",
     "block-private": "Block private ranges (not enforceable yet)",
     "read_only": "Read only",
-    "read_write": "Read and write"
+    "read_write": "Read and write",
+    "off": "Off",
+    "public": "Public IP",
+    "lan": "LAN",
+    "both": "Public IP and LAN"
   },
   "items": {
     "buildNetwork": {
@@ -261,6 +265,22 @@
     "containersInspectTimeout": {
       "title": "Container inspect timeout",
       "description": "How long the app containers view waits for a node's live inspect (health, restarts, networks, mounts), from 1s to 2m. When it runs out the view still answers, with those fields marked unavailable. The next request uses a changed value."
+    },
+    "ipHosting": {
+      "title": "Dashboard on the server IP address",
+      "description": "Serve the dashboard over TLS on the server's IP address. public uses the public IPv4 address (an IP certificate from a public authority is not yet proven; this server's own CA is the fallback). lan uses private addresses with this server's own CA, which each browser must be told to trust. Passkeys never work on an IP address."
+    },
+    "ipLanAddresses": {
+      "title": "LAN addresses",
+      "description": "Which private IPv4 addresses lan mode serves. auto picks them from the physical network interfaces, or list one address per line."
+    },
+    "ipCertProfile": {
+      "title": "IP certificate profile",
+      "description": "The ACME certificate profile requested for a public IP address."
+    },
+    "ipRenewAlertHours": {
+      "title": "IP certificate renewal alert",
+      "description": "Report a public IP certificate as failing to renew when fewer than this many hours remain, from 1 to 144."
     }
   },
   "row": {

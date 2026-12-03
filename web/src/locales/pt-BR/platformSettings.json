@@ -136,6 +136,14 @@
     "googleCloudDns": {
       "title": "Google Cloud DNS",
       "description": "Conta de serviço para zonas do Cloud DNS."
+    },
+    "defaultApp": {
+      "title": "App padrão",
+      "description": "Qual app responde ao IP do servidor e a hosts sem dono."
+    },
+    "dashboardIp": {
+      "title": "Painel no IP do servidor",
+      "description": "Sirva o painel em um endereço IP e baixe o certificado da CA."
     }
   },
   "strip": {
