@@ -16,11 +16,13 @@ const (
 	Status          Command = "status"
 	PreviewRedeploy Command = "preview redeploy"
 	Help            Command = "help"
+	CIRerun         Command = "ci rerun"
+	CICancel        Command = "ci cancel"
 )
 
 // Supported returns every accepted command in the order help lists them.
 func Supported() []Command {
-	return []Command{Status, Redeploy, Rollback, PreviewRedeploy, Help}
+	return []Command{Status, Redeploy, Rollback, PreviewRedeploy, CIRerun, CICancel, Help}
 }
 
 // Prefix starts every command line.

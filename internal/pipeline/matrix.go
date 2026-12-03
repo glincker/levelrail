@@ -96,9 +96,11 @@ func ComboKey(job string, c Combo) string {
 
 // Event is what a trigger is matched against.
 type Event struct {
-	Kind   string
-	Branch string
-	Tag    string
+	// PRNumber is set on pull_request events.
+	PRNumber int
+	Kind     string
+	Branch   string
+	Tag      string
 	// Fork marks a pull request whose source is another repository.
 	Fork bool
 	// HeadRepo is that source repository's full name, for the trigger log.

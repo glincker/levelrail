@@ -98,6 +98,7 @@ func (e *Engine) TriggerEvent(ctx context.Context, app string, ev Event, ref, sh
 		if ev.Kind == TriggerPullRequest {
 			opt.BaseBranch = ev.Branch
 			opt.Fork = ev.Fork
+			opt.PRNumber = ev.PRNumber
 			if ev.Fork {
 				switch policy := def.On.PullRequest.ForkPolicy(); policy {
 				case ForksAllow:

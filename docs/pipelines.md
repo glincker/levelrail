@@ -651,6 +651,14 @@ The setting `pipelines.placement.shared_slots` (on by default) makes pipeline jo
 
 The reason for the choice shows next to the node in the run view, and as a `node placement:` line at the top of the job's log, which the CLI shows with `pipelines logs`.
 
+## Progress on pull requests
+
+Runs report to GitHub as check runs, one for the run and one per job. When the GitHub App lacks the checks write permission, Levelrail posts commit statuses instead. Turn check runs off with `pipelines.check_runs`.
+
+`pipelines.pr_comment` (off by default) keeps one comment per pull request with stages, durations and a short redacted excerpt of the first failed job (`pipelines.pr_comment_excerpt_lines`). Fork pull requests never get an excerpt. Run links require sign in.
+
+`pipelines.status_links` (off by default) allows a status link for one run: `POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link` returns it once, and `DELETE` on the same path revokes every link of the run. It shows run and job status only, expires after `pipelines.status_link_ttl`, and only a hash of the token is stored.
+
 ## Permissions
 
 | Action | Ability |

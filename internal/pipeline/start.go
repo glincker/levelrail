@@ -36,6 +36,8 @@ type StartOptions struct {
 	// earlier run's level into a rerun.
 	Fork      bool
 	Isolation string
+	// PRNumber is the pull request the run reports to, 0 otherwise.
+	PRNumber int
 }
 
 // ErrInvalidInput marks a run request the pipeline's declared inputs reject.
@@ -65,7 +67,7 @@ func (e *Engine) Start(ctx context.Context, p store.Pipeline, opt StartOptions) 
 		ID: e.cfg.NewID(), PipelineID: p.ID, AppName: p.AppName, TriggerKind: opt.Trigger, TriggerActor: opt.Actor,
 		Ref: opt.Ref, CommitSHA: opt.SHA, InputsJSON: string(inputsJSON), Definition: p.YAML, CreatedAt: e.cfg.Now(),
 		TriggerPayload: string(opt.Payload), TriggerContentType: opt.PayloadContentType,
-		Isolation: runIsolation(def, opt),
+		Isolation: runIsolation(def, opt), PRNumber: opt.PRNumber,
 	}
 	if opt.Hold != "" {
 		run.HoldState, run.HoldReason, run.Reason = store.HoldPending, opt.Hold, holdReason(opt.Hold)
@@ -82,6 +84,7 @@ func (e *Engine) Start(ctx context.Context, p store.Pipeline, opt StartOptions) 
 	if err != nil {
 		return store.PipelineRun{}, fmt.Errorf("pipeline: start %q: %w", p.Name, err)
 	}
+	e.progress(created.ID)
 	e.Nudge()
 	return created, nil
 }
@@ -129,7 +132,7 @@ func (e *Engine) Rerun(ctx context.Context, runID, actor string, p store.Pipelin
 	return e.Start(ctx, p, StartOptions{
 		Trigger: trig, Actor: actor, Ref: old.Ref, SHA: old.CommitSHA, Inputs: inputs,
 		Payload: []byte(old.TriggerPayload), PayloadContentType: old.TriggerContentType,
-		Isolation: old.Isolation,
+		Isolation: old.Isolation, PRNumber: old.PRNumber,
 	})
 }
 

@@ -136,6 +136,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ORGS_BANNER_MAX_BYTES` | [`orgs.banner_max_bytes`](/runtime-settings#security) | `1048576` |
 | `APP_ORGS_BANNER_MAX_DIMENSION` | [`orgs.banner_max_dimension`](/runtime-settings#security) | `4096` |
 | `APP_ORGS_STRICT_ISOLATION` | [`orgs.strict_isolation`](/runtime-settings#security) | `false` |
+| `APP_PIPELINE_STATUS_LINK_TTL` | [`pipelines.status_link_ttl`](/runtime-settings#security) | `24h` |
+| `APP_PIPELINE_STATUS_LINKS` | [`pipelines.status_links`](/runtime-settings#security) | `false` |
 | `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
 | `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
 | `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings#security) | empty |
@@ -555,9 +557,13 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_JOIN_TOKEN_TTL_MINUTES` | [`nodes.join_token_ttl_minutes`](/runtime-settings#deploys) | `15` |
 | `APP_PAGES_PREVIEW_MAX_PER_SITE` | [`pages.preview_max_per_site`](/runtime-settings#deploys) | `20` |
 | `APP_PAGES_SERVING_WAIT` | [`pages.serving_wait`](/runtime-settings#deploys) | `8s` |
+| `APP_PIPELINE_CHECK_RUNS` | [`pipelines.check_runs`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
 | `APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE` | [`pipelines.fork_runs_on_control_plane`](/runtime-settings#deploys) | `false` |
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
+| `APP_PIPELINE_PR_COMMENT` | [`pipelines.pr_comment`](/runtime-settings#deploys) | `false` |
+| `APP_PIPELINE_PR_COMMENT_EXCERPT_LINES` | [`pipelines.pr_comment_excerpt_lines`](/runtime-settings#deploys) | `15` |
+| `APP_PIPELINE_REPORT_RETRY_AFTER` | [`pipelines.report_retry_after`](/runtime-settings#deploys) | `1m` |
 | `APP_PIPELINE_RESTRICTED_PIDS_LIMIT` | [`pipelines.restricted_pids_limit`](/runtime-settings#deploys) | `1024` |
 | `APP_PLACEMENT_AFFINITY_MAX_TERMS` | [`placement.affinity_max_terms`](/runtime-settings#deploys) | `8` |
 | `APP_PLACEMENT_REPLICA_SPREAD` | [`placement.replica_spread`](/runtime-settings#deploys) | `false` |

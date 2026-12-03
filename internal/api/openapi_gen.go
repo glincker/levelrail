@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2534 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2537 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -420,6 +420,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/logs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineRunLogs", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/logs/stream", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStreamPipelineRunLogs", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/rerun", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRerunPipelineRun", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/status-link", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRevokePipelineStatusLinks", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/status-link", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreatePipelineStatusLink", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-sync", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineSync", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-sync", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRunPipelineSync", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/pipeline-sync", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetPipelineSync", Description: ""},
@@ -1671,6 +1673,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/hooks/deploy/{id}/{token}", Ability: "Public", Group: "Other", Handler: "handleBuildHookTrigger", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/image-update/{name}/{token}", Ability: "Public", Group: "Other", Handler: "handleImageUpdateWebhook", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/pages/{site}/{secret}", Ability: "Public", Group: "Other", Handler: "handleStaticSiteHookTrigger", Description: ""},
+	{Method: "GET", Path: "/api/v1/hooks/pipeline-status/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicPipelineStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/pipeline/{id}/{token}", Ability: "Public", Group: "Other", Handler: "handlePipelineWebhook", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/stacks/{name}/refresh", Ability: "Public", Group: "Other", Handler: "handleStackSyncRefreshWebhook", Description: "Same as the sync webhook, but the queued run only plans, whatever the stack's apply flag says."},
 	{Method: "POST", Path: "/api/v1/hooks/stacks/{name}/sync", Ability: "Public", Group: "Other", Handler: "handleStackSyncWebhook", Description: "Git push webhook for a stack sync: no session, authenticated only by X-Hub-Signature-256 (HMAC SHA-256 of the raw body; SHA-1 alone is refused) or X-Gitlab-Token against the stack's webhook secret. JSON body capped by stacks.sync_webhook_max_body_kb (413). Only ref and after are read: a push to the configured branch queues one sync that plans and applies per the stack's apply flags; other branches, tags and deletes answer 202 with ignored. Unknown stack, sync off and a bad signature all answer the same 404. Returns 202 without waiting; bursts coalesce into one pending run."},

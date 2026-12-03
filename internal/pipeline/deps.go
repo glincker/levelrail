@@ -181,7 +181,9 @@ type Config struct {
 
 	// Reporter, when set, posts run state to the git forge as a commit
 	// status. ReportTimeout bounds each post.
-	Reporter      StatusReporter
+	Reporter StatusReporter
+	// Progress, when set, is told that a run may have changed; it must not block.
+	Progress      func(runID string)
 	ReportTimeout time.Duration
 }
 

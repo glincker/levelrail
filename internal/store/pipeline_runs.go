@@ -50,6 +50,8 @@ type PipelineRun struct {
 	// Isolation is "" for a run with the pipeline's credentials, else one of
 	// the PipelineIsolation values. Reruns inherit it.
 	Isolation string
+	// PRNumber is the pull request that started the run, 0 otherwise.
+	PRNumber int
 }
 
 // Run isolation levels: both get no secrets, tokens or control steps; a fork
@@ -69,7 +71,7 @@ const (
 const pipelineRunCols = `id, pipeline_id, app_name, number, trigger_kind, trigger_actor, ref, commit_sha, inputs, definition,
 	concurrency_group, cancel_in_progress, status, reason, cancel_requested, created_at, started_at, finished_at,
 	hold_state, hold_reason, hold_by, hold_at, report_provider, report_state, report_url, report_warning,
-	trigger_payload, trigger_content_type, isolation`
+	trigger_payload, trigger_content_type, isolation, pr_number`
 
 func scanPipelineRun(scan func(...any) error) (PipelineRun, error) {
 	var r PipelineRun
@@ -78,7 +80,7 @@ func scanPipelineRun(scan func(...any) error) (PipelineRun, error) {
 	if err := scan(&r.ID, &r.PipelineID, &r.AppName, &r.Number, &r.TriggerKind, &r.TriggerActor, &r.Ref, &r.CommitSHA,
 		&r.InputsJSON, &r.Definition, &r.ConcurrencyGroup, &r.CancelInProgress, &r.Status, &r.Reason, &r.CancelRequested,
 		&created, &started, &finished, &r.HoldState, &r.HoldReason, &r.HoldBy, &holdAt,
-		&r.ReportProvider, &r.ReportState, &r.ReportURL, &r.ReportWarning, &r.TriggerPayload, &r.TriggerContentType, &r.Isolation); err != nil {
+		&r.ReportProvider, &r.ReportState, &r.ReportURL, &r.ReportWarning, &r.TriggerPayload, &r.TriggerContentType, &r.Isolation, &r.PRNumber); err != nil {
 		return PipelineRun{}, err
 	}
 	var err error
@@ -115,10 +117,10 @@ func (db *DB) CreatePipelineRun(ctx context.Context, r PipelineRun) (PipelineRun
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO pipeline_runs (id, pipeline_id, app_name, number, trigger_kind, trigger_actor, ref, commit_sha, inputs, definition,
 			concurrency_group, cancel_in_progress, status, reason, cancel_requested, created_at, hold_state, hold_reason,
-			trigger_payload, trigger_content_type, isolation)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)
+			trigger_payload, trigger_content_type, isolation, pr_number)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)
 	`, r.ID, r.PipelineID, r.AppName, r.Number, r.TriggerKind, r.TriggerActor, r.Ref, r.CommitSHA, r.InputsJSON, r.Definition,
-		r.ConcurrencyGroup, r.CancelInProgress, r.Status, r.Reason, formatTime(r.CreatedAt), r.HoldState, r.HoldReason, r.TriggerPayload, r.TriggerContentType, r.Isolation); err != nil {
+		r.ConcurrencyGroup, r.CancelInProgress, r.Status, r.Reason, formatTime(r.CreatedAt), r.HoldState, r.HoldReason, r.TriggerPayload, r.TriggerContentType, r.Isolation, r.PRNumber); err != nil {
 		return PipelineRun{}, fmt.Errorf("store: insert pipeline run: %w", err)
 	}
 	if err := tx.Commit(); err != nil {

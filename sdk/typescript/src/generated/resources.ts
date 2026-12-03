@@ -317,6 +317,8 @@ export function createResources(op: Bind) {
       createForm: op("handleCreateForm"),
       /** Create Pipeline Requires `write`. POST /api/v1/apps/{name}/pipelines */
       createPipeline: op("handleCreatePipeline"),
+      /** Create Pipeline Status Link Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
+      createPipelineStatusLink: op("handleCreatePipelineStatusLink"),
       /** Create Preview From Image Requires `deploy`. POST /api/v1/apps/{name}/previews */
       createPreviewFromImage: op("handleCreatePreviewFromImage"),
       /** Create Scan Exception Requires `write`. POST /api/v1/apps/{name}/supply-chain/exceptions */
@@ -1039,6 +1041,8 @@ export function createResources(op: Bind) {
       revokeAuthGateSessions: op("handleRevokeAuthGateSessions"),
       /** Revoke Build Hook Requires `write:sensitive`. DELETE /api/v1/apps/{name}/build-hooks/{id} */
       revokeBuildHook: op("handleRevokeBuildHook"),
+      /** Revoke Pipeline Status Links Requires `deploy`. DELETE /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
+      revokePipelineStatusLinks: op("handleRevokePipelineStatusLinks"),
       /** Rollback Compose Requires `deploy`. POST /api/v1/apps/{name}/compose/rollback */
       rollbackCompose: op("handleRollbackCompose"),
       /** Rotate Build Hook Requires `write:sensitive`. POST /api/v1/apps/{name}/build-hooks/{id}/rotate */

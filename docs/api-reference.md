@@ -850,6 +850,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/open-network | AbilityRead | handleGetAppLANOpen |
 | POST | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleOpenAppLAN |
 | DELETE | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleCloseAppLAN |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/status-link | AbilityDeploy | handleCreatePipelineStatusLink |
+| DELETE | /api/v1/apps/{name}/pipeline-runs/{id}/status-link | AbilityDeploy | handleRevokePipelineStatusLinks |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2765,6 +2767,7 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityWrite | handleResourceAdvisorAuto |
 | GET | /api/v1/iac/unmanaged | AbilityRead | handleIaCUnmanaged |
 | GET | /api/v1/topology | AbilityRead | handleGetTopology |
+| GET | /api/v1/hooks/pipeline-status/{token} | Public | handlePublicPipelineStatus |
 | POST | /mcp | Public |  |
 
 ## See also

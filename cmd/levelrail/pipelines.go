@@ -93,6 +93,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		KeepRuns:        envInt("APP_PIPELINE_KEEP_RUNS", 0),
 		MaxInputBytes:   envInt("APP_PIPELINE_INPUT_MAX_BYTES", 0),
 		Reporter:        apiRouter.PipelineStatusReporter(),
+		Progress:        apiRouter.PipelineProgress(),
 		ReportTimeout:   envDuration("APP_GIT_STATUS_TIMEOUT", 0),
 	}
 	apiRouter.SetForgeDeployments(db)
