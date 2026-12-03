@@ -7,11 +7,13 @@ use levelrail_desktop_core::profile::Profile;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
 
 const STATUS_TIMEOUT: Duration = Duration::from_secs(20);
+const HOST_AGENT_LOG: &str = "Library/Application Support/Levelrail/vm/lima/levelrail/ha.stderr.log";
 const GUEST_ASSET: &str = "levelrail-linux-arm64";
 const RELEASES: &str = "https://github.com/glincker/levelrail/releases/download";
 
@@ -146,8 +148,46 @@ fn tool(program: &str, args: &[&str], timeout: Duration) -> Result<local::Output
     }
 }
 
+#[derive(Clone)]
+struct Setup {
+    step: u8,
+    label: &'static str,
+    file: Option<PathBuf>,
+    total: Option<u64>,
+}
+
+static SETUP: Mutex<Option<Setup>> = Mutex::new(None);
+const SETUP_STEPS: u8 = 4;
+
+#[derive(Serialize)]
+pub struct Progress {
+    step: u8,
+    steps: u8,
+    label: &'static str,
+    done: Option<u64>,
+    total: Option<u64>,
+    activity: Option<String>,
+}
+
+fn stage(step: u8, label: &'static str, file: Option<&Path>, total: Option<u64>) {
+    *SETUP.lock().unwrap() = Some(Setup { step, label, file: file.map(Path::to_path_buf), total });
+}
+
+#[tauri::command]
+pub fn local_setup_progress(app: AppHandle) -> Option<Progress> {
+    let s = SETUP.lock().unwrap().clone()?;
+    let activity = (s.step == SETUP_STEPS)
+        .then(|| app.path().home_dir().ok())
+        .flatten()
+        .and_then(|h| std::fs::read_to_string(h.join(HOST_AGENT_LOG)).ok())
+        .and_then(|log| local::boot_activity(&log));
+    let done = s.file.as_ref().map(|f| std::fs::metadata(f).map(|m| m.len()).unwrap_or(0));
+    Some(Progress { step: s.step, steps: SETUP_STEPS, label: s.label, done, total: s.total, activity })
+}
+
 /// Downloads the control plane that matches the CLI, verifies it and creates the VM.
 fn setup_vm(t: &Tools, dir: &Path) -> Result<(), String> {
+    stage(1, "Checking the release", None, None);
     let version = call(t, &["version"], STATUS_TIMEOUT)?;
     let tag = local::parse_cli_version(&version.stdout).ok_or("this CLI is not a release build; install a released levelrail-cli")?;
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -160,20 +200,40 @@ fn setup_vm(t: &Tools, dir: &Path) -> Result<(), String> {
             .map(|o| o.stdout.split_whitespace().next() == Some(want.as_str()))
             .unwrap_or(false)
     };
+    stage(3, "Verifying the download", None, None);
     if !matches(path) {
-        tool("/usr/bin/curl", &["-fsSL", "--proto", "=https", "-o", path, &format!("{RELEASES}/{tag}/{GUEST_ASSET}")], setup_timeout())?;
-        if !matches(path) {
-            let _ = std::fs::remove_file(&bin);
+        let url = format!("{RELEASES}/{tag}/{GUEST_ASSET}");
+        let total = tool("/usr/bin/curl", &["-fsSIL", "--proto", "=https", &url], Duration::from_secs(60))
+            .ok()
+            .and_then(|o| local::content_length(&o.stdout));
+        let part = bin.with_extension("part");
+        let part_path = part.to_str().ok_or("unsupported data folder path")?;
+        stage(2, "Downloading the control plane", Some(&part), total);
+        tool("/usr/bin/curl", &["-fsSL", "--proto", "=https", "-o", part_path, &url], setup_timeout())?;
+        stage(3, "Verifying the download", None, None);
+        if !matches(part_path) {
+            let _ = std::fs::remove_file(&part);
             return Err("the download did not match its published checksum".into());
         }
+        std::fs::rename(&part, &bin).map_err(|e| e.to_string())?;
     }
+    stage(4, "Creating and starting the VM, usually a few minutes", None, None);
     expect_ok(call(t, &["vm", "init", "--control-plane-bin", path], setup_timeout()))
 }
 
 #[tauri::command]
 pub async fn local_setup(app: AppHandle) -> Result<(), String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("downloads");
-    blocking(move || setup_vm(&local::discover(), &dir)).await
+    {
+        let mut s = SETUP.lock().unwrap();
+        if s.is_some() {
+            return Err("setup is already running".into());
+        }
+        *s = Some(Setup { step: 1, label: "Starting", file: None, total: None });
+    }
+    let result = blocking(move || setup_vm(&local::discover(), &dir)).await;
+    *SETUP.lock().unwrap() = None;
+    result
 }
 
 #[tauri::command]

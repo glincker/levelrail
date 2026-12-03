@@ -11,6 +11,7 @@ fn main() {
         "local_start",
         "local_stop",
         "local_setup",
+        "local_setup_progress",
         "local_open",
         "local_reveal_credentials",
     ]);

@@ -57,6 +57,7 @@ fn main() {
             local::local_start,
             local::local_stop,
             local::local_setup,
+            local::local_setup_progress,
             local::local_open,
             local::local_reveal_credentials,
         ])

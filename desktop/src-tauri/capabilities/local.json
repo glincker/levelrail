@@ -4,6 +4,7 @@
   "description": "Bundled local pages only. No remote URL is listed, so a loaded dashboard gets no IPC.",
   "windows": ["main"],
   "permissions": [
+    "core:window:allow-start-dragging",
     "allow-list-profiles",
     "allow-add-profile",
     "allow-remove-profile",
@@ -13,6 +14,7 @@
     "allow-local-start",
     "allow-local-stop",
     "allow-local-setup",
+    "allow-local-setup-progress",
     "allow-local-open",
     "allow-local-reveal-credentials"
   ]

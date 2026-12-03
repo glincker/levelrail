@@ -1,34 +1,52 @@
-:root { color-scheme: light dark; --fg: #0f1a1f; --bg: #f5f8f9; --card: #ffffff; --muted: #566770; --line: #dbe3e7; --accent: #107292; --accent-fg: #ffffff; --bad: #b42318; --good: #0f7a4a; --warn: #b7791f; }
-@media (prefers-color-scheme: dark) { :root { --fg: #e6eef1; --bg: #0b1317; --card: #111d23; --muted: #93a6ae; --line: #22343c; --accent: #2fb3dc; --accent-fg: #06232c; --bad: #f87171; --good: #4ade80; --warn: #fbbf24; } }
+:root { color-scheme: dark; --fg: #eef6f9; --muted: #96adb8; --line: rgb(255 255 255 / 0.09); --line-strong: rgb(255 255 255 / 0.16); --glass: rgb(255 255 255 / 0.045); --accent: #2fb3dc; --accent-deep: #107292; --accent-fg: #03171f; --bad: #ff8a80; --good: #54e0a0; --warn: #ffc857; --base: #070d11; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; font: 13px/1.45 -apple-system, system-ui, sans-serif; color: var(--fg); background: var(--bg); }
-header { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
-h1 { font-size: 16px; margin: 0; flex: 1; letter-spacing: -0.01em; }
-main { padding: 20px; display: grid; gap: 24px; }
-section { display: grid; gap: 8px; }
-h2 { font-size: 13px; margin: 0; }
+html { background: var(--base); min-height: 100%; }
+/* macOS draws the blur behind the window, so the page only tints it. */
+html.mac { background: rgb(5 11 15 / 0.84); }
+body { margin: 0; min-height: 100vh; font: 13px/1.5 -apple-system, system-ui, sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; background: radial-gradient(520px 340px at 12% -8%, rgb(47 179 220 / 0.22), transparent 70%), radial-gradient(460px 380px at 108% 104%, rgb(16 114 146 / 0.26), transparent 70%); background-attachment: fixed; user-select: none; cursor: default; }
+header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 11px; padding: 14px 20px; border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+html.mac header { padding-top: 38px; }
+h1 { font-size: 17px; font-weight: 650; margin: 0; flex: 1; letter-spacing: -0.02em; }
+main { padding: 22px 20px 28px; display: grid; gap: 28px; }
+section { display: grid; gap: 10px; }
+h2 { font-size: 11px; font-weight: 600; margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; }
 .hint, .detail { color: var(--muted); font-size: 12px; margin: 0; }
 code { font-family: ui-monospace, monospace; font-size: 11px; user-select: all; overflow-wrap: anywhere; }
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
-.info { flex: 1 1 220px; min-width: 0; }
-.name { font-weight: 600; overflow-wrap: anywhere; }
-.detail { overflow-wrap: anywhere; }
-.actions { display: flex; gap: 6px; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
-.dot.online { background: var(--good); }
-.dot.offline { background: var(--bad); }
-.dot.busy { background: var(--warn); animation: pulse 1.2s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.35; } }
-@media (prefers-reduced-motion: reduce) { .dot.busy { animation: none; } }
-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding-top: 4px; }
-label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, rgb(255 255 255 / 0.065), var(--glass)); -webkit-backdrop-filter: blur(30px) saturate(150%); backdrop-filter: blur(30px) saturate(150%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 10px 30px rgb(0 0 0 / 0.28); transition: border-color 160ms ease; }
+li:hover { border-color: var(--line-strong); }
+.info { flex: 1 1 220px; min-width: 0; display: grid; gap: 2px; }
+.name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.detail { overflow-wrap: anywhere; user-select: text; }
+.actions { display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.online { background: var(--good); box-shadow: 0 0 10px var(--good); }
+.dot.offline { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+.dot.busy { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+.pill { font-size: 10.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); background: var(--glass); }
+.pill.online { color: var(--good); border-color: rgb(84 224 160 / 0.35); }
+.pill.offline { color: var(--bad); border-color: rgb(255 138 128 / 0.35); }
+.pill.busy { color: var(--warn); border-color: rgb(255 200 87 / 0.35); }
+.timer { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+.progress { flex: 0 0 100%; height: 3px; border-radius: 99px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
+.meter { flex: 0 0 100%; width: 100%; height: 5px; -webkit-appearance: none; appearance: none; border: 0; }
+.meter::-webkit-progress-bar { background: rgb(255 255 255 / 0.08); border-radius: 99px; }
+.meter::-webkit-progress-value { background: linear-gradient(90deg, var(--accent-deep), var(--accent)); border-radius: 99px; transition: width 900ms linear; }
+.progress span { display: block; width: 36%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: slide 1.6s ease-in-out infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(280%); } }
+@media (prefers-reduced-motion: reduce) { .progress span { animation: none; width: 100%; opacity: 0.5; } li, button { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { html.mac { background: var(--base); } li, header { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+label { display: grid; gap: 5px; color: var(--muted); font-size: 11.5px; }
 label.grow { flex: 1 1 240px; }
-input { font: inherit; width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--fg); background: var(--card); }
-button { font: inherit; font-weight: 500; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); color: var(--fg); background: var(--card); cursor: pointer; }
-button:hover { border-color: var(--accent); }
+input { font: inherit; width: 100%; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--fg); background: rgb(0 0 0 / 0.28); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35); user-select: text; }
+input::placeholder { color: rgb(150 173 184 / 0.6); }
+button { font: inherit; font-weight: 550; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--line); color: var(--fg); background: var(--glass); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); cursor: pointer; transition: filter 140ms ease, border-color 140ms ease, transform 140ms ease; }
+button:hover { border-color: var(--line-strong); filter: brightness(1.12); }
+button:active { transform: scale(0.97); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
-#error { margin: 0; padding: 10px 12px; border: 1px solid var(--bad); border-radius: 8px; color: var(--bad); overflow-wrap: anywhere; }
+button.primary { color: var(--accent-fg); border-color: rgb(255 255 255 / 0.2); background: linear-gradient(180deg, #6fd3f1, var(--accent)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 4px 16px rgb(47 179 220 / 0.28); }
+button.quiet { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+button.quiet:hover { color: var(--fg); background: var(--glass); }
+#error { margin: 0; padding: 11px 14px; border: 1px solid rgb(255 138 128 / 0.35); border-radius: 12px; background: rgb(255 138 128 / 0.08); color: var(--bad); overflow-wrap: anywhere; user-select: text; }

@@ -191,6 +191,29 @@ pub fn checksum_for(checksums: &str, asset: &str) -> Option<String> {
     })
 }
 
+/// Size from `curl -I -L` output; the last header block is the one after redirects.
+pub fn content_length(headers: &str) -> Option<u64> {
+    headers
+        .lines()
+        .filter_map(|l| l.split_once(':'))
+        .filter(|(k, _)| k.trim().eq_ignore_ascii_case("content-length"))
+        .filter_map(|(_, v)| v.trim().parse::<u64>().ok())
+        .next_back()
+        .filter(|n| *n > 0)
+}
+
+/// What the VM is doing, from the newest non debug line of Lima's host agent log.
+pub fn boot_activity(log: &str) -> Option<String> {
+    log.lines().rev().find_map(|l| {
+        let v: serde_json::Value = serde_json::from_str(l).ok()?;
+        if v.get("level")?.as_str()? == "debug" {
+            return None;
+        }
+        let msg = v.get("msg")?.as_str()?;
+        Some(msg.chars().take(160).collect())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -233,6 +256,20 @@ mod tests {
         let body = format!("{sum}  levelrail-linux-arm64\n{}  other\n", "b".repeat(64));
         assert_eq!(checksum_for(&body, "levelrail-linux-arm64"), Some(sum));
         assert_eq!(checksum_for(&body, "missing"), None);
+    }
+
+    #[test]
+    fn size_after_redirects() {
+        let h = "HTTP/2 302\r\ncontent-length: 0\r\n\r\nHTTP/2 200\r\nContent-Length: 42\r\n";
+        assert_eq!(content_length(h), Some(42));
+        assert_eq!(content_length("HTTP/2 200\r\n"), None);
+    }
+
+    #[test]
+    fn newest_boot_line() {
+        let log = "{\"level\":\"info\",\"msg\":\"Booting\"}\n{\"level\":\"debug\",\"msg\":\"noise\"}\nnot json\n";
+        assert_eq!(boot_activity(log), Some("Booting".into()));
+        assert_eq!(boot_activity(""), None);
     }
 
     #[test]
