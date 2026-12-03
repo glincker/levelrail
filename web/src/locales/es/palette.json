@@ -143,6 +143,7 @@
       "nav-functions": "Funciones pequeñas que se ejecutan sin una app de larga duración.",
       "nav-projects": "Agrupa apps y entornos por proyecto.",
       "nav-pipelines": "Promueve una versión por etapas.",
+      "nav-build-server": "Ejecuta pipelines de un repositorio sin alojarlo.",
       "nav-usage": "Uso de recursos y coste por app.",
       "nav-costs": "Explora el gasto a lo largo del tiempo.",
       "nav-approvals": "Despliegues a la espera de aprobación.",

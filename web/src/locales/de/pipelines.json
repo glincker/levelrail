@@ -250,5 +250,33 @@
     "url": "URL des Statuslinks",
     "expires": "Wird nur einmal angezeigt. Läuft ab: {{when}}.",
     "settings": "Berichtseinstellungen"
+  },
+  "buildServer": {
+    "title": "Build-Server",
+    "description": "Repositorys, die nur Pipelines ausführen. Nichts wird bereitgestellt oder gehostet.",
+    "add": "Repository hinzufügen",
+    "addHint": "Verbinde eine Git-Quelle. Ein Token wird an den Server gesendet und nicht in diesem Browser gespeichert.",
+    "adding": "Wird hinzugefügt...",
+    "name": "Name",
+    "added_one": "Repository hinzugefügt. {{count}} Pipeline-Datei gefunden.",
+    "added_other": "Repository hinzugefügt. {{count}} Pipeline-Dateien gefunden.",
+    "addedNoSync": "Repository hinzugefügt. Pipeline-Dateien wurden noch nicht gelesen.",
+    "emptyTitle": "Levelrail als Build-Server nutzen",
+    "emptyBody": "Verbinde ein Repository, um seine Pipelines auf deinen eigenen Knoten auszuführen. Du brauchst keine gehostete App und kannst es später umwandeln.",
+    "noSource": "Kein Repository verbunden",
+    "noRuns": "Noch keine Läufe",
+    "runUnknown": "Letzter Lauf nicht verfügbar",
+    "convert": "In App umwandeln",
+    "convertNamed": "{{name}} in eine gehostete App umwandeln",
+    "convertTitle": "{{name}} in eine gehostete App umwandeln?",
+    "convertBody": "Verlauf und Secrets bleiben. Die App ist angehalten, bis du sie bereitstellst und startest.",
+    "converted": "{{name}} ist jetzt eine gehostete App",
+    "port": "Port, auf dem die App lauscht",
+    "remove": "Entfernen",
+    "removeNamed": "{{name}} entfernen",
+    "removeTitle": "{{name}} entfernen?",
+    "removeBody": "Pipelines und Einstellungen werden entfernt. Das Git-Repository selbst bleibt unverändert.",
+    "importHint": "Wechsel von GitHub Actions? Wandle deine Workflows lokal um",
+    "importLabel": "Importbefehl"
   }
 }

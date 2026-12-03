@@ -54,6 +54,28 @@ export function PipelineTrustNotice({ run }: { run: PipelineRun }) {
   )
 }
 
+export function PipelineRunTrustBadges({ run }: { run: PipelineRun }) {
+  const { t } = useTranslation('pipelines')
+  const isPR = run.trigger === 'pull_request' || Boolean(run.pr_number)
+  return (
+    <>
+      {run.isolation === 'fork' ? (
+        <Badge variant="destructive">{t('trust.fork')}</Badge>
+      ) : null}
+      {isPR ? (
+        <Badge variant="info">
+          {run.pr_number
+            ? t('trust.pr', { number: run.pr_number })
+            : t('trust.prPlain')}
+        </Badge>
+      ) : null}
+      {run.isolation ? (
+        <Badge variant="warning">{t('trust.restricted')}</Badge>
+      ) : null}
+    </>
+  )
+}
+
 export function PipelinePrSecretsBadge() {
   const { t } = useTranslation('pipelines')
   return (

@@ -143,6 +143,7 @@
       "nav-functions": "Kleine Funktionen, die ohne langlebige App laufen.",
       "nav-projects": "Apps und Umgebungen nach Projekt gruppieren.",
       "nav-pipelines": "Ein Release durch Stufen befördern.",
+      "nav-build-server": "Pipelines für ein Repository ausführen, ohne es zu hosten.",
       "nav-usage": "Ressourcennutzung und Kosten pro App.",
       "nav-costs": "Ausgaben im Zeitverlauf erkunden.",
       "nav-approvals": "Deployments, die auf Freigabe warten.",

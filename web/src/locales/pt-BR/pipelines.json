@@ -250,5 +250,33 @@
     "url": "URL do link de status",
     "expires": "Exibido uma única vez. Expira: {{when}}.",
     "settings": "Configurações de relatórios"
+  },
+  "buildServer": {
+    "title": "Servidor de build",
+    "description": "Repositórios que só executam pipelines. Nada é implantado ou hospedado.",
+    "add": "Adicionar repositório",
+    "addHint": "Conecte uma fonte Git. O token é enviado ao servidor e não fica salvo neste navegador.",
+    "adding": "Adicionando...",
+    "name": "Nome",
+    "added_one": "Repositório adicionado. {{count}} arquivo de pipeline encontrado.",
+    "added_other": "Repositório adicionado. {{count}} arquivos de pipeline encontrados.",
+    "addedNoSync": "Repositório adicionado. Os arquivos de pipeline ainda não foram lidos.",
+    "emptyTitle": "Use o Levelrail como servidor de build",
+    "emptyBody": "Conecte um repositório para executar os pipelines nos seus próprios nós. Não é preciso um app hospedado, e você pode converter depois.",
+    "noSource": "Nenhum repositório conectado",
+    "noRuns": "Nenhuma execução ainda",
+    "runUnknown": "Última execução indisponível",
+    "convert": "Converter em app",
+    "convertNamed": "Converter {{name}} em um app hospedado",
+    "convertTitle": "Converter {{name}} em um app hospedado?",
+    "convertBody": "O histórico e os segredos permanecem. O app fica suspenso até você implantar e iniciar.",
+    "converted": "{{name}} agora é um app hospedado",
+    "port": "Porta em que o app escuta",
+    "remove": "Remover",
+    "removeNamed": "Remover {{name}}",
+    "removeTitle": "Remover {{name}}?",
+    "removeBody": "Os pipelines e as configurações são removidos. O repositório Git não é alterado.",
+    "importHint": "Vindo do GitHub Actions? Converta seus workflows na sua máquina",
+    "importLabel": "Comando de importação"
   }
 }

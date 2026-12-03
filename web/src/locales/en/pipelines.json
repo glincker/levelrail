@@ -250,5 +250,33 @@
     "url": "Status link URL",
     "expires": "Shown once. Expires {{when}}.",
     "settings": "Reporting settings"
+  },
+  "buildServer": {
+    "title": "Build server",
+    "description": "Repositories that only run pipelines. Nothing is deployed or hosted.",
+    "add": "Add repository",
+    "addHint": "Connect a Git source. Any token is sent to the server and not kept in this browser.",
+    "adding": "Adding...",
+    "name": "Name",
+    "added_one": "Repository added. Found {{count}} pipeline file.",
+    "added_other": "Repository added. Found {{count}} pipeline files.",
+    "addedNoSync": "Repository added. Pipeline files were not read yet.",
+    "emptyTitle": "Use Levelrail as a build server",
+    "emptyBody": "Connect a repository to run its pipelines on your own nodes. You do not need a hosted app, and you can convert it to one later.",
+    "noSource": "No repository connected",
+    "noRuns": "No runs yet",
+    "runUnknown": "Last run unavailable",
+    "convert": "Convert to app",
+    "convertNamed": "Convert {{name}} to a hosted app",
+    "convertTitle": "Convert {{name}} to a hosted app?",
+    "convertBody": "History and secrets stay. The app starts suspended until you deploy and start it.",
+    "converted": "{{name}} is now a hosted app",
+    "port": "Port the app listens on",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "Its pipelines and settings are removed. The Git repository itself is not touched.",
+    "importHint": "Moving from GitHub Actions? Convert your workflows on your machine",
+    "importLabel": "Import command"
   }
 }

@@ -250,5 +250,33 @@
     "url": "URL du lien de statut",
     "expires": "Affiché une seule fois. Expire : {{when}}.",
     "settings": "Réglages des rapports"
+  },
+  "buildServer": {
+    "title": "Serveur de build",
+    "description": "Des dépôts qui exécutent uniquement des pipelines. Rien n'est déployé ni hébergé.",
+    "add": "Ajouter un dépôt",
+    "addHint": "Connectez une source Git. Un jeton est envoyé au serveur et n'est pas conservé dans ce navigateur.",
+    "adding": "Ajout...",
+    "name": "Nom",
+    "added_one": "Dépôt ajouté. {{count}} fichier de pipeline trouvé.",
+    "added_other": "Dépôt ajouté. {{count}} fichiers de pipeline trouvés.",
+    "addedNoSync": "Dépôt ajouté. Les fichiers de pipeline n'ont pas encore été lus.",
+    "emptyTitle": "Utiliser Levelrail comme serveur de build",
+    "emptyBody": "Connectez un dépôt pour exécuter ses pipelines sur vos propres nœuds. Aucune application hébergée n'est nécessaire, et vous pourrez le convertir plus tard.",
+    "noSource": "Aucun dépôt connecté",
+    "noRuns": "Aucune exécution",
+    "runUnknown": "Dernière exécution indisponible",
+    "convert": "Convertir en application",
+    "convertNamed": "Convertir {{name}} en application hébergée",
+    "convertTitle": "Convertir {{name}} en application hébergée ?",
+    "convertBody": "L'historique et les secrets sont conservés. L'application reste suspendue jusqu'au déploiement et au démarrage.",
+    "converted": "{{name}} est maintenant une application hébergée",
+    "port": "Port d'écoute de l'application",
+    "remove": "Retirer",
+    "removeNamed": "Retirer {{name}}",
+    "removeTitle": "Retirer {{name}} ?",
+    "removeBody": "Ses pipelines et réglages sont supprimés. Le dépôt Git n'est pas modifié.",
+    "importHint": "Vous venez de GitHub Actions ? Convertissez vos workflows sur votre machine",
+    "importLabel": "Commande d'import"
   }
 }

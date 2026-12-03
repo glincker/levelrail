@@ -399,6 +399,7 @@
       "ai": "IA"
     },
     "nav": {
+      "build-server": "Servidor de compilación",
       "dashboard": "Panel",
       "status": "Estado",
       "apps": "Aplicaciones",
@@ -546,6 +547,7 @@
         "security": "Secciones de seguridad"
       },
       "tab": {
+        "buildServer": "Servidor de compilación",
         "apps": "Apps",
         "projects": "Proyectos",
         "templates": "Plantillas",

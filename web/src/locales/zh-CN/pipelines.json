@@ -250,5 +250,33 @@
     "url": "状态链接 URL",
     "expires": "仅显示一次。过期时间: {{when}}。",
     "settings": "报告设置"
+  },
+  "buildServer": {
+    "title": "构建服务器",
+    "description": "仅运行流水线的仓库。不会部署或托管任何内容。",
+    "add": "添加仓库",
+    "addHint": "连接 Git 源。令牌会发送到服务器,不会保存在此浏览器中。",
+    "adding": "正在添加...",
+    "name": "名称",
+    "added_one": "仓库已添加。找到 {{count}} 个流水线文件。",
+    "added_other": "仓库已添加。找到 {{count}} 个流水线文件。",
+    "addedNoSync": "仓库已添加。尚未读取流水线文件。",
+    "emptyTitle": "将 Levelrail 用作构建服务器",
+    "emptyBody": "连接仓库即可在自己的节点上运行其流水线。无需托管应用,以后可以再转换。",
+    "noSource": "未连接仓库",
+    "noRuns": "尚无运行记录",
+    "runUnknown": "无法获取最近一次运行",
+    "convert": "转换为应用",
+    "convertNamed": "将 {{name}} 转换为托管应用",
+    "convertTitle": "将 {{name}} 转换为托管应用?",
+    "convertBody": "历史记录和密钥会保留。在部署并启动之前,应用保持暂停状态。",
+    "converted": "{{name}} 现在是托管应用",
+    "port": "应用监听的端口",
+    "remove": "移除",
+    "removeNamed": "移除 {{name}}",
+    "removeTitle": "移除 {{name}}?",
+    "removeBody": "其流水线和设置会被移除。Git 仓库本身不受影响。",
+    "importHint": "从 GitHub Actions 迁移?在本机转换工作流",
+    "importLabel": "导入命令"
   }
 }

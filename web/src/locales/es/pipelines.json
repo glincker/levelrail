@@ -250,5 +250,33 @@
     "url": "URL del enlace de estado",
     "expires": "Se muestra una sola vez. Caduca: {{when}}.",
     "settings": "Ajustes de informes"
+  },
+  "buildServer": {
+    "title": "Servidor de compilación",
+    "description": "Repositorios que solo ejecutan pipelines. No se despliega ni se aloja nada.",
+    "add": "Añadir repositorio",
+    "addHint": "Conecta un origen Git. El token se envía al servidor y no se guarda en este navegador.",
+    "adding": "Añadiendo...",
+    "name": "Nombre",
+    "added_one": "Repositorio añadido. Se encontró {{count}} archivo de pipeline.",
+    "added_other": "Repositorio añadido. Se encontraron {{count}} archivos de pipeline.",
+    "addedNoSync": "Repositorio añadido. Los archivos de pipeline aún no se han leído.",
+    "emptyTitle": "Usa Levelrail como servidor de compilación",
+    "emptyBody": "Conecta un repositorio para ejecutar sus pipelines en tus propios nodos. No necesitas una app alojada y puedes convertirlo más tarde.",
+    "noSource": "Sin repositorio conectado",
+    "noRuns": "Aún no hay ejecuciones",
+    "runUnknown": "Última ejecución no disponible",
+    "convert": "Convertir en app",
+    "convertNamed": "Convertir {{name}} en una app alojada",
+    "convertTitle": "¿Convertir {{name}} en una app alojada?",
+    "convertBody": "El historial y los secretos se conservan. La app queda suspendida hasta que la despliegues e inicies.",
+    "converted": "{{name}} ahora es una app alojada",
+    "port": "Puerto en el que escucha la app",
+    "remove": "Quitar",
+    "removeNamed": "Quitar {{name}}",
+    "removeTitle": "¿Quitar {{name}}?",
+    "removeBody": "Se eliminan sus pipelines y ajustes. El repositorio Git no se modifica.",
+    "importHint": "¿Vienes de GitHub Actions? Convierte tus workflows en tu equipo",
+    "importLabel": "Comando de importación"
   }
 }
