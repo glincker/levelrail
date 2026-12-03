@@ -1,0 +1,42 @@
+name: actions-cache-gc
+
+# release.yml's buildkit layer caches are scoped to the tag that wrote them, so
+# no other run can read them, yet they count against the repo's cache quota and
+# evict the Go, lint and tsc caches CI depends on. Only those are deleted.
+on:
+  schedule:
+    - cron: '41 */3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: actions-cache-gc
+  cancel-in-progress: false
+
+jobs:
+  gc:
+    name: Drop unreadable tag caches
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Idle time before a tag cache goes, so a release still running or being re-run keeps it.
+      IDLE_HOURS: ${{ vars.CACHE_GC_IDLE_HOURS || '6' }}
+    steps:
+      - name: Delete idle buildkit caches on tag refs
+        run: |
+          cutoff="$(date -u -d "-${IDLE_HOURS} hours" +%Y-%m-%dT%H:%M:%SZ)"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100" \
+            --jq '.actions_caches[] | select(.ref | test("refs/tags/")) | select(.key | test("^(buildkit-blob-|index-)")) | [.id, .last_accessed_at, .size_in_bytes] | @tsv' >caches.tsv
+          count=0
+          bytes=0
+          while IFS=$'\t' read -r id used size; do
+            [[ "$used" < "$cutoff" ]] || continue
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null || continue
+            count=$((count + 1))
+            bytes=$((bytes + size))
+          done <caches.tsv
+          echo "deleted ${count} caches, $((bytes / 1048576)) MB" | tee -a "$GITHUB_STEP_SUMMARY"

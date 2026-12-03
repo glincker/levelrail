@@ -271,6 +271,10 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
+    # regen builds its generators with -trimpath; the same flag on every go call
+    # here (go test and go run too) lets one saved cache serve all of them.
+    env:
+      GOFLAGS: -trimpath
     steps:
       - name: Planning passed
         if: needs.plan.result != 'success'
@@ -281,6 +285,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Own prefix: sharing go-build, the faster Build, vet job saved the day's key
+      # first, so the generator and test binaries built here were never cached.
       - name: Set up Go (cached)
         if: needs.plan.outputs.scope != 'none'
         uses: ./.github/actions/setup-go-cached
@@ -290,7 +296,7 @@ jobs:
           remote-cache-key-id: ${{ secrets.GOCACHE_KEY_ID }}
           remote-cache-secret: ${{ secrets.GOCACHE_SECRET }}
           remote-cache-endpoint: ${{ vars.GOCACHE_ENDPOINT }}
-          cache-prefix: go-build
+          cache-prefix: go-regen
           save: ${{ env.CI_SAVE_CACHE == 'true' }}
 
       # Manifest-driven drift check (scripts/regen/manifest.yaml). Writes nothing

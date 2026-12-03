@@ -99,7 +99,7 @@ The lanes and the checks that gate them:
 | --- | --- | --- | --- |
 | `api-1` to `api-4` | `internal/api`, sharded by test name | `internal/api` affected | `Test (api-N)`, aggregated as `Test (internal/api)` |
 | `e2e-fleet` | `test/e2e`, template fleet test only | `test/e2e` affected and a fleet path changed ([below](#which-e2e-lanes-run)) | `Test (e2e-fleet)` |
-| `e2e` | `test/e2e` (minus the fleet test on a full live run) | `test/e2e` affected and an e2e path changed | `Test (e2e)` |
+| `e2e`, `e2e-2` | `test/e2e` (on a full live run minus the fleet test, split in two by `scripts/ci-e2e-weights.txt`; smoke mode runs `e2e` only) | `test/e2e` affected and an e2e path changed | `Test (e2e)`, `Test (e2e-2)` |
 | `e2e-reconcile` | `test/e2e/reconcile`, minus the three catalog batch tests on a full live run | package affected and a fleet path changed | `Test (e2e-reconcile)` |
 | `e2e-reconcile-2` | the three catalog batch tests of `test/e2e/reconcile` | as above, full live run only (smoke mode runs one lane) | `Test (e2e-reconcile-2)` |
 | `docker` | other Docker-backed packages, `-p 2` | many packages affected | `Test (docker)` |

@@ -183,7 +183,10 @@ for pkg in "${docker[@]}"; do
 		fi
 		if [ "$e2e_run" = true ]; then
 			if [ "$live" = full ]; then
-				lane e2e "$pkg" "" "-short -timeout=27m" docker false "" "$fleet_test"
+				# Two runners, split by test name with scripts/ci-e2e-weights.txt.
+				lane e2e "$pkg" "1/2" "-short -timeout=27m" docker false "" "$fleet_test"
+				lane e2e-2 "$pkg" "2/2" "-short -timeout=27m" docker false "" "$fleet_test"
+				rest_checks+=("Test (e2e-2)")
 			else
 				lane e2e "$pkg" "" "-short -timeout=20m" docker false
 			fi
