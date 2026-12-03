@@ -852,6 +852,9 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleCloseAppLAN |
 | POST | /api/v1/apps/{name}/pipeline-runs/{id}/status-link | AbilityDeploy | handleCreatePipelineStatusLink |
 | DELETE | /api/v1/apps/{name}/pipeline-runs/{id}/status-link | AbilityDeploy | handleRevokePipelineStatusLinks |
+| GET | /api/v1/apps/{name}/processes | AbilityRead | handleGetAppProcesses |
+| PUT | /api/v1/apps/{name}/processes/{process} | AbilityDeploy | handleScaleAppProcess |
+| POST | /api/v1/apps/{name}/processes/release/retry | AbilityDeploy | handleRetryAppRelease |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

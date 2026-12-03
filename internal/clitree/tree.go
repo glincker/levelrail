@@ -80,6 +80,7 @@ var Tree = map[string]*Node{
 		"deploy-spec":             nil,
 		"group":                   nil,
 		"hook-runs":               nil,
+		"processes":               nil,
 		"files":                   {Subs: map[string]*Node{"ls": nil, "set": nil, "rm": nil}},
 		"rollback":                nil,
 		"auto-rollback":           {Subs: map[string]*Node{"enable": nil, "disable": nil, "status": nil}},

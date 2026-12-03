@@ -350,7 +350,8 @@ services:
 | `release` | `command` (required), `timeout` | Runs once per new image in a fresh container before cutover. If it fails, the old release keeps serving and workers are not changed. |
 | any other name | `command` (required), `replicas` (default 1, `0` stops it), `resources` (`memory`, `cpu`) | A worker. It moves to a new image after web is ready, and is restarted if it exits. |
 
-- A failed release is not retried for the same image. Retry it with `levelrail apps release retry <app>`, or deploy a fix.
+- A failed release is not retried for the same image. Retry it with `levelrail apps processes <app> --retry-release`, or deploy a fix.
+- See and scale processes with `levelrail apps processes <app> --scale worker=4`, or `GET` and `PUT /api/v1/apps/{name}/processes`.
 - A release cut off by a control plane restart counts as failed, so a half applied migration is never rerun on its own.
 - Rolling back to an image that was already released does not run the command again.
 - Omitting `processes` keeps what is stored. `processes: {}` removes it.
