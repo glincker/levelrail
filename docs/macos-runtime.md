@@ -17,8 +17,8 @@ Experimental. Set `APP_VM_EXPERIMENTAL=on` to use the `vm` commands. The checks 
 ```bash
 brew install lima
 lrail doctor macos
-APP_VM_EXPERIMENTAL=on levelrail vm init
-APP_VM_EXPERIMENTAL=on levelrail vm status
+APP_VM_EXPERIMENTAL=on lrail vm init
+APP_VM_EXPERIMENTAL=on lrail vm status
 ```
 
 `doctor macos` works offline and exits 1 when a check fails. It reports:
@@ -37,11 +37,11 @@ APP_VM_EXPERIMENTAL=on levelrail vm status
 CPU, memory and disk are settings stored in a host file. The environment only seeds them at `vm init`.
 
 ```bash
-levelrail vm set memory 4096
-levelrail vm set cpus 4
-levelrail vm set disk 60
-levelrail vm status      # shows values waiting for a restart
-levelrail vm logs        # control plane journal from the guest
+lrail vm set memory 4096
+lrail vm set cpus 4
+lrail vm set disk 60
+lrail vm status      # shows values waiting for a restart
+lrail vm logs        # control plane journal from the guest
 ```
 
 Memory is capped to a share of host memory (`APP_VM_MEMORY_MAX_PERCENT`, default 50). A changed value applies at the next `vm stop` and `vm start`.
@@ -49,11 +49,11 @@ Memory is capped to a share of host memory (`APP_VM_MEMORY_MAX_PERCENT`, default
 ## Keep it running with launchd
 
 ```bash
-levelrail launchd print agent --binary /usr/local/bin/levelrail-agent
-levelrail launchd install agent --binary /usr/local/bin/levelrail-agent \
+lrail launchd print agent --binary /usr/local/bin/levelrail-agent
+lrail launchd install agent --binary /usr/local/bin/levelrail-agent \
   --env APP_CONTROL_PLANE_ADDR=<host:port>
-levelrail launchd status
-levelrail launchd uninstall agent
+lrail launchd status
+lrail launchd uninstall agent
 ```
 
 Units are per-user, in `~/Library/LaunchAgents`, labelled `com.levelrail.agent` or `com.levelrail.control-plane`. Logs go to `~/Library/Logs/Levelrail`. The respawn gap is `APP_LAUNCHD_THROTTLE_SECONDS` (default 30). Enrol the agent once in the foreground first. Tokens and secrets are refused in `--env`; keep them in the service env file.

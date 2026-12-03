@@ -46,7 +46,7 @@
     "dismissed": "已关闭。审计日志会保留记录。",
     "viewAudit": "查看审计条目",
     "emptyTitle": "没有待处理的 CLI 登录",
-    "emptyBody": "在终端中运行 levelrail-cli auth login --device,验证码就会显示在这里。"
+    "emptyBody": "在终端中运行 {{cliName}} auth login --device,验证码就会显示在这里。"
   },
   "panel": {
     "title": "需要处理",

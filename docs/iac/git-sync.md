@@ -12,7 +12,7 @@ A stack can read its documents from a git branch. Levelrail fetches the branch, 
 Create the stack as usual, then point it at a repository:
 
 ```bash
-levelrail stack sync set infra \
+lrail stack sync set infra \
   --repo https://github.com/acme/infra.git \
   --branch main \
   --path stacks/infra \
@@ -24,8 +24,8 @@ levelrail stack sync set infra \
 Apply, prune and deploy stay off unless you pass `--apply`, `--prune` and `--deploy`. `stack sync set` merges with the current settings: flags you leave out keep their value, `--clear-credential` drops the credential, and a new sync needs `--repo`, `--branch` and `--path`. The command refuses `--prune` or `--deploy` without `--apply`, and it prints a reminder for every one that is off. Check the result any time:
 
 ```bash
-levelrail stack sync status infra
-levelrail stack sync refresh infra   # fetch and plan once now
+lrail stack sync status infra
+lrail stack sync refresh infra   # fetch and plan once now
 ```
 
 Every command takes `--json`. The REST calls behind them are `GET` and `PUT /api/v1/stacks/{name}/sync`, where `apply`, `prune` and `deploy` must each be sent as true or false.
@@ -43,10 +43,10 @@ Every command takes `--json`. The REST calls behind them are `GET` and `PUT /api
 ## 2. Rotate the webhook secret
 
 ```bash
-levelrail stack sync webhook-secret rotate infra
+lrail stack sync webhook-secret rotate infra
 ```
 
-The command prints the `secret`, and the absolute `sync_url` and `refresh_url` built from the dashboard URL setting (the request's own host when none is set), (with `--json` as an object with those three keys) and warns on stderr that the secret is not shown again. It is stored sealed and no GET returns it; `levelrail stack sync status infra` only says whether one is set. Rotating again replaces it. Deleting the stack removes it; turning the sync off keeps it, and deliveries signed with the old one stop working. Root or a stack admin can rotate, and each rotation is in the audit log.
+The command prints the `secret`, and the absolute `sync_url` and `refresh_url` built from the dashboard URL setting (the request's own host when none is set), (with `--json` as an object with those three keys) and warns on stderr that the secret is not shown again. It is stored sealed and no GET returns it; `lrail stack sync status infra` only says whether one is set. Rotating again replaces it. Deleting the stack removes it; turning the sync off keeps it, and deliveries signed with the old one stop working. Root or a stack admin can rotate, and each rotation is in the audit log.
 
 ## 3. Add the webhook
 
@@ -81,4 +81,4 @@ The webhook answers at once and never waits for the fetch. Only the ref and the 
 - A fetch is refused with `sync_disk_low` while free disk is below `stacks.sync_min_free_mb`.
 - Repository size, file count and file size are capped by the `stacks.sync_*` runtime settings.
 
-See the [error codes](/iac/errors) for every code a sync can report, and `levelrail stack sync status <stack>` for the latest commit, plan hash and counts.
+See the [error codes](/iac/errors) for every code a sync can report, and `lrail stack sync status <stack>` for the latest commit, plan hash and counts.

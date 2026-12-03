@@ -50,7 +50,7 @@
     "dismissed": "Ausgeblendet. Das Audit-Log behält den Eintrag.",
     "viewAudit": "Audit-Einträge ansehen",
     "emptyTitle": "Keine ausstehenden CLI-Anmeldungen",
-    "emptyBody": "Führen Sie levelrail-cli auth login --device in einem Terminal aus, dann erscheint der Code hier."
+    "emptyBody": "Führen Sie {{cliName}} auth login --device in einem Terminal aus, dann erscheint der Code hier."
   },
   "panel": {
     "title": "Erfordert Aufmerksamkeit",

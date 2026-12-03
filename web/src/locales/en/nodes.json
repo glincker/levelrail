@@ -1318,7 +1318,7 @@
     },
     "rollout": {
       "staged": "Staged rollout: wave {{wave}} of {{waves}}, {{done}} of {{total}} nodes run the new version.",
-      "paused": "Staged rollout is paused: {{reason}}. Resume or abort it with: levelrail nodes agent-update rollout resume|abort.",
+      "paused": "Staged rollout is paused: {{reason}}. Resume or abort it with: {{cliName}} nodes agent-update rollout resume|abort.",
       "aborted": "Staged rollout was aborted. No more nodes will update to this version.",
       "resumed": "Staged rollout was resumed: {{done}} of {{total}} nodes run the new version."
     },

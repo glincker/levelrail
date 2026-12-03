@@ -114,7 +114,7 @@ func TestRun_Plugins_HiddenWhenFeatureOff(t *testing.T) {
 	experimental.Set()
 	restoreAllExperimental(t)
 	var stdout, stderr bytes.Buffer
-	if code := run("levelrail-cli-test", []string{"plugins", "list"}, &stdout, &stderr, envMap()); code != exitUsage {
+	if code := run("levelrail-cli-test", []string{"plugins", "list"}, &stdout, &stderr, offlineEnv()); code != exitUsage {
 		t.Fatalf("exit = %d, want usage", code)
 	}
 	if !strings.Contains(stderr.String(), "APP_EXPERIMENTAL") {

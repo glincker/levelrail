@@ -1,3 +1,4 @@
+import { activeClient } from './cliCommand'
 // Pure generators behind the database Connect dialog. The password is a
 // placeholder unless the caller passes a revealed one.
 
@@ -46,7 +47,7 @@ export function connectEndpoint(
 
 /** The one command that opens the local tunnel for host mode. */
 export function tunnelCommand(name: string, port: number): string {
-  return `levelrail-cli databases tunnel ${name} --port ${port}`
+  return `${activeClient()} databases tunnel ${name} --port ${port}`
 }
 
 export interface ConnectInput {

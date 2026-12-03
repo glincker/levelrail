@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CodeBlock } from '@/components/ui/code-block'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useBrand } from '@/hooks/useBrand'
+import { cliCommand } from '../../lib/cliCommand'
 
 /** GuidedEmptyState is the first-run state of a list: one primary action plus the matching CLI command. */
 export function GuidedEmptyState({
@@ -42,7 +43,7 @@ export function GuidedEmptyState({
         </summary>
         <CodeBlock
           className="mt-2 w-full text-left"
-          code={`${brand.BinaryName} ${cliArgs}`}
+          code={cliCommand(brand, cliArgs)}
           language="bash"
           label={t('guidedEmpty.cliLabel')}
         />

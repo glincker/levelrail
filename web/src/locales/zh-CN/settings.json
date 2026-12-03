@@ -478,7 +478,7 @@
       },
       "cli-access": {
         "title": "CLI 访问",
-        "description": "批准或拒绝通过 levelrail-cli auth login 发起的登录。"
+        "description": "批准或拒绝通过 {{cliName}} auth login 发起的登录。"
       },
       "api-explorer": {
         "title": "API 浏览器",
@@ -1893,7 +1893,8 @@
       "install": {
         "title": "在你的电脑上安装 CLI",
         "body": "不是在服务器上。这是适用于你的笔记本电脑或 CI runner 的小型客户端二进制文件，与控制平面的安装相互独立。",
-        "note": "无需 root，安装到 ~/.local/bin。目前仅支持 macOS 和 Linux；在 Windows 上，请在 WSL 中运行。"
+        "note": "无需 root，安装到 ~/.local/bin。目前仅支持 macOS 和 Linux；在 Windows 上，请在 WSL 中运行。",
+        "alias": "{{cliName}} 是简称，{{cliLongName}} 同样可用。"
       },
       "point": {
         "title": "将其指向此服务器",

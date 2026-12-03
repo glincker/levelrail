@@ -16,11 +16,11 @@ A Docker Hub connection is a registry credential for `docker.io` (user name plus
 ## Commands
 
 ```sh
-levelrail registry-credentials create --name hub --registry-host docker.io --username me --password "$TOKEN"
-levelrail registry-credentials status <id> -o json
-levelrail registry-credentials limits <id> --refresh
-levelrail registry-credentials tags <id> library/nginx
-levelrail registry-credentials delete <id>
+lrail registry-credentials create --name hub --registry-host docker.io --username me --password "$TOKEN"
+lrail registry-credentials status <id> -o json
+lrail registry-credentials limits <id> --refresh
+lrail registry-credentials tags <id> library/nginx
+lrail registry-credentials delete <id>
 levelrail-cli registries dockerhub tags nginx --q 1.27 --limit 20
 ```
 
@@ -51,4 +51,4 @@ The tag picker is tested against a fake Docker Hub only, not the live service.
 
 ## Verify it
 
-Run `levelrail registry-credentials status <id>`. A valid token prints its scopes and the pull limit. Run `lrail doctor` to see the same checks with fixes. See [private registries](/private-registries#docker-hub) for the scopes to grant.
+Run `lrail registry-credentials status <id>`. A valid token prints its scopes and the pull limit. Run `lrail doctor` to see the same checks with fixes. See [private registries](/private-registries#docker-hub) for the scopes to grant.

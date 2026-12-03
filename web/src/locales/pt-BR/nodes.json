@@ -1332,7 +1332,7 @@
     },
     "rollout": {
       "staged": "Implantação em etapas: onda {{wave}} de {{waves}}, {{done}} de {{total}} nós usam a nova versão.",
-      "paused": "A implantação em etapas está pausada: {{reason}}. Retome ou cancele com: levelrail nodes agent-update rollout resume|abort.",
+      "paused": "A implantação em etapas está pausada: {{reason}}. Retome ou cancele com: {{cliName}} nodes agent-update rollout resume|abort.",
       "aborted": "A implantação em etapas foi cancelada. Nenhum outro nó será atualizado para esta versão.",
       "resumed": "A implantação em etapas foi retomada: {{done}} de {{total}} nós usam a nova versão."
     },

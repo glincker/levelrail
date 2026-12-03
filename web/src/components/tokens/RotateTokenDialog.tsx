@@ -20,6 +20,7 @@ import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { ApiError } from '../../lib/apiError'
 import { useRotateToken } from '../../queries/tokens'
 import type { RotateTokenResponse, TokenResource } from '../../types/token'
+import { cliCommand } from '../../lib/cliCommand'
 
 // The secret lives only in this state: the mutation result is dropped at
 // once and unmounting on close discards it.
@@ -39,7 +40,7 @@ export function RotateTokenDialog({
   const [result, setResult] = useState<RotateTokenResponse | null>(null)
   const [failure, setFailure] = useState<Error | null>(null)
   const validUntil = result ? result.previous_valid_until : null
-  const cli = `${brand.BinaryName || 'levelrail-cli'} tokens rotate ${token.name}`
+  const cli = cliCommand(brand, `tokens rotate ${token.name}`)
 
   const close = () => {
     setResult(null)

@@ -425,7 +425,7 @@
     "environmentLabel": "GitHub環境名",
     "deploymentsLabel": "GitHubのデプロイメントを記録",
     "checksLabel": "チェックランを投稿",
-    "snippetHint": "ワークフローで glincker/levelrail/integrations/github-action を使用するか、levelrail-cli apps github-actions get {{app}} を実行してください。",
+    "snippetHint": "ワークフローで glincker/levelrail/integrations/github-action を使用するか、{{cliName}} apps github-actions get {{app}} を実行してください。",
     "save": "保存",
     "toast": {
       "saved": "GitHub Actionsへの報告を保存しました。",

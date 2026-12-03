@@ -169,7 +169,7 @@
   "schedules": {
     "title": "スケジュール",
     "description": "1つのサービスのコンテナ内で、cronスケジュールに従って実行されるコマンドです。",
-    "empty": "スケジュールはまだありません。levelrail-cli compose schedules add {{app}} <service> --schedule CRON -- CMD で追加してください。",
+    "empty": "スケジュールはまだありません。{{cliName}} compose schedules add {{app}} <service> --schedule CRON -- CMD で追加してください。",
     "paused": "一時停止中",
     "history": "履歴",
     "noRuns": "実行はまだありません。",

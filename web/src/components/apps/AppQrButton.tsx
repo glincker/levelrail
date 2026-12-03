@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QrCodeGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -9,7 +10,7 @@ import {
 import type { UrlReachability } from '../../lib/urlReachability'
 import { AppQrPanel } from './AppQrPanel'
 
-/** Small QR icon for the URL row; hidden unless the address can be opened from a phone. */
+/** QR icon for the URL row; always present, locked inside when a phone cannot open the address. */
 export function AppQrButton({
   appName,
   url,
@@ -22,7 +23,7 @@ export function AppQrButton({
   reach: UrlReachability
 }) {
   const { t } = useTranslation('appOverview')
-  if (!shareUrl) return null
+  const popup = useRef<HTMLDivElement>(null)
   return (
     <Popover>
       <PopoverTrigger
@@ -37,13 +38,17 @@ export function AppQrButton({
       >
         <QrCodeGlassIcon className="size-5" aria-hidden="true" />
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80">
+      <PopoverContent
+        ref={popup}
+        initialFocus={popup}
+        align="end"
+        className="w-80"
+      >
         <AppQrPanel
           appName={appName}
           url={url}
           shareUrl={shareUrl}
           reach={reach}
-          size={144}
         />
       </PopoverContent>
     </Popover>

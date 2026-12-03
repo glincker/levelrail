@@ -130,7 +130,8 @@
       "title": "インストール",
       "label": "インストールコマンド",
       "comment": "CLIをインストール(macOSとLinux)",
-      "commentWindows": "CLIをインストール(PowerShell)"
+      "commentWindows": "CLIをインストール(PowerShell)",
+      "alias": "{{cliName}} は短縮名です。{{cliLongName}} も使えます。"
     },
     "connect": {
       "title": "接続",

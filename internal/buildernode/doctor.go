@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 // Check is one doctor result.
@@ -19,11 +21,11 @@ type Check struct {
 // fixes maps each check to the single step that most often repairs it.
 var fixes = map[string]string{
 	"arch":          "Use an arm64 or amd64 machine as a builder.",
-	"ram":           "Free memory or lower the VM size with `levelrail builder start --max-mem MiB`.",
+	"ram":           "Free memory or lower the VM size with `" + brand.DefaultClientCommand() + " builder start --max-mem MiB`.",
 	"disk":          "Free disk space, build images and caches live under the VM directory.",
-	"lima":          "Run `brew install lima`, then `levelrail builder doctor` again.",
-	"vm":            "Run `limactl list` to inspect the builder VM, then `levelrail builder start`.",
-	"control-plane": "Run `levelrail builders add` on the control plane, then `levelrail builder join` with the printed line.",
+	"lima":          "Run `brew install lima`, then `" + brand.DefaultClientCommand() + " builder doctor` again.",
+	"vm":            "Run `limactl list` to inspect the builder VM, then `" + brand.DefaultClientCommand() + " builder start`.",
+	"control-plane": "Run `" + brand.DefaultClientCommand() + " builders add` on the control plane, then `" + brand.DefaultClientCommand() + " builder join` with the printed line.",
 	"clock":         "Turn on automatic date and time in system settings so certificates validate.",
 }
 
@@ -97,14 +99,14 @@ func Doctor(ctx context.Context, e DoctorEnv) ([]Check, error) {
 		case serr != nil:
 			add("vm", false, serr.Error())
 		case st == "":
-			add("vm", true, "not created yet; `levelrail builder start` creates it")
+			add("vm", true, "not created yet; `"+brand.DefaultClientCommand()+" builder start` creates it")
 		default:
 			add("vm", true, st)
 		}
 	}
 
 	if e.ConfigServer == "" {
-		add("control-plane", false, "not joined; run `levelrail builder join`")
+		add("control-plane", false, "not joined; run `"+brand.DefaultClientCommand()+" builder join`")
 		add("clock", false, "needs a control plane to compare against")
 		return out, nil
 	}

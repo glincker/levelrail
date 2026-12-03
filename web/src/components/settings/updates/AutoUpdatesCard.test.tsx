@@ -122,7 +122,7 @@ describe('AutoUpdatesCard', () => {
     expect(
       screen.getByText(/cannot replace itself: the control plane/),
     ).toBeTruthy()
-    expect(screen.getByText('levelrail-cli upgrade --apply')).toBeTruthy()
+    expect(screen.getByText('lrail upgrade --apply')).toBeTruthy()
   })
 
   it('shows failing release checks with the failure count', async () => {
@@ -140,7 +140,7 @@ describe('AutoUpdatesCard', () => {
     expect(await screen.findByText('Degraded')).toBeTruthy()
     expect(screen.getByText(/dial tcp: timeout/)).toBeTruthy()
     expect(screen.getByText('3')).toBeTruthy()
-    expect(screen.queryByText('levelrail-cli upgrade --apply')).toBeNull()
+    expect(screen.queryByText('lrail upgrade --apply')).toBeNull()
   })
 
   it('shows one line with the install time and the UTC time', async () => {

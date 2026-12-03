@@ -494,7 +494,7 @@
       },
       "cli-access": {
         "title": "Acesso da CLI",
-        "description": "Aprove ou negue logins iniciados com levelrail-cli auth login."
+        "description": "Aprove ou negue logins iniciados com {{cliName}} auth login."
       },
       "api-explorer": {
         "title": "Explorador de API",
@@ -1955,7 +1955,8 @@
       "install": {
         "title": "Instale a CLI no seu computador",
         "body": "Não no servidor. É um pequeno binário cliente para o seu notebook ou runner de CI, separado da instalação do control plane.",
-        "note": "Não precisa de root, instala em ~/.local/bin. Somente macOS e Linux por enquanto; no Windows, execute isto a partir do WSL."
+        "note": "Não precisa de root, instala em ~/.local/bin. Somente macOS e Linux por enquanto; no Windows, execute isto a partir do WSL.",
+        "alias": "{{cliName}} é o nome curto. {{cliLongName}} também funciona."
       },
       "point": {
         "title": "Aponte para este servidor",

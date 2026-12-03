@@ -93,7 +93,7 @@
       },
       "cli-access": {
         "title": "Acceso por CLI",
-        "description": "Aprueba o rechaza los inicios de sesión hechos con levelrail-cli auth login."
+        "description": "Aprueba o rechaza los inicios de sesión hechos con {{cliName}} auth login."
       },
       "api-explorer": {
         "title": "Explorador de API",
@@ -2414,7 +2414,8 @@
       "install": {
         "body": "No en el servidor. Es un pequeño binario cliente para tu portátil o ejecutor de CI, independiente de la instalación del plano de control.",
         "note": "No necesita root, se instala en ~/.local/bin. Por ahora solo macOS y Linux; en Windows, ejecútalo desde WSL.",
-        "title": "Instala la CLI en tu equipo"
+        "title": "Instala la CLI en tu equipo",
+        "alias": "{{cliName}} es el nombre corto. {{cliLongName}} también funciona."
       },
       "login": {
         "body": "Abre aquí un código para aprobar, con el mismo flujo de gh auth login y aws sso login: sin clave SSH ni puerto del servidor que abrir. La aprobación requiere una sesión iniciada en el panel, así que hereda el 2FA o la passkey de esa sesión.",

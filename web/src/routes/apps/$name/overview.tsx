@@ -11,7 +11,6 @@ import { AppEdgeCard } from '../../../components/apps/AppEdgeCard'
 import { ManagedByStackPanel } from '../../../components/apps/ManagedByStackPanel'
 import { OomHintCard } from '../../../components/apps/OomHintCard'
 import { LaunchSuccessCard } from '../../../components/apps/LaunchSuccessCard'
-import { NextStepBanner } from '../../../components/apps/NextStepBanner'
 import { PendingChangesNotice } from '../../../components/apps/PendingChangesNotice'
 import { TemplateUpgradeBadge } from '../../../components/apps/TemplateUpgradeBadge'
 import { PanelHost } from '../../../components/plugins/PanelHost'
@@ -70,7 +69,6 @@ function OverviewSection() {
       <TemplateUpgradeBadge appName={name} />
       <OomHintCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
-      <NextStepBanner app={app} latest={attempts[0]} />
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
       <AppEdgeCard appName={name} />
       <Suspense fallback={null}>
