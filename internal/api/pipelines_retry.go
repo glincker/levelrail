@@ -23,6 +23,9 @@ func (rt *Router) handleRerunFailedPipelineRun(w http.ResponseWriter, r *http.Re
 	if !ok {
 		return
 	}
+	if !rt.authorizePipelineYAML(w, r, run.Definition, run.AppName) {
+		return
+	}
 	keys, err := rt.pipelineRunner.RerunFailed(r.Context(), run.ID)
 	rt.writePipelineJobResult(w, "retrying", keys, err)
 }
@@ -34,6 +37,9 @@ func (rt *Router) handleRetryPipelineJob(w http.ResponseWriter, r *http.Request)
 	}
 	run, ok := rt.loadOwnedPipelineRun(w, r)
 	if !ok {
+		return
+	}
+	if !rt.authorizePipelineYAML(w, r, run.Definition, run.AppName) {
 		return
 	}
 	keys, err := rt.pipelineRunner.RetryJob(r.Context(), run.ID, r.PathValue("key"))

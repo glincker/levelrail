@@ -157,6 +157,14 @@ func (rt *Router) handleApplyPipelineRunFix(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	p.YAML = string(edited)
+	def, err := pipeline.Parse([]byte(p.YAML))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if !rt.authorizePipelineSteps(w, r, def, p.AppName) || !rt.stampPipelineGrant(w, r, def, &p) {
+		return
+	}
 	p.UpdatedAt = time.Now().UTC()
 	saved, err := rt.pipelineStore.SavePipeline(r.Context(), p)
 	if err != nil {

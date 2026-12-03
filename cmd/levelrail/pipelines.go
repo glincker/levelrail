@@ -62,6 +62,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	cfg := pipeline.Config{
 		Store:      db,
 		Actions:    acts,
+		Ops:        apiRouter,
 		Source:     acts,
 		Placer:     placer,
 		RunEnv:     apiRouter.PipelineRunEnv,
@@ -79,6 +80,9 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		MaxLogLines:     envInt("APP_PIPELINE_MAX_LOG_LINES", 0),
 		StepTimeout:     envDuration("APP_PIPELINE_STEP_TIMEOUT", 0),
 		JobTimeout:      envDuration("APP_PIPELINE_JOB_TIMEOUT", 0),
+		FinallyLimit: func(ctx context.Context) time.Duration {
+			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineFinallyTimeout)
+		},
 		ApprovalTimeout: envDuration("APP_PIPELINE_APPROVAL_TIMEOUT", 0),
 		KeepRuns:        envInt("APP_PIPELINE_KEEP_RUNS", 0),
 		MaxInputBytes:   envInt("APP_PIPELINE_INPUT_MAX_BYTES", 0),

@@ -173,8 +173,17 @@ func stepIssues(root *yaml.Node, jp string, job *Job) []Issue {
 	ids := map[string]bool{}
 	sawContainer := false
 	needsContainer := false
-	for i, s := range job.Steps {
+	for i, s := range job.AllSteps() {
 		sp := fmt.Sprintf("%s.steps.%d", jp, i)
+		if i >= len(job.Steps) {
+			sp = fmt.Sprintf("%s.finally.%d", jp, i-len(job.Steps))
+			if s.Kind() == KindApproval {
+				add(sp, "approval steps are not allowed in finally")
+			}
+			if s.Cache != nil {
+				add(sp+".cache", "cache is not available on finally steps")
+			}
+		}
 		if s.ID != "" {
 			if ids[s.ID] {
 				add(sp+".id", fmt.Sprintf("duplicate step id %q", s.ID))
@@ -212,7 +221,7 @@ func stepIssues(root *yaml.Node, jp string, job *Job) []Issue {
 	return issues
 }
 
-var knownKinds = []string{KindRun, KindTest, KindBuild, KindDeploy, KindPromote, KindRollback, KindNotify, KindApproval, KindArtifactUpload, KindArtifactDownload}
+var knownKinds = []string{KindRun, KindTest, KindBuild, KindDeploy, KindPromote, KindRollback, KindNotify, KindApproval, KindArtifactUpload, KindArtifactDownload, KindBackup, KindRunJob}
 
 func checkWith(s Step, kind string) string {
 	if !slices.Contains(knownKinds, kind) {
@@ -226,8 +235,11 @@ func checkWith(s Step, kind string) string {
 		}
 		return ""
 	}
-	if slices.Contains([]string{KindDeploy, KindPromote, KindRollback, KindNotify}, kind) {
-		for _, k := range []string{"service", "from", "to", "app"} {
+	if slices.Contains([]string{KindDeploy, KindPromote, KindRollback, KindNotify, KindRunJob, KindBackup}, kind) {
+		for _, k := range []string{"service", "from", "to", "app", "database", "target", "label", "command"} {
+			if k == "command" && kind != KindRunJob {
+				continue
+			}
 			if strings.Contains(s.With[k], "${{") {
 				return fmt.Sprintf("with.%s must be a literal name, not an expression", k)
 			}
@@ -235,6 +247,10 @@ func checkWith(s Step, kind string) string {
 	}
 	switch kind {
 	case KindTest:
+		return need("command")
+	case KindBackup:
+		return need("database", "target")
+	case KindRunJob:
 		return need("command")
 	case KindPromote:
 		return need("from", "to")

@@ -729,6 +729,7 @@ pages.serving_wait
 perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
+pipelines.finally_timeout
 pipelines.oidc_listen_port
 pipelines.placement.shared_slots
 pipelines.step_cache.max_bytes
