@@ -49,11 +49,7 @@ func WithNextGraceHold(until func(service string, now time.Time) time.Time) Opti
 // image ID is folded in so rebuilding the same tag with new content gets a
 // new container instead of silently keeping the old one.
 func NameImage(svc store.DesiredService) string {
-	key := svc.Image
-	if id := svc.LocalImageID(); id != "" {
-		key += "\x00id:" + id
-	}
-	return key
+	return svc.ReleaseKey()
 }
 
 // imageMismatchError means a container runs different content than the

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	appspec "github.com/glincker/levelrail/internal/spec"
@@ -146,5 +147,124 @@ func TestReleaseInterruptedByRestartFailsClosed(t *testing.T) {
 	}
 	if _, err := New("shop", db, rt).Reconcile(ctx); err != nil || rt.runs != 1 {
 		t.Fatalf("after retry: %v, runs = %d", err, rt.runs)
+	}
+}
+
+func TestReleaseNeverRunsOnAPreviouslyServedImage(t *testing.T) {
+	ctx := context.Background()
+	db, _ := processFixture(t)
+	built := store.DesiredService{Name: "shop", Image: "shop:v1", Port: 3000, ImageID: "sha256:a", ImageIDRef: "shop:v1"}
+	if err := db.SaveDesiredService(ctx, built); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	procs := map[string]appspec.Process{"release": {Command: []string{"migrate"}}}
+	next := store.DesiredService{Name: "shop", Image: "shop:v2", Port: 3000, ProcessUpdate: &procs}
+	if err := db.SaveDesiredService(ctx, next); err != nil {
+		t.Fatalf("save v2: %v", err)
+	}
+	run, err := db.GetReleaseRun(ctx, "shop", NameImage(built))
+	if err != nil || run == nil || run.Status != store.ReleaseSkipped {
+		t.Fatalf("old release run = %+v, %v, want skipped", run, err)
+	}
+	stale := next
+	stale.Image, stale.CheckRev, stale.Rev = "shop:v0", true, -1
+	none := map[string]appspec.Process{}
+	stale.ProcessUpdate = &none
+	if err := db.SaveDesiredService(ctx, stale); err == nil {
+		t.Fatal("stale save succeeded")
+	}
+	if got, err := db.GetServiceProcesses(ctx, "shop"); err != nil || len(got) != 1 {
+		t.Fatalf("processes after refused save = %v, %v", got, err)
+	}
+}
+
+func TestRunningReleaseContainerBlocksAfterCrash(t *testing.T) {
+	ctx := context.Background()
+	db, rt := processFixture(t)
+	deployWithProcesses(t, db, "shop:v2")
+	if _, err := db.ClaimReleaseRun(ctx, "shop", "shop:v2", "previous-boot"); err != nil {
+		t.Fatalf("claim: %v", err)
+	}
+	id, err := rt.Create(ctx, docker.ContainerSpec{Name: "shop" + processSep + "release", Image: "shop:v2"})
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if err := rt.Start(ctx, id); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	ctrl := New("shop", db, rt)
+	res, err := ctrl.Reconcile(ctx)
+	if err == nil || res.Conditions[0].Reason != reasonReleaseRunning || rt.runs != 0 {
+		t.Fatalf("result = %+v, err = %v, runs = %d", res, err, rt.runs)
+	}
+	if err := ctrl.removeWorkers(ctx, nil); err != nil {
+		t.Fatalf("remove workers: %v", err)
+	}
+	if left := containerNames(t, rt, "shop"+processSep+"release"); len(left) != 1 {
+		t.Fatalf("release container = %v, want kept", left)
+	}
+}
+
+func TestOldWorkersStayUntilNewOnesSettle(t *testing.T) {
+	ctx := context.Background()
+	db, rt := processFixture(t)
+	deployWithProcesses(t, db, "shop:v2")
+	settle := WithWorkerStableAfter(func(context.Context) time.Duration { return time.Hour })
+	prefix := "shop" + processSep + "worker-"
+	if _, err := New("shop", db, rt, settle).Reconcile(ctx); err != nil {
+		t.Fatalf("v2: %v", err)
+	}
+	deployWithProcesses(t, db, "shop:v3")
+	for range 2 {
+		if _, err := New("shop", db, rt, settle).Reconcile(ctx); err != nil {
+			t.Fatalf("v3: %v", err)
+		}
+	}
+	workers := containerNames(t, rt, prefix)
+	if len(workers) != 2 {
+		t.Fatalf("workers = %v, want old and new", workers)
+	}
+	for _, name := range workers {
+		rt.mu.Lock()
+		rt.exitStates[name] = &docker.ExitState{Running: true, StartedAt: time.Now().Add(-2 * time.Hour)}
+		rt.mu.Unlock()
+	}
+	if _, err := New("shop", db, rt, settle).Reconcile(ctx); err != nil {
+		t.Fatalf("settled pass: %v", err)
+	}
+	if workers = containerNames(t, rt, prefix); len(workers) != 1 {
+		t.Fatalf("workers = %v, want only the new one", workers)
+	}
+}
+
+type cancelRuntime struct {
+	*releaseRuntime
+	cancel context.CancelFunc
+}
+
+func (r *cancelRuntime) RunToCompletion(ctx context.Context, _ docker.ContainerSpec, _ int) (docker.RunOutcome, error) {
+	r.cancel()
+	return docker.RunOutcome{}, ctx.Err()
+}
+
+func TestCanceledReleaseIsRecordedFailed(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	db, rt := processFixture(t)
+	deployWithProcesses(t, db, "shop:v2")
+	_, _ = New("shop", db, &cancelRuntime{releaseRuntime: rt, cancel: cancel}).Reconcile(ctx)
+	run, err := db.GetReleaseRun(context.Background(), "shop", "shop:v2")
+	if err != nil || run == nil || run.Status != store.ReleaseFailed {
+		t.Fatalf("run = %+v, %v, want failed", run, err)
+	}
+}
+
+func TestRedactTailRedactsBeforeCutting(t *testing.T) {
+	secret := []string{"hunter2secret"}
+	if got := redactTail("aaaa hunter2secret bb", secret, 13, 5); strings.Contains(got, "secret") {
+		t.Fatalf("leaked: %q", got)
+	}
+	if got := redactTail(docker.OutputTruncatedMarker+"er2secret tail of output", secret, 13, 100); strings.Contains(got, "secret") {
+		t.Fatalf("leaked partial: %q", got)
 	}
 }

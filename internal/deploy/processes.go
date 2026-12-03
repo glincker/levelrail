@@ -3,25 +3,29 @@ package deploy
 import (
 	"context"
 	"errors"
-	"fmt"
 	"maps"
 
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-type processSaver interface {
-	SaveServiceProcesses(ctx context.Context, service, newImage string, p map[string]spec.Process) error
+type processReader interface {
+	GetServiceProcesses(ctx context.Context, service string) (map[string]spec.Process, error)
 }
 
-// saveProcesses stores the spec's process definitions; a nil block keeps what is stored.
-func (p *Pipeline) saveProcesses(ctx context.Context, req Request, desired store.DesiredService) error {
+// processQuotaAdmitter checks what a deploy's workers add against quota; release runs after the save.
+type processQuotaAdmitter interface {
+	AdmitProcessQuota(ctx context.Context, desired store.DesiredService) (release func(), err error)
+}
+
+// attachProcesses hands the spec's process definitions to the desired save, so
+// they pass the same ordering and revision checks. A nil block keeps what is stored.
+func (p *Pipeline) attachProcesses(req Request, desired *store.DesiredService) error {
 	procs := req.Service.Processes
 	if procs == nil {
 		return nil
 	}
-	saver, ok := p.store.(processSaver)
-	if !ok {
+	if _, ok := p.store.(processReader); !ok {
 		if len(procs) == 0 {
 			return nil
 		}
@@ -36,8 +40,6 @@ func (p *Pipeline) saveProcesses(ctx context.Context, req Request, desired store
 			procs[name] = w
 		}
 	}
-	if err := saver.SaveServiceProcesses(ctx, desired.Name, desired.Image, procs); err != nil {
-		return fmt.Errorf("processes: %w", err)
-	}
+	desired.ProcessUpdate = &procs
 	return nil
 }

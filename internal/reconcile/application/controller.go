@@ -290,6 +290,7 @@ type Controller struct {
 	stopGrace            time.Duration                                 // 0 uses defaultStopGrace
 	removeAnonVolumes    func(context.Context) bool                    // nil keeps anonymous volumes, see WithRemoveAnonymousVolumes
 	nextGraceUntil       func(service string, now time.Time) time.Time // nil holds only for previousReleaseHold
+	workerStableAfter    func(ctx context.Context) time.Duration       // nil retires old workers at once
 	previousReleaseHold  time.Duration                                 // 0 removes the previous release at cutover
 	deployWindows        func(context.Context) deploysafety.Windows    // live override of the timings, see WithDeployWindows
 	restartPolicy        func(context.Context) string                  // stored runtime setting, read per container create
@@ -793,6 +794,12 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i)
 	})
 	c.spreadTargets, c.spreadDesired = targets, desired
+	// Workers live on the primary node only; a node that lost it drops them.
+	if !c.replicaIndexes.holdsPrimary() {
+		if err := c.removeWorkers(ctx, nil); err != nil {
+			return notReady(reasonProcessFailed, err), fmt.Errorf("application/%s: %w", c.serviceName, err)
+		}
+	}
 	c.keptIdx = append(c.keptIdx, c.replicaIndexes.keep...)
 	if c.replicaIndexes.set && len(targets) == 0 {
 		// The plan shrank between the wrapper's read and ours: nothing to run, only retire.

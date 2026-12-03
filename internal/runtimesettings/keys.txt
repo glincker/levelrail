@@ -425,6 +425,7 @@ deploys.promote_min_healthy
 deploys.registry_push_debounce
 deploys.registry_push_max_body_bytes
 deploys.registry_push_timeout
+deploys.worker_stable_seconds
 desktop.session_ttl
 disk.auto_reclaim
 disk.auto_reclaim_cooldown_minutes
