@@ -19,6 +19,7 @@ import (
 )
 
 func discoverGitHub(dir string) ([]string, error) {
+	// ref: 7d5534594ebf
 	if sub := filepath.Join(dir, ".github", "workflows"); isDir(sub) {
 		dir = sub
 	}

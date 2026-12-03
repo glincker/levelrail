@@ -10,6 +10,7 @@ import (
 )
 
 func (j *jenkinsConv) steps(list []stmt) []pipeline.Step {
+	// ref: 3b77ba1381d5
 	var out []pipeline.Step
 	for _, s := range list {
 		out = append(out, j.step(s)...)

@@ -11,6 +11,7 @@ import (
 )
 
 func discoverJenkins(dir string) ([]string, error) {
+	// ref: 7f05b768045c
 	return listFiles(dir, func(n string) bool {
 		return n == "Jenkinsfile" || strings.HasSuffix(strings.ToLower(n), ".jenkinsfile")
 	})

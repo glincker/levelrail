@@ -43,6 +43,7 @@ type syntaxError struct {
 func (e *syntaxError) Error() string { return fmt.Sprintf("line %d: %s", e.line, e.msg) }
 
 func lexGroovy(src string, maxTokens int) ([]gtok, error) {
+	// ref: 976115af999d
 	rs := []rune(strings.ReplaceAll(src, "\r\n", "\n"))
 	var out []gtok
 	line := 1

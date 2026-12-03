@@ -14,6 +14,7 @@ const (
 )
 
 func init() {
+	// ref: 9b1f86ce72eb
 	Register(Definition{
 		Key: KeyPipelineCheckRuns, Category: CategoryDeploys, Kind: KindBool, Default: "true",
 		Env: "APP_PIPELINE_CHECK_RUNS", Apply: ApplyLive,

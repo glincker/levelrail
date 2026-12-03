@@ -55,6 +55,7 @@ type pipelineProgress struct {
 }
 
 func (p *pipelineProgress) isBlocked(key string, now time.Time) bool {
+	// ref: a82917574f1d
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return now.Before(p.blocked[key])

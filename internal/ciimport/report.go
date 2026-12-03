@@ -34,6 +34,7 @@ type Report struct {
 
 // Counts tallies rows per status.
 func (r Report) Counts() map[Status]int {
+	// ref: 6d3abd110ae6
 	out := map[Status]int{}
 	for _, row := range r.Rows {
 		out[row.Status]++

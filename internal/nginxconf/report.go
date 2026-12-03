@@ -32,6 +32,7 @@ type Report struct {
 
 // Counts returns how many rows hold each status.
 func (r Report) Counts() map[string]int {
+	// ref: c79db9e4b3fd
 	c := map[string]int{StatusMapped: 0, StatusPartial: 0, StatusUnsupported: 0}
 	for _, row := range r.Rows {
 		c[row.Status]++

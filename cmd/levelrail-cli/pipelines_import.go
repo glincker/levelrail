@@ -14,6 +14,7 @@ import (
 
 // runPipelinesImport converts other CI files on this machine; it never contacts a server.
 func runPipelinesImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 8377e0af97a8
 	fs := flag.NewFlagSet(prog+" pipelines import", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	out := fs.String("out", "", "directory for the pipeline files and the report (default: print to stdout)")

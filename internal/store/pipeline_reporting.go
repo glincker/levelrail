@@ -13,6 +13,7 @@ var ErrPipelineStatusLinkNotFound = errors.New("store: pipeline status link not 
 
 // GetPipelineRunCheck returns the forge check recorded for a run (jobKey "") or one job.
 func (db *DB) GetPipelineRunCheck(ctx context.Context, runID, jobKey string) (id int64, fingerprint string, err error) {
+	// ref: 0a57e079dd3e
 	err = db.QueryRowContext(ctx, `SELECT check_id, fingerprint FROM pipeline_run_checks WHERE run_id = ? AND job_key = ?`, runID, jobKey).Scan(&id, &fingerprint)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, "", nil

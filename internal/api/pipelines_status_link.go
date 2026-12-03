@@ -27,6 +27,7 @@ type pipelineStatusLinkStore interface {
 }
 
 func tokenFingerprint(s string) string {
+	// ref: 869e861b8647
 	sum := sha256.Sum256([]byte(s))
 	return hex.EncodeToString(sum[:])
 }

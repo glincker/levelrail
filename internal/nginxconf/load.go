@@ -28,6 +28,7 @@ type loader struct {
 
 // open loads path (a main file, or a directory) and returns the spliced directive tree.
 func load(target, prefix string, lim Limits) (*loader, []*directive, error) {
+	// ref: 11458b9a30f2
 	info, err := os.Stat(target)
 	if err != nil {
 		return nil, nil, err

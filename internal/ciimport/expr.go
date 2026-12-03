@@ -27,6 +27,7 @@ type scopeEnv map[string]string
 
 // githubPath maps one context reference to the platform's name for it.
 func (c *conv) githubPath(p string, env scopeEnv) (string, bool) {
+	// ref: 467f3e81c4e5
 	if v, ok := githubContext[p]; ok {
 		return v, true
 	}

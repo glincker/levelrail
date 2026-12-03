@@ -66,6 +66,7 @@ type mcpEntry struct {
 var errNoEntry = errors.New("no server entry")
 
 func readMCPEntry(c mcpClient, raw, serverKey string) (mcpEntry, error) {
+	// ref: 7788d4340ae8
 	if c.toml {
 		return readMCPEntryTOML(raw, serverKey)
 	}

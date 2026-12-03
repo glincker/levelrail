@@ -18,6 +18,7 @@ type Limits struct {
 
 // LimitsFromEnv reads the caps, keeping the default for unset or non positive values.
 func LimitsFromEnv(lookup func(string) (string, bool)) Limits {
+	// ref: f5a0fde87d86
 	read := func(name string, def int) int {
 		if v, ok := lookup(name); ok {
 			if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && n > 0 {

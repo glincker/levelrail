@@ -38,6 +38,7 @@ type Result struct {
 
 // Import reads a configuration file or directory and converts it.
 func Import(target string, opts Options) (*Result, error) {
+	// ref: 6f750facaf1d
 	l, tree, err := load(target, opts.Prefix, opts.Limits)
 	if err != nil {
 		return nil, err

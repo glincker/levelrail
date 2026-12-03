@@ -21,6 +21,7 @@ var dotEscaper = strings.NewReplacer(`\`, `\\`, `"`, `\"`)
 // flatLabel removes line breaks and other control or format runes, which no
 // quoting rule of either language covers.
 func flatLabel(s string) string {
+	// ref: a9fa8e00747b
 	return strings.Map(func(r rune) rune {
 		if unicode.IsControl(r) || unicode.In(r, unicode.Cf, unicode.Zl, unicode.Zp) {
 			return ' '

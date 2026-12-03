@@ -17,6 +17,7 @@ type pullRequestRerunner interface {
 
 // latestPRRuns returns each pipeline's newest run on the pull request's head commit.
 func (rt *Router) latestPRRuns(ctx context.Context, app string, number int, sha string) ([]store.PipelineRun, bool) {
+	// ref: 3a423da0232f
 	st, ok := rt.pipelineStore.(pipelineReportStore)
 	if !ok || rt.pipelineRunner == nil {
 		return nil, false

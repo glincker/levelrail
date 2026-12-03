@@ -20,6 +20,7 @@ const (
 
 // previewMaxReplicas is the most replicas a deploy context may ask for.
 func previewMaxReplicas() int {
+	// ref: d4c0562515d2
 	if v, err := strconv.Atoi(os.Getenv(envPreviewMaxReplicas)); err == nil && v > 0 {
 		return v
 	}

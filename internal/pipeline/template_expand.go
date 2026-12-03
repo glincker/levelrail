@@ -26,6 +26,7 @@ type templateBudget struct {
 }
 
 func newTemplateBudget() *templateBudget {
+	// ref: 836989cfc269
 	limit := func(key string, def int) int {
 		if n, err := strconv.Atoi(os.Getenv(key)); err == nil && n > 0 {
 			return n

@@ -35,6 +35,7 @@ var DefaultLimits = Limits{MaxBytes: 512 << 10, MaxDepth: 40, MaxNodes: 20000, M
 
 // LimitsFromEnv reads APP_CI_IMPORT_MAX_* overrides.
 func LimitsFromEnv(lookup func(string) (string, bool)) Limits {
+	// ref: 67556c1fff7d
 	l := DefaultLimits
 	for name, dst := range map[string]*int{
 		"APP_CI_IMPORT_MAX_BYTES": &l.MaxBytes, "APP_CI_IMPORT_MAX_DEPTH": &l.MaxDepth,

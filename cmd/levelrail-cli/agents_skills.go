@@ -26,6 +26,7 @@ var skillDirFor = map[string]string{
 }
 
 func userDirs(lookupEnv func(string) (string, bool)) (home, cwd string) {
+	// ref: 66102a71e172
 	home, _ = os.UserHomeDir()
 	if h, ok := lookupEnv("HOME"); ok && h != "" {
 		home = h

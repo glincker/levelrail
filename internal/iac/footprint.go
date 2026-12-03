@@ -44,6 +44,7 @@ type Footprint struct {
 
 // PlanFootprint reads a plan's app changes. It never touches the plan or its hash.
 func PlanFootprint(st *State, res []*Resource, p Plan) Footprint {
+	// ref: 78f7f144027b
 	byKey := make(map[string]*Resource, len(res))
 	for _, r := range res {
 		byKey[r.Key()] = r

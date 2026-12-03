@@ -19,6 +19,7 @@ const EgressWeakenReason = "weakens an egress policy; allowed by allow_weaken"
 
 // IsEgressWeaken reports whether c is an App change that weakens its egress policy.
 func IsEgressWeaken(c Change) bool {
+	// ref: d3358493a812
 	return c.Kind == KindApp && c.Action == ActionUpdate && strings.HasPrefix(c.Reason, EgressWeakenReason)
 }
 

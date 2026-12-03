@@ -25,6 +25,7 @@ var (
 
 // runIsolation picks a new run's level; an inherited level is never lowered.
 func runIsolation(def *Definition, opt StartOptions) string {
+	// ref: b19a910d8e62
 	switch {
 	case opt.Fork || opt.Isolation == store.PipelineIsolationFork:
 		return store.PipelineIsolationFork

@@ -10,6 +10,7 @@ const (
 )
 
 func init() {
+	// ref: 95928be9b6f8
 	Register(Definition{
 		Key: KeyPipelineForkControlPlane, Category: CategoryDeploys, Kind: KindBool, Default: "false",
 		Env: "APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE", Apply: ApplyLive, Risk: RiskWeakensSecurity, TrueIsWeaker: true,

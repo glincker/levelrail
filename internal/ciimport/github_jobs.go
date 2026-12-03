@@ -20,6 +20,7 @@ var (
 )
 
 func (c *conv) githubJobs(jobs *yaml.Node, def *pipeline.Definition, env scopeEnv, defaultDir string) {
+	// ref: 627546d2fbaf
 	list := pairs(jobs)
 	ids, used := map[string]string{}, map[string]bool{}
 	for _, p := range list {

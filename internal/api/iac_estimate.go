@@ -10,6 +10,7 @@ import (
 
 // iacPlanEstimate prices a plan and checks capacity; any failure only drops detail.
 func (rt *Router) iacPlanEstimate(r *http.Request, st *iac.State, res []*iac.Resource, plan iac.Plan) (out *iac.PlanEstimate) {
+	// ref: 8a2fac3c5801
 	defer func() {
 		if p := recover(); p != nil {
 			rt.logger.Warn("api: iac plan estimate failed", slog.Any("panic", p))
