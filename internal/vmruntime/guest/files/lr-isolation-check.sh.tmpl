@@ -81,6 +81,13 @@ else
   add host_mounts fail "$mounts"
 fi
 
+# Fails closed: an unreadable mount table counts as writable.
+if writable=$(awk '$3 ~ /^(virtiofs|9p|fuse\.sshfs)$/ && $4 !~ /(^|,)ro(,|$)/ { n++ } END { print n+0 }' /proc/mounts) && [ "$writable" = 0 ]; then
+  add shares_readonly pass ok
+else
+  add shares_readonly fail "${writable:-unreadable}"
+fi
+
 if ip netns add $NS && ip link add lrchk0 type veth peer name lrchk1 && ip link set lrchk1 netns $NS \
   && ip addr add 10.99.99.1/24 dev lrchk0 && ip link set lrchk0 up \
   && ip netns exec $NS sh -c 'ip addr add 10.99.99.2/24 dev lrchk1 && ip link set lrchk1 up && ip link set lo up && ip route add default via 10.99.99.1' \

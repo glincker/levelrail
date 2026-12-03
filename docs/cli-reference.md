@@ -2574,14 +2574,17 @@ levelrail-cli vm stop
 levelrail-cli vm status [--json]
 levelrail-cli vm logs [--lines N]
 levelrail-cli vm shell
-levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port> <value>
+levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max> <value>
+levelrail-cli vm share add <absolute folder> [--guest-path /mnt/shares/NAME]
+levelrail-cli vm share rm <host folder|guest path>
+levelrail-cli vm share list [--json]
 levelrail-cli vm export [--encrypt AGE_RECIPIENT] <file>
 levelrail-cli vm upgrade --control-plane-bin PATH
 levelrail-cli vm reset --yes [--keep-credentials]
 levelrail-cli vm uninstall --yes
 levelrail-cli vm token (--check | --exchange --cookie-jar PATH) [--json]
 ```
-Runs Levelrail in a private Linux VM on macOS with no host folders mounted. `vm shell` opens a guest shell where the VM user has passwordless sudo, so the VM is the boundary. Settings live in a host file, and the environment only seeds it at `init`. An export archive holds the control plane database and its secrets. Keep it private; without `--encrypt` it is clear text. `vm logs` prints the control plane journal from the guest (`APP_VM_LOG_LINES`, default 200). See [Desktop runtime](/desktop-runtime) and [macOS runtime](/macos-runtime).
+Runs Levelrail in a private Linux VM on macOS with no host folders mounted unless you add one with `vm share add`. Shares are opt in, read-only and apply on the next start; the limit is `shares-max` (seeded by `APP_VM_SHARES_MAX`, default 8, at most 32). See [Shared folders](/desktop-runtime#shared-folders). `vm shell` opens a guest shell where the VM user has passwordless sudo, so the VM is the boundary. Settings live in a host file, and the environment only seeds it at `init`. An export archive holds the control plane database and its secrets. Keep it private; without `--encrypt` it is clear text. `vm logs` prints the control plane journal from the guest (`APP_VM_LOG_LINES`, default 200). See [Desktop runtime](/desktop-runtime) and [macOS runtime](/macos-runtime).
 
 ```
 levelrail-cli doctor macos [--json]

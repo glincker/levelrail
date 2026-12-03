@@ -754,6 +754,7 @@ var DispatchedVerbs = []string{
 	"set-version",
 	"settings",
 	"setup",
+	"share",
 	"shared-env",
 	"shell",
 	"shield",

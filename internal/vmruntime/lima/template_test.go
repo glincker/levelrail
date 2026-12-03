@@ -88,7 +88,7 @@ func TestRenderIsolationDefaults(t *testing.T) {
 
 func TestRenderSharesAreReadOnlyAndKeepAutoForwardOff(t *testing.T) {
 	s := testSettings()
-	s.Shares = []Share{{HostPath: "/Users/test/Documents/notes"}}
+	s.Shares = []Share{{HostPath: realDir(t)}}
 	m, _ := renderMap(t, s, RenderOptions{})
 
 	mounts := m["mounts"].([]any)
@@ -215,7 +215,7 @@ func TestLimaValidate(t *testing.T) {
 	}
 	for name, s := range map[string]Settings{"plain": testSettings(), "shares": func() Settings {
 		s := testSettings()
-		s.Shares = []Share{{HostPath: "/Users/test/Documents/notes"}}
+		s.Shares = []Share{{HostPath: realDir(t)}}
 		return s
 	}()} {
 		raw, err := Render(s, testLimits(), RenderOptions{})
@@ -240,7 +240,7 @@ var wildcard = regexp.MustCompile(`(^|[^0-9.])0\.0\.0\.0`)
 
 func TestRenderForwardOrderAndSSHDefaults(t *testing.T) {
 	s := testSettings()
-	s.Shares = []Share{{HostPath: "/Users/test/Documents/notes"}}
+	s.Shares = []Share{{HostPath: realDir(t)}}
 	m, _ := renderMap(t, s, RenderOptions{})
 	fw := m["portForwards"].([]any)
 	if len(fw) != 3 {
@@ -291,7 +291,7 @@ func TestCheckHome(t *testing.T) {
 }
 
 func TestShareRejectsSymlinksCaseAndDotfiles(t *testing.T) {
-	root := t.TempDir()
+	root := realDir(t)
 	home := filepath.Join(root, "home")
 	data := filepath.Join(root, "data")
 	for _, d := range []string{filepath.Join(home, ".ssh"), filepath.Join(home, "Library", "Keychains"), filepath.Join(home, ".hidden"), filepath.Join(home, "ok"), data, filepath.Join(root, "outside")} {
@@ -324,5 +324,64 @@ func TestShareRejectsSymlinksCaseAndDotfiles(t *testing.T) {
 	}
 	if err := (Share{HostPath: filepath.Join(home, "ok") + "/"}).validate(l); err == nil {
 		t.Error("trailing slash path must be rejected as not clean")
+	}
+}
+
+// realDir is an existing folder with no symlink in its path, as shares require.
+func realDir(t *testing.T) string {
+	t.Helper()
+	d, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+func TestShareFailsClosed(t *testing.T) {
+	root := realDir(t)
+	home := filepath.Join(root, "home")
+	data := filepath.Join(home, "Library", "Application Support", "Levelrail", "vm")
+	ok, linked := filepath.Join(home, "ok"), filepath.Join(home, "dotfiles", "secrets")
+	for _, d := range []string{data, ok, linked, filepath.Join(root, "disk", ".ssh")} {
+		if err := os.MkdirAll(d, 0o750); err != nil {
+			t.Fatal(err)
+		}
+	}
+	file := filepath.Join(home, "file")
+	if err := os.WriteFile(file, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for link, target := range map[string]string{filepath.Join(home, ".secrets"): linked, filepath.Join(home, "alias"): ok} {
+		if err := os.Symlink(target, link); err != nil {
+			t.Fatal(err)
+		}
+	}
+	l := DefaultLimits(16384, 8, 0, home, data)
+	for _, p := range []string{
+		"/", "/etc", "/private", "/System/Volumes/Data", "/Library/Keychains", "/Volumes", "/Volumes/Backup",
+		home, data, filepath.Dir(data), file, filepath.Join(home, "missing"), filepath.Join(home, "alias"),
+		linked, filepath.Dir(linked), filepath.Join(root, "disk", ".ssh"), ok + "/{{.Home}}",
+	} {
+		if err := (Share{HostPath: p}).validate(l); err == nil {
+			t.Errorf("%s must be rejected", p)
+		}
+	}
+	for _, g := range []string{"/mnt/lima-cidata", "/mnt/shares", "/mnt/shares/a/b", "/mnt/shares/..", "/mnt/shares/a b"} {
+		if err := (Share{HostPath: ok, GuestPath: g}).validate(l); err == nil {
+			t.Errorf("guest path %s must be rejected", g)
+		}
+	}
+	if err := (Share{HostPath: ok}).validate(Limits{}); err == nil {
+		t.Error("unknown home and data dirs must reject")
+	}
+	s := testSettings()
+	s.Shares = []Share{{HostPath: ok}, {HostPath: ok, GuestPath: "/mnt/shares/again"}}
+	if err := s.Validate(l); err == nil {
+		t.Error("the same folder twice must be rejected")
+	}
+	s.Shares, s.SharesMax = []Share{{HostPath: ok}}, 0
+	l.SharesMax = 0
+	if err := s.Validate(l); err == nil {
+		t.Error("a zero limit must allow no shares")
 	}
 }

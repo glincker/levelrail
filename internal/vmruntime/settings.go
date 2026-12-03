@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -32,6 +33,7 @@ const (
 	EnvIngressPort     = "APP_VM_INGRESS_PORT"
 	EnvUpgradeHealth   = "APP_VM_UPGRADE_HEALTH_TIMEOUT"
 	EnvSocketPathMax   = "APP_VM_SOCKET_PATH_MAX"
+	EnvSharesMax       = "APP_VM_SHARES_MAX"
 	DefaultBootTimeout = 180 * time.Second
 	// DefaultUpgradeHealth is how long vm upgrade waits for the new control plane before rolling back.
 	DefaultUpgradeHealth = 5 * time.Minute
@@ -63,6 +65,14 @@ type Applied struct {
 	DiskGiB       int `json:"disk_gib"`
 	DashboardPort int `json:"dashboard_port"`
 	IngressPort   int `json:"ingress_port"`
+	// Shares are the folders mounted at that start.
+	Shares []Share `json:"shares,omitempty"`
+}
+
+// Share is one opted-in host folder, always mounted read-only.
+type Share struct {
+	HostPath  string `json:"host_path"`
+	GuestPath string `json:"guest_path"`
 }
 
 // Settings is the host settings file. Ports are host loopback ports.
@@ -74,6 +84,9 @@ type Settings struct {
 	DashboardPort int      `json:"dashboard_port"`
 	IngressPort   int      `json:"ingress_port"`
 	Applied       *Applied `json:"applied,omitempty"`
+	// Shares is empty unless the user opts in with `vm share add`.
+	Shares    []Share `json:"shares,omitempty"`
+	SharesMax int     `json:"shares_max,omitempty"`
 	// UpgradeHealth is a Go duration, seeded from env at init; the stored value wins.
 	UpgradeHealth string         `json:"upgrade_health_timeout,omitempty"`
 	UpgradeBackup *UpgradeBackup `json:"upgrade_backup,omitempty"`
@@ -175,13 +188,14 @@ type Lookup func(string) (string, bool)
 // Ports stay 0 when unset: the caller picks free ones.
 func SeedFromEnv(env Lookup) (Settings, error) {
 	d := lima.DefaultSettings()
-	s := Settings{Version: SchemaVersion, MemoryMiB: d.MemoryMiB, CPUs: d.CPUs, DiskGiB: d.DiskGiB}
+	s := Settings{Version: SchemaVersion, MemoryMiB: d.MemoryMiB, CPUs: d.CPUs, DiskGiB: d.DiskGiB, SharesMax: lima.DefaultSharesMax}
 	for _, f := range []struct {
 		name string
 		dst  *int
 	}{
 		{EnvMemoryMiB, &s.MemoryMiB}, {EnvCPUs, &s.CPUs}, {EnvDiskGiB, &s.DiskGiB},
 		{EnvDashboardPort, &s.DashboardPort}, {EnvIngressPort, &s.IngressPort},
+		{EnvSharesMax, &s.SharesMax},
 	} {
 		v, err := IntEnv(env, f.name, *f.dst)
 		if err != nil {
@@ -241,6 +255,9 @@ func Limits(env Lookup, hostMemMiB, hostCPUs int, homeDir, dataDir string) (lima
 		return l, err
 	}
 	l.MemoryMinMiB = minMiB
+	if l.SharesMax, err = IntEnv(env, EnvSharesMax, lima.DefaultSharesMax); err != nil {
+		return l, err
+	}
 	return l, nil
 }
 
@@ -249,6 +266,12 @@ func (s Settings) ToLima() lima.Settings {
 	l := lima.DefaultSettings()
 	l.MemoryMiB, l.CPUs, l.DiskGiB = s.MemoryMiB, s.CPUs, s.DiskGiB
 	l.DashboardPort, l.IngressPort = s.DashboardPort, s.IngressPort
+	l.SharesMax = s.SharesMax
+	for _, sh := range s.Shares {
+		l.Shares = append(l.Shares, lima.Share{HostPath: sh.HostPath, GuestPath: sh.GuestPath})
+	}
+	// The upgrade path renders the check script from here, without Render.
+	l.Guest.ExpectedShares = len(l.Shares)
 	return l
 }
 
@@ -271,6 +294,9 @@ func (s Settings) Pending() []string {
 	add("disk", s.DiskGiB, s.Applied.DiskGiB)
 	add("dashboard-port", s.DashboardPort, s.Applied.DashboardPort)
 	add("ingress-port", s.IngressPort, s.Applied.IngressPort)
+	if !slices.Equal(s.Shares, s.Applied.Shares) {
+		out = append(out, "shares")
+	}
 	return out
 }
 

@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -318,6 +319,9 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	}
 	if err := e.requireRunning(ctx); err != nil {
 		return err
+	}
+	if slices.Contains(s.Pending(), "shares") {
+		return errors.New("shared folders changed since the last start; run `levelrail vm stop` and `levelrail vm start` first")
 	}
 	l, err := e.limits(lookupEnv)
 	if err != nil {

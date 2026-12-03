@@ -87,7 +87,10 @@ const vmUsage = `Usage:
   %[1]s vm status [--json]
   %[1]s vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
   %[1]s vm shell   (a guest shell; the VM user has passwordless sudo, the VM is the boundary)
-  %[1]s vm set <memory|cpus|disk|dashboard-port|ingress-port> <value>
+  %[1]s vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max> <value>
+  %[1]s vm share add <absolute folder> [--guest-path /mnt/shares/NAME]
+  %[1]s vm share rm <host folder|guest path>
+  %[1]s vm share list [--json]
   %[1]s vm export [--encrypt AGE_RECIPIENT] <file>
   %[1]s vm upgrade --control-plane-bin PATH
   %[1]s vm reset --yes [--keep-credentials]
@@ -95,7 +98,8 @@ const vmUsage = `Usage:
   %[1]s vm destroy --yes   (same as uninstall: deletes the VM and all its data)
   %[1]s vm token (--check | --exchange --cookie-jar PATH) [--json]
 
-Runs Levelrail in a private Linux VM with no host folders mounted (macOS, experimental).
+Runs Levelrail in a private Linux VM with no host folders mounted unless you share one (macOS, experimental).
+Shared folders are opt in, always read-only and apply on the next start.
 Enable with APP_VM_EXPERIMENTAL=on. Settings live in a host file; env only seeds it at init.
 
 Flags:
@@ -117,6 +121,7 @@ Flags:
 An export archive holds the control plane database and its secrets. Keep it private; without
 --encrypt it is clear text. The token is never printed: --check tests it, --exchange uses it.
 
+Limits: APP_VM_SHARES_MAX (8, stored in the settings file, at most 32).
 Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_SOCKET_PATH_MAX (104).
 Limits: APP_VM_MEMORY_MAX_PERCENT (50), APP_VM_MEMORY_MIN_MIB (2048), APP_VM_BOOT_TIMEOUT (180s).
 `
@@ -206,10 +211,13 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	sub := args[0]
 	switch sub {
-	case "init", "start", "stop", "status", "logs", "shell", "set", "export", "upgrade", "reset", "uninstall", "destroy", "token":
+	case "init", "start", "stop", "status", "logs", "shell", "set", "share", "export", "upgrade", "reset", "uninstall", "destroy", "token":
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, stop, status, logs, shell, set, export, upgrade, reset, uninstall, destroy, token)\n", prog, sub)
+		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, stop, status, logs, shell, set, share, export, upgrade, reset, uninstall, destroy, token)\n", prog, sub)
 		return exitUsage
+	}
+	if sub == "share" {
+		return env.share(ctx, prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	f, rest, err := parseVMFlags(prog, sub, args[1:], stderr)
 	if err != nil {
@@ -582,6 +590,14 @@ func (e *vmEnv) start(ctx context.Context, bin string, stdout io.Writer, lookupE
 		e.failClosed(ctx)
 		return fmt.Errorf("%w; the VM was stopped (limit %s)", err, timeout)
 	}
+	// Recorded once the guest is up, so mounted shares are known even if a later step fails.
+	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort, Shares: s.Shares}
+	if inst.Status != "Running" {
+		if err := vmruntime.Save(e.settingsPath, s); err != nil {
+			e.failClosed(ctx)
+			return fmt.Errorf("%w; the VM was stopped", err)
+		}
+	}
 	if err := e.installAdmin(bctx); err != nil {
 		e.failClosed(ctx)
 		return fmt.Errorf("%w; the VM was stopped", err)
@@ -593,10 +609,6 @@ func (e *vmEnv) start(ctx context.Context, bin string, stdout io.Writer, lookupE
 	url := vmruntime.DashboardURL(s.DashboardPort)
 	if err := e.waitDashboard(bctx, s.DashboardPort, deadline); err != nil {
 		return fmt.Errorf("%w (the VM is running; check `levelrail vm status`)", err)
-	}
-	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort}
-	if err := vmruntime.Save(e.settingsPath, s); err != nil {
-		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "Dashboard: %s\nDesktop token: %s (inside the VM, root only)\n", url, vmGuestToken)
 	return nil
@@ -786,7 +798,7 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 		State: "not created", MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB,
 		DashboardURL: vmruntime.DashboardURL(s.DashboardPort), IngressPort: s.IngressPort,
 		Forwards: []string{fmt.Sprintf("127.0.0.1:%d -> dashboard (%s)", s.DashboardPort, vmruntime.DashboardHost), fmt.Sprintf("127.0.0.1:%d -> app ingress", s.IngressPort)},
-		Shares:   []string{}, Pending: s.Pending(), Isolation: "unknown (VM not running)",
+		Shares:   shareLines(s, inst != nil && inst.Status == "Running"), Pending: s.Pending(), Isolation: "unknown (VM not running)",
 		ImageOverride: lima.ImageOverrideFromEnv() != "", Notes: vmNotes,
 		LimaHomeShort: e.limaShort, UpgradeBackup: s.UpgradeBackup,
 	}
@@ -841,7 +853,12 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 	for _, f := range r.Forwards {
 		_, _ = fmt.Fprintf(stdout, "Forward:    %s\n", f)
 	}
-	_, _ = fmt.Fprintln(stdout, "Shares:     none")
+	if len(r.Shares) == 0 {
+		_, _ = fmt.Fprintln(stdout, "Shares:     none")
+	}
+	for _, sh := range r.Shares {
+		_, _ = fmt.Fprintf(stdout, "Share:      %s\n", sh)
+	}
 	if r.DiskUsage != "" {
 		_, _ = fmt.Fprintf(stdout, "Disk use:   %s\n", r.DiskUsage)
 	}
@@ -887,8 +904,13 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 		next.DashboardPort = n
 	case "ingress-port":
 		next.IngressPort = n
+	case "shares-max":
+		if n < 1 || n > lima.SharesCeiling {
+			return fmt.Errorf("shares-max must be 1 to %d", lima.SharesCeiling)
+		}
+		next.SharesMax = n
 	default:
-		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port)", key)
+		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max)", key)
 	}
 	l, err := e.limits(lookupEnv)
 	if err != nil {

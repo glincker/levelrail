@@ -2,6 +2,7 @@ package guest
 
 import (
 	"net/netip"
+	"os/exec"
 	"regexp"
 	"strings"
 	"testing"
@@ -53,7 +54,7 @@ func TestFilesAndUnits(t *testing.T) {
 		t.Error("docker must publish to loopback by default")
 	}
 	chk := byPath[CheckScriptPath].Content
-	for _, want := range []string{StatusPath, "host_unreachable", "lan_unreachable", "no_wildcard_publish"} {
+	for _, want := range []string{StatusPath, "host_unreachable", "lan_unreachable", "no_wildcard_publish", "shares_readonly"} {
 		if !strings.Contains(chk, want) {
 			t.Errorf("check script lacks %q", want)
 		}
@@ -173,5 +174,27 @@ func TestAppNetworkPoolInsideAllowedRange(t *testing.T) {
 		if f.Path == CheckScriptPath && !strings.Contains(f.Content, "app_pool_allowed") {
 			t.Error("isolation check must verify the app pool")
 		}
+	}
+}
+
+func TestSharesReadonlyProgramCountsWritableMounts(t *testing.T) {
+	files, err := Files(DefaultOptions(), Sidecar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var program string
+	for _, f := range files {
+		if m := regexp.MustCompile(`writable=\$\(awk '([^']+)'`).FindStringSubmatch(f.Content); m != nil {
+			program = m[1]
+		}
+	}
+	if program == "" {
+		t.Fatal("awk program not found in the check script")
+	}
+	cmd := exec.Command("awk", program) //nolint:gosec // program comes from our embedded script
+	cmd.Stdin = strings.NewReader("a /mnt/shares/a virtiofs ro,relatime 0 0\nb /mnt/shares/b virtiofs rw,relatime 0 0\nc /x 9p relatime,errors=remount-ro 0 0\n/dev/vda1 / ext4 rw 0 0\n")
+	out, err := cmd.Output()
+	if err != nil || strings.TrimSpace(string(out)) != "2" {
+		t.Fatalf("writable count = %q, %v", out, err)
 	}
 }

@@ -86,6 +86,34 @@ x-levelrail-domains:
 
 The install form does this when you set the domain. OpenClaw refuses proxied requests until `gateway.trustedProxies` lists the ingress network, so the template writes it on first start to `openclaw.json` from its `TRUSTED_PROXY_CIDR` setting (default `172.30.0.0/15`, the VM app network pool). Keep that setting equal to `APP_NETWORK_POOL`.
 
+## Shared folders
+
+Nothing is shared until you add a folder. Every share is read-only, and writable shares do not exist.
+
+```bash
+levelrail-cli vm share add /Users/me/projects/site
+levelrail-cli vm share add "/Users/me/Reference Docs" --guest-path /mnt/shares/reference
+levelrail-cli vm share list
+levelrail-cli vm share rm /mnt/shares/reference
+levelrail-cli vm stop
+levelrail-cli vm start
+```
+
+A share appears in the VM under `/mnt/shares/<name>`. Adding or removing one takes effect on the next start. Until then, `vm status` and `vm share list` mark it as waiting, or as removed but still mounted. `vm upgrade` is refused while a share change is waiting.
+
+Everything inside a shared folder is readable in the VM, hidden files such as `.env` included. Share the smallest folder that does the job.
+
+These are refused, both on `share add` and again on every start:
+
+- the filesystem root, your home folder and any folder above it, and a whole volume under `/Volumes`
+- system folders such as `/System`, `/Library`, `/etc` and `/usr`, and other users' home folders
+- the Levelrail VM data folder, `~/Library`, `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.kube`, `~/.docker`, `~/.config` and every other hidden entry at the top of your home, plus folders named like those credential stores anywhere
+- any path that goes through a symlink (give the real path), anything that is not an existing folder, and folders that a hidden symlink in your home points into
+
+If a shared folder is moved, deleted or replaced by a symlink, the VM does not start until you run `vm share rm` for it.
+
+Using a shared folder as an app bind mount is not verified yet.
+
 ## Resources and limits
 
 Settings live in `settings.json`. Environment variables only seed that file at init. After init, change settings with `vm set`.
@@ -96,6 +124,7 @@ levelrail-cli vm set cpus 2
 levelrail-cli vm set disk 40
 levelrail-cli vm set dashboard-port 8090
 levelrail-cli vm set ingress-port 8891
+levelrail-cli vm set shares-max 8
 ```
 
 | Setting | Default | Limit | Env (seeds at init) |
@@ -105,8 +134,9 @@ levelrail-cli vm set ingress-port 8891
 | disk | 30 GiB | 10 to 1024 GiB, and it can only grow | `APP_VM_DISK_GIB` |
 | dashboard-port | first free loopback port | a loopback port that is not in use | `APP_VM_DASHBOARD_PORT` |
 | ingress-port | first free loopback port from 8880 | a loopback port that is not in use | `APP_VM_INGRESS_PORT` |
+| shares-max | 8 | 1 to 32 shared folders | `APP_VM_SHARES_MAX` |
 
-A change to memory, CPUs or ports takes effect on the next start. `vm set` says so when the VM is running. The boot timeout defaults to 180 seconds and is set with `APP_VM_BOOT_TIMEOUT`.
+A change to memory, CPUs, ports or shared folders takes effect on the next start. `vm set` says so when the VM is running. The boot timeout defaults to 180 seconds and is set with `APP_VM_BOOT_TIMEOUT`.
 
 Disk grows only. Shrinking is refused, and a disk increase is applied on the next start. The disk grow was tested once, from 10 GiB to 12 GiB.
 
@@ -123,10 +153,10 @@ Real use with apps such as OpenClaw, and use on an 8 GB machine, is not measured
 
 ## What the isolation guarantees
 
-On every start, the guest runs a nine-check self-check, and `vm status` shows the result. The checks are `rules_loaded`, `publish_loopback`, `no_wildcard_publish`, `no_docker_tcp`, `app_pool_allowed`, `host_mounts`, `host_unreachable`, `lan_unreachable` and `dns_allowed`. A failing check stops the VM.
+On every start, the guest runs a ten-check self-check, and `vm status` shows the result. The checks are `rules_loaded`, `publish_loopback`, `no_wildcard_publish`, `no_docker_tcp`, `app_pool_allowed`, `host_mounts`, `shares_readonly`, `host_unreachable`, `lan_unreachable` and `dns_allowed`. A failing check stops the VM.
 
-- **No host files.** Nothing from your Mac is mounted, and your home directory is not visible in the guest.
-- **Shared folders are off.** `vm status` prints `Shares: none`. No share command exists in this release.
+- **No host files by default.** Nothing from your Mac is mounted unless you share a folder, and your home folder cannot be shared.
+- **Shares are read-only.** `host_mounts` checks the number of mounts and `shares_readonly` checks that each is mounted read-only in the guest. Root inside the guest could try to remount one; whether the Mac side also refuses writes is not yet proven.
 - **Only two ports leave the VM.** The dashboard and the app ingress are forwarded, both to loopback on your Mac. Other guest ports are not forwarded automatically.
 - **No Docker socket on the host.** The host needs no Docker installation.
 - **No host clipboard or sound device.**
@@ -139,7 +169,7 @@ On every start, the guest runs a nine-check self-check, and `vm status` shows th
 - **Passwordless sudo in the guest** is accepted, because the VM is the boundary. Anything running as the guest user can become root there.
 - **Host-network containers are blocked at the firewall, but not rejected at deploy time.** Rejecting `network_mode: host` in the deployer is still a follow-up.
 - **The guest sshd listens on all addresses,** on port 22. It is protected only by the guest input firewall.
-- **Shared folders are not available yet.** When they ship, they are planned as explicit, read-only by default and opt-in, one folder at a time.
+- **Shared folders reduce isolation.** With a share, the VM leaves Lima plain mode, and a catch-all rule keeps automatic port forwarding off.
 - **Lima overrides are refused.** Init and start refuse to run if the private Lima home has `default.yaml`, `override.yaml` or `always.yaml`, because Lima merges them into every instance.
 - **Not a host for other people.** The desktop runtime is for running apps for yourself. It is not a way to host public apps.
 - **Linux and Windows have no VM and make no isolation claim.**
@@ -197,16 +227,12 @@ levelrail-cli vm start
 - `the VM already exists`: use `vm set` to change settings.
 - `the VM is not running`: run `vm start` before `vm shell`.
 
-## Commands planned, not yet in the CLI
-
-These are planned. They do not exist in the `vm` command yet: `vm export`, `vm reset`, `vm upgrade`, `vm uninstall` and `vm token`.
-
 ## Not yet proven
 
 - Intel Macs.
 - Windows, and WSL2, which is design only.
 - Linux desktops, which have no VM and no isolation claim.
-- Shared folders, which are not implemented.
+- Shared folders on a real Mac: the mounts, read-only enforcement by the Mac side, switching an existing VM out of plain mode and back, and symlinks inside a shared folder.
 - Upgrading an existing VM. The old guest unit stays until provisioning runs again, and only a fresh `vm init` was tested.
 - Amd64 images, and Rosetta.
 - Rejecting `network_mode: host` at deploy time.
