@@ -204,6 +204,8 @@
     "details": "Details",
     "notices_one": "{{count}} notice",
     "notices_other": "{{count}} notices",
+    "warnings_one": "{{count}} warning",
+    "warnings_other": "{{count}} warnings",
     "showSnoozed_one": "Show {{count}} snoozed",
     "showSnoozed_other": "Show {{count}} snoozed"
   },
@@ -340,7 +342,7 @@
   },
   "restoreDue": {
     "title": "Test a restore",
-    "body": "You have a backup, but no restore has been tested yet. A backup you never restored is a guess.",
+    "body": "No restore has been tested yet.",
     "action": "Test a restore",
     "dismiss": "Dismiss"
   },
@@ -418,6 +420,22 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    }
+  },
+  "quiet": {
+    "label": "Notices",
+    "details": "Details",
+    "review": "Review",
+    "copied": "Copied",
+    "autoUpdate": {
+      "title": "Automatic updates on",
+      "line": "Nightly, backup first, rolls back on failure.",
+      "dismiss": "Dismiss the automatic updates notice",
+      "window": "Window",
+      "cron": "{{cron}}, {{minutes}} min",
+      "channel": "Channel",
+      "turnOff": "Turn off",
+      "copy": "Copy command"
     }
   }
 }

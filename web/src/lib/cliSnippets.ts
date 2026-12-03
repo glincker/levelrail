@@ -15,6 +15,7 @@ export const cliSnippets = {
   open: (app: string, client = activeClient()) => `${client} open ${app}`,
   up: (client = activeClient()) => `${client} up`,
   upgrade: (client = activeClient()) => `${client} upgrade --apply`,
+  updatesDisable: (client = activeClient()) => `${client} updates disable`,
 }
 
 // ref: f46ee9fce23c
