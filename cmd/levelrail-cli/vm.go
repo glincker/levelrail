@@ -73,6 +73,8 @@ type vmEnv struct {
 	probe        func(ctx context.Context, port int) error
 	needsSetup   func(ctx context.Context, port int) (bool, error)
 	sleep        func(time.Duration)
+	startWatch   func() error // spawns `vm watch` detached
+	docker       func(ctx context.Context, args ...string) ([]byte, error)
 	limaHome     string // empty means dataDir/lima
 	limaShort    bool
 }
@@ -93,7 +95,11 @@ const vmUsage = `Usage:
   %[1]s vm status [--json]
   %[1]s vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
   %[1]s vm shell   (a guest shell; the VM user has passwordless sudo, the VM is the boundary)
-  %[1]s vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max> <value>
+  %[1]s vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
+  %[1]s vm set docker-socket <on|off>   (off by default; ISOLATION IS REDUCED while on)
+  %[1]s vm docker-context [--apply]
+  %[1]s vm recheck   (run the isolation check now; a failure stops the VM)
+  %[1]s vm watch     (recheck on the interval while host Docker access is on; vm start runs it)
   %[1]s vm share add <absolute folder> [--guest-path /mnt/shares/NAME]
   %[1]s vm share rm <host folder|guest path>
   %[1]s vm share list [--json]
@@ -112,6 +118,13 @@ Runs Levelrail in a private Linux VM with no host folders mounted unless you sha
 Shared folders are opt in, always read-only and apply on the next start.
 Enable with APP_VM_EXPERIMENTAL=on. Settings live in a host file; env only seeds it at init.
 
+Host Docker access (docker-socket on) gives the docker command on this Mac the VM's engine through
+a private unix socket. Isolation is reduced while it is on: containers started that way skip
+Levelrail's deploy rules, and a privileged one can read VM data and remove the firewall that keeps
+the VM off this Mac and your network. The host rechecks isolation every isolation-recheck seconds
+(60 to 3600, default 300) and stops the VM on failure; a privileged container can still fake the
+result. docker-context never changes your current docker context.
+
 Flags:
   --memory MiB             VM memory (env APP_VM_MEMORY_MIB, default 3072)
   --cpus N                 VM CPUs (env APP_VM_CPUS, default 2)
@@ -123,6 +136,7 @@ Flags:
   --print-password         init: deprecated, prints the registration link even when not on a terminal
   --json                   status: print JSON
 
+  --apply                  docker-context: create the "levelrail" context with the docker on PATH
   --encrypt RECIPIENT      export: encrypt with an age X25519 public key (age1...)
   --yes                    reset, uninstall, destroy: confirm the deletion listed first
   --keep-credentials       reset: keep the first-admin credentials file
@@ -132,6 +146,7 @@ An export archive holds the control plane database and its secrets. Keep it priv
 --encrypt it is clear text. The token is never printed: --check tests it, --exchange uses it.
 
 Limits: APP_VM_SHARES_MAX (8, stored in the settings file, at most 32).
+Seeds: APP_VM_DOCKER_SOCKET (off), APP_VM_ISOLATION_RECHECK_SEC (300), read at vm init only.
 Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_SOCKET_PATH_MAX (104).
 Limits: APP_VM_MEMORY_MAX_PERCENT (50), APP_VM_MEMORY_MIN_MIB (2048), APP_VM_BOOT_TIMEOUT (180s).
 `
@@ -173,7 +188,7 @@ type vmFlags struct {
 	memory, cpus, disk, dashPort, ingPort, lines int
 	bin                                          string
 	noStart, jsonOut, printPassword              bool
-	yes, keepCreds, check, exchange              bool
+	yes, keepCreds, check, exchange, apply       bool
 	encrypt, cookieJar                           string
 }
 
@@ -193,6 +208,8 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to copy into the guest")
 	case "start":
 		fs.StringVar(&f.bin, "control-plane-bin", "", "linux control plane binary to copy into the guest")
+	case "docker-context":
+		fs.BoolVar(&f.apply, "apply", false, "create the docker context (never switches to it)")
 	case "status":
 		fs.BoolVar(&f.jsonOut, "json", false, "print the result as JSON")
 	case "logs":
@@ -221,9 +238,9 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	sub := args[0]
 	switch sub {
-	case "init", "start", "stop", "status", "logs", "shell", "set", "share", "export", "upgrade", "reset", "uninstall", "destroy", "token":
+	case "init", "start", "stop", "status", "logs", "shell", "set", "share", "export", "upgrade", "reset", "uninstall", "destroy", "token", "docker-context", "recheck", "watch":
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, stop, status, logs, shell, set, share, export, upgrade, reset, uninstall, destroy, token)\n", prog, sub)
+		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, stop, status, logs, shell, set, share, export, upgrade, reset, uninstall, destroy, token, docker-context, recheck, watch)\n", prog, sub)
 		return exitUsage
 	}
 	if sub == "share" {
@@ -278,6 +295,12 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 		err = env.reset(ctx, uninstall, f.keepCreds, stdout)
 	case "token":
 		err = env.token(ctx, f, stdout)
+	case "docker-context":
+		err = env.dockerContext(ctx, f.apply, stdout)
+	case "recheck":
+		err = env.recheck(ctx, stdout, lookupEnv)
+	case "watch":
+		err = env.watch(ctx, stdout, lookupEnv)
 	}
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s vm %s: %v\n", prog, sub, err)
@@ -403,6 +426,9 @@ func (e *vmEnv) render(s vmruntime.Settings, l lima.Limits) ([]byte, error) {
 	}
 	ls := pinned.ToLima()
 	ls.Sidecar = vmSidecar(s)
+	if s.DockerSocket {
+		ls.DockerSocketHostPath = e.dockerSocketPath()
+	}
 	return lima.Render(ls, l, lima.RenderOptions{Arch: e.arch, ImageSHA256Override: lima.ImageOverrideFromEnv()})
 }
 
@@ -545,7 +571,8 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(e.limaDir(), 0o700); err != nil {
+	// The data folder is separate when a short Lima home is in use.
+	if err := errors.Join(os.MkdirAll(e.limaDir(), 0o700), os.MkdirAll(e.dataDir, 0o700)); err != nil {
 		return err
 	}
 	if err := e.ensureAdmin(stdout, lookupEnv); err != nil {
@@ -656,6 +683,10 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		if err := e.prepareStart(bctx, &s, l, stdout); err != nil {
 			return err
 		}
+		if err := e.markStarting(deadline); err != nil {
+			return err
+		}
+		defer e.clearStarting()
 		_, _ = fmt.Fprintln(stdout, "Starting the VM...")
 		if _, err := e.runner.Run(bctx, "start", "--tty=false", vmInstance); err != nil {
 			e.failClosed(ctx)
@@ -671,11 +702,15 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		e.failClosed(ctx)
 		return fmt.Errorf("%w; the VM was stopped (limit %s)", err, timeout)
 	}
+	before := s
 	// Recorded once the guest is up, so mounted shares are known even if a later step fails.
-	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort, Shares: s.Shares}
+	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort, Shares: s.Shares, DockerSocket: s.DockerSocket}
+	if s.DockerSocket {
+		s.Applied.RecheckSec = s.RecheckInterval()
+	}
 	if inst.Status != "Running" {
 		// Applied is what this boot mounted, even if the stored settings changed meanwhile.
-		if err := e.updateSettings(func(cur *vmruntime.Settings) { cur.Applied = s.Applied }); err != nil {
+		if err := e.updateSettings(func(cur *vmruntime.Settings) { cur.Applied, cur.LastRecheck = s.Applied, nil }); err != nil {
 			e.failClosed(ctx)
 			return fmt.Errorf("%w; the VM was stopped", err)
 		}
@@ -687,6 +722,17 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 	if err := e.installBinary(bctx, bin); err != nil {
 		e.failClosed(ctx)
 		return fmt.Errorf("%w; the VM was stopped", err)
+	}
+	live := before
+	if inst.Status != "Running" {
+		live = s
+	}
+	// Before the dashboard wait, which can fail and leave the VM up: an open socket must not run unwatched.
+	if e.socketActive(live, true) {
+		if err := e.guardSocket(stdout); err != nil {
+			e.failClosed(ctx)
+			return fmt.Errorf("%w; the VM was stopped", err)
+		}
 	}
 	url := vmruntime.DashboardURL(s.DashboardPort)
 	if err := e.waitDashboard(bctx, s.DashboardPort, deadline); err != nil {
@@ -725,6 +771,9 @@ func (e *vmEnv) prepareStart(ctx context.Context, s *vmruntime.Settings, l lima.
 		return err
 	}
 	if err := os.MkdirAll(e.instanceDir(), 0o700); err != nil {
+		return err
+	}
+	if err := e.prepareSocketDir(s.DockerSocket); err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(e.instanceDir(), "lima.yaml"), yaml, 0o600); err != nil {
@@ -837,6 +886,7 @@ func (e *vmEnv) stop(ctx context.Context, stdout io.Writer) error {
 	if _, err := e.runner.Run(ctx, "stop", vmInstance); err != nil {
 		return err
 	}
+	e.endWatch()
 	_, _ = fmt.Fprintln(stdout, "Stopped.")
 	return nil
 }
@@ -895,6 +945,7 @@ type vmStatusReport struct {
 	Shares           []string                 `json:"shares"`
 	Pending          []string                 `json:"pending_restart"`
 	EnvDiffers       []string                 `json:"env_differs,omitempty"`
+	DockerSocket     vmDockerStatus           `json:"docker_socket"`
 	Isolation        string                   `json:"isolation"`
 	IsolationInfo    []guest.Check            `json:"isolation_checks,omitempty"`
 	DiskUsage        string                   `json:"disk_usage,omitempty"`
@@ -960,7 +1011,10 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 			r.DiskUsage = strings.Join(strings.Fields(strings.ReplaceAll(string(out), "\n", " ")), " ")
 		}
 	}
-	e.guardStatus(ctx, &r, s, inst != nil && inst.Status == "Running")
+	if err := e.dockerStatus(ctx, &r, s, inst != nil && inst.Status == "Running"); err != nil {
+		return err
+	}
+	e.guardStatus(ctx, &r, s, r.State == "running")
 	if jsonOut {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
@@ -988,6 +1042,9 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 	if r.ImageOverride {
 		_, _ = fmt.Fprintln(stdout, "Warning:    image override active (testing only)")
 	}
+	for _, line := range r.DockerSocket.lines() {
+		_, _ = fmt.Fprintln(stdout, line)
+	}
 	for _, n := range r.Notes {
 		_, _ = fmt.Fprintf(stdout, "Note:       %s\n", n)
 	}
@@ -1004,6 +1061,9 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 	s, err := e.load()
 	if err != nil {
 		return err
+	}
+	if key == "docker-socket" {
+		return e.setDockerSocket(ctx, s, value, stdout, lookupEnv)
 	}
 	n, err := strconv.Atoi(strings.TrimSpace(value))
 	if err != nil {
@@ -1029,8 +1089,13 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 			return fmt.Errorf("shares-max must be 1 to %d", lima.SharesCeiling)
 		}
 		next.SharesMax = n
+	case "isolation-recheck":
+		if n < guest.MinRecheckSec || n > guest.MaxRecheckSec {
+			return fmt.Errorf("isolation-recheck must be %d to %d seconds", guest.MinRecheckSec, guest.MaxRecheckSec)
+		}
+		next.RecheckSec = n
 	default:
-		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max)", key)
+		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max, docker-socket, isolation-recheck)", key)
 	}
 	l, err := e.limits(lookupEnv)
 	if err != nil {
@@ -1043,11 +1108,7 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "%s set to %d.\n", key, n)
-	if inst, ierr := e.instance(ctx); ierr == nil && inst != nil && inst.Status == "Running" {
-		_, _ = fmt.Fprintln(stdout, "Restart needed: run `levelrail vm stop` then `levelrail vm start`.")
-	} else {
-		_, _ = fmt.Fprintln(stdout, "Applies on the next `levelrail vm start`.")
-	}
+	e.printRestartHint(ctx, stdout)
 	return nil
 }
 

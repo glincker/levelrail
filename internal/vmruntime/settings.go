@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/vmruntime/guest"
 	"github.com/glincker/levelrail/internal/vmruntime/lima"
 )
 
@@ -34,6 +35,8 @@ const (
 	EnvUpgradeHealth   = "APP_VM_UPGRADE_HEALTH_TIMEOUT"
 	EnvSocketPathMax   = "APP_VM_SOCKET_PATH_MAX"
 	EnvSharesMax       = "APP_VM_SHARES_MAX"
+	EnvDockerSocket    = "APP_VM_DOCKER_SOCKET"
+	EnvRecheckSec      = "APP_VM_ISOLATION_RECHECK_SEC"
 	DefaultBootTimeout = 180 * time.Second
 	// DefaultUpgradeHealth is how long vm upgrade waits for the new control plane before rolling back.
 	DefaultUpgradeHealth = 5 * time.Minute
@@ -66,7 +69,16 @@ type Applied struct {
 	DashboardPort int `json:"dashboard_port"`
 	IngressPort   int `json:"ingress_port"`
 	// Shares are the folders mounted at that start.
-	Shares []Share `json:"shares,omitempty"`
+	Shares       []Share `json:"shares,omitempty"`
+	DockerSocket bool    `json:"docker_socket,omitempty"`
+	RecheckSec   int     `json:"isolation_recheck_seconds,omitempty"`
+}
+
+// Recheck is the last isolation check the host ran while the Docker socket was on.
+type Recheck struct {
+	At     string `json:"at"`
+	Result string `json:"result"` // pass or fail
+	Detail string `json:"detail,omitempty"`
 }
 
 // Share is one opted-in host folder, always mounted read-only.
@@ -89,6 +101,12 @@ type Settings struct {
 	// Shares is empty unless the user opts in with `vm share add`.
 	Shares    []Share `json:"shares,omitempty"`
 	SharesMax int     `json:"shares_max,omitempty"`
+	// DockerSocket gives the Mac's docker CLI the guest engine. Off unless the user opts in.
+	DockerSocket bool     `json:"docker_socket,omitempty"`
+	RecheckSec   int      `json:"isolation_recheck_seconds,omitempty"`
+	LastRecheck  *Recheck `json:"last_recheck,omitempty"`
+	// StartingUntil marks a start in progress, when a recheck would see a half provisioned guest.
+	StartingUntil string `json:"starting_until,omitempty"`
 	// UpgradeHealth is a Go duration, seeded from env at init; the stored value wins.
 	UpgradeHealth string         `json:"upgrade_health_timeout,omitempty"`
 	UpgradeBackup *UpgradeBackup `json:"upgrade_backup,omitempty"`
@@ -205,6 +223,17 @@ func SeedFromEnv(env Lookup) (Settings, error) {
 		}
 		*f.dst = v
 	}
+	on, err := onOffEnv(env, EnvDockerSocket)
+	if err != nil {
+		return s, err
+	}
+	s.DockerSocket = on
+	if s.RecheckSec, err = IntEnv(env, EnvRecheckSec, guest.DefaultRecheckSec); err != nil {
+		return s, err
+	}
+	if s.RecheckSec < guest.MinRecheckSec || s.RecheckSec > guest.MaxRecheckSec {
+		return s, fmt.Errorf("%s must be %d to %d seconds", EnvRecheckSec, guest.MinRecheckSec, guest.MaxRecheckSec)
+	}
 	raw, _ := env(EnvUpgradeHealth)
 	if raw = strings.TrimSpace(raw); raw != "" {
 		if _, err := s.UpgradeTimeout(env); err != nil {
@@ -215,6 +244,37 @@ func SeedFromEnv(env Lookup) (Settings, error) {
 		s.UpgradeHealth = DefaultUpgradeHealth.String()
 	}
 	return s, nil
+}
+
+func onOffEnv(env Lookup, name string) (bool, error) {
+	raw, _ := env(name)
+	if strings.TrimSpace(raw) == "" {
+		return false, nil
+	}
+	on, err := ParseOnOff(raw)
+	if err != nil {
+		return false, fmt.Errorf("%s: %w", name, err)
+	}
+	return on, nil
+}
+
+// ParseOnOff accepts exactly on or off.
+func ParseOnOff(v string) (bool, error) {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "on":
+		return true, nil
+	case "off":
+		return false, nil
+	}
+	return false, fmt.Errorf("want on or off, got %q", v)
+}
+
+// RecheckInterval is the stored seconds between isolation rechecks, or the default.
+func (s Settings) RecheckInterval() int {
+	if s.RecheckSec > 0 {
+		return s.RecheckSec
+	}
+	return guest.DefaultRecheckSec
 }
 
 // IntEnv returns the integer in name, or def when unset or empty.
@@ -274,6 +334,7 @@ func (s Settings) ToLima() lima.Settings {
 	}
 	// The upgrade path renders the check script from here, without Render.
 	l.Guest.ExpectedShares = len(l.Shares)
+	l.Guest.DockerSocket, l.Guest.RecheckSec = s.DockerSocket, s.RecheckInterval()
 	return l
 }
 
@@ -298,6 +359,11 @@ func (s Settings) Pending() []string {
 	add("ingress-port", s.IngressPort, s.Applied.IngressPort)
 	if !slices.Equal(s.Shares, s.Applied.Shares) {
 		out = append(out, "shares")
+	}
+	if s.DockerSocket != s.Applied.DockerSocket {
+		out = append(out, "docker-socket")
+	} else if s.DockerSocket && s.RecheckInterval() != s.Applied.RecheckSec {
+		out = append(out, "isolation-recheck")
 	}
 	return out
 }

@@ -53,7 +53,7 @@ func TestRenderIsolationDefaults(t *testing.T) {
 	if strings.Contains(raw, testHome) || strings.Contains(raw, `location: ~`) {
 		t.Error("template must not mention the host home directory")
 	}
-	if strings.Contains(raw, "docker.sock") || strings.Contains(raw, "guestSocket") {
+	if strings.Contains(raw, "hostSocket") || strings.Contains(raw, "guestSocket") {
 		t.Error("no docker socket forward allowed")
 	}
 	if a, _ := m["audio"].(map[string]any); a["device"] != "" {
@@ -110,6 +110,48 @@ func TestRenderSharesAreReadOnlyAndKeepAutoForwardOff(t *testing.T) {
 	}
 	if forwards != 4 || ignores != 1 {
 		t.Errorf("want 4 forwards plus one catch-all ignore, got %d and %d", forwards, ignores)
+	}
+}
+
+func TestRenderDockerSocketIsOptInAndKeepsAutoForwardOff(t *testing.T) {
+	s := testSettings()
+	s.DockerSocketHostPath = "/Users/test/lima/levelrail/sock/docker.sock"
+	m, raw := renderMap(t, s, RenderOptions{})
+	if m["plain"] != false || len(m["mounts"].([]any)) != 0 || m["mountType"] != nil {
+		t.Errorf("socket needs non-plain mode and no mounts: %v %v", m["plain"], m["mounts"])
+	}
+	var sockets int
+	fw := m["portForwards"].([]any)
+	for _, f := range fw {
+		fm := f.(map[string]any)
+		if fm["guestSocket"] != nil || fm["hostSocket"] != nil {
+			sockets++
+			// Lima forwards sockets only from non static rules.
+			if fm["guestSocket"] != "/var/run/docker.sock" || fm["hostSocket"] != s.DockerSocketHostPath || fm["static"] != nil {
+				t.Errorf("socket forward: %v", fm)
+			}
+		}
+	}
+	if sockets != 1 || len(fw) != 6 || strings.Contains(raw, "tcp://") {
+		t.Fatalf("want one socket, the four loopback forwards and the ignore rule: %v", fw)
+	}
+	for _, bad := range []string{"relative/sock/docker.sock", "/tmp/docker.sock", "/tmp/{{.Dir}}/sock/docker.sock", "/tmp/" + strings.Repeat("x", 110) + "/sock/docker.sock"} {
+		s.DockerSocketHostPath = bad
+		if s.Validate(testLimits()) == nil {
+			t.Errorf("%q must be refused", bad)
+		}
+	}
+}
+
+// A guest listener on 0.0.0.0 skips a loopback-only ignore rule and would be forwarded to the Mac.
+func TestRenderIgnoreRuleCoversGuestWildcards(t *testing.T) {
+	s := testSettings()
+	s.Shares = []Share{{HostPath: realDir(t)}}
+	m, _ := renderMap(t, s, RenderOptions{})
+	fw := m["portForwards"].([]any)
+	last := fw[len(fw)-1].(map[string]any)
+	if last["ignore"] != true || last["guestIP"] != "0.0.0.0" || last["guestIPMustBeZero"] != false {
+		t.Errorf("ignore rule: %v", last)
 	}
 }
 
@@ -218,6 +260,10 @@ func TestLimaValidate(t *testing.T) {
 	for name, s := range map[string]Settings{"plain": testSettings(), "shares": func() Settings {
 		s := testSettings()
 		s.Shares = []Share{{HostPath: realDir(t)}}
+		return s
+	}(), "docker": func() Settings {
+		s := testSettings()
+		s.DockerSocketHostPath = "/tmp/lr/sock/docker.sock"
 		return s
 	}()} {
 		raw, err := Render(s, testLimits(), RenderOptions{})

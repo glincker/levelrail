@@ -1,10 +1,10 @@
 //! "This Mac": local runtimes driven through the installed CLI. Only a fixed
 //! runtime name crosses IPC, so the page cannot choose programs or arguments.
 
-use levelrail_desktop_core::config::{cli_timeout, detect_timeout, http_timeout, min_free_gib, setup_timeout, socket_path_max};
+use levelrail_desktop_core::config::{cli_timeout, detect_timeout, http_timeout, min_free_gib, poll_interval, setup_timeout, socket_path_max};
 use levelrail_desktop_core::detect::{self, Welcome};
 use levelrail_desktop_core::health;
-use levelrail_desktop_core::local::{self, Runtime, Tools};
+use levelrail_desktop_core::local::{self, DockerAccess, Runtime, Tools};
 use levelrail_desktop_core::onboard;
 use levelrail_desktop_core::profile::Profile;
 use serde::{Deserialize, Serialize};
@@ -33,6 +33,8 @@ pub struct Report {
     cli_found: bool,
     vm: Runtime,
     dev: Runtime,
+    /// Host Docker access of the VM, when the CLI reports it.
+    docker: Option<DockerAccess>,
     disk_warning: Option<String>,
     /// Present only when no local runtime exists yet.
     welcome: Option<Welcome>,
@@ -59,22 +61,23 @@ fn expect_ok(r: Result<local::Output, String>) -> Result<(), String> {
 }
 
 fn status_of(t: &Tools, kind: Kind) -> Runtime {
+    full_status(t, kind).0
+}
+
+fn full_status(t: &Tools, kind: Kind) -> (Runtime, Option<DockerAccess>) {
+    let unavailable = |detail: String| (Runtime::Unavailable { detail }, None);
     if t.cli.is_none() {
-        return Runtime::Unavailable { detail: no_cli() };
+        return unavailable(no_cli());
     }
     let (args, parse): (&[&str], fn(&local::Output) -> Runtime) = match kind {
-        Kind::Vm if !APPLE_SILICON => {
-            return Runtime::Unavailable { detail: "needs a Mac with Apple silicon".into() }
-        }
-        Kind::Vm if t.limactl.is_none() => {
-            return Runtime::Unavailable { detail: "needs Lima: brew install lima".into() }
-        }
+        Kind::Vm if !APPLE_SILICON => return unavailable("needs a Mac with Apple silicon".into()),
+        Kind::Vm if t.limactl.is_none() => return unavailable("needs Lima: brew install lima".into()),
         Kind::Vm => (&["vm", "status", "--json"], local::parse_vm_status),
         Kind::Dev => (&["dev", "status", "--json"], local::parse_dev_status),
     };
     match call(t, args, STATUS_TIMEOUT) {
-        Ok(o) => parse(&o),
-        Err(detail) => Runtime::Error { detail },
+        Ok(o) => (parse(&o), matches!(kind, Kind::Vm).then(|| local::parse_vm_docker(&o)).flatten()),
+        Err(detail) => (Runtime::Error { detail }, None),
     }
 }
 
@@ -87,18 +90,19 @@ pub async fn local_status() -> Result<Report, String> {
     blocking(|| {
         let t = local::discover();
         let (vm, dev, facts) = std::thread::scope(|s| {
-            let vm = s.spawn(|| status_of(&t, Kind::Vm));
+            let vm = s.spawn(|| full_status(&t, Kind::Vm));
             let dev = s.spawn(|| status_of(&t, Kind::Dev));
             let facts = detect::gather(&t, APPLE_SILICON, min_free_gib(), detect_timeout());
             (vm.join(), dev.join(), facts)
         });
-        let (vm, dev) = (vm.map_err(|_| "status check failed")?, dev.map_err(|_| "status check failed")?);
+        let ((vm, docker), dev) = (vm.map_err(|_| "status check failed")?, dev.map_err(|_| "status check failed")?);
         Ok(Report {
             cli_found: t.cli.is_some(),
             disk_warning: detect::disk_warning(facts.free_gib, facts.min_free_gib),
             welcome: detect::welcome(&facts, &vm, &dev),
             vm,
             dev,
+            docker,
         })
     })
     .await
@@ -155,6 +159,43 @@ pub async fn local_stop(kind: Kind) -> Result<(), String> {
         expect_ok(call(&local::discover(), args, cli_timeout()))
     })
     .await
+}
+
+/// Turns the VM's host Docker access on or off; it applies at the next VM start.
+#[tauri::command]
+pub async fn local_set_docker_socket(enabled: bool) -> Result<(), String> {
+    blocking(move || {
+        let value = if enabled { "on" } else { "off" };
+        expect_ok(call(&local::discover(), &["vm", "set", "docker-socket", value], STATUS_TIMEOUT))
+    })
+    .await
+}
+
+/// Host side enforcement while host Docker access is on, beside the CLI's own watcher. The CLI
+/// stops the VM when a check fails; this reports it.
+pub fn watch_isolation(app: &AppHandle) {
+    let mut last: Option<Instant> = None;
+    let mut seen: Option<DockerAccess> = None;
+    loop {
+        if local::recheck_due(last.map(|t| t.elapsed()), local::recheck_interval(seen.as_ref())) {
+            last = Some(Instant::now());
+            let t = local::discover();
+            let (_, now) = full_status(&t, Kind::Vm);
+            let was_active = seen.as_ref().is_some_and(|d| d.active);
+            if now.as_ref().is_some_and(|d| d.active) {
+                // Long enough that the app never kills a check before the CLI can stop the VM.
+                if let Err(why) = expect_ok(call(&t, &["vm", "recheck"], setup_timeout())) {
+                    crate::notify::open_failed(app, &why);
+                }
+            } else if let Some(x) = now.as_ref().and_then(|d| d.last_recheck.as_ref()).filter(|x| was_active && x.result == "fail") {
+                crate::notify::open_failed(app, &format!("The VM was stopped: isolation check failed ({})", x.detail));
+            }
+            if now.is_some() {
+                seen = now;
+            }
+        }
+        std::thread::sleep(poll_interval());
+    }
 }
 
 fn tool(program: &str, args: &[&str], timeout: Duration) -> Result<local::Output, String> {

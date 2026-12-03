@@ -33,6 +33,8 @@ const (
 	DefaultSharesMax = 8
 	SharesCeiling    = 32
 	shareRoot        = "/mnt/shares/"
+	socketName       = "docker.sock"
+	socketPathMax    = 104 // sun_path on macOS, with its NUL.
 )
 
 // Home subtrees that hold credentials; never shareable even read-only.
@@ -68,8 +70,10 @@ type Settings struct {
 	IngressGuestPort   int
 	Shares             []Share
 	SharesMax          int // Zero means Limits.SharesMax.
-	Sidecar            guest.Sidecar
-	Guest              guest.Options
+	// DockerSocketHostPath, when set, forwards the guest Docker socket there. Opt in only.
+	DockerSocketHostPath string
+	Sidecar              guest.Sidecar
+	Guest                guest.Options
 }
 
 // DefaultSettings returns the ADR defaults with unset (zero) host ports.
@@ -150,6 +154,9 @@ func (s Settings) Validate(l Limits) error {
 	if s.DashboardGuestPort == s.IngressGuestPort {
 		return fmt.Errorf("dashboard and ingress guest ports must differ")
 	}
+	if err := s.validateSocket(); err != nil {
+		return err
+	}
 	if err := s.validateShares(l); err != nil {
 		return err
 	}
@@ -165,7 +172,31 @@ func (s Settings) guestOptions() guest.Options {
 	opts := s.Guest
 	opts.ExpectedShares = len(s.Shares)
 	opts.LoopbackRelayPorts = []int{s.DashboardGuestPort, s.IngressGuestPort}
+	opts.DockerSocket = s.DockerSocketHostPath != ""
 	return opts
+}
+
+func (s Settings) plain() bool { return len(s.Shares) == 0 && s.DockerSocketHostPath == "" }
+
+// DockerSocketPath is where the host side socket of an instance lives, inside the private Lima home.
+func DockerSocketPath(instanceDir string) string {
+	return filepath.Join(instanceDir, "sock", socketName)
+}
+
+func (s Settings) validateSocket() error {
+	p := s.DockerSocketHostPath
+	if p == "" {
+		return nil
+	}
+	// Lima expands templates in socket paths, so braces are refused.
+	if !filepath.IsAbs(p) || filepath.Clean(p) != p || filepath.Base(p) != socketName || filepath.Base(filepath.Dir(p)) != "sock" ||
+		!utf8.ValidString(p) || strings.ContainsFunc(p, unicode.IsControl) || strings.Contains(p, "{{") {
+		return fmt.Errorf("docker socket path %q is not a socket inside an instance folder", p)
+	}
+	if len(p) >= socketPathMax {
+		return fmt.Errorf("docker socket path %q is longer than the %d character unix socket limit", p, socketPathMax-1)
+	}
+	return nil
 }
 
 func checkHostPort(name string, p int) error {

@@ -36,6 +36,8 @@ fn main() {
                 commands::refresh(&handle);
                 std::thread::sleep(poll_interval());
             });
+            let handle = app.handle().clone();
+            std::thread::spawn(move || local::watch_isolation(&handle));
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -60,6 +62,7 @@ fn main() {
             local::local_setup_progress,
             local::local_open,
             local::local_reveal_credentials,
+            local::local_set_docker_socket,
         ])
         .run(tauri::generate_context!())
         .expect("failed to run the Levelrail desktop app");

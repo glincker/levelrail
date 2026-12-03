@@ -50,6 +50,8 @@ form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 label { display: grid; gap: 5px; color: var(--muted); font-size: 11.5px; }
 label.grow { flex: 1 1 240px; }
 input { font: inherit; width: 100%; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--fg); background: rgb(0 0 0 / 0.28); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35); user-select: text; }
+label.toggle { display: flex; align-items: center; gap: 9px; color: var(--fg); font-size: 13px; cursor: pointer; }
+label.toggle input { width: auto; margin: 0; }
 input::placeholder { color: rgb(150 173 184 / 0.6); }
 button { font: inherit; font-weight: 550; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--line); color: var(--fg); background: var(--glass); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); cursor: pointer; transition: filter 140ms ease, border-color 140ms ease, transform 140ms ease; }
 button:hover { border-color: var(--line-strong); filter: brightness(1.12); }

@@ -107,6 +107,33 @@ x-levelrail-domains:
 
 The install form does this when you set the domain. OpenClaw refuses proxied requests until `gateway.trustedProxies` lists the ingress network, so the template writes it on first start to `openclaw.json` from its `TRUSTED_PROXY_CIDR` setting (default `172.30.0.0/15`, the VM app network pool). Keep that setting equal to `APP_NETWORK_POOL`.
 
+## Host Docker CLI access
+
+Off by default. When on, the `docker` command on your Mac can use the engine inside the VM through a private unix socket in the VM's Lima folder.
+
+<Warning>
+Isolation is reduced while this is on. Containers started from your Mac skip Levelrail's deploy rules. A privileged one can read VM data (including the control plane database), remove the firewall that keeps the VM away from your Mac and your network, and fake the result of the checks below.
+</Warning>
+
+```bash
+levelrail-cli vm set docker-socket on
+levelrail-cli vm stop
+levelrail-cli vm start
+levelrail-cli vm docker-context --apply
+docker --context levelrail ps
+```
+
+`vm docker-context` without `--apply` only prints the socket path and the command. Neither form changes your current docker context. The desktop app has the same switch.
+
+While it is on, the isolation check is repeated every 300 seconds (`vm set isolation-recheck <60 to 3600>`). `vm start` leaves a background `vm watch` process on your Mac that runs a fresh copy of the check, and the desktop app does the same while it is open. If a check fails, or cannot run, the VM is stopped from the Mac side. `vm recheck` runs one now, and `vm status` shows the last result. Something that breaks isolation and repairs it between two checks is not seen.
+
+- Ports published by these containers are not forwarded to your Mac.
+- Publishing on `0.0.0.0` (for example `-p 0.0.0.0:8080:80`) fails the check and stops the VM. A container with a restart policy that does this keeps the VM from starting.
+- `-v` paths refer to folders inside the VM, not on your Mac.
+- After using privileged containers you do not trust, `vm reset` is the only way back to a clean VM.
+
+Turn it off with `levelrail-cli vm set docker-socket off`, restart the VM, and remove the context with `docker context rm levelrail`. This has not been tried on a real Mac yet.
+
 ## Shared folders
 
 Nothing is shared until you add a folder. Every share is read-only, and writable shares do not exist.
@@ -148,6 +175,8 @@ levelrail-cli vm set disk 40
 levelrail-cli vm set dashboard-port 8090
 levelrail-cli vm set ingress-port 8891
 levelrail-cli vm set shares-max 8
+levelrail-cli vm set docker-socket off
+levelrail-cli vm set isolation-recheck 300
 ```
 
 | Setting | Default | Limit | Env (seeds at init) |
@@ -158,6 +187,8 @@ levelrail-cli vm set shares-max 8
 | dashboard-port | first free loopback port | a loopback port that is not in use | `APP_VM_DASHBOARD_PORT` |
 | ingress-port | first free loopback port from 8880 | a loopback port that is not in use | `APP_VM_INGRESS_PORT` |
 | shares-max | 8 | 1 to 32 shared folders | `APP_VM_SHARES_MAX` |
+| docker-socket | off | on or off, reduces isolation | `APP_VM_DOCKER_SOCKET` |
+| isolation-recheck | 300 seconds | 60 to 3600, used while docker-socket is on | `APP_VM_ISOLATION_RECHECK_SEC` |
 
 A change to memory, CPUs, ports or shared folders takes effect on the next start. `vm set` says so when the VM is running. The boot timeout defaults to 180 seconds and is set with `APP_VM_BOOT_TIMEOUT`.
 
@@ -176,13 +207,13 @@ Real use with apps such as OpenClaw, and use on an 8 GB machine, is not measured
 
 ## What the isolation guarantees
 
-On every start, the guest runs a ten-check self-check, and `vm status` shows the result. The checks are `rules_loaded`, `publish_loopback`, `no_wildcard_publish`, `no_docker_tcp`, `app_pool_allowed`, `host_mounts`, `shares_readonly`, `host_unreachable`, `lan_unreachable` and `dns_allowed`. A failing check stops the VM.
+On every start, the guest runs an eleven-check self-check, and `vm status` shows the result. The checks are `docker_socket`, `rules_loaded`, `publish_loopback`, `no_wildcard_publish`, `no_docker_tcp`, `app_pool_allowed`, `host_mounts`, `shares_readonly`, `host_unreachable`, `lan_unreachable` and `dns_allowed`. A failing check stops the VM.
 
 - **No host files by default.** Nothing from your Mac is mounted unless you share a folder, and your home folder cannot be shared.
 - **Shares are read-only.** `host_mounts` checks the number of mounts and `shares_readonly` checks that each is mounted read-only in the guest. Root inside the guest could try to remount one; whether the Mac side also refuses writes is not yet proven.
 - **Only two ports leave the VM.** The dashboard and the app ingress are forwarded, both to loopback on your Mac (`127.0.0.1` and `[::1]`). Other guest ports are not forwarded automatically.
 - **Links are withheld from a port squatter.** Browsers try `[::1]` first for `*.localhost`. The VM holds it, and the CLI and desktop app do not print or open the dashboard or registration link while another program listens there. A taken port is replaced at the next start. This is not yet proven on a real Mac.
-- **No Docker socket on the host.** The host needs no Docker installation.
+- **No Docker socket on the host,** unless you turn on [host Docker CLI access](#host-docker-cli-access). The host needs no Docker installation.
 - **No host clipboard or sound device.**
 - **The guest cannot reach your Mac.** Guest and container traffic to the Mac's loopback is blocked, including through the gateway address and from containers that use host networking. The guest also cannot reach private and LAN addresses. Internet access works, and DNS works through the gateway.
 - **App networks stay reachable.** The control plane unit sets `APP_NETWORK_POOL=172.30.0.0/15`, inside the Docker range the firewall allows. A pool in a dropped range (for example the default `10.88.0.0/14`) would make every app time out, so `app_pool_allowed` fails the check if `/etc/levelrail/controlplane.env` overrides it outside that range. `vm upgrade` rewrites the unit, so existing VMs pick the pool up.
@@ -193,7 +224,8 @@ On every start, the guest runs a ten-check self-check, and `vm status` shows the
 - **Passwordless sudo in the guest** is accepted, because the VM is the boundary. Anything running as the guest user can become root there.
 - **Host-network containers are blocked at the firewall, but not rejected at deploy time.** Rejecting `network_mode: host` in the deployer is still a follow-up.
 - **The guest sshd listens on all addresses,** on port 22. It is protected only by the guest input firewall.
-- **Shared folders reduce isolation.** With a share, the VM leaves Lima plain mode, and a catch-all rule keeps automatic port forwarding off.
+- **Shared folders and host Docker access reduce isolation.** With either, the VM leaves Lima plain mode, and a catch-all rule keeps automatic port forwarding off.
+- **Host Docker access removes most guarantees above** for anything that can reach the socket. See [host Docker CLI access](#host-docker-cli-access).
 - **Lima overrides are refused.** Init and start refuse to run if the private Lima home has `default.yaml`, `override.yaml` or `always.yaml`, because Lima merges them into every instance.
 - **Not a host for other people.** The desktop runtime is for running apps for yourself. It is not a way to host public apps.
 - **Linux and Windows have no VM and make no isolation claim.**
@@ -259,6 +291,7 @@ levelrail-cli vm start
 - Shared folders on a real Mac: the mounts, read-only enforcement by the Mac side, switching an existing VM out of plain mode and back, and symlinks inside a shared folder.
 - Upgrading an existing VM. The old guest unit stays until provisioning runs again, and only a fresh `vm init` was tested.
 - Amd64 images, and Rosetta.
+- Host Docker CLI access on a real Mac: the socket forward, the permissions on the socket, the periodic recheck, and stopping the VM when it fails.
 - Rejecting `network_mode: host` at deploy time.
 - Laptop sleep and wake, and guest clock sync.
 - Real memory use with apps, at the 3 GiB default and on an 8 GB machine.

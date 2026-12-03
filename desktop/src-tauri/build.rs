@@ -14,6 +14,7 @@ fn main() {
         "local_setup_progress",
         "local_open",
         "local_reveal_credentials",
+        "local_set_docker_socket",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("tauri build failed");

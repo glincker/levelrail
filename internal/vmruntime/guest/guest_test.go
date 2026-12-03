@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"text/template"
 
 	"gopkg.in/yaml.v3"
 )
@@ -196,5 +197,84 @@ func TestSharesReadonlyProgramCountsWritableMounts(t *testing.T) {
 	out, err := cmd.Output()
 	if err != nil || strings.TrimSpace(string(out)) != "2" {
 		t.Fatalf("writable count = %q, %v", out, err)
+	}
+}
+
+func TestDockerSocketProvision(t *testing.T) {
+	off, err := ProvisionScript(DefaultOptions(), Sidecar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(off, "SocketUser") || strings.Contains(off, "enable "+RecheckTimer) || !strings.Contains(off, "chown root /run/docker.sock") || !strings.Contains(off, `EXPECTED_DOCKER_SOCKET="off"`) {
+		t.Error("socket access must be absent and undone while off")
+	}
+	o := DefaultOptions()
+	o.DockerSocket = true
+	on, err := ProvisionScript(o, Sidecar{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Lima reads the whole script as a template; a parse error would leave the user name unfilled.
+	tmpl, err := template.New("").Parse(on)
+	if err != nil {
+		t.Fatalf("lima could not template the script: %v", err)
+	}
+	var out strings.Builder
+	if err := tmpl.Execute(&out, map[string]any{"User": "alice"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`printf '[Socket]\nSocketUser=%s\n' 'alice'`, "chown 'alice' /run/docker.sock", "OnUnitActiveSec=300s", "systemctl restart " + RecheckTimer, `EXPECTED_DOCKER_SOCKET="on"`} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("provision lacks %q", want)
+		}
+	}
+	if strings.Contains(out.String(), "usermod") {
+		t.Error("no docker group membership")
+	}
+	for _, s := range []string{off, on} {
+		cmd := exec.Command("bash", "-n")
+		cmd.Stdin = strings.NewReader(s)
+		if msg, err := cmd.CombinedOutput(); err != nil {
+			t.Errorf("bash -n: %v %s", err, msg)
+		}
+	}
+	if _, err := UserData(o, Sidecar{}); err == nil {
+		t.Error("cloud-init cannot fill in the Lima user")
+	}
+	o.RecheckSec = 5
+	if o.Validate() == nil {
+		t.Error("a too short interval must be rejected")
+	}
+}
+
+func TestDockerSocketCheckMatchesSetting(t *testing.T) {
+	for _, on := range []bool{false, true} {
+		o := DefaultOptions()
+		o.DockerSocket = on
+		script, err := CheckScript(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		start, end := strings.Index(script, "sock_owner="), strings.Index(script, "if ip netns add $NS &&")
+		if start < 0 || end < start {
+			t.Fatal("docker_socket block not found")
+		}
+		for _, c := range []struct {
+			owner, members, want string
+		}{{"root", "", "off"}, {"alice", "", "on"}, {"root", "bob", ""}, {"alice", "bob", ""}, {"", "", ""}} {
+			expected := "off"
+			if on {
+				expected = "on"
+			}
+			prog := "EXPECTED_DOCKER_SOCKET=" + expected + "\nstat() { echo '" + c.owner + "'; }\ngetent() { echo 'docker:x:1:" + c.members + "'; }\nadd() { echo \"$2\"; }\n" + script[start:end]
+			out, err := exec.Command("bash", "-c", prog).Output() //nolint:gosec // our embedded script with stubs
+			want := "fail"
+			if c.want == expected {
+				want = "pass"
+			}
+			if err != nil || strings.TrimSpace(string(out)) != want {
+				t.Errorf("on=%v owner=%q members=%q: %q %v", on, c.owner, c.members, out, err)
+			}
+		}
 	}
 }

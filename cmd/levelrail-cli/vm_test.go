@@ -26,6 +26,7 @@ type fakeLima struct {
 	bootID    string
 	failStart bool
 	hook      func(line string)
+	recheck   string // result printed by a host run check, empty means pass; "broken" prints nothing
 	token     string
 	setup     string // setup-token output, empty means the command fails
 }
@@ -37,6 +38,15 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 		f.hook(line)
 	}
 	switch {
+	case strings.Contains(line, "-- sudo bash /tmp/lr-host-recheck-"):
+		if f.recheck == "broken" {
+			return nil, errors.New("ssh: connection refused")
+		}
+		res := f.recheck
+		if res == "" {
+			res = "pass"
+		}
+		return []byte(`{"result":"` + res + `","checked_at":"2026-11-01T10:00:00Z","boot_id":"` + fakeBoot + `","checks":[{"name":"docker_socket","result":"pass","detail":"on"},{"name":"rules_loaded","result":"` + res + `","detail":""}]}` + "\n"), nil
 	case strings.HasSuffix(line, "setup-token --plain"):
 		if f.setup == "" {
 			return []byte("an admin account already exists"), errors.New("exit 1")
@@ -114,6 +124,8 @@ func testVM(t *testing.T) (*vmEnv, *fakeLima) {
 		arch:         "aarch64",
 		portFree:     func(int) bool { return true },
 		v6:           func(context.Context, int) v6State { return v6Unheld },
+		startWatch:   func() error { return nil },
+		docker:       func(context.Context, ...string) ([]byte, error) { return nil, errDockerCLIMissing },
 		probe:        func(context.Context, int) error { return nil },
 		sleep:        func(time.Duration) {},
 		needsSetup:   func(context.Context, int) (bool, error) { return true, nil },

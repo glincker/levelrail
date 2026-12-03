@@ -2574,7 +2574,11 @@ levelrail-cli vm stop
 levelrail-cli vm status [--json]
 levelrail-cli vm logs [--lines N]
 levelrail-cli vm shell
-levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max> <value>
+levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
+levelrail-cli vm set docker-socket <on|off>
+levelrail-cli vm docker-context [--apply]
+levelrail-cli vm recheck
+levelrail-cli vm watch
 levelrail-cli vm share add <absolute folder> [--guest-path /mnt/shares/NAME]
 levelrail-cli vm share rm <host folder|guest path>
 levelrail-cli vm share list [--json]
@@ -2587,6 +2591,8 @@ levelrail-cli vm token (--check | --exchange --cookie-jar PATH) [--json]
 A new VM has no account. On a terminal, `vm init` and `vm start` print a one time registration link (`.../login#setup=<code>`) where you create the admin; captured and CI output gets instructions instead of the code. Run `vm start` again to reprint it. For headless installs set `APP_ADMIN_PASSWORD` (and optionally `APP_ADMIN_USERNAME`, default `admin`) at `vm init`. `--print-password` is deprecated and prints the registration link even when output is not a terminal.
 
 Runs Levelrail in a private Linux VM on macOS with no host folders mounted unless you add one with `vm share add`. Shares are opt in, read-only and apply on the next start; the limit is `shares-max` (seeded by `APP_VM_SHARES_MAX`, default 8, at most 32). See [Shared folders](/desktop-runtime#shared-folders). `vm shell` opens a guest shell where the VM user has passwordless sudo, so the VM is the boundary. Settings live in a host file, and the environment only seeds it at `init`. An export archive holds the control plane database and its secrets. Keep it private; without `--encrypt` it is clear text. `vm logs` prints the control plane journal from the guest (`APP_VM_LOG_LINES`, default 200). See [Desktop runtime](/desktop-runtime) and [macOS runtime](/macos-runtime).
+
+`vm set docker-socket on` (off by default) lets the `docker` command on your Mac use the engine in the VM. Isolation is reduced while it is on. The Mac rechecks isolation and stops the VM when a check fails: `vm watch` does it on the interval and `vm recheck` once. `vm docker-context` never changes your current docker context. See [Host Docker CLI access](/desktop-runtime#host-docker-cli-access).
 
 ```
 levelrail-cli doctor macos [--json]

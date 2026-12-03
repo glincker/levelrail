@@ -176,6 +176,43 @@ pub fn parse_vm_status(o: &Output) -> Runtime {
     }
 }
 
+/// Opt-in host Docker access as `vm status --json` reports it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DockerAccess {
+    pub enabled: bool,
+    pub active: bool,
+    pub host_path: String,
+    pub recheck_seconds: u64,
+    pub recheck_stale: bool,
+    pub last_recheck: Option<LastRecheck>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LastRecheck {
+    pub at: String,
+    pub result: String,
+    pub detail: String,
+}
+
+/// None for a CLI without the feature or an unreadable status.
+pub fn parse_vm_docker(o: &Output) -> Option<DockerAccess> {
+    let v: serde_json::Value = serde_json::from_str(&o.stdout).ok().filter(|_| o.ok)?;
+    serde_json::from_value(v.get("docker_socket")?.clone()).ok()
+}
+
+/// Used until a status names the interval.
+pub const DEFAULT_RECHECK: Duration = Duration::from_secs(300);
+
+pub fn recheck_interval(access: Option<&DockerAccess>) -> Duration {
+    access.map(|d| d.recheck_seconds).filter(|s| *s > 0).map(Duration::from_secs).unwrap_or(DEFAULT_RECHECK)
+}
+
+pub fn recheck_due(since_last: Option<Duration>, interval: Duration) -> bool {
+    since_last.is_none_or(|d| d >= interval)
+}
+
 /// Release tag from `levelrail-cli version`, used to fetch the matching control plane.
 pub fn parse_cli_version(stdout: &str) -> Option<String> {
     let v = stdout.lines().find_map(|l| l.trim().strip_prefix("cli version:"))?.trim();
@@ -252,6 +289,20 @@ mod tests {
             parse_vm_status(&out(true, r#"{"state":"running","dashboard_url":"","dashboard_blocked":"port taken"}"#, "")),
             Runtime::Error { detail: "port taken".into() }
         );
+    }
+
+    #[test]
+    fn docker_access_and_schedule() {
+        let o = out(true, r#"{"state":"running","docker_socket":{"enabled":true,"active":true,"host_path":"/x/docker.sock","recheck_seconds":120,"last_recheck":{"at":"t","result":"pass"}}}"#, "");
+        let d = parse_vm_docker(&o).unwrap();
+        assert!(d.enabled && d.active && d.last_recheck.as_ref().unwrap().result == "pass");
+        assert_eq!(recheck_interval(Some(&d)), Duration::from_secs(120));
+        assert_eq!(recheck_interval(None), DEFAULT_RECHECK);
+        assert_eq!(parse_vm_docker(&out(true, r#"{"state":"stopped"}"#, "")), None);
+        assert_eq!(parse_vm_docker(&out(false, "", "boom")), None);
+        assert!(recheck_due(None, DEFAULT_RECHECK));
+        assert!(!recheck_due(Some(Duration::from_secs(1)), DEFAULT_RECHECK));
+        assert!(recheck_due(Some(DEFAULT_RECHECK), DEFAULT_RECHECK));
     }
 
     #[test]

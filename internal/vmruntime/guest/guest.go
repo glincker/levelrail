@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/netip"
+	"path"
 	"regexp"
 	"strings"
 	"text/template"
@@ -25,6 +26,10 @@ const (
 	CheckScriptPath  = "/usr/local/sbin/lr-isolation-check"
 	IsolationUnit    = "lr-isolation.service"
 	CheckUnit        = "lr-isolation-check.service"
+	RecheckTimer     = "lr-isolation-recheck.timer"
+	recheckUnit      = "lr-isolation-recheck.service"
+	socketDropinPath = "/etc/systemd/system/docker.socket.d/50-lr-host-access.conf"
+	dockerSockPath   = "/run/docker.sock"
 	dockerDaemonPath = "/etc/docker/daemon.json"
 	dockerDropinPath = "/etc/systemd/system/docker.service.d/10-lr-isolation.conf"
 	maxUnitBytes     = 64 * 1024
@@ -46,6 +51,10 @@ const (
 	defaultPublishIP       = "127.0.0.1"
 	defaultLANProbe        = "10.99.98.2"
 	defaultProbeTimeoutSec = 2
+	// Bounds of the periodic self-check while the Docker socket is open to the host.
+	DefaultRecheckSec = 300
+	MinRecheckSec     = 60
+	MaxRecheckSec     = 3600
 )
 
 var unitNameRe = regexp.MustCompile(`^[A-Za-z0-9_.@-]+\.service$`)
@@ -62,6 +71,9 @@ type Options struct {
 	LANProbe        string   // Address the self-check expects to be unreachable.
 	ProbeTimeoutSec int
 	ExpectedShares  int // Read-only host mounts the self-check should find.
+	// DockerSocket opens the guest Docker socket to the Lima user and adds the periodic self-check.
+	DockerSocket bool
+	RecheckSec   int // Seconds between self-checks while DockerSocket is on.
 	// LoopbackRelayPorts get a guest [::1] listener relaying to 127.0.0.1, so the host can forward [::1] too.
 	LoopbackRelayPorts []int
 }
@@ -78,6 +90,7 @@ func DefaultOptions() Options {
 		PublishIP:       defaultPublishIP,
 		LANProbe:        defaultLANProbe,
 		ProbeTimeoutSec: defaultProbeTimeoutSec,
+		RecheckSec:      DefaultRecheckSec,
 	}
 }
 
@@ -149,6 +162,9 @@ func (o Options) Validate() error {
 		if p < 1 || p > maxPort {
 			return fmt.Errorf("loopback relay port %d out of range", p)
 		}
+	}
+	if o.DockerSocket && (o.RecheckSec < MinRecheckSec || o.RecheckSec > MaxRecheckSec) {
+		return fmt.Errorf("isolation recheck interval %d outside %d to %d seconds", o.RecheckSec, MinRecheckSec, MaxRecheckSec)
 	}
 	if o.ExpectedShares < 0 {
 		return fmt.Errorf("expected shares must not be negative")
@@ -260,6 +276,7 @@ func Files(o Options, sc Sidecar) ([]File, error) {
 		}
 	}
 	out = append(out, relayFiles(o)...)
+	out = append(out, recheckFiles(o)...)
 	if sc.UnitContent != "" {
 		out = append(out, File{Path: "/etc/systemd/system/" + sc.UnitName, Mode: "0644", Content: sc.UnitContent})
 	}
@@ -278,6 +295,37 @@ func relayFiles(o Options) []File {
 		)
 	}
 	return out
+}
+
+func recheckFiles(o Options) []File {
+	if !o.DockerSocket {
+		return nil
+	}
+	return []File{
+		{Path: unitDir + recheckUnit, Mode: "0644", Content: "[Unit]\nDescription=Levelrail periodic isolation self-check\n\n[Service]\nType=oneshot\nExecStart=" + CheckScriptPath + "\n"},
+		{Path: unitDir + RecheckTimer, Mode: "0644", Content: fmt.Sprintf("[Unit]\nDescription=Levelrail periodic isolation self-check\n\n[Timer]\nOnBootSec=%[1]ds\nOnUnitActiveSec=%[1]ds\nAccuracySec=5s\n\n[Install]\nWantedBy=timers.target\n", o.RecheckSec)},
+	}
+}
+
+// socketAccess is the provision step for host Docker access. {{.User}} is filled in by Lima, which
+// reads every provision script as a template. SocketUser needs no new login session, unlike a group.
+func socketAccess(o Options) string {
+	if o.DockerSocket {
+		return "install -d -m 0755 " + path.Dir(socketDropinPath) + "\n" +
+			"printf '[Socket]\\nSocketUser=%s\\n' '{{.User}}' > " + socketDropinPath + "\n" +
+			"systemctl daemon-reload\nchown '{{.User}}' " + dockerSockPath + "\n" +
+			"systemctl enable " + RecheckTimer + "\nsystemctl restart " + RecheckTimer + "\n"
+	}
+	return "if [ -e " + socketDropinPath + " ]; then rm -f " + socketDropinPath + "; systemctl daemon-reload; chown root " + dockerSockPath + "; fi\n" +
+		"if [ -e " + unitDir + RecheckTimer + " ]; then systemctl disable --now " + RecheckTimer + "; rm -f " + unitDir + RecheckTimer + " " + unitDir + recheckUnit + "; systemctl daemon-reload; fi\n"
+}
+
+// CheckScript renders the self-check alone, so the host can run a fresh copy of it.
+func CheckScript(o Options) (string, error) {
+	if err := o.Validate(); err != nil {
+		return "", err
+	}
+	return render("lr-isolation-check.sh.tmpl", o)
 }
 
 func ensureTrailingNewline(s string) string {
@@ -311,6 +359,7 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 	b.WriteString("systemctl daemon-reload\nsystemctl enable " + IsolationUnit + "\nsystemctl restart " + IsolationUnit + "\n")
 	b.WriteString("apt-get install -y --no-install-recommends docker.io\n")
 	b.WriteString("systemctl enable --now docker.service\n")
+	b.WriteString(socketAccess(o))
 	if sc.UnitContent != "" {
 		fmt.Fprintf(&b, "if [ -x %s ]; then systemctl enable --now %s; fi\n", sc.BinaryPath, sc.UnitName)
 	}
@@ -338,6 +387,9 @@ type cloudFile struct {
 // UserData renders the same baseline as cloud-init user-data, for images that
 // boot without Lima (marketplace images, the WSL slice).
 func UserData(o Options, sc Sidecar) (string, error) {
+	if o.DockerSocket {
+		return "", fmt.Errorf("host Docker access is only supported under Lima")
+	}
 	files, err := Files(o, sc)
 	if err != nil {
 		return "", err

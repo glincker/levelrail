@@ -157,8 +157,29 @@ function renderWelcome() {
   );
 }
 
+function dockerText(d) {
+  let text = "Off.";
+  if (d.enabled && d.active) text = `On now, isolation reduced. Socket: ${d.host_path}. Run levelrail-cli vm docker-context to set up the docker command.`;
+  else if (d.enabled) text = "Turns on at the next VM start.";
+  else if (d.active) text = "Still on. Stop and start the VM to turn it off.";
+  const x = d.last_recheck;
+  if (x?.result === "fail") text += ` The last isolation check failed (${x.detail}) and the VM was stopped.`;
+  if (d.recheck_stale) text += " No recent isolation check, stop and start the VM.";
+  return text;
+}
+
+function renderDocker() {
+  const d = report?.docker;
+  $("docker-access").hidden = !d;
+  if (!d) return;
+  $("docker-toggle").checked = d.enabled;
+  $("docker-toggle").disabled = busy.has("vm");
+  $("docker-state").textContent = dockerText(d);
+}
+
 function renderLocal() {
   renderWelcome();
+  renderDocker();
   const list = $("local");
   if (!report) {
     list.replaceChildren(row("unknown", "Checking this Mac", "", []));
@@ -237,6 +258,14 @@ $("refresh").addEventListener("click", () => {
   diskConfirmed = false;
   run(() => invoke("refresh_all").then(renderProfiles));
   loadLocal();
+});
+
+$("docker-toggle").addEventListener("change", async (ev) => {
+  const box = ev.target;
+  box.disabled = true;
+  await run(() => invoke("local_set_docker_socket", { enabled: box.checked }));
+  await loadLocal();
+  renderLocal();
 });
 
 $("add").addEventListener("submit", (ev) => {

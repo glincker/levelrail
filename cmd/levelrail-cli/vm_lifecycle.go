@@ -188,7 +188,7 @@ type vmDeletion struct {
 }
 
 func (e *vmEnv) deletionPlan(uninstall, keepCreds bool) vmDeletion {
-	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath}}
+	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog)}}
 	if uninstall {
 		d.paths = append(d.paths, e.limaDir())
 	}
@@ -258,7 +258,7 @@ func (e *vmEnv) reprovision(ctx context.Context, s vmruntime.Settings) (egress, 
 	keep := map[string]bool{
 		guest.EgressRulesPath: true, guest.CheckScriptPath: true,
 		"/etc/systemd/system/" + guest.IsolationUnit: true, "/etc/systemd/system/" + guest.CheckUnit: true,
-		"/etc/systemd/system/" + vmGuestUnit: true,
+		"/etc/systemd/system/" + vmGuestUnit: true, "/etc/systemd/system/" + guest.RecheckTimer: true,
 	}
 	tmp, err := os.MkdirTemp("", "lr-upgrade-ec9ce6306f76-*")
 	if err != nil {
@@ -322,6 +322,9 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	}
 	if slices.Contains(s.Pending(), "shares") {
 		return errors.New("shared folders changed since the last start; run `levelrail vm stop` and `levelrail vm start` first")
+	}
+	if p := s.Pending(); slices.Contains(p, "docker-socket") || slices.Contains(p, "isolation-recheck") {
+		return errors.New("host Docker access settings changed since the last start; run `levelrail vm stop` and `levelrail vm start` first")
 	}
 	l, err := e.limits(lookupEnv)
 	if err != nil {
