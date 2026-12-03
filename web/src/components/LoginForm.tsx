@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useEffect, useState } from 'react'
+import { formatWait } from '../lib/formatWait'
 import { Link } from '@tanstack/react-router'
 import { ClockGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
@@ -205,7 +206,9 @@ export function LoginForm({
         <Alert variant="destructive">
           <ClockGlassIcon size="1.4em" />
           <AlertTitle>Too many attempts</AlertTitle>
-          <AlertDescription>Try again in {secondsRemaining}s.</AlertDescription>
+          <AlertDescription>
+            Try again in {formatWait(secondsRemaining)}.
+          </AlertDescription>
         </Alert>
       ) : login.isError ? (
         <Alert variant="destructive">

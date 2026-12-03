@@ -31,7 +31,8 @@ func openRecoverAdminTestDB(t *testing.T) *store.DB {
 }
 
 func TestParseRecoverAdminArgs_Defaults(t *testing.T) {
-	username, password, err := parseRecoverAdminArgs(nil)
+	opts, err := parseRecoverAdminArgs(nil)
+	username, password := opts.username, opts.password
 	if err != nil {
 		t.Fatalf("parseRecoverAdminArgs() error = %v", err)
 	}
@@ -44,7 +45,8 @@ func TestParseRecoverAdminArgs_Defaults(t *testing.T) {
 }
 
 func TestParseRecoverAdminArgs_ExplicitFlags(t *testing.T) {
-	username, password, err := parseRecoverAdminArgs([]string{"--username", "root", "--password", "hunter2hunter2"})
+	opts, err := parseRecoverAdminArgs([]string{"--username", "root", "--password", "hunter2hunter2"})
+	username, password := opts.username, opts.password
 	if err != nil {
 		t.Fatalf("parseRecoverAdminArgs() error = %v", err)
 	}
@@ -57,7 +59,7 @@ func TestParseRecoverAdminArgs_ExplicitFlags(t *testing.T) {
 }
 
 func TestParseRecoverAdminArgs_RejectsUnknownFlag(t *testing.T) {
-	_, _, err := parseRecoverAdminArgs([]string{"--bogus", "x"})
+	_, err := parseRecoverAdminArgs([]string{"--bogus", "x"})
 	if err == nil {
 		t.Fatal("parseRecoverAdminArgs() error = nil, want error for unknown flag")
 	}

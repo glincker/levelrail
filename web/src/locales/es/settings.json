@@ -850,7 +850,14 @@
     },
     "title": "Usuarios",
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Restablecer dos pasos",
+      "body": "Quita el autenticador y los códigos de recuperación de {{email}} y cierra todas sus sesiones.",
+      "confirm": "Restablecer dos pasos",
+      "stepUp": "confirma que eres tú para restablecer la verificación en dos pasos",
+      "done": "Verificación en dos pasos restablecida para {{email}}"
+    }
   },
   "accountPage": {
     "access": {
@@ -1041,7 +1048,9 @@
       "useAuthCode": "Usar el código del autenticador",
       "useRecoveryCode": "Usar un código de recuperación",
       "verify": "Verificar y activar",
-      "verifying": "Verificando..."
+      "verifying": "Verificando...",
+      "download": "Descargar",
+      "closeWarning": "Estos códigos no se volverán a mostrar. Cópialos o descárgalos y vuelve a cerrar."
     },
     "photo": {
       "upload": "Upload photo",

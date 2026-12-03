@@ -353,6 +353,7 @@ Endpoints for:
 | GET | /api/v1/security/summary | AbilityRead | handleSecuritySummary |
 | GET | /api/v1/security/findings | AbilityRead | handleSecurityFindings |
 | GET | /api/v1/security/certificates/expiring | AbilityRead | handleExpiringCertificates |
+| POST | /api/v1/users/{id}/2fa/reset | AbilityRoot | handleResetUserTwoFactor |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |

@@ -42,12 +42,13 @@
     "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
     "codeRequired": "请输入代码",
     "remember_other": "在此浏览器上记住 {{count}} 天",
-    "rateLimited": "尝试次数过多。请在 {{seconds}} 秒后重试。",
+    "rateLimited": "尝试次数过多。请在 {{wait}} 后重试。",
     "verify": "验证",
     "verifying": "验证中...",
     "back": "返回登录",
     "useAuthenticator": "使用验证器代码",
-    "useRecovery": "使用恢复码"
+    "useRecovery": "使用恢复码",
+    "lockedHelp": "请等待、使用恢复代码，或请管理员重置你的双重验证。"
   },
   "requests": {
     "bannerTitle": "有人正在登录你的账户",

@@ -1966,6 +1966,7 @@ var Operations = map[string]Operation{
 	"handleResetPassword":                      {Method: "POST", Path: "/api/v1/auth/reset-password", HasBody: true, Stream: false},
 	"handleResetRuntimeSetting":                {Method: "DELETE", Path: "/api/v1/settings/runtime/{key}", HasBody: false, Stream: false},
 	"handleResetSetupGuide":                    {Method: "POST", Path: "/api/v1/setup/guide/reset", HasBody: true, Stream: false},
+	"handleResetUserTwoFactor":                 {Method: "POST", Path: "/api/v1/users/{id}/2fa/reset", HasBody: true, Stream: false},
 	"handleResilienceFix":                      {Method: "POST", Path: "/api/v1/system/resilience/snapshot", HasBody: true, Stream: false},
 	"handleResolveAIChatConfirmation":          {Method: "POST", Path: "/api/v1/ai/sessions/{id}/confirmations/{confirmation_id}", HasBody: true, Stream: false},
 	"handleResolveCloudStateQuarantine":        {Method: "POST", Path: "/api/v1/stacks/{name}/cloud-state/quarantine/{id}/resolve", HasBody: true, Stream: false},

@@ -534,7 +534,14 @@
       "cleared": "{{email}} は現在のパスワードでサインインできます。"
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "二要素認証をリセット",
+      "body": "{{email}} の認証アプリとリカバリーコードを削除し、すべてサインアウトします。",
+      "confirm": "リセットする",
+      "stepUp": "二要素認証をリセットするには本人確認が必要です",
+      "done": "{{email}} の二要素認証をリセットしました"
+    }
   },
   "accountPage": {
     "title": "アカウント",
@@ -706,7 +713,9 @@
       "useAuthCode": "認証コードを使用",
       "useRecoveryCode": "リカバリーコードを使用",
       "disableAction": "無効にする",
-      "disabling": "無効にしています..."
+      "disabling": "無効にしています...",
+      "download": "ダウンロード",
+      "closeWarning": "これらのコードは二度と表示されません。コピーかダウンロードをしてから、もう一度閉じてください。"
     },
     "photo": {
       "upload": "Upload photo",

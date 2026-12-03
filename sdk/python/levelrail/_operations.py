@@ -1974,6 +1974,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleResetPassword": Operation("POST", "/api/v1/auth/reset-password", True, False),
     "handleResetRuntimeSetting": Operation("DELETE", "/api/v1/settings/runtime/{key}", False, False),
     "handleResetSetupGuide": Operation("POST", "/api/v1/setup/guide/reset", True, False),
+    "handleResetUserTwoFactor": Operation("POST", "/api/v1/users/{id}/2fa/reset", True, False),
     "handleResilienceFix": Operation("POST", "/api/v1/system/resilience/snapshot", True, False),
     "handleResolveAIChatConfirmation": Operation("POST", "/api/v1/ai/sessions/{id}/confirmations/{confirmation_id}", True, False),
     "handleResolveCloudStateQuarantine": Operation("POST", "/api/v1/stacks/{name}/cloud-state/quarantine/{id}/resolve", True, False),

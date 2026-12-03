@@ -44,12 +44,13 @@
     "remember_one": "Lembrar deste navegador por {{count}} dia",
     "remember_many": "Lembrar deste navegador por {{count}} dias",
     "remember_other": "Lembrar deste navegador por {{count}} dias",
-    "rateLimited": "Tentativas demais. Tente novamente em {{seconds}}s.",
+    "rateLimited": "Muitas tentativas. Tente novamente em {{wait}}.",
     "verify": "Verificar",
     "verifying": "Verificando...",
     "back": "Voltar ao login",
     "useAuthenticator": "Usar código do autenticador",
-    "useRecovery": "Usar um código de recuperação"
+    "useRecovery": "Usar um código de recuperação",
+    "lockedHelp": "Aguarde, use um código de recuperação ou peça a um administrador para redefinir sua verificação em duas etapas."
   },
   "requests": {
     "bannerTitle": "Alguém está entrando na sua conta",

@@ -650,6 +650,7 @@ var DispatchedVerbs = []string{
 	"requests",
 	"require-password-change",
 	"reset",
+	"reset-2fa",
 	"residency",
 	"resilience",
 	"resize",

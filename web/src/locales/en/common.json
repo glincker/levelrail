@@ -1006,6 +1006,10 @@
       "approve": {
         "title": "Approve a waiting sign-in",
         "body": "Use the request id and the number shown on the new browser's approval screen."
+      },
+      "twofactor": {
+        "title": "Lost your authenticator",
+        "body": "Resets the password and removes two-factor authentication from that account."
       }
     }
   },

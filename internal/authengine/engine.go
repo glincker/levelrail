@@ -176,6 +176,7 @@ func New(db *sql.DB, cfg Config) (*Engine, error) {
 	sess := newSessions(db, cfg.Sessions)
 	applySessionsConfig(&tcfg, sess, store.ThrottleStore(), cfg.RateLimitPerEmail)
 	applyMFA(&tcfg, cfg)
+	applyMFAPolicy(&tcfg, store, cfg.MFA.Policy)
 	oauthRT := applyOAuth(&tcfg, cfg, db)
 	applyEnterprise(&tcfg, cfg)
 	var samlCert *x509.Certificate

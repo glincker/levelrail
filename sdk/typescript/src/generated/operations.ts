@@ -2489,6 +2489,7 @@ export const operations = {
   handleUsageSummary: ["GET","/api/v1/usage/summary",0,0],
   handleListUsers: ["GET","/api/v1/users",0,0],
   handleDeleteUser: ["DELETE","/api/v1/users/{id}",0,0],
+  handleResetUserTwoFactor: ["POST","/api/v1/users/{id}/2fa/reset",1,0],
   handleUpdateUserAbilities: ["PUT","/api/v1/users/{id}/abilities",1,0],
   handleGetUserAvatar: ["GET","/api/v1/users/{id}/avatar",0,0],
   handleGetEnvironmentGrants: ["GET","/api/v1/users/{id}/environment-grants",0,0],

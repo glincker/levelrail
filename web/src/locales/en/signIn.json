@@ -43,12 +43,13 @@
     "codeRequired": "Enter a code",
     "remember_one": "Remember this browser for {{count}} day",
     "remember_other": "Remember this browser for {{count}} days",
-    "rateLimited": "Too many attempts. Try again in {{seconds}}s.",
+    "rateLimited": "Too many attempts. Try again in {{wait}}.",
     "verify": "Verify",
     "verifying": "Verifying...",
     "back": "Back to sign in",
     "useAuthenticator": "Use authenticator code",
-    "useRecovery": "Use a recovery code"
+    "useRecovery": "Use a recovery code",
+    "lockedHelp": "Wait it out, use a recovery code, or ask an administrator to reset your two-factor authentication."
   },
   "requests": {
     "bannerTitle": "Someone is signing in to your account",
