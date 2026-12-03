@@ -36,6 +36,9 @@ interface Draft {
   buildCommand: string
   publishDir: string
   buildArgs: string
+  replicas: string
+  memory: string
+  cpu: string
 }
 
 const EMPTY: Draft = {
@@ -45,6 +48,9 @@ const EMPTY: Draft = {
   buildCommand: '',
   publishDir: '',
   buildArgs: '',
+  replicas: '',
+  memory: '',
+  cpu: '',
 }
 
 function contextName(d: Draft): string {
@@ -60,6 +66,9 @@ function draftFrom(c: ContextConfig): Draft {
     buildCommand: c.build_command,
     publishDir: c.publish_dir,
     buildArgs: formatKeyValueLines(c.build_args),
+    replicas: c.replicas ? String(c.replicas) : '',
+    memory: c.memory ?? '',
+    cpu: c.cpu ? String(c.cpu) : '',
   }
 }
 
@@ -92,6 +101,9 @@ export function DeployContextsCard({ appName }: { appName: string }) {
         build_command: draft.buildCommand.trim(),
         publish_dir: draft.publishDir.trim(),
         build_args: args.values,
+        replicas: Number(draft.replicas) || 0,
+        memory: draft.memory.trim(),
+        cpu: Number(draft.cpu) || 0,
       },
       {
         onSuccess: () => {
@@ -223,6 +235,50 @@ export function DeployContextsCard({ appName }: { appName: string }) {
             />
             <FieldHint>{t('editor.buildArgsHint')}</FieldHint>
           </Field>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field>
+              <FieldLabel htmlFor="ctx-replicas">
+                {t('editor.replicas')}
+              </FieldLabel>
+              <Input
+                id="ctx-replicas"
+                className="font-mono"
+                type="number"
+                min={0}
+                value={draft.replicas}
+                onChange={(e) => {
+                  set({ replicas: e.target.value })
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="ctx-memory">{t('editor.memory')}</FieldLabel>
+              <Input
+                id="ctx-memory"
+                className="font-mono"
+                placeholder="512Mi"
+                value={draft.memory}
+                onChange={(e) => {
+                  set({ memory: e.target.value })
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="ctx-cpu">{t('editor.cpu')}</FieldLabel>
+              <Input
+                id="ctx-cpu"
+                className="font-mono"
+                type="number"
+                min={0}
+                step="any"
+                value={draft.cpu}
+                onChange={(e) => {
+                  set({ cpu: e.target.value })
+                }}
+              />
+            </Field>
+          </div>
+          <FieldHint>{t('editor.sizingHint')}</FieldHint>
           <Button onClick={onSave} disabled={!canSave}>
             {save.isPending ? t('editor.saving') : t('editor.save')}
           </Button>

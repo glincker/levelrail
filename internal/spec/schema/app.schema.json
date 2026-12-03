@@ -180,6 +180,16 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "replicas": { "description": "Replica count for this context, capped by the preview limit.", "type": "integer", "minimum": 1 },
+        "resources": {
+          "description": "Resource overrides for this context, merged per field and capped by the preview limits.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "memory": { "description": "Memory limit, such as 512Mi or 1Gi.", "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" },
+            "cpu": { "description": "CPU cores.", "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
         "env": {
           "description": "Environment variables for this context.",
           "type": "object",

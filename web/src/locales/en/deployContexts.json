@@ -19,7 +19,11 @@
     "cleared": "Context cleared.",
     "clearError": "Could not clear the context.",
     "invalidLine": "Line \"{{line}}\" must be KEY=VALUE.",
-    "loadError": "Could not load the saved contexts."
+    "loadError": "Could not load the saved contexts.",
+    "replicas": "Replicas",
+    "memory": "Memory",
+    "cpu": "CPU cores",
+    "sizingHint": "Leave empty to inherit. Previews are capped by the preview limits."
   },
   "contexts": {
     "deploy-preview": "Deploy preview (pull requests)",
@@ -52,7 +56,8 @@
       "preview-env": "Preview env",
       "context": "Context",
       "branch-context": "Branch context",
-      "branch-env": "Branch override"
+      "branch-env": "Branch override",
+      "preview-limit": "Preview limit"
     }
   }
 }

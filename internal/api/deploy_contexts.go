@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 
@@ -28,12 +29,15 @@ type contextConfigResource struct {
 	PublishDir   string            `json:"publish_dir"`
 	BuildArgs    map[string]string `json:"build_args"`
 	UpdatedAt    string            `json:"updated_at,omitempty"`
+	Replicas     int               `json:"replicas,omitempty"`
+	Memory       string            `json:"memory,omitempty"`
+	CPU          float64           `json:"cpu,omitempty"`
 }
 
 func contextConfigsToDeploy(rows []store.AppContextConfig) map[string]deploycontext.Config {
 	out := make(map[string]deploycontext.Config, len(rows))
 	for _, r := range rows {
-		out[r.Context] = deploycontext.Config{Env: r.Env, BuildCommand: r.BuildCommand, Publish: r.PublishDir, BuildArgs: r.BuildArgs}
+		out[r.Context] = deploycontext.Config{Env: r.Env, BuildCommand: r.BuildCommand, Publish: r.PublishDir, BuildArgs: r.BuildArgs, Replicas: r.Replicas, Memory: r.Memory, CPU: r.CPU}
 	}
 	return out
 }
@@ -71,6 +75,7 @@ func applyContextConfig(svcSpec *spec.Service, contextName, branch string, conte
 		for k, v := range l.Config.BuildArgs {
 			svcSpec.Build.Args[k] = v
 		}
+		applyContextSizing(svcSpec, l.Config)
 	}
 	if svcSpec.Build.Command != "" {
 		svcSpec.Build.Path = ""
@@ -92,7 +97,7 @@ func (rt *Router) handleListAppContexts(w http.ResponseWriter, r *http.Request) 
 	out := make([]contextConfigResource, 0, len(rows))
 	for _, c := range rows {
 		env, _ := envredact.Map(c.Env, nil)
-		out = append(out, contextConfigResource{Context: c.Context, Env: env, BuildCommand: c.BuildCommand, PublishDir: c.PublishDir, BuildArgs: c.BuildArgs, UpdatedAt: c.UpdatedAt})
+		out = append(out, contextConfigResource{Context: c.Context, Env: env, BuildCommand: c.BuildCommand, PublishDir: c.PublishDir, BuildArgs: c.BuildArgs, UpdatedAt: c.UpdatedAt, Replicas: c.Replicas, Memory: c.Memory, CPU: c.CPU})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -128,7 +133,11 @@ func (rt *Router) handleSetAppContext(w http.ResponseWriter, r *http.Request) {
 			buildType = gs.BuildType
 		}
 	}
-	cfg := deploycontext.Config{Env: req.Env, BuildCommand: req.BuildCommand, Publish: req.PublishDir, BuildArgs: req.BuildArgs}
+	cfg := deploycontext.Config{Env: req.Env, BuildCommand: req.BuildCommand, Publish: req.PublishDir, BuildArgs: req.BuildArgs, Replicas: req.Replicas, Memory: req.Memory, CPU: req.CPU}
+	if limit := previewMaxReplicas(); req.Replicas > limit {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("replicas must be at most %d in a deploy context", limit))
+		return
+	}
 	if err := spec.ValidateContextConfig("contexts."+req.Context, buildType, cfg); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -146,7 +155,7 @@ func (rt *Router) handleSetAppContext(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	row := store.AppContextConfig{AppName: name, Context: req.Context, Env: env, BuildCommand: req.BuildCommand, PublishDir: req.PublishDir, BuildArgs: req.BuildArgs}
+	row := store.AppContextConfig{AppName: name, Context: req.Context, Env: env, BuildCommand: req.BuildCommand, PublishDir: req.PublishDir, BuildArgs: req.BuildArgs, Replicas: req.Replicas, Memory: req.Memory, CPU: req.CPU}
 	if err := rt.contextConfigs.SaveAppContextConfig(r.Context(), row); err != nil {
 		rt.internalError(w, "api: set app context failed", err, slog.String("name", name), slog.String("context", req.Context))
 		return
@@ -208,6 +217,9 @@ func (rt *Router) handleGetEffectiveConfig(w http.ResponseWriter, r *http.Reques
 			eff.Env[i].Value, eff.Env[i].Secret = deploycontext.MaskedValue, true
 		}
 	}
+	if contextName != deploycontext.Production {
+		rt.capEffectiveSizing(r.Context(), name, &eff)
+	}
 	writeJSON(w, http.StatusOK, eff)
 }
 
@@ -221,6 +233,12 @@ func (rt *Router) effectiveInputs(ctx context.Context, name string, svc *store.D
 	}
 	for k := range svc.VaultEnv {
 		in.AppEnv[k] = deploycontext.EnvValue{Secret: true}
+	}
+	in.AppSizing = deploycontext.Config{Replicas: svc.Replicas}
+	if svc.Resources != nil {
+		if res := specResourcesFromStore(*svc.Resources); res != nil {
+			in.AppSizing.Memory, in.AppSizing.CPU = res.Memory, res.CPU
+		}
 	}
 	if rt.gitSources != nil {
 		if gs, err := rt.gitSources.GetGitSource(ctx, name); err == nil && gs != nil {

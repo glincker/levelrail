@@ -424,7 +424,12 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 		if err != nil {
 			return "", false, fmt.Errorf("load deploy contexts for %q: %w", appName, err)
 		}
+		unsized := svcSpec
 		applyContextConfig(&svcSpec, deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs)), vars.Branch, contexts)
+		reclampPreview(&svcSpec, vars.Policy)
+		if err := rt.admitPreviewSizing(ctx, appName, []previewSizing{{previewName, unsized, svcSpec}}); err != nil {
+			return "", false, err
+		}
 		branchOverrides, err := rt.apps.ListServiceBranchEnvOverrides(ctx, appName)
 		if err != nil {
 			return "", false, fmt.Errorf("load branch env overrides for %q: %w", appName, err)
@@ -475,6 +480,13 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 // the preview is still reachable) rather than special-casing the retry.
 func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName string, gs store.GitSource, sourceDir, headSHA, wantDomain string, vars previewEnvVars) (usedDomain string, domainConflict bool, err error) {
 	services, primaryKey := previewServicesSpec(withoutExcludedServices(gs.Services, vars.Policy.ExcludeServices), wantDomain)
+	var stored map[string]deploycontext.Config
+	if previewInheritsEnv(vars.Fork, vars.Policy) {
+		if stored, err = rt.loadContextConfigs(ctx, appName); err != nil {
+			return "", false, fmt.Errorf("load deploy contexts for %q: %w", appName, err)
+		}
+	}
+	var sized []previewSizing
 	for k, svc := range services {
 		domain := ""
 		if len(svc.Domains) > 0 {
@@ -482,13 +494,21 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		}
 		applyPreviewPolicy(&svc, vars, "")
 		if previewInheritsEnv(vars.Fork, vars.Policy) {
-			applyContextConfig(&svc, deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs)), vars.Branch, specContexts(svc.Contexts))
+			unsized := svc
+			contextName := deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs))
+			applyContextConfig(&svc, contextName, vars.Branch, specContexts(svc.Contexts))
+			applyStoredSizing(&svc, contextName, vars.Branch, stored)
+			reclampPreview(&svc, vars.Policy)
+			sized = append(sized, previewSizing{previewName + "-" + k, unsized, svc})
 			if err := rt.applyPRPreviewEnv(ctx, &svc, appName, vars.PRNumber); err != nil {
 				return "", false, fmt.Errorf("apply pr env overrides for %q: %w", appName, err)
 			}
 		}
 		svc.Env = injectPreviewEnv(svc.Env, vars, rt.previewURLFor(ctx, domain))
 		services[k] = svc
+	}
+	if err := rt.admitPreviewSizing(ctx, appName, sized); err != nil {
+		return "", false, err
 	}
 
 	keys := make([]string, 0, len(services))

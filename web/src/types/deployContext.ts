@@ -1,5 +1,10 @@
 export type ConfigSource =
-  'app' | 'preview-env' | 'context' | 'branch-context' | 'branch-env'
+  | 'app'
+  | 'preview-env'
+  | 'context'
+  | 'branch-context'
+  | 'branch-env'
+  | 'preview-limit'
 
 export interface ContextConfig {
   context: string
@@ -8,6 +13,9 @@ export interface ContextConfig {
   publish_dir: string
   build_args: Record<string, string>
   updated_at?: string
+  replicas?: number
+  memory?: string
+  cpu?: number
 }
 
 export interface EffectiveEnvEntry {
@@ -28,4 +36,7 @@ export interface EffectiveConfig {
   build_command: EffectiveSetting
   publish_dir: EffectiveSetting
   build_args?: Record<string, EffectiveSetting>
+  replicas?: EffectiveSetting
+  memory?: EffectiveSetting
+  cpu?: EffectiveSetting
 }

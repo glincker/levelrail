@@ -19,7 +19,11 @@
     "cleared": "Contexte effacé.",
     "clearError": "Impossible d'effacer le contexte.",
     "invalidLine": "La ligne \"{{line}}\" doit être de la forme CLÉ=VALEUR.",
-    "loadError": "Impossible de charger les contextes enregistrés."
+    "loadError": "Impossible de charger les contextes enregistrés.",
+    "replicas": "Réplicas",
+    "memory": "Mémoire",
+    "cpu": "Cœurs CPU",
+    "sizingHint": "Laissez vide pour hériter. Les aperçus sont plafonnés par les limites d’aperçu."
   },
   "contexts": {
     "deploy-preview": "Deploy preview (pull requests)",
@@ -52,7 +56,8 @@
       "preview-env": "Env de preview",
       "context": "Contexte",
       "branch-context": "Contexte de branche",
-      "branch-env": "Surcharge de branche"
+      "branch-env": "Surcharge de branche",
+      "preview-limit": "Limite d’aperçu"
     }
   }
 }

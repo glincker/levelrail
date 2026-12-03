@@ -19,7 +19,11 @@
     "cleared": "Kontext geleert.",
     "clearError": "Der Kontext konnte nicht geleert werden.",
     "invalidLine": "Zeile \"{{line}}\" muss KEY=VALUE sein.",
-    "loadError": "Die gespeicherten Kontexte konnten nicht geladen werden."
+    "loadError": "Die gespeicherten Kontexte konnten nicht geladen werden.",
+    "replicas": "Replikate",
+    "memory": "Arbeitsspeicher",
+    "cpu": "CPU-Kerne",
+    "sizingHint": "Leer lassen, um zu erben. Vorschauen werden durch die Vorschau-Limits begrenzt."
   },
   "contexts": {
     "deploy-preview": "Deploy-Vorschau (Pull Requests)",
@@ -52,7 +56,8 @@
       "preview-env": "Vorschau-Umgebung",
       "context": "Kontext",
       "branch-context": "Branch-Kontext",
-      "branch-env": "Branch-Überschreibung"
+      "branch-env": "Branch-Überschreibung",
+      "preview-limit": "Vorschau-Limit"
     }
   }
 }

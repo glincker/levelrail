@@ -707,7 +707,7 @@ Subcommands: clear, list, set, show
 ```
 Usage:
   levelrail-cli apps contexts list <name> [flags]                              list per-context env and build overrides
-  levelrail-cli apps contexts set <name> --context CTX [--env K=V] [--build-command CMD] [--publish DIR] [--build-arg K=V] [flags]   replace one context's overrides
+  levelrail-cli apps contexts set <name> --context CTX [--env K=V] [--build-command CMD] [--publish DIR] [--build-arg K=V] [--replicas N] [--memory SIZE] [--cpu CORES] [flags]   replace one context's overrides
   levelrail-cli apps contexts clear <name> --context CTX [flags]               remove one context's overrides
   levelrail-cli apps contexts show <name> [--context CTX] [--branch B] [flags] show the effective config and where each value came from
 
