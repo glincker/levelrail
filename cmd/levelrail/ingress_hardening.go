@@ -26,6 +26,15 @@ const (
 	defaultFallbackCertLifetime = 6 * time.Hour
 )
 
+func ipHostingSettings(ctx context.Context, rs *runtimesettings.Service) ingressreconcile.IPHostingSettings {
+	return ingressreconcile.IPHostingSettings{
+		Mode:         rs.IPHosting(ctx),
+		Profile:      rs.String(ctx, runtimesettings.KeyIngressIPCertProfile),
+		LANAddresses: rs.List(ctx, runtimesettings.KeyIngressIPLANAddresses),
+		RenewAlert:   rs.IPRenewAlert(ctx),
+	}
+}
+
 // ingressEdge is the edge policy and hold tracker shared by every per-pass
 // ingress controller.
 type ingressEdge struct {

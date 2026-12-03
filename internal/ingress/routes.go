@@ -512,6 +512,9 @@ type RoutesOptions struct {
 	// WakeRoutes serve a "waking up" page for sleeping apps and ask the
 	// control plane to start them.
 	WakeRoutes []WakeRoute
+	// IPHosting, if non-nil, gives IP address route hosts their own certificate
+	// policies. Nil leaves the config exactly as without it.
+	IPHosting *IPHosting
 	// Streams is every raw TCP port forward to proxy, each on its own
 	// dedicated listener (apps.layer4.servers), applied in this same
 	// Config/caddy.Load call: see layer4.go's package doc comment for
@@ -862,25 +865,38 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			}
 			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, listenPort(opts.ListenAddr), opts.Hardening)
 		}
-		subjects := allHosts
+		ip := opts.IPHosting.routed(allHosts, opts.PlainHTTP)
+		nameHosts := allHosts
+		if ip != nil {
+			nameHosts = ip.without(allHosts)
+		}
+		subjects := nameHosts
 		if opts.ACMEEnabled {
-			subjects = opts.PreviewWildcard.certSubjects(allHosts, opts.DNSProvider != nil)
+			subjects = opts.PreviewWildcard.certSubjects(nameHosts, opts.DNSProvider != nil)
 		}
 		wildcardHosts, regularHosts := splitWildcardHosts(subjects)
 		switch {
 		case opts.ACMEEnabled:
-			tlsApp, err := acmeWithFallbackTLSApp(opts, wildcardHosts, regularHosts)
-			if err != nil {
-				return nil, err
+			// A policy with no subjects would catch everything, so skip it for an IP only instance.
+			tlsApp := &TLSApp{Automation: &Automation{}}
+			if ip == nil || len(subjects) > 0 {
+				var err error
+				if tlsApp, err = acmeWithFallbackTLSApp(opts, wildcardHosts, regularHosts); err != nil {
+					return nil, err
+				}
 			}
 			cfg.Apps.TLS = tlsApp
 			cfg.Apps.PKI = newInternalPKIApp()
 			cfg.Apps.ACMEEvents = &ACMEEventsApp{}
 			cfg.Logging = newACMELogTap()
 		default:
-			cfg.Apps.TLS = internalIssuerTLSApp(allHosts)
+			cfg.Apps.TLS = &TLSApp{Automation: &Automation{}}
+			if ip == nil || len(nameHosts) > 0 {
+				cfg.Apps.TLS = internalIssuerTLSApp(nameHosts)
+			}
 			cfg.Apps.PKI = newInternalPKIApp()
 		}
+		ip.apply(server, cfg.Apps.TLS, opts)
 
 		deferHostCerts(cfg.Apps.TLS, opts.LazyCertHosts)
 

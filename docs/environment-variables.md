@@ -264,6 +264,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_INGRESS_DIAGNOSTIC_SHOW_STATE` | [`ingress.diagnostic_show_state`](/runtime-settings#networking) | `false` |
 | `APP_INGRESS_DNS01_ALL_HOSTS` | [`ingress.dns01_all_hosts`](/runtime-settings#networking) | `false` |
 | `APP_INGRESS_FALLBACK_CERTS` | [`ingress.fallback_certs`](/runtime-settings#networking) | `eager` |
+| `APP_INGRESS_IP_CERT_PROFILE` | [`ingress.ip_cert_profile`](/runtime-settings#networking) | `shortlived` |
+| `APP_INGRESS_IP_HOSTING` | [`ingress.ip_hosting`](/runtime-settings#networking) | `off` |
+| `APP_INGRESS_IP_LAN_ADDRESSES` | [`ingress.ip_lan_addresses`](/runtime-settings#networking) | `auto` |
+| `APP_INGRESS_IP_RENEW_ALERT_HOURS` | [`ingress.ip_renew_alert_hours`](/runtime-settings#networking) | `48` |
 | `APP_INGRESS_ISSUE_FOR_WILDCARD_DNS_HOSTS` | [`ingress.issue_for_wildcard_dns_hosts`](/runtime-settings#networking) | `false` |
 | `APP_INGRESS_MAX_BODY_BYTES` | [`ingress.max_body_bytes`](/runtime-settings#networking) | `1073741824` |
 | `APP_INGRESS_MAX_REQUESTS_PER_IP` | [`ingress.max_requests_per_ip`](/runtime-settings#networking) | `256` |

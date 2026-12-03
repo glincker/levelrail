@@ -580,6 +580,10 @@ ingress.cloudflare_ips_refresh
 ingress.cloudflare_ips_timeout
 ingress.dns01_all_hosts
 ingress.fallback_certs
+ingress.ip_cert_profile
+ingress.ip_hosting
+ingress.ip_lan_addresses
+ingress.ip_renew_alert_hours
 ingress.issue_for_wildcard_dns_hosts
 ingress.max_body_bytes
 ingress.max_requests_per_ip

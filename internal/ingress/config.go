@@ -126,6 +126,9 @@ type Server struct {
 	// that trade-off explicit instead of silently trying to grab port 80.
 	AutomaticHTTPS *AutoHTTPSConfig `json:"automatic_https,omitempty"`
 
+	// TLSConnPolicies is set only for IP hosting, which needs a default server name.
+	TLSConnPolicies []TLSConnPolicy `json:"tls_connection_policies,omitempty"`
+
 	ReadHeaderTimeout    string                `json:"read_header_timeout,omitempty"`
 	ReadTimeout          string                `json:"read_timeout,omitempty"`
 	WriteTimeout         string                `json:"write_timeout,omitempty"`
@@ -537,6 +540,8 @@ type ACMEIssuer struct {
 	// the kind of "renewal fails silently" risk this project treats as
 	// its central one to catch before it bites a real user.
 	Email string `json:"email,omitempty"`
+	// Profile picks an ACME certificate profile; IP identifiers need a short lived one.
+	Profile string `json:"profile,omitempty"`
 	// CA is Caddy's own "ca" field: the ACME directory endpoint URL.
 	// Empty leaves Caddy's compiled-in default in place, Let's Encrypt's
 	// real production directory

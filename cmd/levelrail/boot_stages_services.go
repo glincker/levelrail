@@ -530,6 +530,9 @@ func (s *bootState) startReconciler() {
 		fallbackCerts: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressFallbackCerts)
 		},
+		ipHosting: func(c context.Context) ingressreconcile.IPHostingSettings {
+			return ipHostingSettings(c, s.apiRouter.RuntimeSettings())
+		},
 		issueWildcardDNS: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressIssueForWildcardDNSHosts)
 		},

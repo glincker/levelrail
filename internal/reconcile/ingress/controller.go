@@ -362,6 +362,9 @@ type Controller struct {
 	// unchanged from this controller's behavior before this feature
 	// existed.
 	publicHost string
+	// ipHosting and interfaceAddrs are set by WithIPHosting; nil means off.
+	ipHosting      func(context.Context) IPHostingSettings
+	interfaceAddrs func() ([]ingress.InterfaceAddr, error)
 
 	lbSource      LoadBalancerSource // nil disables load balancing
 	sleepSource   SleepSource        // nil disables wake routes for sleeping apps
@@ -1186,6 +1189,11 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 	}
 
+	ipRoute, ipPlan, ipAlertLead := c.planIPHosting(ctx, settings, claimedHosts)
+	if ipRoute != nil {
+		routes = append(routes, *ipRoute)
+	}
+
 	// Built-in registry (store.RegistrySettings): one more reverse-proxy
 	// route, the exact same shape the dashboard route above has (plain
 	// TLS termination, no basic_auth handler, since the registry
@@ -1287,6 +1295,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		DNS01AllHosts:        c.dns01AllHostsOn(ctx),
 		PreviewWildcard:      c.previewWildcardFor(ctx, dnsProvider != nil),
 		DNS01Hosts:           c.perHostDNS01(ctx, claimedHosts),
+		IPHosting:            ipPlan,
 		TLSCertificates:      tlsCertOverrides,
 		RequestStats:         c.requestStats,
 		Firewall:             c.firewall,
@@ -1303,6 +1312,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return notReady("ApplyFailed", err), fmt.Errorf("ingress: apply config: %w", err)
 	}
 	ingress.EndPass(pass)
+	c.alertExpiringIPCerts(ctx, ipPlan, ipAlertLead, now)
 	for _, host := range droppedTuning {
 		c.issues.note(host, store.DomainCondTuningDropped, store.DomainConditionDegraded, "proxy tuning was rejected by the ingress and is not applied; change or clear it")
 	}
