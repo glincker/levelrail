@@ -48,7 +48,19 @@
     <title>Dashboard</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div
+        class="flex min-h-svh items-center justify-center bg-background"
+        role="status"
+        aria-busy="true"
+        aria-label="Loading"
+      >
+        <div
+          class="size-8 animate-spin rounded-full border-2 border-border border-t-foreground motion-reduce:animate-none"
+          aria-hidden="true"
+        ></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

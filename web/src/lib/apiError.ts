@@ -66,11 +66,12 @@ export function isDemoFinalError(error: unknown): boolean {
   return error.status === 501 && getDemoInfo().enabled
 }
 
-// shouldRetryQuery keeps TanStack's default of 3 attempts except for demo refusals.
+// shouldRetryQuery keeps TanStack's 3 attempts except where a retry cannot change the answer.
 export function shouldRetryQuery(
   failureCount: number,
   error: unknown,
 ): boolean {
+  if (isUnauthorized(error)) return false
   return !isDemoFinalError(error) && failureCount < 3
 }
 

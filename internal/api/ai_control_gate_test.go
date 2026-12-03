@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -70,10 +71,10 @@ func TestEvaluateAgentAccess_Rules(t *testing.T) {
 		{"operate non resource write ok", "operate", true, agentRequest{Ability: AbilityWrite, Method: "POST", Path: "/api/v1/apps"}, true, ""},
 		{"admin allows root off resource", "admin", true, agentRequest{Ability: AbilityRoot, Method: "PUT", Path: "/api/v1/settings/email"}, true, ""},
 		{"admin without flag acts as operate", "admin", false, agentRequest{Ability: AbilityRoot, Method: "PUT", Path: "/api/v1/settings/email"}, false, msgAgentModeLimit},
-		{"agent cannot approve deploy", "admin", true, agentRequest{Ability: AbilityDeploy, Method: "POST", Path: "/api/v1/deploy-approvals/da_1/approve"}, false, msgAgentNoApprove},
-		{"agent cannot approve in operate", "operate", true, agentRequest{Ability: AbilityDeploy, Method: "POST", Path: "/api/v1/deploy-approvals/da_1/approve"}, false, msgAgentNoApprove},
-		{"agent cannot decide pipeline approval", "admin", true, agentRequest{Ability: AbilityDeploy, Method: "POST", Path: "/api/v1/apps/web/pipeline-runs/r1/approvals/a1"}, false, msgAgentNoApprove},
-		{"agent can reject deploy", "operate", true, agentRequest{Ability: AbilityDeploy, Method: "POST", Path: "/api/v1/deploy-approvals/da_1/reject"}, true, ""},
+		{"agent cannot approve deploy", "admin", true, agentRequest{Ability: AbilityDeploy, Method: "POST", Path: "/api/v1/deploy-approvals/da_1/approve", Pattern: "POST /api/v1/deploy-approvals/{id}/approve"}, false, msgAgentNoApprove},
+		{"agent cannot approve in operate", "operate", true, agentRequest{Ability: AbilityDeploy, Method: "POST", Path: "/api/v1/deploy-approvals/da_1/approve", Pattern: "POST /api/v1/deploy-approvals/{id}/approve"}, false, msgAgentNoApprove},
+		{"agent cannot decide pipeline approval", "admin", true, agentRequest{Ability: AbilityDeploy, Method: "POST", Path: "/api/v1/apps/web/pipeline-runs/r1/approvals/a1", Pattern: "POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}"}, false, msgAgentNoApprove},
+		{"agent cannot reject deploy", "operate", true, agentRequest{Ability: AbilityDeploy, Method: "POST", Path: "/api/v1/deploy-approvals/da_1/reject", Pattern: "POST /api/v1/deploy-approvals/{id}/reject"}, false, msgAgentNoApprove},
 		{"agent cannot change ai control", "admin", true, agentRequest{Ability: AbilityRoot, Method: "PUT", Path: "/api/v1/settings/ai-control"}, false, msgAgentNoSelfAdmin},
 		{"agent cannot revoke tokens via ai control", "admin", true, agentRequest{Ability: AbilityRoot, Method: "POST", Path: "/api/v1/settings/ai-control/revoke-agent-tokens"}, false, msgAgentNoSelfAdmin},
 		{"agent can read ai control", "operate", true, agentRequest{Ability: AbilityRead, Method: "GET", Path: "/api/v1/settings/ai-control"}, true, ""},
@@ -303,5 +304,32 @@ func TestLabelUnlabeledTokensByName(t *testing.T) {
 	toks, _ := db.ListAPITokens(ctx)
 	if len(toks) != 1 || toks[0].AgentName != AIAssistantAgentName {
 		t.Fatalf("tokens = %+v", toks)
+	}
+}
+
+func TestAgentRefusedRoutes_AreRegisteredAndEnforced(t *testing.T) {
+	known := map[string]bool{}
+	for _, route := range openAPIRoutes {
+		known[route.Method+" "+route.Path] = true
+	}
+	rt, _, tokens := gateFixture(t, "admin", []string{"dev", "test", "custom"})
+	fill := regexp.MustCompile(`\{[^}]+\}`)
+	for pattern, reason := range agentRefusedRoutes {
+		if !known[pattern] {
+			t.Errorf("%s is not a registered route", pattern)
+			continue
+		}
+		method, path, _ := strings.Cut(pattern, " ")
+		rec := gateDo(rt, method, fill.ReplaceAllString(path, "x"), tokens["agent-root"], "{}")
+		// Session-only routes refuse any bearer token before the gate is reached.
+		if rec.Code != http.StatusUnauthorized && (rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), reason)) {
+			t.Errorf("%s = %d %s", pattern, rec.Code, rec.Body.String())
+		}
+	}
+}
+
+func TestAgentSafetySettingWrite_Auth(t *testing.T) {
+	if !agentSafetySettingWrite(http.MethodPut, runtimeSettingsPath+"auth.anything") {
+		t.Fatal("agents must not write auth settings")
 	}
 }

@@ -1026,6 +1026,12 @@
     "recreateDowntime": "重建策略会在新容器启动前停止旧容器，因此每次部署都有短暂的停机。就绪检查失败的部署会回滚到上一个镜像。",
     "memoryNote": "此限制是模板推荐内存的两倍，以留出余量。可在此处编辑以更改。"
   },
+  "boot": {
+    "unreachableTitle": "无法连接服务器",
+    "unreachableBody": "无法验证您的登录状态。请确认服务器正在运行，然后重试。",
+    "retry": "重试",
+    "retrying": "正在重试..."
+  },
   "pageLoading": {
     "label": "正在加载页面"
   },

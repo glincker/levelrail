@@ -115,6 +115,24 @@ func (s *sessionStore) get(token string) (session, bool) {
 	return session{userID: info.LegacyUserID, expiresAt: info.ExpiresAt}, ok
 }
 
+// resolve is get for callers that must tell "signed out" from "could not check".
+func (s *sessionStore) resolve(ctx context.Context, token string) (session, bool, error) {
+	info, ok, err := s.lib.Resolve(ctx, token)
+	return session{userID: info.LegacyUserID, expiresAt: info.ExpiresAt}, ok, err
+}
+
+// pinnedFailure reports a pinned session read that failed, as opposed to found nothing.
+func (s *sessionStore) pinnedFailure(ctx context.Context, token string) error {
+	if s.db == nil {
+		return nil
+	}
+	_, err := s.db.GetPinnedSession(ctx, hashToken(token))
+	if errors.Is(err, store.ErrPinnedSessionNotFound) {
+		return nil
+	}
+	return err
+}
+
 // getPinned is lookup's counterpart for a session minted from an API token.
 // With a database it is always read from there, so a deleted row ends the session.
 func (s *sessionStore) getPinned(token string) (session, bool) {
