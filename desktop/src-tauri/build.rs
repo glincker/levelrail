@@ -15,6 +15,8 @@ fn main() {
         "local_open",
         "local_reveal_credentials",
         "local_set_docker_socket",
+        "local_ports",
+        "local_set_ports",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("tauri build failed");

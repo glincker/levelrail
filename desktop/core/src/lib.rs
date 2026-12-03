@@ -6,6 +6,7 @@ pub mod health;
 pub mod local;
 pub mod nav;
 pub mod onboard;
+pub mod ports;
 pub mod profile;
 pub mod status;
 pub mod tray_model;

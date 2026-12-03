@@ -10,6 +10,8 @@ if (navigator.userAgent.includes("Mac")) document.documentElement.classList.add(
 let report = null;
 let loading = false;
 let profileCount = null;
+// The open ports panel: which runtime, why, what was found and what the fields hold.
+let panel = null;
 // Set after a first click on Set up while disk is low; the next click proceeds.
 let diskConfirmed = false;
 
@@ -32,8 +34,14 @@ function showError(message) {
   $("error").hidden = !message;
 }
 
+function showNotice(message) {
+  $("notice").textContent = message;
+  $("notice").hidden = !message;
+}
+
 async function run(fn) {
   showError("");
+  showNotice("");
   try {
     await fn();
   } catch (e) {
@@ -51,12 +59,21 @@ function row(dot, title, detail, actions) {
   return li;
 }
 
-async function act(kind, label, command) {
+async function whileBusy(kind, label, fn) {
   busy.set(kind, { ...label, since: Date.now() });
   renderLocal();
-  await run(() => invoke(command, { kind }));
+  await run(fn);
   busy.delete(kind);
+  const error = $("error").textContent;
+  const notice = $("notice").textContent;
   await loadLocal();
+  // The status reload must not hide what the action said.
+  showError(error);
+  showNotice(notice);
+}
+
+function act(kind, label, command, extra) {
+  return whileBusy(kind, label, () => invoke(command, { kind, ...extra }));
 }
 
 function elapsed(since) {
@@ -103,19 +120,140 @@ function setupVm() {
     return;
   }
   diskConfirmed = false;
-  act("vm", { title: "Setting up", detail: "Downloading and creating the VM. This takes several minutes." }, "local_setup");
+  run(async () => openPorts("vm", "setup", await invoke("local_ports", { kind: "vm" })));
 }
 
+const STARTING = { title: "Starting", detail: "This can take a minute." };
+
+// A first start, or a saved port that is now taken, is shown before anything starts.
 function startRuntime(kind) {
-  act(kind, { title: "Starting", detail: "This can take a minute." }, "local_start");
+  run(async () => {
+    const found = await invoke("local_ports", { kind }).catch(() => null);
+    const conflict = found?.roles.some((r) => r.recommended !== r.requested);
+    if (found && (conflict || (kind === "dev" && !found.exists))) return openPorts(kind, found.exists ? "fix" : "first", found);
+    act(kind, STARTING, "local_start");
+  });
+}
+
+const PORT_KEYS = { dashboard: "dashboard", app_http: "http", app_https: "https" };
+const PORT_STATES = { free: "free", in_use: "in use", denied: "not allowed", too_low: "too low", yours: "held by this instance" };
+const PORT_MODES = {
+  setup: { heading: "Choose ports, then set up", apply: "Set up" },
+  first: { heading: "Choose ports, then start", apply: "Start" },
+  fix: { heading: "A saved port is taken", apply: "Save and start" },
+  change: { heading: "Change ports", apply: "Save" },
+};
+function openPorts(kind, mode, found) {
+  const values = Object.fromEntries(found.roles.map((r) => [PORT_KEYS[r.role], r.recommended || r.requested]));
+  panel = { kind, mode, found, values, confirming: false, checking: false };
+  renderPorts();
+  $("ports").scrollIntoView({ block: "nearest" });
+  $("ports-apply").focus();
+}
+
+function closePorts() {
+  panel = null;
+  renderPorts();
+}
+
+function portDetail(r) {
+  const held = r.state === "in_use" ? ` by ${r.holder || "an unknown program"}` : "";
+  const text = `${r.current ? "Now" : "Asked"} ${r.current || r.requested}: ${PORT_STATES[r.state] || r.state}${held}`;
+  return r.recommended === r.requested ? text : `${text}. Recommended: ${r.recommended || "none found"}`;
+}
+
+function portRow(r) {
+  const key = PORT_KEYS[r.role];
+  const li = el("li");
+  const info = el("div", "info");
+  const detail = el("div", "detail", portDetail(r));
+  detail.id = `port-${key}-detail`;
+  info.append(el("div", "name", r.label), detail);
+  const input = el("input");
+  input.type = "number";
+  input.min = panel.found.min_port;
+  input.max = 65535;
+  input.value = panel.values[key] || "";
+  input.setAttribute("aria-label", `${r.label} port`);
+  input.setAttribute("aria-describedby", detail.id);
+  input.addEventListener("input", () => {
+    panel.values[key] = Number(input.value);
+    if (panel.confirming) {
+      panel.confirming = false;
+      renderPortButtons();
+    }
+  });
+  li.append(el("span", "dot " + (["free", "yours"].includes(r.state) ? "online" : "offline")), info, input);
+  return li;
+}
+
+function renderPortButtons() {
+  const mode = PORT_MODES[panel.mode];
+  $("ports-apply").textContent = panel.checking ? "Checking" : panel.confirming ? "Restart now" : mode.apply;
+  $("ports-apply").disabled = panel.checking || busy.has(panel.kind);
+  $("ports-check").disabled = panel.checking;
+  $("ports-warning").textContent = "Levelrail and the apps running in it restart briefly. If the dashboard does not come back on the new ports, the old ports are restored.";
+  $("ports-warning").hidden = !panel.confirming;
+}
+
+function renderPorts() {
+  renderWelcome();
+  $("ports").hidden = !panel;
+  if (!panel) return;
+  $("ports-heading").textContent = `${LOCAL.find((l) => l.kind === panel.kind).title}: ${PORT_MODES[panel.mode].heading}`;
+  $("ports-rows").replaceChildren(...panel.found.roles.map(portRow));
+  $("ports-notes").replaceChildren(...panel.found.notes.map((n) => el("li", "", n)));
+  renderPortButtons();
+}
+
+// Asks the CLI about the typed ports; true when every one of them can be used.
+async function checkPorts() {
+  const current = panel;
+  current.checking = true;
+  renderPortButtons();
+  try {
+    const found = await invoke("local_ports", { kind: current.kind, ports: current.values });
+    if (panel !== current) return false;
+    current.found = found;
+    return found.roles.every((r) => r.recommended === r.requested);
+  } finally {
+    current.checking = false;
+    if (panel === current) renderPorts();
+  }
+}
+
+async function applyPorts() {
+  const current = panel;
+  if (!current || !(await checkPorts()) || panel !== current) return;
+  const { kind, mode, values } = current;
+  if (mode === "change" && current.found.running && !current.confirming) {
+    current.confirming = true;
+    renderPortButtons();
+    return;
+  }
+  const confirmed = current.confirming;
+  closePorts();
+  if (mode === "setup") return act(kind, { title: "Setting up", detail: "Downloading and creating the VM. This takes several minutes." }, "local_setup", { ports: values });
+  if (mode === "first" && kind === "dev") return act(kind, STARTING, "local_start", { ports: values });
+  const label = confirmed ? { title: "Changing ports", detail: "Restarting and checking the dashboard." } : STARTING;
+  return whileBusy(kind, label, async () => {
+    const message = await invoke("local_set_ports", { kind, ports: values, confirmed });
+    if (mode === "change") showNotice(message);
+    else await invoke("local_start", { kind });
+  });
+}
+
+function changePorts(kind) {
+  run(async () => openPorts(kind, "change", await invoke("local_ports", { kind })));
 }
 
 function localActions(kind, state) {
   const open = button("Open", "primary", () => openLocal(kind));
   const signIn = button("Sign-in file", "quiet", () => run(() => invoke("local_reveal_credentials", { kind })));
   const stop = button("Stop", "", () => act(kind, { title: "Stopping", detail: "Shutting down cleanly." }, "local_stop"));
-  if (state === "running") return [open, signIn, stop];
-  if (state === "stopped") return [button("Start", "primary", () => startRuntime(kind))];
+  const ports = button("Ports", "quiet", () => changePorts(kind));
+  if (state === "running") return [open, signIn, ports, stop];
+  if (state === "stopped") return [button("Start", "primary", () => startRuntime(kind)), ports];
   if (state === "not_set_up") return [button(diskConfirmed ? "Set up anyway" : "Set up", "primary", setupVm)];
   if (state === "error" && kind === "vm") return [stop];
   return [];
@@ -133,7 +271,8 @@ function welcomeAction(action) {
 // First run only: no servers, no local runtime and nothing in progress.
 function renderWelcome() {
   const w = profileCount === 0 && busy.size === 0 ? report?.welcome : null;
-  $("welcome").hidden = !w;
+  // The port panel replaces the welcome card while open, so there is one next step.
+  $("welcome").hidden = !w || panel !== null;
   $("local-section").hidden = Boolean(w);
   if (!w) return;
   $("welcome-title").textContent = w.title;
@@ -253,6 +392,13 @@ function renderProfiles(profiles) {
     ),
   );
 }
+
+$("ports-form").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  run(applyPorts);
+});
+$("ports-check").addEventListener("click", () => run(checkPorts));
+$("ports-cancel").addEventListener("click", closePorts);
 
 $("refresh").addEventListener("click", () => {
   diskConfirmed = false;

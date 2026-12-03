@@ -6,6 +6,7 @@ use levelrail_desktop_core::detect::{self, Welcome};
 use levelrail_desktop_core::health;
 use levelrail_desktop_core::local::{self, DockerAccess, Runtime, Tools};
 use levelrail_desktop_core::onboard;
+use levelrail_desktop_core::ports;
 use levelrail_desktop_core::profile::Profile;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -108,8 +109,42 @@ pub async fn local_status() -> Result<Report, String> {
     .await
 }
 
+impl Kind {
+    fn name(self) -> &'static str {
+        match self {
+            Kind::Vm => "vm",
+            Kind::Dev => "dev",
+        }
+    }
+}
+
+fn call_owned(t: &Tools, args: &[String], timeout: Duration) -> Result<local::Output, String> {
+    call(t, &args.iter().map(String::as_str).collect::<Vec<_>>(), timeout)
+}
+
+/// Which ports are free, who holds the others and what the CLI recommends.
+#[tauri::command]
+pub async fn local_ports(kind: Kind, ports: Option<ports::Choice>) -> Result<ports::Report, String> {
+    blocking(move || {
+        let args = ports::report_args(kind.name(), ports.unwrap_or_default());
+        ports::parse_report(&call_owned(&local::discover(), &args, STATUS_TIMEOUT)?)
+    })
+    .await
+}
+
+/// Saves new ports; a running instance restarts only when `confirmed`, and the CLI restores the old ones on failure.
+#[tauri::command]
+pub async fn local_set_ports(kind: Kind, ports: ports::Choice, confirmed: bool) -> Result<String, String> {
+    blocking(move || {
+        let args = ports::set_args(kind.name(), ports, confirmed);
+        // Long enough that a restart and a restore are never killed half way.
+        ports::parse_change(&call_owned(&local::discover(), &args, setup_timeout())?)
+    })
+    .await
+}
+
 /// `dev` stays in the foreground, so it is detached and watched until it reports ready.
-fn start_dev(t: &Tools, log: &Path) -> Result<(), String> {
+fn start_dev(t: &Tools, log: &Path, chosen: ports::Choice) -> Result<(), String> {
     let cli = t.cli.as_deref().ok_or_else(no_cli)?;
     if let Some(dir) = log.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -117,7 +152,7 @@ fn start_dev(t: &Tools, log: &Path) -> Result<(), String> {
     let errors = std::fs::File::create(log).map_err(|e| e.to_string())?;
     let mut c = t.command(cli);
     // stdout is dropped on purpose: the first run prints the admin password there.
-    c.args(["dev", "start", "--no-open"]).stdout(Stdio::null()).stderr(errors);
+    c.args(ports::dev_start_args(chosen)).stdout(Stdio::null()).stderr(errors);
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut c, 0);
     let mut child = c.spawn().map_err(|e| format!("could not start: {e}"))?;
@@ -137,13 +172,13 @@ fn start_dev(t: &Tools, log: &Path) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn local_start(app: AppHandle, kind: Kind) -> Result<(), String> {
+pub async fn local_start(app: AppHandle, kind: Kind, ports: Option<ports::Choice>) -> Result<(), String> {
     let log = app.path().app_data_dir().map_err(|e| e.to_string())?.join("dev-start.log");
     blocking(move || {
         let t = local::discover();
         match kind {
             Kind::Vm => expect_ok(call(&t, &["vm", "start"], cli_timeout())),
-            Kind::Dev => start_dev(&t, &log),
+            Kind::Dev => start_dev(&t, &log, ports.unwrap_or_default()),
         }
     })
     .await
@@ -247,7 +282,7 @@ pub fn local_setup_progress(app: AppHandle) -> Option<Progress> {
 }
 
 /// Downloads the control plane that matches the CLI, verifies it and creates the VM.
-fn setup_vm(t: &Tools, dir: &Path) -> Result<(), String> {
+fn setup_vm(t: &Tools, dir: &Path, chosen: ports::Choice) -> Result<(), String> {
     stage(1, "Checking the release", None, None);
     let version = call(t, &["version"], STATUS_TIMEOUT)?;
     let tag = local::parse_cli_version(&version.stdout).ok_or("this CLI is not a release build; install a released levelrail-cli")?;
@@ -279,11 +314,11 @@ fn setup_vm(t: &Tools, dir: &Path) -> Result<(), String> {
         std::fs::rename(&part, &bin).map_err(|e| e.to_string())?;
     }
     stage(4, "Creating and starting the VM, usually a few minutes", None, None);
-    expect_ok(call(t, &["vm", "init", "--control-plane-bin", path], setup_timeout()))
+    expect_ok(call_owned(t, &ports::vm_init_args(path, chosen), setup_timeout()))
 }
 
 #[tauri::command]
-pub async fn local_setup(app: AppHandle) -> Result<(), String> {
+pub async fn local_setup(app: AppHandle, ports: Option<ports::Choice>) -> Result<(), String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("downloads");
     {
         let mut s = SETUP.lock().unwrap();
@@ -292,7 +327,7 @@ pub async fn local_setup(app: AppHandle) -> Result<(), String> {
         }
         *s = Some(Setup { step: 1, label: "Starting", file: None, total: None });
     }
-    let result = blocking(move || setup_vm(&local::discover(), &dir)).await;
+    let result = blocking(move || setup_vm(&local::discover(), &dir, ports.unwrap_or_default())).await;
     *SETUP.lock().unwrap() = None;
     result
 }

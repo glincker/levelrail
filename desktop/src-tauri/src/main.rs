@@ -63,6 +63,8 @@ fn main() {
             local::local_open,
             local::local_reveal_credentials,
             local::local_set_docker_socket,
+            local::local_ports,
+            local::local_set_ports,
         ])
         .run(tauri::generate_context!())
         .expect("failed to run the Levelrail desktop app");

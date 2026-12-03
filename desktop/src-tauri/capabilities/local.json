@@ -17,6 +17,8 @@
     "allow-local-setup-progress",
     "allow-local-open",
     "allow-local-reveal-credentials",
-    "allow-local-set-docker-socket"
+    "allow-local-set-docker-socket",
+    "allow-local-ports",
+    "allow-local-set-ports"
   ]
 }

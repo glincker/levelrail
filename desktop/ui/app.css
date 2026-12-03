@@ -41,6 +41,13 @@ li:hover { border-color: var(--line-strong); }
 h3 { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: -0.015em; }
 code.command { display: block; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: rgb(0 0 0 / 0.28); }
 .warning { margin: 0; font-size: 12px; color: var(--warn); }
+ul.ports { gap: 8px; }
+.ports li { flex-wrap: nowrap; padding: 10px 12px; box-shadow: none; }
+.ports .info { flex: 1 1 0; }
+.ports input { width: 92px; font-variant-numeric: tabular-nums; }
+ul.notes { gap: 4px; }
+.notes li { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--muted); font-size: 12px; }
+#notice { margin: 0; padding: 11px 14px; border: 1px solid rgb(84 224 160 / 0.35); border-radius: 12px; background: rgb(84 224 160 / 0.08); color: var(--good); overflow-wrap: anywhere; user-select: text; }
 ul.checks { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .checks li { flex-wrap: nowrap; align-items: baseline; gap: 9px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .checks .name { font-size: 12px; }

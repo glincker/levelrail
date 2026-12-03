@@ -27,6 +27,24 @@
         </div>
       </section>
 
+      <p id="notice" role="status" hidden></p>
+
+      <section id="ports" aria-labelledby="ports-title" hidden>
+        <h2 id="ports-title">Ports</h2>
+        <form id="ports-form" class="card" autocomplete="off" novalidate>
+          <h3 id="ports-heading"></h3>
+          <p class="hint">Other programs are never stopped or changed. Recommended ports are filled in; type others if you prefer.</p>
+          <ul id="ports-rows" class="ports" aria-live="polite"></ul>
+          <ul id="ports-notes" class="notes"></ul>
+          <p id="ports-warning" class="warning" role="alert" hidden></p>
+          <div class="actions">
+            <button id="ports-apply" type="submit" class="primary"></button>
+            <button id="ports-check" type="button">Check</button>
+            <button id="ports-cancel" type="button" class="quiet">Cancel</button>
+          </div>
+        </form>
+      </section>
+
       <section id="local-section" aria-labelledby="local-title">
         <h2 id="local-title">This Mac</h2>
         <p class="hint">Your Mac is the server. It listens on this computer only, so other devices cannot reach it.</p>
