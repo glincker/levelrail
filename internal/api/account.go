@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -99,7 +100,11 @@ func (rt *Router) handleGetSession(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	sess, ok := rt.sessions.get(cookie.Value)
+	sess, ok, err := rt.sessions.resolve(r.Context(), cookie.Value)
+	if err != nil {
+		rt.sessionUnknown(w, err)
+		return
+	}
 	if !ok {
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
@@ -116,6 +121,12 @@ func (rt *Router) handleGetSession(w http.ResponseWriter, r *http.Request) {
 		EmailVerified: rt.authEngine.EmailVerified(r.Context(), user.Email),
 		ExpiresAt:     sess.expiresAt.UTC().Format(time.RFC3339),
 	})
+}
+
+// sessionUnknown answers a lookup that failed, which says nothing about whether the caller is signed in.
+func (rt *Router) sessionUnknown(w http.ResponseWriter, err error) {
+	rt.logger.Warn("api: session lookup failed", slog.String("error", err.Error()))
+	writeError(w, http.StatusServiceUnavailable, "could not verify your session, try again")
 }
 
 // handleRevokeOtherSessions handles POST /api/v1/auth/sessions/revoke-others:

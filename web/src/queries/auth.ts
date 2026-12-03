@@ -22,6 +22,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { isServerReturnPath, safeReturnPath } from '../lib/connectionState'
 import { setupTokenFromHash } from '../lib/setupTokenHash'
 import { setStoredUsername, clearStoredUsername } from '../lib/authStore'
+import { clearSessionCache } from './shell'
 
 export interface AuthUser {
   username: string
@@ -338,6 +339,7 @@ export function useRegister() {
 
 export function useLogout() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: logout,
     // Always clears local state and navigates away, even if the mutation
@@ -346,7 +348,10 @@ export function useLogout() {
     // when they just asked to sign out).
     onSettled: () => {
       clearStoredUsername()
-      void navigate({ to: '/login' })
+      // Cleared after leaving, so no mounted page refetches into the empty cache.
+      void Promise.resolve(navigate({ to: '/login' })).then(() => {
+        clearSessionCache(queryClient)
+      })
     },
   })
 }

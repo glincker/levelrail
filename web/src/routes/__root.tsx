@@ -9,6 +9,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import { getStoredUsername } from '../lib/authStore'
+import { takeExpiredAtBoot } from '../lib/authBoot'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { brandQueryOptions } from '../queries/brand'
 import { demoQueryOptions } from '../queries/demo'
@@ -106,18 +107,12 @@ const PUBLIC_ROUTE_PATHS = [
   '/accept-invite',
   '/sign-in-alert',
   '/accept-team-invite',
+  '/oauth/complete',
 ]
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  // Auth guard for the whole route tree: anything other than
-  // PUBLIC_ROUTE_PATHS requires a recorded session. This is a
-  // client-side heuristic, not the real enforcement, lib/authStore.ts's
-  // own doc comment explains why: the real 401 (session actually expired
-  // or the server restarted and wiped its in-memory session store) is
-  // caught by the QueryCache/MutationCache handler in main.tsx, which
-  // also redirects here. Between the two, every unauthenticated path
-  // lands on /login: before a single authenticated fetch ever fires
-  // (this check), and after one comes back 401 (the global handler).
+  // Auth guard for the whole route tree. lib/authBoot.ts settles the session
+  // before the first render; a later expiry is caught by main.tsx's 401 handler.
   beforeLoad: ({ location }) => {
     if (
       getStoredUsername() === null &&
@@ -128,10 +123,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       redirect({
         to: '/login',
         hash: location.hash || undefined,
-        search:
-          location.pathname === '/'
+        search: {
+          ...(location.pathname === '/'
             ? {}
-            : { redirect: location.pathname + location.searchStr },
+            : { redirect: location.pathname + location.searchStr }),
+          ...(takeExpiredAtBoot() ? { signed_out: 'session' as const } : {}),
+        },
         throw: true,
       })
     }

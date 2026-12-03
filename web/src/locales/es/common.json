@@ -713,6 +713,12 @@
       "credentials": "Credenciales de la aplicación"
     }
   },
+  "boot": {
+    "unreachableTitle": "No se puede contactar con el servidor",
+    "unreachableBody": "No se pudo comprobar tu sesión. Asegúrate de que el servidor esté en marcha e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "retrying": "Reintentando..."
+  },
   "pageLoading": {
     "label": "Cargando página"
   },

@@ -1046,6 +1046,12 @@
     "recreateDowntime": "Recriar para o container antigo antes de o novo iniciar, então cada deploy tem uma breve indisponibilidade. Um deploy que falha na verificação de prontidão faz rollback para a imagem anterior.",
     "memoryNote": "Este limite é o dobro da memória recomendada pelo template, para deixar folga. Edite-o aqui para alterá-lo."
   },
+  "boot": {
+    "unreachableTitle": "Não foi possível acessar o servidor",
+    "unreachableBody": "Não foi possível verificar seu login. Confirme que o servidor está em execução e tente de novo.",
+    "retry": "Tentar novamente",
+    "retrying": "Tentando..."
+  },
   "pageLoading": {
     "label": "Carregando página"
   },

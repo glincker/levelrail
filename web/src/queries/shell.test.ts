@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient } from '@tanstack/react-query'
 import {
   primeShellCache,
-  resetShellCacheForTest,
+  resetShellCache,
   seedShellCache,
   shellCacheReady,
   shellSectionKeys,
@@ -11,7 +11,7 @@ import {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  resetShellCacheForTest()
+  resetShellCache()
 })
 
 describe('seedShellCache', () => {

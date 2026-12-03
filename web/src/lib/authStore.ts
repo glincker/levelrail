@@ -4,22 +4,13 @@
 // from React components (see hooks/useAuthUsername.ts for the React-facing
 // wrapper).
 //
-// The real session lives in an httpOnly cookie the frontend can never
-// read (internal/api/auth.go's session_token), so this is only ever a
-// heuristic: "did the last login/register call succeed, and has nothing
-// cleared that since." It answers the "no prior successful login
-// recorded" case (routes/__root.tsx's beforeLoad guard) without a
-// network round trip on every navigation. The actual enforcement is
-// still server-side: any route that gets a real 401 back (session
-// expired, server restarted and
-// wiped its in-memory session store) clears this and redirects too, via
-// the QueryCache/MutationCache handler in main.tsx.
+// The real session lives in an httpOnly cookie the frontend cannot read.
+// lib/authBoot.ts settles this value against the server before the first
+// render, so route guards read it without a round trip per navigation; a
+// later 401 clears it through the handler in main.tsx.
 //
-// Backed by localStorage (not a plain module variable) so the flag
-// survives a full page reload, which a plain in-memory value would not:
-// without this, hitting refresh on an authenticated page would flash the
-// login screen before any request even had a chance to prove the session
-// cookie is still good.
+// Persisted so the next load knows to prime shell data early and can tell
+// an expired session apart from a first visit.
 
 const STORAGE_KEY = 'app-auth-username'
 
