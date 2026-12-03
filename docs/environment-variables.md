@@ -260,6 +260,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CLOUDFLARE_IPS_MIN_RANGES` | [`ingress.cloudflare_ips_min_ranges`](/runtime-settings#networking) | `10` |
 | `APP_CLOUDFLARE_IPS_REFRESH` | [`ingress.cloudflare_ips_refresh`](/runtime-settings#networking) | `24h` |
 | `APP_CLOUDFLARE_IPS_TIMEOUT` | [`ingress.cloudflare_ips_timeout`](/runtime-settings#networking) | `15s` |
+| `APP_INGRESS_DEFAULT_APP` | [`ingress.default_app`](/runtime-settings#networking) | empty |
+| `APP_INGRESS_DEFAULT_APP_APPLY_WAIT` | [`ingress.default_app_apply_wait`](/runtime-settings#networking) | `20s` |
 | `LEVELRAIL_INGRESS_DIAGNOSTIC_CACHE_TTL_SECONDS` | [`ingress.diagnostic_cache_ttl_seconds`](/runtime-settings#networking) | `5` |
 | `LEVELRAIL_INGRESS_DIAGNOSTIC_SHOW_STATE` | [`ingress.diagnostic_show_state`](/runtime-settings#networking) | `false` |
 | `APP_INGRESS_DNS01_ALL_HOSTS` | [`ingress.dns01_all_hosts`](/runtime-settings#networking) | `false` |

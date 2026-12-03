@@ -4575,6 +4575,25 @@ type IngressCARootResource struct {
 	NotAfter          time.Time `json:"not_after"`
 }
 
+// DefaultAppResource mirrors /api/v1/settings/ingress/default-app: the app
+// that answers plain IP and unmatched host requests.
+type DefaultAppResource struct {
+	App       string   `json:"app"`
+	Source    string   `json:"source"`
+	Routed    bool     `json:"routed"`
+	Verified  bool     `json:"verified"`
+	Reason    string   `json:"reason"`
+	PlainHTTP bool     `json:"plain_http"`
+	URLs      []string `json:"urls"`
+	Notes     []string `json:"notes"`
+}
+
+// DefaultAppRequest is the PUT body for the default app.
+type DefaultAppRequest struct {
+	App              string `json:"app"`
+	ConfirmWeakening bool   `json:"confirm_weakening"`
+}
+
 // HTTPSStatusResource mirrors internal/api's httpsStatusResource (GET/POST
 // /api/v1/settings/ingress/https): state is off, pending, issued or failed.
 type HTTPSStatusResource struct {

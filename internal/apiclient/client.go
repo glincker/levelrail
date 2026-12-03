@@ -4698,6 +4698,29 @@ func (c *Client) GetIngressCARoot(ctx context.Context) (IngressCARootResource, e
 	return out, err
 }
 
+const defaultAppPath = "/api/v1/settings/ingress/default-app"
+
+// GetDefaultApp calls GET /api/v1/settings/ingress/default-app.
+func (c *Client) GetDefaultApp(ctx context.Context) (DefaultAppResource, error) {
+	var out DefaultAppResource
+	err := c.do(ctx, http.MethodGet, defaultAppPath, nil, &out)
+	return out, err
+}
+
+// SetDefaultApp calls PUT /api/v1/settings/ingress/default-app.
+func (c *Client) SetDefaultApp(ctx context.Context, req DefaultAppRequest) (DefaultAppResource, error) {
+	var out DefaultAppResource
+	err := c.do(ctx, http.MethodPut, defaultAppPath, req, &out)
+	return out, err
+}
+
+// ClearDefaultApp calls DELETE /api/v1/settings/ingress/default-app.
+func (c *Client) ClearDefaultApp(ctx context.Context) (DefaultAppResource, error) {
+	var out DefaultAppResource
+	err := c.do(ctx, http.MethodDelete, defaultAppPath, nil, &out)
+	return out, err
+}
+
 // GetHTTPSStatus calls GET /api/v1/settings/ingress/https.
 func (c *Client) GetHTTPSStatus(ctx context.Context) (HTTPSStatusResource, error) {
 	var out HTTPSStatusResource

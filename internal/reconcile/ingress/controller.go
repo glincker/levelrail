@@ -265,6 +265,8 @@ type Controller struct {
 	// existing deployment has no such route today.
 	dashboardDial string
 
+	defaultApp DefaultApp
+
 	// standaloneControlPorts are this server's own listeners; standaloneDNS
 	// overrides the resolver for standalone name targets (tests only).
 	standaloneControlPorts []standalone.ControlPort
@@ -800,6 +802,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	defer c.listing.Store(nil)
 	c.attempts.Store(&attemptMemo{byService: map[string][]store.DeployAttempt{}})
 	defer c.attempts.Store(nil)
+	// Read before the services, so an app chosen mid pass is never mistaken for a deleted one.
+	defaultName := c.defaultAppName(ctx)
 	services, err := c.store.ListDesiredServices(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list desired services: %w", err)
@@ -935,15 +939,22 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			// c.publicHost, and none of the domain-scoped features below
 			// (basic auth, WAF, BYO TLS, maintenance mode, the DNS-check
 			// endpoint) make sense for a hostname nobody configured.
-			if settings.FallbackDomainsDisabled || !ingress.ServesHTTP(svc) {
+			if !ingress.ServesHTTP(svc) {
 				continue
 			}
-			fallback, ok := fallbackResolver.Domain(svc.Name)
-			if !ok {
+			fallback, ok := "", false
+			if !settings.FallbackDomainsDisabled {
+				fallback, ok = fallbackResolver.Domain(svc.Name)
+			}
+			switch {
+			case ok:
+				hosts = []string{fallback}
+				fallbackHost = fallback
+			case svc.Name == defaultName:
+				hosts = []string{defaultAppPlaceholder}
+			default:
 				continue
 			}
-			hosts = []string{fallback}
-			fallbackHost = fallback
 		}
 		if owner, host, dup := firstDuplicateHost(svc.Name, hosts, claimedHosts); dup {
 			// store.SaveDesiredService now rejects a save
@@ -1114,6 +1125,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if routes, err = c.applyDomainTuning(ctx, routes); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain tuning: %w", err)
 	}
+	routes, defaultPlan := c.planDefaultApp(ctx, defaultName, services, routes, claimedHosts, authByDomain, maintenanceRoutes, redirectRoutes, wakeRoutes)
 
 	var staticRoutes []ingress.StaticRoute
 	for _, site := range staticSites {
@@ -1189,7 +1201,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		}
 	}
 
-	ipRoutes, ipPlan, ipAlertLead := c.planIPHosting(ctx, settings, claimedHosts, now)
+	ipRoutes, ipPlan, ipAlertLead := c.planIPHosting(ctx, settings, claimedHosts, defaultPlan, now)
 	routes = append(routes, ipRoutes...)
 
 	// Built-in registry (store.RegistrySettings): one more reverse-proxy
@@ -1299,6 +1311,14 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		Firewall:             c.firewall,
 		Streams:              streamRoutes,
 	}
+	if defaultPlan.source != nil {
+		known, err := c.knownHosts(ctx, claimedHosts, services, envDomainSets, staticSites, fallbackResolver,
+			settings.PrimaryDomain, registrySettings.Host, statusPageSettings.CustomDomain)
+		if err != nil {
+			return notReady("StoreError", err), fmt.Errorf("ingress: list known hosts: %w", err)
+		}
+		routesOpts.Default = defaultRoute(defaultPlan, known, ipAddresses(ipPlan))
+	}
 	cfg, err := ingress.BuildRoutesConfig(routesOpts)
 	if err != nil {
 		return notReady("BuildConfigFailed", err), fmt.Errorf("ingress: build config: %w", err)
@@ -1309,6 +1329,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("ApplyFailed", err), fmt.Errorf("ingress: apply config: %w", err)
 	}
+	c.recordDefaultApp(ctx, defaultPlan, routesOpts, ipPlan)
 	ingress.EndPass(pass)
 	c.alertExpiringIPCerts(ctx, ipPlan, ipAlertLead, claimedHosts, now)
 	for _, host := range droppedTuning {

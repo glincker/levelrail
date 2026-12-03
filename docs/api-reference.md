@@ -1399,6 +1399,9 @@ Endpoints for:
 | POST | /api/v1/settings/route53-dns/test | AbilityRoot | handleTestRoute53DNS |
 | POST | /api/v1/settings/ingress/apps-base-domain/wildcard | AbilityRoot | handleBaseDomainWildcard |
 | GET | /api/v1/settings/ingress/ca-root | AbilityRoot | handleGetIngressCARoot |
+| GET | /api/v1/settings/ingress/default-app | AbilityRead | handleGetDefaultApp |
+| PUT | /api/v1/settings/ingress/default-app | AbilityRoot | handlePutDefaultApp |
+| DELETE | /api/v1/settings/ingress/default-app | AbilityRoot | handleClearDefaultApp |
 
 </Accordion>
 

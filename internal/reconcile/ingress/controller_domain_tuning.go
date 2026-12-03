@@ -150,6 +150,11 @@ func (c *Controller) applyWithTuningFallback(ctx context.Context, opts ingress.R
 			slog.Any("tuned_domains", tuned), slog.String("error", err.Error()))
 	}
 	opts.Routes = plain
+	if opts.Default != nil {
+		d := *opts.Default
+		d.Route.Tuning = nil
+		opts.Default = &d
+	}
 	fallback, err := ingress.BuildRoutesConfig(opts)
 	if err != nil {
 		return cfg, nil, fmt.Errorf("build config without domain tuning: %w", err)

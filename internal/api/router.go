@@ -881,6 +881,7 @@ type Router struct {
 	appSummaryCache              summaryCache             // live restarts and db size for the apps list
 	announcementsState           announcementsHolder      // lazily built poller for the signed announcement feed
 	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
+	defaultAppMu                 sync.Mutex               // one default app switch at a time, so a revert never undoes another
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	changes                      changeBus                // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore     // always set, same "core Store interface" shape as deployAttempts above

@@ -113,6 +113,8 @@ type dynamicSourceDeps struct {
 	fallbackCerts func(context.Context) string
 	// ipHosting reads the live ingress.ip_* settings.
 	ipHosting func(context.Context) ingressreconcile.IPHostingSettings
+	// defaultApp reads and clears the live ingress.default_app setting.
+	defaultApp ingressreconcile.DefaultApp
 	// issueWildcardDNS reads the live ingress.issue_for_wildcard_dns_hosts setting.
 	issueWildcardDNS func(context.Context) bool
 	// deployWindows reads the live drain, stable, watch and hold timings.
@@ -234,6 +236,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		if deps.ipHosting != nil {
 			ingressOpts = append(ingressOpts, ingressreconcile.WithIPHosting(deps.ipHosting, nil))
 		}
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDefaultApp(deps.defaultApp))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
 			controllers = append(controllers, proxyroutesreconcile.New(deps.proxySyncer))

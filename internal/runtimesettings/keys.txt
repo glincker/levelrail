@@ -578,6 +578,8 @@ ingress.cloudflare_ips_max_bytes
 ingress.cloudflare_ips_min_ranges
 ingress.cloudflare_ips_refresh
 ingress.cloudflare_ips_timeout
+ingress.default_app
+ingress.default_app_apply_wait
 ingress.dns01_all_hosts
 ingress.fallback_certs
 ingress.ip_cert_profile

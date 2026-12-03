@@ -30,6 +30,10 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	// AbilityRoot, matching PUT /api/v1/settings/ingress just above: the
 	// result speaks directly to whether that endpoint's ACMEEnabled
 	// toggle can actually succeed.
+	// The default app answers plain IP and unmatched host requests, so setting it exposes that app.
+	mux.HandleFunc("GET /api/v1/settings/ingress/default-app", rt.requireAbility(AbilityRead, rt.handleGetDefaultApp))
+	mux.HandleFunc("PUT /api/v1/settings/ingress/default-app", rt.requireAbility(AbilityRoot, rt.handlePutDefaultApp))
+	mux.HandleFunc("DELETE /api/v1/settings/ingress/default-app", rt.requireAbility(AbilityRoot, rt.handleClearDefaultApp))
 	mux.HandleFunc("GET /api/v1/settings/ingress/https", rt.requireAbility(AbilityRead, rt.handleGetHTTPSStatus))
 	mux.HandleFunc("POST /api/v1/settings/ingress/https", rt.requireAbility(AbilityRoot, rt.handleEnableHTTPS))
 	// The public certificate of this server's own CA, for trusting IP address HTTPS.

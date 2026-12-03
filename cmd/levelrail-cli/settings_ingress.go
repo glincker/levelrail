@@ -24,6 +24,8 @@ func runSettingsIngress(prog string, args []string, stdout, stderr io.Writer, lo
 		return runSettingsIngressSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "https":
 		return runSettingsIngressHTTPS(prog, args[1:], stdout, stderr, lookupEnv)
+	case "default-app":
+		return runSettingsIngressDefaultApp(prog, args[1:], stdout, stderr, lookupEnv)
 	case "ca":
 		return runSettingsIngressCA(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dns01":
@@ -43,6 +45,7 @@ func settingsIngressUsage(prog string) string {
   %[1]s settings ingress set [--primary-domain DOMAIN] [--acme-enabled] [--acme-email EMAIL] [--hsts-enabled] [--fallback-domains=false] [--public-https-port N] [--tls-terminated-upstream] [--apps-base-domain HOST] [--dns-cname-target HOST] [--dns-ttl SECONDS] [--dns-proxied] [flags]
   %[1]s settings ingress https [status] | enable --email EMAIL [--staging] [--wait] [flags]
   %[1]s settings ingress ca [--out FILE] [flags]
+  %[1]s settings ingress default-app [show] | set APP [--confirm-weakening] | clear [flags]
   %[1]s settings ingress dns01 [show] | enable | disable [flags]
   %[1]s settings ingress cloudflare [show] | set --preset none|cloudflare [--confirm-weakening] [flags]
 

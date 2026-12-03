@@ -126,6 +126,8 @@ type Definition struct {
 	RemovalIsWeaker bool
 	// TrueIsWeaker marks a bool that opens something up when on, so turning it on asks for confirmation.
 	TrueIsWeaker bool
+	// NonEmptyIsWeaker marks a string that opens something up when set, so any new non-empty value asks for confirmation.
+	NonEmptyIsWeaker bool
 }
 
 var (

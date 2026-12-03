@@ -355,7 +355,7 @@ Flags:
 
 ## levelrail-cli settings ingress
 
-Subcommands: ca, cloudflare, dns01, get, https, set
+Subcommands: ca, cloudflare, default-app, dns01, get, https, set
 
 ```
 Usage:
@@ -363,6 +363,7 @@ Usage:
   levelrail-cli settings ingress set [--primary-domain DOMAIN] [--acme-enabled] [--acme-email EMAIL] [--hsts-enabled] [--fallback-domains=false] [--public-https-port N] [--tls-terminated-upstream] [--apps-base-domain HOST] [--dns-cname-target HOST] [--dns-ttl SECONDS] [--dns-proxied] [flags]
   levelrail-cli settings ingress https [status] | enable --email EMAIL [--staging] [--wait] [flags]
   levelrail-cli settings ingress ca [--out FILE] [flags]
+  levelrail-cli settings ingress default-app [show] | set APP [--confirm-weakening] | clear [flags]
   levelrail-cli settings ingress dns01 [show] | enable | disable [flags]
   levelrail-cli settings ingress cloudflare [show] | set --preset none|cloudflare [--confirm-weakening] [flags]
 
@@ -401,6 +402,40 @@ Flags:
     	output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   -preset string
     	none or cloudflare (set only)
+  -profile string
+    	named credentials profile to read (overrides APP_PROFILE, default "default")
+  -query string
+    	JMESPath expression to filter the result before printing (e.g. "[?status=='running'].name")
+  -token string
+    	API token (overrides LEVELRAIL_TOKEN or APP_API_TOKEN and the credentials file)
+```
+
+## levelrail-cli settings ingress default-app
+
+Subcommands: clear, set, show
+
+```
+Usage:
+  levelrail-cli settings ingress default-app [show] [flags]
+  levelrail-cli settings ingress default-app set APP --confirm-weakening [flags]
+  levelrail-cli settings ingress default-app clear [flags]
+
+The default app answers requests for the server's IP address and for hostnames
+nothing else claims, on the built-in proxy's ports 80 and 443. Other hostnames,
+including the dashboard's, are never taken over, and the access controls on the
+app's domains apply. It is off by default, applies without a restart, and set is
+undone if the ingress does not apply it. Several apps on their own sslip.io names
+already work without this.
+
+Flags:
+  -api-url string
+    	control plane API base URL (overrides LEVELRAIL_API_URL or APP_API_URL and the credentials file, default http://localhost:8080)
+  -confirm-weakening
+    	required to set an app, which exposes it to anyone who requests the server's address
+  -json
+    	print the result as JSON to stdout and nothing else
+  -output string
+    	output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   -profile string
     	named credentials profile to read (overrides APP_PROFILE, default "default")
   -query string

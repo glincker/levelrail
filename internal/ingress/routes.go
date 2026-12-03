@@ -517,6 +517,9 @@ type RoutesOptions struct {
 	// IPHosting, if non-nil, gives IP address route hosts their own certificate
 	// policies. Nil leaves the config exactly as without it.
 	IPHosting *IPHosting
+	// Default, if non-nil, sends requests no host route claims to one app.
+	// Nil leaves the config exactly as without it.
+	Default *DefaultRoute
 	// Streams is every raw TCP port forward to proxy, each on its own
 	// dedicated listener (apps.layer4.servers), applied in this same
 	// Config/caddy.Load call: see layer4.go's package doc comment for
@@ -569,7 +572,13 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		})
 		allHosts = append(allHosts, r.Hosts...)
 	}
-	for i, r := range opts.Routes {
+	all := opts.Routes
+	if opts.Default != nil {
+		all = append(append([]ProxyRoute{}, all...), opts.Default.Route)
+	}
+	var fallback []Route
+	for i, r := range all {
+		isDefault := opts.Default != nil && i == len(opts.Routes)
 		if len(r.Hosts) == 0 {
 			return nil, fmt.Errorf("ingress: build routes config: route %d has no hosts", i)
 		}
@@ -656,6 +665,8 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		}
 		if r.Hidden {
 			handle = append([]any{NewNoIndexHeadersHandler()}, handle...)
+		}
+		if r.Hidden && !isDefault {
 			routes = append(routes, Route{
 				Match:  []Matcher{{Host: r.Hosts, Path: []string{"/robots.txt"}}},
 				Handle: []any{NewHiddenRobotsResponse()},
@@ -691,8 +702,17 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		// host's whole chain so old-build requests are authenticated and filtered too.
 		for i := range r.NextSkew {
 			if skew, ok := r.NextSkew[i].route(r.Hosts, handle); ok {
-				routes = append(routes, skew)
+				if isDefault {
+					fallback = append(fallback, opts.Default.rematch(skew))
+				} else {
+					routes = append(routes, skew)
+				}
 			}
+		}
+		if isDefault {
+			// Never a host matcher and never a certificate subject: the hosts only key per-host handlers.
+			fallback = append(fallback, opts.Default.rematch(Route{Match: []Matcher{{}}, Handle: handle}))
+			continue
 		}
 		match := Matcher{Host: r.Hosts}
 		if len(r.SourceRanges) > 0 {
@@ -786,6 +806,12 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	routes = exactHostsFirst(routes)
 	if opts.Firewall {
 		routes = append([]Route{{Handle: []any{NewFirewallHandler()}}}, routes...)
+	}
+	// Unmatched requests reach the default app over TLS only when the listener serves TLS;
+	// without a certificate it would answer in plain text on the HTTPS port.
+	tlsListener := opts.TLS && len(allHosts) > 0
+	if tlsListener {
+		routes = append(routes, fallback...)
 	}
 	if opts.Hardening != nil {
 		routes = append(routes, diagnosticCatchAll(opts.Hardening))
@@ -923,6 +949,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	// server takes over that descriptor instead of a new listener.
 	if opts.PlainHTTP && opts.Inherited.Active() && opts.Inherited.HTTP != 0 {
 		plain := *server
+		plain.Routes = opts.plainRoutes(server.Routes, fallback, tlsListener)
 		plain.Listen = []string{"fd/" + strconv.Itoa(opts.Inherited.HTTP)}
 		plain.AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
 		cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = &plain
@@ -930,10 +957,12 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 
 	if opts.PlainHTTP && opts.HTTPPort != 0 && !opts.Inherited.Active() {
 		plain := *server
+		plain.Routes = opts.plainRoutes(server.Routes, fallback, tlsListener)
 		plain.Listen = []string{net.JoinHostPort(opts.HTTPBindHost, strconv.Itoa(opts.HTTPPort))}
 		plain.AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
 		cfg.Apps.HTTP.Servers[opts.ServerName+"-plain"] = &plain
 	}
+	opts.servePort80(cfg, fallback)
 
 	return cfg, nil
 }

@@ -39,16 +39,19 @@ func WithIPHosting(settings func(context.Context) IPHostingSettings, addrs func(
 // space. Carrier grade NAT space is left out, since its neighbours are strangers.
 var lanSourceRanges = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "::1/128", "fc00::/7"}
 
-// planIPHosting returns the dashboard routes for the instance's IP addresses and
-// their certificate plan, or nils when ip hosting is off or has no address.
-func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSettings, claimed map[string]string, now time.Time) ([]ingress.ProxyRoute, *ingress.IPHosting, time.Duration) {
+// planIPHosting returns the routes for the instance's IP addresses and their
+// certificate plan, or nils when nothing is served on them. The addresses carry
+// the dashboard when ip hosting is on, else the default app when there is one.
+func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSettings, claimed map[string]string, def defaultAppPlan, now time.Time) ([]ingress.ProxyRoute, *ingress.IPHosting, time.Duration) {
 	if c.ipHosting == nil {
 		return nil, nil, 0
 	}
 	s := c.ipHosting(ctx)
 	wantPublic := s.Mode == runtimesettings.IPHostingPublic || s.Mode == runtimesettings.IPHostingBoth
 	wantLAN := s.Mode == runtimesettings.IPHostingLAN || s.Mode == runtimesettings.IPHostingBoth
-	if c.dashboardDial == "" || settings.TLSTerminatedUpstream || (!wantPublic && !wantLAN) {
+	dashboard := c.dashboardDial != "" && (wantPublic || wantLAN)
+	forApp := s.Mode == runtimesettings.IPHostingOff && def.source != nil
+	if settings.TLSTerminatedUpstream || (!dashboard && !forApp) {
 		c.saveIPHostingState(ctx, nil)
 		return nil, nil, 0
 	}
@@ -60,14 +63,18 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 	if err != nil {
 		c.logger.WarnContext(ctx, "ingress: ip hosting cannot read network interfaces", slog.String("error", err.Error()))
 	}
+	owner, mode := dashboardRouteOwner, s.Mode
+	if forApp {
+		owner, mode, wantPublic = def.name, ipStateModeDefaultApp, true
+	}
 	plan := &ingress.IPHosting{Profile: s.Profile}
 	claim := func(ip string) bool {
-		if owner, taken := claimed[ip]; taken {
-			c.logger.WarnContext(ctx, "ingress: ip address is already routed, skipping its dashboard route",
-				slog.String("address", ip), slog.String("already_routed_to", owner))
+		if holder, taken := claimed[ip]; taken {
+			c.logger.WarnContext(ctx, "ingress: ip address is already routed, skipping it",
+				slog.String("address", ip), slog.String("already_routed_to", holder))
 			return false
 		}
-		claimed[ip] = dashboardRouteOwner
+		claimed[ip] = owner
 		return true
 	}
 	if wantPublic {
@@ -78,6 +85,8 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 			}
 		default:
 			c.logger.WarnContext(ctx, "ingress: ip hosting has no usable public IPv4 address", slog.String("nat", string(class)))
+			// A default app on a server with no public address is meant for its network.
+			wantLAN = wantLAN || forApp
 		}
 	}
 	if wantLAN {
@@ -87,7 +96,7 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 			}
 		}
 	}
-	hosts := append(append([]string{}, plan.PublicIPs...), plan.LANIPs...)
+	hosts := ipAddresses(plan)
 	if len(hosts) == 0 {
 		c.saveIPHostingState(ctx, nil)
 		return nil, nil, 0
@@ -99,7 +108,12 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 		}
 		return nil, nil, 0
 	}
-	c.saveIPHostingState(ctx, &ingress.IPHostingState{Mode: s.Mode, CAID: plan.CAID, PublicIPs: plan.PublicIPs, LANIPs: plan.LANIPs})
+	c.saveIPHostingState(ctx, &ingress.IPHostingState{Mode: mode, CAID: plan.CAID, PublicIPs: plan.PublicIPs, LANIPs: plan.LANIPs})
+	if forApp {
+		r := *def.source
+		r.Hosts, r.NextSkew = hosts, nil
+		return []ingress.ProxyRoute{r}, plan, s.RenewAlert
+	}
 	var routes []ingress.ProxyRoute
 	if len(plan.PublicIPs) > 0 {
 		routes = append(routes, ingress.ProxyRoute{Hosts: plan.PublicIPs, BackendDial: c.dashboardDial, RequestHeaders: controlPlaneHopHeaders()})
@@ -108,6 +122,13 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 		routes = append(routes, ingress.ProxyRoute{Hosts: plan.LANIPs, BackendDial: c.dashboardDial, RequestHeaders: controlPlaneHopHeaders(), SourceRanges: lanSourceRanges})
 	}
 	return routes, plan, s.RenewAlert
+}
+
+func ipAddresses(plan *ingress.IPHosting) []string {
+	if plan == nil {
+		return nil
+	}
+	return append(append([]string{}, plan.PublicIPs...), plan.LANIPs...)
 }
 
 func (c *Controller) saveIPHostingState(ctx context.Context, st *ingress.IPHostingState) {

@@ -463,6 +463,9 @@ func weaker(d Definition, base, next string) bool {
 	case KindDuration:
 		return durationOf(next) < durationOf(base)
 	case KindString:
+		if d.NonEmptyIsWeaker {
+			return next != ""
+		}
 		order := d.StrengthOrder
 		return slices.Index(order, base) >= 0 && slices.Index(order, next) < slices.Index(order, base)
 	case KindInt:

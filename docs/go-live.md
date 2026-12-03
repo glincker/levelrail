@@ -103,7 +103,25 @@ When the served addresses change (a new public or LAN address, or a different mo
 
 `lan` addresses answer only peers connecting from private or loopback addresses, judged by the connection itself and not by forwarded headers. Carrier-grade NAT space is not included. A router that rewrites the source address of outside traffic to a private one defeats this, so do not forward ports 80 and 443 that way. Automatic LAN address selection prefers the default route interface and picks nothing inside a container; list `ingress.ip_lan_addresses` there. With `both` behind 1:1 NAT, a client that sends no server name is matched by the local address first, so the public URL may present the LAN certificate.
 
-Passkeys do not work on an IP address. Apps are not routed on the IP, only the dashboard, and IPv6 is not covered. Behind carrier-grade NAT `public` serves nothing.
+Passkeys do not work on an IP address. `ingress.ip_hosting` routes only the dashboard there (see [One app on the server's IP](#one-app-on-the-servers-ip) for an app), and IPv6 is not covered. Behind carrier-grade NAT `public` serves nothing.
+
+## One app on the server's IP
+
+Every app already gets its own sslip.io name, so several apps work without this. To also have one app answer the bare IP and any hostname nothing else claims, set it as the default app. It is off unless you set it.
+
+```
+levelrail-cli settings ingress default-app set my-app --confirm-weakening
+levelrail-cli settings ingress default-app
+levelrail-cli settings ingress default-app clear
+```
+
+The change applies without a restart. If the ingress does not route the app, the previous value is restored and the command says why.
+
+- Hostnames of the dashboard, other apps, static sites, the registry and the status page, and certificate challenge paths, are never answered by the default app.
+- The access controls on the app's domains apply. An app with basic auth or a forward auth gate is served over HTTPS only. The built-in sign-in gate, maintenance mode, a sleeping app, and domains with differing access controls leave the default app unrouted.
+- It cannot be combined with `ingress.ip_hosting`, which serves the dashboard on the same addresses.
+- Plain HTTP works for the IP and any hostname. HTTPS works for the IP only, with a certificate from this server's own authority unless the certificate authority issues an IP certificate. Needs `APP_INGRESS_HTTP_REDIRECT` on or automatic with port 80 free.
+- If you open the dashboard over plain HTTP on the same IP and another port, your browser also sends its session cookie to the app. Give the dashboard a domain.
 
 ## What has not been verified
 

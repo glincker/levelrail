@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2524 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2527 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1134,12 +1134,15 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/settings/ingress/check", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleCheckIngressDomain", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/ingress/cloudflare", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetIngressCloudflare", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/ingress/cloudflare", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handlePutIngressCloudflare", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/settings/ingress/default-app", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleClearDefaultApp", Description: ""},
+	{Method: "GET", Path: "/api/v1/settings/ingress/default-app", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetDefaultApp", Description: "Platform-level DNS check (ingress_settings.go): runDomainCheck against the platform's own PrimaryDomain instead of a per-app one. AbilityRoot, matching PUT /api/v1/settings/ingress just above: the result speaks directly to whether that endpoint's ACMEEnabled toggle can actually succeed. The default app answers plain IP and unmatched host requests, so setting it exposes that app."},
+	{Method: "PUT", Path: "/api/v1/settings/ingress/default-app", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handlePutDefaultApp", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/ingress/dns01", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetIngressDNS01", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/ingress/dns01", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handlePutIngressDNS01", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/ingress/edge", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetIngressEdge", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/ingress/edge", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handlePutIngressEdge", Description: ""},
 	{Method: "POST", Path: "/api/v1/settings/ingress/edge/trusted-proxies/apply-detected", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleApplyDetectedProxy", Description: ""},
-	{Method: "GET", Path: "/api/v1/settings/ingress/https", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetHTTPSStatus", Description: "Platform-level DNS check (ingress_settings.go): runDomainCheck against the platform's own PrimaryDomain instead of a per-app one. AbilityRoot, matching PUT /api/v1/settings/ingress just above: the result speaks directly to whether that endpoint's ACMEEnabled toggle can actually succeed."},
+	{Method: "GET", Path: "/api/v1/settings/ingress/https", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetHTTPSStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/settings/ingress/https", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleEnableHTTPS", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/settings/route53-dns", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleDisconnectRoute53DNS", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/route53-dns", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetRoute53DNSSettings", Description: "Route53 DNS-01: a second, independent ACME DNS-01 provider, same tier as cloudflare-dns above."},
