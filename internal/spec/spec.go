@@ -245,6 +245,8 @@ type Egress struct {
 type EgressAllow struct {
 	Host string `yaml:"host"`
 	Port int    `yaml:"port"`
+	// PortEnd closes a range starting at Port; resource files only, app.yaml's schema has no such key.
+	PortEnd int `yaml:"port_end,omitempty"`
 }
 
 // Hooks are the two deploy-lifecycle commands a service can declare.

@@ -112,7 +112,9 @@ spec:
         timeout: 10m
 ```
 
-Apply manages apps that run a prebuilt image (`build.type: image`). Git builds are configured with a git source, not here. `port`, `health.readiness` and `health.liveness` are applied as written. Not supported yet, and rejected with a clear error: host-path volumes, egress policies, GPU requests, registry credentials and `vault` env references. A live app that uses them keeps them when you apply; the plan warns.
+Apply manages apps that run a prebuilt image (`build.type: image`). Git builds are configured with a git source, not here. `port`, `health.readiness` and `health.liveness` are applied as written. Not supported yet, and rejected with a clear error: host-path volumes, GPU requests, registry credentials and `vault` env references. A live app that uses them keeps them when you apply; the plan warns.
+
+`egress` sets an app's outbound allowlist (`mode: allowlist` with `allow` entries of `host`, `port` and optional `port_end`). Omit the block to leave the live policy unmanaged, or write `egress: {mode: open}` to remove it. Removing or widening a live policy is a plan error unless the apply uses `allow_weaken` from a human root session.
 
 #### Database references
 

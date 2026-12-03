@@ -221,6 +221,9 @@ func (svc *Service) validateEgress(name string) error {
 		if allow.Port < 1 || allow.Port > 65535 {
 			return fmt.Errorf("spec: service %q: egress.allow host %q: port %d is not a valid port", name, allow.Host, allow.Port)
 		}
+		if allow.PortEnd != 0 && (allow.PortEnd < allow.Port || allow.PortEnd > 65535) {
+			return fmt.Errorf("spec: service %q: egress.allow host %q: port_end must be between port and 65535", name, allow.Host)
+		}
 	}
 	return nil
 }

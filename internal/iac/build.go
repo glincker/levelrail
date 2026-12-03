@@ -474,6 +474,7 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 		return nil
 	}
 	checkSupportedService(&svc, s)
+	egress := takeEgress(&svc, s)
 	if len(s.issues) > 0 {
 		return nil
 	}
@@ -509,6 +510,7 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 	f.Rollout = rolloutFromSpec(svc.Rollout)
 	f.Placement = placementFromSpec(svc.Tolerations, svc.Affinity)
 	f.DNS = dnsFromSpec(svc.DNS, s)
+	f.Egress = egress
 	if len(svc.Files) > 0 {
 		f.Files = filesFromSpec(svc.Files)
 	}
@@ -553,9 +555,6 @@ func checkSupportedService(svc *spec.Service, s *issueSink) {
 		if f.Secret {
 			s.at(fmt.Sprintf("%sfiles[%d].secret", p, i), "secret files would hold their content in the document; set them from the dashboard or CLI instead")
 		}
-	}
-	if svc.Egress != nil {
-		s.at(p+"egress", "egress policies are not supported by apply yet")
 	}
 	if svc.LoadBalancer != nil {
 		s.at(p+"loadbalancer", "declare a LoadBalancer document instead")

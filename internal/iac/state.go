@@ -25,6 +25,8 @@ type liveApp struct {
 // with the caller's own permissions. A read the caller may not perform is
 // recorded in denied instead of failing the whole plan.
 type State struct {
+	// egressWeaken is copied from the load context because the planner has none.
+	egressWeaken bool
 	projects     map[string]wireProject
 	projectsByID map[string]wireProject
 	envs         map[string]wireEnvironment
@@ -105,6 +107,7 @@ func (st *State) note(key string, err error) error {
 func Load(ctx context.Context, d Doer, res []*Resource, opts Options) (*State, error) {
 	st := newState()
 	st.ledger = ledgerFrom(ctx)
+	st.egressWeaken = allowWeakenFrom(ctx)
 	l := loader{d: d, st: st}
 	if err := l.base(ctx, res); err != nil {
 		return nil, err

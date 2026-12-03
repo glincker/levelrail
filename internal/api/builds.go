@@ -673,7 +673,7 @@ func specServiceFromDesired(svc store.DesiredService, buildCfg spec.Build) spec.
 func specEgressFromStore(e store.ServiceEgressPolicy) *spec.Egress {
 	allow := make([]spec.EgressAllow, len(e.Allow))
 	for i, a := range e.Allow {
-		allow[i] = spec.EgressAllow{Host: a.Host, Port: a.Port}
+		allow[i] = spec.EgressAllow{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
 	}
 	return &spec.Egress{Mode: e.Mode, Allow: allow}
 }

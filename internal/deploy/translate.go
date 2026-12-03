@@ -140,7 +140,7 @@ func toDesiredService(name, image string, svc spec.Service) (store.DesiredServic
 func toServiceEgressPolicy(e spec.Egress) *store.ServiceEgressPolicy {
 	allow := make([]store.ServiceEgressAllow, len(e.Allow))
 	for i, a := range e.Allow {
-		allow[i] = store.ServiceEgressAllow{Host: a.Host, Port: a.Port}
+		allow[i] = store.ServiceEgressAllow{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
 	}
 	return &store.ServiceEgressPolicy{Mode: e.Mode, Allow: allow}
 }

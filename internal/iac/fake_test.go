@@ -270,6 +270,10 @@ func (f *fakeCP) appRoutes() {
 		f.secrets[m[1]][m[2]] = true
 		return nil, nil
 	})
+	f.route("PUT", `/api/v1/apps/([^/]+)/egress-policy`, func(m []string, b map[string]any) (any, error) {
+		f.apps[m[1]]["egress"] = b
+		return b, nil
+	})
 	f.route("PUT", `/api/v1/apps/([^/]+)/volumes`, func(m []string, b map[string]any) (any, error) {
 		f.apps[m[1]]["volumes"] = b["volumes"]
 		return nil, nil

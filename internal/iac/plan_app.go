@@ -114,6 +114,9 @@ func (p *planner) planApp(r *Resource) {
 	}
 	r.Warnings = append(r.Warnings, connWarnings(conns, liveRef)...)
 	if !exists {
+		if e, _ := f["egress"].(map[string]any); e != nil && e["mode"] == egressModeOpen {
+			delete(f, "egress")
+		}
 		fields := append(addAll(f, additiveApp), jobChanges...)
 		sort.SliceStable(fields, func(i, j int) bool { return fields[i].Path < fields[j].Path })
 		it := p.add(r, ActionCreate, fields, nil, nil)
@@ -137,6 +140,11 @@ func (p *planner) planApp(r *Resource) {
 		delete(liveMap, "dns")
 	} else if liveMap["dns"] == nil {
 		liveMap["dns"] = map[string]any{}
+	}
+	if want, _ := f["egress"].(map[string]any); want == nil {
+		delete(liveMap, "egress")
+	} else if liveMap["egress"] == nil && want["mode"] == egressModeOpen {
+		liveMap["egress"] = map[string]any{"mode": egressModeOpen}
 	}
 	liveMap["placement"] = livePlacement(liveMap["placement"], f["placement"])
 	if liveMap["placement"] == nil {
@@ -171,8 +179,21 @@ func (p *planner) planApp(r *Resource) {
 		p.add(r, ActionNoop, nil, kept, nil).DependsOn = deps
 		return
 	}
+	var want appFields
+	if err := remarshal(f, &want); err != nil {
+		p.fail(r, "encode app %s: %v", r.Name, err)
+		return
+	}
+	weak := egressWidening(egressFromWire(live.wire.Egress), want.Egress)
+	if weak != "" && !p.st.egressWeaken {
+		p.fail(r, "app %s: the egress change weakens the policy (%s); apply with allow_weaken from a human root session, or change it from the dashboard or the CLI", r.Name, weak)
+		return
+	}
 	sort.SliceStable(changes, func(i, j int) bool { return changes[i].Path < changes[j].Path })
 	it := p.add(r, ActionUpdate, changes, kept, nil)
+	if weak != "" {
+		it.Reason = EgressWeakenReason + ": " + weak
+	}
 	it.DependsOn = deps
 	it.exec = func(ctx context.Context, x *executor) error {
 		if err := x.updateApp(ctx, r, f, live, prune, setSecrets); err != nil {
