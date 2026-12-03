@@ -39,6 +39,15 @@ type OneShotJob struct {
 	OutputTruncated bool   `json:"output_truncated,omitempty"`
 	// OutputWithheld means the run printed output this token may not read (it lacks read_sensitive).
 	OutputWithheld bool `json:"output_withheld,omitempty"`
+	// OtherRunning is set on the start response: the app's one-off jobs already running.
+	OtherRunning []OneShotSibling `json:"other_running,omitempty"`
+}
+
+// OneShotSibling is another one-off job of the same app that is still running.
+type OneShotSibling struct {
+	ID        string    `json:"id"`
+	StartedAt time.Time `json:"started_at"`
+	Active    int       `json:"active"`
 }
 
 // RunOneShotJob calls POST /api/v1/jobs/runs.

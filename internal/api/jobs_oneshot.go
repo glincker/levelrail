@@ -131,6 +131,8 @@ type oneShotResponse struct {
 	OutputTruncated bool   `json:"output_truncated,omitempty"`
 	// OutputWithheld is set when the run printed output the caller may not read without read_sensitive.
 	OutputWithheld bool `json:"output_withheld,omitempty"`
+	// OtherRunning is set on the start response: this app's one-off jobs already running.
+	OtherRunning []oneShotSibling `json:"other_running,omitempty"`
 }
 
 // oneShotTruncatedHeader is the prefix the runner puts on output it cut to the job output limit.
@@ -233,6 +235,9 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 		Completions: req.Completions, Parallelism: req.Parallelism, BackoffLimit: oneShotLimits.BackoffLimit,
 		BackoffBase: oneShotBackoff.RetryBackoff, BackoffMax: oneShotBackoff.MaxRetryBackoff,
 	}
+	if sparkPlan != nil {
+		spec.BackoffLimit = rt.runtimeSettings.Int(r.Context(), scheduledtask.KeySparkBackoffLimit)
+	}
 	if req.BackoffLimit != nil {
 		spec.BackoffLimit = *req.BackoffLimit
 	}
@@ -297,6 +302,7 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 		}
 		rt.pruneOneShotJobs(bg, p)
 	}
+	others := runningOneShots(req.App)
 	oneShotRegistry.Add(entry)
 	// Detached from the request so a poll-based client can disconnect; cancel goes through the cancel route.
 	runCtx, cancelCause := context.WithCancelCause(context.WithoutCancel(r.Context()))
@@ -321,7 +327,9 @@ func (rt *Router) handleStartOneShotJob(w http.ResponseWriter, r *http.Request) 
 		})
 	}()
 	rt.auditOneShot(r, auditActionOneShotStart, req.App, jobID, req.Command, http.StatusAccepted)
-	writeJSON(w, http.StatusAccepted, toOneShotResponse(entry))
+	resp := toOneShotResponse(entry)
+	resp.OtherRunning = others
+	writeJSON(w, http.StatusAccepted, resp)
 }
 
 // handleGetOneShotJob handles GET /api/v1/jobs/runs/{id}.

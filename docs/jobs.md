@@ -68,6 +68,10 @@ Limits are runtime settings (Settings, `levelrail-cli settings` or the API), see
 - The command runs against an app. Running a bare image with no app is not supported yet.
 - Each job leaves a hidden, disabled task row so its runs have a history to live in. It is named `oneshot-<job id>`, shows in `jobs list` and is removed when the job is pruned.
 
+## Run history, logs and overlap
+
+A one-off run keeps its history under its job ID: `jobs history <app> <job-id>` and `jobs logs <app> <job-id>` work with the same access as scheduled job history. Starting a one-off job while others of the same app are running lists them (`other_running` in the API answer). A one-off Spark job that sets no `--backoff-limit` uses the `jobs.spark_backoff_limit` setting, 0 by default, so a failed submit is not repeated.
+
 ## Run a Spark job on one small server
 
 Install the `spark-local` template, then give a job a `spark` block instead of a command. Levelrail builds the `spark-submit` line, runs it in a fresh container of the app, and caps its memory. The job runs in local mode, with no Docker socket and no privileged flags.

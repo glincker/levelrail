@@ -343,6 +343,9 @@ func (r *Runner) closeRun(ctx context.Context, task store.ScheduledTask, trig Tr
 	if r.Pinger != nil {
 		r.Pinger.Notify(task.ID, runID, res.status)
 	}
+	if res.status == store.ScheduledTaskStatusSuccess {
+		r.fireFollowers(context.WithoutCancel(ctx), task, runID)
+	}
 	return res.infraErr
 }
 
