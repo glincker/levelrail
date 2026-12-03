@@ -1,5 +1,4 @@
 import { Suspense, lazy, useState, type ReactNode } from 'react'
-import { DashboardNotices } from '../notices/DashboardNotices'
 import {
   ChevronDownGlassIcon,
   SlidersHorizontalGlassIcon,
@@ -47,6 +46,12 @@ const FirstDeploy = lazy(() =>
 const FirstRunStripLive = lazy(() =>
   import('../getStarted/FirstRunStripLive').then((m) => ({
     default: m.FirstRunStripLive,
+  })),
+)
+
+const DashboardNotices = lazy(() =>
+  import('../notices/DashboardNotices').then((m) => ({
+    default: m.DashboardNotices,
   })),
 )
 
@@ -273,7 +278,9 @@ export function DashboardHome({
           {hasApps ? null : <RecommendationsLine showSetup={isRoot} />}
           <ModeCard />
           {isRoot ? <FirstRunChecklist /> : null}
-          <DashboardNotices />
+          <Suspense fallback={null}>
+            <DashboardNotices />
+          </Suspense>
         </div>
       </div>
     )
@@ -290,7 +297,9 @@ export function DashboardHome({
 
   return (
     <DashboardHero>
-      <DashboardNotices />
+      <Suspense fallback={null}>
+        <DashboardNotices />
+      </Suspense>
       <ModeCard />
       <DashboardViews
         start={<StartView summary={summary} sample={sample} />}

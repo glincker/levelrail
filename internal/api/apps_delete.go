@@ -35,6 +35,10 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if err := rt.closeLANOpenForDelete(r.Context(), name); err != nil {
+		rt.internalError(w, "api: delete app: close network opening failed", err, slog.String("name", name))
+		return
+	}
 	var undo *store.DesiredService
 	if !purge {
 		undo, _ = rt.apps.GetDesiredService(r.Context(), name)

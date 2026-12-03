@@ -211,7 +211,34 @@
       "lanShow": "Usar endereço da rede privada",
       "lanHide": "Ocultar código da rede privada",
       "addDomain": "Adicionar um domínio",
-      "download": "Baixar SVG"
+      "download": "Baixar SVG",
+      "net": {
+        "open": "Abrir na minha rede",
+        "confirm": "Abrir",
+        "cancel": "Cancelar",
+        "close": "Fechar agora",
+        "address": "Endereço",
+        "port": "Porta",
+        "duration": "Aberta por",
+        "minutes_one": "{{count}} minuto",
+        "minutes_other": "{{count}} minutos",
+        "restartNote": "O app reinicia para aplicar, e novamente ao fechar.",
+        "restarting": "Reiniciando. O código é liberado quando o app responder.",
+        "warning": "HTTP sem criptografia. Qualquer pessoa nesta rede pode abrir o app, e outras também se o roteador ou a nuvem encaminhar a porta.",
+        "closesIn": "Fecha em {{time}}",
+        "refused": "Não é possível abrir na sua rede: {{reason}}",
+        "blocked": {
+          "remote_node": "Só é possível abrir apps no servidor do plano de controle.",
+          "managed_vm": "A VM gerenciada não encaminha portas de apps para a sua rede.",
+          "not_http": "Só é possível abrir apps com uma porta HTTP.",
+          "no_private_address": "Este servidor não tem um endereço de rede privada.",
+          "already_reachable": "Este app já está publicado além deste servidor.",
+          "behind_nat": "Este servidor está atrás de NAT (como VMs na nuvem), então um endereço privado pode ser acessível pela internet.",
+          "firewall_unenforceable": "Não é possível limitar o acesso à sua rede neste servidor: o ufw não filtra portas do Docker."
+        },
+        "hours_one": "{{count}} hora",
+        "hours_other": "{{count}} horas"
+      }
     },
     "deploy": {
       "title": "Último deploy"

@@ -33,6 +33,18 @@ levelrail-cli apps exposure web check                           # probe reachabi
 
 Leave the host port empty and a free one is picked from `20000-29999` (override with `APP_EXPOSURE_PORT_RANGE=lo-hi`), below Docker's own ephemeral range. The pick avoids ports held by this control plane (80, 443, 8080, 8088, 8443, 9443, the configured ingress and SSH ports), pinned ports and streams of other apps, ports bound by other running containers, and anything the kernel reports as listening on the host. A port you choose that is held is refused with who holds it. The table at the bottom of the panel lists the ports in use by apps and the control plane.
 
+## Open on my network for a while
+
+The locked QR code of an app that only this server can reach offers **Open on my network**. It publishes the app on the server's private network address, opens the matching firewall rule, and restores the previous exposure when the time is up or when you choose **Close now**. The container restarts both times. It is plain HTTP and anyone on that network can reach it. If your router or cloud forwards the port to the internet, so can others.
+
+```
+levelrail-cli apps open-network web --for 1h
+levelrail-cli apps open-network web --preview
+levelrail-cli apps open-network web --close
+```
+
+Durations come from the runtime settings `networking.lan_open_default_duration` (1h) and `networking.lan_open_max_duration` (8h). A manual exposure change made while it is open is kept, and a manual exposure takes over from the opening. It is refused for apps on another node, in the managed macOS VM, without an HTTP port, already published beyond this server, protected or in a deploy freeze, or when the server has no private address. Agent tokens cannot open or close it. If the control plane is down when the time is up, the app stays open until it starts again.
+
 ## Test reachability
 
 **Test from here** connects to the container's published port and requests the app's readiness path (or `/`), then does the same through the direct port and through the ingress URL. It reports the status code and latency, and which hop failed:
@@ -51,3 +63,5 @@ The probe runs from the control plane host only. It cannot prove a port is open 
 ## Certificates when many apps start at once
 
 Automatic hostnames and domains are issued by the embedded ACME client, which serializes challenges on the single port 80 and 443 listeners and backs off on its own after a failure. If the public CA rejects or throttles a host (a rate limit, closed ports, DNS), the host keeps answering over HTTPS with a certificate from the platform's own CA, and the public CA is retried on the fallback certificate's renewal cycle (`APP_INGRESS_FALLBACK_CERT_LIFETIME`, default `6h`). The reason (`rate_limited`, `unreachable`, `dns`, `caa`) is shown next to the certificate. See [Domains and ingress](/domains-and-ingress#firewall-ports-80-and-443).
+
+Opening on the network is limited to the subnet of the chosen private address, enforced in the `DOCKER-USER` chain (ufw does not filter Docker published ports). It is refused when that chain cannot be read or changed, when the interface has no usable private subnet, and when the public address of the server is not on one of its interfaces (NAT, as on most cloud VMs and on home routers with public IP detection on).

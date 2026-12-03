@@ -210,7 +210,34 @@
       "lanShow": "プライベートネットワークのアドレスを使う",
       "lanHide": "プライベートネットワークのコードを隠す",
       "addDomain": "ドメインを追加",
-      "download": "SVG をダウンロード"
+      "download": "SVG をダウンロード",
+      "net": {
+        "open": "自分のネットワークに公開",
+        "confirm": "公開する",
+        "cancel": "キャンセル",
+        "close": "今すぐ閉じる",
+        "address": "アドレス",
+        "port": "ポート",
+        "duration": "公開時間",
+        "minutes_one": "{{count}} 分",
+        "minutes_other": "{{count}} 分",
+        "restartNote": "反映のためにアプリが再起動します。閉じるときも再起動します。",
+        "restarting": "再起動中です。アプリが応答するとコードが表示されます。",
+        "warning": "暗号化されていない HTTP です。このネットワーク上の誰でもアプリを開けます。ルーターやクラウドがポートを転送している場合は外部からも開けます。",
+        "closesIn": "{{time}} 後に閉じます",
+        "refused": "ネットワークに公開できません: {{reason}}",
+        "blocked": {
+          "remote_node": "公開できるのはコントロールプレーンのサーバー上のアプリのみです。",
+          "managed_vm": "管理 VM はアプリのポートをネットワークに転送しません。",
+          "not_http": "公開できるのは HTTP ポートを持つアプリのみです。",
+          "no_private_address": "このサーバーにはプライベートネットワークアドレスがありません。",
+          "already_reachable": "このアプリはすでにこのサーバーの外に公開されています。",
+          "behind_nat": "このサーバーは NAT の背後にあるため（クラウド VM と同様）、プライベートアドレスがインターネットから到達できる可能性があります。",
+          "firewall_unenforceable": "このサーバーではアクセスをネットワーク内に制限できません。ufw は Docker のポートを制御しません。"
+        },
+        "hours_one": "{{count}} 時間",
+        "hours_other": "{{count}} 時間"
+      }
     },
     "deploy": {
       "title": "最新のデプロイ"

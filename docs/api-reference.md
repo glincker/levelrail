@@ -847,6 +847,9 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/commit-signing | AbilityWriteSensitive | handlePutCommitSigning |
 | GET | /api/v1/apps/{name}/egress-log | AbilityRead | handleAppEgressLog |
 | GET | /api/v1/apps/{name}/kafka | AbilityRead | handleGetKafkaView |
+| GET | /api/v1/apps/{name}/open-network | AbilityRead | handleGetAppLANOpen |
+| POST | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleOpenAppLAN |
+| DELETE | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleCloseAppLAN |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

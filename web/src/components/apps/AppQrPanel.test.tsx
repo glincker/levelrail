@@ -8,9 +8,17 @@ import appOverview from '../../locales/en/appOverview.json'
 import appSetup from '../../locales/en/appSetup.json'
 import { AppQrPanel } from './AppQrPanel'
 import type { AppUrls } from '../../queries/appUrls'
+import type { AppLanOpen } from '../../queries/appLanOpen'
 
 const urls: { data?: Pick<AppUrls, 'addresses'> } = {}
 
+const net: { data?: AppLanOpen } = {}
+const mutate = vi.fn()
+
+vi.mock('../../queries/appLanOpen', () => ({
+  useAppLanOpen: () => net,
+  useSetAppLanOpen: () => ({ mutate, isPending: false, error: null }),
+}))
 vi.mock('../../queries/appUrls', () => ({ useAppUrls: () => urls }))
 vi.mock('../../hooks/useBrand', () => ({
   useBrand: () => ({ Name: 'Acme', LogoSVG: '' }),
@@ -47,6 +55,8 @@ function panel() {
 afterEach(() => {
   cleanup()
   delete urls.data
+  delete net.data
+  mutate.mockClear()
 })
 
 describe('AppQrPanel locked state', () => {
@@ -74,5 +84,51 @@ describe('AppQrPanel locked state', () => {
     fireEvent.click(screen.getByText('Use private network address'))
     expect(await screen.findByTestId('app-qr')).toBeDefined()
     expect(screen.getByRole('status').textContent).toMatch(/private network/)
+  })
+})
+
+const closed: AppLanOpen = {
+  app: 'web',
+  active: false,
+  available: true,
+  address: '192.168.1.4',
+  host_port: 24000,
+  ready: false,
+  recreates: true,
+  changes: [],
+  default_seconds: 3600,
+  max_seconds: 28800,
+}
+
+describe('AppQrPanel open on my network', () => {
+  it('opens only after the preview is confirmed', () => {
+    net.data = closed
+    panel()
+    fireEvent.click(screen.getByText('Open on my network'))
+    expect(mutate).not.toHaveBeenCalled()
+    expect(screen.getByText('192.168.1.4')).toBeDefined()
+    fireEvent.change(screen.getByLabelText('Open for'), {
+      target: { value: '14400' },
+    })
+    fireEvent.click(screen.getByText('Open it'))
+    expect(mutate).toHaveBeenCalledWith({ seconds: 14400 })
+  })
+
+  it('says why opening is refused instead of hiding it', () => {
+    net.data = { ...closed, available: false, blocked: 'not_http' }
+    panel()
+    expect(screen.getByText(/only apps with an HTTP port/i)).toBeDefined()
+    expect(screen.queryByText('Open on my network')).toBeNull()
+  })
+
+  it('keeps the code locked while restarting and unlocks once ready', async () => {
+    net.data = { ...closed, active: true, url: 'http://192.168.1.4:24000' }
+    panel()
+    expect(screen.queryByTestId('app-qr')).toBeNull()
+    expect(screen.getByText('Close now')).toBeDefined()
+    cleanup()
+    net.data = { ...net.data, ready: true }
+    panel()
+    expect(await screen.findByTestId('app-qr')).toBeDefined()
   })
 })
