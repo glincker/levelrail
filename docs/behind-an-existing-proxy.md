@@ -12,6 +12,8 @@ When the apps are staged and verified, [take over this server's ports](/migrate-
 
 ## Choose your proxy
 
+`levelrail-cli proxy options` lists the choices (the built-in proxy is recommended), shows the proxy detected on ports 80 and 443 and says what each changes about HTTPS and deploys. `proxy options --use nginx|traefik|caddy [--domain D | --app NAME]` prints the configuration and the exact next commands. It changes nothing and never touches your proxy. Moving the built-in ingress off 80 and 443, or back, needs a restart.
+
 Each proxy is a provider. Detection finds the one holding ports 80 and 443 and
 `--provider auto` (the default) uses it; you can also pick one explicitly.
 

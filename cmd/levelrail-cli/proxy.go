@@ -11,6 +11,8 @@ import (
 func runProxy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) > 0 {
 		switch args[0] {
+		case "options":
+			return runProxyOptions(prog, args[1:], stdout, stderr, lookupEnv)
 		case "install":
 			return runProxyInstall(prog, args[1:], stdout, stderr, lookupEnv)
 		case "setup", "status", "apply", "verify", "disable", "routes":
@@ -65,6 +67,7 @@ func runProxy(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 func proxyUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s proxy [--domain D | --app NAME] [--proxy traefik|nginx|caddy] [--verify]
+  %[1]s proxy options [--use builtin|nginx|traefik|caddy] [--domain D | --app NAME]
   %[1]s proxy setup [--confirm] [--provider traefik|nginx|caddy|haproxy|auto] [--dynamic-dir DIR] [--cert-dir DIR]
   %[1]s proxy install [--provider traefik] [--confirm]
   %[1]s proxy status
@@ -72,6 +75,10 @@ func proxyUsage(prog string) string {
   %[1]s proxy apply
   %[1]s proxy verify [--domain D [--retry-cert]]
   %[1]s proxy disable
+
+options shows the proxy choices (the built-in one is recommended) and what each changes
+about HTTPS and deploys; --use prints the configuration and the commands to switch. It
+changes nothing.
 
 routes lists the domain to upstream routes this server manages for the detected proxy
 (nginx, Traefik) with the file, state and certificate of each. apply rewrites them and, for

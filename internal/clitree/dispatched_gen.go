@@ -513,6 +513,7 @@ var DispatchedVerbs = []string{
 	"on",
 	"onboarding",
 	"open",
+	"options",
 	"oracle",
 	"organizations",
 	"orgs",

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2527 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2528 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2491,6 +2491,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/proxy-integration/install", Ability: "AbilityRoot", Group: "System", Handler: "handleInstallProxy", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/proxy-integration/setup", Ability: "AbilityRoot", Group: "System", Handler: "handleSetupProxyIntegration", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/proxy-integration/verify", Ability: "AbilityRoot", Group: "System", Handler: "handleVerifyProxyIntegration", Description: ""},
+	{Method: "GET", Path: "/api/v1/system/proxy-options", Ability: "AbilityRead", Group: "System", Handler: "handleProxyOptions", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/prune", Ability: "AbilityRoot", Group: "System", Handler: "handleSystemPrune", Description: "POST /system/prune deletes real Docker resources (stopped containers, dangling images, anonymous volumes, unused build cache) fleet-wide, not scoped to one app: AbilityRoot, the same gate handleDrainNode uses for its own fleet-wide, no-undo action, not AbilityWrite (which a narrower, single-app token could hold)."},
 	{Method: "GET", Path: "/api/v1/system/readiness", Ability: "AbilityRead", Group: "System", Handler: "handleServerReadiness", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/resilience", Ability: "AbilityRead", Group: "System", Handler: "handleGetResilience", Description: "Same checks as the report: list them, stream results as each finishes, re-run one. Fixes apply through POST /api/v1/fixes/{id}/apply (root, audit-logged)."},

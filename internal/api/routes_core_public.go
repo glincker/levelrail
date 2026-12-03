@@ -37,6 +37,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/system/doctor/checks/{id}/run", rt.requireAbility(AbilityRead, rt.handleRunDoctorCheck))
 	mux.HandleFunc("GET /api/v1/doctor/explain", rt.requireAbility(AbilityRead, rt.handleDoctorExplain))
 	mux.HandleFunc("GET /api/v1/system/reverse-proxy", rt.requireAbility(AbilityRead, rt.handleReverseProxyGuide))
+	mux.HandleFunc("GET /api/v1/system/proxy-options", rt.requireAbility(AbilityRead, rt.handleProxyOptions))
 	// Every container on this node, Levelrail-managed or not (containers.go's
 	// own doc comment on why a Managed one stays read-only here),
 	// AbilityRead like system/status above.

@@ -2390,6 +2390,7 @@ export const operations = {
   handleInstallProxy: ["POST","/api/v1/system/proxy-integration/install",1,0],
   handleSetupProxyIntegration: ["POST","/api/v1/system/proxy-integration/setup",1,0],
   handleVerifyProxyIntegration: ["POST","/api/v1/system/proxy-integration/verify",1,0],
+  handleProxyOptions: ["GET","/api/v1/system/proxy-options",0,0],
   handleSystemPrune: ["POST","/api/v1/system/prune",1,0],
   handleServerReadiness: ["GET","/api/v1/system/readiness",0,0],
   handleGetResilience: ["GET","/api/v1/system/resilience",0,0],

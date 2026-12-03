@@ -1805,6 +1805,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handlePromoteSplit": Operation("POST", "/api/v1/apps/{name}/split/promote", True, False),
     "handlePromoteStaticSiteDeploy": Operation("POST", "/api/v1/static-sites/{name}/deploys/{deployId}/promote", True, False),
     "handleProtectAll": Operation("POST", "/api/v1/backups/protect-all", True, False),
+    "handleProxyOptions": Operation("GET", "/api/v1/system/proxy-options", False, False),
     "handlePruneModelCache": Operation("POST", "/api/v1/model-cache/prune", True, False),
     "handlePrunePreview": Operation("POST", "/api/v1/apps/{name}/preview/prune", True, False),
     "handlePruneSystemNetworks": Operation("POST", "/api/v1/system/networks/prune", True, False),

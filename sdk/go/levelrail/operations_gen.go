@@ -1797,6 +1797,7 @@ var Operations = map[string]Operation{
 	"handlePromoteSplit":                       {Method: "POST", Path: "/api/v1/apps/{name}/split/promote", HasBody: true, Stream: false},
 	"handlePromoteStaticSiteDeploy":            {Method: "POST", Path: "/api/v1/static-sites/{name}/deploys/{deployId}/promote", HasBody: true, Stream: false},
 	"handleProtectAll":                         {Method: "POST", Path: "/api/v1/backups/protect-all", HasBody: true, Stream: false},
+	"handleProxyOptions":                       {Method: "GET", Path: "/api/v1/system/proxy-options", HasBody: false, Stream: false},
 	"handlePruneModelCache":                    {Method: "POST", Path: "/api/v1/model-cache/prune", HasBody: true, Stream: false},
 	"handlePrunePreview":                       {Method: "POST", Path: "/api/v1/apps/{name}/preview/prune", HasBody: true, Stream: false},
 	"handlePruneSystemNetworks":                {Method: "POST", Path: "/api/v1/system/networks/prune", HasBody: true, Stream: false},
