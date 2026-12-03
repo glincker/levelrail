@@ -1,6 +1,7 @@
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { EnvContractFailure } from './env/EnvContractFailure'
+import { DeployAiHelp } from './DeployAiHelp'
 import { DeployFailureActions } from './DeployFailureActions'
 import { DeployFailureDetails } from './DeployFailureDetails'
 import { DeployFromCacheButton } from './DeployFromCacheButton'
@@ -43,6 +44,11 @@ export function DeployAttemptFailure({
             image={attempt.image}
           />
         ) : null}
+        <DeployAiHelp
+          appName={appName}
+          deployId={attempt.id}
+          failure={attempt.failure}
+        />
         {attempt.failure?.code === 'git_host_unreachable' ? (
           <DeployFromCacheButton appName={appName} />
         ) : null}

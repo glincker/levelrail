@@ -142,6 +142,18 @@
       "what": "Legen Sie fest, wie sich die Plattform selbst aktualisiert: automatisch in einem Zeitfenster oder nur auf Ihr Kommando.",
       "why": "Sicherheitskorrekturen erreichen Sie ohne überraschenden Neustart mitten am Tag.",
       "cta": "Richtlinie wählen"
+    },
+    "first_database": {
+      "title": "Erste Datenbank erstellen",
+      "what": "Fügen Sie eine verwaltete Datenbank hinzu, mit der Ihre Apps verknüpft werden können.",
+      "why": "Die meisten Apps müssen Daten speichern, und Backups sind eingebaut.",
+      "cta": "Datenbank erstellen"
+    },
+    "connect_agent": {
+      "title": "KI-Agenten verbinden",
+      "what": "Geben Sie Ihrem KI-Werkzeug ein eingeschränktes Token, damit es diesen Server lesen und helfen kann.",
+      "why": "Ihr Agent erklärt Fehler und bereitet Änderungen vor, innerhalb Ihrer Grenzen.",
+      "cta": "Agenten verbinden"
     }
   },
   "chip": {

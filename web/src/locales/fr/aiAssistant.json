@@ -9,5 +9,26 @@
     "reject": "Rejeter",
     "actingAs": "Agit en tant que {{user}}",
     "actingAsWithAbility": "Agit en tant que {{user}} avec {{abilities}}"
+  },
+  "page": {
+    "title": "Assistant IA",
+    "description": "Lit les journaux, les métriques et l’historique des déploiements. Demande toujours avant de déployer, restaurer ou redémarrer.",
+    "noProvider": "Aucun fournisseur d’IA configuré",
+    "noProviderBody": "Ajoutez votre propre clé API dans les paramètres pour commencer à discuter.",
+    "configure": "Configurer l’assistant IA"
+  },
+  "off": {
+    "title": "L’assistant IA est désactivé",
+    "points": {
+      "reads": "Il lit vos applications, journaux, métriques et déploiements pour expliquer ce qui a échoué.",
+      "confirms": "Il demande votre confirmation avant toute modification.",
+      "key": "Vous utilisez votre propre clé de fournisseur de modèles."
+    },
+    "askAdmin": "Demandez à un administrateur de l’activer.",
+    "enable": "Activer l’assistant",
+    "enabling": "Activation",
+    "enabled": "Assistant IA activé",
+    "error": "Activation impossible : {{message}}",
+    "agents": "Connecter plutôt votre outil IA"
   }
 }

@@ -241,7 +241,11 @@
     "rawLogs": "生ログを見る",
     "envBy": "{{key}} は {{actor}} が{{action}}",
     "envHint": "env コントラクト: {{key}} ({{reason}})",
-    "envAction": { "added": "追加", "changed": "変更", "removed": "削除" },
+    "envAction": {
+      "added": "追加",
+      "changed": "変更",
+      "removed": "削除"
+    },
     "exit": "終了コード {{code}}",
     "healthOk": "直近のヘルスチェックは成功: {{target}}",
     "healthFailed": "直近のヘルスチェックは失敗: {{target}}",
@@ -254,5 +258,12 @@
       "no_signal": "明確な原因は記録されていません",
       "ok": "問題は見つかりませんでした"
     }
+  },
+  "aiHelp": {
+    "copy": "AI エージェント用にコピー",
+    "copied": "シークレットを伏せた診断をコピーしました",
+    "copyFailed": "診断をコピーできませんでした",
+    "ask": "アシスタントに質問",
+    "seed": "アプリ {{app}} のデプロイ {{deploy}} が失敗した理由は何ですか。ログと診断を確認して修正案を示してください。"
   }
 }

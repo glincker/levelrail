@@ -73,7 +73,10 @@
       "postgres": "Banco de dados",
       "uptime-kuma": "Popular"
     },
-    "starterLabel": "Inícios rápidos"
+    "starterLabel": "Inícios rápidos",
+    "actionsLabel": "Experimente uma destas ações",
+    "database": "Criar um banco de dados",
+    "agent": "Conectar sua ferramenta de IA"
   },
   "card": {
     "title": "Configure seu painel",

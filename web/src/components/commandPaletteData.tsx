@@ -337,7 +337,6 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     <BotGlassIcon size="1.4em" />,
     '/ai-assistant',
     'Navigate',
-    'ai-chat',
   ),
   nav(
     'nav-console',

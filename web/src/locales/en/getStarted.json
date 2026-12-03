@@ -142,6 +142,18 @@
       "what": "Decide how the platform updates itself: automatically in a time window, or only when you say so.",
       "why": "Security fixes reach you without a surprise restart in the middle of the day.",
       "cta": "Choose a policy"
+    },
+    "first_database": {
+      "title": "Create your first database",
+      "what": "Add a managed database that your apps can link to.",
+      "why": "Most apps need somewhere to keep data, and backups come built in.",
+      "cta": "Create a database"
+    },
+    "connect_agent": {
+      "title": "Connect an AI agent",
+      "what": "Give your AI tool a scoped token so it can read and help with this server.",
+      "why": "Your agent can explain failures and prepare changes, within the limits you set.",
+      "cta": "Connect an agent"
     }
   },
   "chip": {

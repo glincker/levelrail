@@ -241,7 +241,11 @@
     "rawLogs": "查看原始日志",
     "envBy": "{{key}} 由 {{actor}} {{action}}",
     "envHint": "环境变量契约: {{key}} ({{reason}})",
-    "envAction": { "added": "新增", "changed": "修改", "removed": "删除" },
+    "envAction": {
+      "added": "新增",
+      "changed": "修改",
+      "removed": "删除"
+    },
     "exit": "退出码 {{code}}",
     "healthOk": "最近一次健康检查通过：{{target}}",
     "healthFailed": "最近一次健康检查失败：{{target}}",
@@ -254,5 +258,12 @@
       "no_signal": "未记录明确原因",
       "ok": "未发现问题"
     }
+  },
+  "aiHelp": {
+    "copy": "复制给我的 AI 代理",
+    "copied": "诊断已复制，密钥信息已隐藏",
+    "copyFailed": "无法复制诊断",
+    "ask": "询问助手",
+    "seed": "应用 {{app}} 的部署 {{deploy}} 为什么失败？请查看日志和诊断并给出修复建议。"
   }
 }

@@ -73,7 +73,10 @@
       "postgres": "Base de données",
       "uptime-kuma": "Populaire"
     },
-    "starterLabel": "Démarrages rapides"
+    "starterLabel": "Démarrages rapides",
+    "actionsLabel": "Essayez l’une de ces actions",
+    "database": "Créer une base de données",
+    "agent": "Connecter votre outil IA"
   },
   "card": {
     "title": "Configurez votre tableau de bord",

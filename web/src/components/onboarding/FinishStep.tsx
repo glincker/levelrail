@@ -3,20 +3,46 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon } from '@thesvg/ui-react'
 import { buttonVariants } from '@/components/ui/button'
 import { TemplateLogoTile } from '../TemplateLogoTile'
+import { SampleAppButton } from '../getStarted/SampleAppButton'
 
 const NEXT = [
   { key: 'deploy', to: '/apps/new' },
   { key: 'guide', to: '/get-started' },
 ] as const
 
+const CONNECT = [
+  { key: 'database', to: '/databases', search: { create: '1' } },
+  { key: 'agent', to: '/settings/agents', search: undefined },
+] as const
+
 // Catalog ids: a static site, a database and one popular app.
 const STARTERS = ['nginx', 'postgres', 'uptime-kuma'] as const
 
-/** FinishStep lists next places plus starter tiles that open the new-app page on a template. */
+/** FinishStep offers real first actions, next places and starter template tiles. */
 export function FinishStep() {
   const { t } = useTranslation('onboarding')
   return (
     <div className="space-y-3">
+      <ul
+        aria-label={t('finish.actionsLabel')}
+        className="flex flex-wrap items-center gap-2"
+      >
+        <li>
+          <SampleAppButton />
+        </li>
+        {CONNECT.map((item) => (
+          <li key={item.key}>
+            <Link
+              to={item.to}
+              search={item.search}
+              className={buttonVariants({ size: 'sm', variant: 'outline' })}
+            >
+              {t(`finish.${item.key}`)}
+              <ArrowRightGlassIcon aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
       <ul className="space-y-2">
         {NEXT.map((item) => (
           <li

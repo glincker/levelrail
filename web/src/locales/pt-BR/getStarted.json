@@ -142,6 +142,18 @@
       "what": "Decida como a plataforma se atualiza: automaticamente em uma janela de tempo ou só quando você mandar.",
       "why": "As correções de segurança chegam até você sem um reinício surpresa no meio do dia.",
       "cta": "Escolher uma política"
+    },
+    "first_database": {
+      "title": "Crie seu primeiro banco de dados",
+      "what": "Adicione um banco de dados gerenciado ao qual seus apps possam se vincular.",
+      "why": "A maioria dos apps precisa guardar dados, e os backups já vêm incluídos.",
+      "cta": "Criar um banco de dados"
+    },
+    "connect_agent": {
+      "title": "Conecte um agente de IA",
+      "what": "Dê à sua ferramenta de IA um token limitado para ler este servidor e ajudar.",
+      "why": "Seu agente explica falhas e prepara mudanças dentro dos limites que você definir.",
+      "cta": "Conectar um agente"
     }
   },
   "chip": {

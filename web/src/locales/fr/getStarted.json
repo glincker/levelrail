@@ -142,6 +142,18 @@
       "what": "Décidez comment la plateforme se met à jour : automatiquement dans une fenêtre horaire, ou seulement quand vous le dites.",
       "why": "Les correctifs de sécurité vous parviennent sans redémarrage surprise en pleine journée.",
       "cta": "Choisir une politique"
+    },
+    "first_database": {
+      "title": "Créez votre première base de données",
+      "what": "Ajoutez une base de données gérée à laquelle vos applications peuvent se lier.",
+      "why": "La plupart des applications doivent stocker des données, et les sauvegardes sont intégrées.",
+      "cta": "Créer une base de données"
+    },
+    "connect_agent": {
+      "title": "Connectez un agent IA",
+      "what": "Donnez à votre outil IA un jeton limité pour qu’il lise ce serveur et vous aide.",
+      "why": "Votre agent explique les échecs et prépare des changements, dans les limites que vous fixez.",
+      "cta": "Connecter un agent"
     }
   },
   "chip": {

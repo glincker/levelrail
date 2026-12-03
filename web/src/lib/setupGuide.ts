@@ -2,9 +2,13 @@
 
 export type SetupGuideStepId =
   | 'secure_admin'
+  | 'sign_in_recovery'
+  | 'security_review'
   | 'public_address'
   | 'git_provider'
   | 'first_app'
+  | 'first_database'
+  | 'connect_agent'
   | 'app_domain'
   | 'dns'
   | 'tls'
