@@ -338,7 +338,7 @@ jobs:
         with: { pkg: ./... }
 ```
 
-Templates are expanded when the file is parsed. A template cannot use another template.
+Templates are expanded when the file is parsed. A template can use another template and pass its own parameters down. Cycles are rejected. Nesting depth (`APP_PIPELINE_TEMPLATE_MAX_DEPTH`, default 5), expanded steps (`APP_PIPELINE_TEMPLATE_MAX_STEPS`, default 500) and substituted parameter bytes (`APP_PIPELINE_TEMPLATE_MAX_BYTES`, default 4 MiB) are capped per file. Permission checks run on the expanded steps.
 
 ### Expressions in scripts
 

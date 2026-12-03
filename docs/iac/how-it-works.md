@@ -58,3 +58,7 @@ The file holds the documents as they were read (placeholders unresolved), the ap
 | 2 | Changes are pending (`diff`, `--dry-run --exit-code`), or in apply mode a revision awaits approval |
 
 Error codes on plan items and API errors are listed in [IaC errors](/iac/errors).
+
+## Unmanaged resources
+
+`GET /api/v1/iac/unmanaged` lists the apps and databases that no stack owns, limited to what you can read. Members of a compose app follow its owner, and previews, branch deploys and retained deploy copies are left out. The request fails if ownership cannot be read.

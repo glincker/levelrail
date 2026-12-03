@@ -51,3 +51,7 @@ A multi-service app (created from a `compose:` build or `POST /apps/{name}/compo
 - [Connecting apps to databases](/connecting-apps-to-databases) - how a database binding is created in the first place
 - [App spec reference](/app-spec-reference) - `dependsOn:`, `volumes:`, and `env: { from: ... }` syntax
 - [API reference](/api-reference) - `GET /api/v1/projects/{id}/topology`'s full request/response shape
+
+## Install wide graph and text export
+
+`GET /api/v1/topology` returns the same graph for the whole install. Both topology routes include only the apps and databases you can read, and accept `?format=json`, `mermaid` or `dot`.
