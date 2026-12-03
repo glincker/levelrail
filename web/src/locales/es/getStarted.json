@@ -290,7 +290,7 @@
     "taken": "No creado: {{names}} ya existe fuera del proyecto de ejemplo.",
     "createError": "No se pudo crear el proyecto de ejemplo: {{message}}",
     "confirmTitle": "¿Eliminar el proyecto de ejemplo?",
-    "confirmBody": "Se eliminan {{app}}, {{database}} y los datos de esa base de datos.",
+    "confirmBody": "Se eliminan permanentemente {{app}}, {{database}} y todos los datos de esa base de datos. No se puede deshacer.",
     "state": {
       "live": "Activo",
       "failed": "Fallido",

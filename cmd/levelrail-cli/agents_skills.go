@@ -73,7 +73,7 @@ func skillNames() ([]string, error) {
 }
 
 // planSkillFiles compares the embedded files with dir and writes nothing.
-func planSkillFiles(dir string, names []string, force bool) ([]skillFile, error) {
+func planSkillFiles(root, dir string, names []string, force bool) ([]skillFile, error) {
 	var files []skillFile
 	for _, name := range names {
 		err := fs.WalkDir(skills.FS, name, func(p string, d fs.DirEntry, err error) error {
@@ -85,6 +85,9 @@ func planSkillFiles(dir string, names []string, force bool) ([]skillFile, error)
 				return err
 			}
 			f := skillFile{Path: filepath.Join(dir, filepath.FromSlash(p)), Action: "create", data: data}
+			if err := checkContained(root, f.Path); err != nil {
+				return err
+			}
 			info, err := os.Lstat(f.Path)
 			switch {
 			case errors.Is(err, os.ErrNotExist):
@@ -116,19 +119,77 @@ func planSkillFiles(dir string, names []string, force bool) ([]skillFile, error)
 	return files, nil
 }
 
-func writeSkillFiles(files []skillFile) error {
+// checkContained refuses a target whose parent directories are symlinked to somewhere outside root.
+func checkContained(root, target string) error {
+	realRoot, err := resolveExisting(root)
+	if err != nil {
+		return err
+	}
+	parent, err := resolveExisting(filepath.Dir(target))
+	if err != nil {
+		return err
+	}
+	rel, err := filepath.Rel(realRoot, parent)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return fmt.Errorf("%s leads outside %s through a symlink, refusing to write", target, root)
+	}
+	return nil
+}
+
+// resolveExisting resolves symlinks in the part of p that exists and keeps the rest as written.
+func resolveExisting(p string) (string, error) {
+	p, err := filepath.Abs(p)
+	if err != nil {
+		return "", err
+	}
+	rest := ""
+	for {
+		_, err := os.Lstat(p)
+		if err == nil {
+			break
+		}
+		if !errors.Is(err, os.ErrNotExist) || filepath.Dir(p) == p {
+			return "", err
+		}
+		rest, p = filepath.Join(filepath.Base(p), rest), filepath.Dir(p)
+	}
+	resolved, err := filepath.EvalSymlinks(p)
+	if err != nil {
+		return "", fmt.Errorf("cannot resolve symlink %s, refusing to write: %w", p, err)
+	}
+	return filepath.Join(resolved, rest), nil
+}
+
+func writeSkillFiles(root string, files []skillFile) error {
 	for _, f := range files {
 		if f.Action == "unchanged" {
 			continue
 		}
+		if err := checkContained(root, f.Path); err != nil {
+			return err
+		}
 		if err := os.MkdirAll(filepath.Dir(f.Path), 0o750); err != nil {
 			return err
 		}
-		if err := os.WriteFile(f.Path, f.data, 0o600); err != nil {
+		if err := writeFileAtomic(f.Path, f.data); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// writeFileAtomic renames a temp file over path, so an existing link there is replaced, never followed.
+func writeFileAtomic(path string, data []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".skill-*")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	_, err = tmp.Write(data)
+	if err := errors.Join(err, tmp.Close()); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
 }
 
 func runAgents(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -204,23 +265,25 @@ func runAgentsSkills(prog string, args []string, stdout, stderr io.Writer, looku
 		}
 		names = []string{*only}
 	}
+	// root is the boundary no symlink may leave: the project or home, or the --dir the user named.
 	dir := *dirFlag
+	root := dir
 	if dir == "" {
 		home, cwd := userDirs(lookupEnv)
 		base := cwd
 		if *global {
 			base = home
 		}
-		dir = filepath.Join(base, rel)
+		root, dir = base, filepath.Join(base, rel)
 	}
-	files, err := planSkillFiles(dir, names, *force)
+	files, err := planSkillFiles(root, dir, names, *force)
 	if err != nil {
 		return fail(exitValidation, err.Error())
 	}
 	res := skillInstallResult{Dir: dir, DryRun: *dryRun, Files: files}
 	conflict := slices.ContainsFunc(files, func(f skillFile) bool { return f.Action == "conflict" })
 	if !conflict && !*dryRun {
-		if err := writeSkillFiles(files); err != nil {
+		if err := writeSkillFiles(root, files); err != nil {
 			return fail(exitValidation, err.Error())
 		}
 		res.Written = true

@@ -290,7 +290,7 @@
     "taken": "Non créé : {{names}} existe déjà hors du projet exemple.",
     "createError": "Impossible de créer le projet exemple : {{message}}",
     "confirmTitle": "Supprimer le projet exemple ?",
-    "confirmBody": "Ceci supprime {{app}}, {{database}} et les données de cette base.",
+    "confirmBody": "Ceci supprime définitivement {{app}}, {{database}} et toutes les données de cette base. Action irréversible.",
     "state": {
       "live": "En ligne",
       "failed": "Échec",

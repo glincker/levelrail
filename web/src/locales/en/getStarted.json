@@ -290,7 +290,7 @@
     "taken": "Not created: {{names}} already exists outside the sample project.",
     "createError": "Could not create the sample project: {{message}}",
     "confirmTitle": "Remove the sample project?",
-    "confirmBody": "This deletes {{app}}, {{database}} and the data in that database.",
+    "confirmBody": "This permanently deletes {{app}}, {{database}} and all data stored in that database. It cannot be undone.",
     "state": {
       "live": "Live",
       "failed": "Failed",

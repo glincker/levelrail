@@ -290,7 +290,7 @@
     "taken": "Não criado: {{names}} já existe fora do projeto de exemplo.",
     "createError": "Não foi possível criar o projeto de exemplo: {{message}}",
     "confirmTitle": "Remover o projeto de exemplo?",
-    "confirmBody": "Isso exclui {{app}}, {{database}} e os dados desse banco.",
+    "confirmBody": "Isso exclui permanentemente {{app}}, {{database}} e todos os dados desse banco. Não é possível desfazer.",
     "state": {
       "live": "No ar",
       "failed": "Falhou",

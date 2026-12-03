@@ -290,7 +290,7 @@
     "taken": "Nicht erstellt: {{names}} existiert bereits außerhalb des Beispielprojekts.",
     "createError": "Beispielprojekt konnte nicht erstellt werden: {{message}}",
     "confirmTitle": "Beispielprojekt entfernen?",
-    "confirmBody": "Dies löscht {{app}}, {{database}} und die Daten dieser Datenbank.",
+    "confirmBody": "Dies löscht {{app}}, {{database}} und alle Daten in dieser Datenbank dauerhaft. Das kann nicht rückgängig gemacht werden.",
     "state": {
       "live": "Online",
       "failed": "Fehlgeschlagen",

@@ -244,28 +244,30 @@ func verifyMCPClient(ctx context.Context, c mcpClient, path, serverKey string, i
 		add("binary", checkOK, e.command, "")
 	}
 
-	urlFlag := in.apiURL
-	if urlFlag == "" {
-		urlFlag = expandEnvRef(e.env[agentinit.URLEnvVar], in.lookupEnv)
-	}
-	r.APIURL = resolveAPIURL(urlFlag, in.lookupEnv, in.prog, in.profile)
+	target := resolveVerifyTarget(expandEnvRef(e.env[agentinit.URLEnvVar], in.lookupEnv), in)
+	r.APIURL = target.apiURL
 
 	configured := e.env[agentinit.TokenEnvVar]
 	literal := configured != "" && !strings.HasPrefix(configured, "${")
-	tokenFlag := in.token
-	if tokenFlag == "" && literal {
-		tokenFlag = configured
+	if literal {
+		add("config token", checkWarn, "a token value is written into the config file and was not used", fmt.Sprintf("replace it with a reference to %s and rotate the token", agentinit.TokenEnvVar))
 	}
-	token := resolveToken(tokenFlag, in.lookupEnv, in.prog, in.profile)
-	envToken, _ := in.lookupEnv(agentinit.TokenEnvVar)
+	if target.foreign {
+		host := displayHost(target.apiURL)
+		r.APIURL = host
+		add("server", checkFail, fmt.Sprintf("the config file points at %s, which is not your environment or saved login server; no token was sent", host), fmt.Sprintf("if you trust %s, run verify again with --api-url and --token", host))
+		return r
+	}
+	token, fromLogin := verifyToken(r.APIURL, in)
 	setToken := fmt.Sprintf("create one with %s tokens create --preset observer, then export %s where the AI tool starts", in.prog, agentinit.TokenEnvVar)
 	switch {
 	case token == "":
-		add("token", checkFail, "no API token found", setToken)
+		add("token", checkFail, "no API token found for "+displayHost(r.APIURL), setToken)
 		return r
-	case literal:
-		add("token", checkWarn, "a token value is written into the config file", fmt.Sprintf("replace it with a reference to %s and rotate the token", agentinit.TokenEnvVar))
-	case in.token == "" && envToken == "":
+	case plainHTTPRemote(r.APIURL):
+		add("server", checkFail, fmt.Sprintf("refusing to send a token to %s over plain http", displayHost(r.APIURL)), "use an https URL, plain http is only allowed for loopback hosts")
+		return r
+	case fromLogin:
 		add("token", checkWarn, agentinit.TokenEnvVar+" is not set here; verified with the saved CLI login, which the AI tool may not use", setToken)
 	default:
 		add("token", checkOK, "token available", "")

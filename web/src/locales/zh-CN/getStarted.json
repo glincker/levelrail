@@ -290,7 +290,7 @@
     "taken": "未创建: {{names}} 已存在于示例项目之外。",
     "createError": "无法创建示例项目: {{message}}",
     "confirmTitle": "移除示例项目?",
-    "confirmBody": "这将删除 {{app}}, {{database}} 及该数据库中的数据。",
+    "confirmBody": "这将永久删除 {{app}}、{{database}} 以及该数据库中的所有数据，且无法撤销。",
     "state": {
       "live": "运行中",
       "failed": "失败",
