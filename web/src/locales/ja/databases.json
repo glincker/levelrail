@@ -33,6 +33,13 @@
     "hidePassword": "パスワードを隠す",
     "autoHide": "30 秒後に再び隠れます。",
     "placeholderNote": "表示するまでスニペットでは <password> を使います。",
+    "group": {
+      "frameworks": "フレームワーク",
+      "languages": "言語",
+      "config": "設定"
+    },
+    "passwordLinkedOnly": "パスワードが必要ですが、ここには表示されません。データベースをアプリにリンクすると自動で設定されます。または <password> を自分で置き換えてください。",
+    "selfSignedTls": "TLS は自己署名証明書を使用します。クライアント側で信頼する必要があります。",
     "noPassword": "パスワードなし: このエンジンはプライベートネットワーク上で認証なしで動作します。",
     "revealFailed": "パスワードを表示できませんでした",
     "url": "接続 URL",

@@ -33,6 +33,13 @@
     "hidePassword": "Hide password",
     "autoHide": "Hides again after 30 seconds.",
     "placeholderNote": "Snippets use <password> until you reveal it.",
+    "group": {
+      "frameworks": "Frameworks",
+      "languages": "Languages",
+      "config": "Config"
+    },
+    "passwordLinkedOnly": "A password is required and is not shown here. Link the database to an app to have it set, or replace <password> yourself.",
+    "selfSignedTls": "TLS uses a self-signed certificate: your client has to trust it.",
     "noPassword": "No password: this engine runs without authentication on its private network.",
     "revealFailed": "Could not reveal the password",
     "url": "Connection URL",

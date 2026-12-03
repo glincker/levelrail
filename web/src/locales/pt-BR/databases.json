@@ -33,6 +33,13 @@
     "hidePassword": "Ocultar senha",
     "autoHide": "Oculta novamente após 30 segundos.",
     "placeholderNote": "Os trechos usam <password> até você revelá-la.",
+    "group": {
+      "frameworks": "Frameworks",
+      "languages": "Linguagens",
+      "config": "Configuração"
+    },
+    "passwordLinkedOnly": "Uma senha é obrigatória e não é exibida aqui. Vincule o banco de dados a um app para defini-la, ou substitua <password> você mesmo.",
+    "selfSignedTls": "O TLS usa um certificado autoassinado: seu cliente precisa confiar nele.",
     "noPassword": "Sem senha: este mecanismo funciona sem autenticação na rede privada.",
     "revealFailed": "Não foi possível revelar a senha",
     "url": "URL de conexão",

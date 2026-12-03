@@ -52,6 +52,11 @@ export type BrandIconName =
   | 'laravel'
   | 'spring'
   | 'ruby'
+  | 'python'
+  | 'dotnet'
+  | 'prisma'
+  | 'drizzle'
+  | 'sqlalchemy'
   | 'discord'
   | 'slack'
   | 'telegram'
@@ -225,6 +230,11 @@ const LOADERS: Record<
   laravel: () => import('@thesvg/react/laravel'),
   spring: () => import('@thesvg/react/spring'),
   ruby: () => import('@thesvg/react/ruby'),
+  python: () => import('@thesvg/react/python'),
+  dotnet: () => import('@thesvg/react/dotnet'),
+  prisma: () => import('@thesvg/react/prisma'),
+  drizzle: () => import('@thesvg/react/drizzle'),
+  sqlalchemy: () => import('@thesvg/react/sqlalchemy'),
   discord: () => import('@thesvg/react/discord'),
   slack: () => import('@thesvg/react/slack'),
   telegram: () => import('@thesvg/react/telegram'),
@@ -370,6 +380,9 @@ const DEFAULT_VARIANT: Partial<Record<BrandIconName, string>> = {
 
 // Brands with a single-colour variant that follows currentColor.
 const MONO_NAMES: ReadonlySet<BrandIconName> = new Set<BrandIconName>([
+  'django',
+  'prisma',
+  'drizzle',
   'github',
   'circleci',
   'google',
