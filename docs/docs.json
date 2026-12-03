@@ -338,6 +338,7 @@
               "use-any-ci",
               "pipelines",
               "pipelines-oidc",
+              "pipelines-import",
               "git-integrations",
               "azure-devops",
               "git-reliability",

@@ -703,6 +703,7 @@ Tags are arbitrary labels for organizing and filtering apps and databases, alway
 ```
 levelrail-cli pipelines list <app> [flags]
 levelrail-cli pipelines validate <file> [--json]
+levelrail-cli pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]
 levelrail-cli pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]
 levelrail-cli pipelines delete <app> <name> [flags]
 levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow] [flags]
