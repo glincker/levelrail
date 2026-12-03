@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -89,13 +91,16 @@ func (rt *Router) defaultAppResource(ctx context.Context) ingressDefaultAppResou
 			if res.PlainHTTP {
 				res.URLs = append(res.URLs, urlOnPort("http", ip, httpPort, 80))
 			}
-			res.URLs = append(res.URLs, urlOnPort("https", ip, httpsPort, 443))
+			if st.HTTPS {
+				res.URLs = append(res.URLs, urlOnPort("https", ip, httpsPort, 443))
+			}
 		}
 	}
 	res.Notes = append(res.Notes,
 		"anyone who can reach this server's address can open "+app+"; the access controls on its domains apply",
 		"hostnames with no certificate cannot be served over HTTPS, and the certificate for an address warns in browsers until it is publicly issued or you trust this server's CA (settings ingress ca)",
-		"if you open the dashboard over plain http on this same address on another port, the browser also sends its session cookie to "+app+": give the dashboard its own domain")
+		"the ingress removes the dashboard's sign-in cookies from requests to "+app+" here and drops responses that set them, so cookies with those names do not work for it",
+		"not covered: scripts in "+app+"'s pages can still set cookies for this address and send requests to a dashboard on another port of it, and a port published past the ingress still receives the dashboard's cookies, so give the dashboard its own domain")
 	if httpPort != 80 || httpsPort != 443 {
 		res.Notes = append(res.Notes, fmt.Sprintf("the built-in ingress listens on %d and %d, not 80 and 443, so another proxy decides what reaches it", httpPort, httpsPort))
 	}
@@ -144,17 +149,15 @@ func (rt *Router) handleClearDefaultApp(w http.ResponseWriter, r *http.Request) 
 
 func (rt *Router) switchDefaultApp(w http.ResponseWriter, r *http.Request, name string, confirmed bool) {
 	const key = runtimesettings.KeyIngressDefaultApp
-	rt.defaultAppMu.Lock()
-	defer rt.defaultAppMu.Unlock()
+	// Turning it off never waits behind a pending switch, whose revert then leaves it off.
+	if name != "" {
+		rt.defaultAppMu.Lock()
+		defer rt.defaultAppMu.Unlock()
+	}
 	ctx := r.Context()
 	value, err := json.Marshal(name)
 	if err != nil {
 		rt.internalError(w, "api: default app", err)
-		return
-	}
-	before, err := rt.runtimeSettings.Get(ctx, key)
-	if err != nil {
-		rt.writeSettingError(w, "api: default app", err)
 		return
 	}
 	if _, err := rt.runtimeSettings.ValidateForWrite(ctx, key, value, runtimesettings.WriteOptions{ConfirmWeakening: confirmed}); err != nil {
@@ -168,7 +171,8 @@ func (rt *Router) switchDefaultApp(w http.ResponseWriter, r *http.Request, name 
 		rt.writeSettingError(w, "api: default app", err)
 		return
 	}
-	after, err := rt.runtimeSettings.Set(ctx, key, value, rt.eventActor(r))
+	always := func(runtimesettings.Setting) bool { return true }
+	before, after, _, err := rt.runtimeSettings.ReplaceIf(ctx, key, always, value, rt.eventActor(r))
 	if err != nil {
 		rt.writeSettingError(w, "api: default app", err)
 		return
@@ -207,27 +211,92 @@ func (rt *Router) switchDefaultApp(w http.ResponseWriter, r *http.Request, name 
 		}
 	}
 	// The caller may be gone, but an unverified exposure must still be undone.
-	rt.revertDefaultApp(r.WithContext(context.WithoutCancel(ctx)), before, after)
-	writeCodedError(w, http.StatusConflict, errCodeDefaultAppNotApplied, "default app not changed, the previous value was restored: "+why)
+	outcome := "default app not changed, the previous value was restored: "
+	if !rt.revertDefaultApp(r.WithContext(context.WithoutCancel(ctx)), before, after) {
+		outcome = "default app not applied, and the previous value was not restored (the setting changed meanwhile, or the restore failed): "
+	}
+	writeCodedError(w, http.StatusConflict, errCodeDefaultAppNotApplied, outcome+why)
 }
 
-func (rt *Router) revertDefaultApp(r *http.Request, before, after runtimesettings.Setting) {
+// revertDefaultApp puts before back only while after is still in force, so a
+// later change, such as turning it off, is never undone.
+func (rt *Router) revertDefaultApp(r *http.Request, before, after runtimesettings.Setting) bool {
 	ctx, key := r.Context(), runtimesettings.KeyIngressDefaultApp
-	var restored runtimesettings.Setting
-	var err error
+	unchanged := func(cur runtimesettings.Setting) bool { return sameWrite(cur, after) }
+	var previous json.RawMessage
 	if before.Source == runtimesettings.SourceSaved {
-		restored, err = rt.runtimeSettings.Set(ctx, key, before.Value, rt.eventActor(r))
-	} else {
-		restored, err = rt.runtimeSettings.Reset(ctx, key)
+		previous = before.Value
 	}
+	_, restored, ok, err := rt.runtimeSettings.ReplaceIf(ctx, key, unchanged, previous, rt.eventActor(r))
 	if err != nil {
 		// The previous value no longer validates, so off is the safe fallback.
-		restored, err = rt.runtimeSettings.Set(ctx, key, json.RawMessage(`""`), rt.eventActor(r))
+		_, restored, ok, err = rt.runtimeSettings.ReplaceIf(ctx, key, unchanged, json.RawMessage(`""`), rt.eventActor(r))
 	}
 	if err != nil {
 		rt.logger.Error("api: revert default app failed", slog.String("error", err.Error()))
-		return
+		return false
+	}
+	if !ok {
+		return false
 	}
 	rt.recordSettingChange(r, after, restored)
 	rt.nudgeReconciler()
+	return true
+}
+
+func sameWrite(a, b runtimesettings.Setting) bool {
+	sameTime := (a.UpdatedAt == nil) == (b.UpdatedAt == nil) && (a.UpdatedAt == nil || a.UpdatedAt.Equal(*b.UpdatedAt))
+	return sameTime && a.Source == b.Source && a.UpdatedBy == b.UpdatedBy && bytes.Equal(a.Value, b.Value)
+}
+
+// ForgetDefaultApp turns the default app off when it names an app that is gone,
+// so a later app of that name never inherits the exposure. With seeded, a name
+// coming from the environment is covered by a saved empty value.
+func (rt *Router) ForgetDefaultApp(ctx context.Context, name, why string, seeded bool) error {
+	const key = runtimesettings.KeyIngressDefaultApp
+	if rt.runtimeSettings == nil || name == "" {
+		return nil
+	}
+	// Cheap check first: most deletes are not the default app.
+	if rt.runtimeSettings.String(ctx, key) != name {
+		return nil
+	}
+	names := func(cur runtimesettings.Setting) bool {
+		var v string
+		return json.Unmarshal(cur.Value, &v) == nil && v == name && (seeded || cur.Source == runtimesettings.SourceSaved)
+	}
+	before, after, ok, err := rt.runtimeSettings.ReplaceIf(ctx, key, names, json.RawMessage(`""`), "system")
+	if err != nil {
+		return fmt.Errorf("api: clear default app %q: %w", name, err)
+	}
+	if !ok {
+		return nil
+	}
+	rt.logger.Warn("api: cleared the default app", slog.String("app", name), slog.String("reason", why))
+	rt.auditDefaultAppCleared(ctx, why, before, after)
+	return nil
+}
+
+func (rt *Router) auditDefaultAppCleared(ctx context.Context, why string, before, after runtimesettings.Setting) {
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		rt.logger.Warn("api: default app audit id failed", slog.String("error", err.Error()))
+		return
+	}
+	detail, _ := json.Marshal(runtimeSettingChange{Key: after.Key, Old: before.Value, New: after.Value})
+	entry := store.AuditEntry{
+		ID: id, ActorType: "system", ActorID: "default-app", ActorName: why, Ability: AbilityRoot,
+		Method: http.MethodPut, Path: runtimeSettingsPathPrefix + after.Key, StatusCode: http.StatusOK,
+		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: "system", Action: AuditActionSettingsChange, Detail: string(detail),
+	}
+	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(ctx), entry); err != nil {
+		rt.logger.Warn("api: save default app audit failed", slog.String("error", err.Error()))
+	}
+}
+
+// forgetDeletedDefaultApp runs on every app removal; the delete itself stands if it fails.
+func (rt *Router) forgetDeletedDefaultApp(ctx context.Context, name string) {
+	if err := rt.ForgetDefaultApp(context.WithoutCancel(ctx), name, "app deleted", true); err != nil {
+		rt.logger.Error("api: delete app: default app setting not cleared", slog.String("app", name), slog.String("error", err.Error()))
+	}
 }

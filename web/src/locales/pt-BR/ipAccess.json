@@ -27,7 +27,7 @@
       "title": "Expor {{app}} no IP do servidor?",
       "body": "Qualquer pessoa que alcance este servidor pode abrir {{app}} sem conhecer um dos seus domínios.",
       "hosts": "Ele responde às requisições ao IP do servidor e aos nomes de host que ninguém mais reivindica. Os controles de acesso dos domínios dele se aplicam.",
-      "cookie": "Se você abrir o painel por HTTP sem criptografia neste mesmo endereço em outra porta, o navegador também envia o cookie de sessão para {{app}}. Dê ao painel um domínio próprio.",
+      "cookie": "O ingress remove os cookies de login do painel, incluindo o cookie de sessão, das requisições para {{app}} neste endereço e descarta respostas que tentem defini-los. Scripts nas páginas do app ainda podem definir cookies para este endereço e enviar requisições a um painel em outra porta, e uma porta publicada fora do ingress continua recebendo-os. Dê ao painel um domínio próprio.",
       "wait": "A mudança é aplicada na hora e desfeita se o ingress não conseguir roteá-la.",
       "action": "Expor app",
       "pending": "Aplicando"

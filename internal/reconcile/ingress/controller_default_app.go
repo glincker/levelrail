@@ -247,14 +247,15 @@ func (c *Controller) knownHosts(ctx context.Context, claimed map[string]string, 
 }
 
 // recordDefaultApp publishes what an applied pass did, for the API to verify against.
-func (c *Controller) recordDefaultApp(ctx context.Context, plan defaultAppPlan, opts ingress.RoutesOptions, ips *ingress.IPHosting) {
+func (c *Controller) recordDefaultApp(ctx context.Context, plan defaultAppPlan, cfg *ingress.Config, ips *ingress.IPHosting) {
 	st := ingress.DefaultAppState{App: plan.name, Reason: plan.reason}
-	if d := opts.Default; d != nil {
-		st.Routed = true
-		st.HTTP = opts.PlainHTTP || (opts.HTTPRedirect && d.PlainHTTPAllowed())
-		if ips != nil {
-			st.Addresses = append(append([]string{}, ips.PublicIPs...), ips.LANIPs...)
-		}
+	st.HTTP, st.HTTPS = cfg.DefaultListeners()
+	st.Routed = st.HTTP || st.HTTPS
+	switch {
+	case st.Routed && ips != nil:
+		st.Addresses = append(append([]string{}, ips.PublicIPs...), ips.LANIPs...)
+	case !st.Routed && plan.source != nil:
+		st.Reason = "no listener can serve unmatched requests: there is no TLS listener, and plain HTTP redirects or is not served"
 	}
 	if st.App != "" && !st.Routed {
 		c.logger.WarnContext(ctx, "ingress: default app is not routed", slog.String("app", st.App), slog.String("reason", st.Reason))

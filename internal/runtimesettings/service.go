@@ -65,6 +65,8 @@ type Service struct {
 
 	// guard vets a canonical value before any writer saves it.
 	guard atomic.Pointer[WriteGuard]
+	// writeMu serializes saves, so a conditional replace cannot undo a write made after its check.
+	writeMu sync.Mutex
 
 	mu     sync.RWMutex
 	saved  map[string]store.RuntimeSettingRow
@@ -365,6 +367,14 @@ func (s *Service) ValidateForWrite(ctx context.Context, key string, raw json.Raw
 
 // Set validates raw and saves it. The returned error is a *ValidationError for a bad value.
 func (s *Service) Set(ctx context.Context, key string, raw json.RawMessage, actor string) (Setting, error) {
+	if s != nil {
+		s.writeMu.Lock()
+		defer s.writeMu.Unlock()
+	}
+	return s.set(ctx, key, raw, actor)
+}
+
+func (s *Service) set(ctx context.Context, key string, raw json.RawMessage, actor string) (Setting, error) {
 	d, ok := s.definition(key)
 	if !ok {
 		return Setting{}, ErrUnknownKey
@@ -391,6 +401,33 @@ func (s *Service) Set(ctx context.Context, key string, raw json.RawMessage, acto
 
 // Reset deletes the saved value so env or the default applies again.
 func (s *Service) Reset(ctx context.Context, key string) (Setting, error) {
+	if s != nil {
+		s.writeMu.Lock()
+		defer s.writeMu.Unlock()
+	}
+	return s.reset(ctx, key)
+}
+
+// ReplaceIf saves raw, or resets when raw is nil, only if match accepts the
+// setting in force. No other write can land between the check and the save.
+func (s *Service) ReplaceIf(ctx context.Context, key string, match func(Setting) bool, raw json.RawMessage, actor string) (before, after Setting, replaced bool, err error) {
+	if s == nil {
+		return before, after, false, errors.New("runtimesettings: storage is not configured")
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	if before, err = s.Get(ctx, key); err != nil || !match(before) {
+		return before, before, false, err
+	}
+	if raw == nil {
+		after, err = s.reset(ctx, key)
+	} else {
+		after, err = s.set(ctx, key, raw, actor)
+	}
+	return before, after, err == nil, err
+}
+
+func (s *Service) reset(ctx context.Context, key string) (Setting, error) {
 	if _, ok := s.definition(key); !ok {
 		return Setting{}, ErrUnknownKey
 	}

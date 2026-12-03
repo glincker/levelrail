@@ -173,3 +173,17 @@ func TestReconcileDefaultAppFailsClosed(t *testing.T) {
 		})
 	}
 }
+
+func TestReconcileDefaultAppWithoutAListenerIsNotRouted(t *testing.T) {
+	rt := newFakeRuntime()
+	svc := store.DesiredService{Name: "solo", Image: "solo:v1", Port: 80}
+	rt.seedRunning(application.ContainerName(svc.Name, svc.Image, ""), 34567)
+	st := &fakeStore{services: []store.DesiredService{svc}, settings: store.IngressSettings{FallbackDomainsDisabled: true}}
+	cfg, raw := reconcileDefaultApp(t, st, rt, defaultAppOption("solo", nil), WithHTTPRedirect(false))
+	if n := len(catchAll(cfg, defaultServerName)) + len(catchAll(cfg, defaultServerName+"-http")); n != 0 {
+		t.Fatalf("catch all routes = %d: %.2000s", n, raw)
+	}
+	if state, _ := ingress.CurrentDefaultAppState(); state.Routed || !strings.Contains(state.Reason, "no listener") {
+		t.Errorf("state = %+v", state)
+	}
+}

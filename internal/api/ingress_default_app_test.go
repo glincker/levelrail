@@ -22,7 +22,7 @@ type passNudger struct {
 func (n passNudger) Nudge() {
 	seq := ingress.BeginPass()
 	app := n.rt.runtimeSettings.String(context.Background(), runtimesettings.KeyIngressDefaultApp)
-	st := ingress.DefaultAppState{App: app, Routed: n.routes[app], HTTP: true, Addresses: []string{"203.0.113.7"}}
+	st := ingress.DefaultAppState{App: app, Routed: n.routes[app], HTTP: true, HTTPS: true, Addresses: []string{"203.0.113.7"}}
 	if app != "" && !st.Routed {
 		st.Reason = "the app has no running backend yet"
 	}
@@ -80,5 +80,67 @@ func TestIngressDefaultApp(t *testing.T) {
 	want(call(admin, http.MethodPut, path, `{"app":"web","confirm_weakening":true}`), http.StatusBadRequest, "ip_hosting is public")
 	if current() != "" {
 		t.Fatalf("default app = %q", current())
+	}
+}
+
+func TestIngressDefaultAppNeverUndoesLaterWritesOrOutlivesItsApp(t *testing.T) {
+	rt, db := newTestRouter(t)
+	const key = runtimesettings.KeyIngressDefaultApp
+	for _, name := range []string{"web", "next"} {
+		if err := db.SaveDesiredService(t.Context(), store.DesiredService{Name: name, Image: name + ":v1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+		if ingress.IsDashboardCookie(name) {
+			t.Fatalf("%s is not a cookie", name)
+		}
+	}
+	for _, name := range []string{sessionCookieName, oauthBindingCookieName, loginCodeCookie, approvalCookie, trustedCookie, samlFlowCookie, gateCookieName(gateCookieSession, true), gateCookieName(gateCookieState, false)} {
+		if !ingress.IsDashboardCookie(name) {
+			t.Errorf("the ingress does not strip dashboard cookie %s", name)
+		}
+	}
+	current := func() string { return rt.runtimeSettings.String(t.Context(), key) }
+	set := func(v string) runtimesettings.Setting {
+		s, err := rt.runtimeSettings.Set(t.Context(), key, json.RawMessage(v), "test")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	r := httptest.NewRequest(http.MethodPut, "/", nil)
+	before, after := set(`"web"`), set(`"next"`)
+	set(`""`)
+	if rt.revertDefaultApp(r, before, after) || current() != "" {
+		t.Fatalf("revert undid a later off, default app = %q", current())
+	}
+	before, after = set(`"web"`), set(`"next"`)
+	if !rt.revertDefaultApp(r, before, after) || current() != "web" {
+		t.Fatalf("revert did not restore, default app = %q", current())
+	}
+
+	if err := rt.ForgetDefaultApp(t.Context(), "next", "test", true); err != nil || current() != "web" {
+		t.Fatalf("another app cleared the setting: %q %v", current(), err)
+	}
+	if _, err := rt.deleteApp(t.Context(), "web"); err != nil {
+		t.Fatal(err)
+	}
+	if current() != "" {
+		t.Fatalf("default app after delete = %q", current())
+	}
+	entries, err := db.ListAuditEntries(t.Context(), 10, nil, store.AuditEntryFilter{ActorType: "system", Action: AuditActionSettingsChange})
+	if err != nil || len(entries) != 1 || !strings.Contains(entries[0].Detail, `"old":"web"`) {
+		t.Fatalf("audit = %+v %v", entries, err)
+	}
+
+	// An environment seed is covered by a saved empty value, but only on delete.
+	rt.runtimeSettings = runtimesettings.New(db, func(k string) (string, bool) { return "next", k == "APP_INGRESS_DEFAULT_APP" })
+	if err := db.DeleteRuntimeSetting(t.Context(), key); err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.ForgetDefaultApp(t.Context(), "next", "test", false); err != nil || current() != "next" {
+		t.Fatalf("a pass cleared an environment seed: %q %v", current(), err)
+	}
+	if _, err := rt.deleteApp(t.Context(), "next"); err != nil || current() != "" {
+		t.Fatalf("seeded default app after delete = %q %v", current(), err)
 	}
 }

@@ -121,7 +121,9 @@ The change applies without a restart. If the ingress does not route the app, the
 - The access controls on the app's domains apply. An app with basic auth or a forward auth gate is served over HTTPS only. The built-in sign-in gate, maintenance mode, a sleeping app, and domains with differing access controls leave the default app unrouted.
 - It cannot be combined with `ingress.ip_hosting`, which serves the dashboard on the same addresses.
 - Plain HTTP works for the IP and any hostname. HTTPS works for the IP only, with a certificate from this server's own authority unless the certificate authority issues an IP certificate. Needs `APP_INGRESS_HTTP_REDIRECT` on or automatic with port 80 free.
-- If you open the dashboard over plain HTTP on the same IP and another port, your browser also sends its session cookie to the app. Give the dashboard a domain.
+- The ingress removes the dashboard's sign-in cookies (such as `session_token`) from requests to the default app and drops responses that set them, so the app cannot use cookies with those names there. Scripts in the app's pages can still set cookies for the address and send requests to a dashboard opened on another port of it, and a port published past the ingress still receives them. Give the dashboard a domain.
+- A cache policy does not store responses for unmatched hostnames; they are counted as bypasses under the app's domain.
+- Deleting the app turns the setting off, also when it came from `APP_INGRESS_DEFAULT_APP` (an empty value is saved). Resetting the setting later brings the environment value back, so remove the variable too.
 
 ## What has not been verified
 

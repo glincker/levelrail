@@ -27,7 +27,7 @@
       "title": "¿Exponer {{app}} en la IP del servidor?",
       "body": "Cualquiera que llegue a este servidor puede abrir {{app}} sin conocer ninguno de sus dominios.",
       "hosts": "Responde a las peticiones a la IP del servidor y a los nombres de host que nadie más reclama. Se aplican los controles de acceso de sus dominios.",
-      "cookie": "Si abres el panel por HTTP sin cifrar en esta misma dirección y otro puerto, el navegador también envía su cookie de sesión a {{app}}. Dale al panel su propio dominio.",
+      "cookie": "El ingress quita las cookies de inicio de sesión del panel, incluida la cookie de sesión, de las solicitudes a {{app}} en esta dirección y descarta las respuestas que intentan crearlas. Los scripts de sus páginas aún pueden crear cookies para esta dirección y enviar solicitudes a un panel en otro puerto, y un puerto publicado sin pasar por el ingress las sigue recibiendo. Dale al panel su propio dominio.",
       "wait": "El cambio se aplica al momento y se deshace si el ingress no puede enrutarlo.",
       "action": "Exponer app",
       "pending": "Aplicando"

@@ -43,6 +43,7 @@ func (rt *Router) removeImagePreviewService(ctx context.Context, previewName str
 		rt.logger.Error("api: create preview from image: remove service failed", slog.String("error", err.Error()), slog.String("service", previewName))
 		return
 	}
+	rt.forgetDeletedDefaultApp(ctx, previewName)
 	rt.teardownServiceContainers(previewName, svc.NodeID)
 }
 

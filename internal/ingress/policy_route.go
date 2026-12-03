@@ -39,6 +39,17 @@ type RoutePolicy struct {
 	// are then skipped and reported as disabled.
 	GeoActive bool
 	Limits    trafficpolicy.Limits
+	// catchAll marks the default route, whose request Host is whatever the client sent.
+	catchAll bool
+}
+
+func (p *RoutePolicy) forCatchAll() *RoutePolicy {
+	if p == nil {
+		return nil
+	}
+	c := *p
+	c.catchAll = true
+	return &c
 }
 
 // policyMatcher is the subset of Caddy's request matchers the policy
@@ -80,7 +91,9 @@ func (p *RoutePolicy) wrapBackend(host string, handle []any, streamCloseDelay ti
 	}
 	var inserted []any
 	if c := p.Policy.Cache; c != nil && c.Enabled && len(c.Rules) > 0 {
-		inserted = append(inserted, newCacheHandler(host, *c, p.Limits))
+		h := newCacheHandler(host, *c, p.Limits)
+		h.CatchAll = p.catchAll
+		inserted = append(inserted, h)
 	}
 	if fw := p.Policy.Forwarders; fw != nil && len(fw.Rules) > 0 {
 		inserted = append(inserted, p.forwardersHandler(*fw, streamCloseDelay))

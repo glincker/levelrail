@@ -206,6 +206,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		}
 		return nil, fmt.Errorf("delete app %q: %w", name, err)
 	}
+	rt.forgetDeletedDefaultApp(ctx, name)
 	credErr := rt.removeAppCredentials(ctx, name, integrationNS)
 	if soft == nil && rt.secrets != nil {
 		if err := rt.secrets.DeleteAll(ctx, store.TraceIngestSecretsKey(name)); err != nil {

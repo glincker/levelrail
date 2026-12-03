@@ -78,6 +78,7 @@ func (rt *Router) SweepOrphanPreviews(ctx context.Context) (OrphanSweepResult, e
 			errs = append(errs, fmt.Errorf("delete orphaned preview service %q: %w", svc.Name, err))
 			continue
 		}
+		rt.forgetDeletedDefaultApp(ctx, svc.Name)
 		rt.teardownServiceContainers(svc.Name, svc.NodeID)
 		if svc.AppID != "" {
 			rt.deleteAppIfOrphaned(ctx, svc.AppID)

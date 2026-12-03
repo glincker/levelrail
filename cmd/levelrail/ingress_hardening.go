@@ -36,19 +36,16 @@ func ipHostingSettings(ctx context.Context, rs *runtimesettings.Service) ingress
 }
 
 // defaultAppSetting reads ingress.default_app live and clears a saved name whose app is gone.
-func defaultAppSetting(settings func() *runtimesettings.Service, logger *slog.Logger) ingressreconcile.DefaultApp {
+func defaultAppSetting(router func() *api.Router, logger *slog.Logger) ingressreconcile.DefaultApp {
 	return ingressreconcile.DefaultApp{
-		Name: func(ctx context.Context) string { return settings().String(ctx, runtimesettings.KeyIngressDefaultApp) },
+		Name: func(ctx context.Context) string {
+			return router().RuntimeSettings().String(ctx, runtimesettings.KeyIngressDefaultApp)
+		},
+		// Saved only: an environment seed may name an app that has not been created yet.
 		Forget: func(ctx context.Context, name string) {
-			rs := settings()
-			if rs.Source(ctx, runtimesettings.KeyIngressDefaultApp) != runtimesettings.SourceSaved || rs.String(ctx, runtimesettings.KeyIngressDefaultApp) != name {
-				return
-			}
-			if _, err := rs.Set(ctx, runtimesettings.KeyIngressDefaultApp, []byte(`""`), "system"); err != nil {
+			if err := router().ForgetDefaultApp(ctx, name, "app no longer exists", false); err != nil {
 				logger.WarnContext(ctx, "ingress: could not clear the default app that no longer exists", slog.String("app", name), slog.String("error", err.Error()))
-				return
 			}
-			logger.WarnContext(ctx, "ingress: cleared the default app because it no longer exists", slog.String("app", name))
 		},
 	}
 }

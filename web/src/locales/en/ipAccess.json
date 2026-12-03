@@ -27,7 +27,7 @@
       "title": "Expose {{app}} on the server IP address?",
       "body": "Anyone who can reach this server can open {{app}} without knowing one of its domains.",
       "hosts": "It answers requests for the server IP address and for hostnames nothing else claims. The access controls on its domains apply.",
-      "cookie": "If you open the dashboard over plain HTTP on this same address on another port, the browser also sends its session cookie to {{app}}. Give the dashboard its own domain.",
+      "cookie": "The ingress removes the dashboard's sign-in cookies, including the session cookie, from requests to {{app}} here and drops responses that set them. Scripts in its pages can still set cookies for this address and send requests to a dashboard on another port of it, and a port published past the ingress still receives them. Give the dashboard its own domain.",
       "wait": "The change is applied right away and undone if the ingress cannot route it.",
       "action": "Expose app",
       "pending": "Applying"

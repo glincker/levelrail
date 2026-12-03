@@ -1,6 +1,9 @@
 package ingress
 
-import "strconv"
+import (
+	"slices"
+	"strconv"
+)
 
 // ACMEChallengePath is never handed to the default app.
 const ACMEChallengePath = "/.well-known/acme-challenge/*"
@@ -20,13 +23,16 @@ func (d *DefaultRoute) PlainHTTPAllowed() bool {
 	return d.Route.BasicAuth == nil && d.Route.AuthGate == nil
 }
 
-// rematch keeps r's path matchers and replaces its host match with "no known host".
+// rematch keeps r's path matchers and source limit, and replaces its host match with "no known host".
 func (d *DefaultRoute) rematch(r Route) Route {
 	var m Matcher
 	if len(r.Match) > 0 {
 		m = r.Match[0]
 	}
 	m.Host = nil
+	if len(d.Route.SourceRanges) > 0 {
+		m.RemoteIP = &ClientIPMatcher{Ranges: slices.Clone(d.Route.SourceRanges)}
+	}
 	not := []Matcher{{Path: []string{ACMEChallengePath}}}
 	// An empty host matcher set would match everything, so negating it would match nothing.
 	if hosts := safeMatcherHosts(d.ExcludeHosts); len(hosts) > 0 {
@@ -54,15 +60,15 @@ func (o RoutesOptions) plainRoutes(main, fallback []Route, inMain bool) []Route 
 // servePort80 puts the default app first on the redirecting HTTP server, so a
 // bare address is served there instead of being sent to a certificate it may
 // not have. A protected app keeps the redirect to HTTPS.
-func (o RoutesOptions) servePort80(cfg *Config, fallback []Route) {
+func (o RoutesOptions) servePort80(cfg *Config, fallback []Route) bool {
 	if o.Default == nil || len(fallback) == 0 || o.PlainHTTP || !o.Default.PlainHTTPAllowed() {
-		return
+		return false
 	}
 	name := o.ServerName + "-http"
 	srv := cfg.Apps.HTTP.Servers[name]
 	if srv == nil {
 		if !o.HTTPRedirect || o.Inherited.Active() {
-			return
+			return false
 		}
 		port := o.HTTPPort
 		if port == 0 {
@@ -76,4 +82,8 @@ func (o RoutesOptions) servePort80(cfg *Config, fallback []Route) {
 		first = []Route{{Handle: []any{NewFirewallHandler()}}}
 	}
 	srv.Routes = append(append(first, fallback...), srv.Routes...)
+	return true
 }
+
+// DefaultListeners reports where this config actually built the default app's catch all.
+func (c *Config) DefaultListeners() (plain, tls bool) { return c.defaultPlain, c.defaultTLS }

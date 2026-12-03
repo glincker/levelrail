@@ -121,6 +121,7 @@ func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) [
 			failed = append(failed, svc.Name)
 			continue
 		}
+		rt.forgetDeletedDefaultApp(ctx, svc.Name)
 		if len(svc.Volumes) == 0 || !rt.isLocalNode(svc.NodeID) {
 			rt.teardownServiceContainers(svc.Name, svc.NodeID)
 			continue

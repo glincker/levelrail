@@ -109,6 +109,8 @@ type ProxyRoute struct {
 	Maintenance *MaintenanceGate
 	// NextSkew routes old Next.js asset requests to held previous releases, one entry per release.
 	NextSkew []NextSkewRoute
+	// ServerAddress marks a route that answers an IP address of this server, which the dashboard may share.
+	ServerAddress bool
 }
 
 // ErrorPage is one status-code-to-body mapping for a domain
@@ -626,6 +628,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if r.Tuning != nil && r.Tuning.StreamCloseDelay > 0 {
 			streamDelay = r.Tuning.StreamCloseDelay
 		}
+		if isDefault {
+			r.Policy = r.Policy.forCatchAll()
+		}
 		handle = r.Policy.wrapBackend(r.Hosts[0], handle, streamDelay)
 		if r.Upstream != nil && (r.LB == nil || len(r.LB.Upstreams) == 0) {
 			// After forwarders so their path rules match the original path.
@@ -697,6 +702,9 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		}
 		if opts.RequestStats {
 			handle = append([]any{NewRequestStatsHandler(r.Hosts[0])}, handle...)
+		}
+		if isDefault || r.ServerAddress {
+			handle = append([]any{NewDashboardCookieGuardHandler()}, handle...)
 		}
 		// Before the host route (Caddy takes the first match), but carrying the
 		// host's whole chain so old-build requests are authenticated and filtered too.
@@ -813,6 +821,8 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	if tlsListener {
 		routes = append(routes, fallback...)
 	}
+	defaultTLS := tlsListener && len(fallback) > 0
+	defaultPlain := false
 	if opts.Hardening != nil {
 		routes = append(routes, diagnosticCatchAll(opts.Hardening))
 	}
@@ -953,6 +963,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		plain.Listen = []string{"fd/" + strconv.Itoa(opts.Inherited.HTTP)}
 		plain.AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
 		cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = &plain
+		defaultPlain = len(fallback) > 0
 	}
 
 	if opts.PlainHTTP && opts.HTTPPort != 0 && !opts.Inherited.Active() {
@@ -961,8 +972,12 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		plain.Listen = []string{net.JoinHostPort(opts.HTTPBindHost, strconv.Itoa(opts.HTTPPort))}
 		plain.AutomaticHTTPS = &AutoHTTPSConfig{Disabled: true}
 		cfg.Apps.HTTP.Servers[opts.ServerName+"-plain"] = &plain
+		defaultPlain = len(fallback) > 0
 	}
-	opts.servePort80(cfg, fallback)
+	if opts.servePort80(cfg, fallback) {
+		defaultPlain = true
+	}
+	cfg.defaultTLS, cfg.defaultPlain = defaultTLS, defaultPlain
 
 	return cfg, nil
 }

@@ -111,7 +111,7 @@ func (c *Controller) planIPHosting(ctx context.Context, settings store.IngressSe
 	c.saveIPHostingState(ctx, &ingress.IPHostingState{Mode: mode, CAID: plan.CAID, PublicIPs: plan.PublicIPs, LANIPs: plan.LANIPs})
 	if forApp {
 		r := *def.source
-		r.Hosts, r.NextSkew = hosts, nil
+		r.Hosts, r.NextSkew, r.ServerAddress = hosts, nil, true
 		return []ingress.ProxyRoute{r}, plan, s.RenewAlert
 	}
 	var routes []ingress.ProxyRoute

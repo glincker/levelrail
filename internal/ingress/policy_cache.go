@@ -38,6 +38,7 @@ type CacheHandler struct {
 	Rules          []trafficpolicy.CacheRule `json:"rules"`
 	MaxObjectBytes int64                     `json:"max_object_bytes"`
 	MaxTTLSeconds  int                       `json:"max_ttl_seconds"`
+	CatchAll       bool                      `json:"catch_all,omitempty"`
 }
 
 func newCacheHandler(host string, c trafficpolicy.Cache, l trafficpolicy.Limits) CacheHandler {
@@ -58,6 +59,7 @@ type cacheModule struct {
 	Rules          []trafficpolicy.CacheRule `json:"rules"`
 	MaxObjectBytes int64                     `json:"max_object_bytes"`
 	MaxTTLSeconds  int                       `json:"max_ttl_seconds"`
+	CatchAll       bool                      `json:"catch_all,omitempty"`
 	store          *ResponseCache
 }
 
@@ -206,6 +208,13 @@ func (m *cacheModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next cad
 		return next.ServeHTTP(w, r)
 	}
 	dropCachedRequestExtras(r)
+	if m.CatchAll {
+		// Any Host lands here: storing by it grows without bound, sharing across it lets one Host poison another.
+		m.store.record(m.Key, cacheBypass)
+		m.store.recordReasons(m.Key, ReasonOther)
+		w.Header().Set(CacheStatusHeader, cacheBypass)
+		return next.ServeHTTP(w, r)
+	}
 	host := requestHost(r)
 	if reason := bypassReason(r, rule); reason != "" {
 		m.store.record(host, cacheBypass)

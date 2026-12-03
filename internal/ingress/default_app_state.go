@@ -10,6 +10,8 @@ type DefaultAppState struct {
 	Reason string
 	// HTTP is true when plain HTTP requests reach the app rather than a redirect.
 	HTTP bool
+	// HTTPS is true when unmatched TLS requests reach the app.
+	HTTPS bool
 	// Addresses are the IP addresses that got a certificate.
 	Addresses []string
 }

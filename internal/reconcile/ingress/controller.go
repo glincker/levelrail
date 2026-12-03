@@ -1329,7 +1329,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("ApplyFailed", err), fmt.Errorf("ingress: apply config: %w", err)
 	}
-	c.recordDefaultApp(ctx, defaultPlan, routesOpts, ipPlan)
+	c.recordDefaultApp(ctx, defaultPlan, cfg, ipPlan)
 	ingress.EndPass(pass)
 	c.alertExpiringIPCerts(ctx, ipPlan, ipAlertLead, claimedHosts, now)
 	for _, host := range droppedTuning {

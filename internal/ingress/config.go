@@ -46,6 +46,8 @@ type Config struct {
 	// ownedPorts are ports bound through inherited sockets, which listenPortsOf
 	// cannot read from an fd address.
 	ownedPorts []int
+	// defaultPlain and defaultTLS record which listeners got the default app.
+	defaultPlain, defaultTLS bool
 }
 
 // AdminConfig configures Caddy's admin API endpoint. Leaving Listen empty
