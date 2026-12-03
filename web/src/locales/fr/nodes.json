@@ -1332,7 +1332,7 @@
     },
     "rollout": {
       "staged": "Déploiement progressif : vague {{wave}} sur {{waves}}, {{done}} nœuds sur {{total}} exécutent la nouvelle version.",
-      "paused": "Le déploiement progressif est en pause : {{reason}}. Reprenez ou annulez avec : levelrail nodes agent-update rollout resume|abort.",
+      "paused": "Le déploiement progressif est en pause : {{reason}}. Reprenez ou annulez avec : {{cliName}} nodes agent-update rollout resume|abort.",
       "aborted": "Le déploiement progressif a été annulé. Aucun autre nœud ne passera à cette version.",
       "resumed": "Le déploiement progressif a repris : {{done}} nœuds sur {{total}} exécutent la nouvelle version."
     },

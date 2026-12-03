@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import type { AutoStatus, AutoStatusState } from '@/queries/upgradeSchedule'
+import { cliSnippets } from '../../../lib/cliSnippets'
 
 const TONES = {
   off: 'muted',
@@ -12,7 +13,6 @@ const TONES = {
 } as const satisfies Record<AutoStatusState, string>
 
 // The command the upgrade docs give for applying an update from the host.
-const MANUAL_COMMAND = 'levelrail-cli upgrade --apply'
 
 function when(iso: string | undefined): string | null {
   if (!iso) return null
@@ -80,7 +80,7 @@ export function AutoUpdateStatus({ status }: { status: AutoStatus }) {
           <div className="min-w-0 space-y-1">
             <p>{t('autoStatus.manual.intro')}</p>
             <code className="block overflow-x-auto rounded bg-muted px-2 py-1 font-mono text-xs">
-              {MANUAL_COMMAND}
+              {cliSnippets.upgrade()}
             </code>
             <p className="text-xs text-muted-foreground">
               {t('autoStatus.manual.docker')}

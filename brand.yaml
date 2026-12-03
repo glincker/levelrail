@@ -4,6 +4,8 @@
 name: Levelrail
 short_name: Levelrail
 binary_name: levelrail
+cli_binary_name: levelrail-cli
+cli_short_name: lrail
 domain: levelrail.com
 support_url: https://github.com/glincker/levelrail/issues
 support_email: support@levelrail.com

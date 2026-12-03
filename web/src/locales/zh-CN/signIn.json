@@ -130,7 +130,8 @@
       "title": "安装",
       "label": "安装命令",
       "comment": "安装 CLI（macOS 和 Linux）",
-      "commentWindows": "安装 CLI（PowerShell）"
+      "commentWindows": "安装 CLI（PowerShell）",
+      "alias": "{{cliName}} 是简称，{{cliLongName}} 同样可用。"
     },
     "connect": {
       "title": "连接",

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 // Check statuses match the doctor report vocabulary.
@@ -123,7 +125,7 @@ func diskCheck(d Deps) Result {
 	if free < need {
 		r.Status = StatusWarn
 		r.Message = fmt.Sprintf("%d GiB free, below the %d GiB needed to create the VM disk", g, d.MinFreeGiB)
-		r.Fix = "free disk space or lower the VM disk with: levelrail vm set disk <GiB>"
+		r.Fix = "free disk space or lower the VM disk with: " + brand.DefaultClientCommand() + " vm set disk <GiB>"
 		return r
 	}
 	r.Status, r.Message = StatusOK, fmt.Sprintf("%d GiB free", g)
@@ -137,6 +139,6 @@ func portCheck(d Deps, port int) Result {
 		return r
 	}
 	r.Status, r.Message = StatusWarn, "in use, expected if the VM is already running"
-	r.Fix = "change it with: levelrail vm set dashboard-port <port> (or ingress-port)"
+	r.Fix = "change it with: " + brand.DefaultClientCommand() + " vm set dashboard-port <port> (or ingress-port)"
 	return r
 }

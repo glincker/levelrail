@@ -443,7 +443,7 @@
     "environmentLabel": "Имя окружения GitHub",
     "deploymentsLabel": "Записывать деплои GitHub",
     "checksLabel": "Публиковать check run",
-    "snippetHint": "Используйте glincker/levelrail/integrations/github-action в вашем workflow или выполните levelrail-cli apps github-actions get {{app}}.",
+    "snippetHint": "Используйте glincker/levelrail/integrations/github-action в вашем workflow или выполните {{cliName}} apps github-actions get {{app}}.",
     "save": "Сохранить",
     "toast": {
       "saved": "Отчёты GitHub Actions сохранены.",

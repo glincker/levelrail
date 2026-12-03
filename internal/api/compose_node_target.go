@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/placement"
@@ -79,7 +80,7 @@ func (rt *Router) resolveNodeRef(r *http.Request, ref string) (nodeTarget, *node
 	case sel != nil:
 		return nodeTarget{}, &nodeRefError{http.StatusBadRequest, fmt.Sprintf("no node has the labels %q (nodes: %s). Label a node or fix the selector.", ref, strings.Join(names, ", "))}
 	default:
-		return nodeTarget{}, &nodeRefError{http.StatusBadRequest, fmt.Sprintf("unknown node %q (nodes: %s). List them with 'levelrail nodes list'.", ref, strings.Join(names, ", "))}
+		return nodeTarget{}, &nodeRefError{http.StatusBadRequest, fmt.Sprintf("unknown node %q (nodes: %s). List them with '"+brand.DefaultClientCommand()+" nodes list'.", ref, strings.Join(names, ", "))}
 	}
 }
 

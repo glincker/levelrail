@@ -35,6 +35,7 @@ import {
   sanitizeTerminalText,
   type SanitizeState,
 } from '../../lib/terminalSanitize'
+import { clientName } from '../../lib/cliCommand'
 
 type ConsoleState = 'idle' | 'connecting' | 'open' | 'closed'
 
@@ -44,7 +45,7 @@ const PING_INTERVAL_MS = 25_000
 export function CliConsole({ className }: { className?: string }) {
   const { t } = useTranslation()
   const brand = useBrand()
-  const prompt = `${brand.BinaryName}> `
+  const prompt = `${clientName(brand)}> `
   const containerRef = useRef<HTMLDivElement | null>(null)
   const termRef = useRef<Terminal | null>(null)
   const socketRef = useRef<WebSocket | null>(null)

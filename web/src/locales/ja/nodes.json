@@ -1302,7 +1302,7 @@
     },
     "rollout": {
       "staged": "段階的ロールアウト: ウェーブ {{wave}}/{{waves}}、{{total}} ノード中 {{done}} ノードが新バージョンで動作中です。",
-      "paused": "段階的ロールアウトは一時停止中です: {{reason}}。再開または中止するには levelrail nodes agent-update rollout resume|abort を実行してください。",
+      "paused": "段階的ロールアウトは一時停止中です: {{reason}}。再開または中止するには {{cliName}} nodes agent-update rollout resume|abort を実行してください。",
       "aborted": "段階的ロールアウトは中止されました。これ以上のノードはこのバージョンに更新されません。",
       "resumed": "段階的ロールアウトを再開しました: {{total}} ノード中 {{done}} ノードが新バージョンで動作中です。"
     },

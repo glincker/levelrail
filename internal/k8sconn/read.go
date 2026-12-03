@@ -169,7 +169,7 @@ func (r RulesReview) IsClusterAdmin() bool {
 
 // ClusterAdminRefusal explains the default refusal and the namespaced alternative.
 const ClusterAdminRefusal = "this credential is effectively cluster-admin (wildcard verbs on all resources and api groups) and is refused; " +
-	"create a namespaced Role and a limited service account with `levelrail clusters rbac --namespace NS`, then connect that token. " +
+	"create a namespaced Role and a limited service account with the CLI command `clusters rbac --namespace NS`, then connect that token. " +
 	"To accept the risk, set allow_cluster_admin on the request (--allow-cluster-admin) and turn on the runtime setting k8s.allow_cluster_admin"
 
 // ErrAdminCheckUnverified means the rules review failed or was incomplete, so the credential cannot be proven non-admin.

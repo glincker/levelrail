@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/nodeinsight"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -47,7 +48,7 @@ func (rt *Router) applyUpdatePolicy(ctx context.Context, n *store.Node, current 
 		rt.setNodeList(ctx, runtimesettings.KeyAgentUpdateForceNodes, n.ID, false)
 	}
 	if !apply {
-		d.Waiting = why + "; to update now use Update anyway or: levelrail nodes agent-update apply " + n.ID + " --force"
+		d.Waiting = why + "; to update now use Update anyway or: " + brand.DefaultClientCommand() + " nodes agent-update apply " + n.ID + " --force"
 		d.Reason += " (waiting: " + why + ")"
 	}
 }

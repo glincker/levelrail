@@ -30,6 +30,7 @@ import {
   type ControlPlanePolicy,
   type PlacementStatus,
 } from '../../queries/buildRunners'
+import { activeClient } from '../../lib/cliCommand'
 
 // Past this many rows the list defers rendering of off-screen rows.
 const LONG_LIST = 50
@@ -145,7 +146,7 @@ function PlacementForm({ data }: Readonly<{ data: BuildPlacement }>) {
       t('buildPlacement.policyAllowHelp'),
     ],
   }
-  const cliCommand = `levelrail builds placement set --order ${order.join(',')} --default ${defaultNode || '""'} --control-plane ${policy}`
+  const cliCommand = `${activeClient()} builds placement set --order ${order.join(',')} --default ${defaultNode || '""'} --control-plane ${policy}`
   const long = movable.length + (showCpLast ? 1 : 0) > LONG_LIST
 
   const renderRow = (id: string, index: number, fixed: boolean) => {

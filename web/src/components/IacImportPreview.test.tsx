@@ -52,7 +52,7 @@ describe('IacImportPreview', () => {
     await waitFor(() => expect(screen.getByText('App/web')).toBeTruthy())
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/apply/plan')
     expect(screen.queryByRole('button', { name: /^apply/i })).toBeNull()
-    expect(screen.getByText(/levelrail-cli apply -f/)).toBeTruthy()
+    expect(screen.getByText(/lrail apply -f/)).toBeTruthy()
   })
 
   it('renders plan errors inline', async () => {

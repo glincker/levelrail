@@ -120,7 +120,7 @@ How to confirm: Check the secret's locked state: `levelrail-cli apps secrets lis
 
 Fix: Wait for the lock to clear (usually takes 1-2 minutes as the current operation finishes). Then retry the rotation: `levelrail-cli apps secrets rotation rotate <app> <key> --yes`. If the lock persists after 10 minutes, restart the control plane or check logs for errors.
 
-Still stuck: Check control plane logs for secret lock errors: `levelrail logs --since 30m | grep "secret.*lock"`.
+Still stuck: Check control plane logs for secret lock errors: `lrail logs --since 30m | grep "secret.*lock"`.
 
 ### Policy removed but `<KEY>_PREVIOUS` still exists
 
@@ -137,7 +137,7 @@ Still stuck: See [Dashboard](/secret-rotation#dashboard) or [Environment](/envir
 A secret shared variable at a project, organization or environment scope can be rotated in one call:
 
 ```
-levelrail shared-env rotate --scope project --id <id> DB_PASS
+lrail shared-env rotate --scope project --id <id> DB_PASS
 ```
 
 The route is `POST /api/v1/{projects|organizations|environments}/{id}/env/secrets/{key}/rotate`. It writes a new value (the request value, or a generated one) and restarts the apps that inherit the scope one at a time, stopping at the first failed restart. Run it again after a failure: the value already written is kept and only the apps that have not restarted since the rotation are restarted. Apps are matched by their project or environment, and an organization covers the apps of its projects.

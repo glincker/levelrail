@@ -80,10 +80,10 @@ describe('shell safety', () => {
 
   it('builds commands with the brand binary and quoted args', () => {
     const cmd = cliCommand({ kind: 'app.restart', app: "a'b $(id)" }, 'acme')
-    expect(cmd).toBe("acme-cli apps restart 'a'\\''b $(id)'")
+    expect(cmd).toBe("acme apps restart 'a'\\''b $(id)'")
     expect(
       cliCommand({ kind: 'app.scale', app: 'web', replicas: 2 }, 'acme'),
-    ).toBe('acme-cli apps scale web --replicas 2')
+    ).toBe('acme apps scale web --replicas 2')
   })
 
   it('uses a placeholder token and encodes path segments', () => {

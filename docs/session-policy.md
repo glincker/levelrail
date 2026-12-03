@@ -74,6 +74,6 @@ The body of a `PUT` is `{"idle_timeout": "30m", "max_lifetime": "12h", "ip_allow
 
 The runtime setting `security.require_passkey_for_root` (off by default) holds every root-level account without a registered passkey at enrollment: it can reach only the passkey, two-factor and sign-out routes until one is added (`passkey_enrollment_required`). An authenticator app alone no longer counts for root. SAML sign-ins are exempt, as with the MFA rule.
 
-Turning it on while any root account has no passkey is refused with `409 root_passkey_missing`, which names the accounts. Set it with `levelrail settings runtime set security.require_passkey_for_root true` or under Settings, Runtime.
+Turning it on while any root account has no passkey is refused with `409 root_passkey_missing`, which names the accounts. Set it with `lrail settings runtime set security.require_passkey_for_root true` or under Settings, Runtime.
 
 The rule applies to dashboard sessions. API tokens owned by a root user are not held by it, so automation keeps working. While the rule is on, root cannot be granted to a user without a passkey, and a root user cannot remove their last passkey. If passkeys are unavailable on the instance, the rule is not enforced and a warning is logged, so root is never locked out by it.

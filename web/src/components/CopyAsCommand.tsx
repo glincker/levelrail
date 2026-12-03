@@ -12,6 +12,7 @@ import {
   type CommandAction,
   type CommandKind,
 } from '../lib/cliCommands'
+import { clientName } from '../lib/cliCommand'
 
 type KindKey = {
   [K in CommandKind]: K extends `${infer A}.${infer B}` ? `${A}_${B}` : K
@@ -47,7 +48,7 @@ export function CopyAsCommand({
     const name = t(
       `copyCommand.actions.${action.kind.replace('.', '_') as KindKey}`,
     )
-    const cli = cliCommand(action, brand.BinaryName)
+    const cli = cliCommand(action, clientName(brand))
     const curl = curlCommand(action, brand.BinaryName, origin)
     const rows: ActionMenuItem[] = [
       {

@@ -133,7 +133,8 @@
       "title": "Install",
       "label": "Install command",
       "comment": "Install the CLI (macOS and Linux)",
-      "commentWindows": "Install the CLI (PowerShell)"
+      "commentWindows": "Install the CLI (PowerShell)",
+      "alias": "{{cliName}} is the short name. {{cliLongName}} works too."
     },
     "connect": {
       "title": "Connect",

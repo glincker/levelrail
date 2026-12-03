@@ -967,6 +967,11 @@
     }
   },
   "cliAccessPage": {
+    "steps": {
+      "install": {
+        "alias": "{{cliName}} est le nom court. {{cliLongName}} fonctionne aussi."
+      }
+    },
     "server": {
       "title": "Ce serveur",
       "body": "La CLI épingle cette identité à la connexion et refuse d'envoyer un token à tout autre serveur. Comparez l'empreinte avec celle qu'affiche la CLI.",

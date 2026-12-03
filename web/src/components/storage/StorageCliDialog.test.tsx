@@ -47,7 +47,7 @@ describe('storage CLI catalog', () => {
     const gc = STORAGE_CLI_COMMANDS.find((c) => c.id === 'imagesGcPreview')
     expect(gc).toBeDefined()
     if (gc) {
-      expect(commandFor(gc, 'n1')).toBe('levelrail-cli images gc --node n1')
+      expect(commandFor(gc, 'n1')).toBe('lrail images gc --node n1')
     }
     expect(roleAllows('viewer', 'admin')).toBe(false)
     expect(roleAllows('admin', 'viewer')).toBe(true)
@@ -58,7 +58,7 @@ describe('StorageCliDialog', () => {
   it('shows usage commands, the safety note and the real role', async () => {
     await open()
     expect(
-      screen.getByRole('group', { name: 'Command: levelrail-cli doctor disk' }),
+      screen.getByRole('group', { name: 'Command: lrail doctor disk' }),
     ).toBeInTheDocument()
     expect(screen.getByText(/Your role: Viewer/)).toBeInTheDocument()
     expect(screen.getByText(/Dry run first/)).toBeInTheDocument()
@@ -76,7 +76,7 @@ describe('StorageCliDialog', () => {
     await open({ role: 'admin', node: 'edge-1' })
     expect(
       screen.getByRole('group', {
-        name: 'Command: levelrail-cli images list --node edge-1',
+        name: 'Command: lrail images list --node edge-1',
       }),
     ).toBeInTheDocument()
   })

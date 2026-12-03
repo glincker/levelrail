@@ -964,11 +964,11 @@ Fix: Choose a different name, or delete the existing database first with `levelr
 
 Likely cause: The reconciler has not processed the database resource yet, or Docker ran out of disk space on the node where it is being placed.
 
-How to confirm: `levelrail-cli databases status <name>` (or the status card on the database's Overview) shows the condition and reason. If it stays "pending" for more than 2 minutes, check the control plane logs: `levelrail logs --since 5m | grep database`.
+How to confirm: `levelrail-cli databases status <name>` (or the status card on the database's Overview) shows the condition and reason. If it stays "pending" for more than 2 minutes, check the control plane logs: `lrail logs --since 5m | grep database`.
 
 Fix: Wait a minute for the next reconcile pass (every 15 seconds). If it is still pending after 3 minutes, check the node's free disk space with `levelrail-cli nodes list`, and delete old containers or images with `docker system prune` on that node if it is running out.
 
-Still stuck: Check the reconciler logs with `levelrail logs database <name>` or read the full resource status: `levelrail-cli databases get <name> --output json | jq '.status'`.
+Still stuck: Check the reconciler logs with `lrail logs database <name>` or read the full resource status: `levelrail-cli databases get <name> --output json | jq '.status'`.
 
 ### Cannot connect to database from an app, "Connection refused" or "Host not found"
 

@@ -1,4 +1,5 @@
 import type storageCli from '../../locales/en/storageCli.json'
+import { activeClient } from '../../lib/cliCommand'
 
 export type StorageCliTab = 'usage' | 'clean' | 'automate'
 export type StorageCliRole = 'viewer' | 'admin'
@@ -27,14 +28,14 @@ export const STORAGE_CLI_COMMANDS: StorageCliCommand[] = [
   {
     id: 'doctorDisk',
     tab: 'usage',
-    command: 'levelrail-cli doctor disk',
+    command: `${activeClient()} doctor disk`,
     description: 'doctorDisk',
     minRole: 'viewer',
   },
   {
     id: 'imagesList',
     tab: 'usage',
-    command: 'levelrail-cli images list',
+    command: `${activeClient()} images list`,
     description: 'imagesList',
     minRole: 'viewer',
     nodeAware: true,
@@ -42,56 +43,56 @@ export const STORAGE_CLI_COMMANDS: StorageCliCommand[] = [
   {
     id: 'janitorStatus',
     tab: 'usage',
-    command: 'levelrail-cli janitor status',
+    command: `${activeClient()} janitor status`,
     description: 'janitorStatus',
     minRole: 'viewer',
   },
   {
     id: 'buildsCache',
     tab: 'usage',
-    command: 'levelrail-cli builds cache',
+    command: `${activeClient()} builds cache`,
     description: 'buildsCache',
     minRole: 'viewer',
   },
   {
     id: 'buildCacheShow',
     tab: 'usage',
-    command: 'levelrail-cli apps build-cache show --global',
+    command: `${activeClient()} apps build-cache show --global`,
     description: 'buildCacheShow',
     minRole: 'viewer',
   },
   {
     id: 'volumesOrphaned',
     tab: 'usage',
-    command: 'levelrail-cli volumes-orphaned',
+    command: `${activeClient()} volumes-orphaned`,
     description: 'volumesOrphaned',
     minRole: 'viewer',
   },
   {
     id: 'containersOrphans',
     tab: 'usage',
-    command: 'levelrail-cli containers orphans',
+    command: `${activeClient()} containers orphans`,
     description: 'containersOrphans',
     minRole: 'viewer',
   },
   {
     id: 'janitorDryRun',
     tab: 'clean',
-    command: 'levelrail-cli janitor run --dry-run',
+    command: `${activeClient()} janitor run --dry-run`,
     description: 'janitorDryRun',
     minRole: 'admin',
   },
   {
     id: 'janitorRun',
     tab: 'clean',
-    command: 'levelrail-cli janitor run',
+    command: `${activeClient()} janitor run`,
     description: 'janitorRun',
     minRole: 'admin',
   },
   {
     id: 'imagesGcPreview',
     tab: 'clean',
-    command: 'levelrail-cli images gc',
+    command: `${activeClient()} images gc`,
     description: 'imagesGcPreview',
     minRole: 'admin',
     nodeAware: true,
@@ -99,7 +100,7 @@ export const STORAGE_CLI_COMMANDS: StorageCliCommand[] = [
   {
     id: 'imagesGcApply',
     tab: 'clean',
-    command: 'levelrail-cli images gc --apply',
+    command: `${activeClient()} images gc --apply`,
     description: 'imagesGcApply',
     minRole: 'admin',
     nodeAware: true,
@@ -107,7 +108,7 @@ export const STORAGE_CLI_COMMANDS: StorageCliCommand[] = [
   {
     id: 'imagesPruneDry',
     tab: 'clean',
-    command: 'levelrail-cli images prune --unmanaged --dry-run',
+    command: `${activeClient()} images prune --unmanaged --dry-run`,
     description: 'imagesPruneDry',
     minRole: 'admin',
     nodeAware: true,
@@ -115,7 +116,7 @@ export const STORAGE_CLI_COMMANDS: StorageCliCommand[] = [
   {
     id: 'buildsCacheApply',
     tab: 'clean',
-    command: 'levelrail-cli builds cache --apply',
+    command: `${activeClient()} builds cache --apply`,
     description: 'buildsCacheApply',
     minRole: 'admin',
     sensitive: true,
@@ -123,22 +124,21 @@ export const STORAGE_CLI_COMMANDS: StorageCliCommand[] = [
   {
     id: 'volumesCleanup',
     tab: 'clean',
-    command: 'levelrail-cli volumes-orphaned-cleanup --names a,b',
+    command: `${activeClient()} volumes-orphaned-cleanup --names a,b`,
     description: 'volumesCleanup',
     minRole: 'admin',
   },
   {
     id: 'containersReap',
     tab: 'clean',
-    command: 'levelrail-cli containers reap',
+    command: `${activeClient()} containers reap`,
     description: 'containersReap',
     minRole: 'admin',
   },
   {
     id: 'janitorPolicy',
     tab: 'automate',
-    command:
-      'levelrail-cli janitor policy --enabled=true --dry-run=false --build-cache-max-age-hours 168 --disk-free-budget-percent 15',
+    command: `${activeClient()} janitor policy --enabled=true --dry-run=false --build-cache-max-age-hours 168 --disk-free-budget-percent 15`,
     description: 'janitorPolicy',
     minRole: 'admin',
   },

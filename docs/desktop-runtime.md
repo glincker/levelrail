@@ -193,7 +193,7 @@ levelrail-cli vm start
 
 ### Other messages
 
-- `not initialised; run levelrail vm init first`: run `vm init` with the experimental flag set.
+- `not initialised; run lrail vm init first`: run `vm init` with the experimental flag set.
 - `the VM already exists`: use `vm set` to change settings.
 - `the VM is not running`: run `vm start` before `vm shell`.
 

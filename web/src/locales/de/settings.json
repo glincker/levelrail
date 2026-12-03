@@ -956,6 +956,11 @@
     }
   },
   "cliAccessPage": {
+    "steps": {
+      "install": {
+        "alias": "{{cliName}} ist der Kurzname. {{cliLongName}} funktioniert ebenfalls."
+      }
+    },
     "server": {
       "title": "Dieser Server",
       "body": "Die CLI merkt sich diese Identität beim Login und verweigert das Senden eines Tokens an jeden anderen Server. Vergleichen Sie den Fingerabdruck mit der Ausgabe der CLI.",

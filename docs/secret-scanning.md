@@ -51,7 +51,7 @@ A scan that stops at a size cap with no findings is recorded as partial and the 
 Set the policy on the app's deploy settings page, or with the CLI:
 
 ```bash
-levelrail secrets scan web --policy block
+lrail secrets scan web --policy block
 ```
 
 ## Allow-list
@@ -59,9 +59,9 @@ levelrail secrets scan web --policy block
 Allow a finding you have reviewed from the deploy that reported it, or by fingerprint:
 
 ```bash
-levelrail secrets scan web --allow 0123456789abcdef --reason "public test key, rotated"
-levelrail secrets scan web --policy-show
-levelrail secrets scan web --unallow 0123456789abcdef
+lrail secrets scan web --allow 0123456789abcdef --reason "public test key, rotated"
+lrail secrets scan web --policy-show
+lrail secrets scan web --unallow 0123456789abcdef
 ```
 
 A reason is required. The entry records who added it and when, and the API call lands in the audit log.
@@ -69,9 +69,9 @@ A reason is required. The entry records who added it and when, and the API call 
 ## Scan from the CLI
 
 ```bash
-levelrail secrets scan --path .          # local directory, no control plane needed
-levelrail secrets scan web               # the app's plain env values now
-levelrail secrets scan web --deploy ID   # what a deploy's scan recorded
+lrail secrets scan --path .          # local directory, no control plane needed
+lrail secrets scan web               # the app's plain env values now
+lrail secrets scan web --deploy ID   # what a deploy's scan recorded
 lrail apps deploys gate web          # includes the secret scan result
 ```
 

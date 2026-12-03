@@ -139,7 +139,8 @@
       "title": "Установка",
       "label": "Команда установки",
       "comment": "Установить CLI (macOS и Linux)",
-      "commentWindows": "Установить CLI (PowerShell)"
+      "commentWindows": "Установить CLI (PowerShell)",
+      "alias": "{{cliName}}: короткое имя. {{cliLongName}} тоже работает."
     },
     "connect": {
       "title": "Подключение",

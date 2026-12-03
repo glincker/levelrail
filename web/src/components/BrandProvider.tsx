@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { brandQueryOptions } from '../queries/brand'
+import { setActiveClient } from '../lib/cliCommand'
 import { BrandContext } from '../lib/brandContext'
 
 // Rebrandability rule: the frontend reads brand from a /api/v1/brand
@@ -19,6 +20,8 @@ import { BrandContext } from '../lib/brandContext'
 // of the app.
 export function BrandProvider({ children }: { children: ReactNode }) {
   const { data: brand } = useSuspenseQuery(brandQueryOptions())
+  // During render so children build commands with the loaded name.
+  setActiveClient(brand)
 
   // --brand-accent/-dark were dead CSS variables until this effect: the
   // Brand type carried PrimaryColor over the wire but nothing applied it.

@@ -25,6 +25,7 @@ import { FormSection } from '@/components/ui/form-section'
 import { CLI_INSTALL_COMMAND } from '../../lib/cliInstall'
 import { CliAccessRail } from '../../components/settings/CliAccessRail'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
+import { cliSnippets } from '../../lib/cliSnippets'
 
 interface CliAccessSearch {
   user_code?: string
@@ -121,6 +122,9 @@ function CliAccessPage() {
           <p className="text-xs text-muted-foreground">
             {t('cliAccessPage.steps.install.note')}
           </p>
+          <p className="text-xs text-muted-foreground">
+            {t('cliAccessPage.steps.install.alias')}
+          </p>
         </FormSection>
         <FormSection
           step={2}
@@ -134,7 +138,7 @@ function CliAccessPage() {
           title={t('cliAccessPage.steps.login.title')}
           description={t('cliAccessPage.steps.login.body')}
         >
-          <CommandBlock code="levelrail-cli auth login --device" />
+          <CommandBlock code={cliSnippets.deviceLogin()} />
         </FormSection>
       </SectionCard>
 

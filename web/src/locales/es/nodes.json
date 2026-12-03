@@ -1318,7 +1318,7 @@
     },
     "rollout": {
       "staged": "Despliegue escalonado: oleada {{wave}} de {{waves}}, {{done}} de {{total}} nodos usan la nueva versión.",
-      "paused": "El despliegue escalonado está en pausa: {{reason}}. Reanúdalo o cancélalo con: levelrail nodes agent-update rollout resume|abort.",
+      "paused": "El despliegue escalonado está en pausa: {{reason}}. Reanúdalo o cancélalo con: {{cliName}} nodes agent-update rollout resume|abort.",
       "aborted": "Se canceló el despliegue escalonado. Ningún otro nodo se actualizará a esta versión.",
       "resumed": "Se reanudó el despliegue escalonado: {{done}} de {{total}} nodos usan la nueva versión."
     },

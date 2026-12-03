@@ -177,7 +177,7 @@ describe('stacks and locations', () => {
       connectEndpoint({ mode: 'remote', ...pgEnd, remote: null }),
     ).toBeNull()
     expect(tunnelCommand('shop', 15432)).toBe(
-      'levelrail-cli databases tunnel shop --port 15432',
+      'lrail databases tunnel shop --port 15432',
     )
   })
 

@@ -33,7 +33,7 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Accept a cluster-admin credential",
-    "allowClusterAdminWarning": "Weakens security: this credential can do anything in the cluster. Prefer a namespaced Role from lrail clusters rbac. It only works while the runtime setting k8s.allow_cluster_admin is on.",
+    "allowClusterAdminWarning": "Weakens security: this credential can do anything in the cluster. Prefer a namespaced Role from {{cliName}} clusters rbac. It only works while the runtime setting k8s.allow_cluster_admin is on.",
     "local": "This cluster runs on a local or private address",
     "localHint": "Experimental. Only for clusters on this machine or your private network.",
     "localDisabled": "Local clusters are turned off.",
@@ -113,7 +113,7 @@
     "pullSecretNone": "None (public image)",
     "pullSecretMismatch": "The image is on {{image}} but {{name}} is for {{secret}}.",
     "pullSecretNoneStored": "No pull secrets stored. Add one in Pull secrets below.",
-    "namespaceCreateHint": "The service account cannot create namespaces. Deploy into the namespace its role was made for (lrail clusters rbac --namespace NS), and add it to k8s.allowed_namespaces unless it is the default namespace or carries the levelrail label.",
+    "namespaceCreateHint": "The service account cannot create namespaces. Deploy into the namespace its role was made for ({{cliName}} clusters rbac --namespace NS), and add it to k8s.allowed_namespaces unless it is the default namespace or carries the levelrail label.",
     "advanced": "Advanced",
     "readinessPath": "Readiness path",
     "readinessPathPlaceholder": "/healthz",
@@ -360,7 +360,7 @@
     "iamSummary": "What IAM permissions do I need?",
     "iamToken": "The key needs no IAM policy for the login token itself. Create an access key for a dedicated, least privilege IAM user or role.",
     "iamMap": "Map that principal to Kubernetes with an EKS access entry (aws eks create-access-entry, then an access policy scoped to one namespace), or on older clusters with an aws-auth ConfigMap mapUsers or mapRoles entry.",
-    "iamBind": "Bind that Kubernetes user or group to the namespaced Role from levelrail-cli clusters rbac."
+    "iamBind": "Bind that Kubernetes user or group to the namespaced Role from {{cliName}} clusters rbac."
   },
   "gke": {
     "title": "Connect a Google GKE cluster",
@@ -384,7 +384,7 @@
     "hostRefused": "Levelrail refused this server host. It must be an IP address or end in .gke.goog, or the runtime setting k8s.gke_any_server_host must be on.",
     "iamSummary": "What permissions do I need?",
     "iamRole": "Give a dedicated service account the role roles/container.clusterViewer on the project, and nothing broader. Avoid cluster admin roles.",
-    "iamBind": "Bind that service account email as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
+    "iamBind": "Bind that service account email as a User subject to the namespaced Role from {{cliName}} clusters rbac. Day to day permissions come from Kubernetes RBAC."
   },
   "aks": {
     "title": "Connect an Azure AKS cluster",
@@ -410,7 +410,7 @@
     "iamEntra": "Microsoft Entra ID integration must be enabled on the cluster (AKS-managed Entra ID). Local accounts and legacy integration do not accept these tokens.",
     "iamPrincipal": "Create a dedicated service principal and keep its client secret out of version control. Rotate it before it expires.",
     "iamRole": "Grant it the Azure role Azure Kubernetes Service RBAC Cluster User on the cluster, which only lets it sign in. Avoid the RBAC Admin and Cluster Admin roles.",
-    "iamBind": "Bind the service principal object ID as a User subject to the namespaced Role from levelrail-cli clusters rbac. Day to day permissions come from Kubernetes RBAC."
+    "iamBind": "Bind the service principal object ID as a User subject to the namespaced Role from {{cliName}} clusters rbac. Day to day permissions come from Kubernetes RBAC."
   },
   "workloads": {
     "title": "Other workloads in this cluster",
