@@ -153,6 +153,9 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 		return ExportResult{}, err
 	}
 	for _, a := range apps {
+		if err := e.domainDocs(ctx, a); err != nil {
+			return ExportResult{}, err
+		}
 		if err := e.app(ctx, l, a); err != nil {
 			return ExportResult{}, err
 		}

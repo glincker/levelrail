@@ -147,6 +147,9 @@ No fields.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `spec.app` | string | yes | Name of the app the domain points to. |
+| `spec.headers` | object | no | Header rules. Omit to leave unmanaged; a present section replaces the live one whole. |
+| `spec.redirect` | object | no | Redirect the whole domain. Omit to leave unmanaged. |
+| `spec.redirects` | object | no | Canonical redirects. Omit to leave unmanaged. |
 
 ## LoadBalancer
 
