@@ -96,17 +96,26 @@ func (rt *Router) freezeGate(w http.ResponseWriter, r *http.Request, name string
 // freezeStatus reports whether name is inside a deploy freeze window right
 // now. A failed lookup reads as not frozen: the POST gate still enforces it.
 func (rt *Router) freezeStatus(ctx context.Context, name string) (bool, string) {
-	if rt.emergencyLockedNow(ctx) {
-		return true, "emergency lock"
-	}
-	if rt.deploySafety == nil {
-		return false, ""
-	}
-	st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
+	frozen, reason, err := rt.freezeCheck(ctx, name)
 	if err != nil {
 		return false, ""
 	}
-	return st.Frozen, st.Reason
+	return frozen, reason
+}
+
+// freezeCheck is freezeStatus for unattended callers, which must treat an unreadable freeze as blocking.
+func (rt *Router) freezeCheck(ctx context.Context, name string) (bool, string, error) {
+	if rt.emergencyLockedNow(ctx) {
+		return true, "emergency lock", nil
+	}
+	if rt.deploySafety == nil {
+		return false, "", nil
+	}
+	st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
+	if err != nil {
+		return false, "", fmt.Errorf("check deploy freeze: %w", err)
+	}
+	return st.Frozen, st.Reason, nil
 }
 
 // imageTrigger builds the manual image deploy path: digest resolution plus

@@ -33,7 +33,7 @@ var catalog = map[Feature]Info{
 	AccessRoles:        {Name: "Access roles", Summary: "Custom roles, the guest role and per-environment grants.", DocsPath: "/access-control", Maturity: MaturityExperimental},
 	GlobalEnvironments: {Name: "Global environments", Summary: "Instance-wide typed environments and the environment switcher.", DocsPath: "/environments", Maturity: MaturityExperimental},
 	AIControl:          {Name: "AI control", Summary: "Admin mode for governing what agents and AI tools may do.", DocsPath: "/ai-control", Maturity: MaturityExperimental},
-	ResourceAdvisor:    {Name: "Resource advisor", Summary: "Limit, tuning and idle suggestions. It only suggests, never changes anything on its own.", DocsPath: "/resource-advisor", Maturity: MaturityBeta},
+	ResourceAdvisor:    {Name: "Resource advisor", Summary: "Limit, tuning and idle suggestions. It only suggests unless automatic apply is switched on.", DocsPath: "/resource-advisor", Maturity: MaturityBeta},
 	CLIConsole:         {Name: "CLI console", Summary: "A web console for the platform CLI in the dashboard (never a host shell).", DocsPath: docsPath, Maturity: MaturityBeta},
 	MobileAPI:          {Name: "Mobile API", Summary: "Phone pairing, device tokens and the mobile overview endpoint.", DocsPath: docsPath, Maturity: MaturityBeta},
 	Plugins:            {Name: "Plugins", Summary: "Run signed, operator-approved plugins in locked-down containers. Starts with notification channels.", DocsPath: "/plugins", Maturity: MaturityExperimental},

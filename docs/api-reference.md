@@ -2757,6 +2757,8 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agent-update/rollout/resume | AbilityRoot | handleAgentUpdateRolloutControl |
 | POST | /api/v1/agent-update/rollout/abort | AbilityRoot | handleAgentUpdateRolloutControl |
 | GET | /api/v1/registries/dockerhub/tags | AbilityRead | handleDockerHubTagBrowse |
+| GET | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityRead | handleResourceAdvisorAuto |
+| PUT | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityWrite | handleResourceAdvisorAuto |
 | POST | /mcp | Public |  |
 
 ## See also

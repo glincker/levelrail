@@ -58,6 +58,15 @@ const (
 	KeyAdvisorAutoApply        = "advisor.auto_apply"
 	KeyAdvisorIdleHours        = "advisor.idle_hours"
 	KeyAdvisorNodePrices       = "advisor.node_prices"
+	KeyAdvisorAutoMinMemoryMB  = "advisor.auto_min_memory_mb"
+	KeyAdvisorAutoMaxMemoryMB  = "advisor.auto_max_memory_mb"
+	KeyAdvisorAutoMinCPUMillis = "advisor.auto_min_cpu_millis"
+	KeyAdvisorAutoMaxCPUMillis = "advisor.auto_max_cpu_millis"
+	KeyAdvisorAutoMaxStep      = "advisor.auto_max_step_percent"
+	KeyAdvisorAutoCooldown     = "advisor.auto_cooldown_hours"
+	KeyAdvisorAutoMinData      = "advisor.auto_min_data_hours"
+	KeyAdvisorAutoVerify       = "advisor.auto_verify_minutes"
+	KeyAdvisorAutoMaxRetries   = "advisor.auto_max_retries"
 	advisorLiveNote            = " The next advisor run uses a changed value."
 	advisorBytesCeil           = 1 << 50
 )
@@ -67,8 +76,30 @@ func init() {
 		Key: KeyAdvisorAutoApply, Category: CategoryDeploys, Kind: KindBool, Default: "false",
 		Env: "APP_ADVISOR_AUTO_APPLY", Apply: ApplyLive,
 		Title:       "Resource advisor: auto apply",
-		Description: "When on, right-sizing limits may be applied without a manual confirm. Off by default: the advisor only suggests and sends a weekly dry-run digest.",
+		Description: "When on, and the resource advisor beta is on, existing app memory and CPU limits are right-sized without a manual confirm, one app at a time, within the bounds below. A change that leaves the app unhealthy is reverted. Off by default: the advisor only suggests.",
 	})
+	auto := func(key, env, dflt, title, desc string, lo, hi int) {
+		registerLimit(Definition{Key: key, Category: CategoryDeploys, Default: dflt, Env: env, Apply: ApplyLive,
+			Title: title, Description: desc + advisorLiveNote}, lo, hi)
+	}
+	auto(KeyAdvisorAutoMinMemoryMB, "APP_ADVISOR_AUTO_MIN_MEMORY_MB", "64", "Advisor auto apply: lowest memory limit (MiB)",
+		"Automatic apply never lowers a memory limit below this. From 6 to 1048576.", 6, 1048576)
+	auto(KeyAdvisorAutoMaxMemoryMB, "APP_ADVISOR_AUTO_MAX_MEMORY_MB", "8192", "Advisor auto apply: highest memory limit (MiB)",
+		"Automatic apply never raises a memory limit above this. From 6 to 1048576.", 6, 1048576)
+	auto(KeyAdvisorAutoMinCPUMillis, "APP_ADVISOR_AUTO_MIN_CPU_MILLIS", "100", "Advisor auto apply: lowest CPU limit (millicores)",
+		"Automatic apply never lowers a CPU limit below this. From 10 to 1024000.", 10, 1024000)
+	auto(KeyAdvisorAutoMaxCPUMillis, "APP_ADVISOR_AUTO_MAX_CPU_MILLIS", "4000", "Advisor auto apply: highest CPU limit (millicores)",
+		"Automatic apply never raises a CPU limit above this. From 10 to 1024000.", 10, 1024000)
+	auto(KeyAdvisorAutoMaxStep, "APP_ADVISOR_AUTO_MAX_STEP_PERCENT", "25", "Advisor auto apply: largest change per step (percent)",
+		"One automatic change moves a limit by at most this share of its current value. From 1 to 90.", 1, 90)
+	auto(KeyAdvisorAutoCooldown, "APP_ADVISOR_AUTO_COOLDOWN_HOURS", "24", "Advisor auto apply: cooldown per app (hours)",
+		"Least time between automatic changes to one app; it doubles after each failed change. From 1 to 720.", 1, 720)
+	auto(KeyAdvisorAutoMinData, "APP_ADVISOR_AUTO_MIN_DATA_HOURS", "72", "Advisor auto apply: least usage history (hours)",
+		"A limit is changed automatically only with at least this much usage history. It cannot exceed the advisor window (7 days by default). From 24 to 720.", 24, 720)
+	auto(KeyAdvisorAutoVerify, "APP_ADVISOR_AUTO_VERIFY_MINUTES", "10", "Advisor auto apply: health check period (minutes)",
+		"How long an app must stay healthy after an automatic change before it is kept; otherwise the old limit returns. From 1 to 1440.", 1, 1440)
+	auto(KeyAdvisorAutoMaxRetries, "APP_ADVISOR_AUTO_MAX_RETRIES", "5", "Advisor auto apply: failed check limit",
+		"After this many failed health check or revert passes a change is marked failed, so other apps are not held back. From 1 to 100.", 1, 100)
 	registerLimit(Definition{Key: KeyAdvisorIdleHours, Category: CategoryDeploys, Default: "168", Env: "APP_ADVISOR_IDLE_HOURS", Apply: ApplyLive,
 		Title:       "Resource advisor: idle window (hours)",
 		Description: "How long an app must see no requests before the advisor suggests sleeping it. From 1 to 8760." + advisorLiveNote}, 1, 8760)

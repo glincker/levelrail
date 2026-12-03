@@ -1977,6 +1977,8 @@ export const operations = {
   handleGetDiskResilience: ["GET","/api/v1/resilience/disk",0,0],
   handleFreeDiskSpace: ["POST","/api/v1/resilience/disk/free-space",1,0],
   handleRecordChaosResults: ["POST","/api/v1/resilience/results",1,0],
+  handleResourceAdvisorAuto: ["GET","/api/v1/resource-advisor/apps/{name}/auto-apply",0,0],
+  ResourceAdvisorAutoPutapiv1resourceadvisorappsnameautoapply: ["PUT","/api/v1/resource-advisor/apps/{name}/auto-apply",1,0],
   handleResourceAdvisorFindings: ["GET","/api/v1/resource-advisor/findings",0,0],
   handleResourceAdvisorApply: ["POST","/api/v1/resource-advisor/findings/{id}/apply",1,0],
   handleResourceAdvisorState: ["POST","/api/v1/resource-advisor/findings/{id}/dismiss",1,0],

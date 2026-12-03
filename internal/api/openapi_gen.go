@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2526 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2528 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2001,6 +2001,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/resilience/disk", Ability: "AbilityRead", Group: "Other", Handler: "handleGetDiskResilience", Description: ""},
 	{Method: "POST", Path: "/api/v1/resilience/disk/free-space", Ability: "AbilityRoot", Group: "Other", Handler: "handleFreeDiskSpace", Description: ""},
 	{Method: "POST", Path: "/api/v1/resilience/results", Ability: "AbilityWrite", Group: "Other", Handler: "handleRecordChaosResults", Description: ""},
+	{Method: "GET", Path: "/api/v1/resource-advisor/apps/{name}/auto-apply", Ability: "AbilityRead", Group: "Other", Handler: "handleResourceAdvisorAuto", Description: ""},
+	{Method: "PUT", Path: "/api/v1/resource-advisor/apps/{name}/auto-apply", Ability: "AbilityWrite", Group: "Other", Handler: "handleResourceAdvisorAuto", Description: ""},
 	{Method: "GET", Path: "/api/v1/resource-advisor/findings", Ability: "AbilityRead", Group: "Other", Handler: "handleResourceAdvisorFindings", Description: ""},
 	{Method: "POST", Path: "/api/v1/resource-advisor/findings/{id}/apply", Ability: "AbilityWrite", Group: "Other", Handler: "handleResourceAdvisorApply", Description: ""},
 	{Method: "POST", Path: "/api/v1/resource-advisor/findings/{id}/dismiss", Ability: "AbilityWrite", Group: "Other", Handler: "handleResourceAdvisorState", Description: ""},

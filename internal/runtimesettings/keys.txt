@@ -25,6 +25,15 @@ addons.max_pack_mb
 addons.trusted_roots
 addons.update_interval_hours
 advisor.auto_apply
+advisor.auto_cooldown_hours
+advisor.auto_max_cpu_millis
+advisor.auto_max_memory_mb
+advisor.auto_max_retries
+advisor.auto_max_step_percent
+advisor.auto_min_cpu_millis
+advisor.auto_min_data_hours
+advisor.auto_min_memory_mb
+advisor.auto_verify_minutes
 advisor.idle_hours
 advisor.node_prices
 agent.fence_required
