@@ -4,9 +4,16 @@ import type { IacPlanEstimate } from '../../queries/iac'
 import { formatUsd } from '../../lib/assetsFormat'
 import { formatSize } from '../../lib/format'
 
-const verdictVariant: Record<string, 'success' | 'destructive' | 'outline'> = {
+type Verdict = 'fits' | 'does_not_fit' | 'unknown'
+
+const verdictVariant = {
   fits: 'success',
   does_not_fit: 'destructive',
+  unknown: 'outline',
+} as const
+
+function toVerdict(v: string): Verdict {
+  return v === 'fits' || v === 'does_not_fit' ? v : 'unknown'
 }
 
 function signedUsd(n: number): string {
@@ -21,9 +28,7 @@ export default function IacEstimateCard({
 }) {
   const { t } = useTranslation('settings')
   const { capacity } = estimate
-  const verdict = Object.hasOwn(verdictVariant, capacity.verdict)
-    ? capacity.verdict
-    : 'unknown'
+  const verdict = toVerdict(capacity.verdict)
 
   return (
     <section
@@ -34,7 +39,7 @@ export default function IacEstimateCard({
         <h3 className="font-medium text-foreground">
           {t('iacEstimate.title')}
         </h3>
-        <Badge variant={verdictVariant[verdict] ?? 'outline'}>
+        <Badge variant={verdictVariant[verdict]}>
           {t(`iacEstimate.verdict.${verdict}`)}
         </Badge>
         <span className="text-xs text-muted-foreground">
