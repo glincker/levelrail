@@ -3654,6 +3654,41 @@ func (c *Client) DeleteSharedEnvSecret(ctx context.Context, scope, id, key strin
 	return c.do(ctx, http.MethodDelete, path+"/env/secrets/"+PathEscape(key), nil, nil)
 }
 
+// SharedEnvUsage calls GET /api/v1/{scope}s/{id}/env/usage; key narrows it to one.
+func (c *Client) SharedEnvUsage(ctx context.Context, scope, id, key string) ([]SharedEnvKeyUsage, error) {
+	path, err := sharedEnvBasePath(scope, id)
+	if err != nil {
+		return nil, err
+	}
+	path += "/env/usage"
+	if key != "" {
+		path += "?key=" + url.QueryEscape(key)
+	}
+	var out []SharedEnvKeyUsage
+	err = c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}
+
+// ForceDeleteSharedEnvSecret deletes a secret shared var even when apps still inherit it.
+func (c *Client) ForceDeleteSharedEnvSecret(ctx context.Context, scope, id, key string) error {
+	path, err := sharedEnvBasePath(scope, id)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodDelete, path+"/env/secrets/"+PathEscape(key)+"?force=true", nil, nil)
+}
+
+// ForceSetSharedEnv replaces a scope's plain shared vars even when a removed key is still inherited.
+func (c *Client) ForceSetSharedEnv(ctx context.Context, scope, id string, vars map[string]string) (map[string]string, error) {
+	path, err := sharedEnvBasePath(scope, id)
+	if err != nil {
+		return nil, err
+	}
+	var out map[string]string
+	err = c.do(ctx, http.MethodPut, path+"/env?force=true", vars, &out)
+	return out, err
+}
+
 // RotateSharedEnvSecret calls POST /api/v1/{scope}s/{id}/env/secrets/{key}/rotate:
 // writes a new value (value, or a generated one when empty) and restarts the
 // consuming apps. No value is returned.

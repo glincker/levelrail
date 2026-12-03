@@ -91,5 +91,23 @@
     "projects": "Proyectos",
     "environments": "Entornos",
     "allEnvironments": "Todos los entornos"
+  },
+  "sharedUsage": {
+    "title": "Dónde se usa",
+    "loading": "Cargando el uso...",
+    "unused": "Ninguna app la hereda",
+    "usedBy": "Usada por {{apps}}",
+    "hidden_one": "{{count}} app que no puedes ver",
+    "hidden_other": "{{count}} apps que no puedes ver",
+    "confirmTitle": "¿Eliminar una variable que aún se usa?",
+    "confirmBody": "Estas apps pierden el valor en su próximo despliegue o reinicio.",
+    "cancel": "Cancelar",
+    "confirm": "Eliminar de todos modos"
+  },
+  "promoteSoak": {
+    "passed": "Se cumplió el tiempo mínimo en buen estado de {{required}}.",
+    "waiting": "El origen lleva {{healthy}} en buen estado y sin cambios. La promoción necesita {{required}}, faltan {{remaining}}.",
+    "unhealthy": "El origen no está en buen estado ahora. La promoción necesita {{required}} de buen estado continuo.",
+    "override": "Promover antes del tiempo mínimo (queda auditado)"
   }
 }

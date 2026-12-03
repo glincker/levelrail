@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/envredact"
@@ -179,7 +180,8 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 // service_secret_values is left in place, unreachable once the marker
 // is gone, the same orphaned-ciphertext tolerance
 // store.DeleteServiceSecrets' own doc comment already accepts.
-// Idempotent, so this never needs Router.secrets configured either.
+// Idempotent, so this never needs Router.secrets configured either. A key
+// apps still inherit is refused without ?force=true.
 func (rt *Router) handleDeleteSharedEnvSecret(w http.ResponseWriter, r *http.Request, scope sharedEnvSecretScope) {
 	id := r.PathValue("id")
 	key := r.PathValue("key")
@@ -187,6 +189,15 @@ func (rt *Router) handleDeleteSharedEnvSecret(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if !rt.loadSharedEnvScope(w, r, scope, id, "delete") {
+		return
+	}
+
+	secretKeys, err := scope.listKeys(r.Context(), id)
+	if err != nil {
+		rt.internalError(w, "api: delete "+scope.label+" secret env var: list keys failed", err, slog.String("id", id))
+		return
+	}
+	if slices.Contains(secretKeys, key) && !rt.guardSharedKeyRemoval(w, r, scope.label, id, []string{key}) {
 		return
 	}
 

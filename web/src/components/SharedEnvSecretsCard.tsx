@@ -21,6 +21,13 @@ import {
   type SharedEnvScope,
 } from '../queries/sharedEnv'
 import {
+  isSharedEnvInUse,
+  usageCount,
+  useSharedEnvUsage,
+} from '../queries/sharedEnvUsage'
+import { SharedEnvInUseDialog } from './env/SharedEnvInUseDialog'
+import { SharedEnvUsedBy } from './env/SharedEnvUsedBy'
+import {
   SecretAgeBadge,
   SecretKeyValueFields,
   SecretNotConfiguredCard,
@@ -70,6 +77,7 @@ export function SharedEnvSecretsCard({
   const allQuery = useSharedEnvAll(scope, id)
   const setSecret = useSetSharedEnvSecret(scope, id)
   const deleteSecret = useDeleteSharedEnvSecret(scope, id)
+  const [inUseKey, setInUseKey] = useState<string | null>(null)
   const { register, handleSubmit, formState, reset } =
     useForm<SecretKeyValueFormValues>({
       resolver: zodResolver(secretKeyValueSchema),
@@ -77,6 +85,7 @@ export function SharedEnvSecretsCard({
     })
 
   const secretKeys = (allQuery.data ?? []).filter((v) => v.secret)
+  const usageQuery = useSharedEnvUsage(scope, id, secretKeys.length > 0)
 
   const onSubmit = handleSubmit((values) => {
     setSecret.mutate(
@@ -103,7 +112,7 @@ export function SharedEnvSecretsCard({
   const generalError =
     setSecret.isError && !(setSecret.error instanceof SecretsNotConfiguredError)
       ? setSecret.error.message
-      : deleteSecret.isError
+      : deleteSecret.isError && !isSharedEnvInUse(deleteSecret.error)
         ? (deleteSecret.error as ApiError).message
         : null
 
@@ -138,6 +147,9 @@ export function SharedEnvSecretsCard({
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="font-mono">{k.key}</span>
                   <SecretAgeBadge updatedAt={k.updatedAt} stale={k.stale} />
+                  <SharedEnvUsedBy
+                    usage={usageQuery.data?.find((u) => u.key === k.key)}
+                  />
                 </span>
                 {k.key.endsWith('_PREVIOUS') ? null : (
                   <Suspense fallback={null}>
@@ -154,7 +166,19 @@ export function SharedEnvSecretsCard({
                   size="icon-sm"
                   disabled={deleteSecret.isPending}
                   onClick={() => {
-                    deleteSecret.mutate(k.key)
+                    const u = usageQuery.data?.find((x) => x.key === k.key)
+                    if (u && usageCount(u) > 0) {
+                      setInUseKey(k.key)
+                      return
+                    }
+                    deleteSecret.mutate(
+                      { key: k.key },
+                      {
+                        onError: (error) => {
+                          if (isSharedEnvInUse(error)) setInUseKey(k.key)
+                        },
+                      },
+                    )
                   }}
                   aria-label={`Remove ${k.key}`}
                 >
@@ -163,6 +187,28 @@ export function SharedEnvSecretsCard({
               </li>
             ))}
           </ul>
+        ) : null}
+        {inUseKey ? (
+          <SharedEnvInUseDialog
+            scope={scope}
+            id={id}
+            keys={[inUseKey]}
+            isPending={deleteSecret.isPending}
+            onCancel={() => {
+              setInUseKey(null)
+              deleteSecret.reset()
+            }}
+            onConfirm={() => {
+              deleteSecret.mutate(
+                { key: inUseKey, force: true },
+                {
+                  onSuccess: () => {
+                    setInUseKey(null)
+                  },
+                },
+              )
+            }}
+          />
         ) : null}
         <form
           onSubmit={(e) => {

@@ -36,7 +36,12 @@ import {
   type EgressAllowRule,
 } from '../queries/appEgress'
 import { useDeployStatus } from '../queries/deploys'
-import { formatEgressPorts, parseEgressPorts } from '../lib/egressRules'
+import {
+  addedEgressRules,
+  egressRuleKey,
+  formatEgressPorts,
+  parseEgressPorts,
+} from '../lib/egressRules'
 
 // original keeps fields this form does not edit, so saving never drops them.
 type RuleRow = { host: string; ports: string; original?: EgressAllowRule }
@@ -48,6 +53,14 @@ function toRuleRows(allow: EgressAllowRule[] | undefined): RuleRow[] {
     ports: formatEgressPorts(a),
     original: a,
   }))
+}
+
+// Appends rules saved elsewhere to the open form, leaving the user's edits alone.
+function appendRuleRows(rows: RuleRow[], added: EgressAllowRule[]): RuleRow[] {
+  const kept = rows.filter((r) => r.host.trim() !== '' || r.ports.trim() !== '')
+  const typed = new Set(kept.map((r) => `${r.host.trim()}:${r.ports.trim()}`))
+  const fresh = added.filter((a) => !typed.has(egressRuleKey(a)))
+  return fresh.length === 0 ? rows : [...kept, ...toRuleRows(fresh)]
 }
 
 // Translated status for EgressPolicyReady's own reason strings
@@ -105,6 +118,16 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
   const [editing, setEditing] = useState(false)
   const [rows, setRows] = useState<RuleRow[]>([{ host: '', ports: '' }])
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
+  // Stored rules the open form already accounts for.
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set())
+  const stored = policyQuery.data?.allow
+  if (editing && stored) {
+    const added = addedEgressRules(seen, stored)
+    if (added.length > 0) {
+      setSeen(new Set([...seen, ...added.map(egressRuleKey)]))
+      setRows((prev) => appendRuleRows(prev, added))
+    }
+  }
 
   if (policyQuery.isLoading) {
     return (
@@ -129,6 +152,7 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
 
   function startEditing() {
     setRows(toRuleRows(policy?.allow))
+    setSeen(new Set((policy?.allow ?? []).map(egressRuleKey)))
     setEditing(true)
   }
 

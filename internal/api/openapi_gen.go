@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2523 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2526 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2228,6 +2228,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteEnvironmentEnvSecret", Description: ""},
 	{Method: "PUT", Path: "/api/v1/environments/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetEnvironmentEnvSecret", Description: ""},
 	{Method: "POST", Path: "/api/v1/environments/{id}/env/secrets/{key}/rotate", Ability: "Session", Group: "Projects / Organizations / Environments", Handler: "handleRotateEnvironmentEnvSecret", Description: ""},
+	{Method: "GET", Path: "/api/v1/environments/{id}/env/usage", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentEnvUsage", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrganizations", Description: "Organizations (organizations.go): groups projects, same ordinary AbilityRead/AbilityWrite boundary as projects above."},
 	{Method: "POST", Path: "/api/v1/organizations", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateOrganization", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/presets", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListOrganizationPresets", Description: ""},
@@ -2252,6 +2253,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/organizations/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteOrganizationEnvSecret", Description: ""},
 	{Method: "PUT", Path: "/api/v1/organizations/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetOrganizationEnvSecret", Description: ""},
 	{Method: "POST", Path: "/api/v1/organizations/{id}/env/secrets/{key}/rotate", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleRotateOrganizationEnvSecret", Description: ""},
+	{Method: "GET", Path: "/api/v1/organizations/{id}/env/usage", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleOrganizationEnvUsage", Description: ""},
 	{Method: "GET", Path: "/api/v1/organizations/{id}/summary", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetOrganizationSummary", Description: ""},
 	{Method: "GET", Path: "/api/v1/projects", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListProjects", Description: "Projects (projects.go): a lightweight, non-auth organizational grouping, explicitly not the deferred Phase 4 teams/RBAC work (see that file's own package doc comment). AbilityRead/AbilityWrite, the same ordinary boundary apps/databases CRUD already uses, not AbilityRoot: unlike a node (real infrastructure), creating or deleting a project has no fleet-level consequence."},
 	{Method: "POST", Path: "/api/v1/projects", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateProject", Description: ""},
@@ -2271,6 +2273,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/projects/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteProjectEnvSecret", Description: ""},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/env/secrets/{key}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetProjectEnvSecret", Description: ""},
 	{Method: "POST", Path: "/api/v1/projects/{id}/env/secrets/{key}/rotate", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleRotateProjectEnvSecret", Description: ""},
+	{Method: "GET", Path: "/api/v1/projects/{id}/env/usage", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleProjectEnvUsage", Description: ""},
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListEnvironments", Description: "Environments (environments.go): staging/production-style labels scoped to a project, tagged onto a service via its own app route."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/environments", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateEnvironment", Description: ""},
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments/compare", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleCompareEnvironmentEnv", Description: "Cross-environment env var drift check (environment_compare.go): resolved effective env vars for two of this project's environments, secret values always redacted."},

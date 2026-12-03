@@ -1176,6 +1176,9 @@ Endpoints for:
 | POST | /api/v1/organizations/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateOrganizationEnvSecret |
 | POST | /api/v1/environments/{id}/env/secrets/{key}/rotate | Session | handleRotateEnvironmentEnvSecret |
 | POST | /api/v1/projects/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateProjectEnvSecret |
+| GET | /api/v1/organizations/{id}/env/usage | AbilityRead | handleOrganizationEnvUsage |
+| GET | /api/v1/environments/{id}/env/usage | AbilityRead | handleEnvironmentEnvUsage |
+| GET | /api/v1/projects/{id}/env/usage | AbilityRead | handleProjectEnvUsage |
 
 ## Nodes
 

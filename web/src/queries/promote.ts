@@ -62,6 +62,7 @@ interface PromoteAppInput {
   confirm?: boolean
   includeEnv?: boolean
   force?: boolean
+  overrideSoak?: boolean
   overrideFreeze?: boolean
   overrideReason?: string
 }
@@ -100,6 +101,7 @@ export async function promoteApp(
         confirm: input.confirm ?? false,
         include_env: input.includeEnv || undefined,
         force: input.force || undefined,
+        override_soak: input.overrideSoak || undefined,
         override_freeze: input.overrideFreeze || undefined,
         override_reason: input.overrideFreeze
           ? input.overrideReason

@@ -91,5 +91,22 @@
     "projects": "项目",
     "environments": "环境",
     "allEnvironments": "所有环境"
+  },
+  "sharedUsage": {
+    "title": "使用位置",
+    "loading": "正在加载使用情况...",
+    "unused": "没有应用继承该变量",
+    "usedBy": "使用方：{{apps}}",
+    "hidden_other": "{{count}} 个你无权查看的应用",
+    "confirmTitle": "删除仍在使用的变量？",
+    "confirmBody": "这些应用会在下次部署或重启时丢失该值。",
+    "cancel": "取消",
+    "confirm": "仍然删除"
+  },
+  "promoteSoak": {
+    "passed": "已满足 {{required}} 的最短健康时间。",
+    "waiting": "来源已健康且无变更 {{healthy}}。提升需要 {{required}}，还剩 {{remaining}}。",
+    "unhealthy": "来源当前不健康。提升需要连续健康 {{required}}。",
+    "override": "在最短健康时间之前提升（会记入审计）"
   }
 }

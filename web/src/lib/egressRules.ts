@@ -8,6 +8,18 @@ export function formatEgressPorts(rule: EgressAllowRule): string {
     : String(rule.port)
 }
 
+export function egressRuleKey(rule: EgressAllowRule): string {
+  return `${rule.host}:${formatEgressPorts(rule)}`
+}
+
+// Rules saved elsewhere since the form last looked; ones the user removed stay removed.
+export function addedEgressRules(
+  seen: ReadonlySet<string>,
+  allow: EgressAllowRule[],
+): EgressAllowRule[] {
+  return allow.filter((r) => !seen.has(egressRuleKey(r)))
+}
+
 // Accepts "443" or "8000-8100". The range span limit is a live server setting, so the server checks it.
 export function parseEgressPorts(
   spec: string,
