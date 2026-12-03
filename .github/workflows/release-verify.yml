@@ -17,8 +17,10 @@ permissions:
 jobs:
   verify:
     name: Verify release assets
-    # A dry run publishes nothing, so there is nothing to verify or report.
-    if: github.event_name != 'workflow_run' || !startsWith(github.event.workflow_run.display_title, 'Dry run')
+    # A dry run publishes nothing, and releases outside the v tags carry no server assets.
+    if: >-
+      (github.event_name != 'workflow_run' || !startsWith(github.event.workflow_run.display_title, 'Dry run')) &&
+      (github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
