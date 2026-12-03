@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -18,6 +19,13 @@ func TestMain(m *testing.M) {
 	if os.Getenv(envFakeControlPlane) == "1" && len(os.Args) == 1 {
 		os.Exit(serveFakeControlPlane())
 	}
+	// Code under test that re-runs this binary with CLI arguments would run the whole suite again,
+	// detached and inside the caller's temp HOME, where `go build` leaves a read-only module cache.
+	if len(os.Args) > 1 && !strings.HasPrefix(os.Args[1], "-") {
+		_, _ = fmt.Fprintf(os.Stderr, "test binary re-run with %q; stub the code that spawns it\n", os.Args[1:])
+		os.Exit(exitUsage)
+	}
+	spawnNamesRefresh = func(string, string) {}
 	experimental.Set(experimental.All()...)
 	os.Exit(m.Run())
 }
