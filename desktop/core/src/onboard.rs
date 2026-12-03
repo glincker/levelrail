@@ -29,8 +29,13 @@ pub fn is_vm_dashboard(origin: &str) -> bool {
     Url::parse(origin).is_ok_and(|u| u.scheme() == "http" && u.host_str() == Some(VM_HOST))
 }
 
-/// Asks the public setup status. Any failure reads as "no", which keeps the plain login page.
+/// Any failure reads as "no", which keeps the plain login page.
 pub fn needs_setup(origin: &str, timeout: Duration) -> bool {
+    registration_open(origin, timeout).unwrap_or(false)
+}
+
+/// Asks the public setup status; None when the server did not give a usable answer.
+pub fn registration_open(origin: &str, timeout: Duration) -> Option<bool> {
     let url = format!("{}/api/v1/auth/setup-status", origin.trim_end_matches('/'));
     let agent = ureq::AgentBuilder::new().timeout(timeout).redirects(0).build();
     agent
@@ -40,7 +45,6 @@ pub fn needs_setup(origin: &str, timeout: Duration) -> bool {
         .filter(|r| r.status() == 200)
         .and_then(|r| r.into_json::<serde_json::Value>().ok())
         .and_then(|v| v.get("needs_setup")?.as_bool())
-        .unwrap_or(false)
 }
 
 /// Accepts exactly one line of base64url, the shape the control plane generates.
@@ -123,6 +127,8 @@ mod tests {
         assert!(needs_setup(&serve_once("200 OK", r#"{"needs_setup":true}"#), t));
         assert!(!needs_setup(&serve_once("200 OK", r#"{"needs_setup":false}"#), t));
         assert!(!needs_setup(&serve_once("404 Not Found", ""), t));
+        assert_eq!(registration_open(&serve_once("404 Not Found", ""), t), None);
+        assert_eq!(registration_open(&serve_once("200 OK", r#"{"needs_setup":false}"#), t), Some(false));
     }
 
     #[cfg(unix)]

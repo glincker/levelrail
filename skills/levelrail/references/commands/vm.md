@@ -10,7 +10,7 @@ Subcommands: destroy, docker-context, export, init, logs, recheck, reset, set, s
 Usage:
   levelrail-cli vm init [--memory MiB] [--cpus N] [--disk GiB] [--dashboard-port P] [--ingress-port P] [--control-plane-bin PATH] [--no-start] [--print-password]
   levelrail-cli vm start [--control-plane-bin PATH]
-  levelrail-cli vm stop
+  levelrail-cli vm stop [--force]
   levelrail-cli vm status [--json]
   levelrail-cli vm logs [--lines N]   (control plane log from the guest; env APP_VM_LOG_LINES, default 200)
   levelrail-cli vm lima status|install   (download the pinned Lima when there is no limactl; see vm lima --help)
@@ -30,6 +30,9 @@ Usage:
   levelrail-cli vm uninstall --yes
   levelrail-cli vm destroy --yes   (same as uninstall: deletes the VM and all its data)
   levelrail-cli vm token (--check | --exchange --cookie-jar PATH) [--json]
+
+One of init, start, stop, upgrade, export, reset, uninstall and ports set runs at a time. A second
+one is refused and changes nothing; only vm stop --force interrupts the first.
 
 A new VM has no account: open the printed registration link (shown on a terminal; run vm start
 again to reprint it) and create the admin. Headless: set APP_ADMIN_PASSWORD (and optionally
@@ -54,6 +57,7 @@ Flags:
   --ingress-port P         host loopback app ingress port (env APP_VM_INGRESS_PORT, default: first free)
   --control-plane-bin PATH linux control plane binary to copy into the guest
   --no-start               init: create the VM but do not boot it
+  --force                  stop: stop even while another operation is in progress
   --print-password         init: deprecated, prints the registration link even when not on a terminal
   --json                   status: print JSON
 

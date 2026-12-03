@@ -221,7 +221,7 @@ func (e *vmEnv) stopUnsafe(ctx context.Context, why string) error {
 	_ = e.recordRecheck("fail", why)
 	e.failClosed(ctx)
 	if !e.confirmedStopped(context.WithoutCancel(ctx)) {
-		return fmt.Errorf("isolation recheck failed (%s) AND THE VM COULD NOT BE CONFIRMED STOPPED; run `levelrail vm stop` now", why)
+		return fmt.Errorf("isolation recheck failed (%s) AND THE VM COULD NOT BE CONFIRMED STOPPED; run `"+cliProg+" vm stop` now", why)
 	}
 	_ = os.Remove(e.dockerSocketPath())
 	e.endWatch()
@@ -422,7 +422,7 @@ func (d vmDockerStatus) lines() []string {
 		out = append(out, fmt.Sprintf("Recheck:    %s at %s %s", x.Result, x.At, x.Detail))
 	}
 	if d.Stale {
-		out = append(out, "Warning:    no recent host isolation check; run `levelrail vm recheck`, or restart the VM to bring the watcher back")
+		out = append(out, "Warning:    no recent host isolation check; run `"+cliProg+" vm recheck`, or restart the VM to bring the watcher back")
 	}
 	return out
 }
@@ -445,7 +445,7 @@ func (e *vmEnv) setDockerSocket(ctx context.Context, value string, stdout io.Wri
 		return err
 	}
 	if on {
-		_, _ = fmt.Fprintf(stdout, "docker-socket on. ISOLATION IS REDUCED: %s.\nThe host rechecks every %d seconds and stops the VM if a check fails. See `levelrail vm docker-context`.\n", dockerReducedNote, s.RecheckInterval())
+		_, _ = fmt.Fprintf(stdout, "docker-socket on. ISOLATION IS REDUCED: %s.\nThe host rechecks every %d seconds and stops the VM if a check fails. See `"+cliProg+" vm docker-context`.\n", dockerReducedNote, s.RecheckInterval())
 	} else {
 		_, _ = fmt.Fprintf(stdout, "docker-socket off. A running VM keeps the socket until it is restarted. A docker context you created stays; remove it with `docker context rm %s`.\n", vmDockerContext)
 	}
@@ -462,13 +462,13 @@ func (e *vmEnv) dockerContext(ctx context.Context, apply bool, stdout io.Writer)
 		return err
 	}
 	if !s.DockerSocket {
-		return errors.New("host Docker access is off; turn it on with `levelrail vm set docker-socket on` (it reduces isolation)")
+		return errors.New("host Docker access is off; turn it on with `" + cliProg + " vm set docker-socket on` (it reduces isolation)")
 	}
 	sock := e.dockerSocketPath()
 	host := "host=unix://" + sock
 	_, _ = fmt.Fprintf(stdout, "Warning: %s.\nHost Docker socket: %s\n", dockerReducedNote, sock)
 	if !e.socketActive(s, e.isRunning(ctx)) {
-		_, _ = fmt.Fprintln(stdout, "The socket appears after the next `levelrail vm start`.")
+		_, _ = fmt.Fprintln(stdout, "The socket appears after the next `"+cliProg+" vm start`.")
 	}
 	if !apply {
 		_, _ = fmt.Fprintf(stdout, "Create a context (your current context stays as it is):\n  docker context create %s --docker %s\n", vmDockerContext, shellQuote(host))

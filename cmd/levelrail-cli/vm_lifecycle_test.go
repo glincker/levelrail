@@ -376,3 +376,50 @@ func TestReadTokenNeverEchoesErrors(t *testing.T) {
 		t.Fatalf("%q %v", tok, err)
 	}
 }
+
+func TestVMRefusesASecondLifecycleCommandAndShowsTheFirst(t *testing.T) {
+	e, f := testVM(t)
+	lookup := vmEnvMap(nil)
+	release, err := e.beginOperation("init")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	var out bytes.Buffer
+	// Before init has written settings, status says what is happening instead of "not initialised".
+	if err := e.status(context.Background(), true, &out, lookup); err != nil || !strings.Contains(out.String(), `"operation": "init"`) {
+		t.Fatalf("early status: %v %s", err, out.String())
+	}
+	if err := vmruntime.Save(e.settingsPath, vmruntime.Settings{DashboardPort: 8090, IngressPort: 8880, StartingUntil: time.Now().Add(time.Minute).UTC().Format(time.RFC3339)}); err != nil {
+		t.Fatal(err)
+	}
+	f.status = "Running"
+	out.Reset()
+	if err := e.status(context.Background(), true, &out, lookup); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"operation": "init"`, `"starting_until"`, `"dashboard_url": ""`} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("missing %s in %s", want, out.String())
+		}
+	}
+	if strings.Contains(out.String(), "dashboard_blocked") {
+		t.Fatalf("a booting VM must not read as held back: %s", out.String())
+	}
+	f.calls = nil
+	for _, args := range [][]string{{"start"}, {"stop"}, {"reset", "--yes"}} {
+		var stderr bytes.Buffer
+		if code := vmDispatch(context.Background(), e, "levelrail-cli", args, io.Discard, &stderr, lookup); code == exitOK || !strings.Contains(stderr.String(), "already in progress") {
+			t.Fatalf("%v: code %d %s", args, code, stderr.String())
+		}
+	}
+	if _, err := e.changePorts(context.Background(), portFlags{dashboard: 9000, yes: true}, nil, io.Discard, lookup); err == nil {
+		t.Fatal("a port change interrupted another operation")
+	}
+	if f.did("stop") || f.did("delete") || f.did("start") {
+		t.Fatalf("a refused command touched the VM: %v", f.calls)
+	}
+	if code := vmDispatch(context.Background(), e, "levelrail-cli", []string{"stop", "--force"}, io.Discard, io.Discard, lookup); code != exitOK || !f.did("stop --force") {
+		t.Fatalf("forced stop: code %d %v", code, f.calls)
+	}
+}

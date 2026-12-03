@@ -3,6 +3,7 @@
 
 use levelrail_desktop_core::config::{cli_timeout, detect_timeout, http_timeout, min_free_gib, poll_interval, setup_timeout, socket_path_max};
 use levelrail_desktop_core::detect::{self, Welcome};
+use levelrail_desktop_core::explain::{self, explain, Problem};
 use levelrail_desktop_core::health;
 use levelrail_desktop_core::lima;
 use levelrail_desktop_core::local::{self, DockerAccess, Runtime, Tools};
@@ -44,6 +45,12 @@ pub struct Report {
     welcome: Option<Welcome>,
     /// The VM's admin was created automatically, so its details are in a file.
     vm_account_file: bool,
+    /// True while the running VM has no account yet; None when it could not be asked.
+    vm_needs_account: Option<bool>,
+    vm_problem: Option<Problem>,
+    dev_problem: Option<Problem>,
+    free_gib: Option<u64>,
+    min_free_gib: u64,
 }
 
 const VM_CREDENTIALS: &str = "Library/Application Support/Levelrail/vm/admin-credentials";
@@ -89,6 +96,26 @@ fn full_status(t: &Tools, kind: Kind) -> (Runtime, Option<DockerAccess>) {
     }
 }
 
+fn problem_of(r: &Runtime) -> Option<Problem> {
+    match r {
+        Runtime::Error { detail } | Runtime::Unavailable { detail } => Some(explain(detail)),
+        _ => None,
+    }
+}
+
+/// A running VM whose address is not safely held is reported as an error, so it is never offered to open.
+fn check_vm_address(vm: Runtime) -> (Runtime, Option<bool>) {
+    let Runtime::Running { url } = &vm else { return (vm, None) };
+    if !onboard::is_vm_dashboard(url) {
+        return (vm, None);
+    }
+    if let Some(why) = health::ipv6_block(url) {
+        return (Runtime::Error { detail: why.into() }, None);
+    }
+    let needs = onboard::registration_open(url, http_timeout());
+    (vm, needs)
+}
+
 fn lima_offer(t: &Tools) -> Option<lima::Offer> {
     if !APPLE_SILICON || t.limactl.is_some() {
         return None;
@@ -98,6 +125,15 @@ fn lima_offer(t: &Tools) -> Option<lima::Offer> {
 
 async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string())?
+}
+
+/// Every failure the page sees is plain words with the original text beside it.
+async fn plain<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, Problem> {
+    blocking(f).await.map_err(|e| explain(&e))
+}
+
+fn app_data(app: &AppHandle) -> Result<PathBuf, Problem> {
+    app.path().app_data_dir().map_err(|e| explain(&e.to_string()))
 }
 
 #[tauri::command]
@@ -112,12 +148,18 @@ pub async fn local_status(app: AppHandle) -> Result<Report, String> {
             (vm.join(), dev.join(), facts)
         });
         let ((vm, docker), dev) = (vm.map_err(|_| "status check failed")?, dev.map_err(|_| "status check failed")?);
+        let (vm, vm_needs_account) = check_vm_address(vm);
         let offer = lima_offer(&t);
         let facts = detect::Facts { lima_download: offer.is_some(), ..facts };
         Ok(Report {
             cli_found: t.cli.is_some(),
             disk_warning: detect::disk_warning(facts.free_gib, facts.min_free_gib),
             welcome: detect::welcome(&facts, &vm, &dev),
+            vm_needs_account,
+            vm_problem: problem_of(&vm),
+            dev_problem: problem_of(&dev),
+            free_gib: facts.free_gib,
+            min_free_gib: facts.min_free_gib,
             vm,
             dev,
             docker,
@@ -143,8 +185,8 @@ fn call_owned(t: &Tools, args: &[String], timeout: Duration) -> Result<local::Ou
 
 /// Which ports are free, who holds the others and what the CLI recommends.
 #[tauri::command]
-pub async fn local_ports(kind: Kind, ports: Option<ports::Choice>) -> Result<ports::Report, String> {
-    blocking(move || {
+pub async fn local_ports(kind: Kind, ports: Option<ports::Choice>) -> Result<ports::Report, Problem> {
+    plain(move || {
         let args = ports::report_args(kind.name(), ports.unwrap_or_default());
         ports::parse_report(&call_owned(&local::discover(), &args, STATUS_TIMEOUT)?)
     })
@@ -153,8 +195,8 @@ pub async fn local_ports(kind: Kind, ports: Option<ports::Choice>) -> Result<por
 
 /// Saves new ports; a running instance restarts only when `confirmed`, and the CLI restores the old ones on failure.
 #[tauri::command]
-pub async fn local_set_ports(kind: Kind, ports: ports::Choice, confirmed: bool) -> Result<String, String> {
-    blocking(move || {
+pub async fn local_set_ports(kind: Kind, ports: ports::Choice, confirmed: bool) -> Result<String, Problem> {
+    plain(move || {
         let args = ports::set_args(kind.name(), ports, confirmed);
         // Long enough that a restart and a restore are never killed half way.
         ports::parse_change(&call_owned(&local::discover(), &args, setup_timeout())?)
@@ -191,9 +233,9 @@ fn start_dev(t: &Tools, log: &Path, chosen: ports::Choice) -> Result<(), String>
 }
 
 #[tauri::command]
-pub async fn local_start(app: AppHandle, kind: Kind, ports: Option<ports::Choice>) -> Result<(), String> {
-    let log = app.path().app_data_dir().map_err(|e| e.to_string())?.join("dev-start.log");
-    blocking(move || {
+pub async fn local_start(app: AppHandle, kind: Kind, ports: Option<ports::Choice>) -> Result<(), Problem> {
+    let log = app_data(&app)?.join("dev-start.log");
+    plain(move || {
         let t = local::discover();
         match kind {
             Kind::Vm => expect_ok(call(&t, &["vm", "start"], cli_timeout())),
@@ -204,8 +246,8 @@ pub async fn local_start(app: AppHandle, kind: Kind, ports: Option<ports::Choice
 }
 
 #[tauri::command]
-pub async fn local_stop(kind: Kind) -> Result<(), String> {
-    blocking(move || {
+pub async fn local_stop(kind: Kind) -> Result<(), Problem> {
+    plain(move || {
         let args: &[&str] = match kind {
             Kind::Vm => &["vm", "stop"],
             Kind::Dev => &["dev", "stop"],
@@ -217,8 +259,8 @@ pub async fn local_stop(kind: Kind) -> Result<(), String> {
 
 /// Turns the VM's host Docker access on or off; it applies at the next VM start.
 #[tauri::command]
-pub async fn local_set_docker_socket(enabled: bool) -> Result<(), String> {
-    blocking(move || {
+pub async fn local_set_docker_socket(enabled: bool) -> Result<(), Problem> {
+    plain(move || {
         let value = if enabled { "on" } else { "off" };
         expect_ok(call(&local::discover(), &["vm", "set", "docker-socket", value], STATUS_TIMEOUT))
     })
@@ -239,10 +281,11 @@ pub fn watch_isolation(app: &AppHandle) {
             if now.as_ref().is_some_and(|d| d.active) {
                 // Long enough that the app never kills a check before the CLI can stop the VM.
                 if let Err(why) = expect_ok(call(&t, &["vm", "recheck"], setup_timeout())) {
-                    crate::notify::open_failed(app, &why);
+                    crate::notify::open_failed(app, explain(&why).message);
                 }
             } else if let Some(x) = now.as_ref().and_then(|d| d.last_recheck.as_ref()).filter(|x| was_active && x.result == "fail") {
-                crate::notify::open_failed(app, &format!("The VM was stopped: isolation check failed ({})", x.detail));
+                let why = format!("The VM was stopped: isolation check failed ({})", x.detail);
+                crate::notify::open_failed(app, explain(&why).message);
             }
             if now.is_some() {
                 seen = now;
@@ -320,7 +363,9 @@ fn setup_vm(t: &Tools, dir: &Path, chosen: ports::Choice) -> Result<(), String> 
             .map(|o| o.stdout.split_whitespace().next() == Some(want.as_str()))
             .unwrap_or(false)
     };
-    stage(3, "Verifying the download", None, None);
+    if bin.is_file() {
+        stage(3, "Verifying the download", None, None);
+    }
     if !matches(path) {
         let url = format!("{RELEASES}/{tag}/{GUEST_ASSET}");
         let total = tool("/usr/bin/curl", &["-fsSIL", "--proto", "=https", &url], Duration::from_secs(60))
@@ -342,15 +387,15 @@ fn setup_vm(t: &Tools, dir: &Path, chosen: ports::Choice) -> Result<(), String> 
 }
 
 /// Only one setup runs at a time, and its progress is cleared when it ends.
-async fn exclusive(first: Setup, f: impl FnOnce() -> Result<(), String> + Send + 'static) -> Result<(), String> {
+async fn exclusive(first: Setup, f: impl FnOnce() -> Result<(), String> + Send + 'static) -> Result<(), Problem> {
     {
         let mut s = SETUP.lock().unwrap();
         if s.is_some() {
-            return Err("setup is already running".into());
+            return Err(explain("setup is already running"));
         }
         *s = Some(first);
     }
-    let result = blocking(f).await;
+    let result = plain(f).await;
     *SETUP.lock().unwrap() = None;
     result
 }
@@ -361,7 +406,7 @@ fn starting(steps: u8) -> Setup {
 
 /// Has the CLI download the pinned Lima. The page asks the person before calling this.
 #[tauri::command]
-pub async fn local_install_lima() -> Result<(), String> {
+pub async fn local_install_lima() -> Result<(), Problem> {
     exclusive(starting(1), || {
         let t = local::discover();
         let offer = lima_offer(&t).ok_or("there is nothing to download")?;
@@ -372,8 +417,8 @@ pub async fn local_install_lima() -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn local_setup(app: AppHandle, ports: Option<ports::Choice>) -> Result<(), String> {
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("downloads");
+pub async fn local_setup(app: AppHandle, ports: Option<ports::Choice>) -> Result<(), Problem> {
+    let dir = app_data(&app)?.join("downloads");
     exclusive(starting(SETUP_STEPS), move || setup_vm(&local::discover(), &dir, ports.unwrap_or_default())).await
 }
 
@@ -382,20 +427,20 @@ static OPENING: Mutex<()> = Mutex::new(());
 
 /// Opens the local dashboard. The text, when present, is a note for the user.
 #[tauri::command]
-pub async fn local_open(app: AppHandle, kind: Kind) -> Result<Option<String>, String> {
-    let home = app.path().home_dir().map_err(|e| e.to_string())?;
-    blocking(move || open_local(&app, kind, &home)).await
+pub async fn local_open(app: AppHandle, kind: Kind) -> Result<Option<Problem>, Problem> {
+    let home = app.path().home_dir().map_err(|e| explain(&e.to_string()))?;
+    plain(move || open_local(&app, kind, &home)).await
 }
 
-fn open_local(app: &AppHandle, kind: Kind, home: &Path) -> Result<Option<String>, String> {
+fn open_local(app: &AppHandle, kind: Kind, home: &Path) -> Result<Option<Problem>, String> {
     let _one = OPENING.lock().unwrap_or_else(|e| e.into_inner());
     let tools = local::discover();
     let Runtime::Running { url } = status_of(&tools, kind) else {
         return Err("it is not running".into());
     };
     let (id, name) = match kind {
-        Kind::Vm => ("local-vm", "This Mac (VM)"),
-        Kind::Dev => ("local-dev", "This Mac (dev)"),
+        Kind::Vm => ("local-vm", "This Mac"),
+        Kind::Dev => ("local-dev", "This Mac (developer mode)"),
     };
     let profile = Profile { id: id.into(), name: name.into(), origin: url };
     // Checked before any request or window, so a squatter never sees the page or the setup code.
@@ -425,14 +470,18 @@ fn open_local(app: &AppHandle, kind: Kind, home: &Path) -> Result<Option<String>
         }
         Err(why) => {
             crate::window::open_dashboard(app, &profile)?;
-            Ok(Some(format!("The setup code could not be filled in ({why}). Run levelrail setup-token inside the VM to get it.")))
+            Ok(Some(explain::setup_code_missing(why)))
         }
     }
 }
 
 /// Shows the first sign in file in the file manager; its content never enters the page.
 #[tauri::command]
-pub fn local_reveal_credentials(app: AppHandle, kind: Kind) -> Result<(), String> {
+pub fn local_reveal_credentials(app: AppHandle, kind: Kind) -> Result<(), Problem> {
+    reveal_credentials(&app, kind).map_err(|e| explain(&e))
+}
+
+fn reveal_credentials(app: &AppHandle, kind: Kind) -> Result<(), String> {
     let home = app.path().home_dir().map_err(|e| e.to_string())?;
     let file = match kind {
         Kind::Vm => home.join(VM_CREDENTIALS),

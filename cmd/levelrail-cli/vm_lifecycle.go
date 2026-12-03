@@ -56,10 +56,10 @@ func (e *vmEnv) requireRunning(ctx context.Context) error {
 		return err
 	}
 	if inst == nil {
-		return errors.New("no VM found; run `levelrail vm init`")
+		return errors.New("no VM found; run `" + cliProg + " vm init`")
 	}
 	if inst.Status != "Running" {
-		return errors.New("the VM is not running; run `levelrail vm start`")
+		return errors.New("the VM is not running; run `" + cliProg + " vm start`")
 	}
 	return nil
 }
@@ -239,6 +239,7 @@ func (e *vmEnv) reset(ctx context.Context, uninstall, keepCreds bool, stdout io.
 	}
 	if uninstall {
 		// Only an empty data dir goes; a pinned limactl or an export in it stays.
+		_ = os.Remove(vmruntime.LifecyclePath(e.dataDir))
 		_ = os.Remove(e.dataDir)
 	}
 	_, _ = fmt.Fprintln(stdout, "Done.")
@@ -331,10 +332,10 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 		return err
 	}
 	if slices.Contains(s.Pending(), "shares") {
-		return errors.New("shared folders changed since the last start; run `levelrail vm stop` and `levelrail vm start` first")
+		return errors.New("shared folders changed since the last start; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
 	}
 	if p := s.Pending(); slices.Contains(p, "docker-socket") || slices.Contains(p, "isolation-recheck") {
-		return errors.New("host Docker access settings changed since the last start; run `levelrail vm stop` and `levelrail vm start` first")
+		return errors.New("host Docker access settings changed since the last start; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
 	}
 	yaml, err := e.render(s, l)
 	if err != nil {
@@ -530,4 +531,74 @@ func writeCookieJar(path string, c *http.Cookie) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), path)
+}
+
+// beginOperation takes the cross process lifecycle lock, so a second command never interrupts a first.
+func (e *vmEnv) beginOperation(name string) (func(), error) {
+	release, err := vmruntime.BeginOperation(vmruntime.LifecyclePath(e.dataDir), name)
+	var busy *vmruntime.BusyError
+	if errors.As(err, &busy) {
+		return nil, fmt.Errorf("%w. Nothing was changed: wait for it to finish, or force a stop with `"+cliProg+" vm stop --force`", err)
+	}
+	return release, err
+}
+
+func (e *vmEnv) exclusive(name string, fn func() error) error {
+	release, err := e.beginOperation(name)
+	if err != nil {
+		return err
+	}
+	defer release()
+	return fn()
+}
+
+// stopCommand refuses to interrupt another operation unless the user forces it.
+func (e *vmEnv) stopCommand(ctx context.Context, force bool, stdout io.Writer) error {
+	release, err := e.beginOperation("stop")
+	var busy *vmruntime.BusyError
+	switch {
+	case err == nil:
+		defer release()
+	case force && errors.As(err, &busy):
+		_, _ = fmt.Fprintf(stdout, "Forcing a stop while %s is in progress. That command will fail.\n", busy.Op.Name)
+	default:
+		return err
+	}
+	if !force {
+		return e.stop(ctx, stdout)
+	}
+	inst, err := e.instance(ctx)
+	if err != nil {
+		return err
+	}
+	if inst == nil {
+		return errors.New("no VM found; there is nothing to stop")
+	}
+	if _, err := e.runner.Run(ctx, "stop", "--force", vmInstance); err != nil {
+		return err
+	}
+	e.endWatch()
+	_, _ = fmt.Fprintln(stdout, "Stopped.")
+	return nil
+}
+
+// holdFor reports work in progress instead of a broken or openable VM.
+func (r *vmStatusReport) holdFor(op vmruntime.Operation, s vmruntime.Settings) {
+	r.DashboardURL, r.DashboardBlocked = "", ""
+	r.Operation, r.OperationSince = op.Name, op.Since
+	if starting(s) {
+		r.StartingUntil = s.StartingUntil
+		if r.Operation == "" {
+			r.Operation = "start"
+		}
+	}
+}
+
+func writeEarlyStatus(stdout io.Writer, jsonOut bool, op vmruntime.Operation) error {
+	r := vmStatusReport{State: "not created", Operation: op.Name, OperationSince: op.Since, Forwards: []string{}, Shares: []string{}, Pending: []string{}}
+	if jsonOut {
+		return writeJSONValue(stdout, r)
+	}
+	_, err := fmt.Fprintf(stdout, "State:      not created (%s in progress)\n", op.Name)
+	return err
 }

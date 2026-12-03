@@ -44,6 +44,9 @@ jobs:
           go-version-file: go.mod
           cache: false
 
+      - name: Test home card states
+        run: node --test ui-test/home.test.js
+
       - name: Rust toolchain
         run: rustup toolchain install stable --profile minimal --component clippy
 

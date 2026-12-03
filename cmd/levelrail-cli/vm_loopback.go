@@ -116,9 +116,9 @@ func (e *vmEnv) loopbackBlock(ctx context.Context, port int, running bool) strin
 	case running && st == v6Forward, !running && st == v6Unheld:
 		return ""
 	case st == v6Unheld:
-		return fmt.Sprintf("the VM is not holding [::1]:%d, which a browser tries first, so another program could take it. Run `levelrail vm stop` and `levelrail vm start`", port)
+		return fmt.Sprintf("the VM is not holding [::1]:%d, which a browser tries first, so another program could take it. Run `"+cliProg+" vm stop` and `"+cliProg+" vm start`", port)
 	}
-	return fmt.Sprintf("another program on this Mac is listening on [::1]:%d, where a browser would send the page, setup code and password. Quit it, or run `levelrail vm stop` and `levelrail vm start` to move to a free port", port)
+	return fmt.Sprintf("another program on this Mac is listening on [::1]:%d, where a browser would send the page, setup code and password. Quit it, or run `"+cliProg+" vm stop` and `"+cliProg+" vm start` to move to a free port", port)
 }
 
 func (e *vmEnv) waitForward(ctx context.Context, port int) {
@@ -142,6 +142,9 @@ func (e *vmEnv) guardStatus(ctx context.Context, r *vmStatusReport, s vmruntime.
 }
 
 func (r vmStatusReport) dashboardLine() string {
+	if r.Operation != "" {
+		return "not ready yet (" + r.Operation + " in progress)"
+	}
 	if r.DashboardBlocked != "" {
 		return "withheld: " + r.DashboardBlocked
 	}

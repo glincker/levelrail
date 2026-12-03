@@ -87,7 +87,7 @@ levelrail-cli ports set --runtime dev --http 8081 --https 8443 --yes
 
 `ports` shows, for the dashboard, app HTTP and app HTTPS, the requested port, whether it is free, the program holding it when your account can see that, and a recommended port. Nothing else on the machine is stopped or changed. Ports below 1024 are probed, never assumed: if your account may not listen on one, it is reported as not allowed and a high port is recommended.
 
-On a first start, `vm init` and `dev` show the same table. In a terminal you can press Enter to keep each recommendation or type another port. Scripts use the recommendation and print what was chosen and why. A port given as a flag must be usable, otherwise the command stops. The desktop app shows the same findings before setup, and a **Ports** button changes them later.
+On a first start, `vm init` and `dev` show the same table. In a terminal you can press Enter to keep each recommendation or type another port. Scripts use the recommendation and print what was chosen and why. A port given as a flag must be usable, otherwise the command stops. On a first set up the desktop app takes the recommendation, and under **Advanced** you can choose ports before setup or change them later.
 
 `ports set` checks that the new ports are free before saving anything. If the instance is running it asks for confirmation (`--yes` in scripts), because Levelrail and the apps in it restart briefly. If the dashboard does not come back healthy, the old ports are restored and it restarts again. If the restore fails too, the command says so and exits with an error. A running developer mode instance restarts itself in the terminal it was started from.
 
@@ -104,6 +104,8 @@ levelrail-cli vm status --json
 levelrail-cli vm shell
 levelrail-cli vm stop
 ```
+
+Only one of `vm init`, `start`, `stop`, `upgrade`, `export`, `reset`, `uninstall` and `ports set` runs at a time, also across terminals and the desktop app. A second one is refused and changes nothing. `vm stop --force` is the exception: it stops the VM anyway and the running command fails. While one runs, `vm status --json` reports `operation`, `operation_since` and, during a boot, `starting_until`, and gives no dashboard address.
 
 `vm shell` opens a shell inside the guest. The guest user has passwordless sudo, because the VM is the security boundary, not the user inside it.
 

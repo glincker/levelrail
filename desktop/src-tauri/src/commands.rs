@@ -1,5 +1,6 @@
 use crate::state::AppState;
 use levelrail_desktop_core::config::http_timeout;
+use levelrail_desktop_core::explain::{explain, Problem};
 use levelrail_desktop_core::health;
 use levelrail_desktop_core::onboard;
 use levelrail_desktop_core::profile::Profile;
@@ -47,16 +48,16 @@ pub fn list_profiles(state: State<'_, AppState>) -> Vec<ProfileView> {
 }
 
 #[tauri::command]
-pub async fn add_profile(app: AppHandle, name: String, url: String) -> Result<Vec<ProfileView>, String> {
+pub async fn add_profile(app: AppHandle, name: String, url: String) -> Result<Vec<ProfileView>, Problem> {
     let profile = {
         let state = app.state::<AppState>();
         let mut store = state.store.lock().unwrap();
-        store.add(&name, &url).map_err(|e| e.to_string())?
+        store.add(&name, &url).map_err(|e| explain(&e.to_string()))?
     };
     let a = app.clone();
     tauri::async_runtime::spawn_blocking(move || probe(&a, &profile))
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| explain(&e.to_string()))?;
     Ok(views(&app.state::<AppState>()))
 }
 
@@ -73,7 +74,7 @@ pub fn remove_profile(app: AppHandle, id: String) -> Result<Vec<ProfileView>, St
 }
 
 #[tauri::command]
-pub async fn open_dashboard(app: AppHandle, id: String) -> Result<(), String> {
+pub async fn open_dashboard(app: AppHandle, id: String) -> Result<(), Problem> {
     let profile = app
         .state::<AppState>()
         .store
@@ -81,8 +82,8 @@ pub async fn open_dashboard(app: AppHandle, id: String) -> Result<(), String> {
         .unwrap()
         .get(&id)
         .cloned()
-        .ok_or("profile not found")?;
-    open_checked(app, profile).await
+        .ok_or_else(|| explain("profile not found"))?;
+    open_checked(app, profile).await.map_err(|e| explain(&e))
 }
 
 /// Opens the window only for a server that answers; a failed load would be a blank page.

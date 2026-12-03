@@ -2,6 +2,7 @@
 
 pub mod config;
 pub mod detect;
+pub mod explain;
 pub mod health;
 pub mod lima;
 pub mod local;

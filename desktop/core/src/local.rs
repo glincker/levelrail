@@ -21,6 +21,8 @@ pub enum Runtime {
     NotSetUp,
     Stopped,
     Running { url: String },
+    /// A lifecycle command is working on it, here or elsewhere. Nothing may interrupt it.
+    Busy { operation: String, since: String },
     Error { detail: String },
 }
 
@@ -181,6 +183,12 @@ struct VmStatus {
     dashboard_url: String,
     #[serde(default)]
     dashboard_blocked: String,
+    #[serde(default)]
+    operation: String,
+    #[serde(default)]
+    operation_since: String,
+    #[serde(default)]
+    starting_until: String,
 }
 
 pub fn parse_vm_status(o: &Output) -> Runtime {
@@ -191,6 +199,11 @@ pub fn parse_vm_status(o: &Output) -> Runtime {
         return Runtime::Error { detail: reason(&o.stderr) };
     }
     match serde_json::from_str::<VmStatus>(&o.stdout) {
+        // The CLI only sends these while work is in progress, so they outrank the state.
+        Ok(s) if !s.operation.is_empty() || !s.starting_until.is_empty() => {
+            let operation = if s.operation.is_empty() { "start".into() } else { s.operation };
+            Runtime::Busy { operation, since: s.operation_since }
+        }
         Ok(s) => match s.state.as_str() {
             "running" if !s.dashboard_blocked.is_empty() => Runtime::Error { detail: s.dashboard_blocked },
             "running" => running(&s.dashboard_url),
@@ -314,6 +327,17 @@ mod tests {
             parse_vm_status(&out(true, r#"{"state":"running","dashboard_url":"","dashboard_blocked":"port taken"}"#, "")),
             Runtime::Error { detail: "port taken".into() }
         );
+    }
+
+    #[test]
+    fn work_in_progress_is_never_a_problem_or_stopped() {
+        let busy = |operation: &str, since: &str| Runtime::Busy { operation: operation.into(), since: since.into() };
+        let o = out(true, r#"{"state":"not created","operation":"init","operation_since":"2026-12-02T10:00:00Z"}"#, "");
+        assert_eq!(parse_vm_status(&o), busy("init", "2026-12-02T10:00:00Z"));
+        let o = out(true, r#"{"state":"running","dashboard_url":"","dashboard_blocked":"held","starting_until":"2026-12-02T10:03:00Z"}"#, "");
+        assert_eq!(parse_vm_status(&o), busy("start", ""));
+        let o = out(true, r#"{"state":"stopped","operation":"start"}"#, "");
+        assert_eq!(parse_vm_status(&o), busy("start", ""));
     }
 
     #[test]

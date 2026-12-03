@@ -10,64 +10,111 @@
     <header data-tauri-drag-region>
       <img src="logo.png" alt="" width="30" height="30" data-tauri-drag-region />
       <h1 data-tauri-drag-region>Levelrail</h1>
-      <button id="refresh" type="button" class="quiet">Refresh</button>
+      <button id="refresh" type="button" class="quiet">Check again</button>
     </header>
     <main>
-      <p id="error" role="alert" hidden></p>
+      <p id="announce" class="visually-hidden" role="status"></p>
 
-      <section id="welcome" aria-labelledby="welcome-title" hidden>
-        <h2>Welcome</h2>
-        <div class="card">
-          <h3 id="welcome-title"></h3>
-          <p id="welcome-detail" class="hint"></p>
-          <code id="welcome-command" class="command" hidden></code>
-          <p id="welcome-warning" class="warning" role="alert" hidden></p>
-          <div class="actions"><button id="welcome-action" type="button" class="primary"></button></div>
-          <ul id="welcome-checks" class="checks" aria-label="What was found on this computer"></ul>
+      <section id="home" class="hero" aria-labelledby="home-title">
+        <p class="eyebrow"><span id="home-dot" class="dot"></span><span class="place">This Mac</span><span id="home-status" class="pill"></span></p>
+        <h2 id="home-title" tabindex="-1"></h2>
+        <p id="home-body" class="lead"></p>
+        <dl id="home-facts" class="facts" hidden></dl>
+        <p id="home-warning" class="warning boxed" role="alert" hidden></p>
+        <ol id="home-steps" class="progress-steps" aria-label="Progress" hidden></ol>
+        <div id="home-progress" class="working" hidden>
+          <progress id="home-meter" class="meter" aria-label="Download progress" hidden></progress>
+          <div id="home-bar" class="progress" role="progressbar" aria-label="Working" hidden><span></span></div>
+          <p class="hint split"><span id="home-amount"></span><span id="home-elapsed" class="timer"></span></p>
         </div>
+        <div id="home-actions" class="hero-actions"></div>
+        <details id="home-details" class="technical" hidden>
+          <summary>Details</summary>
+          <pre id="home-technical" tabindex="0"></pre>
+          <div class="copy-row"><button id="home-copy" type="button">Copy details</button><span id="home-copied" class="hint" role="status"></span></div>
+        </details>
       </section>
 
-      <p id="notice" role="status" hidden></p>
-
-      <section id="ports" aria-labelledby="ports-title" hidden>
-        <h2 id="ports-title">Ports</h2>
-        <form id="ports-form" class="card" autocomplete="off" novalidate>
-          <h3 id="ports-heading"></h3>
-          <p class="hint">Other programs are never stopped or changed. Recommended ports are filled in; type others if you prefer.</p>
-          <ul id="ports-rows" class="ports" aria-live="polite"></ul>
-          <ul id="ports-notes" class="notes"></ul>
-          <p id="ports-warning" class="warning" role="alert" hidden></p>
-          <div class="actions">
-            <button id="ports-apply" type="submit" class="primary"></button>
-            <button id="ports-check" type="button">Check</button>
-            <button id="ports-cancel" type="button" class="quiet">Cancel</button>
-          </div>
-        </form>
+      <section id="guide" class="block" aria-labelledby="guide-title" hidden>
+        <h2 id="guide-title">How it works</h2>
+        <ol id="guide-steps" class="guide"></ol>
       </section>
 
-      <section id="local-section" aria-labelledby="local-title">
-        <h2 id="local-title">This Mac</h2>
-        <p class="hint">Your Mac is the server. It listens on this computer only, so other devices cannot reach it.</p>
-        <ul id="local" aria-live="polite"></ul>
-        <div id="docker-access" class="card" hidden>
-          <label class="toggle"><input id="docker-toggle" type="checkbox" aria-describedby="docker-warning" /> Let the docker command on this Mac use the VM</label>
-          <p id="docker-warning" class="warning">Isolation is reduced while this is on. Containers started that way skip Levelrail's deploy rules, and a privileged one can read VM data, remove the firewall that protects this Mac and your network, and fake the isolation check. A failed periodic check stops the VM.</p>
-          <p id="docker-state" class="hint" aria-live="polite"></p>
+      <section id="servers" class="block" aria-labelledby="servers-title" hidden>
+        <h2 id="servers-title">Your servers</h2>
+        <ul id="profiles"></ul>
+      </section>
+
+      <details id="connect" class="fold">
+        <summary id="connect-title">Connect to a server somewhere else</summary>
+        <div class="fold-body">
+          <p class="hint">Already running Levelrail on another computer or in the cloud? Add its web address to open it from here.</p>
+          <form id="add" autocomplete="off">
+            <label class="grow">Web address <input id="url" type="url" required placeholder="https://levelrail.example.com" /></label>
+            <label>Name <input id="name" type="text" placeholder="Optional" /></label>
+            <button type="submit">Add server</button>
+          </form>
+          <div id="server-problem" class="problem" role="alert" hidden></div>
         </div>
-        <p id="cli-help" class="hint" hidden>Install the command line tool, then refresh: <code>curl -fsSL https://raw.githubusercontent.com/glincker/levelrail/main/install-cli.sh | sh</code></p>
-      </section>
+      </details>
 
-      <section aria-labelledby="remote-title">
-        <h2 id="remote-title">Remote servers</h2>
-        <ul id="profiles" aria-live="polite"></ul>
-        <p id="empty" class="hint" hidden>None yet. Add a Levelrail you already run elsewhere.</p>
-        <form id="add" autocomplete="off">
-          <label class="grow">Address <input id="url" type="url" required placeholder="https://levelrail.example.com" /></label>
-          <label>Name <input id="name" type="text" placeholder="Optional" /></label>
-          <button type="submit" class="primary">Add</button>
-        </form>
-      </section>
+      <details id="advanced" class="fold">
+        <summary>Advanced</summary>
+        <div class="fold-body">
+          <div id="adv-problem" class="problem" role="alert" hidden></div>
+          <p id="notice" role="status" hidden></p>
+
+          <section id="addresses" class="card" aria-labelledby="addresses-title" hidden>
+            <h3 id="addresses-title">This Mac</h3>
+            <p class="hint">Levelrail listens on this Mac only. You can change the ports it uses.</p>
+            <div class="actions">
+              <button id="change-ports" type="button"></button>
+              <button id="reveal" type="button" hidden>Show sign-in file</button>
+            </div>
+          </section>
+
+          <section id="ports" aria-labelledby="ports-heading" hidden>
+            <form id="ports-form" class="card" autocomplete="off" novalidate>
+              <h3 id="ports-heading"></h3>
+              <p class="hint">Other programs are never stopped or changed. Recommended ports are filled in; type others if you prefer.</p>
+              <ul id="ports-rows" class="ports" aria-live="polite"></ul>
+              <ul id="ports-notes" class="notes"></ul>
+              <p id="ports-warning" class="warning" role="alert" hidden></p>
+              <div class="actions">
+                <button id="ports-apply" type="submit"></button>
+                <button id="ports-check" type="button">Check</button>
+                <button id="ports-cancel" type="button" class="quiet">Cancel</button>
+              </div>
+            </form>
+          </section>
+
+          <details id="docker-access" class="card fold-card" hidden>
+            <summary>Docker command access <span id="docker-summary" class="pill"></span></summary>
+            <p id="docker-warning" class="warning">Isolation is reduced while this is on. Containers started that way skip Levelrail's deploy rules, and a privileged one can read VM data, remove the firewall that protects this Mac and your network, and fake the isolation check. A failed periodic check stops the VM.</p>
+            <label class="toggle"><input id="docker-toggle" type="checkbox" aria-describedby="docker-warning" /> Let the docker command on this Mac use the VM</label>
+            <div id="docker-confirm" class="confirm" role="group" aria-labelledby="docker-question" hidden>
+              <p id="docker-question">Turn this on and accept reduced isolation?</p>
+              <div class="actions"><button id="docker-yes" type="button" class="danger">Turn on anyway</button><button id="docker-no" type="button">Keep it off</button></div>
+            </div>
+            <p id="docker-state" class="hint" aria-live="polite"></p>
+            <div class="actions"><button id="docker-restart" type="button" hidden>Restart Levelrail now</button></div>
+          </details>
+
+          <section class="card" aria-labelledby="dev-title">
+            <h3 id="dev-title">Developer mode <span id="dev-status" class="pill"></span></h3>
+            <p id="dev-detail" class="hint"></p>
+            <div id="dev-actions" class="actions"></div>
+            <div id="dev-problem" class="problem" role="alert" hidden></div>
+          </section>
+
+          <section id="found" class="card" aria-labelledby="found-title" hidden>
+            <h3 id="found-title">What was found on this computer</h3>
+            <ul id="found-checks" class="checks"></ul>
+          </section>
+        </div>
+      </details>
     </main>
+    <script src="home.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

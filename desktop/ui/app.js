@@ -1,19 +1,29 @@
 const invoke = window.__TAURI__.core.invoke;
+const { home, pickKind, megabytes, elapsed, GUIDE } = window.LevelrailHome;
 const $ = (id) => document.getElementById(id);
-const LOCAL = [
-  { kind: "vm", title: "Private VM", about: "Runs apps in an isolated Linux VM. No Docker Desktop needed. Experimental." },
-  { kind: "dev", title: "Developer mode", about: "Uses the Docker you already have. Needs a control plane binary." },
-];
-const LABELS = { running: "Running", stopped: "Stopped", not_set_up: "Not set up", unavailable: "Unavailable", error: "Problem" };
-const busy = new Map();
+const DEV_ABOUT = "For developers. Runs Levelrail directly with the Docker you already have, and needs a control plane binary.";
+const LABELS = { running: "Running", stopped: "Stopped", not_set_up: "Not set up", busy: "Busy", unavailable: "Unavailable", error: "Problem" };
+const FOCUS_REFRESH_MS = 5000;
+const BUSY_REFRESH_MS = 5000;
 if (navigator.userAgent.includes("Mac")) document.documentElement.classList.add("mac");
+
 let report = null;
-let loading = false;
-let profileCount = null;
+let loading = null;
+let loadedAt = 0;
+let profiles = [];
+// Work in flight and the last failed action, per runtime ("vm" or "dev").
+const busy = new Map();
+const failures = new Map();
 // The open ports panel: which runtime, why, what was found and what the fields hold.
 let panel = null;
-// Set after a first click on Set up when there is something to agree to; the next click proceeds.
-let setupConfirmed = false;
+let conflict = null;
+let confirmDisk = false;
+let fixTried = false;
+let opening = false;
+// Something worth saying on the home card without changing its state.
+let note = null;
+// Signatures of rebuilt lists, so an unchanged list keeps focus and animations.
+const drawn = {};
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -29,136 +39,438 @@ function button(text, cls, onClick) {
   return b;
 }
 
-function showError(message) {
-  $("error").textContent = message;
-  $("error").hidden = !message;
+function setText(id, text) {
+  const node = $(id);
+  if (node.textContent !== text) node.textContent = text;
 }
 
-function showNotice(message) {
-  $("notice").textContent = message;
-  $("notice").hidden = !message;
+function changed(key, value) {
+  const signature = JSON.stringify(value);
+  if (drawn[key] === signature) return false;
+  drawn[key] = signature;
+  return true;
 }
 
-async function run(fn) {
-  showError("");
-  showNotice("");
+function toProblem(e) {
+  if (e && typeof e === "object" && typeof e.message === "string" && "detail" in e) return e;
+  return { code: "unknown", fix: "retry", message: "Something went wrong. Trying again often helps.", detail: String(e) };
+}
+
+async function copyText(text, status, fallback) {
   try {
-    await fn();
+    await navigator.clipboard.writeText(text);
+    status.textContent = "Copied";
+  } catch {
+    window.getSelection().selectAllChildren(fallback);
+    status.textContent = "Selected. Press Command C to copy.";
+  }
+  setTimeout(() => (status.textContent = ""), 4000);
+}
+
+function problemBox(id, problem) {
+  const box = $(id);
+  box.hidden = !problem;
+  if (!changed(id, problem) || !problem) return;
+  const technical = el("details", "technical");
+  const pre = el("pre", "", problem.detail);
+  pre.tabIndex = 0;
+  const status = el("span", "hint");
+  status.setAttribute("role", "status");
+  const row = el("div", "copy-row");
+  row.append(button("Copy details", "", () => copyText(problem.detail, status, pre)), status);
+  technical.append(el("summary", "", "Details"), pre, row);
+  box.replaceChildren(el("p", "", problem.message), technical);
+}
+
+function heroKind() {
+  return report ? pickKind(report) : "vm";
+}
+
+function model() {
+  const kind = heroKind();
+  return { report, now: Date.now(), busy: busy.get(kind), failure: failures.get(kind), conflict, confirmDisk, fixTried, opening };
+}
+
+function renderFacts(facts) {
+  $("home-facts").hidden = facts.length === 0;
+  if (!changed("facts", facts)) return;
+  $("home-facts").replaceChildren(
+    ...facts.map(([term, text]) => {
+      const row = el("div");
+      row.append(el("dt", "", term), el("dd", "", text));
+      return row;
+    }),
+  );
+}
+
+function renderSteps(steps) {
+  $("home-steps").hidden = steps.length === 0;
+  if (!changed("steps", steps)) return;
+  const words = { done: "Done", current: "In progress", todo: "Waiting" };
+  $("home-steps").replaceChildren(
+    ...steps.map((s) => {
+      const li = el("li", s.state);
+      if (s.state === "current") li.setAttribute("aria-current", "step");
+      li.append(el("span", "mark"), el("span", "label", s.label), el("span", "visually-hidden", `, ${words[s.state]}`));
+      return li;
+    }),
+  );
+}
+
+function renderProgress(card) {
+  const p = card.progress;
+  $("home-progress").hidden = !p;
+  if (!p) return;
+  const measured = p.done != null && Boolean(p.total);
+  $("home-meter").hidden = !measured;
+  $("home-bar").hidden = measured;
+  if (measured) {
+    $("home-meter").max = p.total;
+    $("home-meter").value = p.done;
+  }
+  setText("home-amount", p.text);
+  setText("home-elapsed", card.elapsed);
+}
+
+function renderActions(card) {
+  const wanted = [card.primary && { ...card.primary, cls: "primary" }, ...card.secondary.map((a) => ({ ...a, cls: a.action === "stop" || a.action === "dismiss" ? "quiet" : "" }))].filter(Boolean);
+  if (!changed("actions", wanted)) return;
+  const box = $("home-actions");
+  const hadFocus = box.contains(document.activeElement);
+  box.replaceChildren(
+    ...wanted.map((a) => {
+      const b = button(a.label, a.cls, () => perform(a.action));
+      b.disabled = !a.action;
+      return b;
+    }),
+  );
+  if (hadFocus) (box.querySelector("button.primary:enabled") || $("home-title")).focus();
+}
+
+function renderGuide(current) {
+  $("guide").hidden = current === null;
+  if (current === null || !changed("guide", current)) return;
+  $("guide-steps").replaceChildren(
+    ...GUIDE.map((g, i) => {
+      const li = el("li", i < current ? "done" : i === current ? "current" : "");
+      if (i === current) li.setAttribute("aria-current", "step");
+      const text = el("div");
+      text.append(el("h3", "", g.title), el("p", "hint", g.text));
+      li.append(el("span", "number", i < current ? "✓" : String(i + 1)), text);
+      return li;
+    }),
+  );
+}
+
+function renderHome() {
+  const card = home(model());
+  $("home").dataset.tone = card.tone;
+  $("home-dot").className = `dot ${card.tone}`;
+  $("home-status").className = `pill ${card.tone}`;
+  setText("home-status", card.status);
+  setText("home-title", card.title);
+  setText("home-body", card.body);
+  renderFacts(card.facts);
+  const warning = [card.warning, note?.message].filter(Boolean).join(" ");
+  setText("home-warning", warning);
+  $("home-warning").hidden = !warning;
+  renderSteps(card.steps);
+  renderProgress(card);
+  renderActions(card);
+  const technical = [card.details, note?.detail].filter(Boolean).join("\n");
+  $("home-details").hidden = !technical;
+  setText("home-technical", technical);
+  renderGuide(card.guide);
+  if (changed("announce", card.key)) {
+    const step = card.steps.find((s) => s.state === "current");
+    setText("announce", [card.status, card.title, step?.label].filter(Boolean).join(". "));
+  }
+}
+
+function renderAddresses() {
+  const state = report?.vm.state;
+  const shown = Boolean(state) && !["unavailable", "busy"].includes(state);
+  $("addresses").hidden = !shown;
+  if (!shown) return;
+  setText("change-ports", state === "not_set_up" ? "Choose ports before setting up" : "Change ports");
+  $("change-ports").disabled = busy.has("vm");
+  $("reveal").hidden = !(state === "running" && report.vm_account_file);
+}
+
+function dockerText(d) {
+  let text = "Off.";
+  if (d.enabled && d.active) text = `On now, isolation reduced. Socket: ${d.host_path}. Run levelrail-cli vm docker-context to set up the docker command.`;
+  else if (d.enabled) text = "Turns on at the next start.";
+  else if (d.active) text = "Still on. Restart Levelrail to turn it off.";
+  const x = d.last_recheck;
+  if (x?.result === "fail") text += ` The last isolation check failed (${x.detail}) and Levelrail was stopped.`;
+  if (d.recheck_stale) text += " No recent isolation check, restart Levelrail.";
+  return text;
+}
+
+function renderDocker() {
+  const d = report?.docker;
+  $("docker-access").hidden = !d;
+  if (!d) return;
+  $("docker-toggle").checked = d.enabled;
+  const held = busy.has("vm") || report.vm.state === "busy";
+  $("docker-toggle").disabled = held || !$("docker-confirm").hidden;
+  setText("docker-summary", d.active ? "On" : d.enabled ? "On at next start" : "Off");
+  $("docker-summary").className = `pill ${d.active || d.enabled ? "warn" : ""}`;
+  setText("docker-state", dockerText(d));
+  $("docker-restart").hidden = !(report.vm.state === "running" && (d.enabled !== d.active || d.recheck_stale));
+  $("docker-restart").disabled = held;
+}
+
+function devActions(state) {
+  const start = (label) => button(label, "", () => startRuntime("dev"));
+  const ports = button("Ports", "quiet", () => changePorts("dev"));
+  if (state === "running") {
+    return [
+      button("Open", "", () => openLocal("dev")),
+      button("Sign-in file", "quiet", () => reveal("dev")),
+      ports,
+      button("Stop", "quiet", () => stop("dev")),
+    ];
+  }
+  if (state === "stopped") return [start("Start"), ports];
+  return state === "not_set_up" ? [start("Set up")] : [];
+}
+
+function renderDev() {
+  const s = report?.dev;
+  const working = busy.get("dev");
+  setText("dev-status", working ? "Working" : s ? LABELS[s.state] : "Checking");
+  $("dev-status").className = `pill ${working ? "busy" : { running: "good", error: "bad" }[s?.state] || ""}`;
+  const text = working ? `Working. ${elapsed(Date.now() - working.since)}` : s?.url ? `${DEV_ABOUT} Address: ${s.url}` : DEV_ABOUT;
+  setText("dev-detail", text);
+  const state = working ? null : s?.state;
+  if (changed("dev", state)) $("dev-actions").replaceChildren(...devActions(state));
+  const failure = failures.get("dev")?.problem || (s?.state === "error" ? report.dev_problem : null);
+  problemBox("dev-problem", failure || null);
+}
+
+function renderFound() {
+  const checks = report?.welcome?.checks;
+  $("found").hidden = !checks;
+  if (!checks || !changed("found", checks)) return;
+  $("found-checks").replaceChildren(
+    ...checks.map((c) => {
+      const li = el("li");
+      const info = el("div", "info");
+      info.append(el("div", "name", c.label), el("div", "detail", c.detail));
+      li.append(el("span", `dot ${c.ok ? "good" : ""}`), info);
+      return li;
+    }),
+  );
+}
+
+function render() {
+  renderHome();
+  renderAddresses();
+  renderDocker();
+  renderDev();
+  renderFound();
+}
+
+function loadLocal() {
+  loading ||= (async () => {
+    $("refresh").textContent = "Checking";
+    try {
+      report = await invoke("local_status");
+      if (failures.get("vm")?.action === "check") failures.delete("vm");
+      if (report.vm.state === "running") fixTried = false;
+      if (report.vm.state !== "stopped") conflict = null;
+      // Whatever failed or was about to be asked is moot while something else is at work.
+      if (report.vm.state === "busy") {
+        failures.delete("vm");
+        confirmDisk = false;
+        note = null;
+        if (panel?.kind === "vm") closePorts();
+      }
+    } catch (e) {
+      failures.set("vm", { action: "check", problem: toProblem(e) });
+    }
+    loadedAt = Date.now();
+    loading = null;
+    $("refresh").textContent = "Check again";
+    render();
+  })();
+  return loading;
+}
+
+// Runs one action on a runtime, keeps its failure and reloads what is true afterwards.
+async function attempt(kind, name, working, fn) {
+  if (busy.has(kind)) return;
+  failures.delete(kind);
+  note = null;
+  conflict = null;
+  confirmDisk = false;
+  busy.set(kind, { ...working, since: Date.now() });
+  render();
+  let failure = null;
+  try {
+    await fn(busy.get(kind));
   } catch (e) {
-    showError(String(e));
+    failure = { action: name, problem: toProblem(e) };
   }
-}
-
-function row(dot, title, detail, actions) {
-  const li = el("li");
-  const info = el("div", "info");
-  info.append(el("div", "name", title), el("div", "detail", detail));
-  const bar = el("div", "actions");
-  bar.append(...actions);
-  li.append(el("span", "dot " + dot), info, bar);
-  return li;
-}
-
-async function whileBusy(kind, label, fn) {
-  busy.set(kind, { ...label, since: Date.now() });
-  renderLocal();
-  await run(fn);
-  busy.delete(kind);
-  const error = $("error").textContent;
-  const notice = $("notice").textContent;
+  if (loading) await loading;
   await loadLocal();
-  // The status reload must not hide what the action said.
-  showError(error);
-  showNotice(notice);
+  busy.delete(kind);
+  // A slow start can fail here and still come up, which is not worth reporting.
+  const recovered = ["setup", "helper", "start", "fix"].includes(name) && ["running", "busy"].includes(report?.[kind].state);
+  if (failure && !recovered) failures.set(kind, failure);
+  render();
+  // A panel opened during the action had its buttons held back until now.
+  if (panel) renderPortButtons();
 }
 
-function act(kind, label, command, extra) {
-  return whileBusy(kind, label, () => invoke(command, { kind, ...extra }));
+const needsChoice = (found) => found?.roles.some((r) => r.recommended !== r.requested);
+const usable = (found) => found.roles.every((r) => r.recommended > 0);
+const PORT_KEYS = { dashboard: "dashboard", app_http: "http", app_https: "https" };
+const recommended = (found) => Object.fromEntries(found.roles.map((r) => [PORT_KEYS[r.role], r.recommended || r.requested]));
+
+// A first set up with a taken port uses the free one the CLI recommends; nothing depends on it yet.
+function setUp(chosen) {
+  const helper = Boolean(report?.lima);
+  return attempt("vm", "setup", { kind: "setup", helper, phase: helper ? "helper" : "vm" }, async (b) => {
+    if (helper) {
+      await invoke("local_install_lima");
+      report = await invoke("local_status");
+      // A Mac that already has Levelrail only needed the helper back.
+      if (report.vm.state !== "not_set_up") return;
+      b.phase = "vm";
+      b.progress = null;
+    }
+    let ports = chosen;
+    if (!ports) {
+      const found = await invoke("local_ports", { kind: "vm" });
+      if (!usable(found)) return openPorts("vm", "setup", found);
+      ports = recommended(found);
+    }
+    await invoke("local_setup", { ports });
+  });
 }
 
-function elapsed(since) {
-  const s = Math.floor((Date.now() - since) / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+// A saved port that is now taken is explained before anything starts.
+function startRuntime(kind) {
+  return attempt(kind, "start", { kind: "start" }, async () => {
+    const found = await invoke("local_ports", { kind }).catch(() => null);
+    if (found && kind === "dev" && (needsChoice(found) || !found.exists)) return openPorts(kind, found.exists ? "fix" : "first", found);
+    if (found && needsChoice(found)) {
+      if (!usable(found)) return openPorts(kind, "fix", found);
+      conflict = found;
+      return;
+    }
+    await invoke("local_start", { kind });
+  });
 }
 
-function megabytes(n) {
-  return `${Math.round(n / 1048576)} MB`;
+function useFreePorts() {
+  const found = conflict;
+  if (!found) return;
+  return attempt("vm", "start", { kind: "start" }, async () => {
+    await invoke("local_set_ports", { kind: "vm", ports: recommended(found), confirmed: false });
+    await invoke("local_start", { kind: "vm" });
+  });
 }
 
-function setupText(p) {
-  const head = `Step ${p.step} of ${p.steps}: ${p.label}`;
-  if (p.done == null) return p.activity ? `${head}. Now: ${p.activity}` : head;
-  return p.total ? `${head}, ${megabytes(p.done)} of ${megabytes(p.total)} (${Math.min(100, Math.floor((p.done * 100) / p.total))}%)` : `${head}, ${megabytes(p.done)}`;
+async function restart() {
+  let blocked = null;
+  await attempt("vm", "fix", { kind: "fix", step: 0 }, async (b) => {
+    await invoke("local_stop", { kind: "vm" });
+    b.step = 1;
+    render();
+    const found = await invoke("local_ports", { kind: "vm" }).catch(() => null);
+    if (found && needsChoice(found) && usable(found)) {
+      blocked = found;
+      return;
+    }
+    await invoke("local_start", { kind: "vm" });
+    b.step = 2;
+    render();
+  });
+  fixTried = !["running", "busy"].includes(report?.vm.state);
+  if (blocked && !failures.has("vm")) conflict = blocked;
+  render();
 }
 
-function progress(p) {
-  if (p && p.done != null && p.total) {
-    const meter = el("progress", "meter");
-    meter.max = p.total;
-    meter.value = p.done;
-    meter.setAttribute("aria-label", "Download progress");
-    return meter;
-  }
-  const bar = el("div", "progress");
-  bar.setAttribute("role", "progressbar");
-  bar.setAttribute("aria-label", "Working");
-  bar.append(el("span"));
-  return bar;
+function stop(kind) {
+  fixTried = false;
+  return attempt(kind, "stop", { kind: "stop" }, () => invoke("local_stop", { kind }));
 }
 
 async function openLocal(kind) {
-  await run(async () => {
-    const notice = await invoke("local_open", { kind });
-    if (notice) showError(notice);
-  });
-}
-
-// What a person should know before Set up: low disk, and a download that has not happened yet.
-function setupNotice() {
-  const lima = report?.lima;
-  const download = lima && `Lima ${lima.version} runs the VM and is not installed. About ${megabytes(lima.bytes)} will be downloaded from the Lima project's release and checked before use.`;
-  return [report?.disk_warning, download].filter(Boolean).join(" ") || null;
-}
-
-function setupLabel(fallback) {
-  if (!setupConfirmed) return fallback;
-  return report?.lima ? "Download Lima" : "Set up anyway";
-}
-
-function setupVm() {
-  if (setupNotice() && !setupConfirmed) {
-    setupConfirmed = true;
-    renderLocal();
-    return;
+  if (opening) return;
+  opening = true;
+  note = null;
+  failures.delete(kind);
+  render();
+  try {
+    note = await invoke("local_open", { kind });
+    if (typeof note === "string") note = toProblem(note);
+  } catch (e) {
+    failures.set(kind, { action: "open", problem: toProblem(e) });
+    await loadLocal();
   }
-  setupConfirmed = false;
-  if (report?.lima) return installLima();
-  return chooseSetupPorts();
+  opening = false;
+  render();
 }
 
-function chooseSetupPorts() {
-  return run(async () => openPorts("vm", "setup", await invoke("local_ports", { kind: "vm" })));
+async function reveal(kind) {
+  try {
+    await invoke("local_reveal_credentials", { kind });
+    note = null;
+  } catch (e) {
+    note = toProblem(e);
+  }
+  render();
 }
 
-async function installLima() {
-  await whileBusy("vm", { title: "Getting Lima", detail: "Downloading and checking it.", polls: true }, () => invoke("local_install_lima"));
-  // A new Mac goes straight on to the VM; an existing one only needed limactl back.
-  if (!report?.lima && report?.vm.state === "not_set_up") await chooseSetupPorts();
+function checkAgain() {
+  failures.clear();
+  conflict = null;
+  confirmDisk = false;
+  note = null;
+  render();
+  invoke("refresh_all").then(renderProfiles, showServerProblem);
+  return loadLocal();
 }
 
-const STARTING = { title: "Starting", detail: "This can take a minute." };
-
-// A first start, or a saved port that is now taken, is shown before anything starts.
-function startRuntime(kind) {
-  run(async () => {
-    const found = await invoke("local_ports", { kind }).catch(() => null);
-    const conflict = found?.roles.some((r) => r.recommended !== r.requested);
-    if (found && (conflict || (kind === "dev" && !found.exists))) return openPorts(kind, found.exists ? "fix" : "first", found);
-    act(kind, STARTING, "local_start");
-  });
+function perform(name) {
+  const kind = heroKind();
+  const actions = {
+    check: checkAgain,
+    setup: () => {
+      if (report?.disk_warning && !confirmDisk && !failures.has("vm")) {
+        confirmDisk = true;
+        return render();
+      }
+      return setUp();
+    },
+    helper: () => setUp(),
+    start: () => startRuntime(kind),
+    use_free: useFreePorts,
+    fix: restart,
+    stop: () => stop(kind),
+    open: () => openLocal(kind),
+    reveal: () => reveal(kind),
+    connect: () => {
+      $("connect").open = true;
+      $("url").focus();
+    },
+    ports: () => (conflict ? openPorts("vm", "fix", conflict) : changePorts("vm")),
+    dismiss: () => {
+      failures.delete(kind);
+      conflict = null;
+      confirmDisk = false;
+      note = null;
+      render();
+    },
+  };
+  return actions[name]?.();
 }
 
-const PORT_KEYS = { dashboard: "dashboard", app_http: "http", app_https: "https" };
 const PORT_STATES = { free: "free", in_use: "in use", denied: "not allowed", too_low: "too low", yours: "held by this instance" };
 const PORT_MODES = {
   setup: { heading: "Choose ports, then set up", apply: "Set up" },
@@ -166,9 +478,13 @@ const PORT_MODES = {
   fix: { heading: "A saved port is taken", apply: "Save and start" },
   change: { heading: "Change ports", apply: "Save" },
 };
+
 function openPorts(kind, mode, found) {
-  const values = Object.fromEntries(found.roles.map((r) => [PORT_KEYS[r.role], r.recommended || r.requested]));
-  panel = { kind, mode, found, values, confirming: false, checking: false };
+  panel = { kind, mode, found, values: recommended(found), confirming: false, checking: false };
+  conflict = null;
+  failures.delete(kind);
+  $("advanced").open = true;
+  render();
   renderPorts();
   $("ports").scrollIntoView({ block: "nearest" });
   $("ports-apply").focus();
@@ -206,7 +522,7 @@ function portRow(r) {
       renderPortButtons();
     }
   });
-  li.append(el("span", "dot " + (["free", "yours"].includes(r.state) ? "online" : "offline")), info, input);
+  li.append(el("span", `dot ${["free", "yours"].includes(r.state) ? "good" : "bad"}`), info, input);
   return li;
 }
 
@@ -220,10 +536,9 @@ function renderPortButtons() {
 }
 
 function renderPorts() {
-  renderWelcome();
   $("ports").hidden = !panel;
   if (!panel) return;
-  $("ports-heading").textContent = `${LOCAL.find((l) => l.kind === panel.kind).title}: ${PORT_MODES[panel.mode].heading}`;
+  $("ports-heading").textContent = `${panel.kind === "dev" ? "Developer mode" : "This Mac"}: ${PORT_MODES[panel.mode].heading}`;
   $("ports-rows").replaceChildren(...panel.found.roles.map(portRow));
   $("ports-notes").replaceChildren(...panel.found.notes.map((n) => el("li", "", n)));
   renderPortButtons();
@@ -238,7 +553,7 @@ async function checkPorts() {
     const found = await invoke("local_ports", { kind: current.kind, ports: current.values });
     if (panel !== current) return false;
     current.found = found;
-    return found.roles.every((r) => r.recommended === r.requested);
+    return !needsChoice(found);
   } finally {
     current.checking = false;
     if (panel === current) renderPorts();
@@ -256,205 +571,146 @@ async function applyPorts() {
   }
   const confirmed = current.confirming;
   closePorts();
-  if (mode === "setup") return act(kind, { title: "Setting up", detail: "Downloading and creating the VM. This takes several minutes.", polls: true }, "local_setup", { ports: values });
-  if (mode === "first" && kind === "dev") return act(kind, STARTING, "local_start", { ports: values });
-  const label = confirmed ? { title: "Changing ports", detail: "Restarting and checking the dashboard." } : STARTING;
-  return whileBusy(kind, label, async () => {
+  fixTried = false;
+  if (mode === "setup") return setUp(values);
+  if (mode === "first" && kind === "dev") return attempt(kind, "start", { kind: "start" }, () => invoke("local_start", { kind, ports: values }));
+  return attempt(kind, mode === "change" ? "ports" : "start", { kind: confirmed ? "ports" : "start" }, async () => {
     const message = await invoke("local_set_ports", { kind, ports: values, confirmed });
-    if (mode === "change") showNotice(message);
-    else await invoke("local_start", { kind });
+    if (mode !== "change") return invoke("local_start", { kind });
+    $("notice").textContent = message;
+    $("notice").hidden = false;
   });
+}
+
+function advanced(fn) {
+  problemBox("adv-problem", null);
+  $("notice").hidden = true;
+  return Promise.resolve()
+    .then(fn)
+    .catch((e) => problemBox("adv-problem", toProblem(e)));
 }
 
 function changePorts(kind) {
-  run(async () => openPorts(kind, "change", await invoke("local_ports", { kind })));
+  return advanced(async () => openPorts(kind, "change", await invoke("local_ports", { kind }))).then(() => ($("advanced").open = true));
 }
 
-// A VM made without registration has a file with its admin; newer ones have none.
-function hasSignInFile(kind) {
-  return kind !== "vm" || Boolean(report?.vm_account_file);
+function setDockerAccess(enabled) {
+  $("docker-confirm").hidden = true;
+  $("docker-toggle").disabled = true;
+  return advanced(() => invoke("local_set_docker_socket", { enabled })).then(loadLocal).then(render);
 }
 
-const AUTO_ACCOUNT = "This VM already has an admin account that was created for you. Open, then sign in with the details in the sign-in file.";
+const SERVER_STATES = { online: ["good", "Online"], offline: ["bad", "Offline"], unknown: ["", "Checking"] };
 
-function localActions(kind, state) {
-  const open = button("Open", "primary", () => openLocal(kind));
-  const signIn = button("Sign-in file", "quiet", () => run(() => invoke("local_reveal_credentials", { kind })));
-  const stop = button("Stop", "", () => act(kind, { title: "Stopping", detail: "Shutting down cleanly." }, "local_stop"));
-  const ports = button("Ports", "quiet", () => changePorts(kind));
-  if (state === "running") return hasSignInFile(kind) ? [open, signIn, ports, stop] : [open, ports, stop];
-  if (state === "stopped") return [button("Start", "primary", () => startRuntime(kind)), ports];
-  if (state === "not_set_up" || (kind === "vm" && report.lima)) return [button(setupLabel("Set up"), "primary", setupVm)];
-  if (state === "error" && kind === "vm") return [stop];
-  return [];
+function showServerProblem(e) {
+  $("connect").open = true;
+  problemBox("server-problem", toProblem(e));
 }
 
-const WELCOME_BUTTONS = { setup_vm: "Set up this Mac", start_dev: "Start developer mode", install: "Check again", add_server: "Add a server" };
-
-function welcomeAction(action) {
-  if (action === "setup_vm") return setupVm();
-  if (action === "start_dev") return startRuntime("dev");
-  if (action === "add_server") return $("url").focus();
-  return loadLocal();
+function serverAction(fn) {
+  problemBox("server-problem", null);
+  return fn().catch(showServerProblem);
 }
 
-// First run only: no servers, no local runtime and nothing in progress.
-function renderWelcome() {
-  const w = profileCount === 0 && busy.size === 0 ? report?.welcome : null;
-  // The port panel replaces the welcome card while open, so there is one next step.
-  $("welcome").hidden = !w || panel !== null;
-  $("local-section").hidden = Boolean(w);
-  if (!w) return;
-  $("welcome-title").textContent = w.title;
-  $("welcome-detail").textContent = w.detail;
-  $("welcome-command").textContent = w.command || "";
-  $("welcome-command").hidden = !w.command;
-  const warning = w.action === "setup_vm" ? setupNotice() : null;
-  $("welcome-warning").textContent = warning || "";
-  $("welcome-warning").hidden = !warning;
-  $("welcome-action").textContent = loading ? "Checking" : warning ? setupLabel(WELCOME_BUTTONS[w.action]) : WELCOME_BUTTONS[w.action];
-  $("welcome-action").disabled = loading;
-  $("welcome-action").onclick = () => welcomeAction(w.action);
-  $("welcome-checks").replaceChildren(
-    ...w.checks.map((c) => {
+function renderProfiles(next) {
+  profiles = next;
+  $("servers").hidden = profiles.length === 0;
+  setText("connect-title", profiles.length ? "Add another server" : "Connect to a server somewhere else");
+  if (!changed("profiles", profiles)) return;
+  const focused = document.activeElement?.dataset?.key;
+  $("profiles").replaceChildren(
+    ...profiles.map((p) => {
+      const [tone, label] = SERVER_STATES[p.status] || SERVER_STATES.unknown;
       const li = el("li");
       const info = el("div", "info");
-      info.append(el("div", "name", c.label), el("div", "detail", c.detail));
-      li.append(el("span", "dot " + (c.ok ? "online" : "unknown")), info);
+      const name = el("div", "name", p.name);
+      name.append(el("span", `pill ${tone}`, label));
+      info.append(name);
+      if (p.name !== p.origin) info.append(el("div", "detail", p.origin));
+      const open = button("Open", "", () => serverAction(() => invoke("open_dashboard", { id: p.id })));
+      const remove = button("Remove", "quiet", () => serverAction(() => invoke("remove_profile", { id: p.id }).then(renderProfiles)));
+      open.setAttribute("aria-label", `Open ${p.name}`);
+      remove.setAttribute("aria-label", `Remove ${p.name}`);
+      open.dataset.key = `open:${p.id}`;
+      remove.dataset.key = `remove:${p.id}`;
+      const bar = el("div", "actions");
+      bar.append(open, remove);
+      li.append(el("span", `dot ${tone}`), info, bar);
       return li;
     }),
   );
+  if (focused) $("profiles").querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus();
 }
 
-function dockerText(d) {
-  let text = "Off.";
-  if (d.enabled && d.active) text = `On now, isolation reduced. Socket: ${d.host_path}. Run levelrail-cli vm docker-context to set up the docker command.`;
-  else if (d.enabled) text = "Turns on at the next VM start.";
-  else if (d.active) text = "Still on. Stop and start the VM to turn it off.";
-  const x = d.last_recheck;
-  if (x?.result === "fail") text += ` The last isolation check failed (${x.detail}) and the VM was stopped.`;
-  if (d.recheck_stale) text += " No recent isolation check, stop and start the VM.";
-  return text;
-}
-
-function renderDocker() {
-  const d = report?.docker;
-  $("docker-access").hidden = !d;
-  if (!d) return;
-  $("docker-toggle").checked = d.enabled;
-  $("docker-toggle").disabled = busy.has("vm");
-  $("docker-state").textContent = dockerText(d);
-}
-
-function renderLocal() {
-  renderWelcome();
-  renderDocker();
-  const list = $("local");
-  if (!report) {
-    list.replaceChildren(row("unknown", "Checking this Mac", "", []));
-    return;
-  }
-  $("cli-help").hidden = report.cli_found;
-  list.replaceChildren(
-    ...LOCAL.map(({ kind, title, about }) => {
-      const s = report[kind];
-      const working = busy.get(kind);
-      const status = working ? working.title : LABELS[s.state];
-      const warning = kind === "vm" && setupConfirmed ? setupNotice() : null;
-      const account = kind === "vm" && s.state === "running" && report.vm_account_file ? AUTO_ACCOUNT : null;
-      const extra = working ? (working.progress ? setupText(working.progress) : working.detail) : warning || account || s.url || s.detail || about;
-      const dot = working ? "busy" : { running: "online", error: "offline" }[s.state] || "unknown";
-      const li = row(dot, title, extra, working ? [el("span", "timer", elapsed(working.since))] : localActions(kind, s.state));
-      li.querySelector(".name").append(el("span", "pill " + dot, status));
-      if (working) {
-        li.classList.add("working");
-        li.append(progress(working.progress));
-      }
-      return li;
-    }),
-  );
-}
-
-// Updates the busy rows in place, so the indeterminate animation is not restarted each second.
+// Keeps elapsed time and setup progress moving while something runs.
 async function tick() {
   const vm = busy.get("vm");
-  if (vm?.polls) {
-    const next = await invoke("local_setup_progress").catch(() => null);
-    if (next && busy.get("vm") === vm) {
-      const changed = vm.progress?.step !== next.step || (vm.progress?.total ?? null) !== next.total;
-      vm.progress = next;
-      if (changed) renderLocal();
+  if (vm?.kind === "setup") {
+    const next = await invoke("local_setup_progress").catch(() => undefined);
+    if (busy.get("vm") !== vm) return;
+    if (next) vm.progress = next;
+    if (next === null && vm.adopted) {
+      busy.delete("vm");
+      return loadLocal();
     }
   }
-  const working = LOCAL.map(({ kind }) => busy.get(kind)).filter(Boolean);
-  document.querySelectorAll("#local li.working").forEach((li, i) => {
-    const w = working[i];
-    if (!w) return;
-    li.querySelector(".timer").textContent = elapsed(w.since);
-    if (w.progress) li.querySelector(".detail").textContent = setupText(w.progress);
-    const meter = li.querySelector("progress");
-    if (meter && w.progress?.done != null) meter.value = w.progress.done;
-  });
-}
-setInterval(tick, 1000);
-
-async function loadLocal() {
-  if (loading) return;
-  loading = true;
-  renderWelcome();
-  await run(async () => {
-    report = await invoke("local_status");
-  });
-  loading = false;
-  renderLocal();
+  const elsewhere = !busy.size && report?.vm.state === "busy";
+  if (elsewhere && Date.now() - loadedAt > BUSY_REFRESH_MS) loadLocal();
+  if (busy.size || elsewhere) {
+    renderHome();
+    if (busy.has("dev")) renderDev();
+  }
 }
 
-function renderProfiles(profiles) {
-  const changed = profileCount !== profiles.length;
-  profileCount = profiles.length;
-  if (changed) renderLocal();
-  $("empty").hidden = profiles.length > 0;
-  $("profiles").replaceChildren(
-    ...profiles.map((p) =>
-      row(p.status, p.name, p.name === p.origin ? p.status : p.origin + " · " + p.status, [
-        button("Open", "primary", () => run(() => invoke("open_dashboard", { id: p.id }))),
-        button("Remove", "quiet", () => run(() => invoke("remove_profile", { id: p.id }).then(renderProfiles))),
-      ]),
-    ),
-  );
+// A reload of this window must not offer Set up while a set up is still running.
+async function adoptRunningSetup() {
+  const progress = await invoke("local_setup_progress").catch(() => null);
+  if (progress && !busy.has("vm")) busy.set("vm", { kind: "setup", adopted: true, helper: progress.steps === 1, progress, since: Date.now() });
+  render();
 }
 
 $("ports-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  run(applyPorts);
+  advanced(applyPorts);
 });
-$("ports-check").addEventListener("click", () => run(checkPorts));
+$("ports-check").addEventListener("click", () => advanced(checkPorts));
 $("ports-cancel").addEventListener("click", closePorts);
+$("change-ports").addEventListener("click", () => changePorts("vm"));
+$("reveal").addEventListener("click", () => advanced(() => invoke("local_reveal_credentials", { kind: "vm" })));
+$("refresh").addEventListener("click", checkAgain);
+$("home-copy").addEventListener("click", () => copyText($("home-technical").textContent, $("home-copied"), $("home-technical")));
 
-$("refresh").addEventListener("click", () => {
-  setupConfirmed = false;
-  run(() => invoke("refresh_all").then(renderProfiles));
-  loadLocal();
+$("docker-toggle").addEventListener("change", (ev) => {
+  if (!ev.target.checked) return setDockerAccess(false);
+  // Turning it on is only done by the confirm button.
+  ev.target.checked = false;
+  $("docker-confirm").hidden = false;
+  renderDocker();
+  $("docker-no").focus();
 });
-
-$("docker-toggle").addEventListener("change", async (ev) => {
-  const box = ev.target;
-  box.disabled = true;
-  await run(() => invoke("local_set_docker_socket", { enabled: box.checked }));
-  await loadLocal();
-  renderLocal();
+$("docker-yes").addEventListener("click", () => setDockerAccess(true));
+$("docker-no").addEventListener("click", () => {
+  $("docker-confirm").hidden = true;
+  renderDocker();
+  $("docker-toggle").focus();
 });
+$("docker-restart").addEventListener("click", restart);
 
 $("add").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  run(async () => {
+  serverAction(async () => {
     renderProfiles(await invoke("add_profile", { name: $("name").value, url: $("url").value }));
     ev.target.reset();
   });
 });
 
-renderLocal();
-invoke("list_profiles").then(renderProfiles, (e) => showError(String(e)));
-loadLocal();
+window.addEventListener("focus", () => {
+  if (!busy.size && Date.now() - loadedAt > FOCUS_REFRESH_MS) loadLocal();
+});
+
+setInterval(tick, 1000);
+render();
+invoke("list_profiles").then(renderProfiles, showServerProblem);
+adoptRunningSetup().then(loadLocal);
 // Remote status is polled natively; this only repaints it. Failures here must not clear a user error.
 setInterval(() => invoke("list_profiles").then(renderProfiles, () => {}), 5000);

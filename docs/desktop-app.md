@@ -10,18 +10,20 @@ The desktop app is a thin native shell around your own Levelrail dashboard. The 
 
 ## Run it on this Mac
 
-The macOS app ships its own `levelrail-cli` and drives a Levelrail on the same computer with it. `APP_DESKTOP_CLI` overrides it, and an installed copy is used when the app has none (Windows, source builds). Both choices listen on loopback only.
+The macOS app ships its own `levelrail-cli` and drives a Levelrail on the same computer with it. `APP_DESKTOP_CLI` overrides it, and an installed copy is used when the app has none (Windows, source builds). Everything listens on loopback only.
 
-- **Private VM** uses the experimental [desktop runtime](desktop-runtime.md). It needs Apple silicon and Lima. A `limactl` you already have is used. Without one, the app asks, then downloads the pinned Lima release and checks it against a checksum built into the CLI. Set up downloads the control plane that matches your CLI version, checks it against the release checksums and creates the VM.
-- **Developer mode** runs `levelrail-cli dev` against your existing Docker. It needs a control plane binary for your system, which releases do not ship for macOS yet.
+The window opens on one card about this Mac. It says in plain words what state Levelrail is in and offers one main button: set up, start, create your account, open, or fix. Technical text sits behind **Details**, with a copy button. Developer mode, ports, Docker command access and the sign-in file are under **Advanced**. Remote servers are added under **Connect to a server somewhere else**.
 
-### First run
+- **Set up** uses the experimental [desktop runtime](desktop-runtime.md). It needs Apple silicon and Lima. A `limactl` you already have is used. Without one, the card names the download and its size, and pressing Set up fetches the pinned Lima release and checks it against a checksum built into the CLI. Set up then downloads the control plane that matches your CLI version, checks it against the release checksums and creates the VM. If a default port is taken on a first set up, the free one the CLI recommends is used.
+- While a setup, start or other operation is in progress, here or in a terminal, the card shows it with no action buttons.
+- **Fix it** appears when the dashboard address is held back or the VM has to restart. It stops and starts the VM.
+- **Developer mode** (under Advanced) runs `levelrail-cli dev` against your existing Docker. It needs a control plane binary for your system, which releases do not ship for macOS yet.
 
-With no server added and no local runtime yet, the app shows one welcome view. It checks for Apple silicon, `levelrail-cli`, Lima, a Docker socket that answers, an existing VM or developer instance and free disk space, then suggests one next step. A missing tool comes with the command that installs it, or with a download the app can do after you agree. Each check has a time limit. When free disk is below `APP_DESKTOP_MIN_FREE_GIB`, Set up asks for a second click first.
+When free disk is below `APP_DESKTOP_MIN_FREE_GIB`, Set up asks for a second click first. On a first run, Advanced also lists what was found on the computer.
 
 ### Registering on the private VM
 
-When the running VM has no account yet, Open reads the one time setup code from inside the VM with `limactl shell levelrail sudo env APP_DATA_DIR=/var/lib/levelrail/data /usr/local/bin/levelrail setup-token --plain` and opens the dashboard at `/login#setup=<code>`, so the registration form is already filled in. You choose the username and password. The code is not logged or handed to the app's own page. Once an account exists, Open shows the normal login page. A CLI whose `vm init` still creates an `admin` account keeps the older flow: use the Sign-in file button. Developer mode and remote servers are unchanged.
+When the running VM has no account yet, **Create your account** reads the one time setup code from inside the VM with `limactl shell levelrail sudo env APP_DATA_DIR=/var/lib/levelrail/data /usr/local/bin/levelrail setup-token --plain` and opens the dashboard at `/login#setup=<code>`, so the registration form is already filled in. You choose the username and password. The code is not logged or handed to the app's own page. Once an account exists, **Open Levelrail** shows the normal login page. A CLI whose `vm init` still creates an `admin` account keeps the older flow: the card says so and offers **Show sign-in details**. Developer mode and remote servers are unchanged.
 
 ### Moving or updating the app
 
@@ -58,6 +60,7 @@ You need a Rust toolchain. The shared logic (URL rules, profile store, health cl
 ```sh
 cd desktop
 cargo test -p levelrail-desktop-core
+node --test ui-test/home.test.js
 ```
 
 Building the app itself uses the Tauri 2 prerequisites for your platform:

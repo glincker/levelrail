@@ -120,6 +120,11 @@ func (e *vmEnv) restart(ctx context.Context, w io.Writer, lookupEnv vmruntime.Lo
 
 func (e *vmEnv) changePorts(ctx context.Context, f portFlags, in io.Reader, w io.Writer, lookupEnv vmruntime.Lookup) (portChange, error) {
 	var res portChange
+	release, err := e.beginOperation("ports")
+	if err != nil {
+		return res, err
+	}
+	defer release()
 	s, err := e.load()
 	if err != nil {
 		return res, err
@@ -213,10 +218,10 @@ func (e *vmEnv) changePorts(ctx context.Context, f portFlags, in io.Reader, w io
 	// The failed attempt may have used up the caller's deadline; the restore must still run.
 	rctx := context.WithoutCancel(ctx)
 	if err := save(old); err != nil {
-		return res, fmt.Errorf("the new ports did not work (%w) and the old ones could not be saved again: %w; run `levelrail vm status`", why, err)
+		return res, fmt.Errorf("the new ports did not work (%w) and the old ones could not be saved again: %w; run `"+cliProg+" vm status`", why, err)
 	}
 	if rerr := e.restart(rctx, w, lookupEnv); rerr != nil {
-		return res, fmt.Errorf("the new ports did not work (%w) and restoring the old ones also failed: %w. Levelrail is not confirmed healthy. The settings hold dashboard %d and app HTTP %d; check `levelrail vm status`, then run `levelrail vm stop` and `levelrail vm start`", why, rerr, old.DashboardPort, old.IngressPort)
+		return res, fmt.Errorf("the new ports did not work (%w) and restoring the old ones also failed: %w. Levelrail is not confirmed healthy. The settings hold dashboard %d and app HTTP %d; check `"+cliProg+" vm status`, then run `"+cliProg+" vm stop` and `"+cliProg+" vm start`", why, rerr, old.DashboardPort, old.IngressPort)
 	}
 	res.Restored, res.Healthy = true, true
 	return res, fmt.Errorf("the new ports did not work: %w. The old ports were restored (dashboard %d, app HTTP %d) and the dashboard is healthy again", why, old.DashboardPort, old.IngressPort)

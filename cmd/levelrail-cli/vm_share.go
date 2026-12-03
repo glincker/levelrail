@@ -177,7 +177,7 @@ func (e *vmEnv) shareRemove(ctx context.Context, target string, stdout io.Writer
 	if err := e.mutate(func(s *vmruntime.Settings) error {
 		i := slices.IndexFunc(s.Shares, func(sh vmruntime.Share) bool { return sh.HostPath == target || sh.GuestPath == target })
 		if i < 0 {
-			return fmt.Errorf("no share matches %q; see `levelrail vm share list`", target)
+			return fmt.Errorf("no share matches %q; see `"+cliProg+" vm share list`", target)
 		}
 		gone = s.Shares[i]
 		s.Shares = slices.Delete(slices.Clone(s.Shares), i, i+1)
@@ -226,8 +226,8 @@ func (e *vmEnv) isRunning(ctx context.Context) bool {
 
 func (e *vmEnv) printRestartHint(ctx context.Context, stdout io.Writer) {
 	if e.isRunning(ctx) {
-		_, _ = fmt.Fprintln(stdout, "Restart needed: run `levelrail vm stop` then `levelrail vm start`.")
+		_, _ = fmt.Fprintln(stdout, "Restart needed: run `"+cliProg+" vm stop` then `"+cliProg+" vm start`.")
 		return
 	}
-	_, _ = fmt.Fprintln(stdout, "Applies on the next `levelrail vm start`.")
+	_, _ = fmt.Fprintln(stdout, "Applies on the next `"+cliProg+" vm start`.")
 }
