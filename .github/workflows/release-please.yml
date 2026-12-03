@@ -42,7 +42,14 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           KIT_TAG: ${{ steps.release.outputs['kit--tag_name'] }}
-        run: gh release edit "$KIT_TAG" --repo "${{ github.repository }}" --latest=false
+          REPO: ${{ github.repository }}
+        # --latest=false alone leaves the badge where it is, so the newest
+        # platform release is promoted explicitly.
+        run: |
+          gh release edit "$KIT_TAG" --repo "$REPO" --latest=false
+          tag="$(gh release list --repo "$REPO" --limit 50 --exclude-drafts --exclude-pre-releases --json tagName --jq '[.[].tagName | select(startswith("v"))][0] // empty')"
+          [ -n "$tag" ] || { echo "no platform release found" >&2; exit 1; }
+          gh release edit "$tag" --repo "$REPO" --latest
 
       # Off unless the AUTO_RELEASE repo variable is "true". The PR then
       # merges itself once CI passes, which tags and publishes the release.
