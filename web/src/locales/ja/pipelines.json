@@ -288,5 +288,37 @@
     "skipped": "スキップ {{value}}",
     "truncated": "レポートの上限に達したため、結果は一部のみです。",
     "noDetail": "失敗メッセージは保存されていません。"
+  },
+  "testHistory": {
+    "title": "テスト履歴: {{name}}",
+    "back": "パイプラインに戻る",
+    "latestRun": "実行 #{{run}} を基準に判定しています。",
+    "list": "テスト一覧",
+    "all": "すべて",
+    "flaky": "不安定",
+    "newFailures": "新たに失敗",
+    "q": "テストを検索",
+    "job": "ジョブ",
+    "ref": "ブランチまたは ref",
+    "newBadge": "新しい失敗",
+    "counts": "成功 {{passed}}、失敗 {{failed}}、スキップ {{skipped}}",
+    "ms": "{{value}} ms",
+    "range": "{{total}} 件中 {{from}} - {{to}}",
+    "previous": "前へ",
+    "next": "次へ",
+    "empty": "一致するテストはありません。",
+    "truncated": "最新の結果のみ読み込みました。古い結果は含まれません。",
+    "detail": "テストの詳細",
+    "close": "閉じる",
+    "lastPass": "最後に成功した実行: #{{run}} ({{sha}})",
+    "newestResults": "{{total}} 件中、最新の {{shown}} 件を表示しています。",
+    "mixed": "成功と失敗",
+    "open": "テスト履歴",
+    "status": {
+      "passed": "成功",
+      "failed": "失敗",
+      "errored": "エラー",
+      "skipped": "スキップ"
+    }
   }
 }

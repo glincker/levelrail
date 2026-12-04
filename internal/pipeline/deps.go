@@ -143,6 +143,8 @@ type Config struct {
 	Services ServiceRuntime
 	// ServiceHealthTimeout, when set, reads the longest wait for one service live.
 	ServiceHealthTimeout func(ctx context.Context) time.Duration
+	// MaxParallel, when set, reads the most shards one job may declare; nil uses DefaultMaxParallel.
+	MaxParallel func(ctx context.Context) int
 	// ServiceLimits, when set, reads the service caps live; nil uses DefaultServiceLimits.
 	ServiceLimits func(ctx context.Context) ServiceLimits
 	// InstanceID marks service objects as this control plane's, so leftovers of pruned runs can be removed.

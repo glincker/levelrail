@@ -288,5 +288,37 @@
     "skipped": "{{value}} ignorados",
     "truncated": "Estes resultados estão incompletos porque um limite do relatório foi atingido.",
     "noDetail": "Nenhuma mensagem de falha foi guardada."
+  },
+  "testHistory": {
+    "title": "Histórico de testes: {{name}}",
+    "back": "Voltar ao pipeline",
+    "latestRun": "Avaliado em relação à execução #{{run}}.",
+    "list": "Lista de testes",
+    "all": "Todos",
+    "flaky": "Instáveis",
+    "newFailures": "Falhas novas",
+    "q": "Buscar testes",
+    "job": "Job",
+    "ref": "Branch ou ref",
+    "newBadge": "Falha nova",
+    "counts": "{{passed}} aprovados, {{failed}} com falha, {{skipped}} ignorados",
+    "ms": "{{value}} ms",
+    "range": "{{from}} a {{to}} de {{total}}",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "empty": "Nenhum teste corresponde.",
+    "truncated": "Somente os resultados mais recentes foram lidos. Os anteriores ficaram de fora.",
+    "detail": "Detalhe do teste",
+    "close": "Fechar",
+    "lastPass": "Passou pela última vez na execução #{{run}} ({{sha}})",
+    "newestResults": "Mostrando os {{shown}} resultados mais recentes de {{total}}.",
+    "mixed": "passou e falhou",
+    "open": "Histórico de testes",
+    "status": {
+      "passed": "Aprovado",
+      "failed": "Falhou",
+      "errored": "Erro",
+      "skipped": "Ignorado"
+    }
   }
 }

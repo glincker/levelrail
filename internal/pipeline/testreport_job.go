@@ -66,7 +66,7 @@ func (jr *jobRun) collectTestReports(ctx context.Context) {
 		return
 	}
 	if b.history {
-		if err := history.RecordPipelineTestResults(context.WithoutCancel(ctx), jr.run.PipelineID, jr.run.ID, jr.row.Key, b.cases, lim.History, rep.CreatedAt); err != nil {
+		if err := history.RecordPipelineTestResults(context.WithoutCancel(ctx), jr.run.PipelineID, jr.run.ID, testHistoryKey(jr.jd, jr.row.Key, jr.row.MatrixJSON), b.cases, lim.History, rep.CreatedAt); err != nil {
 			jr.e.cfg.Logger.Warn("pipeline: record test history failed", slog.String("run_id", jr.run.ID), slog.String("job_id", jr.row.ID), slog.String("error", err.Error()))
 		}
 	}

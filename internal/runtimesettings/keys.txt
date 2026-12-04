@@ -795,6 +795,7 @@ perf.statement_timing
 pipelines.check_runs
 pipelines.finally_timeout
 pipelines.fork_runs_on_control_plane
+pipelines.max_parallel
 pipelines.oidc_listen_port
 pipelines.placement.shared_slots
 pipelines.pr_comment

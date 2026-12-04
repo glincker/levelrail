@@ -166,6 +166,7 @@
         "services": { "type": "array", "items": { "$ref": "#/$defs/service" } },
         "runs_on": { "$ref": "#/$defs/stringOrList" },
         "env": { "$ref": "#/$defs/stringMap" },
+        "parallel": { "type": "integer", "minimum": 1, "maximum": 256 },
         "matrix": {
           "type": "object",
           "properties": {

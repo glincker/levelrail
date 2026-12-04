@@ -271,16 +271,18 @@ type Job struct {
 	Image string     `yaml:"image,omitempty" json:"image,omitempty"`
 	Node  string     `yaml:"node,omitempty" json:"node,omitempty"`
 	// RunsOn lists node labels ("key" or "key=value") a job without node requires.
-	RunsOn          StringList        `yaml:"runs_on,omitempty" json:"runs_on,omitempty"`
-	Env             map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
-	Matrix          *Matrix           `yaml:"matrix,omitempty" json:"matrix,omitempty"`
-	Resources       *Resources        `yaml:"resources,omitempty" json:"resources,omitempty"`
-	Timeout         Duration          `yaml:"timeout,omitempty" json:"timeout,omitempty"`
-	Retries         int               `yaml:"retries,omitempty" json:"retries,omitempty"`
-	ContinueOnError bool              `yaml:"continue_on_error,omitempty" json:"continue_on_error,omitempty"`
-	Checkout        *bool             `yaml:"checkout,omitempty" json:"checkout,omitempty"`
-	Cache           []CacheSpec       `yaml:"cache,omitempty" json:"cache,omitempty"`
-	OIDC            *OIDCRequest      `yaml:"oidc,omitempty" json:"oidc,omitempty"`
+	RunsOn StringList        `yaml:"runs_on,omitempty" json:"runs_on,omitempty"`
+	Env    map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
+	Matrix *Matrix           `yaml:"matrix,omitempty" json:"matrix,omitempty"`
+	// Parallel runs the job as this many shards, told apart by CI_NODE_INDEX and CI_NODE_TOTAL.
+	Parallel        int          `yaml:"parallel,omitempty" json:"parallel,omitempty"`
+	Resources       *Resources   `yaml:"resources,omitempty" json:"resources,omitempty"`
+	Timeout         Duration     `yaml:"timeout,omitempty" json:"timeout,omitempty"`
+	Retries         int          `yaml:"retries,omitempty" json:"retries,omitempty"`
+	ContinueOnError bool         `yaml:"continue_on_error,omitempty" json:"continue_on_error,omitempty"`
+	Checkout        *bool        `yaml:"checkout,omitempty" json:"checkout,omitempty"`
+	Cache           []CacheSpec  `yaml:"cache,omitempty" json:"cache,omitempty"`
+	OIDC            *OIDCRequest `yaml:"oidc,omitempty" json:"oidc,omitempty"`
 	// Artifacts lists workspace paths stored when the job succeeds and
 	// restored into the workspace of every job that needs this one.
 	Artifacts StringList `yaml:"artifacts,omitempty" json:"artifacts,omitempty"`

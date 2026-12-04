@@ -386,6 +386,36 @@ Limits:
 - Services get no published ports, volumes, host paths, host network, extra privileges or Docker socket. They use the instance's container hardening, with `NET_RAW` and `MKNOD` also dropped.
 - The checkout and `build`, `deploy` and other control steps do not join the service network.
 
+### Parallel shards
+
+`parallel: N` runs a job as N copies that share everything but two variables: `CI_NODE_INDEX` (1 to N) and `CI_NODE_TOTAL` (N). Your script decides what each copy runs.
+
+```yaml
+jobs:
+  test:
+    image: python:3.12
+    parallel: 4
+    services:
+      - name: db
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+    steps:
+      - run: |
+          find tests -name 'test_*.py' | sort |
+            awk -v i="$CI_NODE_INDEX" -v n="$CI_NODE_TOTAL" 'NR % n == i - 1' > shard.txt
+          pip install pytest && xargs pytest < shard.txt
+```
+
+- Each shard is its own job instance named `test[node_index=1,node_total=4]`, with its own container and services. It combines with `matrix`, and shards count against the same concurrency, node slot and resource limits as any other job.
+- A job that `needs` a sharded job waits for every shard.
+- `parallel` may be at most `pipelines.max_parallel` (default 16, up to 256), and times the matrix size at most 256. A run asking for more fails. With `parallel`, `node_index` and `node_total` cannot be matrix names.
+- [Test history](#test-history-page) is recorded under the job without the shard, so a test keeps its history when it moves to another shard.
+
+### Test history page
+
+On a saved pipeline, **Test history** lists every recorded test, with views for flaky and newly failing tests. Search, job, ref, view and the opened test are kept in the URL, so a link shows the same list. The page says when only the newest results were read.
+
 ### Finally steps
 
 A job's `finally` list runs after its `steps`, whether they succeeded, failed, timed out, or were cancelled. The block has its own limit, `finally_timeout`, separate from the job `timeout`. The runtime setting `pipelines.finally_timeout` (default 10m, seeded by `APP_PIPELINE_FINALLY_TIMEOUT`) is both the default and the maximum. A failed or cancelled job keeps that result and reason. A succeeded job with a failing `finally` step fails, unless the step sets `continue_on_error`. Cancelling stops the main steps and still runs `finally`; cancel again to stop the block too. After a control plane restart only the unfinished `finally` steps run, and the main result is kept.

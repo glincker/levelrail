@@ -588,6 +588,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_CHECK_RUNS` | [`pipelines.check_runs`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
 | `APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE` | [`pipelines.fork_runs_on_control_plane`](/runtime-settings#deploys) | `false` |
+| `APP_PIPELINE_MAX_PARALLEL` | [`pipelines.max_parallel`](/runtime-settings#deploys) | `16` |
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_PR_COMMENT` | [`pipelines.pr_comment`](/runtime-settings#deploys) | `false` |
 | `APP_PIPELINE_PR_COMMENT_EXCERPT_LINES` | [`pipelines.pr_comment_excerpt_lines`](/runtime-settings#deploys) | `15` |

@@ -288,5 +288,37 @@
     "skipped": "{{value}} übersprungen",
     "truncated": "Diese Ergebnisse sind unvollständig, weil ein Berichtslimit erreicht wurde.",
     "noDetail": "Es wurde keine Fehlermeldung gespeichert."
+  },
+  "testHistory": {
+    "title": "Testverlauf: {{name}}",
+    "back": "Zurück zur Pipeline",
+    "latestRun": "Bewertet gegen Lauf #{{run}}.",
+    "list": "Testliste",
+    "all": "Alle",
+    "flaky": "Instabil",
+    "newFailures": "Neu fehlschlagend",
+    "q": "Tests suchen",
+    "job": "Job",
+    "ref": "Branch oder Ref",
+    "newBadge": "Neuer Fehler",
+    "counts": "{{passed}} bestanden, {{failed}} fehlgeschlagen, {{skipped}} übersprungen",
+    "ms": "{{value}} ms",
+    "range": "{{from}} bis {{to}} von {{total}}",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "empty": "Keine passenden Tests.",
+    "truncated": "Nur die neuesten Ergebnisse wurden gelesen. Ältere fehlen.",
+    "detail": "Testdetails",
+    "close": "Schließen",
+    "lastPass": "Zuletzt bestanden in Lauf #{{run}} ({{sha}})",
+    "newestResults": "Die neuesten {{shown}} von {{total}} Ergebnissen.",
+    "mixed": "bestanden und fehlgeschlagen",
+    "open": "Testverlauf",
+    "status": {
+      "passed": "Bestanden",
+      "failed": "Fehlgeschlagen",
+      "errored": "Fehler",
+      "skipped": "Übersprungen"
+    }
   }
 }
