@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
@@ -16,6 +17,10 @@ import (
 
 type testReportStore interface {
 	SavePipelineTestReport(ctx context.Context, r store.PipelineTestReport) error
+}
+
+type testHistoryStore interface {
+	RecordPipelineTestResults(ctx context.Context, pipelineID, runID, jobKey string, cases []store.PipelineTestCase, lim store.PipelineTestHistoryLimits, now time.Time) error
 }
 
 // reportTarOverhead is the tar header and padding allowance per report file.
@@ -43,6 +48,9 @@ func (jr *jobRun) collectTestReports(ctx context.Context) {
 	if b.withhold {
 		b.warn("reports", "failure text withheld because the job's secrets could not be resolved for redaction")
 	}
+	// Fork code writes its own reports, so it must not shape or evict the trusted history.
+	history, canRecord := jr.e.cfg.Store.(testHistoryStore)
+	b.history = canRecord && !b.withhold && lim.History.MaxCases > 0 && jr.run.Isolation != store.PipelineIsolationFork
 	left := lim.MaxBytes
 	seen := map[string]bool{}
 	for _, spec := range jr.jd.Reports {
@@ -56,6 +64,11 @@ func (jr *jobRun) collectTestReports(ctx context.Context) {
 	if err := st.SavePipelineTestReport(context.WithoutCancel(ctx), rep); err != nil {
 		jr.e.cfg.Logger.Warn("pipeline: store test report failed", slog.String("run_id", jr.run.ID), slog.String("job_id", jr.row.ID), slog.String("error", err.Error()))
 		return
+	}
+	if b.history {
+		if err := history.RecordPipelineTestResults(context.WithoutCancel(ctx), jr.run.PipelineID, jr.run.ID, jr.row.Key, b.cases, lim.History, rep.CreatedAt); err != nil {
+			jr.e.cfg.Logger.Warn("pipeline: record test history failed", slog.String("run_id", jr.run.ID), slog.String("job_id", jr.row.ID), slog.String("error", err.Error()))
+		}
 	}
 	jr.logJob(fmt.Sprintf("test report: %d tests, %d failed, %d errors, %d skipped from %d files", rep.Total, rep.Failed, rep.Errored, rep.Skipped, rep.Files))
 }

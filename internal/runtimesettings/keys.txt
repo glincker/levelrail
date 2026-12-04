@@ -801,6 +801,11 @@ pipelines.status_links
 pipelines.step_cache.max_bytes
 pipelines.step_cache.ttl
 pipelines.stream_poll
+pipelines.test_history.flaky_flips
+pipelines.test_history.keep_runs
+pipelines.test_history.max_cases
+pipelines.test_history.max_rows
+pipelines.test_history.max_total_rows
 pipelines.test_reports.check_failures
 pipelines.test_reports.max_bytes
 pipelines.test_reports.max_cases
