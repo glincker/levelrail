@@ -11,6 +11,7 @@ import (
 // repairProposals turns diagnosed causes into proposals, ending with a plain
 // redeploy. clean masks secrets in free text; no secret-looking value is kept.
 func repairProposals(causes []diagnose.Cause, clean func(string) string) []fixit.RepairProposal {
+	// ref: aa024726a908
 	if clean == nil {
 		clean = func(s string) string { return s }
 	}
