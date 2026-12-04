@@ -142,6 +142,25 @@ func TestSendEventRouteFailuresStayPerChannel(t *testing.T) {
 	}
 }
 
+type brokenOwners struct{ fakeRoutes }
+
+func (brokenOwners) OwnerOfApp(context.Context, string) (*store.ResourceOwner, error) {
+	return nil, errors.New("lookup failed")
+}
+
+func TestSendEventOwnerLookupFailureSkipsRoutes(t *testing.T) {
+	src := brokenOwners{fakeRoutes{routes: []store.AlertRoute{{ID: "1", ChannelID: "a", Enabled: true}, {ID: "d", ChannelID: "def", Enabled: true, Default: true}}}}
+	var got []string
+	e := &Engine{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), rules: noDeliveryStore{}, newNotifier: func(Rule) Notifier { return captureNotifier{&got} }}
+	e.SetAlertRouting(src, src)
+	if err := e.sendEvent(context.Background(), Event{Rule: Rule{ID: "r", ResourceID: "service:web", ChannelID: "own"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, []string{"own"}) {
+		t.Fatalf("got %v, want only the own channel", got)
+	}
+}
+
 type noDeliveryStore struct{ RuleStore }
 
 func (noDeliveryStore) RecordNotificationDelivery(context.Context, NotificationDelivery) error {

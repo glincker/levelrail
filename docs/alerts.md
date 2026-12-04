@@ -124,6 +124,7 @@ levelrail-cli alerts routes preview --app web --severity critical
 - The default route takes no matchers. It applies only when an alert would otherwise reach no channel, including when the matched channel is disabled or deleted.
 - A channel that belongs to a project only receives alerts about apps in that project. Node, domain and platform alerts only go to channels without a project, and only match routes without an app, project or team.
 - An app route also records the app's team. If an app with the same name is later created in another team, the route does not match it.
+- If the app's project and team cannot be looked up, no route is applied to that alert; the rule's own destination still receives it.
 - Routes apply to alert rules. Deploy notifications keep their own targets. Escalations go only to the escalation channel.
 - Silences and maintenance windows apply before routing. A routed channel in quiet hours does not receive a non critical alert later: the skipped delivery is recorded on the channel. Routed channel failures, quiet hours and rate limits are recorded on that channel only and never mark the rule's own notification as failed or hold back its resolved notice.
 

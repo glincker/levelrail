@@ -113,7 +113,7 @@ type RouteChannelSource interface {
 	ListNotificationChannels(ctx context.Context) ([]NotificationChannel, error)
 }
 
-// SubjectForRule describes a rule's alert. A failed owner lookup leaves project and team empty, which fails closed.
+// SubjectForRule describes a rule's alert. Callers must not plan routes when it returns an error.
 func SubjectForRule(ctx context.Context, src AlertRouteSource, r Rule) (RouteSubject, error) {
 	s := RouteSubject{Severity: severityOrDefault(r.Severity), Kind: string(r.Kind)}
 	app, ok := strings.CutPrefix(r.ResourceID, "service:")
@@ -183,9 +183,14 @@ func (e *Engine) routedRules(ctx context.Context, ev Event) ([]Rule, error) {
 	var errs []error
 	seen := map[string]bool{}
 	for _, m := range matched {
-		s, ownerErr := SubjectForRule(ctx, e.routing.routes, m)
+		s, err := SubjectForRule(ctx, e.routing.routes, m)
+		if err != nil {
+			// A partial subject could match unscoped or default routes meant for other alerts.
+			errs = append(errs, err)
+			continue
+		}
 		plan, err := BuildRoutePlan(ctx, e.routing.routes, e.routing.channels, s, r.ChannelID, hasOwnDestination(r))
-		errs = append(errs, ownerErr, err)
+		errs = append(errs, err)
 		for _, t := range plan.Deliver {
 			if seen[t.Channel.ID] {
 				continue
