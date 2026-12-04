@@ -795,7 +795,13 @@ pipelines.pr_comment
 pipelines.pr_comment_excerpt_lines
 pipelines.report_retry_after
 pipelines.restricted_pids_limit
+pipelines.service_cpu_millis
 pipelines.service_health_timeout
+pipelines.service_max_cpu_millis
+pipelines.service_max_memory_mib
+pipelines.service_max_per_job
+pipelines.service_memory_mib
+pipelines.service_pids_limit
 pipelines.status_link_ttl
 pipelines.status_links
 pipelines.step_cache.max_bytes

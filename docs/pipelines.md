@@ -373,7 +373,7 @@ jobs:
 | `env` | Environment variables. Expressions, including `secrets.*`, are allowed. |
 | `command` | Optional list of arguments that replaces the image's default command. |
 | `health.command` | Shell command run inside the service (the image needs `sh`) until it exits 0. Without it, the service only has to stay running, or pass the image's own health check. |
-| `health.interval`, `health.timeout` | Time between checks (default 1s), and a shorter wait than the setting. |
+| `health.interval`, `health.timeout` | Time between checks (default and minimum 1s), and a shorter wait than the setting. |
 
 Services start in the listed order, and each must be healthy before the next. A service that exits or is not healthy within `pipelines.service_health_timeout` (default 2m) fails the job with its name and the end of its log. Each job, including each matrix instance, gets its own private network. The containers, their anonymous volumes and the network are removed when the job ends, fails, is cancelled or times out, and leftovers from a control plane crash are removed after the restart.
 
@@ -381,6 +381,8 @@ Limits:
 
 - Services run only on the control plane's own node. A job that names another node fails, and `runs_on` cannot be combined with `services`.
 - Untrusted runs (fork pull requests, `secrets: none`) cannot use services.
+- A job with services waits while the control plane has no free job slot.
+- A job may declare `pipelines.service_max_per_job` services (default 5). Each gets `pipelines.service_memory_mib` (1024), `pipelines.service_cpu_millis` (1000) and `pipelines.service_pids_limit` (1024). The job's `resources` replaces the memory and CPU defaults for each service, up to `pipelines.service_max_memory_mib` (4096) and `pipelines.service_max_cpu_millis` (4000).
 - Services get no published ports, volumes, host paths, host network, extra privileges or Docker socket. They use the instance's container hardening, with `NET_RAW` and `MKNOD` also dropped.
 - The checkout and `build`, `deploy` and other control steps do not join the service network.
 

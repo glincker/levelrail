@@ -54,6 +54,28 @@ func envDuration(name string, def time.Duration) time.Duration {
 	return def
 }
 
+func pipelineServiceLimits(ctx context.Context, rs *runtimesettings.Service) pipeline.ServiceLimits {
+	mib := func(key string) int64 { return int64(rs.Limit(ctx, key)) << 20 }
+	nano := func(key string) int64 { return int64(rs.Limit(ctx, key)) * 1e6 }
+	return pipeline.ServiceLimits{
+		MaxPerJob:      rs.Limit(ctx, runtimesettings.KeyPipelineServiceMaxPerJob),
+		MemoryBytes:    mib(runtimesettings.KeyPipelineServiceMemory),
+		MaxMemoryBytes: mib(runtimesettings.KeyPipelineServiceMaxMemory),
+		NanoCPUs:       nano(runtimesettings.KeyPipelineServiceCPU),
+		MaxNanoCPUs:    nano(runtimesettings.KeyPipelineServiceMaxCPU),
+		PidsLimit:      int64(rs.Limit(ctx, runtimesettings.KeyPipelineServicePids)),
+	}
+}
+
+// pipelineInstanceID returns "" on error, which only keeps leftovers of pruned runs in place.
+func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) string {
+	id, err := db.GetOrCreateInstanceID(ctx)
+	if err != nil {
+		logger.Warn("pipeline: read instance id failed", slog.String("error", err.Error()))
+	}
+	return id
+}
+
 // startPipelines builds the pipeline engine and scheduler, attaches them to
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
@@ -93,6 +115,10 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		ServiceHealthTimeout: func(ctx context.Context) time.Duration {
 			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineServiceHealthTimeout)
 		},
+		ServiceLimits: func(ctx context.Context) pipeline.ServiceLimits {
+			return pipelineServiceLimits(ctx, acts.settings)
+		},
+		InstanceID: pipelineInstanceID(ctx, db, logger),
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,
 		NamePrefix: b.ShortName,

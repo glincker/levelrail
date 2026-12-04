@@ -3,9 +3,11 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"path/filepath"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -68,5 +70,22 @@ func TestPipelineSlots_NilLoadsAndSlotsMeanUnknown(t *testing.T) {
 	got := pipelineSlots(context.Background(), []build.NodeInfo{{ID: "n1"}}, pipeline.PlacementRequest{}, rs, nil, nil)
 	if got[0].SlotsUsed != 0 || got[0].SlotsTotal != 0 {
 		t.Errorf("n1 = %+v, want zero usage and unknown total", got[0])
+	}
+}
+
+func TestPipelinePlacer_LocalOnlyJobWaitsForASlot(t *testing.T) {
+	ctx := t.Context()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "state.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	place := pipelinePlacer(db, agent.NewRegistry(), nil, slotSettings(t, false), nil, func(context.Context) int { return 1 })
+	var wait *pipeline.WaitError
+	if _, err := place(ctx, pipeline.PlacementRequest{LocalOnly: true, Active: map[string]int{"": 1}}); !errors.As(err, &wait) {
+		t.Errorf("full control plane: err = %v, want a wait", err)
+	}
+	if got, err := place(ctx, pipeline.PlacementRequest{LocalOnly: true}); err != nil || got.NodeID != "" {
+		t.Errorf("free control plane: %+v, %v", got, err)
 	}
 }

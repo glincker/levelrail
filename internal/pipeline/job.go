@@ -129,6 +129,10 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 			jr.resetForRetry(ctx, attempt)
 		}
 		cancelled := errors.Is(context.Cause(ctx), errRunCancelled)
+		// A parked job holds no containers or network; the resumed job recreates its services.
+		if res == outcomeWaiting && len(jd.Services) > 0 {
+			jr.teardown(cleanupCtx)
+		}
 		if res == outcomeWaiting || (ctx.Err() != nil && !cancelled) {
 			return
 		}

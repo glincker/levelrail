@@ -590,7 +590,13 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_PR_COMMENT_EXCERPT_LINES` | [`pipelines.pr_comment_excerpt_lines`](/runtime-settings#deploys) | `15` |
 | `APP_PIPELINE_REPORT_RETRY_AFTER` | [`pipelines.report_retry_after`](/runtime-settings#deploys) | `1m` |
 | `APP_PIPELINE_RESTRICTED_PIDS_LIMIT` | [`pipelines.restricted_pids_limit`](/runtime-settings#deploys) | `1024` |
+| `APP_PIPELINE_SERVICE_CPU_MILLIS` | [`pipelines.service_cpu_millis`](/runtime-settings#deploys) | `1000` |
 | `APP_PIPELINE_SERVICE_HEALTH_TIMEOUT` | [`pipelines.service_health_timeout`](/runtime-settings#deploys) | `2m0s` |
+| `APP_PIPELINE_SERVICE_MAX_CPU_MILLIS` | [`pipelines.service_max_cpu_millis`](/runtime-settings#deploys) | `4000` |
+| `APP_PIPELINE_SERVICE_MAX_MEMORY_MIB` | [`pipelines.service_max_memory_mib`](/runtime-settings#deploys) | `4096` |
+| `APP_PIPELINE_SERVICE_MAX_PER_JOB` | [`pipelines.service_max_per_job`](/runtime-settings#deploys) | `5` |
+| `APP_PIPELINE_SERVICE_MEMORY_MIB` | [`pipelines.service_memory_mib`](/runtime-settings#deploys) | `1024` |
+| `APP_PIPELINE_SERVICE_PIDS_LIMIT` | [`pipelines.service_pids_limit`](/runtime-settings#deploys) | `1024` |
 | `APP_PIPELINE_TEST_HISTORY_FLAKY_FLIPS` | [`pipelines.test_history.flaky_flips`](/runtime-settings#deploys) | `3` |
 | `APP_PIPELINE_TEST_HISTORY_KEEP_RUNS` | [`pipelines.test_history.keep_runs`](/runtime-settings#deploys) | `30` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_CASES` | [`pipelines.test_history.max_cases`](/runtime-settings#deploys) | `5000` |

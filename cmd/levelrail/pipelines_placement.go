@@ -26,6 +26,9 @@ func pipelinePlacer(db *store.DB, agentRegistry *agent.Registry, hostReports *ag
 			if ok && policy.ControlPlane == build.ControlPlaneNever {
 				return pipeline.Placement{}, errors.New("services run only on the control plane's own node, and build placement keeps jobs off it")
 			}
+			if err := localSlotWait(ctx, source, req, rs, loads, slots); err != nil {
+				return pipeline.Placement{}, err
+			}
 			return pipeline.Placement{Reason: "control plane: the job declares services"}, nil
 		}
 		nodes, err := source(ctx)
@@ -58,6 +61,21 @@ func pipelinePlacer(db *store.DB, agentRegistry *agent.Registry, hostReports *ag
 		}
 		return pipeline.Placement{NodeID: d.Node, Reason: d.Reason}, nil
 	}
+}
+
+// localSlotWait holds a control plane only job while the control plane's build slots are all taken.
+func localSlotWait(ctx context.Context, source build.NodeSource, req pipeline.PlacementRequest, rs *runtimesettings.Service, loads func() []build.NodeLoad, slots func(context.Context) int) error {
+	nodes, err := source(ctx)
+	if err != nil {
+		return fmt.Errorf("list build nodes: %w", err)
+	}
+	nodes = slices.DeleteFunc(nodes, func(n build.NodeInfo) bool { return !n.Local })
+	for _, n := range pipelineSlots(ctx, nodes, req, rs, loads, slots) {
+		if n.SlotsTotal > 0 && n.SlotsUsed+n.Waiting >= n.SlotsTotal {
+			return &pipeline.WaitError{Reason: fmt.Sprintf("the control plane has no free job slot (%d of %d taken)", n.SlotsUsed+n.Waiting, n.SlotsTotal)}
+		}
+	}
+	return nil
 }
 
 // pipelineSlots applies build slot usage when slots are shared, otherwise this engine's own job counts.

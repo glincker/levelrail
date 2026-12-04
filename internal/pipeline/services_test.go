@@ -8,8 +8,10 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -244,5 +246,86 @@ func TestServicesValidate(t *testing.T) {
 		if _, issues := Validate([]byte(strings.Replace(serviceYAML, tc.old, tc.new, 1))); len(issues) == 0 {
 			t.Errorf("%s: accepted", tc.name)
 		}
+	}
+}
+
+func TestServicesRemovedWhileParkedAtApproval(t *testing.T) {
+	hs, fs := serviceHarness(t, func(string) execResult { return execResult{} })
+	yaml := strings.Replace(serviceYAML, "      - run: go test ./...\n", "      - run: go build ./...\n      - uses: approval\n      - run: go test ./...\n", 1)
+	id := hs.start(hs.save(serviceYAML), StartOptions{}).ID
+	// Validation keeps approvals ahead of container steps, so the stored run is rewritten to park with services up.
+	if _, err := hs.db.ExecContext(context.Background(), `UPDATE pipeline_runs SET definition = ? WHERE id = ?`, yaml, id); err != nil {
+		t.Fatal(err)
+	}
+	hs.until(id, func(store.PipelineRun) bool {
+		a, err := hs.db.ListPipelineApprovals(context.Background(), id)
+		return err == nil && len(a) == 1
+	})
+	hs.e.Wait()
+	fs.assertClean(t)
+	approvals, err := hs.db.ListPipelineApprovals(context.Background(), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hs.db.DecidePipelineApproval(context.Background(), approvals[0].ID, "approved", "root", "", hs.e.cfg.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if r := hs.done(id); r.Status != store.PipelineStatusSucceeded {
+		t.Fatalf("status = %s %q\n%s", r.Status, r.Reason, hs.dump(id))
+	}
+	if len(fs.created) != 4 {
+		t.Errorf("created %d containers, want services recreated on resume", len(fs.created))
+	}
+	fs.assertClean(t)
+}
+
+func TestServicesCaps(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		resources *Resources
+		mem, cpu  int64
+	}{
+		{"default", nil, 1 << 30, 1e9},
+		{"lowered", &Resources{Memory: "256Mi", CPU: 0.5}, 256 << 20, 5e8},
+		{"raised to ceiling", &Resources{Memory: "64Gi", CPU: 64}, 4 << 30, 4e9},
+		{"floor", &Resources{Memory: "1Ki", CPU: 0.001}, 64 << 20, 1e8},
+	} {
+		got := DefaultServiceLimits.resources(tc.resources)
+		if got.MemoryBytes != tc.mem || got.NanoCPUs != tc.cpu {
+			t.Errorf("%s: %+v", tc.name, got)
+		}
+	}
+	hs, fs := serviceHarness(t, func(string) execResult { return execResult{} })
+	hs.done(hs.start(hs.save(serviceYAML), StartOptions{}).ID)
+	if svc := fs.created[0]; svc.Resources == nil || svc.Resources.MemoryBytes != 1<<30 || svc.PidsLimit != 1024 {
+		t.Errorf("service limits = %+v pids %d", svc.Resources, svc.PidsLimit)
+	}
+	hs.e.cfg.ServiceLimits = func(context.Context) ServiceLimits { return ServiceLimits{} }
+	if r := hs.done(hs.start(hs.save(strings.Replace(serviceYAML, "version: 1\n", "version: 1\nname: capped\n", 1)), StartOptions{}).ID); r.Status != store.PipelineStatusFailed || !strings.Contains(r.Reason, "service_max_per_job") {
+		t.Errorf("status = %s %q", r.Status, r.Reason)
+	}
+	for in, want := range map[Duration]time.Duration{0: time.Second, Duration(time.Millisecond): time.Second, Duration(3 * time.Second): 3 * time.Second} {
+		if got := servicePoll(Service{Health: &ServiceHealth{Interval: in}}); got != want {
+			t.Errorf("poll(%v) = %v", in, got)
+		}
+	}
+}
+
+func TestServicesReaperRemovesPrunedRunsOfThisInstanceOnly(t *testing.T) {
+	hs, fs := serviceHarness(t, func(string) execResult { return execResult{} })
+	e, ctx := hs.e, context.Background()
+	e.cfg.InstanceID = "mine"
+	for _, ids := range [][2]string{{"pruned-run", "pruned-job"}, {"other-run", "other-job"}} {
+		labels := e.serviceLabels(ids[0], ids[1])
+		if ids[0] == "other-run" {
+			labels[spec.InstanceLabelKey] = "theirs"
+		}
+		_, _ = fs.EnsureLabeledNetwork(ctx, e.serviceNetwork(ids[0], ids[1]), labels)
+		svc := map[string]string{e.serviceLabel(): "db", e.runLabel(): ids[0]}
+		_, _ = fs.Create(ctx, docker.ContainerSpec{Name: e.serviceContainerPrefix(ids[0], ids[1]) + "db", Labels: svc})
+	}
+	e.reapServices(ctx)
+	if len(fs.networks) != 1 || fs.liveContainers() != 1 || fs.networks[e.serviceNetwork("other-run", "other-job")] == nil {
+		t.Errorf("networks=%v containers=%d", fs.networks, fs.liveContainers())
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -29,7 +30,7 @@ type ServiceRuntime interface {
 
 const (
 	defaultServiceHealthTimeout = 2 * time.Minute
-	defaultServiceHealthPoll    = time.Second
+	minServiceHealthPoll        = time.Second
 	serviceLogTailLines         = 20
 )
 
@@ -38,6 +39,53 @@ var (
 	errServicesRemote    = errors.New("services run only on the control plane's own node: remove the job's node or name the control plane")
 	errServicesOff       = errors.New("services are not configured on this control plane")
 )
+
+// ServiceLimits bounds a job's service containers.
+type ServiceLimits struct {
+	MaxPerJob      int
+	MemoryBytes    int64
+	MaxMemoryBytes int64
+	NanoCPUs       int64
+	MaxNanoCPUs    int64
+	PidsLimit      int64
+}
+
+// DefaultServiceLimits applies when no settings reader is wired.
+var DefaultServiceLimits = ServiceLimits{MaxPerJob: 5, MemoryBytes: 1 << 30, MaxMemoryBytes: 4 << 30, NanoCPUs: 1e9, MaxNanoCPUs: 4e9, PidsLimit: 1024}
+
+// Smallest limits a job may lower a service to; Docker refuses far smaller memory values.
+const (
+	minServiceMemoryBytes int64 = 64 << 20
+	minServiceNanoCPUs    int64 = 1e8
+)
+
+func (e *Engine) serviceLimits(ctx context.Context) ServiceLimits {
+	if f := e.cfg.ServiceLimits; f != nil {
+		return f(ctx)
+	}
+	return DefaultServiceLimits
+}
+
+// boundService picks the job's own value over the default, never above the ceiling.
+func boundService(want, def, floor, ceil int64) int64 {
+	v := def
+	if want > 0 {
+		v = max(want, floor)
+	}
+	return min(v, ceil)
+}
+
+func (l ServiceLimits) resources(r *Resources) *docker.Resources {
+	var mem, cpu int64
+	if r != nil {
+		mem, _ = parseMemory(r.Memory)
+		cpu = int64(r.CPU * 1e9)
+	}
+	return &docker.Resources{
+		MemoryBytes: boundService(mem, l.MemoryBytes, minServiceMemoryBytes, l.MaxMemoryBytes),
+		NanoCPUs:    boundService(cpu, l.NanoCPUs, minServiceNanoCPUs, l.MaxNanoCPUs),
+	}
+}
 
 // serviceDroppedCaps are never needed by a database or cache and matter on a shared network.
 var serviceDroppedCaps = []string{"MKNOD", "NET_RAW"}
@@ -75,7 +123,11 @@ func (e *Engine) serviceLabel() string    { return e.cfg.NamePrefix + ".pipeline
 func (e *Engine) serviceJobLabel() string { return e.cfg.NamePrefix + ".pipeline.service-job" }
 
 func (e *Engine) serviceLabels(runID, jobID string) map[string]string {
-	return map[string]string{e.runLabel(): runID, e.serviceJobLabel(): jobID}
+	labels := map[string]string{e.runLabel(): runID, e.serviceJobLabel(): jobID}
+	if e.cfg.InstanceID != "" {
+		labels[spec.InstanceLabelKey] = e.cfg.InstanceID
+	}
+	return labels
 }
 
 // startServices creates the job's network and starts each service, waiting for it before the next.
@@ -87,20 +139,24 @@ func (jr *jobRun) startServices(ctx context.Context) error {
 	if err := e.refuseServices(jr.run, jr.jd, jr.row.NodeID); err != nil {
 		return err
 	}
+	limits := e.serviceLimits(ctx)
+	if n := len(jr.jd.Services); n > limits.MaxPerJob {
+		return fmt.Errorf("job declares %d services, more than the %d allowed by the pipelines.service_max_per_job setting", n, limits.MaxPerJob)
+	}
 	e.removeServices(ctx, jr.run.ID, jr.row.ID, jr.row.NodeID)
 	network := e.serviceNetwork(jr.run.ID, jr.row.ID)
 	if _, err := e.cfg.Services.EnsureLabeledNetwork(ctx, network, e.serviceLabels(jr.run.ID, jr.row.ID)); err != nil {
 		return fmt.Errorf("create service network: %w", err)
 	}
 	for _, svc := range jr.jd.Services {
-		if err := jr.startService(ctx, network, svc); err != nil {
+		if err := jr.startService(ctx, network, svc, limits); err != nil {
 			return fmt.Errorf("service %q: %w", svc.Name, err)
 		}
 	}
 	return nil
 }
 
-func (jr *jobRun) serviceSpec(ctx context.Context, network string, svc Service) (docker.ContainerSpec, error) {
+func (jr *jobRun) serviceSpec(ctx context.Context, network string, svc Service, limits ServiceLimits) (docker.ContainerSpec, error) {
 	e := jr.e
 	sc, err := jr.stepScope(ctx, Step{Env: svc.Env})
 	if err != nil {
@@ -124,17 +180,20 @@ func (jr *jobRun) serviceSpec(ctx context.Context, network string, svc Service) 
 		Labels:  labels,
 		Network: &docker.NetworkAttachment{Name: network, Alias: svc.Name},
 		CapDrop: serviceDroppedCaps,
+
+		Resources: limits.resources(jr.jd.Resources),
+		PidsLimit: limits.PidsLimit,
 	}, nil
 }
 
-func (jr *jobRun) startService(ctx context.Context, network string, svc Service) error {
-	spec, err := jr.serviceSpec(ctx, network, svc)
+func (jr *jobRun) startService(ctx context.Context, network string, svc Service, limits ServiceLimits) error {
+	cspec, err := jr.serviceSpec(ctx, network, svc, limits)
 	if err != nil {
 		return err
 	}
 	rt := jr.e.cfg.Services
 	jr.logJob(fmt.Sprintf("starting service %s (%s)", svc.Name, svc.Image))
-	id, err := rt.Create(ctx, spec)
+	id, err := rt.Create(ctx, cspec)
 	if err != nil {
 		return fmt.Errorf("create: %w", err)
 	}
@@ -142,8 +201,8 @@ func (jr *jobRun) startService(ctx context.Context, network string, svc Service)
 		_ = rt.RemoveWithVolumes(context.WithoutCancel(ctx), id, true)
 		return fmt.Errorf("start: %w", err)
 	}
-	if err := jr.waitService(ctx, id, spec.Name, svc); err != nil {
-		jr.logServiceTail(context.WithoutCancel(ctx), spec.Name, svc.Name)
+	if err := jr.waitService(ctx, id, cspec.Name, svc); err != nil {
+		jr.logServiceTail(context.WithoutCancel(ctx), cspec.Name, svc.Name)
 		return err
 	}
 	jr.logJob(fmt.Sprintf("service %s is ready", svc.Name))
@@ -163,15 +222,20 @@ func (jr *jobRun) serviceTimeout(ctx context.Context, svc Service) time.Duration
 	return limit
 }
 
+// servicePoll is the time between health checks, never under the floor.
+func servicePoll(svc Service) time.Duration {
+	if h := svc.Health; h != nil {
+		return max(time.Duration(h.Interval), minServiceHealthPoll)
+	}
+	return minServiceHealthPoll
+}
+
 // waitService polls until the service is ready, it exits, or the wait runs out.
 func (jr *jobRun) waitService(ctx context.Context, id, name string, svc Service) error {
 	timeout := jr.serviceTimeout(ctx, svc)
 	wctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	poll := defaultServiceHealthPoll
-	if h := svc.Health; h != nil && h.Interval > 0 {
-		poll = time.Duration(h.Interval)
-	}
+	poll := servicePoll(svc)
 	last, running := "not checked yet", 0
 	for {
 		state, err := jr.e.cfg.Services.InspectByName(wctx, name)
@@ -284,8 +348,8 @@ func (e *Engine) removeServiceNetwork(ctx context.Context, runID, jobID, nodeID 
 	}
 }
 
-// reapServices removes what finished jobs left behind after a crash. A run
-// this database does not know may belong to another instance, so it is kept.
+// reapServices removes what finished or parked jobs left behind after a crash. A run this
+// database does not know is removed only when this instance's label marks it as pruned.
 func (e *Engine) reapServices(ctx context.Context) {
 	rt := e.cfg.Services
 	if rt == nil {
@@ -298,7 +362,8 @@ func (e *Engine) reapServices(ctx context.Context) {
 	}
 	for _, n := range found {
 		runID, jobID := n.Labels[e.runLabel()], n.Labels[e.serviceJobLabel()]
-		if runID == "" || jobID == "" || !e.serviceLeftover(ctx, runID, jobID) {
+		owned := e.cfg.InstanceID != "" && n.Labels[spec.InstanceLabelKey] == e.cfg.InstanceID
+		if runID == "" || jobID == "" || !e.serviceLeftover(ctx, runID, jobID, owned) {
 			continue
 		}
 		e.cfg.Logger.Info("pipeline: removing leftover services", slog.String("run_id", runID), slog.String("job_id", jobID))
@@ -306,7 +371,7 @@ func (e *Engine) reapServices(ctx context.Context) {
 	}
 }
 
-func (e *Engine) serviceLeftover(ctx context.Context, runID, jobID string) bool {
+func (e *Engine) serviceLeftover(ctx context.Context, runID, jobID string, owned bool) bool {
 	e.mu.Lock()
 	_, live := e.active[jobID]
 	e.mu.Unlock()
@@ -314,6 +379,9 @@ func (e *Engine) serviceLeftover(ctx context.Context, runID, jobID string) bool 
 		return false
 	}
 	run, err := e.cfg.Store.GetPipelineRun(ctx, runID)
+	if errors.Is(err, store.ErrPipelineRunNotFound) {
+		return owned
+	}
 	if err != nil {
 		return false
 	}
@@ -326,7 +394,7 @@ func (e *Engine) serviceLeftover(ctx context.Context, runID, jobID string) bool 
 	}
 	for _, j := range jobs {
 		if j.ID == jobID {
-			return store.IsPipelineTerminal(j.Status)
+			return store.IsPipelineTerminal(j.Status) || j.Status == store.PipelineStatusWaitingApproval
 		}
 	}
 	return false
