@@ -133,7 +133,7 @@ func dialProbe(ctx context.Context, addr string) error {
 
 // probeReady checks that the engine port accepts connections on the container
 // address. ok is false when the pass must end with res (still starting, or timed out).
-func (c *Controller) probeReady(ctx context.Context, state *docker.ContainerState, port int) (res reconcile.Result, ok bool) {
+func (c *Controller) probeReady(ctx context.Context, state *docker.ContainerState, engine string, port int) (res reconcile.Result, ok bool) {
 	_, watching := c.watchFor(state)
 	if state == nil || (c.prov == nil && !watching) {
 		return reconcile.Result{}, true
@@ -147,7 +147,9 @@ func (c *Controller) probeReady(ctx context.Context, state *docker.ContainerStat
 	}
 	// Docker Desktop does not route container IPs to the host, so a host-side
 	// dial can never succeed there.
-	if ip == "" || (c.probe == nil && runtime.GOOS != "linux") {
+	// DocumentDB is probed by exec, so it needs no address and works on every host OS.
+	execProbe := engine == store.EngineDocumentDB
+	if !execProbe && (ip == "" || (c.probe == nil && runtime.GOOS != "linux")) {
 		c.shared.clearWatch(c.dbName)
 		c.prov.Done(dbprovision.StepWaitReady, "container is running")
 		return reconcile.Result{}, true
@@ -155,6 +157,9 @@ func (c *Controller) probeReady(ctx context.Context, state *docker.ContainerStat
 	probe := c.probe
 	if probe == nil {
 		probe = dialProbe
+	}
+	if execProbe {
+		probe = func(ctx context.Context, _ string) error { return c.documentDBReady(ctx, state.ID) }
 	}
 	addr := net.JoinHostPort(ip, strconv.Itoa(port))
 	err := probe(ctx, addr)
@@ -165,10 +170,10 @@ func (c *Controller) probeReady(ctx context.Context, state *docker.ContainerStat
 	}
 	if w, ok := c.watchFor(state); ok {
 		if c.clock().Sub(w.started) > durationFromEnv(EnvReadyTimeout, defaultReadyTimeout) {
-			return notReady(reasonNotAccepting, fmt.Errorf("the database did not accept connections on port %d in time after new engine parameters: %w", port, err)), false
+			return notReady(reasonNotAccepting, fmt.Errorf("the database did not accept connections on port %d in time after new engine parameters: %w", port, c.withLastOutput(ctx, err))), false
 		}
 	} else if !state.Created.IsZero() && time.Since(state.Created) > durationFromEnv(EnvReadyTimeout, defaultReadyTimeout) {
-		return notReady(reasonNotAccepting, fmt.Errorf("the database did not accept connections on port %d in time: %w", port, err)), false
+		return notReady(reasonNotAccepting, fmt.Errorf("the database did not accept connections on port %d in time: %w", port, c.withLastOutput(ctx, err))), false
 	}
 	if res, loop := c.crashLoopResult(ctx, containerName(c.dbName)); loop {
 		return res, false
@@ -176,6 +181,10 @@ func (c *Controller) probeReady(ctx context.Context, state *docker.ContainerStat
 	c.prov.Start(dbprovision.StepWaitReady, "waiting for port "+strconv.Itoa(port)+" to accept connections")
 	res = notReady("Starting", errors.New("waiting for the database to accept connections"))
 	res.RequeueAfter = durationFromEnv(EnvReadyProbeInterval, defaultReadyProbe)
+	if execProbe {
+		// Each check starts a Node process inside the container, so poll it less often.
+		res.RequeueAfter = durationFromEnv(EnvDocumentDBProbeInterval, defaultDocumentDBProbeInterval)
+	}
 	return res, false
 }
 

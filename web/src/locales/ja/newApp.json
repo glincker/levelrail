@@ -465,7 +465,8 @@
     "nameError": {
       "required": "データベースに名前を付けてください。",
       "format": "小文字、数字、ハイフンを使ってください。",
-      "taken": "この名前のデータベースは、すでに存在します。"
+      "taken": "この名前のデータベースは、すでに存在します。",
+      "reserved": "DocumentDB では documentdb、citus、pg、internal_role で始まる名前と、public、none は予約されています。別の名前を選んでください。"
     },
     "backups": "毎日バックアップする",
     "noDestination": "毎日のバックアップにはバックアップ先が必要ですが、まだ設定されていません。",

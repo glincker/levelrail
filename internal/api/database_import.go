@@ -180,6 +180,12 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer release()
+	lockedCtx, unlock, lerr := backup.LockRestore(r.Context(), databaseContainerName(name))
+	if lerr != nil {
+		fail(http.StatusConflict, "a restore of this database is already running")
+		return
+	}
+	defer unlock()
 	// Scheduled backups skip this database until the import ends.
 	defer backup.MarkImport(backup.DatabaseBusyKey(name))()
 
@@ -195,7 +201,7 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 	}
 	replaced = holds
 
-	ctx, cancel := context.WithTimeout(r.Context(), copyTimeout())
+	ctx, cancel := context.WithTimeout(lockedCtx, copyTimeout())
 	defer cancel()
 	// Spool first: a cut-off or oversized upload must fail before the engine drops anything.
 	spool, n, err := spoolImportBody(http.MaxBytesReader(w, r.Body, maxBytes))

@@ -15,7 +15,7 @@ For backups, restores, access and logins, see [Managing databases](/managing-dat
 levelrail-cli databases create --name orders-db --engine postgres --version 16 --wait
 ```
 
-`--name`, `--engine` and `--version` are required. The engines accepted by `--engine` are `postgres`, `redis`, `mysql`, `mongodb`, `documentdb` (needs the `documentdb` beta feature), `dynamodb` (needs the `dynamodb` beta feature), `mariadb`, `keydb`, `dragonfly`, `clickhouse`, `valkey`, `meilisearch`, `qdrant`, `typesense` and `memcached`.
+`--name`, `--engine` and `--version` are required. The engines accepted by `--engine` are `postgres`, `redis`, `mysql`, `mongodb`, `documentdb`, `dynamodb` (needs the `dynamodb` beta feature), `mariadb`, `keydb`, `dragonfly`, `clickhouse`, `valkey`, `meilisearch`, `qdrant`, `typesense` and `memcached`.
 
 Version tags depend on the engine. Postgres takes a major such as `16`, or a flavor tag such as `17-pgvector`, `17-timescaledb` or `17-postgis`. Meilisearch and Qdrant take `v`-prefixed tags such as `v1.55`, and Typesense takes tags such as `30.2`. The CLI rejects a version that is not a pinned release tag before it sends the request.
 
@@ -199,7 +199,22 @@ The scheduler runs at boot and then every `APP_DATABASE_PASSWORD_ROTATION_INTERV
 
 ## DocumentDB
 
-`documentdb` runs the open source DocumentDB gateway (MongoDB wire compatible, built on PostgreSQL) from its own project registry image, unmodified. Switch on the `documentdb` beta feature first. The gateway listens on port 10260 with SCRAM authentication and a self-signed certificate, so clients connect with `tls=true&tlsAllowInvalidCertificates=true`. Backups are not supported for this engine yet.
+`documentdb` runs the open source DocumentDB gateway (MongoDB wire compatible, built on PostgreSQL) from its own project registry image, unmodified. It needs no feature flag (an old `documentdb` entry in `APP_EXPERIMENTAL` is accepted and ignored). The gateway listens on port 10260 with SCRAM authentication and a self-signed certificate, so clients connect with `tls=true&tlsAllowInvalidCertificates=true`. Backups work like other engines (manual, scheduled and autoprotect), with these limits:
+
+- They are logical dumps taken with `mongodump` and loaded with `mongorestore`, from a short lived helper container that shares the database's private network namespace. The helper image is the `backups.documentdb_tool_image` setting (default `mongo:8.0.13`, pinned by its multi-arch digest).
+- A dump is not a point in time across collections: writes made while it runs may be captured for some collections and not others. There is no point in time recovery.
+- Users and passwords are not included.
+- Restore replaces every user database in the target, and restoring into a new database renames the source database to the new name.
+- Restore tests and restore drills need an object storage or remote target; they do not run against `local` targets (true for every engine).
+- Restore drills compare collection, document and index counts, only when the source did not change during the backup. The scratch container gets at least `APP_BACKUP_DRILL_DOCUMENTDB_MEMORY_MB` (default 2048) of memory.
+
+- TLS is always required, also on the private network, and upstream telemetry is off.
+- The database name is also the admin user. Names starting with `documentdb`, `citus`, `pg` or `internal_role`, the names `public` and `none`, and names over 63 bytes are refused.
+- The admin user and password only apply to a fresh data volume. A password change is a rotation inside the database, and the user cannot be changed.
+- Rotating the owner password replaces the database container and restarts linked apps, so expect a short interruption (under a minute) before apps reconnect.
+- The dashboard data explorer is not offered yet; use `levelrail-cli databases mongo`.
+- A restored or copied data volume is handed to the engine user by a one-shot helper, bounded by the `databases.volume_chown_timeout` [setting](/runtime-settings).
+- In place upgrades keep the same PostgreSQL major. Downgrades are refused.
 
 ## DynamoDB (local)
 

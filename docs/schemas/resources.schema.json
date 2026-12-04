@@ -866,6 +866,8 @@
             "redis",
             "mysql",
             "mongodb",
+            "documentdb",
+            "dynamodb",
             "mariadb",
             "keydb",
             "clickhouse",

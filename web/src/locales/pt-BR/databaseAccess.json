@@ -352,6 +352,7 @@
     "scheduleSaving": "Salvando",
     "scheduleSaved": "Agendamento de rotação salvo",
     "scheduleNext": "Rotaciona automaticamente a cada {{days}} dias. Próxima em {{date}}.",
-    "scheduleOff": "A rotação automática está desativada. Informe um número de dias para ativá-la."
+    "scheduleOff": "A rotação automática está desativada. Informe um número de dias para ativá-la.",
+    "interruption": "O banco de dados reinicia uma vez, então as conexões caem por um instante."
   }
 }

@@ -570,6 +570,12 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 			}
 			return 0
 		}))
+		dbOpts = append(dbOpts, database.WithVolumeChownTimeout(func() time.Duration {
+			if svc := deps.settingsService(); svc != nil {
+				return svc.Duration(context.Background(), runtimesettings.KeyDatabaseVolumeChownTimeout)
+			}
+			return 0
+		}))
 		dbOpts = append(dbOpts, database.WithCrashLoopSettings(func() (int, time.Duration) {
 			svc := deps.settingsService()
 			if svc == nil {

@@ -481,7 +481,8 @@
     "nameError": {
       "required": "Dê um nome ao banco de dados.",
       "format": "Use letras minúsculas, números e hifens.",
-      "taken": "Já existe um banco de dados com este nome."
+      "taken": "Já existe um banco de dados com este nome.",
+      "reserved": "O DocumentDB reserva nomes que começam com documentdb, citus, pg ou internal_role, além de public e none. Escolha outro nome."
     },
     "backups": "Fazer backup diário",
     "noDestination": "Os backups diários precisam de um destino de backup, e nenhum foi configurado ainda.",

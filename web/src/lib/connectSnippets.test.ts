@@ -9,6 +9,7 @@ import {
   downloadContent,
   tunnelCommand,
   type ConnectInput,
+  connectUrl,
 } from './connectSnippets'
 
 const base: ConnectInput = {
@@ -235,5 +236,22 @@ describe('stacks and locations', () => {
     expect(
       JSON.stringify(buildConnectSnippets({ ...base, password: 'hunter2' })),
     ).toContain('hunter2')
+  })
+})
+
+describe('documentdb connect URL', () => {
+  it('always uses TLS with a self signed certificate', () => {
+    const url = connectUrl({
+      engine: 'documentdb',
+      host: 'db-docs',
+      port: 10260,
+      database: 'admin',
+      user: 'docs',
+      password: null,
+      tls: false,
+    })
+    expect(url).toContain(
+      'authSource=admin&directConnection=true&tls=true&tlsAllowInvalidCertificates=true',
+    )
   })
 })

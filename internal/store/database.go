@@ -34,12 +34,9 @@ const (
 )
 
 // EngineSupportsBackups reports whether engine keeps data a backup can
-// capture. Memcached holds only an in-memory cache. DocumentDB keeps its
-// data in PostgreSQL tables its image cannot yet dump and restore through a
-// path this control plane has proven, so it is unsupported until then.
-// DynamoDB local has no dump path until the JSON export lands.
+// capture. Memcached holds only an in-memory cache. DynamoDB local has no dump path until the JSON export lands.
 func EngineSupportsBackups(engine string) bool {
-	return engine != EngineMemcached && engine != EngineDocumentDB && engine != EngineDynamoDB
+	return engine != EngineMemcached && engine != EngineDynamoDB
 }
 
 // IsSearchEngine reports whether engine is an HTTP API search or vector

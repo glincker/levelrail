@@ -345,6 +345,7 @@
     "scheduleSaving": "Guardando",
     "scheduleSaved": "Programación de rotación guardada",
     "scheduleNext": "Se rota automáticamente cada {{days}} días. La próxima, el {{date}}.",
-    "scheduleOff": "La rotación automática está desactivada. Introduce un número de días para activarla."
+    "scheduleOff": "La rotación automática está desactivada. Introduce un número de días para activarla.",
+    "interruption": "La base de datos se reinicia una vez, por lo que las conexiones se cortan un momento."
   }
 }

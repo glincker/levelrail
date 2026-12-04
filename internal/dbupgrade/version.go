@@ -5,6 +5,7 @@
 package dbupgrade
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -37,12 +38,18 @@ type version struct {
 	suffix string
 }
 
+var pgTagPrefix = regexp.MustCompile(`^pg\d+-`)
+
 func parseVersion(raw string) (version, bool) {
 	v := version{raw: raw}
 	s := raw
 	if strings.HasPrefix(s, "v") {
 		v.prefix = "v"
 		s = s[1:]
+	}
+	// DocumentDB tags lead with the Postgres major ("pg17-1.2.0"), which never changes in place.
+	if p := pgTagPrefix.FindString(s); p != "" {
+		v.prefix, s = p, s[len(p):]
 	}
 	if i := strings.IndexByte(s, '-'); i >= 0 {
 		v.suffix = s[i+1:]
