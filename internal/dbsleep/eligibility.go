@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -86,8 +85,8 @@ func appList(names []string, hidden int) string {
 }
 
 // databaseHosts are the names an env value can use to reach the database or its pooler.
-func databaseHosts(name, meshZone string) []string {
-	hosts := []string{database.ContainerName(name), database.PoolerContainerName(name)}
+func databaseHosts(containers []string, name, meshZone string) []string {
+	hosts := slices.Clone(containers)
 	if meshZone != "" {
 		hosts = append(hosts, name+"."+meshZone)
 	}

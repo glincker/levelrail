@@ -7,7 +7,10 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbsleep"
+	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/secretprovider"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -45,11 +48,25 @@ func (rt *Router) databaseSleep(w http.ResponseWriter, r *http.Request) (*dbslee
 		rt.internalError(w, "api: database sleep: resolve caller visibility failed", err)
 		return nil, false
 	}
-	svc := &dbsleep.Service{Store: s, Nudger: rt.reconcileNudger, Logger: rt.logger, MeshZone: rt.meshZone, CanSeeApp: canSee}
+	svc := &dbsleep.Service{Store: s, Runtime: databaseSleepRuntime(), Nudger: rt.reconcileNudger, Logger: rt.logger, MeshZone: rt.meshZone, CanSeeApp: canSee}
 	if rt.secrets != nil {
 		svc.Secrets = rt.secrets
 	}
 	return svc, true
+}
+
+func databaseSleepRuntime() dbsleep.Runtime {
+	return dbsleep.Runtime{
+		Hosts: func(name string) []string {
+			return []string{database.ContainerName(name), database.PoolerContainerName(name)}
+		},
+		TryHold: func(name string) (func(), bool) { return backup.TryMarkImport(backup.DatabaseBusyKey(name)) },
+		Held:    func(name string) bool { return backup.CheckNoImport(backup.DatabaseBusyKey(name)) != nil },
+		ProviderRef: func(value string) bool {
+			_, isRef, _ := secretprovider.ParseRef(value)
+			return isRef
+		},
+	}
 }
 
 // handleGetDatabaseSleep handles GET /api/v1/databases/{name}/sleep.

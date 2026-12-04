@@ -170,7 +170,7 @@ func (rt *Router) repairProposals(ctx context.Context, svc *store.DesiredService
 	if err != nil {
 		return nil, fmt.Errorf("api: repair: diagnose: %w", err)
 	}
-	return fixit.ProposalsFromCauses(diagnose.Diagnose(in).Causes, repairCleaner(svc)), nil
+	return repairProposals(diagnose.Diagnose(in).Causes, repairCleaner(svc)), nil
 }
 
 func (rt *Router) repairApp(w http.ResponseWriter, r *http.Request) (*store.DesiredService, bool) {

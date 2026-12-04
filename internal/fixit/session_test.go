@@ -2,16 +2,13 @@ package fixit
 
 import (
 	"errors"
-	"strings"
 	"testing"
 	"time"
-
-	"github.com/glincker/levelrail/internal/diagnose"
 )
 
 func openRepair() *RepairSession {
 	s := &RepairSession{ID: "r1", App: "web", FailedDeployID: "d1", CurrentDeploy: "d1", Status: RepairOpen}
-	s.SetProposals(ProposalsFromCauses(nil, nil))
+	s.SetProposals([]RepairProposal{RedeployProposal()})
 	return s
 }
 
@@ -89,27 +86,5 @@ func TestJudgeNeedsAHealthySettledNewestRelease(t *testing.T) {
 		if got, _ := Judge(o, l); got != c.want {
 			t.Errorf("%s = %s, want %s", c.name, got, c.want)
 		}
-	}
-}
-
-func TestRepairProposalsKeepNoSecretValues(t *testing.T) {
-	const secret = "s3cr3t-value-123"
-	causes := []diagnose.Cause{{
-		Code: "X", Title: "t", Explanation: "log said " + secret,
-		Fixes: []diagnose.Fix{
-			{Label: "set it", Kind: diagnose.FixPatch, Changes: []diagnose.Change{{Field: "env.API_TOKEN", From: secret, To: secret}}},
-			{Label: "path", Kind: diagnose.FixPatch, Changes: []diagnose.Change{{Field: "git_source.build_path", To: "Dockerfile"}}},
-		},
-	}}
-	got := ProposalsFromCauses(causes, func(s string) string { return strings.ReplaceAll(s, secret, "***") })
-	if len(got) != 3 {
-		t.Fatalf("proposals = %d", len(got))
-	}
-	ch := got[0].Changes[0]
-	if ch.From != "" || ch.To != "" || !ch.NeedsInput || !ch.FromHidden || strings.Contains(got[0].Explanation, secret) {
-		t.Fatalf("secret kept: %+v", got[0])
-	}
-	if got[1].Appliable || got[1].Kind != ProposalManual {
-		t.Fatalf("unsupported field must be advice only: %+v", got[1])
 	}
 }

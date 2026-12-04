@@ -9,15 +9,19 @@ import (
 	"sync"
 	"time"
 
-	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbbranch"
-	"github.com/glincker/levelrail/internal/sharedenv"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // Store is what sleeping and waking a database needs.
 type Store interface {
-	sharedenv.Store
+	ListProjectEnvVars(ctx context.Context, projectID string) (map[string]string, error)
+	ListProjectSecretEnvKeys(ctx context.Context, projectID string) ([]string, error)
+	ListOrganizationEnvVarsForProject(ctx context.Context, projectID string) (map[string]string, error)
+	GetProjectOrganizationID(ctx context.Context, projectID string) (string, error)
+	ListOrganizationSecretEnvKeys(ctx context.Context, orgID string) ([]string, error)
+	ListEnvironmentEnvVars(ctx context.Context, environmentID string) (map[string]string, error)
+	ListEnvironmentSecretEnvKeys(ctx context.Context, environmentID string) ([]string, error)
 	ListDatabaseBranchesByParent(ctx context.Context, parent string) ([]store.DatabaseBranch, error)
 	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)
 	SleepDatabase(ctx context.Context, name string, auto bool, since time.Time) (bool, error)
@@ -53,12 +57,25 @@ func (e *BlockedError) Error() string {
 // ErrBusy means an import or restore holds the database, so it cannot be woken yet.
 var ErrBusy = errors.New("an import or restore is running for this database, retry when it finishes")
 
+// Runtime is supplied by the caller so this package stays cheap to depend on. All fields are required.
+type Runtime struct {
+	// Hosts are the container names that reach a database or its pooler.
+	Hosts func(database string) []string
+	// TryHold marks a database busy so no import or restore can start.
+	TryHold func(database string) (release func(), free bool)
+	// Held reports whether an import or restore holds the database.
+	Held func(database string) bool
+	// ProviderRef reports whether a value points at an external secret provider.
+	ProviderRef func(value string) bool
+}
+
 // Service sleeps and wakes managed databases.
 type Service struct {
-	Store  Store
-	Nudger Nudger
-	Logger *slog.Logger
-	Now    func() time.Time
+	Store   Store
+	Runtime Runtime
+	Nudger  Nudger
+	Logger  *slog.Logger
+	Now     func() time.Time
 	// Secrets lets eligibility check secret env values; without it such apps block a sleep.
 	Secrets  SecretReader
 	MeshZone string
@@ -153,7 +170,7 @@ func (s *Service) Sleep(ctx context.Context, req Request) (bool, error) {
 		return false, nil
 	}
 	// Held until the stop lands, so no restore or import can begin between check and stop.
-	release, free := backup.TryMarkImport(backup.DatabaseBusyKey(req.Name))
+	release, free := s.Runtime.TryHold(req.Name)
 	if free {
 		defer release()
 	}
@@ -190,7 +207,7 @@ func (s *Service) Wake(ctx context.Context, req Request) (bool, error) {
 	if !mark.Sleeping {
 		return false, nil
 	}
-	release, free := backup.TryMarkImport(backup.DatabaseBusyKey(req.Name))
+	release, free := s.Runtime.TryHold(req.Name)
 	if !free {
 		return false, ErrBusy
 	}
@@ -246,7 +263,7 @@ func (s *Service) visibleNames(apps []string) (shown []string, hidden int) {
 }
 
 func (s *Service) facts(ctx context.Context, d *store.DesiredDatabase) (Facts, error) {
-	f := Facts{Stopped: d.Suspended, Importing: backup.CheckNoImport(backup.DatabaseBusyKey(d.Name)) != nil}
+	f := Facts{Stopped: d.Suspended, Importing: s.Runtime.Held(d.Name)}
 	fail := func(what string, err error) (Facts, error) {
 		return f, fmt.Errorf("dbsleep: %s for %q: %w", what, d.Name, err)
 	}

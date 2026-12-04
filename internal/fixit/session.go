@@ -6,9 +6,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/glincker/levelrail/internal/diagnose"
-	"github.com/glincker/levelrail/internal/envsensitive"
 )
 
 // RepairStatus is where a repair session for a failed deploy stands.
@@ -379,62 +376,10 @@ func Judge(o Observation, l VerifyLimits) (Verdict, string) {
 	return VerdictStillFailing, reason
 }
 
-// ProposalsFromCauses turns diagnosed causes into proposals, ending with a plain
-// redeploy. clean masks secrets in free text; no secret-looking value is kept.
-func ProposalsFromCauses(causes []diagnose.Cause, clean func(string) string) []RepairProposal {
-	if clean == nil {
-		clean = func(s string) string { return s }
-	}
-	var out []RepairProposal
-	for _, c := range causes {
-		for _, f := range c.Fixes {
-			p := RepairProposal{
-				Code: c.Code, Title: clean(c.Title), Label: clean(f.Label), Hint: clean(f.Hint),
-				Explanation: clean(c.Explanation), Confidence: c.Confidence, Changes: []RepairChange{},
-			}
-			env, config, other := false, false, false
-			for _, ch := range f.Changes {
-				switch {
-				case strings.HasPrefix(ch.Field, FieldEnvPrefix):
-					env = true
-				case ch.Field == FieldPort || ch.Field == FieldMemory || ch.Field == FieldHealthPath:
-					config = true
-				default:
-					other = true
-				}
-				p.Changes = append(p.Changes, redactChange(ch, clean))
-			}
-			p.Appliable = f.Kind != diagnose.FixManual && !other && (env || config)
-			switch {
-			case !p.Appliable:
-				p.Kind = ProposalManual
-			case config:
-				p.Kind = ProposalConfig
-			default:
-				p.Kind = ProposalEnv
-			}
-			out = append(out, p)
-		}
-	}
-	out = append(out, RepairProposal{
+// RedeployProposal is the always offered plain redeploy.
+func RedeployProposal() RepairProposal {
+	return RepairProposal{
 		Code: RedeployProposalCode, Title: "Try the deploy again", Label: "Redeploy without changing anything",
 		Kind: ProposalRedeploy, Appliable: true, Changes: []RepairChange{},
-	})
-	return out
-}
-
-func redactChange(ch diagnose.Change, clean func(string) string) RepairChange {
-	out := RepairChange{Field: ch.Field, From: ch.From, To: ch.To, NeedsInput: ch.NeedsInput}
-	key, isEnv := strings.CutPrefix(ch.Field, FieldEnvPrefix)
-	if !isEnv {
-		out.From, out.To = clean(out.From), clean(out.To)
-		return out
 	}
-	if out.From != "" && (envsensitive.Name(key) || envsensitive.Value(key, out.From) || clean(out.From) != out.From) {
-		out.From, out.FromHidden = "", true
-	}
-	if out.To != "" && (envsensitive.Name(key) || envsensitive.Value(key, out.To) || clean(out.To) != out.To) {
-		out.To, out.NeedsInput = "", true
-	}
-	return out
 }

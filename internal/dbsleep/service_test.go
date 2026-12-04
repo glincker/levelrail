@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/secretprovider"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -31,6 +33,20 @@ func (f *failingStore) WakeDatabase(ctx context.Context, name string) (bool, err
 	return f.DB.WakeDatabase(ctx, name)
 }
 
+func testRuntime() Runtime {
+	return Runtime{
+		Hosts: func(name string) []string {
+			return []string{database.ContainerName(name), database.PoolerContainerName(name)}
+		},
+		TryHold: func(name string) (func(), bool) { return backup.TryMarkImport(backup.DatabaseBusyKey(name)) },
+		Held:    func(name string) bool { return backup.CheckNoImport(backup.DatabaseBusyKey(name)) != nil },
+		ProviderRef: func(value string) bool {
+			_, isRef, _ := secretprovider.ParseRef(value)
+			return isRef
+		},
+	}
+}
+
 func newService(t *testing.T) (*Service, *failingStore) {
 	t.Helper()
 	ctx := context.Background()
@@ -43,7 +59,7 @@ func newService(t *testing.T) (*Service, *failingStore) {
 		t.Fatal(err)
 	}
 	fs := &failingStore{DB: db}
-	return &Service{Store: fs}, fs
+	return &Service{Store: fs, Runtime: testRuntime()}, fs
 }
 
 func TestSleepWake(t *testing.T) {

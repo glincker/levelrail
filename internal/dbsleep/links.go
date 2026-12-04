@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/glincker/levelrail/internal/secretprovider"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -35,7 +34,7 @@ type scan struct {
 // those that cannot be shown not to.
 func (s *Service) runningLinks(ctx context.Context, name string, svcs []store.DesiredService) (links, unknown []string, err error) {
 	// ref: 013044bc606a
-	sc := &scan{svc: s, hosts: databaseHosts(name, s.MeshZone), shared: map[string]verdict{}}
+	sc := &scan{svc: s, hosts: databaseHosts(s.Runtime.Hosts(name), name, s.MeshZone), shared: map[string]verdict{}}
 	for _, app := range svcs {
 		if app.Suspended {
 			continue
@@ -162,7 +161,7 @@ func (sc *scan) secret(ctx context.Context, namespace, key string) verdict {
 		return linked
 	}
 	// A provider reference resolves elsewhere at container create.
-	if _, isRef, _ := secretprovider.ParseRef(value); isRef {
+	if sc.svc.Runtime.ProviderRef(value) {
 		return unverified
 	}
 	return safe
