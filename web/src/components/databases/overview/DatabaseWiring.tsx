@@ -43,6 +43,7 @@ const BackupSetupDialog = lazy(() =>
 const HEALTH_TONE: Record<HealthState, WireTone> = {
   healthy: 'ok',
   settingUp: 'warn',
+  asleep: 'off',
   stopped: 'off',
   attention: 'bad',
 }

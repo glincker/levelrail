@@ -967,7 +967,9 @@
     "none": "Nenhum",
     "schedule": "Agendamento de backup",
     "notScheduled": "Não agendado",
-    "details": "Detalhes"
+    "details": "Detalhes",
+    "asleep": "Dormindo",
+    "asleepHint": "Parado pela suspensão. Os clientes recebem \"conexão recusada\" até ele ser acordado."
   },
   "quickActions": {
     "label": "Ações rápidas",
@@ -1501,7 +1503,8 @@
       "healthy": "Saudável",
       "attention": "Requer atenção",
       "reconciling": "Reconciliando",
-      "stopped": "Parado"
+      "stopped": "Parado",
+      "asleep": "Dormindo"
     },
     "emptyTitle": "Nenhum banco de dados corresponde a estes filtros",
     "emptyBody": "Tente outra busca, mecanismo ou status, ou limpe os filtros para ver todos os bancos de dados.",
@@ -1736,5 +1739,44 @@
     "cloudSoon": "Em breve",
     "hosted": "Banco hospedado existente",
     "hostedAction": "Conectar"
+  },
+  "sleep": {
+    "title": "Suspensão do banco de dados",
+    "state": {
+      "awake": "Ativo",
+      "asleep": "Dormindo",
+      "stopped": "Parado"
+    },
+    "hint": {
+      "awake": "Em execução. Ao dormir, ele fica parado até alguém acordá-lo.",
+      "asleep": "Os clientes recebem \"conexão recusada\" até você acordá-lo.",
+      "stopped": "Parado manualmente. Acordar não se aplica."
+    },
+    "since": "Desde",
+    "sleep": "Colocar para dormir",
+    "sleepPending": "Colocando para dormir...",
+    "wake": "Acordar",
+    "waking": "Acordando...",
+    "wakeNamed": "Acordar {{name}}",
+    "sleepToast": "{{name}} está dormindo.",
+    "wakeToast": "Acordando {{name}}.",
+    "blockedTitle": "Por que não pode dormir agora",
+    "confirmTitle": "Colocar {{name}} para dormir?",
+    "confirmRefused": "Os clientes recebem \"conexão recusada\" enquanto ele dorme.",
+    "confirmKept": "Os dados são mantidos. Acorde-o para voltar a aceitar conexões.",
+    "loadError": "Estado de suspensão indisponível: {{message}}",
+    "listTitle": "Bancos de dados dormindo",
+    "blocker": {
+      "database_stopped": "O banco de dados já está parado.",
+      "linked_apps_running": "Apps em execução usam este banco de dados, inclusive alguns que você não pode ver.",
+      "linked_apps_unverified": "Não é possível verificar se alguns apps em execução estão ligados a este banco de dados.",
+      "pooler_enabled": "O pooler de conexões está ativado. Desative-o primeiro.",
+      "dependent_database_busy": "Um branch deste banco de dados ainda está sendo criado, redefinido ou promovido.",
+      "protected_environment": "Ele está em um ambiente protegido.",
+      "restore_running": "Uma restauração está em andamento.",
+      "import_or_restore_running": "Uma importação ou restauração está em andamento.",
+      "upgrade_running": "Uma atualização de versão está em andamento.",
+      "backup_running": "Um backup está em andamento."
+    }
   }
 }

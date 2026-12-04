@@ -68,6 +68,8 @@ type databaseResource struct {
 	ResourcesAppliedLive bool `json:"resources_applied_live,omitempty"`
 	// Suspended is response-only; set it via POST .../stop and .../start.
 	Suspended bool `json:"suspended,omitempty"`
+	// Sleeping is response-only: suspended by database sleep rather than stopped by hand.
+	Sleeping bool `json:"sleeping,omitempty"`
 	// BackupSkippedAt and BackupSkipReason are response-only: the last scheduled backup that was not attempted.
 	BackupSkippedAt  string `json:"backup_skipped_at,omitempty"`
 	BackupSkipReason string `json:"backup_skip_reason,omitempty"`
@@ -277,6 +279,11 @@ func (rt *Router) handleListDatabases(w http.ResponseWriter, r *http.Request) {
 	placement := rt.placementResolver(r.Context())
 	pending := rt.pendingDatabases(r.Context())
 	owners := rt.loadStackOwners(r.Context())
+	sleeping, err := rt.sleepingDatabases(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: list databases: sleep state", err)
+		return
+	}
 	out := make([]databaseListResource, 0, len(dbs))
 	for _, d := range dbs {
 		res := toDatabaseResource(d)
@@ -286,10 +293,12 @@ func (rt *Router) handleListDatabases(w http.ResponseWriter, r *http.Request) {
 		if pending[d.Name] {
 			rt.stampProvisionState(r.Context(), &res)
 		}
-		out = append(out, databaseListResource{
-			databaseResource: res,
-			Status:           summarizeDatabaseConditions(conditionsByController[databaseControllerName(d.Name)]),
-		})
+		status := summarizeDatabaseConditions(conditionsByController[databaseControllerName(d.Name)])
+		// A mark on a running database is stale, and conditions lag the stop.
+		if res.Sleeping = d.Suspended && sleeping[d.Name]; res.Sleeping {
+			status = appStatusSummary{Label: asleepStatusLabel, Variant: "muted"}
+		}
+		out = append(out, databaseListResource{databaseResource: res, Status: status})
 	}
 	out = rt.appendExternalDatabases(r, canSee, out)
 	if out, err = rt.stampDatabaseListTags(r.Context(), out, tagFilter); err != nil {
@@ -534,6 +543,12 @@ func (rt *Router) handleGetDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 	res := rt.toDatabaseResourceWithStatus(r.Context(), *d)
 	res.ManagedByStack = rt.loadStackOwners(r.Context()).of("Database", "Database/"+d.Name)
+	if d.Suspended {
+		if res.Sleeping, err = rt.databaseAsleep(r.Context(), d.Name); err != nil {
+			rt.internalError(w, "api: get database: sleep state", err, slog.String("name", name))
+			return
+		}
+	}
 	writeJSON(w, http.StatusOK, res)
 }
 

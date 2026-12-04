@@ -1843,6 +1843,8 @@ type DatabaseResource struct {
 	TLSEnabled bool `json:"tls_enabled,omitempty"`
 	// PoolerEnabled mirrors databaseResource.PoolerEnabled; toggle via .../pooler.
 	PoolerEnabled bool `json:"pooler_enabled,omitempty"`
+	// Sleeping is response-only: suspended by database sleep.
+	Sleeping bool `json:"sleeping,omitempty"`
 }
 
 // DatabaseEngineResource mirrors internal/api's databaseEngineResource

@@ -959,7 +959,9 @@
     "none": "None",
     "schedule": "Backup schedule",
     "notScheduled": "Not scheduled",
-    "details": "Details"
+    "details": "Details",
+    "asleep": "Asleep",
+    "asleepHint": "Stopped by sleep. Clients get connection refused until it is woken."
   },
   "quickActions": {
     "label": "Quick actions",
@@ -1492,7 +1494,8 @@
       "healthy": "Healthy",
       "attention": "Needs attention",
       "reconciling": "Reconciling",
-      "stopped": "Stopped"
+      "stopped": "Stopped",
+      "asleep": "Asleep"
     },
     "emptyTitle": "No databases match these filters",
     "emptyBody": "Try another search, engine or status, or clear the filters to see every database.",
@@ -1722,5 +1725,44 @@
     "cloudSoon": "Coming soon",
     "hosted": "Existing hosted database",
     "hostedAction": "Connect"
+  },
+  "sleep": {
+    "title": "Database sleep",
+    "state": {
+      "awake": "Awake",
+      "asleep": "Asleep",
+      "stopped": "Stopped"
+    },
+    "hint": {
+      "awake": "Running. Putting it to sleep stops it until someone wakes it.",
+      "asleep": "Clients get connection refused until you wake it.",
+      "stopped": "Stopped by hand. Wake does not apply."
+    },
+    "since": "Since",
+    "sleep": "Put to sleep",
+    "sleepPending": "Putting to sleep...",
+    "wake": "Wake",
+    "waking": "Waking...",
+    "wakeNamed": "Wake {{name}}",
+    "sleepToast": "{{name}} is asleep.",
+    "wakeToast": "Waking {{name}}.",
+    "blockedTitle": "Why it cannot sleep now",
+    "confirmTitle": "Put {{name}} to sleep?",
+    "confirmRefused": "Clients get connection refused while it is asleep.",
+    "confirmKept": "Data is kept. Wake it to accept connections again.",
+    "loadError": "Sleep state is unavailable: {{message}}",
+    "listTitle": "Sleeping databases",
+    "blocker": {
+      "database_stopped": "The database is already stopped.",
+      "linked_apps_running": "Running apps use this database, including any you cannot view.",
+      "linked_apps_unverified": "Some running apps cannot be checked for a link to this database.",
+      "pooler_enabled": "The connection pooler is on. Turn it off first.",
+      "dependent_database_busy": "A branch of this database is still being created, reset or promoted.",
+      "protected_environment": "It is in a protected environment.",
+      "restore_running": "A restore is running.",
+      "import_or_restore_running": "An import or restore is running.",
+      "upgrade_running": "A version upgrade is running.",
+      "backup_running": "A backup is running."
+    }
   }
 }

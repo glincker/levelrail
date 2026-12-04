@@ -959,7 +959,9 @@
     "none": "Ninguna",
     "schedule": "Programación de copias",
     "notScheduled": "Sin programar",
-    "details": "Detalles"
+    "details": "Detalles",
+    "asleep": "Dormida",
+    "asleepHint": "Detenida por reposo. Los clientes reciben \"conexión rechazada\" hasta que se despierte."
   },
   "quickActions": {
     "label": "Acciones rápidas",
@@ -1492,7 +1494,8 @@
       "healthy": "Sana",
       "attention": "Requiere atención",
       "reconciling": "Reconciliando",
-      "stopped": "Detenida"
+      "stopped": "Detenida",
+      "asleep": "Dormidas"
     },
     "emptyTitle": "Ninguna base de datos coincide con estos filtros",
     "emptyBody": "Prueba otra búsqueda, motor o estado, o quita los filtros para ver todas las bases de datos.",
@@ -1722,5 +1725,44 @@
     "cloudSoon": "Próximamente",
     "hosted": "Base de datos alojada existente",
     "hostedAction": "Conectar"
+  },
+  "sleep": {
+    "title": "Reposo de la base de datos",
+    "state": {
+      "awake": "Activa",
+      "asleep": "Dormida",
+      "stopped": "Detenida"
+    },
+    "hint": {
+      "awake": "En ejecución. Al dormirla queda detenida hasta que alguien la despierte.",
+      "asleep": "Los clientes reciben \"conexión rechazada\" hasta que la despiertes.",
+      "stopped": "Detenida a mano. Despertar no se aplica."
+    },
+    "since": "Desde",
+    "sleep": "Dormir",
+    "sleepPending": "Durmiendo...",
+    "wake": "Despertar",
+    "waking": "Despertando...",
+    "wakeNamed": "Despertar {{name}}",
+    "sleepToast": "{{name}} está dormida.",
+    "wakeToast": "Despertando {{name}}.",
+    "blockedTitle": "Por qué no puede dormir ahora",
+    "confirmTitle": "¿Dormir {{name}}?",
+    "confirmRefused": "Los clientes reciben \"conexión rechazada\" mientras está dormida.",
+    "confirmKept": "Los datos se conservan. Despiértala para volver a aceptar conexiones.",
+    "loadError": "Estado de reposo no disponible: {{message}}",
+    "listTitle": "Bases de datos dormidas",
+    "blocker": {
+      "database_stopped": "La base de datos ya está detenida.",
+      "linked_apps_running": "Hay apps en ejecución que usan esta base de datos, incluidas las que no puedes ver.",
+      "linked_apps_unverified": "No se puede comprobar si algunas apps en ejecución están enlazadas a esta base de datos.",
+      "pooler_enabled": "El pooler de conexiones está activado. Desactívalo primero.",
+      "dependent_database_busy": "Una rama de esta base de datos aún se está creando, restableciendo o promoviendo.",
+      "protected_environment": "Está en un entorno protegido.",
+      "restore_running": "Hay una restauración en curso.",
+      "import_or_restore_running": "Hay una importación o restauración en curso.",
+      "upgrade_running": "Hay una actualización de versión en curso.",
+      "backup_running": "Hay una copia de seguridad en curso."
+    }
   }
 }

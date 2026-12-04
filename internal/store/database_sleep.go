@@ -39,6 +39,27 @@ func (db *DB) GetDatabaseSleep(ctx context.Context, name string) (DatabaseSleep,
 	return s, nil
 }
 
+// ListSleepingDatabases returns the names marked asleep. A mark only counts while the database is suspended.
+func (db *DB) ListSleepingDatabases(ctx context.Context) (map[string]bool, error) {
+	rows, err := db.QueryContext(ctx, `SELECT name FROM database_sleep WHERE sleeping = 1`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list sleeping databases: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]bool{}
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, fmt.Errorf("store: scan sleeping database: %w", err)
+		}
+		out[name] = true
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: list sleeping databases: %w", err)
+	}
+	return out, nil
+}
+
 // SleepDatabase stops a running database and marks it asleep in one transaction. It reports
 // false, changing nothing, when the database is already suspended or gone.
 func (db *DB) SleepDatabase(ctx context.Context, name string, auto bool, since time.Time) (bool, error) {

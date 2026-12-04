@@ -951,7 +951,9 @@
     "none": "なし",
     "schedule": "バックアップスケジュール",
     "notScheduled": "スケジュールなし",
-    "details": "詳細"
+    "details": "詳細",
+    "asleep": "スリープ中",
+    "asleepHint": "スリープにより停止中です。起こすまでクライアントには接続拒否が返ります。"
   },
   "quickActions": {
     "label": "クイック操作",
@@ -1483,7 +1485,8 @@
       "healthy": "正常",
       "attention": "要対応",
       "reconciling": "調整中",
-      "stopped": "停止中"
+      "stopped": "停止中",
+      "asleep": "スリープ中"
     },
     "emptyTitle": "これらのフィルターに一致するデータベースはありません",
     "emptyBody": "別の検索、エンジン、ステータスを試すか、フィルターをクリアしてすべてのデータベースを表示してください。",
@@ -1708,5 +1711,44 @@
     "cloudSoon": "近日対応",
     "hosted": "既存のホスト型データベース",
     "hostedAction": "接続"
+  },
+  "sleep": {
+    "title": "データベースのスリープ",
+    "state": {
+      "awake": "稼働中",
+      "asleep": "スリープ中",
+      "stopped": "停止中"
+    },
+    "hint": {
+      "awake": "稼働中です。スリープすると、起こすまで停止したままになります。",
+      "asleep": "起こすまで、クライアントには接続拒否が返ります。",
+      "stopped": "手動で停止されています。起動(ウェイク)の対象外です。"
+    },
+    "since": "開始:",
+    "sleep": "スリープする",
+    "sleepPending": "スリープ処理中...",
+    "wake": "起こす",
+    "waking": "起動中...",
+    "wakeNamed": "{{name}} を起こす",
+    "sleepToast": "{{name}} はスリープ中です。",
+    "wakeToast": "{{name}} を起こしています。",
+    "blockedTitle": "今スリープできない理由",
+    "confirmTitle": "{{name}} をスリープしますか?",
+    "confirmRefused": "スリープ中、クライアントには接続拒否が返ります。",
+    "confirmKept": "データは保持されます。再び接続を受け付けるには起こしてください。",
+    "loadError": "スリープ状態を取得できません: {{message}}",
+    "listTitle": "スリープ中のデータベース",
+    "blocker": {
+      "database_stopped": "データベースはすでに停止しています。",
+      "linked_apps_running": "稼働中のアプリがこのデータベースを使用しています(閲覧権限のないアプリを含みます)。",
+      "linked_apps_unverified": "一部の稼働中アプリは、このデータベースとの接続の有無を確認できません。",
+      "pooler_enabled": "コネクションプーラーが有効です。先に無効にしてください。",
+      "dependent_database_busy": "このデータベースのブランチを作成、リセット、または昇格中です。",
+      "protected_environment": "保護された環境にあります。",
+      "restore_running": "復元を実行中です。",
+      "import_or_restore_running": "インポートまたは復元を実行中です。",
+      "upgrade_running": "バージョンアップグレードを実行中です。",
+      "backup_running": "バックアップを実行中です。"
+    }
   }
 }

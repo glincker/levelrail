@@ -959,7 +959,9 @@
     "none": "Keine",
     "schedule": "Backup-Zeitplan",
     "notScheduled": "Nicht geplant",
-    "details": "Details"
+    "details": "Details",
+    "asleep": "Schläft",
+    "asleepHint": "Durch Ruhezustand angehalten. Clients erhalten \"Verbindung abgelehnt\", bis sie geweckt wird."
   },
   "quickActions": {
     "label": "Schnellaktionen",
@@ -1492,7 +1494,8 @@
       "healthy": "In Ordnung",
       "attention": "Erfordert Aufmerksamkeit",
       "reconciling": "Wird abgeglichen",
-      "stopped": "Gestoppt"
+      "stopped": "Gestoppt",
+      "asleep": "Schlafend"
     },
     "emptyTitle": "Keine Datenbanken passen zu diesen Filtern",
     "emptyBody": "Versuchen Sie eine andere Suche, Engine oder einen anderen Status oder setzen Sie die Filter zurück, um jede Datenbank zu sehen.",
@@ -1722,5 +1725,44 @@
     "cloudSoon": "Demnächst",
     "hosted": "Vorhandene gehostete Datenbank",
     "hostedAction": "Verbinden"
+  },
+  "sleep": {
+    "title": "Datenbank-Ruhezustand",
+    "state": {
+      "awake": "Wach",
+      "asleep": "Schläft",
+      "stopped": "Gestoppt"
+    },
+    "hint": {
+      "awake": "Läuft. Im Ruhezustand bleibt sie angehalten, bis jemand sie aufweckt.",
+      "asleep": "Clients erhalten \"Verbindung abgelehnt\", bis Sie sie aufwecken.",
+      "stopped": "Von Hand gestoppt. Aufwecken gilt hier nicht."
+    },
+    "since": "Seit",
+    "sleep": "Schlafen legen",
+    "sleepPending": "Wird schlafen gelegt...",
+    "wake": "Aufwecken",
+    "waking": "Wird geweckt...",
+    "wakeNamed": "{{name}} aufwecken",
+    "sleepToast": "{{name}} schläft.",
+    "wakeToast": "{{name}} wird geweckt.",
+    "blockedTitle": "Warum sie jetzt nicht schlafen kann",
+    "confirmTitle": "{{name}} schlafen legen?",
+    "confirmRefused": "Clients erhalten \"Verbindung abgelehnt\", solange sie schläft.",
+    "confirmKept": "Die Daten bleiben erhalten. Wecken Sie sie auf, um wieder Verbindungen anzunehmen.",
+    "loadError": "Ruhezustand nicht verfügbar: {{message}}",
+    "listTitle": "Schlafende Datenbanken",
+    "blocker": {
+      "database_stopped": "Die Datenbank ist bereits gestoppt.",
+      "linked_apps_running": "Laufende Apps nutzen diese Datenbank, auch solche, die Sie nicht sehen können.",
+      "linked_apps_unverified": "Bei einigen laufenden Apps lässt sich eine Verknüpfung mit dieser Datenbank nicht prüfen.",
+      "pooler_enabled": "Der Verbindungspooler ist aktiv. Schalten Sie ihn zuerst aus.",
+      "dependent_database_busy": "Ein Branch dieser Datenbank wird noch erstellt, zurückgesetzt oder hochgestuft.",
+      "protected_environment": "Sie liegt in einer geschützten Umgebung.",
+      "restore_running": "Eine Wiederherstellung läuft.",
+      "import_or_restore_running": "Ein Import oder eine Wiederherstellung läuft.",
+      "upgrade_running": "Ein Versionsupgrade läuft.",
+      "backup_running": "Ein Backup läuft."
+    }
   }
 }
