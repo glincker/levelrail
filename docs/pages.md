@@ -317,7 +317,7 @@ Browser posts redirect to the form's redirect URL or show a built-in thank-you p
 
 ### Export submissions as CSV
 
-In the site's Forms tab, each form has an **Export <form> as CSV** button. It downloads `GET /api/v1/apps/{name}/forms/{form}/export` (ability `read:sensitive`), a `text/csv` attachment named `<app>-<form>-submissions.csv` with up to 50,000 submissions. The columns are `id`, `created_at` (UTC, RFC3339) and `spam`, then one column per field name seen across the submissions, sorted by name. Cells that a spreadsheet would run as a formula are prefixed with a quote. Submissions marked as spam show a **Spam** badge in the tab, with the reason when one was recorded.
+In the site's Forms tab, each form has an **Export &lt;form&gt; as CSV** button. It downloads `GET /api/v1/apps/{name}/forms/{form}/export` (ability `read:sensitive`), a `text/csv` attachment named `<app>-<form>-submissions.csv` with up to 50,000 submissions. The columns are `id`, `created_at` (UTC, RFC3339) and `spam`, then one column per field name seen across the submissions, sorted by name. Cells that a spreadsheet would run as a formula are prefixed with a quote. Submissions marked as spam show a **Spam** badge in the tab, with the reason when one was recorded.
 
 ### Preview the 404 page
 

@@ -209,7 +209,7 @@ How to confirm: Check what user is configured: `levelrail-cli databases get <nam
 
 Fix: Either create a new external database record with a write-enabled user, or grant the user write permissions on the database server. For Postgres: `ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT INSERT, UPDATE, DELETE ON TABLES TO <user>`.
 
-Still stuck: Use the database viewer (Databases > <database> > Editor) with an admin user instead, or reconfigure the external database with a different user role that has write access.
+Still stuck: Use the database viewer (Databases > &lt;database&gt; > Editor) with an admin user instead, or reconfigure the external database with a different user role that has write access.
 
 </Accordion>
 </AccordionGroup>

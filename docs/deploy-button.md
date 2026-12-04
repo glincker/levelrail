@@ -30,7 +30,7 @@ Percent-encode values (`:` as `%3A`, `/` as `%2F`). Only `image` is required for
 | `port` | Port the app listens on inside its container | Integer 1 to 65535 |
 | `env` | Names of environment variables the app needs, comma separated | Names only, `[A-Z_][A-Z0-9_]*`, up to 64 characters each, at most 50 names. `NAME=value` is rejected |
 | `health` | HTTP health check path | Starts with a single `/`, up to 256 characters, no spaces, control characters or backslashes |
-| `source` | Project page shown to the reader as "filled in by a link from <host>" | `http` or `https` URL with no username or password, up to 2048 characters. Only the host is displayed; it is not used to build anything |
+| `source` | Project page shown to the reader as "filled in by a link from &lt;host&gt;" | `http` or `https` URL with no username or password, up to 2048 characters. Only the host is displayed; it is not used to build anything |
 
 Unknown parameters are ignored and listed in a notice on the reader's form. The public page forwards only the parameters above, each cut to 2048 characters.
 

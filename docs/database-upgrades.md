@@ -140,7 +140,7 @@ Still stuck: See [Backups and storage](/backups-and-storage) to set up a backup 
 
 Likely cause: The health check after the upgrade failed (the database did not come up healthy, or the version mismatch detected).
 
-How to confirm: Check the upgrade run details: `levelrail-cli databases upgrades <name>` shows past runs with their status and revert path. Dashboard: Databases > <database> > Upgrades tab.
+How to confirm: Check the upgrade run details: `levelrail-cli databases upgrades <name>` shows past runs with their status and revert path. Dashboard: Databases > &lt;database&gt; > Upgrades tab.
 
 Fix: Investigate why the database failed to come up. Check the control plane logs after the upgrade attempt: `lrail logs --since 1h | grep "upgrade\|database"`. Try the upgrade again once you know why it failed, or wait for a newer patch release if it is a compatibility issue with your data.
 

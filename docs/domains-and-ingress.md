@@ -1234,7 +1234,7 @@ Traffic reaches the control plane but the app container is not responding.
 
 Likely cause: the app is not running, the container is not healthy, or it is not listening on the port declared in the app spec.
 
-How to confirm: open the app's dashboard page (Apps > <app>) and check the Status section. If it shows Running, run `levelrail-cli apps status <app>` to see the container status and any readiness or liveness probe failures. Also check the app's logs (Apps > <app> > Logs).
+How to confirm: open the app's dashboard page (Apps > &lt;app&gt;) and check the Status section. If it shows Running, run `levelrail-cli apps status <app>` to see the container status and any readiness or liveness probe failures. Also check the app's logs (Apps > &lt;app&gt; > Logs).
 
 Fix: if the app is not running, deploy it again. If it is running but unhealthy, check the logs for startup errors, then fix the app code or configuration and redeploy. Verify that the app actually listens on the port specified in `app.yaml` (default 3000).
 
