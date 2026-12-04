@@ -82,27 +82,24 @@ func routeTarget(pattern string) string {
 }
 
 // agentProductionRefusal limits an agent without production reach. A change passes only when its route
-// names an existing app or database outside production; anything unplaced is refused.
+// names an existing app or database outside production; reads are decided by agentReadRefusal.
 func (rt *Router) agentProductionRefusal(ctx context.Context, rec *store.APIToken, req agentRequest) (string, error) {
 	if rec.AgentID == "" || rec.AgentProduction {
 		return "", nil
 	}
-	kind, name := req.ResourceKind, req.ResourceName
-	if req.Method != http.MethodGet && req.Method != http.MethodHead {
-		kind = routeTarget(req.Pattern)
-		if kind == "" || slices.Contains(agentBodyTargetRoutes, req.Pattern) {
-			return msgAgentNoProduction, nil
-		}
-		exists, err := rt.agentTargetExists(ctx, kind, name)
-		if err != nil {
-			return "", err
-		}
-		if !exists {
-			return msgAgentNoProduction, nil
-		}
+	if req.Method == http.MethodGet || req.Method == http.MethodHead {
+		return rt.agentReadRefusal(ctx, req)
 	}
-	if kind == "" {
-		return "", nil
+	kind, name := routeTarget(req.Pattern), req.ResourceName
+	if kind == "" || slices.Contains(agentBodyTargetRoutes, req.Pattern) {
+		return msgAgentNoProduction, nil
+	}
+	exists, err := rt.agentTargetExists(ctx, kind, name)
+	if err != nil {
+		return "", err
+	}
+	if !exists {
+		return msgAgentNoProduction, nil
 	}
 	env, err := rt.agentEnvironmentKind(ctx, kind, name)
 	if err != nil {

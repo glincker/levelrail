@@ -619,6 +619,11 @@ func (rt *Router) callAudited(w http.ResponseWriter, r *http.Request, required, 
 // session user lacking ability, all resolve to false: this gates
 // something tighter than the route itself, so it must never fail open.
 func (rt *Router) callerHasAbility(r *http.Request, ability string) bool {
+	if ability == AbilityReadSensitive {
+		if rec, restricted := rt.restrictedAgent(r); restricted && !rt.agentMayDisclose(r, rec) {
+			return false
+		}
+	}
 	if pinned, ok := rt.currentPinnedSession(r); ok {
 		return hasAbility(pinned.pinnedAbilities, ability)
 	}

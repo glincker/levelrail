@@ -103,7 +103,7 @@ func refusedRoutes(byReason map[string][]string) map[string]string {
 }
 
 var (
-	agentResourcePath = regexp.MustCompile(`^/api/v1/(apps|databases)/([^/]+)(/|$)`)
+	agentResourcePath = regexp.MustCompile(`^/api/v[12]/(apps|databases)/([^/]+)(/|$)`)
 	// Runtime keys that govern agents, nodes or this gate; agents may read but never write them.
 	agentSafetySettingPrefixes = []string{
 		"ai_control.",          // AI control mode and agent scopes
@@ -292,6 +292,9 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 // aiControlRejectsPinned applies the gate to a session link minted from an agent token.
 func (rt *Router) aiControlRejectsPinned(w http.ResponseWriter, r *http.Request, originTokenID, required string) bool {
 	rec, err := rt.tokens.GetAPITokenByID(r.Context(), originTokenID)
+	if err == nil {
+		err = rt.bindAgent(r.Context(), rec)
+	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return true

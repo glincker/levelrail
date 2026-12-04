@@ -360,6 +360,10 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, item)
 	}
+	if err := rt.redactProductionApps(r, out); err != nil {
+		rt.internalError(w, "api: list apps: place agent listing failed", err)
+		return
+	}
 	w.Header().Set("X-Total-Count", strconv.Itoa(total))
 	// More rows remain when this page did not reach the end of the match set.
 	if f.Limit > 0 && len(svcs) > 0 && f.Offset+len(svcs) < total {
