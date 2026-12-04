@@ -2,7 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon, LayoutTemplateGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
-import { useStaticSites } from '../queries/staticSites'
+import { useQuery } from '@tanstack/react-query'
+import { staticSitesQueryOptions } from '../queries/staticSites'
 
 // Read-only summary of build.type: static sites on the
 // Apps list page. Static sites are a genuinely different resource kind
@@ -18,7 +19,8 @@ import { useStaticSites } from '../queries/staticSites'
 // already land on for apps.
 export function StaticSitesCard() {
   const { t } = useTranslation('common')
-  const { data: sites } = useStaticSites()
+  // Not suspense: this card must never hold back the app list above it.
+  const { data: sites = [] } = useQuery(staticSitesQueryOptions())
 
   if (sites.length === 0) {
     return null

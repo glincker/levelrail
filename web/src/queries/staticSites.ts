@@ -5,7 +5,7 @@
 // the API or the dashboard at all. Mirrors certificates.ts's own shape:
 // an ordinary suspense query, requires a session.
 
-import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export const staticSitesKeys = {
@@ -47,8 +47,4 @@ export function staticSitesQueryOptions() {
 export function useIsStaticSite(name: string): boolean {
   const q = useQuery({ ...staticSitesQueryOptions(), retry: false })
   return q.data?.some((s) => s.name === name) ?? false
-}
-
-export function useStaticSites() {
-  return useSuspenseQuery(staticSitesQueryOptions())
 }
