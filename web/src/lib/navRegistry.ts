@@ -1069,6 +1069,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     settingsArea: 'notifications',
   },
   {
+    id: 'update-center',
+    path: '/update-center',
+    area: 'platform',
+    titleKey: 'shell.nav.update-center',
+    icon: 'Upload',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'integrations',
     path: '/integrations',
     area: 'platform',

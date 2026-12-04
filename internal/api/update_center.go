@@ -73,6 +73,8 @@ type updateCenterClass struct {
 	Note    string             `json:"note,omitempty"`
 	Link    string             `json:"link"`
 	Items   []updateCenterItem `json:"items"`
+	// CheckedAt is the oldest reading behind this class; absent when its data carries no time.
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
 }
 
 type updateCenterResource struct {
@@ -89,6 +91,17 @@ func newUpdateClass(class, link string) updateCenterClass {
 func (c *updateCenterClass) add(it updateCenterItem) {
 	c.Items = append(c.Items, it)
 	c.Checked++
+}
+
+// observed keeps the oldest data time, so a class never looks newer than its stalest reading.
+func (c *updateCenterClass) observed(at *time.Time) {
+	if at == nil || at.IsZero() {
+		return
+	}
+	if c.CheckedAt == nil || at.Before(*c.CheckedAt) {
+		t := at.UTC()
+		c.CheckedAt = &t
+	}
 }
 
 // finish derives counts, the worst risk and the status. Anything unknown keeps a class from reading as up to date.
@@ -124,25 +137,25 @@ func (rt *Router) handleUpdateCenter(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: update center: resolve scope", err)
 		return
 	}
-	// The platform and node source routes are instance wide, so the team gate refuses them to tenants.
+	// Only the per app source route is open to tenants; the team gate refuses them the others.
 	instance := scope.teams == nil || scope.teams.instance
 	root := instance && !agent && rt.callerHasAbility(r, AbilityRoot)
 	builders := []struct {
 		class, link, source string
-		needsRoot           bool
+		allowed             bool
 		build               func(*http.Request, *updateCenterClass) error
 	}{
-		{updateClassPlatform, "/settings/updates", "GET /api/v1/updates", false, rt.updateCenterPlatform},
-		{updateClassAgents, "/nodes", "GET /api/v1/nodes/version-skew", true, rt.updateCenterAgents},
-		{updateClassOS, "/nodes", "GET /api/v1/nodes/{id}/patch-status", true, rt.updateCenterOS},
-		{updateClassDatabases, "/databases", "GET /api/v1/databases/upgrade-summary", false, rt.updateCenterDatabases},
-		{updateClassImages, "/apps", "GET /api/v1/apps/{name}/auto-update", false, rt.updateCenterImages},
-		{updateClassTemplates, "/apps", "GET /api/v1/template-upgrades", false, rt.updateCenterTemplates},
+		{updateClassPlatform, "/settings/updates", "GET /api/v1/updates", instance, rt.updateCenterPlatform},
+		{updateClassAgents, "/nodes", "GET /api/v1/nodes/version-skew", root, rt.updateCenterAgents},
+		{updateClassOS, "/nodes", "GET /api/v1/nodes/{id}/patch-status", root, rt.updateCenterOS},
+		{updateClassDatabases, "/databases", "GET /api/v1/databases/upgrade-summary", instance, rt.updateCenterDatabases},
+		{updateClassImages, "/apps", "GET /api/v1/apps/{name}/auto-update", true, rt.updateCenterImages},
+		{updateClassTemplates, "/apps", "GET /api/v1/template-upgrades", instance, rt.updateCenterTemplates},
 	}
 	out := updateCenterResource{Classes: make([]updateCenterClass, 0, len(builders))}
 	for _, b := range builders {
 		c := newUpdateClass(b.class, b.link)
-		if (b.needsRoot && !root) || (b.class == updateClassPlatform && !instance) || (agent && agentRefusedReads[b.source]) {
+		if !b.allowed || (agent && agentRefusedReads[b.source]) {
 			c.Status, c.Note = updateStatusNoAccess, "your access does not include this class"
 		} else if err := b.build(r, &c); err != nil {
 			rt.logger.Warn("api: update center class failed", slog.String("class", b.class), slog.String("error", err.Error()))
@@ -157,29 +170,31 @@ func (rt *Router) handleUpdateCenter(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// cachedRelease reads only what an earlier lookup cached; stale is true when the latest refresh failed.
-func (rt *Router) cachedRelease(channel string) (rel *upgrade.Release, assets []string, stale bool) {
+// cachedRelease reads only what an earlier lookup cached; stale is true when it is old, expired or the latest refresh failed.
+func (rt *Router) cachedRelease(channel string) (rel *upgrade.Release, assets []string, at *time.Time, stale bool) {
 	if channel == upgrade.ChannelStable {
 		g, ok := rt.updatesCache.stale()
 		if !ok || g == nil {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
-		return &upgrade.Release{Tag: g.TagName}, githubAssetNames(g), rt.updatesCache.isFailing()
+		_, fresh := rt.updatesCache.fresh(updatesCacheTTL)
+		return &upgrade.Release{Tag: g.TagName}, githubAssetNames(g), rt.updatesCache.fetchTime(), !fresh || rt.updatesCache.isFailing()
 	}
 	c, ok := rt.channelUpdatesCache.Stale(channel)
 	if !ok || c == nil {
-		return nil, nil, false
+		return nil, nil, nil, false
 	}
 	_, fresh := rt.channelUpdatesCache.Fresh(updatesCacheTTL, channel)
-	return c, c.AssetNames, !fresh
+	return c, c.AssetNames, rt.channelUpdatesCache.FetchedAt(channel), !fresh
 }
 
 func (rt *Router) updateCenterPlatform(r *http.Request, c *updateCenterClass) error {
-	rel, assets, stale := rt.cachedRelease(rt.currentUpdateChannel(r.Context()))
+	rel, assets, at, stale := rt.cachedRelease(rt.currentUpdateChannel(r.Context()))
 	if rt.demo != nil || rel == nil || version.Version == "dev" {
 		c.Unknown, c.Note = 1, "no release has been looked up yet, or this build cannot be compared"
 		return nil
 	}
+	c.observed(at)
 	available := upgrade.UpdateAvailable(version.Version, rel)
 	if available && !rel.IsEdge() && rt.schemaRefusesRelease(r.Context(), rel.Tag, assets) {
 		c.Unknown, c.Note = 1, "a newer release exists but this database cannot move to it; see the updates page"
@@ -230,6 +245,7 @@ func (rt *Router) updateCenterAgents(r *http.Request, c *updateCenterClass) erro
 			// The control plane's own node moves with the platform update.
 			continue
 		}
+		c.observed(n.LastSeenAt)
 		in = append(in, nodeinsight.NodeVersion{ID: n.ID, Name: n.Name, Version: n.AgentVersion,
 			OS: orDefault(n.AgentOS, runtime.GOOS), Arch: orDefault(n.AgentArch, runtime.GOARCH),
 			Online: n.Status == store.NodeStatusOnline, Schedulable: n.Schedulable})
@@ -304,6 +320,9 @@ func (rt *Router) updateCenterOS(r *http.Request, c *updateCenterClass) error {
 		st, err := rt.latestPatchReading(r.Context(), n.ID)
 		if err != nil {
 			return err
+		}
+		if st.Checked {
+			c.observed(st.CheckedAt)
 		}
 		switch {
 		case !st.Checked:
@@ -386,6 +405,7 @@ func (rt *Router) updateCenterImages(r *http.Request, c *updateCenterClass) erro
 		if err != nil {
 			return err
 		}
+		c.observed(u.LastCheckedAt)
 		switch {
 		case u.LastCheckedAt == nil:
 			c.Unknown++

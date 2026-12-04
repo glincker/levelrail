@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbupgrade"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/version"
 )
 
 func getUpdateCenter(t *testing.T, rt *Router, req *http.Request) (updateCenterResource, string) {
@@ -75,9 +76,45 @@ func TestUpdateCenterScopedCaller(t *testing.T) {
 	if c := updateClassByName(t, member, updateClassImages); c.Pending != 1 || !strings.Contains(body, appA) || strings.Contains(body, appB) {
 		t.Errorf("team A member images = %+v", c)
 	}
-	if !strings.Contains(body, dbA) || strings.Contains(body, dbB) {
-		t.Errorf("team A member databases not scoped: %s", body)
+	for class, source := range map[string]string{updateClassDatabases: "/api/v1/databases/upgrade-summary", updateClassTemplates: "/api/v1/template-upgrades"} {
+		if c := updateClassByName(t, member, class); c.Status != updateStatusNoAccess || len(c.Items) != 0 {
+			t.Errorf("tenant %s = %+v, want no_access", class, c)
+		}
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, f.cookies[store.TeamRoleDeveloper], http.MethodGet, source, ""))
+		if rec.Code != http.StatusForbidden {
+			t.Errorf("tenant %s source status = %d, want 403", class, rec.Code)
+		}
 	}
+	if strings.Contains(body, dbA) || strings.Contains(body, dbB) {
+		t.Errorf("tenant sees databases: %s", body)
+	}
+}
+
+// Not parallel: it overrides the build version.
+func TestUpdateCenterPlatformReleaseAge(t *testing.T) {
+	old := version.Version
+	version.Version = "v9.0.0"
+	t.Cleanup(func() { version.Version = old })
+	rt, _ := newTestRouter(t)
+	check := func(name, want string, wantTime bool) {
+		t.Helper()
+		c := newUpdateClass(updateClassPlatform, "/settings/updates")
+		if err := rt.updateCenterPlatform(httptest.NewRequest(http.MethodGet, "/api/v1/update-center", nil), &c); err != nil {
+			t.Fatal(err)
+		}
+		c.finish()
+		if c.Status != want || (c.CheckedAt != nil) != wantTime {
+			t.Errorf("%s: status = %q, checked_at = %v, want %q and time %v", name, c.Status, c.CheckedAt, want, wantTime)
+		}
+	}
+	rt.updatesCache.set(&githubRelease{TagName: "v9.0.0"})
+	check("fresh", updateStatusUpToDate, true)
+	rt.updatesCache.fetchedAt = rt.updatesCache.fetchedAt.Add(-2 * updatesCacheTTL)
+	check("old", updateStatusUnknown, true)
+	rt.updatesCache.set(&githubRelease{TagName: "v9.0.0"})
+	rt.expireReleaseCaches()
+	check("expired", updateStatusUnknown, false)
 }
 
 func TestUpdateCenterAgentAndRoot(t *testing.T) {
@@ -101,7 +138,7 @@ func TestUpdateCenterAgentAndRoot(t *testing.T) {
 	cookie := loginTestSession(t, rt, db)
 
 	root, _ := getUpdateCenter(t, rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/update-center", ""))
-	if c := updateClassByName(t, root, updateClassImages); c.Status != updateStatusPending || c.Unknown != 1 {
+	if c := updateClassByName(t, root, updateClassImages); c.Status != updateStatusPending || c.Unknown != 1 || c.CheckedAt == nil {
 		t.Errorf("root images = %+v, want 1 pending and 1 never checked", c)
 	}
 	if c := updateClassByName(t, root, updateClassPlatform); c.Status != updateStatusUnknown {

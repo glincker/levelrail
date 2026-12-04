@@ -1,0 +1,58 @@
+{
+  "title": "Centro de actualizaciones",
+  "subtitle": "Actualizaciones pendientes por clase. Solo lectura: aplica cada una desde su página de origen.",
+  "source": "Abrir página de origen",
+  "counts": "{{pending}} pendientes, {{unknown}} desconocidos, {{checked}} comprobados",
+  "checkedAt": "Datos más antiguos: {{when}}",
+  "total": {
+    "pending_one": "{{count}} actualización pendiente",
+    "pending_other": "{{count}} actualizaciones pendientes",
+    "unknown_one": "{{count}} no se pudo comprobar",
+    "unknown_other": "{{count}} no se pudieron comprobar"
+  },
+  "class": {
+    "platform": "Plano de control",
+    "agents": "Agentes de nodo",
+    "os": "Paquetes del sistema",
+    "databases": "Bases de datos",
+    "images": "Imágenes de apps",
+    "templates": "Plantillas"
+  },
+  "status": {
+    "pending": "Pendiente",
+    "up_to_date": "Al día",
+    "unknown": "Desconocido",
+    "none": "Nada que comprobar",
+    "no_access": "Sin acceso"
+  },
+  "risk": {
+    "high": "Riesgo alto",
+    "medium": "Riesgo medio",
+    "unknown": "Riesgo desconocido",
+    "low": "Riesgo bajo"
+  },
+  "undo": {
+    "restore_point": "Deshacer: punto de restauración",
+    "backup": "Deshacer: copia de seguridad",
+    "redeploy_previous": "Deshacer: volver a desplegar la anterior",
+    "none": "No se puede deshacer",
+    "unknown": "Deshacer desconocido"
+  },
+  "filter": {
+    "class": "Clase",
+    "allClasses_one": "Todas las clases ({{count}})",
+    "allClasses_other": "Todas las clases ({{count}})",
+    "risk": "Riesgo",
+    "allRisks": "Todos los riesgos"
+  },
+  "empty": {
+    "title": "Ningún pendiente coincide",
+    "description": "No hay nada pendiente con estos filtros.",
+    "unchecked": "Algunas cosas no se pudieron comprobar, así que esto no significa que todo esté al día.",
+    "clear": "Quitar filtros"
+  },
+  "error": {
+    "title": "No se pudieron cargar las actualizaciones",
+    "retry": "Reintentar"
+  }
+}

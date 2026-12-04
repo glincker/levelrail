@@ -409,6 +409,7 @@
         "security": "セキュリティのセクション"
       },
       "tab": {
+        "updates": "更新",
         "buildServer": "ビルドサーバー",
         "apps": "アプリ",
         "projects": "プロジェクト",
@@ -541,6 +542,7 @@
       "ai": "AI"
     },
     "nav": {
+      "update-center": "アップデートセンター",
       "build-server": "ビルドサーバー",
       "dashboard": "ダッシュボード",
       "status": "ステータス",

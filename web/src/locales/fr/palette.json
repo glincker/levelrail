@@ -143,6 +143,7 @@
       "nav-functions": "Petites functions qui s'exécutent sans app persistante.",
       "nav-projects": "Regroupez les apps et les environnements par projet.",
       "nav-pipelines": "Promouvez une release à travers des étapes.",
+      "nav-update-center": "Mises à jour en attente par catégorie, avec risque et annulation.",
       "nav-build-server": "Exécutez les pipelines d'un dépôt sans l'héberger.",
       "nav-usage": "Utilisation des ressources et coût par app.",
       "nav-costs": "Explorez les dépenses dans le temps.",

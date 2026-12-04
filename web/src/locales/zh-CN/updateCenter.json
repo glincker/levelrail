@@ -1,0 +1,58 @@
+{
+  "title": "更新中心",
+  "subtitle": "按类别列出待处理更新。只读：请在各来源页面执行更新。",
+  "source": "打开来源页面",
+  "counts": "待处理 {{pending}}，未知 {{unknown}}，已检查 {{checked}}",
+  "checkedAt": "最早的数据：{{when}}",
+  "total": {
+    "pending_one": "{{count}} 个待处理更新",
+    "pending_other": "{{count}} 个待处理更新",
+    "unknown_one": "{{count}} 项无法检查",
+    "unknown_other": "{{count}} 项无法检查"
+  },
+  "class": {
+    "platform": "控制平面",
+    "agents": "节点代理",
+    "os": "系统软件包",
+    "databases": "数据库",
+    "images": "应用镜像",
+    "templates": "模板"
+  },
+  "status": {
+    "pending": "待处理",
+    "up_to_date": "已是最新",
+    "unknown": "未知",
+    "none": "无可检查项",
+    "no_access": "无权访问"
+  },
+  "risk": {
+    "high": "高风险",
+    "medium": "中风险",
+    "unknown": "风险未知",
+    "low": "低风险"
+  },
+  "undo": {
+    "restore_point": "撤销方式：还原点",
+    "backup": "撤销方式：备份",
+    "redeploy_previous": "撤销方式：重新部署旧版本",
+    "none": "无法撤销",
+    "unknown": "撤销方式未知"
+  },
+  "filter": {
+    "class": "类别",
+    "allClasses_one": "全部类别 ({{count}})",
+    "allClasses_other": "全部类别 ({{count}})",
+    "risk": "风险",
+    "allRisks": "全部风险"
+  },
+  "empty": {
+    "title": "没有匹配的待处理项",
+    "description": "当前筛选条件下没有待处理项。",
+    "unchecked": "部分内容无法检查，因此这并不代表一切都是最新的。",
+    "clear": "清除筛选"
+  },
+  "error": {
+    "title": "无法加载更新",
+    "retry": "重试"
+  }
+}

@@ -360,6 +360,17 @@ func (c *Cache) Stale(channel string) (*Release, bool) {
 	return c.release, true
 }
 
+// FetchedAt is when channel's cached result was looked up, nil if never or since expired.
+func (c *Cache) FetchedAt(channel string) *time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.fetched || c.channel != channel || c.fetchedAt.IsZero() {
+		return nil
+	}
+	at := c.fetchedAt
+	return &at
+}
+
 // Expire marks the cached result stale so the next lookup refetches, while
 // Stale still serves it if that fetch fails.
 func (c *Cache) Expire() {

@@ -62,6 +62,7 @@ const EXPECTED_GLOBAL = [
   '/models',
   '/pipelines',
   '/pipelines/build-server',
+  '/update-center',
   '/approvals',
   '/alerts',
   '/ai-assistant',

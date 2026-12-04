@@ -409,6 +409,7 @@
         "security": "安全分区"
       },
       "tab": {
+        "updates": "更新",
         "buildServer": "构建服务器",
         "apps": "应用",
         "projects": "项目",
@@ -541,6 +542,7 @@
       "ai": "AI"
     },
     "nav": {
+      "update-center": "更新中心",
       "build-server": "构建服务器",
       "dashboard": "仪表盘",
       "status": "状态",
