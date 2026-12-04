@@ -2806,6 +2806,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/build-guardrails | AbilityRead | handleGetBuildGuardrails |
 | GET | /api/v1/hub/queue | AbilityRead | handleGetHubQueue |
 | GET | /api/v1/incidents/{id}/timeline | AbilityReadSensitive | handleIncidentChangeTimeline |
+| GET | /api/v1/update-center | AbilityRead | handleUpdateCenter |
 | POST | /mcp | Public |  |
 
 ## See also

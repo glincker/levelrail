@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2575 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2576 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2226,6 +2226,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/tokens/unused", Ability: "Session", Group: "Other", Handler: "handleUnusedTokens", Description: "Read-only list of idle tokens, same audience as the token list."},
 	{Method: "GET", Path: "/api/v1/topology", Ability: "AbilityRead", Group: "Other", Handler: "handleGetTopology", Description: "Install wide topology graph, limited to resources the caller can read. format=json, mermaid or dot."},
 	{Method: "GET", Path: "/api/v1/traffic/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleTrafficSummary", Description: "Counts for the sidebar attention badge and the domains health strip, from stored state and the last known DNS checks only."},
+	{Method: "GET", Path: "/api/v1/update-center", Ability: "AbilityRead", Group: "Other", Handler: "handleUpdateCenter", Description: ""},
 	{Method: "GET", Path: "/api/v1/usage/budgets", Ability: "AbilityRead", Group: "Other", Handler: "handleListUsageBudgets", Description: ""},
 	{Method: "PUT", Path: "/api/v1/usage/budgets", Ability: "AbilityWrite", Group: "Other", Handler: "handlePutUsageBudget", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/usage/budgets/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteUsageBudget", Description: ""},

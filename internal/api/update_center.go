@@ -1,0 +1,451 @@
+package api
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"runtime"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/glincker/levelrail/internal/dbupgrade"
+	"github.com/glincker/levelrail/internal/nodeinsight"
+	"github.com/glincker/levelrail/internal/selfupgrade"
+	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/telemetry"
+	"github.com/glincker/levelrail/internal/templateupgrade"
+	"github.com/glincker/levelrail/internal/version"
+	"github.com/glincker/levelrail/kit/upgrade"
+)
+
+const (
+	updateClassPlatform  = "platform"
+	updateClassAgents    = "agents"
+	updateClassOS        = "os"
+	updateClassDatabases = "databases"
+	updateClassImages    = "images"
+	updateClassTemplates = "templates"
+
+	updateStatusPending  = "pending"
+	updateStatusUpToDate = "up_to_date"
+	updateStatusUnknown  = "unknown"
+	updateStatusNone     = "none"
+	updateStatusNoAccess = "no_access"
+
+	updateRiskLow     = "low"
+	updateRiskMedium  = "medium"
+	updateRiskHigh    = "high"
+	updateRiskUnknown = "unknown"
+
+	undoRestorePoint = "restore_point"
+	undoBackup       = "backup"
+	undoRedeploy     = "redeploy_previous"
+	undoNone         = "none"
+	undoUnknown      = "unknown"
+)
+
+type updateUndo struct {
+	Kind string `json:"kind"`
+	Note string `json:"note"`
+}
+
+type updateCenterItem struct {
+	ID      string     `json:"id"`
+	Name    string     `json:"name"`
+	Current string     `json:"current,omitempty"`
+	Target  string     `json:"target,omitempty"`
+	Risk    string     `json:"risk"`
+	Detail  string     `json:"detail,omitempty"`
+	Undo    updateUndo `json:"undo"`
+	Link    string     `json:"link"`
+}
+
+type updateCenterClass struct {
+	Class   string             `json:"class"`
+	Status  string             `json:"status"`
+	Pending int                `json:"pending"`
+	Unknown int                `json:"unknown"`
+	Checked int                `json:"checked"`
+	Risk    string             `json:"risk,omitempty"`
+	Note    string             `json:"note,omitempty"`
+	Link    string             `json:"link"`
+	Items   []updateCenterItem `json:"items"`
+}
+
+type updateCenterResource struct {
+	Classes      []updateCenterClass `json:"classes"`
+	PendingTotal int                 `json:"pending_total"`
+	UnknownTotal int                 `json:"unknown_total"`
+}
+
+func newUpdateClass(class, link string) updateCenterClass {
+	return updateCenterClass{Class: class, Link: link, Items: []updateCenterItem{}}
+}
+
+func (c *updateCenterClass) add(it updateCenterItem) {
+	c.Items = append(c.Items, it)
+	c.Checked++
+}
+
+// finish derives counts, the worst risk and the status. Anything unknown keeps a class from reading as up to date.
+func (c *updateCenterClass) finish() {
+	if c.Status == updateStatusNoAccess {
+		return
+	}
+	c.Pending = len(c.Items)
+	rank := map[string]int{updateRiskLow: 1, updateRiskUnknown: 2, updateRiskMedium: 3, updateRiskHigh: 4}
+	for _, it := range c.Items {
+		if rank[it.Risk] > rank[c.Risk] {
+			c.Risk = it.Risk
+		}
+	}
+	switch {
+	case c.Pending > 0:
+		c.Status = updateStatusPending
+	case c.Unknown > 0:
+		c.Status = updateStatusUnknown
+	case c.Checked == 0:
+		c.Status = updateStatusNone
+	default:
+		c.Status = updateStatusUpToDate
+	}
+}
+
+// handleUpdateCenter handles GET /api/v1/update-center: pending updates by class, read only.
+// Each class applies its source route's gate and only reads what is already cached or stored.
+func (rt *Router) handleUpdateCenter(w http.ResponseWriter, r *http.Request) {
+	_, agent := rt.restrictedAgent(r)
+	_, _, scope, err := rt.callerScope(r)
+	if err != nil {
+		rt.internalError(w, "api: update center: resolve scope", err)
+		return
+	}
+	// The platform and node source routes are instance wide, so the team gate refuses them to tenants.
+	instance := scope.teams == nil || scope.teams.instance
+	root := instance && !agent && rt.callerHasAbility(r, AbilityRoot)
+	builders := []struct {
+		class, link, source string
+		needsRoot           bool
+		build               func(*http.Request, *updateCenterClass) error
+	}{
+		{updateClassPlatform, "/settings/updates", "GET /api/v1/updates", false, rt.updateCenterPlatform},
+		{updateClassAgents, "/nodes", "GET /api/v1/nodes/version-skew", true, rt.updateCenterAgents},
+		{updateClassOS, "/nodes", "GET /api/v1/nodes/{id}/patch-status", true, rt.updateCenterOS},
+		{updateClassDatabases, "/databases", "GET /api/v1/databases/upgrade-summary", false, rt.updateCenterDatabases},
+		{updateClassImages, "/apps", "GET /api/v1/apps/{name}/auto-update", false, rt.updateCenterImages},
+		{updateClassTemplates, "/apps", "GET /api/v1/template-upgrades", false, rt.updateCenterTemplates},
+	}
+	out := updateCenterResource{Classes: make([]updateCenterClass, 0, len(builders))}
+	for _, b := range builders {
+		c := newUpdateClass(b.class, b.link)
+		if (b.needsRoot && !root) || (b.class == updateClassPlatform && !instance) || (agent && agentRefusedReads[b.source]) {
+			c.Status, c.Note = updateStatusNoAccess, "your access does not include this class"
+		} else if err := b.build(r, &c); err != nil {
+			rt.logger.Warn("api: update center class failed", slog.String("class", b.class), slog.String("error", err.Error()))
+			c = newUpdateClass(b.class, b.link)
+			c.Unknown, c.Note = 1, "this class could not be read"
+		}
+		c.finish()
+		out.PendingTotal += c.Pending
+		out.UnknownTotal += c.Unknown
+		out.Classes = append(out.Classes, c)
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// cachedRelease reads only what an earlier lookup cached; stale is true when the latest refresh failed.
+func (rt *Router) cachedRelease(channel string) (rel *upgrade.Release, assets []string, stale bool) {
+	if channel == upgrade.ChannelStable {
+		g, ok := rt.updatesCache.stale()
+		if !ok || g == nil {
+			return nil, nil, false
+		}
+		return &upgrade.Release{Tag: g.TagName}, githubAssetNames(g), rt.updatesCache.isFailing()
+	}
+	c, ok := rt.channelUpdatesCache.Stale(channel)
+	if !ok || c == nil {
+		return nil, nil, false
+	}
+	_, fresh := rt.channelUpdatesCache.Fresh(updatesCacheTTL, channel)
+	return c, c.AssetNames, !fresh
+}
+
+func (rt *Router) updateCenterPlatform(r *http.Request, c *updateCenterClass) error {
+	rel, assets, stale := rt.cachedRelease(rt.currentUpdateChannel(r.Context()))
+	if rt.demo != nil || rel == nil || version.Version == "dev" {
+		c.Unknown, c.Note = 1, "no release has been looked up yet, or this build cannot be compared"
+		return nil
+	}
+	available := upgrade.UpdateAvailable(version.Version, rel)
+	if available && !rel.IsEdge() && rt.schemaRefusesRelease(r.Context(), rel.Tag, assets) {
+		c.Unknown, c.Note = 1, "a newer release exists but this database cannot move to it; see the updates page"
+		return nil
+	}
+	if !available {
+		if stale {
+			c.Unknown, c.Note = 1, "the last release lookup is out of date"
+			return nil
+		}
+		c.Checked = 1
+		return nil
+	}
+	c.add(updateCenterItem{
+		ID: updateClassPlatform, Name: "control plane", Current: version.Version, Target: rel.Tag,
+		Risk: updateRiskMedium, Undo: rt.platformUndo(r), Link: c.Link,
+	})
+	return nil
+}
+
+// platformUndo names restore points only to callers who may list them.
+func (rt *Router) platformUndo(r *http.Request) updateUndo {
+	if _, agent := rt.restrictedAgent(r); agent || !rt.callerHasAbility(r, AbilityRoot) {
+		return updateUndo{undoUnknown, "restore points are visible to root only"}
+	}
+	if rt.dataDir == "" || rt.selfUpgrade == nil {
+		return updateUndo{undoNone, "restore points are not configured"}
+	}
+	pts, err := selfupgrade.NewRestorePoints(rt.dataDir).List()
+	if err != nil {
+		return updateUndo{undoUnknown, "restore points could not be read"}
+	}
+	if len(pts) == 0 {
+		return updateUndo{undoNone, "no restore point exists yet"}
+	}
+	return updateUndo{undoRestorePoint, strconv.Itoa(len(pts)) + " restore point(s) exist; confirm one covers this version before upgrading"}
+}
+
+func (rt *Router) updateCenterAgents(r *http.Request, c *updateCenterClass) error {
+	nodes, err := rt.nodes.ListNodes(r.Context())
+	if err != nil {
+		return err
+	}
+	in := make([]nodeinsight.NodeVersion, 0, len(nodes))
+	for i := range nodes {
+		n := nodes[i]
+		if rt.isLocalNodeRecord(&n) {
+			// The control plane's own node moves with the platform update.
+			continue
+		}
+		in = append(in, nodeinsight.NodeVersion{ID: n.ID, Name: n.Name, Version: n.AgentVersion,
+			OS: orDefault(n.AgentOS, runtime.GOOS), Arch: orDefault(n.AgentArch, runtime.GOARCH),
+			Online: n.Status == store.NodeStatusOnline, Schedulable: n.Schedulable})
+	}
+	for _, n := range nodeinsight.BuildSkew(version.Version, in).Nodes {
+		switch {
+		case n.NeedsUpdate:
+			risk := updateRiskLow
+			if !n.Online {
+				risk = updateRiskMedium
+			}
+			c.add(updateCenterItem{ID: n.ID, Name: n.Name, Current: n.Version, Target: version.Version, Risk: risk, Detail: n.Class,
+				Undo: updateUndo{undoNone, "agent updates have no restore point"}, Link: "/nodes/" + url.PathEscape(n.ID)})
+		case n.Class == nodeinsight.SkewUnknown:
+			c.Unknown++
+		default:
+			c.Checked++
+		}
+	}
+	return nil
+}
+
+// latestPatchReading is the stored OS patch reading for a node, the same data GET .../patch-status serves.
+func (rt *Router) latestPatchReading(ctx context.Context, nodeID string) (nodePatchStatusResponse, error) {
+	guardID, id := rt.guardKey(nodeID), nodeID
+	if rt.isLocalGuardNode(nodeID) && rt.localNodeID != "" {
+		id = rt.localNodeID
+	}
+	now := time.Now()
+	from := now.Add(-osPatchLookback)
+	total, err := rt.telemetry.QueryMetrics(ctx, nodeResourceID(id), telemetry.MetricOSPatchesAvailable, from, now)
+	if err != nil {
+		return nodePatchStatusResponse{}, err
+	}
+	if len(total) == 0 {
+		resp, _ := rt.patchStatusFromRun(guardID, time.Time{})
+		return resp, nil
+	}
+	latest := total[len(total)-1]
+	if resp, ok := rt.patchStatusFromRun(guardID, latest.Timestamp); ok {
+		return resp, nil
+	}
+	security, err := rt.telemetry.QueryMetrics(ctx, nodeResourceID(id), telemetry.MetricOSSecurityPatchesAvailable, from, now)
+	if err != nil {
+		return nodePatchStatusResponse{}, err
+	}
+	resp := nodePatchStatusResponse{Checked: true, Total: int(latest.Value), CheckedAt: &latest.Timestamp}
+	if len(security) > 0 {
+		resp.Security = int(security[len(security)-1].Value)
+	}
+	return resp, nil
+}
+
+func (rt *Router) updateCenterOS(r *http.Request, c *updateCenterClass) error {
+	if rt.telemetry == nil {
+		c.Unknown, c.Note = 1, "telemetry is not configured, so OS patches are not collected"
+		return nil
+	}
+	nodes, err := rt.nodes.ListNodes(r.Context())
+	if err != nil {
+		return err
+	}
+	hasLocal := false
+	for i := range nodes {
+		hasLocal = hasLocal || rt.isLocalNodeRecord(&nodes[i])
+	}
+	if !hasLocal {
+		// A single host install may have no node record for itself.
+		nodes = append(nodes, store.Node{ID: NodeGuardrailLocalID, Name: NodeGuardrailLocalID})
+	}
+	for _, n := range nodes {
+		st, err := rt.latestPatchReading(r.Context(), n.ID)
+		if err != nil {
+			return err
+		}
+		switch {
+		case !st.Checked:
+			c.Unknown++
+		case st.Total == 0:
+			c.Checked++
+		default:
+			risk := updateRiskMedium
+			if st.Security > 0 {
+				risk = updateRiskHigh
+			}
+			c.add(updateCenterItem{ID: n.ID, Name: n.Name, Risk: risk,
+				Detail: strconv.Itoa(st.Total) + " package update(s), " + strconv.Itoa(st.Security) + " security",
+				Undo:   updateUndo{undoNone, "OS package updates cannot be undone from here"}, Link: "/nodes/" + url.PathEscape(n.ID)})
+		}
+	}
+	return nil
+}
+
+func (rt *Router) updateCenterDatabases(r *http.Request, c *updateCenterClass) error {
+	if rt.dbUpgrader == nil {
+		c.Unknown, c.Note = 1, "database upgrade advice is not configured"
+		return nil
+	}
+	sum, err := rt.upgradeSummary(r)
+	if err != nil {
+		return err
+	}
+	for _, d := range sum.Items {
+		eol := d.Support == dbupgrade.SupportEOL
+		switch {
+		case d.Available > 0 || d.Security || eol:
+			risk := updateRiskMedium
+			if d.Security || eol {
+				risk = updateRiskHigh
+			}
+			c.add(updateCenterItem{ID: d.Database, Name: d.Database, Current: d.Engine + " " + d.Version, Risk: risk,
+				Detail: strconv.Itoa(d.Available) + " newer version(s), support: " + d.Support,
+				Undo:   updateUndo{undoBackup, "an upgrade run takes a backup first; restoring it loses later writes"},
+				Link:   "/databases/" + url.PathEscape(d.Database)})
+		case d.Support == dbupgrade.SupportUnknown:
+			c.Unknown++
+		default:
+			c.Checked++
+		}
+	}
+	return nil
+}
+
+func (rt *Router) updateCenterImages(r *http.Request, c *updateCenterClass) error {
+	ctx := r.Context()
+	allowed, err := rt.authorizeRefPredicate(r, AbilityRead)
+	if err != nil {
+		return err
+	}
+	apps, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return err
+	}
+	_, agent := rt.restrictedAgent(r)
+	for _, a := range apps {
+		if a.ImageIDRef != "" {
+			continue
+		}
+		ok, err := allowed(appRef(a.Name))
+		if err != nil {
+			return err
+		}
+		if ok && agent {
+			kind, err := rt.agentEnvironmentKind(ctx, "app", a.Name)
+			if err != nil {
+				return err
+			}
+			ok = kind != agentProductionEnvKind
+		}
+		if !ok {
+			continue
+		}
+		u, err := rt.imageAutoUpdates.GetImageAutoUpdate(ctx, a.Name)
+		if err != nil {
+			return err
+		}
+		switch {
+		case u.LastCheckedAt == nil:
+			c.Unknown++
+		case u.LastResult == imageUpdateUpToDate || u.LastResult == imageUpdateRedeployed:
+			c.Checked++
+		case strings.HasPrefix(u.LastResult, "newer image found"):
+			c.add(updateCenterItem{ID: a.Name, Name: a.Name, Current: a.Image, Risk: updateRiskUnknown, Detail: u.LastResult,
+				Undo: updateUndo{undoRedeploy, "redeploy the previous image; volume data is not restored"},
+				Link: "/apps/" + url.PathEscape(a.Name)})
+		default:
+			c.Unknown++
+		}
+	}
+	return nil
+}
+
+func (rt *Router) updateCenterTemplates(r *http.Request, c *updateCenterClass) error {
+	revs := rt.composeRevisionStore()
+	if revs == nil {
+		c.Unknown, c.Note = 1, "compose history is not available"
+		return nil
+	}
+	allowed, err := rt.authorizeRefPredicate(r, AbilityRead)
+	if err != nil {
+		return err
+	}
+	ids, err := revs.ListComposeApps(r.Context())
+	if err != nil {
+		return err
+	}
+	for _, id := range ids {
+		ok, err := allowed(appRef(id))
+		if err != nil {
+			return err
+		}
+		if !ok {
+			continue
+		}
+		latest, err := revs.GetComposeRevision(r.Context(), id, 0)
+		if errors.Is(err, store.ErrComposeRevisionNotFound) || (err == nil && latest.TemplateID == "") {
+			continue
+		}
+		st, e := rt.loadTemplateUpgrade(r, id)
+		switch {
+		case e != nil:
+			c.Unknown++
+		case !st.plan.HasChanges:
+			c.Checked++
+		default:
+			c.add(templateUpdateItem(id, st.plan))
+		}
+	}
+	return nil
+}
+
+func templateUpdateItem(id string, p templateupgrade.Plan) updateCenterItem {
+	it := updateCenterItem{ID: id, Name: id, Current: p.FromVersion, Target: p.ToVersion, Risk: string(p.Risk),
+		Undo: updateUndo{undoRedeploy, "a failed upgrade rolls the compose back; volume data is not restored"},
+		Link: "/apps/" + url.PathEscape(id)}
+	if len(p.Blockers) > 0 {
+		it.Risk, it.Detail = updateRiskHigh, "blocked: open the app to see why"
+	}
+	return it
+}

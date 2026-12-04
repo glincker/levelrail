@@ -109,6 +109,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	// Updates (Settings > Updates page): running version vs. GitHub's
 	// latest published release, AbilityRead like system/status above.
 	mux.HandleFunc("GET /api/v1/updates", rt.requireAbility(AbilityRead, rt.handleGetUpdates))
+	mux.HandleFunc("GET /api/v1/update-center", rt.requireAbility(AbilityRead, rt.handleUpdateCenter))
 	mux.HandleFunc("GET /api/v1/updates/preflight", rt.requireAbility(AbilityRead, rt.handleUpdatePreflight))
 	mux.HandleFunc("GET /api/v1/updates/releases", rt.requireAbility(AbilityRead, rt.handleReleaseHistory))
 	mux.HandleFunc("GET /api/v1/updates/rollback-plan", rt.requireAbility(AbilityRoot, rt.handleRollbackPlan))

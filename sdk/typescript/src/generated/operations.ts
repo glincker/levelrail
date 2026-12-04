@@ -2498,6 +2498,7 @@ export const operations = {
   handleUnusedTokens: ["GET","/api/v1/tokens/unused",0,0],
   handleGetTopology: ["GET","/api/v1/topology",0,0],
   handleTrafficSummary: ["GET","/api/v1/traffic/summary",0,0],
+  handleUpdateCenter: ["GET","/api/v1/update-center",0,0],
   handleGetUpdates: ["GET","/api/v1/updates",0,0],
   handleGetUpgradePolicy: ["GET","/api/v1/updates/auto",0,0],
   handleUpdateUpgradePolicy: ["PUT","/api/v1/updates/auto",1,0],
