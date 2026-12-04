@@ -247,6 +247,7 @@ func (s *bootState) startAlerting() {
 	}, db)
 	alertingEngine.SetDomainTraffic(apiRouter)
 	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
+	alertingEngine.SetLogHazards(apiRouter.HostLogHazards)
 	docker.SetLogReadLimits(liveLogReadLimits(apiRouter.RuntimeSettings))
 	alertingEngine.SetLocalCPUNode(meshLocalNodeID(meshCfg))
 	volumeInterval := func() time.Duration {
