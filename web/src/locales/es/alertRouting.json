@@ -1,0 +1,79 @@
+{
+  "tab": "Enrutamiento",
+  "title": "Enrutamiento de alertas",
+  "any": "Cualquiera",
+  "disabledName": "{{name}} (desactivado)",
+  "rules": {
+    "firstMatch": "Gana la primera ruta que coincide, salvo que esté configurada para continuar.",
+    "additive": "Las rutas añaden destinos. Nunca reemplazan el canal propio de una regla.",
+    "ownDisabled": "Una regla con su canal propio desactivado queda en silencio y las rutas no se le aplican.",
+    "noRetry": "Un canal enrutado en horas de silencio o sobre su límite de frecuencia se omite y la alerta no se reintenta."
+  },
+  "match": {
+    "app": "Aplicación",
+    "project": "Proyecto",
+    "team": "Equipo",
+    "severity": "Gravedad",
+    "kind": "Tipo de regla"
+  },
+  "severity": {
+    "info": "Información",
+    "warning": "Advertencia",
+    "critical": "Crítica"
+  },
+  "list": {
+    "new": "Nueva ruta",
+    "addChannel": "Añade primero un canal de notificación",
+    "empty": "Aún no hay rutas. Las alertas solo van al canal propio de cada regla.",
+    "default": "predeterminada",
+    "off": "desactivada",
+    "to": "a {{channel}}",
+    "defaultMatch": "Se aplica cuando una alerta no llegaría a ningún canal",
+    "matchesAll": "Todas las alertas",
+    "moveUp": "Subir {{name}}",
+    "moveDown": "Bajar {{name}}",
+    "edit": "Editar",
+    "editNamed": "Editar {{name}}",
+    "delete": "Eliminar",
+    "deleteNamed": "Eliminar {{name}}",
+    "deleteConsequence": "Las alertas coincidentes dejarán de ir al canal de esta ruta."
+  },
+  "form": {
+    "newTitle": "Nueva ruta",
+    "editTitle": "Editar ruta",
+    "name": "Nombre",
+    "channel": "Enviar al canal",
+    "teamFromApp": "El de la aplicación",
+    "enabled": "Activada",
+    "continue": "Continuar con las rutas siguientes",
+    "default": "Ruta predeterminada (sin filtros)",
+    "defaultName": "Predeterminada a {{channel}}",
+    "suggestedName": "{{match}} a {{channel}}",
+    "cancel": "Cancelar",
+    "save": "Guardar ruta",
+    "saving": "Guardando",
+    "saved": "Ruta guardada"
+  },
+  "preview": {
+    "title": "Quién la recibiría",
+    "noApp": "Sin aplicación (nodo o plataforma)",
+    "ownChannel": "Canal propio de la regla",
+    "noOwnChannel": "Ninguno",
+    "run": "Previsualizar",
+    "hint": "No se envía nada. Solo usa rutas guardadas; no aplica silencios, horas de silencio ni límites de frecuencia.",
+    "via": "por {{route}}",
+    "ownReceives": "{{name}} la recibe como canal propio de la regla.",
+    "ownDisabled": "Nadie: el canal propio {{name}} está desactivado, así que la regla queda en silencio.",
+    "inboxOnly": "Ningún canal la recibiría. Solo llega a la bandeja.",
+    "deliver": "También se entrega a",
+    "skipped": "Omitidos"
+  },
+  "reason": {
+    "route": "la ruta coincide",
+    "default": "ruta predeterminada",
+    "channel_disabled": "el canal está desactivado",
+    "channel_missing": "el canal ya no existe",
+    "channel_other_project": "el canal pertenece a otro proyecto",
+    "duplicate_channel": "el canal ya la recibe"
+  }
+}

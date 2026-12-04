@@ -1,0 +1,79 @@
+{
+  "tab": "路由",
+  "title": "告警路由",
+  "any": "任意",
+  "disabledName": "{{name}}(已停用)",
+  "rules": {
+    "firstMatch": "按第一个匹配的路由处理,除非该路由设置为继续匹配。",
+    "additive": "路由只会增加接收方,永远不会替换规则自身的渠道。",
+    "ownDisabled": "自身渠道已停用的规则保持静默,路由对它不生效。",
+    "noRetry": "处于静默时段或超出速率限制的路由渠道会被跳过,告警不会重试。"
+  },
+  "match": {
+    "app": "应用",
+    "project": "项目",
+    "team": "团队",
+    "severity": "严重级别",
+    "kind": "规则类型"
+  },
+  "severity": {
+    "info": "信息",
+    "warning": "警告",
+    "critical": "严重"
+  },
+  "list": {
+    "new": "新建路由",
+    "addChannel": "请先添加通知渠道",
+    "empty": "还没有路由。告警只发送到各规则自身的渠道。",
+    "default": "默认",
+    "off": "关闭",
+    "to": "发送到 {{channel}}",
+    "defaultMatch": "当告警原本不会到达任何渠道时生效",
+    "matchesAll": "所有告警",
+    "moveUp": "上移 {{name}}",
+    "moveDown": "下移 {{name}}",
+    "edit": "编辑",
+    "editNamed": "编辑 {{name}}",
+    "delete": "删除",
+    "deleteNamed": "删除 {{name}}",
+    "deleteConsequence": "匹配的告警将不再发送到此路由的渠道。"
+  },
+  "form": {
+    "newTitle": "新建路由",
+    "editTitle": "编辑路由",
+    "name": "名称",
+    "channel": "发送到渠道",
+    "teamFromApp": "跟随应用",
+    "enabled": "启用",
+    "continue": "继续匹配后续路由",
+    "default": "默认路由(无匹配条件)",
+    "defaultName": "默认发送到 {{channel}}",
+    "suggestedName": "{{match}} 发送到 {{channel}}",
+    "cancel": "取消",
+    "save": "保存路由",
+    "saving": "保存中",
+    "saved": "路由已保存"
+  },
+  "preview": {
+    "title": "谁会收到",
+    "noApp": "无应用(节点或平台)",
+    "ownChannel": "规则自身的渠道",
+    "noOwnChannel": "无",
+    "run": "预览",
+    "hint": "不会发送任何内容。仅使用已保存的路由,不计入静默、静默时段和速率限制。",
+    "via": "经由 {{route}}",
+    "ownReceives": "{{name}} 作为规则自身的渠道接收。",
+    "ownDisabled": "无人接收:规则自身的渠道 {{name}} 已停用,规则保持静默。",
+    "inboxOnly": "没有渠道会收到,仅进入收件箱。",
+    "deliver": "同时发送到",
+    "skipped": "已跳过"
+  },
+  "reason": {
+    "route": "路由匹配",
+    "default": "默认路由",
+    "channel_disabled": "渠道已停用",
+    "channel_missing": "渠道已不存在",
+    "channel_other_project": "渠道属于其他项目",
+    "duplicate_channel": "该渠道已会收到"
+  }
+}

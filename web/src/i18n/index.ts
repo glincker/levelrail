@@ -182,6 +182,7 @@ export const NAMESPACES = [
   'budget',
   'sidebarCustomize',
   'inbox',
+  'alertRouting',
   'controlPlaneReplica',
   'autoscale',
   'firewall',

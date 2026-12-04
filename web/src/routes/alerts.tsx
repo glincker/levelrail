@@ -6,6 +6,7 @@ import { AlertDefaultsPanel } from '../components/AlertDefaultsPanel'
 import { AlertInboxPanel } from '../components/AlertInboxPanel'
 import { AlertHistoryTable } from '../components/AlertHistoryTable'
 import { AlertSilencesPanel } from '../components/AlertSilencesPanel'
+import { AlertRoutingPanel } from '../components/alert-routing/AlertRoutingPanel'
 import { MaintenanceWindowsPanel } from '../components/MaintenanceWindowsPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHeader } from '@/components/shell/PageHeader'
@@ -13,7 +14,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useAlertsPageState } from './alertsPageState'
 
-type SidePanel = 'defaults' | 'silences' | 'maintenance'
+type SidePanel = 'defaults' | 'routing' | 'silences' | 'maintenance'
 
 // Platform-wide alert activity: what fired and what happened to each
 // notification, plus the silences and maintenance windows that mute
@@ -24,6 +25,7 @@ export const Route = createFileRoute('/alerts')({
 
 function AlertsPage() {
   const { t } = useTranslation('inbox')
+  const { t: tr } = useTranslation('alertRouting')
   const { state, unread } = useAlertsPageState()
   const [panel, setPanel] = useState<SidePanel | null>(null)
   return (
@@ -59,6 +61,7 @@ function AlertsPage() {
             {(
               [
                 ['defaults', t('defaults.tab')],
+                ['routing', tr('tab')],
                 ['silences', t('alertsPage.silences')],
                 ['maintenance', t('alertsPage.maintenance')],
               ] as const
@@ -78,6 +81,7 @@ function AlertsPage() {
             ))}
           </nav>
           {panel === 'defaults' && <AlertDefaultsPanel />}
+          {panel === 'routing' && <AlertRoutingPanel />}
           {panel === 'silences' && <AlertSilencesPanel />}
           {panel === 'maintenance' && <MaintenanceWindowsPanel />}
         </div>
@@ -91,12 +95,16 @@ function AlertsPage() {
                 : t('tab')}
             </TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
+            <TabsTrigger value="routing">{tr('tab')}</TabsTrigger>
             <TabsTrigger value="silences">Silences</TabsTrigger>
             <TabsTrigger value="maintenance">Maintenance</TabsTrigger>
             <TabsTrigger value="defaults">{t('defaults.tab')}</TabsTrigger>
           </TabsList>
           <TabsContent value="defaults" className="pt-3">
             <AlertDefaultsPanel />
+          </TabsContent>
+          <TabsContent value="routing" className="pt-3">
+            <AlertRoutingPanel />
           </TabsContent>
           <TabsContent value="inbox" className="pt-3">
             <AlertInboxPanel />
