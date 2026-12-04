@@ -39,6 +39,7 @@ type sessionLinkPreviewResponse struct {
 
 // sessionLinkTarget reads a live link without consuming it.
 func (rt *Router) sessionLinkTarget(ctx context.Context, token string) (sessionLinkTarget, bool, error) {
+	// ref: 1985990325f8
 	rec, err := rt.sessionLinkTokens.GetSessionLinkTokenByHash(ctx, hashToken(token))
 	if errors.Is(err, store.ErrSessionLinkTokenNotFound) {
 		userID, ok, perr := rt.libSessions.PeekLink(ctx, token)

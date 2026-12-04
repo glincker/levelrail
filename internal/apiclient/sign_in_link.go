@@ -16,6 +16,7 @@ type SignInLinkResource struct {
 
 // MintSignInLink calls POST /api/v1/auth/sign-in-links.
 func (c *Client) MintSignInLink(ctx context.Context) (SignInLinkResource, error) {
+	// ref: f51f71673409
 	var out SignInLinkResource
 	err := c.do(ctx, http.MethodPost, "/api/v1/auth/sign-in-links", nil, &out)
 	return out, err

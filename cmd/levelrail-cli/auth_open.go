@@ -9,6 +9,7 @@ import (
 
 // runAuthOpen signs this account into the dashboard through a one-time link.
 func runAuthOpen(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 27586c4c17d0
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "auth open", "print the sign-in link as JSON to stdout and nothing else", stderr)
 	printOnly := fs.Bool("print", false, "print the link instead of opening a browser")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, authOpenUsage(prog)) }

@@ -93,6 +93,7 @@ type buildGuardrailsResponse struct {
 }
 
 func (rt *Router) guardrailConfig(ctx context.Context) build.GuardrailConfig {
+	// ref: 89cd1bbf7ecf
 	rs := rt.runtimeSettings
 	n := func(k string) int { return rs.Limit(ctx, k) }
 	return build.GuardrailConfig{

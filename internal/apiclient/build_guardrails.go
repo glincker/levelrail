@@ -75,6 +75,7 @@ type BuildGuardrails struct {
 
 // GetBuildGuardrails reads per node build capacity and the level of the limits in effect.
 func (c *Client) GetBuildGuardrails(ctx context.Context) (BuildGuardrails, error) {
+	// ref: c732157bcf38
 	var out BuildGuardrails
 	if err := c.do(ctx, http.MethodGet, "/api/v1/build-guardrails", nil, &out); err != nil {
 		return BuildGuardrails{}, fmt.Errorf("apiclient: get build guardrails: %w", err)

@@ -23,6 +23,7 @@ type signInLinkResponse struct {
 }
 
 func (rt *Router) signInLinkLimiter() *apiRateLimiter {
+	// ref: 0299b83847a0
 	rt.codeLogin.linkOnce.Do(func() {
 		l := newWindowRateLimiter(runtimesettings.ClampLimit(runtimesettings.KeyAuthSignInLinkPerHour, 0), time.Hour)
 		if rt.runtimeSettings != nil {

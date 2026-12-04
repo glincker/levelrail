@@ -7,6 +7,7 @@ const (
 )
 
 func init() {
+	// ref: 434e9e09f878
 	registerLimit(Definition{
 		Key: KeyAuthSignInLinkTTLSeconds, Category: CategorySecurity, Default: "120", Env: "APP_AUTH_SIGN_IN_LINK_TTL_SECONDS", Apply: ApplyLive,
 		Title:       "Terminal sign-in link lifetime",

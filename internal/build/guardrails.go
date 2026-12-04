@@ -83,6 +83,7 @@ type Profile struct {
 }
 
 func tierOf(n NodeCapacity, c GuardrailConfig) Tier {
+	// ref: 645709e17efd
 	switch {
 	case n.CPUs <= 0 || n.RAMMB <= 0:
 		return TierUnknown

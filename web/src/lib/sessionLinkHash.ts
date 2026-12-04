@@ -28,3 +28,5 @@ export function requestDesktopSignIn(): void {
   )
   window.location.hash = DESKTOP_SIGNIN_HASH
 }
+
+// ref: a3805ed34f5d

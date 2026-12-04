@@ -30,6 +30,7 @@ const (
 )
 
 func init() {
+	// ref: 3727f06e9e20
 	for _, d := range []struct {
 		key, env, def, title, desc string
 		lo, hi                     int
