@@ -78,5 +78,6 @@ services:
       start_period: 5s
 volumes:
   storage:
+    x-levelrail-shared: true
   postgres_data:
   redis_data:

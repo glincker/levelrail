@@ -107,6 +107,11 @@ func run(root, changed string, asJSON, strict bool, out, errOut io.Writer) int {
 		enforce = nil
 	}
 	cats := knownCategories()
+	warned := enforce
+	if changed == "" {
+		warned = ids
+	}
+	printWarnings(errOut, root, warned)
 	if len(enforce) > 0 {
 		problems, waived := splitLegacy(validateAll(root, enforce, cats), loadLegacy(filepath.Join(filepath.Dir(root), "legacy.txt")))
 		emit(out, root, problems, asJSON)

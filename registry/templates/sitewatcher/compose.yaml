@@ -34,3 +34,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+volumes:
+  sitewatcher_data:
+    x-levelrail-shared: true
