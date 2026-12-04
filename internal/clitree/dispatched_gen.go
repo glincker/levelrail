@@ -845,6 +845,7 @@ var DispatchedVerbs = []string{
 	"template-upgrade",
 	"templates",
 	"test",
+	"tests",
 	"theme",
 	"thresholds",
 	"timeline",
