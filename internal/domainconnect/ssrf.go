@@ -161,6 +161,10 @@ func (f *Fetcher) Get(ctx context.Context, raw string) ([]byte, int, error) {
 	}
 	defer func() { _ = resp.Body.Close() }()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, f.maxBytes+1))
+	// Closing on timeout can make the server end the stream cleanly before our socket shuts, so EOF alone is not complete.
+	if err == nil {
+		err = ctx.Err()
+	}
 	if err != nil {
 		return nil, resp.StatusCode, err
 	}

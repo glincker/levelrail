@@ -80,6 +80,11 @@ var catalogBatch3Templates = []Template{
       interval: 5s
       timeout: 5s
       retries: 5
+volumes:
+  sure_app_storage:
+    x-levelrail-shared: true
+  sure_postgresql_data:
+  sure_valkey_data:
 `,
 	},
 	{

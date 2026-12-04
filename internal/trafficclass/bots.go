@@ -159,7 +159,7 @@ func parseTokens(raw string) []string {
 
 // extraBots is the operator-supplied matcher, rebuilt when the source list changes.
 type extraBots struct {
-	at    time.Time
+	until time.Time
 	key   string
 	match *automaton
 }
@@ -190,12 +190,13 @@ func extraMatcher() *automaton {
 	}
 	cur := extraState.Load()
 	now := time.Now()
-	if cur != nil && now.Sub(cur.at) < extraRefresh() {
+	if cur != nil && now.Before(cur.until) {
 		return cur.match
 	}
 	toks := parseTokens(strings.Join((*src)(), "\n"))
 	key := strings.Join(toks, "\n")
-	next := &extraBots{at: now, key: key}
+	// The interval is read only on rebuild: parsing it per request allocates.
+	next := &extraBots{until: now.Add(extraRefresh()), key: key}
 	if cur != nil && cur.key == key {
 		next.match = cur.match
 	} else if len(toks) > 0 {

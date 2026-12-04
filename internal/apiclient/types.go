@@ -1833,6 +1833,9 @@ type DatabaseResource struct {
 	// .../start (StopDatabase/StartDatabase), the same response-only
 	// boundary NodeID/ProjectID already establish.
 	Suspended bool `json:"suspended,omitempty"`
+	// BackupSkippedAt and BackupSkipReason report the last scheduled backup that was not attempted.
+	BackupSkippedAt  string `json:"backup_skipped_at,omitempty"`
+	BackupSkipReason string `json:"backup_skip_reason,omitempty"`
 	// TLSEnabled mirrors internal/api's databaseResource.TLSEnabled:
 	// response-only, computed fresh on every read, true when this
 	// database's connection string (DATABASE_URL/REDIS_URL, injected

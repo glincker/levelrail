@@ -190,6 +190,10 @@ Database schedules are stored on the database itself. App volume schedules are s
 
 On the dashboard, a database's schedule form is on its Overview page and an app volume's is on the app's Volumes tab. Backup targets themselves are configured account-wide under **Settings, Backup targets**.
 
+### Stopped databases
+
+A scheduled backup of a stopped database is skipped, not failed: no history row is written and nothing alerts. The database reports `backup_skipped_at` and `backup_skip_reason` (`levelrail-cli databases get <name>` prints them), and the schedule runs again once the database is started. A manual backup of a stopped database is refused with `409`.
+
 ### Pause a schedule
 
 `levelrail-cli backups schedule pause <database>` (and `app-volume-backups schedule pause <app> <volume>`) stops the scheduler from running a schedule while keeping its cron, target and retention. `resume` turns it back on. A manual backup still works while paused, and the missing-backup alert stays quiet for a paused schedule. The API is `POST .../backup-schedule/pause` and `.../resume`, and the schedule resource reports `paused`. Compose database services have no pause yet.
@@ -321,7 +325,7 @@ What is verified and what is not:
 Deleting a database or app does not delete its Docker volumes, so a mistaken delete never destroys data. Volumes this control plane created whose database or app no longer exists are listed under **Orphaned data** with size, age, which resource they belonged to, and the last backup of it (a volume with no backup is flagged).
 
 - **Inspect** shows the volume, its role (data, certificates, WAL archive), its creation time and its last backup.
-- **Reclaim** deletes the volume after you type its name. The server re-checks that it is still orphaned and not mounted, so a volume an app started using again is refused.
+- **Reclaim** deletes the volume after you type its name. The server re-checks that it is still orphaned and not mounted, so a volume an app started using again is refused. Database volumes (`db-*`) are listed but locked: reclaim refuses them.
 - Nothing is ever deleted automatically.
 - When orphaned data exceeds `APP_ATTENTION_ORPHAN_BYTES` (default 1 GiB), a recommendation appears on the dashboard.
 
@@ -329,7 +333,7 @@ To destroy the data together with the resource, tick **Also delete the data** in
 
 ```bash
 levelrail-cli backups orphans list
-levelrail-cli backups orphans reclaim db-orders-data --confirm db-orders-data
+levelrail-cli backups orphans reclaim app-web-uploads --confirm app-web-uploads
 ```
 
 Coverage, protect-all and orphaned data are instance wide. Members of non-default teams cannot reach them.

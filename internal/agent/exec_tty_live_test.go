@@ -176,7 +176,7 @@ func TestLive_ExecTTY_RemoteInteractiveShell(t *testing.T) {
 	defer func() { _ = sess.Close() }()
 	tr := newTTYReader(sess)
 
-	if _, err := io.WriteString(sess, "tty -s && echo REMOTE_HAS_TTY\n"); err != nil {
+	if _, err := io.WriteString(sess, "tty -s && echo REMOTE_HAS_\"\"TTY\n"); err != nil {
 		t.Fatalf("Write() error = %v", err)
 	}
 	if got := readUntilRemote(t, tr, "REMOTE_HAS_TTY"); !strings.Contains(got, "REMOTE_HAS_TTY") {
@@ -234,7 +234,8 @@ func TestLive_ExecTTY_RemoteCloseStopsProcess(t *testing.T) {
 		t.Fatalf("ExecTTY() error = %v", err)
 	}
 	tr := newTTYReader(sess)
-	if _, err := io.WriteString(sess, "echo REMOTE_READY\n"); err != nil {
+	// The quotes keep the marker out of the terminal's echo of the input, which would match before the command ran.
+	if _, err := io.WriteString(sess, "echo REMOTE_\"\"READY\n"); err != nil {
 		t.Fatalf("Write() error = %v", err)
 	}
 	// Close sends Ctrl-C, Ctrl-D: wait for the prompt so the shell is reading, or the terminal drops the EOF.

@@ -34,12 +34,12 @@ Level: **Standard**.
 What this template needs:
 
 - Passwords and keys are generated at deploy time (`screego`): SCREEGO_SECRET.
+- No health check, so a deploy is judged by the process starting (`screego`).
 
 What Levelrail adds around it:
 
 - Automatic HTTPS and an ingress shield in front of every domain.
 - Secrets are generated, stored encrypted and masked in logs and the UI.
-- Deploys are gated on the health check before traffic switches.
 - One-step rollback to the previous revision.
 - Exposure report shows what is reachable from outside.
 - Host firewall rules managed for published ports.

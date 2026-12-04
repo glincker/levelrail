@@ -74895,6 +74895,14 @@
       ],
       "detail": "SCREEGO_SECRET",
       "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "screego"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
      }
     ],
     "protections": [
@@ -74905,10 +74913,6 @@
      {
       "code": "secret_masking",
       "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
-     },
-     {
-      "code": "health_gated_deploy",
-      "label": "Deploys are gated on the health check before traffic switches"
      },
      {
       "code": "rollback",

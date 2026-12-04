@@ -2,6 +2,7 @@ package edgefw
 
 import (
 	"crypto/sha256"
+	"encoding/base64"
 	"errors"
 	"net/http"
 	"net/netip"
@@ -314,6 +315,18 @@ func solve(token string, bits int) string {
 	}
 }
 
+// flipMAC changes a decoded MAC byte; editing base64 characters can be a no-op.
+func flipMAC(t *testing.T, tok string) string {
+	t.Helper()
+	body, sig, ok := strings.Cut(tok, ".")
+	raw, err := base64.RawURLEncoding.DecodeString(sig)
+	if !ok || err != nil || len(raw) == 0 {
+		t.Fatalf("unexpected token shape: %v", err)
+	}
+	raw[len(raw)-1] ^= 0xff
+	return body + "." + base64.RawURLEncoding.EncodeToString(raw)
+}
+
 func TestChallengeSigning(t *testing.T) {
 	s := NewSigner()
 	ip := netip.MustParseAddr("198.51.100.20")
@@ -334,7 +347,7 @@ func TestChallengeSigning(t *testing.T) {
 		{"wrong counter", tok, "x", ip, t0, false},
 		{"empty counter", tok, "", ip, t0, false},
 		{"tampered body", "A" + tok[1:], good, ip, t0, false},
-		{"tampered mac", tok[:len(tok)-2] + "AA", good, ip, t0, false},
+		{"tampered mac", flipMAC(t, tok), good, ip, t0, false},
 		{"garbage", "nope", "1", ip, t0, false},
 		{"pass cookie is not a token", s.NewPass(ip, time.Minute, t0), good, ip, t0, false},
 	}

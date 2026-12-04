@@ -293,6 +293,9 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 		if db.BackupTargetID == "" {
 			return skip(dbSkipNoTarget, "no backup target")
 		}
+		if db.Suspended {
+			return skip(dbSkipStopped, msgBackupStoppedDatabase)
+		}
 	}
 	if req.DryRun {
 		res.Status = dbBulkPlanned

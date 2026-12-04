@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { useUpdateAlertRule } from '../queries/alerts'
-import type { AlertRule, CreateAlertRuleRequest } from '../types/alerts'
+import type { AlertRule } from '../types/alerts'
 
 const DEFAULT_WINDOW_SECONDS = 300
 
@@ -61,25 +61,8 @@ export function EditLogRuleDialog({
         ? { per_minute: Number(threshold) }
         : { count: Math.round(Number(threshold)) }),
     }
-    const req: CreateAlertRuleRequest = {
-      name: rule.name,
-      kind: rule.kind,
-      channel_id: rule.channel_id,
-      notify_url: rule.notify_url,
-      notify_kind: rule.notify_kind,
-      enabled: rule.enabled,
-      severity: rule.severity,
-      labels: rule.labels,
-      consecutive_failures: rule.consecutive_failures,
-      flap_threshold: rule.flap_threshold,
-      flap_window: rule.flap_window,
-      escalate_channel_id: rule.escalate_channel_id,
-      escalate_after: rule.escalate_after,
-      runbook: rule.runbook,
-      log_rule: next,
-    }
     updateRule.mutate(
-      { id: rule.id, req },
+      { id: rule.id, req: { log_rule: next } },
       {
         onSuccess: () => {
           setOpen(false)

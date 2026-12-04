@@ -149,6 +149,35 @@ func (db *DB) ListAppNamesFiltered(ctx context.Context, f AppListFilter) ([]stri
 	return out, nil
 }
 
+// ServiceMember is a service name with the app it belongs to.
+type ServiceMember struct{ Name, AppID string }
+
+// ListServiceMembership returns every service's name and app, for access
+// checks that would otherwise decode each row on every request.
+func (db *DB) ListServiceMembership(ctx context.Context) ([]ServiceMember, error) {
+	rows, err := db.reader().QueryContext(ctx, `SELECT name, app_id FROM desired_services WHERE kind <> 'ci' ORDER BY name`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list service membership: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []ServiceMember
+	for rows.Next() {
+		var (
+			m     ServiceMember
+			appID sql.NullString
+		)
+		if err := rows.Scan(&m.Name, &appID); err != nil {
+			return nil, fmt.Errorf("store: scan service membership row: %w", err)
+		}
+		m.AppID = appID.String
+		out = append(out, m)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate service membership: %w", err)
+	}
+	return out, nil
+}
+
 // ListServiceHeads returns every service matching f ordered by name with only
 // Name, NodeID, EnvironmentID, Domains and Volumes set. Status, summary and
 // coverage callers need no more, and skipping the other JSON columns keeps

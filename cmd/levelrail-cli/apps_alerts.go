@@ -61,7 +61,7 @@ func appsAlertsUsage(prog string) string {
   %[1]s apps alerts create <app> --kind slo_burn --slo 99.9 [--slo-latency-ms N] [flags]
   %[1]s apps alerts slo <app> [--slo 99.9] [--slo-latency-ms N]
   %[1]s apps alerts template <app> [--profile-type web|worker|database] [--channel ID]
-  %[1]s apps alerts update <app> <id> --kind KIND [flags]
+  %[1]s apps alerts update <app> <id> [flags]
   %[1]s apps alerts delete <app> <id> [flags]
 
 Manages an app's alert rules. A threshold rule watches a metric; a
@@ -462,114 +462,24 @@ Flags:
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
 }
 
-// Full replace: every field the rule keeps must be passed again, there is no partial update.
-func runAppsAlertsUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps alerts update", "print the updated rule as JSON to stdout and nothing else", stderr)
-	var (
-		name, kind, metric, comparator, forDuration string
-		threshold                                   float64
-		restartCountThreshold                       int
-		restartWindow                               string
-		scheduledTaskID                             string
-		channelID, notifyURL, notifyKind            string
-		disabled                                    bool
-	)
-	fs.StringVar(&name, "name", "", "display name for the rule (required)")
-	fs.StringVar(&kind, "kind", "", "rule kind: threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, deploy_duration_regression, slo_burn (required)")
-	fs.StringVar(&metric, "metric", "", "metric name (--kind threshold only, required for that kind)")
-	fs.StringVar(&comparator, "comparator", "", "one of >, <, >=, <= (--kind threshold only, required for that kind)")
-	fs.Float64Var(&threshold, "threshold", 0, "threshold value (--kind threshold), or days for --kind cert_expiring (default 14)")
-	fs.StringVar(&forDuration, "for-duration", "", "how long the condition must hold before firing, e.g. \"2m\" (--kind threshold or domain_health only, optional); for --kind backup_missing, the overdue grace period, e.g. \"6h\" (optional, defaults to 6h)")
-	fs.IntVar(&restartCountThreshold, "restart-count-threshold", 0, "restart count (--kind crashloop) or consecutive-failure count (--kind scheduled_task_failure) that triggers firing, required for both kinds")
-	fs.StringVar(&restartWindow, "restart-window", "", "time window restarts are counted in, e.g. \"5m\" (--kind crashloop only, required for that kind)")
-	fs.StringVar(&scheduledTaskID, "scheduled-task-id", "", "which of this app's scheduled tasks to watch (--kind scheduled_task_failure only, required for that kind; see \"apps scheduled-tasks list\")")
-	backupResourceKindP, backupDatabaseNameP, backupVolumeNameP := registerBackupMissingFlags(fs)
-	fs.StringVar(&channelID, "channel-id", "", "attach an already-connected notification channel (see \"channels list\")")
-	fs.StringVar(&notifyURL, "notify-url", "", "legacy alternative to --channel-id: a raw webhook URL/destination")
-	fs.StringVar(&notifyKind, "notify-kind", "", "legacy alternative to --channel-id: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip")
-	fs.BoolVar(&disabled, "disabled", false, "leave the rule disabled (default: enabled)")
-	noise := registerAlertNoiseFlags(fs)
-	slo := registerSLOFlags(fs)
-	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsAlertsUpdateUsage(prog)) }
-
-	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
-	if !ok {
-		return exitCode
-	}
-
-	rest, argsOK := requireArgs(fs, stderr, prog, "apps alerts update", "an app name and a rule id", 2)
-	if !argsOK {
-		return exitUsage
-	}
-	appName, id := rest[0], rest[1]
-
-	if name == "" {
-		return reportError(stdout, stderr, jsonOut, newValidationError("--name is required"))
-	}
-	if err := validateAppsAlertsCreateKind(kind, metric, comparator, restartCountThreshold, restartWindow, scheduledTaskID, *backupResourceKindP, *backupDatabaseNameP, *backupVolumeNameP); err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
-	}
-
-	backupFields := resolveBackupMissingRequestFields(kind, appName, *backupResourceKindP, *backupDatabaseNameP, *backupVolumeNameP)
-	req := updateAlertRuleRequest{
-		Name: name, Kind: kind, Metric: metric, Comparator: comparator, Threshold: threshold, ForDuration: forDuration,
-		RestartCountThreshold: restartCountThreshold, RestartWindow: restartWindow, ScheduledTaskID: scheduledTaskID,
-		ChannelID: channelID, NotifyURL: notifyURL, NotifyKind: notifyKind,
-		Enabled:            !disabled,
-		BackupResourceKind: backupFields.ResourceKind, BackupDatabaseName: backupFields.DatabaseName,
-		BackupServiceName: backupFields.ServiceName, BackupVolumeName: backupFields.VolumeName,
-	}
-
-	if err := noise.apply(&req); err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
-	}
-	if err := slo.apply(kind, &req); err != nil {
-		return reportError(stdout, stderr, jsonOut, err)
-	}
-
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	updated, err := client.UpdateAlertRule(context.Background(), appName, id, req)
-	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update alert rule %q for app %q: %w", id, appName, err))
-	}
-
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
-		_, _ = fmt.Fprintf(stdout, "alert rule %q (id %s, kind %s) updated for app %q\n", updated.Name, updated.ID, updated.Kind, appName)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
-}
-
 func appsAlertsUpdateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps alerts update <app> <id> --name NAME --kind threshold --metric METRIC --comparator OP --threshold N [flags]
-  %[1]s apps alerts update <app> <id> --name NAME --kind crashloop --restart-count-threshold N --restart-window DURATION [flags]
-  %[1]s apps alerts update <app> <id> --name NAME --kind cert_expiry [flags]
-  %[1]s apps alerts update <app> <id> --name NAME --kind patch_status [flags]
-  %[1]s apps alerts update <app> <id> --name NAME --kind scheduled_task_failure --scheduled-task-id ID --restart-count-threshold N [flags]
-  %[1]s apps alerts update <app> <id> --name NAME --kind node_disk_space [flags]
-  %[1]s apps alerts update <app> <id> --name NAME --kind node_resource_usage [flags]
-  %[1]s apps alerts update <app> <id> --name NAME --kind domain_health [flags]
-  %[1]s apps alerts update <app> <id> --name NAME --kind backup_missing --backup-resource-kind database --backup-database-name NAME [flags]
+  %[1]s apps alerts update <app> <id> [flags]
 
-Fully replaces an existing alert rule's configuration: every flag you
-want kept must be passed again on this call, the same convention
-"registry-credentials update" uses. Fixing a typo'd --notify-url or
-adjusting a --threshold no longer requires deleting and recreating the
-rule (which would also drop its notification delivery history). Accepts
-the exact same flags as "apps alerts create"; see that command's own
-help for what each kind needs.
+Changes an existing alert rule in place, keeping its id and delivery
+history. Only the flags you pass change; everything else, including
+whether the rule is enabled and its channel, is kept. Pass an empty value
+to clear a setting (--channel-id ""), and --disabled=false to re-enable.
+Accepts the same flags as "apps alerts create".
 
 Flags:
-  --name string                        display name for the rule (required)
-  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, deploy_duration_regression, or slo_burn (required)
+  --name string                        display name for the rule
+  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, deploy_duration_regression, or slo_burn
   --metric string                      metric name (--kind threshold only)
   --comparator string                  >, <, >=, or <= (--kind threshold only)
   --threshold float                    threshold value (--kind threshold only)
   --for-duration string                how long the condition must hold before firing, e.g. "2m" (--kind threshold or domain_health); overdue grace period (--kind backup_missing, default 6h); max snapshot age (--kind control_plane_backup_stale, default 3d); max time since a successful archive (--kind log_archive_stale, default 3 intervals, at least 2h); max time without a delivery (--kind export_behind, default 15m)
-  --slo float                          SLO target percentage of good requests, e.g. 99.9 (--kind slo_burn, required for it)
+  --slo float                          SLO target percentage of good requests, e.g. 99.9 (--kind slo_burn)
   --slo-latency-ms float               make the SLO a latency SLO: good means finishing within this many ms (--kind slo_burn)
   --restart-count-threshold int        restart count (--kind crashloop) or consecutive-failure count (--kind scheduled_task_failure) that triggers firing
   --restart-window string              time window restarts are counted in, e.g. "5m" (--kind crashloop only)
@@ -580,7 +490,7 @@ Flags:
   --channel-id string                  attach an already-connected notification channel
   --notify-url string                  legacy alternative to --channel-id
   --notify-kind string                 legacy alternative to --channel-id
-  --disabled                           leave the rule disabled (default: enabled)
+  --disabled                           disable the rule, or enable it with --disabled=false
 `+alertNoiseFlagsUsage+`  --token string                       API token (default: %[2]s env var, then the credentials file)
   --api-url string                    control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string                    named credentials profile to read (overrides APP_PROFILE, default "default")

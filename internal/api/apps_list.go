@@ -140,6 +140,26 @@ func (rt *Router) callerAppAccess(r *http.Request, ability string) (canRead func
 	return canRead, len(policies) > 0 || scope.restricted(), nil
 }
 
+type serviceMembershipStore interface {
+	ListServiceMembership(ctx context.Context) ([]store.ServiceMember, error)
+}
+
+// serviceMembership lists every service's name and app, without full rows when the store can.
+func (rt *Router) serviceMembership(ctx context.Context) ([]store.ServiceMember, error) {
+	if s, ok := rt.apps.(serviceMembershipStore); ok {
+		return s.ListServiceMembership(ctx)
+	}
+	svcs, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]store.ServiceMember, len(svcs))
+	for i := range svcs {
+		out[i] = store.ServiceMember{Name: svcs[i].Name, AppID: svcs[i].AppID}
+	}
+	return out, nil
+}
+
 // composeAwareRead shows a compose app's records (approvals, attempts) only to a
 // caller who can read every member; unlisted members keep the instance only default.
 func (rt *Router) composeAwareRead(ctx context.Context, scope *resourceScope, canRead func(string) bool, asMember func(stack, member string) bool) func(string) bool {
@@ -150,7 +170,7 @@ func (rt *Router) composeAwareRead(ctx context.Context, scope *resourceScope, ca
 	var sharing map[string][]string
 	var sharingErr error
 	loadSharing := func() {
-		svcs, err := rt.apps.ListDesiredServices(ctx)
+		svcs, err := rt.serviceMembership(ctx)
 		if err != nil {
 			sharingErr = err
 			return

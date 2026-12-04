@@ -90,6 +90,7 @@ services:
       start_period: 5s
 volumes:
   argilla_data:
+    x-levelrail-shared: true
   elastic_data:
   db_data:
   redis_data:
