@@ -1532,6 +1532,7 @@ export const operations = {
   handlePublishIncidentPostmortem: ["POST","/api/v1/incidents/{id}/postmortem/publish",1,0],
   handlePublishIncident: ["POST","/api/v1/incidents/{id}/publish",1,0],
   handleResolveIncident: ["POST","/api/v1/incidents/{id}/resolve",1,0],
+  handleIncidentChangeTimeline: ["GET","/api/v1/incidents/{id}/timeline",0,0],
   handleIngressConnectivity: ["GET","/api/v1/ingress/connectivity",0,0],
   handleInstance: ["GET","/api/v1/instance",0,0],
   handleConfirmSameInstance: ["POST","/api/v1/instance/confirm-same",1,0],

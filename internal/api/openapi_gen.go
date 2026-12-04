@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2561 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2562 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1743,6 +1743,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/incidents/{id}/postmortem/publish", Ability: "AbilityWrite", Group: "Other", Handler: "handlePublishIncidentPostmortem", Description: ""},
 	{Method: "POST", Path: "/api/v1/incidents/{id}/publish", Ability: "AbilityWrite", Group: "Other", Handler: "handlePublishIncident", Description: ""},
 	{Method: "POST", Path: "/api/v1/incidents/{id}/resolve", Ability: "AbilityWrite", Group: "Other", Handler: "handleResolveIncident", Description: ""},
+	{Method: "GET", Path: "/api/v1/incidents/{id}/timeline", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleIncidentChangeTimeline", Description: ""},
 	{Method: "GET", Path: "/api/v1/ingress/connectivity", Ability: "AbilityRead", Group: "Other", Handler: "handleIngressConnectivity", Description: ""},
 	{Method: "GET", Path: "/api/v1/instance", Ability: "Public", Group: "Other", Handler: "handleInstance", Description: "CLI device login (device_auth.go): \"levelrail-cli auth login --device\" prints a code, the operator approves it here. start/token are necessarily public (no credential exists yet); requests/ approve/deny are requireAuth session-only, the same tier tokens.go's own session-only routes use, since approving a device only ever mints a token scoped to the approving operator's own abilities."},
 	{Method: "POST", Path: "/api/v1/instance/confirm-same", Ability: "AbilityRoot", Group: "Other", Handler: "handleConfirmSameInstance", Description: ""},
