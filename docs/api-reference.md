@@ -2796,6 +2796,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agents/{id}/revoke | Session | handleRevokeAgent |
 | POST | /api/v1/agents/{id}/production | Session | handleAgentProduction |
 | GET | /api/v1/build-guardrails | AbilityRead | handleGetBuildGuardrails |
+| GET | /api/v1/hub/queue | AbilityRead | handleGetHubQueue |
 | POST | /mcp | Public |  |
 
 ## See also
