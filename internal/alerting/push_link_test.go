@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 type linkCapture struct {
@@ -74,5 +76,38 @@ func TestPushLinkDeploySend(t *testing.T) {
 	}
 	if got := send(target, DeployOutcome{AppName: "api"}).link.Tag; got == failed.link.Tag {
 		t.Error("two apps share a tag")
+	}
+}
+
+type pushApps map[string]string
+
+func (p pushApps) GetDesiredService(_ context.Context, name string) (*store.DesiredService, error) {
+	if _, ok := p[name]; !ok {
+		return nil, store.ErrServiceNotFound
+	}
+	return &store.DesiredService{Name: name}, nil
+}
+
+func (p pushApps) GetServiceSetMembership(_ context.Context, name string) (store.ServiceSetMembership, error) {
+	return store.ServiceSetMembership{ParentService: p[name]}, nil
+}
+
+func TestPushLinkResolvesApp(t *testing.T) {
+	apps := pushApps{"web": "", "db-0": "db"}
+	for resource, want := range map[string]string{
+		"service:web":  "/apps/web/alerts",
+		"service:db-0": "/apps/db/alerts",
+		"service:gone": "/alerts",
+		"node:n1":      "/alerts",
+	} {
+		c := &linkCapture{}
+		rule := Rule{ID: "r1", ResourceID: resource, NotifyKind: NotifyWebpush}
+		ctx := resolvePushApp(context.Background(), apps, resource)
+		if err := NewNotifier(nil, nil, c, rule).Notify(ctx, Event{Rule: rule}); err != nil {
+			t.Fatalf("Notify() error = %v", err)
+		}
+		if c.link.URL != want {
+			t.Errorf("%s URL = %q, want %q", resource, c.link.URL, want)
+		}
 	}
 }

@@ -8,6 +8,8 @@ import (
 	"net/url"
 	"strings"
 	"unicode"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // PushLink is where a click on a push goes and which earlier push it replaces.
@@ -37,10 +39,48 @@ func pushTag(prefix string, parts ...string) string {
 	return prefix + "-" + hex.EncodeToString(sum[:8])
 }
 
-func alertPushLink(r Rule) PushLink {
+type pushAppKey struct{}
+
+// withPushApp overrides the app an alert push links to; empty means no app page.
+func withPushApp(ctx context.Context, app string) context.Context {
+	return context.WithValue(ctx, pushAppKey{}, app)
+}
+
+type serviceSetSource interface {
+	GetServiceSetMembership(ctx context.Context, name string) (store.ServiceSetMembership, error)
+}
+
+// resolvePushApp maps a service resource to the app page: a child instance belongs to its
+// parent, and a name with no service has no page.
+func resolvePushApp(ctx context.Context, src AppDomainSource, resourceID string) context.Context {
+	name, ok := strings.CutPrefix(resourceID, "service:")
+	if !ok || name == "" || src == nil {
+		return ctx
+	}
+	if _, err := src.GetDesiredService(ctx, name); err != nil {
+		return withPushApp(ctx, "")
+	}
+	if s, ok := src.(serviceSetSource); ok {
+		m, err := s.GetServiceSetMembership(ctx, name)
+		if err != nil {
+			return withPushApp(ctx, "")
+		}
+		if m.IsChild() {
+			return withPushApp(ctx, m.ParentService)
+		}
+	}
+	return ctx
+}
+
+func alertPushLink(ctx context.Context, r Rule) PushLink {
 	path := "/alerts"
-	if app, ok := strings.CutPrefix(r.ResourceID, "service:"); ok && app != "" {
-		path = "/apps/" + url.PathEscape(app) + "/alerts"
+	if app, ok := strings.CutPrefix(r.ResourceID, "service:"); ok {
+		if resolved, set := ctx.Value(pushAppKey{}).(string); set {
+			app = resolved
+		}
+		if app != "" {
+			path = "/apps/" + url.PathEscape(app) + "/alerts"
+		}
 	}
 	return PushLink{URL: path, Tag: pushTag("alert", r.ID, r.ResourceID)}
 }
