@@ -191,3 +191,55 @@ func TestBulkConfirmTokenStableAndSensitive(t *testing.T) {
 		t.Fatal("token ignores the target version")
 	}
 }
+
+func TestTemplateUpgradeRunsSurviveARestart(t *testing.T) {
+	rt, db, cookie := fleetSetup(t, "keepa")
+	ctx := context.Background()
+	if _, err := db.StartTemplateUpgradeRun(ctx, store.TemplateUpgradeRun{AppID: "keepa", State: upgradeStateWatching, FromRevision: 1, StartedAt: "2026-01-01T00:00:00Z"}, 5); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.InterruptTemplateUpgradeRuns(ctx, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	var run templateUpgradeRun
+	_ = json.Unmarshal(composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/keepa/template-upgrade/run", "", http.StatusOK), &run)
+	if run.State != upgradeStateInterrupted {
+		t.Fatalf("run = %+v, want interrupted", run)
+	}
+	replaceCapTemplate(t, "", "", "nginx:1.27.1")
+	dry := bulkDo(t, rt, cookie, `{}`)
+	bulkDo(t, rt, cookie, `{"dry_run":false,"confirm_token":"`+dry.ConfirmToken+`"}`)
+	waitUpgradeRun(t, rt, "keepa")
+	want, _ := rt.templateUpgrades.get("keepa")
+	var list struct {
+		RecentRuns []templateUpgradeRun `json:"recent_runs"`
+	}
+	_ = json.Unmarshal(composeDo(t, rt, cookie, http.MethodGet, "/api/v1/template-upgrades", "", http.StatusOK), &list)
+	if len(list.RecentRuns) != 1 || list.RecentRuns[0].State != want.State || list.RecentRuns[0].FinishedAt == "" {
+		t.Fatalf("recent runs = %+v, want the finished %q run", list.RecentRuns, want.State)
+	}
+}
+
+// A new app of a deleted app's name must not show the old upgrade runs.
+func TestAppDeleteDropsTemplateUpgradeRuns(t *testing.T) {
+	rt, db, cookie := fleetSetup(t, "gonea")
+	ctx := context.Background()
+	if _, err := db.StartTemplateUpgradeRun(ctx, store.TemplateUpgradeRun{AppID: "gonea", State: upgradeStateSucceeded, StartedAt: time.Now().UTC().Format(time.RFC3339)}, 5); err != nil {
+		t.Fatal(err)
+	}
+	services, err := db.ListServicesByApp(ctx, "gonea")
+	if err != nil || len(services) == 0 {
+		t.Fatalf("services = %v, %v", services, err)
+	}
+	for _, s := range services {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/apps/"+s.Name, ""))
+		if rec.Code >= 300 {
+			t.Fatalf("delete %s = %d %s", s.Name, rec.Code, rec.Body.String())
+		}
+	}
+	composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/gonea/template-upgrade/run", "", http.StatusNotFound)
+	if runs, err := db.LatestTemplateUpgradeRuns(ctx); err != nil || len(runs) != 0 {
+		t.Errorf("runs after delete = %v, %v", runs, err)
+	}
+}

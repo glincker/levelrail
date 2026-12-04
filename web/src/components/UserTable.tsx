@@ -9,6 +9,7 @@ import {
   UserGlassIcon,
   UsersGlassIcon,
 } from '@thesvg/ui-react'
+import { formatDate } from '../lib/format'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { DataListRow } from './ui/data-list-row'
@@ -138,6 +139,13 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
             ) : (
               <Badge variant="muted">{t('usersPage.table.custom')}</Badge>
             )}
+            {user.role_expires_at ? (
+              <Badge variant="outline">
+                {ta('userRole.until', {
+                  time: formatDate(user.role_expires_at, ''),
+                })}
+              </Badge>
+            ) : null}
             {user.abilities.map((ability) => (
               <Badge key={ability} variant={ABILITY_BADGE_VARIANT[ability]}>
                 {ability}

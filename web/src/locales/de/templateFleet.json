@@ -1,0 +1,37 @@
+{
+  "title_one": "{{count}} App hat ein Vorlagen-Upgrade",
+  "title_other": "{{count}} Apps haben ein Vorlagen-Upgrade",
+  "upToDate": "Vorlagen-Apps sind aktuell",
+  "listLabel": "Apps mit Vorlagen-Upgrade",
+  "upgrade": "Aktualisieren",
+  "upgradeApp": "{{app}} aktualisieren",
+  "bulk_one": "{{count}} App mit geringem Risiko aktualisieren",
+  "bulk_other": "{{count}} Apps mit geringem Risiko aktualisieren",
+  "bulkTitle": "Apps mit geringem Risiko aktualisieren?",
+  "bulkBody": "Jedes Release wird überwacht und bei einem Fehler zurückgesetzt. Apps ohne aktuelle Volume-Sicherung werden abgelehnt.",
+  "willUpgrade": "{{app}}: wird aktualisiert",
+  "willSkip": "{{app}}: nicht aktualisiert. {{reason}}",
+  "starting": "Wird gestartet",
+  "bulkStarted_one": "{{count}} Upgrade gestartet",
+  "bulkStarted_other": "{{count}} Upgrades gestartet",
+  "recent": "Letzte Upgrade-Läufe",
+  "showAll": "Alle {{count}} anzeigen",
+  "showFewer": "Weniger anzeigen",
+  "dismiss": "Schließen",
+  "planUnavailable": "{{app}} kann gerade nicht aktualisiert werden. Öffnen Sie die App für Details.",
+  "loadFailed": "Vorlagen-Upgrades konnten nicht geladen werden: {{message}}",
+  "risk": {
+    "none": "Keine Änderungen",
+    "low": "Geringes Risiko",
+    "medium": "Mittleres Risiko",
+    "high": "Hohes Risiko"
+  },
+  "state": {
+    "watching": "Wird aktualisiert",
+    "succeeded": "Erfolgreich",
+    "rolled_back": "Zurückgesetzt",
+    "rollback_failed": "Rücksetzung abgelehnt",
+    "refused": "Abgelehnt",
+    "interrupted": "Unterbrochen"
+  }
+}

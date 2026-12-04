@@ -180,7 +180,9 @@
             "audiences": { "type": "array", "items": { "type": "string" } }
           }
         },
-        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+        "finally": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+        "finally_timeout": { "$ref": "#/$defs/duration" }
       }
     },
     "step": {

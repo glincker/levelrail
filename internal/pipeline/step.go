@@ -88,6 +88,9 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 		"PIPELINE_TRIGGER": jr.run.TriggerKind,
 	}
 	jr.triggerEnv(env)
+	if jr.jobStatus != "" {
+		env["PIPELINE_JOB_STATUS"] = jr.jobStatus
+	}
 	maps.Copy(env, jr.runEnv)
 	for _, layer := range []map[string]string{jr.def.Env, jr.jd.Env, step.Env} {
 		for k, v := range layer {
@@ -371,6 +374,9 @@ func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error 
 }
 
 func (jr *jobRun) execControlStep(ctx context.Context, k int, p plannedStep, step Step) error {
+	if p.Kind == KindBackup || p.Kind == KindRunJob {
+		return jr.execOpsStep(ctx, k, p, step)
+	}
 	act := jr.e.cfg.Actions
 	if act == nil {
 		return errors.New("build and deploy actions are not configured on this control plane")

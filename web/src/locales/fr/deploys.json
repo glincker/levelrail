@@ -280,7 +280,8 @@
       "succeeded": "Mise à niveau terminée et l'app est saine",
       "rolled_back": "La mise à niveau a échoué et a été annulée par rollback",
       "rollback_failed": "La mise à niveau a échoué et le rollback a été refusé",
-      "refused": "La mise à niveau a été refusée. Rien n'a changé."
+      "refused": "La mise à niveau a été refusée. Rien n'a changé.",
+      "interrupted": "Mise à niveau interrompue par un redémarrage. Vérifiez l’application."
     },
     "risk": {
       "none": "Aucun changement",

@@ -121,6 +121,7 @@ func pnPrintList(w io.Writer, l apiclient.PrivateNetworkList) {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%t\t%s\n", n.ID, n.Name, n.DefaultDeny, strings.Join(n.Members, ","))
 	}
 	_ = tw.Flush()
+	pnPrintNames(w, l)
 	if len(l.Rules) == 0 {
 		return
 	}
@@ -129,6 +130,31 @@ func pnPrintList(w io.Writer, l apiclient.PrivateNetworkList) {
 	_, _ = fmt.Fprintln(tw, "RULE\tFROM\tTO\tNOTE")
 	for _, r := range l.Rules {
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", r.ID, r.From, r.To, r.Note)
+	}
+	_ = tw.Flush()
+}
+
+func pnPrintNames(w io.Writer, l apiclient.PrivateNetworkList) {
+	var rows []string
+	add := func(network string, members []apiclient.PrivateNetworkMemberNames) {
+		for _, m := range members {
+			rows = append(rows, fmt.Sprintf("%s\t%s\t%s\t%s", network, m.App, strings.Join(m.Names, ","), strings.Join(m.Withheld, ",")))
+		}
+	}
+	for _, n := range l.Networks {
+		add(n.Name, n.MemberNames)
+	}
+	for _, r := range l.Rules {
+		add("rule "+r.ID, r.MemberNames)
+	}
+	if len(rows) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(w)
+	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "NETWORK\tAPP\tDNS NAMES\tWITHHELD")
+	for _, row := range rows {
+		_, _ = fmt.Fprintln(tw, row)
 	}
 	_ = tw.Flush()
 }

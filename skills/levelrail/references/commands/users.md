@@ -13,7 +13,7 @@ Usage:
   levelrail-cli users set-abilities <id> (--role ROLE | --abilities LIST) [flags]                          replace a user's abilities, directly or via a curated role
   levelrail-cli users delete <id> [flags]                                    remove a user
   levelrail-cli users roles [flags]                                          list the curated role presets --role accepts
-  levelrail-cli users role set <user> <role> [flags]                         assign a stored role (id or name)
+  levelrail-cli users role set <user> <role> [--expires 8h|TIME] [flags]     assign a stored role (id or name)
   levelrail-cli users grants get|set <user> [--environment ID ...] [flags]   read or replace a guest's environment grants
   levelrail-cli users require-password-change <id> [--off] [flags]           make a user choose a new password before signing in again
 
@@ -36,6 +36,6 @@ Subcommands: set
 
 ```
 Usage:
-  levelrail-cli users role set <user> <role> [flags]
+  levelrail-cli users role set <user> <role> [--expires 8h|TIME] [flags]
 ```
 

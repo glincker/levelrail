@@ -1438,6 +1438,24 @@ type PromotePreviewResource struct {
 	NeedsConfirmation   bool                 `json:"needs_confirmation"`
 	Frozen              bool                 `json:"frozen"`
 	FreezeReason        string               `json:"freeze_reason,omitempty"`
+	// Soak is set only when a minimum healthy time is configured.
+	Soak *PromoteSoak `json:"soak,omitempty"`
+}
+
+// PromoteSoak mirrors internal/api's PromoteSoak.
+type PromoteSoak struct {
+	RequiredSeconds  int64 `json:"required_seconds"`
+	HealthySeconds   int64 `json:"healthy_seconds"`
+	RemainingSeconds int64 `json:"remaining_seconds"`
+	Healthy          bool  `json:"healthy"`
+}
+
+// SharedEnvKeyUsage mirrors internal/api's sharedKeyUsage: the apps inheriting
+// one shared key. Apps the caller may not read are only counted.
+type SharedEnvKeyUsage struct {
+	Key        string   `json:"key"`
+	Apps       []string `json:"apps"`
+	HiddenApps int      `json:"hidden_apps"`
 }
 
 // PromoteDiff mirrors internal/api's promoteDiff. Env values are never sent.
@@ -1464,6 +1482,8 @@ type PromoteAppRequest struct {
 	Confirm    bool   `json:"confirm,omitempty"`
 	IncludeEnv bool   `json:"include_env,omitempty"`
 	Force      bool   `json:"force,omitempty"`
+	// OverrideSoak promotes before the minimum healthy time passed; it is audited.
+	OverrideSoak bool `json:"override_soak,omitempty"`
 	// ReleaseID promotes that release of the source app instead of its bound one.
 	ReleaseID string `json:"release_id,omitempty"`
 	// OverrideFreeze and OverrideReason bypass an active deploy freeze window.

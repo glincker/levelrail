@@ -559,7 +559,9 @@
       "drilling": "Ejecutando simulacro...",
       "drillOk": "\"{{name}}\" superó el simulacro de restauración.",
       "drillFailed": "\"{{name}}\" falló el simulacro de restauración.",
-      "drillDeleteAllowed": "Estas credenciales pueden borrar objetos, así que una clave filtrada podría borrar copias. Activa el bloqueo de objetos o una política que impida borrar."
+      "drillDeleteAllowed": "Estas credenciales pueden borrar objetos, así que una clave filtrada podría borrar copias. Activa el bloqueo de objetos o una política que impida borrar.",
+      "drillDeleteAllowedTitle": "\"{{name}}\": estas credenciales pueden borrar copias de seguridad",
+      "drillDeleteDenied": "No se pudo eliminar la muestra de la prueba, así que quizá estas credenciales no puedan borrar copias de seguridad."
     },
     "title": "Destinos de copias de seguridad"
   },

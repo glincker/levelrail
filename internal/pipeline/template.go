@@ -23,29 +23,41 @@ func expandTemplates(def *Definition) error {
 		if job == nil {
 			return fmt.Errorf("pipeline: job %q is empty", key)
 		}
-		var out []Step
-		for i, s := range job.Steps {
-			if !strings.HasPrefix(s.Uses, TemplatePrefix) {
-				out = append(out, s)
-				continue
-			}
-			tname := strings.TrimPrefix(s.Uses, TemplatePrefix)
-			t, ok := def.Templates[tname]
-			if !ok {
-				return fmt.Errorf("pipeline: job %q step %d: unknown template %q", key, i, tname)
-			}
-			for _, p := range t.Params {
-				if _, ok := s.With[p]; !ok {
-					return fmt.Errorf("pipeline: job %q step %d: template %q needs parameter %q", key, i, tname, p)
-				}
-			}
-			for _, ts := range t.Steps {
-				out = append(out, substituteInputs(ts, s.With))
-			}
+		steps, err := expandSteps(def, key, job.Steps)
+		if err != nil {
+			return err
 		}
-		job.Steps = out
+		finally, err := expandSteps(def, key, job.Finally)
+		if err != nil {
+			return err
+		}
+		job.Steps, job.Finally = steps, finally
 	}
 	return nil
+}
+
+func expandSteps(def *Definition, key string, in []Step) ([]Step, error) {
+	var out []Step
+	for i, s := range in {
+		if !strings.HasPrefix(s.Uses, TemplatePrefix) {
+			out = append(out, s)
+			continue
+		}
+		tname := strings.TrimPrefix(s.Uses, TemplatePrefix)
+		t, ok := def.Templates[tname]
+		if !ok {
+			return nil, fmt.Errorf("pipeline: job %q step %d: unknown template %q", key, i, tname)
+		}
+		for _, p := range t.Params {
+			if _, ok := s.With[p]; !ok {
+				return nil, fmt.Errorf("pipeline: job %q step %d: template %q needs parameter %q", key, i, tname, p)
+			}
+		}
+		for _, ts := range t.Steps {
+			out = append(out, substituteInputs(ts, s.With))
+		}
+	}
+	return out, nil
 }
 
 func substituteInputs(s Step, inputs map[string]string) Step {

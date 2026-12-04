@@ -24,6 +24,7 @@ type Store interface {
 	CreatePipelineJobs(ctx context.Context, jobs []store.PipelineJob) error
 	ListPipelineJobs(ctx context.Context, runID string) ([]store.PipelineJob, error)
 	SetPipelineJobStatus(ctx context.Context, id, status, reason, nodeID string, attempt int, started, finished *time.Time) error
+	SetPipelineJobMainPhase(ctx context.Context, id, status, reason string) error
 	SetPipelineJobOutputs(ctx context.Context, id, outputsJSON string) error
 	SetPipelineStepStatus(ctx context.Context, jobID string, idx int, status, reason string, exitCode *int, attempt int, started, finished *time.Time) error
 	AppendPipelineLogs(ctx context.Context, lines []store.PipelineLogLine) error
@@ -125,6 +126,8 @@ type Config struct {
 	Store   Store
 	Runtime RuntimeResolver
 	Actions Actions
+	// Ops backs the backup and run-job steps; nil makes them fail clearly.
+	Ops     OpsActions
 	Secrets SecretResolver
 	Source  Source
 	// RunEnv returns extra environment variables for a run's steps, for
@@ -150,6 +153,10 @@ type Config struct {
 	MaxParallelJobs int
 	MaxLogLines     int
 	StepTimeout     time.Duration
+	// FinallyTimeout is the most a job's finally block may take, and its default.
+	FinallyTimeout time.Duration
+	// FinallyLimit, when set, reads that maximum live instead.
+	FinallyLimit    func(ctx context.Context) time.Duration
 	JobTimeout      time.Duration
 	ApprovalTimeout time.Duration
 	KeepRuns        int
@@ -180,6 +187,7 @@ const (
 	defaultMaxLogLines     = 50000
 	defaultStepTimeout     = 30 * time.Minute
 	defaultJobTimeout      = time.Hour
+	defaultFinallyTimeout  = 10 * time.Minute
 	defaultApprovalTimeout = 72 * time.Hour
 	defaultKeepRuns        = 100
 	defaultMaxInputBytes   = 4096
@@ -212,6 +220,9 @@ func (c *Config) applyDefaults() {
 	}
 	if c.StepTimeout <= 0 {
 		c.StepTimeout = defaultStepTimeout
+	}
+	if c.FinallyTimeout <= 0 {
+		c.FinallyTimeout = defaultFinallyTimeout
 	}
 	if c.JobTimeout <= 0 {
 		c.JobTimeout = defaultJobTimeout

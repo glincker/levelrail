@@ -304,6 +304,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_TEMPLATE_IMPORT_MAX_BYTES` | [`templates.import_max_bytes`](/runtime-settings#networking) | `262144` |
 | `APP_TEMPLATE_IMPORT_TIMEOUT` | [`templates.import_timeout`](/runtime-settings#networking) | `10s` |
 | `APP_ADVISOR_AUTO_APPLY` | [`advisor.auto_apply`](/runtime-settings#deploys) | `false` |
+| `APP_ADVISOR_AUTO_COOLDOWN_HOURS` | [`advisor.auto_cooldown_hours`](/runtime-settings#deploys) | `24` |
+| `APP_ADVISOR_AUTO_MAX_CPU_MILLIS` | [`advisor.auto_max_cpu_millis`](/runtime-settings#deploys) | `4000` |
+| `APP_ADVISOR_AUTO_MAX_MEMORY_MB` | [`advisor.auto_max_memory_mb`](/runtime-settings#deploys) | `8192` |
+| `APP_ADVISOR_AUTO_MAX_RETRIES` | [`advisor.auto_max_retries`](/runtime-settings#deploys) | `5` |
+| `APP_ADVISOR_AUTO_MAX_STEP_PERCENT` | [`advisor.auto_max_step_percent`](/runtime-settings#deploys) | `25` |
+| `APP_ADVISOR_AUTO_MIN_CPU_MILLIS` | [`advisor.auto_min_cpu_millis`](/runtime-settings#deploys) | `100` |
+| `APP_ADVISOR_AUTO_MIN_DATA_HOURS` | [`advisor.auto_min_data_hours`](/runtime-settings#deploys) | `72` |
+| `APP_ADVISOR_AUTO_MIN_MEMORY_MB` | [`advisor.auto_min_memory_mb`](/runtime-settings#deploys) | `64` |
+| `APP_ADVISOR_AUTO_VERIFY_MINUTES` | [`advisor.auto_verify_minutes`](/runtime-settings#deploys) | `10` |
 | `APP_ADVISOR_IDLE_HOURS` | [`advisor.idle_hours`](/runtime-settings#deploys) | `168` |
 | `APP_ADVISOR_NODE_PRICES` | [`advisor.node_prices`](/runtime-settings#deploys) | empty |
 | `APP_IMAGE_KEEP` | [`app.image_keep`](/runtime-settings#deploys) | `0` |
@@ -497,6 +506,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_UPLOAD_MAX_BYTES` | [`deploy.upload_max_bytes`](/runtime-settings#deploys) | `536870912` |
 | `APP_DEPLOY_WATCH_WINDOW` | [`deploy.watch_window`](/runtime-settings#deploys) | `5m` |
 | `APP_DEPLOY_COALESCE_WINDOW` | [`deploys.coalesce_window`](/runtime-settings#deploys) | `15s` |
+| `APP_PROMOTE_MIN_HEALTHY_DURATION` | [`deploys.promote_min_healthy`](/runtime-settings#deploys) | `0s` |
 | `APP_REGISTRY_PUSH_DEBOUNCE` | [`deploys.registry_push_debounce`](/runtime-settings#deploys) | `30s` |
 | `APP_REGISTRY_PUSH_MAX_BODY_BYTES` | [`deploys.registry_push_max_body_bytes`](/runtime-settings#deploys) | `262144` |
 | `APP_REGISTRY_PUSH_TIMEOUT` | [`deploys.registry_push_timeout`](/runtime-settings#deploys) | `5m` |
@@ -542,6 +552,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_JOIN_TOKEN_TTL_MINUTES` | [`nodes.join_token_ttl_minutes`](/runtime-settings#deploys) | `15` |
 | `APP_PAGES_PREVIEW_MAX_PER_SITE` | [`pages.preview_max_per_site`](/runtime-settings#deploys) | `20` |
 | `APP_PAGES_SERVING_WAIT` | [`pages.serving_wait`](/runtime-settings#deploys) | `8s` |
+| `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
 | `APP_PLACEMENT_AFFINITY_MAX_TERMS` | [`placement.affinity_max_terms`](/runtime-settings#deploys) | `8` |
 | `APP_PLACEMENT_REPLICA_SPREAD` | [`placement.replica_spread`](/runtime-settings#deploys) | `false` |
@@ -623,6 +634,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_TEMPLATE_SOURCES_MAX_MB` | [`templates.sources_max_mb`](/runtime-settings#deploys) | `20` |
 | `APP_TEMPLATE_SOURCES_MAX_WIRE_MB` | [`templates.sources_max_wire_mb`](/runtime-settings#deploys) | `1` |
 | `APP_TEMPLATE_SOURCES_TIMEOUT_SECONDS` | [`templates.sources_timeout_seconds`](/runtime-settings#deploys) | `60` |
+| `APP_TEMPLATE_UPGRADE_RUN_HISTORY` | [`templates.upgrade_run_history`](/runtime-settings#deploys) | `20` |
 | `APP_UI_MODE` | [`ui.mode`](/runtime-settings#deploys) | empty |
 | `APP_ANNOUNCEMENTS` | [`updates.announcements`](/runtime-settings#deploys) | `all` |
 | `APP_ANNOUNCEMENTS_CLOCK_SKEW` | [`updates.announcements_clock_skew`](/runtime-settings#deploys) | `24h` |

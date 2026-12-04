@@ -1,9 +1,9 @@
 import {
+  environmentEnvQueryKey,
   useEnvironmentEnv,
   useSetEnvironmentEnv,
 } from '../queries/environmentEnv'
-import { EnvVarsForm } from './EnvVarsForm'
-import { toast } from '@/components/ui/toast'
+import { SharedEnvVarsEditor } from './env/SharedEnvVarsEditor'
 
 // The tier between the owning project's own shared env vars and every
 // app tagged with this environment, per internal/reconcile/application's
@@ -17,22 +17,16 @@ export function EnvironmentEnvEditor({
   const setEnv = useSetEnvironmentEnv(environmentId)
 
   return (
-    <EnvVarsForm
+    <SharedEnvVarsEditor
+      scope="environment"
+      id={environmentId}
+      queryKey={environmentEnvQueryKey(environmentId)}
       title="Shared env vars"
       description="Inherited by every app tagged with this environment, overriding the owning project's own shared env vars. An app declaring the same key overrides the value set here."
       emptyMessage="No shared env vars set."
       pastePlaceholder="LOG_LEVEL=info"
       values={env}
-      isPending={setEnv.isPending}
-      errorMessage={setEnv.isError ? setEnv.error.message : undefined}
-      onSave={(vars, onSaved) => {
-        setEnv.mutate(vars, {
-          onSuccess: () => {
-            onSaved()
-            toast.add({ title: 'Variables saved.', type: 'success' })
-          },
-        })
-      }}
+      setEnv={setEnv}
     />
   )
 }

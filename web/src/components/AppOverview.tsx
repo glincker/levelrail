@@ -1,6 +1,7 @@
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { AppAdvisorCard } from './resourceAdvisor/AppAdvisorCard'
+import { AutoApplyRow } from './resourceAdvisor/AutoApplyRow'
 import type {
   AppDetail,
   DeployStrategy,
@@ -60,6 +61,7 @@ export function AppOverview({ app }: { app: AppDetail }) {
           {t('title')}
         </CardTitle>
         <AppAdvisorCard name={app.name} />
+        <AutoApplyRow name={app.name} />
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">

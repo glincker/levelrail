@@ -238,5 +238,24 @@
     "save": "Save prices",
     "saved": "Node prices saved",
     "invalid": "Each row needs a node name and a positive price."
+  },
+  "auto": {
+    "title": "Автоприменение",
+    "on": "Включено",
+    "off": "Выключено",
+    "allow": "Разрешить для этого приложения",
+    "none": "Автоматических изменений пока нет",
+    "dimension": {
+      "memory": "память",
+      "cpu": "CPU"
+    },
+    "status": {
+      "verifying": "Проверяется изменение ({{dimension}}) от {{when}}",
+      "applied": "Изменение ({{dimension}}) от {{when}} сохранено",
+      "reverted": "Изменение ({{dimension}}) от {{when}} отменено",
+      "failed": "Не удалось изменение ({{dimension}}) от {{when}}",
+      "superseded": "Изменение ({{dimension}}) от {{when}} заменено другим",
+      "inconclusive": "Изменение ({{dimension}}) от {{when}} сохранено, но проверить его не удалось"
+    }
   }
 }

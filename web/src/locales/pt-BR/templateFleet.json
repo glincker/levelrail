@@ -1,0 +1,40 @@
+{
+  "title_one": "{{count}} app tem uma atualização de modelo",
+  "title_many": "{{count}} apps têm uma atualização de modelo",
+  "title_other": "{{count}} apps têm uma atualização de modelo",
+  "upToDate": "Os apps de modelo estão atualizados",
+  "listLabel": "Apps com atualização de modelo",
+  "upgrade": "Atualizar",
+  "upgradeApp": "Atualizar {{app}}",
+  "bulk_one": "Atualizar {{count}} app de baixo risco",
+  "bulk_many": "Atualizar {{count}} apps de baixo risco",
+  "bulk_other": "Atualizar {{count}} apps de baixo risco",
+  "bulkTitle": "Atualizar os apps de baixo risco?",
+  "bulkBody": "Cada versão é monitorada e revertida se falhar. Apps sem um backup recente dos volumes são recusados.",
+  "willUpgrade": "{{app}}: será atualizado",
+  "willSkip": "{{app}}: não será atualizado. {{reason}}",
+  "starting": "Iniciando",
+  "bulkStarted_one": "{{count}} atualização iniciada",
+  "bulkStarted_many": "{{count}} atualizações iniciadas",
+  "bulkStarted_other": "{{count}} atualizações iniciadas",
+  "recent": "Últimas atualizações",
+  "showAll": "Mostrar todas as {{count}}",
+  "showFewer": "Mostrar menos",
+  "dismiss": "Dispensar",
+  "planUnavailable": "{{app}} não pode ser atualizado agora. Abra o app para ver os detalhes.",
+  "loadFailed": "Não foi possível carregar as atualizações de modelo: {{message}}",
+  "risk": {
+    "none": "Sem alterações",
+    "low": "Risco baixo",
+    "medium": "Risco médio",
+    "high": "Risco alto"
+  },
+  "state": {
+    "watching": "Atualizando",
+    "succeeded": "Concluída",
+    "rolled_back": "Revertida",
+    "rollback_failed": "Reversão recusada",
+    "refused": "Recusada",
+    "interrupted": "Interrompida"
+  }
+}

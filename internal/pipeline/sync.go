@@ -282,6 +282,11 @@ func (s *Syncer) syncFile(ctx context.Context, app, file string, data []byte, sh
 		return item
 	}
 	seen[item.Name] = true
+	// Anyone with repository push access would otherwise gain command execution or database dumps.
+	if jobApps, dbs := PrivilegedSteps(def, app); len(jobApps)+len(dbs) > 0 {
+		item.Outcome, item.Message = SyncRefused, "backup and run-job steps can only be saved by an operator"
+		return item
+	}
 	if targets := TargetApps(def, app); len(targets) > 0 {
 		item.Outcome, item.Message = SyncRefused, fmt.Sprintf("steps act on other apps (%s), which only an operator can save", strings.Join(targets, ", "))
 		return item

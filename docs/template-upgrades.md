@@ -67,8 +67,13 @@ running for the stable period, and fails on a failed deploy attempt, a crash
 loop (the stack stays failed or degraded for the configured number of polls) or
 a timeout. A failure re-applies the revision that ran before the upgrade as a
 rollback revision. Volume data is not rolled back; restore from the backup if a
-migration changed it. The run state is kept in memory, so it resets when the
-control plane restarts.
+migration changed it.
+
+Runs are stored. A run still being watched when the control plane restarts is
+marked `interrupted` at the next start: its outcome was not checked and no
+rollback ran, so check the app and its compose history. The
+`templates.upgrade_run_history` runtime setting (default 20) bounds the runs
+kept per app, and removing the stack removes them.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -80,8 +85,12 @@ control plane restarts.
 | `APP_TEMPLATE_UPGRADE_STABLE_FOR` | `30s` | How long the stack must stay running to count as healthy. |
 | `APP_TEMPLATE_UPGRADE_FAIL_POLLS` | `6` | Consecutive failed or degraded polls that count as a crash loop. |
 
+## Upgrading many apps from the dashboard
+
+The Templates page shows a card when any app has a newer catalog entry or has an upgrade run. Each row has its own Upgrade button, the card can upgrade every low risk app at once (it shows the dry run first), and the latest run of each app is listed underneath. `GET /api/v1/template-upgrades` returns the same data as `apps` and `recent_runs`.
+
 ## Upgrading many apps from the CLI
 
-`levelrail-cli apps template-upgrade fleet` lists every template app with a newer catalog entry: app, template, current and target version, risk, and whether it is eligible for a bulk upgrade (low risk and automatic only). `--json` prints the same list for scripts.
+`levelrail-cli apps template-upgrade fleet` lists every template app with a newer catalog entry: app, template, current and target version, risk, and whether it is eligible for a bulk upgrade (low risk and automatic only), then the latest upgrade run of each app. `--json` prints the same list for scripts.
 
 `levelrail-cli apps template-upgrade bulk [--app NAME ...]` is a dry run: it lists what would be upgraded and what would be skipped, and prints a confirm token plus the exact command to apply. The token is tied to the versions the dry run showed, so it stops matching when an app or the catalog changes. To apply, run `levelrail-cli apps template-upgrade bulk --apply --confirm-token TOKEN` with `--yes` (or answer the y/n question on a terminal). `--apply` without a token is refused before any request. The apply prints one result per app and exits 5 when any app was refused or failed. Errors such as `bulk_too_many_apps` (narrow the run with `--app`) and `bulk_confirm_required` (run a new dry run) show the server code. On a protected context, `fleet` is a read and `bulk` always needs the context confirmation, dry run included.

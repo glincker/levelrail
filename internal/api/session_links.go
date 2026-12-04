@@ -201,6 +201,11 @@ func (rt *Router) handleConsumeSessionLink(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	if _, usable, _ := rt.pinnedOrigin(r.Context(), rec.PrincipalID); !usable {
+		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
+		return
+	}
+
 	sessionToken, err := rt.sessions.createPinned(rec.PrincipalID, rec.Abilities, rec.DisplayName)
 	if err != nil {
 		rt.internalError(w, "api: consume session link: create pinned session failed", err)

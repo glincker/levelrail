@@ -29,6 +29,8 @@ const (
 	KindApproval         = "approval"
 	KindArtifactUpload   = "artifact-upload"
 	KindArtifactDownload = "artifact-download"
+	KindBackup           = "backup"
+	KindRunJob           = "run-job"
 	TemplatePrefix       = "template/"
 )
 
@@ -261,6 +263,14 @@ type Job struct {
 	// restored into the workspace of every job that needs this one.
 	Artifacts StringList `yaml:"artifacts,omitempty" json:"artifacts,omitempty"`
 	Steps     []Step     `yaml:"steps" json:"steps"`
+	// Finally steps run after the steps above, whatever their result, within FinallyTimeout.
+	Finally        []Step   `yaml:"finally,omitempty" json:"finally,omitempty"`
+	FinallyTimeout Duration `yaml:"finally_timeout,omitempty" json:"finally_timeout,omitempty"`
+}
+
+// AllSteps lists a job's steps followed by its finally steps.
+func (j *Job) AllSteps() []Step {
+	return append(append([]Step(nil), j.Steps...), j.Finally...)
 }
 
 // Step is one unit of work. Exactly one of Run or Uses is set.

@@ -32,6 +32,7 @@ type applyFlags struct {
 	noDeploy        *bool
 	continueOnError *bool
 	exitCode        *bool
+	summary         *bool
 	out             *string
 	planFile        *string
 	fs              *flag.FlagSet
@@ -61,6 +62,7 @@ Flags:
   --field-manager NAME who owns the fields of a --server-side apply (default: the command name)
   --force-conflicts    with --server-side, take over fields another manager owns
   --exit-code          with --dry-run, exit 2 when changes are pending
+  --summary            print the plan as markdown for a PR comment; implies --dry-run
   --out FILE           with --dry-run, save the reviewed plan to FILE (0600, no secret values)
   --plan FILE          apply a saved plan; refused when the files or the live state changed since
   --prune              delete what this --source created and the files no longer declare
@@ -102,6 +104,7 @@ func bindApplyFlags(fs *flag.FlagSet, diff bool) *applyFlags {
 	f.out = fs.String("out", "", "with --dry-run, save the plan to this file")
 	f.planFile = fs.String("plan", "", "apply the plan saved by --dry-run --out")
 	f.exitCode = fs.Bool("exit-code", diff, "with --dry-run, exit 2 when changes are pending")
+	f.summary = fs.Bool("summary", false, "print the plan as markdown and change nothing")
 	fs.Var(f.secrets, "secret", "K=env:VAR or K=file:PATH, store a secret value at apply time")
 	fs.Var(f.vars, "var", "NAME=VALUE for a ${{ env.NAME }} placeholder")
 	fs.Var(&f.varFiles, "var-file", "file of KEY=VALUE lines for placeholders (repeatable)")
@@ -127,6 +130,12 @@ func runApplyKind(prog, name string, diff bool, args []string, stdout, stderr io
 	}
 	if *af.wait.on && *af.serverSide.on {
 		return iacFail(c, newValidationError("--wait is not supported with --server-side"))
+	}
+	if *af.summary {
+		if err := checkSummaryFlags(af, c.jsonOut); err != nil {
+			return iacFail(c, err)
+		}
+		*af.dryRun = true
 	}
 	if *af.serverSide.on && !diff {
 		return runServerSideApply(c, prog, af, af.serverSide)
@@ -160,7 +169,9 @@ func runApplyKind(prog, name string, diff bool, args []string, stdout, stderr io
 		}
 	}
 	stopAfterPlan := *af.dryRun || !plan.Pending() || (plan.Summary.Error > 0 && !*af.continueOnError)
-	if stopAfterPlan {
+	if *af.summary {
+		printPlanSummary(stdout, plan)
+	} else if stopAfterPlan {
 		if c.jsonOut {
 			_ = c.render(plan, func() {})
 		} else {

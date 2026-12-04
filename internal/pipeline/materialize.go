@@ -23,6 +23,8 @@ type plannedStep struct {
 	Kind string
 	Name string
 	Def  int
+	// Finally marks the rows of the job's finally block; Def then indexes it.
+	Finally bool
 }
 
 // planSteps lists a job's stored step rows: the definition steps in order,
@@ -45,7 +47,30 @@ func planSteps(def *Definition, name string, j *Job) []plannedStep {
 	if len(j.Artifacts) > 0 {
 		out = append(out, plannedStep{Kind: KindArtifactCollect, Name: "Upload artifacts", Def: -1})
 	}
+	for i, s := range j.Finally {
+		if s.NeedsContainer() && !setup {
+			out = append(out, plannedStep{Kind: KindSetup, Name: "Set up job", Def: -1, Finally: true})
+			setup = true
+		}
+		out = append(out, plannedStep{Kind: s.Kind(), Name: s.DisplayName(), Def: i, Finally: true})
+	}
 	return out
+}
+
+// FinallyStart returns the index of the first stored step row of a job's
+// finally block, or -1 when it has none.
+func FinallyStart(def *Definition, jobKey string) int {
+	name := baseJobName(jobKey)
+	j := def.Jobs[name]
+	if j == nil {
+		return -1
+	}
+	for i, p := range planSteps(def, name, j) {
+		if p.Finally {
+			return i
+		}
+	}
+	return -1
 }
 
 // neededArtifactJobs returns the base names of needed jobs that declare artifacts.

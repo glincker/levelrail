@@ -148,6 +148,7 @@ export const NAMESPACES = [
   'statePlaceholders',
   'secretScan',
   'appExpiry',
+  'templateFleet',
   'tokenExpiry',
   'appRestartSchedule',
   'dbExplorerErrors',

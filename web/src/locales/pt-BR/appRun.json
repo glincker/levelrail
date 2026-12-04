@@ -17,5 +17,11 @@
   "timeoutPlaceholder": "3600",
   "cancel": "Cancelar",
   "history": "Execuções recentes",
-  "outputWithheld": "A saída está oculta. Ver a saída de jobs exige acesso de leitura a dados sensíveis."
+  "outputWithheld": "A saída está oculta. Ver a saída de jobs exige acesso de leitura a dados sensíveis.",
+  "cancelTitle": "Cancelar esta execução?",
+  "cancelBody": "O contêiner é parado e removido. O que o comando já fez não é desfeito.",
+  "cancelConfirm": "Cancelar execução",
+  "keepRunning": "Continuar executando",
+  "cancelRequested": "Cancelamento solicitado.",
+  "cancelFailed": "Não foi possível cancelar a execução."
 }

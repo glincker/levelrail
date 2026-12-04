@@ -1180,7 +1180,9 @@
       "drilling": "Exercice en cours...",
       "drillOk": "\"{{name}}\" a réussi l'exercice de restauration.",
       "drillFailed": "\"{{name}}\" a échoué à l'exercice de restauration.",
-      "drillDeleteAllowed": "Ces identifiants peuvent supprimer des objets, donc une clé divulguée pourrait effacer des sauvegardes. Activez le verrouillage d'objets ou une politique qui interdit la suppression."
+      "drillDeleteAllowed": "Ces identifiants peuvent supprimer des objets, donc une clé divulguée pourrait effacer des sauvegardes. Activez le verrouillage d'objets ou une politique qui interdit la suppression.",
+      "drillDeleteAllowedTitle": "\"{{name}}\" : ces identifiants peuvent effacer des sauvegardes",
+      "drillDeleteDenied": "L'échantillon de test n'a pas pu être supprimé, ces identifiants ne peuvent donc peut-être pas effacer de sauvegardes."
     }
   },
   "localBackupStatus": {

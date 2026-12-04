@@ -674,7 +674,7 @@ type Router struct {
 	deployAttempts               DeployAttemptStore                                                                  // always set, same "core Store interface" shape as certs/staticSites above
 	probeAttempts                ProbeAttemptStore                                                                   // always set, same "core Store interface" shape as deployAttempts above
 	buildStartMu                 sync.Mutex                                                                          // serializes the running-attempt check and row insert in handleTriggerBuild
-	templateUpgrades             templateUpgradeRuns                                                                 // zero value is ready: in-flight and last template upgrade per app
+	templateUpgrades             templateUpgradeRuns                                                                 // bound to the store by NewRouter: in-flight and recorded template upgrade runs
 	cancels                      *deploy.CancelRegistry                                                              // always set by NewRouter: in-flight deploys an operator can cancel
 	startingDeploys              map[string]int                                                                      // guarded by buildStartMu: apps whose webhook deploy is fetching before its attempt row exists
 	deployMaxConcurrent          int                                                                                 // 0 means unlimited, set via WithDeployMaxConcurrent
@@ -948,6 +948,8 @@ type Router struct {
 	dnsQueryLog *meshnet.QueryLog
 	// egressLog serves the persisted dry run log; nil means the log route reports it as unavailable.
 	egressLog EgressDryRunLogReader
+	// egressFlush saves lookups still in memory before the egress report reads the store.
+	egressFlush func(context.Context) error
 	// meshDNSStatus is nil unless the bridge gateway resolver is wired; the doctor check then stays silent.
 	meshDNSStatus func(ctx context.Context) meshnet.GatewayStatus
 	// multiNode holds node moves, drains, labels and selectors; nil means 501.
@@ -1265,6 +1267,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	rt.benchmarks, _ = s.(BenchmarkStore)
 	rt.emailDeliveries, _ = s.(EmailDeliveryStore)
 	rt.splitStore, _ = s.(SplitTestStore)
+	rt.templateUpgrades.bind(rt, s)
 	for _, opt := range opts {
 		opt(rt)
 	}

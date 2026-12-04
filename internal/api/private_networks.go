@@ -68,6 +68,15 @@ type privateNetworkResource struct {
 	DefaultDeny bool     `json:"default_deny"`
 	Members     []string `json:"members"`
 	CreatedAt   string   `json:"created_at"`
+	// MemberNames are the DNS names members resolve by; empty under default deny.
+	MemberNames []privateNetworkMemberNames `json:"member_names,omitempty"`
+}
+
+type privateNetworkMemberNames struct {
+	App   string   `json:"app"`
+	Names []string `json:"names"`
+	// Withheld are names the app does not answer to: reserved or claimed elsewhere.
+	Withheld []string `json:"withheld,omitempty"`
 }
 
 type privateNetworkRuleResource struct {
@@ -76,6 +85,8 @@ type privateNetworkRuleResource struct {
 	To        string `json:"to"`
 	Note      string `json:"note,omitempty"`
 	CreatedAt string `json:"created_at"`
+	// MemberNames are the DNS names the two apps resolve by on the rule's network.
+	MemberNames []privateNetworkMemberNames `json:"member_names,omitempty"`
 }
 
 type privateNetworkListResponse struct {
@@ -203,6 +214,11 @@ func (rt *Router) handleListPrivateNetworks(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: list apps for private networks", err)
 		return
 	}
+	memberNames, err := rt.privateNetworkNames(r.Context(), cfg, apps)
+	if err != nil {
+		rt.internalError(w, "api: list private network member names", err)
+		return
+	}
 	names := appNameIndex(apps)
 	nameOf := func(id string) string {
 		if n, ok := names[id]; ok {
@@ -217,7 +233,11 @@ func (rt *Router) handleListPrivateNetworks(w http.ResponseWriter, r *http.Reque
 			members = append(members, nameOf(m))
 		}
 		sort.Strings(members)
-		out.Networks = append(out.Networks, privateNetworkResource{ID: n.ID, Name: n.Name, ProjectID: n.ProjectID, DefaultDeny: n.DefaultDeny, Members: members, CreatedAt: n.CreatedAt})
+		res := privateNetworkResource{ID: n.ID, Name: n.Name, ProjectID: n.ProjectID, DefaultDeny: n.DefaultDeny, Members: members, CreatedAt: n.CreatedAt}
+		if !n.DefaultDeny {
+			res.MemberNames = memberNames(n.Members)
+		}
+		out.Networks = append(out.Networks, res)
 	}
 	sortQuery(r, out.Networks, map[string]func(a, b privateNetworkResource) int{
 		"name": func(a, b privateNetworkResource) int {
@@ -226,9 +246,40 @@ func (rt *Router) handleListPrivateNetworks(w http.ResponseWriter, r *http.Reque
 		"created": func(a, b privateNetworkResource) int { return strings.Compare(a.CreatedAt, b.CreatedAt) },
 	})
 	for _, ru := range rules {
-		out.Rules = append(out.Rules, privateNetworkRuleResource{ID: ru.ID, From: nameOf(ru.FromApp), To: nameOf(ru.ToApp), Note: ru.Note, CreatedAt: ru.CreatedAt})
+		out.Rules = append(out.Rules, privateNetworkRuleResource{ID: ru.ID, From: nameOf(ru.FromApp), To: nameOf(ru.ToApp), Note: ru.Note, CreatedAt: ru.CreatedAt, MemberNames: memberNames([]string{ru.FromApp, ru.ToApp})})
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// privateNetworkNames resolves the DNS names of a network's members. Apps on
+// other nodes are left out: aliases are only set on the local Docker.
+func (rt *Router) privateNetworkNames(ctx context.Context, cfg *PrivateNetworkConfig, apps []store.App) (func([]string) []privateNetworkMemberNames, error) {
+	services, err := cfg.Store.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, err
+	}
+	nodes := map[string]string{}
+	if cfg.Nodes != nil {
+		if nodes, err = cfg.Nodes(ctx); err != nil {
+			return nil, err
+		}
+	}
+	appNames := appNameIndex(apps)
+	return func(members []string) []privateNetworkMemberNames {
+		set := privnet.Names(members, apps, services)
+		var out []privateNetworkMemberNames
+		for _, m := range members {
+			if node := nodes[m]; node != "" && node != rt.localNodeID {
+				continue
+			}
+			names, withheld := set.App(m), set.Withheld(m)
+			if len(names) > 0 || len(withheld) > 0 {
+				out = append(out, privateNetworkMemberNames{App: appNames[m], Names: append([]string{}, names...), Withheld: withheld})
+			}
+		}
+		sort.Slice(out, func(i, j int) bool { return out[i].App < out[j].App })
+		return out
+	}, nil
 }
 
 func (rt *Router) handleCreatePrivateNetwork(w http.ResponseWriter, r *http.Request) {

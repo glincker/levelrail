@@ -159,12 +159,7 @@ export function useOneShotRun() {
 
   // The server kills and removes the container; the poll loop then reads the settled state.
   const cancel = async () => {
-    if (!job?.id) return
-    try {
-      await cancelOneShotJob(job.id)
-    } catch (err) {
-      setPollError(err instanceof Error ? err.message : String(err))
-    }
+    if (job?.id) await cancelOneShotJob(job.id)
   }
 
   return {

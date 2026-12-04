@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -16,6 +17,7 @@ import (
 // Source is the store surface the controller and the API both read.
 type Source interface {
 	ListApps(ctx context.Context) ([]store.App, error)
+	ListDesiredServices(ctx context.Context) ([]store.DesiredService, error)
 	ListPrivateNetworks(ctx context.Context) ([]store.PrivateNetwork, error)
 	ListPrivateNetworkRules(ctx context.Context) ([]store.PrivateNetworkRule, error)
 }
@@ -70,6 +72,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return result(false, "ListContainersFailed", err), fmt.Errorf("privnet: list containers: %w", err)
 	}
+	services, err := c.src.ListDesiredServices(ctx)
+	if err != nil {
+		return result(false, "LoadFailed", err), fmt.Errorf("privnet: list services: %w", err)
+	}
 	owner := AppOwners(c.prefix, apps, containers)
 	links := Links(c.prefix, nets, rules)
 	want := make(map[string]map[string]bool, len(links))
@@ -96,13 +102,12 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			note(fmt.Errorf("ensure network %q: %w", l.Name, err))
 			continue
 		}
+		names := Names(l.Apps, apps, services)
 		for _, ct := range containers {
 			if !ct.Running || !want[l.Name][owner[ct.ID]] {
 				continue
 			}
-			if !attached(ct, l.Name) {
-				note(c.rt.NetworkConnect(ctx, l.Name, ct.ID))
-			}
+			note(c.attach(ctx, l.Name, ct, names, owner[ct.ID]))
 		}
 	}
 
@@ -129,6 +134,173 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		return result(false, "EnforceFailed", firstErr), firstErr
 	}
 	return result(true, "Enforced", nil), nil
+}
+
+// attach joins ct to network with its DNS aliases, reconnecting once when an
+// existing endpoint carries the wrong ones. Runtimes without alias support only join.
+func (c *Controller) attach(ctx context.Context, network string, ct docker.ContainerState, names NameSet, app string) error {
+	aliaser, ok := c.rt.(docker.NetworkAliasRuntime)
+	var aliases []string
+	var owned bool
+	if ok {
+		aliases, owned = names.forContainer(app, ct.Name)
+	}
+	if attached(ct, network) {
+		// A service container left with no names still has to lose stale ones.
+		if !owned {
+			return nil
+		}
+		current, err := aliaser.NetworkAliases(ctx, network, ct.ID)
+		if err != nil {
+			return fmt.Errorf("read aliases on %q: %w", network, err)
+		}
+		if names.matches(current, aliases) {
+			return nil
+		}
+		if err := c.rt.NetworkDisconnect(ctx, network, ct.ID, true); err != nil {
+			return fmt.Errorf("reconnect to %q for aliases: %w", network, err)
+		}
+	}
+	if len(aliases) == 0 {
+		return c.rt.NetworkConnect(ctx, network, ct.ID)
+	}
+	return aliaser.NetworkConnectAliased(ctx, network, ct.ID, aliases)
+}
+
+// reservedDatabasePrefix is the DNS form of managed databases (db-<name>).
+const reservedDatabasePrefix = "db-"
+
+// reservedName reports names no app may answer to, whoever claims them.
+func reservedName(name string) bool {
+	return name == "localhost" || strings.HasPrefix(name, reservedDatabasePrefix)
+}
+
+// NameSet holds the DNS names the members of one Docker network answer to.
+type NameSet struct {
+	services map[string]map[string][]string // app ID, service name, aliases
+	withheld map[string]map[string]bool     // app ID, candidate names not published
+	claimed  map[string]map[string]bool     // every taken name and who claims it
+	appNames map[string]string              // member app ID to name
+}
+
+// Names works out each member service's aliases: the app name and the stack
+// service name, each only when it is not reserved and no other app claims it.
+func Names(members []string, apps []store.App, services []store.DesiredService) NameSet {
+	set := NameSet{services: map[string]map[string][]string{}, withheld: map[string]map[string]bool{}, claimed: map[string]map[string]bool{}}
+	claim := func(name, app string) {
+		name = strings.ToLower(name)
+		if set.claimed[name] == nil {
+			set.claimed[name] = map[string]bool{}
+		}
+		set.claimed[name][app] = true
+	}
+	// App names, service names and extra mesh names are registered install wide.
+	appName := map[string]string{}
+	set.appNames = appName
+	for _, a := range apps {
+		claim(a.Name, a.ID)
+		if slices.Contains(members, a.ID) {
+			appName[a.ID] = a.Name
+		}
+	}
+	short := map[string]string{} // service name to stack service name
+	var mine []store.DesiredService
+	for _, s := range services {
+		owner := s.AppID
+		if owner == "" {
+			owner = s.Name
+		}
+		claim(s.Name, owner)
+		for _, n := range s.InternalDNSNames {
+			claim(n, owner)
+		}
+		if _, ok := appName[s.AppID]; !ok {
+			continue
+		}
+		mine = append(mine, s)
+		// A member also resolves its siblings by this name on its own network.
+		if key, ok := strings.CutPrefix(s.Name, s.AppID+"-"); ok && key != "" {
+			short[s.Name] = key
+			claim(key, s.AppID)
+		}
+	}
+	for _, s := range mine {
+		var aliases []string
+		for _, name := range []string{appName[s.AppID], short[s.Name]} {
+			switch {
+			case name == "" || slices.Contains(aliases, name):
+			case reservedName(strings.ToLower(name)) || len(set.claimed[strings.ToLower(name)]) > 1:
+				if set.withheld[s.AppID] == nil {
+					set.withheld[s.AppID] = map[string]bool{}
+				}
+				set.withheld[s.AppID][name] = true
+			default:
+				aliases = append(aliases, name)
+			}
+		}
+		if set.services[s.AppID] == nil {
+			set.services[s.AppID] = map[string][]string{}
+		}
+		set.services[s.AppID][s.Name] = aliases
+	}
+	return set
+}
+
+// App returns every name app answers to on the network, app name first.
+func (n NameSet) App(app string) []string {
+	seen := map[string]bool{}
+	for _, aliases := range n.services[app] {
+		for _, a := range aliases {
+			seen[a] = true
+		}
+	}
+	var first []string
+	if name := n.appNames[app]; seen[name] {
+		first = []string{name}
+		delete(seen, name)
+	}
+	return append(first, sortedKeys(seen)...)
+}
+
+// Withheld returns the names app would answer to but does not, because they
+// are reserved or another app claims them.
+func (n NameSet) Withheld(app string) []string {
+	return sortedKeys(n.withheld[app])
+}
+
+func sortedKeys(set map[string]bool) []string {
+	var out []string
+	for k := range set {
+		out = append(out, k)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// forContainer reports false for containers no service owns (jobs, sidecars),
+// so they never answer to a member's name.
+func (n NameSet) forContainer(app, container string) ([]string, bool) {
+	for service, aliases := range n.services[app] {
+		if application.OwnsContainer(service, container) {
+			return aliases, true
+		}
+	}
+	return nil, false
+}
+
+// matches compares only candidate names, ignoring aliases Docker adds itself.
+func (n NameSet) matches(current, want []string) bool {
+	for _, w := range want {
+		if !slices.Contains(current, w) {
+			return false
+		}
+	}
+	for _, c := range current {
+		if n.claimed[strings.ToLower(c)] != nil && !slices.Contains(want, c) {
+			return false
+		}
+	}
+	return true
 }
 
 func (c *Controller) managed(n docker.NetworkInfo) bool {

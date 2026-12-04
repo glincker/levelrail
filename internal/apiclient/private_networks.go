@@ -13,6 +13,16 @@ type PrivateNetworkResource struct {
 	DefaultDeny bool     `json:"default_deny"`
 	Members     []string `json:"members"`
 	CreatedAt   string   `json:"created_at"`
+	// MemberNames are the DNS names members resolve by on this network.
+	MemberNames []PrivateNetworkMemberNames `json:"member_names,omitempty"`
+}
+
+// PrivateNetworkMemberNames lists the DNS names of one member app.
+type PrivateNetworkMemberNames struct {
+	App   string   `json:"app"`
+	Names []string `json:"names"`
+	// Withheld are names the app does not answer to: reserved or claimed elsewhere.
+	Withheld []string `json:"withheld,omitempty"`
 }
 
 // PrivateNetworkRuleResource is one allow rule between two apps.
@@ -22,6 +32,8 @@ type PrivateNetworkRuleResource struct {
 	To        string `json:"to"`
 	Note      string `json:"note,omitempty"`
 	CreatedAt string `json:"created_at"`
+	// MemberNames are the DNS names both apps resolve by on the rule's network.
+	MemberNames []PrivateNetworkMemberNames `json:"member_names,omitempty"`
 }
 
 // PrivateNetworkList is the GET /api/v1/private-networks body.

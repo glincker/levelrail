@@ -91,5 +91,23 @@
     "projects": "Projects",
     "environments": "Environments",
     "allEnvironments": "All environments"
+  },
+  "sharedUsage": {
+    "title": "Where used",
+    "loading": "Loading usage...",
+    "unused": "No app inherits this",
+    "usedBy": "Used by {{apps}}",
+    "hidden_one": "{{count}} app you cannot see",
+    "hidden_other": "{{count}} apps you cannot see",
+    "confirmTitle": "Remove a variable apps still use?",
+    "confirmBody": "These apps lose the value at their next deploy or restart.",
+    "cancel": "Cancel",
+    "confirm": "Remove anyway"
+  },
+  "promoteSoak": {
+    "passed": "Minimum healthy time of {{required}} has passed.",
+    "waiting": "The source has been healthy and unchanged for {{healthy}}. Promotion needs {{required}}, {{remaining}} left.",
+    "unhealthy": "The source is not healthy right now. Promotion needs {{required}} of continuous health.",
+    "override": "Promote before the minimum healthy time (audited)"
   }
 }

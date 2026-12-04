@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import type { PromotePreviewResource } from '../types/promote'
 import type { PromoteOptions } from '../lib/promoteOptions'
+import { PromoteSoakNotice } from './PromoteSoakNotice'
 
 function KeyList({ label, keys }: { label: string; keys: string[] }) {
   if (keys.length === 0) return null
@@ -92,6 +93,15 @@ export function PromotePlan({
             </label>
           </AlertDescription>
         </Alert>
+      ) : null}
+      {preview.soak ? (
+        <PromoteSoakNotice
+          soak={preview.soak}
+          override={options.overrideSoak}
+          onOverride={(overrideSoak) => {
+            onChange({ ...options, overrideSoak })
+          }}
+        />
       ) : null}
       {preview.frozen ? (
         <Alert>

@@ -64,6 +64,19 @@
     "save": "Guardar",
     "saving": "Guardando...",
     "cancel": "Cancelar",
-    "toast": "{{email}} ahora es {{role}}."
+    "toast": "{{email}} ahora es {{role}}.",
+    "durationLabel": "Duración",
+    "keep": "Mantener el vencimiento actual",
+    "chooseDuration": "Elige una duración para el nuevo rol.",
+    "toastGrants": "Entornos de {{email}} guardados.",
+    "permanent": "Permanente",
+    "hour1": "1 hora",
+    "hours8": "8 horas",
+    "hours24": "24 horas",
+    "days7": "7 días",
+    "durationHint": "Al terminar el tiempo vuelve el rol anterior.",
+    "until": "Temporal hasta {{time}}",
+    "toastTimed": "{{email}} es {{role}} por tiempo limitado.",
+    "stepUp": "Confirma tu identidad para cambiar este rol."
   }
 }

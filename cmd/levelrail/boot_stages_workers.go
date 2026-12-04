@@ -529,6 +529,12 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
+	go func() {
+		if err := apiRouter.RunAdvisorAutoApply(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("resource advisor auto apply stopped", slog.String("error", err.Error()))
+		}
+	}()
+
 	go apiRouter.RunCertWatchdog(ctx)
 
 	// Only checks when an operator has opted into auto_update_enabled.

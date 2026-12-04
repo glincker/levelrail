@@ -213,5 +213,24 @@
     "save": "Save prices",
     "saved": "Node prices saved",
     "invalid": "Each row needs a node name and a positive price."
+  },
+  "auto": {
+    "title": "自動適用",
+    "on": "オン",
+    "off": "オフ",
+    "allow": "このアプリで許可",
+    "none": "自動変更はまだありません",
+    "dimension": {
+      "memory": "メモリ",
+      "cpu": "CPU"
+    },
+    "status": {
+      "verifying": "{{when}} の{{dimension}}変更を確認中",
+      "applied": "{{when}} の{{dimension}}変更を維持しました",
+      "reverted": "{{when}} の{{dimension}}変更を元に戻しました",
+      "failed": "{{when}} の{{dimension}}変更に失敗しました",
+      "superseded": "{{when}} の{{dimension}}変更は上書きされました",
+      "inconclusive": "{{when}} の{{dimension}}の変更は維持されましたが、確認できませんでした"
+    }
   }
 }

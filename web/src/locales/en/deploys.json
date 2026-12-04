@@ -278,7 +278,8 @@
       "succeeded": "Upgrade finished and the app is healthy",
       "rolled_back": "Upgrade failed and was rolled back",
       "rollback_failed": "Upgrade failed and the rollback was refused",
-      "refused": "Upgrade was refused. Nothing changed."
+      "refused": "Upgrade was refused. Nothing changed.",
+      "interrupted": "Upgrade interrupted by a restart. Check the app."
     },
     "risk": {
       "none": "No changes",

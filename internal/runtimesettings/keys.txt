@@ -25,6 +25,15 @@ addons.max_pack_mb
 addons.trusted_roots
 addons.update_interval_hours
 advisor.auto_apply
+advisor.auto_cooldown_hours
+advisor.auto_max_cpu_millis
+advisor.auto_max_memory_mb
+advisor.auto_max_retries
+advisor.auto_max_step_percent
+advisor.auto_min_cpu_millis
+advisor.auto_min_data_hours
+advisor.auto_min_memory_mb
+advisor.auto_verify_minutes
 advisor.idle_hours
 advisor.node_prices
 agent.fence_required
@@ -407,6 +416,7 @@ deploy.upload_max_bytes
 deploy.watch_window
 deployments.summary_cache_seconds
 deploys.coalesce_window
+deploys.promote_min_healthy
 deploys.registry_push_debounce
 deploys.registry_push_max_body_bytes
 deploys.registry_push_timeout
@@ -728,6 +738,7 @@ pages.serving_wait
 perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
+pipelines.finally_timeout
 pipelines.oidc_listen_port
 pipelines.placement.shared_slots
 pipelines.step_cache.max_bytes
@@ -970,6 +981,7 @@ templates.sources_max_files
 templates.sources_max_mb
 templates.sources_max_wire_mb
 templates.sources_timeout_seconds
+templates.upgrade_run_history
 tokens.bulk_max
 tokens.default_ttl_days
 tokens.emergency_max_live

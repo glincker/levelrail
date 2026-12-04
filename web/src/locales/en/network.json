@@ -100,5 +100,39 @@
       "node": "Node",
       "server": "Server"
     }
+  },
+  "egress": {
+    "rules": {
+      "portsError": "Use a port such as 443 or a range such as 8000-8100.",
+      "portsPlaceholder": "443 or 8000-8100",
+      "portsLabel": "Allowed port or port range"
+    },
+    "report": {
+      "title": "Egress dry run",
+      "beta": "Beta",
+      "windowSaved": "Saved lookups since {{date}} (kept {{hours}} h).",
+      "windowMemory": "Lookups held in memory only, lost on restart.",
+      "namesOnly": "Verdicts compare names only, not ports.",
+      "portsLabel": "Port for added hosts",
+      "added": "{{host}}:{{ports}} added to the allowlist.",
+      "empty": {
+        "off": "DNS query visibility is off (setting dns.query_log_enabled).",
+        "countersOnly": "Query log privacy is counters_only, so no names are stored.",
+        "noPolicy": "This app has no egress allowlist, so nothing would be denied.",
+        "noNames": "No outbound lookups seen yet."
+      },
+      "columns": {
+        "name": "Name",
+        "count": "Lookups",
+        "firstSeen": "First seen",
+        "lastSeen": "Last seen",
+        "verdict": "Verdict"
+      },
+      "denied": "Would be denied",
+      "allowed": "Allowed",
+      "add": "Add to allowlist",
+      "addLabel": "Add {{host}} to the allowlist",
+      "truncated": "{{hidden}} more names not shown."
+    }
   }
 }
