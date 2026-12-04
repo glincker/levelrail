@@ -31,6 +31,7 @@ type Thresholds struct {
 	SmallDatabaseBytes int64
 	SmallDatabaseCount int
 	HostPressure       float64
+	CPUStealWarn       float64
 	SwapWarnBytes      int64
 	TopConsumerShare   float64
 	DiskHorizon        time.Duration
@@ -58,6 +59,7 @@ func DefaultThresholds() Thresholds {
 		SmallDatabaseBytes: 256 * mib,
 		SmallDatabaseCount: 4,
 		HostPressure:       0.9,
+		CPUStealWarn:       0.1,
 		SwapWarnBytes:      256 * mib,
 		TopConsumerShare:   0.6,
 		DiskHorizon:        30 * day,
@@ -135,6 +137,7 @@ func ThresholdsFromEnv(lookup func(string) (string, bool)) (Thresholds, []error)
 	count("SMALL_DB_COUNT", &small, 2)
 	t.SmallDatabaseCount = int(small)
 	ratio("HOST_PRESSURE", &t.HostPressure, 0, 1)
+	ratio("CPU_STEAL", &t.CPUStealWarn, 0, 1)
 	size("SWAP_WARN", &t.SwapWarnBytes)
 	ratio("TOP_SHARE", &t.TopConsumerShare, 0, 1)
 	dur("DISK_HORIZON", &t.DiskHorizon)

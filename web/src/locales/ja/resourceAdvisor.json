@@ -82,6 +82,8 @@
     "consolidate_databases": "{{count}} 個の小規模な {{engine}} データベースが別々のインスタンスで実行されています",
     "disk_forecast": "{{node}} のディスクは約 {{eta}} で満杯になります",
     "reclaimable_disk": "{{node}} で未使用のイメージとビルドキャッシュが {{total}} あります",
+    "host_cpu_pressure": "{{node}} で CPU が不足しています",
+    "host_cpu_steal": "{{node}} ではハイパーバイザーが CPU 時間の {{percent}}% を奪っています",
     "host_memory_pressure": "{{node}} でメモリが不足しています",
     "swap_in_use": "{{node}} で {{swap}} のスワップが使用されています",
     "top_consumers": "{{names}} がコンテナメモリの {{percent}}% を使用しています",

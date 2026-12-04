@@ -155,6 +155,7 @@ func recordImageDeployAttempt(ctx context.Context, st ImageDeployStore, svc stor
 			return ""
 		}
 	}
+	ctx = context.WithoutCancel(ctx)
 	now := time.Now()
 	if err := st.SaveDeployAttempt(ctx, store.DeployAttempt{
 		ID: id, ServiceName: svc.Name, Image: svc.Image,

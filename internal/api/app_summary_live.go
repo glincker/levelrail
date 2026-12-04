@@ -38,7 +38,50 @@ type liveSignals struct {
 type summaryCache struct {
 	mu sync.Mutex
 	m  map[string]liveSignals
+	// tried holds the last refresh start per key, so a failing node is not asked on every request.
+	tried map[string]time.Time
+	busy  map[string]bool
+	sem   chan struct{}
+	wg    sync.WaitGroup
 }
+
+// summaryStaleFactor is how many TTLs an old value may still be shown while it refreshes.
+const summaryStaleFactor = 4
+
+// summaryColdWaitDivisor sets the short wait for never read apps as a share of the fetch timeout.
+const summaryColdWaitDivisor = 8
+
+// lookup returns a still showable value and claims the refresh when it is due and nobody else holds it.
+func (c *summaryCache) lookup(key string, now time.Time, ttl time.Duration, maxEntries int) (sig liveSignals, show, claimed bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	s, ok := c.m[key]
+	show = ok && now.Sub(s.at) < ttl*summaryStaleFactor
+	if (ok && now.Sub(s.at) < ttl) || c.busy[key] {
+		return s, show, false
+	}
+	if at, tried := c.tried[key]; tried && !ok && now.Sub(at) < ttl {
+		return s, show, false
+	}
+	if c.busy == nil {
+		c.busy, c.tried = map[string]bool{}, map[string]time.Time{}
+		c.sem = make(chan struct{}, summaryFetchWorkers)
+	}
+	if len(c.tried) >= maxEntries {
+		clear(c.tried)
+	}
+	c.busy[key], c.tried[key] = true, now
+	return s, show, true
+}
+
+func (c *summaryCache) release(key string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	delete(c.busy, key)
+}
+
+// wait blocks until every background refresh has finished.
+func (c *summaryCache) wait() { c.wg.Wait() }
 
 func (c *summaryCache) fresh(name string, now time.Time, ttl time.Duration) (liveSignals, bool) {
 	c.mu.Lock()
@@ -97,8 +140,8 @@ func (rt *Router) summaryCacheTTL(ctx context.Context) time.Duration {
 	return time.Duration(n) * time.Second
 }
 
-// liveSummarySignals reads restarts and database size for the given page of apps, within one short deadline.
-// Apps that fail or time out are absent from the result.
+// liveSummarySignals returns cached restarts and database size for the page of apps and refreshes
+// due ones in the background; only never read apps are waited for, and only briefly.
 // withDBSize is true only for callers allowed to see database sizes; the exec never runs otherwise.
 func (rt *Router) liveSummarySignals(ctx context.Context, svcs []store.DesiredService, kinds map[string]string, now time.Time, withDBSize bool) map[string]liveSignals {
 	ttl := rt.summaryCacheTTL(ctx)
@@ -108,69 +151,98 @@ func (rt *Router) liveSummarySignals(ctx context.Context, svcs []store.DesiredSe
 	maxEntries := rt.tunableInt(ctx, runtimesettings.KeyAppsSummaryCacheMaxEntries, envAppsSummaryCacheMax, defaultAppsSummaryCacheMax)
 	timeout := rt.tunableDuration(ctx, runtimesettings.KeyAppsSummaryTimeout, envAppsSummaryTimeout, defaultAppsSummaryTimeout)
 
+	c := &rt.appSummaryCache
 	out := make(map[string]liveSignals, len(svcs))
-	// Pointers into svcs: DesiredService is large and a copy per app dominated list allocations.
-	var stale []*store.DesiredService
+	var due, cold []store.DesiredService
 	for i := range svcs {
-		s := &svcs[i]
-		if kinds[s.Name] == appKindCron {
+		name := svcs[i].Name
+		if kinds[name] == appKindCron {
 			continue
 		}
-		if sig, ok := rt.appSummaryCache.fresh(summaryCacheKey(s.Name, withDBSize), now, ttl); ok {
-			out[s.Name] = sig
-			continue
+		sig, show, claimed := c.lookup(summaryCacheKey(name, withDBSize), now, ttl, maxEntries)
+		if show {
+			out[name] = sig
 		}
-		stale = append(stale, s)
+		if claimed {
+			due = append(due, svcs[i])
+			if !show {
+				cold = append(cold, svcs[i])
+			}
+		}
 	}
-	if len(stale) == 0 {
+	if len(due) == 0 {
 		return out
 	}
 
-	fctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	var (
-		mu   sync.Mutex
-		wg   sync.WaitGroup
-		sem  = make(chan struct{}, summaryFetchWorkers)
-		done = make(chan struct{})
-	)
-	for _, s := range stale {
-		wg.Add(1)
-		go func(s *store.DesiredService) {
-			defer wg.Done()
-			select {
-			case sem <- struct{}{}:
-				defer func() { <-sem }()
-			case <-fctx.Done():
-				return
-			}
-			sig, ok := rt.fetchLiveSignals(fctx, *s, kinds[s.Name], withDBSize)
-			if !ok {
-				return
-			}
-			sig = rt.appSummaryCache.put(summaryCacheKey(s.Name, withDBSize), sig, time.Now(), maxEntries)
-			mu.Lock()
-			out[s.Name] = sig
-			mu.Unlock()
-		}(s)
+	done := rt.refreshLiveSignals(context.WithoutCancel(ctx), due, kinds, withDBSize, timeout, maxEntries)
+	if len(cold) == 0 {
+		return out
 	}
-	go func() { wg.Wait(); close(done) }()
 	select {
 	case <-done:
-	case <-fctx.Done():
+	case <-time.After(timeout / summaryColdWaitDivisor):
+	case <-ctx.Done():
 	}
-	mu.Lock()
-	defer mu.Unlock()
-	snap := make(map[string]liveSignals, len(out))
-	for k, v := range out {
-		snap[k] = v
+	for _, s := range cold {
+		if sig, ok := c.fresh(summaryCacheKey(s.Name, withDBSize), time.Now(), ttl); ok {
+			out[s.Name] = sig
+		}
 	}
-	return snap
+	return out
 }
 
-func (rt *Router) fetchLiveSignals(ctx context.Context, svc store.DesiredService, kind string, withDBSize bool) (liveSignals, bool) {
+// refreshLiveSignals reads the claimed apps off the request path, each within timeout, and closes the channel when done.
+func (rt *Router) refreshLiveSignals(ctx context.Context, due []store.DesiredService, kinds map[string]string, withDBSize bool, timeout time.Duration, maxEntries int) <-chan struct{} {
+	c := &rt.appSummaryCache
+	// kinds is copied: the caller's map must not be read after the request returns.
+	own := make(map[string]string, len(due))
+	for _, s := range due {
+		own[s.Name] = kinds[s.Name]
+	}
+	done := make(chan struct{})
+	var batch sync.WaitGroup
+	c.wg.Add(1)
+	go func() {
+		defer c.wg.Done()
+		defer close(done)
+		instanceID := rt.summaryInstanceID(ctx)
+		for i := range due {
+			s := &due[i]
+			key := summaryCacheKey(s.Name, withDBSize)
+			c.sem <- struct{}{}
+			batch.Add(1)
+			go func() {
+				defer batch.Done()
+				defer func() { <-c.sem; c.release(key) }()
+				fctx, cancel := context.WithTimeout(ctx, timeout)
+				defer cancel()
+				if sig, ok := rt.fetchLiveSignals(fctx, *s, own[s.Name], instanceID, withDBSize); ok {
+					c.put(key, sig, time.Now(), maxEntries)
+				}
+			}()
+		}
+		batch.Wait()
+	}()
+	return done
+}
+
+func (rt *Router) summaryInstanceID(ctx context.Context) string {
+	src, ok := rt.appGroups.(interface {
+		GetOrCreateInstanceID(ctx context.Context) (string, error)
+	})
+	if !ok {
+		return ""
+	}
+	id, err := src.GetOrCreateInstanceID(ctx)
+	if err != nil {
+		return ""
+	}
+	return id
+}
+
+func (rt *Router) fetchLiveSignals(ctx context.Context, svc store.DesiredService, kind, instanceID string, withDBSize bool) (liveSignals, bool) {
 	var sig liveSignals
-	if n, ok := rt.liveRestarts(ctx, svc); ok {
+	if n, ok := rt.liveRestarts(ctx, svc, instanceID); ok {
 		sig.restarts = &n
 	}
 	if withDBSize && kind == appKindDatabase {
@@ -182,27 +254,18 @@ func (rt *Router) fetchLiveSignals(ctx context.Context, svc store.DesiredService
 }
 
 // liveRestarts sums Docker's RestartCount over the app's replicas through the node's inspector.
-func (rt *Router) liveRestarts(ctx context.Context, svc store.DesiredService) (int, bool) {
+func (rt *Router) liveRestarts(ctx context.Context, svc store.DesiredService, instanceID string) (int, bool) {
 	lister, err := rt.exposureLister(svc.NodeID)
-	if err != nil || lister == nil {
+	if err != nil || lister == nil || instanceID == "" {
 		return 0, false
 	}
 	inspector, ok := lister.(docker.ContainerDetailInspector)
 	if !ok {
 		return 0, false
 	}
-	src, ok := rt.appGroups.(interface {
-		GetOrCreateInstanceID(ctx context.Context) (string, error)
-	})
-	if !ok {
-		return 0, false
-	}
-	instanceID, err := src.GetOrCreateInstanceID(ctx)
-	if err != nil || instanceID == "" {
-		return 0, false
-	}
 	list, err := inspector.InspectContainerDetails(ctx, docker.DetailQuery{
 		NamePrefix: svc.Name + "-", LabelKey: spec.InstanceLabelKey, LabelValue: instanceID, Limit: max(svc.Replicas, 1) * 2,
+		SkipImageDigests: true,
 	})
 	if err != nil {
 		return 0, false

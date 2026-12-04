@@ -21,7 +21,9 @@
     "errorRateHint": "4xxと5xxで応答したリクエストの割合",
     "latency": "レイテンシ",
     "latencyHint": "この範囲のp95は {{p95}} ms",
-    "memoryLimit": "上限 {{limit}}、使用量 {{usage}}"
+    "memoryLimit": "上限 {{limit}}、使用量 {{usage}}",
+    "cpuUnit": "1 コアに対する割合",
+    "cpuAlertLine": "アラート {{percent}}%"
   },
   "series": {
     "CPU": "CPU",

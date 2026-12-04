@@ -90,6 +90,8 @@
     "consolidate_databases": "{{count}} bancos de dados {{engine}} pequenos rodam como instâncias separadas",
     "disk_forecast": "O disco em {{node}} enche em cerca de {{eta}}",
     "reclaimable_disk": "{{total}} de imagens não utilizadas e cache de build em {{node}}",
+    "host_cpu_pressure": "A CPU está acabando em {{node}}",
+    "host_cpu_steal": "O hipervisor está tomando {{percent}}% do tempo de CPU em {{node}}",
     "host_memory_pressure": "A memória está acabando em {{node}}",
     "swap_in_use": "{{swap}} de swap em uso em {{node}}",
     "top_consumers": "{{names}} usam {{percent}}% da memória dos containers",

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -43,6 +44,10 @@ func (rt *Router) rotateBranchPassword(ctx context.Context, name, engine string)
 	})
 	if !ok {
 		return fmt.Errorf("api: rotate password of %q: secret store cannot delete", name)
+	}
+	// A control plane namespace is never touched through a database name.
+	if err := secrets.AppNamespace(name); err != nil {
+		return fmt.Errorf("api: rotate password of %q: %w", name, err)
 	}
 	if err := del.DeleteValue(ctx, name, key); err != nil && !errors.Is(err, store.ErrSecretValueNotFound) {
 		return fmt.Errorf("api: rotate password of %q: %w", name, err)

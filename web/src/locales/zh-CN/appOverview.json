@@ -259,5 +259,49 @@
     "resources": "资源",
     "domains": "域名",
     "addDomain": "添加域名"
+  },
+  "actions": {
+    "title": "正在运行的内容与变更",
+    "deploys": "最近部署",
+    "deploysError": "无法加载部署。",
+    "deploysEmpty": "还没有部署。",
+    "trigger": "触发方式：{{trigger}}",
+    "triggerBy": "触发方式：{{trigger}}，作者 {{who}}",
+    "progress": "已完成 {{done}}/{{total}} 步",
+    "logs": "日志",
+    "changes": "用户与代理的最近变更",
+    "changesError": "你的账户无法查看审计日志。",
+    "changesEmpty": "最近的审计记录中没有变更。",
+    "accepted": "已接受（{{code}}）",
+    "rejected": "已拒绝（{{code}}）",
+    "audit": "打开审计日志",
+    "alert": "告警中",
+    "alertSince": "系统自 {{time}} 起触发",
+    "alertBySystem": "由系统触发",
+    "viewAlert": "查看告警",
+    "status": {
+      "building": "构建中",
+      "queued": "排队中",
+      "ready": "就绪",
+      "failed": "失败",
+      "canceled": "已取消",
+      "held": "已暂缓",
+      "awaiting_approval": "等待审批",
+      "rolled_back": "已回滚",
+      "superseded": "已被取代",
+      "refused": "已拒绝"
+    },
+    "actor": {
+      "agent": "AI 代理 {{name}}",
+      "token": "API 令牌 {{name}}",
+      "user": "用户 {{name}}",
+      "other": "{{name}}"
+    },
+    "effect": {
+      "restart": "重启：",
+      "restartDetail": "使用已保存的镜像和设置重新创建容器。镜像和配置不变。",
+      "stop": "停止：",
+      "stopDetail": "删除正在运行的容器。配置、环境变量和域名会保留。"
+    }
   }
 }

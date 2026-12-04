@@ -21,7 +21,9 @@
     "errorRateHint": "Part des requêtes ayant reçu une réponse 4xx et 5xx",
     "latency": "Latence",
     "latencyHint": "p95 {{p95}} ms sur cette plage",
-    "memoryLimit": "limite {{limit}}, utilisation {{usage}}"
+    "memoryLimit": "limite {{limit}}, utilisation {{usage}}",
+    "cpuUnit": "Pourcentage d'un cœur",
+    "cpuAlertLine": "Alerte {{percent}}%"
   },
   "series": {
     "CPU": "CPU",

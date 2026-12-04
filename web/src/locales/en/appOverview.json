@@ -262,5 +262,49 @@
     "resources": "Resources",
     "domains": "Domains",
     "addDomain": "Add a domain"
+  },
+  "actions": {
+    "title": "What is running and what changed",
+    "deploys": "Recent deploys",
+    "deploysError": "Could not load deploys.",
+    "deploysEmpty": "No deploys yet.",
+    "trigger": "Trigger: {{trigger}}",
+    "triggerBy": "Trigger: {{trigger}}, author {{who}}",
+    "progress": "{{done}} of {{total}} steps done",
+    "logs": "Logs",
+    "changes": "Recent changes by people and agents",
+    "changesError": "The audit log is not available to your account.",
+    "changesEmpty": "No recorded changes in the latest audit entries.",
+    "accepted": "Accepted ({{code}})",
+    "rejected": "Rejected ({{code}})",
+    "audit": "Open audit log",
+    "alert": "Alert firing",
+    "alertSince": "Raised by the system since {{time}}",
+    "alertBySystem": "Raised by the system",
+    "viewAlert": "View alert",
+    "status": {
+      "building": "Building",
+      "queued": "Queued",
+      "ready": "Ready",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "rolled_back": "Rolled back",
+      "superseded": "Superseded",
+      "refused": "Refused"
+    },
+    "actor": {
+      "agent": "AI agent {{name}}",
+      "token": "API token {{name}}",
+      "user": "User {{name}}",
+      "other": "{{name}}"
+    },
+    "effect": {
+      "restart": "Restart:",
+      "restartDetail": "recreates the containers from the saved image and settings. Image and config do not change.",
+      "stop": "Stop:",
+      "stopDetail": "removes the running containers. Config, environment and domains are kept."
+    }
   }
 }

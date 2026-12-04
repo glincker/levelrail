@@ -43,6 +43,16 @@ alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
 alerts.advisory_min_severity
 alerts.advisory_notify
+alerts.cpu_container_minutes
+alerts.cpu_container_percent
+alerts.cpu_cooldown_minutes
+alerts.cpu_host_minutes
+alerts.cpu_host_percent
+alerts.cpu_hysteresis_percent
+alerts.cpu_platform_minutes
+alerts.cpu_platform_percent
+alerts.cpu_steal_minutes
+alerts.cpu_steal_percent
 alerts.database.backup_missing_enabled
 alerts.database.backup_missing_window
 alerts.database.backup_unprotected_mb
@@ -197,6 +207,7 @@ build.fair_share
 build.image_bloat_min_mb
 build.image_bloat_percent
 build.max_parallel
+build.max_wait_seconds
 build.memory_percent
 build.reuse_unchanged
 build.runner_min_disk_free_mb
@@ -389,6 +400,7 @@ databases.schema_diff_max_objects
 databases.schema_diff_timeout_seconds
 databases.stats_interval_seconds
 databases.stats_max_databases
+databases.stats_size_interval_seconds
 databases.stats_timeout_seconds
 databases.viewer_cache_seconds
 databases.volume_chown_timeout
@@ -417,6 +429,7 @@ deploy.previous_release_hold
 deploy.procfile_default_port
 deploy.receipt_approval_window
 deploy.remove_anonymous_volumes
+deploy.rollout_allowance_seconds
 deploy.stable_window
 deploy.stop_first_default
 deploy.upload_max_bytes
@@ -1047,3 +1060,4 @@ volumes.transfer_max_concurrent
 volumes.transfer_spool_dir
 volumes.transfer_timeout
 volumes.usage_alert_percent
+volumes.usage_sample_interval

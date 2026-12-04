@@ -15,6 +15,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -197,6 +198,8 @@ type fetchFunc func(ctx context.Context, repoURL, sha string, progress func(buil
 // verifies them, and triggers a deploy through Deployer when the push
 // targets Config.Branch.
 type Handler struct {
+	running sync.Map // ids of attempts this handler is deploying
+
 	cfg      Config
 	deployer Deployer
 	// attempts and recorder are both nil-valid, together: see
@@ -267,6 +270,12 @@ func (h *Handler) nudgeReconciler() {
 	}
 }
 
+// OwnsDeployAttempt reports whether this handler is still running deploy id.
+func (h *Handler) OwnsDeployAttempt(id string) bool {
+	_, ok := h.running.Load(id)
+	return ok
+}
+
 // deployAttemptEnabled reports whether this Handler should record
 // deploy_attempts history for the push it's about to deploy: attempts and
 // recorder must both be set, or history/log state would be permanently
@@ -295,6 +304,7 @@ func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (p
 	// SaveDeployAttempt returns, so a racing GET must never see id before
 	// Start has registered it. Finish below cleans up on a failed save.
 	h.recorder.Start(id)
+	h.running.Store(id, true)
 
 	image := req.ImageRepo + ":" + req.CommitSHA
 
@@ -319,6 +329,7 @@ func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (p
 	}); err != nil {
 		h.log.Error("webhook: save deploy attempt failed", "attempt_id", id, "error", err)
 		h.recorder.Finish(ctx, id)
+		h.running.Delete(id)
 		return build.SlogProgress(h.log), noop
 	}
 
@@ -353,6 +364,7 @@ func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (p
 		// Background, not ctx: must still flush and finish even if the
 		// triggering request's own context is on its way out.
 		finishCtx := context.Background()
+		defer h.running.Delete(id)
 		h.recorder.Finish(finishCtx, id)
 
 		status := store.DeployAttemptStatusSucceeded

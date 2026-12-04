@@ -277,6 +277,10 @@ func (c *Collector) Run(ctx context.Context, targetsFunc func(context.Context) (
 			if due {
 				last = c.now()
 			}
+			// Listing targets costs daemon calls, so skip it when this tick could not use them.
+			if !due && !c.presence.AnyResourceActive() {
+				continue
+			}
 			targets, err := targetsFunc(ctx)
 			if err != nil {
 				c.logger.Error("telemetry: list collection targets failed", slog.String("error", err.Error()))

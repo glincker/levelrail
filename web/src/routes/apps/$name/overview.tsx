@@ -4,6 +4,7 @@ import { ResourceLabelsCard } from '../../../components/ResourceLabelsCard'
 import { useApp } from '../../../queries/apps'
 import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
 import { useDeployProgress } from '../../../hooks/useDeployProgress'
+import { AppActionsCard } from '../../../components/actions/AppActionsCard'
 import { SleepHistoryCard } from '../../../components/SleepHistoryCard'
 import { BuildQueueBanner } from '../../../components/buildQueue/BuildQueueBanner'
 import { OverviewPage } from '../../../components/overview/OverviewPage'
@@ -70,6 +71,7 @@ function OverviewSection() {
       <OomHintCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
+      <AppActionsCard appName={name} />
       <AppEdgeCard appName={name} />
       <Suspense fallback={null}>
         <AppResourceTree app={app} conditions={conditions} />

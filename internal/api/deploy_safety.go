@@ -242,6 +242,17 @@ func replayContext(ctx context.Context, req deploy.HeldRequest) context.Context 
 	return withHeldBuildSettings(ctx, req.BuildSettings)
 }
 
+// ownedHandlers marks the held attempt as owned while its replay runs.
+func (rt *Router) ownedHandlers(in map[string]deploy.ReleaseHandler) map[string]deploy.ReleaseHandler {
+	for kind, h := range in {
+		in[kind] = func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+			defer rt.ownAttempt(a.ID)()
+			return h(ctx, a, req)
+		}
+	}
+	return in
+}
+
 // replayGitDeploy re-runs a held or queued webhook deploy from its saved request.
 func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.HeldRequest) error {
 	gs, err := rt.gitSources.GetGitSource(ctx, name)
@@ -263,7 +274,7 @@ func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.H
 // ReleaseHandlers replays held deploys; cmd/levelrail wires them into a
 // deploy.Releaser.
 func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
-	return map[string]deploy.ReleaseHandler{
+	return rt.ownedHandlers(map[string]deploy.ReleaseHandler{
 		deploy.HeldKindGit: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 			// A compose replay applies inside the held attempt, so its outcome is the real one.
 			if gs, err := rt.gitSources.GetGitSource(ctx, a.ServiceName); err == nil && gs.ComposePath != "" {
@@ -295,7 +306,7 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 			contractDone()
 			return nil
 		},
-	}
+	})
 }
 
 type freezeWindowResource struct {

@@ -324,7 +324,11 @@ func (rt *Router) handlePolledHead(ctx context.Context, name string, gs store.Gi
 func (rt *Router) enqueuePolledHead(ctx context.Context, name string, gs store.GitSource, head, before string) error {
 	rt.gitEnqueueMu.Lock()
 	defer rt.gitEnqueueMu.Unlock()
-	if state := rt.commitDeployState(ctx, name, head); state != "" {
+	pending, err := rt.pendingCommit(ctx, name, head)
+	if err != nil {
+		return fmt.Errorf("check pending deploys: %w", err)
+	}
+	if pending || rt.commitDeployState(ctx, name, head) != "" {
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
 	if reason := rt.staleGitDelivery(ctx, name, head, before, time.Time{}); reason != "" {

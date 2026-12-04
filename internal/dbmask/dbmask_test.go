@@ -98,3 +98,19 @@ func TestApplyReportsCountsAndHidesEngineText(t *testing.T) {
 		t.Error("missing confirmation must fail")
 	}
 }
+
+func TestStoredRoundTripUsesReleasedKinds(t *testing.T) {
+	want := []Rule{{Schema: "public", Table: "t", Column: "a", Transform: Fixed, Value: "x"}}
+	rows, err := ToStored(want, func() (string, error) { return "id", nil })
+	if err != nil || rows[0].Kind != storedFake {
+		t.Fatalf("rows = %+v, %v", rows, err)
+	}
+	got, err := FromStored(rows)
+	if err != nil || len(got) != 1 || got[0] != want[0] {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	rows[0].Params = `{"schema":"public","table":"t","column":"a","type":"other"}`
+	if _, err := FromStored(rows); !errors.Is(err, ErrInvalidRule) {
+		t.Fatalf("unknown fake type: err = %v", err)
+	}
+}

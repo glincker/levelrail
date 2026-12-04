@@ -234,23 +234,33 @@ func (l *Limiter) run(ctx context.Context, tag, srcDir string, progress func(Pro
 	case l.node != nil:
 		nodeID = l.node(ctx)
 	}
-	trackID, phase := l.track(tag, nodeID)
+	trackID, phase, note := l.track(tag, nodeID)
 	defer l.untrack(trackID)
-	if err := holdQueue(ctx, progress); err != nil {
-		return nil, fmt.Errorf("build: waiting for the build queue to resume: %w", err)
+	// One bound covers every wait before the build starts; the build timeout begins only after a slot.
+	wctx, wdone := boundWait(ctx)
+	defer wdone()
+	held := func(ev ProgressEvent) {
+		note(ev.Log)
+		if progress != nil {
+			progress(ev)
+		}
 	}
-	phase(ActiveWaiting)
+	if err := holdQueue(wctx, held); err != nil {
+		return nil, waitFailure(wctx, "the build queue to resume", err)
+	}
 	key := ""
 	if l.fairKey != nil && l.fairOn != nil && l.fairOn(ctx) {
 		key = l.fairKey(ctx, app)
 	}
-	capped, gerr := admitLocal(ctx, nodeID, lim.MaxConcurrent, progress)
+	capped, gerr := admitLocal(wctx, nodeID, lim.MaxConcurrent, held)
 	if gerr != nil {
-		return nil, fmt.Errorf("build: waiting for host pressure: %w", gerr)
+		return nil, waitFailure(wctx, "host pressure to ease", gerr)
 	}
 	lim.MaxConcurrent = capped
-	if err := l.acquire(ctx, nodeID, lim.MaxConcurrent, key); err != nil {
-		return nil, fmt.Errorf("build: waiting for a build slot: %w", err)
+	phase(ActiveWaiting)
+	note(waitingForSlot)
+	if err := l.acquire(wctx, nodeID, lim.MaxConcurrent, key); err != nil {
+		return nil, waitFailure(wctx, "a build slot", err)
 	}
 	defer l.release(nodeID, key)
 	phase(ActiveBuilding)
@@ -470,12 +480,18 @@ type NodeLoad struct {
 }
 
 // Load reports slot usage per node that has seen a build, sorted by node ID.
+// Waiting includes builds held before they reached the slot queue.
 func (l *Limiter) Load() []NodeLoad {
+	held := l.heldByNode()
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	out := make([]NodeLoad, 0, len(l.slots))
 	for id, n := range l.slots {
-		out = append(out, NodeLoad{Node: id, Running: n.running, Waiting: len(n.waiters), Limit: n.limit})
+		out = append(out, NodeLoad{Node: id, Running: n.running, Waiting: len(n.waiters) + held[id], Limit: n.limit})
+		delete(held, id)
+	}
+	for id, n := range held {
+		out = append(out, NodeLoad{Node: id, Waiting: n})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Node < out[j].Node })
 	return out

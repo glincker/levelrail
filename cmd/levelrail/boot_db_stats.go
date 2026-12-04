@@ -29,13 +29,14 @@ func (s dbStatsSource) RunningDatabases(ctx context.Context) ([]dbstats.Target, 
 	}
 	deps := dynamicSourceDeps{meshCfg: s.meshCfg}
 	var out []dbstats.Target
+	listing := &tickListing{rt: s.runtime}
 	for _, d := range databases {
-		if d.Engine != store.EnginePostgres || runtimeNodeID(deps, d.NodeID) != "" {
+		if d.Suspended || d.Engine != store.EnginePostgres || runtimeNodeID(deps, d.NodeID) != "" {
 			continue
 		}
-		cs, err := s.runtime.InspectByName(ctx, "db-"+d.Name)
+		cs, err := listing.byName(ctx, "db-"+d.Name)
 		if err != nil {
-			s.logger.Debug("db stats: inspect failed", slog.String("database", d.Name), slog.String("error", err.Error()))
+			s.logger.Debug("db stats: list containers failed", slog.String("database", d.Name), slog.String("error", err.Error()))
 			continue
 		}
 		// A stopped, restoring or upgrading database has no running container under this name.
@@ -58,6 +59,7 @@ func (s *bootState) startDBStats(out *telemetry.DB) {
 		func() dbstats.Config {
 			ctx := context.Background()
 			return dbstats.Config{
+				SizeEvery:    time.Duration(rs.Limit(ctx, runtimesettings.KeyDatabaseStatsSizeInterval)) * time.Second,
 				Timeout:      time.Duration(rs.Limit(ctx, runtimesettings.KeyDatabaseStatsTimeout)) * time.Second,
 				MaxDatabases: rs.Limit(ctx, runtimesettings.KeyDatabaseStatsMaxDatabases),
 			}

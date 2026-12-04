@@ -565,7 +565,7 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		buildReq.Commit = func() error { return rt.cancels.Commit(attemptID) }
 		buildCtx = rt.cancels.Bind(ctx, attemptID)
 	}
-	tag, err := rt.builder.Deploy(buildCtx, buildReq, progress)
+	tag, err := rt.buildAndDeploy(buildCtx, buildReq, progress)
 	_, canceled := rt.cancels.Canceled(attemptID)
 	finishAttempt(err)
 	if canceled && err != nil {
@@ -755,7 +755,7 @@ func (rt *Router) deployAdditionalServices(ctx context.Context, additional map[s
 		}
 
 		_, progress, finishAttempt, _ := rt.beginBuildDeployAttempt(ctx, req, *svc, store.DeployAttemptSourceWebhook, "")
-		tag, err := rt.builder.Deploy(ctx, req, progress)
+		tag, err := rt.buildAndDeploy(ctx, req, progress)
 		finishAttempt(err)
 		if err != nil {
 			rt.logger.Error("api: git push webhook: additional service: deploy failed", slog.String("service", svcName), slog.String("error", err.Error()))

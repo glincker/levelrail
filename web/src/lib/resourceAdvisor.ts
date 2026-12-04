@@ -35,6 +35,8 @@ export const FINDING_KINDS = [
   'consolidate_databases',
   'disk_forecast',
   'reclaimable_disk',
+  'host_cpu_pressure',
+  'host_cpu_steal',
   'host_memory_pressure',
   'swap_in_use',
   'top_consumers',

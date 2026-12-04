@@ -47,7 +47,12 @@ func AdmitImagePull(ctx context.Context, note func(msg string)) error {
 	if g == nil {
 		return nil
 	}
-	return (*g).Admit(ctx, note)
+	wctx, done := boundWait(ctx)
+	defer done()
+	if err := (*g).Admit(wctx, note); err != nil {
+		return waitFailure(wctx, "host pressure to ease before pulling the image", err)
+	}
+	return nil
 }
 
 // DerivedMaxConcurrent is the build slot count used when none is configured: one slot per two CPUs and per 4 GiB of RAM, at least 1.

@@ -387,6 +387,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUILD_DRIVER` | [`build.driver`](/runtime-settings#deploys) | `buildkit` |
 | `APP_BUILD_FAIR_SHARE` | [`build.fair_share`](/runtime-settings#deploys) | `true` |
 | `APP_BUILD_MAX_PARALLEL` | [`build.max_parallel`](/runtime-settings#deploys) | `0` |
+| `APP_BUILD_MAX_WAIT_SECONDS` | [`build.max_wait_seconds`](/runtime-settings#deploys) | `1800` |
 | `APP_BUILD_MEMORY_PERCENT` | [`build.memory_percent`](/runtime-settings#deploys) | `60` |
 | `APP_BUILD_NEXT_MIN_FREE_MEMORY_MIB` | [`build.next_min_free_memory_mib`](/runtime-settings#deploys) | `2048` |
 | `APP_BUILD_PERSONAL_BUILDER_SCOPE` | [`build.personal_builder_scope`](/runtime-settings#deploys) | `owner` |
@@ -507,6 +508,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RESTART_SCHEDULE_FAILURE_BACKOFF` | [`deploy.restart_schedule_failure_backoff`](/runtime-settings#deploys) | `15m0s` |
 | `APP_RESTART_SCHEDULE_MAX_PER_SWEEP` | [`deploy.restart_schedule_max_per_sweep`](/runtime-settings#deploys) | `5` |
 | `APP_RESTART_SCHEDULE_MIN_INTERVAL` | [`deploy.restart_schedule_min_interval`](/runtime-settings#deploys) | `1h0m0s` |
+| `APP_DEPLOY_ROLLOUT_ALLOWANCE_SECONDS` | [`deploy.rollout_allowance_seconds`](/runtime-settings#deploys) | `900` |
 | `APP_DEPLOY_STABLE_WINDOW` | [`deploy.stable_window`](/runtime-settings#deploys) | `10s` |
 | `APP_DEPLOY_STOP_FIRST_DEFAULT` | [`deploy.stop_first_default`](/runtime-settings#deploys) | `true` |
 | `APP_UPLOAD_MAX_BYTES` | [`deploy.upload_max_bytes`](/runtime-settings#deploys) | `536870912` |
@@ -683,6 +685,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ALERTING_SELF_HEARTBEAT_URL` | [`alerting.self_heartbeat_url`](/runtime-settings#observability) | empty |
 | `APP_ALERTS_ADVISORY_MIN_SEVERITY` | [`alerts.advisory_min_severity`](/runtime-settings#observability) | `high` |
 | `APP_ALERTS_ADVISORY_NOTIFY` | [`alerts.advisory_notify`](/runtime-settings#observability) | `false` |
+| `APP_ALERT_CPU_CONTAINER_MINUTES` | [`alerts.cpu_container_minutes`](/runtime-settings#observability) | `15` |
+| `APP_ALERT_CPU_CONTAINER_PERCENT` | [`alerts.cpu_container_percent`](/runtime-settings#observability) | `90` |
+| `APP_ALERT_CPU_COOLDOWN_MINUTES` | [`alerts.cpu_cooldown_minutes`](/runtime-settings#observability) | `30` |
+| `APP_ALERT_CPU_HOST_MINUTES` | [`alerts.cpu_host_minutes`](/runtime-settings#observability) | `10` |
+| `APP_ALERT_CPU_HOST_PERCENT` | [`alerts.cpu_host_percent`](/runtime-settings#observability) | `90` |
+| `APP_ALERT_CPU_HYSTERESIS_PERCENT` | [`alerts.cpu_hysteresis_percent`](/runtime-settings#observability) | `20` |
+| `APP_ALERT_CPU_PLATFORM_MINUTES` | [`alerts.cpu_platform_minutes`](/runtime-settings#observability) | `10` |
+| `APP_ALERT_CPU_PLATFORM_PERCENT` | [`alerts.cpu_platform_percent`](/runtime-settings#observability) | `50` |
+| `APP_ALERT_CPU_STEAL_MINUTES` | [`alerts.cpu_steal_minutes`](/runtime-settings#observability) | `10` |
+| `APP_ALERT_CPU_STEAL_PERCENT` | [`alerts.cpu_steal_percent`](/runtime-settings#observability) | `10` |
 | `APP_ALERTS_DEFAULT_5XX_MIN_REQUESTS` | [`alerts.default_5xx_min_requests`](/runtime-settings#observability) | `20` |
 | `APP_ALERTS_DEFAULT_5XX_PERCENT` | [`alerts.default_5xx_percent`](/runtime-settings#observability) | `5` |
 | `APP_ALERTS_DEFAULT_CRASHLOOP_RESTARTS` | [`alerts.default_crashloop_restarts`](/runtime-settings#observability) | `3` |
@@ -768,8 +780,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DYNAMODB_PAGE_ITEMS` | [`databases.dynamodb.page_items`](/runtime-settings#observability) | `50` |
 | `APP_DYNAMODB_PAGE_ITEMS_MAX` | [`databases.dynamodb.page_items_max`](/runtime-settings#observability) | `500` |
 | `APP_MAJOR_UPGRADE_RESTORE_POINT_MAX_AGE_HOURS` | [`databases.major_upgrade_restore_point_max_age_hours`](/runtime-settings#observability) | `24` |
-| `APP_DB_STATS_INTERVAL_SECONDS` | [`databases.stats_interval_seconds`](/runtime-settings#observability) | `30` |
+| `APP_DB_STATS_INTERVAL_SECONDS` | [`databases.stats_interval_seconds`](/runtime-settings#observability) | `120` |
 | `APP_DB_STATS_MAX_DATABASES` | [`databases.stats_max_databases`](/runtime-settings#observability) | `20` |
+| `APP_DB_STATS_SIZE_INTERVAL_SECONDS` | [`databases.stats_size_interval_seconds`](/runtime-settings#observability) | `900` |
 | `APP_DB_STATS_TIMEOUT_SECONDS` | [`databases.stats_timeout_seconds`](/runtime-settings#observability) | `10` |
 | `APP_DB_VIEWER_CACHE_SECONDS` | [`databases.viewer_cache_seconds`](/runtime-settings#observability) | `5` |
 | `APP_DB_COMPACT_MIN_FREE_PERCENT` | [`db.compact_min_free_percent`](/runtime-settings#observability) | `10` |
@@ -947,6 +960,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VITALS_REPORT_TOP_ROUTES` | [`vitals.report_top_routes`](/runtime-settings#observability) | `50` |
 | `APP_VOLUMES_SIZE_HISTORY_RETENTION` | [`volumes.size_history_retention`](/runtime-settings#observability) | `168h` |
 | `APP_VOLUMES_USAGE_ALERT_PERCENT` | [`volumes.usage_alert_percent`](/runtime-settings#observability) | `90` |
+| `APP_VOLUME_USAGE_SAMPLE_INTERVAL` | [`volumes.usage_sample_interval`](/runtime-settings#observability) | `1h` |
 | `APP_ACCOUNT_PREFERENCES_MAX_BYTES` | [`account.preferences_max_bytes`](/runtime-settings#data-retention) | `8192` |
 | `APP_APPS_UNDO_WINDOW_DAYS` | [`apps.undo_window_days`](/runtime-settings#data-retention) | `7` |
 | `APP_BACKUP_AUTO_PROTECT` | [`backup.auto_protect`](/runtime-settings#data-retention) | `false` |

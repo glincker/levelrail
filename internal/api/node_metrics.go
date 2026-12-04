@@ -53,6 +53,15 @@ var nodeHostMetrics = map[string]bool{
 	telemetry.MetricOSSecurityPatchesAvailable: true,
 	telemetry.MetricMemoryTotalBytes:           true,
 	telemetry.MetricMemoryAvailableBytes:       true,
+	telemetry.MetricHostCPUBusyPercent:         true,
+	telemetry.MetricHostCPUStealPercent:        true,
+	telemetry.MetricHostCPUCores:               true,
+}
+
+// nodePlatformMetrics are the control plane and dockerd CPU series, recorded only on the control plane's own node.
+var nodePlatformMetrics = map[string]bool{
+	telemetry.MetricControlPlaneCPUPercent: true,
+	telemetry.MetricDockerdCPUPercent:      true,
 }
 
 // nodeMetricsResponse mirrors metricsResponse (metrics.go) plus
@@ -110,11 +119,13 @@ func (rt *Router) handleQueryNodeMetrics(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "metric query parameter is required")
 		return
 	}
-	if !nodeSummableMetrics[metric] && !nodeHostMetrics[metric] {
+	if !nodeSummableMetrics[metric] && !nodeHostMetrics[metric] && !nodePlatformMetrics[metric] {
 		writeError(w, http.StatusBadRequest,
 			"metric must be one of cpu_percent, memory_usage_bytes, network_rx_bytes, network_tx_bytes, "+
 				"disk_read_bytes, disk_write_bytes, "+telemetry.MetricDiskUsedBytes+", "+telemetry.MetricDiskTotalBytes+", "+telemetry.MetricOSPatchesAvailable+
 				", "+telemetry.MetricOSSecurityPatchesAvailable+", "+telemetry.MetricMemoryTotalBytes+", "+telemetry.MetricMemoryAvailableBytes+
+				", "+telemetry.MetricHostCPUBusyPercent+", "+telemetry.MetricHostCPUStealPercent+", "+telemetry.MetricHostCPUCores+
+				", "+telemetry.MetricControlPlaneCPUPercent+", "+telemetry.MetricDockerdCPUPercent+
 				" (memory_limit_bytes cannot be "+
 				"honestly summed across containers on one node, see handleQueryNodeMetrics's doc comment)")
 		return
@@ -131,8 +142,16 @@ func (rt *Router) handleQueryNodeMetrics(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	if nodePlatformMetrics[metric] {
+		resource := telemetry.PlatformCPUResourceID
+		if !rt.isLocalNode(id) {
+			resource = nodeResourceID(id) // never recorded there, so the series reads empty
+		}
+		rt.writeNodeHostMetric(w, r, id, resource, metric, from, to, step)
+		return
+	}
 	if nodeHostMetrics[metric] {
-		rt.writeNodeHostMetric(w, r, id, metric, from, to, step)
+		rt.writeNodeHostMetric(w, r, id, nodeResourceID(id), metric, from, to, step)
 		return
 	}
 
@@ -212,8 +231,8 @@ func (rt *Router) queryPlacedServiceSamples(ctx context.Context, nodeID, metric 
 // nodeMetricsResponse; the frontend doesn't read it for this metric
 // group (NodeMetricsDashboard.tsx never captions a disk chart with a
 // container count).
-func (rt *Router) writeNodeHostMetric(w http.ResponseWriter, r *http.Request, id, metric string, from, to time.Time, step time.Duration) {
-	samples, err := rt.telemetry.QueryMetrics(r.Context(), nodeResourceID(id), metric, from, to)
+func (rt *Router) writeNodeHostMetric(w http.ResponseWriter, r *http.Request, id, resource, metric string, from, to time.Time, step time.Duration) {
+	samples, err := rt.telemetry.QueryMetrics(r.Context(), resource, metric, from, to)
 	if err != nil {
 		rt.logger.Error("api: query node metrics: host disk query failed",
 			slog.String("error", err.Error()), slog.String("node_id", id), slog.String("metric", metric))

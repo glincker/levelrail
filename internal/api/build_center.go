@@ -63,6 +63,9 @@ type buildRow struct {
 	LogsPath        string      `json:"logs_path"`
 	CanCancel       bool        `json:"can_cancel"`
 	CanRetry        bool        `json:"can_retry"`
+	// Waiting marks a running deploy whose build has not started; WaitReason says why.
+	Waiting    bool   `json:"waiting,omitempty"`
+	WaitReason string `json:"wait_reason,omitempty"`
 }
 
 type buildCounts struct {
@@ -278,6 +281,8 @@ func countBuildRows(rows []buildRow) buildCounts {
 		switch {
 		case isQueuedStatus(r.Status):
 			c.Queued++
+		case r.Status == store.DeployAttemptStatusRunning && r.Waiting:
+			c.Queued++
 		case r.Status == store.DeployAttemptStatusRunning:
 			c.Running++
 		case isFinishedStatus(r.Status):
@@ -441,6 +446,7 @@ func (rt *Router) handleListBuilds(w http.ResponseWriter, r *http.Request) {
 		rows = kept
 	}
 	rt.nameBuildRunners(r.Context(), rows)
+	rt.markWaitingRows(rows)
 	maxConc := rt.buildLimitsView(r.Context()).Effective.MaxConcurrent
 	resp := buildCenterResponse{
 		Rows: rows, Counts: countBuildRows(rows), Nodes: []buildNodeLoadResource{}, Limit: maxConc,

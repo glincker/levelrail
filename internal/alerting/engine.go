@@ -42,6 +42,11 @@ const crashloopLogLookback = 15 * time.Minute
 
 // Engine evaluates enabled rules each tick and notifies only on firing or resolved transitions, never on repeats.
 type Engine struct {
+	cpuPolicy func() CPUAlertPolicy
+	cpu       cpuStates
+	// localCPUNode is watched even without a node record (mesh off).
+	localCPUNode string
+
 	rules            RuleStore
 	metrics          MetricsSource
 	logs             LogsSource
@@ -588,6 +593,16 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 			e.nodeStreaks.put(r.ID, streaks)
+		case KindCPUPressure:
+			if e.cpuPolicy == nil {
+				e.logger.Warn("alerting: cpu_pressure rule found but no CPU alert policy configured, skipping", slog.String("rule_id", r.ID))
+				continue
+			}
+			next, resourceUsageNotices, err = e.evaluateCPURule(ctx, r, now)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
+				continue
+			}
 		case KindDomainHealth:
 			if e.domainApps == nil || e.domainChecker == nil {
 				e.logger.Warn("alerting: domain_health rule found but no app/domain check source configured, skipping", slog.String("rule_id", r.ID))
@@ -1014,7 +1029,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 	if r.Kind == KindNodeCertExpiring && !resolved {
 		ev.NodeCertNotices = nodeNotices
 	}
-	if (r.Kind == KindNodeResourceUsage || r.Kind == KindNodeCPU || r.Kind == KindNodeMemory) && !resolved {
+	if (r.Kind == KindNodeResourceUsage || r.Kind == KindNodeCPU || r.Kind == KindNodeMemory || r.Kind == KindCPUPressure) && !resolved {
 		ev.ResourceUsageNotices = resourceUsageNotices
 	}
 	if (r.Kind == KindScheduledTaskFailure || r.Kind == KindScheduledTaskMissed || r.Kind == KindScheduledTaskRunningLong) && !resolved {

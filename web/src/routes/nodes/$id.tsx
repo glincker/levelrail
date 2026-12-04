@@ -29,6 +29,8 @@ import { NodeRegionCard } from '../../components/nodes/NodeRegionCard'
 import { NodeAllocationCard } from '../../components/nodes/NodeAllocationCard'
 import { NodeMeshCard } from '../../components/NodeMeshCard'
 import { NodeMetricsDashboard } from '../../components/NodeMetricsDashboard'
+import { NodeCpuCard } from '../../components/cpu/NodeCpuCard'
+import { CpuAlertsCard } from '../../components/cpu/CpuAlertsCard'
 import { NodePatchStatusCard } from '../../components/NodePatchStatusCard'
 import { IacExportButton } from '../../components/IacExportButton'
 import { IacImportPreview } from '../../components/IacImportPreview'
@@ -250,6 +252,9 @@ function NodeDetailPage() {
       <NodeCapacityCard nodeId={id} />
       <NodeThresholdsCard nodeId={id} />
       <NodeCapacityForecastCard nodeId={id} />
+
+      <NodeCpuCard nodeId={id} />
+      <CpuAlertsCard />
 
       <NodeMetricsDashboard nodeId={id} />
 

@@ -24,9 +24,17 @@ func telemetryTargets(db *store.DB, local docker.Runtime, registry *agent.Regist
 			return nil, fmt.Errorf("list desired services: %w", err)
 		}
 
+		asleep, err := sleepingApps(ctx, db)
+		if err != nil {
+			return nil, err
+		}
+
 		var targets []telemetry.Target
 		listings := map[string]*tickListing{}
 		for _, svc := range services {
+			if svc.Suspended || asleep[svc.Name] {
+				continue
+			}
 			nodeID := runtimeNodeID(deps, svc.NodeID)
 			nodeRuntime, err := resolveNodeTransport(local, registry, nodeID)
 			if err != nil {
@@ -35,11 +43,7 @@ func telemetryTargets(db *store.DB, local docker.Runtime, registry *agent.Regist
 					slog.String("service", svc.Name), slog.String("node_id", nodeID), slog.String("error", err.Error()))
 				continue
 			}
-			listing := listings[nodeID]
-			if listing == nil {
-				listing = &tickListing{rt: nodeRuntime}
-				listings[nodeID] = listing
-			}
+			listing := listingFor(listings, nodeID, nodeRuntime)
 			containers, err := listing.withPrefix(ctx, svc.Name+"-")
 			if err != nil {
 				logger.Warn("telemetry: list containers failed, skipping this tick",
@@ -59,7 +63,7 @@ func telemetryTargets(db *store.DB, local docker.Runtime, registry *agent.Regist
 			}
 		}
 
-		dbTargets, err := databaseTelemetryTargets(ctx, db, local, registry, meshCfg, logger)
+		dbTargets, err := databaseTelemetryTargets(ctx, db, local, registry, meshCfg, listings, logger)
 		if err != nil {
 			return nil, err
 		}
@@ -68,8 +72,23 @@ func telemetryTargets(db *store.DB, local docker.Runtime, registry *agent.Regist
 	}
 }
 
+// sleepingApps names the apps asleep when idle; they have no container to sample.
+func sleepingApps(ctx context.Context, db *store.DB) (map[string]bool, error) {
+	rows, err := db.ListAppSleep(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list app sleep: %w", err)
+	}
+	out := map[string]bool{}
+	for _, r := range rows {
+		if r.Sleeping {
+			out[r.ServiceName] = true
+		}
+	}
+	return out, nil
+}
+
 // Exact container lookup: a database's name has no image-hash suffix, so prefix matching would also hit db-foobar.
-func databaseTelemetryTargets(ctx context.Context, db *store.DB, local docker.Runtime, registry *agent.Registry, meshCfg *meshSetup, logger *slog.Logger) ([]telemetry.Target, error) {
+func databaseTelemetryTargets(ctx context.Context, db *store.DB, local docker.Runtime, registry *agent.Registry, meshCfg *meshSetup, listings map[string]*tickListing, logger *slog.Logger) ([]telemetry.Target, error) {
 	deps := dynamicSourceDeps{meshCfg: meshCfg}
 	databases, err := db.ListDesiredDatabases(ctx)
 	if err != nil {
@@ -78,6 +97,9 @@ func databaseTelemetryTargets(ctx context.Context, db *store.DB, local docker.Ru
 
 	var targets []telemetry.Target
 	for _, d := range databases {
+		if d.Suspended {
+			continue
+		}
 		nodeID := runtimeNodeID(deps, d.NodeID)
 		nodeRuntime, err := resolveNodeTransport(local, registry, nodeID)
 		if err != nil {
@@ -85,7 +107,7 @@ func databaseTelemetryTargets(ctx context.Context, db *store.DB, local docker.Ru
 				slog.String("database", d.Name), slog.String("node_id", nodeID), slog.String("error", err.Error()))
 			continue
 		}
-		cs, err := nodeRuntime.InspectByName(ctx, "db-"+d.Name)
+		cs, err := listingFor(listings, nodeID, nodeRuntime).byName(ctx, "db-"+d.Name)
 		if err != nil {
 			logger.Warn("telemetry: inspect database container failed, skipping this tick",
 				slog.String("database", d.Name), slog.String("node_id", nodeID), slog.String("error", err.Error()))
@@ -141,11 +163,7 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 					slog.String("service", svc.Name), slog.String("node_id", nodeID), slog.String("error", err.Error()))
 				continue
 			}
-			listing := listings[nodeID]
-			if listing == nil {
-				listing = &tickListing{rt: nodeRuntime}
-				listings[nodeID] = listing
-			}
+			listing := listingFor(listings, nodeID, nodeRuntime)
 			containers, err := listing.withPrefix(ctx, svc.Name+"-")
 			if err != nil {
 				if nodeID == "" {
@@ -168,7 +186,7 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 			}
 		}
 
-		dbTargets, err := databaseLogTargets(ctx, db, runtime, registry, deps, logger)
+		dbTargets, err := databaseLogTargets(ctx, db, runtime, registry, deps, listings, logger)
 		if err != nil {
 			return nil, err
 		}
@@ -177,10 +195,8 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 	}
 }
 
-// databaseLogTargets is logTargets' database-kind counterpart, the same
-// InspectByName-not-ListByPrefix reasoning databaseTelemetryTargets'
-// own doc comment explains.
-func databaseLogTargets(ctx context.Context, db *store.DB, runtime docker.Runtime, registry *agent.Registry, deps dynamicSourceDeps, logger *slog.Logger) ([]telemetry.LogTarget, error) {
+// databaseLogTargets is logTargets' database-kind counterpart, with the same exact-name match.
+func databaseLogTargets(ctx context.Context, db *store.DB, runtime docker.Runtime, registry *agent.Registry, deps dynamicSourceDeps, listings map[string]*tickListing, logger *slog.Logger) ([]telemetry.LogTarget, error) {
 	databases, err := db.ListDesiredDatabases(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list desired databases: %w", err)
@@ -195,7 +211,7 @@ func databaseLogTargets(ctx context.Context, db *store.DB, runtime docker.Runtim
 				slog.String("database", d.Name), slog.String("node_id", nodeID), slog.String("error", err.Error()))
 			continue
 		}
-		cs, err := nodeRuntime.InspectByName(ctx, "db-"+d.Name)
+		cs, err := listingFor(listings, nodeID, nodeRuntime).byName(ctx, "db-"+d.Name)
 		if err != nil {
 			if nodeID == "" {
 				return nil, fmt.Errorf("inspect container for database %s: %w", d.Name, err)

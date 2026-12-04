@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"sort"
 	"time"
+
+	"github.com/glincker/levelrail/internal/secretmask"
 )
 
 // LimitedLogsSource reads at most limit of the newest lines in a window.
@@ -77,6 +79,78 @@ func (db *DB) QueryLogsLimited(ctx context.Context, resourceID string, from, to 
 		out[i], out[j] = out[j], out[i]
 	}
 	return out, truncated, nil
+}
+
+// LatestLogMatcher finds the newest line matching a search without walking every line in the window.
+type LatestLogMatcher interface {
+	LatestLogMatch(ctx context.Context, resourceID string, from, to time.Time, query string) (*LogEntry, error)
+}
+
+// LatestLogMatch returns the newest line in [from, to] matching query, or nil.
+// CROSS JOIN makes the full text index drive: the planner otherwise walks every
+// line of the window and probes the index once per line.
+func (db *DB) LatestLogMatch(ctx context.Context, resourceID string, from, to time.Time, query string) (*LogEntry, error) {
+	match, err := compileLogSearch(query)
+	if err != nil {
+		return nil, err
+	}
+	if match == "" {
+		return nil, fmt.Errorf("%w: no search term", ErrInvalidLogSearch)
+	}
+	var (
+		e      = LogEntry{ResourceID: resourceID}
+		tsNano int64
+	)
+	err = db.QueryRowContext(ctx, `
+		SELECT l.container_id, l.stream, l.ts, l.message
+		FROM log_entries_fts f
+		CROSS JOIN log_entries l ON l.id = f.rowid
+		WHERE log_entries_fts MATCH ? AND l.resource_id = ? AND l.ts BETWEEN ? AND ?
+		ORDER BY l.ts DESC
+		LIMIT 1
+	`, match, resourceID, from.UnixNano(), to.UnixNano()).Scan(&e.ContainerID, &e.Stream, &tsNano, &e.Message)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("telemetry: latest log match for %s: %w", resourceID, err)
+	}
+	e.Timestamp = time.Unix(0, tsNano).UTC()
+	e.Message = secretmask.Mask(e.Message)
+	return &e, nil
+}
+
+// LatestLogMatch is the newest match across every source; sources without the
+// direct lookup are read in full.
+func (f *Federator) LatestLogMatch(ctx context.Context, resourceID string, from, to time.Time, query string) (*LogEntry, error) {
+	var (
+		best *LogEntry
+		errs []error
+	)
+	for _, src := range f.logs {
+		e, err := LatestLogMatch(ctx, src, resourceID, from, to, query)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if e != nil && (best == nil || e.Timestamp.After(best.Timestamp)) {
+			e.Message = secretmask.Mask(e.Message)
+			best = e
+		}
+	}
+	return best, errors.Join(errs...)
+}
+
+// LatestLogMatch uses src's direct lookup when it has one, else the last line of a full read.
+func LatestLogMatch(ctx context.Context, src BoundedLogQuerier, resourceID string, from, to time.Time, query string) (*LogEntry, error) {
+	if m, ok := src.(LatestLogMatcher); ok {
+		return m.LatestLogMatch(ctx, resourceID, from, to, query)
+	}
+	entries, err := src.QueryLogs(ctx, resourceID, from, to, query)
+	if err != nil || len(entries) == 0 {
+		return nil, err
+	}
+	return &entries[len(entries)-1], nil
 }
 
 // QueryLogsLimited is the federated bounded read: each source that supports

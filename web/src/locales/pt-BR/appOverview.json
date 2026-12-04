@@ -262,5 +262,49 @@
     "resources": "Recursos",
     "domains": "Domínios",
     "addDomain": "Adicionar um domínio"
+  },
+  "actions": {
+    "title": "O que está em execução e o que mudou",
+    "deploys": "Implantações recentes",
+    "deploysError": "Não foi possível carregar as implantações.",
+    "deploysEmpty": "Nenhuma implantação ainda.",
+    "trigger": "Gatilho: {{trigger}}",
+    "triggerBy": "Gatilho: {{trigger}}, autor {{who}}",
+    "progress": "{{done}} de {{total}} etapas concluídas",
+    "logs": "Logs",
+    "changes": "Mudanças recentes de pessoas e agentes",
+    "changesError": "O log de auditoria não está disponível para sua conta.",
+    "changesEmpty": "Nenhuma mudança nas entradas de auditoria mais recentes.",
+    "accepted": "Aceito ({{code}})",
+    "rejected": "Rejeitado ({{code}})",
+    "audit": "Abrir auditoria",
+    "alert": "Alerta ativo",
+    "alertSince": "Emitido pelo sistema desde {{time}}",
+    "alertBySystem": "Emitido pelo sistema",
+    "viewAlert": "Ver alerta",
+    "status": {
+      "building": "Compilando",
+      "queued": "Na fila",
+      "ready": "Pronto",
+      "failed": "Falhou",
+      "canceled": "Cancelado",
+      "held": "Retido",
+      "awaiting_approval": "Aguardando aprovação",
+      "rolled_back": "Revertido",
+      "superseded": "Substituído",
+      "refused": "Recusado"
+    },
+    "actor": {
+      "agent": "Agente de IA {{name}}",
+      "token": "Token de API {{name}}",
+      "user": "Usuário {{name}}",
+      "other": "{{name}}"
+    },
+    "effect": {
+      "restart": "Reiniciar:",
+      "restartDetail": "recria os contêineres com a imagem e as configurações salvas. Imagem e configuração não mudam.",
+      "stop": "Parar:",
+      "stopDetail": "remove os contêineres em execução. Configuração, ambiente e domínios são mantidos."
+    }
   }
 }

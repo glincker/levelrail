@@ -4172,14 +4172,17 @@ type NodeMetricsResource struct {
 // running the control plane itself. A nil field means no data yet, not
 // zero usage.
 type NodeResourceUsageResource struct {
-	NodeID           string   `json:"node_id"`
-	Name             string   `json:"name"`
-	IsLocal          bool     `json:"is_local"`
-	CPUPercent       *float64 `json:"cpu_percent,omitempty"`
-	MemoryUsageBytes *float64 `json:"memory_usage_bytes,omitempty"`
-	MemoryTotalBytes *float64 `json:"memory_total_bytes,omitempty"`
-	DiskUsedBytes    *float64 `json:"disk_used_bytes,omitempty"`
-	DiskTotalBytes   *float64 `json:"disk_total_bytes,omitempty"`
+	// HostCPUBusyPercent and HostCPUStealPercent are nil when unknown.
+	HostCPUBusyPercent  *float64 `json:"host_cpu_busy_percent,omitempty"`
+	HostCPUStealPercent *float64 `json:"host_cpu_steal_percent,omitempty"`
+	NodeID              string   `json:"node_id"`
+	Name                string   `json:"name"`
+	IsLocal             bool     `json:"is_local"`
+	CPUPercent          *float64 `json:"cpu_percent,omitempty"`
+	MemoryUsageBytes    *float64 `json:"memory_usage_bytes,omitempty"`
+	MemoryTotalBytes    *float64 `json:"memory_total_bytes,omitempty"`
+	DiskUsedBytes       *float64 `json:"disk_used_bytes,omitempty"`
+	DiskTotalBytes      *float64 `json:"disk_total_bytes,omitempty"`
 
 	LevelrailMemoryBytes       *float64                `json:"levelrail_memory_bytes,omitempty"`
 	OtherContainersMemoryBytes *float64                `json:"other_containers_memory_bytes,omitempty"`

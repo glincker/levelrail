@@ -124,6 +124,14 @@ func (r *CancelRegistry) Canceled(id string) (by string, ok bool) {
 	return e.by, true
 }
 
+// Has reports whether a goroutine in this process still tracks deploy id.
+func (r *CancelRegistry) Has(id string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	_, ok := r.entries[id]
+	return ok
+}
+
 // Release stops tracking deploy id and frees its context.
 func (r *CancelRegistry) Release(id string) {
 	r.mu.Lock()

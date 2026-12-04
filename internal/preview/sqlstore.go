@@ -46,6 +46,45 @@ func (s *SQLStore) GetPreviewSettings(ctx context.Context, app string) (AppSetti
 	return out, nil
 }
 
+// ListPreviewSettings returns every stored settings row by app, for list pages.
+func (s *SQLStore) ListPreviewSettings(ctx context.Context) (map[string]AppSettings, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT app_name, enabled, mode, path, wait_ms FROM deploy_preview_settings`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list preview settings: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]AppSettings{}
+	for rows.Next() {
+		var a AppSettings
+		var mode string
+		if err := rows.Scan(&a.App, &a.Enabled, &mode, &a.Path, &a.WaitMS); err != nil {
+			return nil, fmt.Errorf("store: scan preview settings: %w", err)
+		}
+		a.Mode = Mode(mode)
+		a.Normalize(ModeOff, true)
+		out[a.App] = a
+	}
+	return out, rows.Err()
+}
+
+// ListPreviewState returns the state values whose key starts with prefix.
+func (s *SQLStore) ListPreviewState(ctx context.Context, prefix string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT key, value FROM deploy_preview_state WHERE key >= ? AND key < ?`, prefix, prefix+"\U0010FFFF")
+	if err != nil {
+		return nil, fmt.Errorf("store: list preview state: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]string{}
+	for rows.Next() {
+		var k, v string
+		if err := rows.Scan(&k, &v); err != nil {
+			return nil, fmt.Errorf("store: scan preview state: %w", err)
+		}
+		out[k] = v
+	}
+	return out, rows.Err()
+}
+
 // SavePreviewSettings upserts settings. The legacy enabled column stays true
 // only for screenshot mode, so an older binary reading it behaves the same.
 func (s *SQLStore) SavePreviewSettings(ctx context.Context, a AppSettings) error {

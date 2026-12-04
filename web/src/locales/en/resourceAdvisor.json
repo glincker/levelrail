@@ -86,6 +86,8 @@
     "consolidate_databases": "{{count}} small {{engine}} databases run as separate instances",
     "disk_forecast": "Disk on {{node}} fills in about {{eta}}",
     "reclaimable_disk": "{{total}} of unused images and build cache on {{node}}",
+    "host_cpu_pressure": "CPU is running short on {{node}}",
+    "host_cpu_steal": "The hypervisor is taking {{percent}}% of CPU time on {{node}}",
     "host_memory_pressure": "Memory is running short on {{node}}",
     "swap_in_use": "{{swap}} of swap in use on {{node}}",
     "top_consumers": "{{names}} use {{percent}}% of container memory",

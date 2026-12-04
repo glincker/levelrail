@@ -30,6 +30,8 @@ var nodeResourceUsageHostMetrics = []string{
 	telemetry.MetricMemoryAvailableBytes,
 	telemetry.MetricDiskUsedBytes,
 	telemetry.MetricDiskTotalBytes,
+	telemetry.MetricHostCPUBusyPercent,
+	telemetry.MetricHostCPUStealPercent,
 }
 
 // nodeResourceUsageResource is one node's latest-known utilization, the
@@ -50,7 +52,10 @@ type nodeResourceUsageResource struct {
 	IsLocal          bool     `json:"is_local"`
 	CPUPercent       *float64 `json:"cpu_percent,omitempty"`
 	MemoryUsageBytes *float64 `json:"memory_usage_bytes,omitempty"`
-	MemoryTotalBytes *float64 `json:"memory_total_bytes,omitempty"`
+	// HostCPUBusyPercent and HostCPUStealPercent are percent of all host cores; absent means unknown.
+	HostCPUBusyPercent  *float64 `json:"host_cpu_busy_percent,omitempty"`
+	HostCPUStealPercent *float64 `json:"host_cpu_steal_percent,omitempty"`
+	MemoryTotalBytes    *float64 `json:"memory_total_bytes,omitempty"`
 	// MemoryAvailableBytes is the host's available memory, reclaimable
 	// caches included.
 	MemoryAvailableBytes *float64 `json:"memory_available_bytes,omitempty"`
@@ -197,6 +202,10 @@ func (rt *Router) handleFleetResourceUsage(w http.ResponseWriter, r *http.Reques
 			}
 			value := s.Value
 			switch metric {
+			case telemetry.MetricHostCPUBusyPercent:
+				usage.HostCPUBusyPercent = &value
+			case telemetry.MetricHostCPUStealPercent:
+				usage.HostCPUStealPercent = &value
 			case telemetry.MetricMemoryTotalBytes:
 				usage.MemoryTotalBytes = &value
 			case telemetry.MetricMemoryAvailableBytes:

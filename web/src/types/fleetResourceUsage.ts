@@ -11,6 +11,9 @@ export interface NodeResourceUsage {
   is_local: boolean
   cpu_percent?: number
   memory_usage_bytes?: number
+  // Percent of all host cores; absent means unknown.
+  host_cpu_busy_percent?: number
+  host_cpu_steal_percent?: number
   // memory_total_bytes/disk_used_bytes/disk_total_bytes are real host
   // reads, but (today) only ever populated for the node running the
   // control plane itself: undefined here means "no collector for this

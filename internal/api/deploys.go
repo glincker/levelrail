@@ -629,6 +629,8 @@ func (rt *Router) recordInstantDeployAttempt(ctx context.Context, svc store.Desi
 // holds trace steps measured before the attempt had an id (nil for none);
 // they are written to the new attempt together with its config step.
 func (rt *Router) recordResolvedDeployAttempt(ctx context.Context, svc store.DesiredService, image, source string, res deploy.ImageResolution, pre *deploytrace.Tracer) {
+	// A client that disconnects must not leave the row running.
+	ctx = context.WithoutCancel(ctx)
 	serviceName := svc.Name
 	id, err := store.NewDeployAttemptID()
 	if err != nil {
