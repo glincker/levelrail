@@ -25,6 +25,17 @@ const (
 
 const defaultProcRoot = "/proc"
 
+// LocalNodeID names the control plane's own server when mesh gives it no node id.
+const LocalNodeID = "local"
+
+// LocalNodeResourceID is the single resource id for this host's series, so mesh on and off never both record it.
+func LocalNodeResourceID(meshNodeID string) string {
+	if meshNodeID == "" {
+		meshNodeID = LocalNodeID
+	}
+	return "node:" + meshNodeID
+}
+
 // cpuTimes is the aggregate line of /proc/stat. guest time is already inside user, so it is not summed.
 type cpuTimes struct {
 	total, idle, iowait, steal uint64

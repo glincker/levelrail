@@ -4,10 +4,12 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -184,6 +186,11 @@ type cpuStates struct {
 // SetCPUAlerts enables cpu_pressure rules with a live settings reader.
 func (e *Engine) SetCPUAlerts(policy func() CPUAlertPolicy) { e.cpuPolicy = policy }
 
+// SetLocalCPUNode adds this host to the host CPU rules; meshNodeID is empty with mesh off.
+func (e *Engine) SetLocalCPUNode(meshNodeID string) {
+	e.localCPUNode = strings.TrimPrefix(telemetry.LocalNodeResourceID(meshNodeID), "node:")
+}
+
 func (e *Engine) evaluateCPURule(ctx context.Context, r Rule, now time.Time) (Rule, []string, error) {
 	subjects, err := e.cpuSubjects(ctx, r)
 	if err != nil {
@@ -216,12 +223,15 @@ func (e *Engine) cpuSubjects(ctx context.Context, r Rule) ([]CPUSubject, error) 
 		}
 		return out, nil
 	case CPUSignalHostBusy, CPUSignalHostSteal:
-		if e.nodes == nil {
-			return nil, nil
+		var nodes []store.Node
+		if e.nodes != nil {
+			var err error
+			if nodes, err = e.nodes.ListNodes(ctx); err != nil {
+				return nil, fmt.Errorf("alerting: evaluate rule %q: list nodes: %w", r.ID, err)
+			}
 		}
-		nodes, err := e.nodes.ListNodes(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("alerting: evaluate rule %q: list nodes: %w", r.ID, err)
+		if e.localCPUNode != "" && !slices.ContainsFunc(nodes, func(n store.Node) bool { return n.ID == e.localCPUNode }) {
+			nodes = append(slices.Clip(nodes), store.Node{ID: e.localCPUNode, Name: "this server"})
 		}
 		metric := telemetry.MetricHostCPUBusyPercent
 		if r.Metric == CPUSignalHostSteal {

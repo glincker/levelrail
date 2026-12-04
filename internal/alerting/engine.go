@@ -44,6 +44,8 @@ const crashloopLogLookback = 15 * time.Minute
 type Engine struct {
 	cpuPolicy func() CPUAlertPolicy
 	cpu       cpuStates
+	// localCPUNode is watched even without a node record (mesh off).
+	localCPUNode string
 
 	rules            RuleStore
 	metrics          MetricsSource

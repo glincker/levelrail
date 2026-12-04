@@ -88,11 +88,7 @@ func (s *bootState) startTelemetry() {
 	}
 	startTelemetryMaintenance(ctx, telemetryDB, metricsCollectionInterval, tiers.RollupEvery, tiers.PruneEvery, intervals, logger)
 
-	localCPUNode := ""
-	if meshCfg != nil {
-		localCPUNode = "node:" + meshCfg.localNodeID
-	}
-	s.startCPUTelemetry(localCPUNode, telemetryDB, metricsCollectionInterval)
+	s.startCPUTelemetry(telemetry.LocalNodeResourceID(meshLocalNodeID(meshCfg)), telemetryDB, metricsCollectionInterval)
 
 	// Needs the local node row from setupMesh; with mesh off there is no node to attribute samples to.
 	if meshCfg != nil {
@@ -250,6 +246,7 @@ func (s *bootState) startAlerting() {
 	}, db)
 	alertingEngine.SetDomainTraffic(apiRouter)
 	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
+	alertingEngine.SetLocalCPUNode(meshLocalNodeID(meshCfg))
 	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)

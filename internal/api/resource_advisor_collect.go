@@ -221,16 +221,19 @@ func (rt *Router) advisorNodes(ctx context.Context, from, now time.Time) []resou
 	for _, n := range nodes {
 		out = append(out, rt.advisorNode(ctx, resourceadvisor.Node{ID: n.ID, Name: n.Name}, from, now))
 	}
-	if len(out) == 0 {
-		local := resourceadvisor.Node{ID: rt.advisorNodeOf(""), Name: "this server", NoIdentity: true}
-		out = append(out, rt.advisorNode(ctx, local, from, now))
+	// Mesh off leaves this server without a record, even when other node rows exist.
+	if len(out) == 0 || rt.localNodeID == "" {
+		local := rt.advisorNode(ctx, resourceadvisor.Node{ID: rt.advisorNodeOf(""), Name: "this server", NoIdentity: true}, from, now)
+		if len(out) == 0 || len(local.CPUBusy)+len(local.CPUSteal) > 0 {
+			out = append(out, local)
+		}
 	}
 	return out
 }
 
 func (rt *Router) advisorNode(ctx context.Context, n resourceadvisor.Node, from, now time.Time) resourceadvisor.Node {
 	isLocal := n.NoIdentity || n.ID == rt.localNodeID
-	if rt.telemetry != nil && !n.NoIdentity {
+	if rt.telemetry != nil {
 		id := nodeResourceID(n.ID)
 		q := func(metric string) []telemetry.Sample {
 			if ctx.Err() != nil {
@@ -242,13 +245,13 @@ func (rt *Router) advisorNode(ctx context.Context, n resourceadvisor.Node, from,
 			}
 			return s
 		}
-		if total := q(telemetry.MetricMemoryTotalBytes); len(total) > 0 {
+		n.CPUBusy = toAdvisorSamples(q(telemetry.MetricHostCPUBusyPercent))
+		n.CPUSteal = toAdvisorSamples(q(telemetry.MetricHostCPUStealPercent))
+		if total := q(telemetry.MetricMemoryTotalBytes); !n.NoIdentity && len(total) > 0 {
 			n.MemoryTotal = total[len(total)-1].Value
 		}
 		n.MemoryAvailable = toAdvisorSamples(q(telemetry.MetricMemoryAvailableBytes))
 		n.SwapUsed = toAdvisorSamples(q(telemetry.MetricSwapUsedBytes))
-		n.CPUBusy = toAdvisorSamples(q(telemetry.MetricHostCPUBusyPercent))
-		n.CPUSteal = toAdvisorSamples(q(telemetry.MetricHostCPUStealPercent))
 		n.DiskUsed = toAdvisorSamples(q(telemetry.MetricDiskUsedBytes))
 		if total := q(telemetry.MetricDiskTotalBytes); len(total) > 0 {
 			n.DiskTotal = total[len(total)-1].Value
