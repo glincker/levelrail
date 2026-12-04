@@ -46,6 +46,9 @@ type HostReport struct {
 	DiskInodesFree             uint64
 	SwapTotalBytes             uint64
 	SwapFreeBytes              uint64
+	// CPUBusyPercent and CPUStealPercent are nil when unknown.
+	CPUBusyPercent  *float64
+	CPUStealPercent *float64
 }
 
 // HostProbe reads the node's current host report.
@@ -66,8 +69,11 @@ func NewHostProbe(rt docker.Runtime, diskPath string) HostProbe {
 
 func newHostProbe(rt docker.Runtime, diskPath, goos string, logger *slog.Logger) HostProbe {
 	var warnOnce sync.Once
+	cpu := &telemetry.CPUSampler{}
 	return func(ctx context.Context) HostReport {
 		out := HostReport{AgentRSSBytes: telemetry.SelfRSSBytes(), CPUCores: uint32(max(runtime.NumCPU(), 0))} //nolint:gosec // NumCPU is small and positive
+		reading := cpu.Sample()
+		out.CPUBusyPercent, out.CPUStealPercent = reading.BusyPercent, reading.StealPercent
 		if total, used, err := telemetry.HostDiskBytes(diskPath); err == nil && total > 0 {
 			out.DiskTotalBytes = uint64(total)
 			out.DiskFreeBytes = uint64(max(total-used, 0))
@@ -188,6 +194,8 @@ func hostReportToPB(r HostReport) *agentpb.HostReport {
 		DiskInodesFree:             r.DiskInodesFree,
 		SwapTotalBytes:             r.SwapTotalBytes,
 		SwapFreeBytes:              r.SwapFreeBytes,
+		CpuBusyPercent:             r.CPUBusyPercent,
+		CpuStealPercent:            r.CPUStealPercent,
 	}
 	for _, c := range r.OtherContainers {
 		out.OtherContainers = append(out.OtherContainers, &agentpb.UnmanagedContainer{Name: c.Name, MemoryBytes: c.MemoryBytes})
@@ -208,6 +216,9 @@ func hostReportFromPB(r *agentpb.HostReport) HostReport {
 		DiskInodesFree:             r.GetDiskInodesFree(),
 		SwapTotalBytes:             r.GetSwapTotalBytes(),
 		SwapFreeBytes:              r.GetSwapFreeBytes(),
+	}
+	if r != nil {
+		out.CPUBusyPercent, out.CPUStealPercent = r.CpuBusyPercent, r.CpuStealPercent
 	}
 	for _, c := range r.GetOtherContainers() {
 		out.OtherContainers = append(out.OtherContainers, UnmanagedContainer{Name: c.GetName(), MemoryBytes: c.GetMemoryBytes()})
@@ -231,6 +242,7 @@ func WithHostReportSink(sink HostReportSink) Option {
 type HostReportStore struct {
 	mu      sync.Mutex
 	now     func() time.Time
+	observe func(nodeID string, at time.Time, r HostReport)
 	reports map[string]storedHostReport
 }
 
@@ -247,8 +259,19 @@ func NewHostReportStore() *HostReportStore {
 // SetNodeHostReport implements HostReportSink.
 func (s *HostReportStore) SetNodeHostReport(nodeID string, r HostReport) {
 	s.mu.Lock()
+	at, observe := s.now(), s.observe
+	s.reports[nodeID] = storedHostReport{at: at, report: r}
+	s.mu.Unlock()
+	if observe != nil {
+		observe(nodeID, at, r)
+	}
+}
+
+// OnReport sets a callback run for every report, so history can be kept beside the live gauge.
+func (s *HostReportStore) OnReport(fn func(nodeID string, at time.Time, r HostReport)) {
+	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.reports[nodeID] = storedHostReport{at: s.now(), report: r}
+	s.observe = fn
 }
 
 // Get returns nodeID's latest report, false when none arrived or it is stale.

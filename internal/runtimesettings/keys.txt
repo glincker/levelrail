@@ -43,6 +43,16 @@ alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
 alerts.advisory_min_severity
 alerts.advisory_notify
+alerts.cpu_container_minutes
+alerts.cpu_container_percent
+alerts.cpu_cooldown_minutes
+alerts.cpu_host_minutes
+alerts.cpu_host_percent
+alerts.cpu_hysteresis_percent
+alerts.cpu_platform_minutes
+alerts.cpu_platform_percent
+alerts.cpu_steal_minutes
+alerts.cpu_steal_percent
 alerts.database.backup_missing_enabled
 alerts.database.backup_missing_window
 alerts.database.backup_unprotected_mb

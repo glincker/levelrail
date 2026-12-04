@@ -683,6 +683,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ALERTING_SELF_HEARTBEAT_URL` | [`alerting.self_heartbeat_url`](/runtime-settings#observability) | empty |
 | `APP_ALERTS_ADVISORY_MIN_SEVERITY` | [`alerts.advisory_min_severity`](/runtime-settings#observability) | `high` |
 | `APP_ALERTS_ADVISORY_NOTIFY` | [`alerts.advisory_notify`](/runtime-settings#observability) | `false` |
+| `APP_ALERT_CPU_CONTAINER_MINUTES` | [`alerts.cpu_container_minutes`](/runtime-settings#observability) | `15` |
+| `APP_ALERT_CPU_CONTAINER_PERCENT` | [`alerts.cpu_container_percent`](/runtime-settings#observability) | `90` |
+| `APP_ALERT_CPU_COOLDOWN_MINUTES` | [`alerts.cpu_cooldown_minutes`](/runtime-settings#observability) | `30` |
+| `APP_ALERT_CPU_HOST_MINUTES` | [`alerts.cpu_host_minutes`](/runtime-settings#observability) | `10` |
+| `APP_ALERT_CPU_HOST_PERCENT` | [`alerts.cpu_host_percent`](/runtime-settings#observability) | `90` |
+| `APP_ALERT_CPU_HYSTERESIS_PERCENT` | [`alerts.cpu_hysteresis_percent`](/runtime-settings#observability) | `20` |
+| `APP_ALERT_CPU_PLATFORM_MINUTES` | [`alerts.cpu_platform_minutes`](/runtime-settings#observability) | `10` |
+| `APP_ALERT_CPU_PLATFORM_PERCENT` | [`alerts.cpu_platform_percent`](/runtime-settings#observability) | `50` |
+| `APP_ALERT_CPU_STEAL_MINUTES` | [`alerts.cpu_steal_minutes`](/runtime-settings#observability) | `10` |
+| `APP_ALERT_CPU_STEAL_PERCENT` | [`alerts.cpu_steal_percent`](/runtime-settings#observability) | `10` |
 | `APP_ALERTS_DEFAULT_5XX_MIN_REQUESTS` | [`alerts.default_5xx_min_requests`](/runtime-settings#observability) | `20` |
 | `APP_ALERTS_DEFAULT_5XX_PERCENT` | [`alerts.default_5xx_percent`](/runtime-settings#observability) | `5` |
 | `APP_ALERTS_DEFAULT_CRASHLOOP_RESTARTS` | [`alerts.default_crashloop_restarts`](/runtime-settings#observability) | `3` |

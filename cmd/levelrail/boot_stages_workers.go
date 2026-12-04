@@ -88,6 +88,12 @@ func (s *bootState) startTelemetry() {
 	}
 	startTelemetryMaintenance(ctx, telemetryDB, metricsCollectionInterval, tiers.RollupEvery, tiers.PruneEvery, intervals, logger)
 
+	localCPUNode := ""
+	if meshCfg != nil {
+		localCPUNode = "node:" + meshCfg.localNodeID
+	}
+	s.startCPUTelemetry(localCPUNode, telemetryDB, metricsCollectionInterval)
+
 	// Needs the local node row from setupMesh; with mesh off there is no node to attribute samples to.
 	if meshCfg != nil {
 		// "node:" + id matches internal/api/node_metrics.go's own
@@ -243,6 +249,7 @@ func (s *bootState) startAlerting() {
 		}
 	}, db)
 	alertingEngine.SetDomainTraffic(apiRouter)
+	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
 	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
