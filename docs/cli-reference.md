@@ -1123,7 +1123,7 @@ levelrail-cli pitr restores <database> [flags]
 levelrail-cli pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME | --restore-as NEW] [flags]
 ```
 
-`enable` turns on continuous WAL (Postgres) or binary log (MySQL, MariaDB) archiving going forward, and `--base-backup-cron EXPR [--base-backup-target ID]` gives base backups their own schedule independent of the dump schedule (an empty value clears it); `status` shows whether PITR is enabled and the current recoverable window; `restores` lists point in time restore attempts (base backup, target time, status, error). `restore` overwrites a Postgres database in place and is destructive. For MySQL and MariaDB it needs `--restore-as NEW`, creates that new database and leaves the source untouched.
+`enable` turns on continuous WAL (Postgres) or binary log (MySQL, MariaDB) archiving going forward, and `--base-backup-cron EXPR [--base-backup-target ID]` gives base backups their own schedule independent of the dump schedule (an empty value clears it); `status` shows whether PITR is enabled and the current recoverable window; `restores` lists point in time restore attempts (base backup, target time, status, error). `restore --restore-as NEW` creates a new database and leaves the source untouched. Without it, `restore` overwrites a Postgres database in place and is destructive. MySQL and MariaDB require `--restore-as`.
 
 ## Build
 

@@ -6,14 +6,14 @@ import (
 	"io"
 )
 
-// Postgres restores overwrite live data in place, so they are root-gated and confirmed by typing the database name.
-// MySQL and MariaDB restores always create a new database (--restore-as), so they need no confirmation.
+// Without --restore-as a Postgres restore overwrites live data, so it is confirmed by typing the database name.
+// With --restore-as the source is only read, so no confirmation is asked.
 func runPITRRestore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "pitr restore", "print the started restore attempt as JSON to stdout and nothing else", stderr)
 	var baseBackupID, targetTime, confirm, restoreAs string
 	fs.StringVar(&baseBackupID, "base-backup", "", "id of a previously succeeded base backup to replay WAL forward from (required)")
 	fs.StringVar(&targetTime, "target-time", "", "RFC3339 timestamp to restore to (required; must fall within \"pitr status\"'s reported window)")
-	fs.StringVar(&restoreAs, "restore-as", "", "name of the new database to restore into (required for MySQL and MariaDB, which never overwrite the source)")
+	fs.StringVar(&restoreAs, "restore-as", "", "name of a new database to restore into, leaving the source untouched (required for MySQL and MariaDB)")
 	fs.StringVar(&confirm, "confirm", "", "must exactly equal the database name to skip the interactive confirmation prompt")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, pitrRestoreUsage(prog)) }
 
@@ -56,24 +56,25 @@ func pitrRestoreUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s pitr restore <database> --base-backup ID --target-time RFC3339 [--confirm NAME | --restore-as NEW] [flags]
 
-Postgres: overwrites a live database's data in place, restored to the exact
-timestamp given by --target-time, replaying archived WAL forward from
---base-backup. Destructive and not undoable short of restoring again.
+With --restore-as, creates a new database from --base-backup plus the
+archived WAL (Postgres) or binlog (MySQL, MariaDB) up to --target-time. The
+source is never written to, so no confirmation is asked.
 
-MySQL and MariaDB: pass --restore-as to create a new database from
---base-backup plus the archived binlog up to --target-time. The source is
-never touched, so no confirmation is asked.
+Without it, Postgres overwrites the live database's data in place. That is
+destructive and not undoable short of restoring again. MySQL and MariaDB
+require --restore-as.
+
 --target-time must fall within the window "%[1]s pitr status <database>"
 reports; a timestamp outside it is rejected before anything is touched.
 
-Requires typing the database's exact name to confirm: pass it as
+An in-place restore requires typing the database's exact name to confirm: pass it as
 --confirm, or leave --confirm off to be prompted for it interactively.
 A missing or mismatched confirmation refuses to call the API at all.
 
 Flags:
   --base-backup string     id of a previously succeeded base backup to replay from (required)
   --target-time string     RFC3339 timestamp to restore to (required)
-  --restore-as string      new database to restore into (MySQL and MariaDB)
+  --restore-as string      new database to restore into; the source is left untouched
   --confirm string        must exactly equal <database> to skip the interactive prompt
   --token string           API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
