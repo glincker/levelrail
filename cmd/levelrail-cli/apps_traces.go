@@ -17,6 +17,9 @@ func appsTracesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps traces list <app> [--errors] [--min-ms N] [--from T] [--to T] [--limit N] [flags]
   %[1]s apps traces get <app> <trace-id> [flags]   print one trace as a tree of spans
+  %[1]s apps tracing preview <app> [--runtime R] [--endpoint URL]   what the switch would set; once on, whether spans arrived
+  %[1]s apps tracing on <app> [--runtime R] [--endpoint URL] [--confirm]   set the OTEL variables (key as a secret) and redeploy
+  %[1]s apps tracing off <app> [--confirm]          remove only what the switch added and redeploy
   %[1]s apps tracing enable <app> [flags]          create (or rotate) the app's OTLP ingest key and print the env to set
   %[1]s apps tracing status <app> [flags]          show whether tracing is on and where to send spans
   %[1]s apps tracing disable <app> [flags]         remove the ingest key; the app's exporter gets 401s
@@ -53,7 +56,11 @@ func runAppsTracing(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitOK
 	}
 	verb := args[0]
-	if verb != "enable" && verb != "status" && verb != "disable" {
+	switch verb {
+	case "preview", "on", "off":
+		return runTraceSwitch(prog, verb, args[1:], stdout, stderr, lookupEnv)
+	case "enable", "status", "disable":
+	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown apps tracing subcommand %q\n\n%s", prog, verb, appsTracesUsage(prog))
 		return exitUsage
 	}
