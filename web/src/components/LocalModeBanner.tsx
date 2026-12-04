@@ -24,18 +24,28 @@ export function LocalModeBanner() {
           className="mt-0.5 size-5 shrink-0"
           aria-hidden="true"
         />
-        <div className="text-sm">
-          <p className="font-medium">{t('localMode.title')}</p>
-          <p className="text-foreground/80">
-            {t('localMode.body')}{' '}
-            {data.data_dir ? (
-              <code className="break-all text-xs">{data.data_dir}</code>
-            ) : null}
+        <div className="min-w-0 text-sm">
+          <p className="font-medium">
+            {data.host_label
+              ? t('localMode.titleHost', { host: data.host_label })
+              : t('localMode.title')}
           </p>
-          {!data.reset_supported && data.reset_hint ? (
-            <p className="text-foreground/80">
-              {t('localMode.resetUnavailable')}
-            </p>
+          <p className="text-foreground/80">{t('localMode.body')}</p>
+          {data.data_dir ? (
+            <details className="mt-1 text-foreground/80">
+              <summary className="cursor-pointer pointer-coarse:min-h-10">
+                {t('localMode.details')}
+              </summary>
+              <p>
+                {data.managed_vm
+                  ? t('localMode.dataDirVm')
+                  : t('localMode.dataDir')}{' '}
+                <code className="text-xs break-all">{data.data_dir}</code>
+              </p>
+              {!data.reset_supported && data.reset_hint && !data.managed_vm ? (
+                <p>{t('localMode.resetUnavailable')}</p>
+              ) : null}
+            </details>
           ) : null}
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import {
   CheckGlassIcon,
   CopyGlassIcon,
@@ -17,11 +18,12 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { useBrand } from '../hooks/useBrand'
+import { loginOptionsQueryOptions } from '../queries/signIn'
 
 interface Route {
-  id: 'password' | 'twofactor' | 'token' | 'approve'
+  id: 'password' | 'twofactor' | 'token' | 'approve' | 'vm.app' | 'vm.terminal'
   icon: typeof KeyGlassIcon
-  command: string
+  commands: string[]
 }
 
 export function CopyLine({ value }: { value: string }) {
@@ -64,28 +66,44 @@ export function LockedOutDialog() {
   const { t } = useTranslation('common')
   const brand = useBrand()
   const bin = brand.BinaryName || 'server-binary'
-  const routes: Route[] = [
+  const localVM = useQuery(loginOptionsQueryOptions()).data?.local_vm === true
+  const serverRoutes: Route[] = [
     {
       id: 'password',
       icon: KeyGlassIcon,
-      command: `sudo ${bin} recover-admin --username <your username>`,
+      commands: [`sudo ${bin} recover-admin --username <your username>`],
     },
     {
       id: 'twofactor',
       icon: KeyGlassIcon,
-      command: `sudo ${bin} recover-admin --username <your username> --reset-2fa`,
+      commands: [
+        `sudo ${bin} recover-admin --username <your username> --reset-2fa`,
+      ],
     },
     {
       id: 'token',
       icon: ShieldCheckGlassIcon,
-      command: `sudo ${bin} emergency-token --ttl 1h`,
+      commands: [`sudo ${bin} emergency-token --ttl 1h`],
     },
     {
       id: 'approve',
       icon: TerminalGlassIcon,
-      command: `sudo ${bin} approve-signin <request id> --match <number>`,
+      commands: [`sudo ${bin} approve-signin <request id> --match <number>`],
     },
   ]
+  // Inside the Mac app's VM the host commands only work from a guest shell.
+  const vmRoutes: Route[] = [
+    { id: 'vm.app', icon: KeyGlassIcon, commands: [] },
+    {
+      id: 'vm.terminal',
+      icon: TerminalGlassIcon,
+      commands: [
+        `${bin}-cli vm shell`,
+        `sudo env APP_DATA_DIR=/var/lib/${bin}/data /usr/local/bin/${bin} recover-admin --username <name>`,
+      ],
+    },
+  ]
+  const routes = localVM ? vmRoutes : serverRoutes
 
   return (
     <Dialog>
@@ -102,8 +120,12 @@ export function LockedOutDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t('lockedOut.title')}</DialogTitle>
-          <DialogDescription>{t('lockedOut.description')}</DialogDescription>
+          <DialogTitle>
+            {t(localVM ? 'lockedOut.vm.title' : 'lockedOut.title')}
+          </DialogTitle>
+          <DialogDescription>
+            {t(localVM ? 'lockedOut.vm.description' : 'lockedOut.description')}
+          </DialogDescription>
         </DialogHeader>
         <ol className="space-y-3">
           {routes.map((r, i) => (
@@ -124,12 +146,14 @@ export function LockedOutDialog() {
                   </p>
                 </div>
               </div>
-              <CopyLine value={r.command} />
+              {r.commands.map((c) => (
+                <CopyLine key={c} value={c} />
+              ))}
             </li>
           ))}
         </ol>
         <p className="text-xs text-muted-foreground">
-          {t('lockedOut.footer')}
+          {localVM ? null : t('lockedOut.footer')}
           {brand.DocsURL ? (
             <>
               {' '}

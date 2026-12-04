@@ -273,7 +273,7 @@ func (r *doctorClientRun) httpClient(timeout time.Duration) *http.Client {
 	}
 	return &http.Client{
 		Timeout:       timeout,
-		Transport:     tr,
+		Transport:     apiclient.GuardLocalLogin(tr),
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 }

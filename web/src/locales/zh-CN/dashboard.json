@@ -396,6 +396,27 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    },
+    "detected": {
+      "title": "检测结果：{{mode}}",
+      "use": "使用{{mode}}",
+      "other": "选择其他",
+      "tag": "检测到",
+      "applied": "检测结果：{{mode}}。已为你应用。",
+      "undo": "撤销",
+      "keep": "保留"
+    },
+    "reason": {
+      "managed_vm": "Levelrail 运行在它于本机创建的专用虚拟机中。",
+      "local_mode": "Levelrail 以本地实例运行，只有本机可以打开。",
+      "kubernetes": "已连接 Kubernetes 集群。",
+      "git_sync": "堆栈从 Git 仓库保持同步。",
+      "several_public": "已连接多台服务器，且本服务器可从互联网访问。",
+      "several_home": "多台服务器连接在家庭网络中。",
+      "one_public": "一台拥有公网地址的服务器。",
+      "one_cloud": "一台位于云服务商的服务器。",
+      "one_home": "一台只有家庭网络地址的服务器。",
+      "unsure": "信息不足，无法判断运行位置。"
     }
   },
   "quiet": {

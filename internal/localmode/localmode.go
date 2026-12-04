@@ -66,7 +66,7 @@ func Wipe(dataDir string) error {
 	if err != nil {
 		return fmt.Errorf("localmode: read data dir: %w", err)
 	}
-	if _, err := os.Stat(AdminFilePath(dataDir)); err != nil && len(entries) > 0 {
+	if _, err := os.Stat(AdminFilePath(dataDir)); err != nil && !onlyPortChoice(entries) {
 		return fmt.Errorf("localmode: %q was not created by a local instance, refusing to wipe it", dataDir)
 	}
 	for _, e := range entries {
@@ -75,6 +75,11 @@ func Wipe(dataDir string) error {
 		}
 	}
 	return nil
+}
+
+// onlyPortChoice is true for a folder holding nothing but ports saved before a first start.
+func onlyPortChoice(entries []os.DirEntry) bool {
+	return len(entries) == 0 || (len(entries) == 1 && entries[0].Name() == portsFileName)
 }
 
 // ValidateListenAddr rejects a dashboard listen address that is reachable beyond this machine.

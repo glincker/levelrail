@@ -76,7 +76,7 @@ func readRepoPointer(path string) (RepoPointer, bool) {
 			u, err := url.Parse(value)
 			switch {
 			case err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https"):
-			case u.Scheme == "http" && !isLoopbackHost(u.Hostname()):
+			case u.Scheme == "http" && !isLoopbackHost(u.Hostname()) && !isLocalDashboardHost(u.Hostname()):
 				p.RejectedURL = value
 				p.Problem = fmt.Sprintf("api_url %s uses plain http to another machine; only https, or http to localhost, 127.0.0.1 or ::1, is accepted", value)
 			default:

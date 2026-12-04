@@ -443,6 +443,27 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    },
+    "detected": {
+      "title": "Detectado: {{mode}}",
+      "use": "Usar {{mode}}",
+      "other": "Escolher outro",
+      "tag": "Detectado",
+      "applied": "Detectado: {{mode}}. Já foi aplicado.",
+      "undo": "Desfazer",
+      "keep": "Manter"
+    },
+    "reason": {
+      "managed_vm": "O Levelrail roda na máquina virtual privada que ele criou neste computador.",
+      "local_mode": "O Levelrail roda como instância local que só este computador consegue abrir.",
+      "kubernetes": "Um cluster Kubernetes está conectado.",
+      "git_sync": "As pilhas são sincronizadas de um repositório Git.",
+      "several_public": "Há vários servidores conectados e este é acessível pela internet.",
+      "several_home": "Há vários servidores conectados em uma rede doméstica.",
+      "one_public": "Um servidor com endereço público na internet.",
+      "one_cloud": "Um servidor em um provedor de nuvem.",
+      "one_home": "Um servidor apenas com endereço de rede doméstica.",
+      "unsure": "Não há informação suficiente para saber onde isto roda."
     }
   },
   "quiet": {

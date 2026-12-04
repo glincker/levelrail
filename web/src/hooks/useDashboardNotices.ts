@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { Tone } from '@/components/kit'
 import { useIsRoot } from './useIsRoot'
+import { isInsecureRemoteConnection } from '../lib/connection'
 import { httpsStatusQueryOptions } from '../queries/httpsStatus'
 import { nodeListQueryOptions } from '../queries/nodes'
 import { systemDoctorQueryOptions } from '../queries/systemDoctor'
@@ -19,10 +20,11 @@ export interface DashboardNotice {
 export function useDashboardNotices(): DashboardNotice[] {
   const { t } = useTranslation('dashboard')
   const isRoot = useIsRoot()
+  const insecure = isInsecureRemoteConnection(window.location)
   const https = useQuery({
     ...httpsStatusQueryOptions(),
     retry: false,
-    enabled: isRoot && window.location.protocol === 'http:',
+    enabled: isRoot && insecure,
   })
   const doctor = useQuery({
     ...systemDoctorQueryOptions(),
@@ -31,8 +33,11 @@ export function useDashboardNotices(): DashboardNotice[] {
   })
   const nodes = useQuery({ ...nodeListQueryOptions(), retry: false })
   const offlineNodes = (nodes.data ?? []).filter((n) => n.status === 'offline')
+  // Cached status from another page must not raise the notice on loopback.
   const plainHttp =
-    https.data?.state === 'off' && Boolean(https.data.suggested_domain)
+    insecure &&
+    https.data?.state === 'off' &&
+    Boolean(https.data.suggested_domain)
   const problems = (doctor.data?.checks ?? []).filter(
     (c) =>
       (c.status === 'fail' ||

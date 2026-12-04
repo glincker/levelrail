@@ -4,6 +4,101 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.5.20" description="2026-12-04">
+**Features**
+
+* account recovery, quiet notices and opening an app on your network
+* API and CLI to show and scale app processes and retry a failed release
+* app egress in config files
+* app overview shows recent actions, triggers, actors and restart effects
+* branded app QR code and correct CLI commands everywhere
+* build node pools and runs_on labels for pipeline jobs
+* build only repositories without a hosted app
+* build server screen for repositories without hosting
+* clearer database connect dialog with brand icons
+* connect an AI agent in three steps and a one click sample project
+* convert GitHub Actions and Jenkins pipelines
+* cost change and capacity warning beside config plans
+* dashboard for job chains, plan estimates, unmanaged resources and topology export
+* domain rules in config files, create from anywhere and faster CI
+* drift and cost in the weekly digest, template health contract and richer feedback
+* expiring role grants, durable egress report and dashboard gaps
+* give the sign-in page terminal, desktop and server host ways in
+* help with failed deploys and a clearer path to AI and onboarding
+* host, steal, container and platform CPU metrics with built in CPU alerts
+* import nginx configuration into config files
+* job chains, readable one off run history and safer interrupts
+* JUnit test reports for pipeline jobs and AI agent identities
+* Levelrail v1.5.20, small server performance, build server, AI agent identities and easier sign in (#1871)
+* manage AI agent identities from the agents settings page
+* masked database branches and preview databases for postgres with fail closed column rules
+* node CPU and steal view with top apps, CPU alert controls and alert line on app CPU charts
+* open a demo version bump pull request after each stable release
+* opt in matching of saved registry credentials by image host
+* pipeline run trust, pull request reporting and share links in the dashboard
+* private network service names and job cancel
+* replicas and resources in deploy contexts
+* report build capacity per node with safe, custom and danger levels
+* report host log rotation conflicts and stuck docker log readers in doctor and alerts
+* report pipeline progress on pull requests
+* resource advice and capacity checks account for host CPU and steal
+* sign in to the dashboard from the terminal with a one-time link
+* support DocumentDB as a native managed database
+* template upgrades, shared variable safety, pipeline steps, advisor and SDK helpers
+* unmanaged resource report, topology export and nested pipeline templates
+* verify and set up AI agent connections from the CLI
+* web, worker and release processes from one build with a fail closed release gate
+
+
+**Bug Fixes**
+
+* accept OCI layout image tars and opt in registry credential matching by host (#1872)
+* accept OCI layout image tars from the containerd image store
+* add agent identity commands to the command tree
+* add build guardrails to the command tree
+* ask before a sign-in link signs anyone in or replaces a session
+* bound every docker log read so a hung stream is closed
+* bound the wait before a build starts, show it as waiting and supersede stale waiting deploys
+* change only edited fields in log drain and git source saves
+* change only the supplied flags in apps git-source set
+* clear branch check failures in CLI tree, API client, docs, schema and suspended listing
+* close agent production gate bypasses, admin suspension override and report masking gap
+* close running deploys that nothing owns or that outrun their time bound
+* cut new package edges so fan-in stays within budget
+* cut sustained disk reads and CPU on small servers
+* guard worker scaling with previews, quota and compare and swap
+* isolate pull request pipeline runs
+* keep paused queue time out of the build wait limit and give slot waits a longer bound
+* keep pull request trust on reruns and in comments
+* keep stored values in oauth, email, channel and registry credential sets
+* keep the release gate and worker rollout safe across crashes, rollbacks and stale deploys
+* list every flag in the import commands help
+* list proxy import sources in the command tree
+* look up the MCP binary without os/exec and assert both onboarding calls
+* match waiting deploys by attempt, report static, pull and compose lock waits, and supersede only what can be stopped
+* move masked copies into a fresh cluster so original values cannot be recovered
+* never send a saved login to a server named by a project config
+* persist CPU alert cooldown so a restart does not re-send
+* record and alert on local host CPU with mesh off, guard masked copy password rotation
+* redact private keys and more secret shapes before copying diagnostics
+* refuse unfinished masked copies everywhere and harden masking, reset and boot sweep
+* replace markup the documentation site cannot parse (#1874)
+* resolve sign in before the first paint and keep approvals human
+* scope topology and unmanaged routes by organization and guard build only repos
+* store fixed masking rules in the released schema instead of rebuilding the table
+* type the plan estimate verdict
+
+
+**Performance**
+
+* apps list no longer waits on Docker or reads preview settings per app
+* bake the demo seed into the image and run v1.5.19
+* cache demo reads, poll slower and idle the demo without visitors
+* cut idle Docker calls from stats, volume sizing and event streams
+* sample database stats less often and expose node and platform CPU history
+* show the apps list before counts and static sites load
+</Update>
+
 <Update label="1.5.19" description="2026-12-03">
 **Features**
 

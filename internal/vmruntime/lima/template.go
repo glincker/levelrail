@@ -22,6 +22,9 @@ const (
 	ImageSHAEnv = "APP_VM_IMAGE_SHA256"
 
 	loopback         = "127.0.0.1"
+	loopback6        = "::1"
+	anyIPv4          = "0.0.0.0"
+	guestDockerSock  = "/var/run/docker.sock"
 	minLimaVersion   = "2.0.0"
 	archARM64        = "aarch64"
 	archAMD64        = "x86_64"
@@ -61,6 +64,10 @@ type limaMount struct {
 }
 
 type limaForward struct {
+	GuestIP        string `yaml:"guestIP,omitempty"`
+	GuestIPExact   *bool  `yaml:"guestIPMustBeZero,omitempty"`
+	GuestSocket    string `yaml:"guestSocket,omitempty"`
+	HostSocket     string `yaml:"hostSocket,omitempty"`
 	GuestPort      int    `yaml:"guestPort,omitempty"`
 	GuestPortRange []int  `yaml:"guestPortRange,omitempty"`
 	HostPort       int    `yaml:"hostPort,omitempty"`
@@ -149,9 +156,9 @@ func Images(arch, override string) ([]Image, error) {
 	}, nil
 }
 
-// Render validates s against l and returns the Lima YAML. Shares need Lima's
-// non-plain mode (plain ignores mounts), so a catch-all ignore rule then keeps
-// guest agent auto forwarding off.
+// Render validates s against l and returns the Lima YAML. Shares and the Docker socket need
+// Lima's non-plain mode (plain drops both), so a catch-all ignore rule then keeps guest agent
+// auto forwarding off.
 func Render(s Settings, l Limits, ro RenderOptions) ([]byte, error) {
 	if err := s.Validate(l); err != nil {
 		return nil, err
@@ -164,8 +171,7 @@ func Render(s Settings, l Limits, ro RenderOptions) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	opts := s.Guest
-	opts.ExpectedShares = len(s.Shares)
+	opts := s.guestOptions()
 	script, err := guest.ProvisionScript(opts, s.Sidecar)
 	if err != nil {
 		return nil, err
@@ -177,11 +183,15 @@ func Render(s Settings, l Limits, ro RenderOptions) ([]byte, error) {
 		Memory:             fmt.Sprintf("%d%s", s.MemoryMiB, guestMemoryUnit),
 		Disk:               fmt.Sprintf("%d%s", s.DiskGiB, guestDiskUnit),
 		Images:             images,
-		Plain:              len(s.Shares) == 0,
+		Plain:              s.plain(),
 		Mounts:             []limaMount{},
 		SSH:                limaSSH{},
 		Video:              limaDisplay{Display: "none"},
+		// The [::1] rules come first: Lima takes the first match, and an IPv4 rule also matches guest ::1.
+		// Holding [::1] stops another program from receiving what a browser sends to *.localhost.
 		PortForwards: []limaForward{
+			{GuestIP: loopback6, GuestPort: s.DashboardGuestPort, HostPort: s.DashboardPort, HostIP: loopback6, Static: true},
+			{GuestIP: loopback6, GuestPort: s.IngressGuestPort, HostPort: s.IngressPort, HostIP: loopback6, Static: true},
 			{GuestPort: s.DashboardGuestPort, HostPort: s.DashboardPort, HostIP: loopback, Static: true},
 			{GuestPort: s.IngressGuestPort, HostPort: s.IngressPort, HostIP: loopback, Static: true},
 		},
@@ -192,7 +202,16 @@ func Render(s Settings, l Limits, ro RenderOptions) ([]byte, error) {
 		for _, sh := range s.Shares {
 			t.Mounts = append(t.Mounts, limaMount{Location: sh.HostPath, MountPoint: sh.guestPath(), Writable: false})
 		}
-		t.PortForwards = append(t.PortForwards, limaForward{GuestPortRange: []int{portRangeLo, portRangeHi}, Ignore: true})
+	}
+	// Not static: Lima forwards sockets only from the non-plain rule list.
+	if s.DockerSocketHostPath != "" {
+		t.PortForwards = append(t.PortForwards, limaForward{GuestSocket: guestDockerSock, HostSocket: s.DockerSocketHostPath})
+	}
+	if !s.plain() {
+		// 0.0.0.0 without an exact match: a loopback-only ignore rule is skipped for guest wildcard
+		// listeners, which Lima's default rule would then forward to the Mac.
+		exact := false
+		t.PortForwards = append(t.PortForwards, limaForward{GuestIP: anyIPv4, GuestIPExact: &exact, GuestPortRange: []int{portRangeLo, portRangeHi}, Ignore: true})
 	}
 	body, err := yaml.Marshal(t)
 	if err != nil {

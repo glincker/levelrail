@@ -220,11 +220,13 @@ levelrail-cli restore <database> (--backup ID | --latest) --confirm NAME [flags]
 ## Local instance
 
 ```
-levelrail-cli dev [--port N] [--data-dir DIR] [--no-open] [--reset] [--bin PATH]
+levelrail-cli dev [--port N] [--http-port N] [--https-port N] [--data-dir DIR] [--no-open] [--reset] [--bin PATH]
 levelrail-cli dev status [--json]
 levelrail-cli dev stop
+levelrail-cli ports [--runtime vm|dev] [--dashboard P] [--http P] [--https P] [--data-dir DIR] [--json]
+levelrail-cli ports set --runtime vm|dev [--dashboard P] [--http P] [--https P] [--data-dir DIR] [--yes] [--json]
 ```
-Run a private control plane on loopback with a generated admin and `<app>.localhost` addresses. See [Run it on your laptop](/local-development).
+Run a private control plane on loopback with a generated admin and `<app>.localhost` addresses. See [Run it on your laptop](/local-development). `ports` shows which ports are free, who holds the others and what is recommended; `ports set` changes them, restarting after confirmation and restoring the old ones if the dashboard does not come back. See [Ports](/desktop-runtime#ports).
 
 ## Apps
 
@@ -2557,8 +2559,9 @@ The control plane reaches Docker through an allowlisting proxy. In `enforce` mod
 ```
 levelrail-cli port-forward <app> [LOCAL:]REMOTE [--service S]
 levelrail-cli port-forward db/<name> [LOCAL:]REMOTE
+levelrail-cli port-forward db/<name> --json --exit-on-stdin-close
 ```
-Opens a local port, bound to loopback only, that relays to an app container port or a managed database through the control plane. A bare name means an app. For a database the remote port may be left out. `--service` picks a service of a multi-service app. It is an alias over `apps tunnel` and `databases tunnel`.
+Opens a local port, bound to loopback only, that relays to an app container port or a managed database through the control plane. A bare name means an app. For a database the remote port may be left out. `--service` picks a service of a multi-service app. It is an alias over `apps tunnel` and `databases tunnel`. For a program that runs it as a child, `--json` prints one line such as `{"kind":"database","listen":"127.0.0.1:50123","name":"main"}`, and `--exit-on-stdin-close` stops the forward when stdin closes.
 
 ```
 levelrail-cli port-forward web 8080:3000
@@ -2589,15 +2592,33 @@ levelrail-cli vm start [--control-plane-bin PATH]
 levelrail-cli vm stop
 levelrail-cli vm status [--json]
 levelrail-cli vm logs [--lines N]
+levelrail-cli vm lima status [--json]
+levelrail-cli vm lima install --yes
 levelrail-cli vm shell
-levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port> <value>
+levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
+levelrail-cli vm set docker-socket <on|off>
+levelrail-cli vm docker-context [--apply]
+levelrail-cli vm recheck
+levelrail-cli vm watch
+levelrail-cli vm share add <absolute folder> [--guest-path /mnt/shares/NAME]
+levelrail-cli vm share rm <host folder|guest path>
+levelrail-cli vm share list [--json]
 levelrail-cli vm export [--encrypt AGE_RECIPIENT] <file>
 levelrail-cli vm upgrade --control-plane-bin PATH
 levelrail-cli vm reset --yes [--keep-credentials]
 levelrail-cli vm uninstall --yes
 levelrail-cli vm token (--check | --exchange --cookie-jar PATH) [--json]
+levelrail-cli vm login [--json]
 ```
-Runs Levelrail in a private Linux VM on macOS with no host folders mounted. `vm shell` opens a guest shell where the VM user has passwordless sudo, so the VM is the boundary. Settings live in a host file, and the environment only seeds it at `init`. An export archive holds the control plane database and its secrets. Keep it private; without `--encrypt` it is clear text. `vm logs` prints the control plane journal from the guest (`APP_VM_LOG_LINES`, default 200). See [Desktop runtime](/desktop-runtime) and [macOS runtime](/macos-runtime).
+`vm login` saves an API token for this Mac as the `this-mac` credentials profile, so `--profile this-mac` works for deploys and databases. The token has `read`, `write` and `deploy`, plus an IAM policy that allows `db:tunnel` and `db:user-create` on databases and denies `write` on them, so it cannot change or delete an existing database. It lasts `APP_VM_LOGIN_TTL_DAYS` days (default 1, at most `APP_VM_LOGIN_TTL_MAX_DAYS`, default 30), is never printed, and running the command again revokes the token this Mac issued before. It needs a running VM with an admin account, and refuses to replace a `this-mac` profile that points at another URL. Every request to `levelrail.localhost` goes to `127.0.0.1`, and only while the VM forward holds that port.
+
+A new VM has no account. On a terminal, `vm init` and `vm start` print a one time registration link (`.../login#setup=<code>`) where you create the admin; captured and CI output gets instructions instead of the code. Run `vm start` again to reprint it. For headless installs set `APP_ADMIN_PASSWORD` (and optionally `APP_ADMIN_USERNAME`, default `admin`) at `vm init`. `--print-password` is deprecated and prints the registration link even when output is not a terminal.
+
+Runs Levelrail in a private Linux VM on macOS with no host folders mounted unless you add one with `vm share add`. Shares are opt in, read-only and apply on the next start; the limit is `shares-max` (seeded by `APP_VM_SHARES_MAX`, default 8, at most 32). See [Shared folders](/desktop-runtime#shared-folders). `vm shell` opens a guest shell where the VM user has passwordless sudo, so the VM is the boundary. Settings live in a host file, and the environment only seeds it at `init`. An export archive holds the control plane database and its secrets. Keep it private; without `--encrypt` it is clear text. `vm logs` prints the control plane journal from the guest (`APP_VM_LOG_LINES`, default 200). See [Desktop runtime](/desktop-runtime) and [macOS runtime](/macos-runtime).
+
+`vm lima install` downloads the pinned Lima into the Levelrail data folder when you have no `limactl`. The archive is checked against a checksum built into the CLI, and an interrupted download resumes. `APP_LIMA_DOWNLOAD_BASE` points at a mirror.
+
+`vm set docker-socket on` (off by default) lets the `docker` command on your Mac use the engine in the VM. Isolation is reduced while it is on. The Mac rechecks isolation and stops the VM when a check fails: `vm watch` does it on the interval and `vm recheck` once. `vm docker-context` never changes your current docker context. See [Host Docker CLI access](/desktop-runtime#host-docker-cli-access).
 
 ```
 levelrail-cli doctor macos [--json]

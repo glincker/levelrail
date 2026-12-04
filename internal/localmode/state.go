@@ -59,6 +59,8 @@ type State struct {
 	HTTPPort  int       `json:"http_port"`
 	HTTPSPort int       `json:"https_port"`
 	Started   time.Time `json:"started"`
+	// PortChange marks a supervisor that can move ports while running.
+	PortChange bool `json:"port_change,omitempty"`
 }
 
 // WriteState records st in its data dir.

@@ -33,6 +33,8 @@ var abilityCatalog = []abilityInfo{
 	{string(dbauthz.ActionExport), "database", riskSensitive, "Database export", "Export explorer results. Needs read:sensitive today. Denying db:read or db:query denies it."},
 	{string(dbauthz.ActionWrite), "database", riskRoot, "Database write", "Run statements that change data. Needs root today."},
 	{string(dbauthz.ActionAdmin), "database", riskRoot, "Database admin", "Administer database access. Needs root today."},
+	{string(dbauthz.ActionTunnel), "database", riskRoot, "Database tunnel", "Open a tunnel to the database. Root on the database also allows it."},
+	{string(dbauthz.ActionUserCreate), "database", riskRoot, "Database user create", "Create database users, including owners of that database. Root on the database also allows it."},
 }
 
 func abilityRisk(id string) string {

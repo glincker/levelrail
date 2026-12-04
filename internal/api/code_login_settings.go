@@ -3,10 +3,12 @@ package api
 import (
 	"context"
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -36,6 +38,10 @@ type loginOptionsResponse struct {
 	SSOAutoRedirect bool `json:"sso_auto_redirect"`
 	// SSOProvider names that one provider when SSOAutoRedirect is true.
 	SSOProvider string `json:"sso_provider,omitempty"`
+	// Passkeys is true only when this server can run a passkey ceremony.
+	Passkeys bool `json:"passkeys"`
+	// LocalVM is true inside the Mac app's VM, where host recovery commands differ.
+	LocalVM bool `json:"local_vm"`
 }
 
 // handleGetCodeLoginSettings handles GET /api/v1/settings/auth/code-login,
@@ -103,12 +109,20 @@ func (rt *Router) handleLoginOptions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := loginOptionsResponse{CodeLogin: s.Admins || s.Others, EmailConfigured: rt.emailReady(r.Context())}
+	out.Passkeys = rt.mfaLib != nil && rt.mfaLib.mfa != nil && rt.mfaLib.mfa.PasskeysAvailable()
+	out.LocalVM = localVM()
 	out.SSORoute = rt.routeSSODomain(r)
 	out.SSOAutoRedirect, out.SSOProvider = rt.ssoAutoRedirect(r)
 	if rt.newDeviceApproval {
 		out.TrustedDeviceDays = max(1, int(rt.codeLogin.trustTTL.Hours()/24))
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// localVM also honors the forwarded app port, which only the VM's unit or drop-in sets.
+func localVM() bool {
+	managed, _ := managedVM()
+	return managed || localmode.PublicHTTPPort(os.Getenv) > 0
 }
 
 // signInAttentionItems is at most one item per kind for the session user:
