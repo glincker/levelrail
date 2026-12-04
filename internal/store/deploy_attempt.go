@@ -401,6 +401,7 @@ func (db *DB) FinishDeployAttempt(ctx context.Context, id, status string, finish
 	}
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = ? WHERE id = ? AND status NOT IN (?, ?)
+		AND NOT (finished_at IS NOT NULL AND (COALESCE(reason, '') LIKE 'recovered: %' OR COALESCE(reason, '') LIKE 'stalled: %' OR COALESCE(reason, '') LIKE 'orphaned: %'))
 	`, status, finishedAt.UTC().Format(time.RFC3339Nano), errVal, id, DeployAttemptStatusCanceled, DeployAttemptStatusSuperseded)
 	if err != nil {
 		return fmt.Errorf("store: finish deploy attempt %q: %w", id, err)

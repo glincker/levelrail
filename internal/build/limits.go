@@ -235,6 +235,7 @@ func (l *Limiter) run(ctx context.Context, tag, srcDir string, progress func(Pro
 		nodeID = l.node(ctx)
 	}
 	trackID, phase, note := l.track(tag, nodeID)
+	l.attribute(trackID, AttemptFrom(ctx))
 	defer l.untrack(trackID)
 	// One bound covers every wait before the build starts; the build timeout begins only after a slot.
 	wctx, wdone := boundWait(ctx)

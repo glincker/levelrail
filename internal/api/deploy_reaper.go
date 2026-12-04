@@ -26,6 +26,51 @@ type deployReaper struct {
 	external []func(id string) bool
 	orphaned map[string]time.Time
 	working  map[string]time.Time
+	waits    map[string]string
+	bounds   map[string]time.Duration
+}
+
+// noteWaiting reports id as waiting for reason until the returned func is called.
+func (r *deployReaper) noteWaiting(id, reason string) func() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.waits == nil {
+		r.waits = map[string]string{}
+	}
+	r.waits[id] = reason
+	return func() {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		delete(r.waits, id)
+	}
+}
+
+func (r *deployReaper) waitReason(id string) (string, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	reason, ok := r.waits[id]
+	return reason, ok
+}
+
+// setBound replaces the build timeout as the base of id's working bound until released.
+func (r *deployReaper) setBound(id string, d time.Duration) func() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.bounds == nil {
+		r.bounds = map[string]time.Duration{}
+	}
+	r.bounds[id] = d
+	return func() {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		delete(r.bounds, id)
+	}
+}
+
+func (r *deployReaper) bound(id string) time.Duration {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.bounds[id]
 }
 
 // ownAttempt marks id as worked on until the returned release is called.
@@ -75,10 +120,13 @@ func (rt *Router) attemptOwned(a store.DeployAttempt) bool {
 }
 
 // ownedOverdueAfter is the longest an owned attempt may work, or 0 for no bound.
-func (rt *Router) ownedOverdueAfter(ctx context.Context, app string) time.Duration {
+func (rt *Router) ownedOverdueAfter(ctx context.Context, id, app string) time.Duration {
 	allowance := time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDeployRolloutAllowanceSeconds)) * time.Second
 	base, _ := resolveBuildLimits(ctx, rt.buildPerf, build.LimitsFromEnv(os.LookupEnv))
 	eff, _ := resolveAppBuildLimits(ctx, rt.buildPerf, base, app)
+	if own := rt.reaper.bound(id); own > 0 {
+		eff.Timeout = own
+	}
 	if allowance <= 0 || eff.Timeout <= 0 {
 		return 0
 	}
@@ -115,7 +163,7 @@ func (rt *Router) ReapDeploys(ctx context.Context, now time.Time) {
 		default:
 			since := rt.reaper.seen(rt.reaper.working, a.ID, now)
 			working[a.ID] = since
-			if bound := rt.ownedOverdueAfter(ctx, a.ServiceName); bound > 0 && now.Sub(since) >= bound {
+			if bound := rt.ownedOverdueAfter(ctx, a.ID, a.ServiceName); bound > 0 && now.Sub(since) >= bound {
 				reason = store.DeployReasonStalled
 			}
 		}

@@ -24,6 +24,22 @@ func AppFor(ctx context.Context, tag string) string {
 	return AppFromTag(tag)
 }
 
+type buildAttemptKey struct{}
+
+// WithAttempt names the deploy attempt a build or image pull belongs to.
+func WithAttempt(ctx context.Context, id string) context.Context {
+	if id == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, buildAttemptKey{}, id)
+}
+
+// AttemptFrom is the deploy attempt named by WithAttempt, or "".
+func AttemptFrom(ctx context.Context) string {
+	id, _ := ctx.Value(buildAttemptKey{}).(string)
+	return id
+}
+
 // RecordInput is what the control plane knows when a remote builder's digest is accepted.
 type RecordInput struct {
 	App          string

@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -55,6 +56,14 @@ func (rt *Router) deployComposeFromGitSource(ctx context.Context, name string, g
 		attemptID = id
 		defer rt.ownAttempt(id)()
 	}
+	if attemptID != "" {
+		if !rt.cancels.Has(attemptID) {
+			rt.cancels.Register(attemptID)
+			defer rt.cancels.Release(attemptID)
+		}
+		defer rt.reaper.setBound(attemptID, rt.composeDeployTimeout(ctx))()
+		ctx = build.WithAttempt(ctx, attemptID)
+	}
 	status, msg, stale := rt.runComposeGitDeployLocked(ctx, name, gs, checkoutRef, commitLabel, order)
 	switch {
 	case stale != nil:
@@ -64,6 +73,9 @@ func (rt *Router) deployComposeFromGitSource(ctx context.Context, name string, g
 		}
 		return http.StatusOK, "not deployed: " + stale.Error() + "\n"
 	case status >= http.StatusBadRequest:
+		if !adopted && rt.finishCanceled(context.WithoutCancel(ctx), attemptID, errors.New(msg)) {
+			return http.StatusOK, "not deployed: deploy canceled\n"
+		}
 		if !adopted {
 			rt.finishComposeAttempt(ctx, attemptID, store.DeployAttemptStatusFailed, msg)
 		}
@@ -105,18 +117,63 @@ func (rt *Router) finishComposeAttempt(ctx context.Context, id, status, msg stri
 	}
 }
 
-// runComposeGitDeployLocked bounds the apply by the live timeout and holds the app lock,
-// so manual compose writers and other pushes never interleave save and prune.
-func (rt *Router) runComposeGitDeployLocked(ctx context.Context, name string, gs store.GitSource, checkoutRef, commitLabel string, order *store.DeployOrder) (status int, msg string, stale error) {
-	timeout := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyComposeRepoDeployTimeout)
-	if timeout <= 0 {
-		timeout = 10 * time.Minute
+func (rt *Router) composeDeployTimeout(ctx context.Context) time.Duration {
+	if d := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyComposeRepoDeployTimeout); d > 0 {
+		return d
 	}
-	dctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), timeout)
-	defer cancel()
+	return 10 * time.Minute
+}
+
+const composeLockWaitReason = "waiting: for another deploy of this app to finish"
+
+// lockWithin takes mu unless ctx ends first; a lock granted after that is handed straight back.
+func lockWithin(ctx context.Context, mu *sync.Mutex) error {
+	got := make(chan struct{})
+	go func() {
+		mu.Lock()
+		select {
+		case got <- struct{}{}:
+		case <-ctx.Done():
+			mu.Unlock()
+		}
+	}()
+	select {
+	case <-got:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// lockComposeDeploy waits for the app lock for at most limit, reporting id as waiting meanwhile.
+func (rt *Router) lockComposeDeploy(ctx context.Context, id string, mu *sync.Mutex, limit time.Duration) error {
+	if mu.TryLock() {
+		return nil
+	}
+	if id != "" {
+		defer rt.reaper.noteWaiting(id, composeLockWaitReason)()
+	}
+	wctx, done := context.WithTimeout(ctx, limit)
+	defer done()
+	if err := lockWithin(wctx, mu); err != nil {
+		return fmt.Errorf("gave up waiting for another deploy of this app to finish after %s (limit: setting %s): %w", limit, runtimesettings.KeyComposeRepoDeployTimeout, err)
+	}
+	return nil
+}
+
+// runComposeGitDeployLocked holds the app lock, so manual compose writers and other pushes never
+// interleave save and prune. The lock wait and the apply are each bounded and cancelable.
+func (rt *Router) runComposeGitDeployLocked(ctx context.Context, name string, gs store.GitSource, checkoutRef, commitLabel string, order *store.DeployOrder) (status int, msg string, stale error) {
+	timeout := rt.composeDeployTimeout(ctx)
+	id := build.AttemptFrom(ctx)
+	bound := rt.cancels.Bind(context.WithoutCancel(ctx), id)
 	mu := composeGitLock(name)
-	mu.Lock()
+	if err := rt.lockComposeDeploy(bound, id, mu, timeout); err != nil {
+		return http.StatusConflict, err.Error(), nil
+	}
 	defer mu.Unlock()
+	dctx, cancel := context.WithTimeout(bound, timeout)
+	defer cancel()
 	defer func() {
 		if p := recover(); p != nil {
 			rt.logger.Error("api: compose git source: deploy panicked", slog.String("name", name), slog.Any("panic", p))
@@ -205,6 +262,10 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 	}
 	// A push deploy has no signed-in caller: it may keep claims but not add a wildcard or a platform host.
 	claimCtx := store.WithPlatformHosts(store.WithDomainClaimCaller(ctx, func() bool { return false }, ""), rt.platformHostSet)
+	// Past this point desired state changes, so a later cancel reports too late.
+	if err := rt.cancels.Commit(build.AttemptFrom(ctx)); err != nil {
+		return http.StatusConflict, err.Error(), nil
+	}
 	req := httptest.NewRequestWithContext(claimCtx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
 	resp, ok := rt.deployComposeBody(rec, req, name, body, composeDeployOpts{source: store.ComposeRevisionSourceGit, actor: "git:" + commitLabel, noCaller: true})

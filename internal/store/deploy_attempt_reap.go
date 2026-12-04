@@ -3,6 +3,8 @@ package store
 import (
 	"context"
 	"time"
+
+	"github.com/glincker/levelrail/internal/secretmask"
 )
 
 // DeployReasonStalled marks an attempt that outlived its build timeout and rollout allowance.
@@ -17,9 +19,12 @@ func (db *DB) ReapDeployAttempt(ctx context.Context, a DeployAttempt, reason str
 		moved, err := db.TransitionDeployAttempt(ctx, a.ID, DeployAttemptStatusRunning, DeployAttemptStatusSucceeded, "recovered: "+reason+"; the new release was already saved")
 		return RecoveredConverging, moved, err
 	}
-	moved, err := db.FinishRunningDeployAttempt(ctx, a.ID, DeployAttemptStatusFailed, now, reason)
-	if err != nil || !moved {
-		return RecoveredInterrupted, false, err
-	}
-	return RecoveredInterrupted, true, db.SetDeployAttemptReason(ctx, a.ID, reason)
+	// One statement, so a late finish never sees a failed row without the reason that closes it.
+	reason = secretmask.Mask(reason)
+	res, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = ?, reason = ?
+		WHERE id = ? AND status = ?
+	`, DeployAttemptStatusFailed, now.UTC().Format(time.RFC3339Nano), reason, reason, a.ID, DeployAttemptStatusRunning)
+	moved, err := movedRows(res, err, "reap deploy attempt", a.ID)
+	return RecoveredInterrupted, moved, err
 }
