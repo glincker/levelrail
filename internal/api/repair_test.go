@@ -60,7 +60,7 @@ func repairProposalOf(t *testing.T, s fixit.RepairSession, kind string) string {
 	t.Helper()
 	for _, p := range s.Proposals {
 		if p.Kind == kind {
-			return `{"proposal":` + strconv.Itoa(p.N) + `}`
+			return `{"proposal":` + strconv.Itoa(p.N) + `,"rev":` + strconv.Itoa(s.Rev) + `}`
 		}
 	}
 	t.Fatalf("no %s proposal in %+v", kind, s.Proposals)
@@ -102,6 +102,9 @@ func TestRepairApproveVerifiesBeforeReportingFixed(t *testing.T) {
 		t.Fatal("env changed without write ability")
 	}
 
+	// The refused attempt moved the session on, so the old revision no longer approves.
+	repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, approve, repairProposalOf(t, s, fixit.ProposalEnv)), http.StatusConflict)
+	s = repairCallT(t, rt, authedRequest(t, cookie, http.MethodGet, base+"/"+s.ID, ""), http.StatusOK)
 	got := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, approve, repairProposalOf(t, s, fixit.ProposalEnv)), http.StatusAccepted)
 	if got.Status != fixit.RepairVerifying || got.Last().DeployID == "" || repairEnvOf(t, db)["FEATURE_MODE"] != "on" {
 		t.Fatalf("after approve: %+v", got)
@@ -151,6 +154,86 @@ func TestRepairStopsAtCapWhenStillFailing(t *testing.T) {
 	if again.ID != s.ID || again.Status != fixit.RepairExhausted {
 		t.Fatalf("reopen = %+v", again)
 	}
+}
+
+func TestRepairApproveRefusesSupersededSession(t *testing.T) {
+	t.Parallel()
+	rt, db, cookie := newProtectedGateRouter(t, false)
+	seedRepairFailure(t, db)
+	ctx := context.Background()
+	base := "/api/v1/apps/web/repairs"
+	s := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base, `{}`), http.StatusCreated)
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+		ID: "dep_good", ServiceName: "web", Image: "levelrail/web:3", Source: store.DeployAttemptSourceImage,
+		Status: store.DeployAttemptStatusRunning, StartedAt: time.Now(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.FinishDeployAttempt(ctx, "dep_good", store.DeployAttemptStatusSucceeded, time.Now(), ""); err != nil {
+		t.Fatal(err)
+	}
+	repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base+"/"+s.ID+"/approve", repairProposalOf(t, s, fixit.ProposalEnv)), http.StatusConflict)
+	got := repairCallT(t, rt, authedRequest(t, cookie, http.MethodGet, base+"/"+s.ID, ""), http.StatusOK)
+	if got.Status != fixit.RepairClosed || !strings.HasPrefix(got.Detail, "superseded") || repairEnvOf(t, db)["FEATURE_MODE"] != "" {
+		t.Fatalf("stale approve: %+v", got)
+	}
+}
+
+func TestRepairCapFollowsTheFailureChain(t *testing.T) {
+	t.Parallel()
+	rt, db, cookie := newProtectedGateRouter(t, false)
+	seedRepairFailure(t, db)
+	ctx := context.Background()
+	set := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/runtime/"+runtimesettings.KeyRepairMaxAttempts, `{"value":"1"}`))
+	if set.Code != http.StatusOK {
+		t.Fatalf("set cap = %d %s", set.Code, set.Body.String())
+	}
+	base := "/api/v1/apps/web/repairs"
+	s := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base, `{}`), http.StatusCreated)
+	got := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base+"/"+s.ID+"/approve", repairProposalOf(t, s, fixit.ProposalRedeploy)), http.StatusAccepted)
+	finishRunningAttempts(t, db, "web")
+	at := time.Now().Add(time.Second)
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+		ID: "dep_bad2", ServiceName: "web", Image: "levelrail/web:3", Source: store.DeployAttemptSourceImage,
+		Status: store.DeployAttemptStatusRunning, StartedAt: at,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.FinishDeployAttempt(ctx, "dep_bad2", store.DeployAttemptStatusFailed, at, "boom"); err != nil {
+		t.Fatal(err)
+	}
+	repairCallT(t, rt, authedRequest(t, cookie, http.MethodGet, base+"/"+got.ID, ""), http.StatusOK)
+	next := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base, `{"deploy_id":"dep_bad2"}`), http.StatusCreated)
+	if next.PriorAttempts != 1 || next.Status != fixit.RepairExhausted {
+		t.Fatalf("new session reset the cap: %+v", next)
+	}
+}
+
+func TestRepairInFlightApprovalIsNotOvertaken(t *testing.T) {
+	t.Parallel()
+	rt, db, cookie := newProtectedGateRouter(t, false)
+	seedRepairFailure(t, db)
+	ctx := context.Background()
+	base := "/api/v1/apps/web/repairs"
+	s := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base, `{}`), http.StatusCreated)
+	svc, err := db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Begin(1, "t", 3, time.Now().Add(-24*time.Hour)); err != nil {
+		if _, err = s.Begin(len(s.Proposals), "t", 3, time.Now().Add(-24*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	repairInFlight.Store(repairKey{rt, "web"}, s.ID)
+	defer repairInFlight.Delete(repairKey{rt, "web"})
+	if err := rt.evaluateRepair(ctx, db, svc, &s); err != nil || s.Status != fixit.RepairApplying {
+		t.Fatalf("in flight approval was timed out: %v %s", err, s.Status)
+	}
+	mu := repairLock(&repairApplyLocks, repairKey{rt, "web"})
+	mu.Lock()
+	defer mu.Unlock()
+	repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base+"/"+s.ID+"/approve", `{"proposal":1,"rev":1}`), http.StatusConflict)
 }
 
 func TestRepairRespectsProtectionAndFreeze(t *testing.T) {

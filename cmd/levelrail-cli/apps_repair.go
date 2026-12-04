@@ -14,7 +14,7 @@ import (
 const appsRepairUsageText = `Usage:
   %[1]s apps repair <name> [--deploy ID]                      open the repair of a failed deploy and list proposals
   %[1]s apps repair <name> --session ID [--wait]              show where a repair stands
-  %[1]s apps repair <name> --session ID --approve N [--wait]  apply proposal N and redeploy
+  %[1]s apps repair <name> --session ID --approve N --rev R [--wait]  apply proposal N and redeploy
   %[1]s apps repair <name> --session ID --close               end the repair
   %[1]s apps repair <name> --list                             list this app's repairs
 
@@ -28,7 +28,7 @@ Flags:
 
 type repairFlags struct {
 	deploy, session, reason string
-	approve                 int
+	approve, rev            int
 	list, closeIt, wait     bool
 	confirm, override       bool
 	interval, timeout       time.Duration
@@ -41,6 +41,7 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs.StringVar(&f.deploy, "deploy", "", "repair a specific failed deploy attempt ID instead of the newest one")
 	fs.StringVar(&f.session, "session", "", "an existing repair session ID")
 	fs.IntVar(&f.approve, "approve", 0, "approve proposal number N of --session")
+	fs.IntVar(&f.rev, "rev", 0, "with --approve, the session revision you reviewed, as printed with the proposals")
 	fs.Var(f.inputs, "input", "with --approve, a value the proposal asks for, as FIELD=VALUE, repeatable")
 	fs.BoolVar(&f.confirm, "confirm", false, "with --approve, request the deploy approval a protected environment needs")
 	fs.BoolVar(&f.override, "override-freeze", false, "with --approve, redeploy during a deploy freeze")
@@ -61,6 +62,9 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if f.session == "" && (f.approve != 0 || f.closeIt) {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--approve and --close need --session ID, so you approve a proposal you have seen"))
 	}
+	if f.approve != 0 && f.rev == 0 {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--approve needs --rev, printed with the proposals you reviewed"))
+	}
 	ctx := context.Background()
 	if f.list {
 		sessions, err := client.ListRepairs(ctx, name)
@@ -72,7 +76,7 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 				_, _ = fmt.Fprintln(stdout, "no repair sessions")
 			}
 			for _, s := range sessions {
-				_, _ = fmt.Fprintf(stdout, "%s  %s  deploy %s  attempts %d/%d\n", s.ID, s.Status, s.FailedDeployID, len(s.Attempts), s.MaxAttempts)
+				_, _ = fmt.Fprintf(stdout, "%s  %s  deploy %s  attempts %d/%d\n", s.ID, s.Status, s.FailedDeployID, s.Used(), s.MaxAttempts)
 			}
 		})
 	}
@@ -84,7 +88,7 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 		s, err = client.CloseRepair(ctx, name, f.session)
 	case f.approve != 0:
 		s, err = client.ApproveRepair(ctx, name, f.session, apiclient.RepairApproval{
-			Proposal: f.approve, Inputs: f.inputs, Confirm: f.confirm, OverrideFreeze: f.override, OverrideReason: f.reason,
+			Proposal: f.approve, Rev: f.rev, Inputs: f.inputs, Confirm: f.confirm, OverrideFreeze: f.override, OverrideReason: f.reason,
 		})
 	case f.session != "":
 		s, err = client.GetRepair(ctx, name, f.session)
@@ -120,7 +124,7 @@ func repairPending(s apiclient.RepairSession) bool {
 }
 
 func printRepair(out io.Writer, prog string, s apiclient.RepairSession) {
-	_, _ = fmt.Fprintf(out, "repair %s of %s: %s (attempts %d/%d)\n", s.ID, s.App, s.Status, len(s.Attempts), s.MaxAttempts)
+	_, _ = fmt.Fprintf(out, "repair %s of %s: %s (attempts %d/%d)\n", s.ID, s.App, s.Status, s.Used(), s.MaxAttempts)
 	if s.Detail != "" {
 		_, _ = fmt.Fprintf(out, "%s\n", s.Detail)
 	}
@@ -154,7 +158,7 @@ func printRepair(out io.Writer, prog string, s apiclient.RepairSession) {
 			_, _ = fmt.Fprintf(out, "     %s\n", p.Hint)
 		}
 		if p.Appliable {
-			_, _ = fmt.Fprintf(out, "     approve: %s apps repair %s --session %s --approve %d %s\n", prog, s.App, s.ID, p.N, strings.Join(needs, " "))
+			_, _ = fmt.Fprintf(out, "     approve: %s apps repair %s --session %s --approve %d --rev %d %s\n", prog, s.App, s.ID, p.N, s.Rev, strings.Join(needs, " "))
 		}
 	}
 }

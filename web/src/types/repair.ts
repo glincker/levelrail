@@ -42,14 +42,17 @@ export interface RepairSession {
   failed_deploy_id: string
   current_deploy_id: string
   status: RepairStatus
+  rev: number
   detail?: string
   max_attempts: number
   proposals: RepairProposal[]
   attempts: RepairAttempt[]
+  prior_attempts?: number
 }
 
 export interface RepairApproval {
   proposal: number
+  rev: number
   inputs: Record<string, string>
   confirm: boolean
   override_freeze: boolean

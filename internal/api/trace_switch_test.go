@@ -25,6 +25,9 @@ func newTraceSwitchFixture(t *testing.T) (envFixture, *telemetry.DB) {
 	}
 	t.Cleanup(func() { _ = tel.Close() })
 	WithTraceStore(tel)(f.rt)
+	if err := f.db.UpdateIngressSettings(t.Context(), store.IngressSettings{PrimaryDomain: "panel.example.com"}); err != nil {
+		t.Fatal(err)
+	}
 	return f, tel
 }
 
@@ -129,6 +132,50 @@ func TestTraceSwitch_RefusesUserExporterAndMissingDeploy(t *testing.T) {
 	}
 	if slices.Contains(store.SecretEnvNames(svc.SecretEnv), otelHeadersKey) {
 		t.Fatalf("blocked switch wrote secrets: %v", svc.SecretEnv)
+	}
+}
+
+func TestTraceSwitch_PerAppDeployDenyHolds(t *testing.T) {
+	f, _ := newTraceSwitchFixture(t)
+	tok := restoreGateToken(t, f, "denied", []string{AbilityRead, AbilityWrite, AbilityWriteSensitive, AbilityDeploy})
+	if err := f.db.SavePolicy(t.Context(), store.Policy{ID: "pol_nodeploy", Name: "nodeploy", Document: `{"Statement":[{"Effect":"Deny","Action":["deploy"],"Resource":["app:web"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.AttachPolicy(t.Context(), "att_nodeploy", "pol_nodeploy", store.PrincipalTypeToken, "denied"); err != nil {
+		t.Fatal(err)
+	}
+	for _, method := range []string{http.MethodPost, http.MethodDelete} {
+		if rec := f.serve(bearerRequest(method, traceSwitchPath, `{}`, tok)); rec.Code != http.StatusForbidden {
+			t.Fatalf("%s with deploy denied = %d %s", method, rec.Code, rec.Body)
+		}
+	}
+	svc, err := f.db.GetDesiredService(t.Context(), "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if svc.Env[otelEndpointKey] != "" {
+		t.Fatalf("denied caller changed env: %v", svc.Env)
+	}
+}
+
+func TestTraceSwitch_EndpointAndRollbackRules(t *testing.T) {
+	f, _ := newTraceSwitchFixture(t)
+	req := authedRequest(t, f.cookie, http.MethodGet, traceSwitchPath, "")
+	req.Host = "attacker.example"
+	if got := decodeSwitch(t, f.serve(req).Body.Bytes()); got.Endpoint != "https://panel.example.com/api/v1/otlp" {
+		t.Fatalf("default endpoint = %q", got.Endpoint)
+	}
+	for endpoint, want := range map[string]bool{"http://collector.example.com": true, "http://10.0.0.4:4318": false, "http://collector": false, "https://collector.example.com": false} {
+		if publicHTTPEndpoint(endpoint) != want {
+			t.Errorf("publicHTTPEndpoint(%q) != %v", endpoint, want)
+		}
+	}
+	wrote := envApplyRequest{Set: map[string]string{"A": "1", "B": "1"}, SecretSet: map[string]string{otelHeadersKey: "ours"}}
+	before := store.DesiredService{Env: map[string]string{}}
+	cur := store.DesiredService{Env: map[string]string{"A": "1", "B": "edited"}}
+	undo := onlyUntouched(undoEnvRequest(before, wrote, ""), wrote, cur, "theirs")
+	if !slices.Equal(undo.Unset, []string{"A"}) || len(undo.SecretDelete) != 0 {
+		t.Fatalf("undo = %+v", undo)
 	}
 }
 

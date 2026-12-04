@@ -43,12 +43,29 @@ const (
 // repairOpenLocks serializes opening a session per app, so two opens cannot double the cap.
 var repairOpenLocks sync.Map
 
+// repairApplyLocks allows one approval per app; repairInFlight marks the session
+// it is applying, so a read cannot time it out underneath the handler.
+var repairApplyLocks, repairInFlight sync.Map
+
+// repairKey scopes the locks to one router's app.
+type repairKey struct {
+	rt  *Router
+	app string
+}
+
+func repairLock(locks *sync.Map, key repairKey) *sync.Mutex {
+	lock, _ := locks.LoadOrStore(key, &sync.Mutex{})
+	return lock.(*sync.Mutex)
+}
+
 type openRepairRequest struct {
 	DeployID string `json:"deploy_id,omitempty"`
 }
 
 type approveRepairRequest struct {
 	Proposal int `json:"proposal"`
+	// Rev echoes the session revision the approver reviewed.
+	Rev int `json:"rev"`
 	// Inputs are values the proposal asks for, by field; they are applied and never stored.
 	Inputs  map[string]string `json:"inputs,omitempty"`
 	Confirm bool              `json:"confirm,omitempty"`
@@ -219,8 +236,7 @@ func (rt *Router) handleOpenRepair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	lock, _ := repairOpenLocks.LoadOrStore(svc.Name, &sync.Mutex{})
-	mu := lock.(*sync.Mutex)
+	mu := repairLock(&repairOpenLocks, repairKey{rt, svc.Name})
 	mu.Lock()
 	defer mu.Unlock()
 
@@ -292,6 +308,15 @@ func (rt *Router) handleOpenRepair(w http.ResponseWriter, r *http.Request) {
 		CreatedBy: rt.actorLabel(r), CreatedAt: now, UpdatedAt: now, Rev: 1,
 	}
 	s.SetProposals(proposals)
+	deploys, err := rt.deployAttempts.ListDeployAttempts(ctx, svc.Name)
+	if err != nil {
+		rt.internalError(w, "api: repair: list deploys failed", err, slog.String("name", svc.Name))
+		return
+	}
+	s.PriorAttempts = repairChainAttempts(deploys, sessions, *attempt)
+	if s.Used() >= s.MaxAttempts {
+		s.Exhaust(s.MaxAttempts)
+	}
 	row, err := repairRow(s)
 	if err == nil {
 		err = st.InsertRepairSession(ctx, row)
@@ -301,6 +326,33 @@ func (rt *Router) handleOpenRepair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, s)
+}
+
+// repairChainAttempts counts attempts spent since the app last served a release
+// that no repair is still answering for, so a new session cannot reset the cap.
+func repairChainAttempts(deploys []store.DeployAttempt, sessions []*fixit.RepairSession, failed store.DeployAttempt) int {
+	unproven := map[string]bool{}
+	for _, s := range sessions {
+		for _, a := range s.Attempts {
+			unproven[a.DeployID] = a.Outcome != fixit.RepairAttemptFixed
+		}
+	}
+	var since time.Time
+	for _, d := range deploys {
+		served := d.Status == store.DeployAttemptStatusSucceeded && d.RolloutState == store.RolloutStateServing
+		if served && !unproven[d.ID] && d.StartedAt.Before(failed.StartedAt) && d.StartedAt.After(since) {
+			since = d.StartedAt
+		}
+	}
+	n := 0
+	for _, s := range sessions {
+		for _, a := range s.Attempts {
+			if a.StartedAt.After(since) {
+				n++
+			}
+		}
+	}
+	return n
 }
 
 // resumeRepair answers an open request for a deploy a session already covers.
@@ -400,7 +452,7 @@ func (rt *Router) evaluateRepair(ctx context.Context, st repairStore, svc *store
 	var err error
 	switch s.Status {
 	case fixit.RepairApplying:
-		if now.Sub(s.UpdatedAt) < limits.Timeout {
+		if id, busy := repairInFlight.Load(repairKey{rt, svc.Name}); (busy && id == s.ID) || now.Sub(s.UpdatedAt) < limits.Timeout {
 			return nil
 		}
 		err = s.NotFixed(fixit.RepairAttemptUnverified, "applying was interrupted; check the app before approving again", "", limit, now)
@@ -534,6 +586,45 @@ func (rt *Router) handleCloseRepair(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s)
 }
 
+// repairStillCurrent refuses a session whose deploy is no longer the app's newest
+// failure, and closes it so a stale fix cannot be applied over a later release.
+func (rt *Router) repairStillCurrent(w http.ResponseWriter, r *http.Request, st repairStore, svc *store.DesiredService, s *fixit.RepairSession) bool {
+	ctx := r.Context()
+	newest, err := rt.resolveDiagnosisAttempt(ctx, svc.Name, "")
+	if err != nil {
+		rt.internalError(w, "api: repair: load deploy failed", err, slog.String("name", svc.Name))
+		return false
+	}
+	if newest != nil && newest.ID == s.CurrentDeploy {
+		conditions, err := rt.appStatusConditions(ctx, *svc)
+		if err != nil {
+			rt.internalError(w, "api: repair: load conditions failed", err, slog.String("name", svc.Name))
+			return false
+		}
+		if computeDeployOutcome(*newest, true, conditions) == OutcomeFailed {
+			return true
+		}
+		// A repair release that came up but never turned healthy still counts as failed.
+		judged := slices.ContainsFunc(s.Attempts, func(a fixit.RepairAttempt) bool {
+			return a.DeployID == newest.ID && a.Outcome == fixit.RepairAttemptStillFailing
+		})
+		if judged && summarizeAppConditions(conditions).Label != "Healthy" {
+			return true
+		}
+	}
+	if err := s.Close(time.Now().UTC()); err != nil {
+		writeError(w, http.StatusConflict, "this repair session is superseded")
+		return false
+	}
+	s.Detail = "superseded: its deploy is no longer the newest failed deploy"
+	if err := saveRepair(ctx, st, s); err != nil {
+		rt.writeRepairSaveError(w, err)
+		return false
+	}
+	writeError(w, http.StatusConflict, "repair session "+s.Detail+"; open a repair for the current deploy")
+	return false
+}
+
 // repairCall is one REST request an approval makes with the approver's own credentials.
 type repairCall struct {
 	method, path string
@@ -557,6 +648,12 @@ func (rt *Router) handleApproveRepair(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	mu := repairLock(&repairApplyLocks, repairKey{rt, svc.Name})
+	if !mu.TryLock() {
+		writeError(w, http.StatusConflict, "another repair approval of this app is being applied")
+		return
+	}
+	defer mu.Unlock()
 	s, ok := rt.repairSession(w, r, st, svc.Name)
 	if !ok {
 		return
@@ -569,6 +666,13 @@ func (rt *Router) handleApproveRepair(w http.ResponseWriter, r *http.Request) {
 	p, found := s.Proposal(req.Proposal)
 	if !found {
 		writeError(w, http.StatusNotFound, "unknown proposal")
+		return
+	}
+	if s.Status == fixit.RepairOpen && !rt.repairStillCurrent(w, r, st, svc, s) {
+		return
+	}
+	if req.Rev != s.Rev {
+		writeError(w, http.StatusConflict, "the repair session changed since you reviewed it, read it again")
 		return
 	}
 	values, msg := repairValues(p, req.Inputs)
@@ -590,6 +694,8 @@ func (rt *Router) handleApproveRepair(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, strings.TrimPrefix(err.Error(), "fixit: "))
 		return
 	}
+	repairInFlight.Store(repairKey{rt, svc.Name}, s.ID)
+	defer repairInFlight.Delete(repairKey{rt, svc.Name})
 	if err := saveRepair(ctx, st, s); err != nil {
 		rt.writeRepairSaveError(w, err)
 		return

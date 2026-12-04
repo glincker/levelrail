@@ -117,7 +117,7 @@ function SessionBody({
     <div className="space-y-3">
       <p className="text-muted-foreground">
         {t('repair.attempts', {
-          used: session.attempts.length,
+          used: (session.prior_attempts ?? 0) + session.attempts.length,
           max: session.max_attempts,
         })}
       </p>
@@ -143,6 +143,7 @@ function SessionBody({
               <ProposalRow
                 appName={appName}
                 sessionId={session.id}
+                rev={session.rev}
                 proposal={p}
               />
             </li>
@@ -156,10 +157,12 @@ function SessionBody({
 function ProposalRow({
   appName,
   sessionId,
+  rev,
   proposal,
 }: {
   appName: string
   sessionId: string
+  rev: number
   proposal: RepairProposal
 }) {
   const { t } = useDeployDetailT()
@@ -181,6 +184,7 @@ function ProposalRow({
         id: sessionId,
         approval: {
           proposal: proposal.n,
+          rev,
           inputs,
           confirm,
           override_freeze: reason.trim() !== '',

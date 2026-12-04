@@ -10,13 +10,13 @@ import (
 func TestRunAppsRepair_OpenListsProposals(t *testing.T) {
 	var gotPath string
 	srv := newListEchoServer(t, &gotPath, fixit.RepairSession{
-		ID: "rep_1", App: "web", Status: fixit.RepairOpen, MaxAttempts: 3,
+		ID: "rep_1", Rev: 4, App: "web", Status: fixit.RepairOpen, MaxAttempts: 3,
 		Proposals: []fixit.RepairProposal{{N: 1, Label: "Redeploy", Appliable: true}},
 	})
 	t.Cleanup(srv.Close)
 
 	stdout, _ := runCLIExpectOK(t, []string{"apps", "repair", "web", "--api-url", srv.URL})
-	if gotPath != "/api/v1/apps/web/repairs" || !strings.Contains(stdout, "--session rep_1 --approve 1") {
+	if gotPath != "/api/v1/apps/web/repairs" || !strings.Contains(stdout, "--session rep_1 --approve 1 --rev 4") {
 		t.Errorf("path = %q stdout = %q", gotPath, stdout)
 	}
 }
