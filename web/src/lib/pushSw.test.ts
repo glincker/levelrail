@@ -1,0 +1,89 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { runInNewContext } from 'node:vm'
+import { describe, expect, it, vi } from 'vitest'
+
+const source = readFileSync(
+  path.resolve(import.meta.dirname, '../../public/push-sw.js'),
+  'utf8',
+)
+const origin = 'https://dash.example'
+
+interface FakeEvent {
+  data?: { json: () => unknown }
+  notification?: { close: () => void; data?: { url?: unknown } }
+  waitUntil: (work: Promise<unknown>) => void
+}
+
+function loadWorker(windows: { url: string; focus: () => Promise<void> }[]) {
+  const handlers = new Map<string, (event: FakeEvent) => void>()
+  const openWindow = vi.fn(() => Promise.resolve())
+  const showNotification = vi.fn(() => Promise.resolve())
+  const self = {
+    location: { origin },
+    addEventListener: (name: string, fn: (event: FakeEvent) => void) =>
+      handlers.set(name, fn),
+    clients: { matchAll: () => Promise.resolve(windows), openWindow },
+    registration: { showNotification },
+  }
+  runInNewContext(source, { self, URL })
+  const fire = async (name: string, event: Partial<FakeEvent>) => {
+    let work: Promise<unknown> = Promise.resolve()
+    handlers.get(name)?.({
+      ...event,
+      waitUntil: (p) => {
+        work = p
+      },
+    })
+    await work
+  }
+  const click = (url: unknown) =>
+    fire('notificationclick', {
+      notification: { close: () => {}, data: { url } },
+    })
+  return { fire, click, openWindow, showNotification }
+}
+
+describe('push service worker', () => {
+  it('shows the payload tag and keeps the url for the click', async () => {
+    const worker = loadWorker([])
+    await worker.fire('push', {
+      data: { json: () => ({ title: 'T', url: '/alerts', tag: 'alert-1' }) },
+    })
+    expect(worker.showNotification).toHaveBeenCalledWith(
+      'T',
+      expect.objectContaining({ tag: 'alert-1', data: { url: '/alerts' } }),
+    )
+  })
+
+  it('opens a relative path on its own origin', async () => {
+    const worker = loadWorker([{ url: `${origin}/`, focus: vi.fn() }])
+    await worker.click('/apps/web/deploys/d1/logs')
+    expect(worker.openWindow).toHaveBeenCalledWith(
+      `${origin}/apps/web/deploys/d1/logs`,
+    )
+  })
+
+  it('focuses a window already on the target', async () => {
+    const focus = vi.fn(() => Promise.resolve())
+    const worker = loadWorker([{ url: `${origin}/alerts`, focus }])
+    await worker.click('/alerts')
+    expect(focus).toHaveBeenCalled()
+    expect(worker.openWindow).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    'https://evil.example/x',
+    '//evil.example/x',
+    '/\\evil.example',
+    '/\t/evil.example',
+    'javascript:alert(1)',
+    'alerts',
+    42,
+    undefined,
+  ])('never follows %j', async (url) => {
+    const worker = loadWorker([])
+    await worker.click(url)
+    expect(worker.openWindow).toHaveBeenCalledWith('/')
+  })
+})
