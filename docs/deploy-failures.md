@@ -160,6 +160,38 @@ The rollback image was garbage collected. Redeploy from source and raise the ret
 ### unknown
 No known class matched. The excerpt and the full deploy log (`apps deploys logs <name> <deploy-id>`) are the source of truth.
 
+## Repair a failed deploy
+
+A repair session turns one failed deploy into typed proposals, applies the one you approve, redeploys and checks the result. It uses the same deterministic rules as the diagnosis. No model is called and nothing is written to your repository.
+
+1. Open a session from the failed deploy: the "Fix-it repair" panel on the deploy page, or `levelrail-cli apps repair <name>`.
+2. Review a proposal. It is an environment variable edit, a port, memory limit or health path change, a plain redeploy, or advice only.
+3. Approve it: `levelrail-cli apps repair <name> --session ID --approve N --wait`. A value the proposal asks for is given with `--input env.NAME=VALUE`.
+
+### Permissions and safeguards
+
+Opening and approving need `deploy` on the app. The change and the redeploy then run as ordinary requests made with your credentials, so a settings change also needs `write`, and resource policies, protected environments, deploy approvals, deploy freezes, agent limits and the audit log apply as if you had made them by hand. Agents cannot approve a repair.
+
+- A protected environment needs `--confirm`, and the redeploy then waits for a deploy approval. A failed build in a protected environment cannot be repaired this way.
+- During a freeze nothing is changed unless you pass `--override-freeze --override-reason TEXT`.
+- If the change is refused, nothing is saved and the attempt is not counted. If the change is saved but the redeploy is refused, the attempt is counted and the session says so.
+
+### When a repair counts as fixed
+
+The session reports `fixed` only when the repair deploy is still the newest one, its release is healthy, every app condition passes and it has stayed that way for the settle time. A failed or timed out release is reported as not fixed. Once the attempt cap is reached the session stops as `exhausted`, and reopening it does not reset the count. The result is recorded when the session is read (dashboard, CLI or API).
+
+| Runtime setting | Default | Meaning |
+| --- | --- | --- |
+| `fixit.repair_max_attempts` | `3` | Approved fixes one session may try. |
+| `fixit.repair_settle_seconds` | `30` | How long a release must stay healthy. |
+| `fixit.repair_verify_timeout_seconds` | `900` | How long a release may take to become healthy. |
+
+Values you type for a proposal are applied and never stored in the session. Log lines are not copied into it.
+
+### API
+
+`POST /api/v1/apps/{name}/repairs` (body `deploy_id`, optional), `GET /api/v1/apps/{name}/repairs`, `GET /api/v1/apps/{name}/repairs/{id}`, `POST /api/v1/apps/{name}/repairs/{id}/approve` (body `proposal`, `inputs`, `confirm`, `override_freeze`, `override_reason`) and `POST /api/v1/apps/{name}/repairs/{id}/close`.
+
 ## Troubleshooting
 
 ### Failure is not listed above or unclear from the code
