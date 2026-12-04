@@ -11,6 +11,8 @@ const (
 	storedFake      = "fake"
 	storedFakeEmail = "email"
 	storedFakeName  = "name"
+	// fixed shares the fake kind: the released table CHECK has no fixed kind, and widening it needs a rebuild.
+	storedFixed = "fixed"
 )
 
 type storedParams struct {
@@ -37,6 +39,8 @@ func ToStored(rules []Rule, newID func() (string, error)) ([]store.MaskingRule, 
 			kind, p.Type = storedFake, storedFakeEmail
 		case FakeName:
 			kind, p.Type = storedFake, storedFakeName
+		case Fixed:
+			kind, p.Type = storedFake, storedFixed
 		}
 		body, err := json.Marshal(p)
 		if err != nil {
@@ -62,6 +66,8 @@ func FromStored(rows []store.MaskingRule) ([]Rule, error) {
 				kind = FakeEmail
 			case storedFakeName:
 				kind = FakeName
+			case storedFixed:
+				kind = Fixed
 			}
 		}
 		out = append(out, Rule{Schema: p.Schema, Table: p.Table, Column: p.Column, Transform: kind, Value: p.Value})
