@@ -25,18 +25,23 @@ const (
 	SleepReasonPort        = "port"
 	SleepReasonCapped      = "capped"
 
+	SleepResourceApp      = "app"
+	SleepResourceDatabase = "database"
+
 	EnvSleepEventsKeep     = "APP_SLEEP_EVENTS_KEEP"
 	defaultSleepEventsKeep = 500
 	sleepEventListLimit    = 100
 	sleepEventMaxLimit     = 1000
 )
 
-// SleepEvent is one entry of an app's sleep history. DurationSeconds is how
+// SleepEvent is one entry of a resource's sleep history; ServiceName holds the app or database name. DurationSeconds is how
 // long the app had slept (woke rows), WakeLatencyMs how long a wake took to
 // become healthy; both are nil when unknown. TriggerSource is a coarse label,
 // never a client address.
 type SleepEvent struct {
-	ID              int64
+	ID int64
+	// ResourceKind is SleepResourceApp when empty.
+	ResourceKind    string
 	ServiceName     string
 	Kind            string
 	At              time.Time
@@ -66,18 +71,21 @@ func (db *DB) AddSleepEvent(ctx context.Context, e SleepEvent) (int64, error) {
 	if e.Actor == "" {
 		e.Actor = "system"
 	}
+	if e.ResourceKind == "" {
+		e.ResourceKind = SleepResourceApp
+	}
 	res, err := db.ExecContext(ctx, `
-		INSERT INTO sleep_events (service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, e.ServiceName, e.Kind, e.At.UTC().Format(appEventTimeFormat), e.Reason, e.IdleMinutes, e.TriggerPath, e.TriggerSource, e.Detail, e.DurationSeconds, e.WakeLatencyMs, e.Actor)
+		INSERT INTO sleep_events (service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor, resource_kind)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, e.ServiceName, e.Kind, e.At.UTC().Format(appEventTimeFormat), e.Reason, e.IdleMinutes, e.TriggerPath, e.TriggerSource, e.Detail, e.DurationSeconds, e.WakeLatencyMs, e.Actor, e.ResourceKind)
 	if err != nil {
 		return 0, fmt.Errorf("store: add sleep event for %q: %w", e.ServiceName, err)
 	}
 	id, _ := res.LastInsertId()
 	_, err = db.ExecContext(ctx, `
-		DELETE FROM sleep_events WHERE service_name = ? AND id NOT IN (
-			SELECT id FROM sleep_events WHERE service_name = ? ORDER BY at DESC, id DESC LIMIT ?)
-	`, e.ServiceName, e.ServiceName, sleepEventsKeep())
+		DELETE FROM sleep_events WHERE service_name = ? AND resource_kind = ? AND id NOT IN (
+			SELECT id FROM sleep_events WHERE service_name = ? AND resource_kind = ? ORDER BY at DESC, id DESC LIMIT ?)
+	`, e.ServiceName, e.ResourceKind, e.ServiceName, e.ResourceKind, sleepEventsKeep())
 	if err != nil {
 		return id, fmt.Errorf("store: trim sleep events for %q: %w", e.ServiceName, err)
 	}
@@ -95,20 +103,25 @@ func (db *DB) SetSleepEventLatency(ctx context.Context, id int64, latencyMs int6
 // ListSleepEvents returns name's events newest first, at or after since when
 // non-zero. limit is clamped to a sane page.
 func (db *DB) ListSleepEvents(ctx context.Context, name string, since time.Time, limit int) ([]SleepEvent, error) {
-	return db.querySleepEvents(ctx, name, since, limit, true)
+	return db.querySleepEvents(ctx, SleepResourceApp, name, since, limit, true)
+}
+
+// ListDatabaseSleepEvents is ListSleepEvents for a managed database.
+func (db *DB) ListDatabaseSleepEvents(ctx context.Context, name string, since time.Time, limit int) ([]SleepEvent, error) {
+	return db.querySleepEvents(ctx, SleepResourceDatabase, name, since, limit, true)
 }
 
 // ListSleepEventsAsc is ListSleepEvents oldest first, for interval math.
 func (db *DB) ListSleepEventsAsc(ctx context.Context, name string, since time.Time) ([]SleepEvent, error) {
-	return db.querySleepEvents(ctx, name, since, sleepEventMaxLimit*10, false)
+	return db.querySleepEvents(ctx, SleepResourceApp, name, since, sleepEventMaxLimit*10, false)
 }
 
-func (db *DB) querySleepEvents(ctx context.Context, name string, since time.Time, limit int, desc bool) ([]SleepEvent, error) {
+func (db *DB) querySleepEvents(ctx context.Context, resourceKind, name string, since time.Time, limit int, desc bool) ([]SleepEvent, error) {
 	if limit <= 0 {
 		limit = sleepEventListLimit
 	}
-	q := `SELECT id, service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor FROM sleep_events WHERE service_name = ?`
-	args := []any{name}
+	q := `SELECT id, service_name, kind, at, reason, idle_minutes, trigger_path, trigger_source, detail, duration_seconds, wake_latency_ms, actor, resource_kind FROM sleep_events WHERE service_name = ? AND resource_kind = ?`
+	args := []any{name, resourceKind}
 	if !since.IsZero() {
 		q += ` AND at >= ?`
 		args = append(args, since.UTC().Format(appEventTimeFormat))
@@ -128,7 +141,7 @@ func (db *DB) querySleepEvents(ctx context.Context, name string, since time.Time
 	for rows.Next() {
 		var e SleepEvent
 		var at string
-		if err := rows.Scan(&e.ID, &e.ServiceName, &e.Kind, &at, &e.Reason, &e.IdleMinutes, &e.TriggerPath, &e.TriggerSource, &e.Detail, &e.DurationSeconds, &e.WakeLatencyMs, &e.Actor); err != nil {
+		if err := rows.Scan(&e.ID, &e.ServiceName, &e.Kind, &at, &e.Reason, &e.IdleMinutes, &e.TriggerPath, &e.TriggerSource, &e.Detail, &e.DurationSeconds, &e.WakeLatencyMs, &e.Actor, &e.ResourceKind); err != nil {
 			return nil, fmt.Errorf("store: scan sleep event: %w", err)
 		}
 		if e.At, err = time.Parse(appEventTimeFormat, at); err != nil {
@@ -142,7 +155,7 @@ func (db *DB) querySleepEvents(ctx context.Context, name string, since time.Time
 // LastSleepStateEventBefore returns the newest slept or woke event strictly
 // before t, or nil. It tells whether an app was already asleep at a window start.
 func (db *DB) LastSleepStateEventBefore(ctx context.Context, name string, t time.Time) (*SleepEvent, error) {
-	rows, err := db.QueryContext(ctx, `SELECT kind, at FROM sleep_events WHERE service_name = ? AND kind IN ('slept','woke') AND at < ? ORDER BY at DESC, id DESC LIMIT 1`,
+	rows, err := db.QueryContext(ctx, `SELECT kind, at FROM sleep_events WHERE service_name = ? AND resource_kind = 'app' AND kind IN ('slept','woke') AND at < ? ORDER BY at DESC, id DESC LIMIT 1`,
 		name, t.UTC().Format(appEventTimeFormat))
 	if err != nil {
 		return nil, fmt.Errorf("store: last sleep state event for %q: %w", name, err)
