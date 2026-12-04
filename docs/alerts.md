@@ -107,6 +107,26 @@ levelrail-cli alerts history --changes
 
 `--changes` adds what changed on the app before each firing. API: `GET /api/v1/alert-history` and `GET /api/v1/apps/{name}/alert-history`.
 
+## How do I route alerts to the right people?
+
+A route sends matching alerts to one extra notification channel. The rule's own channel is still used, so a route never takes an alert away from anyone.
+
+```bash
+levelrail-cli alerts routes create --name "web critical" --app web --severity critical --channel CHANNEL_ID
+levelrail-cli alerts routes create --name "everything else" --default --channel CHANNEL_ID
+levelrail-cli alerts routes preview --app web --severity critical
+```
+
+- Routes can match an app, a project, a team, a severity and a rule kind. Every matcher you set must match.
+- Routes are checked by `position` (lowest first), then by age. The first match wins unless it has `--continue`.
+- The default route takes no matchers. It applies only when an alert would otherwise reach no channel, including when the matched channel is disabled or deleted.
+- A channel that belongs to a project only receives alerts about apps in that project. Node, domain and platform alerts only go to channels without a project, and only match routes without an app, project or team.
+- An app route also records the app's team. If an app with the same name is later created in another team, the route does not match it.
+- Routes apply to alert rules. Deploy notifications keep their own targets. Escalations go only to the escalation channel.
+- Silences and maintenance windows apply before routing. A routed channel in quiet hours does not receive a non critical alert later: the skipped delivery is recorded on the channel.
+
+Managing routes needs an instance member with write access to every app the route covers. A route without an app, project or team needs access to everything. `preview` sends nothing and needs read access to the app you name.
+
 ## How do I mute an alert?
 
 A silence stops matching alerts from notifying while they keep evaluating and stay in history. Every filter you give must match.

@@ -210,6 +210,8 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"PUT /api/v1/nodes/{id}/build-trust":                                                    "root-only, node infra setting",
 	"DELETE /api/v1/ai/sessions/{id}":                                                       "requireAbility, handler checks scope: handleDeleteAIChatSession",
 	"DELETE /api/v1/alert-maintenance-windows/{id}":                                         "requireAbility, handler checks scope: handleDeleteMaintenanceWindow",
+	"DELETE /api/v1/alert-routes/{id}":                                                      "handler authorizes write on every app the stored route covers, 404 otherwise",
+	"PUT /api/v1/alert-routes/{id}":                                                         "handler authorizes write on every app the stored route covers, 404 otherwise",
 	"DELETE /api/v1/alert-silences/{id}":                                                    "requireAbility, handler checks scope: handleExpireAlertSilence",
 	"DELETE /api/v1/archives/{id}":                                                          "requireAbility, handler checks scope: handleDeleteArchive",
 	"DELETE /api/v1/assets/buckets/{id}":                                                    "bucket resolved and checked by wrapper",

@@ -32,6 +32,9 @@ const (
 // query anything itself.
 type Event struct {
 	Rule Rule
+	// grouped lists every rule behind a combined event, so routing matches each; skipRoutes marks escalations.
+	grouped    []Rule
+	skipRoutes bool
 	// Resolved events are sent too, so operators do not learn to mute a channel that only reports problems starting.
 	Resolved bool
 	// LogLines is populated only for a firing (not resolved) crashloop

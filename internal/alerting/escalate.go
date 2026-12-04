@@ -65,6 +65,6 @@ func (e *Engine) escalate(ctx context.Context, r Rule, ev Event) {
 		return
 	}
 	r.ChannelID, r.NotifyURL, r.NotifyKind = ch.ID, ch.NotifyURL, ch.Kind
-	ev.Rule = r
+	ev.Rule, ev.skipRoutes = r, true
 	_ = e.sendEvent(ctx, ev)
 }
