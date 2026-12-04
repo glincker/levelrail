@@ -72,7 +72,7 @@ func (rt *Router) startMaskedSeed(ctx context.Context, previewID, source string,
 		return seedEmpty(wait, "could not quarantine "+db.DatabaseName+", nothing was copied")
 	}
 	cloner := &dbbranch.Cloner{
-		Store: cs, Fill: rt.restorePreviewBackup(source, db), Mask: rt.maskBranchCopy,
+		Store: cs, Fill: rt.restorePreviewBackup(source, db), Mask: rt.maskBranchCopy, Rebuild: rt.rebuildMaskedCopy,
 		WaitReady: func(context.Context, string) error { return nil },
 		Teardown:  rt.CleanupFailedBranchDatabase, Cleanup: rt.CleanupFailedBranchDatabase,
 		Container: databaseContainerName,

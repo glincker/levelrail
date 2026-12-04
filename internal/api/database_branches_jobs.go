@@ -46,7 +46,7 @@ func (c *routerBranchCloner) Run(ctx context.Context, b store.DatabaseBranch, en
 			return int64(c.rt.runtimeSettings.Int(ctx, runtimesettings.KeyBranchesSlowPathMaxBytes))
 		},
 	}
-	w.Mask = c.rt.maskBranchCopy
+	w.Mask, w.Rebuild = c.rt.maskBranchCopy, c.rt.rebuildMaskedCopy
 	if m, ok := c.dumper.(branchMeasurer); ok {
 		w.Count = m.Count
 		w.MeasureSize = func(ctx context.Context, name string) (int64, error) {

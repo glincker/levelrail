@@ -92,6 +92,9 @@ type Cloner struct {
 	// Mask applies the pinned masking rules to the copy and returns a value free summary.
 	// An anonymized branch without it fails.
 	Mask func(ctx context.Context, b store.DatabaseBranch, engine string) (string, error)
+	// Rebuild moves a masked copy into a fresh cluster so the originals cannot be recovered.
+	// An anonymized branch without it fails.
+	Rebuild func(ctx context.Context, b store.DatabaseBranch, engine string) error
 	// MeasureSize is optional and reports the branch volume use in bytes.
 	MeasureSize func(ctx context.Context, databaseName string) (int64, error)
 	Timeout     func(ctx context.Context) time.Duration
@@ -190,6 +193,12 @@ func (c *Cloner) run(ctx context.Context, b store.DatabaseBranch, engine string,
 			return fail("mask", err)
 		}
 		summary = s
+		if c.Rebuild == nil {
+			return fail("rebuild", &dbmask.SafeError{Reason: "moving the masked data to a fresh cluster is not configured"})
+		}
+		if err := c.Rebuild(ctx, b, engine); err != nil {
+			return fail("rebuild", err)
+		}
 	}
 	// The branch database was created with its own generated credentials and the dumps carry no roles,
 	// so nothing from the parent needs rotating; the step exists so the lifecycle matches the ADR.

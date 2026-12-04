@@ -12,18 +12,28 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbbranch"
 	"github.com/glincker/levelrail/internal/dbmask"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 type maskExecFake struct {
-	fail    bool
-	targets []string
+	ids         int
+	sameCluster bool
+	fail        bool
+	targets     []string
 }
 
 func (f *maskExecFake) SQL(_ context.Context, container, script string) (string, error) {
 	f.targets = append(f.targets, container)
 	if strings.HasPrefix(script, "SELECT json_build_object") {
 		return `{"columns":[{"s":"public","t":"users","c":"email","type":"text","kind":"r"}],"matviews":[]}`, nil
+	}
+	if script == clusterIDSQL {
+		f.ids++
+		if f.sameCluster || f.ids == 1 {
+			return "100\n", nil
+		}
+		return "200\n", nil
 	}
 	if f.fail {
 		return "", errors.New("duplicate key (email)=(real@person.test)")
@@ -40,6 +50,17 @@ func (maskDumpFake) Restore(_ context.Context, _, _ string, r io.Reader) error {
 	_, err := io.Copy(io.Discard, r)
 	return err
 }
+
+type maskRuntimeFake struct{ docker.Runtime }
+
+func (maskRuntimeFake) InspectByName(context.Context, string) (*docker.ContainerState, error) {
+	return nil, nil
+}
+func (maskRuntimeFake) RemoveNetwork(context.Context, string) error { return nil }
+func (maskRuntimeFake) ListByPrefix(context.Context, string) ([]docker.ContainerState, error) {
+	return nil, nil
+}
+func (maskRuntimeFake) RemoveVolume(context.Context, string) error { return nil }
 
 func saveEmailRule(t *testing.T, db *store.DB, name string) {
 	t.Helper()
@@ -97,11 +118,16 @@ func TestMaskingRulesRoundTripAndRefusals(t *testing.T) {
 }
 
 func TestMaskedBranchClonesThenMasksOnlyTheCopy(t *testing.T) {
-	for _, fail := range []bool{false, true} {
+	maskedRebuildPoll = time.Millisecond
+	for _, tc := range []struct{ fail, stale bool }{{false, false}, {true, false}, {false, true}} {
+		fail := tc.fail
 		rt, db, _ := newBranchRouter(t, nil)
-		ex := &maskExecFake{fail: fail}
+		ex := &maskExecFake{fail: fail, sameCluster: tc.stale}
 		rt.databaseMasker = ex
-		ctx := context.Background()
+		rt.execRuntime = func(string) (docker.Runtime, error) { return maskRuntimeFake{}, nil }
+		rt.branchCloner = &routerBranchCloner{rt: rt, dumper: maskDumpFake{}, restorer: maskDumpFake{}}
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
 		for _, name := range []string{"app", "app-copy"} {
 			if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: name, Engine: store.EnginePostgres, Version: "16"}); err != nil {
 				t.Fatal(err)
@@ -113,12 +139,12 @@ func TestMaskedBranchClonesThenMasksOnlyTheCopy(t *testing.T) {
 			t.Fatal(err)
 		}
 		removed := false
-		c := &dbbranch.Cloner{Store: db, Dumper: maskDumpFake{}, Restorer: maskDumpFake{}, Mask: rt.maskBranchCopy,
+		c := &dbbranch.Cloner{Store: db, Dumper: maskDumpFake{}, Restorer: maskDumpFake{}, Mask: rt.maskBranchCopy, Rebuild: rt.rebuildMaskedCopy,
 			WaitReady: func(context.Context, string) error { return nil },
 			Cleanup:   func(context.Context, string) error { removed = true; return nil },
 			Container: databaseContainerName}
 		err := c.Run(ctx, row, store.EnginePostgres)
-		got, gerr := db.GetDatabaseBranch(ctx, "app-copy")
+		got, gerr := db.GetDatabaseBranch(context.Background(), "app-copy")
 		if gerr != nil {
 			t.Fatal(gerr)
 		}
@@ -126,6 +152,12 @@ func TestMaskedBranchClonesThenMasksOnlyTheCopy(t *testing.T) {
 			if target != "db-app-copy" {
 				t.Fatalf("masking touched %q", target)
 			}
+		}
+		if tc.stale {
+			if err == nil || got.State != dbbranch.StateFailed || !removed || !strings.Contains(got.StateReason, "fresh cluster") {
+				t.Fatalf("stale cluster: err %v row %+v", err, got)
+			}
+			continue
 		}
 		if fail {
 			if err == nil || got.State != dbbranch.StateFailed || !removed || strings.Contains(got.StateReason, "real@person") || !strings.Contains(got.StateReason, "copy was removed") {
