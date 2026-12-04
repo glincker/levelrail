@@ -157,3 +157,32 @@ func finishRunningAttempts(t *testing.T, db *store.DB, app string) {
 		}
 	}
 }
+
+func TestTraceSwitch_ProtectedEnvironmentNeedsConfirmAndApproval(t *testing.T) {
+	f, _ := newTraceSwitchFixture(t)
+	ctx := t.Context()
+	if err := f.db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "p", CreatedAt: "2026-08-20T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.SaveEnvironment(ctx, store.Environment{ID: "env_prod", ProjectID: "proj_1", Name: "production", Protected: true, CreatedAt: "2026-08-20T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.SetServiceEnvironment(ctx, "web", "env_prod"); err != nil {
+		t.Fatal(err)
+	}
+	rec := f.serve(authedRequest(t, f.cookie, http.MethodPost, traceSwitchPath, `{}`))
+	if rec.Code < http.StatusBadRequest {
+		t.Fatalf("without confirm = %d %s", rec.Code, rec.Body)
+	}
+	svc, err := f.db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if svc.Env[otelEndpointKey] != "" {
+		t.Fatalf("refused switch wrote env: %v", svc.Env)
+	}
+	got := decodeSwitch(t, f.do(t, f.cookie, http.MethodPost, traceSwitchPath, `{"confirm":true}`, http.StatusAccepted).Body.Bytes())
+	if got.Redeploy == nil || got.Redeploy.State != "pending_approval" || got.Redeploy.ApprovalID == "" {
+		t.Fatalf("redeploy = %+v", got.Redeploy)
+	}
+}
