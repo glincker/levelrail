@@ -59,6 +59,7 @@ func (s *bootState) startDBStats(out *telemetry.DB) {
 		func() dbstats.Config {
 			ctx := context.Background()
 			return dbstats.Config{
+				SizeEvery:    time.Duration(rs.Limit(ctx, runtimesettings.KeyDatabaseStatsSizeInterval)) * time.Second,
 				Timeout:      time.Duration(rs.Limit(ctx, runtimesettings.KeyDatabaseStatsTimeout)) * time.Second,
 				MaxDatabases: rs.Limit(ctx, runtimesettings.KeyDatabaseStatsMaxDatabases),
 			}
