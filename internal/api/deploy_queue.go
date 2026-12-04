@@ -162,6 +162,7 @@ func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, s
 		return "", fmt.Errorf("save queued deploy attempt: %w", err)
 	}
 	rt.supersedeQueued(ctx, svc.Name, id, hr.Branch)
+	rt.supersedeWaiting(ctx, svc.Name, id, hr.Branch)
 	return id, nil
 }
 

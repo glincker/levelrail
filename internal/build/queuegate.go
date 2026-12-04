@@ -52,9 +52,11 @@ type ActiveBuild struct {
 	Phase     string
 	QueuedAt  time.Time
 	StartedAt time.Time
+	// WaitReason says what a held or waiting build is waiting for.
+	WaitReason string
 }
 
-func (l *Limiter) track(tag, node string) (uint64, func(phase string)) {
+func (l *Limiter) track(tag, node string) (uint64, func(phase string), func(reason string)) {
 	l.activeMu.Lock()
 	defer l.activeMu.Unlock()
 	if l.active == nil {
@@ -64,15 +66,34 @@ func (l *Limiter) track(tag, node string) (uint64, func(phase string)) {
 	id := l.activeSeq
 	l.active[id] = &ActiveBuild{App: AppFromTag(tag), Tag: tag, Node: node, Phase: ActiveHeld, QueuedAt: l.clock.Now()}
 	return id, func(phase string) {
-		l.activeMu.Lock()
-		defer l.activeMu.Unlock()
-		if e := l.active[id]; e != nil {
-			e.Phase = phase
-			if phase == ActiveBuilding {
-				e.StartedAt = l.clock.Now()
+			l.activeMu.Lock()
+			defer l.activeMu.Unlock()
+			if e := l.active[id]; e != nil {
+				e.Phase = phase
+				if phase == ActiveBuilding {
+					e.StartedAt, e.WaitReason = l.clock.Now(), ""
+				}
+			}
+		}, func(reason string) {
+			l.activeMu.Lock()
+			defer l.activeMu.Unlock()
+			if e := l.active[id]; e != nil {
+				e.WaitReason = reason
 			}
 		}
+}
+
+// heldByNode counts builds held by the queue switch or host pressure, which no slot queue sees.
+func (l *Limiter) heldByNode() map[string]int {
+	l.activeMu.Lock()
+	defer l.activeMu.Unlock()
+	out := map[string]int{}
+	for _, e := range l.active {
+		if e.Phase == ActiveHeld && e.WaitReason != "" {
+			out[e.Node]++
+		}
 	}
+	return out
 }
 
 func (l *Limiter) untrack(id uint64) {

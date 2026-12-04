@@ -35,6 +35,9 @@ func (s State) Rank() int { return s.rank() }
 // WaitMessage is the status shown while a new build waits for the host to recover.
 const WaitMessage = "waiting: host under memory pressure"
 
+// defaultRecheck is how often a held build re-reads the settings when no interval is set.
+const defaultRecheck = 10 * time.Second
+
 // consumerTimeout bounds the top consumer lookup so a slow engine cannot stall the sampler.
 const consumerTimeout = 5 * time.Second
 
@@ -310,10 +313,17 @@ func (g *Guard) Admit(ctx context.Context, wait func(msg string)) error {
 			wait(WaitMessage)
 			announced = true
 		}
+		recheck := c.Interval
+		if recheck <= 0 {
+			recheck = defaultRecheck
+		}
 		select {
 		case <-ctx.Done():
 			return fmt.Errorf("hostpressure: wait canceled: %w", ctx.Err())
 		case <-ch:
+		case <-time.After(recheck):
+			// Turning the guard off stops sampling, so no state change would ever wake this.
+			continue
 		}
 		if j := g.rand(c.Jitter); j > 0 {
 			select {

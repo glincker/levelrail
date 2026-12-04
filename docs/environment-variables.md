@@ -387,6 +387,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUILD_DRIVER` | [`build.driver`](/runtime-settings#deploys) | `buildkit` |
 | `APP_BUILD_FAIR_SHARE` | [`build.fair_share`](/runtime-settings#deploys) | `true` |
 | `APP_BUILD_MAX_PARALLEL` | [`build.max_parallel`](/runtime-settings#deploys) | `0` |
+| `APP_BUILD_MAX_WAIT_SECONDS` | [`build.max_wait_seconds`](/runtime-settings#deploys) | `1800` |
 | `APP_BUILD_MEMORY_PERCENT` | [`build.memory_percent`](/runtime-settings#deploys) | `60` |
 | `APP_BUILD_NEXT_MIN_FREE_MEMORY_MIB` | [`build.next_min_free_memory_mib`](/runtime-settings#deploys) | `2048` |
 | `APP_BUILD_PERSONAL_BUILDER_SCOPE` | [`build.personal_builder_scope`](/runtime-settings#deploys) | `owner` |
