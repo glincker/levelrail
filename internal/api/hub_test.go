@@ -144,9 +144,10 @@ func TestHub_NodesNeedReadAbility(t *testing.T) {
 	if len(h.Nodes) == 0 || h.Nodes[0].Kind != "control_plane" {
 		t.Fatalf("a reader should see the control plane card, got %+v", h.Nodes)
 	}
-	access := callerAccess{abilities: []string{AbilityDeploy}}
+	deployer := storeUserWithAbilitiesForTest(t, db, "d@example.com", []string{AbilityDeploy})
 	req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/hub", nil)
-	if got, err := rt.hubNodes(req, access); err != nil || len(got) != 0 {
+	req.AddCookie(sessionCookieForTest(t, rt, deployer.ID))
+	if got, err := rt.hubNodes(req, hubqAccess{}); err != nil || len(got) != 0 {
 		t.Fatalf("a caller without read saw nodes: %+v", got)
 	}
 }

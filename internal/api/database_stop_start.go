@@ -6,9 +6,12 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbsleep"
 	"github.com/glincker/levelrail/internal/store"
 )
+
+var errCloneFilling = errors.New("a restore is still filling this database, wait for it to finish")
 
 // handleStopDatabase handles POST /api/v1/databases/{name}/stop: sets
 // Suspended, the database counterpart to handleStopApp. No request
@@ -23,6 +26,9 @@ func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 	if err := rt.setDatabaseSuspended(r.Context(), name, true); errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")
 		return
+	} else if errors.Is(err, errCloneFilling) {
+		writeError(w, http.StatusConflict, err.Error())
+		return
 	} else if err != nil {
 		rt.logger.Error("api: stop database failed", slog.String("error", err.Error()), slog.String("name", name))
 		writeError(w, http.StatusInternalServerError, "internal error")
@@ -34,6 +40,9 @@ func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 
 // setDatabaseSuspended is a manual stop or start, serialized with sleep and wake.
 func (rt *Router) setDatabaseSuspended(ctx context.Context, name string, suspended bool) error {
+	if backup.CloneFilling(name) {
+		return errCloneFilling
+	}
 	defer dbsleep.Lock(name)()
 	return rt.databases.UpdateDatabaseSuspended(ctx, name, suspended)
 }
@@ -44,6 +53,10 @@ func (rt *Router) setDatabaseSuspended(ctx context.Context, name string, suspend
 // body.
 func (rt *Router) handleStartDatabase(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	if backup.CloneFilling(name) {
+		writeError(w, http.StatusConflict, errCloneFilling.Error())
+		return
+	}
 	unlock := dbsleep.Lock(name)
 	wasSuspended := false
 	if d, err := rt.databases.GetDesiredDatabase(r.Context(), name); err == nil {

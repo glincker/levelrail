@@ -179,6 +179,8 @@ func TestPipelineOverviewRuns_CursorPagination(t *testing.T) {
 func TestPipelineOverview_PerAppAccess(t *testing.T) {
 	rt, db, _ := newPipelineRouter(t)
 	bootstrapTestAdmin(t, db)
+	seedApp(t, db, "prod")
+	seedApp(t, db, "staging")
 	seedOverviewRuns(t, db, []overviewSeed{
 		{"r1", "prod", "ci", "push", store.PipelineStatusFailed, "", time.Minute},
 		{"r2", "staging", "ci", "push", store.PipelineStatusFailed, "", 2 * time.Minute},

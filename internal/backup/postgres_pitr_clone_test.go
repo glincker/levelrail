@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 	"slices"
 	"strings"
 	"testing"
@@ -60,6 +61,7 @@ type cloneFakeStore struct {
 	rt       *cloneFakeRuntime
 	status   string
 	resolved bool
+	note     string
 }
 
 func (s *cloneFakeStore) GetBaseBackupHistory(context.Context, string) (store.BaseBackupHistory, error) {
@@ -68,8 +70,16 @@ func (s *cloneFakeStore) GetBaseBackupHistory(context.Context, string) (store.Ba
 func (s *cloneFakeStore) GetBackupTarget(context.Context, string) (store.BackupTarget, error) {
 	return store.BackupTarget{ID: "t1"}, nil
 }
-func (s *cloneFakeStore) StartPITRRestoreHistory(context.Context, store.PITRRestoreHistory) error {
+func (s *cloneFakeStore) StartPITRRestoreHistory(_ context.Context, h store.PITRRestoreHistory) error {
+	s.note = h.Error
 	return nil
+}
+func (s *cloneFakeStore) NotePITRRestoreHistory(_ context.Context, _, note string) error {
+	s.note = note
+	return nil
+}
+func (s *cloneFakeStore) ListRunningPITRRestoreHistory(context.Context) ([]store.PITRRestoreHistory, error) {
+	return []store.PITRRestoreHistory{{ID: "h", Error: s.note}, {ID: "inplace"}}, nil
 }
 func (s *cloneFakeStore) FinishPITRRestoreHistory(_ context.Context, _, status, _, _ string) error {
 	s.status = status
@@ -140,5 +150,20 @@ func TestPostgresPITRClone(t *testing.T) {
 				t.Errorf("resolved = %v, suspended = %v", st.resolved, rt.suspends["copy"])
 			}
 		})
+	}
+}
+
+func TestRecoverInterruptedClones(t *testing.T) {
+	for phase, wantRemoved := range map[string][]string{clonePreparing: nil, cloneFilling: {"db-copy-data"}} {
+		rt := &cloneFakeRuntime{volumes: map[string]bool{"db-main-data": true, "db-copy-data": true}, suspends: map[string]bool{}}
+		st := &cloneFakeStore{rt: rt, note: cloneNote("copy", phase)}
+		r := &PITRRunner{Store: st, Runtime: rt}
+		r.RecoverInterruptedClones(context.Background(), slog.New(slog.DiscardHandler), func(n string) string { return n })()
+		if st.status != store.BackupStatusFailed || !slices.Equal(rt.removed, wantRemoved) || CloneFilling("copy") {
+			t.Fatalf("%s: status %q removed %v", phase, st.status, rt.removed)
+		}
+	}
+	if !strings.Contains(cloneAdoptScript, "SET log_statement = 'none';") || strings.Index(cloneAdoptScript, "SET log_statement") > strings.Index(cloneAdoptScript, "PASSWORD :'pw'") {
+		t.Fatal("adopt session must silence statement logging before the password")
 	}
 }

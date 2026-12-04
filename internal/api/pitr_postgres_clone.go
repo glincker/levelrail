@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -53,6 +54,19 @@ func (rt *Router) handlePostgresPITRClone(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	// Claimed before the row exists, so there is no window to start the empty database.
+	release, ok := backup.ClaimCloneFill(req.RestoreAs)
+	if !ok {
+		writeError(w, http.StatusConflict, "a restore into this database name is already running")
+		return
+	}
+	started := false
+	defer func() {
+		if !started {
+			release()
+		}
+	}()
+
 	if !rt.createDesiredDatabase(w, r, databaseResource{
 		Name: req.RestoreAs, Engine: db.Engine, Version: db.Version, ProjectID: db.ProjectID,
 		NodeID: db.NodeID, Resources: db.Resources, startSuspended: true,
@@ -62,6 +76,10 @@ func (rt *Router) handlePostgresPITRClone(w http.ResponseWriter, r *http.Request
 	// The copy holds the source's data, so it keeps the source's environment and its protections.
 	if env != nil {
 		if err := rt.setDatabaseEnvironment(r.Context(), req.RestoreAs, env.ID); err != nil {
+			// Nothing was restored yet, so drop the empty row instead of leaving it unprotected.
+			if derr := rt.databases.DeleteDesiredDatabase(context.WithoutCancel(r.Context()), req.RestoreAs); derr != nil {
+				rt.logger.Error("api: trigger pitr restore: delete empty database failed", slog.String("error", derr.Error()), slog.String("name", req.RestoreAs))
+			}
 			rt.internalError(w, "api: trigger pitr restore: copy environment failed", err, slog.String("name", req.RestoreAs))
 			return
 		}
@@ -69,7 +87,9 @@ func (rt *Router) handlePostgresPITRClone(w http.ResponseWriter, r *http.Request
 	rt.copyDatabaseTLSMode(r.Context(), name, req.RestoreAs)
 
 	newContainer := databaseContainerName(req.RestoreAs)
+	started = true
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled when this handler returns, which would abort the restore at once
+		defer release()
 		if err := runner.RunPITRCloneRestore(context.Background(), historyID, name, req.RestoreAs, req.BaseBackupID, sourceContainer, newContainer, target); err != nil {
 			rt.logger.Error("api: pitr restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name), slog.String("new_database", req.RestoreAs))
 		}
