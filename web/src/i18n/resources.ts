@@ -155,6 +155,7 @@ import type pipelines from '../locales/en/pipelines.json'
 import type budget from '../locales/en/budget.json'
 import type sidebarCustomize from '../locales/en/sidebarCustomize.json'
 import type inbox from '../locales/en/inbox.json'
+import type alertRouting from '../locales/en/alertRouting.json'
 import type controlPlaneReplica from '../locales/en/controlPlaneReplica.json'
 import type autoscale from '../locales/en/autoscale.json'
 import type envEditor from '../locales/en/envEditor.json'
@@ -343,6 +344,7 @@ declare module 'i18next' {
       budget: typeof budget
       sidebarCustomize: typeof sidebarCustomize
       inbox: typeof inbox
+      alertRouting: typeof alertRouting
       controlPlaneReplica: typeof controlPlaneReplica
       autoscale: typeof autoscale
       envEditor: typeof envEditor

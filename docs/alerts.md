@@ -119,6 +119,7 @@ levelrail-cli alerts routes create --name "everything else" --default --channel 
 levelrail-cli alerts routes preview --app web --severity critical
 ```
 
+- In the dashboard, open Alerts, then the Routing tab, to list, order, edit and preview routes. A rule whose own channel is disabled stays silent, so routes do not apply to it.
 - Routes can match an app, a project, a team, a severity and a rule kind. Every matcher you set must match.
 - Routes are checked by `position` (lowest first), then by age. The first match wins unless it has `--continue`.
 - The default route takes no matchers. It applies only when an alert would otherwise reach no channel, including when the matched channel is disabled or deleted.

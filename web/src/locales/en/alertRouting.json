@@ -1,0 +1,79 @@
+{
+  "tab": "Routing",
+  "title": "Alert routing",
+  "any": "Any",
+  "disabledName": "{{name}} (disabled)",
+  "rules": {
+    "firstMatch": "The first matching route wins, unless it is set to continue.",
+    "additive": "Routes add destinations. They never replace a rule's own channel.",
+    "ownDisabled": "A rule whose own channel is disabled stays silent, and routes do not apply to it.",
+    "noRetry": "A routed channel in quiet hours or over its rate limit is skipped, and the alert is not retried."
+  },
+  "match": {
+    "app": "App",
+    "project": "Project",
+    "team": "Team",
+    "severity": "Severity",
+    "kind": "Rule kind"
+  },
+  "severity": {
+    "info": "Info",
+    "warning": "Warning",
+    "critical": "Critical"
+  },
+  "list": {
+    "new": "New route",
+    "addChannel": "Add a notification channel first",
+    "empty": "No routes yet. Alerts only go to each rule's own channel.",
+    "default": "default",
+    "off": "off",
+    "to": "to {{channel}}",
+    "defaultMatch": "Applies when an alert would otherwise reach no channel",
+    "matchesAll": "Every alert",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {{name}}",
+    "deleteConsequence": "Matching alerts stop going to this route's channel."
+  },
+  "form": {
+    "newTitle": "New route",
+    "editTitle": "Edit route",
+    "name": "Name",
+    "channel": "Send to channel",
+    "teamFromApp": "From the app",
+    "enabled": "Enabled",
+    "continue": "Continue to later routes",
+    "default": "Default route (no matchers)",
+    "defaultName": "Default to {{channel}}",
+    "suggestedName": "{{match}} to {{channel}}",
+    "cancel": "Cancel",
+    "save": "Save route",
+    "saving": "Saving",
+    "saved": "Route saved"
+  },
+  "preview": {
+    "title": "Who would get this",
+    "noApp": "No app (node or platform)",
+    "ownChannel": "Rule's own channel",
+    "noOwnChannel": "None",
+    "run": "Preview",
+    "hint": "Nothing is sent. Uses saved routes only; silences, quiet hours and rate limits are not applied.",
+    "via": "via {{route}}",
+    "ownReceives": "{{name}} receives it as the rule's own channel.",
+    "ownDisabled": "Nobody: the rule's own channel {{name}} is disabled, so the rule stays silent.",
+    "inboxOnly": "No channel would receive this. It reaches only the inbox.",
+    "deliver": "Also delivered to",
+    "skipped": "Skipped"
+  },
+  "reason": {
+    "route": "route matched",
+    "default": "default route",
+    "channel_disabled": "channel is disabled",
+    "channel_missing": "channel no longer exists",
+    "channel_other_project": "channel belongs to another project",
+    "duplicate_channel": "channel already receives it"
+  }
+}
