@@ -39,11 +39,11 @@ func agentsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s agents skills list
   %[1]s agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
-
+%[3]s
 Installs the agent skills built into this CLI; no npm or network needed.
 Clients: %[2]s (default claude-code). --global installs under the home directory.
 A file that exists with different content is never overwritten without --force.
-`, prog, mcpClientNames())
+`, prog, mcpClientNames(), agentsIdentityUsage(prog))
 }
 
 type skillFile struct {
@@ -205,6 +205,8 @@ func runAgents(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	switch sub {
 	case "skills":
 		return runAgentsSkills(prog, args[1:], stdout, stderr, lookupEnv)
+	case "list", "show", "create", "token", "suspend", "resume", "revoke", "production":
+		return runAgentsIdentity(prog, sub, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	default:
 		_, _ = fmt.Fprint(stderr, agentsUsage(prog))
 		return exitUsage

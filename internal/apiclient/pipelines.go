@@ -86,19 +86,43 @@ type PipelineReport struct {
 
 // PipelineJobView is one job of a run with its steps.
 type PipelineJobView struct {
-	Key        string             `json:"key"`
-	Name       string             `json:"name"`
-	Stage      string             `json:"stage,omitempty"`
-	Needs      []string           `json:"needs"`
-	Matrix     map[string]string  `json:"matrix,omitempty"`
-	NodeID     string             `json:"node_id,omitempty"`
-	Status     string             `json:"status"`
-	Reason     string             `json:"reason,omitempty"`
-	Attempt    int                `json:"attempt"`
-	Outputs    map[string]string  `json:"outputs,omitempty"`
-	StartedAt  *time.Time         `json:"started_at,omitempty"`
-	FinishedAt *time.Time         `json:"finished_at,omitempty"`
-	Steps      []PipelineStepView `json:"steps"`
+	Key        string              `json:"key"`
+	Name       string              `json:"name"`
+	Stage      string              `json:"stage,omitempty"`
+	Needs      []string            `json:"needs"`
+	Matrix     map[string]string   `json:"matrix,omitempty"`
+	NodeID     string              `json:"node_id,omitempty"`
+	Status     string              `json:"status"`
+	Reason     string              `json:"reason,omitempty"`
+	Attempt    int                 `json:"attempt"`
+	Outputs    map[string]string   `json:"outputs,omitempty"`
+	StartedAt  *time.Time          `json:"started_at,omitempty"`
+	FinishedAt *time.Time          `json:"finished_at,omitempty"`
+	Steps      []PipelineStepView  `json:"steps"`
+	TestReport *PipelineTestReport `json:"test_report,omitempty"`
+}
+
+// PipelineTestReport is the parsed test reports of one job.
+type PipelineTestReport struct {
+	Files      int                   `json:"files"`
+	Total      int                   `json:"total"`
+	Failed     int                   `json:"failed"`
+	Errored    int                   `json:"errored"`
+	Skipped    int                   `json:"skipped"`
+	DurationMS int64                 `json:"duration_ms"`
+	Truncated  bool                  `json:"truncated,omitempty"`
+	Failures   []PipelineTestFailure `json:"failures,omitempty"`
+	Warnings   []string              `json:"warnings,omitempty"`
+}
+
+// PipelineTestFailure is one failed test case.
+type PipelineTestFailure struct {
+	Suite   string `json:"suite,omitempty"`
+	Class   string `json:"class,omitempty"`
+	Name    string `json:"name"`
+	Kind    string `json:"kind"`
+	Message string `json:"message,omitempty"`
+	Detail  string `json:"detail,omitempty"`
 }
 
 // PipelineStepView is one step of a job.

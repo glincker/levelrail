@@ -144,6 +144,8 @@ type pipelineJobView struct {
 	StartedAt  *time.Time         `json:"started_at,omitempty"`
 	FinishedAt *time.Time         `json:"finished_at,omitempty"`
 	Steps      []pipelineStepView `json:"steps"`
+	// TestReport holds parsed test results; its text comes from the run's own code.
+	TestReport *store.PipelineTestReport `json:"test_report,omitempty"`
 }
 
 type pipelineStepView struct {
@@ -678,10 +680,14 @@ func (rt *Router) handleGetPipelineRun(w http.ResponseWriter, r *http.Request) {
 	if perr == nil {
 		res.PipelineName = def.Name
 	}
+	reports := rt.pipelineTestReports(r.Context(), run.ID)
 	keyByID := map[string]string{}
 	for _, j := range jobs {
 		keyByID[j.ID] = j.Key
 		view := toJobView(j)
+		if rep, ok := reports[j.Key]; ok {
+			view.TestReport = &rep
+		}
 		if perr == nil {
 			markFinallySteps(view.Steps, pipeline.FinallyStart(def, j.Key))
 		}

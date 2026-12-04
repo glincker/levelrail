@@ -278,5 +278,15 @@
     "removeBody": "其流水线和设置会被移除。Git 仓库本身不受影响。",
     "importHint": "从 GitHub Actions 迁移?在本机转换工作流",
     "importLabel": "导入命令"
+  },
+  "testReport": {
+    "title": "测试结果",
+    "total": "共 {{value}} 个",
+    "passed": "通过 {{value}}",
+    "failed": "失败 {{value}}",
+    "errored": "错误 {{value}}",
+    "skipped": "跳过 {{value}}",
+    "truncated": "由于达到报告上限，结果不完整。",
+    "noDetail": "未保存失败信息。"
   }
 }

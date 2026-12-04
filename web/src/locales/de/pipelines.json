@@ -278,5 +278,15 @@
     "removeBody": "Pipelines und Einstellungen werden entfernt. Das Git-Repository selbst bleibt unverändert.",
     "importHint": "Wechsel von GitHub Actions? Wandle deine Workflows lokal um",
     "importLabel": "Importbefehl"
+  },
+  "testReport": {
+    "title": "Testergebnisse",
+    "total": "{{value}} gesamt",
+    "passed": "{{value}} bestanden",
+    "failed": "{{value}} fehlgeschlagen",
+    "errored": "{{value}} Fehler",
+    "skipped": "{{value}} übersprungen",
+    "truncated": "Diese Ergebnisse sind unvollständig, weil ein Berichtslimit erreicht wurde.",
+    "noDetail": "Es wurde keine Fehlermeldung gespeichert."
   }
 }

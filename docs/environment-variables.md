@@ -62,6 +62,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ABUSE_SUGGEST_CLIENT_SHARE` | [`abuse.suggest_client_share`](/runtime-settings#security) | `0.25` |
 | `APP_ACCOUNT_AVATAR_MAX_BYTES` | [`account.avatar_max_bytes`](/runtime-settings#security) | `262144` |
 | `APP_ACCOUNT_AVATAR_MAX_DIMENSION` | [`account.avatar_max_dimension`](/runtime-settings#security) | `1024` |
+| `APP_AGENT_IDENTITY_DEFAULT_DAYS` | [`agent.identity_default_days`](/runtime-settings#security) | `30` |
+| `APP_AGENT_IDENTITY_MAX_DAYS` | [`agent.identity_max_days`](/runtime-settings#security) | `90` |
 | `APP_API_RATE_LIMIT_FAILED_AUTH_RPM` | [`api.rate_limit_failed_auth_rpm`](/runtime-settings#security) | `30` |
 | `APP_API_RATE_LIMIT_READ_RPM` | [`api.rate_limit_read_rpm`](/runtime-settings#security) | `600` |
 | `APP_API_RATE_LIMIT_TOKEN_REDEEM_RPM` | [`api.rate_limit_redeem_rpm`](/runtime-settings#security) | `10` |
@@ -566,6 +568,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_PR_COMMENT_EXCERPT_LINES` | [`pipelines.pr_comment_excerpt_lines`](/runtime-settings#deploys) | `15` |
 | `APP_PIPELINE_REPORT_RETRY_AFTER` | [`pipelines.report_retry_after`](/runtime-settings#deploys) | `1m` |
 | `APP_PIPELINE_RESTRICTED_PIDS_LIMIT` | [`pipelines.restricted_pids_limit`](/runtime-settings#deploys) | `1024` |
+| `APP_PIPELINE_REPORT_CHECK_FAILURES` | [`pipelines.test_reports.check_failures`](/runtime-settings#deploys) | `5` |
+| `APP_PIPELINE_REPORT_MAX_BYTES` | [`pipelines.test_reports.max_bytes`](/runtime-settings#deploys) | `8388608` |
+| `APP_PIPELINE_REPORT_MAX_CASES` | [`pipelines.test_reports.max_cases`](/runtime-settings#deploys) | `20000` |
+| `APP_PIPELINE_REPORT_MAX_FAILURES` | [`pipelines.test_reports.max_failures`](/runtime-settings#deploys) | `50` |
+| `APP_PIPELINE_REPORT_MAX_FILES` | [`pipelines.test_reports.max_files`](/runtime-settings#deploys) | `100` |
 | `APP_PLACEMENT_AFFINITY_MAX_TERMS` | [`placement.affinity_max_terms`](/runtime-settings#deploys) | `8` |
 | `APP_PLACEMENT_REPLICA_SPREAD` | [`placement.replica_spread`](/runtime-settings#deploys) | `false` |
 | `APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_MAX_AGE` | [`placement.replica_spread_cleanup_max_age`](/runtime-settings#deploys) | `168h0m0s` |

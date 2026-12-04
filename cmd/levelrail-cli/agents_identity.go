@@ -1,0 +1,164 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"time"
+)
+
+type cliAgent struct {
+	ID                   string    `json:"id"`
+	OwnerUserID          string    `json:"owner_user_id"`
+	Name                 string    `json:"name"`
+	ClientKind           string    `json:"client_kind"`
+	Status               string    `json:"status"`
+	Abilities            []string  `json:"abilities"`
+	EffectiveAbilities   []string  `json:"effective_abilities"`
+	ProductionRequested  bool      `json:"production_requested"`
+	ProductionApprovedBy string    `json:"production_approved_by,omitempty"`
+	ExpiresAt            time.Time `json:"expires_at"`
+}
+
+type cliAgentList struct {
+	Agents           []cliAgent `json:"agents"`
+	UnenrolledTokens []struct {
+		ID        string `json:"id"`
+		Name      string `json:"name"`
+		AgentName string `json:"agent_name"`
+	} `json:"unenrolled_tokens"`
+}
+
+type cliAgentToken struct {
+	Agent cliAgent `json:"agent"`
+	Token string   `json:"token"`
+}
+
+func agentsIdentityUsage(prog string) string {
+	return fmt.Sprintf(`  %[1]s agents list
+  %[1]s agents show <id>
+  %[1]s agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
+  %[1]s agents token <id>
+  %[1]s agents suspend|resume|revoke <id>
+  %[1]s agents production approve|remove <id>
+
+Agent identities are managed with a signed-in session (--username, --password), never an API token.
+The token printed by create and token is shown once. Do not paste it into prompts, chat or files in a repository.
+Production reach must be approved by an admin other than the agent's owner.
+`, prog)
+}
+
+func runAgentsIdentity(prog, sub string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
+	fs, usernameP, passwordP, apiURLP, profileP, jsonOutP, outputP, queryP := sessionFlagSet(prog, "agents "+sub, "print the result as JSON", stderr)
+	name := fs.String("name", "", "agent name")
+	client := fs.String("client", "", "client kind: claude-code, codex, cursor, grok, vscode, windsurf or other")
+	description := fs.String("description", "", "what the agent is for")
+	days := fs.Int("days", 0, "lifetime in days (server default when omitted)")
+	production := fs.Bool("production", false, "request production reach")
+	var abilities repeatedFlag
+	fs.Var(&abilities, "ability", "ability to grant, repeatable: read, read:sensitive, write, deploy (default read)")
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, agentsUsage(prog)) }
+	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitUsage
+	}
+	format, ferr := resolveOutputFormat(*jsonOutP, *outputP)
+	if ferr != nil {
+		_, _ = fmt.Fprintf(stderr, "%s: %s\n", prog, ferr)
+		return exitValidation
+	}
+	of := outputFlags{format, *queryP}
+	method, path, body, err := agentsIdentityRequest(sub, fs.Args(), map[string]any{
+		"name": *name, "client_kind": *client, "description": *description,
+		"abilities": []string(abilities), "expires_in_days": *days, "production": *production,
+	})
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "%s: %s\n\n", prog, err)
+		fs.Usage()
+		return exitUsage
+	}
+	ctx := context.Background()
+	sc, _, err := loggedInSessionClient(ctx, sessionFlags{*usernameP, *passwordP, *apiURLP, *profileP}, prog, lookupEnv, stdin, stderr)
+	if err != nil {
+		return reportError(stdout, stderr, *jsonOutP, err)
+	}
+	fail := func(err error) int {
+		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("agents %s: %w", sub, err))
+	}
+	switch sub {
+	case "list":
+		var out cliAgentList
+		if err := sc.do(ctx, method, path, body, &out); err != nil {
+			return fail(err)
+		}
+		return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+			for _, a := range out.Agents {
+				writeAgentLine(stdout, a)
+			}
+			for _, t := range out.UnenrolledTokens {
+				_, _ = fmt.Fprintf(stdout, "unenrolled agent token %s (%s, agent %s): create an agent identity and revoke it\n", t.ID, t.Name, t.AgentName)
+			}
+		})
+	case "create", "token":
+		var out cliAgentToken
+		if err := sc.do(ctx, method, path, body, &out); err != nil {
+			return fail(err)
+		}
+		return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+			writeAgentLine(stdout, out.Agent)
+			_, _ = fmt.Fprintf(stdout, "token (shown once): %s\n", out.Token)
+		})
+	default:
+		var out cliAgent
+		if err := sc.do(ctx, method, path, body, &out); err != nil {
+			return fail(err)
+		}
+		return writeScheduledTaskResult(stdout, stderr, of, out, func() { writeAgentLine(stdout, out) })
+	}
+}
+
+func writeAgentLine(w io.Writer, a cliAgent) {
+	reach := "no production"
+	if a.ProductionApprovedBy != "" {
+		reach = "production approved"
+	} else if a.ProductionRequested {
+		reach = "production awaiting a second admin"
+	}
+	_, _ = fmt.Fprintf(w, "%s  %s  %s  %s  expires %s  abilities %s  %s\n", a.ID, a.Name, a.ClientKind, a.Status,
+		a.ExpiresAt.Format("2006-01-02"), strings.Join(a.EffectiveAbilities, ","), reach)
+}
+
+func agentsIdentityRequest(sub string, rest []string, create map[string]any) (method, path string, body any, err error) {
+	const base = "/api/v1/agents"
+	switch sub {
+	case "list", "create":
+		if len(rest) != 0 {
+			return "", "", nil, fmt.Errorf("agents %s takes no arguments", sub)
+		}
+		if sub == "list" {
+			return http.MethodGet, base, nil, nil
+		}
+		if create["name"] == "" || create["client_kind"] == "" {
+			return "", "", nil, errors.New("agents create requires --name and --client")
+		}
+		return http.MethodPost, base, create, nil
+	case "production":
+		if len(rest) != 2 || (rest[0] != "approve" && rest[0] != "remove") {
+			return "", "", nil, errors.New("usage: agents production approve|remove <id>")
+		}
+		return http.MethodPost, base + "/" + pathEscape(rest[1]) + "/production", map[string]bool{"approved": rest[0] == "approve"}, nil
+	}
+	if len(rest) != 1 {
+		return "", "", nil, fmt.Errorf("agents %s requires an agent id", sub)
+	}
+	if sub == "show" {
+		return http.MethodGet, base + "/" + pathEscape(rest[0]), nil, nil
+	}
+	return http.MethodPost, base + "/" + pathEscape(rest[0]) + "/" + sub, nil, nil
+}

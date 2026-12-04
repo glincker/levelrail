@@ -382,6 +382,23 @@ When `build` succeeds, the listed paths are archived out of its workspace and st
 - **Safety.** Every entry of the tar is checked as it streams. Absolute or `..` names, entries outside the declared path, symlinks or hard links that point outside the workspace, writes through a symlink, device, pipe and sparse entries, or a value of a secret the job used are rejected, and the job fails with the reason instead of reporting success without its artifacts. Permissions are normalised (setuid, setgid and sticky bits are dropped) and extended attributes are not kept.
 - **Download.** The run page lists each artifact with its size and checksum, and `levelrail-cli pipelines artifacts my-app <run-id> --download build` fetches one. The server streams the file from disk with its `Content-Length` and an `X-Content-SHA256` header, and the CLI writes to a temporary file, checks the hash, and only then renames it into place. Downloads need the `read` ability.
 
+#### Test reports
+
+```yaml
+jobs:
+  test:
+    image: golang:1.23
+    reports:
+      - type: junit
+        path: reports/*.xml
+    steps:
+      - run: gotestsum --junitfile reports/unit.xml ./...
+```
+
+JUnit XML files are read after the job, also when it failed. The path is relative to the workspace, wildcards work in the file name only, and absolute paths, `..` and symlinks are refused. The run page, `levelrail-cli pipelines` run output and the job's GitHub check run show the counts. Failed cases are stored with their message after the job's secrets are masked. Fork pull requests and public repositories never quote failures in a check run. A report never changes the job result; problems show up as warnings.
+
+Limits are live settings: `pipelines.test_reports.max_bytes`, `max_files`, `max_cases`, `max_failures` and `check_failures`. Files with a document type declaration are refused.
+
 #### How artifacts move
 
 Artifacts travel through the Docker Engine archive endpoints (`GET` and `PUT /containers/{id}/archive`), not through a shell inside the job image. The job image needs no `tar`, `base64`, `realpath` or `mktemp`, and can be `scratch`-based as long as the files exist.

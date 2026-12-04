@@ -487,6 +487,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 			return
 		}
 		r = rt.noteAITurnRequest(r, rec, required)
+		r = rt.noteAgentRequest(r, rec)
 		if rt.aiControlRejects(w, r, rec, required) {
 			return
 		}
@@ -502,6 +503,11 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 		if stackVerbGranted(r) || rt.driftReadGranted(r, rec.ID) {
 			// The stack gate (or the drift read grant) already bounded this one root route.
 			abilities = append(slices.Clone(abilities), AbilityRoot)
+		}
+		// An attached allow policy must not lift an agent above its capped abilities.
+		if rec.AgentID != "" && !hasAbility(abilities, required) {
+			writeError(w, http.StatusForbidden, "token lacks the required ability (needs "+required+")")
+			return
 		}
 		allowed, err := decide(r.Context(), store.PrincipalTypeToken, rec.ID, abilities)
 		if err != nil {
@@ -555,6 +561,9 @@ func (rt *Router) pinnedOrigin(ctx context.Context, tokenID string) (rec *store.
 	gone, err := rt.tokenOwnerGone(ctx, rec)
 	if err != nil || gone {
 		return nil, false, gone
+	}
+	if err := rt.bindAgent(ctx, rec); err != nil || rec.RevokedAt != nil {
+		return nil, false, false
 	}
 	// A rotated token still works as a bearer during its grace period, its sessions do not.
 	pending, err := rt.tokenStateLoad(ctx, tokenStateRotation)

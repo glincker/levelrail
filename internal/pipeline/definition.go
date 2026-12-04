@@ -265,7 +265,9 @@ type Job struct {
 	// Artifacts lists workspace paths stored when the job succeeds and
 	// restored into the workspace of every job that needs this one.
 	Artifacts StringList `yaml:"artifacts,omitempty" json:"artifacts,omitempty"`
-	Steps     []Step     `yaml:"steps" json:"steps"`
+	// Reports lists test report files read after the job, whatever its result.
+	Reports []ReportSpec `yaml:"reports,omitempty" json:"reports,omitempty"`
+	Steps   []Step       `yaml:"steps" json:"steps"`
 	// Finally steps run after the steps above, whatever their result, within FinallyTimeout.
 	Finally        []Step   `yaml:"finally,omitempty" json:"finally,omitempty"`
 	FinallyTimeout Duration `yaml:"finally_timeout,omitempty" json:"finally_timeout,omitempty"`

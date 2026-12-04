@@ -33,6 +33,7 @@ import { PipelineFixes } from './PipelineFixes'
 import { PipelineActionButton } from './PipelineActionButton'
 import { PipelineHoldGate } from './PipelineHoldGate'
 import { PipelineJobList } from './PipelineJobList'
+import { PipelineTestReportPanel } from './PipelineTestReportPanel'
 import { PipelineRunMeta } from './PipelineRunMeta'
 import { PipelineReportLink } from './PipelineReportLink'
 import { PipelineRunLogs } from './PipelineRunLogs'
@@ -306,6 +307,9 @@ export function PipelineRunDetail({
               </span>
             ) : null}
           </h3>
+          {selected.test_report ? (
+            <PipelineTestReportPanel report={selected.test_report} />
+          ) : null}
           <PipelineStepList
             job={selected}
             step={step}

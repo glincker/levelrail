@@ -102,6 +102,11 @@ func (rt *Router) handleUpdateAIControl(w http.ResponseWriter, r *http.Request) 
 
 // handleRevokeAgentTokens handles POST /api/v1/settings/ai-control/revoke-agent-tokens.
 func (rt *Router) handleRevokeAgentTokens(w http.ResponseWriter, r *http.Request) {
+	_, _, actor, _ := rt.currentActor(r)
+	if err := rt.agents.RevokeAllAgents(r.Context(), actor); err != nil {
+		rt.internalError(w, "api: revoke agents failed", err)
+		return
+	}
 	n, err := rt.aiControl.RevokeAgentTokens(r.Context(), AIAssistantTokenName, AIAssistantAgentName)
 	if err != nil {
 		rt.internalError(w, "api: revoke agent tokens failed", err)

@@ -1,0 +1,80 @@
+package store
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"time"
+)
+
+// PipelineTestFailure is one failed test case. Text is redacted before it gets here.
+type PipelineTestFailure struct {
+	Suite   string `json:"suite,omitempty"`
+	Class   string `json:"class,omitempty"`
+	Name    string `json:"name"`
+	Kind    string `json:"kind"`
+	Message string `json:"message,omitempty"`
+	Detail  string `json:"detail,omitempty"`
+}
+
+// PipelineTestReport is the parsed test reports of one job.
+type PipelineTestReport struct {
+	RunID      string                `json:"-"`
+	JobKey     string                `json:"-"`
+	Files      int                   `json:"files"`
+	Total      int                   `json:"total"`
+	Failed     int                   `json:"failed"`
+	Errored    int                   `json:"errored"`
+	Skipped    int                   `json:"skipped"`
+	DurationMS int64                 `json:"duration_ms"`
+	Truncated  bool                  `json:"truncated,omitempty"`
+	Failures   []PipelineTestFailure `json:"failures,omitempty"`
+	Warnings   []string              `json:"warnings,omitempty"`
+	CreatedAt  time.Time             `json:"-"`
+}
+
+// SavePipelineTestReport stores or replaces a job's report.
+func (db *DB) SavePipelineTestReport(ctx context.Context, r PipelineTestReport) error {
+	failures, err := json.Marshal(r.Failures)
+	if err != nil {
+		return fmt.Errorf("store: encode test failures: %w", err)
+	}
+	warnings, err := json.Marshal(r.Warnings)
+	if err != nil {
+		return fmt.Errorf("store: encode test warnings: %w", err)
+	}
+	_, err = db.ExecContext(ctx, `INSERT OR REPLACE INTO pipeline_test_reports
+		(run_id, job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		r.RunID, r.JobKey, r.Files, r.Total, r.Failed, r.Errored, r.Skipped, r.DurationMS, r.Truncated, string(failures), string(warnings), r.CreatedAt.UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		return fmt.Errorf("store: save test report: %w", err)
+	}
+	return nil
+}
+
+// ListPipelineTestReports returns a run's reports keyed by job key.
+func (db *DB) ListPipelineTestReports(ctx context.Context, runID string) (map[string]PipelineTestReport, error) {
+	rows, err := db.QueryContext(ctx, `SELECT job_key, files, total, failed, errored, skipped, duration_ms, truncated, failures_json, warnings_json
+		FROM pipeline_test_reports WHERE run_id = ?`, runID)
+	if err != nil {
+		return nil, fmt.Errorf("store: list test reports: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]PipelineTestReport{}
+	for rows.Next() {
+		r := PipelineTestReport{RunID: runID}
+		var failures, warnings string
+		if err := rows.Scan(&r.JobKey, &r.Files, &r.Total, &r.Failed, &r.Errored, &r.Skipped, &r.DurationMS, &r.Truncated, &failures, &warnings); err != nil {
+			return nil, fmt.Errorf("store: scan test report: %w", err)
+		}
+		if err := json.Unmarshal([]byte(failures), &r.Failures); err != nil {
+			return nil, fmt.Errorf("store: decode test failures: %w", err)
+		}
+		if err := json.Unmarshal([]byte(warnings), &r.Warnings); err != nil {
+			return nil, fmt.Errorf("store: decode test warnings: %w", err)
+		}
+		out[r.JobKey] = r
+	}
+	return out, rows.Err()
+}

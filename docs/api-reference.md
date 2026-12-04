@@ -2775,6 +2775,15 @@ Routes that do not fit an existing group.
 | GET | /api/v1/iac/unmanaged | AbilityRead | handleIaCUnmanaged |
 | GET | /api/v1/topology | AbilityRead | handleGetTopology |
 | GET | /api/v1/hooks/pipeline-status/{token} | Public | handlePublicPipelineStatus |
+| GET | /api/v1/agents | Session | handleListAgents |
+| GET | /api/v1/agents/me | AbilityRead | handleGetOwnAgent |
+| GET | /api/v1/agents/{id} | Session | handleGetAgent |
+| POST | /api/v1/agents | Session | handleCreateAgent |
+| POST | /api/v1/agents/{id}/token | Session | handleIssueAgentToken |
+| POST | /api/v1/agents/{id}/suspend | Session | handleSuspendAgent |
+| POST | /api/v1/agents/{id}/resume | Session | handleResumeAgent |
+| POST | /api/v1/agents/{id}/revoke | Session | handleRevokeAgent |
+| POST | /api/v1/agents/{id}/production | Session | handleAgentProduction |
 | POST | /mcp | Public |  |
 
 ## See also

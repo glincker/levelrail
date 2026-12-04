@@ -904,6 +904,7 @@ type Router struct {
 	deployApprovalTTL            time.Duration       // 0 means "use defaultDeployApprovalTTL", set via WithDeployApprovalTTL
 	invites                      InviteStore         // always set, same "core Store interface" shape as passwordResetTokens above
 	inviteTTL                    time.Duration       // 0 means "use defaultInviteTTL", set via WithInviteTTL
+	agents                       AgentStore          // always set: AI agent identities (agents.go)
 	aiControl                    AIControlStore      // always set: the AI control gate (ai_control_gate.go) and /settings/ai-control routes
 	aiControlCache               aiControlCache      // short lived per process copy of the AI control row, invalidated on PUT
 	aiChat                       AIChatStore         // always set, same "core Store interface" shape as backupTargets above
@@ -1227,6 +1228,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		roles:                       s,
 		aiChat:                      s,
 		aiControl:                   s,
+		agents:                      s,
 		autoPlacementEnabled:        true,
 		placementPolicy:             placement.DefaultPolicy(),
 	}

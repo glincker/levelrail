@@ -152,6 +152,7 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 	if e.base.Err() != nil {
 		return
 	}
+	jr.collectTestReports(cleanupCtx)
 	jr.teardown(cleanupCtx)
 	res := outcomeSucceeded
 	switch {

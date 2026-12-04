@@ -162,10 +162,12 @@ type Config struct {
 	// FinallyTimeout is the most a job's finally block may take, and its default.
 	FinallyTimeout time.Duration
 	// FinallyLimit, when set, reads that maximum live instead.
-	FinallyLimit    func(ctx context.Context) time.Duration
-	JobTimeout      time.Duration
-	ApprovalTimeout time.Duration
-	KeepRuns        int
+	FinallyLimit func(ctx context.Context) time.Duration
+	// TestReportLimits, when set, reads the test report caps live.
+	TestReportLimits func(ctx context.Context) TestReportLimits
+	JobTimeout       time.Duration
+	ApprovalTimeout  time.Duration
+	KeepRuns         int
 	// MaxInputBytes caps one run parameter value.
 	MaxInputBytes int
 

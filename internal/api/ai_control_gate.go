@@ -271,6 +271,10 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 		kindOf := func(k, n string) (string, error) { return rt.agentEnvironmentKind(ctx, k, n) }
 		allowed, reason, err = evaluateAgentAccess(s, experimental.Enabled(experimental.AIControl), newAgentRequest(r, required), kindOf)
 	}
+	if err == nil && allowed {
+		reason, err = rt.agentProductionRefusal(ctx, rec, newAgentRequest(r, required))
+		allowed = reason == ""
+	}
 	if err != nil {
 		rt.internalError(w, "api: ai control decision failed", err, slog.String("token_id", rec.ID))
 		return true

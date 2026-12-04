@@ -1,0 +1,47 @@
+package pipeline
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
+)
+
+func TestJUnitParse(t *testing.T) {
+	rep := &store.PipelineTestReport{}
+	b := &reportBuilder{rep: rep, lim: TestReportLimits{MaxCases: 3, MaxFailures: 1}, mask: func(s string) string { return strings.ReplaceAll(s, "hunter22", "***") }}
+	doc := `<testsuites><testsuite name="s"><testcase name="ok" time="0.5"/>
+<testcase classname="c" name="bad"><failure message="got hunter22">trace hunter22</failure></testcase>
+<testcase name="skip"><skipped/></testcase><testcase name="over"><error/></testcase></testsuite></testsuites>`
+	if err := b.parseJUnit([]byte(doc)); err != nil {
+		t.Fatal(err)
+	}
+	if rep.Total != 3 || rep.Failed != 1 || rep.Skipped != 1 || !rep.Truncated || rep.DurationMS != 500 {
+		t.Fatalf("report: %+v", rep)
+	}
+	if f := rep.Failures[0]; f.Message != "got ***" || f.Detail != "trace ***" || f.Suite != "s" {
+		t.Fatalf("failure: %+v", f)
+	}
+	for _, bad := range []string{
+		`<!DOCTYPE x [<!ENTITY a "aaaa">]><testsuite/>`,
+		`<testsuite><testcase name="&a;"/></testsuite>`,
+		strings.Repeat("<a>", maxReportDepth+1),
+	} {
+		if err := b.parseJUnit([]byte(bad)); err == nil {
+			t.Fatalf("accepted %q", bad)
+		}
+	}
+}
+
+func TestJUnitReportPath(t *testing.T) {
+	for _, ok := range []string{"reports/*.xml", "junit.xml", "a/b/TEST-?.xml"} {
+		if _, _, err := splitReportPath(ok); err != nil {
+			t.Errorf("%q: %v", ok, err)
+		}
+	}
+	for _, bad := range []string{"", "/etc/*.xml", "../x.xml", "a/../../x.xml", "*/x.xml", "*.xml", "a/[.xml", "~/x.xml"} {
+		if _, _, err := splitReportPath(bad); err == nil {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+}

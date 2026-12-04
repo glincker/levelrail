@@ -278,5 +278,15 @@
     "removeBody": "Se eliminan sus pipelines y ajustes. El repositorio Git no se modifica.",
     "importHint": "¿Vienes de GitHub Actions? Convierte tus workflows en tu equipo",
     "importLabel": "Comando de importación"
+  },
+  "testReport": {
+    "title": "Resultados de las pruebas",
+    "total": "{{value}} en total",
+    "passed": "{{value}} superadas",
+    "failed": "{{value}} fallidas",
+    "errored": "{{value}} errores",
+    "skipped": "{{value}} omitidas",
+    "truncated": "Estos resultados están incompletos porque se alcanzó un límite del informe.",
+    "noDetail": "No se guardó ningún mensaje de fallo."
   }
 }

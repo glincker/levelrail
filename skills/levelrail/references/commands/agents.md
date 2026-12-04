@@ -10,6 +10,16 @@ Subcommands: skills
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
+  levelrail-cli agents list
+  levelrail-cli agents show <id>
+  levelrail-cli agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
+  levelrail-cli agents token <id>
+  levelrail-cli agents suspend|resume|revoke <id>
+  levelrail-cli agents production approve|remove <id>
+
+Agent identities are managed with a signed-in session (--username, --password), never an API token.
+The token printed by create and token is shown once. Do not paste it into prompts, chat or files in a repository.
+Production reach must be approved by an admin other than the agent's owner.
 
 Installs the agent skills built into this CLI; no npm or network needed.
 Clients: claude-code, codex, cursor, vscode, windsurf (default claude-code). --global installs under the home directory.
@@ -24,6 +34,16 @@ Subcommands: install, list
 Usage:
   levelrail-cli agents skills list
   levelrail-cli agents skills install [client] [--global] [--dir PATH] [--skill NAME] [--force] [--dry-run] [--json]
+  levelrail-cli agents list
+  levelrail-cli agents show <id>
+  levelrail-cli agents create --name NAME --client KIND [--ability read]... [--days N] [--production]
+  levelrail-cli agents token <id>
+  levelrail-cli agents suspend|resume|revoke <id>
+  levelrail-cli agents production approve|remove <id>
+
+Agent identities are managed with a signed-in session (--username, --password), never an API token.
+The token printed by create and token is shown once. Do not paste it into prompts, chat or files in a repository.
+Production reach must be approved by an admin other than the agent's owner.
 
 Installs the agent skills built into this CLI; no npm or network needed.
 Clients: claude-code, codex, cursor, vscode, windsurf (default claude-code). --global installs under the home directory.

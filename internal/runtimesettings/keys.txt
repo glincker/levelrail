@@ -37,6 +37,8 @@ advisor.auto_verify_minutes
 advisor.idle_hours
 advisor.node_prices
 agent.fence_required
+agent.identity_default_days
+agent.identity_max_days
 alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
 alerts.advisory_min_severity
@@ -760,6 +762,11 @@ pipelines.status_links
 pipelines.step_cache.max_bytes
 pipelines.step_cache.ttl
 pipelines.stream_poll
+pipelines.test_reports.check_failures
+pipelines.test_reports.max_bytes
+pipelines.test_reports.max_cases
+pipelines.test_reports.max_failures
+pipelines.test_reports.max_files
 placement.affinity_max_terms
 policy.image_signature_cache_minutes
 policy.image_signature_timeout_seconds

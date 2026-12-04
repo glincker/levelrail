@@ -101,6 +101,14 @@ func otherTeamPath(pattern string) string {
 // tenantSessionOnly are routes outside the team gate (requireAuth or public)
 // a tenant may reach; each must only touch the caller's own records.
 var tenantSessionOnly = map[string]string{
+	"GET /api/v1/agents":                                       "lists only the caller's own AI agents",
+	"GET /api/v1/agents/{id}":                                  "the caller's own agent, 404 for anyone else's",
+	"POST /api/v1/agents":                                      "creates an agent owned by the caller, capped at the caller's own abilities",
+	"POST /api/v1/agents/{id}/production":                      "needs a root admin other than the owner; others see 404 or 403",
+	"POST /api/v1/agents/{id}/resume":                          "owner only, 404 for anyone else's agent",
+	"POST /api/v1/agents/{id}/revoke":                          "owner or root admin, 404 for anyone else's agent",
+	"POST /api/v1/agents/{id}/suspend":                         "owner or root admin, 404 for anyone else's agent",
+	"POST /api/v1/agents/{id}/token":                           "owner only, 404 for anyone else's agent",
 	"GET /api/v1/account/avatar":                               "the caller's own uploaded photo",
 	"POST /api/v1/account/avatar/import":                       "fetches a public https image and replaces only the caller's own photo",
 	"PUT /api/v1/account/avatar":                               "replaces only the caller's own photo",

@@ -74,6 +74,14 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		RestrictedPidsLimit: func(ctx context.Context) int64 {
 			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineRestrictedPids))
 		},
+		TestReportLimits: func(ctx context.Context) pipeline.TestReportLimits {
+			return pipeline.TestReportLimits{
+				MaxBytes:    int64(acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxBytes)),
+				MaxFiles:    acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFiles),
+				MaxCases:    acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxCases),
+				MaxFailures: acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFailures),
+			}
+		},
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,
 		NamePrefix: b.ShortName,
