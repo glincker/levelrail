@@ -427,3 +427,21 @@ func TestResourceAdvisor_HostMemoryThreshold(t *testing.T) {
 		})
 	}
 }
+
+func TestAdvisorFindings_ExpiredContextIsNotCached(t *testing.T) {
+	rt := &Router{advisor: newAdvisorCache()}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := rt.advisorFindings(ctx); err == nil {
+		t.Fatal("want error")
+	}
+	if !rt.advisor.at.IsZero() {
+		t.Fatal("an expired read was cached")
+	}
+	now := time.Unix(1000, 0)
+	rt.advisor.refreshFailed(now, time.Minute)
+	rt.advisor.refreshFailed(now, time.Minute)
+	if got := rt.advisor.retryAt.Sub(now); got != 4*time.Minute {
+		t.Fatalf("backoff = %s, want 4m", got)
+	}
+}

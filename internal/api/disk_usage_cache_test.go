@@ -57,3 +57,23 @@ func TestCachedDiskUsager_ErrorsNotCached(t *testing.T) {
 		t.Fatalf("inner calls = %d, want 2 (errors must not be cached)", inner.calls)
 	}
 }
+
+func TestCachedDiskUsager_RepeatedFailuresBackOff(t *testing.T) {
+	inner := &countingDiskUsager{err: errors.New("daemon slow")}
+	cache := newCachedDiskUsager(inner, time.Minute)
+	now := time.Unix(1000, 0)
+	cache.now = func() time.Time { return now }
+	for i := 0; i < 5; i++ {
+		if _, err := cache.DiskUsage(context.Background()); err == nil {
+			t.Fatal("want error")
+		}
+	}
+	if inner.calls != 2 {
+		t.Fatalf("inner calls while backing off = %d, want 2", inner.calls)
+	}
+	now = now.Add(2 * time.Minute)
+	inner.err = nil
+	if _, err := cache.DiskUsage(context.Background()); err != nil || inner.calls != 3 {
+		t.Fatalf("after hold: err %v, calls %d", err, inner.calls)
+	}
+}

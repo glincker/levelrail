@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/costestimate"
@@ -163,25 +164,17 @@ func toRightsizingSamples(samples []telemetry.Sample) []rightsizing.Sample {
 }
 
 // findOOMEvidence looks for the most recent log line matching a known
-// OOM-kill pattern (diagnose.OOMLogPatterns, the same signal
-// handleDiagnoseApp's own possible_oom_kill signature already relies on)
-// within [from, to]. Best-effort: no telemetry, or a query failure for
-// one pattern, just means that pattern contributes no evidence, never a
-// reason to fail the whole recommendation.
+// OOM-kill pattern (diagnose.OOMLogPatterns) within [from, to]. Best-effort:
+// a query failure just means no evidence, never a failed recommendation.
 func (rt *Router) findOOMEvidence(ctx context.Context, name, resourceID string, from, to time.Time) *rightsizing.OOMEvidence {
-	var best *telemetry.LogEntry
-	for _, pattern := range diagnose.OOMLogPatterns {
-		entries, err := rt.telemetry.QueryLogs(ctx, resourceID, from, to, telemetry.QuoteLogPhrase(pattern))
-		if err != nil {
-			rt.logger.Warn("api: resource recommendation: query oom logs failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("pattern", pattern))
-			continue
-		}
-		for i := range entries {
-			e := &entries[i]
-			if best == nil || e.Timestamp.After(best.Timestamp) {
-				best = e
-			}
-		}
+	phrases := make([]string, len(diagnose.OOMLogPatterns))
+	for i, pattern := range diagnose.OOMLogPatterns {
+		phrases[i] = telemetry.QuoteLogPhrase(pattern)
+	}
+	// One search for all patterns: each separate search reads the index again.
+	best, err := telemetry.LatestLogMatch(ctx, rt.telemetry, resourceID, from, to, strings.Join(phrases, " OR "))
+	if err != nil && ctx.Err() == nil {
+		rt.logger.Warn("api: resource recommendation: query oom logs failed", slog.String("error", err.Error()), slog.String("name", name))
 	}
 	if best == nil {
 		return nil
