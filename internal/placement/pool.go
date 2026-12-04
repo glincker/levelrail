@@ -6,3 +6,5 @@ const (
 	PoolTrusted   = "trusted"
 	PoolUntrusted = "untrusted"
 )
+
+// ref: 330ad720e4f9

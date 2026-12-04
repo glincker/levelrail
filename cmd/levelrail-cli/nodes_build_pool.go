@@ -12,6 +12,7 @@ const poolNone = "none"
 
 // runNodesBuildPool implements "nodes build-pool <node> <trusted|untrusted|none>", keeping the other labels.
 func runNodesBuildPool(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 5ed147469e49
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes build-pool", "print labels as JSON", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, nodesBuildPoolUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)

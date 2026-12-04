@@ -22,6 +22,7 @@ func (e *WaitError) Error() string { return e.Reason }
 
 // ParseRunsOn turns "key" and "key=value" entries into wanted node labels; an empty value means any.
 func ParseRunsOn(entries []string) (map[string]string, error) {
+	// ref: e7a74a86b575
 	if len(entries) == 0 {
 		return nil, nil
 	}

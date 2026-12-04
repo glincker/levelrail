@@ -27,6 +27,7 @@ type PipelineNodes struct {
 // FilterPipelineNodes narrows nodes by a job's labels and the run's trust. Without
 // pool labels and runs_on it returns every node, as before pools existed.
 func FilterPipelineNodes(nodes []NodeInfo, labels map[string]string, isolated bool) PipelineNodes {
+	// ref: fe6bf6564812
 	pooled := false
 	for _, n := range nodes {
 		pooled = pooled || (!n.Local && n.Labels[PoolLabel] == PoolUntrusted)
