@@ -1095,7 +1095,7 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	sendErr := e.revealRuleTarget(ctx, &r)
 	if sendErr == nil {
 		if r.NotifyKind == NotifyWebpush {
-			ctx = WithPushAudience(ctx, withChannelProject(ctx, e.rules, r.ChannelID, resolvePushAudience(ctx, e.rules, r.ResourceID)))
+			ctx = WithPushAudience(ctx, withChannelProject(ctx, e.rules, r.ChannelID, resolvePushAudience(ctx, e.domainApps, r.ResourceID)))
 			ctx = resolvePushApp(ctx, e.domainApps, r.ResourceID)
 		}
 		if ts, ok := e.rules.(channelTemplateSource); ok {

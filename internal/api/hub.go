@@ -155,7 +155,10 @@ func (rt *Router) handleGetHub(w http.ResponseWriter, r *http.Request) {
 		last := rows[len(rows)-1]
 		resp.NextCursor = encodeRunCursor(last.at, last.id)
 	}
-	resp.Nodes = rt.hubNodes(ctx, access)
+	if resp.Nodes, err = rt.hubNodes(r, access); err != nil {
+		rt.internalError(w, "api: hub nodes failed", err)
+		return
+	}
 	writeJSON(w, http.StatusOK, resp)
 }
 
@@ -254,16 +257,16 @@ func (rt *Router) hubPipelines(ctx context.Context, access callerAccess, f store
 	return out, scanned, nil
 }
 
-// hubNodes lists build nodes only for callers who can read the runner list; last build apps are cut to readable ones.
-func (rt *Router) hubNodes(ctx context.Context, access callerAccess) []buildRunnerResource {
+// hubNodes lists build nodes only for callers who can read the runner list; last build apps are cut to visible ones.
+func (rt *Router) hubNodes(r *http.Request, access callerAccess) ([]buildRunnerResource, error) {
 	if !hasAbility(access.abilities, AbilityRead) {
-		return []buildRunnerResource{}
+		return []buildRunnerResource{}, nil
 	}
-	nodes := rt.buildRunnersView(ctx).Runners
-	for i := range nodes {
-		if nodes[i].LastBuildApp != "" && !access.can(AbilityRead, nodes[i].LastBuildApp) {
-			nodes[i].LastBuildApp, nodes[i].LastBuildStat, nodes[i].LastBuildAt = "", "", nil
-		}
+	visible, err := rt.hubQueueAccess(r)
+	if err != nil {
+		return nil, err
 	}
-	return nodes
+	nodes := rt.buildRunnersView(r.Context()).Runners
+	hideUnseenLastBuilds(nodes, visible.canSee)
+	return nodes, nil
 }

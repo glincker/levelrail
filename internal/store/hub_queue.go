@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -87,13 +88,20 @@ func (db *DB) hubRuns(ctx context.Context, where string, args ...any) ([]HubRun,
 	return out, rows.Err()
 }
 
-// ListHubActiveJobs returns the unfinished jobs of every active pipeline run.
-func (db *DB) ListHubActiveJobs(ctx context.Context) ([]HubJob, error) {
+// ListHubActiveJobs returns the unfinished jobs of the named active pipeline runs.
+func (db *DB) ListHubActiveJobs(ctx context.Context, runIDs []string) ([]HubJob, error) {
+	if len(runIDs) == 0 {
+		return nil, nil
+	}
+	ids, err := json.Marshal(runIDs)
+	if err != nil {
+		return nil, fmt.Errorf("store: marshal hub run ids: %w", err)
+	}
 	rows, err := db.reader().QueryContext(ctx, `
 		SELECT j.run_id, j.job_key, j.node_id, j.status, j.reason, j.started_at
 		FROM pipeline_jobs j JOIN pipeline_runs r ON r.id = j.run_id
-		WHERE `+hubActiveRuns+` AND j.status IN ('queued', 'pending', 'running', 'waiting_approval')
-		ORDER BY j.rowid`)
+		WHERE j.run_id IN (SELECT value FROM json_each(?)) AND `+hubActiveRuns+` AND j.status IN ('queued', 'pending', 'running', 'waiting_approval')
+		ORDER BY j.rowid`, string(ids))
 	if err != nil {
 		return nil, fmt.Errorf("store: list hub pipeline jobs: %w", err)
 	}
