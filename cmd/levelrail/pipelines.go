@@ -314,7 +314,7 @@ func (a *pipelineActions) gated(ctx context.Context, service string) (bool, erro
 	return status.Frozen, nil
 }
 
-func (a *pipelineActions) push(ctx context.Context, service, image, strategy string, log func(string)) (store.DesiredService, error) {
+func (a *pipelineActions) push(ctx context.Context, service, image, strategy string, log func(string), prep ...func(store.DesiredService) store.DesiredService) (store.DesiredService, error) {
 	svc, err := a.db.GetDesiredService(ctx, service)
 	if err != nil {
 		return store.DesiredService{}, fmt.Errorf("load service %q: %w", service, err)
@@ -346,6 +346,9 @@ func (a *pipelineActions) push(ctx context.Context, service, image, strategy str
 		return store.DesiredService{}, &deploy.FrozenError{Status: status}
 	}
 	log(fmt.Sprintf("deploying %s to %s", service, image))
+	for _, p := range prep {
+		*svc = p(*svc)
+	}
 	return deploy.ImageTrigger{
 		Store: a.db, Nudger: a.nudger, Resolver: a.resolver, Ordered: a.db, Sequencer: a.db,
 		Logger: a.logger, Source: store.DeployAttemptSourceImage, Automatic: true, Locks: a.db,
@@ -508,7 +511,10 @@ func (a *pipelineActions) Rollback(ctx context.Context, service string, log func
 			}
 		}
 	}
-	if _, err := a.push(ctx, service, image, "", log); err != nil {
+	withProcesses := func(s store.DesiredService) store.DesiredService {
+		return deploy.RollbackProcesses(s, attempts, attempt.ID, image)
+	}
+	if _, err := a.push(ctx, service, image, "", log, withProcesses); err != nil {
 		undo()
 		return "", err
 	}

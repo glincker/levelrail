@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/secretmask"
+
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // DeployAttempt is one row-per-attempt entry in the deploy_attempts
@@ -160,6 +162,10 @@ type DeployAttemptSnapshot struct {
 	Strategy string            `json:"strategy,omitempty"`
 	Volumes  []ServiceVolume   `json:"volumes,omitempty"`
 	Labels   map[string]string `json:"labels,omitempty"`
+	// Processes is the web, worker and release config this attempt ran with.
+	// Without ProcessesRecorded the attempt predates the capture.
+	Processes         map[string]spec.Process `json:"processes,omitempty"`
+	ProcessesRecorded bool                    `json:"processes_recorded,omitempty"`
 }
 
 // NewDeployAttemptSnapshot builds svc's config snapshot at the moment a
@@ -211,7 +217,7 @@ func NewDeployAttemptSnapshot(svc DesiredService) DeployAttemptSnapshot {
 		hostPort = &p
 	}
 
-	return DeployAttemptSnapshot{
+	snap := DeployAttemptSnapshot{
 		Env:         env,
 		Port:        svc.Port,
 		HostPort:    hostPort,
@@ -224,6 +230,11 @@ func NewDeployAttemptSnapshot(svc DesiredService) DeployAttemptSnapshot {
 		Volumes:     svc.Volumes,
 		Labels:      svc.Labels,
 	}
+	// Only a save that replaces the definitions knows them here; the store records the rest.
+	if svc.ProcessUpdate != nil {
+		snap.Processes, snap.ProcessesRecorded = *svc.ProcessUpdate, true
+	}
+	return snap
 }
 
 // Deploy attempt lifecycle. There is no "pending" state distinct from
@@ -414,6 +425,9 @@ func (db *DB) FinishDeployAttempt(ctx context.Context, id, status string, finish
 		return db.requireDeployAttempt(ctx, id)
 	}
 	if status == DeployAttemptStatusSucceeded {
+		if err := recordAttemptProcesses(ctx, db.ExecContext, id, false); err != nil {
+			return err
+		}
 		db.notifyAttempt(ctx, id)
 	}
 	return nil

@@ -21,6 +21,7 @@ import (
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -157,7 +158,11 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rt.applyDeploy(w, r, *existing, req, "")
+	target := *existing
+	if req.Rollback {
+		target = rt.withRollbackProcesses(r.Context(), target, "", req.Image)
+	}
+	rt.applyDeploy(w, r, target, req, "")
 }
 
 const errCodeInvalidImageRef = "invalid_image_reference"
@@ -404,6 +409,13 @@ func (s deployTriggerImageStore) GetDesiredService(ctx context.Context, name str
 	return s.rt.apps.GetDesiredService(ctx, name)
 }
 
+func (s deployTriggerImageStore) GetServiceProcesses(ctx context.Context, name string) (map[string]spec.Process, error) {
+	if ps, ok := s.rt.apps.(processAPIStore); ok {
+		return ps.GetServiceProcesses(ctx, name)
+	}
+	return nil, nil
+}
+
 func (s deployTriggerImageStore) SaveDeployAttempt(ctx context.Context, a store.DeployAttempt) error {
 	return s.rt.deployAttempts.SaveDeployAttempt(ctx, a)
 }
@@ -576,6 +588,7 @@ func (rt *Router) setDesiredImage(ctx context.Context, existing store.DesiredSer
 	build := func(base store.DesiredService) store.DesiredService {
 		next := base
 		next.Image = image
+		next.ProcessUpdate, next.SkipRelease = existing.ProcessUpdate, existing.SkipRelease
 		next.EnvDirty = !store.EnvColumnsEqual(existing, base)
 		// Template grants belong to the template's own image; another image must not inherit them.
 		if !docker.ImageIdentityMatches(existing.Image, image) {

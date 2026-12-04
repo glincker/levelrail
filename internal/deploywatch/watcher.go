@@ -331,6 +331,9 @@ func (w *Watcher) trip(ctx context.Context, svc *store.DesiredService, attempt *
 	}
 	restored, ref, safe := deploy.RollbackDesired(*svc, *target, pin)
 	rollbackDetail := fmt.Sprintf("%s: %s", reason, message)
+	if restored.RollbackNote != "" {
+		rollbackDetail += "; " + restored.RollbackNote
+	}
 	if !safe && !w.tagStillMatches(ctx, *target) {
 		msg := fmt.Sprintf("deploy %s has no rollback pin or digest and tag %s no longer matches its content", target.ID, target.Image)
 		w.record(ctx, attempt, deploysafety.PhaseRollback, deploysafety.StatusFailed, deploysafety.ReasonNoRollbackTarget, msg)

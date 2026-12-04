@@ -451,7 +451,7 @@ func (rt *Router) prCommandRollback(ctx context.Context, name string, ev webhook
 	if status != 0 {
 		return "Rollback not possible: " + codeSpan(msg) + "."
 	}
-	restored := deploy.RestoreSnapshot(*existing, target.Snapshot)
+	restored := deploy.RestoreAttempt(*existing, *target)
 	if deploy.LocalOnlyRef(pin, ref) {
 		restored.PullPolicy = ""
 	}

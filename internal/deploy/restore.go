@@ -1,7 +1,10 @@
 package deploy
 
 import (
+	"maps"
+
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -15,10 +18,10 @@ func snapshotRecorded(snap store.DeployAttemptSnapshot) bool {
 // strategy, resources and labels onto current. Secret references, domains,
 // volumes and host ports stay current: rolling them back can cut traffic or data.
 func RestoreSnapshot(current store.DesiredService, snap store.DeployAttemptSnapshot) store.DesiredService {
+	out := restoreProcesses(current, snap)
 	if !snapshotRecorded(snap) {
-		return current
+		return out
 	}
-	out := current
 	inSnap := make(map[string]bool, len(snap.Env))
 	env := make(map[string]string, len(current.Env))
 	for _, k := range snap.Env {
@@ -55,11 +58,67 @@ func RestoreSnapshot(current store.DesiredService, snap store.DeployAttemptSnaps
 	return out
 }
 
+// restoreProcesses sets the definitions snap ran with, added and removed ones
+// included. An attempt without a capture keeps the current definitions.
+func restoreProcesses(current store.DesiredService, snap store.DeployAttemptSnapshot) store.DesiredService {
+	if !snap.ProcessesRecorded {
+		return current
+	}
+	procs := maps.Clone(snap.Processes)
+	if procs == nil {
+		procs = map[string]spec.Process{}
+	}
+	current.ProcessUpdate = &procs
+	return current
+}
+
+// legacyProcessesNote tells the operator a rollback could not restore workers.
+const legacyProcessesNote = "worker processes kept: that deploy predates process snapshots"
+
+// MarkRollback keeps a rollback to a release that already served from running
+// its release command again, even when it deploys a pinned reference.
+func MarkRollback(next *store.DesiredService, target store.DeployAttempt) {
+	if target.RolloutState == store.RolloutStateServing || target.RolloutState == store.RolloutStateSuperseded {
+		next.SkipRelease = true
+	}
+}
+
+// RestoreAttempt is current restored to target's config and processes.
+func RestoreAttempt(current store.DesiredService, target store.DeployAttempt) store.DesiredService {
+	out := RestoreSnapshot(current, target.Snapshot)
+	MarkRollback(&out, target)
+	if !target.Snapshot.ProcessesRecorded {
+		out.RollbackNote = legacyProcessesNote
+	}
+	return out
+}
+
+// RollbackProcesses is for rollbacks that only change the image: it restores
+// the processes of the attempt that deployed image, found by id or reference
+// among attempts (newest first). Config stays current.
+func RollbackProcesses(current store.DesiredService, attempts []store.DeployAttempt, id, image string) store.DesiredService {
+	for _, a := range attempts {
+		if a.Status != store.DeployAttemptStatusSucceeded {
+			continue
+		}
+		if ref, _ := RollbackRef(a, nil); a.ID != id && (id != "" || (a.Image != image && ref != image)) {
+			continue
+		}
+		out := restoreProcesses(current, a.Snapshot)
+		MarkRollback(&out, a)
+		if !a.Snapshot.ProcessesRecorded {
+			out.RollbackNote = legacyProcessesNote
+		}
+		return out
+	}
+	return current
+}
+
 // RollbackDesired is current restored to target's config, plus the image
 // reference to deploy it with. A pinned local tag never exists in any
 // registry, so an always-pull policy is cleared when the pin is used.
 func RollbackDesired(current store.DesiredService, target store.DeployAttempt, pin *store.RollbackPin) (svc store.DesiredService, ref string, contentSafe bool) {
-	svc = RestoreSnapshot(current, target.Snapshot)
+	svc = RestoreAttempt(current, target)
 	ref, contentSafe = RollbackRef(target, pin)
 	if LocalOnlyRef(pin, ref) {
 		svc.PullPolicy = ""

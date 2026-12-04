@@ -350,7 +350,7 @@ func MaybeAutoRollback(ctx context.Context, st AutoRollbackStore, nudger deploy.
 		return
 	}
 
-	if _, err := deploy.TriggerImageDeploy(ctx, st, nudger, *svc, image, store.DeployAttemptSourceAutoRollback, logger); err != nil {
+	if _, err := deploy.TriggerImageDeploy(ctx, st, nudger, deploy.RollbackProcesses(*svc, attempts, "", image), image, store.DeployAttemptSourceAutoRollback, logger); err != nil {
 		logger.Error("alerting: crashloop auto-rollback: trigger deploy failed", slog.String("name", name), slog.String("image", image), slog.String("error", err.Error()))
 		return
 	}

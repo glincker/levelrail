@@ -136,6 +136,7 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 		}
 		defer release()
 	}
+	desired.ProcessAttemptID = req.AttemptID
 	if held, err := p.holdForLock(ctx, req, desired); held || err != nil {
 		return held, err
 	}

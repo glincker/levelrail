@@ -83,6 +83,36 @@ func saveProcessesTx(ctx context.Context, tx *sql.Tx, service, newKey string, p 
 	return nil
 }
 
+// recordAttemptProcesses copies the service's stored definitions into an
+// attempt's snapshot. Without overwrite an earlier capture wins.
+func recordAttemptProcesses(ctx context.Context, exec func(context.Context, string, ...any) (sql.Result, error), id string, overwrite bool) error {
+	if _, err := exec(ctx, `UPDATE deploy_attempts SET config_snapshot = json_set(COALESCE(NULLIF(config_snapshot, ''), '{}'),
+		'$.processes_recorded', json('true'),
+		'$.processes', json(COALESCE((SELECT config FROM service_processes WHERE service_name = deploy_attempts.service_name), '{}')))
+		WHERE id = ? AND (? OR COALESCE(json_extract(NULLIF(config_snapshot, ''), '$.processes_recorded'), 0) = 0)`, id, overwrite); err != nil {
+		return fmt.Errorf("record attempt processes: %w", err)
+	}
+	return nil
+}
+
+// applySaveProcesses is the process side of a desired save, in its transaction.
+func applySaveProcesses(ctx context.Context, tx *sql.Tx, svc DesiredService) error {
+	if svc.ProcessUpdate != nil {
+		if err := saveProcessesTx(ctx, tx, svc.Name, svc.ReleaseKey(), *svc.ProcessUpdate); err != nil {
+			return err
+		}
+	}
+	if svc.SkipRelease {
+		if err := markReleaseSkipped(ctx, tx.ExecContext, svc.Name, svc.ReleaseKey()); err != nil {
+			return err
+		}
+	}
+	if svc.ProcessAttemptID == "" {
+		return nil
+	}
+	return recordAttemptProcesses(ctx, tx.ExecContext, svc.ProcessAttemptID, true)
+}
+
 // markLiveReleaseSkipped covers a release command being newly declared: the
 // image already live never runs it.
 func markLiveReleaseSkipped(ctx context.Context, tx *sql.Tx, service, newKey string) error {

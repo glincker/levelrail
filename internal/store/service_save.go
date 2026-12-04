@@ -187,10 +187,8 @@ func (db *DB) saveDesiredService(ctx context.Context, svc DesiredService, inTx f
 		_ = tx.Rollback() // no-op if Commit already succeeded
 	}()
 
-	if svc.ProcessUpdate != nil {
-		if err := saveProcessesTx(ctx, tx, svc.Name, svc.ReleaseKey(), *svc.ProcessUpdate); err != nil {
-			return fmt.Errorf("store: save service %q: %w", svc.Name, err)
-		}
+	if err := applySaveProcesses(ctx, tx, svc); err != nil {
+		return fmt.Errorf("store: save service %q: %w", svc.Name, err)
 	}
 	if inTx != nil {
 		if err := inTx(tx); err != nil {

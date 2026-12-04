@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploytrace"
@@ -77,6 +78,8 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 	build := func(base store.DesiredService) store.DesiredService {
 		next := base
 		resolution.apply(&next)
+		// A rollback's processes land in the same save as its image.
+		next.ProcessUpdate, next.SkipRelease = existing.ProcessUpdate, existing.SkipRelease
 		// Env changed since the snapshot was read: keep the latch so the new keys reach a container.
 		next.EnvDirty = !store.EnvColumnsEqual(existing, base)
 		// Template grants belong to the template's own image; another image must not inherit them.
@@ -116,7 +119,8 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 		source = store.DeployAttemptSourceImage
 	}
 	deploytrace.ConfigStep(ctx, tr, updated)
-	if id := recordImageDeployAttempt(ctx, t.Store, updated, resolution, seq, source, t.Reason, heldID, t.RerunOf, logger); id != "" {
+	reason := t.reasonWithNote(ctx, existing, logger)
+	if id := recordImageDeployAttempt(ctx, t.Store, updated, resolution, seq, source, reason, heldID, t.RerunOf, logger); id != "" {
 		if sink, ok := t.Store.(deploytrace.Sink); ok {
 			tr.Flush(ctx, sink, id, existing.Name)
 		}
@@ -126,6 +130,24 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 		t.Nudger.Nudge()
 	}
 	return updated, nil
+}
+
+// reasonWithNote adds a rollback's caveat to the attempt reason when the app
+// has processes it applies to. Auto rollback reasons are codes and stay as is.
+func (t ImageTrigger) reasonWithNote(ctx context.Context, svc store.DesiredService, logger *slog.Logger) string {
+	r, ok := t.Store.(processReader)
+	if svc.RollbackNote == "" || !ok {
+		return t.Reason
+	}
+	procs, err := r.GetServiceProcesses(ctx, svc.Name)
+	if err != nil || len(procs) == 0 {
+		return t.Reason
+	}
+	logger.Warn("deploy: rollback kept the current processes", slog.String("name", svc.Name), slog.String("detail", svc.RollbackNote))
+	if t.Source == store.DeployAttemptSourceAutoRollback {
+		return t.Reason
+	}
+	return strings.TrimSpace(t.Reason + " (" + svc.RollbackNote + ")")
 }
 
 // reload re-reads a service for a stale-save retry; stores without a reader never produce a stale error.
