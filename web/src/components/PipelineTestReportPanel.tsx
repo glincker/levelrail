@@ -69,3 +69,5 @@ export function PipelineTestReportPanel({
     </section>
   )
 }
+
+// ref: 1049e4c6b951

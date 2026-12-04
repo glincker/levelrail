@@ -17,6 +17,7 @@ type pipelineTestReportStore interface {
 
 // pipelineTestReports is best effort: a read problem never hides the run itself.
 func (rt *Router) pipelineTestReports(ctx context.Context, runID string) map[string]store.PipelineTestReport {
+	// ref: 26878c11fffa
 	st, ok := rt.pipelineStore.(pipelineTestReportStore)
 	if !ok {
 		return nil

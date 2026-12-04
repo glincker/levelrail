@@ -7,6 +7,7 @@ const (
 )
 
 func init() {
+	// ref: 6c52952ddbb8
 	Register(Definition{
 		Key: KeyAgentIdentityDefaultDays, Category: CategorySecurity, Kind: KindInt, Default: "30",
 		Env: "APP_AGENT_IDENTITY_DEFAULT_DAYS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 90),

@@ -10,6 +10,7 @@ import (
 )
 
 func printTestReport(out io.Writer, r *apiclient.PipelineTestReport) {
+	// ref: 0fee119ca8ea
 	if r == nil {
 		return
 	}

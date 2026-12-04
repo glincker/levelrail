@@ -24,6 +24,7 @@ const reportTarOverhead = 4096
 // collectTestReports reads a job's declared reports out of its container, whatever
 // the job's result. It never changes that result: problems become warnings.
 func (jr *jobRun) collectTestReports(ctx context.Context) {
+	// ref: ff7211281aa8
 	st, ok := jr.e.cfg.Store.(testReportStore)
 	jr.mu.Lock()
 	cid := jr.containerID

@@ -10,6 +10,7 @@ const (
 )
 
 func init() {
+	// ref: 2a37459ecf69
 	registerLimit(Definition{
 		Key: KeyPipelineReportMaxBytes, Category: CategoryDeploys, Default: "8388608", Env: "APP_PIPELINE_REPORT_MAX_BYTES", Apply: ApplyLive,
 		Title:       "Pipeline test reports: size limit",

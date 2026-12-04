@@ -1244,7 +1244,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/agent-update/rollout/abort", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRolloutControl", Description: ""},
 	{Method: "POST", Path: "/api/v1/agent-update/rollout/pause", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRolloutControl", Description: ""},
 	{Method: "POST", Path: "/api/v1/agent-update/rollout/resume", Ability: "AbilityRoot", Group: "Other", Handler: "handleAgentUpdateRolloutControl", Description: ""},
-	{Method: "GET", Path: "/api/v1/agents", Ability: "Session", Group: "Other", Handler: "handleListAgents", Description: ""},
+	{Method: "GET", Path: "/api/v1/agents", Ability: "Session", Group: "Other", Handler: "handleListAgents", Description: "ref: cbf9073b9370"},
 	{Method: "POST", Path: "/api/v1/agents", Ability: "Session", Group: "Other", Handler: "handleCreateAgent", Description: ""},
 	{Method: "GET", Path: "/api/v1/agents/me", Ability: "AbilityRead", Group: "Other", Handler: "handleGetOwnAgent", Description: ""},
 	{Method: "GET", Path: "/api/v1/agents/{id}", Ability: "Session", Group: "Other", Handler: "handleGetAgent", Description: ""},

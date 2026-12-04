@@ -5,6 +5,7 @@ import "net/http"
 // registerAgentRoutes wires AI agent identities. Every change is session only,
 // so no token (agent or not) can create an agent, mint its token or approve it.
 func (rt *Router) registerAgentRoutes(mux *http.ServeMux) {
+	// ref: cbf9073b9370
 	mux.HandleFunc("GET /api/v1/agents", rt.sessionOrRootToken(rt.handleListAgents))
 	mux.HandleFunc("GET /api/v1/agents/me", rt.requireAbility(AbilityRead, rt.handleGetOwnAgent))
 	mux.HandleFunc("GET /api/v1/agents/{id}", rt.sessionOrRootToken(rt.handleGetAgent))

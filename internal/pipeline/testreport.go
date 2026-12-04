@@ -48,6 +48,7 @@ var errReportDirective = errors.New("document type declarations are not allowed"
 
 // splitReportPath validates a report path and returns its literal directory and file pattern.
 func splitReportPath(p string) (dir, pattern string, err error) {
+	// ref: a9bb013d96be
 	// Wildcards are masked so the shared workspace confinement rules apply to the rest.
 	if _, err := cleanArtifactPath(strings.NewReplacer("*", "_", "?", "_", "[", "_").Replace(p)); err != nil {
 		return "", "", errors.New("report path must name a file inside the workspace, relative with no parent segments")

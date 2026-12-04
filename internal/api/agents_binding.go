@@ -19,6 +19,7 @@ var agentGrantableAbilities = []string{AbilityRead, AbilityReadSensitive, Abilit
 
 // capAgentAbilities is the token's abilities limited to the agent ceiling and to what the owner holds now.
 func capAgentAbilities(token, ceiling, owner []string) []string {
+	// ref: b0323faa55ff
 	out := []string{}
 	for _, a := range agentGrantableAbilities {
 		if hasAbility(token, a) && slices.Contains(ceiling, a) && hasAbility(owner, a) {

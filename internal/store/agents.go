@@ -42,6 +42,7 @@ const agentColumns = `a.id, a.owner_user_id, a.name, a.client_kind, a.descriptio
 
 // SaveAgent inserts a new agent.
 func (db *DB) SaveAgent(ctx context.Context, a Agent) error {
+	// ref: 65e1ea20cbd0
 	abilities, err := json.Marshal(nonNilSlice(a.Abilities))
 	if err != nil {
 		return fmt.Errorf("store: marshal agent abilities: %w", err)

@@ -95,6 +95,7 @@ type agentProductionRequest struct {
 }
 
 func (rt *Router) agentLifetimeDays(ctx context.Context) (def, maxDays int) {
+	// ref: 813d35617b84
 	def, maxDays = 30, 90
 	if rt.runtimeSettings != nil {
 		if n := rt.runtimeSettings.Int(ctx, runtimesettings.KeyAgentIdentityMaxDays); n > 0 {

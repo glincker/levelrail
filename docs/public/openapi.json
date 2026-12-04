@@ -1367,7 +1367,7 @@
     },
     "/api/v1/agents": {
       "get": {
-        "description": "Requires a signed-in dashboard session.",
+        "description": "ref: cbf9073b9370\n\nRequires a signed-in dashboard session.",
         "operationId": "handleListAgents",
         "responses": {
           "200": {
@@ -1414,7 +1414,7 @@
             "sessionAuth": []
           }
         ],
-        "summary": "List Agents",
+        "summary": "ref: cbf9073b9370",
         "tags": [
           "Other"
         ],

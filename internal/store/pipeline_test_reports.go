@@ -35,6 +35,7 @@ type PipelineTestReport struct {
 
 // SavePipelineTestReport stores or replaces a job's report.
 func (db *DB) SavePipelineTestReport(ctx context.Context, r PipelineTestReport) error {
+	// ref: 7cf7bd6712b3
 	failures, err := json.Marshal(r.Failures)
 	if err != nil {
 		return fmt.Errorf("store: encode test failures: %w", err)
