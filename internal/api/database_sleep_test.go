@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbsleep"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -156,5 +157,53 @@ func TestDatabaseSleepEndsOnOtherStops(t *testing.T) {
 		if d, err = db.GetDesiredDatabase(ctx, "main"); err != nil || !d.Suspended {
 			t.Fatalf("%s: wake started a stopped database: %+v, %v", path, d, err)
 		}
+	}
+}
+
+func TestDatabaseSleepSerializesManualStopStart(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ path, body string }{
+		{"databases/main/stop", ""},
+		{"databases/main/start", ""},
+		{"databases/bulk", `{"action":"stop","names":["main"],"confirm_count":1}`},
+	} {
+		unlock := dbsleep.Lock("main")
+		done := make(chan struct{})
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/"+c.path, c.body)
+		go func() {
+			defer close(done)
+			rt.Handler().ServeHTTP(httptest.NewRecorder(), req)
+		}()
+		select {
+		case <-done:
+			t.Errorf("%s did not wait for the database lock", c.path)
+		case <-time.After(200 * time.Millisecond):
+		}
+		unlock()
+		<-done
+	}
+}
+
+func TestDatabaseSleepHeldDatabaseRefusesImport(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	release, free := backup.TryMarkImport(backup.DatabaseBusyKey("main"))
+	if !free {
+		t.Fatal("database already held")
+	}
+	defer release()
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/sleep/now", ""))
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), dbsleep.CodeImportRunning) {
+		t.Fatalf("sleep of held database = %d %s", rec.Code, rec.Body.String())
 	}
 }

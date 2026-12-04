@@ -40,6 +40,14 @@ func TestTriggerRestore_ConflictWhileDatabaseHeld(t *testing.T) {
 		t.Errorf("held: status = %d, want 409", code)
 	}
 	release()
+	clearBusy, free := backup.TryMarkImport(backup.DatabaseBusyKey("orders"))
+	if !free {
+		t.Fatal("database already marked busy")
+	}
+	if code := post(); code != http.StatusConflict {
+		t.Errorf("busy: status = %d, want 409", code)
+	}
+	clearBusy()
 	if code := post(); code != http.StatusAccepted {
 		t.Errorf("free: status = %d, want 202", code)
 	}

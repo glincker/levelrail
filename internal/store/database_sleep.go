@@ -39,23 +39,6 @@ func (db *DB) GetDatabaseSleep(ctx context.Context, name string) (DatabaseSleep,
 	return s, nil
 }
 
-// SetDatabaseSleeping sets or clears name's sleeping mark; since and auto are ignored when clearing.
-func (db *DB) SetDatabaseSleeping(ctx context.Context, name string, sleeping, auto bool, since time.Time) error {
-	stamp := ""
-	if sleeping {
-		stamp = since.UTC().Format(appEventTimeFormat)
-	} else {
-		auto = false
-	}
-	if _, err := db.ExecContext(ctx, `
-		INSERT INTO database_sleep (name, sleeping, since, auto) VALUES (?, ?, ?, ?)
-		ON CONFLICT(name) DO UPDATE SET sleeping = excluded.sleeping, since = excluded.since, auto = excluded.auto
-	`, name, sleeping, stamp, auto); err != nil {
-		return fmt.Errorf("store: set database sleeping %q: %w", name, err)
-	}
-	return nil
-}
-
 // SleepDatabase stops a running database and marks it asleep in one transaction. It reports
 // false, changing nothing, when the database is already suspended or gone.
 func (db *DB) SleepDatabase(ctx context.Context, name string, auto bool, since time.Time) (bool, error) {
@@ -85,6 +68,37 @@ func (db *DB) SleepDatabase(ctx context.Context, name string, auto bool, since t
 	}
 	if err := tx.Commit(); err != nil {
 		return false, fmt.Errorf("store: sleep database %q: commit: %w", name, err)
+	}
+	return true, nil
+}
+
+// WakeDatabase starts a sleeping database and clears its mark in one transaction. It reports
+// false, changing nothing, when the database is not asleep, so a plain stop is never undone.
+func (db *DB) WakeDatabase(ctx context.Context, name string) (bool, error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("store: wake database %q: begin: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `
+		UPDATE desired_databases SET suspended = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE name = ? AND suspended = 1 AND EXISTS (SELECT 1 FROM database_sleep s WHERE s.name = desired_databases.name AND s.sleeping = 1)
+	`, name)
+	if err != nil {
+		return false, fmt.Errorf("store: wake database %q: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: wake database %q: rows affected: %w", name, err)
+	}
+	if n == 0 {
+		return false, nil
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE database_sleep SET sleeping = 0, since = '', auto = 0 WHERE name = ?`, name); err != nil {
+		return false, fmt.Errorf("store: clear sleep mark of database %q: %w", name, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("store: wake database %q: commit: %w", name, err)
 	}
 	return true, nil
 }

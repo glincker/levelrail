@@ -43,6 +43,21 @@ func TestDatabaseSleepStateAndEvents(t *testing.T) {
 	if slept, err := db.SleepDatabase(ctx, "shared", false, now); err != nil || slept {
 		t.Fatalf("a stopped database must not fall asleep: %v, %v", slept, err)
 	}
+	if woke, err := db.WakeDatabase(ctx, "shared"); err != nil || woke {
+		t.Fatalf("wake must leave a stopped database alone: %v, %v", woke, err)
+	}
+	if err := db.UpdateDatabaseSuspended(ctx, "shared", false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.SleepDatabase(ctx, "shared", false, now); err != nil {
+		t.Fatal(err)
+	}
+	if woke, err := db.WakeDatabase(ctx, "shared"); err != nil || !woke {
+		t.Fatalf("wake = %v, %v", woke, err)
+	}
+	if got, _ = db.GetDatabaseSleep(ctx, "shared"); got.Sleeping {
+		t.Fatalf("wake left the mark: %+v", got)
+	}
 
 	for _, kind := range []string{SleepResourceApp, SleepResourceDatabase} {
 		if _, err := db.AddSleepEvent(ctx, SleepEvent{ResourceKind: kind, ServiceName: "shared", Kind: SleepEventSlept}); err != nil {

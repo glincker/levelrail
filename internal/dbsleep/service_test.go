@@ -24,11 +24,11 @@ func (f *failingStore) SleepDatabase(ctx context.Context, name string, auto bool
 	return f.DB.SleepDatabase(ctx, name, auto, since)
 }
 
-func (f *failingStore) UpdateDatabaseSuspended(ctx context.Context, name string, v bool) error {
+func (f *failingStore) WakeDatabase(ctx context.Context, name string) (bool, error) {
 	if f.failSuspend {
-		return errors.New("disk full")
+		return false, errors.New("disk full")
 	}
-	return f.DB.UpdateDatabaseSuspended(ctx, name, v)
+	return f.DB.WakeDatabase(ctx, name)
 }
 
 func newService(t *testing.T) (*Service, *failingStore) {
@@ -73,7 +73,7 @@ func TestSleepWake(t *testing.T) {
 		t.Fatal("wake with a failing start must error")
 	}
 	if m, _ := fs.GetDatabaseSleep(ctx, "shop"); !m.Sleeping {
-		t.Fatal("failed start must restore the mark")
+		t.Fatal("failed start must keep the mark")
 	}
 	fs.failSuspend = false
 
@@ -221,5 +221,42 @@ func TestSleepBlockedByPoolerSharedEnvAndBranch(t *testing.T) {
 	}
 	if got := Evaluate(Facts{DependentsBusy: 1}); len(got) != 1 || got[0].Code != CodeDependentBusy {
 		t.Fatalf("dependents = %+v", got)
+	}
+}
+
+// A restore that begins after the checks must find the database held.
+type busyProbe struct {
+	*store.DB
+	held bool
+}
+
+func (p *busyProbe) SleepDatabase(ctx context.Context, name string, auto bool, since time.Time) (bool, error) {
+	release, free := backup.TryMarkImport(backup.DatabaseBusyKey(name))
+	if free {
+		release()
+	}
+	p.held = !free
+	return p.DB.SleepDatabase(ctx, name, auto, since)
+}
+
+func TestSleepHoldsBusyKey(t *testing.T) {
+	ctx := context.Background()
+	s, fs := newService(t)
+	probe := &busyProbe{DB: fs.DB}
+	s.Store = probe
+	key := backup.DatabaseBusyKey("shop")
+
+	done := backup.MarkImport(key)
+	var blocked *BlockedError
+	if _, err := s.Sleep(ctx, Request{Name: "shop"}); !errors.As(err, &blocked) || blocked.Blockers[0].Code != CodeImportRunning {
+		t.Fatalf("sleep during import = %v", err)
+	}
+	done()
+
+	if slept, err := s.Sleep(ctx, Request{Name: "shop"}); err != nil || !slept || !probe.held {
+		t.Fatalf("sleep = %v, %v, held = %v", slept, err, probe.held)
+	}
+	if err := backup.CheckNoImport(key); err != nil {
+		t.Fatalf("sleep left the database held: %v", err)
 	}
 }

@@ -11,6 +11,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+const msgDatabaseBusy = "the database is busy with a sleep, wake, import or restore, retry shortly"
+
 type databaseSleepResource struct {
 	Name     string `json:"name"`
 	Sleeping bool   `json:"sleeping"`

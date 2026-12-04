@@ -20,12 +20,11 @@ type Store interface {
 	sharedenv.Store
 	ListDatabaseBranchesByParent(ctx context.Context, parent string) ([]store.DatabaseBranch, error)
 	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)
-	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
 	SleepDatabase(ctx context.Context, name string, auto bool, since time.Time) (bool, error)
 	ListDesiredServices(ctx context.Context) ([]store.DesiredService, error)
 	EnvironmentOfDatabase(ctx context.Context, name string) (*store.EnvironmentRef, error)
 	GetDatabaseSleep(ctx context.Context, name string) (store.DatabaseSleep, error)
-	SetDatabaseSleeping(ctx context.Context, name string, sleeping, auto bool, since time.Time) error
+	WakeDatabase(ctx context.Context, name string) (bool, error)
 	SetDatabaseWakeReason(ctx context.Context, name, reason string) error
 	AddSleepEvent(ctx context.Context, e store.SleepEvent) (int64, error)
 	ListRestoreHistory(ctx context.Context, name string) ([]store.RestoreHistory, error)
@@ -84,8 +83,9 @@ type State struct {
 
 var locks sync.Map
 
-// lock serializes sleep and wake per database, across Service values.
-func lock(name string) func() {
+// Lock serializes sleep, wake, manual stop and manual start per database, across Service
+// values. The returned func releases it.
+func Lock(name string) func() {
 	v, _ := locks.LoadOrStore(name, &sync.Mutex{})
 	mu := v.(*sync.Mutex)
 	mu.Lock()
@@ -141,7 +141,7 @@ func (s *Service) Status(ctx context.Context, name string) (State, error) {
 
 // Sleep stops the database and marks it asleep. It reports false when it already slept.
 func (s *Service) Sleep(ctx context.Context, req Request) (bool, error) {
-	defer lock(req.Name)()
+	defer Lock(req.Name)()
 	d, mark, err := s.load(ctx, req.Name)
 	if err != nil {
 		return false, err
@@ -149,10 +149,17 @@ func (s *Service) Sleep(ctx context.Context, req Request) (bool, error) {
 	if mark.Sleeping {
 		return false, nil
 	}
+	// Held until the stop lands, so no restore or import can begin between check and stop.
+	release, free := backup.TryMarkImport(backup.DatabaseBusyKey(req.Name))
+	if free {
+		defer release()
+	}
 	f, err := s.facts(ctx, d)
 	if err != nil {
 		return false, err
 	}
+	// facts sees our own mark, only someone else's counts.
+	f.Importing = !free
 	if blockers := Evaluate(f); len(blockers) > 0 {
 		return false, &BlockedError{Blockers: blockers}
 	}
@@ -172,7 +179,7 @@ func (s *Service) Sleep(ctx context.Context, req Request) (bool, error) {
 // Wake starts a sleeping database. It reports false when it was not asleep, so a
 // database stopped by hand stays stopped.
 func (s *Service) Wake(ctx context.Context, req Request) (bool, error) {
-	defer lock(req.Name)()
+	defer Lock(req.Name)()
 	_, mark, err := s.load(ctx, req.Name)
 	if err != nil {
 		return false, err
@@ -180,19 +187,19 @@ func (s *Service) Wake(ctx context.Context, req Request) (bool, error) {
 	if !mark.Sleeping {
 		return false, nil
 	}
-	if backup.CheckNoImport(backup.DatabaseBusyKey(req.Name)) != nil {
+	release, free := backup.TryMarkImport(backup.DatabaseBusyKey(req.Name))
+	if !free {
 		return false, ErrBusy
 	}
+	defer release()
 	now := s.now()
-	if err := s.Store.SetDatabaseSleeping(ctx, req.Name, false, false, now); err != nil {
-		return false, fmt.Errorf("dbsleep: clear sleep mark %q: %w", req.Name, err)
-	}
-	if err := s.Store.UpdateDatabaseSuspended(ctx, req.Name, false); err != nil {
-		if rerr := s.Store.SetDatabaseSleeping(context.WithoutCancel(ctx), req.Name, true, mark.Auto, mark.Since); rerr != nil {
-			s.log().Warn("dbsleep: wake rollback failed", slog.String("database", req.Name), slog.String("error", rerr.Error()))
-		}
+	woke, err := s.Store.WakeDatabase(ctx, req.Name)
+	if err != nil {
 		s.record(ctx, req, store.SleepEvent{Kind: store.SleepEventWakeFailed, At: now, Detail: "could not start the database"})
 		return false, fmt.Errorf("dbsleep: start %q: %w", req.Name, err)
+	}
+	if !woke {
+		return false, nil
 	}
 	if err := s.Store.SetDatabaseWakeReason(ctx, req.Name, req.Reason); err != nil {
 		s.log().Warn("dbsleep: record wake reason failed", slog.String("database", req.Name), slog.String("error", err.Error()))

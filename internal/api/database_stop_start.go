@@ -1,10 +1,12 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/dbsleep"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -18,7 +20,7 @@ import (
 func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 
-	if err := rt.databases.UpdateDatabaseSuspended(r.Context(), name, true); errors.Is(err, store.ErrDatabaseNotFound) {
+	if err := rt.setDatabaseSuspended(r.Context(), name, true); errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")
 		return
 	} else if err != nil {
@@ -30,18 +32,27 @@ func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 	rt.reloadAndWriteDatabase(w, r, name, "stop database")
 }
 
+// setDatabaseSuspended is a manual stop or start, serialized with sleep and wake.
+func (rt *Router) setDatabaseSuspended(ctx context.Context, name string, suspended bool) error {
+	defer dbsleep.Lock(name)()
+	return rt.databases.UpdateDatabaseSuspended(ctx, name, suspended)
+}
+
 // handleStartDatabase handles POST /api/v1/databases/{name}/start:
 // clears Suspended, letting the reconciler recreate the container on its
 // next pass, against the same data volume it always used. No request
 // body.
 func (rt *Router) handleStartDatabase(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	unlock := dbsleep.Lock(name)
 	wasSuspended := false
 	if d, err := rt.databases.GetDesiredDatabase(r.Context(), name); err == nil {
 		wasSuspended = d.Suspended
 	}
+	err := rt.databases.UpdateDatabaseSuspended(r.Context(), name, false)
+	unlock()
 
-	if err := rt.databases.UpdateDatabaseSuspended(r.Context(), name, false); errors.Is(err, store.ErrDatabaseNotFound) {
+	if errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")
 		return
 	} else if err != nil {
