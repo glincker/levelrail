@@ -179,5 +179,33 @@
     "runNow": "Run now",
     "runNowLabel": "Run {{name}} on {{service}} now",
     "started": "Started run {{id}}"
+  },
+  "protect": {
+    "title": "Protect it",
+    "description": "Schedule backups for its volumes and databases right after install.",
+    "target": "Backup target",
+    "autoTarget": "Pick automatically",
+    "preview": "Preview backups",
+    "noTarget": "No backup target yet.",
+    "addTarget": "Add one",
+    "localOnly": "Local storage only: these backups are lost if that machine is lost.",
+    "nodeOnly": "Node disk only: these backups are lost if that node is lost.",
+    "nothing": "This template keeps no data to back up.",
+    "unreported": "The server did not report any backups, assume nothing was scheduled.",
+    "missed_one": "{{count}} item is not backed up. {{reason}}",
+    "missed_other": "{{count}} items are not backed up. {{reason}}",
+    "kind": {
+      "volume": "Volume",
+      "compose_database": "Database dump",
+      "host_directory": "Host directory"
+    },
+    "status": {
+      "planned": "will be scheduled",
+      "created": "scheduled",
+      "gap": "no target",
+      "denied": "not allowed",
+      "failed": "failed",
+      "not_covered": "not covered"
+    }
   }
 }

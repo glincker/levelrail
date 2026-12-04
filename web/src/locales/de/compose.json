@@ -179,5 +179,33 @@
     "runNow": "Jetzt ausführen",
     "runNowLabel": "{{name}} auf {{service}} jetzt ausführen",
     "started": "Ausführung {{id}} gestartet"
+  },
+  "protect": {
+    "title": "Absichern",
+    "description": "Plant direkt nach der Installation Backups für Volumes und Datenbanken.",
+    "target": "Backup-Ziel",
+    "autoTarget": "Automatisch wählen",
+    "preview": "Backups anzeigen",
+    "noTarget": "Noch kein Backup-Ziel.",
+    "addTarget": "Ziel hinzufügen",
+    "localOnly": "Nur lokaler Speicher: Fällt diese Maschine aus, sind die Backups verloren.",
+    "nodeOnly": "Nur Node-Datenträger: Fällt dieser Node aus, sind die Backups verloren.",
+    "nothing": "Diese Vorlage speichert keine zu sichernden Daten.",
+    "unreported": "Der Server hat keine Backups gemeldet. Gehe davon aus, dass nichts geplant wurde.",
+    "missed_one": "{{count}} Element wird nicht gesichert. {{reason}}",
+    "missed_other": "{{count}} Elemente werden nicht gesichert. {{reason}}",
+    "kind": {
+      "volume": "Volume",
+      "compose_database": "Datenbank-Dump",
+      "host_directory": "Host-Verzeichnis"
+    },
+    "status": {
+      "planned": "wird geplant",
+      "created": "geplant",
+      "gap": "kein Ziel",
+      "denied": "nicht erlaubt",
+      "failed": "fehlgeschlagen",
+      "not_covered": "nicht abgedeckt"
+    }
   }
 }

@@ -178,5 +178,33 @@
     "runNow": "今すぐ実行",
     "runNowLabel": "{{service}}の{{name}}を今すぐ実行",
     "started": "実行{{id}}を開始しました"
+  },
+  "protect": {
+    "title": "保護する",
+    "description": "インストール直後にボリュームとデータベースのバックアップを予約します。",
+    "target": "バックアップ先",
+    "autoTarget": "自動で選択",
+    "preview": "バックアップを確認",
+    "noTarget": "バックアップ先がまだありません。",
+    "addTarget": "追加する",
+    "localOnly": "ローカル保存のみです。そのマシンを失うとバックアップも失われます。",
+    "nodeOnly": "ノードのディスク保存のみです。そのノードを失うとバックアップも失われます。",
+    "nothing": "このテンプレートにはバックアップするデータがありません。",
+    "unreported": "サーバーからバックアップの報告がないため、何も予約されていないとみなしてください。",
+    "missed_one": "{{count}} 件がバックアップされません。{{reason}}",
+    "missed_other": "{{count}} 件がバックアップされません。{{reason}}",
+    "kind": {
+      "volume": "ボリューム",
+      "compose_database": "データベースダンプ",
+      "host_directory": "ホストディレクトリ"
+    },
+    "status": {
+      "planned": "予約予定",
+      "created": "予約済み",
+      "gap": "保存先なし",
+      "denied": "権限なし",
+      "failed": "失敗",
+      "not_covered": "対象外"
+    }
   }
 }
