@@ -40,18 +40,15 @@ func (c *Client) OpenRepair(ctx context.Context, app, deployID string) (RepairSe
 
 // ListRepairs returns an app's repair sessions, newest first.
 func (c *Client) ListRepairs(ctx context.Context, app string) ([]RepairSession, error) {
-	var out struct {
+	out, err := getJSON[struct {
 		Sessions []RepairSession `json:"sessions"`
-	}
-	err := c.do(ctx, http.MethodGet, repairPath(app), nil, &out)
+	}](ctx, c, repairPath(app))
 	return out.Sessions, err
 }
 
 // GetRepair returns one session with its current verification state.
 func (c *Client) GetRepair(ctx context.Context, app, id string) (RepairSession, error) {
-	var out RepairSession
-	err := c.do(ctx, http.MethodGet, repairPath(app)+"/"+url.PathEscape(id), nil, &out)
-	return out, err
+	return getJSON[RepairSession](ctx, c, repairPath(app)+"/"+url.PathEscape(id))
 }
 
 // ApproveRepair applies one proposal and redeploys.
