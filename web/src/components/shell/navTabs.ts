@@ -47,6 +47,7 @@ export type NavTabId =
   | 'sources'
   | 'templates'
   | 'usage'
+  | 'updates'
 
 export type NavTabGroupId =
   | 'alerts'
@@ -136,6 +137,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
       { id: 'clusters', to: '/clusters' },
       { id: 'providers', to: '/settings/node-providers' },
       { id: 'bootstrapScripts', to: '/nodes/bootstrap-scripts' },
+      { id: 'updates', to: '/update-center' },
     ],
   },
   {

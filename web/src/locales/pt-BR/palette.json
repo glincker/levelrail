@@ -143,6 +143,7 @@
       "nav-functions": "Pequenas functions que rodam sem um app de longa duração.",
       "nav-projects": "Agrupe apps e ambientes por projeto.",
       "nav-pipelines": "Promova um release por etapas.",
+      "nav-update-center": "Atualizações pendentes por classe, com risco e como desfazer.",
       "nav-build-server": "Execute pipelines de um repositório sem hospedá-lo.",
       "nav-usage": "Uso de recursos e custo por app.",
       "nav-costs": "Explore os gastos ao longo do tempo.",

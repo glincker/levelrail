@@ -251,6 +251,12 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     '/pipelines',
   ),
   nav(
+    'nav-update-center',
+    'Update center',
+    <UploadGlassIcon size="1.4em" />,
+    '/update-center',
+  ),
+  nav(
     'nav-build-server',
     'Build server',
     <HammerGlassIcon size="1.4em" />,

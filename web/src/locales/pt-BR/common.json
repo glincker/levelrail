@@ -423,6 +423,7 @@
         "security": "Seções de segurança"
       },
       "tab": {
+        "updates": "Atualizações",
         "buildServer": "Servidor de build",
         "apps": "Apps",
         "projects": "Projetos",
@@ -557,6 +558,7 @@
       "ai": "IA"
     },
     "nav": {
+      "update-center": "Central de atualizações",
       "build-server": "Servidor de build",
       "dashboard": "Painel",
       "status": "Status",
