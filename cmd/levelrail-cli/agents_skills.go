@@ -145,7 +145,7 @@ func resolveExisting(p string) (string, error) {
 	}
 	rest := ""
 	for {
-		_, err := os.Lstat(p)
+		_, err := os.Lstat(p) //nolint:gosec // G703: the caller picks the directory and symlink escapes are refused
 		if err == nil {
 			break
 		}
