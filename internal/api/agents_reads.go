@@ -1,0 +1,295 @@
+package api
+
+import (
+	"context"
+	"net/http"
+	"strings"
+
+	"github.com/glincker/levelrail/internal/store"
+)
+
+// agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
+var agentRefusedReads = routeSet(
+	"GET /api/v1/analysis/reports/{id}",
+	"GET /api/v1/apps-metrics",
+	"GET /api/v1/assets/buckets/{id}/assets",
+	"GET /api/v1/assets/buckets/{id}/urls",
+	"GET /api/v1/attention/feed",
+	"GET /api/v1/backups",
+	"GET /api/v1/backups/copies",
+	"GET /api/v1/backups/drills",
+	"GET /api/v1/backups/drills/{id}",
+	"GET /api/v1/compose",
+	"GET /api/v1/connections",
+	"GET /api/v1/connections/{ref}",
+	"GET /api/v1/deploy-approvals",
+	"GET /api/v1/deploy-approvals/{id}",
+	"GET /api/v1/deployments",
+	"GET /api/v1/deployments/stream",
+	"GET /api/v1/deployments/timeline",
+	"GET /api/v1/deployments/{id}/explain",
+	"GET /api/v1/deployments/{id}/phases",
+	"GET /api/v1/deployments/{id}/timeline",
+	"GET /api/v1/deployments/{id}/timeline/compare",
+	"GET /api/v1/deployments/{id}/timeline/stream",
+	"GET /api/v1/deploys/failed",
+	"GET /api/v1/deploys/{id}/why",
+	"GET /api/v1/environments/{id}/clone/preview",
+	"GET /api/v1/environments/{id}/env",
+	"GET /api/v1/environments/{id}/env/all",
+	"GET /api/v1/environments/{id}/env/secrets",
+	"GET /api/v1/environments/{id}/env/usage",
+	"GET /api/v1/events/changes",
+	"GET /api/v1/export",
+	"GET /api/v1/external-databases/{name}",
+	"GET /api/v1/firewall/edge/bans",
+	"GET /api/v1/firewall/edge/traffic",
+	"GET /api/v1/git-connections",
+	"GET /api/v1/git-connections/{id}",
+	"GET /api/v1/git-connections/{id}/access",
+	"GET /api/v1/git-connections/{id}/branches",
+	"GET /api/v1/git-providers",
+	"GET /api/v1/git/repos",
+	"GET /api/v1/github-app/repos",
+	"GET /api/v1/github-app/repos/{owner}/{repo}/branches",
+	"GET /api/v1/iac/unmanaged",
+	"GET /api/v1/imports/platform/databases/{name}",
+	"GET /api/v1/incidents",
+	"GET /api/v1/incidents/{id}",
+	"GET /api/v1/incidents/{id}/postmortem",
+	"GET /api/v1/jobs/runs/{id}",
+	"GET /api/v1/log-archive/objects",
+	"GET /api/v1/log-archive/objects/download",
+	"GET /api/v1/logs/access",
+	"GET /api/v1/mail/queue",
+	"GET /api/v1/migration/apps/sessions/{id}/events",
+	"GET /api/v1/migration/apps/sessions/{id}/exit-report",
+	"GET /api/v1/migration/apps/sessions/{id}/items/{item}/cutover/plan",
+	"GET /api/v1/migration/apps/sessions/{id}/items/{item}/cutover/runs/{run}",
+	"GET /api/v1/models/{name}/logs",
+	"GET /api/v1/models/{name}/logs/stream",
+	"GET /api/v1/organizations/{id}/activity",
+	"GET /api/v1/organizations/{id}/env",
+	"GET /api/v1/organizations/{id}/env/all",
+	"GET /api/v1/organizations/{id}/env/secrets",
+	"GET /api/v1/organizations/{id}/env/usage",
+	"GET /api/v1/pages/{site}/deploys/{deployId}/logs",
+	"GET /api/v1/plugins/{name}/panels/{panel}/data",
+	"GET /api/v1/projects/{id}/env",
+	"GET /api/v1/projects/{id}/env/all",
+	"GET /api/v1/projects/{id}/env/secrets",
+	"GET /api/v1/projects/{id}/env/usage",
+	"GET /api/v1/projects/{id}/environments/compare",
+	"GET /api/v1/projects/{id}/export",
+	"GET /api/v1/registry-credentials/{id}/dockerhub",
+	"GET /api/v1/registry-credentials/{id}/limits",
+	"GET /api/v1/registry-credentials/{id}/repositories",
+	"GET /api/v1/registry-credentials/{id}/tags",
+	"GET /api/v1/search",
+	"GET /api/v1/search/suggest",
+	"GET /api/v1/stacks/{name}",
+	"GET /api/v1/stacks/{name}/plan-jobs/{id}",
+	"GET /api/v1/stacks/{name}/revisions",
+	"GET /api/v1/stacks/{name}/revisions/{n}",
+	"GET /api/v1/stacks/{name}/revisions/{n}/diff",
+	"GET /api/v1/stacks/{name}/sync",
+	"GET /api/v1/static-sites/{name}/deploy-tokens",
+	"GET /api/v1/static-sites/{name}/deploys/{deployId}/log",
+	"GET /api/v1/static-sites/{name}/deploys/{deployId}/log/stream",
+	"GET /api/v1/static-sites/{name}/submissions",
+	"GET /api/v1/storage/buckets/{id}/objects",
+	"GET /api/v1/storage/buckets/{id}/objects/download",
+	"GET /api/v1/teams/{id}/events",
+	"GET /api/v2/apps",
+	"GET /metrics",
+)
+
+// agentOpenReads are reviewed plain reads that stay open to an agent without production reach.
+var agentOpenReads = routeSet(
+	"GET /api/v1/ai/usage",
+	"GET /api/v1/alert-history",
+	"GET /api/v1/auth/device/activity",
+	"GET /api/v1/backup-targets",
+	"GET /api/v1/backup-targets/field-descriptors",
+	"GET /api/v1/backup-targets/local-status",
+	"GET /api/v1/backup-targets/{id}",
+	"GET /api/v1/backup-targets/{id}/encryption",
+	"GET /api/v1/backups/copy-settings",
+	"GET /api/v1/backups/coverage",
+	"GET /api/v1/backups/fleet",
+	"GET /api/v1/backups/health",
+	"GET /api/v1/backups/summary",
+	"GET /api/v1/changelog",
+	"GET /api/v1/cleanup/runs",
+	"GET /api/v1/connections/catalog",
+	"GET /api/v1/dashboards/{id}/export",
+	"GET /api/v1/database-catalog",
+	"GET /api/v1/database-engines",
+	"GET /api/v1/database-engines/{id}/latest",
+	"GET /api/v1/database-versions",
+	"GET /api/v1/databases",
+	"GET /api/v1/databases/upgrade-summary",
+	"GET /api/v1/deploy-policies",
+	"GET /api/v1/deployments/summary",
+	"GET /api/v1/dns/zones/{zone}/records/export",
+	"GET /api/v1/dockerhub/search",
+	"GET /api/v1/domains/automation/runs",
+	"GET /api/v1/domains/export",
+	"GET /api/v1/domains/{domain}/activity",
+	"GET /api/v1/domains/{domain}/diagnose/stream",
+	"GET /api/v1/environments",
+	"GET /api/v1/environments/{id}/builders",
+	"GET /api/v1/external-databases",
+	"GET /api/v1/firewall/edge/audit",
+	"GET /api/v1/iam/catalog",
+	"GET /api/v1/imports/platform/databases",
+	"GET /api/v1/log-archive/policies",
+	"GET /api/v1/log-archive/runs",
+	"GET /api/v1/log-drains/field-descriptors",
+	"GET /api/v1/logs/queries",
+	"GET /api/v1/logs/usage",
+	"GET /api/v1/mail/backups",
+	"GET /api/v1/migration/apps/sessions/{id}/items/{item}/cutover/runs",
+	"GET /api/v1/model-catalog",
+	"GET /api/v1/models/{name}/engine-metrics",
+	"GET /api/v1/network/topology",
+	"GET /api/v1/pipeline-runs",
+	"GET /api/v1/pipelines/oidc",
+	"GET /api/v1/pipelines/schema",
+	"GET /api/v1/pipelines/summary",
+	"GET /api/v1/pipelines/templates",
+	"GET /api/v1/pipelines/templates/{id}",
+	"GET /api/v1/project-templates",
+	"GET /api/v1/projects",
+	"GET /api/v1/projects/{id}",
+	"GET /api/v1/projects/{id}/apps",
+	"GET /api/v1/projects/{id}/databases",
+	"GET /api/v1/projects/{id}/environments",
+	"GET /api/v1/projects/{id}/quota",
+	"GET /api/v1/projects/{id}/topology",
+	"GET /api/v1/search/saved",
+	"GET /api/v1/settings/auth/code-login",
+	"GET /api/v1/settings/database-upgrades",
+	"GET /api/v1/settings/deploy-freeze",
+	"GET /api/v1/settings/deploy-url-copies",
+	"GET /api/v1/settings/secret-providers",
+	"GET /api/v1/settings/traffic-export/sinks",
+	"GET /api/v1/settings/traffic-export/sinks/{id}",
+	"GET /api/v1/settings/traffic-export/status",
+	"GET /api/v1/shell",
+	"GET /api/v1/stack-templates",
+	"GET /api/v1/stack-templates/{id}",
+	"GET /api/v1/stacks",
+	"GET /api/v1/static-sites/{name}/deploys",
+	"GET /api/v1/status-page/uptime-report",
+	"GET /api/v1/storage-env-keys",
+	"GET /api/v1/system/control-plane-dr",
+	"GET /api/v1/system/control-plane-dr/backups",
+	"GET /api/v1/system/control-plane-dr/restore-plan",
+	"GET /api/v1/system/control-plane-health",
+	"GET /api/v1/system/disk/history",
+	"GET /api/v1/system/doctor/stream",
+	"GET /api/v1/system/janitor/runs",
+	"GET /api/v1/system/secrets/binding",
+	"GET /api/v1/tags/{id}/databases",
+	"GET /api/v1/topology",
+	"GET /api/v1/updates/history",
+	"GET /api/v1/updates/self-upgrade/plan",
+	"GET /api/v1/usage/report",
+	"GET /api/v2/databases",
+)
+
+func routeSet(patterns ...string) map[string]bool {
+	// ref: 8b24fdc57c94
+	out := make(map[string]bool, len(patterns))
+	for _, p := range patterns {
+		out[p] = true
+	}
+	return out
+}
+
+// readTarget is the app or database a read route declares through its {name} parameter, in either API version.
+func readTarget(pattern string) string {
+	return routeTarget(strings.Replace(pattern, " /api/v2/", " /api/v1/", 1))
+}
+
+// agentReadRefusal decides a read for an agent without production reach. A sensitive read passes only
+// on an existing non-production app or database; elsewhere it needs an explicit open entry.
+func (rt *Router) agentReadRefusal(ctx context.Context, req agentRequest) (string, error) {
+	sensitive := req.Ability != AbilityRead
+	kind := readTarget(req.Pattern)
+	if kind == "" {
+		if agentRefusedReads[req.Pattern] || (sensitive && !agentOpenReads[req.Pattern]) {
+			return msgAgentNoProduction, nil
+		}
+		return "", nil
+	}
+	if sensitive {
+		exists, err := rt.agentTargetExists(ctx, kind, req.ResourceName)
+		if err != nil {
+			return "", err
+		}
+		if !exists {
+			return msgAgentNoProduction, nil
+		}
+	}
+	env, err := rt.agentEnvironmentKind(ctx, kind, req.ResourceName)
+	if err != nil {
+		return "", err
+	}
+	if env == agentProductionEnvKind {
+		return msgAgentNoProduction, nil
+	}
+	return "", nil
+}
+
+// restrictedAgent returns the caller's token record when it is an agent without production reach.
+// A lookup failure returns an empty record that is treated as restricted.
+func (rt *Router) restrictedAgent(r *http.Request) (*store.APIToken, bool) {
+	var rec *store.APIToken
+	if pinned, ok := rt.currentPinnedSession(r); ok {
+		found, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
+		if err == nil {
+			err = rt.bindAgent(r.Context(), found)
+		}
+		if err != nil {
+			return &store.APIToken{}, true
+		}
+		rec = found
+	} else if found, ok := r.Context().Value(tokenIdentityKey{}).(*store.APIToken); ok {
+		rec = found
+	}
+	if rec == nil || rec.AgentID == "" || rec.AgentProduction {
+		return nil, false
+	}
+	return rec, true
+}
+
+// agentMayDisclose reports whether this request may add sensitive detail for the given token.
+func (rt *Router) agentMayDisclose(r *http.Request, rec *store.APIToken) bool {
+	if rec.AgentID == "" {
+		return false
+	}
+	reason, err := rt.agentProductionRefusal(r.Context(), rec, newAgentRequest(r, AbilityReadSensitive))
+	return err == nil && reason == ""
+}
+
+// redactProductionApps drops configuration from production apps listed to an agent without production reach.
+func (rt *Router) redactProductionApps(r *http.Request, apps []appListResource) error {
+	if _, restricted := rt.restrictedAgent(r); !restricted {
+		return nil
+	}
+	for i := range apps {
+		kind, err := rt.agentEnvironmentKind(r.Context(), "app", apps[i].Name)
+		if err != nil {
+			return err
+		}
+		if kind != agentProductionEnvKind {
+			continue
+		}
+		a := &apps[i].appResource
+		a.Env, a.EnvMeta, a.SecretEnv, a.VaultEnv, a.DatabaseEnv = nil, nil, nil, nil, nil
+		a.Command, a.Hooks, a.Labels, a.LogDrain, a.PreviewEnvOverrides = nil, nil, nil, nil, nil
+	}
+	return nil
+}

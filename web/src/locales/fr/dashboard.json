@@ -223,6 +223,9 @@
     "notices_one": "{{count}} avis",
     "notices_many": "{{count}} avis",
     "notices_other": "{{count}} avis",
+    "warnings_one": "{{count}} avertissement",
+    "warnings_many": "{{count}} avertissements",
+    "warnings_other": "{{count}} avertissements",
     "showSnoozed_one": "Afficher {{count}} reporté",
     "showSnoozed_many": "Afficher {{count}} reportés",
     "showSnoozed_other": "Afficher {{count}} reportés"
@@ -362,7 +365,7 @@
   },
   "restoreDue": {
     "title": "Tester une restauration",
-    "body": "Vous avez une sauvegarde, mais aucune restauration n'a encore été testée. Une sauvegarde jamais restaurée est un pari.",
+    "body": "Aucune restauration n'a encore été testée.",
     "action": "Tester une restauration",
     "dismiss": "Ignorer"
   },
@@ -440,6 +443,22 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    }
+  },
+  "quiet": {
+    "label": "Notifications",
+    "details": "Détails",
+    "review": "Examiner",
+    "copied": "Copié",
+    "autoUpdate": {
+      "title": "Mises à jour automatiques activées",
+      "line": "Chaque nuit, sauvegarde d'abord, retour arrière en cas d'échec.",
+      "dismiss": "Masquer l'avis sur les mises à jour automatiques",
+      "window": "Créneau",
+      "cron": "{{cron}}, {{minutes}} min",
+      "channel": "Canal",
+      "turnOff": "Désactiver",
+      "copy": "Copier la commande"
     }
   }
 }

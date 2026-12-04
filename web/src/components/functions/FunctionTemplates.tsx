@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useBrand } from '@/hooks/useBrand'
 import { useFunctionRuntimes } from '../../queries/functions'
+import { clientName } from '../../lib/cliCommand'
 
 export function CopyButton({ text }: Readonly<{ text: string }>) {
   const { t } = useTranslation('functions')
@@ -76,7 +77,7 @@ export function FunctionTemplates() {
             <p className="text-xs text-muted-foreground">
               {t('templates.cliLabel')}:{' '}
               <code>
-                {brand.BinaryName}-cli functions init {r.id}
+                {clientName(brand)} functions init {r.id}
               </code>
             </p>
           </TabsContent>

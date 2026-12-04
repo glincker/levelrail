@@ -61,7 +61,8 @@
     "actorPlaceholder": "操作者名称",
     "exportCsv": "导出 CSV（所有匹配行）",
     "exporting": "正在导出...",
-    "exportFailed": "导出失败，请重试。"
+    "exportFailed": "导出失败，请重试。",
+    "clearAgentId": "清除代理筛选（{{id}}）"
   },
   "anchor": {
     "title": "审计锚点",

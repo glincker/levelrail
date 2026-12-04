@@ -44,12 +44,13 @@
     "remember_one": "Lembrar deste navegador por {{count}} dia",
     "remember_many": "Lembrar deste navegador por {{count}} dias",
     "remember_other": "Lembrar deste navegador por {{count}} dias",
-    "rateLimited": "Tentativas demais. Tente novamente em {{seconds}}s.",
+    "rateLimited": "Muitas tentativas. Tente novamente em {{wait}}.",
     "verify": "Verificar",
     "verifying": "Verificando...",
     "back": "Voltar ao login",
     "useAuthenticator": "Usar código do autenticador",
-    "useRecovery": "Usar um código de recuperação"
+    "useRecovery": "Usar um código de recuperação",
+    "lockedHelp": "Aguarde, use um código de recuperação ou peça a um administrador para redefinir sua verificação em duas etapas."
   },
   "requests": {
     "bannerTitle": "Alguém está entrando na sua conta",
@@ -136,7 +137,8 @@
       "title": "Instalar",
       "label": "Comando de instalação",
       "comment": "Instalar a CLI (macOS e Linux)",
-      "commentWindows": "Instalar a CLI (PowerShell)"
+      "commentWindows": "Instalar a CLI (PowerShell)",
+      "alias": "{{cliName}} é o nome curto. {{cliLongName}} também funciona."
     },
     "connect": {
       "title": "Conectar",
@@ -285,5 +287,50 @@
     "handledTitle": "Já tratada",
     "handledBody": "Este acesso já foi aprovado ou negado, ou foi encerrado.",
     "failedTitle": "Não foi possível aprovar este acesso"
+  },
+  "forgot": {
+    "title": "Redefinir sua senha",
+    "subtitle": "Volte a acessar sua conta.",
+    "hint": "Um link de redefinição só chega a contas que entram com um endereço de e-mail.",
+    "identifier": "E-mail ou nome de usuário",
+    "received": "Solicitação recebida",
+    "receivedBody": "Se corresponder a uma conta com endereço de e-mail, um link de redefinição já está a caminho.",
+    "unavailable": "A redefinição de senha por e-mail não está disponível neste servidor.",
+    "otherWaysAdmin": "Peça a um administrador deste servidor para ajudar você a voltar a entrar.",
+    "otherWaysHost": "Se você executa o servidor, defina uma nova senha no host:",
+    "resetTwoFactor": "Adicione --reset-2fa se você também perdeu o segundo fator.",
+    "checking": "Verificando...",
+    "send": "Enviar link de redefinição",
+    "sending": "Enviando...",
+    "back": "Voltar para o login"
+  },
+  "login": {
+    "username": "Nome de usuário",
+    "usernameRequired": "O nome de usuário é obrigatório",
+    "password": "Senha",
+    "passwordRequired": "A senha é obrigatória",
+    "forgot": "Esqueceu a senha?",
+    "capsLock": "O Caps Lock está ativado.",
+    "tooMany": "Muitas tentativas",
+    "tryAgain": "Tente novamente em {{wait}}.",
+    "signIn": "Entrar",
+    "signingIn": "Entrando..."
+  },
+  "otherWays": {
+    "title": "Outras formas de entrar",
+    "noEmail": "O e-mail não está configurado aqui, então um código de acesso só chega a um painel já conectado. Caso contrário, use sua senha, seu terminal ou o host do servidor.",
+    "desktop": "Entrar com este Mac",
+    "terminal": "Em um terminal já conectado, execute:",
+    "host": "Sem acesso? Quem tem acesso ao servidor pode recuperar a conta, veja o link de ajuda abaixo."
+  },
+  "link": {
+    "confirmTitle": "Entrar como {{email}}?",
+    "confirmBody": "Continue apenas se você mesmo criou este link.",
+    "confirm": "Entrar",
+    "cancel": "Cancelar",
+    "switchTitle": "Mudar para {{email}}?",
+    "switchBody": "Este navegador está conectado como {{current}}. Este link entra em outra conta, {{email}}. Ao mudar, sua sessão atual é encerrada.",
+    "switch": "Trocar de conta",
+    "stay": "Continuar conectado"
   }
 }

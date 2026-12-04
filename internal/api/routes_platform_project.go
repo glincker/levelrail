@@ -45,6 +45,8 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/projects/{id}/export", rt.requireAbility(AbilityWriteSensitive, rt.handleExportProjectArchive))
 	mux.HandleFunc("POST /api/v1/projects/import/plan", rt.requireAbility(AbilityWriteSensitive, rt.handleImportProjectPlan))
 	mux.HandleFunc("POST /api/v1/projects/import", rt.requireAbility(AbilityWriteSensitive, rt.handleImportProject))
+	// Install wide topology graph, limited to resources the caller can read. format=json, mermaid or dot.
+	mux.HandleFunc("GET /api/v1/topology", rt.requireAbility(AbilityRead, rt.handleGetTopology))
 	mux.HandleFunc("GET /api/v1/projects/{id}/topology", rt.requireAbility(AbilityRead, rt.handleGetProjectTopology))
 	mux.HandleFunc("GET /api/v1/projects/{id}/apps", rt.requireAbility(AbilityRead, rt.handleListProjectApps))
 	mux.HandleFunc("GET /api/v1/projects/{id}/databases", rt.requireAbility(AbilityRead, rt.handleListProjectDatabases))
@@ -81,6 +83,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// internal/secrets.Manager (Router.secrets) for the actual
 	// encryption.
 	mux.HandleFunc("GET /api/v1/organizations/{id}/env/all", rt.requireAbility(AbilityRead, rt.handleListOrganizationEnvAll))
+	mux.HandleFunc("GET /api/v1/organizations/{id}/env/usage", rt.requireAbility(AbilityRead, rt.handleOrganizationEnvUsage))
 	mux.HandleFunc("GET /api/v1/organizations/{id}/env/secrets", rt.requireAbility(AbilityRead, rt.handleListOrganizationEnvSecretKeys))
 	mux.HandleFunc("PUT /api/v1/organizations/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.handleSetOrganizationEnvSecret))
 	mux.HandleFunc("POST /api/v1/organizations/{id}/env/secrets/{key}/rotate", rt.requireAbility(AbilityWriteSensitive, rt.handleRotateOrganizationEnvSecret))
@@ -133,6 +136,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// Secret-backed shared env vars at the environment tier, mirroring
 	// the organization tier's own four routes above.
 	mux.HandleFunc("GET /api/v1/environments/{id}/env/all", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleListEnvironmentEnvAll)))
+	mux.HandleFunc("GET /api/v1/environments/{id}/env/usage", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleEnvironmentEnvUsage)))
 	mux.HandleFunc("GET /api/v1/environments/{id}/env/secrets", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleListEnvironmentEnvSecretKeys)))
 	mux.HandleFunc("PUT /api/v1/environments/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleSetEnvironmentEnvSecret)))
 	mux.HandleFunc("POST /api/v1/environments/{id}/env/secrets/{key}/rotate", rt.requireAuth(rt.requireEnvironmentGrant(AbilityRead, rt.requireAbility(AbilityWriteSensitive, rt.handleRotateEnvironmentEnvSecret))))
@@ -147,6 +151,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// Secret-backed shared env vars at the project tier, mirroring the
 	// organization/environment tiers' own four routes above.
 	mux.HandleFunc("GET /api/v1/projects/{id}/env/all", rt.requireAbility(AbilityRead, rt.handleListProjectEnvAll))
+	mux.HandleFunc("GET /api/v1/projects/{id}/env/usage", rt.requireAbility(AbilityRead, rt.handleProjectEnvUsage))
 	mux.HandleFunc("GET /api/v1/projects/{id}/env/secrets", rt.requireAbility(AbilityRead, rt.handleListProjectEnvSecretKeys))
 	mux.HandleFunc("PUT /api/v1/projects/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.handleSetProjectEnvSecret))
 	mux.HandleFunc("POST /api/v1/projects/{id}/env/secrets/{key}/rotate", rt.requireAbility(AbilityWriteSensitive, rt.handleRotateProjectEnvSecret))

@@ -93,6 +93,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesIntegrations(prog, rest, stdout, stderr, lookupEnv)
 	case "branch":
 		return runDatabasesBranch(prog, rest, stdout, stderr, lookupEnv)
+	case "masking":
+		return runDatabasesMasking(prog, rest, stdout, stderr, lookupEnv)
 	case "rotate-password":
 		return runDatabasesRotatePassword(prog, rest, stdout, stderr, lookupEnv)
 	case "credentials":
@@ -167,6 +169,7 @@ func databasesUsage(prog string) string {
   %[1]s databases adopt --container C [--node N] [flags]  adopt a running database container without touching it (--list to browse)
   %[1]s databases integrations list <database> [flags]  integration catalog with per card status
   %[1]s databases branch create|ls|show|reset|promote|protect|rm ...  copy a database into a branch, or from a backup or point in time
+  %[1]s databases masking show|set <database> [flags]  column masking rules for anonymized branches and previews
   %[1]s databases export <name> [--out FILE|-] [--fresh | --latest] [--wait DURATION] [flags]  write a dump of a database to a file or stdout
   %[1]s databases import <name> --in FILE|- [--force] [--yes] [flags]  restore a dump into a database
   %[1]s databases clone <source> <new-name> [--backup ID] [flags]  new database from a fresh or chosen backup

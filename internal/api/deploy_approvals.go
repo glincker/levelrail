@@ -529,7 +529,18 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		if rerr != nil {
 			return deployApprovalDecisionResponse{}, rerr
 		}
-		updated, err = rt.executeConfirmedDeploy(ctx, *svc, a.Image, confirmedDeployOptions{pull: a.Pull, reason: note})
+		target := *svc
+		// A rollback held for approval carries its target only in the note.
+		if to, keep, ok := parseRollbackNote(a.FreezeOverride); ok {
+			t, found := rt.findAttempt(ctx, svc.Name, to)
+			switch {
+			case !keep:
+				target = rt.withRollbackProcesses(ctx, target, t.ID, a.Image)
+			case found:
+				deploy.MarkRollback(&target, t)
+			}
+		}
+		updated, err = rt.executeConfirmedDeploy(ctx, target, a.Image, confirmedDeployOptions{pull: a.Pull, reason: note})
 		if err != nil {
 			undo()
 		} else {

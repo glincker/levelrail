@@ -1,4 +1,5 @@
 import i18n from 'i18next'
+import { i18nClientDefaults } from '../lib/cliCommand'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { lazyBackend } from './lazyBackend'
@@ -22,6 +23,7 @@ export const NAMESPACES = [
   'networkProxy',
   'privateNetworks',
   'databases',
+  'createFrom',
   'https',
   'golive',
   'nodes',
@@ -148,7 +150,9 @@ export const NAMESPACES = [
   'statePlaceholders',
   'secretScan',
   'appExpiry',
+  'templateFleet',
   'tokenExpiry',
+  'agentIdentities',
   'appRestartSchedule',
   'dbExplorerErrors',
   'dbMonitoring',
@@ -239,6 +243,7 @@ void i18n
     interpolation: {
       // React already escapes rendered output.
       escapeValue: false,
+      defaultVariables: i18nClientDefaults,
     },
     react: {
       useSuspense: true,

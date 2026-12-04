@@ -157,6 +157,14 @@ func (rt *Router) handleApplyPipelineRunFix(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	p.YAML = string(edited)
+	def, err := pipeline.Parse([]byte(p.YAML))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if !rt.authorizePipelineSteps(w, r, def, p.AppName) || !rt.stampPipelineGrant(w, r, def, &p) {
+		return
+	}
 	p.UpdatedAt = time.Now().UTC()
 	saved, err := rt.pipelineStore.SavePipeline(r.Context(), p)
 	if err != nil {
@@ -167,7 +175,8 @@ func (rt *Router) handleApplyPipelineRunFix(w http.ResponseWriter, r *http.Reque
 	if req.Rerun && rt.pipelineRunner != nil && saved.Enabled {
 		var inputs map[string]string
 		_ = json.Unmarshal([]byte(run.InputsJSON), &inputs)
-		nr, err := rt.pipelineRunner.Start(r.Context(), saved, pipeline.StartOptions{Trigger: pipeline.TriggerManual, Actor: rt.pipelineActor(r), Ref: run.Ref, SHA: run.CommitSHA, Inputs: inputs})
+		isolation, prNumber := pipeline.InheritedTrust(run)
+		nr, err := rt.pipelineRunner.Start(r.Context(), saved, pipeline.StartOptions{Trigger: pipeline.TriggerManual, Actor: rt.pipelineActor(r), Ref: run.Ref, SHA: run.CommitSHA, Inputs: inputs, Isolation: isolation, PRNumber: prNumber, Hold: pipeline.InheritedHold(run)})
 		if err != nil && !errors.Is(err, pipeline.ErrInvalidInput) {
 			writeError(w, http.StatusBadRequest, err.Error())
 			return

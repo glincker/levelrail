@@ -22,7 +22,11 @@ type PipelineJob struct {
 	NodeID      string
 	OutputsJSON string
 	// CacheJSON is the step cache outcome of the job, empty when it used none.
-	CacheJSON  string
+	CacheJSON string
+	// MainStatus and MainReason record that the steps before the finally block
+	// ended and how, so a restart resumes only the finally block.
+	MainStatus string
+	MainReason string
 	Status     string
 	Reason     string
 	Attempt    int
@@ -124,7 +128,7 @@ func (db *DB) ListPipelineJobs(ctx context.Context, runID string) ([]PipelineJob
 
 func (db *DB) readPipelineJobs(ctx context.Context, runID string) ([]PipelineJob, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, run_id, job_key, display_name, stage, needs, matrix, node_id, outputs, cache_json, status, reason, attempt, started_at, finished_at
+		SELECT id, run_id, job_key, display_name, stage, needs, matrix, node_id, outputs, cache_json, main_status, main_reason, status, reason, attempt, started_at, finished_at
 		FROM pipeline_jobs WHERE run_id = ? ORDER BY rowid
 	`, runID)
 	if err != nil {
@@ -136,7 +140,7 @@ func (db *DB) readPipelineJobs(ctx context.Context, runID string) ([]PipelineJob
 		var j PipelineJob
 		var started, finished sql.NullString
 		if err := rows.Scan(&j.ID, &j.RunID, &j.Key, &j.DisplayName, &j.Stage, &j.NeedsJSON, &j.MatrixJSON, &j.NodeID,
-			&j.OutputsJSON, &j.CacheJSON, &j.Status, &j.Reason, &j.Attempt, &started, &finished); err != nil {
+			&j.OutputsJSON, &j.CacheJSON, &j.MainStatus, &j.MainReason, &j.Status, &j.Reason, &j.Attempt, &started, &finished); err != nil {
 			return nil, fmt.Errorf("store: scan pipeline job: %w", err)
 		}
 		if j.StartedAt, err = parseTimePtr(started); err != nil {
@@ -201,6 +205,14 @@ func (db *DB) SetPipelineJobOutputs(ctx context.Context, id, outputsJSON string)
 	outputsJSON = secretmask.Mask(outputsJSON)
 	if _, err := db.ExecContext(ctx, `UPDATE pipeline_jobs SET outputs = ? WHERE id = ?`, outputsJSON, id); err != nil {
 		return fmt.Errorf("store: set pipeline job %q outputs: %w", id, err)
+	}
+	return nil
+}
+
+// SetPipelineJobMainPhase records the result of a job's steps before its finally block runs.
+func (db *DB) SetPipelineJobMainPhase(ctx context.Context, id, status, reason string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE pipeline_jobs SET main_status = ?, main_reason = ? WHERE id = ?`, status, secretmask.Mask(reason), id); err != nil {
+		return fmt.Errorf("store: set pipeline job %q main phase: %w", id, err)
 	}
 	return nil
 }

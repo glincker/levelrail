@@ -189,7 +189,7 @@ func (rt *Router) tokenBindingRejects(w http.ResponseWriter, r *http.Request, re
 		return true
 	}
 	if !ok {
-		writeError(w, http.StatusUnauthorized, "token is bound to another server instance; run `"+rt.brand.BinaryName+" auth login --reauth` against this server")
+		writeError(w, http.StatusUnauthorized, "token is bound to another server instance; run `"+rt.brand.ClientCommand()+" auth login --reauth` against this server")
 		return true
 	}
 	return false

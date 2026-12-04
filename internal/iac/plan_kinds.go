@@ -265,23 +265,33 @@ func (p *planner) planDomain(r *Resource) {
 		p.failCode(r, CodeRefAppMissing, "app %q does not exist and is not declared in the files", app)
 		return
 	}
-	if live, ok := p.st.apps[app]; ok {
-		for _, d := range live.wire.Domains {
-			if d == r.Name {
-				p.add(r, ActionNoop, nil, nil, nil)
-				return
-			}
-		}
+	if p.deniedItem(r, r.Key()) {
+		return
 	}
-	fc := []FieldChange{{Path: "app", Op: OpAdd, New: app}}
-	p.add(r, ActionCreate, fc, nil, func(ctx context.Context, x *executor) error {
+	attached := p.st.hostAttached(app, r.Name)
+	changes, writes, err := domainSectionChanges(r, p.st.domains[r.Name])
+	if err != nil {
+		p.failCode(r, CodeReadFailed, "compare domain settings: %v", err)
+		return
+	}
+	action := ActionUpdate
+	if !attached {
+		action = ActionCreate
+		changes = append([]FieldChange{{Path: "app", Op: OpAdd, New: app}}, changes...)
+	} else if len(writes) == 0 {
+		p.add(r, ActionNoop, nil, nil, nil)
+		return
+	}
+	p.add(r, action, changes, nil, func(ctx context.Context, x *executor) error {
 		if x.appsFailed[app] {
 			return fmt.Errorf("app %s was not applied", app)
 		}
-		if x.appsDone[app] {
-			return nil
+		if !attached && !x.appsDone[app] {
+			if err := x.addDomain(ctx, app, r.Name); err != nil {
+				return err
+			}
 		}
-		return x.addDomain(ctx, app, r.Name)
+		return x.writeDomain(ctx, app, r.Name, writes)
 	})
 }
 

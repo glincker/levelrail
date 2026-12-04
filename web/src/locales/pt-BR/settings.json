@@ -494,7 +494,7 @@
       },
       "cli-access": {
         "title": "Acesso da CLI",
-        "description": "Aprove ou negue logins iniciados com levelrail-cli auth login."
+        "description": "Aprove ou negue logins iniciados com {{cliName}} auth login."
       },
       "api-explorer": {
         "title": "Explorador de API",
@@ -1759,7 +1759,9 @@
       "drilling": "Executando simulação...",
       "drillOk": "\"{{name}}\" passou na simulação de restauração.",
       "drillFailed": "\"{{name}}\" falhou na simulação de restauração.",
-      "drillDeleteAllowed": "Essas credenciais podem excluir objetos, então uma chave vazada poderia apagar backups. Ative o bloqueio de objetos ou uma política que negue exclusão."
+      "drillDeleteAllowed": "Essas credenciais podem excluir objetos, então uma chave vazada poderia apagar backups. Ative o bloqueio de objetos ou uma política que negue exclusão.",
+      "drillDeleteAllowedTitle": "\"{{name}}\": estas credenciais podem apagar backups",
+      "drillDeleteDenied": "A amostra do teste não pôde ser excluída, então talvez estas credenciais não consigam apagar backups."
     },
     "encryption": {
       "on": "Criptografado",
@@ -1902,7 +1904,14 @@
       "cleared": "{{email}} pode fazer login com a senha atual."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Redefinir duas etapas",
+      "body": "Remove o autenticador e os códigos de recuperação de {{email}} e encerra todas as sessões.",
+      "confirm": "Redefinir duas etapas",
+      "stepUp": "confirme que é você para redefinir a verificação em duas etapas",
+      "done": "Verificação em duas etapas redefinida para {{email}}"
+    }
   },
   "cliAccessPage": {
     "eyebrow": "Acesso",
@@ -1953,7 +1962,8 @@
       "install": {
         "title": "Instale a CLI no seu computador",
         "body": "Não no servidor. É um pequeno binário cliente para o seu notebook ou runner de CI, separado da instalação do control plane.",
-        "note": "Não precisa de root, instala em ~/.local/bin. Somente macOS e Linux por enquanto; no Windows, execute isto a partir do WSL."
+        "note": "Não precisa de root, instala em ~/.local/bin. Somente macOS e Linux por enquanto; no Windows, execute isto a partir do WSL.",
+        "alias": "{{cliName}} é o nome curto. {{cliLongName}} também funciona."
       },
       "point": {
         "title": "Aponte para este servidor",
@@ -2161,7 +2171,9 @@
       "useAuthCode": "Usar código do autenticador",
       "useRecoveryCode": "Usar um código de recuperação",
       "disableAction": "Desativar",
-      "disabling": "Desativando..."
+      "disabling": "Desativando...",
+      "download": "Baixar",
+      "closeWarning": "Esses códigos não serão mostrados de novo. Copie ou baixe antes e feche novamente."
     },
     "photo": {
       "upload": "Upload photo",
@@ -2479,7 +2491,38 @@
   },
   "agentsPage": {
     "title": "Agents",
-    "description": "Conecte um agent de IA a esta instância por MCP e gerencie os tokens que ele usa."
+    "description": "Conecte um agent de IA a esta instância por MCP e gerencie os tokens que ele usa.",
+    "connector": {
+      "title": "Conectar um agente de IA",
+      "description": "Três passos: escolha a ferramenta, crie um token limitado e veja a conexão.",
+      "client": "Escolha o cliente",
+      "token": "Crie um token limitado",
+      "connected": "Veja a conexão",
+      "mode": "Modo de ferramentas",
+      "tools": "Ferramentas",
+      "cost": "Tokens estimados",
+      "use": "Uso",
+      "config": "Configuração MCP",
+      "command": "Comando da CLI",
+      "orCli": "Ou deixe a CLI escrever o arquivo:",
+      "compare": "Comparar modos",
+      "agentName": "Nome do agente",
+      "scope": "Escopo do token",
+      "create": "Criar token",
+      "creating": "Criando...",
+      "once": "Copie agora. O token só é mostrado uma vez.",
+      "exportLabel": "Definir a variável do token",
+      "createFirst": "Crie primeiro um token no passo 2.",
+      "waiting": "Aguardando a primeira requisição deste token. Abra o cliente e peça a lista dos seus apps.",
+      "seen": "Conectado. Último uso do token",
+      "revoked": "Este token foi revogado."
+    },
+    "access": {
+      "level": "Controle de IA: {{level}}.",
+      "off": "Requisições de agentes serão recusadas até você ativar o controle de IA.",
+      "observeOnly": "Este nível permite apenas leitura, alterações com este token serão recusadas.",
+      "change": "Alterar nível"
+    }
   },
   "firewallPage": {
     "title": "Firewall",
@@ -2511,6 +2554,11 @@
       "change": "Altere nas configurações de domínio",
       "docs": "Documentação do fluxo de manifesto",
       "manualHint": "Sem endereço público? Use a configuração manual."
+    },
+    "permissions": {
+      "title": "Novas permissões precisam de aprovação",
+      "body": "Check runs de pipeline precisam de escrita em checks e comentários de pull request em pull requests. Em um App registrado antes, adicione-as no GitHub e aceite em cada instalação.",
+      "docs": "Como aceitar"
     }
   },
   "nodeProviders": {
@@ -4570,5 +4618,19 @@
     "floorValue": "{{mb}} MB",
     "never": "Nunca",
     "none": "Nenhum"
+  },
+  "iacEstimate": {
+    "title": "Estimativa",
+    "verdict": {
+      "fits": "Cabe",
+      "does_not_fit": "Não cabe",
+      "unknown": "Capacidade desconhecida"
+    },
+    "added": "Adicionado: {{cpu}}m de CPU, {{memory}} de memória",
+    "nodes": "Alocado em: {{names}}",
+    "perMonth": "{{amount}} por mês",
+    "fromTo": "De {{before}} para {{after}}",
+    "unsized": "Sem tamanho (sem limites de CPU e memória): {{names}}",
+    "note": "Apenas uma estimativa, não uma fatura. Limites declarados com preços de referência e uma checagem simples de capacidade."
   }
 }

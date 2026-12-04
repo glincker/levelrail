@@ -22,7 +22,8 @@ levelrail-cli jobs run web --command "node scripts/backfill.js" \
 | `--parallelism P` | Most runs in flight at once. Default 1. |
 | `--backoff-limit B` | Failed attempts tolerated across the whole job before it is declared Failed. |
 | `--timeout D` | Timeout of each attempt. |
-| `--wait` | Block until the job settles. The exit code is 5 when it failed. |
+| `--wait` | Block until the job settles. The exit code is 5 when it failed. Ctrl-C or SIGTERM cancels the job on the server and exits 130. |
+| `--keep-running-on-interrupt` | With `--wait`, leave the job running when interrupted and print its id and the `jobs cancel <job-id>` command. |
 
 `jobs run` is the way to run a one-off command today, for example a migration or a console task. The shorter form below is the usual way.
 
@@ -67,6 +68,10 @@ Limits are runtime settings (Settings, `levelrail-cli settings` or the API), see
 - The command runs against an app. Running a bare image with no app is not supported yet.
 - Each job leaves a hidden, disabled task row so its runs have a history to live in. It is named `oneshot-<job id>`, shows in `jobs list` and is removed when the job is pruned.
 
+## Run history, logs and overlap
+
+A one-off run keeps its history under its job ID: `jobs history <app> <job-id>` and `jobs logs <app> <job-id>` work with the same access as scheduled job history. Starting a one-off job while others of the same app are running lists them (`other_running` in the API answer). A one-off Spark job that sets no `--backoff-limit` uses the `jobs.spark_backoff_limit` setting, 0 by default, so a failed submit is not repeated.
+
 ## Run a Spark job on one small server
 
 Install the `spark-local` template, then give a job a `spark` block instead of a command. Levelrail builds the `spark-submit` line, runs it in a fresh container of the app, and caps its memory. The job runs in local mode, with no Docker socket and no privileged flags.
@@ -91,7 +96,7 @@ The Jobs tab of a Spark app has a Spark section with the run history, a driver l
 
 ## Read a Kafka topic from a Spark job
 
-This example reads a topic from the `kafka-cluster` template, counts messages per key and writes the result as Parquet. It has not been run to the end against a live cluster yet, so treat it as a starting point. The Spark app and the Kafka brokers are separate apps on separate Docker networks, so put them on one private network first (`levelrail-cli private-networks create data --members <kafka-app>,<spark-app>`, see [Private networks](/private-networks)). On that shared network a broker answers to its container name, not to `kafka-1`, and the brokers advertise `kafka-1` to clients, so name resolution of the advertised address is not proven yet. The first run downloads the Kafka connector from Maven, so the server needs outbound internet, and the 4.3.0 connector pulls about 60 MB of jars into the ivy folder.
+This example reads a topic from the `kafka-cluster` template, counts messages per key and writes the result as Parquet. It has not been run to the end against a live cluster yet, so treat it as a starting point. The Spark app and the Kafka brokers are separate apps on separate Docker networks, so put them on one private network first (`levelrail-cli private-networks create data --members <kafka-app>,<spark-app>`, see [Private networks](/private-networks)). On that shared network each broker also answers to its stack service name (`kafka-1`, `kafka-2`, `kafka-3`), which is what the brokers advertise to clients, as long as no other member claims those names (see [names members resolve](/private-networks#names-members-resolve)). A job container joins the private network just after it starts, and name resolution from a job has not been proven yet. The first run downloads the Kafka connector from Maven, so the server needs outbound internet, and the 4.3.0 connector pulls about 60 MB of jars into the ivy folder.
 
 Save this as `/opt/spark/work-dir/jobs/kafka_counts.py` in the Spark app volume:
 

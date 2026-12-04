@@ -281,5 +281,16 @@
     },
     "dockerfilePlaceholder": "Dockerfile",
     "targetPlaceholder": "runtime"
+  },
+  "signing": {
+    "title": "签名提交",
+    "description": "拒绝部署未用允许的 SSH 密钥签名的提交。",
+    "require": "要求签名提交",
+    "keys": "允许的 SSH 公钥",
+    "keysHint": "每个密钥一行，authorized_keys 格式。不检查 GPG 签名。",
+    "needKey": "要求签名提交时至少添加一个密钥。",
+    "save": "保存签名策略",
+    "saving": "保存中",
+    "saved": "签名策略已保存。"
   }
 }

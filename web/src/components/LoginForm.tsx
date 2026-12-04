@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { formatWait } from '../lib/formatWait'
 import { Link } from '@tanstack/react-router'
 import { ClockGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
@@ -17,11 +19,9 @@ import { Field, FieldError, FieldGroup, FieldLabel } from './ui/field'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
 
-const loginSchema = z.object({
-  password: z.string().min(1, 'Password is required'),
-})
-
-type LoginFormValues = z.infer<typeof loginSchema>
+type LoginFormValues = {
+  password: string
+}
 
 // Username is lifted to LoginScreen so this form and PasskeyLoginButton share one field.
 //
@@ -47,17 +47,34 @@ export function LoginForm({
   // sign-in step renders beside it.
   onApproval?: (approval: ApprovalRequiredResponse) => void
 }) {
+  const { t } = useTranslation('signIn')
+  const loginSchema = useMemo(
+    () =>
+      z.object({
+        password: z.string().min(1, t('login.passwordRequired')),
+      }),
+    [t],
+  )
   const login = useLogin()
   const [mfaToken, setMfaToken] = useState<string | null>(null)
   const [approval, setApproval] = useState<ApprovalRequiredResponse | null>(
     null,
   )
   const [usernameTouched, setUsernameTouched] = useState(false)
-  const { register, handleSubmit, formState } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { password: '' },
-  })
+  const [capsLock, setCapsLock] = useState(false)
+  const { register, handleSubmit, formState, setFocus } =
+    useForm<LoginFormValues>({
+      resolver: zodResolver(loginSchema),
+      defaultValues: { password: '' },
+    })
   const usernameMissing = usernameTouched && username.trim() === ''
+
+  // The password step replaces the focused button, so focus would otherwise fall to the body.
+  useEffect(() => {
+    if (!showUsernameField) {
+      setFocus('password')
+    }
+  }, [showUsernameField, setFocus])
 
   // A plain decrementing counter, not a target-timestamp computed against
   // Date.now() at render time: React's rules-of-hooks purity lint flags
@@ -153,10 +170,25 @@ export function LoginForm({
       }}
       className="mt-4 space-y-4"
     >
+      {showUsernameField ? null : (
+        // Password managers need the username in the same form to match and save.
+        <input
+          className="sr-only"
+          type="text"
+          name="username"
+          autoComplete="username"
+          value={username}
+          readOnly
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
       <FieldGroup>
         {showUsernameField ? (
           <Field data-invalid={usernameMissing ? true : undefined}>
-            <FieldLabel htmlFor="login-username">Username</FieldLabel>
+            <FieldLabel htmlFor="login-username">
+              {t('login.username')}
+            </FieldLabel>
             <Input
               id="login-username"
               name="username"
@@ -175,19 +207,23 @@ export function LoginForm({
             />
             <FieldError
               errors={
-                usernameMissing ? [{ message: 'Username is required' }] : []
+                usernameMissing
+                  ? [{ message: t('login.usernameRequired') }]
+                  : []
               }
             />
           </Field>
         ) : null}
         <Field data-invalid={formState.errors.password ? true : undefined}>
           <div className="flex items-center justify-between">
-            <FieldLabel htmlFor="login-password">Password</FieldLabel>
+            <FieldLabel htmlFor="login-password">
+              {t('login.password')}
+            </FieldLabel>
             <Link
               to="/forgot-password"
               className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground max-sm:min-h-10"
             >
-              Forgot password?
+              {t('login.forgot')}
             </Link>
           </div>
           <Input
@@ -195,8 +231,16 @@ export function LoginForm({
             type="password"
             autoComplete="current-password"
             aria-invalid={!!formState.errors.password}
+            onKeyUp={(e) => {
+              setCapsLock(e.getModifierState('CapsLock'))
+            }}
             {...register('password')}
           />
+          {capsLock ? (
+            <p role="status" className="text-xs text-muted-foreground">
+              {t('login.capsLock')}
+            </p>
+          ) : null}
           <FieldError errors={[formState.errors.password]} />
         </Field>
       </FieldGroup>
@@ -204,8 +248,10 @@ export function LoginForm({
       {isRateLimited ? (
         <Alert variant="destructive">
           <ClockGlassIcon size="1.4em" />
-          <AlertTitle>Too many attempts</AlertTitle>
-          <AlertDescription>Try again in {secondsRemaining}s.</AlertDescription>
+          <AlertTitle>{t('login.tooMany')}</AlertTitle>
+          <AlertDescription>
+            {t('login.tryAgain', { wait: formatWait(secondsRemaining) })}
+          </AlertDescription>
         </Alert>
       ) : login.isError ? (
         <Alert variant="destructive">
@@ -219,7 +265,7 @@ export function LoginForm({
         className="w-full max-sm:h-10"
         disabled={login.isPending || isRateLimited}
       >
-        {login.isPending ? 'Signing in...' : 'Sign in'}
+        {login.isPending ? t('login.signingIn') : t('login.signIn')}
       </Button>
     </form>
   )

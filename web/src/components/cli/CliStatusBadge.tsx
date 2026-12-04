@@ -30,7 +30,7 @@ export function CliStatusBadge() {
       onClick={openCliModal}
     >
       <TerminalGlassIcon size="1.4em" aria-hidden="true" />
-      <span className="hidden @3xl:inline">
+      <span className="hidden @[84rem]:inline">
         {connected > 0
           ? t('cliModal.badgeConnected', { count: connected })
           : t('cliModal.badge')}

@@ -1,0 +1,103 @@
+{
+  "card": {
+    "title": "代理身份",
+    "description": "拥有独立所有者、权限和有效期的 AI 代理。只有已登录的用户可以创建或修改。",
+    "create": "新建代理",
+    "emptyTitle": "还没有代理身份",
+    "emptyDescription": "创建后即可为 AI 代理提供专属的受限限期令牌。"
+  },
+  "client": {
+    "claude-code": "Claude Code",
+    "codex": "Codex",
+    "cursor": "Cursor",
+    "grok": "Grok",
+    "vscode": "VS Code",
+    "windsurf": "Windsurf",
+    "other": "其他"
+  },
+  "status": {
+    "active": "启用",
+    "suspended": "已暂停",
+    "expired": "已过期",
+    "revoked": "已撤销"
+  },
+  "production": {
+    "none": "无生产权限",
+    "pending": "已申请生产权限",
+    "approved": "生产权限已批准",
+    "waiting": "等待所有者以外的管理员批准生产权限。",
+    "waitingOwn": "你是该代理的所有者，需由第二位管理员批准。"
+  },
+  "row": {
+    "owner": "所有者：{{name}}",
+    "expires": "到期",
+    "lastActive": "最近活动",
+    "never": "从未",
+    "audit": "审计日志",
+    "auditFor": "{{name}} 的审计日志",
+    "effective": "当前生效：{{list}}",
+    "nothing": "无"
+  },
+  "actions": {
+    "approve": "批准生产权限",
+    "newToken": "新令牌",
+    "suspend": "暂停",
+    "resume": "恢复",
+    "removeProduction": "移除生产权限",
+    "revoke": "撤销"
+  },
+  "resumeNote": "如果是管理员暂停的，只有管理员能恢复；否则只有所有者能恢复。",
+  "approve": {
+    "title": "批准 \"{{name}}\" 的生产权限？",
+    "consequence": "该代理可在其权限范围内操作生产资源。"
+  },
+  "newToken": {
+    "title": "为 \"{{name}}\" 签发新令牌？",
+    "consequence": "该代理之前的令牌将立即失效。"
+  },
+  "removeProduction": {
+    "title": "移除 \"{{name}}\" 的生产权限？",
+    "consequence": "在第二位管理员重新批准前，该代理无法操作生产环境。"
+  },
+  "revoke": {
+    "title": "撤销 \"{{name}}\"？",
+    "consequence0": "其所有令牌立即失效。",
+    "consequence1": "此操作无法撤销。"
+  },
+  "create": {
+    "title": "新建代理身份",
+    "description": "你将成为所有者，其权限不会超过你的权限。",
+    "name": "名称",
+    "client": "客户端（自行声明）",
+    "lifetime": "有效期",
+    "serverDefault": "服务器默认",
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天",
+    "abilities": "权限",
+    "abilitiesHint": "代理永远不会获得 root 和密钥写入权限。",
+    "production": "申请生产权限",
+    "productionHint": "需第二位管理员批准。只能在创建时申请。",
+    "submit": "创建并签发令牌",
+    "pending": "正在创建..."
+  },
+  "issued": {
+    "title": "代理令牌",
+    "description": "\"{{name}}\" 的令牌。",
+    "once": "请立即复制，仅显示一次。",
+    "tokenLabel": "代理令牌",
+    "envStep": "1. 在启动代理的 shell 中设置",
+    "envLabel": "环境变量",
+    "connectStep": "2. 然后连接并检查",
+    "connectLabel": "连接命令",
+    "safety": "请勿将令牌粘贴到提示词、聊天或仓库文件中。",
+    "done": "完成"
+  },
+  "unenrolled": {
+    "title_one": "{{count}} 个未登记的代理令牌",
+    "title_other": "{{count}} 个未登记的代理令牌",
+    "description": "这些旧令牌带有代理标签但没有身份。请创建身份，让代理改用新令牌，然后撤销旧令牌。",
+    "badge": "未登记",
+    "enrol": "创建身份",
+    "enrolFor": "为 {{name}} 创建身份"
+  }
+}

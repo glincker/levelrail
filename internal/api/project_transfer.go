@@ -520,6 +520,7 @@ type importDoc struct {
 		Name string `yaml:"name"`
 	} `yaml:"metadata"`
 	Spec struct {
+		App     string `yaml:"app"`
 		Service struct {
 			Domains []string `yaml:"domains"`
 			Build   struct {
@@ -564,7 +565,7 @@ func (rt *Router) importGateConflicts(ctx context.Context, files map[string][]by
 	}
 	for _, d := range parseImportDocs(files) {
 		if d.Kind == string(iac.KindDomain) {
-			pl.checkImportHost(host, d.Metadata.Name, "")
+			pl.checkImportHost(host, d.Metadata.Name, d.Spec.App)
 		}
 		if d.Kind != string(iac.KindApp) {
 			continue

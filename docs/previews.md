@@ -26,7 +26,7 @@ Connect a git source to the app, then enable previews on the app's Previews page
 | Database | None: no database credentials reach the preview |
 | Fork pull requests | Wait for approval and get no environment variables |
 
-Platform defaults come from `APP_PREVIEW_MEMORY`, `APP_PREVIEW_CPU` and `APP_PREVIEW_IDLE_SLEEP_MINUTES` (0 turns idle sleep off). Every one of them can be overridden per app.
+Platform defaults come from `APP_PREVIEW_MEMORY`, `APP_PREVIEW_CPU` and `APP_PREVIEW_IDLE_SLEEP_MINUTES` (0 turns idle sleep off). Every one of them can be overridden per app. A deploy context can set `replicas`, `memory` and `cpu`; memory and cpu stay capped by these limits, and replicas by `APP_PREVIEW_MAX_REPLICAS` (default 3).
 
 ## Environment variables per preview
 

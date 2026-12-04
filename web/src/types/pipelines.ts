@@ -37,6 +37,7 @@ export interface Pipeline {
   triggers?: PipelineTrigger[]
   parameters?: PipelineParameter[]
   jobs: number
+  pr_secrets?: 'none'
   last_run?: PipelineRunBrief
   created_at: string
   updated_at: string
@@ -51,6 +52,7 @@ export interface PipelineStep {
   status: PipelineStatus
   reason?: string
   exit_code?: number
+  finally?: boolean
   attempt: number
   started_at?: string
   finished_at?: string
@@ -70,6 +72,28 @@ export interface PipelineJob {
   started_at?: string
   finished_at?: string
   steps: PipelineStep[]
+  test_report?: PipelineTestReport
+}
+
+export interface PipelineTestFailure {
+  suite?: string
+  class?: string
+  name: string
+  kind: 'failure' | 'error'
+  message?: string
+  detail?: string
+}
+
+export interface PipelineTestReport {
+  files: number
+  total: number
+  failed: number
+  errored: number
+  skipped: number
+  duration_ms: number
+  truncated?: boolean
+  failures?: PipelineTestFailure[]
+  warnings?: string[]
 }
 
 export interface PipelineApproval {
@@ -108,6 +132,8 @@ export interface PipelineRun {
   approvals?: PipelineApproval[]
   hold?: PipelineHold
   report?: PipelineRunReport
+  isolation?: 'restricted' | 'fork'
+  pr_number?: number
   // view is the additive shared run model: stages with node and cache info.
   view?: PipelineRunView
 }

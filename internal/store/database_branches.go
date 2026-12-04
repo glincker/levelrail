@@ -350,12 +350,14 @@ type DuePolicy struct {
 	Retry time.Duration
 	// RequestedTimeout is how long a requested row may wait for its clone to start.
 	RequestedTimeout time.Duration
+	// InFlightTimeout is how long a row may sit in a copying state without an update before it counts as dead.
+	InFlightTimeout time.Duration
 }
 
 // BranchDue is the one rule for what the expiry job collects. Protected rows never qualify.
 // ready: past expires_at. failed: older than FailedRetention. requested: older than RequestedTimeout.
-// expiring or deleting: stuck longer than Retry, so the job resumes them. cloning, masking, credentials and
-// verifying are not collected here: the boot sweep moves those to failed after the clone timeout, and failed rows then qualify.
+// expiring or deleting: stuck longer than Retry, so the job resumes them.
+// cloning, masking, credentials, verifying and resetting: no update for longer than InFlightTimeout.
 // A promoted row has no parent and is never collected.
 func BranchDue(b DatabaseBranch, now time.Time, p DuePolicy) bool {
 	if b.Protected {
@@ -373,6 +375,8 @@ func BranchDue(b DatabaseBranch, now time.Time, p DuePolicy) bool {
 		return age(p.FailedRetention)
 	case "requested":
 		return p.RequestedTimeout > 0 && age(p.RequestedTimeout)
+	case "cloning", "masking", "credentials", "verifying", "resetting":
+		return p.InFlightTimeout > 0 && age(p.InFlightTimeout)
 	case "expiring", "deleting":
 		return age(p.Retry)
 	}

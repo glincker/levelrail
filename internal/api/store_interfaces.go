@@ -292,4 +292,5 @@ type Store interface {
 	AIChatStore
 	RoleStore
 	AIControlStore
+	AgentStore
 }

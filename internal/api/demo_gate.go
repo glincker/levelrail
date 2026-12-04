@@ -245,7 +245,7 @@ func (rt *Router) demoGate(next http.Handler) http.Handler {
 				writeDemoError(w, http.StatusForbidden, demoCodeDisabled, demoDisabledMessage)
 				return
 			}
-			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), demoCtxKey{}, true)))
+			rt.demoServeCached(w, r.WithContext(context.WithValue(r.Context(), demoCtxKey{}, true)), next)
 		default:
 			if !demoWriteAllowed(r.Method, p) {
 				writeDemoError(w, http.StatusForbidden, demoCodeReadonly, demoReadonlyMessage)

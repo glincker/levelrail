@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"time"
 
@@ -41,7 +42,7 @@ type PipelineStore interface {
 type PipelineRunner interface {
 	Start(ctx context.Context, p store.Pipeline, opt pipeline.StartOptions) (store.PipelineRun, error)
 	Cancel(ctx context.Context, runID string) error
-	Rerun(ctx context.Context, runID, actor string) (store.PipelineRun, error)
+	Rerun(ctx context.Context, runID, actor string, p store.Pipeline) (store.PipelineRun, error)
 	// RerunFailed, RetryJob and CancelJob act on single jobs of one run.
 	RerunFailed(ctx context.Context, runID string) ([]string, error)
 	RetryJob(ctx context.Context, runID, jobKey string) ([]string, error)
@@ -64,9 +65,11 @@ type pipelineResource struct {
 	// Parameters are the values a manual run, API call, or webhook may set.
 	Parameters []pipeline.Parameter `json:"parameters,omitempty"`
 	Jobs       int                  `json:"jobs"`
-	LastRun    *runBrief            `json:"last_run,omitempty"`
-	CreatedAt  time.Time            `json:"created_at"`
-	UpdatedAt  time.Time            `json:"updated_at"`
+	// PRSecrets is "none" when on.pull_request.secrets opts pull requests out.
+	PRSecrets string    `json:"pr_secrets,omitempty"`
+	LastRun   *runBrief `json:"last_run,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 	// SourceSHA is the commit a repo-sourced definition was synced from, and
 	// Diverged is true when it was edited after that sync.
 	SourceSHA string `json:"source_sha,omitempty"`
@@ -105,6 +108,9 @@ type pipelineRunResource struct {
 	Issues    []pipeline.Issue   `json:"issues,omitempty"`
 	Hold      *pipelineHold      `json:"hold,omitempty"`
 	Report    *pipelineReport    `json:"report,omitempty"`
+	// Isolation is "restricted" or "fork" for an untrusted run, else empty.
+	Isolation string `json:"isolation,omitempty"`
+	PRNumber  int    `json:"pr_number,omitempty"`
 }
 
 // pipelineReport is the run's commit status as posted to the git forge.
@@ -138,6 +144,8 @@ type pipelineJobView struct {
 	StartedAt  *time.Time         `json:"started_at,omitempty"`
 	FinishedAt *time.Time         `json:"finished_at,omitempty"`
 	Steps      []pipelineStepView `json:"steps"`
+	// TestReport holds parsed test results; its text comes from the run's own code.
+	TestReport *store.PipelineTestReport `json:"test_report,omitempty"`
 }
 
 type pipelineStepView struct {
@@ -150,6 +158,8 @@ type pipelineStepView struct {
 	Attempt    int        `json:"attempt"`
 	StartedAt  *time.Time `json:"started_at,omitempty"`
 	FinishedAt *time.Time `json:"finished_at,omitempty"`
+	// Finally marks a step of the job's finally block.
+	Finally bool `json:"finally,omitempty"`
 }
 
 type pipelineApproval struct {
@@ -231,6 +241,9 @@ func toPipelineResource(p store.Pipeline, withYAML bool) pipelineResource {
 		res.Jobs = len(def.Jobs)
 		res.Triggers = triggerNames(def.On)
 		res.Parameters = def.DeclaredParameters()
+		if pr := def.On.PullRequest; pr != nil && pr.Secrets != "" && pr.Secrets != pipeline.PRSecretsAll {
+			res.PRSecrets = pipeline.PRSecretsNone
+		}
 	}
 	return res
 }
@@ -269,6 +282,7 @@ func toRunResource(r store.PipelineRun, pipelineName string) pipelineRunResource
 		ID: r.ID, PipelineID: r.PipelineID, PipelineName: pipelineName, App: r.AppName, Number: r.Number, Trigger: r.TriggerKind,
 		Actor: r.TriggerActor, Ref: r.Ref, CommitSHA: r.CommitSHA, Status: r.Status, Reason: r.Reason,
 		CreatedAt: r.CreatedAt, StartedAt: r.StartedAt, FinishedAt: r.FinishedAt,
+		Isolation: r.Isolation, PRNumber: r.PRNumber,
 	}
 	_ = json.Unmarshal([]byte(r.InputsJSON), &res.Inputs)
 	res.PayloadBytes, res.PayloadType = len(r.TriggerPayload), r.TriggerContentType
@@ -279,6 +293,12 @@ func toRunResource(r store.PipelineRun, pipelineName string) pipelineRunResource
 		res.Report = &pipelineReport{Provider: r.ReportProvider, State: r.ReportState, URL: r.ReportURL, Warning: r.ReportWarning}
 	}
 	return res
+}
+
+func markFinallySteps(steps []pipelineStepView, start int) {
+	for i := range steps {
+		steps[i].Finally = start >= 0 && steps[i].Index >= start
+	}
 }
 
 func toJobView(j store.PipelineJob) pipelineJobView {
@@ -362,6 +382,9 @@ func (rt *Router) decodePipelineSave(w http.ResponseWriter, r *http.Request) (pi
 	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusBadRequest, ""), appRefs(targets)...) {
 		return req, nil, false
 	}
+	if !rt.authorizePipelineSteps(w, r, def, r.PathValue("name")) {
+		return req, nil, false
+	}
 	return req, def, true
 }
 
@@ -392,7 +415,11 @@ func (rt *Router) handleCreatePipeline(w http.ResponseWriter, r *http.Request) {
 	}
 	enabled := req.Enabled == nil || *req.Enabled
 	now := time.Now().UTC()
-	saved, err := rt.pipelineStore.SavePipeline(r.Context(), store.Pipeline{ID: newPipelineID(), AppName: app, Name: name, YAML: req.YAML, Enabled: enabled, CreatedAt: now, UpdatedAt: now})
+	p := store.Pipeline{ID: newPipelineID(), AppName: app, Name: name, YAML: req.YAML, Enabled: enabled, CreatedAt: now, UpdatedAt: now}
+	if !rt.stampPipelineGrant(w, r, def, &p) {
+		return
+	}
+	saved, err := rt.pipelineStore.SavePipeline(r.Context(), p)
 	if err != nil {
 		rt.internalError(w, "api: create pipeline failed", err)
 		return
@@ -409,8 +436,11 @@ func (rt *Router) handleUpdatePipeline(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	req, _, ok := rt.decodePipelineSave(w, r)
+	req, def, ok := rt.decodePipelineSave(w, r)
 	if !ok {
+		return
+	}
+	if !rt.stampPipelineGrant(w, r, def, &existing) {
 		return
 	}
 	existing.YAML = req.YAML
@@ -568,6 +598,9 @@ func (rt *Router) handleStartPipelineRun(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, "pipeline is disabled")
 		return
 	}
+	if !rt.authorizePipelineYAML(w, r, p.YAML, p.AppName) {
+		return
+	}
 	run, err := rt.pipelineRunner.Start(r.Context(), p, pipeline.StartOptions{Trigger: pipelineTrigger(r), Actor: rt.pipelineActor(r), Ref: req.Ref, SHA: req.SHA, Inputs: req.Inputs})
 	if errors.Is(err, pipeline.ErrInvalidInput) {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -643,13 +676,22 @@ func (rt *Router) handleGetPipelineRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res := toRunResource(run, "")
-	if def, perr := pipeline.Parse([]byte(run.Definition)); perr == nil {
+	def, perr := pipeline.Parse([]byte(run.Definition))
+	if perr == nil {
 		res.PipelineName = def.Name
 	}
+	reports := rt.pipelineTestReports(r.Context(), run.ID)
 	keyByID := map[string]string{}
 	for _, j := range jobs {
 		keyByID[j.ID] = j.Key
-		res.Jobs = append(res.Jobs, toJobView(j))
+		view := toJobView(j)
+		if rep, ok := reports[j.Key]; ok {
+			view.TestReport = &rep
+		}
+		if perr == nil {
+			markFinallySteps(view.Steps, pipeline.FinallyStart(def, j.Key))
+		}
+		res.Jobs = append(res.Jobs, view)
 	}
 	for _, a := range approvals {
 		res.Approvals = append(res.Approvals, pipelineApproval{ID: a.ID, Job: keyByID[a.JobID], StepIndex: a.StepIndex, Message: a.Message,
@@ -799,7 +841,21 @@ func (rt *Router) handleRerunPipelineRun(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	run, err := rt.pipelineRunner.Rerun(r.Context(), old.ID, rt.pipelineActor(r))
+	pipes, err := rt.pipelineStore.ListPipelines(r.Context(), old.AppName)
+	if err != nil {
+		rt.internalError(w, "api: rerun pipeline: lookup failed", err)
+		return
+	}
+	i := slices.IndexFunc(pipes, func(p store.Pipeline) bool { return p.ID == old.PipelineID })
+	if i < 0 {
+		writeError(w, http.StatusNotFound, "pipeline not found")
+		return
+	}
+	// A rerun uses the pipeline as it is now, so that is what gets authorized and started.
+	if !rt.authorizePipelineYAML(w, r, pipes[i].YAML, pipes[i].AppName) {
+		return
+	}
+	run, err := rt.pipelineRunner.Rerun(r.Context(), old.ID, rt.pipelineActor(r), pipes[i])
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

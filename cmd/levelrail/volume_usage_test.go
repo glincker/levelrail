@@ -55,7 +55,7 @@ func TestVolumeUsageSample(t *testing.T) {
 
 func TestVolumeUsageSampleSkipsUnknownCapacity(t *testing.T) {
 	w := &fakeVolWriter{}
-	v := &volumeUsage{docker: fakeVolDocker{}, services: fakeVolSvcs{}, writer: w, total: func() int64 { return 0 }}
+	v := &volumeUsage{docker: fakeVolDocker{}, services: fakeVolSvcs{svcs: []store.DesiredService{{Name: "web", Volumes: []store.ServiceVolume{{Name: "data"}}}}}, writer: w, total: func() int64 { return 0 }}
 	if err := v.sample(context.Background(), time.Now()); err != nil || len(w.got) != 0 {
 		t.Fatalf("want no writes, got %v %v", err, w.got)
 	}

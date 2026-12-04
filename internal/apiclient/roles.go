@@ -37,10 +37,17 @@ func (c *Client) DeleteRole(ctx context.Context, id string) error {
 	return c.del(ctx, "/api/v1/roles/"+PathEscape(id))
 }
 
+// SetUserRoleRequest assigns a role; ExpiresIn (a Go duration) makes it temporary.
+type SetUserRoleRequest struct {
+	RoleID    string       `json:"role_id"`
+	ExpiresIn string       `json:"expires_in,omitempty"`
+	StepUp    *StepUpProof `json:"step_up,omitempty"`
+}
+
 // SetUserRole calls PUT /api/v1/users/{id}/role.
-func (c *Client) SetUserRole(ctx context.Context, userID, roleID string) (UserResource, error) {
+func (c *Client) SetUserRole(ctx context.Context, userID string, req SetUserRoleRequest) (UserResource, error) {
 	var out UserResource
-	err := c.do(ctx, http.MethodPut, "/api/v1/users/"+PathEscape(userID)+"/role", map[string]string{"role_id": roleID}, &out)
+	err := c.do(ctx, http.MethodPut, "/api/v1/users/"+PathEscape(userID)+"/role", req, &out)
 	return out, err
 }
 

@@ -118,3 +118,21 @@ runs:
         restore-keys: |
           ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ steps.go.outputs.go-version }}-${{ hashFiles('go.sum', 'tools/go.sum') }}-
           ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ steps.go.outputs.go-version }}-
+
+    # Restore-keys chain one day's cache into the next, so it only grows. Entries
+    # go has not used for two days (counted from the newest one, so an old cache
+    # is never emptied) are dropped before a job that saves. A miss just rebuilds.
+    - name: Trim stale Go cache entries
+      if: runner.os == 'Linux' && inputs.save == 'true' && steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        dir="$HOME/.cache/go-build"
+        [ -d "$dir" ] || exit 0
+        newest="$(find "$dir" -type f -name '*-?' -printf '%T@\n' | sort -rn | awk 'NR==1')"
+        [ -n "$newest" ] || exit 0
+        ref="$(mktemp)"
+        touch -d "@$(( ${newest%.*} - 172800 ))" "$ref"
+        echo "before: $(du -sh "$dir" | cut -f1)"
+        find "$dir" -type f -name '*-?' ! -newer "$ref" -delete
+        echo "after: $(du -sh "$dir" | cut -f1)"
+        rm -f "$ref"

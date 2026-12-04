@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 var clusterRBACNameRe = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$`)
@@ -122,7 +124,7 @@ func runClustersRBAC(prog string, args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintln(stderr, "--namespace and --service-account must be valid Kubernetes names")
 		return exitUsage
 	}
-	_, _ = fmt.Fprintf(stdout, "# Deploy to namespace %[1]s: this role cannot create namespaces. Unless %[1]s is the default namespace\n# or carries the levelrail label, add it to k8s.allowed_namespaces on the server.\n", namespace)
+	_, _ = fmt.Fprintf(stdout, "# Deploy to namespace %[1]s: this role cannot create namespaces. Unless %[1]s is the default namespace\n# or carries the "+brand.DefaultClientCommand()+" label, add it to k8s.allowed_namespaces on the server.\n", namespace)
 	_, _ = fmt.Fprint(stdout, clustersRBACYAML(namespace, account))
 	if clusterRead {
 		_, _ = fmt.Fprint(stdout, clustersClusterReadYAML(namespace, account))

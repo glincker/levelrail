@@ -305,6 +305,7 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 	if err := p.checkEnvContract(ctx, req); err != nil {
 		return "", err
 	}
+	ctx = build.WithAttempt(ctx, req.AttemptID)
 	req.baseline = p.captureBaseline(ctx, req.ServiceName)
 	switch req.Service.Build.Type {
 	case spec.BuildDockerfile:

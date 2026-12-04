@@ -107,6 +107,9 @@ func (c *Controller) cleanSpreadNode(ctx context.Context) (reconcile.Result, err
 	if err := c.removeStale(ctx, nil); err != nil {
 		return notReady("SpreadCleanupFailed", err), fmt.Errorf("application/%s: spread cleanup: %w", c.serviceName, err)
 	}
+	if err := c.removeWorkers(ctx, nil); err != nil {
+		return notReady("SpreadCleanupFailed", err), fmt.Errorf("application/%s: spread cleanup: %w", c.serviceName, err)
+	}
 	if err := c.removeAllEgressSidecars(ctx); err != nil {
 		return notReady("SpreadCleanupFailed", err), fmt.Errorf("application/%s: spread cleanup: %w", c.serviceName, err)
 	}

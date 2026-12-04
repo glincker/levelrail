@@ -1,35 +1,15 @@
 import { useState } from 'react'
-import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { ArrowUpGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
   useApplyTemplateUpgrade,
   useTemplateUpgradePlan,
   useTemplateUpgradeRun,
-  type UpgradeServicePlan,
 } from '../../queries/templateUpgrade'
-
-function serviceLine(s: UpgradeServicePlan, t: TFunction<'deploys'>): string {
-  const parts: string[] = []
-  if (s.image?.from && s.image.to) {
-    parts.push(`${s.image.from} -> ${s.image.to}`)
-  } else if (s.image?.to) {
-    parts.push(s.image.to)
-  }
-  const env = (s.env ?? []).filter((e) => e.action !== 'keep_user').length
-  if (env > 0) parts.push(t('templateUpgrade.envCount', { count: env }))
-  if (s.volumes?.length) {
-    parts.push(t('templateUpgrade.volumeCount', { count: s.volumes.length }))
-  }
-  const fallback = t(
-    `templateUpgrade.status.${s.status}` as 'templateUpgrade.status.changed',
-  )
-  return `${s.name}: ${parts.join(', ') || fallback}`
-}
+import { TemplateUpgradeConfirm } from './TemplateUpgradeConfirm'
 
 /** Shows when the catalog template an app came from has moved on, and applies it. */
 export function TemplateUpgradeBadge({
@@ -63,15 +43,6 @@ export function TemplateUpgradeBadge({
   if (!data?.has_changes) return null
 
   const blocked = data.blockers.length > 0
-  const addedCaps = data.added_capabilities ?? []
-  const consequences = data.services
-    .filter((s) => s.status !== 'unchanged')
-    .map((s) => serviceLine(s, t))
-  if (addedCaps.length > 0) {
-    consequences.push(
-      t('templateUpgrade.capabilities', { caps: addedCaps.join(', ') }),
-    )
-  }
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Badge variant="info" className="gap-1">
@@ -92,28 +63,11 @@ export function TemplateUpgradeBadge({
       >
         {t('templateUpgrade.apply')}
       </Button>
-      <ConfirmDialog
+      <TemplateUpgradeConfirm
+        plan={data}
+        apply={apply}
         open={open}
         onOpenChange={setOpen}
-        title={t('templateUpgrade.confirmTitle')}
-        description={t('templateUpgrade.confirmBody', {
-          risk: t(`templateUpgrade.risk.${data.risk}`),
-        })}
-        consequences={consequences}
-        confirmLabel={t('templateUpgrade.apply')}
-        pendingLabel={t('templateUpgrade.applying')}
-        pending={apply.isPending}
-        error={apply.isError ? apply.error.message : null}
-        onConfirm={() => {
-          apply.mutate(
-            { acceptRisk: true, acceptCapabilities: addedCaps },
-            {
-              onSuccess: () => {
-                setOpen(false)
-              },
-            },
-          )
-        }}
       />
     </div>
   )

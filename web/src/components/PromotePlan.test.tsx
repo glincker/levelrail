@@ -31,6 +31,25 @@ const basePreview: PromotePreviewResource = {
 }
 
 describe('promoteOptionsReady', () => {
+  it('needs the soak override while time remains', () => {
+    const preview: PromotePreviewResource = {
+      ...basePreview,
+      soak: {
+        required_seconds: 600,
+        healthy_seconds: 60,
+        remaining_seconds: 540,
+        healthy: true,
+      },
+    }
+    expect(promoteOptionsReady(preview, EMPTY_PROMOTE_OPTIONS)).toBe(false)
+    expect(
+      promoteOptionsReady(preview, {
+        ...EMPTY_PROMOTE_OPTIONS,
+        overrideSoak: true,
+      }),
+    ).toBe(true)
+  })
+
   const cases: {
     name: string
     over: Partial<PromotePreviewResource>

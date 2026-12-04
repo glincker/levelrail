@@ -59,11 +59,13 @@ var (
 	ansiOSC = regexp.MustCompile(`\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?`)
 	ansiESC = regexp.MustCompile(`\x1b[@-Z\\-_]?`)
 
-	pemBlock   = regexp.MustCompile(`(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)`)
 	bearer     = regexp.MustCompile(`(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}`)
-	urlCreds   = regexp.MustCompile(`([a-zA-Z][a-zA-Z0-9+.-]*://[^\s:/@]*):[^\s@/]+@`)
+	urlToken   = regexp.MustCompile(`[a-zA-Z][a-zA-Z0-9+.-]*://[^\s"]+`)
+	portOnly   = regexp.MustCompile(`^\d{1,5}(?:,|$)`)
 	tokenShape = regexp.MustCompile(`\b(?:AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*)`)
-	kvSecret   = regexp.MustCompile(`(?i)((?:password|passwd|pwd|secret|token|api[_-]?key|apikey|authorization|auth|private[_-]?key|access[_-]?key|credential)[\w.-]*["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;&]+)`)
+	kvSecret   = regexp.MustCompile(`(?i)((?:(?:password|passwd|passphrase|passcode|pwd|secret|token|api[_-]?key|apikey|authorization|auth|private[_-]?key|access[_-]?key|_key|credential)[\w.-]*|[_-]pass(?:[_-][\w.-]*)?)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;&]+)`)
+	// A bare "pass" counts only as an assignment or quoted key, so test output survives.
+	kvPass = regexp.MustCompile(`(?i)(pass(?:["']?[ \t]*=|["'][ \t]*:)[ \t]*)("[^"\n]*"|'[^'\n]*'|[^\s,;&]+)`)
 )
 
 func isInvisible(r rune) bool {
@@ -116,20 +118,37 @@ func Clean(s string) string {
 // Redact masks obvious secrets: private keys, bearer tokens, well known
 // token shapes, credentials in URLs, and values of secret-looking keys.
 func Redact(s string) string {
-	s = pemBlock.ReplaceAllString(s, Redacted)
-	s = bearer.ReplaceAllString(s, "$1 "+Redacted)
-	s = urlCreds.ReplaceAllString(s, "${1}:"+Redacted+"@")
-	s = tokenShape.ReplaceAllString(s, Redacted)
-	return kvSecret.ReplaceAllString(s, "${1}"+Redacted)
+	s = kvSecret.ReplaceAllString(RedactTokens(s), "${1}"+Redacted)
+	return kvPass.ReplaceAllString(s, "${1}"+Redacted)
 }
 
 // RedactTokens masks private keys, bearer tokens, token-shaped strings and URL
 // credentials, but not key=value pairs, so ordinary log lines stay readable.
 func RedactTokens(s string) string {
-	s = pemBlock.ReplaceAllString(s, Redacted)
+	s = RedactKeyBlocks(s)
 	s = bearer.ReplaceAllString(s, "$1 "+Redacted)
-	s = urlCreds.ReplaceAllString(s, "${1}:"+Redacted+"@")
+	s = urlToken.ReplaceAllStringFunc(s, redactURL)
 	return tokenShape.ReplaceAllString(s, Redacted)
+}
+
+// redactURL masks a URL password up to the last "@", since raw passwords may
+// hold "@" or "/". A numeric part after the first colon is read as a port.
+func redactURL(u string) string {
+	start := strings.Index(u, "://") + 3
+	rest := u[start:]
+	at := strings.LastIndexByte(rest, '@')
+	if at < 0 || strings.HasPrefix(rest, "[") {
+		return u
+	}
+	authority := rest
+	if i := strings.IndexAny(rest, "/?#"); i >= 0 {
+		authority = rest[:i]
+	}
+	colon := strings.IndexByte(authority, ':')
+	if colon < 0 || colon > at || portOnly.MatchString(authority[colon+1:]) {
+		return u
+	}
+	return u[:start+colon+1] + Redacted + rest[at:]
 }
 
 // Truncate cuts s to at most max bytes on a rune boundary and notes the cut.

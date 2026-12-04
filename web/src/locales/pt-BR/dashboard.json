@@ -223,6 +223,9 @@
     "notices_one": "{{count}} aviso",
     "notices_many": "{{count}} avisos",
     "notices_other": "{{count}} avisos",
+    "warnings_one": "{{count}} alerta",
+    "warnings_many": "{{count}} alertas",
+    "warnings_other": "{{count}} alertas",
     "showSnoozed_one": "Mostrar {{count}} adiado",
     "showSnoozed_many": "Mostrar {{count}} adiados",
     "showSnoozed_other": "Mostrar {{count}} adiados"
@@ -362,7 +365,7 @@
   },
   "restoreDue": {
     "title": "Teste uma restauração",
-    "body": "Você tem um backup, mas nenhuma restauração foi testada ainda. Um backup que você nunca restaurou é um palpite.",
+    "body": "Nenhuma restauração foi testada ainda.",
     "action": "Testar uma restauração",
     "dismiss": "Dispensar"
   },
@@ -440,6 +443,22 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    }
+  },
+  "quiet": {
+    "label": "Avisos",
+    "details": "Detalhes",
+    "review": "Revisar",
+    "copied": "Copiado",
+    "autoUpdate": {
+      "title": "Atualizações automáticas ativas",
+      "line": "Toda noite, backup antes, reverte em caso de falha.",
+      "dismiss": "Dispensar o aviso de atualizações automáticas",
+      "window": "Janela",
+      "cron": "{{cron}}, {{minutes}} min",
+      "channel": "Canal",
+      "turnOff": "Desativar",
+      "copy": "Copiar comando"
     }
   }
 }

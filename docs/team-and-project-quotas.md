@@ -50,10 +50,10 @@ Open **Settings, Teams** for a team, or a project's page, and use the **Quotas**
 From the CLI:
 
 ```bash
-levelrail quota show team org_acme
-levelrail quota set project proj_shop --max-apps 5 --max-memory-mb 4096 --max-cpu 2
-levelrail quota clear project proj_shop
-levelrail quota show project proj_shop --json
+lrail quota show team org_acme
+lrail quota set project proj_shop --max-apps 5 --max-memory-mb 4096 --max-cpu 2
+lrail quota clear project proj_shop
+lrail quota show project proj_shop --json
 ```
 
 `quota set` replaces all limits, so pass every limit you want to keep.

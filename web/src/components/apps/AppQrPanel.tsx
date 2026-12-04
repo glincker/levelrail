@@ -1,99 +1,174 @@
-import { Suspense, lazy, useState } from 'react'
+import { useRef, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { DownloadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { useBrand } from '../../hooks/useBrand'
 import type { UrlReachability } from '../../lib/urlReachability'
+import { useAppLanOpen } from '../../queries/appLanOpen'
+import { useAppUrls } from '../../queries/appUrls'
+import { StudioMark } from '../StudioMark'
+import { QrPlaceholder } from '../security/QrPlaceholder'
+import { downloadQrSvg } from '../security/downloadQr'
+import { AppLanOpenControls } from './AppLanOpenControls'
+import { AppQrTile } from './AppQrTile'
+import { qrLockKey } from './qrLock'
 
-// Lazy so the QR encoder stays out of the main bundle.
-const BrandQr = lazy(() => import('../security/BrandQr'))
+const SIZE = 192
 
-/** QR plus copy and share for one address, honest about whether a phone can open it. */
+/** Branded QR for one address, or a locked placeholder that says why and how to unlock it. */
 export function AppQrPanel({
   appName,
   url,
   shareUrl,
   reach,
-  size = 112,
 }: {
   appName: string
   url: string
   shareUrl: string | null
   reach: UrlReachability
-  size?: number
 }) {
   const { t } = useTranslation('appSetup')
   const { t: tStatus } = useTranslation('appOverview')
+  const brand = useBrand()
+  const { data: urls } = useAppUrls(appName)
+  const [useLan, setUseLan] = useState(false)
   const [copied, setCopied] = useState(false)
-  const target = shareUrl ?? url
+  const tile = useRef<HTMLDivElement>(null)
+  // Only an address the server reports as answering on the private network is offered.
+  const lan =
+    !shareUrl && reach.state === 'local_only'
+      ? urls?.addresses.find(
+          (a) => a.kind === 'lan' && a.reachable_hint === 'reachable',
+        )?.url
+      : undefined
+  const { data: net } = useAppLanOpen(
+    appName,
+    !shareUrl || reach.state === 'local_only',
+  )
+  // The code unblurs for an opening only once the address really answers.
+  const opened = net?.active && net.ready ? net.url : undefined
+  const encoded = shareUrl ?? opened ?? (useLan ? (lan ?? null) : null)
+  const target = encoded ?? url
+  const why = tStatus(`status.qr.locked.${qrLockKey(reach)}`)
+  let note = why
+  if (shareUrl) {
+    note =
+      reach.state === 'reachable'
+        ? t('launch.body')
+        : tStatus('status.qr.fallback')
+  } else if (encoded) {
+    note = tStatus('status.qr.lanNote')
+  }
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      {shareUrl ? (
-        <Suspense
-          fallback={
-            <Skeleton
-              className="size-28 rounded-lg"
-              role="img"
-              aria-label={t('launch.qrLoading')}
-            />
+    <div className="flex flex-col items-center gap-3 text-center">
+      {encoded ? (
+        <div ref={tile}>
+          <AppQrTile value={encoded} size={SIZE} />
+        </div>
+      ) : (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                aria-label={`${tStatus('status.qr.lockedLabel')}. ${why}`}
+                className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              />
+            }
+          >
+            <QrPlaceholder className="size-36" />
+          </TooltipTrigger>
+          <TooltipContent>{why}</TooltipContent>
+        </Tooltip>
+      )}
+      <p className="text-xs text-muted-foreground" role="status">
+        {note}
+      </p>
+      <p className="w-full truncate text-sm" title={target}>
+        {target}
+      </p>
+      {net ? <AppLanOpenControls appName={appName} state={net} /> : null}
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          onClick={() =>
+            void navigator.clipboard.writeText(target).then(() => {
+              setCopied(true)
+            })
           }
         >
-          <div className="shrink-0 rounded-lg" data-testid="app-qr">
-            <BrandQr value={shareUrl} size={size} label={t('launch.qrLabel')} />
-          </div>
-        </Suspense>
-      ) : null}
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-muted-foreground text-xs">
-          {shareUrl
-            ? reach.state === 'reachable'
-              ? t('launch.body')
-              : tStatus('status.qr.fallback')
-            : tStatus(
-                `status.reason.${reach.state === 'reachable' ? 'unknown' : reach.state}`,
-              )}
-        </p>
-        {reach.state === 'reachable' || shareUrl ? (
-          <a
-            href={target}
-            target="_blank"
-            rel="noreferrer"
-            className="block truncate text-sm underline"
-          >
-            {target}
-          </a>
-        ) : (
-          <span className="block truncate text-sm text-muted-foreground">
-            {target}
-          </span>
-        )}
-        <div className="flex flex-wrap gap-2 pt-1">
+          {copied ? t('launch.copied') : t('launch.copy')}
+        </Button>
+        {encoded ? (
           <Button
             type="button"
             size="sm"
+            variant="outline"
+            onClick={() => {
+              const svg = tile.current?.querySelector('svg[role="img"]')
+              if (svg instanceof SVGSVGElement) {
+                downloadQrSvg(svg, `${appName}-qr.svg`)
+              }
+            }}
+          >
+            <DownloadGlassIcon className="size-4" aria-hidden="true" />
+            {tStatus('status.qr.download')}
+          </Button>
+        ) : null}
+        {shareUrl ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
             onClick={() =>
-              void navigator.clipboard.writeText(target).then(() => {
-                setCopied(true)
-              })
+              void navigator.clipboard.writeText(
+                `${t('launch.shareText', { name: appName })} ${shareUrl}`,
+              )
             }
           >
-            {copied ? t('launch.copied') : t('launch.copy')}
+            {t('launch.share')}
           </Button>
-          {shareUrl ? (
+        ) : (
+          <>
+            {lan ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-pressed={useLan}
+                onClick={() => {
+                  setUseLan((v) => !v)
+                  setCopied(false)
+                }}
+              >
+                {tStatus(useLan ? 'status.qr.lanHide' : 'status.qr.lanShow')}
+              </Button>
+            ) : null}
             <Button
-              type="button"
               size="sm"
               variant="outline"
-              onClick={() =>
-                void navigator.clipboard.writeText(
-                  `${t('launch.shareText', { name: appName })} ${shareUrl}`,
-                )
+              render={
+                <Link to="/apps/$name/domains" params={{ name: appName }} />
               }
             >
-              {t('launch.share')}
+              {tStatus('status.qr.addDomain')}
             </Button>
-          ) : null}
-        </div>
+          </>
+        )}
       </div>
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="font-medium">{brand.Name}</span>
+        <span aria-hidden="true">|</span>
+        <StudioMark className="size-3" />
+        <span>GLINR Studios</span>
+      </p>
     </div>
   )
 }

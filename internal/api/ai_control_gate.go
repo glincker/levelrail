@@ -27,23 +27,90 @@ const (
 	msgAgentDisabled    = "agent access is disabled by an administrator"
 	msgAgentModeLimit   = "agent access is limited by the current AI control mode"
 	msgAgentEnvLimit    = "agent access is not allowed in this environment"
-	msgAgentNoApprove   = "agents cannot approve deploys, a human must"
+	msgAgentNoApprove   = "agents cannot decide approvals, a human must"
 	msgAgentNoSelfAdmin = "agents cannot change AI control settings"
 	msgAgentNoSafety    = "agents cannot change safety runtime settings"
+	msgAgentNoLift      = "agents cannot lift or change a human safeguard"
 )
 
-var (
-	agentResourcePath = regexp.MustCompile(`^/api/v1/(apps|databases)/([^/]+)(/|$)`)
-	agentApprovePaths = []*regexp.Regexp{
-		regexp.MustCompile(`^/api/v1/deploy-approvals/[^/]+/approve$`),
-		regexp.MustCompile(`^/api/v1/apps/[^/]+/pipeline-runs/[^/]+/approvals/[^/]+$`),
-		regexp.MustCompile(`^/api/v1/apps/[^/]+/previews/[^/]+/approve$`),
+// agentRefusedRoutes are human sign-offs and safeguard changes, keyed by mux pattern so no path spelling can slip past.
+var agentRefusedRoutes = refusedRoutes(map[string][]string{
+	msgAgentNoApprove: {
+		"POST /api/v1/deploy-approvals/{id}/approve",
+		"POST /api/v1/deploy-approvals/{id}/reject",
+		"POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}",
+		"POST /api/v1/apps/{name}/pipeline-runs/{id}/hold",
+		"POST /api/v1/apps/{name}/previews/{number}/approve",
+		"POST /api/v1/stacks/{name}/revisions/{n}/approve",
+		"POST /api/v1/stacks/{name}/revisions/{n}/reject",
+		"POST /api/v1/plugins/{name}/approve",
+		"POST /api/v1/templates/sources/{name}/templates/{id}/approve",
+		"POST /api/v1/auth/login-approvals/{id}/approve",
+		"POST /api/v1/auth/login-approvals/{id}/deny",
+		"POST /api/v1/auth/device/{user_code}/approve",
+		"POST /api/v1/auth/device/{user_code}/deny",
+		"POST /api/v1/mcp/oauth/consent/{id}/approve",
+		"POST /api/v1/mcp/oauth/consent/{id}/deny",
+		"POST /api/v1/ai/sessions/{id}/confirmations/{confirmation_id}",
+	},
+	msgAgentNoLift: {
+		"PUT /api/v1/apps/{name}/supply-chain",
+		"PUT /api/v1/settings/supply-chain",
+		"POST /api/v1/apps/{name}/supply-chain/override",
+		"POST /api/v1/apps/{name}/supply-chain/exceptions",
+		"PUT /api/v1/apps/{name}/deploy-freeze",
+		"PUT /api/v1/settings/deploy-freeze",
+		"PUT /api/v1/settings/vacation-freeze",
+		"DELETE /api/v1/settings/vacation-freeze",
+		"PUT /api/v1/apps/{name}/publish-lock",
+		"DELETE /api/v1/apps/{name}/publish-lock",
+		"PUT /api/v1/apps/{name}/budget",
+		"DELETE /api/v1/apps/{name}/budget",
+		"POST /api/v1/apps/{name}/budget/override",
+		"POST /api/v1/apps/{name}/budget/resume",
+		"PUT /api/v1/costs/budgets/{id}",
+		"DELETE /api/v1/costs/budgets/{id}",
+		"PUT /api/v1/deploy-policies/{scope}/{id}",
+		"DELETE /api/v1/deploy-policies/{scope}/{id}",
+		"PATCH /api/v1/environments/{id}",
+		"PUT /api/v1/apps/{name}/env/settings",
+		"POST /api/v1/apps/{name}/secrets/{key}/lock",
+		"PUT /api/v1/apps/{name}/protection",
+		"POST /api/v1/apps/{name}/open-network",
+		"DELETE /api/v1/apps/{name}/open-network",
+		"DELETE /api/v1/apps/{name}/protection",
+		"POST /api/v1/stacks/{name}/unlock",
+		"PUT /api/v1/system/docker-guard",
+		"PUT /api/v1/nodes/{id}/guardrails",
+		"DELETE /api/v1/nodes/{id}/agent-update/hold",
+		"POST /api/v1/nodes/{id}/agent-update/override",
+		"POST /api/v1/cloud-accounts/{id}/aws/guard/kill-switch",
+		"POST /api/v1/security/emergency-unlock",
+		"PUT /api/v1/security/policy",
+		"PUT /api/v1/security/session-policies/{team_id}",
+		"DELETE /api/v1/security/session-policies/{team_id}",
+	},
+})
+
+func refusedRoutes(byReason map[string][]string) map[string]string {
+	out := map[string]string{}
+	for reason, patterns := range byReason {
+		for _, p := range patterns {
+			out[p] = reason
+		}
 	}
+	return out
+}
+
+var (
+	agentResourcePath = regexp.MustCompile(`^/api/v[12]/(apps|databases)/([^/]+)(/|$)`)
 	// Runtime keys that govern agents, nodes or this gate; agents may read but never write them.
 	agentSafetySettingPrefixes = []string{
-		"ai_control.", // AI control mode and agent scopes
-		"agent.",      // agent.fence_required feeds the node agent fence
-		"nodes.",      // node agent updates, patching and scale-in
+		"ai_control.",          // AI control mode and agent scopes
+		"auth.",                // sign-in, session and second factor policy
+		"agent.",               // agent.fence_required feeds the node agent fence
+		"nodes.",               // node agent updates, patching and scale-in
+		"networking.lan_open_", // temporary network openings, including the one without a subnet limit
 	}
 )
 
@@ -70,6 +137,8 @@ type AIControlStore interface {
 	UpdateAIControlSettings(ctx context.Context, mode string, kinds []string, updatedBy string) error
 	RevokeAgentTokens(ctx context.Context, internalName, internalAgent string) (int, error)
 	CountAgentTokens(ctx context.Context, internalName, internalAgent string) (int, error)
+	GetDesiredService(ctx context.Context, name string) (*store.DesiredService, error)
+	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)
 	EnvironmentOfApp(ctx context.Context, appName string) (*store.EnvironmentRef, error)
 	EnvironmentOfDatabase(ctx context.Context, databaseName string) (*store.EnvironmentRef, error)
 }
@@ -117,12 +186,13 @@ func (rt *Router) aiControlSettings(ctx context.Context) (store.AIControlSetting
 // agentRequest is the part of a request the AI control decision depends on.
 type agentRequest struct {
 	Ability, Method, Path string
+	Pattern               string
 	ResourceKind          string
 	ResourceName          string
 }
 
 func newAgentRequest(r *http.Request, required string) agentRequest {
-	req := agentRequest{Ability: required, Method: r.Method, Path: r.URL.Path}
+	req := agentRequest{Ability: required, Method: r.Method, Path: r.URL.Path, Pattern: r.Pattern}
 	if m := agentResourcePath.FindStringSubmatch(r.URL.Path); m != nil {
 		req.ResourceKind = strings.TrimSuffix(m[1], "s")
 		req.ResourceName = r.PathValue("name")
@@ -154,8 +224,8 @@ func evaluateAgentAccess(s store.AIControlSettings, adminEnabled bool, req agent
 	if agentSafetySettingWrite(req.Method, req.Path) {
 		return false, msgAgentNoSafety, nil
 	}
-	if req.Method == http.MethodPost && slices.ContainsFunc(agentApprovePaths, func(p *regexp.Regexp) bool { return p.MatchString(req.Path) }) {
-		return false, msgAgentNoApprove, nil
+	if reason, ok := agentRefusedRoutes[req.Pattern]; ok {
+		return false, reason, nil
 	}
 	if mode == store.AIControlModeOperate && (req.Ability == AbilityRoot || req.Ability == AbilityWriteSensitive) {
 		return false, msgAgentModeLimit, nil
@@ -203,6 +273,10 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 		kindOf := func(k, n string) (string, error) { return rt.agentEnvironmentKind(ctx, k, n) }
 		allowed, reason, err = evaluateAgentAccess(s, experimental.Enabled(experimental.AIControl), newAgentRequest(r, required), kindOf)
 	}
+	if err == nil && allowed {
+		reason, err = rt.agentProductionRefusal(ctx, rec, newAgentRequest(r, required))
+		allowed = reason == ""
+	}
 	if err != nil {
 		rt.internalError(w, "api: ai control decision failed", err, slog.String("token_id", rec.ID))
 		return true
@@ -218,6 +292,9 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 // aiControlRejectsPinned applies the gate to a session link minted from an agent token.
 func (rt *Router) aiControlRejectsPinned(w http.ResponseWriter, r *http.Request, originTokenID, required string) bool {
 	rec, err := rt.tokens.GetAPITokenByID(r.Context(), originTokenID)
+	if err == nil {
+		err = rt.bindAgent(r.Context(), rec)
+	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return true

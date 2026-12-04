@@ -91,5 +91,23 @@
     "projects": "Projetos",
     "environments": "Ambientes",
     "allEnvironments": "Todos os ambientes"
+  },
+  "sharedUsage": {
+    "title": "Onde é usada",
+    "loading": "Carregando o uso...",
+    "unused": "Nenhum app herda esta variável",
+    "usedBy": "Usada por {{apps}}",
+    "hidden_one": "{{count}} app que você não pode ver",
+    "hidden_other": "{{count}} apps que você não pode ver",
+    "confirmTitle": "Remover uma variável ainda em uso?",
+    "confirmBody": "Esses apps perdem o valor no próximo deploy ou reinício.",
+    "cancel": "Cancelar",
+    "confirm": "Remover mesmo assim"
+  },
+  "promoteSoak": {
+    "passed": "O tempo mínimo saudável de {{required}} foi cumprido.",
+    "waiting": "A origem está saudável e sem mudanças há {{healthy}}. A promoção exige {{required}}, faltam {{remaining}}.",
+    "unhealthy": "A origem não está saudável agora. A promoção exige {{required}} de saúde contínua.",
+    "override": "Promover antes do tempo mínimo (fica auditado)"
   }
 }

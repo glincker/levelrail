@@ -169,6 +169,11 @@ func (s *DrillScheduler) Run(ctx context.Context, every time.Duration) error {
 		case <-ctx.Done():
 			return nil
 		case <-t.C:
+			if s.Runner != nil {
+				if _, err := s.Runner.SweepToolContainers(ctx); err != nil {
+					s.log().Warn("backup: tool container sweep failed", slog.String("error", err.Error()))
+				}
+			}
 			start := time.Now()
 			err := s.Tick(ctx)
 			loop.Observe(start, err)

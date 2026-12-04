@@ -678,6 +678,9 @@ message HostReport {
   uint64 disk_inodes_free = 10;
   uint64 swap_total_bytes = 11;
   uint64 swap_free_bytes = 12;
+  // CPU percentages over the last report interval. Unset means unknown, which includes old agents.
+  optional double cpu_busy_percent = 13;
+  optional double cpu_steal_percent = 14;
 }
 
 message ContainerState {

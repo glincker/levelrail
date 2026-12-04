@@ -241,7 +241,11 @@
     "rawLogs": "View raw logs",
     "envBy": "{{key}} {{action}} by {{actor}}",
     "envHint": "Env contract: {{key}} ({{reason}})",
-    "envAction": { "added": "added", "changed": "changed", "removed": "removed" },
+    "envAction": {
+      "added": "added",
+      "changed": "changed",
+      "removed": "removed"
+    },
     "exit": "Exit code {{code}}",
     "healthOk": "Last health check passed: {{target}}",
     "healthFailed": "Last health check failed: {{target}}",
@@ -254,5 +258,12 @@
       "no_signal": "No clear cause was recorded",
       "ok": "No problem found"
     }
+  },
+  "aiHelp": {
+    "copy": "Copy for my AI agent",
+    "copied": "Diagnosis copied with secrets redacted",
+    "copyFailed": "Could not copy the diagnosis",
+    "ask": "Ask the assistant",
+    "seed": "Why did deploy {{deploy}} of app {{app}} fail? Check its logs and diagnosis and suggest a fix."
   }
 }

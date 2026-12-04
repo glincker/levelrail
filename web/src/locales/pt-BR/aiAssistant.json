@@ -9,5 +9,26 @@
     "reject": "Rejeitar",
     "actingAs": "Agindo como {{user}}",
     "actingAsWithAbility": "Agindo como {{user}} com {{abilities}}"
+  },
+  "page": {
+    "title": "Assistente de IA",
+    "description": "Lê logs, métricas e histórico de deploys. Sempre pergunta antes de implantar, reverter ou reiniciar.",
+    "noProvider": "Nenhum provedor de IA configurado",
+    "noProviderBody": "Adicione sua própria chave de API nas Configurações para começar a conversar.",
+    "configure": "Configurar o assistente de IA"
+  },
+  "off": {
+    "title": "O assistente de IA está desligado",
+    "points": {
+      "reads": "Ele lê seus apps, logs, métricas e histórico de deploys para explicar o que deu errado.",
+      "confirms": "Ele pede sua confirmação antes de qualquer mudança.",
+      "key": "Você usa sua própria chave de um provedor de modelos."
+    },
+    "askAdmin": "Peça a um administrador para ligá-lo.",
+    "enable": "Ligar o assistente",
+    "enabling": "Ligando",
+    "enabled": "Assistente de IA ligado",
+    "error": "Não foi possível ligar: {{message}}",
+    "agents": "Conectar sua própria ferramenta de IA"
   }
 }

@@ -100,5 +100,39 @@
       "node": "Node",
       "server": "Server"
     }
+  },
+  "egress": {
+    "rules": {
+      "portsError": "Geben Sie einen Port wie 443 oder einen Bereich wie 8000-8100 an.",
+      "portsPlaceholder": "443 oder 8000-8100",
+      "portsLabel": "Erlaubter Port oder Portbereich"
+    },
+    "report": {
+      "title": "Egress-Probelauf",
+      "beta": "Beta",
+      "windowSaved": "Gespeicherte Abfragen seit {{date}} ({{hours}} h aufbewahrt).",
+      "windowMemory": "Abfragen nur im Arbeitsspeicher, nach Neustart verloren.",
+      "namesOnly": "Die Bewertung vergleicht nur Namen, keine Ports.",
+      "portsLabel": "Port für neue Hosts",
+      "added": "{{host}}:{{ports}} zur Zulassungsliste hinzugefügt.",
+      "empty": {
+        "off": "Die Sichtbarkeit der DNS-Abfragen ist aus (Einstellung dns.query_log_enabled).",
+        "countersOnly": "Der Datenschutzmodus ist counters_only, daher werden keine Namen gespeichert.",
+        "noPolicy": "Diese App hat keine Egress-Zulassungsliste, daher würde nichts blockiert.",
+        "noNames": "Noch keine ausgehenden Abfragen gesehen."
+      },
+      "columns": {
+        "name": "Name",
+        "count": "Abfragen",
+        "firstSeen": "Zuerst gesehen",
+        "lastSeen": "Zuletzt gesehen",
+        "verdict": "Bewertung"
+      },
+      "denied": "Würde blockiert",
+      "allowed": "Erlaubt",
+      "add": "Zur Liste hinzufügen",
+      "addLabel": "{{host}} zur Zulassungsliste hinzufügen",
+      "truncated": "{{hidden}} weitere Namen nicht angezeigt."
+    }
   }
 }

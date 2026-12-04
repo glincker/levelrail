@@ -1,3 +1,4 @@
+import { cliSnippets } from '../../lib/cliSnippets'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -11,10 +12,7 @@ import {
   type DeviceActivityItem,
 } from '../../queries/deviceAuth'
 import { CliLine } from '../fixit/FixCli'
-import {
-  DEVICE_LOGIN_COMMAND,
-  ResolvedLoginControls,
-} from './ResolvedLoginControls'
+import { ResolvedLoginControls } from './ResolvedLoginControls'
 
 const MAX_STRIPS = 2
 
@@ -112,7 +110,7 @@ function SummaryRow({ items }: { items: DeviceActivityItem[] }) {
           <CliLine
             step={{
               label: t('deviceLogin.startOverHint'),
-              command: DEVICE_LOGIN_COMMAND,
+              command: cliSnippets.deviceLogin(),
             }}
           />
         </div>

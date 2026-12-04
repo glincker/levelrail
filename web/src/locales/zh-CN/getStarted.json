@@ -142,6 +142,18 @@
       "what": "决定平台如何自我更新：在时间窗口内自动更新，或仅在你指示时更新。",
       "why": "安全修复会送达给你，而不会在白天中途出现意外重启。",
       "cta": "选择策略"
+    },
+    "first_database": {
+      "title": "创建第一个数据库",
+      "what": "添加一个应用可以关联的托管数据库。",
+      "why": "大多数应用需要保存数据，备份功能已内置。",
+      "cta": "创建数据库"
+    },
+    "connect_agent": {
+      "title": "连接 AI 代理",
+      "what": "给你的 AI 工具一个限定权限的令牌，让它读取此服务器并提供帮助。",
+      "why": "代理可以在你设定的范围内解释故障并准备更改。",
+      "cta": "连接代理"
     }
   },
   "chip": {
@@ -265,6 +277,25 @@
       "done": "已完成",
       "todo": "待办",
       "skipped": "已跳过"
+    }
+  },
+  "project": {
+    "title": "示例项目",
+    "description": "在名为 Sample project 的项目中创建一个小型 Web 应用及关联的 Postgres 数据库。",
+    "create": "创建示例项目",
+    "finish": "完成示例项目",
+    "creating": "创建中...",
+    "remove": "移除示例",
+    "linked": "数据库已关联为 {{env}}",
+    "taken": "未创建: {{names}} 已存在于示例项目之外。",
+    "createError": "无法创建示例项目: {{message}}",
+    "confirmTitle": "移除示例项目?",
+    "confirmBody": "这将永久删除 {{app}}、{{database}} 以及该数据库中的所有数据，且无法撤销。",
+    "state": {
+      "live": "运行中",
+      "failed": "失败",
+      "deploying": "部署中",
+      "created": "已创建"
     }
   }
 }

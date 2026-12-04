@@ -4,7 +4,7 @@ import { stackTemplateCommands } from './stackTemplateCommands'
 describe('stackTemplateCommands', () => {
   it('builds init then apply with secret names', () => {
     const out = stackTemplateCommands(
-      'levelrail',
+      { BinaryName: 'levelrail' },
       'web-app',
       { name: 'shop', domain: 'shop.example.com', image: 'nginx:1.27' },
       ['DB_URL'],
@@ -20,7 +20,12 @@ describe('stackTemplateCommands', () => {
   })
 
   it('quotes values with spaces', () => {
-    const out = stackTemplateCommands('x', 'a', { name: "o'k z" }, [])
+    const out = stackTemplateCommands(
+      { BinaryName: 'x' },
+      'a',
+      { name: "o'k z" },
+      [],
+    )
     expect(out).toContain(`--set name='o'\\''k z'`)
   })
 })

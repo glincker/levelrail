@@ -154,6 +154,11 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 
 	desired := req.toDesiredService()
 	desired.ProjectID = req.ProjectID
+	egress, egressOK := rt.createEgressPolicy(w, r, req.Egress)
+	if !egressOK {
+		return
+	}
+	desired.Egress = egress
 	// Required: false for every entry here, since this endpoint has no
 	// { required: true } concept of its own to carry over (that only
 	// ever comes from app.yaml, via internal/deploy's translate.go); the

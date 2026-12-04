@@ -16,6 +16,12 @@ type PlacementRequest struct {
 	JobKey     string
 	// Untrusted marks a run from a pull request or one held for approval.
 	Untrusted bool
+	// Fork marks a pull request from another repository.
+	Fork bool
+	// Isolated marks a run without secrets; it decides the node pool.
+	Isolated bool
+	// RunsOn is the node labels the job requires; an empty value means any.
+	RunsOn map[string]string
 	// Active counts the pipeline jobs this engine runs per node ("" is the control plane).
 	Active map[string]int
 }
@@ -30,21 +36,35 @@ type Placement struct {
 type Placer func(ctx context.Context, req PlacementRequest) (Placement, error)
 
 func untrustedRun(run store.PipelineRun) bool {
-	return run.TriggerKind == TriggerPullRequest || run.HoldState != ""
+	return PullRequestRun(run) || run.HoldState != "" || run.Isolation != ""
 }
 
 // place picks a node for j when the definition names none. A named node is never touched.
-func (e *Engine) place(ctx context.Context, run store.PipelineRun, j store.PipelineJob) (store.PipelineJob, error) {
-	if j.NodeID != "" || e.cfg.Placer == nil || j.Status != store.PipelineStatusPending {
+func (e *Engine) place(ctx context.Context, run store.PipelineRun, j store.PipelineJob, runsOn []string) (store.PipelineJob, error) {
+	if j.NodeID != "" || j.Status != store.PipelineStatusPending {
 		return j, nil
+	}
+	want, err := ParseRunsOn(runsOn)
+	if err != nil {
+		return j, err
+	}
+	if e.cfg.Placer == nil {
+		if len(want) > 0 {
+			return j, errRunsOnUnplaced
+		}
+		return j, e.refuseNode(ctx, run, "")
 	}
 	e.mu.Lock()
 	active := maps.Clone(e.nodeJobs)
 	e.mu.Unlock()
 	pl, err := e.cfg.Placer(ctx, PlacementRequest{
-		App: run.AppName, PipelineID: run.PipelineID, JobKey: j.Key, Untrusted: untrustedRun(run), Active: active,
+		App: run.AppName, PipelineID: run.PipelineID, JobKey: j.Key, Untrusted: untrustedRun(run), Fork: forkRun(run),
+		Isolated: run.Isolation != "", RunsOn: want, Active: active,
 	})
 	if err != nil {
+		return j, err
+	}
+	if err := e.refuseNode(ctx, run, pl.NodeID); err != nil {
 		return j, err
 	}
 	j.NodeID = pl.NodeID

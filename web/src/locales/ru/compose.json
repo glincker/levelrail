@@ -172,7 +172,7 @@
   "schedules": {
     "title": "Расписания",
     "description": "Команды, которые запускаются по расписанию cron внутри контейнера одного сервиса.",
-    "empty": "Расписаний пока нет. Добавьте через levelrail-cli compose schedules add {{app}} <service> --schedule CRON -- CMD.",
+    "empty": "Расписаний пока нет. Добавьте через {{cliName}} compose schedules add {{app}} <service> --schedule CRON -- CMD.",
     "paused": "Приостановлено",
     "history": "История",
     "noRuns": "Запусков пока нет.",

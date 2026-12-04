@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { FixCli } from '../fixit/FixCli'
 import { useDismissAttentionItem } from '../../queries/deviceAuth'
-
-export const DEVICE_LOGIN_COMMAND = 'levelrail-cli auth login --device'
+import { cliSnippets } from '../../lib/cliSnippets'
 
 // Start over, audit link and dismiss for an expired or denied CLI login.
 // Rendered inside a wrapping flex row: the copyable command opens on its
@@ -43,10 +42,10 @@ export function ResolvedLoginControls({
             size="icon-sm"
             variant="ghost"
             aria-label={t(copied ? 'deviceLogin.copied' : 'deviceLogin.copy')}
-            title={DEVICE_LOGIN_COMMAND}
+            title={cliSnippets.deviceLogin()}
             onClick={() => {
               void navigator.clipboard
-                .writeText(DEVICE_LOGIN_COMMAND)
+                .writeText(cliSnippets.deviceLogin())
                 .then(() => {
                   setCopied(true)
                 })
@@ -88,7 +87,7 @@ export function ResolvedLoginControls({
             steps={[
               {
                 label: t('deviceLogin.startOverHint'),
-                command: DEVICE_LOGIN_COMMAND,
+                command: cliSnippets.deviceLogin(),
               },
             ]}
           />

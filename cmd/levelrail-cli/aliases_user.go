@@ -43,14 +43,14 @@ func saveUserAliases(prog string, m map[string]string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil { //nolint:gosec // G703: the CLI user's own config directory
 		return err
 	}
 	b, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, b, 0o600)
+	return os.WriteFile(path, b, 0o600) //nolint:gosec // G703: the CLI user's own config file
 }
 
 // expandUserAlias replaces args[0] once; built-in verbs always win so an alias cannot hide a command.

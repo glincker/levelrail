@@ -116,6 +116,17 @@ removes every spec job.
 
 Jobs created through the API default to `concurrency: allow`.
 
+## Job chains
+
+A job can run when another job of the same app succeeds, instead of on a schedule:
+
+```bash
+levelrail-cli jobs create web load --after extract -- node scripts/load.js
+levelrail-cli jobs update web load --after ""   # back to its schedule
+```
+
+The API field is `after_job` (job ID or name). The follower starts once for each successful upstream run, after all of that run's retries, whether the upstream was scheduled or started by hand. A disabled follower does not start, and a failed upstream starts nothing. Chains across apps and cycles are rejected, and a job with followers cannot be deleted until they are unchained or deleted. Exec access is checked again when the follower starts. Each start is recorded, so a control plane restart never starts it twice; a restart in the instant between an upstream success and the follower start can skip that start. Jobs declared in app.yaml cannot be chained.
+
 ## When jobs run, and what survives a restart
 
 The scheduler is level-triggered: each tick it works out which cron occurrence

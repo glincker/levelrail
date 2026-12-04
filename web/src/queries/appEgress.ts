@@ -20,6 +20,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 export interface EgressAllowRule {
   host: string
   port: number
+  port_end?: number
 }
 
 // Mirrors internal/api's egressPolicyResource wire shape exactly: mode
@@ -42,6 +43,8 @@ export interface SetEgressPolicyRequest {
 export const appEgressKeys = {
   detail: (appName: string) =>
     [...appKeys.detail(appName), 'egress-policy'] as const,
+  report: (appName: string) =>
+    [...appKeys.detail(appName), 'egress-report'] as const,
 }
 
 function egressPolicyPath(appName: string): string {
@@ -103,6 +106,9 @@ export function useSetAppEgressPolicy(appName: string) {
       void queryClient.invalidateQueries({
         queryKey: deployKeys.status(appName),
       })
+      void queryClient.invalidateQueries({
+        queryKey: appEgressKeys.report(appName),
+      })
     },
   })
 }
@@ -129,6 +135,37 @@ export function useClearAppEgressPolicy(appName: string) {
       queryClient.setQueryData(appEgressKeys.detail(appName), {
         app_name: appName,
       } satisfies EgressPolicy)
+      void queryClient.invalidateQueries({
+        queryKey: deployKeys.status(appName),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: appEgressKeys.report(appName),
+      })
+    },
+  })
+}
+
+// Appends one rule to the stored allowlist. Reads the policy fresh first,
+// since PUT replaces the whole list.
+export function useAddEgressAllowRule(appName: string) {
+  const queryClient = useQueryClient()
+  return useMutation<EgressPolicy, Error, EgressAllowRule>({
+    meta: { errorToast: false },
+    mutationFn: async (rule) => {
+      const current = await fetchAppEgressPolicy(appName)
+      if (current.mode !== 'allowlist') {
+        throw new Error('egress allowlist is no longer set')
+      }
+      return setAppEgressPolicy(appName, {
+        mode: current.mode,
+        allow: [...(current.allow ?? []), rule],
+      })
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData(appEgressKeys.detail(appName), updated)
+      void queryClient.invalidateQueries({
+        queryKey: appEgressKeys.report(appName),
+      })
       void queryClient.invalidateQueries({
         queryKey: deployKeys.status(appName),
       })

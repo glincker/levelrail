@@ -97,14 +97,17 @@ func (e *Engine) TriggerEvent(ctx context.Context, app string, ev Event, ref, sh
 		}
 		if ev.Kind == TriggerPullRequest {
 			opt.BaseBranch = ev.Branch
+			opt.Fork = ev.Fork
+			opt.PRNumber = ev.PRNumber
 			if ev.Fork {
 				switch policy := def.On.PullRequest.ForkPolicy(); policy {
-				case ForksBlock:
+				case ForksAllow:
+				case ForksApprove:
+					opt.Hold = fmt.Sprintf("pull request from a fork (%s) needs an approver before it runs", forkName(ev))
+				default:
 					e.logTrigger(ctx, app, p.Name, ev, ref, sha, store.TriggerSkipped,
 						fmt.Sprintf("pull request from a fork (%s) blocked by on.pull_request.forks: block", forkName(ev)), "")
 					continue
-				case ForksApprove:
-					opt.Hold = fmt.Sprintf("pull request from a fork (%s) needs an approver before it runs", forkName(ev))
 				}
 			}
 		}

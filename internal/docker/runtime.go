@@ -110,6 +110,15 @@ type ContainerState struct {
 	Networks []ContainerNetwork
 }
 
+// NetworkAliasRuntime is an optional Runtime capability for DNS aliases on a
+// network. Remote node transports do not implement it.
+type NetworkAliasRuntime interface {
+	// NetworkAliases returns containerID's aliases on network, empty when not attached.
+	NetworkAliases(ctx context.Context, network, containerID string) ([]string, error)
+	// NetworkConnectAliased is NetworkConnect with DNS aliases for the new endpoint.
+	NetworkConnectAliased(ctx context.Context, network, containerID string, aliases []string) error
+}
+
 // ContainerNetwork is one network attachment of a container.
 type ContainerNetwork struct {
 	Name      string
@@ -325,6 +334,8 @@ type ContainerSpec struct {
 	Sysctls map[string]string
 	// CapDrop lists capabilities removed on top of any hardening profile.
 	CapDrop []string
+	// AutoRemove deletes the container once it exits. Local nodes only.
+	AutoRemove bool
 	// NoNewPrivilegesOff leaves no-new-privileges off in enforce mode; set only from a gated app option.
 	NoNewPrivilegesOff bool
 }

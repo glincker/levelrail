@@ -73,7 +73,10 @@
       "nginx": "Sitio estático",
       "postgres": "Base de datos",
       "uptime-kuma": "Popular"
-    }
+    },
+    "actionsLabel": "Prueba una de estas opciones",
+    "database": "Crear una base de datos",
+    "agent": "Conectar tu herramienta de IA"
   },
   "card": {
     "title": "Configura tu panel",

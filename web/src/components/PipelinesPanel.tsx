@@ -35,6 +35,7 @@ import { PipelineTemplatesDialog } from './PipelineTemplatesDialog'
 import { PipelineRunsTable } from './PipelineRunsTable'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
 import { PipelineStepCacheCard } from './PipelineStepCacheCard'
+import { PipelinePrSecretsBadge } from './PipelineTrustNotice'
 import { PipelineSyncBar } from './PipelineSyncBar'
 import { PipelineTriggerLog } from './PipelineTriggerLog'
 import { PipelineWebhookDialog } from './PipelineWebhookDialog'
@@ -175,6 +176,7 @@ function PipelineRow({
               edited since sync
             </Badge>
           ) : null}
+          {pipeline.pr_secrets === 'none' ? <PipelinePrSecretsBadge /> : null}
           <span>{pipeline.jobs} jobs</span>
           {pipeline.last_run ? (
             <Link

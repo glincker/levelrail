@@ -8,11 +8,13 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"runtime"
 	"strconv"
 	"time"
 
 	"github.com/coder/websocket"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -35,12 +37,12 @@ func (rt *Router) handleDatabaseTunnel(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "this database runs on another node, tunnels reach only databases on the control plane node")
 		return
 	}
-	addr, err := rt.databaseTunnelAddr(r.Context(), d)
+	addrs, err := rt.databaseTunnelAddrs(r.Context(), d)
 	if err != nil {
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
-	upstream, err := (&net.Dialer{Timeout: databaseTunnelDialTimeout}).DialContext(r.Context(), "tcp", addr)
+	upstream, err := dialFirst(r.Context(), addrs)
 	if err != nil {
 		rt.logger.Warn("api: database tunnel: dial failed", slog.String("name", d.Name), slog.String("error", err.Error()))
 		writeError(w, http.StatusBadGateway, "could not reach the database")
@@ -65,27 +67,57 @@ func (rt *Router) handleDatabaseTunnel(w http.ResponseWriter, r *http.Request) {
 	<-done
 }
 
-func (rt *Router) databaseTunnelAddr(ctx context.Context, d *store.DesiredDatabase) (string, error) {
+func (rt *Router) databaseTunnelAddrs(ctx context.Context, d *store.DesiredDatabase) ([]string, error) {
 	state := rt.databaseContainerState(ctx, d)
 	if state == nil || !state.Running {
-		return "", errors.New("the database is not running")
-	}
-	ip := ""
-	for _, n := range state.Networks {
-		if n.IPAddress != "" {
-			ip = n.IPAddress
-			break
-		}
-	}
-	if ip == "" {
-		return "", errors.New("the database container has no reachable address")
+		return nil, errors.New("the database is not running")
 	}
 	port, ok := database.ContainerPort(d.Engine)
 	if !ok {
-		return "", fmt.Errorf("engine %q has no known port", d.Engine)
+		return nil, fmt.Errorf("engine %q has no known port", d.Engine)
 	}
 	if tlsPort, ok := database.TLSContainerPort(d.Engine); ok && rt.databaseTLSEnabled(ctx, *d) {
 		port = tlsPort
 	}
-	return net.JoinHostPort(ip, strconv.Itoa(port)), nil
+	addrs := databaseTunnelCandidates(state, port, runtime.GOOS)
+	if len(addrs) == 0 {
+		return nil, errors.New("the database container has no reachable address")
+	}
+	return addrs, nil
+}
+
+// databaseTunnelCandidates orders the container address and the published loopback port; Docker Desktop routes only the latter.
+func databaseTunnelCandidates(state *docker.ContainerState, port int, hostOS string) []string {
+	var direct, loopback []string
+	for _, n := range state.Networks {
+		if n.IPAddress != "" {
+			direct = []string{net.JoinHostPort(n.IPAddress, strconv.Itoa(port))}
+			break
+		}
+	}
+	for _, p := range state.Ports {
+		if p.ContainerPort != port || p.HostPort <= 0 {
+			continue
+		}
+		switch p.HostIP {
+		case "", "0.0.0.0", "::", "127.0.0.1":
+			loopback = []string{net.JoinHostPort("127.0.0.1", strconv.Itoa(p.HostPort))}
+		}
+	}
+	if hostOS == "linux" {
+		return append(direct, loopback...)
+	}
+	return append(loopback, direct...)
+}
+
+func dialFirst(ctx context.Context, addrs []string) (net.Conn, error) {
+	var errs []error
+	for _, a := range addrs {
+		conn, err := (&net.Dialer{Timeout: databaseTunnelDialTimeout}).DialContext(ctx, "tcp", a)
+		if err == nil {
+			return conn, nil
+		}
+		errs = append(errs, err)
+	}
+	return nil, errors.Join(errs...)
 }

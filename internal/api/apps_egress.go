@@ -79,28 +79,11 @@ func (rt *Router) handleSetAppEgressPolicy(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if req.Mode != store.EgressModeAllowlist {
-		writeError(w, http.StatusBadRequest, "mode must be \""+store.EgressModeAllowlist+"\"")
+	policy, msg := rt.checkEgressPolicy(r.Context(), req.Mode, req.Allow)
+	if msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
-	if len(req.Allow) == 0 {
-		writeError(w, http.StatusBadRequest, "allow must have at least one entry")
-		return
-	}
-	allow := make([]store.ServiceEgressAllow, len(req.Allow))
-	for i, a := range req.Allow {
-		if !egressHostRe.MatchString(a.Host) {
-			writeError(w, http.StatusBadRequest, "allow entries require a hostname or IPv4 address")
-			return
-		}
-		entry := store.ServiceEgressAllow{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
-		if err := entry.ValidatePorts(rt.egressMaxPortSpan(r.Context())); err != nil {
-			writeError(w, http.StatusBadRequest, "allow entries: "+err.Error())
-			return
-		}
-		allow[i] = entry
-	}
-	policy := &store.ServiceEgressPolicy{Mode: req.Mode, Allow: allow}
 	// The sidecar shares the app's network namespace, so NET_ADMIN or NET_RAW could remove the rules.
 	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil {
 		if elevated := elevatedCapsOf(svc.GrantedCaps); len(elevated) > 0 {
@@ -119,6 +102,45 @@ func (rt *Router) handleSetAppEgressPolicy(w http.ResponseWriter, r *http.Reques
 
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusOK, egressPolicyResourceFrom(name, policy))
+}
+
+// checkEgressPolicy validates a requested policy and returns it, or the reason it is refused.
+func (rt *Router) checkEgressPolicy(ctx context.Context, mode string, in []egressAllowResource) (*store.ServiceEgressPolicy, string) {
+	if mode != store.EgressModeAllowlist {
+		return nil, "mode must be \"" + store.EgressModeAllowlist + "\""
+	}
+	if len(in) == 0 {
+		return nil, "allow must have at least one entry"
+	}
+	allow := make([]store.ServiceEgressAllow, len(in))
+	for i, a := range in {
+		if !egressHostRe.MatchString(a.Host) {
+			return nil, "allow entries require a hostname or IPv4 address"
+		}
+		entry := store.ServiceEgressAllow{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
+		if err := entry.ValidatePorts(rt.egressMaxPortSpan(ctx)); err != nil {
+			return nil, "allow entries: " + err.Error()
+		}
+		allow[i] = entry
+	}
+	return &store.ServiceEgressPolicy{Mode: mode, Allow: allow}, ""
+}
+
+// createEgressPolicy checks the policy a create request carries, so the app is never saved without it.
+func (rt *Router) createEgressPolicy(w http.ResponseWriter, r *http.Request, in *store.ServiceEgressPolicy) (*store.ServiceEgressPolicy, bool) {
+	if in == nil {
+		return nil, true
+	}
+	allow := make([]egressAllowResource, len(in.Allow))
+	for i, a := range in.Allow {
+		allow[i] = egressAllowResource{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
+	}
+	policy, msg := rt.checkEgressPolicy(r.Context(), in.Mode, allow)
+	if msg != "" {
+		writeError(w, http.StatusBadRequest, "egress: "+msg)
+		return nil, false
+	}
+	return policy, true
 }
 
 // handleClearAppEgressPolicy opts the app back to unrestricted egress. The sidecar is torn down on the next reconcile; the app container is not touched.

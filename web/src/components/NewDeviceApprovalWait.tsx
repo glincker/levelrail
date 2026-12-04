@@ -112,7 +112,7 @@ export function NewDeviceApprovalWait({
           </h2>
           <p className="text-sm text-muted-foreground">
             {t('approval.waitingHint', {
-              cli: cliCommand(brand.BinaryName, 'auth code'),
+              cli: cliCommand(brand, 'auth code'),
             })}
           </p>
           {matchNumber > 0 ? (

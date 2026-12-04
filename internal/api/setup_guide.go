@@ -200,13 +200,14 @@ func (rt *Router) collectSetupGuideSecurity(r *http.Request, in *setupguide.Inpu
 	}
 }
 
-// collectSetupGuideSignInRecovery marks the sign-in recovery step satisfied
-// when the server can send email or a live token can approve a new browser.
+// collectSetupGuideSignInRecovery reads email readiness and live tokens, which
+// also tell whether an agent has ever connected.
 func (rt *Router) collectSetupGuideSignInRecovery(ctx context.Context, in *setupguide.Input) {
 	in.EmailConfigured = rt.emailReady(ctx)
 	tokens, err := rt.tokens.ListAPITokens(ctx)
 	if err != nil {
 		rt.logger.Warn("api: setup guide: list tokens failed", slog.String("error", err.Error()))
+		in.Unavailable[setupguide.StepConnectAgent] = true
 		return
 	}
 	now := time.Now()
@@ -216,7 +217,9 @@ func (rt *Router) collectSetupGuideSignInRecovery(ctx context.Context, in *setup
 		}
 		if slices.Contains(t.Abilities, AbilitySignInApprove) {
 			in.SignInApprover = true
-			return
+		}
+		if t.AgentName != "" && t.LastUsedAt != nil {
+			in.AgentConnected = true
 		}
 	}
 }
@@ -254,6 +257,12 @@ func (rt *Router) collectSetupGuideSource(ctx context.Context, in *setupguide.In
 		in.Unavailable[setupguide.StepFirstApp] = true
 	} else {
 		in.Apps = len(apps)
+	}
+	if dbs, err := rt.databases.ListDesiredDatabases(ctx); err != nil {
+		rt.logger.Warn("api: setup guide: list databases failed", slog.String("error", err.Error()))
+		in.Unavailable[setupguide.StepFirstDatabase] = true
+	} else {
+		in.Databases = len(dbs)
 	}
 }
 

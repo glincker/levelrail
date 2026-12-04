@@ -241,7 +241,11 @@
     "rawLogs": "Voir les logs bruts",
     "envBy": "{{key}} {{action}} par {{actor}}",
     "envHint": "Contrat d'env : {{key}} ({{reason}})",
-    "envAction": { "added": "ajoutée", "changed": "modifiée", "removed": "supprimée" },
+    "envAction": {
+      "added": "ajoutée",
+      "changed": "modifiée",
+      "removed": "supprimée"
+    },
     "exit": "Code de sortie {{code}}",
     "healthOk": "Dernier contrôle de santé réussi : {{target}}",
     "healthFailed": "Dernier contrôle de santé échoué : {{target}}",
@@ -254,5 +258,12 @@
       "no_signal": "Aucune cause claire enregistrée",
       "ok": "Aucun problème trouvé"
     }
+  },
+  "aiHelp": {
+    "copy": "Copier pour mon agent IA",
+    "copied": "Diagnostic copié, secrets masqués",
+    "copyFailed": "Impossible de copier le diagnostic",
+    "ask": "Demander à l’assistant",
+    "seed": "Pourquoi le déploiement {{deploy}} de l’application {{app}} a-t-il échoué ? Consultez ses journaux et son diagnostic et proposez un correctif."
   }
 }

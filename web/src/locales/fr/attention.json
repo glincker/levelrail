@@ -54,7 +54,7 @@
     "dismissed": "Fermée. Le journal d'audit conserve la trace.",
     "viewAudit": "Voir les entrées d'audit",
     "emptyTitle": "Aucune connexion CLI en attente",
-    "emptyBody": "Exécutez levelrail-cli auth login --device dans un terminal et le code apparaît ici."
+    "emptyBody": "Exécutez {{cliName}} auth login --device dans un terminal et le code apparaît ici."
   },
   "panel": {
     "title": "Nécessite votre attention",

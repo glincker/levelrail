@@ -10,7 +10,7 @@
 #   COVERPROFILE        write a merged coverage profile here (optional)
 #   RERUNS              reruns per failed test (default 2 on docker and e2e lanes, 0 elsewhere)
 #   RERUN_MAX_FAILURES  skip reruns entirely above this many failures (default 5)
-#   SHARD               "i/n": run shard i of n, packed by scripts/ci-test-weights.txt (single package only)
+#   SHARD               "i/n": run shard i of n, packed by scripts/ci-test-weights.txt (e2e: ci-e2e-weights.txt) (single package only)
 #   TEST_NAME_FILTER    "|"-joined regex: shard only tests matching this,
 #                       from scripts/ci-go-plan.sh's internal/api narrowing
 #   TEST_NAME_SKIP     "|"-joined top-level test names to leave out of this
@@ -108,7 +108,9 @@ if [ -n "${SHARD:-}" ]; then
 		# an empty shard below just means this lane found nothing to do.
 		names="$(grep -E "^($TEST_NAME_FILTER)\$" <<<"$names" || true)"
 	fi
-	shard_names="$(scripts/ci-shard-names.sh "$shard_i" "$shard_n" <<<"$names" | paste -sd'|' -)"
+	weights=scripts/ci-test-weights.txt
+	case "${packages[0]}" in */test/e2e) weights=scripts/ci-e2e-weights.txt ;; esac
+	shard_names="$(scripts/ci-shard-names.sh "$shard_i" "$shard_n" "$weights" <<<"$names" | paste -sd'|' -)"
 	if [ -z "$shard_names" ]; then
 		echo "Shard $SHARD of $lane has no tests." | tee -a "$summary"
 		exit 0

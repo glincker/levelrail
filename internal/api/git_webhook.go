@@ -151,6 +151,9 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 			return http.StatusBadRequest, "malformed payload"
 		}
 		rt.firePipelinePullRequest(ctx, name, prEv)
+		if rt.buildOnlyApp(ctx, name) {
+			return http.StatusOK, buildOnlyWebhookMessage
+		}
 		return rt.handlePullRequestWebhookEvent(ctx, name, gs, prEv)
 	}
 
@@ -190,6 +193,9 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, msg
 	}
 	rt.firePipelinePushEvent(ctx, name, ev)
+	if rt.buildOnlyApp(ctx, name) {
+		return http.StatusOK, buildOnlyWebhookMessage
+	}
 	ctx = withPushCommitMeta(ctx, ev)
 
 	if status, msg, handled := rt.handleBranchDeployPush(ctx, name, gs, ev); handled {
@@ -454,6 +460,9 @@ func (rt *Router) deployFromGitSourceAs(ctx context.Context, name string, gs sto
 
 func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs store.GitSource, checkoutRef, commitLabel string, order *store.DeployOrder, source string) (status int, message string) {
 	existing, loadErr := rt.apps.GetDesiredService(ctx, name)
+	if loadErr == nil && existing.BuildOnly() {
+		return http.StatusConflict, buildOnlyDeployMessage
+	}
 	if loadErr == nil {
 		if st, msg := rt.gitDeployContractGate(ctx, existing, gs, commitLabel, source); st != 0 {
 			return st, msg
@@ -556,7 +565,7 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		buildReq.Commit = func() error { return rt.cancels.Commit(attemptID) }
 		buildCtx = rt.cancels.Bind(ctx, attemptID)
 	}
-	tag, err := rt.builder.Deploy(buildCtx, buildReq, progress)
+	tag, err := rt.buildAndDeploy(buildCtx, buildReq, progress)
 	_, canceled := rt.cancels.Canceled(attemptID)
 	finishAttempt(err)
 	if canceled && err != nil {
@@ -745,8 +754,8 @@ func (rt *Router) deployAdditionalServices(ctx context.Context, additional map[s
 			ProxyAuthorizer: rt.proxyScopeAuthorizer(svcName),
 		}
 
-		_, progress, finishAttempt, _ := rt.beginBuildDeployAttempt(ctx, req, *svc, store.DeployAttemptSourceWebhook, "")
-		tag, err := rt.builder.Deploy(ctx, req, progress)
+		id, progress, finishAttempt, _ := rt.beginBuildDeployAttempt(ctx, req, *svc, store.DeployAttemptSourceWebhook, "")
+		tag, err := rt.buildAndDeploy(build.WithAttempt(ctx, id), req, progress)
 		finishAttempt(err)
 		if err != nil {
 			rt.logger.Error("api: git push webhook: additional service: deploy failed", slog.String("service", svcName), slog.String("error", err.Error()))

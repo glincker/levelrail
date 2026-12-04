@@ -278,6 +278,10 @@ func (rt *Router) runPRCommentCommand(ctx context.Context, name string, gs store
 		text = rt.prCommandRedeploy(ctx, name, gs, ev, pr)
 	case prcommand.Rollback:
 		text = rt.prCommandRollback(ctx, name, ev, pr, gs)
+	case prcommand.CIRerun:
+		text = rt.prCommandCIRerun(ctx, name, ev, pr)
+	case prcommand.CICancel:
+		text = rt.prCommandCICancel(ctx, name, ev, pr)
 	case prcommand.PreviewRedeploy:
 		text = rt.prCommandPreviewRedeploy(ctx, name, gs, ev, pr)
 	default:
@@ -447,7 +451,7 @@ func (rt *Router) prCommandRollback(ctx context.Context, name string, ev webhook
 	if status != 0 {
 		return "Rollback not possible: " + codeSpan(msg) + "."
 	}
-	restored := deploy.RestoreSnapshot(*existing, target.Snapshot)
+	restored := deploy.RestoreAttempt(*existing, *target)
 	if deploy.LocalOnlyRef(pin, ref) {
 		restored.PullPolicy = ""
 	}

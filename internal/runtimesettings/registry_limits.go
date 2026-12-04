@@ -154,3 +154,14 @@ func init() {
 		Description: "Largest replica count the API accepts for one service when an app is created, updated or scaled; a bigger count is refused with HTTP 400. Between 1 and 1000; a change applies to the next request, running apps keep their count.",
 	}, 1, 1000)
 }
+
+// KeyDeploysWorkerStableSeconds is how long new worker processes must stay up before old ones stop.
+const KeyDeploysWorkerStableSeconds = "deploys.worker_stable_seconds"
+
+func init() {
+	registerLimit(Definition{
+		Key: KeyDeploysWorkerStableSeconds, Category: CategoryDeploys, Default: "30", Env: "APP_WORKER_STABLE_SECONDS", Apply: ApplyLive,
+		Title:       "Worker settle time",
+		Description: "Seconds new worker processes must run without a restart before the previous release's workers are removed. Between 1 and 3600; a change applies to the next reconcile pass.",
+	}, 1, 3600)
+}

@@ -18,6 +18,8 @@ levelrail-cli import do-app .do/app.yaml --write ./iac
 
 Then run `levelrail-cli stack plan NAME -f ./iac` and apply as for any stack.
 
+For nginx configuration see [Import nginx configuration](/iac/nginx-import).
+
 ## Secrets are references
 
 Values are never read into the output. Every secret becomes a name listed in `SECRETS.md`, and the App document refers to it as a secret reference. Clear environment values that look like secrets (by name or by value) are turned into references too. Fill them at apply time with `--secret NAME=env:CI_SECRET`.

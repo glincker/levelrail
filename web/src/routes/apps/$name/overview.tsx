@@ -4,6 +4,7 @@ import { ResourceLabelsCard } from '../../../components/ResourceLabelsCard'
 import { useApp } from '../../../queries/apps'
 import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
 import { useDeployProgress } from '../../../hooks/useDeployProgress'
+import { AppActionsCard } from '../../../components/actions/AppActionsCard'
 import { SleepHistoryCard } from '../../../components/SleepHistoryCard'
 import { BuildQueueBanner } from '../../../components/buildQueue/BuildQueueBanner'
 import { OverviewPage } from '../../../components/overview/OverviewPage'
@@ -11,7 +12,6 @@ import { AppEdgeCard } from '../../../components/apps/AppEdgeCard'
 import { ManagedByStackPanel } from '../../../components/apps/ManagedByStackPanel'
 import { OomHintCard } from '../../../components/apps/OomHintCard'
 import { LaunchSuccessCard } from '../../../components/apps/LaunchSuccessCard'
-import { NextStepBanner } from '../../../components/apps/NextStepBanner'
 import { PendingChangesNotice } from '../../../components/apps/PendingChangesNotice'
 import { TemplateUpgradeBadge } from '../../../components/apps/TemplateUpgradeBadge'
 import { PanelHost } from '../../../components/plugins/PanelHost'
@@ -70,8 +70,8 @@ function OverviewSection() {
       <TemplateUpgradeBadge appName={name} />
       <OomHintCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
-      <NextStepBanner app={app} latest={attempts[0]} />
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
+      <AppActionsCard appName={name} />
       <AppEdgeCard appName={name} />
       <Suspense fallback={null}>
         <AppResourceTree app={app} conditions={conditions} />

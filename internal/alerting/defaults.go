@@ -95,6 +95,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		kind      Kind
 		severity  string
 	}{
+		{"docker-log-hazards", "Docker log rotation conflict or stuck log readers", KindDockerLogHazard, SeverityWarning},
 		{"cert-write-failing", "Certificate storage writes are failing", KindCertWriteFailing, SeverityCritical},
 		{"secret-ref-failing", "A secret reference does not resolve", KindSecretRefFailing, SeverityWarning},
 		{"audit-chain-broken", "Audit log chain is broken", KindAuditChainBroken, SeverityCritical},
@@ -146,6 +147,15 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 			Metric: MetricRequestErrorRate5xxPct, Comparator: GreaterOrEqual, Threshold: float64(pct), ForDuration: 5 * time.Minute,
 		}},
 	)
+	// Zero threshold and window follow the live CPU alert settings.
+	for _, c := range []struct{ key, name, signal, severity string }{
+		{"cpu-host", "Host CPU is busy for a long time", CPUSignalHostBusy, SeverityWarning},
+		{"cpu-steal", "CPU steal is high (provider throttling or oversold host)", CPUSignalHostSteal, SeverityWarning},
+		{"cpu-container", "A container is burning CPU", CPUSignalContainer, SeverityWarning},
+		{"cpu-platform", "The control plane or dockerd is burning CPU", CPUSignalPlatform, SeverityWarning},
+	} {
+		specs = append(specs, DefaultRuleSpec{Key: defaultRulePrefix + c.key, Rule: Rule{Name: c.name, Kind: KindCPUPressure, Metric: c.signal, Severity: c.severity}})
+	}
 	for _, p := range platform {
 		specs = append(specs, DefaultRuleSpec{Key: defaultRulePrefix + p.key, Rule: Rule{Name: p.name, Kind: p.kind, Severity: p.severity}})
 	}
@@ -177,6 +187,11 @@ func (db *DB) seedOne(ctx context.Context, spec DefaultRuleSpec) error {
 	case errors.Is(err, ErrRuleNotFound):
 		r := spec.Rule
 		r.ID, r.ResourceID, r.Enabled = spec.Key, DefaultRuleResource, true
+		covered, err := db.coveredByOperator(ctx, r)
+		if err != nil {
+			return fmt.Errorf("alerting: seed default rule %q: %w", spec.Key, err)
+		}
+		r.Enabled = !covered
 		if err := db.SaveRule(ctx, r); err != nil {
 			return fmt.Errorf("alerting: seed default rule %q: %w", spec.Key, err)
 		}
@@ -188,6 +203,23 @@ func (db *DB) seedOne(ctx context.Context, spec DefaultRuleSpec) error {
 		return fmt.Errorf("alerting: record default seed %q: %w", spec.Key, err)
 	}
 	return nil
+}
+
+// coveredByOperator keeps an upgrade quiet: a host CPU default starts off when the operator already watches node CPU.
+func (db *DB) coveredByOperator(ctx context.Context, r Rule) (bool, error) {
+	if r.Kind != KindCPUPressure || r.Metric != CPUSignalHostBusy {
+		return false, nil
+	}
+	all, err := db.ListEnabledRules(ctx)
+	if err != nil {
+		return false, err
+	}
+	for _, have := range all {
+		if have.Kind == KindNodeCPU || have.Kind == KindNodeResourceUsage {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // SeedDefaultsFromEnv seeds any default rule that was never seeded, using env-seeded thresholds.

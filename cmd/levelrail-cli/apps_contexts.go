@@ -13,7 +13,7 @@ import (
 func appsContextsUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps contexts list <name> [flags]                              list per-context env and build overrides
-  %[1]s apps contexts set <name> --context CTX [--env K=V] [--build-command CMD] [--publish DIR] [--build-arg K=V] [flags]   replace one context's overrides
+  %[1]s apps contexts set <name> --context CTX [--env K=V] [--build-command CMD] [--publish DIR] [--build-arg K=V] [--replicas N] [--memory SIZE] [--cpu CORES] [flags]   replace one context's overrides
   %[1]s apps contexts clear <name> --context CTX [flags]               remove one context's overrides
   %[1]s apps contexts show <name> [--context CTX] [--branch B] [flags] show the effective config and where each value came from
 
@@ -88,13 +88,19 @@ func runAppsContextsSet(prog string, args []string, stdout, stderr io.Writer, lo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps contexts set", "print the saved context as JSON to stdout and nothing else", stderr)
 	var ctxName, buildCmd, publish string
 	var envs, buildArgs stringListFlag
+	var replicas int
+	var memory string
+	var cpu float64
+	fs.IntVar(&replicas, "replicas", 0, "replica count for this context (0 inherits)")
+	fs.StringVar(&memory, "memory", "", "memory limit for this context, such as 512Mi")
+	fs.Float64Var(&cpu, "cpu", 0, "CPU cores for this context (0 inherits)")
 	fs.StringVar(&ctxName, "context", "", "deploy-preview, branch-deploy or branch:<pattern> (required)")
 	fs.Var(&envs, "env", "env var KEY=VALUE for this context (repeatable)")
 	fs.StringVar(&buildCmd, "build-command", "", "static site build command for this context")
 	fs.StringVar(&publish, "publish", "", "static site publish directory for this context")
 	fs.Var(&buildArgs, "build-arg", "build arg KEY=VALUE for this context (repeatable)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps contexts set <name> --context CTX [--env K=V] [--build-command CMD] [--publish DIR] [--build-arg K=V] [flags]\n\nReplaces everything set for CTX on app <name>.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps contexts set <name> --context CTX [--env K=V] [--build-command CMD] [--publish DIR] [--build-arg K=V] [--replicas N] [--memory SIZE] [--cpu CORES] [flags]\n\nReplaces everything set for CTX on app <name>.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps contexts set", "app name"}, lookupEnv)
@@ -110,7 +116,7 @@ func runAppsContextsSet(prog string, args []string, stdout, stderr io.Writer, lo
 	if err == nil {
 		var ba map[string]string
 		if ba, err = kvPairs(buildArgs, "build-arg"); err == nil {
-			cfg := apiclient.AppContextConfig{Context: ctxName, Env: env, BuildCommand: buildCmd, PublishDir: publish, BuildArgs: ba}
+			cfg := apiclient.AppContextConfig{Context: ctxName, Env: env, BuildCommand: buildCmd, PublishDir: publish, BuildArgs: ba, Replicas: replicas, Memory: memory, CPU: cpu}
 			var saved apiclient.AppContextConfig
 			if saved, err = client.SetAppContext(context.Background(), name, cfg); err == nil {
 				return writeScheduledTaskResult(stdout, stderr, of, saved, func() {
@@ -163,6 +169,9 @@ func runAppsContextsShow(prog string, args []string, stdout, stderr io.Writer, l
 		}
 		_, _ = fmt.Fprintf(tw, "build command\t%s\t%s\n", eff.BuildCommand.Value, eff.BuildCommand.Source)
 		_, _ = fmt.Fprintf(tw, "publish dir\t%s\t%s\n", eff.PublishDir.Value, eff.PublishDir.Source)
+		_, _ = fmt.Fprintf(tw, "replicas\t%s\t%s\n", eff.Replicas.Value, eff.Replicas.Source)
+		_, _ = fmt.Fprintf(tw, "memory\t%s\t%s\n", eff.Memory.Value, eff.Memory.Source)
+		_, _ = fmt.Fprintf(tw, "cpu\t%s\t%s\n", eff.CPU.Value, eff.CPU.Source)
 		for k, s := range eff.BuildArgs {
 			_, _ = fmt.Fprintf(tw, "build arg %s\t%s\t%s\n", k, s.Value, s.Source)
 		}

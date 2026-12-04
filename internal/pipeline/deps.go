@@ -24,6 +24,7 @@ type Store interface {
 	CreatePipelineJobs(ctx context.Context, jobs []store.PipelineJob) error
 	ListPipelineJobs(ctx context.Context, runID string) ([]store.PipelineJob, error)
 	SetPipelineJobStatus(ctx context.Context, id, status, reason, nodeID string, attempt int, started, finished *time.Time) error
+	SetPipelineJobMainPhase(ctx context.Context, id, status, reason string) error
 	SetPipelineJobOutputs(ctx context.Context, id, outputsJSON string) error
 	SetPipelineStepStatus(ctx context.Context, jobID string, idx int, status, reason string, exitCode *int, attempt int, started, finished *time.Time) error
 	AppendPipelineLogs(ctx context.Context, lines []store.PipelineLogLine) error
@@ -125,11 +126,19 @@ type Config struct {
 	Store   Store
 	Runtime RuntimeResolver
 	Actions Actions
+	// Ops backs the backup and run-job steps; nil makes them fail clearly.
+	Ops     OpsActions
 	Secrets SecretResolver
 	Source  Source
 	// RunEnv returns extra environment variables for a run's steps, for
 	// example the preview environment a pull request run belongs to. Optional.
 	RunEnv func(ctx context.Context, run store.PipelineRun) map[string]string
+	// ForkOnControlPlane lets fork pull request runs use the control plane; nil refuses.
+	ForkOnControlPlane func(ctx context.Context) bool
+	// IsLocalNode reports whether a node ID is the control plane's own host.
+	IsLocalNode func(nodeID string) bool
+	// RestrictedPidsLimit caps processes in isolated jobs; nil uses the default.
+	RestrictedPidsLimit func(ctx context.Context) int64
 	// OIDCIssuer mints a job's oidc token; nil means opting a job into
 	// oidc fails with a clear error rather than silently getting none.
 	OIDCIssuer OIDCIssuer
@@ -150,14 +159,22 @@ type Config struct {
 	MaxParallelJobs int
 	MaxLogLines     int
 	StepTimeout     time.Duration
-	JobTimeout      time.Duration
-	ApprovalTimeout time.Duration
-	KeepRuns        int
+	// FinallyTimeout is the most a job's finally block may take, and its default.
+	FinallyTimeout time.Duration
+	// FinallyLimit, when set, reads that maximum live instead.
+	FinallyLimit func(ctx context.Context) time.Duration
+	// TestReportLimits, when set, reads the test report caps live.
+	TestReportLimits func(ctx context.Context) TestReportLimits
+	JobTimeout       time.Duration
+	ApprovalTimeout  time.Duration
+	KeepRuns         int
 	// MaxInputBytes caps one run parameter value.
 	MaxInputBytes int
 
 	// Placer chooses a node for jobs that name none; nil keeps them on the control plane.
 	Placer Placer
+	// NodePool, when set, refuses a node whose pool does not fit the run's trust.
+	NodePool func(ctx context.Context, nodeID string, isolated bool) error
 
 	// Artifacts stores job artifact archives on disk. Nil means a job that
 	// declares artifacts fails with a clear error instead of dropping them.
@@ -170,7 +187,9 @@ type Config struct {
 
 	// Reporter, when set, posts run state to the git forge as a commit
 	// status. ReportTimeout bounds each post.
-	Reporter      StatusReporter
+	Reporter StatusReporter
+	// Progress, when set, is told that a run may have changed; it must not block.
+	Progress      func(runID string)
 	ReportTimeout time.Duration
 }
 
@@ -180,6 +199,7 @@ const (
 	defaultMaxLogLines     = 50000
 	defaultStepTimeout     = 30 * time.Minute
 	defaultJobTimeout      = time.Hour
+	defaultFinallyTimeout  = 10 * time.Minute
 	defaultApprovalTimeout = 72 * time.Hour
 	defaultKeepRuns        = 100
 	defaultMaxInputBytes   = 4096
@@ -212,6 +232,9 @@ func (c *Config) applyDefaults() {
 	}
 	if c.StepTimeout <= 0 {
 		c.StepTimeout = defaultStepTimeout
+	}
+	if c.FinallyTimeout <= 0 {
+		c.FinallyTimeout = defaultFinallyTimeout
 	}
 	if c.JobTimeout <= 0 {
 		c.JobTimeout = defaultJobTimeout

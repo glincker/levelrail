@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-
-const COPIED_MS = 2000
+import { useCopyText } from './useCopyText'
 
 export interface CopyFieldProps {
   value: string
@@ -25,38 +23,7 @@ export function CopyField({
   className,
 }: Readonly<CopyFieldProps>) {
   const { t } = useTranslation('traffic')
-  const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle')
-  const valueRef = useRef<HTMLSpanElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-
-  useEffect(() => () => clearTimeout(timer.current), [])
-
-  function reset() {
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setState('idle'), COPIED_MS)
-  }
-
-  function selectValue() {
-    const node = valueRef.current
-    if (!node) return
-    const range = document.createRange()
-    range.selectNodeContents(node)
-    const selection = window.getSelection()
-    selection?.removeAllRanges()
-    selection?.addRange(range)
-  }
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value)
-      setState('copied')
-      onCopied?.()
-    } catch {
-      selectValue()
-      setState('manual')
-    }
-    reset()
-  }
+  const { state, valueRef, copy } = useCopyText(value, onCopied)
 
   const Tag = multiline ? 'pre' : 'code'
   return (

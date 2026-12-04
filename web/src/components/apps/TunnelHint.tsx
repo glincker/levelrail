@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon, PlugGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
+import { activeClient } from '../../lib/cliCommand'
 
 interface TunnelHintProps {
   appName: string
@@ -21,7 +22,7 @@ function tunnelPorts(
 }
 
 function tunnelCommand(appName: string, port: number): string {
-  return `levelrail-cli apps tunnel ${appName} --port ${String(port)}`
+  return `${activeClient()} apps tunnel ${appName} --port ${String(port)}`
 }
 
 function CopyCommand({ command, port }: { command: string; port: number }) {

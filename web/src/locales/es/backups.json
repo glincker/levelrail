@@ -124,7 +124,8 @@
     "status": {
       "running": "En ejecución",
       "passed": "Aprobado",
-      "failed": "Fallido"
+      "failed": "Fallido",
+      "unverified": "restaurado, contenido sin verificar"
     },
     "trigger": {
       "manual": "Manual",
@@ -628,7 +629,8 @@
     "failed": "Última prueba de restauración: fallida {{when}}, {{seconds}} s",
     "startedTitle": "Prueba de restauración iniciada.",
     "startedBody": "El resultado aparece aquí cuando termine.",
-    "startFailed": "No se pudo iniciar la prueba de restauración."
+    "startFailed": "No se pudo iniciar la prueba de restauración.",
+    "unverified": "Restaurado {{when}} en {{seconds}} s ({{size}}). Contenido sin verificar: no hay recuentos registrados para comparar."
   },
   "sameDisk": {
     "title": "Si este servidor cae, los respaldos también.",

@@ -74,5 +74,15 @@
       "apps": "应用",
       "mesh": "私有 mesh"
     }
+  },
+  "names": {
+    "label": "DNS 名称",
+    "copy": "复制名称 {{name}}",
+    "copied": "已复制 {{name}}",
+    "group": "{{app}} 的 DNS 名称",
+    "withheld": "未发布（已保留或被其他应用占用）：{{names}}",
+    "remote": "此处没有 DNS 名称（运行在其他节点上）：{{apps}}",
+    "none": "尚无 DNS 名称：{{apps}}",
+    "denied": "默认拒绝：名称仅用于由允许规则连接的应用。"
   }
 }

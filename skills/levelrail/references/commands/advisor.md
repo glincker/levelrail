@@ -15,10 +15,11 @@ Usage:
   levelrail-cli advisor dismiss <finding-id>                                 hide a finding until restored
   levelrail-cli advisor snooze <finding-id> [--for 7d]                       hide a finding for a while
   levelrail-cli advisor restore <finding-id>                                 show a dismissed or snoozed finding again
+  levelrail-cli advisor auto <app> [--opt-out | --opt-in]                    automatic apply status, or per-app opt out
   levelrail-cli advisor price <node> <amount> | --clear <node>               set a node's monthly price so savings show money
   levelrail-cli advisor enable|disable                                       switch the beta on or off for this instance
 
-The resource advisor is in beta and off by default. It only suggests:
-nothing changes until you run apply with --yes.
+The resource advisor is in beta and off by default. It only suggests unless
+you switch on the advisor.auto_apply runtime setting.
 ```
 

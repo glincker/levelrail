@@ -298,5 +298,12 @@
       "members": "Aktuell verbundene Consumer der Gruppe.",
       "outOfSync": "Unterreplizierte Partitionen: weniger synchrone Replikate (ISR) als Replikate."
     }
+  },
+  "chain": {
+    "label": "Nach einem anderen Job ausführen",
+    "none": "Nein, Zeitplan verwenden",
+    "hint": "Läuft jedes Mal, wenn der gewählte Job dieser App erfolgreich ist.",
+    "after": "Nach {{name}}",
+    "onSuccess": "Nach Erfolg"
   }
 }

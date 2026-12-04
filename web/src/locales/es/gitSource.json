@@ -286,5 +286,16 @@
     },
     "dockerfilePlaceholder": "Dockerfile",
     "targetPlaceholder": "runtime"
+  },
+  "signing": {
+    "title": "Commits firmados",
+    "description": "Rechaza despliegues de commits que no estén firmados con una clave SSH permitida.",
+    "require": "Exigir commits firmados",
+    "keys": "Claves públicas SSH permitidas",
+    "keysHint": "Una línea authorized_keys por clave. No se comprueban firmas GPG.",
+    "needKey": "Añade al menos una clave para exigir commits firmados.",
+    "save": "Guardar política de firma",
+    "saving": "Guardando",
+    "saved": "Política de firma guardada."
   }
 }

@@ -68,6 +68,7 @@ export const Route = createFileRoute('/settings/audit-log')({
     search: Record<string, unknown>,
   ): {
     agent?: string
+    agent_id?: string
     action?: string
     path?: string
     range?: AuditRange
@@ -83,6 +84,9 @@ export const Route = createFileRoute('/settings/audit-log')({
       : {}),
     ...(typeof search.agent === 'string' && search.agent !== ''
       ? { agent: search.agent }
+      : {}),
+    ...(typeof search.agent_id === 'string' && search.agent_id !== ''
+      ? { agent_id: search.agent_id }
       : {}),
     ...(typeof search.action === 'string' && search.action !== ''
       ? { action: search.action }
@@ -107,6 +111,7 @@ function ExportAuditLogLink(props: {
   search?: string
   failedOnly?: boolean
   agent?: string
+  agentId?: string
   action?: string
   path?: string
 }) {
@@ -166,6 +171,7 @@ function AuditLogSettingsPage() {
   const [agentView, setAgentView] = useState(false)
   const {
     agent: agentFromLink,
+    agent_id: agentIdFromLink,
     action: actionFromLink,
     path: pathFromLink,
     range: rangeFromLink,
@@ -181,6 +187,7 @@ function AuditLogSettingsPage() {
   const [agentFilter, setAgentFilter] = useState<string | undefined>(
     agentFromLink,
   )
+  const [agentIdFilter, setAgentIdFilter] = useState(agentIdFromLink)
   const [actionFilter, setActionFilter] = useState<string | undefined>(
     actionFromLink,
   )
@@ -222,6 +229,7 @@ function AuditLogSettingsPage() {
     activeSearch !== undefined ||
     failedOnly ||
     agentFilter !== undefined ||
+    agentIdFilter !== undefined ||
     actionFilter !== undefined ||
     pathFilter !== undefined ||
     range !== undefined ||
@@ -233,6 +241,7 @@ function AuditLogSettingsPage() {
   // link opened the page already filtered.
   const firstRun = useRef(
     agentFromLink === undefined &&
+      agentIdFromLink === undefined &&
       actionFromLink === undefined &&
       pathFromLink === undefined &&
       rangeFromLink === undefined &&
@@ -252,6 +261,7 @@ function AuditLogSettingsPage() {
       search: activeSearch,
       failedOnly,
       agent: agentFilter,
+      agentId: agentIdFilter,
       action: actionFilter,
       path: pathFilter,
       since: since,
@@ -280,6 +290,7 @@ function AuditLogSettingsPage() {
     activeSearch,
     failedOnly,
     agentFilter,
+    agentIdFilter,
     actionFilter,
     pathFilter,
     since,
@@ -299,6 +310,7 @@ function AuditLogSettingsPage() {
         search: activeSearch,
         failedOnly,
         agent: agentFilter,
+        agentId: agentIdFilter,
         action: actionFilter,
         path: pathFilter,
         since: since,
@@ -360,6 +372,7 @@ function AuditLogSettingsPage() {
               search={activeSearch}
               failedOnly={failedOnly}
               agent={agentFilter}
+              agentId={agentIdFilter}
               action={actionFilter}
               path={pathFilter}
               since={since}
@@ -424,6 +437,22 @@ function AuditLogSettingsPage() {
         >
           {t('agentActivity.toggle')}
         </Button>
+        {agentIdFilter ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setAgentIdFilter(undefined)
+              void navigate({
+                search: (prev) => ({ ...prev, agent_id: undefined }),
+                replace: true,
+              })
+            }}
+          >
+            {t('filters.clearAgentId', { id: agentIdFilter })}
+          </Button>
+        ) : null}
         {pathFilter ? (
           <Button
             type="button"

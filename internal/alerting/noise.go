@@ -87,7 +87,7 @@ func (n *NoiseControl) ApplyStreak(prev, next Rule, now time.Time) Rule {
 // plane rather than one app.
 func IsPlatformKind(k Kind) bool {
 	switch k {
-	case KindCertExpiry, KindPatchStatus, KindNodeDiskSpace, KindNodeHostGuardrail, KindNodeResourceUsage, KindNodeCPU, KindNodeMemory, KindNodeOffline,
+	case KindCertExpiry, KindPatchStatus, KindNodeDiskSpace, KindNodeHostGuardrail, KindNodeResourceUsage, KindNodeCPU, KindNodeMemory, KindCPUPressure, KindDockerLogHazard, KindNodeOffline,
 		KindNodeCertExpiring, KindControlPlaneBackupStale, KindLogArchiveStale, KindExportBehind, KindBackupCopyBehind, KindBackupSizeAnomaly, KindDeployDurationRegression, KindRegistryRefreshFailing, KindDNSCredentialFailing, KindRestoreDrillFailed, KindReconcilerLagging, KindAuditChainBroken, KindSecretRefFailing, KindCertWriteFailing,
 		KindCertExpiring, KindCertRenewalStalled, KindBudgetThreshold, KindParkedDomainCertExpiry, KindDomainRegistrationExpiry:
 		return true

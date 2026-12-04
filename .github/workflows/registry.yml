@@ -150,7 +150,7 @@ jobs:
         if: steps.up.outcome == 'failure'
         env:
           ID: ${{ matrix.id }}
-        run: docker compose -p "lrtest-$ID" -f "$RUNNER_TEMP/compose.rendered.yaml" logs --tail 80
+        run: timeout 60 docker compose -p "lrtest-$ID" -f "$RUNNER_TEMP/compose.rendered.yaml" logs --tail 80
 
       - name: Compose down
         if: always()

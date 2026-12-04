@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { TemplateDescription } from '@/components/templates/TemplateDescription'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +24,7 @@ import { TemplateDeployForm } from '../../components/templates/TemplateDeployFor
 import { TemplateDeployButton } from '../../components/templates/TemplateDeployButton'
 import { RelatedTemplates } from '../../components/templates/RelatedTemplates'
 import { TemplateDeployResult } from '../../components/templates/TemplateDeployResult'
+import { CreateProjectSelect } from '../../components/projects/CreateProjectSelect'
 import { useDeployTemplateNow } from '../../hooks/useDeployTemplateNow'
 import { TemplateLogoTile } from '../../components/TemplateLogoTile'
 import { RamFitBadge } from '../../components/RamFitBadge'
@@ -52,7 +53,9 @@ function TemplateDetailRoute() {
   const { t } = useTranslation('templates')
   const { id } = Route.useParams()
   const { data: template } = useServiceTemplate(id)
+  const [projectId, setProjectId] = useState<string>()
   const deployTemplateNow = useDeployTemplateNow(undefined, {
+    projectId,
     showResult: true,
   })
   const preview = useComposePreview(template?.compose ?? '', [])
@@ -139,6 +142,54 @@ function TemplateDetailRoute() {
             ) : null}
           </div>
         </div>
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          {template.manifest ? (
+            <Button
+              type="button"
+              onClick={() => {
+                const form = document.getElementById('template-deploy')
+                form?.scrollIntoView({ block: 'start' })
+                form?.querySelector<HTMLElement>('input, button')?.focus({
+                  preventScroll: true,
+                })
+              }}
+            >
+              <RocketGlassIcon size="1.4em" aria-hidden="true" />
+              {t('detail.deploy.now')}
+            </Button>
+          ) : template.requires_configuration ? (
+            <CreateResourceWizard
+              initialSelected="browse-templates"
+              initialTemplateId={template.id}
+              trigger={
+                <Button type="button">
+                  <RocketGlassIcon size="1.4em" aria-hidden="true" />
+                  {t('detail.deploy.configure')}
+                </Button>
+              }
+            />
+          ) : (
+            <>
+              <Button
+                type="button"
+                disabled={deploying}
+                onClick={() => {
+                  deployTemplateNow.deploy(template.id)
+                }}
+              >
+                <RocketGlassIcon size="1.4em" aria-hidden="true" />
+                {deploying
+                  ? t('detail.deploy.deploying')
+                  : t('detail.deploy.now')}
+              </Button>
+              <CreateProjectSelect
+                id="template-project"
+                value={projectId}
+                onChange={setProjectId}
+              />
+            </>
+          )}
+        </div>
       </header>
 
       {deployTemplateNow.isError ? (
@@ -164,46 +215,18 @@ function TemplateDetailRoute() {
             <TemplateServices services={services} />
           ) : null}
           {template.manifest ? (
-            <TemplateDeployForm
-              manifest={template.manifest}
-              capabilities={template.requirements.capabilities}
-            />
+            <div id="template-deploy" className="scroll-mt-20">
+              <TemplateDeployForm
+                manifest={template.manifest}
+                capabilities={template.requirements.capabilities}
+              />
+            </div>
           ) : (
-            <section className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
-              <h2 className="text-base font-semibold">
-                {t('detail.deploy.title')}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {template.requires_configuration
-                  ? t('detail.deploy.configureHint')
-                  : t('detail.deploy.trial')}
-              </p>
-              {template.requires_configuration ? (
-                <CreateResourceWizard
-                  initialSelected="browse-templates"
-                  initialTemplateId={template.id}
-                  trigger={
-                    <Button type="button">
-                      <RocketGlassIcon size="1.4em" aria-hidden="true" />
-                      {t('detail.deploy.configure')}
-                    </Button>
-                  }
-                />
-              ) : (
-                <Button
-                  type="button"
-                  disabled={deploying}
-                  onClick={() => {
-                    deployTemplateNow.deploy(template.id)
-                  }}
-                >
-                  <RocketGlassIcon size="1.4em" aria-hidden="true" />
-                  {deploying
-                    ? t('detail.deploy.deploying')
-                    : t('detail.deploy.now')}
-                </Button>
-              )}
-            </section>
+            <p className="text-sm text-muted-foreground">
+              {template.requires_configuration
+                ? t('detail.deploy.configureHint')
+                : t('detail.deploy.trial')}
+            </p>
           )}
           <TemplateStackFile
             compose={template.compose}

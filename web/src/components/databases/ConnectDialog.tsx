@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { EngineMark } from '@/components/EngineMark'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { toast } from '@/components/ui/toast'
 import {
   buildConnectSnippets,
@@ -25,6 +26,7 @@ import {
   tunnelCommand,
   type ConnectMode,
   connectDatabase,
+  connectFamily,
   connectHasPassword,
   connectUser,
   envVarName,
@@ -43,7 +45,10 @@ import {
 } from '../../queries/databaseCredentials'
 import type { DatabaseResource } from '../../types/databaseDetail'
 import { StepUpDialog } from '../env/StepUpDialog'
-import { CopyField } from '../traffic/CopyField'
+import { ConnectChip } from './ConnectChip'
+import { ConnectCodeBlock } from './ConnectCodeBlock'
+import { CONNECT_MODE_ICONS, ConnectIcon } from './connectIcons'
+import { StackPicker } from './StackPicker'
 
 const HIDE_AFTER_MS = 30_000
 const DOWNLOADS: ConnectDownload[] = ['env', 'properties', 'yaml']
@@ -60,15 +65,20 @@ function saveFile(filename: string, text: string) {
   URL.revokeObjectURL(url)
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground uppercase">{label}</dt>
-      <dd className="truncate font-mono text-sm" title={value}>
-        {value || '-'}
-      </dd>
-    </div>
-  )
+const FILENAMES: Partial<Record<ConnectFramework, string>> = {
+  springYaml: 'application.yml',
+  springProperties: 'application.properties',
+  django: 'settings.py',
+  rails: 'config/database.yml',
+  prisma: 'schema.prisma',
+  drizzle: 'db.ts',
+  sqlalchemy: 'db.py',
+  node: 'db.js',
+  python: 'db.py',
+  go: 'main.go',
+  dotnet: 'appsettings.json',
+  compose: 'compose.yaml',
+  env: '.env',
 }
 
 export function ConnectDialog({
@@ -115,7 +125,11 @@ export function ConnectDialog({
   }
 
   const engine = database.engine
-  const hasPassword = connectHasPassword(engine)
+  const passwordRequired = network?.password_required ?? false
+  const redisFamily = connectFamily(engine) === 'redis'
+  // Redis-family passwords cannot be revealed here, only injected into linked apps.
+  const hasPassword =
+    connectHasPassword(engine) || (passwordRequired && !redisFamily)
   const published = network?.published
   const publishedPort = published?.host_port ?? database.public_port
   const isPublished =
@@ -149,6 +163,7 @@ export function ConnectDialog({
         user: connectUser(engine, database.name),
         password,
         tls,
+        passwordRequired,
       }
     : null
   const snippets = input ? buildConnectSnippets(input) : null
@@ -180,61 +195,54 @@ export function ConnectDialog({
           <DialogDescription>{t('connect.description')}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span id="connect-where" className="text-sm font-medium">
-            {t('connect.where')}
-          </span>
-          <div
-            role="group"
-            aria-labelledby="connect-where"
-            className="flex flex-wrap items-center gap-2"
-          >
-            {MODES.map((id) => (
-              <Button
-                key={id}
-                size="sm"
-                variant={mode === id ? 'tinted' : 'outline'}
-                aria-pressed={mode === id}
-                onClick={() => {
-                  setMode(id)
-                }}
-              >
-                {t(`connect.mode.${id}`)}
-              </Button>
-            ))}
-          </div>
-        </div>
+        <SegmentedControl
+          aria-label={t('connect.where')}
+          value={mode}
+          onValueChange={setMode}
+          className="h-auto min-h-9 w-full"
+          options={MODES.map((id) => {
+            const Mark = CONNECT_MODE_ICONS[id]
+            return {
+              value: id,
+              label: t(`connect.mode.${id}`),
+              icon: <Mark className="hidden size-4 sm:block" />,
+            }
+          })}
+        />
         {mode === 'host' ? (
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor="connect-tunnel-port" className="text-sm">
-                {t('connect.localPort')}
-              </label>
-              <Input
-                id="connect-tunnel-port"
-                type="number"
-                min={1}
-                max={MAX_PORT}
-                className="w-24"
-                value={localPort ?? ''}
-                onChange={(e) => {
-                  const n = Number(e.target.value)
-                  setTunnelPort(
-                    Number.isInteger(n) && n > 0 && n <= MAX_PORT ? n : null,
-                  )
-                }}
-              />
-            </div>
+          <div className="space-y-1.5">
             {localPort ? (
-              <CopyField
-                value={tunnelCommand(database.name, localPort)}
+              <ConnectCodeBlock
+                filename={t('connect.tunnelCommand')}
                 label={t('connect.tunnelCommand')}
-                className="w-full"
+                icon={<ConnectIcon id="cli" />}
+                code={tunnelCommand(database.name, localPort)}
               />
             ) : null}
-            <p className="text-xs text-muted-foreground">
-              {t('connect.tunnelNote')}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="flex items-center gap-2">
+                <label htmlFor="connect-tunnel-port" className="text-xs">
+                  {t('connect.localPort')}
+                </label>
+                <Input
+                  id="connect-tunnel-port"
+                  type="number"
+                  min={1}
+                  max={MAX_PORT}
+                  className="h-8 w-24"
+                  value={localPort ?? ''}
+                  onChange={(e) => {
+                    const n = Number(e.target.value)
+                    setTunnelPort(
+                      Number.isInteger(n) && n > 0 && n <= MAX_PORT ? n : null,
+                    )
+                  }}
+                />
+              </div>
+              <p className="min-w-0 flex-1 basis-60 text-xs text-muted-foreground">
+                {t('connect.tunnelNote')}
+              </p>
+            </div>
           </div>
         ) : null}
         {mode === 'internal' ? (
@@ -265,53 +273,64 @@ export function ConnectDialog({
 
         {input && snippets ? (
           <>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-5">
-              <Detail label={t('connect.host')} value={input.host} />
-              <Detail label={t('connect.port')} value={String(input.port)} />
-              <Detail label={t('connect.database')} value={input.database} />
-              <Detail label={t('connect.user')} value={input.user} />
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['host', input.host],
+                  ['port', String(input.port)],
+                  ['database', input.database],
+                  ['user', input.user],
+                ] as const
+              )
+                .filter(([, value]) => value)
+                .map(([key, value]) => (
+                  <ConnectChip
+                    key={key}
+                    label={t(`connect.${key}`)}
+                    value={value}
+                  />
+                ))}
               {hasPassword ? (
-                <div className="min-w-0">
-                  <dt className="text-xs text-muted-foreground uppercase">
+                <div className="flex max-w-full min-w-0 items-center gap-1.5 rounded-md border border-border py-0.5 pr-0.5 pl-2">
+                  <span className="text-xs text-muted-foreground">
                     {t('connect.password')}
-                  </dt>
-                  <dd className="flex items-center gap-1">
-                    <span
-                      className="min-w-0 flex-1 truncate font-mono text-sm"
-                      title={password ?? undefined}
-                    >
-                      {password ?? '••••••••'}
-                    </span>
-                    <Button
-                      size="icon-xs"
-                      variant="ghost"
-                      aria-label={
-                        password
-                          ? t('connect.hidePassword')
-                          : t('connect.reveal')
-                      }
-                      aria-pressed={password !== null}
-                      onClick={() => {
-                        if (password) hide()
-                        else void reveal()
-                      }}
-                    >
-                      {password ? (
-                        <EyeOffGlassIcon size="1.4em" aria-hidden="true" />
-                      ) : (
-                        <EyeGlassIcon size="1.4em" aria-hidden="true" />
-                      )}
-                    </Button>
-                  </dd>
+                  </span>
+                  <span
+                    className="min-w-0 truncate font-mono text-[13px]"
+                    title={password ?? undefined}
+                  >
+                    {password ?? '••••••••'}
+                  </span>
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={
+                      password ? t('connect.hidePassword') : t('connect.reveal')
+                    }
+                    aria-pressed={password !== null}
+                    onClick={() => {
+                      if (password) hide()
+                      else void reveal()
+                    }}
+                  >
+                    {password ? (
+                      <EyeOffGlassIcon size="1.4em" aria-hidden="true" />
+                    ) : (
+                      <EyeGlassIcon size="1.4em" aria-hidden="true" />
+                    )}
+                  </Button>
                 </div>
               ) : null}
-            </dl>
-            <p className="-mt-2 text-xs text-muted-foreground">
-              {!hasPassword
-                ? t('connect.noPassword')
-                : password
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {hasPassword
+                ? password
                   ? t('connect.autoHide')
-                  : t('connect.placeholderNote')}
+                  : t('connect.placeholderNote')
+                : passwordRequired
+                  ? t('connect.passwordLinkedOnly')
+                  : t('connect.noPassword')}
+              {redisFamily && tls ? ` ${t('connect.selfSignedTls')}` : ''}
             </p>
             {failure ? (
               <Alert variant="destructive">
@@ -319,57 +338,47 @@ export function ConnectDialog({
               </Alert>
             ) : null}
 
-            <div
-              role="radiogroup"
-              aria-label={t('connect.stackLabel')}
-              className="flex flex-wrap gap-1.5"
-            >
-              {frameworks.map((id) => (
-                <Button
-                  key={id}
-                  size="sm"
-                  role="radio"
-                  aria-checked={activeStack === id}
-                  variant={activeStack === id ? 'tinted' : 'outline'}
-                  onClick={() => {
-                    setStack(id)
-                  }}
-                >
-                  {t(`connect.tab.${id}`)}
-                </Button>
-              ))}
-            </div>
-            <CopyField
-              value={snippets[activeStack] ?? ''}
-              label={t(`connect.tab.${activeStack}`)}
-              multiline={activeStack !== 'url'}
-              className="w-full"
+            <StackPicker
+              available={frameworks}
+              value={activeStack}
+              onChange={setStack}
             />
-
-            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-              <span className="text-xs text-muted-foreground uppercase">
-                {t('connect.download')}
-              </span>
-              {DOWNLOADS.filter((k) => downloadContent(k, input)).map((k) => (
-                <Button
-                  key={k}
-                  size="sm"
-                  variant="outline"
-                  disabled={!canDownload}
-                  onClick={() => {
-                    download(k)
-                  }}
-                >
-                  <DownloadGlassIcon size="1.4em" aria-hidden="true" />
-                  {CONNECT_DOWNLOAD_FILES[k]}
-                </Button>
-              ))}
-              {canDownload ? null : (
-                <span className="text-xs text-muted-foreground">
-                  {t('connect.downloadLocked')}
-                </span>
-              )}
-            </div>
+            <ConnectCodeBlock
+              filename={
+                FILENAMES[activeStack] ?? t(`connect.tab.${activeStack}`)
+              }
+              label={t(`connect.tab.${activeStack}`)}
+              icon={<ConnectIcon id={activeStack} />}
+              code={snippets[activeStack] ?? ''}
+              footer={
+                <>
+                  <span className="text-xs text-muted-foreground">
+                    {t('connect.download')}
+                  </span>
+                  {DOWNLOADS.filter((k) => downloadContent(k, input)).map(
+                    (k) => (
+                      <Button
+                        key={k}
+                        size="xs"
+                        variant="outline"
+                        disabled={!canDownload}
+                        onClick={() => {
+                          download(k)
+                        }}
+                      >
+                        <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+                        {CONNECT_DOWNLOAD_FILES[k]}
+                      </Button>
+                    ),
+                  )}
+                  {canDownload ? null : (
+                    <span className="text-xs text-muted-foreground">
+                      {t('connect.downloadLocked')}
+                    </span>
+                  )}
+                </>
+              }
+            />
           </>
         ) : (
           <p className="text-sm text-muted-foreground">

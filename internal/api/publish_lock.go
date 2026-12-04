@@ -185,6 +185,7 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 	}
 	mine := *held
 	mine.Rev = svc.Rev
+	mine.ProcessAttemptID = deployID
 	_, err = rt.saveOwned(r.Context(), mine, func(fresh store.DesiredService) store.DesiredService {
 		return store.RebaseEnvColumns(*svc, mine, fresh)
 	})

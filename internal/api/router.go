@@ -80,6 +80,7 @@ import (
 	"github.com/glincker/levelrail/internal/cloudconn"
 	"github.com/glincker/levelrail/internal/compliance"
 	"github.com/glincker/levelrail/internal/dbaudit"
+	"github.com/glincker/levelrail/internal/dbmask"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/hostpressure"
@@ -631,6 +632,7 @@ type Router struct {
 	exposure                     *exposure.Manager // nil is valid: /api/v1/firewall/exposure returns 501, see WithExposure
 	exposureStore                ExposureStore
 	exposureMu                   sync.Mutex            // orders trial, keep, confirm and remove on stored restrictions
+	lanProbes                    lanProbeCache         // recent open-network preview probes
 	privateNetworks              *PrivateNetworkConfig // nil is valid: /api/v1/private-networks returns 501, see WithPrivateNetworks
 	dbAccess                     DatabaseAccessStore   // nil is valid: database users, temporary credentials and network controls return 501, see WithDatabaseAccess
 	dbRotationStore              dbrotate.Store        // nil is valid: database password rotation routes return 501, see WithDatabasePasswordRotation
@@ -648,6 +650,7 @@ type Router struct {
 	restoreHistory               RestoreHistoryStore                                                                 // always set, same "core Store interface" shape as backupHistory above
 	restoreRunner                RestoreRunner                                                                       // nil is valid: POST /api/v1/databases/{name}/restore returns 501, same shape as backupRunner above
 	cloneRestoreHistory          CloneRestoreHistoryStore                                                            // always set, same "core Store interface" shape as restoreHistory above
+	databaseMasker               dbmask.Executor                                                                     // nil is valid: anonymized branches return 501
 	branchCloner                 BranchCloner                                                                        // nil is valid: creating or resetting a branch returns 501
 	cloneRestoreRunner           CloneRestoreRunner                                                                  // nil is valid: POST /api/v1/databases/{name}/restore-as-new returns 501, same shape as restoreRunner above
 	baseBackupHistory            BaseBackupHistoryStore                                                              // always set, same "core Store interface" shape as backupHistory above
@@ -673,8 +676,9 @@ type Router struct {
 	volumeCloneRestoreRunner     VolumeCloneRestoreRunner                                                            // nil is valid: POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new returns 501, same shape as cloneRestoreRunner above
 	deployAttempts               DeployAttemptStore                                                                  // always set, same "core Store interface" shape as certs/staticSites above
 	probeAttempts                ProbeAttemptStore                                                                   // always set, same "core Store interface" shape as deployAttempts above
+	reaper                       deployReaper                                                                        // ownership and age of running deploy attempts
 	buildStartMu                 sync.Mutex                                                                          // serializes the running-attempt check and row insert in handleTriggerBuild
-	templateUpgrades             templateUpgradeRuns                                                                 // zero value is ready: in-flight and last template upgrade per app
+	templateUpgrades             templateUpgradeRuns                                                                 // bound to the store by NewRouter: in-flight and recorded template upgrade runs
 	cancels                      *deploy.CancelRegistry                                                              // always set by NewRouter: in-flight deploys an operator can cancel
 	startingDeploys              map[string]int                                                                      // guarded by buildStartMu: apps whose webhook deploy is fetching before its attempt row exists
 	deployMaxConcurrent          int                                                                                 // 0 means unlimited, set via WithDeployMaxConcurrent
@@ -882,10 +886,11 @@ type Router struct {
 	announcementsState           announcementsHolder      // lazily built poller for the signed announcement feed
 	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
-	changes                      changeBus                // topic nudges for GET /api/v1/events/changes; the zero value is ready
-	webhookDeliveries            WebhookDeliveryStore     // always set, same "core Store interface" shape as deployAttempts above
-	policies                     PolicyStore              // always set, same "core Store interface" shape as certs above: iam_policies/iam_policy_attachments always exist, empty is a valid, non-error result
-	deviceFlow                   *apiRateLimiter          // per-IP device-login-start token bucket
+	pipelineProg                 pipelineProgress
+	changes                      changeBus            // topic nudges for GET /api/v1/events/changes; the zero value is ready
+	webhookDeliveries            WebhookDeliveryStore // always set, same "core Store interface" shape as deployAttempts above
+	policies                     PolicyStore          // always set, same "core Store interface" shape as certs above: iam_policies/iam_policy_attachments always exist, empty is a valid, non-error result
+	deviceFlow                   *apiRateLimiter      // per-IP device-login-start token bucket
 	instance                     InstanceStore
 	instanceLimit                *apiRateLimiter // per-IP budget for the public identity endpoint
 	instanceMemo                 *instanceCache
@@ -902,6 +907,7 @@ type Router struct {
 	deployApprovalTTL            time.Duration       // 0 means "use defaultDeployApprovalTTL", set via WithDeployApprovalTTL
 	invites                      InviteStore         // always set, same "core Store interface" shape as passwordResetTokens above
 	inviteTTL                    time.Duration       // 0 means "use defaultInviteTTL", set via WithInviteTTL
+	agents                       AgentStore          // always set: AI agent identities (agents.go)
 	aiControl                    AIControlStore      // always set: the AI control gate (ai_control_gate.go) and /settings/ai-control routes
 	aiControlCache               aiControlCache      // short lived per process copy of the AI control row, invalidated on PUT
 	aiChat                       AIChatStore         // always set, same "core Store interface" shape as backupTargets above
@@ -948,6 +954,8 @@ type Router struct {
 	dnsQueryLog *meshnet.QueryLog
 	// egressLog serves the persisted dry run log; nil means the log route reports it as unavailable.
 	egressLog EgressDryRunLogReader
+	// egressFlush saves lookups still in memory before the egress report reads the store.
+	egressFlush func(context.Context) error
 	// meshDNSStatus is nil unless the bridge gateway resolver is wired; the doctor check then stays silent.
 	meshDNSStatus func(ctx context.Context) meshnet.GatewayStatus
 	// multiNode holds node moves, drains, labels and selectors; nil means 501.
@@ -1223,6 +1231,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		roles:                       s,
 		aiChat:                      s,
 		aiControl:                   s,
+		agents:                      s,
 		autoPlacementEnabled:        true,
 		placementPolicy:             placement.DefaultPolicy(),
 	}
@@ -1265,6 +1274,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	rt.benchmarks, _ = s.(BenchmarkStore)
 	rt.emailDeliveries, _ = s.(EmailDeliveryStore)
 	rt.splitStore, _ = s.(SplitTestStore)
+	rt.templateUpgrades.bind(rt, s)
 	for _, opt := range opts {
 		opt(rt)
 	}

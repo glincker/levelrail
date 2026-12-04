@@ -28,7 +28,7 @@ export function TemplateFeaturedStrip({
   return (
     <section
       aria-labelledby="template-featured"
-      className="rounded-2xl border border-border bg-muted/40 p-4"
+      className="min-w-0 rounded-2xl border border-border bg-muted/40 p-3"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -65,7 +65,7 @@ export function TemplateFeaturedStrip({
       <ul
         id="template-featured-list"
         hidden={!open}
-        className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        className="mt-3 flex snap-x gap-3 overflow-x-auto pb-1 [&[hidden]]:hidden"
       >
         {templates.map((template) => {
           const stack = STARTER_STACKS[template.id]
@@ -73,7 +73,7 @@ export function TemplateFeaturedStrip({
           return (
             <li
               key={template.id}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-[transform,border-color] motion-safe:hover:-translate-y-0.5 hover:border-primary/50"
+              className="flex w-64 shrink-0 snap-start flex-col gap-2 rounded-xl border border-border bg-card p-3 transition-[transform,border-color] motion-safe:hover:-translate-y-0.5 hover:border-primary/50"
             >
               <Link
                 to="/templates/$id"

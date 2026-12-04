@@ -4,7 +4,7 @@ import type { DatabaseEngineInfo } from '../../queries/databaseEngines'
 
 export type PresetId = 'small' | 'medium' | 'large'
 export type ScheduleId = 'daily' | 'sixHourly' | 'weekly'
-export type NameError = 'required' | 'format' | 'taken'
+export type NameError = 'required' | 'format' | 'taken' | 'reserved'
 
 export interface DbValues {
   engine: string
@@ -53,7 +53,27 @@ export const SCHEDULE_LABEL = {
   weekly: 'flow.schedules.weekly',
 } as const satisfies Record<ScheduleId, string>
 
-const HEAVY_ENGINES = new Set(['clickhouse', 'mongodb'])
+const HEAVY_ENGINES = new Set(['clickhouse', 'mongodb', 'documentdb'])
+// A database's name is its admin user. Mirrors internal/spec/database_names.go.
+const DOCUMENTDB_RESERVED_PREFIXES = [
+  'documentdb',
+  'citus',
+  'pg',
+  'internal_role',
+]
+const DOCUMENTDB_RESERVED_NAMES = ['public', 'none']
+const DOCUMENTDB_MAX_BYTES = 63
+const NAME_BASE: Record<string, string> = { documentdb: 'docdb' }
+
+export function isReservedName(engine: string, name: string): boolean {
+  if (engine !== 'documentdb') return false
+  const lower = name.trim().toLowerCase()
+  return (
+    new TextEncoder().encode(lower).length > DOCUMENTDB_MAX_BYTES ||
+    DOCUMENTDB_RESERVED_NAMES.includes(lower) ||
+    DOCUMENTDB_RESERVED_PREFIXES.some((p) => lower.startsWith(p))
+  )
+}
 const NO_BACKUP_ENGINES = new Set(['memcached'])
 export const CREDENTIALED_ENGINES = new Set([
   'postgres',
@@ -61,6 +81,7 @@ export const CREDENTIALED_ENGINES = new Set([
   'mongodb',
   'mariadb',
   'clickhouse',
+  'documentdb',
 ])
 
 export function defaultPreset(engine: string): PresetId {
@@ -93,9 +114,10 @@ export function backupRetain(): number {
 export function suggestName(engine: string, taken: readonly string[]): string {
   if (engine === '') return ''
   const used = new Set(taken)
-  if (!used.has(engine)) return engine
+  const base = NAME_BASE[engine] ?? engine
+  if (!used.has(base)) return base
   for (let n = 2; ; n += 1) {
-    const candidate = `${engine}-${n}`
+    const candidate = `${base}-${n}`
     if (!used.has(candidate)) return candidate
   }
 }
@@ -103,10 +125,12 @@ export function suggestName(engine: string, taken: readonly string[]): string {
 export function validateName(
   name: string,
   taken: readonly string[],
+  engine = '',
 ): NameError | undefined {
   const value = name.trim()
   if (value === '') return 'required'
   if (!NAME_PATTERN.test(value)) return 'format'
+  if (isReservedName(engine, value)) return 'reserved'
   if (taken.includes(value)) return 'taken'
   return undefined
 }
@@ -118,7 +142,7 @@ export interface DbErrors {
 
 export function validate(v: DbValues, taken: readonly string[]): DbErrors {
   const errors: DbErrors = {}
-  const name = validateName(v.name, taken)
+  const name = validateName(v.name, taken, v.engine)
   if (name) errors.name = name
   if (v.version.trim() === '') errors.version = 'required'
   return errors
@@ -144,6 +168,7 @@ export const FALLBACK_ENGINES: readonly DatabaseEngineInfo[] = [
   { id: 'redis', label: 'Redis', default_version: '7' },
   { id: 'mysql', label: 'MySQL', default_version: '8' },
   { id: 'mongodb', label: 'MongoDB', default_version: '7' },
+  { id: 'documentdb', label: 'DocumentDB', default_version: 'pg17-1.2.0' },
   { id: 'mariadb', label: 'MariaDB', default_version: '11' },
   { id: 'keydb', label: 'KeyDB', default_version: 'latest' },
   { id: 'dragonfly', label: 'Dragonfly', default_version: 'v1.27.1' },

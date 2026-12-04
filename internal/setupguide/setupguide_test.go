@@ -45,6 +45,10 @@ func TestDeriveStepStates(t *testing.T) {
 		{"channel and rule", Input{Channels: 1, AlertRules: 1}, StepNotifications, StateDone, ""},
 		{"pending invite counts", Input{Users: 1, PendingInvites: 1}, StepTeammate, StateDone, ""},
 		{"second user counts", Input{Users: 2}, StepTeammate, StateDone, ""},
+		{"database exists", Input{Databases: 1}, StepFirstDatabase, StateDone, ""},
+		{"no database", Input{}, StepFirstDatabase, StateTodo, ""},
+		{"agent used its token", Input{AgentConnected: true}, StepConnectAgent, StateDone, ""},
+		{"no agent yet", Input{}, StepConnectAgent, StateTodo, ""},
 		{"solo admin", Input{Users: 1}, StepTeammate, StateTodo, ""},
 		{"upgrades auto", Input{AutomaticUpgrades: true}, StepUpgrades, StateDone, ""},
 		{"unavailable source", Input{Unavailable: map[StepID]bool{StepFirstBackup: true}}, StepFirstBackup, StateNotApplicable, ReasonUnavailable},
@@ -107,6 +111,7 @@ func TestDeriveReadyPercent(t *testing.T) {
 			Domains:       []DomainTLS{{Name: "a.example.com", CertHealthy: true}},
 			BackupTargets: 1, ControlPlaneBackups: 1, VerifiedBackups: 1, Channels: 1, AlertRules: 1,
 			GitConnected: true, DNSProviderConnected: true, Users: 2, AutomaticUpgrades: true,
+			Databases: 1, AgentConnected: true,
 		}, 100, true},
 		{"skipped required step does not count as ready", Input{
 			SecuredAdmin: true, Overrides: map[StepID]string{StepFirstApp: OverrideSkipped},

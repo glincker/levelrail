@@ -26,7 +26,16 @@ export interface PromoteDiff {
   untouched: string[]
 }
 
+// Present only when a minimum healthy time is configured.
+export interface PromoteSoak {
+  required_seconds: number
+  healthy_seconds: number
+  remaining_seconds: number
+  healthy: boolean
+}
+
 export interface PromotePreviewResource {
+  soak?: PromoteSoak
   source_app: string
   target_app: string
   environment: EnvironmentResource

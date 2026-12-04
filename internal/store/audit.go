@@ -160,6 +160,8 @@ type AuditEntryFilter struct {
 	FailedOnly bool
 	// AgentName restricts results to entries made by this agent label.
 	AgentName string
+	// AgentID restricts results to requests made with that agent's tokens.
+	AgentID string
 	// Action matches an event name exactly, or every event of a family
 	// when given without a dot ("device_login" matches "device_login.expired").
 	Action string
@@ -239,6 +241,10 @@ func (db *DB) ListAuditEntries(ctx context.Context, limit int, before *time.Time
 	if filter.Actor != "" {
 		conditions = append(conditions, "actor_name = ?")
 		args = append(args, filter.Actor)
+	}
+	if filter.AgentID != "" {
+		conditions = append(conditions, "actor_id IN (SELECT token_id FROM agent_tokens WHERE agent_id = ?)")
+		args = append(args, filter.AgentID)
 	}
 	if filter.AgentName != "" {
 		conditions = append(conditions, "agent_name = ?")

@@ -657,7 +657,7 @@ func cloneDesiredService(source store.DesiredService, newName string, domains []
 		Image:                source.Image,
 		Port:                 source.Port,
 		HostPort:             nil, // cleared: two environments must never fight over one host port pin
-		BindAddress:          source.BindAddress,
+		BindAddress:          cloneBind(source.BindAddress),
 		Domains:              append([]string(nil), domains...),
 		Env:                  env,
 		Command:              append([]string(nil), source.Command...),
@@ -682,6 +682,15 @@ func cloneDesiredService(source store.DesiredService, newName string, domains []
 		Strategy:             source.Strategy,
 		Replicas:             source.Replicas,
 	}
+}
+
+// cloneBind drops one specific non loopback address, which may be a temporary opening
+// whose restriction and expiry a copy would not carry.
+func cloneBind(v string) string {
+	if specificBind(v) {
+		return ""
+	}
+	return v
 }
 
 // cloneServiceVolumes rewrites source's own Docker volume names for

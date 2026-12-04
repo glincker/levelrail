@@ -137,8 +137,8 @@ Then plan and stage from the file (or paste it into the Docker snapshot tab
 of the import wizard):
 
 ```bash
-levelrail import apps --from docker --snapshot inspect.json --plan
-levelrail import apps --from docker --snapshot inspect.json --apply
+lrail import apps --from docker --snapshot inspect.json --plan
+lrail import apps --from docker --snapshot inspect.json --apply
 ```
 
 Read-only, nothing runs on or changes the old server. Platform containers
@@ -158,10 +158,10 @@ else. After staging and before verify, the wizard's **Move images** step (or
 the CLI) copies them for you:
 
 ```bash
-levelrail import apps --session appimp-123 --transfer-images \
+lrail import apps --session appimp-123 --transfer-images \
   --ssh root@old-server.example.com --ssh-key ~/.ssh/id_ed25519
-levelrail import apps --session appimp-123 --images         # state per image
-levelrail import apps --session appimp-123 --cancel-images  # stop a running move
+lrail import apps --session appimp-123 --images         # state per image
+lrail import apps --session appimp-123 --cancel-images  # stop a running move
 ```
 
 The control plane opens an SSH connection to the old host, runs
@@ -248,7 +248,7 @@ A database whose engine or version cannot be determined is reported as unsupport
 
 ### Heroku
 
-`levelrail import platform heroku` reads the public Heroku Platform API, so `--url` is optional. The token is a Heroku API key, from `heroku authorizations:create` or the account settings page. Only read-only GET requests are sent.
+`lrail import platform heroku` reads the public Heroku Platform API, so `--url` is optional. The token is a Heroku API key, from `heroku authorizations:create` or the account settings page. Only read-only GET requests are sent.
 
 - **Maps.** Apps (with their config vars, formation, domains and worker dynos) and `heroku-postgresql` and `heroku-redis` add-ons, which become empty [managed databases](/managing-databases).
 - **Does not map.** Other add-ons are listed as warnings to set up by hand. Source code and buildpack builds are not imported: point the app at an image or repository. Release phase commands are not run.
@@ -257,7 +257,7 @@ A database whose engine or version cannot be determined is reported as unsupport
 
 ### Vercel
 
-`levelrail import platform vercel` reads the public Vercel REST API, so `--url` is optional. Create the token at vercel.com/account/tokens. For a team, pass `--team` with the team id (`team_...`) from the team's Settings page, or the team slug; without it only your personal account is read. Only read-only GET requests are sent.
+`lrail import platform vercel` reads the public Vercel REST API, so `--url` is optional. Create the token at vercel.com/account/tokens. For a team, pass `--team` with the team id (`team_...`) from the team's Settings page, or the team slug; without it only your personal account is read. Only read-only GET requests are sent.
 
 - **Maps.** Projects, their environment variable keys, custom domains and the linked git repository.
 - **Env values.** Sensitive variables are not readable through the API, so only their keys are imported and you set the values by hand.
@@ -271,8 +271,8 @@ Two more sources need no network and no token: paste the content instead. They u
 - **Dokku env dump.** One app from `dokku config:export APP`. Only the variables are read (`DOKKU_*` and `GIT_REV` are dropped), so set the image or repository, port and domains after planning.
 
 ```bash
-levelrail import apps --from compose --snapshot docker-compose.yml --plan
-levelrail import apps --from dokku --app-name blog --snapshot dokku-env.txt --apply
+lrail import apps --from compose --snapshot docker-compose.yml --plan
+lrail import apps --from dokku --app-name blog --snapshot dokku-env.txt --apply
 ```
 
 In the dashboard they are the Compose file and Dokku env dump tabs of the connect step. The content is held in memory for the session only, never stored or logged, and secret-looking variables stay masked in every plan. Live Dokku over SSH is not supported.

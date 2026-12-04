@@ -93,7 +93,7 @@
       },
       "cli-access": {
         "title": "Acceso por CLI",
-        "description": "Aprueba o rechaza los inicios de sesión hechos con levelrail-cli auth login."
+        "description": "Aprueba o rechaza los inicios de sesión hechos con {{cliName}} auth login."
       },
       "api-explorer": {
         "title": "Explorador de API",
@@ -559,7 +559,9 @@
       "drilling": "Ejecutando simulacro...",
       "drillOk": "\"{{name}}\" superó el simulacro de restauración.",
       "drillFailed": "\"{{name}}\" falló el simulacro de restauración.",
-      "drillDeleteAllowed": "Estas credenciales pueden borrar objetos, así que una clave filtrada podría borrar copias. Activa el bloqueo de objetos o una política que impida borrar."
+      "drillDeleteAllowed": "Estas credenciales pueden borrar objetos, así que una clave filtrada podría borrar copias. Activa el bloqueo de objetos o una política que impida borrar.",
+      "drillDeleteAllowedTitle": "\"{{name}}\": estas credenciales pueden borrar copias de seguridad",
+      "drillDeleteDenied": "No se pudo eliminar la muestra de la prueba, así que quizá estas credenciales no puedan borrar copias de seguridad."
     },
     "title": "Destinos de copias de seguridad"
   },
@@ -848,7 +850,14 @@
     },
     "title": "Usuarios",
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Restablecer dos pasos",
+      "body": "Quita el autenticador y los códigos de recuperación de {{email}} y cierra todas sus sesiones.",
+      "confirm": "Restablecer dos pasos",
+      "stepUp": "confirma que eres tú para restablecer la verificación en dos pasos",
+      "done": "Verificación en dos pasos restablecida para {{email}}"
+    }
   },
   "accountPage": {
     "access": {
@@ -1039,7 +1048,9 @@
       "useAuthCode": "Usar el código del autenticador",
       "useRecoveryCode": "Usar un código de recuperación",
       "verify": "Verificar y activar",
-      "verifying": "Verificando..."
+      "verifying": "Verificando...",
+      "download": "Descargar",
+      "closeWarning": "Estos códigos no se volverán a mostrar. Cópialos o descárgalos y vuelve a cerrar."
     },
     "photo": {
       "upload": "Upload photo",
@@ -2412,7 +2423,8 @@
       "install": {
         "body": "No en el servidor. Es un pequeño binario cliente para tu portátil o ejecutor de CI, independiente de la instalación del plano de control.",
         "note": "No necesita root, se instala en ~/.local/bin. Por ahora solo macOS y Linux; en Windows, ejecútalo desde WSL.",
-        "title": "Instala la CLI en tu equipo"
+        "title": "Instala la CLI en tu equipo",
+        "alias": "{{cliName}} es el nombre corto. {{cliLongName}} también funciona."
       },
       "login": {
         "body": "Abre aquí un código para aprobar, con el mismo flujo de gh auth login y aws sso login: sin clave SSH ni puerto del servidor que abrir. La aprobación requiere una sesión iniciada en el panel, así que hereda el 2FA o la passkey de esa sesión.",
@@ -2678,7 +2690,38 @@
   },
   "agentsPage": {
     "description": "Conecte un agente de IA a esta instancia mediante MCP y administre los tokens que utiliza.",
-    "title": "Agentes"
+    "title": "Agentes",
+    "connector": {
+      "title": "Conectar un agente de IA",
+      "description": "Tres pasos: elige tu herramienta, crea un token limitado y observa la conexión.",
+      "client": "Elige tu cliente",
+      "token": "Crea un token limitado",
+      "connected": "Comprueba la conexión",
+      "mode": "Modo de herramientas",
+      "tools": "Herramientas",
+      "cost": "Tokens estimados",
+      "use": "Uso",
+      "config": "Configuración MCP",
+      "command": "Comando CLI",
+      "orCli": "O deja que la CLI escriba el archivo:",
+      "compare": "Comparar modos",
+      "agentName": "Nombre del agente",
+      "scope": "Alcance del token",
+      "create": "Crear token",
+      "creating": "Creando...",
+      "once": "Cópialo ahora. El token solo se muestra una vez.",
+      "exportLabel": "Definir la variable del token",
+      "createFirst": "Primero crea un token en el paso 2.",
+      "waiting": "Esperando la primera petición de este token. Abre tu cliente y pídele que liste tus apps.",
+      "seen": "Conectado. Último uso del token",
+      "revoked": "Este token fue revocado."
+    },
+    "access": {
+      "level": "Control de IA: {{level}}.",
+      "off": "Las peticiones de agentes se rechazarán hasta que actives el control de IA.",
+      "observeOnly": "Este nivel solo permite leer, los cambios con este token se rechazarán.",
+      "change": "Cambiar nivel"
+    }
   },
   "apiExplorerPage": {
     "description": "Explore y pruebe cada ruta HTTP registrada en esta instancia con su sesión actual. Las solicitudes se envían de verdad, igual que al llamar al endpoint con curl.",
@@ -3201,6 +3244,11 @@
       "saved": "Dominio principal definido.",
       "saving": "Guardando...",
       "title": "Defina primero un dominio principal"
+    },
+    "permissions": {
+      "title": "Hay permisos nuevos por aprobar",
+      "body": "Los check runs de pipelines necesitan escritura en checks y los comentarios de pull request en pull requests. En una App registrada antes, añádelos en GitHub y acéptalos en cada instalación.",
+      "docs": "Cómo aceptarlos"
     }
   },
   "githubApp": {
@@ -4524,5 +4572,19 @@
     "floorValue": "{{mb}} MB",
     "never": "Nunca",
     "none": "Ninguna"
+  },
+  "iacEstimate": {
+    "title": "Estimación",
+    "verdict": {
+      "fits": "Cabe",
+      "does_not_fit": "No cabe",
+      "unknown": "Capacidad desconocida"
+    },
+    "added": "Añadido: {{cpu}}m de CPU, {{memory}} de memoria",
+    "nodes": "Ubicado en: {{names}}",
+    "perMonth": "{{amount}} al mes",
+    "fromTo": "De {{before}} a {{after}}",
+    "unsized": "Sin tamaño (sin límites de CPU y memoria): {{names}}",
+    "note": "Solo una estimación, no una factura. Límites declarados con tarifas de referencia y una comprobación simple de capacidad."
   }
 }

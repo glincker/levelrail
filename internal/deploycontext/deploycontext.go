@@ -6,6 +6,7 @@ package deploycontext
 import (
 	"path"
 	"sort"
+	"strconv"
 
 	"github.com/glincker/levelrail/internal/spec"
 )
@@ -77,6 +78,7 @@ type Inputs struct {
 	Contexts      map[string]Config
 	BranchEnv     []BranchOverride
 	AppBuild      Config
+	AppSizing     Config
 }
 
 // Entry is one resolved env var with where it came from.
@@ -100,6 +102,17 @@ type Effective struct {
 	BuildCommand Setting            `json:"build_command"`
 	Publish      Setting            `json:"publish_dir"`
 	BuildArgs    map[string]Setting `json:"build_args,omitempty"`
+	Replicas     Setting            `json:"replicas"`
+	Memory       Setting            `json:"memory"`
+	CPU          Setting            `json:"cpu"`
+}
+
+// FormatCPU renders a core count, empty when unset.
+func FormatCPU(v float64) string {
+	if v <= 0 {
+		return ""
+	}
+	return strconv.FormatFloat(v, 'f', -1, 64)
 }
 
 // Match reports whether branch matches a shell-glob pattern.
@@ -187,7 +200,19 @@ func Resolve(in Inputs) Effective {
 	for k, v := range in.AppBuild.BuildArgs {
 		args[k] = Setting{Value: v, Source: SourceApp}
 	}
+	replicas := Setting{Value: strconv.Itoa(max(in.AppSizing.Replicas, spec.DefaultReplicas)), Source: SourceApp}
+	memory := Setting{Value: in.AppSizing.Memory, Source: SourceApp}
+	cpu := Setting{Value: FormatCPU(in.AppSizing.CPU), Source: SourceApp}
 	layer := func(c Config, source string) {
+		if c.Replicas > 0 {
+			replicas = Setting{Value: strconv.Itoa(c.Replicas), Source: source}
+		}
+		if c.Memory != "" {
+			memory = Setting{Value: c.Memory, Source: source}
+		}
+		if c.CPU > 0 {
+			cpu = Setting{Value: FormatCPU(c.CPU), Source: source}
+		}
 		for k, v := range c.Env {
 			put(k, v, false, source)
 		}
@@ -214,7 +239,7 @@ func Resolve(in Inputs) Effective {
 		}
 	}
 
-	eff := Effective{Context: in.Context, BuildCommand: setCmd, Publish: setPub}
+	eff := Effective{Context: in.Context, BuildCommand: setCmd, Publish: setPub, Replicas: replicas, Memory: memory, CPU: cpu}
 	keys := make([]string, 0, len(env))
 	for k := range env {
 		keys = append(keys, k)

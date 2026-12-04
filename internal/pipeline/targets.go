@@ -11,8 +11,8 @@ import (
 func TargetApps(def *Definition, ownApp string) []string {
 	set := map[string]bool{}
 	for _, job := range def.Jobs {
-		for _, s := range job.Steps {
-			if !slices.Contains([]string{KindDeploy, KindPromote, KindRollback, KindNotify}, s.Kind()) {
+		for _, s := range job.AllSteps() {
+			if !slices.Contains([]string{KindDeploy, KindPromote, KindRollback, KindNotify, KindRunJob}, s.Kind()) {
 				continue
 			}
 			for _, k := range []string{"service", "from", "to", "app"} {
@@ -28,4 +28,22 @@ func TargetApps(def *Definition, ownApp string) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// PrivilegedSteps returns the apps run-job steps execute commands on and the
+// databases backup steps dump. Both need more than deploy access on the pipeline's app.
+func PrivilegedSteps(def *Definition, ownApp string) (jobApps, databases []string) {
+	for _, job := range def.Jobs {
+		for _, s := range job.AllSteps() {
+			switch s.Kind() {
+			case KindRunJob:
+				jobApps = append(jobApps, firstNonEmpty(s.With["app"], ownApp))
+			case KindBackup:
+				databases = append(databases, s.With["database"])
+			}
+		}
+	}
+	slices.Sort(jobApps)
+	slices.Sort(databases)
+	return slices.Compact(jobApps), slices.Compact(databases)
 }

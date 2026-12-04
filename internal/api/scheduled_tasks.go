@@ -86,6 +86,9 @@ type scheduledTaskResource struct {
 	MemoryLimitMB          int    `json:"memory_limit_mb,omitempty"`
 	WarnAfterSeconds       int    `json:"warn_after_seconds,omitempty"`
 	Source                 string `json:"source,omitempty"`
+	// AfterJob chains this job: it runs when that job of the same app succeeds, not on Schedule.
+	AfterJob     string `json:"after_job,omitempty"`
+	AfterJobName string `json:"after_job_name,omitempty"`
 
 	// HeartbeatURL and HeartbeatFailURL are write-only secrets; reads carry the host and a flag.
 	HeartbeatURL        string `json:"heartbeat_url,omitempty"`
@@ -333,6 +336,9 @@ func (rt *Router) handleCreateScheduledTask(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if !rt.prepareJobChain(w, r, name, "", &req) {
+		return
+	}
 	if err := validateScheduledTaskInput(&req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -381,6 +387,11 @@ func (rt *Router) handleCreateScheduledTask(w http.ResponseWriter, r *http.Reque
 	if err := rt.persistJobGuards(r, name, store.ScheduledTask{ConcurrencyPolicy: store.ScheduledTaskConcurrencyAllow}, task, store.ScheduledTaskGuards{}, req); err != nil {
 		_ = rt.scheduledTasks.DeleteScheduledTask(r.Context(), id)
 		rt.internalError(w, "api: create scheduled task: save guards failed", err, slog.String("name", name))
+		return
+	}
+	if err := rt.persistJobChain(r.Context(), id, "", req.AfterJob); err != nil {
+		_ = rt.scheduledTasks.DeleteScheduledTask(r.Context(), id)
+		rt.internalError(w, "api: create scheduled task: save chain failed", err, slog.String("name", name))
 		return
 	}
 	rt.changes.Publish(changeScheduledTasks, name)
@@ -501,13 +512,16 @@ func (rt *Router) handleUpdateScheduledTask(w http.ResponseWriter, r *http.Reque
 		// the four fields it always had.
 		req.Command, req.Schedule, req.Enabled, req.ConcurrencyPolicy = nil, "", false, ""
 	}
-	prevGuards := guardsOf(req)
+	prevGuards, prevAfter := guardsOf(req), req.AfterJob
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 	if err := rt.applySparkPreset(r.Context(), req.Spark, &req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if !rt.prepareJobChain(w, r, name, existing.ID, &req) {
 		return
 	}
 	if err := validateScheduledTaskInput(&req); err != nil {
@@ -517,6 +531,10 @@ func (rt *Router) handleUpdateScheduledTask(w http.ResponseWriter, r *http.Reque
 	var err error
 	if req.ConcurrencyPolicy, err = normalizeScheduledTaskConcurrencyPolicy(req.ConcurrencyPolicy); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if existing.Source == store.ScheduledTaskSourceSpec && req.AfterJob != prevAfter {
+		writeError(w, http.StatusConflict, "this job is declared in app.yaml and cannot be chained here")
 		return
 	}
 	if existing.Source == store.ScheduledTaskSourceSpec && specManagedFieldsChanged(existing, req) {
@@ -547,6 +565,10 @@ func (rt *Router) handleUpdateScheduledTask(w http.ResponseWriter, r *http.Reque
 	}
 	if err := rt.persistJobGuards(r, name, existing, updated, prevGuards, req); err != nil {
 		rt.internalError(w, "api: update scheduled task: save guards failed", err, slog.String("id", existing.ID))
+		return
+	}
+	if err := rt.persistJobChain(r.Context(), existing.ID, prevAfter, req.AfterJob); err != nil {
+		writeJobChainError(rt, w, err, existing.ID)
 		return
 	}
 	reloaded, err := rt.scheduledTasks.GetScheduledTask(r.Context(), existing.ID)
@@ -614,6 +636,9 @@ func (rt *Router) handleDeleteScheduledTask(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusConflict, "this job is declared in app.yaml; remove it there")
 		return
 	}
+	if !rt.refuseDeleteOfChainedUpstream(w, r, existing) {
+		return
+	}
 	if err := rt.scheduledTasks.DeleteScheduledTask(r.Context(), existing.ID); err != nil {
 		if errors.Is(err, store.ErrScheduledTaskNotFound) {
 			writeError(w, http.StatusNotFound, "scheduled task not found")
@@ -648,6 +673,8 @@ type scheduledTaskRunResource struct {
 	Mode         string     `json:"mode,omitempty"`
 	Message      string     `json:"message,omitempty"`
 	Output       string     `json:"output,omitempty"`
+	// OneOffJobID is set on runs of a one-off job; it works as the job in the run history routes.
+	OneOffJobID string `json:"one_off_job_id,omitempty"`
 	// DriverLogPath is the full spark-submit driver log on the app volume; the output is cut to the usual limit.
 	DriverLogPath string `json:"driver_log_path,omitempty"`
 	// OutputWithheld is set when the run printed output the caller may not read without read_sensitive.
@@ -678,7 +705,7 @@ func (rt *Router) handleListScheduledTaskRuns(w http.ResponseWriter, r *http.Req
 	filter := store.ScheduledTaskRunFilter{ServiceName: name, Status: r.URL.Query().Get("status")}
 	jobNames := map[string]string{}
 	if id := r.PathValue("id"); id != "" {
-		task, ok := rt.loadOwnedScheduledTask(w, r, name, id, "list job runs")
+		task, ok := rt.loadJobForRuns(w, r, name, id, "list job runs")
 		if !ok {
 			return
 		}
@@ -706,6 +733,7 @@ func (rt *Router) handleListScheduledTaskRuns(w http.ResponseWriter, r *http.Req
 	for _, run := range runs {
 		res := toJobRunResource(run, false)
 		res.JobName = jobNames[run.TaskID]
+		res.OneOffJobID = oneOffJobID(res.JobName)
 		out = append(out, res)
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -715,7 +743,7 @@ func (rt *Router) handleListScheduledTaskRuns(w http.ResponseWriter, r *http.Req
 // (known secrets redacted when recorded) is only returned to read_sensitive callers.
 func (rt *Router) handleGetScheduledTaskRun(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	task, ok := rt.loadOwnedScheduledTask(w, r, name, r.PathValue("id"), "get job run")
+	task, ok := rt.loadJobForRuns(w, r, name, r.PathValue("id"), "get job run")
 	if !ok {
 		return
 	}
@@ -732,6 +760,7 @@ func (rt *Router) handleGetScheduledTaskRun(w http.ResponseWriter, r *http.Reque
 	res := toJobRunResource(run, withOutput)
 	res.OutputWithheld = !withOutput && run.Output != ""
 	res.JobName = task.Name
+	res.OneOffJobID = oneOffJobID(task.Name)
 	writeJSON(w, http.StatusOK, res)
 }
 

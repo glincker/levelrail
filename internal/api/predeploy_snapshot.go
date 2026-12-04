@@ -581,7 +581,7 @@ func (rt *Router) finishRollbackWithData(app string, target store.DeployAttempt,
 		rt.logger.Error("api: rollback with data: reload app failed", slog.String("app", app), slog.String("error", err.Error()))
 		return
 	}
-	restored := swapDatabaseLinks(deploy.RestoreSnapshot(*current, target.Snapshot), swaps)
+	restored := swapDatabaseLinks(deploy.RestoreAttempt(*current, target), swaps)
 	if deploy.LocalOnlyRef(pin, ref) {
 		restored.PullPolicy = ""
 	}

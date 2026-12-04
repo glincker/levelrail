@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -137,22 +138,67 @@ func (rt *Router) applyAdvisorToApp(r *http.Request, f resourceadvisor.Finding, 
 		resp.Applied = true
 		return nil
 	}
-	withSettings := func(base store.DesiredService) store.DesiredService {
-		base.Resources = resourcesWith(base.Resources, resp.After)
-		return base
-	}
-	desired, err := rt.saveOwned(ctx, withSettings(*existing), withSettings)
+	dimension, from, to := advisorChange(f.Action.Type, resp.Before, resp.After)
+	desired, applied, err := rt.saveAdvisorLimits(ctx, *existing, dimension, from, to)
 	if err != nil {
 		return err
 	}
-	resp.Applied = true
+	resp.Applied, resp.AppliedLive = true, applied
 	for _, ev := range updateEvents(f.Resource.Name, *existing, desired) {
 		rt.recordAppEvent(r, ev)
 	}
-	if saved, err := rt.apps.GetDesiredService(ctx, f.Resource.Name); err == nil {
-		resp.AppliedLive = rt.applyResourcesLiveToReplicas(ctx, *saved)
-	}
 	return nil
+}
+
+// advisorChange names the one limit an action changes and its old and new value.
+func advisorChange(t resourceadvisor.ActionType, before, after advisorSettings) (string, int64, int64) {
+	if t == resourceadvisor.ActionSetCPULimit {
+		return advisorDimensionCPU, before.NanoCPUs, after.NanoCPUs
+	}
+	return advisorDimensionMemory, before.MemoryBytes, after.MemoryBytes
+}
+
+func advisorLimit(s *advisorSettings, dimension string) *int64 {
+	if dimension == advisorDimensionCPU {
+		return &s.NanoCPUs
+	}
+	return &s.MemoryBytes
+}
+
+// saveAdvisorLimits is the one write path for manual and automatic limit changes. It moves
+// only the named limit and gives errAdvisorStale when that limit is no longer from.
+func (rt *Router) saveAdvisorLimits(ctx context.Context, existing store.DesiredService, dimension string, from, to int64) (store.DesiredService, bool, error) {
+	stale := false
+	change := func(base store.DesiredService) store.DesiredService {
+		limits := advisorLimitsOf(base)
+		value := advisorLimit(&limits, dimension)
+		if stale = *value != from; stale {
+			return base
+		}
+		*value = to
+		base.Resources = resourcesWith(base.Resources, limits)
+		return base
+	}
+	first := change(existing)
+	desired, err := store.SaveRebased(ctx, first, rt.apps.GetDesiredService, saveUnlessStale(&stale, rt.apps.SaveDesiredService), change)
+	if err != nil {
+		return desired, false, err
+	}
+	live := false
+	if saved, err := rt.apps.GetDesiredService(ctx, existing.Name); err == nil {
+		live = rt.applyResourcesLiveToReplicas(ctx, *saved)
+	}
+	return desired, live, nil
+}
+
+// saveUnlessStale refuses the write once a rebase has found the limit already changed.
+func saveUnlessStale(stale *bool, save func(context.Context, store.DesiredService) error) func(context.Context, store.DesiredService) error {
+	return func(ctx context.Context, svc store.DesiredService) error {
+		if *stale {
+			return errAdvisorStale
+		}
+		return save(ctx, svc)
+	}
 }
 
 func (rt *Router) applyAdvisorToDatabase(r *http.Request, f resourceadvisor.Finding, resp *advisorApplyResponse, confirm bool) error {

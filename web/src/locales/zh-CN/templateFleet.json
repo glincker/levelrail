@@ -1,0 +1,34 @@
+{
+  "title_other": "{{count}} 个应用有可用的模板升级",
+  "upToDate": "模板应用均为最新",
+  "listLabel": "有模板升级的应用",
+  "upgrade": "升级",
+  "upgradeApp": "升级 {{app}}",
+  "bulk_other": "升级 {{count}} 个低风险应用",
+  "bulkTitle": "升级低风险应用？",
+  "bulkBody": "每次发布都会被监控，失败时自动回滚。没有最新卷备份的应用会被拒绝。",
+  "willUpgrade": "{{app}}：将升级",
+  "willSkip": "{{app}}：未升级。{{reason}}",
+  "starting": "正在启动",
+  "bulkStarted_other": "已启动 {{count}} 个升级",
+  "recent": "最近的升级记录",
+  "showAll": "显示全部 {{count}} 条",
+  "showFewer": "收起",
+  "dismiss": "关闭",
+  "planUnavailable": "目前无法升级 {{app}}。请打开应用查看详情。",
+  "loadFailed": "无法加载模板升级：{{message}}",
+  "risk": {
+    "none": "无变化",
+    "low": "低风险",
+    "medium": "中风险",
+    "high": "高风险"
+  },
+  "state": {
+    "watching": "升级中",
+    "succeeded": "成功",
+    "rolled_back": "已回滚",
+    "rollback_failed": "回滚被拒绝",
+    "refused": "已拒绝",
+    "interrupted": "已中断"
+  }
+}

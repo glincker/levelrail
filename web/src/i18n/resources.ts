@@ -40,6 +40,7 @@ import type alertSetup from '../locales/en/alertSetup.json'
 import type twoFactorNudge from '../locales/en/twoFactorNudge.json'
 import type logRuleEdit from '../locales/en/logRuleEdit.json'
 import type environments from '../locales/en/environments.json'
+import type createFrom from '../locales/en/createFrom.json'
 import type stacks from '../locales/en/stacks.json'
 import type iacForm from '../locales/en/iacForm.json'
 import type stackSync from '../locales/en/stackSync.json'
@@ -194,6 +195,7 @@ import type monitors from '../locales/en/monitors.json'
 import type secretRotation from '../locales/en/secretRotation.json'
 import type encryptionKeys from '../locales/en/encryptionKeys.json'
 import type templates from '../locales/en/templates.json'
+import type templateFleet from '../locales/en/templateFleet.json'
 import type models from '../locales/en/models.json'
 import type hubs from '../locales/en/hubs.json'
 import type aiAssistant from '../locales/en/aiAssistant.json'
@@ -202,6 +204,7 @@ import type statePlaceholders from '../locales/en/statePlaceholders.json'
 import type secretScan from '../locales/en/secretScan.json'
 import type appExpiry from '../locales/en/appExpiry.json'
 import type tokenExpiry from '../locales/en/tokenExpiry.json'
+import type agentIdentities from '../locales/en/agentIdentities.json'
 import type appRestartSchedule from '../locales/en/appRestartSchedule.json'
 import type dbExplorerErrors from '../locales/en/dbExplorerErrors.json'
 import type dbMonitoring from '../locales/en/dbMonitoring.json'
@@ -238,6 +241,7 @@ declare module 'i18next' {
       twoFactorNudge: typeof twoFactorNudge
       logRuleEdit: typeof logRuleEdit
       environments: typeof environments
+      createFrom: typeof createFrom
       stacks: typeof stacks
       iacForm: typeof iacForm
       stackSync: typeof stackSync
@@ -378,12 +382,14 @@ declare module 'i18next' {
       models: typeof models
       hubs: typeof hubs
       templates: typeof templates
+      templateFleet: typeof templateFleet
       aiAssistant: typeof aiAssistant
       demo: typeof demo
       statePlaceholders: typeof statePlaceholders
       secretScan: typeof secretScan
       appExpiry: typeof appExpiry
       tokenExpiry: typeof tokenExpiry
+      agentIdentities: typeof agentIdentities
       appRestartSchedule: typeof appRestartSchedule
       dbExplorerErrors: typeof dbExplorerErrors
       dbMonitoring: typeof dbMonitoring

@@ -397,6 +397,7 @@ func runAppsOrganizationsEnvSet(prog string, args []string, stdout, stderr io.Wr
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps organizations env-set", "print the resulting env vars as a JSON object to stdout and nothing else", stderr)
 	vars := stringMapFlag{}
 	fs.Var(vars, "var", "shared env var as KEY=VALUE, repeatable; omit entirely to clear every var")
+	force := fs.Bool("force", false, "remove keys apps still inherit")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsOrganizationsEnvSetUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -410,7 +411,7 @@ func runAppsOrganizationsEnvSet(prog string, args []string, stdout, stderr io.Wr
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	updated, err := client.SetOrganizationEnv(context.Background(), id, vars)
+	updated, err := setScopeEnv(context.Background(), client, "organization", id, vars, *force)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set env vars for organization %q: %w", id, err))
 	}
@@ -431,6 +432,7 @@ at all clears every var.
 
 Flags:
   --var KEY=VALUE         shared env var, repeatable
+  --force                 remove keys apps still inherit (refused otherwise)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

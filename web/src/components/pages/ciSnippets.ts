@@ -1,3 +1,4 @@
+import { activeClient } from '../../lib/cliCommand'
 /** Snippets reference the secret by variable name so the token never lands in a copied file. */
 export function ciSnippets(site: string, server: string) {
   return {
@@ -10,7 +11,7 @@ export function ciSnippets(site: string, server: string) {
     gitlab: `deploy:
   script:
     - curl -fsSL https://github.com/glincker/levelrail/releases/latest/download/install-cli.sh | sh
-    - levelrail-cli pages deploy ./dist --name ${site}
+    - ${activeClient()} pages deploy ./dist --name ${site}
   variables:
     APP_API_URL: ${server}
     APP_API_TOKEN: $LEVELRAIL_PAGES_TOKEN`,

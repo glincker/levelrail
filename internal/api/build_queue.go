@@ -205,6 +205,7 @@ type buildQueueRunning struct {
 	Phase          string     `json:"phase"`
 	StartedAt      *time.Time `json:"started_at,omitempty"`
 	ElapsedSeconds float64    `json:"elapsed_seconds"`
+	WaitReason     string     `json:"wait_reason,omitempty"`
 }
 
 type buildQueueQueued struct {
@@ -289,7 +290,7 @@ func (rt *Router) buildQueueView(ctx context.Context) (buildQueueResource, error
 			row := buildQueueRunning{DeployID: a.ID, App: a.ServiceName, Phase: "preparing"}
 			started := a.StartedAt
 			if b, ok := byApp[a.ServiceName]; ok {
-				row.Node, row.Phase = b.Node, b.Phase
+				row.Node, row.Phase, row.WaitReason = b.Node, b.Phase, b.WaitReason
 				delete(byApp, a.ServiceName)
 			}
 			row.StartedAt, row.ElapsedSeconds = &started, now.Sub(started).Seconds()
@@ -310,7 +311,7 @@ func (rt *Router) buildQueueView(ctx context.Context) (buildQueueResource, error
 		}
 	}
 	for _, b := range byApp {
-		row := buildQueueRunning{App: b.App, Node: b.Node, Phase: b.Phase}
+		row := buildQueueRunning{App: b.App, Node: b.Node, Phase: b.Phase, WaitReason: b.WaitReason}
 		at := b.QueuedAt
 		if !b.StartedAt.IsZero() {
 			at = b.StartedAt

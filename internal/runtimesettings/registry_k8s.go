@@ -126,7 +126,7 @@ func init() {
 	boolDef(KeyK8sAllowUnverifiedHost, "APP_K8S_ALLOW_UNVERIFIED_HOSTS", "Kubernetes unverified ingress hosts",
 		"Lets a deploy that sets skip_host_check proceed when the cluster refuses to list Ingresses, so host ownership cannot be verified.", RiskWeakensSecurity)
 	boolDef(KeyK8sAllowClusterAdmin, "APP_K8S_ALLOW_CLUSTER_ADMIN", "Kubernetes cluster-admin credentials",
-		"Lets a connect request that sets allow_cluster_admin store a credential with wildcard access to the whole cluster. Refused by default; create a namespaced Role with levelrail clusters rbac instead.", RiskWeakensSecurity)
+		"Lets a connect request that sets allow_cluster_admin store a credential with wildcard access to the whole cluster. Refused by default; create a namespaced Role with the CLI command clusters rbac instead.", RiskWeakensSecurity)
 	boolDef(KeyK8sLocalClustersOn, "APP_K8S_LOCAL_CLUSTERS_ENABLED", "Kubernetes local clusters",
 		"Lets root connect a cluster as kind local, whose API server may sit on a loopback or private address (kind, k3d, k3s on this host). Experimental. Off by default.", RiskWeakensSecurity)
 	boolDefOn(KeyK8sEKSEnabled, "APP_K8S_EKS_ENABLED", "Amazon EKS clusters",

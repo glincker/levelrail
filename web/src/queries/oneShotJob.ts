@@ -16,6 +16,8 @@ export interface OneShotJob {
   output?: string
   output_withheld?: boolean
   output_truncated?: boolean
+  // Only on the start response: this app's one-off runs already active.
+  other_running?: { id: string; started_at: string; active: number }[]
 }
 
 const POLL_INTERVAL_MS = 1000
@@ -90,6 +92,7 @@ export function useOneShotRun() {
   const [polling, setPolling] = useState(false)
   // Settled runs, newest first, in memory only for this page view.
   const [history, setHistory] = useState<OneShotHistoryEntry[]>([])
+  const [otherRunning, setOtherRunning] = useState(0)
   const commandLine = useRef('')
   const runToken = useRef(0)
 
@@ -146,6 +149,7 @@ export function useOneShotRun() {
     onSuccess: (started) => {
       runToken.current += 1
       setJob(started)
+      setOtherRunning(started.other_running?.length ?? 0)
       void poll(started, runToken.current)
     },
   })
@@ -153,18 +157,14 @@ export function useOneShotRun() {
   const run = (app: string, command: string[], timeout = 0) => {
     setJob(undefined)
     setPollError(undefined)
+    setOtherRunning(0)
     commandLine.current = command.join(' ')
     start.mutate({ app, command, timeout })
   }
 
   // The server kills and removes the container; the poll loop then reads the settled state.
   const cancel = async () => {
-    if (!job?.id) return
-    try {
-      await cancelOneShotJob(job.id)
-    } catch (err) {
-      setPollError(err instanceof Error ? err.message : String(err))
-    }
+    if (job?.id) await cancelOneShotJob(job.id)
   }
 
   return {
@@ -172,6 +172,7 @@ export function useOneShotRun() {
     cancel,
     history,
     job,
+    otherRunning,
     startForbidden:
       start.isError &&
       start.error instanceof ApiError &&

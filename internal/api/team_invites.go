@@ -161,9 +161,9 @@ func inviteSubject(inv store.TeamInvite) string {
 	return inv.Email
 }
 
-// teamInviteLink never uses the request Host, which a caller could forge.
+// teamInviteLink is returned only to the creator, so their own address may complete it.
 func (rt *Router) teamInviteLink(r *http.Request, token string) string {
-	return rt.emailLinkBase(r.Context()) + "/accept-team-invite?token=" + token
+	return linkForCaller(r, rt.emailLinkBase(r.Context())+"/accept-team-invite?token="+token)
 }
 
 // handleRevokeTeamInvite handles DELETE /api/v1/teams/{id}/invites/{invite}.

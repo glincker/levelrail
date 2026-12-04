@@ -142,9 +142,9 @@ Likely cause: The health check after the upgrade failed (the database did not co
 
 How to confirm: Check the upgrade run details: `levelrail-cli databases upgrades <name>` shows past runs with their status and revert path. Dashboard: Databases > <database> > Upgrades tab.
 
-Fix: Investigate why the database failed to come up. Check the control plane logs after the upgrade attempt: `levelrail logs --since 1h | grep "upgrade\|database"`. Try the upgrade again once you know why it failed, or wait for a newer patch release if it is a compatibility issue with your data.
+Fix: Investigate why the database failed to come up. Check the control plane logs after the upgrade attempt: `lrail logs --since 1h | grep "upgrade\|database"`. Try the upgrade again once you know why it failed, or wait for a newer patch release if it is a compatibility issue with your data.
 
-Still stuck: See [Upgrade now](/database-upgrades#upgrade-now) and check control plane logs with `levelrail logs database <name>` for specific errors.
+Still stuck: See [Upgrade now](/database-upgrades#upgrade-now) and check control plane logs with `lrail logs database <name>` for specific errors.
 
 ### Automatic upgrade not running, missed maintenance window
 
@@ -172,7 +172,7 @@ Likely cause: The upgrade run was interrupted (control plane crashed or restarte
 
 How to confirm: Check the run state: `levelrail-cli databases upgrades <name>` shows the current run and its step. If it says "backing_up" or "upgrading" but has not changed in 10 minutes, something is stuck.
 
-Fix: Wait a moment and check again (the step might just be slow). If it is truly stuck after 15 minutes, restart the control plane. It will resume the run from where it stopped. If the resume hangs indefinitely, check control plane logs for errors: `levelrail logs --since 30m database | tail -50`.
+Fix: Wait a moment and check again (the step might just be slow). If it is truly stuck after 15 minutes, restart the control plane. It will resume the run from where it stopped. If the resume hangs indefinitely, check control plane logs for errors: `lrail logs --since 30m database | tail -50`.
 
 Still stuck: Check the snapshot and backup stored for this run (shown in the reason field) and restore manually if needed.
 

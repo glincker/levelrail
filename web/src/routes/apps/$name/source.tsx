@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { GitSourceConnectDialog } from '../../../components/GitSourceConnectDialog'
 import { useApp } from '../../../queries/apps'
 import { GitSourceCard } from '../../../components/GitSourceCard'
+import { CommitSigningSlot } from '../../../components/CommitSigningSlot'
 import { InlineDockerfileSourceSlot } from '../../../components/InlineDockerfileSourceSlot'
 import { GitPushRemoteCard } from '../../../components/GitPushRemoteCard'
 import { GitDeploySettingsCard } from '../../../components/GitDeploySettingsCard'
@@ -46,6 +47,7 @@ function SourceSection() {
         onOpenChange={setConnect}
       />
       <GitSourceCard app={app} />
+      <CommitSigningSlot appName={name} />
       <BuildSettingsSlot appName={name} />
       <InlineDockerfileSourceSlot appName={name} />
       <GitPushRemoteCard appName={name} />

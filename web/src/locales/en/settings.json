@@ -486,7 +486,7 @@
       },
       "cli-access": {
         "title": "CLI access",
-        "description": "Approve or deny logins started with levelrail-cli auth login."
+        "description": "Approve or deny logins started with {{cliName}} auth login."
       },
       "api-explorer": {
         "title": "API explorer",
@@ -1742,7 +1742,9 @@
       "drilling": "Drilling...",
       "drillOk": "\"{{name}}\" passed the restore drill.",
       "drillFailed": "\"{{name}}\" failed the restore drill.",
-      "drillDeleteAllowed": "These credentials can delete objects, so a leaked key could erase backups. Turn on object lock or a delete-denying policy."
+      "drillDeleteAllowed": "These credentials can delete objects, so a leaked key could erase backups. Turn on object lock or a delete-denying policy.",
+      "drillDeleteAllowedTitle": "\"{{name}}\": these credentials can erase backups",
+      "drillDeleteDenied": "The drill sample could not be deleted, so these credentials may not be able to erase backups."
     },
     "encryption": {
       "on": "Encrypted",
@@ -1874,7 +1876,14 @@
       "cleared": "{{email}} can sign in with their current password."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Reset two-factor",
+      "body": "Removes the authenticator and recovery codes of {{email}} and signs them out everywhere.",
+      "confirm": "Reset two-factor",
+      "stepUp": "confirm it is you to reset two-factor authentication",
+      "done": "Two-factor authentication reset for {{email}}"
+    }
   },
   "cliAccessPage": {
     "eyebrow": "Access",
@@ -1923,7 +1932,8 @@
       "install": {
         "title": "Install the CLI on your computer",
         "body": "Not the server. This is a small client binary for your laptop or CI runner, separate from the control plane install.",
-        "note": "No root needed, installs to ~/.local/bin. macOS and Linux only today; on Windows, run this from WSL."
+        "note": "No root needed, installs to ~/.local/bin. macOS and Linux only today; on Windows, run this from WSL.",
+        "alias": "{{cliName}} is the short name. {{cliLongName}} works too."
       },
       "point": {
         "title": "Point it at this server",
@@ -2128,7 +2138,9 @@
       "useAuthCode": "Use authenticator code",
       "useRecoveryCode": "Use a recovery code",
       "disableAction": "Disable",
-      "disabling": "Disabling..."
+      "disabling": "Disabling...",
+      "download": "Download",
+      "closeWarning": "These codes will not be shown again. Copy or download them first, then close again to discard this view."
     },
     "photo": {
       "upload": "Upload photo",
@@ -2444,7 +2456,38 @@
   },
   "agentsPage": {
     "title": "Agents",
-    "description": "Connect an AI agent to this instance through MCP, and manage the tokens it uses."
+    "description": "Connect an AI agent to this instance through MCP, and manage the tokens it uses.",
+    "connector": {
+      "title": "Connect an AI agent",
+      "description": "Three steps: pick your tool, create a limited token, watch it connect.",
+      "client": "Pick your client",
+      "token": "Create a limited token",
+      "connected": "See it connect",
+      "mode": "Tool mode",
+      "tools": "Tools",
+      "cost": "Est. tokens",
+      "use": "Use it for",
+      "config": "MCP config",
+      "command": "CLI command",
+      "orCli": "Or let the CLI write the file:",
+      "compare": "Compare tool modes",
+      "agentName": "Agent name",
+      "scope": "Token scope",
+      "create": "Create token",
+      "creating": "Creating...",
+      "once": "Copy this now. The token is shown only once.",
+      "exportLabel": "Set the token variable",
+      "createFirst": "Create a token in step 2 first.",
+      "waiting": "Waiting for the first request from this token. Start your client and ask it to list your apps.",
+      "seen": "Connected. Token last used",
+      "revoked": "This token was revoked."
+    },
+    "access": {
+      "level": "AI control: {{level}}.",
+      "off": "Requests from agents will be refused until you turn AI control on.",
+      "observeOnly": "This level only allows reading, so changes from this token will be refused.",
+      "change": "Change level"
+    }
   },
   "firewallPage": {
     "title": "Firewall",
@@ -2476,6 +2519,11 @@
       "change": "Change it in domain settings",
       "docs": "Manifest flow docs",
       "manualHint": "No public address? Use manual setup instead."
+    },
+    "permissions": {
+      "title": "New permissions need approval",
+      "body": "Pipeline check runs need checks write access and pull request comments need pull requests write access. For an App registered earlier, add them in GitHub, then accept them on each installation.",
+      "docs": "How to accept"
     }
   },
   "nodeProviders": {
@@ -4524,5 +4572,19 @@
     "floorValue": "{{mb}} MB",
     "never": "Never",
     "none": "None"
+  },
+  "iacEstimate": {
+    "title": "Estimate",
+    "verdict": {
+      "fits": "Fits",
+      "does_not_fit": "Does not fit",
+      "unknown": "Fit unknown"
+    },
+    "added": "Added: {{cpu}}m CPU, {{memory}} memory",
+    "nodes": "Placed on: {{names}}",
+    "perMonth": "{{amount}} per month",
+    "fromTo": "{{before}} to {{after}}",
+    "unsized": "Not sized (no CPU and memory limits): {{names}}",
+    "note": "Estimate only, not a bill. Declared limits against reference rates, and a first fit capacity check."
   }
 }

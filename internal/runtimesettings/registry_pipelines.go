@@ -15,6 +15,16 @@ const (
 // KeyPipelinePlacementSharedSlots makes pipeline jobs count against the build node slots.
 const KeyPipelinePlacementSharedSlots = "pipelines.placement.shared_slots"
 
+// KeyPipelineFinallyTimeout is the most a job's finally block may take.
+const KeyPipelineFinallyTimeout = "pipelines.finally_timeout"
+
+// Bounds and default of KeyPipelineFinallyTimeout.
+const (
+	PipelineFinallyTimeoutFloor   = time.Second
+	PipelineFinallyTimeoutCeil    = time.Hour
+	PipelineFinallyTimeoutDefault = 10 * time.Minute
+)
+
 // Step cache bounds. The size ceiling matches the largest builder cache budget.
 const (
 	KeyPipelineStepCacheMaxBytes = "pipelines.step_cache.max_bytes"
@@ -42,6 +52,11 @@ func init() {
 		Key: KeyPipelinePlacementSharedSlots, Category: CategoryDeploys, Kind: KindBool, Default: "true", Env: "APP_PIPELINE_PLACEMENT_SHARED_SLOTS", Apply: ApplyLive,
 		Title:       "Pipeline jobs share build node slots",
 		Description: "When on, a pipeline job without a node counts against the same build slots as app builds on each node. Off gives pipeline jobs their own count per node, sized by the node slot limit. A change applies to the next job placement.",
+	})
+	Register(Definition{
+		Key: KeyPipelineFinallyTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: PipelineFinallyTimeoutDefault.String(), Env: "APP_PIPELINE_FINALLY_TIMEOUT", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(PipelineFinallyTimeoutFloor, PipelineFinallyTimeoutCeil),
+		Title:      "Pipeline finally block: longest run", Description: "The most a job's finally block may take, from 1s to 1h, and the limit used when a job sets no finally_timeout. A longer finally_timeout is cut to this. A change applies to the next finally block.",
 	})
 	Register(Definition{
 		Key: KeyPipelineStreamPoll, Category: CategoryObservability, Kind: KindDuration, Default: PipelineStreamPollDefault.String(), Env: "APP_PIPELINE_STREAM_POLL", Apply: ApplyLive,

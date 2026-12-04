@@ -66,7 +66,7 @@ export function DoctorFixAll({ onDone }: { onDone: () => void }) {
         steps={[
           {
             label: t('doctorPage.fixAllCli'),
-            command: cliCommand(brand.BinaryName, 'doctor --fix'),
+            command: cliCommand(brand, 'doctor --fix'),
           },
         ]}
       />

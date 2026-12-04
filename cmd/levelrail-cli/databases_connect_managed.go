@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -37,6 +38,10 @@ func connectString(t connectTarget) string {
 			return "rediss://" + addr
 		}
 		return "redis://" + addr
+	case "mongodb":
+		return fmt.Sprintf("mongodb://%s@%s/%s?authSource=admin&directConnection=true", url.User(t.user), addr, t.database)
+	case "documentdb":
+		return fmt.Sprintf("mongodb://%s@%s/%s?%s", url.User(t.user), addr, t.database, documentDBURIQuery)
 	}
 	return addr
 }
@@ -69,6 +74,17 @@ func withEnv(key, value string) []string {
 		return nil
 	}
 	return []string{key + "=" + value}
+}
+
+// documentDBURIQuery matches the gateway: required TLS with a self signed certificate, users in admin.
+const documentDBURIQuery = "tls=true&tlsAllowInvalidCertificates=true&authSource=admin&directConnection=true"
+
+// connectUser is the admin user of a managed database; the MongoDB wire engines name it after the database.
+func connectUser(engine, name string) string {
+	if engine == "mongodb" || engine == "documentdb" {
+		return name
+	}
+	return defaultConnectUser(engine)
 }
 
 func defaultConnectUser(engine string) string {
@@ -107,7 +123,7 @@ func runDatabasesConnectManaged(prog string, args []string, stdout, stderr io.Wr
 	defer func() { _ = ln.Close() }()
 
 	if user == "" {
-		user = defaultConnectUser(res.Engine)
+		user = connectUser(res.Engine, name)
 	}
 	if database == "" && res.Engine == "postgres" {
 		database = "postgres"

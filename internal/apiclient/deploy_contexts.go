@@ -15,6 +15,9 @@ type AppContextConfig struct {
 	PublishDir   string            `json:"publish_dir"`
 	BuildArgs    map[string]string `json:"build_args"`
 	UpdatedAt    string            `json:"updated_at,omitempty"`
+	Replicas     int               `json:"replicas,omitempty"`
+	Memory       string            `json:"memory,omitempty"`
+	CPU          float64           `json:"cpu,omitempty"`
 }
 
 // EffectiveEnvEntry is one resolved env var and where its value came from.
@@ -38,6 +41,9 @@ type EffectiveConfig struct {
 	BuildCommand EffectiveSetting            `json:"build_command"`
 	PublishDir   EffectiveSetting            `json:"publish_dir"`
 	BuildArgs    map[string]EffectiveSetting `json:"build_args,omitempty"`
+	Replicas     EffectiveSetting            `json:"replicas"`
+	Memory       EffectiveSetting            `json:"memory"`
+	CPU          EffectiveSetting            `json:"cpu"`
 }
 
 // ListAppContexts calls GET /api/v1/apps/{name}/contexts.

@@ -21,7 +21,9 @@
     "errorRateHint": "Доля запросов с ответами 4xx и 5xx",
     "latency": "Задержка",
     "latencyHint": "p95 {{p95}} мс за этот период",
-    "memoryLimit": "лимит {{limit}}, используется {{usage}}"
+    "memoryLimit": "лимит {{limit}}, используется {{usage}}",
+    "cpuUnit": "Процент одного ядра",
+    "cpuAlertLine": "Порог {{percent}}%"
   },
   "series": {
     "CPU": "CPU",

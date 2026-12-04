@@ -114,7 +114,7 @@ The MCP server reads the mode each time a client asks for its tool list, and hid
 | `agent access is disabled by an administrator` | The mode is `off`. |
 | `agent access is limited by the current AI control mode` | The mode does not allow this ability, for example a write in `observe` or `root` in `operate`. |
 | `agent access is not allowed in this environment` | The resource's environment kind is not in the allowed list. |
-| `agents cannot approve deploys, a human must` | Approvals always need a person. |
+| `agents cannot decide approvals, a human must` | Approvals always need a person. |
 | `agents cannot change AI control settings` | Only a person with `root` can change the switch. |
 
 ## API

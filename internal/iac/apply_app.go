@@ -86,6 +86,10 @@ func (x *executor) createApp(ctx context.Context, r *Resource, f map[string]any,
 	}
 	body := appBody(fields)
 	body["name"] = r.Name
+	// The policy goes in the create body, so the app never exists without it.
+	if fields.Egress != nil && fields.Egress.Mode != egressModeOpen {
+		body["egress"] = fields.Egress
+	}
 	for k, v := range body {
 		if v == nil {
 			delete(body, k)
@@ -98,8 +102,14 @@ func (x *executor) createApp(ctx context.Context, r *Resource, f map[string]any,
 		}
 		body["project_id"] = pid
 	}
-	if err := x.do(ctx, http.MethodPost, "/api/v1/apps", body, nil); err != nil {
+	var created struct {
+		Egress map[string]any `json:"egress"`
+	}
+	if err := x.do(ctx, http.MethodPost, "/api/v1/apps", body, &created); err != nil {
 		return err
+	}
+	if body["egress"] != nil && created.Egress == nil {
+		return fmt.Errorf("the server created app %s without its egress policy; upgrade it, then check the app before it serves traffic", r.Name)
 	}
 	return x.afterApp(ctx, r, fields, nil, false, setSecrets)
 }
@@ -118,6 +128,10 @@ func (x *executor) updateApp(ctx context.Context, r *Resource, f map[string]any,
 		merged.Domains = sortedUnique(append(append([]string{}, lw.Domains...), fields.Domains...))
 		merged.SecretEnv = sortedUnique(append(append([]string{}, lw.SecretEnv...), fields.SecretEnv...))
 		merged.Labels = mergeEnv(lw.Labels, fields.Labels)
+	}
+	// The policy is written first, so a new image or restart never runs ahead of it.
+	if err := x.syncEgress(ctx, r.Name, fields.Egress, &live.wire); err != nil {
+		return err
 	}
 	body := copyFields(live.raw)
 	// An unset field goes as an explicit null: PUT keeps omitted fields, and apply must clear them.

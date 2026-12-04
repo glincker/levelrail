@@ -14,8 +14,12 @@ import (
 // hundreds of milliseconds on a host with real images and volumes.
 const defaultDiskUsageCacheTTL = 30 * time.Second
 
-// cachedDiskUsager memoises successful DiskUsage results for ttl. Errors
-// are never cached, so a daemon hiccup does not stick. With stale > 0, an
+// diskUsageMaxBackoffShift caps the hold after repeated failures at ttl << shift.
+const diskUsageMaxBackoffShift = 4
+
+// cachedDiskUsager memoises successful DiskUsage results for ttl. A single
+// failure is retried at once; repeated ones back off so a slow daemon is not
+// asked again by every request. With stale > 0, an
 // expired entry younger than ttl+stale is served while one background
 // refresh runs, so a request never pays the docker call after warm-up.
 type cachedDiskUsager struct {
@@ -29,6 +33,32 @@ type cachedDiskUsager struct {
 	fetched time.Time
 	valid   bool
 	flight  chan struct{} // non-nil while a background refresh runs
+
+	failures int
+	retryAt  time.Time
+	lastErr  error
+}
+
+// recordLocked stores a fetch outcome.
+func (c *cachedDiskUsager) recordLocked(u docker.DiskUsage, err error) {
+	if err == nil {
+		c.usage, c.fetched, c.valid = u, c.now(), true
+		c.failures, c.retryAt, c.lastErr = 0, time.Time{}, nil
+		return
+	}
+	c.failures++
+	c.lastErr = err
+	if c.failures > 1 {
+		c.retryAt = c.now().Add(c.ttl << min(c.failures-2, diskUsageMaxBackoffShift))
+	}
+}
+
+// heldLocked answers from the last outcome while backing off.
+func (c *cachedDiskUsager) heldLocked() (docker.DiskUsage, error) {
+	if c.valid {
+		return c.usage, nil
+	}
+	return docker.DiskUsage{}, c.lastErr
 }
 
 func newCachedDiskUsager(inner DockerDiskUsager, ttl time.Duration) *cachedDiskUsager {
@@ -39,6 +69,10 @@ func newCachedDiskUsager(inner DockerDiskUsager, ttl time.Duration) *cachedDiskU
 // A blocking fetch holds the lock so concurrent callers share one call.
 func (c *cachedDiskUsager) DiskUsage(ctx context.Context) (docker.DiskUsage, error) {
 	c.mu.Lock()
+	if c.now().Before(c.retryAt) {
+		defer c.mu.Unlock()
+		return c.heldLocked()
+	}
 	if c.valid {
 		age := c.now().Sub(c.fetched)
 		if age < c.ttl {
@@ -65,11 +99,18 @@ func (c *cachedDiskUsager) DiskUsage(ctx context.Context) (docker.DiskUsage, err
 		}
 	}
 	defer c.mu.Unlock()
+	// Another caller may have failed while this one waited on the lock.
+	if c.now().Before(c.retryAt) {
+		return c.heldLocked()
+	}
 	u, err := c.inner.DiskUsage(ctx)
+	// A caller giving up says nothing about the daemon.
+	if err == nil || ctx.Err() == nil {
+		c.recordLocked(u, err)
+	}
 	if err != nil {
 		return docker.DiskUsage{}, err
 	}
-	c.usage, c.fetched, c.valid = u, c.now(), true
 	return u, nil
 }
 
@@ -86,9 +127,7 @@ func (c *cachedDiskUsager) refresh(flight chan struct{}) {
 	u, err := c.fetchGuarded()
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if err == nil {
-		c.usage, c.fetched, c.valid = u, c.now(), true
-	}
+	c.recordLocked(u, err)
 	c.flight = nil
 	close(flight)
 }

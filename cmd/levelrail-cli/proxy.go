@@ -11,6 +11,8 @@ import (
 func runProxy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) > 0 {
 		switch args[0] {
+		case "import":
+			return runProxyImport(prog, args[1:], stdout, stderr, lookupEnv)
 		case "install":
 			return runProxyInstall(prog, args[1:], stdout, stderr, lookupEnv)
 		case "setup", "status", "apply", "verify", "disable", "routes":
@@ -72,6 +74,7 @@ func proxyUsage(prog string) string {
   %[1]s proxy apply
   %[1]s proxy verify [--domain D [--retry-cert]]
   %[1]s proxy disable
+  %[1]s proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict]
 
 routes lists the domain to upstream routes this server manages for the detected proxy
 (nginx, Traefik) with the file, state and certificate of each. apply rewrites them and, for

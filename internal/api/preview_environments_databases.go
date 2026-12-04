@@ -104,7 +104,7 @@ func (rt *Router) provisionOneEphemeralDatabase(ctx context.Context, previewEnvi
 		return store.PreviewEphemeralDatabase{}, false, fmt.Errorf("check existing ephemeral database: %w", err)
 	}
 
-	if (d.Engine == spec.EngineDocumentDB && !experimental.Enabled(experimental.DocumentDB)) || (d.Engine == spec.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB)) {
+	if d.Engine == spec.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB) {
 		return store.PreviewEphemeralDatabase{}, false, fmt.Errorf("engine %q is not supported", d.Engine)
 	}
 	version := d.Version

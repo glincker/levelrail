@@ -205,6 +205,8 @@ type appFields struct {
 	Placement *placementFields `json:"placement,omitempty"`
 	// DNS is nil when undeclared, so live extra names stay unmanaged.
 	DNS *dnsFields `json:"dns,omitempty"`
+	// Egress is nil when undeclared, so a live policy stays unmanaged.
+	Egress *egressFields `json:"egress,omitempty"`
 }
 
 // normPorts spells out the protocol and sorts, so live and declared lists compare equal.
@@ -388,6 +390,7 @@ func appFromWire(a wireApp, names idNames) appFields {
 	}
 	f.Placement = placementFromWire(a)
 	f.DNS = dnsFromWire(a.DNSNames)
+	f.Egress = egressFromWire(a.Egress)
 	for _, v := range a.Volumes {
 		n, _ := v["name"].(string)
 		path, _ := v["container_path"].(string)
@@ -431,9 +434,6 @@ func unsupportedApp(a wireApp) []string {
 	var out []string
 	if len(a.BindMounts) > 0 {
 		out = append(out, "bind mounts")
-	}
-	if len(a.Egress) > 0 {
-		out = append(out, "egress policy")
 	}
 	for _, v := range a.VaultEnv {
 		if wireSecretRef(v) == "" {

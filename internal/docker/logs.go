@@ -48,7 +48,7 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 		opts.Since = fmt.Sprintf("%d.%09d", since.Unix(), since.Nanosecond())
 	}
 
-	reader, err := c.cli.ContainerLogs(ctx, containerID, opts)
+	reader, err := c.openLogs(ctx, containerID, opts)
 	if err != nil {
 		errCh <- fmt.Errorf("docker: logs %s: %w", containerID, err)
 		close(out)
@@ -59,11 +59,16 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 	stdoutR, stdoutW := io.Pipe()
 	stderrR, stderrW := io.Pipe()
 
+	// An abandoned or timed out read must also unblock the copier stuck writing to a pipe nobody scans.
+	unhook := context.AfterFunc(reader.ctx, func() {
+		_ = stdoutR.CloseWithError(context.Cause(reader.ctx))
+		_ = stderrR.CloseWithError(context.Cause(reader.ctx))
+	})
+
 	// stdcopy.StdCopy blocks reading from reader (the multiplexed HTTP
 	// response body) until the stream ends; its two writers are the pipe
 	// write ends the two scan goroutines below read from, one per stream.
 	go func() {
-		defer func() { _ = reader.Close() }()
 		_, copyErr := stdcopy.StdCopy(stdoutW, stderrW, reader)
 		_ = stdoutW.CloseWithError(copyErr)
 		_ = stderrW.CloseWithError(copyErr)
@@ -79,7 +84,7 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 			ts, message := parseLogLine(scanner.Text())
 			select {
 			case out <- LogLine{Stream: stream, Timestamp: ts, Message: message}:
-			case <-ctx.Done():
+			case <-reader.ctx.Done():
 				return
 			}
 		}
@@ -87,7 +92,7 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 		// above, which surfaces here as a read error too; that's a clean
 		// shutdown, not a failure worth reporting, so it's the only case
 		// deliberately not sent to errCh.
-		if err := scanner.Err(); err != nil && ctx.Err() == nil {
+		if err := scanner.Err(); err != nil && reader.ctx.Err() == nil {
 			select {
 			case errCh <- fmt.Errorf("docker: scan %s logs for %s: %w", stream, containerID, err):
 			default: // the other stream's scan goroutine already reported one
@@ -99,6 +104,14 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 
 	go func() {
 		wg.Wait()
+		if reader.timedOut() && ctx.Err() == nil {
+			select {
+			case errCh <- fmt.Errorf("docker: logs %s: %w", containerID, ErrLogReadTimeout):
+			default:
+			}
+		}
+		unhook()
+		_ = reader.Close()
 		close(out)
 		close(errCh)
 	}()

@@ -13,22 +13,6 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// knownEventTypes seeds the UI picker; subscriptions also accept any
-// "family.*" prefix or exact type the platform emits.
-var knownEventTypes = []string{
-	"apps.create", "apps.update", "apps.delete", "apps.deploy", "apps.rollback",
-	"databases.create", "databases.delete",
-	"users.create", "users.update", "users.delete",
-	"tokens.create", "tokens.delete", "tokens.rotated", "tokens.expiring", "tokens.expired",
-	"git_connections.reauth_needed", "git_connections.expiring",
-	"settings.update",
-	"cleanup.run", "cleanup.failed",
-	"stacks.applied", "stacks.approval_requested", "stacks.approved",
-	"stacks.rolled_back", "stacks.drifted", "stacks.apply_failed",
-	"stacks.plan_started", "stacks.plan_finished",
-	"stacks.sync_pending", "stacks.sync_failed", "stacks.sync_triggered",
-}
-
 // TypeForRequest names the event for one audited mutation: the audit action
 // when the handler set one, else "<resource>.<verb>" from the request path.
 func TypeForRequest(method, path, action string) string {

@@ -35,7 +35,8 @@ type BuildCacheAdmin interface {
 
 // BuildCacheRecords lists every cache record in the daemon's BuildKit instance, largest first.
 func (c *Client) BuildCacheRecords(ctx context.Context) ([]BuildCacheRecord, error) {
-	du, err := c.cli.DiskUsage(ctx, dockertypes.DiskUsageOptions{})
+	// Ask for the build cache only: a full report also sizes every volume and container.
+	du, err := c.cli.DiskUsage(ctx, dockertypes.DiskUsageOptions{Types: []dockertypes.DiskUsageObject{dockertypes.BuildCacheObject}})
 	if err != nil {
 		return nil, fmt.Errorf("docker: build cache records: %w", err)
 	}

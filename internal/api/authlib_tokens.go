@@ -20,9 +20,21 @@ type authLibState struct {
 	device *authengine.Engine
 }
 
-// lookupBearerToken resolves a raw bearer secret to a token record through
-// the library, falling back to the platform table for system-minted tokens.
+// lookupBearerToken resolves a raw bearer secret to a token record, capped by
+// the linked agent when there is one.
 func (rt *Router) lookupBearerToken(ctx context.Context, raw string) (*store.APIToken, error) {
+	rec, err := rt.lookupBearerRecord(ctx, raw)
+	if err != nil {
+		return nil, err
+	}
+	if err := rt.bindAgent(ctx, rec); err != nil {
+		return nil, err
+	}
+	return rec, nil
+}
+
+// lookupBearerRecord reads through the library, falling back to the platform table for system-minted tokens.
+func (rt *Router) lookupBearerRecord(ctx context.Context, raw string) (*store.APIToken, error) {
 	rec, err := rt.authLib.tokens.LookupBearer(ctx, raw)
 	switch {
 	case errors.Is(err, authengine.ErrTokenUnknown):

@@ -55,6 +55,9 @@ var readyCmds = map[string][]string{
 // server's first-boot initialisation.
 func (r *ContainerRestorer) waitEngineReady(ctx context.Context, engine, containerName string) error {
 	cmd, ok := readyCmds[engine]
+	if engine == store.EngineDocumentDB {
+		cmd, ok = documentDBReadyCmd(), true
+	}
 	if !ok {
 		return nil
 	}
@@ -84,6 +87,11 @@ func (r *ContainerRestorer) waitEngineReady(ctx context.Context, engine, contain
 
 // Restore implements Restorer.
 func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName string, dump io.Reader) error {
+	ctx, release, lockErr := LockRestore(ctx, containerName)
+	if lockErr != nil {
+		return lockErr
+	}
+	defer release()
 	if store.IsSearchEngine(engine) {
 		return r.restoreSearch(ctx, engine, containerName, dump)
 	}
@@ -91,6 +99,11 @@ func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName s
 		return fmt.Errorf("backup: restore: %s keeps no data on disk, so it has no backups", engine)
 	}
 	switch engine {
+	case store.EngineDocumentDB:
+		if err := r.restoreDocumentDB(ctx, containerName, dump); err != nil {
+			return fmt.Errorf("backup: restore documentdb container %q: %w", containerName, err)
+		}
+		return nil
 	case store.EngineRedis:
 		return r.restoreRedisLike(ctx, containerName, dump, redisCLIBin, redisDisableAutoSaveCmd)
 	case store.EngineKeyDB:

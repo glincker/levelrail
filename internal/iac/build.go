@@ -282,11 +282,7 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 	case KindApp:
 		return buildApp(d, opts, s)
 	case KindDomain:
-		var sp struct {
-			App string `yaml:"app"`
-		}
-		decodeSpec(d, &sp, s)
-		r.Fields = map[string]any{"app": sp.App}
+		buildDomain(d, r, s, opts)
 	case KindLoadBalancer:
 		var cfg loadbalancer.Config
 		decodeSpec(d, &cfg, s)
@@ -478,6 +474,7 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 		return nil
 	}
 	checkSupportedService(&svc, s)
+	egress := takeEgress(&svc, s)
 	if len(s.issues) > 0 {
 		return nil
 	}
@@ -513,6 +510,7 @@ func buildApp(d *Document, opts Options, s *issueSink) *Resource {
 	f.Rollout = rolloutFromSpec(svc.Rollout)
 	f.Placement = placementFromSpec(svc.Tolerations, svc.Affinity)
 	f.DNS = dnsFromSpec(svc.DNS, s)
+	f.Egress = egress
 	if len(svc.Files) > 0 {
 		f.Files = filesFromSpec(svc.Files)
 	}
@@ -558,8 +556,8 @@ func checkSupportedService(svc *spec.Service, s *issueSink) {
 			s.at(fmt.Sprintf("%sfiles[%d].secret", p, i), "secret files would hold their content in the document; set them from the dashboard or CLI instead")
 		}
 	}
-	if svc.Egress != nil {
-		s.at(p+"egress", "egress policies are not supported by apply yet")
+	if len(svc.Contexts) > 0 {
+		s.at(p+"contexts", "apply does not manage deploy contexts; set them with the apps contexts command or the dashboard")
 	}
 	if svc.LoadBalancer != nil {
 		s.at(p+"loadbalancer", "declare a LoadBalancer document instead")

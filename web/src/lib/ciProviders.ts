@@ -1,3 +1,4 @@
+import { activeClient } from './cliCommand'
 // Provider catalogue for the CI deploy trust form and its copyable setup
 // snippets. The job lines mirror docs/ci-examples so docs and dashboard agree.
 
@@ -35,10 +36,10 @@ export function jobSnippet(
           '    LEVELRAIL_ID_TOKEN:',
           `      aud: ${apiUrl}`,
           '  script:',
-          `    - LEVELRAIL_TOKEN=$(levelrail-cli apps ci token ${app} --provider gitlab)`,
+          `    - LEVELRAIL_TOKEN=$(${activeClient()} apps ci token ${app} --provider gitlab)`,
           '    - export LEVELRAIL_TOKEN',
-          `    - levelrail-cli apps deploy ${app} --image "$PINNED"`,
-          `    - levelrail-cli apps wait ${app} --timeout 5m`,
+          `    - ${activeClient()} apps deploy ${app} --image "$PINNED"`,
+          `    - ${activeClient()} apps wait ${app} --timeout 5m`,
         ].join('\n'),
       }
     case 'circleci':
@@ -47,10 +48,10 @@ export function jobSnippet(
         code: [
           `LEVELRAIL_ID_TOKEN=$(circleci run oidc get --claims '{"aud":"${apiUrl}"}')`,
           'export LEVELRAIL_ID_TOKEN',
-          `LEVELRAIL_TOKEN=$(levelrail-cli apps ci token ${app} --provider circleci)`,
+          `LEVELRAIL_TOKEN=$(${activeClient()} apps ci token ${app} --provider circleci)`,
           'export LEVELRAIL_TOKEN',
-          `levelrail-cli apps deploy ${app} --image "$PINNED"`,
-          `levelrail-cli apps wait ${app} --timeout 5m`,
+          `${activeClient()} apps deploy ${app} --image "$PINNED"`,
+          `${activeClient()} apps wait ${app} --timeout 5m`,
         ].join('\n'),
       }
     case 'github':
@@ -58,10 +59,10 @@ export function jobSnippet(
         language: 'bash',
         code: [
           '# job needs: permissions: id-token: write',
-          `LEVELRAIL_TOKEN=$(levelrail-cli apps ci token ${app} --provider github)`,
+          `LEVELRAIL_TOKEN=$(${activeClient()} apps ci token ${app} --provider github)`,
           'export LEVELRAIL_TOKEN',
-          `levelrail-cli apps deploy ${app} --image "$PINNED"`,
-          `levelrail-cli apps wait ${app} --timeout 5m`,
+          `${activeClient()} apps deploy ${app} --image "$PINNED"`,
+          `${activeClient()} apps wait ${app} --timeout 5m`,
         ].join('\n'),
       }
   }

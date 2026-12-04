@@ -34,6 +34,9 @@ type VolumeSource interface {
 // VolumeResourceID is the metrics resource ID for a volume.
 func VolumeResourceID(volumeID string) string { return "volume:" + volumeID }
 
+// volumeSampleCadence lets a source that samples slowly widen the lookback.
+type volumeSampleCadence interface{ SampleInterval() time.Duration }
+
 // EvaluateVolumeUsage fires while any volume is at or above thresholdPercent and resolves once all are below.
 // A volume without a recent sample or a positive total is skipped; a failing query is logged and skipped.
 func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics MetricsSource, r Rule, thresholdPercent float64, now time.Time, logger *slog.Logger) (Rule, []string, error) {
@@ -46,7 +49,12 @@ func EvaluateVolumeUsage(ctx context.Context, vols VolumeSource, metrics Metrics
 	}
 	next := r
 	next.LastEvaluatedAt = &now
-	from := now.Add(-volumeUsageLookback)
+	lookback := volumeUsageLookback
+	if s, ok := vols.(volumeSampleCadence); ok {
+		// Two missed samples at most before a volume counts as unknown.
+		lookback = max(lookback, 2*s.SampleInterval()+volumeUsageLookback)
+	}
+	from := now.Add(-lookback)
 
 	var (
 		notices []string

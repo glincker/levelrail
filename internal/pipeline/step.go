@@ -56,6 +56,9 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 			names[m[1]] = true
 		}
 	}
+	if len(names) > 0 && jr.run.Isolation != "" {
+		return sc, errIsolatedSecrets
+	}
 	for n := range names {
 		if jr.e.cfg.Secrets == nil {
 			return sc, errors.New("secrets are not configured on this control plane")
@@ -88,6 +91,9 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 		"PIPELINE_TRIGGER": jr.run.TriggerKind,
 	}
 	jr.triggerEnv(env)
+	if jr.jobStatus != "" {
+		env["PIPELINE_JOB_STATUS"] = jr.jobStatus
+	}
 	maps.Copy(env, jr.runEnv)
 	for _, layer := range []map[string]string{jr.def.Env, jr.jd.Env, step.Env} {
 		for k, v := range layer {
@@ -101,7 +107,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 	for _, n := range step.Secrets {
 		env[n] = sc.Vars["secrets."+n]
 	}
-	if jr.jd.OIDC != nil {
+	if jr.jd.OIDC != nil && jr.run.Isolation == "" {
 		if jr.jd.OIDC.Audience != "" {
 			token, err := jr.oidcToken(ctx, jr.jd.OIDC.Audience)
 			if err != nil {
@@ -334,6 +340,10 @@ func (jr *jobRun) setup(ctx context.Context, k int) error {
 
 func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error {
 	e := jr.e
+	// A fork's branch name means something else in the base repository.
+	if forkRun(jr.run) && jr.run.CommitSHA == "" {
+		return errors.New("checkout: a pull request run from a fork needs a commit sha")
+	}
 	ref := firstNonEmpty(jr.run.CommitSHA, jr.run.Ref, "HEAD")
 	if strings.HasPrefix(ref, "-") || strings.HasPrefix(jr.run.Ref, "-") || strings.HasPrefix(jr.run.CommitSHA, "-") {
 		return fmt.Errorf("checkout: refusing ref or commit starting with a dash")
@@ -363,6 +373,10 @@ func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error 
 	}
 	body := fmt.Sprintf("git init -q .\ngit remote add origin %s\ngit %s fetch -q --depth 1 -- origin %s || git %s fetch -q -- origin\ngit checkout -q --force %s --\n",
 		shellQuote(url), auth, shellQuote(ref), auth, shellQuote(target))
+	if jr.run.Isolation != "" {
+		// A retry reuses the workspace; drop git config the earlier attempt could have written.
+		body = "rm -rf ./.git\n" + body
+	}
 	jr.sink.Line(k, "stdout", fmt.Sprintf("checking out %s", ref))
 	if _, err := jr.exec(ctx, k, id, buildScript(nil, body)); err != nil {
 		return fmt.Errorf("checkout: %w", err)
@@ -371,6 +385,12 @@ func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error 
 }
 
 func (jr *jobRun) execControlStep(ctx context.Context, k int, p plannedStep, step Step) error {
+	if jr.run.Isolation != "" && p.Kind != KindNotify {
+		return errIsolatedStep
+	}
+	if p.Kind == KindBackup || p.Kind == KindRunJob {
+		return jr.execOpsStep(ctx, k, p, step)
+	}
 	act := jr.e.cfg.Actions
 	if act == nil {
 		return errors.New("build and deploy actions are not configured on this control plane")
@@ -452,7 +472,11 @@ func (jr *jobRun) execControlStep(ctx context.Context, k int, p plannedStep, ste
 				return nil
 			}
 		}
-		if err := act.Notify(ctx, firstNonEmpty(with["app"], app), ok, with["message"]); err != nil {
+		target := firstNonEmpty(with["app"], app)
+		if jr.run.Isolation != "" {
+			target = app
+		}
+		if err := act.Notify(ctx, target, ok, with["message"]); err != nil {
 			return fmt.Errorf("notify: %w", err)
 		}
 		logf("notification sent")

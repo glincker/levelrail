@@ -224,6 +224,9 @@ func (m *mcpHTTP) writeAudit(r *http.Request, rec *store.APIToken, tool string, 
 		ClientKind: "mcp", AgentName: rec.AgentName, AgentClient: mcpHTTPAgentClient,
 		Action: AuditActionMCPToolCall, Detail: string(detail),
 	}
+	if rec.AgentID != "" {
+		entry.OnBehalfOf = "user:" + rec.OwnerUserID
+	}
 	if err := m.rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
 		m.rt.logger.Warn("api: save mcp audit entry failed", slog.String("error", err.Error()))
 		return

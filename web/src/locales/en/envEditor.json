@@ -212,7 +212,7 @@
     "rebuild": "Rebuild now",
     "started": "Rebuilding \"{{name}}\" from source.",
     "view": "View build",
-    "noGitSource": "No git source is connected. Run levelrail-cli deploy from your project folder to apply this change, or rebuild the image where it is built, because the value is baked into the image."
+    "noGitSource": "No git source is connected. Run {{cliName}} deploy from your project folder to apply this change, or rebuild the image where it is built, because the value is baked into the image."
   },
   "conflict": {
     "title": "The environment changed while you were editing",

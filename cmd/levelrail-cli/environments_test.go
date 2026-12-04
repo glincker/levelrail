@@ -164,7 +164,7 @@ func TestEnvironmentsCommandsGatedByFlag(t *testing.T) {
 	experimental.Set()
 	for _, args := range [][]string{{"environments", "list"}, {"apps", "move-env", "a", "b"}, {"databases", "move-env", "a", "b"}} {
 		var out, errb bytes.Buffer
-		if code := run("levelrail-cli-test", args, &out, &errb, envMap()); code != exitUsage || !strings.Contains(errb.String(), "global-environments") {
+		if code := run("levelrail-cli-test", args, &out, &errb, offlineEnv()); code != exitUsage || !strings.Contains(errb.String(), "global-environments") {
 			t.Errorf("%v with flag off: code=%d stderr=%q", args, code, errb.String())
 		}
 	}

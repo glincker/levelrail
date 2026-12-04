@@ -212,7 +212,7 @@
     "rebuild": "Jetzt neu bauen",
     "started": "\"{{name}}\" wird aus dem Quellcode neu gebaut.",
     "view": "Build anzeigen",
-    "noGitSource": "Es ist keine Git-Quelle verbunden. Führen Sie levelrail-cli deploy in Ihrem Projektordner aus, um diese Änderung anzuwenden, oder bauen Sie das Image dort neu, wo es gebaut wird, da der Wert in das Image eingebacken ist."
+    "noGitSource": "Es ist keine Git-Quelle verbunden. Führen Sie {{cliName}} deploy in Ihrem Projektordner aus, um diese Änderung anzuwenden, oder bauen Sie das Image dort neu, wo es gebaut wird, da der Wert in das Image eingebacken ist."
   },
   "conflict": {
     "title": "The environment changed while you were editing",

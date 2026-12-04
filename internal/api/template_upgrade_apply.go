@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"slices"
 	"sort"
-	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -28,11 +27,12 @@ const (
 
 // Run states of an upgrade.
 const (
-	upgradeStateWatching       = "watching"
+	upgradeStateWatching       = store.TemplateUpgradeStateWatching
 	upgradeStateSucceeded      = "succeeded"
 	upgradeStateRolledBack     = "rolled_back"
 	upgradeStateRefused        = "refused"
 	upgradeStateRollbackFailed = "rollback_failed"
+	upgradeStateInterrupted    = store.TemplateUpgradeStateInterrupted
 )
 
 // Codes on a refused apply.
@@ -66,53 +66,6 @@ func templateUpgradeSettingsFromEnv() templateUpgradeSettings {
 		stableFor:      envDurationOr(envTemplateUpgradeStableFor, 30*time.Second),
 		failPolls:      envIntDefault(envTemplateUpgradeFailPolls, 6),
 	}
-}
-
-// templateUpgradeRun is the progress of one apply, readable while it runs.
-type templateUpgradeRun struct {
-	AppID            string `json:"app_id"`
-	State            string `json:"state"`
-	Message          string `json:"message,omitempty"`
-	FromRevision     int    `json:"from_revision"`
-	ToRevision       int    `json:"to_revision"`
-	RollbackRevision int    `json:"rollback_revision,omitempty"`
-	StartedAt        string `json:"started_at"`
-	FinishedAt       string `json:"finished_at,omitempty"`
-}
-
-type templateUpgradeRuns struct {
-	mu   sync.Mutex
-	runs map[string]*templateUpgradeRun
-}
-
-func (t *templateUpgradeRuns) start(run templateUpgradeRun) bool {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	if cur := t.runs[run.AppID]; cur != nil && cur.State == upgradeStateWatching {
-		return false
-	}
-	if t.runs == nil {
-		t.runs = map[string]*templateUpgradeRun{}
-	}
-	t.runs[run.AppID] = &run
-	return true
-}
-
-func (t *templateUpgradeRuns) update(app string, fn func(*templateUpgradeRun)) {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	if cur := t.runs[app]; cur != nil {
-		fn(cur)
-	}
-}
-
-func (t *templateUpgradeRuns) get(app string) (templateUpgradeRun, bool) {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	if cur := t.runs[app]; cur != nil {
-		return *cur, true
-	}
-	return templateUpgradeRun{}, false
 }
 
 type templateUpgradeRequest struct {
@@ -204,7 +157,7 @@ func (rt *Router) handleApplyTemplateUpgrade(w http.ResponseWriter, r *http.Requ
 		return false
 	}
 	run := templateUpgradeRun{AppID: appID, State: upgradeStateWatching, FromRevision: st.latest.Revision, StartedAt: time.Now().UTC().Format(time.RFC3339)}
-	if !rt.templateUpgrades.start(run) {
+	if !rt.templateUpgrades.start(r.Context(), run) {
 		writeJSON(w, http.StatusConflict, templateUpgradeRefusal{Error: "an upgrade of this app is already running", Code: codeUpgradeInProgress})
 		return
 	}
@@ -224,16 +177,6 @@ func (rt *Router) handleApplyTemplateUpgrade(w http.ResponseWriter, r *http.Requ
 	go rt.watchTemplateUpgrade(bg, st, cfg)
 	cur, _ := rt.templateUpgrades.get(appID)
 	writeJSON(w, http.StatusAccepted, cur)
-}
-
-// handleGetTemplateUpgradeRun handles GET /api/v1/apps/{name}/template-upgrade/run.
-func (rt *Router) handleGetTemplateUpgradeRun(w http.ResponseWriter, r *http.Request) {
-	run, ok := rt.templateUpgrades.get(r.PathValue("name"))
-	if !ok {
-		writeError(w, http.StatusNotFound, "no template upgrade has run for this app since the control plane started")
-		return
-	}
-	writeJSON(w, http.StatusOK, run)
 }
 
 // volumesWithoutFreshBackup lists "service/volume" for every named volume of

@@ -113,6 +113,7 @@ func TestDoctorCheckDiskIOLatency_NoDataDir(t *testing.T) {
 func TestDoctorCheckDiskIOLatency_FastWriteOK(t *testing.T) {
 	rt, _ := newDoctorTestRouter(t)
 	rt.dataDir = t.TempDir()
+	rt.doctorDiskIOWarnLatency = time.Hour // shared runners fsync slowly, the status logic is what is under test
 
 	c := rt.doctorCheckDiskIOLatency()
 	if c.Status != doctorStatusOK {

@@ -235,11 +235,12 @@ func (f fakeSecrets) Resolve(_ context.Context, _, key string) (string, error) {
 }
 
 type harness struct {
-	t   *testing.T
-	db  *store.DB
-	rt  *fakeRuntime
-	act *fakeActions
-	e   *Engine
+	forkOnControlPlane bool
+	t                  *testing.T
+	db                 *store.DB
+	rt                 *fakeRuntime
+	act                *fakeActions
+	e                  *Engine
 	// artifacts, when set before newEngine runs, enables artifact storage.
 	artifacts *ArtifactStore
 	// stepCache, when set before newEngine runs, enables the step cache.
@@ -263,7 +264,8 @@ func newHarnessWithArtifacts(t *testing.T, h func(string) execResult, arts *Arti
 
 func (h *harness) newEngine() *Engine {
 	return New(Config{
-		Store: h.db, Actions: h.act, Secrets: fakeSecrets{"TOKEN": "s3cr3t-value"}, NamePrefix: "t", Artifacts: h.artifacts, StepCache: h.stepCache, StepCacheLimits: h.stepCacheLimits(),
+		ForkOnControlPlane: func(context.Context) bool { return h.forkOnControlPlane },
+		Store:              h.db, Actions: h.act, Secrets: fakeSecrets{"TOKEN": "s3cr3t-value"}, NamePrefix: "t", Artifacts: h.artifacts, StepCache: h.stepCache, StepCacheLimits: h.stepCacheLimits(),
 		Runtime: func(string) (Runtime, error) { return h.rt, nil },
 		NewID: func() string {
 			h.mu.Lock()
@@ -419,4 +421,17 @@ func (h *harness) stepCacheLimits() func(context.Context) StepCacheLimits {
 		return nil
 	}
 	return func(context.Context) StepCacheLimits { return StepCacheLimits{MaxBytes: 1 << 20, TTL: time.Hour} }
+}
+
+func (f *fakeRuntime) jobSpec(t *testing.T, runID string) docker.ContainerSpec {
+	t.Helper()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, s := range f.created {
+		if s.Labels["t.pipeline.run"] == runID {
+			return s
+		}
+	}
+	t.Fatalf("no job container for run %s", runID)
+	return docker.ContainerSpec{}
 }

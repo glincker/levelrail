@@ -142,6 +142,18 @@
       "what": "Décidez comment la plateforme se met à jour : automatiquement dans une fenêtre horaire, ou seulement quand vous le dites.",
       "why": "Les correctifs de sécurité vous parviennent sans redémarrage surprise en pleine journée.",
       "cta": "Choisir une politique"
+    },
+    "first_database": {
+      "title": "Créez votre première base de données",
+      "what": "Ajoutez une base de données gérée à laquelle vos applications peuvent se lier.",
+      "why": "La plupart des applications doivent stocker des données, et les sauvegardes sont intégrées.",
+      "cta": "Créer une base de données"
+    },
+    "connect_agent": {
+      "title": "Connectez un agent IA",
+      "what": "Donnez à votre outil IA un jeton limité pour qu’il lise ce serveur et vous aide.",
+      "why": "Votre agent explique les échecs et prépare des changements, dans les limites que vous fixez.",
+      "cta": "Connecter un agent"
     }
   },
   "chip": {
@@ -265,6 +277,25 @@
       "done": "Terminé",
       "todo": "À faire",
       "skipped": "Ignoré"
+    }
+  },
+  "project": {
+    "title": "Projet exemple",
+    "description": "Une petite app web et une base Postgres liée dans le projet Sample project.",
+    "create": "Créer le projet exemple",
+    "finish": "Terminer le projet exemple",
+    "creating": "Création...",
+    "remove": "Supprimer l'exemple",
+    "linked": "Base liée sous {{env}}",
+    "taken": "Non créé : {{names}} existe déjà hors du projet exemple.",
+    "createError": "Impossible de créer le projet exemple : {{message}}",
+    "confirmTitle": "Supprimer le projet exemple ?",
+    "confirmBody": "Ceci supprime définitivement {{app}}, {{database}} et toutes les données de cette base. Action irréversible.",
+    "state": {
+      "live": "En ligne",
+      "failed": "Échec",
+      "deploying": "Déploiement",
+      "created": "Créée"
     }
   }
 }

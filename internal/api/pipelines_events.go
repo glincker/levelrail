@@ -76,7 +76,7 @@ func (rt *Router) firePipelinePullRequest(ctx context.Context, app string, pr we
 		action = "reopened"
 	}
 	ev := pipeline.Event{
-		Kind: pipeline.TriggerPullRequest, Branch: pr.BaseRef, Fork: pr.IsFork(), HeadRepo: pr.HeadRepoFullName,
+		Kind: pipeline.TriggerPullRequest, PRNumber: pr.Number, Branch: pr.BaseRef, Fork: pr.IsFork(), HeadRepo: pr.HeadRepoFullName,
 		Action: action, ChangedFn: rt.changedFilesFn(app, changeQuery{PR: pr.Number}),
 	}
 	rt.pipelineEvents.TriggerEvent(ctx, app, ev, "refs/heads/"+pr.HeadRef, pr.HeadSHA, "webhook")

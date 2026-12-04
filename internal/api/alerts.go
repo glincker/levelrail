@@ -159,7 +159,7 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 
 	kind := alerting.Kind(a.Kind)
 	switch kind {
-	case alerting.KindThreshold, alerting.KindBudgetThreshold, alerting.KindCrashloop, alerting.KindOOMKilled, alerting.KindCertExpiry, alerting.KindPatchStatus, alerting.KindScheduledTaskFailure, alerting.KindJobFailing, alerting.KindScheduledTaskMissed, alerting.KindScheduledTaskRunningLong, alerting.KindNodeDiskSpace, alerting.KindNodeHostGuardrail, alerting.KindNodeResourceUsage, alerting.KindNodeCPU, alerting.KindNodeMemory, alerting.KindDomainHealth, alerting.KindBackupMissing, alerting.KindDatabaseConnections, alerting.KindDatabaseDisk, alerting.KindDatabaseBackupFailing, alerting.KindDatabaseDown, alerting.KindDatabaseBackupStale, alerting.KindPoolerSaturated, alerting.KindNodeOffline, alerting.KindNodeCertExpiring, alerting.KindControlPlaneBackupStale, alerting.KindLogArchiveStale, alerting.KindExportBehind, alerting.KindBackupCopyBehind, alerting.KindBackupSizeAnomaly, alerting.KindDeployDurationRegression, alerting.KindRegistryRefreshFailing, alerting.KindDNSCredentialFailing, alerting.KindRestoreDrillFailed, alerting.KindReconcilerLagging, alerting.KindAuditChainBroken, alerting.KindSecretRefFailing, alerting.KindCertWriteFailing, alerting.KindDatabaseCrashLoop, alerting.KindDatabaseDiskGrowth, alerting.KindDatabaseConnectionsSaturated, alerting.KindDatabaseBackupMissing, alerting.KindSLOBurn, alerting.KindVersionSkew, alerting.KindEmailDeliveryFailing, alerting.KindCleanupFailing, alerting.KindBackupFailed, alerting.KindDeployFailed, alerting.KindMonitorDown, alerting.KindAppUnhealthy, alerting.KindAdvisoryMatch, alerting.KindVulnNewCritical, alerting.KindVolumeUsage,
+	case alerting.KindThreshold, alerting.KindBudgetThreshold, alerting.KindCrashloop, alerting.KindOOMKilled, alerting.KindCertExpiry, alerting.KindPatchStatus, alerting.KindScheduledTaskFailure, alerting.KindJobFailing, alerting.KindScheduledTaskMissed, alerting.KindScheduledTaskRunningLong, alerting.KindNodeDiskSpace, alerting.KindNodeHostGuardrail, alerting.KindNodeResourceUsage, alerting.KindNodeCPU, alerting.KindNodeMemory, alerting.KindCPUPressure, alerting.KindDockerLogHazard, alerting.KindDomainHealth, alerting.KindBackupMissing, alerting.KindDatabaseConnections, alerting.KindDatabaseDisk, alerting.KindDatabaseBackupFailing, alerting.KindDatabaseDown, alerting.KindDatabaseBackupStale, alerting.KindPoolerSaturated, alerting.KindNodeOffline, alerting.KindNodeCertExpiring, alerting.KindControlPlaneBackupStale, alerting.KindLogArchiveStale, alerting.KindExportBehind, alerting.KindBackupCopyBehind, alerting.KindBackupSizeAnomaly, alerting.KindDeployDurationRegression, alerting.KindRegistryRefreshFailing, alerting.KindDNSCredentialFailing, alerting.KindRestoreDrillFailed, alerting.KindReconcilerLagging, alerting.KindAuditChainBroken, alerting.KindSecretRefFailing, alerting.KindCertWriteFailing, alerting.KindDatabaseCrashLoop, alerting.KindDatabaseDiskGrowth, alerting.KindDatabaseConnectionsSaturated, alerting.KindDatabaseBackupMissing, alerting.KindSLOBurn, alerting.KindVersionSkew, alerting.KindEmailDeliveryFailing, alerting.KindCleanupFailing, alerting.KindBackupFailed, alerting.KindDeployFailed, alerting.KindMonitorDown, alerting.KindAppUnhealthy, alerting.KindAdvisoryMatch, alerting.KindVulnNewCritical, alerting.KindVolumeUsage,
 		alerting.KindLogPattern, alerting.KindLogLevelRate,
 		alerting.KindCertExpiring, alerting.KindCertRenewalStalled, alerting.KindDomainNotResolving,
 		alerting.KindDomainTrafficDrop, alerting.KindParkedDomainCertExpiry, alerting.KindDomainRegistrationExpiry:
@@ -248,6 +248,14 @@ func (a ruleResource) toRule(id string) (alerting.Rule, error) {
 		}
 		if r.RestartWindow <= 0 {
 			return alerting.Rule{}, fmt.Errorf("restart_window must be a positive duration for a %s rule", kind)
+		}
+	case alerting.KindCPUPressure:
+		if !alerting.ValidCPUSignal(r.Metric) {
+			return alerting.Rule{}, fmt.Errorf("metric must be one of %q, %q, %q, %q for a cpu_pressure rule",
+				alerting.CPUSignalHostBusy, alerting.CPUSignalHostSteal, alerting.CPUSignalContainer, alerting.CPUSignalPlatform)
+		}
+		if r.Threshold < 0 || r.ForDuration < 0 {
+			return alerting.Rule{}, errors.New("threshold and for_duration must not be negative")
 		}
 	case alerting.KindScheduledTaskFailure:
 		if r.ScheduledTaskID == "" {

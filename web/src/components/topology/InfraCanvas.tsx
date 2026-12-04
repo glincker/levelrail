@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -15,6 +15,8 @@ import { InfraCanvasNode } from './InfraCanvasNode'
 import { InfraCanvasPanel } from './InfraCanvasPanel'
 
 const PAN_STEP = 80
+
+const TopologyExportMenu = lazy(() => import('./TopologyExportMenu'))
 
 export function InfraCanvas({
   projectId,
@@ -157,6 +159,9 @@ export function InfraCanvas({
         >
           <RotateCcwGlassIcon className="size-5" aria-hidden="true" />
         </Button>
+        <Suspense fallback={null}>
+          <TopologyExportMenu projectId={projectId} />
+        </Suspense>
         <span className="px-2 text-xs text-muted-foreground" aria-live="polite">
           {t('toolbar.zoomLevel', { percent: Math.round(c.view.scale * 100) })}
         </span>

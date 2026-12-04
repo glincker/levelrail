@@ -964,11 +964,11 @@ Fix: Choose a different name, or delete the existing database first with `levelr
 
 Likely cause: The reconciler has not processed the database resource yet, or Docker ran out of disk space on the node where it is being placed.
 
-How to confirm: `levelrail-cli databases status <name>` (or the status card on the database's Overview) shows the condition and reason. If it stays "pending" for more than 2 minutes, check the control plane logs: `levelrail logs --since 5m | grep database`.
+How to confirm: `levelrail-cli databases status <name>` (or the status card on the database's Overview) shows the condition and reason. If it stays "pending" for more than 2 minutes, check the control plane logs: `lrail logs --since 5m | grep database`.
 
 Fix: Wait a minute for the next reconcile pass (every 15 seconds). If it is still pending after 3 minutes, check the node's free disk space with `levelrail-cli nodes list`, and delete old containers or images with `docker system prune` on that node if it is running out.
 
-Still stuck: Check the reconciler logs with `levelrail logs database <name>` or read the full resource status: `levelrail-cli databases get <name> --output json | jq '.status'`.
+Still stuck: Check the reconciler logs with `lrail logs database <name>` or read the full resource status: `levelrail-cli databases get <name> --output json | jq '.status'`.
 
 ### Cannot connect to database from an app, "Connection refused" or "Host not found"
 
@@ -989,3 +989,25 @@ How to confirm: SSH to the node and check if the volume exists: `docker volume l
 Fix: If the volume exists but is unmounted, try restarting the database: `levelrail-cli databases stop <name> && levelrail-cli databases start <name>`. If the volume is missing or corrupted, restore from a backup: `levelrail-cli backups list <name>`, then `levelrail-cli backups restore <name> --backup <id>`.
 
 Still stuck: See [Backup recovery](/backups-and-storage) for full recovery procedures.
+
+## Masked branches and previews (Postgres)
+
+Masking rules replace column values in a copy before any app can connect to it. The source database is never changed.
+
+```sh
+levelrail-cli databases masking set <database> --rule users.email=fake_email --rule users.phone=null
+levelrail-cli databases branch create <database> <new-name> --mode anonymized
+```
+
+Transforms are `null`, `hash`, `fake_email`, `fake_name` and `fixed:<value>`. Preview databases seeded from a database with rules are masked the same way and are attached only after masking succeeds.
+
+If a rule fails, names a missing table or column, or the engine is not supported, the copy is removed and the branch shows the reason. A successful branch lists the masked columns and row counts, never values.
+
+Changing rules needs the same access as revealing database credentials. Agent tokens may add rules but may not remove or change them.
+
+Limits:
+
+- Only columns with a rule are masked. This is not a compliance guarantee.
+- MySQL, MariaDB, MongoDB and other engines cannot be masked yet.
+- Masked tables are rewritten, but the copy's write ahead log can still hold original values until it is recycled. Anyone with superuser access to the copy could recover them.
+- Full branches, restores and the shared preview strategy are not masked.

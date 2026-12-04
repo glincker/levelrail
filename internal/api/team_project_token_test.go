@@ -33,6 +33,8 @@ func TestProjectScopedTokenCannotReachOrganizationEnv(t *testing.T) {
 		{http.MethodGet, base + "/env", ""},
 		{http.MethodPut, base + "/env", `{"A":"1"}`},
 		{http.MethodGet, base + "/env/secrets", ""},
+		{http.MethodGet, base + "/env/all", ""},
+		{http.MethodGet, base + "/env/usage", ""},
 		{http.MethodPut, base + "/env/secrets/K", `{"value":"v"}`},
 		{http.MethodDelete, base + "/env/secrets/K", ""},
 	}
@@ -49,6 +51,11 @@ func TestProjectScopedTokenCannotReachOrganizationEnv(t *testing.T) {
 	}
 	if rec := bindingsDo(t, f.rt, http.MethodPut, base+"/env", teamTok, `{"A":"1"}`); rec.Code != http.StatusOK {
 		t.Errorf("team token PUT env = %d %s, want 200", rec.Code, rec.Body.String())
+	}
+	for _, sub := range []string{"/env/all", "/env/usage"} {
+		if rec := bindingsDo(t, f.rt, http.MethodGet, base+sub, teamTok, ""); rec.Code != http.StatusOK {
+			t.Errorf("team token GET %s = %d %s, want 200", sub, rec.Code, rec.Body.String())
+		}
 	}
 	if rec := bindingsDo(t, f.rt, http.MethodGet, "/api/v1/projects/"+projA+"/env", projTok, ""); rec.Code == http.StatusNotFound || rec.Code == http.StatusForbidden {
 		t.Errorf("project token own project env = %d, want allowed", rec.Code)

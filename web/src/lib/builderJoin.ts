@@ -1,4 +1,5 @@
 import type { NodeJoinTokenResponse } from '../types/nodeDetail'
+import { activeClient } from './cliCommand'
 
 // The CLI flags match cmd/levelrail-cli/builder.go.
 export function buildBuilderJoinCommand(
@@ -6,7 +7,7 @@ export function buildBuilderJoinCommand(
   res: NodeJoinTokenResponse,
 ): string {
   const parts = [
-    'levelrail-cli builder join',
+    `${activeClient()} builder join`,
     `--server ${server}`,
     `--token ${res.token}`,
   ]

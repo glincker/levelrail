@@ -17,9 +17,11 @@ const jobsUsage = `Usage:
   %[1]s jobs get <app> <job>
   %[1]s jobs create <app> <name> --schedule CRON [flags] -- <command> [args...]
   %[1]s jobs create <app> <name> --schedule CRON --spark FILE [--spark-arg ARG]...
+  %[1]s jobs create <app> <name> --after JOB [flags] -- <command> [args...]
   %[1]s jobs update <app> <job> [flags] [-- <command> [args...]]
   %[1]s jobs run <app> <job>
   %[1]s jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
+  %[1]s jobs cancel <job-id>                 cancel a running one-off job
   %[1]s jobs pause <app> <job>
   %[1]s jobs resume <app> <job>
   %[1]s jobs next --schedule CRON [--timezone ZONE] [--count N]
@@ -41,6 +43,8 @@ update and run need the root ability on the app and exec enabled for it.
 
 Flags for create and update:
   --schedule CRON        5-field cron expression
+  --after JOB            run when this job of the same app succeeds, instead of on
+                         a schedule (update --after "" unchains)
   --timezone ZONE        IANA zone the schedule is read in (default UTC)
   --mode MODE            fresh (default), exec or http
   --concurrency POLICY   allow, forbid (skip), replace, queue or queue-one
@@ -94,6 +98,8 @@ func runJobs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 			return runJobsOneShot(prog, args[1:], stdout, stderr, lookupEnv)
 		}
 		return runJobsVerb(prog, "run", args[1:], stdout, stderr, lookupEnv)
+	case "cancel":
+		return runJobsCancel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list", "get", "create", "update", "history", "logs", "enable", "disable", "pause", "resume", "delete", "next":
 		return runJobsVerb(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -120,6 +126,7 @@ type jobFlags struct {
 	keepRuns, keepDays                             *int
 	sparkApp, sparkMaster, sparkLogDir             string
 	sparkArgs                                      sparkArgList
+	after                                          *string
 }
 
 // sparkArgList collects repeated --spark-arg values.
@@ -152,7 +159,7 @@ func (f jobFlags) apply(req *scheduledTaskRequest) {
 		req.ConcurrencyPolicy = f.overlap
 	}
 	req.AlertOnFailure, req.KeepRuns, req.KeepDays = f.alertOnFailure, f.keepRuns, f.keepDays
-	req.Spark = f.sparkBody()
+	req.Spark, req.AfterJob = f.sparkBody(), f.after
 }
 
 // intPtrFlag parses a non-negative int flag into a pointer so unset stays nil.
@@ -172,6 +179,10 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 	var f jobFlags
 	fs.StringVar(&f.schedule, "schedule", "", "5-field cron expression")
 	fs.StringVar(&f.timezone, "timezone", "", "IANA time zone the schedule is read in")
+	fs.Func("after", "run when this job of the same app succeeds", func(v string) error {
+		f.after = &v
+		return nil
+	})
 	fs.StringVar(&f.mode, "mode", "", "fresh or exec")
 	fs.StringVar(&f.concurrency, "concurrency", "", "allow, forbid, replace, queue or queue-one")
 	fs.Func("overlap", "allow, skip or queue-one", func(v string) error {
@@ -255,8 +266,8 @@ func runJobsVerb(prog, verb string, args []string, stdout, stderr io.Writer, loo
 		}
 		return writeScheduledTaskResult(stdout, stderr, of, job, func() { printJob(stdout, job) })
 	case "create":
-		if f.schedule == "" {
-			return fail(newValidationError("--schedule is required"))
+		if f.schedule == "" && (f.after == nil || *f.after == "") {
+			return fail(newValidationError("--schedule or --after is required"))
 		}
 		if f.mode == "http" && f.httpPath == "" {
 			return fail(newValidationError("--http-path is required with --mode http"))
@@ -393,7 +404,11 @@ func printJobsTable(out io.Writer, jobs []scheduledTaskResource) {
 		if j.Timezone != "" && j.Timezone != "UTC" {
 			tz = " " + j.Timezone
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s%s\t%s\t%t\t%s\t%s\t%s\n", jobLabelOf(j), j.ID, j.Schedule, tz, j.Mode, j.Enabled, lastRunSummary(j), next, jobTarget(j))
+		schedule := j.Schedule + tz
+		if j.AfterJob != "" {
+			schedule = "after " + orStr(j.AfterJobName, j.AfterJob)
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\t%s\n", jobLabelOf(j), j.ID, schedule, j.Mode, j.Enabled, lastRunSummary(j), next, jobTarget(j))
 	}
 	_ = tw.Flush()
 }
@@ -401,6 +416,9 @@ func printJobsTable(out io.Writer, jobs []scheduledTaskResource) {
 func printJob(out io.Writer, j scheduledTaskResource) {
 	_, _ = fmt.Fprintf(out, "name:        %s\nid:          %s\napp:         %s\nmode:        %s\ncommand:     %s\nschedule:    %s (%s)\nenabled:     %t\nconcurrency: %s\n",
 		j.Name, j.ID, j.ServiceName, j.Mode, jobTarget(j), j.Schedule, orStr(j.Timezone, "UTC"), j.Enabled, j.ConcurrencyPolicy)
+	if j.AfterJob != "" {
+		_, _ = fmt.Fprintf(out, "runs after:  %s (the schedule is ignored)\n", orStr(j.AfterJobName, j.AfterJob))
+	}
 	_, _ = fmt.Fprintf(out, "timeout:     %ds, retries %d (backoff %ds), catch-up %s\n", j.TimeoutSeconds, j.MaxRetries, j.RetryBackoffSeconds, orStr(j.CatchUp, "skip"))
 	_, _ = fmt.Fprintf(out, "guards:      overlap %s, alert on failure %t, keep %d runs, %d days (0: default)\n",
 		orStr(j.OverlapPolicy, j.ConcurrencyPolicy), j.AlertOnFailure, j.KeepRuns, j.KeepDays)
@@ -437,7 +455,7 @@ func printRunsTable(out io.Writer, runs []jobRunResource) {
 		if node == "" {
 			node = "local"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\n", r.ID, orStr(r.JobName, r.TaskID), r.Status, r.Trigger,
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%d\t%s\n", r.ID, orStr(r.OneOffJobID, orStr(r.JobName, r.TaskID)), r.Status, r.Trigger,
 			r.StartedAt.Format(time.RFC3339), (time.Duration(r.DurationMS) * time.Millisecond).Round(time.Millisecond), exit, r.Attempts, node)
 	}
 	_ = tw.Flush()

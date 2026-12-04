@@ -90,6 +90,8 @@
     "consolidate_databases": "{{count}} petites bases {{engine}} tournent comme instances séparées",
     "disk_forecast": "Le disque de {{node}} sera plein dans environ {{eta}}",
     "reclaimable_disk": "{{total}} d'images inutilisées et de cache de build sur {{node}}",
+    "host_cpu_pressure": "Le CPU devient insuffisant sur {{node}}",
+    "host_cpu_steal": "L’hyperviseur prélève {{percent}} % du temps CPU sur {{node}}",
     "host_memory_pressure": "La mémoire devient insuffisante sur {{node}}",
     "swap_in_use": "{{swap}} de swap utilisés sur {{node}}",
     "top_consumers": "{{names}} utilisent {{percent}} % de la mémoire des containers",
@@ -227,5 +229,24 @@
     "save": "Save prices",
     "saved": "Node prices saved",
     "invalid": "Each row needs a node name and a positive price."
+  },
+  "auto": {
+    "title": "Application automatique",
+    "on": "Activée",
+    "off": "Désactivée",
+    "allow": "Autoriser pour cette app",
+    "none": "Aucun changement automatique pour le moment",
+    "dimension": {
+      "memory": "mémoire",
+      "cpu": "CPU"
+    },
+    "status": {
+      "verifying": "Vérification d'un changement ({{dimension}}) du {{when}}",
+      "applied": "Changement ({{dimension}}) du {{when}} conservé",
+      "reverted": "Changement ({{dimension}}) du {{when}} annulé",
+      "failed": "Échec d'un changement ({{dimension}}) le {{when}}",
+      "superseded": "Changement ({{dimension}}) du {{when}} remplacé depuis",
+      "inconclusive": "Une modification ({{dimension}}) du {{when}} a été conservée sans pouvoir être vérifiée"
+    }
   }
 }

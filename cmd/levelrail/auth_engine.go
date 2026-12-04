@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"log/slog"
+	"os"
+	"time"
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/authengine"
@@ -45,6 +47,7 @@ func authEngineOptions(ctx context.Context, logger *slog.Logger, b *brand.Brand,
 		cfg.OAuth = &authengine.OAuthWiring{Settings: sdb, Secrets: mgr, Users: sdb, Logger: logger, TrustedPeer: api.PeerIsTrustedProxy}
 	}
 	applySavedAuthRateLimits(ctx, db, &cfg)
+	cfg.MFA.Policy = liveMFAPolicy(db)
 	eng, err := authengine.New(db, authengine.ConfigFromEnv(cfg))
 	if err != nil {
 		return nil, err
@@ -69,6 +72,14 @@ func importLegacyTokens(ctx context.Context, logger *slog.Logger, eng *authengin
 	}
 	if sum.Migrated > 0 || sum.Skipped > 0 {
 		logger.Info("legacy tokens migrated", slog.Int("migrated", sum.Migrated), slog.Int("skipped", sum.Skipped))
+	}
+}
+
+// liveMFAPolicy reads the wrong-code budget per check, so a saved setting applies at once.
+func liveMFAPolicy(db *sql.DB) authengine.MFAPolicy {
+	svc := runtimesettings.New(&store.DB{DB: db}, os.LookupEnv)
+	return func(ctx context.Context) (int, time.Duration) {
+		return svc.Int(ctx, runtimesettings.KeyAuthMFAMaxFailures), svc.Duration(ctx, runtimesettings.KeyAuthMFALockout)
 	}
 }
 

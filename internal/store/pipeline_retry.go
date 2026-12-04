@@ -37,7 +37,7 @@ func (db *DB) ReopenPipelineRun(ctx context.Context, runID string, jobIDs []stri
 	}
 	for _, id := range jobIDs {
 		if _, err := tx.ExecContext(ctx, `
-			UPDATE pipeline_jobs SET status = 'pending', reason = '', attempt = 0, outputs = '{}', cache_json = '', started_at = NULL, finished_at = NULL
+			UPDATE pipeline_jobs SET status = 'pending', reason = '', attempt = 0, outputs = '{}', cache_json = '', main_status = '', main_reason = '', started_at = NULL, finished_at = NULL
 			WHERE id = ? AND run_id = ?
 		`, id, runID); err != nil {
 			return fmt.Errorf("store: reset pipeline job %q: %w", id, err)

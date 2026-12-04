@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { CommandBlock } from '@/components/ui/code-block'
 import type { ConnectMode } from './ConnectGuide'
+import { activeClient } from '../../lib/cliCommand'
 
 type Group = 'eks' | 'gke' | 'aks' | 'any' | 'agent'
 
@@ -54,7 +55,10 @@ const STEPS: Record<Group, readonly Step[]> = {
     { key: 'fill' },
   ],
   any: [
-    { key: 'rbac', cmd: 'levelrail clusters rbac --namespace NAMESPACE' },
+    {
+      key: 'rbac',
+      cmd: `${activeClient()} clusters rbac --namespace NAMESPACE`,
+    },
     { key: 'kubeconfig', cmd: 'kubectl config view --minify --flatten' },
     {
       key: 'token',
