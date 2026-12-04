@@ -318,6 +318,14 @@ func stopFirstDefaultOption(settings func() *runtimesettings.Service) applicatio
 	})
 }
 
+// registryHostMatch reads registry.match_credentials_by_host for each pull, off without a settings service.
+func registryHostMatch(settings func() *runtimesettings.Service) func(context.Context) bool {
+	return func(ctx context.Context) bool {
+		s := settings()
+		return s != nil && s.Bool(ctx, runtimesettings.KeyRegistryMatchCredentialsByHost)
+	}
+}
+
 // appOptionsFor builds the options every application.Controller shares:
 // the reconcile path and scheduled job containers both resolve a service's
 // env, volumes and network through them.
@@ -346,6 +354,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 		application.WithVaultResolver(vault.NewResolverWith(vault.TunablesFrom(deps.settingsService()))),
 		application.WithRegistryCredentials(deps.db),
+		application.WithRegistryCredentialHostMatch(registryHostMatch(deps.settingsService)),
 		application.WithRegistryPullTokens(func(image string) (string, bool, error) {
 			t := builtinRegistryTokens()
 			if t == nil {

@@ -41,6 +41,14 @@ levelrail-cli registry credentials delete <id>
 
 `add` reads the password from stdin or a no-echo prompt when `--password` is omitted. Every command takes `--json`.
 
+## Which credential a pull uses
+
+An app pulls with the registry credential attached to it (`build.registryCredential` in `app.yaml`). With none attached, the pull is anonymous.
+
+Turn on the `registry.match_credentials_by_host` setting to let such an app use the oldest saved credential for its image's registry host instead. It is off by default and applies live. While it is on, any app can pull whatever that credential can read.
+
+A host match does not skip the image scan. The scanner gets no registry credential, so for a private image the [scan gate](/supply-chain) follows its usual failure policy.
+
 ## Docker Hub
 
 Add Docker Hub under Integrations with your Docker Hub user name and an access token. Levelrail checks the token with Docker Hub when you save it and refuses one Docker Hub rejects.

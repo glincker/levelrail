@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -109,22 +110,42 @@ func (db *DB) GetRegistryCredentialByName(ctx context.Context, name string) (Reg
 }
 
 // GetRegistryCredentialByHost returns the oldest credential saved for this registry host,
-// compared case-insensitively, or ErrRegistryCredentialNotFound.
+// or ErrRegistryCredentialNotFound. Both sides are normalized, so older rows match too.
 func (db *DB) GetRegistryCredentialByHost(ctx context.Context, host string) (RegistryCredential, error) {
-	c, err := scanRegistryCredential(db.QueryRowContext(ctx, `SELECT `+registryCredentialColumns+` FROM registry_credentials WHERE lower(registry_host) = lower(?) ORDER BY created_at, id LIMIT 1`, host))
-	if errors.Is(err, sql.ErrNoRows) {
+	want := normalizeRegistryHost(host)
+	if want == "" {
 		return RegistryCredential{}, ErrRegistryCredentialNotFound
 	}
+	creds, err := db.ListRegistryCredentials(ctx)
 	if err != nil {
 		return RegistryCredential{}, fmt.Errorf("store: get registry credential by host %q: %w", host, err)
 	}
-	return c, nil
+	for _, c := range creds {
+		if normalizeRegistryHost(c.RegistryHost) == want {
+			return c, nil
+		}
+	}
+	return RegistryCredential{}, ErrRegistryCredentialNotFound
+}
+
+// normalizeRegistryHost reduces a saved registry address to host[:port], folding Docker Hub aliases.
+func normalizeRegistryHost(address string) string {
+	h := strings.ToLower(strings.TrimSpace(address))
+	if _, rest, ok := strings.Cut(h, "://"); ok {
+		h = rest
+	}
+	h, _, _ = strings.Cut(h, "/")
+	switch h {
+	case "index.docker.io", "registry-1.docker.io":
+		return "docker.io"
+	}
+	return h
 }
 
 // ListRegistryCredentials returns every registry credential, oldest
 // first.
 func (db *DB) ListRegistryCredentials(ctx context.Context) ([]RegistryCredential, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+registryCredentialColumns+` FROM registry_credentials ORDER BY created_at`)
+	rows, err := db.QueryContext(ctx, `SELECT `+registryCredentialColumns+` FROM registry_credentials ORDER BY created_at, id`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list registry credentials: %w", err)
 	}

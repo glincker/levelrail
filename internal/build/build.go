@@ -406,21 +406,28 @@ func checkTarIndex(r io.Reader, tag string) (bool, error) {
 	if err := json.NewDecoder(r).Decode(&idx); err != nil {
 		return false, fmt.Errorf("build: read image tar index: %w", err)
 	}
-	short := ""
+	short, full := "", tag
 	if named, err := reference.ParseNormalizedNamed(tag); err == nil {
+		full = reference.TagNameOnly(named).String()
 		if tagged, ok := reference.TagNameOnly(named).(reference.Tagged); ok {
 			short = tagged.Tag()
 		}
 	}
 	named := false
 	for _, m := range idx.Manifests {
-		if n, ok := m.Annotations["io.containerd.image.name"]; ok {
-			if !sameImageRef(n, tag) {
+		name, hasName := m.Annotations["io.containerd.image.name"]
+		if hasName {
+			if !sameImageRef(name, tag) {
 				return false, fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
 			}
 			named = true
 		}
-		if n, ok := m.Annotations["org.opencontainers.image.ref.name"]; ok && n != short && !sameImageRef(n, tag) {
+		ref, ok := m.Annotations["org.opencontainers.image.ref.name"]
+		if !ok || ref == tag || ref == full {
+			continue
+		}
+		// Without a containerd name the daemon imports ref.name verbatim, so a bare tag would name another image.
+		if !hasName || (ref != short && !sameImageRef(ref, tag)) {
 			return false, fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
 		}
 	}

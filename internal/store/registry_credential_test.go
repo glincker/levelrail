@@ -222,3 +222,37 @@ func TestGetRegistryCredentialByHost(t *testing.T) {
 		t.Errorf("unknown host error = %v, want ErrRegistryCredentialNotFound", err)
 	}
 }
+
+func TestGetRegistryCredentialByHost_NormalizesSavedAddresses(t *testing.T) {
+	for _, tc := range []struct {
+		saved, lookup string
+		want          bool
+	}{
+		{"https://ghcr.io", "ghcr.io", true},
+		{"GHCR.io/", "ghcr.io", true},
+		{"http://reg.example:5000/v2/", "reg.example:5000", true},
+		{"reg.example:5000", "reg.example", false},
+		{"reg.example", "reg.example:5000", false},
+		{"https://index.docker.io/v1/", "docker.io", true},
+		{"registry-1.docker.io", "docker.io", true},
+		{"docker.io", "index.docker.io", true},
+		{"ghcr.io.evil.example", "ghcr.io", false},
+		{"https://", "", false},
+	} {
+		t.Run(tc.saved+" "+tc.lookup, func(t *testing.T) {
+			db := openTestDB(t)
+			c := newTestRegistryCredential()
+			c.RegistryHost = tc.saved
+			if err := db.SaveRegistryCredential(context.Background(), c); err != nil {
+				t.Fatalf("SaveRegistryCredential() error = %v", err)
+			}
+			_, err := db.GetRegistryCredentialByHost(context.Background(), tc.lookup)
+			if tc.want && err != nil {
+				t.Fatalf("GetRegistryCredentialByHost() error = %v, want a match", err)
+			}
+			if !tc.want && !errors.Is(err, ErrRegistryCredentialNotFound) {
+				t.Fatalf("error = %v, want ErrRegistryCredentialNotFound", err)
+			}
+		})
+	}
+}

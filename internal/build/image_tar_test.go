@@ -77,6 +77,8 @@ func TestSpoolVerifiedTarAcceptsOCILayoutWithoutManifest(t *testing.T) {
 		"names the tag":  {`{"manifests":[{"annotations":{"io.containerd.image.name":"reg.example:5000/app:v1","org.opencontainers.image.ref.name":"v1"}}]}`, ""},
 		"names no image": {`{"manifests":[{"annotations":{}}]}`, "does not name"},
 		"names another":  {`{"manifests":[{"annotations":{"io.containerd.image.name":"evil/other:v1"}}]}`, "want only"},
+		"extra bare tag": {`{"manifests":[{"annotations":{"io.containerd.image.name":"reg.example:5000/app:v1"}},{"annotations":{"org.opencontainers.image.ref.name":"v1"}}]}`, "want only"},
+		"extra full ref": {`{"manifests":[{"annotations":{"io.containerd.image.name":"reg.example:5000/app:v1"}},{"annotations":{"org.opencontainers.image.ref.name":"reg.example:5000/app:v1"}}]}`, ""},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {

@@ -256,6 +256,7 @@ type Controller struct {
 	pullTokens             func(image string) (string, bool, error)
 	pullTokenActive        func() bool
 	registryCreds          RegistryCredentialStore // nil is valid: a service with no RegistryCredentialID never needs one, see WithRegistryCredentials
+	matchCredentialByHost  func(context.Context) bool
 	databaseScope          DatabaseScopeStore      // nil is valid: every referenced database is attached, see WithDatabaseScope
 	databases              DatabaseAttachmentStore // nil is valid: a service with no DatabaseEnv/DatabaseAttachment never needs one, see WithDatabaseAttachments
 	vaultSettings          VaultSettingsStore      // nil is valid: a service with no VaultEnv never needs one, see WithVaultSettings
@@ -426,6 +427,12 @@ func WithStorageTargets(s StorageTargetStore) Option {
 // credential would be a worse failure mode than Reconcile erroring.
 func WithRegistryCredentials(s RegistryCredentialStore) Option {
 	return func(ctrl *Controller) { ctrl.registryCreds = s }
+}
+
+// WithRegistryCredentialHostMatch lets a service with no attached credential pull with one saved for
+// its image's registry host. enabled is read per pull; without it matching stays off.
+func WithRegistryCredentialHostMatch(enabled func(context.Context) bool) Option {
+	return func(ctrl *Controller) { ctrl.matchCredentialByHost = enabled }
 }
 
 // WithRegistryPullTokens mints pull-only bearers for built-in registry images while token mode is active.
@@ -2328,12 +2335,12 @@ var StorageEnvKeys = []string{
 	envKeyS3SecretKey,
 }
 
-// registryAuthForService returns the pull auth for desired: its attached credential, or else the
-// oldest stored credential for the image's registry host. A nil auth means an anonymous pull.
+// registryAuthForService returns the pull auth for desired: its attached credential, or when host
+// matching is on, the oldest stored one for the image's registry host. A nil auth means anonymous.
 func (c *Controller) registryAuthForService(ctx context.Context, desired *store.DesiredService) (*docker.RegistryAuth, error) {
 	id := desired.RegistryCredentialID
 	if id == "" {
-		if c.registryCreds == nil {
+		if c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
 			return nil, nil
 		}
 		cred, err := c.registryCreds.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))

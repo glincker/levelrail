@@ -47,7 +47,7 @@ type ServiceStore interface {
 	// registryCredential field (a name, spec.Build.RegistryCredential's
 	// own doc comment on why not an ID) at deploy time, in deployImage.
 	GetRegistryCredentialByName(ctx context.Context, name string) (store.RegistryCredential, error)
-	// GetRegistryCredentialByHost lets an image deploy with no named credential reuse the one saved for its registry.
+	// GetRegistryCredentialByHost serves WithRegistryCredentialHostMatch.
 	GetRegistryCredentialByHost(ctx context.Context, host string) (store.RegistryCredential, error)
 	// GetDesiredDatabase resolves a { from: "<database>.<field>" } env
 	// var's database at deploy time (validateEnv), so an app referencing
@@ -262,6 +262,8 @@ type Pipeline struct {
 	spendGuard  SpendGuardHook  // nil skips the block_deploys spend cap guard
 
 	locks PublishLocks // nil is valid: no publish lock is ever consulted
+
+	matchCredentialByHost func(context.Context) bool // nil keeps registry host matching off
 
 	procfilePort func(context.Context) int // nil keeps the translator default web port
 }
@@ -573,12 +575,12 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 			return "", fmt.Errorf("deploy: service %q: registry credential %q: %w", req.ServiceName, req.Service.Build.RegistryCredential, err)
 		}
 		desired.RegistryCredentialID = cred.ID
-	} else if cred, err := p.store.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image)); err == nil {
-		desired.RegistryCredentialID = cred.ID
-	} else if !errors.Is(err, store.ErrRegistryCredentialNotFound) {
-		return "", fmt.Errorf("deploy: service %q: find registry credential for %q: %w", req.ServiceName, desired.Image, err)
 	}
-	resolution, err := p.resolveImage(ctx, desired.Image, desired.RegistryCredentialID, req.RequireFreshImage)
+	pullCredentialID, err := p.pullCredentialID(ctx, desired)
+	if err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
+	resolution, err := p.resolveImage(ctx, desired.Image, pullCredentialID, req.RequireFreshImage)
 	if err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}

@@ -2223,15 +2223,18 @@ func TestController_Reconcile_RegistryCredential_MatchedByImageHost(t *testing.T
 	})
 	for _, tc := range []struct {
 		image    string
+		enabled  bool
 		wantUser string
 	}{
-		{"ghcr.io/org/app:v1", "bot"},
-		{"docker.io/org/app:v1", ""},
+		{"ghcr.io/org/app:v1", true, "bot"},
+		{"ghcr.io/org/app:v1", false, ""},
+		{"docker.io/org/app:v1", true, ""},
 	} {
 		t.Run(tc.image, func(t *testing.T) {
 			rt := newFakeRuntime(0)
 			desired := &store.DesiredService{Name: "web", Image: tc.image, Port: 80}
-			c := New("web", &fakeStore{svc: desired}, rt, WithRegistryCredentials(credStore), WithSecretResolver(secretResolver))
+			c := New("web", &fakeStore{svc: desired}, rt, WithRegistryCredentials(credStore), WithSecretResolver(secretResolver),
+				WithRegistryCredentialHostMatch(func(context.Context) bool { return tc.enabled }))
 
 			if _, err := c.Reconcile(context.Background()); err != nil {
 				t.Fatalf("Reconcile() error = %v", err)

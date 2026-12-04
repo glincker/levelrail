@@ -281,6 +281,7 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 		deploy.WithRolloutPolicyStore(db),
 		deploy.WithJobStore(db),
 		deploy.WithOrderedStore(db),
+		deploy.WithRegistryCredentialHostMatch(registryHostMatch(func() *runtimesettings.Service { return runtimesettings.New(db, os.LookupEnv) })),
 		deploy.WithAttemptRecorder(db),
 	}
 	deployOpts = append(deployOpts, digestResolverOptions(logger, db, secretsManager, guard)...)
