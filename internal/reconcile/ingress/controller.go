@@ -16,8 +16,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"golang.org/x/crypto/bcrypt"
-
 	"github.com/glincker/levelrail/internal/canary"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/docker"
@@ -345,6 +343,8 @@ type Controller struct {
 	// domain ever gets a basic_auth handler, unchanged from this
 	// controller's behavior before this feature existed.
 	basicAuthSecrets DomainBasicAuthPasswordResolver
+	// basicAuthHashes keeps the config identical across passes while passwords are unchanged.
+	basicAuthHashes basicAuthHashCache
 
 	// tlsCertSecrets, if set via WithDomainTLSCertSecrets, is resolved
 	// fresh every Reconcile pass for every domain returned by
@@ -822,6 +822,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain basic auth: %w", err)
 	}
+	c.basicAuthHashes.retain(authByDomain)
 	maintenanceByDomain, err := c.domainMaintenanceSet(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain maintenance: %w", err)
@@ -2012,12 +2013,8 @@ func (c *Controller) domainErrorPagesByDomain(ctx context.Context) (map[string][
 	return byDomain, nil
 }
 
-// resolveBasicAuthAccount resolves domain's plaintext password through
-// c.basicAuthSecrets and hashes it with bcrypt (the same algorithm
-// internal/api already uses for user login passwords), fresh every
-// call: this controller never persists a hash across reconcile passes,
-// the same "never cache, re-derive from current state" principle every
-// other Reconcile input already follows.
+// resolveBasicAuthAccount reads domain's password fresh every call and
+// returns it bcrypt hashed, reusing the hash while the password is unchanged.
 func (c *Controller) resolveBasicAuthAccount(ctx context.Context, domain string, auth store.DomainBasicAuth) (*ingress.BasicAuthAccount, bool) {
 	const dropMsg = "basic auth password could not be read or hashed, so the domain is not routed rather than served unprotected: set the password again"
 	if c.basicAuthSecrets == nil {
@@ -2031,22 +2028,21 @@ func (c *Controller) resolveBasicAuthAccount(ctx context.Context, domain string,
 		c.issues.note(domain, store.DomainCondBasicAuthUnresolved, store.DomainConditionDropped, dropMsg)
 		return nil, false
 	}
-	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	hash, err := c.basicAuthHashes.hashFor(domain, password)
 	if err != nil {
 		c.logger.WarnContext(ctx, "ingress: hash domain basic auth password failed, domain will not be routed this pass",
 			slog.String("domain", domain), slog.String("error", err.Error()))
 		c.issues.note(domain, store.DomainCondBasicAuthUnresolved, store.DomainConditionDropped, dropMsg)
 		return nil, false
 	}
-	return &ingress.BasicAuthAccount{Username: auth.Username, Password: string(hash)}, true
+	return &ingress.BasicAuthAccount{Username: auth.Username, Password: hash}, true
 }
 
 // domainTLSCertOverrides resolves every store.DomainTLSCert row into an
 // ingress.TLSCertificateOverride, fresh every call: this controller
 // never persists decrypted certificate material across reconcile
-// passes, the same "never cache, re-derive from current state" principle
-// resolveBasicAuthAccount already follows. A domain whose certificate or
-// key this pass cannot resolve (no resolver wired, or the secret itself
+// passes. A domain whose certificate or key this pass cannot resolve (no
+// resolver wired, or the secret itself
 // failed to resolve) is simply omitted, not an error: see
 // WithDomainTLSCertSecrets's doc comment for why that's a fail-open
 // choice here, unlike basic auth's fail-closed one.
