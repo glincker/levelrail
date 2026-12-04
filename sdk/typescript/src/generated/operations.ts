@@ -2083,6 +2083,7 @@ export const operations = {
   handleGetServiceTemplate: ["GET","/api/v1/service-templates/{id}",0,0],
   handleDeployServiceTemplateNow: ["POST","/api/v1/service-templates/{id}/deploy",1,0],
   handleInstallServiceTemplate: ["POST","/api/v1/service-templates/{id}/install",1,0],
+  handlePlanServiceTemplateInstall: ["POST","/api/v1/service-templates/{id}/install/plan",1,0],
   handleGetAIAssistantSettings: ["GET","/api/v1/settings/ai-assistant",0,0],
   handleUpdateAIAssistantSettings: ["PUT","/api/v1/settings/ai-assistant",1,0],
   handleListAIProviders: ["GET","/api/v1/settings/ai-assistant/providers",0,0],
