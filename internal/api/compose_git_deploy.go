@@ -53,6 +53,7 @@ func (rt *Router) deployComposeFromGitSource(ctx context.Context, name string, g
 			return http.StatusInternalServerError, "internal error"
 		}
 		attemptID = id
+		defer rt.ownAttempt(id)()
 	}
 	status, msg, stale := rt.runComposeGitDeployLocked(ctx, name, gs, checkoutRef, commitLabel, order)
 	switch {

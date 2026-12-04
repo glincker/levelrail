@@ -676,6 +676,7 @@ type Router struct {
 	volumeCloneRestoreRunner     VolumeCloneRestoreRunner                                                            // nil is valid: POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new returns 501, same shape as cloneRestoreRunner above
 	deployAttempts               DeployAttemptStore                                                                  // always set, same "core Store interface" shape as certs/staticSites above
 	probeAttempts                ProbeAttemptStore                                                                   // always set, same "core Store interface" shape as deployAttempts above
+	reaper                       deployReaper                                                                        // ownership and age of running deploy attempts
 	buildStartMu                 sync.Mutex                                                                          // serializes the running-attempt check and row insert in handleTriggerBuild
 	templateUpgrades             templateUpgradeRuns                                                                 // bound to the store by NewRouter: in-flight and recorded template upgrade runs
 	cancels                      *deploy.CancelRegistry                                                              // always set by NewRouter: in-flight deploys an operator can cancel

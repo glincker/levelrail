@@ -329,6 +329,7 @@ func (rt *Router) queuedFrozen(ctx context.Context, a store.DeployAttempt) bool 
 // runQueued executes a queued deploy that startQueued already moved to running.
 func (rt *Router) runQueued(a store.DeployAttempt) {
 	defer rt.shutdown.deploys.Done()
+	defer rt.ownAttempt(a.ID)()
 	ctx := withAdoptedAttempt(context.Background(), a.ID) //nolint:gosec // a queued deploy outlives any request
 	err := rt.replayQueuedSafely(ctx, a)
 	status, msg := store.DeployAttemptStatusSucceeded, ""

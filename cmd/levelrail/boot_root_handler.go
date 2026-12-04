@@ -457,6 +457,9 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		liveSecretConns.Store(wireSecretConnections(rt, db, secretsManager, logger))
 	}
 	// Push builds share the API's post build cache quota hook.
+	if wh, ok := webhookHandler.(interface{ OwnsDeployAttempt(string) bool }); ok {
+		rt.AddDeployOwner(wh.OwnsDeployAttempt)
+	}
 	if wh, ok := webhookHandler.(interface{ SetAfterBuildFinish(func(string)) }); ok {
 		wh.SetAfterBuildFinish(rt.AfterBuildFinish)
 	}
