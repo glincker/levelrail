@@ -169,15 +169,7 @@ func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, s
 // supersedeQueued replaces older queued deploys of branch with newID. Only
 // queued rows move: a deploy that already started is never auto-canceled.
 func (rt *Router) supersedeQueued(ctx context.Context, name, newID, branch string) {
-	if branch == "" {
-		return
-	}
-	on, err := rt.deploySafety.GetServiceCancelSuperseded(ctx, name)
-	if err != nil || !on {
-		// A compose app has no service row; supersedeComposeQueued covers it.
-		if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
-			rt.logger.Warn("api: deploy queue: read cancel_superseded failed", slog.String("error", err.Error()), slog.String("name", name))
-		}
+	if !rt.cancelsSuperseded(ctx, name, branch) {
 		return
 	}
 	queued, err := rt.deploySafety.ListQueuedDeployAttempts(ctx)
@@ -193,6 +185,19 @@ func (rt *Router) supersedeQueued(ctx context.Context, name, newID, branch strin
 			rt.logger.Warn("api: deploy queue: supersede failed", slog.String("attempt_id", old.ID), slog.String("error", err.Error()))
 		}
 	}
+}
+
+// cancelsSuperseded reports whether a newer deploy of branch may replace older ones of name.
+func (rt *Router) cancelsSuperseded(ctx context.Context, name, branch string) bool {
+	if branch == "" {
+		return false
+	}
+	on, err := rt.deploySafety.GetServiceCancelSuperseded(ctx, name)
+	// A compose app has no service row; supersedeComposeQueued covers it.
+	if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		rt.logger.Warn("api: deploy queue: read cancel_superseded failed", slog.String("error", err.Error()), slog.String("name", name))
+	}
+	return err == nil && on
 }
 
 func queuedRequest(a store.DeployAttempt) (deploy.HeldRequest, bool) {
@@ -426,6 +431,10 @@ func (rt *Router) finishCanceled(ctx context.Context, id string, deployErr error
 	by, ok := rt.cancels.Canceled(id)
 	if !ok || deployErr == nil || rt.deploySafety == nil {
 		return false
+	}
+	if newID, superseded := strings.CutPrefix(by, supersededByPrefix); superseded {
+		rt.finishSupersededWaiting(ctx, id, newID)
+		return true
 	}
 	if _, err := rt.deploySafety.CancelDeployAttempt(ctx, id, store.DeployAttemptStatusRunning, by, time.Now()); err != nil {
 		rt.logger.Error("api: record canceled deploy failed", slog.String("attempt_id", id), slog.String("error", err.Error()))

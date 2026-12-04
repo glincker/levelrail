@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// DefaultMaxWait bounds how long a build may wait before it starts.
+// DefaultMaxWait bounds how long a build or image pull may wait on host pressure.
 const DefaultMaxWait = 30 * time.Minute
 
 const waitingForSlot = "waiting: for a free build slot"
@@ -42,6 +42,19 @@ func boundWait(ctx context.Context) (context.Context, context.CancelFunc) {
 		return context.WithCancel(ctx)
 	}
 	return context.WithTimeoutCause(ctx, limit, fmt.Errorf("%w after %s", ErrWaitTimeout, limit))
+}
+
+// boundSlotWait allows a slot wait the limit plus two build timeouts, so one long build ahead never fails the next.
+func boundSlotWait(ctx context.Context, buildTimeout time.Duration) (context.Context, context.CancelFunc) {
+	limit := maxWait(ctx)
+	if limit <= 0 {
+		return context.WithCancel(ctx)
+	}
+	if buildTimeout <= 0 {
+		buildTimeout = DefaultBuildTimeout
+	}
+	limit += 2 * buildTimeout
+	return context.WithTimeoutCause(ctx, limit, fmt.Errorf("%w after %s (a slot wait may last build.max_wait_seconds plus twice the build timeout)", ErrWaitTimeout, limit))
 }
 
 // waitFailure explains a failed wait and, when the limit ended it, what to do next.

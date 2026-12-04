@@ -315,5 +315,22 @@
     "tryAgain": "Réessayez dans {{wait}}.",
     "signIn": "Se connecter",
     "signingIn": "Connexion en cours..."
+  },
+  "otherWays": {
+    "title": "Autres moyens de se connecter",
+    "noEmail": "L'e-mail n'est pas configuré ici : un code de connexion n'arrive que sur un tableau de bord déjà connecté. Sinon, utilisez votre mot de passe, votre terminal ou l'hôte du serveur.",
+    "desktop": "Se connecter avec ce Mac",
+    "terminal": "Depuis un terminal déjà connecté, exécutez :",
+    "host": "Accès perdu ? Toute personne ayant accès au serveur peut récupérer le compte, voir le lien d'aide ci-dessous."
+  },
+  "link": {
+    "confirmTitle": "Se connecter en tant que {{email}} ?",
+    "confirmBody": "Continuez uniquement si vous avez créé ce lien vous-même.",
+    "confirm": "Se connecter",
+    "cancel": "Annuler",
+    "switchTitle": "Passer à {{email}} ?",
+    "switchBody": "Ce navigateur est connecté en tant que {{current}}. Ce lien connecte un autre compte, {{email}}. Changer de compte met fin à votre session actuelle.",
+    "switch": "Changer de compte",
+    "stay": "Rester connecté"
   }
 }

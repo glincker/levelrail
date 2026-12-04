@@ -309,5 +309,22 @@
     "tryAgain": "Versuchen Sie es in {{wait}} erneut.",
     "signIn": "Anmelden",
     "signingIn": "Wird angemeldet..."
+  },
+  "otherWays": {
+    "title": "Weitere Anmeldewege",
+    "noEmail": "E-Mail ist hier nicht eingerichtet, daher erreicht ein Anmeldecode nur ein bereits angemeldetes Dashboard. Nutze sonst dein Passwort, dein Terminal oder den Server-Host.",
+    "desktop": "Mit diesem Mac anmelden",
+    "terminal": "Führe in einem bereits angemeldeten Terminal aus:",
+    "host": "Ausgesperrt? Wer Zugriff auf den Server hat, kann das Konto wiederherstellen, siehe Hilfelink unten."
+  },
+  "link": {
+    "confirmTitle": "Als {{email}} anmelden?",
+    "confirmBody": "Fahre nur fort, wenn du diesen Link selbst erstellt hast.",
+    "confirm": "Anmelden",
+    "cancel": "Abbrechen",
+    "switchTitle": "Zu {{email}} wechseln?",
+    "switchBody": "Dieser Browser ist als {{current}} angemeldet. Dieser Link meldet ein anderes Konto an, {{email}}. Beim Wechsel wird deine aktuelle Sitzung beendet.",
+    "switch": "Konto wechseln",
+    "stay": "Angemeldet bleiben"
   }
 }

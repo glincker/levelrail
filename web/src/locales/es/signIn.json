@@ -309,5 +309,22 @@
     "tryAgain": "Vuelva a intentarlo en {{wait}}.",
     "signIn": "Iniciar sesión",
     "signingIn": "Iniciando sesión..."
+  },
+  "otherWays": {
+    "title": "Otras formas de iniciar sesión",
+    "noEmail": "El correo no está configurado aquí, así que un código de acceso solo llega a un panel con la sesión ya iniciada. Si no, usa tu contraseña, tu terminal o el host del servidor.",
+    "desktop": "Iniciar sesión con este Mac",
+    "terminal": "En una terminal con la sesión iniciada, ejecuta:",
+    "host": "¿Sin acceso? Quien tenga acceso al servidor puede recuperar la cuenta, consulta el enlace de ayuda de abajo."
+  },
+  "link": {
+    "confirmTitle": "¿Iniciar sesión como {{email}}?",
+    "confirmBody": "Continúa solo si creaste este enlace tú mismo.",
+    "confirm": "Iniciar sesión",
+    "cancel": "Cancelar",
+    "switchTitle": "¿Cambiar a {{email}}?",
+    "switchBody": "Este navegador tiene la sesión de {{current}}. Este enlace inicia sesión en otra cuenta, {{email}}. Al cambiar se cierra tu sesión actual.",
+    "switch": "Cambiar de cuenta",
+    "stay": "Mantener la sesión"
   }
 }

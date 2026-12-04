@@ -97,6 +97,21 @@ func (r *CancelRegistry) Cancel(id, by string) CancelOutcome {
 	return CancelRequested
 }
 
+// Stop cancels deploy id only when that is sure to end it: bound to a context and not committed.
+func (r *CancelRegistry) Stop(id, by string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	e, ok := r.entries[id]
+	if !ok || e.committed || e.cancel == nil {
+		return false
+	}
+	if !e.canceled {
+		e.canceled, e.by = true, by
+	}
+	e.cancel()
+	return true
+}
+
 // Commit marks the point of no return. It fails with ErrCanceled when the
 // deploy was canceled first; after it succeeds Cancel reports CancelTooLate.
 func (r *CancelRegistry) Commit(id string) error {

@@ -138,6 +138,8 @@ type codeLoginState struct {
 	emailByUser          *apiRateLimiter
 	approvals            *apiRateLimiter
 	pepper               []byte
+	linkOnce             sync.Once
+	links                *apiRateLimiter
 
 	mu    sync.Mutex
 	plain map[string]pendingPlainCode

@@ -754,8 +754,8 @@ func (rt *Router) deployAdditionalServices(ctx context.Context, additional map[s
 			ProxyAuthorizer: rt.proxyScopeAuthorizer(svcName),
 		}
 
-		_, progress, finishAttempt, _ := rt.beginBuildDeployAttempt(ctx, req, *svc, store.DeployAttemptSourceWebhook, "")
-		tag, err := rt.buildAndDeploy(ctx, req, progress)
+		id, progress, finishAttempt, _ := rt.beginBuildDeployAttempt(ctx, req, *svc, store.DeployAttemptSourceWebhook, "")
+		tag, err := rt.buildAndDeploy(build.WithAttempt(ctx, id), req, progress)
 		finishAttempt(err)
 		if err != nil {
 			rt.logger.Error("api: git push webhook: additional service: deploy failed", slog.String("service", svcName), slog.String("error", err.Error()))

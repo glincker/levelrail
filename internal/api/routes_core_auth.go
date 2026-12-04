@@ -44,7 +44,9 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	rt.devLoginToken, _ = rt.devLoginEnabled()
 	mux.HandleFunc("GET /api/v1/auth/dev-login", rt.handleDevLogin)
 	mux.HandleFunc("POST /api/v1/auth/session-links", rt.requireAbility(AbilityRoot, rt.handleMintSessionLink))
+	mux.HandleFunc("POST /api/v1/auth/sign-in-links", rt.requireAbility(AbilityRead, rt.handleMintSignInLink))
 	mux.HandleFunc("POST /api/v1/auth/session-links/consume", rt.handleConsumeSessionLink)
+	mux.HandleFunc("POST /api/v1/auth/session-links/preview", rt.handlePreviewSessionLink)
 	mux.HandleFunc("GET /api/v1/auth/session-links/{token}/consume", rt.handleConsumeSessionLinkGET)
 
 	// Two-factor auth (twofactor.go). /2fa/verify is necessarily public

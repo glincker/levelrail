@@ -380,6 +380,7 @@ var DispatchedVerbs = []string{
 	"group",
 	"groups",
 	"guard",
+	"guardrails",
 	"headers",
 	"health",
 	"health-checks",

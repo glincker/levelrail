@@ -303,5 +303,22 @@
     "tryAgain": "请在 {{wait}} 后重试。",
     "signIn": "登录",
     "signingIn": "登录中..."
+  },
+  "otherWays": {
+    "title": "其他登录方式",
+    "noEmail": "这里未配置电子邮件，因此登录验证码只会发送到已登录的控制台。否则请使用密码、终端或服务器主机。",
+    "desktop": "使用这台 Mac 登录",
+    "terminal": "在已登录的终端中运行：",
+    "host": "无法访问？能够访问服务器主机的人可以恢复账户，请参阅下方的帮助链接。"
+  },
+  "link": {
+    "confirmTitle": "以 {{email}} 身份登录？",
+    "confirmBody": "仅当此链接是您本人创建时才继续。",
+    "confirm": "登录",
+    "cancel": "取消",
+    "switchTitle": "切换到 {{email}}？",
+    "switchBody": "此浏览器当前登录的是 {{current}}。此链接将登录另一个账户 {{email}}。切换会结束您当前的会话。",
+    "switch": "切换账户",
+    "stay": "保持登录"
   }
 }

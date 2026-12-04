@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -13,6 +13,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
+import i18n from '@/i18n'
 import { SignInFlow } from './SignInFlow'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -44,6 +45,11 @@ function renderFlow(username: string) {
 
 describe('SignInFlow', () => {
   const originalCredential = window.PublicKeyCredential
+
+  // Preloaded so the lazy namespaces never suspend a render that has no boundary.
+  beforeAll(async () => {
+    await i18n.loadNamespaces(['signIn', 'passkeys'])
+  })
 
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -91,7 +97,7 @@ describe('SignInFlow', () => {
     const user = userEvent.setup()
     renderFlow('')
     await user.click(
-      screen.getByRole('button', { name: 'passkey.discoverable' }),
+      screen.getByRole('button', { name: 'Sign in with a passkey' }),
     )
     await waitFor(() => {
       expect(bodies).toEqual(['{"discoverable":true}'])

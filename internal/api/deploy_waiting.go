@@ -17,44 +17,75 @@ func (rt *Router) buildWaiting(a store.DeployAttempt) (build.ActiveBuild, bool) 
 	if a.Status != store.DeployAttemptStatusRunning {
 		return build.ActiveBuild{}, false
 	}
+	if reason, ok := rt.reaper.waitReason(a.ID); ok {
+		return build.ActiveBuild{AttemptID: a.ID, WaitReason: reason}, true
+	}
+	if reason, ok := build.PullWaiting(a.ID); ok {
+		return build.ActiveBuild{AttemptID: a.ID, WaitReason: reason}, true
+	}
+	var waiting build.ActiveBuild
+	found := false
 	for _, b := range rt.activeBuilds() {
-		if (b.Tag == a.Image || b.App == a.ServiceName) && b.Phase != build.ActiveBuilding && b.WaitReason != "" {
-			return b, true
+		if !buildOf(b, a) {
+			continue
+		}
+		if b.Phase == build.ActiveBuilding {
+			return build.ActiveBuild{}, false
+		}
+		if !found && b.WaitReason != "" {
+			waiting, found = b, true
 		}
 	}
-	return build.ActiveBuild{}, false
+	return waiting, found
 }
 
-// supersedeWaiting retires running deploys of name that are still waiting to build, since newID
-// replaces them. A build that has started is never touched here.
+// buildOf matches by attempt id, or by tag for builds that carry none. Never by name.
+func buildOf(b build.ActiveBuild, a store.DeployAttempt) bool {
+	if b.AttemptID != "" {
+		return b.AttemptID == a.ID
+	}
+	return a.Image != "" && b.Tag == a.Image
+}
+
+// supersedeWaiting retires running deploys of name still waiting to build, under the same opt in
+// and branch rule as queued ones. A row moves only when its goroutine can really be stopped.
 func (rt *Router) supersedeWaiting(ctx context.Context, name, newID, branch string) {
+	if !rt.cancelsSuperseded(ctx, name, branch) {
+		return
+	}
 	running, err := rt.deploySafety.ListRunningDeployAttempts(ctx)
 	if err != nil {
 		rt.logger.Warn("api: deploy queue: list running for supersede failed", slog.String("error", err.Error()), slog.String("name", name))
 		return
 	}
 	for _, old := range running {
-		if old.ID == newID || old.ServiceName != name || (branch != "" && old.Branch != "" && old.Branch != branch) {
+		oldBranch := old.Branch
+		if oldBranch == "" {
+			oldBranch = queuedBranch(old)
+		}
+		if old.ID == newID || old.ServiceName != name || oldBranch != branch {
 			continue
 		}
-		if _, waiting := rt.buildWaiting(old); !waiting {
+		if _, waiting := rt.buildWaiting(old); !waiting || !rt.cancels.Stop(old.ID, supersededByPrefix+newID) {
 			continue
 		}
-		moved, err := rt.deploySafety.FinishRunningDeployAttempt(ctx, old.ID, store.DeployAttemptStatusSuperseded, time.Now(), deploySupersededWaiting+" ("+newID+")")
-		if err != nil {
-			rt.logger.Warn("api: deploy queue: supersede waiting failed", slog.String("attempt_id", old.ID), slog.String("error", err.Error()))
-			continue
-		}
-		if moved {
-			rt.cancels.Cancel(old.ID, "superseded by "+newID)
-		}
+		rt.finishSupersededWaiting(ctx, old.ID, newID)
+	}
+}
+
+const supersededByPrefix = "superseded by "
+
+// finishSupersededWaiting is shared with the canceled goroutine, so whichever lands first records the same outcome.
+func (rt *Router) finishSupersededWaiting(ctx context.Context, id, newID string) {
+	if _, err := rt.deploySafety.FinishRunningDeployAttempt(ctx, id, store.DeployAttemptStatusSuperseded, time.Now(), deploySupersededWaiting+" ("+newID+")"); err != nil {
+		rt.logger.Warn("api: deploy queue: supersede waiting failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
 	}
 }
 
 // markWaitingRows flags running rows whose build has not started yet.
 func (rt *Router) markWaitingRows(rows []buildRow) {
 	for i, r := range rows {
-		b, ok := rt.buildWaiting(store.DeployAttempt{Status: r.Status, ServiceName: r.App, Image: r.Image})
+		b, ok := rt.buildWaiting(store.DeployAttempt{ID: r.ID, Status: r.Status, ServiceName: r.App, Image: r.Image})
 		if ok {
 			rows[i].Waiting, rows[i].WaitReason = true, b.WaitReason
 		}

@@ -354,6 +354,8 @@ Endpoints for:
 | GET | /api/v1/security/findings | AbilityRead | handleSecurityFindings |
 | GET | /api/v1/security/certificates/expiring | AbilityRead | handleExpiringCertificates |
 | POST | /api/v1/users/{id}/2fa/reset | AbilityRoot | handleResetUserTwoFactor |
+| POST | /api/v1/auth/sign-in-links | AbilityRead | handleMintSignInLink |
+| POST | /api/v1/auth/session-links/preview | Public | handlePreviewSessionLink |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -2786,6 +2788,7 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agents/{id}/resume | Session | handleResumeAgent |
 | POST | /api/v1/agents/{id}/revoke | Session | handleRevokeAgent |
 | POST | /api/v1/agents/{id}/production | Session | handleAgentProduction |
+| GET | /api/v1/build-guardrails | AbilityRead | handleGetBuildGuardrails |
 | POST | /mcp | Public |  |
 
 ## See also

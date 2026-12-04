@@ -2,6 +2,7 @@ package build
 
 import (
 	"context"
+	"sync"
 	"sync/atomic"
 )
 
@@ -40,6 +41,19 @@ func admitLocal(ctx context.Context, node string, limit int, progress func(Progr
 	return (*g).BuildCap(limit), nil
 }
 
+// pullWaits maps a deploy attempt to why its image pull has not started.
+var pullWaits sync.Map
+
+// PullWaiting reports why the image pull of attempt id is still held.
+func PullWaiting(id string) (string, bool) {
+	v, ok := pullWaits.Load(id)
+	if !ok {
+		return "", false
+	}
+	msg, ok := v.(string)
+	return msg, ok
+}
+
 // AdmitImagePull holds an image-pull deploy while the host is critical, reporting the reason once through note.
 // It is a no-op without a gate or when pressure is fine, so default behaviour is unchanged.
 func AdmitImagePull(ctx context.Context, note func(msg string)) error {
@@ -49,6 +63,14 @@ func AdmitImagePull(ctx context.Context, note func(msg string)) error {
 	}
 	wctx, done := boundWait(ctx)
 	defer done()
+	if id := AttemptFrom(ctx); id != "" {
+		defer pullWaits.Delete(id)
+		inner := note
+		note = func(msg string) {
+			pullWaits.Store(id, msg)
+			inner(msg)
+		}
+	}
 	if err := (*g).Admit(wctx, note); err != nil {
 		return waitFailure(wctx, "host pressure to ease before pulling the image", err)
 	}

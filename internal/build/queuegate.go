@@ -48,6 +48,7 @@ const (
 type ActiveBuild struct {
 	App       string
 	Tag       string
+	AttemptID string
 	Node      string
 	Phase     string
 	QueuedAt  time.Time
@@ -81,6 +82,14 @@ func (l *Limiter) track(tag, node string) (uint64, func(phase string), func(reas
 				e.WaitReason = reason
 			}
 		}
+}
+
+func (l *Limiter) attribute(id uint64, attemptID string) {
+	l.activeMu.Lock()
+	defer l.activeMu.Unlock()
+	if e := l.active[id]; e != nil {
+		e.AttemptID = attemptID
+	}
 }
 
 // heldByNode counts builds held by the queue switch or host pressure, which no slot queue sees.
