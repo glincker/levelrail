@@ -1338,7 +1338,7 @@ func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, 
 	}
 	rc, err := c.cli.ImagePull(ctx, ref, pullOpts)
 	if err != nil {
-		return fmt.Errorf("docker: pull image %q: %w", ref, err)
+		return fmt.Errorf("docker: pull image %q: %w%s", ref, err, pullAuthHint(ref, auth, err))
 	}
 	defer func() {
 		_ = rc.Close() // read side, fully drained by io.Copy below; nothing actionable on a close error here
@@ -1350,9 +1350,26 @@ func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, 
 		return nil
 	}
 	if err := NewPullTracker(ref, PullConfigFromEnv(os.LookupEnv), onPull).Consume(rc); err != nil {
-		return fmt.Errorf("docker: pull image %q: %w", ref, err)
+		return fmt.Errorf("docker: pull image %q: %w%s", ref, err, pullAuthHint(ref, auth, err))
 	}
 	return nil
+}
+
+// pullAuthHint says whether a credential was sent when a registry refuses a pull, so the operator knows where to look.
+func pullAuthHint(ref string, auth *RegistryAuth, err error) string {
+	msg := strings.ToLower(err.Error())
+	// A daemon that was never reached also says "permission denied", and no registry saw the request.
+	if dockerclient.IsErrConnectionFailed(err) || strings.Contains(msg, "permission denied while trying to connect") {
+		return ""
+	}
+	if !strings.Contains(msg, "unauthorized") && !strings.Contains(msg, "denied") && !strings.Contains(msg, "authentication required") {
+		return ""
+	}
+	host := RegistryHost(ref)
+	if auth == nil {
+		return fmt.Sprintf(" (no registry credential was sent: attach one to the app, or save one for %s and make sure the setting registry.match_credentials_by_host is on)", host)
+	}
+	return fmt.Sprintf(" (a registry credential was sent to %s and refused: check that it is valid and can read this image)", host)
 }
 
 // ListImages implements Runtime.

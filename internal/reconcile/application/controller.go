@@ -77,6 +77,7 @@ type StorageTargetStore interface {
 // establishes just above. *store.DB satisfies this structurally.
 type RegistryCredentialStore interface {
 	GetRegistryCredential(ctx context.Context, id string) (store.RegistryCredential, error)
+	GetRegistryCredentialByHost(ctx context.Context, host string) (store.RegistryCredential, error)
 }
 
 // DatabaseAttachmentStore is the narrow surface this controller needs to
@@ -255,6 +256,7 @@ type Controller struct {
 	pullTokens             func(image string) (string, bool, error)
 	pullTokenActive        func() bool
 	registryCreds          RegistryCredentialStore // nil is valid: a service with no RegistryCredentialID never needs one, see WithRegistryCredentials
+	matchCredentialByHost  func(context.Context) bool
 	databaseScope          DatabaseScopeStore      // nil is valid: every referenced database is attached, see WithDatabaseScope
 	databases              DatabaseAttachmentStore // nil is valid: a service with no DatabaseEnv/DatabaseAttachment never needs one, see WithDatabaseAttachments
 	vaultSettings          VaultSettingsStore      // nil is valid: a service with no VaultEnv never needs one, see WithVaultSettings
@@ -426,6 +428,12 @@ func WithStorageTargets(s StorageTargetStore) Option {
 // credential would be a worse failure mode than Reconcile erroring.
 func WithRegistryCredentials(s RegistryCredentialStore) Option {
 	return func(ctrl *Controller) { ctrl.registryCreds = s }
+}
+
+// WithRegistryCredentialHostMatch lets a service with no attached credential pull with one saved for
+// its image's registry host. enabled is read per pull; without it matching stays off.
+func WithRegistryCredentialHostMatch(enabled func(context.Context) bool) Option {
+	return func(ctrl *Controller) { ctrl.matchCredentialByHost = enabled }
 }
 
 // WithRegistryPullTokens mints pull-only bearers for built-in registry images while token mode is active.
@@ -1590,13 +1598,11 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		// Survives a control plane restart so the stopped previous release can still be restored.
 		spec.Labels = mergeLabel(spec.Labels, releasedLabelKey, releasedLabelValue(released))
 	}
-	if desired.RegistryCredentialID != "" {
-		auth, err := c.resolveRegistryAuth(ctx, desired.RegistryCredentialID, desired.Image)
-		if err != nil {
-			return fmt.Errorf("resolve registry credential: %w", err)
-		}
-		spec.RegistryAuth = auth
+	auth, err := c.registryAuthForService(ctx, desired)
+	if err != nil {
+		return fmt.Errorf("resolve registry credential: %w", err)
 	}
+	spec.RegistryAuth = auth
 	traceRegistryAuth(ctx, tr, desired, spec.RegistryAuth)
 	if mesh := c.meshDNSFor(desired.NodeID); len(mesh) > 0 {
 		spec.DNS = prependMeshDNS(mesh, spec.DNS)
@@ -2366,6 +2372,26 @@ var StorageEnvKeys = []string{
 	envKeyS3Region,
 	envKeyS3AccessKey,
 	envKeyS3SecretKey,
+}
+
+// registryAuthForService returns the pull auth for desired: its attached credential, or when host
+// matching is on, the oldest stored one for the image's registry host. A nil auth means anonymous.
+func (c *Controller) registryAuthForService(ctx context.Context, desired *store.DesiredService) (*docker.RegistryAuth, error) {
+	id := desired.RegistryCredentialID
+	if id == "" {
+		if c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
+			return nil, nil
+		}
+		cred, err := c.registryCreds.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))
+		if errors.Is(err, store.ErrRegistryCredentialNotFound) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("find registry credential for %q: %w", desired.Image, err)
+		}
+		id = cred.ID
+	}
+	return c.resolveRegistryAuth(ctx, id, desired.Image)
 }
 
 // resolveRegistryAuth resolves credentialID

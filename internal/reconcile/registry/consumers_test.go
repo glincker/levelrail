@@ -32,7 +32,6 @@ var consumerTokenModeNotes = map[string]string{
 	"internal/deploy/deploy.go":                    "ok: option plumbing, source classified under cmd/levelrail/deploy_safety.go",
 	"internal/deploy/digest.go":                    "ok: interface, source classified under cmd/levelrail/deploy_safety.go",
 	"internal/reconcile/application/controller.go": "ok: resolveRegistryAuth mints a pull-only bearer for the built-in host in token mode",
-	"internal/reconcile/application/job_spec.go":   "ok: source classified under internal/reconcile/application/controller.go",
 	"internal/reconcile/ingress/controller.go":     "ok: routes the registry host, no credential",
 	"internal/reconcile/registry/controller.go":    "ok: switches the container between htpasswd and token auth",
 }

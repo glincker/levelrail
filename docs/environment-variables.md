@@ -150,6 +150,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROFILE_GRAVATAR_ENABLED` | [`profile.gravatar_enabled`](/runtime-settings#security) | `false` |
 | `APP_PROFILE_IMAGE_URL_IMPORT_ENABLED` | [`profile.image_url_import_enabled`](/runtime-settings#security) | `true` |
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings#security) | `12` |
+| `APP_REGISTRY_MATCH_CREDENTIALS_BY_HOST` | [`registry.match_credentials_by_host`](/runtime-settings#security) | `false` |
 | `APP_REGISTRY_TOKEN_RATE_LIMIT_RPM` | [`registry.token_rate_limit_rpm`](/runtime-settings#security) | `120` |
 | `APP_SECRET_PROVIDER_CACHE_TTL_SECONDS` | [`secrets.provider_cache_ttl_seconds`](/runtime-settings#security) | `60` |
 | `APP_SECRET_PROVIDER_MAX_RESPONSE_KIB` | [`secrets.provider_max_response_kib`](/runtime-settings#security) | `1024` |

@@ -879,6 +879,7 @@ registry.dockerhub.tag_cache_seconds
 registry.dockerhub.tag_max_limit
 registry.dockerhub.tag_page_size
 registry.dockerhub.use_credential
+registry.match_credentials_by_host
 registry.mirror_prefix
 registry.token_rate_limit_rpm
 resources.description_max_chars
