@@ -114,12 +114,12 @@ func runAppsGitSourceGet(prog string, args []string, stdout, stderr io.Writer, l
 func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps git-source set", "print the git source as JSON to stdout and nothing else", stderr)
 	var repoURL, branch, buildType, buildPath, token, triggerMode, baseDirectory string
-	fs.StringVar(&repoURL, "repo-url", "", "repo URL to connect (required)")
+	fs.StringVar(&repoURL, "repo-url", "", "repo URL to connect (required for the first connect)")
 	fs.StringVar(&repoURL, "repo", "", "alias for --repo-url")
 	var deployNow, showSecret bool
 	fs.BoolVar(&showSecret, "show-secret", false, "print the webhook secret generated on first connect (hidden by default, also from --json)")
 	fs.BoolVar(&deployNow, "deploy", false, "build and deploy the branch right after connecting; the running image serves until the build succeeds")
-	fs.StringVar(&branch, "branch", "", "branch to deploy on push (default: the server's default branch)")
+	fs.StringVar(&branch, "branch", "", "branch to deploy on push (new source default: the server's default branch)")
 	fs.StringVar(&buildType, "build-type", "", "dockerfile, railpack, or static (default: dockerfile)")
 	fs.StringVar(&buildType, "build-pack", "", "alias for --build-type")
 	fs.StringVar(&buildPath, "build-path", "", "Dockerfile path, relative to the repository root")
@@ -137,7 +137,7 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 	fs.StringVar(&token, "token-secret", "", "personal access token for a private repo; empty on an update leaves the stored token unchanged")
 	fs.StringVar(&triggerMode, "trigger-mode", "", "push or release (default: push); release deploys only on a tag push or a published github release")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source set <name> --repo-url URL [flags]\n\nConnects a repo for auto-deploy-on-push, or edits an existing\nconnection. Multi-service fan-out (an app.yaml services: map) is\ndashboard-only; use \"apps deploy-spec\" from the CLI for that case.\n\nStatic sites can build before serving: --build-command and --publish-dir,\nor --infer-build to detect the framework and fill either one you omit.\nAdd --spa to serve index.html for unknown paths (--spa=false turns it off).\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source set <name> --repo-url URL [flags]\n\nConnects a repo for auto-deploy-on-push, or edits an existing\nconnection. On an edit only the flags you pass change. Multi-service fan-out (an app.yaml services: map) is\ndashboard-only; use \"apps deploy-spec\" from the CLI for that case.\n\nStatic sites can build before serving: --build-command and --publish-dir,\nor --infer-build to detect the framework and fill either one you omit.\nAdd --spa to serve index.html for unknown paths (--spa=false turns it off).\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -145,8 +145,14 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 	if !ok {
 		return exitCode
 	}
-	if repoURL == "" && (buildType != "" || buildPath != "" || baseDirectory != "" || static != (staticBuildFlags{})) {
-		gs, err := setGitSourceBuild(context.Background(), client, name, buildType, buildPath, baseDirectory, static)
+	fields := suppliedGitSourceFields(fs)
+	if len(fields) == 0 && !static.Infer {
+		_, _ = fmt.Fprintf(stderr, "%s: apps git-source set requires --repo-url, or flags naming the settings to change\n\n", prog)
+		fs.Usage()
+		return exitUsage
+	}
+	if onlyBuildFields(fields) {
+		gs, err := setGitSourceBuild(context.Background(), client, name, fields, static)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("set git source build for app %q: %w", name, err))
 		}
@@ -156,28 +162,12 @@ func runAppsGitSourceSet(prog string, args []string, stdout, stderr io.Writer, l
 		}
 		return exitOK
 	}
-	if repoURL == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps git-source set requires --repo-url, or build flags to change only the build settings\n\n", prog)
-		fs.Usage()
-		return exitUsage
-	}
 
 	if static.Infer {
 		_, _ = fmt.Fprintf(stderr, "%s: --infer-build needs a connected repo, connect first and then run it with the build flags only\n", prog)
 		return exitUsage
 	}
-	gs, err := client.SetGitSource(context.Background(), name, setGitSourceRequest{
-		BuildCommand:  static.Command,
-		PublishDir:    static.Publish,
-		StaticSPA:     static.SPA != nil && *static.SPA,
-		RepoURL:       repoURL,
-		Branch:        branch,
-		BuildType:     buildType,
-		BuildPath:     buildPath,
-		BaseDirectory: baseDirectory,
-		Token:         token,
-		TriggerMode:   triggerMode,
-	})
+	gs, err := client.UpdateGitSource(context.Background(), name, fields)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set git source for app %q: %w", name, err))
 	}

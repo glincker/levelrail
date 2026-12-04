@@ -95,6 +95,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		kind      Kind
 		severity  string
 	}{
+		{"docker-log-hazards", "Docker log rotation conflict or stuck log readers", KindDockerLogHazard, SeverityWarning},
 		{"cert-write-failing", "Certificate storage writes are failing", KindCertWriteFailing, SeverityCritical},
 		{"secret-ref-failing", "A secret reference does not resolve", KindSecretRefFailing, SeverityWarning},
 		{"audit-chain-broken", "Audit log chain is broken", KindAuditChainBroken, SeverityCritical},

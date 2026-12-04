@@ -1,5 +1,6 @@
 #!/bin/sh
-# Container entrypoint: seed a fresh temp data dir, then serve it read-only.
+# Container entrypoint: fill a fresh temp data dir (copy of the seed baked at
+# image build while it is young enough, else a new seed), then serve it read-only.
 # With APP_DEMO_RESET_INTERVAL set (e.g. 30m) it exits after that time so the
 # restart policy starts a fresh container and reseeds.
 set -eu
@@ -17,6 +18,22 @@ to_seconds() {
 	esac
 	[ "$n" -ge 60 ] || return 1
 	echo "$n"
+}
+
+max_age="${APP_DEMO_SEED_MAX_AGE:-24h}"
+if ! max_secs="$(to_seconds "$max_age")"; then
+	echo "container-entrypoint: APP_DEMO_SEED_MAX_AGE must be digits followed by h, m or s and at least 60 seconds (for example 24h), got: $max_age" >&2
+	exit 2
+fi
+
+# The baked seed is usable when it was made from the wanted seed number and is not too old.
+baked_usable() {
+	dir="${APP_DEMO_SEED_DIR:-}"
+	[ -n "$dir" ] && [ -f "$dir/.seeded-at" ] && [ -f "$dir/.seed" ] || return 1
+	[ "$(cat "$dir/.seed")" = "${DEMO_SEED:-1}" ] || return 1
+	at="$(cat "$dir/.seeded-at")"
+	case "$at" in *[!0-9]* | "") return 1 ;; esac
+	[ $(($(date +%s) - at)) -le "$max_secs" ]
 }
 
 secs=""
@@ -52,7 +69,12 @@ cleanup() {
 trap 'stop_children' TERM INT
 trap cleanup EXIT
 
-"$BIN" demo seed --seed "${DEMO_SEED:-1}"
+if baked_usable; then
+	cp -R "$APP_DEMO_SEED_DIR/." "$APP_DATA_DIR/"
+	rm -f "$APP_DATA_DIR/.seeded-at" "$APP_DATA_DIR/.seed"
+else
+	"$BIN" demo seed --seed "${DEMO_SEED:-1}"
+fi
 
 if [ -z "$secs" ]; then
 	"$BIN" demo serve &

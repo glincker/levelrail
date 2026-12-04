@@ -95,7 +95,7 @@ func (c *Client) RunOneShot(ctx context.Context, spec OneShotSpec) (OneShotResul
 		return OneShotResult{}, fmt.Errorf("docker: one-shot container %q: %w", spec.Name, ctx.Err())
 	}
 
-	logs, err := c.cli.ContainerLogs(ctx, resp.ID, container.LogsOptions{ShowStdout: true, ShowStderr: true})
+	logs, err := c.openLogs(ctx, resp.ID, container.LogsOptions{ShowStdout: true, ShowStderr: true})
 	if err != nil {
 		return OneShotResult{}, fmt.Errorf("docker: read one-shot container %q logs: %w", spec.Name, err)
 	}

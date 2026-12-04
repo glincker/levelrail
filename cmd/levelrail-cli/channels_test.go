@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -270,6 +271,10 @@ func TestRun_ChannelsCreate_MissingDestination(t *testing.T) {
 func newChannelUpdateEchoServer(t *testing.T, id string, gotBody *updateNotificationChannelRequest, gotPath *string) *httptest.Server {
 	t.Helper()
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			_, _ = io.WriteString(w, `[]`)
+			return
+		}
 		if gotPath != nil {
 			*gotPath = r.URL.Path
 		}

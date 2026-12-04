@@ -25,7 +25,7 @@ func runChannelsUpdate(prog string, args []string, stdout, stderr io.Writer, loo
 	fs.BoolVar(&notifyDeviceLogin, "notify-device-login", false, "send a link-only notice here when a CLI login is waiting for approval (never includes the code)")
 	fs.BoolVar(&notifyDeviceLoginExpired, "notify-device-login-expired", false, "send a link-only notice here when a pending CLI login expires unapproved (never includes the code)")
 	fs.StringVar(&messageTemplate, "message-template", "", "custom text for deploy and alert messages with {{app}}, {{author}}, {{commit}}, {{url}} variables (empty keeps the default)")
-	fs.BoolVar(&disabled, "disabled", false, "leave the channel disabled (default: enabled)")
+	fs.BoolVar(&disabled, "disabled", false, "disable the channel, or enable it with --disabled=false (omit to keep)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, channelsUpdateUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -65,9 +65,32 @@ func runChannelsUpdate(prog string, args []string, stdout, stderr io.Writer, loo
 	enabled := !disabled
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	updated, err := client.UpdateNotificationChannel(context.Background(), id, updateNotificationChannelRequest{
+	req := updateNotificationChannelRequest{
 		Name: name, Kind: kind, NotifyURL: resolvedURL, Enabled: &enabled, NotifyDeviceLogin: notifyDeviceLogin, NotifyDeviceLoginExpired: notifyDeviceLoginExpired, MessageTemplate: messageTemplate,
-	})
+	}
+	all, err := client.ListNotificationChannels(context.Background())
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read notification channel %q: %w", id, err))
+	}
+	for _, c := range all {
+		if c.ID != id {
+			continue
+		}
+		// Optional settings the caller did not pass keep their stored values.
+		if !flagWasSet(fs, "disabled") {
+			enabled = c.Enabled
+		}
+		if !flagWasSet(fs, "notify-device-login") {
+			req.NotifyDeviceLogin = c.NotifyDeviceLogin
+		}
+		if !flagWasSet(fs, "notify-device-login-expired") {
+			req.NotifyDeviceLoginExpired = c.NotifyDeviceLoginExpired
+		}
+		if !flagWasSet(fs, "message-template") {
+			req.MessageTemplate = c.MessageTemplate
+		}
+	}
+	updated, err := client.UpdateNotificationChannel(context.Background(), id, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update notification channel %q: %w", id, err))
 	}
@@ -109,7 +132,7 @@ Flags:
   --message-template string            custom text for deploy and alert messages with {{app}}, {{author}}, {{commit}}, {{url}} variables
   --notify-device-login                send a link-only notice here when a CLI login is waiting for approval (never the code)
   --notify-device-login-expired        send a link-only notice here when a pending CLI login expires unapproved (never the code)
-  --disabled                           leave the channel disabled (default: enabled)
+  --disabled                           disable the channel, --disabled=false enables, omit to keep
   --token string                       API token (default: %[2]s env var, then the credentials file)
   --api-url string                    control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string                    named credentials profile to read (overrides APP_PROFILE, default "default")

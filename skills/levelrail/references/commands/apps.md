@@ -1212,7 +1212,7 @@ Subcommands: clear, get, set
 ```
 Usage:
   levelrail-cli apps log-drain get <name> [flags]     show an app's configured log drain
-  levelrail-cli apps log-drain set <name> --type TYPE --target TARGET [flags]   configure a log drain
+  levelrail-cli apps log-drain set <name> [flags]   configure or change a log drain
   levelrail-cli apps log-drain clear <name> [flags]   remove an app's log drain
 
 Forwards an app's container logs to an external HTTP or syslog sink, in

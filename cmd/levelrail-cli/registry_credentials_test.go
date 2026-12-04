@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -15,6 +16,10 @@ func newRegistryCredentialEchoServer(t *testing.T, id string, gotPath, gotMethod
 	t.Helper()
 	gotBody := &createRegistryCredentialRequest{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			_, _ = io.WriteString(w, `{}`)
+			return
+		}
 		if gotPath != nil {
 			*gotPath = r.URL.Path
 		}

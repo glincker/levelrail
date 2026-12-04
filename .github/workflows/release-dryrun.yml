@@ -33,6 +33,12 @@ jobs:
       - name: Build
         run: scripts/release/web-build.sh
 
+      - name: Demo version bump self test
+        run: scripts/test-demo-bump.sh
+
+      - name: Demo pins a published release
+        run: scripts/release/demo-version.sh published-current
+
       - name: Release asset verifier self test
         run: scripts/test-release-verify.sh
 

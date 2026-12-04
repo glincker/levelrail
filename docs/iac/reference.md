@@ -126,6 +126,7 @@ No fields.
 | `spec.service.ordered` | object | no | Reserved, not yet scheduled. Settings for workload: ordered. |
 | `spec.service.perNode` | object | no | Reserved, not yet scheduled. Settings for workload: per-node. |
 | `spec.service.port` | integer | no | Container port the service listens on. |
+| `spec.service.processes` | object | no | Named processes run from this one build: web, release (gates the rollout) and workers. |
 | `spec.service.published_ports` | list of object | no | Ports bound straight on the host, bypassing the proxy (for UDP). |
 | `spec.service.replicas` | integer | no | Number of container replicas to run. |
 | `spec.service.resources` | object | no | CPU, memory and GPU limits for each container. |
