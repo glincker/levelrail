@@ -1,6 +1,7 @@
 package pipeline
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -85,7 +86,7 @@ func neededArtifactJobs(def *Definition, name string, j *Job) []string {
 }
 
 // materialize expands the definition into job and step rows for a run.
-func (e *Engine) materialize(run store.PipelineRun, def *Definition) ([]store.PipelineJob, error) {
+func (e *Engine) materialize(ctx context.Context, run store.PipelineRun, def *Definition) ([]store.PipelineJob, error) {
 	var rows []store.PipelineJob
 	order := def.JobOrder
 	if len(order) != len(def.Jobs) {
@@ -97,6 +98,10 @@ func (e *Engine) materialize(run store.PipelineRun, def *Definition) ([]store.Pi
 		if err != nil {
 			return nil, fmt.Errorf("job %q: %w", name, err)
 		}
+		if limit := e.maxParallel(ctx); jd.Parallel > limit {
+			return nil, fmt.Errorf("job %q: parallel is %d, the limit is %d", name, jd.Parallel, limit)
+		}
+		combos = shards(combos, jd.Parallel)
 		needs := implicitNeeds(def, name, jd)
 		needsJSON, _ := json.Marshal(needs)
 		for _, c := range combos {

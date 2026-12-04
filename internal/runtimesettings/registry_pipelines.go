@@ -25,6 +25,9 @@ const (
 	PipelineFinallyTimeoutDefault = 10 * time.Minute
 )
 
+// KeyPipelineMaxParallel caps the shards one job may declare with parallel.
+const KeyPipelineMaxParallel = "pipelines.max_parallel"
+
 // KeyPipelineServiceHealthTimeout is the longest wait for one job service to become healthy.
 const KeyPipelineServiceHealthTimeout = "pipelines.service_health_timeout"
 
@@ -42,6 +45,8 @@ func init() {
 	limit := func(key, env, def, title, desc string, lo, hi int) {
 		registerLimit(Definition{Key: key, Category: CategoryDeploys, Default: def, Env: env, Apply: ApplyLive, Title: title, Description: desc}, lo, hi)
 	}
+	limit(KeyPipelineMaxParallel, "APP_PIPELINE_MAX_PARALLEL", "16", "Pipeline jobs: most parallel shards",
+		"Most shards one job may declare with parallel, from 1 to 256. A run asking for more fails. A change applies to the next run.", 1, 256)
 	limit(KeyPipelineServiceMaxPerJob, "APP_PIPELINE_SERVICE_MAX_PER_JOB", "5", "Pipeline services: most per job",
 		"Most service containers one job may declare, from 1 to 20. A job with more fails. A change applies to the next job.", 1, 20)
 	limit(KeyPipelineServiceMemory, "APP_PIPELINE_SERVICE_MEMORY_MIB", "1024", "Pipeline services: default memory",

@@ -91,6 +91,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 		"PIPELINE_TRIGGER": jr.run.TriggerKind,
 	}
 	jr.triggerEnv(env)
+	shardEnv(env, jr.jd, jr.row.MatrixJSON)
 	if jr.jobStatus != "" {
 		env["PIPELINE_JOB_STATUS"] = jr.jobStatus
 	}

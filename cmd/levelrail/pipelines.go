@@ -115,6 +115,9 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		ServiceHealthTimeout: func(ctx context.Context) time.Duration {
 			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineServiceHealthTimeout)
 		},
+		MaxParallel: func(ctx context.Context) int {
+			return acts.settings.Limit(ctx, runtimesettings.KeyPipelineMaxParallel)
+		},
 		ServiceLimits: func(ctx context.Context) pipeline.ServiceLimits {
 			return pipelineServiceLimits(ctx, acts.settings)
 		},

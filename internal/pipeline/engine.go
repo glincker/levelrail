@@ -170,7 +170,7 @@ func (e *Engine) advance(ctx context.Context, run store.PipelineRun) error {
 		if err := e.checkGrant(ctx, run, def); err != nil {
 			return e.finishRun(ctx, run, store.PipelineStatusFailed, "privileged steps refused: "+err.Error())
 		}
-		rows, err := e.materialize(run, def)
+		rows, err := e.materialize(ctx, run, def)
 		if err != nil {
 			return e.finishRun(ctx, run, store.PipelineStatusFailed, err.Error())
 		}
