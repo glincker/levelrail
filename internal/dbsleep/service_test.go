@@ -17,6 +17,13 @@ type failingStore struct {
 	failSuspend bool
 }
 
+func (f *failingStore) SleepDatabase(ctx context.Context, name string, auto bool, since time.Time) (bool, error) {
+	if f.failSuspend {
+		return false, errors.New("disk full")
+	}
+	return f.DB.SleepDatabase(ctx, name, auto, since)
+}
+
 func (f *failingStore) UpdateDatabaseSuspended(ctx context.Context, name string, v bool) error {
 	if f.failSuspend {
 		return errors.New("disk full")
@@ -49,7 +56,7 @@ func TestSleepWake(t *testing.T) {
 		t.Fatal("sleep with a failing stop must error")
 	}
 	if m, _ := fs.GetDatabaseSleep(ctx, "shop"); m.Sleeping {
-		t.Fatal("failed stop must roll the mark back")
+		t.Fatal("failed stop must leave no mark")
 	}
 	fs.failSuspend = false
 

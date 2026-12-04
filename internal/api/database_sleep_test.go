@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/dbsleep"
 	"github.com/glincker/levelrail/internal/store"
@@ -106,5 +107,54 @@ func TestDatabaseSleepRefusesProtectedEnvironment(t *testing.T) {
 	}
 	if d, err := db.GetDesiredDatabase(ctx, "main"); err != nil || d.Suspended {
 		t.Fatalf("protected database was stopped: %+v, %v", d, err)
+	}
+}
+
+func TestDatabaseSleepEndsOnOtherStops(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveProject(ctx, store.Project{ID: "p1", Name: "one", CreatedAt: time.Now().UTC().Format(time.RFC3339)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateDatabaseProject(ctx, "main", "p1"); err != nil {
+		t.Fatal(err)
+	}
+	call := func(path, body string, want int) string {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/"+path, body))
+		if rec.Code != want {
+			t.Fatalf("%s = %d %s, want %d", path, rec.Code, rec.Body.String(), want)
+		}
+		return rec.Body.String()
+	}
+	for path, stop := range map[string]struct {
+		body string
+		code int
+	}{
+		"projects/p1/stop": {"", http.StatusOK},
+		"databases/bulk":   {`{"action":"stop","names":["main"],"confirm_count":1}`, http.StatusMultiStatus},
+	} {
+		call("databases/main/start", "", http.StatusOK)
+		call("databases/main/sleep/now", "", http.StatusOK)
+		out := call(path, stop.body, stop.code)
+		if strings.Contains(out, dbSkipStopped) {
+			t.Fatalf("%s skipped a sleeping database: %s", path, out)
+		}
+		d, err := db.GetDesiredDatabase(ctx, "main")
+		if err != nil || !d.Suspended {
+			t.Fatalf("%s: database = %+v, %v", path, d, err)
+		}
+		if mark, err := db.GetDatabaseSleep(ctx, "main"); err != nil || mark.Sleeping {
+			t.Fatalf("%s left the sleep mark: %+v, %v", path, mark, err)
+		}
+		call("databases/main/sleep/wake", "", http.StatusOK)
+		if d, err = db.GetDesiredDatabase(ctx, "main"); err != nil || !d.Suspended {
+			t.Fatalf("%s: wake started a stopped database: %+v, %v", path, d, err)
+		}
 	}
 }

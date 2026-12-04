@@ -276,7 +276,14 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 		}
 	case dbBulkStop:
 		if db.Suspended {
-			return skip(dbSkipStopped, "already stopped")
+			// A sleeping database is still stoppable: stopping it ends the sleep.
+			asleep, err := rt.databaseAsleep(ctx, name)
+			if err != nil {
+				return fail("sleep check", err)
+			}
+			if !asleep {
+				return skip(dbSkipStopped, "already stopped")
+			}
 		}
 		ref, err := rt.environments.EnvironmentOfDatabase(ctx, name)
 		if err != nil {

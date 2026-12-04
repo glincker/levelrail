@@ -56,6 +56,39 @@ func (db *DB) SetDatabaseSleeping(ctx context.Context, name string, sleeping, au
 	return nil
 }
 
+// SleepDatabase stops a running database and marks it asleep in one transaction. It reports
+// false, changing nothing, when the database is already suspended or gone.
+func (db *DB) SleepDatabase(ctx context.Context, name string, auto bool, since time.Time) (bool, error) {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("store: sleep database %q: begin: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `
+		UPDATE desired_databases SET suspended = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ? AND suspended = 0
+	`, name)
+	if err != nil {
+		return false, fmt.Errorf("store: sleep database %q: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: sleep database %q: rows affected: %w", name, err)
+	}
+	if n == 0 {
+		return false, nil
+	}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO database_sleep (name, sleeping, since, auto) VALUES (?, 1, ?, ?)
+		ON CONFLICT(name) DO UPDATE SET sleeping = 1, since = excluded.since, auto = excluded.auto
+	`, name, since.UTC().Format(appEventTimeFormat), auto); err != nil {
+		return false, fmt.Errorf("store: mark database %q asleep: %w", name, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("store: sleep database %q: commit: %w", name, err)
+	}
+	return true, nil
+}
+
 // SetDatabaseWakeReason records why name last woke.
 func (db *DB) SetDatabaseWakeReason(ctx context.Context, name, reason string) error {
 	if _, err := db.ExecContext(ctx, `UPDATE database_sleep SET last_wake_reason = ? WHERE name = ?`, reason, name); err != nil {

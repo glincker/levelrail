@@ -18,11 +18,8 @@ func TestDatabaseSleepStateAndEvents(t *testing.T) {
 	if err != nil || got.Sleeping {
 		t.Fatalf("fresh state = %+v, %v", got, err)
 	}
-	if err := db.SetDatabaseSleeping(ctx, "shared", true, false, now); err != nil {
-		t.Fatal(err)
-	}
-	if err := db.UpdateDatabaseSuspended(ctx, "shared", true); err != nil {
-		t.Fatal(err)
+	if slept, err := db.SleepDatabase(ctx, "shared", false, now); err != nil || !slept {
+		t.Fatalf("sleep = %v, %v", slept, err)
 	}
 	if got, _ = db.GetDatabaseSleep(ctx, "shared"); !got.Sleeping || !got.Since.Equal(now) {
 		t.Fatalf("after sleep = %+v", got)
@@ -32,6 +29,19 @@ func TestDatabaseSleepStateAndEvents(t *testing.T) {
 	}
 	if got, _ = db.GetDatabaseSleep(ctx, "shared"); got.Sleeping {
 		t.Fatalf("starting the database must end its sleep: %+v", got)
+	}
+
+	if _, err := db.SleepDatabase(ctx, "shared", false, now); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateDatabaseSuspended(ctx, "shared", true); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ = db.GetDatabaseSleep(ctx, "shared"); got.Sleeping {
+		t.Fatalf("a plain stop must end the sleep: %+v", got)
+	}
+	if slept, err := db.SleepDatabase(ctx, "shared", false, now); err != nil || slept {
+		t.Fatalf("a stopped database must not fall asleep: %v, %v", slept, err)
 	}
 
 	for _, kind := range []string{SleepResourceApp, SleepResourceDatabase} {

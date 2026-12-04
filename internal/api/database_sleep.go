@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -80,19 +81,14 @@ func (rt *Router) handleWakeDatabase(w http.ResponseWriter, r *http.Request) {
 	rt.writeDatabaseSleep(w, r, svc, name)
 }
 
-// endDatabaseSleep turns a sleeping database into a plainly stopped one after a manual stop.
-func (rt *Router) endDatabaseSleep(r *http.Request, name string) {
+// databaseAsleep reports whether a suspended database is asleep rather than stopped by hand.
+func (rt *Router) databaseAsleep(ctx context.Context, name string) (bool, error) {
 	s, ok := rt.databases.(dbsleep.Store)
 	if !ok {
-		return
+		return false, nil
 	}
-	mark, err := s.GetDatabaseSleep(r.Context(), name)
-	if err == nil && mark.Sleeping {
-		err = s.SetDatabaseSleeping(r.Context(), name, false, false, time.Time{})
-	}
-	if err != nil {
-		rt.logger.Warn("api: clear database sleep mark failed", slog.String("name", name), slog.String("error", err.Error()))
-	}
+	mark, err := s.GetDatabaseSleep(ctx, name)
+	return mark.Sleeping, err
 }
 
 func (rt *Router) writeDatabaseSleep(w http.ResponseWriter, r *http.Request, svc *dbsleep.Service, name string) {

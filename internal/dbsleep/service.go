@@ -21,6 +21,7 @@ type Store interface {
 	ListDatabaseBranchesByParent(ctx context.Context, parent string) ([]store.DatabaseBranch, error)
 	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)
 	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
+	SleepDatabase(ctx context.Context, name string, auto bool, since time.Time) (bool, error)
 	ListDesiredServices(ctx context.Context) ([]store.DesiredService, error)
 	EnvironmentOfDatabase(ctx context.Context, name string) (*store.EnvironmentRef, error)
 	GetDatabaseSleep(ctx context.Context, name string) (store.DatabaseSleep, error)
@@ -156,15 +157,12 @@ func (s *Service) Sleep(ctx context.Context, req Request) (bool, error) {
 		return false, &BlockedError{Blockers: blockers}
 	}
 	now := s.now()
-	// Mark first, so the database is never seen as merely stopped or failed.
-	if err := s.Store.SetDatabaseSleeping(ctx, req.Name, true, false, now); err != nil {
-		return false, fmt.Errorf("dbsleep: mark %q asleep: %w", req.Name, err)
-	}
-	if err := s.Store.UpdateDatabaseSuspended(ctx, req.Name, true); err != nil {
-		if rerr := s.Store.SetDatabaseSleeping(context.WithoutCancel(ctx), req.Name, false, false, now); rerr != nil {
-			s.log().Warn("dbsleep: sleep rollback failed", slog.String("database", req.Name), slog.String("error", rerr.Error()))
-		}
+	slept, err := s.Store.SleepDatabase(ctx, req.Name, false, now)
+	if err != nil {
 		return false, fmt.Errorf("dbsleep: stop %q: %w", req.Name, err)
+	}
+	if !slept {
+		return false, &BlockedError{Blockers: Evaluate(Facts{Stopped: true})}
 	}
 	s.record(ctx, req, store.SleepEvent{Kind: store.SleepEventSlept, At: now})
 	s.nudge()

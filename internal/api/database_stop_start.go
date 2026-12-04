@@ -26,7 +26,6 @@ func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return
 	}
-	rt.endDatabaseSleep(r, name)
 
 	rt.reloadAndWriteDatabase(w, r, name, "stop database")
 }
