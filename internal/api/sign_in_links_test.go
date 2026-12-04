@@ -141,3 +141,22 @@ func TestSignInOptions_CodeNeedsADeliveryChannel(t *testing.T) {
 		t.Fatal("an open session can receive a code")
 	}
 }
+
+// A token minted through the real route, as the CLI login gets one, must work end to end.
+func TestSignInLink_RouteMintedToken(t *testing.T) {
+	h := newCodeHarness(t, false)
+	created := h.send(http.MethodPost, "/api/v1/auth/tokens", `{"name":"cli","abilities":["read"]}`, "", h.userSession())
+	var tok struct {
+		Token string `json:"token"`
+	}
+	if err := json.Unmarshal(created.Body.Bytes(), &tok); err != nil || tok.Token == "" {
+		t.Fatalf("create token = %d: %s", created.Code, created.Body.String())
+	}
+	rec := mintSignInLink(h.rt, tok.Token, nil)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("mint = %d: %s", rec.Code, rec.Body.String())
+	}
+	if got := consumeSessionLinkRequest(t, h.rt, signInLinkSecret(t, rec)); got.Code != http.StatusOK {
+		t.Fatalf("consume = %d: %s", got.Code, got.Body.String())
+	}
+}
