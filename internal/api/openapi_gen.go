@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2576 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2581 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1292,6 +1292,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/alert-maintenance-windows", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateMaintenanceWindow", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/alert-maintenance-windows/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteMaintenanceWindow", Description: ""},
 	{Method: "PUT", Path: "/api/v1/alert-maintenance-windows/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleUpdateMaintenanceWindow", Description: ""},
+	{Method: "GET", Path: "/api/v1/alert-routes", Ability: "AbilityRead", Group: "Other", Handler: "handleListAlertRoutes", Description: ""},
+	{Method: "POST", Path: "/api/v1/alert-routes", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateAlertRoute", Description: ""},
+	{Method: "GET", Path: "/api/v1/alert-routes/preview", Ability: "AbilityRead", Group: "Other", Handler: "handlePreviewAlertRoutes", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/alert-routes/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteAlertRoute", Description: ""},
+	{Method: "PUT", Path: "/api/v1/alert-routes/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleUpdateAlertRoute", Description: ""},
 	{Method: "GET", Path: "/api/v1/alert-silences", Ability: "AbilityRead", Group: "Other", Handler: "handleListAlertSilences", Description: ""},
 	{Method: "POST", Path: "/api/v1/alert-silences", Ability: "AbilityWrite", Group: "Other", Handler: "handleCreateAlertSilence", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/alert-silences/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleExpireAlertSilence", Description: ""},
