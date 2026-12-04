@@ -1,13 +1,9 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CodeGlassIcon,
-  MonitorGlassIcon,
-  PackageGlassIcon,
-  XGlassIcon,
-} from '@thesvg/ui-react'
+import { CodeGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { DatabaseResource } from '../../types/databaseDetail'
+import { CONNECT_MODE_ICONS } from './connectIcons'
 
 const ConnectDialog = lazy(() =>
   import('./ConnectDialog').then((m) => ({ default: m.ConnectDialog })),
@@ -36,14 +32,14 @@ export function NewDatabaseConnectPanel({
   const choices = [
     {
       key: 'app',
-      icon: PackageGlassIcon,
+      icon: CONNECT_MODE_ICONS.internal,
       run: () => {
         jumpTo('connect-app')
       },
     },
     {
       key: 'computer',
-      icon: MonitorGlassIcon,
+      icon: CONNECT_MODE_ICONS.host,
       run: () => {
         setDialog(true)
       },

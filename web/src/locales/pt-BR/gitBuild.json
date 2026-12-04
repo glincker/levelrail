@@ -241,7 +241,11 @@
     "rawLogs": "Ver logs brutos",
     "envBy": "{{key}} {{action}} por {{actor}}",
     "envHint": "Contrato de env: {{key}} ({{reason}})",
-    "envAction": { "added": "adicionada", "changed": "alterada", "removed": "removida" },
+    "envAction": {
+      "added": "adicionada",
+      "changed": "alterada",
+      "removed": "removida"
+    },
     "exit": "Código de saída {{code}}",
     "healthOk": "Última verificação de saúde passou: {{target}}",
     "healthFailed": "Última verificação de saúde falhou: {{target}}",
@@ -254,5 +258,12 @@
       "no_signal": "Nenhuma causa clara foi registrada",
       "ok": "Nenhum problema encontrado"
     }
+  },
+  "aiHelp": {
+    "copy": "Copiar para meu agente de IA",
+    "copied": "Diagnóstico copiado com segredos ocultos",
+    "copyFailed": "Não foi possível copiar o diagnóstico",
+    "ask": "Perguntar ao assistente",
+    "seed": "Por que o deploy {{deploy}} do app {{app}} falhou? Verifique os logs e o diagnóstico e sugira uma correção."
   }
 }

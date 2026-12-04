@@ -33,6 +33,13 @@
     "hidePassword": "Masquer le mot de passe",
     "autoHide": "Se masque de nouveau après 30 secondes.",
     "placeholderNote": "Les extraits utilisent <password> tant que vous ne le révélez pas.",
+    "group": {
+      "frameworks": "Frameworks",
+      "languages": "Langages",
+      "config": "Configuration"
+    },
+    "passwordLinkedOnly": "Un mot de passe est requis et n'est pas affiché ici. Liez la base de données à une application pour qu'il soit défini, ou remplacez <password> vous-même.",
+    "selfSignedTls": "TLS utilise un certificat autosigné : votre client doit lui faire confiance.",
     "noPassword": "Pas de mot de passe : ce moteur fonctionne sans authentification sur son réseau privé.",
     "revealFailed": "Impossible de révéler le mot de passe",
     "url": "URL de connexion",

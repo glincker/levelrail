@@ -110,6 +110,8 @@ type databaseNetworkResponse struct {
 	Database string                  `json:"database"`
 	Running  bool                    `json:"running"`
 	Internal databaseInternalAddress `json:"internal"`
+	// PasswordRequired reports whether clients must authenticate; the value is never included.
+	PasswordRequired bool `json:"password_required"`
 	// Mesh is where apps on other nodes reach a remote database; absent when it runs beside the control plane.
 	Mesh      *databaseInternalAddress    `json:"mesh,omitempty"`
 	Networks  []databaseNetworkAttachment `json:"networks"`
@@ -278,7 +280,8 @@ func (rt *Router) handleGetDatabaseNetwork(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	state := rt.databaseContainerState(ctx, d)
-	port, _ := database.ContainerPort(d.Engine)
+	tlsEnabled := rt.databaseTLSEnabled(ctx, *d)
+	port := databaseClientPort(d.Engine, tlsEnabled)
 	resp := databaseNetworkResponse{
 		Database: d.Name, Running: state != nil && state.Running,
 		Internal: databaseInternalAddress{Host: database.ContainerName(d.Name), Port: port},
@@ -298,6 +301,7 @@ func (rt *Router) handleGetDatabaseNetwork(w http.ResponseWriter, r *http.Reques
 		resp.Verdict.Text = privateText(resp.Verdict.Clients)
 	}
 	rt.fillTLS(ctx, &resp, d, settings)
+	resp.PasswordRequired = rt.databasePasswordRequired(ctx, d)
 	resp.CanEdit = rt.stillAuthorized(ctx, r, AbilityRoot, databaseResourceFromPath(r))
 	writeJSON(w, http.StatusOK, resp)
 }
@@ -398,4 +402,30 @@ func (rt *Router) databaseMeshAddress(ctx context.Context, d *store.DesiredDatab
 		return nil
 	}
 	return &databaseInternalAddress{Host: application.DatabaseHost(d.Name, rt.meshZone), Port: port}
+}
+
+// databaseClientPort is the port a client should dial: a TLS-only Redis closes its plain port.
+func databaseClientPort(engine string, tlsEnabled bool) int {
+	if tlsPort, ok := database.TLSContainerPort(engine); ok && tlsEnabled {
+		return tlsPort
+	}
+	port, _ := database.ContainerPort(engine)
+	return port
+}
+
+// databasePasswordRequired: Redis-family passwords are optional, so only a stored one counts.
+func (rt *Router) databasePasswordRequired(ctx context.Context, d *store.DesiredDatabase) bool {
+	if !database.SupportsRedisPassword(d.Engine) {
+		_, ok := database.PasswordSecretKey(d.Engine)
+		return ok
+	}
+	if rt.secrets == nil {
+		return false
+	}
+	exists, err := rt.secrets.Exists(ctx, d.Name, database.RedisPasswordEnvKey)
+	if err != nil {
+		rt.logger.Warn("api: database network: password state unreadable", slog.String("name", d.Name), slog.String("error", err.Error()))
+		return false
+	}
+	return exists
 }

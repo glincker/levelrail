@@ -128,3 +128,54 @@ func TestSanitizeValue(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 }
+
+// Shaped like key material but generated, never a real secret.
+var fakeBody = strings.Repeat("Qk9HVVMrZmFrZS9rZXk0", 3) + "Ab1+"
+
+func TestRedactSecretShapes(t *testing.T) {
+	pgp := "-----BEGIN PGP " + "PRIVATE KEY BLOCK-----"
+	pgpEnd := "-----END PGP " + "PRIVATE KEY BLOCK-----"
+	begin := "-----BEGIN RSA " + "PRIVATE KEY-----"
+	end := "-----END RSA " + "PRIVATE KEY-----"
+	pw := "Zq9" + "fakepw"
+	tests := []struct{ name, in, leak string }{
+		{"pgp block", pgp + "\nVersion: x\n\n" + fakeBody + "\n=ab1+\n" + pgpEnd, fakeBody},
+		{"unterminated pgp", pgp + "\nVersion: x\n\n" + fakeBody, fakeBody},
+		{"prefixed lines", "build: " + begin + "\nbuild: " + fakeBody + "\nbuild: " + end, fakeBody},
+		{"mid key start", fakeBody + "\n" + fakeBody + "\nZm9v=\n" + end + "\ndone", fakeBody},
+		{"mid key short tail", "Zm9vYmFy" + pw + "\n" + end, pw},
+		{"at in password", "postgres://u:a@" + pw + "@db:5432/x", pw},
+		{"slash in password", "postgres://u:ab/" + pw + "@db:5432/x", pw},
+		{"at and slash", "redis://:" + pw + "@x/y@cache:6379", pw},
+		{"db pass", "DB_PASS=" + pw, pw},
+		{"bare pass", "pass=" + pw, pw},
+		{"json pass", `{"pass": "` + pw + `"}`, pw},
+		{"signing key", "SIGNING_KEY: " + pw, pw},
+		{"passphrase", "passphrase: " + pw, pw},
+	}
+	for _, tt := range tests {
+		if got := Redact(tt.in); strings.Contains(got, tt.leak) {
+			t.Errorf("%s: leaked in %q", tt.name, got)
+		}
+	}
+}
+
+func TestRedactKeepsOrdinaryLines(t *testing.T) {
+	begin := "-----BEGIN " + "PRIVATE KEY-----"
+	for _, in := range []string{
+		"--- PASS: TestThing (0.00s)",
+		"tests_passed: 12",
+		"GET http://localhost:3000/@vite/client 200",
+		"cloning ssh://git@example.com/org/repo.git",
+		"see https://example.com/docs/@scope/pkg",
+		"npm ERR! missing script: build",
+	} {
+		if got := Redact(in); got != in {
+			t.Errorf("over redacted %q to %q", in, got)
+		}
+	}
+	got := Redact("expected " + begin + "\nerror: no start line")
+	if !strings.Contains(got, "error: no start line") {
+		t.Errorf("a header mention swallowed the log: %q", got)
+	}
+}

@@ -73,7 +73,10 @@
       "postgres": "データベース",
       "uptime-kuma": "人気"
     },
-    "starterLabel": "クイックスタート"
+    "starterLabel": "クイックスタート",
+    "actionsLabel": "次のいずれかを試す",
+    "database": "データベースを作成",
+    "agent": "AI ツールを接続"
   },
   "card": {
     "title": "ダッシュボードをセットアップ",

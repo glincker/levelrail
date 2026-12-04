@@ -2690,7 +2690,38 @@
   },
   "agentsPage": {
     "description": "Conecte un agente de IA a esta instancia mediante MCP y administre los tokens que utiliza.",
-    "title": "Agentes"
+    "title": "Agentes",
+    "connector": {
+      "title": "Conectar un agente de IA",
+      "description": "Tres pasos: elige tu herramienta, crea un token limitado y observa la conexión.",
+      "client": "Elige tu cliente",
+      "token": "Crea un token limitado",
+      "connected": "Comprueba la conexión",
+      "mode": "Modo de herramientas",
+      "tools": "Herramientas",
+      "cost": "Tokens estimados",
+      "use": "Uso",
+      "config": "Configuración MCP",
+      "command": "Comando CLI",
+      "orCli": "O deja que la CLI escriba el archivo:",
+      "compare": "Comparar modos",
+      "agentName": "Nombre del agente",
+      "scope": "Alcance del token",
+      "create": "Crear token",
+      "creating": "Creando...",
+      "once": "Cópialo ahora. El token solo se muestra una vez.",
+      "exportLabel": "Definir la variable del token",
+      "createFirst": "Primero crea un token en el paso 2.",
+      "waiting": "Esperando la primera petición de este token. Abre tu cliente y pídele que liste tus apps.",
+      "seen": "Conectado. Último uso del token",
+      "revoked": "Este token fue revocado."
+    },
+    "access": {
+      "level": "Control de IA: {{level}}.",
+      "off": "Las peticiones de agentes se rechazarán hasta que actives el control de IA.",
+      "observeOnly": "Este nivel solo permite leer, los cambios con este token se rechazarán.",
+      "change": "Cambiar nivel"
+    }
   },
   "apiExplorerPage": {
     "description": "Explore y pruebe cada ruta HTTP registrada en esta instancia con su sesión actual. Las solicitudes se envían de verdad, igual que al llamar al endpoint con curl.",

@@ -2763,6 +2763,8 @@ Routes that do not fit an existing group.
 | GET | /api/v1/registries/dockerhub/tags | AbilityRead | handleDockerHubTagBrowse |
 | GET | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityRead | handleResourceAdvisorAuto |
 | PUT | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityWrite | handleResourceAdvisorAuto |
+| GET | /api/v1/iac/unmanaged | AbilityRead | handleIaCUnmanaged |
+| GET | /api/v1/topology | AbilityRead | handleGetTopology |
 | POST | /mcp | Public |  |
 
 ## See also

@@ -1213,9 +1213,10 @@
           "type": "array"
         },
         "mode": {
-          "description": "Egress mode; allowlist permits only the listed destinations.",
+          "description": "allowlist permits only the listed destinations; open removes the app's policy. Omit the block to leave it unmanaged.",
           "enum": [
-            "allowlist"
+            "allowlist",
+            "open"
           ]
         }
       },
@@ -1234,6 +1235,12 @@
         },
         "port": {
           "description": "Destination port.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "port_end": {
+          "description": "Closes a port range starting at port.",
           "maximum": 65535,
           "minimum": 1,
           "type": "integer"

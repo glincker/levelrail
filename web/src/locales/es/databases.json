@@ -33,6 +33,13 @@
     "hidePassword": "Ocultar contraseña",
     "autoHide": "Se oculta de nuevo tras 30 segundos.",
     "placeholderNote": "Los fragmentos usan <password> hasta que la reveles.",
+    "group": {
+      "frameworks": "Frameworks",
+      "languages": "Lenguajes",
+      "config": "Configuración"
+    },
+    "passwordLinkedOnly": "Se necesita una contraseña y no se muestra aquí. Vincula la base de datos a una app para que se configure, o sustituye <password> tú mismo.",
+    "selfSignedTls": "TLS usa un certificado autofirmado: tu cliente debe confiar en él.",
     "noPassword": "Sin contraseña: este motor funciona sin autenticación en su red privada.",
     "revealFailed": "No se pudo revelar la contraseña",
     "url": "URL de conexión",

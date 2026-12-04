@@ -74,6 +74,7 @@ func promptSpecs() []promptSpec {
 		securityReviewPrompt(),
 		migratePrompt(),
 		firstHourPrompt(),
+		firstRunPrompt(),
 	}
 }
 
@@ -221,7 +222,7 @@ func promptToolRefs() []string {
 	seen := map[string]struct{}{}
 	for _, names := range [][]string{
 		diagnoseRead, diagnoseWrite, planRead, planWrite, explainRead, optimizeRead,
-		securityRead, migrateRead, firstHourRead,
+		securityRead, migrateRead, firstHourRead, firstRunRead,
 	} {
 		for _, n := range names {
 			if _, dup := seen[n]; !dup {

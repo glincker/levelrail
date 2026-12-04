@@ -2491,7 +2491,38 @@
   },
   "agentsPage": {
     "title": "Agents",
-    "description": "Conecte um agent de IA a esta instância por MCP e gerencie os tokens que ele usa."
+    "description": "Conecte um agent de IA a esta instância por MCP e gerencie os tokens que ele usa.",
+    "connector": {
+      "title": "Conectar um agente de IA",
+      "description": "Três passos: escolha a ferramenta, crie um token limitado e veja a conexão.",
+      "client": "Escolha o cliente",
+      "token": "Crie um token limitado",
+      "connected": "Veja a conexão",
+      "mode": "Modo de ferramentas",
+      "tools": "Ferramentas",
+      "cost": "Tokens estimados",
+      "use": "Uso",
+      "config": "Configuração MCP",
+      "command": "Comando da CLI",
+      "orCli": "Ou deixe a CLI escrever o arquivo:",
+      "compare": "Comparar modos",
+      "agentName": "Nome do agente",
+      "scope": "Escopo do token",
+      "create": "Criar token",
+      "creating": "Criando...",
+      "once": "Copie agora. O token só é mostrado uma vez.",
+      "exportLabel": "Definir a variável do token",
+      "createFirst": "Crie primeiro um token no passo 2.",
+      "waiting": "Aguardando a primeira requisição deste token. Abra o cliente e peça a lista dos seus apps.",
+      "seen": "Conectado. Último uso do token",
+      "revoked": "Este token foi revogado."
+    },
+    "access": {
+      "level": "Controle de IA: {{level}}.",
+      "off": "Requisições de agentes serão recusadas até você ativar o controle de IA.",
+      "observeOnly": "Este nível permite apenas leitura, alterações com este token serão recusadas.",
+      "change": "Alterar nível"
+    }
   },
   "firewallPage": {
     "title": "Firewall",

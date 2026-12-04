@@ -2456,7 +2456,38 @@
   },
   "agentsPage": {
     "title": "Agents",
-    "description": "Connect an AI agent to this instance through MCP, and manage the tokens it uses."
+    "description": "Connect an AI agent to this instance through MCP, and manage the tokens it uses.",
+    "connector": {
+      "title": "Connect an AI agent",
+      "description": "Three steps: pick your tool, create a limited token, watch it connect.",
+      "client": "Pick your client",
+      "token": "Create a limited token",
+      "connected": "See it connect",
+      "mode": "Tool mode",
+      "tools": "Tools",
+      "cost": "Est. tokens",
+      "use": "Use it for",
+      "config": "MCP config",
+      "command": "CLI command",
+      "orCli": "Or let the CLI write the file:",
+      "compare": "Compare tool modes",
+      "agentName": "Agent name",
+      "scope": "Token scope",
+      "create": "Create token",
+      "creating": "Creating...",
+      "once": "Copy this now. The token is shown only once.",
+      "exportLabel": "Set the token variable",
+      "createFirst": "Create a token in step 2 first.",
+      "waiting": "Waiting for the first request from this token. Start your client and ask it to list your apps.",
+      "seen": "Connected. Token last used",
+      "revoked": "This token was revoked."
+    },
+    "access": {
+      "level": "AI control: {{level}}.",
+      "off": "Requests from agents will be refused until you turn AI control on.",
+      "observeOnly": "This level only allows reading, so changes from this token will be refused.",
+      "change": "Change level"
+    }
   },
   "firewallPage": {
     "title": "Firewall",

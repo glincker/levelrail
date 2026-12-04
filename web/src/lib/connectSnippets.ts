@@ -59,6 +59,8 @@ export interface ConnectInput {
   // null keeps the placeholder in every output.
   password: string | null
   tls: boolean
+  // Set for engines whose password is optional (Redis family) when one is stored.
+  passwordRequired?: boolean
 }
 
 export type ConnectSnippets = Partial<Record<ConnectFramework, string>>
@@ -163,7 +165,7 @@ export function connectUrl(i: ConnectInput): string {
     case 'mongodb':
       return `mongodb://${userUrl(i)}:${pwUrl(i)}@${addr}/${i.database}?authSource=${MONGO_AUTH_DB}&directConnection=true${mongoTlsQuery(i)}`
     case 'redis':
-      return `${i.tls ? 'rediss' : 'redis'}://${addr}`
+      return `${i.tls ? 'rediss' : 'redis'}://${i.passwordRequired ? `:${pwUrl(i)}@` : ''}${addr}`
     default:
       return addr
   }
@@ -274,6 +276,7 @@ function springProperties(i: ConnectInput): string {
     `spring.data.redis.host=${i.host}`,
     `spring.data.redis.port=${i.port}`,
   ]
+  if (i.passwordRequired) lines.push(`spring.data.redis.password=${pw(i)}`)
   if (i.tls) lines.push('spring.data.redis.ssl.enabled=true')
   return lines.join('\n')
 }
@@ -308,6 +311,7 @@ function springYaml(i: ConnectInput): string {
     `      host: ${i.host}`,
     `      port: ${i.port}`,
   ]
+  if (i.passwordRequired) lines.push(`      password: ${q(pw(i))}`)
   if (i.tls) lines.push('      ssl:', '        enabled: true')
   return lines.join('\n')
 }
@@ -367,7 +371,7 @@ function dotnetSnippet(i: ConnectInput): string {
       conn = connectUrl(i)
       break
     default:
-      conn = `${i.host}:${i.port}${i.tls ? ',ssl=true' : ''}`
+      conn = `${i.host}:${i.port}${i.passwordRequired ? `,password=${pw(i)}` : ''}${i.tls ? ',ssl=true' : ''}`
   }
   return JSON.stringify({ ConnectionStrings: { Default: conn } }, null, 2)
 }
@@ -378,7 +382,8 @@ export function envFile(i: ConnectInput): string {
   lines.push(`DB_HOST=${i.host}`, `DB_PORT=${i.port}`)
   if (i.database) lines.push(`DB_NAME=${i.database}`)
   if (i.user) lines.push(`DB_USER=${i.user}`)
-  if (connectHasPassword(i.engine)) lines.push(`DB_PASSWORD=${pw(i)}`)
+  if (connectHasPassword(i.engine) || i.passwordRequired)
+    lines.push(`DB_PASSWORD=${pw(i)}`)
   return lines.join('\n')
 }
 

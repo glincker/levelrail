@@ -15,6 +15,8 @@ const (
 	StepPublicAddress  StepID = "public_address"
 	StepGitProvider    StepID = "git_provider"
 	StepFirstApp       StepID = "first_app"
+	StepFirstDatabase  StepID = "first_database"
+	StepConnectAgent   StepID = "connect_agent"
 	StepAppDomain      StepID = "app_domain"
 	StepDNS            StepID = "dns"
 	StepTLS            StepID = "tls"
@@ -68,15 +70,18 @@ type Input struct {
 	// EmailConfigured and SignInApprover say a new browser can be approved
 	// without a dashboard that is already open: email can be sent, or a CLI
 	// token holds signin:approve.
-	EmailConfigured      bool
-	SignInApprover       bool
-	SecurityReviewed     bool
-	DashboardURL         string
-	ServerAddress        string
-	BehindProxy          bool
-	ACMEEnabled          bool
-	GitConnected         bool
-	Apps                 int
+	EmailConfigured  bool
+	SignInApprover   bool
+	SecurityReviewed bool
+	DashboardURL     string
+	ServerAddress    string
+	BehindProxy      bool
+	ACMEEnabled      bool
+	GitConnected     bool
+	Apps             int
+	Databases        int
+	// AgentConnected means a live agent token has been used at least once.
+	AgentConnected       bool
 	Domains              []DomainTLS
 	DNSProviderConnected bool
 	BackupTargets        int
@@ -141,6 +146,8 @@ type stepMeta struct {
 
 var catalog = []stepMeta{
 	{id: StepFirstApp, title: "Deploy your first app", minutes: 5, href: "/apps"},
+	{id: StepFirstDatabase, title: "Create your first database", optional: true, minutes: 3, href: "/databases"},
+	{id: StepConnectAgent, title: "Connect an AI agent", optional: true, minutes: 3, href: "/settings/agents"},
 	{id: StepAppDomain, title: "Put the app on your domain", minutes: 4, href: "/domains", needs: []StepID{StepFirstApp}},
 	{id: StepTLS, title: "Get a valid TLS certificate", minutes: 2, href: "/settings/certificates", needs: []StepID{StepAppDomain}},
 	{id: StepPublicAddress, title: "Set the public dashboard address", minutes: 3, href: "/settings/general"},
@@ -202,6 +209,10 @@ func derive(id StepID, in Input) verdict {
 		return flag(in.GitConnected)
 	case StepFirstApp:
 		return flag(in.Apps > 0)
+	case StepFirstDatabase:
+		return flag(in.Databases > 0)
+	case StepConnectAgent:
+		return flag(in.AgentConnected)
 	case StepAppDomain:
 		return flag(len(in.Domains) > 0)
 	case StepDNS:

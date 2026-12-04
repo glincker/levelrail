@@ -73,7 +73,10 @@
       "postgres": "Datenbank",
       "uptime-kuma": "Beliebt"
     },
-    "starterLabel": "Schnellstarts"
+    "starterLabel": "Schnellstarts",
+    "actionsLabel": "Probieren Sie eines davon",
+    "database": "Datenbank erstellen",
+    "agent": "KI-Werkzeug verbinden"
   },
   "card": {
     "title": "Dashboard einrichten",

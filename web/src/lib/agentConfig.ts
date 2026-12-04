@@ -1,4 +1,5 @@
 import type { Ability } from '../types/token'
+import modeCounts from './agentModes.gen.json'
 
 export const AGENT_TOKEN_ENV = 'APP_API_TOKEN'
 export const AGENT_URL_ENV = 'APP_API_URL'
@@ -13,35 +14,42 @@ export interface AgentMode {
   hint: string
 }
 
-// Counts and token estimates come from docs/agent-tooling-audit.md
-// (estimated size of the tools/list payload). They are estimates.
+// Generated from the MCP server (internal/mcptools/agent_modes_test.go).
+function counts(id: AgentModeId): Pick<AgentMode, 'tools' | 'tokens'> {
+  const c = modeCounts[id]
+  const n = (v: number) => v.toLocaleString('en-US')
+  if (c.tools === c.allTools) {
+    return { tools: n(c.tools), tokens: `about ${n(c.tokens)}` }
+  }
+  return {
+    tools: `${n(c.tools)} at start, ${n(c.allTools)} available`,
+    tokens: `about ${n(c.tokens)} to ${n(c.allTokens)}`,
+  }
+}
+
 export const AGENT_MODES: readonly AgentMode[] = [
   {
     id: 'agent-core',
     label: 'Agent core',
-    tools: 'about 15',
-    tokens: 'about 2,500',
+    ...counts('agent-core'),
     hint: 'Ship and debug one app. Smallest context cost, the default.',
   },
   {
     id: 'read-only',
     label: 'Read only',
-    tools: '109',
-    tokens: '41,600',
+    ...counts('read-only'),
     hint: 'Every read tool, nothing that changes state.',
   },
   {
     id: 'standard',
     label: 'Standard',
-    tools: '135',
-    tokens: '55,600',
+    ...counts('standard'),
     hint: 'Read and mutating tools, no destructive ones.',
   },
   {
     id: 'full',
     label: 'Full',
-    tools: '144',
-    tokens: '59,800',
+    ...counts('full'),
     hint: 'Every tool, including destructive ones.',
   },
 ]

@@ -159,7 +159,7 @@ func runApplyKind(prog, name string, diff bool, args []string, stdout, stderr io
 		return iacFail(c, err)
 	}
 	ctx := context.Background()
-	plan, err := c.client.PlanIaC(ctx, req)
+	plan, estimate, err := c.client.PlanIaCEstimated(ctx, req)
 	if err != nil {
 		return iacFail(c, err)
 	}
@@ -179,6 +179,9 @@ func runApplyKind(prog, name string, diff bool, args []string, stdout, stderr io
 		}
 	} else if !c.jsonOut {
 		printPlan(stdout, plan)
+	}
+	if !*af.summary && !c.jsonOut {
+		printPlanEstimate(stdout, estimate)
 	}
 	if *af.out != "" && plan.Summary.Error > 0 {
 		_, _ = fmt.Fprintln(stderr, "the plan has errors, so it was not saved to "+*af.out)

@@ -421,9 +421,8 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('models', 'AI models', '/models', glass('Cpu'), {
     feature: 'ai-models',
   }),
-  folded('assistant', 'AI assistant', '/ai-assistant', glass('Bot'), {
-    feature: 'ai-chat',
-  }),
+  // Unlocked on purpose: the page explains itself and can be switched on there.
+  folded('assistant', 'AI assistant', '/ai-assistant', glass('Bot')),
   folded('console', 'Console', '/terminal', glass('Terminal'), {
     feature: 'cli-console',
   }),

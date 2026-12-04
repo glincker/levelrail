@@ -42,6 +42,7 @@ Commands:
   init <template> [--dir D] [--set k=v] copy a starter stack into a directory
   list                                  list stacks
   show <name>                           one stack with its owned resources
+  unmanaged                             apps and databases no stack owns
   create <name> --project P|--scope install  create an empty stack
   plan <name> -f PATH [flags]           show what an apply would change
   apply <name> -f PATH [flags]          apply the files as a new revision
@@ -82,6 +83,8 @@ func runStack(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return stackInit(prog, rest, stdout, stderr)
 	case "list":
 		return stackList(prog, rest, stdout, stderr, lookupEnv)
+	case "unmanaged":
+		return stackUnmanaged(prog, rest, stdout, stderr, lookupEnv)
 	case "show":
 		return stackShow(prog, rest, stdout, stderr, lookupEnv)
 	case "create":

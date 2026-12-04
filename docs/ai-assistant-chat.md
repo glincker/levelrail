@@ -14,13 +14,13 @@ Source: `internal/ai`, `internal/api/ai_chat.go`, `internal/api/ai_settings.go`,
 ## Quick start in 3 steps
 
 <Steps>
-<Step title="Set the experimental flag">
+<Step title="Turn the assistant on">
 
-```bash
-APP_EXPERIMENTAL=ai-chat
-```
+Dashboard: open **AI assistant** in the nav and click **Turn on the assistant** (administrators only), or use Settings > Beta features.
 
-Restart the control plane. The **AI assistant** page now appears in the dashboard.
+CLI: `levelrail-cli settings beta-features set ai-chat on`
+
+It applies right away, with no restart.
 
 </Step>
 <Step title="Add your API key">
@@ -42,15 +42,11 @@ Dashboard: **AI assistant** in the nav. Ask "why did my last deploy fail?" or "s
 Two things are required.
 
 <Steps>
-<Step title="Turn on the experimental flag">
+<Step title="Turn on the ai-chat feature">
 
-The chat is gated behind `ai-chat` (see [Experimental features](/experimental-features)). Set this on the control plane:
+The chat is gated behind `ai-chat` (see [Experimental features](/experimental-features)). Switch it on from the **AI assistant** page, in Settings > Beta features, or with `levelrail-cli settings beta-features set ai-chat on`. It applies without a restart. `APP_EXPERIMENTAL=ai-chat` on the control plane also works, and a feature set that way cannot be switched off from the dashboard.
 
-```bash
-APP_EXPERIMENTAL=ai-chat
-```
-
-With the flag off (the default), every route under `/api/v1/ai/sessions` and `/api/v1/settings/ai-assistant` answers `404`, the dashboard hides the **AI assistant** nav entry and the `/ai-assistant` page, and the CLI hides `ai chat` and `ai sessions` from `--help` and completion.
+With the feature off (the default), every route under `/api/v1/ai/sessions` and `/api/v1/settings/ai-assistant` answers `404`, the **AI assistant** page only explains the feature and offers to turn it on, and the CLI hides `ai chat` and `ai sessions` from `--help` and completion.
 
 </Step>
 <Step title="Configure a provider key">
@@ -213,15 +209,13 @@ Everything here was tested against fake HTTP servers. No adapter has been run ag
 
 ## Troubleshooting
 
-### AI assistant page not showing or returns 404
+### The assistant says it is off or its API returns 404
 
-Likely cause: The `APP_EXPERIMENTAL=ai-chat` flag is not set, or the control plane was not restarted after setting it.
+Likely cause: the `ai-chat` feature is not switched on.
 
-How to confirm: Check the flag: `ps aux | grep levelrail | grep -i experimental` shows environment variables. Or try the API: `curl https://<control-plane>/api/v1/ai/sessions` should return a list (not 404).
+How to confirm: `levelrail-cli settings beta-features list` shows its state.
 
-Fix: Set `APP_EXPERIMENTAL=ai-chat` on the control plane and restart. Wait 10 seconds for the restart, then reload the dashboard page.
-
-Still stuck: Check control plane logs for startup errors: `lrail logs --since 1m | grep -i "ai\|experimental"`.
+Fix: turn it on from the **AI assistant** page, in Settings > Beta features, or with `levelrail-cli settings beta-features set ai-chat on`, then reload the page.
 
 ### "No usable AI provider is configured" when starting chat
 

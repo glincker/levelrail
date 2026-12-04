@@ -100,6 +100,7 @@ func buildSchema() ([]byte, error) {
 		}
 		defs[name] = def
 	}
+	extendEgress(defs)
 	env, _ := defs["envValue"].(map[string]any)
 	oneOf, _ := env["oneOf"].([]any)
 	env["oneOf"] = append(oneOf, secretRefEnv, fromRefEnv)
@@ -108,6 +109,22 @@ func buildSchema() ([]byte, error) {
 		return nil, fmt.Errorf("iac: encode merged schema: %w", err)
 	}
 	return append(out, '\n'), nil
+}
+
+// extendEgress adds what only resource files can say: port ranges, and open as the explicit clear.
+func extendEgress(defs map[string]any) {
+	props := func(def string) map[string]any {
+		d, _ := defs[def].(map[string]any)
+		p, _ := d["properties"].(map[string]any)
+		return p
+	}
+	if mode, _ := props("egress")["mode"].(map[string]any); mode != nil {
+		mode["enum"] = []any{spec.EgressModeAllowlist, egressModeOpen}
+		mode["description"] = "allowlist permits only the listed destinations; open removes the app's policy. Omit the block to leave it unmanaged."
+	}
+	if p := props("egressAllow"); p != nil {
+		p["port_end"] = map[string]any{"type": "integer", "minimum": 1, "maximum": 65535, "description": "Closes a port range starting at port."}
+	}
 }
 
 func compiledSchema() (*jsonschema.Schema, error) {

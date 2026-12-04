@@ -2419,7 +2419,38 @@
   },
   "agentsPage": {
     "title": "Agent",
-    "description": "通过 MCP 将 AI agent 连接到此实例，并管理它所使用的令牌。"
+    "description": "通过 MCP 将 AI agent 连接到此实例，并管理它所使用的令牌。",
+    "connector": {
+      "title": "连接 AI 代理",
+      "description": "三步完成: 选择工具, 创建受限令牌, 查看连接。",
+      "client": "选择客户端",
+      "token": "创建受限令牌",
+      "connected": "查看连接",
+      "mode": "工具模式",
+      "tools": "工具",
+      "cost": "预计令牌数",
+      "use": "用途",
+      "config": "MCP 配置",
+      "command": "CLI 命令",
+      "orCli": "或让 CLI 写入文件:",
+      "compare": "比较工具模式",
+      "agentName": "代理名称",
+      "scope": "令牌权限",
+      "create": "创建令牌",
+      "creating": "创建中...",
+      "once": "请立即复制。令牌只显示一次。",
+      "exportLabel": "设置令牌变量",
+      "createFirst": "请先在第 2 步创建令牌。",
+      "waiting": "正在等待此令牌的首个请求。启动客户端并让它列出你的应用。",
+      "seen": "已连接。令牌最近使用",
+      "revoked": "此令牌已撤销。"
+    },
+    "access": {
+      "level": "AI 控制: {{level}}。",
+      "off": "开启 AI 控制之前, 代理的请求会被拒绝。",
+      "observeOnly": "当前级别仅允许读取, 此令牌的更改会被拒绝。",
+      "change": "更改级别"
+    }
   },
   "firewallPage": {
     "title": "防火墙",

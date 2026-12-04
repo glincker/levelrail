@@ -80,6 +80,9 @@ func validateManifests(dir, only string) []result {
 		if err == nil && !catalog.LegacyManifestIDs()[m.ID] {
 			err = m.ValidateSubmission()
 		}
+		if err == nil {
+			err = checkHealthContract(m)
+		}
 		if err != nil {
 			r.OK, r.Reason = false, flatten(err)
 		}

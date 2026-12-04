@@ -255,3 +255,27 @@ describe('documentdb connect URL', () => {
     )
   })
 })
+
+describe('redis with a stored password', () => {
+  const input = {
+    engine: 'redis',
+    host: '127.0.0.1',
+    port: 6379,
+    database: '',
+    user: '',
+    password: null,
+    tls: true,
+    passwordRequired: true,
+  }
+
+  it('puts the placeholder into every config form', () => {
+    const s = buildConnectSnippets(input)
+    expect(s.url).toBe('rediss://:<password>@127.0.0.1:6379')
+    expect(s.springProperties).toContain(
+      'spring.data.redis.password=<password>',
+    )
+    expect(s.springYaml).toContain('password: "<password>"')
+    expect(s.dotnet).toContain('password=<password>')
+    expect(s.env).toContain('DB_PASSWORD=<password>')
+  })
+})

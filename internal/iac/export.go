@@ -88,6 +88,7 @@ type outService struct {
 	Tolerations    []placement.Toleration `yaml:"tolerations,omitempty"`
 	Affinity       *placement.Affinity    `yaml:"affinity,omitempty"`
 	DNS            *dnsFields             `yaml:"dns,omitempty"`
+	Egress         *egressFields          `yaml:"egress,omitempty"`
 	Volumes        []outVolume            `yaml:"volumes,omitempty"`
 }
 
@@ -332,6 +333,7 @@ func (e *exporter) app(ctx context.Context, l loader, a wireApp) error {
 	if f.DNS != nil {
 		svc.DNS = f.DNS
 	}
+	svc.Egress = f.Egress
 	if f.BindAddress != bindaddr.Default {
 		svc.BindAddress = f.BindAddress
 	}

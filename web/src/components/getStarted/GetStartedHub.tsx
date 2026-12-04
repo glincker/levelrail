@@ -29,6 +29,7 @@ import {
 import { CreateResourceWizard } from '../CreateResourceWizard'
 import { RuntimeSettingsReview } from './RuntimeSettingsReview'
 import { SampleAppButton } from './SampleAppButton'
+import { SampleProjectCard } from './SampleProjectCard'
 import { StepCard } from './StepCard'
 
 function errorMessage(err: unknown): string {
@@ -174,6 +175,8 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
           </p>
         ) : null}
       </section>
+
+      {isRoot ? <SampleProjectCard /> : null}
 
       {guide.hidden ? (
         <p className="text-sm text-muted-foreground">{t('actions.hidden')}</p>

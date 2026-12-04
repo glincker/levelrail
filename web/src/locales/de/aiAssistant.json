@@ -9,5 +9,26 @@
     "reject": "Ablehnen",
     "actingAs": "Handelt als {{user}}",
     "actingAsWithAbility": "Handelt als {{user}} mit {{abilities}}"
+  },
+  "page": {
+    "title": "KI-Assistent",
+    "description": "Liest Logs, Metriken und den Deployment-Verlauf. Fragt immer nach, bevor etwas bereitgestellt, zurückgesetzt oder neu gestartet wird.",
+    "noProvider": "Kein KI-Anbieter eingerichtet",
+    "noProviderBody": "Fügen Sie in den Einstellungen Ihren eigenen API-Schlüssel hinzu, um zu chatten.",
+    "configure": "KI-Assistent einrichten"
+  },
+  "off": {
+    "title": "Der KI-Assistent ist ausgeschaltet",
+    "points": {
+      "reads": "Er liest Apps, Logs, Metriken und den Deployment-Verlauf und erklärt, was schiefging.",
+      "confirms": "Er fragt nach Ihrer Bestätigung, bevor sich etwas ändert.",
+      "key": "Sie verwenden Ihren eigenen Schlüssel eines Modellanbieters."
+    },
+    "askAdmin": "Bitten Sie einen Administrator, ihn einzuschalten.",
+    "enable": "Assistenten einschalten",
+    "enabling": "Wird eingeschaltet",
+    "enabled": "KI-Assistent eingeschaltet",
+    "error": "Einschalten fehlgeschlagen: {{message}}",
+    "agents": "Stattdessen eigenes KI-Werkzeug verbinden"
   }
 }

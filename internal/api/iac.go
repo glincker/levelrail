@@ -51,8 +51,10 @@ type iacRequest struct {
 }
 
 type iacPlanResponse struct {
-	Plan   *iac.Plan   `json:"plan,omitempty"`
-	Issues []iac.Issue `json:"issues,omitempty"`
+	Plan *iac.Plan `json:"plan,omitempty"`
+	// Estimate is omitted when it cannot be computed; the plan never depends on it.
+	Estimate *iac.PlanEstimate `json:"estimate,omitempty"`
+	Issues   []iac.Issue       `json:"issues,omitempty"`
 }
 
 type iacApplyResponse struct {
@@ -158,7 +160,7 @@ func (rt *Router) handleIaCPlan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	plan := iac.PlanFor(st, res, opts)
-	writeJSON(w, http.StatusOK, iacPlanResponse{Plan: &plan})
+	writeJSON(w, http.StatusOK, iacPlanResponse{Plan: &plan, Estimate: rt.iacPlanEstimate(r, st, res, plan)})
 }
 
 func (rt *Router) handleIaCApply(w http.ResponseWriter, r *http.Request) {
