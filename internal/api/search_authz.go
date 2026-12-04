@@ -36,7 +36,7 @@ type searchAuthorizer struct {
 }
 
 func (a *searchAuthorizer) loadGroups() {
-	svcs, err := a.rt.apps.ListDesiredServices(a.r.Context())
+	svcs, err := a.rt.serviceMembership(a.r.Context())
 	if err != nil {
 		a.groupsErr = err
 		return
