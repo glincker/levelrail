@@ -62,6 +62,8 @@ type ComposeStackDeploy struct {
 	} `json:"notices,omitempty"`
 	Revision int      `json:"revision,omitempty"`
 	Skipped  []string `json:"skipped_services,omitempty"`
+	// Protection reports the backups a template install with protect scheduled, item by item.
+	Protection *TemplateInstallProtection `json:"protection,omitempty"`
 }
 
 // ComposeRollbackResult mirrors POST /api/v1/apps/{name}/compose/rollback.
@@ -120,6 +122,8 @@ type TemplateInstallRequest struct {
 	// NodeID pins the install to a node by id or name; NodeSelector takes key=value labels.
 	NodeID       string `json:"node_id,omitempty"`
 	NodeSelector string `json:"node_selector,omitempty"`
+	// Protect schedules backups for the stack's volumes and databases once it is installed.
+	Protect *TemplateProtectRequest `json:"protect,omitempty"`
 }
 
 // NodeRefFields splits a --node value into the node_id or node_selector request field.

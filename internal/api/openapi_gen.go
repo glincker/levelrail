@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2561 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2565 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -580,6 +580,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/service-templates/{id}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetServiceTemplate", Description: ""},
 	{Method: "POST", Path: "/api/v1/service-templates/{id}/deploy", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployServiceTemplateNow", Description: "One-click template deploy (handleDeployServiceTemplateNow): not scoped to an existing app (the app doesn't exist until this request creates it), same \"no resource to scope to yet\" shape as POST /api/v1/git/branches and POST /api/v1/build/detect below. AbilityDeploy, matching POST /api/v1/apps/{name}/compose above, since deployComposeBody is the same create-and-deploy core."},
 	{Method: "POST", Path: "/api/v1/service-templates/{id}/install", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleInstallServiceTemplate", Description: ""},
+	{Method: "POST", Path: "/api/v1/service-templates/{id}/install/plan", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePlanServiceTemplateInstall", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/log-drain", Ability: "AbilityWriteSensitive", Group: "Audit Log / Log Drain", Handler: "handleClearAppLogDrain", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/log-drain", Ability: "AbilityRead", Group: "Audit Log / Log Drain", Handler: "handleGetAppLogDrain", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/log-drain", Ability: "AbilityWriteSensitive", Group: "Audit Log / Log Drain", Handler: "handleSetAppLogDrain", Description: ""},

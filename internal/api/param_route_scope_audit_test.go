@@ -678,6 +678,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/sentry/api/{project}/store/":                                              "public or token-authenticated: handleSentryStore",
 	"POST /api/v1/service-templates/{id}/deploy":                                            "requireAbility, handler checks scope: handleDeployServiceTemplateNow",
 	"POST /api/v1/service-templates/{id}/install":                                           "requireAbility, handler checks scope: handleInstallServiceTemplate",
+	"POST /api/v1/service-templates/{id}/install/plan":                                      "requireAbility, handler checks scope: handlePlanServiceTemplateInstall",
 	"POST /api/v1/settings/ai-assistant/providers/{id}/test":                                "requireAbility, handler checks scope: handleTestAIProvider",
 	"POST /api/v1/settings/dns-providers/{provider}/test":                                   "requireAbility(AbilityRoot), global admin setting, no per-resource scope: handleTestDNSTokenProvider",
 	"POST /api/v1/settings/email/providers/{id}/promote":                                    "requireAbility, handler checks scope: handlePromoteEmailProvider",

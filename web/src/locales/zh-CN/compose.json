@@ -178,5 +178,33 @@
     "runNow": "立即运行",
     "runNowLabel": "立即在 {{service}} 上运行 {{name}}",
     "started": "已开始运行 {{id}}"
+  },
+  "protect": {
+    "title": "保护它",
+    "description": "安装后立即为其数据卷和数据库安排备份。",
+    "target": "备份目标",
+    "autoTarget": "自动选择",
+    "preview": "预览备份",
+    "noTarget": "还没有备份目标。",
+    "addTarget": "添加",
+    "localOnly": "仅本地存储：该机器丢失时备份也会丢失。",
+    "nodeOnly": "仅保存在单个节点磁盘上：该节点丢失时，这些备份也会丢失。",
+    "nothing": "此模板没有需要备份的数据。",
+    "unreported": "服务器未返回任何备份信息，请视为未安排任何备份。",
+    "missed_one": "{{count}} 项未备份。{{reason}}",
+    "missed_other": "{{count}} 项未备份。{{reason}}",
+    "kind": {
+      "volume": "数据卷",
+      "compose_database": "数据库转储",
+      "host_directory": "主机目录"
+    },
+    "status": {
+      "planned": "将安排",
+      "created": "已安排",
+      "gap": "无目标",
+      "denied": "无权限",
+      "failed": "失败",
+      "not_covered": "未覆盖"
+    }
   }
 }
