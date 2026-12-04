@@ -247,6 +247,8 @@ func (rt *Router) advisorNode(ctx context.Context, n resourceadvisor.Node, from,
 		}
 		n.MemoryAvailable = toAdvisorSamples(q(telemetry.MetricMemoryAvailableBytes))
 		n.SwapUsed = toAdvisorSamples(q(telemetry.MetricSwapUsedBytes))
+		n.CPUBusy = toAdvisorSamples(q(telemetry.MetricHostCPUBusyPercent))
+		n.CPUSteal = toAdvisorSamples(q(telemetry.MetricHostCPUStealPercent))
 		n.DiskUsed = toAdvisorSamples(q(telemetry.MetricDiskUsedBytes))
 		if total := q(telemetry.MetricDiskTotalBytes); len(total) > 0 {
 			n.DiskTotal = total[len(total)-1].Value

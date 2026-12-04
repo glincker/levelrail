@@ -82,6 +82,8 @@
     "consolidate_databases": "{{count}} 个小型 {{engine}} 数据库以独立实例运行",
     "disk_forecast": "{{node}} 上的磁盘约将在 {{eta}} 后写满",
     "reclaimable_disk": "{{node}} 上有 {{total}} 的未使用镜像和构建缓存",
+    "host_cpu_pressure": "{{node}} 上的 CPU 不足",
+    "host_cpu_steal": "虚拟机管理程序占用了 {{node}} 上 {{percent}}% 的 CPU 时间",
     "host_memory_pressure": "{{node}} 上的内存不足",
     "swap_in_use": "{{node}} 上正在使用 {{swap}} 的 swap",
     "top_consumers": "{{names}} 使用了 {{percent}}% 的容器内存",
