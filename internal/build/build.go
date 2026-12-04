@@ -423,7 +423,11 @@ func checkTarIndex(r io.Reader, tag string) (bool, error) {
 			named = true
 		}
 		ref, ok := m.Annotations["org.opencontainers.image.ref.name"]
-		if !ok || ref == tag || ref == full {
+		if !ok {
+			continue
+		}
+		if ref == tag || ref == full {
+			named = true
 			continue
 		}
 		// Without a containerd name the daemon imports ref.name verbatim, so a bare tag would name another image.

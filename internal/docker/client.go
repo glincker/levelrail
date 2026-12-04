@@ -1343,7 +1343,7 @@ func pullAuthHint(ref string, auth *RegistryAuth, err error) string {
 	}
 	host := RegistryHost(ref)
 	if auth == nil {
-		return fmt.Sprintf(" (no registry credential was sent: the app has none attached; attach one, or turn on the setting registry.match_credentials_by_host to use one saved for %s)", host)
+		return fmt.Sprintf(" (no registry credential was sent: attach one to the app, or save one for %s and make sure the setting registry.match_credentials_by_host is on)", host)
 	}
 	return fmt.Sprintf(" (a registry credential was sent to %s and refused: check that it is valid and can read this image)", host)
 }

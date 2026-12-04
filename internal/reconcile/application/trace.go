@@ -218,6 +218,8 @@ func traceRegistryAuth(ctx context.Context, tr *deploytrace.Tracer, desired *sto
 	case tr == nil:
 	case auth == nil:
 		tr.Note(ctx, deploytrace.StepRegistryAuth, store.TraceStatusSkipped, "NoCredential", "no registry credential configured, pulling anonymously")
+	case auth.Bearer != "":
+		tr.Note(ctx, deploytrace.StepRegistryAuth, store.TraceStatusDone, "", "pulling with a short lived token for the built-in registry")
 	case desired.RegistryCredentialID == "":
 		tr.Note(ctx, deploytrace.StepRegistryAuth, store.TraceStatusDone, "", "credential matched by registry host "+docker.RegistryHost(desired.Image)+" for user "+auth.Username)
 	default:
