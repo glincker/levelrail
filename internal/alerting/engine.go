@@ -1087,8 +1087,8 @@ func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
 	}
 }
 
-// sendEvent delivers ev and records the channel delivery. The error is
-// returned so NoiseControl can record the outcome; it is already logged.
+// sendEvent delivers ev and records each channel delivery. The returned error covers only the rule's
+// own delivery or planning, so a routed channel never blocks the rule's history or resolved notice.
 func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	r := ev.Rule
 	hasOwn := hasOwnDestination(r)
@@ -1115,11 +1115,10 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 		if e.noise != nil {
 			if err := e.noise.allowRoute(ctx, target, ev.Resolved, e.now()); err != nil {
 				recordDelivery(ctx, e.rules, e.logger, target.ChannelID, deliveryTrigger(ev), err)
-				errs = append(errs, err)
 				continue
 			}
 		}
-		errs = append(errs, e.deliverTo(ctx, out))
+		_ = e.deliverTo(ctx, out) // logged and recorded on the routed channel
 	}
 	return errors.Join(errs...)
 }

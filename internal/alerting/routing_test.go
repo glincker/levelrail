@@ -2,10 +2,12 @@ package alerting
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -109,6 +111,34 @@ func TestSendEventRouting(t *testing.T) {
 				t.Fatalf("got %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+type failingChannel struct{ id string }
+
+func (f failingChannel) Notify(_ context.Context, ev Event) error {
+	if ev.Rule.ChannelID == f.id {
+		return errors.New("boom")
+	}
+	return nil
+}
+
+func TestSendEventRouteFailuresStayPerChannel(t *testing.T) {
+	src := fakeRoutes{routes: []store.AlertRoute{{ID: "1", ChannelID: "a", Enabled: true}}}
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	e := &Engine{logger: logger, rules: noDeliveryStore{}, newNotifier: func(Rule) Notifier { return failingChannel{"a"} }}
+	e.noise = NewNoiseControl(NoiseConfig{RateLimit: 1, RateWindow: time.Hour}, nil, nil, logger)
+	e.SetAlertRouting(src, src)
+	for _, step := range []string{"routed send fails", "routed channel rate limited"} {
+		for _, channel := range []string{"own", ""} {
+			if err := e.sendEvent(context.Background(), Event{Rule: Rule{ID: "default-x", ResourceID: "service:web", ChannelID: channel}}); err != nil {
+				t.Fatalf("%s, own channel %q: %v", step, channel, err)
+			}
+		}
+	}
+	e.newNotifier = func(Rule) Notifier { return failingChannel{"own"} }
+	if err := e.sendEvent(context.Background(), Event{Rule: Rule{ID: "r", ResourceID: "service:web", ChannelID: "own"}}); err == nil {
+		t.Fatal("own delivery failure must still be reported")
 	}
 }
 
