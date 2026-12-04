@@ -1,6 +1,14 @@
 package docker
 
-import "testing"
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
 
 func TestRegistryAuthConfigAndPullKey(t *testing.T) {
 	basic := &RegistryAuth{Username: "u", Password: "p"}
@@ -16,5 +24,46 @@ func TestRegistryAuthConfigAndPullKey(t *testing.T) {
 	}
 	if pullKey("r", bearer) == pullKey("r", basic) {
 		t.Fatal("bearer and basic pulls must not share a key")
+	}
+}
+
+func TestPullImageSendsRegistryAuthHeader(t *testing.T) {
+	var header string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/_ping"):
+			w.Header().Set("Api-Version", "1.47")
+		case strings.HasSuffix(r.URL.Path, "/images/create"):
+			header = r.Header.Get("X-Registry-Auth")
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte(`{"message":"error from registry: unauthorized"}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("DOCKER_HOST", "tcp://"+strings.TrimPrefix(srv.URL, "http://"))
+	c, err := NewClient()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = c.Close() })
+
+	err = c.PullImage(context.Background(), "ghcr.io/org/pkg:v1", &RegistryAuth{Username: "bot", Password: "pat"})
+	if err == nil || !strings.Contains(err.Error(), "credential was sent to ghcr.io") {
+		t.Fatalf("PullImage() error = %v, want the refused-credential hint", err)
+	}
+	raw, derr := base64.URLEncoding.DecodeString(header)
+	if derr != nil {
+		t.Fatalf("X-Registry-Auth = %q, not base64: %v", header, derr)
+	}
+	var got struct{ Username, Password string }
+	if err := json.Unmarshal(raw, &got); err != nil || got.Username != "bot" || got.Password != "pat" {
+		t.Fatalf("X-Registry-Auth decoded = %s (err %v), want bot/pat", raw, err)
+	}
+
+	err = c.PullImage(context.Background(), "ghcr.io/org/pkg:v2", nil)
+	if err == nil || !strings.Contains(err.Error(), "no registry credential was sent") {
+		t.Fatalf("anonymous PullImage() error = %v, want the no-credential hint", err)
 	}
 }

@@ -47,6 +47,8 @@ type ServiceStore interface {
 	// registryCredential field (a name, spec.Build.RegistryCredential's
 	// own doc comment on why not an ID) at deploy time, in deployImage.
 	GetRegistryCredentialByName(ctx context.Context, name string) (store.RegistryCredential, error)
+	// GetRegistryCredentialByHost lets an image deploy with no named credential reuse the one saved for its registry.
+	GetRegistryCredentialByHost(ctx context.Context, host string) (store.RegistryCredential, error)
 	// GetDesiredDatabase resolves a { from: "<database>.<field>" } env
 	// var's database at deploy time (validateEnv), so an app referencing
 	// an unknown database fails the deploy itself rather than only
@@ -571,6 +573,10 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 			return "", fmt.Errorf("deploy: service %q: registry credential %q: %w", req.ServiceName, req.Service.Build.RegistryCredential, err)
 		}
 		desired.RegistryCredentialID = cred.ID
+	} else if cred, err := p.store.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image)); err == nil {
+		desired.RegistryCredentialID = cred.ID
+	} else if !errors.Is(err, store.ErrRegistryCredentialNotFound) {
+		return "", fmt.Errorf("deploy: service %q: find registry credential for %q: %w", req.ServiceName, desired.Image, err)
 	}
 	resolution, err := p.resolveImage(ctx, desired.Image, desired.RegistryCredentialID, req.RequireFreshImage)
 	if err != nil {

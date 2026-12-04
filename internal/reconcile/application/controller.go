@@ -77,6 +77,7 @@ type StorageTargetStore interface {
 // establishes just above. *store.DB satisfies this structurally.
 type RegistryCredentialStore interface {
 	GetRegistryCredential(ctx context.Context, id string) (store.RegistryCredential, error)
+	GetRegistryCredentialByHost(ctx context.Context, host string) (store.RegistryCredential, error)
 }
 
 // DatabaseAttachmentStore is the narrow surface this controller needs to
@@ -1557,13 +1558,11 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		// Survives a control plane restart so the stopped previous release can still be restored.
 		spec.Labels = mergeLabel(spec.Labels, releasedLabelKey, releasedLabelValue(released))
 	}
-	if desired.RegistryCredentialID != "" {
-		auth, err := c.resolveRegistryAuth(ctx, desired.RegistryCredentialID, desired.Image)
-		if err != nil {
-			return fmt.Errorf("resolve registry credential: %w", err)
-		}
-		spec.RegistryAuth = auth
+	auth, err := c.registryAuthForService(ctx, desired)
+	if err != nil {
+		return fmt.Errorf("resolve registry credential: %w", err)
 	}
+	spec.RegistryAuth = auth
 	traceRegistryAuth(ctx, tr, desired, spec.RegistryAuth)
 	if mesh := c.meshDNSFor(desired.NodeID); len(mesh) > 0 {
 		spec.DNS = prependMeshDNS(mesh, spec.DNS)
@@ -2327,6 +2326,26 @@ var StorageEnvKeys = []string{
 	envKeyS3Region,
 	envKeyS3AccessKey,
 	envKeyS3SecretKey,
+}
+
+// registryAuthForService returns the pull auth for desired: its attached credential, or else the
+// oldest stored credential for the image's registry host. A nil auth means an anonymous pull.
+func (c *Controller) registryAuthForService(ctx context.Context, desired *store.DesiredService) (*docker.RegistryAuth, error) {
+	id := desired.RegistryCredentialID
+	if id == "" {
+		if c.registryCreds == nil {
+			return nil, nil
+		}
+		cred, err := c.registryCreds.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))
+		if errors.Is(err, store.ErrRegistryCredentialNotFound) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("find registry credential for %q: %w", desired.Image, err)
+		}
+		id = cred.ID
+	}
+	return c.resolveRegistryAuth(ctx, id, desired.Image)
 }
 
 // resolveRegistryAuth resolves credentialID

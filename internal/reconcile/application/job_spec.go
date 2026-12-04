@@ -76,13 +76,11 @@ func (c *Controller) BuildJobSpec(ctx context.Context, desired *store.DesiredSer
 		}
 		spec.Resources = &merged
 	}
-	if desired.RegistryCredentialID != "" {
-		auth, err := c.resolveRegistryAuth(ctx, desired.RegistryCredentialID, desired.Image)
-		if err != nil {
-			return JobSpec{}, fmt.Errorf("resolve registry credential: %w", err)
-		}
-		spec.RegistryAuth = auth
+	auth, err := c.registryAuthForService(ctx, desired)
+	if err != nil {
+		return JobSpec{}, fmt.Errorf("resolve registry credential: %w", err)
 	}
+	spec.RegistryAuth = auth
 	if mesh := c.meshDNSFor(desired.NodeID); len(mesh) > 0 {
 		spec.DNS = mesh
 	}

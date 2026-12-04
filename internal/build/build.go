@@ -335,6 +335,7 @@ func spoolVerifiedTar(r io.Reader, tag string) (*os.File, error) {
 // verifyImageTarNames refuses a tar whose manifest.json or index.json name any image but tag, or appear twice.
 func verifyImageTarNames(tr *tar.Reader, tag string) error {
 	seen := map[string]bool{}
+	indexNamesTag := false
 	for {
 		h, err := tr.Next()
 		if err == io.EOF {
@@ -351,23 +352,29 @@ func verifyImageTarNames(tr *tar.Reader, tag string) error {
 			return fmt.Errorf("%w: the tar holds %s twice", ErrImageTagMismatch, name)
 		}
 		seen[name] = true
-		var check func(io.Reader, string) error
+		var checkErr error
 		switch name {
 		case "manifest.json":
-			check = checkTarManifest
+			checkErr = checkTarManifest(io.LimitReader(tr, 1<<20), tag)
 		case "index.json":
-			check = checkTarIndex
+			indexNamesTag, checkErr = checkTarIndex(io.LimitReader(tr, 1<<20), tag)
 		default:
 			return fmt.Errorf("%w: legacy repositories file is not accepted", ErrImageTagMismatch)
 		}
-		if err := check(io.LimitReader(tr, 1<<20), tag); err != nil {
-			return err
+		if checkErr != nil {
+			return checkErr
 		}
 	}
-	if !seen["manifest.json"] {
-		return fmt.Errorf("%w: the tar has no manifest", ErrImageTagMismatch)
+	// The containerd image store saves an OCI layout with only index.json, so it must name the tag itself.
+	switch {
+	case seen["manifest.json"]:
+		return nil
+	case seen["index.json"] && indexNamesTag:
+		return nil
+	case seen["index.json"]:
+		return fmt.Errorf("%w: the OCI index in the tar does not name %q", ErrImageTagMismatch, tag)
 	}
-	return nil
+	return fmt.Errorf("%w: the tar has neither manifest.json nor an OCI index.json, so it is not a docker image archive", ErrImageTagMismatch)
 }
 
 func checkTarManifest(r io.Reader, tag string) error {
@@ -389,14 +396,15 @@ func checkTarManifest(r io.Reader, tag string) error {
 }
 
 // checkTarIndex holds the OCI index names to tag too, since a containerd image store names images from them.
-func checkTarIndex(r io.Reader, tag string) error {
+// It reports whether some entry names tag.
+func checkTarIndex(r io.Reader, tag string) (bool, error) {
 	var idx struct {
 		Manifests []struct {
 			Annotations map[string]string `json:"annotations"`
 		} `json:"manifests"`
 	}
 	if err := json.NewDecoder(r).Decode(&idx); err != nil {
-		return fmt.Errorf("build: read image tar index: %w", err)
+		return false, fmt.Errorf("build: read image tar index: %w", err)
 	}
 	short := ""
 	if named, err := reference.ParseNormalizedNamed(tag); err == nil {
@@ -404,15 +412,19 @@ func checkTarIndex(r io.Reader, tag string) error {
 			short = tagged.Tag()
 		}
 	}
+	named := false
 	for _, m := range idx.Manifests {
-		if n, ok := m.Annotations["io.containerd.image.name"]; ok && !sameImageRef(n, tag) {
-			return fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
+		if n, ok := m.Annotations["io.containerd.image.name"]; ok {
+			if !sameImageRef(n, tag) {
+				return false, fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
+			}
+			named = true
 		}
 		if n, ok := m.Annotations["org.opencontainers.image.ref.name"]; ok && n != short && !sameImageRef(n, tag) {
-			return fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
+			return false, fmt.Errorf("%w: want only %q", ErrImageTagMismatch, tag)
 		}
 	}
-	return nil
+	return named, nil
 }
 
 // sameImageRef compares two references after normalizing the default registry and tag.

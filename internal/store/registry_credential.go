@@ -108,6 +108,19 @@ func (db *DB) GetRegistryCredentialByName(ctx context.Context, name string) (Reg
 	return c, nil
 }
 
+// GetRegistryCredentialByHost returns the oldest credential saved for this registry host,
+// compared case-insensitively, or ErrRegistryCredentialNotFound.
+func (db *DB) GetRegistryCredentialByHost(ctx context.Context, host string) (RegistryCredential, error) {
+	c, err := scanRegistryCredential(db.QueryRowContext(ctx, `SELECT `+registryCredentialColumns+` FROM registry_credentials WHERE lower(registry_host) = lower(?) ORDER BY created_at, id LIMIT 1`, host))
+	if errors.Is(err, sql.ErrNoRows) {
+		return RegistryCredential{}, ErrRegistryCredentialNotFound
+	}
+	if err != nil {
+		return RegistryCredential{}, fmt.Errorf("store: get registry credential by host %q: %w", host, err)
+	}
+	return c, nil
+}
+
 // ListRegistryCredentials returns every registry credential, oldest
 // first.
 func (db *DB) ListRegistryCredentials(ctx context.Context) ([]RegistryCredential, error) {

@@ -2179,6 +2179,15 @@ func (f *fakeRegistryCredentialStore) GetRegistryCredential(_ context.Context, i
 	return cred, nil
 }
 
+func (f *fakeRegistryCredentialStore) GetRegistryCredentialByHost(_ context.Context, host string) (store.RegistryCredential, error) {
+	for _, cred := range f.credentials {
+		if strings.EqualFold(cred.RegistryHost, host) {
+			return cred, nil
+		}
+	}
+	return store.RegistryCredential{}, store.ErrRegistryCredentialNotFound
+}
+
 func TestController_Reconcile_RegistryCredential_ResolvedIntoPullAuth(t *testing.T) {
 	rt := newFakeRuntime(0)
 	credStore := &fakeRegistryCredentialStore{credentials: map[string]store.RegistryCredential{
@@ -2202,6 +2211,39 @@ func TestController_Reconcile_RegistryCredential_ResolvedIntoPullAuth(t *testing
 	}
 	if auth.Username != "bot" || auth.Password != "gh-token-real" {
 		t.Errorf("RegistryAuth = %+v, want Username=bot Password=gh-token-real", auth)
+	}
+}
+
+func TestController_Reconcile_RegistryCredential_MatchedByImageHost(t *testing.T) {
+	credStore := &fakeRegistryCredentialStore{credentials: map[string]store.RegistryCredential{
+		"regcred_1": {ID: "regcred_1", Name: "ghcr-bot", RegistryHost: "ghcr.io", Username: "bot"},
+	}}
+	secretResolver := newFakeSecretResolver(map[string]string{ //nolint:gosec // fake fixture, not a real credential
+		"registry-credential/regcred_1/password": "gh-token-real",
+	})
+	for _, tc := range []struct {
+		image    string
+		wantUser string
+	}{
+		{"ghcr.io/org/app:v1", "bot"},
+		{"docker.io/org/app:v1", ""},
+	} {
+		t.Run(tc.image, func(t *testing.T) {
+			rt := newFakeRuntime(0)
+			desired := &store.DesiredService{Name: "web", Image: tc.image, Port: 80}
+			c := New("web", &fakeStore{svc: desired}, rt, WithRegistryCredentials(credStore), WithSecretResolver(secretResolver))
+
+			if _, err := c.Reconcile(context.Background()); err != nil {
+				t.Fatalf("Reconcile() error = %v", err)
+			}
+			auth := rt.lastCreateSpec.RegistryAuth
+			switch {
+			case tc.wantUser == "" && auth != nil:
+				t.Errorf("RegistryAuth = %+v, want an anonymous pull for a host with no credential", auth)
+			case tc.wantUser != "" && (auth == nil || auth.Username != tc.wantUser || auth.Password != "gh-token-real"):
+				t.Errorf("RegistryAuth = %+v, want the stored ghcr.io credential", auth)
+			}
+		})
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -62,6 +63,42 @@ func TestSpoolVerifiedTarRefusesMissingManifest(t *testing.T) {
 	tw := tar.NewWriter(&buf)
 	_ = tw.Close()
 	if _, err := spoolVerifiedTar(&buf, "app:v1"); !errors.Is(err, ErrImageTagMismatch) {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestSpoolVerifiedTarAcceptsOCILayoutWithoutManifest(t *testing.T) {
+	const want = "reg.example:5000/app:v1"
+	layout := [2]string{"oci-layout", `{"imageLayoutVersion":"1.0.0"}`}
+	cases := map[string]struct {
+		index   string
+		wantErr string
+	}{
+		"names the tag":  {`{"manifests":[{"annotations":{"io.containerd.image.name":"reg.example:5000/app:v1","org.opencontainers.image.ref.name":"v1"}}]}`, ""},
+		"names no image": {`{"manifests":[{"annotations":{}}]}`, "does not name"},
+		"names another":  {`{"manifests":[{"annotations":{"io.containerd.image.name":"evil/other:v1"}}]}`, "want only"},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			f, err := spoolVerifiedTar(entriesTar(t, layout, [2]string{"index.json", tc.index}), want)
+			if tc.wantErr == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				_ = f.Close()
+				_ = os.Remove(f.Name())
+				return
+			}
+			if !errors.Is(err, ErrImageTagMismatch) || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("err = %v, want a tag mismatch containing %q", err, tc.wantErr)
+			}
+		})
+	}
+}
+
+func TestSpoolVerifiedTarNamesTheRealCauseWhenNoManifest(t *testing.T) {
+	_, err := spoolVerifiedTar(entriesTar(t, [2]string{"hello.txt", "x"}), "app:v1")
+	if !errors.Is(err, ErrImageTagMismatch) || !strings.Contains(err.Error(), "neither manifest.json nor an OCI index.json") {
 		t.Fatalf("err = %v", err)
 	}
 }

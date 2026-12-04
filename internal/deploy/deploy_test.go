@@ -93,6 +93,15 @@ type fakeServiceStore struct {
 	databases map[string]store.DesiredDatabase
 }
 
+func (f *fakeServiceStore) GetRegistryCredentialByHost(_ context.Context, host string) (store.RegistryCredential, error) {
+	for _, cred := range f.registryCredentials {
+		if strings.EqualFold(cred.RegistryHost, host) {
+			return cred, nil
+		}
+	}
+	return store.RegistryCredential{}, store.ErrRegistryCredentialNotFound
+}
+
 func (f *fakeServiceStore) GetRegistryCredentialByName(_ context.Context, name string) (store.RegistryCredential, error) {
 	cred, ok := f.registryCredentials[name]
 	if !ok {
@@ -410,6 +419,25 @@ func TestPipeline_Deploy_Image_RegistryCredential_Resolved(t *testing.T) {
 	}
 	if svcStore.saved.RegistryCredentialID != "regcred_abc123" {
 		t.Errorf("saved.RegistryCredentialID = %q, want %q", svcStore.saved.RegistryCredentialID, "regcred_abc123")
+	}
+}
+
+func TestPipeline_Deploy_Image_RegistryCredential_MatchedByImageHost(t *testing.T) {
+	svcStore := &fakeServiceStore{
+		registryCredentials: map[string]store.RegistryCredential{
+			"ghcr-bot": {ID: "regcred_abc123", Name: "ghcr-bot", RegistryHost: "ghcr.io", Username: "bot"},
+		},
+	}
+	p := New(&fakeBuilder{}, svcStore)
+
+	svc := imageService()
+	svc.Build.Image = "ghcr.io/org/pkg:v2"
+
+	if _, err := p.Deploy(context.Background(), Request{ServiceName: "web", Service: svc}, nil); err != nil {
+		t.Fatalf("Deploy() error = %v", err)
+	}
+	if svcStore.saved.RegistryCredentialID != "regcred_abc123" {
+		t.Errorf("saved.RegistryCredentialID = %q, want the ghcr.io credential", svcStore.saved.RegistryCredentialID)
 	}
 }
 

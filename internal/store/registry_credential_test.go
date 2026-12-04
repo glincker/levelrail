@@ -195,3 +195,30 @@ func TestDesiredService_RegistryCredentialID_RoundTrips(t *testing.T) {
 		t.Errorf("RegistryCredentialID = %q, want %q", got.RegistryCredentialID, "regcred_abc")
 	}
 }
+
+func TestGetRegistryCredentialByHost(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+
+	older := newTestRegistryCredential()
+	newer := older
+	newer.ID, newer.Name, newer.CreatedAt = "regcred_test2", "ghcr-other", "2026-09-01T00:00:00Z"
+	other := older
+	other.ID, other.Name, other.RegistryHost = "regcred_test3", "hub", "docker.io"
+	for _, c := range []RegistryCredential{newer, older, other} {
+		if err := db.SaveRegistryCredential(ctx, c); err != nil {
+			t.Fatalf("SaveRegistryCredential() error = %v", err)
+		}
+	}
+
+	got, err := db.GetRegistryCredentialByHost(ctx, "GHCR.io")
+	if err != nil {
+		t.Fatalf("GetRegistryCredentialByHost() error = %v", err)
+	}
+	if got.ID != older.ID {
+		t.Errorf("GetRegistryCredentialByHost() = %q, want the oldest %q", got.ID, older.ID)
+	}
+	if _, err := db.GetRegistryCredentialByHost(ctx, "quay.io"); !errors.Is(err, ErrRegistryCredentialNotFound) {
+		t.Errorf("unknown host error = %v, want ErrRegistryCredentialNotFound", err)
+	}
+}
