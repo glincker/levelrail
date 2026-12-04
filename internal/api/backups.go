@@ -301,6 +301,10 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 	if !ok || refuseNoBackups(w, db.Engine) || rt.refuseLowDisk(w, diskguard.OpBackup) {
 		return
 	}
+	if db.Suspended {
+		writeError(w, http.StatusConflict, msgBackupStoppedDatabase)
+		return
+	}
 
 	var req triggerBackupRequest
 	if !decodeReq(w, r, &req) {
@@ -339,6 +343,8 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 		Label:        label,
 	})
 }
+
+const msgBackupStoppedDatabase = "database is stopped, start it before taking a backup"
 
 const (
 	defaultBackupHistoryLimit = 50
