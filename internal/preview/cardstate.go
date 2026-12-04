@@ -43,19 +43,23 @@ func (m *Manager) CardStates(ctx context.Context, apps []string) (map[string]Car
 			shot[r.App] = r
 		}
 	}
+	reads, err := m.cardReads(ctx)
+	if err != nil {
+		return nil, err
+	}
 	out := make(map[string]CardState, len(apps))
 	for _, app := range apps {
-		out[app] = m.cardState(ctx, app, shot, latest)
+		out[app] = m.cardState(ctx, app, reads, shot, latest)
 	}
 	return out, nil
 }
 
-func (m *Manager) cardState(ctx context.Context, app string, shot, anyRec map[string]Record) CardState {
+func (m *Manager) cardState(ctx context.Context, app string, reads cardReads, shot, anyRec map[string]Record) CardState {
 	st := CardState{State: StateNone}
 	if r, ok := anyRec[app]; ok {
 		st.Record = &r
 	}
-	s, err := m.Settings(ctx, app)
+	s, err := reads.settings(ctx, app)
 	if err != nil || !m.cfg.Enabled || s.Mode == ModeOff {
 		return st
 	}
@@ -76,7 +80,7 @@ func (m *Manager) cardState(ctx context.Context, app string, shot, anyRec map[st
 	case m.isQueued(app):
 		st.State = StateQueued
 	default:
-		if reason, _ := m.deps.Store.GetPreviewState(ctx, failKeyPrefix+app); reason != "" {
+		if reason := reads.failure(ctx, app); reason != "" {
 			st.State, st.Reason = StateFailed, reason
 		} else if m.intervalOK(app) {
 			st.State = StateQueued
@@ -113,4 +117,45 @@ func (m *Manager) isQueued(app string) bool {
 		}
 	}
 	return false
+}
+
+// cardBatchStore is the optional surface that answers a whole list in two reads; *SQLStore has it.
+type cardBatchStore interface {
+	ListPreviewSettings(ctx context.Context) (map[string]AppSettings, error)
+	ListPreviewState(ctx context.Context, prefix string) (map[string]string, error)
+}
+
+// cardReads answers the per app lookups of one CardStates call.
+type cardReads struct {
+	settings func(ctx context.Context, app string) (AppSettings, error)
+	failure  func(ctx context.Context, app string) string
+}
+
+func (m *Manager) cardReads(ctx context.Context) (cardReads, error) {
+	bs, ok := m.deps.Store.(cardBatchStore)
+	if !ok {
+		return cardReads{settings: m.Settings, failure: func(ctx context.Context, app string) string {
+			reason, _ := m.deps.Store.GetPreviewState(ctx, failKeyPrefix+app)
+			return reason
+		}}, nil
+	}
+	all, err := bs.ListPreviewSettings(ctx)
+	if err != nil {
+		return cardReads{}, fmt.Errorf("preview: list settings: %w", err)
+	}
+	failures, err := bs.ListPreviewState(ctx, failKeyPrefix)
+	if err != nil {
+		return cardReads{}, fmt.Errorf("preview: list failures: %w", err)
+	}
+	defaultMode := m.live(ctx).DefaultMode
+	return cardReads{
+		settings: func(_ context.Context, app string) (AppSettings, error) {
+			s, found := all[app]
+			if !found {
+				s = AppSettings{Path: DefaultPath}
+			}
+			return withDefaults(s, app, defaultMode), nil
+		},
+		failure: func(_ context.Context, app string) string { return failures[failKeyPrefix+app] },
+	}, nil
 }

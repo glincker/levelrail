@@ -80,6 +80,8 @@ type DetailQuery struct {
 	Limit      int
 	// IDs, when set, keeps only these containers, applied before Limit.
 	IDs []string
+	// SkipImageDigests saves one image read per container for callers that never show digests.
+	SkipImageDigests bool
 }
 
 // ContainerDetailInspector is optional, discovered by type assertion like
@@ -125,7 +127,7 @@ func (c *Client) InspectContainerDetails(ctx context.Context, q DetailQuery) ([]
 		if d.InstanceID != q.LabelValue {
 			continue
 		}
-		if rd, ok := digests[d.ImageID]; ok {
+		if rd, ok := digests[d.ImageID]; ok || q.SkipImageDigests {
 			d.RepoDigests = rd
 		} else if d.ImageID != "" {
 			if img, err := c.cli.ImageInspect(ctx, d.ImageID); err == nil {

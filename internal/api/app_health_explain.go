@@ -83,7 +83,7 @@ func (rt *Router) handleGetAppHealthExplain(w http.ResponseWriter, r *http.Reque
 	}
 	out := appHealthExplainResource{AppName: name, ComputedAt: time.Now().UTC()}
 
-	if n, ok := rt.liveRestarts(ctx, *svc); ok {
+	if n, ok := rt.liveRestarts(ctx, *svc, rt.summaryInstanceID(ctx)); ok {
 		out.Restarts = &n
 	}
 	if rt.alertRules != nil {
