@@ -966,6 +966,7 @@ var Operations = map[string]Operation{
 	"handleGetDatabaseDataCopy":                {Method: "GET", Path: "/api/v1/imports/platform/databases/{name}", HasBody: false, Stream: false},
 	"handleGetDatabaseEngineStats":             {Method: "GET", Path: "/api/v1/databases/{name}/engine-stats", HasBody: false, Stream: false},
 	"handleGetDatabaseExplorerCapabilities":    {Method: "GET", Path: "/api/v1/databases/{name}/explorer/capabilities", HasBody: false, Stream: false},
+	"handleGetDatabaseHealthFigures":           {Method: "GET", Path: "/api/v1/databases/{name}/health-figures", HasBody: false, Stream: false},
 	"handleGetDatabaseKey":                     {Method: "GET", Path: "/api/v1/databases/{name}/key", HasBody: false, Stream: false},
 	"handleGetDatabaseMasking":                 {Method: "GET", Path: "/api/v1/databases/{name}/masking", HasBody: false, Stream: false},
 	"handleGetDatabaseNetwork":                 {Method: "GET", Path: "/api/v1/databases/{name}/network", HasBody: false, Stream: false},

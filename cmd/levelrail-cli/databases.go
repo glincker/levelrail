@@ -53,6 +53,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesBulk(prog, rest, stdout, stderr, lookupEnv)
 	case "resource-recommendation":
 		return runDatabasesResourceRecommendation(prog, rest, stdout, stderr, lookupEnv)
+	case "health":
+		return runDatabasesHealth(prog, rest, stdout, stderr, lookupEnv)
 	case "metrics":
 		return runDatabasesMetrics(prog, rest, stdout, stderr, lookupEnv)
 	case "logs":
@@ -191,6 +193,7 @@ func databasesUsage(prog string) string {
   %[1]s databases bulk start|stop|backup <names...|--selector S> [--dry-run] [--confirm-count N]  one audited call for many databases
   %[1]s databases resource-recommendation <name> [flags]  suggest memory/CPU limits from historical usage
   %[1]s databases metrics <name> --metric NAME [flags]  query a database's metric time series
+  %[1]s databases health <name> [flags]   latest connections, cache hit ratio and long running queries
   %[1]s databases logs <name> [flags]     search a database's stored log entries
   %[1]s databases slow-queries <name> [flags]  list a Postgres/MySQL database's slow query log
   %[1]s databases schema <name> [--columns] [flags]  browse schemas, tables, columns, indexes

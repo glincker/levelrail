@@ -16,7 +16,6 @@ import (
 
 const (
 	dbAlertTrendWindow = 7 * 24 * time.Hour
-	dbAlertConnLookup  = 5 * time.Minute
 	// dbAlertVolumeTTL keeps the df exec to one per database every few minutes, the trend moves slowly.
 	dbAlertVolumeTTL = 10 * time.Minute
 )
@@ -46,6 +45,13 @@ func (rt *Router) DatabaseAlertPolicy(ctx context.Context) alerting.DatabaseAler
 		ConnectionsEnabled:     s.Bool(ctx, runtimesettings.KeyAlertsDatabaseConnectionsEnabled),
 		ConnectionsPercent:     float64(s.Int(ctx, runtimesettings.KeyAlertsDatabaseConnectionsPercent)),
 		ConnectionsFor:         s.Duration(ctx, runtimesettings.KeyAlertsDatabaseConnectionsFor),
+		CacheHitEnabled:        s.Bool(ctx, runtimesettings.KeyAlertsDatabaseCacheHitEnabled),
+		CacheHitPercent:        float64(s.Int(ctx, runtimesettings.KeyAlertsDatabaseCacheHitPercent)),
+		CacheHitFor:            s.Duration(ctx, runtimesettings.KeyAlertsDatabaseCacheHitFor),
+		CacheHitMinBlocks:      float64(s.Int(ctx, runtimesettings.KeyAlertsDatabaseCacheHitMinBlocks)),
+		LongQueriesEnabled:     s.Bool(ctx, runtimesettings.KeyAlertsDatabaseLongQueriesEnabled),
+		LongQueriesCount:       float64(s.Int(ctx, runtimesettings.KeyAlertsDatabaseLongQueriesCount)),
+		LongQueriesFor:         s.Duration(ctx, runtimesettings.KeyAlertsDatabaseLongQueriesFor),
 		BackupEnabled:          s.Bool(ctx, runtimesettings.KeyAlertsDatabaseBackupEnabled),
 		BackupWindow:           s.Duration(ctx, runtimesettings.KeyAlertsDatabaseBackupWindow),
 		BackupUnprotectedBytes: int64(s.Int(ctx, runtimesettings.KeyAlertsDatabaseBackupUnprotectedMB)) << 20,
@@ -98,8 +104,11 @@ func (rt *Router) fillDatabaseMetrics(ctx context.Context, in *alerting.Database
 		return
 	}
 	res := dbstats.ResourceID(d.Name)
-	in.ConnTotal = latestSample(ctx, rt.telemetry, res, telemetry.MetricDBConnTotal, now.Add(-dbAlertConnLookup), now)
-	in.ConnMax = latestSample(ctx, rt.telemetry, res, telemetry.MetricDBConnMax, now.Add(-dbAlertConnLookup), now)
+	f := rt.databaseFigures(ctx, d, now)
+	in.ConnTotal, in.ConnMax = f.connUsed, f.connMax
+	in.CacheHits, in.CacheReads = f.cacheHits, f.cacheReads
+	in.LongQueries, in.LongQueriesKnown = f.longQueries, f.longKnown
+	in.Unmeasured = f.stale
 	samples, err := rt.telemetry.QueryMetrics(ctx, res, telemetry.MetricDBSizePrefix+d.Name, now.Add(-dbAlertTrendWindow), now)
 	if err != nil || len(samples) == 0 {
 		return
@@ -115,14 +124,6 @@ func (rt *Router) fillDatabaseMetrics(ctx context.Context, in *alerting.Database
 	for _, s := range samples {
 		in.DiskPoints = append(in.DiskPoints, forecast.Point{Timestamp: s.Timestamp, UsedBytes: float64(used) + (s.Value - latest)})
 	}
-}
-
-func latestSample(ctx context.Context, q TelemetryQuerier, res, metric string, from, to time.Time) float64 {
-	samples, err := q.QueryMetrics(ctx, res, metric, from, to)
-	if err != nil || len(samples) == 0 {
-		return 0
-	}
-	return samples[len(samples)-1].Value
 }
 
 func (rt *Router) databaseVolume(ctx context.Context, d store.DesiredDatabase, now time.Time) (used, total int64, ok bool) {
