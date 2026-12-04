@@ -93,8 +93,9 @@ func (rt *Router) handleGetTraceSwitch(w http.ResponseWriter, r *http.Request) {
 
 // mayDeploy keeps the switch to callers who could do both halves by hand.
 func (c *traceSwitchCall) mayDeploy() bool {
-	if !c.rt.callerHasAbility(c.r, AbilityDeploy) {
-		writeError(c.w, http.StatusForbidden, "the tracing switch redeploys the app and needs the deploy ability")
+	// Resource scoped, like the deploys route, so a per app Deny on deploy holds.
+	deny := notFoundAs(http.StatusForbidden, "the tracing switch redeploys the app and needs the deploy ability")
+	if !c.rt.authorizeRefs(c.w, c.r, AbilityDeploy, deny, appRef(c.name)) {
 		return false
 	}
 	return !c.rt.refuseIfProtected(c.w, c.r, c.name)

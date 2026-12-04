@@ -132,6 +132,29 @@ func TestTraceSwitch_RefusesUserExporterAndMissingDeploy(t *testing.T) {
 	}
 }
 
+func TestTraceSwitch_PerAppDeployDenyHolds(t *testing.T) {
+	f, _ := newTraceSwitchFixture(t)
+	tok := restoreGateToken(t, f, "denied", []string{AbilityRead, AbilityWrite, AbilityWriteSensitive, AbilityDeploy})
+	if err := f.db.SavePolicy(t.Context(), store.Policy{ID: "pol_nodeploy", Name: "nodeploy", Document: `{"Statement":[{"Effect":"Deny","Action":["deploy"],"Resource":["app:web"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.AttachPolicy(t.Context(), "att_nodeploy", "pol_nodeploy", store.PrincipalTypeToken, "denied"); err != nil {
+		t.Fatal(err)
+	}
+	for _, method := range []string{http.MethodPost, http.MethodDelete} {
+		if rec := f.serve(bearerRequest(method, traceSwitchPath, `{}`, tok)); rec.Code != http.StatusForbidden {
+			t.Fatalf("%s with deploy denied = %d %s", method, rec.Code, rec.Body)
+		}
+	}
+	svc, err := f.db.GetDesiredService(t.Context(), "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if svc.Env[otelEndpointKey] != "" {
+		t.Fatalf("denied caller changed env: %v", svc.Env)
+	}
+}
+
 func TestRuntimeOfImage(t *testing.T) {
 	for image, want := range map[string]string{
 		"denoland/deno:2.4": "deno", "node:22-alpine": "node", "registry.example:5000/library/python@sha256:ab": "python",
