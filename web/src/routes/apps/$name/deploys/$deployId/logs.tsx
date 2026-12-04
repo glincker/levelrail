@@ -52,6 +52,7 @@ import {
   type NoStageStep,
 } from '../../../../../components/buildStages/NoBuildStages'
 import { RunDiagnosis } from '../../../../../components/deployDetail/RunDiagnosis'
+import { LazyRepairPanel } from '../../../../../components/deployDetail/LazyRepairPanel'
 import { StageOverview } from '../../../../../components/buildStages/StageOverview'
 import { StageLogPanel } from '../../../../../components/buildStages/StageLogPanel'
 import {
@@ -427,6 +428,9 @@ function DeployLogsPage() {
               conditions={conditions}
               lines={lines}
             />
+            {attempt.status === 'failed' || attempt.outcome === 'failed' ? (
+              <LazyRepairPanel appName={name} deployId={deployId} />
+            ) : null}
             <DeployExitCard
               appName={name}
               deployId={deployId}
