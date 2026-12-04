@@ -152,6 +152,9 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 				add(jp+".oidc.audience", "audience or audiences is required when oidc is set")
 			}
 		}
+		if _, err := ParseRunsOn(job.RunsOn); err != nil {
+			add(jp+".runs_on", err.Error())
+		}
 		issues = append(issues, stepIssues(root, jp, job)...)
 		issues = append(issues, artifactIssues(root, jp, job)...)
 	}

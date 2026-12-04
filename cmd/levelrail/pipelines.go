@@ -60,11 +60,12 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) {
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
 	cfg := pipeline.Config{
-		Store:   db,
-		Actions: acts,
-		Ops:     apiRouter,
-		Source:  acts,
-		Placer:  placer,
+		Store:    db,
+		Actions:  acts,
+		Ops:      apiRouter,
+		Source:   acts,
+		Placer:   placer,
+		NodePool: pipelinePoolCheck(db),
 		ForkOnControlPlane: func(ctx context.Context) bool {
 			return acts.settings.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane)
 		},

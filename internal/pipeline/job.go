@@ -97,7 +97,7 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		return
 	}
 	jr.rt = rt
-	if err := e.refuseForkNode(ctx, run, row.NodeID); err != nil {
+	if err := e.refuseNode(ctx, run, row.NodeID); err != nil {
 		jr.finish(ctx, outcomeFailed, "placement: "+err.Error())
 		return
 	}

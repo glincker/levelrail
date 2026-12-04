@@ -142,6 +142,7 @@
         "if": { "type": "string" },
         "image": { "type": "string" },
         "node": { "type": "string" },
+        "runs_on": { "$ref": "#/$defs/stringOrList" },
         "env": { "$ref": "#/$defs/stringMap" },
         "matrix": {
           "type": "object",

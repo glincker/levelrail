@@ -106,6 +106,7 @@ var DispatchedVerbs = []string{
 	"build-cache",
 	"build-hooks",
 	"build-limits",
+	"build-pool",
 	"build-report",
 	"build-settings",
 	"build-speed",

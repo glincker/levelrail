@@ -247,12 +247,14 @@ type OIDCRequest struct {
 
 // Job is a group of steps run in one container on one node.
 type Job struct {
-	Name            string            `yaml:"name,omitempty" json:"name,omitempty"`
-	Stage           string            `yaml:"stage,omitempty" json:"stage,omitempty"`
-	Needs           StringList        `yaml:"needs,omitempty" json:"needs,omitempty"`
-	If              string            `yaml:"if,omitempty" json:"if,omitempty"`
-	Image           string            `yaml:"image,omitempty" json:"image,omitempty"`
-	Node            string            `yaml:"node,omitempty" json:"node,omitempty"`
+	Name  string     `yaml:"name,omitempty" json:"name,omitempty"`
+	Stage string     `yaml:"stage,omitempty" json:"stage,omitempty"`
+	Needs StringList `yaml:"needs,omitempty" json:"needs,omitempty"`
+	If    string     `yaml:"if,omitempty" json:"if,omitempty"`
+	Image string     `yaml:"image,omitempty" json:"image,omitempty"`
+	Node  string     `yaml:"node,omitempty" json:"node,omitempty"`
+	// RunsOn lists node labels ("key" or "key=value") a job without node requires.
+	RunsOn          StringList        `yaml:"runs_on,omitempty" json:"runs_on,omitempty"`
 	Env             map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
 	Matrix          *Matrix           `yaml:"matrix,omitempty" json:"matrix,omitempty"`
 	Resources       *Resources        `yaml:"resources,omitempty" json:"resources,omitempty"`

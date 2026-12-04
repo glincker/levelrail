@@ -374,7 +374,7 @@ var Tree = map[string]*Node{
 	"tags":         {Subs: map[string]*Node{"list": nil, "create": nil, "rename": nil, "delete": nil, "apps": nil, "databases": nil}},
 	"clusters":     {Subs: map[string]*Node{"connect": nil, "list": nil, "show": nil, "test": nil, "nodes": nil, "namespaces": nil, "workloads": nil, "disconnect": nil, "rbac": nil, "local": {Subs: map[string]*Node{"plan": nil}}, "deploy": nil, "deployments": nil, "status": nil, "logs": nil, "remove": nil, "pull-secret": {Subs: map[string]*Node{"add": nil, "list": nil, "remove": nil}}}},
 	"nodes": {Subs: map[string]*Node{
-		"build-trust": nil, "list": nil, "get": nil, "delete": nil, "join-token": nil, "join-tokens": nil, "revoke-join-token": nil,
+		"build-trust": nil, "build-pool": nil, "list": nil, "get": nil, "delete": nil, "join-token": nil, "join-tokens": nil, "revoke-join-token": nil,
 		"cordon": nil, "uncordon": nil, "bulk": nil, "drain": nil, "workloads": nil, "set-labels": nil,
 		"health": nil, "patch-status": nil, "patch": {Subs: map[string]*Node{"preview": nil, "apply": nil, "runs": nil}}, "events": nil, "doctor": nil, "timeline": nil, "version-skew": nil, "agent-update": nil, "metrics": nil, "resource-usage": nil,
 		"capacity-forecast": nil, "thresholds": {Subs: map[string]*Node{"get": nil, "set": nil}}, "capacity": nil, "cleanup": nil,
