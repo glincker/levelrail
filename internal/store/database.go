@@ -596,6 +596,7 @@ func (db *DB) ListBaseBackupScheduledDatabases(ctx context.Context) ([]DesiredDa
 		WHERE pitr_enabled = 1 AND base_backup_schedule != ''
 		AND (base_backup_target_id != '' OR backup_target_id IS NOT NULL)
 		AND name NOT IN (`+pendingDatabaseNamesSQL+`)
+		AND name NOT IN (`+unfinishedMaskedNamesSQL+`)
 		ORDER BY name
 	`)
 	if err != nil {
@@ -750,6 +751,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 		FROM desired_databases
 		WHERE backup_schedule != '' AND backup_target_id IS NOT NULL AND backup_paused = 0
 		AND name NOT IN (`+pendingDatabaseNamesSQL+`)
+		AND name NOT IN (`+unfinishedMaskedNamesSQL+`)
 		ORDER BY name
 	`)
 	if err != nil {

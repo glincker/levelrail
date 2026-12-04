@@ -524,16 +524,21 @@ func requireTypedConfirm(w http.ResponseWriter, r *http.Request, name string) bo
 // withBranchReadyGate keeps a branch that is not ready, or failed, unreachable: every database route except
 // the branch routes and the plain status read answers 409 branch_not_ready until the copy is complete.
 func (rt *Router) withBranchReadyGate(next http.HandlerFunc) http.HandlerFunc {
-	const prefix = "/api/v1/databases/"
 	return func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
+		prefix := "/api/v1/databases/"
+		if strings.HasPrefix(r.URL.Path, "/api/v2/databases/") {
+			prefix = "/api/v2/databases/"
+		}
 		bs, ok := rt.databases.(branchAPIStore)
 		if name == "" || !ok || !strings.HasPrefix(r.URL.Path, prefix+name) {
 			next(w, r)
 			return
 		}
 		rest := strings.TrimPrefix(r.URL.Path, prefix+name)
-		if rest == "/branch-capabilities" || rest == "/branches" || strings.HasPrefix(rest, "/branches/") {
+		// Creating from an unfinished masked copy (live or from its backups) would hand out original values.
+		creating := rest == "/branches" && r.Method == http.MethodPost
+		if rest == "/branch-capabilities" || (rest == "/branches" && !creating) || strings.HasPrefix(rest, "/branches/") {
 			next(w, r)
 			return
 		}
@@ -547,6 +552,8 @@ func (rt *Router) withBranchReadyGate(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		switch {
+		case creating && !b.UnfinishedMaskedCopy():
+			next(w, r)
 		case dbbranch.Reachable(b.State):
 			next(w, r)
 		case rest == "" && (r.Method == http.MethodGet || (r.Method == http.MethodDelete && b.State == dbbranch.StateFailed)):
@@ -942,6 +949,12 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 	row.State, row.UpdatedAt = dbbranch.StateResetting, now
 	if err := rt.TeardownBranchDatabase(r.Context(), b.DatabaseName); err != nil {
 		rt.internalError(w, "api: reset branch: teardown failed", err, slog.String("name", b.DatabaseName))
+		return
+	}
+	// The secret outlives the teardown, so old holders would keep access to the new copy without this.
+	if err := rt.rotateBranchPassword(r.Context(), b.DatabaseName, old.Engine); err != nil {
+		rt.auditBranch(r.Context(), r, AuditActionDatabaseBranchFailed, map[string]any{"parent": b.ParentName, "branch": b.DatabaseName, "step": "reset_rotate"})
+		rt.internalError(w, "api: reset branch: rotate password failed", err, slog.String("name", b.DatabaseName))
 		return
 	}
 	if !rt.createDesiredDatabase(w, r, databaseResource{Name: b.DatabaseName, Engine: old.Engine, Version: old.Version, ProjectID: old.ProjectID, Resources: copyResources(old.Resources)}) {

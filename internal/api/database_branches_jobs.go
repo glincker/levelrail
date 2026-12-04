@@ -70,8 +70,9 @@ func (c *routerBranchCloner) ParentSize(ctx context.Context, engine, database st
 	return m.Size(ctx, engine, databaseContainerName(database))
 }
 
-// SweepInFlightBranches fails rows left in a copying state by a restart, once they are older than the clone timeout.
-// They stay as failed rows so the user sees why, and the expiry job removes them after branches.failed_retention.
+// SweepInFlightBranches runs at boot, when no copy can still be running. Anonymized rows are failed at any
+// age because they may hold original values; other rows only once older than the clone timeout.
+// Failed rows stay so the user sees why, and the expiry job removes them after branches.failed_retention.
 func (rt *Router) SweepInFlightBranches(ctx context.Context) {
 	es, ok := rt.databases.(dbbranch.ExpiryStore)
 	if !ok {
@@ -85,21 +86,24 @@ func (rt *Router) SweepInFlightBranches(ctx context.Context) {
 	limit := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyBranchesCloneTimeout)
 	now := time.Now().UTC()
 	for _, b := range rows {
+		masked := b.Mode == dbbranch.ModeAnonymized
 		switch b.State {
 		case dbbranch.StateRequested, dbbranch.StateCloning, dbbranch.StateMasking, dbbranch.StateCredentials, dbbranch.StateVerifying, dbbranch.StateResetting:
+			t, perr := time.Parse(time.RFC3339, b.UpdatedAt)
+			if !masked && (perr != nil || now.Sub(t) < limit) {
+				continue
+			}
+			if err := dbbranch.Move(ctx, es, b.ID, b.State, dbbranch.StateFailed, "clone interrupted by a restart or timed out", now.Format(time.RFC3339)); err != nil {
+				rt.logger.Warn("api: branch sweep: mark failed", slog.String("branch", b.DatabaseName), slog.String("error", err.Error()))
+				continue
+			}
+			rt.auditBranch(ctx, nil, AuditActionDatabaseBranchFailed, map[string]any{"parent": b.ParentName, "branch": b.DatabaseName, "step": "boot_sweep"})
+		case dbbranch.StateFailed:
+			// A crash between the failed mark and the cleanup leaves the copy behind, so it is repeated.
 		default:
 			continue
 		}
-		t, perr := time.Parse(time.RFC3339, b.UpdatedAt)
-		if perr != nil || now.Sub(t) < limit {
-			continue
-		}
-		if err := dbbranch.Move(ctx, es, b.ID, b.State, dbbranch.StateFailed, "clone interrupted by a restart or timed out", now.Format(time.RFC3339)); err != nil {
-			continue
-		}
-		rt.auditBranch(ctx, nil, AuditActionDatabaseBranchFailed, map[string]any{"parent": b.ParentName, "branch": b.DatabaseName, "step": "boot_sweep"})
-		// A half masked copy still holds original values, so it is removed now rather than at retention.
-		if b.Mode == dbbranch.ModeAnonymized {
+		if masked {
 			if err := rt.CleanupFailedBranchDatabase(ctx, b.DatabaseName); err != nil {
 				rt.logger.Warn("api: branch sweep: remove masked copy failed", slog.String("branch", b.DatabaseName), slog.String("error", err.Error()))
 			}
@@ -144,6 +148,8 @@ func (rt *Router) StartBranchExpiry(ctx context.Context) {
 				Enabled: s.Bool(ctx, runtimesettings.KeyBranchesEnabled), Interval: interval,
 				Warning: s.Duration(ctx, runtimesettings.KeyBranchesExpiryWarning), FailedRetention: s.Duration(ctx, runtimesettings.KeyBranchesFailedRetention),
 				Retry: 2 * interval, RequestedTimeout: s.Duration(ctx, runtimesettings.KeyBranchesCloneTimeout),
+				// A preview seed has its own deadline, so a live one is never collected.
+				InFlightTimeout: max(s.Duration(ctx, runtimesettings.KeyBranchesCloneTimeout), envDuration(envPreviewSeedTimeout, defaultPreviewSeedTimeout)) + 2*interval,
 			}
 		},
 		Delete: func(ctx context.Context, b store.DatabaseBranch) error {

@@ -47,13 +47,14 @@ func (rt *Router) aiControlResource(r *http.Request, s store.AIControlSettings) 
 }
 
 // callerIsAgent reports whether the request carries a labeled agent token, the only kind the AI control mode governs.
+// A failed lookup counts as an agent, so an unknown bearer never gets the wider right.
 func (rt *Router) callerIsAgent(r *http.Request) bool {
 	token, ok := bearerToken(r)
 	if !ok {
 		return false
 	}
 	rec, err := rt.lookupBearerToken(r.Context(), token)
-	return err == nil && rec.AgentName != ""
+	return err != nil || rec.AgentName != ""
 }
 
 // handleGetAIControl handles GET /api/v1/settings/ai-control.

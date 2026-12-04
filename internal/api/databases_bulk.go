@@ -251,6 +251,12 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 		res.Status, res.Message = bulkStatusDenied, "your account lacks the required ability on this database"
 		return res
 	}
+	if bad, err := rt.unfinishedMaskedCopy(ctx, name); err != nil {
+		return fail("check masked copy", err)
+	} else if bad {
+		res.Status, res.Message = bulkStatusDenied, "this masked copy is not finished yet"
+		return res
+	}
 	db, err := rt.databases.GetDesiredDatabase(ctx, name)
 	if errors.Is(err, store.ErrDatabaseNotFound) {
 		res.Status, res.Message = bulkStatusNotFound, "database not found"

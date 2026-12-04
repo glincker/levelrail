@@ -31,6 +31,9 @@ type MaskingRule struct {
 	Position      int
 }
 
+// unfinishedMaskedNamesSQL mirrors UnfinishedMaskedCopy so no scheduled backup reads such a copy.
+const unfinishedMaskedNamesSQL = `SELECT database_name FROM database_branches WHERE mode = 'anonymized' AND state NOT IN ('ready', 'promoted')`
+
 // UnfinishedMaskedCopy is true while a masked copy may still hold original values.
 func (b DatabaseBranch) UnfinishedMaskedCopy() bool {
 	return b.Mode == "anonymized" && b.State != "ready" && b.State != "promoted"

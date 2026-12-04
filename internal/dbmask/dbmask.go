@@ -178,9 +178,40 @@ type matview struct {
 	Name   string `json:"t"`
 }
 
+// foreignRef is one column pair of a foreign key: Column in Schema.Table points at the Ref column.
+type foreignRef struct {
+	Schema    string `json:"s"`
+	Table     string `json:"t"`
+	Column    string `json:"c"`
+	RefSchema string `json:"rs"`
+	RefTable  string `json:"rt"`
+	RefColumn string `json:"rc"`
+}
+
 type catalog struct {
-	Columns  []column  `json:"columns"`
-	Matviews []matview `json:"matviews"`
+	Columns  []column     `json:"columns"`
+	Matviews []matview    `json:"matviews"`
+	Refs     []foreignRef `json:"refs"`
+}
+
+// checkRefs refuses a rule on a referenced column unless every referencing column gets the same rule.
+// Triggers are off while masking, so a key would otherwise keep the original value or point nowhere.
+func checkRefs(rules []Rule, refs []foreignRef) error {
+	byCol := map[[3]string]Rule{}
+	for _, r := range rules {
+		byCol[[3]string{r.Schema, r.Table, r.Column}] = r
+	}
+	for _, f := range refs {
+		r, ok := byCol[[3]string{f.RefSchema, f.RefTable, f.RefColumn}]
+		if !ok {
+			continue
+		}
+		o, ok := byCol[[3]string{f.Schema, f.Table, f.Column}]
+		if !ok || o.Transform != r.Transform || o.Value != r.Value {
+			return &SafeError{Reason: "rule " + r.Target() + ": the column is referenced by " + f.Schema + "." + f.Table + "." + f.Column + ", which needs the same rule"}
+		}
+	}
+	return nil
 }
 
 // catalogSQL is static: rule identifiers are matched in Go and never reach this query.
@@ -192,7 +223,12 @@ const catalogSQL = `SELECT json_build_object('columns', COALESCE((SELECT json_ag
  FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_type t ON t.oid = a.atttypid
  WHERE a.attnum > 0 AND NOT a.attisdropped AND c.relkind IN ('r','p') AND n.nspname <> 'information_schema' AND n.nspname !~ '^pg_'), '[]'::json),
  'matviews', COALESCE((SELECT json_agg(json_build_object('s', n.nspname, 't', c.relname) ORDER BY c.oid)
- FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind = 'm' AND c.relispopulated), '[]'::json));`
+ FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind = 'm' AND c.relispopulated), '[]'::json),
+ 'refs', COALESCE((SELECT json_agg(json_build_object('s', n.nspname, 't', c.relname, 'c', a.attname, 'rs', fn.nspname, 'rt', fc.relname, 'rc', fa.attname))
+ FROM pg_constraint k CROSS JOIN LATERAL unnest(k.conkey, k.confkey) AS p(own, ref)
+ JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = p.own
+ JOIN pg_class fc ON fc.oid = k.confrelid JOIN pg_namespace fn ON fn.oid = fc.relnamespace JOIN pg_attribute fa ON fa.attrelid = fc.oid AND fa.attnum = p.ref
+ WHERE k.contype = 'f'), '[]'::json));`
 
 func check(rules []Rule, cols []column) error {
 	tables := map[[2]string]bool{}
@@ -257,7 +293,7 @@ func expression(r Rule, salt string) string {
 // samples of the originals do not stay in the data files.
 func script(rules []Rule, salt string, views []matview) string {
 	var b strings.Builder
-	b.WriteString("SET standard_conforming_strings = on;\nSET client_min_messages = warning;\nSET log_statement = 'none';\nSET log_min_error_statement = panic;\n")
+	b.WriteString("SET standard_conforming_strings = on;\nSET client_min_messages = warning;\nSET log_statement = 'none';\nSET log_min_duration_statement = -1;\nSET log_min_error_statement = panic;\n")
 	b.WriteString("BEGIN;\nSET LOCAL session_replication_role = replica;\n")
 	for i, r := range rules {
 		fmt.Fprintf(&b, "WITH u AS (UPDATE %s.%s SET %s = %s RETURNING 1) SELECT '%s|%d|' || count(*) FROM u;\n",
@@ -304,6 +340,9 @@ func Apply(ctx context.Context, ex Executor, engine, containerName string, rules
 		return nil, &SafeError{Reason: "could not read the schema of the copy", err: err}
 	}
 	if err := check(rules, cat.Columns); err != nil {
+		return nil, err
+	}
+	if err := checkRefs(rules, cat.Refs); err != nil {
 		return nil, err
 	}
 	salt := make([]byte, 32)
