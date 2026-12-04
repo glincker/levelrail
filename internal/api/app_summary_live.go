@@ -90,7 +90,7 @@ func (c *summaryCache) fresh(name string, now time.Time, ttl time.Duration) (liv
 	return s, ok && now.Sub(s.at) < ttl
 }
 
-func (c *summaryCache) put(name string, s liveSignals, now time.Time, maxEntries int) liveSignals {
+func (c *summaryCache) put(name string, s liveSignals, now time.Time, maxEntries int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.m == nil {
@@ -118,7 +118,6 @@ func (c *summaryCache) put(name string, s liveSignals, now time.Time, maxEntries
 		}
 	}
 	c.m[name] = s
-	return s
 }
 
 // summaryCacheKey keeps entries holding a database size apart from those without one.

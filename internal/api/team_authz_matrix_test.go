@@ -100,7 +100,7 @@ func otherTeamPath(pattern string) string {
 
 // tenantSessionOnly are routes outside the team gate (requireAuth or public)
 // a tenant may reach; each must only touch the caller's own records.
-var tenantSessionOnly = map[string]string{
+var tenantSessionOnly = map[string]string{ //nolint:gosec // route descriptions, not credentials
 	"GET /api/v1/agents":                                       "lists only the caller's own AI agents",
 	"GET /api/v1/agents/{id}":                                  "the caller's own agent, 404 for anyone else's",
 	"POST /api/v1/agents":                                      "creates an agent owned by the caller, capped at the caller's own abilities",

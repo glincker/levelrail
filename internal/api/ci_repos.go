@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -104,9 +103,8 @@ func (rt *Router) handleCreateCIRepo(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req createCIRepoRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[createCIRepoRequest](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	name := strings.TrimSpace(req.Name)
@@ -145,9 +143,8 @@ func (rt *Router) handleConvertCIRepo(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req convertCIRepoRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[convertCIRepoRequest](w, r, pipelineBodyLimit)
+	if !ok {
 		return
 	}
 	if req.Port < 1 || req.Port > 65535 {

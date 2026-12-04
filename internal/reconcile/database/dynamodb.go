@@ -12,8 +12,6 @@ import (
 const (
 	dynamoDBContainerPort = 8000
 	dynamoDBDataPath      = "/home/dynamodblocal/data"
-	// dynamoDBUID is the unprivileged user the image runs as.
-	dynamoDBUID = 1000
 	// dynamoDBHeapShare halves the container limit for the JVM heap, leaving room for metaspace and the SQLite cache.
 	dynamoDBHeapShare = 2
 )
@@ -47,7 +45,7 @@ func (c *Controller) prepareDynamoDBVolume(ctx context.Context) (reconcile.Resul
 	if err := docker.EnsureVolumeFor(ctx, c.runtime, vol, c.volumeOwner(vol)); err != nil {
 		return notReady(reasonVolumeFailed, err), true
 	}
-	if err := c.chownVolume(ctx, vol, dynamoDBUID); err != nil {
+	if err := c.chownVolume(ctx, vol); err != nil {
 		return notReady(reasonVolumeFailed, err), true
 	}
 	return reconcile.Result{}, false

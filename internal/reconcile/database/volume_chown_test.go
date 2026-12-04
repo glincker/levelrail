@@ -31,7 +31,7 @@ func (c *chownRuntime) ListByPrefix(context.Context, string) ([]docker.Container
 func TestChownVolume_OneShotHelper(t *testing.T) {
 	rt := &chownRuntime{}
 	c := &Controller{runtime: rt}
-	if err := c.chownVolume(context.Background(), "vol", documentdbUID); err != nil {
+	if err := c.chownVolume(context.Background(), "vol"); err != nil {
 		t.Fatalf("chownVolume: %v", err)
 	}
 	if want := []string{"sh", "-c", chownScript, "sh", certsHelperMountPath, strconv.Itoa(documentdbUID)}; !slices.Equal(rt.spec.Command, want) {
@@ -39,7 +39,7 @@ func TestChownVolume_OneShotHelper(t *testing.T) {
 	}
 	rt.running = true
 	WithVolumeChownTimeout(func() time.Duration { return 300 * time.Millisecond })(c)
-	if err := c.chownVolume(context.Background(), "vol", documentdbUID); err == nil {
+	if err := c.chownVolume(context.Background(), "vol"); err == nil {
 		t.Error("a helper that never exits must fail the reconcile")
 	}
 }

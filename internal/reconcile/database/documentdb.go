@@ -136,11 +136,11 @@ func (c *Controller) volumeChownTimeout() time.Duration {
 	return defaultVolumeChownTimeout
 }
 
-// chownVolume hands a data volume to uid from a one-shot helper, so the engine itself needs no capability.
-func (c *Controller) chownVolume(ctx context.Context, volName string, uid int) error {
+// chownVolume hands a data volume to the engine user from a one-shot helper, so the engine itself needs no capability.
+func (c *Controller) chownVolume(ctx context.Context, volName string) error {
 	ctx, cancel := context.WithTimeout(ctx, c.volumeChownTimeout())
 	defer cancel()
-	id, err := createCertsHelper(ctx, c.runtime, volName, []string{"sh", "-c", chownScript, "sh", certsHelperMountPath, strconv.Itoa(uid)})
+	id, err := createCertsHelper(ctx, c.runtime, volName, []string{"sh", "-c", chownScript, "sh", certsHelperMountPath, strconv.Itoa(documentdbUID)})
 	if err != nil {
 		return err
 	}
