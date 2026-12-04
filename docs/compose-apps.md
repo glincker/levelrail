@@ -244,7 +244,11 @@ levelrail-cli templates get wikijs
 levelrail-cli templates install wikijs --name wiki --domain wiki=wiki.example.com
 levelrail-cli templates install redmine --env SECRET_KEY_BASE=... --name tracker
 levelrail-cli templates install wikijs --name wiki --project <project-id>
+levelrail-cli templates install wikijs --name wiki --protect --dry-run
+levelrail-cli templates install wikijs --name wiki --protect --backup-target <target-id>
 ```
+
+`--protect` (API: a `protect` block with `target_id`, `schedule`, `retain`, `retain_days`) schedules backups for the stack's volumes and database services after the install. `--dry-run` (API: `POST .../install/plan`) lists them and changes nothing. Scheduling needs the same `write-sensitive` access as setting a schedule directly, each item is reported on its own, and a failed item never removes the installed app. A target on local disk is labelled as such.
 
 `--project ID` groups the installed services under that project. Without it, the project currently selected in the dashboard's project switcher is used. An unknown project id is refused with `400`. The dashboard's install form has a project picker for the same choice, and the API takes `project_id` in the install request.
 
@@ -360,6 +364,7 @@ For help with compose files, run `levelrail-cli compose preview <name> -f compos
 | `POST` | `/api/v1/apps/{name}/compose/redeploy` | `deploy` |
 | `DELETE` | `/api/v1/apps/{name}/compose[?volumes=true]` | `write` (plus `write-sensitive` with volumes) |
 | `POST` | `/api/v1/service-templates/{id}/install` | `deploy` |
+| `POST` | `/api/v1/service-templates/{id}/install/plan` | `deploy` |
 
 
 ## Backing up a database service
