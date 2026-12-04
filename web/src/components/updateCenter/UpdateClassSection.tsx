@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { StatusPill } from '@/components/kit'
+import { formatRelative } from '@/components/kit/formatRelative'
 import type {
   UpdateClass,
   UpdateItem,
@@ -86,6 +87,13 @@ export function UpdateClassSection({ data }: { data: UpdateClass }) {
             })}
           </p>
         )}
+        {status !== 'no_access' && data.checked_at ? (
+          <p className="text-xs text-muted-foreground">
+            <time dateTime={data.checked_at} title={data.checked_at}>
+              {t('checkedAt', { when: formatRelative(data.checked_at) })}
+            </time>
+          </p>
+        ) : null}
         <Link to={data.link} className={`${LINK_CLASS} ml-auto`}>
           {t('source')}
           <span className="sr-only"> {t(`class.${data.class}`)}</span>

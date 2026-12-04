@@ -3,6 +3,7 @@
   "subtitle": "Atualizações pendentes por classe. Somente leitura: aplique cada uma na página de origem.",
   "source": "Abrir página de origem",
   "counts": "{{pending}} pendentes, {{unknown}} desconhecidos, {{checked}} verificados",
+  "checkedAt": "Dados mais antigos: {{when}}",
   "total": {
     "pending_one": "{{count}} atualização pendente",
     "pending_other": "{{count}} atualizações pendentes",

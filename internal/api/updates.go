@@ -119,6 +119,17 @@ func (c *updatesCache) checkedAt() *string {
 	return &at
 }
 
+// fetchTime is when the cached release was looked up, nil if never or since expired.
+func (c *updatesCache) fetchTime() *time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.fetched || c.fetchedAt.IsZero() {
+		return nil
+	}
+	at := c.fetchedAt
+	return &at
+}
+
 func (c *updatesCache) set(release *githubRelease) {
 	c.mu.Lock()
 	c.release = release

@@ -31,7 +31,9 @@ Agents without production reach do not see production apps in the images class.
 
 ## Status
 
-A class is `pending`, `up_to_date`, `unknown`, `none` (nothing to check) or `no_access`. Anything never checked, unreadable or not cached counts as unknown, never as up to date. The request makes no registry or release lookups.
+A class is `pending`, `up_to_date`, `unknown`, `none` (nothing to check) or `no_access`. Anything never checked, unreadable or not cached counts as unknown, never as up to date. The request makes no registry or release lookups. A release lookup older than an hour, or expired, never reads as up to date.
+
+Members of non default teams only get app images; the other classes show `no_access`, like their source routes. `checked_at` is the oldest reading behind a class: the release lookup, agent last contact, OS patch reading or image check. Databases and templates are computed on request and have none.
 
 ## Undo
 

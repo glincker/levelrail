@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"time"
 )
 
 // runUpdatesPending implements "updates pending": the read only update center.
@@ -24,7 +25,11 @@ func runUpdatesPending(prog string, args []string, stdout, stderr io.Writer, loo
 	}
 	return renderUpgradeResult(stdout, stderr, of, res, func() {
 		for _, c := range res.Classes {
-			_, _ = fmt.Fprintf(stdout, "%s: %s (%d pending, %d unknown) %s\n", c.Class, c.Status, c.Pending, c.Unknown, c.Note)
+			checked := ""
+			if c.CheckedAt != nil {
+				checked = " checked_at=" + c.CheckedAt.UTC().Format(time.RFC3339)
+			}
+			_, _ = fmt.Fprintf(stdout, "%s: %s (%d pending, %d unknown)%s %s\n", c.Class, c.Status, c.Pending, c.Unknown, checked, c.Note)
 			for _, it := range c.Items {
 				_, _ = fmt.Fprintf(stdout, "  %s %s -> %s risk=%s undo=%s (%s) %s\n", it.Name, it.Current, it.Target, it.Risk, it.Undo.Kind, it.Undo.Note, it.Link)
 			}

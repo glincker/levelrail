@@ -1,6 +1,9 @@
 package apiclient
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // UpdateCenterUndo states how a pending update can be undone, if at all.
 type UpdateCenterUndo struct {
@@ -31,6 +34,8 @@ type UpdateCenterClass struct {
 	Note    string             `json:"note,omitempty"`
 	Link    string             `json:"link"`
 	Items   []UpdateCenterItem `json:"items"`
+	// CheckedAt is the oldest reading behind the class, nil when its data has no time.
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
 }
 
 // UpdateCenter mirrors internal/api's updateCenterResource.

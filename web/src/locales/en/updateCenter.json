@@ -3,6 +3,7 @@
   "subtitle": "Pending updates by class. Read only: apply each one from its source page.",
   "source": "Open source page",
   "counts": "{{pending}} pending, {{unknown}} unknown, {{checked}} checked",
+  "checkedAt": "Oldest data: {{when}}",
   "total": {
     "pending_one": "{{count}} pending update",
     "pending_other": "{{count}} pending updates",

@@ -3,6 +3,7 @@
   "subtitle": "保留中の更新を種類別に表示します。読み取り専用です。適用は各元ページで行います。",
   "source": "元ページを開く",
   "counts": "保留 {{pending}}、不明 {{unknown}}、確認済み {{checked}}",
+  "checkedAt": "最も古いデータ: {{when}}",
   "total": {
     "pending_one": "保留中の更新 {{count}} 件",
     "pending_other": "保留中の更新 {{count}} 件",

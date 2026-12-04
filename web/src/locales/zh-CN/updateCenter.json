@@ -3,6 +3,7 @@
   "subtitle": "按类别列出待处理更新。只读：请在各来源页面执行更新。",
   "source": "打开来源页面",
   "counts": "待处理 {{pending}}，未知 {{unknown}}，已检查 {{checked}}",
+  "checkedAt": "最早的数据：{{when}}",
   "total": {
     "pending_one": "{{count}} 个待处理更新",
     "pending_other": "{{count}} 个待处理更新",

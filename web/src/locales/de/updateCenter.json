@@ -3,6 +3,7 @@
   "subtitle": "Ausstehende Updates nach Klasse. Nur lesend: jedes auf seiner Quellseite anwenden.",
   "source": "Quellseite öffnen",
   "counts": "{{pending}} ausstehend, {{unknown}} unbekannt, {{checked}} geprüft",
+  "checkedAt": "Älteste Daten: {{when}}",
   "total": {
     "pending_one": "{{count}} ausstehendes Update",
     "pending_other": "{{count}} ausstehende Updates",

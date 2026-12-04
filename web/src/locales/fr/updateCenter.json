@@ -3,6 +3,7 @@
   "subtitle": "Mises à jour en attente par catégorie. Lecture seule : appliquez chacune depuis sa page source.",
   "source": "Ouvrir la page source",
   "counts": "{{pending}} en attente, {{unknown}} inconnus, {{checked}} vérifiés",
+  "checkedAt": "Données les plus anciennes : {{when}}",
   "total": {
     "pending_one": "{{count}} mise à jour en attente",
     "pending_other": "{{count}} mises à jour en attente",

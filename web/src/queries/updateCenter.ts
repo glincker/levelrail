@@ -39,6 +39,7 @@ export interface UpdateClass {
   note?: string
   link: string
   items: UpdateItem[]
+  checked_at?: string
 }
 
 export interface UpdateCenter {
