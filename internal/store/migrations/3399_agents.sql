@@ -6,6 +6,7 @@ CREATE TABLE agents (
     client_kind TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL,
+    suspended_by TEXT NOT NULL DEFAULT '',
     abilities TEXT NOT NULL,
     production_requested INTEGER NOT NULL DEFAULT 0,
     production_approved_by TEXT NOT NULL DEFAULT '',

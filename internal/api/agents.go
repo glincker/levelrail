@@ -25,6 +25,7 @@ type AgentStore interface {
 	LinkAgentToken(ctx context.Context, tokenID, agentID string) error
 	AgentTokenIDs(ctx context.Context) (map[string]string, error)
 	SetAgentStatus(ctx context.Context, id, status, actor string) error
+	ResumeAgent(ctx context.Context, id string, byAdmin bool) error
 	RevokeAllAgents(ctx context.Context, actor string) error
 	SetAgentProductionApproval(ctx context.Context, id, approver string) error
 	TouchAgent(ctx context.Context, id string) error
@@ -408,7 +409,13 @@ func (rt *Router) changeAgentStatus(w http.ResponseWriter, r *http.Request, stat
 		return
 	}
 	callerID, _ := rt.currentSessionUserID(r)
-	if status == store.AgentStatusActive && callerID != a.OwnerUserID {
+	resume := status == store.AgentStatusActive
+	adminHeld := a.Status == store.AgentStatusSuspended && a.SuspendedBy != a.OwnerUserID
+	if resume && adminHeld && !rt.callerIsAdmin(r) {
+		writeError(w, http.StatusForbidden, "an administrator suspended this agent, so only an administrator can resume it")
+		return
+	}
+	if resume && !adminHeld && callerID != a.OwnerUserID {
 		writeError(w, http.StatusForbidden, "only the owner can resume an agent")
 		return
 	}
@@ -417,7 +424,17 @@ func (rt *Router) changeAgentStatus(w http.ResponseWriter, r *http.Request, stat
 		return
 	}
 	if a.Status != store.AgentStatusRevoked {
-		if err := rt.agents.SetAgentStatus(r.Context(), a.ID, status, callerID); err != nil {
+		var err error
+		if resume {
+			err = rt.agents.ResumeAgent(r.Context(), a.ID, rt.callerIsAdmin(r))
+		} else {
+			err = rt.agents.SetAgentStatus(r.Context(), a.ID, status, callerID)
+		}
+		if errors.Is(err, store.ErrAgentNotFound) {
+			writeError(w, http.StatusConflict, "the agent changed, reload and try again")
+			return
+		}
+		if err != nil {
 			rt.internalError(w, "api: set agent status failed", err)
 			return
 		}

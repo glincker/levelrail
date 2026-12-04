@@ -24,6 +24,7 @@ type Agent struct {
 	ClientKind           string
 	Description          string
 	Status               string
+	SuspendedBy          string
 	Abilities            []string
 	ProductionRequested  bool
 	ProductionApprovedBy string
@@ -38,7 +39,7 @@ type Agent struct {
 // ErrAgentNotFound is returned when no agent (or token link) matches.
 var ErrAgentNotFound = errors.New("store: agent not found")
 
-const agentColumns = `a.id, a.owner_user_id, a.name, a.client_kind, a.description, a.status, a.abilities, a.production_requested, a.production_approved_by, a.production_approved_at, a.created_at, a.expires_at, a.last_active_at, a.revoked_at, a.revoked_by`
+const agentColumns = `a.id, a.owner_user_id, a.name, a.client_kind, a.description, a.status, a.suspended_by, a.abilities, a.production_requested, a.production_approved_by, a.production_approved_at, a.created_at, a.expires_at, a.last_active_at, a.revoked_at, a.revoked_by`
 
 // SaveAgent inserts a new agent.
 func (db *DB) SaveAgent(ctx context.Context, a Agent) error {
@@ -61,7 +62,7 @@ func scanAgent(scan func(...any) error) (*Agent, error) {
 	var a Agent
 	var abilities, created, expires string
 	var approvedAt, lastActive, revokedAt sql.NullString
-	if err := scan(&a.ID, &a.OwnerUserID, &a.Name, &a.ClientKind, &a.Description, &a.Status, &abilities, &a.ProductionRequested,
+	if err := scan(&a.ID, &a.OwnerUserID, &a.Name, &a.ClientKind, &a.Description, &a.Status, &a.SuspendedBy, &abilities, &a.ProductionRequested,
 		&a.ProductionApprovedBy, &approvedAt, &created, &expires, &lastActive, &revokedAt, &a.RevokedBy); err != nil {
 		return nil, err
 	}
@@ -171,21 +172,45 @@ func (db *DB) AgentTokenIDs(ctx context.Context) (map[string]string, error) {
 	return out, nil
 }
 
-// SetAgentStatus moves a non revoked agent to status; revocation is final.
+// SetAgentStatus suspends or revokes a non revoked agent; revocation is final. A suspension by
+// someone other than the owner is never overwritten by a later one from the owner.
 func (db *DB) SetAgentStatus(ctx context.Context, id, status, actor string) error {
 	var revokedAt any
-	revokedBy := ""
+	revokedBy, suspendedBy := "", ""
 	if status == AgentStatusRevoked {
 		revokedAt, revokedBy = formatTime(time.Now()), actor
 	}
-	res, err := db.ExecContext(ctx, `UPDATE agents SET status = ?, revoked_at = ?, revoked_by = ? WHERE id = ? AND status != ?`,
-		status, revokedAt, revokedBy, id, AgentStatusRevoked)
+	if status == AgentStatusSuspended {
+		suspendedBy = actor
+	}
+	res, err := db.ExecContext(ctx, `
+		UPDATE agents SET status = ?, revoked_at = ?, revoked_by = ?,
+			suspended_by = CASE WHEN status = ? AND suspended_by != owner_user_id AND ? = owner_user_id THEN suspended_by ELSE ? END
+		WHERE id = ? AND status != ?`,
+		status, revokedAt, revokedBy, AgentStatusSuspended, suspendedBy, suspendedBy, id, AgentStatusRevoked)
 	if err != nil {
 		return fmt.Errorf("store: set agent status: %w", err)
 	}
+	return agentRowChanged(res, "set agent status")
+}
+
+// ResumeAgent reactivates a non revoked agent. Without byAdmin it only lifts the owner's own
+// suspension, checked in the update so a concurrent admin suspension holds.
+func (db *DB) ResumeAgent(ctx context.Context, id string, byAdmin bool) error {
+	res, err := db.ExecContext(ctx, `
+		UPDATE agents SET status = ?, suspended_by = ''
+		WHERE id = ? AND status != ? AND (? OR status = ? OR suspended_by = owner_user_id)`,
+		AgentStatusActive, id, AgentStatusRevoked, byAdmin, AgentStatusActive)
+	if err != nil {
+		return fmt.Errorf("store: resume agent: %w", err)
+	}
+	return agentRowChanged(res, "resume agent")
+}
+
+func agentRowChanged(res sql.Result, op string) error {
 	n, err := res.RowsAffected()
 	if err != nil {
-		return fmt.Errorf("store: set agent status: rows affected: %w", err)
+		return fmt.Errorf("store: %s: rows affected: %w", op, err)
 	}
 	if n == 0 {
 		return ErrAgentNotFound

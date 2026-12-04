@@ -33,6 +33,20 @@ func TestJUnitParse(t *testing.T) {
 	}
 }
 
+func TestJUnitMaskSurvivesControlCharacters(t *testing.T) {
+	rep := &store.PipelineTestReport{}
+	b := &reportBuilder{rep: rep, lim: TestReportLimits{MaxCases: 9, MaxFailures: 9}, mask: func(s string) string {
+		return strings.ReplaceAll(strings.ReplaceAll(s, "hunter22", "***"), "line1\r\nline2", "***")
+	}}
+	doc := `<testsuite><testcase name="hun&#13;ter22"><failure message="hun&#x7f;ter22 hun&#x85;ter22">hun&#x200b;ter22 line1&#13;&#10;line2</failure></testcase></testsuite>`
+	if err := b.parseJUnit([]byte(doc)); err != nil {
+		t.Fatal(err)
+	}
+	if f := rep.Failures[0]; f.Name != "***" || f.Message != "*** ***" || f.Detail != "*** ***" {
+		t.Fatalf("failure: %+v", f)
+	}
+}
+
 func TestJUnitReportPath(t *testing.T) {
 	for _, ok := range []string{"reports/*.xml", "junit.xml", "a/b/TEST-?.xml"} {
 		if _, _, err := splitReportPath(ok); err != nil {

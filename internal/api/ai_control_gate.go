@@ -137,6 +137,8 @@ type AIControlStore interface {
 	UpdateAIControlSettings(ctx context.Context, mode string, kinds []string, updatedBy string) error
 	RevokeAgentTokens(ctx context.Context, internalName, internalAgent string) (int, error)
 	CountAgentTokens(ctx context.Context, internalName, internalAgent string) (int, error)
+	GetDesiredService(ctx context.Context, name string) (*store.DesiredService, error)
+	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)
 	EnvironmentOfApp(ctx context.Context, appName string) (*store.EnvironmentRef, error)
 	EnvironmentOfDatabase(ctx context.Context, databaseName string) (*store.EnvironmentRef, error)
 }

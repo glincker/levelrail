@@ -10,6 +10,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -180,23 +181,27 @@ func (b *reportBuilder) add(c *junitCase) {
 	b.rep.Failures = append(b.rep.Failures, f)
 }
 
-// clean masks before truncating, so a cut can never leave part of a secret behind.
+// clean masks the raw and the normalized text, since either form can hide a secret from the other,
+// then masks again after truncating.
 func (b *reportBuilder) clean(s string, limit int) string {
 	s = b.mask(s)
-	s = strings.Map(func(r rune) rune {
-		if (r < 0x20 && r != '\n' && r != '\t') || r == 0x7f {
-			return -1
-		}
-		return r
-	}, s)
+	s = b.mask(strings.Map(dropInvisible, s))
 	if len(s) > limit {
 		cut := limit
 		for cut > 0 && !utf8.RuneStart(s[cut]) {
 			cut--
 		}
-		s = s[:cut] + "..."
+		s = b.mask(s[:cut]) + "..."
 	}
 	return s
+}
+
+// dropInvisible removes control and format characters, which would otherwise split a secret.
+func dropInvisible(r rune) rune {
+	if r != '\n' && r != '\t' && (unicode.IsControl(r) || unicode.Is(unicode.Cf, r)) {
+		return -1
+	}
+	return r
 }
 
 func (b *reportBuilder) warn(file, msg string) {

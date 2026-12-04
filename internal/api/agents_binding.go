@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -61,26 +62,75 @@ func (rt *Router) bindAgent(ctx context.Context, rec *store.APIToken) error {
 	return nil
 }
 
-// agentProductionRefusal limits an agent without production reach. Requests that name no app or database
-// cannot be placed in an environment, so only reads pass.
+// agentBodyTargetRoutes name an app in the path but take the environment they change from the body.
+var agentBodyTargetRoutes = []string{
+	"POST /api/v1/apps/{name}/promote",
+	"POST /api/v1/apps/{name}/clone",
+	"PUT /api/v1/apps/{name}/environment",
+	"PUT /api/v1/databases/{name}/environment",
+}
+
+// routeTarget is the app or database the matched route declares through its {name} parameter.
+func routeTarget(pattern string) string {
+	_, path, _ := strings.Cut(pattern, " ")
+	for kind, prefix := range map[string]string{"app": "/api/v1/apps/{name}", "database": "/api/v1/databases/{name}"} {
+		if path == prefix || strings.HasPrefix(path, prefix+"/") {
+			return kind
+		}
+	}
+	return ""
+}
+
+// agentProductionRefusal limits an agent without production reach. A change passes only when its route
+// names an existing app or database outside production; anything unplaced is refused.
 func (rt *Router) agentProductionRefusal(ctx context.Context, rec *store.APIToken, req agentRequest) (string, error) {
 	if rec.AgentID == "" || rec.AgentProduction {
 		return "", nil
 	}
-	if req.ResourceKind == "" {
-		if req.Method == http.MethodGet || req.Method == http.MethodHead {
-			return "", nil
+	kind, name := req.ResourceKind, req.ResourceName
+	if req.Method != http.MethodGet && req.Method != http.MethodHead {
+		kind = routeTarget(req.Pattern)
+		if kind == "" || slices.Contains(agentBodyTargetRoutes, req.Pattern) {
+			return msgAgentNoProduction, nil
 		}
-		return msgAgentNoProduction, nil
+		exists, err := rt.agentTargetExists(ctx, kind, name)
+		if err != nil {
+			return "", err
+		}
+		if !exists {
+			return msgAgentNoProduction, nil
+		}
 	}
-	kind, err := rt.agentEnvironmentKind(ctx, req.ResourceKind, req.ResourceName)
+	if kind == "" {
+		return "", nil
+	}
+	env, err := rt.agentEnvironmentKind(ctx, kind, name)
 	if err != nil {
 		return "", err
 	}
-	if kind == agentProductionEnvKind {
+	if env == agentProductionEnvKind {
 		return msgAgentNoProduction, nil
 	}
 	return "", nil
+}
+
+func (rt *Router) agentTargetExists(ctx context.Context, kind, name string) (bool, error) {
+	if name == "" {
+		return false, nil
+	}
+	var err error
+	if kind == "database" {
+		_, err = rt.aiControl.GetDesiredDatabase(ctx, name)
+	} else {
+		_, err = rt.aiControl.GetDesiredService(ctx, name)
+	}
+	if errors.Is(err, store.ErrDatabaseNotFound) || errors.Is(err, store.ErrServiceNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("api: look up agent target: %w", err)
+	}
+	return true, nil
 }
 
 const agentProductionEnvKind = "production"
