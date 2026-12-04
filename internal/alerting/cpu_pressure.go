@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -199,9 +200,20 @@ func (e *Engine) evaluateCPURule(ctx context.Context, r Rule, now time.Time) (Ru
 	e.cpu.mu.Lock()
 	prev := e.cpu.m[r.ID]
 	e.cpu.mu.Unlock()
+	store, persisted := e.rules.(cpuStateStore)
+	if prev == nil && persisted {
+		if prev, err = store.LoadCPUState(ctx, r.ID); err != nil {
+			return r, nil, err
+		}
+	}
 	next, notices, states, err := EvaluateCPUPressure(ctx, subjects, e.metrics, r, e.cpuPolicy(), prev, now)
 	if err != nil {
 		return r, nil, err
+	}
+	if persisted && states != nil && !maps.Equal(prev, states) {
+		if err := store.SaveCPUState(ctx, r.ID, states); err != nil {
+			return r, nil, err
+		}
 	}
 	e.cpu.mu.Lock()
 	defer e.cpu.mu.Unlock()
