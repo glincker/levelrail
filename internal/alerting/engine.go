@@ -1091,9 +1091,49 @@ func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
 // returned so NoiseControl can record the outcome; it is already logged.
 func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	r := ev.Rule
-	if strings.HasPrefix(r.ID, defaultRulePrefix) && r.ChannelID == "" && r.NotifyURL == "" {
-		return nil // seeded rule with no destination: in-app only: the noise router records history for the inbox
+	hasOwn := r.ChannelID != "" || r.NotifyURL != ""
+	routed, routeErr := e.routedRules(ctx, ev)
+	if routeErr != nil {
+		e.logger.Error("alerting: alert routing failed", slog.String("rule_id", r.ID), slog.String("error", routeErr.Error()))
 	}
+	var errs []error
+	switch {
+	case hasOwn:
+		errs = append(errs, e.deliverTo(ctx, ev))
+	case len(routed) > 0:
+	case strings.HasPrefix(r.ID, defaultRulePrefix):
+		return routeErr // seeded rule with no destination: in-app only: the noise router records history for the inbox
+	default:
+		errs = append(errs, e.deliverTo(ctx, ev))
+	}
+	if !hasOwn {
+		errs = append(errs, routeErr)
+	}
+	for _, target := range routed {
+		out := ev
+		out.Rule = target
+		if e.noise != nil {
+			if err := e.noise.allowRoute(ctx, target, ev.Resolved, e.now()); err != nil {
+				recordDelivery(ctx, e.rules, e.logger, target.ChannelID, deliveryTrigger(ev), err)
+				errs = append(errs, err)
+				continue
+			}
+		}
+		errs = append(errs, e.deliverTo(ctx, out))
+	}
+	return errors.Join(errs...)
+}
+
+func deliveryTrigger(ev Event) string {
+	if ev.Resolved {
+		return "alert-resolved"
+	}
+	return "alert-fired"
+}
+
+// deliverTo sends ev to the destination on its rule.
+func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
+	r := ev.Rule
 	sendErr := e.revealRuleTarget(ctx, &r)
 	if sendErr == nil {
 		if r.NotifyKind == NotifyWebpush {
@@ -1113,11 +1153,7 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 			slog.Bool("resolved", ev.Resolved), slog.String("error", sendErr.Error()))
 	}
 
-	trigger := "alert-fired"
-	if ev.Resolved {
-		trigger = "alert-resolved"
-	}
-	recordDelivery(ctx, e.rules, e.logger, r.ChannelID, trigger, sendErr)
+	recordDelivery(ctx, e.rules, e.logger, r.ChannelID, deliveryTrigger(ev), sendErr)
 	return sendErr
 }
 

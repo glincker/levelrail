@@ -323,6 +323,7 @@ func (s *bootState) startAlerting() {
 		apiRouter.SetAnalysisRunner(runner)
 	}
 	alertingEngine.SetNoiseControl(noiseControl)
+	alertingEngine.SetAlertRouting(db, alertingDB)
 	go func() {
 		if err := apiRouter.RunStatusPageSampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("status page sampler stopped", slog.String("error", err.Error()))

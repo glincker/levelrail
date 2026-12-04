@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -157,21 +158,52 @@ func (e *Engine) SetAlertRouting(routes AlertRouteSource, channels RouteChannelS
 	e.routing = &alertRouting{routes: routes, channels: channels}
 }
 
-// routedRules returns one copy of r per routed channel, honoring that channel's quiet hours.
-func (e *Engine) routedRules(ctx context.Context, r Rule, hasOwn bool) ([]Rule, error) {
-	if e.routing == nil {
+var (
+	errRouteQuiet       = errors.New("alerting: routed channel is in quiet hours")
+	errRouteRateLimited = errors.New("alerting: routed channel rate limit reached")
+)
+
+// routedRules returns one copy of the event's rule per routed channel.
+// A grouped event covers several rules of one resource, so each of them is matched.
+func (e *Engine) routedRules(ctx context.Context, ev Event) ([]Rule, error) {
+	if e.routing == nil || ev.skipRoutes {
 		return nil, nil
 	}
-	s, ownerErr := SubjectForRule(ctx, e.routing.routes, r)
-	plan, err := BuildRoutePlan(ctx, e.routing.routes, e.routing.channels, s, r.ChannelID, hasOwn)
-	if err != nil {
-		return nil, errors.Join(ownerErr, err)
+	r := ev.Rule
+	matched := ev.grouped
+	if len(matched) == 0 {
+		matched = []Rule{r}
 	}
-	out := make([]Rule, 0, len(plan.Deliver))
-	for _, t := range plan.Deliver {
-		c := r
-		c.ChannelID, c.NotifyKind, c.NotifyURL = t.Channel.ID, t.Channel.Kind, t.Channel.NotifyURL
-		out = append(out, c)
+	var out []Rule
+	var errs []error
+	seen := map[string]bool{}
+	for _, m := range matched {
+		s, ownerErr := SubjectForRule(ctx, e.routing.routes, m)
+		plan, err := BuildRoutePlan(ctx, e.routing.routes, e.routing.channels, s, r.ChannelID, r.ChannelID != "" || r.NotifyURL != "")
+		errs = append(errs, ownerErr, err)
+		for _, t := range plan.Deliver {
+			if seen[t.Channel.ID] {
+				continue
+			}
+			seen[t.Channel.ID] = true
+			c := r
+			c.ChannelID, c.NotifyKind, c.NotifyURL = t.Channel.ID, t.Channel.Kind, t.Channel.NotifyURL
+			c.Severity = m.Severity
+			out = append(out, c)
+		}
 	}
-	return out, ownerErr
+	return out, errors.Join(errs...)
+}
+
+// allowRoute applies the routed channel's quiet hours and rate limit.
+func (n *NoiseControl) allowRoute(ctx context.Context, r Rule, resolved bool, now time.Time) error {
+	if !resolved && n.quietNow(ctx, r, now) {
+		return errRouteQuiet
+	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if !n.limiter.allow("route:"+r.ChannelID, n.cfg.RateLimit, n.cfg.RateWindow, now) {
+		return errRouteRateLimited
+	}
+	return nil
 }

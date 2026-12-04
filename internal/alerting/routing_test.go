@@ -1,6 +1,9 @@
 package alerting
 
 import (
+	"context"
+	"io"
+	"log/slog"
 	"reflect"
 	"testing"
 
@@ -51,4 +54,64 @@ func TestPlanRoutes(t *testing.T) {
 			}
 		})
 	}
+}
+
+type fakeRoutes struct{ routes []store.AlertRoute }
+
+func (f fakeRoutes) ListAlertRoutes(context.Context) ([]store.AlertRoute, error) {
+	return f.routes, nil
+}
+func (f fakeRoutes) OwnerOfApp(context.Context, string) (*store.ResourceOwner, error) {
+	return &store.ResourceOwner{TeamID: "t1", ProjectID: "p2"}, nil
+}
+func (f fakeRoutes) ListNotificationChannels(context.Context) ([]NotificationChannel, error) {
+	return []NotificationChannel{{ID: "a", Enabled: true, Kind: NotifySlack}, {ID: "def", Enabled: true, Kind: NotifySlack}}, nil
+}
+
+type captureNotifier struct{ got *[]string }
+
+func (c captureNotifier) Notify(_ context.Context, ev Event) error {
+	*c.got = append(*c.got, ev.Rule.ChannelID)
+	return nil
+}
+
+func TestSendEventRouting(t *testing.T) {
+	src := fakeRoutes{routes: []store.AlertRoute{
+		{ID: "1", ChannelID: "a", Enabled: true, Severity: SeverityCritical},
+		{ID: "d", ChannelID: "def", Enabled: true, Default: true},
+	}}
+	rule := func(sev, channel string) Rule {
+		return Rule{ID: "default-x", ResourceID: "service:web", Severity: sev, ChannelID: channel}
+	}
+	tests := []struct {
+		name string
+		ev   Event
+		want []string
+	}{
+		{"seeded rule without destination is routed", Event{Rule: rule(SeverityCritical, "")}, []string{"a"}},
+		{"default catches the rest", Event{Rule: rule(SeverityInfo, "")}, []string{"def"}},
+		{"own channel kept and route added", Event{Rule: rule(SeverityCritical, "own")}, []string{"own", "a"}},
+		{"escalation is not routed", Event{Rule: rule(SeverityCritical, "own"), skipRoutes: true}, []string{"own"}},
+		{"grouped rules are each matched", Event{Rule: rule(SeverityInfo, "own"), grouped: []Rule{rule(SeverityInfo, "own"), rule(SeverityCritical, "own")}}, []string{"own", "a"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var got []string
+			e := &Engine{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), newNotifier: func(Rule) Notifier { return captureNotifier{&got} }}
+			e.rules = noDeliveryStore{}
+			e.SetAlertRouting(src, src)
+			if err := e.sendEvent(context.Background(), tt.ev); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("got %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+type noDeliveryStore struct{ RuleStore }
+
+func (noDeliveryStore) RecordNotificationDelivery(context.Context, NotificationDelivery) error {
+	return nil
 }
