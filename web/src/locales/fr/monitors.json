@@ -77,6 +77,24 @@
     "pending": "Renouvellement..."
   },
   "incidents": {
+    "changes": {
+      "title": "Changements avant l'impact",
+      "note": "Classés par heure uniquement. Aucun n'est démontré comme cause.",
+      "loading": "Chargement des changements...",
+      "error": "Impossible de charger les changements : {{message}}",
+      "before": "Avant l'impact",
+      "during": "Pendant l'incident",
+      "emptyPhase": "Rien d'enregistré.",
+      "truncated": "Liste tronquée, certaines entrées manquent : {{sources}}.",
+      "auditMissing": "Les entrées d'audit ne sont pas incluses avec votre accès.",
+      "alertsMissing": "Les alertes ne sont pas incluses.",
+      "kind": {
+        "deploy": "Déploiement",
+        "restart": "Redémarrage",
+        "alert": "Alerte",
+        "audit": "Audit"
+      }
+    },
     "title": "Incidents",
     "empty": "Aucun incident. Les pannes confirmées des moniteurs et les alertes promues apparaissent ici.",
     "loadError": "Impossible de charger les incidents : {{message}}",

@@ -29,6 +29,28 @@ export interface Incident {
   timeline?: IncidentTimelineEntry[]
 }
 
+export interface IncidentChangeEntry {
+  at: string
+  kind: 'deploy' | 'restart' | 'alert' | 'audit'
+  phase: 'before_impact' | 'during_incident'
+  app?: string
+  actor?: string
+  summary: string
+  status?: string
+  ref: string
+}
+
+export interface IncidentChanges {
+  since: string
+  impact_at: string
+  until: string
+  entries: IncidentChangeEntry[] | null
+  truncated: boolean
+  truncated_sources: string[] | null
+  audit_included: boolean
+  alerts_included: boolean
+}
+
 export interface IncidentDraftInput {
   title: string
   status: IncidentPublicStatus
