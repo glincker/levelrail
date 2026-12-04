@@ -594,6 +594,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_TEST_HISTORY_KEEP_RUNS` | [`pipelines.test_history.keep_runs`](/runtime-settings#deploys) | `30` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_CASES` | [`pipelines.test_history.max_cases`](/runtime-settings#deploys) | `5000` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_ROWS` | [`pipelines.test_history.max_rows`](/runtime-settings#deploys) | `100000` |
+| `APP_PIPELINE_TEST_HISTORY_MAX_SCAN_ROWS` | [`pipelines.test_history.max_scan_rows`](/runtime-settings#deploys) | `50000` |
 | `APP_PIPELINE_TEST_HISTORY_MAX_TOTAL_ROWS` | [`pipelines.test_history.max_total_rows`](/runtime-settings#deploys) | `500000` |
 | `APP_PIPELINE_REPORT_CHECK_FAILURES` | [`pipelines.test_reports.check_failures`](/runtime-settings#deploys) | `5` |
 | `APP_PIPELINE_REPORT_MAX_BYTES` | [`pipelines.test_reports.max_bytes`](/runtime-settings#deploys) | `8388608` |

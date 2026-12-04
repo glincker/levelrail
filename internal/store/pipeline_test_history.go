@@ -5,8 +5,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -65,6 +67,8 @@ type PipelineTestFilter struct {
 	// Query matches part of the suite, class or name.
 	Query  string
 	TestID int64
+	// MaxRows bounds the results read, newest runs first; 0 reads them all.
+	MaxRows int
 }
 
 // PipelineTestRun is a run that has recorded test results.
@@ -125,13 +129,38 @@ func boundTestCases(cases []PipelineTestCase, limit int) []PipelineTestCase {
 	return out[:limit]
 }
 
+const (
+	// testPruneBatch bounds one delete statement so pruning releases the writer between batches.
+	testPruneBatch = 1000
+	// testTotalCheckDivisor: the instance wide count runs once per 1/N of the cap inserted.
+	testTotalCheckDivisor = 100
+)
+
+// testPruneState serializes pruning and paces the instance wide count.
+type testPruneState struct {
+	mu      sync.Mutex
+	pending int
+	checked bool
+}
+
+// caseCap keeps one job's insert within every row cap, so pruning never has to delete it.
+func caseCap(lim PipelineTestHistoryLimits) int {
+	n := lim.MaxCases
+	for _, c := range []int{lim.MaxRows, lim.MaxTotalRows} {
+		if c > 0 {
+			n = min(n, c)
+		}
+	}
+	return n
+}
+
 // RecordPipelineTestResults stores one job's cases for a run and applies the retention limits.
 // Recording a run's job again keeps one row per test and marks a pass and fail pair as mixed.
 func (db *DB) RecordPipelineTestResults(ctx context.Context, pipelineID, runID, jobKey string, cases []PipelineTestCase, lim PipelineTestHistoryLimits, now time.Time) error {
 	if lim.MaxCases <= 0 || len(cases) == 0 {
 		return nil
 	}
-	cases = boundTestCases(cases, lim.MaxCases)
+	cases = boundTestCases(cases, caseCap(lim))
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: record test results: %w", err)
@@ -140,13 +169,10 @@ func (db *DB) RecordPipelineTestResults(ctx context.Context, pipelineID, runID, 
 	if err := insertTestResults(ctx, tx, pipelineID, runID, jobKey, cases, formatTime(now)); err != nil {
 		return err
 	}
-	if err := pruneTestResults(ctx, tx, pipelineID, lim); err != nil {
-		return err
-	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: commit test results: %w", err)
 	}
-	return nil
+	return db.pruneTestResults(ctx, pipelineID, runID, len(cases), lim)
 }
 
 func insertTestResults(ctx context.Context, tx *sql.Tx, pipelineID, runID, jobKey string, cases []PipelineTestCase, at string) error {
@@ -179,51 +205,190 @@ func insertTestResults(ctx context.Context, tx *sql.Tx, pipelineID, runID, jobKe
 	return nil
 }
 
-// pruneTestResults applies run, per pipeline and instance wide caps, oldest first.
-func pruneTestResults(ctx context.Context, tx *sql.Tx, pipelineID string, lim PipelineTestHistoryLimits) error {
+// pruneTestResults applies the per ref, per pipeline and instance wide caps after the insert committed.
+func (db *DB) pruneTestResults(ctx context.Context, pipelineID, runID string, added int, lim PipelineTestHistoryLimits) error {
+	db.testPrune.mu.Lock()
+	defer db.testPrune.mu.Unlock()
 	if lim.KeepRuns > 0 {
-		if _, err := tx.ExecContext(ctx, `DELETE FROM pipeline_test_results WHERE run_id IN (
-				SELECT r.id FROM pipeline_runs r WHERE r.pipeline_id = ?
-					AND EXISTS (SELECT 1 FROM pipeline_test_results x WHERE x.run_id = r.id)
-				ORDER BY r.number DESC LIMIT -1 OFFSET ?)`, pipelineID, lim.KeepRuns); err != nil {
-			return fmt.Errorf("store: prune test runs: %w", err)
+		if err := db.pruneTestRuns(ctx, pipelineID, runID, lim.KeepRuns); err != nil {
+			return err
 		}
 	}
 	if lim.MaxRows > 0 {
 		var n int
-		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM pipeline_test_results WHERE pipeline_id = ?`, pipelineID).Scan(&n); err != nil {
+		if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM pipeline_test_results WHERE pipeline_id = ?`, pipelineID).Scan(&n); err != nil {
 			return fmt.Errorf("store: count test results: %w", err)
 		}
-		if n > lim.MaxRows {
-			if _, err := tx.ExecContext(ctx, `DELETE FROM pipeline_test_results WHERE id IN (
-					SELECT x.id FROM pipeline_test_results x JOIN pipeline_runs r ON r.id = x.run_id WHERE x.pipeline_id = ?
-					ORDER BY r.number, (x.status = 'passed' AND x.mixed = 0) DESC, x.id LIMIT ?)`, pipelineID, n-lim.MaxRows); err != nil {
-				return fmt.Errorf("store: prune test results: %w", err)
-			}
+		if _, err := db.evictTestRows(ctx, pipelineID, runID, true, n-lim.MaxRows); err != nil {
+			return err
 		}
 	}
-	if lim.MaxTotalRows > 0 {
-		var n int
-		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM pipeline_test_results`).Scan(&n); err != nil {
-			return fmt.Errorf("store: count all test results: %w", err)
-		}
-		if n > lim.MaxTotalRows {
-			if _, err := tx.ExecContext(ctx, `DELETE FROM pipeline_test_results WHERE id IN (
-					SELECT id FROM pipeline_test_results ORDER BY id LIMIT ?)`, n-lim.MaxTotalRows); err != nil {
-				return fmt.Errorf("store: prune all test results: %w", err)
-			}
-			pipelineID = ""
-		}
+	if err := db.dropOrphanTests(ctx, pipelineID); err != nil {
+		return err
 	}
-	// Identities without results are dropped, so they stay bounded by the rows above.
-	q, args := `DELETE FROM pipeline_tests WHERE NOT EXISTS (SELECT 1 FROM pipeline_test_results x WHERE x.test_id = pipeline_tests.id)`, []any{}
-	if pipelineID != "" {
-		q, args = q+` AND pipeline_id = ?`, append(args, pipelineID)
+	if lim.MaxTotalRows <= 0 {
+		return nil
 	}
-	if _, err := tx.ExecContext(ctx, q, args...); err != nil {
-		return fmt.Errorf("store: prune test identities: %w", err)
+	db.testPrune.pending += added
+	if db.testPrune.checked && db.testPrune.pending < lim.MaxTotalRows/testTotalCheckDivisor {
+		return nil
 	}
+	short, err := db.pruneTotalTestRows(ctx, runID, lim.MaxTotalRows)
+	if err != nil {
+		return err
+	}
+	// Rows held back for the current run are looked at again on the next record.
+	db.testPrune.pending, db.testPrune.checked = 0, !short
 	return nil
+}
+
+// pruneTestRuns keeps the newest keep runs of each ref, so busy refs never push out a quiet one.
+func (db *DB) pruneTestRuns(ctx context.Context, pipelineID, runID string, keep int) error {
+	for {
+		n, err := db.execCount(ctx, `DELETE FROM pipeline_test_results WHERE id IN (
+				SELECT x.id FROM (
+					SELECT r.id AS run_id, ROW_NUMBER() OVER (PARTITION BY r.ref ORDER BY r.number DESC) AS depth
+					FROM pipeline_runs r WHERE r.pipeline_id = ?
+						AND EXISTS (SELECT 1 FROM pipeline_test_results y WHERE y.run_id = r.id)
+				) d JOIN pipeline_test_results x ON x.run_id = d.run_id
+				WHERE d.depth > ? AND d.run_id <> ? LIMIT ?)`, pipelineID, keep, runID, testPruneBatch)
+		if err != nil {
+			return fmt.Errorf("store: prune test runs: %w", err)
+		}
+		if n < testPruneBatch {
+			return nil
+		}
+	}
+}
+
+// evictTestRows deletes up to n rows of a pipeline: pull request runs first, then other refs, the
+// app's default branch last, oldest first in each. The current run goes last, or never if !takeCurrent.
+func (db *DB) evictTestRows(ctx context.Context, pipelineID, runID string, takeCurrent bool, n int) (int, error) {
+	done := 0
+	for done < n {
+		got, err := db.execCount(ctx, `DELETE FROM pipeline_test_results WHERE id IN (
+				SELECT x.id FROM pipeline_test_results x
+				JOIN pipeline_runs r ON r.id = x.run_id
+				LEFT JOIN service_git_sources g ON g.service_name = r.app_name
+				WHERE x.pipeline_id = ? AND (? OR x.run_id <> ?)
+				ORDER BY x.run_id = ?,
+					CASE WHEN r.pr_number > 0 OR r.trigger_kind = 'pull_request' THEN 0
+						WHEN r.ref = g.branch OR r.ref = 'refs/heads/' || g.branch THEN 2
+						ELSE 1 END,
+					r.number, (x.status = 'passed' AND x.mixed = 0) DESC, x.id
+				LIMIT ?)`, pipelineID, takeCurrent, runID, runID, min(n-done, testPruneBatch))
+		if err != nil {
+			return done, fmt.Errorf("store: prune test results: %w", err)
+		}
+		if got == 0 {
+			break
+		}
+		done += got
+	}
+	return done, nil
+}
+
+type testRowCount struct {
+	pipelineID string
+	rows       int
+}
+
+// fairEvictions takes over rows from the largest pipelines only, leveling them down together.
+// counts must be sorted largest first; a pipeline under the resulting level loses nothing.
+func fairEvictions(counts []testRowCount, over int) []testRowCount {
+	if over <= 0 || len(counts) == 0 {
+		return nil
+	}
+	level, left, n := counts[0].rows, over, 0
+	for n < len(counts) && left > 0 {
+		n++
+		next := 0
+		if n < len(counts) {
+			next = counts[n].rows
+		}
+		if cost := (level - next) * n; cost < left {
+			level, left = next, left-cost
+			continue
+		}
+		level -= left / n
+		left %= n
+		break
+	}
+	out := make([]testRowCount, 0, n)
+	for i, c := range counts[:n] {
+		take := c.rows - level
+		if i < left {
+			take++
+		}
+		if take > 0 {
+			out = append(out, testRowCount{c.pipelineID, take})
+		}
+	}
+	return out
+}
+
+// pruneTotalTestRows applies the instance wide cap. short means the current run kept it from being met.
+func (db *DB) pruneTotalTestRows(ctx context.Context, runID string, maxRows int) (short bool, err error) {
+	counts, total, err := db.testRowCounts(ctx)
+	if err != nil {
+		return false, err
+	}
+	for _, e := range fairEvictions(counts, total-maxRows) {
+		done, err := db.evictTestRows(ctx, e.pipelineID, runID, false, e.rows)
+		if err != nil {
+			return false, err
+		}
+		short = short || done < e.rows
+		if err := db.dropOrphanTests(ctx, e.pipelineID); err != nil {
+			return false, err
+		}
+	}
+	return short, nil
+}
+
+func (db *DB) testRowCounts(ctx context.Context) ([]testRowCount, int, error) {
+	rows, err := db.reader().QueryContext(ctx, `SELECT pipeline_id, COUNT(*) AS n FROM pipeline_test_results GROUP BY pipeline_id ORDER BY n DESC, pipeline_id`)
+	if err != nil {
+		return nil, 0, fmt.Errorf("store: count all test results: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []testRowCount
+	total := 0
+	for rows.Next() {
+		var c testRowCount
+		if err := rows.Scan(&c.pipelineID, &c.rows); err != nil {
+			return nil, 0, fmt.Errorf("store: count all test results: %w", err)
+		}
+		out, total = append(out, c), total+c.rows
+	}
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf("store: count all test results: %w", err)
+	}
+	return out, total, nil
+}
+
+// dropOrphanTests removes identities without results, so they stay bounded by the result rows.
+func (db *DB) dropOrphanTests(ctx context.Context, pipelineID string) error {
+	for {
+		n, err := db.execCount(ctx, `DELETE FROM pipeline_tests WHERE id IN (
+				SELECT t.id FROM pipeline_tests t WHERE t.pipeline_id = ?
+					AND NOT EXISTS (SELECT 1 FROM pipeline_test_results x WHERE x.test_id = t.id) LIMIT ?)`, pipelineID, testPruneBatch)
+		if err != nil {
+			return fmt.Errorf("store: prune test identities: %w", err)
+		}
+		if n < testPruneBatch {
+			return nil
+		}
+	}
+}
+
+func (db *DB) execCount(ctx context.Context, q string, args ...any) (int, error) {
+	res, err := db.ExecContext(ctx, q, args...)
+	if err != nil {
+		return 0, err
+	}
+	n, err := res.RowsAffected()
+	return int(n), err
 }
 
 // LatestPipelineTestRun returns the highest numbered run with results, optionally on one ref.
@@ -235,7 +400,7 @@ func (db *DB) LatestPipelineTestRun(ctx context.Context, pipelineID, ref string)
 		q, args = q+` AND r.ref = ?`, append(args, ref)
 	}
 	var r PipelineTestRun
-	err := db.QueryRowContext(ctx, q+` ORDER BY r.number DESC LIMIT 1`, args...).Scan(&r.ID, &r.Number, &r.Ref, &r.CommitSHA)
+	err := db.reader().QueryRowContext(ctx, q+` ORDER BY r.number DESC LIMIT 1`, args...).Scan(&r.ID, &r.Number, &r.Ref, &r.CommitSHA)
 	if errors.Is(err, sql.ErrNoRows) {
 		return PipelineTestRun{}, ErrNoPipelineTestResults
 	}
@@ -245,14 +410,15 @@ func (db *DB) LatestPipelineTestRun(ctx context.Context, pipelineID, ref string)
 	return r, nil
 }
 
-// ScanPipelineTestHistory calls fn once per matching test with its results, oldest run first.
-// fn must not query the database.
-func (db *DB) ScanPipelineTestHistory(ctx context.Context, pipelineID string, f PipelineTestFilter, fn func(PipelineTest, []PipelineTestObservation)) error {
+// ScanPipelineTestHistory calls fn once per matching test, results oldest run first. At most
+// f.MaxRows results are read, newest runs first; truncated reports that older ones were left out.
+func (db *DB) ScanPipelineTestHistory(ctx context.Context, pipelineID string, f PipelineTestFilter, fn func(PipelineTest, []PipelineTestObservation)) (truncated bool, err error) {
+	// CROSS JOIN pins runs as the outer loop, so the run number index yields newest first without a sort.
 	q := `SELECT t.id, t.job_key, t.suite, t.class, t.name, r.id, r.number, r.ref, r.commit_sha, x.status, x.mixed, x.duration_ms, x.created_at
-		FROM pipeline_test_results x
-		JOIN pipeline_tests t ON t.id = x.test_id
-		JOIN pipeline_runs r ON r.id = x.run_id
-		WHERE x.pipeline_id = ?`
+		FROM pipeline_runs r
+		CROSS JOIN pipeline_test_results x ON x.run_id = r.id
+		CROSS JOIN pipeline_tests t ON t.id = x.test_id
+		WHERE r.pipeline_id = ?`
 	args := []any{pipelineID}
 	if f.TestID != 0 {
 		q, args = q+` AND x.test_id = ?`, append(args, f.TestID)
@@ -268,36 +434,42 @@ func (db *DB) ScanPipelineTestHistory(ctx context.Context, pipelineID string, f 
 		q += ` AND (t.name LIKE ? ESCAPE '\' OR t.class LIKE ? ESCAPE '\' OR t.suite LIKE ? ESCAPE '\')`
 		args = append(args, like, like, like)
 	}
-	rows, err := db.QueryContext(ctx, q+` ORDER BY x.test_id, r.number`, args...)
+	q += ` ORDER BY r.number DESC`
+	if f.MaxRows > 0 {
+		q, args = q+` LIMIT ?`, append(args, f.MaxRows+1)
+	}
+	rows, err := db.reader().QueryContext(ctx, q, args...)
 	if err != nil {
-		return fmt.Errorf("store: scan test history: %w", err)
+		return false, fmt.Errorf("store: scan test history: %w", err)
 	}
 	defer func() { _ = rows.Close() }()
-	var cur PipelineTest
-	var obs []PipelineTestObservation
+	tests := map[int64]PipelineTest{}
+	results := map[int64][]PipelineTestObservation{}
+	read := 0
 	for rows.Next() {
+		if f.MaxRows > 0 && read == f.MaxRows {
+			truncated = true
+			break
+		}
 		var t PipelineTest
 		var o PipelineTestObservation
 		var at string
 		if err := rows.Scan(&t.ID, &t.JobKey, &t.Suite, &t.Class, &t.Name, &o.RunID, &o.RunNumber, &o.Ref, &o.CommitSHA, &o.Status, &o.Mixed, &o.DurationMS, &at); err != nil {
-			return fmt.Errorf("store: scan test result: %w", err)
+			return false, fmt.Errorf("store: scan test result: %w", err)
 		}
 		if o.At, err = time.Parse(time.RFC3339Nano, at); err != nil {
-			return fmt.Errorf("store: parse test result time: %w", err)
+			return false, fmt.Errorf("store: parse test result time: %w", err)
 		}
-		if t.ID != cur.ID {
-			if len(obs) > 0 {
-				fn(cur, obs)
-			}
-			cur, obs = t, nil
-		}
-		obs = append(obs, o)
+		tests[t.ID] = t
+		results[t.ID] = append(results[t.ID], o)
+		read++
 	}
 	if err := rows.Err(); err != nil {
-		return fmt.Errorf("store: scan test history: %w", err)
+		return false, fmt.Errorf("store: scan test history: %w", err)
 	}
-	if len(obs) > 0 {
-		fn(cur, obs)
+	for _, id := range slices.Sorted(maps.Keys(tests)) {
+		slices.Reverse(results[id])
+		fn(tests[id], results[id])
 	}
-	return nil
+	return truncated, nil
 }

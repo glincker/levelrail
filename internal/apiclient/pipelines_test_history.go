@@ -76,6 +76,7 @@ type PipelineTestPage struct {
 	Limit     int                   `json:"limit"`
 	Offset    int                   `json:"offset"`
 	Tests     []PipelineTestSummary `json:"tests"`
+	Truncated bool                  `json:"truncated,omitempty"`
 }
 
 // PipelineTestResult is one test's result in one run.
@@ -97,6 +98,8 @@ type PipelineTestDetail struct {
 	Limit   int                  `json:"limit"`
 	Offset  int                  `json:"offset"`
 	Results []PipelineTestResult `json:"results"`
+	// Truncated means only the newest results were read.
+	Truncated bool `json:"truncated,omitempty"`
 }
 
 // ListPipelineTests calls GET .../pipelines/{name}/tests.

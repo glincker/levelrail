@@ -15,7 +15,7 @@ import (
 )
 
 type pipelineTestHistoryStore interface {
-	ScanPipelineTestHistory(ctx context.Context, pipelineID string, f store.PipelineTestFilter, fn func(store.PipelineTest, []store.PipelineTestObservation)) error
+	ScanPipelineTestHistory(ctx context.Context, pipelineID string, f store.PipelineTestFilter, fn func(store.PipelineTest, []store.PipelineTestObservation)) (bool, error)
 	LatestPipelineTestRun(ctx context.Context, pipelineID, ref string) (store.PipelineTestRun, error)
 }
 
@@ -65,6 +65,8 @@ type pipelineTestPage struct {
 	Limit     int                   `json:"limit"`
 	Offset    int                   `json:"offset"`
 	Tests     []pipelineTestSummary `json:"tests"`
+	// Truncated means only the newest results were read.
+	Truncated bool `json:"truncated,omitempty"`
 }
 
 type pipelineTestResult struct {
@@ -85,6 +87,8 @@ type pipelineTestDetail struct {
 	Limit   int                  `json:"limit"`
 	Offset  int                  `json:"offset"`
 	Results []pipelineTestResult `json:"results"`
+	// Truncated means only the newest results were read.
+	Truncated bool `json:"truncated,omitempty"`
 }
 
 // testHistoryScope resolves the pipeline named in the URL, its history store and the run to judge against.
@@ -189,8 +193,9 @@ func (rt *Router) handleListPipelineTests(w http.ResponseWriter, r *http.Request
 	}
 	flips := rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyPipelineTestHistoryFlakyFlips)
 	var tests []pipelineTestSummary
-	filter := store.PipelineTestFilter{Ref: q.Get("ref"), JobKey: q.Get("job"), Query: q.Get("q")}
-	err := st.ScanPipelineTestHistory(r.Context(), p.ID, filter, func(t store.PipelineTest, obs []store.PipelineTestObservation) {
+	filter := store.PipelineTestFilter{Ref: q.Get("ref"), JobKey: q.Get("job"), Query: q.Get("q"),
+		MaxRows: rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyPipelineTestHistoryMaxScanRows)}
+	truncated, err := st.ScanPipelineTestHistory(r.Context(), p.ID, filter, func(t store.PipelineTest, obs []store.PipelineTestObservation) {
 		tr := pipeline.AnalyzeTest(obs, latest, flips)
 		if list == testListFlaky && !tr.Flaky || list == testListNewFailures && !tr.NewlyFailing {
 			return
@@ -202,7 +207,7 @@ func (rt *Router) handleListPipelineTests(w http.ResponseWriter, r *http.Request
 		return
 	}
 	sortTests(list, tests)
-	page := pipelineTestPage{Total: len(tests), Limit: limit, Offset: offset, Tests: pageOf(tests, limit, offset)}
+	page := pipelineTestPage{Total: len(tests), Limit: limit, Offset: offset, Tests: pageOf(tests, limit, offset), Truncated: truncated}
 	if latest != nil {
 		page.LatestRun = &pipelineTestRunRef{ID: latest.ID, Number: latest.Number, Ref: latest.Ref, CommitSHA: latest.CommitSHA}
 	}
@@ -227,8 +232,9 @@ func (rt *Router) handleGetPipelineTest(w http.ResponseWriter, r *http.Request) 
 	flips := rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyPipelineTestHistoryFlakyFlips)
 	var detail *pipelineTestDetail
 	// The scan is bound to this pipeline, so an id from another one is simply not found.
-	filter := store.PipelineTestFilter{Ref: r.URL.Query().Get("ref"), TestID: id}
-	err = st.ScanPipelineTestHistory(r.Context(), p.ID, filter, func(t store.PipelineTest, obs []store.PipelineTestObservation) {
+	filter := store.PipelineTestFilter{Ref: r.URL.Query().Get("ref"), TestID: id,
+		MaxRows: rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyPipelineTestHistoryMaxScanRows)}
+	truncated, err := st.ScanPipelineTestHistory(r.Context(), p.ID, filter, func(t store.PipelineTest, obs []store.PipelineTestObservation) {
 		results := make([]pipelineTestResult, 0, len(obs))
 		for _, o := range slices.Backward(obs) {
 			results = append(results, pipelineTestResult{RunID: o.RunID, RunNumber: o.RunNumber, Ref: o.Ref, CommitSHA: o.CommitSHA,
@@ -245,5 +251,6 @@ func (rt *Router) handleGetPipelineTest(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusNotFound, "test not found")
 		return
 	}
+	detail.Truncated = truncated
 	writeJSON(w, http.StatusOK, detail)
 }

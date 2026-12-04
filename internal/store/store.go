@@ -31,6 +31,8 @@ type DB struct {
 	resourceBoot sync.Once
 	// touches batches advisory last-seen writes; nil writes through.
 	touches *touchBuffer
+	// testPrune paces and serializes test history retention.
+	testPrune testPruneState
 	// imageGuard vets an image before it becomes an app's desired image; see SetDesiredImageGuard.
 	imageGuard atomic.Pointer[DesiredImageGuard]
 }
