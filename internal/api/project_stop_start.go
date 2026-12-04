@@ -76,7 +76,7 @@ func (rt *Router) handleProjectLifecycle(w http.ResponseWriter, r *http.Request,
 		result.SucceededApps = append(result.SucceededApps, app.Name)
 	}
 	for _, db := range databases {
-		if err := rt.databases.UpdateDatabaseSuspended(r.Context(), db.Name, suspended); err != nil {
+		if err := rt.setDatabaseSuspended(r.Context(), db.Name, suspended); err != nil {
 			rt.logger.Error("api: project lifecycle: update database suspended failed",
 				slog.String("error", err.Error()), slog.String("project_id", id), slog.String("database", db.Name))
 			result.FailedDatabases = append(result.FailedDatabases, db.Name)

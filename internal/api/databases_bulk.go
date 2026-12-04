@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/dbsleep"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -257,6 +258,10 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 		res.Status, res.Message = bulkStatusDenied, "this masked copy is not finished yet"
 		return res
 	}
+	// The state read and the change below must not straddle a sleep or wake.
+	if req.Action != dbBulkBackup {
+		defer dbsleep.Lock(name)()
+	}
 	db, err := rt.databases.GetDesiredDatabase(ctx, name)
 	if errors.Is(err, store.ErrDatabaseNotFound) {
 		res.Status, res.Message = bulkStatusNotFound, "database not found"
@@ -276,7 +281,14 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 		}
 	case dbBulkStop:
 		if db.Suspended {
-			return skip(dbSkipStopped, "already stopped")
+			// A sleeping database is still stoppable: stopping it ends the sleep.
+			asleep, err := rt.databaseAsleep(ctx, name)
+			if err != nil {
+				return fail("sleep check", err)
+			}
+			if !asleep {
+				return skip(dbSkipStopped, "already stopped")
+			}
 		}
 		ref, err := rt.environments.EnvironmentOfDatabase(ctx, name)
 		if err != nil {

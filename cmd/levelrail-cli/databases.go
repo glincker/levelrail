@@ -47,6 +47,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesRestoreTest(prog, rest, stdout, stderr, lookupEnv)
 	case "start":
 		return runDatabasesStart(prog, rest, stdout, stderr, lookupEnv)
+	case "sleep", "wake":
+		return runDatabasesSleepVerb(args[0], prog, rest, stdout, stderr, lookupEnv)
 	case "bulk":
 		return runDatabasesBulk(prog, rest, stdout, stderr, lookupEnv)
 	case "resource-recommendation":
@@ -183,6 +185,8 @@ func databasesUsage(prog string) string {
   %[1]s databases delete <name> [flags]  stop and remove a database, keep its data volume (--force if apps use it)
   %[1]s databases stop <name> [flags]     stop a database's container, keep its data
   %[1]s databases start <name> [flags]    bring a stopped database's container back
+  %[1]s databases sleep <name> [flags]    put a database to sleep ("sleep status <name>" shows blockers)
+  %[1]s databases wake <name> [flags]     wake a sleeping database
   %[1]s databases restore-test <name> [flags]  restore the newest backup into a throwaway container and report ok or failed
   %[1]s databases bulk start|stop|backup <names...|--selector S> [--dry-run] [--confirm-count N]  one audited call for many databases
   %[1]s databases resource-recommendation <name> [flags]  suggest memory/CPU limits from historical usage

@@ -1103,6 +1103,9 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/advisor | AbilityReadSensitive | handleGetDatabaseAdvisor |
 | GET | /api/v1/databases/{name}/masking | AbilityReadSensitive | handleGetDatabaseMasking |
 | PUT | /api/v1/databases/{name}/masking | AbilityRoot | handleSetDatabaseMasking |
+| GET | /api/v1/databases/{name}/sleep | AbilityRead | handleGetDatabaseSleep |
+| POST | /api/v1/databases/{name}/sleep/now | AbilityWriteSensitive | handleSleepDatabaseNow |
+| POST | /api/v1/databases/{name}/sleep/wake | AbilityDeploy | handleWakeDatabase |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

@@ -187,7 +187,12 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 	}
 	defer unlock()
 	// Scheduled backups skip this database until the import ends.
-	defer backup.MarkImport(backup.DatabaseBusyKey(name))()
+	clearBusy, idle := backup.TryMarkImport(backup.DatabaseBusyKey(name))
+	if !idle {
+		fail(http.StatusConflict, msgDatabaseBusy)
+		return
+	}
+	defer clearBusy()
 
 	holds, err := databaseHoldsDataNow(r.Context(), db, runtime)
 	if err != nil {

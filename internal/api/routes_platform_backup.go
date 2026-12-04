@@ -80,6 +80,11 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/stop", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleStopDatabase))
 	mux.HandleFunc("POST /api/v1/databases/{name}/start", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleStartDatabase))
 
+	// Sleep and wake (database_sleep.go): sleeping stops the database, so it matches stop; wake stays on Deploy.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sleep", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetDatabaseSleep))
+	mux.HandleFunc("POST /api/v1/databases/{name}/sleep/now", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleSleepDatabaseNow))
+	mux.HandleFunc("POST /api/v1/databases/{name}/sleep/wake", rt.requireAbilityForResource(AbilityDeploy, databaseResourceFromPath, rt.handleWakeDatabase))
+
 	// Restore, per database (restore.go). AbilityRoot, not
 	// AbilityWriteSensitive: see handleTriggerRestore's own doc comment
 	// for why this, alone among every backup-related route, needs the

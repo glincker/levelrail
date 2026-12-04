@@ -340,7 +340,12 @@ func (db *DB) UpdateDatabaseProject(ctx context.Context, name, projectID string)
 // can change while suspended (there is no env editor for a database the
 // way there is for an app).
 func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error {
-	res, err := db.ExecContext(ctx, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: update suspended for database %q: begin: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `
 		UPDATE desired_databases SET suspended = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, suspended, name)
 	if err != nil {
@@ -352,6 +357,15 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 	}
 	if n == 0 {
 		return ErrDatabaseNotFound
+	}
+	// Any stop but SleepDatabase is a plain stop, which a wake must leave alone.
+	if suspended {
+		if _, err := tx.ExecContext(ctx, `UPDATE database_sleep SET sleeping = 0, since = '', auto = 0 WHERE name = ? AND sleeping = 1`, name); err != nil {
+			return fmt.Errorf("store: end sleep of database %q: %w", name, err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: update suspended for database %q: commit: %w", name, err)
 	}
 	return nil
 }
