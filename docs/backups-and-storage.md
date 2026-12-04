@@ -325,7 +325,7 @@ What is verified and what is not:
 Deleting a database or app does not delete its Docker volumes, so a mistaken delete never destroys data. Volumes this control plane created whose database or app no longer exists are listed under **Orphaned data** with size, age, which resource they belonged to, and the last backup of it (a volume with no backup is flagged).
 
 - **Inspect** shows the volume, its role (data, certificates, WAL archive), its creation time and its last backup.
-- **Reclaim** deletes the volume after you type its name. The server re-checks that it is still orphaned and not mounted, so a volume an app started using again is refused.
+- **Reclaim** deletes the volume after you type its name. The server re-checks that it is still orphaned and not mounted, so a volume an app started using again is refused. Database volumes (`db-*`) are listed but locked: reclaim refuses them.
 - Nothing is ever deleted automatically.
 - When orphaned data exceeds `APP_ATTENTION_ORPHAN_BYTES` (default 1 GiB), a recommendation appears on the dashboard.
 
@@ -333,7 +333,7 @@ To destroy the data together with the resource, tick **Also delete the data** in
 
 ```bash
 levelrail-cli backups orphans list
-levelrail-cli backups orphans reclaim db-orders-data --confirm db-orders-data
+levelrail-cli backups orphans reclaim app-web-uploads --confirm app-web-uploads
 ```
 
 Coverage, protect-all and orphaned data are instance wide. Members of non-default teams cannot reach them.
