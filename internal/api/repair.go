@@ -534,6 +534,45 @@ func (rt *Router) handleCloseRepair(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s)
 }
 
+// repairStillCurrent refuses a session whose deploy is no longer the app's newest
+// failure, and closes it so a stale fix cannot be applied over a later release.
+func (rt *Router) repairStillCurrent(w http.ResponseWriter, r *http.Request, st repairStore, svc *store.DesiredService, s *fixit.RepairSession) bool {
+	ctx := r.Context()
+	newest, err := rt.resolveDiagnosisAttempt(ctx, svc.Name, "")
+	if err != nil {
+		rt.internalError(w, "api: repair: load deploy failed", err, slog.String("name", svc.Name))
+		return false
+	}
+	if newest != nil && newest.ID == s.CurrentDeploy {
+		conditions, err := rt.appStatusConditions(ctx, *svc)
+		if err != nil {
+			rt.internalError(w, "api: repair: load conditions failed", err, slog.String("name", svc.Name))
+			return false
+		}
+		if computeDeployOutcome(*newest, true, conditions) == OutcomeFailed {
+			return true
+		}
+		// A repair release that came up but never turned healthy still counts as failed.
+		judged := slices.ContainsFunc(s.Attempts, func(a fixit.RepairAttempt) bool {
+			return a.DeployID == newest.ID && a.Outcome == fixit.RepairAttemptStillFailing
+		})
+		if judged && summarizeAppConditions(conditions).Label != "Healthy" {
+			return true
+		}
+	}
+	if err := s.Close(time.Now().UTC()); err != nil {
+		writeError(w, http.StatusConflict, "this repair session is superseded")
+		return false
+	}
+	s.Detail = "superseded: its deploy is no longer the newest failed deploy"
+	if err := saveRepair(ctx, st, s); err != nil {
+		rt.writeRepairSaveError(w, err)
+		return false
+	}
+	writeError(w, http.StatusConflict, "repair session "+s.Detail+"; open a repair for the current deploy")
+	return false
+}
+
 // repairCall is one REST request an approval makes with the approver's own credentials.
 type repairCall struct {
 	method, path string
@@ -569,6 +608,9 @@ func (rt *Router) handleApproveRepair(w http.ResponseWriter, r *http.Request) {
 	p, found := s.Proposal(req.Proposal)
 	if !found {
 		writeError(w, http.StatusNotFound, "unknown proposal")
+		return
+	}
+	if s.Status == fixit.RepairOpen && !rt.repairStillCurrent(w, r, st, svc, s) {
 		return
 	}
 	values, msg := repairValues(p, req.Inputs)

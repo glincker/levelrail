@@ -153,6 +153,29 @@ func TestRepairStopsAtCapWhenStillFailing(t *testing.T) {
 	}
 }
 
+func TestRepairApproveRefusesSupersededSession(t *testing.T) {
+	t.Parallel()
+	rt, db, cookie := newProtectedGateRouter(t, false)
+	seedRepairFailure(t, db)
+	ctx := context.Background()
+	base := "/api/v1/apps/web/repairs"
+	s := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base, `{}`), http.StatusCreated)
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+		ID: "dep_good", ServiceName: "web", Image: "levelrail/web:3", Source: store.DeployAttemptSourceImage,
+		Status: store.DeployAttemptStatusRunning, StartedAt: time.Now(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.FinishDeployAttempt(ctx, "dep_good", store.DeployAttemptStatusSucceeded, time.Now(), ""); err != nil {
+		t.Fatal(err)
+	}
+	repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base+"/"+s.ID+"/approve", repairProposalOf(t, s, fixit.ProposalEnv)), http.StatusConflict)
+	got := repairCallT(t, rt, authedRequest(t, cookie, http.MethodGet, base+"/"+s.ID, ""), http.StatusOK)
+	if got.Status != fixit.RepairClosed || !strings.HasPrefix(got.Detail, "superseded") || repairEnvOf(t, db)["FEATURE_MODE"] != "" {
+		t.Fatalf("stale approve: %+v", got)
+	}
+}
+
 func TestRepairRespectsProtectionAndFreeze(t *testing.T) {
 	t.Parallel()
 	base := "/api/v1/apps/web/repairs"
