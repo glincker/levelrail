@@ -128,6 +128,8 @@ auth.mfa_lockout
 auth.mfa_max_failures
 auth.password_min_length
 auth.password_require_classes
+auth.sign_in_link_per_hour
+auth.sign_in_link_ttl_seconds
 auth.sso_auto_redirect
 autoscale.gauge_max_bytes
 autoscale.gauge_timeout

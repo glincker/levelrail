@@ -1706,6 +1706,7 @@ var Operations = map[string]Operation{
 	"handleMigrationPlan":                      {Method: "POST", Path: "/api/v1/migration/plan", HasBody: true, Stream: false},
 	"handleMigrationVerify":                    {Method: "POST", Path: "/api/v1/migrations/verify", HasBody: true, Stream: false},
 	"handleMintSessionLink":                    {Method: "POST", Path: "/api/v1/auth/session-links", HasBody: true, Stream: false},
+	"handleMintSignInLink":                     {Method: "POST", Path: "/api/v1/auth/sign-in-links", HasBody: true, Stream: false},
 	"handleMobileOverview":                     {Method: "GET", Path: "/api/v1/mobile/overview", HasBody: false, Stream: false},
 	"handleMobilePair":                         {Method: "POST", Path: "/api/v1/mobile/pair", HasBody: true, Stream: false},
 	"handleModelBenchmark":                     {Method: "POST", Path: "/api/v1/models/{name}/benchmark", HasBody: true, Stream: false},

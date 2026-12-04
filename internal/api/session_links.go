@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -184,6 +185,11 @@ func (rt *Router) handleConsumeSessionLink(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	selfLink := strings.HasPrefix(rec.ID, signInLinkIDPrefix)
+	if selfLink && refuseUnsafeSignInPOST(w, r) {
+		return
+	}
+
 	// Claimed before a session is established, not after: the single
 	// atomic point two concurrent requests holding the same token race
 	// on, so at most one can proceed past it (see ClaimSessionLinkToken's
@@ -212,6 +218,9 @@ func (rt *Router) handleConsumeSessionLink(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	setSessionCookie(w, r, sessionToken, time.Now().Add(rt.sessions.ttl))
+	if selfLink {
+		rt.auditSignInLink(r.Context(), r, rec.PrincipalID, rec.DisplayName, store.AuditActionSignInLinkUse, rec.ID, http.StatusOK)
+	}
 	// Email has no real meaning for a token principal (there is no user
 	// row), but the frontend's login response always reads this field as
 	// "username" to display and locally record who's signed in, so it's

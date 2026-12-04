@@ -1714,6 +1714,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleMigrationPlan": Operation("POST", "/api/v1/migration/plan", True, False),
     "handleMigrationVerify": Operation("POST", "/api/v1/migrations/verify", True, False),
     "handleMintSessionLink": Operation("POST", "/api/v1/auth/session-links", True, False),
+    "handleMintSignInLink": Operation("POST", "/api/v1/auth/sign-in-links", True, False),
     "handleMobileOverview": Operation("GET", "/api/v1/mobile/overview", False, False),
     "handleMobilePair": Operation("POST", "/api/v1/mobile/pair", True, False),
     "handleModelBenchmark": Operation("POST", "/api/v1/models/{name}/benchmark", True, False),

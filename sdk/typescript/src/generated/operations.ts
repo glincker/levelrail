@@ -803,6 +803,7 @@ export const operations = {
   handleRevokeOtherSessions: ["POST","/api/v1/auth/sessions/revoke-others",1,0],
   handleSetupStatus: ["GET","/api/v1/auth/setup-status",0,0],
   handleDisownSignIn: ["POST","/api/v1/auth/sign-in-alert/disown",1,0],
+  handleMintSignInLink: ["POST","/api/v1/auth/sign-in-links",1,0],
   handleListSignInRequests: ["GET","/api/v1/auth/sign-in-requests",0,0],
   handleRevealLoginCode: ["POST","/api/v1/auth/sign-in-requests/codes/{id}/reveal",1,0],
   handleStepUpOptions: ["GET","/api/v1/auth/step-up",0,0],

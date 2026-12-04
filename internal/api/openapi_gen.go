@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2555 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2556 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -653,6 +653,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/auth/sessions/revoke-others", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeOtherSessions", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/setup-status", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSetupStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/sign-in-alert/disown", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleDisownSignIn", Description: ""},
+	{Method: "POST", Path: "/api/v1/auth/sign-in-links", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleMintSignInLink", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/sign-in-requests", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListSignInRequests", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/sign-in-requests/codes/{id}/reveal", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevealLoginCode", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/step-up", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleStepUpOptions", Description: "Step-up is session only (handlers refuse tokens and session links); AbilityRead just requires a signed-in caller."},

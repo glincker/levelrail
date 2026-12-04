@@ -28,6 +28,8 @@ type loginOptionsResponse struct {
 	// EmailConfigured is whether this server can send email at all, so the
 	// sign-in page can say so instead of promising a code that cannot arrive.
 	EmailConfigured bool `json:"email_configured"`
+	// CodeDeliverable is false when no code could reach anyone: no email and no open session.
+	CodeDeliverable bool `json:"code_deliverable"`
 	// SSORoute is where "Continue with SSO" sends the typed email's domain, or
 	// null: the same answer for an unknown domain, a malformed one and none.
 	SSORoute *ssoRoute `json:"sso_route"`
@@ -103,6 +105,7 @@ func (rt *Router) handleLoginOptions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := loginOptionsResponse{CodeLogin: s.Admins || s.Others, EmailConfigured: rt.emailReady(r.Context())}
+	out.CodeDeliverable = out.EmailConfigured || rt.codeDeliverable(r.Context())
 	out.SSORoute = rt.routeSSODomain(r)
 	out.SSOAutoRedirect, out.SSOProvider = rt.ssoAutoRedirect(r)
 	if rt.newDeviceApproval {

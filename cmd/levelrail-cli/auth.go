@@ -31,6 +31,8 @@ func runAuth(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAuthTwoFactor(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "passkeys":
 		return runAuthPasskeys(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
+	case "open":
+		return runAuthOpen(prog, args[1:], stdout, stderr, lookupEnv)
 	case "session-link":
 		return runAuthSessionLink(prog, args[1:], stdout, stderr, lookupEnv)
 	case "code":
@@ -73,6 +75,7 @@ func authUsage(prog string) string {
   %[1]s auth trust-server [flags]    pin the server at the profile's URL (after confirming its fingerprint)
   %[1]s auth 2fa <verb>             manage this account's own two-factor authentication
   %[1]s auth passkeys <verb>        list, rename or remove this account's passkeys
+  %[1]s auth open [flags]            sign in to the dashboard from this terminal (one-time link)
   %[1]s auth session-link [flags]    mint a short-lived, single-use login link
   %[1]s auth code [flags]            show sign-in codes and new-browser sign-ins waiting for you
   %[1]s auth approve <id>            approve a new-browser sign-in
