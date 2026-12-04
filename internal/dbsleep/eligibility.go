@@ -53,6 +53,7 @@ type Facts struct {
 
 // Evaluate returns the blockers for f, empty when the database may sleep.
 func Evaluate(f Facts) []Blocker {
+	// ref: 757e35e41418
 	out := []Blocker{}
 	add := func(on bool, code, detail string) {
 		if on {

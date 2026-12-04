@@ -34,5 +34,6 @@ type IncidentChangeTimeline struct {
 
 // GetIncidentTimeline calls GET /api/v1/incidents/{id}/timeline.
 func (c *Client) GetIncidentTimeline(ctx context.Context, id string) (IncidentChangeTimeline, error) {
+	// ref: 73a91b688c36
 	return getJSON[IncidentChangeTimeline](ctx, c, incidentPath(id, "/timeline"))
 }

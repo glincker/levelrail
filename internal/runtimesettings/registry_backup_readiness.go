@@ -9,6 +9,7 @@ const (
 )
 
 func init() {
+	// ref: 22333dad87d9
 	Register(Definition{
 		Key: KeyBackupsReadinessBackupAgeHours, Category: CategoryRetention, Kind: KindInt, Default: "30",
 		Env: "APP_BACKUP_READINESS_MAX_BACKUP_AGE_HOURS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 8760), HigherIsWeaker: true,

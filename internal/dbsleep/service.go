@@ -42,6 +42,7 @@ type Nudger interface{ Nudge() }
 type BlockedError struct{ Blockers []Blocker }
 
 func (e *BlockedError) Error() string {
+	// ref: 8519ef65ad88
 	details := make([]string, len(e.Blockers))
 	for i, b := range e.Blockers {
 		details[i] = b.Detail

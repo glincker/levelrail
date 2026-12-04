@@ -38,6 +38,7 @@ const hubActiveRuns = `r.status IN ('queued', 'running', 'waiting_approval')`
 
 // ListHubDeployAttempts returns unfinished deploy attempts, oldest first, from the read pool.
 func (db *DB) ListHubDeployAttempts(ctx context.Context, limit int) ([]DeployAttempt, error) {
+	// ref: fcbca90b3361
 	return db.hubAttempts(ctx, "active", `status IN (?, ?, ?, ?) ORDER BY started_at ASC, id ASC LIMIT ?`,
 		DeployAttemptStatusQueued, DeployAttemptStatusRunning, DeployAttemptStatusHeld, DeployAttemptStatusAwaitingApproval, limit)
 }

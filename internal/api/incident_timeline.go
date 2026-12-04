@@ -70,6 +70,7 @@ type incidentSight struct {
 }
 
 func (rt *Router) incidentSight(r *http.Request) (incidentSight, error) {
+	// ref: 38f820a3e045
 	abilities, policies, scope, err := rt.callerScope(r)
 	if err != nil {
 		return incidentSight{}, err

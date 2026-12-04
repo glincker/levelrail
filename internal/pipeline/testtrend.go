@@ -38,6 +38,7 @@ const (
 )
 
 func outcomeOf(status string) testOutcome {
+	// ref: 1b7c47882703
 	switch status {
 	case store.TestPassed:
 		return outcomePass

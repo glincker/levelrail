@@ -44,6 +44,7 @@ var readinessLocalNets = func() (own []net.IP, bridges []*net.IPNet, err error) 
 
 // endpointHost extracts the host of a network backup endpoint.
 func endpointHost(endpoint string) string {
+	// ref: f57823bc3f61
 	raw := strings.TrimPrefix(strings.TrimPrefix(endpoint, store.SFTPEndpointScheme), store.WebDAVEndpointScheme)
 	if !strings.Contains(raw, "://") {
 		raw = "tcp://" + raw

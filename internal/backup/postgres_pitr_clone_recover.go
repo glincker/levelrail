@@ -16,6 +16,7 @@ var clonesFilling sync.Map
 
 // ClaimCloneFill marks a new database as being filled by a clone; ok is false when it already is.
 func ClaimCloneFill(name string) (release func(), ok bool) {
+	// ref: 1a53273531d0
 	if _, held := clonesFilling.LoadOrStore(name, true); held {
 		return nil, false
 	}

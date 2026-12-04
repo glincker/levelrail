@@ -863,7 +863,7 @@ export function createResources(op: Bind) {
       listPreviewEnvironments: op("handleListPreviewEnvironments"),
       /** List Previews Requires `read`. GET /api/v1/apps/{name}/preview/history */
       listPreviews: op("handleListPreviews"),
-      /** List Repairs Requires `read`. GET /api/v1/apps/{name}/repairs */
+      /** ref: eae0a9803f2d Requires `read`. GET /api/v1/apps/{name}/repairs */
       listRepairs: op("handleListRepairs"),
       /** List Rollback Targets Requires `read`. GET /api/v1/apps/{name}/rollback-targets */
       listRollbackTargets: op("handleListRollbackTargets"),

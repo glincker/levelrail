@@ -17,6 +17,7 @@ type templateProtectFlags struct {
 }
 
 func (f *templateProtectFlags) register(fs *flag.FlagSet) {
+	// ref: 7080f7d0d83a
 	fs.BoolVar(&f.protect, "protect", false, "schedule backups for the template's volumes and databases")
 	fs.BoolVar(&f.dryRun, "dry-run", false, "install nothing; list the backups --protect would create (without --name, permissions are predicted for a generated name)")
 	fs.StringVar(&f.target, "backup-target", "", "backup target id for --protect (default: the auto protect target, or the only one)")

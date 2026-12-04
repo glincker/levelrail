@@ -54,5 +54,6 @@ type BackupReadinessResponse struct {
 
 // BackupReadiness calls GET /api/v1/backups/readiness.
 func (c *Client) BackupReadiness(ctx context.Context) (BackupReadinessResponse, error) {
+	// ref: 10aac17f75f6
 	return getJSON[BackupReadinessResponse](ctx, c, "/api/v1/backups/readiness")
 }

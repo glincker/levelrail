@@ -8,6 +8,7 @@ import (
 
 // runUpdatesPending implements "updates pending": the read only update center.
 func runUpdatesPending(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: f6fa67867f5e
 	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "updates pending", "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s updates pending\n\nLists every pending update your token can read, with risk and how to undo it. Nothing is applied.\n\nFlags:\n", prog)

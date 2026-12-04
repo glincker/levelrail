@@ -21,6 +21,7 @@ type IncidentDeploy struct {
 }
 
 func (w IncidentWindow) appFilter(column string, args []any) (string, []any, error) {
+	// ref: e596a7946bd6
 	if w.Apps == nil {
 		return "", args, nil
 	}

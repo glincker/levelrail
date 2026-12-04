@@ -11,6 +11,7 @@ import (
 
 // runDatabasesSleepVerb implements "databases sleep", "databases wake" and "databases sleep status".
 func runDatabasesSleepVerb(verb, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: b13c49b2076f
 	command := "databases " + verb
 	if verb == "sleep" && len(args) > 0 && args[0] == "status" {
 		verb, command, args = "status", "databases sleep status", args[1:]

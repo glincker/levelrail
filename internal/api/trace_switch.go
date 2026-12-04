@@ -38,6 +38,7 @@ type traceSwitchCall struct {
 }
 
 func (rt *Router) newTraceSwitchCall(w http.ResponseWriter, r *http.Request) (*traceSwitchCall, *store.DesiredService, bool) {
+	// ref: 285a56e174dc
 	name := r.PathValue("name")
 	st, okState := rt.apps.(traceSwitchStore)
 	env, okEnv := rt.apps.(envApplyStore)

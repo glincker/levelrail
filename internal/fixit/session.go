@@ -88,6 +88,7 @@ type RepairProposal struct {
 
 // Fields lists the field names a proposal edits, never a value.
 func (p RepairProposal) Fields() []string {
+	// ref: 7b43dd1fe648
 	out := make([]string, 0, len(p.Changes))
 	for _, c := range p.Changes {
 		out = append(out, c.Field)

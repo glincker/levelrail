@@ -23,6 +23,7 @@ type ownership struct {
 }
 
 func (p *Protection) loadOwnership(ctx context.Context) (*ownership, error) {
+	// ref: 436660b9d0d1
 	o := &ownership{databases: map[string]store.DesiredDatabase{}, apps: map[string]bool{}, volumes: map[[2]string]bool{}}
 	s, ok := p.Store.(ownershipStore)
 	if !ok {

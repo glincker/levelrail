@@ -11,6 +11,7 @@ import (
 )
 
 func runPipelinesTests(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 3f0042bb69e6
 	c := newPipelineCmd(prog, "pipelines tests", "print the test history as JSON", stdout, stderr)
 	var q apiclient.PipelineTestsQuery
 	flaky := c.fs.Bool("flaky", false, "only flaky tests")

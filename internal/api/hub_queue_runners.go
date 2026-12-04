@@ -28,6 +28,7 @@ type hubqRunner struct {
 // hubQueueRunners lists builders and pipeline runners with their load, never app names,
 // plus a name lookup where the empty node id is the control plane.
 func (rt *Router) hubQueueRunners(ctx context.Context, active []store.HubJob) ([]hubqRunner, func(string) string) {
+	// ref: 3689af1d7254
 	jobs := map[string]int{}
 	for _, j := range active {
 		if j.Status == store.PipelineStatusRunning {

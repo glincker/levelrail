@@ -8,6 +8,7 @@ const (
 )
 
 func init() {
+	// ref: e6c46f32a653
 	registerLimit(Definition{
 		Key: KeyRepairMaxAttempts, Category: CategoryDeploys, Default: "3", Env: "APP_REPAIR_MAX_ATTEMPTS", Apply: ApplyLive,
 		Title:       "Repair attempts per failed deploy",

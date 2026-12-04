@@ -93,6 +93,7 @@ type pipelineTestDetail struct {
 
 // testHistoryScope resolves the pipeline named in the URL, its history store and the run to judge against.
 func (rt *Router) testHistoryScope(w http.ResponseWriter, r *http.Request) (pipelineTestHistoryStore, store.Pipeline, *store.PipelineTestRun, bool) {
+	// ref: df55b04c92e6
 	if !rt.pipelinesReady(w) {
 		return nil, store.Pipeline{}, nil, false
 	}

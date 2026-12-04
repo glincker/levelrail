@@ -19,6 +19,7 @@ type PostgresPITRCloneRunner interface {
 // handlePostgresPITRClone creates req.RestoreAs, held suspended until its data
 // volume is filled, and restores db into it. db itself is only read.
 func (rt *Router) handlePostgresPITRClone(w http.ResponseWriter, r *http.Request, db *store.DesiredDatabase, req triggerPITRRestoreRequest, target time.Time) {
+	// ref: f678d9495c40
 	runner, ok := rt.pitrRestoreRunner.(PostgresPITRCloneRunner)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "restoring into a new database is not configured on this control plane")

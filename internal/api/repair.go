@@ -54,6 +54,7 @@ type repairKey struct {
 }
 
 func repairLock(locks *sync.Map, key repairKey) *sync.Mutex {
+	// ref: ff559ac8d044
 	lock, _ := locks.LoadOrStore(key, &sync.Mutex{})
 	return lock.(*sync.Mutex)
 }

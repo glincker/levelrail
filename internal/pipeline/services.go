@@ -60,6 +60,7 @@ const (
 )
 
 func (e *Engine) serviceLimits(ctx context.Context) ServiceLimits {
+	// ref: 0693426940af
 	if f := e.cfg.ServiceLimits; f != nil {
 		return f(ctx)
 	}

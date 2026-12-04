@@ -24,6 +24,7 @@ type TraceSwitch struct {
 
 // GetTraceSwitch returns the app's switch record, or nil when it is off.
 func (db *DB) GetTraceSwitch(ctx context.Context, app string) (*TraceSwitch, error) {
+	// ref: 6e81c3a423c6
 	var raw, at string
 	err := db.QueryRowContext(ctx, `SELECT state, enabled_at FROM app_trace_switch WHERE app_name = ?`, app).Scan(&raw, &at)
 	if errors.Is(err, sql.ErrNoRows) {

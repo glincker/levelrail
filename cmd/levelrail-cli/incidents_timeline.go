@@ -10,6 +10,7 @@ import (
 )
 
 func printIncidentTimeline(w io.Writer, t apiclient.IncidentChangeTimeline) {
+	// ref: b48823235c5b
 	_, _ = fmt.Fprintf(w, "%s: %s to %s (impact at %s)\n%s\n", t.IncidentID, t.Since.Format(time.RFC3339), t.Until.Format(time.RFC3339), t.ImpactAt.Format(time.RFC3339), t.Note)
 	if len(t.Entries) == 0 {
 		_, _ = fmt.Fprintln(w, "No changes you can read in this window.")

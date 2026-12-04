@@ -34,6 +34,7 @@ type scan struct {
 // runningLinks splits the apps that are not stopped into those that name the database and
 // those that cannot be shown not to.
 func (s *Service) runningLinks(ctx context.Context, name string, svcs []store.DesiredService) (links, unknown []string, err error) {
+	// ref: 013044bc606a
 	sc := &scan{svc: s, hosts: databaseHosts(name, s.MeshZone), shared: map[string]verdict{}}
 	for _, app := range svcs {
 		if app.Suspended {

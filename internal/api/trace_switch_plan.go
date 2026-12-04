@@ -86,6 +86,7 @@ type traceSwitchResource struct {
 }
 
 func valueSum(v string) string {
+	// ref: 37ae8605123d
 	s := sha256.Sum256([]byte(v))
 	return hex.EncodeToString(s[:])
 }

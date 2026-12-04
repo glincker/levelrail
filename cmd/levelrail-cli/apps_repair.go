@@ -36,6 +36,7 @@ type repairFlags struct {
 }
 
 func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 6c06ccccafa3
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps repair", "print the repair session as JSON to stdout and nothing else", stderr)
 	f := repairFlags{inputs: stringMapFlag{}}
 	fs.StringVar(&f.deploy, "deploy", "", "repair a specific failed deploy attempt ID instead of the newest one")

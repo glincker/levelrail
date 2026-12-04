@@ -33,6 +33,7 @@ type databaseSleepRefusal struct {
 }
 
 func (rt *Router) databaseSleep(w http.ResponseWriter, r *http.Request) (*dbsleep.Service, bool) {
+	// ref: 4168f01ec2de
 	s, ok := rt.databases.(dbsleep.Store)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "database sleep is not available")

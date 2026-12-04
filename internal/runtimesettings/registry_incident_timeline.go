@@ -12,6 +12,7 @@ const (
 )
 
 func init() {
+	// ref: bf8c8d80f72a
 	Register(Definition{
 		Key: KeyIncidentTimelinePadding, Category: CategoryObservability, Kind: KindDuration, Default: "1h", Env: "APP_INCIDENT_TIMELINE_PADDING", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),

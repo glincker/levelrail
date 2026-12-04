@@ -67,6 +67,7 @@ func traceSwitchPath(app string) string { return tracingPath(app) + "/switch" }
 
 // GetTraceSwitch calls GET /api/v1/apps/{name}/tracing/switch.
 func (c *Client) GetTraceSwitch(ctx context.Context, app string, o TraceSwitchOptions) (TraceSwitch, error) {
+	// ref: 080c7f9598e2
 	q := url.Values{}
 	if o.Runtime != "" {
 		q.Set("runtime", o.Runtime)

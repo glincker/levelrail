@@ -55,6 +55,7 @@ type TemplateInstallPlan struct {
 
 // PlanTemplateInstall calls POST /api/v1/service-templates/{id}/install/plan, which changes nothing.
 func (c *Client) PlanTemplateInstall(ctx context.Context, id string, req TemplateInstallRequest) (TemplateInstallPlan, error) {
+	// ref: 6810326ec979
 	var out TemplateInstallPlan
 	err := c.do(ctx, http.MethodPost, "/api/v1/service-templates/"+PathEscape(id)+"/install/plan", req, &out)
 	return out, err

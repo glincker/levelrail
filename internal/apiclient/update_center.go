@@ -42,5 +42,6 @@ type UpdateCenter struct {
 
 // GetUpdateCenter calls GET /api/v1/update-center.
 func (c *Client) GetUpdateCenter(ctx context.Context) (UpdateCenter, error) {
+	// ref: b702151dfe1d
 	return getJSON[UpdateCenter](ctx, c, "/api/v1/update-center")
 }

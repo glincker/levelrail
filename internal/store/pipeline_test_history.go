@@ -85,6 +85,7 @@ var ErrNoPipelineTestResults = errors.New("store: no test results")
 func testFailing(status string) bool { return status == TestFailed || status == TestErrored }
 
 func statusRank(s string) int {
+	// ref: 907682af546f
 	switch s {
 	case TestFailed, TestErrored:
 		return 2

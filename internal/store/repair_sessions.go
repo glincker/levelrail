@@ -27,6 +27,7 @@ type RepairSessionRow struct {
 
 // InsertRepairSession stores a new session at revision 1.
 func (db *DB) InsertRepairSession(ctx context.Context, r RepairSessionRow) error {
+	// ref: c10d296b9cde
 	_, err := db.ExecContext(ctx, `INSERT INTO repair_sessions (id, app, status, rev, data, created_at, updated_at)
 		VALUES (?, ?, ?, 1, ?, ?, ?)`, r.ID, r.App, r.Status, string(r.Data),
 		r.CreatedAt.UTC().Format(time.RFC3339Nano), r.UpdatedAt.UTC().Format(time.RFC3339Nano))

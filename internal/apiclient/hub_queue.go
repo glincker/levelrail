@@ -76,6 +76,7 @@ type HubQueueQuery struct {
 
 // GetHubQueue calls GET /api/v1/hub/queue.
 func (c *Client) GetHubQueue(ctx context.Context, q HubQueueQuery) (HubQueue, error) {
+	// ref: 20459781f121
 	v := url.Values{}
 	for k, val := range map[string]string{"app": q.App, "kind": q.Kind, "state": q.State, "blocker": q.Blocker, "project": q.Project} {
 		if val != "" {

@@ -46942,7 +46942,7 @@
     },
     "/api/v1/apps/{name}/repairs": {
       "get": {
-        "description": "Requires the `read` ability.",
+        "description": "ref: eae0a9803f2d\n\nRequires the `read` ability.",
         "operationId": "handleListRepairs",
         "parameters": [
           {
@@ -47011,7 +47011,7 @@
             ]
           }
         ],
-        "summary": "List Repairs",
+        "summary": "ref: eae0a9803f2d",
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],

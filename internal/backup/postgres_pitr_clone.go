@@ -42,6 +42,7 @@ type pitrClone struct {
 // database newName. The source volumes are only ever mounted read only, and the
 // attempt is recorded against the source. Expected to run detached.
 func (r *PITRRunner) RunPITRCloneRestore(ctx context.Context, historyID, sourceName, newName, baseBackupHistoryID, sourceContainer, newContainer string, target time.Time) error {
+	// ref: 10efba272b3a
 	if sourceName == newName || sourceContainer == newContainer {
 		return errors.New("backup: pitr clone: the new database must differ from the source")
 	}

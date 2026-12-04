@@ -82,6 +82,7 @@ type updateCenterResource struct {
 }
 
 func newUpdateClass(class, link string) updateCenterClass {
+	// ref: 65874966f174
 	return updateCenterClass{Class: class, Link: link, Items: []updateCenterItem{}}
 }
 

@@ -20,6 +20,7 @@ type PipelineTestsQuery struct {
 }
 
 func (q PipelineTestsQuery) encode() string {
+	// ref: cbfd36cb4e4b
 	v := url.Values{}
 	for k, val := range map[string]string{"filter": q.Filter, "ref": q.Ref, "job": q.Job, "q": q.Search} {
 		if val != "" {

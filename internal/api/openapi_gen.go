@@ -467,7 +467,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/publish-lock", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPublishLock", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/publish-lock", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutPublishLock", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/releases", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppReleases", Description: "Read-only list of the app's release snapshots (app_releases.go), newest first, plus its current binding. AbilityRead, same sensitivity as resource-recommendation above; empty while APP_RELEASE_BINDINGS is off."},
-	{Method: "GET", Path: "/api/v1/apps/{name}/repairs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListRepairs", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/repairs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListRepairs", Description: "ref: eae0a9803f2d"},
 	{Method: "POST", Path: "/api/v1/apps/{name}/repairs", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleOpenRepair", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/repairs/{id}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetRepair", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/repairs/{id}/approve", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleApproveRepair", Description: "Approving also needs whatever ability each change needs, checked by the route that makes it."},

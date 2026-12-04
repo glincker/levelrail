@@ -99,6 +99,7 @@ type templatePlanKey struct{}
 // handlePlanServiceTemplateInstall handles POST /api/v1/service-templates/{id}/install/plan.
 // A separate route, so a client asking for a dry run can never install by accident.
 func (rt *Router) handlePlanServiceTemplateInstall(w http.ResponseWriter, r *http.Request) {
+	// ref: ebd7e1a14101
 	rt.installServiceTemplate(w, r.WithContext(context.WithValue(r.Context(), templatePlanKey{}, true)))
 }
 

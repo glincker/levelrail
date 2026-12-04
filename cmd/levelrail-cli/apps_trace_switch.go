@@ -12,6 +12,7 @@ import (
 )
 
 func runTraceSwitch(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 75d4a904d1c7
 	var o apiclient.TraceSwitchOptions
 	label := "apps tracing " + verb
 	flags := "  --confirm          confirm a change in a protected environment\n"

@@ -27,6 +27,7 @@ var hubBlockerText = map[string]string{
 
 // runHubQueue implements "hub queue": running and waiting work with each blocker, then the runners.
 func runHubQueue(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: ed24f908f28d
 	var q apiclient.HubQueueQuery
 	c, code, ok := parseBuildsCall(prog, "hub queue", args, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&q.App, "app", "", "only work of this app")

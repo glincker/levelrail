@@ -13,6 +13,7 @@ import (
 
 // runBackupsReadiness implements "backups readiness": GET /api/v1/backups/readiness.
 func runBackupsReadiness(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 8f3082546d06
 	c := newProtectionCmd(prog, "backups readiness", backupsReadinessUsage(prog), stdout, stderr, lookupEnv)
 	var check bool
 	c.fs.BoolVar(&check, "check", false, "exit non-zero unless every resource is ready")

@@ -109,6 +109,7 @@ type readinessInput struct {
 }
 
 func verdictRank(v string) int {
+	// ref: 5d224d9ae0d6
 	switch v {
 	case readinessNotReady:
 		return 3

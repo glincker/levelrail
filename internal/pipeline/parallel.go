@@ -18,6 +18,7 @@ const (
 const DefaultMaxParallel = 16
 
 func (e *Engine) maxParallel(ctx context.Context) int {
+	// ref: ccab9e37dede
 	if f := e.cfg.MaxParallel; f != nil {
 		return f(ctx)
 	}

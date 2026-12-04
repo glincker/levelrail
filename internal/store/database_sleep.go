@@ -21,6 +21,7 @@ type DatabaseSleep struct {
 
 // GetDatabaseSleep returns name's sleep state, zero valued when none was ever stored.
 func (db *DB) GetDatabaseSleep(ctx context.Context, name string) (DatabaseSleep, error) {
+	// ref: f6063441f655
 	s := DatabaseSleep{Name: name}
 	var since string
 	err := db.QueryRowContext(ctx, `SELECT enabled, idle_minutes, sleeping, since, auto, last_wake_reason FROM database_sleep WHERE name = ?`, name).

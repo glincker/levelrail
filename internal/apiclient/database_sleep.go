@@ -24,6 +24,7 @@ type DatabaseSleepResource struct {
 }
 
 func (c *Client) databaseSleep(ctx context.Context, method, name, suffix string) (DatabaseSleepResource, error) {
+	// ref: 440cfc62b964
 	var out DatabaseSleepResource
 	err := c.do(ctx, method, "/api/v1/databases/"+PathEscape(name)+"/sleep"+suffix, nil, &out)
 	return out, err

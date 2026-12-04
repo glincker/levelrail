@@ -16,6 +16,7 @@ type hubqAccess struct {
 }
 
 func (rt *Router) hubQueueAccess(r *http.Request) (hubqAccess, error) {
+	// ref: f0922edc52e8
 	ctx := r.Context()
 	canRead, filtered, err := rt.callerAppVisibility(r)
 	if err != nil {

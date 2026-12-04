@@ -11,6 +11,7 @@ import (
 const reservedServiceName = "localhost"
 
 func serviceIssues(root *yaml.Node, jp string, job *Job) []Issue {
+	// ref: 9e4852511eb5
 	if len(job.Services) == 0 {
 		return nil
 	}

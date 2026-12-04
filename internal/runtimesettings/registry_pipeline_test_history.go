@@ -11,6 +11,7 @@ const (
 )
 
 func init() {
+	// ref: 29067c4990f7
 	registerLimit(Definition{
 		Key: KeyPipelineTestHistoryMaxCases, Category: CategoryDeploys, Default: "5000", Env: "APP_PIPELINE_TEST_HISTORY_MAX_CASES", Apply: ApplyLive,
 		Title:       "Pipeline test history: tests per job",

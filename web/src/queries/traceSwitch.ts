@@ -72,3 +72,5 @@ export function useSetTraceSwitch(app: string) {
     invalidate: [traceKeys.all(app)],
   })
 }
+
+// ref: 26ad60232dc2
