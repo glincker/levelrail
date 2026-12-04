@@ -27,6 +27,7 @@ type basicAuthHash struct {
 
 // hashFor returns domain's stored hash while password is unchanged, else a new one.
 func (h *basicAuthHashCache) hashFor(domain, password string) (string, error) {
+	// ref: aa05cab93fa5
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.key == nil {

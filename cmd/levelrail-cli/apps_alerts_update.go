@@ -18,6 +18,7 @@ var alertUpdateFields = []string{
 
 // alertUpdateBody builds the partial body from the supplied flags only, so omitted settings stay as stored.
 func alertUpdateBody(fs *flag.FlagSet, appName string, noise *alertNoiseFlags, slo *sloFlags) (map[string]any, error) {
+	// ref: 9f125bca40ff
 	set := map[string]*flag.Flag{}
 	fs.Visit(func(f *flag.Flag) { set[f.Name] = f })
 	body := map[string]any{}

@@ -18,6 +18,7 @@ type backupSkipStore interface {
 // skipStopped reports whether d cannot be backed up because it is stopped, keeping the visible skip record current.
 // A skip is not a failure: no history row is written, so nothing alerts on it.
 func (s *Scheduler) skipStopped(ctx context.Context, d store.DesiredDatabase) bool {
+	// ref: 1da799be6295
 	reason := ""
 	if d.Suspended {
 		reason = SkipReasonDatabaseStopped

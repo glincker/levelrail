@@ -8,6 +8,7 @@ import (
 
 // SetDatabaseBackupSkip records why a scheduled backup was not attempted; an empty reason clears it.
 func (db *DB) SetDatabaseBackupSkip(ctx context.Context, name, reason string, at time.Time) error {
+	// ref: fe3bfe52d898
 	stamp := ""
 	if reason != "" {
 		stamp = at.UTC().Format(time.RFC3339)

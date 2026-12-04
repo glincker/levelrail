@@ -11,6 +11,7 @@ import (
 // decodeAlertRuleUpdate reads the PUT body, keeping stored values for unsent fields when asked to.
 // Opt in, because a plain PUT replaces the rule and callers rely on omission to clear.
 func decodeAlertRuleUpdate(w http.ResponseWriter, r *http.Request, prev alerting.Rule) (ruleResource, bool) {
+	// ref: 41c5b839cf19
 	var req ruleResource
 	if r.URL.Query().Get(queryKeepUnset) != "true" {
 		return req, decodeReq(w, r, &req)
