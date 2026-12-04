@@ -74,7 +74,8 @@ func (rt *Router) incidentSight(r *http.Request) (incidentSight, error) {
 	if err != nil {
 		return incidentSight{}, err
 	}
-	instanceWide := !scope.vis.Restricted && (scope.teams == nil || scope.teams.instance)
+	// teams.instance only keeps routes open; such a caller still has a narrowed resource view.
+	instanceWide := !scope.restricted()
 	out := incidentSight{audit: instanceWide && hasAbility(abilities, AbilityRoot)}
 	if instanceWide && len(policies) == 0 {
 		if hasAbility(abilities, AbilityRead) {
