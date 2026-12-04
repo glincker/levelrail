@@ -63,7 +63,8 @@
     "actorPlaceholder": "Nome do autor",
     "exportCsv": "Exportar CSV (todas as linhas)",
     "exporting": "Exportando...",
-    "exportFailed": "Falha na exportação. Tente novamente."
+    "exportFailed": "Falha na exportação. Tente novamente.",
+    "clearAgentId": "Limpar filtro de agente ({{id}})"
   },
   "anchor": {
     "title": "Âncora de auditoria",

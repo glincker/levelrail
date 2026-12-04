@@ -197,7 +197,8 @@
       "action-mail-backup": "Startet jetzt ein Backup Ihres Mailservers.",
       "action-mail-webmail": "Öffnet Webmail in einem neuen Tab.",
       "action-mail-queue": "Öffnet die Warteschlange für ausgehende Mails.",
-      "settings-addons": "Installierte Add-on-Pakete wie zusätzliche Sprachen."
+      "settings-addons": "Installierte Add-on-Pakete wie zusätzliche Sprachen.",
+      "settings-agents": "Identitäten, Tokens und Verbindung für KI-Agenten."
     },
     "logs": "Logs",
     "deploys": "Deploys",

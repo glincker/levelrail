@@ -197,7 +197,8 @@
       "action-mail-backup": "Inicia agora um backup do seu servidor de e-mail.",
       "action-mail-webmail": "Abre o webmail em uma nova aba.",
       "action-mail-queue": "Abre a fila de e-mails de saída.",
-      "settings-addons": "Pacotes complementares instalados, como idiomas adicionais."
+      "settings-addons": "Pacotes complementares instalados, como idiomas adicionais.",
+      "settings-agents": "Identidades, tokens e conexão de agentes de IA."
     },
     "deploys": "Deploys",
     "image": "Imagem",

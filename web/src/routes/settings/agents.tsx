@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { PlugGlassIcon } from '@thesvg/ui-react'
 import { tokenListQueryOptions } from '../../queries/tokens'
 import { useBrand } from '../../hooks/useBrand'
+import { AgentIdentitiesCard } from '../../components/agents/AgentIdentitiesCard'
 import { AgentConnectCard } from '../../components/agents/AgentConnectCard'
 import { AgentTokensCard } from '../../components/agents/AgentTokensCard'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -27,6 +28,11 @@ function AgentsPage() {
       title={t('agentsPage.title')}
       description={t('agentsPage.description')}
     >
+      <AgentIdentitiesCard
+        tokens={tokens}
+        cli={brand.CLIBinaryName ?? `${brand.BinaryName}-cli`}
+        apiURL={window.location.origin}
+      />
       <AgentConnectCard
         serverKey={brand.ShortName.toLowerCase()}
         binary={`${brand.BinaryName}-mcp`}

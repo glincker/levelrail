@@ -197,7 +197,8 @@
       "action-mail-backup": "Inicia ahora una copia de seguridad de tu servidor de correo.",
       "action-mail-webmail": "Abre el webmail en una pestaña nueva.",
       "action-mail-queue": "Abre la cola de correo saliente.",
-      "settings-addons": "Paquetes complementarios instalados, como idiomas adicionales."
+      "settings-addons": "Paquetes complementarios instalados, como idiomas adicionales.",
+      "settings-agents": "Identidades, tokens y conexión de agentes de IA."
     },
     "logs": "Registros",
     "deploys": "Despliegues",
