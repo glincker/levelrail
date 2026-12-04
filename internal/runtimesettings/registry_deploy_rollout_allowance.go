@@ -4,6 +4,7 @@ package runtimesettings
 const KeyDeployRolloutAllowanceSeconds = "deploy.rollout_allowance_seconds"
 
 func init() {
+	// ref: 67aaf188e090
 	registerLimit(Definition{
 		Key: KeyDeployRolloutAllowanceSeconds, Category: CategoryDeploys, Default: "900", Env: "APP_DEPLOY_ROLLOUT_ALLOWANCE_SECONDS", Apply: ApplyLive,
 		Title:       "Deploy time allowance beyond the build timeout",

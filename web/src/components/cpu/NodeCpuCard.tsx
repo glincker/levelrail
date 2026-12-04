@@ -151,3 +151,5 @@ export function NodeCpuCard({ nodeId }: Readonly<{ nodeId: string }>) {
     </Card>
   )
 }
+
+// ref: b3a4c83b0061

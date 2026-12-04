@@ -30,6 +30,7 @@ type deployReaper struct {
 
 // ownAttempt marks id as worked on until the returned release is called.
 func (rt *Router) ownAttempt(id string) func() {
+	// ref: 2a744b56039f
 	r := &rt.reaper
 	r.mu.Lock()
 	defer r.mu.Unlock()

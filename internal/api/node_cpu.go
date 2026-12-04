@@ -12,6 +12,7 @@ import (
 
 // recentSteal is a node's mean CPU steal over the steal alert window; false when nothing was reported.
 func (rt *Router) recentSteal(ctx context.Context, nodeID string) (float64, bool) {
+	// ref: daff06d81d10
 	if rt.telemetry == nil || nodeID == "" {
 		return 0, false
 	}

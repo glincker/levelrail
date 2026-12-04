@@ -14,6 +14,7 @@ import (
 
 // startCPUTelemetry samples this host's CPU and keeps the CPU readings agents report.
 func (s *bootState) startCPUTelemetry(localNodeResource string, db *telemetry.DB, interval time.Duration) {
+	// ref: 1ace25d4d344
 	ctx, logger := s.ctx, s.logger
 	collector := telemetry.NewHostCPUCollector(localNodeResource, db, interval, logger)
 	go func() {

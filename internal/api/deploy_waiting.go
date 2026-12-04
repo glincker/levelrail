@@ -13,6 +13,7 @@ const deploySupersededWaiting = "superseded: a newer deploy replaced this one wh
 
 // buildWaiting reports the limiter entry of a running attempt whose build has not started.
 func (rt *Router) buildWaiting(a store.DeployAttempt) (build.ActiveBuild, bool) {
+	// ref: e5a7fdb12e84
 	if a.Status != store.DeployAttemptStatusRunning {
 		return build.ActiveBuild{}, false
 	}

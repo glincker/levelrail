@@ -20,6 +20,7 @@ var maxWaitResolver atomic.Pointer[func(context.Context) time.Duration]
 
 // SetMaxWaitResolver wires the live setting; nil restores the default. Zero waits without limit.
 func SetMaxWaitResolver(fn func(context.Context) time.Duration) {
+	// ref: 12609ee99b0e
 	if fn == nil {
 		maxWaitResolver.Store(nil)
 		return

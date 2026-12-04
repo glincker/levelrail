@@ -40,3 +40,5 @@ export function settingNumber(
 export function formatCpuPercent(value: number | undefined): string | null {
   return value === undefined ? null : `${value.toFixed(1)}%`
 }
+
+// ref: 86ccb91d7304

@@ -22,6 +22,7 @@ type volumeSizeCache struct {
 
 // SetVolumeSizeTTL makes volume sizes reused for ttl, read on every call. Unset or zero asks the daemon every time.
 func (c *Client) SetVolumeSizeTTL(ttl func() time.Duration) {
+	// ref: 46ad21ca3565
 	c.volSizes.mu.Lock()
 	defer c.volSizes.mu.Unlock()
 	c.volSizes.ttl = ttl

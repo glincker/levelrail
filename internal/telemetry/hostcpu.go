@@ -30,6 +30,7 @@ const LocalNodeID = "local"
 
 // LocalNodeResourceID is the single resource id for this host's series, so mesh on and off never both record it.
 func LocalNodeResourceID(meshNodeID string) string {
+	// ref: 63946e04f1b2
 	if meshNodeID == "" {
 		meshNodeID = LocalNodeID
 	}

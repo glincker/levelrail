@@ -6,6 +6,7 @@ import "time"
 const KeyVolumesUsageSampleInterval = "volumes.usage_sample_interval"
 
 func init() {
+	// ref: 6b15c7e913b0
 	Register(Definition{
 		Key: KeyVolumesUsageSampleInterval, Category: CategoryObservability, Kind: KindDuration, Default: "1h",
 		Env: "APP_VOLUME_USAGE_SAMPLE_INTERVAL", Apply: ApplyLive, CheckValue: durationRangeCheck(5*time.Minute, 24*time.Hour),

@@ -36,6 +36,7 @@ const (
 
 // ValidCPUSignal reports whether a rule metric names a CPU signal.
 func ValidCPUSignal(s string) bool {
+	// ref: 041327fbaa8d
 	switch s {
 	case CPUSignalHostBusy, CPUSignalHostSteal, CPUSignalContainer, CPUSignalPlatform:
 		return true

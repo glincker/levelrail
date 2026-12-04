@@ -4,6 +4,7 @@ package runtimesettings
 const KeyBuildMaxWaitSeconds = "build.max_wait_seconds"
 
 func init() {
+	// ref: aad1c7317936
 	registerLimit(Definition{
 		Key: KeyBuildMaxWaitSeconds, Category: CategoryDeploys, Default: "1800", Env: "APP_BUILD_MAX_WAIT_SECONDS", Apply: ApplyLive,
 		Title:       "Maximum wait before a build starts",
