@@ -29,6 +29,19 @@ type advisorCache struct {
 	mu       sync.Mutex
 	at       time.Time
 	findings []resourceadvisor.Finding
+	// failures and retryAt back off background refreshes that run out of time.
+	failures int
+	retryAt  time.Time
+}
+
+// advisorMaxBackoffShift caps the retry delay at CacheTTL << shift.
+const advisorMaxBackoffShift = 5
+
+func (c *advisorCache) refreshFailed(now time.Time, ttl time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.failures++
+	c.retryAt = now.Add(ttl << min(c.failures, advisorMaxBackoffShift))
 }
 
 func newAdvisorCache() *advisorCache { return &advisorCache{} }
@@ -62,11 +75,19 @@ func (rt *Router) advisorFindings(ctx context.Context) ([]resourceadvisor.Findin
 	if !c.at.IsZero() && now.Sub(c.at) < th.CacheTTL {
 		return c.findings, nil
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, fmt.Errorf("resource advisor: %w", err)
+	}
 	in, err := rt.advisorInput(ctx, th, now)
+	if err == nil && ctx.Err() != nil {
+		// A partial read must not be cached as a fresh analysis.
+		err = fmt.Errorf("resource advisor: %w", ctx.Err())
+	}
 	if err != nil {
 		return nil, err
 	}
 	c.findings, c.at = resourceadvisor.Analyze(in), now
+	c.failures, c.retryAt = 0, time.Time{}
 	return c.findings, nil
 }
 
@@ -113,6 +134,9 @@ func (rt *Router) advisorInput(ctx context.Context, th resourceadvisor.Threshold
 	links := databaseLinks(svcs, dbs)
 	from := now.Add(-max(th.Window, th.IdleWindow))
 	for _, svc := range svcs {
+		if ctx.Err() != nil {
+			return in, fmt.Errorf("resource advisor: apps: %w", ctx.Err())
+		}
 		r := resourceadvisor.Resource{
 			Ref:    resourceadvisor.Ref{Kind: resourceadvisor.ResourceApp, Name: svc.Name},
 			NodeID: rt.advisorNodeOf(svc.NodeID), Image: svc.Image, Suspended: svc.Suspended,
@@ -125,6 +149,9 @@ func (rt *Router) advisorInput(ctx context.Context, th resourceadvisor.Threshold
 		in.Resources = append(in.Resources, r)
 	}
 	for _, d := range dbs {
+		if ctx.Err() != nil {
+			return in, fmt.Errorf("resource advisor: databases: %w", ctx.Err())
+		}
 		r := resourceadvisor.Resource{
 			Ref:    resourceadvisor.Ref{Kind: resourceadvisor.ResourceDatabase, Name: d.Name},
 			NodeID: rt.advisorNodeOf(d.NodeID), Engine: d.Engine, Version: d.Version, Suspended: d.Suspended,
@@ -155,8 +182,14 @@ func (rt *Router) advisorSeries(ctx context.Context, r *resourceadvisor.Resource
 		return
 	}
 	q := func(metric string) []resourceadvisor.Sample {
+		if ctx.Err() != nil {
+			return nil
+		}
 		s, err := rt.telemetry.QueryMetrics(ctx, resourceID, metric, from, now)
 		if err != nil {
+			if ctx.Err() != nil {
+				return nil
+			}
 			rt.logger.Warn("resource advisor: query metric", slog.String("resource", resourceID), slog.String("metric", metric), slog.String("error", err.Error()))
 			return nil
 		}
@@ -172,7 +205,7 @@ func (rt *Router) advisorSeries(ctx context.Context, r *resourceadvisor.Resource
 			r.Restarts += int(s.Value)
 		}
 	}
-	if r.MemoryLimit > 0 {
+	if r.MemoryLimit > 0 && ctx.Err() == nil {
 		if oom := rt.findOOMEvidence(ctx, r.Ref.Name, resourceID, now.Add(-th.Window), now); oom != nil {
 			r.OOM = &resourceadvisor.OOM{At: oom.DetectedAt, Excerpt: oom.Excerpt}
 		}
@@ -200,8 +233,11 @@ func (rt *Router) advisorNode(ctx context.Context, n resourceadvisor.Node, from,
 	if rt.telemetry != nil && !n.NoIdentity {
 		id := nodeResourceID(n.ID)
 		q := func(metric string) []telemetry.Sample {
+			if ctx.Err() != nil {
+				return nil
+			}
 			s, err := rt.telemetry.QueryMetrics(ctx, id, metric, from, now)
-			if err != nil {
+			if err != nil && ctx.Err() == nil {
 				rt.logger.Warn("resource advisor: node metric", slog.String("node", n.ID), slog.String("metric", metric), slog.String("error", err.Error()))
 			}
 			return s

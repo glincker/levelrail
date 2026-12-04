@@ -316,14 +316,17 @@ var advisorRefreshing atomic.Bool
 func (rt *Router) advisorFindingsCached() []resourceadvisor.Finding {
 	c := rt.advisor
 	c.mu.Lock()
-	findings, at := c.findings, c.at
+	findings, at, retryAt := c.findings, c.at, c.retryAt
 	c.mu.Unlock()
-	if (at.IsZero() || time.Since(at) >= rt.advisorThresholds().CacheTTL) && advisorRefreshing.CompareAndSwap(false, true) {
+	ttl := rt.advisorThresholds().CacheTTL
+	stale := at.IsZero() || time.Since(at) >= ttl
+	if stale && !time.Now().Before(retryAt) && advisorRefreshing.CompareAndSwap(false, true) {
 		go func() {
 			defer advisorRefreshing.Store(false)
 			ctx, cancel := context.WithTimeout(context.Background(), advisorRefreshBudget)
 			defer cancel()
 			if _, err := rt.advisorFindings(ctx); err != nil {
+				c.refreshFailed(time.Now(), ttl)
 				rt.logger.Warn("resource advisor: background refresh failed", slog.String("error", err.Error()))
 			}
 		}()
