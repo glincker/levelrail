@@ -21,7 +21,9 @@
     "errorRateHint": "Anteil der Anfragen, die mit 4xx und 5xx beantwortet wurden",
     "latency": "Latenz",
     "latencyHint": "p95 {{p95}} ms in diesem Zeitraum",
-    "memoryLimit": "Limit {{limit}}, Nutzung {{usage}}"
+    "memoryLimit": "Limit {{limit}}, Nutzung {{usage}}",
+    "cpuUnit": "Prozent eines Kerns",
+    "cpuAlertLine": "Alarm {{percent}}%"
   },
   "series": {
     "CPU": "CPU",

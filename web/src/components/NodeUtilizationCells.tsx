@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { formatCpuPercent } from '../lib/cpuAlerts'
 import type { NodeResourceUsage } from '../types/fleetResourceUsage'
 import { formatBytes } from '../lib/format'
 import { Progress } from '@/components/ui/progress'
@@ -26,12 +28,29 @@ function UsageBar({ value }: { value: number }) {
 
 // CPUPercent sums every placed container's cpu_percent, not a read against
 // core count, so the bar is a plain proportion capped at 100.
+function HostCPULine({ usage }: { usage?: NodeResourceUsage }) {
+  const { t } = useTranslation('nodes')
+  const show = (v?: number) => formatCpuPercent(v) ?? t('cpu.unknown')
+  return (
+    <span
+      className="block truncate text-xs text-muted-foreground tabular-nums"
+      title={t('cpu.stealExplain')}
+    >
+      {t('cpu.hostLine', {
+        busy: show(usage?.host_cpu_busy_percent),
+        steal: show(usage?.host_cpu_steal_percent),
+      })}
+    </span>
+  )
+}
+
 export function NodeCPUCell({ usage }: { usage?: NodeResourceUsage }) {
   if (usage?.cpu_percent === undefined) {
-    return <span className="text-xs text-muted-foreground">-</span>
+    return <HostCPULine usage={usage} />
   }
   return (
     <div className="min-w-0 space-y-1">
+      <HostCPULine usage={usage} />
       <span className="block truncate text-xs text-muted-foreground tabular-nums">
         CPU {formatPercent(usage.cpu_percent)}
       </span>

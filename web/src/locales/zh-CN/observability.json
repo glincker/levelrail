@@ -21,7 +21,9 @@
     "errorRateHint": "返回 4xx 和 5xx 的请求占比",
     "latency": "延迟",
     "latencyHint": "此范围内 p95 为 {{p95}} ms",
-    "memoryLimit": "限制 {{limit}},已使用 {{usage}}"
+    "memoryLimit": "限制 {{limit}},已使用 {{usage}}",
+    "cpuUnit": "单核百分比",
+    "cpuAlertLine": "告警 {{percent}}%"
   },
   "series": {
     "CPU": "CPU",

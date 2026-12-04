@@ -132,7 +132,9 @@
     "errorRateHint": "Proporción de solicitudes respondidas con 4xx y 5xx",
     "latency": "Latencia",
     "latencyHint": "p95 de {{p95}} ms en este rango",
-    "memoryLimit": "límite {{limit}}, en uso {{usage}}"
+    "memoryLimit": "límite {{limit}}, en uso {{usage}}",
+    "cpuUnit": "Porcentaje de un núcleo",
+    "cpuAlertLine": "Alerta {{percent}}%"
   },
   "series": {
     "CPU": "CPU",
