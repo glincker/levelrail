@@ -2473,6 +2473,7 @@ var Operations = map[string]Operation{
 	"handleUpdateAssetBucket":                  {Method: "PATCH", Path: "/api/v1/assets/buckets/{id}", HasBody: true, Stream: false},
 	"handleUpdateBackupTarget":                 {Method: "PUT", Path: "/api/v1/backup-targets/{id}", HasBody: true, Stream: false},
 	"handleUpdateBuildHook":                    {Method: "PATCH", Path: "/api/v1/apps/{name}/build-hooks/{id}", HasBody: true, Stream: false},
+	"handleUpdateCenter":                       {Method: "GET", Path: "/api/v1/update-center", HasBody: false, Stream: false},
 	"handleUpdateCloudAccount":                 {Method: "PATCH", Path: "/api/v1/cloud-accounts/{id}", HasBody: true, Stream: false},
 	"handleUpdateCloudGrant":                   {Method: "PATCH", Path: "/api/v1/cloud-accounts/{id}/grants/{gid}", HasBody: true, Stream: false},
 	"handleUpdateCloudflareDNSSettings":        {Method: "PUT", Path: "/api/v1/settings/cloudflare-dns", HasBody: true, Stream: false},

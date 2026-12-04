@@ -2481,6 +2481,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleUpdateAssetBucket": Operation("PATCH", "/api/v1/assets/buckets/{id}", True, False),
     "handleUpdateBackupTarget": Operation("PUT", "/api/v1/backup-targets/{id}", True, False),
     "handleUpdateBuildHook": Operation("PATCH", "/api/v1/apps/{name}/build-hooks/{id}", True, False),
+    "handleUpdateCenter": Operation("GET", "/api/v1/update-center", False, False),
     "handleUpdateCloudAccount": Operation("PATCH", "/api/v1/cloud-accounts/{id}", True, False),
     "handleUpdateCloudGrant": Operation("PATCH", "/api/v1/cloud-accounts/{id}/grants/{gid}", True, False),
     "handleUpdateCloudflareDNSSettings": Operation("PUT", "/api/v1/settings/cloudflare-dns", True, False),
