@@ -684,5 +684,45 @@
     "startedTitle": "Restauração iniciada",
     "startedBody": "Cada item é restaurado em segundo plano em um novo recurso em {{node}}. Acompanhe o progresso no histórico de restaurações abaixo.",
     "openApp": "Abrir o app"
+  },
+  "readiness": {
+    "title": "Você conseguiria recuperar hoje?",
+    "verdict": {
+      "ready": "Pronto",
+      "at_risk": "Em risco",
+      "not_ready": "Não pronto",
+      "unknown": "Desconhecido"
+    },
+    "counts": "{{ready}} de {{total}} recursos estão prontos.",
+    "worstWindow": "Maior perda de dados conhecida se este servidor fosse perdido: {{window}}.",
+    "noWindow": "{{count}} sem backup que comprovadamente sobreviva a isso.",
+    "lossWindow": "Janela de perda: {{window}}",
+    "window": {
+      "unknown": "desconhecida",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days": "{{count}} dias"
+    },
+    "loadFailed": "Não foi possível carregar a prontidão de recuperação: {{error}}",
+    "showAll": "Mostrar todos os {{count}}",
+    "showFewer": "Mostrar menos",
+    "reason": {
+      "no_backup": "Não há backup bem-sucedido para restaurar",
+      "no_schedule": "Sem agendamento de backup",
+      "attempt_failed": "A última tentativa de backup falhou",
+      "backup_time_unknown": "Não é possível ler o horário do último backup",
+      "backup_stale": "O último backup está antigo demais",
+      "drill_failed": "O último teste de restauração falhou",
+      "drill_unsupported": "Testes de restauração não rodam neste destino",
+      "never_verified": "Nenhuma restauração foi comprovada",
+      "verify_time_unknown": "Não é possível ler o horário da última restauração verificada",
+      "verify_stale": "A última restauração verificada está antiga demais",
+      "off_box_stale": "A cópia mais recente fora deste servidor está antiga demais",
+      "off_box_unknown": "Não é possível confirmar um backup fora deste servidor",
+      "no_off_box": "Nenhum backup está fora deste servidor",
+      "copy_failed": "A segunda cópia do último backup falhou",
+      "copy_lagging": "A segunda cópia está atrasada",
+      "key_unconfirmed": "A chave não foi confirmada como guardada fora deste servidor"
+    }
   }
 }

@@ -666,5 +666,45 @@
     "startedTitle": "恢复已开始",
     "startedBody": "每个项目都会在后台恢复为 {{node}} 上的新资源。可在下方的恢复历史中查看进度。",
     "openApp": "打开应用"
+  },
+  "readiness": {
+    "title": "今天能恢复吗？",
+    "verdict": {
+      "ready": "就绪",
+      "at_risk": "有风险",
+      "not_ready": "未就绪",
+      "unknown": "未知"
+    },
+    "counts": "{{total}} 个资源中有 {{ready}} 个就绪。",
+    "worstWindow": "如果此服务器丢失，已知的最大数据损失：{{window}}。",
+    "noWindow": "{{count}} 个没有确认能在此情况下保留的备份。",
+    "lossWindow": "数据损失窗口：{{window}}",
+    "window": {
+      "unknown": "未知",
+      "minutes": "{{count}} 分钟",
+      "hours": "{{count}} 小时",
+      "days": "{{count}} 天"
+    },
+    "loadFailed": "无法加载恢复就绪状态：{{error}}",
+    "showAll": "显示全部 {{count}} 项",
+    "showFewer": "收起",
+    "reason": {
+      "no_backup": "没有可用于恢复的成功备份",
+      "no_schedule": "没有备份计划",
+      "attempt_failed": "最近一次备份尝试失败",
+      "backup_time_unknown": "无法读取最近备份的时间",
+      "backup_stale": "最近的备份过旧",
+      "drill_failed": "最近一次恢复演练失败",
+      "drill_unsupported": "此目标无法运行恢复演练",
+      "never_verified": "尚未证明可以成功恢复",
+      "verify_time_unknown": "无法读取最近一次已验证恢复的时间",
+      "verify_stale": "最近一次已验证的恢复过旧",
+      "off_box_stale": "此服务器之外的最新副本过旧",
+      "off_box_unknown": "无法确认有备份存放在此服务器之外",
+      "no_off_box": "没有备份存放在此服务器之外",
+      "copy_failed": "最近备份的第二副本失败",
+      "copy_lagging": "第二副本进度落后",
+      "key_unconfirmed": "尚未确认私钥已保存在此服务器之外"
+    }
   }
 }

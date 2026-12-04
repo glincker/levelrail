@@ -675,5 +675,45 @@
     "startedTitle": "Restore started",
     "startedBody": "Each item restores in the background into a new resource on {{node}}. Follow progress in the restore history below.",
     "openApp": "Open the app"
+  },
+  "readiness": {
+    "title": "Could you recover today?",
+    "verdict": {
+      "ready": "Ready",
+      "at_risk": "At risk",
+      "not_ready": "Not ready",
+      "unknown": "Unknown"
+    },
+    "counts": "{{ready}} of {{total}} resources are ready.",
+    "worstWindow": "Worst known data loss if this server were lost: {{window}}.",
+    "noWindow": "{{count}} without a backup known to survive that.",
+    "lossWindow": "Loss window: {{window}}",
+    "window": {
+      "unknown": "unknown",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days": "{{count}} days"
+    },
+    "loadFailed": "Could not load recovery readiness: {{error}}",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
+    "reason": {
+      "no_backup": "No successful backup to restore from",
+      "no_schedule": "No backup schedule",
+      "attempt_failed": "The latest backup attempt failed",
+      "backup_time_unknown": "The time of the latest backup cannot be read",
+      "backup_stale": "The latest backup is too old",
+      "drill_failed": "The last restore drill failed",
+      "drill_unsupported": "Restore drills cannot run on this target",
+      "never_verified": "No restore has been proven to work",
+      "verify_time_unknown": "The time of the last verified restore cannot be read",
+      "verify_stale": "The last verified restore is too old",
+      "off_box_stale": "The newest copy off this server is too old",
+      "off_box_unknown": "Cannot confirm a backup is stored away from this server",
+      "no_off_box": "No backup is stored away from this server",
+      "copy_failed": "The second copy of the latest backup failed",
+      "copy_lagging": "The second copy is lagging behind",
+      "key_unconfirmed": "The encryption key is not confirmed as stored off this server"
+    }
   }
 }

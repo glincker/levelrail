@@ -1,0 +1,47 @@
+export type ReadinessVerdict = 'ready' | 'at_risk' | 'not_ready' | 'unknown'
+
+export type ReadinessReasonCode =
+  | 'no_backup'
+  | 'no_schedule'
+  | 'attempt_failed'
+  | 'backup_time_unknown'
+  | 'backup_stale'
+  | 'drill_failed'
+  | 'drill_unsupported'
+  | 'never_verified'
+  | 'verify_time_unknown'
+  | 'verify_stale'
+  | 'off_box_stale'
+  | 'off_box_unknown'
+  | 'no_off_box'
+  | 'copy_failed'
+  | 'copy_lagging'
+  | 'key_unconfirmed'
+
+export interface ReadinessResource {
+  kind: 'database' | 'volume'
+  app_name?: string
+  name: string
+  verdict: ReadinessVerdict
+  reasons: { code: ReadinessReasonCode; text: string }[]
+  loss_window_seconds?: number
+}
+
+export interface BackupReadiness {
+  verdict: ReadinessVerdict
+  thresholds: {
+    max_backup_age_hours: number
+    max_verify_age_hours: number
+    max_copy_lag_hours: number
+  }
+  summary: {
+    total: number
+    ready: number
+    at_risk: number
+    not_ready: number
+    unknown: number
+    worst_loss_window_seconds?: number
+    without_loss_window: number
+  }
+  resources: ReadinessResource[]
+}
