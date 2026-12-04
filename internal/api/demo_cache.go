@@ -42,6 +42,7 @@ type demoCacheEntry struct {
 
 // demoCacheFromEnv reads the bounds; APP_DEMO_CACHE_TTL=0 switches caching off.
 func demoCacheFromEnv(getenv func(string) string) *demoCache {
+	// ref: 0f77bd2369e6
 	positive := func(key string, def int) int {
 		if n, err := strconv.Atoi(strings.TrimSpace(getenv(key))); err == nil && n > 0 {
 			return n
