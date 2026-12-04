@@ -22,11 +22,11 @@ func runPipelinesImport(prog string, args []string, stdout, stderr io.Writer, lo
 	force := fs.Bool("force", false, "replace existing files in --out")
 	image := fs.String("image", ciimport.DefaultImage, "job image used where the source names a hosted runner or any agent")
 	asJSON := fs.Bool("json", false, "print the report as JSON")
-	usage := func() {
+	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s pipelines import %s <file or dir> [--out dir] [--strict]\n", prog, strings.Join(ciimport.Sources(), "|"))
 		fs.PrintDefaults()
 	}
-	fs.Usage = usage
+	usage := fs.Usage
 	if len(args) == 0 {
 		usage()
 		return exitUsage

@@ -40,11 +40,11 @@ func runProxyImport(prog string, args []string, stdout, stderr io.Writer, lookup
 	force := fs.Bool("force", false, "replace existing files in --out")
 	asJSON := fs.Bool("json", false, "print the report as JSON")
 	fs.Var(apps, "app", "app for a host name, upstream or address, as NAME=APP (repeatable)")
-	usage := func() {
+	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s proxy import nginx <file or dir> [--out dir] [--app NAME=APP] [--strict]\n", prog)
 		fs.PrintDefaults()
 	}
-	fs.Usage = usage
+	usage := fs.Usage
 	if len(args) == 0 {
 		usage()
 		return exitUsage
