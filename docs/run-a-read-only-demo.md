@@ -40,19 +40,21 @@ Set `APP_DEMO_RESET_INTERVAL` (a duration such as `30m`, at least one minute) if
 
 ## Run it as a container
 
-`deploy/demo/container-entrypoint.sh` seeds a fresh temporary data directory and then runs `levelrail demo serve`, so every container start is a clean demo. Set these variables on the container:
+`deploy/demo/container-entrypoint.sh` fills a fresh temporary data directory and then runs `levelrail demo serve`, so every container start is a clean demo. The image built from `deploy/demo/Dockerfile` seeds the data at build time and a start only copies it, while that seed is young enough. Set these variables on the container:
 
 - `APP_DEMO_MODE=1` (the script sets it if missing).
 - `APP_DEMO_CONTAINER=1` permits a non-loopback bind, and only when a container is detected (`/.dockerenv`, `/run/.containerenv` or a container runtime in the PID 1 cgroup). Outside a container the variable is refused with an error. A normal instance never reads it. The opt-in means "running in a container", not "isolated": it adds no network or filesystem isolation of its own. On Kubernetes, detection can fail on containerd pods that have no `/.dockerenv`, and then the opt-in is refused.
 - `APP_HTTP_ADDR` is optional. With the opt-in inside a container the default is `0.0.0.0:8080`.
 - `DEMO_SEED` picks the data set (default `1`).
-- `APP_DEMO_RESET_INTERVAL` (for example `30m`) makes the script exit after that time. Use `restart: always` (or `--restart=always`) so the runtime starts a new container that reseeds.
+- `APP_DEMO_RESET_INTERVAL` (for example `30m`) makes the script exit after that time. Use `restart: always` (or `--restart=always`) so the runtime starts a new container with fresh data. The image defaults to `24h`.
+- `APP_DEMO_SEED_DIR` is the seed baked into the image. Unset, every start seeds from scratch.
+- `APP_DEMO_SEED_MAX_AGE` (default `24h`, same format) is how old the baked seed may be before a start seeds again. Raise it to avoid seeding on a small host, at the cost of older timestamps. Rebuild the image with a new `DEMO_SEED_STAMP` build argument to refresh the baked seed.
 
 Every other check still applies: `DOCKER_HOST`, `APP_AGENT_ADDR` and the ingress addresses must be unset, and the data must be seeded-only. The demo also refuses to start when `/var/run/docker.sock` or `/run/docker.sock` exists, with or without the opt-in, so never mount the Docker socket. Mount nothing else from the host either.
 
 ```sh
 docker run -d --restart=always --read-only --tmpfs /tmp \
-  -e APP_DEMO_MODE=1 -e APP_DEMO_CONTAINER=1 -e APP_DEMO_RESET_INTERVAL=30m \
+  -e APP_DEMO_MODE=1 -e APP_DEMO_CONTAINER=1 -e APP_DEMO_RESET_INTERVAL=24h \
   -p 127.0.0.1:8080:8080 \
   --entrypoint /bin/sh <image> /path/to/container-entrypoint.sh
 ```

@@ -1,6 +1,6 @@
 # Read-only hosted demo as a container: the released binary plus a shell for the reseed entrypoint.
 # Build context is deploy/demo. Bump LEVELRAIL_VERSION to roll the demo to a new release.
-ARG LEVELRAIL_VERSION=v1.5.6
+ARG LEVELRAIL_VERSION=v1.5.19
 FROM ghcr.io/glincker/levelrail:${LEVELRAIL_VERSION} AS bin
 
 FROM alpine:3.20
@@ -10,6 +10,18 @@ COPY --from=bin /app/brand.yaml /app/brand.yaml
 COPY container-entrypoint.sh /usr/local/bin/container-entrypoint.sh
 USER demo
 WORKDIR /app
-ENV APP_DEMO_MODE=1 APP_DEMO_CONTAINER=1 APP_HTTP_ADDR=0.0.0.0:8080 APP_DEMO_RESET_INTERVAL=30m
+# Seeding at build keeps container starts cheap. Pass a new DEMO_SEED_STAMP to
+# reseed on a cached rebuild; a seed older than APP_DEMO_SEED_MAX_AGE is redone at start.
+ARG DEMO_SEED=1
+ARG DEMO_SEED_STAMP=""
+USER root
+RUN mkdir -p /opt/demo-seed && chown demo /opt/demo-seed
+USER demo
+RUN echo "$DEMO_SEED_STAMP" >/dev/null \
+	&& APP_DATA_DIR=/opt/demo-seed APP_DEMO_MODE=1 levelrail demo seed --seed "$DEMO_SEED" \
+	&& echo "$DEMO_SEED" >/opt/demo-seed/.seed \
+	&& date +%s >/opt/demo-seed/.seeded-at
+ENV APP_DEMO_MODE=1 APP_DEMO_CONTAINER=1 APP_HTTP_ADDR=0.0.0.0:8080 APP_DEMO_RESET_INTERVAL=24h \
+	APP_DEMO_SEED_DIR=/opt/demo-seed APP_DEMO_SEED_MAX_AGE=24h DEMO_SEED=$DEMO_SEED
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/container-entrypoint.sh"]
