@@ -93829,7 +93829,7 @@
     },
     "/api/v1/databases/{name}/sleep": {
       "get": {
-        "description": "Sleep and wake (database_sleep.go): the same Deploy tier as app sleep.\n\nRequires the `read` ability.",
+        "description": "Sleep and wake (database_sleep.go): sleeping stops the database, so it matches stop; wake stays on Deploy.\n\nRequires the `read` ability.",
         "operationId": "handleGetDatabaseSleep",
         "parameters": [
           {
@@ -93898,7 +93898,7 @@
             ]
           }
         ],
-        "summary": "Sleep and wake (database_sleep.go): the same Deploy tier as app sleep.",
+        "summary": "Sleep and wake (database_sleep.go): sleeping stops the database, so it matches stop; wake stays on Deploy.",
         "tags": [
           "Databases CRUD / Engines / Resources"
         ],
@@ -93907,7 +93907,7 @@
     },
     "/api/v1/databases/{name}/sleep/now": {
       "post": {
-        "description": "Requires the `deploy` ability.",
+        "description": "Requires the `write:sensitive` ability.",
         "operationId": "handleSleepDatabaseNow",
         "parameters": [
           {
@@ -93983,7 +93983,7 @@
         "security": [
           {
             "bearerAuth": [
-              "deploy"
+              "write:sensitive"
             ]
           }
         ],
@@ -93991,7 +93991,7 @@
         "tags": [
           "Databases CRUD / Engines / Resources"
         ],
-        "x-required-ability": "deploy"
+        "x-required-ability": "write:sensitive"
       }
     },
     "/api/v1/databases/{name}/sleep/wake": {

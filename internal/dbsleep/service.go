@@ -18,6 +18,7 @@ type Store interface {
 	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)
 	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
 	ListDesiredServices(ctx context.Context) ([]store.DesiredService, error)
+	EnvironmentOfDatabase(ctx context.Context, name string) (*store.EnvironmentRef, error)
 	GetDatabaseSleep(ctx context.Context, name string) (store.DatabaseSleep, error)
 	SetDatabaseSleeping(ctx context.Context, name string, sleeping, auto bool, since time.Time) error
 	SetDatabaseWakeReason(ctx context.Context, name, reason string) error
@@ -225,6 +226,14 @@ func (s *Service) facts(ctx context.Context, d *store.DesiredDatabase) (Facts, e
 		return fail("list apps", err)
 	}
 	f.LinkedApps = RunningLinkedApps(d.Name, svcs)
+
+	env, err := s.Store.EnvironmentOfDatabase(ctx, d.Name)
+	if err != nil {
+		return fail("environment check", err)
+	}
+	if env != nil && env.Protected {
+		f.ProtectedEnv = env.Name
+	}
 
 	restores, err := s.Store.ListRestoreHistory(ctx, d.Name)
 	if err != nil {

@@ -17,6 +17,7 @@ const (
 	CodeImportRunning  = "import_or_restore_running"
 	CodeUpgradeRunning = "upgrade_running"
 	CodeBackupRunning  = "backup_running"
+	CodeProtected      = "protected_environment"
 )
 
 // Blocker is one reason a database cannot sleep now.
@@ -34,6 +35,8 @@ type Facts struct {
 	Importing  bool
 	Upgrading  bool
 	BackingUp  bool
+	// ProtectedEnv is the name of the protected environment the database is in.
+	ProtectedEnv string
 }
 
 // Evaluate returns the blockers for f, empty when the database may sleep.
@@ -46,6 +49,7 @@ func Evaluate(f Facts) []Blocker {
 	}
 	add(f.Stopped, CodeStopped, "the database is stopped, there is nothing to put to sleep")
 	add(len(f.LinkedApps) > 0, CodeLinkedApps, "running apps use this database: "+strings.Join(f.LinkedApps, ", ")+". Stop or sleep them first")
+	add(f.ProtectedEnv != "", CodeProtected, "the database is in protected environment "+f.ProtectedEnv+", it cannot be put to sleep")
 	add(f.Restoring, CodeRestoreRunning, "a restore is running")
 	add(f.Importing, CodeImportRunning, "an import or restore is running")
 	add(f.Upgrading, CodeUpgradeRunning, "a version upgrade is running")

@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/dbsleep"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -51,4 +53,58 @@ func TestDatabaseSleepRoutes(t *testing.T) {
 		t.Fatalf("stop over sleep = %+v", got)
 	}
 	call(http.MethodGet, "missing/sleep", http.StatusNotFound)
+}
+
+func TestDatabaseSleepAuthzMatchesStop(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	deployer := storeUserWithAbilitiesForTest(t, db, "deploy@example.com", []string{AbilityRead, AbilityDeploy})
+	operator := storeUserWithAbilitiesForTest(t, db, "operate@example.com", []string{AbilityRead, AbilityDeploy, AbilityWriteSensitive})
+	agent := mintAgent(t, rt, "agent", []string{AbilityRead, AbilityDeploy}, agentIdentity{Name: "bot"})
+	call := func(req *http.Request, want int) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		if rec.Code != want {
+			t.Fatalf("%s %s = %d %s, want %d", req.Method, req.URL.Path, rec.Code, rec.Body.String(), want)
+		}
+	}
+	as := func(userID, path string, want int) {
+		t.Helper()
+		call(authedRequest(t, sessionCookieForTest(t, rt, userID), http.MethodPost, "/api/v1/databases/main/"+path, ""), want)
+	}
+	as(deployer.ID, "sleep/now", http.StatusForbidden)
+	call(bearerRequest(http.MethodPost, "/api/v1/databases/main/sleep/now", "", agent), http.StatusForbidden)
+	as(operator.ID, "sleep/now", http.StatusOK)
+	as(deployer.ID, "sleep/wake", http.StatusOK)
+
+	// A database stopped by hand is not asleep, so wake leaves it stopped.
+	as(operator.ID, "stop", http.StatusOK)
+	as(deployer.ID, "sleep/wake", http.StatusOK)
+	if d, err := db.GetDesiredDatabase(ctx, "main"); err != nil || !d.Suspended {
+		t.Fatalf("wake started a stopped database: %+v, %v", d, err)
+	}
+}
+
+func TestDatabaseSleepRefusesProtectedEnvironment(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetDatabaseEnvironment(ctx, "main", "env_production"); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/sleep/now", ""))
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), dbsleep.CodeProtected) {
+		t.Fatalf("sleep in protected environment = %d %s", rec.Code, rec.Body.String())
+	}
+	if d, err := db.GetDesiredDatabase(ctx, "main"); err != nil || d.Suspended {
+		t.Fatalf("protected database was stopped: %+v, %v", d, err)
+	}
 }
