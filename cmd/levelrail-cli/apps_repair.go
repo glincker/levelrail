@@ -76,7 +76,7 @@ func runAppsRepair(prog string, args []string, stdout, stderr io.Writer, lookupE
 				_, _ = fmt.Fprintln(stdout, "no repair sessions")
 			}
 			for _, s := range sessions {
-				_, _ = fmt.Fprintf(stdout, "%s  %s  deploy %s  attempts %d/%d\n", s.ID, s.Status, s.FailedDeployID, len(s.Attempts), s.MaxAttempts)
+				_, _ = fmt.Fprintf(stdout, "%s  %s  deploy %s  attempts %d/%d\n", s.ID, s.Status, s.FailedDeployID, s.Used(), s.MaxAttempts)
 			}
 		})
 	}
@@ -124,7 +124,7 @@ func repairPending(s apiclient.RepairSession) bool {
 }
 
 func printRepair(out io.Writer, prog string, s apiclient.RepairSession) {
-	_, _ = fmt.Fprintf(out, "repair %s of %s: %s (attempts %d/%d)\n", s.ID, s.App, s.Status, len(s.Attempts), s.MaxAttempts)
+	_, _ = fmt.Fprintf(out, "repair %s of %s: %s (attempts %d/%d)\n", s.ID, s.App, s.Status, s.Used(), s.MaxAttempts)
 	if s.Detail != "" {
 		_, _ = fmt.Fprintf(out, "%s\n", s.Detail)
 	}

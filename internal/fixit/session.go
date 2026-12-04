@@ -121,9 +121,11 @@ type RepairSession struct {
 	MaxAttempts    int              `json:"max_attempts"`
 	Proposals      []RepairProposal `json:"proposals"`
 	Attempts       []RepairAttempt  `json:"attempts"`
-	CreatedBy      string           `json:"created_by"`
-	CreatedAt      time.Time        `json:"created_at"`
-	UpdatedAt      time.Time        `json:"updated_at"`
+	// PriorAttempts are those earlier sessions spent on the same chain of failures.
+	PriorAttempts int       `json:"prior_attempts,omitempty"`
+	CreatedBy     string    `json:"created_by"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 	// Rev guards concurrent writes and binds an approval to what was read; the store owns it.
 	Rev int `json:"rev"`
 }
@@ -166,6 +168,15 @@ func (s *RepairSession) Proposal(n int) (RepairProposal, bool) {
 	return RepairProposal{}, false
 }
 
+// Used counts the attempts held against the cap.
+func (s *RepairSession) Used() int { return s.PriorAttempts + len(s.Attempts) }
+
+// Exhaust ends a session whose failure chain has no attempts left.
+func (s *RepairSession) Exhaust(limit int) {
+	s.MaxAttempts, s.Status = limit, RepairExhausted
+	s.Detail = fmt.Sprintf("all %d attempts for this chain of failed deploys are used", limit)
+}
+
 // Last returns the newest attempt, or nil.
 func (s *RepairSession) Last() *RepairAttempt {
 	if len(s.Attempts) == 0 {
@@ -177,7 +188,7 @@ func (s *RepairSession) Last() *RepairAttempt {
 // Begin approves proposal n and records a pending attempt against the cap.
 func (s *RepairSession) Begin(n int, actor string, limit int, now time.Time) (RepairProposal, error) {
 	s.MaxAttempts = limit
-	if s.Status == RepairExhausted || len(s.Attempts) >= limit {
+	if s.Status == RepairExhausted || s.Used() >= limit {
 		return RepairProposal{}, ErrRepairCapReached
 	}
 	if s.Status != RepairOpen {
@@ -251,9 +262,9 @@ func (s *RepairSession) NotFixed(outcome, detail, nextDeploy string, limit int, 
 		s.CurrentDeploy = nextDeploy
 	}
 	s.MaxAttempts, s.UpdatedAt = limit, now
-	if len(s.Attempts) >= limit {
+	if s.Used() >= limit {
 		s.Status = RepairExhausted
-		s.Detail = fmt.Sprintf("not fixed after %d of %d attempts: %s", len(s.Attempts), limit, detail)
+		s.Detail = fmt.Sprintf("not fixed after %d of %d attempts: %s", s.Used(), limit, detail)
 		return nil
 	}
 	s.Status, s.Detail = RepairOpen, "not fixed: "+detail
@@ -286,7 +297,7 @@ func (s *RepairSession) Reopen(limit int, now time.Time) {
 		return
 	}
 	s.MaxAttempts, s.UpdatedAt = limit, now
-	if len(s.Attempts) >= limit {
+	if s.Used() >= limit {
 		s.Status = RepairExhausted
 		s.Detail = fmt.Sprintf("all %d attempts are used", limit)
 		return

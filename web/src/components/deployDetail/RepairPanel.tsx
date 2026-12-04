@@ -117,7 +117,7 @@ function SessionBody({
     <div className="space-y-3">
       <p className="text-muted-foreground">
         {t('repair.attempts', {
-          used: session.attempts.length,
+          used: (session.prior_attempts ?? 0) + session.attempts.length,
           max: session.max_attempts,
         })}
       </p>

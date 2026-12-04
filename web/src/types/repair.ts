@@ -47,6 +47,7 @@ export interface RepairSession {
   max_attempts: number
   proposals: RepairProposal[]
   attempts: RepairAttempt[]
+  prior_attempts?: number
 }
 
 export interface RepairApproval {

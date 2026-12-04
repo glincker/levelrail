@@ -179,6 +179,63 @@ func TestRepairApproveRefusesSupersededSession(t *testing.T) {
 	}
 }
 
+func TestRepairCapFollowsTheFailureChain(t *testing.T) {
+	t.Parallel()
+	rt, db, cookie := newProtectedGateRouter(t, false)
+	seedRepairFailure(t, db)
+	ctx := context.Background()
+	set := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/settings/runtime/"+runtimesettings.KeyRepairMaxAttempts, `{"value":"1"}`))
+	if set.Code != http.StatusOK {
+		t.Fatalf("set cap = %d %s", set.Code, set.Body.String())
+	}
+	base := "/api/v1/apps/web/repairs"
+	s := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base, `{}`), http.StatusCreated)
+	got := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base+"/"+s.ID+"/approve", repairProposalOf(t, s, fixit.ProposalRedeploy)), http.StatusAccepted)
+	finishRunningAttempts(t, db, "web")
+	at := time.Now().Add(time.Second)
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+		ID: "dep_bad2", ServiceName: "web", Image: "levelrail/web:3", Source: store.DeployAttemptSourceImage,
+		Status: store.DeployAttemptStatusRunning, StartedAt: at,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.FinishDeployAttempt(ctx, "dep_bad2", store.DeployAttemptStatusFailed, at, "boom"); err != nil {
+		t.Fatal(err)
+	}
+	repairCallT(t, rt, authedRequest(t, cookie, http.MethodGet, base+"/"+got.ID, ""), http.StatusOK)
+	next := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base, `{"deploy_id":"dep_bad2"}`), http.StatusCreated)
+	if next.PriorAttempts != 1 || next.Status != fixit.RepairExhausted {
+		t.Fatalf("new session reset the cap: %+v", next)
+	}
+}
+
+func TestRepairInFlightApprovalIsNotOvertaken(t *testing.T) {
+	t.Parallel()
+	rt, db, cookie := newProtectedGateRouter(t, false)
+	seedRepairFailure(t, db)
+	ctx := context.Background()
+	base := "/api/v1/apps/web/repairs"
+	s := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base, `{}`), http.StatusCreated)
+	svc, err := db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Begin(1, "t", 3, time.Now().Add(-24*time.Hour)); err != nil {
+		if _, err = s.Begin(len(s.Proposals), "t", 3, time.Now().Add(-24*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	repairInFlight.Store(repairKey{rt, "web"}, s.ID)
+	defer repairInFlight.Delete(repairKey{rt, "web"})
+	if err := rt.evaluateRepair(ctx, db, svc, &s); err != nil || s.Status != fixit.RepairApplying {
+		t.Fatalf("in flight approval was timed out: %v %s", err, s.Status)
+	}
+	mu := repairLock(&repairApplyLocks, repairKey{rt, "web"})
+	mu.Lock()
+	defer mu.Unlock()
+	repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, base+"/"+s.ID+"/approve", `{"proposal":1,"rev":1}`), http.StatusConflict)
+}
+
 func TestRepairRespectsProtectionAndFreeze(t *testing.T) {
 	t.Parallel()
 	base := "/api/v1/apps/web/repairs"
