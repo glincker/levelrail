@@ -237,22 +237,23 @@ func (l *Limiter) run(ctx context.Context, tag, srcDir string, progress func(Pro
 	trackID, phase, note := l.track(tag, nodeID)
 	l.attribute(trackID, AttemptFrom(ctx))
 	defer l.untrack(trackID)
-	// One bound covers every wait before the build starts; the build timeout begins only after a slot.
-	wctx, wdone := boundWait(ctx)
-	defer wdone()
 	held := func(ev ProgressEvent) {
 		note(ev.Log)
 		if progress != nil {
 			progress(ev)
 		}
 	}
-	if err := holdQueue(wctx, held); err != nil {
-		return nil, waitFailure(wctx, "the build queue to resume", err)
+	// A paused or draining queue is an operator's choice, so it never counts against a wait limit.
+	if err := holdQueue(ctx, held); err != nil {
+		return nil, waitFailure(ctx, "the build queue to resume", err)
 	}
 	key := ""
 	if l.fairKey != nil && l.fairOn != nil && l.fairOn(ctx) {
 		key = l.fairKey(ctx, app)
 	}
+	// The build timeout begins only after a slot; pressure and slot waits have their own bounds.
+	wctx, wdone := boundWait(ctx)
+	defer wdone()
 	capped, gerr := admitLocal(wctx, nodeID, lim.MaxConcurrent, held)
 	if gerr != nil {
 		return nil, waitFailure(wctx, "host pressure to ease", gerr)
@@ -260,8 +261,10 @@ func (l *Limiter) run(ctx context.Context, tag, srcDir string, progress func(Pro
 	lim.MaxConcurrent = capped
 	phase(ActiveWaiting)
 	note(waitingForSlot)
-	if err := l.acquire(wctx, nodeID, lim.MaxConcurrent, key); err != nil {
-		return nil, waitFailure(wctx, "a build slot", err)
+	sctx, sdone := boundSlotWait(ctx, lim.Timeout)
+	defer sdone()
+	if err := l.acquire(sctx, nodeID, lim.MaxConcurrent, key); err != nil {
+		return nil, waitFailure(sctx, "a build slot", err)
 	}
 	defer l.release(nodeID, key)
 	phase(ActiveBuilding)
