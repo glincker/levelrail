@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -532,12 +531,14 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 		}
 		target := *svc
 		// A rollback held for approval carries its target only in the note.
-		if _, to, ok := strings.Cut(a.FreezeOverride, "RollbackTo: "); ok {
-			id := ""
-			if t, found := rt.findAttempt(ctx, svc.Name, to); found {
-				id = t.ID
+		if to, keep, ok := parseRollbackNote(a.FreezeOverride); ok {
+			t, found := rt.findAttempt(ctx, svc.Name, to)
+			switch {
+			case !keep:
+				target = rt.withRollbackProcesses(ctx, target, t.ID, a.Image)
+			case found:
+				deploy.MarkRollback(&target, t)
 			}
-			target = rt.withRollbackProcesses(ctx, target, id, a.Image)
 		}
 		updated, err = rt.executeConfirmedDeploy(ctx, target, a.Image, confirmedDeployOptions{pull: a.Pull, reason: note})
 		if err != nil {

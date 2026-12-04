@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
@@ -88,6 +89,7 @@ func (rt *Router) handleRollbackToDeploy(w http.ResponseWriter, r *http.Request)
 		restored = deploy.RestoreAttempt(*existing, *target)
 	} else {
 		deploy.MarkRollback(&restored, *target)
+		req.keepConfig = true
 	}
 	contractDone, ok := rt.envContractWriteGuardService(w, r, existing, &restored)
 	if !ok {
@@ -114,4 +116,27 @@ func (rt *Router) withRollbackProcesses(ctx context.Context, svc store.DesiredSe
 		return svc
 	}
 	return deploy.RollbackProcesses(svc, attempts, id, image)
+}
+
+const (
+	rollbackNoteMark = "RollbackTo: "
+	rollbackKeepMark = "KeepConfig"
+)
+
+// rollbackNote is what a rollback held for approval carries: its target and the config choice.
+func rollbackNote(to string, keepConfig bool) string {
+	if keepConfig {
+		return rollbackNoteMark + to + " " + rollbackKeepMark
+	}
+	return rollbackNoteMark + to
+}
+
+// parseRollbackNote reads rollbackNote back; the id may be followed by other text.
+func parseRollbackNote(note string) (to string, keepConfig, ok bool) {
+	_, rest, ok := strings.Cut(note, rollbackNoteMark)
+	fields := strings.Fields(rest)
+	if !ok || len(fields) == 0 {
+		return "", false, false
+	}
+	return strings.TrimSuffix(fields[0], "."), len(fields) > 1 && fields[1] == rollbackKeepMark, true
 }

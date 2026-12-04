@@ -63,6 +63,8 @@ type deployTriggerRequest struct {
 	release func()
 	// bindingReason overrides the history reason for a release deploy.
 	bindingReason string
+	// keepConfig records a rollback that keeps current settings, so a held one stays that way on approval.
+	keepConfig bool
 }
 
 func (r deployTriggerRequest) bindingReasonOr(def string) string {
@@ -217,7 +219,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		rollbackTo = req.Image
 	}
 	if rollbackTo != "" {
-		note = strings.TrimSpace(note + " RollbackTo: " + rollbackTo)
+		note = strings.TrimSpace(note + " " + rollbackNote(rollbackTo, req.keepConfig))
 	}
 
 	// Observed live: a rollback issued while a manual build was still
