@@ -203,6 +203,7 @@
               "build-performance",
               "host-protection",
               "build-center",
+              "deployment-hub",
               "scheduled-deploys",
               "pr-comment-commands",
               "scheduled-jobs",
