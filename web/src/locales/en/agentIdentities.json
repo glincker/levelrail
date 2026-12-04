@@ -1,0 +1,103 @@
+{
+  "card": {
+    "title": "Agent identities",
+    "description": "AI agents with their own owner, abilities and expiry. Only a signed-in person can create or change one.",
+    "create": "New agent",
+    "emptyTitle": "No agent identities yet",
+    "emptyDescription": "Create one to give an AI agent a limited, expiring token of its own."
+  },
+  "client": {
+    "claude-code": "Claude Code",
+    "codex": "Codex",
+    "cursor": "Cursor",
+    "grok": "Grok",
+    "vscode": "VS Code",
+    "windsurf": "Windsurf",
+    "other": "Other"
+  },
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "expired": "Expired",
+    "revoked": "Revoked"
+  },
+  "production": {
+    "none": "No production reach",
+    "pending": "Production requested",
+    "approved": "Production approved",
+    "waiting": "Waiting for an admin other than the owner to approve production reach.",
+    "waitingOwn": "You own this agent, so a second admin has to approve production reach."
+  },
+  "row": {
+    "owner": "Owner: {{name}}",
+    "expires": "Expires",
+    "lastActive": "Last active",
+    "never": "never",
+    "audit": "Audit log",
+    "auditFor": "Audit log for {{name}}",
+    "effective": "Effective now: {{list}}",
+    "nothing": "none"
+  },
+  "actions": {
+    "approve": "Approve production",
+    "newToken": "New token",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "removeProduction": "Remove production reach",
+    "revoke": "Revoke"
+  },
+  "resumeNote": "If an administrator suspended this agent, only an administrator can resume it. Otherwise only the owner can.",
+  "approve": {
+    "title": "Approve production reach for \"{{name}}\"?",
+    "consequence": "The agent can act on production resources within its abilities."
+  },
+  "newToken": {
+    "title": "Issue a new token for \"{{name}}\"?",
+    "consequence": "Earlier tokens of this agent stop working immediately."
+  },
+  "removeProduction": {
+    "title": "Remove production reach from \"{{name}}\"?",
+    "consequence": "The agent can no longer touch production until a second admin approves again."
+  },
+  "revoke": {
+    "title": "Revoke \"{{name}}\"?",
+    "consequence0": "All of its tokens stop working immediately.",
+    "consequence1": "This cannot be undone."
+  },
+  "create": {
+    "title": "New agent identity",
+    "description": "You will own this agent. Its abilities can never exceed yours.",
+    "name": "Name",
+    "client": "Client (self declared)",
+    "lifetime": "Lifetime",
+    "serverDefault": "Server default",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "abilities": "Abilities",
+    "abilitiesHint": "Root and secret writes are never granted to an agent.",
+    "production": "Request production reach",
+    "productionHint": "A second admin must approve it. It can only be requested now, at creation.",
+    "submit": "Create and issue token",
+    "pending": "Creating..."
+  },
+  "issued": {
+    "title": "Agent token",
+    "description": "Token for \"{{name}}\".",
+    "once": "Copy it now. It is shown only once.",
+    "tokenLabel": "Agent token",
+    "envStep": "1. Set these in the shell that starts the agent",
+    "envLabel": "Environment variables",
+    "connectStep": "2. Then connect and check it",
+    "connectLabel": "Connect command",
+    "safety": "Do not paste the token into prompts, chat or files in a repository.",
+    "done": "Done"
+  },
+  "unenrolled": {
+    "title_one": "{{count}} unenrolled agent token",
+    "title_other": "{{count}} unenrolled agent tokens",
+    "description": "These older tokens carry an agent label but no identity. Create an identity, move the agent to its new token, then revoke the old one.",
+    "badge": "Unenrolled",
+    "enrol": "Create identity",
+    "enrolFor": "Create identity for {{name}}"
+  }
+}

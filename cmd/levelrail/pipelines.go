@@ -60,11 +60,12 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) {
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
 	cfg := pipeline.Config{
-		Store:   db,
-		Actions: acts,
-		Ops:     apiRouter,
-		Source:  acts,
-		Placer:  placer,
+		Store:    db,
+		Actions:  acts,
+		Ops:      apiRouter,
+		Source:   acts,
+		Placer:   placer,
+		NodePool: pipelinePoolCheck(db),
 		ForkOnControlPlane: func(ctx context.Context) bool {
 			return acts.settings.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane)
 		},
@@ -73,6 +74,14 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		},
 		RestrictedPidsLimit: func(ctx context.Context) int64 {
 			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineRestrictedPids))
+		},
+		TestReportLimits: func(ctx context.Context) pipeline.TestReportLimits {
+			return pipeline.TestReportLimits{
+				MaxBytes:    int64(acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxBytes)),
+				MaxFiles:    acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFiles),
+				MaxCases:    acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxCases),
+				MaxFailures: acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFailures),
+			}
 		},
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,

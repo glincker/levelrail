@@ -162,15 +162,19 @@ type Config struct {
 	// FinallyTimeout is the most a job's finally block may take, and its default.
 	FinallyTimeout time.Duration
 	// FinallyLimit, when set, reads that maximum live instead.
-	FinallyLimit    func(ctx context.Context) time.Duration
-	JobTimeout      time.Duration
-	ApprovalTimeout time.Duration
-	KeepRuns        int
+	FinallyLimit func(ctx context.Context) time.Duration
+	// TestReportLimits, when set, reads the test report caps live.
+	TestReportLimits func(ctx context.Context) TestReportLimits
+	JobTimeout       time.Duration
+	ApprovalTimeout  time.Duration
+	KeepRuns         int
 	// MaxInputBytes caps one run parameter value.
 	MaxInputBytes int
 
 	// Placer chooses a node for jobs that name none; nil keeps them on the control plane.
 	Placer Placer
+	// NodePool, when set, refuses a node whose pool does not fit the run's trust.
+	NodePool func(ctx context.Context, nodeID string, isolated bool) error
 
 	// Artifacts stores job artifact archives on disk. Nil means a job that
 	// declares artifacts fails with a clear error instead of dropping them.

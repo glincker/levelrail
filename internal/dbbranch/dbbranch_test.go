@@ -36,7 +36,7 @@ func TestCapabilityMatrix(t *testing.T) {
 		engine, mode string
 		want         bool
 	}{
-		{"postgres", ModeFull, true}, {"postgres", ModePITR, false}, {"postgres", ModeAnonymized, false},
+		{"postgres", ModeFull, true}, {"postgres", ModePITR, false}, {"postgres", ModeAnonymized, true},
 		{"mysql", ModePITR, false}, {"mysql", ModeAnonymized, false}, {"documentdb", ModeFull, false}, {"mariadb", ModeSchema, true},
 		{"mariadb", ModeAnonymized, false}, {"mongodb", ModePITR, false}, {"mongodb", ModeAnonymized, false},
 		{"redis", ModeFull, true}, {"valkey", ModeSchema, false}, {"keydb", ModeAnonymized, false},

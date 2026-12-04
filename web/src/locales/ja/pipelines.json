@@ -278,5 +278,15 @@
     "removeBody": "パイプラインと設定が削除されます。Git リポジトリ自体は変更されません。",
     "importHint": "GitHub Actions から移行しますか? 手元の環境でワークフローを変換できます",
     "importLabel": "インポートコマンド"
+  },
+  "testReport": {
+    "title": "テスト結果",
+    "total": "合計 {{value}}",
+    "passed": "成功 {{value}}",
+    "failed": "失敗 {{value}}",
+    "errored": "エラー {{value}}",
+    "skipped": "スキップ {{value}}",
+    "truncated": "レポートの上限に達したため、結果は一部のみです。",
+    "noDetail": "失敗メッセージは保存されていません。"
   }
 }

@@ -72,6 +72,28 @@ export interface PipelineJob {
   started_at?: string
   finished_at?: string
   steps: PipelineStep[]
+  test_report?: PipelineTestReport
+}
+
+export interface PipelineTestFailure {
+  suite?: string
+  class?: string
+  name: string
+  kind: 'failure' | 'error'
+  message?: string
+  detail?: string
+}
+
+export interface PipelineTestReport {
+  files: number
+  total: number
+  failed: number
+  errored: number
+  skipped: number
+  duration_ms: number
+  truncated?: boolean
+  failures?: PipelineTestFailure[]
+  warnings?: string[]
 }
 
 export interface PipelineApproval {

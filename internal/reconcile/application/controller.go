@@ -723,17 +723,19 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	if desired.Suspended || c.retainedAsleep(ctx) {
 		// One container listing serves both teardowns: this runs for every
 		// suspended app on every resync.
-		all, err := c.listPrefix(ctx, c.serviceName+"-")
+		listed, err := c.listPrefix(ctx, c.serviceName)
 		if err != nil {
 			err = fmt.Errorf("list containers for %s: %w", c.serviceName, err)
 			return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: remove containers: %w", c.serviceName, err)
 		}
+		// The bare name also matches other services, so keep only this one's replicas and sidecars.
+		all := withNamePrefix(listed, c.serviceName+"-")
 		if err := c.removeContainers(ctx, c.filterStale(all, nil)); err != nil {
 			return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: remove containers: %w", c.serviceName, err)
 		}
 		// Sleep only idles web; workers stop on an operator suspend.
 		if desired.Suspended {
-			if err := c.removeWorkers(ctx, nil); err != nil {
+			if err := c.removeContainers(ctx, c.filterWorkers(listed, nil)); err != nil {
 				return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: %w", c.serviceName, err)
 			}
 		}
@@ -2142,6 +2144,9 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 	}
 	if err != nil {
 		return "", fmt.Errorf("get database %q: %w", dbName, err)
+	}
+	if err := c.checkMaskedCopy(ctx, dbName); err != nil {
+		return "", err
 	}
 	if err := c.checkDatabaseRefBinding(ctx, dbName, instance, desiredDB); err != nil {
 		return "", err

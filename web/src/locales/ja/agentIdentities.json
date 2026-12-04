@@ -1,0 +1,103 @@
+{
+  "card": {
+    "title": "エージェント ID",
+    "description": "所有者、権限、有効期限を持つ AI エージェントです。作成と変更はサインインした人だけができます。",
+    "create": "新しいエージェント",
+    "emptyTitle": "エージェント ID はまだありません",
+    "emptyDescription": "作成すると、AI エージェントに期限付きで権限を限定した専用トークンを渡せます。"
+  },
+  "client": {
+    "claude-code": "Claude Code",
+    "codex": "Codex",
+    "cursor": "Cursor",
+    "grok": "Grok",
+    "vscode": "VS Code",
+    "windsurf": "Windsurf",
+    "other": "その他"
+  },
+  "status": {
+    "active": "有効",
+    "suspended": "停止中",
+    "expired": "期限切れ",
+    "revoked": "失効"
+  },
+  "production": {
+    "none": "本番アクセスなし",
+    "pending": "本番アクセス申請中",
+    "approved": "本番アクセス承認済み",
+    "waiting": "所有者以外の管理者による本番アクセスの承認待ちです。",
+    "waitingOwn": "あなたが所有者のため、別の管理者の承認が必要です。"
+  },
+  "row": {
+    "owner": "所有者: {{name}}",
+    "expires": "有効期限",
+    "lastActive": "最終利用",
+    "never": "なし",
+    "audit": "監査ログ",
+    "auditFor": "{{name}} の監査ログ",
+    "effective": "現在有効な権限: {{list}}",
+    "nothing": "なし"
+  },
+  "actions": {
+    "approve": "本番アクセスを承認",
+    "newToken": "新しいトークン",
+    "suspend": "停止",
+    "resume": "再開",
+    "removeProduction": "本番アクセスを解除",
+    "revoke": "失効させる"
+  },
+  "resumeNote": "管理者が停止した場合は管理者だけが再開できます。それ以外は所有者だけが再開できます。",
+  "approve": {
+    "title": "\"{{name}}\" の本番アクセスを承認しますか?",
+    "consequence": "エージェントは権限の範囲で本番リソースを操作できるようになります。"
+  },
+  "newToken": {
+    "title": "\"{{name}}\" の新しいトークンを発行しますか?",
+    "consequence": "このエージェントの以前のトークンはすぐに使えなくなります。"
+  },
+  "removeProduction": {
+    "title": "\"{{name}}\" の本番アクセスを解除しますか?",
+    "consequence": "別の管理者が再承認するまで、本番環境を操作できません。"
+  },
+  "revoke": {
+    "title": "\"{{name}}\" を失効させますか?",
+    "consequence0": "すべてのトークンがすぐに使えなくなります。",
+    "consequence1": "元に戻せません。"
+  },
+  "create": {
+    "title": "新しいエージェント ID",
+    "description": "あなたが所有者になります。権限はあなたを超えません。",
+    "name": "名前",
+    "client": "クライアント (自己申告)",
+    "lifetime": "有効期間",
+    "serverDefault": "サーバー既定",
+    "days_one": "{{count}} 日",
+    "days_other": "{{count}} 日",
+    "abilities": "権限",
+    "abilitiesHint": "root とシークレット書き込みはエージェントに付与されません。",
+    "production": "本番アクセスを申請",
+    "productionHint": "別の管理者の承認が必要です。申請は作成時のみ可能です。",
+    "submit": "作成してトークンを発行",
+    "pending": "作成中..."
+  },
+  "issued": {
+    "title": "エージェントトークン",
+    "description": "\"{{name}}\" のトークンです。",
+    "once": "今すぐコピーしてください。表示は一度だけです。",
+    "tokenLabel": "エージェントトークン",
+    "envStep": "1. エージェントを起動するシェルで設定します",
+    "envLabel": "環境変数",
+    "connectStep": "2. 接続して確認します",
+    "connectLabel": "接続コマンド",
+    "safety": "トークンをプロンプト、チャット、リポジトリ内のファイルに貼り付けないでください。",
+    "done": "完了"
+  },
+  "unenrolled": {
+    "title_one": "未登録のエージェントトークン {{count}} 件",
+    "title_other": "未登録のエージェントトークン {{count}} 件",
+    "description": "エージェントラベルはあるが ID のない古いトークンです。ID を作成し、新しいトークンに切り替えてから古いものを失効させてください。",
+    "badge": "未登録",
+    "enrol": "ID を作成",
+    "enrolFor": "{{name}} の ID を作成"
+  }
+}

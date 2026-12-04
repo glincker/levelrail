@@ -152,6 +152,9 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 				add(jp+".oidc.audience", "audience or audiences is required when oidc is set")
 			}
 		}
+		if _, err := ParseRunsOn(job.RunsOn); err != nil {
+			add(jp+".runs_on", err.Error())
+		}
 		issues = append(issues, stepIssues(root, jp, job)...)
 		issues = append(issues, artifactIssues(root, jp, job)...)
 	}
@@ -323,13 +326,25 @@ func artifactIssues(root *yaml.Node, jp string, job *Job) []Issue {
 			add(fmt.Sprintf("%s.artifacts.%d", jp, i), err.Error())
 		}
 	}
-	if len(job.Artifacts) > 0 {
+	for i, r := range job.Reports {
+		if r.Type != ReportJUnit {
+			add(fmt.Sprintf("%s.reports.%d.type", jp, i), "report type must be junit")
+		}
+		if _, _, err := splitReportPath(r.Path); err != nil {
+			add(fmt.Sprintf("%s.reports.%d.path", jp, i), err.Error())
+		}
+	}
+	if len(job.Artifacts)+len(job.Reports) > 0 {
 		hasContainer := false
 		for _, s := range job.Steps {
 			hasContainer = hasContainer || s.NeedsContainer()
 		}
 		if !hasContainer {
-			add(jp+".artifacts", "artifacts need at least one step that runs in the job container")
+			field := ".artifacts"
+			if len(job.Artifacts) == 0 {
+				field = ".reports"
+			}
+			add(jp+field, field[1:]+" need at least one step that runs in the job container")
 		}
 	}
 	return issues

@@ -989,3 +989,25 @@ How to confirm: SSH to the node and check if the volume exists: `docker volume l
 Fix: If the volume exists but is unmounted, try restarting the database: `levelrail-cli databases stop <name> && levelrail-cli databases start <name>`. If the volume is missing or corrupted, restore from a backup: `levelrail-cli backups list <name>`, then `levelrail-cli backups restore <name> --backup <id>`.
 
 Still stuck: See [Backup recovery](/backups-and-storage) for full recovery procedures.
+
+## Masked branches and previews (Postgres)
+
+Masking rules replace column values in a copy before any app can connect to it. The source database is never changed.
+
+```sh
+levelrail-cli databases masking set <database> --rule users.email=fake_email --rule users.phone=null
+levelrail-cli databases branch create <database> <new-name> --mode anonymized
+```
+
+Transforms are `null`, `hash`, `fake_email`, `fake_name` and `fixed:<value>`. Preview databases seeded from a database with rules are masked the same way and are attached only after masking succeeds.
+
+If a rule fails, names a missing table or column, or the engine is not supported, the copy is removed and the branch shows the reason. A successful branch lists the masked columns and row counts, never values.
+
+Changing rules needs the same access as revealing database credentials. Agent tokens may add rules but may not remove or change them.
+
+Limits:
+
+- Only columns with a rule are masked. This is not a compliance guarantee.
+- MySQL, MariaDB, MongoDB and other engines cannot be masked yet.
+- Masked tables are rewritten, but the copy's write ahead log can still hold original values until it is recycled. Anyone with superuser access to the copy could recover them.
+- Full branches, restores and the shared preview strategy are not masked.

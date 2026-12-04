@@ -278,5 +278,15 @@
     "removeBody": "Ses pipelines et réglages sont supprimés. Le dépôt Git n'est pas modifié.",
     "importHint": "Vous venez de GitHub Actions ? Convertissez vos workflows sur votre machine",
     "importLabel": "Commande d'import"
+  },
+  "testReport": {
+    "title": "Résultats des tests",
+    "total": "{{value}} au total",
+    "passed": "{{value}} réussis",
+    "failed": "{{value}} échoués",
+    "errored": "{{value}} erreurs",
+    "skipped": "{{value}} ignorés",
+    "truncated": "Ces résultats sont incomplets, car une limite de rapport a été atteinte.",
+    "noDetail": "Aucun message d'échec n'a été conservé."
   }
 }

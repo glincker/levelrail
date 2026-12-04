@@ -152,6 +152,7 @@ export const NAMESPACES = [
   'appExpiry',
   'templateFleet',
   'tokenExpiry',
+  'agentIdentities',
   'appRestartSchedule',
   'dbExplorerErrors',
   'dbMonitoring',

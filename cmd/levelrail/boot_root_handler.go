@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
+	"github.com/glincker/levelrail/internal/dbmask"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/docker"
@@ -352,6 +353,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Identities: backupIdentities(backupRunner),
 			}),
 			api.WithBranchBackends(&backup.BranchDumper{Runtime: client}, &backup.ContainerRestorer{Runtime: client}),
+			api.WithDatabaseMasker(dbmask.Container{Runtime: client}),
 			// Creates the volume synchronously: a bare volume has no reconciler to wait on.
 			api.WithVolumeCloneRestoreRunner(&backup.VolumeCloneRestoreRunner{
 				Store:          db,

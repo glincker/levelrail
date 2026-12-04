@@ -26,6 +26,7 @@ type ExpiryPolicy struct {
 	Retry time.Duration
 	// RequestedTimeout is how long a requested row may wait for its clone to start.
 	RequestedTimeout time.Duration
+	InFlightTimeout  time.Duration
 }
 
 // ExpiryJob deletes due branches through the normal teardown and warns before expiry.
@@ -81,7 +82,7 @@ func (j *ExpiryJob) Tick(ctx context.Context) {
 	}
 	now := j.now()
 	j.warnUpcoming(ctx, rows, now, p)
-	due := SelectExpired(rows, now, store.DuePolicy{FailedRetention: p.FailedRetention, Retry: p.Retry, RequestedTimeout: p.RequestedTimeout})
+	due := SelectExpired(rows, now, store.DuePolicy{FailedRetention: p.FailedRetention, Retry: p.Retry, RequestedTimeout: p.RequestedTimeout, InFlightTimeout: p.InFlightTimeout})
 	for _, b := range due {
 		if err := j.collect(ctx, b, now); err != nil {
 			j.warn("collect branch", b.DatabaseName, err)
@@ -93,8 +94,9 @@ func (j *ExpiryJob) Tick(ctx context.Context) {
 func (j *ExpiryJob) collect(ctx context.Context, b store.DatabaseBranch, now time.Time) error {
 	ts := now.UTC().Format(time.RFC3339)
 	cur := b.State
-	if cur == StateRequested {
-		if err := Move(ctx, j.Store, b.ID, cur, StateFailed, "clone never started", ts); err != nil {
+	switch cur {
+	case StateRequested, StateCloning, StateMasking, StateCredentials, StateVerifying, StateResetting:
+		if err := Move(ctx, j.Store, b.ID, cur, StateFailed, "clone never finished", ts); err != nil {
 			return err
 		}
 		cur = StateFailed

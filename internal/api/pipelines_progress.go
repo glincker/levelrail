@@ -235,12 +235,18 @@ func (rt *Router) syncPipelineChecks(ctx context.Context, st pipelineReportStore
 		}
 		return
 	}
+	reports := rt.pipelineTestReports(ctx, run.ID)
+	private := sync.OnceValue(func() bool { return rt.repoIsPrivate(ctx, f) })
 	for _, j := range jobs {
 		status, conclusion := checkState(j.Status)
 		title := j.Status + jobDuration(j)
 		spec := githubapp.CheckRunSpec{
 			Name: name + " / " + j.Key, HeadSHA: run.CommitSHA,
 			Status: status, Conclusion: conclusion, DetailsURL: link, Title: title, Summary: title,
+		}
+		if rep, ok := reports[j.Key]; ok && status == "completed" {
+			spec.Title = title + ": " + testReportCounts(rep)
+			spec.Summary = title + "\n\n" + rt.testReportSummary(ctx, run, rep, private)
 		}
 		if err := rt.upsertPipelineCheck(ctx, st, f, run.ID, j.Key, spec); err != nil {
 			if !errors.Is(err, errNoForge) {

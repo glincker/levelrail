@@ -254,7 +254,7 @@ A run of a fork pull request, approved or allowed, and any rerun of it, is isola
 - Only `run`, `test`, artifact, approval and notify steps work. Build, deploy, promote, rollback, backup and run-job steps fail.
 - Job `cache:` entries are not mounted, so every run starts cold.
 - The job container drops all capabilities beyond the instance defaults, sets no-new-privileges and a process limit (`pipelines.restricted_pids_limit`).
-- It does not run on the control plane host. Add a build node, name one with the job's `node`, or turn on the `pipelines.fork_runs_on_control_plane` setting.
+- It does not run on the control plane host. Add a build node, name one with the job's `node`, or turn on the `pipelines.fork_runs_on_control_plane` setting. Once an untrusted node pool exists (see [Node labels and pools](#node-labels-and-pools)), that setting no longer applies.
 
 Pull requests from the same repository keep the pipeline's secrets, but use their own job cache volumes. Set `secrets: none` on the `pull_request` trigger to run them without secrets, OIDC tokens or the build and deploy steps.
 
@@ -267,6 +267,31 @@ A pull request whose head repository cannot be determined from the webhook paylo
 The Pipelines page lists **Recent triggers**: for each recent push, tag, or pull request, whether a run started, was held, or was skipped, and why (a branch filter that did not match, a fork blocked by policy, an invalid definition, or no pipeline listening for that event). `levelrail-cli pipelines triggers my-app` prints the same list, and the API serves it at `GET /api/v1/apps/{name}/pipeline-triggers`. The newest 200 decisions per app are kept.
 
 ## Jobs and steps
+
+### Node labels and pools
+
+`runs_on` lists node labels a job requires, as `key` (any value) or `key=value`. Set labels with `levelrail-cli nodes labels <node> key=value ...` (this replaces the node's labels). A job that names `node` ignores `runs_on`.
+
+```yaml
+jobs:
+  test:
+    image: golang:1.25
+    runs_on: [gpu, arch=arm64]
+    steps:
+      - run: go test ./...
+```
+
+A job with `runs_on` never runs on the control plane. If no build node carries the labels, the job fails and names them. If matching nodes exist but none can take it now (offline, cordoned, low disk), it stays queued with that reason until one can, or until you cancel the run.
+
+`levelrail-cli nodes build-pool <node> trusted|untrusted|none` sets the `pool` label. Nothing changes until at least one node is `untrusted`. From then on:
+
+- Runs without secrets (fork pull requests, `secrets: none`) run only on untrusted pool nodes, never on the control plane.
+- Other runs, including same repository pull requests that keep secrets, and app builds are never routed to untrusted pool nodes.
+- A job whose `node` is in the wrong pool fails.
+
+Which pool a run needs comes from its trigger and isolation, not from `node` or `runs_on`.
+
+### Containers and steps
 
 A job runs in one container, on one node, with a workspace volume mounted at `/workspace`. Steps run in order inside that container.
 
@@ -381,6 +406,23 @@ When `build` succeeds, the listed paths are archived out of its workspace and st
 - **Retention.** `APP_PIPELINE_ARTIFACT_RETENTION` (168h) after the upload. Expired archives, and archives of pruned runs, are deleted.
 - **Safety.** Every entry of the tar is checked as it streams. Absolute or `..` names, entries outside the declared path, symlinks or hard links that point outside the workspace, writes through a symlink, device, pipe and sparse entries, or a value of a secret the job used are rejected, and the job fails with the reason instead of reporting success without its artifacts. Permissions are normalised (setuid, setgid and sticky bits are dropped) and extended attributes are not kept.
 - **Download.** The run page lists each artifact with its size and checksum, and `levelrail-cli pipelines artifacts my-app <run-id> --download build` fetches one. The server streams the file from disk with its `Content-Length` and an `X-Content-SHA256` header, and the CLI writes to a temporary file, checks the hash, and only then renames it into place. Downloads need the `read` ability.
+
+#### Test reports
+
+```yaml
+jobs:
+  test:
+    image: golang:1.23
+    reports:
+      - type: junit
+        path: reports/*.xml
+    steps:
+      - run: gotestsum --junitfile reports/unit.xml ./...
+```
+
+JUnit XML files are read after the job, also when it failed. The path is relative to the workspace, wildcards work in the file name only, and absolute paths, `..` and symlinks are refused. The run page, `levelrail-cli pipelines` run output and the job's GitHub check run show the counts. Failed cases are stored with their message after the job's secrets are masked. Fork pull requests and public repositories never quote failures in a check run. A report never changes the job result; problems show up as warnings.
+
+Limits are live settings: `pipelines.test_reports.max_bytes`, `max_files`, `max_cases`, `max_failures` and `check_failures`. Files with a document type declaration are refused.
 
 #### How artifacts move
 

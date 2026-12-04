@@ -197,7 +197,8 @@
       "action-mail-backup": "Lance maintenant une sauvegarde de votre serveur de messagerie.",
       "action-mail-webmail": "Ouvre le webmail dans un nouvel onglet.",
       "action-mail-queue": "Ouvre la file des e-mails sortants.",
-      "settings-addons": "Paquets complémentaires installés, comme des langues supplémentaires."
+      "settings-addons": "Paquets complémentaires installés, comme des langues supplémentaires.",
+      "settings-agents": "Identités, jetons et connexion des agents IA."
     },
     "logs": "Logs",
     "deploys": "Deploys",

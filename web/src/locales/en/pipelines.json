@@ -278,5 +278,15 @@
     "removeBody": "Its pipelines and settings are removed. The Git repository itself is not touched.",
     "importHint": "Moving from GitHub Actions? Convert your workflows on your machine",
     "importLabel": "Import command"
+  },
+  "testReport": {
+    "title": "Test results",
+    "total": "{{value}} total",
+    "passed": "{{value}} passed",
+    "failed": "{{value}} failed",
+    "errored": "{{value}} errors",
+    "skipped": "{{value}} skipped",
+    "truncated": "These results are incomplete because a report limit was reached.",
+    "noDetail": "No failure message was kept."
   }
 }

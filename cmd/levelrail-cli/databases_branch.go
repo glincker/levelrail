@@ -37,9 +37,9 @@ func runDatabasesBranch(prog string, args []string, stdout, stderr io.Writer, lo
 
 func databasesBranchUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s databases branch create <parent> <new-name> [--mode data|schema] [--ttl 1d|7d|never] [--protected] [flags]
+  %[1]s databases branch create <parent> <new-name> [--mode data|schema|anonymized] [--ttl 1d|7d|never] [--protected] [flags]
   %[1]s databases branch create <source> <new-name> (--from-backup ID | --at TIME) [flags]
-  %[1]s databases branch pr <database> --pr N [--mode schema|full] [--ttl 7d] [--protect] [--timeout 5m] [--print-url] [--json]
+  %[1]s databases branch pr <database> --pr N [--mode schema|full|anonymized] [--ttl 7d] [--protect] [--timeout 5m] [--print-url] [--json]
   %[1]s databases branch pr-close <database> --pr N --yes [--force]
   %[1]s databases branch ls <database>
   %[1]s databases branch show <database> <branch>
@@ -54,7 +54,8 @@ host, port and name, and how to get credentials; --print-url reveals the passwor
 (owner only, step-up, audited). "pr-close" deletes the branch; a missing branch is success.
 
 Without --from-backup or --at, create copies the live parent in the background
-(--mode data copies rows, schema copies tables only). --ttl sets auto delete.
+(--mode data copies rows, schema copies tables only, anonymized
+copies rows and masks them before anything can connect). --ttl sets auto delete.
 
 Creates a new, independent database from a backup of <source>, or from a
 point in time when point-in-time recovery is enabled on it (MySQL and
@@ -65,7 +66,7 @@ Flags:
   --from-backup string  id of a succeeded backup of <source>
   --at string           RFC3339 time to branch from
   --project string      project id for the branch (default: the source's project)
-  --mode string         data (default) or schema, for a live copy
+  --mode string         data (default), schema or anonymized (postgres, needs masking rules)
   --ttl string          auto delete after 1h, 1d, 7d, 30d or never (default: the platform setting)
   --protected           block delete, reset and expiry until unprotected
 `, prog)
@@ -76,7 +77,7 @@ func runDatabasesBranchCreate(prog string, args []string, stdout, stderr io.Writ
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, cmd, "print the started branch as JSON to stdout and nothing else", stderr)
 	var backupID, at, projectID, mode, ttl string
 	var protected bool
-	fs.StringVar(&mode, "mode", "", "data or schema, for a live copy")
+	fs.StringVar(&mode, "mode", "", "data, schema or anonymized, for a live copy")
 	fs.StringVar(&ttl, "ttl", "", "auto delete after this time, or never")
 	fs.BoolVar(&protected, "protected", false, "protect the new branch")
 	fs.StringVar(&backupID, "from-backup", "", "id of a succeeded backup of the source database")

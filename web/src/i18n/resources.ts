@@ -204,6 +204,7 @@ import type statePlaceholders from '../locales/en/statePlaceholders.json'
 import type secretScan from '../locales/en/secretScan.json'
 import type appExpiry from '../locales/en/appExpiry.json'
 import type tokenExpiry from '../locales/en/tokenExpiry.json'
+import type agentIdentities from '../locales/en/agentIdentities.json'
 import type appRestartSchedule from '../locales/en/appRestartSchedule.json'
 import type dbExplorerErrors from '../locales/en/dbExplorerErrors.json'
 import type dbMonitoring from '../locales/en/dbMonitoring.json'
@@ -388,6 +389,7 @@ declare module 'i18next' {
       secretScan: typeof secretScan
       appExpiry: typeof appExpiry
       tokenExpiry: typeof tokenExpiry
+      agentIdentities: typeof agentIdentities
       appRestartSchedule: typeof appRestartSchedule
       dbExplorerErrors: typeof dbExplorerErrors
       dbMonitoring: typeof dbMonitoring

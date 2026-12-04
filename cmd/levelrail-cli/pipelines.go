@@ -474,6 +474,7 @@ func printPipelineRun(out io.Writer, r apiclient.PipelineRunResource) {
 		for _, s := range j.Steps {
 			_, _ = fmt.Fprintf(out, "    %d. %s [%s]: %s %s\n", s.Index, s.Name, s.Kind, s.Status, s.Reason)
 		}
+		printTestReport(out, j.TestReport)
 	}
 	for _, a := range r.Approvals {
 		state := firstNonEmptyString(a.Decision, "pending")

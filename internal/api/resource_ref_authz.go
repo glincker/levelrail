@@ -151,6 +151,11 @@ type refCaller struct {
 func (rt *Router) refAllowed(ctx context.Context, c *refCaller, ability string, ref resourceRef) (bool, error) {
 	switch ref.kind {
 	case refKindApp, refKindDatabase, refKindStaticSite:
+		if ref.kind == refKindDatabase {
+			if bad, err := rt.unfinishedMaskedCopy(ctx, ref.id); err != nil || bad {
+				return false, err
+			}
+		}
 		allowed, hidden, err := rt.authorizeResourceInEnvironment(ctx, c.principalType, c.principalID, c.abilities, c.policies, ability, string(ref.kind)+":"+ref.id)
 		return allowed && !hidden, err
 	case refKindNode:
