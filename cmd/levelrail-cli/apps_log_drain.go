@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -38,7 +39,7 @@ func runAppsLogDrain(prog string, args []string, stdout, stderr io.Writer, looku
 func appsLogDrainUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps log-drain get <name> [flags]     show an app's configured log drain
-  %[1]s apps log-drain set <name> --type TYPE --target TARGET [flags]   configure a log drain
+  %[1]s apps log-drain set <name> [flags]   configure or change a log drain
   %[1]s apps log-drain clear <name> [flags]   remove an app's log drain
 
 Forwards an app's container logs to an external HTTP or syslog sink, in
@@ -79,9 +80,9 @@ func runAppsLogDrainSet(prog string, args []string, stdout, stderr io.Writer, lo
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps log-drain set", "print the log drain as JSON to stdout and nothing else", stderr)
 	var disabled bool
 	descFlags := registerDescriptorFlags(fs, fielddesc.LogDrain)
-	fs.BoolVar(&disabled, "disabled", false, "save the drain but leave forwarding paused (default: enabled)")
+	fs.BoolVar(&disabled, "disabled", false, "pause forwarding, or resume it with --disabled=false (a new drain starts enabled)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps log-drain set <name> --type TYPE --target TARGET [flags]\n\nConfigures an app's log drain, additive to the built-in log store.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps log-drain set <name> [flags]\n\nConfigures an app's log drain, additive to the built-in log store. A new drain needs\n--type and --target; on an existing one only the supplied flags change (--disabled=false resumes).\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -94,36 +95,44 @@ func runAppsLogDrainSet(prog string, args []string, stdout, stderr io.Writer, lo
 	if !ok {
 		return exitUsage
 	}
-	typeFlag, targetFlag := *descFlags["type"], *descFlags["target"]
-	if typeFlag == "" {
-		_, _ = fmt.Fprintf(stderr, "%s: apps log-drain set requires --type\n\n", prog)
+	fields := map[string]any{}
+	fs.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "type":
+			fields["type"] = *descFlags["type"]
+		case "target":
+			fields["target"] = *descFlags["target"]
+		case "header-name":
+			fields["header_name"] = *descFlags["header-name"]
+		case "disabled":
+			fields["enabled"] = !disabled
+		}
+	})
+	file := *descFlags["header-value-file"]
+	if len(fields) == 0 && file == "" {
+		_, _ = fmt.Fprintf(stderr, "%s: apps log-drain set requires at least one setting flag\n\n", prog)
 		fs.Usage()
 		return exitUsage
 	}
-	if res, ok := fielddesc.Get(fielddesc.LogDrain); ok {
+	// Type and target can only be checked together; with one of them the server checks the merged drain.
+	typeFlag, targetFlag := *descFlags["type"], *descFlags["target"]
+	if res, ok := fielddesc.Get(fielddesc.LogDrain); ok && typeFlag != "" && targetFlag != "" {
 		if msg := fielddesc.FirstProblem(res.Validate(map[string]string{"type": typeFlag, "target": targetFlag})); msg != "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--%s", msg))
 		}
 	}
 
-	headerValue := ""
-	if file := *descFlags["header-value-file"]; file != "" {
+	if file != "" {
 		raw, rerr := os.ReadFile(file) //nolint:gosec // operator-chosen path, the same as the other *-file flags
 		if rerr != nil {
 			return reportError(stdout, stderr, jsonOut, newValidationError("read --header-value-file: %v", rerr))
 		}
-		headerValue = strings.TrimRight(string(raw), "\r\n")
+		fields["header_value"] = strings.TrimRight(string(raw), "\r\n")
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	drain, err := client.SetLogDrain(context.Background(), name, setLogDrainRequest{
-		Type:        typeFlag,
-		Target:      targetFlag,
-		Enabled:     !disabled,
-		HeaderName:  *descFlags["header-name"],
-		HeaderValue: headerValue,
-	})
+	drain, err := client.UpdateLogDrain(context.Background(), name, fields)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set log drain for app %q: %w", name, err))
 	}

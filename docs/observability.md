@@ -1052,7 +1052,7 @@ levelrail-cli logs failure <app>
 levelrail-cli databases slow-queries <name> [--since 1h | --from ... --to ...] [--limit N] [--offset N]
 
 levelrail-cli apps log-drain get <name>
-levelrail-cli apps log-drain set <name> --type http|syslog --target TARGET [--disabled]
+levelrail-cli apps log-drain set <name> [--type http|syslog] [--target TARGET] [--disabled]   # only supplied flags change; a new drain needs type and target
 levelrail-cli apps log-drain clear <name>
 ```
 </Accordion>

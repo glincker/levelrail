@@ -78,8 +78,25 @@ export async function setGitSource(
   name: string,
   req: SetGitSourceRequest,
 ): Promise<GitSourceResource> {
+  return putGitSource(name, '', req)
+}
+
+// Changes only the given fields; the server keeps every other stored value
+// and connects a new source when there is none.
+export async function updateGitSource(
+  name: string,
+  fields: Partial<SetGitSourceRequest>,
+): Promise<GitSourceResource> {
+  return putGitSource(name, '?keep_unset=true', fields)
+}
+
+async function putGitSource(
+  name: string,
+  query: string,
+  req: Partial<SetGitSourceRequest>,
+): Promise<GitSourceResource> {
   const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(name)}/git-source`,
+    `/api/v1/apps/${encodeURIComponent(name)}/git-source${query}`,
     {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

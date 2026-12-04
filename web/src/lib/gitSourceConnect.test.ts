@@ -12,14 +12,35 @@ vi.mock('../queries/githubApp', () => ({
 vi.mock('../queries/gitConnections', () => ({
   connectRepoAsSource: (...args: unknown[]) => provider(...args),
 }))
-vi.mock('../queries/gitSources', () => ({ setGitSource: vi.fn() }))
+const update = vi.fn<(...args: unknown[]) => Promise<Record<string, unknown>>>()
+vi.mock('../queries/gitSources', () => ({
+  updateGitSource: (...args: unknown[]) => update(...args),
+}))
 
 beforeEach(() => {
   github.mockResolvedValue({ webhook_registered: true })
   provider.mockResolvedValue({})
+  update.mockResolvedValue({})
 })
 
 describe('connectGitSource', () => {
+  it('leaves unedited build settings out and sends emptied fields', async () => {
+    await connectGitSource('web', {
+      ...emptyForm(),
+      repoUrl: 'https://git.example.com/org/site',
+      buildType: 'static',
+    })
+    const sent = update.mock.calls[0]?.[1] as Record<string, unknown>
+    expect(sent).toMatchObject({
+      build_path: '',
+      base_directory: '',
+      additional_services: {},
+    })
+    for (const key of ['build_command', 'publish_dir', 'databases', 'token']) {
+      expect(sent[key]).toBeUndefined()
+    }
+  })
+
   it('sends the picked subdirectory on both provider paths', async () => {
     const form = {
       ...emptyForm(),

@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -38,6 +39,41 @@ type setLogDrainRequest struct {
 
 func toLogDrainResource(name string, d store.LogDrain) logDrainResource {
 	return logDrainResource{AppName: name, Type: d.Type, Target: d.Target, Enabled: d.Enabled, HeaderName: d.HeaderName, HeaderSet: d.HeaderName != ""}
+}
+
+func decodeSetLogDrain(body io.Reader) (setLogDrainRequest, map[string]json.RawMessage, error) {
+	var req setLogDrainRequest
+	var sent map[string]json.RawMessage
+	raw, err := io.ReadAll(body)
+	if err != nil {
+		return req, nil, err
+	}
+	if err := json.Unmarshal(raw, &sent); err != nil {
+		return req, nil, err
+	}
+	err = json.Unmarshal(raw, &req)
+	return req, sent, err
+}
+
+// mergeLogDrain keeps the stored value of every field the body leaves out; a new drain starts enabled.
+func mergeLogDrain(req *setLogDrainRequest, sent map[string]json.RawMessage, prev *store.LogDrain) {
+	has := func(k string) bool { _, ok := sent[k]; return ok }
+	if prev == nil {
+		req.Enabled = req.Enabled || !has("enabled")
+		return
+	}
+	if !has("type") {
+		req.Type = prev.Type
+	}
+	if !has("target") {
+		req.Target = prev.Target
+	}
+	if !has("enabled") {
+		req.Enabled = prev.Enabled
+	}
+	if !has("header_name") && req.Type == store.LogDrainHTTP {
+		req.HeaderName = prev.HeaderName
+	}
 }
 
 // validLogDrainHeaderName accepts an HTTP token and refuses names that would break framing.
@@ -93,16 +129,10 @@ func (rt *Router) handleGetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) handleSetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 
-	var req setLogDrainRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	req, sent, err := decodeSetLogDrain(r.Body)
+	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
-	}
-	if res, ok := fielddesc.Get(fielddesc.LogDrain); ok {
-		if msg := fielddesc.FirstProblem(res.Validate(map[string]string{"type": string(req.Type), "target": req.Target})); msg != "" {
-			writeError(w, http.StatusBadRequest, msg)
-			return
-		}
 	}
 
 	// Check the app first so no secret is written for a name that does not exist.
@@ -113,6 +143,15 @@ func (rt *Router) handleSetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 	} else if err != nil {
 		rt.internalError(w, "api: set app log drain failed", err, slog.String("name", name))
 		return
+	}
+	if r.URL.Query().Get(queryKeepUnset) == "true" {
+		mergeLogDrain(&req, sent, svc.LogDrain)
+	}
+	if res, ok := fielddesc.Get(fielddesc.LogDrain); ok {
+		if msg := fielddesc.FirstProblem(res.Validate(map[string]string{"type": string(req.Type), "target": req.Target})); msg != "" {
+			writeError(w, http.StatusBadRequest, msg)
+			return
+		}
 	}
 
 	drain := store.LogDrain{Type: req.Type, Target: req.Target, Enabled: req.Enabled}

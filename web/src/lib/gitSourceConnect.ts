@@ -1,4 +1,4 @@
-import { setGitSource } from '../queries/gitSources'
+import { updateGitSource } from '../queries/gitSources'
 import { connectGitHubRepoAsSource } from '../queries/githubApp'
 import { connectRepoAsSource } from '../queries/gitConnections'
 import type { GitSourceResource } from '../types/gitSource'
@@ -62,15 +62,18 @@ export async function connectGitSource(
     return { resource, autoRegistered: true }
   }
 
-  const resource = await setGitSource(appName, {
+  // Settings this form does not show (build command, publish dir, databases)
+  // are left out and kept; emptied ones are sent so they clear.
+  const resource = await updateGitSource(appName, {
     repo_url: form.repoUrl.trim(),
     branch,
     build_type: form.buildType,
-    build_path: buildPath,
-    base_directory: baseDirectory,
+    build_path: buildPath ?? '',
+    base_directory: baseDirectory ?? '',
     token: form.token.trim() || undefined,
-    additional_services: additionalServices,
-    services,
+    additional_services:
+      form.fanoutMode === 'additional' ? (additionalServices ?? {}) : undefined,
+    services: form.fanoutMode === 'services' ? (services ?? {}) : undefined,
     trigger_mode: form.triggerMode,
   })
   return { resource, autoRegistered: false }

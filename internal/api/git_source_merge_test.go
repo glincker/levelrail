@@ -4,7 +4,10 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestHandleSetGitSource_KeepUnset(t *testing.T) {
@@ -45,5 +48,33 @@ func TestHandleSetGitSource_KeepUnset(t *testing.T) {
 	}
 	if got.Branch != "main" || got.TriggerMode != "push" || len(got.Databases) != 0 {
 		t.Fatalf("stored after replace = %+v", got)
+	}
+}
+
+func TestMergeLogDrain(t *testing.T) {
+	prev := &store.LogDrain{Type: store.LogDrainHTTP, Target: "https://a.example.com", Enabled: false, HeaderName: "Authorization"}
+	tests := []struct {
+		name string
+		body string
+		prev *store.LogDrain
+		want setLogDrainRequest
+	}{
+		{"target keeps the rest", `{"target":"https://b.example.com"}`, prev, setLogDrainRequest{Type: store.LogDrainHTTP, Target: "https://b.example.com", HeaderName: "Authorization"}},
+		{"toggle keeps the rest", `{"enabled":true}`, prev, setLogDrainRequest{Type: store.LogDrainHTTP, Target: "https://a.example.com", Enabled: true, HeaderName: "Authorization"}},
+		{"empty header name clears", `{"header_name":""}`, prev, setLogDrainRequest{Type: store.LogDrainHTTP, Target: "https://a.example.com"}},
+		{"syslog drops the header", `{"type":"syslog","target":""}`, prev, setLogDrainRequest{Type: store.LogDrainSyslog}},
+		{"new drain starts enabled", `{"type":"syslog"}`, nil, setLogDrainRequest{Type: store.LogDrainSyslog, Enabled: true}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req, sent, err := decodeSetLogDrain(strings.NewReader(tt.body))
+			if err != nil {
+				t.Fatal(err)
+			}
+			mergeLogDrain(&req, sent, tt.prev)
+			if req != tt.want {
+				t.Errorf("merged = %+v, want %+v", req, tt.want)
+			}
+		})
 	}
 }

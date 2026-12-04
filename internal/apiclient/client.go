@@ -3052,6 +3052,13 @@ func (c *Client) SetLogDrain(ctx context.Context, name string, req SetLogDrainRe
 	return out, err
 }
 
+// UpdateLogDrain changes only the given fields of a log drain (SetLogDrainRequest JSON names).
+func (c *Client) UpdateLogDrain(ctx context.Context, name string, fields map[string]any) (LogDrainResource, error) {
+	var out LogDrainResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/log-drain?keep_unset=true", fields, &out)
+	return out, err
+}
+
 // ClearLogDrain calls DELETE /api/v1/apps/{name}/log-drain. No response
 // body (204 on success), matching SetSecret's own "no body beyond the
 // status" shape above.
