@@ -219,6 +219,7 @@
     }
   },
   "strip": {
+    "unchecked": "Не всё удалось проверить, состояние неизвестно",
     "nodeOffline_one": "Узел {{names}} офлайн",
     "nodeOffline_few": "Узлов офлайн: {{count}}: {{names}}",
     "nodeOffline_many": "Узлов офлайн: {{count}}: {{names}}",
