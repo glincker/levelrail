@@ -286,6 +286,33 @@
     "startedBody": "The new database appears in the list once it is created. This table updates when it finishes.",
     "failedTitle": "Could not start restore."
   },
+  "pitrPostgres": {
+    "restoreButton": "Restore to timestamp",
+    "title": "Restore \"{{name}}\" to a point in time",
+    "modeLabel": "Restore mode",
+    "mode": {
+      "new_database": "As a new database",
+      "in_place": "In place"
+    },
+    "newDescription": "Creates a new database with the data of {{name}} at the chosen time. {{name}} is not touched.",
+    "inPlaceDescription": "This overwrites the current data of {{name}} with its contents at the chosen time. Anything written after that moment is permanently lost. This cannot be undone.",
+    "restoreTo": "Restore to",
+    "window": "Recoverable between {{start}} and {{end}}.",
+    "outside": "That time is outside the recoverable window.",
+    "replayFrom": "Replaying from the base backup taken {{when}}.",
+    "noBackup": "No succeeded base backup exists at or before that time.",
+    "newName": "New database name",
+    "newNameHint": "The new database stays stopped until its data is filled in. Copied roles keep the source passwords.",
+    "confirmLabel": "Type \"{{name}}\" to confirm",
+    "cancel": "Cancel",
+    "submitNew": "Restore into new database",
+    "submitInPlace": "Restore database",
+    "submitting": "Starting...",
+    "startedTitle": "Point-in-time restore started.",
+    "startedBody": "This list updates automatically once it finishes.",
+    "startedNewBody": "{{name}} stays stopped until it is filled. This list updates once it finishes.",
+    "failedTitle": "Could not start restore."
+  },
   "majorUpgrade": {
     "checkGo": "Go: a recent restore point exists.",
     "checkNoGo": "No-go: fix the items below before upgrading.",

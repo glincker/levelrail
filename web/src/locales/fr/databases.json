@@ -286,6 +286,33 @@
     "startedBody": "La nouvelle base de données apparaît dans la liste une fois créée. Ce tableau se met à jour à la fin.",
     "failedTitle": "Impossible de démarrer la restauration."
   },
+  "pitrPostgres": {
+    "restoreButton": "Restaurer à un instant",
+    "title": "Restaurer \"{{name}}\" à un instant donné",
+    "modeLabel": "Mode de restauration",
+    "mode": {
+      "new_database": "Comme nouvelle base",
+      "in_place": "Sur place"
+    },
+    "newDescription": "Crée une nouvelle base avec les données de {{name}} à l'instant choisi. {{name}} n'est pas modifiée.",
+    "inPlaceDescription": "Les données actuelles de {{name}} sont remplacées par leur état à l'instant choisi. Tout ce qui a été écrit ensuite est définitivement perdu. Action irréversible.",
+    "restoreTo": "Restaurer à",
+    "window": "Récupérable entre {{start}} et {{end}}.",
+    "outside": "Cet instant est en dehors de la fenêtre récupérable.",
+    "replayFrom": "Rejeu depuis la sauvegarde de base du {{when}}.",
+    "noBackup": "Aucune sauvegarde de base réussie à cet instant ou avant.",
+    "newName": "Nom de la nouvelle base",
+    "newNameHint": "La nouvelle base reste arrêtée tant que ses données ne sont pas chargées. Les rôles copiés conservent les mots de passe de la source.",
+    "confirmLabel": "Saisissez \"{{name}}\" pour confirmer",
+    "cancel": "Annuler",
+    "submitNew": "Restaurer dans une nouvelle base",
+    "submitInPlace": "Restaurer la base",
+    "submitting": "Démarrage...",
+    "startedTitle": "Restauration à un instant lancée.",
+    "startedBody": "Cette liste se met à jour automatiquement à la fin.",
+    "startedNewBody": "{{name}} reste arrêtée jusqu'à son chargement. La liste se met à jour à la fin.",
+    "failedTitle": "Impossible de lancer la restauration."
+  },
   "majorUpgrade": {
     "checkGo": "Go : un point de restauration récent existe.",
     "checkNoGo": "No-go : corrigez les points suivants avant la mise à niveau.",

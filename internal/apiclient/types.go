@@ -1516,13 +1516,15 @@ type TriggerRestoreRequest struct {
 type PITRStatusResource struct {
 	Engine string `json:"engine,omitempty"`
 	// RestoreMode is "in_place" (Postgres) or "new_database" (MySQL, MariaDB).
-	RestoreMode   string `json:"restore_mode,omitempty"`
-	Enabled       bool   `json:"enabled"`
-	EnabledAt     string `json:"enabled_at,omitempty"`
-	HasBaseBackup bool   `json:"has_base_backup"`
-	WindowStart   string `json:"window_start,omitempty"`
-	WindowEnd     string `json:"window_end,omitempty"`
-	WindowError   string `json:"window_error,omitempty"`
+	RestoreMode string `json:"restore_mode,omitempty"`
+	// RestoreModes lists every mode a restore of this database accepts.
+	RestoreModes  []string `json:"restore_modes,omitempty"`
+	Enabled       bool     `json:"enabled"`
+	EnabledAt     string   `json:"enabled_at,omitempty"`
+	HasBaseBackup bool     `json:"has_base_backup"`
+	WindowStart   string   `json:"window_start,omitempty"`
+	WindowEnd     string   `json:"window_end,omitempty"`
+	WindowError   string   `json:"window_error,omitempty"`
 	// BaseBackupSchedule is the independent base backup cron, empty when a
 	// base backup follows each scheduled dump.
 	BaseBackupSchedule string `json:"base_backup_schedule,omitempty"`
