@@ -430,7 +430,7 @@ func (rt *Router) handleListBaseBackupHistory(w http.ResponseWriter, r *http.Req
 type triggerPITRRestoreRequest struct {
 	BaseBackupID string `json:"base_backup_id"`
 	TargetTime   string `json:"target_time"`
-	// RestoreAs names the new database a MySQL or MariaDB restore creates; Postgres restores in place and ignores it.
+	// RestoreAs names a new database to restore into. Required for MySQL and MariaDB; Postgres restores in place without it.
 	RestoreAs string `json:"restore_as,omitempty"`
 }
 
@@ -474,6 +474,11 @@ func (rt *Router) handleTriggerPITRRestore(w http.ResponseWriter, r *http.Reques
 	target, err := time.Parse(time.RFC3339, req.TargetTime)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "target_time must be an RFC3339 timestamp")
+		return
+	}
+
+	if req.RestoreAs != "" {
+		rt.handlePostgresPITRClone(w, r, db, req, target)
 		return
 	}
 

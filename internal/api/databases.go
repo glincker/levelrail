@@ -66,6 +66,8 @@ type databaseResource struct {
 	// doc comment. Only ever set by handleSetDatabaseResources; every
 	// other handler returning a databaseResource leaves it false.
 	ResourcesAppliedLive bool `json:"resources_applied_live,omitempty"`
+	// startSuspended is set by restores that fill the data volume before the first start.
+	startSuspended bool
 	// Suspended is response-only; set it via POST .../stop and .../start.
 	Suspended bool `json:"suspended,omitempty"`
 	// Sleeping is response-only: suspended by database sleep rather than stopped by hand.
@@ -400,7 +402,9 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 		return false
 	}
 	req.TLS, req.Auth = "", ""
-	if err := rt.insertDesiredDatabase(r.Context(), req.toDesiredDatabase()); err != nil {
+	desired := req.toDesiredDatabase()
+	desired.Suspended = req.startSuspended
+	if err := rt.insertDesiredDatabase(r.Context(), desired); err != nil {
 		if errors.Is(err, store.ErrDatabaseExists) {
 			writeError(w, http.StatusConflict, "a database with this name already exists")
 			return false
