@@ -70,7 +70,17 @@ func (c *traceSwitchCall) plan(svc store.DesiredService, runtime, endpoint strin
 		}
 		endpoint = parsed
 	}
-	p, err := c.rt.planTraceSwitch(c.r.Context(), c.st, svc, runtime, endpoint, traceEndpoint(c.r))
+	// The default comes from configuration, never from the request Host.
+	fallback := ""
+	base, err := c.rt.controlPlaneBaseURL(c.r.Context())
+	switch {
+	case err == nil:
+		fallback = base + "/api/v1/otlp"
+	case !errors.Is(err, errNoPrimaryDomain):
+		c.rt.internalError(c.w, "api: trace switch: base url", err, slog.String("name", c.name))
+		return traceSwitchPlan{}, false
+	}
+	p, err := c.rt.planTraceSwitch(c.r.Context(), c.st, svc, runtime, endpoint, fallback)
 	if err != nil {
 		c.rt.internalError(c.w, "api: trace switch: evaluate", err, slog.String("name", c.name))
 		return traceSwitchPlan{}, false
@@ -126,6 +136,10 @@ func (c *traceSwitchCall) preflightRedeploy(svc store.DesiredService, confirm bo
 // applyEnv writes req through the same policy, contract and transaction path
 // as POST env/apply. record runs right before the write.
 func (c *traceSwitchCall) applyEnv(svc store.DesiredService, req envApplyRequest, record func() error) bool {
+	if msg := c.rt.validateEnvPlanRules(c.r.Context(), &svc, req); msg != "" {
+		writeError(c.w, http.StatusBadRequest, msg)
+		return false
+	}
 	plan, ok := c.rt.buildEnvPlan(c.w, c.r, c.name, &svc, req)
 	if !ok {
 		return false
@@ -206,6 +220,33 @@ func undoEnvRequest(before store.DesiredService, req envApplyRequest, oldHeader 
 	return undo
 }
 
+// onlyUntouched drops undo steps for keys whose value is no longer what the
+// switch wrote, so a rollback never reverts someone else's later edit.
+func onlyUntouched(undo, wrote envApplyRequest, cur store.DesiredService, curHeader string) envApplyRequest {
+	out := envApplyRequest{Set: map[string]string{}, SecretSet: map[string]string{}}
+	untouched := func(k string) bool {
+		now, set := cur.Env[k]
+		if want, ok := wrote.Set[k]; ok {
+			return set && now == want
+		}
+		return !set
+	}
+	for k, v := range undo.Set {
+		if untouched(k) {
+			out.Set[k] = v
+		}
+	}
+	for _, k := range undo.Unset {
+		if untouched(k) {
+			out.Unset = append(out.Unset, k)
+		}
+	}
+	if curHeader == wrote.SecretSet[otelHeadersKey] {
+		out.SecretSet, out.SecretDelete = undo.SecretSet, undo.SecretDelete
+	}
+	return out
+}
+
 // rollback puts the env back after a refused redeploy. It runs past a client
 // disconnect, since a half-applied switch is the worse outcome.
 func (c *traceSwitchCall) rollback(before store.DesiredService, req envApplyRequest, oldHeader string, restore func(context.Context) error) {
@@ -213,9 +254,15 @@ func (c *traceSwitchCall) rollback(before store.DesiredService, req envApplyRequ
 	defer lockAppName(c.name)()
 	r := c.r.WithContext(ctx)
 	buf := &bufferedResponse{header: http.Header{}, status: http.StatusOK}
+	curHeader := ""
 	cur, err := c.rt.apps.GetDesiredService(ctx, c.name)
 	if err == nil {
-		undo := undoEnvRequest(before, req, oldHeader)
+		if slices.Contains(store.SecretEnvNames(cur.SecretEnv), otelHeadersKey) {
+			curHeader, err = c.rt.secrets.Resolve(ctx, c.name, otelHeadersKey)
+		}
+	}
+	if err == nil {
+		undo := onlyUntouched(undoEnvRequest(before, req, oldHeader), req, *cur, curHeader)
 		plan, ok := c.rt.buildEnvPlan(buf, r, c.name, cur, undo)
 		if !ok {
 			err = errors.New(buf.body.String())

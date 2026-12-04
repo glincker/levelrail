@@ -167,6 +167,19 @@ func loopbackEndpoint(endpoint string) bool {
 	return ip != nil && (ip.IsLoopback() || ip.IsUnspecified())
 }
 
+// publicHTTPEndpoint reports plain http to a name or address outside a private network.
+func publicHTTPEndpoint(endpoint string) bool {
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Scheme != "http" || loopbackEndpoint(endpoint) {
+		return false
+	}
+	h := u.Hostname()
+	if ip := net.ParseIP(h); ip != nil {
+		return !ip.IsPrivate() && !ip.IsLinkLocalUnicast()
+	}
+	return strings.Contains(h, ".") && !strings.HasSuffix(h, ".internal") && !strings.HasSuffix(h, ".local")
+}
+
 // userEnvKeys lists every variable the app already gets from somewhere,
 // app level or inherited. It errors rather than guess: a miss would overwrite.
 func (rt *Router) userEnvKeys(ctx context.Context, svc store.DesiredService) (map[string]bool, error) {
@@ -246,14 +259,6 @@ func (rt *Router) planTraceSwitch(ctx context.Context, st traceSwitchStore, svc 
 	}
 	res.Instrumentation, res.Note = traceInstrumentation(res.Runtime)
 
-	res.Endpoint = endpoint
-	if res.Endpoint == "" && state != nil {
-		res.Endpoint = state.Endpoint
-	}
-	if res.Endpoint == "" {
-		res.Endpoint = fallbackEndpoint
-	}
-
 	exists, err := rt.secrets.Exists(ctx, traceIngestSecretsKey(svc.Name), traceIngestKeyName)
 	if err != nil {
 		return p, fmt.Errorf("check ingest key: %w", err)
@@ -262,6 +267,14 @@ func (rt *Router) planTraceSwitch(ctx context.Context, st traceSwitchStore, svc 
 		if p.key, err = rt.secrets.Resolve(ctx, traceIngestSecretsKey(svc.Name), traceIngestKeyName); err != nil {
 			return p, fmt.Errorf("read ingest key: %w", err)
 		}
+	}
+	// A key about to be minted never follows a stored endpoint; pass it again.
+	res.Endpoint = endpoint
+	if res.Endpoint == "" && state != nil && p.key != "" {
+		res.Endpoint = state.Endpoint
+	}
+	if res.Endpoint == "" {
+		res.Endpoint = fallbackEndpoint
 	}
 	have, err := rt.userEnvKeys(ctx, svc)
 	if err != nil {
@@ -337,6 +350,12 @@ func (rt *Router) planTraceSwitch(ctx context.Context, st traceSwitchStore, svc 
 	}
 	if mode, envName := rt.secretPolicyMode(ctx, svc.EnvironmentID); mode == runtimesettings.SecretRefModeEnforce {
 		block("secret_policy", secretPolicyRule(mode, envName)+": the switch cannot store the key as a literal secret here")
+	}
+	if res.Endpoint == "" {
+		block("endpoint_unset", "no default endpoint: set the primary domain in the ingress settings, or pass an endpoint")
+	}
+	if publicHTTPEndpoint(res.Endpoint) {
+		warn("insecure_endpoint", "the endpoint is plain http on a public host, so the ingest key travels unencrypted")
 	}
 	if strings.EqualFold(strings.TrimSpace(svc.Env["OTEL_SDK_DISABLED"]), "true") {
 		warn("sdk_disabled", "OTEL_SDK_DISABLED is true, so the app's SDK sends nothing")
