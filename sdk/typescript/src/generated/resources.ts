@@ -439,6 +439,8 @@ export function createResources(op: Bind) {
       diffEnvRevisions: op("handleDiffEnvRevisions"),
       /** Disable Error Tracking Requires `write:sensitive`. DELETE /api/v1/apps/{name}/error-tracking */
       disableErrorTracking: op("handleDisableErrorTracking"),
+      /** Disable Trace Switch Requires `write:sensitive`. DELETE /api/v1/apps/{name}/tracing/switch */
+      disableTraceSwitch: op("handleDisableTraceSwitch"),
       /** Disable Tracing Requires `write:sensitive`. DELETE /api/v1/apps/{name}/tracing */
       disableTracing: op("handleDisableTracing"),
       /** Health check auto-detect (apps_health_discover.go): AbilityRead, the same tier GET .../diagnose already use... Requires `read`. POST /api/v1/apps/{name}/health/discover */
@@ -457,6 +459,8 @@ export function createResources(op: Bind) {
       editAppDomains: op("handleEditAppDomains"),
       /** Enable Error Tracking Requires `write:sensitive`. POST /api/v1/apps/{name}/error-tracking */
       enableErrorTracking: op("handleEnableErrorTracking"),
+      /** Enable Trace Switch Requires `write:sensitive`. POST /api/v1/apps/{name}/tracing/switch */
+      enableTraceSwitch: op("handleEnableTraceSwitch"),
       /** Enable Tracing Requires `write:sensitive`. POST /api/v1/apps/{name}/tracing */
       enableTracing: op("handleEnableTracing"),
       /** Env Diff Requires `read`. GET /api/v1/apps/{name}/env-diff */
@@ -711,6 +715,8 @@ export function createResources(op: Bind) {
       getTemplateUpgradeRun: op("handleGetTemplateUpgradeRun"),
       /** Get Trace Requires `read`. GET /api/v1/apps/{name}/traces/{id} */
       getTrace: op("handleGetTrace"),
+      /** The switch writes a secret and redeploys, so changes need write:sensitive here and deploy in the handler. Requires `read`. GET /api/v1/apps/{name}/tracing/switch */
+      getTraceSwitch: op("handleGetTraceSwitch"),
       /** Get Tracing Requires `read`. GET /api/v1/apps/{name}/tracing */
       getTracing: op("handleGetTracing"),
       /** Get Vitals Requires `read`. GET /api/v1/apps/{name}/vitals */

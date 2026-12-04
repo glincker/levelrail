@@ -860,6 +860,9 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/pipelines/{pname}/tests | AbilityRead | handleListPipelineTests |
 | GET | /api/v1/apps/{name}/pipelines/{pname}/tests/{tid} | AbilityRead | handleGetPipelineTest |
 | POST | /api/v1/service-templates/{id}/install/plan | AbilityDeploy | handlePlanServiceTemplateInstall |
+| GET | /api/v1/apps/{name}/tracing/switch | AbilityRead | handleGetTraceSwitch |
+| POST | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleEnableTraceSwitch |
+| DELETE | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleDisableTraceSwitch |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
