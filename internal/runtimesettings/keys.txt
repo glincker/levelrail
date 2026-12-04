@@ -497,6 +497,8 @@ dns.query_log_size
 dns.rate_limit_burst
 dns.rate_limit_qps
 dns.verify_provider_on_save
+docker.log_read_idle_seconds
+docker.log_read_max_seconds
 doctor.cert_store_min_free_mb
 doctor.low_memory_mb
 doctor.reachability_dialback_allow_private

@@ -25,6 +25,7 @@ import (
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/deployurls"
 	"github.com/glincker/levelrail/internal/dnszones"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
@@ -246,6 +247,7 @@ func (s *bootState) startAlerting() {
 	}, db)
 	alertingEngine.SetDomainTraffic(apiRouter)
 	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
+	docker.SetLogReadLimits(liveLogReadLimits(apiRouter.RuntimeSettings))
 	alertingEngine.SetLocalCPUNode(meshLocalNodeID(meshCfg))
 	volumeInterval := func() time.Duration {
 		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyVolumesUsageSampleInterval)
