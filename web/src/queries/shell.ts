@@ -79,12 +79,16 @@ export function shellSeedTimeoutMs(
 let pending: Promise<void> | null = null
 
 // Never throws: without the aggregate the shell falls back to the per-endpoint calls.
-export function primeShellCache(qc: QueryClient): Promise<void> {
+export function primeShellCache(
+  qc: QueryClient,
+  onUnauthorized?: () => void,
+): Promise<void> {
   pending ??= fetch('/api/v1/shell', {
     credentials: 'same-origin',
     signal: AbortSignal.timeout(shellSeedTimeoutMs()),
   })
     .then(async (res) => {
+      if (res.status === 401) onUnauthorized?.()
       if (!res.ok) return
       seedShellCache(qc, (await res.json()) as ShellOverview)
     })
@@ -103,6 +107,17 @@ export function shellCacheReady(): Promise<void> {
   return Promise.race([pending, cap]).finally(() => clearTimeout(timer))
 }
 
-export function resetShellCacheForTest(): void {
+// Drops everything read under the old session; brand and demo are public and the shell suspends on them.
+export function clearSessionCache(qc: QueryClient): void {
+  const keep: unknown[] = [
+    brandQueryOptions().queryKey[0],
+    demoQueryOptions().queryKey[0],
+  ]
+  qc.removeQueries({ predicate: (q) => !keep.includes(q.queryKey[0]) })
+  qc.getMutationCache().clear()
+  resetShellCache()
+}
+
+export function resetShellCache(): void {
   pending = null
 }

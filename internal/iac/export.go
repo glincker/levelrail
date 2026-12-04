@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"sort"
 	"strings"
@@ -16,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // ExportOptions select what to export.
@@ -150,6 +153,9 @@ func Export(ctx context.Context, d Doer, opts ExportOptions) (ExportResult, erro
 		return ExportResult{}, err
 	}
 	for _, a := range apps {
+		if err := e.domainDocs(ctx, a); err != nil {
+			return ExportResult{}, err
+		}
 		if err := e.app(ctx, l, a); err != nil {
 			return ExportResult{}, err
 		}
@@ -263,8 +269,42 @@ func (e *exporter) selectApps(ctx context.Context) ([]wireApp, error) {
 	return out, nil
 }
 
+// withoutLANOpen swaps a temporary network opening for what closing it restores, so it never becomes lasting config.
+func (e *exporter) withoutLANOpen(ctx context.Context, a *wireApp) error {
+	if a.HostPort == nil || net.ParseIP(a.BindAddress) == nil || net.ParseIP(a.BindAddress).IsLoopback() {
+		return nil
+	}
+	var o struct {
+		Active  bool   `json:"active"`
+		Address string `json:"address"`
+		Restore *struct {
+			BindAddress    string                `json:"bind_address"`
+			HostPort       *int                  `json:"host_port"`
+			PublishedPorts []store.PublishedPort `json:"published_ports"`
+		} `json:"restore"`
+	}
+	err := e.d.Do(ctx, http.MethodGet, "/api/v1/apps/"+esc(a.Name)+"/open-network", nil, &o)
+	var se *StatusError
+	if IsNotFound(err) || (errors.As(err, &se) && se.Status == http.StatusNotImplemented) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read network opening of %s: %w", a.Name, err)
+	}
+	if o.Active && o.Restore != nil && o.Address == a.BindAddress {
+		a.BindAddress, a.HostPort, a.PublishedPorts = o.Restore.BindAddress, o.Restore.HostPort, o.Restore.PublishedPorts
+		if a.BindAddress == "" {
+			a.BindAddress = bindaddr.Default
+		}
+	}
+	return nil
+}
+
 func (e *exporter) app(ctx context.Context, l loader, a wireApp) error {
 	if err := e.ensureEnvs(ctx, l, a.ProjectID); err != nil {
+		return err
+	}
+	if err := e.withoutLANOpen(ctx, &a); err != nil {
 		return err
 	}
 	f := appFromWire(a, idNames{e.st})
@@ -514,6 +554,10 @@ func (e *exporter) settings(ctx context.Context, l loader) error {
 		}
 		if def, ok := settingDefinition(s.Key); !ok || def.Sensitive || s.Sensitive {
 			e.warns = append(e.warns, fmt.Sprintf("setting %s holds a credential or is unknown and was skipped", s.Key))
+			continue
+		}
+		if s.Key == runtimesettings.KeyLANOpenAllowUnrestricted && string(s.Value) != "false" {
+			e.warns = append(e.warns, fmt.Sprintf("setting %s cannot be turned on from files and was skipped", s.Key))
 			continue
 		}
 		v, err := settingExportValue(s.Value)

@@ -43,12 +43,13 @@
     "codeRequired": "Enter a code",
     "remember_one": "Remember this browser for {{count}} day",
     "remember_other": "Remember this browser for {{count}} days",
-    "rateLimited": "Too many attempts. Try again in {{seconds}}s.",
+    "rateLimited": "Too many attempts. Try again in {{wait}}.",
     "verify": "Verify",
     "verifying": "Verifying...",
     "back": "Back to sign in",
     "useAuthenticator": "Use authenticator code",
-    "useRecovery": "Use a recovery code"
+    "useRecovery": "Use a recovery code",
+    "lockedHelp": "Wait it out, use a recovery code, or ask an administrator to reset your two-factor authentication."
   },
   "requests": {
     "bannerTitle": "Someone is signing in to your account",
@@ -133,7 +134,8 @@
       "title": "Install",
       "label": "Install command",
       "comment": "Install the CLI (macOS and Linux)",
-      "commentWindows": "Install the CLI (PowerShell)"
+      "commentWindows": "Install the CLI (PowerShell)",
+      "alias": "{{cliName}} is the short name. {{cliLongName}} works too."
     },
     "connect": {
       "title": "Connect",
@@ -279,5 +281,33 @@
     "handledTitle": "Already handled",
     "handledBody": "This sign-in was already approved or denied, or it has ended.",
     "failedTitle": "Could not approve this sign-in"
+  },
+  "forgot": {
+    "title": "Reset your password",
+    "subtitle": "Get back into your account.",
+    "hint": "A reset link can only reach accounts that sign in with an email address.",
+    "identifier": "Email or username",
+    "received": "Request received",
+    "receivedBody": "If that matches an account with an email address, a reset link is on its way.",
+    "unavailable": "Password reset by email is not available on this server.",
+    "otherWaysAdmin": "Ask an administrator of this server to help you back in.",
+    "otherWaysHost": "If you run the server, set a new password on the host:",
+    "resetTwoFactor": "Add --reset-2fa if you also lost your second factor.",
+    "checking": "Checking...",
+    "send": "Send reset link",
+    "sending": "Sending...",
+    "back": "Back to sign in"
+  },
+  "login": {
+    "username": "Username",
+    "usernameRequired": "Username is required",
+    "password": "Password",
+    "passwordRequired": "Password is required",
+    "forgot": "Forgot password?",
+    "capsLock": "Caps Lock is on.",
+    "tooMany": "Too many attempts",
+    "tryAgain": "Try again in {{wait}}.",
+    "signIn": "Sign in",
+    "signingIn": "Signing in..."
   }
 }

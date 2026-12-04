@@ -1,0 +1,25 @@
+{
+  "project": {
+    "actions": "In diesem Projekt erstellen",
+    "newApp": "Neue App",
+    "newDatabase": "Neue Datenbank",
+    "template": "Vorlage bereitstellen",
+    "emptyTitle": "Dieses Projekt ist leer",
+    "emptyDescription": "Erstellen Sie hier eine App oder Datenbank. Das Projekt ist bereits ausgewählt."
+  },
+  "picker": {
+    "label": "Projekt",
+    "none": "Kein Projekt",
+    "failed": "Bereitgestellt, aber nicht dem Projekt zugeordnet"
+  },
+  "connect": {
+    "title": "Mit {{name}} verbinden",
+    "dismiss": "Schließen",
+    "app": "Aus einer App",
+    "appHint": "Verknüpfen, dann wird die Verbindungszeichenfolge eingefügt",
+    "computer": "Von diesem Computer",
+    "computerHint": "Tunnel oder öffentliche Adresse, mit Passwort",
+    "code": "Aus Code",
+    "codeHint": "Codebeispiele für Ihre Sprache kopieren"
+  }
+}

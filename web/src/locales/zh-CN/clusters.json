@@ -33,7 +33,7 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "接受集群管理员凭据",
-    "allowClusterAdminWarning": "会削弱安全性：此凭据可在集群中执行任何操作。建议使用 lrail clusters rbac 生成的命名空间 Role。仅在运行时设置 k8s.allow_cluster_admin 开启时有效。",
+    "allowClusterAdminWarning": "会削弱安全性：此凭据可在集群中执行任何操作。建议使用 {{cliName}} clusters rbac 生成的命名空间 Role。仅在运行时设置 k8s.allow_cluster_admin 开启时有效。",
     "local": "此集群运行在本地或私有地址上",
     "localHint": "实验性功能。仅适用于本机或私有网络中的集群。",
     "localDisabled": "本地集群已关闭。",
@@ -113,7 +113,7 @@
     "pullSecretNone": "无(公开镜像)",
     "pullSecretMismatch": "镜像位于 {{image}},但 {{name}} 适用于 {{secret}}。",
     "pullSecretNoneStored": "没有已保存的拉取密钥。请在下方的拉取密钥中添加。",
-    "namespaceCreateHint": "该服务账号无法创建命名空间。请部署到其角色所对应的命名空间 (lrail clusters rbac --namespace NS)，除非它是默认命名空间或带有 levelrail 标签，否则还需将其加入 k8s.allowed_namespaces。",
+    "namespaceCreateHint": "该服务账号无法创建命名空间。请部署到其角色所对应的命名空间 ({{cliName}} clusters rbac --namespace NS)，除非它是默认命名空间或带有 levelrail 标签，否则还需将其加入 k8s.allowed_namespaces。",
     "advanced": "高级",
     "readinessPath": "就绪检查路径",
     "readinessPathPlaceholder": "/healthz",
@@ -360,7 +360,7 @@
     "iamSummary": "我需要哪些 IAM 权限?",
     "iamToken": "登录令牌本身不需要为密钥配置任何 IAM 策略。请为专用的最小权限 IAM 用户或角色创建访问密钥。",
     "iamMap": "通过 EKS 访问条目将该主体映射到 Kubernetes（aws eks create-access-entry，然后关联限定在一个命名空间的访问策略），旧版集群则使用 aws-auth ConfigMap 中的 mapUsers 或 mapRoles 条目。",
-    "iamBind": "将该 Kubernetes 用户或组绑定到 levelrail-cli clusters rbac 生成的命名空间级 Role。"
+    "iamBind": "将该 Kubernetes 用户或组绑定到 {{cliName}} clusters rbac 生成的命名空间级 Role。"
   },
   "gke": {
     "title": "连接 Google GKE 集群",
@@ -384,7 +384,7 @@
     "hostRefused": "Levelrail 拒绝了此服务器主机。它必须是 IP 地址或以 .gke.goog 结尾，或者必须开启运行时设置 k8s.gke_any_server_host。",
     "iamSummary": "我需要哪些权限?",
     "iamRole": "仅为专用服务账号授予项目上的 roles/container.clusterViewer 角色，不要授予更大范围的权限。避免使用集群管理员角色。",
-    "iamBind": "将该服务账号的邮箱作为 User 主体绑定到 levelrail-cli clusters rbac 生成的命名空间级 Role。日常权限来自 Kubernetes RBAC。"
+    "iamBind": "将该服务账号的邮箱作为 User 主体绑定到 {{cliName}} clusters rbac 生成的命名空间级 Role。日常权限来自 Kubernetes RBAC。"
   },
   "aks": {
     "title": "连接 Azure AKS 集群",
@@ -410,7 +410,7 @@
     "iamEntra": "集群必须启用 Microsoft Entra ID 集成 (AKS 托管的 Entra ID)。本地账号和旧版集成不接受这些令牌。",
     "iamPrincipal": "创建一个专用服务主体，并且不要将其客户端密码放入版本控制。请在过期前轮换。",
     "iamRole": "在集群上为其授予 Azure 角色 Azure Kubernetes Service RBAC Cluster User，该角色仅允许登录。避免使用 RBAC Admin 和 Cluster Admin 角色。",
-    "iamBind": "将服务主体的对象 ID 作为 User 主体绑定到 levelrail-cli clusters rbac 生成的命名空间级 Role。日常权限来自 Kubernetes RBAC。"
+    "iamBind": "将服务主体的对象 ID 作为 User 主体绑定到 {{cliName}} clusters rbac 生成的命名空间级 Role。日常权限来自 Kubernetes RBAC。"
   },
   "workloads": {
     "title": "此集群中的其他工作负载",

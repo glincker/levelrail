@@ -30,6 +30,8 @@ func runUsers(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runUsersRole(prog, args[1:], stdout, stderr, lookupEnv)
 	case "grants":
 		return runUsersGrants(prog, args[1:], stdout, stderr, lookupEnv)
+	case "reset-2fa":
+		return runUsersResetTwoFactor(prog, args[1:], stdout, stderr, lookupEnv)
 	case "require-password-change":
 		return runUsersRequirePasswordChange(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -49,6 +51,7 @@ func usersUsage(prog string) string {
   %[1]s users role set <user> <role> [--expires 8h|TIME] [flags]     assign a stored role (id or name)
   %[1]s users grants get|set <user> [--environment ID ...] [flags]   read or replace a guest's environment grants
   %[1]s users require-password-change <id> [--off] [flags]           make a user choose a new password before signing in again
+  %[1]s users reset-2fa <id> [flags]                                remove another user's two-factor authentication
 
 Run "%[1]s users <subcommand> -h" for a subcommand's own flags.
 `, prog)

@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/internal/vmruntime"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
@@ -47,7 +48,7 @@ const (
 // errLimactlMissing carries the install hint so every vm subcommand fails the same clear way.
 var errLimactlMissing = errors.New("limactl not found; install Lima with `brew install lima`, then retry")
 
-var errVMUnsupported = errors.New("the managed VM is not supported on this platform yet (macOS only for now; use `levelrail dev` instead)")
+var errVMUnsupported = errors.New("the managed VM is not supported on this platform yet (macOS only for now; use `" + brand.DefaultClientCommand() + " dev` instead)")
 
 // vmRunner is the only door to limactl, so tests never boot a VM.
 type vmRunner interface {
@@ -293,7 +294,7 @@ func (e *vmEnv) limits(lookupEnv vmruntime.Lookup) (lima.Limits, error) {
 func (e *vmEnv) load() (vmruntime.Settings, error) {
 	s, err := vmruntime.Load(e.settingsPath)
 	if errors.Is(err, vmruntime.ErrNotFound) {
-		return s, errors.New("not initialised; run `levelrail vm init` first")
+		return s, errors.New("not initialised; run `" + brand.DefaultClientCommand() + " vm init` first")
 	}
 	return s, err
 }
@@ -479,7 +480,7 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 		return err
 	}
 	if f.noStart {
-		_, _ = fmt.Fprintln(stdout, "Created. Boot it with `levelrail vm start`.")
+		_, _ = fmt.Fprintln(stdout, "Created. Boot it with `"+brand.DefaultClientCommand()+" vm start`.")
 		return nil
 	}
 	return e.start(ctx, f.bin, stdout, lookupEnv)
@@ -555,7 +556,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, stdout io.Writer, lookupE
 		return err
 	}
 	if inst == nil {
-		return errors.New("no VM found; run `levelrail vm init`")
+		return errors.New("no VM found; run `" + brand.DefaultClientCommand() + " vm init`")
 	}
 	timeout, err := vmruntime.BootTimeout(lookupEnv)
 	if err != nil {
@@ -592,7 +593,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, stdout io.Writer, lookupE
 	}
 	url := vmruntime.DashboardURL(s.DashboardPort)
 	if err := e.waitDashboard(bctx, s.DashboardPort, deadline); err != nil {
-		return fmt.Errorf("%w (the VM is running; check `levelrail vm status`)", err)
+		return fmt.Errorf("%w (the VM is running; check `"+brand.DefaultClientCommand()+" vm status`)", err)
 	}
 	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort}
 	if err := vmruntime.Save(e.settingsPath, s); err != nil {
@@ -699,7 +700,7 @@ func (e *vmEnv) stop(ctx context.Context, stdout io.Writer) error {
 		return err
 	}
 	if inst == nil {
-		return errors.New("no VM found; run `levelrail vm init`")
+		return errors.New("no VM found; run `" + brand.DefaultClientCommand() + " vm init`")
 	}
 	if inst.Status != "Running" {
 		_, _ = fmt.Fprintln(stdout, "The VM is not running.")
@@ -727,7 +728,7 @@ func (e *vmEnv) logs(ctx context.Context, lines int, stdout io.Writer, lookupEnv
 		return err
 	}
 	if inst == nil || inst.Status != "Running" {
-		return errors.New("the VM is not running; run `levelrail vm start`")
+		return errors.New("the VM is not running; run `" + brand.DefaultClientCommand() + " vm start`")
 	}
 	out, err := e.runner.Run(ctx, "shell", vmInstance, "--", "sudo", "journalctl", "-u", vmGuestUnit, "-n", strconv.Itoa(lines), "--no-pager")
 	if err != nil {
@@ -743,7 +744,7 @@ func (e *vmEnv) shell(ctx context.Context) error {
 		return err
 	}
 	if inst == nil || inst.Status != "Running" {
-		return errors.New("the VM is not running; run `levelrail vm start`")
+		return errors.New("the VM is not running; run `" + brand.DefaultClientCommand() + " vm start`")
 	}
 	return e.runner.Interactive(ctx, "shell", vmInstance)
 }
@@ -902,9 +903,9 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 	}
 	_, _ = fmt.Fprintf(stdout, "%s set to %d.\n", key, n)
 	if inst, ierr := e.instance(ctx); ierr == nil && inst != nil && inst.Status == "Running" {
-		_, _ = fmt.Fprintln(stdout, "Restart needed: run `levelrail vm stop` then `levelrail vm start`.")
+		_, _ = fmt.Fprintln(stdout, "Restart needed: run `"+brand.DefaultClientCommand()+" vm stop` then `"+brand.DefaultClientCommand()+" vm start`.")
 	} else {
-		_, _ = fmt.Fprintln(stdout, "Applies on the next `levelrail vm start`.")
+		_, _ = fmt.Fprintln(stdout, "Applies on the next `"+brand.DefaultClientCommand()+" vm start`.")
 	}
 	return nil
 }

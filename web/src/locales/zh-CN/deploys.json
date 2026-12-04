@@ -425,7 +425,7 @@
     "environmentLabel": "GitHub 环境名称",
     "deploymentsLabel": "记录 GitHub 部署",
     "checksLabel": "发布检查运行",
-    "snippetHint": "在你的工作流中使用 glincker/levelrail/integrations/github-action,或运行 levelrail-cli apps github-actions get {{app}}。",
+    "snippetHint": "在你的工作流中使用 glincker/levelrail/integrations/github-action,或运行 {{cliName}} apps github-actions get {{app}}。",
     "save": "保存",
     "toast": {
       "saved": "GitHub Actions 报告已保存。",

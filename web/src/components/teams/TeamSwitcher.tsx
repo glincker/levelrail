@@ -36,7 +36,7 @@ export function TeamSwitcher() {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <OrgSwitcher
         teams={teams}
         value={scope.team}
@@ -53,7 +53,7 @@ export function TeamSwitcher() {
         >
           <SelectTrigger
             size="sm"
-            className="w-40"
+            className="w-40 min-w-16 shrink"
             aria-label={t('switcher.project')}
           >
             <SelectValue />
@@ -68,7 +68,11 @@ export function TeamSwitcher() {
           </SelectContent>
         </Select>
       )}
-      {current?.role ? <TeamRoleBadge role={current.role} /> : null}
+      {current?.role ? (
+        <span className="hidden @[90rem]:inline-flex">
+          <TeamRoleBadge role={current.role} />
+        </span>
+      ) : null}
     </div>
   )
 }

@@ -160,24 +160,15 @@ export function apiSpec(a: CommandAction): ApiSpec | null {
   }
 }
 
-/** cliBinary is the CLI's binary name, derived from the brand's binary name. */
-export function cliBinary(brandBinary: string): string {
-  return `${brandBinary}-cli`
-}
-
 /** tokenEnvVar is the placeholder token variable the CLI itself reads. */
 export function tokenEnvVar(brandBinary: string): string {
   return `${brandBinary.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_TOKEN`
 }
 
 /** cliCommand renders the full, shell-safe CLI command for an action. */
-export function cliCommand(a: CommandAction, brandBinary: string): string {
+export function cliCommand(a: CommandAction, client: string): string {
   const spec = cliSpec(a)
-  const parts = [
-    cliBinary(brandBinary),
-    ...spec.verbs,
-    ...spec.args.map(shellQuote),
-  ]
+  const parts = [client, ...spec.verbs, ...spec.args.map(shellQuote)]
   for (const [flag, value] of spec.flags) {
     parts.push(flag)
     if (value !== null) parts.push(shellQuote(value))

@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 // Guest paths. The identity file lives inside the VM so the mTLS key never touches the host disk.
@@ -128,7 +130,7 @@ func (h *Host) writeEnv(ctx context.Context, c Config) (bool, error) {
 			return false, lerr
 		}
 		if tok == "" {
-			return false, errors.New("this builder is not enrolled and no join token is stored; run `levelrail builder join` again")
+			return false, errors.New("this builder is not enrolled and no join token is stored; run `" + brand.DefaultClientCommand() + " builder join` again")
 		}
 		line("APP_JOIN_TOKEN", tok)
 		used = true

@@ -88,7 +88,7 @@ export function CodeLoginForm({
     )
   }
 
-  const cli = cliCommand(brand.BinaryName, 'auth code')
+  const cli = cliCommand(brand, 'auth code')
 
   if (step === 'request') {
     return (

@@ -7,15 +7,23 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// Defaults to root because a session is always root, so a narrower default would silently weaken the token.
-// Use --abilities for a deliberately narrower credential.
-var defaultTokenAbility = []string{"root"}
+// loginAbilities is every ability a default login token may carry; root is only ever asked for explicitly.
+var loginAbilities = []string{"read", "read:sensitive", "write", "write:sensitive", "deploy"}
+
+// cappedLoginAbilities is what the account holds, never including root.
+func cappedLoginAbilities(held []string) []string {
+	if slices.Contains(held, "root") {
+		return slices.Clone(loginAbilities)
+	}
+	return slices.Clone(held)
+}
 
 // Plain http to a non-loopback host is refused before any credential is sent, unless --insecure-http or the env override is set.
 func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {
@@ -36,7 +44,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs.BoolVar(&reauthFlag, "reauth", false, "replace the server this profile is pinned to (use after the server was reinstalled or restored)")
 	fs.BoolVar(&forceFlag, "force", false, "sign in again even when a valid saved login exists (default: reuse it and make no new session)")
 	fs.StringVar(&tokenName, "token-name", "", "name for the newly minted token (default: \"levelrail-cli-<timestamp>\")")
-	fs.StringVar(&abilitiesFlag, "abilities", "", "comma-separated ability list for the new token (default: root, same as the session it's minted from)")
+	fs.StringVar(&abilitiesFlag, "abilities", "", "comma-separated ability list for the new token (default: everything your account holds except root)")
 	fs.IntVar(&expiresInDays, "expires-in-days", 0, "token lifetime in days (default: 90)")
 	fs.BoolVar(&deviceFlag, "device", false, "log in via the device code flow (print a code, approve it from the web dashboard) instead of username/password; works over plain http")
 	fs.StringVar(&clientNameFlag, "client-name", "", "optional label for the device request shown in the approval UI, --device only (default: local hostname)")
@@ -88,10 +96,7 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runAuthLoginCode(prog, *apiURLFlagP, *profileFlagP, codeFlag, clientNameFlag, reauthFlag, stdout, stderr, lookupEnv, of, jsonOut)
 	}
 
-	abilities := defaultTokenAbility
-	if abilitiesFlag != "" {
-		abilities = splitAndTrim(abilitiesFlag)
-	}
+	abilities := splitAndTrim(abilitiesFlag)
 	if expiresInDays < 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--expires-in-days must not be negative"))
 	}
@@ -118,6 +123,18 @@ func runAuthLogin(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	sessionClient, loginResp, err := loggedInSessionClient(ctx, sf, prog, lookupEnv, stdin, stderr)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
+	}
+
+	if len(abilities) == 0 {
+		held, err := sessionClient.MyAbilities(ctx)
+		if err != nil {
+			_ = sessionClient.Logout(ctx)
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read your abilities (or pass --abilities): %w", err))
+		}
+		if abilities = cappedLoginAbilities(held); len(abilities) == 0 {
+			_ = sessionClient.Logout(ctx)
+			return reportError(stdout, stderr, jsonOut, newValidationError("this account holds no abilities, so no token can be made for it; ask an administrator"))
+		}
 	}
 
 	created, err := sessionClient.CreateToken(ctx, createTokenRequest{Name: tokenName, Abilities: abilities, ExpiresInDays: expiresInDays})
@@ -239,7 +256,7 @@ Flags:
   --api-url string             control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string             named credentials profile to save this login under (overrides APP_PROFILE, default "default"); lets one operator manage multiple control planes without overwriting each other's credentials
   --token-name string         name for the new token (default: "levelrail-cli-<timestamp>")
-  --abilities string           comma-separated ability list (default: root)
+  --abilities string           comma-separated ability list (default: what your account holds, never root unless named here)
   --expires-in-days int      token lifetime in days (default: 90)
   --print-token                print the new token value to stdout (default: saved only)
   --insecure-http            allow plain http to a non-loopback host (default: refused)

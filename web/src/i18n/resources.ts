@@ -40,6 +40,7 @@ import type alertSetup from '../locales/en/alertSetup.json'
 import type twoFactorNudge from '../locales/en/twoFactorNudge.json'
 import type logRuleEdit from '../locales/en/logRuleEdit.json'
 import type environments from '../locales/en/environments.json'
+import type createFrom from '../locales/en/createFrom.json'
 import type stacks from '../locales/en/stacks.json'
 import type iacForm from '../locales/en/iacForm.json'
 import type stackSync from '../locales/en/stackSync.json'
@@ -239,6 +240,7 @@ declare module 'i18next' {
       twoFactorNudge: typeof twoFactorNudge
       logRuleEdit: typeof logRuleEdit
       environments: typeof environments
+      createFrom: typeof createFrom
       stacks: typeof stacks
       iacForm: typeof iacForm
       stackSync: typeof stackSync

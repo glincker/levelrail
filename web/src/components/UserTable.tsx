@@ -22,6 +22,7 @@ import {
 import { EmptyState } from './ui/empty-state'
 import { SectionCard } from './ui/section-card'
 import { RemoveUserDialog } from './RemoveUserDialog'
+import { ResetTwoFactorDialog } from './ResetTwoFactorDialog'
 import { RequirePasswordChangeDialog } from './RequirePasswordChangeDialog'
 import { EditUserAbilitiesDialog } from './EditUserAbilitiesDialog'
 import { UserRoleDialog } from './access/UserRoleDialog'
@@ -32,7 +33,7 @@ import { useAuthUsername } from '../hooks/useAuthUsername'
 import { ABILITY_BADGE_VARIANT } from '../types/token'
 import type { UserResource } from '../queries/users'
 
-type UserDialog = 'role' | 'abilities' | 'password' | 'remove'
+type UserDialog = 'role' | 'abilities' | 'password' | 'twofactor' | 'remove'
 
 export function UserTable({ users }: { users: UserResource[] }) {
   const { t } = useTranslation('settings')
@@ -202,6 +203,16 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
                     : t('usersPage.passwordChange.require')}
                 </DropdownMenuItem>
               ) : null}
+              {!isSelf ? (
+                <DropdownMenuItem
+                  onClick={() => {
+                    setDialog('twofactor')
+                  }}
+                >
+                  <KeyGlassIcon size="1.4em" />
+                  {t('usersPage.twoFactorReset.title')}
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem
                 className="text-destructive"
                 onClick={() => {
@@ -228,6 +239,12 @@ function UserRow({ user, isSelf }: { user: UserResource; isSelf: boolean }) {
         <RequirePasswordChangeDialog
           user={user}
           controlled={dialogProps('password')}
+        />
+      ) : null}
+      {!isSelf ? (
+        <ResetTwoFactorDialog
+          user={user}
+          controlled={dialogProps('twofactor')}
         />
       ) : null}
       <RemoveUserDialog user={user} controlled={dialogProps('remove')} />

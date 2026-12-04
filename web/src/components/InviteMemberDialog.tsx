@@ -128,11 +128,16 @@ export function InviteMemberDialog({
     )
   })
 
+  // An older server can answer with a bare path, which is useless once pasted elsewhere.
+  const inviteLink = created
+    ? new URL(created.link, window.location.origin).href
+    : ''
+
   function copyLink() {
     if (!created) {
       return
     }
-    void navigator.clipboard.writeText(created.link).then(() => {
+    void navigator.clipboard.writeText(inviteLink).then(() => {
       setCopied(true)
     })
   }
@@ -156,7 +161,7 @@ export function InviteMemberDialog({
             </DialogHeader>
             <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/50 p-2">
               <code className="min-w-0 flex-1 overflow-x-auto text-xs break-all">
-                {created.link}
+                {inviteLink}
               </code>
               <Button
                 type="button"

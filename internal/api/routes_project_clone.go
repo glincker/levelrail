@@ -294,6 +294,7 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 		out.RestartNonce, out.EnvDirty = "", false
 		out.ProjectID, out.EnvironmentID = "", ""
 		out.HostPort, out.PublishedPorts = nil, nil
+		out.BindAddress = cloneBind(src.BindAddress)
 		out.PreviewEnvOverrides, out.NextCache, out.NextImageCache = nil, "", ""
 		out.AppID, out.Incarnation, out.MaintenanceHold = "", "", ""
 		out.IsTrial = false
@@ -321,6 +322,9 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 	out.DatabaseEnv, out.VaultEnv, out.DatabaseAttachment, out.StorageTargetID = nil, nil, nil, ""
 	if len(src.DatabaseEnv) > 0 || len(src.VaultEnv) > 0 || src.DatabaseAttachment != nil {
 		skip("database and vault links", "they point at the source resources")
+	}
+	if inc.Settings && out.BindAddress != src.BindAddress {
+		skip("bind address", "a specific address is not copied, set it on the new app")
 	}
 	if src.HostPort != nil || len(src.PublishedPorts) > 0 {
 		skip("host ports", "would collide with the source app")

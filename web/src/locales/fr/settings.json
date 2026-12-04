@@ -544,7 +544,14 @@
       "cleared": "{{email}} peut se connecter avec son mot de passe actuel."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Réinitialiser la double authentification",
+      "body": "Retire l’authentificateur et les codes de récupération de {{email}} et le déconnecte partout.",
+      "confirm": "Réinitialiser",
+      "stepUp": "confirmez votre identité pour réinitialiser la double authentification",
+      "done": "Double authentification réinitialisée pour {{email}}"
+    }
   },
   "accountPage": {
     "title": "Compte",
@@ -719,7 +726,9 @@
       "useAuthCode": "Utiliser un code d'authentification",
       "useRecoveryCode": "Utiliser un code de récupération",
       "disableAction": "Désactiver",
-      "disabling": "Désactivation..."
+      "disabling": "Désactivation...",
+      "download": "Télécharger",
+      "closeWarning": "Ces codes ne seront plus affichés. Copiez-les ou téléchargez-les, puis fermez à nouveau."
     },
     "photo": {
       "upload": "Upload photo",
@@ -967,6 +976,11 @@
     }
   },
   "cliAccessPage": {
+    "steps": {
+      "install": {
+        "alias": "{{cliName}} est le nom court. {{cliLongName}} fonctionne aussi."
+      }
+    },
     "server": {
       "title": "Ce serveur",
       "body": "La CLI épingle cette identité à la connexion et refuse d'envoyer un token à tout autre serveur. Comparez l'empreinte avec celle qu'affiche la CLI.",

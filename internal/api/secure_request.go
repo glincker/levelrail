@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/authengine"
 )
 
 // requestIsHTTPS reports whether the client reached us over TLS, either
@@ -38,7 +40,7 @@ func setSessionCookie(w http.ResponseWriter, r *http.Request, token string, expi
 		Value:    token,
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   requestIsHTTPS(r),
+		Secure:   authengine.SecureCookieForced() || requestIsHTTPS(r),
 		SameSite: http.SameSiteLaxMode,
 	}
 	if token == "" {

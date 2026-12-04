@@ -207,9 +207,7 @@ describe('DeviceLoginBanner', () => {
       screen.getByRole('link', { name: 'View on Status page' }),
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'How to fix' }))
-    expect(
-      screen.getByText('levelrail-cli auth login --device'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('lrail auth login --device')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss all' }))
     expect(dismissAllMutate.mock.calls[0]?.[0]).toEqual([
       'device_login:r1:expired',

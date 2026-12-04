@@ -185,6 +185,7 @@
     "causes_other": "{{count}} 个问题,源自 {{causes}} 个根本原因",
     "details": "详情",
     "notices_other": "{{count}} 条通知",
+    "warnings_other": "{{count}} 个警告",
     "showSnoozed_other": "显示 {{count}} 个已延后"
   },
   "scope": {
@@ -317,7 +318,7 @@
   },
   "restoreDue": {
     "title": "测试一次恢复",
-    "body": "你有备份,但尚未测试过恢复。从未恢复过的备份只是一种猜测。",
+    "body": "尚未测试过任何恢复。",
     "action": "测试恢复",
     "dismiss": "忽略"
   },
@@ -395,6 +396,22 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    }
+  },
+  "quiet": {
+    "label": "通知",
+    "details": "详情",
+    "review": "查看",
+    "copied": "已复制",
+    "autoUpdate": {
+      "title": "自动更新已开启",
+      "line": "每晚执行，先备份，失败自动回滚。",
+      "dismiss": "关闭自动更新通知",
+      "window": "时间窗口",
+      "cron": "{{cron}}，{{minutes}} 分钟",
+      "channel": "渠道",
+      "turnOff": "关闭",
+      "copy": "复制命令"
     }
   }
 }

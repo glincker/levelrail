@@ -48,11 +48,6 @@ type Sessions struct {
 
 type sessionKey struct{}
 
-type sessionSlot struct {
-	sess *theauth.Session
-	user *theauth.User
-}
-
 func newSessions(db *sql.DB, hooks SessionsHooks) *Sessions {
 	return &Sessions{
 		db:     db,
@@ -228,41 +223,50 @@ type SessionInfo struct {
 // Lookup resolves a session token. It fails closed: a pending second-factor
 // session, an unmapped (deleted) user or any lookup error all report false.
 func (s *Sessions) Lookup(ctx context.Context, token string) (SessionInfo, bool) {
+	info, ok, _ := s.Resolve(ctx, token)
+	return info, ok
+}
+
+// Resolve is Lookup that also returns why it could not decide. A non-nil error
+// means unknown, never signed out.
+func (s *Sessions) Resolve(ctx context.Context, token string) (SessionInfo, bool, error) {
 	if token == "" {
-		return SessionInfo{}, false
+		return SessionInfo{}, false, nil
 	}
 	s.mu.RLock()
 	authn := s.authn
 	s.mu.RUnlock()
 	if authn == nil {
-		return SessionInfo{}, false
+		return SessionInfo{}, false, errors.New("authengine: sessions engine not bound")
 	}
 	slot := &sessionSlot{}
-	req, err := http.NewRequestWithContext(context.WithValue(ctx, sessionKey{}, slot), http.MethodGet, "/", http.NoBody)
+	req, err := newCookieRequest(ctx, slot, token)
 	if err != nil {
-		return SessionInfo{}, false
+		return SessionInfo{}, false, err
 	}
-	req.AddCookie(&http.Cookie{Name: cookieName, Value: token}) //nolint:gosec // request cookie, attributes only apply to Set-Cookie
 	authn.ServeHTTP(&libReply{header: http.Header{}}, req)
 	if slot.sess == nil || slot.user == nil {
-		return SessionInfo{}, false
+		if err := errors.Join(slot.err, ctx.Err()); err != nil {
+			return SessionInfo{}, false, fmt.Errorf("authengine: session lookup: %w", err)
+		}
+		return SessionInfo{}, false, nil
 	}
 	if lvl := slot.sess.AuthLevel; lvl != "" && lvl != theauth.AuthLevelFull {
-		return SessionInfo{}, false
+		return SessionInfo{}, false, nil
 	}
 	legacy, err := s.legacyID(ctx, slot.user.ID.String())
 	if err != nil || legacy == "" {
-		return SessionInfo{}, false
+		return SessionInfo{}, false, err
 	}
 	if disabled, err := userDisabled(ctx, s.db, legacy); err != nil || disabled {
-		return SessionInfo{}, false
+		return SessionInfo{}, false, err
 	}
 	return SessionInfo{
 		LegacyUserID: legacy,
 		EngineUserID: slot.user.ID.String(),
 		SessionID:    slot.sess.ID.String(),
 		ExpiresAt:    slot.sess.ExpiresAt,
-	}, true
+	}, true, nil
 }
 
 func (s *Sessions) legacyID(ctx context.Context, engineID string) (string, error) {
@@ -297,6 +301,7 @@ func (s *Sessions) checkCredential(ctx context.Context, credentialID string) err
 	}
 	legacy, err := s.legacyID(ctx, engine)
 	if err != nil {
+		noteLookupFailure(ctx, err)
 		return err
 	}
 	if legacy == "" {

@@ -39,7 +39,7 @@ The API is `GET /api/v1/agent-update/rollout` and `POST /api/v1/agent-update/rol
 
 A fleet of 8 nodes with `nodes.agent_update_wave_percent` at 25 and 2 waves updates 2 nodes first (25 percent of 8). When both are online on the new version for 10 minutes, the other 6 update. If one of the first 2 rolls back, the other 6 stay on the old version and the rollout shows as paused until you resume or abort it. This describes the intended behavior from the unit tests, not a run on real nodes.
 
-Hold single nodes out of automatic updates with `levelrail nodes agent-update hold <id>`, or update one anyway with `levelrail nodes agent-update apply <id> --force`.
+Hold single nodes out of automatic updates with `lrail nodes agent-update hold <id>`, or update one anyway with `lrail nodes agent-update apply <id> --force`.
 
 ## Status and limits
 

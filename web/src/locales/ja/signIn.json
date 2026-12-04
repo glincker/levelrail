@@ -42,12 +42,13 @@
     "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
     "codeRequired": "コードを入力してください",
     "remember_other": "このブラウザーを{{count}}日間記憶する",
-    "rateLimited": "試行回数が多すぎます。{{seconds}}秒後にもう一度お試しください。",
+    "rateLimited": "試行回数が多すぎます。{{wait}} 後に再試行してください。",
     "verify": "確認",
     "verifying": "確認中...",
     "back": "サインインに戻る",
     "useAuthenticator": "認証アプリのコードを使う",
-    "useRecovery": "リカバリーコードを使う"
+    "useRecovery": "リカバリーコードを使う",
+    "lockedHelp": "待つか、リカバリーコードを使うか、管理者に二要素認証のリセットを依頼してください。"
   },
   "requests": {
     "bannerTitle": "誰かがあなたのアカウントにサインインしようとしています",
@@ -130,7 +131,8 @@
       "title": "インストール",
       "label": "インストールコマンド",
       "comment": "CLIをインストール(macOSとLinux)",
-      "commentWindows": "CLIをインストール(PowerShell)"
+      "commentWindows": "CLIをインストール(PowerShell)",
+      "alias": "{{cliName}} は短縮名です。{{cliLongName}} も使えます。"
     },
     "connect": {
       "title": "接続",
@@ -273,5 +275,33 @@
     "handledTitle": "処理済みです",
     "handledBody": "このサインインは、すでに承認または拒否されたか、終了しています。",
     "failedTitle": "このサインインを承認できませんでした"
+  },
+  "forgot": {
+    "title": "パスワードの再設定",
+    "subtitle": "アカウントへのアクセスを取り戻しましょう。",
+    "hint": "再設定リンクは、メールアドレスでサインインするアカウントにのみ届きます。",
+    "identifier": "メールアドレスまたはユーザー名",
+    "received": "リクエストを受け付けました",
+    "receivedBody": "一致するメールアドレスのアカウントがあれば、再設定リンクが届きます。",
+    "unavailable": "このサーバーではメールによるパスワード再設定は利用できません。",
+    "otherWaysAdmin": "このサーバーの管理者に、再度サインインするための支援を依頼してください。",
+    "otherWaysHost": "サーバーを運用している場合は、ホストで新しいパスワードを設定してください:",
+    "resetTwoFactor": "二要素認証の端末も失った場合は --reset-2fa を追加してください。",
+    "checking": "確認中...",
+    "send": "再設定リンクを送信",
+    "sending": "送信中...",
+    "back": "サインインに戻る"
+  },
+  "login": {
+    "username": "ユーザー名",
+    "usernameRequired": "ユーザー名を入力してください",
+    "password": "パスワード",
+    "passwordRequired": "パスワードを入力してください",
+    "forgot": "パスワードを忘れましたか?",
+    "capsLock": "Caps Lock がオンです。",
+    "tooMany": "試行回数が多すぎます",
+    "tryAgain": "{{wait}}後に再度お試しください。",
+    "signIn": "サインイン",
+    "signingIn": "サインイン中..."
   }
 }

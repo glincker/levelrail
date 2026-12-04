@@ -282,11 +282,7 @@ func buildOne(d *Document, opts Options, s *issueSink) *Resource {
 	case KindApp:
 		return buildApp(d, opts, s)
 	case KindDomain:
-		var sp struct {
-			App string `yaml:"app"`
-		}
-		decodeSpec(d, &sp, s)
-		r.Fields = map[string]any{"app": sp.App}
+		buildDomain(d, r, s, opts)
 	case KindLoadBalancer:
 		var cfg loadbalancer.Config
 		decodeSpec(d, &cfg, s)

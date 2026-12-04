@@ -165,14 +165,31 @@ Pre-deploy snapshot policy, the CI gate of a git source and the heartbeat monito
 
 ### Domain
 
-Adds a hostname to an app. It is additive with the App's own `domains`, and a hostname can belong to one app only. Export folds domains into each App's `service.domains` and does not print Domain documents.
+Adds a hostname to an app and, optionally, manages its redirects and headers. It is additive with the App's own `domains`, and a hostname can belong to one app only. Export folds hostnames into each App's `service.domains` and prints a Domain document only for a host that has a redirect, redirect settings or headers.
 
 ```yaml
 version: 1
 kind: Domain
 metadata: { name: www.example.com }
-spec: { app: web }
+spec:
+  app: web
+  redirects: { forceHttps: true, trailingSlash: remove, lowercaseHost: true }
+  headers:
+    response:
+      - { set: X-Frame-Options, value: DENY }
+    request:
+      - { remove: X-Debug }
+    security: { hsts: true, contentTypeOptions: true }
 ```
+
+To send a whole host elsewhere, use `redirect: { to: "https://example.com", status: 308 }` (301 by default).
+
+Rules for `redirect`, `redirects` and `headers`:
+
+- A section you leave out is not managed. Settings made in the dashboard stay as they are, and deleting a section from the file does not remove it, with or without prune.
+- A section you include replaces the live one whole.
+- `clear: true` removes it: `headers: { clear: true }`.
+- Header values that look like credentials are refused, also when they come from a variable. TLS keys and certificates are never part of these files.
 
 ### LoadBalancer
 

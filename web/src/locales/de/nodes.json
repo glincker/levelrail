@@ -1318,7 +1318,7 @@
     },
     "rollout": {
       "staged": "Gestaffeltes Update: Welle {{wave}} von {{waves}}, {{done}} von {{total}} Knoten nutzen die neue Version.",
-      "paused": "Das gestaffelte Update ist pausiert: {{reason}}. Fortsetzen oder abbrechen mit: levelrail nodes agent-update rollout resume|abort.",
+      "paused": "Das gestaffelte Update ist pausiert: {{reason}}. Fortsetzen oder abbrechen mit: {{cliName}} nodes agent-update rollout resume|abort.",
       "aborted": "Das gestaffelte Update wurde abgebrochen. Keine weiteren Knoten wechseln auf diese Version.",
       "resumed": "Das gestaffelte Update wurde fortgesetzt: {{done}} von {{total}} Knoten nutzen die neue Version."
     },

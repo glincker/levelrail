@@ -170,7 +170,7 @@
   "schedules": {
     "title": "Zeitpläne",
     "description": "Befehle, die nach Cron-Zeitplan im Container eines Dienstes laufen.",
-    "empty": "Noch keine Zeitpläne. Fügen Sie einen hinzu mit levelrail-cli compose schedules add {{app}} <service> --schedule CRON -- CMD.",
+    "empty": "Noch keine Zeitpläne. Fügen Sie einen hinzu mit {{cliName}} compose schedules add {{app}} <service> --schedule CRON -- CMD.",
     "paused": "Pausiert",
     "history": "Verlauf",
     "noRuns": "Noch keine Ausführungen.",

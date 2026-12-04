@@ -61,7 +61,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
             type="button"
             variant="outline"
             size="sm"
-            className="banner-edge relative h-9 rounded-full border-transparent bg-card/60 text-muted-foreground backdrop-blur-xl @max-xl:w-9 @max-md:size-10 @max-xl:justify-center @max-xl:px-0 @xl:w-52 @xl:justify-start @xl:px-4 @3xl:w-64 @6xl:w-80"
+            className="banner-edge relative h-9 min-w-9 shrink rounded-full border-transparent bg-card/60 text-muted-foreground backdrop-blur-xl @max-xl:w-9 @max-md:size-10 @max-xl:justify-center @max-xl:px-0 @xl:w-52 @xl:min-w-28 @xl:justify-start @xl:px-4 @3xl:w-64 @6xl:w-80"
             aria-label={t('shell.search.label')}
             aria-keyshortcuts="Control+K Meta+K"
             onClick={onSearch}
@@ -74,7 +74,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
               <Kbd keys={[isMac ? '⌘' : 'Ctrl', 'K']} />
             </span>
           </Button>
-          <div className="order-last w-full empty:hidden @max-md:hidden @5xl:order-none @5xl:w-auto">
+          <div className="order-last w-full empty:hidden @max-md:hidden @5xl:order-none @5xl:w-auto @5xl:min-w-0">
             <ScopePicker />
           </div>
           {pageTitle ? (
@@ -86,7 +86,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
             </span>
           ) : null}
           <div className="ml-auto flex min-w-0 items-center gap-2">
-            <div className="flex items-center gap-2 @max-md:hidden @xl:gap-2.5">
+            <div className="flex min-w-0 items-center gap-2 @max-md:hidden @xl:gap-2.5">
               <TeamSwitcher />
               <CliStatusBadge />
             </div>

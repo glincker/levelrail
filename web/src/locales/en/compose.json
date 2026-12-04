@@ -170,7 +170,7 @@
   "schedules": {
     "title": "Schedules",
     "description": "Commands that run on a cron schedule inside one service's container.",
-    "empty": "No schedules yet. Add one with levelrail-cli compose schedules add {{app}} <service> --schedule CRON -- CMD.",
+    "empty": "No schedules yet. Add one with {{cliName}} compose schedules add {{app}} <service> --schedule CRON -- CMD.",
     "paused": "Paused",
     "history": "History",
     "noRuns": "No runs yet.",

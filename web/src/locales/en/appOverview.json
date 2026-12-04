@@ -199,7 +199,49 @@
     "qr": {
       "open": "Show QR code",
       "title": "QR code for this app",
-      "fallback": "This app is local. Scan this public address instead."
+      "fallback": "This app is local. Scan this public address instead.",
+      "locked": {
+        "local_only": "This address only works on this computer, so a phone cannot open it. Add a domain or public address to unlock the code.",
+        "waiting_dns": "The domain does not point here yet. The code unlocks once DNS is ready.",
+        "down": "The app is not answering yet. The code unlocks once it is ready.",
+        "unknown": "The address is not confirmed yet, so there is no code to scan."
+      },
+      "lockedLabel": "QR code locked",
+      "lanNote": "This code only works for devices on the same private network.",
+      "lanShow": "Use private network address",
+      "lanHide": "Hide private network code",
+      "addDomain": "Add a domain",
+      "download": "Download SVG",
+      "net": {
+        "open": "Open on my network",
+        "confirm": "Open it",
+        "cancel": "Cancel",
+        "close": "Close now",
+        "address": "Address",
+        "port": "Port",
+        "duration": "Open for",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "restartNote": "The app restarts to apply this, and again when it closes.",
+        "restarting": "Restarting. The code unlocks once the app answers.",
+        "warning": "Plain HTTP, not encrypted. Anyone on this network can open the app, and so can others if your router or cloud forwards the port.",
+        "nat": "This server sits behind NAT (a home router or cloud network). The subnet limit still applies, but check that your router does not forward this port.",
+        "unrestricted": "This server cannot limit access. Anyone on this network can reach the app over plain HTTP. Do not use this on public Wi-Fi.",
+        "accept": "I understand that anyone on this network can reach the app",
+        "closesIn": "Closes in {{time}}",
+        "refused": "Cannot open on your network: {{reason}}",
+        "blocked": {
+          "remote_node": "Only apps on the control plane's own server can be opened.",
+          "managed_vm": "The managed VM does not forward app ports to your network.",
+          "not_http": "Only apps with an HTTP port can be opened.",
+          "no_private_address": "This server has no private network address.",
+          "already_reachable": "This app is already published beyond this server.",
+          "unrestricted_off": "This server cannot limit access to your network. A root user can allow opening without that limit in the runtime settings.",
+          "firewall_unenforceable": "Access cannot be limited to your network on this server: ufw does not filter Docker ports."
+        },
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours"
+      }
     },
     "deploy": {
       "title": "Latest deploy"

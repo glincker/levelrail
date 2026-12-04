@@ -179,7 +179,9 @@
       "source": "Não foi possível conectar o repositório",
       "build": "Não foi possível iniciar o build"
     },
-    "failedResume": "O registro do app existe. Pressione Fazer deploy para continuar de onde parou."
+    "failedResume": "O registro do app existe. Pressione Fazer deploy para continuar de onde parou.",
+    "freeDisk": "Liberar espaço em disco",
+    "openApp": "Abrir o app"
   },
   "toast": {
     "created": "Criando \"{{name}}\".",

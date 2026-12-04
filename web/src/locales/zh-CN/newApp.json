@@ -179,7 +179,9 @@
       "source": "无法连接仓库",
       "build": "无法开始构建"
     },
-    "failedResume": "应用记录已存在。点击“部署”从中断处继续。"
+    "failedResume": "应用记录已存在。点击“部署”从中断处继续。",
+    "freeDisk": "释放磁盘空间",
+    "openApp": "打开应用"
   },
   "toast": {
     "created": "正在创建“{{name}}”。",

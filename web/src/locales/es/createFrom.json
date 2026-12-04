@@ -1,0 +1,25 @@
+{
+  "project": {
+    "actions": "Crear en este proyecto",
+    "newApp": "Nueva app",
+    "newDatabase": "Nueva base de datos",
+    "template": "Desplegar una plantilla",
+    "emptyTitle": "Este proyecto está vacío",
+    "emptyDescription": "Crea aquí una app o base de datos. El proyecto ya está seleccionado."
+  },
+  "picker": {
+    "label": "Proyecto",
+    "none": "Sin proyecto",
+    "failed": "Desplegado, pero no asignado al proyecto"
+  },
+  "connect": {
+    "title": "Conectar con {{name}}",
+    "dismiss": "Descartar",
+    "app": "Desde una app",
+    "appHint": "Vincúlala y se inyecta la cadena de conexión",
+    "computer": "Desde este equipo",
+    "computerHint": "Túnel o dirección pública, con la contraseña",
+    "code": "Desde el código",
+    "codeHint": "Copia fragmentos para tu lenguaje"
+  }
+}

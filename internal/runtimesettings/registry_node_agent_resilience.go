@@ -73,7 +73,7 @@ func init() {
 		Key: KeyAgentUpdateHeldNodes, Category: CategoryObservability, Kind: KindStringList, Default: "",
 		Env: "APP_NODE_AGENT_UPDATE_HELD_NODES", Apply: ApplyLive,
 		Title:       "Agent update held nodes",
-		Description: "Node ids whose agents never update automatically. Managed with levelrail nodes agent-update hold and unhold. An operator can still update anyway.",
+		Description: "Node ids whose agents never update automatically. Managed with the CLI command nodes agent-update hold and unhold. An operator can still update anyway.",
 	})
 	Register(Definition{
 		Key: KeyAgentUpdateForceNodes, Category: CategoryObservability, Kind: KindStringList, Default: "",
@@ -109,7 +109,7 @@ func init() {
 		Key: KeyAgentUpdateRollout, Category: CategoryObservability, Kind: KindString, Default: "",
 		Env: "APP_NODE_AGENT_UPDATE_ROLLOUT", Apply: ApplyLive,
 		Title:       "Agent update rollout control",
-		Description: "Saved pause, abort or resume of the current staged agent rollout. Managed with levelrail nodes agent-update rollout; do not edit by hand.",
+		Description: "Saved pause, abort or resume of the current staged agent rollout. Managed with the CLI command nodes agent-update rollout; do not edit by hand.",
 	})
 	Register(Definition{
 		Key: KeyAgentFenceRequired, Category: CategoryObservability, Kind: KindBool, Default: "false",

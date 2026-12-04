@@ -33,7 +33,7 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "Accepter un identifiant administrateur du cluster",
-    "allowClusterAdminWarning": "Réduit la sécurité : cet identifiant peut tout faire dans le cluster. Préférez un Role limité à un namespace via lrail clusters rbac. Ne fonctionne que si le réglage k8s.allow_cluster_admin est activé.",
+    "allowClusterAdminWarning": "Réduit la sécurité : cet identifiant peut tout faire dans le cluster. Préférez un Role limité à un namespace via {{cliName}} clusters rbac. Ne fonctionne que si le réglage k8s.allow_cluster_admin est activé.",
     "local": "Ce cluster tourne sur une adresse locale ou privée",
     "localHint": "Expérimental. Réservé aux clusters de cette machine ou de votre réseau privé.",
     "localDisabled": "Les clusters locaux sont désactivés.",
@@ -113,7 +113,7 @@
     "pullSecretNone": "Aucun (image publique)",
     "pullSecretMismatch": "L'image est sur {{image}} mais {{name}} concerne {{secret}}.",
     "pullSecretNoneStored": "Aucun secret de pull. Ajoutez-en un dans Secrets de pull ci-dessous.",
-    "namespaceCreateHint": "Le compte de service ne peut pas créer de namespaces. Déployez dans le namespace pour lequel son rôle a été créé (lrail clusters rbac --namespace NS) et ajoutez-le à k8s.allowed_namespaces, sauf s'il s'agit du namespace par défaut ou s'il porte le label levelrail.",
+    "namespaceCreateHint": "Le compte de service ne peut pas créer de namespaces. Déployez dans le namespace pour lequel son rôle a été créé ({{cliName}} clusters rbac --namespace NS) et ajoutez-le à k8s.allowed_namespaces, sauf s'il s'agit du namespace par défaut ou s'il porte le label levelrail.",
     "advanced": "Avancé",
     "readinessPath": "Chemin de disponibilité",
     "readinessPathPlaceholder": "/healthz",
@@ -360,7 +360,7 @@
     "iamSummary": "De quelles permissions IAM ai-je besoin ?",
     "iamToken": "La clé n'a besoin d'aucune stratégie IAM pour le jeton de connexion lui-même. Créez une clé d'accès pour un utilisateur ou un rôle IAM dédié, avec le moindre privilège.",
     "iamMap": "Associez ce principal à Kubernetes avec une entrée d'accès EKS (aws eks create-access-entry, puis une stratégie d'accès limitée à un namespace), ou sur les anciens clusters avec une entrée mapUsers ou mapRoles dans la ConfigMap aws-auth.",
-    "iamBind": "Liez cet utilisateur ou ce groupe Kubernetes au Role limité au namespace créé par levelrail-cli clusters rbac."
+    "iamBind": "Liez cet utilisateur ou ce groupe Kubernetes au Role limité au namespace créé par {{cliName}} clusters rbac."
   },
   "gke": {
     "title": "Connecter un cluster Google GKE",
@@ -384,7 +384,7 @@
     "hostRefused": "Levelrail a refusé cet hôte de serveur. Il doit s'agir d'une adresse IP ou se terminer par .gke.goog, ou le réglage d'exécution k8s.gke_any_server_host doit être activé.",
     "iamSummary": "De quelles permissions ai-je besoin ?",
     "iamRole": "Donnez à un compte de service dédié le rôle roles/container.clusterViewer sur le projet, et rien de plus large. Évitez les rôles d'administrateur du cluster.",
-    "iamBind": "Liez l'e-mail de ce compte de service, en tant que sujet User, au Role limité au namespace créé par levelrail-cli clusters rbac. Les permissions au quotidien viennent de Kubernetes RBAC."
+    "iamBind": "Liez l'e-mail de ce compte de service, en tant que sujet User, au Role limité au namespace créé par {{cliName}} clusters rbac. Les permissions au quotidien viennent de Kubernetes RBAC."
   },
   "aks": {
     "title": "Connecter un cluster Azure AKS",
@@ -410,7 +410,7 @@
     "iamEntra": "L'intégration Microsoft Entra ID doit être activée sur le cluster (Entra ID managé par AKS). Les comptes locaux et l'intégration héritée n'acceptent pas ces jetons.",
     "iamPrincipal": "Créez un principal de service dédié et gardez son secret client hors du contrôle de version. Renouvelez-le avant son expiration.",
     "iamRole": "Attribuez-lui sur le cluster le rôle Azure Azure Kubernetes Service RBAC Cluster User, qui lui permet uniquement de se connecter. Évitez les rôles RBAC Admin et Cluster Admin.",
-    "iamBind": "Liez l'ID d'objet du principal de service, en tant que sujet User, au Role limité au namespace créé par levelrail-cli clusters rbac. Les permissions au quotidien viennent de Kubernetes RBAC."
+    "iamBind": "Liez l'ID d'objet du principal de service, en tant que sujet User, au Role limité au namespace créé par {{cliName}} clusters rbac. Les permissions au quotidien viennent de Kubernetes RBAC."
   },
   "workloads": {
     "title": "Autres charges de travail de ce cluster",

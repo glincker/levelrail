@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -54,6 +54,7 @@ interface Failure {
   step: ApplyStep
   message: string
   appCreated: boolean
+  code?: string
 }
 
 export interface WizardInitial {
@@ -90,6 +91,8 @@ export function NewAppWizard({
   const [edits, setEdits] = useState<NewAppEdits | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
   const isDemo = useIsDemo()
+  // Outlives Back and re-analyze, so a retry never recreates the same app.
+  const createdApp = useRef<string | null>(null)
   const [sampleDone, setSampleDone] = useState(false)
   const resumeStep = useRef<StepId | null>(draft?.step ?? null)
 
@@ -119,12 +122,14 @@ export function NewAppWizard({
         params: { name: result.appName, deployId: result.deployId },
       })
     },
-    onError: (err) => {
+    onError: (err, job) => {
       if (err instanceof ApplyStepError) {
+        if (err.appCreated) createdApp.current = job.edits.name
         setFailure({
           step: err.step,
           message: err.message,
           appCreated: err.appCreated,
+          code: err.code,
         })
       } else {
         setFailure({
@@ -208,6 +213,10 @@ export function NewAppWizard({
     })
   }, [source, step, edits?.baseDirectory])
 
+  const setProject = useCallback((projectId: string) => {
+    setEdits((prev) => (prev ? { ...prev, projectId } : prev))
+  }, [])
+
   const current = STEPS.indexOf(step)
   const last = STEPS.length - 1
 
@@ -276,7 +285,7 @@ export function NewAppWizard({
                   analysis: a,
                   source: src,
                   edits: e,
-                  resume: failure?.appCreated === true,
+                  resume: createdApp.current === e.name,
                 })
               }}
             />
@@ -319,6 +328,7 @@ export function NewAppWizard({
 
       {step === 'review' && analysis && edits && !sampleDone ? (
         <ReviewStep
+          onProject={setProject}
           analysis={analysis}
           edits={edits}
           deploying={deploy.isPending}
@@ -338,7 +348,7 @@ export function NewAppWizard({
                 analysis,
                 source,
                 edits,
-                resume: failure?.appCreated === true,
+                resume: createdApp.current === edits.name,
               })
             }
           }}

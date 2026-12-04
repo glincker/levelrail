@@ -769,6 +769,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"PUT /api/v1/storage/destinations/{id}":                                                 "requireAbility, handler checks scope: handleUpdateStorageDestination",
 	"PUT /api/v1/teams/{id}/members/{user}":                                                 "requireAbility, handler checks scope: handleSetTeamMemberRole",
 	"PUT /api/v1/teams/{id}/quota":                                                          "requireAbility, handler checks scope: handleSetQuota",
+	"POST /api/v1/users/{id}/2fa/reset":                                                     "requireAbility, handler checks scope: handleResetUserTwoFactor",
 	"PUT /api/v1/users/{id}/abilities":                                                      "requireAbility, handler checks scope: handleUpdateUserAbilities",
 	"PUT /api/v1/users/{id}/environment-grants":                                             "requireAbility, handler checks scope: handlePutEnvironmentGrants",
 	"PUT /api/v1/users/{id}/password-change-required":                                       "requireAbility, handler checks scope: handleSetPasswordChangeRequired",

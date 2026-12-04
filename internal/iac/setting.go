@@ -68,6 +68,9 @@ func buildSetting(d *Document, s *issueSink) map[string]any {
 	case sp.Reset:
 		return map[string]any{"reset": true}
 	}
+	if d.Name == runtimesettings.KeyLANOpenAllowUnrestricted && fmt.Sprint(sp.Value) != "false" {
+		s.at("spec.value", "%s cannot be turned on from files; a root user turns it on in the dashboard, CLI or API", d.Name)
+	}
 	return map[string]any{"value": sp.Value}
 }
 

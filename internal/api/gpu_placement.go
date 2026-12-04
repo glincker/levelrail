@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/models"
 	"github.com/glincker/levelrail/internal/store"
@@ -249,7 +250,7 @@ func (rt *Router) doctorCheckGPUPlacement(ctx context.Context) []doctorCheckReso
 			Name:     fmt.Sprintf("GPU %s %s cannot be placed", u.Kind, u.Name),
 			Status:   doctorStatusWarn,
 			Message:  "no GPU node has enough free GPUs: " + u.Reason,
-			Fix:      "Free a GPU (stop or shrink another GPU workload), add a GPU node, or install the nvidia container toolkit on the node. See `levelrail models gpus`.",
+			Fix:      "Free a GPU (stop or shrink another GPU workload), add a GPU node, or install the nvidia container toolkit on the node. See `" + brand.DefaultClientCommand() + " models gpus`.",
 			DocsPath: "/ai-models#gpu-scheduling",
 		})
 	}

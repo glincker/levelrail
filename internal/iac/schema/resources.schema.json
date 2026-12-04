@@ -257,9 +257,225 @@
     },
     "domainSpec": {
       "type": "object",
-      "required": ["app"],
+      "required": [
+        "app"
+      ],
       "additionalProperties": false,
-      "properties": { "app": { "description": "Name of the app the domain points to.", "type": "string", "minLength": 1 } }
+      "properties": {
+        "app": {
+          "description": "Name of the app the domain points to.",
+          "type": "string",
+          "minLength": 1
+        },
+        "redirect": {
+          "description": "Redirect the whole domain. Omit to leave unmanaged.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "to": {
+              "description": "Absolute http or https URL to send visitors to.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Redirect status code.",
+              "type": "integer",
+              "enum": [
+                301,
+                302,
+                307,
+                308
+              ]
+            }
+          }
+        },
+        "redirects": {
+          "description": "Canonical redirects. Omit to leave unmanaged.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "forceHttps": {
+              "description": "Redirect HTTP to HTTPS.",
+              "type": "boolean"
+            },
+            "forceHttpsStatus": {
+              "description": "Status of the HTTPS redirect, 308 by default.",
+              "type": "integer",
+              "enum": [
+                301,
+                308
+              ]
+            },
+            "trailingSlash": {
+              "description": "Trailing slash handling.",
+              "type": "string",
+              "enum": [
+                "off",
+                "add",
+                "remove"
+              ]
+            },
+            "lowercaseHost": {
+              "description": "Redirect mixed case host names to lower case.",
+              "type": "boolean"
+            }
+          }
+        },
+        "headers": {
+          "description": "Header rules. Omit to leave unmanaged; a present section replaces the live one whole.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "request": {
+              "description": "Rules applied to requests, in order.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/domainHeaderRule"
+              }
+            },
+            "response": {
+              "description": "Rules applied to responses, in order.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/domainHeaderRule"
+              }
+            },
+            "security": {
+              "description": "Browser hardening headers.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "hsts": {
+                  "description": "Send Strict-Transport-Security.",
+                  "type": "boolean"
+                },
+                "hstsMaxAge": {
+                  "description": "HSTS lifetime in seconds.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "hstsIncludeSubdomains": {
+                  "description": "Apply HSTS to subdomains.",
+                  "type": "boolean"
+                },
+                "contentTypeOptions": {
+                  "description": "Send X-Content-Type-Options.",
+                  "type": "boolean"
+                },
+                "frameOptions": {
+                  "description": "X-Frame-Options value.",
+                  "type": "string",
+                  "enum": [
+                    "DENY",
+                    "SAMEORIGIN"
+                  ]
+                },
+                "referrerPolicy": {
+                  "description": "Referrer-Policy value.",
+                  "type": "string"
+                },
+                "permissionsPolicy": {
+                  "description": "Permissions-Policy value.",
+                  "type": "string"
+                }
+              }
+            },
+            "cors": {
+              "description": "Answer cross origin requests at the ingress.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "origins": {
+                  "description": "Allowed origins, or * for any.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "methods": {
+                  "description": "Allowed methods.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "headers": {
+                  "description": "Allowed request headers.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "exposeHeaders": {
+                  "description": "Response headers a browser may read.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "credentials": {
+                  "description": "Allow credentials.",
+                  "type": "boolean"
+                },
+                "maxAgeSeconds": {
+                  "description": "Preflight cache lifetime in seconds.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "preflight": {
+                  "description": "Answer preflight requests at the ingress.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "origins"
+              ]
+            },
+            "hideServer": {
+              "description": "Remove Server and X-Powered-By.",
+              "type": "boolean"
+            },
+            "forwardedPrefix": {
+              "description": "Value of X-Forwarded-Prefix sent to the app.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "domainHeaderRule": {
+      "description": "One header rule naming exactly one of set, add or remove.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "set": {
+          "description": "Header to set.",
+          "type": "string"
+        },
+        "add": {
+          "description": "Header to add.",
+          "type": "string"
+        },
+        "remove": {
+          "description": "Header to remove.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Header value for set and add. Credentials are refused.",
+          "type": "string"
+        }
+      }
     },
     "pipelineSpec": {
       "type": "object",

@@ -85,7 +85,7 @@ describe('AppStatusStrip', () => {
     expect(screen.getByText('status.health.none')).toBeInTheDocument()
   })
 
-  it('offers the QR icon only when an address can be shared', () => {
+  it('keeps the QR icon when the address cannot be shared', () => {
     const { unmount } = strip()
     expect(screen.getByLabelText('status.qr.open')).toBeInTheDocument()
     unmount()
@@ -94,7 +94,7 @@ describe('AppStatusStrip', () => {
       shareUrl: null,
     }
     strip()
-    expect(screen.queryByLabelText('status.qr.open')).toBeNull()
+    expect(screen.getByLabelText('status.qr.open')).toBeInTheDocument()
     expect(screen.getByText('status.chip.local_only')).toBeInTheDocument()
   })
 })

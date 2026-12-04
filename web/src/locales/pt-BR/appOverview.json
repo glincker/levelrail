@@ -199,7 +199,49 @@
     "qr": {
       "open": "Mostrar QR code",
       "title": "QR code deste app",
-      "fallback": "Este app é local. Escaneie este endereço público no lugar."
+      "fallback": "Este app é local. Escaneie este endereço público no lugar.",
+      "locked": {
+        "local_only": "Este endereço só funciona neste computador, então um telefone não consegue abri-lo. Adicione um domínio ou endereço público para liberar o código.",
+        "waiting_dns": "O domínio ainda não aponta para cá. O código é liberado quando o DNS estiver pronto.",
+        "down": "O app ainda não responde. O código é liberado quando ele estiver pronto.",
+        "unknown": "O endereço ainda não foi confirmado, então não há código para ler."
+      },
+      "lockedLabel": "Código QR bloqueado",
+      "lanNote": "Este código só funciona em aparelhos na mesma rede privada.",
+      "lanShow": "Usar endereço da rede privada",
+      "lanHide": "Ocultar código da rede privada",
+      "addDomain": "Adicionar um domínio",
+      "download": "Baixar SVG",
+      "net": {
+        "open": "Abrir na minha rede",
+        "confirm": "Abrir",
+        "cancel": "Cancelar",
+        "close": "Fechar agora",
+        "address": "Endereço",
+        "port": "Porta",
+        "duration": "Aberta por",
+        "minutes_one": "{{count}} minuto",
+        "minutes_other": "{{count}} minutos",
+        "restartNote": "O app reinicia para aplicar, e novamente ao fechar.",
+        "restarting": "Reiniciando. O código é liberado quando o app responder.",
+        "warning": "HTTP sem criptografia. Qualquer pessoa nesta rede pode abrir o app, e outras também se o roteador ou a nuvem encaminhar a porta.",
+        "nat": "Este servidor está atrás de NAT (roteador doméstico ou rede em nuvem). O limite de sub-rede continua valendo, mas confira se o roteador não encaminha esta porta.",
+        "unrestricted": "Este servidor não consegue limitar o acesso. Qualquer pessoa nesta rede pode acessar o app por HTTP sem criptografia. Não use em Wi-Fi público.",
+        "accept": "Entendo que qualquer pessoa nesta rede pode acessar o app",
+        "closesIn": "Fecha em {{time}}",
+        "refused": "Não é possível abrir na sua rede: {{reason}}",
+        "blocked": {
+          "remote_node": "Só é possível abrir apps no servidor do plano de controle.",
+          "managed_vm": "A VM gerenciada não encaminha portas de apps para a sua rede.",
+          "not_http": "Só é possível abrir apps com uma porta HTTP.",
+          "no_private_address": "Este servidor não tem um endereço de rede privada.",
+          "already_reachable": "Este app já está publicado além deste servidor.",
+          "unrestricted_off": "Este servidor não consegue limitar o acesso à sua rede. Um usuário root pode permitir a abertura sem esse limite nas configurações de execução.",
+          "firewall_unenforceable": "Não é possível limitar o acesso à sua rede neste servidor: o ufw não filtra portas do Docker."
+        },
+        "hours_one": "{{count}} hora",
+        "hours_other": "{{count}} horas"
+      }
     },
     "deploy": {
       "title": "Último deploy"

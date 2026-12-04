@@ -21,6 +21,7 @@ import { FieldError, FieldHelp } from './FieldMessage'
 import { isHttpUrl, type FieldErrors, type FlowValues } from './logic'
 import type { Preset } from './presets'
 import { RepoPicker } from './RepoPicker'
+import { clientName } from '../../../lib/cliCommand'
 
 const URL_DEBOUNCE_MS = 500
 const FALLBACK_BRANCH = 'main'
@@ -32,7 +33,7 @@ function UtilityCli({ id }: Readonly<{ id: string }>) {
     <p>
       {t('deploy.source.utilityCli')}:{' '}
       <code>
-        {brand.BinaryName}-cli functions init {id}
+        {clientName(brand)} functions init {id}
       </code>
     </p>
   )

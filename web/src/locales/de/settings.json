@@ -536,7 +536,14 @@
       "cleared": "{{email}} kann sich mit dem aktuellen Passwort anmelden."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Zwei-Faktor zurücksetzen",
+      "body": "Entfernt Authenticator und Wiederherstellungscodes von {{email}} und meldet das Konto überall ab.",
+      "confirm": "Zwei-Faktor zurücksetzen",
+      "stepUp": "Bestätige deine Identität, um die Zwei-Faktor-Authentifizierung zurückzusetzen",
+      "done": "Zwei-Faktor für {{email}} zurückgesetzt"
+    }
   },
   "accountPage": {
     "title": "Konto",
@@ -708,7 +715,9 @@
       "useAuthCode": "Authenticator-Code verwenden",
       "useRecoveryCode": "Wiederherstellungscode verwenden",
       "disableAction": "Deaktivieren",
-      "disabling": "Wird deaktiviert..."
+      "disabling": "Wird deaktiviert...",
+      "download": "Herunterladen",
+      "closeWarning": "Diese Codes werden nicht erneut angezeigt. Zuerst kopieren oder herunterladen, dann erneut schließen."
     },
     "photo": {
       "upload": "Upload photo",
@@ -956,6 +965,11 @@
     }
   },
   "cliAccessPage": {
+    "steps": {
+      "install": {
+        "alias": "{{cliName}} ist der Kurzname. {{cliLongName}} funktioniert ebenfalls."
+      }
+    },
     "server": {
       "title": "Dieser Server",
       "body": "Die CLI merkt sich diese Identität beim Login und verweigert das Senden eines Tokens an jeden anderen Server. Vergleichen Sie den Fingerabdruck mit der Ausgabe der CLI.",

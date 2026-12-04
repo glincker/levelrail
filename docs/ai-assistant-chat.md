@@ -221,7 +221,7 @@ How to confirm: Check the flag: `ps aux | grep levelrail | grep -i experimental`
 
 Fix: Set `APP_EXPERIMENTAL=ai-chat` on the control plane and restart. Wait 10 seconds for the restart, then reload the dashboard page.
 
-Still stuck: Check control plane logs for startup errors: `levelrail logs --since 1m | grep -i "ai\|experimental"`.
+Still stuck: Check control plane logs for startup errors: `lrail logs --since 1m | grep -i "ai\|experimental"`.
 
 ### "No usable AI provider is configured" when starting chat
 
@@ -251,7 +251,7 @@ How to confirm: Check the session state: `levelrail-cli ai sessions get <session
 
 Fix: Either approve or reject the pending action: `levelrail-cli ai sessions resolve <session-id> <confirmation-id> --approve` or `--reject`. If the session appears stuck, create a new session and chat again: `levelrail-cli ai chat "what happened?" --session <new-id>`.
 
-Still stuck: Check control plane logs for AI session errors: `levelrail logs --since 30m ai`.
+Still stuck: Check control plane logs for AI session errors: `lrail logs --since 30m ai`.
 
 ### Chat works but tool results are wrong or missing
 

@@ -33,7 +33,7 @@
     "caPlaceholder": "-----BEGIN CERTIFICATE-----",
     "kubeconfigPlaceholder": "apiVersion: v1",
     "allowClusterAdmin": "クラスター管理者の認証情報を許可する",
-    "allowClusterAdminWarning": "セキュリティが弱まります。この認証情報はクラスター内で何でも実行できます。lrail clusters rbac で作成した名前空間限定のRoleを推奨します。ランタイム設定 k8s.allow_cluster_admin が有効な間のみ機能します。",
+    "allowClusterAdminWarning": "セキュリティが弱まります。この認証情報はクラスター内で何でも実行できます。{{cliName}} clusters rbac で作成した名前空間限定のRoleを推奨します。ランタイム設定 k8s.allow_cluster_admin が有効な間のみ機能します。",
     "local": "このクラスターはローカルまたはプライベートアドレスで動作しています",
     "localHint": "試験的機能です。このマシンまたはプライベートネットワーク上のクラスター専用です。",
     "localDisabled": "ローカルクラスターは無効です。",
@@ -113,7 +113,7 @@
     "pullSecretNone": "なし (公開イメージ)",
     "pullSecretMismatch": "イメージは {{image}} にありますが、{{name}} は {{secret}} 用です。",
     "pullSecretNoneStored": "保存済みのプルシークレットがありません。下のプルシークレットで追加してください。",
-    "namespaceCreateHint": "サービスアカウントは namespace を作成できません。ロールの作成時に指定した namespace にデプロイしてください (lrail clusters rbac --namespace NS)。デフォルトの namespace か levelrail ラベル付きでない限り、k8s.allowed_namespaces への追加も必要です。",
+    "namespaceCreateHint": "サービスアカウントは namespace を作成できません。ロールの作成時に指定した namespace にデプロイしてください ({{cliName}} clusters rbac --namespace NS)。デフォルトの namespace か levelrail ラベル付きでない限り、k8s.allowed_namespaces への追加も必要です。",
     "advanced": "詳細設定",
     "readinessPath": "レディネスパス",
     "readinessPathPlaceholder": "/healthz",
@@ -360,7 +360,7 @@
     "iamSummary": "どの IAM 権限が必要ですか?",
     "iamToken": "ログイントークン自体のために、キーに IAM ポリシーは不要です。専用で最小権限の IAM ユーザーまたはロールのアクセスキーを作成してください。",
     "iamMap": "そのプリンシパルを EKS アクセスエントリで Kubernetes にマッピングします (aws eks create-access-entry の後、1つの namespace に限定したアクセスポリシーを関連付けます)。古いクラスターでは aws-auth ConfigMap の mapUsers または mapRoles エントリを使います。",
-    "iamBind": "その Kubernetes ユーザーまたはグループを、levelrail-cli clusters rbac で作成した namespace 単位の Role にバインドしてください。"
+    "iamBind": "その Kubernetes ユーザーまたはグループを、{{cliName}} clusters rbac で作成した namespace 単位の Role にバインドしてください。"
   },
   "gke": {
     "title": "Google GKE クラスターを接続",
@@ -384,7 +384,7 @@
     "hostRefused": "Levelrail はこのサーバーホストを拒否しました。IP アドレスであるか .gke.goog で終わるか、ランタイム設定 k8s.gke_any_server_host が有効である必要があります。",
     "iamSummary": "どの権限が必要ですか?",
     "iamRole": "専用のサービスアカウントに、プロジェクトの roles/container.clusterViewer ロールのみを付与し、それより広い権限は与えないでください。クラスター管理者ロールは避けてください。",
-    "iamBind": "そのサービスアカウントのメールアドレスを User サブジェクトとして、levelrail-cli clusters rbac で作成した namespace 単位の Role にバインドしてください。日常の権限は Kubernetes RBAC で付与されます。"
+    "iamBind": "そのサービスアカウントのメールアドレスを User サブジェクトとして、{{cliName}} clusters rbac で作成した namespace 単位の Role にバインドしてください。日常の権限は Kubernetes RBAC で付与されます。"
   },
   "aks": {
     "title": "Azure AKS クラスターを接続",
@@ -410,7 +410,7 @@
     "iamEntra": "クラスターで Microsoft Entra ID 統合 (AKS マネージド Entra ID) が有効になっている必要があります。ローカルアカウントと従来の統合では、これらのトークンは受け付けられません。",
     "iamPrincipal": "専用のサービスプリンシパルを作成し、そのクライアントシークレットはバージョン管理に含めないでください。期限が切れる前にローテーションしてください。",
     "iamRole": "クラスターで Azure ロール Azure Kubernetes Service RBAC Cluster User を付与してください。このロールはサインインのみを許可します。RBAC Admin や Cluster Admin ロールは避けてください。",
-    "iamBind": "サービスプリンシパルのオブジェクト ID を User サブジェクトとして、levelrail-cli clusters rbac で作成した namespace 単位の Role にバインドしてください。日常の権限は Kubernetes RBAC で付与されます。"
+    "iamBind": "サービスプリンシパルのオブジェクト ID を User サブジェクトとして、{{cliName}} clusters rbac で作成した namespace 単位の Role にバインドしてください。日常の権限は Kubernetes RBAC で付与されます。"
   },
   "workloads": {
     "title": "このクラスター内のその他のワークロード",

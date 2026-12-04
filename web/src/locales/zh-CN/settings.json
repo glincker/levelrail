@@ -478,7 +478,7 @@
       },
       "cli-access": {
         "title": "CLI 访问",
-        "description": "批准或拒绝通过 levelrail-cli auth login 发起的登录。"
+        "description": "批准或拒绝通过 {{cliName}} auth login 发起的登录。"
       },
       "api-explorer": {
         "title": "API 浏览器",
@@ -1846,7 +1846,14 @@
       "cleared": "{{email}} 可以使用其当前密码登录。"
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "重置双重验证",
+      "body": "移除 {{email}} 的验证器和恢复代码,并退出其所有会话。",
+      "confirm": "重置",
+      "stepUp": "请确认是你本人以重置双重验证",
+      "done": "已重置 {{email}} 的双重验证"
+    }
   },
   "cliAccessPage": {
     "eyebrow": "访问",
@@ -1893,7 +1900,8 @@
       "install": {
         "title": "在你的电脑上安装 CLI",
         "body": "不是在服务器上。这是适用于你的笔记本电脑或 CI runner 的小型客户端二进制文件，与控制平面的安装相互独立。",
-        "note": "无需 root，安装到 ~/.local/bin。目前仅支持 macOS 和 Linux；在 Windows 上，请在 WSL 中运行。"
+        "note": "无需 root，安装到 ~/.local/bin。目前仅支持 macOS 和 Linux；在 Windows 上，请在 WSL 中运行。",
+        "alias": "{{cliName}} 是简称，{{cliLongName}} 同样可用。"
       },
       "point": {
         "title": "将其指向此服务器",
@@ -2095,7 +2103,9 @@
       "useAuthCode": "使用验证器代码",
       "useRecoveryCode": "使用恢复码",
       "disableAction": "停用",
-      "disabling": "停用中..."
+      "disabling": "停用中...",
+      "download": "下载",
+      "closeWarning": "这些代码不会再次显示。请先复制或下载，然后再次关闭。"
     },
     "photo": {
       "upload": "Upload photo",

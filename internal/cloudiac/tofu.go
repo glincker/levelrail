@@ -247,7 +247,7 @@ func (e *TofuEngine) begin(ctx context.Context, step Step, spec ModuleSpec, cred
 			ids = append(ids, fmt.Sprint(q.ID))
 		}
 		return fail(stepErr(step, ErrQuarantineHeld, "this stack has quarantined state ("+strings.Join(ids, ", ")+
-			"); recover it with levelrail stack cloud-state recover before the next plan or apply", ErrStateQuarantined))
+			"); recover it with the CLI command stack cloud-state recover before the next plan or apply", ErrStateQuarantined))
 	}
 	if s.state, s.version, err = d.State.Load(ctx, s.account, s.stack); err != nil {
 		return fail(stepErr(step, ErrInternal, "load state: "+err.Error(), err))

@@ -58,7 +58,7 @@
     "dismissed": "Скрыто. Запись остаётся в журнале аудита.",
     "viewAudit": "Открыть записи аудита",
     "emptyTitle": "Нет ожидающих входов через CLI",
-    "emptyBody": "Выполните levelrail-cli auth login --device в терминале, и код появится здесь."
+    "emptyBody": "Выполните {{cliName}} auth login --device в терминале, и код появится здесь."
   },
   "panel": {
     "title": "Требует внимания",

@@ -1,4 +1,6 @@
 import { renderHook, act } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { ApiError } from '../lib/apiError'
 
@@ -24,7 +26,12 @@ describe('useDeployTemplateNow', () => {
     mutate.mockImplementation(
       (_id: string, o: { onError: (e: ApiError) => void }) => o.onError(error),
     )
-    const { result } = renderHook(() => useDeployTemplateNow())
+    const client = new QueryClient()
+    const { result } = renderHook(() => useDeployTemplateNow(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    })
     act(() => {
       result.current.deploy('x')
     })

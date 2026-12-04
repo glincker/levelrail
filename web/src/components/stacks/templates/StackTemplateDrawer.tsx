@@ -209,7 +209,7 @@ function DrawerBody({ template }: Readonly<{ template: StackTemplateDetail }>) {
         </p>
         <CodeBlock
           code={stackTemplateCommands(
-            brand.BinaryName,
+            brand,
             template.id,
             effective,
             template.secret_names,

@@ -494,7 +494,7 @@
       },
       "cli-access": {
         "title": "Acesso da CLI",
-        "description": "Aprove ou negue logins iniciados com levelrail-cli auth login."
+        "description": "Aprove ou negue logins iniciados com {{cliName}} auth login."
       },
       "api-explorer": {
         "title": "Explorador de API",
@@ -1904,7 +1904,14 @@
       "cleared": "{{email}} pode fazer login com a senha atual."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Redefinir duas etapas",
+      "body": "Remove o autenticador e os códigos de recuperação de {{email}} e encerra todas as sessões.",
+      "confirm": "Redefinir duas etapas",
+      "stepUp": "confirme que é você para redefinir a verificação em duas etapas",
+      "done": "Verificação em duas etapas redefinida para {{email}}"
+    }
   },
   "cliAccessPage": {
     "eyebrow": "Acesso",
@@ -1955,7 +1962,8 @@
       "install": {
         "title": "Instale a CLI no seu computador",
         "body": "Não no servidor. É um pequeno binário cliente para o seu notebook ou runner de CI, separado da instalação do control plane.",
-        "note": "Não precisa de root, instala em ~/.local/bin. Somente macOS e Linux por enquanto; no Windows, execute isto a partir do WSL."
+        "note": "Não precisa de root, instala em ~/.local/bin. Somente macOS e Linux por enquanto; no Windows, execute isto a partir do WSL.",
+        "alias": "{{cliName}} é o nome curto. {{cliLongName}} também funciona."
       },
       "point": {
         "title": "Aponte para este servidor",
@@ -2163,7 +2171,9 @@
       "useAuthCode": "Usar código do autenticador",
       "useRecoveryCode": "Usar um código de recuperação",
       "disableAction": "Desativar",
-      "disabling": "Desativando..."
+      "disabling": "Desativando...",
+      "download": "Baixar",
+      "closeWarning": "Esses códigos não serão mostrados de novo. Copie ou baixe antes e feche novamente."
     },
     "photo": {
       "upload": "Upload photo",

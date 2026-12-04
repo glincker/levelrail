@@ -1,53 +1,96 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useForgotPassword } from '../queries/passwordReset'
+import { brandQueryOptions } from '../queries/brand'
+import { loginOptionsQueryOptions } from '../queries/signIn'
+import { CopyLine } from './LockedOutDialog'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Field, FieldLabel } from './ui/field'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 
-// The response is always the same generic success regardless of
-// whether the email matched an account, so this form never tries to
-// guess or validate the address beyond "non-empty".
+// Static for everyone, so it can say nothing about whether an account exists.
+function OtherWaysIn() {
+  const { t } = useTranslation('signIn')
+  const brand = useQuery(brandQueryOptions())
+  const bin = brand.data?.BinaryName || 'server-binary'
+  return (
+    <div className="space-y-2 text-sm text-muted-foreground">
+      <p>{t('forgot.otherWaysAdmin')}</p>
+      <p>{t('forgot.otherWaysHost')}</p>
+      <CopyLine
+        value={`sudo ${bin} recover-admin --username <your username>`}
+      />
+      <p>{t('forgot.resetTwoFactor')}</p>
+    </div>
+  )
+}
+
+// The server answers the same way whether or not an account matched, so this form never guesses.
 export function ForgotPasswordForm() {
-  const [email, setEmail] = useState('')
+  const { t } = useTranslation('signIn')
+  const [identifier, setIdentifier] = useState('')
+  const options = useQuery(loginOptionsQueryOptions())
   const forgotPassword = useForgotPassword()
+
+  if (options.isPending) {
+    return (
+      <p className="text-sm text-muted-foreground">{t('forgot.checking')}</p>
+    )
+  }
+
+  // Unknown counts as unavailable: never promise a message this server may not send.
+  if (options.data?.email_configured !== true) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-foreground">{t('forgot.unavailable')}</p>
+        <OtherWaysIn />
+      </div>
+    )
+  }
 
   return (
     <form
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault()
-        forgotPassword.mutate(email)
+        forgotPassword.mutate(identifier.trim())
       }}
     >
-      <p className="text-sm text-muted-foreground">
-        Enter your account email and, if it matches, a password reset link will
-        be sent to it.
-      </p>
+      <p className="text-sm text-muted-foreground">{t('forgot.hint')}</p>
 
       <Field>
-        <FieldLabel htmlFor="forgot-password-email">Email</FieldLabel>
+        <FieldLabel htmlFor="forgot-password-identifier">
+          {t('forgot.identifier')}
+        </FieldLabel>
         <Input
-          id="forgot-password-email"
-          name="email"
-          type="email"
+          id="forgot-password-identifier"
+          name="username"
+          type="text"
           required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          value={identifier}
+          onChange={(e) => {
+            setIdentifier(e.target.value)
+          }}
           disabled={forgotPassword.isPending || forgotPassword.isSuccess}
         />
       </Field>
 
       {forgotPassword.isSuccess ? (
-        <Alert>
-          <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
-          <AlertTitle>Check your email</AlertTitle>
-          <AlertDescription>
-            If that email matches an account, a reset link is on its way.
-          </AlertDescription>
-        </Alert>
+        <>
+          <Alert>
+            <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
+            <AlertTitle>{t('forgot.received')}</AlertTitle>
+            <AlertDescription>{t('forgot.receivedBody')}</AlertDescription>
+          </Alert>
+          <OtherWaysIn />
+        </>
       ) : forgotPassword.isError ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
@@ -60,7 +103,7 @@ export function ForgotPasswordForm() {
         className="w-full"
         disabled={forgotPassword.isPending || forgotPassword.isSuccess}
       >
-        {forgotPassword.isPending ? 'Sending...' : 'Send reset link'}
+        {forgotPassword.isPending ? t('forgot.sending') : t('forgot.send')}
       </Button>
     </form>
   )

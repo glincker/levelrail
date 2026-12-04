@@ -179,7 +179,9 @@
       "source": "Impossible de connecter le dépôt",
       "build": "Impossible de démarrer le build"
     },
-    "failedResume": "L'enregistrement de l'app existe. Appuyez sur Déployer pour reprendre là où cela s'est arrêté."
+    "failedResume": "L'enregistrement de l'app existe. Appuyez sur Déployer pour reprendre là où cela s'est arrêté.",
+    "freeDisk": "Libérer de l'espace disque",
+    "openApp": "Ouvrir l'application"
   },
   "toast": {
     "created": "Création de \"{{name}}\".",

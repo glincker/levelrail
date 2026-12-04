@@ -31,6 +31,8 @@ import { myCredentialsKey, useCliTokenRows } from '../../queries/myCredentials'
 import { useRevokeToken } from '../../queries/tokens'
 import { RotateCliTokenDialog } from './RotateCliTokenDialog'
 import type { TokenResource } from '../../types/token'
+import { clientName } from '../../lib/cliCommand'
+import { cliSnippets } from '../../lib/cliSnippets'
 
 const STATUS_DOT: Record<CliStatus, string> = {
   active: 'bg-tone-success-solid',
@@ -284,12 +286,12 @@ function tryLines(
 ): TerminalLine[] {
   // Each one is a real subcommand of the CLI (see its --help).
   const rows: [TryKey, string][] = [
-    ['status', `${bin} status`],
-    ['list', `${bin} apps list`],
-    ['logs', `${bin} apps logs ${app} --follow`],
-    ['wait', `${bin} apps wait ${app}`],
-    ['open', `${bin} open ${app}`],
-    ['up', `${bin} up`],
+    ['status', cliSnippets.status(bin)],
+    ['list', cliSnippets.appsList(bin)],
+    ['logs', cliSnippets.logs(app, bin)],
+    ['wait', cliSnippets.wait(app, bin)],
+    ['open', cliSnippets.open(app, bin)],
+    ['up', cliSnippets.up(bin)],
   ]
   return rows.flatMap(([key, cmd]): TerminalLine[] => [
     { kind: 'comment', text: label(key) },
@@ -331,7 +333,7 @@ export default function CliCommandCenter({
   // Connected: lead with the CLIs and fold install and connect away.
   const showSetup = setupOpen ?? connected === 0
   const app = apps.data?.[0]?.name ?? '<app>'
-  const tryText = tryLines(brand.BinaryName, app, (key) =>
+  const tryText = tryLines(clientName(brand), app, (key) =>
     t(`cliModal.commands.${key}`),
   )
   const allText = [
@@ -358,6 +360,9 @@ export default function CliCommandCenter({
         )}
       >
         <InstallBlock windows={windows} />
+        <p className="text-xs text-muted-foreground">
+          {t('cliModal.install.alias')}
+        </p>
       </Step>
       <Step
         n={2}

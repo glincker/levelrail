@@ -268,7 +268,7 @@ function ChecklistRow({
         ) : null}
         {item.status === 'fail' && item.fix?.cli ? (
           <p className="font-mono text-xs text-muted-foreground">
-            {t('checklist.cli')}: {cliCommand(brand.BinaryName, item.fix.cli)}
+            {t('checklist.cli')}: {cliCommand(brand, item.fix.cli)}
           </p>
         ) : null}
       </div>

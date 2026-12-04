@@ -563,6 +563,11 @@ func (s *bootState) startSchedulers() {
 	go sweepOrphanPreviewsOnce(ctx, logger, apiRouter)
 	go runStaticOrphanSweep(ctx, logger, apiRouter)
 	go func() {
+		if err := apiRouter.RunLANOpenSweeper(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("network opening sweeper stopped", slog.String("error", err.Error()))
+		}
+	}()
+	go func() {
 		if err := apiRouter.RunPreviewSweeper(ctx, previewSweepInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("preview sweeper stopped", slog.String("error", err.Error()))
 		}

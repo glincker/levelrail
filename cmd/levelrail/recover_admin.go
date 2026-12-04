@@ -20,17 +20,23 @@ import (
 
 const defaultRecoverAdminUsername = "admin"
 
+type recoverAdminOptions struct {
+	username, password string
+	reset2FA           bool
+}
+
 // parseRecoverAdminArgs parses `levelrail recover-admin` flags. An empty
 // returned password means the caller should generate one: there is no
 // sentinel string for "generate," an empty flag value already means that.
-func parseRecoverAdminArgs(args []string) (username, password string, err error) {
+func parseRecoverAdminArgs(args []string) (opts recoverAdminOptions, err error) {
 	fs := flag.NewFlagSet("recover-admin", flag.ContinueOnError)
 	usernameFlag := fs.String("username", defaultRecoverAdminUsername, "admin username to set")
 	passwordFlag := fs.String("password", "", "admin password to set (generated if omitted)")
+	reset2FA := fs.Bool("reset-2fa", false, "also remove two-factor authentication from this account")
 	if err := fs.Parse(args); err != nil {
-		return "", "", err
+		return recoverAdminOptions{}, err
 	}
-	return *usernameFlag, *passwordFlag, nil
+	return recoverAdminOptions{username: *usernameFlag, password: *passwordFlag, reset2FA: *reset2FA}, nil
 }
 
 // generateRandomPassword returns a URL-safe password built from 24 random bytes.
@@ -110,6 +116,32 @@ func retireRecoveredSignIn(ctx context.Context, db *store.DB, username string) e
 	return nil
 }
 
+const auditActionRecoverReset2FA = "account.2fa_reset_by_host"
+
+// resetRecoveredSecondFactor removes the account's second factor and audits it.
+// Host only: no HTTP route reaches this.
+func resetRecoveredSecondFactor(ctx context.Context, db *store.DB, username string) error {
+	user, err := db.GetUserByEmail(ctx, username)
+	if err != nil {
+		return fmt.Errorf("load recovered user: %w", err)
+	}
+	if err := authengine.RemoveSecondFactor(ctx, db.DB, user.ID); err != nil {
+		return fmt.Errorf("remove two-factor authentication: %w", err)
+	}
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		return fmt.Errorf("audit id: %w", err)
+	}
+	if err := db.SaveAuditEntry(ctx, store.AuditEntry{
+		ID: id, ActorType: "host", ActorID: "recover-admin", ActorName: "recover-admin",
+		Ability: api.AbilityRoot, Method: "CLI", Path: "recover-admin --reset-2fa/" + user.ID, StatusCode: 200,
+		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: "cli", Action: auditActionRecoverReset2FA,
+	}); err != nil {
+		return fmt.Errorf("two-factor removed but audit write failed: %w", err)
+	}
+	return nil
+}
+
 // newRecoveredUserID mints an opaque ID matching internal/api's own
 // randomOpaqueID shape, duplicated here since that helper isn't exported.
 func newRecoveredUserID() (string, error) {
@@ -123,10 +155,11 @@ func newRecoveredUserID() (string, error) {
 // runRecoverAdmin takes openStore as a parameter so tests can use an isolated store.
 // It cannot invalidate the running server's in-memory sessions, so restart the container to revoke them.
 func runRecoverAdmin(ctx context.Context, logger *slog.Logger, args []string, stdout io.Writer, openStore func(context.Context) (*store.DB, error)) error {
-	username, password, err := parseRecoverAdminArgs(args)
+	opts, err := parseRecoverAdminArgs(args)
 	if err != nil {
 		return fmt.Errorf("parse recover-admin args: %w", err)
 	}
+	username, password := opts.username, opts.password
 
 	generated := password == ""
 	if generated {
@@ -157,7 +190,17 @@ func runRecoverAdmin(ctx context.Context, logger *slog.Logger, args []string, st
 	}
 	_, _ = fmt.Fprintln(stdout, "pending sign-in requests, trusted browsers and signin:approve tokens for this account were cleared.")
 
+	if opts.reset2FA {
+		if err := resetRecoveredSecondFactor(ctx, db, username); err != nil {
+			return err
+		}
+		_, _ = fmt.Fprintln(stdout, "two-factor authentication REMOVED from this account (authenticator and recovery codes). Passkeys are kept. Enable two-factor again after signing in.")
+	} else {
+		_, _ = fmt.Fprintln(stdout, "two-factor authentication was left unchanged. Lost your authenticator and recovery codes? Run again with --reset-2fa.")
+	}
+
 	logger.Warn("admin account recovered",
+		slog.Bool("two_factor_reset", opts.reset2FA),
 		slog.String("username", username),
 		slog.Bool("password_generated", generated),
 	)

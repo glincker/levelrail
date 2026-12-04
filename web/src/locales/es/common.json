@@ -689,6 +689,10 @@
       "approve": {
         "title": "Aprobar un inicio de sesión en espera",
         "body": "Usa el identificador de la solicitud y el número que aparece en la pantalla de aprobación del navegador nuevo."
+      },
+      "twofactor": {
+        "title": "Perdiste tu autenticador",
+        "body": "Restablece la contraseña y quita la verificación en dos pasos de esa cuenta."
       }
     }
   },
@@ -712,6 +716,12 @@
       "installation": "Instalación",
       "credentials": "Credenciales de la aplicación"
     }
+  },
+  "boot": {
+    "unreachableTitle": "No se puede contactar con el servidor",
+    "unreachableBody": "No se pudo comprobar tu sesión. Asegúrate de que el servidor esté en marcha e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "retrying": "Reintentando..."
   },
   "pageLoading": {
     "label": "Cargando página"

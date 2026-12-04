@@ -502,7 +502,7 @@
       },
       "cli-access": {
         "title": "Доступ CLI",
-        "description": "Подтверждайте или отклоняйте входы, начатые через levelrail-cli auth login."
+        "description": "Подтверждайте или отклоняйте входы, начатые через {{cliName}} auth login."
       },
       "api-explorer": {
         "title": "Обозреватель API",
@@ -1940,7 +1940,14 @@
     "pendingCount_one": "{{count}} pending",
     "pendingCount_other": "{{count}} pending",
     "pendingCount_few": "{{count}} pending",
-    "pendingCount_many": "{{count}} pending"
+    "pendingCount_many": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Сбросить двухфакторную защиту",
+      "body": "Удаляет аутентификатор и коды восстановления {{email}} и завершает все сеансы.",
+      "confirm": "Сбросить",
+      "stepUp": "подтвердите личность, чтобы сбросить двухфакторную защиту",
+      "done": "Двухфакторная защита сброшена для {{email}}"
+    }
   },
   "cliAccessPage": {
     "eyebrow": "Доступ",
@@ -1993,7 +2000,8 @@
       "install": {
         "title": "Установите CLI на свой компьютер",
         "body": "Не на сервер. Это небольшой клиентский бинарник для вашего ноутбука или CI-раннера, отдельный от установки панели управления.",
-        "note": "Root не нужен, устанавливается в ~/.local/bin. Сейчас только macOS и Linux, в Windows запускайте из WSL."
+        "note": "Root не нужен, устанавливается в ~/.local/bin. Сейчас только macOS и Linux, в Windows запускайте из WSL.",
+        "alias": "{{cliName}}: короткое имя. {{cliLongName}} тоже работает."
       },
       "point": {
         "title": "Укажите этот сервер",
@@ -2204,7 +2212,9 @@
       "useAuthCode": "Использовать код аутентификатора",
       "useRecoveryCode": "Использовать резервный код",
       "disableAction": "Отключить",
-      "disabling": "Отключение..."
+      "disabling": "Отключение...",
+      "download": "Скачать",
+      "closeWarning": "Эти коды больше не будут показаны. Сначала скопируйте или скачайте их, затем закройте ещё раз."
     },
     "photo": {
       "upload": "Upload photo",

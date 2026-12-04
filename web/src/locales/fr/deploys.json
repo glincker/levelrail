@@ -437,7 +437,7 @@
     "environmentLabel": "Nom de l'environnement GitHub",
     "deploymentsLabel": "Enregistrer les deployments GitHub",
     "checksLabel": "Publier un check run",
-    "snippetHint": "Utilisez glincker/levelrail/integrations/github-action dans votre workflow, ou exécutez levelrail-cli apps github-actions get {{app}}.",
+    "snippetHint": "Utilisez glincker/levelrail/integrations/github-action dans votre workflow, ou exécutez {{cliName}} apps github-actions get {{app}}.",
     "save": "Enregistrer",
     "toast": {
       "saved": "Rapports GitHub Actions enregistrés.",

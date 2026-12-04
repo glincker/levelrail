@@ -135,9 +135,7 @@ export function ResilienceReportCard() {
         <details className="text-xs text-muted-foreground">
           <summary className="cursor-pointer">{t('cli.summary')}</summary>
           <p className="mt-2">
-            <code>
-              {cliCommand(brand.BinaryName, 'bench chaos run all --record')}
-            </code>
+            <code>{cliCommand(brand, 'bench chaos run all --record')}</code>
           </p>
           <p>{t('cli.note')}</p>
         </details>

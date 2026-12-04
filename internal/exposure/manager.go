@@ -87,6 +87,9 @@ func (m *Manager) runner(bin string) Runner {
 	return m.run
 }
 
+// Unsupported reports a platform that has no DOCKER-USER chain at all, as opposed to one that failed to answer.
+func (m *Manager) Unsupported() bool { return m.goos != "linux" }
+
 // Prefix returns the rule comment prefix this manager owns.
 func (m *Manager) Prefix() string { return m.prefix }
 
