@@ -1,0 +1,57 @@
+{
+  "title": "Central de atualizações",
+  "subtitle": "Atualizações pendentes por classe. Somente leitura: aplique cada uma na página de origem.",
+  "source": "Abrir página de origem",
+  "counts": "{{pending}} pendentes, {{unknown}} desconhecidos, {{checked}} verificados",
+  "total": {
+    "pending_one": "{{count}} atualização pendente",
+    "pending_other": "{{count}} atualizações pendentes",
+    "unknown_one": "{{count}} não pôde ser verificado",
+    "unknown_other": "{{count}} não puderam ser verificados"
+  },
+  "class": {
+    "platform": "Plano de controle",
+    "agents": "Agentes dos nós",
+    "os": "Pacotes do sistema",
+    "databases": "Bancos de dados",
+    "images": "Imagens de apps",
+    "templates": "Modelos"
+  },
+  "status": {
+    "pending": "Pendente",
+    "up_to_date": "Atualizado",
+    "unknown": "Desconhecido",
+    "none": "Nada a verificar",
+    "no_access": "Sem acesso"
+  },
+  "risk": {
+    "high": "Risco alto",
+    "medium": "Risco médio",
+    "unknown": "Risco desconhecido",
+    "low": "Risco baixo"
+  },
+  "undo": {
+    "restore_point": "Desfazer: ponto de restauração",
+    "backup": "Desfazer: backup",
+    "redeploy_previous": "Desfazer: reimplantar a anterior",
+    "none": "Não há como desfazer",
+    "unknown": "Desfazer desconhecido"
+  },
+  "filter": {
+    "class": "Classe",
+    "allClasses_one": "Todas as classes ({{count}})",
+    "allClasses_other": "Todas as classes ({{count}})",
+    "risk": "Risco",
+    "allRisks": "Todos os riscos"
+  },
+  "empty": {
+    "title": "Nenhum item pendente corresponde",
+    "description": "Nada pendente corresponde a estes filtros.",
+    "unchecked": "Algumas coisas não puderam ser verificadas, então isso não significa que tudo está atualizado.",
+    "clear": "Limpar filtros"
+  },
+  "error": {
+    "title": "Não foi possível carregar as atualizações",
+    "retry": "Tentar novamente"
+  }
+}

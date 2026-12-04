@@ -1,0 +1,57 @@
+{
+  "title": "Update center",
+  "subtitle": "Pending updates by class. Read only: apply each one from its source page.",
+  "source": "Open source page",
+  "counts": "{{pending}} pending, {{unknown}} unknown, {{checked}} checked",
+  "total": {
+    "pending_one": "{{count}} pending update",
+    "pending_other": "{{count}} pending updates",
+    "unknown_one": "{{count}} could not be checked",
+    "unknown_other": "{{count}} could not be checked"
+  },
+  "class": {
+    "platform": "Control plane",
+    "agents": "Node agents",
+    "os": "OS packages",
+    "databases": "Databases",
+    "images": "App images",
+    "templates": "Templates"
+  },
+  "status": {
+    "pending": "Pending",
+    "up_to_date": "Up to date",
+    "unknown": "Unknown",
+    "none": "Nothing to check",
+    "no_access": "No access"
+  },
+  "risk": {
+    "high": "High risk",
+    "medium": "Medium risk",
+    "unknown": "Unknown risk",
+    "low": "Low risk"
+  },
+  "undo": {
+    "restore_point": "Undo: restore point",
+    "backup": "Undo: backup",
+    "redeploy_previous": "Undo: redeploy previous",
+    "none": "No way to undo",
+    "unknown": "Undo unknown"
+  },
+  "filter": {
+    "class": "Class",
+    "allClasses_one": "All classes ({{count}})",
+    "allClasses_other": "All classes ({{count}})",
+    "risk": "Risk",
+    "allRisks": "All risks"
+  },
+  "empty": {
+    "title": "No pending items match",
+    "description": "Nothing pending matches these filters.",
+    "unchecked": "Some things could not be checked, so this does not mean everything is up to date.",
+    "clear": "Clear filters"
+  },
+  "error": {
+    "title": "Could not load updates",
+    "retry": "Retry"
+  }
+}

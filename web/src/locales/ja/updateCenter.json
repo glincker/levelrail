@@ -1,0 +1,57 @@
+{
+  "title": "アップデートセンター",
+  "subtitle": "保留中の更新を種類別に表示します。読み取り専用です。適用は各元ページで行います。",
+  "source": "元ページを開く",
+  "counts": "保留 {{pending}}、不明 {{unknown}}、確認済み {{checked}}",
+  "total": {
+    "pending_one": "保留中の更新 {{count}} 件",
+    "pending_other": "保留中の更新 {{count}} 件",
+    "unknown_one": "確認できなかった項目 {{count}} 件",
+    "unknown_other": "確認できなかった項目 {{count}} 件"
+  },
+  "class": {
+    "platform": "コントロールプレーン",
+    "agents": "ノードエージェント",
+    "os": "OS パッケージ",
+    "databases": "データベース",
+    "images": "アプリイメージ",
+    "templates": "テンプレート"
+  },
+  "status": {
+    "pending": "保留中",
+    "up_to_date": "最新",
+    "unknown": "不明",
+    "none": "確認対象なし",
+    "no_access": "アクセス権なし"
+  },
+  "risk": {
+    "high": "高リスク",
+    "medium": "中リスク",
+    "unknown": "リスク不明",
+    "low": "低リスク"
+  },
+  "undo": {
+    "restore_point": "戻す方法: 復元ポイント",
+    "backup": "戻す方法: バックアップ",
+    "redeploy_previous": "戻す方法: 以前の版を再デプロイ",
+    "none": "元に戻せません",
+    "unknown": "戻す方法は不明"
+  },
+  "filter": {
+    "class": "種類",
+    "allClasses_one": "すべての種類 ({{count}})",
+    "allClasses_other": "すべての種類 ({{count}})",
+    "risk": "リスク",
+    "allRisks": "すべてのリスク"
+  },
+  "empty": {
+    "title": "一致する保留項目はありません",
+    "description": "この条件に一致する保留中の更新はありません。",
+    "unchecked": "確認できなかった項目があるため、すべてが最新という意味ではありません。",
+    "clear": "絞り込みを解除"
+  },
+  "error": {
+    "title": "更新を読み込めませんでした",
+    "retry": "再試行"
+  }
+}
