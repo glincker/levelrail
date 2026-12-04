@@ -166,7 +166,7 @@ func writeFields(b *strings.Builder, root, spec node, prefix string) {
 			r = "yes"
 		}
 		desc, _ := p["description"].(string)
-		desc = strings.ReplaceAll(strings.ReplaceAll(desc, "|", "/"), "\n", " ")
+		desc = escapeMDX(strings.ReplaceAll(strings.ReplaceAll(desc, "|", "/"), "\n", " "))
 		fmt.Fprintf(b, "| `%s.%s` | %s | %s | %s |\n", prefix, n, typeOf(root, p), r, desc)
 	}
 }
@@ -204,4 +204,13 @@ func typeOf(root, p node) string {
 		return "any"
 	}
 	return t
+}
+
+// escapeMDX keeps a bare angle bracket outside code from being read as a tag by the docs site.
+func escapeMDX(s string) string {
+	parts := strings.Split(s, "`")
+	for i := 0; i < len(parts); i += 2 {
+		parts[i] = strings.ReplaceAll(parts[i], "<", "&lt;")
+	}
+	return strings.Join(parts, "`")
 }

@@ -182,7 +182,7 @@ No fields.
 | --- | --- | --- | --- |
 | `spec.app` | string | yes | Name of the app the rule watches. |
 | `spec.channel` | string | no | Notification channel to alert. |
-| `spec.comparator` | string | no | Comparison of the metric against threshold: >, <, >= or <=. Required for threshold rules and ignored by other kinds. |
+| `spec.comparator` | string | no | Comparison of the metric against threshold: >, &lt;, >= or &lt;=. Required for threshold rules and ignored by other kinds. |
 | `spec.enabled` | boolean | no | Whether the rule is active. |
 | `spec.for` | string | no | How long the condition must hold before alerting. |
 | `spec.metric` | string | no | Metric the rule evaluates. |
