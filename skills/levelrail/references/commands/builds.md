@@ -20,6 +20,7 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds guardrails [show] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -39,7 +40,11 @@ an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
 (root or admin), --reclaim trims one app now. pause and drain hold new builds
 in the queue (running builds finish), resume starts them again, and kill-all
-cancels every queued and running build after a password step-up. runner shows\nor sets where an app builds: control_plane never sends its builds to a node,\nnode needs --node (--pin refuses any other runner), auto lets the router choose.
+cancels every queued and running build after a password step-up. guardrails shows
+what each build server can take and whether the limits are safe, custom or
+danger. runner shows
+or sets where an app builds: control_plane never sends its builds to a node,
+node needs --node (--pin refuses any other runner), auto lets the router choose.
 ```
 
 ## levelrail-cli builds cache
@@ -60,6 +65,7 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds guardrails [show] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -79,7 +85,11 @@ an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
 (root or admin), --reclaim trims one app now. pause and drain hold new builds
 in the queue (running builds finish), resume starts them again, and kill-all
-cancels every queued and running build after a password step-up. runner shows\nor sets where an app builds: control_plane never sends its builds to a node,\nnode needs --node (--pin refuses any other runner), auto lets the router choose.
+cancels every queued and running build after a password step-up. guardrails shows
+what each build server can take and whether the limits are safe, custom or
+danger. runner shows
+or sets where an app builds: control_plane never sends its builds to a node,
+node needs --node (--pin refuses any other runner), auto lets the router choose.
 ```
 
 ## levelrail-cli builds drivers
@@ -100,6 +110,7 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds guardrails [show] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -119,7 +130,11 @@ an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
 (root or admin), --reclaim trims one app now. pause and drain hold new builds
 in the queue (running builds finish), resume starts them again, and kill-all
-cancels every queued and running build after a password step-up. runner shows\nor sets where an app builds: control_plane never sends its builds to a node,\nnode needs --node (--pin refuses any other runner), auto lets the router choose.
+cancels every queued and running build after a password step-up. guardrails shows
+what each build server can take and whether the limits are safe, custom or
+danger. runner shows
+or sets where an app builds: control_plane never sends its builds to a node,
+node needs --node (--pin refuses any other runner), auto lets the router choose.
 ```
 
 ## levelrail-cli builds placement
@@ -140,6 +155,7 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds guardrails [show] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -159,7 +175,11 @@ an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
 (root or admin), --reclaim trims one app now. pause and drain hold new builds
 in the queue (running builds finish), resume starts them again, and kill-all
-cancels every queued and running build after a password step-up. runner shows\nor sets where an app builds: control_plane never sends its builds to a node,\nnode needs --node (--pin refuses any other runner), auto lets the router choose.
+cancels every queued and running build after a password step-up. guardrails shows
+what each build server can take and whether the limits are safe, custom or
+danger. runner shows
+or sets where an app builds: control_plane never sends its builds to a node,
+node needs --node (--pin refuses any other runner), auto lets the router choose.
 ```
 
 ## levelrail-cli builds runners
@@ -180,6 +200,7 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds guardrails [show] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -199,7 +220,11 @@ an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
 (root or admin), --reclaim trims one app now. pause and drain hold new builds
 in the queue (running builds finish), resume starts them again, and kill-all
-cancels every queued and running build after a password step-up. runner shows\nor sets where an app builds: control_plane never sends its builds to a node,\nnode needs --node (--pin refuses any other runner), auto lets the router choose.
+cancels every queued and running build after a password step-up. guardrails shows
+what each build server can take and whether the limits are safe, custom or
+danger. runner shows
+or sets where an app builds: control_plane never sends its builds to a node,
+node needs --node (--pin refuses any other runner), auto lets the router choose.
 ```
 
 ## levelrail-cli builds runners elastic
@@ -220,6 +245,7 @@ Usage:
   levelrail-cli builds queue [--json]
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
+  levelrail-cli builds guardrails [show] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -239,6 +265,10 @@ an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
 (root or admin), --reclaim trims one app now. pause and drain hold new builds
 in the queue (running builds finish), resume starts them again, and kill-all
-cancels every queued and running build after a password step-up. runner shows\nor sets where an app builds: control_plane never sends its builds to a node,\nnode needs --node (--pin refuses any other runner), auto lets the router choose.
+cancels every queued and running build after a password step-up. guardrails shows
+what each build server can take and whether the limits are safe, custom or
+danger. runner shows
+or sets where an app builds: control_plane never sends its builds to a node,
+node needs --node (--pin refuses any other runner), auto lets the router choose.
 ```
 
