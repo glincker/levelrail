@@ -2,7 +2,7 @@ import { parseCron } from './cronNext'
 import {
   fetchGitSource,
   registerGitSourceWebhook,
-  setGitSource,
+  updateGitSource,
 } from '../queries/gitSources'
 import { setPreviewEnabled } from '../queries/previewEnvironments'
 import { createScheduledTask } from '../queries/scheduledTasks'
@@ -105,17 +105,8 @@ export const realDeps: ApplyDeps = {
     if (src.webhook_url_warning) throw new Error(src.webhook_url_warning)
   },
   releaseOnly: async (app) => {
-    const src = await fetchGitSource(app)
-    await setGitSource(app, {
-      repo_url: src.repo_url,
-      branch: src.branch,
-      build_type: src.build_type,
-      build_path: src.build_path,
-      base_directory: src.base_directory,
-      build_command: src.build_command,
-      publish_dir: src.publish_dir,
-      trigger_mode: 'release',
-    })
+    // Only the trigger changes: fan-out services and build settings stay stored.
+    await updateGitSource(app, { trigger_mode: 'release' })
   },
   createJob: createScheduledTask,
 }

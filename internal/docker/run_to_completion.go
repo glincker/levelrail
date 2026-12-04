@@ -115,7 +115,7 @@ func (c *Client) RunToCompletion(ctx context.Context, spec ContainerSpec, maxOut
 	if info, err := c.cli.ContainerInspect(lctx, id); err == nil && info.State != nil {
 		out.OOMKilled = info.State.OOMKilled
 	}
-	logs, err := c.cli.ContainerLogs(lctx, id, container.LogsOptions{ShowStdout: true, ShowStderr: true})
+	logs, err := c.openLogs(lctx, id, container.LogsOptions{ShowStdout: true, ShowStderr: true})
 	if err != nil {
 		if runErr == nil {
 			runErr = fmt.Errorf("read job container %q logs: %w", spec.Name, err)

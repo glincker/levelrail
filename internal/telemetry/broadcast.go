@@ -60,6 +60,13 @@ func (b *LogBroadcaster) Publish(entry LogEntry) {
 	}
 }
 
+// HasSubscribers reports whether any live tail is open.
+func (b *LogBroadcaster) HasSubscribers() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return len(b.subs) > 0 || len(b.all) > 0
+}
+
 // Subscribe registers a new live listener for resourceID, returning a
 // channel that receives every entry Published for that resourceID from
 // this point forward, and an unsubscribe func the caller must call

@@ -42,8 +42,9 @@ const crashloopLogLookback = 15 * time.Minute
 
 // Engine evaluates enabled rules each tick and notifies only on firing or resolved transitions, never on repeats.
 type Engine struct {
-	cpuPolicy func() CPUAlertPolicy
-	cpu       cpuStates
+	cpuPolicy  func() CPUAlertPolicy
+	logHazards func(context.Context) ([]string, bool)
+	cpu        cpuStates
 	// localCPUNode is watched even without a node record (mesh off).
 	localCPUNode string
 
@@ -593,6 +594,8 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 			e.nodeStreaks.put(r.ID, streaks)
+		case KindDockerLogHazard:
+			next, backupMissingNoticeText = e.evaluateLogHazard(ctx, r, now)
 		case KindCPUPressure:
 			if e.cpuPolicy == nil {
 				e.logger.Warn("alerting: cpu_pressure rule found but no CPU alert policy configured, skipping", slog.String("rule_id", r.ID))

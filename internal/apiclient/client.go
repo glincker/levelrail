@@ -2367,6 +2367,14 @@ func (c *Client) SetGitSource(ctx context.Context, name string, req SetGitSource
 	return out, err
 }
 
+// UpdateGitSource changes only the given fields of a git source (SetGitSourceRequest JSON names); the
+// server keeps every other stored value. With no source yet it connects one.
+func (c *Client) UpdateGitSource(ctx context.Context, name string, fields map[string]any) (GitSourceResource, error) {
+	var out GitSourceResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/git-source?keep_unset=true", fields, &out)
+	return out, err
+}
+
 // SetGitSourceBuild calls PUT /api/v1/apps/{name}/git-source/build.
 func (c *Client) SetGitSourceBuild(ctx context.Context, name string, req SetGitSourceBuildRequest) (GitSourceResource, error) {
 	var out GitSourceResource
@@ -3041,6 +3049,13 @@ func (c *Client) GetLogDrain(ctx context.Context, name string) (LogDrainResource
 func (c *Client) SetLogDrain(ctx context.Context, name string, req SetLogDrainRequest) (LogDrainResource, error) {
 	var out LogDrainResource
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/log-drain", req, &out)
+	return out, err
+}
+
+// UpdateLogDrain changes only the given fields of a log drain (SetLogDrainRequest JSON names).
+func (c *Client) UpdateLogDrain(ctx context.Context, name string, fields map[string]any) (LogDrainResource, error) {
+	var out LogDrainResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/log-drain?keep_unset=true", fields, &out)
 	return out, err
 }
 

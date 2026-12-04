@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { pollMs } from '../lib/pollTier'
 import { useQuery } from '@tanstack/react-query'
 import {
   appSampleQueryOptions,
@@ -35,12 +36,12 @@ function DashboardPage() {
   useEnvironmentScope()
   const { data: summary } = useQuery({
     ...appsSummaryQueryOptions(),
-    refetchInterval: 15_000,
+    refetchInterval: pollMs('active'),
     refetchOnWindowFocus: false,
   })
   const { data: sample } = useQuery({
     ...appSampleQueryOptions(),
-    refetchInterval: 15_000,
+    refetchInterval: pollMs('active'),
     refetchOnWindowFocus: false,
   })
   const { board } = Route.useSearch()
