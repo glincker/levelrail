@@ -191,6 +191,7 @@
     }
   },
   "strip": {
+    "unchecked": "Nicht alles konnte geprüft werden, Zustand unbekannt",
     "nodeOffline_one": "Node {{names}} ist offline",
     "nodeOffline_other": "{{count}} Nodes offline: {{names}}",
     "nodeOfflineSince": "seit",

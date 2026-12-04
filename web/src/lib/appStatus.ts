@@ -30,7 +30,9 @@ export function summarizeAppStatus(
   if (conditions.some((c) => c.Status === 'False')) {
     return { label: 'Attention needed', variant: 'destructive' }
   }
+  // At least one condition must be True: all-optional-unknown proves nothing.
   if (
+    conditions.some((c) => c.Status === 'True') &&
     conditions.every(
       (c) => c.Status === 'True' || isOptionalFeatureUnconfigured(c),
     )
@@ -43,6 +45,9 @@ export function summarizeAppStatus(
     )
   ) {
     return { label: 'Not deployed', variant: 'muted' }
+  }
+  if (conditions.every(isOptionalFeatureUnconfigured)) {
+    return { label: 'No status yet', variant: 'muted' }
   }
   return { label: 'Reconciling', variant: 'muted' }
 }

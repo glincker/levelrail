@@ -37,6 +37,7 @@ vi.mock('../../queries/healthScore', () => ({
 vi.mock('./useUrlReachability', () => ({
   useUrlReachability: () => reach.value,
 }))
+vi.mock('./LastChange', () => ({ LastChange: () => null }))
 vi.mock('./AutoUrlInfo', () => ({ AutoUrlInfo: () => null }))
 vi.mock('./TagChips', () => ({ TagChips: () => null }))
 vi.mock('../apps/AppHeaderBadges', () => ({ AppHeaderBadges: () => null }))

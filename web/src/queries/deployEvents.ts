@@ -1,6 +1,9 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import type { DeployEventComparison } from '../types/deployEvents'
+import type {
+  DeployEventComparison,
+  DeployEventTimeline,
+} from '../types/deployEvents'
 
 export const deployEventKeys = {
   compare: (id: string, other: string) =>
@@ -38,5 +41,31 @@ export function useDeployEventComparison(id: string, other: string) {
   return useQuery({
     ...deployEventCompareOptions(id, other),
     enabled: other !== '',
+  })
+}
+
+async function fetchTimeline(id: string): Promise<DeployEventTimeline> {
+  const res = await fetch(
+    `/api/v1/deployments/${encodeURIComponent(id)}/timeline`,
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(
+        res,
+        `deploy timeline failed: ${String(res.status)}`,
+      ),
+    )
+  }
+  return (await res.json()) as DeployEventTimeline
+}
+
+export function useDeployTimeline(id: string) {
+  return useQuery({
+    queryKey: ['deploy-events', 'timeline', id] as const,
+    queryFn: () => fetchTimeline(id),
+    staleTime: 30_000,
+    retry: false,
+    enabled: id !== '',
   })
 }

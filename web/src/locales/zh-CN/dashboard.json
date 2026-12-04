@@ -177,6 +177,7 @@
     }
   },
   "strip": {
+    "unchecked": "无法完成全部检查,状态未知",
     "nodeOffline_other": "{{count}} 个节点离线:{{names}}",
     "nodeOfflineSince": "自",
     "nodeOfflineView": "查看节点",
