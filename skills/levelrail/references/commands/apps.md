@@ -1730,6 +1730,9 @@ Subcommands: get, list
 Usage:
   levelrail-cli apps traces list <app> [--errors] [--min-ms N] [--from T] [--to T] [--limit N] [flags]
   levelrail-cli apps traces get <app> <trace-id> [flags]   print one trace as a tree of spans
+  levelrail-cli apps tracing preview <app> [--runtime R] [--endpoint URL]   what the switch would set; once on, whether spans arrived
+  levelrail-cli apps tracing on <app> [--runtime R] [--endpoint URL] [--confirm]   set the OTEL variables (key as a secret) and redeploy
+  levelrail-cli apps tracing off <app> [--confirm]          remove only what the switch added and redeploy
   levelrail-cli apps tracing enable <app> [flags]          create (or rotate) the app's OTLP ingest key and print the env to set
   levelrail-cli apps tracing status <app> [flags]          show whether tracing is on and where to send spans
   levelrail-cli apps tracing disable <app> [flags]         remove the ingest key; the app's exporter gets 401s
@@ -1740,12 +1743,15 @@ the logs retention window.
 
 ## levelrail-cli apps tracing
 
-Subcommands: disable, enable, status
+Subcommands: disable, enable, off, on, preview, status
 
 ```
 Usage:
   levelrail-cli apps traces list <app> [--errors] [--min-ms N] [--from T] [--to T] [--limit N] [flags]
   levelrail-cli apps traces get <app> <trace-id> [flags]   print one trace as a tree of spans
+  levelrail-cli apps tracing preview <app> [--runtime R] [--endpoint URL]   what the switch would set; once on, whether spans arrived
+  levelrail-cli apps tracing on <app> [--runtime R] [--endpoint URL] [--confirm]   set the OTEL variables (key as a secret) and redeploy
+  levelrail-cli apps tracing off <app> [--confirm]          remove only what the switch added and redeploy
   levelrail-cli apps tracing enable <app> [flags]          create (or rotate) the app's OTLP ingest key and print the env to set
   levelrail-cli apps tracing status <app> [flags]          show whether tracing is on and where to send spans
   levelrail-cli apps tracing disable <app> [flags]         remove the ingest key; the app's exporter gets 401s

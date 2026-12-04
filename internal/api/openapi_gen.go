@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2567 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2570 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -554,6 +554,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/tracing", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDisableTracing", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/tracing", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetTracing", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/tracing", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleEnableTracing", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/tracing/switch", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDisableTraceSwitch", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/tracing/switch", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetTraceSwitch", Description: "The switch writes a secret and redeploys, so changes need write:sensitive here and deploy in the handler."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/tracing/switch", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleEnableTraceSwitch", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/traffic", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppTraffic", Description: "Traffic: RED totals, per-replica latency, slowest route templates, slow or failed request samples and SLO burn over window=5m, 1h, 24h or 7d, plus top referrers and countries."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/tunnel", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppTunnel", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/uploads", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListUploads", Description: ""},

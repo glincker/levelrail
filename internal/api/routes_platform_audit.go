@@ -42,6 +42,10 @@ func (rt *Router) registerAuditRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/tracing", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetTracing))
 	mux.HandleFunc("POST /api/v1/apps/{name}/tracing", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleEnableTracing))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/tracing", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDisableTracing))
+	// The switch writes a secret and redeploys, so changes need write:sensitive here and deploy in the handler.
+	mux.HandleFunc("GET /api/v1/apps/{name}/tracing/switch", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetTraceSwitch))
+	mux.HandleFunc("POST /api/v1/apps/{name}/tracing/switch", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleEnableTraceSwitch))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/tracing/switch", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDisableTraceSwitch))
 	mux.HandleFunc("GET /api/v1/apps/{name}/traces", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListTraces))
 	mux.HandleFunc("POST /api/v1/sentry/api/{project}/envelope/", rt.handleSentryEnvelope)
 	mux.HandleFunc("POST /api/v1/sentry/api/{project}/store/", rt.handleSentryStore)

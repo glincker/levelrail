@@ -2,7 +2,7 @@
   "title": "Traces",
   "subtitle": "Spans que seu app envia via OpenTelemetry, armazenados neste node durante a janela de retenção de logs.",
   "setup": {
-    "title": "Enviar traces deste app",
+    "title": "Configuração manual",
     "off": "O tracing está desativado. Ative para obter uma chave de ingestão e as variáveis de ambiente do seu SDK OpenTelemetry.",
     "on": "O tracing está ativado. Aponte o exportador OTLP/HTTP do seu SDK para este plano de controle.",
     "enable": "Ativar tracing",
@@ -48,5 +48,61 @@
     "error": "Erro",
     "attributes": "Atributos",
     "none": "Sem atributos."
+  },
+  "switch": {
+    "title": "Rastreamento com uma chave",
+    "description": "Define as variáveis do OpenTelemetry neste app, salva a chave como segredo e faz novo deploy. Seus valores nunca são sobrescritos.",
+    "on": "A chave de rastreamento está ligada",
+    "off": "A chave de rastreamento está desligada",
+    "working": "Aplicando e fazendo deploy...",
+    "confirm": "Este ambiente é protegido: solicitar aprovação do deploy",
+    "runtime": "Runtime",
+    "detect": "Detectado: {{runtime}}",
+    "unknown": "desconhecido",
+    "preview": "Prévia: o que será definido ao ligar",
+    "variables": "Variáveis",
+    "secret": "segredo",
+    "state": {
+      "will_add": "Será adicionada",
+      "added": "Adicionada pela chave",
+      "user_set": "Sua, mantida"
+    },
+    "arrived": "Spans chegando",
+    "waiting": "Nenhum span ainda",
+    "lastSpan": "Último span {{time}}",
+    "waitingHint": "Nada recebido desde {{time}}. Envie uma requisição ao app.",
+    "pendingRedeploy": "As variáveis mudaram e o app ainda não passou por novo deploy.",
+    "update": "Atualizar variáveis e fazer deploy",
+    "loadError": "Não foi possível carregar a chave de rastreamento: {{message}}",
+    "onToast": "Chave de rastreamento ligada",
+    "offToast": "Chave de rastreamento desligada",
+    "kept": "Mantidas porque você as alterou: {{keys}}",
+    "redeploy": {
+      "started": "Um novo deploy começou.",
+      "pending_approval": "O deploy aguarda aprovação.",
+      "not_deployed": "O app ainda não tem imagem; isso vale a partir do primeiro deploy.",
+      "unchanged": "Nada a mudar, sem novo deploy."
+    },
+    "note": {
+      "deno": "O Deno 2.4 ou mais novo rastreia HTTP sozinho com essas variáveis. Não precisa de SDK.",
+      "node": "O Node.js ainda precisa de um pacote do OpenTelemetry no app, por exemplo @opentelemetry/auto-instrumentations-node carregado com NODE_OPTIONS.",
+      "python": "O Python ainda precisa do opentelemetry-distro e do exportador OTLP, com o comando de início envolvido em opentelemetry-instrument.",
+      "java": "O Java ainda precisa do jar do agente Java do OpenTelemetry na imagem, ou de um SDK no código.",
+      "dotnet": "O .NET ainda precisa dos pacotes do OpenTelemetry, ou dos arquivos de instrumentação automática na imagem.",
+      "compiled": "Apps compilados ainda precisam do SDK do OpenTelemetry no código.",
+      "other": "Este runtime ainda precisa de um SDK ou extensão do OpenTelemetry no app.",
+      "unknown": "Runtime desconhecido. Se o app não incluir um SDK do OpenTelemetry, nenhum span será enviado."
+    },
+    "issue": {
+      "exporter_configured": "O app já configura seu próprio exportador. Remova essas variáveis para usar a chave.",
+      "grpc_protocol": "O protocolo do exportador é grpc, e só OTLP sobre HTTP é aceito.",
+      "static_site": "Um site estático não tem processo em execução para enviar rastros.",
+      "secret_policy": "Este ambiente só permite referências a segredos, então a chave não pode ser salva.",
+      "sdk_disabled": "OTEL_SDK_DISABLED é true, então o SDK não envia nada.",
+      "exporter_none": "OTEL_TRACES_EXPORTER é none, então nada é exportado.",
+      "loopback_endpoint": "O endpoint é um endereço de loopback que o contêiner não alcança. Informe um acessível.",
+      "header_changed": "OTEL_EXPORTER_OTLP_HEADERS foi alterada ou removida depois que a chave a definiu.",
+      "stale_key": "A chave de ingestão foi rotacionada ou removida. Atualize as variáveis."
+    }
   }
 }
