@@ -552,6 +552,9 @@ events.max_live_streams
 explorer.external_superuser_reads
 firewall.confirm_window
 fixit.max_per_hour
+fixit.repair_max_attempts
+fixit.repair_settle_seconds
+fixit.repair_verify_timeout_seconds
 footprint.gc_percent
 footprint.memlimit_percent
 footprint.trim_interval

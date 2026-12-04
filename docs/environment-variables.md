@@ -539,6 +539,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REGISTRY_PUSH_MAX_BODY_BYTES` | [`deploys.registry_push_max_body_bytes`](/runtime-settings#deploys) | `262144` |
 | `APP_REGISTRY_PUSH_TIMEOUT` | [`deploys.registry_push_timeout`](/runtime-settings#deploys) | `5m` |
 | `APP_WORKER_STABLE_SECONDS` | [`deploys.worker_stable_seconds`](/runtime-settings#deploys) | `30` |
+| `APP_REPAIR_MAX_ATTEMPTS` | [`fixit.repair_max_attempts`](/runtime-settings#deploys) | `3` |
+| `APP_REPAIR_SETTLE_SECONDS` | [`fixit.repair_settle_seconds`](/runtime-settings#deploys) | `30` |
+| `APP_REPAIR_VERIFY_TIMEOUT_SECONDS` | [`fixit.repair_verify_timeout_seconds`](/runtime-settings#deploys) | `900` |
 | `APP_GIT_ACCESS_CACHE_TTL_SECONDS` | [`git.access_cache_ttl_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_GIT_ACCESS_NAMES_MAX` | [`git.access_names_max`](/runtime-settings#deploys) | `25` |
 | `APP_GIT_GITLAB_DEPLOYMENTS` | [`git.gitlab_deployments`](/runtime-settings#deploys) | `false` |
