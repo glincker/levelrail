@@ -122,6 +122,7 @@ var Tree = map[string]*Node{
 		"delete":                  nil,
 		"status":                  nil,
 		"diagnose":                nil,
+		"repair":                  nil,
 		"preflight":               nil,
 		"resource-recommendation": nil,
 		"cost":                    nil,
