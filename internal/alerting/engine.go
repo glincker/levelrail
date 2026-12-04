@@ -42,6 +42,8 @@ const crashloopLogLookback = 15 * time.Minute
 
 // Engine evaluates enabled rules each tick and notifies only on firing or resolved transitions, never on repeats.
 type Engine struct {
+	routing *alertRouting
+
 	cpuPolicy  func() CPUAlertPolicy
 	logHazards func(context.Context) ([]string, bool)
 	cpu        cpuStates
