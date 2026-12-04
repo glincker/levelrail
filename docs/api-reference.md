@@ -857,6 +857,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/processes | AbilityRead | handleGetAppProcesses |
 | PUT | /api/v1/apps/{name}/processes/{process} | AbilityDeploy | handleScaleAppProcess |
 | POST | /api/v1/apps/{name}/processes/release/retry | AbilityDeploy | handleRetryAppRelease |
+| GET | /api/v1/apps/{name}/pipelines/{pname}/tests | AbilityRead | handleListPipelineTests |
+| GET | /api/v1/apps/{name}/pipelines/{pname}/tests/{tid} | AbilityRead | handleGetPipelineTest |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

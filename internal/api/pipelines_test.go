@@ -93,6 +93,8 @@ func TestPipelineRoutes_RequireAuth(t *testing.T) {
 		{http.MethodPut, "/api/v1/apps/web/pipelines/ci"},
 		{http.MethodDelete, "/api/v1/apps/web/pipelines/ci"},
 		{http.MethodPost, "/api/v1/apps/web/pipelines/ci/runs"},
+		{http.MethodGet, "/api/v1/apps/web/pipelines/ci/tests"},
+		{http.MethodGet, "/api/v1/apps/web/pipelines/ci/tests/1"},
 		{http.MethodGet, "/api/v1/apps/web/pipeline-runs"},
 		{http.MethodGet, "/api/v1/apps/web/pipeline-runs/r1"},
 		{http.MethodGet, "/api/v1/apps/web/pipeline-runs/r1/logs"},

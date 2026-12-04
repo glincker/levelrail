@@ -515,6 +515,8 @@ export const operations = {
   handleDeletePipeline: ["DELETE","/api/v1/apps/{name}/pipelines/{pname}",0,0],
   handlePipelineInsights: ["GET","/api/v1/apps/{name}/pipelines/{pname}/insights",0,0],
   handleStartPipelineRun: ["POST","/api/v1/apps/{name}/pipelines/{pname}/runs",1,0],
+  handleListPipelineTests: ["GET","/api/v1/apps/{name}/pipelines/{pname}/tests",0,0],
+  handleGetPipelineTest: ["GET","/api/v1/apps/{name}/pipelines/{pname}/tests/{tid}",0,0],
   handleGetPipelineWebhook: ["GET","/api/v1/apps/{name}/pipelines/{pname}/webhook",0,0],
   handleSetPipelineWebhook: ["PUT","/api/v1/apps/{name}/pipelines/{pname}/webhook",1,0],
   handleDeletePipelineWebhook: ["DELETE","/api/v1/apps/{name}/pipelines/{pname}/webhook",0,0],

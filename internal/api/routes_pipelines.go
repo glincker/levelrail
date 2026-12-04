@@ -46,6 +46,8 @@ func (rt *Router) registerPipelineRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineRunFixes))
 	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/fixes/apply", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleApplyPipelineRunFix))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/insights", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePipelineInsights))
+	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/tests", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineTests))
+	mux.HandleFunc("GET /api/v1/apps/{name}/pipelines/{pname}/tests/{tid}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPipelineTest))
 	mux.HandleFunc("POST /api/v1/pipelines/validate", rt.requireAbility(AbilityRead, rt.handleValidatePipeline))
 	mux.HandleFunc("POST /api/v1/pipelines/filters", rt.requireAbility(AbilityRead, rt.handlePipelineFilters))
 	mux.HandleFunc("GET /api/v1/pipelines/schema", rt.requireAbility(AbilityRead, rt.handlePipelineSchema))

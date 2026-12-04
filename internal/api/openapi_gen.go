@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2559 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2561 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -433,6 +433,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/pipelines/{pname}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleUpdatePipeline", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipelines/{pname}/insights", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePipelineInsights", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipelines/{pname}/runs", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStartPipelineRun", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/pipelines/{pname}/tests", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineTests", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/pipelines/{pname}/tests/{tid}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineTest", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/pipelines/{pname}/webhook", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeletePipelineWebhook", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipelines/{pname}/webhook", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineWebhook", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/pipelines/{pname}/webhook", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetPipelineWebhook", Description: ""},

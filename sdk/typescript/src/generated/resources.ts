@@ -663,6 +663,8 @@ export function createResources(op: Bind) {
       getPipelineStepCache: op("handleGetPipelineStepCache"),
       /** Get Pipeline Sync Requires `read`. GET /api/v1/apps/{name}/pipeline-sync */
       getPipelineSync: op("handleGetPipelineSync"),
+      /** Get Pipeline Test Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/tests/{tid} */
+      getPipelineTest: op("handleGetPipelineTest"),
       /** Get Pipeline Webhook Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/webhook */
       getPipelineWebhook: op("handleGetPipelineWebhook"),
       /** Get Placement Requires `read`. GET /api/v1/apps/{name}/placement */
@@ -837,6 +839,8 @@ export function createResources(op: Bind) {
       listPipelineRunLogs: op("handleListPipelineRunLogs"),
       /** List Pipeline Runs Requires `read`. GET /api/v1/apps/{name}/pipeline-runs */
       listPipelineRuns: op("handleListPipelineRuns"),
+      /** List Pipeline Tests Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/tests */
+      listPipelineTests: op("handleListPipelineTests"),
       /** List Pipeline Triggers Requires `read`. GET /api/v1/apps/{name}/pipeline-triggers */
       listPipelineTriggers: op("handleListPipelineTriggers"),
       /** List Pipeline Webhook Deliveries Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/webhook/deliveries */
