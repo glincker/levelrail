@@ -625,6 +625,8 @@ images.remove_max_per_request
 incidents.postmortem_action_items_max
 incidents.postmortem_body_max
 incidents.postmortem_field_max
+incidents.timeline_max_rows
+incidents.timeline_padding
 ingress.body_read_timeout_seconds
 ingress.ca_switch_retry_base
 ingress.ca_switch_retry_max

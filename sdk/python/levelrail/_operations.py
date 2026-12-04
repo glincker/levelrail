@@ -1284,6 +1284,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleInboxMarkRead": Operation("POST", "/api/v1/inbox/read", True, False),
     "handleInboxState": Operation("GET", "/api/v1/inbox/state", False, False),
     "handleInboxUnreadCount": Operation("GET", "/api/v1/inbox/unread-count", False, False),
+    "handleIncidentChangeTimeline": Operation("GET", "/api/v1/incidents/{id}/timeline", False, False),
     "handleIngressConnectivity": Operation("GET", "/api/v1/ingress/connectivity", False, False),
     "handleInspectPlugin": Operation("POST", "/api/v1/plugins/inspect", True, False),
     "handleInstallPlugin": Operation("POST", "/api/v1/plugins", True, False),

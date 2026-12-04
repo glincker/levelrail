@@ -7,6 +7,7 @@ import "net/http"
 func (rt *Router) registerIncidentRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/incidents", rt.requireAbilityForResource(AbilityReadSensitive, incidentsResource, rt.handleListIncidents))
 	mux.HandleFunc("GET /api/v1/incidents/{id}", rt.requireAbilityForResource(AbilityReadSensitive, incidentsResource, rt.handleGetIncident))
+	mux.HandleFunc("GET /api/v1/incidents/{id}/timeline", rt.requireAbilityForResource(AbilityReadSensitive, incidentsResource, rt.handleIncidentChangeTimeline))
 	mux.HandleFunc("POST /api/v1/incidents", rt.requireAbilityForResource(AbilityWrite, incidentsResource, rt.handlePromoteIncident))
 	mux.HandleFunc("POST /api/v1/incidents/{id}/ack", rt.requireAbilityForResource(AbilityWrite, incidentsResource, rt.handleAckIncident))
 	mux.HandleFunc("POST /api/v1/incidents/{id}/resolve", rt.requireAbilityForResource(AbilityWrite, incidentsResource, rt.handleResolveIncident))

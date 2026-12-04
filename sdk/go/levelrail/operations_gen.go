@@ -1276,6 +1276,7 @@ var Operations = map[string]Operation{
 	"handleInboxMarkRead":                      {Method: "POST", Path: "/api/v1/inbox/read", HasBody: true, Stream: false},
 	"handleInboxState":                         {Method: "GET", Path: "/api/v1/inbox/state", HasBody: false, Stream: false},
 	"handleInboxUnreadCount":                   {Method: "GET", Path: "/api/v1/inbox/unread-count", HasBody: false, Stream: false},
+	"handleIncidentChangeTimeline":             {Method: "GET", Path: "/api/v1/incidents/{id}/timeline", HasBody: false, Stream: false},
 	"handleIngressConnectivity":                {Method: "GET", Path: "/api/v1/ingress/connectivity", HasBody: false, Stream: false},
 	"handleInspectPlugin":                      {Method: "POST", Path: "/api/v1/plugins/inspect", HasBody: true, Stream: false},
 	"handleInstallPlugin":                      {Method: "POST", Path: "/api/v1/plugins", HasBody: true, Stream: false},

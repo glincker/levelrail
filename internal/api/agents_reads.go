@@ -57,6 +57,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/incidents",
 	"GET /api/v1/incidents/{id}",
 	"GET /api/v1/incidents/{id}/postmortem",
+	"GET /api/v1/incidents/{id}/timeline",
 	"GET /api/v1/jobs/runs/{id}",
 	"GET /api/v1/log-archive/objects",
 	"GET /api/v1/log-archive/objects/download",
