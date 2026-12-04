@@ -11,6 +11,7 @@ const session: RepairSession = {
   failed_deploy_id: 'dep_1',
   current_deploy_id: 'dep_1',
   status: 'open',
+  rev: 3,
   max_attempts: 3,
   attempts: [],
   proposals: [

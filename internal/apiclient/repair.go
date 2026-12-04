@@ -13,7 +13,9 @@ type RepairSession = fixit.RepairSession
 
 // RepairApproval approves one proposal of a repair session.
 type RepairApproval struct {
-	Proposal       int               `json:"proposal"`
+	Proposal int `json:"proposal"`
+	// Rev is the session revision the proposal was reviewed at.
+	Rev            int               `json:"rev"`
 	Inputs         map[string]string `json:"inputs,omitempty"`
 	Confirm        bool              `json:"confirm,omitempty"`
 	OverrideFreeze bool              `json:"override_freeze,omitempty"`

@@ -49,6 +49,8 @@ type openRepairRequest struct {
 
 type approveRepairRequest struct {
 	Proposal int `json:"proposal"`
+	// Rev echoes the session revision the approver reviewed.
+	Rev int `json:"rev"`
 	// Inputs are values the proposal asks for, by field; they are applied and never stored.
 	Inputs  map[string]string `json:"inputs,omitempty"`
 	Confirm bool              `json:"confirm,omitempty"`
@@ -611,6 +613,10 @@ func (rt *Router) handleApproveRepair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.Status == fixit.RepairOpen && !rt.repairStillCurrent(w, r, st, svc, s) {
+		return
+	}
+	if req.Rev != s.Rev {
+		writeError(w, http.StatusConflict, "the repair session changed since you reviewed it, read it again")
 		return
 	}
 	values, msg := repairValues(p, req.Inputs)

@@ -124,8 +124,8 @@ type RepairSession struct {
 	CreatedBy      string           `json:"created_by"`
 	CreatedAt      time.Time        `json:"created_at"`
 	UpdatedAt      time.Time        `json:"updated_at"`
-	// Rev guards concurrent writes; the store owns it.
-	Rev int `json:"-"`
+	// Rev guards concurrent writes and binds an approval to what was read; the store owns it.
+	Rev int `json:"rev"`
 }
 
 // Covers reports whether deployID belongs to this session's chain of deploys.

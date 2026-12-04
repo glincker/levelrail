@@ -60,7 +60,7 @@ func repairProposalOf(t *testing.T, s fixit.RepairSession, kind string) string {
 	t.Helper()
 	for _, p := range s.Proposals {
 		if p.Kind == kind {
-			return `{"proposal":` + strconv.Itoa(p.N) + `}`
+			return `{"proposal":` + strconv.Itoa(p.N) + `,"rev":` + strconv.Itoa(s.Rev) + `}`
 		}
 	}
 	t.Fatalf("no %s proposal in %+v", kind, s.Proposals)
@@ -102,6 +102,9 @@ func TestRepairApproveVerifiesBeforeReportingFixed(t *testing.T) {
 		t.Fatal("env changed without write ability")
 	}
 
+	// The refused attempt moved the session on, so the old revision no longer approves.
+	repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, approve, repairProposalOf(t, s, fixit.ProposalEnv)), http.StatusConflict)
+	s = repairCallT(t, rt, authedRequest(t, cookie, http.MethodGet, base+"/"+s.ID, ""), http.StatusOK)
 	got := repairCallT(t, rt, authedRequest(t, cookie, http.MethodPost, approve, repairProposalOf(t, s, fixit.ProposalEnv)), http.StatusAccepted)
 	if got.Status != fixit.RepairVerifying || got.Last().DeployID == "" || repairEnvOf(t, db)["FEATURE_MODE"] != "on" {
 		t.Fatalf("after approve: %+v", got)

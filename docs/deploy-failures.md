@@ -166,7 +166,7 @@ A repair session turns one failed deploy into typed proposals, applies the one y
 
 1. Open a session from the failed deploy: the "Fix-it repair" panel on the deploy page, or `levelrail-cli apps repair <name>`.
 2. Review a proposal. It is an environment variable edit, a port, memory limit or health path change, a plain redeploy, or advice only.
-3. Approve it: `levelrail-cli apps repair <name> --session ID --approve N --wait`. A value the proposal asks for is given with `--input env.NAME=VALUE`.
+3. Approve it: `levelrail-cli apps repair <name> --session ID --approve N --rev R --wait` (the command is printed with the proposals, and a session that changed since you read it is refused). A value the proposal asks for is given with `--input env.NAME=VALUE`.
 
 ### Permissions and safeguards
 
