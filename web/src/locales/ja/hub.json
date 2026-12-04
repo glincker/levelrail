@@ -1,6 +1,6 @@
 {
   "title": "ハブ",
-  "description": "最近のデプロイ、パイプライン実行、ビルドノードを1つの画面で確認できます。",
+  "description": "実行中のもの、待機中のものとその理由、最近の変更を表示します。",
   "filters": {
     "label": "ハブを絞り込む",
     "app": "アプリ",
@@ -73,5 +73,69 @@
   "jobs": {
     "toggle": "ジョブ ({{count}})",
     "label": "{{app}} のジョブ"
+  },
+  "views": {
+    "label": "ハブの表示",
+    "queue": "キュー",
+    "recent": "最近",
+    "runners": "ランナー"
+  },
+  "queue": {
+    "title": "キュー",
+    "summary": "実行中 {{running}}、待機中 {{waiting}}、ビルドスロット {{total}} 中 {{used}} 使用中。",
+    "held": "ビルドキューは保留されています。",
+    "truncated": "未完了の作業の一部のみを表示しています。",
+    "empty": "実行中または待機中の作業はありません",
+    "emptyDescription": "ビルド、デプロイ、パイプラインジョブは完了するまでここに表示されます。",
+    "noMatch": "条件に一致する作業はありません",
+    "cancel": "キャンセル",
+    "until": "{{time}} まで",
+    "type": {
+      "build": "ビルド",
+      "deploy": "デプロイ",
+      "pipeline_run": "パイプライン実行",
+      "pipeline_job": "パイプラインジョブ"
+    },
+    "state": {
+      "running": "実行中",
+      "waiting": "待機中"
+    },
+    "blocker": {
+      "slot": "ビルドスロット待ち",
+      "project_slot": "プロジェクトのビルドスロット待ち",
+      "memory_pressure": "メモリ逼迫のため保留",
+      "queue_paused": "ビルドキューが保留中",
+      "freeze": "凍結期間",
+      "approval": "承認待ち",
+      "runner": "ランナー待ち",
+      "app_busy": "このアプリの現在のデプロイ待ち",
+      "concurrency": "同じ同時実行グループの別の実行待ち",
+      "dependency": "先行ジョブ待ち",
+      "held": "保留中",
+      "starting": "開始中"
+    },
+    "filters": {
+      "blocker": "待機理由",
+      "project": "プロジェクト",
+      "all": "すべて"
+    },
+    "confirm": {
+      "title": "{{app}} の作業をキャンセルしますか?",
+      "deploy": "デプロイを停止します。すでにトラフィックを受けたデプロイはキャンセルできません。",
+      "pipeline": "実行またはジョブを、依存するジョブとともにキャンセルします。",
+      "confirm": "キャンセルする",
+      "keep": "実行を続ける"
+    }
+  },
+  "runners": {
+    "status": {
+      "ready": "準備完了",
+      "busy": "使用中",
+      "offline": "オフライン",
+      "draining": "ドレイン中",
+      "pressure": "高負荷"
+    },
+    "jobs_other": "パイプラインジョブ {{count}} 件",
+    "pressure": "負荷: {{level}}"
   }
 }

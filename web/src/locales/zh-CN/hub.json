@@ -1,6 +1,6 @@
 {
   "title": "枢纽",
-  "description": "在一个视图中查看最近的部署、流水线运行和构建节点。",
+  "description": "正在运行的任务、等待中的任务及原因，以及最近的变化。",
   "filters": {
     "label": "筛选枢纽",
     "app": "应用",
@@ -73,5 +73,69 @@
   "jobs": {
     "toggle": "作业 ({{count}})",
     "label": "{{app}} 的作业"
+  },
+  "views": {
+    "label": "中心视图",
+    "queue": "队列",
+    "recent": "最近",
+    "runners": "执行器"
+  },
+  "queue": {
+    "title": "队列",
+    "summary": "{{running}} 个运行中，{{waiting}} 个等待中，构建槽位已用 {{used}}/{{total}}。",
+    "held": "构建队列已暂停。",
+    "truncated": "仅列出部分未完成的任务。",
+    "empty": "没有运行或等待中的任务",
+    "emptyDescription": "构建、部署和流水线任务在完成前会显示在这里。",
+    "noMatch": "没有符合筛选条件的任务",
+    "cancel": "取消",
+    "until": "直到 {{time}}",
+    "type": {
+      "build": "构建",
+      "deploy": "部署",
+      "pipeline_run": "流水线运行",
+      "pipeline_job": "流水线任务"
+    },
+    "state": {
+      "running": "运行中",
+      "waiting": "等待中"
+    },
+    "blocker": {
+      "slot": "等待构建槽位",
+      "project_slot": "等待项目构建槽位",
+      "memory_pressure": "因内存压力暂缓",
+      "queue_paused": "构建队列已暂停",
+      "freeze": "冻结窗口",
+      "approval": "等待审批",
+      "runner": "等待执行器",
+      "app_busy": "排在此应用当前部署之后",
+      "concurrency": "排在同一并发组的另一个运行之后",
+      "dependency": "等待前置任务",
+      "held": "已挂起",
+      "starting": "启动中"
+    },
+    "filters": {
+      "blocker": "阻塞原因",
+      "project": "项目",
+      "all": "全部"
+    },
+    "confirm": {
+      "title": "取消 {{app}} 的任务？",
+      "deploy": "部署将停止。已接管流量的部署无法取消。",
+      "pipeline": "该运行或任务将被取消，依赖它的任务也一并取消。",
+      "confirm": "确认取消",
+      "keep": "继续运行"
+    }
+  },
+  "runners": {
+    "status": {
+      "ready": "就绪",
+      "busy": "忙碌",
+      "offline": "离线",
+      "draining": "排空中",
+      "pressure": "压力较大"
+    },
+    "jobs_other": "{{count}} 个流水线任务",
+    "pressure": "压力：{{level}}"
   }
 }
