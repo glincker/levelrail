@@ -67,6 +67,21 @@ func TestPipelineTestHistoryRoutes(t *testing.T) {
 	if detail.Total != 2 || detail.Results[0].RunNumber != 2 {
 		t.Fatalf("detail: %+v", detail)
 	}
+	if detail.Truncated {
+		t.Fatalf("complete read marked truncated: %+v", detail)
+	}
+	t.Setenv("APP_PIPELINE_TEST_HISTORY_MAX_SCAN_ROWS", "1000")
+	many := make([]store.PipelineTestCase, 1001)
+	for i := range many {
+		many[i] = store.PipelineTestCase{Name: fmt.Sprintf("m%d", i), Status: store.TestPassed}
+	}
+	if err := db.RecordPipelineTestResults(ctx, "p-web", "r2", "big", many, store.PipelineTestHistoryLimits{MaxCases: 2000}, now); err != nil {
+		t.Fatal(err)
+	}
+	get(base, http.StatusOK, &page)
+	if !page.Truncated || page.Total != 1000 {
+		t.Fatalf("bounded read: truncated=%v total=%d", page.Truncated, page.Total)
+	}
 	// A test id never resolves through another app's pipeline.
 	get("/api/v1/apps/other/pipelines/ci"+one, http.StatusNotFound, nil)
 	get(base+"?filter=nope", http.StatusBadRequest, nil)

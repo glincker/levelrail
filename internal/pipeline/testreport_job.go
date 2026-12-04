@@ -48,9 +48,9 @@ func (jr *jobRun) collectTestReports(ctx context.Context) {
 	if b.withhold {
 		b.warn("reports", "failure text withheld because the job's secrets could not be resolved for redaction")
 	}
-	// Fork code writes its own reports, so it must not shape or evict the trusted history.
+	// Untrusted code writes its own reports, so it must not shape or evict the trusted history.
 	history, canRecord := jr.e.cfg.Store.(testHistoryStore)
-	b.history = canRecord && !b.withhold && lim.History.MaxCases > 0 && jr.run.Isolation != store.PipelineIsolationFork
+	b.history = canRecord && !b.withhold && lim.History.MaxCases > 0 && jr.run.Isolation == ""
 	left := lim.MaxBytes
 	seen := map[string]bool{}
 	for _, spec := range jr.jd.Reports {

@@ -54,7 +54,12 @@ func testTitle(t apiclient.PipelineTestSummary) string {
 	return terminalSafe(strings.TrimSpace(t.Class + " " + t.Name))
 }
 
+const testsTruncatedNote = "older results were not read, narrow with --ref, --job or --search"
+
 func printPipelineTests(out io.Writer, p apiclient.PipelineTestPage) {
+	if p.Truncated {
+		defer func() { _, _ = fmt.Fprintln(out, testsTruncatedNote) }()
+	}
 	if len(p.Tests) == 0 {
 		_, _ = fmt.Fprintf(out, "no tests to show (%d total)\n", p.Total)
 		return
@@ -81,6 +86,9 @@ func printPipelineTests(out io.Writer, p apiclient.PipelineTestPage) {
 }
 
 func printPipelineTestDetail(out io.Writer, d apiclient.PipelineTestDetail) {
+	if d.Truncated {
+		defer func() { _, _ = fmt.Fprintln(out, "older results were not read") }()
+	}
 	_, _ = fmt.Fprintf(out, "%s (job %s)\n", testTitle(d.Test), terminalSafe(d.Test.Job))
 	if d.Test.Flaky {
 		_, _ = fmt.Fprintf(out, "flaky: %s\n", terminalSafe(d.Test.FlakyReason))
