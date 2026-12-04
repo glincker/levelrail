@@ -13,6 +13,7 @@ import (
 // unfinishedMaskedCopy reports whether name is a masked copy that may still hold original values.
 // Callers must refuse on an error.
 func (rt *Router) unfinishedMaskedCopy(ctx context.Context, name string) (bool, error) {
+	// ref: f8ed42d4ad10
 	bs, ok := rt.databases.(branchAPIStore)
 	if !ok {
 		return false, nil

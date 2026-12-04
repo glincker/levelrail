@@ -22,6 +22,7 @@ const clusterIDSQL = `SELECT system_identifier FROM pg_control_system() WHERE cu
 var maskedRebuildPoll = 2 * time.Second
 
 func (rt *Router) clusterID(ctx context.Context, name string) (string, error) {
+	// ref: 939012f5e4ad
 	out, err := rt.databaseMasker.SQL(ctx, databaseContainerName(name), clusterIDSQL)
 	return strings.TrimSpace(out), err
 }
