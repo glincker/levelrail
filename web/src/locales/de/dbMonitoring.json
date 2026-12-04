@@ -54,7 +54,8 @@
     "dbSize": "Datenbankgröße",
     "cacheHit": "Cache-Trefferquote",
     "deadlocks": "Deadlocks",
-    "rows": "Eingefügte, aktualisierte, gelöschte Zeilen"
+    "rows": "Eingefügte, aktualisierte, gelöschte Zeilen",
+    "longQueries": "Lang laufende Abfragen"
   },
   "series": {
     "cpu": "CPU",
@@ -63,7 +64,11 @@
     "received": "Empfangen",
     "sent": "Gesendet",
     "read": "Gelesen",
-    "write": "Geschrieben"
+    "write": "Geschrieben",
+    "inUse": "In Verwendung",
+    "max": "Maximum",
+    "hitRate": "Trefferquote",
+    "longRunning": "Lang laufend"
   },
   "states": {
     "stopped": {
@@ -125,7 +130,9 @@
       "holdFor": "Dauer {{value}}",
       "connections": "Über {{value}} % der Verbindungen",
       "backupWindow": "Kein Backup seit {{value}}",
-      "unprotected": "Ungesichert über {{value}} MB"
+      "unprotected": "Ungesichert über {{value}} MB",
+      "cacheHit": "Cache-Treffer unter {{value}}%",
+      "longQueries": "{{value}} oder mehr lange Abfragen"
     }
   }
 }

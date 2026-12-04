@@ -25,12 +25,14 @@ var counterMetrics = []string{
 	telemetry.MetricDBDeadlocks, telemetry.MetricDBXactCommit, telemetry.MetricDBXactRollback,
 }
 
-func scalarSQL(maxRows int) string {
+func scalarSQL(maxRows, longSecs int) string {
 	const clients = `FROM pg_stat_activity WHERE backend_type = 'client backend' AND pid <> pg_backend_pid()`
 	return `SELECT 'conn_active', (count(*) FILTER (WHERE state = 'active'))::text ` + clients +
 		` UNION ALL SELECT 'conn_idle', (count(*) FILTER (WHERE state LIKE 'idle%'))::text ` + clients +
 		` UNION ALL SELECT 'conn_total', count(*)::text ` + clients +
 		` UNION ALL SELECT 'conn_max', current_setting('max_connections') ` +
+		// Counted only: no statement text or user name ever leaves the database.
+		` UNION ALL SELECT 'long_queries', (count(*) FILTER (WHERE state = 'active' AND query_start < now() - interval '` + strconv.Itoa(longSecs) + ` seconds'))::text ` + clients +
 		` UNION ALL SELECT 'locks_waiting', count(*)::text FROM pg_locks WHERE NOT granted ` +
 		` UNION ALL (SELECT 'db', concat_ws('|', datid, coalesce(extract(epoch FROM stats_reset)::bigint, 0), ` +
 		`blks_hit, blks_read, tup_inserted, tup_updated, tup_deleted, deadlocks, xact_commit, xact_rollback) ` +
@@ -49,6 +51,7 @@ var scalarMetrics = map[string]string{
 	"conn_total":    telemetry.MetricDBConnTotal,
 	"conn_max":      telemetry.MetricDBConnMax,
 	"locks_waiting": telemetry.MetricDBLocksWaiting,
+	"long_queries":  telemetry.MetricDBLongQueries,
 }
 
 // metricValue is one parsed reading before it gets a resource and timestamp.
@@ -170,4 +173,21 @@ func counterDeltas(prev, cur map[int64]dbRow) []metricValue {
 		out[i] = metricValue{Metric: counterMetrics[i], Value: s}
 	}
 	return out
+}
+
+// cacheHitPercent is the share of block requests served from cache in one tick; ok is false when nothing was read.
+func cacheHitPercent(deltas []metricValue) (float64, bool) {
+	var hit, read float64
+	for _, v := range deltas {
+		switch v.Metric {
+		case telemetry.MetricDBBlksHit:
+			hit = v.Value
+		case telemetry.MetricDBBlksRead:
+			read = v.Value
+		}
+	}
+	if hit+read <= 0 {
+		return 0, false
+	}
+	return hit / (hit + read) * 100, true
 }

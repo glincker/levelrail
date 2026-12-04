@@ -56,6 +56,10 @@ alerts.cpu_steal_percent
 alerts.database.backup_missing_enabled
 alerts.database.backup_missing_window
 alerts.database.backup_unprotected_mb
+alerts.database.cache_hit_enabled
+alerts.database.cache_hit_for
+alerts.database.cache_hit_min_blocks
+alerts.database.cache_hit_percent
 alerts.database.connections_enabled
 alerts.database.connections_for
 alerts.database.connections_percent
@@ -64,6 +68,9 @@ alerts.database.disk_growth_critical_days
 alerts.database.disk_growth_enabled
 alerts.database.disk_growth_for
 alerts.database.disk_growth_warn_days
+alerts.database.long_queries_count
+alerts.database.long_queries_enabled
+alerts.database.long_queries_for
 alerts.default_5xx_min_requests
 alerts.default_5xx_percent
 alerts.default_crashloop_restarts
@@ -422,6 +429,7 @@ databases.pooler_image
 databases.schema_diff_max_objects
 databases.schema_diff_timeout_seconds
 databases.stats_interval_seconds
+databases.stats_long_query_seconds
 databases.stats_max_databases
 databases.stats_size_interval_seconds
 databases.stats_timeout_seconds

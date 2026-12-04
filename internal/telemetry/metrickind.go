@@ -35,6 +35,9 @@ const (
 	MetricDBXactCommit   = "db_xact_commit"
 	MetricDBXactRollback = "db_xact_rollback"
 	MetricDBLocksWaiting = "db_locks_waiting"
+	MetricDBLongQueries  = "db_long_running_queries"
+	// MetricDBCacheHitPct is written only for a tick that read blocks, so an idle database has no point.
+	MetricDBCacheHitPct = "db_cache_hit_percent"
 	// MetricDBSizePrefix is followed by the database name: one gauge series per database.
 	MetricDBSizePrefix = "db_size_bytes."
 )
@@ -54,6 +57,8 @@ var dbMetricKinds = map[string]MetricKind{
 	MetricDBXactCommit:   KindDelta,
 	MetricDBXactRollback: KindDelta,
 	MetricDBLocksWaiting: KindGauge,
+	MetricDBLongQueries:  KindGauge,
+	MetricDBCacheHitPct:  KindGauge,
 }
 
 // IsDBMetric reports whether the name is registered, including per database size series.

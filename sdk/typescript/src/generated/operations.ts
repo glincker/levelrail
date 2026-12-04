@@ -1127,6 +1127,7 @@ export const operations = {
   handleSetDatabaseEnvironment: ["PUT","/api/v1/databases/{name}/environment",1,0],
   handleDatabaseExplain: ["POST","/api/v1/databases/{name}/explain",1,0],
   handleGetDatabaseExplorerCapabilities: ["GET","/api/v1/databases/{name}/explorer/capabilities",0,0],
+  handleGetDatabaseHealthFigures: ["GET","/api/v1/databases/{name}/health-figures",0,0],
   handleDatabaseImportCheck: ["GET","/api/v1/databases/{name}/import",0,0],
   handleDatabaseImport: ["POST","/api/v1/databases/{name}/import",1,0],
   handleListDatabaseIntegrations: ["GET","/api/v1/databases/{name}/integrations",0,0],

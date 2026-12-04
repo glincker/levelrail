@@ -36,6 +36,8 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	// live_logs.go), parameterized on a resourceLookup, not a
 	// hand-copied duplicate.
 	mux.HandleFunc("GET /api/v1/databases/{name}/metrics", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleQueryDatabaseMetrics))
+	// Sampled health figures are counts only, so they share the metrics read boundary.
+	mux.HandleFunc("GET /api/v1/databases/{name}/health-figures", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetDatabaseHealthFigures))
 	mux.HandleFunc("GET /api/v1/databases/{name}/logs", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleQueryDatabaseLogs))
 	mux.HandleFunc("GET /api/v1/databases/{name}/logs/stream", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.withStreamReauth(databaseResourceFromPath, rt.handleLiveDatabaseLogStream)))
 	// Plain-text export of a bounded window, same AbilityRead boundary as the query route.

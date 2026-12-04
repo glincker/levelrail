@@ -7,7 +7,17 @@ import type { MetricName, MetricSeries } from '../../../types/metrics'
 // with no series is rendered as an honest "not collected" card.
 
 export type SeriesLabelKey =
-  'cpu' | 'usage' | 'limit' | 'received' | 'sent' | 'read' | 'write'
+  | 'cpu'
+  | 'usage'
+  | 'limit'
+  | 'received'
+  | 'sent'
+  | 'read'
+  | 'write'
+  | 'inUse'
+  | 'max'
+  | 'hitRate'
+  | 'longRunning'
 
 export type ChartTitleKey =
   | 'cpu'
@@ -19,6 +29,7 @@ export type ChartTitleKey =
   | 'cacheHit'
   | 'deadlocks'
   | 'rows'
+  | 'longQueries'
 
 export interface ChartSeriesDef {
   metric: MetricName
@@ -113,7 +124,25 @@ export const CHART_DEFS: readonly ChartDef[] = [
     id: 'connections',
     titleKey: 'connections',
     unit: 'count',
-    engines: SQL_ENGINES,
+    engines: ['postgres'],
+    series: [
+      {
+        metric: 'db_connections_total',
+        labelKey: 'inUse',
+        color: chartPalette.primary,
+      },
+      {
+        metric: 'db_connections_max',
+        labelKey: 'max',
+        color: chartPalette.warning,
+      },
+    ],
+  },
+  {
+    id: 'connectionsMysql',
+    titleKey: 'connections',
+    unit: 'count',
+    engines: ['mysql'],
     series: [],
   },
   {
@@ -128,7 +157,26 @@ export const CHART_DEFS: readonly ChartDef[] = [
     titleKey: 'cacheHit',
     unit: 'percent',
     engines: ['postgres'],
-    series: [],
+    series: [
+      {
+        metric: 'db_cache_hit_percent',
+        labelKey: 'hitRate',
+        color: chartPalette.success,
+      },
+    ],
+  },
+  {
+    id: 'longQueries',
+    titleKey: 'longQueries',
+    unit: 'count',
+    engines: ['postgres'],
+    series: [
+      {
+        metric: 'db_long_running_queries',
+        labelKey: 'longRunning',
+        color: chartPalette.warning,
+      },
+    ],
   },
   {
     id: 'deadlocks',

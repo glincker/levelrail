@@ -21,7 +21,8 @@ const (
 // IsDatabaseHealthKind reports whether k is one of the metric-driven database health kinds.
 func IsDatabaseHealthKind(k Kind) bool {
 	switch k {
-	case KindDatabaseCrashLoop, KindDatabaseDiskGrowth, KindDatabaseConnectionsSaturated, KindDatabaseBackupMissing:
+	case KindDatabaseCrashLoop, KindDatabaseDiskGrowth, KindDatabaseConnectionsSaturated, KindDatabaseBackupMissing,
+		KindDatabaseCacheHitLow, KindDatabaseLongQueries:
 		return true
 	}
 	return false
@@ -47,6 +48,16 @@ type DatabaseAlertPolicy struct {
 	ConnectionsPercent float64
 	ConnectionsFor     time.Duration
 
+	CacheHitEnabled bool
+	CacheHitPercent float64
+	CacheHitFor     time.Duration
+	// CacheHitMinBlocks is the least block traffic in the window before the ratio means anything.
+	CacheHitMinBlocks float64
+
+	LongQueriesEnabled bool
+	LongQueriesCount   float64
+	LongQueriesFor     time.Duration
+
 	BackupEnabled bool
 	// BackupWindow is the longest a database with a backup target may go without a successful backup.
 	BackupWindow time.Duration
@@ -64,6 +75,16 @@ type DatabaseAlertInput struct {
 
 	ConnTotal float64
 	ConnMax   float64
+
+	// CacheHits and CacheReads are block counts summed over the cache window.
+	CacheHits  float64
+	CacheReads float64
+
+	LongQueries      float64
+	LongQueriesKnown bool
+
+	// Unmeasured means the database was sampled recently but has no fresh figures now.
+	Unmeasured bool
 
 	// DiskPoints are used-bytes samples over the last 7 days and DiskTotalBytes the data volume size.
 	DiskPoints     []forecast.Point
@@ -138,6 +159,10 @@ func databaseBreach(kind Kind, severity string, d DatabaseAlertInput, p Database
 		return DatabaseBreach{Database: d.Name, Value: pct, Notice: fmt.Sprintf(
 			"%s is using %.0f of %.0f connections (%.0f%%, alert at %.0f%%). What to do: close idle clients, enable the connection pooler or raise max connections. %s",
 			d.Name, d.ConnTotal, d.ConnMax, pct, p.ConnectionsPercent, databasePath(d.Name, "metrics"))}, true
+	case KindDatabaseCacheHitLow:
+		return cacheHitBreach(d, p, wasFiring)
+	case KindDatabaseLongQueries:
+		return longQueriesBreach(d, p)
 	case KindDatabaseDiskGrowth:
 		if !p.DiskGrowthEnabled {
 			return DatabaseBreach{}, false
@@ -213,6 +238,13 @@ func EvaluateDatabaseAlert(ctx context.Context, src DatabaseAlertSource, policy 
 		return r, "", fmt.Errorf("alerting: evaluate rule %q: read database inputs: %w", r.ID, err)
 	}
 	breaches := DatabaseBreaches(r.Kind, r.Severity, inputs, policy, r.Firing, now)
+	if len(breaches) == 0 && r.Firing {
+		if names := unmeasuredDatabases(r.Kind, inputs, policy); len(names) > 0 {
+			held := r
+			held.LastEvaluatedAt = &now
+			return held, unmeasuredNotice(names), nil
+		}
+	}
 	v := float64(len(breaches))
 	next.LastValue = &v
 	next = advanceState(next, r, len(breaches) > 0, databaseRuleFor(r.Kind, policy), now)
@@ -232,6 +264,10 @@ func databaseRuleFor(kind Kind, p DatabaseAlertPolicy) time.Duration {
 		return p.DiskFor
 	case KindDatabaseConnectionsSaturated:
 		return p.ConnectionsFor
+	case KindDatabaseCacheHitLow:
+		return p.CacheHitFor
+	case KindDatabaseLongQueries:
+		return p.LongQueriesFor
 	}
 	return 0
 }
@@ -243,7 +279,8 @@ func DatabaseAlertingNames(in []DatabaseAlertInput, p DatabaseAlertPolicy, now t
 	for _, k := range []struct {
 		kind Kind
 		sev  string
-	}{{KindDatabaseCrashLoop, SeverityCritical}, {KindDatabaseConnectionsSaturated, SeverityWarning}, {KindDatabaseDiskGrowth, SeverityWarning}, {KindDatabaseBackupMissing, SeverityWarning}} {
+	}{{KindDatabaseCrashLoop, SeverityCritical}, {KindDatabaseConnectionsSaturated, SeverityWarning}, {KindDatabaseDiskGrowth, SeverityWarning}, {KindDatabaseBackupMissing, SeverityWarning},
+		{KindDatabaseCacheHitLow, SeverityWarning}, {KindDatabaseLongQueries, SeverityWarning}} {
 		for _, b := range DatabaseBreaches(k.kind, k.sev, in, p, false, now) {
 			if !seen[b.Database] {
 				seen[b.Database] = true

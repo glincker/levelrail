@@ -807,7 +807,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
 			}
-		case KindDatabaseCrashLoop, KindDatabaseDiskGrowth, KindDatabaseConnectionsSaturated, KindDatabaseBackupMissing:
+		case KindDatabaseCrashLoop, KindDatabaseDiskGrowth, KindDatabaseConnectionsSaturated, KindDatabaseBackupMissing, KindDatabaseCacheHitLow, KindDatabaseLongQueries:
 			if e.databaseAlerts == nil || e.databaseAlertsPolicy == nil {
 				continue
 			}

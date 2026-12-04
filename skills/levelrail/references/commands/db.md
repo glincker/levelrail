@@ -37,6 +37,7 @@ Usage:
   levelrail-cli databases bulk start|stop|backup <names...|--selector S> [--dry-run] [--confirm-count N]  one audited call for many databases
   levelrail-cli databases resource-recommendation <name> [flags]  suggest memory/CPU limits from historical usage
   levelrail-cli databases metrics <name> --metric NAME [flags]  query a database's metric time series
+  levelrail-cli databases health <name> [flags]   latest connections, cache hit ratio and long running queries
   levelrail-cli databases logs <name> [flags]     search a database's stored log entries
   levelrail-cli databases slow-queries <name> [flags]  list a Postgres/MySQL database's slow query log
   levelrail-cli databases schema <name> [--columns] [flags]  browse schemas, tables, columns, indexes

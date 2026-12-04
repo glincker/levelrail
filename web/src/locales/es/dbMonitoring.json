@@ -54,7 +54,8 @@
     "dbSize": "Tamaño de la base de datos",
     "cacheHit": "Tasa de aciertos de caché",
     "deadlocks": "Interbloqueos",
-    "rows": "Filas insertadas, actualizadas y eliminadas"
+    "rows": "Filas insertadas, actualizadas y eliminadas",
+    "longQueries": "Consultas de larga duración"
   },
   "series": {
     "cpu": "CPU",
@@ -63,7 +64,11 @@
     "received": "Recibido",
     "sent": "Enviado",
     "read": "Lectura",
-    "write": "Escritura"
+    "write": "Escritura",
+    "inUse": "En uso",
+    "max": "Máximo",
+    "hitRate": "Tasa de aciertos",
+    "longRunning": "De larga duración"
   },
   "states": {
     "stopped": {
@@ -125,7 +130,9 @@
       "holdFor": "Mantenida {{value}}",
       "connections": "Más del {{value}} % de conexiones",
       "backupWindow": "Sin copia desde hace {{value}}",
-      "unprotected": "Sin proteger por encima de {{value}} MB"
+      "unprotected": "Sin proteger por encima de {{value}} MB",
+      "cacheHit": "aciertos de caché bajo {{value}}%",
+      "longQueries": "{{value}} o más consultas largas"
     }
   }
 }
