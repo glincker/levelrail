@@ -49,6 +49,8 @@ type HealthBackup struct {
 	SizeBytes int64
 	Codec     string
 	Error     string
+	// TargetID is where this backup was written, which may differ from the scheduled target.
+	TargetID string
 }
 
 // DrillSummary is one drill in a health row.
@@ -269,7 +271,7 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 }
 
 func summarizeBackup(h store.BackupHistory) HealthBackup {
-	return HealthBackup{ID: h.ID, At: h.StartedAt, Status: h.Status, SizeBytes: h.SizeBytes, Codec: h.Codec, Error: h.Error}
+	return HealthBackup{ID: h.ID, At: h.StartedAt, Status: h.Status, SizeBytes: h.SizeBytes, Codec: h.Codec, Error: h.Error, TargetID: h.TargetID}
 }
 
 func (p *Protection) classify(r *ResourceHealth, now time.Time) (state, reason string) {

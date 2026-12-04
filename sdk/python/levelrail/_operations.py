@@ -259,6 +259,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleBackupCoverage": Operation("GET", "/api/v1/backups/coverage", False, False),
     "handleBackupDrillLatest": Operation("POST", "/api/v1/backups/drill", True, False),
     "handleBackupHealth": Operation("GET", "/api/v1/backups/health", False, False),
+    "handleBackupReadiness": Operation("GET", "/api/v1/backups/readiness", False, False),
     "handleBackupsFleet": Operation("GET", "/api/v1/backups/fleet", False, False),
     "handleBackupsSummary": Operation("GET", "/api/v1/backups/summary", False, False),
     "handleBaseDomainWildcard": Operation("POST", "/api/v1/settings/ingress/apps-base-domain/wildcard", True, False),

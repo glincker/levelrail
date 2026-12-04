@@ -1616,6 +1616,7 @@ Endpoints for:
 | DELETE | /api/v1/databases/{name}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinBackup |
 | GET | /api/v1/backups/summary | AbilityRead | handleBackupsSummary |
 | GET | /api/v1/backups/fleet | AbilityRead | handleBackupsFleet |
+| GET | /api/v1/backups/readiness | AbilityRead | handleBackupReadiness |
 
 ## App Volume Backups / Restore
 

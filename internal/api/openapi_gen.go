@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2558 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2559 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -834,6 +834,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/backups/health", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleBackupHealth", Description: "App service volume backups (app_volume_backups.go/ app_volume_backup_download.go/app_volume_backup_verify.go): the exact same ability tiers as the database routes just above, applied to a service's named volume instead of a managed database. See those handlers' own doc comments for the per-route reasoning this mirrors."},
 	{Method: "POST", Path: "/api/v1/backups/protect-all", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleProtectAll", Description: ""},
 	{Method: "POST", Path: "/api/v1/backups/protection/refresh", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleRefreshBackupProtection", Description: ""},
+	{Method: "GET", Path: "/api/v1/backups/readiness", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleBackupReadiness", Description: ""},
 	{Method: "GET", Path: "/api/v1/backups/summary", Ability: "AbilityRead", Group: "Database Backups / Restore / Clone Restore", Handler: "handleBackupsSummary", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/databases/{name}/backup-schedule", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleClearBackupSchedule", Description: ""},
 	{Method: "PUT", Path: "/api/v1/databases/{name}/backup-schedule", Ability: "AbilityWriteSensitive", Group: "Database Backups / Restore / Clone Restore", Handler: "handleSetBackupSchedule", Description: "Scheduled backup config: AbilityWriteSensitive, it decides where unattended backups go. No GET: handleGetDatabase already returns these fields."},

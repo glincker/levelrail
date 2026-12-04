@@ -251,6 +251,7 @@ var Operations = map[string]Operation{
 	"handleBackupCoverage":                     {Method: "GET", Path: "/api/v1/backups/coverage", HasBody: false, Stream: false},
 	"handleBackupDrillLatest":                  {Method: "POST", Path: "/api/v1/backups/drill", HasBody: true, Stream: false},
 	"handleBackupHealth":                       {Method: "GET", Path: "/api/v1/backups/health", HasBody: false, Stream: false},
+	"handleBackupReadiness":                    {Method: "GET", Path: "/api/v1/backups/readiness", HasBody: false, Stream: false},
 	"handleBackupsFleet":                       {Method: "GET", Path: "/api/v1/backups/fleet", HasBody: false, Stream: false},
 	"handleBackupsSummary":                     {Method: "GET", Path: "/api/v1/backups/summary", HasBody: false, Stream: false},
 	"handleBaseDomainWildcard":                 {Method: "POST", Path: "/api/v1/settings/ingress/apps-base-domain/wildcard", HasBody: true, Stream: false},

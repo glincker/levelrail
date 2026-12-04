@@ -848,6 +848,7 @@ export const operations = {
   handleBackupHealth: ["GET","/api/v1/backups/health",0,0],
   handleProtectAll: ["POST","/api/v1/backups/protect-all",1,0],
   handleRefreshBackupProtection: ["POST","/api/v1/backups/protection/refresh",1,0],
+  handleBackupReadiness: ["GET","/api/v1/backups/readiness",0,0],
   handleBackupsSummary: ["GET","/api/v1/backups/summary",0,0],
   handleListBenchmarks: ["GET","/api/v1/benchmarks",0,0],
   handleUploadBenchmark: ["POST","/api/v1/benchmarks",1,0],
