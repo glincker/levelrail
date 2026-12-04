@@ -1,5 +1,5 @@
 import { NativeSelect } from '@/components/ui/native-select'
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +21,12 @@ import {
 } from '../../queries/incidents'
 import type { Incident, IncidentPublicStatus } from '../../types/incident'
 import { IncidentPostmortem } from './IncidentPostmortem'
+
+const IncidentChangesList = lazy(() =>
+  import('./IncidentChangesList').then((m) => ({
+    default: m.IncidentChangesList,
+  })),
+)
 
 const STATUSES: IncidentPublicStatus[] = [
   'investigating',
@@ -53,6 +59,31 @@ function Timeline({ incident }: { incident: Incident }) {
         </li>
       ))}
     </ol>
+  )
+}
+
+function Changes({ id }: { id: string }) {
+  const { t } = useTranslation('monitors')
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="space-y-2">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(!open)
+        }}
+      >
+        {t('incidents.changes.title')}
+      </Button>
+      {open ? (
+        <Suspense fallback={null}>
+          <IncidentChangesList id={id} />
+        </Suspense>
+      ) : null}
+    </div>
   )
 }
 
@@ -361,6 +392,7 @@ export function IncidentDetail({
         ) : null}
       </div>
       <Timeline incident={inc} />
+      <Changes key={`changes-${inc.id}`} id={inc.id} />
       <NoteForm id={inc.id} />
       <DraftForm
         key={inc.id}

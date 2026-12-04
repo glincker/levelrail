@@ -286,6 +286,33 @@
     "startedBody": "Die neue Datenbank erscheint in der Liste, sobald sie erstellt ist. Diese Tabelle aktualisiert sich, wenn sie fertig ist.",
     "failedTitle": "Die Wiederherstellung konnte nicht gestartet werden."
   },
+  "pitrPostgres": {
+    "restoreButton": "Auf Zeitpunkt wiederherstellen",
+    "title": "\"{{name}}\" auf einen Zeitpunkt wiederherstellen",
+    "modeLabel": "Wiederherstellungsmodus",
+    "mode": {
+      "new_database": "Als neue Datenbank",
+      "in_place": "An Ort und Stelle"
+    },
+    "newDescription": "Erstellt eine neue Datenbank mit den Daten von {{name}} zum gewählten Zeitpunkt. {{name}} wird nicht verändert.",
+    "inPlaceDescription": "Dies überschreibt die aktuellen Daten von {{name}} mit dem Stand zum gewählten Zeitpunkt. Alles danach Geschriebene geht dauerhaft verloren. Dies lässt sich nicht rückgängig machen.",
+    "restoreTo": "Wiederherstellen auf",
+    "window": "Wiederherstellbar zwischen {{start}} und {{end}}.",
+    "outside": "Dieser Zeitpunkt liegt außerhalb des wiederherstellbaren Fensters.",
+    "replayFrom": "Wiedergabe ab dem Basis-Backup vom {{when}}.",
+    "noBackup": "Es gibt kein erfolgreiches Basis-Backup zu oder vor diesem Zeitpunkt.",
+    "newName": "Name der neuen Datenbank",
+    "newNameHint": "Die neue Datenbank bleibt gestoppt, bis ihre Daten eingespielt sind. Kopierte Rollen behalten die Passwörter der Quelle.",
+    "confirmLabel": "Zur Bestätigung \"{{name}}\" eingeben",
+    "cancel": "Abbrechen",
+    "submitNew": "In neue Datenbank wiederherstellen",
+    "submitInPlace": "Datenbank wiederherstellen",
+    "submitting": "Wird gestartet...",
+    "startedTitle": "Wiederherstellung auf Zeitpunkt gestartet.",
+    "startedBody": "Diese Liste wird nach Abschluss automatisch aktualisiert.",
+    "startedNewBody": "{{name}} bleibt gestoppt, bis die Daten eingespielt sind. Die Liste wird nach Abschluss aktualisiert.",
+    "failedTitle": "Wiederherstellung konnte nicht gestartet werden."
+  },
   "majorUpgrade": {
     "checkGo": "Go: Ein aktueller Wiederherstellungspunkt ist vorhanden.",
     "checkNoGo": "No-Go: Behebe die folgenden Punkte vor dem Upgrade.",

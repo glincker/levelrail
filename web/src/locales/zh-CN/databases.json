@@ -286,6 +286,33 @@
     "startedBody": "新数据库创建后会出现在列表中。此表格会在完成时更新。",
     "failedTitle": "无法开始恢复。"
   },
+  "pitrPostgres": {
+    "restoreButton": "恢复到指定时间",
+    "title": "将 \"{{name}}\" 恢复到某个时间点",
+    "modeLabel": "恢复方式",
+    "mode": {
+      "new_database": "恢复为新数据库",
+      "in_place": "原地恢复"
+    },
+    "newDescription": "使用 {{name}} 在所选时间的数据创建一个新数据库。{{name}} 不会被改动。",
+    "inPlaceDescription": "这会用所选时间的内容覆盖 {{name}} 的当前数据。此后写入的数据将永久丢失，且无法撤销。",
+    "restoreTo": "恢复到",
+    "window": "可恢复范围：{{start}} 到 {{end}}。",
+    "outside": "该时间超出了可恢复范围。",
+    "replayFrom": "从 {{when}} 的基础备份开始重放。",
+    "noBackup": "该时间及之前没有成功的基础备份。",
+    "newName": "新数据库名称",
+    "newNameHint": "新数据库在数据填充完成前保持停止。复制的角色沿用源库密码。",
+    "confirmLabel": "输入 \"{{name}}\" 以确认",
+    "cancel": "取消",
+    "submitNew": "恢复到新数据库",
+    "submitInPlace": "恢复数据库",
+    "submitting": "正在启动...",
+    "startedTitle": "时间点恢复已开始。",
+    "startedBody": "完成后此列表会自动更新。",
+    "startedNewBody": "{{name}} 在填充完成前保持停止。完成后列表会更新。",
+    "failedTitle": "无法启动恢复。"
+  },
   "majorUpgrade": {
     "checkGo": "可以升级:存在较新的恢复点。",
     "checkNoGo": "暂不可升级:请先解决下列问题。",

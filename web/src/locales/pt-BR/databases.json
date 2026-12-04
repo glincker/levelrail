@@ -286,6 +286,33 @@
     "startedBody": "O novo banco de dados aparece na lista quando for criado. Esta tabela é atualizada quando terminar.",
     "failedTitle": "Não foi possível iniciar a restauração."
   },
+  "pitrPostgres": {
+    "restoreButton": "Restaurar para um horário",
+    "title": "Restaurar \"{{name}}\" para um ponto no tempo",
+    "modeLabel": "Modo de restauração",
+    "mode": {
+      "new_database": "Como um novo banco",
+      "in_place": "No próprio banco"
+    },
+    "newDescription": "Cria um novo banco com os dados de {{name}} no horário escolhido. {{name}} não é alterado.",
+    "inPlaceDescription": "Isso sobrescreve os dados atuais de {{name}} com o conteúdo do horário escolhido. Tudo o que foi gravado depois é perdido permanentemente. Não é possível desfazer.",
+    "restoreTo": "Restaurar para",
+    "window": "Recuperável entre {{start}} e {{end}}.",
+    "outside": "Esse horário está fora da janela recuperável.",
+    "replayFrom": "Reproduzindo a partir do backup base de {{when}}.",
+    "noBackup": "Não há backup base bem-sucedido nesse horário ou antes.",
+    "newName": "Nome do novo banco",
+    "newNameHint": "O novo banco fica parado até que os dados sejam preenchidos. As funções copiadas mantêm as senhas da origem.",
+    "confirmLabel": "Digite \"{{name}}\" para confirmar",
+    "cancel": "Cancelar",
+    "submitNew": "Restaurar em um novo banco",
+    "submitInPlace": "Restaurar banco",
+    "submitting": "Iniciando...",
+    "startedTitle": "Restauração para um ponto no tempo iniciada.",
+    "startedBody": "Esta lista é atualizada automaticamente ao terminar.",
+    "startedNewBody": "{{name}} fica parado até ser preenchido. A lista é atualizada ao terminar.",
+    "failedTitle": "Não foi possível iniciar a restauração."
+  },
   "majorUpgrade": {
     "checkGo": "Pode seguir: existe um ponto de restauração recente.",
     "checkNoGo": "Não siga: corrija os itens abaixo antes de atualizar.",

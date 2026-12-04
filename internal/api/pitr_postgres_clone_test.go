@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 	"time"
 )
@@ -56,5 +58,23 @@ func TestHandleTriggerPITRRestore_PostgresRestoreAs(t *testing.T) {
 	}
 	if len(runner.calls) != 0 {
 		t.Error("in place restore ran")
+	}
+}
+
+func TestHandleGetPITRStatus_PostgresReportsBothRestoreModes(t *testing.T) {
+	runner := &fakePITRCloneRunner{newFakePITRRestoreRunner(), make(chan [2]string, 1)}
+	rt, db := newTestRouterWithPITR(t, nil, runner)
+	cookie := loginTestSession(t, rt, db)
+	seedPostgresDatabaseForAPI(t, db)
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/databases/main/pitr", ``))
+	var got pitrStatusResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decode status %d: %v", rec.Code, err)
+	}
+	want := []string{pitrRestoreModeInPlace, pitrRestoreModeNewDatabase}
+	if got.RestoreMode != pitrRestoreModeInPlace || !slices.Equal(got.RestoreModes, want) {
+		t.Fatalf("modes = %q %v, want %v", got.RestoreMode, got.RestoreModes, want)
 	}
 }

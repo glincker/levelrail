@@ -13,6 +13,8 @@ export interface PITRStatus {
   engine?: string
   // in_place (Postgres) or new_database (MySQL, MariaDB).
   restore_mode?: 'in_place' | 'new_database'
+  // Every mode a restore of this database accepts.
+  restore_modes?: ('in_place' | 'new_database')[]
   enabled: boolean
   enabled_at?: string
   has_base_backup: boolean

@@ -1,30 +1,13 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
-import {
-  InfoGlassIcon,
-  RestoreGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { lazy, Suspense } from 'react'
+import { InfoGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { formatDate } from '../lib/format'
-import { isoToLocalInputValue, localInputValueToISO } from '../lib/pitrTime'
 import { PITRBinlogCopy } from './PITRBinlogCopy'
 import { BaseBackupScheduleField } from './BaseBackupScheduleField'
 import { WalShipStatusItem } from './WalShipStatusItem'
-import { ApiError } from '../lib/apiError'
 import {
   BaseBackupHistoryTableView,
   PITRRestoreHistoryTableView,
@@ -37,15 +20,19 @@ import {
   usePITRRestoreHistory,
   usePITRStatus,
   useTriggerBaseBackup,
-  useTriggerPITRRestore,
 } from '../queries/pitr'
 import type { DatabaseResource } from '../types/databaseDetail'
-import type { BaseBackupHistoryRecord } from '../types/pitr'
 
 // MySQL and MariaDB restore into a new database, so their dialog is a separate chunk.
 const PITRRestoreIntoNewDialog = lazy(() =>
   import('./PITRRestoreIntoNewDialog').then((m) => ({
     default: m.PITRRestoreIntoNewDialog,
+  })),
+)
+
+const PITRPostgresRestoreDialog = lazy(() =>
+  import('./PITRPostgresRestoreDialog').then((m) => ({
+    default: m.PITRPostgresRestoreDialog,
   })),
 )
 
@@ -264,11 +251,13 @@ function EnabledPITRContent({
               />
             </Suspense>
           ) : (
-            <PITRRestoreDialog
-              databaseName={databaseName}
-              pitrWindow={pitrWindow}
-              succeededBackups={succeededBackups}
-            />
+            <Suspense fallback={null}>
+              <PITRPostgresRestoreDialog
+                databaseName={databaseName}
+                pitrWindow={pitrWindow}
+                succeededBackups={succeededBackups}
+              />
+            </Suspense>
           )}
         </div>
         <PITRRestoreHistoryTableView
@@ -277,200 +266,5 @@ function EnabledPITRContent({
         />
       </div>
     </div>
-  )
-}
-
-function PITRRestoreDialog({
-  databaseName,
-  pitrWindow,
-  succeededBackups,
-}: {
-  databaseName: string
-  pitrWindow:
-    | { has_base_backup: boolean; window_start?: string; window_end?: string }
-    | undefined
-  succeededBackups: BaseBackupHistoryRecord[]
-}) {
-  const [open, setOpen] = useState(false)
-  const [confirmText, setConfirmText] = useState('')
-  const [targetLocal, setTargetLocal] = useState('')
-  const triggerRestore = useTriggerPITRRestore(databaseName)
-
-  const canRestore = Boolean(
-    pitrWindow?.has_base_backup &&
-    pitrWindow.window_start &&
-    pitrWindow.window_end,
-  )
-
-  function handleOpenChange(next: boolean) {
-    setOpen(next)
-    if (!next) {
-      setConfirmText('')
-      setTargetLocal('')
-      triggerRestore.reset()
-    }
-  }
-
-  const targetISO = targetLocal ? localInputValueToISO(targetLocal) : null
-
-  // The most recent succeeded base backup at or before the chosen
-  // target: any succeeded base backup taken before the target works
-  // (WAL archiving is continuous for the whole time PITR has been on),
-  // but the most recent one minimizes how much WAL Postgres has to
-  // replay to reach it.
-  const chosenBackup = useMemo(() => {
-    if (!targetISO) return null
-    const targetMs = new Date(targetISO).getTime()
-    return (
-      succeededBackups
-        .filter((b) => new Date(b.started_at).getTime() <= targetMs)
-        .sort(
-          (a, b) =>
-            new Date(b.started_at).getTime() - new Date(a.started_at).getTime(),
-        )[0] ?? null
-    )
-  }, [succeededBackups, targetISO])
-
-  const confirmed = confirmText === databaseName
-
-  return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button variant="outline" size="sm" disabled={!canRestore} />}
-      >
-        <RestoreGlassIcon className="size-5" aria-hidden="true" />
-        Restore to timestamp
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5 text-destructive">
-            <TriangleAlertGlassIcon
-              className="size-6 text-tone-warning"
-              aria-hidden="true"
-            />
-            Restore &ldquo;{databaseName}&rdquo; to a point in time?
-          </DialogTitle>
-          <DialogDescription>
-            This overwrites &ldquo;{databaseName}&rdquo;&apos;s current data
-            with its contents at the chosen timestamp. Anything written after
-            that moment is permanently lost. This cannot be undone.
-          </DialogDescription>
-        </DialogHeader>
-
-        <Field>
-          <FieldLabel htmlFor="pitr-target-time">Restore to</FieldLabel>
-          <Input
-            id="pitr-target-time"
-            type="datetime-local"
-            step={1}
-            min={
-              pitrWindow?.window_start
-                ? isoToLocalInputValue(pitrWindow.window_start)
-                : undefined
-            }
-            max={
-              pitrWindow?.window_end
-                ? isoToLocalInputValue(pitrWindow.window_end)
-                : undefined
-            }
-            value={targetLocal}
-            onChange={(event) => {
-              setTargetLocal(event.target.value)
-            }}
-          />
-          <FieldDescription>
-            {pitrWindow?.window_start && pitrWindow.window_end ? (
-              <>
-                Recoverable between {formatDate(pitrWindow.window_start, '-')}{' '}
-                and {formatDate(pitrWindow.window_end, '-')}.
-              </>
-            ) : null}
-          </FieldDescription>
-        </Field>
-
-        {targetISO && chosenBackup ? (
-          <p className="text-xs text-muted-foreground">
-            Replaying from base backup taken{' '}
-            {formatDate(chosenBackup.started_at, 'unknown time')}.
-          </p>
-        ) : null}
-        {targetISO && !chosenBackup ? (
-          <p className="text-xs text-destructive">
-            No succeeded base backup exists at or before that time.
-          </p>
-        ) : null}
-
-        <Field>
-          <FieldLabel htmlFor="pitr-restore-confirm-name">
-            Type &ldquo;{databaseName}&rdquo; to confirm
-          </FieldLabel>
-          <Input
-            id="pitr-restore-confirm-name"
-            autoComplete="off"
-            spellCheck={false}
-            value={confirmText}
-            onChange={(event) => {
-              setConfirmText(event.target.value)
-            }}
-          />
-        </Field>
-
-        {triggerRestore.isError ? (
-          <p className="text-sm text-destructive">
-            {triggerRestore.error.message}
-          </p>
-        ) : null}
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={
-              !confirmed ||
-              !targetISO ||
-              !chosenBackup ||
-              triggerRestore.isPending
-            }
-            onClick={() => {
-              if (!targetISO || !chosenBackup) return
-              triggerRestore.mutate(
-                { base_backup_id: chosenBackup.id, target_time: targetISO },
-                {
-                  onSuccess: () => {
-                    setOpen(false)
-                    setConfirmText('')
-                    setTargetLocal('')
-                    toast.add({
-                      title: 'Point-in-time restore started.',
-                      description:
-                        'This list updates automatically once it finishes.',
-                      type: 'success',
-                    })
-                  },
-                  onError: (error: ApiError) => {
-                    toast.add({
-                      title: 'Could not start restore.',
-                      description: error.message,
-                      type: 'error',
-                    })
-                  },
-                },
-              )
-            }}
-          >
-            {triggerRestore.isPending ? 'Starting...' : 'Restore database'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   )
 }

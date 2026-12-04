@@ -286,6 +286,33 @@
     "startedBody": "La base de datos nueva aparece en la lista cuando se crea. Esta tabla se actualiza al terminar.",
     "failedTitle": "No se pudo iniciar la restauración."
   },
+  "pitrPostgres": {
+    "restoreButton": "Restaurar a una fecha y hora",
+    "title": "Restaurar \"{{name}}\" a un momento concreto",
+    "modeLabel": "Modo de restauración",
+    "mode": {
+      "new_database": "Como base de datos nueva",
+      "in_place": "En el mismo lugar"
+    },
+    "newDescription": "Crea una base de datos nueva con los datos de {{name}} en el momento elegido. {{name}} no se modifica.",
+    "inPlaceDescription": "Esto sobrescribe los datos actuales de {{name}} con su contenido en el momento elegido. Todo lo escrito después se pierde de forma permanente. No se puede deshacer.",
+    "restoreTo": "Restaurar a",
+    "window": "Recuperable entre {{start}} y {{end}}.",
+    "outside": "Ese momento está fuera del intervalo recuperable.",
+    "replayFrom": "Reproduciendo desde la copia base del {{when}}.",
+    "noBackup": "No hay ninguna copia base correcta en ese momento o antes.",
+    "newName": "Nombre de la base de datos nueva",
+    "newNameHint": "La base de datos nueva permanece detenida hasta que se cargan sus datos. Los roles copiados conservan las contraseñas de origen.",
+    "confirmLabel": "Escribe \"{{name}}\" para confirmar",
+    "cancel": "Cancelar",
+    "submitNew": "Restaurar en una base nueva",
+    "submitInPlace": "Restaurar base de datos",
+    "submitting": "Iniciando...",
+    "startedTitle": "Restauración a un momento concreto iniciada.",
+    "startedBody": "Esta lista se actualiza sola cuando termine.",
+    "startedNewBody": "{{name}} permanece detenida hasta que se cargue. La lista se actualiza cuando termine.",
+    "failedTitle": "No se pudo iniciar la restauración."
+  },
   "majorUpgrade": {
     "checkGo": "Adelante: existe un punto de restauración reciente.",
     "checkNoGo": "No: corrige los puntos siguientes antes de actualizar.",

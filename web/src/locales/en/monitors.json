@@ -77,6 +77,24 @@
     "pending": "Rotating..."
   },
   "incidents": {
+    "changes": {
+      "title": "Changes before impact",
+      "note": "Ordered by time only. None of these is shown to be a cause.",
+      "loading": "Loading changes...",
+      "error": "Could not load changes: {{message}}",
+      "before": "Before impact",
+      "during": "During the incident",
+      "emptyPhase": "Nothing recorded.",
+      "truncated": "List truncated, some entries are not shown: {{sources}}.",
+      "auditMissing": "Audit entries are not included for your access.",
+      "alertsMissing": "Alert entries are not included.",
+      "kind": {
+        "deploy": "Deploy",
+        "restart": "Restart",
+        "alert": "Alert",
+        "audit": "Audit"
+      }
+    },
     "title": "Incidents",
     "empty": "No incidents. Confirmed monitor outages and promoted alerts show up here.",
     "loadError": "Incidents could not be loaded: {{message}}",
