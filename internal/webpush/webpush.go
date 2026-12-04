@@ -19,6 +19,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	webpushgo "github.com/SherClockHolmes/webpush-go"
@@ -152,12 +153,12 @@ func (s *Sender) WithPolicy(p RecipientPolicy) *Sender {
 	return s
 }
 
-// pushPayload is the JSON body this control plane's own push-sw.js
-// (web/public/push-sw.js) expects in the push event's data: a title and
-// body are everything a Notification needs to display.
+// pushPayload is the push event data web/public/push-sw.js expects.
 type pushPayload struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
+	URL   string `json:"url,omitempty"`
+	Tag   string `json:"tag,omitempty"`
 }
 
 // pushTTLSeconds bounds how long a push service holds an undelivered
@@ -170,7 +171,15 @@ const pushTTLSeconds = 300
 const (
 	maxTitleBytes   = 256
 	maxPayloadBytes = 3000
+	maxURLBytes     = 512
+	maxTagBytes     = 64
 )
+
+// isRelativePath accepts only a path on the dashboard's own origin.
+func isRelativePath(s string) bool {
+	return strings.HasPrefix(s, "/") && !strings.HasPrefix(s, "//") &&
+		!strings.ContainsFunc(s, func(r rune) bool { return r == '\\' || unicode.IsControl(r) })
+}
 
 // Send pushes one notification to the subscriptions of users the audience
 // allows. A per-subscription failure never aborts the others, and the whole
@@ -192,7 +201,7 @@ func (s *Sender) Send(ctx context.Context, title, body string, audience alerting
 		return errors.New("webpush: no registered browser may receive this notification")
 	}
 
-	payload, err := encodePayload(title, body)
+	payload, err := encodePayload(title, body, alerting.PushLinkFrom(ctx))
 	if err != nil {
 		return fmt.Errorf("webpush: encode payload: %w", err)
 	}
@@ -250,10 +259,15 @@ func (s *Sender) eligible(ctx context.Context, subs []store.PushSubscription, au
 }
 
 // encodePayload cuts the title and body so the JSON stays under the record limit.
-func encodePayload(title, body string) ([]byte, error) {
+func encodePayload(title, body string, link alerting.PushLink) ([]byte, error) {
+	// An over long link is dropped, since a cut one would open the wrong page.
+	if !isRelativePath(link.URL) || len(link.URL) > maxURLBytes {
+		link.URL = ""
+	}
+	tag := cutBytes(link.Tag, maxTagBytes)
 	title = cutBytes(title, maxTitleBytes)
 	for {
-		out, err := json.Marshal(pushPayload{Title: title, Body: body})
+		out, err := json.Marshal(pushPayload{Title: title, Body: body, URL: link.URL, Tag: tag})
 		if err != nil || len(out) <= maxPayloadBytes || body == "" {
 			return out, err
 		}
