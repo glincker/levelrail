@@ -275,6 +275,16 @@
       "label": "Backup do banco de dados ausente",
       "description": "Dispara quando um banco não tem backup recente bem-sucedido, ou guarda dados reais sem armazenamento de backup.",
       "action": "Configure o armazenamento de backup do banco e execute um backup agora."
+    },
+    "database_cache_hit_low": {
+      "label": "Taxa de acerto de cache baixa",
+      "description": "Dispara enquanto a parcela de leituras de blocos atendidas pelo cache ficar abaixo do limite.",
+      "action": "Dê mais memória ao banco ou ajuste consultas que percorrem tabelas grandes."
+    },
+    "database_long_queries": {
+      "label": "O banco tem consultas longas",
+      "description": "Dispara enquanto instruções rodarem além do limite de duração.",
+      "action": "Abra as consultas ativas e cancele ou ajuste."
     }
   },
   "budgetThreshold": {

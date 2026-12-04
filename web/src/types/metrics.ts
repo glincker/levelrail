@@ -49,3 +49,7 @@ export type MetricName =
   | 'disk_write_bytes'
   | 'container_restart_count'
   | 'build_duration_seconds'
+  | 'db_connections_total'
+  | 'db_connections_max'
+  | 'db_cache_hit_percent'
+  | 'db_long_running_queries'

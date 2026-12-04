@@ -63,6 +63,16 @@ export const ALERT_KIND_COPY = {
     description: 'alertKinds.database_connections_saturated.description',
     action: 'alertKinds.database_connections_saturated.action',
   },
+  database_cache_hit_low: {
+    label: 'alertKinds.database_cache_hit_low.label',
+    description: 'alertKinds.database_cache_hit_low.description',
+    action: 'alertKinds.database_cache_hit_low.action',
+  },
+  database_long_queries: {
+    label: 'alertKinds.database_long_queries.label',
+    description: 'alertKinds.database_long_queries.description',
+    action: 'alertKinds.database_long_queries.action',
+  },
   database_backup_missing: {
     label: 'alertKinds.database_backup_missing.label',
     description: 'alertKinds.database_backup_missing.description',

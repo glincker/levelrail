@@ -275,6 +275,16 @@
       "label": "Datenbank-Backup fehlt",
       "description": "Löst aus, wenn eine Datenbank kein aktuelles erfolgreiches Backup hat oder echte Daten ohne Backup-Speicher hält.",
       "action": "Richten Sie Backup-Speicher für die Datenbank ein und starten Sie dann ein Backup."
+    },
+    "database_cache_hit_low": {
+      "label": "Cache-Trefferquote der Datenbank niedrig",
+      "description": "Löst aus, solange der Anteil der aus dem Cache bedienten Blocklesungen unter dem Grenzwert bleibt.",
+      "action": "Geben Sie der Datenbank mehr Speicher oder optimieren Sie Abfragen, die große Tabellen durchsuchen."
+    },
+    "database_long_queries": {
+      "label": "Datenbank hat lang laufende Abfragen",
+      "description": "Löst aus, solange Anweisungen länger als der Schwellenwert laufen.",
+      "action": "Öffnen Sie die aktiven Abfragen und brechen Sie diese ab oder optimieren Sie sie."
     }
   },
   "budgetThreshold": {

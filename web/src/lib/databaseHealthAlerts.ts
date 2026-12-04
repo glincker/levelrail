@@ -8,6 +8,8 @@ export const DATABASE_HEALTH_KINDS = [
   'database_disk_growth',
   'database_connections_saturated',
   'database_backup_missing',
+  'database_cache_hit_low',
+  'database_long_queries',
 ] as const
 
 export type DatabaseHealthKind = (typeof DATABASE_HEALTH_KINDS)[number]
@@ -110,6 +112,16 @@ export function thresholdChips(
       return [
         ...pick('connections', 'connections_percent'),
         ...pick('holdFor', 'connections_for'),
+      ]
+    case 'database_cache_hit_low':
+      return [
+        ...pick('cacheHit', 'cache_hit_percent'),
+        ...pick('holdFor', 'cache_hit_for'),
+      ]
+    case 'database_long_queries':
+      return [
+        ...pick('longQueries', 'long_queries_count'),
+        ...pick('holdFor', 'long_queries_for'),
       ]
     case 'database_backup_missing':
       return [
