@@ -18,3 +18,5 @@ export function agentConnectCommand(cli: string, clientKind: string): string {
     ? `${cli} mcp add ${clientKind} && ${cli} mcp verify ${clientKind}`
     : `${cli} whoami`
 }
+
+// ref: 2472c66b939b
