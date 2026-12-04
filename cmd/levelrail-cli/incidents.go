@@ -15,6 +15,7 @@ import (
 const incidentsUsage = `Usage:
   %[1]s incidents list [--state triggered|acknowledged|resolved] [--json]
   %[1]s incidents show <id> [--json]
+  %[1]s incidents timeline <id> [--json]
   %[1]s incidents ack <id>
   %[1]s incidents resolve <id>
   %[1]s incidents note <id> --body <text>
@@ -39,6 +40,11 @@ func runIncidents(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runIncidentsID(prog, "show", rest, stdout, stderr, lookupEnv, func(c *apiclient.Client, id string) (any, func(), error) {
 			inc, err := c.GetIncident(context.Background(), id)
 			return inc, func() { printIncident(stdout, inc) }, err
+		})
+	case "timeline":
+		return runIncidentsID(prog, "timeline", rest, stdout, stderr, lookupEnv, func(c *apiclient.Client, id string) (any, func(), error) {
+			t, err := c.GetIncidentTimeline(context.Background(), id)
+			return t, func() { printIncidentTimeline(stdout, t) }, err
 		})
 	case "ack":
 		return runIncidentsID(prog, "ack", rest, stdout, stderr, lookupEnv, func(c *apiclient.Client, id string) (any, func(), error) {
