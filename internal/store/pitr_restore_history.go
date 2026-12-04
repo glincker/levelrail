@@ -33,12 +33,41 @@ type PITRRestoreHistory struct {
 func (db *DB) StartPITRRestoreHistory(ctx context.Context, h PITRRestoreHistory) error {
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO pitr_restore_history (id, database_name, base_backup_history_id, target_timestamp, status, error, started_at, finished_at)
-		VALUES (?, ?, ?, ?, ?, '', ?, '')
-	`, h.ID, h.DatabaseName, h.BaseBackupHistoryID, h.TargetTimestamp, BackupStatusRunning, h.StartedAt)
+		VALUES (?, ?, ?, ?, ?, ?, ?, '')
+	`, h.ID, h.DatabaseName, h.BaseBackupHistoryID, h.TargetTimestamp, BackupStatusRunning, h.Error, h.StartedAt)
 	if err != nil {
 		return fmt.Errorf("store: start pitr restore history %q: %w", h.ID, err)
 	}
 	return nil
+}
+
+// NotePITRRestoreHistory replaces the note on a still running attempt.
+func (db *DB) NotePITRRestoreHistory(ctx context.Context, id, note string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE pitr_restore_history SET error = ? WHERE id = ? AND status = ?`, note, id, BackupStatusRunning); err != nil {
+		return fmt.Errorf("store: note pitr restore history %q: %w", id, err)
+	}
+	return nil
+}
+
+// ListRunningPITRRestoreHistory returns every attempt still marked running.
+func (db *DB) ListRunningPITRRestoreHistory(ctx context.Context) ([]PITRRestoreHistory, error) {
+	rows, err := db.QueryContext(ctx, `SELECT id, database_name, error FROM pitr_restore_history WHERE status = ?`, BackupStatusRunning)
+	if err != nil {
+		return nil, fmt.Errorf("store: list running pitr restore history: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []PITRRestoreHistory
+	for rows.Next() {
+		h := PITRRestoreHistory{Status: BackupStatusRunning}
+		if err := rows.Scan(&h.ID, &h.DatabaseName, &h.Error); err != nil {
+			return nil, fmt.Errorf("store: scan running pitr restore history: %w", err)
+		}
+		out = append(out, h)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate running pitr restore history: %w", err)
+	}
+	return out, nil
 }
 
 // FinishPITRRestoreHistory updates a running PITR restore history row to

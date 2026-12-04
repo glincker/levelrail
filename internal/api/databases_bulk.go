@@ -315,6 +315,9 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 	}
 	switch req.Action {
 	case dbBulkStart, dbBulkStop:
+		if backup.CloneFilling(name) {
+			return fail(req.Action, errCloneFilling)
+		}
 		if err := rt.databases.UpdateDatabaseSuspended(ctx, name, req.Action == dbBulkStop); errors.Is(err, store.ErrDatabaseNotFound) {
 			res.Status, res.Message = bulkStatusNotFound, "database not found"
 			return res

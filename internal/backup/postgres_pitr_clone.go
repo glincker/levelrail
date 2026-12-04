@@ -57,15 +57,16 @@ func (r *PITRRunner) RunPITRCloneRestore(ctx context.Context, historyID, sourceN
 		BaseBackupHistoryID: baseBackupHistoryID,
 		TargetTimestamp:     target.UTC().Format(time.RFC3339),
 		StartedAt:           r.now().UTC().Format(time.RFC3339),
+		Error:               cloneNote(newName, clonePreparing),
 	}); err != nil {
 		return fmt.Errorf("backup: start pitr restore history %q: %w", historyID, err)
 	}
 
-	runErr := r.clone(ctx, pitrClone{sourceName, newName, baseBackupHistoryID, sourceContainer, newContainer, target})
+	runErr := r.clone(ctx, historyID, pitrClone{sourceName, newName, baseBackupHistoryID, sourceContainer, newContainer, target})
 
 	status, errMsg := store.BackupStatusSucceeded, ""
 	if runErr != nil {
-		status, errMsg = store.BackupStatusFailed, runErr.Error()
+		status, errMsg = store.BackupStatusFailed, runErr.Error()+cloneLeftover(newName)
 	}
 	if err := r.Store.FinishPITRRestoreHistory(context.WithoutCancel(ctx), historyID, status, errMsg, r.now().UTC().Format(time.RFC3339)); err != nil {
 		return fmt.Errorf("backup: finish pitr restore history %q: %w", historyID, err)
@@ -73,10 +74,11 @@ func (r *PITRRunner) RunPITRCloneRestore(ctx context.Context, historyID, sourceN
 	return runErr
 }
 
-func (r *PITRRunner) clone(ctx context.Context, c pitrClone) (retErr error) {
+func (r *PITRRunner) clone(ctx context.Context, historyID string, c pitrClone) (retErr error) {
 	vols, ok := r.Runtime.(cloneVolumes)
 	resolver, rok := r.Store.(cloneVolumeResolver)
-	if !ok || !rok {
+	journal, jok := r.Store.(cloneJournal)
+	if !ok || !rok || !jok {
 		return errors.New("this runtime or store cannot restore into a new database")
 	}
 
@@ -112,6 +114,10 @@ func (r *PITRRunner) clone(ctx context.Context, c pitrClone) (retErr error) {
 	}
 	if state != nil {
 		return fmt.Errorf("container %q already exists: refusing to restore over it", c.newContainer)
+	}
+	// Recorded before any volume exists: from here on, both volumes belong to this attempt.
+	if err := journal.NotePITRRestoreHistory(ctx, historyID, cloneNote(c.newName, cloneFilling)); err != nil {
+		return fmt.Errorf("record the clone attempt: %w", err)
 	}
 	if err := r.Store.UpdateDatabaseSuspended(ctx, c.newName, true); err != nil {
 		return fmt.Errorf("suspend database %q: %w", c.newName, err)
@@ -286,6 +292,12 @@ src="$1"
 q() { psql -v ON_ERROR_STOP=1 --no-password -Atq -d template1 "$@"; }
 q -U "$src" -c "CREATE ROLE levelrail_pitr_adopt SUPERUSER LOGIN"
 q -U levelrail_pitr_adopt -v src="$src" -v dst="$POSTGRES_USER" -v pw="$POSTGRES_PASSWORD" <<'SQL'
+-- The source's logging settings came along; keep the new password out of the server log.
+SET log_statement = 'none';
+SET log_min_duration_statement = -1;
+SET log_min_error_statement = 'panic';
+SELECT set_config(name, CASE name WHEN 'log_min_duration_sample' THEN '-1' ELSE '0' END, false)
+  FROM pg_settings WHERE name IN ('log_min_duration_sample', 'log_transaction_sample_rate');
 ALTER ROLE :"src" RENAME TO :"dst";
 ALTER ROLE :"dst" WITH PASSWORD :'pw';
 ALTER DATABASE :"src" RENAME TO :"dst";

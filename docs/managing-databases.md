@@ -520,11 +520,13 @@ The new database has the source's engine version, project, environment and resou
 
 Limits:
 
-- Other roles you created by hand are copied with their old passwords.
+- Roles other than the owner are copied with the source database's passwords. Change them on the new database if it should not share credentials with the source.
+- The new database cannot be stopped or started while the restore is filling it.
 - Custom engine parameters, public access, pooler settings and backup settings are not copied. A source with raised `max_connections` or similar settings can fail recovery on the default values.
 - Point-in-time restore is off on the new database. Enable it there if you need it.
 - It only works for databases on the control plane's own node.
 - If the restore fails, the volumes it created are removed and the new database is left stopped and empty. Delete it before retrying under the same name.
+- A restore cut off by a control plane restart is marked failed at the next boot and cleaned up the same way.
 
 ### MySQL and MariaDB
 
