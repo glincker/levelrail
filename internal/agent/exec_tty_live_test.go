@@ -176,7 +176,7 @@ func TestLive_ExecTTY_RemoteInteractiveShell(t *testing.T) {
 	defer func() { _ = sess.Close() }()
 	tr := newTTYReader(sess)
 
-	if _, err := io.WriteString(sess, "tty -s && echo REMOTE_HAS_TTY\n"); err != nil {
+	if _, err := io.WriteString(sess, "tty -s && echo REMOTE_HAS_\"\"TTY\n"); err != nil {
 		t.Fatalf("Write() error = %v", err)
 	}
 	if got := readUntilRemote(t, tr, "REMOTE_HAS_TTY"); !strings.Contains(got, "REMOTE_HAS_TTY") {
