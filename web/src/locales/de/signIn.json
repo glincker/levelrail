@@ -309,5 +309,12 @@
     "tryAgain": "Versuchen Sie es in {{wait}} erneut.",
     "signIn": "Anmelden",
     "signingIn": "Wird angemeldet..."
+  },
+  "otherWays": {
+    "title": "Weitere Anmeldewege",
+    "noChannel": "Hier kann noch niemanden ein Anmeldecode erreichen: E-Mail ist nicht eingerichtet und kein Dashboard ist offen. Nutze dein Passwort, dein Terminal oder den Server.",
+    "desktop": "Mit diesem Mac anmelden",
+    "terminal": "Führe in einem bereits angemeldeten Terminal aus:",
+    "host": "Ausgesperrt? Wer Zugriff auf den Server hat, kann das Konto wiederherstellen, siehe Hilfelink unten."
   }
 }

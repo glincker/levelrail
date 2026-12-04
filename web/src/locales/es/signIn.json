@@ -309,5 +309,12 @@
     "tryAgain": "Vuelva a intentarlo en {{wait}}.",
     "signIn": "Iniciar sesión",
     "signingIn": "Iniciando sesión..."
+  },
+  "otherWays": {
+    "title": "Otras formas de iniciar sesión",
+    "noChannel": "Aquí todavía no puede llegar ningún código: el correo no está configurado y no hay ningún panel abierto. Usa tu contraseña, tu terminal o el servidor.",
+    "desktop": "Iniciar sesión con este Mac",
+    "terminal": "En una terminal con la sesión iniciada, ejecuta:",
+    "host": "¿Sin acceso? Quien tenga acceso al servidor puede recuperar la cuenta, consulta el enlace de ayuda de abajo."
   }
 }

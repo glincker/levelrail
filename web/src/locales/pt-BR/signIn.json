@@ -315,5 +315,12 @@
     "tryAgain": "Tente novamente em {{wait}}.",
     "signIn": "Entrar",
     "signingIn": "Entrando..."
+  },
+  "otherWays": {
+    "title": "Outras formas de entrar",
+    "noChannel": "Nenhum código de acesso pode chegar a alguém aqui ainda: o e-mail não está configurado e nenhum painel está aberto. Use sua senha, seu terminal ou o servidor.",
+    "desktop": "Entrar com este Mac",
+    "terminal": "Em um terminal já conectado, execute:",
+    "host": "Sem acesso? Quem tem acesso ao servidor pode recuperar a conta, veja o link de ajuda abaixo."
   }
 }

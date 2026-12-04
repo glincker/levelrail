@@ -78,7 +78,9 @@ export function SignInFlow({
   const { t } = useTranslation('signIn')
   const { t: tp } = useTranslation('passkeys')
   const options = useQuery(loginOptionsQueryOptions())
-  const codeLink = options.data?.code_login ? (
+  const canUseCode =
+    options.data?.code_login === true && options.data.code_deliverable !== false
+  const codeLink = canUseCode ? (
     <Button
       type="button"
       variant="link"

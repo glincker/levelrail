@@ -315,5 +315,12 @@
     "tryAgain": "Réessayez dans {{wait}}.",
     "signIn": "Se connecter",
     "signingIn": "Connexion en cours..."
+  },
+  "otherWays": {
+    "title": "Autres moyens de se connecter",
+    "noChannel": "Aucun code de connexion ne peut encore parvenir à qui que ce soit : l'e-mail n'est pas configuré et aucun tableau de bord n'est ouvert. Utilisez votre mot de passe, votre terminal ou le serveur.",
+    "desktop": "Se connecter avec ce Mac",
+    "terminal": "Depuis un terminal déjà connecté, exécutez :",
+    "host": "Accès perdu ? Toute personne ayant accès au serveur peut récupérer le compte, voir le lien d'aide ci-dessous."
   }
 }

@@ -28,6 +28,7 @@ import { OAuthButtons } from './OAuthButtons'
 import { OAuthErrorBanner } from './OAuthErrorBanner'
 import { SsoAutoRedirect } from './SsoAutoRedirect'
 import { SignInFlow } from './SignInFlow'
+import { SignInOtherWays } from './SignInOtherWays'
 import { InsecureConnectionBanner } from './InsecureConnectionBanner'
 import { ThemeToggle } from './ThemeToggle'
 import { HeaderLanguageSelect } from './language/HeaderLanguageSelect'
@@ -53,12 +54,14 @@ type LoginTab = 'sign-in' | 'register'
 export function LoginScreen({
   setup,
   sessionLink,
+  onDismissSessionLink,
   resumeApprovalId,
   sessionEnded = false,
   passwordMode = false,
 }: {
   setup?: string
   sessionLink?: string
+  onDismissSessionLink?: () => void
   resumeApprovalId?: string
   sessionEnded?: boolean
   passwordMode?: boolean
@@ -68,12 +71,12 @@ export function LoginScreen({
   const { t } = useTranslation('common')
   const setupStatus = useQuery(setupStatusQueryOptions())
   const consumeSessionLink = useConsumeSessionLink()
-  const sessionLinkStarted = useRef(false)
+  const sessionLinkStarted = useRef<string>(undefined)
   useEffect(() => {
-    if (!sessionLink || sessionLinkStarted.current) {
+    if (!sessionLink || sessionLinkStarted.current === sessionLink) {
       return
     }
-    sessionLinkStarted.current = true
+    sessionLinkStarted.current = sessionLink
     consumeSessionLink.mutate(sessionLink)
   }, [sessionLink, consumeSessionLink])
   const [chosenTab, setTab] = useState<LoginTab | null>(
@@ -145,6 +148,7 @@ export function LoginScreen({
                 </Alert>
                 <Link
                   to="/login"
+                  onClick={onDismissSessionLink}
                   className="block text-center text-sm text-muted-foreground hover:text-foreground"
                 >
                   {t('sessionLink.backToSignIn')}
@@ -241,6 +245,7 @@ export function LoginScreen({
               <div className="space-y-3">{signInContent}</div>
             )}
             <OAuthButtons />
+            {isRegister ? null : <SignInOtherWays />}
             <DemoLoginEntry />
           </div>
 

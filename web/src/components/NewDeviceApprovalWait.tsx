@@ -40,6 +40,7 @@ export function NewDeviceApprovalWait({
   const finish = useFinishSignIn()
   const options = useQuery(loginOptionsQueryOptions())
   const emailConfigured = options.data?.email_configured ?? true
+  const canUseCode = options.data?.code_deliverable !== false
   const hostCommand = `${brand.BinaryName || 'levelrail'} approve-signin ${approvalId} --match ${matchNumber}`
   const [status, setStatus] = useState<ApprovalPollStatus>('pending')
   const [mfaToken, setMfaToken] = useState<string | null>(null)
@@ -171,19 +172,23 @@ export function NewDeviceApprovalWait({
           </code>
         </details>
       ) : null}
-      <p className="text-xs text-muted-foreground">
-        {emailConfigured
-          ? t('approval.alternative')
-          : t('approval.alternativeNoEmail')}
-      </p>
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full"
-        onClick={onUseCode}
-      >
-        {t('code.useCode')}
-      </Button>
+      {canUseCode ? (
+        <>
+          <p className="text-xs text-muted-foreground">
+            {emailConfigured
+              ? t('approval.alternative')
+              : t('approval.alternativeNoEmail')}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={onUseCode}
+          >
+            {t('code.useCode')}
+          </Button>
+        </>
+      ) : null}
       <Button
         type="button"
         variant="link"

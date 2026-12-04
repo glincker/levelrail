@@ -309,5 +309,12 @@
     "tryAgain": "Try again in {{wait}}.",
     "signIn": "Sign in",
     "signingIn": "Signing in..."
+  },
+  "otherWays": {
+    "title": "Other ways to sign in",
+    "noChannel": "No sign-in code can reach anyone here yet: email is not set up and no dashboard is open. Use your password, your terminal or the server host.",
+    "desktop": "Sign in with this Mac",
+    "terminal": "From a terminal that is already signed in, run:",
+    "host": "Locked out? Anyone with access to the server host can recover the account, see the help link below."
   }
 }
