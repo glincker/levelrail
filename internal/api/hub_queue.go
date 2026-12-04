@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -25,7 +26,7 @@ type hubQueueStore interface {
 // hubQueuePipelineStore is the read pool view of pipeline runs; *store.DB satisfies it.
 type hubQueuePipelineStore interface {
 	ListHubActiveRuns(ctx context.Context, limit int) ([]store.HubRun, error)
-	ListHubActiveJobs(ctx context.Context) ([]store.HubJob, error)
+	ListHubActiveJobs(ctx context.Context, runIDs []string) ([]store.HubJob, error)
 }
 
 var errNoHubQueueStore = errors.New("api: deploy attempt store lacks hub queue queries")
@@ -53,7 +54,9 @@ const (
 	hubqBlockHeld        = "held"
 	hubqBlockStarting    = "starting"
 
-	hubqMaxActiveRows   = 500
+	hubqMaxActiveRows = 500
+	// hubqMaxScanRows bounds the scan for rows a scoped caller can see.
+	hubqMaxScanRows     = 10 * hubqMaxActiveRows
 	hubqControlPlane    = "control plane"
 	hubqQueuedBehind    = "queued behind run"
 	hubqCancelWait      = "waiting for cancelled run"
@@ -157,27 +160,34 @@ func (rt *Router) handleGetHubQueue(w http.ResponseWriter, r *http.Request) {
 	res := hubqQueueResponse{GeneratedAt: now, QueueState: st.State, Slots: rt.hubqSlots(ctx),
 		Blockers: map[string]int{}, Items: []hubqItem{}}
 
-	attempts, err := ds.ListHubDeployAttempts(ctx, hubqMaxActiveRows+1)
+	attempts, err := ds.ListHubDeployAttempts(ctx, hubqMaxScanRows+1)
 	if err != nil {
 		rt.internalError(w, "api: hub queue: list deploys failed", err)
 		return
 	}
-	if len(attempts) > hubqMaxActiveRows {
-		attempts, res.Truncated = attempts[:hubqMaxActiveRows], true
+	if len(attempts) > hubqMaxScanRows {
+		attempts, res.Truncated = attempts[:hubqMaxScanRows], true
 	}
-	items := rt.hubqDeployItems(ctx, attempts, st)
+	items := rt.hubqDeployItems(ctx, attempts, st, access.serviceProject)
+	deployRows := len(items)
 	var jobs []store.HubJob
 
 	if ps, ok := rt.pipelineStore.(hubQueuePipelineStore); ok {
-		runs, err := ps.ListHubActiveRuns(ctx, hubqMaxActiveRows+1)
+		runs, err := ps.ListHubActiveRuns(ctx, hubqMaxScanRows+1)
 		if err != nil {
 			rt.internalError(w, "api: hub queue: list runs failed", err)
 			return
 		}
-		if len(runs) > hubqMaxActiveRows {
-			runs, res.Truncated = runs[:hubqMaxActiveRows], true
+		if len(runs) > hubqMaxScanRows {
+			runs, res.Truncated = runs[:hubqMaxScanRows], true
 		}
-		if jobs, err = ps.ListHubActiveJobs(ctx); err != nil {
+		runs, capped := visibleHubRuns(runs, access, f)
+		res.Truncated = res.Truncated || capped
+		ids := make([]string, len(runs))
+		for i := range runs {
+			ids[i] = runs[i].ID
+		}
+		if jobs, err = ps.ListHubActiveJobs(ctx, ids); err != nil {
 			rt.internalError(w, "api: hub queue: list jobs failed", err)
 			return
 		}
@@ -186,13 +196,21 @@ func (rt *Router) handleGetHubQueue(w http.ResponseWriter, r *http.Request) {
 
 	runners, names := rt.hubQueueRunners(ctx, jobs)
 	res.Runners = runners
-	for _, it := range items {
+	shownDeploys := 0
+	for i, it := range items {
 		if !access.canSee(it.App) {
 			continue
 		}
 		it.ProjectID = access.project(it.App)
 		if !f.matches(it) {
 			continue
+		}
+		if i < deployRows {
+			if shownDeploys >= hubqMaxActiveRows {
+				res.Truncated = true
+				continue
+			}
+			shownDeploys++
 		}
 		it.AgeSeconds = max(int64(now.Sub(it.Since).Seconds()), 0)
 		if it.Kind == hubqKindBuild || it.Kind == hubqKindPipelineJob {
@@ -220,6 +238,22 @@ func (rt *Router) handleGetHubQueue(w http.ResponseWriter, r *http.Request) {
 	sortHubItems(res.Items)
 
 	writeJSON(w, http.StatusOK, res)
+}
+
+// visibleHubRuns keeps the runs the caller can see, applying the row cap after visibility.
+func visibleHubRuns(runs []store.HubRun, access hubqAccess, f hubqFilter) ([]store.HubRun, bool) {
+	out := make([]store.HubRun, 0, min(len(runs), hubqMaxActiveRows))
+	for _, r := range runs {
+		if (f.app != "" && f.app != r.AppName) || !access.canSee(r.AppName) ||
+			(f.project != "" && f.project != access.project(r.AppName)) {
+			continue
+		}
+		if len(out) == hubqMaxActiveRows {
+			return out, true
+		}
+		out = append(out, r)
+	}
+	return out, false
 }
 
 // sortHubItems puts waiting rows first, longest waiting on top.
@@ -258,7 +292,7 @@ func attemptSince(a store.DeployAttempt) time.Time {
 }
 
 // hubqDeployItems turns unfinished attempts and limiter builds into rows, before any visibility filter.
-func (rt *Router) hubqDeployItems(ctx context.Context, attempts []store.DeployAttempt, st store.BuildQueueState) []hubqItem {
+func (rt *Router) hubqDeployItems(ctx context.Context, attempts []store.DeployAttempt, st store.BuildQueueState, projectOf func(string) string) []hubqItem {
 	var queued, running []store.DeployAttempt
 	for _, a := range attempts {
 		switch a.Status {
@@ -297,6 +331,7 @@ func (rt *Router) hubqDeployItems(ctx context.Context, attempts []store.DeployAt
 		return s
 	}
 	limit := rt.deployCap(ctx)
+	projectLimit := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDeployMaxConcurrentPerProject)
 	runningApps := attemptApps(running)
 
 	out := make([]hubqItem, 0, len(attempts))
@@ -318,8 +353,8 @@ func (rt *Router) hubqDeployItems(ctx context.Context, attempts []store.DeployAt
 			frozen := freeze(a.ServiceName)
 			isFrozen := frozen.Frozen && (!queuedFreezeExempt(a) || rt.emergencyLockedNow(ctx))
 			full := limit > 0 && len(running) >= limit
-			projectFull := !full && rt.projectBuildFull(ctx, a.ServiceName, runningApps)
-			w := computeWait(a, append(sameApp(queued, a.ServiceName), sameApp(running, a.ServiceName)...), isFrozen, "", full || projectFull)
+			inFullProject := !full && projectFull(projectLimit, projectOf, a.ServiceName, runningApps)
+			w := computeWait(a, append(sameApp(queued, a.ServiceName), sameApp(running, a.ServiceName)...), isFrozen, "", full || inFullProject)
 			switch {
 			case w.BlockedBy != "":
 				it.Blocker = &hubqBlocker{Code: hubqBlockAppBusy, DeployID: w.BlockedBy}
@@ -329,7 +364,7 @@ func (rt *Router) hubqDeployItems(ctx context.Context, attempts []store.DeployAt
 				it.Blocker = freezeBlocker(frozen)
 			case full:
 				it.Blocker = &hubqBlocker{Code: hubqBlockSlot}
-			case projectFull:
+			case inFullProject:
 				it.Blocker = &hubqBlocker{Code: hubqBlockProjectSlot}
 			default:
 				it.Blocker = &hubqBlocker{Code: hubqBlockStarting}

@@ -200,7 +200,23 @@ func (rt *Router) buildRunnerList(ctx context.Context) []build.NodeInfo {
 
 // handleListBuildRunners handles GET /api/v1/builds/runners.
 func (rt *Router) handleListBuildRunners(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, rt.buildRunnersView(r.Context()))
+	access, err := rt.hubQueueAccess(r)
+	if err != nil {
+		rt.internalError(w, "api: list build runners: resolve access failed", err)
+		return
+	}
+	view := rt.buildRunnersView(r.Context())
+	hideUnseenLastBuilds(view.Runners, access.canSee)
+	writeJSON(w, http.StatusOK, view)
+}
+
+// hideUnseenLastBuilds clears the last build of any app the caller cannot see.
+func hideUnseenLastBuilds(runners []buildRunnerResource, canSee func(string) bool) {
+	for i := range runners {
+		if runners[i].LastBuildApp != "" && !canSee(runners[i].LastBuildApp) {
+			runners[i].LastBuildApp, runners[i].LastBuildStat, runners[i].LastBuildAt = "", "", nil
+		}
+	}
 }
 
 // buildRunnersView builds the runner list and placement pick, shared with the hub.

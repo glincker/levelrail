@@ -11,6 +11,8 @@ type hubqAccess struct {
 	canSee    func(app string) bool
 	canCancel func(app string) bool
 	project   func(app string) string
+	// serviceProject is the project of a service by exact name, with no stack fallback.
+	serviceProject func(name string) string
 }
 
 func (rt *Router) hubQueueAccess(r *http.Request) (hubqAccess, error) {
@@ -28,8 +30,9 @@ func (rt *Router) hubQueueAccess(r *http.Request) (hubqAccess, error) {
 		return hubqAccess{}, fmt.Errorf("api: hub queue list apps: %w", err)
 	}
 	projects := make(map[string]string, len(svcs))
+	own := make(map[string]string, len(svcs))
 	for _, s := range svcs {
-		projects[s.Name] = s.ProjectID
+		projects[s.Name], own[s.Name] = s.ProjectID, s.ProjectID
 		if s.AppID != "" && projects[s.AppID] == "" {
 			projects[s.AppID] = s.ProjectID
 		}
@@ -45,6 +48,8 @@ func (rt *Router) hubQueueAccess(r *http.Request) (hubqAccess, error) {
 		canSee:    see,
 		canCancel: memoApp(func(app string) bool { return see(app) && canDeploy(app) }),
 		project:   func(app string) string { return projects[app] },
+
+		serviceProject: func(name string) string { return own[name] },
 	}, nil
 }
 
