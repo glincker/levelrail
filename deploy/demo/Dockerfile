@@ -1,5 +1,5 @@
 # Read-only hosted demo as a container: the released binary plus a shell for the reseed entrypoint.
-# Build context is deploy/demo. Bump LEVELRAIL_VERSION to roll the demo to a new release.
+# Build context is deploy/demo. Each stable release opens a pull request that bumps LEVELRAIL_VERSION.
 ARG LEVELRAIL_VERSION=v1.5.19
 FROM ghcr.io/glincker/levelrail:${LEVELRAIL_VERSION} AS bin
 
