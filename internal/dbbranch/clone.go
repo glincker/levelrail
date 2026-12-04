@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbmask"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -86,6 +87,11 @@ type Cloner struct {
 	Count func(ctx context.Context, engine, containerName string) (int64, error)
 	// MaxBytes caps the dump stream; zero or nil means no cap.
 	MaxBytes func(ctx context.Context) int64
+	// Fill, when set, replaces the live dump and restore, for example a restore from a backup.
+	Fill func(ctx context.Context, b store.DatabaseBranch, engine string) error
+	// Mask applies the pinned masking rules to the copy and returns a value free summary.
+	// An anonymized branch without it fails.
+	Mask func(ctx context.Context, b store.DatabaseBranch, engine string) (string, error)
 	// MeasureSize is optional and reports the branch volume use in bytes.
 	MeasureSize func(ctx context.Context, databaseName string) (int64, error)
 	Timeout     func(ctx context.Context) time.Duration
@@ -141,7 +147,12 @@ func (c *Cloner) Run(ctx context.Context, b store.DatabaseBranch, engine string)
 	if errors.As(err, &se) {
 		stepName = se.step
 	}
-	c.fail(ctx, b, cur, engine, stepName)
+	detail := ""
+	var safe *dbmask.SafeError
+	if errors.As(err, &safe) {
+		detail = safe.Reason
+	}
+	c.fail(ctx, b, cur, engine, stepName, detail)
 	return &stepError{step: stepName, err: err}
 }
 
@@ -156,6 +167,51 @@ func (c *Cloner) run(ctx context.Context, b store.DatabaseBranch, engine string,
 	if err := c.owns(ctx, b); err != nil {
 		return fail("ownership", err)
 	}
+	if c.Fill != nil {
+		if err := c.Fill(ctx, b, engine); err != nil {
+			return fail("restore", err)
+		}
+	} else if err := c.copyLive(ctx, b, engine); err != nil {
+		return err
+	}
+	summary := ""
+	if b.Mode == ModeAnonymized {
+		if err := step(StateMasking, ""); err != nil {
+			return fail("state", err)
+		}
+		if err := c.owns(ctx, b); err != nil {
+			return fail("ownership", err)
+		}
+		if c.Mask == nil {
+			return fail("mask", &dbmask.SafeError{Reason: "masking is not configured on this control plane"})
+		}
+		s, err := c.Mask(ctx, b, engine)
+		if err != nil {
+			return fail("mask", err)
+		}
+		summary = s
+	}
+	// The branch database was created with its own generated credentials and the dumps carry no roles,
+	// so nothing from the parent needs rotating; the step exists so the lifecycle matches the ADR.
+	if err := step(StateCredentials, ""); err != nil {
+		return fail("state", err)
+	}
+	if err := step(StateVerifying, ""); err != nil {
+		return fail("state", err)
+	}
+	if err := c.verify(ctx, b, engine); err != nil {
+		return fail("verify", err)
+	}
+	c.sample(ctx, b)
+	if b.State == StateResetting {
+		return Move(ctx, c.Store, b.ID, StateResetting, StateReady, summary, c.now())
+	}
+	return Move(ctx, c.Store, b.ID, StateVerifying, StateReady, summary, c.now())
+}
+
+// copyLive streams a dump of the running parent into the branch database. The parent is only read.
+func (c *Cloner) copyLive(ctx context.Context, b store.DatabaseBranch, engine string) error {
+	fail := func(name string, err error) error { return &stepError{step: name, err: err} }
 	dump, consistency, err := c.Dumper.Dump(ctx, engine, c.Container(b.ParentName), b.Mode == ModeSchema)
 	if err != nil {
 		return fail("dump", err)
@@ -183,22 +239,7 @@ func (c *Cloner) run(ctx context.Context, b store.DatabaseBranch, engine string,
 	if err := c.Store.SetDatabaseBranchClone(ctx, b.ID, "dump", reason, c.now()); err != nil {
 		return fail("state", err)
 	}
-	// The branch database was created with its own generated credentials and the dumps carry no roles,
-	// so nothing from the parent needs rotating; the step exists so the lifecycle matches the ADR.
-	if err := step(StateCredentials, ""); err != nil {
-		return fail("state", err)
-	}
-	if err := step(StateVerifying, ""); err != nil {
-		return fail("state", err)
-	}
-	if err := c.verify(ctx, b, engine); err != nil {
-		return fail("verify", err)
-	}
-	c.sample(ctx, b)
-	if b.State == StateResetting {
-		return Move(ctx, c.Store, b.ID, StateResetting, StateReady, "", c.now())
-	}
-	return Move(ctx, c.Store, b.ID, StateVerifying, StateReady, "", c.now())
+	return nil
 }
 
 // verify refuses a branch that came out empty when its parent has content.
@@ -231,9 +272,12 @@ func (c *Cloner) sample(ctx context.Context, b store.DatabaseBranch) {
 
 // fail marks the row failed with a fixed reason code and removes the half copied database, but only while this
 // clone still owns the row, so a deleted or replaced branch name is never torn down by a stale worker.
-func (c *Cloner) fail(ctx context.Context, b store.DatabaseBranch, cur, engine, step string) {
+func (c *Cloner) fail(ctx context.Context, b store.DatabaseBranch, cur, engine, step, detail string) {
 	ctx = context.WithoutCancel(ctx)
 	reason := fmt.Sprintf("clone failed at step %s (%s)", step, engine)
+	if detail != "" {
+		reason += ": " + detail + "; the copy was removed"
+	}
 	if err := Move(ctx, c.Store, b.ID, cur, StateFailed, reason, c.now()); err != nil {
 		if c.Log != nil && !errors.Is(err, store.ErrDatabaseBranchStateRace) {
 			c.Log.Warn("dbbranch: mark failed", slog.String("branch", b.DatabaseName), slog.String("error", err.Error()))

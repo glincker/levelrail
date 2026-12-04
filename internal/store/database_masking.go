@@ -31,6 +31,11 @@ type MaskingRule struct {
 	Position      int
 }
 
+// UnfinishedMaskedCopy is true while a masked copy may still hold original values.
+func (b DatabaseBranch) UnfinishedMaskedCopy() bool {
+	return b.Mode == "anonymized" && b.State != "ready" && b.State != "promoted"
+}
+
 // SaveMaskingRuleset stores the next version of a database's rules with its rules in one transaction.
 func (db *DB) SaveMaskingRuleset(ctx context.Context, rs MaskingRuleset, rules []MaskingRule) (MaskingRuleset, error) {
 	tx, err := db.BeginTx(ctx, nil)

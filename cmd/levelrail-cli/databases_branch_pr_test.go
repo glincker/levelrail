@@ -47,8 +47,8 @@ func TestPRBranchHelpers(t *testing.T) {
 	if m, err := validatePRMode("full"); err != nil || m != "full" {
 		t.Errorf("full: %q %v", m, err)
 	}
-	if _, err := validatePRMode("anonymized"); err == nil {
-		t.Error("anonymized accepted")
+	if m, err := validatePRMode("anonymized"); err != nil || m != "anonymized" {
+		t.Error("anonymized refused")
 	}
 	if _, err := validatePRMode("x"); err == nil {
 		t.Error("bad mode accepted")

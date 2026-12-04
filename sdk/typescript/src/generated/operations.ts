@@ -1123,6 +1123,8 @@ export const operations = {
   handleListMajorUpgrades: ["GET","/api/v1/databases/{name}/major-upgrades",0,0],
   handleRollbackMajorUpgrade: ["POST","/api/v1/databases/{name}/major-upgrades/{id}/rollback",1,0],
   handleDiscardMajorUpgradeSnapshot: ["DELETE","/api/v1/databases/{name}/major-upgrades/{id}/snapshot",0,0],
+  handleGetDatabaseMasking: ["GET","/api/v1/databases/{name}/masking",0,0],
+  handleSetDatabaseMasking: ["PUT","/api/v1/databases/{name}/masking",1,0],
   handleQueryDatabaseMetrics: ["GET","/api/v1/databases/{name}/metrics",0,0],
   handleGetMongoCollections: ["GET","/api/v1/databases/{name}/mongo/collections",0,0],
   handleMongoFind: ["POST","/api/v1/databases/{name}/mongo/find",1,0],

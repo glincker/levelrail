@@ -2145,6 +2145,9 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 	if err != nil {
 		return "", fmt.Errorf("get database %q: %w", dbName, err)
 	}
+	if err := c.checkMaskedCopy(ctx, dbName); err != nil {
+		return "", err
+	}
 	if err := c.checkDatabaseRefBinding(ctx, dbName, instance, desiredDB); err != nil {
 		return "", err
 	}

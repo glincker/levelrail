@@ -315,6 +315,11 @@ func (rt *Router) handleCreateDatabaseBranch(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if req.BackupID != "" || req.At != "" {
+		// A restore based branch is a full copy; accepting the mode would hand out unmasked rows.
+		if req.Mode == dbbranch.ModeAnonymized {
+			writeError(w, http.StatusBadRequest, "anonymized branches are copied from the live parent; do not give backup_id or at")
+			return
+		}
 		if !rt.requireDBAction(w, r, dbauthz.ActionAdmin, r.PathValue("name")) {
 			return
 		}
@@ -343,9 +348,9 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	switch mode {
 	case "", "data", dbbranch.ModeFull:
 		mode = dbbranch.ModeFull
-	case dbbranch.ModeSchema:
+	case dbbranch.ModeSchema, dbbranch.ModeAnonymized:
 	default:
-		writeError(w, http.StatusBadRequest, "mode must be data or schema")
+		writeError(w, http.StatusBadRequest, "mode must be data, schema or anonymized")
 		return
 	}
 	pathName := r.PathValue("name")
@@ -441,6 +446,12 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 		return
 	}
 
+	rulesetID, rulesetVersion := "", 0
+	if mode == dbbranch.ModeAnonymized {
+		if rulesetID, rulesetVersion, ok = rt.requireMaskingRules(w, r, root); !ok {
+			return
+		}
+	}
 	id, err := newBranchID()
 	if err != nil {
 		rt.internalError(w, "api: create branch: id failed", err)
@@ -459,6 +470,7 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	now := time.Now().UTC()
 	row := store.DatabaseBranch{
 		ID: id, DatabaseName: req.Name, ParentName: parentName, RootName: root, Mode: mode, Source: "live",
+		RulesetID: rulesetID, RulesetVersion: rulesetVersion,
 		ClonePath: "dump", State: dbbranch.StateRequested, Protected: req.Protected,
 		ExpiresAt: dbbranch.ExpiryFor(now, ttl), ExpiryPreset: preset, BranchedAt: now.Format(time.RFC3339),
 		CreatedBy: rt.accessActor(r).id, CreatedAt: now.Format(time.RFC3339), UpdatedAt: now.Format(time.RFC3339),
@@ -909,6 +921,13 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 	}
 	if rt.refuseRemoteBranchNode(w, nodes...) {
 		return
+	}
+	if b.Mode == dbbranch.ModeAnonymized {
+		// A reset applies the newest rules, and refuses before anything is torn down when there are none.
+		var found bool
+		if b.RulesetID, b.RulesetVersion, found = rt.requireMaskingRules(w, r, b.RootName); !found {
+			return
+		}
 	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	if err := dbbranch.Move(r.Context(), bs, b.ID, b.State, dbbranch.StateResetting, "", now); err != nil {

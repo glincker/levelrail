@@ -55,7 +55,7 @@ func CapabilityFor(engine string, h Hints) Capability {
 			ModeFull:       yes(),
 			ModePITR:       no("point in time branches need restore into a new database (F08)"),
 			ModeSchema:     yes(),
-			ModeAnonymized: no("anonymized branches are not available for this engine yet"),
+			ModeAnonymized: yes(),
 		}}
 	case "mysql", "mariadb":
 		pitr := no("enable point in time recovery on this database first")
@@ -69,14 +69,14 @@ func CapabilityFor(engine string, h Hints) Capability {
 			ModeFull:       yes(),
 			ModePITR:       pitr,
 			ModeSchema:     yes(),
-			ModeAnonymized: no("anonymized branches are not available for this engine yet"),
+			ModeAnonymized: no("masked branches are only available for postgres"),
 		}}
 	case "mongodb":
 		return Capability{Engine: engine, Branches: true, FastPath: true, Modes: map[string]ModeCap{
 			ModeFull:       yes(),
 			ModePITR:       no("MongoDB has no point in time restore here"),
 			ModeSchema:     yes(),
-			ModeAnonymized: no("anonymized branches are not available for this engine yet"),
+			ModeAnonymized: no("masked branches are only available for postgres"),
 		}}
 	case "redis", "keydb", "valkey":
 		return Capability{Engine: engine, Branches: true, FastPath: true, Modes: map[string]ModeCap{

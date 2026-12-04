@@ -84,6 +84,17 @@ func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview
 		rt.logger.Error("api: provision preview database failed", slog.String("error", err.Error()), slog.String("preview_app", previewName))
 		return strategySkippedNew(ready, "could not create the preview database")
 	}
+	if s.DatabaseStrategy == store.PreviewDatabaseStrategySeed {
+		plan, err := rt.maskingPlanFor(ctx, source)
+		if err != nil {
+			rt.logger.Error("api: read preview masking rules failed", slog.String("error", err.Error()), slog.String("database", source))
+			return nil, created, errors.New("preview database not seeded: the masking rules of " + source + " could not be read")
+		}
+		if plan != nil {
+			notes, err := rt.applyMaskedPreviewSeed(ctx, preview.ID, previewName, source, db, *plan, created, ready)
+			return notes, created, err
+		}
+	}
 	attached := rt.attachEphemeralDatabase(ctx, previewName, db)
 	if ready && !attached {
 		return nil, created, errors.New("migration skipped: the preview database could not be attached to the preview")
@@ -138,6 +149,14 @@ func (rt *Router) markSeedFailed(id string, cause error) {
 // preview's database in the background. With no usable backup or restore
 // runner the preview keeps its empty database and says so.
 func (rt *Router) seedPreviewDatabase(ctx context.Context, source string, db store.PreviewEphemeralDatabase, engine string, wait bool) ([]string, error) {
+	plan, err := rt.maskingPlanFor(ctx, source)
+	if err != nil {
+		rt.logger.Error("api: read preview masking rules failed", slog.String("error", err.Error()), slog.String("database", source))
+		return seedEmpty(wait, "the masking rules of "+source+" could not be read, the preview database is empty")
+	}
+	if plan != nil {
+		return rt.startMaskedSeed(ctx, db.PreviewEnvironmentID, source, db, *plan, wait, nil)
+	}
 	if rt.cloneRestoreRunner == nil {
 		return seedEmpty(wait, "seed restore is not configured on this control plane, the preview database is empty")
 	}

@@ -80,6 +80,7 @@ import (
 	"github.com/glincker/levelrail/internal/cloudconn"
 	"github.com/glincker/levelrail/internal/compliance"
 	"github.com/glincker/levelrail/internal/dbaudit"
+	"github.com/glincker/levelrail/internal/dbmask"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/hostpressure"
@@ -649,6 +650,7 @@ type Router struct {
 	restoreHistory               RestoreHistoryStore                                                                 // always set, same "core Store interface" shape as backupHistory above
 	restoreRunner                RestoreRunner                                                                       // nil is valid: POST /api/v1/databases/{name}/restore returns 501, same shape as backupRunner above
 	cloneRestoreHistory          CloneRestoreHistoryStore                                                            // always set, same "core Store interface" shape as restoreHistory above
+	databaseMasker               dbmask.Executor                                                                     // nil is valid: anonymized branches return 501
 	branchCloner                 BranchCloner                                                                        // nil is valid: creating or resetting a branch returns 501
 	cloneRestoreRunner           CloneRestoreRunner                                                                  // nil is valid: POST /api/v1/databases/{name}/restore-as-new returns 501, same shape as restoreRunner above
 	baseBackupHistory            BaseBackupHistoryStore                                                              // always set, same "core Store interface" shape as backupHistory above

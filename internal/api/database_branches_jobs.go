@@ -46,6 +46,7 @@ func (c *routerBranchCloner) Run(ctx context.Context, b store.DatabaseBranch, en
 			return int64(c.rt.runtimeSettings.Int(ctx, runtimesettings.KeyBranchesSlowPathMaxBytes))
 		},
 	}
+	w.Mask = c.rt.maskBranchCopy
 	if m, ok := c.dumper.(branchMeasurer); ok {
 		w.Count = m.Count
 		w.MeasureSize = func(ctx context.Context, name string) (int64, error) {
@@ -85,7 +86,7 @@ func (rt *Router) SweepInFlightBranches(ctx context.Context) {
 	now := time.Now().UTC()
 	for _, b := range rows {
 		switch b.State {
-		case dbbranch.StateRequested, dbbranch.StateCloning, dbbranch.StateCredentials, dbbranch.StateVerifying, dbbranch.StateResetting:
+		case dbbranch.StateRequested, dbbranch.StateCloning, dbbranch.StateMasking, dbbranch.StateCredentials, dbbranch.StateVerifying, dbbranch.StateResetting:
 		default:
 			continue
 		}
@@ -97,6 +98,12 @@ func (rt *Router) SweepInFlightBranches(ctx context.Context) {
 			continue
 		}
 		rt.auditBranch(ctx, nil, AuditActionDatabaseBranchFailed, map[string]any{"parent": b.ParentName, "branch": b.DatabaseName, "step": "boot_sweep"})
+		// A half masked copy still holds original values, so it is removed now rather than at retention.
+		if b.Mode == dbbranch.ModeAnonymized {
+			if err := rt.CleanupFailedBranchDatabase(ctx, b.DatabaseName); err != nil {
+				rt.logger.Warn("api: branch sweep: remove masked copy failed", slog.String("branch", b.DatabaseName), slog.String("error", err.Error()))
+			}
+		}
 	}
 }
 

@@ -476,6 +476,7 @@ var DispatchedVerbs = []string{
 	"map",
 	"mappings",
 	"marketplace",
+	"masking",
 	"match",
 	"mcp",
 	"mcp-clients",
