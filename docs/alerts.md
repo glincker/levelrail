@@ -127,7 +127,7 @@ levelrail-cli alerts routes preview --app web --severity critical
 - Routes apply to alert rules. Deploy notifications keep their own targets. Escalations go only to the escalation channel.
 - Silences and maintenance windows apply before routing. A routed channel in quiet hours does not receive a non critical alert later: the skipped delivery is recorded on the channel.
 
-Managing routes needs an instance member with write access to every app the route covers. A route without an app, project or team needs access to everything. `preview` sends nothing and needs read access to the app you name.
+Managing routes needs write access to every app the route covers. A project or team route also needs write access to that project or team itself, even when it holds no apps. A route without an app, project or team (including the default route) needs root, or instance wide write with no IAM policy attached. Project and team routes are listed only to callers who can read that project or team. `preview` sends nothing and needs read access to the app you name.
 
 ## How do I mute an alert?
 
