@@ -454,5 +454,37 @@
       "unknown": "等待中",
       "warning": "警告"
     }
+  },
+  "repair": {
+    "title": "修复助手",
+    "intro": "为这次失败的部署提供类型化的修复方案。在您批准之前不会做任何更改。",
+    "start": "开始修复",
+    "close": "关闭修复",
+    "attempts": "已用 {{used}} / {{max}} 次尝试",
+    "review": "查看",
+    "hide": "隐藏",
+    "manual": "仅供参考",
+    "approve": "批准并重新部署",
+    "applying": "正在应用...",
+    "valueFor": "{{field}} 的值",
+    "hidden": "（已隐藏）",
+    "confirmProtected": "如果环境受保护，则申请部署审批",
+    "overrideReason": "在冻结期间部署的原因",
+    "status": {
+      "open": "等待批准",
+      "applying": "正在应用",
+      "awaiting_approval": "等待部署审批",
+      "verifying": "正在验证",
+      "fixed": "已修复",
+      "exhausted": "未修复，已达尝试上限",
+      "closed": "已关闭"
+    },
+    "outcome": {
+      "pending": "进行中",
+      "fixed": "已修复",
+      "still_failing": "仍然失败",
+      "blocked": "被阻止",
+      "unverified": "未验证"
+    }
   }
 }

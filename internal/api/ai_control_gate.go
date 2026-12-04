@@ -37,6 +37,7 @@ const (
 var agentRefusedRoutes = refusedRoutes(map[string][]string{
 	msgAgentNoApprove: {
 		"POST /api/v1/deploy-approvals/{id}/approve",
+		"POST /api/v1/apps/{name}/repairs/{id}/approve",
 		"POST /api/v1/deploy-approvals/{id}/reject",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/hold",

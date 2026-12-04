@@ -458,5 +458,37 @@
       "unknown": "Wartet",
       "warning": "Warnung"
     }
+  },
+  "repair": {
+    "title": "Fix-it-Reparatur",
+    "intro": "Typisierte Lösungsvorschläge für dieses fehlgeschlagene Deployment. Ohne Ihre Freigabe ändert sich nichts.",
+    "start": "Reparatur starten",
+    "close": "Reparatur schließen",
+    "attempts": "{{used}} von {{max}} Versuchen verbraucht",
+    "review": "Prüfen",
+    "hide": "Ausblenden",
+    "manual": "Nur Hinweis",
+    "approve": "Freigeben und neu deployen",
+    "applying": "Wird angewendet...",
+    "valueFor": "Wert für {{field}}",
+    "hidden": "(verborgen)",
+    "confirmProtected": "Deployment-Freigabe anfordern, falls die Umgebung geschützt ist",
+    "overrideReason": "Grund für das Deployment während der Sperre",
+    "status": {
+      "open": "Wartet auf Freigabe",
+      "applying": "Wird angewendet",
+      "awaiting_approval": "Wartet auf Deployment-Freigabe",
+      "verifying": "Wird geprüft",
+      "fixed": "Behoben",
+      "exhausted": "Nicht behoben, Versuchslimit erreicht",
+      "closed": "Geschlossen"
+    },
+    "outcome": {
+      "pending": "läuft",
+      "fixed": "behoben",
+      "still_failing": "schlägt weiterhin fehl",
+      "blocked": "blockiert",
+      "unverified": "nicht geprüft"
+    }
   }
 }

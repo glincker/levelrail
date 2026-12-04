@@ -93,10 +93,29 @@ func (rt *Router) handleDiagnoseApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conditions, err := rt.deploys.GetConditions(ctx, applicationControllerName(name))
+	in, conditions, err := rt.diagnosisInput(ctx, svc, attempt)
 	if err != nil {
 		rt.internalError(w, "api: diagnose app: load conditions failed", err, slog.String("name", name))
 		return
+	}
+
+	attemptID := ""
+	if attempt != nil {
+		attemptID = attempt.ID
+	}
+	resp := toDiagnosisResource(diagnose.Diagnose(in), attemptID)
+	resp.Failure = rt.diagnoseFailure(attempt, conditions, in)
+	recent := rt.changeAggregator().Collect(ctx, name, time.Now())
+	resp.RecentChanges = &recent
+	writeJSON(w, http.StatusOK, resp)
+}
+
+// diagnosisInput gathers the signals the deterministic diagnosis reads for one attempt.
+func (rt *Router) diagnosisInput(ctx context.Context, svc *store.DesiredService, attempt *store.DeployAttempt) (diagnose.Input, []reconcile.Condition, error) {
+	name := svc.Name
+	conditions, err := rt.deploys.GetConditions(ctx, applicationControllerName(name))
+	if err != nil {
+		return diagnose.Input{}, nil, err
 	}
 
 	// A build-phase failure means no container ever started, so the
@@ -113,24 +132,14 @@ func (rt *Router) handleDiagnoseApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	in := diagnose.Input{
+	return diagnose.Input{
 		ServiceName:    name,
 		Attempt:        toAttemptSignal(attempt),
 		Conditions:     toConditionSignals(conditions),
 		Crashloop:      rt.diagnoseCrashloop(ctx, name),
 		RecentLogLines: recentLogs,
 		Facts:          rt.diagnoseFacts(ctx, svc, attemptFailedDuringBuild(attempt)),
-	}
-
-	attemptID := ""
-	if attempt != nil {
-		attemptID = attempt.ID
-	}
-	resp := toDiagnosisResource(diagnose.Diagnose(in), attemptID)
-	resp.Failure = rt.diagnoseFailure(attempt, conditions, in)
-	recent := rt.changeAggregator().Collect(ctx, name, time.Now())
-	resp.RecentChanges = &recent
-	writeJSON(w, http.StatusOK, resp)
+	}, conditions, nil
 }
 
 // resolveDiagnosisAttempt returns deployID's attempt if given (scoped to

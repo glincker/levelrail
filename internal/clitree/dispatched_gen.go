@@ -649,6 +649,7 @@ var DispatchedVerbs = []string{
 	"render",
 	"renew",
 	"reopen",
+	"repair",
 	"replace",
 	"replay",
 	"repo",
