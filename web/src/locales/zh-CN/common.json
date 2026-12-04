@@ -409,6 +409,7 @@
         "security": "安全分区"
       },
       "tab": {
+        "buildServer": "构建服务器",
         "apps": "应用",
         "projects": "项目",
         "templates": "模板",
@@ -540,6 +541,7 @@
       "ai": "AI"
     },
     "nav": {
+      "build-server": "构建服务器",
       "dashboard": "仪表盘",
       "status": "状态",
       "apps": "应用",

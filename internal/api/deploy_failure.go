@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/failure"
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
@@ -17,7 +18,19 @@ import (
 
 const latestDeployID = "latest"
 
-func failureOptions() failure.Options { return failure.OptionsFromEnv(os.LookupEnv) }
+func failureOptions() failure.Options {
+	opts := failure.OptionsFromEnv(os.LookupEnv)
+	opts.SuggestFixes = suggestBuildFixes
+	return opts
+}
+
+func suggestBuildFixes(step, output string) []failure.Fix {
+	var out []failure.Fix
+	for _, f := range pipeline.SuggestBuildFixes(step, output) {
+		out = append(out, failure.Fix{Code: f.Code, Kind: f.Kind, Target: f.Target, Hint: f.Hint, Match: f.Match})
+	}
+	return out
+}
 
 func (rt *Router) failingStep(id string) string {
 	if rt.deployRecorder == nil {

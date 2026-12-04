@@ -89,7 +89,8 @@
         "types": { "$ref": "#/$defs/stringOrList" },
         "paths": { "$ref": "#/$defs/stringOrList" },
         "paths_ignore": { "$ref": "#/$defs/stringOrList" },
-        "forks": { "enum": ["block", "approve", "allow"] }
+        "forks": { "enum": ["block", "approve", "allow"] },
+        "secrets": { "enum": ["all", "none"] }
       }
     },
     "triggers": {

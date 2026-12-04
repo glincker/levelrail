@@ -209,6 +209,7 @@ func (e *Engine) advance(ctx context.Context, run store.PipelineRun) error {
 	if err != nil {
 		return err
 	}
+	e.progress(run.ID)
 	return e.maybeFinish(ctx, run, def, jobs)
 }
 
@@ -264,6 +265,7 @@ func (e *Engine) finishRun(ctx context.Context, run store.PipelineRun, status, r
 	if def, err := Parse([]byte(run.Definition)); err == nil {
 		e.reportRun(ctx, run, def, reportStateFor(status), fmt.Sprintf("Run #%d %s", run.Number, status))
 	}
+	e.progress(run.ID)
 	return nil
 }
 

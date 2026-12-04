@@ -83,7 +83,7 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		outputs: map[string]string{},
 	}
 	_ = json.Unmarshal([]byte(row.OutputsJSON), &jr.outputs)
-	if e.cfg.RunEnv != nil {
+	if e.cfg.RunEnv != nil && !forkRun(run) {
 		jr.runEnv = e.cfg.RunEnv(context.WithoutCancel(ctx), run)
 	}
 	defer jr.sink.Close()
@@ -97,6 +97,10 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		return
 	}
 	jr.rt = rt
+	if err := e.refuseForkNode(ctx, run, row.NodeID); err != nil {
+		jr.finish(ctx, outcomeFailed, "placement: "+err.Error())
+		return
+	}
 	e.removeJobContainers(context.WithoutCancel(ctx), run, row)
 
 	timeout := time.Duration(jd.Timeout)
@@ -426,13 +430,14 @@ func (jr *jobRun) containerSpec(name string) docker.ContainerSpec {
 			{Name: e.artifactsVolume(jr.run.ID), ContainerPath: "/artifacts"},
 		},
 	}
-	for _, c := range jr.jd.Cache {
-		spec.Volumes = append(spec.Volumes, docker.VolumeMount{Name: e.cacheVolume(jr.run.AppName, c.Key), ContainerPath: c.Path})
+	for _, c := range jr.jobCacheMounts() {
+		spec.Volumes = append(spec.Volumes, docker.VolumeMount{Name: c.volume, ContainerPath: c.path})
 	}
 	if r := jr.jd.Resources; r != nil {
 		mem, _ := parseMemory(r.Memory)
 		spec.Resources = &docker.Resources{MemoryBytes: mem, NanoCPUs: int64(r.CPU * 1e9)}
 	}
+	jr.restrict(&spec)
 	return spec
 }
 
@@ -443,6 +448,11 @@ func (e *Engine) cacheVolume(app, key string) string {
 	// exact pair is hashed with a separator that cannot appear in either.
 	sum := sha256.Sum256([]byte(app + "\x00" + key))
 	return fmt.Sprintf("%s-plcache-%s-%s-%s", e.cfg.NamePrefix, sanitizeName(app), sanitizeName(key), hex.EncodeToString(sum[:4]))
+}
+
+func (e *Engine) prCacheVolume(app, key string) string {
+	sum := sha256.Sum256([]byte("pr\x00" + app + "\x00" + key))
+	return fmt.Sprintf("%s-plprcache-%s-%s-%s", e.cfg.NamePrefix, sanitizeName(app), sanitizeName(key), hex.EncodeToString(sum[:4]))
 }
 
 func sanitizeName(s string) string {
@@ -473,9 +483,9 @@ func (jr *jobRun) ensureContainer(ctx context.Context) (string, error) {
 			return "", fmt.Errorf("prepare volume: %w", err)
 		}
 	}
-	for _, c := range jr.jd.Cache {
-		owner := docker.VolumeOwner{App: jr.run.AppName, Name: "plcache-" + c.Key}
-		if err := docker.EnsureVolumeFor(ctx, jr.rt, e.cacheVolume(jr.run.AppName, c.Key), owner); err != nil {
+	for _, c := range jr.jobCacheMounts() {
+		owner := docker.VolumeOwner{App: jr.run.AppName, Name: c.owner}
+		if err := docker.EnsureVolumeFor(ctx, jr.rt, c.volume, owner); err != nil {
 			return "", fmt.Errorf("prepare cache volume: %w", err)
 		}
 	}

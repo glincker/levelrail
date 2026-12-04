@@ -56,6 +56,7 @@ const (
 	ScheduledTaskTriggerSchedule = "schedule"
 	ScheduledTaskTriggerManual   = "manual"
 	ScheduledTaskTriggerAPI      = "api"
+	ScheduledTaskTriggerChain    = "chain"
 )
 
 // Scheduled task concurrency policies (migrations/

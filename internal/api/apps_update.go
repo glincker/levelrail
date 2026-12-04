@@ -49,6 +49,9 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: update app: check existing failed", err, slog.String("name", name))
 		return
 	}
+	if refuseBuildOnly(w, *existing) {
+		return
+	}
 	mergeOmittedAppFields(&req, *existing, sent)
 	if tgt, ok := rt.appK8sTargetOf(r.Context(), name); ok {
 		rt.updateK8sTargetApp(w, r, *existing, req, tgt)

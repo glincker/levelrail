@@ -143,6 +143,7 @@
       "nav-functions": "无需长期运行的应用即可运行的小型函数。",
       "nav-projects": "按项目对应用和环境分组。",
       "nav-pipelines": "让版本逐级晋升。",
+      "nav-build-server": "无需托管即可运行仓库的流水线。",
       "nav-usage": "每个应用的资源用量和成本。",
       "nav-costs": "查看支出随时间的变化。",
       "nav-approvals": "等待批准的部署。",

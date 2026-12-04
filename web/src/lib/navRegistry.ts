@@ -358,6 +358,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'build-server',
+    path: '/pipelines/build-server',
+    area: 'automation',
+    titleKey: 'shell.nav.build-server',
+    icon: 'Container',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'approvals',
     path: '/approvals',
     area: 'automation',

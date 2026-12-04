@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/costestimate"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -66,8 +65,9 @@ type WeeklySources struct {
 	// Advisor returns the right-sizing finding count and reclaimable MiB; nil or ok=false leaves the section out.
 	Advisor func(ctx context.Context) (findings int, reclaimMB int64, ok bool)
 	Drift   DriftSource
-	// Rates prices declared app limits; an empty table leaves the cost section out.
-	Rates costestimate.RateTable
+	// Price returns the monthly USD of declared limits under CostLabel; nil leaves the cost section out.
+	Price     func(app string, nanoCPUs, memoryBytes int64) float64
+	CostLabel string
 	// CertWarnDays lists certificates expiring within this many days.
 	CertWarnDays int
 	Logger       *slog.Logger
@@ -87,7 +87,7 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		}
 		f.Apps = len(svcs)
 		if err == nil {
-			addDigestCost(&f, svcs, src.Rates)
+			addDigestCost(&f, svcs, src)
 		}
 		for _, s := range svcs {
 			if src.Attempts != nil {
@@ -180,20 +180,19 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 	return f
 }
 
-// addDigestCost prices declared limits under the table's first rate card.
-func addDigestCost(f *WeeklyFacts, svcs []store.DesiredService, table costestimate.RateTable) {
-	if len(table.Providers) == 0 {
+// addDigestCost prices declared limits with the injected rate card.
+func addDigestCost(f *WeeklyFacts, svcs []store.DesiredService, src WeeklySources) {
+	if src.Price == nil {
 		return
 	}
-	f.CostLabel = table.Providers[0].Label
+	f.CostLabel = src.CostLabel
 	for _, s := range svcs {
 		if s.Resources == nil || s.Resources.NanoCPUs <= 0 || s.Resources.MemoryBytes <= 0 {
 			f.CostUnpriced++
 			continue
 		}
 		n := int64(max(s.Replicas, 1))
-		res := costestimate.Estimate(costestimate.Input{ServiceName: s.Name, DeclaredNanoCPUs: n * s.Resources.NanoCPUs, DeclaredMemoryBytes: n * s.Resources.MemoryBytes}, table)
-		f.CostUSD += res.Providers[0].TotalUSD
+		f.CostUSD += src.Price(s.Name, n*s.Resources.NanoCPUs, n*s.Resources.MemoryBytes)
 		f.CostApps++
 	}
 }

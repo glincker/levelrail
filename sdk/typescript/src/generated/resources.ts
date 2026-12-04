@@ -317,6 +317,8 @@ export function createResources(op: Bind) {
       createForm: op("handleCreateForm"),
       /** Create Pipeline Requires `write`. POST /api/v1/apps/{name}/pipelines */
       createPipeline: op("handleCreatePipeline"),
+      /** Create Pipeline Status Link Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
+      createPipelineStatusLink: op("handleCreatePipelineStatusLink"),
       /** Create Preview From Image Requires `deploy`. POST /api/v1/apps/{name}/previews */
       createPreviewFromImage: op("handleCreatePreviewFromImage"),
       /** Create Scan Exception Requires `write`. POST /api/v1/apps/{name}/supply-chain/exceptions */
@@ -535,6 +537,8 @@ export function createResources(op: Bind) {
       getAppMaintenance: op("handleGetAppMaintenance"),
       /** Live traffic path (network.go): declared container port plus the current Docker-assigned host port Caddy is... Requires `read`. GET /api/v1/apps/{name}/network */
       getAppNetwork: op("handleGetAppNetwork"),
+      /** Worker and release processes of one build (apps_processes.go). Requires `read`. GET /api/v1/apps/{name}/processes */
+      getAppProcesses: op("handleGetAppProcesses"),
       /** Get App Protection Requires `read`. GET /api/v1/apps/{name}/protection */
       getAppProtection: op("handleGetAppProtection"),
       /** Get App Restart Schedule Requires `read`. GET /api/v1/apps/{name}/restart-schedule */
@@ -1025,6 +1029,8 @@ export function createResources(op: Bind) {
       resumeVolumeBackupSchedule: op("handleResumeVolumeBackupSchedule"),
       /** Resync App CDN Requires `write:sensitive`. POST /api/v1/apps/{name}/cdn/resync */
       resyncAppCDN: op("handleResyncAppCDN"),
+      /** Retry App Release Requires `deploy`. POST /api/v1/apps/{name}/processes/release/retry */
+      retryAppRelease: op("handleRetryAppRelease"),
       /** Retry Build Requires `deploy`. POST /api/v1/apps/{name}/builds/{id}/retry */
       retryBuild: op("handleRetryBuild"),
       /** Retry Pipeline Job Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry */
@@ -1039,6 +1045,8 @@ export function createResources(op: Bind) {
       revokeAuthGateSessions: op("handleRevokeAuthGateSessions"),
       /** Revoke Build Hook Requires `write:sensitive`. DELETE /api/v1/apps/{name}/build-hooks/{id} */
       revokeBuildHook: op("handleRevokeBuildHook"),
+      /** Revoke Pipeline Status Links Requires `deploy`. DELETE /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
+      revokePipelineStatusLinks: op("handleRevokePipelineStatusLinks"),
       /** Rollback Compose Requires `deploy`. POST /api/v1/apps/{name}/compose/rollback */
       rollbackCompose: op("handleRollbackCompose"),
       /** Rotate Build Hook Requires `write:sensitive`. POST /api/v1/apps/{name}/build-hooks/{id}/rotate */
@@ -1069,6 +1077,8 @@ export function createResources(op: Bind) {
       sLOPreview: op("handleSLOPreview"),
       /** Save App As Template Requires `write`. POST /api/v1/apps/{name}/save-as-template */
       saveAppAsTemplate: op("handleSaveAppAsTemplate"),
+      /** Scale App Process Requires `deploy`. PUT /api/v1/apps/{name}/processes/{process} */
+      scaleAppProcess: op("handleScaleAppProcess"),
       /** Scan Env Values Requires `write`. POST /api/v1/apps/{name}/env/scan */
       scanEnvValues: op("handleScanEnvValues"),
       /** Scraped series of one app: names, or one metric's points grouped by label set. Requires `read`. GET /api/v1/apps/{name}/scraped-metrics */

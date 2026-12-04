@@ -57,14 +57,23 @@ func envDuration(name string, def time.Duration) time.Duration {
 // startPipelines builds the pipeline engine and scheduler, attaches them to
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
-	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router) {
+	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) {
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
 	cfg := pipeline.Config{
-		Store:      db,
-		Actions:    acts,
-		Ops:        apiRouter,
-		Source:     acts,
-		Placer:     placer,
+		Store:   db,
+		Actions: acts,
+		Ops:     apiRouter,
+		Source:  acts,
+		Placer:  placer,
+		ForkOnControlPlane: func(ctx context.Context) bool {
+			return acts.settings.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane)
+		},
+		IsLocalNode: func(nodeID string) bool {
+			return nodeID == readLocalNodeID(agentDataDir)
+		},
+		RestrictedPidsLimit: func(ctx context.Context) int64 {
+			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineRestrictedPids))
+		},
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,
 		NamePrefix: b.ShortName,
@@ -87,6 +96,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		KeepRuns:        envInt("APP_PIPELINE_KEEP_RUNS", 0),
 		MaxInputBytes:   envInt("APP_PIPELINE_INPUT_MAX_BYTES", 0),
 		Reporter:        apiRouter.PipelineStatusReporter(),
+		Progress:        apiRouter.PipelineProgress(),
 		ReportTimeout:   envDuration("APP_GIT_STATUS_TIMEOUT", 0),
 	}
 	apiRouter.SetForgeDeployments(db)
@@ -299,6 +309,9 @@ func (a *pipelineActions) push(ctx context.Context, service, image, strategy str
 	svc, err := a.db.GetDesiredService(ctx, service)
 	if err != nil {
 		return store.DesiredService{}, fmt.Errorf("load service %q: %w", service, err)
+	}
+	if svc.BuildOnly() {
+		return store.DesiredService{}, fmt.Errorf("deploy to %q: %w", service, store.ErrBuildOnly)
 	}
 	if err := a.protectedCheck(ctx, svc); err != nil {
 		return store.DesiredService{}, err

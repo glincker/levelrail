@@ -1244,5 +1244,26 @@
       "observeOnly": "Ce niveau permet seulement la lecture, les modifications avec ce jeton seront refusées.",
       "change": "Changer de niveau"
     }
+  },
+  "iacEstimate": {
+    "title": "Estimation",
+    "verdict": {
+      "fits": "Tient",
+      "does_not_fit": "Ne tient pas",
+      "unknown": "Capacité inconnue"
+    },
+    "added": "Ajout : {{cpu}}m de CPU, {{memory}} de mémoire",
+    "nodes": "Placé sur : {{names}}",
+    "perMonth": "{{amount}} par mois",
+    "fromTo": "De {{before}} à {{after}}",
+    "unsized": "Non dimensionné (sans limites CPU et mémoire) : {{names}}",
+    "note": "Estimation seulement, pas une facture. Limites déclarées aux tarifs de référence et vérification simple de capacité."
+  },
+  "gitConnection": {
+    "permissions": {
+      "title": "De nouvelles autorisations sont à approuver",
+      "body": "Les check runs de pipeline exigent l’écriture sur checks et les commentaires de pull request sur pull requests. Pour une App enregistrée auparavant, ajoutez-les dans GitHub puis acceptez-les sur chaque installation.",
+      "docs": "Comment accepter"
+    }
   }
 }

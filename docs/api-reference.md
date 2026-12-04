@@ -850,6 +850,11 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/open-network | AbilityRead | handleGetAppLANOpen |
 | POST | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleOpenAppLAN |
 | DELETE | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleCloseAppLAN |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/status-link | AbilityDeploy | handleCreatePipelineStatusLink |
+| DELETE | /api/v1/apps/{name}/pipeline-runs/{id}/status-link | AbilityDeploy | handleRevokePipelineStatusLinks |
+| GET | /api/v1/apps/{name}/processes | AbilityRead | handleGetAppProcesses |
+| PUT | /api/v1/apps/{name}/processes/{process} | AbilityDeploy | handleScaleAppProcess |
+| POST | /api/v1/apps/{name}/processes/release/retry | AbilityDeploy | handleRetryAppRelease |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -1757,6 +1762,10 @@ Declarative plan, apply, export, stacks, revisions, approvals and CI trusts.
 | PUT | /api/v1/stacks/{name}/sync | AbilityRoot | handlePutStackSync |
 | POST | /api/v1/stacks/{name}/sync/refresh | AbilityRoot | handleRefreshStackSync |
 | POST | /api/v1/stacks/{name}/sync/webhook-secret/rotate | AbilityRoot | handleRotateStackSyncWebhookSecret |
+| GET | /api/v1/ci/repos | AbilityRead | handleListCIRepos |
+| POST | /api/v1/ci/repos | AbilityWrite | handleCreateCIRepo |
+| DELETE | /api/v1/ci/repos/{name} | AbilityWrite | handleDeleteCIRepo |
+| POST | /api/v1/ci/repos/{name}/convert | AbilityWrite | handleConvertCIRepo |
 
 ## Other
 
@@ -2765,6 +2774,7 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityWrite | handleResourceAdvisorAuto |
 | GET | /api/v1/iac/unmanaged | AbilityRead | handleIaCUnmanaged |
 | GET | /api/v1/topology | AbilityRead | handleGetTopology |
+| GET | /api/v1/hooks/pipeline-status/{token} | Public | handlePublicPipelineStatus |
 | POST | /mcp | Public |  |
 
 ## See also

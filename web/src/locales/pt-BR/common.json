@@ -423,6 +423,7 @@
         "security": "Seções de segurança"
       },
       "tab": {
+        "buildServer": "Servidor de build",
         "apps": "Apps",
         "projects": "Projetos",
         "templates": "Templates",
@@ -556,6 +557,7 @@
       "ai": "IA"
     },
     "nav": {
+      "build-server": "Servidor de build",
       "dashboard": "Painel",
       "status": "Status",
       "apps": "Apps",

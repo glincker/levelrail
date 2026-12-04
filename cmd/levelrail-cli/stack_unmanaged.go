@@ -10,6 +10,7 @@ import (
 )
 
 func stackUnmanaged(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: eadf81cadc37
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "stack unmanaged", "print the list as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s stack unmanaged [flags]\n\nLists apps and databases that no stack owns. Previews are left out.\n\n", prog)

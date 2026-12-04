@@ -1,0 +1,53 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+)
+
+func runAppsProcesses(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 20c66df2f47a
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps processes", "print the processes as JSON to stdout and nothing else", stderr)
+	scale := fs.String("scale", "", "set a worker's replica count, as name=count")
+	retry := fs.Bool("retry-release", false, "run a failed release command again for the current image")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps processes <name> [flags]\n\nShows an app's web, worker and release processes (app.yaml's processes:\nblock). A later deploy of that block sets replica counts again.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps processes", "app name"}, lookupEnv)
+	if !ok {
+		return exitCode
+	}
+	ctx := context.Background()
+	if *scale != "" {
+		proc, raw, found := strings.Cut(*scale, "=")
+		n, err := strconv.Atoi(raw)
+		if !found || proc == "" || err != nil || n < 0 {
+			_, _ = fmt.Fprintf(stderr, "%s apps processes: --scale wants name=count\n", prog)
+			return exitUsage
+		}
+		if err := client.ScaleAppProcess(ctx, name, proc, n); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("scale %q of %q: %w", proc, name, err))
+		}
+	}
+	if *retry {
+		if err := client.RetryAppRelease(ctx, name); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("retry release of %q: %w", name, err))
+		}
+	}
+	out, err := client.GetAppProcesses(ctx, name)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get processes of %q: %w", name, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, out, func() {
+		for _, p := range out.Processes {
+			_, _ = fmt.Fprintf(stdout, "%-24s %3d  %s\n", p.Name, p.Replicas, strings.Join(p.Command, " "))
+		}
+		if out.Release != nil {
+			_, _ = fmt.Fprintf(stdout, "release (%s): %s\n%s\n", out.Release.Status, strings.Join(out.Release.Command, " "), out.Release.Output)
+		}
+	})
+}

@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/costestimate"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -44,6 +43,7 @@ type Footprint struct {
 
 // PlanFootprint reads a plan's app changes. It never touches the plan or its hash.
 func PlanFootprint(st *State, res []*Resource, p Plan) Footprint {
+	// ref: 78f7f144027b
 	byKey := make(map[string]*Resource, len(res))
 	for _, r := range res {
 		byKey[r.Key()] = r
@@ -133,9 +133,11 @@ type PlanEstimate struct {
 
 // EstimateInput is the live data an estimate needs beyond the footprint.
 type EstimateInput struct {
-	Rates  costestimate.RateTable
-	Nodes  []placement.Candidate
-	Policy placement.Policy
+	// Providers are the rate cards in order; Price returns monthly USD per card.
+	Providers []ProviderDelta
+	Price     func(app string, nanoCPUs, memoryBytes int64) []float64
+	Nodes     []placement.Candidate
+	Policy    placement.Policy
 	// HomeNode maps an app to the node its current replicas run on.
 	HomeNode    map[string]string
 	NodeDetails bool
@@ -146,11 +148,11 @@ const planEstimateNote = "Estimate only, not a bill: declared limits against ref
 // EstimatePlan prices a footprint and checks the added load against nodes.
 func EstimatePlan(f Footprint, in EstimateInput) PlanEstimate {
 	e := PlanEstimate{Apps: f.Apps, Unsized: f.Unsized, Note: planEstimateNote}
-	for i, p := range in.Rates.Providers {
+	for i, p := range in.Providers {
 		d := ProviderDelta{Key: p.Key, Label: p.Label}
 		for _, a := range f.Apps {
-			d.BeforeUSD += sizeCost(a.App, a.Before, in.Rates, i)
-			d.AfterUSD += sizeCost(a.App, a.After, in.Rates, i)
+			d.BeforeUSD += sizeCost(a.App, a.Before, in, i)
+			d.AfterUSD += sizeCost(a.App, a.After, in, i)
 		}
 		d.DeltaUSD = d.AfterUSD - d.BeforeUSD
 		e.Cost = append(e.Cost, d)
@@ -159,12 +161,12 @@ func EstimatePlan(f Footprint, in EstimateInput) PlanEstimate {
 	return e
 }
 
-func sizeCost(app string, s AppSize, table costestimate.RateTable, provider int) float64 {
-	if s.Replicas == 0 {
+func sizeCost(app string, s AppSize, in EstimateInput, provider int) float64 {
+	if s.Replicas == 0 || in.Price == nil {
 		return 0
 	}
 	n := int64(s.Replicas)
-	return costestimate.Estimate(costestimate.Input{ServiceName: app, DeclaredNanoCPUs: n * s.CPUMilli * 1e6, DeclaredMemoryBytes: n * s.MemoryBytes}, table).Providers[provider].TotalUSD
+	return in.Price(app, n*s.CPUMilli*1e6, n*s.MemoryBytes)[provider]
 }
 
 // checkCapacity places each added replica or resize in turn; freed load is not credited.

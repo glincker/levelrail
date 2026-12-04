@@ -136,6 +136,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ORGS_BANNER_MAX_BYTES` | [`orgs.banner_max_bytes`](/runtime-settings#security) | `1048576` |
 | `APP_ORGS_BANNER_MAX_DIMENSION` | [`orgs.banner_max_dimension`](/runtime-settings#security) | `4096` |
 | `APP_ORGS_STRICT_ISOLATION` | [`orgs.strict_isolation`](/runtime-settings#security) | `false` |
+| `APP_PIPELINE_STATUS_LINK_TTL` | [`pipelines.status_link_ttl`](/runtime-settings#security) | `24h` |
+| `APP_PIPELINE_STATUS_LINKS` | [`pipelines.status_links`](/runtime-settings#security) | `false` |
 | `APP_POLICY_IMAGE_SIGNATURE_CACHE_MINUTES` | [`policy.image_signature_cache_minutes`](/runtime-settings#security) | `10` |
 | `APP_POLICY_IMAGE_SIGNATURE_TIMEOUT_SECONDS` | [`policy.image_signature_timeout_seconds`](/runtime-settings#security) | `15` |
 | `APP_POLICY_IMAGE_TRUSTED_SIGNERS` | [`policy.image_trusted_signers`](/runtime-settings#security) | empty |
@@ -512,6 +514,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REGISTRY_PUSH_DEBOUNCE` | [`deploys.registry_push_debounce`](/runtime-settings#deploys) | `30s` |
 | `APP_REGISTRY_PUSH_MAX_BODY_BYTES` | [`deploys.registry_push_max_body_bytes`](/runtime-settings#deploys) | `262144` |
 | `APP_REGISTRY_PUSH_TIMEOUT` | [`deploys.registry_push_timeout`](/runtime-settings#deploys) | `5m` |
+| `APP_WORKER_STABLE_SECONDS` | [`deploys.worker_stable_seconds`](/runtime-settings#deploys) | `30` |
 | `APP_GIT_ACCESS_CACHE_TTL_SECONDS` | [`git.access_cache_ttl_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_GIT_ACCESS_NAMES_MAX` | [`git.access_names_max`](/runtime-settings#deploys) | `25` |
 | `APP_GIT_GITLAB_DEPLOYMENTS` | [`git.gitlab_deployments`](/runtime-settings#deploys) | `false` |
@@ -543,6 +546,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_JOBS_RETENTION_MAX_RUNS` | [`jobs.retention_max_runs`](/runtime-settings#deploys) | `1000` |
 | `APP_JOBS_RETENTION_SKIPPED_KEEP` | [`jobs.retention_skipped_keep`](/runtime-settings#deploys) | `20` |
 | `APP_JOBS_RETENTION_SWEEP_MAX_ROWS` | [`jobs.retention_sweep_max_rows`](/runtime-settings#deploys) | `500` |
+| `APP_JOBS_SPARK_BACKOFF_LIMIT` | [`jobs.spark_backoff_limit`](/runtime-settings#deploys) | `0` |
 | `APP_JOBS_SPARK_DRIVER_MEMORY_PERCENT` | [`jobs.spark_driver_memory_percent`](/runtime-settings#deploys) | `60` |
 | `APP_JOBS_SPARK_LOG_RETENTION_DAYS` | [`jobs.spark_log_retention_days`](/runtime-settings#deploys) | `14` |
 | `APP_JOBS_SPARK_MEMORY_LIMIT_MB` | [`jobs.spark_memory_limit_mb`](/runtime-settings#deploys) | `1024` |
@@ -554,8 +558,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODE_JOIN_TOKEN_TTL_MINUTES` | [`nodes.join_token_ttl_minutes`](/runtime-settings#deploys) | `15` |
 | `APP_PAGES_PREVIEW_MAX_PER_SITE` | [`pages.preview_max_per_site`](/runtime-settings#deploys) | `20` |
 | `APP_PAGES_SERVING_WAIT` | [`pages.serving_wait`](/runtime-settings#deploys) | `8s` |
+| `APP_PIPELINE_CHECK_RUNS` | [`pipelines.check_runs`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
+| `APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE` | [`pipelines.fork_runs_on_control_plane`](/runtime-settings#deploys) | `false` |
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
+| `APP_PIPELINE_PR_COMMENT` | [`pipelines.pr_comment`](/runtime-settings#deploys) | `false` |
+| `APP_PIPELINE_PR_COMMENT_EXCERPT_LINES` | [`pipelines.pr_comment_excerpt_lines`](/runtime-settings#deploys) | `15` |
+| `APP_PIPELINE_REPORT_RETRY_AFTER` | [`pipelines.report_retry_after`](/runtime-settings#deploys) | `1m` |
+| `APP_PIPELINE_RESTRICTED_PIDS_LIMIT` | [`pipelines.restricted_pids_limit`](/runtime-settings#deploys) | `1024` |
 | `APP_PLACEMENT_AFFINITY_MAX_TERMS` | [`placement.affinity_max_terms`](/runtime-settings#deploys) | `8` |
 | `APP_PLACEMENT_REPLICA_SPREAD` | [`placement.replica_spread`](/runtime-settings#deploys) | `false` |
 | `APP_PLACEMENT_REPLICA_SPREAD_CLEANUP_MAX_AGE` | [`placement.replica_spread_cleanup_max_age`](/runtime-settings#deploys) | `168h0m0s` |
@@ -1162,7 +1172,7 @@ These variables turn on the control plane's own `POST /webhook` receiver for a s
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_GITHUB_APP_MANIFEST_FILE` | `./deploy/github-app-manifest.yaml` | YAML file with `default_permissions` (a map) and `default_events` (a list) that a newly registered GitHub App requests. A missing file means the built-in set: `contents:read`, `metadata:read`, `repository_hooks:write`, `statuses:write`, `deployments:write`, and no events. A file that exists but cannot be parsed stops the load with an error. The relative default resolves against the process working directory, which is the data directory under the installer's unit. Control plane. |
+| `APP_GITHUB_APP_MANIFEST_FILE` | `./deploy/github-app-manifest.yaml` | YAML file with `default_permissions` (a map) and `default_events` (a list) that a newly registered GitHub App requests. A missing file means the built-in set: `contents:read`, `metadata:read`, `repository_hooks:write`, `statuses:write`, `deployments:write`, `checks:write`, `pull_requests:write`, and no events. A file that exists but cannot be parsed stops the load with an error. The relative default resolves against the process working directory, which is the data directory under the installer's unit. Control plane. |
 
 ## Pipelines and OIDC
 
@@ -1586,6 +1596,12 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_SMTP_HOST` | computed | SMTP server host for the env-only mail fallback, used when no mail setting is stored. Control plane. |
 | `APP_SMTP_PORT` | computed | SMTP server port for the env-only mail fallback. Control plane. |
 | `APP_SMTP_PASSWORD` | unset | Password for SMTP login in the env-only mail fallback, used with APP_SMTP_USERNAME. Control plane. |
+
+## Pull request previews
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_PREVIEW_MAX_REPLICAS` | `3` | Most replicas a deploy context may give a preview. Control plane. |
 
 ## Plugin runtime
 

@@ -63,6 +63,10 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 	if logger == nil {
 		logger = slog.Default()
 	}
+	// Last line of defense: every image deploy path goes through here.
+	if existing.BuildOnly() {
+		return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, store.ErrBuildOnly)
+	}
 	tr := deploytrace.NewBuffered()
 	resolution, err := ResolveImageTraced(ctx, tr, t.Resolver, image, t.Auth, t.RequireFresh, existing.Image)
 	if err != nil {

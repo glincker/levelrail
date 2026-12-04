@@ -246,7 +246,19 @@ on:
 | --- | --- |
 | `block` (default) | No run is created. The decision is recorded in the trigger log. |
 | `approve` | A run is created held for approval. No job starts, no container is created, and no secret is read until someone with the `deploy` ability approves it on the run page or with `levelrail-cli pipelines approve`. A rejected run is cancelled. |
-| `allow` | The run starts as for any other pull request. |
+| `allow` | The run starts without an approval. |
+
+A run of a fork pull request, approved or allowed, and any rerun of it, is isolated:
+
+- It gets no pipeline secrets and no OIDC tokens. A step that references a secret fails.
+- Only `run`, `test`, artifact, approval and notify steps work. Build, deploy, promote, rollback, backup and run-job steps fail.
+- Job `cache:` entries are not mounted, so every run starts cold.
+- The job container drops all capabilities beyond the instance defaults, sets no-new-privileges and a process limit (`pipelines.restricted_pids_limit`).
+- It does not run on the control plane host. Add a build node, name one with the job's `node`, or turn on the `pipelines.fork_runs_on_control_plane` setting.
+
+Pull requests from the same repository keep the pipeline's secrets, but use their own job cache volumes. Set `secrets: none` on the `pull_request` trigger to run them without secrets, OIDC tokens or the build and deploy steps.
+
+Pull request runs recorded before this behaviour existed are treated as fork runs if they are queued, still running or rerun.
 
 A pull request whose head repository cannot be determined from the webhook payload (for example a deleted fork) is treated as a fork. Held runs never delay other runs in the same concurrency group. GitHub, GitLab, Gitea, and Bitbucket are all checked.
 
@@ -638,6 +650,14 @@ A job with a `node` runs there. A job without one is placed by the same build pl
 The setting `pipelines.placement.shared_slots` (on by default) makes pipeline jobs count against the same build slots as app builds on each node. Off, pipeline jobs are counted separately per node. A change applies to the next job placement.
 
 The reason for the choice shows next to the node in the run view, and as a `node placement:` line at the top of the job's log, which the CLI shows with `pipelines logs`.
+
+## Progress on pull requests
+
+Runs report to GitHub as check runs, one for the run and one per job. When the GitHub App lacks the `checks: write` permission, Levelrail posts commit statuses instead. Pull request comments need `pull_requests: write`. An existing installation must [accept the new permissions](/git-integrations) on GitHub. Turn check runs off with `pipelines.check_runs`.
+
+`pipelines.pr_comment` (off by default) keeps one comment per pull request with stages, durations and a short redacted excerpt of the first failed job (`pipelines.pr_comment_excerpt_lines`). Only runs started by the `pull_request` trigger get an excerpt, and only when the repository is private or the run has no secrets (`on.pull_request.secrets: none`). If the visibility cannot be read, there is no excerpt. Fork pull requests never get one. A re-run of a pull request run keeps its pull request trust level. Run links require sign in.
+
+`pipelines.status_links` (off by default) allows a status link for one run: `POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link` returns it once, and `DELETE` on the same path revokes every link of the run. It shows run and job status only, expires after `pipelines.status_link_ttl`, and only a hash of the token is stored.
 
 ## Permissions
 

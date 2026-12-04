@@ -23,5 +23,7 @@
   "cancelConfirm": "Lauf abbrechen",
   "keepRunning": "Weiterlaufen lassen",
   "cancelRequested": "Abbruch angefordert.",
-  "cancelFailed": "Der Lauf konnte nicht abgebrochen werden."
+  "cancelFailed": "Der Lauf konnte nicht abgebrochen werden.",
+  "otherRunning_one": "{{count}} weiterer einmaliger Lauf dieser App war beim Start bereits aktiv.",
+  "otherRunning_other": "{{count}} weitere einmalige Läufe dieser App waren beim Start bereits aktiv."
 }

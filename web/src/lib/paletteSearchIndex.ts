@@ -43,6 +43,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'action-nodes': 'server host machine vps node',
   'nav-projects': 'project group workspace environment',
   'nav-pipelines': 'pipeline ci workflow stages promote',
+  'nav-build-server':
+    'build server ci repository pipelines only runner jenkins import',
   'nav-models': 'ai llm model gpu',
   'nav-assistant': 'ai chat llm help assistant',
   'nav-console': 'terminal shell cli ssh exec',

@@ -425,6 +425,7 @@ deploys.promote_min_healthy
 deploys.registry_push_debounce
 deploys.registry_push_max_body_bytes
 deploys.registry_push_timeout
+deploys.worker_stable_seconds
 desktop.session_ttl
 disk.auto_reclaim
 disk.auto_reclaim_cooldown_minutes
@@ -745,9 +746,17 @@ pages.serving_wait
 perf.slow_statement_ms
 perf.slow_statement_ring
 perf.statement_timing
+pipelines.check_runs
 pipelines.finally_timeout
+pipelines.fork_runs_on_control_plane
 pipelines.oidc_listen_port
 pipelines.placement.shared_slots
+pipelines.pr_comment
+pipelines.pr_comment_excerpt_lines
+pipelines.report_retry_after
+pipelines.restricted_pids_limit
+pipelines.status_link_ttl
+pipelines.status_links
 pipelines.step_cache.max_bytes
 pipelines.step_cache.ttl
 pipelines.stream_poll

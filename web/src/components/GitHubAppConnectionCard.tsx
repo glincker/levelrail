@@ -113,6 +113,19 @@ export function GitHubAppConnectionCard() {
             </a>
           </Banner>
         ) : null}
+        {status.connected ? (
+          <Banner variant="info" title={t('gitConnection.permissions.title')}>
+            {t('gitConnection.permissions.body')}{' '}
+            <a
+              href="https://docs.github.com/en/apps/using-github-apps/approving-updated-permissions-for-a-github-app"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              {t('gitConnection.permissions.docs')}
+            </a>
+          </Banner>
+        ) : null}
         {status.connected ? <GitHubAppInstallationsSection /> : null}
         {status.connected ? <GitConnectionHealth provider="github" /> : null}
         <ConnectionActions>

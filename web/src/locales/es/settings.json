@@ -3244,6 +3244,11 @@
       "saved": "Dominio principal definido.",
       "saving": "Guardando...",
       "title": "Defina primero un dominio principal"
+    },
+    "permissions": {
+      "title": "Hay permisos nuevos por aprobar",
+      "body": "Los check runs de pipelines necesitan escritura en checks y los comentarios de pull request en pull requests. En una App registrada antes, añádelos en GitHub y acéptalos en cada instalación.",
+      "docs": "Cómo aceptarlos"
     }
   },
   "githubApp": {
@@ -4567,5 +4572,19 @@
     "floorValue": "{{mb}} MB",
     "never": "Nunca",
     "none": "Ninguna"
+  },
+  "iacEstimate": {
+    "title": "Estimación",
+    "verdict": {
+      "fits": "Cabe",
+      "does_not_fit": "No cabe",
+      "unknown": "Capacidad desconocida"
+    },
+    "added": "Añadido: {{cpu}}m de CPU, {{memory}} de memoria",
+    "nodes": "Ubicado en: {{names}}",
+    "perMonth": "{{amount}} al mes",
+    "fromTo": "De {{before}} a {{after}}",
+    "unsized": "Sin tamaño (sin límites de CPU y memoria): {{names}}",
+    "note": "Solo una estimación, no una factura. Límites declarados con tarifas de referencia y una comprobación simple de capacidad."
   }
 }

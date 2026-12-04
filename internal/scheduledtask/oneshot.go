@@ -344,3 +344,16 @@ func (g *OneShotRegistry) Get(id string) (*OneShotEntry, bool) {
 	e, ok := g.jobs[id]
 	return e, ok
 }
+
+// Running returns app's jobs that have not settled, oldest first.
+func (g *OneShotRegistry) Running(app string) []*OneShotEntry {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	var out []*OneShotEntry
+	for _, id := range g.order {
+		if e := g.jobs[id]; e.App == app && e.Job.Snapshot().State == OneShotRunning {
+			out = append(out, e)
+		}
+	}
+	return out
+}

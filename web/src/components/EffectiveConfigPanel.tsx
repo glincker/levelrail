@@ -146,6 +146,17 @@ export function EffectiveConfigPanel({
             value={eff.publish_dir.value}
             source={eff.publish_dir.source}
           />
+          {(['replicas', 'memory', 'cpu'] as const).map((key) => {
+            const s = eff[key]
+            return s ? (
+              <Row
+                key={key}
+                label={t(`editor.${key}`)}
+                value={s.value}
+                source={s.source}
+              />
+            ) : null
+          })}
           {args.map(([name, s]) => (
             <Row
               key={name}

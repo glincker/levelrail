@@ -24,6 +24,20 @@ func footprintFixture(unsized bool) (*State, []*Resource, Plan) {
 	return st, res, p
 }
 
+func priced(in EstimateInput, table costestimate.RateTable) EstimateInput {
+	for _, p := range table.Providers {
+		in.Providers = append(in.Providers, ProviderDelta{Key: p.Key, Label: p.Label})
+	}
+	in.Price = func(app string, nanoCPUs, memoryBytes int64) []float64 {
+		var out []float64
+		for _, p := range costestimate.Estimate(costestimate.Input{ServiceName: app, DeclaredNanoCPUs: nanoCPUs, DeclaredMemoryBytes: memoryBytes}, table).Providers {
+			out = append(out, p.TotalUSD)
+		}
+		return out
+	}
+	return in
+}
+
 func TestPlanEstimate(t *testing.T) {
 	table := costestimate.DefaultRateTable()
 	cases := []struct {
@@ -41,7 +55,7 @@ func TestPlanEstimate(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			st, res, p := footprintFixture(tc.unsized)
-			e := EstimatePlan(PlanFootprint(st, res, p), EstimateInput{Rates: table, Nodes: tc.cands, NodeDetails: tc.details})
+			e := EstimatePlan(PlanFootprint(st, res, p), priced(EstimateInput{Nodes: tc.cands, NodeDetails: tc.details}, table))
 			if e.Capacity.Verdict != tc.verdict {
 				t.Fatalf("verdict = %q (%s), want %q", e.Capacity.Verdict, e.Capacity.Message, tc.verdict)
 			}

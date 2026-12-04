@@ -176,6 +176,9 @@ func validateImageReference(image string) error {
 // the attempt as a rollback to that deploy.
 func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing store.DesiredService, req deployTriggerRequest, rollbackTo string) {
 	name := existing.Name
+	if refuseBuildOnly(w, existing) {
+		return
+	}
 	if rt.refuseOfflineNode(r.Context(), w, existing, req.QueueWhileOffline) {
 		return
 	}

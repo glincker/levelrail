@@ -39,6 +39,10 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// internal/reconcile/application's own HookRunRecorder). Read-only,
 	// same ability tier as the group route just above.
 	mux.HandleFunc("GET /api/v1/apps/{name}/hook-runs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppHookRuns))
+	// Worker and release processes of one build (apps_processes.go).
+	mux.HandleFunc("GET /api/v1/apps/{name}/processes", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppProcesses))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/processes/{process}", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleScaleAppProcess))
+	mux.HandleFunc("POST /api/v1/apps/{name}/processes/release/retry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRetryAppRelease))
 
 	// Compose ingestion (apps_compose.go): fans a compose.yaml's
 	// services: out into one store.App plus its member services.

@@ -2482,6 +2482,11 @@
       "change": "在域名设置中更改",
       "docs": "清单流程文档",
       "manualHint": "没有公网地址？请改用手动设置。"
+    },
+    "permissions": {
+      "title": "需要批准新权限",
+      "body": "流水线检查运行需要 checks 写权限，拉取请求评论需要 pull requests 写权限。对于早先注册的 App，请在 GitHub 中添加这些权限，并在每个安装上接受。",
+      "docs": "如何接受"
     }
   },
   "nodeProviders": {
@@ -4517,5 +4522,19 @@
     "floorValue": "{{mb}} MB",
     "never": "从未",
     "none": "无"
+  },
+  "iacEstimate": {
+    "title": "估算",
+    "verdict": {
+      "fits": "容量足够",
+      "does_not_fit": "容量不足",
+      "unknown": "无法判断"
+    },
+    "added": "新增：CPU {{cpu}}m，内存 {{memory}}",
+    "nodes": "放置于：{{names}}",
+    "perMonth": "每月 {{amount}}",
+    "fromTo": "从 {{before}} 到 {{after}}",
+    "unsized": "未设定规格（缺少 CPU 和内存限制）：{{names}}",
+    "note": "仅为估算，并非账单。基于声明的限制、参考价格和简单的容量检查。"
   }
 }

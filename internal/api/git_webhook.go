@@ -151,6 +151,9 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 			return http.StatusBadRequest, "malformed payload"
 		}
 		rt.firePipelinePullRequest(ctx, name, prEv)
+		if rt.buildOnlyApp(ctx, name) {
+			return http.StatusOK, buildOnlyWebhookMessage
+		}
 		return rt.handlePullRequestWebhookEvent(ctx, name, gs, prEv)
 	}
 
@@ -190,6 +193,9 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, msg
 	}
 	rt.firePipelinePushEvent(ctx, name, ev)
+	if rt.buildOnlyApp(ctx, name) {
+		return http.StatusOK, buildOnlyWebhookMessage
+	}
 	ctx = withPushCommitMeta(ctx, ev)
 
 	if status, msg, handled := rt.handleBranchDeployPush(ctx, name, gs, ev); handled {
@@ -454,6 +460,9 @@ func (rt *Router) deployFromGitSourceAs(ctx context.Context, name string, gs sto
 
 func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs store.GitSource, checkoutRef, commitLabel string, order *store.DeployOrder, source string) (status int, message string) {
 	existing, loadErr := rt.apps.GetDesiredService(ctx, name)
+	if loadErr == nil && existing.BuildOnly() {
+		return http.StatusConflict, buildOnlyDeployMessage
+	}
 	if loadErr == nil {
 		if st, msg := rt.gitDeployContractGate(ctx, existing, gs, commitLabel, source); st != 0 {
 			return st, msg

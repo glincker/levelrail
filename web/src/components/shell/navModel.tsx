@@ -45,6 +45,7 @@ export type GlobalTo =
   | '/ai-assistant'
   | '/terminal'
   | '/pipelines'
+  | '/pipelines/build-server'
   | '/inbox'
   | '/approvals'
   | '/alerts'
@@ -120,7 +121,11 @@ export const COST_GROUP_PATHS = [
 ] as const
 
 export const APPS_GROUP_PATHS = ['/tags', '/variables', '/sources'] as const
-export const PIPELINE_GROUP_PATHS = ['/pipelines', '/approvals'] as const
+export const PIPELINE_GROUP_PATHS = [
+  '/pipelines',
+  '/pipelines/build-server',
+  '/approvals',
+] as const
 export const DOMAIN_GROUP_PATHS = [
   '/domains',
   '/dns',
@@ -363,6 +368,12 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('variables', 'Variables', '/variables', glass('Braces')),
   folded('sources', 'Sources', '/sources', glass('GitBranch')),
   folded('approvals', 'Deploy approvals', '/approvals', glass('Gavel')),
+  folded(
+    'build-server',
+    'Build server',
+    '/pipelines/build-server',
+    glass('Container'),
+  ),
   folded(
     'network-shares',
     'Network shares',

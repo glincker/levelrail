@@ -129,6 +129,9 @@ func (c *Client) RunToCompletion(ctx context.Context, spec ContainerSpec, maxOut
 	return out, runErr
 }
 
+// OutputTruncatedMarker prefixes captured output whose head was dropped.
+const OutputTruncatedMarker = "[output truncated, showing the last bytes]\n"
+
 // tailBuffer keeps the most recent limit bytes written to it.
 type tailBuffer struct {
 	limit     int
@@ -147,7 +150,7 @@ func (t *tailBuffer) Write(p []byte) (int, error) {
 
 func (t *tailBuffer) String() string {
 	if t.truncated {
-		return "[output truncated, showing the last bytes]\n" + string(t.buf)
+		return OutputTruncatedMarker + string(t.buf)
 	}
 	return string(t.buf)
 }

@@ -1230,5 +1230,26 @@
       "observeOnly": "このレベルは読み取りのみのため、このトークンの変更は拒否されます。",
       "change": "レベルを変更"
     }
+  },
+  "iacEstimate": {
+    "title": "見積もり",
+    "verdict": {
+      "fits": "収まる",
+      "does_not_fit": "収まらない",
+      "unknown": "判定不可"
+    },
+    "added": "追加: CPU {{cpu}}m、メモリ {{memory}}",
+    "nodes": "配置先: {{names}}",
+    "perMonth": "月額 {{amount}}",
+    "fromTo": "{{before}} から {{after}}",
+    "unsized": "サイズ未定 (CPU とメモリの上限なし): {{names}}",
+    "note": "請求額ではなく見積もりです。宣言された上限と参考料金、簡易的な容量確認に基づきます。"
+  },
+  "gitConnection": {
+    "permissions": {
+      "title": "新しい権限の承認が必要です",
+      "body": "パイプラインのチェック実行には checks、プルリクエストのコメントには pull requests の書き込み権限が必要です。以前に登録した App では GitHub で追加し、各インストールで承認してください。",
+      "docs": "承認方法"
+    }
   }
 }

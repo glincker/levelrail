@@ -15,7 +15,13 @@ import (
 // for why this is a distinct type from internal/spec.Service rather than
 // reusing it directly.
 type DesiredService struct {
-	Name  string
+	Name string
+	// ProcessUpdate, when set, replaces the process definitions in the same
+	// transaction as this save; held builds carry it until published.
+	ProcessUpdate *map[string]spec.Process `json:",omitempty"`
+	// Kind is KindBuildOnly for a repository without a hosted app. Written on
+	// insert only; ConvertBuildOnlyService is the one way to change it.
+	Kind  string
 	Image string
 	// ImageID is the local content ID a build produced for ImageIDRef.
 	// Only trusted while ImageIDRef still equals Image (LocalImageID).

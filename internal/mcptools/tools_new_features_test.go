@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"slices"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -75,11 +76,14 @@ func TestGetSystemDoctor(t *testing.T) {
 }
 
 func TestGetOnboardingStatus(t *testing.T) {
+	var paths []string
 	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/api/v1/onboarding" {
-			t.Errorf("path = %q, want /api/v1/onboarding", r.URL.Path)
-		}
+		paths = append(paths, r.URL.Path)
 		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/api/v1/setup/guide" {
+			_ = json.NewEncoder(w).Encode(apiclient.SetupGuideResource{NextStep: "domain"})
+			return
+		}
 		_ = json.NewEncoder(w).Encode(apiclient.OnboardingStateResource{Completed: true})
 	})
 
@@ -87,10 +91,16 @@ func TestGetOnboardingStatus(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CallTool(get_onboarding_status) error = %v", err)
 	}
-	var state apiclient.OnboardingStateResource
+	var state onboardingStatus
 	decodeStructured(t, result, &state)
 	if !state.Completed {
 		t.Errorf("state.Completed = false, want true")
+	}
+	if state.Next != "domain" {
+		t.Errorf("state.Next = %q, want domain", state.Next)
+	}
+	if want := []string{"/api/v1/onboarding", "/api/v1/setup/guide"}; !slices.Equal(paths, want) {
+		t.Errorf("paths = %v, want %v", paths, want)
 	}
 }
 

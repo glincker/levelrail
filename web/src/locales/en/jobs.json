@@ -298,5 +298,12 @@
       "members": "Consumers currently connected in the group.",
       "outOfSync": "Under-replicated partitions: fewer in-sync replicas (ISR) than replicas."
     }
+  },
+  "chain": {
+    "label": "Run after another job",
+    "none": "No, use a schedule",
+    "hint": "Runs each time the chosen job of this app succeeds.",
+    "after": "After {{name}}",
+    "onSuccess": "After success"
   }
 }

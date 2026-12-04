@@ -41,7 +41,13 @@ func wireWeeklyDigest(ctx context.Context, logger *slog.Logger, router *api.Rout
 	src := alerting.WeeklySources{
 		Services: db, Attempts: db, Databases: db, Backups: db, Certs: db, Nodes: db,
 		Metrics: metrics, Tracker: tracker, Advisor: router.AdvisorDigestTotals, Logger: logger,
-		Drift: db, Rates: costestimate.RateTableFromEnv(),
+		Drift: db,
+	}
+	if rates := costestimate.RateTableFromEnv(); len(rates.Providers) > 0 {
+		src.CostLabel = rates.Providers[0].Label
+		src.Price = func(app string, nanoCPUs, memoryBytes int64) float64 {
+			return costestimate.Estimate(costestimate.Input{ServiceName: app, DeclaredNanoCPUs: nanoCPUs, DeclaredMemoryBytes: memoryBytes}, rates).Providers[0].TotalUSD
+		}
 	}
 	router.SetAlertDigestPreview(func(c context.Context) (string, string, error) {
 		subject, text, _ := alerting.RenderWeeklyDigest(alerting.CollectWeeklyFacts(c, src, time.Now()))

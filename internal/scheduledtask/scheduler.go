@@ -227,8 +227,20 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		return fmt.Errorf("scheduledtask: scheduler: list enabled tasks: %w", err)
 	}
 	now := s.now()
+	var chains map[string]string
+	if cs, ok := s.Store.(interface {
+		ListScheduledTaskChains(ctx context.Context) (map[string]string, error)
+	}); ok {
+		// Without the chain list a chained job could fire on its placeholder cron, so skip the tick.
+		if chains, err = cs.ListScheduledTaskChains(ctx); err != nil {
+			return fmt.Errorf("scheduledtask: scheduler: list job chains: %w", err)
+		}
+	}
 	var errs []error
 	for _, task := range tasks {
+		if chains[task.ID] != "" {
+			continue
+		}
 		if err := s.evaluate(ctx, task, now); err != nil {
 			errs = append(errs, fmt.Errorf("task %q: %w", task.ID, err))
 		}

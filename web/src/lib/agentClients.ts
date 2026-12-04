@@ -95,3 +95,5 @@ export function buildClientConfig(
       : { mcpServers: { [input.serverKey]: entry } }
   return JSON.stringify(doc, null, 2) + '\n'
 }
+
+// ref: 68461bc89aaf

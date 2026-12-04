@@ -43,7 +43,10 @@ func (p pipelineStatusReporter) ReportRun(ctx context.Context, req pipeline.Repo
 	}
 	receipt := pipeline.ReportReceipt{Provider: f.kind, URL: forgeCommitURL(f.kind, gs.RepoURL, req.SHA)}
 	target := rt.dashboardLink(ctx, "/apps/"+req.App+"/pipelines/runs/"+req.RunID)
-	postErr := f.postStatus(ctx, req.SHA, req.State, target, req.Description, req.Context)
+	var postErr error
+	if !rt.reportRunCheck(ctx, f, req, target) {
+		postErr = f.postStatus(ctx, req.SHA, req.State, target, req.Description, req.Context)
+	}
 	rt.recordForgeStatus(ctx, store.ForgeStatusReport{
 		AppName: req.App, Provider: f.kind, SHA: req.SHA, Context: req.Context, State: req.State,
 		Description: req.Description, TargetURL: target, Source: store.ForgeStatusSourcePipeline,

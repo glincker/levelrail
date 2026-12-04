@@ -90,6 +90,10 @@ type Service struct {
 	// list, never shell-interpreted.
 	Command []string `yaml:"command,omitempty"`
 
+	// Processes names extra processes run from this one build: web, release
+	// and workers. Nil keeps what is stored; an empty map clears it.
+	Processes map[string]Process `yaml:"processes,omitempty"`
+
 	// User runs the process as a name or uid[:gid] inside the container
 	// only; empty keeps the image's USER. WorkingDir overrides WORKDIR.
 	User       string `yaml:"user,omitempty"`

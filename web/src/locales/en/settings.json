@@ -2519,6 +2519,11 @@
       "change": "Change it in domain settings",
       "docs": "Manifest flow docs",
       "manualHint": "No public address? Use manual setup instead."
+    },
+    "permissions": {
+      "title": "New permissions need approval",
+      "body": "Pipeline check runs need checks write access and pull request comments need pull requests write access. For an App registered earlier, add them in GitHub, then accept them on each installation.",
+      "docs": "How to accept"
     }
   },
   "nodeProviders": {
@@ -4567,5 +4572,19 @@
     "floorValue": "{{mb}} MB",
     "never": "Never",
     "none": "None"
+  },
+  "iacEstimate": {
+    "title": "Estimate",
+    "verdict": {
+      "fits": "Fits",
+      "does_not_fit": "Does not fit",
+      "unknown": "Fit unknown"
+    },
+    "added": "Added: {{cpu}}m CPU, {{memory}} memory",
+    "nodes": "Placed on: {{names}}",
+    "perMonth": "{{amount}} per month",
+    "fromTo": "{{before}} to {{after}}",
+    "unsized": "Not sized (no CPU and memory limits): {{names}}",
+    "note": "Estimate only, not a bill. Declared limits against reference rates, and a first fit capacity check."
   }
 }

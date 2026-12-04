@@ -30,6 +30,7 @@ func ToDesiredService(name, image string, svc spec.Service) (store.DesiredServic
 // checker configured or (if required) no value set, before a build was
 // even attempted.
 func toDesiredService(name, image string, svc spec.Service) (store.DesiredService, error) {
+	svc = svc.WithWebProcess()
 	databaseEnv, err := databaseEnvRefs(svc.Env)
 	if err != nil {
 		return store.DesiredService{}, err

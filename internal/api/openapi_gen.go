@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2534 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2544 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -420,6 +420,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/logs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPipelineRunLogs", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/logs/stream", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStreamPipelineRunLogs", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/rerun", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRerunPipelineRun", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/status-link", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRevokePipelineStatusLinks", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/status-link", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreatePipelineStatusLink", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/pipeline-sync", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPipelineSync", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/pipeline-sync", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRunPipelineSync", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/pipeline-sync", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetPipelineSync", Description: ""},
@@ -451,6 +453,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/preview/capture", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCapturePreview", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/preview/history", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPreviews", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/preview/prune", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePrunePreview", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/processes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppProcesses", Description: "Worker and release processes of one build (apps_processes.go)."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/processes/release/retry", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRetryAppRelease", Description: ""},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/processes/{process}", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleScaleAppProcess", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/promote", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePromoteApp", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/promote/preview", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePromotePreview", Description: "Promotion (promote.go): move a known-good image from this app to a sibling app tagged with another environment in the same project, through the exact same deploy path a plain trigger uses. Preview is AbilityRead like the comparison view above; the trigger itself is AbilityDeploy, matching POST .../deploys."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/protection", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppProtection", Description: ""},
@@ -990,6 +995,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apply", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleIaCApply", Description: "Apply declared documents to live state without a stack record. 503 apply_disabled while the kill switch is off. Error codes: docs/iac/errors.md."},
 	{Method: "POST", Path: "/api/v1/apply/plan", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleIaCPlan", Description: "Plan only: diff declared documents against live state without a stack. Persists nothing. Error codes: docs/iac/errors.md."},
 	{Method: "GET", Path: "/api/v1/apply/schema", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleIaCSchema", Description: "JSON schema of the declarative document kinds."},
+	{Method: "GET", Path: "/api/v1/ci/repos", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleListCIRepos", Description: "ref: f914f63faee3"},
+	{Method: "POST", Path: "/api/v1/ci/repos", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleCreateCIRepo", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/ci/repos/{name}", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleDeleteCIRepo", Description: ""},
+	{Method: "POST", Path: "/api/v1/ci/repos/{name}/convert", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleConvertCIRepo", Description: ""},
 	{Method: "POST", Path: "/api/v1/ci/stack-oidc-exchange", Ability: "Public", Group: "IaC Stacks", Handler: "handleStackOIDCExchange", Description: ""},
 	{Method: "GET", Path: "/api/v1/export", Ability: "AbilityRead", Group: "IaC Stacks", Handler: "handleIaCExport", Description: "Export live state as declarative documents. Secret values are never included."},
 	{Method: "POST", Path: "/api/v1/import/k8s", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleImportK8s", Description: ""},
@@ -1671,6 +1680,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/hooks/deploy/{id}/{token}", Ability: "Public", Group: "Other", Handler: "handleBuildHookTrigger", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/image-update/{name}/{token}", Ability: "Public", Group: "Other", Handler: "handleImageUpdateWebhook", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/pages/{site}/{secret}", Ability: "Public", Group: "Other", Handler: "handleStaticSiteHookTrigger", Description: ""},
+	{Method: "GET", Path: "/api/v1/hooks/pipeline-status/{token}", Ability: "Public", Group: "Other", Handler: "handlePublicPipelineStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/pipeline/{id}/{token}", Ability: "Public", Group: "Other", Handler: "handlePipelineWebhook", Description: ""},
 	{Method: "POST", Path: "/api/v1/hooks/stacks/{name}/refresh", Ability: "Public", Group: "Other", Handler: "handleStackSyncRefreshWebhook", Description: "Same as the sync webhook, but the queued run only plans, whatever the stack's apply flag says."},
 	{Method: "POST", Path: "/api/v1/hooks/stacks/{name}/sync", Ability: "Public", Group: "Other", Handler: "handleStackSyncWebhook", Description: "Git push webhook for a stack sync: no session, authenticated only by X-Hub-Signature-256 (HMAC SHA-256 of the raw body; SHA-1 alone is refused) or X-Gitlab-Token against the stack's webhook secret. JSON body capped by stacks.sync_webhook_max_body_kb (413). Only ref and after are read: a push to the configured branch queues one sync that plans and applies per the stack's apply flags; other branches, tags and deletes answer 202 with ignored. Unknown stack, sync off and a bad signature all answer the same 404. Returns 202 without waiting; bursts coalesce into one pending run."},

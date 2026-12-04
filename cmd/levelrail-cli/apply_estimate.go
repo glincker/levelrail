@@ -10,6 +10,7 @@ import (
 
 // printPlanEstimate renders the advisory cost delta and capacity verdict.
 func printPlanEstimate(w io.Writer, e *iac.PlanEstimate) {
+	// ref: 2b9bd82f570e
 	if e == nil {
 		return
 	}

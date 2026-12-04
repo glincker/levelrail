@@ -27,7 +27,8 @@ Flags:
   --command STR       command to run (quotes group words; no shell involved)
   --completions N     runs that must succeed (default 1)
   --parallelism P     most runs at the same time (default 1)
-  --backoff-limit B   failed attempts tolerated before the job fails
+  --backoff-limit B   failed attempts tolerated before the job fails (--spark
+                      defaults to the jobs.spark_backoff_limit setting, 0)
   --timeout DURATION  per-attempt timeout, e.g. 10m
   --spark FILE        spark-submit preset: job file inside the app (no command needed)
   --spark-arg ARG     argument for the job file (repeatable)
@@ -163,6 +164,7 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return fail(fmt.Errorf("run one-shot job on %q: %w", app, err))
 	}
+	warnOtherOneShots(prog, job, stderr)
 	if wait {
 		for job.State == "Running" {
 			select {
@@ -225,6 +227,14 @@ func runJobsCancel(prog string, args []string, stdout, stderr io.Writer, lookupE
 	return writeScheduledTaskResult(stdout, stderr, of, job, func() {
 		_, _ = fmt.Fprintf(stdout, "cancel requested for job %s on %q\n", job.ID, job.App)
 	})
+}
+
+// warnOtherOneShots names the app's jobs that were already running, so an earlier one is not forgotten.
+func warnOtherOneShots(prog string, job apiclient.OneShotJob, stderr io.Writer) {
+	for _, o := range job.OtherRunning {
+		_, _ = fmt.Fprintf(stderr, "note: job %s on %q is also running (started %s); cancel it with: %s jobs cancel %s\n",
+			o.ID, job.App, o.StartedAt.Format(time.RFC3339), prog, o.ID)
+	}
 }
 
 func printOneShot(out io.Writer, j apiclient.OneShotJob) {

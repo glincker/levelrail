@@ -409,6 +409,7 @@
         "security": "セキュリティのセクション"
       },
       "tab": {
+        "buildServer": "ビルドサーバー",
         "apps": "アプリ",
         "projects": "プロジェクト",
         "templates": "テンプレート",
@@ -540,6 +541,7 @@
       "ai": "AI"
     },
     "nav": {
+      "build-server": "ビルドサーバー",
       "dashboard": "ダッシュボード",
       "status": "ステータス",
       "apps": "アプリ",

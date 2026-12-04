@@ -556,6 +556,9 @@ func checkSupportedService(svc *spec.Service, s *issueSink) {
 			s.at(fmt.Sprintf("%sfiles[%d].secret", p, i), "secret files would hold their content in the document; set them from the dashboard or CLI instead")
 		}
 	}
+	if len(svc.Contexts) > 0 {
+		s.at(p+"contexts", "apply does not manage deploy contexts; set them with the apps contexts command or the dashboard")
+	}
 	if svc.LoadBalancer != nil {
 		s.at(p+"loadbalancer", "declare a LoadBalancer document instead")
 	}

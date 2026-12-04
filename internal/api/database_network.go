@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"github.com/glincker/levelrail/internal/secrets"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -421,6 +422,10 @@ func (rt *Router) databasePasswordRequired(ctx context.Context, d *store.Desired
 	}
 	if rt.secrets == nil {
 		return false
+	}
+	// A name in the control plane's own namespace is never read; assume a password.
+	if secrets.AppNamespace(d.Name) != nil {
+		return true
 	}
 	exists, err := rt.secrets.Exists(ctx, d.Name, database.RedisPasswordEnvKey)
 	if err != nil {

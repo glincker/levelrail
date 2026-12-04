@@ -11,7 +11,6 @@ import (
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/diagnose"
-	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/kit/untrusted"
 )
@@ -77,6 +76,8 @@ type Options struct {
 	MaxBytes int
 	// DocsBase prefixes guide links; empty keeps them as site-relative paths.
 	DocsBase string
+	// SuggestFixes matches a failed build log; injected so this package stays off the pipeline tree.
+	SuggestFixes func(step, output string) []Fix
 }
 
 // OptionsFromEnv reads Options from lookup, falling back to defaults.
@@ -165,7 +166,7 @@ func Classify(in Input, opts Options) (Failure, bool) {
 		At:          in.At,
 	}
 	if inBuildPhase(in) {
-		f.Fixes = buildFixes(in.FailingStep, lines)
+		f.Fixes = buildFixes(opts.SuggestFixes, in.FailingStep, lines)
 	}
 	if cl == nil {
 		f.Code = CodeUnknown
@@ -185,16 +186,15 @@ func Classify(in Input, opts Options) (Failure, bool) {
 	return f, true
 }
 
-func buildFixes(step string, lines []string) []Fix {
+func buildFixes(suggest func(step, output string) []Fix, step string, lines []string) []Fix {
+	if suggest == nil {
+		return nil
+	}
 	clean := make([]string, len(lines))
 	for i, l := range lines {
 		clean[i] = ansiRe.ReplaceAllString(l, "")
 	}
-	var out []Fix
-	for _, pf := range pipeline.SuggestBuildFixes(step, strings.Join(clean, "\n")) {
-		out = append(out, Fix{Code: pf.Code, Kind: pf.Kind, Target: pf.Target, Hint: pf.Hint, Match: pf.Match})
-	}
-	return out
+	return suggest(step, strings.Join(clean, "\n"))
 }
 
 func isFailing(in Input) bool {

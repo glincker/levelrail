@@ -298,5 +298,12 @@
       "members": "Consumidores conectados ahora en el grupo.",
       "outOfSync": "Particiones infrarreplicadas: menos réplicas sincronizadas (ISR) que réplicas."
     }
+  },
+  "chain": {
+    "label": "Ejecutar después de otro trabajo",
+    "none": "No, usar una programación",
+    "hint": "Se ejecuta cada vez que el trabajo elegido de esta app termina con éxito.",
+    "after": "Después de {{name}}",
+    "onSuccess": "Tras el éxito"
   }
 }

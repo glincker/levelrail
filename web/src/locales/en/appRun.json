@@ -23,5 +23,7 @@
   "cancelConfirm": "Cancel run",
   "keepRunning": "Keep running",
   "cancelRequested": "Cancel requested.",
-  "cancelFailed": "Could not cancel the run."
+  "cancelFailed": "Could not cancel the run.",
+  "otherRunning_one": "{{count}} other one off run of this app was already active when this one started.",
+  "otherRunning_other": "{{count}} other one off runs of this app were already active when this one started."
 }

@@ -374,6 +374,12 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 		application.WithAppliedConfigRecorder(deps.db),
 		application.WithPreviousReleaseHold(previousReleaseHold(deps.logger)),
+		application.WithWorkerStableAfter(func(ctx context.Context) time.Duration {
+			if s := deps.settingsService(); s != nil {
+				return time.Duration(s.Int(ctx, runtimesettings.KeyDeploysWorkerStableSeconds)) * time.Second
+			}
+			return 0
+		}),
 		application.WithPinnedPortRetry(pinnedPortRetry(deps.logger)),
 		application.WithStartupWatch(startupWatch(deps.logger)),
 		application.WithExitRecorder(deps.db),

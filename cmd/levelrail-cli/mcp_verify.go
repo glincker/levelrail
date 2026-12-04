@@ -9,7 +9,8 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"os/exec"
+	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -31,7 +32,43 @@ const (
 )
 
 // lookPath is a variable so tests do not depend on an installed MCP binary.
-var lookPath = exec.LookPath
+var lookPath = findOnPath
+
+var errNotOnPath = errors.New("not found on PATH")
+
+// findOnPath only stats files, so verify can never start a process.
+func findOnPath(name string) (string, error) {
+	if name == "" {
+		return "", errNotOnPath
+	}
+	var dirs []string
+	if strings.ContainsRune(name, '/') || strings.ContainsRune(name, filepath.Separator) {
+		dirs = []string{""}
+	} else {
+		dirs = filepath.SplitList(os.Getenv("PATH"))
+	}
+	exts := []string{""}
+	if runtime.GOOS == "windows" && filepath.Ext(name) == "" {
+		exts = strings.Split(strings.ToLower(os.Getenv("PATHEXT")), ";")
+		if len(exts) == 1 && exts[0] == "" {
+			exts = []string{".exe", ".cmd", ".bat"}
+		}
+	}
+	for _, dir := range dirs {
+		// Relative PATH entries would resolve against the working directory.
+		if dir != "" && !filepath.IsAbs(dir) {
+			continue
+		}
+		for _, ext := range exts {
+			p := filepath.Join(dir, name+ext)
+			info, err := os.Stat(p) //nolint:gosec // stat only, looking up the configured command the way a shell would
+			if err == nil && !info.IsDir() && (runtime.GOOS == "windows" || info.Mode()&0o111 != 0) {
+				return p, nil
+			}
+		}
+	}
+	return "", errNotOnPath
+}
 
 type mcpCheck struct {
 	Name   string `json:"name"`
@@ -66,6 +103,7 @@ type mcpEntry struct {
 var errNoEntry = errors.New("no server entry")
 
 func readMCPEntry(c mcpClient, raw, serverKey string) (mcpEntry, error) {
+	// ref: 7788d4340ae8
 	if c.toml {
 		return readMCPEntryTOML(raw, serverKey)
 	}

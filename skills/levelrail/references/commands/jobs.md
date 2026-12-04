@@ -12,6 +12,7 @@ Usage:
   levelrail-cli jobs get <app> <job>
   levelrail-cli jobs create <app> <name> --schedule CRON [flags] -- <command> [args...]
   levelrail-cli jobs create <app> <name> --schedule CRON --spark FILE [--spark-arg ARG]...
+  levelrail-cli jobs create <app> <name> --after JOB [flags] -- <command> [args...]
   levelrail-cli jobs update <app> <job> [flags] [-- <command> [args...]]
   levelrail-cli jobs run <app> <job>
   levelrail-cli jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
@@ -37,6 +38,8 @@ update and run need the root ability on the app and exec enabled for it.
 
 Flags for create and update:
   --schedule CRON        5-field cron expression
+  --after JOB            run when this job of the same app succeeds, instead of on
+                         a schedule (update --after "" unchains)
   --timezone ZONE        IANA zone the schedule is read in (default UTC)
   --mode MODE            fresh (default), exec or http
   --concurrency POLICY   allow, forbid (skip), replace, queue or queue-one

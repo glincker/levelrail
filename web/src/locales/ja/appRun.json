@@ -23,5 +23,6 @@
   "cancelConfirm": "実行をキャンセル",
   "keepRunning": "実行を続ける",
   "cancelRequested": "キャンセルをリクエストしました。",
-  "cancelFailed": "実行をキャンセルできませんでした。"
+  "cancelFailed": "実行をキャンセルできませんでした。",
+  "otherRunning_other": "開始時点で、このアプリの別の単発実行が {{count}} 件実行中でした。"
 }

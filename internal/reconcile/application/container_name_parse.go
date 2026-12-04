@@ -7,6 +7,9 @@ import "strings"
 // suffixes and egress sidecars. ok is false for any other name.
 func ParseContainerName(name string) (service string, ok bool) {
 	base := strings.TrimSuffix(name, egressSidecarSuffix)
+	if svc, _, ok := strings.Cut(base, processSep); ok && svc != "" {
+		return svc, true
+	}
 	for i := strings.Index(base, "-"); i >= 0; {
 		if ownsContainer(base[:i], base) {
 			return base[:i], true

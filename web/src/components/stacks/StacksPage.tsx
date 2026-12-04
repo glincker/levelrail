@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LayersGlassIcon } from '@thesvg/ui-react'
@@ -9,6 +10,8 @@ import { stacksQueryOptions } from '../../queries/stacks'
 import { StackDetail, type StackSelection } from './StackDetail'
 import { StacksList } from './StacksList'
 import type { StacksSearch } from '../../lib/stacksSearch'
+
+const UnmanagedCard = lazy(() => import('./UnmanagedCard'))
 
 function toSelection(search: StacksSearch): StackSelection {
   const n = Number(search.against)
@@ -76,6 +79,11 @@ export function StacksPage({
             onSearchChange({ stack: name })
           }}
         />
+      )}
+      {search.stack ? null : (
+        <Suspense fallback={null}>
+          <UnmanagedCard />
+        </Suspense>
       )}
     </PageTemplate>
   )
