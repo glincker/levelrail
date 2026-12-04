@@ -262,5 +262,49 @@
     "resources": "Recursos",
     "domains": "Dominios",
     "addDomain": "Añadir un dominio"
+  },
+  "actions": {
+    "title": "Qué se está ejecutando y qué cambió",
+    "deploys": "Despliegues recientes",
+    "deploysError": "No se pudieron cargar los despliegues.",
+    "deploysEmpty": "Aún no hay despliegues.",
+    "trigger": "Origen: {{trigger}}",
+    "triggerBy": "Origen: {{trigger}}, autor {{who}}",
+    "progress": "{{done}} de {{total}} pasos completados",
+    "logs": "Registros",
+    "changes": "Cambios recientes de personas y agentes",
+    "changesError": "El registro de auditoría no está disponible para tu cuenta.",
+    "changesEmpty": "No hay cambios en las últimas entradas de auditoría.",
+    "accepted": "Aceptado ({{code}})",
+    "rejected": "Rechazado ({{code}})",
+    "audit": "Abrir auditoría",
+    "alert": "Alerta activa",
+    "alertSince": "Generada por el sistema desde {{time}}",
+    "alertBySystem": "Generada por el sistema",
+    "viewAlert": "Ver alerta",
+    "status": {
+      "building": "Compilando",
+      "queued": "En cola",
+      "ready": "Listo",
+      "failed": "Fallido",
+      "canceled": "Cancelado",
+      "held": "Retenido",
+      "awaiting_approval": "Pendiente de aprobación",
+      "rolled_back": "Revertido",
+      "superseded": "Reemplazado",
+      "refused": "Rechazado"
+    },
+    "actor": {
+      "agent": "Agente de IA {{name}}",
+      "token": "Token de API {{name}}",
+      "user": "Usuario {{name}}",
+      "other": "{{name}}"
+    },
+    "effect": {
+      "restart": "Reiniciar:",
+      "restartDetail": "recrea los contenedores con la imagen y la configuración guardadas. La imagen y la configuración no cambian.",
+      "stop": "Detener:",
+      "stopDetail": "elimina los contenedores en ejecución. Se conservan configuración, entorno y dominios."
+    }
   }
 }

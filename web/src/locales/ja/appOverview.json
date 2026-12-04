@@ -259,5 +259,49 @@
     "resources": "リソース",
     "domains": "ドメイン",
     "addDomain": "ドメインを追加"
+  },
+  "actions": {
+    "title": "実行中の処理と変更",
+    "deploys": "最近のデプロイ",
+    "deploysError": "デプロイを読み込めませんでした。",
+    "deploysEmpty": "デプロイはまだありません。",
+    "trigger": "トリガー: {{trigger}}",
+    "triggerBy": "トリガー: {{trigger}}、作者 {{who}}",
+    "progress": "{{total}} ステップ中 {{done}} 完了",
+    "logs": "ログ",
+    "changes": "人とエージェントによる最近の変更",
+    "changesError": "このアカウントでは監査ログを利用できません。",
+    "changesEmpty": "最新の監査エントリに変更はありません。",
+    "accepted": "受理 ({{code}})",
+    "rejected": "拒否 ({{code}})",
+    "audit": "監査ログを開く",
+    "alert": "アラート発報中",
+    "alertSince": "システムが {{time}} から発報",
+    "alertBySystem": "システムが発報",
+    "viewAlert": "アラートを表示",
+    "status": {
+      "building": "ビルド中",
+      "queued": "待機中",
+      "ready": "完了",
+      "failed": "失敗",
+      "canceled": "キャンセル",
+      "held": "保留",
+      "awaiting_approval": "承認待ち",
+      "rolled_back": "ロールバック済み",
+      "superseded": "置き換え済み",
+      "refused": "拒否"
+    },
+    "actor": {
+      "agent": "AI エージェント {{name}}",
+      "token": "API トークン {{name}}",
+      "user": "ユーザー {{name}}",
+      "other": "{{name}}"
+    },
+    "effect": {
+      "restart": "再起動:",
+      "restartDetail": "保存されたイメージと設定からコンテナを作り直します。イメージと設定は変わりません。",
+      "stop": "停止:",
+      "stopDetail": "実行中のコンテナを削除します。設定、環境変数、ドメインは保持されます。"
+    }
   }
 }

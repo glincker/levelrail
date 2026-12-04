@@ -262,5 +262,49 @@
     "resources": "Ressources",
     "domains": "Domaines",
     "addDomain": "Ajouter un domaine"
+  },
+  "actions": {
+    "title": "Ce qui tourne et ce qui a changé",
+    "deploys": "Déploiements récents",
+    "deploysError": "Impossible de charger les déploiements.",
+    "deploysEmpty": "Aucun déploiement pour l'instant.",
+    "trigger": "Déclencheur : {{trigger}}",
+    "triggerBy": "Déclencheur : {{trigger}}, auteur {{who}}",
+    "progress": "{{done}} étapes sur {{total}} terminées",
+    "logs": "Journaux",
+    "changes": "Changements récents par des personnes et des agents",
+    "changesError": "Le journal d'audit n'est pas accessible à votre compte.",
+    "changesEmpty": "Aucun changement dans les dernières entrées d'audit.",
+    "accepted": "Accepté ({{code}})",
+    "rejected": "Rejeté ({{code}})",
+    "audit": "Ouvrir l'audit",
+    "alert": "Alerte active",
+    "alertSince": "Levée par le système depuis {{time}}",
+    "alertBySystem": "Levée par le système",
+    "viewAlert": "Voir l'alerte",
+    "status": {
+      "building": "Construction",
+      "queued": "En file",
+      "ready": "Prêt",
+      "failed": "Échec",
+      "canceled": "Annulé",
+      "held": "En attente",
+      "awaiting_approval": "En attente d'approbation",
+      "rolled_back": "Annulé par retour arrière",
+      "superseded": "Remplacé",
+      "refused": "Refusé"
+    },
+    "actor": {
+      "agent": "Agent IA {{name}}",
+      "token": "Jeton d'API {{name}}",
+      "user": "Utilisateur {{name}}",
+      "other": "{{name}}"
+    },
+    "effect": {
+      "restart": "Redémarrer :",
+      "restartDetail": "recrée les conteneurs avec l'image et les réglages enregistrés. L'image et la configuration ne changent pas.",
+      "stop": "Arrêter :",
+      "stopDetail": "supprime les conteneurs en cours. Configuration, environnement et domaines sont conservés."
+    }
   }
 }
