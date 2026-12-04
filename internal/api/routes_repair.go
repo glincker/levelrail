@@ -1,0 +1,12 @@
+package api
+
+import "net/http"
+
+func (rt *Router) registerRepairRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /api/v1/apps/{name}/repairs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListRepairs))
+	mux.HandleFunc("GET /api/v1/apps/{name}/repairs/{id}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetRepair))
+	mux.HandleFunc("POST /api/v1/apps/{name}/repairs", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleOpenRepair))
+	// Approving also needs whatever ability each change needs, checked by the route that makes it.
+	mux.HandleFunc("POST /api/v1/apps/{name}/repairs/{id}/approve", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleApproveRepair))
+	mux.HandleFunc("POST /api/v1/apps/{name}/repairs/{id}/close", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCloseRepair))
+}

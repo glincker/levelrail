@@ -55,6 +55,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerDockerIntegrationRoutes(mux)
 	rt.registerPluginRoutes(mux)
 	rt.registerFixitRoutes(mux)
+	rt.registerRepairRoutes(mux)
 	rt.registerCIRepoRoutes(mux)
 	rt.registerProjectTemplateRoutes(mux)
 	rt.registerBuildPerformanceRoutes(mux)

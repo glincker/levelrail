@@ -860,6 +860,11 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/pipelines/{pname}/tests | AbilityRead | handleListPipelineTests |
 | GET | /api/v1/apps/{name}/pipelines/{pname}/tests/{tid} | AbilityRead | handleGetPipelineTest |
 | POST | /api/v1/service-templates/{id}/install/plan | AbilityDeploy | handlePlanServiceTemplateInstall |
+| GET | /api/v1/apps/{name}/repairs | AbilityRead | handleListRepairs |
+| GET | /api/v1/apps/{name}/repairs/{id} | AbilityRead | handleGetRepair |
+| POST | /api/v1/apps/{name}/repairs | AbilityDeploy | handleOpenRepair |
+| POST | /api/v1/apps/{name}/repairs/{id}/approve | AbilityDeploy | handleApproveRepair |
+| POST | /api/v1/apps/{name}/repairs/{id}/close | AbilityDeploy | handleCloseRepair |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

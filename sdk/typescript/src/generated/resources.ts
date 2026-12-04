@@ -201,6 +201,8 @@ export function createResources(op: Bind) {
       applyTemplateUpgrade: op("handleApplyTemplateUpgrade"),
       /** Approve Preview Environment Requires `write:sensitive`. POST /api/v1/apps/{name}/previews/{number}/approve */
       approvePreviewEnvironment: op("handleApprovePreviewEnvironment"),
+      /** Approving also needs whatever ability each change needs, checked by the route that makes it. Requires `deploy`. POST /api/v1/apps/{name}/repairs/{id}/approve */
+      approveRepair: op("handleApproveRepair"),
       /** Apps Sleep Overview Requires `read`. GET /api/v1/apps/sleep/overview */
       appsSleepOverview: op("handleAppsSleepOverview"),
       /** Attach App Integration Requires `write:sensitive`. POST /api/v1/apps/{name}/integrations */
@@ -289,6 +291,8 @@ export function createResources(op: Bind) {
       clonePreview: op("handleClonePreview"),
       /** Close App LAN Requires `write:sensitive`. DELETE /api/v1/apps/{name}/open-network */
       closeAppLAN: op("handleCloseAppLAN"),
+      /** Close Repair Requires `deploy`. POST /api/v1/apps/{name}/repairs/{id}/close */
+      closeRepair: op("handleCloseRepair"),
       /** Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler. Requires `write`. DELETE /api/v1/apps/{name}/compose */
       composeDown: op("handleComposeDown"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
@@ -677,6 +681,8 @@ export function createResources(op: Bind) {
       getPreviewPolicy: op("handleGetPreviewPolicy"),
       /** Get Publish Lock Requires `read`. GET /api/v1/apps/{name}/publish-lock */
       getPublishLock: op("handleGetPublishLock"),
+      /** Get Repair Requires `read`. GET /api/v1/apps/{name}/repairs/{id} */
+      getRepair: op("handleGetRepair"),
       /** Get Rollout Requires `read`. GET /api/v1/apps/{name}/rollout */
       getRollout: op("handleGetRollout"),
       /** Get Rollout State Requires `read`. GET /api/v1/apps/{name}/rollout/state */
@@ -851,6 +857,8 @@ export function createResources(op: Bind) {
       listPreviewEnvironments: op("handleListPreviewEnvironments"),
       /** List Previews Requires `read`. GET /api/v1/apps/{name}/preview/history */
       listPreviews: op("handleListPreviews"),
+      /** List Repairs Requires `read`. GET /api/v1/apps/{name}/repairs */
+      listRepairs: op("handleListRepairs"),
       /** List Rollback Targets Requires `read`. GET /api/v1/apps/{name}/rollback-targets */
       listRollbackTargets: op("handleListRollbackTargets"),
       /** List Scan Exceptions Requires `read`. GET /api/v1/apps/{name}/supply-chain/exceptions */
@@ -903,6 +911,8 @@ export function createResources(op: Bind) {
       nextAdvisor: op("handleNextAdvisor"),
       /** Open App LAN Requires `write:sensitive`. POST /api/v1/apps/{name}/open-network */
       openAppLAN: op("handleOpenAppLAN"),
+      /** Open Repair Requires `deploy`. POST /api/v1/apps/{name}/repairs */
+      openRepair: op("handleOpenRepair"),
       /** Patch Error Requires `write:sensitive`. PATCH /api/v1/apps/{name}/errors/{fingerprint} */
       patchError: op("handlePatchError"),
       /** Pause Compose DB Backup Schedule Requires `write:sensitive`. POST /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule/pause */
