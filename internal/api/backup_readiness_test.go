@@ -185,3 +185,32 @@ func TestBackupReadiness_RecreatedResourceInheritsNothing(t *testing.T) {
 		}
 	}
 }
+
+func TestBackupReadiness_HealthKeepsFailureBehindRunningRetry(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	seedDatabaseForCoverage(t, db, "pg")
+	if err := db.SaveBackupTarget(ctx, store.BackupTarget{ID: "t", Name: "t", Provider: store.BackupProviderAWS, Region: "r", Bucket: "b"}); err != nil {
+		t.Fatal(err)
+	}
+	for i, status := range []string{store.BackupStatusSucceeded, store.BackupStatusFailed, store.BackupStatusRunning} {
+		at := time.Now().UTC().Add(time.Duration(i+1) * time.Minute).Format(time.RFC3339)
+		if err := db.StartBackupHistory(ctx, store.BackupHistory{ID: status, DatabaseName: "pg", TargetID: "t", ObjectKey: status, StartedAt: at}); err != nil {
+			t.Fatal(err)
+		}
+		if status == store.BackupStatusRunning {
+			continue
+		}
+		if err := db.FinishBackupHistory(ctx, status, status, 1, "", at, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	health, err := (&backup.Protection{Store: db}).Health(ctx)
+	if err != nil || len(health) != 1 {
+		t.Fatalf("health = %+v, err = %v", health, err)
+	}
+	h := health[0]
+	if h.LastFinished == nil || h.LastFinished.Status != store.BackupStatusFailed || h.State != backup.HealthWarning {
+		t.Errorf("state = %s, last finished = %+v", h.State, h.LastFinished)
+	}
+}
