@@ -422,6 +422,7 @@ databases.pooler_image
 databases.schema_diff_max_objects
 databases.schema_diff_timeout_seconds
 databases.stats_interval_seconds
+databases.stats_long_query_seconds
 databases.stats_max_databases
 databases.stats_size_interval_seconds
 databases.stats_timeout_seconds

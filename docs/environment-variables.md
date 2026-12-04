@@ -818,6 +818,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DYNAMODB_PAGE_ITEMS_MAX` | [`databases.dynamodb.page_items_max`](/runtime-settings#observability) | `500` |
 | `APP_MAJOR_UPGRADE_RESTORE_POINT_MAX_AGE_HOURS` | [`databases.major_upgrade_restore_point_max_age_hours`](/runtime-settings#observability) | `24` |
 | `APP_DB_STATS_INTERVAL_SECONDS` | [`databases.stats_interval_seconds`](/runtime-settings#observability) | `120` |
+| `APP_DB_STATS_LONG_QUERY_SECONDS` | [`databases.stats_long_query_seconds`](/runtime-settings#observability) | `60` |
 | `APP_DB_STATS_MAX_DATABASES` | [`databases.stats_max_databases`](/runtime-settings#observability) | `20` |
 | `APP_DB_STATS_SIZE_INTERVAL_SECONDS` | [`databases.stats_size_interval_seconds`](/runtime-settings#observability) | `900` |
 | `APP_DB_STATS_TIMEOUT_SECONDS` | [`databases.stats_timeout_seconds`](/runtime-settings#observability) | `10` |
