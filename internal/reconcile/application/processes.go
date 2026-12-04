@@ -386,6 +386,11 @@ func (c *Controller) removeWorkers(ctx context.Context, keep []string) error {
 	if err != nil {
 		return fmt.Errorf("list worker containers: %w", err)
 	}
+	return c.removeContainers(ctx, c.filterWorkers(all, keep))
+}
+
+// filterWorkers picks this service's removable worker containers out of all.
+func (c *Controller) filterWorkers(all []docker.ContainerState, keep []string) []docker.ContainerState {
 	kept := make(map[string]bool, len(keep))
 	for _, n := range keep {
 		kept[n] = true
@@ -401,5 +406,15 @@ func (c *Controller) removeWorkers(ctx context.Context, keep []string) error {
 		}
 		stale = append(stale, cs)
 	}
-	return c.removeContainers(ctx, stale)
+	return stale
+}
+
+func withNamePrefix(all []docker.ContainerState, prefix string) []docker.ContainerState {
+	var out []docker.ContainerState
+	for _, cs := range all {
+		if strings.HasPrefix(cs.Name, prefix) {
+			out = append(out, cs)
+		}
+	}
+	return out
 }

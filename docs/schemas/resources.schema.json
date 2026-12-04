@@ -693,6 +693,28 @@
           },
           "description": "Environment variables for this context.",
           "type": "object"
+        },
+        "replicas": {
+          "description": "Replica count for this context, capped by the preview limit.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "resources": {
+          "additionalProperties": false,
+          "description": "Resource overrides for this context, merged per field and capped by the preview limits.",
+          "properties": {
+            "cpu": {
+              "description": "CPU cores.",
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "memory": {
+              "description": "Memory limit, such as 512Mi or 1Gi.",
+              "pattern": "^[0-9]+(Mi|Gi)$",
+              "type": "string"
+            }
+          },
+          "type": "object"
         }
       },
       "type": "object"
@@ -2076,6 +2098,33 @@
       },
       "type": "object"
     },
+    "process": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "description": "Argv run in a container of the service image.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "replicas": {
+          "description": "Container count, 0 stops a worker.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "resources": {
+          "$ref": "#/$defs/resources",
+          "description": "Resource limits for this process."
+        },
+        "timeout": {
+          "description": "Release command time limit, for example 10m.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "projectSpec": {
       "additionalProperties": false,
       "properties": {
@@ -2583,6 +2632,13 @@
           "maximum": 65535,
           "minimum": 1,
           "type": "integer"
+        },
+        "processes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/process"
+          },
+          "description": "Named processes run from this one build: web, release (gates the rollout) and workers.",
+          "type": "object"
         },
         "published_ports": {
           "description": "Ports bound straight on the host, bypassing the proxy (for UDP).",

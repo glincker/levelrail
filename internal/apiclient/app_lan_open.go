@@ -45,9 +45,7 @@ func lanOpenPath(name string) string { return "/api/v1/apps/" + url.PathEscape(n
 // GetAppLANOpen calls GET /api/v1/apps/{name}/open-network.
 func (c *Client) GetAppLANOpen(ctx context.Context, name string) (AppLANOpen, error) {
 	// ref: 0f3fd3e6d8f6
-	var out AppLANOpen
-	err := c.do(ctx, http.MethodGet, lanOpenPath(name), nil, &out)
-	return out, err
+	return getJSON[AppLANOpen](ctx, c, lanOpenPath(name))
 }
 
 // OpenAppLAN calls POST /api/v1/apps/{name}/open-network; an empty forDuration uses the server default.
