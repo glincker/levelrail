@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
@@ -127,6 +128,7 @@ export function PipelineEditor({
   )
   const boxRef = useRef<HTMLTextAreaElement>(null)
   const save = useSavePipeline(appName)
+  const { t } = useTranslation('pipelines')
   const validate = useValidatePipeline()
   const navigate = useNavigate()
 
@@ -212,6 +214,15 @@ export function PipelineEditor({
             >
               Back to pipelines
             </Link>
+            {isEdit && pipelineName ? (
+              <Link
+                to="/apps/$name/pipelines/$pipeline/tests"
+                params={{ name: appName, pipeline: pipelineName }}
+                className="ml-3 underline underline-offset-2"
+              >
+                {t('testHistory.open')}
+              </Link>
+            ) : null}
           </p>
         </div>
         {!isEdit ? (

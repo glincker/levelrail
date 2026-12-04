@@ -288,5 +288,37 @@
     "skipped": "跳过 {{value}}",
     "truncated": "由于达到报告上限，结果不完整。",
     "noDetail": "未保存失败信息。"
+  },
+  "testHistory": {
+    "title": "测试历史：{{name}}",
+    "back": "返回流水线",
+    "latestRun": "以运行 #{{run}} 为基准判断。",
+    "list": "测试列表",
+    "all": "全部",
+    "flaky": "不稳定",
+    "newFailures": "新增失败",
+    "q": "搜索测试",
+    "job": "作业",
+    "ref": "分支或 ref",
+    "newBadge": "新增失败",
+    "counts": "通过 {{passed}}，失败 {{failed}}，跳过 {{skipped}}",
+    "ms": "{{value}} 毫秒",
+    "range": "第 {{from}} 至 {{to}} 项，共 {{total}} 项",
+    "previous": "上一页",
+    "next": "下一页",
+    "empty": "没有匹配的测试。",
+    "truncated": "仅读取了最新的结果，更早的结果未包含。",
+    "detail": "测试详情",
+    "close": "关闭",
+    "lastPass": "上次通过：运行 #{{run}}（{{sha}}）",
+    "newestResults": "显示 {{total}} 条结果中最新的 {{shown}} 条。",
+    "mixed": "通过且失败",
+    "open": "测试历史",
+    "status": {
+      "passed": "通过",
+      "failed": "失败",
+      "errored": "错误",
+      "skipped": "跳过"
+    }
   }
 }

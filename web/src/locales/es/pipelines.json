@@ -288,5 +288,37 @@
     "skipped": "{{value}} omitidas",
     "truncated": "Estos resultados están incompletos porque se alcanzó un límite del informe.",
     "noDetail": "No se guardó ningún mensaje de fallo."
+  },
+  "testHistory": {
+    "title": "Historial de pruebas: {{name}}",
+    "back": "Volver al pipeline",
+    "latestRun": "Evaluado contra la ejecución #{{run}}.",
+    "list": "Lista de pruebas",
+    "all": "Todas",
+    "flaky": "Inestables",
+    "newFailures": "Fallan desde hace poco",
+    "q": "Buscar pruebas",
+    "job": "Trabajo",
+    "ref": "Rama o ref",
+    "newBadge": "Fallo nuevo",
+    "counts": "{{passed}} correctas, {{failed}} fallidas, {{skipped}} omitidas",
+    "ms": "{{value}} ms",
+    "range": "{{from}} a {{to}} de {{total}}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "empty": "Ninguna prueba coincide.",
+    "truncated": "Solo se leyeron los resultados más recientes. Los anteriores se omiten.",
+    "detail": "Detalle de la prueba",
+    "close": "Cerrar",
+    "lastPass": "Pasó por última vez en la ejecución #{{run}} ({{sha}})",
+    "newestResults": "Mostrando los {{shown}} resultados más recientes de {{total}}.",
+    "mixed": "pasó y falló",
+    "open": "Historial de pruebas",
+    "status": {
+      "passed": "Correcta",
+      "failed": "Fallida",
+      "errored": "Error",
+      "skipped": "Omitida"
+    }
   }
 }
