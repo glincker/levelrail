@@ -255,10 +255,10 @@ func (db *DB) CreateDesiredDatabase(ctx context.Context, d DesiredDatabase) erro
 		return fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
 	res, err := db.ExecContext(ctx, `
-		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, created_at, updated_at)
-		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, suspended, created_at, updated_at)
+		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (name) DO NOTHING
-	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID)
+	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID, d.Suspended)
 	if err != nil {
 		return fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
