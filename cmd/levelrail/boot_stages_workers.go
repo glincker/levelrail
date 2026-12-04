@@ -124,7 +124,7 @@ func (s *bootState) startTelemetry() {
 			logger.Error("telemetry log collector stopped", slog.String("error", err.Error()))
 		}
 	}()
-	go wakeLogCollectorOnContainerEvents(ctx, client, logCollector)
+	go wakeLogCollectorOnContainerEvents(ctx, resilientEventSource{client, logger}, logCollector)
 	go runLogsRetentionSweep(ctx, telemetryDB, retentionSetting(s.apiRouter, runtimesettings.KeyLogsRetention, profileRetention), logger)
 
 	// A pure extra consumer of the log stream: never touches logCollector or its store writes.
@@ -160,7 +160,7 @@ func (s *bootState) startAlerting() {
 	// WithRecorder also persists restarts as a container_restart_count sample for the metrics dashboard.
 	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger)
 	go func() {
-		if err := restartTracker.Run(ctx, client, db, restartTrackerResyncInterval, logger); err != nil && !errors.Is(err, context.Canceled) {
+		if err := restartTracker.Run(ctx, resilientEventSource{client, logger}, db, restartTrackerResyncInterval, logger); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("alerting restart tracker stopped", slog.String("error", err.Error()))
 		}
 	}()
@@ -247,7 +247,12 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetDomainTraffic(apiRouter)
 	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
 	alertingEngine.SetLocalCPUNode(meshLocalNodeID(meshCfg))
-	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, logger)
+	volumeInterval := func() time.Duration {
+		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyVolumesUsageSampleInterval)
+	}
+	// Slightly under the interval, so each sampler pass gets a fresh report and other readers share it.
+	client.SetVolumeSizeTTL(func() time.Duration { return volumeInterval() * 9 / 10 })
+	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, volumeInterval, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)

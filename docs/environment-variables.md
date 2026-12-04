@@ -508,6 +508,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RESTART_SCHEDULE_FAILURE_BACKOFF` | [`deploy.restart_schedule_failure_backoff`](/runtime-settings#deploys) | `15m0s` |
 | `APP_RESTART_SCHEDULE_MAX_PER_SWEEP` | [`deploy.restart_schedule_max_per_sweep`](/runtime-settings#deploys) | `5` |
 | `APP_RESTART_SCHEDULE_MIN_INTERVAL` | [`deploy.restart_schedule_min_interval`](/runtime-settings#deploys) | `1h0m0s` |
+| `APP_DEPLOY_ROLLOUT_ALLOWANCE_SECONDS` | [`deploy.rollout_allowance_seconds`](/runtime-settings#deploys) | `900` |
 | `APP_DEPLOY_STABLE_WINDOW` | [`deploy.stable_window`](/runtime-settings#deploys) | `10s` |
 | `APP_DEPLOY_STOP_FIRST_DEFAULT` | [`deploy.stop_first_default`](/runtime-settings#deploys) | `true` |
 | `APP_UPLOAD_MAX_BYTES` | [`deploy.upload_max_bytes`](/runtime-settings#deploys) | `536870912` |
@@ -958,6 +959,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_VITALS_REPORT_TOP_ROUTES` | [`vitals.report_top_routes`](/runtime-settings#observability) | `50` |
 | `APP_VOLUMES_SIZE_HISTORY_RETENTION` | [`volumes.size_history_retention`](/runtime-settings#observability) | `168h` |
 | `APP_VOLUMES_USAGE_ALERT_PERCENT` | [`volumes.usage_alert_percent`](/runtime-settings#observability) | `90` |
+| `APP_VOLUME_USAGE_SAMPLE_INTERVAL` | [`volumes.usage_sample_interval`](/runtime-settings#observability) | `1h` |
 | `APP_ACCOUNT_PREFERENCES_MAX_BYTES` | [`account.preferences_max_bytes`](/runtime-settings#data-retention) | `8192` |
 | `APP_APPS_UNDO_WINDOW_DAYS` | [`apps.undo_window_days`](/runtime-settings#data-retention) | `7` |
 | `APP_BACKUP_AUTO_PROTECT` | [`backup.auto_protect`](/runtime-settings#data-retention) | `false` |

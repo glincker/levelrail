@@ -428,6 +428,7 @@ deploy.previous_release_hold
 deploy.procfile_default_port
 deploy.receipt_approval_window
 deploy.remove_anonymous_volumes
+deploy.rollout_allowance_seconds
 deploy.stable_window
 deploy.stop_first_default
 deploy.upload_max_bytes
@@ -1058,3 +1059,4 @@ volumes.transfer_max_concurrent
 volumes.transfer_spool_dir
 volumes.transfer_timeout
 volumes.usage_alert_percent
+volumes.usage_sample_interval

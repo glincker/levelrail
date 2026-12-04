@@ -33,6 +33,8 @@ import (
 // API over the local socket. It never shells out to the `docker` CLI,
 // per the project's Docker Engine API only rule.
 type Client struct {
+	volSizes volumeSizeCache
+
 	cli *dockerclient.Client
 
 	extraCacheMu sync.RWMutex
@@ -1380,6 +1382,10 @@ func (c *Client) ListImages(ctx context.Context, repo string) ([]ImageInfo, erro
 func (c *Client) Events(ctx context.Context) (<-chan Event, <-chan error) {
 	f := filters.NewArgs()
 	f.Add("type", string(events.ContainerEventType))
+	// Filtered by the daemon so exec and healthcheck events are never encoded or sent.
+	for _, a := range lifecycleActions {
+		f.Add("event", a)
+	}
 
 	rawEvents, rawErrs := c.cli.Events(ctx, events.ListOptions{Filters: f})
 
@@ -1444,6 +1450,9 @@ func eventTime(msg events.Message) time.Time {
 	}
 	return time.Time{}
 }
+
+// lifecycleActions are the daemon actions mapAction understands.
+var lifecycleActions = []string{"start", "die", "stop", "oom"}
 
 func mapAction(a events.Action) EventAction {
 	switch string(a) {
