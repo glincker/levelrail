@@ -654,6 +654,7 @@ Usage:
   %[1]s upgrade --rollback <version> --yes                     roll back to a release this host kept (binary only)
   %[1]s upgrade retry|rollback|cancel <attempt>                re-run a failed upgrade attempt, restore its pre-upgrade restore point, or cancel a running one
   %[1]s upgrade --history [--json] | --ack <id>                recorded upgrades, rollbacks and installs, and acknowledging one
+  %[1]s updates pending                                        every pending update with risk and undo
   %[1]s updates restore-points list|restore <id> [--yes]       pre-upgrade restore points and putting one back
   %[1]s version [flags]                                       running control plane version, and whether a newer release is published
   %[1]s feedback [bug|idea|question] [--title T] [--print]     open a prefilled GitHub issue in the browser, no telemetry
