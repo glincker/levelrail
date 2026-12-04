@@ -590,6 +590,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_PR_COMMENT_EXCERPT_LINES` | [`pipelines.pr_comment_excerpt_lines`](/runtime-settings#deploys) | `15` |
 | `APP_PIPELINE_REPORT_RETRY_AFTER` | [`pipelines.report_retry_after`](/runtime-settings#deploys) | `1m` |
 | `APP_PIPELINE_RESTRICTED_PIDS_LIMIT` | [`pipelines.restricted_pids_limit`](/runtime-settings#deploys) | `1024` |
+| `APP_PIPELINE_TEST_HISTORY_FLAKY_FLIPS` | [`pipelines.test_history.flaky_flips`](/runtime-settings#deploys) | `3` |
+| `APP_PIPELINE_TEST_HISTORY_KEEP_RUNS` | [`pipelines.test_history.keep_runs`](/runtime-settings#deploys) | `30` |
+| `APP_PIPELINE_TEST_HISTORY_MAX_CASES` | [`pipelines.test_history.max_cases`](/runtime-settings#deploys) | `5000` |
+| `APP_PIPELINE_TEST_HISTORY_MAX_ROWS` | [`pipelines.test_history.max_rows`](/runtime-settings#deploys) | `100000` |
+| `APP_PIPELINE_TEST_HISTORY_MAX_TOTAL_ROWS` | [`pipelines.test_history.max_total_rows`](/runtime-settings#deploys) | `500000` |
 | `APP_PIPELINE_REPORT_CHECK_FAILURES` | [`pipelines.test_reports.check_failures`](/runtime-settings#deploys) | `5` |
 | `APP_PIPELINE_REPORT_MAX_BYTES` | [`pipelines.test_reports.max_bytes`](/runtime-settings#deploys) | `8388608` |
 | `APP_PIPELINE_REPORT_MAX_CASES` | [`pipelines.test_reports.max_cases`](/runtime-settings#deploys) | `20000` |

@@ -1,6 +1,7 @@
 package pipeline
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -57,5 +58,24 @@ func TestJUnitReportPath(t *testing.T) {
 		if _, _, err := splitReportPath(bad); err == nil {
 			t.Errorf("accepted %q", bad)
 		}
+	}
+}
+
+func TestJUnitHistoryCases(t *testing.T) {
+	b := &reportBuilder{rep: &store.PipelineTestReport{}, history: true, lim: TestReportLimits{MaxCases: 9},
+		mask: func(s string) string { return strings.ReplaceAll(s, "hunter22", "***") }}
+	doc := `<testsuite name="s"><testcase classname="c" name="ok hunter22" time="1.5"/><testcase name="flaked"><flakyFailure/></testcase>
+<testcase name="bad"><error/></testcase><testcase name="skip"><skipped/></testcase></testsuite>`
+	if err := b.parseJUnit([]byte(doc)); err != nil {
+		t.Fatal(err)
+	}
+	want := []store.PipelineTestCase{
+		{Suite: "s", Class: "c", Name: "ok ***", Status: store.TestPassed, DurationMS: 1500},
+		{Suite: "s", Name: "flaked", Status: store.TestPassed, Mixed: true},
+		{Suite: "s", Name: "bad", Status: store.TestErrored},
+		{Suite: "s", Name: "skip", Status: store.TestSkipped},
+	}
+	if !slices.Equal(b.cases, want) {
+		t.Fatalf("cases: %+v", b.cases)
 	}
 }

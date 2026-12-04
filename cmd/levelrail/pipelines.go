@@ -81,6 +81,12 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 				MaxFiles:    acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFiles),
 				MaxCases:    acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxCases),
 				MaxFailures: acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFailures),
+				History: store.PipelineTestHistoryLimits{
+					MaxCases:     acts.settings.Limit(ctx, runtimesettings.KeyPipelineTestHistoryMaxCases),
+					KeepRuns:     acts.settings.Limit(ctx, runtimesettings.KeyPipelineTestHistoryKeepRuns),
+					MaxRows:      acts.settings.Limit(ctx, runtimesettings.KeyPipelineTestHistoryMaxRows),
+					MaxTotalRows: acts.settings.Limit(ctx, runtimesettings.KeyPipelineTestHistoryMaxTotalRows),
+				},
 			}
 		},
 		RunEnv:     apiRouter.PipelineRunEnv,
