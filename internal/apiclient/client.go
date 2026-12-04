@@ -4164,6 +4164,13 @@ func (c *Client) UpdateAlertRule(ctx context.Context, name, id string, req Updat
 	return out, err
 }
 
+// PatchAlertRule changes only the given wire fields of a rule; every other stored value is kept.
+func (c *Client) PatchAlertRule(ctx context.Context, name, id string, fields map[string]any) (AlertRuleResource, error) {
+	var out AlertRuleResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/alerts/"+PathEscape(id)+"?keep_unset=true", fields, &out)
+	return out, err
+}
+
 // DeleteAlertRule calls DELETE /api/v1/apps/{name}/alerts/{id}.
 func (c *Client) DeleteAlertRule(ctx context.Context, name, id string) error {
 	return c.do(ctx, http.MethodDelete, "/api/v1/apps/"+PathEscape(name)+"/alerts/"+PathEscape(id), nil, nil)

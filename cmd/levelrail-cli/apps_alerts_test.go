@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -289,25 +290,39 @@ func TestRun_AppsAlertsUpdate_Threshold(t *testing.T) {
 	}
 }
 
-func TestRun_AppsAlertsUpdate_MissingKind(t *testing.T) {
-	var stdout, stderr bytes.Buffer
-	got := run("levelrail-cli-test", []string{"apps", "alerts", "update", "web", "alr_1", "--name", "x"}, &stdout, &stderr, envMap())
-	if got != exitValidation {
-		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitValidation, stderr.String())
+func TestRun_AppsAlertsUpdate_SendsOnlySuppliedFlags(t *testing.T) {
+	cases := []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--threshold", "95"}, `{"threshold":95}`},
+		{[]string{"--threshold", "0", "--channel-id", ""}, `{"channel_id":"","threshold":0}`},
+		{[]string{"--disabled=false"}, `{"enabled":true}`},
+		{[]string{"--disabled", "--label", "team=a"}, `{"enabled":false,"labels":{"team":"a"}}`},
+		{[]string{"--slo", "99.5"}, `{"slo":{"target":99.5}}`},
 	}
-	if !strings.Contains(stderr.String(), "--kind is required") {
-		t.Errorf("stderr = %q, want a missing --kind error", stderr.String())
+	for _, tc := range cases {
+		var gotQuery, gotBody string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			gotQuery = r.URL.RawQuery
+			raw, _ := io.ReadAll(r.Body)
+			gotBody = strings.TrimSpace(string(raw))
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(alertRuleResource{ID: "alr_1"})
+		}))
+		runCLIExpectOK(t, append([]string{"apps", "alerts", "update", "web", "alr_1", "--api-url", srv.URL}, tc.args...))
+		srv.Close()
+		if gotQuery != "keep_unset=true" || gotBody != tc.want {
+			t.Errorf("%v: query=%q body=%s, want %s", tc.args, gotQuery, gotBody, tc.want)
+		}
 	}
 }
 
-func TestRun_AppsAlertsUpdate_MissingName(t *testing.T) {
+func TestRun_AppsAlertsUpdate_NoFlags(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	got := run("levelrail-cli-test", []string{"apps", "alerts", "update", "web", "alr_1", "--kind", "cert_expiry"}, &stdout, &stderr, envMap())
+	got := run("levelrail-cli-test", []string{"apps", "alerts", "update", "web", "alr_1"}, &stdout, &stderr, envMap())
 	if got != exitValidation {
 		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitValidation, stderr.String())
-	}
-	if !strings.Contains(stderr.String(), "--name is required") {
-		t.Errorf("stderr = %q, want a missing --name error", stderr.String())
 	}
 }
 

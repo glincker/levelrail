@@ -145,11 +145,11 @@ describe('EditAlertRuleDialog', () => {
     expect(screen.getByText('Network received')).toBeInTheDocument()
   })
 
-  it('submits a changed metric and a re-composed for_duration string as a full replace', async () => {
+  it('submits a changed metric and a re-composed for_duration string keeping unsent settings', async () => {
     const fetchMock = mockFetchRoutes({
       'GET /api/v1/notification-channels': jsonRoute([]),
       'GET /api/v1/apps/demo-app/jobs': jsonRoute([]),
-      'PUT /api/v1/apps/demo-app/alerts/rule_1': jsonRoute({
+      'PUT /api/v1/apps/demo-app/alerts/rule_1?keep_unset=true': jsonRoute({
         ...thresholdRule,
         metric: 'memory_usage_bytes',
         for_duration: '5m',
@@ -172,7 +172,7 @@ describe('EditAlertRuleDialog', () => {
       const call = fetchMock.mock.calls.find(
         (c) =>
           requestUrlOf(c[0] as RequestInfo | URL) ===
-          '/api/v1/apps/demo-app/alerts/rule_1',
+          '/api/v1/apps/demo-app/alerts/rule_1?keep_unset=true',
       )
       expect(call).toBeDefined()
     })
@@ -180,7 +180,7 @@ describe('EditAlertRuleDialog', () => {
     const call = fetchMock.mock.calls.find(
       (c) =>
         requestUrlOf(c[0] as RequestInfo | URL) ===
-        '/api/v1/apps/demo-app/alerts/rule_1',
+        '/api/v1/apps/demo-app/alerts/rule_1?keep_unset=true',
     )!
     const body = JSON.parse((call[1] as RequestInit).body as string) as {
       metric?: string

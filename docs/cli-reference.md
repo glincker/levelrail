@@ -618,7 +618,7 @@ levelrail-cli apps scan override <app> --reason TEXT [flags]
 ```
 levelrail-cli apps alerts list <app> [flags]
 levelrail-cli apps alerts create <app> --kind KIND [flags]
-levelrail-cli apps alerts update <app> <id> --kind KIND [flags]
+levelrail-cli apps alerts update <app> <id> [flags]
 levelrail-cli apps alerts delete <app> <id> [flags]
 levelrail-cli apps alerts slo <app> [--slo 99.9] [--slo-latency-ms N]
 levelrail-cli apps alerts template <app> [--profile-type web|worker|database] [--channel ID]

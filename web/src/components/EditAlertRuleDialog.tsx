@@ -126,18 +126,13 @@ export function EditAlertRuleDialog({
   }
 
   const onSubmit = handleSubmit((values) => {
-    const req = buildAlertRuleRequest(values, appName, {
-      severity: rule.severity,
-      labels: rule.labels,
-      consecutive_failures: rule.consecutive_failures,
-      flap_threshold: rule.flap_threshold,
-      flap_window: rule.flap_window,
-      escalate_channel_id: rule.escalate_channel_id,
-      escalate_after: rule.escalate_after,
-      runbook: rule.runbook,
-    })
+    const req = buildAlertRuleRequest(values, appName)
+    // An unset string here means the field was cleared; only fields the form never sends are kept.
+    const changes = Object.fromEntries(
+      Object.entries(req).map(([key, value]) => [key, value ?? '']),
+    )
     updateRule.mutate(
-      { id: rule.id, req },
+      { id: rule.id, req: changes },
       {
         onSuccess: () => {
           handleOpenChange(false)
@@ -166,8 +161,8 @@ export function EditAlertRuleDialog({
             Edit alert rule
           </SheetTitle>
           <SheetDescription>
-            Fully replaces this rule&apos;s configuration. Its notification
-            delivery history stays attached to the same rule id.
+            Changes this rule in place. Its notification delivery history stays
+            attached to the same rule id.
           </SheetDescription>
         </SheetHeader>
         <form

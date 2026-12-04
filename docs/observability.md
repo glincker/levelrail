@@ -1069,11 +1069,10 @@ levelrail-cli apps alerts create <app> --name NAME --kind node_offline
 levelrail-cli apps alerts create <app> --name NAME --kind scheduled_task_failure --scheduled-task-id ID --restart-count-threshold N
 levelrail-cli apps alerts create <app> --name NAME --kind domain_health [--for-duration 2m]
 levelrail-cli apps alerts create <app> --name NAME --kind control_plane_backup_stale [--for-duration 72h]
-levelrail-cli apps alerts update <app> <id> --name NAME --kind KIND [flags]
+levelrail-cli apps alerts update <app> <id> [flags]   # only the flags you pass change
 levelrail-cli apps alerts delete <app> <id>
-# any create or update also takes: --severity info|warning|critical --consecutive-failures N
+# create and update also take: --severity info|warning|critical --consecutive-failures N
 #   --flap-threshold N --flap-window 30m --label key=value
-# a PUT replaces the whole rule, so pass these again on every update
 ```
 </Accordion>
 <Accordion title="Silences, maintenance windows and history">

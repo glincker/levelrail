@@ -63,10 +63,11 @@ describe('EditLogRuleDialog', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     const url = seen?.url
     const init = seen?.init
-    expect(url).toBe('/api/v1/apps/demo/alerts/rule_log')
+    expect(url).toBe('/api/v1/apps/demo/alerts/rule_log?keep_unset=true')
     expect(init?.method).toBe('PUT')
     const body = JSON.parse(init?.body as string) as AlertRule
-    expect(body.channel_id).toBe('chan_1')
+    // The channel is not sent, so the server keeps it.
+    expect(body.channel_id).toBeUndefined()
     expect(body.log_rule).toMatchObject({
       query: 'timeout',
       count: 20,

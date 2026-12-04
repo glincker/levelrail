@@ -506,7 +506,7 @@ func ruleWarnings(r alerting.Rule) []string {
 	return nil
 }
 
-// handleUpdateAlertRule handles PUT /api/v1/apps/{name}/alerts/{id} as a full replace. A rule owned by another app returns 404.
+// handleUpdateAlertRule handles PUT /api/v1/apps/{name}/alerts/{id}: a full replace, or with ?keep_unset=true only the sent fields.
 func (rt *Router) handleUpdateAlertRule(w http.ResponseWriter, r *http.Request) {
 	if rt.alertRules == nil {
 		writeError(w, http.StatusNotImplemented, "alerting is not configured on this control plane")
@@ -539,8 +539,8 @@ func (rt *Router) handleUpdateAlertRule(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	var req ruleResource
-	if !decodeReq(w, r, &req) {
+	req, ok := decodeAlertRuleUpdate(w, r, *existing)
+	if !ok {
 		return
 	}
 	scope, ok := rt.alertScopeFor(w, r, name, svc, req)
@@ -570,7 +570,10 @@ func (rt *Router) handleUpdateAlertRule(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	writeJSON(w, http.StatusOK, toRuleResource(*saved))
+	res := toRuleResource(*saved)
+	// A partial update can leave a stored destination the caller never sent, so it is masked like a list.
+	res.NotifyURL = rt.notifyTargetFor(r, saved.NotifyKind, saved.NotifyURL)
+	writeJSON(w, http.StatusOK, res)
 }
 
 // handleListAlertRules lists every rule for this app, including disabled ones, so a paused rule can be re-enabled.
