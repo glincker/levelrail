@@ -1091,7 +1091,7 @@ func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
 // returned so NoiseControl can record the outcome; it is already logged.
 func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	r := ev.Rule
-	hasOwn := r.ChannelID != "" || r.NotifyURL != ""
+	hasOwn := hasOwnDestination(r)
 	routed, routeErr := e.routedRules(ctx, ev)
 	if routeErr != nil {
 		e.logger.Error("alerting: alert routing failed", slog.String("rule_id", r.ID), slog.String("error", routeErr.Error()))

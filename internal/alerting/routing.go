@@ -163,6 +163,11 @@ var (
 	errRouteRateLimited = errors.New("alerting: routed channel rate limit reached")
 )
 
+// hasOwnDestination reports whether the rule delivers somewhere itself; browser push needs no channel or URL.
+func hasOwnDestination(r Rule) bool {
+	return r.ChannelID != "" || r.NotifyURL != "" || r.NotifyKind == NotifyWebpush
+}
+
 // routedRules returns one copy of the event's rule per routed channel.
 // A grouped event covers several rules of one resource, so each of them is matched.
 func (e *Engine) routedRules(ctx context.Context, ev Event) ([]Rule, error) {
@@ -179,7 +184,7 @@ func (e *Engine) routedRules(ctx context.Context, ev Event) ([]Rule, error) {
 	seen := map[string]bool{}
 	for _, m := range matched {
 		s, ownerErr := SubjectForRule(ctx, e.routing.routes, m)
-		plan, err := BuildRoutePlan(ctx, e.routing.routes, e.routing.channels, s, r.ChannelID, r.ChannelID != "" || r.NotifyURL != "")
+		plan, err := BuildRoutePlan(ctx, e.routing.routes, e.routing.channels, s, r.ChannelID, hasOwnDestination(r))
 		errs = append(errs, ownerErr, err)
 		for _, t := range plan.Deliver {
 			if seen[t.Channel.ID] {

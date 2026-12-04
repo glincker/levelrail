@@ -111,7 +111,7 @@ levelrail-cli alerts history --changes
 
 ## How do I route alerts to the right people?
 
-A route sends matching alerts to one extra notification channel. The rule's own channel is still used, so a route never takes an alert away from anyone.
+A route sends matching alerts to one extra notification channel. The rule's own destination (a channel, a URL or browser push) is still used, so a route never takes an alert away from anyone.
 
 ```bash
 levelrail-cli alerts routes create --name "web critical" --app web --severity critical --channel CHANNEL_ID

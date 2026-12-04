@@ -91,6 +91,8 @@ func TestSendEventRouting(t *testing.T) {
 		{"seeded rule without destination is routed", Event{Rule: rule(SeverityCritical, "")}, []string{"a"}},
 		{"default catches the rest", Event{Rule: rule(SeverityInfo, "")}, []string{"def"}},
 		{"own channel kept and route added", Event{Rule: rule(SeverityCritical, "own")}, []string{"own", "a"}},
+		{"own browser push is not replaced by the default route", Event{Rule: Rule{ID: "rul_p", ResourceID: "service:web", Severity: SeverityInfo, NotifyKind: NotifyWebpush}}, []string{""}},
+		{"own browser push kept and route added", Event{Rule: Rule{ID: "default-p", ResourceID: "service:web", Severity: SeverityCritical, NotifyKind: NotifyWebpush}}, []string{"", "a"}},
 		{"escalation is not routed", Event{Rule: rule(SeverityCritical, "own"), skipRoutes: true}, []string{"own"}},
 		{"grouped rules are each matched", Event{Rule: rule(SeverityInfo, "own"), grouped: []Rule{rule(SeverityInfo, "own"), rule(SeverityCritical, "own")}}, []string{"own", "a"}},
 	}
