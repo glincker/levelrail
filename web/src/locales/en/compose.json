@@ -190,6 +190,7 @@
     "addTarget": "Add one",
     "localOnly": "Local storage only: these backups are lost if that machine is lost.",
     "nodeOnly": "Node disk only: these backups are lost if that node is lost.",
+    "approvalId": "Approval request: {{id}}",
     "nothing": "This template keeps no data to back up.",
     "unreported": "The server did not report any backups, assume nothing was scheduled.",
     "missed_one": "{{count}} item is not backed up. {{reason}}",
@@ -205,7 +206,8 @@
       "gap": "no target",
       "denied": "not allowed",
       "failed": "failed",
-      "not_covered": "not covered"
+      "not_covered": "not covered",
+      "pending_approval": "awaiting approval"
     }
   }
 }

@@ -30,6 +30,8 @@ type TemplateProtectItem struct {
 	Status string `json:"status"`
 	Reason string `json:"reason,omitempty"`
 	Note   string `json:"note,omitempty"`
+	// ApprovalID is set when Status is "pending_approval"; retrying would only add another request.
+	ApprovalID string `json:"approval_id,omitempty"`
 }
 
 // TemplateInstallProtection is the backup report of a template install or its dry run.

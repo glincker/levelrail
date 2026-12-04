@@ -141,6 +141,11 @@ function ProtectOptions({
               <span className="text-muted-foreground">
                 {t(`protect.kind.${i.kind}`)}, {t(`protect.status.${i.status}`)}
               </span>
+              {i.approval_id ? (
+                <span className="w-full text-muted-foreground">
+                  {t('protect.approvalId', { id: i.approval_id })}
+                </span>
+              ) : null}
               {i.reason ? (
                 <span className="w-full text-muted-foreground">{i.reason}</span>
               ) : null}
