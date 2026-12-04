@@ -38,6 +38,23 @@ Put your own reverse proxy or tunnel in front of the loopback port. For a Caddy 
 
 Set `APP_DEMO_RESET_INTERVAL` (a duration such as `30m`, at least one minute) if your host re-seeds more often than daily; the banner then shows the matching next reset time.
 
+## Keeping the demo light
+
+The demo does little while nobody visits, and each of these can be changed with an environment variable:
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `APP_DEMO_CACHE_TTL` | `30s` | How long a visitor read is reused. `0` switches the cache off. |
+| `APP_DEMO_CACHE_MAX_ENTRIES` | `512` | Most cached responses. |
+| `APP_DEMO_CACHE_MAX_BODY_BYTES` | `1048576` | Larger responses are not cached. |
+| `APP_DEMO_CACHE_MAX_BYTES` | `16777216` | Total cache size. |
+| `APP_DEMO_POLL_FACTOR` | `4` | The dashboard multiplies its poll intervals by this. |
+| `APP_DEMO_POLL_MIN` | `60s` | Shortest dashboard poll interval in the demo. |
+| `APP_DEMO_IDLE_AFTER` | `5m` | Metric samples stop this long after the last visitor request. |
+| `APP_DEMO_SAMPLE_INTERVAL` | `30s` | Time between metric samples while visitors are active. |
+| `APP_DEMO_LOG_INTERVAL` | `5s` | Time between log lines while a log view is open. |
+| `APP_STATUS_PAGE_SAMPLE_INTERVAL` | `30m` | Status page sampling, once at start and then on this interval. |
+
 ## Run it as a container
 
 `deploy/demo/container-entrypoint.sh` fills a fresh temporary data directory and then runs `levelrail demo serve`, so every container start is a clean demo. The image built from `deploy/demo/Dockerfile` seeds the data at build time and a start only copies it, while that seed is young enough. Set these variables on the container:

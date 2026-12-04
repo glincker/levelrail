@@ -22,6 +22,7 @@ RUN echo "$DEMO_SEED_STAMP" >/dev/null \
 	&& echo "$DEMO_SEED" >/opt/demo-seed/.seed \
 	&& date +%s >/opt/demo-seed/.seeded-at
 ENV APP_DEMO_MODE=1 APP_DEMO_CONTAINER=1 APP_HTTP_ADDR=0.0.0.0:8080 APP_DEMO_RESET_INTERVAL=24h \
-	APP_DEMO_SEED_DIR=/opt/demo-seed APP_DEMO_SEED_MAX_AGE=24h DEMO_SEED=$DEMO_SEED
+	APP_DEMO_SEED_DIR=/opt/demo-seed APP_DEMO_SEED_MAX_AGE=24h DEMO_SEED=$DEMO_SEED \
+	APP_STATUS_PAGE_SAMPLE_INTERVAL=5m
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/container-entrypoint.sh"]
