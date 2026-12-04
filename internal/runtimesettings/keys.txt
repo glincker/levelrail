@@ -168,6 +168,7 @@ backups.drill_retention_days
 backups.drill_timeout
 backups.readiness_max_backup_age_hours
 backups.readiness_max_copy_lag_hours
+backups.readiness_max_running_hours
 backups.readiness_max_verify_age_hours
 backups.schedule_retain_default
 boot.deferred_stages

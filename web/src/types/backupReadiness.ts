@@ -17,6 +17,7 @@ export type ReadinessReasonCode =
   | 'copy_failed'
   | 'copy_lagging'
   | 'key_unconfirmed'
+  | 'attempt_stuck'
 
 export interface ReadinessResource {
   kind: 'database' | 'volume'
@@ -33,6 +34,7 @@ export interface BackupReadiness {
     max_backup_age_hours: number
     max_verify_age_hours: number
     max_copy_lag_hours: number
+    max_running_hours: number
   }
   summary: {
     total: number

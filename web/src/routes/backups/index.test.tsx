@@ -115,6 +115,7 @@ const READINESS: BackupReadiness = {
     max_backup_age_hours: 30,
     max_verify_age_hours: 336,
     max_copy_lag_hours: 6,
+    max_running_hours: 6,
   },
   summary: {
     total: 1,

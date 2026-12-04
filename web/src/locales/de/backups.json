@@ -713,6 +713,7 @@
       "no_off_box": "Keine Sicherung liegt außerhalb dieses Servers",
       "copy_failed": "Die Zweitkopie der letzten Sicherung ist fehlgeschlagen",
       "copy_lagging": "Die Zweitkopie hängt hinterher",
+      "attempt_stuck": "Ein Backup läuft schon zu lange, das Ergebnis ist unbekannt",
       "key_unconfirmed": "Nicht bestätigt, dass der Schlüssel außerhalb dieses Servers liegt"
     }
   }

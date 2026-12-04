@@ -1017,6 +1017,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_DRILL_TIMEOUT` | [`backups.drill_timeout`](/runtime-settings#data-retention) | `1h` |
 | `APP_BACKUP_READINESS_MAX_BACKUP_AGE_HOURS` | [`backups.readiness_max_backup_age_hours`](/runtime-settings#data-retention) | `30` |
 | `APP_BACKUP_READINESS_MAX_COPY_LAG_HOURS` | [`backups.readiness_max_copy_lag_hours`](/runtime-settings#data-retention) | `6` |
+| `APP_BACKUP_READINESS_MAX_RUNNING_HOURS` | [`backups.readiness_max_running_hours`](/runtime-settings#data-retention) | `6` |
 | `APP_BACKUP_READINESS_MAX_VERIFY_AGE_HOURS` | [`backups.readiness_max_verify_age_hours`](/runtime-settings#data-retention) | `336` |
 | `APP_BACKUP_SCHEDULE_RETAIN_DEFAULT` | [`backups.schedule_retain_default`](/runtime-settings#data-retention) | `0` |
 | `APP_CDN_PURGE_HISTORY` | [`cdn.purge_history`](/runtime-settings#data-retention) | `20` |

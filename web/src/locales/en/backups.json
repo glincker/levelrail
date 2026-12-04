@@ -713,6 +713,7 @@
       "no_off_box": "No backup is stored away from this server",
       "copy_failed": "The second copy of the latest backup failed",
       "copy_lagging": "The second copy is lagging behind",
+      "attempt_stuck": "A backup has been running too long, its outcome is unknown",
       "key_unconfirmed": "The encryption key is not confirmed as stored off this server"
     }
   }

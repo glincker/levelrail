@@ -704,6 +704,7 @@
       "no_off_box": "没有备份存放在此服务器之外",
       "copy_failed": "最近备份的第二副本失败",
       "copy_lagging": "第二副本进度落后",
+      "attempt_stuck": "备份运行时间过长，结果未知",
       "key_unconfirmed": "尚未确认私钥已保存在此服务器之外"
     }
   }

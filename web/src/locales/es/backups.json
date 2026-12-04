@@ -713,6 +713,7 @@
       "no_off_box": "Ninguna copia está fuera de este servidor",
       "copy_failed": "La segunda copia del último respaldo falló",
       "copy_lagging": "La segunda copia va con retraso",
+      "attempt_stuck": "Una copia lleva demasiado tiempo en ejecución, su resultado se desconoce",
       "key_unconfirmed": "No se ha confirmado que la clave esté fuera de este servidor"
     }
   }

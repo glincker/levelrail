@@ -35,6 +35,7 @@ const (
 	defaultReadinessBackupAgeHours = 30
 	defaultReadinessVerifyAgeHours = 336
 	defaultReadinessCopyLagHours   = 6
+	defaultReadinessRunningHours   = 6
 	readinessCopyScanLimit         = 5000
 )
 
@@ -42,6 +43,7 @@ type readinessThresholds struct {
 	MaxBackupAgeHours int `json:"max_backup_age_hours"`
 	MaxVerifyAgeHours int `json:"max_verify_age_hours"`
 	MaxCopyLagHours   int `json:"max_copy_lag_hours"`
+	MaxRunningHours   int `json:"max_running_hours"`
 }
 
 type readinessReason struct {
@@ -90,6 +92,8 @@ type backupReadinessResponse struct {
 type readinessTarget struct {
 	known    bool
 	endpoint string
+	// remote is true only when a network endpoint was proven to be off this install.
+	remote bool
 }
 
 type readinessInput struct {
@@ -143,17 +147,21 @@ func assessReadiness(in readinessInput, th readinessThresholds, now time.Time) r
 		row.add(readinessNotReady, "no_backup", "there is no successful backup to restore from")
 		if !scheduled {
 			row.add(readinessNotReady, "no_schedule", "no backup schedule")
-		} else if h != nil && h.LastAttempt != nil && h.LastAttempt.Status == store.BackupStatusFailed {
+		} else if h != nil && h.LastFinished != nil && h.LastFinished.Status == store.BackupStatusFailed {
 			row.add(readinessNotReady, "attempt_failed", "the latest backup attempt failed")
+		}
+		if h != nil {
+			assessRunning(&row, h, th, now)
 		}
 		return row
 	}
 	if !scheduled {
 		row.add(readinessAtRisk, "no_schedule", "no backup schedule, nothing keeps the backup current")
 	}
-	if h.LastAttempt != nil && h.LastAttempt.Status == store.BackupStatusFailed && h.LastAttempt.At > h.LastBackup.At {
+	if h.LastFinished != nil && h.LastFinished.Status == store.BackupStatusFailed && h.LastFinished.At > h.LastBackup.At {
 		row.add(readinessAtRisk, "attempt_failed", "the latest backup attempt failed")
 	}
+	assessRunning(&row, h, th, now)
 
 	row.LatestBackupAt = h.LastBackup.At
 	latest, latestErr := time.Parse(time.RFC3339, h.LastBackup.At)
@@ -172,6 +180,18 @@ func assessReadiness(in readinessInput, th readinessThresholds, now time.Time) r
 		row.add(readinessUnknown, "key_unconfirmed", "the backup is encrypted and nobody has confirmed the private key is stored off this server")
 	}
 	return row
+}
+
+// assessRunning flags a backup marked running for so long that its outcome cannot be trusted.
+func assessRunning(row *readinessRow, h *backup.ResourceHealth, th readinessThresholds, now time.Time) {
+	a := h.LastAttempt
+	if a == nil || a.Status != store.BackupStatusRunning {
+		return
+	}
+	at, err := time.Parse(time.RFC3339, a.At)
+	if err != nil || now.Sub(at) > time.Duration(th.MaxRunningHours)*time.Hour {
+		row.add(readinessUnknown, "attempt_stuck", "a backup has been marked running for more than "+hoursText(th.MaxRunningHours)+", its outcome is unknown")
+	}
 }
 
 func assessRestoreProof(row *readinessRow, in readinessInput, th readinessThresholds, now time.Time) {
@@ -213,6 +233,8 @@ func endpointPlacement(t readinessTarget) string {
 		return offBoxUnknown
 	case strings.HasPrefix(t.endpoint, store.LocalEndpointScheme):
 		return offBoxNone
+	case !t.remote:
+		return offBoxUnknown
 	}
 	return offBoxPrimary
 }
@@ -342,6 +364,7 @@ func (rt *Router) readinessThresholds(ctx context.Context) readinessThresholds {
 		MaxBackupAgeHours: rt.tunableInt(ctx, runtimesettings.KeyBackupsReadinessBackupAgeHours, "APP_BACKUP_READINESS_MAX_BACKUP_AGE_HOURS", defaultReadinessBackupAgeHours),
 		MaxVerifyAgeHours: rt.tunableInt(ctx, runtimesettings.KeyBackupsReadinessVerifyAgeHours, "APP_BACKUP_READINESS_MAX_VERIFY_AGE_HOURS", defaultReadinessVerifyAgeHours),
 		MaxCopyLagHours:   rt.tunableInt(ctx, runtimesettings.KeyBackupsReadinessCopyLagHours, "APP_BACKUP_READINESS_MAX_COPY_LAG_HOURS", defaultReadinessCopyLagHours),
+		MaxRunningHours:   rt.tunableInt(ctx, runtimesettings.KeyBackupsReadinessRunningHours, "APP_BACKUP_READINESS_MAX_RUNNING_HOURS", defaultReadinessRunningHours),
 	}
 }
 
@@ -421,10 +444,7 @@ func (rt *Router) buildReadiness(r *http.Request) (backupReadinessResponse, erro
 	if err != nil {
 		return backupReadinessResponse{}, fmt.Errorf("list backup targets: %w", err)
 	}
-	targets := make(map[string]readinessTarget, len(list))
-	for _, t := range list {
-		targets[t.ID] = readinessTarget{known: true, endpoint: t.Endpoint}
-	}
+	targets := rt.readinessTargets(ctx, list)
 	enc := rt.encryptionResource(ctx)
 
 	now := time.Now().UTC()
@@ -437,7 +457,11 @@ func (rt *Router) buildReadiness(r *http.Request) (backupReadinessResponse, erro
 		if c.Kind == store.BackupResourceKindVolume {
 			label = c.AppName + "/" + c.Name
 		}
-		in.copies = copies[[2]string{c.Kind, label}]
+		for _, cp := range copies[[2]string{c.Kind, label}] {
+			if h == nil || !h.Disowned[cp.BackupHistoryID] {
+				in.copies = append(in.copies, cp)
+			}
+		}
 		if h != nil {
 			cp := *h
 			// The newest backup may sit on an older target than the one now scheduled.

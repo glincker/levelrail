@@ -722,6 +722,7 @@
       "no_off_box": "Nenhum backup está fora deste servidor",
       "copy_failed": "A segunda cópia do último backup falhou",
       "copy_lagging": "A segunda cópia está atrasada",
+      "attempt_stuck": "Um backup está em execução há tempo demais, o resultado é desconhecido",
       "key_unconfirmed": "A chave não foi confirmada como guardada fora deste servidor"
     }
   }
