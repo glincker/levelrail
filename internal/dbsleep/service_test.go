@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -128,15 +129,90 @@ func TestSleepBlockedByRunningWork(t *testing.T) {
 	blockedBy(CodeRestoreRunning)
 }
 
-func TestRunningLinkedApps(t *testing.T) {
+type fakeSecrets struct {
+	values map[string]string
+	fail   bool
+}
+
+func (f fakeSecrets) Exists(_ context.Context, ns, key string) (bool, error) {
+	_, ok := f.values[ns+"/"+key]
+	return ok, nil
+}
+
+func (f fakeSecrets) Resolve(_ context.Context, ns, key string) (string, error) {
+	if f.fail {
+		return "", errors.New("cannot decrypt")
+	}
+	return f.values[ns+"/"+key], nil
+}
+
+func TestRunningLinks(t *testing.T) {
+	s, _ := newService(t)
+	secret := func(name string) store.DesiredService {
+		return store.DesiredService{Name: name, SecretEnv: []store.SecretEnvRef{{Name: "URL"}}}
+	}
+	s.MeshZone = "mesh.test"
+	s.Secrets = fakeSecrets{values: map[string]string{
+		"hidden/URL": "postgres://u@db-shop:5432/x",
+		"clean/URL":  "postgres://u@elsewhere:5432/x",
+		"remote/URL": "doppler://main/DATABASE_URL",
+	}}
 	svcs := []store.DesiredService{
 		{Name: "attached", DatabaseAttachment: &store.DatabaseAttachment{DatabaseName: "shop"}},
 		{Name: "url", Env: map[string]string{"URL": "postgres://u@db-shop:5432/x"}},
+		{Name: "pooled", Env: map[string]string{"URL": "postgres://u@db-shop-pooler:6432/x"}},
+		{Name: "meshed", Env: map[string]string{"HOST": "Shop.mesh.test"}},
 		{Name: "other", Env: map[string]string{"URL": "postgres://u@db-shop2:5432/x"}},
 		{Name: "asleep", Suspended: true, DatabaseAttachment: &store.DatabaseAttachment{DatabaseName: "shop"}},
+		secret("hidden"), secret("clean"), secret("remote"), secret("unset"),
+		{Name: "vaulted", VaultEnv: map[string]store.VaultEnvRef{"URL": {Path: "a", Key: "b"}}},
 	}
-	got := RunningLinkedApps("shop", svcs)
-	if len(got) != 2 || got[0] != "attached" || got[1] != "url" {
-		t.Fatalf("linked = %v", got)
+	links, unknown, err := s.runningLinks(context.Background(), "shop", svcs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(links, ","); got != "attached,hidden,meshed,pooled,url" {
+		t.Fatalf("linked = %s", got)
+	}
+	if got := strings.Join(unknown, ","); got != "remote,vaulted" {
+		t.Fatalf("unverified = %s", got)
+	}
+
+	for _, reader := range []SecretReader{nil, fakeSecrets{values: map[string]string{"clean/URL": "x"}, fail: true}} {
+		s.Secrets = reader
+		if _, unknown, err = s.runningLinks(context.Background(), "shop", []store.DesiredService{secret("clean")}); err != nil || len(unknown) != 1 {
+			t.Fatalf("unreadable secret must block: %v, %v", unknown, err)
+		}
+	}
+}
+
+func TestSleepBlockedByPoolerSharedEnvAndBranch(t *testing.T) {
+	ctx := context.Background()
+	s, fs := newService(t)
+	if err := fs.SetDatabasePooler(ctx, "shop", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := fs.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "nginx"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := fs.SetServiceEnvironment(ctx, "web", "env_dev"); err != nil {
+		t.Fatal(err)
+	}
+	if err := fs.SetEnvironmentEnvVars(ctx, "env_dev", map[string]string{"DATABASE_URL": "postgres://db-shop/x"}); err != nil {
+		t.Fatal(err)
+	}
+	st, err := s.Status(ctx, "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	codes := []string{}
+	for _, b := range st.Blockers {
+		codes = append(codes, b.Code)
+	}
+	if got := strings.Join(codes, ","); got != CodeLinkedApps+","+CodePoolerEnabled {
+		t.Fatalf("blockers = %s", got)
+	}
+	if got := Evaluate(Facts{DependentsBusy: 1}); len(got) != 1 || got[0].Code != CodeDependentBusy {
+		t.Fatalf("dependents = %+v", got)
 	}
 }

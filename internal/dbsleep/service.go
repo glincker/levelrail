@@ -10,11 +10,15 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/dbbranch"
+	"github.com/glincker/levelrail/internal/sharedenv"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // Store is what sleeping and waking a database needs.
 type Store interface {
+	sharedenv.Store
+	ListDatabaseBranchesByParent(ctx context.Context, parent string) ([]store.DatabaseBranch, error)
 	GetDesiredDatabase(ctx context.Context, name string) (*store.DesiredDatabase, error)
 	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
 	ListDesiredServices(ctx context.Context) ([]store.DesiredService, error)
@@ -54,6 +58,9 @@ type Service struct {
 	Nudger Nudger
 	Logger *slog.Logger
 	Now    func() time.Time
+	// Secrets lets eligibility check secret env values; without it such apps block a sleep.
+	Secrets  SecretReader
+	MeshZone string
 }
 
 // Request says who asked and why; Reason is a store sleep reason.
@@ -225,7 +232,20 @@ func (s *Service) facts(ctx context.Context, d *store.DesiredDatabase) (Facts, e
 	if err != nil {
 		return fail("list apps", err)
 	}
-	f.LinkedApps = RunningLinkedApps(d.Name, svcs)
+	if f.LinkedApps, f.UnverifiedApps, err = s.runningLinks(ctx, d.Name, svcs); err != nil {
+		return fail("check app links", err)
+	}
+	f.PoolerEnabled = d.PoolerEnabled && d.Engine == store.EnginePostgres
+	branches, err := s.Store.ListDatabaseBranchesByParent(ctx, d.Name)
+	if err != nil {
+		return fail("list branches", err)
+	}
+	for _, b := range branches {
+		switch b.State {
+		case dbbranch.StateRequested, dbbranch.StateCloning, dbbranch.StateResetting, dbbranch.StatePromoting:
+			f.DependentsBusy++
+		}
+	}
 
 	env, err := s.Store.EnvironmentOfDatabase(ctx, d.Name)
 	if err != nil {

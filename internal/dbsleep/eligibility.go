@@ -2,7 +2,7 @@
 package dbsleep
 
 import (
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
@@ -18,6 +18,9 @@ const (
 	CodeUpgradeRunning = "upgrade_running"
 	CodeBackupRunning  = "backup_running"
 	CodeProtected      = "protected_environment"
+	CodeUnverifiedApps = "linked_apps_unverified"
+	CodePoolerEnabled  = "pooler_enabled"
+	CodeDependentBusy  = "dependent_database_busy"
 )
 
 // Blocker is one reason a database cannot sleep now.
@@ -31,10 +34,15 @@ type Facts struct {
 	// Stopped means stopped by hand, not asleep.
 	Stopped    bool
 	LinkedApps []string
-	Restoring  bool
-	Importing  bool
-	Upgrading  bool
-	BackingUp  bool
+	// UnverifiedApps are running apps with env values that cannot be shown not to name the database.
+	UnverifiedApps []string
+	PoolerEnabled  bool
+	// DependentsBusy counts databases still being built from this one.
+	DependentsBusy int
+	Restoring      bool
+	Importing      bool
+	Upgrading      bool
+	BackingUp      bool
 	// ProtectedEnv is the name of the protected environment the database is in.
 	ProtectedEnv string
 }
@@ -49,6 +57,9 @@ func Evaluate(f Facts) []Blocker {
 	}
 	add(f.Stopped, CodeStopped, "the database is stopped, there is nothing to put to sleep")
 	add(len(f.LinkedApps) > 0, CodeLinkedApps, "running apps use this database: "+strings.Join(f.LinkedApps, ", ")+". Stop or sleep them first")
+	add(len(f.UnverifiedApps) > 0, CodeUnverifiedApps, "running apps have env values that cannot be checked for a link to this database: "+strings.Join(f.UnverifiedApps, ", ")+". Stop or sleep them first")
+	add(f.PoolerEnabled, CodePoolerEnabled, "the connection pooler is enabled, disable it first")
+	add(f.DependentsBusy > 0, CodeDependentBusy, "a branch of this database is still being created, reset or promoted")
 	add(f.ProtectedEnv != "", CodeProtected, "the database is in protected environment "+f.ProtectedEnv+", it cannot be put to sleep")
 	add(f.Restoring, CodeRestoreRunning, "a restore is running")
 	add(f.Importing, CodeImportRunning, "an import or restore is running")
@@ -57,21 +68,16 @@ func Evaluate(f Facts) []Blocker {
 	return out
 }
 
-// RunningLinkedApps returns the apps that are not stopped and reference the database by
-// attachment, env reference or a plain env value naming its container.
-func RunningLinkedApps(name string, svcs []store.DesiredService) []string {
-	host := database.ContainerName(name)
-	var out []string
-	for _, svc := range svcs {
-		if !svc.Suspended && linksTo(svc, name, host) {
-			out = append(out, svc.Name)
-		}
+// databaseHosts are the names an env value can use to reach the database or its pooler.
+func databaseHosts(name, meshZone string) []string {
+	hosts := []string{database.ContainerName(name), database.PoolerContainerName(name)}
+	if meshZone != "" {
+		hosts = append(hosts, name+"."+meshZone)
 	}
-	sort.Strings(out)
-	return out
+	return hosts
 }
 
-func linksTo(svc store.DesiredService, name, host string) bool {
+func linksTo(svc store.DesiredService, name string, hosts []string) bool {
 	if svc.DatabaseAttachment != nil && svc.DatabaseAttachment.DatabaseName == name {
 		return true
 	}
@@ -81,11 +87,16 @@ func linksTo(svc store.DesiredService, name, host string) bool {
 		}
 	}
 	for _, v := range svc.Env {
-		if namesHost(v, host) {
+		if namesAnyHost(v, hosts) {
 			return true
 		}
 	}
 	return false
+}
+
+func namesAnyHost(value string, hosts []string) bool {
+	lower := strings.ToLower(value)
+	return slices.ContainsFunc(hosts, func(h string) bool { return namesHost(lower, strings.ToLower(h)) })
 }
 
 // namesHost matches host as a whole name, so db-shop does not match db-shop2.

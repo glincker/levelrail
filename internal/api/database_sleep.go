@@ -33,7 +33,11 @@ func (rt *Router) databaseSleep(w http.ResponseWriter) (*dbsleep.Service, bool) 
 		writeError(w, http.StatusNotImplemented, "database sleep is not available")
 		return nil, false
 	}
-	return &dbsleep.Service{Store: s, Nudger: rt.reconcileNudger, Logger: rt.logger}, true
+	svc := &dbsleep.Service{Store: s, Nudger: rt.reconcileNudger, Logger: rt.logger, MeshZone: rt.meshZone}
+	if rt.secrets != nil {
+		svc.Secrets = rt.secrets
+	}
+	return svc, true
 }
 
 // handleGetDatabaseSleep handles GET /api/v1/databases/{name}/sleep.
