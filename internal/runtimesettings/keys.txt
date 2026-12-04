@@ -792,6 +792,7 @@ pipelines.pr_comment
 pipelines.pr_comment_excerpt_lines
 pipelines.report_retry_after
 pipelines.restricted_pids_limit
+pipelines.service_health_timeout
 pipelines.status_link_ttl
 pipelines.status_links
 pipelines.step_cache.max_bytes

@@ -121,6 +121,10 @@ func (e *Engine) Tick(ctx context.Context) error {
 		}
 	}
 	e.ticks++
+	// The first tick clears what a crashed process left behind.
+	if e.ticks == 1 || e.ticks%60 == 0 {
+		e.reapServices(ctx)
+	}
 	if e.ticks%60 == 0 {
 		if _, err := e.cfg.Store.PrunePipelineRuns(ctx, e.cfg.KeepRuns); err != nil {
 			errs = append(errs, err)

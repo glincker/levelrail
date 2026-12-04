@@ -139,6 +139,10 @@ type Config struct {
 	IsLocalNode func(nodeID string) bool
 	// RestrictedPidsLimit caps processes in isolated jobs; nil uses the default.
 	RestrictedPidsLimit func(ctx context.Context) int64
+	// Services runs job service containers on the local daemon; nil refuses jobs that declare services.
+	Services ServiceRuntime
+	// ServiceHealthTimeout, when set, reads the longest wait for one service live.
+	ServiceHealthTimeout func(ctx context.Context) time.Duration
 	// OIDCIssuer mints a job's oidc token; nil means opting a job into
 	// oidc fails with a clear error rather than silently getting none.
 	OIDCIssuer OIDCIssuer

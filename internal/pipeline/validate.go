@@ -157,6 +157,7 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 		}
 		issues = append(issues, stepIssues(root, jp, job)...)
 		issues = append(issues, artifactIssues(root, jp, job)...)
+		issues = append(issues, serviceIssues(root, jp, job)...)
 	}
 
 	if def.StrictStages() {

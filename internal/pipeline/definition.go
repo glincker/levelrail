@@ -245,6 +245,23 @@ type OIDCRequest struct {
 	Audiences []string `yaml:"audiences,omitempty" json:"audiences,omitempty"`
 }
 
+// Service is a throwaway container a job's steps reach by Name on a private network.
+type Service struct {
+	Name    string            `yaml:"name" json:"name"`
+	Image   string            `yaml:"image" json:"image"`
+	Env     map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
+	Command []string          `yaml:"command,omitempty" json:"command,omitempty"`
+	Health  *ServiceHealth    `yaml:"health,omitempty" json:"health,omitempty"`
+}
+
+// ServiceHealth is a shell command run inside the service until it exits zero.
+type ServiceHealth struct {
+	Command  string   `yaml:"command" json:"command"`
+	Interval Duration `yaml:"interval,omitempty" json:"interval,omitempty"`
+	// Timeout can only shorten the pipelines.service_health_timeout setting.
+	Timeout Duration `yaml:"timeout,omitempty" json:"timeout,omitempty"`
+}
+
 // Job is a group of steps run in one container on one node.
 type Job struct {
 	Name  string     `yaml:"name,omitempty" json:"name,omitempty"`
@@ -267,6 +284,8 @@ type Job struct {
 	// Artifacts lists workspace paths stored when the job succeeds and
 	// restored into the workspace of every job that needs this one.
 	Artifacts StringList `yaml:"artifacts,omitempty" json:"artifacts,omitempty"`
+	// Services start before the job's container steps and are removed with the job.
+	Services []Service `yaml:"services,omitempty" json:"services,omitempty"`
 	// Reports lists test report files read after the job, whatever its result.
 	Reports []ReportSpec `yaml:"reports,omitempty" json:"reports,omitempty"`
 	Steps   []Step       `yaml:"steps" json:"steps"`

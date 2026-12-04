@@ -25,6 +25,9 @@ const (
 	PipelineFinallyTimeoutDefault = 10 * time.Minute
 )
 
+// KeyPipelineServiceHealthTimeout is the longest wait for one job service to become healthy.
+const KeyPipelineServiceHealthTimeout = "pipelines.service_health_timeout"
+
 // Step cache bounds. The size ceiling matches the largest builder cache budget.
 const (
 	KeyPipelineStepCacheMaxBytes = "pipelines.step_cache.max_bytes"
@@ -57,6 +60,11 @@ func init() {
 		Key: KeyPipelineFinallyTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: PipelineFinallyTimeoutDefault.String(), Env: "APP_PIPELINE_FINALLY_TIMEOUT", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(PipelineFinallyTimeoutFloor, PipelineFinallyTimeoutCeil),
 		Title:      "Pipeline finally block: longest run", Description: "The most a job's finally block may take, from 1s to 1h, and the limit used when a job sets no finally_timeout. A longer finally_timeout is cut to this. A change applies to the next finally block.",
+	})
+	Register(Definition{
+		Key: KeyPipelineServiceHealthTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "2m0s", Env: "APP_PIPELINE_SERVICE_HEALTH_TIMEOUT", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(time.Second, 30*time.Minute),
+		Title:      "Pipeline services: longest health wait", Description: "How long a job waits for one service container to become healthy, from 1s to 30m. A shorter health.timeout in the pipeline file wins. A change applies to the next job.",
 	})
 	Register(Definition{
 		Key: KeyPipelineStreamPoll, Category: CategoryObservability, Kind: KindDuration, Default: PipelineStreamPollDefault.String(), Env: "APP_PIPELINE_STREAM_POLL", Apply: ApplyLive,

@@ -22,6 +22,12 @@ func pipelinePlacer(db *store.DB, agentRegistry *agent.Registry, hostReports *ag
 	source := buildRunnerNodeSource(db, agentRegistry, hostReports)
 	return func(ctx context.Context, req pipeline.PlacementRequest) (pipeline.Placement, error) {
 		policy, ok := build.CurrentRunnerPolicy(ctx)
+		if req.LocalOnly {
+			if ok && policy.ControlPlane == build.ControlPlaneNever {
+				return pipeline.Placement{}, errors.New("services run only on the control plane's own node, and build placement keeps jobs off it")
+			}
+			return pipeline.Placement{Reason: "control plane: the job declares services"}, nil
+		}
 		nodes, err := source(ctx)
 		if err != nil {
 			return pipeline.Placement{}, fmt.Errorf("list build nodes: %w", err)

@@ -83,6 +83,10 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 				MaxFailures: acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFailures),
 			}
 		},
+		Services: client,
+		ServiceHealthTimeout: func(ctx context.Context) time.Duration {
+			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineServiceHealthTimeout)
+		},
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,
 		NamePrefix: b.ShortName,

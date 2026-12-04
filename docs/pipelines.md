@@ -338,6 +338,52 @@ Every step accepts `if`, `timeout`, `retries`, `continue_on_error`, `env`, and `
 
 Schedule, push, tag, merge group, and webhook runs have no caller, so the control plane records who last saved the pipeline and what its app and database names pointed to. At run start the run fails if that user or token is gone or lost the ability, or if a name now belongs to a different app or database. Pipelines saved before this was recorded fail the same way until saved again. A plain rerun is authorized against, and runs, the current definition.
 
+### Service containers
+
+`services` starts throwaway containers, such as a database, before a job's container steps. The job reaches each one by its `name` as the host name.
+
+```yaml
+jobs:
+  test:
+    image: golang:1.25
+    env:
+      DATABASE_URL: postgres://postgres:test@postgres:5432/postgres?sslmode=disable
+      REDIS_ADDR: redis:6379
+    services:
+      - name: postgres
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: test }
+        health:
+          command: pg_isready -h 127.0.0.1 -U postgres
+      - name: redis
+        image: redis:7-alpine
+        command: [redis-server, --save, ""]
+        health:
+          command: redis-cli ping
+          interval: 2s
+          timeout: 30s
+    steps:
+      - run: go test ./...
+```
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Host name inside the job: lowercase letters, digits and hyphens, unique in the job. |
+| `image` | Image to run. Expressions are not allowed here. |
+| `env` | Environment variables. Expressions, including `secrets.*`, are allowed. |
+| `command` | Optional list of arguments that replaces the image's default command. |
+| `health.command` | Shell command run inside the service (the image needs `sh`) until it exits 0. Without it, the service only has to stay running, or pass the image's own health check. |
+| `health.interval`, `health.timeout` | Time between checks (default 1s), and a shorter wait than the setting. |
+
+Services start in the listed order, and each must be healthy before the next. A service that exits or is not healthy within `pipelines.service_health_timeout` (default 2m) fails the job with its name and the end of its log. Each job, including each matrix instance, gets its own private network. The containers, their anonymous volumes and the network are removed when the job ends, fails, is cancelled or times out, and leftovers from a control plane crash are removed after the restart.
+
+Limits:
+
+- Services run only on the control plane's own node. A job that names another node fails, and `runs_on` cannot be combined with `services`.
+- Untrusted runs (fork pull requests, `secrets: none`) cannot use services.
+- Services get no published ports, volumes, host paths, host network, extra privileges or Docker socket. They use the instance's container hardening, with `NET_RAW` and `MKNOD` also dropped.
+- The checkout and `build`, `deploy` and other control steps do not join the service network.
+
 ### Finally steps
 
 A job's `finally` list runs after its `steps`, whether they succeeded, failed, timed out, or were cancelled. The block has its own limit, `finally_timeout`, separate from the job `timeout`. The runtime setting `pipelines.finally_timeout` (default 10m, seeded by `APP_PIPELINE_FINALLY_TIMEOUT`) is both the default and the maximum. A failed or cancelled job keeps that result and reason. A succeeded job with a failing `finally` step fails, unless the step sets `continue_on_error`. Cancelling stops the main steps and still runs `finally`; cancel again to stop the block too. After a control plane restart only the unfinished `finally` steps run, and the main result is kept.
@@ -718,7 +764,7 @@ Runs report to GitHub as check runs, one for the run and one per job. When the G
 
 The engine stores every run, job, and step in the database with a status and a reason, and re-derives what to do from that state on each pass. If the control plane restarts, jobs recorded as running are picked up again: leftover containers are removed, finished steps are skipped, and the interrupted step runs again. Write steps so that running them twice is safe.
 
-Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default 4), `APP_PIPELINE_MAX_LOG_LINES` (50000 per job), `APP_PIPELINE_STEP_TIMEOUT` (30m), `APP_PIPELINE_JOB_TIMEOUT` (1h), `APP_PIPELINE_FINALLY_TIMEOUT` (10m, seeds `pipelines.finally_timeout`), `APP_PIPELINE_APPROVAL_TIMEOUT` (72h), `APP_PIPELINE_KEEP_RUNS` (100), `APP_PIPELINE_GIT_IMAGE` (the image used for checkout, default `alpine/git`), `APP_PIPELINE_TICK_INTERVAL` (default 2s, only while a run is active) and `APP_PIPELINE_IDLE_INTERVAL` (default 1m, the safety net poll when no run is active; starting a run wakes the engine at once). Artifact, parameter, and webhook limits are listed in their own sections above.
+Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default 4), `APP_PIPELINE_MAX_LOG_LINES` (50000 per job), `APP_PIPELINE_STEP_TIMEOUT` (30m), `APP_PIPELINE_JOB_TIMEOUT` (1h), `APP_PIPELINE_FINALLY_TIMEOUT` (10m, seeds `pipelines.finally_timeout`), `APP_PIPELINE_SERVICE_HEALTH_TIMEOUT` (2m, seeds `pipelines.service_health_timeout`), `APP_PIPELINE_APPROVAL_TIMEOUT` (72h), `APP_PIPELINE_KEEP_RUNS` (100), `APP_PIPELINE_GIT_IMAGE` (the image used for checkout, default `alpine/git`), `APP_PIPELINE_TICK_INTERVAL` (default 2s, only while a run is active) and `APP_PIPELINE_IDLE_INTERVAL` (default 1m, the safety net poll when no run is active; starting a run wakes the engine at once). Artifact, parameter, and webhook limits are listed in their own sections above.
 
 ## Current limits
 
