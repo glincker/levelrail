@@ -50,6 +50,13 @@ func TestDatabaseSleepRoutes(t *testing.T) {
 		t.Fatalf("wake = %+v", got)
 	}
 	call(http.MethodPost, "main/sleep/now", http.StatusOK)
+	for _, path := range []string{"/api/v1/databases", "/api/v1/databases/main"} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, path, ""))
+		if body := rec.Body.String(); !strings.Contains(body, `"sleeping":true`) {
+			t.Fatalf("%s lacks sleeping: %s", path, body)
+		}
+	}
 	call(http.MethodPost, "main/stop", http.StatusOK)
 	if got := call(http.MethodGet, "main/sleep", http.StatusOK); got.Sleeping || !got.Stopped {
 		t.Fatalf("stop over sleep = %+v", got)

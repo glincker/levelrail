@@ -11,6 +11,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+const asleepStatusLabel = "Asleep"
+
 const msgDatabaseBusy = "the database is busy with a sleep, wake, import or restore, retry shortly"
 
 type databaseSleepResource struct {
@@ -87,6 +89,17 @@ func (rt *Router) handleWakeDatabase(w http.ResponseWriter, r *http.Request) {
 		rt.applyStagedDatabaseParams(r, name)
 	}
 	rt.writeDatabaseSleep(w, r, svc, name)
+}
+
+// sleepingDatabases is databaseAsleep batched, for the list.
+func (rt *Router) sleepingDatabases(ctx context.Context) (map[string]bool, error) {
+	s, ok := rt.databases.(interface {
+		ListSleepingDatabases(context.Context) (map[string]bool, error)
+	})
+	if !ok {
+		return nil, nil
+	}
+	return s.ListSleepingDatabases(ctx)
 }
 
 // databaseAsleep reports whether a suspended database is asleep rather than stopped by hand.
