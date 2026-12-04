@@ -606,10 +606,16 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req setGitSourceRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	req, sent, err := decodeSetGitSource(r.Body)
+	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
+	}
+	if r.URL.Query().Get(queryKeepUnset) == "true" {
+		if err := rt.keepUnsetGitSource(r.Context(), name, &req, sent); err != nil {
+			rt.internalError(w, "api: set git source failed", err, slog.String("name", name))
+			return
+		}
 	}
 	if req.RepoURL == "" {
 		writeError(w, http.StatusBadRequest, "repo_url is required")
