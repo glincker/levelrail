@@ -23,6 +23,7 @@ entries:
   - id: sdk-events
     kind: generator
     run: ["go:./scripts/gen-sdk-events"]
+    check_run: ["go:./scripts/gen-sdk-events", "-check"]
     inputs: ["internal/eventhook/**", "scripts/gen-sdk-events/**", "sdk/typescript/src/generated/events.ts"]
     outputs: ["sdk/go/levelrail/events_gen.go", "sdk/python/levelrail/_events.py"]
     deterministic: content
