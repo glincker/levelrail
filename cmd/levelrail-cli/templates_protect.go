@@ -18,7 +18,7 @@ type templateProtectFlags struct {
 
 func (f *templateProtectFlags) register(fs *flag.FlagSet) {
 	fs.BoolVar(&f.protect, "protect", false, "schedule backups for the template's volumes and databases")
-	fs.BoolVar(&f.dryRun, "dry-run", false, "install nothing; list the backups --protect would create")
+	fs.BoolVar(&f.dryRun, "dry-run", false, "install nothing; list the backups --protect would create (without --name, permissions are predicted for a generated name)")
 	fs.StringVar(&f.target, "backup-target", "", "backup target id for --protect (default: the auto protect target, or the only one)")
 	fs.StringVar(&f.schedule, "backup-schedule", "", "cron schedule for --protect (default: the server's backup default)")
 	fs.IntVar(&f.retain, "backup-retain", 0, "backups to keep for --protect (default: the server's backup default)")
@@ -41,6 +41,9 @@ func runTemplatesInstallPlan(cmd composeCmd, stdout, stderr io.Writer, id string
 	return renderCompose(stdout, stderr, cmd, plan, func() {
 		_, _ = fmt.Fprintf(stdout, "dry run: nothing was installed or scheduled\n%s: %d service(s) from %s\n", plan.Name, len(plan.Services), id)
 		printTemplateProtection(stdout, plan.Protection)
+		if req.Name == "" {
+			_, _ = fmt.Fprintln(stdout, "  note: no --name given, so the permission prediction uses a generated name")
+		}
 	})
 }
 
@@ -57,6 +60,9 @@ func printTemplateProtection(w io.Writer, p apiclient.TemplateInstallProtection)
 		detail := it.Reason
 		if detail == "" {
 			detail = it.Note
+		}
+		if it.ApprovalID != "" {
+			detail = fmt.Sprintf("approval %s: %s", it.ApprovalID, detail)
 		}
 		_, _ = fmt.Fprintf(w, "  %s\t%s\t%s/%s\t%s\n", it.Status, it.Kind, it.App, it.Name, detail)
 	}

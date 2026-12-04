@@ -33,6 +33,10 @@ const (
 	protectStatusDenied     = "denied"
 	protectStatusFailed     = "failed"
 	protectStatusNotCovered = "not_covered"
+	// A held call must not read as failed, or clients retry and pile up approval requests.
+	protectStatusPendingApproval = "pending_approval"
+
+	protectReasonPendingApproval = "waiting for approval; approve or reject it instead of retrying"
 
 	protectLocationRemote       = "remote"
 	protectLocationControlPlane = "control_plane_host"
@@ -63,6 +67,8 @@ type templateProtectItem struct {
 	Status string `json:"status"`
 	Reason string `json:"reason,omitempty"`
 	Note   string `json:"note,omitempty"`
+	// ApprovalID names the request holding a pending_approval item.
+	ApprovalID string `json:"approval_id,omitempty"`
 }
 
 type templateProtectReport struct {
@@ -352,26 +358,51 @@ func (rt *Router) applyTemplateProtection(r *http.Request, p templateProtectRequ
 		if it.Status != "" {
 			continue
 		}
-		it.Status, it.Reason = rt.scheduleProtectItem(r, *it, rep.Target.ID, p)
+		it.Status, it.Reason, it.ApprovalID = rt.scheduleProtectItem(r, *it, rep.Target.ID, p)
 	}
 	return &rep
 }
 
-func (rt *Router) scheduleProtectItem(r *http.Request, it templateProtectItem, targetID string, p templateProtectRequest) (status, reason string) {
+func (rt *Router) scheduleProtectItem(r *http.Request, it templateProtectItem, targetID string, p templateProtectRequest) (status, reason, approvalID string) {
 	base := "/api/v1/apps/" + url.PathEscape(it.App)
 	path := base + "/volumes/" + url.PathEscape(it.Name) + "/backup-schedule"
 	if it.Kind == protectKindComposeDatabase {
 		path = base + "/compose-db-services/" + url.PathEscape(it.Name) + "/backup-schedule"
 	}
 	code, body, err := rt.callAsCaller(r, http.MethodPut, path, setVolumeBackupScheduleRequest{TargetID: targetID, Schedule: p.Schedule, Retain: p.Retain, RetainDays: p.RetainDays})
-	switch {
-	case err != nil:
+	if err != nil {
 		rt.logger.Error("api: template protect: schedule call failed", slog.String("app", it.App), slog.String("name", it.Name), slog.String("error", err.Error()))
-		return protectStatusFailed, "could not schedule this backup"
-	case code == http.StatusOK:
-		return protectStatusCreated, ""
-	case code == http.StatusForbidden:
-		return protectStatusDenied, errorMessage(body, code)
+		return protectStatusFailed, "could not schedule this backup", ""
 	}
-	return protectStatusFailed, errorMessage(body, code)
+	return protectOutcome(code, body)
+}
+
+// protectOutcome maps a schedule call's response to an item status.
+func protectOutcome(code int, body []byte) (status, reason, approvalID string) {
+	switch code {
+	case http.StatusOK:
+		return protectStatusCreated, "", ""
+	case http.StatusAccepted:
+		return protectStatusPendingApproval, protectReasonPendingApproval, heldApprovalID(body)
+	case http.StatusForbidden:
+		return protectStatusDenied, errorMessage(body, code), ""
+	}
+	return protectStatusFailed, errorMessage(body, code), ""
+}
+
+// heldApprovalID reads the id from either 202 shape; empty when the body names none.
+func heldApprovalID(body []byte) string {
+	var held struct {
+		ApprovalID      string `json:"approval_id"`
+		PendingApproval *struct {
+			ID string `json:"id"`
+		} `json:"pending_approval"`
+	}
+	if err := json.Unmarshal(body, &held); err != nil {
+		return ""
+	}
+	if held.PendingApproval != nil {
+		return held.PendingApproval.ID
+	}
+	return held.ApprovalID
 }

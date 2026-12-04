@@ -190,6 +190,7 @@
     "addTarget": "Añadir uno",
     "localOnly": "Solo almacenamiento local: si se pierde esa máquina, se pierden las copias.",
     "nodeOnly": "Solo disco de un nodo: si se pierde ese nodo, se pierden estas copias.",
+    "approvalId": "Solicitud de aprobación: {{id}}",
     "nothing": "Esta plantilla no guarda datos que copiar.",
     "unreported": "El servidor no informó de ninguna copia; da por hecho que no se programó nada.",
     "missed_one": "{{count}} elemento no tiene copia. {{reason}}",
@@ -205,7 +206,8 @@
       "gap": "sin destino",
       "denied": "no permitido",
       "failed": "falló",
-      "not_covered": "no cubierto"
+      "not_covered": "no cubierto",
+      "pending_approval": "pendiente de aprobación"
     }
   }
 }

@@ -36,6 +36,19 @@ func itemStatuses(items []templateProtectItem) map[string]int {
 	return out
 }
 
+func TestTemplateProtectOutcome_PendingApproval(t *testing.T) {
+	for body, want := range map[string]string{
+		`{"pending_approval":{"id":"da_1"}}`: "da_1",
+		`{"approval_id":"ap_2"}`:             "ap_2",
+		`{"status":"held"}`:                  "",
+	} {
+		status, reason, id := protectOutcome(http.StatusAccepted, []byte(body))
+		if status != protectStatusPendingApproval || reason == "" || id != want {
+			t.Errorf("protectOutcome(%s) = %q, %q, %q", body, status, reason, id)
+		}
+	}
+}
+
 func TestTemplateInstallProtect_PlanThenApply(t *testing.T) {
 	rt, db := newTestRouterWithComposeSecrets(t)
 	cookie := loginTestSession(t, rt, db)

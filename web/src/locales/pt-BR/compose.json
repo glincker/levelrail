@@ -191,6 +191,7 @@
     "addTarget": "Adicionar um",
     "localOnly": "Apenas armazenamento local: se essa máquina for perdida, os backups também serão.",
     "nodeOnly": "Somente no disco de um nó: se esse nó for perdido, os backups se perdem.",
+    "approvalId": "Solicitação de aprovação: {{id}}",
     "nothing": "Este modelo não guarda dados para backup.",
     "unreported": "O servidor não informou nenhum backup, considere que nada foi agendado.",
     "missed_one": "{{count}} item não tem backup. {{reason}}",
@@ -206,7 +207,8 @@
       "gap": "sem destino",
       "denied": "não permitido",
       "failed": "falhou",
-      "not_covered": "não coberto"
+      "not_covered": "não coberto",
+      "pending_approval": "aguardando aprovação"
     }
   }
 }

@@ -133,7 +133,13 @@ export interface TemplateInstallInput {
 }
 
 export type TemplateProtectStatus =
-  'planned' | 'created' | 'gap' | 'denied' | 'failed' | 'not_covered'
+  | 'planned'
+  | 'created'
+  | 'gap'
+  | 'denied'
+  | 'failed'
+  | 'not_covered'
+  | 'pending_approval'
 
 export interface TemplateProtectItem {
   kind: 'volume' | 'compose_database' | 'host_directory'
@@ -141,6 +147,7 @@ export interface TemplateProtectItem {
   name: string
   status: TemplateProtectStatus
   reason?: string
+  approval_id?: string
 }
 
 export interface TemplateProtection {
