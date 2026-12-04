@@ -318,9 +318,19 @@
   },
   "otherWays": {
     "title": "Outras formas de entrar",
-    "noChannel": "Nenhum código de acesso pode chegar a alguém aqui ainda: o e-mail não está configurado e nenhum painel está aberto. Use sua senha, seu terminal ou o servidor.",
+    "noEmail": "O e-mail não está configurado aqui, então um código de acesso só chega a um painel já conectado. Caso contrário, use sua senha, seu terminal ou o host do servidor.",
     "desktop": "Entrar com este Mac",
     "terminal": "Em um terminal já conectado, execute:",
     "host": "Sem acesso? Quem tem acesso ao servidor pode recuperar a conta, veja o link de ajuda abaixo."
+  },
+  "link": {
+    "confirmTitle": "Entrar como {{email}}?",
+    "confirmBody": "Continue apenas se você mesmo criou este link.",
+    "confirm": "Entrar",
+    "cancel": "Cancelar",
+    "switchTitle": "Mudar para {{email}}?",
+    "switchBody": "Este navegador está conectado como {{current}}. Este link entra em outra conta, {{email}}. Ao mudar, sua sessão atual é encerrada.",
+    "switch": "Trocar de conta",
+    "stay": "Continuar conectado"
   }
 }

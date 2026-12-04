@@ -312,9 +312,19 @@
   },
   "otherWays": {
     "title": "Other ways to sign in",
-    "noChannel": "No sign-in code can reach anyone here yet: email is not set up and no dashboard is open. Use your password, your terminal or the server host.",
+    "noEmail": "Email is not set up here, so a sign-in code only reaches a dashboard that is already signed in. Otherwise use your password, your terminal or the server host.",
     "desktop": "Sign in with this Mac",
     "terminal": "From a terminal that is already signed in, run:",
     "host": "Locked out? Anyone with access to the server host can recover the account, see the help link below."
+  },
+  "link": {
+    "confirmTitle": "Sign in as {{email}}?",
+    "confirmBody": "Only continue if you made this link yourself.",
+    "confirm": "Sign in",
+    "cancel": "Cancel",
+    "switchTitle": "Switch to {{email}}?",
+    "switchBody": "This browser is signed in as {{current}}. This link signs in a different account, {{email}}. Switching ends your current session.",
+    "switch": "Switch account",
+    "stay": "Stay signed in"
   }
 }

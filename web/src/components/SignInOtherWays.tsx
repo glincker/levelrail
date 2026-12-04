@@ -21,9 +21,9 @@ export function SignInOtherWays() {
       <h2 id="other-ways-title" className="text-xs font-medium text-foreground">
         {t('otherWays.title')}
       </h2>
-      {options.data?.code_deliverable === false ? (
+      {options.data?.code_login && options.data.email_configured === false ? (
         <p role="status" className="text-xs text-muted-foreground">
-          {t('otherWays.noChannel')}
+          {t('otherWays.noEmail')}
         </p>
       ) : null}
       {isDesktopShell() ? (

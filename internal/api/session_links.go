@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -150,6 +149,21 @@ func (rt *Router) handleConsumeSessionLinkGET(w http.ResponseWriter, _ *http.Req
 	writeError(w, http.StatusMethodNotAllowed, "session links are redeemed with POST /api/v1/auth/session-links/consume and the token in the JSON body")
 }
 
+type sessionLinkBody struct {
+	Token         string `json:"token"`
+	Confirm       bool   `json:"confirm"`
+	SwitchAccount bool   `json:"switch_account"`
+}
+
+func decodeSessionLinkBody(w http.ResponseWriter, r *http.Request) (sessionLinkBody, bool) {
+	var body sessionLinkBody
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || body.Token == "" {
+		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
+		return body, false
+	}
+	return body, true
+}
+
 // handleConsumeSessionLink handles POST
 // /api/v1/auth/session-links/consume (token in the JSON body, never a URL
 // path, so it stays out of access logs): unauthenticated by
@@ -162,31 +176,33 @@ func (rt *Router) handleConsumeSessionLink(w http.ResponseWriter, r *http.Reques
 	if !rt.allowTokenRedeem(w, r, "session-link-consume") {
 		return
 	}
-	var body struct {
-		Token string `json:"token"`
+	if crossOriginRequest(r) {
+		writeError(w, http.StatusForbidden, "cross-origin request rejected")
+		return
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || body.Token == "" {
-		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
+	body, ok := decodeSessionLinkBody(w, r)
+	if !ok {
 		return
 	}
 	token := body.Token
-
-	rec, err := rt.sessionLinkTokens.GetSessionLinkTokenByHash(r.Context(), hashToken(token))
-	if errors.Is(err, store.ErrSessionLinkTokenNotFound) {
-		rt.consumeLibSessionLink(w, r, token)
-		return
-	}
+	target, ok, err := rt.sessionLinkTarget(r.Context(), token)
 	if err != nil {
-		rt.internalError(w, "api: consume session link: load token failed", err)
+		rt.internalError(w, "api: consume session link: load link failed", err)
 		return
 	}
-	if rec.UsedAt != nil || time.Now().After(rec.ExpiresAt) {
+	if !ok {
 		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
 		return
 	}
-
-	selfLink := strings.HasPrefix(rec.ID, signInLinkIDPrefix)
-	if selfLink && refuseUnsafeSignInPOST(w, r) {
+	replaced, ok := rt.allowSessionLinkUse(w, r, target, body)
+	if !ok {
+		return
+	}
+	rec := target.pinned
+	if rec == nil {
+		if rt.consumeLibSessionLink(w, r, token) && replaced != "" {
+			rt.sessions.revoke(replaced)
+		}
 		return
 	}
 
@@ -202,23 +218,16 @@ func (rt *Router) handleConsumeSessionLink(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if rec.PrincipalType == store.PrincipalTypeUser {
-		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
-		return
-	}
-
-	if _, usable, _ := rt.pinnedOrigin(r.Context(), rec.PrincipalID); !usable {
-		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
-		return
-	}
-
 	sessionToken, err := rt.sessions.createPinned(rec.PrincipalID, rec.Abilities, rec.DisplayName)
 	if err != nil {
 		rt.internalError(w, "api: consume session link: create pinned session failed", err)
 		return
 	}
+	if replaced != "" {
+		rt.sessions.revoke(replaced)
+	}
 	setSessionCookie(w, r, sessionToken, time.Now().Add(rt.sessions.ttl))
-	if selfLink {
+	if target.confirmRequired {
 		rt.auditSignInLink(r.Context(), r, rec.PrincipalID, rec.DisplayName, store.AuditActionSignInLinkUse, rec.ID, http.StatusOK)
 	}
 	// Email has no real meaning for a token principal (there is no user

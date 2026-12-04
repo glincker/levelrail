@@ -70,7 +70,7 @@ func TestSignInLink_SingleUseAndNeverWiderThanToken(t *testing.T) {
 	if crossRec.Code != http.StatusForbidden {
 		t.Fatalf("cross origin consume = %d", crossRec.Code)
 	}
-	first := consumeSessionLinkRequest(t, rt, secret)
+	first := postSessionLink(rt, "consume", secret, `,"confirm":true`)
 	if first.Code != http.StatusOK {
 		t.Fatalf("consume = %d: %s", first.Code, first.Body.String())
 	}
@@ -82,7 +82,7 @@ func TestSignInLink_SingleUseAndNeverWiderThanToken(t *testing.T) {
 	if writeRec.Code != http.StatusForbidden {
 		t.Fatalf("read token session reached a root route: %d", writeRec.Code)
 	}
-	if again := consumeSessionLinkRequest(t, rt, secret); again.Code != http.StatusBadRequest {
+	if again := postSessionLink(rt, "consume", secret, `,"confirm":true`); again.Code != http.StatusBadRequest {
 		t.Fatalf("second consume = %d", again.Code)
 	}
 }
@@ -119,26 +119,17 @@ func TestSignInLink_RateLimited(t *testing.T) {
 	}
 }
 
-func TestSignInOptions_CodeNeedsADeliveryChannel(t *testing.T) {
+// The public options must not reveal whether anyone is signed in here.
+func TestSignInOptions_SameWithAndWithoutALiveSession(t *testing.T) {
 	h := newCodeHarness(t, false)
 	h.rt.emailSender = nil
 	if _, err := h.db.ExecContext(context.Background(), "DELETE FROM theauth_sessions"); err != nil {
 		t.Fatal(err)
 	}
-	deliverable := func() bool {
-		rec := h.send(http.MethodGet, "/api/v1/auth/login-options", "", "")
-		var out loginOptionsResponse
-		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
-			t.Fatal(err)
-		}
-		return out.CodeDeliverable
-	}
-	if deliverable() {
-		t.Fatal("no email and no session, want not deliverable")
-	}
+	before := h.send(http.MethodGet, "/api/v1/auth/login-options", "", "").Body.String()
 	h.userSession()
-	if !deliverable() {
-		t.Fatal("an open session can receive a code")
+	if after := h.send(http.MethodGet, "/api/v1/auth/login-options", "", "").Body.String(); after != before {
+		t.Fatalf("options leak session state: %s then %s", before, after)
 	}
 }
 
@@ -156,7 +147,7 @@ func TestSignInLink_RouteMintedToken(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("mint = %d: %s", rec.Code, rec.Body.String())
 	}
-	if got := consumeSessionLinkRequest(t, h.rt, signInLinkSecret(t, rec)); got.Code != http.StatusOK {
+	if got := postSessionLink(h.rt, "consume", signInLinkSecret(t, rec), `,"confirm":true`); got.Code != http.StatusOK {
 		t.Fatalf("consume = %d: %s", got.Code, got.Body.String())
 	}
 }

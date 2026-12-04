@@ -155,23 +155,47 @@ export async function register(
   return (await res.json()) as AuthUser
 }
 
-// consumeSessionLink calls POST
-// /api/v1/auth/session-links/consume (internal/api/session_links.go's
-// handleConsumeSessionLink): a single-use, ~2-minute-TTL token minted by
-// POST /api/v1/auth/session-links, exchanged here for a real session the
-// same way login() does, no password involved. Same response shape as
-// login/register, so LoginScreen reuses setStoredUsername/goAfterLogin
-// on success.
-export async function consumeSessionLink(token: string): Promise<AuthUser> {
-  const res = await fetch('/api/v1/auth/session-links/consume', {
+export interface SessionLinkPreview {
+  email: string
+  confirm_required: boolean
+  different_account: boolean
+  current_email?: string
+}
+
+export interface SessionLinkRedeem {
+  token: string
+  confirm?: boolean
+  switchAccount?: boolean
+}
+
+async function postSessionLink<T>(verb: string, body: object): Promise<T> {
+  const res = await fetch(`/api/v1/auth/session-links/${verb}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token }),
+    body: JSON.stringify(body),
   })
   if (!res.ok) {
-    await throwAuthError(res, `session link consume failed: ${res.status}`)
+    await throwAuthError(res, `session link ${verb} failed: ${res.status}`)
   }
-  return (await res.json()) as AuthUser
+  return (await res.json()) as T
+}
+
+// previewSessionLink asks the server whose account a link signs in to, without using it.
+export function previewSessionLink(token: string) {
+  return postSessionLink<SessionLinkPreview>('preview', { token })
+}
+
+// consumeSessionLink exchanges a one-time link for a session, same response shape as login.
+export function consumeSessionLink({
+  token,
+  confirm,
+  switchAccount,
+}: SessionLinkRedeem) {
+  return postSessionLink<AuthUser>('consume', {
+    token,
+    confirm,
+    switch_account: switchAccount,
+  })
 }
 
 // Deliberately ignores the response status: the UI's goal state (no
@@ -300,9 +324,14 @@ export function useFinishSignIn() {
 export function useConsumeSessionLink() {
   const navigate = useNavigate()
   const router = useRouter()
-  return useMutation<AuthUser, ApiError, string>({
+  const queryClient = useQueryClient()
+  return useMutation<AuthUser, ApiError, SessionLinkRedeem>({
     mutationFn: consumeSessionLink,
-    onSuccess: (user) => {
+    onSuccess: (user, { switchAccount }) => {
+      // Nothing fetched for the previous account may outlive a switch.
+      if (switchAccount) {
+        clearSessionCache(queryClient)
+      }
       setStoredUsername(user.username)
       goAfterLogin(navigate, router)
     },

@@ -23,9 +23,12 @@ void testI18n.use(initReactI18next).init({
 
 type DesktopWindow = Window & { __LEVELRAIL_DESKTOP__?: unknown }
 
-function renderWays(deliverable: boolean) {
+function renderWays(emailConfigured: boolean) {
   const client = new QueryClient()
-  client.setQueryData(signInKeys.options, { code_deliverable: deliverable })
+  client.setQueryData(signInKeys.options, {
+    code_login: true,
+    email_configured: emailConfigured,
+  })
   return render(
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={testI18n}>
@@ -48,7 +51,7 @@ describe('SignInOtherWays', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  it('asks the desktop app through the fragment and explains a missing channel', () => {
+  it('asks the desktop app through the fragment and explains missing email', () => {
     ;(window as DesktopWindow).__LEVELRAIL_DESKTOP__ = true
     renderWays(false)
     expect(screen.getByRole('status')).toBeTruthy()

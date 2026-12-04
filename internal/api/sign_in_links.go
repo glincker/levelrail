@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -11,7 +10,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// signInLinkIDPrefix marks links a CLI made for its own account; their redemption is same-origin only.
+// signInLinkIDPrefix marks links any account can make; redeeming one needs an explicit same-origin confirmation.
 const signInLinkIDPrefix = "sil_"
 
 const signInLinkAuditPrefix = "sign-in-link:"
@@ -84,11 +83,12 @@ func (rt *Router) handleMintSignInLink(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().UTC()
 	link := store.SessionLinkToken{
 		ID: id, PrincipalType: store.PrincipalTypeToken, PrincipalID: rec.ID,
-		Abilities: rec.Abilities, DisplayName: user.DisplayName, TokenHash: hashToken(plaintext),
+		Abilities: rec.Abilities, DisplayName: user.Email, TokenHash: hashToken(plaintext),
 		CreatedAt: now, ExpiresAt: now.Add(ttl),
 	}
+	// Never the editable display name: this names the session and the audit actor.
 	if link.DisplayName == "" {
-		link.DisplayName = user.Email
+		link.DisplayName = rec.Name
 	}
 	if err := rt.sessionLinkTokens.SaveSessionLinkToken(ctx, link); err != nil {
 		rt.internalError(w, "api: sign-in link: save failed", err)
@@ -103,21 +103,4 @@ func (rt *Router) handleMintSignInLink(w http.ResponseWriter, r *http.Request) {
 
 func (rt *Router) auditSignInLink(ctx context.Context, r *http.Request, tokenID, tokenName, action, linkID string, status int) {
 	rt.auditSignIn(ctx, r, signInActor{kind: "token", id: tokenID, name: tokenName}, action, signInLinkAuditPrefix+linkID, status)
-}
-
-// codeDeliverable reports whether a sign-in code could reach anyone here. It is
-// instance wide on purpose, so it says nothing about any one account.
-func (rt *Router) codeDeliverable(ctx context.Context) bool {
-	if rt.emailReady(ctx) {
-		return true
-	}
-	if rt.libSessions == nil {
-		return true
-	}
-	live, err := rt.libSessions.AnyLive(ctx)
-	if err != nil {
-		rt.logger.Warn("api: login options: live session check failed", slog.String("error", err.Error()))
-		return true
-	}
-	return live
 }

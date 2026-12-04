@@ -733,6 +733,9 @@ func (rt *Router) pinnedSessionFor(r *http.Request) (pinned session, found, usab
 		}
 		return session{}, true, false
 	}
+	if !rt.pinnedInstanceOK(r, pinned.userID) {
+		return session{}, true, false
+	}
 	// Abilities follow the owner on every use, so an ended grant removes them at once.
 	pinned.pinnedAbilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, pinned.pinnedAbilities)
 	return pinned, true, true
