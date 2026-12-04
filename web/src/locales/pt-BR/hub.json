@@ -1,6 +1,6 @@
 {
   "title": "Hub",
-  "description": "Deploys recentes, execuções de pipelines e nós de build em uma só visão.",
+  "description": "O que está em execução, o que espera e por quê, e o que mudou recentemente.",
   "filters": {
     "label": "Filtrar o hub",
     "app": "App",
@@ -73,5 +73,71 @@
   "jobs": {
     "toggle": "Jobs ({{count}})",
     "label": "Jobs de {{app}}"
+  },
+  "views": {
+    "label": "Visão do hub",
+    "queue": "Fila",
+    "recent": "Recentes",
+    "runners": "Executores"
+  },
+  "queue": {
+    "title": "Fila",
+    "summary": "{{running}} em execução, {{waiting}} aguardando, {{used}} de {{total}} vagas de build em uso.",
+    "held": "A fila de build está retida.",
+    "truncated": "Apenas parte do trabalho pendente é listada.",
+    "empty": "Nada em execução ou aguardando",
+    "emptyDescription": "Builds, deploys e jobs de pipeline aparecem aqui enquanto não terminam.",
+    "noMatch": "Nenhum trabalho corresponde a estes filtros",
+    "cancel": "Cancelar",
+    "until": "até {{time}}",
+    "type": {
+      "build": "Build",
+      "deploy": "Deploy",
+      "pipeline_run": "Execução de pipeline",
+      "pipeline_job": "Job de pipeline"
+    },
+    "state": {
+      "running": "Em execução",
+      "waiting": "Aguardando"
+    },
+    "blocker": {
+      "slot": "Aguardando uma vaga de build",
+      "project_slot": "Aguardando uma vaga de build do projeto",
+      "memory_pressure": "Retido por pressão de memória",
+      "queue_paused": "A fila de build está retida",
+      "freeze": "Janela de congelamento",
+      "approval": "Aguardando aprovação",
+      "runner": "Aguardando um executor",
+      "app_busy": "Atrás do deploy atual deste app",
+      "concurrency": "Atrás de outra execução do mesmo grupo de concorrência",
+      "dependency": "Aguardando jobs anteriores",
+      "held": "Retido",
+      "starting": "Iniciando"
+    },
+    "filters": {
+      "blocker": "Bloqueio",
+      "project": "Projeto",
+      "all": "Todos"
+    },
+    "confirm": {
+      "title": "Cancelar o trabalho em {{app}}?",
+      "deploy": "O deploy para. Um deploy que já recebe tráfego não pode ser cancelado.",
+      "pipeline": "A execução ou o job é cancelado, junto com os jobs que dependem dele.",
+      "confirm": "Cancelar",
+      "keep": "Manter em execução"
+    }
+  },
+  "runners": {
+    "status": {
+      "ready": "Pronto",
+      "busy": "Ocupado",
+      "offline": "Offline",
+      "draining": "Esvaziando",
+      "pressure": "Sob pressão"
+    },
+    "jobs_one": "{{count}} job de pipeline",
+    "jobs_other": "{{count}} jobs de pipeline",
+    "jobs_many": "{{count}} jobs de pipeline",
+    "pressure": "Pressão: {{level}}"
   }
 }
