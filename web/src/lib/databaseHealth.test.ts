@@ -18,6 +18,10 @@ describe('databaseHealth', () => {
     expect(databaseHealth({ provision_state: 'failed' }, []).state).toBe(
       'attention',
     )
+    expect(
+      databaseHealth({ suspended: true, sleeping: true }, [cond('False')])
+        .state,
+    ).toBe('asleep')
     expect(databaseHealth({ suspended: true }, [cond('True')])).toEqual({
       state: 'stopped',
       action: 'start',

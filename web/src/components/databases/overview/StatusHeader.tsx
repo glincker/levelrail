@@ -19,6 +19,7 @@ import { DatabaseAlertsChip } from '../monitoring/DatabaseAlertsChip'
 const TONE_BY_STATE: Record<HealthState, Tone> = {
   healthy: 'success',
   settingUp: 'info',
+  asleep: 'neutral',
   stopped: 'neutral',
   attention: 'danger',
 }

@@ -87,6 +87,7 @@ describe('filterDatabases', () => {
       healthy: 2,
       attention: 1,
       reconciling: 0,
+      asleep: 0,
       stopped: 1,
     })
   })
