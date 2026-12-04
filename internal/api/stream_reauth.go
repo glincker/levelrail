@@ -56,6 +56,10 @@ func (rt *Router) resolveCaller(ctx context.Context, r *http.Request) (principal
 		}
 		return store.PrincipalTypeUser, userID, user.Abilities, nil
 	}
+	// r's own context may be done by now, so the re-check runs on ctx.
+	if pinned, ok := rt.currentPinnedSession(r.WithContext(ctx)); ok {
+		return store.PrincipalTypeToken, pinned.userID, pinned.pinnedAbilities, nil
+	}
 	token, ok := bearerToken(r)
 	if !ok {
 		return "", "", nil, errCallerGone

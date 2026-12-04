@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -60,7 +61,7 @@ func (rt *Router) refuseStaticSiteAction(w http.ResponseWriter, r *http.Request,
 	if !rt.isStaticSiteApp(r.Context(), name) {
 		return false
 	}
-	writeError(w, http.StatusConflict, "a static site has no container to "+action+"; redeploy it instead (Redeploy in Pages, or levelrail pages deploy)")
+	writeError(w, http.StatusConflict, "a static site has no container to "+action+"; redeploy it instead (Redeploy in Pages, or "+brand.DefaultClientCommand()+" pages deploy)")
 	return true
 }
 

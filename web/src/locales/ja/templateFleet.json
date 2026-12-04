@@ -1,0 +1,34 @@
+{
+  "title_other": "{{count}} 件のアプリにテンプレートの更新があります",
+  "upToDate": "テンプレートのアプリは最新です",
+  "listLabel": "テンプレートの更新があるアプリ",
+  "upgrade": "アップグレード",
+  "upgradeApp": "{{app}} をアップグレード",
+  "bulk_other": "低リスクのアプリ {{count}} 件をアップグレード",
+  "bulkTitle": "低リスクのアプリをアップグレードしますか？",
+  "bulkBody": "各リリースは監視され、失敗した場合はロールバックされます。新しいボリュームのバックアップがないアプリは拒否されます。",
+  "willUpgrade": "{{app}}: アップグレードします",
+  "willSkip": "{{app}}: アップグレードしません。{{reason}}",
+  "starting": "開始しています",
+  "bulkStarted_other": "{{count}} 件のアップグレードを開始しました",
+  "recent": "最新のアップグレード実行",
+  "showAll": "{{count}} 件すべて表示",
+  "showFewer": "一部のみ表示",
+  "dismiss": "閉じる",
+  "planUnavailable": "{{app}} は現在アップグレードできません。詳細はアプリを開いて確認してください。",
+  "loadFailed": "テンプレートの更新を読み込めませんでした: {{message}}",
+  "risk": {
+    "none": "変更なし",
+    "low": "低リスク",
+    "medium": "中リスク",
+    "high": "高リスク"
+  },
+  "state": {
+    "watching": "アップグレード中",
+    "succeeded": "成功",
+    "rolled_back": "ロールバック済み",
+    "rollback_failed": "ロールバック拒否",
+    "refused": "拒否",
+    "interrupted": "中断"
+  }
+}

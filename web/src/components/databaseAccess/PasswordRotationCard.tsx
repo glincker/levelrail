@@ -88,7 +88,8 @@ function ScheduleForm({
 /** PasswordRotationCard shows the owner password's age and rotates it with a preview of the apps that restart. */
 export function PasswordRotationCard({
   databaseName,
-}: Readonly<{ databaseName: string }>) {
+  engine,
+}: Readonly<{ databaseName: string; engine?: string }>) {
   const { t } = useTranslation('databaseAccess')
   const { data: status } = useDatabasePasswordRotation(databaseName)
   const rotate = useRotateDatabasePassword(databaseName)
@@ -138,6 +139,8 @@ export function PasswordRotationCard({
       : t('rotation.noRestart'),
     t('rotation.verifies'),
   ]
+  // DocumentDB's container is replaced so its probes carry the new password.
+  if (engine === 'documentdb') consequences.push(t('rotation.interruption'))
   if ((preview.data?.suspended_apps.length ?? 0) > 0) {
     consequences.push(
       t('rotation.suspended', {

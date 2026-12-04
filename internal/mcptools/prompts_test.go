@@ -53,7 +53,7 @@ func TestPromptsList(t *testing.T) {
 			t.Errorf("prompt %s has no description", p.Name)
 		}
 	}
-	for _, want := range []string{"diagnose_app", "plan_deploy", "explain_failed_deploy", "optimize_resources", "security_review", "migrate_from_coolify", "first_hour_setup"} {
+	for _, want := range []string{"diagnose_app", "plan_deploy", "explain_failed_deploy", "optimize_resources", "security_review", "migrate_from_coolify", "first_hour_setup", "first_run"} {
 		if !got[want] {
 			t.Errorf("prompt %s missing from list", want)
 		}

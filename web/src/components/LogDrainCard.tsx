@@ -27,7 +27,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { useClearLogDrain, useSetLogDrain } from '../queries/apps'
 import { useLogDrainFields } from '../queries/useBackupTargetFields'
-import type { AppDetail, LogDrainType } from '../types/appDetail'
+import type { AppDetail, LogDrainInput, LogDrainType } from '../types/appDetail'
 
 // Configure/remove card for PUT/DELETE /api/v1/apps/{name}/log-drain
 // (internal/api/apps_log_drain.go): forwards this app's container logs
@@ -45,7 +45,27 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
   const clearLogDrain = useClearLogDrain()
   const pending = setLogDrain.isPending || clearLogDrain.isPending
 
-  function handleSave(enabled: boolean) {
+  // On an existing drain only edited fields go out, so a paused drain stays
+  // paused and a redacted target is never written back.
+  function changes(): Partial<LogDrainInput> {
+    const next: Partial<LogDrainInput> = {
+      type,
+      target: target.trim(),
+      header_name: type === 'http' ? headerName.trim() : '',
+      header_value: headerValue,
+    }
+    if (!existing) return { ...next, enabled: true }
+    if (next.type === existing.type) delete next.type
+    if (next.target === existing.target) delete next.target
+    if (next.header_name === (existing.header_name ?? '')) {
+      delete next.header_name
+    }
+    if (!next.header_value) delete next.header_value
+    return next
+  }
+
+  function handleSave() {
+    const enabled = existing?.enabled ?? true
     if (type === 'http' && !target.trim()) {
       toast.add({
         title: 'Target required.',
@@ -57,13 +77,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
     setLogDrain.mutate(
       {
         name: app.name,
-        drain: {
-          type,
-          target: target.trim(),
-          enabled,
-          header_name: type === 'http' ? headerName.trim() : '',
-          header_value: headerValue,
-        },
+        drain: changes(),
       },
       {
         onSuccess: () => {
@@ -141,7 +155,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                 setLogDrain.mutate(
                   {
                     name: app.name,
-                    drain: { ...existing, enabled: checked },
+                    drain: { enabled: checked },
                   },
                   {
                     onError: (error) => {
@@ -254,7 +268,7 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
               type="button"
               size="sm"
               disabled={pending}
-              onClick={() => handleSave(true)}
+              onClick={handleSave}
             >
               <ExternalLinkGlassIcon className="size-5" aria-hidden="true" />
               {setLogDrain.isPending

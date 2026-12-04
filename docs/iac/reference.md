@@ -80,7 +80,7 @@ No fields.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `spec.backup` | object | no | Scheduled backups of the database to an existing backup target. Removing the block does not clear a live schedule. |
-| `spec.engine` | `postgres`, `redis`, `mysql`, `mongodb`, `mariadb`, `keydb`, `clickhouse`, `dragonfly`, `valkey`, `meilisearch`, `qdrant`, `typesense`, `memcached` | yes | Database engine. |
+| `spec.engine` | `postgres`, `redis`, `mysql`, `mongodb`, `documentdb`, `dynamodb`, `mariadb`, `keydb`, `clickhouse`, `dragonfly`, `valkey`, `meilisearch`, `qdrant`, `typesense`, `memcached` | yes | Database engine. |
 | `spec.pooler` | object | no | Connection pooler in front of the database. |
 | `spec.project` | string | no | Name of the project the database belongs to. |
 | `spec.version` | string | no | Engine version. |
@@ -126,6 +126,7 @@ No fields.
 | `spec.service.ordered` | object | no | Reserved, not yet scheduled. Settings for workload: ordered. |
 | `spec.service.perNode` | object | no | Reserved, not yet scheduled. Settings for workload: per-node. |
 | `spec.service.port` | integer | no | Container port the service listens on. |
+| `spec.service.processes` | object | no | Named processes run from this one build: web, release (gates the rollout) and workers. |
 | `spec.service.published_ports` | list of object | no | Ports bound straight on the host, bypassing the proxy (for UDP). |
 | `spec.service.replicas` | integer | no | Number of container replicas to run. |
 | `spec.service.resources` | object | no | CPU, memory and GPU limits for each container. |
@@ -147,6 +148,9 @@ No fields.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `spec.app` | string | yes | Name of the app the domain points to. |
+| `spec.headers` | object | no | Header rules. Omit to leave unmanaged; a present section replaces the live one whole. |
+| `spec.redirect` | object | no | Redirect the whole domain. Omit to leave unmanaged. |
+| `spec.redirects` | object | no | Canonical redirects. Omit to leave unmanaged. |
 
 ## LoadBalancer
 

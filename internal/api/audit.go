@@ -285,6 +285,7 @@ func parseAuditLogQuery(w http.ResponseWriter, r *http.Request) (limit int, befo
 		ClientKind: r.URL.Query().Get("client_kind"),
 		Search:     strings.TrimSpace(r.URL.Query().Get("q")),
 		AgentName:  strings.TrimSpace(r.URL.Query().Get("agent")),
+		AgentID:    strings.TrimSpace(r.URL.Query().Get("agent_id")),
 		Action:     strings.TrimSpace(r.URL.Query().Get("action")),
 	}
 	filter.Actor = strings.TrimSpace(r.URL.Query().Get("actor"))

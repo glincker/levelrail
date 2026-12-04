@@ -73,7 +73,10 @@
       "nginx": "Static site",
       "postgres": "Database",
       "uptime-kuma": "Popular"
-    }
+    },
+    "actionsLabel": "Try one of these",
+    "database": "Create a database",
+    "agent": "Connect your AI tool"
   },
   "card": {
     "title": "Set up your dashboard",

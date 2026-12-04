@@ -32,10 +32,10 @@ type MongoResult struct {
 
 // mongoCmd runs mongosh in the container. Credentials come from the
 // container's own environment inside the script, never from an argument.
-func mongoCmd(timeout time.Duration) []string {
+func mongoCmd(timeout time.Duration, flags string) []string {
 	// timeout(1) makes a stuck exec end inside the container, not only on our side.
 	secs := max(1, int((timeout+time.Second-1)/time.Second))
-	return []string{"sh", "-c", fmt.Sprintf("exec timeout -k 2 %d mongosh --quiet --norc --file /dev/stdin", secs)}
+	return []string{"sh", "-c", fmt.Sprintf("exec timeout -k 2 %d mongosh --quiet --norc%s --file /dev/stdin", secs, flags)}
 }
 
 func jsLit(s string) string {
@@ -56,7 +56,7 @@ func mongoScript(req MongoRequest, p mongoParts) string {
 	b.WriteString(`var E=function(o){return EJSON.stringify(o,null,0,{relaxed:true});};`)
 	b.WriteString(`var P=function(o){var s=E(o);if(s.length>CELL){var i=E(o._id);print(i!==undefined&&i.length*4<CELL?E({_id:o._id,"__truncated":true,bytes:s.length}):E({"__truncated":true,bytes:s.length}));}else{print(s);}};`)
 	b.WriteString(`var EC=function(o){return EJSON.stringify(o,null,0,{relaxed:false});};`)
-	b.WriteString(`var DRAIN=function(cur){var n=0,last;while(cur.hasNext()){var d=cur.next();n++;if(n>L){print("` + mongoMoreMark + `");var c=last===undefined?undefined:EC(last);if(c!==undefined&&c.length*4<CELL){print("` + mongoLastPrefix + `"+c);}break;}last=d._id;P(d);}};`)
+	b.WriteString(`var DRAIN=function(cur){var n=0,last;while(cur.hasNext()){var d=cur.next();n++;if(n>L){var c=last===undefined?undefined:EC(last);if(c!==undefined&&c.length*4<CELL){print("` + mongoLastPrefix + `"+c);}print("` + mongoMoreMark + `");break;}last=d._id;P(d);}};`)
 	if req.Database != "" {
 		fmt.Fprintf(&b, `var D=db.getSiblingDB(%s);`, jsLit(req.Database))
 	}
@@ -115,13 +115,23 @@ func mongoOverviewScript(database string) string {
 		`print(JSON.stringify(o));});});if(left<=0){print("` + mongoMoreMark + `");}`
 }
 
+// invocation picks the command and script for the target; DocumentDB connects to its gateway from inside the script.
+func (t Target) invocation(q MongoQuery) ([]string, string) {
+	if t.Dialect != DialectDocumentDB {
+		return mongoCmd(t.Limits.Timeout, ""), q.script
+	}
+	connect := "var db=" + t.GatewayConnect + ";"
+	return mongoCmd(t.Limits.Timeout, " --nodb"), strings.Replace(q.script, "(function(){try{", "(function(){try{"+connect, 1)
+}
+
 // RunMongo executes a guard-approved query and collects its output lines.
 func (t Target) RunMongo(ctx context.Context, q MongoQuery) (MongoResult, error) {
 	ctx, cancel := context.WithTimeout(ctx, t.Limits.Timeout+timeoutMargin)
 	defer cancel()
 
 	start := time.Now()
-	rc, err := t.Exec.ExecWithInput(ctx, t.ContainerID, mongoCmd(t.Limits.Timeout), strings.NewReader(q.script))
+	cmd, script := t.invocation(q)
+	rc, err := t.Exec.ExecWithInput(ctx, t.ContainerID, cmd, strings.NewReader(script))
 	if err != nil {
 		return MongoResult{}, wrapExecError(ctx, err)
 	}

@@ -42,18 +42,18 @@ func printFleetResourceUsageTable(out io.Writer, usage fleetResourceUsageResourc
 	}
 
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NODE\tCPU\tMEMORY\tDISK")
+	_, _ = fmt.Fprintln(tw, "NODE\tCPU\tHOST BUSY\tSTEAL\tMEMORY\tDISK")
 	for _, n := range usage.Nodes {
 		local := ""
 		if n.IsLocal {
 			local = " (local)"
 		}
-		_, _ = fmt.Fprintf(tw, "%s%s\t%s\t%s\t%s\n",
-			n.Name, local, formatCPUPercent(n.CPUPercent),
+		_, _ = fmt.Fprintf(tw, "%s%s\t%s\t%s\t%s\t%s\t%s\n",
+			n.Name, local, formatCPUPercent(n.CPUPercent), formatCPUPercent(n.HostCPUBusyPercent), formatCPUPercent(n.HostCPUStealPercent),
 			formatMemoryUsage(n.MemoryUsageBytes, n.MemoryTotalBytes),
 			formatDiskUsage(n.DiskUsedBytes, n.DiskTotalBytes))
 	}
-	_, _ = fmt.Fprintf(tw, "FLEET (%d nodes)\t%s\t%s\t%s\n",
+	_, _ = fmt.Fprintf(tw, "FLEET (%d nodes)\t%s\t-\t-\t%s\t%s\n",
 		usage.Fleet.NodeCount, formatCPUPercent(usage.Fleet.TotalCPUPercent),
 		formatFleetPercent(usage.Fleet.MemoryUsedPercent, usage.Fleet.NodesWithMemoryCapacity, usage.Fleet.NodeCount),
 		formatFleetPercent(usage.Fleet.DiskUsedPercent, usage.Fleet.NodesWithDiskCapacity, usage.Fleet.NodeCount))

@@ -170,7 +170,7 @@ export function BenchmarksPage() {
         >
           <code className="text-xs break-all">
             {cliCommand(
-              brand.BinaryName,
+              brand,
               'bench chaos run all --repeat 5 --out results.json --upload',
             )}
           </code>

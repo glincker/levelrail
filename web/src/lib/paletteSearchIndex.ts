@@ -43,6 +43,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'action-nodes': 'server host machine vps node',
   'nav-projects': 'project group workspace environment',
   'nav-pipelines': 'pipeline ci workflow stages promote',
+  'nav-build-server':
+    'build server ci repository pipelines only runner jenkins import',
   'nav-models': 'ai llm model gpu',
   'nav-assistant': 'ai chat llm help assistant',
   'nav-console': 'terminal shell cli ssh exec',
@@ -103,7 +105,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
     'aws amazon cloud account link role iam cloudformation terraform external id least privilege',
   'settings-git-connections': 'git github gitlab repo repository source',
   'settings-github-app': 'github git repo repository app',
-  'settings-agents': 'agent node worker connect',
+  'settings-agents':
+    'agent ai identity identities mcp token claude codex cursor suspend revoke production connect',
   'settings-status-page': 'status uptime public page incident',
   'settings-updates': 'update upgrade version release',
   'settings-announcements':

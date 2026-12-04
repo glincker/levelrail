@@ -64,6 +64,19 @@
     "save": "Enregistrer",
     "saving": "Enregistrement...",
     "cancel": "Annuler",
-    "toast": "{{email}} a désormais le rôle {{role}}."
+    "toast": "{{email}} a désormais le rôle {{role}}.",
+    "durationLabel": "Durée",
+    "keep": "Conserver l'expiration actuelle",
+    "chooseDuration": "Choisissez une durée pour le nouveau rôle.",
+    "toastGrants": "Environnements de {{email}} enregistrés.",
+    "permanent": "Permanent",
+    "hour1": "1 heure",
+    "hours8": "8 heures",
+    "hours24": "24 heures",
+    "days7": "7 jours",
+    "durationHint": "Le rôle précédent revient à la fin du délai.",
+    "until": "Temporaire jusqu'au {{time}}",
+    "toastTimed": "{{email}} est {{role}} pour une durée limitée.",
+    "stepUp": "Confirmez votre identité pour modifier ce rôle."
   }
 }

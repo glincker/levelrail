@@ -32,3 +32,19 @@ func recoverInterruptedDeploys(ctx context.Context, db *store.DB, logger *slog.L
 		}
 	}
 }
+
+// recoverInterruptedTemplateUpgrades closes upgrade runs nobody is watching any more.
+// Failures are logged, never fatal.
+func recoverInterruptedTemplateUpgrades(ctx context.Context, db *store.DB, logger *slog.Logger) {
+	left, err := db.InterruptTemplateUpgradeRuns(ctx, time.Now())
+	if err != nil {
+		logger.Error("recover interrupted template upgrades", slog.String("error", err.Error()))
+	}
+	for _, r := range left {
+		logger.Warn("template upgrade interrupted by a control plane restart", slog.String("app", r.AppID))
+		e := store.AppEvent{AppName: r.AppID, Kind: store.AppEventDeployInterrupted, Actor: "system", Title: "Template upgrade interrupted by a control plane restart", Detail: r.Message}
+		if err := db.AddAppEvent(ctx, e); err != nil {
+			logger.Error("record interrupted template upgrade event", slog.String("error", err.Error()), slog.String("app", r.AppID))
+		}
+	}
+}

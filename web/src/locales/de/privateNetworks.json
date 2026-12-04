@@ -74,5 +74,15 @@
       "apps": "Apps",
       "mesh": "Privates Mesh"
     }
+  },
+  "names": {
+    "label": "DNS-Namen",
+    "copy": "Name {{name}} kopieren",
+    "copied": "{{name}} kopiert",
+    "group": "DNS-Namen von {{app}}",
+    "withheld": "Zurückgehalten (reserviert oder anderweitig belegt): {{names}}",
+    "remote": "Hier kein DNS-Name (läuft auf einem anderen Knoten): {{apps}}",
+    "none": "Noch kein DNS-Name: {{apps}}",
+    "denied": "Standardmäßig blockiert: Namen gelten für Apps, die eine Erlaubnisregel verbindet."
   }
 }

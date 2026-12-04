@@ -25,7 +25,7 @@ export function renderCli(ui: ReactNode) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  const brand = { BinaryName: 'testcli' } as Brand
+  const brand = { BinaryName: 'testcli', CLIShortName: 'testcli' } as Brand
   return render(
     <QueryClientProvider client={client}>
       <BrandContext.Provider value={brand}>

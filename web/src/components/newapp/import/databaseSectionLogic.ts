@@ -2,12 +2,19 @@ import type { DatabaseEdit } from '../../../lib/newApp'
 import type { DatabaseEngineInfo } from '../../../queries/databaseEngines'
 import {
   backupRetain,
+  isReservedName,
   scheduleCron,
   suggestName,
 } from '../../databaseFlow/logic'
 
 /** Engines offered as one-click chips, in display order. */
-export const CHIP_ENGINES = ['postgres', 'mysql', 'redis', 'mongodb'] as const
+export const CHIP_ENGINES = [
+  'postgres',
+  'mysql',
+  'redis',
+  'mongodb',
+  'documentdb',
+] as const
 
 const ENV_VAR_BY_ENGINE: Record<string, string> = {
   postgres: 'DATABASE_URL',
@@ -18,6 +25,7 @@ const ENV_VAR_BY_ENGINE: Record<string, string> = {
   keydb: 'REDIS_URL',
   dragonfly: 'REDIS_URL',
   mongodb: 'MONGODB_URI',
+  documentdb: 'MONGODB_URI',
 }
 
 const NAME_MAX = 63
@@ -48,7 +56,9 @@ export function suggestDbName(
     .replace(/^-+|-+$/g, '')
   if (app === '') return suggestName(engine, taken)
   const room = NAME_MAX - engine.length - 4
-  return suggestName(`${app.slice(0, room)}-${engine}`, taken)
+  const candidate = `${app.slice(0, room)}-${engine}`
+  if (isReservedName(engine, candidate)) return suggestName(engine, taken)
+  return suggestName(candidate, taken)
 }
 
 export interface BackupTargetRef {

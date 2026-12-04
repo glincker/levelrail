@@ -136,12 +136,12 @@ func New(db *sql.DB, cfg Config) (*Engine, error) {
 		verify = base + "/device"
 	}
 	tcfg := theauth.Config{
-		CoreStorage:                   store,
+		CoreStorage:                   failureAwareStore{store},
 		BaseURL:                       base,
 		PathPrefix:                    cfg.PathPrefix,
 		CookieName:                    cookieName,
 		RateLimitPerIP:                cfg.RateLimitPerIP,
-		SecureCookie:                  strings.HasPrefix(base, "https://") || secureCookieForced(),
+		SecureCookie:                  strings.HasPrefix(base, "https://") || SecureCookieForced(),
 		SuppressSecureCookieWarning:   true,
 		SuppressTrustedProxiesWarning: true,
 		PasswordPolicy: theauth.PasswordPolicyConfig{
@@ -176,6 +176,7 @@ func New(db *sql.DB, cfg Config) (*Engine, error) {
 	sess := newSessions(db, cfg.Sessions)
 	applySessionsConfig(&tcfg, sess, store.ThrottleStore(), cfg.RateLimitPerEmail)
 	applyMFA(&tcfg, cfg)
+	applyMFAPolicy(&tcfg, store, cfg.MFA.Policy)
 	oauthRT := applyOAuth(&tcfg, cfg, db)
 	applyEnterprise(&tcfg, cfg)
 	var samlCert *x509.Certificate
@@ -232,7 +233,8 @@ func defaultIfEmpty(v, def string) string {
 // URL is plain http but a TLS-terminating proxy sits in front.
 const EnvCookieSecure = "APP_COOKIE_SECURE"
 
-func secureCookieForced() bool {
+// SecureCookieForced reports whether APP_COOKIE_SECURE asks for Secure session cookies.
+func SecureCookieForced() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(EnvCookieSecure))) {
 	case "1", "true", "yes", "on":
 		return true

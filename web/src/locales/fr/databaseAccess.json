@@ -352,6 +352,7 @@
     "scheduleSaving": "Enregistrement",
     "scheduleSaved": "Planification du renouvellement enregistrée",
     "scheduleNext": "Renouvelé automatiquement tous les {{days}} jours. Prochain le {{date}}.",
-    "scheduleOff": "Le renouvellement automatique est désactivé. Saisissez un nombre de jours pour l'activer."
+    "scheduleOff": "Le renouvellement automatique est désactivé. Saisissez un nombre de jours pour l'activer.",
+    "interruption": "La base de données redémarre une fois : les connexions sont brièvement coupées."
   }
 }

@@ -1,3 +1,5 @@
+import { useRuntimeSettings } from '../queries/runtimeSettings'
+import { CPU_ALERT_SETTINGS, settingNumber } from '../lib/cpuAlerts'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityGlassIcon } from '@thesvg/ui-react'
@@ -190,8 +192,26 @@ function ChartCard({
     return capRows(attachPrevious(filled, previous), MAX_CHART_POINTS)
   }, [merged, previous, zeroOnSleep, sleepSince, range, group.secondary])
 
+  const settings = useRuntimeSettings()
+  const cpuLimit =
+    group.titleKey === 'cpu'
+      ? settingNumber(
+          settings.data?.settings,
+          CPU_ALERT_SETTINGS['cpu-container'].percent,
+        )
+      : undefined
+
   return (
     <MetricChartCard
+      subtitle={group.titleKey === 'cpu' ? t('charts.cpuUnit') : undefined}
+      threshold={
+        cpuLimit === undefined
+          ? undefined
+          : {
+              value: cpuLimit,
+              label: t('charts.cpuAlertLine', { percent: cpuLimit }),
+            }
+      }
       title={t(`charts.${group.titleKey}`)}
       unit={group.unit}
       primaryLabel={t(`series.${group.primary.label}`)}

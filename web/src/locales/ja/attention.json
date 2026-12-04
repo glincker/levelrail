@@ -46,7 +46,7 @@
     "dismissed": "閉じました。記録は監査ログに残ります。",
     "viewAudit": "監査エントリを表示",
     "emptyTitle": "承認待ちのCLIログインはありません",
-    "emptyBody": "ターミナルで levelrail-cli auth login --device を実行すると、コードがここに表示されます。"
+    "emptyBody": "ターミナルで {{cliName}} auth login --device を実行すると、コードがここに表示されます。"
   },
   "panel": {
     "title": "要対応",

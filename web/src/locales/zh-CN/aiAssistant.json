@@ -9,5 +9,26 @@
     "reject": "拒绝",
     "actingAs": "正在以 {{user}} 身份操作",
     "actingAsWithAbility": "正在以 {{user}} 身份操作,权限:{{abilities}}"
+  },
+  "page": {
+    "title": "AI 助手",
+    "description": "读取日志、指标和部署历史。部署、回滚或重启之前总会先询问。",
+    "noProvider": "尚未配置 AI 提供商",
+    "noProviderBody": "在设置中添加你自己的 API 密钥即可开始对话。",
+    "configure": "配置 AI 助手"
+  },
+  "off": {
+    "title": "AI 助手未开启",
+    "points": {
+      "reads": "它读取应用、日志、指标和部署历史，并说明哪里出了问题。",
+      "confirms": "任何更改之前都会请你确认。",
+      "key": "模型提供商密钥由你自带。"
+    },
+    "askAdmin": "请让管理员开启它。",
+    "enable": "开启助手",
+    "enabling": "正在开启",
+    "enabled": "AI 助手已开启",
+    "error": "无法开启：{{message}}",
+    "agents": "改为连接你自己的 AI 工具"
   }
 }

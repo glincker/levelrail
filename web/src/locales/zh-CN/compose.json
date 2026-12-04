@@ -169,7 +169,7 @@
   "schedules": {
     "title": "计划任务",
     "description": "按 cron 计划在某个服务的容器内运行的命令。",
-    "empty": "还没有计划任务。请使用 levelrail-cli compose schedules add {{app}} <service> --schedule CRON -- CMD 添加。",
+    "empty": "还没有计划任务。请使用 {{cliName}} compose schedules add {{app}} <service> --schedule CRON -- CMD 添加。",
     "paused": "已暂停",
     "history": "历史",
     "noRuns": "尚无运行记录。",

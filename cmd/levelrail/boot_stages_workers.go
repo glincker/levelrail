@@ -25,6 +25,7 @@ import (
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/deployurls"
 	"github.com/glincker/levelrail/internal/dnszones"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
@@ -88,6 +89,8 @@ func (s *bootState) startTelemetry() {
 	}
 	startTelemetryMaintenance(ctx, telemetryDB, metricsCollectionInterval, tiers.RollupEvery, tiers.PruneEvery, intervals, logger)
 
+	s.startCPUTelemetry(telemetry.LocalNodeResourceID(meshLocalNodeID(meshCfg)), telemetryDB, metricsCollectionInterval)
+
 	// Needs the local node row from setupMesh; with mesh off there is no node to attribute samples to.
 	if meshCfg != nil {
 		// "node:" + id matches internal/api/node_metrics.go's own
@@ -122,7 +125,7 @@ func (s *bootState) startTelemetry() {
 			logger.Error("telemetry log collector stopped", slog.String("error", err.Error()))
 		}
 	}()
-	go wakeLogCollectorOnContainerEvents(ctx, client, logCollector)
+	go wakeLogCollectorOnContainerEvents(ctx, resilientEventSource{client, logger}, logCollector)
 	go runLogsRetentionSweep(ctx, telemetryDB, retentionSetting(s.apiRouter, runtimesettings.KeyLogsRetention, profileRetention), logger)
 
 	// A pure extra consumer of the log stream: never touches logCollector or its store writes.
@@ -158,7 +161,7 @@ func (s *bootState) startAlerting() {
 	// WithRecorder also persists restarts as a container_restart_count sample for the metrics dashboard.
 	restartTracker := alerting.NewRestartTracker().WithRecorder(telemetryDB, logger)
 	go func() {
-		if err := restartTracker.Run(ctx, client, db, restartTrackerResyncInterval, logger); err != nil && !errors.Is(err, context.Canceled) {
+		if err := restartTracker.Run(ctx, resilientEventSource{client, logger}, db, restartTrackerResyncInterval, logger); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("alerting restart tracker stopped", slog.String("error", err.Error()))
 		}
 	}()
@@ -243,7 +246,16 @@ func (s *bootState) startAlerting() {
 		}
 	}, db)
 	alertingEngine.SetDomainTraffic(apiRouter)
-	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, logger)
+	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
+	alertingEngine.SetLogHazards(apiRouter.HostLogHazards)
+	docker.SetLogReadLimits(liveLogReadLimits(apiRouter.RuntimeSettings))
+	alertingEngine.SetLocalCPUNode(meshLocalNodeID(meshCfg))
+	volumeInterval := func() time.Duration {
+		return apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyVolumesUsageSampleInterval)
+	}
+	// Slightly under the interval, so each sampler pass gets a fresh report and other readers share it.
+	client.SetVolumeSizeTTL(func() time.Duration { return volumeInterval() * 9 / 10 })
+	wireVolumeUsage(ctx, alertingEngine, client, db, telemetryDB, volumeInterval, logger)
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)
@@ -529,6 +541,12 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
+	go func() {
+		if err := apiRouter.RunAdvisorAutoApply(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("resource advisor auto apply stopped", slog.String("error", err.Error()))
+		}
+	}()
+
 	go apiRouter.RunCertWatchdog(ctx)
 
 	// Only checks when an operator has opted into auto_update_enabled.
@@ -556,6 +574,11 @@ func (s *bootState) startSchedulers() {
 	// Fallback for a PR-closed webhook that never arrived; needs no master key.
 	go sweepOrphanPreviewsOnce(ctx, logger, apiRouter)
 	go runStaticOrphanSweep(ctx, logger, apiRouter)
+	go func() {
+		if err := apiRouter.RunLANOpenSweeper(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("network opening sweeper stopped", slog.String("error", err.Error()))
+		}
+	}()
 	go func() {
 		if err := apiRouter.RunPreviewSweeper(ctx, previewSweepInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("preview sweeper stopped", slog.String("error", err.Error()))

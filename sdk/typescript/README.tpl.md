@@ -64,6 +64,15 @@ const created = await lr.tokens.createToken({ body: { name: "ci", abilities: ["r
 const all = await lr.tokens.listTokens();
 ```
 
+## Wait for a deploy and follow its log
+
+```ts
+for await (const entry of lr.followDeployLog("web")) process.stdout.write(`${entry.line}\n`);
+await lr.waitForDeploy("web", "latest", { timeoutMs: 600_000 });
+```
+
+`waitForDeploy` throws `DeployError` (with `reason` and `code`) when the deploy ends any other way than healthy, and `DeployTimeoutError` when time runs out. Pass a concrete deploy id when you have one. Known event type names are exported as `EventType`.
+
 ## Errors, retries, aborts
 
 - Non-2xx responses throw `LevelrailApiError` with `status`, `code`, `message`, `requestId` and `fix` from the API error body. Connection failures throw `LevelrailNetworkError`.

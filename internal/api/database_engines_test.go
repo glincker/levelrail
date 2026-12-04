@@ -58,7 +58,7 @@ func TestDatabaseEnginesRoute_RequireAuth(t *testing.T) {
 }
 
 // Not parallel: the experimental gate is process global.
-func TestDocumentDBHiddenWhileFlagOff(t *testing.T) {
+func TestDocumentDBNeedsNoFeatureFlag(t *testing.T) {
 	// Reset would leave every flag off for later tests; Set() is off now and restored after.
 	experimental.Set()
 	t.Cleanup(enableAllExperimental)
@@ -71,13 +71,14 @@ func TestDocumentDBHiddenWhileFlagOff(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
+	listed := map[string]bool{}
 	for _, e := range got {
-		if e.ID == "documentdb" {
-			t.Fatal("documentdb listed while the beta feature is off")
-		}
+		listed[e.ID] = true
 	}
-	err := validateDatabaseResource(databaseResource{Name: "docs", Engine: "documentdb", Version: "pg17-1.2.0"})
-	if err == nil {
-		t.Fatal("create must be rejected while the beta feature is off")
+	if !listed["documentdb"] || listed["dynamodb"] {
+		t.Fatalf("listed = %v, want documentdb without dynamodb", listed)
+	}
+	if err := validateDatabaseResource(databaseResource{Name: "docs", Engine: "documentdb", Version: "pg17-1.2.0"}); err != nil {
+		t.Fatalf("create must be accepted with every flag off: %v", err)
 	}
 }

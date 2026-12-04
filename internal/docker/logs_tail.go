@@ -18,7 +18,7 @@ var errTailFull = errors.New("log tail cap reached")
 
 // TailLogs returns the last lines of a container's combined output through the Engine API, without timestamps.
 func (c *Client) TailLogs(ctx context.Context, name string, lines int) (string, error) {
-	rc, err := c.cli.ContainerLogs(ctx, name, container.LogsOptions{
+	rc, err := c.openLogs(ctx, name, container.LogsOptions{
 		ShowStdout: true, ShowStderr: true, Tail: strconv.Itoa(lines),
 	})
 	if err != nil {

@@ -1,0 +1,26 @@
+{
+  "agent-core": {
+    "tools": 15,
+    "tokens": 2300,
+    "allTools": 15,
+    "allTokens": 2300
+  },
+  "full": {
+    "tools": 21,
+    "tokens": 2800,
+    "allTools": 264,
+    "allTokens": 31700
+  },
+  "read-only": {
+    "tools": 15,
+    "tokens": 1800,
+    "allTools": 213,
+    "allTokens": 22800
+  },
+  "standard": {
+    "tools": 19,
+    "tokens": 2500,
+    "allTools": 248,
+    "allTokens": 29300
+  }
+}

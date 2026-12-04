@@ -74,5 +74,15 @@
       "apps": "Aplicaciones",
       "mesh": "Malla privada"
     }
+  },
+  "names": {
+    "label": "Nombres DNS",
+    "copy": "Copiar el nombre {{name}}",
+    "copied": "{{name}} copiado",
+    "group": "Nombres DNS de {{app}}",
+    "withheld": "Retenidos (reservados o usados en otro lugar): {{names}}",
+    "remote": "Sin nombre DNS aquí (se ejecuta en otro nodo): {{apps}}",
+    "none": "Aún sin nombre DNS: {{apps}}",
+    "denied": "Denegación por defecto: los nombres se aplican a las apps unidas por una regla de permiso."
   }
 }

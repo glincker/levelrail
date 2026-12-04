@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -31,14 +32,14 @@ func TestHasFreshBackup(t *testing.T) {
 
 func TestTemplateUpgradeRunsSingleFlight(t *testing.T) {
 	var runs templateUpgradeRuns
-	if !runs.start(templateUpgradeRun{AppID: "a", State: upgradeStateWatching}) {
+	if !runs.start(context.Background(), templateUpgradeRun{AppID: "a", State: upgradeStateWatching}) {
 		t.Fatal("first start refused")
 	}
-	if runs.start(templateUpgradeRun{AppID: "a", State: upgradeStateWatching}) {
+	if runs.start(context.Background(), templateUpgradeRun{AppID: "a", State: upgradeStateWatching}) {
 		t.Fatal("second start while watching must be refused")
 	}
 	runs.update("a", func(r *templateUpgradeRun) { r.State = upgradeStateRolledBack })
-	if !runs.start(templateUpgradeRun{AppID: "a", State: upgradeStateWatching}) {
+	if !runs.start(context.Background(), templateUpgradeRun{AppID: "a", State: upgradeStateWatching}) {
 		t.Fatal("start after a finished run must be allowed")
 	}
 }

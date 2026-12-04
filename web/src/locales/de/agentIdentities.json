@@ -1,0 +1,103 @@
+{
+  "card": {
+    "title": "Agent-Identitäten",
+    "description": "KI-Agenten mit eigenem Besitzer, eigenen Rechten und Ablaufdatum. Nur eine angemeldete Person kann sie anlegen oder ändern.",
+    "create": "Neuer Agent",
+    "emptyTitle": "Noch keine Agent-Identitäten",
+    "emptyDescription": "Lege eine an, um einem KI-Agenten ein eigenes, begrenztes Token mit Ablaufdatum zu geben."
+  },
+  "client": {
+    "claude-code": "Claude Code",
+    "codex": "Codex",
+    "cursor": "Cursor",
+    "grok": "Grok",
+    "vscode": "VS Code",
+    "windsurf": "Windsurf",
+    "other": "Andere"
+  },
+  "status": {
+    "active": "Aktiv",
+    "suspended": "Gesperrt",
+    "expired": "Abgelaufen",
+    "revoked": "Widerrufen"
+  },
+  "production": {
+    "none": "Kein Produktionszugriff",
+    "pending": "Produktionszugriff beantragt",
+    "approved": "Produktionszugriff genehmigt",
+    "waiting": "Ein anderer Admin als der Besitzer muss den Produktionszugriff genehmigen.",
+    "waitingOwn": "Dieser Agent gehört dir, daher muss ein zweiter Admin den Produktionszugriff genehmigen."
+  },
+  "row": {
+    "owner": "Besitzer: {{name}}",
+    "expires": "Läuft ab",
+    "lastActive": "Zuletzt aktiv",
+    "never": "nie",
+    "audit": "Audit-Log",
+    "auditFor": "Audit-Log für {{name}}",
+    "effective": "Aktuell wirksam: {{list}}",
+    "nothing": "keine"
+  },
+  "actions": {
+    "approve": "Produktion genehmigen",
+    "newToken": "Neues Token",
+    "suspend": "Sperren",
+    "resume": "Fortsetzen",
+    "removeProduction": "Produktionszugriff entfernen",
+    "revoke": "Widerrufen"
+  },
+  "resumeNote": "Hat ein Admin diesen Agenten gesperrt, kann nur ein Admin ihn fortsetzen. Andernfalls nur der Besitzer.",
+  "approve": {
+    "title": "Produktionszugriff für \"{{name}}\" genehmigen?",
+    "consequence": "Der Agent kann im Rahmen seiner Rechte auf Produktionsressourcen wirken."
+  },
+  "newToken": {
+    "title": "Neues Token für \"{{name}}\" ausstellen?",
+    "consequence": "Frühere Tokens dieses Agenten funktionieren sofort nicht mehr."
+  },
+  "removeProduction": {
+    "title": "Produktionszugriff von \"{{name}}\" entfernen?",
+    "consequence": "Der Agent kann die Produktion erst wieder nutzen, wenn ein zweiter Admin erneut genehmigt."
+  },
+  "revoke": {
+    "title": "\"{{name}}\" widerrufen?",
+    "consequence0": "Alle seine Tokens funktionieren sofort nicht mehr.",
+    "consequence1": "Das kann nicht rückgängig gemacht werden."
+  },
+  "create": {
+    "title": "Neue Agent-Identität",
+    "description": "Der Agent gehört dir. Seine Rechte können deine nie übersteigen.",
+    "name": "Name",
+    "client": "Client (Selbstangabe)",
+    "lifetime": "Laufzeit",
+    "serverDefault": "Serverstandard",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "abilities": "Rechte",
+    "abilitiesHint": "Root und das Schreiben von Secrets erhält ein Agent nie.",
+    "production": "Produktionszugriff beantragen",
+    "productionHint": "Ein zweiter Admin muss genehmigen. Nur jetzt beim Anlegen beantragbar.",
+    "submit": "Anlegen und Token ausstellen",
+    "pending": "Wird angelegt..."
+  },
+  "issued": {
+    "title": "Agent-Token",
+    "description": "Token für \"{{name}}\".",
+    "once": "Jetzt kopieren. Es wird nur einmal angezeigt.",
+    "tokenLabel": "Agent-Token",
+    "envStep": "1. In der Shell setzen, die den Agenten startet",
+    "envLabel": "Umgebungsvariablen",
+    "connectStep": "2. Dann verbinden und prüfen",
+    "connectLabel": "Verbindungsbefehl",
+    "safety": "Füge das Token nicht in Prompts, Chats oder Dateien eines Repositorys ein.",
+    "done": "Fertig"
+  },
+  "unenrolled": {
+    "title_one": "{{count}} Agent-Token ohne Identität",
+    "title_other": "{{count}} Agent-Tokens ohne Identität",
+    "description": "Diese älteren Tokens tragen ein Agent-Label, aber keine Identität. Identität anlegen, Agent auf das neue Token umstellen, dann das alte widerrufen.",
+    "badge": "Ohne Identität",
+    "enrol": "Identität anlegen",
+    "enrolFor": "Identität für {{name}} anlegen"
+  }
+}

@@ -5,6 +5,8 @@ import { toast } from '@/components/ui/toast'
 import { useBrand } from './useBrand'
 import { createCLIPairing, type CLIPairing } from '../queries/signIn'
 import { RateLimitError } from '../queries/auth'
+import { clientName } from '../lib/cliCommand'
+import { cliSnippets } from '../lib/cliSnippets'
 
 export function formatLeft(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000))
@@ -56,7 +58,7 @@ export function useCliPairing() {
   const left = pairing ? new Date(pairing.expires_at).getTime() - now : 0
   const live = pairing !== null && left > 0
   const command = pairing
-    ? `${brand.BinaryName} login --api-url ${pairing.server_url} --code ${pairing.code}`
+    ? cliSnippets.login(pairing.server_url, pairing.code, clientName(brand))
     : ''
   const copy = () => {
     navigator.clipboard.writeText(command).then(

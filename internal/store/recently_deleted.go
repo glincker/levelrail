@@ -230,6 +230,9 @@ func dropAppRevisions(ctx context.Context, tx *sql.Tx, name string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM env_revisions WHERE app_name = ?`, name); err != nil {
 		return fmt.Errorf("env revisions: %w", err)
 	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM advisor_auto_apply WHERE app_name = ?`, name); err != nil {
+		return fmt.Errorf("advisor auto apply: %w", err)
+	}
 	return nil
 }
 

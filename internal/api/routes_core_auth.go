@@ -44,7 +44,9 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	rt.devLoginToken, _ = rt.devLoginEnabled()
 	mux.HandleFunc("GET /api/v1/auth/dev-login", rt.handleDevLogin)
 	mux.HandleFunc("POST /api/v1/auth/session-links", rt.requireAbility(AbilityRoot, rt.handleMintSessionLink))
+	mux.HandleFunc("POST /api/v1/auth/sign-in-links", rt.requireAbility(AbilityRead, rt.handleMintSignInLink))
 	mux.HandleFunc("POST /api/v1/auth/session-links/consume", rt.handleConsumeSessionLink)
+	mux.HandleFunc("POST /api/v1/auth/session-links/preview", rt.handlePreviewSessionLink)
 	mux.HandleFunc("GET /api/v1/auth/session-links/{token}/consume", rt.handleConsumeSessionLinkGET)
 
 	// Two-factor auth (twofactor.go). /2fa/verify is necessarily public
@@ -103,6 +105,7 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/roles/{id}", rt.requireAbility(AbilityRoot, rt.handleUpdateRole))
 	mux.HandleFunc("DELETE /api/v1/roles/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteRole))
 	mux.HandleFunc("PUT /api/v1/users/{id}/role", rt.requireAbility(AbilityRoot, rt.handleSetUserRole))
+	mux.HandleFunc("POST /api/v1/users/{id}/2fa/reset", rt.requireAbility(AbilityRoot, rt.handleResetUserTwoFactor))
 	mux.HandleFunc("PUT /api/v1/users/{id}/password-change-required", rt.requireAbility(AbilityRoot, rt.handleSetPasswordChangeRequired))
 	mux.HandleFunc("GET /api/v1/users/{id}/environment-grants", rt.requireAbility(AbilityRoot, rt.handleGetEnvironmentGrants))
 	mux.HandleFunc("PUT /api/v1/users/{id}/environment-grants", rt.requireAbility(AbilityRoot, rt.handlePutEnvironmentGrants))
@@ -202,9 +205,16 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 // handleAuthSession answers GET /api/v1/auth/session. Pinned (token-minted)
 // sessions have no user row and cannot pass requireAuth, so they skip it.
 func (rt *Router) handleAuthSession(w http.ResponseWriter, r *http.Request) {
-	if _, ok := rt.currentPinnedSession(r); ok {
-		rt.handleGetSession(w, r)
+	if c, err := r.Cookie(sessionCookieName); err == nil {
+		if err := rt.sessions.pinnedFailure(r.Context(), c.Value); err != nil {
+			rt.sessionUnknown(w, err)
+			return
+		}
+	}
+	if _, found, usable := rt.pinnedSessionFor(r); found && !usable {
+		writeError(w, http.StatusUnauthorized, "authentication required")
 		return
 	}
-	rt.requireAuth(rt.handleGetSession)(w, r)
+	setServerVersionHeader(w)
+	rt.handleGetSession(w, r)
 }

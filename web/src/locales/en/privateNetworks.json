@@ -74,5 +74,15 @@
       "apps": "Apps",
       "mesh": "Private mesh"
     }
+  },
+  "names": {
+    "label": "DNS names",
+    "copy": "Copy name {{name}}",
+    "copied": "Copied {{name}}",
+    "group": "DNS names of {{app}}",
+    "withheld": "Withheld (reserved or claimed elsewhere): {{names}}",
+    "remote": "No DNS name here (runs on another node): {{apps}}",
+    "none": "No DNS name yet: {{apps}}",
+    "denied": "Default deny: names apply to the apps paired by an allow rule."
   }
 }

@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { activeClient } from '../../lib/cliCommand'
 
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
@@ -94,7 +95,7 @@ export function ExportProjectDialog({
     (exportMutation.isError && !isStepUpRequired(exportMutation.error)
       ? exportMutation.error.message
       : null)
-  const cli = `levelrail-cli apps projects export ${projectName} -o ./${projectName}${
+  const cli = `${activeClient()} apps projects export ${projectName} -o ./${projectName}${
     includeSecrets ? ' --include-secrets' : ''
   }`
 

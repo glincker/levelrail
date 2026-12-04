@@ -577,7 +577,7 @@ How to confirm: Check if a schedule is configured: `levelrail-cli backups schedu
 
 Fix: Set a backup schedule if one does not exist: `levelrail-cli backups schedule set <database> --target <target-id> --cron "0 3 * * *" --retain 7`. If the target fails the test, fix the credentials or connectivity to the backup storage and try again. Wait a few minutes for the next reconcile pass to trigger the next backup.
 
-Still stuck: See [Backup targets](/backups-and-storage#why-a-backup-target-is-its-own-resource) for target setup, or check control plane logs for backup errors with `levelrail logs --since 1h | grep backup`.
+Still stuck: See [Backup targets](/backups-and-storage#why-a-backup-target-is-its-own-resource) for target setup, or check control plane logs for backup errors with `lrail logs --since 1h | grep backup`.
 
 ### Backup target test fails with "connection refused" or "access denied"
 
@@ -597,7 +597,7 @@ How to confirm: Check the backup history with `levelrail-cli backups list <datab
 
 Fix: Wait for the next scheduled backup to run (the reconciler checks every 15 seconds). If the backup is still not running after the scheduled time passes, trigger a manual backup: `levelrail-cli backups trigger <database> --target <target-id>`. If the trigger fails, check the backup target connectivity as described above.
 
-Still stuck: Check control plane logs for the backup reconciler: `levelrail logs --since 1h backup | tail -30`.
+Still stuck: Check control plane logs for the backup reconciler: `lrail logs --since 1h backup | tail -30`.
 
 ### Restore fails or restored data is wrong
 

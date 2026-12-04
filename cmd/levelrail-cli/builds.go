@@ -25,6 +25,7 @@ func buildsUsage(prog string) string {
   %[1]s builds queue [--json]
   %[1]s builds runners [--json]
   %[1]s builds runners elastic preview [-o json]
+  %[1]s builds guardrails [show] [--json]
   %[1]s builds drivers [--json]
   %[1]s builds drivers set <buildkit|buildah|ko>
   %[1]s builds placement show [-o json]
@@ -44,7 +45,11 @@ an in-flight build holds is never removed. cache quota shows the per app quota
 (0 is off) and the recent reclaims; --app-quota-gb changes the live setting
 (root or admin), --reclaim trims one app now. pause and drain hold new builds
 in the queue (running builds finish), resume starts them again, and kill-all
-cancels every queued and running build after a password step-up. runner shows\nor sets where an app builds: control_plane never sends its builds to a node,\nnode needs --node (--pin refuses any other runner), auto lets the router choose.
+cancels every queued and running build after a password step-up. guardrails shows
+what each build server can take and whether the limits are safe, custom or
+danger. runner shows
+or sets where an app builds: control_plane never sends its builds to a node,
+node needs --node (--pin refuses any other runner), auto lets the router choose.
 `, prog)
 }
 
@@ -78,6 +83,8 @@ func runBuilds(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		return runBuildsQueue(prog, args[1:], stdout, stderr, lookupEnv)
 	case "runners":
 		return runBuildsRunnersGroup(prog, args[1:], stdout, stderr, lookupEnv)
+	case "guardrails":
+		return runBuildsGuardrails(prog, args[1:], stdout, stderr, lookupEnv)
 	case "drivers":
 		return runBuildsDrivers(prog, args[1:], stdout, stderr, lookupEnv)
 	case "placement":

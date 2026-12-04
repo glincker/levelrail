@@ -36,6 +36,8 @@ type promotePreviewResource struct {
 	NeedsConfirmation   bool                 `json:"needs_confirmation"`
 	Frozen              bool                 `json:"frozen"`
 	FreezeReason        string               `json:"freeze_reason,omitempty"`
+	// Soak is set only when a minimum healthy time is configured.
+	Soak *PromoteSoak `json:"soak,omitempty"`
 }
 
 const promotePreviewNote = "The diff lists env key names only, never values. Domains, ports, node placement, volumes and secret values are the target app's own and are left untouched; env changes apply only when include_env is set."
@@ -68,6 +70,10 @@ func (rt *Router) handlePromotePreview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out.Blockers = blockers
+	if out.Soak, err = rt.promoteSoak(r.Context(), res.source.Name); err != nil {
+		rt.internalError(w, "api: promote preview: check soak failed", err, slog.String("name", name))
+		return
+	}
 	out.Frozen, out.FreezeReason = rt.freezeStatus(r.Context(), res.target.Name)
 	if out.Blockers == nil {
 		out.Blockers = []string{}
@@ -100,6 +106,8 @@ type promoteTriggerRequest struct {
 	IncludeEnv bool `json:"include_env,omitempty"`
 	// Force promotes even when the source is unhealthy or its last deploy failed.
 	Force bool `json:"force,omitempty"`
+	// OverrideSoak promotes before the minimum healthy time passed; it is audited.
+	OverrideSoak bool `json:"override_soak,omitempty"`
 	// ReleaseID promotes this release of the source app instead of its bound one.
 	ReleaseID string `json:"release_id,omitempty"`
 	freezeOverride
@@ -139,6 +147,16 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusConflict, strings.Join(blockers, "; ")+"; set force: true to promote anyway")
 			return
 		}
+	}
+	soak, err := rt.promoteSoak(r.Context(), res.source.Name)
+	if err != nil {
+		rt.internalError(w, "api: promote app: check soak failed", err, slog.String("name", name))
+		return
+	}
+	soakUnmet := soak != nil && soak.RemainingSeconds > 0
+	if soakUnmet && !req.OverrideSoak {
+		writePromoteSoakRefusal(w, res.source.Name, *soak)
+		return
 	}
 	rel := rt.promotionRelease(r.Context(), res.source)
 	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusForbidden, "your account lacks the required ability on the target app (needs "+AbilityDeploy+")"), appRef(res.target.Name)) {
@@ -187,6 +205,9 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			return
 		}
+		if soakUnmet {
+			rt.auditPromoteSoakOverride(r, res.source.Name, res.target.Name, *soak)
+		}
 		contractDone()
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 		return
@@ -226,6 +247,9 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 
 	rt.recordInstantDeployAttempt(r.Context(), updated, image, store.DeployAttemptSourcePromote)
 	rt.recordPromoteAudit(r.Context(), r, res.source.Name, res.target.Name)
+	if soakUnmet {
+		rt.auditPromoteSoakOverride(r, res.source.Name, res.target.Name, *soak)
+	}
 
 	rt.nudgeReconciler()
 	contractDone()

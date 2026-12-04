@@ -86,7 +86,7 @@ export function BetaFeatureServerOptions({
   const { data: info } = useSystemRestartInfo()
   const setting = `${ENV_VAR}=${feature.id}`
   const cliSet = cliCommand(
-    brand.BinaryName,
+    brand,
     `settings beta-features set ${feature.id} on`,
   )
 

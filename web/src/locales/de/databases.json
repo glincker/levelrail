@@ -33,6 +33,13 @@
     "hidePassword": "Passwort verbergen",
     "autoHide": "Wird nach 30 Sekunden wieder verborgen.",
     "placeholderNote": "Snippets enthalten <password>, bis Sie es anzeigen.",
+    "group": {
+      "frameworks": "Frameworks",
+      "languages": "Sprachen",
+      "config": "Konfiguration"
+    },
+    "passwordLinkedOnly": "Ein Passwort ist erforderlich und wird hier nicht angezeigt. Verknüpfen Sie die Datenbank mit einer App, damit es gesetzt wird, oder ersetzen Sie <password> selbst.",
+    "selfSignedTls": "TLS verwendet ein selbstsigniertes Zertifikat: Ihr Client muss ihm vertrauen.",
     "noPassword": "Kein Passwort: Diese Engine läuft ohne Authentifizierung im privaten Netzwerk.",
     "revealFailed": "Passwort konnte nicht angezeigt werden",
     "url": "Verbindungs-URL",
@@ -244,7 +251,8 @@
     "submit": "Version ändern",
     "submitting": "Wird geändert...",
     "toast": "Die Datenbank \"{{name}}\" wird auf Version {{version}} neu erstellt.",
-    "pgvectorHint": "Eine pgvector-Datenbank verwendet eine Version wie \"17-pgvector\". Das direkte Umschalten zwischen einfach und pgvector wird abgelehnt: Verwenden Sie das abgesicherte Major-Upgrade unten oder stellen Sie ein Backup in eine neue Datenbank wieder her."
+    "pgvectorHint": "Eine pgvector-Datenbank verwendet eine Version wie \"17-pgvector\". Das direkte Umschalten zwischen einfach und pgvector wird abgelehnt: Verwenden Sie das abgesicherte Major-Upgrade unten oder stellen Sie ein Backup in eine neue Datenbank wieder her.",
+    "documentdbHint": "Versionswechsel bei DocumentDB erfordern ein kürzlich verifiziertes Backup und lassen sich nicht direkt rückgängig machen."
   },
   "existingVolume": {
     "title": "Eine gelöschte Datenbank mit diesem Namen hat ihre Daten zurückgelassen",
@@ -322,7 +330,6 @@
       "console": "SQL-Konsole"
     },
     "unsupported": "Der Viewer unterstützt Postgres, MySQL, MariaDB und Redis-kompatible Engines. Diese Datenbank ist {{engine}}.",
-    "unsupportedDocumentdb": "Der Explorer für DocumentDB ist noch nicht verfügbar. Verbinde dich mit den Snippets im Verbinden-Dialog.",
     "notRunning": "Der Viewer benötigt eine laufende Datenbank. Starten Sie die Datenbank und versuchen Sie es erneut.",
     "beta": {
       "label": "Beta",
@@ -1132,7 +1139,8 @@
       "meilisearch": "Suchmaschine",
       "qdrant": "Vektorsuche",
       "typesense": "Suchmaschine",
-      "memcached": "In-Memory-Cache"
+      "memcached": "In-Memory-Cache",
+      "documentdb": "MongoDB-kompatibel, auf Postgres"
     },
     "secretsWarning": "Es ist kein Master-Schlüssel für Secrets konfiguriert, daher wird diese Datenbank erstellt, startet aber erst, wenn einer vorhanden ist.",
     "secretsLink": "Konfigurieren Sie ihn in den Einstellungen.",
@@ -1140,7 +1148,8 @@
       "name": {
         "required": "Geben Sie einen Namen ein.",
         "format": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben oder einer Ziffer.",
-        "taken": "Eine Datenbank mit diesem Namen existiert bereits."
+        "taken": "Eine Datenbank mit diesem Namen existiert bereits.",
+        "reserved": "DocumentDB reserviert Namen, die mit documentdb, citus, pg oder internal_role beginnen, sowie die Namen public und none. Wähle einen anderen Namen."
       },
       "version": {
         "required": "Wählen Sie eine Version."

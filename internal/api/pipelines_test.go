@@ -57,7 +57,7 @@ func (f *fakePipelineRunner) Cancel(_ context.Context, id string) error {
 	return nil
 }
 
-func (f *fakePipelineRunner) Rerun(context.Context, string, string) (store.PipelineRun, error) {
+func (f *fakePipelineRunner) Rerun(context.Context, string, string, store.Pipeline) (store.PipelineRun, error) {
 	return store.PipelineRun{ID: "run2", Number: 2, Status: store.PipelineStatusQueued, CreatedAt: time.Now()}, nil
 }
 

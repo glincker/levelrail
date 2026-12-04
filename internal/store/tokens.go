@@ -33,6 +33,9 @@ type APIToken struct {
 	// OwnerUserID is the user who minted the token; empty for a
 	// system-minted token.
 	OwnerUserID string
+	// AgentID and AgentProduction are resolved from the agent link on each use, never stored here.
+	AgentID         string
+	AgentProduction bool
 }
 
 // ErrAPITokenNotFound is returned by GetAPITokenByHash and RevokeAPIToken

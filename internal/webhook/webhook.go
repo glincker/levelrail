@@ -15,6 +15,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -197,6 +198,8 @@ type fetchFunc func(ctx context.Context, repoURL, sha string, progress func(buil
 // verifies them, and triggers a deploy through Deployer when the push
 // targets Config.Branch.
 type Handler struct {
+	running sync.Map // ids of attempts this handler is deploying
+
 	cfg      Config
 	deployer Deployer
 	// attempts and recorder are both nil-valid, together: see
@@ -267,6 +270,12 @@ func (h *Handler) nudgeReconciler() {
 	}
 }
 
+// OwnsDeployAttempt reports whether this handler is still running deploy id.
+func (h *Handler) OwnsDeployAttempt(id string) bool {
+	_, ok := h.running.Load(id)
+	return ok
+}
+
 // deployAttemptEnabled reports whether this Handler should record
 // deploy_attempts history for the push it's about to deploy: attempts and
 // recorder must both be set, or history/log state would be permanently
@@ -279,22 +288,23 @@ func (h *Handler) deployAttemptEnabled() bool {
 // progress/finish funcs for h.deployer.Deploy. Falls back to
 // build.SlogProgress and a no-op finish, logged but not fatal, if
 // deployAttemptEnabled is false or minting/saving the row fails.
-func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (progress func(build.ProgressEvent), finish func(tag string, deployErr error)) {
+func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (attemptID string, progress func(build.ProgressEvent), finish func(tag string, deployErr error)) {
 	noop := func(string, error) {}
 	if !h.deployAttemptEnabled() {
-		return build.SlogProgress(h.log), noop
+		return "", build.SlogProgress(h.log), noop
 	}
 
 	id, err := store.NewDeployAttemptID()
 	if err != nil {
 		h.log.Error("webhook: mint deploy attempt id failed", "error", err)
-		return build.SlogProgress(h.log), noop
+		return "", build.SlogProgress(h.log), noop
 	}
 
 	// Start before SaveDeployAttempt: the row is queryable the instant
 	// SaveDeployAttempt returns, so a racing GET must never see id before
 	// Start has registered it. Finish below cleans up on a failed save.
 	h.recorder.Start(id)
+	h.running.Store(id, true)
 
 	image := req.ImageRepo + ":" + req.CommitSHA
 
@@ -319,7 +329,8 @@ func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (p
 	}); err != nil {
 		h.log.Error("webhook: save deploy attempt failed", "attempt_id", id, "error", err)
 		h.recorder.Finish(ctx, id)
-		return build.SlogProgress(h.log), noop
+		h.running.Delete(id)
+		return "", build.SlogProgress(h.log), noop
 	}
 
 	progress = h.recorder.Progress(id)
@@ -353,6 +364,7 @@ func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (p
 		// Background, not ctx: must still flush and finish even if the
 		// triggering request's own context is on its way out.
 		finishCtx := context.Background()
+		defer h.running.Delete(id)
 		h.recorder.Finish(finishCtx, id)
 
 		status := store.DeployAttemptStatusSucceeded
@@ -375,7 +387,7 @@ func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (p
 			})
 		}
 	}
-	return progress, finish
+	return id, progress, finish
 }
 
 // resourceIDForService mirrors internal/api's own resourceIDForApp
@@ -622,7 +634,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// itself is recorded under the same attempt: a fetch failure now
 	// finishes the attempt as failed instead of never being attributed to
 	// one at all.
-	progress, finishAttempt := h.beginDeployAttempt(r.Context(), req)
+	attemptID, progress, finishAttempt := h.beginDeployAttempt(r.Context(), req)
 
 	sourceDir, cleanup, err := h.fetch(r.Context(), h.cfg.RepoURL, ev.After, progress)
 	if err != nil {
@@ -634,7 +646,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer cleanup()
 	req.SourceDir = sourceDir
 
-	tag, err := h.deployer.Deploy(r.Context(), req, progress)
+	tag, err := h.deployer.Deploy(build.WithAttempt(r.Context(), attemptID), req, progress)
 	finishAttempt(tag, err)
 	if err != nil {
 		h.log.Error("webhook: deploy failed", "commit", ev.After, "service", h.cfg.ServiceName, "error", err)

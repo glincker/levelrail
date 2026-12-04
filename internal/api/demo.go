@@ -10,8 +10,10 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -52,7 +54,7 @@ func WithDemoMode(cfg DemoConfig) Option {
 		if cfg.SessionsPerMinute <= 0 {
 			cfg.SessionsPerMinute = demoSessionPerMinute
 		}
-		rt.demo = &demoState{cfg: cfg, ctaCounts: map[string]int{}, mints: map[string][]time.Time{}, analytics: demoAnalyticsFromEnv(os.Getenv), gtm: demoGTMFromEnv(os.Getenv), stars: demoStarsFromProcessEnv()}
+		rt.demo = &demoState{cfg: cfg, ctaCounts: map[string]int{}, mints: map[string][]time.Time{}, analytics: demoAnalyticsFromEnv(os.Getenv), gtm: demoGTMFromEnv(os.Getenv), stars: demoStarsFromProcessEnv(), cache: demoCacheFromEnv(os.Getenv), poll: demoPollFromEnv(os.Getenv)}
 	}
 }
 
@@ -64,6 +66,10 @@ type demoState struct {
 	gtm *demoGTMInfo
 	// stars is nil when the star count fetch is disabled.
 	stars *demoStars
+	cache *demoCache
+	poll  demoPollInfo
+	// lastVisit is the unix nanosecond of the latest visitor read.
+	lastVisit atomic.Int64
 
 	mu        sync.Mutex
 	ctaCounts map[string]int
@@ -104,6 +110,26 @@ type demoInfoResponse struct {
 	Analytics      *demoAnalyticsInfo `json:"analytics,omitempty"`
 	GTM            *demoGTMInfo       `json:"gtm,omitempty"`
 	Stars          *int               `json:"stars,omitempty"`
+	Poll           *demoPollInfo      `json:"poll,omitempty"`
+}
+
+// demoPollInfo tells the dashboard to poll slower: interval times factor, never below minMs.
+type demoPollInfo struct {
+	Factor int   `json:"factor"`
+	MinMs  int64 `json:"minMs"`
+}
+
+const (
+	demoPollDefaultFactor = 4
+	demoPollFloor         = time.Minute
+)
+
+func demoPollFromEnv(getenv func(string) string) demoPollInfo {
+	factor, err := strconv.Atoi(strings.TrimSpace(getenv("APP_DEMO_POLL_FACTOR")))
+	if err != nil || factor < 1 {
+		factor = demoPollDefaultFactor
+	}
+	return demoPollInfo{Factor: factor, MinMs: demoDuration(getenv, "APP_DEMO_POLL_MIN", demoPollFloor).Milliseconds()}
 }
 
 type demoAnalyticsInfo struct {
@@ -229,8 +255,9 @@ func (rt *Router) handleDemoInfo(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, demoInfoResponse{})
 		return
 	}
-	c := rt.demo.cfg
+	c, poll := rt.demo.cfg, rt.demo.poll
 	resp := demoInfoResponse{
+		Poll:    &poll,
 		Enabled: true, InstallCommand: c.InstallCommand, RepoURL: c.RepoURL, DocsURL: c.DocsURL,
 		Version: c.Version, Username: c.Username, Password: c.Password, HumanCheck: c.Verifier != nil,
 	}

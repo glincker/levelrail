@@ -2,8 +2,11 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 )
 
@@ -95,14 +98,27 @@ func runSettingsOAuthSet(prog string, args []string, stdout, stderr io.Writer, l
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	settings, err := client.UpdateOAuthProviderSettings(context.Background(), provider, updateOAuthProviderSettingsRequest{
+	req := updateOAuthProviderSettingsRequest{
 		Enabled:            enabledFlag,
 		ClientID:           clientID,
 		ClientSecret:       clientSecret,
 		AllowedEmailDomain: allowedEmailDomain,
 		IssuerURL:          issuerURL,
 		DisplayName:        displayName,
-	})
+	}
+	all, err := client.ListOAuthProviderSettings(context.Background())
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read oauth settings: %w", err))
+	}
+	for _, stored := range all {
+		// A never configured provider keeps the flag defaults, so a first set still enables it.
+		if stored.Provider == provider && stored.ClientID != "" {
+			if req, err = overlaySupplied(fs, stored, req, nil); err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
+		}
+	}
+	settings, err := client.UpdateOAuthProviderSettings(context.Background(), provider, req)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set oauth settings for provider %q: %w", provider, err))
 	}
@@ -118,4 +134,45 @@ func printOAuthProviderSettingsHuman(out io.Writer, s oauthProviderSettingsResou
 	_, _ = fmt.Fprintf(out, "allowed_email_domain: %s\n", s.AllowedEmailDomain)
 	_, _ = fmt.Fprintf(out, "issuer_url:           %s\n", s.IssuerURL)
 	_, _ = fmt.Fprintf(out, "display_name:         %s\n", s.DisplayName)
+}
+
+// overlaySupplied starts from the stored settings and applies only the flags the caller passed.
+// A flag maps to the JSON field of the same name with underscores, unless keys says otherwise.
+// Secrets are absent from stored settings, so they go out blank and the server keeps them.
+func overlaySupplied[T any](fs *flag.FlagSet, stored any, supplied T, keys map[string]string) (T, error) {
+	var out T
+	base, sup := map[string]any{}, map[string]any{}
+	var kept T
+	if err := recode(stored, &kept); err != nil {
+		return out, err
+	}
+	if err := recode(kept, &base); err != nil {
+		return out, err
+	}
+	if err := recode(supplied, &sup); err != nil {
+		return out, err
+	}
+	fs.Visit(func(f *flag.Flag) {
+		key, ok := keys[f.Name]
+		if !ok {
+			key = strings.ReplaceAll(f.Name, "-", "_")
+		}
+		if v, ok := sup[key]; ok {
+			base[key] = v
+		} else {
+			delete(base, key)
+		}
+	})
+	return out, recode(base, &out)
+}
+
+func recode(in, out any) error {
+	raw, err := json.Marshal(in)
+	if err != nil {
+		return fmt.Errorf("encode settings: %w", err)
+	}
+	if err := json.Unmarshal(raw, out); err != nil {
+		return fmt.Errorf("decode settings: %w", err)
+	}
+	return nil
 }

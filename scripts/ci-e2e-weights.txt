@@ -1,0 +1,23 @@
+# Wall seconds of test/e2e tests that take 1s or more (CI run 46991567174, 2026-12-02).
+# scripts/ci-go-test.sh packs the two e2e shards with these; unlisted tests weigh 0.28.
+TestRunToCompletion_Live 96.2
+TestPITR_Live_MySQLFamily_RestoresIntoNewDatabase 75.2
+TestBackupRestoreVerify_Live_Engines 66.8
+TestServiceTemplates_Live_DevtoolsBatchBoots 42.6
+TestPublishedPorts_Live_UDPEcho 32.0
+TestServiceTemplates_Live_Batch2Boots 31.1
+TestFeatureFlags_Live_APICLIAndMCP 23.1
+TestPreviewEnvironmentGitHub_Live_OpenSynchronizeAndCloseLifecycle 22.3
+TestPreviewEnvironmentBitbucket_Live_CreateUpdateAndTeardownLifecycle 22.2
+TestPreviewEnvironmentGitLab_Live_OpenSynchronizeAndCloseLifecycle 22.1
+TestTLS_Live_MySQLFamily_NewInstancesServeTLS 17.1
+TestNotificationChannels_Live_VendorContractsRetryAndHistory 16.5
+TestProtectedEnvironment_Live_DeployBlockedThenAllowed 14.8
+TestPITR_Live_HTTPRoundTrip_RestoresBeforeMarkerNotAfterMarker 14.1
+TestLogArchive_Live_ContainerLogsToHTTPDownload 11.7
+TestTLS_Live_MongoDB_NewInstancesServeTLS 8.8
+TestLoadBalancer_Live_RealTrafficAndDrain 7.8
+TestMasterKeyRotation_Live_SecretStillResolvesAfterRotation 7.4
+TestAbuse_Live_FailedBearerThrottleAndAnomalyFeed 3.1
+TestGlobalEnvironments_Live_UpgradeKeepsExistingEnvironments 3.0
+TestAccessRoles_Live_MigrationKeepsExistingInstallData 3.0

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/build"
@@ -21,16 +22,31 @@ func pipelinePlacer(db *store.DB, agentRegistry *agent.Registry, hostReports *ag
 	source := buildRunnerNodeSource(db, agentRegistry, hostReports)
 	return func(ctx context.Context, req pipeline.PlacementRequest) (pipeline.Placement, error) {
 		policy, ok := build.CurrentRunnerPolicy(ctx)
-		if !ok {
-			return pipeline.Placement{Reason: "control plane: build placement is not configured"}, nil
-		}
 		nodes, err := source(ctx)
 		if err != nil {
 			return pipeline.Placement{}, fmt.Errorf("list build nodes: %w", err)
 		}
+		pool := build.FilterPipelineNodes(nodes, req.RunsOn, req.Isolated)
+		if pool.Missing != "" {
+			return pipeline.Placement{}, errors.New(pool.Missing)
+		}
+		if !ok && !pool.Required {
+			return pipeline.Placement{Reason: "control plane: build placement is not configured"}, nil
+		}
+		nodes = pool.Nodes
+		if pool.Required {
+			// No control plane fallback: a job with a requirement waits for a matching node.
+			policy.ControlPlane = build.ControlPlaneNever
+		}
+		if req.Fork && !rs.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane) {
+			nodes = slices.DeleteFunc(nodes, func(n build.NodeInfo) bool { return n.Local })
+		}
 		nodes = pipelineSlots(ctx, nodes, req, rs, loads, slots)
 		q := build.Query{App: req.App, WarmNodes: warmNodes(ctx, db, req)}
 		d := build.PlacePipelineJob(nodes, q, policy)
+		if pool.Required && d.Node == "" {
+			return pipeline.Placement{}, &pipeline.WaitError{Reason: "no matching build node can take this job now (" + d.Reason + ")"}
+		}
 		if d.Kind == build.FallbackControlPlaneBlocked {
 			return pipeline.Placement{}, errors.New(d.Reason)
 		}
@@ -77,4 +93,15 @@ func warmNodes(ctx context.Context, db *store.DB, req pipeline.PlacementRequest)
 		}
 	}
 	return warm
+}
+
+// pipelinePoolCheck checks a job's node, named or placed, against the pool labels. A read error refuses it.
+func pipelinePoolCheck(db *store.DB) func(context.Context, string, bool) error {
+	return func(ctx context.Context, nodeID string, isolated bool) error {
+		labels, err := db.ListNodeLabels(ctx)
+		if err != nil {
+			return fmt.Errorf("check node pool: %w", err)
+		}
+		return build.CheckPipelineNode(labels, nodeID, isolated)
+	}
 }

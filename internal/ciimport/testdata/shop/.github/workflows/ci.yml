@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      level:
+        type: choice
+        options: [info, debug]
+        default: info
+permissions:
+  contents: read
+env:
+  GOFLAGS: -mod=readonly
+  API_TOKEN: hunter2-literal
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.22', '1.23']
+    container: golang:${{ matrix.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+      - uses: actions/cache@v4
+        with:
+          path: .gocache
+          key: go-${{ hashFiles('go.sum') }}
+      - name: Test
+        run: go test ./... # ${{ matrix.go }}
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+      - run: echo "${{ github.event.pull_request.title }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin
+          path: dist
+  deploy:
+    needs: [test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    environment: production
+    services:
+      redis:
+        image: redis
+    steps:
+      - run: ./deploy.sh
+        working-directory: ops
+  shared:
+    uses: acme/flows/.github/workflows/x.yml@main

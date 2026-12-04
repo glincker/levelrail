@@ -15,6 +15,8 @@ import (
 // TestMain enables every experimental feature so the rest of the package
 // exercises the gated commands; the gate tests narrow it per case.
 func TestMain(m *testing.M) {
+	// Completion starts a detached copy of this binary, which under go test reruns the whole suite.
+	spawnNamesRefresh = func(string, string) {}
 	experimental.Set(experimental.All()...)
 	os.Exit(m.Run())
 }
@@ -48,7 +50,7 @@ func TestExperimentalCommandsGated(t *testing.T) {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
 			experimental.Set()
 			var stdout, stderr bytes.Buffer
-			code := run("prog", tc.args, &stdout, &stderr, func(string) (string, bool) { return "", false })
+			code := run("prog", tc.args, &stdout, &stderr, offlineEnv())
 			if code != exitUsage {
 				t.Fatalf("code = %d, want %d", code, exitUsage)
 			}

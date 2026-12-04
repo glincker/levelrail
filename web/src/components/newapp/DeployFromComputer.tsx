@@ -20,10 +20,7 @@ export function DeployFromComputer() {
   const brand = useBrand()
   const create = useCreateToken()
   const [token, setToken] = useState<string | null>(null)
-  const deploy = cliCommand(
-    brand.BinaryName,
-    `deploy --api-url ${window.location.origin}`,
-  )
+  const deploy = cliCommand(brand, `deploy --api-url ${window.location.origin}`)
 
   function mint() {
     const day = new Date().toISOString().slice(0, 10)

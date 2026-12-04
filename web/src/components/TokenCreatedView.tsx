@@ -1,10 +1,6 @@
-import { useState } from 'react'
 import { Alert } from '@/components/ui/alert'
-import {
-  CheckGlassIcon,
-  CopyGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { CommandBlock } from '@/components/ui/code-block'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { CreateFlowHeader, CreateFlowSteps } from './CreateFlowKit'
@@ -21,14 +17,6 @@ export function TokenCreatedView({
   created: CreateTokenResponse
   onDone: () => void
 }) {
-  const [copied, setCopied] = useState(false)
-
-  function copyToken() {
-    void navigator.clipboard.writeText(created.token).then(() => {
-      setCopied(true)
-    })
-  }
-
   return (
     <>
       <CreateFlowHeader
@@ -42,19 +30,7 @@ export function TokenCreatedView({
           Copy this token now. It will not be shown again.
         </p>
       </Alert>
-      <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/50 p-2">
-        <code className="min-w-0 flex-1 overflow-x-auto text-xs break-all">
-          {created.token}
-        </code>
-        <Button type="button" size="sm" variant="outline" onClick={copyToken}>
-          {copied ? (
-            <CheckGlassIcon size="1.4em" />
-          ) : (
-            <CopyGlassIcon size="1.4em" />
-          )}
-          {copied ? 'Copied' : 'Copy'}
-        </Button>
-      </div>
+      <CommandBlock code={created.token} prompt={false} wrap />
       <DialogFooter>
         <Button type="button" onClick={onDone}>
           Done

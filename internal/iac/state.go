@@ -25,6 +25,8 @@ type liveApp struct {
 // with the caller's own permissions. A read the caller may not perform is
 // recorded in denied instead of failing the whole plan.
 type State struct {
+	// egressWeaken is copied from the load context because the planner has none.
+	egressWeaken bool
 	projects     map[string]wireProject
 	projectsByID map[string]wireProject
 	envs         map[string]wireEnvironment
@@ -43,6 +45,7 @@ type State struct {
 	settings   map[string]*liveSetting
 	apps       map[string]*liveApp
 	lbs        map[string]wireLB
+	domains    map[string]*liveDomain
 	pipelines  map[string]map[string]wirePipeline
 	alerts     map[string]map[string]wireAlert
 	channels   map[string]string
@@ -80,7 +83,7 @@ func envKey(project, name string) string { return project + "/" + name }
 func newState() *State {
 	return &State{
 		projects: map[string]wireProject{}, projectsByID: map[string]wireProject{}, envs: map[string]wireEnvironment{}, envsByID: map[string]wireEnvironment{},
-		tags: map[string]wireTag{}, credentials: map[string]bool{}, databases: map[string]wireDatabase{}, backupTargets: map[string]wireBackupTarget{}, backupTargetNames: map[string]string{}, nodes: map[string]*liveNode{}, nodeDupes: map[string]bool{}, nodeNames: map[string]string{}, settings: map[string]*liveSetting{}, apps: map[string]*liveApp{}, lbs: map[string]wireLB{},
+		tags: map[string]wireTag{}, credentials: map[string]bool{}, databases: map[string]wireDatabase{}, backupTargets: map[string]wireBackupTarget{}, backupTargetNames: map[string]string{}, nodes: map[string]*liveNode{}, nodeDupes: map[string]bool{}, nodeNames: map[string]string{}, settings: map[string]*liveSetting{}, apps: map[string]*liveApp{}, lbs: map[string]wireLB{}, domains: map[string]*liveDomain{},
 		pipelines: map[string]map[string]wirePipeline{}, alerts: map[string]map[string]wireAlert{}, channels: map[string]string{},
 		projectEnv: map[string]map[string]string{}, envEnv: map[string]map[string]string{}, managed: map[string]bool{}, protected: map[string]bool{}, compose: map[string]*liveCompose{}, denied: map[string]error{}, envsLoaded: map[string]bool{},
 	}
@@ -104,6 +107,7 @@ func (st *State) note(key string, err error) error {
 func Load(ctx context.Context, d Doer, res []*Resource, opts Options) (*State, error) {
 	st := newState()
 	st.ledger = ledgerFrom(ctx)
+	st.egressWeaken = allowWeakenFrom(ctx)
 	l := loader{d: d, st: st}
 	if err := l.base(ctx, res); err != nil {
 		return nil, err
@@ -135,6 +139,9 @@ func Load(ctx context.Context, d Doer, res []*Resource, opts Options) (*State, e
 				return nil, err
 			}
 		}
+	}
+	if err := l.domains(ctx, res); err != nil {
+		return nil, err
 	}
 	if err := l.scoped(ctx, res); err != nil {
 		return nil, err

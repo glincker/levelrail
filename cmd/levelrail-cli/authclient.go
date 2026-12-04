@@ -144,6 +144,15 @@ func (c *authSessionClient) Login(ctx context.Context, username, password string
 	return out, err
 }
 
+// MyAbilities calls GET /api/v1/auth/my-access: what the signed-in account itself holds.
+func (c *authSessionClient) MyAbilities(ctx context.Context) ([]string, error) {
+	var out struct {
+		Abilities []string `json:"abilities"`
+	}
+	err := c.do(ctx, http.MethodGet, "/api/v1/auth/my-access", nil, &out)
+	return out.Abilities, err
+}
+
 // tokenResource mirrors internal/api's tokenResource (internal/api/tokens.go).
 type tokenResource struct {
 	ID         string      `json:"id"`

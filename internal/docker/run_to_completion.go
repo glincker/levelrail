@@ -115,7 +115,7 @@ func (c *Client) RunToCompletion(ctx context.Context, spec ContainerSpec, maxOut
 	if info, err := c.cli.ContainerInspect(lctx, id); err == nil && info.State != nil {
 		out.OOMKilled = info.State.OOMKilled
 	}
-	logs, err := c.cli.ContainerLogs(lctx, id, container.LogsOptions{ShowStdout: true, ShowStderr: true})
+	logs, err := c.openLogs(lctx, id, container.LogsOptions{ShowStdout: true, ShowStderr: true})
 	if err != nil {
 		if runErr == nil {
 			runErr = fmt.Errorf("read job container %q logs: %w", spec.Name, err)
@@ -128,6 +128,9 @@ func (c *Client) RunToCompletion(ctx context.Context, spec ContainerSpec, maxOut
 	out.Output = tail.String()
 	return out, runErr
 }
+
+// OutputTruncatedMarker prefixes captured output whose head was dropped.
+const OutputTruncatedMarker = "[output truncated, showing the last bytes]\n"
 
 // tailBuffer keeps the most recent limit bytes written to it.
 type tailBuffer struct {
@@ -147,7 +150,7 @@ func (t *tailBuffer) Write(p []byte) (int, error) {
 
 func (t *tailBuffer) String() string {
 	if t.truncated {
-		return "[output truncated, showing the last bytes]\n" + string(t.buf)
+		return OutputTruncatedMarker + string(t.buf)
 	}
 	return string(t.buf)
 }

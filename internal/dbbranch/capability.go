@@ -69,14 +69,14 @@ func CapabilityFor(engine string, h Hints) Capability {
 			ModeFull:       yes(),
 			ModePITR:       pitr,
 			ModeSchema:     yes(),
-			ModeAnonymized: yes(),
+			ModeAnonymized: no("masked branches are only available for postgres"),
 		}}
 	case "mongodb":
 		return Capability{Engine: engine, Branches: true, FastPath: true, Modes: map[string]ModeCap{
 			ModeFull:       yes(),
 			ModePITR:       no("MongoDB has no point in time restore here"),
 			ModeSchema:     yes(),
-			ModeAnonymized: yes(),
+			ModeAnonymized: no("masked branches are only available for postgres"),
 		}}
 	case "redis", "keydb", "valkey":
 		return Capability{Engine: engine, Branches: true, FastPath: true, Modes: map[string]ModeCap{

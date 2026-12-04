@@ -91,8 +91,8 @@ run "docs only with label" CI_LIVE_LABEL=true "scope=none" "has_tests=false" -- 
 run "docs read by a Go test run that test" - "scope=some" "has_tests=true" -- docs/use-any-ci.md
 run "api change runs e2e but not the fleet or reconcile lanes" - "scope=some" "live=smoke" has:api-1 has:e2e lacks:e2e-fleet lacks:e2e-reconcile \
 	check:"Test (e2e)" nocheck:"Test (e2e-fleet)" nocheck:"Test (e2e-reconcile)" -- internal/api/apps.go
-run "api change with ci:live label is full" CI_LIVE_LABEL=true "live=full" "live_reason=PR label ci:live" has:e2e-fleet has:e2e \
-	check:"Test (e2e-fleet)" check:"Test (e2e)" -- internal/api/apps.go
+run "api change with ci:live label is full" CI_LIVE_LABEL=true "live=full" "live_reason=PR label ci:live" has:e2e-fleet has:e2e has:e2e-2 \
+	check:"Test (e2e-fleet)" check:"Test (e2e)" check:"Test (e2e-2)" -- internal/api/apps.go
 run "ingress change runs e2e only" - "live=full" has:e2e lacks:e2e-fleet lacks:e2e-reconcile \
 	check:"Test (e2e)" nocheck:"Test (e2e-fleet)" nocheck:"Test (e2e-reconcile)" -- internal/ingress/caddy.go
 run "reconcile/ingress change runs e2e only" - "live=full" has:e2e lacks:e2e-fleet lacks:e2e-reconcile \

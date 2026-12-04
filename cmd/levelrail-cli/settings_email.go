@@ -118,6 +118,13 @@ func runSettingsEmailSet(prog string, args []string, stdout, stderr io.Writer, l
 	r.Backend = backend
 	r.SMTPHost, r.SMTPPort, r.SMTPUsername, r.SMTPFrom, r.SMTPPassword = smtpHost, smtpPort, smtpUsername, smtpFrom, smtpPassword
 	r.SESRegion, r.SESAccessKeyID, r.SESFrom, r.SESSecretAccessKey = sesRegion, sesAccessKeyID, sesFrom, sesSecretAccessKey
+	stored, err := client.GetEmailSettings(context.Background())
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read email settings: %w", err))
+	}
+	if r, err = overlaySupplied(fs, stored, r, map[string]string{"from": "from_address", "postmark-token": "postmark_server_token"}); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	settings, err := client.UpdateEmailSettings(context.Background(), r)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set email settings: %w", err))

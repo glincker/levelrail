@@ -276,7 +276,8 @@
       "succeeded": "アップグレードが完了し、アプリは正常です",
       "rolled_back": "アップグレードに失敗し、ロールバックされました",
       "rollback_failed": "アップグレードに失敗し、ロールバックも拒否されました",
-      "refused": "アップグレードは拒否されました。何も変更されていません。"
+      "refused": "アップグレードは拒否されました。何も変更されていません。",
+      "interrupted": "再起動によりアップグレードが中断されました。アプリを確認してください。"
     },
     "risk": {
       "none": "変更なし",
@@ -424,7 +425,7 @@
     "environmentLabel": "GitHub環境名",
     "deploymentsLabel": "GitHubのデプロイメントを記録",
     "checksLabel": "チェックランを投稿",
-    "snippetHint": "ワークフローで glincker/levelrail/integrations/github-action を使用するか、levelrail-cli apps github-actions get {{app}} を実行してください。",
+    "snippetHint": "ワークフローで glincker/levelrail/integrations/github-action を使用するか、{{cliName}} apps github-actions get {{app}} を実行してください。",
     "save": "保存",
     "toast": {
       "saved": "GitHub Actionsへの報告を保存しました。",

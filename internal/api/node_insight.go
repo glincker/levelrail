@@ -9,6 +9,8 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/glincker/levelrail/internal/brand"
+
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/nodeinsight"
 	"github.com/glincker/levelrail/internal/nodepreflight"
@@ -16,6 +18,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/version"
 )
+
+func init() { nodeinsight.ClientCommand = brand.DefaultClientCommand() }
 
 const (
 	defaultTimelineWindow = 24 * time.Hour

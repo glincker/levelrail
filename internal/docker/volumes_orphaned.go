@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	dockertypes "github.com/docker/docker/api/types"
 	"github.com/docker/docker/api/types/volume"
 )
 
@@ -80,16 +79,8 @@ func (c *Client) ListNamedVolumes(ctx context.Context) ([]NamedVolume, error) {
 		return nil, err
 	}
 
-	// VolumeList carries no sizes; the disk usage call does. A failure
-	// leaves sizes unknown (-1), never zero.
-	sizes := map[string]int64{}
-	if du, duErr := c.cli.DiskUsage(ctx, dockertypes.DiskUsageOptions{Types: []dockertypes.DiskUsageObject{dockertypes.VolumeObject}}); duErr == nil {
-		for _, v := range du.Volumes {
-			if v != nil {
-				sizes[v.Name] = volumeSize(v)
-			}
-		}
-	}
+	// VolumeList carries no sizes; the disk usage call does. A failure leaves sizes unknown (-1), never zero.
+	sizes := c.volumeSizes(ctx)
 
 	out := make([]NamedVolume, 0, len(vols.Volumes))
 	for _, v := range vols.Volumes {

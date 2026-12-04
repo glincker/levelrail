@@ -10,6 +10,7 @@ import (
 type EgressReportName struct {
 	Name      string    `json:"name"`
 	Count     int       `json:"count"`
+	FirstSeen time.Time `json:"first_seen"`
 	LastSeen  time.Time `json:"last_seen"`
 	WouldDeny bool      `json:"would_deny"`
 	Reason    string    `json:"reason,omitempty"`
@@ -17,14 +18,16 @@ type EgressReportName struct {
 
 // EgressReport is the body of GET /api/v1/apps/{name}/egress-report.
 type EgressReport struct {
-	App       string             `json:"app"`
-	Enabled   bool               `json:"enabled"`
-	Privacy   string             `json:"privacy"`
-	Mode      string             `json:"mode,omitempty"`
-	Allow     []string           `json:"allow,omitempty"`
-	Message   string             `json:"message,omitempty"`
-	Names     []EgressReportName `json:"names"`
-	Truncated int                `json:"truncated,omitempty"`
+	App            string             `json:"app"`
+	Enabled        bool               `json:"enabled"`
+	Privacy        string             `json:"privacy"`
+	RetentionHours int                `json:"retention_hours"`
+	WindowStart    *time.Time         `json:"window_start,omitempty"`
+	Mode           string             `json:"mode,omitempty"`
+	Allow          []string           `json:"allow,omitempty"`
+	Message        string             `json:"message,omitempty"`
+	Names          []EgressReportName `json:"names"`
+	Truncated      int                `json:"truncated,omitempty"`
 }
 
 // AppEgressReport calls GET /api/v1/apps/{name}/egress-report.

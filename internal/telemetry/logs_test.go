@@ -3,6 +3,7 @@ package telemetry
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"sync"
 	"testing"
 	"time"
@@ -766,5 +767,32 @@ func TestStreamOne_RemoteNodeTargetReadsFromThatNodesSource(t *testing.T) {
 	}
 	if err := lc.StreamOne(ctx, LogTarget{ResourceID: "service:web", ContainerID: "c1", NodeID: "n9"}); err == nil {
 		t.Error("an unreachable node must be an error, not a silent empty stream")
+	}
+}
+
+func TestLatestLogMatch(t *testing.T) {
+	ctx := context.Background()
+	db, err := Open(ctx, filepath.Join(t.TempDir(), "telemetry.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	now := time.Now().UTC()
+	if err := db.WriteLogBatch(ctx, []LogEntry{
+		{ResourceID: "service:a", Stream: "stdout", Timestamp: now.Add(-3 * time.Minute), Message: "oomkilled"},
+		{ResourceID: "service:a", Stream: "stdout", Timestamp: now.Add(-2 * time.Minute), Message: "exit status 137"},
+		{ResourceID: "service:a", Stream: "stdout", Timestamp: now.Add(-time.Minute), Message: "ready"},
+		{ResourceID: "service:b", Stream: "stdout", Timestamp: now, Message: "oomkilled"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	query := QuoteLogPhrase("oomkilled") + " OR " + QuoteLogPhrase("exit status 137")
+	got, err := NewFederator(nil, []LogsSource{db}).LatestLogMatch(ctx, "service:a", now.Add(-time.Hour), now, query)
+	if err != nil || got == nil || got.Message != "exit status 137" {
+		t.Fatalf("latest = %+v, %v", got, err)
+	}
+	none, err := db.LatestLogMatch(ctx, "service:c", now.Add(-time.Hour), now, query)
+	if err != nil || none != nil {
+		t.Fatalf("no match = %+v, %v", none, err)
 	}
 }

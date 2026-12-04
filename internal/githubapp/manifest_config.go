@@ -26,7 +26,8 @@ type ManifestConfig struct {
 // repository_hooks:write, so a freshly registered App can call
 // Client.CreateRepoWebhook to auto-register a repo's push webhook, plus
 // statuses:write and deployments:write for commit status and deployment
-// reporting. No webhook events. Returned by LoadManifestConfig whenever no config
+// reporting, and checks:write and pull_requests:write for pipeline check runs
+// and pull request comments. No webhook events. Returned by LoadManifestConfig whenever no config
 // file is present.
 //
 // GitHub does not retroactively grant a new permission to an existing
@@ -42,6 +43,8 @@ func DefaultManifestConfig() ManifestConfig {
 			"repository_hooks": "write",
 			"statuses":         "write",
 			"deployments":      "write",
+			"checks":           "write",
+			"pull_requests":    "write",
 		},
 		DefaultEvents: []string{},
 	}

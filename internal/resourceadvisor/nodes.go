@@ -146,6 +146,7 @@ func hostFindings(n Node, res []Resource, th Thresholds, now time.Time) []Findin
 			}
 		}
 	}
+	out = append(out, cpuFindings(n, th, recent)...)
 	if swap := summarize(within(n.SwapUsed, recent)); swap.n > 0 && int64(swap.mean) >= th.SwapWarnBytes {
 		f := newFinding(KindSwapInUse, SeveritySuggest, nodeRef(n))
 		f.Title = fmt.Sprintf("%s of swap in use on %s", rightsizing.FormatMemory(int64(swap.mean)), nodeLabel(n))
@@ -202,6 +203,32 @@ func topConsumersFinding(n Node, res []Resource, th Thresholds, now time.Time) (
 	}
 	f.Params["names"], f.Params["percent"], f.Params["node"] = strings.Join(names, ", "), fmt.Sprintf("%.0f", share*100), nodeLabel(n)
 	return f, true
+}
+
+// cpuFindings reports a busy host and stolen CPU; stolen time is capacity the server never gets.
+func cpuFindings(n Node, th Thresholds, since time.Time) []Finding {
+	var out []Finding
+	add := func(kind Kind, series []Sample, line float64, title, why, fix string) {
+		got := summarize(within(series, since))
+		if got.n == 0 || got.mean < line*100 {
+			return
+		}
+		pct := fmt.Sprintf("%.0f", got.mean)
+		f := newFinding(kind, SeverityWarn, nodeRef(n))
+		f.Title = fmt.Sprintf(title, nodeLabel(n))
+		f.Why = fmt.Sprintf(why, pct)
+		f.Evidence = Evidence{Window: "last 1 hour", WindowSeconds: 3600, Samples: got.n, Numbers: map[string]float64{"percent": got.mean}}
+		f.Action = &Action{Type: ActionManual, Instructions: fix}
+		f.Params["node"], f.Params["percent"] = nodeLabel(n), pct
+		out = append(out, f)
+	}
+	add(KindHostCPUPressure, n.CPUBusy, th.HostPressure, "CPU is running short on %s",
+		"Over the last hour the host CPU was %s%% busy on average. Requests and builds are waiting for a core.",
+		"Cap or move the largest CPU users, move builds to another node, or add cores.")
+	add(KindHostCPUSteal, n.CPUSteal, th.CPUStealWarn, "CPU is being stolen from %s",
+		"Over the last hour the hypervisor took %s%% of CPU time. This usually means the VPS provider is throttling this server or the host is oversold, so less CPU is usable than the plan lists.",
+		"Ask the provider about throttling, move to a dedicated CPU plan, or move work to another node.")
+	return out
 }
 
 // memoryCulprit is the app with the largest memory share on a node. It needs a clear lead over an

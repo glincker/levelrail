@@ -6,7 +6,10 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 type cliContext struct {
@@ -15,6 +18,7 @@ type cliContext struct {
 	stderr  io.Writer
 	jsonOut bool
 	client  *Client
+	force   bool // plain writes may drop a key apps still inherit
 }
 
 // Scoped variables are inherited by every app under the scope, not copied into each app's env.
@@ -34,6 +38,8 @@ func runSharedEnv(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runSharedEnvSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runSharedEnvDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "usage":
+		return runSharedEnvUsage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rotate":
 		return runSharedEnvRotate(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -47,7 +53,8 @@ func sharedEnvUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s shared-env list   --scope SCOPE --id ID [flags]                     list shared vars, plain and secret-marked alike
   %[1]s shared-env set    --scope SCOPE --id ID <key> <value> [--secret]    set (or replace) one shared var
-  %[1]s shared-env delete --scope SCOPE --id ID <key> [--secret]            remove one shared var
+  %[1]s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force]  remove one shared var
+  %[1]s shared-env usage  --scope SCOPE --id ID [key]                       show which apps inherit each shared var
   %[1]s shared-env rotate --scope SCOPE --id ID <key> [--value V]           rotate a secret shared var and restart its apps one at a time
 
 SCOPE is one of: project, organization, environment.
@@ -184,10 +191,11 @@ func runSharedEnvSet(prog string, args []string, stdout, stderr io.Writer, looku
 func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, _, _ := apiFlagSet(prog, "shared-env delete", "unused for this subcommand", stderr)
 	scopeP, idP := sharedEnvScopeFlags(fs)
-	var secret bool
+	var secret, force bool
 	fs.BoolVar(&secret, "secret", false, "the key is secret-marked, not a plain var")
+	fs.BoolVar(&force, "force", false, "remove the key even when apps still inherit it")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env delete --scope SCOPE --id ID <key> [--secret] [flags]\n\nRemoves one shared var.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [flags]\n\nRemoves one shared var. A var apps still inherit is refused without --force.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -210,9 +218,14 @@ func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lo
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 
-	c := cliContext{ctx: ctx, stdout: stdout, stderr: stderr, jsonOut: jsonOut, client: client}
+	c := cliContext{ctx: ctx, stdout: stdout, stderr: stderr, jsonOut: jsonOut, client: client, force: force}
 	return applySharedEnvKey(c, *scopeP, *idP, key, "delete", "removed", secret,
-		func() error { return client.DeleteSharedEnvSecret(ctx, *scopeP, *idP, key) },
+		func() error {
+			if force {
+				return client.ForceDeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
+			}
+			return client.DeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
+		},
 		func(current map[string]string) { delete(current, key) },
 	)
 }
@@ -232,7 +245,14 @@ func applySharedEnvKey(c cliContext, scope, id, key, errVerb, resultVerb string,
 		return reportError(c.stdout, c.stderr, c.jsonOut, fmt.Errorf("read current shared vars for %s %q: %w", scope, id, err))
 	}
 	mutate(current)
-	if err := setPlainSharedEnv(c.ctx, c.client, scope, id, current); err != nil {
+	write := setPlainSharedEnv
+	if c.force {
+		write = func(ctx context.Context, client *Client, scope, id string, vars map[string]string) error {
+			_, err := client.ForceSetSharedEnv(ctx, scope, id, vars)
+			return err
+		}
+	}
+	if err := write(c.ctx, c.client, scope, id, current); err != nil {
 		return reportError(c.stdout, c.stderr, c.jsonOut, fmt.Errorf("%s shared var %q for %s %q: %w", errVerb, key, scope, id, err))
 	}
 	_, _ = fmt.Fprintf(c.stdout, "shared var %q %s for %s %q\n", key, resultVerb, scope, id)
@@ -247,6 +267,20 @@ func getPlainSharedEnv(ctx context.Context, client *Client, scope, id string) (m
 		return client.GetOrganizationEnv(ctx, id)
 	default:
 		return client.GetEnvironmentEnv(ctx, id)
+	}
+}
+
+// setScopeEnv is the full replace behind the env-set commands.
+func setScopeEnv(ctx context.Context, client *Client, scope, id string, vars map[string]string, force bool) (map[string]string, error) {
+	switch {
+	case force:
+		return client.ForceSetSharedEnv(ctx, scope, id, vars)
+	case scope == "project":
+		return client.SetProjectEnv(ctx, id, vars)
+	case scope == "organization":
+		return client.SetOrganizationEnv(ctx, id, vars)
+	default:
+		return client.SetEnvironmentEnv(ctx, id, vars)
 	}
 }
 
@@ -291,4 +325,48 @@ func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	_, _ = fmt.Fprintf(stdout, "secret shared var %q rotated for %s %q\n", key, *scopeP, *idP)
 	return exitOK
+}
+
+func runSharedEnvUsage(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "shared-env usage", "print usage as JSON to stdout and nothing else", stderr)
+	scopeP, idP := sharedEnvScopeFlags(fs)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env usage --scope SCOPE --id ID [key] [flags]\n\nShows which apps inherit each shared var. Apps you cannot read are only counted.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, reorderArgsFlagsFirst(fs, args), apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	if code, ok := validateSharedEnvScope(stdout, stderr, jsonOut, *scopeP, *idP); !ok {
+		return code
+	}
+	if fs.NArg() > 1 {
+		_, _ = fmt.Fprintf(stderr, "%s: shared-env usage takes at most one key\n\n", prog)
+		fs.Usage()
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	usage, err := client.SharedEnvUsage(context.Background(), *scopeP, *idP, fs.Arg(0))
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("shared var usage for %s %q: %w", *scopeP, *idP, err))
+	}
+	if err := renderResult(stdout, of.Format, of.Query, usage, func() { printSharedEnvUsageTable(stdout, usage) }); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return exitOK
+}
+
+func printSharedEnvUsageTable(out io.Writer, usage []apiclient.SharedEnvKeyUsage) {
+	if len(usage) == 0 {
+		_, _ = fmt.Fprintln(out, "no shared vars set")
+		return
+	}
+	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "KEY\tAPPS\tHIDDEN\tUSED BY")
+	for _, u := range usage {
+		_, _ = fmt.Fprintf(tw, "%s\t%d\t%d\t%s\n", u.Key, len(u.Apps)+u.HiddenApps, u.HiddenApps, strings.Join(u.Apps, ", "))
+	}
+	_ = tw.Flush()
 }

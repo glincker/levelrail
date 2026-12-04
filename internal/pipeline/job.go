@@ -33,6 +33,8 @@ type jobRun struct {
 	sink  *logSink
 
 	runEnv map[string]string
+	// jobStatus is the main steps' result, set only while the finally block runs.
+	jobStatus string
 
 	mu           sync.Mutex
 	outputs      map[string]string
@@ -56,7 +58,8 @@ const (
 
 func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definition, row store.PipelineJob) {
 	st := e.cfg.Store
-	jobs, err := st.ListPipelineJobs(ctx, run.ID)
+	// A job resumed to finish its finally block may already be cancelled.
+	jobs, err := st.ListPipelineJobs(context.WithoutCancel(ctx), run.ID)
 	if err != nil {
 		e.cfg.Logger.Warn("pipeline: load job failed", slog.String("job_id", row.ID), slog.String("error", err.Error()))
 		return
@@ -80,8 +83,8 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		outputs: map[string]string{},
 	}
 	_ = json.Unmarshal([]byte(row.OutputsJSON), &jr.outputs)
-	if e.cfg.RunEnv != nil {
-		jr.runEnv = e.cfg.RunEnv(ctx, run)
+	if e.cfg.RunEnv != nil && !forkRun(run) {
+		jr.runEnv = e.cfg.RunEnv(context.WithoutCancel(ctx), run)
 	}
 	defer jr.sink.Close()
 	if strings.HasPrefix(row.Reason, store.PipelinePlacedPrefix) {
@@ -94,6 +97,10 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		return
 	}
 	jr.rt = rt
+	if err := e.refuseNode(ctx, run, row.NodeID); err != nil {
+		jr.finish(ctx, outcomeFailed, "placement: "+err.Error())
+		return
+	}
 	e.removeJobContainers(context.WithoutCancel(ctx), run, row)
 
 	timeout := time.Duration(jd.Timeout)
@@ -103,42 +110,62 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 	jctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	attempt := row.Attempt
-	var res outcome
-	for {
-		res = jr.runPlan(jctx)
-		if res != outcomeFailed || attempt >= jd.Retries || jctx.Err() != nil {
-			break
-		}
-		attempt++
-		jr.logJob(fmt.Sprintf("job failed (%s), retrying (attempt %d of %d)", jr.failReason, attempt+1, jd.Retries+1))
-		jr.resetForRetry(ctx, attempt)
-	}
-
 	cleanupCtx := context.WithoutCancel(ctx)
-	switch {
-	case res == outcomeWaiting:
-		return
-	case ctx.Err() != nil && !errors.Is(context.Cause(ctx), errRunCancelled):
-		return
-	case errors.Is(context.Cause(ctx), errRunCancelled):
-		jr.teardown(cleanupCtx)
-		reason := "run cancelled"
-		if errors.Is(context.Cause(ctx), errJobCancelled) {
-			reason = "job cancelled"
+	status, reason := row.MainStatus, row.MainReason
+	if status == "" || len(jd.Finally) == 0 {
+		attempt := row.Attempt
+		var res outcome
+		for {
+			res = jr.runPlan(jctx)
+			if res != outcomeFailed || attempt >= jd.Retries || jctx.Err() != nil {
+				break
+			}
+			attempt++
+			jr.logJob(fmt.Sprintf("job failed (%s), retrying (attempt %d of %d)", jr.failReason, attempt+1, jd.Retries+1))
+			jr.resetForRetry(ctx, attempt)
 		}
-		jr.finish(cleanupCtx, outcomeCancelled, reason)
-	case jctx.Err() != nil && errors.Is(jctx.Err(), context.DeadlineExceeded):
-		jr.teardown(cleanupCtx)
-		jr.finish(cleanupCtx, outcomeFailed, "job timed out after "+timeout.String())
-	default:
-		jr.teardown(cleanupCtx)
-		reason := "all steps succeeded"
-		if res == outcomeFailed {
-			reason = jr.failReason
+		cancelled := errors.Is(context.Cause(ctx), errRunCancelled)
+		if res == outcomeWaiting || (ctx.Err() != nil && !cancelled) {
+			return
 		}
-		jr.finish(cleanupCtx, res, reason)
+		// Read before the finally block, so nothing that happens during it rewrites the job's result.
+		switch {
+		case cancelled:
+			status, reason = finallyStatusCancelled, "run cancelled"
+			if errors.Is(context.Cause(ctx), errJobCancelled) {
+				reason = "job cancelled"
+			}
+		case errors.Is(jctx.Err(), context.DeadlineExceeded):
+			status, reason = finallyStatusFailure, "job timed out after "+timeout.String()
+		case res == outcomeFailed:
+			status, reason = finallyStatusFailure, jr.failReason
+		default:
+			status, reason = finallyStatusSuccess, "all steps succeeded"
+		}
+		if len(jd.Finally) > 0 {
+			if err := st.SetPipelineJobMainPhase(cleanupCtx, row.ID, status, reason); err != nil {
+				e.cfg.Logger.Warn("pipeline: record main phase failed", slog.String("job_id", row.ID), slog.String("error", err.Error()))
+			}
+		}
 	}
+	finallyFailure, aborted := jr.runFinally(status)
+	if e.base.Err() != nil {
+		return
+	}
+	jr.collectTestReports(cleanupCtx)
+	jr.teardown(cleanupCtx)
+	res := outcomeSucceeded
+	switch {
+	case status == finallyStatusCancelled:
+		res = outcomeCancelled
+	case status == finallyStatusFailure:
+		res = outcomeFailed
+	case aborted:
+		res, reason = outcomeCancelled, reasonFinallyAborted
+	case finallyFailure != "":
+		res, reason = outcomeFailed, finallyFailure
+	}
+	jr.finish(cleanupCtx, res, reason)
 }
 
 func (jr *jobRun) finish(ctx context.Context, res outcome, reason string) {
@@ -214,16 +241,16 @@ func (jr *jobRun) setStep(ctx context.Context, idx int, status, reason string, e
 // recorded as done so a resumed job continues where it stopped.
 func (jr *jobRun) runPlan(ctx context.Context) outcome {
 	for k, p := range jr.plan {
+		if p.Finally {
+			break
+		}
 		if ctx.Err() != nil {
 			return jr.interruptedOutcome(ctx)
 		}
 		if s := jr.steps[k].Status; s == store.PipelineStatusSucceeded || s == store.PipelineStatusSkipped {
 			continue
 		}
-		var step Step
-		if p.Def >= 0 {
-			step = jr.jd.Steps[p.Def]
-		}
+		step := jr.stepAt(p)
 		if p.Kind == KindApproval {
 			if jr.gateApproval(ctx, k, step) {
 				return outcomeWaiting
@@ -404,13 +431,14 @@ func (jr *jobRun) containerSpec(name string) docker.ContainerSpec {
 			{Name: e.artifactsVolume(jr.run.ID), ContainerPath: "/artifacts"},
 		},
 	}
-	for _, c := range jr.jd.Cache {
-		spec.Volumes = append(spec.Volumes, docker.VolumeMount{Name: e.cacheVolume(jr.run.AppName, c.Key), ContainerPath: c.Path})
+	for _, c := range jr.jobCacheMounts() {
+		spec.Volumes = append(spec.Volumes, docker.VolumeMount{Name: c.volume, ContainerPath: c.path})
 	}
 	if r := jr.jd.Resources; r != nil {
 		mem, _ := parseMemory(r.Memory)
 		spec.Resources = &docker.Resources{MemoryBytes: mem, NanoCPUs: int64(r.CPU * 1e9)}
 	}
+	jr.restrict(&spec)
 	return spec
 }
 
@@ -421,6 +449,11 @@ func (e *Engine) cacheVolume(app, key string) string {
 	// exact pair is hashed with a separator that cannot appear in either.
 	sum := sha256.Sum256([]byte(app + "\x00" + key))
 	return fmt.Sprintf("%s-plcache-%s-%s-%s", e.cfg.NamePrefix, sanitizeName(app), sanitizeName(key), hex.EncodeToString(sum[:4]))
+}
+
+func (e *Engine) prCacheVolume(app, key string) string {
+	sum := sha256.Sum256([]byte("pr\x00" + app + "\x00" + key))
+	return fmt.Sprintf("%s-plprcache-%s-%s-%s", e.cfg.NamePrefix, sanitizeName(app), sanitizeName(key), hex.EncodeToString(sum[:4]))
 }
 
 func sanitizeName(s string) string {
@@ -451,9 +484,9 @@ func (jr *jobRun) ensureContainer(ctx context.Context) (string, error) {
 			return "", fmt.Errorf("prepare volume: %w", err)
 		}
 	}
-	for _, c := range jr.jd.Cache {
-		owner := docker.VolumeOwner{App: jr.run.AppName, Name: "plcache-" + c.Key}
-		if err := docker.EnsureVolumeFor(ctx, jr.rt, e.cacheVolume(jr.run.AppName, c.Key), owner); err != nil {
+	for _, c := range jr.jobCacheMounts() {
+		owner := docker.VolumeOwner{App: jr.run.AppName, Name: c.owner}
+		if err := docker.EnsureVolumeFor(ctx, jr.rt, c.volume, owner); err != nil {
 			return "", fmt.Errorf("prepare cache volume: %w", err)
 		}
 	}

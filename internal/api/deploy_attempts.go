@@ -258,6 +258,8 @@ type deployAttemptResource struct {
 	QueuePosition int        `json:"queue_position,omitempty"`
 	WaitReason    string     `json:"wait_reason,omitempty"`
 	BlockedBy     string     `json:"blocked_by,omitempty"`
+	// Waiting marks a running deploy whose build has not started; WaitReason says why.
+	Waiting bool `json:"waiting,omitempty"`
 	// SupersededBy is the newer deploy that replaced a queued one.
 	SupersededBy string `json:"superseded_by,omitempty"`
 	// CanceledBy is who canceled the deploy.
@@ -302,6 +304,9 @@ func (rt *Router) applyWait(ctx context.Context, res *deployAttemptResource, a s
 	}
 	w := rt.waitFor(ctx, a, app)
 	res.QueuePosition, res.WaitReason, res.BlockedBy = w.Position, w.Reason, w.BlockedBy
+	if b, ok := rt.buildWaiting(a); ok {
+		res.Waiting, res.WaitReason = true, b.WaitReason
+	}
 }
 
 func toDeployAttemptResource(a store.DeployAttempt) deployAttemptResource {

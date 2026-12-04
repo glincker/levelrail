@@ -4,7 +4,6 @@ package proxyguard
 
 import (
 	"github.com/glincker/levelrail/internal/store"
-	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
 // Facts is the current access configuration of every domain.
@@ -15,11 +14,12 @@ type Facts struct {
 	Policies []store.DomainTrafficPolicy
 }
 
-// restrictiveKinds are the traffic controls a proxy would bypass.
+// restrictiveKinds are the traffic controls a proxy would bypass. Literals keep this
+// package light; a test pins them to the trafficpolicy constants.
 var restrictiveKinds = map[string]bool{
-	trafficpolicy.KindGeo:        true,
-	trafficpolicy.KindShield:     true,
-	trafficpolicy.KindForwarders: true,
+	"geo":        true,
+	"shield":     true,
+	"forwarders": true,
 }
 
 // HasDomain reports whether the app is served on any domain.

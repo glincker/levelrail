@@ -62,6 +62,7 @@ import {
   type DbValues,
   type ScheduleId,
 } from './logic'
+import { defaultCreateProject } from '../../lib/createProject'
 
 function Hint({ children }: Readonly<{ children: React.ReactNode }>) {
   return <p className="text-xs text-muted-foreground">{children}</p>
@@ -95,7 +96,7 @@ export function DatabaseFlow({
     preset: defaultPreset(initialEngine),
     placement: 'local',
     nodeId: AUTO_NODE,
-    projectId: NO_PROJECT,
+    projectId: defaultCreateProject() || NO_PROJECT,
   })
   const [userName, setUserName] = useState<string | null>(null)
   const [userVersion, setUserVersion] = useState<string | null>(null)
@@ -171,7 +172,11 @@ export function DatabaseFlow({
     }
     toast.add({ title: t('flow.created', { name }), type: 'success' })
     onClose()
-    void navigate({ to: '/databases/$name', params: { name } })
+    void navigate({
+      to: '/databases/$name/overview',
+      params: { name },
+      search: { created: '1' },
+    })
   }
 
   function onSubmit(e: FormEvent) {

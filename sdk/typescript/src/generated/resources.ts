@@ -23,6 +23,8 @@ export function createResources(op: Bind) {
       environmentClone: op("handleEnvironmentClone"),
       /** Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new e... Requires `read`. GET /api/v1/environments/{id}/clone/preview */
       environmentClonePreview: op("handleEnvironmentClonePreview"),
+      /** Environment Env Usage Requires `read`. GET /api/v1/environments/{id}/env/usage */
+      environmentEnvUsage: op("handleEnvironmentEnvUsage"),
       /** Shared env vars every service tagged with this environment inherits (environment_env.go): the tier between... Requires `read`. GET /api/v1/environments/{id}/env */
       getEnvironmentEnv: op("handleGetEnvironmentEnv"),
       /** Global typed environments (environments_global.go, environment_move.go), behind the global-environments exp... Requires `read`. GET /api/v1/environments */
@@ -285,6 +287,8 @@ export function createResources(op: Bind) {
       cloneApp: op("handleCloneApp"),
       /** Clone: duplicates an app's desired state under a new name. Requires `read`. GET /api/v1/apps/{name}/clone/preview */
       clonePreview: op("handleClonePreview"),
+      /** Close App LAN Requires `write:sensitive`. DELETE /api/v1/apps/{name}/open-network */
+      closeAppLAN: op("handleCloseAppLAN"),
       /** Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler. Requires `write`. DELETE /api/v1/apps/{name}/compose */
       composeDown: op("handleComposeDown"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
@@ -313,6 +317,8 @@ export function createResources(op: Bind) {
       createForm: op("handleCreateForm"),
       /** Create Pipeline Requires `write`. POST /api/v1/apps/{name}/pipelines */
       createPipeline: op("handleCreatePipeline"),
+      /** Create Pipeline Status Link Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
+      createPipelineStatusLink: op("handleCreatePipelineStatusLink"),
       /** Create Preview From Image Requires `deploy`. POST /api/v1/apps/{name}/previews */
       createPreviewFromImage: op("handleCreatePreviewFromImage"),
       /** Create Scan Exception Requires `write`. POST /api/v1/apps/{name}/supply-chain/exceptions */
@@ -523,12 +529,16 @@ export function createResources(op: Bind) {
       getAppHookRuns: op("handleGetAppHookRuns"),
       /** Get App Ingress Limits Requires `read`. GET /api/v1/apps/{name}/ingress-limits */
       getAppIngressLimits: op("handleGetAppIngressLimits"),
+      /** Temporary opening on the private network, same tier as a manual exposure. Requires `read`. GET /api/v1/apps/{name}/open-network */
+      getAppLANOpen: op("handleGetAppLANOpen"),
       /** Get App Log Drain Requires `read`. GET /api/v1/apps/{name}/log-drain */
       getAppLogDrain: op("handleGetAppLogDrain"),
       /** Maintenance mode: GET is AbilityRead, matching the auth routes' own passive-visibility tier. Requires `read`. GET /api/v1/apps/{name}/maintenance */
       getAppMaintenance: op("handleGetAppMaintenance"),
       /** Live traffic path (network.go): declared container port plus the current Docker-assigned host port Caddy is... Requires `read`. GET /api/v1/apps/{name}/network */
       getAppNetwork: op("handleGetAppNetwork"),
+      /** Worker and release processes of one build (apps_processes.go). Requires `read`. GET /api/v1/apps/{name}/processes */
+      getAppProcesses: op("handleGetAppProcesses"),
       /** Get App Protection Requires `read`. GET /api/v1/apps/{name}/protection */
       getAppProtection: op("handleGetAppProtection"),
       /** Get App Restart Schedule Requires `read`. GET /api/v1/apps/{name}/restart-schedule */
@@ -887,6 +897,8 @@ export function createResources(op: Bind) {
       moveAppWithVolumes: op("handleMoveAppWithVolumes"),
       /** Next.js checks of the saved app and its latest successful release, no build needed. Requires `read`. GET /api/v1/apps/{name}/next-advisor */
       nextAdvisor: op("handleNextAdvisor"),
+      /** Open App LAN Requires `write:sensitive`. POST /api/v1/apps/{name}/open-network */
+      openAppLAN: op("handleOpenAppLAN"),
       /** Patch Error Requires `write:sensitive`. PATCH /api/v1/apps/{name}/errors/{fingerprint} */
       patchError: op("handlePatchError"),
       /** Pause Compose DB Backup Schedule Requires `write:sensitive`. POST /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule/pause */
@@ -1017,6 +1029,8 @@ export function createResources(op: Bind) {
       resumeVolumeBackupSchedule: op("handleResumeVolumeBackupSchedule"),
       /** Resync App CDN Requires `write:sensitive`. POST /api/v1/apps/{name}/cdn/resync */
       resyncAppCDN: op("handleResyncAppCDN"),
+      /** Retry App Release Requires `deploy`. POST /api/v1/apps/{name}/processes/release/retry */
+      retryAppRelease: op("handleRetryAppRelease"),
       /** Retry Build Requires `deploy`. POST /api/v1/apps/{name}/builds/{id}/retry */
       retryBuild: op("handleRetryBuild"),
       /** Retry Pipeline Job Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry */
@@ -1031,6 +1045,8 @@ export function createResources(op: Bind) {
       revokeAuthGateSessions: op("handleRevokeAuthGateSessions"),
       /** Revoke Build Hook Requires `write:sensitive`. DELETE /api/v1/apps/{name}/build-hooks/{id} */
       revokeBuildHook: op("handleRevokeBuildHook"),
+      /** Revoke Pipeline Status Links Requires `deploy`. DELETE /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
+      revokePipelineStatusLinks: op("handleRevokePipelineStatusLinks"),
       /** Rollback Compose Requires `deploy`. POST /api/v1/apps/{name}/compose/rollback */
       rollbackCompose: op("handleRollbackCompose"),
       /** Rotate Build Hook Requires `write:sensitive`. POST /api/v1/apps/{name}/build-hooks/{id}/rotate */
@@ -1061,6 +1077,8 @@ export function createResources(op: Bind) {
       sLOPreview: op("handleSLOPreview"),
       /** Save App As Template Requires `write`. POST /api/v1/apps/{name}/save-as-template */
       saveAppAsTemplate: op("handleSaveAppAsTemplate"),
+      /** Scale App Process Requires `deploy`. PUT /api/v1/apps/{name}/processes/{process} */
+      scaleAppProcess: op("handleScaleAppProcess"),
       /** Scan Env Values Requires `write`. POST /api/v1/apps/{name}/env/scan */
       scanEnvValues: op("handleScanEnvValues"),
       /** Scraped series of one app: names, or one metric's points grouped by label set. Requires `read`. GET /api/v1/apps/{name}/scraped-metrics */

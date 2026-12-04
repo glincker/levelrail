@@ -17,7 +17,6 @@ import {
 const gatedGlobal = [
   ['/loadbalancers', 'load-balancer'],
   ['/models', 'ai-models'],
-  ['/ai-assistant', 'ai-chat'],
 ] as const
 
 describe('isFeatureVisible', () => {

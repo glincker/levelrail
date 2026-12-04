@@ -134,7 +134,7 @@ How to confirm: Test the rule manually: `levelrail-cli apps logs <app> --since 1
 
 Fix: Adjust the threshold or window by editing the rule in place. For a pattern rule firing too often, increase the `count` threshold. For a rate rule, increase `per_minute`. To reduce noise from oscillating alerts, increase the cooldown: `--cooldown 30m`.
 
-Still stuck: Check control plane logs for rule evaluation errors: `levelrail logs --since 1h | grep "alert\|log.*rule"`.
+Still stuck: Check control plane logs for rule evaluation errors: `lrail logs --since 1h | grep "alert\|log.*rule"`.
 
 ### Cannot find error signature for a specific error message
 
@@ -154,7 +154,7 @@ How to confirm: Try a broader search: `levelrail-cli apps logs <app> --since 24h
 
 Fix: Verify the app is generating logs (run `levelrail-cli apps status <app>` to confirm it is running). Adjust the time range to a more recent window: `--since 1h`. Simplify the search text: try short keywords instead of exact phrases.
 
-Still stuck: Check if logs are being stored: `levelrail logs <app> --level debug --since 1h | wc -l` to see the total count.
+Still stuck: Check if logs are being stored: `lrail logs <app> --level debug --since 1h | wc -l` to see the total count.
 
 ### Download logs showing "encrypted" or "masked" secrets
 

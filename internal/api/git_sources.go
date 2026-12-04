@@ -319,7 +319,7 @@ func validateGitSourceDatabases(databases map[string]spec.Database) error {
 		default:
 			return fmt.Errorf("databases[%q]: engine %q is not supported", name, d.Engine)
 		}
-		if (d.Engine == spec.EngineDocumentDB && !experimental.Enabled(experimental.DocumentDB)) || (d.Engine == spec.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB)) {
+		if d.Engine == spec.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB) {
 			return fmt.Errorf("databases[%q]: engine %q is not supported", name, d.Engine)
 		}
 	}
@@ -606,10 +606,16 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req setGitSourceRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	req, sent, err := decodeSetGitSource(r.Body)
+	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
+	}
+	if r.URL.Query().Get(queryKeepUnset) == "true" {
+		if err := rt.keepUnsetGitSource(r.Context(), name, &req, sent); err != nil {
+			rt.internalError(w, "api: set git source failed", err, slog.String("name", name))
+			return
+		}
 	}
 	if req.RepoURL == "" {
 		writeError(w, http.StatusBadRequest, "repo_url is required")

@@ -374,6 +374,12 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 		application.WithAppliedConfigRecorder(deps.db),
 		application.WithPreviousReleaseHold(previousReleaseHold(deps.logger)),
+		application.WithWorkerStableAfter(func(ctx context.Context) time.Duration {
+			if s := deps.settingsService(); s != nil {
+				return time.Duration(s.Int(ctx, runtimesettings.KeyDeploysWorkerStableSeconds)) * time.Second
+			}
+			return 0
+		}),
 		application.WithPinnedPortRetry(pinnedPortRetry(deps.logger)),
 		application.WithStartupWatch(startupWatch(deps.logger)),
 		application.WithExitRecorder(deps.db),
@@ -567,6 +573,12 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 		dbOpts = append(dbOpts, database.WithParamsMaxMemory(func() int {
 			if svc := deps.settingsService(); svc != nil {
 				return svc.DatabaseParamsMaxMemoryMB(context.Background())
+			}
+			return 0
+		}))
+		dbOpts = append(dbOpts, database.WithVolumeChownTimeout(func() time.Duration {
+			if svc := deps.settingsService(); svc != nil {
+				return svc.Duration(context.Background(), runtimesettings.KeyDatabaseVolumeChownTimeout)
 			}
 			return 0
 		}))

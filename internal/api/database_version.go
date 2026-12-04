@@ -3,11 +3,15 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"regexp"
+	"slices"
+	"time"
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -46,6 +50,10 @@ func (rt *Router) handleSetDatabaseVersion(w http.ResponseWriter, r *http.Reques
 
 	if err := checkVersionChange(existing.Engine, existing.Version, req.Version); err != nil {
 		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
+
+	if existing.Engine == store.EngineDocumentDB && req.Version != existing.Version && !rt.requireRecentVerifiedBackup(w, r, name) {
 		return
 	}
 
@@ -91,6 +99,36 @@ func (rt *Router) handleSetDatabaseVersion(w http.ResponseWriter, r *http.Reques
 		w.Header().Set(paramsPendingHeader, "staged")
 	}
 	rt.reloadAndWriteDatabase(w, r, name, "set database version")
+}
+
+// backupGateScan bounds how many recent attempts the upgrade gate looks through.
+const backupGateScan = 20
+
+// requireRecentVerifiedBackup refuses a one-way release bump unless a fresh backup has passed verification.
+func (rt *Router) requireRecentVerifiedBackup(w http.ResponseWriter, r *http.Request, name string) bool {
+	hours := rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyDocumentDBUpgradeBackupHours)
+	history, err := rt.backupHistory.ListBackupHistory(r.Context(), name, backupGateScan, nil)
+	if err != nil {
+		rt.internalError(w, "api: set database version: list backups", err, slog.String("name", name))
+		return false
+	}
+	cutoff := time.Now().Add(-time.Duration(hours) * time.Hour)
+	for _, h := range history {
+		started, perr := time.Parse(time.RFC3339, h.StartedAt)
+		if perr != nil || h.Status != store.BackupStatusSucceeded || started.Before(cutoff) {
+			continue
+		}
+		checks, err := rt.backupVerifications.ListBackupVerifications(r.Context(), h.ID, backupGateScan)
+		if err != nil {
+			rt.internalError(w, "api: set database version: list verifications", err, slog.String("name", name))
+			return false
+		}
+		if slices.ContainsFunc(checks, func(v store.BackupVerification) bool { return v.Status == store.BackupVerificationStatusPassed }) {
+			return true
+		}
+	}
+	writeError(w, http.StatusConflict, fmt.Sprintf("a release bump cannot be undone in place: take a backup and verify it first (none verified in the last %d hours), or use the guarded upgrade", hours))
+	return false
 }
 
 // checkVersionChange validates the tag shape, then applies the shared

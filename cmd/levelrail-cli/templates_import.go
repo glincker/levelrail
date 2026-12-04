@@ -103,11 +103,11 @@ func findRepoCompose(repoURL string) (string, error) {
 	}
 	hc := &http.Client{Timeout: 10 * time.Second}
 	for _, c := range candidates {
-		req, err := http.NewRequestWithContext(context.Background(), http.MethodHead, c, nil)
+		req, err := http.NewRequestWithContext(context.Background(), http.MethodHead, c, nil) //nolint:gosec // G704: local CLI probing the repository address its user typed
 		if err != nil {
 			continue
 		}
-		resp, err := hc.Do(req)
+		resp, err := hc.Do(req) //nolint:gosec // G704: local CLI probing the repository address its user typed
 		if err != nil {
 			continue
 		}

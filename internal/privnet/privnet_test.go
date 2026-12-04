@@ -2,6 +2,7 @@ package privnet
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -67,6 +68,11 @@ type fakeSource struct {
 	apps  []store.App
 	nets  []store.PrivateNetwork
 	rules []store.PrivateNetworkRule
+	svcs  []store.DesiredService
+}
+
+func (f fakeSource) ListDesiredServices(context.Context) ([]store.DesiredService, error) {
+	return f.svcs, nil
 }
 
 func (f fakeSource) ListApps(context.Context) ([]store.App, error) { return f.apps, nil }
@@ -166,4 +172,133 @@ func TestControllerIsolatesUntilRuleAllows(t *testing.T) {
 	if len(rt.removed) != 1 || rt.removed[0] != "t-pl-r1" {
 		t.Fatalf("removed = %v, want the rule network", rt.removed)
 	}
+}
+
+type aliasRuntime struct {
+	*fakeRuntime
+	aliases  map[string][]string
+	connects int
+}
+
+func (f *aliasRuntime) NetworkAliases(_ context.Context, network, id string) ([]string, error) {
+	return f.aliases[network+"/"+id], nil
+}
+
+func (f *aliasRuntime) NetworkConnectAliased(ctx context.Context, network, id string, aliases []string) error {
+	f.connects++
+	f.aliases[network+"/"+id] = append([]string{id}, aliases...)
+	return f.NetworkConnect(ctx, network, id)
+}
+
+func TestControllerAliasesMembersAndRepairsOnce(t *testing.T) {
+	stack := func(id, app, name string) docker.ContainerState {
+		c := ctr(id, app)
+		c.Name = name
+		return c
+	}
+	old := stack("c1", "kafka", "kafka-kafka-1-0123abcd")
+	old.Networks = append(old.Networks, docker.ContainerNetwork{Name: "t-pn-n1"})
+	rt := &aliasRuntime{aliases: map[string][]string{}, fakeRuntime: &fakeRuntime{networks: map[string]bool{}, containers: []docker.ContainerState{
+		old,
+		stack("c2", "kafka", "kafka-ui-0123abcd"),
+		stack("c3", "other", "other-ui-0123abcd-r1"),
+		stack("c4", "other", "job-other-ui-run1"),
+	}}}
+	src := fakeSource{
+		apps: []store.App{{ID: "kafka", Name: "kafka"}, {ID: "other", Name: "other"}},
+		nets: []store.PrivateNetwork{{ID: "n1", Name: "data", Members: []string{"kafka", "other"}}},
+		svcs: []store.DesiredService{
+			{Name: "kafka-kafka-1", AppID: "kafka"},
+			{Name: "kafka-ui", AppID: "kafka"},
+			{Name: "other-ui", AppID: "other"},
+		},
+	}
+	c := NewController(&src, rt, "t", "")
+	for range 2 {
+		if _, err := c.Reconcile(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := map[string]string{"c1": "c1,kafka,kafka-1", "c2": "c2,kafka", "c3": "c3,other", "c4": ""}
+	for id, w := range want {
+		if got := strings.Join(rt.aliases["t-pn-n1/"+id], ","); got != w {
+			t.Errorf("aliases of %s = %q, want %q", id, got, w)
+		}
+	}
+	if rt.connects != 3 {
+		t.Errorf("aliased connects = %d, want 3 (one per service container, no churn)", rt.connects)
+	}
+	if got := Names([]string{"kafka", "other"}, src.apps, src.svcs).App("kafka"); strings.Join(got, ",") != "kafka,kafka-1" {
+		t.Errorf("names = %v", got)
+	}
+}
+
+func TestNamesWithholdsCollisions(t *testing.T) {
+	apps := []store.App{{ID: "db", Name: "db"}, {ID: "shop", Name: "shop"}, {ID: "db-orders", Name: "db-orders"}, {ID: "web", Name: "web"}, {ID: "far", Name: "far"}}
+	base := []store.DesiredService{
+		{Name: "db", AppID: "db"},
+		{Name: "shop-api", AppID: "shop"},
+		{Name: "db-orders", AppID: "db-orders"},
+		{Name: "web", AppID: "web"},
+		{Name: "far", AppID: "far"},
+	}
+	members := []string{"db", "shop", "db-orders", "web"}
+	cases := []struct {
+		name                   string
+		extra                  []store.DesiredService
+		app, published, denied string
+	}{
+		{"app name with no other claim", nil, "db", "db", ""},
+		{"app name is a member sibling key", []store.DesiredService{{Name: "shop-db", AppID: "shop"}}, "db", "", "db"},
+		{"sibling key is a member app name", []store.DesiredService{{Name: "shop-db", AppID: "shop"}}, "shop", "shop,api", "db"},
+		{"app name is an unprefixed member service", []store.DesiredService{{Name: "web", AppID: "shop"}}, "web", "", "web"},
+		{"managed database form", nil, "db-orders", "", "db-orders"},
+		{"stack key in database form", []store.DesiredService{{Name: "shop-db-main", AppID: "shop"}}, "shop", "shop,api", "db-main"},
+		{"app name is a member extra dns name", []store.DesiredService{{Name: "shop-x", AppID: "shop", InternalDNSNames: []string{"web"}}}, "web", "", "web"},
+		{"app name is an outside extra dns name", []store.DesiredService{{Name: "far-x", AppID: "far", InternalDNSNames: []string{"web"}}}, "web", "", "web"},
+		{"stack key is an outside app name", []store.DesiredService{{Name: "shop-far", AppID: "shop"}}, "shop", "shop,api", "far"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			set := Names(members, apps, append(append([]store.DesiredService{}, base...), tc.extra...))
+			if got := strings.Join(set.App(tc.app), ","); got != tc.published {
+				t.Errorf("published = %q, want %q", got, tc.published)
+			}
+			if got := strings.Join(set.Withheld(tc.app), ","); got != tc.denied {
+				t.Errorf("withheld = %q, want %q", got, tc.denied)
+			}
+		})
+	}
+}
+
+func TestControllerDropsAliasThatBecameTaken(t *testing.T) {
+	web := ctr("c1", "web")
+	web.Name = "web-0123abcd"
+	web.Networks = append(web.Networks, docker.ContainerNetwork{Name: "t-pn-n1"})
+	rt := &aliasRuntime{aliases: map[string][]string{"t-pn-n1/c1": {"c1", "web"}}, fakeRuntime: &fakeRuntime{networks: map[string]bool{}, containers: []docker.ContainerState{web}}}
+	src := fakeSource{
+		apps: []store.App{{ID: "web", Name: "web"}, {ID: "far", Name: "far"}},
+		nets: []store.PrivateNetwork{{ID: "n1", Name: "data", Members: []string{"web"}}},
+		svcs: []store.DesiredService{{Name: "web", AppID: "web"}, {Name: "far", AppID: "far", InternalDNSNames: []string{"web"}}},
+	}
+	c := NewController(&src, &dropAliases{rt}, "t", "")
+	for range 2 {
+		if _, err := c.Reconcile(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := rt.aliases["t-pn-n1/c1"]; len(got) != 0 {
+		t.Fatalf("aliases = %v, want none", got)
+	}
+	if !attached(rt.containers[0], "t-pn-n1") {
+		t.Fatal("member must stay attached")
+	}
+}
+
+// dropAliases forgets endpoint aliases on disconnect, as Docker does.
+type dropAliases struct{ *aliasRuntime }
+
+func (d *dropAliases) NetworkDisconnect(ctx context.Context, network, id string, force bool) error {
+	delete(d.aliases, network+"/"+id)
+	return d.aliasRuntime.NetworkDisconnect(ctx, network, id, force)
 }

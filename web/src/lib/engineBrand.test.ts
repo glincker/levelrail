@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { engineBrand, engineInitials } from './engineBrand'
 
 // Engines with no thesvg mark must be listed here on purpose.
-const EXPLICIT_FALLBACK = new Set<string>()
+const EXPLICIT_FALLBACK = new Set<string>(['documentdb'])
 
 describe('engineBrand', () => {
   it('maps every managed engine or declares a fallback', () => {

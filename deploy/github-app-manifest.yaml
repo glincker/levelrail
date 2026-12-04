@@ -10,16 +10,19 @@
 # safely override without breaking the actual connect flow.
 #
 # default_permissions: what the App requests when GitHub first creates
-# it. contents:read is clone access and branch listing (the two things
-# this control plane actually uses the App for today); metadata:read is
-# GitHub's own baseline permission most other scopes implicitly need.
-# Add more here only once a feature actually calls for it, e.g.
-# "issues: read" for a future feature that lists GitHub issues -
-# requesting a permission nothing uses is just a bigger attack surface
-# for no benefit.
+# it: clone and branch listing (contents, metadata), webhook registration
+# (repository_hooks), commit status, deployment and check run reporting,
+# and pull request comments (pull_requests). Add more only once a feature
+# calls for it. An existing installation keeps its old permissions until
+# they are added to the App on GitHub and accepted by the installation.
 default_permissions:
   contents: read
   metadata: read
+  repository_hooks: write
+  statuses: write
+  deployments: write
+  checks: write
+  pull_requests: write
 
 # default_events: webhook event types the App would subscribe to. Empty
 # on purpose: this control plane has no route that handles a webhook

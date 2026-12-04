@@ -1,0 +1,103 @@
+{
+  "card": {
+    "title": "Identidades de agentes",
+    "description": "Agentes de IA com dono, permissões e validade próprios. Só uma pessoa conectada pode criar ou alterar.",
+    "create": "Novo agente",
+    "emptyTitle": "Nenhuma identidade de agente ainda",
+    "emptyDescription": "Crie uma para dar a um agente de IA um token próprio, limitado e com validade."
+  },
+  "client": {
+    "claude-code": "Claude Code",
+    "codex": "Codex",
+    "cursor": "Cursor",
+    "grok": "Grok",
+    "vscode": "VS Code",
+    "windsurf": "Windsurf",
+    "other": "Outro"
+  },
+  "status": {
+    "active": "Ativo",
+    "suspended": "Suspenso",
+    "expired": "Expirado",
+    "revoked": "Revogado"
+  },
+  "production": {
+    "none": "Sem acesso à produção",
+    "pending": "Produção solicitada",
+    "approved": "Produção aprovada",
+    "waiting": "Aguardando a aprovação de um administrador que não seja o dono.",
+    "waitingOwn": "Você é o dono, então um segundo administrador precisa aprovar."
+  },
+  "row": {
+    "owner": "Dono: {{name}}",
+    "expires": "Expira",
+    "lastActive": "Última atividade",
+    "never": "nunca",
+    "audit": "Log de auditoria",
+    "auditFor": "Log de auditoria de {{name}}",
+    "effective": "Efetivas agora: {{list}}",
+    "nothing": "nenhuma"
+  },
+  "actions": {
+    "approve": "Aprovar produção",
+    "newToken": "Novo token",
+    "suspend": "Suspender",
+    "resume": "Retomar",
+    "removeProduction": "Remover acesso à produção",
+    "revoke": "Revogar"
+  },
+  "resumeNote": "Se um administrador suspendeu este agente, só um administrador pode retomá-lo. Caso contrário, só o dono.",
+  "approve": {
+    "title": "Aprovar acesso à produção para \"{{name}}\"?",
+    "consequence": "O agente poderá agir em recursos de produção dentro das suas permissões."
+  },
+  "newToken": {
+    "title": "Emitir um novo token para \"{{name}}\"?",
+    "consequence": "Os tokens anteriores deste agente param de funcionar imediatamente."
+  },
+  "removeProduction": {
+    "title": "Remover o acesso à produção de \"{{name}}\"?",
+    "consequence": "O agente não poderá tocar na produção até um segundo administrador aprovar de novo."
+  },
+  "revoke": {
+    "title": "Revogar \"{{name}}\"?",
+    "consequence0": "Todos os tokens dele param de funcionar imediatamente.",
+    "consequence1": "Não é possível desfazer."
+  },
+  "create": {
+    "title": "Nova identidade de agente",
+    "description": "Você será o dono. As permissões dele nunca passam das suas.",
+    "name": "Nome",
+    "client": "Cliente (autodeclarado)",
+    "lifetime": "Duração",
+    "serverDefault": "Padrão do servidor",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "abilities": "Permissões",
+    "abilitiesHint": "Um agente nunca recebe root nem escrita de segredos.",
+    "production": "Solicitar acesso à produção",
+    "productionHint": "Um segundo administrador precisa aprovar. Só pode ser pedido agora, na criação.",
+    "submit": "Criar e emitir token",
+    "pending": "Criando..."
+  },
+  "issued": {
+    "title": "Token do agente",
+    "description": "Token de \"{{name}}\".",
+    "once": "Copie agora. Ele aparece só uma vez.",
+    "tokenLabel": "Token do agente",
+    "envStep": "1. Defina no shell que inicia o agente",
+    "envLabel": "Variáveis de ambiente",
+    "connectStep": "2. Depois conecte e verifique",
+    "connectLabel": "Comando de conexão",
+    "safety": "Não cole o token em prompts, chats ou arquivos de um repositório.",
+    "done": "Concluído"
+  },
+  "unenrolled": {
+    "title_one": "{{count}} token de agente sem identidade",
+    "title_other": "{{count}} tokens de agente sem identidade",
+    "description": "Esses tokens antigos têm rótulo de agente, mas nenhuma identidade. Crie uma, passe o agente para o novo token e revogue o antigo.",
+    "badge": "Sem identidade",
+    "enrol": "Criar identidade",
+    "enrolFor": "Criar identidade para {{name}}"
+  }
+}

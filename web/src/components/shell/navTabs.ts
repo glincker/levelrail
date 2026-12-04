@@ -8,6 +8,7 @@ export type NavTabId =
   | 'apps'
   | 'assets'
   | 'backups'
+  | 'buildServer'
   | 'cdn'
   | 'costs'
   | 'credentials'
@@ -90,6 +91,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
     id: 'pipelines',
     tabs: [
       { id: 'pipelines', to: '/pipelines' },
+      { id: 'buildServer', to: '/pipelines/build-server' },
       { id: 'approvals', to: '/approvals' },
     ],
   },

@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
@@ -121,7 +122,7 @@ func nextCacheFindings(ctx context.Context, svc *store.DesiredService, apps any)
 			ID: nextFindReplicasNoCache, Severity: "error",
 			Title:  "Replicas do not share a Next.js cache",
 			Detail: "This app runs more than one replica without the shared Redis cache, so ISR pages and the data cache diverge between replicas and users can see different content.",
-			Fix:    "levelrail apps next-cache set " + svc.Name + " redis",
+			Fix:    brand.DefaultClientCommand() + " apps next-cache set " + svc.Name + " redis",
 		})
 	}
 	if svc.NextCache != spec.NextCacheRedis {
@@ -132,7 +133,7 @@ func nextCacheFindings(ctx context.Context, svc *store.DesiredService, apps any)
 			ID: nextFindCacheNoDB, Severity: "warn",
 			Title:  "Shared cache has no Redis database",
 			Detail: "next_cache is redis but the app has no linked database or connection env var for it, so the cache cannot reach Redis.",
-			Fix:    "levelrail databases link <redis-database> " + svc.Name,
+			Fix:    brand.DefaultClientCommand() + " databases link <redis-database> " + svc.Name,
 		})
 		return out
 	}

@@ -32,7 +32,8 @@ func newTriggerHarness(t *testing.T) (*harness, *countingSecrets) {
 	h.e.Close()
 	h.e = New(Config{
 		Store: h.db, Actions: h.act, Secrets: sec, NamePrefix: "t",
-		Runtime: func(string) (Runtime, error) { return h.rt, nil },
+		ForkOnControlPlane: func(context.Context) bool { return true },
+		Runtime:            func(string) (Runtime, error) { return h.rt, nil },
 		NewID: func() string {
 			h.mu.Lock()
 			defer h.mu.Unlock()
@@ -102,14 +103,14 @@ func TestSameRepoPullRequestRuns(t *testing.T) {
 }
 
 func TestForkPullRequestAllowedWhenConfigured(t *testing.T) {
-	h, _ := newTriggerHarness(t)
+	h, sec := newTriggerHarness(t)
 	h.save(prYAML("allow"))
 	runs := h.trigger(prEvent(true))
 	if len(runs) != 1 {
 		t.Fatalf("allow started %d runs, want 1", len(runs))
 	}
-	if r := h.done(runs[0].ID); r.Status != store.PipelineStatusSucceeded {
-		t.Fatalf("run %s: %s", r.Status, r.Reason)
+	if r := h.done(runs[0].ID); r.Status != store.PipelineStatusFailed || sec.resolved.Load() != 0 {
+		t.Fatalf("run %s: %s, secrets resolved %d", r.Status, r.Reason, sec.resolved.Load())
 	}
 }
 
@@ -148,11 +149,12 @@ func TestForkPullRequestApproveHoldsSecretsUntilReleased(t *testing.T) {
 	if again, _ := h.e.DecideHold(context.Background(), id, false, "other"); again {
 		t.Fatal("a decided hold accepted a second decision")
 	}
-	if r := h.done(id); r.Status != store.PipelineStatusSucceeded {
+	// Approval answers whether the run starts, not whether it gets secrets.
+	if r := h.done(id); r.Status != store.PipelineStatusFailed {
 		t.Fatalf("released run %s: %s", r.Status, r.Reason)
 	}
-	if sec.resolved.Load() == 0 {
-		t.Fatal("released run never resolved its secret")
+	if sec.resolved.Load() != 0 {
+		t.Fatal("released fork run resolved a secret")
 	}
 }
 

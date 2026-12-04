@@ -33,7 +33,7 @@ interface SharedEnvVarResource {
   stale?: boolean
 }
 
-function scopePath(scope: SharedEnvScope, id: string): string {
+export function scopePath(scope: SharedEnvScope, id: string): string {
   const collection =
     scope === 'project'
       ? 'projects'
@@ -132,9 +132,11 @@ export async function deleteSharedEnvSecret(
   scope: SharedEnvScope,
   id: string,
   key: string,
+  force = false,
 ): Promise<void> {
+  const query = force ? '?force=true' : ''
   const res = await fetch(
-    `${scopePath(scope, id)}/env/secrets/${encodeURIComponent(key)}`,
+    `${scopePath(scope, id)}/env/secrets/${encodeURIComponent(key)}${query}`,
     { method: 'DELETE' },
   )
   if (res.status === 204) {
@@ -153,11 +155,10 @@ export function useDeleteSharedEnvSecret(scope: SharedEnvScope, id: string) {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: (key: string) => deleteSharedEnvSecret(scope, id, key),
+    mutationFn: ({ key, force }: { key: string; force?: boolean }) =>
+      deleteSharedEnvSecret(scope, id, key, force),
     onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: sharedEnvKeys.list(scope, id),
-      })
+      void queryClient.invalidateQueries({ queryKey: sharedEnvKeys.all })
     },
   })
 }

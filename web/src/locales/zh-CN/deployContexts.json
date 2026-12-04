@@ -19,7 +19,11 @@
     "cleared": "上下文已清除。",
     "clearError": "无法清除上下文。",
     "invalidLine": "行 \"{{line}}\" 必须为 KEY=VALUE。",
-    "loadError": "无法加载已保存的上下文。"
+    "loadError": "无法加载已保存的上下文。",
+    "replicas": "副本数",
+    "memory": "内存",
+    "cpu": "CPU 核数",
+    "sizingHint": "留空表示继承。预览环境受预览限额约束。"
   },
   "contexts": {
     "deploy-preview": "部署预览(拉取请求)",
@@ -52,7 +56,8 @@
       "preview-env": "预览环境",
       "context": "上下文",
       "branch-context": "分支上下文",
-      "branch-env": "分支覆盖"
+      "branch-env": "分支覆盖",
+      "preview-limit": "预览限额"
     }
   }
 }

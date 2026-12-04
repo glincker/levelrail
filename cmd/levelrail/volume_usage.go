@@ -15,7 +15,8 @@ import (
 
 const (
 	volumeUsageDefaultThreshold = 85.0
-	volumeUsageDefaultInterval  = 5 * time.Minute
+	volumeUsageDefaultInterval  = time.Hour
+	volumeUsageCheckEvery       = time.Minute
 	volumeUsageDefaultTotalPath = "/var/lib/docker"
 )
 
@@ -38,6 +39,7 @@ type volumeUsage struct {
 	services volumeUsageServices
 	writer   volumeUsageWriter
 	total    func() int64
+	interval func() time.Duration
 	logger   *slog.Logger
 }
 
@@ -56,11 +58,31 @@ func (v *volumeUsage) ListVolumes(ctx context.Context) ([]alerting.VolumeRef, er
 	return out, nil
 }
 
+// SampleInterval is the live sampling interval; the alert lookback follows it.
+func (v *volumeUsage) SampleInterval() time.Duration {
+	if v.interval != nil {
+		if d := v.interval(); d > 0 {
+			return d
+		}
+	}
+	return volumeUsageDefaultInterval
+}
+
 // sample writes used and total bytes for each app volume the daemon reports a size for.
 func (v *volumeUsage) sample(ctx context.Context, at time.Time) error {
+	_, err := v.sampleIfAny(ctx, at)
+	return err
+}
+
+// sampleIfAny skips the daemon entirely when no app declares a volume.
+func (v *volumeUsage) sampleIfAny(ctx context.Context, at time.Time) (bool, error) {
+	refs, err := v.ListVolumes(ctx)
+	if err != nil || len(refs) == 0 {
+		return false, err
+	}
 	named, err := v.docker.ListNamedVolumes(ctx)
 	if err != nil {
-		return err
+		return true, err
 	}
 	sizes := make(map[string]int64, len(named))
 	for _, n := range named {
@@ -70,11 +92,7 @@ func (v *volumeUsage) sample(ctx context.Context, at time.Time) error {
 	}
 	total := float64(v.total())
 	if total <= 0 {
-		return nil
-	}
-	refs, err := v.ListVolumes(ctx)
-	if err != nil {
-		return err
+		return true, nil
 	}
 	var samples []telemetry.Sample
 	for _, ref := range refs {
@@ -89,18 +107,25 @@ func (v *volumeUsage) sample(ctx context.Context, at time.Time) error {
 		)
 	}
 	if len(samples) == 0 {
-		return nil
+		return true, nil
 	}
-	return v.writer.WriteSamples(ctx, samples)
+	return true, v.writer.WriteSamples(ctx, samples)
 }
 
-// run samples once at start and then on every interval until ctx ends.
-func (v *volumeUsage) run(ctx context.Context, interval time.Duration) {
-	tick := time.NewTicker(interval)
+// run samples at start and then once per live interval until ctx ends.
+func (v *volumeUsage) run(ctx context.Context, check time.Duration) {
+	tick := time.NewTicker(check)
 	defer tick.Stop()
+	var last time.Time
 	for {
-		if err := v.sample(ctx, time.Now().UTC()); err != nil && ctx.Err() == nil {
-			v.logger.Warn("volume usage sample failed", slog.String("error", err.Error()))
+		if now := time.Now(); last.IsZero() || now.Sub(last) >= v.SampleInterval() {
+			asked, err := v.sampleIfAny(ctx, now.UTC())
+			if err != nil && ctx.Err() == nil {
+				v.logger.Warn("volume usage sample failed", slog.String("error", err.Error()))
+			}
+			if asked {
+				last = now
+			}
 		}
 		select {
 		case <-ctx.Done():
@@ -126,12 +151,12 @@ func volumeUsageThreshold(logger *slog.Logger) func() float64 {
 }
 
 // wireVolumeUsage enables volume_usage alert rules and starts the sampler.
-func wireVolumeUsage(ctx context.Context, e *alerting.Engine, d volumeUsageDocker, svcs volumeUsageServices, w volumeUsageWriter, logger *slog.Logger) {
+func wireVolumeUsage(ctx context.Context, e *alerting.Engine, d volumeUsageDocker, svcs volumeUsageServices, w volumeUsageWriter, interval func() time.Duration, logger *slog.Logger) {
 	path := os.Getenv("APP_VOLUME_USAGE_TOTAL_PATH")
 	if path == "" {
 		path = volumeUsageDefaultTotalPath
 	}
-	v := &volumeUsage{docker: d, services: svcs, writer: w, logger: logger, total: func() int64 { return filesystemTotalBytes(path) }}
+	v := &volumeUsage{docker: d, services: svcs, writer: w, logger: logger, interval: interval, total: func() int64 { return filesystemTotalBytes(path) }}
 	e.SetVolumeUsage(v, volumeUsageThreshold(logger))
-	go v.run(ctx, envDurationOrDefault(logger, "APP_VOLUME_USAGE_SAMPLE_INTERVAL", volumeUsageDefaultInterval))
+	go v.run(ctx, volumeUsageCheckEvery)
 }

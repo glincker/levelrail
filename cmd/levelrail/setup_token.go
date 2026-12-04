@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/store"
@@ -31,8 +32,37 @@ func setupURLPath(token string) string {
 	return "/login#setup=" + token
 }
 
-func dashboardPort() string {
-	_, port, err := net.SplitHostPort(httpAddr())
+// listenAddrFile records the running server's listen address, which the
+// shell running setup-token does not carry.
+const listenAddrFile = "http_addr"
+
+func recordListenAddr(logger *slog.Logger, dataDir, addr string) {
+	if err := os.WriteFile(filepath.Join(dataDir, listenAddrFile), []byte(addr+"\n"), 0o600); err != nil {
+		logger.Warn("could not record the listen address for setup-token", slog.String("error", err.Error()))
+	}
+}
+
+// runningHTTPAddr prefers an explicit APP_HTTP_ADDR, then what the server recorded, then the unit.
+func runningHTTPAddr(ctx context.Context, dataDir string) string {
+	if v := os.Getenv("APP_HTTP_ADDR"); v != "" {
+		return v
+	}
+	if b, err := os.ReadFile(filepath.Join(dataDir, listenAddrFile)); err == nil { //nolint:gosec // fixed file in the data dir
+		if v := strings.TrimSpace(string(b)); v != "" {
+			return v
+		}
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return httpAddr()
+	}
+	return serviceHTTPAddr(ctx, filepath.Base(exe))
+}
+
+func dashboardPort() string { return listenPort(httpAddr()) }
+
+func listenPort(addr string) string {
+	_, port, err := net.SplitHostPort(addr)
 	if err != nil || port == "" {
 		return "8080"
 	}
@@ -43,6 +73,7 @@ func dashboardPort() string {
 // yet. The token never goes to the log (journald keeps it); only its file
 // and the subcommand that prints it do.
 func ensureSetupToken(ctx context.Context, logger *slog.Logger, db *store.DB) {
+	recordListenAddr(logger, dataDirFromEnv(), httpAddr())
 	token, _, err := api.EnsureSetupToken(ctx, db, dataDirFromEnv())
 	if err != nil {
 		logger.Error("setup token not available: first-admin registration is closed", slog.String("error", err.Error()))
@@ -89,7 +120,7 @@ func runSetupToken(ctx context.Context, stdout io.Writer, plain bool, openStore 
 		IngressOwns:   ingressOwnsWebPorts(),
 		Coexist:       !ingressOwnsWebPorts(),
 		Cert:          probeCertState(ctx, db, sslipName(host)),
-		DashboardPort: dashboardPort(),
+		DashboardPort: listenPort(runningHTTPAddr(ctx, dataDirFromEnv())),
 		SetupPath:     setupURLPath(token),
 	})
 	_, _ = fmt.Fprintf(stdout, "open: %s\n%s\n", link.URL, token)

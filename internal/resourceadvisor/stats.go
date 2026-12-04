@@ -101,11 +101,14 @@ func buckets(samples []Sample, width time.Duration, peak bool) []Point {
 	return out
 }
 
-// evidenceSeries is an hourly peak series capped to 168 points.
+// evidencePoints caps an evidence series: one week of hours.
+const evidencePoints = 168
+
+// evidenceSeries is an hourly peak series capped to evidencePoints.
 func evidenceSeries(samples []Sample) []Point {
 	width := time.Hour
-	if c := coverage(samples, latest(samples)); c > 168*time.Hour {
-		width = c / 168
+	if c := coverage(samples, latest(samples)); c > evidencePoints*time.Hour {
+		width = c / evidencePoints
 	}
 	return buckets(samples, width, true)
 }

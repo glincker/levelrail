@@ -17,6 +17,10 @@ import (
 // topology has no fleet-level consequence.
 func (rt *Router) handleGetProjectTopology(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
+	format, ok := topologyFormat(w, r)
+	if !ok {
+		return
+	}
 
 	if _, err := rt.projects.GetProject(r.Context(), id); errors.Is(err, store.ErrProjectNotFound) {
 		writeError(w, http.StatusNotFound, "project not found")
@@ -37,6 +41,55 @@ func (rt *Router) handleGetProjectTopology(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	rt.respondTopology(w, r, services, databases, format)
+}
+
+// handleGetTopology handles GET /api/v1/topology: the same graph across the
+// whole install.
+func (rt *Router) handleGetTopology(w http.ResponseWriter, r *http.Request) {
+	format, ok := topologyFormat(w, r)
+	if !ok {
+		return
+	}
+	services, err := rt.apps.ListDesiredServices(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: get topology: list services failed", err)
+		return
+	}
+	databases, err := rt.databases.ListDesiredDatabases(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: get topology: list databases failed", err)
+		return
+	}
+	rt.respondTopology(w, r, services, databases, format)
+}
+
+// respondTopology builds the graph from only the resources the caller can
+// read, so no node or edge names anything else.
+func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, allServices []store.DesiredService, allDatabases []store.DesiredDatabase, format string) {
+	canSeeApp, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		rt.internalError(w, "api: get topology: visibility", err)
+		return
+	}
+	canSeeDB, err := rt.databaseVisibilityFilter(r)
+	if err != nil {
+		rt.internalError(w, "api: get topology: visibility", err)
+		return
+	}
+	services := make([]store.DesiredService, 0, len(allServices))
+	for _, s := range allServices {
+		if canSeeApp(s.Name) {
+			services = append(services, s)
+		}
+	}
+	databases := make([]store.DesiredDatabase, 0, len(allDatabases))
+	for _, d := range allDatabases {
+		if canSeeDB(d.Name) {
+			databases = append(databases, d)
+		}
+	}
+
 	appControllers := make([]string, len(services))
 	for i, s := range services {
 		appControllers[i] = applicationControllerName(s.Name)
@@ -49,7 +102,7 @@ func (rt *Router) handleGetProjectTopology(w http.ResponseWriter, r *http.Reques
 
 	conditionsByController, err := rt.deploys.GetConditionsForControllers(r.Context(), allControllers)
 	if err != nil {
-		rt.internalError(w, "api: get project topology: batch load conditions failed", err, slog.String("id", id))
+		rt.internalError(w, "api: get topology: batch load conditions failed", err, slog.String("path", r.URL.Path))
 		return
 	}
 
@@ -68,7 +121,7 @@ func (rt *Router) handleGetProjectTopology(w http.ResponseWriter, r *http.Reques
 	if rt.lb.store != nil {
 		rows, err := rt.lb.store.ListLoadBalancerRows(r.Context())
 		if err != nil {
-			rt.internalError(w, "api: get project topology: list load balancers failed", err, slog.String("id", id))
+			rt.internalError(w, "api: get topology: list load balancers failed", err, slog.String("path", r.URL.Path))
 			return
 		}
 		for _, row := range rows {
@@ -79,7 +132,7 @@ func (rt *Router) handleGetProjectTopology(w http.ResponseWriter, r *http.Reques
 	if rt.nodes != nil {
 		nodes, err := rt.nodes.ListNodes(r.Context())
 		if err != nil {
-			rt.internalError(w, "api: get project topology: list nodes failed", err, slog.String("id", id))
+			rt.internalError(w, "api: get topology: list nodes failed", err, slog.String("path", r.URL.Path))
 			return
 		}
 		for _, n := range nodes {
@@ -88,5 +141,5 @@ func (rt *Router) handleGetProjectTopology(w http.ResponseWriter, r *http.Reques
 	}
 	addInfraNodes(&graph, services, databases, lbServices, nodesByID, rt.localNodeID)
 
-	writeJSON(w, http.StatusOK, graph)
+	writeTopology(w, graph, format)
 }

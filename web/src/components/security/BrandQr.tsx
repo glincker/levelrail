@@ -1,25 +1,31 @@
 import { useMemo } from 'react'
 import {
   FINDER,
+  EYE_FILL,
   MODULE_FILL,
   QR_QUIET,
   buildQrModel,
   dataPath,
   finderOrigins,
+  markBox,
 } from './qrModel'
 
-/** Brand colored QR with rounded modules and ring-and-dot finder eyes, always on a light tile. */
+/** Brand colored QR with rounded modules, ring-and-dot eyes and a centre mark, always on a light tile. */
 export default function BrandQr({
   value,
   label,
   size,
+  logoSvg,
 }: {
   value: string
   label: string
   size: number
+  logoSvg?: string
 }) {
   const model = useMemo(() => buildQrModel(value), [value])
-  const d = useMemo(() => dataPath(model), [model])
+  const withMark = Boolean(logoSvg)
+  const d = useMemo(() => dataPath(model, withMark), [model, withMark])
+  const mark = markBox(model.size)
   const full = model.size + QR_QUIET * 2
   return (
     <svg
@@ -58,10 +64,21 @@ export default function BrandQr({
               width={FINDER - 4}
               height={FINDER - 4}
               rx={1}
-              className={MODULE_FILL}
+              className={EYE_FILL}
             />
           </g>
         ))}
+        {logoSvg ? (
+          // An image reference never runs script, and travels with downloads.
+          <image
+            data-qr="mark"
+            href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg)}`}
+            x={mark.start + 0.5}
+            y={mark.start + 0.5}
+            width={mark.width - 1}
+            height={mark.width - 1}
+          />
+        ) : null}
       </g>
     </svg>
   )

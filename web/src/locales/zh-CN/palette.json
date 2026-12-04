@@ -143,6 +143,7 @@
       "nav-functions": "无需长期运行的应用即可运行的小型函数。",
       "nav-projects": "按项目对应用和环境分组。",
       "nav-pipelines": "让版本逐级晋升。",
+      "nav-build-server": "无需托管即可运行仓库的流水线。",
       "nav-usage": "每个应用的资源用量和成本。",
       "nav-costs": "查看支出随时间的变化。",
       "nav-approvals": "等待批准的部署。",
@@ -196,7 +197,8 @@
       "action-mail-backup": "立即开始备份你的邮件服务器。",
       "action-mail-webmail": "在新标签页中打开网页邮箱。",
       "action-mail-queue": "打开发件队列。",
-      "settings-addons": "已安装的附加包，例如额外的语言。"
+      "settings-addons": "已安装的附加包，例如额外的语言。",
+      "settings-agents": "AI 代理的身份、令牌与连接。"
     },
     "logs": "日志",
     "deploys": "部署",

@@ -39,7 +39,7 @@ func (rt *Router) handleListDatabaseEngines(w http.ResponseWriter, _ *http.Reque
 	}
 	out := make([]databaseEngineResource, 0, len(engines))
 	for _, e := range engines {
-		if (e.ID == store.EngineDocumentDB && !experimental.Enabled(experimental.DocumentDB)) || (e.ID == store.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB)) {
+		if e.ID == store.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB) {
 			continue
 		}
 		out = append(out, databaseEngineResource{

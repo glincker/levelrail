@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/docker"
 )
 
@@ -15,6 +16,17 @@ const (
 	// eventBufferSize lets a burst queue while a pass runs so the engine can coalesce it.
 	eventBufferSize = 64
 )
+
+// resilientEventSource gives stream consumers that stop on close a stream that reconnects instead.
+type resilientEventSource struct {
+	src    alerting.EventSource
+	logger *slog.Logger
+}
+
+// Events implements alerting.EventSource; errors are logged here, so the error channel stays nil.
+func (s resilientEventSource) Events(ctx context.Context) (<-chan docker.Event, <-chan error) {
+	return resilientEvents(ctx, s.src.Events, s.logger), nil
+}
 
 // resilientEvents re-subscribes to the Docker event stream with backoff, so
 // the reconciler recovers when the daemon restarts or was down at boot.

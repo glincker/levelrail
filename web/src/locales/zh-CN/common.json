@@ -409,6 +409,7 @@
         "security": "安全分区"
       },
       "tab": {
+        "buildServer": "构建服务器",
         "apps": "应用",
         "projects": "项目",
         "templates": "模板",
@@ -540,6 +541,7 @@
       "ai": "AI"
     },
     "nav": {
+      "build-server": "构建服务器",
       "dashboard": "仪表盘",
       "status": "状态",
       "apps": "应用",
@@ -994,6 +996,10 @@
       "approve": {
         "title": "批准等待中的登录",
         "body": "使用请求 ID 以及新浏览器审批界面上显示的数字。"
+      },
+      "twofactor": {
+        "title": "丢失了验证器",
+        "body": "重置密码并移除该账户的双重验证。"
       }
     }
   },
@@ -1025,6 +1031,12 @@
     "strategyReason": "由模板设置：{{reason}}",
     "recreateDowntime": "重建策略会在新容器启动前停止旧容器，因此每次部署都有短暂的停机。就绪检查失败的部署会回滚到上一个镜像。",
     "memoryNote": "此限制是模板推荐内存的两倍，以留出余量。可在此处编辑以更改。"
+  },
+  "boot": {
+    "unreachableTitle": "无法连接服务器",
+    "unreachableBody": "无法验证您的登录状态。请确认服务器正在运行，然后重试。",
+    "retry": "重试",
+    "retrying": "正在重试..."
   },
   "pageLoading": {
     "label": "正在加载页面"

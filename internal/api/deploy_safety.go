@@ -96,17 +96,26 @@ func (rt *Router) freezeGate(w http.ResponseWriter, r *http.Request, name string
 // freezeStatus reports whether name is inside a deploy freeze window right
 // now. A failed lookup reads as not frozen: the POST gate still enforces it.
 func (rt *Router) freezeStatus(ctx context.Context, name string) (bool, string) {
-	if rt.emergencyLockedNow(ctx) {
-		return true, "emergency lock"
-	}
-	if rt.deploySafety == nil {
-		return false, ""
-	}
-	st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
+	frozen, reason, err := rt.freezeCheck(ctx, name)
 	if err != nil {
 		return false, ""
 	}
-	return st.Frozen, st.Reason
+	return frozen, reason
+}
+
+// freezeCheck is freezeStatus for unattended callers, which must treat an unreadable freeze as blocking.
+func (rt *Router) freezeCheck(ctx context.Context, name string) (bool, string, error) {
+	if rt.emergencyLockedNow(ctx) {
+		return true, "emergency lock", nil
+	}
+	if rt.deploySafety == nil {
+		return false, "", nil
+	}
+	st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
+	if err != nil {
+		return false, "", fmt.Errorf("check deploy freeze: %w", err)
+	}
+	return st.Frozen, st.Reason, nil
 }
 
 // imageTrigger builds the manual image deploy path: digest resolution plus
@@ -233,6 +242,17 @@ func replayContext(ctx context.Context, req deploy.HeldRequest) context.Context 
 	return withHeldBuildSettings(ctx, req.BuildSettings)
 }
 
+// ownedHandlers marks the held attempt as owned while its replay runs.
+func (rt *Router) ownedHandlers(in map[string]deploy.ReleaseHandler) map[string]deploy.ReleaseHandler {
+	for kind, h := range in {
+		in[kind] = func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+			defer rt.ownAttempt(a.ID)()
+			return h(ctx, a, req)
+		}
+	}
+	return in
+}
+
 // replayGitDeploy re-runs a held or queued webhook deploy from its saved request.
 func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.HeldRequest) error {
 	gs, err := rt.gitSources.GetGitSource(ctx, name)
@@ -254,7 +274,7 @@ func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.H
 // ReleaseHandlers replays held deploys; cmd/levelrail wires them into a
 // deploy.Releaser.
 func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
-	return map[string]deploy.ReleaseHandler{
+	return rt.ownedHandlers(map[string]deploy.ReleaseHandler{
 		deploy.HeldKindGit: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 			// A compose replay applies inside the held attempt, so its outcome is the real one.
 			if gs, err := rt.gitSources.GetGitSource(ctx, a.ServiceName); err == nil && gs.ComposePath != "" {
@@ -286,7 +306,7 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 			contractDone()
 			return nil
 		},
-	}
+	})
 }
 
 type freezeWindowResource struct {

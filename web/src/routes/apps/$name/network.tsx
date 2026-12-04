@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Share2GlassIcon } from '@thesvg/ui-react'
 import { useApp } from '../../../queries/apps'
@@ -7,6 +8,12 @@ import { AppEgressPolicyCard } from '../../../components/AppEgressPolicyCard'
 import { AppExposurePanel } from '../../../components/AppExposurePanel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+
+const AppEgressReportCard = lazy(() =>
+  import('../../../components/AppEgressReportCard').then((m) => ({
+    default: m.AppEgressReportCard,
+  })),
+)
 
 // The live traffic-path tab: domain through Caddy ingress to the
 // Docker-assigned host port to the container's own declared port (inbound,
@@ -33,6 +40,9 @@ function NetworkSection() {
       <AppNetworkPanel app={app} />
       <AppExposurePanel appName={name} />
       <AppEgressPolicyCard appName={name} />
+      <Suspense fallback={null}>
+        <AppEgressReportCard appName={name} />
+      </Suspense>
     </div>
   )
 }

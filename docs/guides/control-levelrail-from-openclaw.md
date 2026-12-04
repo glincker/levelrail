@@ -81,7 +81,7 @@ Verified with a `read` plus `deploy` agent token in `operate` mode:
 | Deploy to an app in a protected environment | Becomes a pending approval a person decides |
 | Change domains, env or settings | Refused, the token lacks `write` |
 | Change AI control, revoke tokens | Refused: "agents cannot change AI control settings" |
-| Approve a deploy approval | Refused: "agents cannot approve deploys, a human must" |
+| Approve a deploy approval | Refused: "agents cannot decide approvals, a human must" |
 | Mint tokens | Not possible with a token |
 | `exec` in a container, change Docker guard | Refused, needs `root` |
 | Any request while AI control is `off` | 403 "agent access is disabled by an administrator" |

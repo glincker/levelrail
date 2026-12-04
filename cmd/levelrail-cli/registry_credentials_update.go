@@ -15,7 +15,7 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 	fs.StringVar(&registryHost, "registry-host", "", "registry hostname, e.g. ghcr.io (required)")
 	fs.StringVar(&username, "username", "", "registry username (required)")
 	fs.StringVar(&password, "password", "", "new registry password or token; omit to keep the existing one")
-	fs.StringVar(&expiresAt, "expires-at", "", "optional RFC3339 expiry the operator already knows; omit to clear it")
+	fs.StringVar(&expiresAt, "expires-at", "", "optional RFC3339 expiry the operator already knows; omit to keep it, pass an empty value to clear it")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, registryCredentialsUpdateUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -48,6 +48,14 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
+	if !flagWasSet(fs, "expires-at") {
+		stored, gerr := client.GetRegistryCredential(context.Background(), id)
+		if gerr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read registry credential %q: %w", id, gerr))
+		}
+		expiresAtPtr = stored.ExpiresAt
+	}
+
 	updated, err := client.UpdateRegistryCredential(context.Background(), id, updateRegistryCredentialRequest{
 		Name: name, RegistryHost: registryHost, Username: username, Password: password, ExpiresAt: expiresAtPtr,
 	})
@@ -70,15 +78,15 @@ func registryCredentialsUpdateUsage(prog string) string {
 
 Updates a registry credential's name/registry host/username/expiry. Add
 --password to rotate its stored password in the same call; omit it to
-leave the password unchanged. --expires-at is a full replace like the
-other fields: omit it to clear a previously-set expiry.
+leave the password unchanged. Omit --expires-at to keep a previously-set
+expiry, or pass an empty value to clear it.
 
 Flags:
   --name string             display name for the registry credential (required)
   --registry-host string    registry hostname, e.g. ghcr.io (required)
   --username string         registry username (required)
   --password string         new registry password or token, omit to keep the existing one
-  --expires-at string       optional RFC3339 expiry, omit to clear it
+  --expires-at string       optional RFC3339 expiry, omit to keep it
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

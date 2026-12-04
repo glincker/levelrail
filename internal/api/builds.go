@@ -351,6 +351,10 @@ func (rt *Router) handleTriggerBuild(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if refuseBuildOnly(w, *existing) {
+		return
+	}
+
 	var req triggerBuildRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
@@ -673,7 +677,7 @@ func specServiceFromDesired(svc store.DesiredService, buildCfg spec.Build) spec.
 func specEgressFromStore(e store.ServiceEgressPolicy) *spec.Egress {
 	allow := make([]spec.EgressAllow, len(e.Allow))
 	for i, a := range e.Allow {
-		allow[i] = spec.EgressAllow{Host: a.Host, Port: a.Port}
+		allow[i] = spec.EgressAllow{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
 	}
 	return &spec.Egress{Mode: e.Mode, Allow: allow}
 }

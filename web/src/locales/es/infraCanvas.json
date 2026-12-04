@@ -55,5 +55,14 @@
     "domains": "Gestionar dominios",
     "metrics": "Ver las métricas"
   },
-  "legend": "Leyenda"
+  "legend": "Leyenda",
+  "export": {
+    "trigger": "Exportar",
+    "copy": "Copiar {{format}}",
+    "download": "Descargar {{format}}",
+    "copyAll": "Copiar {{format}}, todos los proyectos",
+    "downloadAll": "Descargar {{format}}, todos los proyectos",
+    "copied": "Topología copiada.",
+    "failed": "No se pudo exportar la topología."
+  }
 }

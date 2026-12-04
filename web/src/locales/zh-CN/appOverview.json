@@ -198,7 +198,49 @@
     "qr": {
       "open": "显示二维码",
       "title": "此应用的二维码",
-      "fallback": "此应用仅限本地访问。请改为扫描这个公开地址。"
+      "fallback": "此应用仅限本地访问。请改为扫描这个公开地址。",
+      "locked": {
+        "local_only": "此地址仅在这台计算机上有效，手机无法打开。添加域名或公网地址即可解锁二维码。",
+        "waiting_dns": "域名尚未指向这里。DNS 就绪后二维码即可使用。",
+        "down": "应用尚未响应。就绪后二维码即可使用。",
+        "unknown": "地址尚未确认，暂无可扫描的二维码。"
+      },
+      "lockedLabel": "二维码已锁定",
+      "lanNote": "此二维码仅适用于同一专用网络中的设备。",
+      "lanShow": "使用专用网络地址",
+      "lanHide": "隐藏专用网络二维码",
+      "addDomain": "添加域名",
+      "download": "下载 SVG",
+      "net": {
+        "open": "在我的网络中开放",
+        "confirm": "开放",
+        "cancel": "取消",
+        "close": "立即关闭",
+        "address": "地址",
+        "port": "端口",
+        "duration": "开放时长",
+        "minutes_one": "{{count}} 分钟",
+        "minutes_other": "{{count}} 分钟",
+        "restartNote": "应用会重启以生效，关闭时也会再次重启。",
+        "restarting": "正在重启。应用响应后二维码即可使用。",
+        "warning": "未加密的 HTTP。此网络中的任何人都能打开该应用；如果路由器或云转发了端口，外部访问者也能打开。",
+        "nat": "此服务器位于 NAT 之后（家用路由器或云网络）。子网限制仍然生效，但请确认路由器没有转发此端口。",
+        "unrestricted": "此服务器无法限制访问。此网络中的任何人都可以通过未加密的 HTTP 访问应用。请勿在公共 Wi-Fi 上使用。",
+        "accept": "我了解此网络中的任何人都可以访问该应用",
+        "closesIn": "{{time}} 后关闭",
+        "refused": "无法在您的网络中开放：{{reason}}",
+        "blocked": {
+          "remote_node": "只能开放控制平面所在服务器上的应用。",
+          "managed_vm": "托管虚拟机不会将应用端口转发到您的网络。",
+          "not_http": "只能开放带有 HTTP 端口的应用。",
+          "no_private_address": "此服务器没有专用网络地址。",
+          "already_reachable": "此应用已发布到本服务器之外。",
+          "unrestricted_off": "此服务器无法将访问限制在你的网络内。root 用户可以在运行时设置中允许无此限制的开放。",
+          "firewall_unenforceable": "无法在此服务器上将访问限制在你的网络内：ufw 不过滤 Docker 端口。"
+        },
+        "hours_one": "{{count}} 小时",
+        "hours_other": "{{count}} 小时"
+      }
     },
     "deploy": {
       "title": "最近一次部署"
@@ -217,5 +259,49 @@
     "resources": "资源",
     "domains": "域名",
     "addDomain": "添加域名"
+  },
+  "actions": {
+    "title": "正在运行的内容与变更",
+    "deploys": "最近部署",
+    "deploysError": "无法加载部署。",
+    "deploysEmpty": "还没有部署。",
+    "trigger": "触发方式：{{trigger}}",
+    "triggerBy": "触发方式：{{trigger}}，作者 {{who}}",
+    "progress": "已完成 {{done}}/{{total}} 步",
+    "logs": "日志",
+    "changes": "用户与代理的最近变更",
+    "changesError": "你的账户无法查看审计日志。",
+    "changesEmpty": "最近的审计记录中没有变更。",
+    "accepted": "已接受（{{code}}）",
+    "rejected": "已拒绝（{{code}}）",
+    "audit": "打开审计日志",
+    "alert": "告警中",
+    "alertSince": "系统自 {{time}} 起触发",
+    "alertBySystem": "由系统触发",
+    "viewAlert": "查看告警",
+    "status": {
+      "building": "构建中",
+      "queued": "排队中",
+      "ready": "就绪",
+      "failed": "失败",
+      "canceled": "已取消",
+      "held": "已暂缓",
+      "awaiting_approval": "等待审批",
+      "rolled_back": "已回滚",
+      "superseded": "已被取代",
+      "refused": "已拒绝"
+    },
+    "actor": {
+      "agent": "AI 代理 {{name}}",
+      "token": "API 令牌 {{name}}",
+      "user": "用户 {{name}}",
+      "other": "{{name}}"
+    },
+    "effect": {
+      "restart": "重启：",
+      "restartDetail": "使用已保存的镜像和设置重新创建容器。镜像和配置不变。",
+      "stop": "停止：",
+      "stopDetail": "删除正在运行的容器。配置、环境变量和域名会保留。"
+    }
   }
 }

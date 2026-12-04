@@ -105,6 +105,7 @@ func (s *bootState) openDocker() error {
 	// Must run before anything below can create a new deploy attempt:
 	// see RecoverInterruptedDeployAttempts' own doc comment.
 	recoverInterruptedDeploys(ctx, db, logger)
+	recoverInterruptedTemplateUpgrades(ctx, db, logger)
 	s.instanceID = instanceID
 	s.guard = guard
 	s.client = client

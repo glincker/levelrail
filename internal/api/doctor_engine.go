@@ -79,6 +79,9 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("database_crash_loop", doctorGroupRuntime, rt.doctorCheckDatabaseCrashLoop),
 		one("app_volume_owners", doctorGroupRuntime, rt.doctorCheckAppVolumeOwners),
 		one("container_log_rotation", doctorGroupRuntime, rt.doctorCheckLogRotation),
+		one("docker_logrotate_conflict", doctorGroupRuntime, rt.doctorCheckLogrotateConflict),
+		one("docker_log_readers", doctorGroupRuntime, rt.doctorCheckStaleLogReaders),
+		one("dockerd_cpu", doctorGroupRuntime, rt.doctorCheckDockerdCPU),
 
 		one("disk_space", doctorGroupHost, func(context.Context) doctorCheckResource { return rt.doctorCheckDiskSpace() }),
 		one("inodes", doctorGroupHost, rt.doctorCheckInodes),

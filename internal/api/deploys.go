@@ -21,6 +21,7 @@ import (
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -62,6 +63,8 @@ type deployTriggerRequest struct {
 	release func()
 	// bindingReason overrides the history reason for a release deploy.
 	bindingReason string
+	// keepConfig records a rollback that keeps current settings, so a held one stays that way on approval.
+	keepConfig bool
 }
 
 func (r deployTriggerRequest) bindingReasonOr(def string) string {
@@ -157,7 +160,11 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rt.applyDeploy(w, r, *existing, req, "")
+	target := *existing
+	if req.Rollback {
+		target = rt.withRollbackProcesses(r.Context(), target, "", req.Image)
+	}
+	rt.applyDeploy(w, r, target, req, "")
 }
 
 const errCodeInvalidImageRef = "invalid_image_reference"
@@ -176,6 +183,9 @@ func validateImageReference(image string) error {
 // the attempt as a rollback to that deploy.
 func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing store.DesiredService, req deployTriggerRequest, rollbackTo string) {
 	name := existing.Name
+	if refuseBuildOnly(w, existing) {
+		return
+	}
 	if rt.refuseOfflineNode(r.Context(), w, existing, req.QueueWhileOffline) {
 		return
 	}
@@ -209,7 +219,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		rollbackTo = req.Image
 	}
 	if rollbackTo != "" {
-		note = strings.TrimSpace(note + " RollbackTo: " + rollbackTo)
+		note = strings.TrimSpace(note + " " + rollbackNote(rollbackTo, req.keepConfig))
 	}
 
 	// Observed live: a rollback issued while a manual build was still
@@ -401,6 +411,13 @@ func (s deployTriggerImageStore) GetDesiredService(ctx context.Context, name str
 	return s.rt.apps.GetDesiredService(ctx, name)
 }
 
+func (s deployTriggerImageStore) GetServiceProcesses(ctx context.Context, name string) (map[string]spec.Process, error) {
+	if ps, ok := s.rt.apps.(processAPIStore); ok {
+		return ps.GetServiceProcesses(ctx, name)
+	}
+	return nil, nil
+}
+
 func (s deployTriggerImageStore) SaveDeployAttempt(ctx context.Context, a store.DeployAttempt) error {
 	return s.rt.deployAttempts.SaveDeployAttempt(ctx, a)
 }
@@ -573,6 +590,7 @@ func (rt *Router) setDesiredImage(ctx context.Context, existing store.DesiredSer
 	build := func(base store.DesiredService) store.DesiredService {
 		next := base
 		next.Image = image
+		next.ProcessUpdate, next.SkipRelease = existing.ProcessUpdate, existing.SkipRelease
 		next.EnvDirty = !store.EnvColumnsEqual(existing, base)
 		// Template grants belong to the template's own image; another image must not inherit them.
 		if !docker.ImageIdentityMatches(existing.Image, image) {
@@ -626,6 +644,8 @@ func (rt *Router) recordInstantDeployAttempt(ctx context.Context, svc store.Desi
 // holds trace steps measured before the attempt had an id (nil for none);
 // they are written to the new attempt together with its config step.
 func (rt *Router) recordResolvedDeployAttempt(ctx context.Context, svc store.DesiredService, image, source string, res deploy.ImageResolution, pre *deploytrace.Tracer) {
+	// A client that disconnects must not leave the row running.
+	ctx = context.WithoutCancel(ctx)
 	serviceName := svc.Name
 	id, err := store.NewDeployAttemptID()
 	if err != nil {

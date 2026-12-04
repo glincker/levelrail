@@ -600,7 +600,7 @@ Thresholds have defaults and can be overridden per control plane, not per rule.
 | `nodes.alert_disk_percent` | 90 | `APP_ALERT_NODE_DISK_SPACE_THRESHOLD_PERCENT` |
 | `nodes.alert_sustained_intervals` | 3 | `APP_ALERT_NODE_SUSTAINED_INTERVALS` |
 
-A node can override any of the three percents, for example a build node that runs hotter than an edge node. Set it on the node page (Alert thresholds card), with `levelrail nodes thresholds set <id> --cpu 95`, or with `PUT /api/v1/nodes/{id}/thresholds`. Values are whole percents from 1 to 100; `default` (CLI) or `null` (API) goes back to the platform value. A rule fires once when a node stays over its limit and resolves once when every node is back under it.
+A node can override any of the three percents, for example a build node that runs hotter than an edge node. Set it on the node page (Alert thresholds card), with `lrail nodes thresholds set <id> --cpu 95`, or with `PUT /api/v1/nodes/{id}/thresholds`. Values are whole percents from 1 to 100; `default` (CLI) or `null` (API) goes back to the platform value. A rule fires once when a node stays over its limit and resolves once when every node is back under it.
 
 The node metrics endpoint also takes `range=15m|1h|6h|24h|7d` as a short form of `from`.
 
@@ -1052,7 +1052,7 @@ levelrail-cli logs failure <app>
 levelrail-cli databases slow-queries <name> [--since 1h | --from ... --to ...] [--limit N] [--offset N]
 
 levelrail-cli apps log-drain get <name>
-levelrail-cli apps log-drain set <name> --type http|syslog --target TARGET [--disabled]
+levelrail-cli apps log-drain set <name> [--type http|syslog] [--target TARGET] [--disabled]   # only supplied flags change; a new drain needs type and target
 levelrail-cli apps log-drain clear <name>
 ```
 </Accordion>
@@ -1139,7 +1139,7 @@ How to confirm: Check the app status: `levelrail-cli apps status <app>` should s
 
 Fix: Wait for the first sample on a new app, and generate traffic for an idle one. If metrics are still missing after 2 minutes on a running app, check that it receives traffic.
 
-Still stuck: check the control plane logs: `levelrail logs --since 5m | grep telemetry`.
+Still stuck: check the control plane logs: `lrail logs --since 5m | grep telemetry`.
 
 ### Alert not firing even though threshold is exceeded
 

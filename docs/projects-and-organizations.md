@@ -113,6 +113,17 @@ levelrail-cli shared-env set --scope organization --id org_xyz789 API_KEY secret
 levelrail-cli shared-env set --scope environment --id env_prod123 SIGNING_KEY token --secret
 ```
 
+### Where a shared variable is used
+
+Removing a shared variable that apps still inherit is refused, and the error names those apps (apps you cannot read are only counted). An app that sets the same key itself, or gets it from a closer scope, does not count.
+
+```bash
+levelrail-cli shared-env usage --scope project --id proj_abc123 [KEY]
+levelrail-cli shared-env delete --scope project --id proj_abc123 DB_PASSWORD --secret --force
+```
+
+The API is `GET /api/v1/{scope}s/{id}/env/usage`, and `?force=true` on the delete or full replace request removes the key anyway.
+
 From the API:
 
 ```bash
@@ -368,7 +379,8 @@ levelrail-cli apps environments clone <id> --new-name NAME \
 # Shared environment variables (projects, organizations, environments)
 levelrail-cli shared-env list --scope project|organization|environment --id ID [flags]
 levelrail-cli shared-env set --scope project|organization|environment --id ID <key> <value> [--secret] [flags]
-levelrail-cli shared-env delete --scope project|organization|environment --id ID <key> [--secret] [flags]
+levelrail-cli shared-env delete --scope project|organization|environment --id ID <key> [--secret] [--force] [flags]
+levelrail-cli shared-env usage --scope project|organization|environment --id ID [key] [flags]
 
 # Moving apps/databases
 levelrail-cli apps set-project <name> <project-id> [flags]

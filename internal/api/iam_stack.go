@@ -381,6 +381,8 @@ var stackWritePatterns = map[string]string{
 	"PUT /api/v1/apps/{name}/project":              "app",
 	"PUT /api/v1/apps/{name}/environment":          "app",
 	"PUT /api/v1/apps/{name}/env":                  "app",
+	"PUT /api/v1/apps/{name}/egress-policy":        "app",
+	"DELETE /api/v1/apps/{name}/egress-policy":     "app",
 	"POST /api/v1/apps/{name}/restart":             "app",
 	"POST /api/v1/apps/{name}/tags":                "app",
 	"DELETE /api/v1/apps/{name}/tags/{id}":         "app",
@@ -613,7 +615,10 @@ func peekBody(r *http.Request) ([]byte, *http.Request, error) {
 	return raw, r2, nil
 }
 
-const auditStackSettingWeaken = "stack.setting_weaken"
+const (
+	auditStackSettingWeaken = "stack.setting_weaken"
+	auditStackEgressWeaken  = "stack.egress_weaken"
+)
 
 // weakenAllowed is the allow_weaken gate: a human root session only. Any
 // token, a pinned session, a CI caller or a failed lookup refuses.
@@ -635,6 +640,9 @@ func (rt *Router) refuseWeaken(w http.ResponseWriter, r *http.Request, req stack
 // that applied. Sensitive keys never get here: the plan refuses them.
 func (rt *Router) auditSettingWeakens(r *http.Request, stack string, rev int, out iac.ApplyResult) {
 	for _, res := range out.Results {
+		if res.Status == iac.StatusApplied && iac.IsEgressWeaken(res.Change) {
+			rt.auditStack(r, auditStackEgressWeaken, map[string]any{"stack": stack, "revision": rev, "app": res.Name, "reason": res.Reason})
+		}
 		if res.Status != iac.StatusApplied || !iac.IsSettingWeaken(res.Change) {
 			continue
 		}

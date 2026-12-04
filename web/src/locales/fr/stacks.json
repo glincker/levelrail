@@ -242,5 +242,12 @@
       "title": "Appliquer depuis la CLI",
       "hint": "Écrit les fichiers dans un nouveau dossier, puis les applique comme une stack. L'application depuis le tableau de bord n'est pas encore disponible."
     }
+  },
+  "unmanaged": {
+    "title": "Non géré par une stack",
+    "description": "Applications et bases de données qu'aucune stack ne possède.",
+    "none": "Toutes les applications et bases visibles appartiennent à une stack.",
+    "app": "application",
+    "failed": "Impossible de charger les ressources non gérées."
   }
 }

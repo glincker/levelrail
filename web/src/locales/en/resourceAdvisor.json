@@ -86,6 +86,8 @@
     "consolidate_databases": "{{count}} small {{engine}} databases run as separate instances",
     "disk_forecast": "Disk on {{node}} fills in about {{eta}}",
     "reclaimable_disk": "{{total}} of unused images and build cache on {{node}}",
+    "host_cpu_pressure": "CPU is running short on {{node}}",
+    "host_cpu_steal": "The hypervisor is taking {{percent}}% of CPU time on {{node}}",
     "host_memory_pressure": "Memory is running short on {{node}}",
     "swap_in_use": "{{swap}} of swap in use on {{node}}",
     "top_consumers": "{{names}} use {{percent}}% of container memory",
@@ -220,5 +222,24 @@
     "save": "Save prices",
     "saved": "Node prices saved",
     "invalid": "Each row needs a node name and a positive price."
+  },
+  "auto": {
+    "title": "Automatic apply",
+    "on": "On",
+    "off": "Off",
+    "allow": "Allow for this app",
+    "none": "No automatic change yet",
+    "dimension": {
+      "memory": "memory",
+      "cpu": "CPU"
+    },
+    "status": {
+      "verifying": "Checking a {{dimension}} change made {{when}}",
+      "applied": "Kept a {{dimension}} change made {{when}}",
+      "reverted": "Reverted a {{dimension}} change made {{when}}",
+      "failed": "A {{dimension}} change failed {{when}}",
+      "superseded": "A {{dimension}} change from {{when}} was overtaken",
+      "inconclusive": "A {{dimension}} change made {{when}} stayed but could not be checked"
+    }
   }
 }

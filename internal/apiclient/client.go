@@ -291,6 +291,10 @@ func decodeResponse(resp *http.Response, out any) error {
 		_ = json.Unmarshal(data, &coded)
 		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues}
 	}
+	if raw, ok := out.(*rawBody); ok {
+		raw.data = data
+		return nil
+	}
 	if out != nil && len(data) > 0 {
 		if err := json.Unmarshal(data, out); err != nil {
 			return fmt.Errorf("decode response body: %w", err)
@@ -2363,6 +2367,14 @@ func (c *Client) SetGitSource(ctx context.Context, name string, req SetGitSource
 	return out, err
 }
 
+// UpdateGitSource changes only the given fields of a git source (SetGitSourceRequest JSON names); the
+// server keeps every other stored value. With no source yet it connects one.
+func (c *Client) UpdateGitSource(ctx context.Context, name string, fields map[string]any) (GitSourceResource, error) {
+	var out GitSourceResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/git-source?keep_unset=true", fields, &out)
+	return out, err
+}
+
 // SetGitSourceBuild calls PUT /api/v1/apps/{name}/git-source/build.
 func (c *Client) SetGitSourceBuild(ctx context.Context, name string, req SetGitSourceBuildRequest) (GitSourceResource, error) {
 	var out GitSourceResource
@@ -3040,6 +3052,13 @@ func (c *Client) SetLogDrain(ctx context.Context, name string, req SetLogDrainRe
 	return out, err
 }
 
+// UpdateLogDrain changes only the given fields of a log drain (SetLogDrainRequest JSON names).
+func (c *Client) UpdateLogDrain(ctx context.Context, name string, fields map[string]any) (LogDrainResource, error) {
+	var out LogDrainResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/log-drain?keep_unset=true", fields, &out)
+	return out, err
+}
+
 // ClearLogDrain calls DELETE /api/v1/apps/{name}/log-drain. No response
 // body (204 on success), matching SetSecret's own "no body beyond the
 // status" shape above.
@@ -3652,6 +3671,41 @@ func (c *Client) DeleteSharedEnvSecret(ctx context.Context, scope, id, key strin
 		return err
 	}
 	return c.do(ctx, http.MethodDelete, path+"/env/secrets/"+PathEscape(key), nil, nil)
+}
+
+// SharedEnvUsage calls GET /api/v1/{scope}s/{id}/env/usage; key narrows it to one.
+func (c *Client) SharedEnvUsage(ctx context.Context, scope, id, key string) ([]SharedEnvKeyUsage, error) {
+	path, err := sharedEnvBasePath(scope, id)
+	if err != nil {
+		return nil, err
+	}
+	path += "/env/usage"
+	if key != "" {
+		path += "?key=" + url.QueryEscape(key)
+	}
+	var out []SharedEnvKeyUsage
+	err = c.do(ctx, http.MethodGet, path, nil, &out)
+	return out, err
+}
+
+// ForceDeleteSharedEnvSecret deletes a secret shared var even when apps still inherit it.
+func (c *Client) ForceDeleteSharedEnvSecret(ctx context.Context, scope, id, key string) error {
+	path, err := sharedEnvBasePath(scope, id)
+	if err != nil {
+		return err
+	}
+	return c.do(ctx, http.MethodDelete, path+"/env/secrets/"+PathEscape(key)+"?force=true", nil, nil)
+}
+
+// ForceSetSharedEnv replaces a scope's plain shared vars even when a removed key is still inherited.
+func (c *Client) ForceSetSharedEnv(ctx context.Context, scope, id string, vars map[string]string) (map[string]string, error) {
+	path, err := sharedEnvBasePath(scope, id)
+	if err != nil {
+		return nil, err
+	}
+	var out map[string]string
+	err = c.do(ctx, http.MethodPut, path+"/env?force=true", vars, &out)
+	return out, err
 }
 
 // RotateSharedEnvSecret calls POST /api/v1/{scope}s/{id}/env/secrets/{key}/rotate:

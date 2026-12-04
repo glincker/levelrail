@@ -34,6 +34,8 @@ func runAdvisor(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runAdvisorApply(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dismiss", "snooze", "restore":
 		return runAdvisorState(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	case "auto":
+		return runAdvisorAuto(prog, args[1:], stdout, stderr, lookupEnv)
 	case "price":
 		return runAdvisorPrice(prog, args[1:], stdout, stderr, lookupEnv)
 	case "enable", "disable":
@@ -54,11 +56,12 @@ func advisorUsage(prog string) string {
   %[1]s advisor dismiss <finding-id>                                 hide a finding until restored
   %[1]s advisor snooze <finding-id> [--for 7d]                       hide a finding for a while
   %[1]s advisor restore <finding-id>                                 show a dismissed or snoozed finding again
+  %[1]s advisor auto <app> [--opt-out | --opt-in]                    automatic apply status, or per-app opt out
   %[1]s advisor price <node> <amount> | --clear <node>               set a node's monthly price so savings show money
   %[1]s advisor enable|disable                                       switch the beta on or off for this instance
 
-The resource advisor is in beta and off by default. It only suggests:
-nothing changes until you run apply with --yes.
+The resource advisor is in beta and off by default. It only suggests unless
+you switch on the advisor.auto_apply runtime setting.
 `, prog)
 }
 
@@ -252,6 +255,45 @@ func runAdvisorSwitch(prog string, enable bool, args []string, stdout, stderr io
 			_, _ = fmt.Fprintln(stdout, "resource advisor (beta) is on")
 		default:
 			_, _ = fmt.Fprintln(stdout, "resource advisor is off")
+		}
+	})
+}
+
+func runAdvisorAuto(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "advisor auto", "print the status as JSON to stdout and nothing else", stderr)
+	out := fs.Bool("opt-out", false, "never change this app's limits automatically")
+	in := fs.Bool("opt-in", false, "allow automatic changes to this app again")
+	client, app, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "advisor auto", "app name"}, lookupEnv)
+	if !ok {
+		return exitCode
+	}
+	if *out && *in {
+		_, _ = fmt.Fprintf(stderr, "%s: use --opt-out or --opt-in, not both\n", prog)
+		return exitUsage
+	}
+	var res apiclient.AdvisorAutoApply
+	var err error
+	if *out || *in {
+		res, err = client.SetAdvisorAutoApplyOptOut(context.Background(), app, *out)
+	} else {
+		res, err = client.GetAdvisorAutoApply(context.Background(), app)
+	}
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("advisor auto %q: %w", app, err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		_, _ = fmt.Fprintf(stdout, "%s: automatic apply %s, opted out: %t\n", res.App, map[bool]string{true: "on", false: "off"}[res.Enabled], res.OptOut)
+		if res.Status == "" {
+			_, _ = fmt.Fprintln(stdout, "no automatic change yet")
+			return
+		}
+		format := rightsizing.FormatMemory
+		if res.Dimension == "cpu" {
+			format = rightsizing.FormatCPU
+		}
+		_, _ = fmt.Fprintf(stdout, "last change: %s limit %s to %s at %s (%s) %s\n", res.Dimension, format(res.Before), format(res.After), res.AppliedAt, res.Status, res.Message)
+		if res.BackoffUntil != "" {
+			_, _ = fmt.Fprintf(stdout, "backing off until %s\n", res.BackoffUntil)
 		}
 	})
 }

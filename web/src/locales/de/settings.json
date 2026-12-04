@@ -536,7 +536,14 @@
       "cleared": "{{email}} kann sich mit dem aktuellen Passwort anmelden."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Zwei-Faktor zurücksetzen",
+      "body": "Entfernt Authenticator und Wiederherstellungscodes von {{email}} und meldet das Konto überall ab.",
+      "confirm": "Zwei-Faktor zurücksetzen",
+      "stepUp": "Bestätige deine Identität, um die Zwei-Faktor-Authentifizierung zurückzusetzen",
+      "done": "Zwei-Faktor für {{email}} zurückgesetzt"
+    }
   },
   "accountPage": {
     "title": "Konto",
@@ -708,7 +715,9 @@
       "useAuthCode": "Authenticator-Code verwenden",
       "useRecoveryCode": "Wiederherstellungscode verwenden",
       "disableAction": "Deaktivieren",
-      "disabling": "Wird deaktiviert..."
+      "disabling": "Wird deaktiviert...",
+      "download": "Herunterladen",
+      "closeWarning": "Diese Codes werden nicht erneut angezeigt. Zuerst kopieren oder herunterladen, dann erneut schließen."
     },
     "photo": {
       "upload": "Upload photo",
@@ -956,6 +965,11 @@
     }
   },
   "cliAccessPage": {
+    "steps": {
+      "install": {
+        "alias": "{{cliName}} ist der Kurzname. {{cliLongName}} funktioniert ebenfalls."
+      }
+    },
     "server": {
       "title": "Dieser Server",
       "body": "Die CLI merkt sich diese Identität beim Login und verweigert das Senden eines Tokens an jeden anderen Server. Vergleichen Sie den Fingerabdruck mit der Ausgabe der CLI.",
@@ -1169,7 +1183,9 @@
       "drilling": "Übung läuft...",
       "drillOk": "\"{{name}}\" hat die Wiederherstellungsübung bestanden.",
       "drillFailed": "\"{{name}}\" hat die Wiederherstellungsübung nicht bestanden.",
-      "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet."
+      "drillDeleteAllowed": "Diese Zugangsdaten dürfen Objekte löschen, ein geleakter Schlüssel könnte also Backups löschen. Aktiviere Object Lock oder eine Richtlinie, die Löschen verbietet.",
+      "drillDeleteAllowedTitle": "\"{{name}}\": Diese Zugangsdaten können Backups löschen",
+      "drillDeleteDenied": "Das Testobjekt konnte nicht gelöscht werden, diese Zugangsdaten können Backups also möglicherweise nicht löschen."
     }
   },
   "localBackupStatus": {
@@ -1184,5 +1200,59 @@
     "floorValue": "{{mb}} MB",
     "never": "Nie",
     "none": "Keine"
+  },
+  "agentsPage": {
+    "connector": {
+      "title": "KI-Agent verbinden",
+      "description": "Drei Schritte: Werkzeug wählen, eingeschränktes Token erstellen, Verbindung beobachten.",
+      "client": "Client wählen",
+      "token": "Eingeschränktes Token erstellen",
+      "connected": "Verbindung prüfen",
+      "mode": "Werkzeugmodus",
+      "tools": "Werkzeuge",
+      "cost": "Geschätzte Tokens",
+      "use": "Verwendung",
+      "config": "MCP-Konfiguration",
+      "command": "CLI-Befehl",
+      "orCli": "Oder die CLI schreibt die Datei:",
+      "compare": "Werkzeugmodi vergleichen",
+      "agentName": "Agentenname",
+      "scope": "Token-Berechtigung",
+      "create": "Token erstellen",
+      "creating": "Wird erstellt...",
+      "once": "Jetzt kopieren. Das Token wird nur einmal angezeigt.",
+      "exportLabel": "Token-Variable setzen",
+      "createFirst": "Erstellen Sie zuerst in Schritt 2 ein Token.",
+      "waiting": "Warten auf die erste Anfrage mit diesem Token. Starten Sie den Client und lassen Sie Ihre Apps auflisten.",
+      "seen": "Verbunden. Token zuletzt verwendet",
+      "revoked": "Dieses Token wurde widerrufen."
+    },
+    "access": {
+      "level": "KI-Steuerung: {{level}}.",
+      "off": "Anfragen von Agenten werden abgelehnt, bis Sie die KI-Steuerung einschalten.",
+      "observeOnly": "Diese Stufe erlaubt nur Lesen, Änderungen mit diesem Token werden abgelehnt.",
+      "change": "Stufe ändern"
+    }
+  },
+  "iacEstimate": {
+    "title": "Schätzung",
+    "verdict": {
+      "fits": "Passt",
+      "does_not_fit": "Passt nicht",
+      "unknown": "Passung unbekannt"
+    },
+    "added": "Zusätzlich: {{cpu}}m CPU, {{memory}} Speicher",
+    "nodes": "Platziert auf: {{names}}",
+    "perMonth": "{{amount}} pro Monat",
+    "fromTo": "{{before}} auf {{after}}",
+    "unsized": "Ohne Größe (keine CPU- und Speicherlimits): {{names}}",
+    "note": "Nur eine Schätzung, keine Rechnung. Deklarierte Limits mit Referenzpreisen und eine einfache Kapazitätsprüfung."
+  },
+  "gitConnection": {
+    "permissions": {
+      "title": "Neue Berechtigungen müssen bestätigt werden",
+      "body": "Pipeline-Check-Runs benötigen Schreibzugriff auf checks, Pull-Request-Kommentare auf pull requests. Bei einer früher registrierten App in GitHub hinzufügen und für jede Installation akzeptieren.",
+      "docs": "So akzeptieren"
+    }
   }
 }

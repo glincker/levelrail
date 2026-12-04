@@ -15,6 +15,8 @@ const (
 	EnvSparkDriverMemoryPct  = "APP_JOBS_SPARK_DRIVER_MEMORY_PERCENT"
 	KeySparkTimeoutSeconds   = "jobs.spark_timeout_seconds"
 	EnvSparkTimeoutSeconds   = "APP_JOBS_SPARK_TIMEOUT_SECONDS"
+	KeySparkBackoffLimit     = "jobs.spark_backoff_limit"
+	EnvSparkBackoffLimit     = "APP_JOBS_SPARK_BACKOFF_LIMIT"
 	KeySparkLogRetentionDays = "jobs.spark_log_retention_days"
 	EnvSparkLogRetentionDays = "APP_JOBS_SPARK_LOG_RETENTION_DAYS"
 	sparkSubmitBin           = "/opt/spark/bin/spark-submit"

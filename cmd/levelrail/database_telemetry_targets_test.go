@@ -34,7 +34,13 @@ func (f *fakeInspectRuntime) ListImages(context.Context, string) ([]docker.Image
 	panic("not used by databaseTelemetryTargets/databaseLogTargets")
 }
 func (f *fakeInspectRuntime) ListByPrefix(context.Context, string) ([]docker.ContainerState, error) {
-	panic("not used by databaseTelemetryTargets/databaseLogTargets")
+	var out []docker.ContainerState
+	for name, cs := range f.byName {
+		c := *cs
+		c.Name = name
+		out = append(out, c)
+	}
+	return out, nil
 }
 func (f *fakeInspectRuntime) Stop(context.Context, string, time.Duration) error {
 	panic("not used by databaseTelemetryTargets/databaseLogTargets")
@@ -91,7 +97,7 @@ func TestDatabaseTelemetryTargets_OnlyRunningContainersIncluded(t *testing.T) {
 		// documented (nil, nil) "no such container" contract.
 	}}
 
-	targets, err := databaseTelemetryTargets(ctx, db, runtime, agent.NewRegistry(), nil, slog.Default())
+	targets, err := databaseTelemetryTargets(ctx, db, runtime, agent.NewRegistry(), nil, map[string]*tickListing{}, slog.Default())
 	if err != nil {
 		t.Fatalf("databaseTelemetryTargets() error = %v", err)
 	}
@@ -115,7 +121,7 @@ func TestDatabaseLogTargets_OnlyRunningContainersIncluded(t *testing.T) {
 		"db-cache": {ID: "container-cache", Name: "db-cache", Running: true},
 	}}
 
-	targets, err := databaseLogTargets(ctx, db, runtime, agent.NewRegistry(), dynamicSourceDeps{}, slog.Default())
+	targets, err := databaseLogTargets(ctx, db, runtime, agent.NewRegistry(), dynamicSourceDeps{}, map[string]*tickListing{}, slog.Default())
 	if err != nil {
 		t.Fatalf("databaseLogTargets() error = %v", err)
 	}
@@ -147,7 +153,7 @@ func TestDatabaseLogTargets_RemoteNodeStreamsViaItsTransportAndOfflineIsSkipped(
 	registry := agent.NewRegistry()
 	registry.Register("n2", agent.Local{Runtime: remote})
 
-	targets, err := databaseLogTargets(ctx, db, &fakeInspectRuntime{}, registry, dynamicSourceDeps{}, slog.Default())
+	targets, err := databaseLogTargets(ctx, db, &fakeInspectRuntime{}, registry, dynamicSourceDeps{}, map[string]*tickListing{}, slog.Default())
 	if err != nil {
 		t.Fatalf("an offline node must not fail the whole listing: %v", err)
 	}

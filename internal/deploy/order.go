@@ -126,6 +126,17 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 	if err := commitPoint(req); err != nil {
 		return false, err
 	}
+	if err := p.attachProcesses(req, &desired); err != nil {
+		return false, err
+	}
+	if a, ok := p.ports.(processQuotaAdmitter); ok {
+		release, err := a.AdmitProcessQuota(ctx, desired)
+		if err != nil {
+			return false, fmt.Errorf("processes: %w", err)
+		}
+		defer release()
+	}
+	desired.ProcessAttemptID = req.AttemptID
 	if held, err := p.holdForLock(ctx, req, desired); held || err != nil {
 		return held, err
 	}

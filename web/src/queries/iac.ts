@@ -44,7 +44,29 @@ export interface IacSummary {
   error: number
 }
 
+export interface IacProviderDelta {
+  key: string
+  label: string
+  before_usd: number
+  after_usd: number
+  delta_usd: number
+}
+
+// Advice beside a plan (internal/iac/footprint.go); never hashed or enforced.
+export interface IacPlanEstimate {
+  unsized?: string[]
+  cost?: IacProviderDelta[] | null
+  capacity: {
+    verdict: string
+    message: string
+    added_cpu_milli: number
+    added_memory_bytes: number
+    nodes?: string[]
+  }
+}
+
 export interface IacPlan {
+  estimate?: IacPlanEstimate
   source?: string
   prune?: boolean
   changes: IacChange[]
@@ -144,12 +166,11 @@ function postJson(body: IacRequest): RequestInit {
 export function usePlanIac() {
   return useMutation<IacPlan, ApiError, IacRequest>({
     mutationFn: async (req) => {
-      const out = await iacRequest<{ plan: IacPlan }>(
-        '/api/v1/apply/plan',
-        postJson(req),
-        'plan',
-      )
-      return out.plan
+      const out = await iacRequest<{
+        plan: IacPlan
+        estimate?: IacPlanEstimate
+      }>('/api/v1/apply/plan', postJson(req), 'plan')
+      return out.estimate ? { ...out.plan, estimate: out.estimate } : out.plan
     },
   })
 }

@@ -7,8 +7,13 @@ import { AgentConnectCard } from './AgentConnectCard'
 import { AgentTokensCard } from './AgentTokensCard'
 import { CreateAgentTokenDialog } from './CreateAgentTokenDialog'
 import { AGENT_PRESETS, buildMcpConfig } from '../../lib/agentConfig'
+import { AGENT_CLIENTS, buildClientConfig } from '../../lib/agentClients'
 import type { TokenResource } from '../../types/token'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import i18next from 'i18next'
+import { I18nextProvider, initReactI18next } from 'react-i18next'
+import settings from '../../locales/en/settings.json'
+import common from '../../locales/en/common.json'
 
 function withClient(node: ReactNode) {
   return (
@@ -84,25 +89,56 @@ describe('AGENT_PRESETS', () => {
 })
 
 describe('AgentConnectCard', () => {
-  it('shows the snippet and the mode table, and switches mode', async () => {
+  it('shows the client config and switches client and mode', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{}', { status: 403 }))),
+    )
+    const i18n = i18next.createInstance()
+    await i18n.use(initReactI18next).init({
+      lng: 'en',
+      ns: ['settings', 'common'],
+      resources: { en: { settings, common } },
+    })
     render(
-      <AgentConnectCard
-        serverKey="acme"
-        binary="acme-mcp"
-        apiURL="https://deploy.example.com"
-      />,
+      withClient(
+        <I18nextProvider i18n={i18n}>
+          <AgentConnectCard
+            serverKey="acme"
+            binary="acme-mcp"
+            cli="acme-cli"
+            apiURL="https://deploy.example.com"
+          />
+        </I18nextProvider>,
+      ),
     )
     const snippet = screen.getByLabelText('MCP config')
     expect(snippet).toHaveTextContent('--tool-profile')
-    expect(screen.getByText('41,600')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Codex' }))
+    expect(snippet).toHaveTextContent('[mcp_servers.acme]')
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Tool mode' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Full' }))
     await waitFor(() => {
-      expect(snippet).toHaveTextContent('"--mode"')
+      expect(snippet).toHaveTextContent('"full"')
     })
-    expect(snippet).toHaveTextContent('"full"')
   })
+})
+
+describe('buildClientConfig', () => {
+  it.each(AGENT_CLIENTS.map((c) => c.id))(
+    'references the token by name for %s',
+    (id) => {
+      const cfg = buildClientConfig(id, {
+        serverKey: 'a',
+        binary: 'b',
+        mode: 'agent-core',
+        apiURL: '',
+      })
+      expect(cfg).toContain('APP_API_TOKEN')
+    },
+  )
 })
 
 describe('AgentTokensCard', () => {

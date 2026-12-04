@@ -3,6 +3,7 @@ package database
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -23,7 +24,7 @@ var pinnedVersionPatterns = map[string]*regexp.Regexp{
 var dynamoDBVersionPattern = regexp.MustCompile(`^([23])\.(\d+)\.(\d+)$`)
 
 // documentDBVersionPattern is the registry tag shape: Postgres major, then the extension release.
-var documentDBVersionPattern = regexp.MustCompile(`^pg(\d+)-\d+\.\d+\.\d+$`)
+var documentDBVersionPattern = regexp.MustCompile(`^pg(\d+)-(\d+)\.(\d+)\.(\d+)$`)
 
 func validatePinnedVersion(engine, version string) error {
 	pat, ok := pinnedVersionPatterns[engine]
@@ -43,6 +44,15 @@ var exampleVersion = map[string]string{
 	store.EngineMemcached:   "1.6",
 	store.EngineDocumentDB:  "pg17-1.2.0",
 	store.EngineDynamoDB:    "3.3.2",
+}
+
+// releaseParts converts digit-only submatches into comparable numbers.
+func releaseParts(m []string) []int {
+	out := make([]int, len(m))
+	for i, v := range m {
+		out[i], _ = strconv.Atoi(v)
+	}
+	return out
 }
 
 var majorMinorPattern = regexp.MustCompile(`^v?(\d+)\.(\d+)`)
@@ -72,6 +82,9 @@ func checkSearchVersionChange(engine, from, to string) (handled bool, err error)
 		}
 		if fm[1] != tm[1] {
 			return true, fmt.Errorf("changing the documentdb Postgres major from pg%s to pg%s in place would corrupt the data directory: restore into a new database on the new version", fm[1], tm[1])
+		}
+		if slices.Compare(releaseParts(tm[2:]), releaseParts(fm[2:])) < 0 {
+			return true, fmt.Errorf("downgrading documentdb from %s to %s is not supported: writes fail on a data volume the newer release upgraded. Restore a backup into a new database instead", from, to)
 		}
 		return true, nil
 	}

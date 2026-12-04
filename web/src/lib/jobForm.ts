@@ -48,6 +48,7 @@ export const jobSchema = z
     memoryLimitMb: optionalCount,
     cpuLimitMillis: optionalCount,
     warnAfterSeconds: optionalCount,
+    afterJob: z.string(),
   })
   .superRefine((data, ctx) => {
     refineCronFields(data, ctx)
@@ -82,6 +83,7 @@ export const DEFAULT_JOB_VALUES: JobFormValues = {
   memoryLimitMb: '',
   cpuLimitMillis: '',
   warnAfterSeconds: '',
+  afterJob: '',
   ...fromCron('0 3 * * *'),
 }
 
@@ -133,7 +135,9 @@ export function toFormValues(task: ScheduledTask): JobFormValues {
     memoryLimitMb: numStr(task.memory_limit_mb),
     cpuLimitMillis: numStr(task.cpu_limit_millis),
     warnAfterSeconds: numStr(task.warn_after_seconds),
-    ...fromCron(task.schedule),
+    afterJob: task.after_job ?? '',
+    // A chained job stores a placeholder schedule, so unchaining starts from the default.
+    ...fromCron(task.after_job ? '0 3 * * *' : task.schedule),
   }
 }
 
@@ -159,7 +163,8 @@ export function toRequest(values: JobFormValues): ScheduledTaskRequest {
               })),
           }
         : undefined,
-    schedule: toCron(values),
+    schedule: values.afterJob ? '' : toCron(values),
+    after_job: values.afterJob || undefined,
     timezone: values.timezone,
     enabled: values.enabled,
     concurrency_policy: values.concurrencyPolicy,

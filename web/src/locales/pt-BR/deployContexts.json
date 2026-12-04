@@ -19,7 +19,11 @@
     "cleared": "Contexto limpo.",
     "clearError": "Não foi possível limpar o contexto.",
     "invalidLine": "A linha \"{{line}}\" deve ser CHAVE=VALOR.",
-    "loadError": "Não foi possível carregar os contextos salvos."
+    "loadError": "Não foi possível carregar os contextos salvos.",
+    "replicas": "Réplicas",
+    "memory": "Memória",
+    "cpu": "Núcleos de CPU",
+    "sizingHint": "Deixe vazio para herdar. As prévias são limitadas pelos limites de prévia."
   },
   "contexts": {
     "deploy-preview": "Preview de deploy (pull requests)",
@@ -52,7 +56,8 @@
       "preview-env": "Ambiente de preview",
       "context": "Contexto",
       "branch-context": "Contexto de branch",
-      "branch-env": "Substituição de branch"
+      "branch-env": "Substituição de branch",
+      "preview-limit": "Limite de prévia"
     }
   }
 }

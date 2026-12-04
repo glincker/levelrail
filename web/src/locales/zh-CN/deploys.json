@@ -276,7 +276,8 @@
       "succeeded": "升级完成,应用健康",
       "rolled_back": "升级失败并已回滚",
       "rollback_failed": "升级失败,回滚被拒绝",
-      "refused": "升级被拒绝。没有任何更改。"
+      "refused": "升级被拒绝。没有任何更改。",
+      "interrupted": "升级因重启而中断。请检查应用。"
     },
     "risk": {
       "none": "无变化",
@@ -424,7 +425,7 @@
     "environmentLabel": "GitHub 环境名称",
     "deploymentsLabel": "记录 GitHub 部署",
     "checksLabel": "发布检查运行",
-    "snippetHint": "在你的工作流中使用 glincker/levelrail/integrations/github-action,或运行 levelrail-cli apps github-actions get {{app}}。",
+    "snippetHint": "在你的工作流中使用 glincker/levelrail/integrations/github-action,或运行 {{cliName}} apps github-actions get {{app}}。",
     "save": "保存",
     "toast": {
       "saved": "GitHub Actions 报告已保存。",

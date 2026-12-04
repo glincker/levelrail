@@ -204,6 +204,8 @@
     "details": "Detalles",
     "notices_one": "{{count}} aviso",
     "notices_other": "{{count}} avisos",
+    "warnings_one": "{{count}} advertencia",
+    "warnings_other": "{{count}} advertencias",
     "showSnoozed_one": "Mostrar {{count}} pospuesto",
     "showSnoozed_other": "Mostrar {{count}} pospuestos"
   },
@@ -340,7 +342,7 @@
   },
   "restoreDue": {
     "title": "Prueba una restauración",
-    "body": "Tienes una copia de seguridad, pero aún no has probado ninguna restauración. Una copia que nunca restauraste es una suposición.",
+    "body": "Aún no se ha probado ninguna restauración.",
     "action": "Probar una restauración",
     "dismiss": "Descartar"
   },
@@ -418,6 +420,22 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    }
+  },
+  "quiet": {
+    "label": "Avisos",
+    "details": "Detalles",
+    "review": "Revisar",
+    "copied": "Copiado",
+    "autoUpdate": {
+      "title": "Actualizaciones automáticas activas",
+      "line": "Cada noche, copia previa, revierte si falla.",
+      "dismiss": "Descartar el aviso de actualizaciones automáticas",
+      "window": "Ventana",
+      "cron": "{{cron}}, {{minutes}} min",
+      "channel": "Canal",
+      "turnOff": "Desactivar",
+      "copy": "Copiar comando"
     }
   }
 }

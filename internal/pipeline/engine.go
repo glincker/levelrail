@@ -42,6 +42,8 @@ type Engine struct {
 	// so a job needing tokens for more than one audience can request
 	// each on demand instead of pre-minting every combination.
 	oidcRequests *oidcRequestRegistry
+	// finally tracks cancels aimed at finally blocks, guarded by mu.
+	finally finallyCancels
 }
 
 // New builds an Engine. Call Run to drive it, or Tick from tests.
@@ -161,6 +163,9 @@ func (e *Engine) advance(ctx context.Context, run store.PipelineRun) error {
 			}
 			return nil
 		}
+		if err := e.checkGrant(ctx, run, def); err != nil {
+			return e.finishRun(ctx, run, store.PipelineStatusFailed, "privileged steps refused: "+err.Error())
+		}
 		rows, err := e.materialize(run, def)
 		if err != nil {
 			return e.finishRun(ctx, run, store.PipelineStatusFailed, err.Error())
@@ -195,7 +200,7 @@ func (e *Engine) advance(ctx context.Context, run store.PipelineRun) error {
 		return err
 	}
 	if run.CancelRequested {
-		e.cancelJobs(ctx, run, jobs)
+		e.cancelJobs(ctx, run, def, jobs)
 	} else if err := e.schedule(ctx, run, def, jobs); err != nil {
 		return err
 	}
@@ -204,6 +209,7 @@ func (e *Engine) advance(ctx context.Context, run store.PipelineRun) error {
 	if err != nil {
 		return err
 	}
+	e.progress(run.ID)
 	return e.maybeFinish(ctx, run, def, jobs)
 }
 
@@ -259,6 +265,7 @@ func (e *Engine) finishRun(ctx context.Context, run store.PipelineRun, status, r
 	if def, err := Parse([]byte(run.Definition)); err == nil {
 		e.reportRun(ctx, run, def, reportStateFor(status), fmt.Sprintf("Run #%d %s", run.Number, status))
 	}
+	e.progress(run.ID)
 	return nil
 }
 
@@ -297,8 +304,11 @@ func (e *Engine) maybeFinish(ctx context.Context, run store.PipelineRun, def *De
 // cancelJobs stops a cancelled run's work: live goroutines are interrupted
 // (they record their own cancelled status), orphaned running jobs and
 // unstarted jobs are marked directly.
-func (e *Engine) cancelJobs(ctx context.Context, run store.PipelineRun, jobs []store.PipelineJob) {
+func (e *Engine) cancelJobs(ctx context.Context, run store.PipelineRun, def *Definition, jobs []store.PipelineJob) {
 	for _, j := range jobs {
+		if e.resumesFinally(j) {
+			e.launch(ctx, run, def, j, false)
+		}
 		e.cancelOne(ctx, run, j, errRunCancelled, "run cancelled")
 	}
 }
@@ -315,6 +325,10 @@ func (e *Engine) cancelOne(ctx context.Context, run store.PipelineRun, j store.P
 	e.mu.Unlock()
 	if live {
 		cancel(cause)
+		return
+	}
+	// An interrupted finally block is resumed rather than dropped.
+	if e.resumesFinally(j) {
 		return
 	}
 	if j.Status == store.PipelineStatusRunning || j.Status == store.PipelineStatusWaitingApproval {

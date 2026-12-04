@@ -48,12 +48,14 @@ export function TemplateMarketplace({
   onDeployNow,
   deployingId,
   emptyAction,
+  toolbarExtra,
 }: {
   onSelect: (id: string) => void
   onDeployNow: (template: ServiceTemplateListItem) => void
   deployingId?: string
   /** Next step offered in empty states, e.g. the "New from a template" trigger. */
   emptyAction?: ReactNode
+  toolbarExtra?: ReactNode
 }) {
   const { t } = useTranslation('templates')
   const [search, setSearch] = useState('')
@@ -132,14 +134,6 @@ export function TemplateMarketplace({
 
   return (
     <div className="space-y-6">
-      {showFeatured ? (
-        <TemplateFeaturedStrip
-          templates={starterKits}
-          onSelect={onSelect}
-          onDeployNow={onDeployNow}
-          deployingId={deployingId}
-        />
-      ) : null}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_1fr]">
         <div className="lg:sticky lg:top-4 lg:self-start">
           <TemplateCategoryRail
@@ -167,6 +161,17 @@ export function TemplateMarketplace({
             onCategory={setCategory}
             shown={visible.length}
           />
+          {toolbarExtra ? <div className="mb-3">{toolbarExtra}</div> : null}
+          {showFeatured && starterKits.length > 0 ? (
+            <div className="mb-4 min-w-0">
+              <TemplateFeaturedStrip
+                templates={starterKits}
+                onSelect={onSelect}
+                onDeployNow={onDeployNow}
+                deployingId={deployingId}
+              />
+            </div>
+          ) : null}
           {visible.length === 0 ? (
             <EmptyState
               icon={<PackageGlassIcon className="size-6" />}

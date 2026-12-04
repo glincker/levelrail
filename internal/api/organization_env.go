@@ -72,6 +72,16 @@ func (rt *Router) handleSetSharedEnv(w http.ResponseWriter, r *http.Request, sco
 		return
 	}
 
+	var removed []string
+	for k := range current {
+		if _, ok := vars[k]; !ok {
+			removed = append(removed, k)
+		}
+	}
+	if !rt.guardSharedKeyRemoval(w, r, scope.label, id, removed) {
+		return
+	}
+
 	if err := scope.set(r.Context(), id, vars); err != nil {
 		rt.internalError(w, "api: set "+scope.label+" env failed", err, slog.String("id", id))
 		return

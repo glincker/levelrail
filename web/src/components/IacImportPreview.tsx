@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { IacIssuesError, usePlanIac } from '../queries/iac'
 import { IacPlanView } from './IacPlanView'
+import { activeClient } from '../lib/cliCommand'
 
 interface IacImportPreviewProps {
   name: string
@@ -133,7 +134,7 @@ export function IacImportPreview({ name }: IacImportPreviewProps) {
           <p className="text-xs text-muted-foreground">
             {t('iacImport.cliNote')}{' '}
             <code className="rounded bg-muted px-1 py-0.5 font-mono">
-              levelrail-cli apply -f {fileName}
+              {activeClient()} apply -f {fileName}
             </code>
           </p>
         </DialogContent>

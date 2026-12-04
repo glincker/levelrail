@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   IacChange,
@@ -9,6 +10,8 @@ import { CodeBlock } from '@/components/ui/code-block'
 import { labelOf } from '../lib/labelOf'
 import { isIacPlanCode } from '../lib/iacPlanCodes'
 import { IacCodeBadge } from './iac/IacCodeBadge'
+
+const IacEstimateCard = lazy(() => import('./iac/IacEstimateCard'))
 
 const actionStyle: Record<string, string> = {
   create: 'text-glinr-code-added',
@@ -137,6 +140,11 @@ export function IacPlanView({ plan }: { plan: IacPlan }) {
   return (
     <div className="space-y-3">
       <IacSummaryLine plan={plan} />
+      {plan.estimate ? (
+        <Suspense fallback={null}>
+          <IacEstimateCard estimate={plan.estimate} />
+        </Suspense>
+      ) : null}
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('iacPlan.matches')}</p>
       ) : (

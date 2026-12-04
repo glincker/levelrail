@@ -1,18 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  FlaskConicalGlassIcon,
-  LogOutGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { FlaskConicalGlassIcon, LogOutGlassIcon } from '@thesvg/ui-react'
 import { devModeQueryOptions } from '../queries/devMode'
 import { useBrand } from '../hooks/useBrand'
 import { useHasStockWordmark } from '../hooks/useHasStockWordmark'
 import {
   setupStatusQueryOptions,
-  useConsumeSessionLink,
   useLogin,
   isApprovalRequired,
   type ApprovalRequiredResponse,
@@ -28,6 +22,8 @@ import { OAuthButtons } from './OAuthButtons'
 import { OAuthErrorBanner } from './OAuthErrorBanner'
 import { SsoAutoRedirect } from './SsoAutoRedirect'
 import { SignInFlow } from './SignInFlow'
+import { SignInOtherWays } from './SignInOtherWays'
+import { SessionLinkPanel } from './SessionLinkPanel'
 import { InsecureConnectionBanner } from './InsecureConnectionBanner'
 import { ThemeToggle } from './ThemeToggle'
 import { HeaderLanguageSelect } from './language/HeaderLanguageSelect'
@@ -48,17 +44,19 @@ type LoginTab = 'sign-in' | 'register'
 // tab is picked automatically while the instance has no admin, or when the
 // installer's #setup=<token> link was opened. sessionLink, when present
 // (a ?session_link=<token> link from "levelrail-cli auth session-link"
-// or POST /api/v1/auth/session-links), is consumed automatically on
-// mount instead of showing the normal sign-in form at all.
+// or POST /api/v1/auth/session-links), replaces the sign-in form with
+// SessionLinkPanel.
 export function LoginScreen({
   setup,
   sessionLink,
+  onDismissSessionLink,
   resumeApprovalId,
   sessionEnded = false,
   passwordMode = false,
 }: {
   setup?: string
   sessionLink?: string
+  onDismissSessionLink?: () => void
   resumeApprovalId?: string
   sessionEnded?: boolean
   passwordMode?: boolean
@@ -67,15 +65,6 @@ export function LoginScreen({
   const stockWordmark = useHasStockWordmark()
   const { t } = useTranslation('common')
   const setupStatus = useQuery(setupStatusQueryOptions())
-  const consumeSessionLink = useConsumeSessionLink()
-  const sessionLinkStarted = useRef(false)
-  useEffect(() => {
-    if (!sessionLink || sessionLinkStarted.current) {
-      return
-    }
-    sessionLinkStarted.current = true
-    consumeSessionLink.mutate(sessionLink)
-  }, [sessionLink, consumeSessionLink])
   const [chosenTab, setTab] = useState<LoginTab | null>(
     setup ? 'register' : null,
   )
@@ -132,29 +121,11 @@ export function LoginScreen({
         </div>
         <Card className="w-full max-w-sm shadow-sm">
           <CardContent className="space-y-4 pt-6">
-            {consumeSessionLink.isError ? (
-              <>
-                <Alert variant="destructive">
-                  <TriangleAlertGlassIcon
-                    className="text-tone-warning"
-                    size="1.7em"
-                  />
-                  <AlertDescription>
-                    {t('sessionLink.invalid')}
-                  </AlertDescription>
-                </Alert>
-                <Link
-                  to="/login"
-                  className="block text-center text-sm text-muted-foreground hover:text-foreground"
-                >
-                  {t('sessionLink.backToSignIn')}
-                </Link>
-              </>
-            ) : (
-              <p className="text-center text-sm text-muted-foreground">
-                {t('sessionLink.signingIn')}
-              </p>
-            )}
+            <SessionLinkPanel
+              key={sessionLink}
+              token={sessionLink}
+              onDismiss={onDismissSessionLink}
+            />
           </CardContent>
         </Card>
       </div>
@@ -241,6 +212,7 @@ export function LoginScreen({
               <div className="space-y-3">{signInContent}</div>
             )}
             <OAuthButtons />
+            {isRegister ? null : <SignInOtherWays />}
             <DemoLoginEntry />
           </div>
 

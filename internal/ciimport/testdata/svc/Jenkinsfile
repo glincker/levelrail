@@ -1,0 +1,49 @@
+// service build
+@Library('acme') _
+pipeline {
+  agent { docker { image 'node:22' } }
+  options {
+    timeout(time: 30, unit: 'MINUTES')
+    disableConcurrentBuilds()
+    ansiColor('xterm')
+  }
+  parameters {
+    string(name: 'TARGET', defaultValue: 'dev', description: 'where')
+  }
+  environment {
+    NODE_ENV = 'test'
+    NPM_TOKEN = credentials('npm-token')
+  }
+  stages {
+    stage('Install') {
+      steps {
+        checkout scm
+        sh 'npm ci'
+      }
+    }
+    stage('Test') {
+      steps {
+        sh """
+          npm test -- ${params.TARGET} ${env.NODE_ENV}
+        """
+        junit 'reports/*.xml'
+        script { def x = 1 }
+      }
+    }
+    stage('Checks') {
+      parallel {
+        stage('Lint') { steps { sh 'npm run lint' } }
+        stage('Audit') { steps { retry(2) { sh 'npm audit' } } }
+      }
+    }
+    stage('Release') {
+      when { branch 'main' }
+      input { message 'Ship it?' }
+      steps { sh(script: 'npm publish') }
+    }
+  }
+  post {
+    always { sh 'echo done' }
+    failure { mail to: 'x@example.com' }
+  }
+}

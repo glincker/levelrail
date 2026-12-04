@@ -1115,6 +1115,8 @@
  "get_onboarding_status": [
   "completed",
   "current_step",
+  "steps",
+  "next",
   "steps"
  ],
  "get_plugin": [

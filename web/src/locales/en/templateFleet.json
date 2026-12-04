@@ -1,0 +1,37 @@
+{
+  "title_one": "{{count}} app has a template upgrade",
+  "title_other": "{{count}} apps have a template upgrade",
+  "upToDate": "Template apps are up to date",
+  "listLabel": "Apps with a template upgrade",
+  "upgrade": "Upgrade",
+  "upgradeApp": "Upgrade {{app}}",
+  "bulk_one": "Upgrade {{count}} low risk app",
+  "bulk_other": "Upgrade {{count}} low risk apps",
+  "bulkTitle": "Upgrade low risk apps?",
+  "bulkBody": "Each release is watched and rolled back if it fails. Apps without a fresh volume backup are refused.",
+  "willUpgrade": "{{app}}: will upgrade",
+  "willSkip": "{{app}}: not upgraded. {{reason}}",
+  "starting": "Starting",
+  "bulkStarted_one": "{{count}} upgrade started",
+  "bulkStarted_other": "{{count}} upgrades started",
+  "recent": "Latest upgrade runs",
+  "showAll": "Show all {{count}}",
+  "showFewer": "Show fewer",
+  "dismiss": "Dismiss",
+  "planUnavailable": "{{app}} cannot be upgraded right now. Open the app for details.",
+  "loadFailed": "Template upgrades could not be loaded: {{message}}",
+  "risk": {
+    "none": "No changes",
+    "low": "Low risk",
+    "medium": "Medium risk",
+    "high": "High risk"
+  },
+  "state": {
+    "watching": "Upgrading",
+    "succeeded": "Succeeded",
+    "rolled_back": "Rolled back",
+    "rollback_failed": "Rollback refused",
+    "refused": "Refused",
+    "interrupted": "Interrupted"
+  }
+}

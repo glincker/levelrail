@@ -140,6 +140,7 @@ func runDeployQueueDrain(ctx context.Context, rt *api.Router, interval time.Dura
 	defer ticker.Stop()
 	for {
 		start := time.Now()
+		rt.ReapDeploys(ctx, start)
 		rt.DrainDeployQueue(ctx)
 		loop.Observe(start, nil)
 		select {

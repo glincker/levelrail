@@ -64,6 +64,19 @@
     "save": "保存",
     "saving": "保存中...",
     "cancel": "キャンセル",
-    "toast": "{{email}} のロールは {{role}} になりました。"
+    "toast": "{{email}} のロールは {{role}} になりました。",
+    "durationLabel": "期間",
+    "keep": "現在の有効期限を維持",
+    "chooseDuration": "新しいロールの期間を選択してください。",
+    "toastGrants": "{{email}} の環境を保存しました。",
+    "permanent": "無期限",
+    "hour1": "1 時間",
+    "hours8": "8 時間",
+    "hours24": "24 時間",
+    "days7": "7 日間",
+    "durationHint": "期限が切れると以前のロールに戻ります。",
+    "until": "{{time}} まで一時的",
+    "toastTimed": "{{email}} は期間限定で {{role}} になりました。",
+    "stepUp": "このロールを変更するには本人確認をしてください。"
   }
 }

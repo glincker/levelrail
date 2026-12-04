@@ -112,6 +112,11 @@ func (r *PITRRunner) nudge() {
 // validated by the caller (ValidateTarget). Expected to run in a
 // goroutine the caller has already detached.
 func (r *PITRRunner) RunPITRRestore(ctx context.Context, historyID, databaseName, containerName, dataVolumeName, baseBackupHistoryID string, targetTime time.Time) error {
+	ctx, release, lockErr := LockRestore(ctx, containerName)
+	if lockErr != nil {
+		return lockErr
+	}
+	defer release()
 	startedAt := r.now()
 
 	if err := r.Store.StartPITRRestoreHistory(ctx, store.PITRRestoreHistory{

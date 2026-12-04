@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/email"
@@ -173,7 +175,7 @@ func (rt *Router) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
 	link := rt.inviteURL(r.Context(), plaintext)
 	go rt.sendInviteEmail(context.Background(), inv.Email, link) //nolint:gosec // deliberately outlives the request: the response is already written before this runs, same as sendPasswordResetEmail's own background send
 
-	writeJSON(w, http.StatusCreated, createInviteResponse{inviteResource: toInviteResource(inv), Link: link})
+	writeJSON(w, http.StatusCreated, createInviteResponse{inviteResource: toInviteResource(inv), Link: linkForCaller(r, link)})
 }
 
 // sendInviteEmail is handleCreateInvite's background half: every early
@@ -215,6 +217,22 @@ func (rt *Router) emailLinkBase(ctx context.Context) string {
 		return u
 	}
 	return ""
+}
+
+// linkForCaller makes a bare path absolute for the signed-in creator, from the address they reached us on.
+// Never use it for mailed links: the mail's reader did not choose that request.
+func linkForCaller(r *http.Request, link string) string {
+	if !strings.HasPrefix(link, "/") {
+		return link
+	}
+	base := deviceVerificationBase(r)
+	if base != configuredDashboardURL() {
+		u, err := url.Parse(base)
+		if err != nil || u.User != nil || !validHostPort(u.Host) || base != u.Scheme+"://"+u.Host {
+			return link
+		}
+	}
+	return base + link
 }
 
 // handleListInvites handles GET /api/v1/invites: every invite not yet

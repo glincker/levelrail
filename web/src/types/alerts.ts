@@ -27,6 +27,7 @@
 import type { Severity } from './alertNoise'
 
 export type AlertRuleKind =
+  | 'cpu_pressure'
   | 'threshold'
   | 'crashloop'
   | 'oom_killed'

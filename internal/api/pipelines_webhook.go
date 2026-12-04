@@ -295,6 +295,9 @@ func (rt *Router) handleReplayPipelineWebhookDelivery(w http.ResponseWriter, r *
 		writeError(w, http.StatusConflict, "pipeline is disabled")
 		return
 	}
+	if !rt.authorizePipelineYAML(w, r, p.YAML, p.AppName) {
+		return
+	}
 	run, err := rt.startWebhookRun(r, p, d.Body, d.ContentType, d.Query, "replay:"+rt.pipelineActor(r))
 	if errors.Is(err, pipeline.ErrInvalidInput) {
 		writeError(w, http.StatusBadRequest, err.Error())

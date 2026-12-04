@@ -26,7 +26,6 @@ export type BrandIconName =
   | 'qdrant'
   | 'typesense'
   | 'memcached'
-  | 'documentdb'
   | 'dynamodb'
   | 'neon'
   | 'supabase'
@@ -53,6 +52,11 @@ export type BrandIconName =
   | 'laravel'
   | 'spring'
   | 'ruby'
+  | 'python'
+  | 'dotnet'
+  | 'prisma'
+  | 'drizzle'
+  | 'sqlalchemy'
   | 'discord'
   | 'slack'
   | 'telegram'
@@ -158,6 +162,11 @@ export type BrandIconName =
   | 'android'
   | 'curl'
   | 'openai'
+  | 'claude-code'
+  | 'cursor'
+  | 'codex'
+  | 'vscode'
+  | 'windsurf'
   | 'anthropic'
   | 'google-gemini'
   | 'mistral'
@@ -200,7 +209,6 @@ const LOADERS: Record<
   qdrant: () => import('@thesvg/react/qdrant'),
   typesense: () => import('@thesvg/react/typesense'),
   memcached: () => import('@thesvg/react/memcached'),
-  documentdb: () => import('@thesvg/react/aws-amazon-documentdb'),
   dynamodb: () => import('@thesvg/react/aws-amazon-dynamodb'),
   neon: () => import('@thesvg/react/neon'),
   supabase: () => import('@thesvg/react/supabase'),
@@ -227,6 +235,11 @@ const LOADERS: Record<
   laravel: () => import('@thesvg/react/laravel'),
   spring: () => import('@thesvg/react/spring'),
   ruby: () => import('@thesvg/react/ruby'),
+  python: () => import('@thesvg/react/python'),
+  dotnet: () => import('@thesvg/react/dotnet'),
+  prisma: () => import('@thesvg/react/prisma'),
+  drizzle: () => import('@thesvg/react/drizzle'),
+  sqlalchemy: () => import('@thesvg/react/sqlalchemy'),
   discord: () => import('@thesvg/react/discord'),
   slack: () => import('@thesvg/react/slack'),
   telegram: () => import('@thesvg/react/telegram'),
@@ -334,6 +347,11 @@ const LOADERS: Record<
   android: () => import('@thesvg/react/android'),
   curl: () => import('@thesvg/react/curl'),
   openai: () => import('@thesvg/react/openai'),
+  'claude-code': () => import('@thesvg/react/claude-code'),
+  cursor: () => import('@thesvg/react/cursor'),
+  codex: () => import('@thesvg/react/codex-openai'),
+  vscode: () => import('@thesvg/react/visual-studio-code'),
+  windsurf: () => import('@thesvg/react/windsurf'),
   anthropic: () => import('@thesvg/react/claude'),
   'google-gemini': () => import('@thesvg/react/google-gemini'),
   mistral: () => import('@thesvg/react/mistral'),
@@ -372,6 +390,9 @@ const DEFAULT_VARIANT: Partial<Record<BrandIconName, string>> = {
 
 // Brands with a single-colour variant that follows currentColor.
 const MONO_NAMES: ReadonlySet<BrandIconName> = new Set<BrandIconName>([
+  'django',
+  'prisma',
+  'drizzle',
   'github',
   'circleci',
   'google',
@@ -388,6 +409,9 @@ const MONO_NAMES: ReadonlySet<BrandIconName> = new Set<BrandIconName>([
   'minio',
   'harbor',
   'jfrog',
+  'cursor',
+  'codex',
+  'windsurf',
 ])
 
 const NAME_SET: ReadonlySet<string> = new Set(BRAND_ICON_NAMES)

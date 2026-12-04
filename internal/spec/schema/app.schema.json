@@ -109,6 +109,11 @@
           "items": { "$ref": "#/$defs/volume" }
         },
         "hooks": { "description": "Commands run before and after a deploy.", "$ref": "#/$defs/hooks" },
+        "processes": {
+          "description": "Named processes run from this one build: web, release (gates the rollout) and workers.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/process" }
+        },
         "files": {
           "description": "Inline text files written into the container before it starts.",
           "type": "array",
@@ -180,6 +185,16 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "replicas": { "description": "Replica count for this context, capped by the preview limit.", "type": "integer", "minimum": 1 },
+        "resources": {
+          "description": "Resource overrides for this context, merged per field and capped by the preview limits.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "memory": { "description": "Memory limit, such as 512Mi or 1Gi.", "type": "string", "pattern": "^[0-9]+(Mi|Gi)$" },
+            "cpu": { "description": "CPU cores.", "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
         "env": {
           "description": "Environment variables for this context.",
           "type": "object",
@@ -504,6 +519,16 @@
         "secret": { "description": "Treat the content as a secret.", "type": "boolean" }
       }
     },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "description": "Argv run in a container of the service image.", "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "replicas": { "description": "Container count, 0 stops a worker.", "type": "integer", "minimum": 0 },
+        "resources": { "description": "Resource limits for this process.", "$ref": "#/$defs/resources" },
+        "timeout": { "description": "Release command time limit, for example 10m.", "type": "string" }
+      }
+    },
     "hooks": {
       "type": "object",
       "additionalProperties": false,
@@ -702,7 +727,7 @@
       "required": ["engine"],
       "additionalProperties": false,
       "properties": {
-        "engine": { "description": "Database engine.", "enum": ["postgres", "redis", "mysql", "mongodb", "mariadb", "keydb", "clickhouse", "dragonfly", "valkey", "meilisearch", "qdrant", "typesense", "memcached"] },
+        "engine": { "description": "Database engine.", "enum": ["postgres", "redis", "mysql", "mongodb", "documentdb", "dynamodb", "mariadb", "keydb", "clickhouse", "dragonfly", "valkey", "meilisearch", "qdrant", "typesense", "memcached"] },
         "version": { "description": "Engine version.", "type": "string", "minLength": 1 },
         "backup": { "description": "Backup schedule.", "$ref": "#/$defs/backup" },
         "ephemeralInPreviews": { "description": "Give each preview its own disposable instance.", "default": false, "type": "boolean" },

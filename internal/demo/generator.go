@@ -26,9 +26,12 @@ type Generator struct {
 	Samples  SampleWriter
 	Now      func() time.Time
 	Seed     int64
-	// LogEvery and SampleEvery default to 2s and 15s.
+	// LogEvery and SampleEvery default to 5s and 30s.
 	LogEvery    time.Duration
 	SampleEvery time.Duration
+	// LogsWanted and SamplesWanted gate each tick; nil means always.
+	LogsWanted    func() bool
+	SamplesWanted func() bool
 
 	rng *rng
 }
@@ -94,9 +97,13 @@ func (g *Generator) Run(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-logT.C:
-			g.TickLogs(g.Now())
+			if g.LogsWanted == nil || g.LogsWanted() {
+				g.TickLogs(g.Now())
+			}
 		case <-sampleT.C:
-			_ = g.TickSamples(ctx, g.Now())
+			if g.SamplesWanted == nil || g.SamplesWanted() {
+				_ = g.TickSamples(ctx, g.Now())
+			}
 		}
 	}
 }
@@ -110,9 +117,9 @@ func (g *Generator) init() {
 		g.Now = time.Now
 	}
 	if g.LogEvery <= 0 {
-		g.LogEvery = 2 * time.Second
+		g.LogEvery = 5 * time.Second
 	}
 	if g.SampleEvery <= 0 {
-		g.SampleEvery = 15 * time.Second
+		g.SampleEvery = 30 * time.Second
 	}
 }

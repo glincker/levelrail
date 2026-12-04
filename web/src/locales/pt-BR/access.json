@@ -64,6 +64,19 @@
     "save": "Salvar",
     "saving": "Salvando...",
     "cancel": "Cancelar",
-    "toast": "{{email}} agora é {{role}}."
+    "toast": "{{email}} agora é {{role}}.",
+    "durationLabel": "Duração",
+    "keep": "Manter a expiração atual",
+    "chooseDuration": "Escolha uma duração para a nova função.",
+    "toastGrants": "Ambientes de {{email}} salvos.",
+    "permanent": "Permanente",
+    "hour1": "1 hora",
+    "hours8": "8 horas",
+    "hours24": "24 horas",
+    "days7": "7 dias",
+    "durationHint": "A função anterior volta quando o tempo acabar.",
+    "until": "Temporária até {{time}}",
+    "toastTimed": "{{email}} é {{role}} por tempo limitado.",
+    "stepUp": "Confirme sua identidade para alterar esta função."
   }
 }

@@ -199,7 +199,49 @@
     "qr": {
       "open": "QR-Code anzeigen",
       "title": "QR-Code für diese App",
-      "fallback": "Diese App ist lokal. Scannen Sie stattdessen diese öffentliche Adresse."
+      "fallback": "Diese App ist lokal. Scannen Sie stattdessen diese öffentliche Adresse.",
+      "locked": {
+        "local_only": "Diese Adresse funktioniert nur auf diesem Computer, ein Telefon kann sie nicht öffnen. Fügen Sie eine Domain oder öffentliche Adresse hinzu, um den Code freizuschalten.",
+        "waiting_dns": "Die Domain zeigt noch nicht hierher. Der Code wird freigeschaltet, sobald DNS bereit ist.",
+        "down": "Die App antwortet noch nicht. Der Code wird freigeschaltet, sobald sie bereit ist.",
+        "unknown": "Die Adresse ist noch nicht bestätigt, daher gibt es keinen Code zum Scannen."
+      },
+      "lockedLabel": "QR-Code gesperrt",
+      "lanNote": "Dieser Code funktioniert nur für Geräte im selben privaten Netzwerk.",
+      "lanShow": "Adresse im privaten Netzwerk verwenden",
+      "lanHide": "Code für privates Netzwerk ausblenden",
+      "addDomain": "Domain hinzufügen",
+      "download": "SVG herunterladen",
+      "net": {
+        "open": "In meinem Netzwerk öffnen",
+        "confirm": "Öffnen",
+        "cancel": "Abbrechen",
+        "close": "Jetzt schließen",
+        "address": "Adresse",
+        "port": "Port",
+        "duration": "Offen für",
+        "minutes_one": "{{count}} Minute",
+        "minutes_other": "{{count}} Minuten",
+        "restartNote": "Die App startet dafür neu, und beim Schließen erneut.",
+        "restarting": "Neustart läuft. Der Code wird freigegeben, sobald die App antwortet.",
+        "warning": "Unverschlüsseltes HTTP. Jeder in diesem Netzwerk kann die App öffnen, und auch andere, wenn Router oder Cloud den Port weiterleiten.",
+        "nat": "Dieser Server steht hinter NAT (Heimrouter oder Cloud-Netzwerk). Die Subnetzbegrenzung gilt weiterhin, aber prüfe, dass dein Router diesen Port nicht weiterleitet.",
+        "unrestricted": "Dieser Server kann den Zugriff nicht begrenzen. Jeder in diesem Netzwerk erreicht die App über unverschlüsseltes HTTP. Nicht in öffentlichem WLAN verwenden.",
+        "accept": "Mir ist klar, dass jeder in diesem Netzwerk die App erreichen kann",
+        "closesIn": "Schließt in {{time}}",
+        "refused": "Öffnen im Netzwerk nicht möglich: {{reason}}",
+        "blocked": {
+          "remote_node": "Nur Apps auf dem Server der Steuerungsebene können geöffnet werden.",
+          "managed_vm": "Die verwaltete VM leitet keine App-Ports in Ihr Netzwerk weiter.",
+          "not_http": "Nur Apps mit einem HTTP-Port können geöffnet werden.",
+          "no_private_address": "Dieser Server hat keine private Netzwerkadresse.",
+          "already_reachable": "Diese App ist bereits über diesen Server hinaus veröffentlicht.",
+          "unrestricted_off": "Dieser Server kann den Zugriff nicht auf dein Netzwerk begrenzen. Ein Root-Benutzer kann das Öffnen ohne diese Begrenzung in den Laufzeiteinstellungen erlauben.",
+          "firewall_unenforceable": "Der Zugriff kann auf diesem Server nicht auf dein Netzwerk begrenzt werden: ufw filtert keine Docker-Ports."
+        },
+        "hours_one": "{{count}} Stunde",
+        "hours_other": "{{count}} Stunden"
+      }
     },
     "deploy": {
       "title": "Letztes Deployment"
@@ -220,5 +262,49 @@
     "resources": "Ressourcen",
     "domains": "Domains",
     "addDomain": "Domain hinzufügen"
+  },
+  "actions": {
+    "title": "Was läuft und was sich geändert hat",
+    "deploys": "Letzte Deployments",
+    "deploysError": "Deployments konnten nicht geladen werden.",
+    "deploysEmpty": "Noch keine Deployments.",
+    "trigger": "Auslöser: {{trigger}}",
+    "triggerBy": "Auslöser: {{trigger}}, Autor {{who}}",
+    "progress": "{{done}} von {{total}} Schritten fertig",
+    "logs": "Logs",
+    "changes": "Letzte Änderungen durch Personen und Agenten",
+    "changesError": "Das Audit-Log ist für dein Konto nicht verfügbar.",
+    "changesEmpty": "Keine Änderungen in den neuesten Audit-Einträgen.",
+    "accepted": "Angenommen ({{code}})",
+    "rejected": "Abgelehnt ({{code}})",
+    "audit": "Audit-Log öffnen",
+    "alert": "Alarm aktiv",
+    "alertSince": "Vom System ausgelöst seit {{time}}",
+    "alertBySystem": "Vom System ausgelöst",
+    "viewAlert": "Alarm ansehen",
+    "status": {
+      "building": "Wird gebaut",
+      "queued": "In Warteschlange",
+      "ready": "Bereit",
+      "failed": "Fehlgeschlagen",
+      "canceled": "Abgebrochen",
+      "held": "Angehalten",
+      "awaiting_approval": "Wartet auf Freigabe",
+      "rolled_back": "Zurückgesetzt",
+      "superseded": "Ersetzt",
+      "refused": "Verweigert"
+    },
+    "actor": {
+      "agent": "KI-Agent {{name}}",
+      "token": "API-Token {{name}}",
+      "user": "Benutzer {{name}}",
+      "other": "{{name}}"
+    },
+    "effect": {
+      "restart": "Neustart:",
+      "restartDetail": "erstellt die Container aus dem gespeicherten Image und den Einstellungen neu. Image und Konfiguration bleiben gleich.",
+      "stop": "Stoppen:",
+      "stopDetail": "entfernt die laufenden Container. Konfiguration, Umgebung und Domains bleiben erhalten."
+    }
   }
 }

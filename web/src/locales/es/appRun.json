@@ -17,5 +17,14 @@
   "timeoutPlaceholder": "3600",
   "cancel": "Cancelar",
   "history": "Ejecuciones recientes",
-  "outputWithheld": "La salida está oculta. Ver la salida de los trabajos requiere acceso de lectura sensible."
+  "outputWithheld": "La salida está oculta. Ver la salida de los trabajos requiere acceso de lectura sensible.",
+  "cancelTitle": "¿Cancelar esta ejecución?",
+  "cancelBody": "El contenedor se detiene y se elimina. Lo que el comando ya hizo no se deshace.",
+  "cancelConfirm": "Cancelar ejecución",
+  "keepRunning": "Seguir ejecutando",
+  "cancelRequested": "Cancelación solicitada.",
+  "cancelFailed": "No se pudo cancelar la ejecución.",
+  "otherRunning_one": "Ya había {{count}} otra ejecución puntual de esta app activa al iniciar esta.",
+  "otherRunning_many": "Ya había {{count}} ejecuciones puntuales más de esta app activas al iniciar esta.",
+  "otherRunning_other": "Ya había {{count}} ejecuciones puntuales más de esta app activas al iniciar esta."
 }

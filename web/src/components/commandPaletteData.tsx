@@ -250,6 +250,12 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     <BinaryTreeGlassIcon size="1.4em" />,
     '/pipelines',
   ),
+  nav(
+    'nav-build-server',
+    'Build server',
+    <HammerGlassIcon size="1.4em" />,
+    '/pipelines/build-server',
+  ),
   nav('nav-domains', 'Domains', <GlobeGlassIcon size="1.4em" />, '/domains'),
   nav('nav-dns', 'DNS zones', <GlobeGlassIcon size="1.4em" />, '/dns'),
   nav(
@@ -337,7 +343,6 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     <BotGlassIcon size="1.4em" />,
     '/ai-assistant',
     'Navigate',
-    'ai-chat',
   ),
   nav(
     'nav-console',

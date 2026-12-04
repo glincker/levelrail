@@ -102,6 +102,9 @@ func (e *Engine) CancelJob(ctx context.Context, runID, jobKey string) error {
 		return ErrNotCancellable
 	}
 	for _, j := range leafFirst(open) {
+		if j.Status == store.PipelineStatusRunning && e.cancelledBefore(j.ID, run.CancelRequested) {
+			e.abortFinally(j.ID)
+		}
 		e.cancelOne(ctx, run, j, errJobCancelled, "job cancelled")
 	}
 	e.Nudge()

@@ -6,7 +6,6 @@ import {
   keepPreviousData,
   useInfiniteQuery,
   useQuery,
-  useSuspenseQuery,
 } from '@tanstack/react-query'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -75,14 +74,14 @@ export const Route = createFileRoute('/apps/')({
   validateSearch: (search: Record<string, unknown>): AppsSearch =>
     parseAppsSearch(search),
   loaderDeps: ({ search }) => ({ status: search.status ?? null }),
-  loader: ({ context: { queryClient }, deps }) =>
-    Promise.all([
-      queryClient.ensureInfiniteQueryData(
-        appPagesQueryOptions({ status: deps.status }),
-      ),
-      queryClient.ensureQueryData(appsSummaryQueryOptions()),
-      queryClient.ensureQueryData(staticSitesQueryOptions()),
-    ]),
+  // Only the rows block the first paint; counts and static sites fill in after.
+  loader: ({ context: { queryClient }, deps }) => {
+    void queryClient.prefetchQuery(appsSummaryQueryOptions())
+    void queryClient.prefetchQuery(staticSitesQueryOptions())
+    return queryClient.ensureInfiniteQueryData(
+      appPagesQueryOptions({ status: deps.status }),
+    )
+  },
   component: AppListPage,
   pendingComponent: AppListPending,
   errorComponent: AppListError,
@@ -91,7 +90,7 @@ export const Route = createFileRoute('/apps/')({
 function AppListPage() {
   useEnvironmentScope()
   const { t } = useTranslation('common')
-  const { data: staticSites } = useSuspenseQuery(staticSitesQueryOptions())
+  const { data: staticSites } = useQuery(staticSitesQueryOptions())
   const search = Route.useSearch()
   const status = search.status ?? null
   const labelSelector = search.labels ?? ''
@@ -117,7 +116,7 @@ function AppListPage() {
     refetchInterval: () => topicPollMs('active'),
     placeholderData: keepPreviousData,
   })
-  const { data: summary } = useQuery({
+  const { data: summary, isPending: summaryPending } = useQuery({
     ...appsSummaryQueryOptions(),
     refetchInterval: () => topicPollMs('active'),
   })
@@ -266,7 +265,12 @@ function AppListPage() {
           context: narrowed ? 'filtered' : undefined,
         })
 
-  const noApps = totalApps === 0 && staticSites.length === 0
+  // Unknown counts must not flash the first run screen.
+  const noApps =
+    totalApps === 0 &&
+    !summaryPending &&
+    !pages.isPending &&
+    staticSites?.length === 0
   const bannerSize = noApps ? 'hero' : 'compact'
   const headerActions = (
     <>

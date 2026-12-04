@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 // Env names. Env only seeds flag defaults; flags and the stored config win.
@@ -60,7 +62,7 @@ type Config struct {
 }
 
 // ErrNotJoined means no config exists yet.
-var ErrNotJoined = errors.New("this machine has not joined a control plane; run `levelrail builder join` first")
+var ErrNotJoined = errors.New("this machine has not joined a control plane; run `" + brand.DefaultClientCommand() + " builder join` first")
 
 // ConfigPath is the config file inside dir.
 func ConfigPath(dir string) string { return filepath.Join(dir, "builder.json") }
@@ -198,7 +200,7 @@ func Join(dir string, store CredStore, in JoinInput, env Lookup) (Config, error)
 		return c, errors.New("--server must use https (plain http is only allowed for loopback)")
 	}
 	if strings.TrimSpace(in.Token) == "" {
-		return c, errors.New("--token is required (create one with `levelrail nodes join-token --builder`)")
+		return c, errors.New("--token is required (create one with `" + brand.DefaultClientCommand() + " nodes join-token --builder`)")
 	}
 	if in.Limits.MaxCPU < 1 || in.Limits.MaxMemMiB < 1 {
 		return c, errors.New("--max-cpu and --max-mem must be positive")

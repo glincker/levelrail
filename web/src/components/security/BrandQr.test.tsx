@@ -4,10 +4,13 @@ import jsQR from 'jsqr'
 import { describe, expect, it } from 'vitest'
 import BrandQr from './BrandQr'
 import {
+  MARK_MAX_RATIO,
   QR_ACCENT_PERCENT,
+  QR_LEVEL,
   QR_QUIET,
   buildQrModel,
   finderOrigins,
+  markBox,
 } from './qrModel'
 
 const SCALE = 8
@@ -73,6 +76,15 @@ function rasterize(markup: string) {
       }
     }
   }
+  // Worst case for the logo: the whole mark area reads as solid dark.
+  const mark = svg.querySelector('[data-qr="mark"]')
+  if (mark) {
+    const at = Number(mark.getAttribute('x')) + QR_QUIET
+    const w = Number(mark.getAttribute('width'))
+    for (let y = Math.floor(at * SCALE); y < (at + w) * SCALE; y++)
+      for (let x = Math.floor(at * SCALE); x < (at + w) * SCALE; x++)
+        paint(x, y, true)
+  }
   return { data, px, starts }
 }
 
@@ -90,6 +102,17 @@ describe('BrandQr', () => {
     )
     const res = jsQR(data, px, px)
     expect(res?.data).toBe(url)
+  })
+
+  it.each(URLS)('still decodes %s under a centre mark', (url) => {
+    const html = renderToStaticMarkup(
+      <BrandQr value={url} size={160} label="QR" logoSvg="<svg/>" />,
+    )
+    const { data, px } = rasterize(html)
+    expect(jsQR(data, px, px)?.data).toBe(url)
+    const { size } = buildQrModel(url)
+    expect(markBox(size).width / size).toBeLessThanOrEqual(MARK_MAX_RATIO)
+    expect(QR_LEVEL).toBe('H')
   })
 
   it('draws exactly the encoder data modules plus three finders', () => {

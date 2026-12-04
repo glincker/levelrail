@@ -10,6 +10,8 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { RateLimitError, useVerifyTwoFactor } from '../queries/auth'
+import { formatWait } from '../lib/formatWait'
+import { LockedOutDialog } from './LockedOutDialog'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -135,7 +137,9 @@ export function TwoFactorVerifyForm({
         <Alert variant="destructive">
           <ClockGlassIcon size="1.4em" />
           <AlertDescription>
-            {t('twoFactor.rateLimited', { seconds: secondsRemaining })}
+            {t('twoFactor.rateLimited', { wait: formatWait(secondsRemaining) })}
+            <span className="mt-1 block">{t('twoFactor.lockedHelp')}</span>
+            <LockedOutDialog />
           </AlertDescription>
         </Alert>
       ) : verify.isError ? (

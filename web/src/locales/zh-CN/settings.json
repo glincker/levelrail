@@ -478,7 +478,7 @@
       },
       "cli-access": {
         "title": "CLI 访问",
-        "description": "批准或拒绝通过 levelrail-cli auth login 发起的登录。"
+        "description": "批准或拒绝通过 {{cliName}} auth login 发起的登录。"
       },
       "api-explorer": {
         "title": "API 浏览器",
@@ -1723,7 +1723,9 @@
       "drilling": "演练中...",
       "drillOk": "“{{name}}”通过了恢复演练。",
       "drillFailed": "“{{name}}”未通过恢复演练。",
-      "drillDeleteAllowed": "这些凭据可以删除对象，因此泄露的密钥可能会清除备份。请开启对象锁定或禁止删除的策略。"
+      "drillDeleteAllowed": "这些凭据可以删除对象，因此泄露的密钥可能会清除备份。请开启对象锁定或禁止删除的策略。",
+      "drillDeleteAllowedTitle": "“{{name}}”：此凭据可以删除备份",
+      "drillDeleteDenied": "无法删除测试样本，因此此凭据可能无法删除备份。"
     },
     "encryption": {
       "on": "已加密",
@@ -1844,7 +1846,14 @@
       "cleared": "{{email}} 可以使用其当前密码登录。"
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "重置双重验证",
+      "body": "移除 {{email}} 的验证器和恢复代码,并退出其所有会话。",
+      "confirm": "重置",
+      "stepUp": "请确认是你本人以重置双重验证",
+      "done": "已重置 {{email}} 的双重验证"
+    }
   },
   "cliAccessPage": {
     "eyebrow": "访问",
@@ -1891,7 +1900,8 @@
       "install": {
         "title": "在你的电脑上安装 CLI",
         "body": "不是在服务器上。这是适用于你的笔记本电脑或 CI runner 的小型客户端二进制文件，与控制平面的安装相互独立。",
-        "note": "无需 root，安装到 ~/.local/bin。目前仅支持 macOS 和 Linux；在 Windows 上，请在 WSL 中运行。"
+        "note": "无需 root，安装到 ~/.local/bin。目前仅支持 macOS 和 Linux；在 Windows 上，请在 WSL 中运行。",
+        "alias": "{{cliName}} 是简称，{{cliLongName}} 同样可用。"
       },
       "point": {
         "title": "将其指向此服务器",
@@ -2093,7 +2103,9 @@
       "useAuthCode": "使用验证器代码",
       "useRecoveryCode": "使用恢复码",
       "disableAction": "停用",
-      "disabling": "停用中..."
+      "disabling": "停用中...",
+      "download": "下载",
+      "closeWarning": "这些代码不会再次显示。请先复制或下载，然后再次关闭。"
     },
     "photo": {
       "upload": "Upload photo",
@@ -2407,7 +2419,38 @@
   },
   "agentsPage": {
     "title": "Agent",
-    "description": "通过 MCP 将 AI agent 连接到此实例，并管理它所使用的令牌。"
+    "description": "通过 MCP 将 AI agent 连接到此实例，并管理它所使用的令牌。",
+    "connector": {
+      "title": "连接 AI 代理",
+      "description": "三步完成: 选择工具, 创建受限令牌, 查看连接。",
+      "client": "选择客户端",
+      "token": "创建受限令牌",
+      "connected": "查看连接",
+      "mode": "工具模式",
+      "tools": "工具",
+      "cost": "预计令牌数",
+      "use": "用途",
+      "config": "MCP 配置",
+      "command": "CLI 命令",
+      "orCli": "或让 CLI 写入文件:",
+      "compare": "比较工具模式",
+      "agentName": "代理名称",
+      "scope": "令牌权限",
+      "create": "创建令牌",
+      "creating": "创建中...",
+      "once": "请立即复制。令牌只显示一次。",
+      "exportLabel": "设置令牌变量",
+      "createFirst": "请先在第 2 步创建令牌。",
+      "waiting": "正在等待此令牌的首个请求。启动客户端并让它列出你的应用。",
+      "seen": "已连接。令牌最近使用",
+      "revoked": "此令牌已撤销。"
+    },
+    "access": {
+      "level": "AI 控制: {{level}}。",
+      "off": "开启 AI 控制之前, 代理的请求会被拒绝。",
+      "observeOnly": "当前级别仅允许读取, 此令牌的更改会被拒绝。",
+      "change": "更改级别"
+    }
   },
   "firewallPage": {
     "title": "防火墙",
@@ -2439,6 +2482,11 @@
       "change": "在域名设置中更改",
       "docs": "清单流程文档",
       "manualHint": "没有公网地址？请改用手动设置。"
+    },
+    "permissions": {
+      "title": "需要批准新权限",
+      "body": "流水线检查运行需要 checks 写权限，拉取请求评论需要 pull requests 写权限。对于早先注册的 App，请在 GitHub 中添加这些权限，并在每个安装上接受。",
+      "docs": "如何接受"
     }
   },
   "nodeProviders": {
@@ -4474,5 +4522,19 @@
     "floorValue": "{{mb}} MB",
     "never": "从未",
     "none": "无"
+  },
+  "iacEstimate": {
+    "title": "估算",
+    "verdict": {
+      "fits": "容量足够",
+      "does_not_fit": "容量不足",
+      "unknown": "无法判断"
+    },
+    "added": "新增：CPU {{cpu}}m，内存 {{memory}}",
+    "nodes": "放置于：{{names}}",
+    "perMonth": "每月 {{amount}}",
+    "fromTo": "从 {{before}} 到 {{after}}",
+    "unsized": "未设定规格（缺少 CPU 和内存限制）：{{names}}",
+    "note": "仅为估算，并非账单。基于声明的限制、参考价格和简单的容量检查。"
   }
 }

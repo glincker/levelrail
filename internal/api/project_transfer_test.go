@@ -277,3 +277,58 @@ func TestProjectArchive_ImportConcurrencyLimit(t *testing.T) {
 	rel()
 	releases[1]()
 }
+
+func TestProjectArchive_DomainDocForSameAppIsNoConflict(t *testing.T) {
+	rt, db := newTestRouter(t)
+	if err := db.SaveDesiredService(t.Context(), store.DesiredService{Name: "web", Image: "i:1", Port: 80, Domains: []string{"shop.example.com"}}); err != nil {
+		t.Fatal(err)
+	}
+	doc := func(app string) map[string][]byte {
+		return map[string][]byte{"d.yaml": []byte("version: 1\nkind: Domain\nmetadata: {name: shop.example.com}\nspec: {app: " + app + "}\n")}
+	}
+	for app, want := range map[string]int{"web": 0, "other": 1} {
+		pl := &projectImportPlan{}
+		rt.importGateConflicts(t.Context(), doc(app), pl)
+		if len(pl.Conflicts) != want {
+			t.Errorf("domain of %s: %+v", app, pl.Conflicts)
+		}
+	}
+}
+
+func TestStackApply_HostInlineAndInDomainDoc(t *testing.T) {
+	rt, db, cookie := stackFixture(t)
+	docs := `version: 1
+kind: Project
+metadata: {name: shop}
+spec: {}
+---
+version: 1
+kind: App
+metadata: {name: web}
+spec:
+  project: shop
+  service:
+    build: {type: image, image: "nginx:1.27"}
+    port: 80
+    domains: [shop.example.com]
+---
+version: 1
+kind: Domain
+metadata: {name: shop.example.com}
+spec:
+  app: web
+  headers:
+    response: [{set: X-Frame-Options, value: DENY}]
+`
+	code, out := stackApply(t, rt, cookie, docs, nil)
+	if code != http.StatusOK {
+		t.Fatalf("apply = %d %+v", code, out)
+	}
+	svc, err := db.GetDesiredService(t.Context(), "web")
+	if err != nil || len(svc.Domains) != 1 || svc.Domains[0] != "shop.example.com" {
+		t.Fatalf("app = %+v %v result %+v revision %+v", svc, err, out.Result, out.Revision)
+	}
+	if code, out = stackApply(t, rt, cookie, docs, nil); code != http.StatusOK {
+		t.Fatalf("reapply = %d %+v", code, out)
+	}
+}

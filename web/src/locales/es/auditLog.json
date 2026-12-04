@@ -62,7 +62,8 @@
     "actorPlaceholder": "Nombre del actor",
     "exportCsv": "Exportar CSV (todas las filas)",
     "exporting": "Exportando...",
-    "exportFailed": "La exportación falló. Inténtalo de nuevo."
+    "exportFailed": "La exportación falló. Inténtalo de nuevo.",
+    "clearAgentId": "Quitar filtro de agente ({{id}})"
   },
   "anchor": {
     "title": "Ancla de auditoría",

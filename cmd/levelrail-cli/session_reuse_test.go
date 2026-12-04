@@ -42,6 +42,9 @@ func newReuseServer(t *testing.T, goodToken string) *reuseServer {
 		rs.logouts.Add(1)
 		w.WriteHeader(http.StatusNoContent)
 	})
+	mux.HandleFunc("GET /api/v1/auth/my-access", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"abilities":["root"]}`))
+	})
 	mux.HandleFunc("POST /api/v1/auth/tokens", func(w http.ResponseWriter, _ *http.Request) {
 		exp := time.Now().Add(90 * 24 * time.Hour)
 		w.WriteHeader(http.StatusCreated)
@@ -247,6 +250,9 @@ func TestLoginForce_RevokesPreviousSavedToken(t *testing.T) {
 		_ = json.NewEncoder(w).Encode(loginResponse{Username: "admin"})
 	})
 	mux.HandleFunc("POST /api/v1/auth/logout", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) })
+	mux.HandleFunc("GET /api/v1/auth/my-access", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"abilities":["root"]}`))
+	})
 	mux.HandleFunc("POST /api/v1/auth/tokens", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusCreated)
 		_ = json.NewEncoder(w).Encode(createTokenResponse{tokenResource: tokenResource{ID: "tok_new", Name: "new"}, Token: "new-tok"})

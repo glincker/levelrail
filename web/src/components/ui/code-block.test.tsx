@@ -134,14 +134,14 @@ describe('CommandBlock', () => {
   it('shows a prompt that is not copied', async () => {
     render(
       <CommonI18n>
-        <CommandBlock code="levelrail-cli auth login" label="Login" />
+        <CommandBlock code="lrail auth login" label="Login" />
       </CommonI18n>,
     )
     expect(screen.getByLabelText('Login')).toHaveTextContent(
-      '$ levelrail-cli auth login',
+      '$ lrail auth login',
     )
     await click(/^copy$/i)
-    expect(writeText).toHaveBeenCalledWith('levelrail-cli auth login')
+    expect(writeText).toHaveBeenCalledWith('lrail auth login')
     expect(screen.getByRole('status')).toHaveTextContent('Copied')
   })
 

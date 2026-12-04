@@ -29,6 +29,7 @@ import {
 import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
 import { ciProviderOf, jobSnippet, type CIProvider } from '../lib/ciProviders'
 import { CIProviderPicker, CITrustForm } from './CITrustForm'
+import { activeClient } from '../lib/cliCommand'
 
 function TrustList({ appName }: { appName: string }) {
   const { t } = useTranslation('deploys')
@@ -242,7 +243,7 @@ function WorkflowPanel({
         <CollapsiblePanel>
           <CodeBlock
             className="mt-2"
-            code={`levelrail-cli apps ci trust add ${appName} --provider ${provider} --repo ${cliRepo[provider]}\nlevelrail-cli apps ci workflow ${appName}`}
+            code={`${activeClient()} apps ci trust add ${appName} --provider ${provider} --repo ${cliRepo[provider]}\n${activeClient()} apps ci workflow ${appName}`}
             language="bash"
             label={t('ciDeploy.cliToggle')}
             prompt

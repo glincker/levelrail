@@ -128,7 +128,7 @@ levelrail-cli apps deploy web 2>&1 | levelrail-cli feedback bug --include-last-e
 
 `feedback` builds a GitHub link from the repository's own issue forms (bug report, feature request) or a Q&A discussion, and opens it in your browser. The CLI makes no network call, sends no telemetry and writes no file: nothing leaves your machine until you submit the form, so read the prefilled text first. The body carries the CLI version, OS and architecture, the install method when the binary's location shows it, and the server version this CLI last saw. It never carries tokens, server URLs, host names, profile names, env var values or paths.
 
-`--include-last-error` adds error text piped on stdin. Tokens, keys and secret values, URLs, host names and IP addresses, emails, the home directory and absolute paths, and env var values are replaced before it goes into the body, and shell prompt lines are dropped. Without a pipe the flag says so and the command continues. With `--print`, `--json`, `--non-interactive`, CI mode or no terminal, the link is printed instead of opened.
+`--template <id>` names the catalog template the report is about, and the body also lists the local doctor check codes and statuses. `--include-last-error` adds error text piped on stdin. Tokens, keys and secret values, URLs, host names and IP addresses, emails, the home directory and absolute paths, and env var values are replaced before it goes into the body, and shell prompt lines are dropped. Without a pipe the flag says so and the command continues. With `--print`, `--json`, `--non-interactive`, CI mode or no terminal, the link is printed instead of opened.
 
 | Environment variable | Meaning | Default |
 | --- | --- | --- |
@@ -306,7 +306,7 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `apps wait` polls until a deploy attempt converges and exits 0 on success, 5 if it converged as a failure, 6 on timeout. On success it says what happened: `rolled out`, `already up to date` (the deploy changed nothing) or `last rollout: restarted (no new deployment was created)`; `--json` carries the same as `outcome`.
 - `apps deploy-spec` fans an app.yaml's `services:` map out into independent builds under one app; `apps group` shows a service's siblings under the same multi-service app.
 - `apps builds trigger` builds an image from a git source and deploys it to an existing app.
-- `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to.
+- `apps promote` promotes the app's image onto a sibling app in another environment. `--release` promotes a specific release id from `releases list` instead of the one the app is bound to. When the `deploys.promote_min_healthy` runtime setting is set, an early promotion is refused with the time left; `--override-soak` promotes anyway and is audited.
 - `apps rollback --release ID` redeploys that release by its digest pinned ref and retargets the binding. Both `--release` flags need `APP_RELEASE_BINDINGS=on` on the server and answer 404 for a release that does not belong to the app.
 - `apps apply` restarts an app so saved env, secret and config changes reach the running container; it does nothing when nothing is pending.
 - `apps scale` changes the replica count and/or the deploy strategy. Changing `--io-read`, `--io-write` or `--net-mbit` recreates the running container so the limits apply (a single replica restarts briefly); the command prints a note when that happens. With `service=count` pairs it sets replicas per service of a multi-service app; every key is checked before anything changes, then services are updated one at a time. If an update fails, the services already changed are set back to their previous counts (best effort, each rollback is reported), so it is not atomic. `apps restart --service S` recreates one service.
@@ -382,7 +382,7 @@ levelrail-cli apps auto-rollback-slo-burn status <app-name> [flags]
 - `apps freeze` manages deploy freeze windows: a window starts at every match of a 5 field cron expression, evaluated in `--timezone` (default UTC), and lasts `--duration`. While one is active, webhook, pipeline and released deploys are held and run when the window ends; a manual deploy needs `apps deploy --override-freeze --override-reason TEXT`. `set` replaces the app's windows with the one given. Fleet-wide windows are under `settings deploy-freeze`.
 - `apps schedule` configures a recurring redeploy of a branch's latest commit on a cron schedule. `apps deploy --at` schedules a one-shot image or git ref deploy, and `apps schedule list` and `apps schedule cancel` manage those (see [Scheduled deploys](/scheduled-deploys#one-shot-scheduled-deploys)).
 - `apps cancel-superseded` lets a newer queued deploy replace older queued ones of the same branch. Only queued deploys are replaced; a deploy that already started building is never canceled automatically.
-- `jobs` manages an app's scheduled jobs: fresh-container or exec cron jobs with run history, logs, retries and catch-up (see [Scheduled jobs](/scheduled-jobs)). `apps scheduled-tasks` is the older exec-only form of the same resource. Guard rails on `create` and `update`: `--overlap allow|skip|queue-one` decides what a run that comes due while the previous one is still running does (skip records a skipped run, queue-one holds one run until the previous finishes and skips the rest), `--alert-on-failure` reports failed runs to `job_failing` alert rules scoped to the app (at most one notice per rule and job per `jobs.failure_alert_window_seconds`, with the job name and exit code, never output; a failed delivery is retried), and `--keep-runs N` and `--keep-days N` bound the job's history (capped by `jobs.retention_max_runs` and `jobs.retention_max_days`). `--timeout` is clamped to `jobs.timeout_min_seconds` and `jobs.timeout_max_seconds`, and a run past it is stopped.
+- `jobs` manages an app's scheduled jobs: fresh-container or exec cron jobs with run history, logs, retries and catch-up (see [Scheduled jobs](/scheduled-jobs)). `jobs create ... --after JOB` runs a job when another job of the same app succeeds. `apps scheduled-tasks` is the older exec-only form of the same resource. Guard rails on `create` and `update`: `--overlap allow|skip|queue-one` decides what a run that comes due while the previous one is still running does (skip records a skipped run, queue-one holds one run until the previous finishes and skips the rest), `--alert-on-failure` reports failed runs to `job_failing` alert rules scoped to the app (at most one notice per rule and job per `jobs.failure_alert_window_seconds`, with the job name and exit code, never output; a failed delivery is retried), and `--keep-runs N` and `--keep-days N` bound the job's history (capped by `jobs.retention_max_runs` and `jobs.retention_max_days`). `--timeout` is clamped to `jobs.timeout_min_seconds` and `jobs.timeout_max_seconds`, and a run past it is stopped.
 - `functions` runs a handler repo (built with Railpack) or an image as a function: it sleeps when idle, and a request to a sleeping one waits through the cold start. `functions init node|python|go` writes a ten line starter, `functions list` shows state, calls and p95 duration (see [Functions](/functions)).
 - `apps sleep` stops an app after it has had no requests for a set time and wakes it on the next request (see [Sleep when idle](/sleep-when-idle)).
 - `apps canary` runs a new image beside the app and sends it a share of traffic until you promote or abort it (see [Canary deploys](/canary-deploys)).
@@ -457,7 +457,7 @@ levelrail-cli releases list <app> [flags]
 levelrail-cli apps health-score <name> [flags]
 levelrail-cli apps vitals <name> [flags]
 levelrail-cli apps log-drain get <name> [flags]
-levelrail-cli apps log-drain set <name> --type TYPE --target TARGET [flags]
+levelrail-cli apps log-drain set <name> [flags]
 levelrail-cli apps log-drain clear <name> [flags]
 levelrail-cli apps scheduled-tasks create <app> --schedule CRON [--disabled] -- <command> [args...]
 levelrail-cli apps scheduled-tasks update <app> <id> --schedule CRON [--disabled] -- <command> [args...]
@@ -703,6 +703,7 @@ Tags are arbitrary labels for organizing and filtering apps and databases, alway
 ```
 levelrail-cli pipelines list <app> [flags]
 levelrail-cli pipelines validate <file> [--json]
+levelrail-cli pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]
 levelrail-cli pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]
 levelrail-cli pipelines delete <app> <name> [flags]
 levelrail-cli pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow] [flags]
@@ -1300,7 +1301,8 @@ Environment variables shared at project, organization or environment scope, plai
 ```
 levelrail-cli shared-env list --scope SCOPE --id ID [flags]
 levelrail-cli shared-env set --scope SCOPE --id ID <key> <value> [--secret] [flags]
-levelrail-cli shared-env delete --scope SCOPE --id ID <key> [--secret] [flags]
+levelrail-cli shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [flags]
+levelrail-cli shared-env usage --scope SCOPE --id ID [key] [flags]
 ```
 
 `SCOPE` is `project`, `organization` or `environment`, and `--id` is that resource's id. A plain value is stored as is. `--secret` encrypts it the same way an app's `{ secret: true }` env vars are, and its value is never shown again, only its key. `list` shows plain and secret marked entries alike; pass `--secret` to `delete` when the key is secret marked.
@@ -1309,6 +1311,8 @@ levelrail-cli shared-env delete --scope SCOPE --id ID <key> [--secret] [flags]
 levelrail-cli shared-env set --scope project --id proj_abc123 LOG_LEVEL info
 levelrail-cli shared-env set --scope project --id proj_abc123 DB_PASSWORD "$DB_PASSWORD" --secret
 ```
+
+`shared-env usage` lists the apps that inherit each variable. Removing a variable apps still inherit (with `delete` or an `env-set` that drops it) is refused and names them; `--force` removes it anyway.
 
 ## Registry
 
@@ -1603,9 +1607,9 @@ A boolean, plus an optional gradual rollout percentage, that the app's own code 
 Experimental: requires `APP_EXPERIMENTAL=iac`. See [Platform as code](/platform-as-code) for the document format, secrets handling, prune rules and CI use.
 
 ```
-levelrail-cli apply -f file|dir|- [--dry-run] [--exit-code] [--prune --source NAME] [--project P] [--yes] [--secret K=env:VAR] [--var NAME=VALUE] [--values FILE.yaml] [--var-file PATH] [--allow-env NAME[,NAME...]] [--no-deploy] [--continue-on-error] [--wait [--ready-timeout D] [--ready-interval D]] [flags]
+levelrail-cli apply -f file|dir|- [--dry-run] [--exit-code] [--summary] [--prune --source NAME] [--project P] [--yes] [--secret K=env:VAR] [--var NAME=VALUE] [--values FILE.yaml] [--var-file PATH] [--allow-env NAME[,NAME...]] [--no-deploy] [--continue-on-error] [--wait [--ready-timeout D] [--ready-interval D]] [flags]
 ```
-Validates resource files, prints the plan, and applies it through the API with your own permissions. Exit 0 no changes or applied, 1 error, 2 changes pending (with `--dry-run --exit-code`). <span v-pre>`${{ env.NAME }}`</span> placeholders are filled only from `--var`, `--var-file` or the names listed with `--allow-env` (a trailing `*` allows a prefix, but never covers credential looking names such as `AWS_*`, `GITHUB_TOKEN` or anything containing `TOKEN`, `SECRET`, `PASSW` or `_KEY`, which must be named exactly). An unresolved placeholder fails before anything is sent.
+Validates resource files, prints the plan, and applies it through the API with your own permissions. `--summary` (also on `diff`) prints the plan as markdown for a pull request comment, with the same redaction as the plan output, and never applies anything. Exit 0 no changes or applied, 1 error, 2 changes pending (with `--dry-run --exit-code`). <span v-pre>`${{ env.NAME }}`</span> placeholders are filled only from `--var`, `--var-file` or the names listed with `--allow-env` (a trailing `*` allows a prefix, but never covers credential looking names such as `AWS_*`, `GITHUB_TOKEN` or anything containing `TOKEN`, `SECRET`, `PASSW` or `_KEY`, which must be named exactly). An unresolved placeholder fails before anything is sent.
 
 `apply` and `stack apply` only record desired state, so an app whose image cannot be pulled still reports applied. Add `--wait` to poll every app the run wrote until it is running, stopped or failed (`Attention needed`, with the reason such as an image pull error or a crash loop). Exit 1 when any app failed or was still not settled at the end. `--ready-timeout` and `--ready-interval` set the limits (defaults from `LEVELRAIL_APPLY_WAIT_TIMEOUT`, 5m, and `LEVELRAIL_APPLY_WAIT_INTERVAL`, 3s). With `--json` the output is `{"result": ..., "wait": [...]}` for `apply` and `{"apply": ..., "wait": [...]}` for `stack apply`. `--wait` is not supported with `--server-side`.
 
@@ -1832,6 +1836,18 @@ Prints JSON for one command, or for every command with no argument: its position
 
 ```
 levelrail-cli schema apps list
+```
+
+## Raw API calls
+
+```
+levelrail-cli api <path> [-X METHOD] [-f key=value] [--input FILE|-] [flags]
+```
+Calls one route of the control plane with your profile's token and prints the response. The method is GET, or POST when `-f` or `--input` is given. `-f` fields are strings: query parameters for GET, HEAD, DELETE or with `--input`, otherwise a JSON body. Supports `--query` and `--output`. A URL on any other host is refused, and so is a redirect away from the control plane. Streaming routes are not supported.
+
+```
+levelrail-cli api /api/v1/apps --query "[].name"
+levelrail-cli api /api/v1/apps/web/deploys -X POST --input body.json
 ```
 
 ## API docs
@@ -2077,7 +2093,7 @@ levelrail-cli users list [flags]
 levelrail-cli users create --email EMAIL --password PASSWORD (--role ROLE | --abilities LIST) [flags]
 levelrail-cli users set-abilities <id> (--role ROLE | --abilities LIST) [flags]
 levelrail-cli users roles [flags]
-levelrail-cli users role set <id> <role> [flags]
+levelrail-cli users role set <id> <role> [--expires 8h|TIME] [flags]
 levelrail-cli users grants get <id> [flags]
 levelrail-cli users grants set <id> [--environment ID ...] [flags]
 levelrail-cli users delete <id> [flags]
@@ -2086,7 +2102,7 @@ levelrail-cli invites list [flags]
 levelrail-cli invites revoke <id> [flags]
 ```
 
-`--role` is a curated preset (`admin`, `operator`, `viewer`, `guest`, or a custom role by name; `users roles` lists the curated presets and `roles list` lists every stored role); `--abilities` is a comma separated list from `read`, `read:sensitive`, `write`, `write:sensitive`, `deploy`, `root`. `users role set` changes a user's role; `users grants` manages which environments a guest can see. `invites create` invites a teammate by email; `invites list` and `invites revoke` manage pending invites. See [Access control](/access-control) for details.
+`--role` is a curated preset (`admin`, `operator`, `viewer`, `guest`, or a custom role by name; `users roles` lists the curated presets and `roles list` lists every stored role); `--abilities` is a comma separated list from `read`, `read:sensitive`, `write`, `write:sensitive`, `deploy`, `root`. `users role set` changes a user's role (add `--expires` with a duration or RFC3339 time to make it temporary); `users grants` manages which environments a guest can see. `invites create` invites a teammate by email; `invites list` and `invites revoke` manage pending invites. See [Access control](/access-control) for details.
 
 ## Roles
 

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/healthpreset"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
@@ -82,7 +83,7 @@ func (rt *Router) handleGetAppHealthExplain(w http.ResponseWriter, r *http.Reque
 	}
 	out := appHealthExplainResource{AppName: name, ComputedAt: time.Now().UTC()}
 
-	if n, ok := rt.liveRestarts(ctx, *svc); ok {
+	if n, ok := rt.liveRestarts(ctx, *svc, rt.summaryInstanceID(ctx)); ok {
 		out.Restarts = &n
 	}
 	if rt.alertRules != nil {
@@ -189,7 +190,7 @@ func explainNextStep(name string, svc *store.DesiredService, out appHealthExplai
 	if out.LastDeploy != nil && out.LastDeploy.Status == store.DeployAttemptStatusFailed {
 		for _, a := range attempts[1:] {
 			if a.Status == store.DeployAttemptStatusSucceeded {
-				return healthExplainNextStep{Kind: nextStepRollback, Command: fmt.Sprintf("levelrail apps rollback %s", name)}
+				return healthExplainNextStep{Kind: nextStepRollback, Command: fmt.Sprintf(brand.DefaultClientCommand()+" apps rollback %s", name)}
 			}
 		}
 	}
@@ -198,12 +199,12 @@ func explainNextStep(name string, svc *store.DesiredService, out appHealthExplai
 			p, ok := healthpreset.Get(id)
 			if ok && p.Path != svc.Health.Readiness.Path {
 				return healthExplainNextStep{Kind: nextStepApplyPreset, Preset: id,
-					Command: fmt.Sprintf("levelrail apps health set %s --probe readiness --preset %s", name, id)}
+					Command: fmt.Sprintf(brand.DefaultClientCommand()+" apps health set %s --probe readiness --preset %s", name, id)}
 			}
 		}
 	}
 	if out.Crashloop || out.LogError != "" || out.FailingCheck != nil {
-		return healthExplainNextStep{Kind: nextStepViewLogs, Command: fmt.Sprintf("levelrail apps logs %s", name)}
+		return healthExplainNextStep{Kind: nextStepViewLogs, Command: fmt.Sprintf(brand.DefaultClientCommand()+" apps logs %s", name)}
 	}
 	return healthExplainNextStep{Kind: nextStepNone}
 }

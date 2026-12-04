@@ -50,6 +50,8 @@ export interface AuditLogQueryOptions {
   search?: string
   failedOnly?: boolean
   agent?: string
+  // Stable agent identity id, matches every token that agent has used.
+  agentId?: string
   // Event name or family, for example device_login.
   action?: string
   // RFC3339 bounds on created_at: since inclusive, until exclusive.
@@ -98,6 +100,7 @@ export function buildAuditLogParams(
   if (search) params.set('q', search)
   if (opts.failedOnly) params.set('status', 'failed')
   if (opts.agent) params.set('agent', opts.agent)
+  if (opts.agentId) params.set('agent_id', opts.agentId)
   if (opts.action) params.set('action', opts.action)
   if (opts.since) params.set('since', opts.since)
   if (opts.until) params.set('until', opts.until)

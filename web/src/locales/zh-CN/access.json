@@ -64,6 +64,19 @@
     "save": "保存",
     "saving": "正在保存...",
     "cancel": "取消",
-    "toast": "{{email}} 现在是 {{role}}。"
+    "toast": "{{email}} 现在是 {{role}}。",
+    "durationLabel": "时长",
+    "keep": "保留当前到期时间",
+    "chooseDuration": "请为新角色选择时长。",
+    "toastGrants": "已保存 {{email}} 的环境。",
+    "permanent": "永久",
+    "hour1": "1 小时",
+    "hours8": "8 小时",
+    "hours24": "24 小时",
+    "days7": "7 天",
+    "durationHint": "到期后恢复原来的角色。",
+    "until": "临时，截止 {{time}}",
+    "toastTimed": "{{email}} 已临时成为 {{role}}。",
+    "stepUp": "请确认是您本人以更改此角色。"
   }
 }

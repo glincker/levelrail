@@ -78,6 +78,7 @@ export function MetricChartCard({
   rows,
   range,
   markers = [],
+  threshold,
   isLoading,
   error,
   subtitle,
@@ -98,6 +99,8 @@ export function MetricChartCard({
   rows: ChartRow[]
   range: ResolvedTimeRange
   markers?: ChartMarker[]
+  /** Alert line, drawn at this y value and kept inside the scale. */
+  threshold?: { value: number; label: string }
   isLoading: boolean
   error?: Error | null
   /** Optional small note under the title, e.g. "Summed across 2 containers". */
@@ -154,10 +157,11 @@ export function MetricChartCard({
         row.primary,
         limitHidden ? undefined : row.secondary,
         row.tertiary,
+        threshold?.value,
       ])
       .filter((v): v is number => v !== undefined)
     return computeNiceYDomain(values, unit)
-  }, [rows, unit, secondaryLabel, showMemoryLimit])
+  }, [rows, unit, secondaryLabel, showMemoryLimit, threshold?.value])
 
   // Compute Y ticks with unique labels for percent charts.
   const yTicks = useMemo(() => {
@@ -269,6 +273,19 @@ export function MetricChartCard({
                 <Tooltip
                   content={(props) => <ChartTooltip {...props} unit={unit} />}
                 />
+                {threshold ? (
+                  <ReferenceLine
+                    y={threshold.value}
+                    stroke={chartPalette.warning}
+                    strokeDasharray="6 3"
+                    label={{
+                      value: threshold.label,
+                      position: 'insideTopRight',
+                      fontSize: 11,
+                      fill: 'currentColor',
+                    }}
+                  />
+                ) : null}
                 {markers.map((marker) => (
                   <ReferenceLine
                     key={marker.key}

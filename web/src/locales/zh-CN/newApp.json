@@ -179,7 +179,9 @@
       "source": "无法连接仓库",
       "build": "无法开始构建"
     },
-    "failedResume": "应用记录已存在。点击“部署”从中断处继续。"
+    "failedResume": "应用记录已存在。点击“部署”从中断处继续。",
+    "freeDisk": "释放磁盘空间",
+    "openApp": "打开应用"
   },
   "toast": {
     "created": "正在创建“{{name}}”。",
@@ -464,7 +466,8 @@
     "nameError": {
       "required": "请为数据库命名。",
       "format": "请使用小写字母、数字和连字符。",
-      "taken": "已存在同名的数据库。"
+      "taken": "已存在同名的数据库。",
+      "reserved": "DocumentDB 保留以 documentdb、citus、pg 或 internal_role 开头的名称，以及 public 和 none。请换一个名称。"
     },
     "backups": "每日备份",
     "noDestination": "每日备份需要备份目标位置，而目前尚未设置。",

@@ -457,7 +457,7 @@ levelrail-cli apps promote NAME --to ENVIRONMENT_ID [--target APP] [--confirm]
 
 `POST /api/v1/apps/{name}/promote` looks for an app tagged with the destination environment in the source app's project. There is no declared one-to-one link between apps in different environments, since apps are independently named. If exactly one candidate exists it is used. With more than one, pass `--target`. `GET .../promote/preview?to=ENV_ID[&target=NAME]` shows the diff first.
 
-By default only the image changes. Env vars, ports, domains, volumes, node placement, and resource limits stay the target's own. `--include-env` also applies added and removed plain env keys (values of keys both apps have are never overwritten). `--force` promotes even when the source is unhealthy or its last deploy failed. `--override-freeze` with `--override-reason` promotes through an active freeze window.
+By default only the image changes. Env vars, ports, domains, volumes, node placement, and resource limits stay the target's own. `--include-env` also applies added and removed plain env keys (values of keys both apps have are never overwritten). `--force` promotes even when the source is unhealthy or its last deploy failed. A minimum healthy time can be required with the `deploys.promote_min_healthy` runtime setting (off by default): the source must be healthy with no deploy, config or health status change for that long, otherwise the promotion is refused with the time left. `--override-soak` promotes anyway and is written to the audit log. Pipeline promote steps follow the same setting and have no override. `--override-freeze` with `--override-reason` promotes through an active freeze window.
 
 ### Protected environments
 

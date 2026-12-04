@@ -42,6 +42,8 @@ type MFAConfig struct {
 	CloneWarning            theauth.CloneWarningPolicy
 	MaxFailures             int
 	Lockout                 time.Duration
+	// Policy, when set, overrides MaxFailures and Lockout live.
+	Policy MFAPolicy
 }
 
 // MFAConfigFromEnv applies the env overrides on top of base and fills defaults.

@@ -91,5 +91,22 @@
     "projects": "プロジェクト",
     "environments": "環境",
     "allEnvironments": "すべての環境"
+  },
+  "sharedUsage": {
+    "title": "使用箇所",
+    "loading": "使用状況を読み込み中...",
+    "unused": "継承しているアプリはありません",
+    "usedBy": "使用中: {{apps}}",
+    "hidden_other": "閲覧権限のないアプリ {{count}} 件",
+    "confirmTitle": "使用中の変数を削除しますか？",
+    "confirmBody": "これらのアプリは次回のデプロイまたは再起動で値を失います。",
+    "cancel": "キャンセル",
+    "confirm": "削除する"
+  },
+  "promoteSoak": {
+    "passed": "必要な正常稼働時間 {{required}} を満たしています。",
+    "waiting": "ソースは {{healthy}} の間、正常かつ変更なしです。プロモーションには {{required}} が必要で、残り {{remaining}} です。",
+    "unhealthy": "ソースは現在正常ではありません。プロモーションには {{required}} の継続した正常稼働が必要です。",
+    "override": "必要時間の前にプロモーションする（監査に記録されます）"
   }
 }

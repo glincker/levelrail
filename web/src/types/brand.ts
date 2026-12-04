@@ -11,6 +11,9 @@ export interface Brand {
   Name: string
   ShortName: string
   BinaryName: string
+  // Client names; optional so older mock Brand objects stay valid.
+  CLIBinaryName?: string
+  CLIShortName?: string
   Domain: string
   SupportURL: string
   // Optional: existing mock Brand objects across web/src/**/*.test.tsx predate

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
 import { isDemoFinalError } from '../lib/apiError'
 import { useDeployServiceTemplateNow } from '../queries/serviceTemplates'
+import { appKeys, setAppProject } from '../queries/apps'
 import type { ComposeDeployResponse } from '../queries/compose'
 
 export interface DeployedTemplate {
@@ -16,16 +18,35 @@ export interface DeployedTemplate {
 // otherwise it toasts and lands on the new app's page.
 export function useDeployTemplateNow(
   onDeployed?: () => void,
-  options: { showResult?: boolean } = {},
+  options: { showResult?: boolean; projectId?: string } = {},
 ) {
   const { t } = useTranslation('templates')
+  const { t: tc } = useTranslation('createFrom')
+  const queryClient = useQueryClient()
   const deployNow = useDeployServiceTemplateNow()
   const navigate = useNavigate()
   const [deployed, setDeployed] = useState<DeployedTemplate | null>(null)
 
+  // One-click deploy takes no project, so each new service is filed after.
+  async function fileUnder(result: ComposeDeployResponse, projectId: string) {
+    try {
+      await Promise.all(
+        result.services.map((s) => setAppProject(s.name, projectId)),
+      )
+    } catch (error) {
+      toast.add({
+        title: tc('picker.failed'),
+        description: error instanceof Error ? error.message : undefined,
+        type: 'error',
+      })
+    }
+    void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+  }
+
   function deploy(templateId: string) {
     deployNow.mutate(templateId, {
       onSuccess: (result) => {
+        if (options.projectId) void fileUnder(result, options.projectId)
         onDeployed?.()
         if (options.showResult) {
           setDeployed({ templateId, response: result })

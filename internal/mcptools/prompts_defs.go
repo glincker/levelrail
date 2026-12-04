@@ -33,6 +33,8 @@ var (
 		"get_migration_plan", "plan_import", "get_app_import_plan", "list_apps", "list_databases", "check_domain_dns",
 	}
 
+	firstRunRead = []string{"whoami", "get_onboarding_status", "get_system_doctor", "list_apps"}
+
 	firstHourRead = []string{
 		"get_onboarding_status", "get_system_doctor", "get_attention", "backups_health",
 		"list_apps", "list_domains", "list_nodes", "get_upgrade_readiness",
@@ -225,6 +227,25 @@ func firstHourPrompt() promptSpec {
 			}
 			return promptBody(task, ok, firstHourRead, nil, steps,
 				"End with the single most valuable next step.")
+		},
+	}
+}
+
+func firstRunPrompt() promptSpec {
+	return promptSpec{
+		name:  "first_run",
+		title: "First run",
+		desc:  "First session with this server: confirm access, read the setup guide and do the next step with the user.",
+		render: func(_ map[string]string, ok availability) string {
+			task := "This is the first session with this server. Confirm what you may do, then help with the next setup step."
+			steps := []string{
+				"Call whoami: report the identity and abilities of this connection.",
+				"Call get_onboarding_status: summarize what is done, the next step, its dashboard page and what blocks it.",
+				"Call get_system_doctor and list_apps: anything broken, and what already runs.",
+				"Propose one concrete action for the next step, with the dashboard page or CLI command. Do not change anything until the user confirms.",
+			}
+			return promptBody(task, ok, firstRunRead, nil, steps,
+				"End with the single next action and how to verify it worked.")
 		},
 	}
 }

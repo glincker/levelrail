@@ -82,6 +82,8 @@
     "consolidate_databases": "{{count}} 個の小規模な {{engine}} データベースが別々のインスタンスで実行されています",
     "disk_forecast": "{{node}} のディスクは約 {{eta}} で満杯になります",
     "reclaimable_disk": "{{node}} で未使用のイメージとビルドキャッシュが {{total}} あります",
+    "host_cpu_pressure": "{{node}} で CPU が不足しています",
+    "host_cpu_steal": "{{node}} ではハイパーバイザーが CPU 時間の {{percent}}% を奪っています",
     "host_memory_pressure": "{{node}} でメモリが不足しています",
     "swap_in_use": "{{node}} で {{swap}} のスワップが使用されています",
     "top_consumers": "{{names}} がコンテナメモリの {{percent}}% を使用しています",
@@ -213,5 +215,24 @@
     "save": "Save prices",
     "saved": "Node prices saved",
     "invalid": "Each row needs a node name and a positive price."
+  },
+  "auto": {
+    "title": "自動適用",
+    "on": "オン",
+    "off": "オフ",
+    "allow": "このアプリで許可",
+    "none": "自動変更はまだありません",
+    "dimension": {
+      "memory": "メモリ",
+      "cpu": "CPU"
+    },
+    "status": {
+      "verifying": "{{when}} の{{dimension}}変更を確認中",
+      "applied": "{{when}} の{{dimension}}変更を維持しました",
+      "reverted": "{{when}} の{{dimension}}変更を元に戻しました",
+      "failed": "{{when}} の{{dimension}}変更に失敗しました",
+      "superseded": "{{when}} の{{dimension}}変更は上書きされました",
+      "inconclusive": "{{when}} の{{dimension}}の変更は維持されましたが、確認できませんでした"
+    }
   }
 }

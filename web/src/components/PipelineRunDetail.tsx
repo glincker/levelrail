@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -33,12 +33,20 @@ import { PipelineFixes } from './PipelineFixes'
 import { PipelineActionButton } from './PipelineActionButton'
 import { PipelineHoldGate } from './PipelineHoldGate'
 import { PipelineJobList } from './PipelineJobList'
+import { PipelineTestReportPanel } from './PipelineTestReportPanel'
 import { PipelineRunMeta } from './PipelineRunMeta'
 import { PipelineReportLink } from './PipelineReportLink'
 import { PipelineRunLogs } from './PipelineRunLogs'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
 import { PipelineStepList } from './PipelineStepList'
+import { PipelineTrustNotice } from './PipelineTrustNotice'
 import { Alert } from '@/components/ui/alert'
+
+const PipelineStatusLinkCard = lazy(() =>
+  import('./PipelineStatusLinkCard').then((m) => ({
+    default: m.PipelineStatusLinkCard,
+  })),
+)
 
 function ApprovalGate({
   app,
@@ -261,6 +269,7 @@ export function PipelineRunDetail({
         </Link>
       </p>
       <RunHeader app={app} run={run} />
+      <PipelineTrustNotice run={run} />
       {run.hold && run.hold.state === 'pending' ? (
         <PipelineHoldGate app={app} runId={run.id} hold={run.hold} />
       ) : null}
@@ -298,6 +307,9 @@ export function PipelineRunDetail({
               </span>
             ) : null}
           </h3>
+          {selected.test_report ? (
+            <PipelineTestReportPanel report={selected.test_report} />
+          ) : null}
           <PipelineStepList
             job={selected}
             step={step}
@@ -312,6 +324,9 @@ export function PipelineRunDetail({
           />
         </div>
       ) : null}
+      <Suspense fallback={<Skeleton className="h-16 w-full" />}>
+        <PipelineStatusLinkCard key={run.id} app={app} runId={run.id} />
+      </Suspense>
       <div className="grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
         <PipelineRunMeta run={run} />
         {usesArtifacts ? (

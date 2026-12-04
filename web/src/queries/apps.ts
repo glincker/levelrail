@@ -482,10 +482,10 @@ export interface LogDrainResource {
 
 export async function setLogDrain(
   name: string,
-  drain: LogDrainInput,
+  drain: Partial<LogDrainInput>,
 ): Promise<LogDrainResource> {
   const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(name)}/log-drain`,
+    `/api/v1/apps/${encodeURIComponent(name)}/log-drain?keep_unset=true`,
     {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -504,8 +504,13 @@ export async function setLogDrain(
 export function useSetLogDrain() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ name, drain }: { name: string; drain: LogDrainInput }) =>
-      setLogDrain(name, drain),
+    mutationFn: ({
+      name,
+      drain,
+    }: {
+      name: string
+      drain: Partial<LogDrainInput>
+    }) => setLogDrain(name, drain),
     onSuccess: (result) => {
       queryClient.setQueryData(
         appKeys.detail(result.app_name),
