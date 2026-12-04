@@ -30,13 +30,19 @@ type databaseSleepRefusal struct {
 	Blockers []dbsleep.Blocker `json:"blockers"`
 }
 
-func (rt *Router) databaseSleep(w http.ResponseWriter) (*dbsleep.Service, bool) {
+func (rt *Router) databaseSleep(w http.ResponseWriter, r *http.Request) (*dbsleep.Service, bool) {
 	s, ok := rt.databases.(dbsleep.Store)
 	if !ok {
 		writeError(w, http.StatusNotImplemented, "database sleep is not available")
 		return nil, false
 	}
-	svc := &dbsleep.Service{Store: s, Nudger: rt.reconcileNudger, Logger: rt.logger, MeshZone: rt.meshZone}
+	// Checked per app even with no policies: wake needs only deploy, which does not grant read.
+	canSee, _, err := rt.callerAppVisibility(r)
+	if err != nil {
+		rt.internalError(w, "api: database sleep: resolve caller visibility failed", err)
+		return nil, false
+	}
+	svc := &dbsleep.Service{Store: s, Nudger: rt.reconcileNudger, Logger: rt.logger, MeshZone: rt.meshZone, CanSeeApp: canSee}
 	if rt.secrets != nil {
 		svc.Secrets = rt.secrets
 	}
@@ -45,14 +51,14 @@ func (rt *Router) databaseSleep(w http.ResponseWriter) (*dbsleep.Service, bool) 
 
 // handleGetDatabaseSleep handles GET /api/v1/databases/{name}/sleep.
 func (rt *Router) handleGetDatabaseSleep(w http.ResponseWriter, r *http.Request) {
-	if svc, ok := rt.databaseSleep(w); ok {
+	if svc, ok := rt.databaseSleep(w, r); ok {
 		rt.writeDatabaseSleep(w, r, svc, r.PathValue("name"))
 	}
 }
 
 // handleSleepDatabaseNow handles POST /api/v1/databases/{name}/sleep/now.
 func (rt *Router) handleSleepDatabaseNow(w http.ResponseWriter, r *http.Request) {
-	svc, ok := rt.databaseSleep(w)
+	svc, ok := rt.databaseSleep(w, r)
 	if !ok {
 		return
 	}
@@ -66,7 +72,7 @@ func (rt *Router) handleSleepDatabaseNow(w http.ResponseWriter, r *http.Request)
 
 // handleWakeDatabase handles POST /api/v1/databases/{name}/sleep/wake. Waking an awake database is a no-op.
 func (rt *Router) handleWakeDatabase(w http.ResponseWriter, r *http.Request) {
-	svc, ok := rt.databaseSleep(w)
+	svc, ok := rt.databaseSleep(w, r)
 	if !ok {
 		return
 	}

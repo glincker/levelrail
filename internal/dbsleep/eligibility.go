@@ -3,6 +3,7 @@ package dbsleep
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/reconcile/database"
@@ -36,7 +37,10 @@ type Facts struct {
 	LinkedApps []string
 	// UnverifiedApps are running apps with env values that cannot be shown not to name the database.
 	UnverifiedApps []string
-	PoolerEnabled  bool
+	// HiddenLinked and HiddenUnverified count apps of those two kinds the caller may not see.
+	HiddenLinked     int
+	HiddenUnverified int
+	PoolerEnabled    bool
 	// DependentsBusy counts databases still being built from this one.
 	DependentsBusy int
 	Restoring      bool
@@ -56,8 +60,8 @@ func Evaluate(f Facts) []Blocker {
 		}
 	}
 	add(f.Stopped, CodeStopped, "the database is stopped, there is nothing to put to sleep")
-	add(len(f.LinkedApps) > 0, CodeLinkedApps, "running apps use this database: "+strings.Join(f.LinkedApps, ", ")+". Stop or sleep them first")
-	add(len(f.UnverifiedApps) > 0, CodeUnverifiedApps, "running apps have env values that cannot be checked for a link to this database: "+strings.Join(f.UnverifiedApps, ", ")+". Stop or sleep them first")
+	add(len(f.LinkedApps)+f.HiddenLinked > 0, CodeLinkedApps, "running apps use this database: "+appList(f.LinkedApps, f.HiddenLinked)+". Stop or sleep them first")
+	add(len(f.UnverifiedApps)+f.HiddenUnverified > 0, CodeUnverifiedApps, "running apps have env values that cannot be checked for a link to this database: "+appList(f.UnverifiedApps, f.HiddenUnverified)+". Stop or sleep them first")
 	add(f.PoolerEnabled, CodePoolerEnabled, "the connection pooler is enabled, disable it first")
 	add(f.DependentsBusy > 0, CodeDependentBusy, "a branch of this database is still being created, reset or promoted")
 	add(f.ProtectedEnv != "", CodeProtected, "the database is in protected environment "+f.ProtectedEnv+", it cannot be put to sleep")
@@ -66,6 +70,18 @@ func Evaluate(f Facts) []Blocker {
 	add(f.Upgrading, CodeUpgradeRunning, "a version upgrade is running")
 	add(f.BackingUp, CodeBackupRunning, "a backup is running")
 	return out
+}
+
+// appList names the apps the caller may see and only counts the rest.
+func appList(names []string, hidden int) string {
+	if hidden == 0 {
+		return strings.Join(names, ", ")
+	}
+	rest := strconv.Itoa(hidden) + " you cannot view"
+	if len(names) == 0 {
+		return rest
+	}
+	return strings.Join(names, ", ") + " and " + rest
 }
 
 // databaseHosts are the names an env value can use to reach the database or its pooler.

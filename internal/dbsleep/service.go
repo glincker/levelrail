@@ -61,6 +61,8 @@ type Service struct {
 	// Secrets lets eligibility check secret env values; without it such apps block a sleep.
 	Secrets  SecretReader
 	MeshZone string
+	// CanSeeApp limits which app names blockers may reveal; nil shows all.
+	CanSeeApp func(app string) bool
 }
 
 // Request says who asked and why; Reason is a store sleep reason.
@@ -228,6 +230,20 @@ func (s *Service) record(ctx context.Context, req Request, e store.SleepEvent) {
 	}
 }
 
+func (s *Service) visibleNames(apps []string) (shown []string, hidden int) {
+	if s.CanSeeApp == nil {
+		return apps, 0
+	}
+	for _, a := range apps {
+		if s.CanSeeApp(a) {
+			shown = append(shown, a)
+		} else {
+			hidden++
+		}
+	}
+	return shown, hidden
+}
+
 func (s *Service) facts(ctx context.Context, d *store.DesiredDatabase) (Facts, error) {
 	f := Facts{Stopped: d.Suspended, Importing: backup.CheckNoImport(backup.DatabaseBusyKey(d.Name)) != nil}
 	fail := func(what string, err error) (Facts, error) {
@@ -240,6 +256,8 @@ func (s *Service) facts(ctx context.Context, d *store.DesiredDatabase) (Facts, e
 	if f.LinkedApps, f.UnverifiedApps, err = s.runningLinks(ctx, d.Name, svcs); err != nil {
 		return fail("check app links", err)
 	}
+	f.LinkedApps, f.HiddenLinked = s.visibleNames(f.LinkedApps)
+	f.UnverifiedApps, f.HiddenUnverified = s.visibleNames(f.UnverifiedApps)
 	f.PoolerEnabled = d.PoolerEnabled && d.Engine == store.EnginePostgres
 	branches, err := s.Store.ListDatabaseBranchesByParent(ctx, d.Name)
 	if err != nil {

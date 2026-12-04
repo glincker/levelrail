@@ -260,3 +260,11 @@ func TestSleepHoldsBusyKey(t *testing.T) {
 		t.Fatalf("sleep left the database held: %v", err)
 	}
 }
+
+func TestBlockersCountHiddenApps(t *testing.T) {
+	got := Evaluate(Facts{HiddenLinked: 2, UnverifiedApps: []string{"web"}, HiddenUnverified: 1})
+	if len(got) != 2 || got[0].Code != CodeLinkedApps || !strings.Contains(got[0].Detail, ": 2 you cannot view.") ||
+		!strings.Contains(got[1].Detail, "web and 1 you cannot view") {
+		t.Fatalf("blockers = %+v", got)
+	}
+}

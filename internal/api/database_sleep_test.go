@@ -207,3 +207,35 @@ func TestDatabaseSleepHeldDatabaseRefusesImport(t *testing.T) {
 		t.Fatalf("sleep of held database = %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestDatabaseSleepBlockersHideUnseenApps(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	bootstrapTestAdmin(t, db)
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"shown-web", "secret-api"} {
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: name, Image: "nginx", Env: map[string]string{"URL": "postgres://db-main/x"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	user := storeUserWithAbilitiesForTest(t, db, "u@example.com", []string{AbilityRead, AbilityDeploy, AbilityWriteSensitive})
+	attachTestPolicy(t, db, "deny-secret-api", "Deny", AbilityRead, resourcePrefixApp+"secret-api", store.PrincipalTypeUser, user.ID)
+	cookie := sessionCookieForTest(t, rt, user.ID)
+	for _, c := range []struct {
+		method, path string
+		code         int
+	}{
+		{http.MethodGet, "sleep", http.StatusOK},
+		{http.MethodPost, "sleep/now", http.StatusConflict},
+		{http.MethodPost, "sleep/wake", http.StatusOK},
+	} {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, c.method, "/api/v1/databases/main/"+c.path, ""))
+		out := rec.Body.String()
+		if rec.Code != c.code || strings.Contains(out, "secret-api") || !strings.Contains(out, "shown-web and 1 you cannot view") {
+			t.Errorf("%s = %d %s", c.path, rec.Code, out)
+		}
+	}
+}
