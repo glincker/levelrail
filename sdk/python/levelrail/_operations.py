@@ -1809,6 +1809,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handlePipelineSchema": Operation("GET", "/api/v1/pipelines/schema", False, False),
     "handlePipelineWebhook": Operation("POST", "/api/v1/hooks/pipeline/{id}/{token}", True, False),
     "handlePlacementSimulation": Operation("GET", "/api/v1/nodes/placement-simulation", False, False),
+    "handlePlanBackupProtect": Operation("GET", "/api/v1/backups/protect/plan", False, False),
     "handlePlanServiceTemplateInstall": Operation("POST", "/api/v1/service-templates/{id}/install/plan", True, False),
     "handlePluginPanelAction": Operation("POST", "/api/v1/plugins/{name}/panels/{panel}/actions/{action}", True, False),
     "handlePluginPanelData": Operation("GET", "/api/v1/plugins/{name}/panels/{panel}/data", False, False),

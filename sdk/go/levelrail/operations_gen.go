@@ -1801,6 +1801,7 @@ var Operations = map[string]Operation{
 	"handlePipelineSchema":                     {Method: "GET", Path: "/api/v1/pipelines/schema", HasBody: false, Stream: false},
 	"handlePipelineWebhook":                    {Method: "POST", Path: "/api/v1/hooks/pipeline/{id}/{token}", HasBody: true, Stream: false},
 	"handlePlacementSimulation":                {Method: "GET", Path: "/api/v1/nodes/placement-simulation", HasBody: false, Stream: false},
+	"handlePlanBackupProtect":                  {Method: "GET", Path: "/api/v1/backups/protect/plan", HasBody: false, Stream: false},
 	"handlePlanServiceTemplateInstall":         {Method: "POST", Path: "/api/v1/service-templates/{id}/install/plan", HasBody: true, Stream: false},
 	"handlePluginPanelAction":                  {Method: "POST", Path: "/api/v1/plugins/{name}/panels/{panel}/actions/{action}", HasBody: true, Stream: false},
 	"handlePluginPanelData":                    {Method: "GET", Path: "/api/v1/plugins/{name}/panels/{panel}/data", HasBody: false, Stream: false},

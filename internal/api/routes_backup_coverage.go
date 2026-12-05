@@ -8,6 +8,7 @@ import "net/http"
 func (rt *Router) registerBackupCoverageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/backups/coverage", rt.requireAbility(AbilityRead, rt.handleBackupCoverage))
 	mux.HandleFunc("GET /api/v1/backups/readiness", rt.requireAbility(AbilityRead, rt.handleBackupReadiness))
+	mux.HandleFunc("GET /api/v1/backups/protect/plan", rt.requireAbility(AbilityRead, rt.handlePlanBackupProtect))
 	mux.HandleFunc("POST /api/v1/backups/protect-all", rt.requireAbility(AbilityWriteSensitive, rt.handleProtectAll))
 	mux.HandleFunc("POST /api/v1/backups/encryption-key/ack", rt.requireAbility(AbilityWriteSensitive, rt.handleAckBackupEncryptionKey))
 	mux.HandleFunc("GET /api/v1/storage/orphans", rt.requireAbility(AbilityRead, rt.handleListStorageOrphans))

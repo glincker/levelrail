@@ -865,6 +865,7 @@ export const operations = {
   handleBackupsFleet: ["GET","/api/v1/backups/fleet",0,0],
   handleBackupHealth: ["GET","/api/v1/backups/health",0,0],
   handleProtectAll: ["POST","/api/v1/backups/protect-all",1,0],
+  handlePlanBackupProtect: ["GET","/api/v1/backups/protect/plan",0,0],
   handleRefreshBackupProtection: ["POST","/api/v1/backups/protection/refresh",1,0],
   handleBackupReadiness: ["GET","/api/v1/backups/readiness",0,0],
   handleBackupsSummary: ["GET","/api/v1/backups/summary",0,0],
