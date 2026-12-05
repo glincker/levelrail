@@ -51,6 +51,7 @@
     "parameters": "パラメーター",
     "noParameters": "パラメーターは設定されていません。",
     "payload": "Webhookボディ",
+    "rerun": "再実行",
     "payloadValue": "{{size}}({{type}})。ジョブからは PIPELINE_WEBHOOK_PAYLOAD として参照でき、実行されることはありません"
   },
   "failure": {

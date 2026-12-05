@@ -51,6 +51,7 @@
     "parameters": "Parameters",
     "noParameters": "No parameters were set.",
     "payload": "Webhook body",
+    "rerun": "Rerun",
     "payloadValue": "{{size}} ({{type}}), available to jobs as PIPELINE_WEBHOOK_PAYLOAD, never executed"
   },
   "failure": {

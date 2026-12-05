@@ -51,6 +51,12 @@ export function PipelineRunMeta({ run }: { run: PipelineRun }) {
             </ul>
           )}
         </dd>
+        {run.rerun_note ? (
+          <>
+            <dt className="text-muted-foreground">{t('meta.rerun')}</dt>
+            <dd className="text-foreground">{run.rerun_note}</dd>
+          </>
+        ) : null}
         {run.payload_bytes ? (
           <>
             <dt className="text-muted-foreground">{t('meta.payload')}</dt>
