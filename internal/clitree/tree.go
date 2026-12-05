@@ -282,7 +282,7 @@ var Tree = map[string]*Node{
 	}},
 	"backups": {Subs: map[string]*Node{
 		"list": nil, "list-all": nil, "trigger": nil, "delete": nil, "pin": nil, "unpin": nil, "download": nil, "restore": nil, "restore-as-new": nil, "restore-app": nil, "restores": nil, "clone-restores": nil, "verify": nil, "verifications": nil,
-		"health": nil, "protection": nil, "coverage": nil, "protect-all": nil, "readiness": nil,
+		"health": nil, "protection": nil, "coverage": nil, "protect": nil, "protect-all": nil, "readiness": nil,
 		"orphans":      {Subs: map[string]*Node{"list": nil, "reclaim": nil}},
 		"encryption":   {Subs: map[string]*Node{"get": nil, "set": nil}},
 		"destinations": {Subs: map[string]*Node{"copy": {Subs: map[string]*Node{"show": nil, "set": nil}}}},

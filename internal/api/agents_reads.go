@@ -120,6 +120,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/backups/fleet",
 	"GET /api/v1/backups/health",
 	"GET /api/v1/backups/readiness",
+	"GET /api/v1/backups/protect/plan",
 	"GET /api/v1/backups/summary",
 	"GET /api/v1/changelog",
 	"GET /api/v1/cleanup/runs",

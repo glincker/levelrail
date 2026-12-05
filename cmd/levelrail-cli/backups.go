@@ -27,6 +27,8 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runBackupsCoverage(prog, args[1:], stdout, stderr, lookupEnv)
 	case "readiness":
 		return runBackupsReadiness(prog, args[1:], stdout, stderr, lookupEnv)
+	case "protect":
+		return runBackupsProtect(prog, args[1:], stdout, stderr, lookupEnv)
 	case "protect-all":
 		return runBackupsProtectAll(prog, args[1:], stdout, stderr, lookupEnv)
 	case "orphans":
@@ -85,6 +87,7 @@ func backupsUsage(prog string) string {
   %[1]s backups protection [--refresh] [flags]                             bucket object lock and versioning status
   %[1]s backups coverage [--unprotected] [flags]                           which databases and volumes are protected, verified or not backed up
   %[1]s backups readiness [--check] [flags]                                could you recover today, per database and volume
+  %[1]s backups protect [--dry-run] [--target ID] [flags]                   schedule backups and start drills for what readiness reports
   %[1]s backups protect-all --target ID [--apply] [flags]                  schedule a backup for everything that has none (plan unless --apply)
   %[1]s backups orphans list|reclaim <volume> [flags]                      data kept after its database or app was deleted
   %[1]s backups drill run|list|show [flags]                                prove a restore works (scratch restore, validate, destroy)

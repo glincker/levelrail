@@ -277,12 +277,21 @@ func (rt *Router) newProtectReport(r *http.Request, p templateProtectRequest, it
 
 // predictProtectDenial answers for a resource that does not exist yet; the real schedule call decides on apply.
 func (rt *Router) predictProtectDenial(r *http.Request, allowed func(resourceRef) (bool, error), app string) (string, error) {
-	ok, err := allowed(appRef(app))
+	return rt.predictCallDenial(r, allowed, appRef(app), "scheduling backups needs the "+AbilityWriteSensitive+" ability on this app", agentRequest{
+		Ability: AbilityWriteSensitive, Method: http.MethodPut,
+		Path:    "/api/v1/apps/" + app + "/volumes/data/backup-schedule",
+		Pattern: "PUT /api/v1/apps/{name}/volumes/{volume}/backup-schedule", ResourceKind: "app", ResourceName: app,
+	})
+}
+
+// predictCallDenial previews whether a write:sensitive call on one resource would be refused for this caller.
+func (rt *Router) predictCallDenial(r *http.Request, allowed func(resourceRef) (bool, error), ref resourceRef, denied string, req agentRequest) (string, error) {
+	ok, err := allowed(ref)
 	if err != nil {
 		return "", err
 	}
 	if !ok {
-		return "scheduling backups needs the " + AbilityWriteSensitive + " ability on this app", nil
+		return denied, nil
 	}
 	rec, isToken := r.Context().Value(tokenIdentityKey{}).(*store.APIToken)
 	if !isToken || rec.AgentName == "" || rt.aiControl == nil {
@@ -294,11 +303,6 @@ func (rt *Router) predictProtectDenial(r *http.Request, allowed func(resourceRef
 	s, err := rt.aiControlSettings(r.Context())
 	if err != nil {
 		return "", err
-	}
-	req := agentRequest{
-		Ability: AbilityWriteSensitive, Method: http.MethodPut,
-		Path:    "/api/v1/apps/" + app + "/volumes/data/backup-schedule",
-		Pattern: "PUT /api/v1/apps/{name}/volumes/{volume}/backup-schedule", ResourceKind: "app", ResourceName: app,
 	}
 	kindOf := func(k, n string) (string, error) { return rt.agentEnvironmentKind(r.Context(), k, n) }
 	okAgent, reason, err := evaluateAgentAccess(s, experimental.Enabled(experimental.AIControl), req, kindOf)

@@ -1637,6 +1637,8 @@ Endpoints for:
 | GET | /api/v1/backups/summary | AbilityRead | handleBackupsSummary |
 | GET | /api/v1/backups/fleet | AbilityRead | handleBackupsFleet |
 | GET | /api/v1/backups/readiness | AbilityRead | handleBackupReadiness |
+| GET | /api/v1/backups/protect/plan | AbilityRead | handlePlanBackupProtect |
+| POST | /api/v1/backups/protect | AbilityDeploy | handleApplyBackupProtect |
 
 ## App Volume Backups / Restore
 

@@ -49,3 +49,33 @@ export interface BackupReadiness {
 }
 
 // ref: ab67aa068e5f
+
+export type ProtectStatus =
+  'planned' | 'created' | 'gap' | 'denied' | 'failed' | 'pending_approval'
+
+export interface BackupProtectItem {
+  action: 'schedule' | 'drill'
+  kind: string
+  app_name?: string
+  name: string
+  status: ProtectStatus
+  reason?: string
+  approval_id?: string
+}
+
+export interface BackupProtectGap {
+  kind?: string
+  app_name?: string
+  name?: string
+  code: string
+  text: string
+}
+
+export interface BackupProtectReport {
+  applied: boolean
+  target?: { id: string; name: string; location: string }
+  schedule: string
+  retain: number
+  items: BackupProtectItem[]
+  gaps: BackupProtectGap[]
+}

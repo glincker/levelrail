@@ -67,6 +67,8 @@ type readinessRow struct {
 	LastVerifiedAt         string `json:"last_verified_at,omitempty"`
 	OffBox                 string `json:"off_box"`
 	CopyLagSeconds         *int64 `json:"copy_lag_seconds,omitempty"`
+	// latestBackupID is what a restore drill would run against; the protect plan reads it.
+	latestBackupID string
 }
 
 type readinessSummary struct {
@@ -164,7 +166,7 @@ func assessReadiness(in readinessInput, th readinessThresholds, now time.Time) r
 	}
 	assessRunning(&row, h, th, now)
 
-	row.LatestBackupAt = h.LastBackup.At
+	row.LatestBackupAt, row.latestBackupID = h.LastBackup.At, h.LastBackup.ID
 	latest, latestErr := time.Parse(time.RFC3339, h.LastBackup.At)
 	if latestErr != nil {
 		row.add(readinessUnknown, "backup_time_unknown", "the time of the latest backup cannot be read")

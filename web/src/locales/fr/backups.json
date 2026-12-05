@@ -723,7 +723,32 @@
       "copy_failed": "La seconde copie de la dernière sauvegarde a échoué",
       "copy_lagging": "La seconde copie est en retard",
       "attempt_stuck": "Une sauvegarde est en cours depuis trop longtemps, son résultat est inconnu",
-      "key_unconfirmed": "La clé n'est pas confirmée comme conservée hors de ce serveur"
+      "key_unconfirmed": "La clé n'est pas confirmée comme conservée hors de ce serveur",
+      "no_target": "Aucune destination utilisable",
+      "no_off_box_target": "La destination choisie ne conserve pas les sauvegardes hors de ce serveur"
+    },
+    "protect": {
+      "open": "Corriger ce qui manque",
+      "title": "Corriger ce qui manque",
+      "description": "Aperçu des planifications et tests de restauration. Chacun est envoyé avec vos propres droits.",
+      "target": "Destination de sauvegarde",
+      "chooseTarget": "Choisir une destination",
+      "nothing": "Aucune planification ni test à créer.",
+      "gaps": "Non corrigé par cette action",
+      "close": "Fermer",
+      "apply": "Appliquer le plan",
+      "action": {
+        "schedule": "Planifier les sauvegardes",
+        "drill": "Lancer un test de restauration"
+      },
+      "status": {
+        "planned": "Prévu",
+        "created": "Terminé",
+        "gap": "Destination requise",
+        "denied": "Refusé",
+        "failed": "Échec",
+        "pending_approval": "En attente d'approbation"
+      }
     }
   }
 }

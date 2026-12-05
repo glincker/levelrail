@@ -714,7 +714,32 @@
       "copy_failed": "La segunda copia del último respaldo falló",
       "copy_lagging": "La segunda copia va con retraso",
       "attempt_stuck": "Una copia lleva demasiado tiempo en ejecución, su resultado se desconoce",
-      "key_unconfirmed": "No se ha confirmado que la clave esté fuera de este servidor"
+      "key_unconfirmed": "No se ha confirmado que la clave esté fuera de este servidor",
+      "no_target": "No hay un destino de copia utilizable",
+      "no_off_box_target": "El destino elegido no guarda las copias fuera de este servidor"
+    },
+    "protect": {
+      "open": "Corregir lo que falta",
+      "title": "Corregir lo que falta",
+      "description": "Vista previa de las programaciones y pruebas de restauración. Cada una se envía con tu propio acceso.",
+      "target": "Destino de copia",
+      "chooseTarget": "Elige un destino",
+      "nothing": "No hay programaciones ni pruebas que crear.",
+      "gaps": "Esto no lo corrige",
+      "close": "Cerrar",
+      "apply": "Aplicar plan",
+      "action": {
+        "schedule": "Programar copias",
+        "drill": "Ejecutar prueba de restauración"
+      },
+      "status": {
+        "planned": "Previsto",
+        "created": "Hecho",
+        "gap": "Falta un destino",
+        "denied": "Denegado",
+        "failed": "Fallido",
+        "pending_approval": "Esperando aprobación"
+      }
     }
   }
 }

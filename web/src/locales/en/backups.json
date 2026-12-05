@@ -714,7 +714,32 @@
       "copy_failed": "The second copy of the latest backup failed",
       "copy_lagging": "The second copy is lagging behind",
       "attempt_stuck": "A backup has been running too long, its outcome is unknown",
-      "key_unconfirmed": "The encryption key is not confirmed as stored off this server"
+      "key_unconfirmed": "The encryption key is not confirmed as stored off this server",
+      "no_target": "No usable backup target",
+      "no_off_box_target": "The chosen target does not store backups away from this server"
+    },
+    "protect": {
+      "open": "Fix what is not ready",
+      "title": "Fix what is not ready",
+      "description": "Preview the schedules and restore drills to create. Each is sent with your own access.",
+      "target": "Backup target",
+      "chooseTarget": "Choose a target",
+      "nothing": "No schedule or drill to create.",
+      "gaps": "Not fixed by this",
+      "close": "Close",
+      "apply": "Apply plan",
+      "action": {
+        "schedule": "Schedule backups",
+        "drill": "Run a restore drill"
+      },
+      "status": {
+        "planned": "Planned",
+        "created": "Done",
+        "gap": "Needs a target",
+        "denied": "Denied",
+        "failed": "Failed",
+        "pending_approval": "Waiting for approval"
+      }
     }
   }
 }
