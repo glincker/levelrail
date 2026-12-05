@@ -61,6 +61,21 @@ export function isPasskeySupported(): boolean {
   return typeof window !== 'undefined' && !!window.PublicKeyCredential
 }
 
+declare global {
+  interface Window {
+    __LEVELRAIL_DESKTOP__?: boolean
+  }
+}
+
+// The Mac app's embedded window cannot complete a passkey ceremony.
+export function canOfferPasskeySignIn(serverConfigured?: boolean): boolean {
+  return (
+    serverConfigured === true &&
+    isPasskeySupported() &&
+    window.__LEVELRAIL_DESKTOP__ !== true
+  )
+}
+
 function assertPasskeySupport(): void {
   if (!isPasskeySupported()) {
     throw new PasskeyUnsupportedError()

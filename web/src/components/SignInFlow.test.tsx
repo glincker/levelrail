@@ -15,6 +15,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 
 import i18n from '@/i18n'
 import { SignInFlow } from './SignInFlow'
+import { signInKeys } from '../queries/signIn'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 function mockFetch(handler: (url: string) => Response) {
@@ -34,8 +35,14 @@ function json(body: unknown, status = 200) {
   })
 }
 
-function renderFlow(username: string) {
+function renderFlow(username: string, passkeys = true) {
   const client = createTestQueryClient()
+  client.setQueryData(signInKeys.options, {
+    code_login: false,
+    trusted_device_days: 0,
+    email_configured: false,
+    passkeys,
+  })
   return render(
     <QueryClientProvider client={client}>
       <SignInFlow username={username} onUsernameChange={vi.fn()} />
@@ -54,6 +61,7 @@ describe('SignInFlow', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     window.PublicKeyCredential = originalCredential
+    delete window.__LEVELRAIL_DESKTOP__
   })
 
   it('offers a passkey prompt when the account has one registered', async () => {
@@ -77,6 +85,23 @@ describe('SignInFlow', () => {
     expect(
       screen.getByRole('button', { name: 'Use your password instead' }),
     ).toBeInTheDocument()
+  })
+
+  it.each([
+    ['the server has no passkeys', false, false],
+    ['it runs in the Mac app window', true, true],
+  ])('hides passkey sign-in when %s', (_name, configured, desktop) => {
+    // @ts-expect-error minimal stub, only presence is checked
+    window.PublicKeyCredential = class {}
+    window.__LEVELRAIL_DESKTOP__ = desktop
+    renderFlow('', configured)
+    expect(
+      screen.queryByRole('button', { name: 'passkey.discoverable' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Username')).toHaveAttribute(
+      'autocomplete',
+      'username',
+    )
   })
 
   it('starts usernameless sign-in without a username', async () => {
@@ -172,6 +197,8 @@ describe('SignInFlow', () => {
   })
 
   it('marks the username input for password managers and passkey autofill', () => {
+    // @ts-expect-error minimal stub, only presence is checked
+    window.PublicKeyCredential = class {}
     renderFlow('')
     const input = screen.getByLabelText('Username')
     expect(input).toHaveAttribute('name', 'username')

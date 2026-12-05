@@ -66,12 +66,12 @@ func (s *statusRecorder) Flush() {
 // terminal route's WebSocket upgrade needs and which wrapping an
 // http.ResponseWriter would otherwise hide.
 func (s *statusRecorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
-	h, ok := s.ResponseWriter.(http.Hijacker)
-	if !ok {
-		return nil, nil, http.ErrNotSupported
+	// The controller follows Unwrap, so a wrapper without its own Hijack does not break the upgrade.
+	conn, brw, err := http.NewResponseController(s.ResponseWriter).Hijack()
+	if err == nil {
+		s.hijacked = true
 	}
-	s.hijacked = true
-	return h.Hijack()
+	return conn, brw, err
 }
 
 // auditWorthy reports whether required is sensitive enough to record in

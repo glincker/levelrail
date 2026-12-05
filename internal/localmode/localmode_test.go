@@ -2,9 +2,11 @@ package localmode
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -53,41 +55,99 @@ func TestAppURL(t *testing.T) {
 	}
 }
 
-func TestChoosePorts(t *testing.T) {
-	busy := func(ports ...int) PortFree {
-		return func(p int) bool {
-			for _, b := range ports {
-				if p == b {
-					return false
-				}
+func TestPlanPorts(t *testing.T) {
+	env := func(lowest int, owned []int, states map[int]PortState) PortEnv {
+		e := PortEnv{Min: lowest, Scan: 5, Owned: map[int]bool{}, Holder: func(_ context.Context, p int) string {
+			if p == 8080 {
+				return "ssh"
 			}
-			return true
+			return ""
+		}, Probe: func(_ context.Context, p int) PortState {
+			if s, ok := states[p]; ok {
+				return s
+			}
+			return PortFreeState
+		}}
+		for _, p := range owned {
+			e.Owned[p] = true
 		}
+		return e
+	}
+	prefs, err := PortPrefsFromEnv(func(string) (string, bool) { return "", false })
+	if err != nil {
+		t.Fatal(err)
 	}
 	tests := []struct {
-		name      string
-		requested int
-		free      PortFree
-		want      Ports
-		wantErr   bool
+		name    string
+		env     PortEnv
+		want    Ports
+		wantOut Ports
+		states  []PortState
+		reason  string
+		wantErr bool
 	}{
-		{"all free", 0, busy(), Ports{Dashboard: 8080, HTTP: 80, HTTPS: 443, Agent: 9443}, false},
-		{"low ports taken", 0, busy(80, 443), Ports{Dashboard: 8080, HTTP: 8081, HTTPS: 8443, Agent: 9443}, false},
-		{"dashboard busy falls forward", 0, busy(8080, 80), Ports{Dashboard: 8081, HTTP: 8082, HTTPS: 443, Agent: 9443}, false},
-		{"requested port busy", 9000, busy(9000), Ports{}, true},
-		{"requested port free", 9000, busy(), Ports{Dashboard: 9000, HTTP: 80, HTTPS: 443, Agent: 9443}, false},
-		{"nothing free", 0, func(int) bool { return false }, Ports{}, true},
+		{"all free", env(1, nil, nil), prefs.Want, Ports{Dashboard: 8080, HTTP: 80, HTTPS: 443}, []PortState{"free", "free", "free"}, "is free", false},
+		{"holder named, dashboard fallback skips the http fallback", env(1, nil, map[int]PortState{8080: PortInUse, 80: PortInUse}), prefs.Want,
+			Ports{Dashboard: 8081, HTTP: 8082, HTTPS: 443}, []PortState{"in_use", "in_use", "free"}, "used by ssh", false},
+		{"low ports refused", env(1, nil, map[int]PortState{80: PortDenied, 443: PortDenied}), prefs.Want,
+			Ports{Dashboard: 8080, HTTP: 8081, HTTPS: 8443}, []PortState{"free", "denied", "denied"}, "is free", false},
+		{"runtime minimum", env(1024, nil, nil), prefs.Want,
+			Ports{Dashboard: 8080, HTTP: 8081, HTTPS: 8443}, []PortState{"free", "too_low", "too_low"}, "is free", false},
+		{"owned ports can swap", env(1, []int{9000, 9001}, map[int]PortState{9000: PortInUse, 9001: PortInUse}), Ports{Dashboard: 9001, HTTP: 9000, HTTPS: 443},
+			Ports{Dashboard: 9001, HTTP: 9000, HTTPS: 443}, []PortState{"yours", "yours", "free"}, "this Levelrail", false},
+		{"duplicate request", env(1, nil, nil), Ports{Dashboard: 9000, HTTP: 9000, HTTPS: 443},
+			Ports{Dashboard: 9000, HTTP: 8081, HTTPS: 443}, []PortState{"free", "free", "free"}, "is free", false},
+		{"nothing usable", PortEnv{Min: 1, Scan: 3, Probe: func(context.Context, int) PortState { return PortInUse }}, prefs.Want,
+			Ports{}, []PortState{"in_use", "in_use", "in_use"}, "not visible", true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := ChoosePorts(tc.requested, tc.free)
+			got, err := PlanPorts(context.Background(), tc.env, prefs.Specs(tc.want))
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("err = %v, wantErr %v", err, tc.wantErr)
 			}
-			if !tc.wantErr && got != tc.want {
-				t.Errorf("ports = %+v, want %+v", got, tc.want)
+			out := Ports{Dashboard: got[0].Recommended, HTTP: got[1].Recommended, HTTPS: got[2].Recommended}
+			if out != tc.wantOut {
+				t.Errorf("recommended = %+v, want %+v", out, tc.wantOut)
+			}
+			for i, s := range tc.states {
+				if got[i].State != s {
+					t.Errorf("%s state = %s, want %s", got[i].Role, got[i].State, s)
+				}
+			}
+			if !strings.Contains(got[0].Reason, tc.reason) {
+				t.Errorf("reason %q lacks %q", got[0].Reason, tc.reason)
 			}
 		})
+	}
+}
+
+func TestPortPrefsEnvAndSavedPorts(t *testing.T) {
+	look := func(k string) (string, bool) {
+		v := map[string]string{EnvDashboardPort: "9100", EnvPortScan: "3"}[k]
+		return v, v != ""
+	}
+	p, err := PortPrefsFromEnv(look)
+	if err != nil || p.Want.Dashboard != 9100 || p.From.Dashboard != 9100 || p.Scan != 3 {
+		t.Fatalf("prefs %+v err %v", p, err)
+	}
+	if _, err := PortPrefsFromEnv(func(string) (string, bool) { return "70000", true }); err == nil {
+		t.Fatal("an out of range seed must be refused")
+	}
+	dir := t.TempDir()
+	if _, ok, err := LoadPorts(dir); ok || err != nil {
+		t.Fatalf("ok=%v err=%v", ok, err)
+	}
+	want := Ports{Dashboard: 9100, HTTP: 9101, HTTPS: 9102, Agent: 9103}
+	if err := SavePorts(dir, want); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok, err := LoadPorts(dir); !ok || err != nil || got != want {
+		t.Fatalf("got %+v ok=%v err=%v", got, ok, err)
+	}
+	// A saved choice alone must not stop a reset before the first start.
+	if err := Wipe(dir); err != nil {
+		t.Fatal(err)
 	}
 }
 

@@ -53,7 +53,7 @@ func TestRenderIsolationDefaults(t *testing.T) {
 	if strings.Contains(raw, testHome) || strings.Contains(raw, `location: ~`) {
 		t.Error("template must not mention the host home directory")
 	}
-	if strings.Contains(raw, "docker.sock") || strings.Contains(raw, "guestSocket") {
+	if strings.Contains(raw, "hostSocket") || strings.Contains(raw, "guestSocket") {
 		t.Error("no docker socket forward allowed")
 	}
 	if a, _ := m["audio"].(map[string]any); a["device"] != "" {
@@ -71,13 +71,15 @@ func TestRenderIsolationDefaults(t *testing.T) {
 	}
 
 	fw, _ := m["portForwards"].([]any)
-	if len(fw) != 2 {
-		t.Fatalf("want exactly two forwards, got %d", len(fw))
+	if len(fw) != 4 {
+		t.Fatalf("want the two ports on both loopback families, got %d", len(fw))
 	}
-	wantHost := []int{18080, 18088}
+	// [::1] must precede 127.0.0.1: Lima takes the first rule that matches a guest address.
+	wantHost := []int{18080, 18088, 18080, 18088}
+	wantIP := []string{"::1", "::1", "127.0.0.1", "127.0.0.1"}
 	for i, f := range fw {
 		fm := f.(map[string]any)
-		if fm["hostIP"] != "127.0.0.1" || fm["static"] != true || fm["hostPort"] != wantHost[i] {
+		if fm["hostIP"] != wantIP[i] || fm["static"] != true || fm["hostPort"] != wantHost[i] || (i < 2) != (fm["guestIP"] == "::1") {
 			t.Errorf("forward %d not loopback static: %v", i, fm)
 		}
 	}
@@ -88,7 +90,7 @@ func TestRenderIsolationDefaults(t *testing.T) {
 
 func TestRenderSharesAreReadOnlyAndKeepAutoForwardOff(t *testing.T) {
 	s := testSettings()
-	s.Shares = []Share{{HostPath: "/Users/test/Documents/notes"}}
+	s.Shares = []Share{{HostPath: realDir(t)}}
 	m, _ := renderMap(t, s, RenderOptions{})
 
 	mounts := m["mounts"].([]any)
@@ -106,8 +108,50 @@ func TestRenderSharesAreReadOnlyAndKeepAutoForwardOff(t *testing.T) {
 			forwards++
 		}
 	}
-	if forwards != 2 || ignores != 1 {
-		t.Errorf("want 2 forwards plus one catch-all ignore, got %d and %d", forwards, ignores)
+	if forwards != 4 || ignores != 1 {
+		t.Errorf("want 4 forwards plus one catch-all ignore, got %d and %d", forwards, ignores)
+	}
+}
+
+func TestRenderDockerSocketIsOptInAndKeepsAutoForwardOff(t *testing.T) {
+	s := testSettings()
+	s.DockerSocketHostPath = "/Users/test/lima/levelrail/sock/docker.sock"
+	m, raw := renderMap(t, s, RenderOptions{})
+	if m["plain"] != false || len(m["mounts"].([]any)) != 0 || m["mountType"] != nil {
+		t.Errorf("socket needs non-plain mode and no mounts: %v %v", m["plain"], m["mounts"])
+	}
+	var sockets int
+	fw := m["portForwards"].([]any)
+	for _, f := range fw {
+		fm := f.(map[string]any)
+		if fm["guestSocket"] != nil || fm["hostSocket"] != nil {
+			sockets++
+			// Lima forwards sockets only from non static rules.
+			if fm["guestSocket"] != "/var/run/docker.sock" || fm["hostSocket"] != s.DockerSocketHostPath || fm["static"] != nil {
+				t.Errorf("socket forward: %v", fm)
+			}
+		}
+	}
+	if sockets != 1 || len(fw) != 6 || strings.Contains(raw, "tcp://") {
+		t.Fatalf("want one socket, the four loopback forwards and the ignore rule: %v", fw)
+	}
+	for _, bad := range []string{"relative/sock/docker.sock", "/tmp/docker.sock", "/tmp/{{.Dir}}/sock/docker.sock", "/tmp/a,b/sock/docker.sock", `/tmp/a"b/sock/docker.sock`, "/tmp/" + strings.Repeat("x", 110) + "/sock/docker.sock"} {
+		s.DockerSocketHostPath = bad
+		if s.Validate(testLimits()) == nil {
+			t.Errorf("%q must be refused", bad)
+		}
+	}
+}
+
+// A guest listener on 0.0.0.0 skips a loopback-only ignore rule and would be forwarded to the Mac.
+func TestRenderIgnoreRuleCoversGuestWildcards(t *testing.T) {
+	s := testSettings()
+	s.Shares = []Share{{HostPath: realDir(t)}}
+	m, _ := renderMap(t, s, RenderOptions{})
+	fw := m["portForwards"].([]any)
+	last := fw[len(fw)-1].(map[string]any)
+	if last["ignore"] != true || last["guestIP"] != "0.0.0.0" || last["guestIPMustBeZero"] != false {
+		t.Errorf("ignore rule: %v", last)
 	}
 }
 
@@ -215,7 +259,11 @@ func TestLimaValidate(t *testing.T) {
 	}
 	for name, s := range map[string]Settings{"plain": testSettings(), "shares": func() Settings {
 		s := testSettings()
-		s.Shares = []Share{{HostPath: "/Users/test/Documents/notes"}}
+		s.Shares = []Share{{HostPath: realDir(t)}}
+		return s
+	}(), "docker": func() Settings {
+		s := testSettings()
+		s.DockerSocketHostPath = "/tmp/lr/sock/docker.sock"
 		return s
 	}()} {
 		raw, err := Render(s, testLimits(), RenderOptions{})
@@ -240,13 +288,13 @@ var wildcard = regexp.MustCompile(`(^|[^0-9.])0\.0\.0\.0`)
 
 func TestRenderForwardOrderAndSSHDefaults(t *testing.T) {
 	s := testSettings()
-	s.Shares = []Share{{HostPath: "/Users/test/Documents/notes"}}
+	s.Shares = []Share{{HostPath: realDir(t)}}
 	m, _ := renderMap(t, s, RenderOptions{})
 	fw := m["portForwards"].([]any)
-	if len(fw) != 3 {
-		t.Fatalf("want 3 forward entries, got %d", len(fw))
+	if len(fw) != 5 {
+		t.Fatalf("want 5 forward entries, got %d", len(fw))
 	}
-	last := fw[2].(map[string]any)
+	last := fw[4].(map[string]any)
 	rng, _ := last["guestPortRange"].([]any)
 	if last["ignore"] != true || len(rng) != 2 || rng[0] != 1 || rng[1] != 65535 {
 		t.Errorf("catch-all ignore must come last with [1,65535]: %v", last)
@@ -255,6 +303,15 @@ func TestRenderForwardOrderAndSSHDefaults(t *testing.T) {
 	for _, k := range []string{"forwardAgent", "forwardX11", "loadDotSSHPubKeys"} {
 		if v, ok := ssh[k]; !ok || v != false {
 			t.Errorf("ssh.%s must be explicitly false, got %v", k, v)
+		}
+	}
+}
+
+func TestRenderGuestRelaysIPv6Loopback(t *testing.T) {
+	_, raw := renderMap(t, testSettings(), RenderOptions{})
+	for _, want := range []string{"ListenStream=[::1]:8080", "ListenStream=[::1]:80", "systemd-socket-proxyd 127.0.0.1:8080", "systemctl restart lr-loopback6-80.socket"} {
+		if !strings.Contains(raw, want) {
+			t.Errorf("provision lacks %q", want)
 		}
 	}
 }
@@ -291,7 +348,7 @@ func TestCheckHome(t *testing.T) {
 }
 
 func TestShareRejectsSymlinksCaseAndDotfiles(t *testing.T) {
-	root := t.TempDir()
+	root := realDir(t)
 	home := filepath.Join(root, "home")
 	data := filepath.Join(root, "data")
 	for _, d := range []string{filepath.Join(home, ".ssh"), filepath.Join(home, "Library", "Keychains"), filepath.Join(home, ".hidden"), filepath.Join(home, "ok"), data, filepath.Join(root, "outside")} {
@@ -324,5 +381,64 @@ func TestShareRejectsSymlinksCaseAndDotfiles(t *testing.T) {
 	}
 	if err := (Share{HostPath: filepath.Join(home, "ok") + "/"}).validate(l); err == nil {
 		t.Error("trailing slash path must be rejected as not clean")
+	}
+}
+
+// realDir is an existing folder with no symlink in its path, as shares require.
+func realDir(t *testing.T) string {
+	t.Helper()
+	d, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+func TestShareFailsClosed(t *testing.T) {
+	root := realDir(t)
+	home := filepath.Join(root, "home")
+	data := filepath.Join(home, "Library", "Application Support", "Levelrail", "vm")
+	ok, linked := filepath.Join(home, "ok"), filepath.Join(home, "dotfiles", "secrets")
+	for _, d := range []string{data, ok, linked, filepath.Join(root, "disk", ".ssh")} {
+		if err := os.MkdirAll(d, 0o750); err != nil {
+			t.Fatal(err)
+		}
+	}
+	file := filepath.Join(home, "file")
+	if err := os.WriteFile(file, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for link, target := range map[string]string{filepath.Join(home, ".secrets"): linked, filepath.Join(home, "alias"): ok} {
+		if err := os.Symlink(target, link); err != nil {
+			t.Fatal(err)
+		}
+	}
+	l := DefaultLimits(16384, 8, 0, home, data)
+	for _, p := range []string{
+		"/", "/etc", "/private", "/System/Volumes/Data", "/Library/Keychains", "/Volumes", "/Volumes/Backup",
+		home, data, filepath.Dir(data), file, filepath.Join(home, "missing"), filepath.Join(home, "alias"),
+		linked, filepath.Dir(linked), filepath.Join(root, "disk", ".ssh"), ok + "/{{.Home}}",
+	} {
+		if err := (Share{HostPath: p}).validate(l); err == nil {
+			t.Errorf("%s must be rejected", p)
+		}
+	}
+	for _, g := range []string{"/mnt/lima-cidata", "/mnt/shares", "/mnt/shares/a/b", "/mnt/shares/..", "/mnt/shares/a b"} {
+		if err := (Share{HostPath: ok, GuestPath: g}).validate(l); err == nil {
+			t.Errorf("guest path %s must be rejected", g)
+		}
+	}
+	if err := (Share{HostPath: ok}).validate(Limits{}); err == nil {
+		t.Error("unknown home and data dirs must reject")
+	}
+	s := testSettings()
+	s.Shares = []Share{{HostPath: ok}, {HostPath: ok, GuestPath: "/mnt/shares/again"}}
+	if err := s.Validate(l); err == nil {
+		t.Error("the same folder twice must be rejected")
+	}
+	s.Shares, s.SharesMax = []Share{{HostPath: ok}}, 0
+	l.SharesMax = 0
+	if err := s.Validate(l); err == nil {
+		t.Error("a zero limit must allow no shares")
 	}
 }

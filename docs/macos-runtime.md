@@ -46,6 +46,16 @@ lrail vm logs        # control plane journal from the guest
 
 Memory is capped to a share of host memory (`APP_VM_MEMORY_MAX_PERCENT`, default 50). A changed value applies at the next `vm stop` and `vm start`.
 
+## First boot and unfinished setup
+
+The first boot installs packages, so it has its own limit: `APP_VM_FIRST_BOOT_TIMEOUT` (default 20m), extended while the guest keeps making progress up to `APP_VM_FIRST_BOOT_MAX` (45m). Progress must be no older than `APP_VM_FIRST_BOOT_STALL` (5m). Later starts use `APP_VM_BOOT_TIMEOUT` (180s). A VM that has not passed the isolation check when its window ends is stopped.
+
+If setup is cut off, `levelrail-cli vm start` finishes it, including the control plane saved at `vm init`. After `APP_VM_SETUP_ATTEMPTS` (3) failed boots the VM should be created again:
+
+```bash
+levelrail-cli vm recreate    # asks first, and refuses a VM that finished setup
+```
+
 ## Keep it running with launchd
 
 ```bash

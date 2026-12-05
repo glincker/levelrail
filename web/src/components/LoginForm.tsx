@@ -192,7 +192,7 @@ export function LoginForm({
             <Input
               id="login-username"
               name="username"
-              autoComplete="username webauthn"
+              autoComplete="username"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}

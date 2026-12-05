@@ -8,7 +8,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/netip"
+	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"text/template"
 
@@ -20,14 +22,24 @@ var embedded embed.FS
 
 // Guest paths the host side (status reads, S2 and S4) relies on.
 const (
-	StatusPath       = "/var/lib/levelrail/isolation-status.json"
-	EgressRulesPath  = "/etc/levelrail/lr-egress.nft"
-	CheckScriptPath  = "/usr/local/sbin/lr-isolation-check"
-	IsolationUnit    = "lr-isolation.service"
-	CheckUnit        = "lr-isolation-check.service"
+	StatusPath      = "/var/lib/levelrail/isolation-status.json"
+	EgressRulesPath = "/etc/levelrail/lr-egress.nft"
+	CheckScriptPath = "/usr/local/sbin/lr-isolation-check"
+	IsolationUnit   = "lr-isolation.service"
+	CheckUnit       = "lr-isolation-check.service"
+	RecheckTimer    = "lr-isolation-recheck.timer"
+	ClockDropinPath = "/etc/systemd/system/chrony.service.d/10-lr-clock.conf"
+	// ClockService is the guest time daemon; restarting it also steps a clock that is already behind.
+	ClockService     = "chrony.service"
+	recheckUnit      = "lr-isolation-recheck.service"
+	socketDropinPath = "/etc/systemd/system/docker.socket.d/50-lr-host-access.conf"
+	dockerSockPath   = "/run/docker.sock"
 	dockerDaemonPath = "/etc/docker/daemon.json"
 	dockerDropinPath = "/etc/systemd/system/docker.service.d/10-lr-isolation.conf"
 	maxUnitBytes     = 64 * 1024
+	maxPort          = 65535
+	unitDir          = "/etc/systemd/system/"
+	socketProxy      = "/usr/lib/systemd/systemd-socket-proxyd"
 )
 
 // Defaults block: the only place guest network numbers live.
@@ -43,6 +55,10 @@ const (
 	defaultPublishIP       = "127.0.0.1"
 	defaultLANProbe        = "10.99.98.2"
 	defaultProbeTimeoutSec = 2
+	// Bounds of the periodic self-check while the Docker socket is open to the host.
+	DefaultRecheckSec = 300
+	MinRecheckSec     = 60
+	MaxRecheckSec     = 3600
 )
 
 var unitNameRe = regexp.MustCompile(`^[A-Za-z0-9_.@-]+\.service$`)
@@ -59,6 +75,13 @@ type Options struct {
 	LANProbe        string   // Address the self-check expects to be unreachable.
 	ProbeTimeoutSec int
 	ExpectedShares  int // Read-only host mounts the self-check should find.
+	// DockerSocket opens the guest Docker socket to the Lima user and adds the periodic self-check.
+	DockerSocket bool
+	RecheckSec   int // Seconds between self-checks while DockerSocket is on.
+	// HostLabel is the model family of the host, one of HostLabels, or empty.
+	HostLabel string
+	// LoopbackRelayPorts get a guest [::1] listener relaying to 127.0.0.1, so the host can forward [::1] too.
+	LoopbackRelayPorts []int
 }
 
 // DefaultOptions returns the ADR baseline.
@@ -73,6 +96,7 @@ func DefaultOptions() Options {
 		PublishIP:       defaultPublishIP,
 		LANProbe:        defaultLANProbe,
 		ProbeTimeoutSec: defaultProbeTimeoutSec,
+		RecheckSec:      DefaultRecheckSec,
 	}
 }
 
@@ -139,6 +163,17 @@ func (o Options) Validate() error {
 	}
 	if o.ProbeTimeoutSec < 1 {
 		return fmt.Errorf("probe timeout must be at least 1 second")
+	}
+	for _, p := range o.LoopbackRelayPorts {
+		if p < 1 || p > maxPort {
+			return fmt.Errorf("loopback relay port %d out of range", p)
+		}
+	}
+	if o.DockerSocket && (o.RecheckSec < MinRecheckSec || o.RecheckSec > MaxRecheckSec) {
+		return fmt.Errorf("isolation recheck interval %d outside %d to %d seconds", o.RecheckSec, MinRecheckSec, MaxRecheckSec)
+	}
+	if o.HostLabel != "" && !slices.Contains(HostLabels, o.HostLabel) {
+		return fmt.Errorf("host label %q is not a known model family", o.HostLabel)
 	}
 	if o.ExpectedShares < 0 {
 		return fmt.Errorf("expected shares must not be negative")
@@ -243,16 +278,64 @@ func Files(o Options, sc Sidecar) ([]File, error) {
 		{dockerDaemonPath, "0644", "daemon.json.tmpl", true},
 		{CheckScriptPath, "0755", "lr-isolation-check.sh.tmpl", true},
 		{"/etc/systemd/system/" + CheckUnit, "0644", "lr-isolation-check.service", false},
+		{ClockDropinPath, "0644", "chrony-clock.conf", false},
 	}
 	for _, s := range steps {
 		if err := add(s.path, s.mode, s.src, s.tmpl); err != nil {
 			return nil, err
 		}
 	}
+	out = append(out, relayFiles(o)...)
+	out = append(out, recheckFiles(o)...)
 	if sc.UnitContent != "" {
 		out = append(out, File{Path: "/etc/systemd/system/" + sc.UnitName, Mode: "0644", Content: sc.UnitContent})
 	}
 	return out, nil
+}
+
+func relayName(port int) string { return fmt.Sprintf("lr-loopback6-%d", port) }
+
+func relayFiles(o Options) []File {
+	var out []File
+	for _, p := range o.LoopbackRelayPorts {
+		name := relayName(p)
+		out = append(out,
+			File{Path: unitDir + name + ".socket", Mode: "0644", Content: fmt.Sprintf("[Unit]\nDescription=Levelrail IPv6 loopback relay\n\n[Socket]\nListenStream=[::1]:%d\n\n[Install]\nWantedBy=sockets.target\n", p)},
+			File{Path: unitDir + name + ".service", Mode: "0644", Content: fmt.Sprintf("[Unit]\nDescription=Levelrail IPv6 loopback relay\n\n[Service]\nExecStart=%s 127.0.0.1:%d\n", socketProxy, p)},
+		)
+	}
+	return out
+}
+
+func recheckFiles(o Options) []File {
+	if !o.DockerSocket {
+		return nil
+	}
+	return []File{
+		{Path: unitDir + recheckUnit, Mode: "0644", Content: "[Unit]\nDescription=Levelrail periodic isolation self-check\n\n[Service]\nType=oneshot\nExecStart=" + CheckScriptPath + "\n"},
+		{Path: unitDir + RecheckTimer, Mode: "0644", Content: fmt.Sprintf("[Unit]\nDescription=Levelrail periodic isolation self-check\n\n[Timer]\nOnBootSec=%[1]ds\nOnUnitActiveSec=%[1]ds\nAccuracySec=5s\n\n[Install]\nWantedBy=timers.target\n", o.RecheckSec)},
+	}
+}
+
+// socketAccess is the provision step for host Docker access. {{.User}} is filled in by Lima, which
+// reads every provision script as a template. SocketUser needs no new login session, unlike a group.
+func socketAccess(o Options) string {
+	if o.DockerSocket {
+		return "install -d -m 0755 " + path.Dir(socketDropinPath) + "\n" +
+			"printf '[Socket]\\nSocketUser=%s\\n' '{{.User}}' > " + socketDropinPath + "\n" +
+			"systemctl daemon-reload\nchown '{{.User}}' " + dockerSockPath + "\n" +
+			"systemctl enable " + RecheckTimer + "\nsystemctl restart " + RecheckTimer + "\n"
+	}
+	return "if [ -e " + socketDropinPath + " ]; then rm -f " + socketDropinPath + "; systemctl daemon-reload; chown root " + dockerSockPath + "; fi\n" +
+		"if [ -e " + unitDir + RecheckTimer + " ]; then systemctl disable --now " + RecheckTimer + "; rm -f " + unitDir + RecheckTimer + " " + unitDir + recheckUnit + "; systemctl daemon-reload; fi\n"
+}
+
+// CheckScript renders the self-check alone, so the host can run a fresh copy of it.
+func CheckScript(o Options) (string, error) {
+	if err := o.Validate(); err != nil {
+		return "", err
+	}
+	return render("lr-isolation-check.sh.tmpl", o)
 }
 
 func ensureTrailingNewline(s string) string {
@@ -271,6 +354,8 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 	}
 	var b strings.Builder
 	b.WriteString("#!/bin/bash\nset -eux -o pipefail\n")
+	b.WriteString(stageHelpers)
+	b.WriteString(markerScript(o))
 	for i, f := range files {
 		delim := fmt.Sprintf("LR_EOF_%d", i)
 		if strings.Contains(f.Content, delim) {
@@ -281,15 +366,27 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 		fmt.Fprintf(&b, "chmod %s %s\n", f.Mode, f.Path)
 	}
 	b.WriteString("export DEBIAN_FRONTEND=noninteractive\n")
-	b.WriteString("apt-get update -y\napt-get install -y --no-install-recommends nftables iproute2\n")
+	// A boot that was cut off mid install leaves dpkg half done, which blocks every later apt run.
+	// The units are loaded first, so a package configured here still starts behind the baseline.
+	b.WriteString("lr_stage repair\nsystemctl daemon-reload\ndpkg --configure -a || true\n")
+	b.WriteString("lr_stage index\napt-get update -y\n")
+	b.WriteString("lr_stage repair\napt-get install -y -f --no-install-recommends\n")
+	b.WriteString("lr_stage firewall\napt-get install -y --no-install-recommends nftables iproute2\n")
 	// restart, not enable --now: an already active unit would keep stale rules.
 	b.WriteString("systemctl daemon-reload\nsystemctl enable " + IsolationUnit + "\nsystemctl restart " + IsolationUnit + "\n")
-	b.WriteString("apt-get install -y --no-install-recommends docker.io\n")
+	b.WriteString("systemctl try-restart " + ClockService + " || true\n")
+	b.WriteString("lr_stage docker\napt-get install -y --no-install-recommends docker.io\n")
 	b.WriteString("systemctl enable --now docker.service\n")
+	b.WriteString(socketAccess(o))
 	if sc.UnitContent != "" {
 		fmt.Fprintf(&b, "if [ -x %s ]; then systemctl enable --now %s; fi\n", sc.BinaryPath, sc.UnitName)
 	}
-	b.WriteString("systemctl enable " + CheckUnit + "\nsystemctl restart " + CheckUnit + " || true\n")
+	// Tolerated on failure: the host side verifies who holds [::1] before showing any link.
+	for _, p := range o.LoopbackRelayPorts {
+		fmt.Fprintf(&b, "systemctl enable %[1]s.socket\nsystemctl restart %[1]s.socket || true\n", relayName(p))
+	}
+	b.WriteString("lr_stage check\nsystemctl enable " + CheckUnit + "\nsystemctl restart " + CheckUnit + " || true\n")
+	b.WriteString("lr_stage done\n")
 	return b.String(), nil
 }
 
@@ -309,6 +406,9 @@ type cloudFile struct {
 // UserData renders the same baseline as cloud-init user-data, for images that
 // boot without Lima (marketplace images, the WSL slice).
 func UserData(o Options, sc Sidecar) (string, error) {
+	if o.DockerSocket {
+		return "", fmt.Errorf("host Docker access is only supported under Lima")
+	}
 	files, err := Files(o, sc)
 	if err != nil {
 		return "", err
@@ -319,11 +419,15 @@ func UserData(o Options, sc Sidecar) (string, error) {
 	}
 	cc.RunCmd = [][]string{
 		{"systemctl", "daemon-reload"},
+		{"systemctl", "try-restart", ClockService},
 		{"systemctl", "enable", IsolationUnit},
 		{"systemctl", "restart", IsolationUnit},
 		{"apt-get", "install", "-y", "--no-install-recommends", "docker.io"},
 		{"systemctl", "enable", "--now", "docker.service"},
 		{"systemctl", "enable", "--now", CheckUnit},
+	}
+	for _, p := range o.LoopbackRelayPorts {
+		cc.RunCmd = append(cc.RunCmd, []string{"systemctl", "enable", "--now", relayName(p) + ".socket"})
 	}
 	if sc.UnitContent != "" {
 		cc.RunCmd = append(cc.RunCmd, []string{"systemctl", "enable", "--now", sc.UnitName})

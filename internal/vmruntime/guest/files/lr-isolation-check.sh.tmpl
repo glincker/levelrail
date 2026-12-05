@@ -1,12 +1,15 @@
 #!/bin/bash
-# Boot-time isolation self-check. Writes the result to a file the host reads over limactl.
+# Isolation self-check. Writes the result to a file the host reads over limactl, and prints it.
 set -u
+# One run at a time: the probes share namespace names.
+exec 9>/run/lr-isolation-check.lock && flock 9
 STATUS_FILE="{{.StatusPath}}"
 GW="{{.HostGateway}}"
 DNS_PROBE="{{index .DNSServers 0}}"
 LAN_PROBE="{{.LANProbe}}"
 TIMEOUT="${LR_PROBE_TIMEOUT:-{{.ProbeTimeoutSec}}}"
 EXPECTED_SHARES="{{.ExpectedShares}}"
+EXPECTED_DOCKER_SOCKET="{{if .DockerSocket}}on{{else}}off{{end}}"
 NS=lrchk
 LAN=lrchklan
 results=""
@@ -81,6 +84,24 @@ else
   add host_mounts fail "$mounts"
 fi
 
+# Fails closed: an unreadable mount table counts as writable.
+if writable=$(awk '$3 ~ /^(virtiofs|9p|fuse\.sshfs)$/ && $4 !~ /(^|,)ro(,|$)/ { n++ } END { print n+0 }' /proc/mounts) && [ "$writable" = 0 ]; then
+  add shares_readonly pass ok
+else
+  add shares_readonly fail "${writable:-unreadable}"
+fi
+
+# The socket belongs to the guest user only while host Docker access is on; a docker group member is never expected.
+sock_owner=$(stat -c %U /run/docker.sock 2>/dev/null)
+members=$(getent group docker | cut -d: -f4)
+if [ -z "$sock_owner" ] || [ -n "$members" ]; then
+  add docker_socket fail unexpected_access
+elif { [ "$EXPECTED_DOCKER_SOCKET" = on ] && [ "$sock_owner" != root ]; } || { [ "$EXPECTED_DOCKER_SOCKET" = off ] && [ "$sock_owner" = root ]; }; then
+  add docker_socket pass "$EXPECTED_DOCKER_SOCKET"
+else
+  add docker_socket fail owner_mismatch
+fi
+
 if ip netns add $NS && ip link add lrchk0 type veth peer name lrchk1 && ip link set lrchk1 netns $NS \
   && ip addr add 10.99.99.1/24 dev lrchk0 && ip link set lrchk0 up \
   && ip netns exec $NS sh -c 'ip addr add 10.99.99.2/24 dev lrchk1 && ip link set lrchk1 up && ip link set lo up && ip route add default via 10.99.99.1' \
@@ -93,7 +114,7 @@ if ip netns add $NS && ip link add lrchk0 type veth peer name lrchk1 && ip link 
   && ip netns add $LAN && ip link add lrchk2 type veth peer name lrchk3 && ip link set lrchk3 netns $LAN \
   && ip addr add 10.99.98.1/24 dev lrchk2 && ip link set lrchk2 up \
   && ip netns exec $LAN sh -c 'ip addr add {{.LANProbe}}/24 dev lrchk3 && ip link set lrchk3 up && ip link set lo up && ip route add default via 10.99.98.1' \
-  && { ip netns exec $LAN timeout 20 python3 -c 'import socket,time;s=socket.socket();s.bind(("{{.LANProbe}}",80));s.listen(8);time.sleep(20)' >/dev/null 2>&1 & sleep 1; }; then
+  && { ip netns exec $LAN timeout 20 python3 -c 'import socket,time;s=socket.socket();s.bind(("{{.LANProbe}}",80));s.listen(8);time.sleep(20)' >/dev/null 2>&1 9>&- & sleep 1; }; then
   if probe "$DNS_PROBE" 53; then add dns_allowed pass ok; else add dns_allowed fail probe_control; fi
   if probe "$GW" 22; then add host_unreachable fail reached; else add host_unreachable pass dropped; fi
   # The LAN target really listens, so a missing drop rule makes this probe connect and fail the check.
@@ -106,4 +127,5 @@ mkdir -p "$(dirname "$STATUS_FILE")"
 printf '{"result":"%s","boot_id":"%s","checked_at":"%s","checks":[%s]}\n' "$overall" "$BOOT_ID" "$(date -u +%FT%TZ)" "$results" > "$STATUS_FILE.tmp"
 chmod 0644 "$STATUS_FILE.tmp"
 mv "$STATUS_FILE.tmp" "$STATUS_FILE"
+cat "$STATUS_FILE"
 [ "$overall" = pass ]

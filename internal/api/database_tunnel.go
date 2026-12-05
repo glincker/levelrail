@@ -52,6 +52,7 @@ func (rt *Router) handleDatabaseTunnel(w http.ResponseWriter, r *http.Request) {
 
 	ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{CompressionMode: websocket.CompressionDisabled})
 	if err != nil {
+		rt.logger.Warn("api: database tunnel: websocket upgrade failed", slog.String("name", d.Name), slog.String("error", err.Error()))
 		return
 	}
 	ws.SetReadLimit(1 << 20)

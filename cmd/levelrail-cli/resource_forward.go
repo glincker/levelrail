@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -28,7 +29,9 @@ database the remote port is the database's own and may be left out.
 
 Flags:
   --service S     service of a multi-service app (default: the app itself)
-  --json          print the listening address as JSON and nothing else
+  --json          print the listening address as one JSON line and nothing else
+  --exit-on-stdin-close
+                  stop when stdin closes, so a parent process that dies takes the forward with it
 %[2]s`, prog, commonFlagsHelp)
 }
 
@@ -76,8 +79,10 @@ func parsePort(s string, allowEmpty bool) (int, error) {
 
 func runPortForward(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var service *string
+	var exitOnStdin *bool
 	c, code, ok := parseCLICall(prog, "port-forward", portForwardUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		service = fs.String("service", "", "service of a multi-service app")
+		exitOnStdin = fs.Bool("exit-on-stdin-close", false, "stop when stdin closes")
 	})
 	if !ok {
 		return code
@@ -105,6 +110,12 @@ func runPortForward(prog string, args []string, stdout, stderr io.Writer, lookup
 	defer func() { _ = ln.Close() }()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if *exitOnStdin {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithCancel(ctx)
+		defer cancel()
+		go cancelOnClose(stdinSource, cancel)
+	}
 
 	kind := "app"
 	dial := func(dctx context.Context) (net.Conn, error) {
@@ -115,13 +126,24 @@ func runPortForward(prog string, args []string, stdout, stderr io.Writer, lookup
 		dial = func(dctx context.Context) (net.Conn, error) { return c.client.DialDatabaseTunnel(dctx, name) }
 	}
 	info := map[string]any{"kind": kind, "name": name, "listen": ln.Addr().String()}
-	if c.jsonOut {
+	if c.jsonOut && c.of.Query == "" && (c.of.Format == "" || c.of.Format == outputJSON) {
+		// One compact line, so a parent can read it without waiting for the stream to end.
+		if err := json.NewEncoder(stdout).Encode(info); err != nil {
+			return c.fail(fmt.Errorf("print the listening address: %w", err))
+		}
+	} else if c.jsonOut {
 		_ = c.render(info, func() {})
 	} else {
 		_, _ = fmt.Fprintf(stdout, "forwarding %s %q on %s (Ctrl+C to stop)\n", kind, name, ln.Addr())
 	}
 	serveTunnel(ctx, ln, dial, stderr)
 	return exitOK
+}
+
+// cancelOnClose drains r and cancels once it ends or fails.
+func cancelOnClose(r io.Reader, cancel context.CancelFunc) {
+	_, _ = io.Copy(io.Discard, r)
+	cancel()
 }
 
 func cpUsage(prog string) string {

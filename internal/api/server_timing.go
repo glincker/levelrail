@@ -95,10 +95,9 @@ func (w *serverTimingWriter) Unwrap() http.ResponseWriter { return w.ResponseWri
 
 // Hijack keeps WebSocket upgrades working through this wrapper.
 func (w *serverTimingWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
-	h, ok := w.ResponseWriter.(http.Hijacker)
-	if !ok {
-		return nil, nil, http.ErrNotSupported
+	conn, brw, err := http.NewResponseController(w.ResponseWriter).Hijack()
+	if err == nil {
+		w.decided = true
 	}
-	w.decided = true
-	return h.Hijack()
+	return conn, brw, err
 }

@@ -92,6 +92,9 @@ func parseExpiry(raw string) (time.Time, bool) {
 
 // loginFix is the one command a person runs to create a credential; agents never run it.
 func loginFix(prog, profile, apiURL string) string {
+	if profile == apiclient.LocalProfile {
+		return prog + " vm login"
+	}
 	return fmt.Sprintf("%s login --api-url %s --profile %s", prog, apiURL, profile)
 }
 
@@ -185,7 +188,8 @@ func noteExpiry(prog, profile, token string, lookupEnv func(string) (string, boo
 		return
 	}
 	left := time.Until(exp)
-	if left >= durationEnv(lookupEnv, envExpiryWarnWindow, defaultExpiryWarnWindow) {
+	// The local login lasts about a day and is renewed by the app, so only a lapsed one is news.
+	if left >= durationEnv(lookupEnv, envExpiryWarnWindow, defaultExpiryWarnWindow) || (profile == apiclient.LocalProfile && left > 0) {
 		return
 	}
 	expiryWarned[profile] = true

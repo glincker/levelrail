@@ -114,6 +114,11 @@
     "cancelled": "Redirección automática cancelada.",
     "passwordInstead": "Iniciar sesión con contraseña"
   },
+  "insecureBanner": {
+    "title": "Esta conexión no está cifrada",
+    "body": "Tu contraseña y tu sesión viajan en texto plano. Usa tu propio dominio, o la dirección HTTPS gratuita si este servidor es accesible desde internet por los puertos 80 y 443.",
+    "action": "Configurar HTTPS"
+  },
   "sessionEnded": {
     "notice": "Se cerró tu sesión porque terminó, por ejemplo tras una actualización o un reinicio. Inicia sesión de nuevo para continuar. Los tokens de API no se ven afectados."
   },
@@ -679,7 +684,21 @@
     "description": "Esto se ejecuta en la máquina que aloja el plano de control, con un usuario que pueda leer su directorio de datos. Nada de esto necesita correo ni otro navegador con sesión iniciada.",
     "copy": "Copiar comando",
     "footer": "Si el directorio de datos no es el predeterminado, define APP_DATA_DIR delante del comando.",
+    "vm": {
+      "title": "Recupera el acceso a esta instancia del Mac",
+      "description": "Este servidor se ejecuta en una máquina virtual gestionada por la app de Mac, así que los comandos del host no se pueden ejecutar directamente en el terminal del Mac."
+    },
     "routes": {
+      "vm": {
+        "app": {
+          "title": "Restablecer desde la app de Mac",
+          "body": "En la app de Mac pulsa Cmd+K y elige \"Reset dashboard password\"."
+        },
+        "terminal": {
+          "title": "Restablecer desde un terminal",
+          "body": "Abre un shell en la máquina virtual con el primer comando y ejecuta el segundo dentro."
+        }
+      },
       "password": {
         "title": "Restablecer la contraseña de administrador",
         "body": "Imprime una contraseña nueva una sola vez, cierra la sesión de esa cuenta en todas partes y borra el bloqueo."
@@ -1361,7 +1380,7 @@
     "startOver": "Empezar de nuevo"
   },
   "localMode": {
-    "body": "Todo lo de aquí vive en esta máquina y solo es accesible desde ella. Directorio de datos:",
+    "body": "Tus aplicaciones y datos se quedan en este equipo y solo este equipo puede abrirlos.",
     "dialog": {
       "cancel": "Cancelar",
       "confirm": "Restablecer instancia",
@@ -1374,7 +1393,11 @@
     "failed": "No se pudo iniciar el restablecimiento.",
     "reset": "Restablecer",
     "resetUnavailable": "El restablecimiento está disponible cuando la instancia se inició con el comando de desarrollo.",
-    "title": "Esta es una instancia local"
+    "title": "Funcionando en este equipo",
+    "titleHost": "Funcionando en este {{host}}",
+    "details": "Detalles",
+    "dataDir": "Carpeta de datos:",
+    "dataDirVm": "Carpeta de datos dentro de la máquina virtual privada:"
   },
   "nodeSelect": {
     "auto": "Automático (el menos cargado)",

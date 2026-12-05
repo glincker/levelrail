@@ -1090,6 +1090,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetMeshStatus": Operation("GET", "/api/v1/mesh", False, False),
     "handleGetMigrationAgentSession": Operation("GET", "/api/v1/migration/agent/sessions/{id}", False, False),
     "handleGetMigrationChecklist": Operation("GET", "/api/v1/migration/checklists/{app}", False, False),
+    "handleGetModeSuggestion": Operation("GET", "/api/v1/system/mode-suggestion", False, False),
     "handleGetModel": Operation("GET", "/api/v1/models/{name}", False, False),
     "handleGetMongoCollections": Operation("GET", "/api/v1/databases/{name}/mongo/collections", False, False),
     "handleGetMyAvatar": Operation("GET", "/api/v1/account/avatar", False, False),

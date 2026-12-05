@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
@@ -13,6 +14,7 @@ import {
   usePasskeys,
   useTestPasskey,
 } from '../queries/passkeys'
+import { loginOptionsQueryOptions } from '../queries/signIn'
 import { classifyPasskeyError } from '@/lib/passkeyErrors'
 import {
   Card,
@@ -32,6 +34,8 @@ export function PasskeysCard() {
   const { data: passkeys } = usePasskeys()
   const [addOpen, setAddOpen] = useState(false)
   const test = useTestPasskey()
+  const options = useQuery(loginOptionsQueryOptions())
+  const notSetUp = options.data?.passkeys === false
   const supported = isPasskeySupported()
 
   return (
@@ -163,6 +167,15 @@ export function PasskeysCard() {
             ) : null}
           </>
         )}
+        {notSetUp ? (
+          <Alert>
+            <TriangleAlertGlassIcon
+              className="text-tone-warning"
+              size="1.7em"
+            />
+            <AlertDescription>{t('errors.unavailable')}</AlertDescription>
+          </Alert>
+        ) : null}
         {!supported ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
