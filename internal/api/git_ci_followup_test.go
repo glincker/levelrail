@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/store"
@@ -80,11 +81,29 @@ func TestDeactivateSkippedWhenReportingOff(t *testing.T) {
 func TestTagPushesAreNeverPathFiltered(t *testing.T) {
 	rt := &Router{}
 	gs := store.GitSource{DeployPaths: []string{"src/**"}}
-	if msg := rt.skipPushForPaths(context.Background(), "web", gs, "refs/tags/v1", "", "abc", []string{"README.md"}); msg != "" {
+	if msg := rt.skipPushForPaths(context.Background(), "web", gs, "refs/tags/v1", "", "abc", false, []string{"README.md"}); msg != "" {
 		t.Fatalf("tag push skipped: %q", msg)
 	}
-	if msg := rt.skipPushForPaths(context.Background(), "web", gs, "refs/heads/main", "b", "abc", []string{"README.md"}); msg == "" {
+	if msg := rt.skipPushForPaths(context.Background(), "web", gs, "refs/heads/main", "b", "abc", false, []string{"README.md"}); msg == "" {
 		t.Fatal("branch push with no matching path was not skipped")
+	}
+}
+
+func TestPushFilterRebuildsWithoutABaseline(t *testing.T) {
+	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+	ctx := context.Background()
+	gs := store.GitSource{DeployPaths: []string{"src/**"}}
+	skip := func(forced bool) bool {
+		return rt.skipPushForPaths(ctx, "web", gs, "refs/heads/main", "b", "abc", forced, []string{"README.md"}) != ""
+	}
+	if !skip(false) || skip(true) {
+		t.Fatal("want a plain push skipped and a forced push rebuilt")
+	}
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: "d1", ServiceName: "web", Image: "i", Source: store.DeployAttemptSourceImage, Status: store.DeployAttemptStatusFailed, StartedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if skip(false) {
+		t.Fatal("push after a failed deploy was skipped")
 	}
 }
 
