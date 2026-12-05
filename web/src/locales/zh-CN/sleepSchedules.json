@@ -1,0 +1,32 @@
+{
+  "title": "休眠计划任务",
+  "rules": "计划任务以创建者（用户或令牌）当前的权限运行。它绝不会唤醒手动停止的资源。应用需要开启空闲休眠。",
+  "loading": "正在加载计划任务...",
+  "empty": "暂无计划任务。",
+  "preset": {
+    "nights": "夜间",
+    "weekends": "周末"
+  },
+  "form": {
+    "label": "新建休眠计划任务",
+    "preset": "预设",
+    "name": "名称",
+    "sleepCron": "休眠 (cron)",
+    "wakeCron": "唤醒 (cron)",
+    "timezone": "时区",
+    "apps": "应用",
+    "databases": "数据库",
+    "create": "创建计划任务"
+  },
+  "row": {
+    "sleep": "休眠 {{cron}}",
+    "wake": "唤醒 {{cron}}",
+    "nextSleep": "下次休眠 {{time}}",
+    "nextWake": "下次唤醒 {{time}}",
+    "lastResult": "上次运行：{{result}}",
+    "delete": "删除",
+    "confirm": "确认删除",
+    "deleteLabel": "删除计划任务 {{name}}",
+    "confirmLabel": "确认删除计划任务 {{name}}"
+  }
+}
