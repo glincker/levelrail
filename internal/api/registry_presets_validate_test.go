@@ -12,3 +12,16 @@ func TestRegistryPresetRequestHosts(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestRegistryPresetRequestRegion(t *testing.T) {
+	for _, r := range []string{"evil.example/", "u@host", "us-east-1:443", "us-east-1.", "10.0.0.1"} {
+		if err := validateRegistryPresetRequest(registryPresetRequest{Preset: "ecr", Region: r}); err == nil {
+			t.Errorf("%q accepted", r)
+		}
+	}
+	for _, r := range []string{"", "eu-west-1"} {
+		if err := validateRegistryPresetRequest(registryPresetRequest{Preset: "ecr", Region: r}); err != nil {
+			t.Errorf("%q: %v", r, err)
+		}
+	}
+}

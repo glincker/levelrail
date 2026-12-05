@@ -9,6 +9,16 @@ import (
 
 var acrHostPattern = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+azurecr\.(io|cn|us)$`)
 
+var awsRegionPattern = regexp.MustCompile(`^[a-z]{2,4}(-[a-z]+)+-[0-9]{1,2}$`)
+
+// ValidateAWSRegion accepts only a region code such as us-east-1.
+func ValidateAWSRegion(region string) error {
+	if len(region) > 32 || !awsRegionPattern.MatchString(region) {
+		return fmt.Errorf("registrytoken: ecr: region must be an AWS region code such as us-east-1")
+	}
+	return nil
+}
+
 // ValidateACRHost accepts only a bare Azure Container Registry host name.
 func ValidateACRHost(host string) error {
 	// Non-ASCII is refused first because lowercasing can fold it into ASCII.
@@ -21,8 +31,12 @@ func ValidateACRHost(host string) error {
 
 // ValidateConfig checks a preset's settings before they are saved or used.
 func ValidateConfig(preset string, cfg Config) error {
-	if preset == PresetACR {
+	switch {
+	case preset == PresetACR:
 		return ValidateACRHost(cfg.RegistryHost)
+	// An empty ECR region falls back to the cloud connection's, checked at mint.
+	case preset == PresetECR && cfg.Region != "":
+		return ValidateAWSRegion(cfg.Region)
 	}
 	return nil
 }

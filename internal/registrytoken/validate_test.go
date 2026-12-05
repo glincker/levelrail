@@ -46,3 +46,32 @@ func TestDefaultACRClientKeepsRedirectsOff(t *testing.T) {
 		t.Fatal("redirects must not be followed")
 	}
 }
+
+func TestValidateAWSRegion(t *testing.T) {
+	for _, r := range []string{"us-east-1", "ap-southeast-7", "us-gov-west-1", "cn-north-1", "us-isob-east-1", "eusc-de-east-1"} {
+		if err := ValidateAWSRegion(r); err != nil {
+			t.Errorf("%q refused: %v", r, err)
+		}
+	}
+	for _, r := range []string{"", "us-east-1.evil.example", "evil.example/", "evil.example#", "u@evil", "us-east-1:443", "us-east-1.", "127.0.0.1", "US-EAST-1", "us-east-1\n"} {
+		if err := ValidateAWSRegion(r); err == nil {
+			t.Errorf("%q accepted", r)
+		}
+	}
+}
+
+func TestECRMintRefusesBadRegion(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("unexpected request")
+	}))
+	defer srv.Close()
+	e := &ECR{Client: srv.Client(), Endpoint: srv.URL}
+	for secret, cfg := range map[string]Config{
+		`{"access_key_id":"AKIATEST","secret_access_key":"s"}`:                          {Region: "evil.example/x"},
+		`{"access_key_id":"AKIATEST","secret_access_key":"s","region":"evil.example#"}`: {},
+	} {
+		if _, err := e.Mint(context.Background(), secret, cfg); err == nil {
+			t.Errorf("expected refusal for %+v", cfg)
+		}
+	}
+}
