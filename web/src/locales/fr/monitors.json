@@ -167,6 +167,19 @@
         "resolution": "Résolution",
         "action_items": "Actions à mener"
       }
+    },
+    "page": {
+      "allStates": "Tous les états",
+      "allSources": "Toutes les sources",
+      "stateFilter": "État",
+      "sourceFilter": "Source",
+      "search": "Rechercher par titre",
+      "back": "Retour aux incidents",
+      "unavailable": "Les incidents ne sont pas disponibles pour votre compte.",
+      "source": {
+        "alert": "Alerte",
+        "monitor": "Moniteur"
+      }
     }
   }
 }

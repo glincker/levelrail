@@ -8,6 +8,7 @@ const glass = (name: NavIconName) => <NavGlassIcon name={name} />
 export type GlobalTo =
   | '/'
   | '/status'
+  | '/incidents'
   | '/apps'
   | '/deployments'
   | '/functions'
@@ -187,6 +188,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Alerts',
         to: '/alerts',
         icon: glass('Bell'),
+        alsoActive: ['/incidents'],
       },
     ],
   },
@@ -369,6 +371,7 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     glass('Lock'),
   ),
   folded('service-map', 'Service map', '/network/service-map', glass('Share2')),
+  folded('incidents', 'Incidents', '/incidents', glass('Activity')),
   folded('status', 'Status', '/status', glass('Activity')),
   folded('tags', 'Tags', '/tags', glass('List')),
   folded('variables', 'Variables', '/variables', glass('Braces')),

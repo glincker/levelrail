@@ -453,7 +453,8 @@
         "clusters": "Kubernetes",
         "keys": "キーとトークン",
         "team": "チーム",
-        "auditLog": "監査ログ"
+        "auditLog": "監査ログ",
+        "incidents": "インシデント"
       }
     },
     "pins": {

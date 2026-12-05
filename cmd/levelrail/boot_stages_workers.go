@@ -356,6 +356,7 @@ func (s *bootState) startAlerting() {
 		}
 	})
 	s.alertingEngine = alertingEngine
+	s.startAlertIncidents()
 }
 
 // startSchedulers starts the backup, task, sleep and housekeeping schedulers.
