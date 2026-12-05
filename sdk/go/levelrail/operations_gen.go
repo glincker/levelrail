@@ -1175,6 +1175,7 @@ var Operations = map[string]Operation{
 	"handleGetSecurityPolicy":                  {Method: "GET", Path: "/api/v1/security/policy", HasBody: false, Stream: false},
 	"handleGetServerAddress":                   {Method: "GET", Path: "/api/v1/system/server-address", HasBody: false, Stream: false},
 	"handleGetServerProfile":                   {Method: "GET", Path: "/api/v1/settings/server-profile", HasBody: false, Stream: false},
+	"handleGetServiceMap":                      {Method: "GET", Path: "/api/v1/service-map", HasBody: false, Stream: false},
 	"handleGetServiceRuntime":                  {Method: "GET", Path: "/api/v1/apps/{name}/services/{service}/runtime", HasBody: false, Stream: false},
 	"handleGetServiceTemplate":                 {Method: "GET", Path: "/api/v1/service-templates/{id}", HasBody: false, Stream: false},
 	"handleGetSetupGuide":                      {Method: "GET", Path: "/api/v1/setup/guide", HasBody: false, Stream: false},

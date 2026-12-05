@@ -2813,6 +2813,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/alert-routes/preview | AbilityRead | handlePreviewAlertRoutes |
 | PUT | /api/v1/alert-routes/{id} | AbilityWrite | handleUpdateAlertRoute |
 | DELETE | /api/v1/alert-routes/{id} | AbilityWrite | handleDeleteAlertRoute |
+| GET | /api/v1/service-map | AbilityRead | handleGetServiceMap |
 | POST | /mcp | Public |  |
 
 ## See also
