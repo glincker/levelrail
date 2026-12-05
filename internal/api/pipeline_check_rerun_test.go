@@ -102,34 +102,81 @@ func TestCheckRerun_WriterRerunsOnceAcrossRedelivery(t *testing.T) {
 	}
 }
 
-func TestCheckRerun_ForkKeepsIsolationAndNeedsOptIn(t *testing.T) {
+func TestCheckRerun_ForkAndHeldRefused(t *testing.T) {
 	f, old := newCheckRerunFixture(t, store.PipelineIsolationFork)
 	f.gh.pr = prCmdOpenPR("evil/web", "main")
+	if err := f.db.SetGitSourcePRCommentCommandsForks(context.Background(), "web", true); err != nil {
+		t.Fatal(err)
+	}
 	f.rerequest("octo", f.secret, "d1")
 	if got := len(checkRuns(t, f)); got != 1 {
-		t.Fatalf("fork rerun without opt-in: runs = %d", got)
+		t.Fatalf("fork rerun: runs = %d", got)
 	}
-	gs, err := f.db.GetGitSource(context.Background(), "web")
-	if err != nil {
+	if _, err := f.db.ExecContext(context.Background(), `UPDATE pipeline_runs SET isolation = '', hold_state = ? WHERE id = ?`, store.HoldPending, old.ID); err != nil {
 		t.Fatal(err)
 	}
-	if err := f.db.SetGitSourcePRCommentCommandsForks(context.Background(), gs.ServiceName, true); err != nil {
-		t.Fatal(err)
-	}
-	// Forget the claim so the same body counts as a later rerequest.
 	if _, err := f.db.ExecContext(context.Background(), `DELETE FROM pr_comment_commands`); err != nil {
 		t.Fatal(err)
 	}
-	f.rerequest("octo", f.secret, "d3")
-	runs := checkRuns(t, f)
-	if len(runs) != 2 {
-		t.Fatalf("fork rerun with opt-in: runs = %d", len(runs))
+	f.gh.pr = prCmdOpenPR("org/web", "main")
+	f.rerequest("octo", f.secret, "d2")
+	if got := len(checkRuns(t, f)); got != 1 {
+		t.Fatalf("held rerun: runs = %d", got)
 	}
-	for _, r := range runs {
-		if r.ID != old.ID && r.Isolation != store.PipelineIsolationFork {
-			t.Errorf("fork rerun isolation = %q", r.Isolation)
+}
+
+func TestCheckRerun_NonPullRequestRunsRefused(t *testing.T) {
+	for _, trigger := range []string{pipeline.TriggerPush, pipeline.TriggerManual, pipeline.TriggerWebhook, pipeline.TriggerSchedule} {
+		f, old := newCheckRerunFixture(t, "")
+		if _, err := f.db.ExecContext(context.Background(), `UPDATE pipeline_runs SET trigger_kind = ? WHERE id = ?`, trigger, old.ID); err != nil {
+			t.Fatal(err)
+		}
+		f.rerequest("octo", f.secret, "d1")
+		f.rerequestSuite("octo", "s1")
+		if got := len(checkRuns(t, f)); got != 1 {
+			t.Errorf("%s: runs = %d, want 1", trigger, got)
+		}
+		p, err := f.db.GetPipeline(context.Background(), old.PipelineID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.rt.pipelineRunner.(checkRerunner).RerunFromCheck(context.Background(), old.ID, "me", "main", p); err == nil {
+			t.Errorf("%s: engine accepted the rerun", trigger)
 		}
 	}
+}
+
+func TestCheckRerun_SuiteIgnoresRunsWithoutChecks(t *testing.T) {
+	f, old := newCheckRerunFixture(t, "")
+	if _, err := f.db.ExecContext(context.Background(), `DELETE FROM pipeline_run_checks WHERE run_id = ?`, old.ID); err != nil {
+		t.Fatal(err)
+	}
+	f.rerequestSuite("octo", "s1")
+	if got := len(checkRuns(t, f)); got != 1 {
+		t.Fatalf("suite rerun without checks: runs = %d", got)
+	}
+	if err := f.db.SetPipelineRunCheck(context.Background(), old.ID, "test", 55, "x"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.db.ExecContext(context.Background(), `DELETE FROM pr_comment_commands`); err != nil {
+		t.Fatal(err)
+	}
+	f.rerequestSuite("octo", "s2")
+	if got := len(checkRuns(t, f)); got != 2 {
+		t.Fatalf("suite rerun with checks: runs = %d", got)
+	}
+}
+
+func (f *prCmdFixture) rerequestSuite(sender, delivery string) {
+	body, _ := json.Marshal(map[string]any{
+		"action": "rerequested", "check_suite": map[string]any{"id": 9, "head_sha": "sha1"},
+		"sender": map[string]any{"login": sender, "type": "User"}, "repository": map[string]any{"full_name": "org/web"},
+	})
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/webhooks/github/web", bytes.NewReader(body))
+	req.Header.Set("X-GitHub-Event", "check_suite")
+	req.Header.Set("X-GitHub-Delivery", delivery)
+	req.Header.Set("X-Hub-Signature-256", sign([]byte(f.secret), body))
+	f.rt.Handler().ServeHTTP(httptest.NewRecorder(), req)
 }
 
 func TestRequiredChecks_ListsNamesAndWarnsOnRename(t *testing.T) {

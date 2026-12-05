@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/prcommand"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
@@ -21,6 +22,7 @@ type checkRerunner interface {
 type checkRerunStore interface {
 	GetPipelineRunByCheck(ctx context.Context, app string, checkID int64) (store.PipelineRun, error)
 	ListPipelineRunsForCommit(ctx context.Context, app, sha string, limit int) ([]store.PipelineRun, error)
+	ListCheckedPipelineRunsForCommit(ctx context.Context, app, sha, trigger string, limit int) ([]store.PipelineRun, error)
 	GetPipeline(ctx context.Context, id string) (store.Pipeline, error)
 }
 
@@ -82,7 +84,7 @@ func (rt *Router) handleCheckWebhook(ctx context.Context, name string, gs store.
 }
 
 // checkRerunTargets resolves a rerequest to runs: the run behind one check, or
-// the newest run of each pipeline on the suite's commit.
+// the newest pull request run with a check of each pipeline on the suite's commit.
 func checkRerunTargets(ctx context.Context, st checkRerunStore, name string, ev webhook.CheckRerunEvent) ([]store.PipelineRun, error) {
 	if ev.CheckRunID != 0 {
 		r, err := st.GetPipelineRunByCheck(ctx, name, ev.CheckRunID)
@@ -91,7 +93,7 @@ func checkRerunTargets(ctx context.Context, st checkRerunStore, name string, ev 
 		}
 		return []store.PipelineRun{r}, nil
 	}
-	runs, err := st.ListPipelineRunsForCommit(ctx, name, ev.HeadSHA, pipelineCommentRuns)
+	runs, err := st.ListCheckedPipelineRunsForCommit(ctx, name, ev.HeadSHA, pipeline.TriggerPullRequest, pipelineCommentRuns)
 	seen := map[string]bool{}
 	var out []store.PipelineRun
 	for _, r := range runs {
@@ -124,18 +126,17 @@ func (rt *Router) rerunFromCheck(ctx context.Context, name string, gs store.GitS
 		refuse(prRefusedBlocked, "no pipeline run matches this check")
 		return
 	}
-	latest, err := st.ListPipelineRunsForCommit(ctx, name, ev.HeadSHA, pipelineCommentRuns)
-	if err != nil {
-		refuse(prRefusedBlocked, "run history could not be loaded")
-		return
-	}
-	busy := map[string]bool{}
-	for _, r := range latest {
-		busy[r.PipelineID] = busy[r.PipelineID] || !store.IsPipelineTerminal(r.Status)
-	}
 	for _, r := range runs {
-		if busy[r.PipelineID] {
-			refuse(prRefusedBlocked, "this pipeline is already running for the commit")
+		if r.TriggerKind != pipeline.TriggerPullRequest || r.PRNumber <= 0 {
+			refuse(prRefusedBlocked, "only pull request runs can be rerun from a check")
+			continue
+		}
+		if r.Isolation == store.PipelineIsolationFork {
+			refuse(prRefusedFork, "")
+			continue
+		}
+		if r.HoldState != "" {
+			refuse(prRefusedBlocked, "the run is held or was rejected")
 			continue
 		}
 		p, err := st.GetPipeline(ctx, r.PipelineID)
@@ -143,33 +144,25 @@ func (rt *Router) rerunFromCheck(ctx context.Context, name string, gs store.GitS
 			refuse(prRefusedBlocked, "the pipeline is gone or disabled")
 			continue
 		}
-		base := gitSourceBranch(gs)
-		if r.PRNumber > 0 {
-			pr, err := rt.githubAppClient.GetPullRequest(ctx, inst, token, owner, repo, r.PRNumber)
-			if err != nil {
-				refuse(prRefusedPRLookup, "")
-				continue
-			}
-			if pr.State != "open" || pr.Merged {
-				refuse(prRefusedPRNotOpen, "")
-				continue
-			}
-			if !strings.EqualFold(pr.BaseRepoFullName, owner+"/"+repo) {
-				refuse(prRefusedRepoMismatch, "")
-				continue
-			}
-			fork := !strings.EqualFold(pr.HeadRepoFullName, pr.BaseRepoFullName)
-			// A fork's code must never run under a level recorded as same-repository.
-			if (fork || r.Isolation == store.PipelineIsolationFork) && (!gs.PRCommentCommandsForks || r.Isolation != store.PipelineIsolationFork) {
-				refuse(prRefusedFork, "")
-				continue
-			}
-			base = pr.BaseRef
-		} else if r.Isolation == store.PipelineIsolationFork {
+		pr, err := rt.githubAppClient.GetPullRequest(ctx, inst, token, owner, repo, r.PRNumber)
+		if err != nil {
+			refuse(prRefusedPRLookup, "")
+			continue
+		}
+		if pr.State != "open" || pr.Merged {
+			refuse(prRefusedPRNotOpen, "")
+			continue
+		}
+		if !strings.EqualFold(pr.BaseRepoFullName, owner+"/"+repo) {
+			refuse(prRefusedRepoMismatch, "")
+			continue
+		}
+		// A fork's code must never run under a level recorded as same-repository.
+		if !strings.EqualFold(pr.HeadRepoFullName, pr.BaseRepoFullName) {
 			refuse(prRefusedFork, "")
 			continue
 		}
-		next, err := rerunner.RerunFromCheck(ctx, r.ID, prCommentActorTmpl+ev.Sender, base, p)
+		next, err := rerunner.RerunFromCheck(ctx, r.ID, prCommentActorTmpl+ev.Sender, pr.BaseRef, p)
 		if err != nil {
 			log.Warn("api: check rerequest: rerun failed", slog.String("run_id", r.ID), slog.String("error", err.Error()))
 			refuse(prRefusedBlocked, "the run could not be started")
