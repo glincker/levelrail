@@ -27,6 +27,7 @@ const (
 	msgAgentDisabled    = "agent access is disabled by an administrator"
 	msgAgentModeLimit   = "agent access is limited by the current AI control mode"
 	msgAgentEnvLimit    = "agent access is not allowed in this environment"
+	msgAgentNoPosture   = "agents cannot read the instance encryption view"
 	msgAgentNoApprove   = "agents cannot decide approvals, a human must"
 	msgAgentNoSelfAdmin = "agents cannot change AI control settings"
 	msgAgentNoSafety    = "agents cannot change safety runtime settings"
@@ -35,6 +36,7 @@ const (
 
 // agentRefusedRoutes are human sign-offs and safeguard changes, keyed by mux pattern so no path spelling can slip past.
 var agentRefusedRoutes = refusedRoutes(map[string][]string{
+	msgAgentNoPosture: {"GET /api/v1/security/encryption"},
 	msgAgentNoApprove: {
 		"POST /api/v1/deploy-approvals/{id}/approve",
 		"POST /api/v1/apps/{name}/repairs/{id}/approve",

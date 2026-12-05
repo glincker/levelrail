@@ -2170,6 +2170,7 @@ var Operations = map[string]Operation{
 	"handleSearchSuggest":                      {Method: "GET", Path: "/api/v1/search/suggest", HasBody: false, Stream: false},
 	"handleSearchUsage":                        {Method: "POST", Path: "/api/v1/search/usage", HasBody: true, Stream: false},
 	"handleSecurityAdvisories":                 {Method: "GET", Path: "/api/v1/security/advisories", HasBody: false, Stream: false},
+	"handleSecurityEncryption":                 {Method: "GET", Path: "/api/v1/security/encryption", HasBody: false, Stream: false},
 	"handleSecurityFindings":                   {Method: "GET", Path: "/api/v1/security/findings", HasBody: false, Stream: false},
 	"handleSecurityPosture":                    {Method: "GET", Path: "/api/v1/security/posture", HasBody: false, Stream: false},
 	"handleSecurityReachability":               {Method: "GET", Path: "/api/v1/security/reachability", HasBody: false, Stream: false},
