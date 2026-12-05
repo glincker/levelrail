@@ -969,5 +969,32 @@
       "health_liveness_timeout": "Liveness タイムアウト",
       "health_liveness_failures": "Liveness 失敗しきい値"
     }
+  },
+  "delivery": {
+    "title": "デリバリー指標",
+    "window": "期間",
+    "unknown": "不明",
+    "failed": "デリバリー指標を読み込めませんでした。",
+    "truncated": "古いデプロイは除外されています。{{date}} 以降を集計。",
+    "samples_one": "サンプル {{count}} 件",
+    "samples_other": "サンプル {{count}} 件",
+    "perDay": "1日あたり {{value}}",
+    "frequency": "デプロイ頻度",
+    "leadTime": "リードタイム",
+    "failureRate": "変更失敗率",
+    "restore": "復旧時間",
+    "windows": {
+      "7d": "7日間",
+      "30d": "30日間",
+      "90d": "90日間"
+    },
+    "reason": {
+      "no_finished_deploys": "完了したデプロイがありません",
+      "not_enough_samples": "サンプルが不足しています",
+      "commit_time_unknown": "コミット時刻の記録がありません",
+      "no_failures": "失敗した変更はありません",
+      "not_restored_yet": "まだ復旧していません",
+      "window_too_short": "期間が短すぎます"
+    }
   }
 }
