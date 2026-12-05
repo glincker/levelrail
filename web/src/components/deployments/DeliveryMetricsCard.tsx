@@ -42,7 +42,8 @@ export function DeliveryMetricsCard({
       hint: t('delivery.samples', { count: metric.samples }),
     }
   }
-  const duration = (seconds: number) => formatDurationMs(seconds * 1000)
+  const duration = (seconds: number) =>
+    formatDurationMs(seconds * 1000) ?? t('delivery.unknown')
 
   const tiles = [
     {
