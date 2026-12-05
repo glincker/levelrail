@@ -88,6 +88,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"POST /api/v1/auth/session-links/preview":        "authenticated by the single-use session-link token in the body, rate limited, read only",
 	"GET /api/v1/auth/session-links/{token}/consume": "retired form, always answers 405",
 	"GET /.well-known/jwks.json":                     "pipeline OIDC verification key set, meant to be fetched by AWS/GCP/Vault with no session; answers 404 rather than 401 when OIDC is unconfigured (router.go's oidcJWKS is nil), which leaks nothing either",
+	"POST /api/v1/github-app/webhook":                "authenticated by the HMAC signature of the GitHub App webhook secret, rate limited per IP",
 	"POST /api/v1/webhooks/github/{name}":            "authenticated by the HMAC signature of the app's webhook secret",
 	"POST /api/v1/hooks/stacks/{name}/sync":          "authenticated by the HMAC SHA-256 signature or GitLab token of the stack's sync webhook secret, uniform 404 on any mismatch, rate limited",
 	"POST /api/v1/hooks/stacks/{name}/refresh":       "authenticated by the HMAC SHA-256 signature or GitLab token of the stack's sync webhook secret, uniform 404 on any mismatch, rate limited",

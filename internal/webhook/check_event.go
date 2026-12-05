@@ -15,6 +15,8 @@ type CheckRerunEvent struct {
 	Sender       string
 	SenderType   string
 	RepoFullName string
+	// InstallationID is set on GitHub App deliveries only.
+	InstallationID int64
 }
 
 // ErrCheckFieldsMissing is returned when a rerequest lacks a required field.
@@ -48,11 +50,14 @@ func ParseCheckEvent(body []byte) (CheckRerunEvent, error) {
 		Repository struct {
 			FullName string `json:"full_name"`
 		} `json:"repository"`
+		Installation struct {
+			ID int64 `json:"id"`
+		} `json:"installation"`
 	}
 	if err := json.Unmarshal(body, &p); err != nil {
 		return CheckRerunEvent{}, err
 	}
-	ev := CheckRerunEvent{Action: p.Action, Sender: p.Sender.Login, SenderType: p.Sender.Type, RepoFullName: p.Repository.FullName}
+	ev := CheckRerunEvent{Action: p.Action, Sender: p.Sender.Login, SenderType: p.Sender.Type, RepoFullName: p.Repository.FullName, InstallationID: p.Installation.ID}
 	if ev.Action != "rerequested" {
 		return ev, nil
 	}

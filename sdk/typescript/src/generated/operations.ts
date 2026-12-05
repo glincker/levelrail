@@ -1473,6 +1473,7 @@ export const operations = {
   handleListGitHubAppRepos: ["GET","/api/v1/github-app/repos",0,0],
   handleListGitHubAppBranches: ["GET","/api/v1/github-app/repos/{owner}/{repo}/branches",0,0],
   handleUseGitHubRepoAsSource: ["POST","/api/v1/github-app/repos/{owner}/{repo}/use-as-source",1,0],
+  handleGitHubAppWebhook: ["POST","/api/v1/github-app/webhook",1,0],
   GitConnectCallbackGetapiv1gitlabappcallback: ["GET","/api/v1/gitlab-app/callback",0,0],
   StartGitConnectGetapiv1gitlabappconnect: ["GET","/api/v1/gitlab-app/connect",0,0],
   handleLiveBadges: ["GET","/api/v1/go-live/status",0,0],

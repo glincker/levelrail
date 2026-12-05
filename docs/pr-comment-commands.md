@@ -34,7 +34,22 @@ With comment commands on, GitHub's **Re-run** buttons on a Levelrail check or ch
 - A check suite re-run only considers pull request runs that posted a check.
 - Refusals are written to the audit log. The run records why it exists in `rerun_note`.
 
-GitHub sends the `rerequested` events only to the GitHub App that created the check, never to a repository webhook. In the GitHub App settings, turn the webhook on, set its URL to the app's webhook URL (`/api/v1/webhooks/github/{name}`) and its secret to that app's webhook secret, grant **Checks: read and write**, and subscribe to **Check run** and **Check suite**. A GitHub App has a single webhook URL, so this currently serves one app per GitHub App.
+GitHub sends the `rerequested` events only to the GitHub App that created the check, never to a repository webhook. Levelrail receives them on the App's own webhook, `/api/v1/github-app/webhook`, which serves every app connected through that GitHub App.
+
+- The delivery must be signed with the App's webhook secret. With no connected App or no stored secret, every delivery is rejected.
+- Only `check_run` and `check_suite` re-run requests are acted on. Other events are acknowledged and dropped.
+- The apps are chosen by installation and repository together: the installation must be the one that covers the repository owner, and the app's git source must be that repository. Each app still needs comment commands on.
+- A repeated delivery id or body is ignored for the webhook replay window. To retry after a failed permission lookup, wait for the window to pass and redeliver.
+
+### Existing connections
+
+A GitHub App registered from Levelrail now has this webhook on. For an App registered earlier, open the App's settings on GitHub and:
+
+1. Under **Webhook**, turn **Active** on and set the URL to `https://<your control plane domain>/api/v1/github-app/webhook`.
+2. Set the webhook secret to the App's webhook secret. GitHub never shows a stored secret again, so if you do not have it, set a new one on GitHub, then disconnect and reconnect the App manually in Levelrail with that value.
+3. Grant **Checks: read and write** and subscribe to **Check run** and **Check suite**.
+
+`levelrail-cli github-app status` shows the webhook URL and whether a secret is stored. It cannot tell whether the webhook is active on GitHub.
 
 ## Turn it on
 

@@ -4994,6 +4994,8 @@ type GitHubAppStatusResource struct {
 	AccountLogin       string `json:"account_login,omitempty"`
 	CreatedAt          string `json:"created_at,omitempty"`
 	BaseURL            string `json:"base_url,omitempty"`
+	WebhookURL         string `json:"webhook_url,omitempty"`
+	WebhookReady       bool   `json:"webhook_ready"`
 }
 
 // StaticSiteResource mirrors internal/api's staticSiteResource

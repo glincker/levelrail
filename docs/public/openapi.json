@@ -115201,7 +115201,7 @@
         "x-required-ability": "root"
       },
       "get": {
-        "description": "GitHub App connection: routes that read or change the connection are AbilityRoot, since an installed app can read private repos. register/start, callback and installed are full-page browser navigations; the session cookie is implicitly root.  Repo and branch listing is AbilityReadSensitive; use-as-source is AbilityWriteSensitive like git-source.\n\nRequires the `root` ability.",
+        "description": "Requires the `root` ability.",
         "operationId": "handleGetGitHubAppStatus",
         "responses": {
           "200": {
@@ -115260,7 +115260,7 @@
             ]
           }
         ],
-        "summary": "GitHub App connection: routes that read or change the connection are AbilityRoot, since an installed app can read private repos.",
+        "summary": "Get Git Hub App Status",
         "tags": [
           "Git Provider Apps"
         ],
@@ -116013,6 +116013,58 @@
           "Git Provider Apps"
         ],
         "x-required-ability": "write:sensitive"
+      }
+    },
+    "/api/v1/github-app/webhook": {
+      "post": {
+        "description": "GitHub App connection: routes that read or change the connection are AbilityRoot, since an installed app can read private repos. register/start, callback and installed are full-page browser navigations; the session cookie is implicitly root.  Repo and branch listing is AbilityReadSensitive; use-as-source is AbilityWriteSensitive like git-source. App webhook: unauthenticated because GitHub cannot present a session; the App's HMAC signature stands in.\n\nNo authentication required.",
+        "operationId": "handleGitHubAppWebhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "GitHub App connection: routes that read or change the connection are AbilityRoot, since an installed app can read private repos.",
+        "tags": [
+          "Git Provider Apps"
+        ]
       }
     },
     "/api/v1/gitlab-app/callback": {
