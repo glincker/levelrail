@@ -59,6 +59,8 @@ var demoReadDenylist = []string{
 	"/api/v1/migration/takeover/runs",
 	"/api/v1/migration/takeover/runs/{run}",
 	"/api/v1/security/host-hardening",
+	// Instance wide encryption state: domains, nodes, targets and key storage.
+	"/api/v1/security/encryption",
 	// Connected cluster records and live reads.
 	"/api/v1/clusters",
 	"/api/v1/clusters/{name}",

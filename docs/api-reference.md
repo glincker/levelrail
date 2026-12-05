@@ -358,6 +358,7 @@ Endpoints for:
 | POST | /api/v1/auth/sign-in-links | AbilityRead | handleMintSignInLink |
 | POST | /api/v1/auth/session-links/preview | Public | handlePreviewSessionLink |
 | GET | /api/v1/security/host-hardening | AbilityRoot | handleHostHardening |
+| GET | /api/v1/security/encryption | AbilityRoot | handleSecurityEncryption |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |

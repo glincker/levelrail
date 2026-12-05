@@ -7,6 +7,7 @@ import "net/http"
 func (rt *Router) registerSecurityRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/security/posture", rt.requireAbility(AbilityRead, rt.handleSecurityPosture))
 	mux.HandleFunc("GET /api/v1/security/host-hardening", rt.requireAbility(AbilityRoot, rt.handleHostHardening))
+	mux.HandleFunc("GET /api/v1/security/encryption", rt.requireAbility(AbilityRoot, rt.handleSecurityEncryption))
 	mux.HandleFunc("GET /api/v1/security/advisories", rt.requireAbility(AbilityRead, rt.handleSecurityAdvisories))
 	mux.HandleFunc("GET /api/v1/security/reachability", rt.requireAbility(AbilityRoot, rt.handleSecurityReachability))
 	mux.HandleFunc("GET /api/v1/security/policy", rt.requireAbility(AbilityRead, rt.handleGetSecurityPolicy))

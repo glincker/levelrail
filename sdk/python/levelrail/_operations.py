@@ -2179,6 +2179,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleSearchSuggest": Operation("GET", "/api/v1/search/suggest", False, False),
     "handleSearchUsage": Operation("POST", "/api/v1/search/usage", True, False),
     "handleSecurityAdvisories": Operation("GET", "/api/v1/security/advisories", False, False),
+    "handleSecurityEncryption": Operation("GET", "/api/v1/security/encryption", False, False),
     "handleSecurityFindings": Operation("GET", "/api/v1/security/findings", False, False),
     "handleSecurityPosture": Operation("GET", "/api/v1/security/posture", False, False),
     "handleSecurityReachability": Operation("GET", "/api/v1/security/reachability", False, False),

@@ -10,7 +10,8 @@
       "compliance": "Compliance",
       "exposure": "Exposition",
       "advisories": "Sicherheitshinweise",
-      "server": "Server"
+      "server": "Server",
+      "encryption": "Verschlüsselung"
     },
     "loadError": "Das Sicherheitscenter konnte nicht geladen werden.",
     "retry": "Erneut versuchen"
@@ -573,6 +574,104 @@
       "updates_enable": "Automatische Updates einschalten",
       "updates_verify": "Einrichtung der automatischen Updates prüfen",
       "updates_inspect": "Automatische Sicherheitsupdates selbst prüfen"
+    }
+  },
+  "encryption": {
+    "description": "Was gerade verschlüsselt ist, aus dem laufenden Zustand gelesen. Unbekannt heißt: Ein Schutz kann eingerichtet sein, aber nichts hier belegt ihn.",
+    "loadError": "Der Verschlüsselungsstatus konnte nicht geladen werden.",
+    "empty": "Für diesen Pfad gibt es nichts zu melden.",
+    "open": "Einstellungen öffnen",
+    "expires": "Zertifikat läuft am {{date}} ab",
+    "more": "{{count}} weitere nicht angezeigt",
+    "states": {
+      "encrypted": "Verschlüsselt",
+      "not_encrypted": "Nicht verschlüsselt",
+      "unknown": "Unbekannt"
+    },
+    "sections": {
+      "access": "Dashboard- und API-Zugriff",
+      "ingress": "Ingress-Zertifikate der Apps",
+      "agents": "Steuerungsebene zu Agenten",
+      "mesh": "App-Verkehr zwischen Knoten",
+      "same_host": "App-Verkehr auf demselben Host",
+      "databases": "Datenbankverbindungen",
+      "backups": "Backup-Ziele",
+      "secrets": "Gespeicherte Geheimnisse"
+    },
+    "items": {
+      "request": "Diese Verbindung",
+      "same_host": "Apps auf einem Host",
+      "values": "Gespeicherte Geheimniswerte",
+      "master_key": "Hauptschlüssel"
+    },
+    "aspects": {
+      "transport": "Transport",
+      "contents": "Inhalt",
+      "values": "Werte",
+      "master_key": "Schlüssel"
+    },
+    "reasons": {
+      "source_unavailable": "Die Daten für diesen Abschnitt konnten nicht gelesen werden.",
+      "access_tls": "Diese Anfrage hat die Steuerungsebene über TLS erreicht.",
+      "access_tls_local_proxy": "Ein TLS-Proxy auf demselben Host hat diese Anfrage über HTTPS empfangen.",
+      "access_tls_remote_proxy": "Ein vertrauenswürdiger Proxy meldet HTTPS vom Client, aber der Abschnitt vom Proxy zur Steuerungsebene wird nicht beobachtet.",
+      "access_plain": "Diese Anfrage hat die Steuerungsebene über unverschlüsseltes HTTP erreicht.",
+      "ingress_proxy_verified": "Eine aktuelle Prüfung hat diese Domain über Ihren Proxy erreicht und ein nicht abgelaufenes Zertifikat gesehen. Der Abschnitt vom Proxy zum Ingress ist nicht abgedeckt.",
+      "ingress_proxy_unverified": "TLS endet an einem Proxy und es ist keine aktuelle erfolgreiche Prüfung verzeichnet.",
+      "ingress_cert_acme": "Ein Zertifikat einer Zertifizierungsstelle ist gespeichert. Diese Ansicht prüft nicht, was ausgeliefert wird.",
+      "ingress_cert_internal": "Ein selbstsigniertes Zertifikat des internen Ausstellers ist gespeichert. Clients können es nicht verifizieren, und diese Ansicht prüft nicht, was ausgeliefert wird.",
+      "ingress_cert_uploaded": "Ein hochgeladenes Zertifikat liegt vor. Diese Ansicht prüft nicht, was ausgeliefert wird.",
+      "ingress_cert_expired": "Das gespeicherte Zertifikat ist abgelaufen.",
+      "ingress_no_cert": "Für diese Domain ist kein Zertifikat gespeichert.",
+      "agent_mtls": "Der Agent ist über den Agentenkanal mit gegenseitigem TLS online.",
+      "agent_offline": "Der Knoten ist nicht online, daher kann sein Kanal nicht beobachtet werden.",
+      "agent_cert_problem": "Der Knoten ist online, aber sein verzeichnetes Zertifikat ist abgelaufen oder widerrufen.",
+      "mesh_off": "Das Knoten-Mesh ist aus, daher verschlüsselt die Plattform den Verkehr zwischen Knoten nicht.",
+      "mesh_handshake": "Aktueller WireGuard-Handshake mit dieser Gegenstelle. Nur Verkehr an Mesh-Adressen ist abgedeckt.",
+      "mesh_no_handshake": "Das Mesh ist an, aber es gibt keinen aktuellen Handshake mit dieser Gegenstelle.",
+      "same_host_isolated": "Apps auf einem Host kommunizieren über Docker-Bridge-Netze. Diese isolieren die Apps voneinander, verschlüsseln den Verkehr aber nicht.",
+      "db_no_tls_engine": "Diese Engine bietet hier keine TLS-Option.",
+      "db_tls_off": "TLS ist für diese Datenbank nicht aktiviert.",
+      "db_tls_optional": "TLS wird angeboten, aber unverschlüsselte Verbindungen werden weiterhin angenommen.",
+      "db_tls_configured": "TLS ist mit einem selbstsignierten Zertifikat konfiguriert. Laufende Verbindungen werden nicht geprüft, und Clients verschlüsseln, ohne den Server zu verifizieren.",
+      "db_external_plain": "Die Verbindung zu dieser externen Datenbank ist ohne TLS eingestellt.",
+      "db_external_configured": "Für diese externe Datenbank ist ein TLS-Modus gesetzt. Diese Ansicht prüft keine laufenden Verbindungen.",
+      "backup_tls_proven": "Der Endpunkt nutzt TLS oder SSH, und ein Backup oder eine Zielprüfung war dagegen erfolgreich.",
+      "backup_tls_configured": "Der Endpunkt nutzt TLS oder SSH, aber es ist kein erfolgreiches Backup und keine Zielprüfung verzeichnet.",
+      "backup_plain": "Der Endpunkt nutzt unverschlüsseltes HTTP.",
+      "backup_local": "Ein Verzeichnis auf dem Host: Es gibt keinen Netzwerktransport.",
+      "backup_scheme_unknown": "Der Transport lässt sich am Endpunkt nicht erkennen.",
+      "backup_sealed": "Der neueste erfolgreiche Datenbank-Dump auf diesem Ziel ist verschlüsselt. Volume-Archive und ältere Dumps sind nicht abgedeckt.",
+      "backup_seal_unproven": "Verschlüsselte Dumps sind an, aber auf diesem Ziel ist kein aktueller verschlüsselter Dump verzeichnet.",
+      "backup_unsealed": "Backup-Inhalte werden von der Plattform nicht verschlüsselt. Eine Verschlüsselung durch den Speicher ist hier nicht sichtbar.",
+      "secrets_sealed": "Gespeicherte Geheimniswerte werden verschlüsselt, bevor sie in die Datenbank geschrieben werden.",
+      "secrets_unconfigured": "Der Geheimnisspeicher ist auf dieser Steuerungsebene nicht konfiguriert.",
+      "key_wrapped": "Der ruhende Hauptschlüssel ist durch einen externen Schlüsseldienst verpackt.",
+      "key_plain": "Die Hauptschlüsseldatei auf dem Host ist nicht verpackt. Wer sie und die Datenbank lesen kann, kann entschlüsseln.",
+      "key_unknown": "Wie der Hauptschlüssel gespeichert ist, lässt sich nicht prüfen (zum Beispiel wenn er aus der Umgebung kommt)."
+    },
+    "fixes": {
+      "access_tls_remote_proxy": "Geben Sie dem Dashboard eine Domain, die der Ingress oder Ihr TLS-Proxy über HTTPS ausliefert, und öffnen Sie es nur darüber.",
+      "access_plain": "Geben Sie dem Dashboard eine Domain, die der Ingress oder Ihr TLS-Proxy über HTTPS ausliefert, und öffnen Sie es nur darüber.",
+      "ingress_proxy_unverified": "Fügen Sie die Domain hinzu, aktivieren Sie öffentliche Zertifikate (ACME) oder laden Sie eines hoch, und prüfen Sie dann das ausgelieferte Zertifikat mit einem Client.",
+      "ingress_cert_acme": "Fügen Sie die Domain hinzu, aktivieren Sie öffentliche Zertifikate (ACME) oder laden Sie eines hoch, und prüfen Sie dann das ausgelieferte Zertifikat mit einem Client.",
+      "ingress_cert_internal": "Fügen Sie die Domain hinzu, aktivieren Sie öffentliche Zertifikate (ACME) oder laden Sie eines hoch, und prüfen Sie dann das ausgelieferte Zertifikat mit einem Client.",
+      "ingress_cert_expired": "Fügen Sie die Domain hinzu, aktivieren Sie öffentliche Zertifikate (ACME) oder laden Sie eines hoch, und prüfen Sie dann das ausgelieferte Zertifikat mit einem Client.",
+      "ingress_no_cert": "Fügen Sie die Domain hinzu, aktivieren Sie öffentliche Zertifikate (ACME) oder laden Sie eines hoch, und prüfen Sie dann das ausgelieferte Zertifikat mit einem Client.",
+      "mesh_off": "Aktivieren Sie das Knoten-Mesh auf der Netzwerkseite (Neustart nötig) und erlauben Sie seinen UDP-Port zwischen den Hosts.",
+      "mesh_no_handshake": "Aktivieren Sie das Knoten-Mesh auf der Netzwerkseite (Neustart nötig) und erlauben Sie seinen UDP-Port zwischen den Hosts.",
+      "db_tls_off": "Aktivieren Sie TLS in den Datenbankeinstellungen. Wo ein optionaler Modus existiert, stellen Sie auf erforderlich um, sobald die Clients es unterstützen.",
+      "db_tls_optional": "Aktivieren Sie TLS in den Datenbankeinstellungen. Wo ein optionaler Modus existiert, stellen Sie auf erforderlich um, sobald die Clients es unterstützen.",
+      "backup_tls_configured": "Verwenden Sie für dieses Ziel einen https-, SFTP- oder https-WebDAV-Endpunkt und führen Sie dann ein Backup oder eine Zielprüfung aus.",
+      "backup_plain": "Verwenden Sie für dieses Ziel einen https-, SFTP- oder https-WebDAV-Endpunkt und führen Sie dann ein Backup oder eine Zielprüfung aus.",
+      "backup_scheme_unknown": "Verwenden Sie für dieses Ziel einen https-, SFTP- oder https-WebDAV-Endpunkt und führen Sie dann ein Backup oder eine Zielprüfung aus.",
+      "backup_unsealed": "Aktivieren Sie verschlüsselte Dumps für dieses Ziel. Das gilt nur für neue Datenbank-Dumps.",
+      "key_plain": "Verpacken Sie den Hauptschlüssel mit einem externen Schlüsseldienst (siehe Sicherheitsdokumentation).",
+      "key_unknown": "Verpacken Sie den Hauptschlüssel mit einem externen Schlüsseldienst (siehe Sicherheitsdokumentation).",
+      "agent_offline": "Prüfen Sie den Agenten auf diesem Knoten.",
+      "agent_cert_problem": "Erneuern Sie das Agentenzertifikat oder registrieren Sie den Agenten neu.",
+      "db_external_plain": "Ändern Sie den TLS-Modus der externen Datenbank.",
+      "backup_seal_unproven": "Führen Sie ein Datenbank-Backup auf dieses Ziel aus."
     }
   }
 }
