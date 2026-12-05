@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.5.21](https://github.com/glincker/levelrail/compare/v1.5.20...v1.5.21) (2026-12-05)
+
+
+### Features
+
+* let a desktop app run and manage Levelrail in a local VM ([#1882](https://github.com/glincker/levelrail/issues/1882)) ([10c4f45](https://github.com/glincker/levelrail/commit/10c4f45cd65ef753a1b253f4803c4cb0b276420a))
+
+
+### Bug Fixes
+
+* keep non version release tags out of release checks and the agent installer ([#1878](https://github.com/glincker/levelrail/issues/1878)) ([66cae51](https://github.com/glincker/levelrail/commit/66cae510054c22812a1a2a077adb5cb63411084a))
+
+
+### Documentation
+
+* add the Glama MCP server badge to the README ([#1877](https://github.com/glincker/levelrail/issues/1877)) ([812450f](https://github.com/glincker/levelrail/commit/812450f72df83c31d5d56b3ca1cdca4c7ce304d6))
+
 ## [1.5.20](https://github.com/glincker/levelrail/compare/v1.5.19...v1.5.20) (2026-12-04)
 
 
