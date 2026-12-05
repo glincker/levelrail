@@ -20,7 +20,7 @@ type SleepSchedule struct {
 var (
 	// ErrSleepScheduleNotFound means no schedule has that id.
 	ErrSleepScheduleNotFound = errors.New("store: sleep schedule not found")
-	// ErrSleepScheduleExists means the name is taken.
+	// ErrSleepScheduleExists means this creator already has the name.
 	ErrSleepScheduleExists = errors.New("store: a sleep schedule with this name exists")
 )
 

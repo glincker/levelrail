@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"slices"
 	"strings"
 	"time"
@@ -168,7 +169,8 @@ func (rt *Router) handleCreateSleepSchedule(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusForbidden, "sleep schedules must be created by a person or a regular API token")
 		return
 	}
-	var in sleepScheduleResource
+	// Preset, so only an explicit false creates a disabled schedule.
+	in := sleepScheduleResource{Enabled: true}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
@@ -212,7 +214,7 @@ func (rt *Router) handleCreateSleepSchedule(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if err := st.CreateSleepSchedule(r.Context(), s); errors.Is(err, store.ErrSleepScheduleExists) {
-		writeError(w, http.StatusConflict, "a sleep schedule with this name exists")
+		writeError(w, http.StatusConflict, "you already have a sleep schedule with this name")
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: create sleep schedule", err)
@@ -263,6 +265,9 @@ func (rt *Router) scheduleActor(ctx context.Context, principalType, principalID 
 		if rt.accountDisabled(ctx, principalID) {
 			return sleepActor{}, errors.New("the creator's account is disabled")
 		}
+		if err := rt.scheduleAccessRefusal(ctx, principalID, ""); err != nil {
+			return sleepActor{}, err
+		}
 		c.abilities = user.Abilities
 	case store.PrincipalTypeToken:
 		rec, err := rt.tokens.GetAPITokenByID(ctx, principalID)
@@ -274,6 +279,9 @@ func (rt *Router) scheduleActor(ctx context.Context, principalType, principalID 
 		}
 		if gone, err := rt.tokenOwnerGone(ctx, rec); err != nil || gone {
 			return sleepActor{}, errors.Join(errors.New("the creator token's owner is gone or disabled"), err)
+		}
+		if err := rt.scheduleAccessRefusal(ctx, rec.OwnerUserID, rec.ID); err != nil {
+			return sleepActor{}, err
 		}
 		rec.Abilities = rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities)
 		if err := rt.bindAgent(ctx, rec); err != nil || rec.AgentID != "" {
@@ -296,6 +304,41 @@ func (rt *Router) scheduleActor(ctx context.Context, principalType, principalID 
 		return err == nil && ok
 	}
 	return a, nil
+}
+
+// scheduleAccessRefusal applies the network and second factor rules a call with no client address
+// or sign-in would face. tokenID is empty when the creator is the user.
+func (rt *Router) scheduleAccessRefusal(ctx context.Context, userID, tokenID string) error {
+	if s := rt.tokenNetworkDB(); s != nil && tokenID != "" {
+		list, err := s.GetAPITokenNetworks(ctx, tokenID)
+		if err != nil {
+			return fmt.Errorf("read creator token networks: %w", err)
+		}
+		if len(list) > 0 {
+			return errors.New("the creator token is limited to allowed networks, and a scheduled action has no client address")
+		}
+	}
+	if rt.accessPolicy == nil || userID == "" {
+		return nil
+	}
+	rules, err := rt.effectiveRules(ctx, userID)
+	if err != nil {
+		return fmt.Errorf("read session policy: %w", err)
+	}
+	if !rules.IPAllowed(netip.Addr{}) {
+		return errors.New("the session policy limits network addresses, and a scheduled action has no client address")
+	}
+	// A bearer token is not asked for a second factor; a person is.
+	if tokenID == "" && rules.RequireMFA {
+		ok, err := rt.hasSecondFactor(ctx, userID)
+		if err != nil {
+			return fmt.Errorf("read second factor: %w", err)
+		}
+		if !ok {
+			return errors.New("the session policy requires two-factor sign-in and the creator has none")
+		}
+	}
+	return nil
 }
 
 // runScheduledItem performs one item without a request: apps use the single route's handler,

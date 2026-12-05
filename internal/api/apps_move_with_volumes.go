@@ -218,6 +218,9 @@ func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fro
 		return
 	}
 	if rt.runMoveStep(ctx, steps, moveID, "stop_app", func() error {
+		if err := rt.endSleepOnHandStop(ctx, serviceName); err != nil {
+			return err
+		}
 		if err := rt.apps.UpdateServiceSuspended(ctx, serviceName, true); err != nil {
 			return err
 		}

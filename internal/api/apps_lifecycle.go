@@ -172,3 +172,37 @@ func (rt *Router) endSleepOnHandStop(ctx context.Context, name string) error {
 	}
 	return rt.appSleep.SetAppSleeping(ctx, name, false, time.Now())
 }
+
+// wakeHold names why name must stay down: an expiry stopped it or a move owns it. Empty code allows.
+func (rt *Router) wakeHold(ctx context.Context, name string) (code, detail string, err error) {
+	if st, ok := rt.apps.(appExpiryStore); ok {
+		e, err := st.GetAppExpiry(ctx, name)
+		if err != nil {
+			return "", "", err
+		}
+		if e != nil && e.StoppedAt != "" && e.KeptReason == "" {
+			return "expired", "the app expired; clear or extend its expiry, then start it", nil
+		}
+	}
+	const moving = "a move of this app is in progress"
+	if rt.appVolumeMoves != nil {
+		moves, err := rt.appVolumeMoves.ListAppVolumeMoves(ctx, name)
+		if err != nil {
+			return "", "", err
+		}
+		// Newest first; an older row left running by a crash is superseded.
+		if len(moves) > 0 && moves[0].Status == store.BackupStatusRunning {
+			return "move_in_progress", moving, nil
+		}
+	}
+	if rt.multiNode != nil {
+		moves, err := rt.multiNode.store.ListNodeMoves(ctx, store.NodeMoveFilter{Kind: store.NodeMoveKindApp, Resource: name, Status: store.NodeMoveStatusRunning, Limit: 1})
+		if err != nil {
+			return "", "", err
+		}
+		if len(moves) > 0 {
+			return "move_in_progress", moving, nil
+		}
+	}
+	return "", "", nil
+}
