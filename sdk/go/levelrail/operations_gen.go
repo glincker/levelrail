@@ -159,6 +159,7 @@ var Operations = map[string]Operation{
 	"handleAddonsRefresh":                      {Method: "POST", Path: "/api/v1/addons/refresh", HasBody: true, Stream: false},
 	"handleAddonsRemove":                       {Method: "DELETE", Path: "/api/v1/addons/{id}", HasBody: false, Stream: false},
 	"handleAddonsRollback":                     {Method: "POST", Path: "/api/v1/addons/{id}/rollback", HasBody: true, Stream: false},
+	"handleAdoptDiscovery":                     {Method: "GET", Path: "/api/v1/migration/adopt/discovery", HasBody: false, Stream: false},
 	"handleAdoptExternalDatabase":              {Method: "POST", Path: "/api/v1/external-databases/adopt", HasBody: true, Stream: false},
 	"handleAdvisoryRefresh":                    {Method: "POST", Path: "/api/v1/apps/{name}/advisory-refresh", HasBody: true, Stream: false},
 	"handleAgentProduction":                    {Method: "POST", Path: "/api/v1/agents/{id}/production", HasBody: true, Stream: false},
