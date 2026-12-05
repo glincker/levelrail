@@ -868,6 +868,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/tracing/switch | AbilityRead | handleGetTraceSwitch |
 | POST | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleEnableTraceSwitch |
 | DELETE | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleDisableTraceSwitch |
+| GET | /api/v1/apps/{name}/delivery-metrics | AbilityRead | handleAppDeliveryMetrics |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -2813,6 +2814,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/alert-routes/preview | AbilityRead | handlePreviewAlertRoutes |
 | PUT | /api/v1/alert-routes/{id} | AbilityWrite | handleUpdateAlertRoute |
 | DELETE | /api/v1/alert-routes/{id} | AbilityWrite | handleDeleteAlertRoute |
+| GET | /api/v1/delivery-metrics | AbilityRead | handleDeliveryMetrics |
 | POST | /mcp | Public |  |
 
 ## See also

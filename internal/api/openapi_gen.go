@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2582 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2584 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -235,6 +235,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/contexts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppContexts", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/contexts", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppContext", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/cost-estimate", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppCostEstimate", Description: "Read-only \"what this would cost elsewhere\" estimate (cost_estimate.go): compares the app's declared or observed CPU/memory against illustrative reference pricing. AbilityRead, same sensitivity as resource-recommendation above; never writes anything."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/delivery-metrics", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppDeliveryMetrics", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-attempts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListDeployAttempts", Description: "Real deploy-attempt history (deploy_attempts.go): a row per trigger call across all three real trigger paths, additional to (not a replacement for) the reconcile-conditions route above. See DeployAttemptStore's own doc comment for why this is a separate endpoint rather than a change to GET .../deploys's existing response shape. AbilityRead, matching every other passive view of an app's own state."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-freeze", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppDeployFreeze", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/deploy-freeze", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutAppDeployFreeze", Description: ""},
@@ -1543,6 +1544,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/database-catalog/refresh", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRefreshDatabaseCatalog", Description: ""},
 	{Method: "GET", Path: "/api/v1/database-versions", Ability: "AbilityRead", Group: "Other", Handler: "handleListDatabaseVersions", Description: ""},
 	{Method: "POST", Path: "/api/v1/database-versions/refresh", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRefreshDatabaseVersions", Description: "Live lookups call third parties and rewrite the cache, so they are not a plain read."},
+	{Method: "GET", Path: "/api/v1/delivery-metrics", Ability: "AbilityRead", Group: "Other", Handler: "handleDeliveryMetrics", Description: ""},
 	{Method: "GET", Path: "/api/v1/demo", Ability: "Public", Group: "Other", Handler: "handleDemoInfo", Description: ""},
 	{Method: "POST", Path: "/api/v1/demo/cta", Ability: "Public", Group: "Other", Handler: "handleDemoCTA", Description: ""},
 	{Method: "POST", Path: "/api/v1/demo/session", Ability: "Public", Group: "Other", Handler: "handleDemoSession", Description: ""},

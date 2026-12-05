@@ -999,5 +999,34 @@
       "health_liveness_timeout": "Таймаут liveness",
       "health_liveness_failures": "Порог ошибок liveness"
     }
+  },
+  "delivery": {
+    "title": "Метрики поставки",
+    "window": "Период",
+    "unknown": "Неизвестно",
+    "failed": "Не удалось загрузить метрики поставки.",
+    "truncated": "Старые деплои не учтены. Подсчет с {{date}}.",
+    "samples_one": "{{count}} измерение",
+    "samples_other": "{{count}} измерений",
+    "perDay": "{{value}} в день",
+    "frequency": "Частота деплоев",
+    "leadTime": "Время поставки",
+    "failureRate": "Доля неудачных изменений",
+    "restore": "Время восстановления",
+    "samples_few": "{{count}} измерения",
+    "samples_many": "{{count}} измерений",
+    "windows": {
+      "7d": "7 дней",
+      "30d": "30 дней",
+      "90d": "90 дней"
+    },
+    "reason": {
+      "no_finished_deploys": "Нет завершенных деплоев",
+      "not_enough_samples": "Недостаточно измерений",
+      "commit_time_unknown": "Время коммита не записано",
+      "no_failures": "Неудачных изменений нет",
+      "not_restored_yet": "Еще не восстановлено",
+      "window_too_short": "Слишком короткий период"
+    }
   }
 }

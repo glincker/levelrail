@@ -236,6 +236,7 @@ var DispatchedVerbs = []string{
 	"delete-context",
 	"delete-parked",
 	"deliveries",
+	"delivery-metrics",
 	"deny",
 	"deploy",
 	"deploy-approvals",

@@ -153,6 +153,8 @@ export function createResources(op: Bind) {
       appChanges: op("handleAppChanges"),
       /** Read-only "what this would cost elsewhere" estimate (cost_estimate.go): compares the app's declared or obse... Requires `read`. GET /api/v1/apps/{name}/cost-estimate */
       appCostEstimate: op("handleAppCostEstimate"),
+      /** App Delivery Metrics Requires `read`. GET /api/v1/apps/{name}/delivery-metrics */
+      appDeliveryMetrics: op("handleAppDeliveryMetrics"),
       /** App Egress Log Requires `read`. GET /api/v1/apps/{name}/egress-log */
       appEgressLog: op("handleAppEgressLog"),
       /** App Egress Report Requires `read`. GET /api/v1/apps/{name}/egress-report */
