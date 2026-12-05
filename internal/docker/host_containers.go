@@ -9,8 +9,12 @@ import (
 
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
+)
 
-	"github.com/glincker/levelrail/internal/spec"
+// Mirrors of the spec label names: importing spec here would hand it to every docker dependent.
+const (
+	hostReservedLabelPrefix = "platform-reserved."
+	hostInstanceLabelKey    = hostReservedLabelPrefix + "instance"
 )
 
 // Who a host container belongs to, judged only from its labels.
@@ -215,14 +219,14 @@ func envNames(env []string, secret func(name, value string) bool) []HostEnvName 
 }
 
 func managedBy(labels map[string]string, instance string) string {
-	if v := labels[spec.InstanceLabelKey]; v != "" {
+	if v := labels[hostInstanceLabelKey]; v != "" {
 		if v == instance {
 			return ManagedThisInstance
 		}
 		return ManagedOtherInstance
 	}
 	for k := range labels {
-		if strings.HasPrefix(k, spec.ReservedLabelPrefix) || strings.HasPrefix(k, "levelrail.") {
+		if strings.HasPrefix(k, hostReservedLabelPrefix) || strings.HasPrefix(k, "levelrail.") {
 			return ManagedPlatform
 		}
 	}
@@ -244,4 +248,9 @@ func otherPlatform(labels map[string]string) string {
 		}
 	}
 	return found
+}
+
+// HostLabelNames returns the mirrored label names, so a test can compare them with spec.
+func HostLabelNames() (reserved, instance string) {
+	return hostReservedLabelPrefix, hostInstanceLabelKey
 }
