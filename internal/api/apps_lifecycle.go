@@ -107,14 +107,9 @@ func (rt *Router) handleStopApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: stop app failed", err, slog.String("name", name))
 		return
 	}
-	// A hand stop ends a sleep, so no later wake starts the app again.
-	if rt.appSleep != nil {
-		if a, err := rt.appSleep.GetAppSleep(r.Context(), name); err == nil && a.Sleeping {
-			if err := rt.appSleep.SetAppSleeping(r.Context(), name, false, time.Now()); err != nil {
-				rt.internalError(w, "api: stop app: clear sleep", err, slog.String("name", name))
-				return
-			}
-		}
+	if err := rt.endSleepOnHandStop(r.Context(), name); err != nil {
+		rt.internalError(w, "api: stop app: clear sleep", err, slog.String("name", name))
+		return
 	}
 	// A stop on a reachable node needs no row; a queued one does, so history matches intent.
 	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.offlineNodeFor(r.Context(), *svc) != nil {
@@ -164,4 +159,16 @@ func (rt *Router) handleStartApp(w http.ResponseWriter, r *http.Request) {
 
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventResume, Title: "Started"})
 	rt.reloadAndWriteApp(w, r, name, "start app")
+}
+
+// endSleepOnHandStop turns a sleeping app into a stopped one, so no later wake starts it again.
+func (rt *Router) endSleepOnHandStop(ctx context.Context, name string) error {
+	if rt.appSleep == nil {
+		return nil
+	}
+	a, err := rt.appSleep.GetAppSleep(ctx, name)
+	if err != nil || !a.Sleeping {
+		return err
+	}
+	return rt.appSleep.SetAppSleeping(ctx, name, false, time.Now())
 }
