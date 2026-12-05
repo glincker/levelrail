@@ -2447,6 +2447,7 @@ export const operations = {
   handleRunJanitor: ["POST","/api/v1/system/janitor/run",1,0],
   handleListJanitorRuns: ["GET","/api/v1/system/janitor/runs",0,0],
   handleRotateMasterKey: ["POST","/api/v1/system/master-key/rotate",1,0],
+  handleGetModeSuggestion: ["GET","/api/v1/system/mode-suggestion",0,0],
   handleGetSystemNetworks: ["GET","/api/v1/system/networks",0,0],
   handlePruneSystemNetworks: ["POST","/api/v1/system/networks/prune",1,0],
   handleListOrphans: ["GET","/api/v1/system/orphans",0,0],

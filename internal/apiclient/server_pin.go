@@ -14,6 +14,8 @@ import (
 
 const instancePath = "/api/v1/instance"
 
+var errServerUnverified = errors.New("cannot verify the server before sending a token")
+
 // InstanceInfo mirrors internal/api's instanceResource, the public server identity.
 type InstanceInfo struct {
 	InstanceID  string `json:"instance_id"`
@@ -140,6 +142,10 @@ func FetchInstanceInfo(ctx context.Context, hc *http.Client, baseURL string) (*I
 type pinTransport struct{ base http.RoundTripper }
 
 func (t pinTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	// Refused before the identity probe, so nothing at all reaches the wrong address.
+	if !isPinnedHost(req.URL.Hostname()) && carriesLocalToken(req) {
+		return nil, errLocalTokenElsewhere
+	}
 	token := strings.TrimPrefix(req.Header.Get(headerAuthorization), bearerPrefix)
 	if token != "" {
 		pinState.mu.Lock()
@@ -151,7 +157,22 @@ func (t pinTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 			}
 		}
 	}
-	return t.base.RoundTrip(req)
+	resp, err := t.base.RoundTrip(req)
+	if err != nil && token != "" {
+		// The next attempt may reach a different process, so it verifies again.
+		forgetVerification(token)
+	}
+	return resp, err
+}
+
+func forgetVerification(token string) {
+	pinState.mu.Lock()
+	defer pinState.mu.Unlock()
+	for key := range pinState.verified {
+		if strings.HasSuffix(key, "|"+token) {
+			delete(pinState.verified, key)
+		}
+	}
 }
 
 func (t pinTransport) verify(req *http.Request, token string, e tokenPin) error {
@@ -171,7 +192,9 @@ func (t pinTransport) verify(req *http.Request, token string, e tokenPin) error 
 
 	err := t.check(req.Context(), origin, e)
 	pinState.mu.Lock()
-	pinState.verified[key] = err
+	if !errors.Is(err, errServerUnverified) {
+		pinState.verified[key] = err
+	}
 	pinState.mu.Unlock()
 	return err
 }
@@ -179,7 +202,7 @@ func (t pinTransport) verify(req *http.Request, token string, e tokenPin) error 
 func (t pinTransport) check(ctx context.Context, origin string, e tokenPin) error {
 	info, err := FetchInstanceInfo(ctx, &http.Client{Timeout: 10 * time.Second, Transport: t.base}, origin)
 	if err != nil {
-		return fmt.Errorf("cannot verify the server before sending a token: %w", err)
+		return fmt.Errorf("%w: %w", errServerUnverified, err)
 	}
 	if e.pin.InstanceID == "" {
 		return t.trustOnFirstUse(origin, e, info)

@@ -43,7 +43,7 @@ func (c *Client) DialAppTunnel(ctx context.Context, name, service string, port i
 	if c.token != "" {
 		header.Set("Authorization", "Bearer "+c.token)
 	}
-	ws, resp, err := websocket.Dial(ctx, base.String(), &websocket.DialOptions{HTTPHeader: header}) //nolint:bodyclose // coder/websocket closes the handshake body itself
+	ws, resp, err := websocket.Dial(ctx, base.String(), c.tunnelDialOptions(header)) //nolint:bodyclose // coder/websocket closes the handshake body itself
 	if err != nil {
 		if resp != nil {
 			defer func() { _ = resp.Body.Close() }()

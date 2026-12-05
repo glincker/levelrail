@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2597 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2598 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2551,6 +2551,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/janitor/run", Ability: "AbilityRoot", Group: "System", Handler: "handleRunJanitor", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/janitor/runs", Ability: "AbilityRead", Group: "System", Handler: "handleListJanitorRuns", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/master-key/rotate", Ability: "AbilityRoot", Group: "System", Handler: "handleRotateMasterKey", Description: "Master key rotation re-wraps every stored DEK live: AbilityRoot, the same fleet-wide-blast-radius tier as prune above, not AbilityWrite (SecretSetter's own gate for a single app's values)."},
+	{Method: "GET", Path: "/api/v1/system/mode-suggestion", Ability: "AbilityRoot", Group: "System", Handler: "handleGetModeSuggestion", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/networks", Ability: "AbilityRead", Group: "System", Handler: "handleGetSystemNetworks", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/networks/prune", Ability: "AbilityRoot", Group: "System", Handler: "handlePruneSystemNetworks", Description: "Removes Docker networks, so AbilityRoot."},
 	{Method: "GET", Path: "/api/v1/system/orphans", Ability: "AbilityRead", Group: "System", Handler: "handleListOrphans", Description: "Orphaned named volumes: detection is a read (AbilityRead), the cleanup that actually deletes one is the same AbilityRoot, fleet-wide, no-undo tier system/prune sits behind, not AbilityWrite."},

@@ -107,6 +107,8 @@ export function loginOptionsQueryOptions() {
         email_configured: boolean
         sso_auto_redirect?: boolean
         sso_provider?: string
+        passkeys?: boolean
+        local_vm?: boolean
       }>('GET', '/api/v1/auth/login-options'),
     staleTime: 60_000,
   })

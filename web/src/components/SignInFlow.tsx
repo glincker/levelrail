@@ -4,8 +4,8 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
+  canOfferPasskeySignIn,
   isConditionalPasskeyAvailable,
-  isPasskeySupported,
   useBeginPasskeyLogin,
   useDiscoverablePasskeyLogin,
   useFinishPasskeyLogin,
@@ -78,6 +78,7 @@ export function SignInFlow({
   const { t } = useTranslation('signIn')
   const { t: tp } = useTranslation('passkeys')
   const options = useQuery(loginOptionsQueryOptions())
+  const offerPasskeys = canOfferPasskeySignIn(options.data?.passkeys)
   const codeLink = options.data?.code_login ? (
     <Button
       type="button"
@@ -107,7 +108,7 @@ export function SignInFlow({
   const onUsernameStep = step.kind === 'username'
   const { mutate: runDiscoverable } = discoverable
   useEffect(() => {
-    if (!onUsernameStep) {
+    if (!onUsernameStep || !offerPasskeys) {
       return
     }
     const controller = new AbortController()
@@ -123,7 +124,7 @@ export function SignInFlow({
     return () => {
       controller.abort()
     }
-  }, [onUsernameStep, runDiscoverable])
+  }, [onUsernameStep, offerPasskeys, runDiscoverable])
 
   function handlePasskeyButton() {
     conditionalAbort.current?.abort()
@@ -171,7 +172,7 @@ export function SignInFlow({
     if (trimmed === '') {
       return
     }
-    if (!isPasskeySupported()) {
+    if (!offerPasskeys) {
       setStep({ kind: 'password' })
       return
     }
@@ -207,7 +208,7 @@ export function SignInFlow({
           <Input
             id="login-username"
             name="username"
-            autoComplete="username webauthn"
+            autoComplete={offerPasskeys ? 'username webauthn' : 'username'}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -224,7 +225,7 @@ export function SignInFlow({
         >
           {begin.isPending ? 'Checking...' : 'Continue'}
         </Button>
-        {isPasskeySupported() ? (
+        {offerPasskeys ? (
           <Button
             type="button"
             variant="outline"

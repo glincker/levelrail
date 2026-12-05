@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -188,7 +189,10 @@ type vmDeletion struct {
 }
 
 func (e *vmEnv) deletionPlan(uninstall, keepCreds bool) vmDeletion {
-	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath}}
+	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog)}}
+	d.paths = append(d.paths, vmruntime.LockPath(e.settingsPath))
+	locks, _ := filepath.Glob(filepath.Join(e.dataDir, vmWatchLockPrefix+"*"))
+	d.paths = append(d.paths, locks...)
 	if uninstall {
 		d.paths = append(d.paths, e.limaDir())
 	}
@@ -236,6 +240,7 @@ func (e *vmEnv) reset(ctx context.Context, uninstall, keepCreds bool, stdout io.
 	}
 	if uninstall {
 		// Only an empty data dir goes; a pinned limactl or an export in it stays.
+		_ = os.Remove(vmruntime.LifecyclePath(e.dataDir))
 		_ = os.Remove(e.dataDir)
 	}
 	_, _ = fmt.Fprintln(stdout, "Done.")
@@ -258,7 +263,8 @@ func (e *vmEnv) reprovision(ctx context.Context, s vmruntime.Settings) (egress, 
 	keep := map[string]bool{
 		guest.EgressRulesPath: true, guest.CheckScriptPath: true,
 		"/etc/systemd/system/" + guest.IsolationUnit: true, "/etc/systemd/system/" + guest.CheckUnit: true,
-		"/etc/systemd/system/" + vmGuestUnit: true,
+		"/etc/systemd/system/" + vmGuestUnit: true, "/etc/systemd/system/" + guest.RecheckTimer: true,
+		guest.ClockDropinPath: true,
 	}
 	tmp, err := os.MkdirTemp("", "lr-upgrade-ec9ce6306f76-*")
 	if err != nil {
@@ -324,6 +330,15 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	if err != nil {
 		return err
 	}
+	if err := e.adoptShares(&s, l); err != nil {
+		return err
+	}
+	if slices.Contains(s.Pending(), "shares") {
+		return errors.New("shared folders changed since the last start; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
+	}
+	if p := s.Pending(); slices.Contains(p, "docker-socket") || slices.Contains(p, "isolation-recheck") {
+		return errors.New("host Docker access settings changed since the last start; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
+	}
 	yaml, err := e.render(s, l)
 	if err != nil {
 		return err
@@ -343,6 +358,8 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 		if err := e.guestSh(ctx, "sudo", "systemctl", "daemon-reload"); err != nil {
 			return err
 		}
+		// Best effort: an image without this daemon must still upgrade.
+		_ = e.guestSh(ctx, "sudo", "systemctl", "try-restart", guest.ClockService)
 	}
 	if egress {
 		if err := e.guestSh(ctx, "sudo", "systemctl", "restart", guest.IsolationUnit); err != nil {
@@ -370,21 +387,19 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	gateErr := e.swapAndGate(ctx, s, bin, timeout, stdout)
 	if gateErr == nil {
 		rec.Result = "ok"
-		s.UpgradeBackup = rec
 		_ = e.guestSh(ctx, "sudo", "find", vmGuestRoot, "-maxdepth", "1", "-name", vmBackupPrefix+"*", "!", "-name", vmBackupPrefix+stamp, "-exec", "rm", "-rf", "{}", "+")
-		if err := vmruntime.Save(e.settingsPath, s); err != nil {
+		if err := e.recordUpgrade(rec); err != nil {
 			return err
 		}
 		_, _ = fmt.Fprintf(stdout, "Upgraded. Backup kept at %s in the guest.\n", backup)
 		return nil
 	}
 	rec.Result = "rolled_back"
-	s.UpgradeBackup = rec
 	rbErr := e.rollback(context.WithoutCancel(ctx), s, backup, hadBin, stdout)
-	_ = vmruntime.Save(e.settingsPath, s)
+	_ = e.recordUpgrade(rec)
 	if rbErr != nil {
 		rec.Result = "rollback_failed"
-		_ = vmruntime.Save(e.settingsPath, s)
+		_ = e.recordUpgrade(rec)
 		return fmt.Errorf("upgrade failed (%w) and the rollback also failed (%w); backup is at %s", gateErr, rbErr, backup)
 	}
 	if errors.Is(gateErr, errIsolation) {
@@ -393,6 +408,10 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 		return fmt.Errorf("upgrade failed and was rolled back, and the VM was stopped: %w", gateErr)
 	}
 	return fmt.Errorf("upgrade failed and was rolled back: %w", gateErr)
+}
+
+func (e *vmEnv) recordUpgrade(rec *vmruntime.UpgradeBackup) error {
+	return e.updateSettings(func(cur *vmruntime.Settings) { cur.UpgradeBackup = rec })
 }
 
 var errIsolation = errors.New("isolation check failed after the upgrade")
@@ -465,12 +484,7 @@ func (e *vmEnv) token(ctx context.Context, f vmFlags, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	tok, err := vmruntime.ReadToken(ctx, e.runner)
-	if err != nil {
-		return err
-	}
-	client := &http.Client{Timeout: vmExchangeWait, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	cookie, exp, err := vmruntime.Exchange(ctx, client, s.DashboardPort, tok)
+	cookie, exp, err := e.desktopSession(ctx, s.DashboardPort, e.isRunning(ctx))
 	if err != nil {
 		return err
 	}
@@ -483,6 +497,20 @@ func (e *vmEnv) token(ctx context.Context, f vmFlags, stdout io.Writer) error {
 	}
 	_, _ = fmt.Fprintf(stdout, "expires_at: %s\n", exp)
 	return nil
+}
+
+// desktopSession trades the guest token for a session, only while the dashboard port is safe.
+func (e *vmEnv) desktopSession(ctx context.Context, port int, running bool) (*http.Cookie, string, error) {
+	// The saved cookie is for the *.localhost name, so it must not be handed to a [::1] squatter.
+	if why := e.loopbackBlock(ctx, port, running); why != "" {
+		return nil, "", errors.New(why)
+	}
+	tok, err := vmruntime.ReadToken(ctx, e.runner)
+	if err != nil {
+		return nil, "", err
+	}
+	client := &http.Client{Timeout: vmExchangeWait, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	return vmruntime.Exchange(ctx, client, port, tok)
 }
 
 // writeCookieJar writes a curl-style cookie file, mode 0600, atomically.
@@ -512,4 +540,74 @@ func writeCookieJar(path string, c *http.Cookie) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), path)
+}
+
+// beginOperation takes the cross process lifecycle lock, so a second command never interrupts a first.
+func (e *vmEnv) beginOperation(name string) (func(), error) {
+	release, err := vmruntime.BeginOperation(vmruntime.LifecyclePath(e.dataDir), name)
+	var busy *vmruntime.BusyError
+	if errors.As(err, &busy) {
+		return nil, fmt.Errorf("%w. Nothing was changed: wait for it to finish, or force a stop with `"+cliProg+" vm stop --force`", err)
+	}
+	return release, err
+}
+
+func (e *vmEnv) exclusive(name string, fn func() error) error {
+	release, err := e.beginOperation(name)
+	if err != nil {
+		return err
+	}
+	defer release()
+	return fn()
+}
+
+// stopCommand refuses to interrupt another operation unless the user forces it.
+func (e *vmEnv) stopCommand(ctx context.Context, force bool, stdout io.Writer) error {
+	release, err := e.beginOperation("stop")
+	var busy *vmruntime.BusyError
+	switch {
+	case err == nil:
+		defer release()
+	case force && errors.As(err, &busy):
+		_, _ = fmt.Fprintf(stdout, "Forcing a stop while %s is in progress. That command will fail.\n", busy.Op.Name)
+	default:
+		return err
+	}
+	if !force {
+		return e.stop(ctx, stdout)
+	}
+	inst, err := e.instance(ctx)
+	if err != nil {
+		return err
+	}
+	if inst == nil {
+		return errors.New("no VM found; there is nothing to stop")
+	}
+	if _, err := e.runner.Run(ctx, "stop", "--force", vmInstance); err != nil {
+		return err
+	}
+	e.endWatch()
+	_, _ = fmt.Fprintln(stdout, "Stopped.")
+	return nil
+}
+
+// holdFor reports work in progress instead of a broken or openable VM.
+func (r *vmStatusReport) holdFor(op vmruntime.Operation, s vmruntime.Settings) {
+	r.DashboardURL, r.DashboardBlocked = "", ""
+	r.Operation, r.OperationSince = op.Name, op.Since
+	if starting(s) {
+		r.StartingUntil = s.StartingUntil
+		if r.Operation == "" {
+			r.Operation = "start"
+		}
+	}
+}
+
+func writeEarlyStatus(stdout io.Writer, jsonOut bool, op vmruntime.Operation) error {
+	r := vmStatusReport{State: "not created", Operation: op.Name, OperationSince: op.Since, Forwards: []string{}, Shares: []string{}, Pending: []string{}}
+	if jsonOut {
+		return writeJSONValue(stdout, r)
+	}
+	_, err := fmt.Fprintf(stdout, "State:      not created (%s in progress)\n", op.Name)
+	return err
 }

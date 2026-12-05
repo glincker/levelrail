@@ -217,8 +217,10 @@ resolve_version() {
 	if [ -n "${LEVELRAIL_RELEASE_BASE_URL:-}" ]; then
 		VERSION="$(curl -fsSL --proto "$PROTO" --tlsv1.2 --connect-timeout 10 --max-time 30 "${LEVELRAIL_RELEASE_BASE_URL%/}/latest" 2>/dev/null | head -n 1 | tr -d ' \t\r' || true)"
 	else
+		# Other tags (kit/, desktop/) share this list and carry no agent binary.
 		VERSION="$(curl -fsSL --proto "$HTTPS_ONLY" --tlsv1.2 --connect-timeout 10 --max-time 30 -H "Accept: application/vnd.github+json" \
-			"https://api.github.com/repos/${REPO}/releases?per_page=1" 2>/dev/null | grep -m1 '"tag_name"' | sed 's/.*"tag_name"[^"]*"\([^"]*\)".*/\1/' || true)"
+			"https://api.github.com/repos/${REPO}/releases?per_page=30" 2>/dev/null |
+			grep -o '"tag_name": *"[^"]*"' | sed 's/.*: *"\([^"]*\)"/\1/' | grep -m1 '^v[0-9][^/]*$' || true)"
 	fi
 	[ -n "$VERSION" ] || fatal "could not work out the newest release. Fix: pass --version vX.Y.Z."
 	case "$VERSION" in

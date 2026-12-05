@@ -1,13 +1,17 @@
 package api
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/glincker/levelrail/internal/dbauthz"
+)
 
 // registerDatabaseAccessRoutes wires database users, temporary credentials,
-// who-can-access and network controls. Changes need root on the database,
-// which a database scoped IAM policy can grant.
+// who-can-access and network controls. Changes need root on the database, which a database
+// scoped IAM policy can grant; the tunnel and new users also accept their own db action.
 func (rt *Router) registerDatabaseAccessRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/databases/{name}/users", rt.requireAbilityForResource(AbilityReadSensitive, databaseResourceFromPath, rt.handleListDatabaseUsers))
-	mux.HandleFunc("POST /api/v1/databases/{name}/users", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleCreateDatabaseUser))
+	mux.HandleFunc("POST /api/v1/databases/{name}/users", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionUserCreate, rt.handleCreateDatabaseUser))
 	mux.HandleFunc("POST /api/v1/databases/{name}/users/{role}/rotate", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleRotateDatabaseUser))
 	mux.HandleFunc("POST /api/v1/databases/{name}/users/{role}/disable", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleDisableDatabaseUser))
 	mux.HandleFunc("POST /api/v1/databases/{name}/users/{role}/enable", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleEnableDatabaseUser))
@@ -34,5 +38,5 @@ func (rt *Router) registerDatabaseAccessRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/databases/{name}/network/scope", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleSetDatabaseScope))
 	mux.HandleFunc("PUT /api/v1/databases/{name}/network/tls", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleSetDatabaseTLS))
 	mux.HandleFunc("PUT /api/v1/databases/{name}/tls", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleSetDatabaseTLSEnabled))
-	mux.HandleFunc("GET /api/v1/databases/{name}/tunnel", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleDatabaseTunnel))
+	mux.HandleFunc("GET /api/v1/databases/{name}/tunnel", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionTunnel, rt.handleDatabaseTunnel))
 }

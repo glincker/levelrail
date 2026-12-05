@@ -148,6 +148,11 @@
     "cancelled": "Redirecionamento automático cancelado.",
     "passwordInstead": "Entrar com uma senha"
   },
+  "insecureBanner": {
+    "title": "Esta conexão não é criptografada",
+    "body": "Sua senha e sua sessão trafegam em texto puro. Use seu próprio domínio, ou o endereço HTTPS gratuito se este servidor puder ser acessado pela internet nas portas 80 e 443.",
+    "action": "Configurar HTTPS"
+  },
   "sessionEnded": {
     "notice": "Você foi desconectado porque sua sessão terminou, por exemplo após uma atualização ou reinício. Faça login novamente para continuar. Os tokens de API não são afetados."
   },
@@ -844,8 +849,8 @@
     "setupTab": "Configurar conta de admin"
   },
   "localMode": {
-    "title": "Esta é uma instância local",
-    "body": "Tudo aqui vive nesta máquina e só é acessível a partir dela. Diretório de dados:",
+    "title": "Rodando neste computador",
+    "body": "Seus apps e dados ficam neste computador, e só ele consegue abri-los.",
     "resetUnavailable": "A redefinição está disponível quando a instância foi iniciada com o comando dev.",
     "reset": "Redefinir",
     "failed": "Não foi possível iniciar a redefinição.",
@@ -857,7 +862,11 @@
       "confirm": "Redefinir instância",
       "resetting": "Redefinindo...",
       "cancel": "Cancelar"
-    }
+    },
+    "titleHost": "Rodando neste {{host}}",
+    "details": "Detalhes",
+    "dataDir": "Pasta de dados:",
+    "dataDirVm": "Pasta de dados dentro da máquina virtual privada:"
   },
   "controlPlaneRestart": {
     "action": "Reiniciar o control plane",
@@ -1006,7 +1015,21 @@
     "description": "Estes comandos rodam na máquina que hospeda o control plane, como um usuário que consiga ler o diretório de dados dele. Nada aqui precisa de e-mail ou de outro navegador conectado.",
     "copy": "Copiar comando",
     "footer": "Se o diretório de dados não for o padrão, defina APP_DATA_DIR antes do comando.",
+    "vm": {
+      "title": "Recupere o acesso a esta instância no Mac",
+      "description": "Este servidor roda em uma máquina virtual gerenciada pelo app do Mac, então os comandos do host não podem ser executados direto no terminal do Mac."
+    },
     "routes": {
+      "vm": {
+        "app": {
+          "title": "Redefinir pelo app do Mac",
+          "body": "No app do Mac, pressione Cmd+K e escolha \"Reset dashboard password\"."
+        },
+        "terminal": {
+          "title": "Redefinir pelo terminal",
+          "body": "Abra um shell na máquina virtual com o primeiro comando e execute o segundo dentro dela."
+        }
+      },
       "password": {
         "title": "Redefinir a senha do admin",
         "body": "Imprime uma nova senha uma vez, encerra as sessões dessa conta em todos os lugares e limpa o bloqueio."

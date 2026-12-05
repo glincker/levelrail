@@ -36,14 +36,16 @@ const (
 )
 
 // Client is a minimal HTTP client for the control plane's versioned API
-// (internal/api, mounted at /api/v1). It carries no session/cookie
+// (internal/api, mounted at /api/v1). It keeps no cookie jar or session
 // state: every request is a single bearer-token call, matching how this
 // project's own token scheme (internal/api/abilities.go) is meant to be
 // used by a non-interactive caller.
 type Client struct {
-	baseURL   string
-	token     string
-	hc        *http.Client
+	baseURL string
+	token   string
+	hc      *http.Client
+	// session is set only by WithSessionCookie.
+	session   *http.Cookie
 	userAgent string
 	noAuthFix string
 	// rejectedFix is appended to the message of a 401 answered to a request that did carry a token.
@@ -156,7 +158,7 @@ func NewClient(baseURL, token string, opts ...Option) *Client {
 	c := &Client{
 		baseURL: strings.TrimRight(baseURL, "/"),
 		token:   token,
-		hc:      &http.Client{Timeout: 15 * time.Minute, Transport: pinTransport{base: scopeTransport{base: http.DefaultTransport}}},
+		hc:      &http.Client{Timeout: 15 * time.Minute, Transport: pinTransport{base: scopeTransport{base: LocalPinTransport()}}},
 	}
 	for _, opt := range opts {
 		opt(c)
@@ -215,7 +217,7 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	}
 
 	if !c.inProcess {
-		if err := CheckCleartextHTTP(c.baseURL, false, os.LookupEnv); err != nil {
+		if err := checkClientCleartext(c.baseURL, os.LookupEnv); err != nil {
 			return nil, err
 		}
 	}
@@ -234,6 +236,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 	}
 	if c.token != "" {
 		req.Header.Set(headerAuthorization, bearerPrefix+c.token)
+	}
+	if c.session != nil {
+		req.AddCookie(c.session)
 	}
 	if c.userAgent != "" {
 		req.Header.Set("User-Agent", c.userAgent)

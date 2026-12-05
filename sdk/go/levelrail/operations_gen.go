@@ -1099,6 +1099,7 @@ var Operations = map[string]Operation{
 	"handleGetMeshStatus":                      {Method: "GET", Path: "/api/v1/mesh", HasBody: false, Stream: false},
 	"handleGetMigrationAgentSession":           {Method: "GET", Path: "/api/v1/migration/agent/sessions/{id}", HasBody: false, Stream: false},
 	"handleGetMigrationChecklist":              {Method: "GET", Path: "/api/v1/migration/checklists/{app}", HasBody: false, Stream: false},
+	"handleGetModeSuggestion":                  {Method: "GET", Path: "/api/v1/system/mode-suggestion", HasBody: false, Stream: false},
 	"handleGetModel":                           {Method: "GET", Path: "/api/v1/models/{name}", HasBody: false, Stream: false},
 	"handleGetMongoCollections":                {Method: "GET", Path: "/api/v1/databases/{name}/mongo/collections", HasBody: false, Stream: false},
 	"handleGetMyAvatar":                        {Method: "GET", Path: "/api/v1/account/avatar", HasBody: false, Stream: false},

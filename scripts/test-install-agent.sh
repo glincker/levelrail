@@ -50,5 +50,20 @@ if ! sh "$script" --print-unit --unit-name levelrail-agent-b | grep -q '^StateDi
 	fail=1
 fi
 
+# The newest listed release can be a kit/ or desktop/ tag.
+# shellcheck disable=SC2034,SC2329
+picked="$(
+	eval "$(sed -n '/^resolve_version()/,/^}/p' "$script")"
+	curl() { printf '%s\n' '"tag_name": "desktop/v9.0.0",' '"tag_name": "kit/v1.2.3",' '"tag_name": "v1.2.3",' '"tag_name": "v1.2.2",'; }
+	fatal() { exit 1; }
+	VERSION="" LEVELRAIL_RELEASE_BASE_URL="" HTTPS_ONLY="=https" REPO=o/r
+	resolve_version
+	printf '%s' "$VERSION"
+)"
+if [ "$picked" != "v1.2.3" ]; then
+	printf 'FAIL version lookup picked %s\n' "$picked" >&2
+	fail=1
+fi
+
 [ "$fail" -eq 0 ] && echo "install-agent tests passed"
 exit "$fail"

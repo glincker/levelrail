@@ -38,10 +38,17 @@ func TestHiddenComplete_FiltersByPrefix(t *testing.T) {
 	}
 	// Offline and unauthenticated, a Tab press prints nothing and exits cleanly.
 	var out bytes.Buffer
+	var refreshed []string
+	old := spawnNamesRefresh
+	spawnNamesRefresh = func(_, kind string) { refreshed = append(refreshed, kind) }
+	t.Cleanup(func() { spawnNamesRefresh = old })
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	if code := runHiddenComplete("levelrail-cli-test-complete", []string{"deploy", ""}, &out, envMap()); code != exitOK || out.Len() != 0 {
 		t.Errorf("code=%d out=%q, want a silent success", code, out.String())
+	}
+	if len(refreshed) > 1 {
+		t.Errorf("refreshes = %v, want at most one", refreshed)
 	}
 }
 

@@ -99,7 +99,8 @@ func (rt *Router) withDatabaseAudit(ability string, action dbauthz.Action, next 
 		}
 		// Writes and admin actions hold a queue slot before they run and stop when none is free; reads fail open and count a drop.
 		var res *dbaudit.Reservation
-		if action == dbauthz.ActionWrite || action == dbauthz.ActionAdmin {
+		// A tunnel stays open for hours, so it never pins a slot.
+		if action == dbauthz.ActionWrite || action == dbauthz.ActionAdmin || action == dbauthz.ActionUserCreate {
 			var ok bool
 			if res, ok = rt.dbAudit.Reserve(r.Context()); !ok {
 				writeCodedError(w, http.StatusServiceUnavailable, "audit_unavailable", "the audit trail is full, try again shortly")
@@ -122,7 +123,7 @@ func (rt *Router) recordExplorerAudit(r *http.Request, aw *auditWriter, n *audit
 	}
 	ctx := context.WithoutCancel(r.Context())
 	ev := dbaudit.Event{
-		At: time.Now(), DatabaseName: auditPathName(r, n), Ability: ability, Action: string(action),
+		At: time.Now(), DatabaseName: auditPathName(r, n), Ability: ability, Action: string(auditStoredAction(action)),
 		OpKind: auditOpKind(r.Pattern), Fingerprint: n.Fingerprint, StatementText: n.Text, RowsReturned: n.Rows,
 		Bytes: aw.bytes, DurationMs: d.Milliseconds(), Outcome: auditOutcome(r, status), ClientIP: clientIP(r), BranchName: auditSafeName(r.PathValue("branch")),
 		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), RequestID: aw.Header().Get(requestIDHeader),
@@ -160,6 +161,15 @@ func (rt *Router) recordExplorerAudit(r *http.Request, aw *auditWriter, n *audit
 	rt.dbAudit.Record(ctx, ev)
 }
 
+// auditStoredAction maps grant only actions onto the stored vocabulary; op_kind keeps them apart.
+func auditStoredAction(a dbauthz.Action) dbauthz.Action {
+	switch a {
+	case dbauthz.ActionTunnel, dbauthz.ActionUserCreate:
+		return dbauthz.ActionAdmin
+	}
+	return a
+}
+
 // auditOutcome maps the response to the audit vocabulary; a gate refusal is "denied".
 func auditOutcome(r *http.Request, status int) string {
 	switch {
@@ -181,6 +191,10 @@ func auditOutcome(r *http.Request, status int) string {
 func auditOpKind(pattern string) string {
 	p := pattern
 	switch {
+	case strings.HasSuffix(p, "/tunnel"):
+		return "tunnel"
+	case strings.HasSuffix(p, "/users"):
+		return "user_create"
 	case strings.HasSuffix(p, "/rows"):
 		return "rows"
 	case strings.HasSuffix(p, "/structure"), strings.HasSuffix(p, "/schema"), strings.HasSuffix(p, "/mongo/collections"),

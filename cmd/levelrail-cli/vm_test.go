@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -25,7 +26,10 @@ type fakeLima struct {
 	bootID    string
 	failStart bool
 	hook      func(line string)
+	recheck   string // result printed by a host run check, empty means pass; "broken" prints nothing
+	listErr   bool
 	token     string
+	setup     string // setup-token output, empty means the command fails
 }
 
 func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
@@ -35,6 +39,20 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 		f.hook(line)
 	}
 	switch {
+	case strings.Contains(line, "-- sudo bash /tmp/lr-host-recheck-"):
+		if f.recheck == "broken" {
+			return nil, errors.New("ssh: connection refused")
+		}
+		res := f.recheck
+		if res == "" {
+			res = "pass"
+		}
+		return []byte(`{"result":"` + res + `","checked_at":"2026-11-01T10:00:00Z","boot_id":"` + fakeBoot + `","checks":[{"name":"docker_socket","result":"pass","detail":"on"},{"name":"rules_loaded","result":"` + res + `","detail":""}]}` + "\n"), nil
+	case strings.HasSuffix(line, "setup-token --plain"):
+		if f.setup == "" {
+			return []byte("an admin account already exists"), errors.New("exit 1")
+		}
+		return []byte(f.setup + "\n"), nil
 	case strings.HasSuffix(line, "desktop-token"):
 		if f.token == "" {
 			return nil, errors.New("missing")
@@ -46,6 +64,9 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 	case strings.Contains(line, "tar -C"):
 		return []byte("TARDATA"), nil
 	case args[0] == "list":
+		if f.listErr {
+			return nil, errors.New("limactl is broken")
+		}
 		if f.status == "" {
 			return nil, nil
 		}
@@ -61,6 +82,8 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 		f.status = "Running"
 	case args[0] == "stop":
 		f.status = "Stopped"
+	case args[0] == "delete":
+		f.status = ""
 	case strings.HasSuffix(line, "/proc/sys/kernel/random/boot_id"):
 		return []byte(fakeBoot + "\n"), nil
 	case strings.Contains(line, "isolation-status.json"):
@@ -106,8 +129,17 @@ func testVM(t *testing.T) (*vmEnv, *fakeLima) {
 		hostCPUs:     8,
 		arch:         "aarch64",
 		portFree:     func(int) bool { return true },
-		probe:        func(context.Context, int) error { return nil },
-		sleep:        func(time.Duration) {},
+		v6: func(context.Context, int) v6State {
+			if f.status == "Running" {
+				return v6Forward
+			}
+			return v6Unheld
+		},
+		startWatch: func() error { return nil },
+		docker:     func(context.Context, ...string) ([]byte, error) { return nil, errDockerCLIMissing },
+		probe:      func(context.Context, int) error { return nil },
+		sleep:      func(time.Duration) {},
+		needsSetup: func(context.Context, int) (bool, error) { return true, nil },
 	}, f
 }
 
@@ -160,16 +192,11 @@ func TestVMInitSeedsFromEnvAndStarts(t *testing.T) {
 	if !strings.Contains(out, "http://levelrail.localhost:") || !strings.Contains(out, "desktop-token") {
 		t.Fatalf("out %q", out)
 	}
-	if st, _ := os.Stat(e.adminPath()); st == nil || st.Mode().Perm() != 0o600 {
-		t.Fatal("admin credentials missing or not 0600")
+	if _, err := os.Stat(e.adminPath()); err == nil || f.did("copy "+e.adminPath()) {
+		t.Fatalf("a new VM must not pre-create an admin: %v", f.calls)
 	}
-	if !f.did("copy "+e.adminPath()) || strings.Contains(out, "APP_ADMIN_PASSWORD") {
-		t.Fatalf("admin env not installed in the guest, or leaked: %v", f.calls)
-	}
-	creds, _ := os.ReadFile(e.adminPath())
-	pw := strings.TrimSpace(strings.SplitN(strings.SplitN(string(creds), "APP_ADMIN_PASSWORD=", 2)[1], "\n", 2)[0])
-	if pw == "" || strings.Contains(out, pw) || !strings.Contains(out, e.adminPath()) {
-		t.Fatalf("init must print the credentials path and not the password: %q", out)
+	if f.did("shell levelrail -- sudo env") || strings.Contains(out, "#setup=") || !strings.Contains(out, "No account yet") {
+		t.Fatalf("captured output must explain registration without the code: %q", out)
 	}
 	yaml, _ := os.ReadFile(filepath.Join(e.dataDir, "levelrail.yaml"))
 	if !strings.Contains(string(yaml), "APP_DESKTOP_ALLOWED_PORTS") {
@@ -182,15 +209,73 @@ func TestVMInitSeedsFromEnvAndStarts(t *testing.T) {
 	}
 }
 
-func TestVMInitPrintPasswordFlag(t *testing.T) {
-	e, _ := testVM(t)
+const fakeSetupToken = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcde" //nolint:gosec // test fixture
+
+func TestVMRegistrationLink(t *testing.T) {
+	oldTTY, oldCI := stdoutIsTerminal, ciMode
+	defer func() { stdoutIsTerminal, ciMode = oldTTY, oldCI }()
+	for _, c := range []struct {
+		name          string
+		tty, ci, flag bool
+		claimed, link bool
+		setup         string
+	}{
+		{name: "terminal", tty: true, link: true, setup: fakeSetupToken},
+		{name: "captured", setup: fakeSetupToken},
+		{name: "ci", tty: true, ci: true, setup: fakeSetupToken},
+		{name: "deprecated flag", flag: true, link: true, setup: fakeSetupToken},
+		{name: "claimed", tty: true, claimed: true, setup: fakeSetupToken},
+		{name: "unexpected output", tty: true, setup: "open: http://x"},
+		{name: "command fails", tty: true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			e, f := testVM(t)
+			f.setup = c.setup
+			e.needsSetup = func(context.Context, int) (bool, error) { return !c.claimed, nil }
+			stdoutIsTerminal, ciMode = func(io.Writer) bool { return c.tty }, c.ci
+			bin := filepath.Join(t.TempDir(), "levelrail-linux")
+			_ = os.WriteFile(bin, []byte("x"), 0o600)
+			args := []string{"init", "--control-plane-bin", bin}
+			if c.flag {
+				args = append(args, "--print-password")
+			}
+			code, out, errs := runVMCmd(e, nil, args...)
+			if code != 0 {
+				t.Fatalf("code=%d err=%s", code, errs)
+			}
+			if got := strings.Contains(out, "/login#setup="+fakeSetupToken); got != c.link {
+				t.Fatalf("link shown=%v want %v: %q", got, c.link, out)
+			}
+			if !c.link && (strings.Contains(out+errs, fakeSetupToken) || strings.Contains(out, "open: http://x")) {
+				t.Fatalf("guest output leaked: %q %q", out, errs)
+			}
+			if c.claimed && (strings.Contains(out, "No account") || f.did("shell levelrail -- sudo env")) {
+				t.Fatalf("claimed VM must stay quiet: %q", out)
+			}
+		})
+	}
+}
+
+func TestVMInitHeadlessAdminFromEnv(t *testing.T) {
+	e, f := testVM(t)
 	bin := filepath.Join(t.TempDir(), "levelrail-linux")
 	_ = os.WriteFile(bin, []byte("x"), 0o600)
-	code, out, errs := runVMCmd(e, nil, "init", "--print-password", "--control-plane-bin", bin)
+	pw := `fixture "pass" \ word` //nolint:gosec // test fixture
+	code, out, errs := runVMCmd(e, map[string]string{envAdminPassword: pw}, "init", "--control-plane-bin", bin)
+	if code != 0 || strings.Contains(out+errs, "fixture") || strings.Contains(strings.Join(f.calls, "\n"), "fixture") {
+		t.Fatalf("code=%d or password leaked: %q %q %v", code, out, errs, f.calls)
+	}
 	creds, _ := os.ReadFile(e.adminPath())
-	pw := strings.TrimSpace(strings.SplitN(strings.SplitN(string(creds), "APP_ADMIN_PASSWORD=", 2)[1], "\n", 2)[0])
-	if code != 0 || !strings.Contains(out, "First admin password: "+pw) {
-		t.Fatalf("code=%d err=%s out=%q", code, errs, out)
+	want := "APP_ADMIN_USERNAME=\"admin\"\nAPP_ADMIN_PASSWORD=\"fixture \\\"pass\\\" \\\\ word\"\n"
+	if st, _ := os.Stat(e.adminPath()); st == nil || st.Mode().Perm() != 0o600 || string(creds) != want {
+		t.Fatalf("credentials file wrong: %q", creds)
+	}
+	if !f.did("copy "+e.adminPath()) || strings.Contains(out, "No account") {
+		t.Fatalf("admin env not installed in the guest: %v %q", f.calls, out)
+	}
+	e2, _ := testVM(t)
+	if code, _, _ := runVMCmd(e2, map[string]string{envAdminPassword: "a\nAPP_X=1"}, "init", "--no-start"); code == 0 { //nolint:gosec // test fixture
+		t.Fatal("a multi line password must be refused")
 	}
 }
 
@@ -223,7 +308,7 @@ func TestVMStartFailingIsolationStopsVM(t *testing.T) {
 
 func TestVMStartStaleStatusFailsClosed(t *testing.T) {
 	e, f := testVM(t)
-	_ = vmruntime.Save(e.settingsPath, vmruntime.Settings{MemoryMiB: 3072, CPUs: 2, DiskGiB: 30, DashboardPort: 9000, IngressPort: 9001})
+	_ = vmruntime.Save(e.settingsPath, vmruntime.Settings{MemoryMiB: 3072, CPUs: 2, DiskGiB: 30, DashboardPort: 9000, IngressPort: 9001, Applied: &vmruntime.Applied{}})
 	_ = os.MkdirAll(e.instanceDir(), 0o700)
 	f.status, f.bootID = "Stopped", "old-boot"
 	if code, _, _ := runVMCmd(e, map[string]string{"APP_VM_BOOT_TIMEOUT": "50ms"}, "start"); code == 0 || !f.did("stop --force") {

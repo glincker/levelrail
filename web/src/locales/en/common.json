@@ -148,6 +148,11 @@
     "cancelled": "Automatic redirect cancelled.",
     "passwordInstead": "Sign in with a password instead"
   },
+  "insecureBanner": {
+    "title": "This connection is not encrypted",
+    "body": "Your password and session travel in plain text. Use your own domain, or the free HTTPS address if this server is reachable from the internet on ports 80 and 443.",
+    "action": "Set up HTTPS"
+  },
   "sessionEnded": {
     "notice": "You were signed out because your session ended, for example after an upgrade or restart. Sign in again to continue. API tokens are not affected."
   },
@@ -838,8 +843,8 @@
     "setupTab": "Set up admin account"
   },
   "localMode": {
-    "title": "This is a local instance",
-    "body": "Everything here lives on this machine and is only reachable from it. Data directory:",
+    "title": "Running on this computer",
+    "body": "Your apps and data stay on this computer, and only this computer can open them.",
     "resetUnavailable": "Reset is available when the instance was started with the dev command.",
     "reset": "Reset",
     "failed": "The reset could not be started.",
@@ -851,7 +856,11 @@
       "confirm": "Reset instance",
       "resetting": "Resetting...",
       "cancel": "Cancel"
-    }
+    },
+    "titleHost": "Running on this {{host}}",
+    "details": "Details",
+    "dataDir": "Data folder:",
+    "dataDirVm": "Data folder inside the private virtual machine:"
   },
   "controlPlaneRestart": {
     "action": "Restart control plane",
@@ -1000,7 +1009,21 @@
     "description": "These run on the machine that hosts the control plane, as a user that can read its data directory. Nothing here needs email or another signed-in browser.",
     "copy": "Copy command",
     "footer": "If the data directory is not the default, set APP_DATA_DIR in front of the command.",
+    "vm": {
+      "title": "Get back into this Mac instance",
+      "description": "This server runs in a virtual machine managed by the Mac app, so host commands cannot run directly in the Mac terminal."
+    },
     "routes": {
+      "vm": {
+        "app": {
+          "title": "Reset from the Mac app",
+          "body": "In the Mac app press Cmd+K and choose \"Reset dashboard password\"."
+        },
+        "terminal": {
+          "title": "Reset from a terminal",
+          "body": "Open a shell in the virtual machine with the first command, then run the second inside it."
+        }
+      },
       "password": {
         "title": "Reset the admin password",
         "body": "Prints a new password once, signs that account out everywhere and clears the lockout."

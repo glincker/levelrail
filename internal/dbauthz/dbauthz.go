@@ -18,6 +18,9 @@ const (
 	ActionWrite  Action = "db:write"
 	ActionExport Action = "db:export"
 	ActionAdmin  Action = "db:admin"
+	// ActionTunnel and ActionUserCreate let a policy grant just those, without root on the database.
+	ActionTunnel     Action = "db:tunnel"
+	ActionUserCreate Action = "db:user-create"
 )
 
 // Ability strings these actions map to today. They must equal the API's
@@ -31,7 +34,7 @@ const (
 const ResourcePrefix = "database:"
 
 // Actions lists every known db action, for policy validation.
-var Actions = []Action{ActionRead, ActionQuery, ActionWrite, ActionExport, ActionAdmin}
+var Actions = []Action{ActionRead, ActionQuery, ActionWrite, ActionExport, ActionAdmin, ActionTunnel, ActionUserCreate}
 
 // Known reports whether s names a db action.
 func Known(s string) bool {

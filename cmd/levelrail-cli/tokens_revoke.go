@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Idempotent server-side, so an already-revoked token reports the same success.
@@ -177,7 +179,7 @@ func revokeTokenWithBearer(ctx context.Context, baseURL, token, id string) error
 		return fmt.Errorf("build request: %w", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
-	resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req) //nolint:gosec // same target as above
+	resp, err := (&http.Client{Timeout: 30 * time.Second, Transport: apiclient.LocalPinTransport()}).Do(req) //nolint:gosec // same target as above
 	if err != nil {
 		return fmt.Errorf("request DELETE %s: %w", req.URL.Path, err)
 	}

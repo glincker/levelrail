@@ -14,13 +14,15 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
-	"github.com/glincker/levelrail/internal/localmode"
+	"github.com/glincker/levelrail/internal/serverready"
 	"github.com/glincker/levelrail/internal/vmruntime"
+	"github.com/glincker/levelrail/internal/vmruntime/limadist"
 )
 
-const bytesPerMiB = 1 << 20
+const limactlWaitDelay = 10 * time.Second
 
 type limactlRunner struct {
 	bin  string
@@ -29,6 +31,8 @@ type limactlRunner struct {
 
 func (r limactlRunner) cmd(ctx context.Context, args []string) *exec.Cmd {
 	c := exec.CommandContext(ctx, r.bin, args...) //nolint:gosec // limactl from our data dir or PATH, fixed argv
+	// ssh children can keep the pipes open after limactl is killed, which would hang a timed out check.
+	c.WaitDelay = limactlWaitDelay
 	// A private Lima home keeps our instance apart from the user's own.
 	c.Env = append(os.Environ(), "LIMA_HOME="+r.home)
 	return c
@@ -86,12 +90,10 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		return nil, err
 	}
 	dataDir := filepath.Dir(settings)
-	// limactl comes from the data dir (pinned download, later slice) or PATH.
-	bin := filepath.Join(dataDir, "bin", "limactl")
-	if _, serr := os.Stat(bin); serr != nil {
-		if bin, err = exec.LookPath("limactl"); err != nil {
-			return nil, errLimactlMissing
-		}
+	// limactl comes from the data dir (the pinned download) or PATH.
+	bin, _, err := limadist.Find(dataDir, exec.LookPath)
+	if err != nil {
+		return nil, errLimactlMissing
 	}
 	maxPath, err := vmruntime.SocketPathMax(lookup)
 	if err != nil {
@@ -115,6 +117,8 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		return nil, err
 	}
 	return &vmEnv{
+		startWatch:   func() error { return spawnWatch(dataDir) },
+		docker:       hostDocker,
 		runner:       limactlRunner{bin: bin, home: limaHome},
 		limaHome:     limaHome,
 		limaShort:    short,
@@ -124,8 +128,54 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		hostMemMiB:   int(mem / bytesPerMiB),
 		hostCPUs:     runtime.NumCPU(),
 		arch:         vmHostArch(),
-		portFree:     localmode.LoopbackFree,
+		portFree:     vmPortFree,
+		holder:       serverready.LocalTCPHolderName,
+		input:        terminalInput,
+		v6:           hostV6State,
 		probe:        httpProbe,
+		needsSetup:   httpNeedsSetup,
 		sleep:        time.Sleep,
+		hostLabel:    macModelFamily(context.Background()),
 	}, nil
+}
+
+// spawnWatch runs `vm watch` in its own session, so it outlives the terminal that started the VM.
+func spawnWatch(dataDir string) error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	log, err := os.OpenFile(filepath.Join(dataDir, vmWatchLog), os.O_CREATE|os.O_WRONLY|os.O_APPEND, vmFileMode) //nolint:gosec // our data dir
+	if err != nil {
+		return err
+	}
+	defer func() { _ = log.Close() }()
+	c := exec.CommandContext(context.Background(), exe, "vm", "watch") //nolint:gosec // our own binary, fixed argv
+	c.Env = append(os.Environ(), vmruntime.EnvExperimental+"=on")
+	c.Stdout, c.Stderr = log, log
+	c.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	if err := c.Start(); err != nil {
+		return err
+	}
+	return c.Process.Release()
+}
+
+func hostDocker(ctx context.Context, args ...string) ([]byte, error) {
+	bin, err := exec.LookPath("docker")
+	if err != nil {
+		return nil, errDockerCLIMissing
+	}
+	return exec.CommandContext(ctx, bin, args...).CombinedOutput() //nolint:gosec // docker from PATH, fixed argv
+}
+
+// macModelFamily reads the product name from the device tree. Only a known family name is kept,
+// so no serial number, user or host name can reach the guest.
+func macModelFamily(ctx context.Context) string {
+	ctx, cancel := context.WithTimeout(ctx, vmProgressTimeout)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "/usr/sbin/ioreg", "-r", "-d1", "-n", "product").Output()
+	if err != nil {
+		return ""
+	}
+	return productFamily(string(out))
 }

@@ -124,11 +124,7 @@ func (d *drainWriter) Flush() {
 }
 
 func (d *drainWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
-	h, ok := d.ResponseWriter.(http.Hijacker)
-	if !ok {
-		return nil, nil, http.ErrNotSupported
-	}
-	return h.Hijack()
+	return http.NewResponseController(d.ResponseWriter).Hijack()
 }
 
 func (d *drainWriter) Unwrap() http.ResponseWriter { return d.ResponseWriter }

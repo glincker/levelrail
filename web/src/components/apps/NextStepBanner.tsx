@@ -11,6 +11,8 @@ import {
 import { useSetupGuide } from '../../queries/setupGuide'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
+import { useUiMode } from '../../hooks/useUiMode'
+import { MODE_SKIPPED_STEPS } from '../../lib/uiMode'
 
 // One suggestion at a time after a successful deploy: add a domain, take a
 // backup, set up alerts, invite a teammate. Dismissing moves to the next.
@@ -23,12 +25,17 @@ export function NextStepBanner({
 }) {
   const { t } = useTranslation('appSetup')
   const { data: guide } = useSetupGuide()
+  const { mode } = useUiMode()
+  const noDomains = mode
+    ? MODE_SKIPPED_STEPS[mode]?.includes('app_domain')
+    : false
   const [dismissed, setDismissed] = useState(() =>
     readNextStepDismissed(app.name),
   )
   const next = pickNextStep({
     appName: app.name,
-    hasDomain: (app.domains?.length ?? 0) > 0,
+    // A laptop instance is not on the internet, so no domain is suggested there.
+    hasDomain: noDomains === true || (app.domains?.length ?? 0) > 0,
     deploySucceeded: latest?.status === 'succeeded',
     guide,
     dismissed,

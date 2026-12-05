@@ -397,6 +397,27 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    },
+    "detected": {
+      "title": "検出結果: {{mode}}",
+      "use": "{{mode}} を使う",
+      "other": "別のものを選ぶ",
+      "tag": "検出",
+      "applied": "検出結果: {{mode}}。自動で適用しました。",
+      "undo": "元に戻す",
+      "keep": "このままにする"
+    },
+    "reason": {
+      "managed_vm": "Levelrail はこのコンピューターに作成した専用の仮想マシンで動いています。",
+      "local_mode": "Levelrail はこのコンピューターだけが開けるローカルインスタンスとして動いています。",
+      "kubernetes": "Kubernetes クラスターが接続されています。",
+      "git_sync": "スタックは Git リポジトリから同期されています。",
+      "several_public": "複数のサーバーが接続され、このサーバーはインターネットから到達できます。",
+      "several_home": "複数のサーバーが家庭内ネットワークで接続されています。",
+      "one_public": "公開インターネットアドレスを持つサーバー 1 台です。",
+      "one_cloud": "クラウド事業者のサーバー 1 台です。",
+      "one_home": "家庭内ネットワークのアドレスだけを持つサーバー 1 台です。",
+      "unsure": "どこで動いているか判断する情報が足りません。"
     }
   },
   "quiet": {

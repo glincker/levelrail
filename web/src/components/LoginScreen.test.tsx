@@ -156,6 +156,28 @@ describe('LoginScreen', () => {
     )
   })
 
+  it('points to the Mac app and guest shell on a Mac VM instance', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = input instanceof Request ? input.url : String(input)
+        const body = url.includes('/login-options')
+          ? { local_vm: true }
+          : url.includes('/oauth/providers')
+            ? []
+            : { needs_setup: false, enabled: false }
+        return Promise.resolve(new Response(JSON.stringify(body)))
+      }),
+    )
+    renderScreen()
+    await findTitle('Sign in')
+    await userEvent.click(
+      screen.getByRole('button', { name: /Locked out\?|lockedOut\.link/ }),
+    )
+    expect(await screen.findByText('testbin-cli vm shell')).toBeInTheDocument()
+    expect(screen.queryByText(/^sudo testbin recover-admin/)).toBeNull()
+  })
+
   it('shows a quiet attribution footer with safe external links', async () => {
     mockFetch(false)
     renderScreen()

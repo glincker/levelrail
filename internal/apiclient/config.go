@@ -128,6 +128,8 @@ type Credentials struct {
 	// TokenExpiresAt is the token's expiry (RFC3339) as reported at login, so
 	// expiry warnings need no network call.
 	TokenExpiresAt string
+	// TokenID is the server's id of a token this machine issued, so only that one is revoked later.
+	TokenID string
 }
 
 // Credentials file keys for the server pin. Not env vars: the file is the only reader.
@@ -137,6 +139,7 @@ const (
 	keyServerName  = "APP_SERVER_NAME"
 	keyTrustedDev  = "APP_TRUSTED_DEVICE"
 	keyTokenExpiry = "APP_TOKEN_EXPIRES_AT" //nolint:gosec // a file key name, not a credential
+	keyTokenID     = "APP_TOKEN_ID"         //nolint:gosec // a file key name, not a credential
 )
 
 // ConfigDir is "~/.config/<prog>", prog being the caller's own binary
@@ -259,6 +262,8 @@ func (p *parsedCredentialsFile) setKeyValueLine(section, line string) {
 		creds.TrustedDevice = value
 	case keyTokenExpiry:
 		creds.TokenExpiresAt = value
+	case keyTokenID:
+		creds.TokenID = value
 	}
 	p.sections[section] = creds
 }
@@ -282,7 +287,11 @@ func ReadCredentialsFile(prog, profile string) (Credentials, error) {
 	if err != nil {
 		return Credentials{}, err
 	}
-	return parsed.sections[profile], nil
+	creds := parsed.sections[profile]
+	if profile == LocalProfile {
+		registerLocalToken(creds)
+	}
+	return creds, nil
 }
 
 // ListProfiles returns every profile section configured in prog's
@@ -359,7 +368,7 @@ func WriteCredentialsFile(prog, profile string, creds Credentials) error {
 		if c.Token != "" {
 			sb.WriteString(EnvAPIToken + "=" + c.Token + "\n")
 		}
-		for _, kv := range [][2]string{{keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}} {
+		for _, kv := range [][2]string{{keyInstanceID, c.InstanceID}, {keyFingerprint, c.Fingerprint}, {keyServerName, c.ServerName}, {keyTrustedDev, c.TrustedDevice}, {keyTokenExpiry, c.TokenExpiresAt}, {keyTokenID, c.TokenID}} {
 			if kv[1] != "" {
 				sb.WriteString(kv[0] + "=" + kv[1] + "\n")
 			}
