@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -47,20 +48,14 @@ func (w *auditChainWatcher) verify(ctx context.Context, now time.Time) {
 
 // run re-reads the interval every minute so a settings change applies without a restart.
 func (w *auditChainWatcher) run(ctx context.Context) {
-	t := time.NewTicker(time.Minute)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case now := <-t.C:
-			every := w.interval(ctx)
-			w.mu.Lock()
-			due := every > 0 && now.Sub(w.lastRun) >= every
-			w.mu.Unlock()
-			if due {
-				w.verify(ctx, now)
-			}
+	footprint.After(ctx, time.Minute, time.Minute, func(ctx context.Context) {
+		now := time.Now()
+		every := w.interval(ctx)
+		w.mu.Lock()
+		due := every > 0 && now.Sub(w.lastRun) >= every
+		w.mu.Unlock()
+		if due {
+			w.verify(ctx, now)
 		}
-	}
+	})
 }

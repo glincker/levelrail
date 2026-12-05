@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -114,25 +115,20 @@ func (v *volumeUsage) sampleIfAny(ctx context.Context, at time.Time) (bool, erro
 
 // run samples at start and then once per live interval until ctx ends.
 func (v *volumeUsage) run(ctx context.Context, check time.Duration) {
-	tick := time.NewTicker(check)
-	defer tick.Stop()
 	var last time.Time
-	for {
-		if now := time.Now(); last.IsZero() || now.Sub(last) >= v.SampleInterval() {
-			asked, err := v.sampleIfAny(ctx, now.UTC())
-			if err != nil && ctx.Err() == nil {
-				v.logger.Warn("volume usage sample failed", slog.String("error", err.Error()))
-			}
-			if asked {
-				last = now
-			}
-		}
-		select {
-		case <-ctx.Done():
+	footprint.After(ctx, 0, check, func(ctx context.Context) {
+		now := time.Now()
+		if !last.IsZero() && now.Sub(last) < v.SampleInterval() {
 			return
-		case <-tick.C:
 		}
-	}
+		asked, err := v.sampleIfAny(ctx, now.UTC())
+		if err != nil && ctx.Err() == nil {
+			v.logger.Warn("volume usage sample failed", slog.String("error", err.Error()))
+		}
+		if asked {
+			last = now
+		}
+	})
 }
 
 // volumeUsageThreshold reads the alert percent from env; unset or invalid uses the default.
@@ -158,5 +154,5 @@ func wireVolumeUsage(ctx context.Context, e *alerting.Engine, d volumeUsageDocke
 	}
 	v := &volumeUsage{docker: d, services: svcs, writer: w, logger: logger, interval: interval, total: func() int64 { return filesystemTotalBytes(path) }}
 	e.SetVolumeUsage(v, volumeUsageThreshold(logger))
-	go v.run(ctx, volumeUsageCheckEvery)
+	v.run(ctx, volumeUsageCheckEvery)
 }

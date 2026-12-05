@@ -126,7 +126,7 @@ func (s *bootState) startTelemetry() {
 		}
 	}()
 	go wakeLogCollectorOnContainerEvents(ctx, resilientEventSource{client, logger}, logCollector)
-	go runLogsRetentionSweep(ctx, telemetryDB, retentionSetting(s.apiRouter, runtimesettings.KeyLogsRetention, profileRetention), logger)
+	runLogsRetentionSweep(ctx, telemetryDB, retentionSetting(s.apiRouter, runtimesettings.KeyLogsRetention, profileRetention), logger)
 
 	// A pure extra consumer of the log stream: never touches logCollector or its store writes.
 	drainForwarder := telemetry.NewDrainForwarder(logBroadcaster, notifyClient, logger, b.ShortName)
@@ -205,7 +205,7 @@ func (s *bootState) startAlerting() {
 		return time.Duration(apiRouter.RuntimeSettings().Int(c, runtimesettings.KeyAuditVerifyIntervalMinutes)) * time.Minute
 	}}
 	alertingEngine.SetAuditChain(auditWatch)
-	go auditWatch.run(ctx)
+	auditWatch.run(ctx)
 	alertingEngine.SetBackupCopy(backupCopyAlertSource{db: db}, backup.CopyLagAlertFromEnv(os.LookupEnv))
 	alertingEngine.SetBackupSizeAnomaly(backupSizeAlertSource{db: db}, func(c context.Context) alerting.BackupSizePolicy {
 		live := apiRouter.RuntimeSettings()
@@ -283,12 +283,12 @@ func (s *bootState) startAlerting() {
 			logger.Error("registry credential refresh stopped", slog.String("error", err.Error()))
 		}
 	}()
-	go runUsageRollup(ctx, apiRouter)
+	runUsageRollup(ctx, apiRouter)
 	rs := apiRouter.RuntimeSettings()
 	if rs != nil {
 		db.SetTouchFlushInterval(rs.Duration(ctx, runtimesettings.KeyStoreTouchFlush))
 	}
-	go runLiveSettings(ctx, rs, logger)
+	runLiveSettings(ctx, rs, logger)
 	go func() {
 		if err := api.RunSpoolSweeper(ctx, logger); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("upload spool sweep stopped", slog.String("error", err.Error()))
@@ -305,9 +305,9 @@ func (s *bootState) startAlerting() {
 		_, err := pruneEmailDeliveries(c, db, emailLogRetention(c, apiRouter.RuntimeSettings()), time.Now())
 		return err
 	})
-	go runSpendCaps(ctx, apiRouter)
-	go runCostBudgets(ctx, apiRouter)
-	go runAutoscaler(ctx, apiRouter, autoscale.IntervalFromEnv(autoscale.OSEnv))
+	runSpendCaps(ctx, apiRouter)
+	runCostBudgets(ctx, apiRouter)
+	runAutoscaler(ctx, apiRouter, autoscale.IntervalFromEnv(autoscale.OSEnv))
 	alertingEngine.SetChanges(withLogSignatures(changes.New(db, db, db, logger), alertingFederator), alertDashboardLink())
 	noiseControl := alerting.NewNoiseControl(alertNoiseConfig(logger, apiRouter.RuntimeSettings()), alertingDB, db, logger)
 	if runner := wireAnalysisHook(noiseControl, db, alertingFederator, alertingDB, logger); runner != nil {
@@ -496,25 +496,25 @@ func (s *bootState) startSchedulers() {
 	}()
 
 	dbAccessSweeper := &dbaccess.Sweeper{Store: dbaccess.StoreAdapter{DB: db}, Revoker: apiRouter, Auditor: apiRouter, Logger: logger}
-	go func() {
-		if err := dbAccessSweeper.Run(ctx, dbaccess.SweepIntervalFromEnv(os.Getenv)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("database temporary credential sweeper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.ScheduleNow(ctx, "database access sweep", dbaccess.SweepIntervalFromEnv(os.Getenv), nil, func(c context.Context) error {
+		dbAccessSweeper.Sweep(c)
+		return nil
+	})
 
 	digestRunner := &alerting.DigestRunner{DB: alertingDB, Sender: deployDispatcher, Logger: logger}
-	go func() {
-		if err := digestRunner.Run(ctx, 10*time.Minute); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("inbox digest stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "inbox digest", 10*time.Minute, logger, func(c context.Context) error {
+		_, err := digestRunner.RunOnce(c)
+		return err
+	})
 
 	inboxTidy := &alerting.TidyRunner{DB: alertingDB, Cfg: alerting.TidyConfigFromEnv(os.Getenv), Logger: logger}
-	go func() {
-		if err := inboxTidy.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("inbox tidy stopped", slog.String("error", err.Error()))
+	footprint.Schedule(ctx, "inbox tidy", inboxTidy.Cfg.Interval, logger, func(c context.Context) error {
+		res, err := inboxTidy.RunOnce(c)
+		if err == nil && res.Archived+res.Pruned > 0 {
+			logger.Info("alerting: inbox tidied", slog.Int("archived", res.Archived), slog.Int("pruned", res.Pruned))
 		}
-	}()
+		return err
+	})
 
 	startSecretRotation(ctx, logger, db, apiRouter, secretsManager != nil)
 
@@ -528,11 +528,7 @@ func (s *bootState) startSchedulers() {
 	}()
 
 	imageUpdateScheduler := &imageupdate.Scheduler{Store: db, Checker: apiRouter, Logger: logger}
-	go func() {
-		if err := imageUpdateScheduler.Run(ctx, imageupdate.IntervalFromEnv(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("image update scheduler stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "image update check", imageupdate.IntervalFromEnv(logger), logger, imageUpdateScheduler.Tick)
 
 	apiRouter.StartAdvisorAutoApply(ctx)
 
@@ -544,11 +540,7 @@ func (s *bootState) startSchedulers() {
 	if m := apiRouter.Announcements(); m != nil {
 		updateCheckScheduler.Announcements = m
 	}
-	go func() {
-		if err := updateCheckScheduler.Run(ctx, updateCheckInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("update check scheduler stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "updatecheck", updateCheckInterval(logger), logger, updateCheckScheduler.Tick)
 
 	cpBackups := cpbackup.NewManager(db, agentDataDir)
 	go cpBackups.RunLive(ctx, func(c context.Context) cpbackup.Tuning {
@@ -562,7 +554,7 @@ func (s *bootState) startSchedulers() {
 
 	// Fallback for a PR-closed webhook that never arrived; needs no master key.
 	go sweepOrphanPreviewsOnce(ctx, logger, apiRouter)
-	go runStaticOrphanSweep(ctx, logger, apiRouter)
+	runStaticOrphanSweep(ctx, logger, apiRouter)
 	go func() {
 		if err := apiRouter.RunLANOpenSweeper(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("network opening sweeper stopped", slog.String("error", err.Error()))

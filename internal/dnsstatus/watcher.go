@@ -104,6 +104,8 @@ type Watcher struct {
 	busy    map[string]bool
 	subs    map[int]chan WatchEvent
 	nextSub int
+	// wake re-plans the scan after Register adds or restarts a domain.
+	wake chan struct{}
 }
 
 // NewWatcher builds a Watcher; call Load (or Run) to resume persisted domains.
@@ -114,7 +116,7 @@ func NewWatcher(cfg WatchConfig) *Watcher {
 	if cfg.Logger == nil {
 		cfg.Logger = slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
-	return &Watcher{cfg: cfg, entries: map[string]WatchEntry{}, busy: map[string]bool{}, subs: map[int]chan WatchEvent{}}
+	return &Watcher{cfg: cfg, entries: map[string]WatchEntry{}, busy: map[string]bool{}, subs: map[int]chan WatchEvent{}, wake: make(chan struct{}, 1)}
 }
 
 func normalizeWatchDomain(d string) string {
@@ -140,11 +142,58 @@ func (w *Watcher) Run(ctx context.Context) error {
 	if err := w.Load(ctx); err != nil {
 		w.cfg.Logger.Error("dnsstatus: load watched domains failed", slog.String("error", err.Error()))
 	}
-	// Registered so the idle footprint report lists the one-second scan.
-	return footprint.Every(ctx, "dns watch scan", watchScanEvery, w.cfg.Logger, func(ctx context.Context) error {
-		w.Tick(ctx)
-		return nil
-	})
+	// Registered so the idle footprint report lists the scan.
+	loop := footprint.Track("dns watch scan", watchScanEvery)
+	defer loop.Active()()
+	defer footprint.Stream(ctx, "loop:dns watch scan")()
+	timer := time.NewTimer(watchScanEvery)
+	defer timer.Stop()
+	for {
+		var due <-chan time.Time
+		if wait, ok := w.nextWait(); ok {
+			timer.Reset(wait)
+			due = timer.C
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-w.wake:
+		case <-due:
+			start := time.Now()
+			w.Tick(ctx)
+			loop.Observe(start, nil)
+		}
+	}
+}
+
+// nextWait is how long until some entry needs the scan; false means nothing will until Register.
+func (w *Watcher) nextWait() (time.Duration, bool) {
+	now := w.cfg.Now().UTC()
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	var next time.Time
+	for _, e := range w.entries {
+		var at time.Time
+		switch {
+		case e.State == WatchLive && e.LastChecked.IsZero():
+			continue
+		case e.State == WatchLive:
+			at = e.LastChecked.Add(watchLiveRetention)
+		case e.Stopped:
+			continue
+		case e.NextCheck.IsZero():
+			at = now
+		default:
+			at = e.NextCheck
+		}
+		if next.IsZero() || at.Before(next) {
+			next = at
+		}
+	}
+	if next.IsZero() {
+		return 0, false
+	}
+	return max(next.Sub(now), watchScanEvery), true
 }
 
 // Register starts watching domain for app. A live domain only has its app updated;
@@ -164,6 +213,10 @@ func (w *Watcher) Register(ctx context.Context, app, domain string) WatchEntry {
 	}
 	w.entries[domain] = e
 	w.mu.Unlock()
+	select {
+	case w.wake <- struct{}{}:
+	default:
+	}
 	w.persist(ctx, e)
 	w.publish(WatchEvent{Kind: WatchEventUpdate, Entry: e})
 	return e
