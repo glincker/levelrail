@@ -80,6 +80,7 @@ All limits are environment variables on the control plane. Durations use Go synt
 | `APP_INCIDENT_OPEN_MAX` | `200` | Open incident cap, further outages fold into one overflow incident |
 | `APP_INCIDENT_QUEUE_MAX` | `256` | Transitions buffered for the opener, extra ones are dropped and the sweep catches up |
 | `APP_INCIDENT_UPDATE_BODY_MAX` | `4096` | Byte cap for an internal incident note |
+| `APP_INCIDENT_REOPEN_NOTES_PER_HOUR` | `3` | Reopen notes one alert incident gets in an hour; it still reopens past the cap |
 
 ## API
 
@@ -111,7 +112,7 @@ levelrail-cli incidents publish <id>
 
 ### Incidents from critical alerts
 
-Turn on the runtime setting `incidents.from_critical_alerts` (off by default, applies live) to open one internal incident for each critical alert rule that is firing. There is one incident per rule and resource. A silence or maintenance window stops it from opening.
+Turn on the runtime setting `incidents.from_critical_alerts` (off by default, applies live) to open one internal incident for each critical alert rule that is firing. There is one incident per rule and resource. A silence or maintenance window stops it from opening, and so does a failure to read them (the next check retries).
 
 When the alert resolves, the incident gets an automatic note and is resolved. If a person resolves it while the alert is still firing, it stays resolved. A rule that fires again shortly after reopens the same incident. `incidents.alert_max_per_hour` (default 10) and `APP_INCIDENT_OPEN_MAX` bound how many are created. The check runs every `APP_INCIDENT_SWEEP_INTERVAL`.
 

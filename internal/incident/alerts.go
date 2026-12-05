@@ -17,6 +17,7 @@ const (
 	alertRefPrefix    = "rule:"
 	alertRefSeparator = "|"
 	alertTitleMax     = 140
+	reopenPrefix      = "Reopened. "
 )
 
 // AlertRef is the dedup key of an automatic alert incident. app is empty for platform alerts.
@@ -65,7 +66,7 @@ type AlertSync struct {
 	Store  AlertStore
 	Rules  func(ctx context.Context) ([]AlertRule, error)
 	Policy func(ctx context.Context) AlertPolicy
-	// Muted may be nil.
+	// Muted may be nil. It must answer true when it cannot tell.
 	Muted  func(ctx context.Context, ruleID string, now time.Time) bool
 	Logger *slog.Logger
 	Now    func() time.Time
@@ -179,7 +180,7 @@ func (a *AlertSync) Sweep(ctx context.Context) error {
 				continue
 			}
 			open++
-			errs = append(errs, a.note(ctx, prior.ID, statusOpen, "Reopened. "+note, now))
+			errs = append(errs, a.reopenNote(ctx, prior.ID, note, now))
 			continue
 		}
 		if err := a.create(ctx, r, ref, note, now); err != nil {
@@ -224,6 +225,27 @@ func (a *AlertSync) noteOnce(ctx context.Context, id, body string, now time.Time
 		return nil
 	}
 	return a.note(ctx, id, statusOpen, body, now)
+}
+
+func (a *AlertSync) reopenNote(ctx context.Context, id, note string, now time.Time) error {
+	entries, err := a.Store.ListIncidentTimeline(ctx, id)
+	if err != nil {
+		return err
+	}
+	limit := a.Config.ReopenNotesPerHour
+	if limit <= 0 {
+		limit = DefaultReopenNotesPerHour
+	}
+	n := 0
+	for _, e := range entries {
+		if strings.HasPrefix(e.Body, reopenPrefix) && e.CreatedAt.After(now.Add(-time.Hour)) {
+			n++
+		}
+	}
+	if n >= limit {
+		return nil
+	}
+	return a.note(ctx, id, statusOpen, reopenPrefix+note, now)
 }
 
 func (a *AlertSync) note(ctx context.Context, id, status, body string, now time.Time) error {

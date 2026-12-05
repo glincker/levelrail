@@ -63,10 +63,12 @@ func (g incidentAlertGuard) incidentRules(skipMonitorDown bool) func(context.Con
 }
 
 // mutedRule reports whether a silence or maintenance window covers a firing alert rule.
+// A failed read counts as muted, so an unknown mute never opens an incident; the next sweep retries.
 func (g incidentAlertGuard) mutedRule(ctx context.Context, ruleID string, now time.Time) bool {
 	rules, err := g.Src.ListEnabledRules(ctx)
 	if err != nil {
 		g.log().Error("incident guard: list rules failed", slog.String("error", err.Error()))
+		return true
 	}
 	ac := alerting.AlertContext{RuleID: ruleID}
 	for _, r := range rules {
@@ -77,10 +79,12 @@ func (g incidentAlertGuard) mutedRule(ctx context.Context, ruleID string, now ti
 	silences, err := g.Src.ListActiveSilences(ctx, now)
 	if err != nil {
 		g.log().Error("incident guard: list silences failed", slog.String("error", err.Error()))
+		return true
 	}
 	windows, err := g.Src.ListMaintenanceWindows(ctx)
 	if err != nil {
 		g.log().Error("incident guard: list maintenance windows failed", slog.String("error", err.Error()))
+		return true
 	}
 	_, ok := alerting.FindMute(silences, windows, ac, now)
 	return ok
