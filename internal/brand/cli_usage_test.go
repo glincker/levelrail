@@ -23,7 +23,7 @@ var serverCommands = map[string]bool{
 }
 
 // Phrases where the words after the product name are prose or data, not a command.
-var allowedProse = []string{"managed by levelrail mail", "the levelrail label", "in the levelrail context"}
+var allowedProse = []string{"managed by levelrail mail", "the levelrail label", "in the levelrail context", "docker --context levelrail ps"}
 
 func TestClientCommandsNeverUseServerBinary(t *testing.T) {
 	name, verbs := clientVerbs(t)
