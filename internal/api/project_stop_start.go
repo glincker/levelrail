@@ -67,6 +67,12 @@ func (rt *Router) handleProjectLifecycle(w http.ResponseWriter, r *http.Request,
 			result.FailedApps = append(result.FailedApps, app.Name)
 			continue
 		}
+		if suspended {
+			if err := rt.endSleepOnHandStop(r.Context(), app.Name); err != nil {
+				rt.internalError(w, "api: stop project: clear sleep", err, slog.String("name", app.Name))
+				return
+			}
+		}
 		if err := rt.apps.UpdateServiceSuspended(r.Context(), app.Name, suspended); err != nil {
 			rt.logger.Error("api: project lifecycle: update app suspended failed",
 				slog.String("error", err.Error()), slog.String("project_id", id), slog.String("app", app.Name))
@@ -76,7 +82,7 @@ func (rt *Router) handleProjectLifecycle(w http.ResponseWriter, r *http.Request,
 		result.SucceededApps = append(result.SucceededApps, app.Name)
 	}
 	for _, db := range databases {
-		if err := rt.databases.UpdateDatabaseSuspended(r.Context(), db.Name, suspended); err != nil {
+		if err := rt.setDatabaseSuspended(r.Context(), db.Name, suspended); err != nil {
 			rt.logger.Error("api: project lifecycle: update database suspended failed",
 				slog.String("error", err.Error()), slog.String("project_id", id), slog.String("database", db.Name))
 			result.FailedDatabases = append(result.FailedDatabases, db.Name)

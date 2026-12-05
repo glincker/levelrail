@@ -1,0 +1,79 @@
+{
+  "tab": "Routing",
+  "title": "Alarm-Routing",
+  "any": "Beliebig",
+  "disabledName": "{{name}} (deaktiviert)",
+  "rules": {
+    "firstMatch": "Die erste passende Route gewinnt, außer sie ist auf Fortsetzen gesetzt.",
+    "additive": "Routen fügen Ziele hinzu. Sie ersetzen nie den eigenen Kanal einer Regel.",
+    "ownDisabled": "Eine Regel mit deaktiviertem eigenem Kanal bleibt stumm, Routen gelten für sie nicht.",
+    "noRetry": "Ein gerouteter Kanal in der Ruhezeit oder über seinem Ratenlimit wird übersprungen, der Alarm wird nicht erneut gesendet."
+  },
+  "match": {
+    "app": "App",
+    "project": "Projekt",
+    "team": "Team",
+    "severity": "Schweregrad",
+    "kind": "Regeltyp"
+  },
+  "severity": {
+    "info": "Info",
+    "warning": "Warnung",
+    "critical": "Kritisch"
+  },
+  "list": {
+    "new": "Neue Route",
+    "addChannel": "Zuerst einen Benachrichtigungskanal anlegen",
+    "empty": "Noch keine Routen. Alarme gehen nur an den eigenen Kanal jeder Regel.",
+    "default": "Standard",
+    "off": "aus",
+    "to": "an {{channel}}",
+    "defaultMatch": "Gilt, wenn ein Alarm sonst keinen Kanal erreichen würde",
+    "matchesAll": "Jeder Alarm",
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "edit": "Bearbeiten",
+    "editNamed": "{{name}} bearbeiten",
+    "delete": "Löschen",
+    "deleteNamed": "{{name}} löschen",
+    "deleteConsequence": "Passende Alarme gehen nicht mehr an den Kanal dieser Route."
+  },
+  "form": {
+    "newTitle": "Neue Route",
+    "editTitle": "Route bearbeiten",
+    "name": "Name",
+    "channel": "An Kanal senden",
+    "teamFromApp": "Von der App",
+    "enabled": "Aktiviert",
+    "continue": "Bei späteren Routen fortfahren",
+    "default": "Standardroute (ohne Filter)",
+    "defaultName": "Standard an {{channel}}",
+    "suggestedName": "{{match}} an {{channel}}",
+    "cancel": "Abbrechen",
+    "save": "Route speichern",
+    "saving": "Wird gespeichert",
+    "saved": "Route gespeichert"
+  },
+  "preview": {
+    "title": "Wer würde das erhalten",
+    "noApp": "Keine App (Knoten oder Plattform)",
+    "ownChannel": "Eigener Kanal der Regel",
+    "noOwnChannel": "Keiner",
+    "run": "Vorschau",
+    "hint": "Es wird nichts gesendet. Nur gespeicherte Routen; Stummschaltungen, Ruhezeiten und Ratenlimits werden nicht angewendet.",
+    "via": "über {{route}}",
+    "ownReceives": "{{name}} erhält ihn als eigener Kanal der Regel.",
+    "ownDisabled": "Niemand: Der eigene Kanal {{name}} der Regel ist deaktiviert, die Regel bleibt stumm.",
+    "inboxOnly": "Kein Kanal würde das erhalten. Es landet nur im Posteingang.",
+    "deliver": "Zusätzlich zugestellt an",
+    "skipped": "Übersprungen"
+  },
+  "reason": {
+    "route": "Route passt",
+    "default": "Standardroute",
+    "channel_disabled": "Kanal ist deaktiviert",
+    "channel_missing": "Kanal existiert nicht mehr",
+    "channel_other_project": "Kanal gehört zu einem anderen Projekt",
+    "duplicate_channel": "Kanal erhält den Alarm bereits"
+  }
+}

@@ -18,6 +18,14 @@ func (db *DB) SetGitSourcePRCommentCommandsForks(ctx context.Context, serviceNam
 	return db.setGitSourceBoolColumn(ctx, "pr_comment_commands_forks", serviceName, enabled)
 }
 
+// ReleasePRCommentCommand drops a claim so a redelivery can be handled.
+func (db *DB) ReleasePRCommentCommand(ctx context.Context, serviceName string, commentID int64) error {
+	if _, err := db.ExecContext(ctx, `DELETE FROM pr_comment_commands WHERE service_name = ? AND comment_id = ?`, serviceName, commentID); err != nil {
+		return fmt.Errorf("store: release pr comment command: %w", err)
+	}
+	return nil
+}
+
 // ClaimPRCommentCommand records that commentID was handled for serviceName and
 // reports whether this call was the first to do so. Rows older than retain are
 // pruned on the way in, which keeps the table bounded.

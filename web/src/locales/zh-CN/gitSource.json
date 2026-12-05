@@ -292,5 +292,25 @@
     "save": "保存签名策略",
     "saving": "保存中",
     "saved": "签名策略已保存。"
+  },
+  "pushFilter": {
+    "label": "跳过未涉及此应用依赖项的推送",
+    "note": "每次推送时读取工作区清单。如果无法读取，则照常部署。",
+    "recent": "最近的推送判定",
+    "saved": "依赖过滤器已保存。",
+    "failed": "无法保存依赖过滤器。",
+    "loadFailed": "无法加载推送判定：{{error}}",
+    "empty": "尚未判定任何推送。设置路径过滤器或依赖过滤器后会显示判定。",
+    "deployed": "已部署",
+    "skipped": "已跳过",
+    "codes": {
+      "dependency_changed": "依赖已变更",
+      "app_changed": "应用已变更",
+      "shared_file_changed": "共享文件已变更",
+      "unknown": "无法判断",
+      "unrelated": "无关变更",
+      "deploy_paths": "部署路径",
+      "paths_ignored": "忽略路径"
+    }
   }
 }

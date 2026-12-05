@@ -77,6 +77,24 @@
     "pending": "Girando..."
   },
   "incidents": {
+    "changes": {
+      "title": "Mudanças antes do impacto",
+      "note": "Ordenadas apenas por horário. Nenhuma foi demonstrada como causa.",
+      "loading": "Carregando mudanças...",
+      "error": "Não foi possível carregar as mudanças: {{message}}",
+      "before": "Antes do impacto",
+      "during": "Durante o incidente",
+      "emptyPhase": "Nada registrado.",
+      "truncated": "Lista truncada, algumas entradas não aparecem: {{sources}}.",
+      "auditMissing": "As entradas de auditoria não estão incluídas no seu acesso.",
+      "alertsMissing": "Os alertas não estão incluídos.",
+      "kind": {
+        "deploy": "Deploy",
+        "restart": "Reinício",
+        "alert": "Alerta",
+        "audit": "Auditoria"
+      }
+    },
     "title": "Incidentes",
     "empty": "Nenhum incidente. Quedas confirmadas de monitores e alertas promovidos aparecem aqui.",
     "loadError": "Não foi possível carregar os incidentes: {{message}}",
@@ -148,6 +166,19 @@
         "root_cause": "Causa raiz",
         "resolution": "Resolução",
         "action_items": "Itens de ação"
+      }
+    },
+    "page": {
+      "allStates": "Todos os estados",
+      "allSources": "Todas as origens",
+      "stateFilter": "Estado",
+      "sourceFilter": "Origem",
+      "search": "Buscar por título",
+      "back": "Voltar aos incidentes",
+      "unavailable": "Os incidentes não estão disponíveis para sua conta.",
+      "source": {
+        "alert": "Alerta",
+        "monitor": "Monitor"
       }
     }
   }

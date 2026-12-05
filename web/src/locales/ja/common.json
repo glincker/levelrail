@@ -414,6 +414,7 @@
         "security": "セキュリティのセクション"
       },
       "tab": {
+        "updates": "更新",
         "buildServer": "ビルドサーバー",
         "apps": "アプリ",
         "projects": "プロジェクト",
@@ -457,7 +458,8 @@
         "clusters": "Kubernetes",
         "keys": "キーとトークン",
         "team": "チーム",
-        "auditLog": "監査ログ"
+        "auditLog": "監査ログ",
+        "incidents": "インシデント"
       }
     },
     "pins": {
@@ -546,6 +548,7 @@
       "ai": "AI"
     },
     "nav": {
+      "update-center": "アップデートセンター",
       "build-server": "ビルドサーバー",
       "dashboard": "ダッシュボード",
       "status": "ステータス",
@@ -593,7 +596,8 @@
       "security": "セキュリティ",
       "console": "コンソール",
       "integrations": "連携",
-      "integrations-aws-link": "AWSアカウントを連携"
+      "integrations-aws-link": "AWSアカウントを連携",
+      "service-map": "サービスマップ"
     },
     "quickNav": {
       "label": "クイックナビゲーション (Lキーを長押し)"

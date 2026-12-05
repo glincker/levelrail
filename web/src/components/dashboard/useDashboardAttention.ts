@@ -7,5 +7,6 @@ export function useDashboardAttention() {
   return {
     ...withoutItems(summary, isSignInItem),
     isLoading: summary.isLoading,
+    incomplete: summary.incomplete,
   }
 }

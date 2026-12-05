@@ -5,7 +5,8 @@
     "plan": "Plano",
     "cutover": "Cutover",
     "takeover": "Assumir portas",
-    "agent": "Agent de origem"
+    "agent": "Agent de origem",
+    "adopt": "Adotar este host"
   },
   "connect": {
     "title": "Ler a origem",
@@ -240,5 +241,63 @@
     "probeTls": "TLS {{days}} dias",
     "probeTlsBad": "TLS inválido",
     "probeError": "Sem resposta: {{error}}"
+  },
+  "adopt": {
+    "loadError": "Não foi possível ler os contêineres do host",
+    "intro": "Prévia somente leitura dos contêineres deste servidor que não são gerenciados aqui. Nada é alterado. Contêineres gerenciados omitidos: {{n}}.",
+    "rescan": "Analisar novamente",
+    "empty": "Nenhum contêiner não gerenciado",
+    "emptyHint": "Todos os contêineres deste servidor já são gerenciados, ou não há nenhum.",
+    "ports": "Portas",
+    "mounts": "Montagens",
+    "networks": "Redes",
+    "restart": "Política de reinício",
+    "none": "nenhum",
+    "envNames": "Nomes das variáveis de ambiente ({{n}}), os valores não são lidos",
+    "secretName": "{{name}} (parece secreto)",
+    "wouldCreate": "Seria criado:",
+    "nothing": "nada, não foi possível identificar a carga",
+    "unknowns": "Por que é desconhecido",
+    "cannotCarry": "Não pode ser levado",
+    "risks": "Riscos",
+    "kind": {
+      "app": "Aplicativo",
+      "database": "Banco de dados",
+      "compose_project": "Projeto Compose",
+      "unknown": "Desconhecido"
+    },
+    "resource": {
+      "app": "aplicativo",
+      "database": "banco de dados",
+      "compose_app": "aplicativo Compose"
+    },
+    "notes": {
+      "image_id_only": "A imagem não tem nome, então a origem não pode ser determinada.",
+      "one_off": "É removido ao parar, então parece uma execução avulsa.",
+      "host_tool": "Controla o host (socket do Docker ou privilegiado), talvez seja infraestrutura.",
+      "no_ports": "Nenhuma porta exposta ou publicada, então não se distingue de um worker ou auxiliar.",
+      "compose_file": "O arquivo Compose não é lido. Forneça-o e compare com os contêineres em execução. {{subject}}",
+      "env_values": "Os valores de ambiente não são lidos. Você os fornece.",
+      "database_data": "Dados, usuários e configurações do banco não são copiados. Use dump e restauração.",
+      "docker_socket": "O acesso ao socket do Docker não é levado.",
+      "anonymous_volume": "Um volume anônimo não é anexado nem copiado: {{subject}}",
+      "named_volume": "Os dados do volume {{subject}} não são movidos nem anexados automaticamente.",
+      "bind_mount": "O diretório do host {{subject}} precisa ser recriado e os arquivos não são copiados.",
+      "other_mount": "Esta montagem não é levada: {{subject}}",
+      "non_tcp_port": "A porta publicada não TCP {{subject}} não é roteada pelo ingress.",
+      "privileged": "O modo privilegiado não é levado.",
+      "capabilities": "Capacidades do Linux adicionadas podem não ser permitidas: {{subject}}",
+      "devices": "Mapeamentos de dispositivos do host não são levados.",
+      "network_mode": "O modo de rede {{subject}} não é levado.",
+      "host_pid": "O namespace de processos do host não é levado.",
+      "healthcheck": "A verificação de saúde do contêiner não é traduzida.",
+      "port_conflict": "A porta {{subject}} do host fica ocupada enquanto este contêiner rodar.",
+      "shared_volume": "Outro contêiner usa o volume {{subject}}.",
+      "floating_tag": "A tag de {{subject}} pode mudar, um novo pull pode ser diferente.",
+      "not_running": "Não está em execução ({{subject}}), então não pôde ser verificado em operação.",
+      "no_restart": "Não tem política de reinício e não voltará após reiniciar o servidor.",
+      "other_platform": "{{subject}} parece gerenciá-lo e pode recriá-lo ou removê-lo.",
+      "engine_guess": "O mecanismo de banco de dados ({{subject}}) é inferido apenas pelo nome da imagem."
+    }
   }
 }

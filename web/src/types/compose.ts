@@ -128,5 +128,40 @@ export interface TemplateInstallInput {
   domains?: Record<string, string>
   project_id?: string
   allow_platform_mismatch?: boolean
+  protect?: { target_id?: string }
   node_id?: string
+}
+
+export type TemplateProtectStatus =
+  | 'planned'
+  | 'created'
+  | 'gap'
+  | 'denied'
+  | 'failed'
+  | 'not_covered'
+  | 'pending_approval'
+
+export interface TemplateProtectItem {
+  kind: 'volume' | 'compose_database' | 'host_directory'
+  app: string
+  name: string
+  status: TemplateProtectStatus
+  reason?: string
+  approval_id?: string
+}
+
+export interface TemplateProtection {
+  target?: {
+    id: string
+    name: string
+    location: 'remote' | 'control_plane_host' | 'node_disk'
+  }
+  target_gap?: string
+  items: TemplateProtectItem[] | null
+  notes?: string[]
+}
+
+export interface TemplateInstallPlan {
+  name: string
+  protection: TemplateProtection
 }

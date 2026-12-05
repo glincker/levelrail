@@ -37,6 +37,9 @@ func (rt *Router) appEvents() appEventStore {
 // eventActor names who made the request: a user's display name, a token as
 // "token:<name>", or "system" when the caller cannot be resolved.
 func (rt *Router) eventActor(r *http.Request) string {
+	if v, ok := r.Context().Value(scheduleActorKey{}).(string); ok {
+		return v
+	}
 	actorType, _, name, ok := rt.currentActor(r)
 	switch {
 	case !ok || name == "":

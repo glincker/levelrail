@@ -4,6 +4,15 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GitDeploySettingsCard } from './GitDeploySettingsCard'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import i18next from 'i18next'
+import { I18nextProvider, initReactI18next } from 'react-i18next'
+import gitSource from '../locales/en/gitSource.json'
+
+const testI18n = i18next.createInstance()
+void testI18n.use(initReactI18next).init({
+  lng: 'en',
+  resources: { en: { gitSource } },
+})
 
 function jsonResponse(body: unknown, status = 200): Response {
   return {
@@ -39,9 +48,11 @@ const source = {
 function renderCard() {
   const queryClient = createTestQueryClient()
   render(
-    <QueryClientProvider client={queryClient}>
-      <GitDeploySettingsCard appName="web" />
-    </QueryClientProvider>,
+    <I18nextProvider i18n={testI18n}>
+      <QueryClientProvider client={queryClient}>
+        <GitDeploySettingsCard appName="web" />
+      </QueryClientProvider>
+    </I18nextProvider>,
   )
 }
 
@@ -95,7 +106,7 @@ describe('GitDeploySettingsCard', () => {
     expect((save as HTMLButtonElement).disabled).toBe(true)
 
     await user.type(ignore, 'docs/**{Enter}**/*.md')
-    await user.click(screen.getByRole('switch'))
+    await user.click(screen.getByRole('switch', { name: /Report deploys/ }))
     await user.click(save)
 
     await waitFor(() => expect(puts).toHaveLength(1))
@@ -104,5 +115,34 @@ describe('GitDeploySettingsCard', () => {
       deploy_paths_ignore: ['docs/**', '**/*.md'],
       report_status: false,
     })
+  })
+
+  it('shows why a push was skipped next to the dependency filter', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(
+          jsonResponse(
+            urlOf(input).endsWith('/decisions')
+              ? [
+                  {
+                    commit_sha: 'abcdef1234567',
+                    ref: 'main',
+                    rebuild: false,
+                    code: 'unrelated',
+                    reason: 'skipped: nothing this app depends on changed',
+                    created_at: '2026-01-01T00:00:00Z',
+                  },
+                ]
+              : { ...source, dependency_filter: true },
+          ),
+        ),
+      ),
+    )
+    renderCard()
+    expect(
+      await screen.findByText('skipped: nothing this app depends on changed'),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('Skipped')).toBeInTheDocument()
   })
 })

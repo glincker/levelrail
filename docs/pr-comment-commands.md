@@ -24,6 +24,33 @@ A command is a comment line that starts with the command at the first column, ou
 
 Send one command per comment. A comment with two commands runs neither. There is no way to name an app in the comment: the app is the one whose webhook received the event.
 
+## Re-run from the checks tab
+
+With comment commands on, GitHub's **Re-run** buttons on a Levelrail check or check suite start the same pipeline again at the same commit.
+
+- The signature, kill switch, permission lookup (write or admin) and rate limits are the ones comment commands use. Redelivering the same event starts nothing, and a pipeline that is already running for the commit is not started twice.
+- Only pull request runs can be re-run this way, and the new run keeps the isolation level of the original. Push, manual, webhook, schedule and merge queue runs are refused: GitHub write access alone must not redeploy an old commit. Start those from Levelrail.
+- Fork runs and runs held or rejected for approval are never re-run. The pull request must be open. Frozen apps run nothing.
+- A check suite re-run only considers pull request runs that posted a check.
+- Refusals are written to the audit log. The run records why it exists in `rerun_note`.
+
+GitHub sends the `rerequested` events only to the GitHub App that created the check, never to a repository webhook. Levelrail receives them on the App's own webhook, `/api/v1/github-app/webhook`, which serves every app connected through that GitHub App.
+
+- The delivery must be signed with the App's webhook secret. With no connected App or no stored secret, every delivery is rejected.
+- Only `check_run` and `check_suite` re-run requests are acted on. Other events are acknowledged and dropped.
+- The apps are chosen by installation and repository together: the installation must be the one that covers the repository owner, and the app's git source must be that repository. Each app still needs comment commands on.
+- A repeated delivery id or body is ignored for the webhook replay window. To retry after a failed permission lookup, wait for the window to pass and redeliver.
+
+### Existing connections
+
+A GitHub App registered from Levelrail now has this webhook on. For an App registered earlier, open the App's settings on GitHub and:
+
+1. Under **Webhook**, turn **Active** on and set the URL to `https://<your control plane domain>/api/v1/github-app/webhook`.
+2. Set the webhook secret to the App's webhook secret. GitHub never shows a stored secret again, so if you do not have it, set a new one on GitHub, then disconnect and reconnect the App manually in Levelrail with that value.
+3. Grant **Checks: read and write** and subscribe to **Check run** and **Check suite**.
+
+`levelrail-cli github-app status` shows the webhook URL and whether a secret is stored. It cannot tell whether the webhook is active on GitHub.
+
 ## Turn it on
 
 <Tabs>

@@ -9,7 +9,9 @@
       "rotations": "Renouvellements de secrets",
       "compliance": "Conformité",
       "exposure": "Exposition",
-      "advisories": "Avis de sécurité"
+      "advisories": "Avis de sécurité",
+      "server": "Serveur",
+      "encryption": "Chiffrement"
     },
     "loadError": "Impossible de charger le centre de sécurité.",
     "retry": "Réessayer"
@@ -332,6 +334,21 @@
       "title": "Les connexions sans autre session active sont autorisées",
       "pass": "Les connexions sans autre session active attendent une approbation",
       "why": "Un mot de passe correct suffit quand aucune autre session n'est ouverte. Avec Retenir, ces connexions attendent une approbation hors du navigateur."
+    },
+    "host_ssh_password_login": {
+      "title": "SSH accepte les mots de passe sur ce serveur",
+      "pass": "La connexion SSH par mot de passe est désactivée",
+      "why": "Un mot de passe peut être deviné. Utilisez des clés."
+    },
+    "host_ssh_root_login": {
+      "title": "SSH laisse root se connecter par mot de passe",
+      "pass": "Root ne peut pas se connecter en SSH par mot de passe",
+      "why": "Un mot de passe root deviné donne le contrôle total du serveur."
+    },
+    "host_security_updates_off": {
+      "title": "Les mises à jour de sécurité automatiques sont désactivées",
+      "pass": "Les mises à jour de sécurité automatiques sont activées",
+      "why": "Les failles connues restent ouvertes jusqu'à une correction manuelle."
     }
   },
   "actions": {
@@ -508,5 +525,154 @@
     "save": "Enregistrer la réanalyse",
     "saved": "Réglage de la chaîne d'approvisionnement enregistré.",
     "error": "Impossible d'enregistrer le réglage de la chaîne d'approvisionnement."
+  },
+  "host": {
+    "title": "Durcir ce serveur",
+    "description": "Vérifications en lecture seule de SSH et des mises à jour de sécurité automatiques sur l'hôte du plan de contrôle. Rien n'est modifié.",
+    "loadError": "Impossible de charger les vérifications du serveur.",
+    "unavailable": "Les vérifications du serveur ne sont pas disponibles sur cette installation.",
+    "planTitle": "Plan de correction (aperçu)",
+    "planEmpty": "Aucune étape nécessaire.",
+    "lockout": "Modifier SSH peut vous bloquer dehors. Gardez la session actuelle ouverte, testez d'abord la connexion par clé et gardez un accès à la console de l'hébergeur.",
+    "status": {
+      "pass": "Conforme",
+      "fail": "Échec",
+      "unknown": "Inconnu"
+    },
+    "checks": {
+      "ssh_password_login": "Connexion SSH par mot de passe",
+      "ssh_root_login": "Connexion SSH de root",
+      "unattended_security_updates": "Mises à jour de sécurité automatiques"
+    },
+    "reasons": {
+      "unsupported_os": "Ce système d'exploitation n'est pas pris en charge",
+      "unsupported_distro": "Cette distribution Linux n'est pas prise en charge",
+      "container": "Depuis un conteneur, l'hôte n'est pas visible",
+      "no_access": "Un fichier de configuration est illisible",
+      "config_not_found": "Un fichier de configuration est introuvable",
+      "config_not_parsed": "La configuration n'a pas pu être interprétée avec certitude",
+      "startup_options": "Le service SSH démarre avec des options qui priment sur les fichiers",
+      "match_block": "Un bloc Match change le résultat pour certaines connexions",
+      "keyboard_interactive": "Le mode keyboard-interactive peut encore demander un mot de passe",
+      "authentication_methods": "AuthenticationMethods est défini",
+      "distro_default": "La valeur par défaut de la distribution est inconnue",
+      "enabled": "Activé",
+      "disabled": "Désactivé",
+      "not_installed": "L'outil de mise à jour n'est pas installé",
+      "timer_unproven": "Le minuteur de mise à jour n'a pas pu être confirmé",
+      "security_origin_unproven": "Aucune source de mises à jour de sécurité confirmée"
+    },
+    "steps": {
+      "ssh_inspect": "Lisez vous-même les réglages SSH effectifs",
+      "ssh_verify_key": "Depuis un second terminal, vérifiez la connexion par clé",
+      "ssh_backup": "Sauvegardez la configuration SSH",
+      "ssh_write": "Écrivez le durcissement dans un fichier additionnel lu en premier",
+      "ssh_edit": "Ajoutez ces lignes en tête de la configuration SSH",
+      "ssh_reload": "Validez puis rechargez sans fermer votre session",
+      "ssh_confirm": "Ouvrez une nouvelle session avant de fermer celle-ci",
+      "ssh_rollback": "Si la nouvelle session échoue, annulez le changement",
+      "updates_install": "Installez l'outil de mise à jour automatique",
+      "updates_enable": "Activez les mises à jour automatiques",
+      "updates_verify": "Vérifiez la configuration des mises à jour",
+      "updates_inspect": "Vérifiez vous-même les mises à jour de sécurité"
+    }
+  },
+  "encryption": {
+    "description": "Ce qui est chiffré en ce moment, lu dans l'état réel. Inconnu signifie qu'une protection est peut-être configurée mais que rien ici ne le prouve.",
+    "loadError": "Impossible de charger l'état du chiffrement.",
+    "empty": "Rien à signaler pour ce chemin.",
+    "open": "Ouvrir les réglages",
+    "expires": "Le certificat expire le {{date}}",
+    "more": "{{count}} autres non affichés",
+    "states": {
+      "encrypted": "Chiffré",
+      "not_encrypted": "Non chiffré",
+      "unknown": "Inconnu"
+    },
+    "sections": {
+      "access": "Accès au tableau de bord et à l'API",
+      "ingress": "Certificats d'entrée des apps",
+      "agents": "Plan de contrôle vers agents",
+      "mesh": "Trafic des apps entre nœuds",
+      "same_host": "Trafic des apps sur le même hôte",
+      "databases": "Connexions aux bases de données",
+      "backups": "Cibles de sauvegarde",
+      "secrets": "Secrets au repos"
+    },
+    "items": {
+      "request": "Cette connexion",
+      "same_host": "Apps sur un même hôte",
+      "values": "Valeurs secrètes stockées",
+      "master_key": "Clé maîtresse"
+    },
+    "aspects": {
+      "transport": "transport",
+      "contents": "contenu",
+      "values": "valeurs",
+      "master_key": "clé"
+    },
+    "reasons": {
+      "source_unavailable": "Les données de cette section n'ont pas pu être lues.",
+      "access_tls": "Cette requête a atteint le plan de contrôle en TLS.",
+      "access_tls_local_proxy": "Un proxy TLS sur le même hôte a reçu cette requête en HTTPS.",
+      "access_tls_remote_proxy": "Un proxy de confiance signale HTTPS côté client, mais le segment entre ce proxy et le plan de contrôle n'est pas observé.",
+      "access_plain": "Cette requête a atteint le plan de contrôle en HTTP non chiffré.",
+      "ingress_proxy_verified": "Une vérification récente a atteint ce domaine via votre proxy et vu un certificat non expiré. Le segment du proxy vers l'entrée n'est pas couvert.",
+      "ingress_proxy_unverified": "TLS se termine sur un proxy et aucune vérification récente réussie n'est enregistrée.",
+      "ingress_cert_acme": "Un certificat d'une autorité de certification est stocké. Cette vue ne teste pas ce qui est servi.",
+      "ingress_cert_internal": "Un certificat auto-signé de l'émetteur interne est stocké. Les clients ne peuvent pas le vérifier et cette vue ne teste pas ce qui est servi.",
+      "ingress_cert_uploaded": "Un certificat importé est enregistré. Cette vue ne teste pas ce qui est servi.",
+      "ingress_cert_expired": "Le certificat stocké a expiré.",
+      "ingress_no_cert": "Aucun certificat n'est stocké pour ce domaine.",
+      "agent_mtls": "L'agent est en ligne sur le canal agent en TLS mutuel.",
+      "agent_offline": "Le nœud n'est pas en ligne, son canal ne peut donc pas être observé.",
+      "agent_cert_problem": "Le nœud est en ligne mais son certificat enregistré est expiré ou révoqué.",
+      "mesh_off": "Le maillage des nœuds est désactivé, la plateforme ne chiffre donc pas le trafic entre nœuds.",
+      "mesh_handshake": "Négociation WireGuard récente avec ce pair. Seul le trafic envoyé aux adresses du maillage est couvert.",
+      "mesh_no_handshake": "Le maillage est actif mais il n'y a pas de négociation récente avec ce pair.",
+      "same_host_isolated": "Les apps d'un même hôte communiquent par des réseaux bridge Docker. Ils isolent les apps entre elles mais ne chiffrent pas le trafic.",
+      "db_no_tls_engine": "Ce moteur n'offre pas d'option TLS ici.",
+      "db_tls_off": "TLS n'est pas activé sur cette base de données.",
+      "db_tls_optional": "TLS est proposé mais les connexions non chiffrées sont encore acceptées.",
+      "db_tls_configured": "TLS est configuré avec un certificat auto-signé. Les connexions en cours ne sont pas testées et les clients chiffrent sans vérifier le serveur.",
+      "db_external_plain": "La connexion à cette base externe est réglée sans TLS.",
+      "db_external_configured": "Un mode TLS est défini pour cette base externe. Cette vue ne teste pas les connexions en cours.",
+      "backup_tls_proven": "La cible utilise TLS ou SSH et une sauvegarde ou une vérification de la cible a réussi.",
+      "backup_tls_configured": "La cible utilise TLS ou SSH, mais aucune sauvegarde ni vérification réussie n'est enregistrée.",
+      "backup_plain": "La cible utilise HTTP non chiffré.",
+      "backup_local": "Un répertoire sur l'hôte : il n'y a pas de transport réseau.",
+      "backup_scheme_unknown": "Le transport ne peut pas être déduit de la cible.",
+      "backup_sealed": "Le dernier export de base réussi sur cette cible est chiffré. Les archives de volumes et les anciens exports ne sont pas couverts.",
+      "backup_seal_unproven": "Les exports chiffrés sont activés, mais aucun export chiffré récent n'est enregistré sur cette cible.",
+      "backup_unsealed": "La plateforme ne chiffre pas le contenu des sauvegardes. Le chiffrement côté stockage n'est pas visible ici.",
+      "secrets_sealed": "Les valeurs secrètes sont chiffrées avant d'être écrites dans la base.",
+      "secrets_unconfigured": "Le coffre de secrets n'est pas configuré sur ce plan de contrôle.",
+      "key_wrapped": "La clé maîtresse au repos est enveloppée par un service de clés externe.",
+      "key_plain": "Le fichier de la clé maîtresse sur l'hôte n'est pas enveloppé : qui peut le lire avec la base peut déchiffrer.",
+      "key_unknown": "La façon dont la clé maîtresse est stockée ne peut pas être vérifiée (par exemple si elle vient de l'environnement)."
+    },
+    "fixes": {
+      "access_tls_remote_proxy": "Donnez au tableau de bord un domaine servi en HTTPS par l'entrée ou par votre proxy TLS et ouvrez-le uniquement par cette adresse.",
+      "access_plain": "Donnez au tableau de bord un domaine servi en HTTPS par l'entrée ou par votre proxy TLS et ouvrez-le uniquement par cette adresse.",
+      "ingress_proxy_unverified": "Ajoutez le domaine et activez les certificats publics (ACME) ou importez-en un, puis vérifiez avec un client le certificat servi.",
+      "ingress_cert_acme": "Ajoutez le domaine et activez les certificats publics (ACME) ou importez-en un, puis vérifiez avec un client le certificat servi.",
+      "ingress_cert_internal": "Ajoutez le domaine et activez les certificats publics (ACME) ou importez-en un, puis vérifiez avec un client le certificat servi.",
+      "ingress_cert_expired": "Ajoutez le domaine et activez les certificats publics (ACME) ou importez-en un, puis vérifiez avec un client le certificat servi.",
+      "ingress_no_cert": "Ajoutez le domaine et activez les certificats publics (ACME) ou importez-en un, puis vérifiez avec un client le certificat servi.",
+      "mesh_off": "Activez le maillage des nœuds sur la page Réseau (redémarrage requis) et autorisez son port UDP entre les hôtes.",
+      "mesh_no_handshake": "Activez le maillage des nœuds sur la page Réseau (redémarrage requis) et autorisez son port UDP entre les hôtes.",
+      "db_tls_off": "Activez TLS dans les réglages de la base. Si un mode facultatif existe, passez en obligatoire quand les clients le prennent en charge.",
+      "db_tls_optional": "Activez TLS dans les réglages de la base. Si un mode facultatif existe, passez en obligatoire quand les clients le prennent en charge.",
+      "backup_tls_configured": "Utilisez une cible https, SFTP ou WebDAV en https, puis lancez une sauvegarde ou une vérification de la cible.",
+      "backup_plain": "Utilisez une cible https, SFTP ou WebDAV en https, puis lancez une sauvegarde ou une vérification de la cible.",
+      "backup_scheme_unknown": "Utilisez une cible https, SFTP ou WebDAV en https, puis lancez une sauvegarde ou une vérification de la cible.",
+      "backup_unsealed": "Activez les exports chiffrés pour cette cible. Cela ne concerne que les nouveaux exports de bases.",
+      "key_plain": "Enveloppez la clé maîtresse avec un service de clés externe (voir la documentation de sécurité).",
+      "key_unknown": "Enveloppez la clé maîtresse avec un service de clés externe (voir la documentation de sécurité).",
+      "agent_offline": "Vérifiez l'agent sur ce nœud.",
+      "agent_cert_problem": "Renouvelez le certificat de l'agent ou réinscrivez-le.",
+      "db_external_plain": "Modifiez le mode TLS de la base externe.",
+      "backup_seal_unproven": "Lancez une sauvegarde de base vers cette cible."
+    }
   }
 }

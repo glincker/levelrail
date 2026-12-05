@@ -275,6 +275,16 @@
       "label": "Sauvegarde de base de données manquante",
       "description": "Se déclenche quand une base n'a pas de sauvegarde récente réussie, ou contient de vraies données sans stockage de sauvegarde.",
       "action": "Configurez un stockage de sauvegarde pour la base, puis lancez une sauvegarde."
+    },
+    "database_cache_hit_low": {
+      "label": "Taux de succès du cache faible",
+      "description": "Se déclenche tant que la part des lectures de blocs servies par le cache reste sous la limite.",
+      "action": "Donnez plus de mémoire à la base ou optimisez les requêtes qui parcourent de grandes tables."
+    },
+    "database_long_queries": {
+      "label": "La base a des requêtes longues",
+      "description": "Se déclenche tant que des instructions dépassent le seuil de durée.",
+      "action": "Ouvrez les requêtes actives puis annulez-les ou optimisez-les."
     }
   },
   "budgetThreshold": {

@@ -1,0 +1,79 @@
+{
+  "tab": "Routage",
+  "title": "Routage des alertes",
+  "any": "Tous",
+  "disabledName": "{{name}} (désactivé)",
+  "rules": {
+    "firstMatch": "La première route correspondante l'emporte, sauf si elle est réglée sur continuer.",
+    "additive": "Les routes ajoutent des destinations. Elles ne remplacent jamais le canal propre d'une règle.",
+    "ownDisabled": "Une règle dont le canal propre est désactivé reste silencieuse et les routes ne s'y appliquent pas.",
+    "noRetry": "Un canal routé en heures calmes ou au-delà de sa limite de débit est ignoré et l'alerte n'est pas renvoyée."
+  },
+  "match": {
+    "app": "Application",
+    "project": "Projet",
+    "team": "Équipe",
+    "severity": "Gravité",
+    "kind": "Type de règle"
+  },
+  "severity": {
+    "info": "Info",
+    "warning": "Avertissement",
+    "critical": "Critique"
+  },
+  "list": {
+    "new": "Nouvelle route",
+    "addChannel": "Ajoutez d'abord un canal de notification",
+    "empty": "Aucune route. Les alertes vont uniquement au canal propre de chaque règle.",
+    "default": "par défaut",
+    "off": "inactive",
+    "to": "vers {{channel}}",
+    "defaultMatch": "S'applique quand une alerte n'atteindrait aucun canal",
+    "matchesAll": "Toutes les alertes",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "edit": "Modifier",
+    "editNamed": "Modifier {{name}}",
+    "delete": "Supprimer",
+    "deleteNamed": "Supprimer {{name}}",
+    "deleteConsequence": "Les alertes correspondantes n'iront plus au canal de cette route."
+  },
+  "form": {
+    "newTitle": "Nouvelle route",
+    "editTitle": "Modifier la route",
+    "name": "Nom",
+    "channel": "Envoyer au canal",
+    "teamFromApp": "Celle de l'application",
+    "enabled": "Activée",
+    "continue": "Continuer vers les routes suivantes",
+    "default": "Route par défaut (sans critères)",
+    "defaultName": "Défaut vers {{channel}}",
+    "suggestedName": "{{match}} vers {{channel}}",
+    "cancel": "Annuler",
+    "save": "Enregistrer la route",
+    "saving": "Enregistrement",
+    "saved": "Route enregistrée"
+  },
+  "preview": {
+    "title": "Qui la recevrait",
+    "noApp": "Aucune application (nœud ou plateforme)",
+    "ownChannel": "Canal propre de la règle",
+    "noOwnChannel": "Aucun",
+    "run": "Aperçu",
+    "hint": "Rien n'est envoyé. Seules les routes enregistrées comptent ; silences, heures calmes et limites de débit ne sont pas appliqués.",
+    "via": "via {{route}}",
+    "ownReceives": "{{name}} la reçoit comme canal propre de la règle.",
+    "ownDisabled": "Personne : le canal propre {{name}} est désactivé, la règle reste silencieuse.",
+    "inboxOnly": "Aucun canal ne la recevrait. Elle n'arrive que dans la boîte de réception.",
+    "deliver": "Également envoyée à",
+    "skipped": "Ignorés"
+  },
+  "reason": {
+    "route": "route correspondante",
+    "default": "route par défaut",
+    "channel_disabled": "le canal est désactivé",
+    "channel_missing": "le canal n'existe plus",
+    "channel_other_project": "le canal appartient à un autre projet",
+    "duplicate_channel": "le canal la reçoit déjà"
+  }
+}

@@ -54,4 +54,6 @@ levelrail-cli fixes apply mesh.public_address.set --param host=203.0.113.9 --yes
 
 The saved public address updates new join commands and readiness checks immediately. The agent TLS certificate and the mesh hub endpoint pick it up at the next control plane restart.
 
+Failed deploys have their own approval flow, see [Repair a failed deploy](/deploy-failures#repair-a-failed-deploy).
+
 See also [Troubleshooting](/troubleshooting).

@@ -126,6 +126,7 @@ func startHeldDeployReleaser(ctx context.Context, logger *slog.Logger, db *store
 	go runDeployQueueDrain(ctx, rt, interval)
 	go rt.RunGitHostWatch(ctx)
 	go rt.RunGitPoller(ctx)
+	go rt.RunSleepSchedules(ctx)
 	go rt.RunUploadCleanup(ctx)
 	go rt.RunImagePrune(ctx)
 	go rt.RunMailQueue(ctx)

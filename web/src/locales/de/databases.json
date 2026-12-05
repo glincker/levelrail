@@ -286,6 +286,33 @@
     "startedBody": "Die neue Datenbank erscheint in der Liste, sobald sie erstellt ist. Diese Tabelle aktualisiert sich, wenn sie fertig ist.",
     "failedTitle": "Die Wiederherstellung konnte nicht gestartet werden."
   },
+  "pitrPostgres": {
+    "restoreButton": "Auf Zeitpunkt wiederherstellen",
+    "title": "\"{{name}}\" auf einen Zeitpunkt wiederherstellen",
+    "modeLabel": "Wiederherstellungsmodus",
+    "mode": {
+      "new_database": "Als neue Datenbank",
+      "in_place": "An Ort und Stelle"
+    },
+    "newDescription": "Erstellt eine neue Datenbank mit den Daten von {{name}} zum gewählten Zeitpunkt. {{name}} wird nicht verändert.",
+    "inPlaceDescription": "Dies überschreibt die aktuellen Daten von {{name}} mit dem Stand zum gewählten Zeitpunkt. Alles danach Geschriebene geht dauerhaft verloren. Dies lässt sich nicht rückgängig machen.",
+    "restoreTo": "Wiederherstellen auf",
+    "window": "Wiederherstellbar zwischen {{start}} und {{end}}.",
+    "outside": "Dieser Zeitpunkt liegt außerhalb des wiederherstellbaren Fensters.",
+    "replayFrom": "Wiedergabe ab dem Basis-Backup vom {{when}}.",
+    "noBackup": "Es gibt kein erfolgreiches Basis-Backup zu oder vor diesem Zeitpunkt.",
+    "newName": "Name der neuen Datenbank",
+    "newNameHint": "Die neue Datenbank bleibt gestoppt, bis ihre Daten eingespielt sind. Kopierte Rollen behalten die Passwörter der Quelle.",
+    "confirmLabel": "Zur Bestätigung \"{{name}}\" eingeben",
+    "cancel": "Abbrechen",
+    "submitNew": "In neue Datenbank wiederherstellen",
+    "submitInPlace": "Datenbank wiederherstellen",
+    "submitting": "Wird gestartet...",
+    "startedTitle": "Wiederherstellung auf Zeitpunkt gestartet.",
+    "startedBody": "Diese Liste wird nach Abschluss automatisch aktualisiert.",
+    "startedNewBody": "{{name}} bleibt gestoppt, bis die Daten eingespielt sind. Die Liste wird nach Abschluss aktualisiert.",
+    "failedTitle": "Wiederherstellung konnte nicht gestartet werden."
+  },
   "majorUpgrade": {
     "checkGo": "Go: Ein aktueller Wiederherstellungspunkt ist vorhanden.",
     "checkNoGo": "No-Go: Behebe die folgenden Punkte vor dem Upgrade.",
@@ -959,7 +986,13 @@
     "none": "Keine",
     "schedule": "Backup-Zeitplan",
     "notScheduled": "Nicht geplant",
-    "details": "Details"
+    "details": "Details",
+    "asleep": "Schläft",
+    "asleepHint": "Durch Ruhezustand angehalten. Clients erhalten \"Verbindung abgelehnt\", bis sie geweckt wird.",
+    "unknown": "Noch kein Status",
+    "unknownHint": "Noch keine Zustandsprüfung gemeldet, der Zustand ist unbekannt.",
+    "lastChange": "Letzte Änderung:",
+    "noChange": "Noch keine Änderungen gemeldet."
   },
   "quickActions": {
     "label": "Schnellaktionen",
@@ -1492,7 +1525,8 @@
       "healthy": "In Ordnung",
       "attention": "Erfordert Aufmerksamkeit",
       "reconciling": "Wird abgeglichen",
-      "stopped": "Gestoppt"
+      "stopped": "Gestoppt",
+      "asleep": "Schlafend"
     },
     "emptyTitle": "Keine Datenbanken passen zu diesen Filtern",
     "emptyBody": "Versuchen Sie eine andere Suche, Engine oder einen anderen Status oder setzen Sie die Filter zurück, um jede Datenbank zu sehen.",
@@ -1722,5 +1756,44 @@
     "cloudSoon": "Demnächst",
     "hosted": "Vorhandene gehostete Datenbank",
     "hostedAction": "Verbinden"
+  },
+  "sleep": {
+    "title": "Datenbank-Ruhezustand",
+    "state": {
+      "awake": "Wach",
+      "asleep": "Schläft",
+      "stopped": "Gestoppt"
+    },
+    "hint": {
+      "awake": "Läuft. Im Ruhezustand bleibt sie angehalten, bis jemand sie aufweckt.",
+      "asleep": "Clients erhalten \"Verbindung abgelehnt\", bis Sie sie aufwecken.",
+      "stopped": "Von Hand gestoppt. Aufwecken gilt hier nicht."
+    },
+    "since": "Seit",
+    "sleep": "Schlafen legen",
+    "sleepPending": "Wird schlafen gelegt...",
+    "wake": "Aufwecken",
+    "waking": "Wird geweckt...",
+    "wakeNamed": "{{name}} aufwecken",
+    "sleepToast": "{{name}} schläft.",
+    "wakeToast": "{{name}} wird geweckt.",
+    "blockedTitle": "Warum sie jetzt nicht schlafen kann",
+    "confirmTitle": "{{name}} schlafen legen?",
+    "confirmRefused": "Clients erhalten \"Verbindung abgelehnt\", solange sie schläft.",
+    "confirmKept": "Die Daten bleiben erhalten. Wecken Sie sie auf, um wieder Verbindungen anzunehmen.",
+    "loadError": "Ruhezustand nicht verfügbar: {{message}}",
+    "listTitle": "Schlafende Datenbanken",
+    "blocker": {
+      "database_stopped": "Die Datenbank ist bereits gestoppt.",
+      "linked_apps_running": "Laufende Apps nutzen diese Datenbank, auch solche, die Sie nicht sehen können.",
+      "linked_apps_unverified": "Bei einigen laufenden Apps lässt sich eine Verknüpfung mit dieser Datenbank nicht prüfen.",
+      "pooler_enabled": "Der Verbindungspooler ist aktiv. Schalten Sie ihn zuerst aus.",
+      "dependent_database_busy": "Ein Branch dieser Datenbank wird noch erstellt, zurückgesetzt oder hochgestuft.",
+      "protected_environment": "Sie liegt in einer geschützten Umgebung.",
+      "restore_running": "Eine Wiederherstellung läuft.",
+      "import_or_restore_running": "Ein Import oder eine Wiederherstellung läuft.",
+      "upgrade_running": "Ein Versionsupgrade läuft.",
+      "backup_running": "Ein Backup läuft."
+    }
   }
 }

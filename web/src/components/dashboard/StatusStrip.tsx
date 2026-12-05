@@ -66,7 +66,8 @@ export function StatusStrip({
   trailing?: ReactNode
 }) {
   const { t } = useTranslation('dashboard')
-  const { level, count, visible, snoozed, isLoading } = useDashboardAttention()
+  const { level, count, visible, snoozed, isLoading, incomplete } =
+    useDashboardAttention()
   const notices = useDashboardNotices()
   const nodeList = useNodeListOptional()
   const offlineNodes = (nodeList.data ?? [])
@@ -83,12 +84,17 @@ export function StatusStrip({
     : notices.some((n) => n.tone === 'danger')
       ? 'danger'
       : LEVEL_TONE[level]
+  // With a source missing, an empty list proves nothing, so it never reads as all good.
+  const unchecked = level === 'ok' && incomplete
   const tone =
-    !nodesDown && level === 'ok' && notices.length > 0 ? 'warning' : worst
+    !nodesDown && level === 'ok' && (unchecked || notices.length > 0)
+      ? 'warning'
+      : worst
   const causes = causeCount(visible)
   const Icon = tone === 'success' ? CircleCheckGlassIcon : CircleAlertGlassIcon
-  const label =
-    level === 'ok'
+  const label = unchecked
+    ? t('strip.unchecked')
+    : level === 'ok'
       ? t('strip.ok', { count: apps ?? 0 })
       : causes < count
         ? t('strip.causes', { count, causes })
@@ -108,7 +114,8 @@ export function StatusStrip({
         >
           {nodesDown ? (
             <OfflineNodes nodes={offlineNodes} />
-          ) : isLoading || (apps === undefined && level === 'ok') ? (
+          ) : isLoading ||
+            (apps === undefined && level === 'ok' && !unchecked) ? (
             <SkeletonLine width={220} className="h-5" />
           ) : (
             <span

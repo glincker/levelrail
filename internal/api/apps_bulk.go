@@ -391,6 +391,11 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 			return fail("restart", err)
 		}
 	case bulkActionStop, bulkActionStart:
+		if req.Action == bulkActionStop {
+			if err := rt.endSleepOnHandStop(ctx, svc.Name); err != nil {
+				return fail("clear sleep", err)
+			}
+		}
 		if err := rt.apps.UpdateServiceSuspended(ctx, svc.Name, req.Action == bulkActionStop); err != nil {
 			return fail(req.Action, err)
 		}

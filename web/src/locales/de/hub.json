@@ -1,6 +1,6 @@
 {
   "title": "Hub",
-  "description": "Aktuelle Deploys, Pipeline-Läufe und Build-Knoten in einer Ansicht.",
+  "description": "Was läuft, was wartet und warum, und was sich zuletzt geändert hat.",
   "filters": {
     "label": "Hub filtern",
     "app": "App",
@@ -73,5 +73,70 @@
   "jobs": {
     "toggle": "Jobs ({{count}})",
     "label": "Jobs von {{app}}"
+  },
+  "views": {
+    "label": "Hub-Ansicht",
+    "queue": "Warteschlange",
+    "recent": "Zuletzt",
+    "runners": "Runner"
+  },
+  "queue": {
+    "title": "Warteschlange",
+    "summary": "{{running}} laufen, {{waiting}} warten, {{used}} von {{total}} Build-Slots belegt.",
+    "held": "Die Build-Warteschlange ist angehalten.",
+    "truncated": "Nur ein Teil der offenen Arbeit wird angezeigt.",
+    "empty": "Nichts läuft oder wartet",
+    "emptyDescription": "Builds, Deploys und Pipeline-Jobs erscheinen hier, solange sie nicht beendet sind.",
+    "noMatch": "Keine Arbeit passt zu diesen Filtern",
+    "cancel": "Abbrechen",
+    "until": "bis {{time}}",
+    "type": {
+      "build": "Build",
+      "deploy": "Deploy",
+      "pipeline_run": "Pipeline-Lauf",
+      "pipeline_job": "Pipeline-Job"
+    },
+    "state": {
+      "running": "Läuft",
+      "waiting": "Wartet"
+    },
+    "blocker": {
+      "slot": "Wartet auf einen Build-Slot",
+      "project_slot": "Wartet auf einen Build-Slot des Projekts",
+      "memory_pressure": "Wegen Speicherdruck angehalten",
+      "queue_paused": "Build-Warteschlange ist angehalten",
+      "freeze": "Freeze-Fenster",
+      "approval": "Wartet auf Freigabe",
+      "runner": "Wartet auf einen Runner",
+      "app_busy": "Hinter dem laufenden Deploy dieser App",
+      "concurrency": "Hinter einem anderen Lauf derselben Concurrency-Gruppe",
+      "dependency": "Wartet auf frühere Jobs",
+      "held": "Zurückgehalten",
+      "starting": "Startet"
+    },
+    "filters": {
+      "blocker": "Blocker",
+      "project": "Projekt",
+      "all": "Alle"
+    },
+    "confirm": {
+      "title": "Arbeit an {{app}} abbrechen?",
+      "deploy": "Der Deploy wird gestoppt. Hat er bereits Traffic übernommen, ist kein Abbruch möglich.",
+      "pipeline": "Der Lauf oder Job wird abgebrochen, ebenso abhängige Jobs.",
+      "confirm": "Abbrechen",
+      "keep": "Weiterlaufen lassen"
+    }
+  },
+  "runners": {
+    "status": {
+      "ready": "Bereit",
+      "busy": "Ausgelastet",
+      "offline": "Offline",
+      "draining": "Wird geleert",
+      "pressure": "Unter Druck"
+    },
+    "jobs_one": "{{count}} Pipeline-Job",
+    "jobs_other": "{{count}} Pipeline-Jobs",
+    "pressure": "Druck: {{level}}"
   }
 }

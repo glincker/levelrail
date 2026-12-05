@@ -4,12 +4,18 @@ import type { GlobalTo } from './navModel'
 // Literal ids keep the shell.navTabs i18n keys type-checked.
 export type NavTabId =
   | 'advisor'
+  | 'alerts'
   | 'approvals'
   | 'apps'
   | 'assets'
+  | 'auditLog'
   | 'backups'
+  | 'bootstrapScripts'
   | 'buildServer'
   | 'cdn'
+  | 'certificates'
+  | 'channels'
+  | 'clusters'
   | 'costs'
   | 'credentials'
   | 'databases'
@@ -17,36 +23,32 @@ export type NavTabId =
   | 'domains'
   | 'firewall'
   | 'iam'
-  | 'imageScanning'
-  | 'bootstrapScripts'
-  | 'keys'
-  | 'team'
-  | 'auditLog'
   | 'images'
+  | 'imageScanning'
+  | 'incidents'
+  | 'keys'
   | 'loadBalancers'
   | 'mail'
   | 'networkShares'
   | 'nodes'
-  | 'privateNetworks'
-  | 'topology'
-  | 'certificates'
-  | 'channels'
-  | 'clusters'
-  | 'status'
-  | 'alerts'
   | 'pipelines'
+  | 'privateNetworks'
   | 'projects'
   | 'providers'
   | 'proxy'
   | 'registry'
   | 'resources'
   | 'security'
+  | 'sources'
+  | 'status'
   | 'storage'
   | 'tags'
-  | 'variables'
-  | 'sources'
+  | 'team'
   | 'templates'
+  | 'topology'
+  | 'updates'
   | 'usage'
+  | 'variables'
 
 export type NavTabGroupId =
   | 'alerts'
@@ -125,6 +127,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
     id: 'alerts',
     tabs: [
       { id: 'alerts', to: '/alerts' },
+      { id: 'incidents', to: '/incidents' },
       { id: 'status', to: '/status' },
       { id: 'channels', to: '/settings/notification-channels' },
     ],
@@ -136,6 +139,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
       { id: 'clusters', to: '/clusters' },
       { id: 'providers', to: '/settings/node-providers' },
       { id: 'bootstrapScripts', to: '/nodes/bootstrap-scripts' },
+      { id: 'updates', to: '/update-center' },
     ],
   },
   {

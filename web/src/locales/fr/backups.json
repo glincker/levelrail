@@ -684,5 +684,71 @@
     "startedTitle": "Restauration lancée",
     "startedBody": "Chaque élément est restauré en arrière-plan dans une nouvelle ressource sur {{node}}. Suivez la progression dans l’historique des restaurations ci-dessous.",
     "openApp": "Ouvrir l’application"
+  },
+  "readiness": {
+    "title": "Pourriez-vous restaurer aujourd'hui ?",
+    "verdict": {
+      "ready": "Prêt",
+      "at_risk": "À risque",
+      "not_ready": "Pas prêt",
+      "unknown": "Inconnu"
+    },
+    "counts": "{{ready}} ressources sur {{total}} sont prêtes.",
+    "worstWindow": "Pire perte de données connue en cas de perte de ce serveur : {{window}}.",
+    "noWindow": "{{count}} sans sauvegarde sûre d'y survivre.",
+    "lossWindow": "Fenêtre de perte : {{window}}",
+    "window": {
+      "unknown": "inconnue",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days": "{{count}} jours"
+    },
+    "loadFailed": "Impossible de charger l'état de reprise : {{error}}",
+    "showAll": "Afficher les {{count}}",
+    "showFewer": "Afficher moins",
+    "reason": {
+      "no_backup": "Aucune sauvegarde réussie à restaurer",
+      "no_schedule": "Aucune planification de sauvegarde",
+      "attempt_failed": "La dernière tentative de sauvegarde a échoué",
+      "backup_time_unknown": "L'heure de la dernière sauvegarde est illisible",
+      "backup_stale": "La dernière sauvegarde est trop ancienne",
+      "drill_failed": "Le dernier test de restauration a échoué",
+      "drill_unsupported": "Les tests de restauration sont impossibles sur cette cible",
+      "never_verified": "Aucune restauration n'a été prouvée",
+      "verify_time_unknown": "L'heure de la dernière restauration vérifiée est illisible",
+      "verify_stale": "La dernière restauration vérifiée est trop ancienne",
+      "off_box_stale": "La copie la plus récente hors de ce serveur est trop ancienne",
+      "off_box_unknown": "Impossible de confirmer qu'une sauvegarde est hors de ce serveur",
+      "no_off_box": "Aucune sauvegarde n'est stockée hors de ce serveur",
+      "copy_failed": "La seconde copie de la dernière sauvegarde a échoué",
+      "copy_lagging": "La seconde copie est en retard",
+      "attempt_stuck": "Une sauvegarde est en cours depuis trop longtemps, son résultat est inconnu",
+      "key_unconfirmed": "La clé n'est pas confirmée comme conservée hors de ce serveur",
+      "no_target": "Aucune destination utilisable",
+      "no_off_box_target": "La destination choisie ne conserve pas les sauvegardes hors de ce serveur"
+    },
+    "protect": {
+      "open": "Corriger ce qui manque",
+      "title": "Corriger ce qui manque",
+      "description": "Aperçu des planifications et tests de restauration. Chacun est envoyé avec vos propres droits.",
+      "target": "Destination de sauvegarde",
+      "chooseTarget": "Choisir une destination",
+      "nothing": "Aucune planification ni test à créer.",
+      "gaps": "Non corrigé par cette action",
+      "close": "Fermer",
+      "apply": "Appliquer le plan",
+      "action": {
+        "schedule": "Planifier les sauvegardes",
+        "drill": "Lancer un test de restauration"
+      },
+      "status": {
+        "planned": "Prévu",
+        "created": "Terminé",
+        "gap": "Destination requise",
+        "denied": "Refusé",
+        "failed": "Échec",
+        "pending_approval": "En attente d'approbation"
+      }
+    }
   }
 }

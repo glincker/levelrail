@@ -462,5 +462,37 @@
       "unknown": "En attente",
       "warning": "Avertissement"
     }
+  },
+  "repair": {
+    "title": "Réparation assistée",
+    "intro": "Obtenez des propositions de correction typées pour ce déploiement en échec. Rien ne change sans votre approbation.",
+    "start": "Démarrer la réparation",
+    "close": "Fermer la réparation",
+    "attempts": "{{used}} essais sur {{max}} utilisés",
+    "review": "Examiner",
+    "hide": "Masquer",
+    "manual": "Conseil uniquement",
+    "approve": "Approuver et redéployer",
+    "applying": "Application...",
+    "valueFor": "Valeur pour {{field}}",
+    "hidden": "(masqué)",
+    "confirmProtected": "Demander une approbation de déploiement si l'environnement est protégé",
+    "overrideReason": "Motif du déploiement pendant le gel",
+    "status": {
+      "open": "En attente d'approbation",
+      "applying": "Application",
+      "awaiting_approval": "En attente d'approbation du déploiement",
+      "verifying": "Vérification",
+      "fixed": "Corrigé",
+      "exhausted": "Non corrigé, limite d'essais atteinte",
+      "closed": "Fermée"
+    },
+    "outcome": {
+      "pending": "en cours",
+      "fixed": "corrigé",
+      "still_failing": "toujours en échec",
+      "blocked": "bloqué",
+      "unverified": "non vérifié"
+    }
   }
 }

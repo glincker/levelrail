@@ -1,0 +1,41 @@
+{
+  "planLabel": "Plan dans l’ordre d’exécution",
+  "kind": {
+    "app": "Application",
+    "database": "Base de données"
+  },
+  "step": "étape {{wave}}",
+  "status": {
+    "ready": "Prêt",
+    "done": "Terminé",
+    "skipped": "Ignoré",
+    "blocked": "Bloqué",
+    "denied": "Non autorisé",
+    "not_found": "Introuvable",
+    "failed": "Échec"
+  },
+  "usedBy": "Utilisée par {{names}}",
+  "hiddenDependents_one": "Aussi utilisée par {{count}} application que vous ne pouvez pas voir",
+  "hiddenDependents_other": "Aussi utilisée par {{count}} applications que vous ne pouvez pas voir",
+  "summary": "{{done}} sur {{total}} terminés",
+  "checking": "Vérification de ce qui se passerait...",
+  "working": "En cours...",
+  "close": "Fermer",
+  "cancel": "Annuler",
+  "sleep": {
+    "button": "Mettre en veille",
+    "title": "Plan de mise en veille",
+    "resultsTitle": "Résultats de la mise en veille",
+    "description": "Simulation. Rien ne change avant votre confirmation. Les applications s’endorment avant les bases de données.",
+    "confirm_one": "Mettre en veille {{count}} élément",
+    "confirm_other": "Mettre en veille {{count}} éléments"
+  },
+  "wake": {
+    "button": "Réveiller",
+    "title": "Plan de réveil",
+    "resultsTitle": "Résultats du réveil",
+    "description": "Simulation. Rien ne change avant votre confirmation. Les bases de données se réveillent avant les applications. Ce qui a été arrêté à la main reste arrêté.",
+    "confirm_one": "Réveiller {{count}} élément",
+    "confirm_other": "Réveiller {{count}} éléments"
+  }
+}

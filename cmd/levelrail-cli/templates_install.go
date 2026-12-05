@@ -20,7 +20,8 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 	env := stringMapFlag{}
 	domains := stringMapFlag{}
 	var grants stringListFlag
-	cmd, code, ok := parseComposeCmd(prog, "templates install", "templates install <id> [--name NAME] [--project ID] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--grant CLASS]... [--node NAME|KEY=VALUE] [--allow-platform-mismatch]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var protect templateProtectFlags
+	cmd, code, ok := parseComposeCmd(prog, "templates install", "templates install <id> [--name NAME] [--project ID] [--env KEY=VALUE]... [--domain SERVICE=HOST]... [--grant CLASS]... [--node NAME|KEY=VALUE] [--allow-platform-mismatch] [--protect] [--backup-target ID] [--dry-run]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&name, "name", "", "app name (default: the template id plus a short random suffix)")
 		fs.StringVar(&project, "project", "", "group the installed services under this project id")
 		fs.Var(env, "env", "template setting KEY=VALUE (repeatable; see templates get <id>)")
@@ -28,6 +29,7 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		fs.StringVar(&node, "node", "", "install on this node (name or id), or the least loaded node matching KEY=VALUE labels")
 		fs.BoolVar(&allowPlatform, "allow-platform-mismatch", false, "install even when the template has no verified build for this host's architecture")
 		fs.Var(&grants, "grant", "acknowledge a capability class the template declares, e.g. docker_api (repeatable)")
+		protect.register(fs)
 	})
 	if !ok {
 		return code
@@ -42,7 +44,11 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		warnTemplateNeedsDomain(stderr, prog, cmd.args[0], detail, len(domains) > 0)
 	}
 	nodeID, nodeSelector := apiclient.NodeRefFields(node)
-	res, err := cmd.client.InstallTemplate(context.Background(), cmd.args[0], apiclient.TemplateInstallRequest{Name: name, Env: env, Domains: domains, ProjectID: project, AllowPlatformMismatch: allowPlatform, NodeID: nodeID, NodeSelector: nodeSelector})
+	req := apiclient.TemplateInstallRequest{Name: name, Env: env, Domains: domains, ProjectID: project, AllowPlatformMismatch: allowPlatform, NodeID: nodeID, NodeSelector: nodeSelector, Protect: protect.request()}
+	if protect.dryRun {
+		return runTemplatesInstallPlan(cmd, stdout, stderr, cmd.args[0], req)
+	}
+	res, err := cmd.client.InstallTemplate(context.Background(), cmd.args[0], req)
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("install template %q: %w", cmd.args[0], err))
 	}
@@ -50,6 +56,12 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 		_, _ = fmt.Fprintf(stdout, "%s: installed from %s, %d service(s)\n", res.AppID, cmd.args[0], len(res.Services))
 		for _, s := range res.Services {
 			_, _ = fmt.Fprintf(stdout, "  %s\t%s\n", s.Name, s.Image)
+		}
+		switch {
+		case res.Protection != nil:
+			printTemplateProtection(stdout, *res.Protection)
+		case req.Protect != nil:
+			_, _ = fmt.Fprintln(stdout, "backups: the server returned no protection report, so assume nothing was scheduled")
 		}
 		_, _ = fmt.Fprintf(stdout, "watch it converge: %s compose status %s\n", prog, res.AppID)
 	})

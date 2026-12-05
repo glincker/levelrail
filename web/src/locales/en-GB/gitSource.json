@@ -3,5 +3,25 @@
     "status": {
       "canceled": "Cancelled"
     }
+  },
+  "pushFilter": {
+    "label": "Skip pushes that touch nothing this app depends on",
+    "note": "Reads the workspace manifests on each push. If they cannot be read, the push deploys.",
+    "recent": "Recent push decisions",
+    "saved": "Dependency filter saved.",
+    "failed": "Could not save the dependency filter.",
+    "loadFailed": "Could not load push decisions: {{error}}",
+    "empty": "No push has been judged yet. Decisions appear while path filters or the dependency filter are set.",
+    "deployed": "Deployed",
+    "skipped": "Skipped",
+    "codes": {
+      "dependency_changed": "Dependency changed",
+      "app_changed": "App changed",
+      "shared_file_changed": "Shared file changed",
+      "unknown": "Could not tell",
+      "unrelated": "Unrelated change",
+      "deploy_paths": "Deploy paths",
+      "paths_ignored": "Ignored paths"
+    }
   }
 }

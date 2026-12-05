@@ -214,6 +214,9 @@ func (e *moveExecutor) Stop(ctx context.Context, kind, name, nodeID string) erro
 		}
 		return database.New(name, e.rt.databases, runtime).Teardown(ctx)
 	}
+	if err := e.rt.endSleepOnHandStop(ctx, name); err != nil {
+		return err
+	}
 	if err := e.rt.apps.UpdateServiceSuspended(ctx, name, true); err != nil {
 		return err
 	}

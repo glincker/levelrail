@@ -1516,13 +1516,15 @@ type TriggerRestoreRequest struct {
 type PITRStatusResource struct {
 	Engine string `json:"engine,omitempty"`
 	// RestoreMode is "in_place" (Postgres) or "new_database" (MySQL, MariaDB).
-	RestoreMode   string `json:"restore_mode,omitempty"`
-	Enabled       bool   `json:"enabled"`
-	EnabledAt     string `json:"enabled_at,omitempty"`
-	HasBaseBackup bool   `json:"has_base_backup"`
-	WindowStart   string `json:"window_start,omitempty"`
-	WindowEnd     string `json:"window_end,omitempty"`
-	WindowError   string `json:"window_error,omitempty"`
+	RestoreMode string `json:"restore_mode,omitempty"`
+	// RestoreModes lists every mode a restore of this database accepts.
+	RestoreModes  []string `json:"restore_modes,omitempty"`
+	Enabled       bool     `json:"enabled"`
+	EnabledAt     string   `json:"enabled_at,omitempty"`
+	HasBaseBackup bool     `json:"has_base_backup"`
+	WindowStart   string   `json:"window_start,omitempty"`
+	WindowEnd     string   `json:"window_end,omitempty"`
+	WindowError   string   `json:"window_error,omitempty"`
 	// BaseBackupSchedule is the independent base backup cron, empty when a
 	// base backup follows each scheduled dump.
 	BaseBackupSchedule string `json:"base_backup_schedule,omitempty"`
@@ -1843,6 +1845,8 @@ type DatabaseResource struct {
 	TLSEnabled bool `json:"tls_enabled,omitempty"`
 	// PoolerEnabled mirrors databaseResource.PoolerEnabled; toggle via .../pooler.
 	PoolerEnabled bool `json:"pooler_enabled,omitempty"`
+	// Sleeping is response-only: suspended by database sleep.
+	Sleeping bool `json:"sleeping,omitempty"`
 }
 
 // DatabaseEngineResource mirrors internal/api's databaseEngineResource
@@ -2204,11 +2208,13 @@ type GitDeploySettings struct {
 	BranchPattern     string   `json:"branch_pattern"`
 	FetchSubmodules   bool     `json:"fetch_submodules"`
 	FetchLFS          bool     `json:"fetch_lfs"`
+	DependencyFilter  bool     `json:"dependency_filter"`
 }
 
 // SetGitDeploySettingsRequest mirrors internal/api's
 // setGitDeploySettingsRequest; a nil field keeps its current value.
 type SetGitDeploySettingsRequest struct {
+	DependencyFilter  *bool     `json:"dependency_filter,omitempty"`
 	DeployPaths       *[]string `json:"deploy_paths,omitempty"`
 	DeployPathsIgnore *[]string `json:"deploy_paths_ignore,omitempty"`
 	ReportStatus      *bool     `json:"report_status,omitempty"`
@@ -2303,6 +2309,30 @@ type GitSourceAffected struct {
 	AppDeploys bool                     `json:"app_deploys"`
 	Reason     string                   `json:"reason,omitempty"`
 	Packages   []GitSourceAffectedEntry `json:"packages"`
+
+	Push             BuildVerdict `json:"push"`
+	Dependency       BuildVerdict `json:"dependency"`
+	DependencyFilter bool         `json:"dependency_filter"`
+	ChangedFiles     int          `json:"changed_files"`
+}
+
+// BuildVerdict is whether a change rebuilds an app, and why.
+type BuildVerdict struct {
+	Rebuild bool     `json:"rebuild"`
+	Code    string   `json:"code"`
+	Reason  string   `json:"reason"`
+	File    string   `json:"file,omitempty"`
+	Via     []string `json:"via,omitempty"`
+}
+
+// GitPushDecision is one recorded push decision.
+type GitPushDecision struct {
+	CommitSHA string `json:"commit_sha"`
+	Ref       string `json:"ref"`
+	Rebuild   bool   `json:"rebuild"`
+	Code      string `json:"code"`
+	Reason    string `json:"reason"`
+	CreatedAt string `json:"created_at"`
 }
 
 // GitSourceAffectedEntry is one workspace package's verdict.
@@ -4964,6 +4994,8 @@ type GitHubAppStatusResource struct {
 	AccountLogin       string `json:"account_login,omitempty"`
 	CreatedAt          string `json:"created_at,omitempty"`
 	BaseURL            string `json:"base_url,omitempty"`
+	WebhookURL         string `json:"webhook_url,omitempty"`
+	WebhookReady       bool   `json:"webhook_ready"`
 }
 
 // StaticSiteResource mirrors internal/api's staticSiteResource

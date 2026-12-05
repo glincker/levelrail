@@ -1,0 +1,79 @@
+{
+  "tab": "ルーティング",
+  "title": "アラートルーティング",
+  "any": "すべて",
+  "disabledName": "{{name}}(無効)",
+  "rules": {
+    "firstMatch": "継続を設定していない限り、最初に一致したルートが適用されます。",
+    "additive": "ルートは送信先を追加します。ルール自体のチャンネルを置き換えることはありません。",
+    "ownDisabled": "自身のチャンネルが無効なルールは通知せず、ルートも適用されません。",
+    "noRetry": "静音時間中またはレート制限を超えたルート先チャンネルはスキップされ、再送されません。"
+  },
+  "match": {
+    "app": "アプリ",
+    "project": "プロジェクト",
+    "team": "チーム",
+    "severity": "重大度",
+    "kind": "ルール種別"
+  },
+  "severity": {
+    "info": "情報",
+    "warning": "警告",
+    "critical": "重大"
+  },
+  "list": {
+    "new": "新しいルート",
+    "addChannel": "先に通知チャンネルを追加してください",
+    "empty": "ルートはまだありません。アラートは各ルール自身のチャンネルにのみ送られます。",
+    "default": "デフォルト",
+    "off": "オフ",
+    "to": "送信先 {{channel}}",
+    "defaultMatch": "どのチャンネルにも届かない場合に適用されます",
+    "matchesAll": "すべてのアラート",
+    "moveUp": "{{name}} を上へ",
+    "moveDown": "{{name}} を下へ",
+    "edit": "編集",
+    "editNamed": "{{name}} を編集",
+    "delete": "削除",
+    "deleteNamed": "{{name}} を削除",
+    "deleteConsequence": "一致するアラートはこのルートのチャンネルに送られなくなります。"
+  },
+  "form": {
+    "newTitle": "新しいルート",
+    "editTitle": "ルートを編集",
+    "name": "名前",
+    "channel": "送信先チャンネル",
+    "teamFromApp": "アプリに従う",
+    "enabled": "有効",
+    "continue": "後続のルートも評価する",
+    "default": "デフォルトルート(条件なし)",
+    "defaultName": "デフォルト: {{channel}}",
+    "suggestedName": "{{match}}: {{channel}}",
+    "cancel": "キャンセル",
+    "save": "ルートを保存",
+    "saving": "保存中",
+    "saved": "ルートを保存しました"
+  },
+  "preview": {
+    "title": "誰が受け取るか",
+    "noApp": "アプリなし(ノードまたはプラットフォーム)",
+    "ownChannel": "ルール自身のチャンネル",
+    "noOwnChannel": "なし",
+    "run": "プレビュー",
+    "hint": "何も送信しません。保存済みルートのみを使い、サイレンス、静音時間、レート制限は反映しません。",
+    "via": "ルート {{route}}",
+    "ownReceives": "{{name}} はルール自身のチャンネルとして受け取ります。",
+    "ownDisabled": "受信者なし: ルール自身のチャンネル {{name}} が無効なため、ルールは通知しません。",
+    "inboxOnly": "受け取るチャンネルはありません。受信箱にのみ届きます。",
+    "deliver": "追加の送信先",
+    "skipped": "スキップ"
+  },
+  "reason": {
+    "route": "ルート一致",
+    "default": "デフォルトルート",
+    "channel_disabled": "チャンネルが無効",
+    "channel_missing": "チャンネルが存在しません",
+    "channel_other_project": "チャンネルは別のプロジェクトのものです",
+    "duplicate_channel": "チャンネルはすでに受け取ります"
+  }
+}

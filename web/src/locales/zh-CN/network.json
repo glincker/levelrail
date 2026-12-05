@@ -134,5 +134,26 @@
       "addLabel": "将 {{host}} 加入允许列表",
       "truncated": "另有 {{hidden}} 个名称未显示。"
     }
-  }
+  },
+  "serviceMap": {
+    "title": "服务地图",
+    "description": "根据已存储的链路追踪显示应用之间的调用。",
+    "window": "时间范围",
+    "loadError": "无法加载服务地图。",
+    "empty": "此时间范围内未发现应用之间的调用。这并不代表运行正常。",
+    "truncated": "仅读取了最新的 {{limit}} 个入站 span，因此这些数据只是抽样。",
+    "note": "只有两个应用都启用追踪且调用方将追踪上下文传给被调用方时才会显示连线。你无权读取的应用不会显示。",
+    "from": "调用方",
+    "to": "被调用方",
+    "calls": "调用次数",
+    "errorShare": "错误占比",
+    "p95": "p95 延迟",
+    "stateLabel": "状态",
+    "state": {
+      "ok": "未发现错误",
+      "errors": "有错误",
+      "unknown": "未知"
+    }
+  },
+  "serviceMapLink": "服务地图"
 }

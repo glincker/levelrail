@@ -191,6 +191,7 @@
     }
   },
   "strip": {
+    "unchecked": "Could not check everything, health is unknown",
     "nodeOffline_one": "Node {{names}} is offline",
     "nodeOffline_other": "{{count}} nodes offline: {{names}}",
     "nodeOfflineSince": "since",

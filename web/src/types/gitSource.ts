@@ -199,6 +199,8 @@ export interface GitSourceResource {
   // objects, set via the deploy-settings route.
   fetch_submodules?: boolean
   fetch_lfs?: boolean
+  // dependency_filter skips pushes that touch nothing the app depends on.
+  dependency_filter?: boolean
   created_at: string
   updated_at: string
 }
@@ -220,6 +222,7 @@ export interface GitDeploySettings {
   branch_pattern?: string
   fetch_submodules?: boolean
   fetch_lfs?: boolean
+  dependency_filter?: boolean
 }
 
 export type SetGitDeploySettingsRequest = Partial<GitDeploySettings> & {

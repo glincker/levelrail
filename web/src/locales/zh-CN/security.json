@@ -9,7 +9,9 @@
       "rotations": "密钥轮换",
       "compliance": "合规",
       "exposure": "暴露面",
-      "advisories": "安全公告"
+      "advisories": "安全公告",
+      "server": "服务器",
+      "encryption": "加密"
     },
     "loadError": "无法加载安全中心。",
     "retry": "重试"
@@ -332,6 +334,21 @@
       "title": "允许没有其他活动会话的登录",
       "pass": "没有其他活动会话的登录需等待批准",
       "why": "没有其他会话打开时,正确的密码就能登录。设为保留后,这类登录需要在浏览器之外获得批准。"
+    },
+    "host_ssh_password_login": {
+      "title": "此服务器的 SSH 接受密码登录",
+      "pass": "SSH 密码登录已关闭",
+      "why": "密码可能被猜出。请使用密钥。"
+    },
+    "host_ssh_root_login": {
+      "title": "SSH 允许 root 使用密码登录",
+      "pass": "root 无法通过 SSH 使用密码登录",
+      "why": "root 密码一旦被猜出，服务器将被完全控制。"
+    },
+    "host_security_updates_off": {
+      "title": "自动安全更新已关闭",
+      "pass": "自动安全更新已开启",
+      "why": "在有人手动修补之前，已知漏洞一直存在。"
     }
   },
   "actions": {
@@ -506,5 +523,154 @@
     "save": "保存重新扫描设置",
     "saved": "供应链设置已保存。",
     "error": "无法保存供应链设置。"
+  },
+  "host": {
+    "title": "加固此服务器",
+    "description": "对控制平面主机上的 SSH 和自动安全更新进行只读检查。不会做任何更改。",
+    "loadError": "无法加载服务器检查。",
+    "unavailable": "此安装不提供服务器检查。",
+    "planTitle": "修复计划（预览）",
+    "planEmpty": "无需任何步骤。",
+    "lockout": "修改 SSH 设置可能导致无法登录。请保持当前会话打开，先验证密钥登录，并确保可以使用服务商控制台。",
+    "status": {
+      "pass": "通过",
+      "fail": "未通过",
+      "unknown": "未知"
+    },
+    "checks": {
+      "ssh_password_login": "SSH 密码登录",
+      "ssh_root_login": "SSH root 登录",
+      "unattended_security_updates": "自动安全更新"
+    },
+    "reasons": {
+      "unsupported_os": "不支持此操作系统",
+      "unsupported_distro": "不支持此 Linux 发行版",
+      "container": "在容器中无法查看主机",
+      "no_access": "无法读取某个配置文件",
+      "config_not_found": "找不到配置文件",
+      "config_not_parsed": "无法确定地解析配置",
+      "startup_options": "SSH 服务启动时带有覆盖配置文件的选项",
+      "match_block": "Match 块会改变部分连接的结果",
+      "keyboard_interactive": "keyboard-interactive 仍可能要求输入密码",
+      "authentication_methods": "已设置 AuthenticationMethods",
+      "distro_default": "发行版默认值未知",
+      "enabled": "已启用",
+      "disabled": "已关闭",
+      "not_installed": "未安装更新工具",
+      "timer_unproven": "无法确认更新定时器",
+      "security_origin_unproven": "无法确认安全更新来源"
+    },
+    "steps": {
+      "ssh_inspect": "自行查看生效的 SSH 设置",
+      "ssh_verify_key": "在第二个终端验证密钥登录",
+      "ssh_backup": "备份 SSH 配置",
+      "ssh_write": "将加固设置写入最先读取的附加文件",
+      "ssh_edit": "在 SSH 配置顶部添加这些行",
+      "ssh_reload": "校验配置并重新加载，不要关闭会话",
+      "ssh_confirm": "关闭本会话前先打开一个新会话",
+      "ssh_rollback": "如果新会话失败，撤销更改",
+      "updates_install": "安装自动更新工具",
+      "updates_enable": "开启自动更新",
+      "updates_verify": "检查自动更新设置",
+      "updates_inspect": "自行检查自动安全更新"
+    }
+  },
+  "encryption": {
+    "description": "根据实时状态显示当前哪些内容已加密。“未知”表示可能已配置保护，但这里没有任何证据。",
+    "loadError": "无法加载加密状态。",
+    "empty": "此路径没有可报告的内容。",
+    "open": "打开设置",
+    "expires": "证书到期日 {{date}}",
+    "more": "另有 {{count}} 项未显示",
+    "states": {
+      "encrypted": "已加密",
+      "not_encrypted": "未加密",
+      "unknown": "未知"
+    },
+    "sections": {
+      "access": "控制台与 API 访问",
+      "ingress": "应用入口证书",
+      "agents": "控制面到代理",
+      "mesh": "节点间应用流量",
+      "same_host": "同主机应用流量",
+      "databases": "数据库连接",
+      "backups": "备份目标",
+      "secrets": "静态机密"
+    },
+    "items": {
+      "request": "当前连接",
+      "same_host": "同一主机上的应用",
+      "values": "已存储的机密值",
+      "master_key": "主密钥"
+    },
+    "aspects": {
+      "transport": "传输",
+      "contents": "内容",
+      "values": "值",
+      "master_key": "密钥"
+    },
+    "reasons": {
+      "source_unavailable": "无法读取本节数据。",
+      "access_tls": "本次请求通过 TLS 到达控制面。",
+      "access_tls_local_proxy": "同一主机上的 TLS 代理通过 HTTPS 接收了本次请求。",
+      "access_tls_remote_proxy": "受信任的代理报告客户端使用 HTTPS，但代理到控制面这一段未被观测。",
+      "access_plain": "本次请求通过明文 HTTP 到达控制面。",
+      "ingress_proxy_verified": "最近一次检查经由你的代理访问到该域名，并看到未过期的证书。代理到入口这一段不在范围内。",
+      "ingress_proxy_unverified": "TLS 在代理处终止，且没有最近成功的检查记录。",
+      "ingress_cert_acme": "已保存证书颁发机构签发的证书。本视图不探测实际提供的证书。",
+      "ingress_cert_internal": "已保存内部签发者的自签名证书。客户端无法验证它，本视图也不探测实际提供的证书。",
+      "ingress_cert_uploaded": "已有上传的证书。本视图不探测实际提供的证书。",
+      "ingress_cert_expired": "保存的证书已过期。",
+      "ingress_no_cert": "该域名没有保存证书。",
+      "agent_mtls": "代理已通过双向 TLS 代理通道在线。",
+      "agent_offline": "节点不在线，无法观测其通道。",
+      "agent_cert_problem": "节点在线，但记录的证书已过期或已吊销。",
+      "mesh_off": "节点网格已关闭，平台不会加密节点间流量。",
+      "mesh_handshake": "与该对端有最近的 WireGuard 握手。仅覆盖发往网格地址的流量。",
+      "mesh_no_handshake": "网格已开启，但与该对端没有最近的握手。",
+      "same_host_isolated": "同一主机上的应用通过 Docker 网桥网络通信。网桥将应用相互隔离，但不加密流量。",
+      "db_no_tls_engine": "该引擎在此没有 TLS 选项。",
+      "db_tls_off": "该数据库未启用 TLS。",
+      "db_tls_optional": "提供 TLS，但仍接受明文连接。",
+      "db_tls_configured": "已使用自签名证书配置 TLS。未探测实际连接，客户端加密但不验证服务器。",
+      "db_external_plain": "到该外部数据库的连接设置为不使用 TLS。",
+      "db_external_configured": "该外部数据库设置了 TLS 模式。本视图不探测实际连接。",
+      "backup_tls_proven": "目标使用 TLS 或 SSH，且有成功的备份或目标检查。",
+      "backup_tls_configured": "目标使用 TLS 或 SSH，但没有成功的备份或目标检查记录。",
+      "backup_plain": "目标使用明文 HTTP。",
+      "backup_local": "主机上的目录：没有网络传输。",
+      "backup_scheme_unknown": "无法从目标地址判断传输方式。",
+      "backup_sealed": "该目标上最新的成功数据库转储已加密。卷归档和更早的转储不在范围内。",
+      "backup_seal_unproven": "已开启加密转储，但该目标没有最近的加密转储记录。",
+      "backup_unsealed": "平台未加密备份内容。存储端加密在此不可见。",
+      "secrets_sealed": "机密值在写入数据库之前会被加密。",
+      "secrets_unconfigured": "该控制面未配置机密存储。",
+      "key_wrapped": "静态主密钥由外部密钥服务封装。",
+      "key_plain": "主机上的主密钥文件未封装：能同时读取它和数据库的人可以解密。",
+      "key_unknown": "无法检查主密钥的存储方式（例如来自环境变量时）。"
+    },
+    "fixes": {
+      "access_tls_remote_proxy": "为控制台分配一个由入口或你的 TLS 代理以 HTTPS 提供的域名，并只通过该地址访问。",
+      "access_plain": "为控制台分配一个由入口或你的 TLS 代理以 HTTPS 提供的域名，并只通过该地址访问。",
+      "ingress_proxy_unverified": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
+      "ingress_cert_acme": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
+      "ingress_cert_internal": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
+      "ingress_cert_expired": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
+      "ingress_no_cert": "添加域名并开启公共证书（ACME）或上传证书，然后用客户端检查实际提供的证书。",
+      "mesh_off": "在网络页面开启节点网格（需要重启），并放行主机之间的 UDP 端口。",
+      "mesh_no_handshake": "在网络页面开启节点网格（需要重启），并放行主机之间的 UDP 端口。",
+      "db_tls_off": "在数据库设置中开启 TLS。如果有可选模式，待客户端支持后改为强制。",
+      "db_tls_optional": "在数据库设置中开启 TLS。如果有可选模式，待客户端支持后改为强制。",
+      "backup_tls_configured": "为该目标使用 https、SFTP 或 https WebDAV 地址，然后运行一次备份或目标检查。",
+      "backup_plain": "为该目标使用 https、SFTP 或 https WebDAV 地址，然后运行一次备份或目标检查。",
+      "backup_scheme_unknown": "为该目标使用 https、SFTP 或 https WebDAV 地址，然后运行一次备份或目标检查。",
+      "backup_unsealed": "为该目标开启加密转储。仅对新的数据库转储生效。",
+      "key_plain": "使用外部密钥服务封装主密钥（见安全文档）。",
+      "key_unknown": "使用外部密钥服务封装主密钥（见安全文档）。",
+      "agent_offline": "检查该节点上的代理。",
+      "agent_cert_problem": "续期代理证书或重新注册代理。",
+      "db_external_plain": "修改外部数据库的 TLS 模式。",
+      "backup_seal_unproven": "向该目标运行一次数据库备份。"
+    }
   }
 }

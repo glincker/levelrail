@@ -54,7 +54,8 @@
     "dbSize": "数据库大小",
     "cacheHit": "缓存命中率",
     "deadlocks": "死锁",
-    "rows": "插入、更新、删除的行数"
+    "rows": "插入、更新、删除的行数",
+    "longQueries": "长时间运行的查询"
   },
   "series": {
     "cpu": "CPU",
@@ -63,7 +64,11 @@
     "received": "接收",
     "sent": "发送",
     "read": "读取",
-    "write": "写入"
+    "write": "写入",
+    "inUse": "使用中",
+    "max": "上限",
+    "hitRate": "命中率",
+    "longRunning": "长时间运行"
   },
   "states": {
     "stopped": {
@@ -124,7 +129,9 @@
       "holdFor": "持续 {{value}}",
       "connections": "超过 {{value}}% 的连接",
       "backupWindow": "{{value}}内无备份",
-      "unprotected": "超过 {{value}} MB 未保护"
+      "unprotected": "超过 {{value}} MB 未保护",
+      "cacheHit": "缓存命中率低于 {{value}}%",
+      "longQueries": "长查询达到 {{value}} 个"
     }
   }
 }

@@ -77,6 +77,24 @@
     "pending": "轮换中..."
   },
   "incidents": {
+    "changes": {
+      "title": "影响发生前的变更",
+      "note": "仅按时间排序，没有任何一项被证实为原因。",
+      "loading": "正在加载变更...",
+      "error": "无法加载变更：{{message}}",
+      "before": "影响发生前",
+      "during": "事件期间",
+      "emptyPhase": "没有记录。",
+      "truncated": "列表已截断，部分条目未显示：{{sources}}。",
+      "auditMissing": "按你的权限，不包含审计条目。",
+      "alertsMissing": "不包含告警条目。",
+      "kind": {
+        "deploy": "部署",
+        "restart": "重启",
+        "alert": "告警",
+        "audit": "审计"
+      }
+    },
     "title": "事件",
     "empty": "没有事件。已确认的监控故障和升级的告警会显示在这里。",
     "loadError": "无法加载事件：{{message}}",
@@ -148,6 +166,19 @@
         "root_cause": "根本原因",
         "resolution": "解决方案",
         "action_items": "行动项"
+      }
+    },
+    "page": {
+      "allStates": "所有状态",
+      "allSources": "所有来源",
+      "stateFilter": "状态",
+      "sourceFilter": "来源",
+      "search": "按标题搜索",
+      "back": "返回事件列表",
+      "unavailable": "您的账户无法查看事件。",
+      "source": {
+        "alert": "告警",
+        "monitor": "监控"
       }
     }
   }

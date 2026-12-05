@@ -12,8 +12,9 @@ import { useSnoozed } from './snoozeStore'
 // Header chip and dashboard status pill both read this, so they cannot disagree.
 export function useAttentionSummary(): AttentionSummary & {
   isLoading: boolean
+  incomplete: boolean
 } {
-  const { items, isLoading } = useAttentionItems()
+  const { items, isLoading, incomplete } = useAttentionItems()
   const { isSnoozed } = useSnoozed()
   const { t } = useTranslation()
   const all = isInsecureRemoteConnection(window.location)
@@ -28,5 +29,6 @@ export function useAttentionSummary(): AttentionSummary & {
   return {
     ...summarizeAttention(all, silencedWithLegacy(all, isSnoozed)),
     isLoading,
+    incomplete,
   }
 }

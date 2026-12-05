@@ -1,6 +1,6 @@
 {
   "title": "Hub",
-  "description": "Déploiements récents, exécutions de pipelines et nœuds de build dans une seule vue.",
+  "description": "Ce qui s'exécute, ce qui attend et pourquoi, et ce qui a changé récemment.",
   "filters": {
     "label": "Filtrer le hub",
     "app": "App",
@@ -73,5 +73,71 @@
   "jobs": {
     "toggle": "Jobs ({{count}})",
     "label": "Jobs de {{app}}"
+  },
+  "views": {
+    "label": "Vue du hub",
+    "queue": "File",
+    "recent": "Récent",
+    "runners": "Exécuteurs"
+  },
+  "queue": {
+    "title": "File",
+    "summary": "{{running}} en cours, {{waiting}} en attente, {{used}} emplacements de build utilisés sur {{total}}.",
+    "held": "La file de build est suspendue.",
+    "truncated": "Seule une partie du travail en cours est affichée.",
+    "empty": "Rien en cours ni en attente",
+    "emptyDescription": "Les builds, déploiements et tâches de pipeline apparaissent ici tant qu'ils ne sont pas terminés.",
+    "noMatch": "Aucun travail ne correspond à ces filtres",
+    "cancel": "Annuler",
+    "until": "jusqu'à {{time}}",
+    "type": {
+      "build": "Build",
+      "deploy": "Déploiement",
+      "pipeline_run": "Exécution de pipeline",
+      "pipeline_job": "Tâche de pipeline"
+    },
+    "state": {
+      "running": "En cours",
+      "waiting": "En attente"
+    },
+    "blocker": {
+      "slot": "En attente d'un emplacement de build",
+      "project_slot": "En attente d'un emplacement du projet",
+      "memory_pressure": "Retenu par la pression mémoire",
+      "queue_paused": "La file de build est suspendue",
+      "freeze": "Fenêtre de gel",
+      "approval": "En attente d'approbation",
+      "runner": "En attente d'un exécuteur",
+      "app_busy": "Derrière le déploiement actuel de cette app",
+      "concurrency": "Derrière une autre exécution de son groupe de concurrence",
+      "dependency": "En attente de tâches précédentes",
+      "held": "Retenu",
+      "starting": "Démarrage"
+    },
+    "filters": {
+      "blocker": "Blocage",
+      "project": "Projet",
+      "all": "Tous"
+    },
+    "confirm": {
+      "title": "Annuler le travail sur {{app}} ?",
+      "deploy": "Le déploiement s'arrête. Un déploiement qui reçoit déjà le trafic ne peut pas être annulé.",
+      "pipeline": "L'exécution ou la tâche est annulée, ainsi que les tâches qui en dépendent.",
+      "confirm": "Annuler",
+      "keep": "Laisser tourner"
+    }
+  },
+  "runners": {
+    "status": {
+      "ready": "Prêt",
+      "busy": "Occupé",
+      "offline": "Hors ligne",
+      "draining": "En vidage",
+      "pressure": "Sous pression"
+    },
+    "jobs_one": "{{count}} tâche de pipeline",
+    "jobs_other": "{{count}} tâches de pipeline",
+    "jobs_many": "{{count}} tâches de pipeline",
+    "pressure": "Pression : {{level}}"
   }
 }

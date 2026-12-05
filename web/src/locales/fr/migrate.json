@@ -5,7 +5,8 @@
     "plan": "Plan",
     "cutover": "Bascule",
     "takeover": "Reprendre les ports",
-    "agent": "Agent source"
+    "agent": "Agent source",
+    "adopt": "Adopter cet hôte"
   },
   "connect": {
     "title": "Lire la source",
@@ -240,5 +241,63 @@
     "probeTls": "TLS {{days}} jours",
     "probeTlsBad": "TLS invalide",
     "probeError": "Pas de réponse : {{error}}"
+  },
+  "adopt": {
+    "loadError": "Impossible de lire les conteneurs de l'hôte",
+    "intro": "Aperçu en lecture seule des conteneurs de ce serveur qui ne sont pas gérés ici. Rien n'est modifié. Conteneurs gérés exclus : {{n}}.",
+    "rescan": "Analyser à nouveau",
+    "empty": "Aucun conteneur non géré",
+    "emptyHint": "Tous les conteneurs de ce serveur sont déjà gérés, ou il n'y en a aucun.",
+    "ports": "Ports",
+    "mounts": "Montages",
+    "networks": "Réseaux",
+    "restart": "Politique de redémarrage",
+    "none": "aucun",
+    "envNames": "Noms des variables d'environnement ({{n}}), les valeurs ne sont pas lues",
+    "secretName": "{{name}} (semble secret)",
+    "wouldCreate": "Serait créé :",
+    "nothing": "rien, la charge n'a pas pu être identifiée",
+    "unknowns": "Pourquoi c'est inconnu",
+    "cannotCarry": "Non transférable",
+    "risks": "Risques",
+    "kind": {
+      "app": "Application",
+      "database": "Base de données",
+      "compose_project": "Projet Compose",
+      "unknown": "Inconnu"
+    },
+    "resource": {
+      "app": "application",
+      "database": "base de données",
+      "compose_app": "application Compose"
+    },
+    "notes": {
+      "image_id_only": "L'image n'a pas de nom, son origine ne peut pas être déterminée.",
+      "one_off": "Il est supprimé à l'arrêt, il ressemble à une exécution ponctuelle.",
+      "host_tool": "Il contrôle l'hôte (socket Docker ou privilégié), c'est peut-être de l'infrastructure.",
+      "no_ports": "Aucun port exposé ou publié, impossible de le distinguer d'un worker ou d'un utilitaire.",
+      "compose_file": "Le fichier Compose n'est pas lu. Fournissez-le et comparez-le aux conteneurs en cours. {{subject}}",
+      "env_values": "Les valeurs d'environnement ne sont pas lues. Vous les fournissez.",
+      "database_data": "Les données, utilisateurs et réglages de la base ne sont pas copiés. Utilisez export et restauration.",
+      "docker_socket": "L'accès au socket Docker n'est pas repris.",
+      "anonymous_volume": "Un volume anonyme n'est ni attaché ni copié : {{subject}}",
+      "named_volume": "Les données du volume {{subject}} ne sont ni déplacées ni attachées automatiquement.",
+      "bind_mount": "Le dossier hôte {{subject}} doit être recréé et ses fichiers ne sont pas copiés.",
+      "other_mount": "Ce montage n'est pas repris : {{subject}}",
+      "non_tcp_port": "Le port publié non TCP {{subject}} n'est pas routé par l'ingress.",
+      "privileged": "Le mode privilégié n'est pas repris.",
+      "capabilities": "Les capacités Linux ajoutées peuvent être refusées : {{subject}}",
+      "devices": "Les périphériques de l'hôte ne sont pas repris.",
+      "network_mode": "Le mode réseau {{subject}} n'est pas repris.",
+      "host_pid": "L'espace de processus de l'hôte n'est pas repris.",
+      "healthcheck": "Le contrôle de santé du conteneur n'est pas traduit.",
+      "port_conflict": "Le port hôte {{subject}} reste occupé tant que ce conteneur tourne.",
+      "shared_volume": "Un autre conteneur utilise le volume {{subject}}.",
+      "floating_tag": "Le tag de {{subject}} peut changer, un nouveau téléchargement peut différer.",
+      "not_running": "Il n'est pas en cours d'exécution ({{subject}}), il n'a pas pu être vérifié en fonctionnement.",
+      "no_restart": "Il n'a pas de politique de redémarrage et ne reviendra pas après un reboot.",
+      "other_platform": "{{subject}} semble le gérer et pourrait le recréer ou le supprimer.",
+      "engine_guess": "Le moteur de base de données ({{subject}}) est déduit du seul nom de l'image."
+    }
   }
 }

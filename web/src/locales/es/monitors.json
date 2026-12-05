@@ -77,6 +77,24 @@
     "pending": "Rotando..."
   },
   "incidents": {
+    "changes": {
+      "title": "Cambios antes del impacto",
+      "note": "Ordenados solo por tiempo. Ninguno se ha demostrado como causa.",
+      "loading": "Cargando cambios...",
+      "error": "No se pudieron cargar los cambios: {{message}}",
+      "before": "Antes del impacto",
+      "during": "Durante el incidente",
+      "emptyPhase": "No hay nada registrado.",
+      "truncated": "Lista truncada, faltan algunas entradas: {{sources}}.",
+      "auditMissing": "Las entradas de auditoría no se incluyen con tu acceso.",
+      "alertsMissing": "Las alertas no se incluyen.",
+      "kind": {
+        "deploy": "Despliegue",
+        "restart": "Reinicio",
+        "alert": "Alerta",
+        "audit": "Auditoría"
+      }
+    },
     "title": "Incidentes",
     "empty": "Sin incidentes. Las caídas confirmadas de monitores y las alertas promovidas aparecen aquí.",
     "loadError": "No se pudieron cargar los incidentes: {{message}}",
@@ -148,6 +166,19 @@
         "root_cause": "Causa raiz",
         "resolution": "Resolucion",
         "action_items": "Acciones"
+      }
+    },
+    "page": {
+      "allStates": "Todos los estados",
+      "allSources": "Todos los orígenes",
+      "stateFilter": "Estado",
+      "sourceFilter": "Origen",
+      "search": "Buscar por título",
+      "back": "Volver a incidentes",
+      "unavailable": "Los incidentes no están disponibles para tu cuenta.",
+      "source": {
+        "alert": "Alerta",
+        "monitor": "Monitor"
       }
     }
   }

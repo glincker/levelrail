@@ -92,6 +92,7 @@ import type dbBranches from '../locales/en/dbBranches.json'
 import type dbBackupSetup from '../locales/en/dbBackupSetup.json'
 import type dbExplorerStrip from '../locales/en/dbExplorerStrip.json'
 import type databaseUpgrades from '../locales/en/databaseUpgrades.json'
+import type updateCenter from '../locales/en/updateCenter.json'
 import type databaseVersions from '../locales/en/databaseVersions.json'
 import type iam from '../locales/en/iam.json'
 import type signIn from '../locales/en/signIn.json'
@@ -121,6 +122,8 @@ import type autoscaleSchedule from '../locales/en/autoscaleSchedule.json'
 import type appBulkResources from '../locales/en/appBulkResources.json'
 import type appBulkScale from '../locales/en/appBulkScale.json'
 import type sleepHistory from '../locales/en/sleepHistory.json'
+import type sleepSchedules from '../locales/en/sleepSchedules.json'
+import type sleepBulk from '../locales/en/sleepBulk.json'
 import type forms from '../locales/en/forms.json'
 import type splitTesting from '../locales/en/splitTesting.json'
 import type scheduledDeploy from '../locales/en/scheduledDeploy.json'
@@ -154,6 +157,7 @@ import type pipelines from '../locales/en/pipelines.json'
 import type budget from '../locales/en/budget.json'
 import type sidebarCustomize from '../locales/en/sidebarCustomize.json'
 import type inbox from '../locales/en/inbox.json'
+import type alertRouting from '../locales/en/alertRouting.json'
 import type controlPlaneReplica from '../locales/en/controlPlaneReplica.json'
 import type autoscale from '../locales/en/autoscale.json'
 import type envEditor from '../locales/en/envEditor.json'
@@ -291,6 +295,7 @@ declare module 'i18next' {
       dbBackupSetup: typeof dbBackupSetup
       dbExplorerStrip: typeof dbExplorerStrip
       databaseUpgrades: typeof databaseUpgrades
+      updateCenter: typeof updateCenter
       databaseVersions: typeof databaseVersions
       iam: typeof iam
       signIn: typeof signIn
@@ -317,6 +322,8 @@ declare module 'i18next' {
       appBulkResources: typeof appBulkResources
       appBulkScale: typeof appBulkScale
       sleepHistory: typeof sleepHistory
+      sleepSchedules: typeof sleepSchedules
+      sleepBulk: typeof sleepBulk
       forms: typeof forms
       splitTesting: typeof splitTesting
       scheduledDeploy: typeof scheduledDeploy
@@ -341,6 +348,7 @@ declare module 'i18next' {
       budget: typeof budget
       sidebarCustomize: typeof sidebarCustomize
       inbox: typeof inbox
+      alertRouting: typeof alertRouting
       controlPlaneReplica: typeof controlPlaneReplica
       autoscale: typeof autoscale
       envEditor: typeof envEditor

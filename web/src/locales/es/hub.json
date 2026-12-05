@@ -1,6 +1,6 @@
 {
   "title": "Hub",
-  "description": "Despliegues recientes, ejecuciones de pipelines y nodos de compilación en una sola vista.",
+  "description": "Qué se está ejecutando, qué espera y por qué, y qué cambió hace poco.",
   "filters": {
     "label": "Filtrar el hub",
     "app": "App",
@@ -73,5 +73,71 @@
   "jobs": {
     "toggle": "Trabajos ({{count}})",
     "label": "Trabajos de {{app}}"
+  },
+  "views": {
+    "label": "Vista del hub",
+    "queue": "Cola",
+    "recent": "Recientes",
+    "runners": "Ejecutores"
+  },
+  "queue": {
+    "title": "Cola",
+    "summary": "{{running}} en ejecución, {{waiting}} en espera, {{used}} de {{total}} ranuras de compilación en uso.",
+    "held": "La cola de compilación está retenida.",
+    "truncated": "Solo se muestra parte del trabajo pendiente.",
+    "empty": "Nada en ejecución ni en espera",
+    "emptyDescription": "Las compilaciones, despliegues y trabajos de pipeline aparecen aquí mientras no terminan.",
+    "noMatch": "Ningún trabajo coincide con estos filtros",
+    "cancel": "Cancelar",
+    "until": "hasta {{time}}",
+    "type": {
+      "build": "Compilación",
+      "deploy": "Despliegue",
+      "pipeline_run": "Ejecución de pipeline",
+      "pipeline_job": "Trabajo de pipeline"
+    },
+    "state": {
+      "running": "En ejecución",
+      "waiting": "En espera"
+    },
+    "blocker": {
+      "slot": "Esperando una ranura de compilación",
+      "project_slot": "Esperando una ranura del proyecto",
+      "memory_pressure": "Retenido por presión de memoria",
+      "queue_paused": "La cola de compilación está retenida",
+      "freeze": "Ventana de congelación",
+      "approval": "Esperando aprobación",
+      "runner": "Esperando un ejecutor",
+      "app_busy": "Detrás del despliegue actual de esta app",
+      "concurrency": "Detrás de otra ejecución de su grupo de concurrencia",
+      "dependency": "Esperando trabajos anteriores",
+      "held": "Retenido",
+      "starting": "Iniciando"
+    },
+    "filters": {
+      "blocker": "Bloqueo",
+      "project": "Proyecto",
+      "all": "Todos"
+    },
+    "confirm": {
+      "title": "¿Cancelar el trabajo de {{app}}?",
+      "deploy": "El despliegue se detiene. Uno que ya recibe tráfico no se puede cancelar.",
+      "pipeline": "Se cancela la ejecución o el trabajo, junto con los trabajos que dependen de él.",
+      "confirm": "Cancelarlo",
+      "keep": "Dejar en marcha"
+    }
+  },
+  "runners": {
+    "status": {
+      "ready": "Listo",
+      "busy": "Ocupado",
+      "offline": "Sin conexión",
+      "draining": "Vaciándose",
+      "pressure": "Bajo presión"
+    },
+    "jobs_one": "{{count}} trabajo de pipeline",
+    "jobs_other": "{{count}} trabajos de pipeline",
+    "jobs_many": "{{count}} trabajos de pipeline",
+    "pressure": "Presión: {{level}}"
   }
 }

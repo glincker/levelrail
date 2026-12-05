@@ -5,7 +5,8 @@
     "plan": "Plan",
     "cutover": "Cambio de producción",
     "takeover": "Tomar los puertos",
-    "agent": "Agente de origen"
+    "agent": "Agente de origen",
+    "adopt": "Adoptar este host"
   },
   "connect": {
     "title": "Leer el origen",
@@ -240,5 +241,63 @@
     "probeTls": "TLS {{days}} días",
     "probeTlsBad": "TLS no válido",
     "probeError": "Sin respuesta: {{error}}"
+  },
+  "adopt": {
+    "loadError": "No se pudieron leer los contenedores del host",
+    "intro": "Vista previa de solo lectura de los contenedores de este servidor que no se gestionan aquí. No se cambia nada. Contenedores gestionados omitidos: {{n}}.",
+    "rescan": "Volver a analizar",
+    "empty": "No hay contenedores sin gestionar",
+    "emptyHint": "Todos los contenedores de este servidor ya están gestionados, o no hay ninguno.",
+    "ports": "Puertos",
+    "mounts": "Montajes",
+    "networks": "Redes",
+    "restart": "Política de reinicio",
+    "none": "ninguno",
+    "envNames": "Nombres de variables de entorno ({{n}}), los valores no se leen",
+    "secretName": "{{name}} (parece secreto)",
+    "wouldCreate": "Se crearía:",
+    "nothing": "nada, no se pudo identificar la carga",
+    "unknowns": "Por qué es desconocido",
+    "cannotCarry": "No se puede trasladar",
+    "risks": "Riesgos",
+    "kind": {
+      "app": "Aplicación",
+      "database": "Base de datos",
+      "compose_project": "Proyecto Compose",
+      "unknown": "Desconocido"
+    },
+    "resource": {
+      "app": "aplicación",
+      "database": "base de datos",
+      "compose_app": "aplicación Compose"
+    },
+    "notes": {
+      "image_id_only": "La imagen no tiene nombre, así que no se puede determinar su origen.",
+      "one_off": "Se elimina al detenerse, así que parece una ejecución puntual.",
+      "host_tool": "Controla el host (socket de Docker o privilegiado), quizá sea infraestructura.",
+      "no_ports": "No expone ni publica puertos, así que no se distingue de un worker o un auxiliar.",
+      "compose_file": "El archivo Compose no se lee. Apórtalo tú y compáralo con los contenedores en marcha. {{subject}}",
+      "env_values": "Los valores de entorno no se leen. Los aportas tú.",
+      "database_data": "Los datos, usuarios y ajustes de la base de datos no se copian. Usa volcado y restauración.",
+      "docker_socket": "El acceso al socket de Docker no se traslada.",
+      "anonymous_volume": "Un volumen anónimo no se adjunta ni se copia: {{subject}}",
+      "named_volume": "Los datos del volumen {{subject}} no se mueven ni se adjuntan automáticamente.",
+      "bind_mount": "Hay que recrear el directorio del host {{subject}} y sus archivos no se copian.",
+      "other_mount": "Este montaje no se traslada: {{subject}}",
+      "non_tcp_port": "El puerto publicado no TCP {{subject}} no lo enruta el ingress.",
+      "privileged": "El modo privilegiado no se traslada.",
+      "capabilities": "Las capacidades de Linux añadidas pueden no estar permitidas: {{subject}}",
+      "devices": "Las asignaciones de dispositivos del host no se trasladan.",
+      "network_mode": "El modo de red {{subject}} no se traslada.",
+      "host_pid": "El espacio de procesos del host no se traslada.",
+      "healthcheck": "La comprobación de salud del contenedor no se traduce.",
+      "port_conflict": "El puerto del host {{subject}} sigue ocupado mientras el contenedor funcione.",
+      "shared_volume": "Otro contenedor usa el volumen {{subject}}.",
+      "floating_tag": "La etiqueta de {{subject}} puede cambiar, una nueva descarga puede diferir.",
+      "not_running": "No está en marcha ({{subject}}), así que no se pudo comprobar en funcionamiento.",
+      "no_restart": "No tiene política de reinicio y no volverá tras reiniciar el servidor.",
+      "other_platform": "Parece que {{subject}} lo gestiona y podría recrearlo o eliminarlo.",
+      "engine_guess": "El motor de base de datos ({{subject}}) se deduce solo del nombre de la imagen."
+    }
   }
 }

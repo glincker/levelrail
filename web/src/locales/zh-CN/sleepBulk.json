@@ -1,0 +1,41 @@
+{
+  "planLabel": "按执行顺序排列的计划",
+  "kind": {
+    "app": "应用",
+    "database": "数据库"
+  },
+  "step": "第 {{wave}} 步",
+  "status": {
+    "ready": "就绪",
+    "done": "完成",
+    "skipped": "已跳过",
+    "blocked": "受阻",
+    "denied": "无权限",
+    "not_found": "未找到",
+    "failed": "失败"
+  },
+  "usedBy": "使用方：{{names}}",
+  "hiddenDependents_one": "另有 {{count}} 个你无权查看的应用在使用",
+  "hiddenDependents_other": "另有 {{count}} 个你无权查看的应用在使用",
+  "summary": "已完成 {{done}}/{{total}}",
+  "checking": "正在检查将发生的操作...",
+  "working": "处理中...",
+  "close": "关闭",
+  "cancel": "取消",
+  "sleep": {
+    "button": "休眠",
+    "title": "休眠计划",
+    "resultsTitle": "休眠结果",
+    "description": "这是试运行，确认前不会有任何改动。应用先于数据库休眠。",
+    "confirm_one": "休眠 {{count}} 项",
+    "confirm_other": "休眠 {{count}} 项"
+  },
+  "wake": {
+    "button": "唤醒",
+    "title": "唤醒计划",
+    "resultsTitle": "唤醒结果",
+    "description": "这是试运行，确认前不会有任何改动。数据库先于应用唤醒。手动停止的资源保持停止。",
+    "confirm_one": "唤醒 {{count}} 项",
+    "confirm_other": "唤醒 {{count}} 项"
+  }
+}

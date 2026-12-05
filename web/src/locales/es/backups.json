@@ -675,5 +675,71 @@
     "startedTitle": "Restauración iniciada",
     "startedBody": "Cada elemento se restaura en segundo plano en un recurso nuevo en {{node}}. Sigue el progreso en el historial de restauraciones de abajo.",
     "openApp": "Abrir la aplicación"
+  },
+  "readiness": {
+    "title": "¿Podría recuperarse hoy?",
+    "verdict": {
+      "ready": "Listo",
+      "at_risk": "En riesgo",
+      "not_ready": "No listo",
+      "unknown": "Desconocido"
+    },
+    "counts": "{{ready}} de {{total}} recursos están listos.",
+    "worstWindow": "Mayor pérdida de datos conocida si se perdiera este servidor: {{window}}.",
+    "noWindow": "{{count}} sin copia que se sepa que sobreviviría.",
+    "lossWindow": "Ventana de pérdida: {{window}}",
+    "window": {
+      "unknown": "desconocida",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days": "{{count}} días"
+    },
+    "loadFailed": "No se pudo cargar el estado de recuperación: {{error}}",
+    "showAll": "Mostrar los {{count}}",
+    "showFewer": "Mostrar menos",
+    "reason": {
+      "no_backup": "No hay ninguna copia correcta para restaurar",
+      "no_schedule": "Sin programación de copias",
+      "attempt_failed": "El último intento de copia falló",
+      "backup_time_unknown": "No se puede leer la hora de la última copia",
+      "backup_stale": "La última copia es demasiado antigua",
+      "drill_failed": "La última prueba de restauración falló",
+      "drill_unsupported": "No se pueden probar restauraciones en este destino",
+      "never_verified": "No se ha demostrado ninguna restauración",
+      "verify_time_unknown": "No se puede leer la hora de la última restauración verificada",
+      "verify_stale": "La última restauración verificada es demasiado antigua",
+      "off_box_stale": "La copia más reciente fuera de este servidor es demasiado antigua",
+      "off_box_unknown": "No se puede confirmar que haya una copia fuera de este servidor",
+      "no_off_box": "Ninguna copia está fuera de este servidor",
+      "copy_failed": "La segunda copia del último respaldo falló",
+      "copy_lagging": "La segunda copia va con retraso",
+      "attempt_stuck": "Una copia lleva demasiado tiempo en ejecución, su resultado se desconoce",
+      "key_unconfirmed": "No se ha confirmado que la clave esté fuera de este servidor",
+      "no_target": "No hay un destino de copia utilizable",
+      "no_off_box_target": "El destino elegido no guarda las copias fuera de este servidor"
+    },
+    "protect": {
+      "open": "Corregir lo que falta",
+      "title": "Corregir lo que falta",
+      "description": "Vista previa de las programaciones y pruebas de restauración. Cada una se envía con tu propio acceso.",
+      "target": "Destino de copia",
+      "chooseTarget": "Elige un destino",
+      "nothing": "No hay programaciones ni pruebas que crear.",
+      "gaps": "Esto no lo corrige",
+      "close": "Cerrar",
+      "apply": "Aplicar plan",
+      "action": {
+        "schedule": "Programar copias",
+        "drill": "Ejecutar prueba de restauración"
+      },
+      "status": {
+        "planned": "Previsto",
+        "created": "Hecho",
+        "gap": "Falta un destino",
+        "denied": "Denegado",
+        "failed": "Fallido",
+        "pending_approval": "Esperando aprobación"
+      }
+    }
   }
 }

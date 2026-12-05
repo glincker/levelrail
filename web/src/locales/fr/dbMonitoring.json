@@ -54,7 +54,8 @@
     "dbSize": "Taille de la base",
     "cacheHit": "Taux de succès du cache",
     "deadlocks": "Interblocages",
-    "rows": "Lignes insérées, mises à jour et supprimées"
+    "rows": "Lignes insérées, mises à jour et supprimées",
+    "longQueries": "Requêtes longues"
   },
   "series": {
     "cpu": "CPU",
@@ -63,7 +64,11 @@
     "received": "Reçu",
     "sent": "Envoyé",
     "read": "Lecture",
-    "write": "Écriture"
+    "write": "Écriture",
+    "inUse": "Utilisées",
+    "max": "Maximum",
+    "hitRate": "Taux de succès",
+    "longRunning": "Longues"
   },
   "states": {
     "stopped": {
@@ -125,7 +130,9 @@
       "holdFor": "Maintenu {{value}}",
       "connections": "Plus de {{value}} % des connexions",
       "backupWindow": "Aucune sauvegarde depuis {{value}}",
-      "unprotected": "Non protégé au-delà de {{value}} Mo"
+      "unprotected": "Non protégé au-delà de {{value}} Mo",
+      "cacheHit": "succès du cache sous {{value}}%",
+      "longQueries": "{{value}} requêtes longues ou plus"
     }
   }
 }

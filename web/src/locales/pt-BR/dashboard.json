@@ -205,6 +205,7 @@
     }
   },
   "strip": {
+    "unchecked": "Não foi possível verificar tudo, estado desconhecido",
     "nodeOffline_one": "O node {{names}} está offline",
     "nodeOffline_many": "{{count}} nodes offline: {{names}}",
     "nodeOffline_other": "{{count}} nodes offline: {{names}}",

@@ -173,6 +173,13 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     'Actions',
   ),
   nav(
+    'action-incidents',
+    'Go to Incidents',
+    <BellGlassIcon size="1.4em" />,
+    '/incidents',
+    'Actions',
+  ),
+  nav(
     'action-nodes',
     'Go to Nodes',
     <ServerGlassIcon size="1.4em" />,
@@ -249,6 +256,12 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     'Pipelines',
     <BinaryTreeGlassIcon size="1.4em" />,
     '/pipelines',
+  ),
+  nav(
+    'nav-update-center',
+    'Update center',
+    <UploadGlassIcon size="1.4em" />,
+    '/update-center',
   ),
   nav(
     'nav-build-server',

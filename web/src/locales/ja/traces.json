@@ -2,7 +2,7 @@
   "title": "トレース",
   "subtitle": "アプリがOpenTelemetryで送信するスパンです。ログの保持期間のあいだ、このノードに保存されます。",
   "setup": {
-    "title": "このアプリからトレースを送信",
+    "title": "手動セットアップ",
     "off": "トレースはオフです。オンにすると、取り込みキーとOpenTelemetry SDK用の環境変数が発行されます。",
     "on": "トレースはオンです。SDKのOTLP/HTTPエクスポーターを、このコントロールプレーンに向けてください。",
     "enable": "トレースをオンにする",
@@ -48,5 +48,61 @@
     "error": "エラー",
     "attributes": "属性",
     "none": "属性はありません。"
+  },
+  "switch": {
+    "title": "スイッチ1つでトレース",
+    "description": "このアプリにOpenTelemetryの変数を設定し、キーをシークレットとして保存して再デプロイします。自分で設定した値は上書きされません。",
+    "on": "トレーススイッチはオンです",
+    "off": "トレーススイッチはオフです",
+    "working": "適用して再デプロイしています...",
+    "confirm": "保護された環境です: デプロイの承認を申請する",
+    "runtime": "ランタイム",
+    "detect": "検出: {{runtime}}",
+    "unknown": "不明",
+    "preview": "プレビュー: オンにすると設定される内容",
+    "variables": "変数",
+    "secret": "シークレット",
+    "state": {
+      "will_add": "追加予定",
+      "added": "スイッチが追加",
+      "user_set": "独自の値(変更しません)"
+    },
+    "arrived": "スパンを受信中",
+    "waiting": "スパンはまだありません",
+    "lastSpan": "最後のスパン {{time}}",
+    "waitingHint": "{{time}} 以降は何も受信していません。アプリにリクエストを送ってください。",
+    "pendingRedeploy": "変数が変更されましたが、アプリはまだ再デプロイされていません。",
+    "update": "変数を更新して再デプロイ",
+    "loadError": "トレーススイッチを読み込めませんでした: {{message}}",
+    "onToast": "トレーススイッチをオンにしました",
+    "offToast": "トレーススイッチをオフにしました",
+    "kept": "変更されていたため残しました: {{keys}}",
+    "redeploy": {
+      "started": "再デプロイを開始しました。",
+      "pending_approval": "再デプロイは承認待ちです。",
+      "not_deployed": "アプリにはまだイメージがないため、最初のデプロイで反映されます。",
+      "unchanged": "変更はなく、再デプロイしていません。"
+    },
+    "note": {
+      "deno": "Deno 2.4以降はこれらの変数だけでHTTPをトレースします。SDKは不要です。",
+      "node": "Node.jsはアプリにOpenTelemetryパッケージが必要です。例: NODE_OPTIONSで読み込む @opentelemetry/auto-instrumentations-node。",
+      "python": "Pythonは opentelemetry-distro とOTLPエクスポーターが必要で、起動コマンドを opentelemetry-instrument で実行します。",
+      "java": "JavaはイメージにOpenTelemetry Javaエージェントのjarを入れるか、コードにSDKが必要です。",
+      "dotnet": ".NETはOpenTelemetryパッケージか、イメージ内の自動計装ファイルが必要です。",
+      "compiled": "コンパイル型のアプリはコードにOpenTelemetry SDKが必要です。",
+      "other": "このランタイムはアプリにOpenTelemetry SDKか拡張が必要です。",
+      "unknown": "ランタイムが不明です。アプリにOpenTelemetry SDKがなければスパンは送信されません。"
+    },
+    "issue": {
+      "exporter_configured": "アプリはすでに独自のエクスポーターを設定しています。スイッチを使うにはその変数を削除してください。",
+      "grpc_protocol": "エクスポーターのプロトコルがgrpcです。受け付けるのはOTLP over HTTPのみです。",
+      "static_site": "静的サイトにはトレースを送る実行中のプロセスがありません。",
+      "secret_policy": "この環境はシークレット参照のみ許可するため、キーを保存できません。",
+      "sdk_disabled": "OTEL_SDK_DISABLEDがtrueのため、SDKは何も送信しません。",
+      "exporter_none": "OTEL_TRACES_EXPORTERがnoneのため、トレースは出力されません。",
+      "loopback_endpoint": "エンドポイントはコンテナから届かないループバックアドレスです。届くアドレスを入力してください。",
+      "header_changed": "OTEL_EXPORTER_OTLP_HEADERSはスイッチが設定した後に変更または削除されました。",
+      "stale_key": "取り込みキーがローテーションまたは削除されました。変数を更新してください。"
+    }
   }
 }

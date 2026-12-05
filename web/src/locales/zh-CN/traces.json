@@ -2,7 +2,7 @@
   "title": "链路追踪",
   "subtitle": "你的应用通过 OpenTelemetry 发送的 span，在此节点上按日志保留期限存储。",
   "setup": {
-    "title": "从此应用发送追踪数据",
+    "title": "手动设置",
     "off": "追踪已关闭。开启后可获得采集密钥和 OpenTelemetry SDK 所需的环境变量。",
     "on": "追踪已开启。请将 SDK 的 OTLP/HTTP exporter 指向此控制平面。",
     "enable": "开启追踪",
@@ -48,5 +48,61 @@
     "error": "错误",
     "attributes": "属性",
     "none": "没有属性。"
+  },
+  "switch": {
+    "title": "一键开启链路追踪",
+    "description": "为此应用设置 OpenTelemetry 变量,将密钥保存为机密并重新部署。你自己设置的值绝不会被覆盖。",
+    "on": "追踪开关已开启",
+    "off": "追踪开关已关闭",
+    "working": "正在应用并重新部署...",
+    "confirm": "此环境受保护:申请部署审批",
+    "runtime": "运行时",
+    "detect": "检测到: {{runtime}}",
+    "unknown": "未知",
+    "preview": "预览:开启后将设置的内容",
+    "variables": "变量",
+    "secret": "机密",
+    "state": {
+      "will_add": "将添加",
+      "added": "由开关添加",
+      "user_set": "你的值,保持不变"
+    },
+    "arrived": "正在接收 span",
+    "waiting": "尚无 span",
+    "lastSpan": "最后一个 span {{time}}",
+    "waitingHint": "自 {{time}} 起未收到任何数据。请向应用发送一个请求。",
+    "pendingRedeploy": "变量已更改,但应用尚未重新部署。",
+    "update": "更新变量并重新部署",
+    "loadError": "无法加载追踪开关: {{message}}",
+    "onToast": "追踪开关已开启",
+    "offToast": "追踪开关已关闭",
+    "kept": "因你修改过而保留: {{keys}}",
+    "redeploy": {
+      "started": "已开始重新部署。",
+      "pending_approval": "重新部署正在等待审批。",
+      "not_deployed": "应用还没有镜像,将在首次部署时生效。",
+      "unchanged": "无需更改,未重新部署。"
+    },
+    "note": {
+      "deno": "Deno 2.4 及更高版本凭这些变量即可自行追踪 HTTP,无需 SDK。",
+      "node": "Node.js 仍需要应用中包含 OpenTelemetry 包,例如通过 NODE_OPTIONS 加载的 @opentelemetry/auto-instrumentations-node。",
+      "python": "Python 仍需要 opentelemetry-distro 和 OTLP 导出器,并用 opentelemetry-instrument 包装启动命令。",
+      "java": "Java 仍需要在镜像中放入 OpenTelemetry Java agent jar,或在代码中使用 SDK。",
+      "dotnet": ".NET 仍需要 OpenTelemetry 包,或镜像中的自动插桩文件。",
+      "compiled": "编译型应用仍需要在代码中使用 OpenTelemetry SDK。",
+      "other": "此运行时仍需要在应用中加入 OpenTelemetry SDK 或扩展。",
+      "unknown": "运行时未知。除非应用已包含 OpenTelemetry SDK,否则不会发送任何 span。"
+    },
+    "issue": {
+      "exporter_configured": "应用已配置了自己的导出器。移除这些变量后才能使用开关。",
+      "grpc_protocol": "导出器协议为 grpc,而这里只接受基于 HTTP 的 OTLP。",
+      "static_site": "静态站点没有可发送追踪的运行进程。",
+      "secret_policy": "此环境只允许机密引用,无法保存该密钥。",
+      "sdk_disabled": "OTEL_SDK_DISABLED 为 true,SDK 不会发送任何数据。",
+      "exporter_none": "OTEL_TRACES_EXPORTER 为 none,不会导出追踪。",
+      "loopback_endpoint": "该端点是容器无法访问的回环地址。请输入容器可访问的地址。",
+      "header_changed": "OTEL_EXPORTER_OTLP_HEADERS 在开关设置后被更改或删除。",
+      "stale_key": "接入密钥已轮换或删除。请更新变量。"
+    }
   }
 }

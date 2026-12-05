@@ -177,6 +177,7 @@
     }
   },
   "strip": {
+    "unchecked": "一部を確認できないため、状態は不明です",
     "nodeOffline_other": "{{count}} 台のノードがオフラインです: {{names}}",
     "nodeOfflineSince": "から",
     "nodeOfflineView": "ノードを表示",

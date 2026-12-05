@@ -428,6 +428,7 @@
         "security": "Seções de segurança"
       },
       "tab": {
+        "updates": "Atualizações",
         "buildServer": "Servidor de build",
         "apps": "Apps",
         "projects": "Projetos",
@@ -471,7 +472,8 @@
         "clusters": "Kubernetes",
         "keys": "Chaves e tokens",
         "team": "Equipe",
-        "auditLog": "Log de auditoria"
+        "auditLog": "Log de auditoria",
+        "incidents": "Incidentes"
       }
     },
     "pins": {
@@ -562,6 +564,7 @@
       "ai": "IA"
     },
     "nav": {
+      "update-center": "Central de atualizações",
       "build-server": "Servidor de build",
       "dashboard": "Painel",
       "status": "Status",
@@ -609,7 +612,8 @@
       "security": "Segurança",
       "console": "Console",
       "integrations": "Integrações",
-      "integrations-aws-link": "Vincular conta AWS"
+      "integrations-aws-link": "Vincular conta AWS",
+      "service-map": "Mapa de serviços"
     },
     "quickNav": {
       "label": "Navegação rápida (segure L)"

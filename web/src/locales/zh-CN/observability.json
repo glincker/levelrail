@@ -275,6 +275,16 @@
       "label": "数据库缺少备份",
       "description": "数据库没有近期成功的备份，或保存了真实数据却没有备份存储时触发。",
       "action": "为数据库设置备份存储，然后立即运行一次备份。"
+    },
+    "database_cache_hit_low": {
+      "label": "数据库缓存命中率低",
+      "description": "当从缓存读取的数据块占比持续低于限值时触发。",
+      "action": "为数据库分配更多内存，或优化扫描大表的查询。"
+    },
+    "database_long_queries": {
+      "label": "数据库存在长时间运行的查询",
+      "description": "当语句持续运行超过时长阈值时触发。",
+      "action": "打开活动查询并取消或优化它们。"
     }
   },
   "budgetThreshold": {

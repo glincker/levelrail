@@ -539,14 +539,21 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REGISTRY_PUSH_MAX_BODY_BYTES` | [`deploys.registry_push_max_body_bytes`](/runtime-settings#deploys) | `262144` |
 | `APP_REGISTRY_PUSH_TIMEOUT` | [`deploys.registry_push_timeout`](/runtime-settings#deploys) | `5m` |
 | `APP_WORKER_STABLE_SECONDS` | [`deploys.worker_stable_seconds`](/runtime-settings#deploys) | `30` |
+| `APP_REPAIR_MAX_ATTEMPTS` | [`fixit.repair_max_attempts`](/runtime-settings#deploys) | `3` |
+| `APP_REPAIR_SETTLE_SECONDS` | [`fixit.repair_settle_seconds`](/runtime-settings#deploys) | `30` |
+| `APP_REPAIR_VERIFY_TIMEOUT_SECONDS` | [`fixit.repair_verify_timeout_seconds`](/runtime-settings#deploys) | `900` |
 | `APP_GIT_ACCESS_CACHE_TTL_SECONDS` | [`git.access_cache_ttl_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_GIT_ACCESS_NAMES_MAX` | [`git.access_names_max`](/runtime-settings#deploys) | `25` |
+| `APP_DEPGRAPH_MAX_MANIFEST_KB` | [`git.depgraph.max_manifest_kb`](/runtime-settings#deploys) | `64` |
+| `APP_DEPGRAPH_MAX_MEMBERS` | [`git.depgraph.max_members`](/runtime-settings#deploys) | `200` |
+| `APP_DEPGRAPH_TIMEOUT_SECONDS` | [`git.depgraph.timeout_seconds`](/runtime-settings#deploys) | `15` |
 | `APP_GIT_GITLAB_DEPLOYMENTS` | [`git.gitlab_deployments`](/runtime-settings#deploys) | `false` |
 | `APP_GIT_GITLAB_DEPLOYMENTS_CONNECTIONS` | [`git.gitlab_deployments_connections`](/runtime-settings#deploys) | empty |
 | `APP_GIT_POLL_CONCURRENCY` | [`git.poll_concurrency`](/runtime-settings#deploys) | `4` |
 | `APP_GIT_POLL_ENABLED` | [`git.poll_enabled`](/runtime-settings#deploys) | `true` |
 | `APP_GIT_POLL_INTERVAL` | [`git.poll_interval`](/runtime-settings#deploys) | `5m` |
 | `APP_GIT_POLL_MAX_BACKOFF` | [`git.poll_max_backoff`](/runtime-settings#deploys) | `1h` |
+| `APP_PUSH_DECISION_KEEP` | [`git.push_decisions.keep`](/runtime-settings#deploys) | `50` |
 | `APP_GIT_SUBMODULES_MAX_COUNT` | [`git.submodules_max_count`](/runtime-settings#deploys) | `32` |
 | `APP_GIT_SUBMODULES_MAX_DEPTH` | [`git.submodules_max_depth`](/runtime-settings#deploys) | `3` |
 | `APP_GIT_SUBMODULES_MAX_MB` | [`git.submodules_max_mb`](/runtime-settings#deploys) | `4096` |
@@ -585,11 +592,25 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_CHECK_RUNS` | [`pipelines.check_runs`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
 | `APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE` | [`pipelines.fork_runs_on_control_plane`](/runtime-settings#deploys) | `false` |
+| `APP_PIPELINE_MAX_PARALLEL` | [`pipelines.max_parallel`](/runtime-settings#deploys) | `16` |
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_PR_COMMENT` | [`pipelines.pr_comment`](/runtime-settings#deploys) | `false` |
 | `APP_PIPELINE_PR_COMMENT_EXCERPT_LINES` | [`pipelines.pr_comment_excerpt_lines`](/runtime-settings#deploys) | `15` |
 | `APP_PIPELINE_REPORT_RETRY_AFTER` | [`pipelines.report_retry_after`](/runtime-settings#deploys) | `1m` |
 | `APP_PIPELINE_RESTRICTED_PIDS_LIMIT` | [`pipelines.restricted_pids_limit`](/runtime-settings#deploys) | `1024` |
+| `APP_PIPELINE_SERVICE_CPU_MILLIS` | [`pipelines.service_cpu_millis`](/runtime-settings#deploys) | `1000` |
+| `APP_PIPELINE_SERVICE_HEALTH_TIMEOUT` | [`pipelines.service_health_timeout`](/runtime-settings#deploys) | `2m0s` |
+| `APP_PIPELINE_SERVICE_MAX_CPU_MILLIS` | [`pipelines.service_max_cpu_millis`](/runtime-settings#deploys) | `4000` |
+| `APP_PIPELINE_SERVICE_MAX_MEMORY_MIB` | [`pipelines.service_max_memory_mib`](/runtime-settings#deploys) | `4096` |
+| `APP_PIPELINE_SERVICE_MAX_PER_JOB` | [`pipelines.service_max_per_job`](/runtime-settings#deploys) | `5` |
+| `APP_PIPELINE_SERVICE_MEMORY_MIB` | [`pipelines.service_memory_mib`](/runtime-settings#deploys) | `1024` |
+| `APP_PIPELINE_SERVICE_PIDS_LIMIT` | [`pipelines.service_pids_limit`](/runtime-settings#deploys) | `1024` |
+| `APP_PIPELINE_TEST_HISTORY_FLAKY_FLIPS` | [`pipelines.test_history.flaky_flips`](/runtime-settings#deploys) | `3` |
+| `APP_PIPELINE_TEST_HISTORY_KEEP_RUNS` | [`pipelines.test_history.keep_runs`](/runtime-settings#deploys) | `30` |
+| `APP_PIPELINE_TEST_HISTORY_MAX_CASES` | [`pipelines.test_history.max_cases`](/runtime-settings#deploys) | `5000` |
+| `APP_PIPELINE_TEST_HISTORY_MAX_ROWS` | [`pipelines.test_history.max_rows`](/runtime-settings#deploys) | `100000` |
+| `APP_PIPELINE_TEST_HISTORY_MAX_SCAN_ROWS` | [`pipelines.test_history.max_scan_rows`](/runtime-settings#deploys) | `50000` |
+| `APP_PIPELINE_TEST_HISTORY_MAX_TOTAL_ROWS` | [`pipelines.test_history.max_total_rows`](/runtime-settings#deploys) | `500000` |
 | `APP_PIPELINE_REPORT_CHECK_FAILURES` | [`pipelines.test_reports.check_failures`](/runtime-settings#deploys) | `5` |
 | `APP_PIPELINE_REPORT_MAX_BYTES` | [`pipelines.test_reports.max_bytes`](/runtime-settings#deploys) | `8388608` |
 | `APP_PIPELINE_REPORT_MAX_CASES` | [`pipelines.test_reports.max_cases`](/runtime-settings#deploys) | `20000` |
@@ -648,6 +669,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RUNTIME_TMPFS_MAX_BYTES` | [`runtime.tmpfs_max_bytes`](/runtime-settings#deploys) | `1073741824` |
 | `APP_RUNTIME_ULIMIT_BYTES_MAX` | [`runtime.ulimit_bytes_max`](/runtime-settings#deploys) | `1073741824` |
 | `APP_RUNTIME_ULIMIT_COUNT_MAX` | [`runtime.ulimit_count_max`](/runtime-settings#deploys) | `4194304` |
+| `APP_SLEEP_BULK_MAX_TARGETS` | [`sleep.bulk.max_targets`](/runtime-settings#deploys) | `50` |
+| `APP_SLEEP_BULK_READY_WAIT_SECONDS` | [`sleep.bulk.ready_wait_seconds`](/runtime-settings#deploys) | `120` |
+| `APP_SLEEP_SCHEDULES` | [`sleep.schedules.enabled`](/runtime-settings#deploys) | `true` |
+| `APP_SLEEP_SCHEDULE_GRACE_MINUTES` | [`sleep.schedules.grace_minutes`](/runtime-settings#deploys) | `60` |
 | `APP_SLEEP_STACK` | [`sleep.stack`](/runtime-settings#deploys) | `false` |
 | `APP_SPEND_PAUSE_STOPS_APPS` | [`spend.pause_stops_apps`](/runtime-settings#deploys) | `false` |
 | `APP_STACK_APPROVAL_TTL` | [`stacks.approval_ttl`](/runtime-settings#deploys) | `24h` |
@@ -801,12 +826,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DYNAMODB_PAGE_ITEMS_MAX` | [`databases.dynamodb.page_items_max`](/runtime-settings#observability) | `500` |
 | `APP_MAJOR_UPGRADE_RESTORE_POINT_MAX_AGE_HOURS` | [`databases.major_upgrade_restore_point_max_age_hours`](/runtime-settings#observability) | `24` |
 | `APP_DB_STATS_INTERVAL_SECONDS` | [`databases.stats_interval_seconds`](/runtime-settings#observability) | `120` |
+| `APP_DB_STATS_LONG_QUERY_SECONDS` | [`databases.stats_long_query_seconds`](/runtime-settings#observability) | `60` |
 | `APP_DB_STATS_MAX_DATABASES` | [`databases.stats_max_databases`](/runtime-settings#observability) | `20` |
 | `APP_DB_STATS_SIZE_INTERVAL_SECONDS` | [`databases.stats_size_interval_seconds`](/runtime-settings#observability) | `900` |
 | `APP_DB_STATS_TIMEOUT_SECONDS` | [`databases.stats_timeout_seconds`](/runtime-settings#observability) | `10` |
 | `APP_DB_VIEWER_CACHE_SECONDS` | [`databases.viewer_cache_seconds`](/runtime-settings#observability) | `5` |
 | `APP_DB_COMPACT_MIN_FREE_PERCENT` | [`db.compact_min_free_percent`](/runtime-settings#observability) | `10` |
 | `APP_DB_SPACE_REPORT_ROWS` | [`db.space_report_rows`](/runtime-settings#observability) | `20` |
+| `APP_DELIVERY_MAX_WINDOW` | [`delivery_metrics.max_window`](/runtime-settings#observability) | `8760h0m0s` |
+| `APP_DELIVERY_MIN_SAMPLES` | [`delivery_metrics.min_samples`](/runtime-settings#observability) | `3` |
+| `APP_DELIVERY_SCAN_LIMIT` | [`delivery_metrics.scan_limit`](/runtime-settings#observability) | `20000` |
 | `APP_DEPLOY_EXPLAIN_LOG_LINES` | [`deploy.explain_log_lines`](/runtime-settings#observability) | `8` |
 | `APP_DEPLOY_SUMMARY_CACHE_SECONDS` | [`deployments.summary_cache_seconds`](/runtime-settings#observability) | `3` |
 | `APP_DISK_CRITICAL_FREE_MB` | [`disk.critical_free_mb`](/runtime-settings#observability) | `512` |
@@ -871,9 +900,13 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_UNCLEAN_RESTART_WINDOW` | [`host.unclean_restart_window`](/runtime-settings#observability) | `72h` |
 | `APP_HUB_DEFAULT_LIMIT` | [`hub.default_limit`](/runtime-settings#observability) | `20` |
 | `APP_HUB_MAX_LIMIT` | [`hub.max_limit`](/runtime-settings#observability) | `100` |
+| `APP_INCIDENTS_ALERT_MAX_PER_HOUR` | [`incidents.alert_max_per_hour`](/runtime-settings#observability) | `10` |
+| `APP_INCIDENTS_FROM_CRITICAL_ALERTS` | [`incidents.from_critical_alerts`](/runtime-settings#observability) | `false` |
 | `APP_INCIDENT_POSTMORTEM_ACTION_ITEMS_MAX` | [`incidents.postmortem_action_items_max`](/runtime-settings#observability) | `50` |
 | `APP_INCIDENT_POSTMORTEM_BODY_MAX` | [`incidents.postmortem_body_max`](/runtime-settings#observability) | `1048576` |
 | `APP_INCIDENT_POSTMORTEM_FIELD_MAX` | [`incidents.postmortem_field_max`](/runtime-settings#observability) | `8000` |
+| `APP_INCIDENT_TIMELINE_MAX_ROWS` | [`incidents.timeline_max_rows`](/runtime-settings#observability) | `100` |
+| `APP_INCIDENT_TIMELINE_PADDING` | [`incidents.timeline_padding`](/runtime-settings#observability) | `1h` |
 | `APP_KAFKA_VIEW_CACHE_SECONDS` | [`kafka.view_cache_seconds`](/runtime-settings#observability) | `15` |
 | `APP_KAFKA_VIEW_MAX_OUTPUT_BYTES` | [`kafka.view_max_output_bytes`](/runtime-settings#observability) | `1048576` |
 | `APP_KAFKA_VIEW_TIMEOUT` | [`kafka.view_timeout`](/runtime-settings#observability) | `30s` |
@@ -921,6 +954,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODES_PATCH_OUTPUT_TAIL_LINES` | [`nodes.patch_output_tail_lines`](/runtime-settings#observability) | `200` |
 | `APP_NODES_PATCH_POLL_INTERVAL` | [`nodes.patch_poll_interval`](/runtime-settings#observability) | `2s` |
 | `APP_METRICS_SCRAPE_ENABLED` | [`observability.metrics_scrape_enabled`](/runtime-settings#observability) | `true` |
+| `APP_SERVICE_MAP_MAX_SPANS` | [`observability.service_map_max_spans`](/runtime-settings#observability) | `50000` |
+| `APP_SERVICE_MAP_MAX_WINDOW_MINUTES` | [`observability.service_map_max_window_minutes`](/runtime-settings#observability) | `1440` |
+| `APP_SERVICE_MAP_TIMEOUT_SECONDS` | [`observability.service_map_timeout_seconds`](/runtime-settings#observability) | `10` |
 | `APP_OTLP_INGEST_ENABLED` | [`otlp.ingest_enabled`](/runtime-settings#observability) | `false` |
 | `APP_OTLP_INGEST_MAX_BODY_BYTES` | [`otlp.ingest_max_body_bytes`](/runtime-settings#observability) | `4194304` |
 | `APP_OTLP_INGEST_MAX_LINE_BYTES` | [`otlp.ingest_max_line_bytes`](/runtime-settings#observability) | `8192` |
@@ -1002,6 +1038,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_DRILL_RESERVED_SCHEDULED` | [`backups.drill_reserved_scheduled`](/runtime-settings#data-retention) | `1` |
 | `APP_BACKUP_DRILL_RETENTION_DAYS` | [`backups.drill_retention_days`](/runtime-settings#data-retention) | `90` |
 | `APP_BACKUP_DRILL_TIMEOUT` | [`backups.drill_timeout`](/runtime-settings#data-retention) | `1h` |
+| `APP_BACKUP_READINESS_MAX_BACKUP_AGE_HOURS` | [`backups.readiness_max_backup_age_hours`](/runtime-settings#data-retention) | `30` |
+| `APP_BACKUP_READINESS_MAX_COPY_LAG_HOURS` | [`backups.readiness_max_copy_lag_hours`](/runtime-settings#data-retention) | `6` |
+| `APP_BACKUP_READINESS_MAX_RUNNING_HOURS` | [`backups.readiness_max_running_hours`](/runtime-settings#data-retention) | `6` |
+| `APP_BACKUP_READINESS_MAX_VERIFY_AGE_HOURS` | [`backups.readiness_max_verify_age_hours`](/runtime-settings#data-retention) | `336` |
 | `APP_BACKUP_SCHEDULE_RETAIN_DEFAULT` | [`backups.schedule_retain_default`](/runtime-settings#data-retention) | `0` |
 | `APP_CDN_PURGE_HISTORY` | [`cdn.purge_history`](/runtime-settings#data-retention) | `20` |
 | `APP_CLEANUP_ENABLED` | [`cleanup.enabled`](/runtime-settings#data-retention) | `true` |
@@ -1216,7 +1256,7 @@ These variables turn on the control plane's own `POST /webhook` receiver for a s
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_GITHUB_APP_MANIFEST_FILE` | `./deploy/github-app-manifest.yaml` | YAML file with `default_permissions` (a map) and `default_events` (a list) that a newly registered GitHub App requests. A missing file means the built-in set: `contents:read`, `metadata:read`, `repository_hooks:write`, `statuses:write`, `deployments:write`, `checks:write`, `pull_requests:write`, and no events. A file that exists but cannot be parsed stops the load with an error. The relative default resolves against the process working directory, which is the data directory under the installer's unit. Control plane. |
+| `APP_GITHUB_APP_MANIFEST_FILE` | `./deploy/github-app-manifest.yaml` | YAML file with `default_permissions` (a map) and `default_events` (a list) that a newly registered GitHub App requests. A missing file means the built-in set: `contents:read`, `metadata:read`, `repository_hooks:write`, `statuses:write`, `deployments:write`, `checks:write`, `pull_requests:write`, and the `check_run` and `check_suite` events. A file that exists but cannot be parsed stops the load with an error. The relative default resolves against the process working directory, which is the data directory under the installer's unit. Control plane. |
 
 ## Pipelines and OIDC
 

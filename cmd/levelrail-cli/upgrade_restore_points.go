@@ -7,11 +7,14 @@ import (
 	"io"
 )
 
-// runUpdates implements "updates": the restore-points subcommand, and every
+// runUpdates implements "updates": the pending and restore-points subcommands, and every
 // other argument goes to "upgrade" so the two spellings stay interchangeable.
 func runUpdates(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) > 0 && args[0] == "restore-points" {
 		return runRestorePoints(prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	if len(args) > 0 && args[0] == "pending" {
+		return runUpdatesPending(prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	if code, handled := runUpdatesAuto(prog, args, stdout, stderr, lookupEnv); handled {
 		return code

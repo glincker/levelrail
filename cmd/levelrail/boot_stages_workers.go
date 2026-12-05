@@ -323,6 +323,7 @@ func (s *bootState) startAlerting() {
 		apiRouter.SetAnalysisRunner(runner)
 	}
 	alertingEngine.SetNoiseControl(noiseControl)
+	alertingEngine.SetAlertRouting(db, alertingDB)
 	go func() {
 		if err := apiRouter.RunStatusPageSampler(ctx); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("status page sampler stopped", slog.String("error", err.Error()))
@@ -355,6 +356,7 @@ func (s *bootState) startAlerting() {
 		}
 	})
 	s.alertingEngine = alertingEngine
+	s.startAlertIncidents()
 }
 
 // startSchedulers starts the backup, task, sleep and housekeeping schedulers.

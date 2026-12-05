@@ -160,6 +160,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runIncidents(prog, args[1:], stdout, stderr, lookupEnv)
 	case "analysis":
 		return runAnalysis(prog, args[1:], stdout, stderr, lookupEnv)
+	case "delivery-metrics":
+		return runDeliveryMetrics(prog, args[1:], stdout, stderr, lookupEnv)
 	case "announcements":
 		return runAnnouncements(prog, args[1:], stdout, stderr, lookupEnv)
 	case "apps":
@@ -216,6 +218,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runCerts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "domains":
 		return runDomains(prog, args[1:], stdout, stderr, lookupEnv)
+	case "sleep":
+		return runSleep(prog, args[1:], stdout, stderr, lookupEnv)
 	case "backups":
 		return runBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pitr":
@@ -344,6 +348,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runStatusReasons(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clusters":
 		return runClusters(prog, args[1:], stdout, stderr, lookupEnv)
+	case "service-map":
+		return runServiceMap(prog, args[1:], stdout, stderr, lookupEnv)
 	case "nodes":
 		return runNodes(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":
@@ -624,7 +630,7 @@ Usage:
   %[1]s network-shares list|get|create|update|delete|test [flags]    manage NFS/CIFS network share mounts
   %[1]s private-networks list|map|create|set|delete|allow|deny|apply [flags]    private networks and app to app allow rules
   %[1]s firewall list|allow|deny|delete [flags]                 manage declarative host firewall rules
-  %[1]s security posture|sessions|policy [flags]                security score, sessions and devices, security policy
+  %[1]s security posture|host|sessions|policy                   security score, sessions and devices, security policy
   %[1]s registry status|enable|disable [flags]                 manage Levelrail's own built-in container registry
   %[1]s flags create|list|get|set|delete [flags]              manage feature flags, read live by a running app via GET /api/v1/flags/evaluate/{key}
   %[1]s pipelines list|validate|save|delete|run|runs|logs|cancel|approve [flags]   CI/CD pipelines: run, watch, approve, cancel
@@ -646,6 +652,7 @@ Usage:
   %[1]s apps tag <name> <tag> [flags]                          attach a tag (by name) to an app
   %[1]s apps untag <name> <tag> [flags]                        detach a tag (by name) from an app
   %[1]s clusters connect|list|show|test|nodes|namespaces|disconnect|rbac   connected Kubernetes clusters
+  %[1]s service-map [--window 1h] [flags]                    app to app calls, errors and p95 from traces
   %[1]s nodes list|get|delete [flags]                        manage nodes
   %[1]s nodes join-token [flags]                             mint a one-time node enrollment token
   %[1]s nodes cordon|uncordon|drain|health|workloads <id> [flags]   node scheduling and maintenance
@@ -657,6 +664,7 @@ Usage:
   %[1]s upgrade --rollback <version> --yes                     roll back to a release this host kept (binary only)
   %[1]s upgrade retry|rollback|cancel <attempt>                re-run a failed upgrade attempt, restore its pre-upgrade restore point, or cancel a running one
   %[1]s upgrade --history [--json] | --ack <id>                recorded upgrades, rollbacks and installs, and acknowledging one
+  %[1]s updates pending                                        every pending update with risk and undo
   %[1]s updates restore-points list|restore <id> [--yes]       pre-upgrade restore points and putting one back
   %[1]s version [flags]                                       running control plane version, and whether a newer release is published
   %[1]s feedback [bug|idea|question] [--title T] [--print]     open a prefilled GitHub issue in the browser, no telemetry
@@ -745,9 +753,12 @@ Usage:
   %[1]s plugins list|show|inspect|install|upgrade|approve|enable|disable|restart|uninstall|run|trust [flags]   signed plugins (needs the plugins experimental feature)
   %[1]s migrate coolify --url URL --token TOKEN [flags]   migrate apps from a Coolify instance
   %[1]s import platform coolify|dokploy|caprover|heroku|vercel|render --url URL [flags]   import apps from another platform, see "%[1]s import platform -h"
+  %[1]s import record PLATFORM --url URL --out DIR [flags]   write redacted response fixtures from a source platform, see "%[1]s import record -h"
+  %[1]s import gap DIR [--json]   offline: compare a recording with what the importer reads, see "%[1]s import gap -h"
   %[1]s import config [dir] [--out FILE] [--strict] [--json]   offline: propose an app.yaml from Procfile, app.json and vercel.json, see "%[1]s import config -h"
   %[1]s import compose-ref [dir] [--write DIR] [--json]   offline: emit documents for the image services of compose files, see "%[1]s import compose-ref -h"
   %[1]s import deploy-yml|portainer|railway|do-app|cloud-run|fly|netlify FILE [--write DIR] [--json]   offline: emit documents from a deploy.yml, a Portainer stack, a railway.json/railway.toml, a .do/app.yaml, a Cloud Run service YAML, a fly.toml or a netlify.toml, see "%[1]s import railway -h"
+  %[1]s import adopt discover [name] [flags]   read-only preview of containers on this host that are not managed here, see "%[1]s import adopt -h"
   %[1]s import takeover plan|run|status|rollback [flags]   move this server's ports 80 and 443 from the old proxy to the built-in ingress, see "%[1]s import takeover -h"
   %[1]s link [<app>]                                      remember an app for this directory, so deploy, logs and env need no app name
   %[1]s commands search <words>                           find the right command, also "%[1]s help <words>"

@@ -77,6 +77,24 @@
     "pending": "ローテーション中..."
   },
   "incidents": {
+    "changes": {
+      "title": "影響前の変更",
+      "note": "時刻順に並べただけです。原因と確認されたものはありません。",
+      "loading": "変更を読み込み中...",
+      "error": "変更を読み込めませんでした: {{message}}",
+      "before": "影響前",
+      "during": "インシデント中",
+      "emptyPhase": "記録はありません。",
+      "truncated": "一覧は省略されています。表示されない項目があります: {{sources}}。",
+      "auditMissing": "現在の権限では監査エントリは含まれません。",
+      "alertsMissing": "アラートは含まれません。",
+      "kind": {
+        "deploy": "デプロイ",
+        "restart": "再起動",
+        "alert": "アラート",
+        "audit": "監査"
+      }
+    },
     "title": "インシデント",
     "empty": "インシデントはありません。確認されたモニターの障害と、格上げされたアラートがここに表示されます。",
     "loadError": "インシデントを読み込めませんでした: {{message}}",
@@ -148,6 +166,19 @@
         "root_cause": "根本原因",
         "resolution": "対処",
         "action_items": "アクション項目"
+      }
+    },
+    "page": {
+      "allStates": "すべての状態",
+      "allSources": "すべての発生元",
+      "stateFilter": "状態",
+      "sourceFilter": "発生元",
+      "search": "タイトルで検索",
+      "back": "インシデント一覧に戻る",
+      "unavailable": "このアカウントではインシデントを利用できません。",
+      "source": {
+        "alert": "アラート",
+        "monitor": "モニター"
       }
     }
   }

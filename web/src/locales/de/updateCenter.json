@@ -1,0 +1,58 @@
+{
+  "title": "Update-Zentrale",
+  "subtitle": "Ausstehende Updates nach Klasse. Nur lesend: jedes auf seiner Quellseite anwenden.",
+  "source": "Quellseite öffnen",
+  "counts": "{{pending}} ausstehend, {{unknown}} unbekannt, {{checked}} geprüft",
+  "checkedAt": "Älteste Daten: {{when}}",
+  "total": {
+    "pending_one": "{{count}} ausstehendes Update",
+    "pending_other": "{{count}} ausstehende Updates",
+    "unknown_one": "{{count}} konnte nicht geprüft werden",
+    "unknown_other": "{{count}} konnten nicht geprüft werden"
+  },
+  "class": {
+    "platform": "Control Plane",
+    "agents": "Node-Agenten",
+    "os": "OS-Pakete",
+    "databases": "Datenbanken",
+    "images": "App-Images",
+    "templates": "Vorlagen"
+  },
+  "status": {
+    "pending": "Ausstehend",
+    "up_to_date": "Aktuell",
+    "unknown": "Unbekannt",
+    "none": "Nichts zu prüfen",
+    "no_access": "Kein Zugriff"
+  },
+  "risk": {
+    "high": "Hohes Risiko",
+    "medium": "Mittleres Risiko",
+    "unknown": "Unbekanntes Risiko",
+    "low": "Geringes Risiko"
+  },
+  "undo": {
+    "restore_point": "Rückgängig: Wiederherstellungspunkt",
+    "backup": "Rückgängig: Backup",
+    "redeploy_previous": "Rückgängig: vorherige Version bereitstellen",
+    "none": "Nicht rückgängig zu machen",
+    "unknown": "Rückgängig unbekannt"
+  },
+  "filter": {
+    "class": "Klasse",
+    "allClasses_one": "Alle Klassen ({{count}})",
+    "allClasses_other": "Alle Klassen ({{count}})",
+    "risk": "Risiko",
+    "allRisks": "Alle Risiken"
+  },
+  "empty": {
+    "title": "Keine passenden ausstehenden Einträge",
+    "description": "Zu diesen Filtern steht nichts aus.",
+    "unchecked": "Einiges konnte nicht geprüft werden, daher heißt das nicht, dass alles aktuell ist.",
+    "clear": "Filter zurücksetzen"
+  },
+  "error": {
+    "title": "Updates konnten nicht geladen werden",
+    "retry": "Erneut versuchen"
+  }
+}

@@ -94,6 +94,7 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"DELETE /api/v1/sleep/schedules/{id}":                                                   "handler requires deploy on every app and database the schedule names, otherwise 404",
 	"POST /api/v1/addons/{id}/rollback":                                                     "{id} is an instance add-on, root ability required",
 	"GET /api/v1/addons/lang/{locale}/{ns}":                                                 "{locale} and {ns} name an instance language pack file, not a tenant resource",
 	"DELETE /api/v1/addons/{id}":                                                            "{id} is an instance add-on, root ability required",
@@ -210,6 +211,8 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"PUT /api/v1/nodes/{id}/build-trust":                                                    "root-only, node infra setting",
 	"DELETE /api/v1/ai/sessions/{id}":                                                       "requireAbility, handler checks scope: handleDeleteAIChatSession",
 	"DELETE /api/v1/alert-maintenance-windows/{id}":                                         "requireAbility, handler checks scope: handleDeleteMaintenanceWindow",
+	"DELETE /api/v1/alert-routes/{id}":                                                      "handler authorizes write on every app the stored route covers, 404 otherwise",
+	"PUT /api/v1/alert-routes/{id}":                                                         "handler authorizes write on every app the stored route covers, 404 otherwise",
 	"DELETE /api/v1/alert-silences/{id}":                                                    "requireAbility, handler checks scope: handleExpireAlertSilence",
 	"DELETE /api/v1/archives/{id}":                                                          "requireAbility, handler checks scope: handleDeleteArchive",
 	"DELETE /api/v1/assets/buckets/{id}":                                                    "bucket resolved and checked by wrapper",
@@ -678,6 +681,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/sentry/api/{project}/store/":                                              "public or token-authenticated: handleSentryStore",
 	"POST /api/v1/service-templates/{id}/deploy":                                            "requireAbility, handler checks scope: handleDeployServiceTemplateNow",
 	"POST /api/v1/service-templates/{id}/install":                                           "requireAbility, handler checks scope: handleInstallServiceTemplate",
+	"POST /api/v1/service-templates/{id}/install/plan":                                      "requireAbility, handler checks scope: handlePlanServiceTemplateInstall",
 	"POST /api/v1/settings/ai-assistant/providers/{id}/test":                                "requireAbility, handler checks scope: handleTestAIProvider",
 	"POST /api/v1/settings/dns-providers/{provider}/test":                                   "requireAbility(AbilityRoot), global admin setting, no per-resource scope: handleTestDNSTokenProvider",
 	"POST /api/v1/settings/email/providers/{id}/promote":                                    "requireAbility, handler checks scope: handlePromoteEmailProvider",

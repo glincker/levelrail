@@ -16,6 +16,8 @@ import type {
   ComposeRevision,
   ComposeStack,
   TemplateInstallInput,
+  TemplateInstallPlan,
+  TemplateProtection,
 } from '../types/compose'
 import { pollMs } from '../lib/pollTier'
 
@@ -154,7 +156,7 @@ export function useInstallTemplate(templateId: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: (input: TemplateInstallInput) =>
-      request<ComposeDeployResponse>(
+      request<ComposeDeployResponse & { protection?: TemplateProtection }>(
         `/api/v1/service-templates/${encodeURIComponent(templateId)}/install`,
         {
           method: 'POST',
@@ -167,5 +169,22 @@ export function useInstallTemplate(templateId: string) {
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       void queryClient.invalidateQueries({ queryKey: composeKeys.all })
     },
+  })
+}
+
+// Dry run of an install with protection: the plan route never changes anything.
+export function usePlanTemplateInstall(templateId: string) {
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (input: TemplateInstallInput) =>
+      request<TemplateInstallPlan>(
+        `/api/v1/service-templates/${encodeURIComponent(templateId)}/install/plan`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+        },
+        'plan install failed',
+      ),
   })
 }

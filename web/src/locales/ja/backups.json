@@ -666,5 +666,71 @@
     "startedTitle": "リストアを開始しました",
     "startedBody": "各項目はバックグラウンドで {{node}} 上の新しいリソースにリストアされます。進行状況は下のリストア履歴で確認できます。",
     "openApp": "アプリを開く"
+  },
+  "readiness": {
+    "title": "今日、復旧できますか",
+    "verdict": {
+      "ready": "準備完了",
+      "at_risk": "リスクあり",
+      "not_ready": "未準備",
+      "unknown": "不明"
+    },
+    "counts": "{{total}} 件中 {{ready}} 件が準備完了です。",
+    "worstWindow": "このサーバーを失った場合の最大データ損失(判明分): {{window}}。",
+    "noWindow": "{{count}} 件はサーバー喪失後に残るバックアップが確認できません。",
+    "lossWindow": "損失期間: {{window}}",
+    "window": {
+      "unknown": "不明",
+      "minutes": "{{count}} 分",
+      "hours": "{{count}} 時間",
+      "days": "{{count}} 日"
+    },
+    "loadFailed": "復旧準備状況を読み込めませんでした: {{error}}",
+    "showAll": "{{count}} 件すべて表示",
+    "showFewer": "一部のみ表示",
+    "reason": {
+      "no_backup": "復元できる成功したバックアップがありません",
+      "no_schedule": "バックアップのスケジュールがありません",
+      "attempt_failed": "直近のバックアップ試行が失敗しました",
+      "backup_time_unknown": "直近のバックアップ時刻を読み取れません",
+      "backup_stale": "直近のバックアップが古すぎます",
+      "drill_failed": "直近の復元テストが失敗しました",
+      "drill_unsupported": "この保存先では復元テストを実行できません",
+      "never_verified": "復元できることがまだ確認されていません",
+      "verify_time_unknown": "直近の確認済み復元の時刻を読み取れません",
+      "verify_stale": "直近の確認済み復元が古すぎます",
+      "off_box_stale": "サーバー外の最新コピーが古すぎます",
+      "off_box_unknown": "サーバー外にバックアップがあるか確認できません",
+      "no_off_box": "サーバー外にバックアップがありません",
+      "copy_failed": "直近のバックアップの第2コピーが失敗しました",
+      "copy_lagging": "第2コピーが遅れています",
+      "attempt_stuck": "バックアップの実行が長すぎるため、結果は不明です",
+      "key_unconfirmed": "暗号鍵がサーバー外に保管されたことが未確認です",
+      "no_target": "使用できるバックアップ先がありません",
+      "no_off_box_target": "選択した保存先はこのサーバーの外にバックアップを保存しません"
+    },
+    "protect": {
+      "open": "未対応の項目を修正",
+      "title": "未対応の項目を修正",
+      "description": "作成するスケジュールと復元テストをプレビューします。各操作はあなた自身の権限で送信されます。",
+      "target": "バックアップ先",
+      "chooseTarget": "保存先を選択",
+      "nothing": "作成するスケジュールやテストはありません。",
+      "gaps": "この操作では解決しない項目",
+      "close": "閉じる",
+      "apply": "計画を適用",
+      "action": {
+        "schedule": "バックアップをスケジュール",
+        "drill": "復元テストを実行"
+      },
+      "status": {
+        "planned": "予定",
+        "created": "完了",
+        "gap": "保存先が必要",
+        "denied": "拒否",
+        "failed": "失敗",
+        "pending_approval": "承認待ち"
+      }
+    }
   }
 }

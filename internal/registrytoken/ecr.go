@@ -39,6 +39,9 @@ func (e *ECR) Mint(ctx context.Context, cloudSecret string, cfg Config) (Minted,
 	if region == "" {
 		region = creds.DefaultRegion()
 	}
+	if err := ValidateAWSRegion(region); err != nil {
+		return Minted{}, err
+	}
 	provider, err := creds.CredentialsProvider(ctx, region)
 	if err != nil {
 		return Minted{}, fmt.Errorf("registrytoken: ecr: %w", err)
