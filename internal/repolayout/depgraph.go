@@ -52,6 +52,8 @@ type Graph struct {
 	unsure  map[string]string
 	global  []string
 	problem string
+	// goWork holds the Go modules of a go.work repository, empty otherwise.
+	goWork map[string]bool
 }
 
 // Members lists the package directories, sorted.
@@ -88,7 +90,7 @@ type memberFiles struct {
 // BuildGraph reads the workspace manifests among files. Anything it cannot
 // read or understand is recorded, so Decide rebuilds instead of guessing.
 func BuildGraph(files []string, truncated bool, read Reader) Graph {
-	g := Graph{deps: map[string][]string{}, unsure: map[string]string{}}
+	g := Graph{deps: map[string][]string{}, unsure: map[string]string{}, goWork: map[string]bool{}}
 	if truncated {
 		g.problem = "the repository file list is truncated"
 		return g
@@ -175,6 +177,9 @@ func BuildGraph(files []string, truncated bool, read Reader) Graph {
 			} else {
 				mod := parseGoMod(string(b))
 				m.mod = &mod
+				if present["go.work"] {
+					g.goWork[d] = true
+				}
 				if mod.module != "" {
 					goNames[mod.module] = d
 				}
@@ -392,6 +397,10 @@ func (g Graph) Decide(appDir string, changed []string) Verdict {
 			return unknown(why)
 		}
 	}
+	usesGo := false
+	for _, d := range dirs {
+		usesGo = usesGo || g.goWork[d]
+	}
 	for _, raw := range changed {
 		f := pathfilter.Normalize(raw)
 		owner := g.owner(f)
@@ -405,6 +414,9 @@ func (g Graph) Decide(appDir string, changed []string) Verdict {
 		}
 		via, ok := chains[owner]
 		if !ok {
+			if usesGo && g.goWork[owner] {
+				return unknown(fmt.Sprintf("go.work lets %s be imported without a require line", owner))
+			}
 			continue
 		}
 		if owner == appDir {

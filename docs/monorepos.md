@@ -31,7 +31,7 @@ So a change under `services/api` skips the `web` service, a change under a share
 
 ## Dependency aware filtering
 
-Saved watch paths are a snapshot. With dependency filtering on, each push instead reads the workspace manifests at the pushed commit and rebuilds the app only when a changed file is in its package or in a package it depends on, directly or indirectly. It is off by default and set per app:
+Saved watch paths are a snapshot. With dependency filtering on, each push instead reads the workspace manifests at the pushed commit and rebuilds the app only when a changed file is in its package or in a package it depends on, directly or indirectly. It is off by default and set per app. In a `go.work` repository, a Go app also rebuilds when any other Go module changes, because a workspace import needs no `require` line:
 
 ```bash
 levelrail-cli apps git-source settings web --dependency-filter
