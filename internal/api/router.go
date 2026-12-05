@@ -263,6 +263,7 @@ type Router struct {
 	functionLimiter         functions.Limiter   // requests held per function while it wakes
 	wakeWaiters             appsleep.WaiterGate // requests held per app while it wakes
 	devicePollLimit         *apiRateLimiter
+	agentSignIn             agentSignInState
 	dbRevealLimit           *apiRateLimiter
 	emailRevealLimit        *apiRateLimiter
 	mfaVerify               *loginLimiter // separate budget from logins above: brute-forcing a 6-digit code after a correct password is a distinct attack this must independently rate limit

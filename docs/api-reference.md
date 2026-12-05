@@ -2831,6 +2831,8 @@ Routes that do not fit an existing group.
 | POST | /api/v1/sleep/schedules | AbilityDeploy | handleCreateSleepSchedule |
 | DELETE | /api/v1/sleep/schedules/{id} | AbilityDeploy | handleDeleteSleepSchedule |
 | POST | /api/v1/setup/restore-preflight | Public | handleRestorePreflight |
+| POST | /api/v1/agents/sign-in/start | Public | handleAgentSignInStart |
+| POST | /api/v1/agents/sign-in/token | Public | handleAgentSignInToken |
 | POST | /mcp | Public |  |
 
 ## See also

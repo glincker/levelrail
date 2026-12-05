@@ -39,6 +39,12 @@ advisor.node_prices
 agent.fence_required
 agent.identity_default_days
 agent.identity_max_days
+agent.sign_in_code_ttl_seconds
+agent.sign_in_enabled
+agent.sign_in_pending_max
+agent.sign_in_pending_per_ip_max
+agent.sign_in_poll_interval_seconds
+agent.sign_in_start_per_ip_per_hour
 alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
 alerts.advisory_min_severity

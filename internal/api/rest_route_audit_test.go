@@ -273,6 +273,8 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/agents/{id}/suspend",
 		"POST /api/v1/agents/{id}/token",
 		"POST /api/v1/auth/sign-in-links",
+		"POST /api/v1/agents/sign-in/start",
+		"POST /api/v1/agents/sign-in/token",
 	},
 	"audited inside the handler by its own lifecycle row (device login, CI exchange)": {
 		"POST /api/v1/auth/device/{user_code}/approve",

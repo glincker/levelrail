@@ -36,7 +36,7 @@ func (db *DB) EmergencyLockState(ctx context.Context) (EmergencyLock, error) {
 
 // SetEmergencyLock turns the lock on. Locking twice keeps the first reason and actor.
 func (db *DB) SetEmergencyLock(ctx context.Context, by, reason string, now time.Time) error {
-	_, err := db.ExecContext(ctx, `
+	err := db.execAndExpireApprovedSignIns(ctx, `
 		INSERT INTO emergency_lock (id, locked, reason, locked_by, locked_at) VALUES (1, 1, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET locked = 1,
 			reason = CASE WHEN emergency_lock.locked = 1 THEN emergency_lock.reason ELSE excluded.reason END,

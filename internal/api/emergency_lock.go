@@ -161,7 +161,11 @@ func (rt *Router) handleEmergencyLock(w http.ResponseWriter, r *http.Request) {
 	}
 	res := emergencyLockResult{emergencyLockResource: emergencyLockResource{Locked: true, Reason: req.Reason, LockedBy: actor, LockedAt: &now}}
 	res.SessionsRevoked, res.SessionRevokeFailures = rt.revokeAllSessionsExceptCaller(ctx, r, actor)
-	res.TokensRevoked, res.TokenRevokeFailures, res.InternalTokensKept = rt.revokeUserTokensExceptCaller(ctx, r)
+	func() {
+		rt.agentSignIn.redeemMu.Lock()
+		defer rt.agentSignIn.redeemMu.Unlock()
+		res.TokensRevoked, res.TokenRevokeFailures, res.InternalTokensKept = rt.revokeUserTokensExceptCaller(ctx, r)
+	}()
 	status := http.StatusOK
 	if res.SessionRevokeFailures > 0 || res.TokenRevokeFailures > 0 {
 		status = http.StatusMultiStatus

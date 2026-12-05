@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2600 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2602 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1274,6 +1274,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/agents", Ability: "Session", Group: "Other", Handler: "handleListAgents", Description: "ref: cbf9073b9370"},
 	{Method: "POST", Path: "/api/v1/agents", Ability: "Session", Group: "Other", Handler: "handleCreateAgent", Description: ""},
 	{Method: "GET", Path: "/api/v1/agents/me", Ability: "AbilityRead", Group: "Other", Handler: "handleGetOwnAgent", Description: ""},
+	{Method: "POST", Path: "/api/v1/agents/sign-in/start", Ability: "Public", Group: "Other", Handler: "handleAgentSignInStart", Description: ""},
+	{Method: "POST", Path: "/api/v1/agents/sign-in/token", Ability: "Public", Group: "Other", Handler: "handleAgentSignInToken", Description: ""},
 	{Method: "GET", Path: "/api/v1/agents/{id}", Ability: "Session", Group: "Other", Handler: "handleGetAgent", Description: ""},
 	{Method: "POST", Path: "/api/v1/agents/{id}/production", Ability: "Session", Group: "Other", Handler: "handleAgentProduction", Description: ""},
 	{Method: "POST", Path: "/api/v1/agents/{id}/resume", Ability: "Session", Group: "Other", Handler: "handleResumeAgent", Description: ""},

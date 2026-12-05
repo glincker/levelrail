@@ -64,6 +64,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ACCOUNT_AVATAR_MAX_DIMENSION` | [`account.avatar_max_dimension`](/runtime-settings#security) | `1024` |
 | `APP_AGENT_IDENTITY_DEFAULT_DAYS` | [`agent.identity_default_days`](/runtime-settings#security) | `30` |
 | `APP_AGENT_IDENTITY_MAX_DAYS` | [`agent.identity_max_days`](/runtime-settings#security) | `90` |
+| `APP_AGENT_SIGN_IN_CODE_TTL_SECONDS` | [`agent.sign_in_code_ttl_seconds`](/runtime-settings#security) | `600` |
+| `APP_AGENT_SIGN_IN_ENABLED` | [`agent.sign_in_enabled`](/runtime-settings#security) | `false` |
+| `APP_AGENT_SIGN_IN_PENDING_MAX` | [`agent.sign_in_pending_max`](/runtime-settings#security) | `100` |
+| `APP_AGENT_SIGN_IN_PENDING_PER_IP_MAX` | [`agent.sign_in_pending_per_ip_max`](/runtime-settings#security) | `3` |
+| `APP_AGENT_SIGN_IN_POLL_INTERVAL_SECONDS` | [`agent.sign_in_poll_interval_seconds`](/runtime-settings#security) | `5` |
+| `APP_AGENT_SIGN_IN_START_PER_IP_PER_HOUR` | [`agent.sign_in_start_per_ip_per_hour`](/runtime-settings#security) | `10` |
 | `APP_API_RATE_LIMIT_FAILED_AUTH_RPM` | [`api.rate_limit_failed_auth_rpm`](/runtime-settings#security) | `30` |
 | `APP_API_RATE_LIMIT_READ_RPM` | [`api.rate_limit_read_rpm`](/runtime-settings#security) | `600` |
 | `APP_API_RATE_LIMIT_TOKEN_REDEEM_RPM` | [`api.rate_limit_redeem_rpm`](/runtime-settings#security) | `10` |

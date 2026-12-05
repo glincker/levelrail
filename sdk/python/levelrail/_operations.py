@@ -171,6 +171,8 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAdoptExternalDatabase": Operation("POST", "/api/v1/external-databases/adopt", True, False),
     "handleAdvisoryRefresh": Operation("POST", "/api/v1/apps/{name}/advisory-refresh", True, False),
     "handleAgentProduction": Operation("POST", "/api/v1/agents/{id}/production", True, False),
+    "handleAgentSignInStart": Operation("POST", "/api/v1/agents/sign-in/start", True, False),
+    "handleAgentSignInToken": Operation("POST", "/api/v1/agents/sign-in/token", True, False),
     "handleAgentUpdateRollout": Operation("GET", "/api/v1/agent-update/rollout", False, False),
     "handleAgentUpdateRolloutControl": Operation("POST", "/api/v1/agent-update/rollout/abort", True, False),
     "handleAlertDigestPreview": Operation("GET", "/api/v1/alert-defaults/digest-preview", False, False),

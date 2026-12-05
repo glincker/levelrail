@@ -220,7 +220,7 @@ func agentRowChanged(res sql.Result, op string) error {
 
 // RevokeAllAgents revokes every agent that is not revoked yet.
 func (db *DB) RevokeAllAgents(ctx context.Context, actor string) error {
-	if _, err := db.ExecContext(ctx, `UPDATE agents SET status = ?, revoked_at = ?, revoked_by = ? WHERE status != ?`,
+	if err := db.execAndExpireApprovedSignIns(ctx, `UPDATE agents SET status = ?, revoked_at = ?, revoked_by = ? WHERE status != ?`,
 		AgentStatusRevoked, formatTime(time.Now()), actor, AgentStatusRevoked); err != nil {
 		return fmt.Errorf("store: revoke all agents: %w", err)
 	}

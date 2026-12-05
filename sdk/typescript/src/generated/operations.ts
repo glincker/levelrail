@@ -24,6 +24,8 @@ export const operations = {
   handleListAgents: ["GET","/api/v1/agents",0,0],
   handleCreateAgent: ["POST","/api/v1/agents",1,0],
   handleGetOwnAgent: ["GET","/api/v1/agents/me",0,0],
+  handleAgentSignInStart: ["POST","/api/v1/agents/sign-in/start",1,0],
+  handleAgentSignInToken: ["POST","/api/v1/agents/sign-in/token",1,0],
   handleGetAgent: ["GET","/api/v1/agents/{id}",0,0],
   handleAgentProduction: ["POST","/api/v1/agents/{id}/production",1,0],
   handleResumeAgent: ["POST","/api/v1/agents/{id}/resume",1,0],

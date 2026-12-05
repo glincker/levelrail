@@ -163,6 +163,8 @@ var Operations = map[string]Operation{
 	"handleAdoptExternalDatabase":              {Method: "POST", Path: "/api/v1/external-databases/adopt", HasBody: true, Stream: false},
 	"handleAdvisoryRefresh":                    {Method: "POST", Path: "/api/v1/apps/{name}/advisory-refresh", HasBody: true, Stream: false},
 	"handleAgentProduction":                    {Method: "POST", Path: "/api/v1/agents/{id}/production", HasBody: true, Stream: false},
+	"handleAgentSignInStart":                   {Method: "POST", Path: "/api/v1/agents/sign-in/start", HasBody: true, Stream: false},
+	"handleAgentSignInToken":                   {Method: "POST", Path: "/api/v1/agents/sign-in/token", HasBody: true, Stream: false},
 	"handleAgentUpdateRollout":                 {Method: "GET", Path: "/api/v1/agent-update/rollout", HasBody: false, Stream: false},
 	"handleAgentUpdateRolloutControl":          {Method: "POST", Path: "/api/v1/agent-update/rollout/abort", HasBody: true, Stream: false},
 	"handleAlertDigestPreview":                 {Method: "GET", Path: "/api/v1/alert-defaults/digest-preview", HasBody: false, Stream: false},
