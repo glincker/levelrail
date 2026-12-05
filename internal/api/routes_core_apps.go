@@ -200,6 +200,10 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// Bulk sleep and wake: plan is a dry run; apply sends every item through its own single route, which authorizes it.
 	mux.HandleFunc("POST /api/v1/sleep/bulk/plan", rt.requireAbility(AbilityRead, rt.handlePlanSleepBulk))
 	mux.HandleFunc("POST /api/v1/sleep/bulk", rt.requireAbility(AbilityDeploy, rt.handleApplySleepBulk))
+	// Sleep schedules run the bulk plan with their creator's current permissions; callers only see schedules whose targets they reach.
+	mux.HandleFunc("GET /api/v1/sleep/schedules", rt.requireAbility(AbilityRead, rt.handleListSleepSchedules))
+	mux.HandleFunc("POST /api/v1/sleep/schedules", rt.requireAbility(AbilityDeploy, rt.handleCreateSleepSchedule))
+	mux.HandleFunc("DELETE /api/v1/sleep/schedules/{id}", rt.requireAbility(AbilityDeploy, rt.handleDeleteSleepSchedule))
 	mux.HandleFunc("GET /api/v1/sleep/overview", rt.requireAbility(AbilityRead, rt.handleSleepOverview))
 	mux.HandleFunc("GET /api/v1/apps/sleep/overview", rt.requireAbility(AbilityRead, rt.handleAppsSleepOverview))
 	mux.HandleFunc("GET /api/v1/apps/{name}/sleep/history", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppSleepHistory))

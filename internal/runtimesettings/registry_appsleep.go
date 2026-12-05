@@ -5,11 +5,25 @@ const (
 	KeyAppSleepMaxWaiters      = "appsleep.max_waiters"
 	KeyAppSleepWakeWaitSeconds = "appsleep.wake_wait_seconds" //nolint:gosec // setting key, not a credential
 	KeySleepStack              = "sleep.stack"
+	KeySleepSchedulesEnabled   = "sleep.schedules.enabled"
+	KeySleepSchedulesGrace     = "sleep.schedules.grace_minutes"
 	KeySleepBulkMaxTargets     = "sleep.bulk.max_targets"
 	KeySleepBulkReadyWait      = "sleep.bulk.ready_wait_seconds"
 )
 
 func init() {
+	Register(Definition{
+		Key: KeySleepSchedulesEnabled, Category: CategoryDeploys, Kind: KindBool, Default: "true",
+		Env: "APP_SLEEP_SCHEDULES", Apply: ApplyLive,
+		Title:       "Run sleep schedules",
+		Description: "Off, stored sleep and wake schedules do not run.",
+	})
+	Register(Definition{
+		Key: KeySleepSchedulesGrace, Category: CategoryDeploys, Kind: KindInt, Default: "60",
+		Env: "APP_SLEEP_SCHEDULE_GRACE_MINUTES", Apply: ApplyLive, CheckValue: intRangeCheck(1, 1440),
+		Title:       "Late sleep schedule window",
+		Description: "Minutes a missed schedule time may still run after, for example after a restart.",
+	})
 	Register(Definition{
 		Key: KeySleepBulkMaxTargets, Category: CategoryDeploys, Kind: KindInt, Default: "50",
 		Env: "APP_SLEEP_BULK_MAX_TARGETS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 500),

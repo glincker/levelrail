@@ -671,6 +671,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_RUNTIME_ULIMIT_COUNT_MAX` | [`runtime.ulimit_count_max`](/runtime-settings#deploys) | `4194304` |
 | `APP_SLEEP_BULK_MAX_TARGETS` | [`sleep.bulk.max_targets`](/runtime-settings#deploys) | `50` |
 | `APP_SLEEP_BULK_READY_WAIT_SECONDS` | [`sleep.bulk.ready_wait_seconds`](/runtime-settings#deploys) | `120` |
+| `APP_SLEEP_SCHEDULES` | [`sleep.schedules.enabled`](/runtime-settings#deploys) | `true` |
+| `APP_SLEEP_SCHEDULE_GRACE_MINUTES` | [`sleep.schedules.grace_minutes`](/runtime-settings#deploys) | `60` |
 | `APP_SLEEP_STACK` | [`sleep.stack`](/runtime-settings#deploys) | `false` |
 | `APP_SPEND_PAUSE_STOPS_APPS` | [`spend.pause_stops_apps`](/runtime-settings#deploys) | `false` |
 | `APP_STACK_APPROVAL_TTL` | [`stacks.approval_ttl`](/runtime-settings#deploys) | `24h` |

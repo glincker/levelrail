@@ -134,6 +134,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 // public routes (not token-gated at all) and pure computations that
 // change no state.
 var readOnlyMayMutate = map[string]string{ //nolint:gosec // route paths and reasons, not credentials
+	"POST /api/v1/sleep/bulk/plan":                               "dry run of a bulk sleep or wake, reads state and persists nothing",
 	"POST /oauth/token":                                          "public OAuth token endpoint, needs a valid code or refresh token, not a token-gated mutation", //nolint:gosec // route path, not a credential
 	"POST /api/v1/apps/{name}/abuse/dry-run":                     "replays recent in-memory access records against a draft policy and counts what it would block, persists nothing",
 	"POST /api/v1/apps/{name}/budget/dry-run":                    "previews what pausing the app would stop and save, persists nothing",

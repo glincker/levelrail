@@ -999,6 +999,8 @@ sizing.min_samples
 sizing.raise_at_pct
 sleep.bulk.max_targets
 sleep.bulk.ready_wait_seconds
+sleep.schedules.enabled
+sleep.schedules.grace_minutes
 sleep.stack
 spend.pause_stops_apps
 spool.max_age_seconds

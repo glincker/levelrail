@@ -2823,6 +2823,9 @@ Routes that do not fit an existing group.
 | GET | /api/v1/migration/adopt/discovery | AbilityRoot | handleAdoptDiscovery |
 | POST | /api/v1/sleep/bulk/plan | AbilityRead | handlePlanSleepBulk |
 | POST | /api/v1/sleep/bulk | AbilityDeploy | handleApplySleepBulk |
+| GET | /api/v1/sleep/schedules | AbilityRead | handleListSleepSchedules |
+| POST | /api/v1/sleep/schedules | AbilityDeploy | handleCreateSleepSchedule |
+| DELETE | /api/v1/sleep/schedules/{id} | AbilityDeploy | handleDeleteSleepSchedule |
 | POST | /mcp | Public |  |
 
 ## See also
