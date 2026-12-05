@@ -117,6 +117,8 @@ func (t *tally) add(list []Attempt) {
 			lastGood = i
 		case !a.Rollback:
 			failed[i] = true
+			// The failed change is what a following rollback recovers, not the older good deploy.
+			lastGood = -1
 		}
 	}
 	var downSince time.Time
