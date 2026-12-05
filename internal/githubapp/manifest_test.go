@@ -1,6 +1,9 @@
 package githubapp
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestBuildManifest_UsesConfiguredPermissionsAndEvents(t *testing.T) {
 	cfg := ManifestConfig{
@@ -17,16 +20,14 @@ func TestBuildManifest_UsesConfiguredPermissionsAndEvents(t *testing.T) {
 	}
 }
 
-func TestBuildManifest_HookNeverActive(t *testing.T) {
-	// Regardless of DefaultEvents, HookAttributes.Active must stay
-	// false: no route in this codebase handles a delivery yet
-	// (BuildManifest's own doc comment). This is the one regression
-	// this test exists to catch.
-	cfg := ManifestConfig{DefaultEvents: []string{"push", "pull_request"}}
-	m := BuildManifest("MyApp", "https://deploy.example.com", cfg)
+func TestBuildManifest_HookActive(t *testing.T) {
+	m := BuildManifest("MyApp", "https://deploy.example.com", DefaultManifestConfig())
 
-	if m.HookAttributes.Active {
-		t.Error("HookAttributes.Active = true, want false (no webhook receiver exists yet)")
+	if !m.HookAttributes.Active {
+		t.Error("HookAttributes.Active = false, want true")
+	}
+	if got := strings.Join(m.DefaultEvents, ","); got != "check_run,check_suite" {
+		t.Errorf("DefaultEvents = %q, want the check events", got)
 	}
 }
 
