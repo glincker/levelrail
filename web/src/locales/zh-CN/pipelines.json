@@ -51,6 +51,7 @@
     "parameters": "参数",
     "noParameters": "未设置任何参数。",
     "payload": "Webhook 请求体",
+    "rerun": "重新运行",
     "payloadValue": "{{size}}({{type}}),以 PIPELINE_WEBHOOK_PAYLOAD 的形式提供给作业,绝不会被执行"
   },
   "failure": {

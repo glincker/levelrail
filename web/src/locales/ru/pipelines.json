@@ -51,6 +51,7 @@
     "parameters": "Параметры",
     "noParameters": "Параметры не заданы.",
     "payload": "Тело вебхука",
+    "rerun": "Повторный запуск",
     "payloadValue": "{{size}} ({{type}}), доступно задачам как PIPELINE_WEBHOOK_PAYLOAD, никогда не выполняется"
   },
   "failure": {

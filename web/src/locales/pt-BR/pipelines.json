@@ -51,6 +51,7 @@
     "parameters": "Parâmetros",
     "noParameters": "Nenhum parâmetro foi definido.",
     "payload": "Corpo do webhook",
+    "rerun": "Reexecução",
     "payloadValue": "{{size}} ({{type}}), disponível para os jobs como PIPELINE_WEBHOOK_PAYLOAD, nunca executado"
   },
   "failure": {

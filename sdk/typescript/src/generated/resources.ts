@@ -845,6 +845,8 @@ export function createResources(op: Bind) {
       listImages: op("handleListImages"),
       /** List PR Preview Env Requires `read`. GET /api/v1/apps/{name}/previews/{number}/env */
       listPRPreviewEnv: op("handleListPRPreviewEnv"),
+      /** List Pipeline Required Checks Requires `read`. GET /api/v1/apps/{name}/pipeline-checks */
+      listPipelineRequiredChecks: op("handleListPipelineRequiredChecks"),
       /** List Pipeline Run Artifacts Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id}/artifacts */
       listPipelineRunArtifacts: op("handleListPipelineRunArtifacts"),
       /** List Pipeline Run Fixes Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes */

@@ -145,6 +145,7 @@ var DispatchedVerbs = []string{
 	"check-all",
 	"check-domain",
 	"checklist",
+	"checks",
 	"ci",
 	"claim",
 	"cleanup",

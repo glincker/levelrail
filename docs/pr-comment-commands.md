@@ -24,6 +24,17 @@ A command is a comment line that starts with the command at the first column, ou
 
 Send one command per comment. A comment with two commands runs neither. There is no way to name an app in the comment: the app is the one whose webhook received the event.
 
+## Re-run from the checks tab
+
+With comment commands on, GitHub's **Re-run** buttons on a Levelrail check or check suite start the same pipeline again at the same commit.
+
+- The signature, kill switch, permission lookup (write or admin) and rate limits are the ones comment commands use. Redelivering the same event starts nothing, and a pipeline that is already running for the commit is not started twice.
+- The new run keeps the trigger and isolation level of the original. A hold or rejection stays in place. A fork run is refused unless fork commands are on, stays a fork run, and still obeys `on.pull_request.forks` (`approve` holds it again, `block` refuses it).
+- A pull request run needs an open pull request. Merge queue runs cannot be re-run this way. Frozen apps run nothing.
+- Refusals are written to the audit log. The run records why it exists in `rerun_note`.
+
+GitHub sends the `rerequested` events only to the GitHub App that created the check, never to a repository webhook. In the GitHub App settings, turn the webhook on, set its URL to the app's webhook URL (`/api/v1/webhooks/github/{name}`) and its secret to that app's webhook secret, grant **Checks: read and write**, and subscribe to **Check run** and **Check suite**. A GitHub App has a single webhook URL, so this currently serves one app per GitHub App.
+
 ## Turn it on
 
 <Tabs>

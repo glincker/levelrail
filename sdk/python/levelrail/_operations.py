@@ -1562,6 +1562,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListPagesPresets": Operation("GET", "/api/v1/pages/presets", False, False),
     "handleListParkedDomains": Operation("GET", "/api/v1/domains/parked", False, False),
     "handleListPendingNodeJoinTokens": Operation("GET", "/api/v1/nodes/join-tokens", False, False),
+    "handleListPipelineRequiredChecks": Operation("GET", "/api/v1/apps/{name}/pipeline-checks", False, False),
     "handleListPipelineRunArtifacts": Operation("GET", "/api/v1/apps/{name}/pipeline-runs/{id}/artifacts", False, False),
     "handleListPipelineRunFixes": Operation("GET", "/api/v1/apps/{name}/pipeline-runs/{id}/fixes", False, False),
     "handleListPipelineRunLogs": Operation("GET", "/api/v1/apps/{name}/pipeline-runs/{id}/logs", False, False),

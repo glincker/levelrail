@@ -868,6 +868,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/tracing/switch | AbilityRead | handleGetTraceSwitch |
 | POST | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleEnableTraceSwitch |
 | DELETE | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleDisableTraceSwitch |
+| GET | /api/v1/apps/{name}/pipeline-checks | AbilityRead | handleListPipelineRequiredChecks |
 | GET | /api/v1/apps/{name}/delivery-metrics | AbilityRead | handleAppDeliveryMetrics |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

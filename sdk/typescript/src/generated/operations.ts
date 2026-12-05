@@ -494,6 +494,7 @@ export const operations = {
   handlePendingChanges: ["GET","/api/v1/apps/{name}/pending-changes",0,0],
   handleGetPipelineStepCache: ["GET","/api/v1/apps/{name}/pipeline-cache",0,0],
   handleClearPipelineStepCache: ["DELETE","/api/v1/apps/{name}/pipeline-cache",0,0],
+  handleListPipelineRequiredChecks: ["GET","/api/v1/apps/{name}/pipeline-checks",0,0],
   handleListPipelineRuns: ["GET","/api/v1/apps/{name}/pipeline-runs",0,0],
   handleGetPipelineRun: ["GET","/api/v1/apps/{name}/pipeline-runs/{id}",0,0],
   handleDecidePipelineApproval: ["POST","/api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}",1,0],

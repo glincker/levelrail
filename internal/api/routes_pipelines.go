@@ -35,6 +35,7 @@ func (rt *Router) registerPipelineRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleCreatePipelineStatusLink))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/pipeline-runs/{id}/status-link", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleRevokePipelineStatusLinks))
 	mux.HandleFunc("GET /api/v1/hooks/pipeline-status/{token}", rt.handlePublicPipelineStatus)
+	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-checks", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineRequiredChecks))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-triggers", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPipelineTriggers))
 	mux.HandleFunc("GET /api/v1/apps/{name}/pipeline-cache", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPipelineStepCache))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/pipeline-cache", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleClearPipelineStepCache))
