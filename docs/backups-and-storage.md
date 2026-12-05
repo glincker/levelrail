@@ -262,6 +262,25 @@ levelrail-cli backups protect-all --target ID --apply [--schedule "0 3 * * *"] [
 
 The default schedule and retention come from `APP_BACKUP_DEFAULT_SCHEDULE` (default `0 3 * * *`), `APP_BACKUP_DEFAULT_RETAIN` (default 7) and `APP_BACKUP_DEFAULT_RETAIN_DAYS` (default 30). They are suggestions: a database without a schedule shows them on its own Backups card once a destination exists, and applies them only when you click. The dashboard also shows a recommendation when resources are not backed up.
 
+### Fix what is not ready
+
+The recovery readiness section on the Backups page has a **Fix what is not ready** action. It previews a plan built from the readiness reasons, then applies it:
+
+| Readiness reason | What the plan does |
+| --- | --- |
+| No backup schedule | Creates a schedule on the chosen target |
+| No restore proven, or the proof is too old | Starts one restore drill of the latest backup |
+| Anything else | Listed as a gap for you to resolve |
+
+A target on the control plane host or on a single node is reported as a gap, because it does not protect against losing that machine. Recurring restore drills run automatically for every backed up resource, so the plan only starts the one that is missing.
+
+Applying needs the deploy ability, and each item is then sent as the same request you could make yourself, with your own access. Items report their own result (done, denied, failed or waiting for approval), and one refusal never rolls back the others. The preview is `GET /api/v1/backups/protect/plan` and applying is `POST /api/v1/backups/protect`.
+
+```bash
+levelrail-cli backups protect --dry-run              # prints the plan and the gaps
+levelrail-cli backups protect [--target ID]          # applies it, exits non-zero if an item was refused or failed
+```
+
 ### Local directory target
 
 For a single box, or to try backups before you have a bucket, add a `local` target. Backups, retention pruning, listing and restore verification work as with S3.
