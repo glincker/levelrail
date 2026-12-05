@@ -8,6 +8,15 @@ import { DeliveryMetricsCard } from './DeliveryMetricsCard'
 afterEach(() => {
   vi.unstubAllGlobals()
 })
+import {
+  activateEnvironmentScope,
+  resetEnvironmentScopeForTests,
+  setEnvironmentScope,
+} from '../../lib/environmentScope'
+import {
+  resetProjectScopeForTests,
+  setProjectScope,
+} from '../../lib/projectScope'
 
 describe('DeliveryMetricsCard', () => {
   it('shows unknown instead of zero', async () => {
@@ -40,6 +49,27 @@ describe('DeliveryMetricsCard', () => {
       </QueryClientProvider>,
     )
     expect(await screen.findAllByText('Unknown')).toHaveLength(4)
+  })
+
+  it('asks for the selected project and environment', async () => {
+    activateEnvironmentScope(true)
+    setEnvironmentScope('env-1')
+    setProjectScope('proj-1')
+    const fetchMock = vi.fn<typeof fetch>(() =>
+      Promise.resolve(new Response('{}', { status: 500 })),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <DeliveryMetricsCard window="7d" onWindowChange={() => {}} />
+      </QueryClientProvider>,
+    )
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      '/api/v1/delivery-metrics?window=7d&project=proj-1&environment=env-1',
+    )
+    resetEnvironmentScopeForTests()
+    resetProjectScopeForTests()
   })
 
   it('falls back to the default window', () => {

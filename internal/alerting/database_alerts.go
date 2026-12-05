@@ -85,6 +85,8 @@ type DatabaseAlertInput struct {
 
 	// Unmeasured means the database was sampled recently but has no fresh figures now.
 	Unmeasured bool
+	// LastKnown holds the newest figures of an unmeasured database, nil when there are none.
+	LastKnown *DatabaseAlertInput
 
 	// DiskPoints are used-bytes samples over the last 7 days and DiskTotalBytes the data volume size.
 	DiskPoints     []forecast.Point
@@ -239,7 +241,7 @@ func EvaluateDatabaseAlert(ctx context.Context, src DatabaseAlertSource, policy 
 	}
 	breaches := DatabaseBreaches(r.Kind, r.Severity, inputs, policy, r.Firing, now)
 	if len(breaches) == 0 && r.Firing {
-		if names := unmeasuredDatabases(r.Kind, inputs, policy); len(names) > 0 {
+		if names := unmeasuredDatabases(r.Kind, inputs, policy, now); len(names) > 0 {
 			held := r
 			held.LastEvaluatedAt = &now
 			return held, unmeasuredNotice(names), nil

@@ -109,6 +109,10 @@ func (rt *Router) fillDatabaseMetrics(ctx context.Context, in *alerting.Database
 	in.CacheHits, in.CacheReads = f.cacheHits, f.cacheReads
 	in.LongQueries, in.LongQueriesKnown = f.longQueries, f.longKnown
 	in.Unmeasured = f.stale
+	if l := f.last; l != nil {
+		in.LastKnown = &alerting.DatabaseAlertInput{Name: d.Name, ConnTotal: l.connUsed, ConnMax: l.connMax,
+			CacheHits: l.cacheHits, CacheReads: l.cacheReads, LongQueries: l.longQueries, LongQueriesKnown: l.longKnown}
+	}
 	samples, err := rt.telemetry.QueryMetrics(ctx, res, telemetry.MetricDBSizePrefix+d.Name, now.Add(-dbAlertTrendWindow), now)
 	if err != nil || len(samples) == 0 {
 		return

@@ -36,6 +36,8 @@ type databaseFigureSet struct {
 	longKnown             bool
 	sampledAt             time.Time
 	stale                 bool
+	// last holds the figures as of the newest sample of a stale database.
+	last *databaseFigureSet
 }
 
 func (rt *Router) dbStatsSeconds(ctx context.Context, key string) time.Duration {
@@ -62,8 +64,36 @@ func (rt *Router) databaseFigures(ctx context.Context, d store.DesiredDatabase, 
 		return f
 	}
 	res := dbstats.ResourceID(d.Name)
+	if rt.readDatabaseFigures(ctx, res, &f, fresh, now) || d.Engine != store.EnginePostgres {
+		return f
+	}
+	if at, ok := rt.newestSampleAt(ctx, res, telemetry.MetricDBConnMax); ok && now.Sub(at) <= dbFigureStaleHorizon {
+		f.stale = true
+		last := databaseFigureSet{cacheWindow: f.cacheWindow}
+		if rt.readDatabaseFigures(ctx, res, &last, fresh, at) {
+			f.last = &last
+		}
+	}
+	return f
+}
+
+func (rt *Router) newestSampleAt(ctx context.Context, res, metric string) (time.Time, bool) {
+	samples, err := rt.telemetry.LatestByMetric(ctx, metric)
+	if err != nil {
+		rt.logger.Warn("api: database figures: latest samples", slog.String("metric", metric), slog.String("error", err.Error()))
+	}
+	for _, s := range samples {
+		if s.ResourceID == res {
+			return s.Timestamp, true
+		}
+	}
+	return time.Time{}, false
+}
+
+// readDatabaseFigures fills f from the samples ending at the given time, false when there is no connection limit.
+func (rt *Router) readDatabaseFigures(ctx context.Context, res string, f *databaseFigureSet, fresh time.Duration, at time.Time) bool {
 	latest := func(metric string) (telemetry.Sample, bool) {
-		s := rt.recentSamples(ctx, res, metric, now.Add(-fresh), now)
+		s := rt.recentSamples(ctx, res, metric, at.Add(-fresh), at)
 		if len(s) == 0 {
 			return telemetry.Sample{}, false
 		}
@@ -71,9 +101,7 @@ func (rt *Router) databaseFigures(ctx context.Context, d store.DesiredDatabase, 
 	}
 	limit, ok := latest(telemetry.MetricDBConnMax)
 	if !ok {
-		f.stale = d.Engine == store.EnginePostgres &&
-			len(rt.recentSamples(ctx, res, telemetry.MetricDBConnMax, now.Add(-dbFigureStaleHorizon), now)) > 0
-		return f
+		return false
 	}
 	f.connMax, f.sampledAt = limit.Value, limit.Timestamp
 	if s, ok := latest(telemetry.MetricDBConnTotal); ok {
@@ -83,13 +111,13 @@ func (rt *Router) databaseFigures(ctx context.Context, d store.DesiredDatabase, 
 		f.longQueries, f.longKnown = s.Value, true
 	}
 	sum := func(metric string) (total float64) {
-		for _, s := range rt.recentSamples(ctx, res, metric, now.Add(-f.cacheWindow), now) {
+		for _, s := range rt.recentSamples(ctx, res, metric, at.Add(-f.cacheWindow), at) {
 			total += s.Value
 		}
 		return total
 	}
 	f.cacheHits, f.cacheReads = sum(telemetry.MetricDBBlksHit), sum(telemetry.MetricDBBlksRead)
-	return f
+	return true
 }
 
 type databaseHealthFiguresResponse struct {

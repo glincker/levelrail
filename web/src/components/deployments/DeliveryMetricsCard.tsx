@@ -5,6 +5,7 @@ import {
   CircleCheckGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { useEnvironmentScope } from '../../lib/environmentScope'
 import { formatDurationMs } from '../../lib/deployDuration'
 import {
   DELIVERY_WINDOWS,
@@ -23,6 +24,7 @@ export function DeliveryMetricsCard({
   onWindowChange,
 }: DeliveryMetricsCardProps) {
   const { t } = useTranslation('deploys')
+  useEnvironmentScope()
   const { data, isPending, isError } = useDeliveryMetrics(window)
 
   const tile = (

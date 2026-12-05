@@ -2,6 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { getEnvironmentScope } from '../lib/environmentScope'
+import { getProjectScope } from '../lib/projectScope'
 
 export const DELIVERY_WINDOWS = ['7d', '30d', '90d'] as const
 export type DeliveryWindow = (typeof DELIVERY_WINDOWS)[number]
@@ -35,8 +37,13 @@ export function parseDeliveryWindow(raw: unknown): DeliveryWindow {
 
 async function fetchDeliveryMetrics(
   window: DeliveryWindow,
+  project: string,
+  environment: string,
 ): Promise<DeliveryMetrics> {
-  const res = await fetch(`/api/v1/delivery-metrics?window=${window}`)
+  const params = new URLSearchParams({ window })
+  if (project) params.set('project', project)
+  if (environment) params.set('environment', environment)
+  const res = await fetch(`/api/v1/delivery-metrics?${params.toString()}`)
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -47,8 +54,10 @@ async function fetchDeliveryMetrics(
 }
 
 export function useDeliveryMetrics(window: DeliveryWindow) {
+  const project = getProjectScope()
+  const environment = getEnvironmentScope()
   return useQuery({
-    queryKey: ['delivery-metrics', window],
-    queryFn: () => fetchDeliveryMetrics(window),
+    queryKey: ['delivery-metrics', window, { project, environment }],
+    queryFn: () => fetchDeliveryMetrics(window, project, environment),
   })
 }

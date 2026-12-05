@@ -3,6 +3,7 @@ package alerting
 import (
 	"fmt"
 	"strings"
+	"time"
 )
 
 // Rule kinds on the sampled Postgres figures.
@@ -41,8 +42,8 @@ func longQueriesBreach(d DatabaseAlertInput, p DatabaseAlertPolicy) (DatabaseBre
 		d.Name, d.LongQueries, p.LongQueriesCount, databasePath(d.Name, "metrics"))}, true
 }
 
-// unmeasuredDatabases lists databases whose missing figures must not resolve a firing rule of this kind.
-func unmeasuredDatabases(kind Kind, in []DatabaseAlertInput, p DatabaseAlertPolicy) []string {
+// unmeasuredDatabases lists silent databases that were still breaching when last measured, so silence cannot resolve the rule.
+func unmeasuredDatabases(kind Kind, in []DatabaseAlertInput, p DatabaseAlertPolicy, now time.Time) []string {
 	enabled := map[Kind]bool{
 		KindDatabaseConnectionsSaturated: p.ConnectionsEnabled,
 		KindDatabaseCacheHitLow:          p.CacheHitEnabled,
@@ -53,7 +54,10 @@ func unmeasuredDatabases(kind Kind, in []DatabaseAlertInput, p DatabaseAlertPoli
 	}
 	var names []string
 	for _, d := range in {
-		if d.Unmeasured {
+		if !d.Unmeasured || d.LastKnown == nil {
+			continue
+		}
+		if _, breaching := databaseBreach(kind, SeverityWarning, *d.LastKnown, p, true, now); breaching {
 			names = append(names, d.Name)
 		}
 	}

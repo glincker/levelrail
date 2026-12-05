@@ -65,3 +65,18 @@ func TestCompute(t *testing.T) {
 		})
 	}
 }
+
+func TestRollbackAfterFailedDeployCountsOneFailure(t *testing.T) {
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	got := Compute([]Attempt{
+		{App: "a", Succeeded: true, FinishedAt: base},
+		{App: "a", FinishedAt: base.Add(time.Hour)},
+		{App: "a", Succeeded: true, Rollback: true, FinishedAt: base.Add(time.Hour + time.Minute)},
+	}, Options{Since: base.Add(-time.Hour), Until: base.Add(48 * time.Hour), MinSamples: 1})
+	if got.FailedChanges != 1 || got.ChangeFailureRate.Value == nil || *got.ChangeFailureRate.Value != 0.5 {
+		t.Fatalf("failure rate: %+v", got)
+	}
+	if got.TimeToRestore.Value == nil || *got.TimeToRestore.Value != 60 {
+		t.Fatalf("restore time: %+v", got.TimeToRestore)
+	}
+}

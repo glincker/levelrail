@@ -37,9 +37,15 @@ func TestDatabaseFigureRules(t *testing.T) {
 	}
 	for _, kind := range []Kind{KindDatabaseConnectionsSaturated, KindDatabaseCacheHitLow, KindDatabaseLongQueries} {
 		r := Rule{ID: "r", Kind: kind, Firing: true}
-		next, note, err := EvaluateDatabaseAlert(context.Background(), figureSource{{Name: "db", Unmeasured: true}}, p, r, time.Now())
+		bad := &DatabaseAlertInput{Name: "db", ConnTotal: 99, ConnMax: 100, CacheReads: 500, LongQueries: 5, LongQueriesKnown: true}
+		next, note, err := EvaluateDatabaseAlert(context.Background(), figureSource{{Name: "db", Unmeasured: true, LastKnown: bad}}, p, r, time.Now())
 		if err != nil || !next.Firing || note == "" {
 			t.Errorf("%s: unknown figures resolved the rule: %+v %q %v", kind, next, note, err)
+		}
+		fine := &DatabaseAlertInput{Name: "other", ConnTotal: 1, ConnMax: 100, CacheHits: 990, CacheReads: 10, LongQueriesKnown: true}
+		next, _, err = EvaluateDatabaseAlert(context.Background(), figureSource{{Name: "other", Unmeasured: true, LastKnown: fine}}, p, r, time.Now())
+		if err != nil || next.Firing {
+			t.Errorf("%s: a healthy silent database held the rule: %v", kind, err)
 		}
 		next, _, err = EvaluateDatabaseAlert(context.Background(), figureSource{{Name: "db", LongQueriesKnown: true}}, p, r, time.Now())
 		if err != nil || next.Firing {
