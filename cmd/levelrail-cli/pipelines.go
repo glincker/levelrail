@@ -36,6 +36,7 @@ func pipelinesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s pipelines list <app> [flags]                       list an app's pipelines
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call)
+  %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
   %[1]s pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions workflows or a declarative Jenkinsfile locally (no API call)
   %[1]s pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]   create or update pipelines from a file, or every file in a repo's pipeline directory
   %[1]s pipelines delete <app> <name> [flags]              delete a pipeline
@@ -77,6 +78,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesList(prog, rest, stdout, stderr, lookupEnv)
 	case "validate":
 		return runPipelinesValidate(prog, rest, stdout, stderr)
+	case "run-local":
+		return runPipelinesRunLocal(prog, rest, stdout, stderr, lookupEnv)
 	case "import":
 		return runPipelinesImport(prog, rest, stdout, stderr, lookupEnv)
 	case "save":

@@ -10,6 +10,7 @@ Subcommands: approve, artifacts, cache, cancel, delete, fixes, import, insights,
 Usage:
   levelrail-cli pipelines list <app> [flags]                       list an app's pipelines
   levelrail-cli pipelines validate <file> [--json]                 validate a pipeline file locally (no API call)
+  levelrail-cli pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
   levelrail-cli pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions workflows or a declarative Jenkinsfile locally (no API call)
   levelrail-cli pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]   create or update pipelines from a file, or every file in a repo's pipeline directory
   levelrail-cli pipelines delete <app> <name> [flags]              delete a pipeline

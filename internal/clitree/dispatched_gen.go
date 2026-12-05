@@ -711,6 +711,7 @@ var DispatchedVerbs = []string{
 	"routing",
 	"rules",
 	"run",
+	"run-local",
 	"run-now",
 	"runner",
 	"runners",
