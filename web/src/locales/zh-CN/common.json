@@ -590,7 +590,8 @@
       "security": "安全",
       "console": "控制台",
       "integrations": "集成",
-      "integrations-aws-link": "关联 AWS 账号"
+      "integrations-aws-link": "关联 AWS 账号",
+      "service-map": "服务地图"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"

@@ -1,0 +1,27 @@
+// Query for GET /api/v1/service-map (internal/api/servicemap.go).
+
+import { useQuery } from '@tanstack/react-query'
+import { ApiError, readErrorMessage } from '../lib/apiError'
+import { pollMs } from '../lib/pollTier'
+import type { ServiceMap, ServiceMapWindow } from '../types/serviceMap'
+
+export async function fetchServiceMap(
+  window: ServiceMapWindow,
+): Promise<ServiceMap> {
+  const res = await fetch(`/api/v1/service-map?window=${window}`)
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `fetch service map failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as ServiceMap
+}
+
+export function useServiceMap(window: ServiceMapWindow) {
+  return useQuery({
+    queryKey: ['service-map', window] as const,
+    queryFn: () => fetchServiceMap(window),
+    refetchInterval: pollMs('idle'),
+  })
+}

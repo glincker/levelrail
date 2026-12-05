@@ -199,7 +199,8 @@
       "action-mail-webmail": "Öffnet Webmail in einem neuen Tab.",
       "action-mail-queue": "Öffnet die Warteschlange für ausgehende Mails.",
       "settings-addons": "Installierte Add-on-Pakete wie zusätzliche Sprachen.",
-      "settings-agents": "Identitäten, Tokens und Verbindung für KI-Agenten."
+      "settings-agents": "Identitäten, Tokens und Verbindung für KI-Agenten.",
+      "nav-service-map": "Aufrufe zwischen deinen Apps, aus gespeicherten Traces."
     },
     "logs": "Logs",
     "deploys": "Deploys",

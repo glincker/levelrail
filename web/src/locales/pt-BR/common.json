@@ -606,7 +606,8 @@
       "security": "Segurança",
       "console": "Console",
       "integrations": "Integrações",
-      "integrations-aws-link": "Vincular conta AWS"
+      "integrations-aws-link": "Vincular conta AWS",
+      "service-map": "Mapa de serviços"
     },
     "quickNav": {
       "label": "Navegação rápida (segure L)"
