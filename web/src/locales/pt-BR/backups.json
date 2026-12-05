@@ -723,7 +723,32 @@
       "copy_failed": "A segunda cópia do último backup falhou",
       "copy_lagging": "A segunda cópia está atrasada",
       "attempt_stuck": "Um backup está em execução há tempo demais, o resultado é desconhecido",
-      "key_unconfirmed": "A chave não foi confirmada como guardada fora deste servidor"
+      "key_unconfirmed": "A chave não foi confirmada como guardada fora deste servidor",
+      "no_target": "Nenhum destino de backup utilizável",
+      "no_off_box_target": "O destino escolhido não guarda backups fora deste servidor"
+    },
+    "protect": {
+      "open": "Corrigir o que falta",
+      "title": "Corrigir o que falta",
+      "description": "Prévia dos agendamentos e testes de restauração. Cada um é enviado com o seu próprio acesso.",
+      "target": "Destino de backup",
+      "chooseTarget": "Escolha um destino",
+      "nothing": "Nenhum agendamento ou teste a criar.",
+      "gaps": "Isto não corrige",
+      "close": "Fechar",
+      "apply": "Aplicar plano",
+      "action": {
+        "schedule": "Agendar backups",
+        "drill": "Executar teste de restauração"
+      },
+      "status": {
+        "planned": "Planejado",
+        "created": "Concluído",
+        "gap": "Falta um destino",
+        "denied": "Negado",
+        "failed": "Falhou",
+        "pending_approval": "Aguardando aprovação"
+      }
     }
   }
 }

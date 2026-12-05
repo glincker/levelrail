@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Display } from '@/components/ui/typography'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useBackupReadiness } from '../../queries/backupReadiness'
+import { ProtectPlanDialog } from './ProtectPlanDialog'
 import type {
   ReadinessResource,
   ReadinessVerdict,
@@ -74,6 +75,7 @@ export function ReadinessSection() {
   const readiness = useBackupReadiness()
   const lossWindow = useLossWindow()
   const [expanded, setExpanded] = useState(false)
+  const [fixing, setFixing] = useState(false)
   const data = readiness.data
 
   if (readiness.isError) {
@@ -98,7 +100,26 @@ export function ReadinessSection() {
           {t('readiness.title')}
         </Display>
         <VerdictBadge verdict={data.verdict} />
+        {pending.length > 0 ? (
+          <Button
+            size="sm"
+            variant="outline"
+            className="ml-auto"
+            onClick={() => {
+              setFixing(true)
+            }}
+          >
+            {t('readiness.protect.open')}
+          </Button>
+        ) : null}
       </div>
+      {fixing ? (
+        <ProtectPlanDialog
+          onClose={() => {
+            setFixing(false)
+          }}
+        />
+      ) : null}
       <p className="text-sm text-muted-foreground">
         {t('readiness.counts', {
           ready: data.summary.ready,

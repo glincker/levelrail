@@ -705,7 +705,32 @@
       "copy_failed": "最近备份的第二副本失败",
       "copy_lagging": "第二副本进度落后",
       "attempt_stuck": "备份运行时间过长，结果未知",
-      "key_unconfirmed": "尚未确认私钥已保存在此服务器之外"
+      "key_unconfirmed": "尚未确认私钥已保存在此服务器之外",
+      "no_target": "没有可用的备份目标",
+      "no_off_box_target": "所选目标未将备份保存到本服务器之外"
+    },
+    "protect": {
+      "open": "修复未就绪项",
+      "title": "修复未就绪项",
+      "description": "预览将要创建的计划和恢复演练。每项操作都以您自己的权限发送。",
+      "target": "备份目标",
+      "chooseTarget": "选择目标",
+      "nothing": "没有需要创建的计划或演练。",
+      "gaps": "此操作无法解决",
+      "close": "关闭",
+      "apply": "应用方案",
+      "action": {
+        "schedule": "安排备份",
+        "drill": "运行恢复演练"
+      },
+      "status": {
+        "planned": "计划中",
+        "created": "已完成",
+        "gap": "需要目标",
+        "denied": "已拒绝",
+        "failed": "失败",
+        "pending_approval": "等待审批"
+      }
     }
   }
 }

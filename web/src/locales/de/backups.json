@@ -714,7 +714,32 @@
       "copy_failed": "Die Zweitkopie der letzten Sicherung ist fehlgeschlagen",
       "copy_lagging": "Die Zweitkopie hängt hinterher",
       "attempt_stuck": "Ein Backup läuft schon zu lange, das Ergebnis ist unbekannt",
-      "key_unconfirmed": "Nicht bestätigt, dass der Schlüssel außerhalb dieses Servers liegt"
+      "key_unconfirmed": "Nicht bestätigt, dass der Schlüssel außerhalb dieses Servers liegt",
+      "no_target": "Kein nutzbares Backup-Ziel",
+      "no_off_box_target": "Das gewählte Ziel speichert Backups nicht außerhalb dieses Servers"
+    },
+    "protect": {
+      "open": "Fehlendes beheben",
+      "title": "Fehlendes beheben",
+      "description": "Vorschau der Zeitpläne und Wiederherstellungstests. Jeder wird mit Ihren eigenen Rechten gesendet.",
+      "target": "Backup-Ziel",
+      "chooseTarget": "Ziel wählen",
+      "nothing": "Kein Zeitplan oder Test anzulegen.",
+      "gaps": "Wird hiermit nicht behoben",
+      "close": "Schließen",
+      "apply": "Plan anwenden",
+      "action": {
+        "schedule": "Backups planen",
+        "drill": "Wiederherstellungstest ausführen"
+      },
+      "status": {
+        "planned": "Geplant",
+        "created": "Erledigt",
+        "gap": "Ziel erforderlich",
+        "denied": "Abgelehnt",
+        "failed": "Fehlgeschlagen",
+        "pending_approval": "Wartet auf Genehmigung"
+      }
     }
   }
 }
