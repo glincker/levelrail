@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -64,8 +65,13 @@ func (sc *scan) indirect(ctx context.Context, app store.DesiredService) (verdict
 	if len(app.VaultEnv) > 0 {
 		out = unverified
 	}
-	for _, ref := range app.SecretEnv {
-		out = max(out, sc.secret(ctx, app.Name, ref.Name))
+	// A reserved name would read a control plane namespace, so it stays unverified.
+	if spec.AppNamespace(app.Name) != nil {
+		out = unverified
+	} else {
+		for _, ref := range app.SecretEnv {
+			out = max(out, sc.secret(ctx, app.Name, ref.Name))
+		}
 	}
 	st := sc.svc.Store
 	if id := app.ProjectID; id != "" {

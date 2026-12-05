@@ -126,10 +126,10 @@ func startHeldDeployReleaser(ctx context.Context, logger *slog.Logger, db *store
 	go runDeployQueueDrain(ctx, rt, interval)
 	go rt.RunGitHostWatch(ctx)
 	go rt.RunGitPoller(ctx)
-	go rt.RunSleepSchedules(ctx)
-	go rt.RunUploadCleanup(ctx)
-	go rt.RunImagePrune(ctx)
-	go rt.RunMailQueue(ctx)
+	rt.StartSleepSchedules(ctx)
+	rt.StartUploadCleanup(ctx)
+	rt.StartImagePrune(ctx)
+	rt.StartMailQueue(ctx)
 }
 
 // runDeployQueueDrain restarts queued deploys a restart or a missed finish

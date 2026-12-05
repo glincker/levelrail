@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"errors"
+	"github.com/glincker/levelrail/kit/netguard"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -96,5 +98,19 @@ func TestInputStoreRedactsAndBounds(t *testing.T) {
 	in, ok := s.Get("d")
 	if !ok || in.Body != "abcd" || in.Headers.Get("Cookie") != "" || in.Headers.Get("X-Ok") != "1" {
 		t.Errorf("stored = %+v ok=%v", in, ok)
+	}
+}
+
+func TestFunctionRouteTransportRefusesMetadataAddresses(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	client := &http.Client{Transport: rt.functionRouteTransport(), Timeout: time.Second}
+	for _, u := range []string{"https://169.254.169.254/", "https://100.100.100.200/"} {
+		resp, err := client.Get(u)
+		if err == nil {
+			_ = resp.Body.Close()
+		}
+		if !errors.Is(err, netguard.ErrBlockedAddress) {
+			t.Errorf("%s: err = %v", u, err)
+		}
 	}
 }

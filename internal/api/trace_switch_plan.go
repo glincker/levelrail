@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/frameworks"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -240,6 +241,9 @@ type traceSwitchPlan struct {
 // planTraceSwitch compares what the switch would set with what the app has.
 func (rt *Router) planTraceSwitch(ctx context.Context, st traceSwitchStore, svc store.DesiredService, runtime, endpoint, fallbackEndpoint string) (traceSwitchPlan, error) {
 	p := traceSwitchPlan{}
+	if err := secrets.AppNamespace(svc.Name); err != nil {
+		return p, err
+	}
 	state, err := st.GetTraceSwitch(ctx, svc.Name)
 	if err != nil {
 		return p, err

@@ -46,6 +46,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'incidents',
+    path: '/incidents',
+    area: 'home',
+    titleKey: 'shell.nav.incidents',
+    icon: 'Activity',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'apps',
     path: '/apps',
     area: 'apps',

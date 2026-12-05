@@ -551,6 +551,7 @@
       "update-center": "アップデートセンター",
       "build-server": "ビルドサーバー",
       "dashboard": "ダッシュボード",
+      "incidents": "インシデント",
       "status": "ステータス",
       "apps": "アプリ",
       "deployments": "デプロイ",

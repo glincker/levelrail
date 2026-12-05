@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbsleep"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
@@ -472,16 +473,8 @@ func (rt *Router) sleepScheduleTick(ctx context.Context, now time.Time) {
 	}
 }
 
-// RunSleepSchedules checks the schedules until ctx ends.
-func (rt *Router) RunSleepSchedules(ctx context.Context) {
-	t := time.NewTicker(envDuration("APP_SLEEP_SCHEDULE_TICK", 30*time.Second))
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case now := <-t.C:
-			rt.sleepScheduleTick(ctx, now)
-		}
-	}
+// StartSleepSchedules checks the schedules until ctx ends.
+func (rt *Router) StartSleepSchedules(ctx context.Context) {
+	tick := envDuration("APP_SLEEP_SCHEDULE_TICK", 30*time.Second)
+	footprint.After(ctx, tick, tick, func(ctx context.Context) { rt.sleepScheduleTick(ctx, time.Now()) })
 }

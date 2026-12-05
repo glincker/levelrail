@@ -300,20 +300,11 @@ func (s *bootState) startAlerting() {
 		TrimInterval:    func(c context.Context) time.Duration { return rs.Duration(c, runtimesettings.KeyFootprintTrimInterval) },
 		TrimMinIdleMB:   func(c context.Context) int { return rs.Limit(c, runtimesettings.KeyFootprintTrimMinIdleMB) },
 	})
-	go func() {
-		if err := footprint.Every(ctx, "database teardown retry", time.Minute, logger, apiRouter.RetryDatabaseTeardowns); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("database teardown retry stopped", slog.String("error", err.Error()))
-		}
-	}()
-	go func() {
-		prune := func(c context.Context) error {
-			_, err := pruneEmailDeliveries(c, db, emailLogRetention(c, apiRouter.RuntimeSettings()), time.Now())
-			return err
-		}
-		if err := footprint.Every(ctx, "email delivery log prune", time.Hour, logger, prune); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("email delivery log prune stopped", slog.String("error", err.Error()))
-		}
-	}()
+	footprint.Schedule(ctx, "database teardown retry", time.Minute, logger, apiRouter.RetryDatabaseTeardowns)
+	footprint.Schedule(ctx, "email delivery log prune", time.Hour, logger, func(c context.Context) error {
+		_, err := pruneEmailDeliveries(c, db, emailLogRetention(c, apiRouter.RuntimeSettings()), time.Now())
+		return err
+	})
 	go runSpendCaps(ctx, apiRouter)
 	go runCostBudgets(ctx, apiRouter)
 	go runAutoscaler(ctx, apiRouter, autoscale.IntervalFromEnv(autoscale.OSEnv))
@@ -543,11 +534,7 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
-	go func() {
-		if err := apiRouter.RunAdvisorAutoApply(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("resource advisor auto apply stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.StartAdvisorAutoApply(ctx)
 
 	go apiRouter.RunCertWatchdog(ctx)
 
@@ -581,11 +568,7 @@ func (s *bootState) startSchedulers() {
 			logger.Error("network opening sweeper stopped", slog.String("error", err.Error()))
 		}
 	}()
-	go func() {
-		if err := apiRouter.RunPreviewSweeper(ctx, previewSweepInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("preview sweeper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))
 	go func() {
 		if err := apiRouter.RunAppRestartScheduler(ctx, api.RestartScheduleTick()); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("restart scheduler stopped", slog.String("error", err.Error()))
@@ -647,13 +630,9 @@ func (s *bootState) startSchedulers() {
 		}
 	}()
 
-	// Device login expiry sweep (api.Router.RunDeviceLoginExpirySweeper):
+	// Device login expiry sweep (api.Router.StartDeviceLoginExpirySweeper):
 	// audits each lapsed CLI login exactly once, even when no CLI polls.
-	go func() {
-		if err := apiRouter.RunDeviceLoginExpirySweeper(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("device login expiry sweeper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.StartDeviceLoginExpirySweeper(ctx)
 
 	// Same reasoning as the audit log sweep, for the only inbound-webhook history table.
 	go func() {
@@ -663,18 +642,10 @@ func (s *bootState) startSchedulers() {
 	}()
 
 	// Forgets parked domains older than domains.parked_retention_days; does nothing while that is 0.
-	go func() {
-		if err := apiRouter.RunParkedRetentionSweeper(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("parked domain retention sweeper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.StartParkedRetentionSweeper(ctx)
 
 	// Drops undo entries for deleted apps and databases once their window passes.
-	go func() {
-		if err := apiRouter.RunRecentlyDeletedSweeper(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("recently deleted sweeper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.StartRecentlyDeletedSweeper(ctx)
 
 	// Git OAuth access tokens refresh ahead of expiry; pasted tokens report their expiry.
 	go func() {
@@ -684,18 +655,10 @@ func (s *bootState) startSchedulers() {
 	}()
 
 	// Token expiry reminders and revocation of rotated tokens after their grace.
-	go func() {
-		if err := apiRouter.RunTokenExpiryReminders(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("token expiry reminders stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.StartTokenExpiryReminders(ctx)
 
 	// The per-request expiry check already blocks stale approvals; this sweep only updates UI state.
-	go func() {
-		if err := apiRouter.RunDeployApprovalExpirySweep(ctx, deployApprovalSweepInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("deploy approval expiry sweeper stopped", slog.String("error", err.Error()))
-		}
-	}()
+	apiRouter.StartDeployApprovalExpirySweep(ctx, deployApprovalSweepInterval(logger))
 }
 
 // serve serves HTTP and runs the reconcile engine until shutdown.

@@ -150,9 +150,9 @@ func (rt *Router) recordParkedRetentionAudit(ctx context.Context, c parkedRetent
 	}
 }
 
-// RunParkedRetentionSweeper runs SweepParkedRetention on the configured interval until ctx ends.
-func (rt *Router) RunParkedRetentionSweeper(ctx context.Context) error {
-	return footprint.Every(ctx, "parked domain retention", rt.parkedRetentionInterval(), rt.logger, func(ctx context.Context) error {
+// StartParkedRetentionSweeper runs SweepParkedRetention on the configured interval until ctx ends.
+func (rt *Router) StartParkedRetentionSweeper(ctx context.Context) {
+	footprint.Schedule(ctx, "parked domain retention", rt.parkedRetentionInterval(), rt.logger, func(ctx context.Context) error {
 		n, err := rt.SweepParkedRetention(ctx, time.Now())
 		if err == nil && n > 0 {
 			rt.logger.Info("api: deleted expired parked domains", slog.Int("deleted", n))

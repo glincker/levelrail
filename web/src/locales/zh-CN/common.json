@@ -551,6 +551,7 @@
       "update-center": "更新中心",
       "build-server": "构建服务器",
       "dashboard": "仪表盘",
+      "incidents": "事件",
       "status": "状态",
       "apps": "应用",
       "deployments": "部署",

@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -143,10 +144,10 @@ func (rt *Router) SweepDeviceLoginExpiry(ctx context.Context, now time.Time) (in
 	return claimedCount, nil
 }
 
-// RunDeviceLoginExpirySweeper sweeps once at start, so expiries that passed
+// StartDeviceLoginExpirySweeper sweeps once at start, so expiries that passed
 // while the server was down are audited, then on every interval tick.
-func (rt *Router) RunDeviceLoginExpirySweeper(ctx context.Context) error {
-	tick := func() {
+func (rt *Router) StartDeviceLoginExpirySweeper(ctx context.Context) {
+	tick := func(ctx context.Context) {
 		rt.accountSelf.sweep(time.Now())
 		if _, err := rt.SweepDeviceLoginExpiry(ctx, time.Now()); err != nil && ctx.Err() == nil {
 			rt.logger.Warn("api: device login expiry sweep failed", slog.String("error", err.Error()))
@@ -169,17 +170,7 @@ func (rt *Router) RunDeviceLoginExpirySweeper(ctx context.Context) error {
 			rt.logger.Warn("api: token hygiene sweep failed", slog.String("error", err.Error()))
 		}
 	}
-	tick()
-	ticker := time.NewTicker(envDuration(envDeviceExpirySweep, defaultDeviceExpirySweep))
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-ticker.C:
-			tick()
-		}
-	}
+	footprint.After(ctx, 0, envDuration(envDeviceExpirySweep, defaultDeviceExpirySweep), tick)
 }
 
 // notifyDeviceLoginExpired tells channels opted in to expiry notices that a

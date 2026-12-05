@@ -373,9 +373,9 @@ Collect the output of `levelrail-cli apps sleep status <name>`, `levelrail-cli a
 Sleep or wake several apps and databases at once. Run the plan first. It changes nothing and lists the order, what blocks each item, and which apps use each database.
 
 ```bash
-levelrail sleep now --apps web,worker --databases main --plan
-levelrail sleep now --apps web,worker --databases main
-levelrail sleep wake --apps web,worker --databases main
+levelrail-cli sleep now --apps web,worker --databases main --plan
+levelrail-cli sleep now --apps web,worker --databases main
+levelrail-cli sleep wake --apps web,worker --databases main
 ```
 
 - Sleeping handles apps first, then databases.
@@ -391,10 +391,10 @@ API: `POST /api/v1/sleep/bulk/plan` and `POST /api/v1/sleep/bulk`. Send the plan
 Sleep things at night and over weekends. This schedule sleeps on weekday evenings and wakes on weekday mornings, so weekends stay asleep:
 
 ```bash
-levelrail sleep schedule create --name nights --timezone Europe/Berlin \
+levelrail-cli sleep schedule create --name nights --timezone Europe/Berlin \
   --sleep-cron "0 20 * * 1-5" --wake-cron "0 7 * * 1-5" --apps web --databases main
-levelrail sleep schedule list
-levelrail sleep schedule delete SCHEDULE_ID
+levelrail-cli sleep schedule list
+levelrail-cli sleep schedule delete SCHEDULE_ID
 ```
 
 - A schedule runs with the current permissions of the person or token that created it. If any target is no longer allowed, the whole run is refused and the reason is recorded on the schedule.

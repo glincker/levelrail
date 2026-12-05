@@ -449,9 +449,9 @@ func (rt *Router) removeExpiredAppDNS(ctx context.Context, expired []store.Recen
 	}
 }
 
-// RunRecentlyDeletedSweeper runs SweepRecentlyDeleted hourly until ctx ends.
-func (rt *Router) RunRecentlyDeletedSweeper(ctx context.Context) error {
-	return footprint.Every(ctx, "recently deleted purge", recentlyDeletedSweepEvery, rt.logger, func(ctx context.Context) error {
+// StartRecentlyDeletedSweeper runs SweepRecentlyDeleted hourly until ctx ends.
+func (rt *Router) StartRecentlyDeletedSweeper(ctx context.Context) {
+	footprint.Schedule(ctx, "recently deleted purge", recentlyDeletedSweepEvery, rt.logger, func(ctx context.Context) error {
 		_, err := rt.SweepRecentlyDeleted(ctx, time.Now())
 		return err
 	})

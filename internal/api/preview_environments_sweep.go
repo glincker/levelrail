@@ -80,12 +80,12 @@ func (rt *Router) SweepStalePreviewEnvironments(ctx context.Context) (swept int,
 	return swept, errors.Join(errs...)
 }
 
-// RunPreviewSweeper calls SweepStalePreviewEnvironments on interval
+// StartPreviewSweeper calls SweepStalePreviewEnvironments on interval
 // until ctx is done, matching the shape of every other periodic loop in
 // this codebase (backup.Scheduler.Run, scheduledtask.Scheduler.Run,
 // alerting.Engine.Run).
-func (rt *Router) RunPreviewSweeper(ctx context.Context, interval time.Duration) error {
-	return footprint.Every(ctx, "preview sweep", interval, rt.logger, func(ctx context.Context) error {
+func (rt *Router) StartPreviewSweeper(ctx context.Context, interval time.Duration) {
+	footprint.Schedule(ctx, "preview sweep", interval, rt.logger, func(ctx context.Context) error {
 		_, err := rt.SweepStalePreviewEnvironments(ctx)
 		_, branchErr := rt.SweepStaleBranchDeploys(ctx)
 		_, expiryErr := rt.SweepAppExpiry(ctx, time.Now())
@@ -94,7 +94,7 @@ func (rt *Router) RunPreviewSweeper(ctx context.Context, interval time.Duration)
 }
 
 // handleSweepPreviewEnvironments handles POST /api/v1/previews/sweep:
-// the manual trigger alongside RunPreviewSweeper's own periodic loop,
+// the manual trigger alongside StartPreviewSweeper's own periodic loop,
 // for an operator who wants the TTL fallback to run right now instead
 // of waiting for its next tick.
 func (rt *Router) handleSweepPreviewEnvironments(w http.ResponseWriter, r *http.Request) {

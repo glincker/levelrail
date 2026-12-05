@@ -220,6 +220,7 @@ func TestMobileOverview_ShapeAndETag(t *testing.T) {
 			t.Fatalf("overview missing %q: %s", k, rec.Body.String())
 		}
 	}
+	first := rec.Body.String()
 	etag := rec.Header().Get("ETag")
 	if etag == "" {
 		t.Fatal("no ETag")
@@ -227,7 +228,7 @@ func TestMobileOverview_ShapeAndETag(t *testing.T) {
 	r := authedRequest(t, admin, http.MethodGet, "/api/v1/mobile/overview", "")
 	r.Header.Set("If-None-Match", etag)
 	if rec := serveMobile(rt, r); rec.Code != http.StatusNotModified || rec.Body.Len() != 0 {
-		t.Fatalf("If-None-Match = %d", rec.Code)
+		t.Fatalf("If-None-Match = %d\nfirst %s\nsecond %s", rec.Code, first, rec.Body.String())
 	}
 }
 

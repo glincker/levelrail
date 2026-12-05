@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -256,7 +257,11 @@ func (c *traceSwitchCall) rollback(before store.DesiredService, req envApplyRequ
 	r := c.r.WithContext(ctx)
 	buf := &bufferedResponse{header: http.Header{}, status: http.StatusOK}
 	curHeader := ""
-	cur, err := c.rt.apps.GetDesiredService(ctx, c.name)
+	var cur *store.DesiredService
+	err := secrets.AppNamespace(c.name)
+	if err == nil {
+		cur, err = c.rt.apps.GetDesiredService(ctx, c.name)
+	}
 	if err == nil {
 		if slices.Contains(store.SecretEnvNames(cur.SecretEnv), otelHeadersKey) {
 			curHeader, err = c.rt.secrets.Resolve(ctx, c.name, otelHeadersKey)

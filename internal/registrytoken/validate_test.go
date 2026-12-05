@@ -75,3 +75,43 @@ func TestECRMintRefusesBadRegion(t *testing.T) {
 		}
 	}
 }
+
+func TestPresetHostAndLocationValidation(t *testing.T) {
+	ok := []struct {
+		preset string
+		cfg    Config
+	}{
+		{PresetECR, Config{}},
+		{PresetECR, Config{RegistryHost: "123456789012.dkr.ecr.eu-west-1.amazonaws.com"}},
+		{PresetECR, Config{RegistryHost: "123456789012.dkr.ecr-fips.us-gov-west-1.amazonaws.com"}},
+		{PresetECR, Config{RegistryHost: "123456789012.dkr-ecr.us-east-1.on.aws"}},
+		{PresetArtifactRegistry, Config{}},
+		{PresetArtifactRegistry, Config{RegistryHost: "europe-west1-docker.pkg.dev", Region: "northamerica-northeast1"}},
+		{PresetArtifactRegistry, Config{RegistryHost: "eu.gcr.io"}},
+	}
+	for _, c := range ok {
+		if err := ValidateConfig(c.preset, c.cfg); err != nil {
+			t.Errorf("%s %+v refused: %v", c.preset, c.cfg, err)
+		}
+	}
+	bad := []struct {
+		preset string
+		cfg    Config
+	}{
+		{PresetECR, Config{RegistryHost: "registry.example.com"}},
+		{PresetECR, Config{RegistryHost: "123456789012.dkr.ecr.eu-west-1.amazonaws.com.example.com"}},
+		{PresetECR, Config{RegistryHost: "123456789012.dkr.ecr.eu-west-1.amazonaws.com:443"}},
+		{PresetArtifactRegistry, Config{RegistryHost: "us-docker.pkg.dev.example.com"}},
+		{PresetArtifactRegistry, Config{RegistryHost: "example.com/us-docker.pkg.dev"}},
+		{PresetArtifactRegistry, Config{Region: "example.com/x"}},
+		{PresetArtifactRegistry, Config{Region: "example.com#"}},
+	}
+	for _, c := range bad {
+		if err := ValidateConfig(c.preset, c.cfg); err == nil {
+			t.Errorf("%s %+v accepted", c.preset, c.cfg)
+		}
+		if _, err := DefaultMinters(0)[c.preset].Mint(context.Background(), "{}", c.cfg); err == nil {
+			t.Errorf("%s %+v minted", c.preset, c.cfg)
+		}
+	}
+}

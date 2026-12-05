@@ -144,8 +144,7 @@ func (rt *Router) handleGetDatabaseHealthFigures(w http.ResponseWriter, r *http.
 	name := r.PathValue("name")
 	dbs, err := rt.databases.ListDesiredDatabases(r.Context())
 	if err != nil {
-		rt.logger.Error("api: database health figures: list databases", slog.String("error", err.Error()))
-		writeError(w, http.StatusInternalServerError, "could not read databases")
+		rt.internalError(w, "api: database health figures: list databases", err)
 		return
 	}
 	for _, d := range dbs {
