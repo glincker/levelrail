@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func graphOf(t *testing.T, files map[string]string, truncated bool) Graph {
+func graphOf(t *testing.T, files map[string]string, truncated bool, lim ...GraphLimits) Graph {
 	t.Helper()
 	paths := make([]string, 0, len(files))
 	for p := range files {
@@ -22,7 +22,7 @@ func graphOf(t *testing.T, files map[string]string, truncated bool) Graph {
 			b = b[:limit]
 		}
 		return []byte(b), nil
-	})
+	}, append(lim, GraphLimits{})[0])
 }
 
 func TestDepGraphDecide(t *testing.T) {
@@ -89,12 +89,11 @@ func TestDepGraphDecide(t *testing.T) {
 }
 
 func TestDepGraphManifestLimit(t *testing.T) {
-	t.Setenv(EnvGraphMaxManifestKB, "1")
 	big := make([]byte, 2000)
 	for i := range big {
 		big[i] = ' '
 	}
-	g := graphOf(t, map[string]string{"go.work": "use ./a\n", "a/go.mod": "module a\n" + string(big)}, false)
+	g := graphOf(t, map[string]string{"go.work": "use ./a\n", "a/go.mod": "module a\n" + string(big)}, false, GraphLimits{MaxManifestKB: 1})
 	if v := g.Decide("a", []string{"b/x"}); v.Code != CodeShared && v.Code != CodeUnknown {
 		t.Fatalf("verdict = %+v", v)
 	}

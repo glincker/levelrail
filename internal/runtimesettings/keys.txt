@@ -437,6 +437,9 @@ databases.viewer_cache_seconds
 databases.volume_chown_timeout
 db.compact_min_free_percent
 db.space_report_rows
+delivery_metrics.max_window
+delivery_metrics.min_samples
+delivery_metrics.scan_limit
 deploy.approval_claim_timeout_seconds
 deploy.approval_max_required
 deploy.approve_digest_check_timeout_seconds
@@ -572,6 +575,9 @@ games.status_cache
 games.status_timeout
 git.access_cache_ttl_seconds
 git.access_names_max
+git.depgraph.max_manifest_kb
+git.depgraph.max_members
+git.depgraph.timeout_seconds
 git.gitlab_deployments
 git.gitlab_deployments_connections
 git.lfs_hosts
@@ -583,6 +589,7 @@ git.poll_concurrency
 git.poll_enabled
 git.poll_interval
 git.poll_max_backoff
+git.push_decisions.keep
 git.rotate_lifetime_days
 git.ssh_scan_allow_internal
 git.submodules_allowed_cidrs

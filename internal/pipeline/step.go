@@ -218,6 +218,11 @@ func (jr *jobRun) execContainerStep(ctx context.Context, k int, p plannedStep, s
 	if err != nil {
 		return nil, err
 	}
+	if jr.wantsSplit(p.Kind, script) {
+		if err := jr.prepareSplit(ctx, k, cid, env); err != nil {
+			return nil, err
+		}
+	}
 	return jr.exec(ctx, k, cid, buildScript(env, body))
 }
 

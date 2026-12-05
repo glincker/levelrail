@@ -3,20 +3,18 @@ package repolayout
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 	"path"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/glincker/levelrail/kit/pathfilter"
 )
 
-// Environment limits for the dependency graph read on each push.
-const (
-	EnvGraphMaxMembers    = "APP_DEPGRAPH_MAX_MEMBERS"
-	EnvGraphMaxManifestKB = "APP_DEPGRAPH_MAX_MANIFEST_KB"
-)
+// GraphLimits bounds the dependency graph read; zero fields use the defaults.
+type GraphLimits struct {
+	MaxMembers    int
+	MaxManifestKB int
+}
 
 const (
 	defaultGraphMaxMembers    = 200
@@ -67,9 +65,9 @@ func (g Graph) Members() []string {
 // Deps lists the direct workspace dependencies of dir.
 func (g Graph) Deps(dir string) []string { return g.deps[dir] }
 
-func graphLimit(env string, def int) int {
-	if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(env))); err == nil && v > 0 {
-		return v
+func graphLimit(n, def int) int {
+	if n > 0 {
+		return n
 	}
 	return def
 }
@@ -87,7 +85,7 @@ type memberFiles struct {
 
 // BuildGraph reads the workspace manifests among files. Anything it cannot
 // read or understand is recorded, so Decide rebuilds instead of guessing.
-func BuildGraph(files []string, truncated bool, read Reader) Graph {
+func BuildGraph(files []string, truncated bool, read Reader, lim GraphLimits) Graph {
 	g := Graph{deps: map[string][]string{}, unsure: map[string]string{}}
 	if truncated {
 		g.problem = "the repository file list is truncated"
@@ -97,7 +95,7 @@ func BuildGraph(files []string, truncated bool, read Reader) Graph {
 		g.problem = "repository files cannot be read"
 		return g
 	}
-	limit := graphLimit(EnvGraphMaxManifestKB, defaultGraphMaxManifestKB) << 10
+	limit := graphLimit(lim.MaxManifestKB, defaultGraphMaxManifestKB) << 10
 	whole := func(p string) ([]byte, error) {
 		b, err := read(p, limit+1)
 		if err != nil {
@@ -143,7 +141,7 @@ func BuildGraph(files []string, truncated bool, read Reader) Graph {
 		members = append(members, d)
 	}
 	sort.Strings(members)
-	if limitN := graphLimit(EnvGraphMaxMembers, defaultGraphMaxMembers); len(members) > limitN {
+	if limitN := graphLimit(lim.MaxMembers, defaultGraphMaxMembers); len(members) > limitN {
 		g.problem = fmt.Sprintf("the workspace has more than %d packages", limitN)
 		return g
 	}

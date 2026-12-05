@@ -167,6 +167,12 @@
         "runs_on": { "$ref": "#/$defs/stringOrList" },
         "env": { "$ref": "#/$defs/stringMap" },
         "parallel": { "type": "integer", "minimum": 1, "maximum": 256 },
+        "test_split": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["list"],
+          "properties": { "list": { "type": "string", "minLength": 1 } }
+        },
         "matrix": {
           "type": "object",
           "properties": {
