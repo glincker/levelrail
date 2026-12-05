@@ -640,6 +640,8 @@ images.keep_per_app
 images.prune_schedule
 images.pull_concurrency
 images.remove_max_per_request
+incidents.alert_max_per_hour
+incidents.from_critical_alerts
 incidents.postmortem_action_items_max
 incidents.postmortem_body_max
 incidents.postmortem_field_max

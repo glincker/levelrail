@@ -117,10 +117,15 @@ func (rt *Router) handleListIncidents(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: list incidents failed", err)
 		return
 	}
+	sight, err := rt.incidentSight(r)
+	if err != nil {
+		rt.internalError(w, "api: list incidents: visibility failed", err)
+		return
+	}
 	state := r.URL.Query().Get("state")
 	out := make([]incidentResource, 0, len(list))
 	for _, i := range list {
-		if state == "" || i.InternalState == state {
+		if (state == "" || i.InternalState == state) && rt.incidentReadable(r, sight, i) {
 			out = append(out, toIncidentResource(i))
 		}
 	}

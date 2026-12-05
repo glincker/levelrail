@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/incident"
 )
 
 // incidentAlertSource is the slice of the alerting store the incident guard reads.
@@ -40,6 +41,21 @@ func (g incidentAlertGuard) log() *slog.Logger {
 		return g.Logger
 	}
 	return slog.Default()
+}
+
+// mutedRule reports whether a silence or maintenance window covers a firing alert rule.
+func (g incidentAlertGuard) mutedRule(ctx context.Context, r alerting.Rule, now time.Time) bool {
+	ac := alerting.AlertContext{RuleID: r.ID, Kind: string(r.Kind), Metric: r.Metric, Labels: r.Labels, Severity: r.Severity, App: incident.AlertApp(r)}
+	silences, err := g.Src.ListActiveSilences(ctx, now)
+	if err != nil {
+		g.log().Error("incident guard: list silences failed", slog.String("error", err.Error()))
+	}
+	windows, err := g.Src.ListMaintenanceWindows(ctx)
+	if err != nil {
+		g.log().Error("incident guard: list maintenance windows failed", slog.String("error", err.Error()))
+	}
+	_, ok := alerting.FindMute(silences, windows, ac, now)
+	return ok
 }
 
 // RuleEnabled reports whether an enabled monitor_down rule exists.
