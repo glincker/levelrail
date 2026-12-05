@@ -205,5 +205,18 @@
     "silences": "Silêncios",
     "maintenance": "Manutenção",
     "back": "Voltar aos alertas"
+  },
+  "ack": {
+    "title": "Reconhecer alerta",
+    "confirm": "Reconhecer",
+    "later": "Agora não",
+    "checking": "Verificando alertas não lidos...",
+    "loadError": "Não foi possível carregar os alertas. Nada foi alterado.",
+    "none": "Nenhum alerta não lido desta regra foi encontrado. Nada foi alterado.",
+    "body_one": "Isto marca {{count}} entrada não lida como lida para você.",
+    "body_other": "Isto marca {{count}} entradas não lidas como lidas para você.",
+    "done": "Alerta reconhecido.",
+    "failed": "Não foi possível reconhecer o alerta.",
+    "close": "Fechar"
   }
 }

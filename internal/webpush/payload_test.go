@@ -33,3 +33,15 @@ func TestEncodePayloadLink(t *testing.T) {
 		}
 	}
 }
+
+func TestEncodePayloadAckURLStaysOnOrigin(t *testing.T) {
+	for in, want := range map[string]bool{"/alerts?ack=r1": true, "https://evil.example/x": false, "//evil.example": false} {
+		out, err := encodePayload("t", "b", alerting.PushLink{URL: "/alerts", AckURL: in})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(string(out), "ackUrl"); got != want {
+			t.Fatalf("%q: ackUrl present = %v, want %v", in, got, want)
+		}
+	}
+}

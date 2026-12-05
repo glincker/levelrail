@@ -191,5 +191,18 @@
     "silences": "Silences",
     "maintenance": "Maintenance",
     "back": "Back to alerts"
+  },
+  "ack": {
+    "title": "Acknowledge alert",
+    "confirm": "Acknowledge",
+    "later": "Not now",
+    "checking": "Checking unread alerts...",
+    "loadError": "Could not load alerts. Nothing was changed.",
+    "none": "No unread alert from this rule was found. Nothing was changed.",
+    "body_one": "This marks {{count}} unread entry as read for you.",
+    "body_other": "This marks {{count}} unread entries as read for you.",
+    "done": "Alert acknowledged.",
+    "failed": "Could not acknowledge the alert.",
+    "close": "Close"
   }
 }

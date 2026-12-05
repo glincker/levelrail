@@ -884,7 +884,7 @@ func (n webpushNotifier) Notify(ctx context.Context, ev Event) error {
 	if ev.Headline != "" {
 		title = ev.Headline
 	}
-	ctx = WithPushLink(ctx, alertPushLink(ctx, ev.Rule))
+	ctx = WithPushLink(ctx, withAck(alertPushLink(ctx, ev.Rule), ev))
 	if err := n.sender.Send(ctx, title, alertPushBody(ev), PushAudienceFrom(ctx)); err != nil {
 		return fmt.Errorf("alerting: notify: %w", err)
 	}
