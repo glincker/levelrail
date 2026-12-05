@@ -23,6 +23,7 @@ const (
 // githubAppWebhookSecret returns the App's webhook secret, or "" when no App is
 // connected. A disconnect keeps stored secrets, so the connection row decides.
 func (rt *Router) githubAppWebhookSecret(ctx context.Context) (string, store.GitHubAppConnection, error) {
+	// ref: ae858ecc882e
 	conn, err := rt.githubApp.GetGitHubAppConnection(ctx)
 	if errors.Is(err, store.ErrGitHubAppConnectionNotFound) {
 		return "", conn, nil

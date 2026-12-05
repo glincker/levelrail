@@ -1879,7 +1879,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/mesh/connectivity", Ability: "AbilityRoot", Group: "Other", Handler: "handleMeshConnectivity", Description: ""},
 	{Method: "GET", Path: "/api/v1/mesh/settings", Ability: "AbilityRead", Group: "Other", Handler: "handleGetMeshSettings", Description: ""},
 	{Method: "PUT", Path: "/api/v1/mesh/settings", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateMeshSettings", Description: "Turning the mesh on or off changes how every node talks to this host, so AbilityRoot."},
-	{Method: "GET", Path: "/api/v1/migration/adopt/discovery", Ability: "AbilityRoot", Group: "Other", Handler: "handleAdoptDiscovery", Description: ""},
+	{Method: "GET", Path: "/api/v1/migration/adopt/discovery", Ability: "AbilityRoot", Group: "Other", Handler: "handleAdoptDiscovery", Description: "ref: c1ab608243f6"},
 	{Method: "GET", Path: "/api/v1/migration/agent/sessions", Ability: "AbilityRead", Group: "Other", Handler: "handleListMigrationAgentSessions", Description: ""},
 	{Method: "POST", Path: "/api/v1/migration/agent/sessions", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCreateMigrationAgentSession", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/migration/agent/sessions/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRevokeMigrationAgentSession", Description: ""},

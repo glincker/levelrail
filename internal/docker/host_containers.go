@@ -93,6 +93,7 @@ var _ HostContainerInspector = (*Client)(nil)
 
 // InspectHostContainers lists and inspects every container, managed or not. It only reads.
 func (c *Client) InspectHostContainers(ctx context.Context, secret func(name, value string) bool) ([]HostContainer, error) {
+	// ref: ff5369937218
 	summaries, err := c.cli.ContainerList(ctx, container.ListOptions{All: true})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list host containers: %w", err)

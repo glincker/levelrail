@@ -59,6 +59,7 @@ type recordState struct {
 
 // checkRecordDir refuses a directory that already holds anything, so nothing is overwritten.
 func checkRecordDir(dir string) error {
+	// ref: 058cc78f8e72
 	entries, err := os.ReadDir(dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil

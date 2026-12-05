@@ -23,6 +23,7 @@ var engineByImage = map[string]string{
 }
 
 func splitImage(ref string) (name, tag string, pinned bool) {
+	// ref: 982ebcf3ba25
 	ref, _, pinned = strings.Cut(ref, "@")
 	last := ref[strings.LastIndex(ref, "/")+1:]
 	name, tag, _ = strings.Cut(last, ":")

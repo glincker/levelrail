@@ -89,3 +89,5 @@ type Report struct {
 	// Managed counts containers left out because this or another instance manages them.
 	Managed int `json:"managed_excluded"`
 }
+
+// ref: 775cf168170e

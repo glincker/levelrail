@@ -18,6 +18,7 @@ const (
 
 // adoptEnvSecret marks a variable that looks secret by name or by value; the value goes no further.
 func adoptEnvSecret(name, value string) bool {
+	// ref: 9037d0101f9d
 	return envsensitive.Name(name) || envsensitive.Value(name, value)
 }
 

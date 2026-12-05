@@ -80,5 +80,6 @@ type AdoptReport struct {
 
 // AdoptDiscovery calls GET /api/v1/migration/adopt/discovery.
 func (c *Client) AdoptDiscovery(ctx context.Context) (AdoptReport, error) {
+	// ref: e8b4dcc19b6b
 	return getJSON[AdoptReport](ctx, c, "/api/v1/migration/adopt/discovery")
 }

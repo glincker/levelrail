@@ -13,6 +13,7 @@ type recordRoute struct {
 }
 
 func route[T any](pattern string) recordRoute {
+	// ref: 438e362e252c
 	return recordRoute{pattern: pattern, typ: reflect.TypeOf((*T)(nil)).Elem()}
 }
 

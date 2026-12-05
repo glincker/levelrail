@@ -11,6 +11,7 @@ import (
 )
 
 func importAdoptUsage(prog string) string {
+	// ref: 0acb87f945af
 	return fmt.Sprintf(`usage: %[1]s import adopt discover [name] [flags]
 
 Lists containers on the control plane's Docker host that are not managed here,

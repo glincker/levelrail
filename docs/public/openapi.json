@@ -130581,7 +130581,7 @@
     },
     "/api/v1/migration/adopt/discovery": {
       "get": {
-        "description": "Requires the `root` ability.",
+        "description": "ref: c1ab608243f6\n\nRequires the `root` ability.",
         "operationId": "handleAdoptDiscovery",
         "responses": {
           "200": {
@@ -130640,7 +130640,7 @@
             ]
           }
         ],
-        "summary": "Adopt Discovery",
+        "summary": "ref: c1ab608243f6",
         "tags": [
           "Other"
         ],

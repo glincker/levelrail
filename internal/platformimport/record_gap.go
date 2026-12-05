@@ -47,6 +47,7 @@ type gapWalk struct {
 }
 
 func expectedKind(t reflect.Type) string {
+	// ref: eabbc7c9c4d8
 	switch t.Kind() {
 	case reflect.String:
 		return "string"

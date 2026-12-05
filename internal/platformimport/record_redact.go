@@ -67,6 +67,7 @@ type redactor struct {
 }
 
 func newRedactor(routes []recordRoute, keep []string) *redactor {
+	// ref: f3e8ceda2dfd
 	r := &redactor{vocab: map[string]bool{}, known: map[string]bool{}}
 	for _, w := range strings.Fields(fieldWords) {
 		r.vocab[w] = true

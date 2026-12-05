@@ -14,6 +14,7 @@ import (
 
 // runImportRecord writes redacted response fixtures from a source platform. It needs no control plane.
 func runImportRecord(prog string, args []string, stdin io.Reader, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: f1fef0948ea2
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		_, _ = fmt.Fprint(stdout, importRecordUsage(prog))
 		if len(args) == 0 {
