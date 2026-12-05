@@ -1,6 +1,12 @@
 package pipeline
 
 import (
+	"archive/tar"
+	"bytes"
+	"context"
+	"github.com/glincker/levelrail/internal/docker"
+	"io"
+	"slices"
 	"strings"
 	"testing"
 
@@ -57,5 +63,68 @@ func TestJUnitReportPath(t *testing.T) {
 		if _, _, err := splitReportPath(bad); err == nil {
 			t.Errorf("accepted %q", bad)
 		}
+	}
+}
+
+func TestJUnitHistoryCases(t *testing.T) {
+	b := &reportBuilder{rep: &store.PipelineTestReport{}, history: true, lim: TestReportLimits{MaxCases: 9},
+		mask: func(s string) string { return strings.ReplaceAll(s, "hunter22", "***") }}
+	doc := `<testsuite name="s"><testcase classname="c" name="ok hunter22" time="1.5"/><testcase name="flaked"><flakyFailure/></testcase>
+<testcase name="bad"><error/></testcase><testcase name="skip"><skipped/></testcase></testsuite>`
+	if err := b.parseJUnit([]byte(doc)); err != nil {
+		t.Fatal(err)
+	}
+	want := []store.PipelineTestCase{
+		{Suite: "s", Class: "c", Name: "ok ***", Status: store.TestPassed, DurationMS: 1500},
+		{Suite: "s", Name: "flaked", Status: store.TestPassed, Mixed: true},
+		{Suite: "s", Name: "bad", Status: store.TestErrored},
+		{Suite: "s", Name: "skip", Status: store.TestSkipped},
+	}
+	if !slices.Equal(b.cases, want) {
+		t.Fatalf("cases: %+v", b.cases)
+	}
+}
+
+func TestHistoryRecordedOnlyForTrustedRuns(t *testing.T) {
+	const yamlText = `
+version: 1
+name: ci
+on:
+  manual: {}
+  pull_request: {secrets: none}
+jobs:
+  t:
+    image: alpine
+    reports: [{type: junit, path: out/r.xml}]
+    steps:
+      - run: echo hi
+`
+	doc := `<testsuite name="s"><testcase name="ok"/></testsuite>`
+	hs := newHarness(t, okHandler)
+	hs.rt.copyOut = func(context.Context, string, string, int64) (io.ReadCloser, docker.PathStat, error) {
+		var buf bytes.Buffer
+		tw := tar.NewWriter(&buf)
+		_ = tw.WriteHeader(&tar.Header{Name: "r.xml", Mode: 0o600, Size: int64(len(doc)), Typeflag: tar.TypeReg})
+		_, _ = tw.Write([]byte(doc))
+		_ = tw.Close()
+		return io.NopCloser(&buf), docker.PathStat{}, nil
+	}
+	p := hs.save(yamlText)
+	count := func(opt StartOptions) int {
+		r := hs.start(p, opt)
+		if got := hs.done(r.ID); got.Status != store.PipelineStatusSucceeded {
+			t.Fatalf("status=%s %s", got.Status, hs.dump(r.ID))
+		}
+		n := 0
+		if _, err := hs.db.ScanPipelineTestHistory(context.Background(), p.ID, store.PipelineTestFilter{}, func(_ store.PipelineTest, o []store.PipelineTestObservation) { n += len(o) }); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if n := count(StartOptions{Trigger: TriggerPullRequest, Ref: "refs/heads/x", SHA: "abc"}); n != 0 {
+		t.Fatalf("restricted run recorded %d results", n)
+	}
+	if n := count(StartOptions{Ref: "refs/heads/main", SHA: "abc"}); n != 1 {
+		t.Fatalf("trusted run recorded %d results", n)
 	}
 }

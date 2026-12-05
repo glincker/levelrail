@@ -91,6 +91,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 		"PIPELINE_TRIGGER": jr.run.TriggerKind,
 	}
 	jr.triggerEnv(env)
+	shardEnv(env, jr.jd, jr.row.MatrixJSON)
 	if jr.jobStatus != "" {
 		env["PIPELINE_JOB_STATUS"] = jr.jobStatus
 	}
@@ -216,6 +217,11 @@ func (jr *jobRun) execContainerStep(ctx context.Context, k int, p plannedStep, s
 	cid, err := jr.ensureContainer(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if jr.wantsSplit(p.Kind, script) {
+		if err := jr.prepareSplit(ctx, k, cid, env); err != nil {
+			return nil, err
+		}
 	}
 	return jr.exec(ctx, k, cid, buildScript(env, body))
 }

@@ -36,8 +36,10 @@ type jobRun struct {
 	// jobStatus is the main steps' result, set only while the finally block runs.
 	jobStatus string
 
-	mu           sync.Mutex
-	outputs      map[string]string
+	mu      sync.Mutex
+	outputs map[string]string
+	// splitCID is the container the test split files were last written for.
+	splitCID     string
 	containerID  string
 	failed       bool
 	failReason   string
@@ -102,6 +104,10 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 		return
 	}
 	e.removeJobContainers(context.WithoutCancel(ctx), run, row)
+	if err := e.refuseServices(run, jd, row.NodeID); err != nil {
+		jr.finish(ctx, outcomeFailed, err.Error())
+		return
+	}
 
 	timeout := time.Duration(jd.Timeout)
 	if timeout <= 0 {
@@ -125,6 +131,10 @@ func (e *Engine) runJob(ctx context.Context, run store.PipelineRun, def *Definit
 			jr.resetForRetry(ctx, attempt)
 		}
 		cancelled := errors.Is(context.Cause(ctx), errRunCancelled)
+		// A parked job holds no containers or network; the resumed job recreates its services.
+		if res == outcomeWaiting && len(jd.Services) > 0 {
+			jr.teardown(cleanupCtx)
+		}
 		if res == outcomeWaiting || (ctx.Err() != nil && !cancelled) {
 			return
 		}
@@ -206,6 +216,7 @@ func (jr *jobRun) teardown(ctx context.Context) {
 	jr.e.removeJobContainers(ctx, jr.run, jr.row)
 	jr.mu.Lock()
 	jr.containerID = ""
+	jr.splitCID = ""
 	reqToken := jr.oidcReqToken
 	jr.oidcReqToken = ""
 	jr.mu.Unlock()
@@ -438,6 +449,9 @@ func (jr *jobRun) containerSpec(name string) docker.ContainerSpec {
 		mem, _ := parseMemory(r.Memory)
 		spec.Resources = &docker.Resources{MemoryBytes: mem, NanoCPUs: int64(r.CPU * 1e9)}
 	}
+	if len(jr.jd.Services) > 0 {
+		spec.Network = &docker.NetworkAttachment{Name: e.serviceNetwork(jr.run.ID, jr.row.ID)}
+	}
 	jr.restrict(&spec)
 	return spec
 }
@@ -490,12 +504,18 @@ func (jr *jobRun) ensureContainer(ctx context.Context) (string, error) {
 			return "", fmt.Errorf("prepare cache volume: %w", err)
 		}
 	}
+	if err := jr.startServices(ctx); err != nil {
+		e.removeServices(context.WithoutCancel(ctx), jr.run.ID, jr.row.ID, jr.row.NodeID)
+		return "", err
+	}
 	id, err := jr.rt.Create(ctx, jr.containerSpec(e.jobPrefix(jr.run.ID, jr.row.ID)))
 	if err != nil {
+		e.removeServices(context.WithoutCancel(ctx), jr.run.ID, jr.row.ID, jr.row.NodeID)
 		return "", fmt.Errorf("create job container: %w", err)
 	}
 	if err := jr.rt.Start(ctx, id); err != nil {
 		_ = jr.rt.Remove(context.WithoutCancel(ctx), id, true)
+		e.removeServices(context.WithoutCancel(ctx), jr.run.ID, jr.row.ID, jr.row.NodeID)
 		return "", fmt.Errorf("start job container: %w", err)
 	}
 	jr.mu.Lock()

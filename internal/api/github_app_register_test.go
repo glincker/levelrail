@@ -259,7 +259,7 @@ func TestHandleGetGitHubAppManifestPreview_Success(t *testing.T) {
 		`"callback_url":"https://deploy.example.com/api/v1/github-app/callback"`,
 		`"setup_url":"https://deploy.example.com/api/v1/github-app/installed"`,
 		`"webhook_url":"https://deploy.example.com/api/v1/github-app/webhook"`,
-		`"webhook_active":false`,
+		`"webhook_active":true`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("body = %s, want it to contain %q", body, want)

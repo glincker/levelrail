@@ -245,6 +245,23 @@ type OIDCRequest struct {
 	Audiences []string `yaml:"audiences,omitempty" json:"audiences,omitempty"`
 }
 
+// Service is a throwaway container a job's steps reach by Name on a private network.
+type Service struct {
+	Name    string            `yaml:"name" json:"name"`
+	Image   string            `yaml:"image" json:"image"`
+	Env     map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
+	Command []string          `yaml:"command,omitempty" json:"command,omitempty"`
+	Health  *ServiceHealth    `yaml:"health,omitempty" json:"health,omitempty"`
+}
+
+// ServiceHealth is a shell command run inside the service until it exits zero.
+type ServiceHealth struct {
+	Command  string   `yaml:"command" json:"command"`
+	Interval Duration `yaml:"interval,omitempty" json:"interval,omitempty"`
+	// Timeout can only shorten the pipelines.service_health_timeout setting.
+	Timeout Duration `yaml:"timeout,omitempty" json:"timeout,omitempty"`
+}
+
 // Job is a group of steps run in one container on one node.
 type Job struct {
 	Name  string     `yaml:"name,omitempty" json:"name,omitempty"`
@@ -254,19 +271,24 @@ type Job struct {
 	Image string     `yaml:"image,omitempty" json:"image,omitempty"`
 	Node  string     `yaml:"node,omitempty" json:"node,omitempty"`
 	// RunsOn lists node labels ("key" or "key=value") a job without node requires.
-	RunsOn          StringList        `yaml:"runs_on,omitempty" json:"runs_on,omitempty"`
-	Env             map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
-	Matrix          *Matrix           `yaml:"matrix,omitempty" json:"matrix,omitempty"`
-	Resources       *Resources        `yaml:"resources,omitempty" json:"resources,omitempty"`
-	Timeout         Duration          `yaml:"timeout,omitempty" json:"timeout,omitempty"`
-	Retries         int               `yaml:"retries,omitempty" json:"retries,omitempty"`
-	ContinueOnError bool              `yaml:"continue_on_error,omitempty" json:"continue_on_error,omitempty"`
-	Checkout        *bool             `yaml:"checkout,omitempty" json:"checkout,omitempty"`
-	Cache           []CacheSpec       `yaml:"cache,omitempty" json:"cache,omitempty"`
-	OIDC            *OIDCRequest      `yaml:"oidc,omitempty" json:"oidc,omitempty"`
+	RunsOn StringList        `yaml:"runs_on,omitempty" json:"runs_on,omitempty"`
+	Env    map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
+	Matrix *Matrix           `yaml:"matrix,omitempty" json:"matrix,omitempty"`
+	// Parallel runs the job as this many shards, told apart by CI_NODE_INDEX and CI_NODE_TOTAL.
+	Parallel        int          `yaml:"parallel,omitempty" json:"parallel,omitempty"`
+	TestSplit       *TestSplit   `yaml:"test_split,omitempty" json:"test_split,omitempty"`
+	Resources       *Resources   `yaml:"resources,omitempty" json:"resources,omitempty"`
+	Timeout         Duration     `yaml:"timeout,omitempty" json:"timeout,omitempty"`
+	Retries         int          `yaml:"retries,omitempty" json:"retries,omitempty"`
+	ContinueOnError bool         `yaml:"continue_on_error,omitempty" json:"continue_on_error,omitempty"`
+	Checkout        *bool        `yaml:"checkout,omitempty" json:"checkout,omitempty"`
+	Cache           []CacheSpec  `yaml:"cache,omitempty" json:"cache,omitempty"`
+	OIDC            *OIDCRequest `yaml:"oidc,omitempty" json:"oidc,omitempty"`
 	// Artifacts lists workspace paths stored when the job succeeds and
 	// restored into the workspace of every job that needs this one.
 	Artifacts StringList `yaml:"artifacts,omitempty" json:"artifacts,omitempty"`
+	// Services start before the job's container steps and are removed with the job.
+	Services []Service `yaml:"services,omitempty" json:"services,omitempty"`
 	// Reports lists test report files read after the job, whatever its result.
 	Reports []ReportSpec `yaml:"reports,omitempty" json:"reports,omitempty"`
 	Steps   []Step       `yaml:"steps" json:"steps"`

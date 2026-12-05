@@ -141,6 +141,9 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 		if _, err := job.Matrix.Expand(); err != nil {
 			add(jp+".matrix", err.Error())
 		}
+		if msg := parallelProblem(job); msg != "" {
+			add(jp+".parallel", msg)
+		}
 		if job.OIDC != nil {
 			hasAudience := strings.TrimSpace(job.OIDC.Audience) != ""
 			for _, a := range job.OIDC.Audiences {
@@ -157,6 +160,7 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 		}
 		issues = append(issues, stepIssues(root, jp, job)...)
 		issues = append(issues, artifactIssues(root, jp, job)...)
+		issues = append(issues, serviceIssues(root, jp, job)...)
 	}
 
 	if def.StrictStages() {

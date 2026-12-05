@@ -97,29 +97,9 @@ func (a callerAccess) can(ability, app string) bool {
 	return authorizeResource(a.abilities, a.policies, ability, "app:"+app)
 }
 
+// resolveCallerAccess goes through callerScope so the team switcher narrows it too.
 func (rt *Router) resolveCallerAccess(r *http.Request) (callerAccess, error) {
-	var principalType, principalID string
-	var abilities []string
-	if userID, ok := rt.currentSessionUserID(r); ok {
-		user, err := rt.auth.GetUserByID(r.Context(), userID)
-		if err != nil {
-			return callerAccess{}, fmt.Errorf("api: load session user: %w", err)
-		}
-		principalType, principalID, abilities = store.PrincipalTypeUser, userID, user.Abilities
-	} else if tok, ok := bearerToken(r); ok {
-		rec, err := rt.lookupBearerToken(r.Context(), tok)
-		if err != nil {
-			return callerAccess{}, fmt.Errorf("api: load api token: %w", err)
-		}
-		principalType, principalID, abilities = store.PrincipalTypeToken, rec.ID, rec.Abilities
-	} else {
-		return callerAccess{}, fmt.Errorf("api: no caller identity")
-	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
-	if err != nil {
-		return callerAccess{}, fmt.Errorf("api: load caller policies: %w", err)
-	}
-	scope, err := rt.newResourceScope(r.Context(), principalType, principalID, policies)
+	abilities, policies, scope, err := rt.callerScope(r)
 	if err != nil {
 		return callerAccess{}, err
 	}
@@ -230,6 +210,12 @@ func (rt *Router) handleListAllPipelineRuns(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	visible, err := rt.hubQueueAccess(r)
+	if err != nil {
+		rt.internalError(w, "api: pipeline overview visibility failed", err)
+		return
+	}
+
 	now := time.Now().UTC()
 	page := pipelineRunRowsPage{Runs: []pipelineRunRowResource{}}
 	more := true
@@ -247,7 +233,7 @@ func (rt *Router) handleListAllPipelineRuns(w http.ResponseWriter, r *http.Reque
 		}
 		for i, row := range scan {
 			filter.BeforeCreated, filter.BeforeID = row.CreatedAt, row.ID
-			if !access.can(AbilityRead, row.AppName) {
+			if !visible.canSee(row.AppName) {
 				continue
 			}
 			page.Runs = append(page.Runs, toRunRowResource(row, access, now))
@@ -269,7 +255,7 @@ func (rt *Router) handleGetPipelineSummary(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
-	access, err := rt.resolveCallerAccess(r)
+	visible, err := rt.hubQueueAccess(r)
 	if err != nil {
 		rt.internalError(w, "api: resolve pipeline summary access failed", err)
 		return
@@ -281,7 +267,7 @@ func (rt *Router) handleGetPipelineSummary(w http.ResponseWriter, r *http.Reques
 	}
 	var sum pipelineSummaryResource
 	for _, c := range counts {
-		if !access.can(AbilityRead, c.AppName) {
+		if !visible.canSee(c.AppName) {
 			continue
 		}
 		sum.Running += c.Running

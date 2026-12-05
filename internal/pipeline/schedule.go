@@ -86,7 +86,7 @@ func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definit
 
 	reason := "running"
 	if fresh {
-		placed, err := e.place(ctx, run, j, def.Jobs[baseJobName(j.Key)].RunsOn)
+		placed, err := e.place(ctx, run, j, def.Jobs[baseJobName(j.Key)])
 		if err != nil {
 			var wait *WaitError
 			if errors.As(err, &wait) {
@@ -196,6 +196,9 @@ func (e *Engine) removeJobContainers(ctx context.Context, run store.PipelineRun,
 	if err != nil {
 		return
 	}
+	// Services go first so their anonymous volumes are deleted, the network last once empty.
+	e.removeServiceContainers(ctx, run.ID, j.ID, j.NodeID)
+	defer e.removeServiceNetwork(ctx, run.ID, j.ID, j.NodeID)
 	found, err := rt.ListByPrefix(ctx, e.jobPrefix(run.ID, j.ID))
 	if err != nil {
 		return

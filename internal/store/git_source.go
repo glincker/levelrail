@@ -134,6 +134,9 @@ type GitSource struct {
 	// objects. Off by default; set only via SetGitSourceFetchExtras.
 	FetchSubmodules bool
 	FetchLFS        bool
+	// DependencyFilter skips pushes that touch nothing the app depends on.
+	// Set only via SetGitSourceDependencyFilter.
+	DependencyFilter bool
 	// ComposePath is the repo-relative compose file of a compose app source;
 	// empty for a single-service source. The two kinds never share a row.
 	ComposePath string
@@ -239,7 +242,7 @@ func (db *DB) saveGitSource(ctx context.Context, g GitSource, appAuth *bool) err
 // ErrGitSourceNotFound if none is.
 func (db *DB) GetGitSource(ctx context.Context, serviceName string) (*GitSource, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT service_name, repo_url, branch, build_type, build_path, base_directory, build_command, publish_dir, static_spa, additional_services, services_spec, databases_spec, trigger_mode, preview_enabled, post_pr_comments, pr_comment_commands, pr_comment_commands_forks, deploy_paths, deploy_paths_ignore, report_status, created_at, updated_at, connection_id, wait_for_ci, ci_required_checks, app_auth, trigger_tag_pattern, trigger_branch_pattern, fetch_submodules, fetch_lfs, compose_path
+		SELECT service_name, repo_url, branch, build_type, build_path, base_directory, build_command, publish_dir, static_spa, additional_services, services_spec, databases_spec, trigger_mode, preview_enabled, post_pr_comments, pr_comment_commands, pr_comment_commands_forks, deploy_paths, deploy_paths_ignore, report_status, created_at, updated_at, connection_id, wait_for_ci, ci_required_checks, app_auth, trigger_tag_pattern, trigger_branch_pattern, fetch_submodules, fetch_lfs, compose_path, dependency_filter
 		FROM service_git_sources WHERE service_name = ?
 	`, serviceName)
 	g, err := scanGitSource(row.Scan)
@@ -346,6 +349,9 @@ func (db *DB) DeleteGitSource(ctx context.Context, serviceName string) error {
 	}
 	if n == 0 {
 		return ErrGitSourceNotFound
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM git_push_decisions WHERE service_name = ?`, serviceName); err != nil {
+		return fmt.Errorf("store: delete push decisions for %q: %w", serviceName, err)
 	}
 	return nil
 }
@@ -621,12 +627,12 @@ func scanGitSource(scan func(dest ...any) error) (*GitSource, error) {
 		waitForCI                     int
 		appAuth                       int
 		staticSPA                     int
-		fetchSub, fetchLFS            int
+		fetchSub, fetchLFS, depFilter int
 		ciChecksJSON                  string
 		pathsJSON, pathsIgnoreJSON    string
 		createdAt, updatedAt          string
 	)
-	if err := scan(&g.ServiceName, &g.RepoURL, &g.Branch, &g.BuildType, &g.BuildPath, &g.BaseDirectory, &g.BuildCommand, &g.PublishDir, &staticSPA, &additionalJSON, &svcJSON, &dbJSON, &g.TriggerMode, &previewEnabled, &postPRComment, &prCommands, &prCommandsForks, &pathsJSON, &pathsIgnoreJSON, &reportStatus, &createdAt, &updatedAt, &g.ConnectionID, &waitForCI, &ciChecksJSON, &appAuth, &g.TagPattern, &g.BranchPattern, &fetchSub, &fetchLFS, &g.ComposePath); err != nil {
+	if err := scan(&g.ServiceName, &g.RepoURL, &g.Branch, &g.BuildType, &g.BuildPath, &g.BaseDirectory, &g.BuildCommand, &g.PublishDir, &staticSPA, &additionalJSON, &svcJSON, &dbJSON, &g.TriggerMode, &previewEnabled, &postPRComment, &prCommands, &prCommandsForks, &pathsJSON, &pathsIgnoreJSON, &reportStatus, &createdAt, &updatedAt, &g.ConnectionID, &waitForCI, &ciChecksJSON, &appAuth, &g.TagPattern, &g.BranchPattern, &fetchSub, &fetchLFS, &g.ComposePath, &depFilter); err != nil {
 		return nil, err
 	}
 	g.PreviewEnabled = previewEnabled != 0
@@ -639,6 +645,7 @@ func scanGitSource(scan func(dest ...any) error) (*GitSource, error) {
 	g.StaticSPA = staticSPA != 0
 	g.FetchSubmodules = fetchSub != 0
 	g.FetchLFS = fetchLFS != 0
+	g.DependencyFilter = depFilter != 0
 	if err := json.Unmarshal([]byte(ciChecksJSON), &g.CIRequiredChecks); err != nil {
 		return nil, fmt.Errorf("unmarshal ci_required_checks: %w", err)
 	}
