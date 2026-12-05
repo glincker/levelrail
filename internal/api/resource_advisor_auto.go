@@ -64,10 +64,10 @@ func (rt *Router) advisorAutoPolicy(ctx context.Context) (resourceadvisor.AutoPo
 	}, time.Duration(limit(runtimesettings.KeyAdvisorAutoVerify)) * time.Minute
 }
 
-// RunAdvisorAutoApply ticks until ctx is done; a tick does nothing while the setting is off
+// StartAdvisorAutoApply ticks until ctx is done; a tick does nothing while the setting is off
 // and no earlier change still awaits its health check.
-func (rt *Router) RunAdvisorAutoApply(ctx context.Context) error {
-	return footprint.Every(ctx, "resource advisor auto apply", advisorAutoInterval, rt.logger, func(ctx context.Context) error {
+func (rt *Router) StartAdvisorAutoApply(ctx context.Context) {
+	footprint.Schedule(ctx, "resource advisor auto apply", advisorAutoInterval, rt.logger, func(ctx context.Context) error {
 		return rt.advisorAutoTick(ctx, time.Now())
 	})
 }

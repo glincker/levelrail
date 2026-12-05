@@ -16,36 +16,32 @@ func filesJSON(n int) string {
 	return strings.Join(items, ",")
 }
 
-func TestCompareChangedFilesPaginates(t *testing.T) {
-	page := 0
+func TestCompareChangedFilesOverflow(t *testing.T) {
+	body := ""
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		if !strings.HasPrefix(r.URL.Path, "/repos/o/r/compare/b1...h1") {
 			t.Errorf("path = %s", r.URL.Path)
 		}
-		page++
-		if page == 1 {
-			_, _ = w.Write([]byte(`{"files":[` + filesJSON(100) + `]}`))
-			return
-		}
-		_, _ = w.Write([]byte(`{"files":[{"filename":"last.go","previous_filename":"was.go"}]}`))
+		_, _ = w.Write([]byte(body))
 	})
-	got, err := c.CompareChangedFiles(context.Background(), "", "tok", "o", "r", "b1", "h1")
-	if err != nil || len(got) != 102 || got[100] != "last.go" || got[101] != "was.go" {
+	compare := func() ([]string, error) {
+		return c.CompareChangedFiles(context.Background(), "", "tok", "o", "r", "b1", "h1")
+	}
+	body = `{"total_commits":1,"commits":[{}],"files":[` + filesJSON(299) + `]}`
+	if got, err := compare(); err != nil || len(got) != 299 {
 		t.Fatalf("got %d files (err %v)", len(got), err)
+	}
+	for _, body = range []string{`{"files":[` + filesJSON(300) + `]}`, `{"total_commits":251,"commits":[{}],"files":[]}`} {
+		if _, err := compare(); !errors.Is(err, ErrChangedFilesTruncated) {
+			t.Fatalf("err = %v, want ErrChangedFilesTruncated", err)
+		}
 	}
 }
 
 func TestChangedFilesTruncatedAtThePageCap(t *testing.T) {
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		if strings.Contains(r.URL.Path, "/compare/") {
-			_, _ = w.Write([]byte(`{"files":[` + filesJSON(100) + `]}`))
-			return
-		}
 		_, _ = w.Write([]byte(`[` + filesJSON(100) + `]`))
 	})
-	if _, err := c.CompareChangedFiles(context.Background(), "", "tok", "o", "r", "b", "h"); !errors.Is(err, ErrChangedFilesTruncated) {
-		t.Fatalf("compare err = %v, want ErrChangedFilesTruncated", err)
-	}
 	if _, err := c.PullRequestFiles(context.Background(), "", "tok", "o", "r", 9); !errors.Is(err, ErrChangedFilesTruncated) {
 		t.Fatalf("pull request err = %v, want ErrChangedFilesTruncated", err)
 	}

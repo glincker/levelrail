@@ -179,5 +179,35 @@
     "runNow": "Ejecutar ahora",
     "runNowLabel": "Ejecutar {{name}} en {{service}} ahora",
     "started": "Ejecución {{id}} iniciada"
+  },
+  "protect": {
+    "title": "Protegerla",
+    "description": "Programa copias de seguridad de sus volúmenes y bases de datos justo después de instalar.",
+    "target": "Destino de copias",
+    "autoTarget": "Elegir automáticamente",
+    "preview": "Ver copias previstas",
+    "noTarget": "Aún no hay destino de copias.",
+    "addTarget": "Añadir uno",
+    "localOnly": "Solo almacenamiento local: si se pierde esa máquina, se pierden las copias.",
+    "nodeOnly": "Solo disco de un nodo: si se pierde ese nodo, se pierden estas copias.",
+    "approvalId": "Solicitud de aprobación: {{id}}",
+    "nothing": "Esta plantilla no guarda datos que copiar.",
+    "unreported": "El servidor no informó de ninguna copia; da por hecho que no se programó nada.",
+    "missed_one": "{{count}} elemento no tiene copia. {{reason}}",
+    "missed_other": "{{count}} elementos no tienen copia. {{reason}}",
+    "kind": {
+      "volume": "Volumen",
+      "compose_database": "Volcado de base de datos",
+      "host_directory": "Directorio del host"
+    },
+    "status": {
+      "planned": "se programará",
+      "created": "programada",
+      "gap": "sin destino",
+      "denied": "no permitido",
+      "failed": "falló",
+      "not_covered": "no cubierto",
+      "pending_approval": "pendiente de aprobación"
+    }
   }
 }

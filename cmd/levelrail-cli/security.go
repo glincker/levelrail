@@ -25,6 +25,10 @@ func runSecurity(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return exitOK
 	case "posture":
 		return runSecurityPosture(prog, args[1:], stdout, stderr, lookupEnv)
+	case "encryption":
+		return runSecurityEncryption(prog, args[1:], stdout, stderr, lookupEnv)
+	case "host":
+		return runSecurityHost(prog, args[1:], stdout, stderr, lookupEnv)
 	case "reachability":
 		return runSecurityReachability(prog, args[1:], stdout, stderr, lookupEnv)
 	case "sessions":
@@ -50,6 +54,8 @@ func runSecurity(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 func securityUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s security posture [flags]                         score and prioritised checklist (the item list needs root)
+  %[1]s security encryption [flags]                       per path encryption state from live state: encrypted, not encrypted or unknown (root)
+  %[1]s security host [plan] [flags]                      SSH and security update checks on the control plane host, and a fix preview that applies nothing (root)
   %[1]s security reachability [--recheck] [--fix ID]     what the internet can reach per app and database, with a typed fix per finding (root)
   %[1]s security sessions list [--user ID] [flags]       live sessions, trusted browsers and API tokens
   %[1]s security sessions revoke <id> [--user ID]        end one session

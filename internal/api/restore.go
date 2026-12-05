@@ -155,7 +155,12 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Marked before the goroutine starts so a scheduled backup cannot slip in between.
-	clearBusy := backupbusy.MarkImport(backupbusy.DatabaseBusyKey(name))
+	clearBusy, free := backupbusy.TryMarkImport(backupbusy.DatabaseBusyKey(name))
+	if !free {
+		unlock()
+		writeError(w, http.StatusConflict, msgDatabaseBusy)
+		return
+	}
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, which would abort the restore within microseconds of starting it, the same reasoning handleTriggerBackup's own goroutine gives
 		defer unlock()
 		defer clearBusy()

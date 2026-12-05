@@ -49,6 +49,8 @@ type HealthBackup struct {
 	SizeBytes int64
 	Codec     string
 	Error     string
+	// TargetID is where this backup was written, which may differ from the scheduled target.
+	TargetID string
 }
 
 // DrillSummary is one drill in a health row.
@@ -73,7 +75,11 @@ type ResourceHealth struct {
 	BackupCount  int
 	TotalBytes   int64
 	LastAttempt  *HealthBackup
+	// LastFinished is the newest attempt that is no longer running, so a retry cannot hide a failure.
+	LastFinished *HealthBackup
 	LastBackup   *HealthBackup
+	// Disowned holds backup IDs left by an earlier resource of the same name.
+	Disowned map[string]bool
 	// LastVerifiedRestore is the newest passed drill: proof a restore
 	// worked, not just that a file exists.
 	LastVerifiedRestore *DrillSummary
@@ -198,8 +204,27 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 		r := get(drillKey{store.BackupResourceKindDatabase, d.Name, ""})
 		r.Schedule, r.TargetID = d.BackupSchedule, d.BackupTargetID
 	}
+	owners, err := p.loadOwnership(ctx)
+	if err != nil {
+		return nil, err
+	}
+	disowned := map[drillKey]map[string]bool{}
+	oldestOwned := map[drillKey]string{}
 	// attempts are newest first.
 	for _, h := range attempts {
+		own, err := owners.owns(ctx, h)
+		if err != nil {
+			return nil, err
+		}
+		if !own {
+			k := keyOf(h)
+			if disowned[k] == nil {
+				disowned[k] = map[string]bool{}
+			}
+			disowned[k][h.ID] = true
+			continue
+		}
+		oldestOwned[keyOf(h)] = h.StartedAt
 		r := get(keyOf(h))
 		if r.TargetID == "" {
 			r.TargetID = h.TargetID
@@ -207,6 +232,9 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 		s := summarizeBackup(h)
 		if r.LastAttempt == nil {
 			r.LastAttempt = &s
+		}
+		if r.LastFinished == nil && h.Status != store.BackupStatusRunning {
+			r.LastFinished = &s
 		}
 		if h.Status == store.BackupStatusSucceeded {
 			r.BackupCount++
@@ -223,7 +251,7 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 			k = drillKey{d.ResourceKind, d.ServiceName, d.VolumeName}
 		}
 		r, ok := rows[k]
-		if !ok {
+		if !ok || owners.inheritedDrill(d, disowned[k], oldestOwned[k]) {
 			continue
 		}
 		s := DrillSummary{ID: d.ID, At: d.StartedAt, Status: d.Status, Stage: d.Stage, Error: d.Error, Trigger: d.Trigger, Files: d.Files}
@@ -240,7 +268,8 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 
 	now := p.now()
 	out := make([]ResourceHealth, 0, len(rows))
-	for _, r := range rows {
+	for k, r := range rows {
+		r.Disowned = disowned[k]
 		if r.Schedule != "" {
 			if sched, err := cronexpr.Parse(r.Schedule); err == nil {
 				if n := sched.Next(now); !n.IsZero() {
@@ -269,18 +298,18 @@ func (p *Protection) Health(ctx context.Context) ([]ResourceHealth, error) {
 }
 
 func summarizeBackup(h store.BackupHistory) HealthBackup {
-	return HealthBackup{ID: h.ID, At: h.StartedAt, Status: h.Status, SizeBytes: h.SizeBytes, Codec: h.Codec, Error: h.Error}
+	return HealthBackup{ID: h.ID, At: h.StartedAt, Status: h.Status, SizeBytes: h.SizeBytes, Codec: h.Codec, Error: h.Error, TargetID: h.TargetID}
 }
 
 func (p *Protection) classify(r *ResourceHealth, now time.Time) (state, reason string) {
 	switch {
-	case r.LastBackup == nil && r.LastAttempt != nil && r.LastAttempt.Status == store.BackupStatusFailed:
+	case r.LastBackup == nil && r.LastFinished != nil && r.LastFinished.Status == store.BackupStatusFailed:
 		return HealthFailing, "every backup attempt has failed"
 	case r.LastBackup == nil:
 		return HealthUnprotected, "no successful backup yet"
 	case r.LastDrill != nil && r.LastDrill.Status == store.DrillStatusFailed:
 		return HealthFailing, "the last restore drill failed"
-	case r.LastAttempt != nil && r.LastAttempt.Status == store.BackupStatusFailed && r.LastAttempt.At > r.LastBackup.At:
+	case r.LastFinished != nil && r.LastFinished.Status == store.BackupStatusFailed && r.LastFinished.At > r.LastBackup.At:
 		return HealthWarning, "the latest backup attempt failed"
 	case r.LastVerifiedRestore == nil:
 		return HealthUnverified, "no restore has been proven to work yet"

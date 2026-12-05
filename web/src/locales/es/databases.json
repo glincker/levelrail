@@ -286,6 +286,33 @@
     "startedBody": "La base de datos nueva aparece en la lista cuando se crea. Esta tabla se actualiza al terminar.",
     "failedTitle": "No se pudo iniciar la restauración."
   },
+  "pitrPostgres": {
+    "restoreButton": "Restaurar a una fecha y hora",
+    "title": "Restaurar \"{{name}}\" a un momento concreto",
+    "modeLabel": "Modo de restauración",
+    "mode": {
+      "new_database": "Como base de datos nueva",
+      "in_place": "En el mismo lugar"
+    },
+    "newDescription": "Crea una base de datos nueva con los datos de {{name}} en el momento elegido. {{name}} no se modifica.",
+    "inPlaceDescription": "Esto sobrescribe los datos actuales de {{name}} con su contenido en el momento elegido. Todo lo escrito después se pierde de forma permanente. No se puede deshacer.",
+    "restoreTo": "Restaurar a",
+    "window": "Recuperable entre {{start}} y {{end}}.",
+    "outside": "Ese momento está fuera del intervalo recuperable.",
+    "replayFrom": "Reproduciendo desde la copia base del {{when}}.",
+    "noBackup": "No hay ninguna copia base correcta en ese momento o antes.",
+    "newName": "Nombre de la base de datos nueva",
+    "newNameHint": "La base de datos nueva permanece detenida hasta que se cargan sus datos. Los roles copiados conservan las contraseñas de origen.",
+    "confirmLabel": "Escribe \"{{name}}\" para confirmar",
+    "cancel": "Cancelar",
+    "submitNew": "Restaurar en una base nueva",
+    "submitInPlace": "Restaurar base de datos",
+    "submitting": "Iniciando...",
+    "startedTitle": "Restauración a un momento concreto iniciada.",
+    "startedBody": "Esta lista se actualiza sola cuando termine.",
+    "startedNewBody": "{{name}} permanece detenida hasta que se cargue. La lista se actualiza cuando termine.",
+    "failedTitle": "No se pudo iniciar la restauración."
+  },
   "majorUpgrade": {
     "checkGo": "Adelante: existe un punto de restauración reciente.",
     "checkNoGo": "No: corrige los puntos siguientes antes de actualizar.",
@@ -959,7 +986,13 @@
     "none": "Ninguna",
     "schedule": "Programación de copias",
     "notScheduled": "Sin programar",
-    "details": "Detalles"
+    "details": "Detalles",
+    "asleep": "Dormida",
+    "asleepHint": "Detenida por reposo. Los clientes reciben \"conexión rechazada\" hasta que se despierte.",
+    "unknown": "Sin estado aún",
+    "unknownHint": "Ninguna comprobación ha informado todavía, el estado es desconocido.",
+    "lastChange": "Último cambio:",
+    "noChange": "Aún no se han informado cambios."
   },
   "quickActions": {
     "label": "Acciones rápidas",
@@ -1492,7 +1525,8 @@
       "healthy": "Sana",
       "attention": "Requiere atención",
       "reconciling": "Reconciliando",
-      "stopped": "Detenida"
+      "stopped": "Detenida",
+      "asleep": "Dormidas"
     },
     "emptyTitle": "Ninguna base de datos coincide con estos filtros",
     "emptyBody": "Prueba otra búsqueda, motor o estado, o quita los filtros para ver todas las bases de datos.",
@@ -1722,5 +1756,44 @@
     "cloudSoon": "Próximamente",
     "hosted": "Base de datos alojada existente",
     "hostedAction": "Conectar"
+  },
+  "sleep": {
+    "title": "Reposo de la base de datos",
+    "state": {
+      "awake": "Activa",
+      "asleep": "Dormida",
+      "stopped": "Detenida"
+    },
+    "hint": {
+      "awake": "En ejecución. Al dormirla queda detenida hasta que alguien la despierte.",
+      "asleep": "Los clientes reciben \"conexión rechazada\" hasta que la despiertes.",
+      "stopped": "Detenida a mano. Despertar no se aplica."
+    },
+    "since": "Desde",
+    "sleep": "Dormir",
+    "sleepPending": "Durmiendo...",
+    "wake": "Despertar",
+    "waking": "Despertando...",
+    "wakeNamed": "Despertar {{name}}",
+    "sleepToast": "{{name}} está dormida.",
+    "wakeToast": "Despertando {{name}}.",
+    "blockedTitle": "Por qué no puede dormir ahora",
+    "confirmTitle": "¿Dormir {{name}}?",
+    "confirmRefused": "Los clientes reciben \"conexión rechazada\" mientras está dormida.",
+    "confirmKept": "Los datos se conservan. Despiértala para volver a aceptar conexiones.",
+    "loadError": "Estado de reposo no disponible: {{message}}",
+    "listTitle": "Bases de datos dormidas",
+    "blocker": {
+      "database_stopped": "La base de datos ya está detenida.",
+      "linked_apps_running": "Hay apps en ejecución que usan esta base de datos, incluidas las que no puedes ver.",
+      "linked_apps_unverified": "No se puede comprobar si algunas apps en ejecución están enlazadas a esta base de datos.",
+      "pooler_enabled": "El pooler de conexiones está activado. Desactívalo primero.",
+      "dependent_database_busy": "Una rama de esta base de datos aún se está creando, restableciendo o promoviendo.",
+      "protected_environment": "Está en un entorno protegido.",
+      "restore_running": "Hay una restauración en curso.",
+      "import_or_restore_running": "Hay una importación o restauración en curso.",
+      "upgrade_running": "Hay una actualización de versión en curso.",
+      "backup_running": "Hay una copia de seguridad en curso."
+    }
   }
 }

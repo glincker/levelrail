@@ -82,6 +82,14 @@
     "rollback": "Rollback"
   },
   "summary": {
+    "lastChange": "Last change:",
+    "by": "by {{actor}}",
+    "unknownActor": "by an unknown actor",
+    "fix": {
+      "node": "Check the server",
+      "deployLog": "View failed deploy",
+      "health": "See failing check"
+    },
     "label": "App summary",
     "noMessage": "No commit message",
     "none": "Not deployed yet"

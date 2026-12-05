@@ -4,6 +4,7 @@ import "net/http"
 
 func (rt *Router) registerAlertNoiseRoutes(mux *http.ServeMux) {
 	rt.registerObsExplainRoutes(mux)
+	rt.registerAlertRoutingRoutes(mux)
 	mux.HandleFunc("GET /api/v1/alert-silences", rt.requireAbility(AbilityRead, rt.handleListAlertSilences))
 	mux.HandleFunc("POST /api/v1/alert-silences", rt.requireAbility(AbilityWrite, rt.handleCreateAlertSilence))
 	mux.HandleFunc("DELETE /api/v1/alert-silences/{id}", rt.requireAbility(AbilityWrite, rt.handleExpireAlertSilence))
@@ -31,4 +32,12 @@ func (rt *Router) registerAlertNoiseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/inbox/clear", rt.requireAbility(AbilityWrite, rt.handleInboxClear))
 	mux.HandleFunc("GET /api/v1/inbox/preferences", rt.requireAbility(AbilityRead, rt.handleGetInboxPrefs))
 	mux.HandleFunc("PUT /api/v1/inbox/preferences", rt.requireAbility(AbilityWrite, rt.handlePutInboxPrefs))
+}
+
+func (rt *Router) registerAlertRoutingRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /api/v1/alert-routes", rt.requireAbility(AbilityRead, rt.handleListAlertRoutes))
+	mux.HandleFunc("POST /api/v1/alert-routes", rt.requireAbility(AbilityWrite, rt.handleCreateAlertRoute))
+	mux.HandleFunc("GET /api/v1/alert-routes/preview", rt.requireAbility(AbilityRead, rt.handlePreviewAlertRoutes))
+	mux.HandleFunc("PUT /api/v1/alert-routes/{id}", rt.requireAbility(AbilityWrite, rt.handleUpdateAlertRoute))
+	mux.HandleFunc("DELETE /api/v1/alert-routes/{id}", rt.requireAbility(AbilityWrite, rt.handleDeleteAlertRoute))
 }

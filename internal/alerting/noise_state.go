@@ -233,5 +233,8 @@ func combineGroup(evs []Event) Event {
 	first.Headline = fmt.Sprintf("[FIRING] %d related alerts on %s", len(evs), first.Rule.ResourceID)
 	first.GroupNotices = lines
 	first.GroupCount = len(evs)
+	for _, e := range evs {
+		first.grouped = append(first.grouped, e.Rule)
+	}
 	return first
 }

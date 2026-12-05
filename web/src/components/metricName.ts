@@ -15,6 +15,10 @@ export const METRIC_NAME_LABEL: Record<MetricName, string> = {
   disk_write_bytes: 'Disk write',
   container_restart_count: 'Container restarts',
   build_duration_seconds: 'Build duration',
+  db_connections_total: 'Database connections in use',
+  db_connections_max: 'Database max connections',
+  db_cache_hit_percent: 'Database cache hit ratio (%)',
+  db_long_running_queries: 'Database long running queries',
 }
 
 export const METRIC_NAME_OPTIONS: MetricName[] = [

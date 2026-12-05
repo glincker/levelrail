@@ -38,6 +38,7 @@ Use `npx tsc -b`, not `--noEmit`: the root web tsconfig lists no files, so `--no
 - No em dashes or en dashes anywhere: code, comments, docs, commit messages, PR text. Use commas, periods, colons, or parentheses.
 - Comments default to none. Add one only for a non-obvious why, in one to three lines. Never narrate history or restate the code.
 - Never commit to `main`. Branch, open one PR per coherent change, and say what the PR does not do.
+- One commit per complete user-visible change, with its tests, docs, generated files and review fixes. No separate fix-up, merge or housekeeping commits, and a release branch stays at 10 commits or fewer over `main`. Squash work in progress before pushing.
 - No `any` or `interface{}` in exported Go signatures, and no `any` in TypeScript. Wrap errors with context at package boundaries, and pass a context to every blocking call.
 - User-visible product and binary names come from `internal/brand`, never from string literals.
 - Dashboard strings go through `useTranslation()` and `web/src/locales/en/*.json` (see `docs/i18n.md`). UI icons are `@thesvg/ui-react` glass icons (ADR 053). Styling is Tailwind tokens, not inline styles.

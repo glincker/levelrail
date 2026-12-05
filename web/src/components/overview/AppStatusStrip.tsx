@@ -7,7 +7,6 @@ import {
   ActivityGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
-import { RelativeTime } from '@/components/kit'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { readDismissed, writeDismissed } from '@/lib/appRecommendations'
@@ -18,6 +17,8 @@ import type { DeployAttempt } from '../../types/deployAttempt'
 import { AppHeaderBadges } from '../apps/AppHeaderBadges'
 import { repoLabel } from '../pages/overviewHelpers'
 import { dotClass, stateKey } from './deployState'
+import { LastChange } from './LastChange'
+import type { AppFix } from './pickFix'
 import { AutoUrlInfo } from './AutoUrlInfo'
 import { TagChips } from './TagChips'
 import { UrlLine } from './UrlLine'
@@ -41,11 +42,13 @@ export function AppStatusStrip({
   attempts,
   url,
   attentionCount,
+  fix = null,
 }: Readonly<{
   app: AppDetail
   attempts: DeployAttempt[]
   url: string | null
   attentionCount: number
+  fix?: AppFix | null
 }>) {
   const { t } = useTranslation('appOverview')
   const git = useGitSource(app.name).data
@@ -53,7 +56,8 @@ export function AppStatusStrip({
   const score = useAppHealthScore(app.name).data
   const [dismissed, setDismissed] = useState(() => readDismissed(app.name))
   const latest = attempts.find((a) => a.live) ?? attempts[0]
-  const who = latest?.author ?? latest?.source
+  // Attempts are newest first; the live one can be older than the last change.
+  const newest = attempts[0]
   const hasCheck = Boolean(app.health?.readiness ?? app.health?.liveness)
   const warnings =
     score?.categories.filter((c) => c.status !== 'pass').length ?? 0
@@ -75,10 +79,12 @@ export function AppStatusStrip({
           />
           <AutoUrlInfo appName={app.name} />
         </div>
-        <p className="min-w-0 flex-1 basis-48 truncate text-xs text-muted-foreground">
-          {latest?.commit_message?.split('\n')[0] ??
-            (latest ? t('summary.noMessage') : t('summary.none'))}
-        </p>
+        <LastChange
+          appName={app.name}
+          nodeId={app.node_id}
+          latest={newest}
+          fix={fix}
+        />
       </div>
       <ul
         aria-label={t('status.chips')}
@@ -98,12 +104,6 @@ export function AppStatusStrip({
               />
               <span className="sr-only">{t('status.deploy.title')}: </span>
               {t(`state.${stateKey(latest.status)}`)}
-              <span className="text-muted-foreground tabular-nums">
-                <RelativeTime
-                  at={latest.finished_at ?? latest.started_at}
-                  live
-                />
-              </span>
             </Link>
           </li>
         ) : null}
@@ -179,7 +179,6 @@ export function AppStatusStrip({
             </Badge>
           </li>
         ) : null}
-        {who ? <li className="text-xs text-muted-foreground">{who}</li> : null}
         <li className="contents">
           <TagChips appName={app.name} tags={app.tags} />
         </li>

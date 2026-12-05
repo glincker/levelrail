@@ -430,6 +430,7 @@
         "tags": "Tags",
         "variables": "Variables",
         "sources": "Sources",
+        "updates": "Updates",
         "buildServer": "Build server",
         "pipelines": "Pipelines",
         "approvals": "Approvals",
@@ -467,7 +468,8 @@
         "clusters": "Kubernetes",
         "keys": "Keys and tokens",
         "team": "Team",
-        "auditLog": "Audit log"
+        "auditLog": "Audit log",
+        "incidents": "Incidents"
       }
     },
     "pins": {
@@ -558,6 +560,7 @@
     },
     "nav": {
       "dashboard": "Dashboard",
+      "incidents": "Incidents",
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deployments",
@@ -585,6 +588,7 @@
       "node-providers": "Cloud providers",
       "iam-policies": "IAM policies",
       "models": "AI models",
+      "update-center": "Update center",
       "build-server": "Build server",
       "pipelines": "Pipelines",
       "approvals": "Deploy approvals",
@@ -604,7 +608,8 @@
       "security": "Security",
       "console": "Console",
       "integrations": "Integrations",
-      "integrations-aws-link": "Link AWS account"
+      "integrations-aws-link": "Link AWS account",
+      "service-map": "Service map"
     },
     "quickNav": {
       "label": "Quick navigation (hold L)"

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	goruntime "runtime"
 	"sort"
@@ -118,6 +119,10 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		return nil, fmt.Errorf("docker: new client: %w", err)
 	}
 	hc := probe.HTTPClient()
+	if t, ok := hc.Transport.(*http.Transport); ok {
+		// An idle socket costs goroutines here and in the guard, and redialing a local socket is cheap.
+		t.IdleConnTimeout = envDuration(envIdleConnTimeout, defaultIdleConnTimeout)
+	}
 	guard := &guardTransport{base: hc.Transport, timeout: envDuration(envCallTimeout, defaultCallTimeout)}
 	hc.Transport = guard
 	cli, err := dockerclient.NewClientWithOpts(append(dockerOpts, dockerclient.WithHTTPClient(hc))...)

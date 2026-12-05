@@ -63,7 +63,7 @@ func templatesUsage(prog string) string {
   %[1]s templates get <id> [flags]                     show one entry (built-in or custom), including its full compose.yaml
   %[1]s templates show <id> [flags]                      what a template needs (privileges, ports, secrets) and what Levelrail adds
   %[1]s templates deploy <id> [--name NAME] [flags]     deploy a template's compose.yaml as an app, built-in or custom
-  %[1]s templates install <id|source/name> [--name NAME] [--env K=V] [--domain SVC=HOST]   install a manifest template with its settings
+  %[1]s templates install <id|source/name> [--name NAME] [--env K=V] [--domain SVC=HOST]   install a manifest template with its settings (--protect schedules backups, --dry-run lists them)
   %[1]s templates import <file | -> [--id ID] [--name NAME] [--description TEXT] [flags]   save a compose file as a custom template
   %[1]s templates delete <id> [flags]                    delete a custom template (see "apps save-as-template")
   %[1]s templates service <list|show|validate|install|deploy>   server side catalog verbs; "templates service -h" for details

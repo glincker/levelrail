@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"slices"
 	"sort"
@@ -94,7 +95,7 @@ func (rt *Router) handleGetHub(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	access, err := rt.resolveCallerAccess(r)
+	access, err := rt.hubQueueAccess(r)
 	if err != nil {
 		rt.internalError(w, "api: resolve hub access failed", err)
 		return
@@ -103,7 +104,7 @@ func (rt *Router) handleGetHub(w http.ResponseWriter, r *http.Request) {
 	var rows []hubRow
 	floor := time.Time{}
 	if kind != hubKindPipeline && (status == "" || deployStatus != "") {
-		visible, err := rt.visibleAppNames(r)
+		visible, err := rt.hubVisibleDeployApps(r, access)
 		if err != nil {
 			rt.internalError(w, "api: hub visibility failed", err)
 			return
@@ -116,7 +117,7 @@ func (rt *Router) handleGetHub(w http.ResponseWriter, r *http.Request) {
 		rows = append(rows, got...)
 	}
 	if kind != hubKindDeploy && (status == "" || pipelineStatus != "") {
-		got, scanned, err := rt.hubPipelines(ctx, access, store.PipelineRunFilter{App: app, Status: pipelineStatus}, limit+1, cursorAt, cursorID)
+		got, scanned, err := rt.hubPipelines(ctx, access.canSee, store.PipelineRunFilter{App: app, Status: pipelineStatus}, limit+1, cursorAt, cursorID)
 		if err != nil {
 			rt.internalError(w, "api: hub pipelines failed", err)
 			return
@@ -155,7 +156,10 @@ func (rt *Router) handleGetHub(w http.ResponseWriter, r *http.Request) {
 		last := rows[len(rows)-1]
 		resp.NextCursor = encodeRunCursor(last.at, last.id)
 	}
-	resp.Nodes = rt.hubNodes(ctx, access)
+	if resp.Nodes, err = rt.hubNodes(r, access); err != nil {
+		rt.internalError(w, "api: hub nodes failed", err)
+		return
+	}
 	writeJSON(w, http.StatusOK, resp)
 }
 
@@ -211,7 +215,7 @@ func (rt *Router) hubBuildRuns(ctx context.Context) map[string]store.BuildRun {
 }
 
 // hubPipelines returns up to want readable runs. scanned is the position a capped scan stopped at, zero when it drained.
-func (rt *Router) hubPipelines(ctx context.Context, access callerAccess, f store.PipelineRunFilter, want int, at time.Time, id string) ([]hubRow, time.Time, error) {
+func (rt *Router) hubPipelines(ctx context.Context, canSee func(string) bool, f store.PipelineRunFilter, want int, at time.Time, id string) ([]hubRow, time.Time, error) {
 	if rt.pipelineStore == nil {
 		return nil, time.Time{}, nil
 	}
@@ -231,7 +235,7 @@ func (rt *Router) hubPipelines(ctx context.Context, access callerAccess, f store
 		}
 		for _, row := range page {
 			f.BeforeCreated, f.BeforeID = row.CreatedAt, row.ID
-			if !access.can(AbilityRead, row.AppName) {
+			if !canSee(row.AppName) {
 				continue
 			}
 			jobs, err := rt.pipelineStore.ListPipelineJobs(ctx, row.ID)
@@ -254,16 +258,39 @@ func (rt *Router) hubPipelines(ctx context.Context, access callerAccess, f store
 	return out, scanned, nil
 }
 
-// hubNodes lists build nodes only for callers who can read the runner list; last build apps are cut to readable ones.
-func (rt *Router) hubNodes(ctx context.Context, access callerAccess) []buildRunnerResource {
-	if !hasAbility(access.abilities, AbilityRead) {
-		return []buildRunnerResource{}
+// hubVisibleDeployApps is visibleAppNames minus what an agent without production reach may not see.
+func (rt *Router) hubVisibleDeployApps(r *http.Request, access hubqAccess) ([]string, error) {
+	names, err := rt.visibleAppNames(r)
+	if err != nil {
+		return nil, err
 	}
-	nodes := rt.buildRunnersView(ctx).Runners
-	for i := range nodes {
-		if nodes[i].LastBuildApp != "" && !access.can(AbilityRead, nodes[i].LastBuildApp) {
-			nodes[i].LastBuildApp, nodes[i].LastBuildStat, nodes[i].LastBuildAt = "", "", nil
+	if _, limited := rt.restrictedAgent(r); !limited {
+		return names, nil
+	}
+	if names == nil {
+		svcs, err := rt.apps.ListDesiredServices(r.Context())
+		if err != nil {
+			return nil, fmt.Errorf("api: hub list apps: %w", err)
 		}
+		for _, s := range svcs {
+			names = append(names, s.Name)
+		}
+		names = append(names, visibleStackNames(svcs, access.canSee)...)
 	}
-	return nodes
+	// Non nil even when empty: nil would lift the store filter.
+	return slices.DeleteFunc(append([]string{}, names...), func(n string) bool { return !access.canSee(n) }), nil
+}
+
+// hubNodes lists build nodes only for callers who can read the runner list; last build apps are cut to visible ones.
+func (rt *Router) hubNodes(r *http.Request, visible hubqAccess) ([]buildRunnerResource, error) {
+	_, _, abilities, err := rt.callerPrincipal(r)
+	if err != nil {
+		return nil, fmt.Errorf("api: hub nodes caller: %w", err)
+	}
+	if !hasAbility(abilities, AbilityRead) {
+		return []buildRunnerResource{}, nil
+	}
+	nodes := rt.buildRunnersView(r.Context()).Runners
+	hideUnseenLastBuilds(nodes, visible.canSee)
+	return nodes, nil
 }

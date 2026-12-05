@@ -1,0 +1,79 @@
+{
+  "tab": "Roteamento",
+  "title": "Roteamento de alertas",
+  "any": "Qualquer",
+  "disabledName": "{{name}} (desativado)",
+  "rules": {
+    "firstMatch": "A primeira rota correspondente vence, a menos que esteja definida para continuar.",
+    "additive": "Rotas adicionam destinos. Elas nunca substituem o canal próprio de uma regra.",
+    "ownDisabled": "Uma regra com o canal próprio desativado fica silenciosa e as rotas não se aplicam a ela.",
+    "noRetry": "Um canal roteado em horário de silêncio ou acima do limite de taxa é ignorado e o alerta não é reenviado."
+  },
+  "match": {
+    "app": "Aplicativo",
+    "project": "Projeto",
+    "team": "Equipe",
+    "severity": "Severidade",
+    "kind": "Tipo de regra"
+  },
+  "severity": {
+    "info": "Informação",
+    "warning": "Aviso",
+    "critical": "Crítico"
+  },
+  "list": {
+    "new": "Nova rota",
+    "addChannel": "Adicione primeiro um canal de notificação",
+    "empty": "Ainda não há rotas. Os alertas vão apenas para o canal próprio de cada regra.",
+    "default": "padrão",
+    "off": "desligada",
+    "to": "para {{channel}}",
+    "defaultMatch": "Vale quando um alerta não chegaria a nenhum canal",
+    "matchesAll": "Todos os alertas",
+    "moveUp": "Mover {{name}} para cima",
+    "moveDown": "Mover {{name}} para baixo",
+    "edit": "Editar",
+    "editNamed": "Editar {{name}}",
+    "delete": "Excluir",
+    "deleteNamed": "Excluir {{name}}",
+    "deleteConsequence": "Alertas correspondentes deixam de ir para o canal desta rota."
+  },
+  "form": {
+    "newTitle": "Nova rota",
+    "editTitle": "Editar rota",
+    "name": "Nome",
+    "channel": "Enviar ao canal",
+    "teamFromApp": "Do aplicativo",
+    "enabled": "Ativada",
+    "continue": "Continuar nas rotas seguintes",
+    "default": "Rota padrão (sem filtros)",
+    "defaultName": "Padrão para {{channel}}",
+    "suggestedName": "{{match}} para {{channel}}",
+    "cancel": "Cancelar",
+    "save": "Salvar rota",
+    "saving": "Salvando",
+    "saved": "Rota salva"
+  },
+  "preview": {
+    "title": "Quem receberia",
+    "noApp": "Sem aplicativo (nó ou plataforma)",
+    "ownChannel": "Canal próprio da regra",
+    "noOwnChannel": "Nenhum",
+    "run": "Pré-visualizar",
+    "hint": "Nada é enviado. Usa apenas rotas salvas; silêncios, horários de silêncio e limites de taxa não são aplicados.",
+    "via": "via {{route}}",
+    "ownReceives": "{{name}} recebe como canal próprio da regra.",
+    "ownDisabled": "Ninguém: o canal próprio {{name}} está desativado, então a regra fica silenciosa.",
+    "inboxOnly": "Nenhum canal receberia. Chega apenas à caixa de entrada.",
+    "deliver": "Também entregue a",
+    "skipped": "Ignorados"
+  },
+  "reason": {
+    "route": "rota correspondente",
+    "default": "rota padrão",
+    "channel_disabled": "canal desativado",
+    "channel_missing": "canal não existe mais",
+    "channel_other_project": "canal pertence a outro projeto",
+    "duplicate_channel": "canal já recebe"
+  }
+}

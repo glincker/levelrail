@@ -219,6 +219,7 @@
     }
   },
   "strip": {
+    "unchecked": "Не всё удалось проверить, состояние неизвестно",
     "nodeOffline_one": "Узел {{names}} офлайн",
     "nodeOffline_few": "Узлов офлайн: {{count}}: {{names}}",
     "nodeOffline_many": "Узлов офлайн: {{count}}: {{names}}",
@@ -506,5 +507,8 @@
       "turnOff": "Отключить",
       "copy": "Копировать команду"
     }
+  },
+  "staleData": {
+    "showing": "Не удалось обновить. Показаны данные от {{time}}."
   }
 }

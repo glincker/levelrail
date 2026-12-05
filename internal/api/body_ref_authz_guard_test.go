@@ -40,6 +40,8 @@ var bodyRefAuthzAllowlist = map[string]string{ //nolint:gosec // reasons, not cr
 	"handleDeployK8sApp":        "route is AbilityRoot only; app is a workload name on an external cluster, not a Levelrail app, and pull_secret is resolved inside the named cluster",
 	"bulkRollback":              "applyBulkOne authorizes each app with the deploy ability (p.allowed) before runBulkAction, and the single-app rollback handler it calls reads no body refs",
 	"handleGetMongoCollections": "the database query value names a logical Mongo database inside the instance, not a Levelrail resource; the route is gated by requireAbilityForDatabase on {name}",
+	"parseHubQueueFilter":       "pure parser; handleGetHubQueue drops every row the caller cannot see, so the query only narrows",
+	"planRepairRedeploy":        "the app is the authorized {name}; the redeploy comes from its own history and is read through callAsCaller",
 	"writeAlertHistory":         "every row is filtered through scopedAppVisibility; the app query only narrows the list",
 }
 

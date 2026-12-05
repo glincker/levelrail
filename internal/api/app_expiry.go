@@ -658,6 +658,10 @@ func (rt *Router) stopExpiredApp(ctx context.Context, st appExpiryStore, e store
 	if ok, err := st.MarkAppExpiry(ctx, e, e.NotifiedAt, stamp, stoppedBy, ""); err != nil || !ok {
 		return false, err
 	}
+	// A sleeping app counts as already stopped, so its mark goes too.
+	if err := rt.endSleepOnHandStop(ctx, e.AppName); err != nil {
+		return false, errors.Join(err, st.UnstampAppExpiryStop(ctx, e.AppName, stamp))
+	}
 	if stoppedBy == "sweep" {
 		if err := rt.apps.UpdateServiceSuspended(ctx, e.AppName, true); err != nil {
 			if uerr := st.UnstampAppExpiryStop(ctx, e.AppName, stamp); uerr != nil {

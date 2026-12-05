@@ -1,0 +1,32 @@
+{
+  "title": "Sleep schedules",
+  "rules": "A schedule runs with the current permissions of the person or token that created it. It never wakes anything that was stopped by hand. Apps need sleep when idle turned on.",
+  "loading": "Loading schedules...",
+  "empty": "No schedules yet.",
+  "preset": {
+    "nights": "Nights",
+    "weekends": "Weekends"
+  },
+  "form": {
+    "label": "New sleep schedule",
+    "preset": "Preset",
+    "name": "Name",
+    "sleepCron": "Sleep (cron)",
+    "wakeCron": "Wake (cron)",
+    "timezone": "Timezone",
+    "apps": "Apps",
+    "databases": "Databases",
+    "create": "Create schedule"
+  },
+  "row": {
+    "sleep": "Sleep {{cron}}",
+    "wake": "Wake {{cron}}",
+    "nextSleep": "Next sleep {{time}}",
+    "nextWake": "Next wake {{time}}",
+    "lastResult": "Last run: {{result}}",
+    "delete": "Delete",
+    "confirm": "Confirm delete",
+    "deleteLabel": "Delete schedule {{name}}",
+    "confirmLabel": "Confirm delete of schedule {{name}}"
+  }
+}

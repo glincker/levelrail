@@ -158,6 +158,8 @@ type gitSourceResource struct {
 	// TagPattern and BranchPattern narrow which refs deploy, set via the same route.
 	TagPattern    string `json:"tag_pattern"`
 	BranchPattern string `json:"branch_pattern"`
+	// DependencyFilter skips pushes that touch nothing the app depends on.
+	DependencyFilter bool `json:"dependency_filter"`
 	// AppAuth is false when a team scoped caller set the source, so
 	// background flows never clone it with the GitHub App.
 	AppAuth bool `json:"app_auth"`
@@ -228,6 +230,7 @@ func toGitSourceResource(g store.GitSource, hasToken bool, webhookURL string) gi
 		ReportStatus:           g.ReportStatus,
 		WaitForCI:              g.WaitForCI,
 		CIRequiredChecks:       nonNilPaths(g.CIRequiredChecks),
+		DependencyFilter:       g.DependencyFilter,
 		TagPattern:             g.TagPattern,
 		BranchPattern:          g.BranchPattern,
 		ConnectionID:           g.ConnectionID,

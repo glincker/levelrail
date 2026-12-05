@@ -134,5 +134,26 @@
       "addLabel": "{{host}} zur Zulassungsliste hinzufügen",
       "truncated": "{{hidden}} weitere Namen nicht angezeigt."
     }
-  }
+  },
+  "serviceMap": {
+    "title": "Service-Karte",
+    "description": "Aufrufe zwischen deinen Apps, aus gespeicherten Traces.",
+    "window": "Zeitfenster",
+    "loadError": "Die Service-Karte konnte nicht geladen werden.",
+    "empty": "In diesem Zeitfenster wurden keine Aufrufe zwischen Apps gesehen. Das sagt nichts über den Zustand aus.",
+    "truncated": "Nur die neuesten {{limit}} eingehenden Spans wurden gelesen, die Werte sind eine Stichprobe.",
+    "note": "Eine Verbindung braucht Tracing in beiden Apps und die Weitergabe des Trace-Kontexts. Apps ohne Leserecht werden ausgelassen.",
+    "from": "Aufrufer",
+    "to": "Ziel",
+    "calls": "Aufrufe",
+    "errorShare": "Fehleranteil",
+    "p95": "p95-Latenz",
+    "stateLabel": "Status",
+    "state": {
+      "ok": "Keine Fehler gesehen",
+      "errors": "Fehler",
+      "unknown": "Unbekannt"
+    }
+  },
+  "serviceMapLink": "Service-Karte"
 }

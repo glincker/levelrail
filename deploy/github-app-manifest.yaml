@@ -24,10 +24,9 @@ default_permissions:
   checks: write
   pull_requests: write
 
-# default_events: webhook event types the App would subscribe to. Empty
-# on purpose: this control plane has no route that handles a webhook
-# delivery yet (internal/githubapp's own package doc comment), so the
-# hook stays registered-but-inactive regardless of what's listed here.
-# Safe to populate ahead of that work landing; it has no effect on its
-# own until the receiving route exists too.
-default_events: []
+# default_events: webhook event types the App subscribes to. The App's own
+# webhook (/api/v1/github-app/webhook) acts only on check re-run requests;
+# any other event listed here is acknowledged and dropped.
+default_events:
+  - check_run
+  - check_suite

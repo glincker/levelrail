@@ -979,5 +979,32 @@
       "health_liveness_timeout": "Liveness timeout",
       "health_liveness_failures": "Liveness failure threshold"
     }
+  },
+  "delivery": {
+    "title": "Delivery metrics",
+    "window": "Window",
+    "unknown": "Unknown",
+    "failed": "Could not load delivery metrics.",
+    "truncated": "Older deploys were left out. Counted since {{date}}.",
+    "samples_one": "{{count}} sample",
+    "samples_other": "{{count}} samples",
+    "perDay": "{{value}} per day",
+    "frequency": "Deploy frequency",
+    "leadTime": "Lead time",
+    "failureRate": "Change failure rate",
+    "restore": "Time to restore",
+    "windows": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "reason": {
+      "no_finished_deploys": "No finished deploys",
+      "not_enough_samples": "Not enough samples",
+      "commit_time_unknown": "Commit time not recorded",
+      "no_failures": "No failed changes",
+      "not_restored_yet": "Not restored yet",
+      "window_too_short": "Window too short"
+    }
   }
 }

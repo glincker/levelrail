@@ -54,7 +54,8 @@
     "dbSize": "データベースサイズ",
     "cacheHit": "キャッシュヒット率",
     "deadlocks": "デッドロック",
-    "rows": "挿入・更新・削除された行"
+    "rows": "挿入・更新・削除された行",
+    "longQueries": "長時間実行クエリ"
   },
   "series": {
     "cpu": "CPU",
@@ -63,7 +64,11 @@
     "received": "受信",
     "sent": "送信",
     "read": "読み取り",
-    "write": "書き込み"
+    "write": "書き込み",
+    "inUse": "使用中",
+    "max": "上限",
+    "hitRate": "ヒット率",
+    "longRunning": "長時間実行"
   },
   "states": {
     "stopped": {
@@ -124,7 +129,9 @@
       "holdFor": "{{value}}継続",
       "connections": "接続の{{value}}%超",
       "backupWindow": "{{value}}バックアップなし",
-      "unprotected": "{{value}} MB超で未保護"
+      "unprotected": "{{value}} MB超で未保護",
+      "cacheHit": "キャッシュヒット {{value}}% 未満",
+      "longQueries": "長時間クエリ {{value}} 件以上"
     }
   }
 }

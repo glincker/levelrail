@@ -167,6 +167,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsStatus(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "diagnose":
 		return runAppsDiagnose(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "repair":
+		return runAppsRepair(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "preflight":
 		return runAppsPreflight(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "resource-recommendation":
@@ -427,6 +429,7 @@ func appsUsage(prog string) string {
   %[1]s apps tree <name> [flags]     show what an app consists of as a tree (--watch to redraw)
   %[1]s apps status <name> [flags]   show an app's current reconcile conditions
   %[1]s apps diagnose <name> [--deploy ID] [--apply-fix N] [flags]   explain a failed deploy or crashloop, optionally apply a fix
+  %[1]s apps repair <name> [--session ID] [--approve N] [flags]   propose and apply a fix for a failed deploy
   %[1]s apps preflight <name> [--require-env A,B] [flags]   run pre-deploy checks (DNS, ports, disk, image, env)
   %[1]s apps resource-recommendation <name> [flags]   suggest memory/CPU limits from historical usage
   %[1]s apps cost <name> [flags]   estimate what this app's CPU/memory would cost under reference providers (not a real bill)

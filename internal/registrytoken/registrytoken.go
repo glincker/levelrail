@@ -11,6 +11,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // Preset names stored in registry_credentials.preset.
@@ -61,10 +63,13 @@ type Minter interface {
 // bounds a token whose expiry cannot be read from the provider response.
 func DefaultMinters(fallbackTTL time.Duration) map[string]Minter {
 	client := &http.Client{Timeout: 20 * time.Second}
+	// Private ranges stay reachable for registries behind a private endpoint.
+	exchange := netguard.NewClientPrivateNetworks()
+	exchange.Timeout = client.Timeout
 	return map[string]Minter{
 		PresetECR:              &ECR{Client: client},
 		PresetArtifactRegistry: &ArtifactRegistry{Client: client},
-		PresetACR:              &ACR{Client: client, FallbackTTL: fallbackTTL},
+		PresetACR:              &ACR{Client: exchange, FallbackTTL: fallbackTTL},
 	}
 }
 

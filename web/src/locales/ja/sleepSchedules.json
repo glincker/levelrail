@@ -1,0 +1,32 @@
+{
+  "title": "スリープスケジュール",
+  "rules": "スケジュールは作成したユーザーまたはトークンの現在の権限で実行されます。手動で停止したものは起動しません。アプリはアイドル時スリープを有効にする必要があります。",
+  "loading": "スケジュールを読み込み中...",
+  "empty": "スケジュールはまだありません。",
+  "preset": {
+    "nights": "夜間",
+    "weekends": "週末"
+  },
+  "form": {
+    "label": "新しいスリープスケジュール",
+    "preset": "プリセット",
+    "name": "名前",
+    "sleepCron": "スリープ (cron)",
+    "wakeCron": "起動 (cron)",
+    "timezone": "タイムゾーン",
+    "apps": "アプリ",
+    "databases": "データベース",
+    "create": "スケジュールを作成"
+  },
+  "row": {
+    "sleep": "スリープ {{cron}}",
+    "wake": "起動 {{cron}}",
+    "nextSleep": "次回スリープ {{time}}",
+    "nextWake": "次回起動 {{time}}",
+    "lastResult": "前回の実行: {{result}}",
+    "delete": "削除",
+    "confirm": "削除を確定",
+    "deleteLabel": "スケジュール {{name}} を削除",
+    "confirmLabel": "スケジュール {{name}} の削除を確定"
+  }
+}

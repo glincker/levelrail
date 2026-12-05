@@ -94,6 +94,8 @@ type pipelineRunResource struct {
 	CommitSHA    string            `json:"commit_sha,omitempty"`
 	Inputs       map[string]string `json:"inputs,omitempty"`
 	// PayloadBytes and PayloadType describe the webhook body a run received.
+	// RerunNote says why this run repeats an earlier one.
+	RerunNote    string            `json:"rerun_note,omitempty"`
 	PayloadBytes int               `json:"payload_bytes,omitempty"`
 	PayloadType  string            `json:"payload_type,omitempty"`
 	Status       string            `json:"status"`
@@ -282,7 +284,7 @@ func toRunResource(r store.PipelineRun, pipelineName string) pipelineRunResource
 		ID: r.ID, PipelineID: r.PipelineID, PipelineName: pipelineName, App: r.AppName, Number: r.Number, Trigger: r.TriggerKind,
 		Actor: r.TriggerActor, Ref: r.Ref, CommitSHA: r.CommitSHA, Status: r.Status, Reason: r.Reason,
 		CreatedAt: r.CreatedAt, StartedAt: r.StartedAt, FinishedAt: r.FinishedAt,
-		Isolation: r.Isolation, PRNumber: r.PRNumber,
+		Isolation: r.Isolation, PRNumber: r.PRNumber, RerunNote: r.RerunNote,
 	}
 	_ = json.Unmarshal([]byte(r.InputsJSON), &res.Inputs)
 	res.PayloadBytes, res.PayloadType = len(r.TriggerPayload), r.TriggerContentType

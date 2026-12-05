@@ -6,6 +6,7 @@ const (
 	KeyDatabaseStatsSizeInterval = "databases.stats_size_interval_seconds"
 	KeyDatabaseStatsMaxDatabases = "databases.stats_max_databases"
 	KeyDatabaseStatsTimeout      = "databases.stats_timeout_seconds"
+	KeyDatabaseStatsLongQuery    = "databases.stats_long_query_seconds"
 )
 
 func init() {
@@ -29,4 +30,9 @@ func init() {
 		Title:       "Database statistics timeout",
 		Description: "Seconds one statistics query may run inside a database container before it is cancelled, from 1 to 120. A saved change applies on the next sample.",
 	}, 1, 120)
+	registerLimit(Definition{
+		Key: KeyDatabaseStatsLongQuery, Category: CategoryObservability, Default: "60", Env: "APP_DB_STATS_LONG_QUERY_SECONDS", Apply: ApplyLive,
+		Title:       "Long running query threshold",
+		Description: "Seconds an active statement must run before a Postgres sample counts it as long running, from 1 to 86400. Only the count is stored.",
+	}, 1, 86400)
 }

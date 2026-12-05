@@ -134,5 +134,26 @@
       "addLabel": "Ajouter {{host}} à la liste autorisée",
       "truncated": "{{hidden}} autres noms non affichés."
     }
-  }
+  },
+  "serviceMap": {
+    "title": "Carte des services",
+    "description": "Appels entre vos applications, observés dans les traces enregistrées.",
+    "window": "Période",
+    "loadError": "Impossible de charger la carte des services.",
+    "empty": "Aucun appel entre applications sur cette période. Cela n'indique pas leur état de santé.",
+    "truncated": "Seuls les {{limit}} spans entrants les plus récents ont été lus, ces chiffres sont un échantillon.",
+    "note": "Un lien nécessite le traçage des deux applications et la propagation du contexte de trace. Les applications que vous ne pouvez pas lire sont omises.",
+    "from": "Appelant",
+    "to": "Appelé",
+    "calls": "Appels",
+    "errorShare": "Taux d'erreur",
+    "p95": "Latence p95",
+    "stateLabel": "État",
+    "state": {
+      "ok": "Aucune erreur vue",
+      "errors": "Erreurs",
+      "unknown": "Inconnu"
+    }
+  },
+  "serviceMapLink": "Carte des services"
 }

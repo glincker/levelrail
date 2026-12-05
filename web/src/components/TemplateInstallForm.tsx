@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
+import { TemplateProtectSection } from './templates/TemplateProtectSection'
 
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,39}$/
 
@@ -30,10 +31,21 @@ export function TemplateInstallForm({
   const [env, setEnv] = useState<Record<string, string>>({})
   const [domains, setDomains] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
+  const [protect, setProtect] = useState(false)
+  const [targetId, setTargetId] = useState('')
 
   const prompts = manifest.env ?? []
   const asked = prompts.filter((p) => !p.generate)
   const generated = prompts.filter((p) => p.generate)
+
+  const pick = (m: Record<string, string>) =>
+    Object.fromEntries(Object.entries(m).filter(([, v]) => v.trim() !== ''))
+  const input = () => ({
+    name: name || undefined,
+    env: pick(env),
+    domains: pick(domains),
+    protect: protect ? { target_id: targetId || undefined } : undefined,
+  })
 
   const submit = () => {
     if (name && !NAME_PATTERN.test(name)) {
@@ -48,26 +60,38 @@ export function TemplateInstallForm({
       return
     }
     setError(null)
-    const pick = (m: Record<string, string>) =>
-      Object.fromEntries(Object.entries(m).filter(([, v]) => v.trim() !== ''))
-    install.mutate(
-      { name: name || undefined, env: pick(env), domains: pick(domains) },
-      {
-        onSuccess: (res) => {
-          toast.add({
-            title: t('install.success', { app: res.app_id }),
-            type: 'success',
+    install.mutate(input(), {
+      onSuccess: (res) => {
+        const missed = (res.protection?.items ?? []).filter(
+          (i) => i.status !== 'created',
+        )
+        // No items and no target outcome means the server never got to scheduling.
+        const report = res.protection
+        const unreported =
+          protect &&
+          (!report ||
+            (!report.items?.length && !report.target && !report.target_gap))
+        toast.add({
+          title: t('install.success', { app: res.app_id }),
+          description: unreported
+            ? (report?.notes?.[0] ?? t('protect.unreported'))
+            : missed.length
+              ? t('protect.missed', {
+                  count: missed.length,
+                  reason: missed[0]?.reason ?? '',
+                })
+              : undefined,
+          type: unreported || missed.length ? 'warning' : 'success',
+        })
+        const first = res.services[0]
+        if (first) {
+          void navigate({
+            to: '/apps/$name/services',
+            params: { name: first.name },
           })
-          const first = res.services[0]
-          if (first) {
-            void navigate({
-              to: '/apps/$name/services',
-              params: { name: first.name },
-            })
-          }
-        },
+        }
       },
-    )
+    })
   }
 
   return (
@@ -157,6 +181,14 @@ export function TemplateInstallForm({
           <FieldHint>{d.description ?? t('install.domainHint')}</FieldHint>
         </Field>
       ))}
+      <TemplateProtectSection
+        templateId={manifest.id}
+        enabled={protect}
+        onEnabledChange={setProtect}
+        targetId={targetId}
+        onTargetChange={setTargetId}
+        input={input}
+      />
       {error || install.isError ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />

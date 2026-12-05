@@ -91,6 +91,17 @@ func pitrRestoreMode(engine string) string {
 	return pitrRestoreModeInPlace
 }
 
+func (rt *Router) pitrRestoreModes(db *store.DesiredDatabase) []string {
+	if isMySQLFamilyEngine(db.Engine) {
+		return []string{pitrRestoreModeNewDatabase}
+	}
+	modes := []string{pitrRestoreModeInPlace}
+	if _, ok := rt.pitrRestoreRunner.(PostgresPITRCloneRunner); ok && rt.isLocalNode(db.NodeID) {
+		modes = append(modes, pitrRestoreModeNewDatabase)
+	}
+	return modes
+}
+
 func isMySQLFamilyEngine(engine string) bool {
 	return engine == store.EngineMySQL || engine == store.EngineMariaDB
 }
@@ -124,13 +135,15 @@ type baseBackupHistoryResource struct {
 type pitrStatusResource struct {
 	Engine string `json:"engine"`
 	// RestoreMode is in_place (Postgres) or new_database (MySQL, MariaDB).
-	RestoreMode   string `json:"restore_mode"`
-	Enabled       bool   `json:"enabled"`
-	EnabledAt     string `json:"enabled_at,omitempty"`
-	HasBaseBackup bool   `json:"has_base_backup"`
-	WindowStart   string `json:"window_start,omitempty"`
-	WindowEnd     string `json:"window_end,omitempty"`
-	WindowError   string `json:"window_error,omitempty"`
+	RestoreMode string `json:"restore_mode"`
+	// RestoreModes lists every mode a restore of this database accepts.
+	RestoreModes  []string `json:"restore_modes"`
+	Enabled       bool     `json:"enabled"`
+	EnabledAt     string   `json:"enabled_at,omitempty"`
+	HasBaseBackup bool     `json:"has_base_backup"`
+	WindowStart   string   `json:"window_start,omitempty"`
+	WindowEnd     string   `json:"window_end,omitempty"`
+	WindowError   string   `json:"window_error,omitempty"`
 	// BaseBackupSchedule and BaseBackupTargetID describe the independent base
 	// backup cron; empty means a base backup follows each scheduled dump.
 	BaseBackupSchedule string `json:"base_backup_schedule,omitempty"`
@@ -334,6 +347,7 @@ func (rt *Router) handleGetPITRStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	resource.Engine = db.Engine
 	resource.RestoreMode = pitrRestoreMode(db.Engine)
+	resource.RestoreModes = rt.pitrRestoreModes(db)
 	if db.PITREnabled && windows != nil {
 		hasBaseBackup, start, end, err := windows.WindowBounds(r.Context(), name, databaseContainerName(name))
 		if err != nil {
@@ -430,7 +444,7 @@ func (rt *Router) handleListBaseBackupHistory(w http.ResponseWriter, r *http.Req
 type triggerPITRRestoreRequest struct {
 	BaseBackupID string `json:"base_backup_id"`
 	TargetTime   string `json:"target_time"`
-	// RestoreAs names the new database a MySQL or MariaDB restore creates; Postgres restores in place and ignores it.
+	// RestoreAs names a new database to restore into. Required for MySQL and MariaDB; Postgres restores in place without it.
 	RestoreAs string `json:"restore_as,omitempty"`
 }
 
@@ -474,6 +488,11 @@ func (rt *Router) handleTriggerPITRRestore(w http.ResponseWriter, r *http.Reques
 	target, err := time.Parse(time.RFC3339, req.TargetTime)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "target_time must be an RFC3339 timestamp")
+		return
+	}
+
+	if req.RestoreAs != "" {
+		rt.handlePostgresPITRClone(w, r, db, req, target)
 		return
 	}
 

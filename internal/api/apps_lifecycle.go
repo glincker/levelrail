@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/store"
@@ -106,6 +107,10 @@ func (rt *Router) handleStopApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: stop app failed", err, slog.String("name", name))
 		return
 	}
+	if err := rt.endSleepOnHandStop(r.Context(), name); err != nil {
+		rt.internalError(w, "api: stop app: clear sleep", err, slog.String("name", name))
+		return
+	}
 	// A stop on a reachable node needs no row; a queued one does, so history matches intent.
 	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.offlineNodeFor(r.Context(), *svc) != nil {
 		rt.recordPendingAttempt(r.Context(), *svc, svc.Image, store.DeployAttemptSourceStop)
@@ -154,4 +159,50 @@ func (rt *Router) handleStartApp(w http.ResponseWriter, r *http.Request) {
 
 	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventResume, Title: "Started"})
 	rt.reloadAndWriteApp(w, r, name, "start app")
+}
+
+// endSleepOnHandStop turns a sleeping app into a stopped one, so no later wake starts it again.
+func (rt *Router) endSleepOnHandStop(ctx context.Context, name string) error {
+	if rt.appSleep == nil {
+		return nil
+	}
+	a, err := rt.appSleep.GetAppSleep(ctx, name)
+	if err != nil || !a.Sleeping {
+		return err
+	}
+	return rt.appSleep.SetAppSleeping(ctx, name, false, time.Now())
+}
+
+// wakeHold names why name must stay down: an expiry stopped it or a move owns it. Empty code allows.
+func (rt *Router) wakeHold(ctx context.Context, name string) (code, detail string, err error) {
+	if st, ok := rt.apps.(appExpiryStore); ok {
+		e, err := st.GetAppExpiry(ctx, name)
+		if err != nil {
+			return "", "", err
+		}
+		if e != nil && e.StoppedAt != "" && e.KeptReason == "" {
+			return "expired", "the app expired; clear or extend its expiry, then start it", nil
+		}
+	}
+	const moving = "a move of this app is in progress"
+	if rt.appVolumeMoves != nil {
+		moves, err := rt.appVolumeMoves.ListAppVolumeMoves(ctx, name)
+		if err != nil {
+			return "", "", err
+		}
+		// Newest first; an older row left running by a crash is superseded.
+		if len(moves) > 0 && moves[0].Status == store.BackupStatusRunning {
+			return "move_in_progress", moving, nil
+		}
+	}
+	if rt.multiNode != nil {
+		moves, err := rt.multiNode.store.ListNodeMoves(ctx, store.NodeMoveFilter{Kind: store.NodeMoveKindApp, Resource: name, Status: store.NodeMoveStatusRunning, Limit: 1})
+		if err != nil {
+			return "", "", err
+		}
+		if len(moves) > 0 {
+			return "move_in_progress", moving, nil
+		}
+	}
+	return "", "", nil
 }

@@ -969,5 +969,32 @@
       "health_liveness_timeout": "存活检查超时",
       "health_liveness_failures": "存活检查失败阈值"
     }
+  },
+  "delivery": {
+    "title": "交付指标",
+    "window": "时间范围",
+    "unknown": "未知",
+    "failed": "无法加载交付指标。",
+    "truncated": "较早的部署未计入。统计起始于 {{date}}。",
+    "samples_one": "{{count}} 个样本",
+    "samples_other": "{{count}} 个样本",
+    "perDay": "每天 {{value}}",
+    "frequency": "部署频率",
+    "leadTime": "变更前置时间",
+    "failureRate": "变更失败率",
+    "restore": "恢复时间",
+    "windows": {
+      "7d": "7 天",
+      "30d": "30 天",
+      "90d": "90 天"
+    },
+    "reason": {
+      "no_finished_deploys": "没有已完成的部署",
+      "not_enough_samples": "样本不足",
+      "commit_time_unknown": "未记录提交时间",
+      "no_failures": "没有失败的变更",
+      "not_restored_yet": "尚未恢复",
+      "window_too_short": "时间范围过短"
+    }
   }
 }

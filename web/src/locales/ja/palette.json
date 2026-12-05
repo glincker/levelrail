@@ -143,6 +143,7 @@
       "nav-functions": "常駐するアプリなしで動作する、小さな関数です。",
       "nav-projects": "アプリと環境を、プロジェクトでグループ化します。",
       "nav-pipelines": "リリースを、段階を踏んでプロモートします。",
+      "nav-update-center": "保留中の更新を種類別に、リスクと戻し方とともに表示します。",
       "nav-build-server": "ホスティングせずにリポジトリのパイプラインを実行します。",
       "nav-usage": "アプリごとのリソース使用量とコストです。",
       "nav-costs": "支出の推移を確認します。",
@@ -198,7 +199,8 @@
       "action-mail-webmail": "新しいタブでWebメールを開きます。",
       "action-mail-queue": "送信メールのキューを開きます。",
       "settings-addons": "追加言語など、インストール済みのアドオンパックです。",
-      "settings-agents": "AI エージェントの ID、トークン、接続。"
+      "settings-agents": "AI エージェントの ID、トークン、接続。",
+      "nav-service-map": "保存されたトレースから見た、アプリ間の呼び出しです。"
     },
     "logs": "ログ",
     "deploys": "デプロイ",

@@ -103,6 +103,10 @@ type gitHubAppStatusResource struct {
 	// discovering a domain mismatch only after GitHub redirects back to
 	// an address that isn't this running instance.
 	BaseURL string `json:"base_url,omitempty"`
+	// WebhookURL is where the App's own webhook must point for check re-runs.
+	WebhookURL string `json:"webhook_url,omitempty"`
+	// WebhookReady reports a stored signing secret, not GitHub's active toggle.
+	WebhookReady bool `json:"webhook_ready"`
 }
 
 // handleGetGitHubAppStatus handles GET /api/v1/github-app: the
@@ -136,6 +140,13 @@ func (rt *Router) handleGetGitHubAppStatus(w http.ResponseWriter, r *http.Reques
 		InstanceURL: conn.InstanceURL,
 		CreatedAt:   conn.CreatedAt,
 		BaseURL:     baseURL,
+	}
+	if baseURL != "" {
+		resource.WebhookURL = baseURL + githubHookPath
+	}
+	if rt.githubAppSecrets != nil {
+		secret, _, err := rt.githubAppWebhookSecret(ctx)
+		resource.WebhookReady = err == nil && secret != ""
 	}
 	if conn.InstallationID != nil {
 		resource.Installed = true

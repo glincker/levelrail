@@ -153,6 +153,8 @@ export function createResources(op: Bind) {
       appChanges: op("handleAppChanges"),
       /** Read-only "what this would cost elsewhere" estimate (cost_estimate.go): compares the app's declared or obse... Requires `read`. GET /api/v1/apps/{name}/cost-estimate */
       appCostEstimate: op("handleAppCostEstimate"),
+      /** App Delivery Metrics Requires `read`. GET /api/v1/apps/{name}/delivery-metrics */
+      appDeliveryMetrics: op("handleAppDeliveryMetrics"),
       /** App Egress Log Requires `read`. GET /api/v1/apps/{name}/egress-log */
       appEgressLog: op("handleAppEgressLog"),
       /** App Egress Report Requires `read`. GET /api/v1/apps/{name}/egress-report */
@@ -201,6 +203,8 @@ export function createResources(op: Bind) {
       applyTemplateUpgrade: op("handleApplyTemplateUpgrade"),
       /** Approve Preview Environment Requires `write:sensitive`. POST /api/v1/apps/{name}/previews/{number}/approve */
       approvePreviewEnvironment: op("handleApprovePreviewEnvironment"),
+      /** Approving also needs whatever ability each change needs, checked by the route that makes it. Requires `deploy`. POST /api/v1/apps/{name}/repairs/{id}/approve */
+      approveRepair: op("handleApproveRepair"),
       /** Apps Sleep Overview Requires `read`. GET /api/v1/apps/sleep/overview */
       appsSleepOverview: op("handleAppsSleepOverview"),
       /** Attach App Integration Requires `write:sensitive`. POST /api/v1/apps/{name}/integrations */
@@ -289,6 +293,8 @@ export function createResources(op: Bind) {
       clonePreview: op("handleClonePreview"),
       /** Close App LAN Requires `write:sensitive`. DELETE /api/v1/apps/{name}/open-network */
       closeAppLAN: op("handleCloseAppLAN"),
+      /** Close Repair Requires `deploy`. POST /api/v1/apps/{name}/repairs/{id}/close */
+      closeRepair: op("handleCloseRepair"),
       /** Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler. Requires `write`. DELETE /api/v1/apps/{name}/compose */
       composeDown: op("handleComposeDown"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
@@ -439,6 +445,8 @@ export function createResources(op: Bind) {
       diffEnvRevisions: op("handleDiffEnvRevisions"),
       /** Disable Error Tracking Requires `write:sensitive`. DELETE /api/v1/apps/{name}/error-tracking */
       disableErrorTracking: op("handleDisableErrorTracking"),
+      /** Disable Trace Switch Requires `write:sensitive`. DELETE /api/v1/apps/{name}/tracing/switch */
+      disableTraceSwitch: op("handleDisableTraceSwitch"),
       /** Disable Tracing Requires `write:sensitive`. DELETE /api/v1/apps/{name}/tracing */
       disableTracing: op("handleDisableTracing"),
       /** Health check auto-detect (apps_health_discover.go): AbilityRead, the same tier GET .../diagnose already use... Requires `read`. POST /api/v1/apps/{name}/health/discover */
@@ -457,6 +465,8 @@ export function createResources(op: Bind) {
       editAppDomains: op("handleEditAppDomains"),
       /** Enable Error Tracking Requires `write:sensitive`. POST /api/v1/apps/{name}/error-tracking */
       enableErrorTracking: op("handleEnableErrorTracking"),
+      /** Enable Trace Switch Requires `write:sensitive`. POST /api/v1/apps/{name}/tracing/switch */
+      enableTraceSwitch: op("handleEnableTraceSwitch"),
       /** Enable Tracing Requires `write:sensitive`. POST /api/v1/apps/{name}/tracing */
       enableTracing: op("handleEnableTracing"),
       /** Env Diff Requires `read`. GET /api/v1/apps/{name}/env-diff */
@@ -663,6 +673,8 @@ export function createResources(op: Bind) {
       getPipelineStepCache: op("handleGetPipelineStepCache"),
       /** Get Pipeline Sync Requires `read`. GET /api/v1/apps/{name}/pipeline-sync */
       getPipelineSync: op("handleGetPipelineSync"),
+      /** Get Pipeline Test Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/tests/{tid} */
+      getPipelineTest: op("handleGetPipelineTest"),
       /** Get Pipeline Webhook Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/webhook */
       getPipelineWebhook: op("handleGetPipelineWebhook"),
       /** Get Placement Requires `read`. GET /api/v1/apps/{name}/placement */
@@ -675,6 +687,8 @@ export function createResources(op: Bind) {
       getPreviewPolicy: op("handleGetPreviewPolicy"),
       /** Get Publish Lock Requires `read`. GET /api/v1/apps/{name}/publish-lock */
       getPublishLock: op("handleGetPublishLock"),
+      /** Get Repair Requires `read`. GET /api/v1/apps/{name}/repairs/{id} */
+      getRepair: op("handleGetRepair"),
       /** Get Rollout Requires `read`. GET /api/v1/apps/{name}/rollout */
       getRollout: op("handleGetRollout"),
       /** Get Rollout State Requires `read`. GET /api/v1/apps/{name}/rollout/state */
@@ -709,6 +723,8 @@ export function createResources(op: Bind) {
       getTemplateUpgradeRun: op("handleGetTemplateUpgradeRun"),
       /** Get Trace Requires `read`. GET /api/v1/apps/{name}/traces/{id} */
       getTrace: op("handleGetTrace"),
+      /** The switch writes a secret and redeploys, so changes need write:sensitive here and deploy in the handler. Requires `read`. GET /api/v1/apps/{name}/tracing/switch */
+      getTraceSwitch: op("handleGetTraceSwitch"),
       /** Get Tracing Requires `read`. GET /api/v1/apps/{name}/tracing */
       getTracing: op("handleGetTracing"),
       /** Get Vitals Requires `read`. GET /api/v1/apps/{name}/vitals */
@@ -821,6 +837,8 @@ export function createResources(op: Bind) {
       listFormSubmissions: op("handleListFormSubmissions"),
       /** List Forms Requires `read`. GET /api/v1/apps/{name}/forms */
       listForms: op("handleListForms"),
+      /** List Git Push Decisions Requires `read`. GET /api/v1/apps/{name}/git-source/decisions */
+      listGitPushDecisions: op("handleListGitPushDecisions"),
       /** List Git Source Commits Requires `deploy`. GET /api/v1/apps/{name}/git-source/commits */
       listGitSourceCommits: op("handleListGitSourceCommits"),
       /** List Git Sources Requires `read`. GET /api/v1/apps/git-sources */
@@ -829,6 +847,8 @@ export function createResources(op: Bind) {
       listImages: op("handleListImages"),
       /** List PR Preview Env Requires `read`. GET /api/v1/apps/{name}/previews/{number}/env */
       listPRPreviewEnv: op("handleListPRPreviewEnv"),
+      /** List Pipeline Required Checks Requires `read`. GET /api/v1/apps/{name}/pipeline-checks */
+      listPipelineRequiredChecks: op("handleListPipelineRequiredChecks"),
       /** List Pipeline Run Artifacts Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id}/artifacts */
       listPipelineRunArtifacts: op("handleListPipelineRunArtifacts"),
       /** List Pipeline Run Fixes Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id}/fixes */
@@ -837,6 +857,8 @@ export function createResources(op: Bind) {
       listPipelineRunLogs: op("handleListPipelineRunLogs"),
       /** List Pipeline Runs Requires `read`. GET /api/v1/apps/{name}/pipeline-runs */
       listPipelineRuns: op("handleListPipelineRuns"),
+      /** List Pipeline Tests Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/tests */
+      listPipelineTests: op("handleListPipelineTests"),
       /** List Pipeline Triggers Requires `read`. GET /api/v1/apps/{name}/pipeline-triggers */
       listPipelineTriggers: op("handleListPipelineTriggers"),
       /** List Pipeline Webhook Deliveries Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/webhook/deliveries */
@@ -847,6 +869,8 @@ export function createResources(op: Bind) {
       listPreviewEnvironments: op("handleListPreviewEnvironments"),
       /** List Previews Requires `read`. GET /api/v1/apps/{name}/preview/history */
       listPreviews: op("handleListPreviews"),
+      /** ref: eae0a9803f2d Requires `read`. GET /api/v1/apps/{name}/repairs */
+      listRepairs: op("handleListRepairs"),
       /** List Rollback Targets Requires `read`. GET /api/v1/apps/{name}/rollback-targets */
       listRollbackTargets: op("handleListRollbackTargets"),
       /** List Scan Exceptions Requires `read`. GET /api/v1/apps/{name}/supply-chain/exceptions */
@@ -899,6 +923,8 @@ export function createResources(op: Bind) {
       nextAdvisor: op("handleNextAdvisor"),
       /** Open App LAN Requires `write:sensitive`. POST /api/v1/apps/{name}/open-network */
       openAppLAN: op("handleOpenAppLAN"),
+      /** Open Repair Requires `deploy`. POST /api/v1/apps/{name}/repairs */
+      openRepair: op("handleOpenRepair"),
       /** Patch Error Requires `write:sensitive`. PATCH /api/v1/apps/{name}/errors/{fingerprint} */
       patchError: op("handlePatchError"),
       /** Pause Compose DB Backup Schedule Requires `write:sensitive`. POST /api/v1/apps/{name}/compose-db-services/{service}/backup-schedule/pause */

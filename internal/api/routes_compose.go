@@ -30,6 +30,7 @@ func (rt *Router) registerComposeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/apps/{name}/compose-source", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetComposeSource))
 	mux.HandleFunc("POST /api/v1/apps/{name}/compose-source/deploy", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleDeployComposeSource))
 	mux.HandleFunc("POST /api/v1/service-templates/{id}/install", rt.requireAbility(AbilityDeploy, rt.handleInstallServiceTemplate))
+	mux.HandleFunc("POST /api/v1/service-templates/{id}/install/plan", rt.requireAbility(AbilityDeploy, rt.handlePlanServiceTemplateInstall))
 	// Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler.
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/compose", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleComposeDown))
 }

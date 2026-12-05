@@ -286,6 +286,33 @@
     "startedBody": "The new database appears in the list once it is created. This table updates when it finishes.",
     "failedTitle": "Could not start restore."
   },
+  "pitrPostgres": {
+    "restoreButton": "Restore to timestamp",
+    "title": "Restore \"{{name}}\" to a point in time",
+    "modeLabel": "Restore mode",
+    "mode": {
+      "new_database": "As a new database",
+      "in_place": "In place"
+    },
+    "newDescription": "Creates a new database with the data of {{name}} at the chosen time. {{name}} is not touched.",
+    "inPlaceDescription": "This overwrites the current data of {{name}} with its contents at the chosen time. Anything written after that moment is permanently lost. This cannot be undone.",
+    "restoreTo": "Restore to",
+    "window": "Recoverable between {{start}} and {{end}}.",
+    "outside": "That time is outside the recoverable window.",
+    "replayFrom": "Replaying from the base backup taken {{when}}.",
+    "noBackup": "No succeeded base backup exists at or before that time.",
+    "newName": "New database name",
+    "newNameHint": "The new database stays stopped until its data is filled in. Copied roles keep the source passwords.",
+    "confirmLabel": "Type \"{{name}}\" to confirm",
+    "cancel": "Cancel",
+    "submitNew": "Restore into new database",
+    "submitInPlace": "Restore database",
+    "submitting": "Starting...",
+    "startedTitle": "Point-in-time restore started.",
+    "startedBody": "This list updates automatically once it finishes.",
+    "startedNewBody": "{{name}} stays stopped until it is filled. This list updates once it finishes.",
+    "failedTitle": "Could not start restore."
+  },
   "majorUpgrade": {
     "checkGo": "Go: a recent restore point exists.",
     "checkNoGo": "No-go: fix the items below before upgrading.",
@@ -959,7 +986,13 @@
     "none": "None",
     "schedule": "Backup schedule",
     "notScheduled": "Not scheduled",
-    "details": "Details"
+    "details": "Details",
+    "asleep": "Asleep",
+    "asleepHint": "Stopped by sleep. Clients get connection refused until it is woken.",
+    "unknown": "No status yet",
+    "unknownHint": "No health check has reported, so the state is unknown.",
+    "lastChange": "Last change:",
+    "noChange": "No changes reported yet."
   },
   "quickActions": {
     "label": "Quick actions",
@@ -1492,7 +1525,8 @@
       "healthy": "Healthy",
       "attention": "Needs attention",
       "reconciling": "Reconciling",
-      "stopped": "Stopped"
+      "stopped": "Stopped",
+      "asleep": "Asleep"
     },
     "emptyTitle": "No databases match these filters",
     "emptyBody": "Try another search, engine or status, or clear the filters to see every database.",
@@ -1722,5 +1756,44 @@
     "cloudSoon": "Coming soon",
     "hosted": "Existing hosted database",
     "hostedAction": "Connect"
+  },
+  "sleep": {
+    "title": "Database sleep",
+    "state": {
+      "awake": "Awake",
+      "asleep": "Asleep",
+      "stopped": "Stopped"
+    },
+    "hint": {
+      "awake": "Running. Putting it to sleep stops it until someone wakes it.",
+      "asleep": "Clients get connection refused until you wake it.",
+      "stopped": "Stopped by hand. Wake does not apply."
+    },
+    "since": "Since",
+    "sleep": "Put to sleep",
+    "sleepPending": "Putting to sleep...",
+    "wake": "Wake",
+    "waking": "Waking...",
+    "wakeNamed": "Wake {{name}}",
+    "sleepToast": "{{name}} is asleep.",
+    "wakeToast": "Waking {{name}}.",
+    "blockedTitle": "Why it cannot sleep now",
+    "confirmTitle": "Put {{name}} to sleep?",
+    "confirmRefused": "Clients get connection refused while it is asleep.",
+    "confirmKept": "Data is kept. Wake it to accept connections again.",
+    "loadError": "Sleep state is unavailable: {{message}}",
+    "listTitle": "Sleeping databases",
+    "blocker": {
+      "database_stopped": "The database is already stopped.",
+      "linked_apps_running": "Running apps use this database, including any you cannot view.",
+      "linked_apps_unverified": "Some running apps cannot be checked for a link to this database.",
+      "pooler_enabled": "The connection pooler is on. Turn it off first.",
+      "dependent_database_busy": "A branch of this database is still being created, reset or promoted.",
+      "protected_environment": "It is in a protected environment.",
+      "restore_running": "A restore is running.",
+      "import_or_restore_running": "An import or restore is running.",
+      "upgrade_running": "A version upgrade is running.",
+      "backup_running": "A backup is running."
+    }
   }
 }

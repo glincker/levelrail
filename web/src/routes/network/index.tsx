@@ -47,12 +47,20 @@ function NetworkPage() {
         illustration={<LazyTopologyDiagram size="compact" />}
         size="compact"
         action={
-          <Link
-            to="/network/private"
-            className={buttonVariants({ variant: 'outline' })}
-          >
-            {t('privateLink')}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/network/service-map"
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              {t('serviceMapLink')}
+            </Link>
+            <Link
+              to="/network/private"
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              {t('privateLink')}
+            </Link>
+          </div>
         }
       />
 

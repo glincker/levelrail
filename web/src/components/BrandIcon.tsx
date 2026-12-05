@@ -186,6 +186,7 @@ export type BrandIconName =
   | 'kubernetes'
   | 'amazon-eks'
   | 'azure-aks'
+  | 'glinr'
 
 type LogoComponent = ComponentType<SVGProps<SVGSVGElement>>
 type VariantLogo = ComponentType<SVGProps<SVGSVGElement> & { variant?: string }>
@@ -372,6 +373,7 @@ const LOADERS: Record<
   'amazon-eks': () =>
     import('@thesvg/react/aws-amazon-elastic-kubernetes-service'),
   'azure-aks': () => import('@thesvg/react/azure-kubernetes-services'),
+  glinr: () => import('@thesvg/react/glinr'),
 }
 
 // All names in LOADERS, for callers that enumerate the available marks (a
@@ -412,6 +414,7 @@ const MONO_NAMES: ReadonlySet<BrandIconName> = new Set<BrandIconName>([
   'cursor',
   'codex',
   'windsurf',
+  'glinr',
 ])
 
 const NAME_SET: ReadonlySet<string> = new Set(BRAND_ICON_NAMES)

@@ -1,0 +1,32 @@
+{
+  "title": "Agendamentos de suspensão",
+  "rules": "Um agendamento roda com as permissões atuais da pessoa ou do token que o criou. Ele nunca acorda nada parado manualmente. Os apps precisam da suspensão por inatividade ativada.",
+  "loading": "Carregando agendamentos...",
+  "empty": "Nenhum agendamento ainda.",
+  "preset": {
+    "nights": "Noites",
+    "weekends": "Fins de semana"
+  },
+  "form": {
+    "label": "Novo agendamento de suspensão",
+    "preset": "Modelo",
+    "name": "Nome",
+    "sleepCron": "Suspender (cron)",
+    "wakeCron": "Acordar (cron)",
+    "timezone": "Fuso horário",
+    "apps": "Apps",
+    "databases": "Bancos de dados",
+    "create": "Criar agendamento"
+  },
+  "row": {
+    "sleep": "Suspender {{cron}}",
+    "wake": "Acordar {{cron}}",
+    "nextSleep": "Próxima suspensão {{time}}",
+    "nextWake": "Próximo despertar {{time}}",
+    "lastResult": "Última execução: {{result}}",
+    "delete": "Excluir",
+    "confirm": "Confirmar exclusão",
+    "deleteLabel": "Excluir o agendamento {{name}}",
+    "confirmLabel": "Confirmar a exclusão de {{name}}"
+  }
+}

@@ -134,5 +134,26 @@
       "addLabel": "Añadir {{host}} a la lista permitida",
       "truncated": "{{hidden}} nombres más no mostrados."
     }
-  }
+  },
+  "serviceMap": {
+    "title": "Mapa de servicios",
+    "description": "Llamadas entre tus apps, vistas en las trazas guardadas.",
+    "window": "Intervalo",
+    "loadError": "No se pudo cargar el mapa de servicios.",
+    "empty": "No se vieron llamadas entre apps en este intervalo. Esto no indica que estén sanas.",
+    "truncated": "Solo se leyeron los {{limit}} spans entrantes más recientes, así que las cifras son una muestra.",
+    "note": "Una conexión necesita trazas en ambas apps y que el contexto de traza pase de quien llama a quien recibe. Las apps que no puedes leer se omiten.",
+    "from": "Origen",
+    "to": "Destino",
+    "calls": "Llamadas",
+    "errorShare": "Tasa de error",
+    "p95": "Latencia p95",
+    "stateLabel": "Estado",
+    "state": {
+      "ok": "Sin errores vistos",
+      "errors": "Errores",
+      "unknown": "Desconocido"
+    }
+  },
+  "serviceMapLink": "Mapa de servicios"
 }

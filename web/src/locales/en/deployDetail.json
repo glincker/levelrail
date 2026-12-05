@@ -463,5 +463,37 @@
       "unknown": "Waiting",
       "warning": "Warning"
     }
+  },
+  "repair": {
+    "title": "Fix-it repair",
+    "intro": "Get typed fix proposals for this failed deploy. Nothing changes until you approve one.",
+    "start": "Start repair",
+    "close": "Close repair",
+    "attempts": "{{used}} of {{max}} attempts used",
+    "review": "Review",
+    "hide": "Hide",
+    "manual": "Advice only",
+    "approve": "Approve and redeploy",
+    "applying": "Applying...",
+    "valueFor": "Value for {{field}}",
+    "hidden": "(hidden)",
+    "confirmProtected": "Request a deploy approval if the environment is protected",
+    "overrideReason": "Reason for deploying during the freeze",
+    "status": {
+      "open": "Waiting for approval",
+      "applying": "Applying",
+      "awaiting_approval": "Waiting for deploy approval",
+      "verifying": "Verifying",
+      "fixed": "Fixed",
+      "exhausted": "Not fixed, attempt limit reached",
+      "closed": "Closed"
+    },
+    "outcome": {
+      "pending": "in progress",
+      "fixed": "fixed",
+      "still_failing": "still failing",
+      "blocked": "blocked",
+      "unverified": "not verified"
+    }
   }
 }

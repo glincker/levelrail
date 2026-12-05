@@ -1203,3 +1203,26 @@ To transform logs before storage or export, see [Log pipelines](/log-pipelines) 
   </Card>
 </CardGroup>
 
+
+## Delivery metrics
+
+Four numbers computed from deploy history, on the Deployments page, from `GET /api/v1/delivery-metrics` (every app you can read, narrowed by `project` and `environment`), from `GET /api/v1/apps/{name}/delivery-metrics`, and from `levelrail-cli delivery-metrics [--app NAME | --project ID] [--window 30d]`.
+
+A change is a finished deploy of new work. Restarts, starts, stops, and deploys that are queued, held, canceled, superseded or refused are not counted. A rollback (manual or automatic) is a recovery, not a change.
+
+| Metric | Definition |
+| --- | --- |
+| Deploy frequency | Successful changes per day over the window. |
+| Lead time | Median time from commit to successful deploy, first deploy of each commit only. |
+| Change failure rate | Changes that finished failed, or that a rollback replaced, divided by all changes. |
+| Time to restore | Median time from a failed change to the next successful deploy of the same app. |
+
+A metric reads **unknown**, with a reason, when there is not enough data. It is never shown as zero instead. The failure rate and both medians need a minimum number of samples.
+
+Limits to keep in mind:
+
+- Lead time is only counted where the commit time is stored: deploys that waited in the queue or behind a freeze after a push, and the latest push applied to each app. Other deploys do not contribute, so it often reads unknown.
+- A failed change counts even if the previous release kept serving. Time to restore measures the gap until a deploy succeeded, not measured downtime.
+- A failure that started before the window is not seen. Deleted apps and pruned history are not included.
+
+The window is `30d` by default and takes whole days or a duration of at least 24 hours. These runtime settings bound the read and apply to the next request: `delivery_metrics.max_window` (default `8760h`), `delivery_metrics.scan_limit` (default `20000` deploys) and `delivery_metrics.min_samples` (default `3`). `APP_DELIVERY_MAX_WINDOW`, `APP_DELIVERY_SCAN_LIMIT` and `APP_DELIVERY_MIN_SAMPLES` only set the starting values. When the scan limit is reached the response sets `truncated` and `covered_since`, and the numbers cover only that span.

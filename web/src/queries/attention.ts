@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { sourcesIncomplete } from '../lib/attentionIncomplete'
 import { useTranslation } from 'react-i18next'
 import { useNow } from '../hooks/useNow'
 import { buildAttentionItems } from '../lib/attention'
@@ -64,6 +65,7 @@ export function useAttentionItems() {
 
   return {
     items,
+    incomplete: sourcesIncomplete([apps.error, nodes.error, failed.error]),
     isLoading:
       apps.isLoading || nodes.isLoading || certs.isLoading || doctor.isLoading,
   }

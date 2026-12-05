@@ -357,6 +357,8 @@ Endpoints for:
 | POST | /api/v1/users/{id}/2fa/reset | AbilityRoot | handleResetUserTwoFactor |
 | POST | /api/v1/auth/sign-in-links | AbilityRead | handleMintSignInLink |
 | POST | /api/v1/auth/session-links/preview | Public | handlePreviewSessionLink |
+| GET | /api/v1/security/host-hardening | AbilityRoot | handleHostHardening |
+| GET | /api/v1/security/encryption | AbilityRoot | handleSecurityEncryption |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -858,6 +860,19 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/processes | AbilityRead | handleGetAppProcesses |
 | PUT | /api/v1/apps/{name}/processes/{process} | AbilityDeploy | handleScaleAppProcess |
 | POST | /api/v1/apps/{name}/processes/release/retry | AbilityDeploy | handleRetryAppRelease |
+| GET | /api/v1/apps/{name}/pipelines/{pname}/tests | AbilityRead | handleListPipelineTests |
+| GET | /api/v1/apps/{name}/pipelines/{pname}/tests/{tid} | AbilityRead | handleGetPipelineTest |
+| POST | /api/v1/service-templates/{id}/install/plan | AbilityDeploy | handlePlanServiceTemplateInstall |
+| GET | /api/v1/apps/{name}/repairs | AbilityRead | handleListRepairs |
+| GET | /api/v1/apps/{name}/repairs/{id} | AbilityRead | handleGetRepair |
+| POST | /api/v1/apps/{name}/repairs | AbilityDeploy | handleOpenRepair |
+| POST | /api/v1/apps/{name}/repairs/{id}/approve | AbilityDeploy | handleApproveRepair |
+| POST | /api/v1/apps/{name}/repairs/{id}/close | AbilityDeploy | handleCloseRepair |
+| GET | /api/v1/apps/{name}/tracing/switch | AbilityRead | handleGetTraceSwitch |
+| POST | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleEnableTraceSwitch |
+| DELETE | /api/v1/apps/{name}/tracing/switch | AbilityWriteSensitive | handleDisableTraceSwitch |
+| GET | /api/v1/apps/{name}/delivery-metrics | AbilityRead | handleAppDeliveryMetrics |
+| GET | /api/v1/apps/{name}/pipeline-checks | AbilityRead | handleListPipelineRequiredChecks |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -918,6 +933,7 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/git-source/plan | AbilityDeploy | handleGitSourcePlan |
 | POST | /api/v1/apps/{name}/git-source/deploy | AbilityDeploy | handleGitSourceDeploy |
 | POST | /api/v1/apps/{name}/previews | AbilityDeploy | handleCreatePreviewFromImage |
+| GET | /api/v1/apps/{name}/git-source/decisions | AbilityRead | handleListGitPushDecisions |
 
 ## Telemetry
 
@@ -1102,6 +1118,10 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/advisor | AbilityReadSensitive | handleGetDatabaseAdvisor |
 | GET | /api/v1/databases/{name}/masking | AbilityReadSensitive | handleGetDatabaseMasking |
 | PUT | /api/v1/databases/{name}/masking | AbilityRoot | handleSetDatabaseMasking |
+| GET | /api/v1/databases/{name}/sleep | AbilityRead | handleGetDatabaseSleep |
+| POST | /api/v1/databases/{name}/sleep/now | AbilityWriteSensitive | handleSleepDatabaseNow |
+| POST | /api/v1/databases/{name}/sleep/wake | AbilityDeploy | handleWakeDatabase |
+| GET | /api/v1/databases/{name}/health-figures | AbilityRead | handleGetDatabaseHealthFigures |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1571,6 +1591,7 @@ Endpoints for:
 | GET | /api/v1/github-app/installations | AbilityRoot | handleListGitHubAppInstallations |
 | DELETE | /api/v1/github-app/installations/{id} | AbilityRoot | handleDeleteGitHubAppInstallation |
 | POST | /api/v1/git-providers/{provider}/validate | AbilityRoot | handleValidateGitProvider |
+| POST | /api/v1/github-app/webhook | Public | handleGitHubAppWebhook |
 
 ## Database Backups / Restore / Clone Restore
 
@@ -1617,6 +1638,9 @@ Endpoints for:
 | DELETE | /api/v1/databases/{name}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinBackup |
 | GET | /api/v1/backups/summary | AbilityRead | handleBackupsSummary |
 | GET | /api/v1/backups/fleet | AbilityRead | handleBackupsFleet |
+| GET | /api/v1/backups/readiness | AbilityRead | handleBackupReadiness |
+| GET | /api/v1/backups/protect/plan | AbilityRead | handlePlanBackupProtect |
+| POST | /api/v1/backups/protect | AbilityDeploy | handleApplyBackupProtect |
 
 ## App Volume Backups / Restore
 
@@ -2790,6 +2814,22 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agents/{id}/revoke | Session | handleRevokeAgent |
 | POST | /api/v1/agents/{id}/production | Session | handleAgentProduction |
 | GET | /api/v1/build-guardrails | AbilityRead | handleGetBuildGuardrails |
+| GET | /api/v1/hub/queue | AbilityRead | handleGetHubQueue |
+| GET | /api/v1/incidents/{id}/timeline | AbilityReadSensitive | handleIncidentChangeTimeline |
+| GET | /api/v1/update-center | AbilityRead | handleUpdateCenter |
+| GET | /api/v1/alert-routes | AbilityRead | handleListAlertRoutes |
+| POST | /api/v1/alert-routes | AbilityWrite | handleCreateAlertRoute |
+| GET | /api/v1/alert-routes/preview | AbilityRead | handlePreviewAlertRoutes |
+| PUT | /api/v1/alert-routes/{id} | AbilityWrite | handleUpdateAlertRoute |
+| DELETE | /api/v1/alert-routes/{id} | AbilityWrite | handleDeleteAlertRoute |
+| GET | /api/v1/service-map | AbilityRead | handleGetServiceMap |
+| GET | /api/v1/delivery-metrics | AbilityRead | handleDeliveryMetrics |
+| GET | /api/v1/migration/adopt/discovery | AbilityRoot | handleAdoptDiscovery |
+| POST | /api/v1/sleep/bulk/plan | AbilityRead | handlePlanSleepBulk |
+| POST | /api/v1/sleep/bulk | AbilityDeploy | handleApplySleepBulk |
+| GET | /api/v1/sleep/schedules | AbilityRead | handleListSleepSchedules |
+| POST | /api/v1/sleep/schedules | AbilityDeploy | handleCreateSleepSchedule |
+| DELETE | /api/v1/sleep/schedules/{id} | AbilityDeploy | handleDeleteSleepSchedule |
 | POST | /mcp | Public |  |
 
 ## See also

@@ -2,7 +2,7 @@
   "title": "Traces",
   "subtitle": "Spans, die Ihre App über OpenTelemetry sendet, werden für den Aufbewahrungszeitraum der Logs auf diesem Node gespeichert.",
   "setup": {
-    "title": "Traces von dieser App senden",
+    "title": "Manuelle Einrichtung",
     "off": "Tracing ist aus. Aktivieren Sie es, um einen Ingest-Schlüssel und die Umgebungsvariablen für Ihr OpenTelemetry-SDK zu erhalten.",
     "on": "Tracing ist aktiv. Richten Sie den OTLP/HTTP-Exporter Ihres SDK auf diese Control Plane.",
     "enable": "Tracing aktivieren",
@@ -48,5 +48,61 @@
     "error": "Fehler",
     "attributes": "Attribute",
     "none": "Keine Attribute."
+  },
+  "switch": {
+    "title": "Tracing mit einem Schalter",
+    "description": "Setzt die OpenTelemetry-Variablen für diese App, speichert den Schlüssel als Secret und deployt neu. Eigene Werte werden nie überschrieben.",
+    "on": "Tracing-Schalter ist an",
+    "off": "Tracing-Schalter ist aus",
+    "working": "Wird angewendet und neu deployt...",
+    "confirm": "Diese Umgebung ist geschützt: Deploy-Freigabe anfordern",
+    "runtime": "Laufzeit",
+    "detect": "Erkannt: {{runtime}}",
+    "unknown": "unbekannt",
+    "preview": "Vorschau: das wird beim Einschalten gesetzt",
+    "variables": "Variablen",
+    "secret": "Secret",
+    "state": {
+      "will_add": "Wird hinzugefügt",
+      "added": "Vom Schalter hinzugefügt",
+      "user_set": "Eigener Wert, bleibt"
+    },
+    "arrived": "Spans kommen an",
+    "waiting": "Noch keine Spans",
+    "lastSpan": "Letzter Span {{time}}",
+    "waitingHint": "Seit {{time}} nichts empfangen. Sende eine Anfrage an die App.",
+    "pendingRedeploy": "Variablen wurden geändert, die App wurde noch nicht neu deployt.",
+    "update": "Variablen aktualisieren und neu deployen",
+    "loadError": "Tracing-Schalter konnte nicht geladen werden: {{message}}",
+    "onToast": "Tracing-Schalter eingeschaltet",
+    "offToast": "Tracing-Schalter ausgeschaltet",
+    "kept": "Behalten, weil du sie geändert hast: {{keys}}",
+    "redeploy": {
+      "started": "Ein neues Deployment wurde gestartet.",
+      "pending_approval": "Das Deployment wartet auf Freigabe.",
+      "not_deployed": "Die App hat noch kein Image, die Änderung gilt ab dem ersten Deployment.",
+      "unchanged": "Nichts zu ändern, kein neues Deployment."
+    },
+    "note": {
+      "deno": "Deno ab 2.4 verfolgt HTTP mit diesen Variablen selbst. Kein SDK nötig.",
+      "node": "Node.js benötigt weiterhin ein OpenTelemetry-Paket in der App, zum Beispiel @opentelemetry/auto-instrumentations-node, geladen über NODE_OPTIONS.",
+      "python": "Python benötigt weiterhin opentelemetry-distro und den OTLP-Exporter, mit opentelemetry-instrument vor dem Startbefehl.",
+      "java": "Java benötigt weiterhin das OpenTelemetry-Java-Agent-Jar im Image oder ein SDK im Code.",
+      "dotnet": ".NET benötigt weiterhin die OpenTelemetry-Pakete oder die Dateien der automatischen Instrumentierung im Image.",
+      "compiled": "Kompilierte Apps benötigen weiterhin das OpenTelemetry-SDK im Code.",
+      "other": "Diese Laufzeit benötigt weiterhin ein OpenTelemetry-SDK oder eine Erweiterung in der App.",
+      "unknown": "Laufzeit unbekannt. Ohne OpenTelemetry-SDK in der App werden keine Spans gesendet."
+    },
+    "issue": {
+      "exporter_configured": "Die App konfiguriert bereits einen eigenen Exporter. Entferne diese Variablen, um den Schalter zu nutzen.",
+      "grpc_protocol": "Das Exporter-Protokoll ist grpc, akzeptiert wird nur OTLP über HTTP.",
+      "static_site": "Eine statische Site hat keinen laufenden Prozess, der Traces senden kann.",
+      "secret_policy": "Diese Umgebung erlaubt nur Secret-Referenzen, der Schlüssel kann nicht gespeichert werden.",
+      "sdk_disabled": "OTEL_SDK_DISABLED ist true, das SDK sendet nichts.",
+      "exporter_none": "OTEL_TRACES_EXPORTER ist none, es werden keine Traces exportiert.",
+      "loopback_endpoint": "Der Endpunkt ist eine Loopback-Adresse, die der Container nicht erreicht. Gib eine erreichbare an.",
+      "header_changed": "OTEL_EXPORTER_OTLP_HEADERS wurde nach dem Setzen geändert oder entfernt.",
+      "stale_key": "Der Ingest-Schlüssel wurde rotiert oder entfernt. Aktualisiere die Variablen."
+    }
   }
 }

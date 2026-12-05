@@ -129,3 +129,26 @@ func TestRefreshRegistryCredentialFailureIsReported(t *testing.T) {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestUpdatePresetRegistryCredentialKeepsHost(t *testing.T) {
+	const host = "123456789012.dkr.ecr.us-east-1.amazonaws.com"
+	ref := &fakePresetRefresher{minted: registrytoken.Minted{RegistryHost: host, Username: "AWS", Password: "p", ExpiresAt: time.Now().Add(time.Hour)}}
+	rt, db := newPresetRouter(t, ref, &fakeRegistryCredentialSecretsSetter{})
+	cookie := loginTestSession(t, rt, db)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/registry-credentials", `{"name":"ecr","preset":"ecr"}`))
+	list, err := db.ListRegistryCredentials(context.Background())
+	if err != nil || len(list) != 1 {
+		t.Fatalf("create: %d %s %v", rec.Code, rec.Body.String(), err)
+	}
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/registry-credentials/"+list[0].ID, `{"name":"ecr","registry_host":"registry.example.com","username":"AWS"}`))
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "cannot be changed") {
+		t.Fatalf("host change: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/registry-credentials/"+list[0].ID, `{"name":"renamed","registry_host":"`+host+`","username":"AWS"}`))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("rename: %d %s", rec.Code, rec.Body.String())
+	}
+}

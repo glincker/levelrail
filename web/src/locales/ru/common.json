@@ -438,6 +438,7 @@
         "security": "Разделы безопасности"
       },
       "tab": {
+        "updates": "Обновления",
         "buildServer": "Сервер сборки",
         "apps": "Приложения",
         "projects": "Проекты",
@@ -481,7 +482,8 @@
         "clusters": "Kubernetes",
         "keys": "Ключи и токены",
         "team": "Команда",
-        "auditLog": "Журнал аудита"
+        "auditLog": "Журнал аудита",
+        "incidents": "Инциденты"
       }
     },
     "pins": {
@@ -573,8 +575,10 @@
       "ai": "ИИ"
     },
     "nav": {
+      "update-center": "Центр обновлений",
       "build-server": "Сервер сборки",
       "dashboard": "Панель",
+      "incidents": "Инциденты",
       "status": "Статус",
       "apps": "Приложения",
       "deployments": "Деплои",
@@ -620,7 +624,8 @@
       "security": "Безопасность",
       "console": "Консоль",
       "integrations": "Интеграции",
-      "integrations-aws-link": "Привязать аккаунт AWS"
+      "integrations-aws-link": "Привязать аккаунт AWS",
+      "service-map": "Карта сервисов"
     },
     "quickNav": {
       "label": "Быстрая навигация (удерживайте L)"

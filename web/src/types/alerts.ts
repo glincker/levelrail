@@ -64,6 +64,8 @@ export type AlertRuleKind =
   | 'database_crash_loop'
   | 'database_disk_growth'
   | 'database_connections_saturated'
+  | 'database_cache_hit_low'
+  | 'database_long_queries'
   | 'database_backup_missing'
   | 'backup_failed'
   | 'app_unhealthy'

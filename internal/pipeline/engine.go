@@ -121,6 +121,10 @@ func (e *Engine) Tick(ctx context.Context) error {
 		}
 	}
 	e.ticks++
+	// The first tick clears what a crashed process left behind.
+	if e.ticks == 1 || e.ticks%60 == 0 {
+		e.reapServices(ctx)
+	}
 	if e.ticks%60 == 0 {
 		if _, err := e.cfg.Store.PrunePipelineRuns(ctx, e.cfg.KeepRuns); err != nil {
 			errs = append(errs, err)
@@ -166,7 +170,7 @@ func (e *Engine) advance(ctx context.Context, run store.PipelineRun) error {
 		if err := e.checkGrant(ctx, run, def); err != nil {
 			return e.finishRun(ctx, run, store.PipelineStatusFailed, "privileged steps refused: "+err.Error())
 		}
-		rows, err := e.materialize(run, def)
+		rows, err := e.materialize(ctx, run, def)
 		if err != nil {
 			return e.finishRun(ctx, run, store.PipelineStatusFailed, err.Error())
 		}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { PauseGlassIcon, PlayGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -19,11 +20,12 @@ export function PauseResumeProjectButton({
   id: string
   name: string
 }) {
+  const { t } = useTranslation('projectClone')
   const stopProject = useStopProject()
   const startProject = useStartProject()
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Button
         variant="outline"
         size="sm"
@@ -66,6 +68,9 @@ export function PauseResumeProjectButton({
         <PlayGlassIcon className="size-5" aria-hidden="true" />
         {startProject.isPending ? 'Starting...' : 'Start project'}
       </Button>
+      <p className="basis-full text-xs text-muted-foreground">
+        {t('lifecycleDatabaseHint')}
+      </p>
     </div>
   )
 }

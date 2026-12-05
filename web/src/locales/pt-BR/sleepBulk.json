@@ -1,0 +1,41 @@
+{
+  "planLabel": "Plano na ordem de execução",
+  "kind": {
+    "app": "App",
+    "database": "Banco de dados"
+  },
+  "step": "etapa {{wave}}",
+  "status": {
+    "ready": "Pronto",
+    "done": "Concluído",
+    "skipped": "Ignorado",
+    "blocked": "Bloqueado",
+    "denied": "Não permitido",
+    "not_found": "Não encontrado",
+    "failed": "Falhou"
+  },
+  "usedBy": "Usado por {{names}}",
+  "hiddenDependents_one": "Também usado por {{count}} app que você não pode ver",
+  "hiddenDependents_other": "Também usado por {{count}} apps que você não pode ver",
+  "summary": "{{done}} de {{total}} concluídos",
+  "checking": "Verificando o que aconteceria...",
+  "working": "Processando...",
+  "close": "Fechar",
+  "cancel": "Cancelar",
+  "sleep": {
+    "button": "Suspender",
+    "title": "Plano de suspensão",
+    "resultsTitle": "Resultados da suspensão",
+    "description": "Simulação. Nada muda até você confirmar. Os apps são suspensos antes dos bancos de dados.",
+    "confirm_one": "Suspender {{count}} item",
+    "confirm_other": "Suspender {{count}} itens"
+  },
+  "wake": {
+    "button": "Acordar",
+    "title": "Plano para acordar",
+    "resultsTitle": "Resultados ao acordar",
+    "description": "Simulação. Nada muda até você confirmar. Os bancos de dados acordam antes dos apps. O que foi parado manualmente continua parado.",
+    "confirm_one": "Acordar {{count}} item",
+    "confirm_other": "Acordar {{count}} itens"
+  }
+}

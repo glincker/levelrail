@@ -1,4 +1,5 @@
 {
+  "lifecycleDatabaseHint": "A project with databases also needs the write:sensitive ability.",
   "trigger": "Clone",
   "title": "Clone project",
   "description": "Copy this project's apps into a new project. Cloned apps are created suspended, so nothing runs until you start them.",

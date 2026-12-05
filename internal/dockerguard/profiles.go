@@ -189,6 +189,7 @@ func NewProfileGuard(upstream string, spec ProfileSpec, policy Policy, tun Tunab
 			return dialUpstream(ctx, upstream)
 		},
 		DisableCompression: true,
+		IdleConnTimeout:    idleConnTimeout(),
 	}
 	pg := &ProfileGuard{spec: spec, policy: policy, enabled: enabled, maxBody: tun.MaxBodyBytes, logger: logger,
 		client: &http.Client{Transport: transport, Timeout: 10 * time.Second}}

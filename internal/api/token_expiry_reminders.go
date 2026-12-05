@@ -63,11 +63,11 @@ func dueReminder(sent map[string]int64, subject string, level int) bool {
 	return !ok || int64(level) < prev
 }
 
-// RunTokenExpiryReminders raises one reminder per window per token, then
+// StartTokenExpiryReminders raises one reminder per window per token, then
 // once more when it has expired, and revokes rotated tokens after their grace.
-func (rt *Router) RunTokenExpiryReminders(ctx context.Context) error {
+func (rt *Router) StartTokenExpiryReminders(ctx context.Context) {
 	var last time.Time
-	return footprint.Every(ctx, "token expiry reminders", reminderTick, rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "token expiry reminders", reminderTick, rt.logger, func(ctx context.Context) error {
 		interval := reminderTick
 		if rt.runtimeSettings != nil {
 			interval = rt.runtimeSettings.Duration(ctx, runtimesettings.KeyTokensReminderInterval)

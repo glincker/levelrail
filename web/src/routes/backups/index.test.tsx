@@ -10,6 +10,7 @@ import commonEn from '../../locales/en/common.json'
 import { shouldPromptForBackupTarget, Route } from './index'
 import type { Brand } from '../../types/brand'
 import type { BackupCoverage, StorageOrphans } from '../../types/backupCoverage'
+import type { BackupReadiness } from '../../types/backupReadiness'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('../../hooks/useBrand', () => ({
@@ -108,6 +109,32 @@ const NO_ORPHANS: StorageOrphans = {
   threshold_bytes: 1 << 30,
 }
 
+const READINESS: BackupReadiness = {
+  verdict: 'unknown',
+  thresholds: {
+    max_backup_age_hours: 30,
+    max_verify_age_hours: 336,
+    max_copy_lag_hours: 6,
+    max_running_hours: 6,
+  },
+  summary: {
+    total: 1,
+    ready: 0,
+    at_risk: 0,
+    not_ready: 0,
+    unknown: 1,
+    without_loss_window: 1,
+  },
+  resources: [
+    {
+      kind: 'database',
+      name: 'ledger',
+      verdict: 'unknown',
+      reasons: [{ code: 'never_verified', text: 'never verified' }],
+    },
+  ],
+}
+
 function stubFetch(cov: BackupCoverage, orphans: StorageOrphans = NO_ORPHANS) {
   vi.stubGlobal(
     'fetch',
@@ -118,15 +145,17 @@ function stubFetch(cov: BackupCoverage, orphans: StorageOrphans = NO_ORPHANS) {
           : input instanceof URL
             ? input.href
             : input.url
-      const body = url.includes('/backups/coverage')
-        ? cov
-        : url.includes('/storage/orphans')
-          ? orphans
-          : url.includes('/backups/health')
-            ? { resources: [], targets: [], encryption: { enabled: false } }
-            : url.includes('/backup-targets')
-              ? []
-              : []
+      const body = url.includes('/backups/readiness')
+        ? READINESS
+        : url.includes('/backups/coverage')
+          ? cov
+          : url.includes('/storage/orphans')
+            ? orphans
+            : url.includes('/backups/health')
+              ? { resources: [], targets: [], encryption: { enabled: false } }
+              : url.includes('/backup-targets')
+                ? []
+                : []
       return Promise.resolve(
         new Response(JSON.stringify(body), {
           status: 200,
@@ -163,6 +192,20 @@ describe('backups page', () => {
   })
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  it('never shows an unproven resource as ready', async () => {
+    stubFetch(coverage())
+    renderPage()
+
+    const section = await screen.findByRole('region', {
+      name: 'Could you recover today?',
+    })
+    expect(within(section).getByText('ledger')).toBeInTheDocument()
+    expect(
+      within(section).getByText('No restore has been proven to work'),
+    ).toBeInTheDocument()
+    expect(within(section).queryByText('Ready')).not.toBeInTheDocument()
   })
 
   it('walks a first run: no destination shows the setup steps, not an empty table', async () => {

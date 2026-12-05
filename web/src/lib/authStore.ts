@@ -73,6 +73,11 @@ export function setStoredUsername(username: string): void {
   emit()
 }
 
+/** The name as stored right now, which another tab may have changed. */
+export function readPersistedUsername(): string | null {
+  return readFromStorage()
+}
+
 // Outlives a logout, unlike getStoredUsername: a prefill convenience, not a session signal.
 export function getLastUsername(): string {
   try {

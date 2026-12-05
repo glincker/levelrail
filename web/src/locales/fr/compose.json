@@ -180,5 +180,35 @@
     "runNow": "Exécuter maintenant",
     "runNowLabel": "Exécuter {{name}} sur {{service}} maintenant",
     "started": "Exécution {{id}} démarrée"
+  },
+  "protect": {
+    "title": "La protéger",
+    "description": "Planifie des sauvegardes de ses volumes et bases de données dès la fin de l'installation.",
+    "target": "Cible de sauvegarde",
+    "autoTarget": "Choisir automatiquement",
+    "preview": "Aperçu des sauvegardes",
+    "noTarget": "Aucune cible de sauvegarde.",
+    "addTarget": "En ajouter une",
+    "localOnly": "Stockage local uniquement : si cette machine est perdue, les sauvegardes le sont aussi.",
+    "nodeOnly": "Disque d'un seul nœud : ces sauvegardes sont perdues si ce nœud est perdu.",
+    "approvalId": "Demande d'approbation : {{id}}",
+    "nothing": "Ce modèle ne conserve aucune donnée à sauvegarder.",
+    "unreported": "Le serveur n'a signalé aucune sauvegarde, considérez que rien n'a été planifié.",
+    "missed_one": "{{count}} élément n'est pas sauvegardé. {{reason}}",
+    "missed_other": "{{count}} éléments ne sont pas sauvegardés. {{reason}}",
+    "kind": {
+      "volume": "Volume",
+      "compose_database": "Export de base de données",
+      "host_directory": "Répertoire de l'hôte"
+    },
+    "status": {
+      "planned": "sera planifiée",
+      "created": "planifiée",
+      "gap": "aucune cible",
+      "denied": "non autorisé",
+      "failed": "échec",
+      "not_covered": "non couvert",
+      "pending_approval": "en attente d'approbation"
+    }
   }
 }

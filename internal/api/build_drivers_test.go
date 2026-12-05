@@ -2,9 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
-	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -18,15 +15,7 @@ func TestBuildDriverRunnersShowsCapabilitiesAndPick(t *testing.T) {
 			{ID: "b", Name: "new", AcceptsBuildWorkloads: true, Online: true, Drivers: []string{"buildkit", "ko"}, Elastic: true},
 		}, nil
 	})
-	rec := httptest.NewRecorder()
-	rt.handleListBuildRunners(rec, httptest.NewRequest(http.MethodGet, "/api/v1/builds/runners", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status %d", rec.Code)
-	}
-	var got buildRunnersResponse
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
+	got := rt.buildRunnersView(context.Background())
 	if got.Driver != build.DriverBuildKit {
 		t.Fatalf("driver %q", got.Driver)
 	}

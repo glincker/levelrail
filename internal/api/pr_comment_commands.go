@@ -27,6 +27,7 @@ type PRCommentCommandStore interface {
 	SetGitSourcePRCommentCommands(ctx context.Context, serviceName string, enabled bool) error
 	SetGitSourcePRCommentCommandsForks(ctx context.Context, serviceName string, enabled bool) error
 	ClaimPRCommentCommand(ctx context.Context, serviceName string, commentID int64, actor, command string, prNumber int, now time.Time, retain time.Duration) (bool, error)
+	ReleasePRCommentCommand(ctx context.Context, serviceName string, commentID int64) error
 }
 
 // PRCommentCommandConfig is read from the environment by cmd/levelrail. Every
@@ -55,10 +56,12 @@ type prCommentState struct {
 	cfg     PRCommentCommandConfig
 	perPR   *apiRateLimiter
 	perUser *apiRateLimiter
-	permMu  sync.Mutex
-	perm    map[string]permEntry
-	refused *refusalAuditWindow
-	now     func() time.Time
+	// checkLocks stripes check reruns by app, pipeline and commit.
+	checkLocks [32]sync.Mutex
+	permMu     sync.Mutex
+	perm       map[string]permEntry
+	refused    *refusalAuditWindow
+	now        func() time.Time
 	// run starts a command's work. Production detaches it so GitHub's delivery
 	// timeout cannot cancel a deploy; tests run it inline.
 	run func(func())

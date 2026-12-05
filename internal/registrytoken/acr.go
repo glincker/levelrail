@@ -36,6 +36,9 @@ func (a *ACR) Mint(ctx context.Context, cloudSecret string, cfg Config) (Minted,
 	if cfg.RegistryHost == "" {
 		return Minted{}, fmt.Errorf("registrytoken: acr: registry host is required, for example myregistry.azurecr.io")
 	}
+	if err := ValidateACRHost(cfg.RegistryHost); err != nil {
+		return Minted{}, err
+	}
 	ts, err := provision.NewAzureTokenSource(cloudSecret, acrARMScope, a.LoginBase)
 	if err != nil {
 		return Minted{}, fmt.Errorf("registrytoken: acr: %w", err)
@@ -59,7 +62,9 @@ func (a *ACR) Mint(ctx context.Context, cloudSecret string, cfg Config) (Minted,
 		return Minted{}, fmt.Errorf("registrytoken: acr: build exchange request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	resp, err := a.Client.Do(req)
+	client := *a.Client
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	resp, err := client.Do(req) //nolint:gosec // host is restricted to Azure registry suffixes above
 	if err != nil {
 		return Minted{}, fmt.Errorf("registrytoken: acr: exchange token: %w", err)
 	}

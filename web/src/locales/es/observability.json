@@ -102,6 +102,16 @@
       "label": "Falta copia de seguridad de la base de datos",
       "description": "Se activa cuando una base no tiene una copia reciente correcta, o guarda datos reales sin almacenamiento de copias.",
       "action": "Configure almacenamiento de copias para la base de datos y ejecute una copia ahora."
+    },
+    "database_cache_hit_low": {
+      "label": "Baja tasa de aciertos de caché",
+      "description": "Se activa mientras la proporción de lecturas de bloques servidas desde caché siga bajo el límite.",
+      "action": "Dé más memoria a la base de datos u optimice las consultas que recorren tablas grandes."
+    },
+    "database_long_queries": {
+      "label": "La base de datos tiene consultas largas",
+      "description": "Se activa mientras haya sentencias que superen el umbral de duración.",
+      "action": "Abra las consultas activas y cancélelas u optimícelas."
     }
   },
   "budgetThreshold": {

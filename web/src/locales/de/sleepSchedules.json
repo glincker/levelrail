@@ -1,0 +1,32 @@
+{
+  "title": "Schlafpläne",
+  "rules": "Ein Zeitplan läuft mit den aktuellen Rechten der Person oder des Tokens, die ihn erstellt haben. Er weckt nie etwas, das von Hand gestoppt wurde. Bei Apps muss Schlafen bei Inaktivität aktiv sein.",
+  "loading": "Zeitpläne werden geladen...",
+  "empty": "Noch keine Zeitpläne.",
+  "preset": {
+    "nights": "Nächte",
+    "weekends": "Wochenenden"
+  },
+  "form": {
+    "label": "Neuer Schlafplan",
+    "preset": "Vorlage",
+    "name": "Name",
+    "sleepCron": "Schlafen (Cron)",
+    "wakeCron": "Wecken (Cron)",
+    "timezone": "Zeitzone",
+    "apps": "Apps",
+    "databases": "Datenbanken",
+    "create": "Zeitplan erstellen"
+  },
+  "row": {
+    "sleep": "Schlafen {{cron}}",
+    "wake": "Wecken {{cron}}",
+    "nextSleep": "Nächstes Schlafen {{time}}",
+    "nextWake": "Nächstes Wecken {{time}}",
+    "lastResult": "Letzter Lauf: {{result}}",
+    "delete": "Löschen",
+    "confirm": "Löschen bestätigen",
+    "deleteLabel": "Zeitplan {{name}} löschen",
+    "confirmLabel": "Löschen von Zeitplan {{name}} bestätigen"
+  }
+}

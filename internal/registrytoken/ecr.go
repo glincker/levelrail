@@ -31,6 +31,9 @@ type ECR struct {
 
 // Mint implements Minter.
 func (e *ECR) Mint(ctx context.Context, cloudSecret string, cfg Config) (Minted, error) {
+	if err := ValidateConfig(PresetECR, cfg); err != nil {
+		return Minted{}, err
+	}
 	creds, err := provision.ParseAWSCredentials(cloudSecret)
 	if err != nil {
 		return Minted{}, fmt.Errorf("registrytoken: ecr: %w", err)
@@ -38,6 +41,9 @@ func (e *ECR) Mint(ctx context.Context, cloudSecret string, cfg Config) (Minted,
 	region := cfg.Region
 	if region == "" {
 		region = creds.DefaultRegion()
+	}
+	if err := ValidateAWSRegion(region); err != nil {
+		return Minted{}, err
 	}
 	provider, err := creds.CredentialsProvider(ctx, region)
 	if err != nil {
@@ -104,6 +110,9 @@ func (e *ECR) Mint(ctx context.Context, cloudSecret string, cfg Config) (Minted,
 	}
 	if host == "" {
 		return Minted{}, fmt.Errorf("registrytoken: ecr: registry host is required")
+	}
+	if err := ValidateECRHost(host); err != nil {
+		return Minted{}, err
 	}
 	sec := int64(d.ExpiresAt)
 	return Minted{

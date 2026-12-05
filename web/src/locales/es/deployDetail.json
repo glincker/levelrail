@@ -463,5 +463,37 @@
       "unknown": "En espera",
       "warning": "Advertencia"
     }
+  },
+  "repair": {
+    "title": "Reparación asistida",
+    "intro": "Obtén propuestas de corrección tipadas para este despliegue fallido. Nada cambia hasta que apruebes una.",
+    "start": "Iniciar reparación",
+    "close": "Cerrar reparación",
+    "attempts": "{{used}} de {{max}} intentos usados",
+    "review": "Revisar",
+    "hide": "Ocultar",
+    "manual": "Solo consejo",
+    "approve": "Aprobar y volver a desplegar",
+    "applying": "Aplicando...",
+    "valueFor": "Valor para {{field}}",
+    "hidden": "(oculto)",
+    "confirmProtected": "Solicitar aprobación de despliegue si el entorno está protegido",
+    "overrideReason": "Motivo para desplegar durante la congelación",
+    "status": {
+      "open": "Esperando aprobación",
+      "applying": "Aplicando",
+      "awaiting_approval": "Esperando aprobación del despliegue",
+      "verifying": "Verificando",
+      "fixed": "Corregido",
+      "exhausted": "Sin corregir, límite de intentos alcanzado",
+      "closed": "Cerrada"
+    },
+    "outcome": {
+      "pending": "en curso",
+      "fixed": "corregido",
+      "still_failing": "sigue fallando",
+      "blocked": "bloqueado",
+      "unverified": "sin verificar"
+    }
   }
 }

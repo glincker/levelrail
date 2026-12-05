@@ -143,6 +143,7 @@
       "nav-functions": "Pequenas functions que rodam sem um app de longa duração.",
       "nav-projects": "Agrupe apps e ambientes por projeto.",
       "nav-pipelines": "Promova um release por etapas.",
+      "nav-update-center": "Atualizações pendentes por classe, com risco e como desfazer.",
       "nav-build-server": "Execute pipelines de um repositório sem hospedá-lo.",
       "nav-usage": "Uso de recursos e custo por app.",
       "nav-costs": "Explore os gastos ao longo do tempo.",
@@ -198,7 +199,8 @@
       "action-mail-webmail": "Abre o webmail em uma nova aba.",
       "action-mail-queue": "Abre a fila de e-mails de saída.",
       "settings-addons": "Pacotes complementares instalados, como idiomas adicionais.",
-      "settings-agents": "Identidades, tokens e conexão de agentes de IA."
+      "settings-agents": "Identidades, tokens e conexão de agentes de IA.",
+      "nav-service-map": "Chamadas entre seus apps, vistas nos traces armazenados."
     },
     "deploys": "Deploys",
     "image": "Imagem",

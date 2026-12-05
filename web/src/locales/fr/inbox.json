@@ -205,5 +205,18 @@
     "silences": "Silences",
     "maintenance": "Maintenance",
     "back": "Retour aux alertes"
+  },
+  "ack": {
+    "title": "Acquitter l'alerte",
+    "confirm": "Acquitter",
+    "later": "Pas maintenant",
+    "checking": "Vérification des alertes non lues...",
+    "loadError": "Impossible de charger les alertes. Rien n'a été modifié.",
+    "none": "Aucune alerte non lue de cette règle. Rien n'a été modifié.",
+    "body_one": "{{count}} entrée non lue sera marquée comme lue pour vous.",
+    "body_other": "{{count}} entrées non lues seront marquées comme lues pour vous.",
+    "done": "Alerte acquittée.",
+    "failed": "Impossible d'acquitter l'alerte.",
+    "close": "Fermer"
   }
 }

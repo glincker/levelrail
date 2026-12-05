@@ -2,6 +2,7 @@ package alerting
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -50,13 +51,31 @@ type domainOwnerResolver interface {
 	DomainAppOwnerOf(ctx context.Context, domain string) (owner string, found bool, err error)
 }
 
+// parentAppAudience points a child service instance at its parent app; a failed lookup falls back to admins only.
+func parentAppAudience(ctx context.Context, src any, a PushAudience) PushAudience {
+	s, ok := src.(serviceSetSource)
+	if !ok || a.AppName == "" {
+		return a
+	}
+	m, err := s.GetServiceSetMembership(ctx, a.AppName)
+	switch {
+	case errors.Is(err, store.ErrServiceNotFound):
+		return a
+	case err != nil:
+		return PushAudience{}
+	case m.IsChild():
+		a.AppName = m.ParentService
+	}
+	return a
+}
+
 // resolvePushAudience maps a domain rule to its owning app's team admins plus root.
 // Nodes and volumes have no team owner in the store, so they keep the admin-only zero audience.
 func resolvePushAudience(ctx context.Context, src any, resourceID string) PushAudience {
 	a := pushAudienceForResource(resourceID)
 	domain, ok := strings.CutPrefix(resourceID, "domain:")
 	if !ok || domain == "" {
-		return a
+		return parentAppAudience(ctx, src, a)
 	}
 	r, ok := src.(domainOwnerResolver)
 	if !ok {
@@ -67,7 +86,7 @@ func resolvePushAudience(ctx context.Context, src any, resourceID string) PushAu
 	if err != nil || !found || owner == store.StandaloneDomainOwner || owner == store.ParkedDomainOwner {
 		return a
 	}
-	return PushAudience{AppName: owner, AdminOnly: true}
+	return parentAppAudience(ctx, src, PushAudience{AppName: owner, AdminOnly: true})
 }
 
 // channelProjectGetter is the optional store surface that reads a channel's project.

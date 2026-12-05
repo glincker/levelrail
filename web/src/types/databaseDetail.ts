@@ -82,6 +82,8 @@ export interface DatabaseResource {
   // /api/v1/databases/{name}/stop and .../start (useStopDatabase/
   // useStartDatabase, queries/databases.ts).
   suspended?: boolean
+  // sleeping: response-only, suspended by database sleep rather than by hand.
+  sleeping?: boolean
   // tls_enabled: response-only, computed fresh on every GET
   // (internal/api's databaseTLSEnabled), true when this database's
   // connection string (handed to consuming app containers as

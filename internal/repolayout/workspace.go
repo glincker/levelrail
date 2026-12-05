@@ -214,7 +214,27 @@ func findPackagesTotal(files []string, present map[string]bool, read Reader) ([]
 		p.WatchPaths = append(p.WatchPaths, shared...)
 		pkgs = append(pkgs, p)
 	}
+	widenWatchPaths(pkgs, shared)
 	return pkgs, total
+}
+
+// widenWatchPaths covers indirect dependencies: a change two levels down
+// still changes what the package builds.
+func widenWatchPaths(pkgs []Package, shared []string) {
+	g := Graph{deps: map[string][]string{}}
+	for _, p := range pkgs {
+		g.deps[p.Dir] = p.DependsOn
+	}
+	for i, p := range pkgs {
+		var indirect []string
+		for d := range g.chains(p.Dir) {
+			if d != p.Dir {
+				indirect = append(indirect, d)
+			}
+		}
+		sort.Strings(indirect)
+		pkgs[i].WatchPaths = append(append([]string{p.Dir + "/**"}, depGlobs(indirect)...), shared...)
+	}
 }
 
 // inWorkspace applies positive globs, then "!" exclusions, in order.

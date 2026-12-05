@@ -121,6 +121,7 @@ export interface PipelineRun {
   ref?: string
   commit_sha?: string
   inputs?: Record<string, string>
+  rerun_note?: string
   payload_bytes?: number
   payload_type?: string
   status: PipelineStatus

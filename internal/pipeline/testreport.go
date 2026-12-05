@@ -32,10 +32,12 @@ type TestReportLimits struct {
 	MaxFiles    int
 	MaxCases    int
 	MaxFailures int
+	History     store.PipelineTestHistoryLimits
 }
 
 // DefaultTestReportLimits apply when no setting is wired.
-var DefaultTestReportLimits = TestReportLimits{MaxBytes: 8 << 20, MaxFiles: 100, MaxCases: 20000, MaxFailures: 50}
+var DefaultTestReportLimits = TestReportLimits{MaxBytes: 8 << 20, MaxFiles: 100, MaxCases: 20000, MaxFailures: 50,
+	History: store.PipelineTestHistoryLimits{MaxCases: 5000, KeepRuns: 30, MaxRows: 100000, MaxTotalRows: 500000}}
 
 // Structural bounds of the stored text and of the XML tree.
 const (
@@ -76,7 +78,8 @@ type junitCase struct {
 	suite, class, name string
 	kind, message      string
 	detail             bytes.Buffer
-	skipped            bool
+	skipped, retried   bool
+	seconds            float64
 	depth              int
 }
 
@@ -88,6 +91,9 @@ type reportBuilder struct {
 	// withhold drops failure text when it cannot be redacted reliably.
 	withhold bool
 	seconds  float64
+	// history collects every case for the per test history.
+	history bool
+	cases   []store.PipelineTestCase
 }
 
 // parseJUnit reads one document. Entities are never defined or expanded, and a DTD is refused.
@@ -126,10 +132,15 @@ func (b *reportBuilder) parseJUnit(data []byte) error {
 				}
 				if s, perr := strconv.ParseFloat(attr(t, "time"), 64); perr == nil && s > 0 && s < math.MaxInt32 {
 					b.seconds += s
+					cur.seconds = s
 				}
 			case "failure", "error":
 				if cur != nil && depth == cur.depth+1 && cur.kind == "" {
 					cur.kind, cur.message, capture = t.Name.Local, attr(t, "message"), depth
+				}
+			case "flakyFailure", "flakyError":
+				if cur != nil && depth == cur.depth+1 {
+					cur.retried = true
 				}
 			case "skipped":
 				if cur != nil && depth == cur.depth+1 {
@@ -159,15 +170,22 @@ func (b *reportBuilder) parseJUnit(data []byte) error {
 func (b *reportBuilder) add(c *junitCase) {
 	b.rep.Total++
 	b.rep.DurationMS = int64(math.Min(b.seconds*1000, math.MaxInt64/2))
+	status := store.TestPassed
 	switch c.kind {
 	case "failure":
 		b.rep.Failed++
+		status = store.TestFailed
 	case "error":
 		b.rep.Errored++
+		status = store.TestErrored
 	default:
 		if c.skipped {
 			b.rep.Skipped++
+			status = store.TestSkipped
 		}
+	}
+	b.remember(c, status)
+	if c.kind == "" {
 		return
 	}
 	if len(b.rep.Failures) >= b.lim.MaxFailures {
@@ -179,6 +197,16 @@ func (b *reportBuilder) add(c *junitCase) {
 		f.Detail = b.clean(strings.TrimSpace(c.detail.String()), maxReportDetail)
 	}
 	b.rep.Failures = append(b.rep.Failures, f)
+}
+
+func (b *reportBuilder) remember(c *junitCase, status string) {
+	if !b.history || c.name == "" {
+		return
+	}
+	b.cases = append(b.cases, store.PipelineTestCase{
+		Suite: b.clean(c.suite, maxReportName), Class: b.clean(c.class, maxReportName), Name: b.clean(c.name, maxReportName),
+		Status: status, Mixed: c.retried, DurationMS: int64(math.Min(c.seconds*1000, math.MaxInt64/2)),
+	})
 }
 
 // clean masks the raw and the normalized text, since either form can hide a secret from the other,

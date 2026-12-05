@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { SleepBulkActions } from './sleep/SleepBulkActions'
 import {
   planBulk,
   type BulkItemResult as ItemResult,
@@ -227,6 +228,10 @@ export function DatabasesBulkBar({
               {t(`bulk.action.${value}`)}
             </Button>
           ))}
+          <SleepBulkActions
+            databases={selected.map((db) => db.name)}
+            onApplied={onClear}
+          />
           <Button
             type="button"
             size="icon-sm"

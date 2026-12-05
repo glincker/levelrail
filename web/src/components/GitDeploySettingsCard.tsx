@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { FunnelGlassIcon } from '@thesvg/ui-react'
 import {
   Card,
@@ -28,6 +28,13 @@ function fromLines(text: string): string[] {
     .map((l) => l.trim())
     .filter((l) => l !== '')
 }
+
+// Lazy: push decisions are below the form, keep them out of the route chunk.
+const GitPushFilterSection = lazy(() =>
+  import('./GitPushFilterSection').then((m) => ({
+    default: m.GitPushFilterSection,
+  })),
+)
 
 // GitDeploySettingsCard sets which pushes deploy by the files they changed,
 // and whether deploy state is posted back to the git provider. It renders
@@ -59,13 +66,19 @@ export function GitDeploySettingsCard({ appName }: { appName: string }) {
           deploys anyway.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         <DeploySettingsForm
           key={JSON.stringify(current)}
           appName={appName}
           current={current}
           statusSupported={supportsPrFeatures(source.data.connection?.provider)}
         />
+        <Suspense fallback={null}>
+          <GitPushFilterSection
+            appName={appName}
+            enabled={source.data.dependency_filter === true}
+          />
+        </Suspense>
       </CardContent>
     </Card>
   )

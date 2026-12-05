@@ -91,6 +91,32 @@ A repository's pipeline directory is found by trying `.pipelines/`, then `.ci/pi
 
 The JSON Schema behind validation is served at `GET /api/v1/pipelines/schema`, and the dashboard editor shows problems by line.
 
+## Run a job on your machine
+
+`run-local` runs a pipeline file's jobs in your local Docker daemon, so you can reproduce a CI failure without pushing. It makes no API call.
+
+```
+levelrail-cli pipelines run-local .pipelines/ci.yaml                 # every job
+levelrail-cli pipelines run-local .pipelines/ci.yaml test            # test and everything it needs
+levelrail-cli pipelines run-local .pipelines/ci.yaml test --env-file ~/ci.env --secret NPM_TOKEN --param version=1.2.3
+```
+
+The file is validated like on the server, and the server's engine drives the run: `needs` and stage order, `matrix`, `parallel`, `if`, retries, timeouts, `continue_on_error`, `finally`, service containers and artifacts behave the same.
+
+| Topic | Local behavior |
+| --- | --- |
+| Source | Each job gets a fresh copy of `--dir` (default: the current directory) in `/workspace`. Uncommitted changes are included. Your files are never changed. |
+| Left out of the copy | `.env` and `.env.*` files (unless `--include-env-files`), the `--env-file`, and anything matching `--exclude`. Git ignore rules are not applied, and `.git` is copied, including any credentials stored in its config. |
+| Size | The copy is capped by `APP_RUN_LOCAL_MAX_WORKSPACE_BYTES` (default 2 GiB). |
+| Secrets | Read only from `--env-file` or `--secret NAME[=VALUE]` (`NAME` alone reads your shell). Never fetched from a server. A referenced secret that is missing, or shorter than 3 characters, fails the command. Values are replaced with `***` in output. |
+| Variables | `CI=true`, `PIPELINE_LOCAL=true`, `PIPELINE_JOB`, `PIPELINE_APP` (`--app`), `PIPELINE_TRIGGER=manual`. `PIPELINE_REF` and `PIPELINE_SHA` are empty unless you pass `--ref` and `--sha`. |
+| Containers | No privileged mode, no host network, no Docker socket and no host directory mounts. Jobs can reach the internet over Docker's default bridge network. |
+| Cleanup | Containers, networks and volumes are removed when the run ends, fails or is interrupted. The first Ctrl-C cancels and still runs `finally` steps, a second one stops those too. Containers and volumes carry the `run-local.session` label or a `runlocal-` name, so you can find leftovers after a forced kill. Pulled images are kept. |
+
+Not supported locally: the `build`, `deploy`, `promote`, `rollback`, `notify`, `approval`, `backup` and `run-job` steps, `node`, `runs_on`, `oidc`, job `cache`, step `cache`, test `reports` and extra `test` step options. If a selected job or one it needs uses any of these, the command lists them and runs nothing. `on` triggers and `concurrency` do not apply to a local run.
+
+The command exits 0 when the run succeeds, 5 when it fails or is cancelled, and 2 when the file or the selected jobs cannot be run. `--json` prints the final report to stdout and job output to stderr.
+
 ## Repository sync
 
 When the app has a git repository connected, its pipeline directory is the source for its pipeline definitions. On every push to the app's tracked branch the control plane reads the directory at that commit (a shallow, in-memory clone with the app's deploy token) and saves each `*.yaml` and `*.yml` file. A pipeline is named by its `name:` field, or by the file name without its extension. The push's own pipelines start after the sync finishes, so a run uses the pipeline files of the commit that triggered it. A push to any other branch, and a tag push, does not sync.
@@ -337,6 +363,111 @@ Every step accepts `if`, `timeout`, `retries`, `continue_on_error`, `env`, and `
 `backup` and `run-job` are privileged. Their `with` values must be literals. Saving, manually starting, rerunning, retrying, or replaying a pipeline with them needs `root` on every `run-job` app and `write_sensitive` on every backed up database. Repository sync refuses such files, and the steps fail on pull request and held runs. If a `backup` step times out or is cancelled, the backup itself keeps running.
 
 Schedule, push, tag, merge group, and webhook runs have no caller, so the control plane records who last saved the pipeline and what its app and database names pointed to. At run start the run fails if that user or token is gone or lost the ability, or if a name now belongs to a different app or database. Pipelines saved before this was recorded fail the same way until saved again. A plain rerun is authorized against, and runs, the current definition.
+
+### Service containers
+
+`services` starts throwaway containers, such as a database, before a job's container steps. The job reaches each one by its `name` as the host name.
+
+```yaml
+jobs:
+  test:
+    image: golang:1.25
+    env:
+      DATABASE_URL: postgres://postgres:test@postgres:5432/postgres?sslmode=disable
+      REDIS_ADDR: redis:6379
+    services:
+      - name: postgres
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: test }
+        health:
+          command: pg_isready -h 127.0.0.1 -U postgres
+      - name: redis
+        image: redis:7-alpine
+        command: [redis-server, --save, ""]
+        health:
+          command: redis-cli ping
+          interval: 2s
+          timeout: 30s
+    steps:
+      - run: go test ./...
+```
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Host name inside the job: lowercase letters, digits and hyphens, unique in the job. |
+| `image` | Image to run. Expressions are not allowed here. |
+| `env` | Environment variables. Expressions, including `secrets.*`, are allowed. |
+| `command` | Optional list of arguments that replaces the image's default command. |
+| `health.command` | Shell command run inside the service (the image needs `sh`) until it exits 0. Without it, the service only has to stay running, or pass the image's own health check. |
+| `health.interval`, `health.timeout` | Time between checks (default and minimum 1s), and a shorter wait than the setting. |
+
+Services start in the listed order, and each must be healthy before the next. A service that exits or is not healthy within `pipelines.service_health_timeout` (default 2m) fails the job with its name and the end of its log. Each job, including each matrix instance, gets its own private network. The containers, their anonymous volumes and the network are removed when the job ends, fails, is cancelled or times out, and leftovers from a control plane crash are removed after the restart.
+
+Limits:
+
+- Services run only on the control plane's own node. A job that names another node fails, and `runs_on` cannot be combined with `services`.
+- Untrusted runs (fork pull requests, `secrets: none`) cannot use services.
+- A job with services waits while the control plane has no free job slot.
+- A job may declare `pipelines.service_max_per_job` services (default 5). Each gets `pipelines.service_memory_mib` (1024), `pipelines.service_cpu_millis` (1000) and `pipelines.service_pids_limit` (1024). The job's `resources` replaces the memory and CPU defaults for each service, up to `pipelines.service_max_memory_mib` (4096) and `pipelines.service_max_cpu_millis` (4000).
+- Services get no published ports, volumes, host paths, host network, extra privileges or Docker socket. They use the instance's container hardening, with `NET_RAW` and `MKNOD` also dropped.
+- The checkout and `build`, `deploy` and other control steps do not join the service network.
+
+### Parallel shards
+
+`parallel: N` runs a job as N copies that share everything but two variables: `CI_NODE_INDEX` (1 to N) and `CI_NODE_TOTAL` (N). Your script decides what each copy runs.
+
+```yaml
+jobs:
+  test:
+    image: python:3.12
+    parallel: 4
+    services:
+      - name: db
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+    steps:
+      - run: |
+          find tests -name 'test_*.py' | sort |
+            awk -v i="$CI_NODE_INDEX" -v n="$CI_NODE_TOTAL" 'NR % n == i - 1' > shard.txt
+          pip install pytest && xargs pytest < shard.txt
+```
+
+- Each shard is its own job instance named `test[node_index=1,node_total=4]`, with its own container and services. It combines with `matrix`, and shards count against the same concurrency, node slot and resource limits as any other job.
+- A job that `needs` a sharded job waits for every shard.
+- `parallel` may be at most `pipelines.max_parallel` (default 16, up to 256), and times the matrix size at most 256. A run asking for more fails. With `parallel`, `node_index` and `node_total` cannot be matrix names.
+- [Test history](#test-history-page) is recorded under the job without the shard, so a test keeps its history when it moves to another shard.
+
+### Split tests by past timing
+
+Add `test_split.list`, a command that prints one test file or test name per line, to give each shard its own part of the list, balanced by past durations from [test history](#test-history-page).
+
+```yaml
+jobs:
+  test:
+    image: python:3.12
+    parallel: 4
+    test_split:
+      list: find tests -name 'test_*.py'
+    reports:
+      - type: junit
+        path: results.xml
+    steps:
+      - run: pip install pytest
+      - run: |
+          . "$CI_SPLIT_ENV"
+          [ "$CI_NODE_TEST_COUNT" -eq 0 ] || xargs pytest --junitxml=results.xml < "$CI_SPLIT_FILE"
+```
+
+- The list command runs once per shard, before the first `test` step or the first `run` step that mentions a `CI_SPLIT_` variable. Earlier steps can install tools.
+- `CI_SPLIT_FILE` holds this shard's tests, one per line. `CI_SPLIT_ENV` is a shell file that sets `CI_NODE_TESTS` (space separated), `CI_NODE_TEST_COUNT` and `CI_SPLIT_MODE` (`timing` or `count`). A shard can get no tests, so check the count.
+- Entries are matched to history by test name, class or suite. Entries without history count as a median one. With no history at all, the sorted list is split by count.
+- Pull request, fork, restricted and held runs never supply timings.
+- The first shard stores the plan for the run and the others follow it. Keep the list command deterministic: every listed test then runs in exactly one shard.
+
+### Test history page
+
+On a saved pipeline, **Test history** lists every recorded test, with views for flaky and newly failing tests. Search, job, ref, view and the opened test are kept in the URL, so a link shows the same list. The page says when only the newest results were read.
 
 ### Finally steps
 
@@ -695,6 +826,8 @@ The reason for the choice shows next to the node in the run view, and as a `node
 
 ## Progress on pull requests
 
+`levelrail-cli pipelines checks <app>` (API: `GET /api/v1/apps/{name}/pipeline-checks`) lists the exact check names that pipelines with a pull request or merge queue trigger report, so you can require them in branch protection. It warns when a job in the latest run no longer exists under that name. To re-run from GitHub, see [pull request commands](/pr-comment-commands).
+
 Runs report to GitHub as check runs, one for the run and one per job. When the GitHub App lacks the `checks: write` permission, Levelrail posts commit statuses instead. Pull request comments need `pull_requests: write`. An existing installation must [accept the new permissions](/git-integrations) on GitHub. Turn check runs off with `pipelines.check_runs`.
 
 `pipelines.pr_comment` (off by default) keeps one comment per pull request with stages, durations and a short redacted excerpt of the first failed job (`pipelines.pr_comment_excerpt_lines`). Only runs started by the `pull_request` trigger get an excerpt, and only when the repository is private or the run has no secrets (`on.pull_request.secrets: none`). If the visibility cannot be read, there is no excerpt. Fork pull requests never get one. A re-run of a pull request run keeps its pull request trust level. Run links require sign in.
@@ -718,7 +851,7 @@ Runs report to GitHub as check runs, one for the run and one per job. When the G
 
 The engine stores every run, job, and step in the database with a status and a reason, and re-derives what to do from that state on each pass. If the control plane restarts, jobs recorded as running are picked up again: leftover containers are removed, finished steps are skipped, and the interrupted step runs again. Write steps so that running them twice is safe.
 
-Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default 4), `APP_PIPELINE_MAX_LOG_LINES` (50000 per job), `APP_PIPELINE_STEP_TIMEOUT` (30m), `APP_PIPELINE_JOB_TIMEOUT` (1h), `APP_PIPELINE_FINALLY_TIMEOUT` (10m, seeds `pipelines.finally_timeout`), `APP_PIPELINE_APPROVAL_TIMEOUT` (72h), `APP_PIPELINE_KEEP_RUNS` (100), `APP_PIPELINE_GIT_IMAGE` (the image used for checkout, default `alpine/git`), `APP_PIPELINE_TICK_INTERVAL` (default 2s, only while a run is active) and `APP_PIPELINE_IDLE_INTERVAL` (default 1m, the safety net poll when no run is active; starting a run wakes the engine at once). Artifact, parameter, and webhook limits are listed in their own sections above.
+Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default 4), `APP_PIPELINE_MAX_LOG_LINES` (50000 per job), `APP_PIPELINE_STEP_TIMEOUT` (30m), `APP_PIPELINE_JOB_TIMEOUT` (1h), `APP_PIPELINE_FINALLY_TIMEOUT` (10m, seeds `pipelines.finally_timeout`), `APP_PIPELINE_SERVICE_HEALTH_TIMEOUT` (2m, seeds `pipelines.service_health_timeout`), `APP_PIPELINE_APPROVAL_TIMEOUT` (72h), `APP_PIPELINE_KEEP_RUNS` (100), `APP_PIPELINE_GIT_IMAGE` (the image used for checkout, default `alpine/git`), `APP_PIPELINE_TICK_INTERVAL` (default 2s, only while a run is active) and `APP_PIPELINE_IDLE_INTERVAL` (default 1m, the safety net poll when no run is active; starting a run wakes the engine at once). Artifact, parameter, and webhook limits are listed in their own sections above.
 
 ## Current limits
 

@@ -42,6 +42,8 @@ const crashloopLogLookback = 15 * time.Minute
 
 // Engine evaluates enabled rules each tick and notifies only on firing or resolved transitions, never on repeats.
 type Engine struct {
+	routing *alertRouting
+
 	cpuPolicy  func() CPUAlertPolicy
 	logHazards func(context.Context) ([]string, bool)
 	cpu        cpuStates
@@ -805,7 +807,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 				errs = append(errs, fmt.Errorf("rule %q: %w", r.ID, err))
 				continue
 			}
-		case KindDatabaseCrashLoop, KindDatabaseDiskGrowth, KindDatabaseConnectionsSaturated, KindDatabaseBackupMissing:
+		case KindDatabaseCrashLoop, KindDatabaseDiskGrowth, KindDatabaseConnectionsSaturated, KindDatabaseBackupMissing, KindDatabaseCacheHitLow, KindDatabaseLongQueries:
 			if e.databaseAlerts == nil || e.databaseAlertsPolicy == nil {
 				continue
 			}
@@ -1085,17 +1087,67 @@ func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
 	}
 }
 
-// sendEvent delivers ev and records the channel delivery. The error is
-// returned so NoiseControl can record the outcome; it is already logged.
+// sendEvent delivers ev and records each channel delivery. The returned error covers only the rule's
+// own delivery or planning, so a routed channel never blocks the rule's history or resolved notice.
 func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	r := ev.Rule
-	if strings.HasPrefix(r.ID, defaultRulePrefix) && r.ChannelID == "" && r.NotifyURL == "" {
-		return nil // seeded rule with no destination: in-app only: the noise router records history for the inbox
+	hasOwn := hasOwnDestination(r)
+	routed, routeErr := e.routedRules(ctx, ev)
+	if routeErr != nil {
+		e.logger.Error("alerting: alert routing failed", slog.String("rule_id", r.ID), slog.String("error", routeErr.Error()))
 	}
+	var errs []error
+	switch {
+	case hasOwn:
+		errs = append(errs, e.deliverTo(ctx, ev))
+	case len(routed) > 0:
+	case strings.HasPrefix(r.ID, defaultRulePrefix):
+		return routeErr // seeded rule with no destination: in-app only: the noise router records history for the inbox
+	default:
+		errs = append(errs, e.deliverTo(ctx, ev))
+	}
+	if !hasOwn {
+		errs = append(errs, routeErr)
+	}
+	var sendErrs []error
+	delivered := false
+	for _, target := range routed {
+		out := ev
+		out.Rule = target
+		if e.noise != nil {
+			if err := e.noise.allowRoute(ctx, target, ev.Resolved, e.now()); err != nil {
+				recordDelivery(ctx, e.rules, e.logger, target.ChannelID, deliveryTrigger(ev), err)
+				continue
+			}
+		}
+		if err := e.deliverTo(ctx, out); err != nil {
+			sendErrs = append(sendErrs, err)
+		} else {
+			delivered = true
+		}
+	}
+	// With no destination of its own, an alert that reached nobody must fail so it is retried.
+	if !hasOwn && !delivered {
+		errs = append(errs, sendErrs...)
+	}
+	return errors.Join(errs...)
+}
+
+func deliveryTrigger(ev Event) string {
+	if ev.Resolved {
+		return "alert-resolved"
+	}
+	return "alert-fired"
+}
+
+// deliverTo sends ev to the destination on its rule.
+func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
+	r := ev.Rule
 	sendErr := e.revealRuleTarget(ctx, &r)
 	if sendErr == nil {
 		if r.NotifyKind == NotifyWebpush {
-			ctx = WithPushAudience(ctx, withChannelProject(ctx, e.rules, r.ChannelID, resolvePushAudience(ctx, e.rules, r.ResourceID)))
+			ctx = WithPushAudience(ctx, withChannelProject(ctx, e.rules, r.ChannelID, resolvePushAudience(ctx, e.domainApps, r.ResourceID)))
+			ctx = resolvePushApp(ctx, e.domainApps, r.ResourceID)
 		}
 		if ts, ok := e.rules.(channelTemplateSource); ok {
 			if tpl := ts.ChannelMessageTemplate(ctx, r.ChannelID); tpl != "" {
@@ -1110,11 +1162,7 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 			slog.Bool("resolved", ev.Resolved), slog.String("error", sendErr.Error()))
 	}
 
-	trigger := "alert-fired"
-	if ev.Resolved {
-		trigger = "alert-resolved"
-	}
-	recordDelivery(ctx, e.rules, e.logger, r.ChannelID, trigger, sendErr)
+	recordDelivery(ctx, e.rules, e.logger, r.ChannelID, deliveryTrigger(ev), sendErr)
 	return sendErr
 }
 
