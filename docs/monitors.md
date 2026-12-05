@@ -27,6 +27,28 @@ Header values are stored encrypted with the same secret store as app secrets. Th
 
 Every connection, including redirects, goes through the outbound address guard. Private, loopback and link local addresses are refused unless the control plane has explicitly allowed private outbound targets. A refused target shows as `blocked_address` and is rejected at create time.
 
+## Check from other nodes
+
+An `http` or `tcp` monitor can run from the control plane (`cp`) and from your nodes, so a network problem next to the control plane does not read as an outage. Pick locations in the monitor form, or repeat `--location`:
+
+```
+levelrail-cli monitors create --name "Site" --kind http --url https://example.com/health --location cp --location NODE_ID --location OTHER_NODE_ID
+```
+
+Each round is judged by the locations that answer:
+
+- **Down**: more than half of the answering locations fail.
+- **Unknown**: half or fewer of the chosen locations answer, even with the control plane filling in. No sample is recorded, so uptime and incidents hold as they were.
+- **Up**: anything else.
+
+A location does not answer when its node is offline (`unreachable`), its agent predates this feature (`unsupported`) or the node refuses the target (`refused`). None of these count as down. With two locations both have to answer, and one failure out of two is not a majority, so use three or more.
+
+When node answers are missing and `cp` is not a chosen location, the control plane checks too and its answer counts as one vote. A confirmed down monitor stays down while rounds are unknown. After `monitors.unknown_alert_rounds` unknown rounds in a row (default `5`, seeded by `APP_MONITOR_UNKNOWN_ALERT_ROUNDS`, `0` turns it off) the `monitor_unknown` alert rule fires. Naming the control plane's own node is the same as `cp`. A busy node queues a check until the request deadline.
+
+Choosing a node needs the `root` ability on that node, the same as other node operations. A node applies its own address guard to every connection: loopback, link local and cloud metadata addresses are always refused, and private ranges are refused unless that node sets `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS`. A monitor with request headers runs from the control plane only, so header values never leave it. The node that hosts the control plane is already covered by `cp`.
+
+On each node, `APP_AGENT_MONITOR_PROBE_CONCURRENCY` (default `4`) limits checks running at once and `APP_AGENT_MONITOR_PROBE_MAX_TIMEOUT` (default `30s`) caps one check. `APP_MONITOR_MAX_LOCATIONS` (default `5`) on the control plane limits locations per monitor. Per location results are kept as long as raw results.
+
 ## Results
 
 Results are written in batches, with the hourly rollup updated in the same transaction. Raw results are kept for a short window and rollups for much longer. Pruning runs in small batches so it does not hold the database write lock.
@@ -60,6 +82,7 @@ All limits are environment variables on the control plane. Durations use Go synt
 | `APP_MONITOR_MIN_INTERVAL_TCP` | `30s` | Lowest tcp interval |
 | `APP_MONITOR_MAX_TIMEOUT` | `30s` | Highest per check timeout |
 | `APP_MONITOR_MAX_COUNT` | `100` | Monitors per control plane |
+| `APP_MONITOR_MAX_LOCATIONS` | `5` | Locations one monitor may run from |
 | `APP_MONITOR_BODY_MAX_BYTES` | `65536` | Body bytes searched for `contains` |
 | `APP_MONITOR_HEADER_MAX_COUNT` | `16` | Headers per monitor |
 | `APP_MONITOR_HEADER_MAX_BYTES` | `4096` | Bytes per header value |

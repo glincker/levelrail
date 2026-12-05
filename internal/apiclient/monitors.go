@@ -38,6 +38,7 @@ type Monitor struct {
 	WarnDays            int               `json:"warn_days,omitempty"`
 	CritDays            int               `json:"crit_days,omitempty"`
 	NodeID              string            `json:"node_id,omitempty"`
+	Locations           []string          `json:"locations,omitempty"`
 	PingPath            string            `json:"ping_path,omitempty"`
 	CreatedAt           time.Time         `json:"created_at,omitempty"`
 }
@@ -65,6 +66,18 @@ type MonitorResults struct {
 	MonitorID string          `json:"monitor_id"`
 	Raw       []MonitorResult `json:"raw"`
 	Rollup    []MonitorRollup `json:"rollup"`
+	// Locations holds per vantage point outcomes, newest first.
+	Locations []MonitorLocationResult `json:"locations,omitempty"`
+}
+
+// MonitorLocationResult is one vantage point outcome.
+type MonitorLocationResult struct {
+	At        int64  `json:"at"`
+	Location  string `json:"location"`
+	Status    string `json:"status"`
+	LatencyMS int    `json:"latency_ms"`
+	Code      int    `json:"code,omitempty"`
+	Reason    string `json:"reason,omitempty"`
 }
 
 // ListMonitors calls GET /api/v1/monitors.

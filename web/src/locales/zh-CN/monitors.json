@@ -53,7 +53,10 @@
     "saving": "创建中...",
     "created": "监控 {{name}} 已创建",
     "error": "无法创建监控：{{message}}",
-    "urlPlaceholder": "https://example.com/health"
+    "urlPlaceholder": "https://example.com/health",
+    "controlPlane": "控制平面",
+    "locations": "检查来源",
+    "locationsHint": "仅当多数已响应的位置失败时才判定为故障。响应数不超过一半时为未知。"
   },
   "delete": {
     "action": "删除 {{name}}",
@@ -181,5 +184,12 @@
         "monitor": "监控"
       }
     }
+  },
+  "location": {
+    "ok": "正常",
+    "fail": "失败",
+    "unsupported": "代理版本过旧",
+    "unreachable": "无响应",
+    "refused": "目标被拒绝"
   }
 }

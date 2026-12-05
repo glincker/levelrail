@@ -933,6 +933,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_METRICS_ROLLUP_LAG` | [`metrics.rollup_lag`](/runtime-settings#observability) | `30s` |
 | `APP_MONITORS_ENABLED` | [`monitors.enabled`](/runtime-settings#observability) | `false` |
 | `APP_MONITOR_RAW_RETENTION` | [`monitors.raw_retention`](/runtime-settings#observability) | `48h` |
+| `APP_MONITOR_UNKNOWN_ALERT_ROUNDS` | [`monitors.unknown_alert_rounds`](/runtime-settings#observability) | `5` |
 | `APP_NODE_AGENT_AUTO_UPDATE` | [`nodes.agent_auto_update`](/runtime-settings#observability) | `false` |
 | `APP_NODE_AGENT_BUFFER_MAX_BYTES` | [`nodes.agent_buffer_max_bytes`](/runtime-settings#observability) | `4194304` |
 | `APP_NODE_AGENT_BUFFER_MAX_ITEMS` | [`nodes.agent_buffer_max_items`](/runtime-settings#observability) | `2000` |

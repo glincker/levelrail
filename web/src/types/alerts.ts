@@ -58,6 +58,7 @@ export type AlertRuleKind =
   | 'cleanup_failing'
   | 'deploy_failed'
   | 'monitor_down'
+  | 'monitor_unknown'
   | 'database_disk_high'
   | 'database_connections_high'
   | 'database_down'

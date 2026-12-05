@@ -211,6 +211,11 @@
       "description": "Se déclenche quand un moniteur de disponibilité reste indisponible après ses contrôles de confirmation, et se résout une fois rétabli.",
       "action": "Ouvrez les résultats du moniteur pour voir la raison de l'échec, puis corrigez la cible ou son chemin réseau."
     },
+    "monitor_unknown": {
+      "label": "État du moniteur inconnu",
+      "description": "Se déclenche quand un moniteur de disponibilité enchaîne plusieurs tours sans assez de réponses des emplacements pour être évalué, et se résout dès qu'il peut à nouveau l'être.",
+      "action": "Vérifiez que les nœuds du moniteur sont en ligne et leurs agents à jour, puis ouvrez les résultats par emplacement."
+    },
     "oom_killed": {
       "label": "Tué par OOM",
       "description": "Se déclenche quand le noyau tue le container de cette app pour manque de mémoire, à plusieurs reprises dans la fenêtre de redémarrage.",

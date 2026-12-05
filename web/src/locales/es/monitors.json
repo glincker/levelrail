@@ -53,7 +53,10 @@
     "dns": "Consulta DNS",
     "ping": "Ping (ICMP)",
     "warnDays": "Aviso (días)",
-    "urlPlaceholder": "https://example.com/health"
+    "urlPlaceholder": "https://example.com/health",
+    "controlPlane": "Plano de control",
+    "locations": "Comprobar desde",
+    "locationsHint": "Caído solo si falla la mayoría de las ubicaciones que responden. Desconocido si responde la mitad o menos."
   },
   "delete": {
     "action": "Eliminar {{name}}",
@@ -181,5 +184,12 @@
         "monitor": "Monitor"
       }
     }
+  },
+  "location": {
+    "ok": "Correcto",
+    "fail": "Con fallos",
+    "unsupported": "Agente demasiado antiguo",
+    "unreachable": "Sin respuesta",
+    "refused": "Destino rechazado"
   }
 }

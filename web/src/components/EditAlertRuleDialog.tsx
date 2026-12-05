@@ -194,9 +194,9 @@ export function EditAlertRuleDialog({
                   <SelectContent>
                     {ALERT_KIND_OPTIONS.filter(
                       (option) =>
-                        option.value !== 'monitor_down' ||
+                        !option.value.startsWith('monitor_') ||
                         monitorsEnabled ||
-                        kind === 'monitor_down',
+                        kind === option.value,
                     ).map((option) => (
                       <SelectItem key={option.value} value={option.value}>
                         <option.Icon
@@ -249,7 +249,8 @@ export function EditAlertRuleDialog({
             </p>
           ) : kind === 'deploy_failed' ||
             kind === 'job_failing' ||
-            kind === 'monitor_down' ? (
+            kind === 'monitor_down' ||
+            kind === 'monitor_unknown' ? (
             <AlertKindGuidance kind={kind} />
           ) : kind === 'cert_expiry' ||
             kind === 'patch_status' ||

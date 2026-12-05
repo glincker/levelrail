@@ -130,7 +130,11 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 			key, name string
 			kind      Kind
 			severity  string
-		}{"monitor-down", "An uptime monitor is down", KindMonitorDown, SeverityCritical})
+		}{"monitor-down", "An uptime monitor is down", KindMonitorDown, SeverityCritical}, struct {
+			key, name string
+			kind      Kind
+			severity  string
+		}{"monitor-unknown", "An uptime monitor cannot be judged", KindMonitorUnknown, SeverityWarning})
 	}
 	restarts, pct := cfg.CrashloopRestarts, cfg.ErrorRatePercent
 	if restarts < 2 {

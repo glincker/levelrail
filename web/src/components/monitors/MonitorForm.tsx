@@ -14,6 +14,7 @@ import type {
   Monitor,
   MonitorKind,
 } from '../../types/monitor'
+import { CONTROL_PLANE, LocationPicker } from './LocationPicker'
 
 // Defaults are the common case so a URL alone is enough to save.
 const DEFAULT_INTERVAL_SECONDS = 60
@@ -94,6 +95,8 @@ export function MonitorForm({ onDone }: { onDone: () => void }) {
   const [critDays, setCritDays] = useState('')
   const [created, setCreated] = useState<Monitor | null>(null)
   const [statusLink, setStatusLink] = useState(false)
+  const [locations, setLocations] = useState<string[]>([CONTROL_PLANE])
+  const remoteKind = kind === 'http' || kind === 'tcp'
   const hostKind = kind === 'tcp' || kind === 'tls'
   const nameKind = kind === 'dns' || kind === 'ping'
   const [error, setError] = useState<string | null>(null)
@@ -110,6 +113,9 @@ export function MonitorForm({ onDone }: { onDone: () => void }) {
       interval_seconds: Number(interval),
       timeout_ms: Number(timeout),
       ...(statusLink ? { status_link: true } : {}),
+      ...(remoteKind && locations.some((l) => l !== CONTROL_PLANE)
+        ? { locations }
+        : {}),
       ...(kind === 'http' ? { url } : {}),
       ...(hostKind ? { host, port: Number(port) } : {}),
       ...(nameKind ? { host } : {}),
@@ -312,6 +318,9 @@ export function MonitorForm({ onDone }: { onDone: () => void }) {
           {t('form.statusLink')}
         </Label>
       </div>
+      {remoteKind ? (
+        <LocationPicker value={locations} onChange={setLocations} />
+      ) : null}
       <Button type="submit" size="sm" disabled={create.isPending}>
         {create.isPending ? t('form.saving') : t('form.save')}
       </Button>

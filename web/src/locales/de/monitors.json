@@ -53,7 +53,10 @@
     "saving": "Wird erstellt...",
     "created": "Monitor {{name}} erstellt",
     "error": "Der Monitor konnte nicht erstellt werden: {{message}}",
-    "urlPlaceholder": "https://example.com/health"
+    "urlPlaceholder": "https://example.com/health",
+    "controlPlane": "Control Plane",
+    "locations": "Prüfen von",
+    "locationsHint": "Ausgefallen nur, wenn die meisten antwortenden Standorte fehlschlagen. Unbekannt, wenn höchstens die Hälfte antwortet."
   },
   "delete": {
     "action": "{{name}} löschen",
@@ -181,5 +184,12 @@
         "monitor": "Monitor"
       }
     }
+  },
+  "location": {
+    "ok": "OK",
+    "fail": "Fehlerhaft",
+    "unsupported": "Agent zu alt",
+    "unreachable": "Keine Antwort",
+    "refused": "Ziel abgelehnt"
   }
 }

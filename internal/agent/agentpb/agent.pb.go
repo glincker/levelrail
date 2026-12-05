@@ -1841,6 +1841,7 @@ type AgentRequest struct {
 	//	*AgentRequest_Cleanup
 	//	*AgentRequest_PullImage
 	//	*AgentRequest_ListVolumes
+	//	*AgentRequest_MonitorProbe
 	Op            isAgentRequest_Op `protobuf_oneof:"op"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2160,6 +2161,15 @@ func (x *AgentRequest) GetListVolumes() *ListVolumesRequest {
 	return nil
 }
 
+func (x *AgentRequest) GetMonitorProbe() *MonitorProbeRequest {
+	if x != nil {
+		if x, ok := x.Op.(*AgentRequest_MonitorProbe); ok {
+			return x.MonitorProbe
+		}
+	}
+	return nil
+}
+
 type isAgentRequest_Op interface {
 	isAgentRequest_Op()
 }
@@ -2317,6 +2327,12 @@ type AgentRequest_ListVolumes struct {
 	ListVolumes *ListVolumesRequest `protobuf:"bytes,31,opt,name=list_volumes,json=listVolumes,proto3,oneof"`
 }
 
+type AgentRequest_MonitorProbe struct {
+	// MonitorProbe runs one uptime check of an external target from this node.
+	// Sent only to agents advertising "monitor_probe".
+	MonitorProbe *MonitorProbeRequest `protobuf:"bytes,32,opt,name=monitor_probe,json=monitorProbe,proto3,oneof"`
+}
+
 func (*AgentRequest_InspectByName) isAgentRequest_Op() {}
 
 func (*AgentRequest_Create) isAgentRequest_Op() {}
@@ -2377,6 +2393,8 @@ func (*AgentRequest_PullImage) isAgentRequest_Op() {}
 
 func (*AgentRequest_ListVolumes) isAgentRequest_Op() {}
 
+func (*AgentRequest_MonitorProbe) isAgentRequest_Op() {}
+
 // AgentResponse is the agent's answer to exactly one AgentRequest,
 // carrying the same request_id.
 type AgentResponse struct {
@@ -2408,6 +2426,7 @@ type AgentResponse struct {
 	//	*AgentResponse_TunnelOpen
 	//	*AgentResponse_Cleanup
 	//	*AgentResponse_ListVolumes
+	//	*AgentResponse_MonitorProbe
 	Result        isAgentResponse_Result `protobuf_oneof:"result"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2635,6 +2654,15 @@ func (x *AgentResponse) GetListVolumes() *ListVolumesResponse {
 	return nil
 }
 
+func (x *AgentResponse) GetMonitorProbe() *MonitorProbeResponse {
+	if x != nil {
+		if x, ok := x.Result.(*AgentResponse_MonitorProbe); ok {
+			return x.MonitorProbe
+		}
+	}
+	return nil
+}
+
 type isAgentResponse_Result interface {
 	isAgentResponse_Result()
 }
@@ -2719,6 +2747,10 @@ type AgentResponse_ListVolumes struct {
 	ListVolumes *ListVolumesResponse `protobuf:"bytes,21,opt,name=list_volumes,json=listVolumes,proto3,oneof"`
 }
 
+type AgentResponse_MonitorProbe struct {
+	MonitorProbe *MonitorProbeResponse `protobuf:"bytes,22,opt,name=monitor_probe,json=monitorProbe,proto3,oneof"`
+}
+
 func (*AgentResponse_InspectByName) isAgentResponse_Result() {}
 
 func (*AgentResponse_Create) isAgentResponse_Result() {}
@@ -2756,6 +2788,8 @@ func (*AgentResponse_TunnelOpen) isAgentResponse_Result() {}
 func (*AgentResponse_Cleanup) isAgentResponse_Result() {}
 
 func (*AgentResponse_ListVolumes) isAgentResponse_Result() {}
+
+func (*AgentResponse_MonitorProbe) isAgentResponse_Result() {}
 
 // TunnelOpenRequest names the target by service and container port only.
 // The agent resolves the loopback host port itself and never accepts a host
@@ -9758,6 +9792,245 @@ func (x *CleanupResponse) GetError() string {
 	return ""
 }
 
+// MonitorProbeRequest is one http or tcp uptime check. It never carries header
+// values; the node applies its own address guard to every connection.
+type MonitorProbeRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Kind            string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Url             string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	Method          string                 `protobuf:"bytes,3,opt,name=method,proto3" json:"method,omitempty"`
+	Host            string                 `protobuf:"bytes,4,opt,name=host,proto3" json:"host,omitempty"`
+	Port            int32                  `protobuf:"varint,5,opt,name=port,proto3" json:"port,omitempty"`
+	Expect          []*MonitorStatusRange  `protobuf:"bytes,6,rep,name=expect,proto3" json:"expect,omitempty"`
+	Contains        string                 `protobuf:"bytes,7,opt,name=contains,proto3" json:"contains,omitempty"`
+	FollowRedirects bool                   `protobuf:"varint,8,opt,name=follow_redirects,json=followRedirects,proto3" json:"follow_redirects,omitempty"`
+	TimeoutNs       int64                  `protobuf:"varint,9,opt,name=timeout_ns,json=timeoutNs,proto3" json:"timeout_ns,omitempty"`
+	MaxRedirects    int32                  `protobuf:"varint,10,opt,name=max_redirects,json=maxRedirects,proto3" json:"max_redirects,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *MonitorProbeRequest) Reset() {
+	*x = MonitorProbeRequest{}
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[124]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MonitorProbeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MonitorProbeRequest) ProtoMessage() {}
+
+func (x *MonitorProbeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[124]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MonitorProbeRequest.ProtoReflect.Descriptor instead.
+func (*MonitorProbeRequest) Descriptor() ([]byte, []int) {
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{124}
+}
+
+func (x *MonitorProbeRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *MonitorProbeRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *MonitorProbeRequest) GetMethod() string {
+	if x != nil {
+		return x.Method
+	}
+	return ""
+}
+
+func (x *MonitorProbeRequest) GetHost() string {
+	if x != nil {
+		return x.Host
+	}
+	return ""
+}
+
+func (x *MonitorProbeRequest) GetPort() int32 {
+	if x != nil {
+		return x.Port
+	}
+	return 0
+}
+
+func (x *MonitorProbeRequest) GetExpect() []*MonitorStatusRange {
+	if x != nil {
+		return x.Expect
+	}
+	return nil
+}
+
+func (x *MonitorProbeRequest) GetContains() string {
+	if x != nil {
+		return x.Contains
+	}
+	return ""
+}
+
+func (x *MonitorProbeRequest) GetFollowRedirects() bool {
+	if x != nil {
+		return x.FollowRedirects
+	}
+	return false
+}
+
+func (x *MonitorProbeRequest) GetTimeoutNs() int64 {
+	if x != nil {
+		return x.TimeoutNs
+	}
+	return 0
+}
+
+func (x *MonitorProbeRequest) GetMaxRedirects() int32 {
+	if x != nil {
+		return x.MaxRedirects
+	}
+	return 0
+}
+
+type MonitorStatusRange struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Min           int32                  `protobuf:"varint,1,opt,name=min,proto3" json:"min,omitempty"`
+	Max           int32                  `protobuf:"varint,2,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MonitorStatusRange) Reset() {
+	*x = MonitorStatusRange{}
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[125]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MonitorStatusRange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MonitorStatusRange) ProtoMessage() {}
+
+func (x *MonitorStatusRange) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[125]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MonitorStatusRange.ProtoReflect.Descriptor instead.
+func (*MonitorStatusRange) Descriptor() ([]byte, []int) {
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{125}
+}
+
+func (x *MonitorStatusRange) GetMin() int32 {
+	if x != nil {
+		return x.Min
+	}
+	return 0
+}
+
+func (x *MonitorStatusRange) GetMax() int32 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+// MonitorProbeResponse carries a short failure class, never a body or header.
+type MonitorProbeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ok            bool                   `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`
+	LatencyMs     int64                  `protobuf:"varint,2,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`
+	Code          int32                  `protobuf:"varint,3,opt,name=code,proto3" json:"code,omitempty"`
+	Reason        string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MonitorProbeResponse) Reset() {
+	*x = MonitorProbeResponse{}
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[126]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MonitorProbeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MonitorProbeResponse) ProtoMessage() {}
+
+func (x *MonitorProbeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[126]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MonitorProbeResponse.ProtoReflect.Descriptor instead.
+func (*MonitorProbeResponse) Descriptor() ([]byte, []int) {
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{126}
+}
+
+func (x *MonitorProbeResponse) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *MonitorProbeResponse) GetLatencyMs() int64 {
+	if x != nil {
+		return x.LatencyMs
+	}
+	return 0
+}
+
+func (x *MonitorProbeResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *MonitorProbeResponse) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 var File_proto_agent_v1_agent_proto protoreflect.FileDescriptor
 
 const file_proto_agent_v1_agent_proto_rawDesc = "" +
@@ -9885,7 +10158,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	" \x01(\v2\x1c.levelrail.agent.v1.RenewNowH\x00R\brenewNow\x12J\n" +
 	"\x0esilence_config\x18\v \x01(\v2!.levelrail.agent.v1.SilenceConfigH\x00R\rsilenceConfigB\t\n" +
 	"\apayload\"\b\n" +
-	"\x06GoAway\"\xf3\x11\n" +
+	"\x06GoAway\"\xc3\x12\n" +
 	"\fAgentRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12R\n" +
@@ -9924,8 +10197,9 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\acleanup\x18\x1d \x01(\v2\".levelrail.agent.v1.CleanupRequestH\x00R\acleanup\x12E\n" +
 	"\n" +
 	"pull_image\x18\x1e \x01(\v2$.levelrail.agent.v1.PullImageRequestH\x00R\tpullImage\x12K\n" +
-	"\flist_volumes\x18\x1f \x01(\v2&.levelrail.agent.v1.ListVolumesRequestH\x00R\vlistVolumesB\x04\n" +
-	"\x02op\"\xe4\v\n" +
+	"\flist_volumes\x18\x1f \x01(\v2&.levelrail.agent.v1.ListVolumesRequestH\x00R\vlistVolumes\x12N\n" +
+	"\rmonitor_probe\x18  \x01(\v2'.levelrail.agent.v1.MonitorProbeRequestH\x00R\fmonitorProbeB\x04\n" +
+	"\x02op\"\xb5\f\n" +
 	"\rAgentResponse\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x14\n" +
@@ -9953,7 +10227,8 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\vtunnel_open\x18\x13 \x01(\v2&.levelrail.agent.v1.TunnelOpenResponseH\x00R\n" +
 	"tunnelOpen\x12?\n" +
 	"\acleanup\x18\x14 \x01(\v2#.levelrail.agent.v1.CleanupResponseH\x00R\acleanup\x12L\n" +
-	"\flist_volumes\x18\x15 \x01(\v2'.levelrail.agent.v1.ListVolumesResponseH\x00R\vlistVolumesB\b\n" +
+	"\flist_volumes\x18\x15 \x01(\v2'.levelrail.agent.v1.ListVolumesResponseH\x00R\vlistVolumes\x12O\n" +
+	"\rmonitor_probe\x18\x16 \x01(\v2(.levelrail.agent.v1.MonitorProbeResponseH\x00R\fmonitorProbeB\b\n" +
 	"\x06result\"\xa6\x01\n" +
 	"\x11TunnelOpenRequest\x12\x1b\n" +
 	"\ttunnel_id\x18\x01 \x01(\fR\btunnelId\x12\x18\n" +
@@ -10520,7 +10795,29 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"totalBytes\x12\x1f\n" +
 	"\vfreed_bytes\x18\x03 \x01(\x03R\n" +
 	"freedBytes\x12\x14\n" +
-	"\x05error\x18\x04 \x01(\tR\x05error*[\n" +
+	"\x05error\x18\x04 \x01(\tR\x05error\"\xc6\x02\n" +
+	"\x13MonitorProbeRequest\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\x12\x16\n" +
+	"\x06method\x18\x03 \x01(\tR\x06method\x12\x12\n" +
+	"\x04host\x18\x04 \x01(\tR\x04host\x12\x12\n" +
+	"\x04port\x18\x05 \x01(\x05R\x04port\x12>\n" +
+	"\x06expect\x18\x06 \x03(\v2&.levelrail.agent.v1.MonitorStatusRangeR\x06expect\x12\x1a\n" +
+	"\bcontains\x18\a \x01(\tR\bcontains\x12)\n" +
+	"\x10follow_redirects\x18\b \x01(\bR\x0ffollowRedirects\x12\x1d\n" +
+	"\n" +
+	"timeout_ns\x18\t \x01(\x03R\ttimeoutNs\x12#\n" +
+	"\rmax_redirects\x18\n" +
+	" \x01(\x05R\fmaxRedirects\"8\n" +
+	"\x12MonitorStatusRange\x12\x10\n" +
+	"\x03min\x18\x01 \x01(\x05R\x03min\x12\x10\n" +
+	"\x03max\x18\x02 \x01(\x05R\x03max\"q\n" +
+	"\x14MonitorProbeResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x1d\n" +
+	"\n" +
+	"latency_ms\x18\x02 \x01(\x03R\tlatencyMs\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\x05R\x04code\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason*[\n" +
 	"\tBuildKind\x12\x1a\n" +
 	"\x16BUILD_KIND_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15BUILD_KIND_DOCKERFILE\x10\x01\x12\x17\n" +
@@ -10547,7 +10844,7 @@ func file_proto_agent_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_proto_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 131)
+var file_proto_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 134)
 var file_proto_agent_v1_agent_proto_goTypes = []any{
 	(BuildKind)(0),                       // 0: levelrail.agent.v1.BuildKind
 	(VolumeFileOp_Kind)(0),               // 1: levelrail.agent.v1.VolumeFileOp.Kind
@@ -10676,21 +10973,24 @@ var file_proto_agent_v1_agent_proto_goTypes = []any{
 	(*CleanupItem)(nil),                  // 124: levelrail.agent.v1.CleanupItem
 	(*CleanupClass)(nil),                 // 125: levelrail.agent.v1.CleanupClass
 	(*CleanupResponse)(nil),              // 126: levelrail.agent.v1.CleanupResponse
-	nil,                                  // 127: levelrail.agent.v1.ContainerSpec.EnvEntry
-	nil,                                  // 128: levelrail.agent.v1.ContainerSpec.LabelsEntry
-	nil,                                  // 129: levelrail.agent.v1.ContainerSpec.SysctlsEntry
-	nil,                                  // 130: levelrail.agent.v1.ContainerState.LabelsEntry
-	nil,                                  // 131: levelrail.agent.v1.EnsureNetworkRequest.LabelsEntry
-	nil,                                  // 132: levelrail.agent.v1.BuildRequest.BuildArgsEntry
-	nil,                                  // 133: levelrail.agent.v1.BuildDone.ExporterResponseEntry
-	(*timestamppb.Timestamp)(nil),        // 134: google.protobuf.Timestamp
+	(*MonitorProbeRequest)(nil),          // 127: levelrail.agent.v1.MonitorProbeRequest
+	(*MonitorStatusRange)(nil),           // 128: levelrail.agent.v1.MonitorStatusRange
+	(*MonitorProbeResponse)(nil),         // 129: levelrail.agent.v1.MonitorProbeResponse
+	nil,                                  // 130: levelrail.agent.v1.ContainerSpec.EnvEntry
+	nil,                                  // 131: levelrail.agent.v1.ContainerSpec.LabelsEntry
+	nil,                                  // 132: levelrail.agent.v1.ContainerSpec.SysctlsEntry
+	nil,                                  // 133: levelrail.agent.v1.ContainerState.LabelsEntry
+	nil,                                  // 134: levelrail.agent.v1.EnsureNetworkRequest.LabelsEntry
+	nil,                                  // 135: levelrail.agent.v1.BuildRequest.BuildArgsEntry
+	nil,                                  // 136: levelrail.agent.v1.BuildDone.ExporterResponseEntry
+	(*timestamppb.Timestamp)(nil),        // 137: google.protobuf.Timestamp
 }
 var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	7,   // 0: levelrail.agent.v1.EnrollRequest.agent:type_name -> levelrail.agent.v1.AgentInfo
-	134, // 1: levelrail.agent.v1.EnrollResponse.not_after:type_name -> google.protobuf.Timestamp
-	134, // 2: levelrail.agent.v1.RenewResponse.not_after:type_name -> google.protobuf.Timestamp
+	137, // 1: levelrail.agent.v1.EnrollResponse.not_after:type_name -> google.protobuf.Timestamp
+	137, // 2: levelrail.agent.v1.RenewResponse.not_after:type_name -> google.protobuf.Timestamp
 	7,   // 3: levelrail.agent.v1.ReenrollRequest.agent:type_name -> levelrail.agent.v1.AgentInfo
-	134, // 4: levelrail.agent.v1.ReenrollResponse.not_after:type_name -> google.protobuf.Timestamp
+	137, // 4: levelrail.agent.v1.ReenrollResponse.not_after:type_name -> google.protobuf.Timestamp
 	22,  // 5: levelrail.agent.v1.AgentMessage.response:type_name -> levelrail.agent.v1.AgentResponse
 	54,  // 6: levelrail.agent.v1.AgentMessage.event:type_name -> levelrail.agent.v1.ProxiedEvent
 	96,  // 7: levelrail.agent.v1.AgentMessage.exec_output:type_name -> levelrail.agent.v1.ExecOutput
@@ -10703,9 +11003,9 @@ var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	51,  // 14: levelrail.agent.v1.AgentMessage.host_report:type_name -> levelrail.agent.v1.HostReport
 	16,  // 15: levelrail.agent.v1.AgentMessage.renewal:type_name -> levelrail.agent.v1.RenewalReport
 	15,  // 16: levelrail.agent.v1.AgentMessage.onboarding:type_name -> levelrail.agent.v1.OnboardingReport
-	134, // 17: levelrail.agent.v1.RenewalReport.next_renew_at:type_name -> google.protobuf.Timestamp
-	134, // 18: levelrail.agent.v1.RenewalReport.last_failed_at:type_name -> google.protobuf.Timestamp
-	134, // 19: levelrail.agent.v1.RenewalReport.next_retry_at:type_name -> google.protobuf.Timestamp
+	137, // 17: levelrail.agent.v1.RenewalReport.next_renew_at:type_name -> google.protobuf.Timestamp
+	137, // 18: levelrail.agent.v1.RenewalReport.last_failed_at:type_name -> google.protobuf.Timestamp
+	137, // 19: levelrail.agent.v1.RenewalReport.next_retry_at:type_name -> google.protobuf.Timestamp
 	21,  // 20: levelrail.agent.v1.ControlMessage.request:type_name -> levelrail.agent.v1.AgentRequest
 	93,  // 21: levelrail.agent.v1.ControlMessage.exec_input:type_name -> levelrail.agent.v1.ExecInput
 	94,  // 22: levelrail.agent.v1.ControlMessage.exec_cancel:type_name -> levelrail.agent.v1.ExecCancel
@@ -10747,107 +11047,110 @@ var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	123, // 58: levelrail.agent.v1.AgentRequest.cleanup:type_name -> levelrail.agent.v1.CleanupRequest
 	33,  // 59: levelrail.agent.v1.AgentRequest.pull_image:type_name -> levelrail.agent.v1.PullImageRequest
 	34,  // 60: levelrail.agent.v1.AgentRequest.list_volumes:type_name -> levelrail.agent.v1.ListVolumesRequest
-	56,  // 61: levelrail.agent.v1.AgentResponse.inspect_by_name:type_name -> levelrail.agent.v1.InspectByNameResponse
-	58,  // 62: levelrail.agent.v1.AgentResponse.create:type_name -> levelrail.agent.v1.CreateResponse
-	64,  // 63: levelrail.agent.v1.AgentResponse.list_images:type_name -> levelrail.agent.v1.ListImagesResponse
-	66,  // 64: levelrail.agent.v1.AgentResponse.list_by_prefix:type_name -> levelrail.agent.v1.ListByPrefixResponse
-	38,  // 65: levelrail.agent.v1.AgentResponse.empty:type_name -> levelrail.agent.v1.Empty
-	70,  // 66: levelrail.agent.v1.AgentResponse.ensure_network:type_name -> levelrail.agent.v1.EnsureNetworkResponse
-	75,  // 67: levelrail.agent.v1.AgentResponse.list_networks_by_prefix:type_name -> levelrail.agent.v1.ListNetworksByPrefixResponse
-	112, // 68: levelrail.agent.v1.AgentResponse.inspect_exit_state:type_name -> levelrail.agent.v1.InspectExitStateResponse
-	117, // 69: levelrail.agent.v1.AgentResponse.apply_mesh:type_name -> levelrail.agent.v1.ApplyMeshResponse
-	122, // 70: levelrail.agent.v1.AgentResponse.rotate_mesh_key:type_name -> levelrail.agent.v1.RotateMeshKeyResponse
-	85,  // 71: levelrail.agent.v1.AgentResponse.stats:type_name -> levelrail.agent.v1.StatsResponse
-	121, // 72: levelrail.agent.v1.AgentResponse.mesh_status:type_name -> levelrail.agent.v1.MeshStatusResponse
-	90,  // 73: levelrail.agent.v1.AgentResponse.archive_stat:type_name -> levelrail.agent.v1.ArchiveStat
-	32,  // 74: levelrail.agent.v1.AgentResponse.logs:type_name -> levelrail.agent.v1.LogsResponse
-	83,  // 75: levelrail.agent.v1.AgentResponse.inspect_containers:type_name -> levelrail.agent.v1.InspectContainersResponse
-	29,  // 76: levelrail.agent.v1.AgentResponse.probe:type_name -> levelrail.agent.v1.ProbeResponse
-	24,  // 77: levelrail.agent.v1.AgentResponse.tunnel_open:type_name -> levelrail.agent.v1.TunnelOpenResponse
-	126, // 78: levelrail.agent.v1.AgentResponse.cleanup:type_name -> levelrail.agent.v1.CleanupResponse
-	36,  // 79: levelrail.agent.v1.AgentResponse.list_volumes:type_name -> levelrail.agent.v1.ListVolumesResponse
-	25,  // 80: levelrail.agent.v1.TunnelFrame.hello:type_name -> levelrail.agent.v1.TunnelHello
-	38,  // 81: levelrail.agent.v1.TunnelFrame.half_close:type_name -> levelrail.agent.v1.Empty
-	26,  // 82: levelrail.agent.v1.TunnelFrame.reset:type_name -> levelrail.agent.v1.TunnelReset
-	31,  // 83: levelrail.agent.v1.LogsResponse.lines:type_name -> levelrail.agent.v1.LogLine
-	35,  // 84: levelrail.agent.v1.ListVolumesResponse.volumes:type_name -> levelrail.agent.v1.VolumeEntry
-	40,  // 85: levelrail.agent.v1.ContainerSpec.ports:type_name -> levelrail.agent.v1.PortBinding
-	127, // 86: levelrail.agent.v1.ContainerSpec.env:type_name -> levelrail.agent.v1.ContainerSpec.EnvEntry
-	41,  // 87: levelrail.agent.v1.ContainerSpec.resources:type_name -> levelrail.agent.v1.Resources
-	42,  // 88: levelrail.agent.v1.ContainerSpec.volumes:type_name -> levelrail.agent.v1.VolumeMount
-	47,  // 89: levelrail.agent.v1.ContainerSpec.gpu:type_name -> levelrail.agent.v1.GPURequest
-	128, // 90: levelrail.agent.v1.ContainerSpec.labels:type_name -> levelrail.agent.v1.ContainerSpec.LabelsEntry
-	46,  // 91: levelrail.agent.v1.ContainerSpec.bind_mounts:type_name -> levelrail.agent.v1.BindMount
-	45,  // 92: levelrail.agent.v1.ContainerSpec.files:type_name -> levelrail.agent.v1.FileMount
-	44,  // 93: levelrail.agent.v1.ContainerSpec.ulimits:type_name -> levelrail.agent.v1.Ulimit
-	129, // 94: levelrail.agent.v1.ContainerSpec.sysctls:type_name -> levelrail.agent.v1.ContainerSpec.SysctlsEntry
-	48,  // 95: levelrail.agent.v1.GPUReport.devices:type_name -> levelrail.agent.v1.GPUDevice
-	50,  // 96: levelrail.agent.v1.HostReport.other_containers:type_name -> levelrail.agent.v1.UnmanagedContainer
-	40,  // 97: levelrail.agent.v1.ContainerState.ports:type_name -> levelrail.agent.v1.PortBinding
-	130, // 98: levelrail.agent.v1.ContainerState.labels:type_name -> levelrail.agent.v1.ContainerState.LabelsEntry
-	134, // 99: levelrail.agent.v1.ContainerState.created:type_name -> google.protobuf.Timestamp
-	134, // 100: levelrail.agent.v1.ImageInfo.created_at:type_name -> google.protobuf.Timestamp
-	134, // 101: levelrail.agent.v1.ProxiedEvent.time:type_name -> google.protobuf.Timestamp
-	52,  // 102: levelrail.agent.v1.InspectByNameResponse.state:type_name -> levelrail.agent.v1.ContainerState
-	43,  // 103: levelrail.agent.v1.CreateRequest.spec:type_name -> levelrail.agent.v1.ContainerSpec
-	41,  // 104: levelrail.agent.v1.UpdateResourcesRequest.resources:type_name -> levelrail.agent.v1.Resources
-	53,  // 105: levelrail.agent.v1.ListImagesResponse.images:type_name -> levelrail.agent.v1.ImageInfo
-	52,  // 106: levelrail.agent.v1.ListByPrefixResponse.containers:type_name -> levelrail.agent.v1.ContainerState
-	131, // 107: levelrail.agent.v1.EnsureNetworkRequest.labels:type_name -> levelrail.agent.v1.EnsureNetworkRequest.LabelsEntry
-	68,  // 108: levelrail.agent.v1.ListNetworksByPrefixResponse.networks:type_name -> levelrail.agent.v1.NetworkInfo
-	76,  // 109: levelrail.agent.v1.ContainerStats.cpu_raw:type_name -> levelrail.agent.v1.CPUStatsRaw
-	79,  // 110: levelrail.agent.v1.ContainerDetail.health:type_name -> levelrail.agent.v1.ContainerHealthDetail
-	134, // 111: levelrail.agent.v1.ContainerDetail.started_at:type_name -> google.protobuf.Timestamp
-	134, // 112: levelrail.agent.v1.ContainerDetail.finished_at:type_name -> google.protobuf.Timestamp
-	40,  // 113: levelrail.agent.v1.ContainerDetail.ports:type_name -> levelrail.agent.v1.PortBinding
-	80,  // 114: levelrail.agent.v1.ContainerDetail.networks:type_name -> levelrail.agent.v1.ContainerNetworkDetail
-	81,  // 115: levelrail.agent.v1.ContainerDetail.mounts:type_name -> levelrail.agent.v1.ContainerMountDetail
-	82,  // 116: levelrail.agent.v1.InspectContainersResponse.containers:type_name -> levelrail.agent.v1.ContainerDetail
-	77,  // 117: levelrail.agent.v1.StatsResponse.stats:type_name -> levelrail.agent.v1.ContainerStats
-	91,  // 118: levelrail.agent.v1.ExecRequest.tty_size:type_name -> levelrail.agent.v1.ExecTTYSize
-	89,  // 119: levelrail.agent.v1.ExecRequest.archive:type_name -> levelrail.agent.v1.ArchiveOp
-	88,  // 120: levelrail.agent.v1.ExecRequest.file:type_name -> levelrail.agent.v1.FileOp
-	87,  // 121: levelrail.agent.v1.ExecRequest.volume_file:type_name -> levelrail.agent.v1.VolumeFileOp
-	1,   // 122: levelrail.agent.v1.VolumeFileOp.kind:type_name -> levelrail.agent.v1.VolumeFileOp.Kind
-	2,   // 123: levelrail.agent.v1.FileOp.kind:type_name -> levelrail.agent.v1.FileOp.Kind
-	97,  // 124: levelrail.agent.v1.ExecOutput.failure:type_name -> levelrail.agent.v1.ExecFailure
-	98,  // 125: levelrail.agent.v1.ExecFailure.exit:type_name -> levelrail.agent.v1.ExecExit
-	0,   // 126: levelrail.agent.v1.BuildRequest.kind:type_name -> levelrail.agent.v1.BuildKind
-	132, // 127: levelrail.agent.v1.BuildRequest.build_args:type_name -> levelrail.agent.v1.BuildRequest.BuildArgsEntry
-	101, // 128: levelrail.agent.v1.BuildRequest.cache:type_name -> levelrail.agent.v1.BuildCache
-	100, // 129: levelrail.agent.v1.BuildRequest.push:type_name -> levelrail.agent.v1.PushTarget
-	106, // 130: levelrail.agent.v1.BuildOutput.progress:type_name -> levelrail.agent.v1.BuildProgress
-	107, // 131: levelrail.agent.v1.BuildOutput.done:type_name -> levelrail.agent.v1.BuildDone
-	108, // 132: levelrail.agent.v1.BuildOutput.failure:type_name -> levelrail.agent.v1.BuildFailure
-	133, // 133: levelrail.agent.v1.BuildDone.exporter_response:type_name -> levelrail.agent.v1.BuildDone.ExporterResponseEntry
-	134, // 134: levelrail.agent.v1.ExitState.started_at:type_name -> google.protobuf.Timestamp
-	134, // 135: levelrail.agent.v1.ExitState.finished_at:type_name -> google.protobuf.Timestamp
-	110, // 136: levelrail.agent.v1.InspectExitStateResponse.state:type_name -> levelrail.agent.v1.ExitState
-	113, // 137: levelrail.agent.v1.DeviceConfig.peers:type_name -> levelrail.agent.v1.PeerConfig
-	114, // 138: levelrail.agent.v1.ApplyMeshRequest.config:type_name -> levelrail.agent.v1.DeviceConfig
-	115, // 139: levelrail.agent.v1.ApplyMeshResponse.identity:type_name -> levelrail.agent.v1.NodeIdentity
-	120, // 140: levelrail.agent.v1.MeshStatusResponse.peers:type_name -> levelrail.agent.v1.MeshPeerStatus
-	124, // 141: levelrail.agent.v1.CleanupClass.items:type_name -> levelrail.agent.v1.CleanupItem
-	125, // 142: levelrail.agent.v1.CleanupResponse.classes:type_name -> levelrail.agent.v1.CleanupClass
-	5,   // 143: levelrail.agent.v1.AgentService.Enroll:input_type -> levelrail.agent.v1.EnrollRequest
-	14,  // 144: levelrail.agent.v1.AgentService.Session:input_type -> levelrail.agent.v1.AgentMessage
-	8,   // 145: levelrail.agent.v1.AgentService.Renew:input_type -> levelrail.agent.v1.RenewRequest
-	10,  // 146: levelrail.agent.v1.AgentService.Reenroll:input_type -> levelrail.agent.v1.ReenrollRequest
-	12,  // 147: levelrail.agent.v1.AgentService.CheckIdentity:input_type -> levelrail.agent.v1.CheckIdentityRequest
-	3,   // 148: levelrail.agent.v1.AgentService.UpdateCheck:input_type -> levelrail.agent.v1.UpdateCheckRequest
-	27,  // 149: levelrail.agent.v1.AgentService.Tunnel:input_type -> levelrail.agent.v1.TunnelFrame
-	6,   // 150: levelrail.agent.v1.AgentService.Enroll:output_type -> levelrail.agent.v1.EnrollResponse
-	19,  // 151: levelrail.agent.v1.AgentService.Session:output_type -> levelrail.agent.v1.ControlMessage
-	9,   // 152: levelrail.agent.v1.AgentService.Renew:output_type -> levelrail.agent.v1.RenewResponse
-	11,  // 153: levelrail.agent.v1.AgentService.Reenroll:output_type -> levelrail.agent.v1.ReenrollResponse
-	13,  // 154: levelrail.agent.v1.AgentService.CheckIdentity:output_type -> levelrail.agent.v1.CheckIdentityResponse
-	4,   // 155: levelrail.agent.v1.AgentService.UpdateCheck:output_type -> levelrail.agent.v1.UpdateCheckResponse
-	27,  // 156: levelrail.agent.v1.AgentService.Tunnel:output_type -> levelrail.agent.v1.TunnelFrame
-	150, // [150:157] is the sub-list for method output_type
-	143, // [143:150] is the sub-list for method input_type
-	143, // [143:143] is the sub-list for extension type_name
-	143, // [143:143] is the sub-list for extension extendee
-	0,   // [0:143] is the sub-list for field type_name
+	127, // 61: levelrail.agent.v1.AgentRequest.monitor_probe:type_name -> levelrail.agent.v1.MonitorProbeRequest
+	56,  // 62: levelrail.agent.v1.AgentResponse.inspect_by_name:type_name -> levelrail.agent.v1.InspectByNameResponse
+	58,  // 63: levelrail.agent.v1.AgentResponse.create:type_name -> levelrail.agent.v1.CreateResponse
+	64,  // 64: levelrail.agent.v1.AgentResponse.list_images:type_name -> levelrail.agent.v1.ListImagesResponse
+	66,  // 65: levelrail.agent.v1.AgentResponse.list_by_prefix:type_name -> levelrail.agent.v1.ListByPrefixResponse
+	38,  // 66: levelrail.agent.v1.AgentResponse.empty:type_name -> levelrail.agent.v1.Empty
+	70,  // 67: levelrail.agent.v1.AgentResponse.ensure_network:type_name -> levelrail.agent.v1.EnsureNetworkResponse
+	75,  // 68: levelrail.agent.v1.AgentResponse.list_networks_by_prefix:type_name -> levelrail.agent.v1.ListNetworksByPrefixResponse
+	112, // 69: levelrail.agent.v1.AgentResponse.inspect_exit_state:type_name -> levelrail.agent.v1.InspectExitStateResponse
+	117, // 70: levelrail.agent.v1.AgentResponse.apply_mesh:type_name -> levelrail.agent.v1.ApplyMeshResponse
+	122, // 71: levelrail.agent.v1.AgentResponse.rotate_mesh_key:type_name -> levelrail.agent.v1.RotateMeshKeyResponse
+	85,  // 72: levelrail.agent.v1.AgentResponse.stats:type_name -> levelrail.agent.v1.StatsResponse
+	121, // 73: levelrail.agent.v1.AgentResponse.mesh_status:type_name -> levelrail.agent.v1.MeshStatusResponse
+	90,  // 74: levelrail.agent.v1.AgentResponse.archive_stat:type_name -> levelrail.agent.v1.ArchiveStat
+	32,  // 75: levelrail.agent.v1.AgentResponse.logs:type_name -> levelrail.agent.v1.LogsResponse
+	83,  // 76: levelrail.agent.v1.AgentResponse.inspect_containers:type_name -> levelrail.agent.v1.InspectContainersResponse
+	29,  // 77: levelrail.agent.v1.AgentResponse.probe:type_name -> levelrail.agent.v1.ProbeResponse
+	24,  // 78: levelrail.agent.v1.AgentResponse.tunnel_open:type_name -> levelrail.agent.v1.TunnelOpenResponse
+	126, // 79: levelrail.agent.v1.AgentResponse.cleanup:type_name -> levelrail.agent.v1.CleanupResponse
+	36,  // 80: levelrail.agent.v1.AgentResponse.list_volumes:type_name -> levelrail.agent.v1.ListVolumesResponse
+	129, // 81: levelrail.agent.v1.AgentResponse.monitor_probe:type_name -> levelrail.agent.v1.MonitorProbeResponse
+	25,  // 82: levelrail.agent.v1.TunnelFrame.hello:type_name -> levelrail.agent.v1.TunnelHello
+	38,  // 83: levelrail.agent.v1.TunnelFrame.half_close:type_name -> levelrail.agent.v1.Empty
+	26,  // 84: levelrail.agent.v1.TunnelFrame.reset:type_name -> levelrail.agent.v1.TunnelReset
+	31,  // 85: levelrail.agent.v1.LogsResponse.lines:type_name -> levelrail.agent.v1.LogLine
+	35,  // 86: levelrail.agent.v1.ListVolumesResponse.volumes:type_name -> levelrail.agent.v1.VolumeEntry
+	40,  // 87: levelrail.agent.v1.ContainerSpec.ports:type_name -> levelrail.agent.v1.PortBinding
+	130, // 88: levelrail.agent.v1.ContainerSpec.env:type_name -> levelrail.agent.v1.ContainerSpec.EnvEntry
+	41,  // 89: levelrail.agent.v1.ContainerSpec.resources:type_name -> levelrail.agent.v1.Resources
+	42,  // 90: levelrail.agent.v1.ContainerSpec.volumes:type_name -> levelrail.agent.v1.VolumeMount
+	47,  // 91: levelrail.agent.v1.ContainerSpec.gpu:type_name -> levelrail.agent.v1.GPURequest
+	131, // 92: levelrail.agent.v1.ContainerSpec.labels:type_name -> levelrail.agent.v1.ContainerSpec.LabelsEntry
+	46,  // 93: levelrail.agent.v1.ContainerSpec.bind_mounts:type_name -> levelrail.agent.v1.BindMount
+	45,  // 94: levelrail.agent.v1.ContainerSpec.files:type_name -> levelrail.agent.v1.FileMount
+	44,  // 95: levelrail.agent.v1.ContainerSpec.ulimits:type_name -> levelrail.agent.v1.Ulimit
+	132, // 96: levelrail.agent.v1.ContainerSpec.sysctls:type_name -> levelrail.agent.v1.ContainerSpec.SysctlsEntry
+	48,  // 97: levelrail.agent.v1.GPUReport.devices:type_name -> levelrail.agent.v1.GPUDevice
+	50,  // 98: levelrail.agent.v1.HostReport.other_containers:type_name -> levelrail.agent.v1.UnmanagedContainer
+	40,  // 99: levelrail.agent.v1.ContainerState.ports:type_name -> levelrail.agent.v1.PortBinding
+	133, // 100: levelrail.agent.v1.ContainerState.labels:type_name -> levelrail.agent.v1.ContainerState.LabelsEntry
+	137, // 101: levelrail.agent.v1.ContainerState.created:type_name -> google.protobuf.Timestamp
+	137, // 102: levelrail.agent.v1.ImageInfo.created_at:type_name -> google.protobuf.Timestamp
+	137, // 103: levelrail.agent.v1.ProxiedEvent.time:type_name -> google.protobuf.Timestamp
+	52,  // 104: levelrail.agent.v1.InspectByNameResponse.state:type_name -> levelrail.agent.v1.ContainerState
+	43,  // 105: levelrail.agent.v1.CreateRequest.spec:type_name -> levelrail.agent.v1.ContainerSpec
+	41,  // 106: levelrail.agent.v1.UpdateResourcesRequest.resources:type_name -> levelrail.agent.v1.Resources
+	53,  // 107: levelrail.agent.v1.ListImagesResponse.images:type_name -> levelrail.agent.v1.ImageInfo
+	52,  // 108: levelrail.agent.v1.ListByPrefixResponse.containers:type_name -> levelrail.agent.v1.ContainerState
+	134, // 109: levelrail.agent.v1.EnsureNetworkRequest.labels:type_name -> levelrail.agent.v1.EnsureNetworkRequest.LabelsEntry
+	68,  // 110: levelrail.agent.v1.ListNetworksByPrefixResponse.networks:type_name -> levelrail.agent.v1.NetworkInfo
+	76,  // 111: levelrail.agent.v1.ContainerStats.cpu_raw:type_name -> levelrail.agent.v1.CPUStatsRaw
+	79,  // 112: levelrail.agent.v1.ContainerDetail.health:type_name -> levelrail.agent.v1.ContainerHealthDetail
+	137, // 113: levelrail.agent.v1.ContainerDetail.started_at:type_name -> google.protobuf.Timestamp
+	137, // 114: levelrail.agent.v1.ContainerDetail.finished_at:type_name -> google.protobuf.Timestamp
+	40,  // 115: levelrail.agent.v1.ContainerDetail.ports:type_name -> levelrail.agent.v1.PortBinding
+	80,  // 116: levelrail.agent.v1.ContainerDetail.networks:type_name -> levelrail.agent.v1.ContainerNetworkDetail
+	81,  // 117: levelrail.agent.v1.ContainerDetail.mounts:type_name -> levelrail.agent.v1.ContainerMountDetail
+	82,  // 118: levelrail.agent.v1.InspectContainersResponse.containers:type_name -> levelrail.agent.v1.ContainerDetail
+	77,  // 119: levelrail.agent.v1.StatsResponse.stats:type_name -> levelrail.agent.v1.ContainerStats
+	91,  // 120: levelrail.agent.v1.ExecRequest.tty_size:type_name -> levelrail.agent.v1.ExecTTYSize
+	89,  // 121: levelrail.agent.v1.ExecRequest.archive:type_name -> levelrail.agent.v1.ArchiveOp
+	88,  // 122: levelrail.agent.v1.ExecRequest.file:type_name -> levelrail.agent.v1.FileOp
+	87,  // 123: levelrail.agent.v1.ExecRequest.volume_file:type_name -> levelrail.agent.v1.VolumeFileOp
+	1,   // 124: levelrail.agent.v1.VolumeFileOp.kind:type_name -> levelrail.agent.v1.VolumeFileOp.Kind
+	2,   // 125: levelrail.agent.v1.FileOp.kind:type_name -> levelrail.agent.v1.FileOp.Kind
+	97,  // 126: levelrail.agent.v1.ExecOutput.failure:type_name -> levelrail.agent.v1.ExecFailure
+	98,  // 127: levelrail.agent.v1.ExecFailure.exit:type_name -> levelrail.agent.v1.ExecExit
+	0,   // 128: levelrail.agent.v1.BuildRequest.kind:type_name -> levelrail.agent.v1.BuildKind
+	135, // 129: levelrail.agent.v1.BuildRequest.build_args:type_name -> levelrail.agent.v1.BuildRequest.BuildArgsEntry
+	101, // 130: levelrail.agent.v1.BuildRequest.cache:type_name -> levelrail.agent.v1.BuildCache
+	100, // 131: levelrail.agent.v1.BuildRequest.push:type_name -> levelrail.agent.v1.PushTarget
+	106, // 132: levelrail.agent.v1.BuildOutput.progress:type_name -> levelrail.agent.v1.BuildProgress
+	107, // 133: levelrail.agent.v1.BuildOutput.done:type_name -> levelrail.agent.v1.BuildDone
+	108, // 134: levelrail.agent.v1.BuildOutput.failure:type_name -> levelrail.agent.v1.BuildFailure
+	136, // 135: levelrail.agent.v1.BuildDone.exporter_response:type_name -> levelrail.agent.v1.BuildDone.ExporterResponseEntry
+	137, // 136: levelrail.agent.v1.ExitState.started_at:type_name -> google.protobuf.Timestamp
+	137, // 137: levelrail.agent.v1.ExitState.finished_at:type_name -> google.protobuf.Timestamp
+	110, // 138: levelrail.agent.v1.InspectExitStateResponse.state:type_name -> levelrail.agent.v1.ExitState
+	113, // 139: levelrail.agent.v1.DeviceConfig.peers:type_name -> levelrail.agent.v1.PeerConfig
+	114, // 140: levelrail.agent.v1.ApplyMeshRequest.config:type_name -> levelrail.agent.v1.DeviceConfig
+	115, // 141: levelrail.agent.v1.ApplyMeshResponse.identity:type_name -> levelrail.agent.v1.NodeIdentity
+	120, // 142: levelrail.agent.v1.MeshStatusResponse.peers:type_name -> levelrail.agent.v1.MeshPeerStatus
+	124, // 143: levelrail.agent.v1.CleanupClass.items:type_name -> levelrail.agent.v1.CleanupItem
+	125, // 144: levelrail.agent.v1.CleanupResponse.classes:type_name -> levelrail.agent.v1.CleanupClass
+	128, // 145: levelrail.agent.v1.MonitorProbeRequest.expect:type_name -> levelrail.agent.v1.MonitorStatusRange
+	5,   // 146: levelrail.agent.v1.AgentService.Enroll:input_type -> levelrail.agent.v1.EnrollRequest
+	14,  // 147: levelrail.agent.v1.AgentService.Session:input_type -> levelrail.agent.v1.AgentMessage
+	8,   // 148: levelrail.agent.v1.AgentService.Renew:input_type -> levelrail.agent.v1.RenewRequest
+	10,  // 149: levelrail.agent.v1.AgentService.Reenroll:input_type -> levelrail.agent.v1.ReenrollRequest
+	12,  // 150: levelrail.agent.v1.AgentService.CheckIdentity:input_type -> levelrail.agent.v1.CheckIdentityRequest
+	3,   // 151: levelrail.agent.v1.AgentService.UpdateCheck:input_type -> levelrail.agent.v1.UpdateCheckRequest
+	27,  // 152: levelrail.agent.v1.AgentService.Tunnel:input_type -> levelrail.agent.v1.TunnelFrame
+	6,   // 153: levelrail.agent.v1.AgentService.Enroll:output_type -> levelrail.agent.v1.EnrollResponse
+	19,  // 154: levelrail.agent.v1.AgentService.Session:output_type -> levelrail.agent.v1.ControlMessage
+	9,   // 155: levelrail.agent.v1.AgentService.Renew:output_type -> levelrail.agent.v1.RenewResponse
+	11,  // 156: levelrail.agent.v1.AgentService.Reenroll:output_type -> levelrail.agent.v1.ReenrollResponse
+	13,  // 157: levelrail.agent.v1.AgentService.CheckIdentity:output_type -> levelrail.agent.v1.CheckIdentityResponse
+	4,   // 158: levelrail.agent.v1.AgentService.UpdateCheck:output_type -> levelrail.agent.v1.UpdateCheckResponse
+	27,  // 159: levelrail.agent.v1.AgentService.Tunnel:output_type -> levelrail.agent.v1.TunnelFrame
+	153, // [153:160] is the sub-list for method output_type
+	146, // [146:153] is the sub-list for method input_type
+	146, // [146:146] is the sub-list for extension type_name
+	146, // [146:146] is the sub-list for extension extendee
+	0,   // [0:146] is the sub-list for field type_name
 }
 
 func init() { file_proto_agent_v1_agent_proto_init() }
@@ -10913,6 +11216,7 @@ func file_proto_agent_v1_agent_proto_init() {
 		(*AgentRequest_Cleanup)(nil),
 		(*AgentRequest_PullImage)(nil),
 		(*AgentRequest_ListVolumes)(nil),
+		(*AgentRequest_MonitorProbe)(nil),
 	}
 	file_proto_agent_v1_agent_proto_msgTypes[19].OneofWrappers = []any{
 		(*AgentResponse_InspectByName)(nil),
@@ -10934,6 +11238,7 @@ func file_proto_agent_v1_agent_proto_init() {
 		(*AgentResponse_TunnelOpen)(nil),
 		(*AgentResponse_Cleanup)(nil),
 		(*AgentResponse_ListVolumes)(nil),
+		(*AgentResponse_MonitorProbe)(nil),
 	}
 	file_proto_agent_v1_agent_proto_msgTypes[24].OneofWrappers = []any{
 		(*TunnelFrame_Hello)(nil),
@@ -10955,7 +11260,7 @@ func file_proto_agent_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_agent_v1_agent_proto_rawDesc), len(file_proto_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   131,
+			NumMessages:   134,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
