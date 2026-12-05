@@ -46,6 +46,17 @@ describe('posture copy', () => {
     }
   })
 
+  it('covers the host hardening checks', () => {
+    for (const id of [
+      'host_ssh_password_login',
+      'host_ssh_root_login',
+      'host_security_updates_off',
+    ]) {
+      expect(postureItemKey(id)).toBe(id)
+      expect(loadItems('en')[id]?.title).toBeTruthy()
+    }
+  })
+
   it('covers the encrypted backup check', () => {
     expect(postureItemKey('offsite_backup_unencrypted')).not.toBeNull()
   })

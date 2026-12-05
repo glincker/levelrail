@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 func tlsTestOpts(srv *httptest.Server, maxBytes int) templateFetchOpts {
@@ -72,5 +74,31 @@ func TestTemplateImportURLHandler(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/templates/custom", both))
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("both = %d", rec.Code)
+	}
+}
+
+func TestTemplateImportURLBlockedTargets(t *testing.T) {
+	t.Setenv(netguard.AllowPrivateEnv, "true")
+	o := templateFetchOpts{MaxBytes: 4096, Timeout: 2 * time.Second}
+	for _, u := range []string{
+		"https://127.0.0.1/x", "https://10.0.0.1/x", "https://100.64.0.1/x", "https://169.254.169.254/x",
+		"https://0.1.2.3/x", "https://198.18.0.1/x", "https://[::1]/x", "https://[64:ff9b::a00:1]/x", "https://[2002:a00:1::]/x",
+	} {
+		if _, err := fetchTemplateImport(context.Background(), u, o); err == nil {
+			t.Errorf("%s accepted", u)
+		}
+	}
+	c, err := templateImportClient(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, addr := range []string{"127.0.0.1:1", "100.64.0.1:443", "[64:ff9b::a00:1]:443"} {
+		tr, ok := c.Transport.(*http.Transport)
+		if !ok {
+			t.Fatal("unexpected transport")
+		}
+		if _, err := tr.DialContext(context.Background(), "tcp", addr); !errors.Is(err, netguard.ErrBlockedAddress) {
+			t.Errorf("%s dial = %v", addr, err)
+		}
 	}
 }
