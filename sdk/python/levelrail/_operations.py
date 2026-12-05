@@ -167,6 +167,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAddonsRefresh": Operation("POST", "/api/v1/addons/refresh", True, False),
     "handleAddonsRemove": Operation("DELETE", "/api/v1/addons/{id}", False, False),
     "handleAddonsRollback": Operation("POST", "/api/v1/addons/{id}/rollback", True, False),
+    "handleAdoptDiscovery": Operation("GET", "/api/v1/migration/adopt/discovery", False, False),
     "handleAdoptExternalDatabase": Operation("POST", "/api/v1/external-databases/adopt", True, False),
     "handleAdvisoryRefresh": Operation("POST", "/api/v1/apps/{name}/advisory-refresh", True, False),
     "handleAgentProduction": Operation("POST", "/api/v1/agents/{id}/production", True, False),

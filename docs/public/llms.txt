@@ -157,6 +157,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Migrate from Docker Compose](https://docs.levelrail.com/migrate-from-docker-compose): turn a compose file into Levelrail apps and managed databases.
 - [Migrate over SSH](https://docs.levelrail.com/migrate-over-ssh): import from an old host with only an SSH login, read only.
 - [Migrate on the same server](https://docs.levelrail.com/migrate-same-server): install in coexist mode beside the old platform, then take over ports 80 and 443.
+- [Preview adopting an existing Docker host](https://docs.levelrail.com/adopt-docker-host): read-only discovery of unmanaged containers and what adopting them would involve.
 - [Migrate a project from Vercel](https://docs.levelrail.com/migrate-from-vercel): move one Vercel project with levelrail-cli import vercel.
 - [Import a repository](https://docs.levelrail.com/import-a-repo): from a git repository to a running app, with detection that explains itself.
 - [Import Kubernetes manifests](https://docs.levelrail.com/import-kubernetes): convert Kubernetes YAML into Levelrail apps, text only.

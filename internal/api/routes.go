@@ -40,6 +40,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerMigrationAgentRoutes(mux)
 	rt.registerAppImportRoutes(mux)
 	rt.registerTakeoverRoutes(mux)
+	rt.registerAdoptRoutes(mux)
 	rt.registerDeployGateRoutes(mux)
 	rt.registerRolloutRoutes(mux)
 	rt.registerPredeploySnapshotRoutes(mux)

@@ -2820,6 +2820,7 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/alert-routes/{id} | AbilityWrite | handleDeleteAlertRoute |
 | GET | /api/v1/service-map | AbilityRead | handleGetServiceMap |
 | GET | /api/v1/delivery-metrics | AbilityRead | handleDeliveryMetrics |
+| GET | /api/v1/migration/adopt/discovery | AbilityRoot | handleAdoptDiscovery |
 | POST | /mcp | Public |  |
 
 ## See also

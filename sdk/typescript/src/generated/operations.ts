@@ -1672,6 +1672,7 @@ export const operations = {
   handleMeshConnectivity: ["GET","/api/v1/mesh/connectivity",0,0],
   handleGetMeshSettings: ["GET","/api/v1/mesh/settings",0,0],
   handleUpdateMeshSettings: ["PUT","/api/v1/mesh/settings",1,0],
+  handleAdoptDiscovery: ["GET","/api/v1/migration/adopt/discovery",0,0],
   handleListMigrationAgentSessions: ["GET","/api/v1/migration/agent/sessions",0,0],
   handleCreateMigrationAgentSession: ["POST","/api/v1/migration/agent/sessions",1,0],
   handleGetMigrationAgentSession: ["GET","/api/v1/migration/agent/sessions/{id}",0,0],

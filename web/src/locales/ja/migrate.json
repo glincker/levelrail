@@ -5,7 +5,8 @@
     "plan": "計画",
     "cutover": "切り替え",
     "takeover": "ポートの引き継ぎ",
-    "agent": "移行元エージェント"
+    "agent": "移行元エージェント",
+    "adopt": "このホストを取り込む"
   },
   "connect": {
     "title": "移行元を読み取る",
@@ -240,5 +241,63 @@
     "probeTls": "TLS 残り{{days}}日",
     "probeTlsBad": "TLSが無効",
     "probeError": "応答なし: {{error}}"
+  },
+  "adopt": {
+    "loadError": "ホストのコンテナを読み取れませんでした",
+    "intro": "このサーバー上の未管理コンテナの読み取り専用プレビューです。何も変更しません。除外した管理中コンテナ: {{n}}。",
+    "rescan": "再スキャン",
+    "empty": "未管理のコンテナはありません",
+    "emptyHint": "このサーバーのコンテナはすべて管理中か、存在しません。",
+    "ports": "ポート",
+    "mounts": "マウント",
+    "networks": "ネットワーク",
+    "restart": "再起動ポリシー",
+    "none": "なし",
+    "envNames": "環境変数名 ({{n}})、値は読み取りません",
+    "secretName": "{{name}} (秘密情報の可能性)",
+    "wouldCreate": "作成されるもの:",
+    "nothing": "なし、ワークロードを特定できませんでした",
+    "unknowns": "不明な理由",
+    "cannotCarry": "引き継げないもの",
+    "risks": "リスク",
+    "kind": {
+      "app": "アプリ",
+      "database": "データベース",
+      "compose_project": "Compose プロジェクト",
+      "unknown": "不明"
+    },
+    "resource": {
+      "app": "アプリ",
+      "database": "データベース",
+      "compose_app": "Compose アプリ"
+    },
+    "notes": {
+      "image_id_only": "イメージに名前がないため、出所を判断できません。",
+      "one_off": "停止すると削除されるため、一時的な実行とみられます。",
+      "host_tool": "ホストを制御する (Docker ソケットまたは特権) ため、基盤の可能性があります。",
+      "no_ports": "公開ポートがないため、ワーカーや補助コンテナと区別できません。",
+      "compose_file": "Compose ファイルは読み取りません。ご自身で用意し、実行中のコンテナと照合してください。{{subject}}",
+      "env_values": "環境変数の値は読み取りません。ご自身で指定してください。",
+      "database_data": "データベースのデータ、ユーザー、設定はコピーされません。ダンプと復元を使ってください。",
+      "docker_socket": "Docker ソケットへのアクセスは引き継がれません。",
+      "anonymous_volume": "匿名ボリュームは接続もコピーもされません: {{subject}}",
+      "named_volume": "ボリューム {{subject}} のデータは自動では移動も接続もされません。",
+      "bind_mount": "ホストのディレクトリ {{subject}} は作り直しが必要で、ファイルはコピーされません。",
+      "other_mount": "このマウントは引き継がれません: {{subject}}",
+      "non_tcp_port": "公開中の非 TCP ポート {{subject}} は ingress で転送されません。",
+      "privileged": "特権モードは引き継がれません。",
+      "capabilities": "追加された Linux ケーパビリティは許可されない場合があります: {{subject}}",
+      "devices": "ホストのデバイス割り当ては引き継がれません。",
+      "network_mode": "ネットワークモード {{subject}} は引き継がれません。",
+      "host_pid": "ホストのプロセス名前空間は引き継がれません。",
+      "healthcheck": "コンテナのヘルスチェックは変換されません。",
+      "port_conflict": "このコンテナの実行中、ホストポート {{subject}} は使用されたままです。",
+      "shared_volume": "別のコンテナがボリューム {{subject}} を使用しています。",
+      "floating_tag": "{{subject}} のタグは移動する可能性があり、再取得すると内容が変わることがあります。",
+      "not_running": "実行されていない ({{subject}}) ため、動作を確認できませんでした。",
+      "no_restart": "再起動ポリシーがないため、サーバー再起動後に復帰しません。",
+      "other_platform": "{{subject}} が管理しているようで、再作成や削除をする可能性があります。",
+      "engine_guess": "データベースエンジン ({{subject}}) はイメージ名のみからの推定です。"
+    }
   }
 }
