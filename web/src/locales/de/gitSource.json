@@ -297,5 +297,25 @@
     "save": "Signaturrichtlinie speichern",
     "saving": "Wird gespeichert",
     "saved": "Signaturrichtlinie gespeichert."
+  },
+  "pushFilter": {
+    "label": "Pushes überspringen, die nichts ändern, wovon diese App abhängt",
+    "note": "Liest bei jedem Push die Workspace-Manifeste. Sind sie nicht lesbar, wird deployt.",
+    "recent": "Letzte Push-Entscheidungen",
+    "saved": "Abhängigkeitsfilter gespeichert.",
+    "failed": "Der Abhängigkeitsfilter konnte nicht gespeichert werden.",
+    "loadFailed": "Push-Entscheidungen konnten nicht geladen werden: {{error}}",
+    "empty": "Noch wurde kein Push bewertet. Entscheidungen erscheinen, sobald Pfadfilter oder der Abhängigkeitsfilter gesetzt sind.",
+    "deployed": "Deployt",
+    "skipped": "Übersprungen",
+    "codes": {
+      "dependency_changed": "Abhängigkeit geändert",
+      "app_changed": "App geändert",
+      "shared_file_changed": "Gemeinsame Datei geändert",
+      "unknown": "Nicht bestimmbar",
+      "unrelated": "Unabhängige Änderung",
+      "deploy_paths": "Deploy-Pfade",
+      "paths_ignored": "Ignorierte Pfade"
+    }
   }
 }

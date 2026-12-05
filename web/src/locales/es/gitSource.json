@@ -297,5 +297,25 @@
     "save": "Guardar política de firma",
     "saving": "Guardando",
     "saved": "Política de firma guardada."
+  },
+  "pushFilter": {
+    "label": "Omitir los push que no tocan nada de lo que depende esta app",
+    "note": "Lee los manifiestos del workspace en cada push. Si no se pueden leer, se despliega.",
+    "recent": "Decisiones de push recientes",
+    "saved": "Filtro de dependencias guardado.",
+    "failed": "No se pudo guardar el filtro de dependencias.",
+    "loadFailed": "No se pudieron cargar las decisiones de push: {{error}}",
+    "empty": "Aún no se ha evaluado ningún push. Las decisiones aparecen cuando hay filtros de ruta o el filtro de dependencias.",
+    "deployed": "Desplegado",
+    "skipped": "Omitido",
+    "codes": {
+      "dependency_changed": "Cambió una dependencia",
+      "app_changed": "Cambió la app",
+      "shared_file_changed": "Cambió un archivo compartido",
+      "unknown": "No se pudo determinar",
+      "unrelated": "Cambio sin relación",
+      "deploy_paths": "Rutas de despliegue",
+      "paths_ignored": "Rutas ignoradas"
+    }
   }
 }

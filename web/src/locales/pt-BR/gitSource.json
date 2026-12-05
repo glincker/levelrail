@@ -302,5 +302,25 @@
     "save": "Salvar política de assinatura",
     "saving": "Salvando",
     "saved": "Política de assinatura salva."
+  },
+  "pushFilter": {
+    "label": "Ignorar pushes que não tocam em nada de que este app depende",
+    "note": "Lê os manifestos do workspace a cada push. Se não puderem ser lidos, o push é implantado.",
+    "recent": "Decisões de push recentes",
+    "saved": "Filtro de dependências salvo.",
+    "failed": "Não foi possível salvar o filtro de dependências.",
+    "loadFailed": "Não foi possível carregar as decisões de push: {{error}}",
+    "empty": "Nenhum push foi avaliado ainda. As decisões aparecem quando há filtros de caminho ou o filtro de dependências.",
+    "deployed": "Implantado",
+    "skipped": "Ignorado",
+    "codes": {
+      "dependency_changed": "Dependência alterada",
+      "app_changed": "App alterado",
+      "shared_file_changed": "Arquivo compartilhado alterado",
+      "unknown": "Não foi possível determinar",
+      "unrelated": "Alteração sem relação",
+      "deploy_paths": "Caminhos de implantação",
+      "paths_ignored": "Caminhos ignorados"
+    }
   }
 }

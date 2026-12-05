@@ -302,5 +302,25 @@
     "save": "Enregistrer la politique de signature",
     "saving": "Enregistrement",
     "saved": "Politique de signature enregistrée."
+  },
+  "pushFilter": {
+    "label": "Ignorer les push qui ne touchent rien dont cette application dépend",
+    "note": "Lit les manifestes de l'espace de travail à chaque push. S'ils sont illisibles, le push est déployé.",
+    "recent": "Décisions de push récentes",
+    "saved": "Filtre de dépendances enregistré.",
+    "failed": "Impossible d'enregistrer le filtre de dépendances.",
+    "loadFailed": "Impossible de charger les décisions de push : {{error}}",
+    "empty": "Aucun push n'a encore été évalué. Les décisions apparaissent quand des filtres de chemin ou le filtre de dépendances sont définis.",
+    "deployed": "Déployé",
+    "skipped": "Ignoré",
+    "codes": {
+      "dependency_changed": "Dépendance modifiée",
+      "app_changed": "Application modifiée",
+      "shared_file_changed": "Fichier partagé modifié",
+      "unknown": "Indéterminé",
+      "unrelated": "Changement sans rapport",
+      "deploy_paths": "Chemins de déploiement",
+      "paths_ignored": "Chemins ignorés"
+    }
   }
 }
