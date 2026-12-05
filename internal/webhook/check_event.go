@@ -1,0 +1,71 @@
+package webhook
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+)
+
+// CheckRerunEvent is a GitHub check_run or check_suite delivery.
+type CheckRerunEvent struct {
+	Action string
+	// CheckRunID is set for check_run, 0 for a whole suite.
+	CheckRunID   int64
+	HeadSHA      string
+	Sender       string
+	SenderType   string
+	RepoFullName string
+}
+
+// ErrCheckFieldsMissing is returned when a rerequest lacks a required field.
+var ErrCheckFieldsMissing = errors.New("webhook: check payload missing required fields")
+
+// IsCheckEvent reports a GitHub check_run or check_suite delivery.
+func IsCheckEvent(header http.Header) bool {
+	e := header.Get(HeaderGitHubEvent)
+	if e != "check_run" && e != "check_suite" {
+		return false
+	}
+	return header.Get(HeaderGiteaEventType) == "" && header.Get(HeaderGitLabEvent) == "" && header.Get(HeaderBitbucketEventKey) == ""
+}
+
+type checkTarget struct {
+	ID      int64  `json:"id"`
+	HeadSHA string `json:"head_sha"`
+}
+
+// ParseCheckEvent decodes the payload. Only a rerequested action is validated.
+func ParseCheckEvent(body []byte) (CheckRerunEvent, error) {
+	var p struct {
+		Action     string       `json:"action"`
+		CheckRun   *checkTarget `json:"check_run"`
+		CheckSuite *checkTarget `json:"check_suite"`
+		Sender     struct {
+			Login string `json:"login"`
+			Type  string `json:"type"`
+		} `json:"sender"`
+		Repository struct {
+			FullName string `json:"full_name"`
+		} `json:"repository"`
+	}
+	if err := json.Unmarshal(body, &p); err != nil {
+		return CheckRerunEvent{}, err
+	}
+	ev := CheckRerunEvent{Action: p.Action, Sender: p.Sender.Login, SenderType: p.Sender.Type, RepoFullName: p.Repository.FullName}
+	if ev.Action != "rerequested" {
+		return ev, nil
+	}
+	switch {
+	case p.CheckRun != nil:
+		ev.CheckRunID, ev.HeadSHA = p.CheckRun.ID, p.CheckRun.HeadSHA
+		if ev.CheckRunID <= 0 {
+			return ev, ErrCheckFieldsMissing
+		}
+	case p.CheckSuite != nil:
+		ev.HeadSHA = p.CheckSuite.HeadSHA
+	}
+	if ev.HeadSHA == "" || ev.Sender == "" || ev.RepoFullName == "" {
+		return ev, ErrCheckFieldsMissing
+	}
+	return ev, nil
+}

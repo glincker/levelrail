@@ -179,6 +179,10 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return rt.handleIssueCommentWebhook(ctx, name, gs, body)
 	}
 
+	if webhook.IsCheckEvent(header) {
+		return rt.handleCheckWebhook(ctx, name, gs, body)
+	}
+
 	ev, err := parseProviderPushEvent(body, header)
 	if err != nil {
 		rt.logger.Warn("api: git push webhook: malformed payload", slog.String("error", err.Error()), slog.String("name", name))

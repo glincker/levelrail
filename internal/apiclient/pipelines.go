@@ -62,6 +62,7 @@ type PipelineRunResource struct {
 	Ref          string             `json:"ref,omitempty"`
 	CommitSHA    string             `json:"commit_sha,omitempty"`
 	Inputs       map[string]string  `json:"inputs,omitempty"`
+	RerunNote    string             `json:"rerun_note,omitempty"`
 	PayloadBytes int                `json:"payload_bytes,omitempty"`
 	PayloadType  string             `json:"payload_type,omitempty"`
 	Status       string             `json:"status"`

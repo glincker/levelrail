@@ -1552,6 +1552,7 @@ var Operations = map[string]Operation{
 	"handleListPagesPresets":                   {Method: "GET", Path: "/api/v1/pages/presets", HasBody: false, Stream: false},
 	"handleListParkedDomains":                  {Method: "GET", Path: "/api/v1/domains/parked", HasBody: false, Stream: false},
 	"handleListPendingNodeJoinTokens":          {Method: "GET", Path: "/api/v1/nodes/join-tokens", HasBody: false, Stream: false},
+	"handleListPipelineRequiredChecks":         {Method: "GET", Path: "/api/v1/apps/{name}/pipeline-checks", HasBody: false, Stream: false},
 	"handleListPipelineRunArtifacts":           {Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/artifacts", HasBody: false, Stream: false},
 	"handleListPipelineRunFixes":               {Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/fixes", HasBody: false, Stream: false},
 	"handleListPipelineRunLogs":                {Method: "GET", Path: "/api/v1/apps/{name}/pipeline-runs/{id}/logs", HasBody: false, Stream: false},

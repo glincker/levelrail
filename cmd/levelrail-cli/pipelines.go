@@ -98,6 +98,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesRetry(prog, rest, stdout, stderr, lookupEnv)
 	case "approve":
 		return runPipelinesApprove(prog, rest, stdout, stderr, lookupEnv)
+	case "checks":
+		return runPipelinesChecks(prog, rest, stdout, stderr, lookupEnv)
 	case "sync":
 		return runPipelinesSync(prog, rest, stdout, stderr, lookupEnv)
 	case "artifacts":
