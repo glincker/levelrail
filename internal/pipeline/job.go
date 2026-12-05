@@ -36,8 +36,10 @@ type jobRun struct {
 	// jobStatus is the main steps' result, set only while the finally block runs.
 	jobStatus string
 
-	mu           sync.Mutex
-	outputs      map[string]string
+	mu      sync.Mutex
+	outputs map[string]string
+	// splitCID is the container the test split files were last written for.
+	splitCID     string
 	containerID  string
 	failed       bool
 	failReason   string
@@ -214,6 +216,7 @@ func (jr *jobRun) teardown(ctx context.Context) {
 	jr.e.removeJobContainers(ctx, jr.run, jr.row)
 	jr.mu.Lock()
 	jr.containerID = ""
+	jr.splitCID = ""
 	reqToken := jr.oidcReqToken
 	jr.oidcReqToken = ""
 	jr.mu.Unlock()

@@ -438,6 +438,32 @@ jobs:
 - `parallel` may be at most `pipelines.max_parallel` (default 16, up to 256), and times the matrix size at most 256. A run asking for more fails. With `parallel`, `node_index` and `node_total` cannot be matrix names.
 - [Test history](#test-history-page) is recorded under the job without the shard, so a test keeps its history when it moves to another shard.
 
+### Split tests by past timing
+
+Add `test_split.list`, a command that prints one test file or test name per line, to give each shard its own part of the list, balanced by past durations from [test history](#test-history-page).
+
+```yaml
+jobs:
+  test:
+    image: python:3.12
+    parallel: 4
+    test_split:
+      list: find tests -name 'test_*.py'
+    reports:
+      - path: results.xml
+    steps:
+      - run: pip install pytest
+      - run: |
+          . "$CI_SPLIT_ENV"
+          [ "$CI_NODE_TEST_COUNT" -eq 0 ] || xargs pytest --junitxml=results.xml < "$CI_SPLIT_FILE"
+```
+
+- The list command runs once per shard, before the first `test` step or the first `run` step that mentions a `CI_SPLIT_` variable. Earlier steps can install tools.
+- `CI_SPLIT_FILE` holds this shard's tests, one per line. `CI_SPLIT_ENV` is a shell file that sets `CI_NODE_TESTS` (space separated), `CI_NODE_TEST_COUNT` and `CI_SPLIT_MODE` (`timing` or `count`). A shard can get no tests, so check the count.
+- Entries are matched to history by test name, class or suite. Entries without history count as a median one. With no history at all, the sorted list is split by count.
+- Pull request, fork, restricted and held runs never supply timings.
+- The first shard stores the plan for the run and the others follow it. Keep the list command deterministic: every listed test then runs in exactly one shard.
+
 ### Test history page
 
 On a saved pipeline, **Test history** lists every recorded test, with views for flaky and newly failing tests. Search, job, ref, view and the opened test are kept in the URL, so a link shows the same list. The page says when only the newest results were read.

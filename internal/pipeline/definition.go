@@ -276,6 +276,7 @@ type Job struct {
 	Matrix *Matrix           `yaml:"matrix,omitempty" json:"matrix,omitempty"`
 	// Parallel runs the job as this many shards, told apart by CI_NODE_INDEX and CI_NODE_TOTAL.
 	Parallel        int          `yaml:"parallel,omitempty" json:"parallel,omitempty"`
+	TestSplit       *TestSplit   `yaml:"test_split,omitempty" json:"test_split,omitempty"`
 	Resources       *Resources   `yaml:"resources,omitempty" json:"resources,omitempty"`
 	Timeout         Duration     `yaml:"timeout,omitempty" json:"timeout,omitempty"`
 	Retries         int          `yaml:"retries,omitempty" json:"retries,omitempty"`

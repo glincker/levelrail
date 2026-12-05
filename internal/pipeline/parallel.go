@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"strconv"
+	"strings"
 )
 
 // Matrix names a parallel job adds to each shard; the index is 1 based.
@@ -65,6 +66,9 @@ func testHistoryKey(jd *Job, jobKey, matrixJSON string) string {
 
 // parallelProblem explains why a job's parallel setting is invalid, or returns "".
 func parallelProblem(jd *Job) string {
+	if jd.TestSplit != nil && (jd.Parallel < 1 || strings.TrimSpace(jd.TestSplit.List) == "") {
+		return "test_split needs parallel and a list command"
+	}
 	if jd.Parallel == 0 {
 		return ""
 	}
