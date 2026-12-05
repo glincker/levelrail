@@ -283,6 +283,7 @@
               "network-topology",
               "app-tunnel",
               "service-topology-graph",
+              "service-map",
               "canvas",
               "build-node-routing"
             ],
