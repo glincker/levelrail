@@ -264,17 +264,7 @@ The default schedule and retention come from `APP_BACKUP_DEFAULT_SCHEDULE` (defa
 
 ### Fix what is not ready
 
-The recovery readiness section on the Backups page has a **Fix what is not ready** action. It previews a plan built from the readiness reasons, then applies it:
-
-| Readiness reason | What the plan does |
-| --- | --- |
-| No backup schedule | Creates a schedule on the chosen target |
-| No restore proven, or the proof is too old | Starts one restore drill of the latest backup |
-| Anything else | Listed as a gap for you to resolve |
-
-A target on the control plane host or on a single node is reported as a gap, because it does not protect against losing that machine. Recurring restore drills run automatically for every backed up resource, so the plan only starts the one that is missing.
-
-Applying needs the deploy ability, and each item is then sent as the same request you could make yourself, with your own access. Items report their own result (done, denied, failed or waiting for approval), and one refusal never rolls back the others. The preview is `GET /api/v1/backups/protect/plan` and applying is `POST /api/v1/backups/protect`.
+**Fix what is not ready** in the readiness section previews, then applies, a schedule for each unscheduled resource and one restore drill where a restore is unproven. Everything else, including a target that is not off this server, is listed as a gap. Applying needs the deploy ability, and each item runs with your own access and reports its own result.
 
 ```bash
 levelrail-cli backups protect --dry-run              # prints the plan and the gaps
