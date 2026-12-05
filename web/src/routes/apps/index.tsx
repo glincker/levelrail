@@ -36,6 +36,9 @@ const BulkActionsBar = lazy(() =>
   })),
 )
 import { AppsFilterBar } from '../../components/AppsFilterBar'
+const SleepSchedulesSection = lazy(
+  () => import('../../components/sleep/SleepSchedulesSection'),
+)
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 const ImportBundleDialog = lazy(
   () => import('../../components/apps/ImportBundleDialog'),
@@ -408,6 +411,9 @@ function AppListPage() {
         </div>
       )}
       <StaticSitesCard />
+      <Suspense fallback={null}>
+        <SleepSchedulesSection />
+      </Suspense>
       <RecentlyDeletedCard />
       {selected.length > 0 ? (
         <Suspense fallback={null}>

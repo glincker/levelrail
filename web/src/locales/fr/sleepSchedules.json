@@ -1,0 +1,32 @@
+{
+  "title": "Planifications de veille",
+  "rules": "Une planification s’exécute avec les droits actuels de la personne ou du jeton qui l’a créée. Elle ne réveille jamais ce qui a été arrêté à la main. La mise en veille sur inactivité doit être activée pour les applications.",
+  "loading": "Chargement des planifications...",
+  "empty": "Aucune planification.",
+  "preset": {
+    "nights": "Nuits",
+    "weekends": "Week-ends"
+  },
+  "form": {
+    "label": "Nouvelle planification de veille",
+    "preset": "Modèle",
+    "name": "Nom",
+    "sleepCron": "Veille (cron)",
+    "wakeCron": "Réveil (cron)",
+    "timezone": "Fuseau horaire",
+    "apps": "Applications",
+    "databases": "Bases de données",
+    "create": "Créer la planification"
+  },
+  "row": {
+    "sleep": "Veille {{cron}}",
+    "wake": "Réveil {{cron}}",
+    "nextSleep": "Prochaine veille {{time}}",
+    "nextWake": "Prochain réveil {{time}}",
+    "lastResult": "Dernière exécution : {{result}}",
+    "delete": "Supprimer",
+    "confirm": "Confirmer la suppression",
+    "deleteLabel": "Supprimer la planification {{name}}",
+    "confirmLabel": "Confirmer la suppression de {{name}}"
+  }
+}

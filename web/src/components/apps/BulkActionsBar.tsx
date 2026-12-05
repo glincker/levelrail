@@ -30,6 +30,7 @@ import {
   isResourceAction,
 } from '../../queries/appsBulk'
 import { appKeys } from '../../queries/apps'
+import { SleepBulkActions } from '../sleep/SleepBulkActions'
 
 type OwnAction = 'scale' | 'rollback' | 'set-memory' | 'set-cpu' | 'set-env'
 
@@ -363,6 +364,11 @@ export function BulkActionsBar({
               {t(`bulkBar.action.${v}`)}
             </Button>
           ))}
+          <SleepBulkActions
+            apps={selected}
+            disabled={!canAct}
+            onApplied={onClear}
+          />
           <select
             aria-label={t('bulkBar.more')}
             value={more}

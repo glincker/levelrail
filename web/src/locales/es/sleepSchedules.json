@@ -1,0 +1,32 @@
+{
+  "title": "Programaciones de suspensión",
+  "rules": "Una programación se ejecuta con los permisos actuales de la persona o el token que la creó. Nunca despierta nada detenido a mano. Las apps necesitan la suspensión por inactividad activada.",
+  "loading": "Cargando programaciones...",
+  "empty": "Aún no hay programaciones.",
+  "preset": {
+    "nights": "Noches",
+    "weekends": "Fines de semana"
+  },
+  "form": {
+    "label": "Nueva programación de suspensión",
+    "preset": "Plantilla",
+    "name": "Nombre",
+    "sleepCron": "Suspender (cron)",
+    "wakeCron": "Despertar (cron)",
+    "timezone": "Zona horaria",
+    "apps": "Apps",
+    "databases": "Bases de datos",
+    "create": "Crear programación"
+  },
+  "row": {
+    "sleep": "Suspender {{cron}}",
+    "wake": "Despertar {{cron}}",
+    "nextSleep": "Próxima suspensión {{time}}",
+    "nextWake": "Próximo despertar {{time}}",
+    "lastResult": "Última ejecución: {{result}}",
+    "delete": "Eliminar",
+    "confirm": "Confirmar eliminación",
+    "deleteLabel": "Eliminar la programación {{name}}",
+    "confirmLabel": "Confirmar la eliminación de {{name}}"
+  }
+}

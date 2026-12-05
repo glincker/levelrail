@@ -1,0 +1,41 @@
+{
+  "planLabel": "Plan en orden de ejecución",
+  "kind": {
+    "app": "App",
+    "database": "Base de datos"
+  },
+  "step": "paso {{wave}}",
+  "status": {
+    "ready": "Listo",
+    "done": "Hecho",
+    "skipped": "Omitido",
+    "blocked": "Bloqueado",
+    "denied": "No permitido",
+    "not_found": "No encontrado",
+    "failed": "Falló"
+  },
+  "usedBy": "Usada por {{names}}",
+  "hiddenDependents_one": "También la usa {{count}} app que no puedes ver",
+  "hiddenDependents_other": "También la usan {{count}} apps que no puedes ver",
+  "summary": "{{done}} de {{total}} completados",
+  "checking": "Comprobando qué ocurriría...",
+  "working": "Procesando...",
+  "close": "Cerrar",
+  "cancel": "Cancelar",
+  "sleep": {
+    "button": "Suspender",
+    "title": "Plan de suspensión",
+    "resultsTitle": "Resultados de la suspensión",
+    "description": "Simulación. Nada cambia hasta que confirmes. Las apps se suspenden antes que las bases de datos.",
+    "confirm_one": "Suspender {{count}} elemento",
+    "confirm_other": "Suspender {{count}} elementos"
+  },
+  "wake": {
+    "button": "Despertar",
+    "title": "Plan para despertar",
+    "resultsTitle": "Resultados al despertar",
+    "description": "Simulación. Nada cambia hasta que confirmes. Las bases de datos despiertan antes que las apps. Lo detenido a mano sigue detenido.",
+    "confirm_one": "Despertar {{count}} elemento",
+    "confirm_other": "Despertar {{count}} elementos"
+  }
+}

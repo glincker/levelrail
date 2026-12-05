@@ -122,6 +122,8 @@ import type autoscaleSchedule from '../locales/en/autoscaleSchedule.json'
 import type appBulkResources from '../locales/en/appBulkResources.json'
 import type appBulkScale from '../locales/en/appBulkScale.json'
 import type sleepHistory from '../locales/en/sleepHistory.json'
+import type sleepSchedules from '../locales/en/sleepSchedules.json'
+import type sleepBulk from '../locales/en/sleepBulk.json'
 import type forms from '../locales/en/forms.json'
 import type splitTesting from '../locales/en/splitTesting.json'
 import type scheduledDeploy from '../locales/en/scheduledDeploy.json'
@@ -320,6 +322,8 @@ declare module 'i18next' {
       appBulkResources: typeof appBulkResources
       appBulkScale: typeof appBulkScale
       sleepHistory: typeof sleepHistory
+      sleepSchedules: typeof sleepSchedules
+      sleepBulk: typeof sleepBulk
       forms: typeof forms
       splitTesting: typeof splitTesting
       scheduledDeploy: typeof scheduledDeploy
