@@ -49,10 +49,12 @@ Every filtered push is recorded with its reason. `GET /api/v1/apps/{name}/git-so
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_DEPGRAPH_MAX_MEMBERS` | 200 | Workspaces with more packages always deploy |
-| `APP_DEPGRAPH_MAX_MANIFEST_KB` | 64 | Larger manifests count as unreadable |
-| `APP_DEPGRAPH_TIMEOUT_SECONDS` | 15 | Time allowed to read the repository |
-| `APP_PUSH_DECISION_KEEP` | 50 | Decisions kept per app |
+| `git.depgraph.max_members` (seeded by `APP_DEPGRAPH_MAX_MEMBERS`) | 200 | Workspaces with more packages always deploy |
+| `git.depgraph.max_manifest_kb` (seeded by `APP_DEPGRAPH_MAX_MANIFEST_KB`) | 64 | Larger manifests count as unreadable |
+| `git.depgraph.timeout_seconds` (seeded by `APP_DEPGRAPH_TIMEOUT_SECONDS`) | 15 | Time allowed to read the repository |
+| `git.push_decisions.keep` (seeded by `APP_PUSH_DECISION_KEEP`) | 50 | Decisions kept per app |
+
+These are runtime settings and apply to the next push. The environment variable only sets the starting value.
 
 ## From the dashboard
 

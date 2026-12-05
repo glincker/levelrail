@@ -11,19 +11,11 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/deliverystats"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-const (
-	envDeliveryMaxWindow  = "APP_DELIVERY_MAX_WINDOW"
-	envDeliveryScanLimit  = "APP_DELIVERY_SCAN_LIMIT"
-	envDeliveryMinSamples = "APP_DELIVERY_MIN_SAMPLES"
-
-	defaultDeliveryWindow     = 30 * 24 * time.Hour
-	defaultDeliveryMaxWindow  = 365 * 24 * time.Hour
-	defaultDeliveryScanLimit  = 20000
-	defaultDeliveryMinSamples = 3
-)
+const defaultDeliveryWindow = 30 * 24 * time.Hour
 
 func init() {
 	tenantRoutes["GET /api/v1/delivery-metrics"] = true
@@ -117,7 +109,7 @@ func (rt *Router) handleAppDeliveryMetrics(w http.ResponseWriter, r *http.Reques
 }
 
 func (rt *Router) writeDeliveryMetrics(w http.ResponseWriter, r *http.Request, apps []string) {
-	maxWindow := envDuration(envDeliveryMaxWindow, defaultDeliveryMaxWindow)
+	maxWindow := rt.runtimeSettings.Duration(r.Context(), runtimesettings.KeyDeliveryMaxWindow)
 	window, err := parseDeliveryWindow(r.URL.Query().Get("window"), maxWindow)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -130,12 +122,12 @@ func (rt *Router) writeDeliveryMetrics(w http.ResponseWriter, r *http.Request, a
 	}
 	until := time.Now().UTC()
 	since := until.Add(-window)
-	rows, truncated, err := ds.ListDeliveryAttempts(r.Context(), apps, since, envInt(envDeliveryScanLimit, defaultDeliveryScanLimit))
+	rows, truncated, err := ds.ListDeliveryAttempts(r.Context(), apps, since, rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyDeliveryScanLimit))
 	if err != nil {
 		rt.internalError(w, "api: delivery metrics: read deploy history", err)
 		return
 	}
-	out := buildDeliveryMetrics(rows, truncated, since, until, envInt(envDeliveryMinSamples, defaultDeliveryMinSamples))
+	out := buildDeliveryMetrics(rows, truncated, since, until, rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyDeliveryMinSamples))
 	out.Window = fmt.Sprintf("%dh", int(window/time.Hour))
 	out.AppsInScope = len(apps)
 	writeJSON(w, http.StatusOK, out)

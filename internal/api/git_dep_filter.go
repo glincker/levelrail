@@ -5,39 +5,20 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"os"
 	"path"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/repolayout"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/pathfilter"
-)
-
-// Environment limits for dependency aware push filtering.
-const (
-	envDepGraphTimeoutSeconds = "APP_DEPGRAPH_TIMEOUT_SECONDS"
-	envPushDecisionKeep       = "APP_PUSH_DECISION_KEEP"
-)
-
-const (
-	defaultDepGraphTimeoutSeconds = 15
-	defaultPushDecisionKeep       = 50
 )
 
 const (
 	codeDeployPaths  = "deploy_paths"
 	codePathsIgnored = "paths_ignored"
 )
-
-func depFilterEnvInt(env string, def int) int {
-	if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(env))); err == nil && v > 0 {
-		return v
-	}
-	return def
-}
 
 // pushDecisionStore is the optional store surface for recorded push decisions.
 type pushDecisionStore interface {
@@ -100,7 +81,7 @@ func (rt *Router) dependencyVerdict(ctx context.Context, name string, gs store.G
 	if requireHTTPOrHTTPSScheme(gs.RepoURL) != nil {
 		return fail("the repository cannot be listed over http")
 	}
-	ctx, cancel := context.WithTimeout(ctx, time.Duration(depFilterEnvInt(envDepGraphTimeoutSeconds, defaultDepGraphTimeoutSeconds))*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDepGraphTimeoutSeconds))*time.Second)
 	defer cancel()
 	open := rt.repoLayoutSource
 	if open == nil {
@@ -112,7 +93,11 @@ func (rt *Router) dependencyVerdict(ctx context.Context, name string, gs store.G
 		var truncated bool
 		if paths, truncated, err = src.Paths(ctx); err == nil {
 			read := func(p string, limit int) ([]byte, error) { return src.Read(ctx, p, limit) }
-			return repolayout.BuildGraph(paths, truncated, read).Decide(appPackageDir(gs), files)
+			lim := repolayout.GraphLimits{
+				MaxMembers:    rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDepGraphMaxMembers),
+				MaxManifestKB: rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDepGraphMaxManifestKB),
+			}
+			return repolayout.BuildGraph(paths, truncated, read, lim).Decide(appPackageDir(gs), files)
 		}
 	}
 	rt.logger.Warn("api: dependency filter: repository unavailable", slog.String("name", name), slog.String("error", redactURLCredentials(err.Error())))
@@ -128,7 +113,7 @@ func (rt *Router) recordPushDecision(ctx context.Context, name, ref, sha string,
 		return
 	}
 	d := store.GitPushDecision{ServiceName: name, CommitSHA: sha, Ref: truncatedRef(ref), Rebuild: v.Rebuild, Code: v.Code, Reason: v.Reason}
-	if err := s.SaveGitPushDecision(context.WithoutCancel(ctx), d, depFilterEnvInt(envPushDecisionKeep, defaultPushDecisionKeep)); err != nil {
+	if err := s.SaveGitPushDecision(context.WithoutCancel(ctx), d, rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPushDecisionKeep)); err != nil {
 		rt.logger.Warn("api: push decision save failed", slog.String("name", name), slog.String("error", err.Error()))
 	}
 }
@@ -150,7 +135,7 @@ func (rt *Router) handleListGitPushDecisions(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusNotImplemented, "push decisions are not available on this control plane")
 		return
 	}
-	rows, err := s.ListGitPushDecisions(r.Context(), name, depFilterEnvInt(envPushDecisionKeep, defaultPushDecisionKeep))
+	rows, err := s.ListGitPushDecisions(r.Context(), name, rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyPushDecisionKeep))
 	if err != nil {
 		rt.internalError(w, "api: list push decisions failed", err, slog.String("name", name))
 		return

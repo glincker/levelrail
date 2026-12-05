@@ -544,12 +544,16 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REPAIR_VERIFY_TIMEOUT_SECONDS` | [`fixit.repair_verify_timeout_seconds`](/runtime-settings#deploys) | `900` |
 | `APP_GIT_ACCESS_CACHE_TTL_SECONDS` | [`git.access_cache_ttl_seconds`](/runtime-settings#deploys) | `60` |
 | `APP_GIT_ACCESS_NAMES_MAX` | [`git.access_names_max`](/runtime-settings#deploys) | `25` |
+| `APP_DEPGRAPH_MAX_MANIFEST_KB` | [`git.depgraph.max_manifest_kb`](/runtime-settings#deploys) | `64` |
+| `APP_DEPGRAPH_MAX_MEMBERS` | [`git.depgraph.max_members`](/runtime-settings#deploys) | `200` |
+| `APP_DEPGRAPH_TIMEOUT_SECONDS` | [`git.depgraph.timeout_seconds`](/runtime-settings#deploys) | `15` |
 | `APP_GIT_GITLAB_DEPLOYMENTS` | [`git.gitlab_deployments`](/runtime-settings#deploys) | `false` |
 | `APP_GIT_GITLAB_DEPLOYMENTS_CONNECTIONS` | [`git.gitlab_deployments_connections`](/runtime-settings#deploys) | empty |
 | `APP_GIT_POLL_CONCURRENCY` | [`git.poll_concurrency`](/runtime-settings#deploys) | `4` |
 | `APP_GIT_POLL_ENABLED` | [`git.poll_enabled`](/runtime-settings#deploys) | `true` |
 | `APP_GIT_POLL_INTERVAL` | [`git.poll_interval`](/runtime-settings#deploys) | `5m` |
 | `APP_GIT_POLL_MAX_BACKOFF` | [`git.poll_max_backoff`](/runtime-settings#deploys) | `1h` |
+| `APP_PUSH_DECISION_KEEP` | [`git.push_decisions.keep`](/runtime-settings#deploys) | `50` |
 | `APP_GIT_SUBMODULES_MAX_COUNT` | [`git.submodules_max_count`](/runtime-settings#deploys) | `32` |
 | `APP_GIT_SUBMODULES_MAX_DEPTH` | [`git.submodules_max_depth`](/runtime-settings#deploys) | `3` |
 | `APP_GIT_SUBMODULES_MAX_MB` | [`git.submodules_max_mb`](/runtime-settings#deploys) | `4096` |
@@ -825,6 +829,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DB_VIEWER_CACHE_SECONDS` | [`databases.viewer_cache_seconds`](/runtime-settings#observability) | `5` |
 | `APP_DB_COMPACT_MIN_FREE_PERCENT` | [`db.compact_min_free_percent`](/runtime-settings#observability) | `10` |
 | `APP_DB_SPACE_REPORT_ROWS` | [`db.space_report_rows`](/runtime-settings#observability) | `20` |
+| `APP_DELIVERY_MAX_WINDOW` | [`delivery_metrics.max_window`](/runtime-settings#observability) | `8760h0m0s` |
+| `APP_DELIVERY_MIN_SAMPLES` | [`delivery_metrics.min_samples`](/runtime-settings#observability) | `3` |
+| `APP_DELIVERY_SCAN_LIMIT` | [`delivery_metrics.scan_limit`](/runtime-settings#observability) | `20000` |
 | `APP_DEPLOY_EXPLAIN_LOG_LINES` | [`deploy.explain_log_lines`](/runtime-settings#observability) | `8` |
 | `APP_DEPLOY_SUMMARY_CACHE_SECONDS` | [`deployments.summary_cache_seconds`](/runtime-settings#observability) | `3` |
 | `APP_DISK_CRITICAL_FREE_MB` | [`disk.critical_free_mb`](/runtime-settings#observability) | `512` |
