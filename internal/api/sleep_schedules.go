@@ -213,7 +213,7 @@ func (rt *Router) handleCreateSleepSchedule(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if err := st.CreateSleepSchedule(r.Context(), s); errors.Is(err, store.ErrSleepScheduleExists) {
-		writeError(w, http.StatusConflict, "a sleep schedule with this name exists")
+		writeError(w, http.StatusConflict, "you already have a sleep schedule with this name")
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: create sleep schedule", err)
