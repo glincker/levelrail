@@ -10,7 +10,8 @@
       "compliance": "Cumplimiento",
       "exposure": "Exposición",
       "advisories": "Avisos",
-      "server": "Servidor"
+      "server": "Servidor",
+      "encryption": "Cifrado"
     },
     "loadError": "No se pudo cargar el centro de seguridad.",
     "retry": "Reintentar"
@@ -573,6 +574,104 @@
       "updates_enable": "Activa las actualizaciones automáticas",
       "updates_verify": "Comprueba la configuración de actualizaciones",
       "updates_inspect": "Revisa tú mismo las actualizaciones de seguridad"
+    }
+  },
+  "encryption": {
+    "description": "Qué está cifrado ahora mismo, leído del estado en vivo. Desconocido significa que puede haber una protección configurada, pero nada aquí lo demuestra.",
+    "loadError": "No se pudo cargar el estado del cifrado.",
+    "empty": "No hay nada que informar para esta ruta.",
+    "open": "Abrir ajustes",
+    "expires": "El certificado caduca el {{date}}",
+    "more": "{{count}} más sin mostrar",
+    "states": {
+      "encrypted": "Cifrado",
+      "not_encrypted": "Sin cifrar",
+      "unknown": "Desconocido"
+    },
+    "sections": {
+      "access": "Acceso al panel y a la API",
+      "ingress": "Certificados de entrada de las apps",
+      "agents": "Plano de control a agentes",
+      "mesh": "Tráfico de apps entre nodos",
+      "same_host": "Tráfico de apps en el mismo host",
+      "databases": "Conexiones a bases de datos",
+      "backups": "Destinos de copia",
+      "secrets": "Secretos en reposo"
+    },
+    "items": {
+      "request": "Esta conexión",
+      "same_host": "Apps en un mismo host",
+      "values": "Valores secretos almacenados",
+      "master_key": "Clave maestra"
+    },
+    "aspects": {
+      "transport": "transporte",
+      "contents": "contenido",
+      "values": "valores",
+      "master_key": "clave"
+    },
+    "reasons": {
+      "source_unavailable": "No se pudieron leer los datos de esta sección.",
+      "access_tls": "Esta petición llegó al plano de control por TLS.",
+      "access_tls_local_proxy": "Un proxy TLS en el mismo host recibió esta petición por HTTPS.",
+      "access_tls_remote_proxy": "Un proxy de confianza indica HTTPS desde el cliente, pero el tramo del proxy al plano de control no se observa.",
+      "access_plain": "Esta petición llegó al plano de control por HTTP sin cifrar.",
+      "ingress_proxy_verified": "Una comprobación reciente llegó a este dominio a través de su proxy y vio un certificado no caducado. El tramo del proxy a la entrada no está cubierto.",
+      "ingress_proxy_unverified": "El TLS termina en un proxy y no hay registrada ninguna comprobación reciente correcta.",
+      "ingress_cert_acme": "Hay guardado un certificado de una autoridad de certificación. Esta vista no comprueba lo que se sirve.",
+      "ingress_cert_internal": "Hay guardado un certificado autofirmado del emisor interno. Los clientes no pueden verificarlo y esta vista no comprueba lo que se sirve.",
+      "ingress_cert_uploaded": "Hay un certificado subido. Esta vista no comprueba lo que se sirve.",
+      "ingress_cert_expired": "El certificado guardado ha caducado.",
+      "ingress_no_cert": "No hay ningún certificado guardado para este dominio.",
+      "agent_mtls": "El agente está en línea por el canal de agentes con TLS mutuo.",
+      "agent_offline": "El nodo no está en línea, así que su canal no se puede observar.",
+      "agent_cert_problem": "El nodo está en línea, pero su certificado registrado está caducado o revocado.",
+      "mesh_off": "La malla de nodos está apagada, así que la plataforma no cifra el tráfico entre nodos.",
+      "mesh_handshake": "Hay un saludo WireGuard reciente con este par. Solo se cubre el tráfico enviado a direcciones de la malla.",
+      "mesh_no_handshake": "La malla está activa, pero no hay un saludo reciente con este par.",
+      "same_host_isolated": "Las apps de un mismo host se comunican por redes puente de Docker. Aíslan las apps entre sí, pero no cifran el tráfico.",
+      "db_no_tls_engine": "Este motor no ofrece aquí una opción de TLS.",
+      "db_tls_off": "TLS no está activado en esta base de datos.",
+      "db_tls_optional": "Se ofrece TLS, pero todavía se aceptan conexiones sin cifrar.",
+      "db_tls_configured": "TLS está configurado con un certificado autofirmado. No se comprueban las conexiones en vivo y los clientes cifran sin verificar el servidor.",
+      "db_external_plain": "La conexión a esta base de datos externa está configurada sin TLS.",
+      "db_external_configured": "Esta base de datos externa tiene un modo TLS definido. Esta vista no comprueba las conexiones en vivo.",
+      "backup_tls_proven": "El destino usa TLS o SSH y una copia o una comprobación del destino ha funcionado contra él.",
+      "backup_tls_configured": "El destino usa TLS o SSH, pero no hay registrada ninguna copia ni comprobación correcta.",
+      "backup_plain": "El destino usa HTTP sin cifrar.",
+      "backup_local": "Un directorio del host: no hay transporte de red.",
+      "backup_scheme_unknown": "No se puede deducir el transporte a partir del destino.",
+      "backup_sealed": "El volcado de base de datos correcto más reciente en este destino está cifrado. No se cubren los archivos de volúmenes ni los volcados anteriores.",
+      "backup_seal_unproven": "Los volcados cifrados están activos, pero no hay registrado ningún volcado cifrado reciente en este destino.",
+      "backup_unsealed": "La plataforma no cifra el contenido de las copias. El cifrado del lado del almacenamiento no se ve aquí.",
+      "secrets_sealed": "Los valores secretos se cifran antes de escribirse en la base de datos.",
+      "secrets_unconfigured": "El almacén de secretos no está configurado en este plano de control.",
+      "key_wrapped": "La clave maestra en reposo está envuelta por un servicio de claves externo.",
+      "key_plain": "El archivo de la clave maestra en el host no está envuelto: quien pueda leerlo junto con la base de datos puede descifrar.",
+      "key_unknown": "No se puede comprobar cómo se guarda la clave maestra (por ejemplo, cuando viene del entorno)."
+    },
+    "fixes": {
+      "access_tls_remote_proxy": "Asigne al panel un dominio servido por HTTPS por la entrada o por su proxy TLS y ábralo solo desde esa dirección.",
+      "access_plain": "Asigne al panel un dominio servido por HTTPS por la entrada o por su proxy TLS y ábralo solo desde esa dirección.",
+      "ingress_proxy_unverified": "Añada el dominio y active los certificados públicos (ACME) o suba uno, y compruebe con un cliente el certificado servido.",
+      "ingress_cert_acme": "Añada el dominio y active los certificados públicos (ACME) o suba uno, y compruebe con un cliente el certificado servido.",
+      "ingress_cert_internal": "Añada el dominio y active los certificados públicos (ACME) o suba uno, y compruebe con un cliente el certificado servido.",
+      "ingress_cert_expired": "Añada el dominio y active los certificados públicos (ACME) o suba uno, y compruebe con un cliente el certificado servido.",
+      "ingress_no_cert": "Añada el dominio y active los certificados públicos (ACME) o suba uno, y compruebe con un cliente el certificado servido.",
+      "mesh_off": "Active la malla de nodos en la página de red (requiere reinicio) y permita su puerto UDP entre los hosts.",
+      "mesh_no_handshake": "Active la malla de nodos en la página de red (requiere reinicio) y permita su puerto UDP entre los hosts.",
+      "db_tls_off": "Active TLS en los ajustes de la base de datos. Donde exista el modo opcional, pase a obligatorio cuando los clientes lo admitan.",
+      "db_tls_optional": "Active TLS en los ajustes de la base de datos. Donde exista el modo opcional, pase a obligatorio cuando los clientes lo admitan.",
+      "backup_tls_configured": "Use un destino https, SFTP o WebDAV por https y ejecute una copia o una comprobación del destino.",
+      "backup_plain": "Use un destino https, SFTP o WebDAV por https y ejecute una copia o una comprobación del destino.",
+      "backup_scheme_unknown": "Use un destino https, SFTP o WebDAV por https y ejecute una copia o una comprobación del destino.",
+      "backup_unsealed": "Active los volcados cifrados para este destino. Solo se aplica a los volcados nuevos de bases de datos.",
+      "key_plain": "Envuelva la clave maestra con un servicio de claves externo (consulte la documentación de seguridad).",
+      "key_unknown": "Envuelva la clave maestra con un servicio de claves externo (consulte la documentación de seguridad).",
+      "agent_offline": "Revise el agente de ese nodo.",
+      "agent_cert_problem": "Renueve el certificado del agente o vuelva a inscribirlo.",
+      "db_external_plain": "Cambie el modo TLS de la base de datos externa.",
+      "backup_seal_unproven": "Ejecute una copia de una base de datos hacia este destino."
     }
   }
 }
