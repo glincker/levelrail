@@ -451,7 +451,7 @@ Deleting removes the stored object and its history row and does not touch the sc
 
 ## Point-in-time restore
 
-Every restore above is snapshot-based: it returns the database to the moment a specific backup (a logical dump) was taken. Point-in-time restore can put a Postgres, MySQL or MariaDB database back to any exact timestamp inside its recoverable window. Postgres replays its write-ahead log and restores in place. MySQL and MariaDB replay their binary log and restore into a new database, see [MySQL and MariaDB](#mysql-and-mariadb). MongoDB has no point-in-time restore: it is not a replica set here, so there is no oplog to replay. Use [backups](#backups) and restore into a new database.
+Every restore above is snapshot-based: it returns the database to the moment a specific backup (a logical dump) was taken. Point-in-time restore can put a Postgres, MySQL or MariaDB database back to any exact timestamp inside its recoverable window. Postgres replays its write-ahead log, either [into a new database](#postgres-into-a-new-database) or in place. MySQL and MariaDB replay their binary log and restore into a new database, see [MySQL and MariaDB](#mysql-and-mariadb). MongoDB has no point-in-time restore: it is not a replica set here, so there is no oplog to replay. Use [backups](#backups) and restore into a new database.
 
 <Warning>
 **Recoverable only from when you enable it, forward**
@@ -504,6 +504,29 @@ point-in-time restore "pitr_k2n8fq31z" of database "main" to "2026-09-21T09:00:0
 `pitr restore` has the same "type the database's exact name" gate as `backups restore` (`--confirm`, or an interactive prompt) and the same `root` ability, because it is exactly as destructive. A target timestamp outside the recoverable window is rejected with a `409` before anything is touched.
 
 On the dashboard, the Overview page has a **Point-in-time restore** card, separate from the Backups card: an Enable/Disable toggle, the current recoverable window, base backup history with a manual trigger, and a **Restore to timestamp** dialog whose datetime picker is bounded to the recoverable window.
+
+### Postgres into a new database
+
+Add `--restore-as` to recover to any second inside the window without touching the source:
+
+```bash
+levelrail-cli pitr restore main --base-backup ID --target-time 2026-09-21T09:00:00Z --restore-as main-recovered
+levelrail-cli pitr restores main
+```
+
+The API equivalent is `restore_as` in the body of `POST /api/v1/databases/{name}/pitr-restore`, with the same `root` ability as an in-place restore. The source keeps running, and its volumes are only mounted read only.
+
+The new database has the source's engine version, project, environment and resource limits. It stays stopped until its data volume is filled, then starts, replays the log and is promoted. The source's owner role and database are renamed to the new database's name and given the new database's own password.
+
+Limits:
+
+- Roles other than the owner are copied with the source database's passwords. Change them on the new database if it should not share credentials with the source.
+- The new database cannot be stopped or started while the restore is filling it.
+- Custom engine parameters, public access, pooler settings and backup settings are not copied. A source with raised `max_connections` or similar settings can fail recovery on the default values.
+- Point-in-time restore is off on the new database. Enable it there if you need it.
+- It only works for databases on the control plane's own node.
+- If the restore fails, the volumes it created are removed and the new database is left stopped and empty. Delete it before retrying under the same name.
+- A restore cut off by a control plane restart is marked failed at the next boot and cleaned up the same way.
 
 ### MySQL and MariaDB
 

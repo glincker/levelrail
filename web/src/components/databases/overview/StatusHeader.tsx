@@ -7,10 +7,15 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { RelativeTime, StatusPill, type Tone } from '@/components/kit'
 import { formatBytes } from '@/lib/format'
-import { databaseHealth, type HealthState } from '@/lib/databaseHealth'
+import {
+  databaseHealth,
+  lastDatabaseChange,
+  type HealthState,
+} from '@/lib/databaseHealth'
 import { engineHasBackups } from '@/lib/databaseCatalog'
 import { useBackupHistory } from '../../../queries/backupHistory'
 import { useStartDatabase } from '../../../queries/databases'
+import { useDatabaseSleepActions } from '../../../queries/databaseSleep'
 import type { DatabaseResource } from '../../../types/databaseDetail'
 import type { ReconcileCondition } from '../../../types/deploy'
 import { ConnectDrawer } from '../ConnectDrawer'
@@ -19,8 +24,10 @@ import { DatabaseAlertsChip } from '../monitoring/DatabaseAlertsChip'
 const TONE_BY_STATE: Record<HealthState, Tone> = {
   healthy: 'success',
   settingUp: 'info',
+  asleep: 'neutral',
   stopped: 'neutral',
   attention: 'danger',
+  unknown: 'neutral',
 }
 
 function Stat({
@@ -68,6 +75,8 @@ export function StatusHeader({
   const hasBackups = engineHasBackups(database.engine)
   const history = useBackupHistory(database.name)
   const start = useStartDatabase()
+  const { wake } = useDatabaseSleepActions(database.name)
+  const change = lastDatabaseChange(conditions)
   const lastOk = history.data?.find((b) => b.status === 'succeeded')
 
   function runStart() {
@@ -75,6 +84,20 @@ export function StatusHeader({
       onSuccess: () => {
         toast.add({
           title: t('detail.startToast', { name: database.name }),
+          type: 'success',
+        })
+      },
+      onError: (error) => {
+        toast.add({ title: error.message, type: 'error' })
+      },
+    })
+  }
+
+  function runWake() {
+    wake.mutate(undefined, {
+      onSuccess: () => {
+        toast.add({
+          title: t('sleep.wakeToast', { name: database.name }),
           type: 'success',
         })
       },
@@ -100,6 +123,19 @@ export function StatusHeader({
             <p className="text-sm text-muted-foreground">
               {t(`status.${health.state}Hint`)}
             </p>
+            <p className="text-xs break-words text-muted-foreground">
+              {change ? (
+                <>
+                  <span className="font-medium text-foreground">
+                    {t('status.lastChange')}
+                  </span>{' '}
+                  {change.Message || change.Reason}{' '}
+                  <RelativeTime at={change.LastTransitionTime} live />
+                </>
+              ) : (
+                t('status.noChange')
+              )}
+            </p>
           </div>
           {health.action === 'connect' ? (
             <ConnectDrawer database={database} />
@@ -108,6 +144,12 @@ export function StatusHeader({
             <Button size="sm" disabled={start.isPending} onClick={runStart}>
               <PlayGlassIcon size="1.4em" aria-hidden="true" />
               {t('detail.start')}
+            </Button>
+          ) : null}
+          {health.action === 'wake' ? (
+            <Button size="sm" disabled={wake.isPending} onClick={runWake}>
+              <PlayGlassIcon size="1.4em" aria-hidden="true" />
+              {wake.isPending ? t('sleep.waking') : t('sleep.wake')}
             </Button>
           ) : null}
           {health.action === 'logs' ? (

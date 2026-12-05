@@ -5,10 +5,16 @@ import { isOptionalFeatureUnconfigured } from './appStatus'
 
 // Database counterpart to summarizeAppStatus, kept in step with the
 // server-side rollup that feeds the list endpoint's status field.
-export function summarizeDatabaseStatus(conditions: ReconcileCondition[]): {
+export function summarizeDatabaseStatus(
+  conditions: ReconcileCondition[],
+  sleeping = false,
+): {
   label: string
   variant: VariantProps<typeof badgeVariants>['variant']
 } {
+  if (sleeping) {
+    return { label: 'Asleep', variant: 'muted' }
+  }
   if (conditions.length === 0) {
     return { label: 'No status yet', variant: 'muted' }
   }

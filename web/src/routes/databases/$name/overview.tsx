@@ -50,6 +50,11 @@ const ProvisioningPanel = lazy(() =>
     default: m.ProvisioningPanel,
   })),
 )
+const DatabaseSleepCard = lazy(() =>
+  import('../../../components/sleep/DatabaseSleepCard').then((m) => ({
+    default: m.DatabaseSleepCard,
+  })),
+)
 import { PageToc, type TocItem } from '@/components/PageToc'
 import { useTranslation } from 'react-i18next'
 import { DatabaseWiring } from '../../../components/databases/overview/DatabaseWiring'
@@ -103,6 +108,11 @@ function OverviewSection() {
         <ProvisioningPanel name={name} hideWhenReady />
       </Suspense>
       <StatusHeader database={database} conditions={conditions} />
+      {database.provision_state ? null : (
+        <Suspense fallback={null}>
+          <DatabaseSleepCard name={database.name} />
+        </Suspense>
+      )}
       {created ? (
         <Suspense fallback={null}>
           <NewDatabaseConnectPanel

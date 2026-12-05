@@ -367,3 +367,39 @@ the `deploy` ability, `GET` needs `read`. See the
 
 Collect the output of `levelrail-cli apps sleep status <name>`, `levelrail-cli apps logs <name>` and `levelrail-cli doctor`, then see [Troubleshooting](troubleshooting.md).
 
+
+## Bulk sleep and wake
+
+Sleep or wake several apps and databases at once. Run the plan first. It changes nothing and lists the order, what blocks each item, and which apps use each database.
+
+```bash
+levelrail sleep now --apps web,worker --databases main --plan
+levelrail sleep now --apps web,worker --databases main
+levelrail sleep wake --apps web,worker --databases main
+```
+
+- Sleeping handles apps first, then databases.
+- Waking handles databases first and waits until they are ready, then apps. Apps that use a database that did not become ready are skipped.
+- Each item is checked exactly like the single action. Sleeping a database needs `write:sensitive`, and a database in a protected environment is refused.
+- Apps you cannot view are counted as dependents but not named.
+- Settings `sleep.bulk.max_targets` and `sleep.bulk.ready_wait_seconds` set the limits.
+
+API: `POST /api/v1/sleep/bulk/plan` and `POST /api/v1/sleep/bulk`. Send the plan's `plan_hash` as `expected_plan_hash` to refuse a plan that changed.
+
+## Sleep schedules
+
+Sleep things at night and over weekends. This schedule sleeps on weekday evenings and wakes on weekday mornings, so weekends stay asleep:
+
+```bash
+levelrail sleep schedule create --name nights --timezone Europe/Berlin \
+  --sleep-cron "0 20 * * 1-5" --wake-cron "0 7 * * 1-5" --apps web --databases main
+levelrail sleep schedule list
+levelrail sleep schedule delete SCHEDULE_ID
+```
+
+- A schedule runs with the current permissions of the person or token that created it. If any target is no longer allowed, the whole run is refused and the reason is recorded on the schedule.
+- Agent tokens and session links cannot create schedules.
+- Wake never starts anything that was stopped by hand.
+- After downtime, only a time missed within `sleep.schedules.grace_minutes` still runs. `sleep.schedules.enabled` turns all schedules off.
+
+API: `GET` and `POST /api/v1/sleep/schedules`, `DELETE /api/v1/sleep/schedules/{id}`.

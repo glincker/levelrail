@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
 import { createFileRoute } from '@tanstack/react-router'
@@ -24,6 +24,12 @@ import { ProtectAllDialog } from '../../components/backups/ProtectAllDialog'
 import { RecentActivity } from '../../components/backups/RecentActivity'
 import { SameDiskBanner } from '../../components/backups/SameDiskBanner'
 import { StorageSafetyCard } from '../../components/backups/StorageSafetyCard'
+
+const ReadinessSection = lazy(() =>
+  import('../../components/backups/ReadinessSection').then((m) => ({
+    default: m.ReadinessSection,
+  })),
+)
 
 export const Route = createFileRoute('/backups/')({
   component: BackupsPage,
@@ -128,6 +134,11 @@ function BackupsPage() {
           ) : null}
           {isEmpty ? null : (
             <CoverageSummary summary={data.summary} showAction={false} />
+          )}
+          {isEmpty ? null : (
+            <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+              <ReadinessSection />
+            </Suspense>
           )}
           {isEmpty ? null : (
             <CoverageList

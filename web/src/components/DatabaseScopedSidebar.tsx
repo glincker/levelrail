@@ -44,7 +44,7 @@ export function DatabaseScopedSidebar({ name }: { name: string }) {
   const { data: database } = useDatabase(name)
   const { data: conditions } = useDatabaseStatus(name)
   const caps = useExplorerCapabilities(name).data
-  const status = summarizeDatabaseStatus(conditions)
+  const status = summarizeDatabaseStatus(conditions, database.sleeping)
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const is = (suffix: string) => pathname.endsWith(suffix)
   const inGroup = (paths: string[]) => paths.some((p) => is(p))

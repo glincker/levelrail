@@ -105,7 +105,7 @@ func TestLivePostgres(t *testing.T) {
 
 		w := &memWriter{}
 		c := New(fakeSource{ts: []Target{{Name: "live", Engine: store.EnginePostgres, ContainerID: name}}}, dockerExec{}, w,
-			func() Config { return Config{Timeout: 10 * time.Second} }, func() time.Duration { return time.Minute }, nil)
+			func() Config { return Config{Timeout: 10 * time.Second, LongQuery: time.Second} }, func() time.Duration { return time.Minute }, nil)
 		ctx := context.Background()
 
 		c.CollectOnce(ctx)
@@ -132,7 +132,8 @@ func TestLivePostgres(t *testing.T) {
 
 		psqlIn(t, name, "INSERT INTO t(v) SELECT 'y' FROM generate_series(1,1000)")
 		psqlIn(t, name, "DROP DATABASE extra_two")
-		time.Sleep(2 * time.Second) // stats flush
+		dockerRun(t, "exec", "-d", name, "sh", "-c", `psql -U "$POSTGRES_USER" -d "$POSTGRES_USER" -c "select pg_sleep(30)"`)
+		time.Sleep(3 * time.Second) // stats flush, and the sleeper passes the long query line
 		c.CollectOnce(ctx)
 		second := w.take()
 		if got := second[telemetry.MetricDBTupInserted]; got < 1000 || got > 5000 {
@@ -140,6 +141,12 @@ func TestLivePostgres(t *testing.T) {
 		}
 		if _, ok := second[telemetry.MetricDBSizePrefix+"extra_two"]; ok {
 			t.Errorf("%s: dropped database still has a size series", admin)
+		}
+		if first[telemetry.MetricDBLongQueries] != 0 || second[telemetry.MetricDBLongQueries] != 1 {
+			t.Errorf("%s: long running count %v then %v, want 0 then 1", admin, first[telemetry.MetricDBLongQueries], second[telemetry.MetricDBLongQueries])
+		}
+		if got := second[telemetry.MetricDBCacheHitPct]; got <= 0 || got > 100 {
+			t.Errorf("%s: cache hit percent %v", admin, got)
 		}
 		if second[telemetry.MetricDBXactCommit] <= 0 {
 			t.Errorf("%s: no commit delta: %v", admin, second)

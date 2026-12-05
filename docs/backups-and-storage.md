@@ -262,6 +262,15 @@ levelrail-cli backups protect-all --target ID --apply [--schedule "0 3 * * *"] [
 
 The default schedule and retention come from `APP_BACKUP_DEFAULT_SCHEDULE` (default `0 3 * * *`), `APP_BACKUP_DEFAULT_RETAIN` (default 7) and `APP_BACKUP_DEFAULT_RETAIN_DAYS` (default 30). They are suggestions: a database without a schedule shows them on its own Backups card once a destination exists, and applies them only when you click. The dashboard also shows a recommendation when resources are not backed up.
 
+### Fix what is not ready
+
+**Fix what is not ready** in the readiness section previews, then applies, a schedule for each unscheduled resource and one restore drill where a restore is unproven. Everything else, including a target that is not off this server, is listed as a gap. Applying needs the deploy ability, and each item runs with your own access and reports its own result.
+
+```bash
+levelrail-cli backups protect --dry-run              # prints the plan and the gaps
+levelrail-cli backups protect [--target ID]          # applies it, exits non-zero if an item was refused or failed
+```
+
 ### Local directory target
 
 For a single box, or to try backups before you have a bucket, add a `local` target. Backups, retention pruning, listing and restore verification work as with S3.
