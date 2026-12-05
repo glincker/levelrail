@@ -44,7 +44,7 @@ type localRuntime struct {
 }
 
 func newLocalRuntime(d LocalDocker, session string) *localRuntime {
-	return &localRuntime{LocalDocker: d, session: session, jobLabel: session + ".job", pending: map[string]string{}, volumes: map[string]bool{}}
+	return &localRuntime{LocalDocker: d, session: session, jobLabel: session + ".pipeline.job", pending: map[string]string{}, volumes: map[string]bool{}}
 }
 
 func (r *localRuntime) Create(ctx context.Context, spec docker.ContainerSpec) (string, error) {
@@ -57,7 +57,7 @@ func (r *localRuntime) Create(ctx context.Context, spec docker.ContainerSpec) (s
 	}
 	spec.Labels = labels
 	id, err := r.LocalDocker.Create(ctx, spec)
-	if key := spec.Labels[r.jobLabel]; err == nil && key != "" && spec.Labels[r.session+".service"] == "" {
+	if key := spec.Labels[r.jobLabel]; err == nil && key != "" && spec.Labels[r.session+".pipeline.service"] == "" {
 		r.mu.Lock()
 		r.pending[id] = key
 		r.mu.Unlock()

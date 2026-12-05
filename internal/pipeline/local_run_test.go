@@ -10,6 +10,9 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestLocalWriteTreeExcludesSecretFiles(t *testing.T) {
@@ -51,5 +54,38 @@ func TestLocalSecretReplacer(t *testing.T) {
 	r := localSecretReplacer(map[string]string{"A": "hunter22", "B": "line-one\nline-two"})
 	if got := r.Replace("hunter22 line-two"); got != "*** ***" {
 		t.Fatal(got)
+	}
+}
+
+type localFakeDocker struct{ LocalDocker }
+
+func (localFakeDocker) Create(_ context.Context, s docker.ContainerSpec) (string, error) {
+	return s.Name, nil
+}
+func (localFakeDocker) Start(context.Context, string) error { return nil }
+
+// Only the job container gets the working tree, matched by the engine's own labels.
+func TestLocalRuntimeCopiesIntoJobContainersOnly(t *testing.T) {
+	e := New(Config{NamePrefix: "s"})
+	rt := newLocalRuntime(localFakeDocker{}, "s")
+	var copied []string
+	rt.copyTree = func(_ context.Context, id, key string) error {
+		copied = append(copied, id+" "+key)
+		return nil
+	}
+	jr := &jobRun{e: e, jd: &Job{}, run: store.PipelineRun{ID: "r"}, row: store.PipelineJob{ID: "j", Key: "build"}}
+	service := e.serviceLabels("r", "j")
+	service[e.serviceLabel()] = "db"
+	for _, spec := range []docker.ContainerSpec{jr.containerSpec("job"), {Name: "svc", Labels: service}} {
+		id, err := rt.Create(context.Background(), spec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := rt.Start(context.Background(), id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !slices.Equal(copied, []string{"job build"}) {
+		t.Fatalf("copied into %v", copied)
 	}
 }
