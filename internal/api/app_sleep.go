@@ -239,6 +239,13 @@ func (rt *Router) handleWakeApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "app is stopped by its spend cap; raise the limit or resume it from the budget")
 		return
 	}
+	if code, detail, err := rt.wakeHold(r.Context(), name); err != nil {
+		rt.internalError(w, "api: wake app: check hold", err, slog.String("name", name))
+		return
+	} else if code != "" {
+		writeError(w, http.StatusConflict, detail)
+		return
+	}
 	prev, _ := rt.appSleep.GetAppSleep(r.Context(), name)
 	start := time.Now()
 	woke, err := appsleep.Wake(r.Context(), rt.appSleep, rt.apps, rt.reconcileNudger, name, start)
@@ -285,6 +292,10 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if rt.spendCapped(r.Context(), name) {
+		writeSleepingNoWake(w)
+		return
+	}
+	if code, _, err := rt.wakeHold(r.Context(), name); err != nil || code != "" {
 		writeSleepingNoWake(w)
 		return
 	}

@@ -187,6 +187,16 @@ func (rt *Router) planBulkApp(ctx context.Context, fleet *appsleep.Fleet, action
 		return err
 	}
 	asleep := setting.Sleeping && svc.Suspended
+	if action == sleepActionWake {
+		code, detail, err := rt.wakeHold(ctx, it.Name)
+		if err != nil {
+			return err
+		}
+		if code != "" {
+			it.set(bulkBlocked, code, detail)
+			return nil
+		}
+	}
 	switch {
 	case action == sleepActionWake && asleep:
 		if rt.retainedWakeBlocked(ctx, it.Name) {
