@@ -62,6 +62,10 @@ func runImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runImportPlanCmd(prog, args[1:], stdout, stderr, lookupEnv)
 		case "platform":
 			return runImportPlatform(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+		case "record":
+			return runImportRecord(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+		case "gap":
+			return runImportGap(prog, args[1:], stdout, stderr)
 		case "apps":
 			return runImportApps(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 		case "k8s":

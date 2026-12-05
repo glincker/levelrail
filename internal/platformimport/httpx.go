@@ -146,6 +146,8 @@ type requester struct {
 	base    string
 	headers map[string]string
 	secrets []string
+	// observe, when set, sees each reply for fixture recording. It never sees request headers.
+	observe func(method, path string, status int, body []byte)
 }
 
 func newRequester(baseURL string, o ClientOptions, secrets ...string) (*requester, error) {
@@ -231,6 +233,9 @@ func (r *requester) do(ctx context.Context, method, path string, query url.Value
 	}
 	if len(data) > maxResponseBytes {
 		return fmt.Errorf("response for %s exceeds %d bytes", path, maxResponseBytes)
+	}
+	if r.observe != nil {
+		r.observe(method, path, resp.StatusCode, data)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		snippet := strings.TrimSpace(string(data))

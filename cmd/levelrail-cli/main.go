@@ -748,6 +748,8 @@ Usage:
   %[1]s plugins list|show|inspect|install|upgrade|approve|enable|disable|restart|uninstall|run|trust [flags]   signed plugins (needs the plugins experimental feature)
   %[1]s migrate coolify --url URL --token TOKEN [flags]   migrate apps from a Coolify instance
   %[1]s import platform coolify|dokploy|caprover|heroku|vercel|render --url URL [flags]   import apps from another platform, see "%[1]s import platform -h"
+  %[1]s import record PLATFORM --url URL --out DIR [flags]   write redacted response fixtures from a source platform, see "%[1]s import record -h"
+  %[1]s import gap DIR [--json]   offline: compare a recording with what the importer reads, see "%[1]s import gap -h"
   %[1]s import config [dir] [--out FILE] [--strict] [--json]   offline: propose an app.yaml from Procfile, app.json and vercel.json, see "%[1]s import config -h"
   %[1]s import compose-ref [dir] [--write DIR] [--json]   offline: emit documents for the image services of compose files, see "%[1]s import compose-ref -h"
   %[1]s import deploy-yml|portainer|railway|do-app|cloud-run|fly|netlify FILE [--write DIR] [--json]   offline: emit documents from a deploy.yml, a Portainer stack, a railway.json/railway.toml, a .do/app.yaml, a Cloud Run service YAML, a fly.toml or a netlify.toml, see "%[1]s import railway -h"

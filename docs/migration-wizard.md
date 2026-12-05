@@ -13,6 +13,50 @@ Open it in the dashboard under **Settings, Import**. Read the [migration overvie
 
 No real Coolify, Dokploy or CapRover instance was available while this was built. The wizard was exercised against fixture servers shaped from each platform's documented API, with fake credentials, plus unit and API tests. That proves the job logic, the read-only guarantee (the fixture servers reject every non-GET), resumability and the safe-to-delete rules. It does not prove that a field name or route matches your version of the old platform. Run **Test connection** and a plan against your own instance first, and compare two or three apps you know well before you rely on a result.
 
+## Check the importer against your instance
+
+Two CLI commands help close that gap without handing anyone your data. `import record` reads your old platform and writes redacted response files. `import gap` compares those files with what the importer reads. Neither needs a control plane.
+
+```
+export APP_IMPORT_SOURCE_TOKEN   # set it to your source token first
+levelrail-cli import record coolify --url https://old.example.com --out ./recording
+levelrail-cli import gap ./recording
+levelrail-cli import gap ./recording --json
+```
+
+`record` supports `coolify`, `dokploy`, `caprover`, `heroku`, `vercel` and `render`. It makes the same read requests an import makes (CapRover also needs its one login request, which is not recorded) and talks only to the source. Private or loopback sources need `--allow-private` or `--allow-loopback`.
+
+### What is redacted
+
+Redaction is deny by default:
+
+- Every string becomes `redacted`, except empty strings and a fixed list of enum values on specific fields (build pack, build type, source type, resource type and similar).
+- Numbers become `0` (`0.5` for fractions), except small counts such as replicas. Booleans become `false`, except named switches.
+- A field name is kept only if the importer already reads it or it is built entirely from common API words. Other names, and every key of a free-form map such as config variables, become `redacted_key_N`.
+- Request URLs, headers, query strings, ids in paths and error bodies are never written. The source token is never written.
+
+Files are created with mode `0600` in a new or empty directory and nothing is overwritten. `APP_IMPORT_RECORD_MAX_BYTES` (default 4 MiB) and `APP_IMPORT_RECORD_SAMPLES` (default 3 per route and per list, plus any that show new fields, up to 50) bound the output. `manifest.json` says whether the recording is incomplete.
+
+### Review before you share
+
+1. Read every file in the directory. The rules above are a filter, not a guarantee.
+2. Search for your own domain, server names, team members and variable names, for example `grep -ri 'yourcompany' ./recording`.
+3. Look at the field names too, not only the values. List lengths, which switches are on and replica counts remain visible.
+4. Use `--keep-field NAME` only for a withheld name you have seen in the source and consider public.
+5. Share the files privately if you are in any doubt, and delete them afterwards.
+
+### Reading the gap report
+
+| Line | Meaning |
+| --- | --- |
+| `unexpected type` | The source sends another JSON type than the importer decodes. This usually breaks the read |
+| `missing` | The importer reads a field that no recorded object had. Fields that only some resource kinds carry (such as the per-engine database id fields) also show up here |
+| `ignored` | The source sends a field the importer does not read |
+| `failed replies` | The route answered with a non-2xx status |
+| `Not recorded` | Routes the importer can read that this instance gave no reply for |
+
+If a read stops early, for example on a type the importer cannot decode, `record` keeps what it captured, marks the recording incomplete and exits non-zero. Only the routes reached by then can be compared.
+
 ## The steps
 
 | Step | What happens | Changes the old instance |

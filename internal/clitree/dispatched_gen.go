@@ -362,6 +362,7 @@ var DispatchedVerbs = []string{
 	"freeze",
 	"functions",
 	"game-status",
+	"gap",
 	"gate",
 	"gc",
 	"generate",
