@@ -87,7 +87,11 @@ export function DashboardViews({
     (list.isLoading &&
       (savedDashboardId(tabs.storedTab) !== null ||
         (!tabs.hasStored && hasApps))) ||
-    (hasApps && appCount >= MIN_APPS_FOR_BOARDS && guide.isLoading)
+    // The guide can only move the choice to Start, so Start never waits for it.
+    (hasApps &&
+      appCount >= MIN_APPS_FOR_BOARDS &&
+      tabs.selected !== START_TAB &&
+      guide.isLoading)
   const current = rows.find((d) => d.id === savedDashboardId(tabs.selected))
 
   let body: ReactNode = start

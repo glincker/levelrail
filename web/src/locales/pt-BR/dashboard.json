@@ -482,5 +482,8 @@
       "turnOff": "Desativar",
       "copy": "Copiar comando"
     }
+  },
+  "staleData": {
+    "showing": "Não foi possível atualizar. Exibindo dados de {{time}}."
   }
 }

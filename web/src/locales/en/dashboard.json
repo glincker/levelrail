@@ -459,5 +459,8 @@
       "turnOff": "Turn off",
       "copy": "Copy command"
     }
+  },
+  "staleData": {
+    "showing": "Could not refresh. Showing data from {{time}}."
   }
 }

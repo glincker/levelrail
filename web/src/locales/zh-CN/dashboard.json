@@ -435,5 +435,8 @@
       "turnOff": "关闭",
       "copy": "复制命令"
     }
+  },
+  "staleData": {
+    "showing": "无法刷新。当前显示 {{time}} 的数据。"
   }
 }

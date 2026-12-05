@@ -9,6 +9,7 @@ import { userListQueryOptions } from '../queries/users'
 import { useEnvironmentScope } from '../lib/environmentScope'
 import { DashboardHome } from '../components/dashboard/DashboardHome'
 import { DashboardSiteDrop } from '../components/dashboard/DashboardSiteDrop'
+import { StaleDataNotice } from '../components/dashboard/StaleDataNotice'
 import { PanelHost } from '../components/plugins/PanelHost'
 import { DashboardPending } from '@/components/dashboard/DashboardPending'
 
@@ -34,19 +35,22 @@ export const Route = createFileRoute('/')({
 
 function DashboardPage() {
   useEnvironmentScope()
-  const { data: summary } = useQuery({
+  const summaryQuery = useQuery({
     ...appsSummaryQueryOptions(),
     refetchInterval: pollMs('active'),
     refetchOnWindowFocus: false,
   })
-  const { data: sample } = useQuery({
+  const sampleQuery = useQuery({
     ...appSampleQueryOptions(),
     refetchInterval: pollMs('active'),
     refetchOnWindowFocus: false,
   })
+  const summary = summaryQuery.data
+  const sample = sampleQuery.data
   const { board } = Route.useSearch()
   return (
     <div className="space-y-8">
+      <StaleDataNotice queries={[summaryQuery, sampleQuery]} />
       <DashboardHome summary={summary} sample={sample} board={board} />
       <DashboardSiteDrop />
       <PanelHost slot="dashboard" />

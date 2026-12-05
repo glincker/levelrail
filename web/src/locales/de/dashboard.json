@@ -459,5 +459,8 @@
       "turnOff": "Deaktivieren",
       "copy": "Befehl kopieren"
     }
+  },
+  "staleData": {
+    "showing": "Aktualisierung fehlgeschlagen. Angezeigt werden Daten vom {{time}}."
   }
 }
