@@ -212,3 +212,5 @@ Find and restrict container ports the internet can reach.
 The six checks for agent access, protected environments, deploy guards and audit export read only counts, flags and settings, never a token value. They show as **Recommended** and cost no score until an app is deployed (or `APP_SECURITY_POSTURE_STRICT=true`), so a fresh install is not marked down. The off-box audit anchor check already covers the anchor.
 
 For CI, `levelrail-cli security posture --fail-under 80` exits 1 when the score is below the value, or when any check is unknown (a source could not be read), so an outage cannot raise the score. Production apps with no environment are resolved through their project's default environment. The full checklist needs a root token.
+
+See also the [Encryption view](./encryption-view.md) for the per path encryption state.
