@@ -125,3 +125,12 @@ func TestGitHubAppWebhook_WrongInstallationOrRepository(t *testing.T) {
 		t.Fatalf("runs = %d, want 1", got)
 	}
 }
+
+func TestGitHubAppWebhook_StatusReportsReadiness(t *testing.T) {
+	f, _ := newAppWebhookFixture(t)
+	rec := httptest.NewRecorder()
+	f.rt.Handler().ServeHTTP(rec, authedRequest(t, loginTestSession(t, f.rt, f.db), http.MethodGet, "/api/v1/github-app", ""))
+	if !bytes.Contains(rec.Body.Bytes(), []byte(`"webhook_ready":true`)) {
+		t.Fatalf("status: %d %s", rec.Code, rec.Body.String())
+	}
+}
