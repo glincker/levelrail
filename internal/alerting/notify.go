@@ -32,6 +32,9 @@ const (
 // query anything itself.
 type Event struct {
 	Rule Rule
+	// grouped lists every rule behind a combined event, so routing matches each; skipRoutes marks escalations.
+	grouped    []Rule
+	skipRoutes bool
 	// Resolved events are sent too, so operators do not learn to mute a channel that only reports problems starting.
 	Resolved bool
 	// LogLines is populated only for a firing (not resolved) crashloop
@@ -881,7 +884,8 @@ func (n webpushNotifier) Notify(ctx context.Context, ev Event) error {
 	if ev.Headline != "" {
 		title = ev.Headline
 	}
-	if err := n.sender.Send(ctx, title, summaryText(ev), PushAudienceFrom(ctx)); err != nil {
+	ctx = WithPushLink(ctx, withAck(alertPushLink(ctx, ev.Rule), ev))
+	if err := n.sender.Send(ctx, title, alertPushBody(ev), PushAudienceFrom(ctx)); err != nil {
 		return fmt.Errorf("alerting: notify: %w", err)
 	}
 	return nil

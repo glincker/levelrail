@@ -402,7 +402,8 @@ func sendDeployOutcome(ctx context.Context, client *http.Client, sender email.Se
 		if !ev.Succeeded {
 			title = fmt.Sprintf("Deploy FAILED: %s", ev.AppName)
 		}
-		if err := pushSender.Send(ctx, title, deployText(t.NotifyKind, ev), PushAudienceFrom(ctx)); err != nil {
+		ctx = WithPushLink(ctx, deployPushLink(t, ev))
+		if err := pushSender.Send(ctx, title, deployPushBody(ev), PushAudienceFrom(ctx)); err != nil {
 			return fmt.Errorf("alerting: notify deploy outcome: %w", err)
 		}
 		return nil

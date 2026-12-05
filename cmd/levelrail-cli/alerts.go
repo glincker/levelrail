@@ -29,6 +29,8 @@ func runAlerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runAPICmd(prog, explainCommand(), args[1:], stdout, stderr, lookupEnv)
 		case "inbox":
 			return runAlertsInbox(prog, args[1:], stdout, stderr, lookupEnv)
+		case "routes":
+			return runAlertsRoutes(prog, args[1:], stdout, stderr, lookupEnv)
 		case "defaults":
 			return runAlertsDefaults(prog, args[1:], stdout, stderr, lookupEnv)
 		case "digest":
@@ -47,6 +49,7 @@ func alertsUsage(prog string) string {
   %[1]s alerts explain <deploy-id>                     why a deploy failed, from its timeline (rule-based)
   %[1]s alerts inbox list|count|read|prefs             your alert inbox, read state, routing and daily digest
 
+  %[1]s alerts routes list|create|delete|preview        send matching alerts to extra channels
   %[1]s alerts defaults show|list|enable|disable|reset   the alerts seeded on first boot, and their master switch
   %[1]s alerts digest preview|schedule                   the weekly summary mail
 

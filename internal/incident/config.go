@@ -16,6 +16,8 @@ const (
 	DefaultOpenMax       = 200
 	DefaultQueueMax      = 256
 	DefaultUpdateBodyMax = 4096
+
+	DefaultReopenNotesPerHour = 3
 )
 
 // Config holds every knob of the incident opener, all from the environment.
@@ -29,6 +31,8 @@ type Config struct {
 	QueueMax      int
 	// UpdateBodyMax caps the bytes of an internal note.
 	UpdateBodyMax int
+	// ReopenNotesPerHour caps the reopen notes one incident gets, so a flapping alert stays readable.
+	ReopenNotesPerHour int
 }
 
 // ConfigFromEnv reads the settings; invalid values fall back to the default and are reported in the error.
@@ -68,11 +72,15 @@ func ConfigFromEnv(lookup func(string) (string, bool)) (Config, error) {
 		if !ok {
 			return false
 		}
-		b, err := strconv.ParseBool(v)
-		if err != nil {
-			errs = append(errs, name+" must be true or false")
+		// Same spellings as runtime settings, so one value means one thing everywhere.
+		switch strings.ToLower(v) {
+		case "1", "t", "true", "yes", "on":
+			return true
+		case "0", "f", "false", "no", "off":
+			return false
 		}
-		return b
+		errs = append(errs, name+" must be true or false")
+		return false
 	}
 	cfg := Config{
 		FoldWindow:    dur("APP_INCIDENT_FOLD_WINDOW", DefaultFoldWindow),
@@ -81,6 +89,8 @@ func ConfigFromEnv(lookup func(string) (string, bool)) (Config, error) {
 		OpenMax:       num("APP_INCIDENT_OPEN_MAX", DefaultOpenMax),
 		QueueMax:      num("APP_INCIDENT_QUEUE_MAX", DefaultQueueMax),
 		UpdateBodyMax: num("APP_INCIDENT_UPDATE_BODY_MAX", DefaultUpdateBodyMax),
+
+		ReopenNotesPerHour: num("APP_INCIDENT_REOPEN_NOTES_PER_HOUR", DefaultReopenNotesPerHour),
 	}
 	cfg.Enabled = flag("APP_MONITORS_ENABLED") && flag("APP_INCIDENTS_ENABLED")
 	if len(errs) > 0 {

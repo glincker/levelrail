@@ -1,12 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import type { Incident, IncidentDraftInput } from '../types/incident'
+import type {
+  Incident,
+  IncidentChanges,
+  IncidentDraftInput,
+} from '../types/incident'
 import { topicPollMs } from '../lib/pollTier'
 
 export const incidentKeys = {
   all: ['incidents'] as const,
   list: () => [...incidentKeys.all, 'list'] as const,
   detail: (id: string) => [...incidentKeys.all, 'detail', id] as const,
+  changes: (id: string) => [...incidentKeys.all, 'changes', id] as const,
 }
 
 // 403/404/501 mean incidents are off or the caller lacks read:sensitive; null hides the view.
@@ -38,6 +43,27 @@ export function useIncident(id: string | null) {
     queryKey: incidentKeys.detail(id ?? ''),
     queryFn: () => fetchIncident(id ?? ''),
     enabled: id !== null,
+    retry: false,
+  })
+}
+
+async function fetchIncidentChanges(id: string): Promise<IncidentChanges> {
+  const res = await fetch(
+    `/api/v1/incidents/${encodeURIComponent(id)}/timeline`,
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `fetch changes failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as IncidentChanges
+}
+
+export function useIncidentChanges(id: string) {
+  return useQuery({
+    queryKey: incidentKeys.changes(id),
+    queryFn: () => fetchIncidentChanges(id),
     retry: false,
   })
 }
