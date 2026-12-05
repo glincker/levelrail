@@ -2,10 +2,12 @@ package alerting
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -91,6 +93,8 @@ func TestSendEventRouting(t *testing.T) {
 		{"seeded rule without destination is routed", Event{Rule: rule(SeverityCritical, "")}, []string{"a"}},
 		{"default catches the rest", Event{Rule: rule(SeverityInfo, "")}, []string{"def"}},
 		{"own channel kept and route added", Event{Rule: rule(SeverityCritical, "own")}, []string{"own", "a"}},
+		{"own browser push is not replaced by the default route", Event{Rule: Rule{ID: "rul_p", ResourceID: "service:web", Severity: SeverityInfo, NotifyKind: NotifyWebpush}}, []string{""}},
+		{"own browser push kept and route added", Event{Rule: Rule{ID: "default-p", ResourceID: "service:web", Severity: SeverityCritical, NotifyKind: NotifyWebpush}}, []string{"", "a"}},
 		{"escalation is not routed", Event{Rule: rule(SeverityCritical, "own"), skipRoutes: true}, []string{"own"}},
 		{"grouped rules are each matched", Event{Rule: rule(SeverityInfo, "own"), grouped: []Rule{rule(SeverityInfo, "own"), rule(SeverityCritical, "own")}}, []string{"own", "a"}},
 	}
@@ -107,6 +111,55 @@ func TestSendEventRouting(t *testing.T) {
 				t.Fatalf("got %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+type failingChannel struct{ id string }
+
+func (f failingChannel) Notify(_ context.Context, ev Event) error {
+	if ev.Rule.ChannelID == f.id {
+		return errors.New("boom")
+	}
+	return nil
+}
+
+func TestSendEventRouteFailuresStayPerChannel(t *testing.T) {
+	src := fakeRoutes{routes: []store.AlertRoute{{ID: "1", ChannelID: "a", Enabled: true}}}
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	e := &Engine{logger: logger, rules: noDeliveryStore{}, newNotifier: func(Rule) Notifier { return failingChannel{"a"} }}
+	e.SetAlertRouting(src, src)
+	for _, channel := range []string{"own", ""} {
+		e.noise = NewNoiseControl(NoiseConfig{RateLimit: 1, RateWindow: time.Hour}, nil, nil, logger)
+		for _, step := range []string{"routed send fails", "routed channel rate limited"} {
+			err := e.sendEvent(context.Background(), Event{Rule: Rule{ID: "default-x", ResourceID: "service:web", ChannelID: channel}})
+			// Only an alert that reached nobody after a real send attempt fails, so it is retried.
+			if wantErr := channel == "" && step == "routed send fails"; (err != nil) != wantErr {
+				t.Fatalf("%s, own channel %q: %v", step, channel, err)
+			}
+		}
+	}
+	e.newNotifier = func(Rule) Notifier { return failingChannel{"own"} }
+	if err := e.sendEvent(context.Background(), Event{Rule: Rule{ID: "r", ResourceID: "service:web", ChannelID: "own"}}); err == nil {
+		t.Fatal("own delivery failure must still be reported")
+	}
+}
+
+type brokenOwners struct{ fakeRoutes }
+
+func (brokenOwners) OwnerOfApp(context.Context, string) (*store.ResourceOwner, error) {
+	return nil, errors.New("lookup failed")
+}
+
+func TestSendEventOwnerLookupFailureSkipsRoutes(t *testing.T) {
+	src := brokenOwners{fakeRoutes{routes: []store.AlertRoute{{ID: "1", ChannelID: "a", Enabled: true}, {ID: "d", ChannelID: "def", Enabled: true, Default: true}}}}
+	var got []string
+	e := &Engine{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), rules: noDeliveryStore{}, newNotifier: func(Rule) Notifier { return captureNotifier{&got} }}
+	e.SetAlertRouting(src, src)
+	if err := e.sendEvent(context.Background(), Event{Rule: Rule{ID: "r", ResourceID: "service:web", ChannelID: "own"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, []string{"own"}) {
+		t.Fatalf("got %v, want only the own channel", got)
 	}
 }
 

@@ -13,7 +13,10 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-const maxAlertRouteName = 120
+const (
+	maxAlertRouteName       = 120
+	resourcePrefixTeamScope = "team:"
+)
 
 type alertRouteStore interface {
 	alerting.AlertRouteSource
@@ -82,26 +85,52 @@ func toAlertRouteResource(r store.AlertRoute) alertRouteResource {
 		App: r.App, ProjectID: r.ProjectID, TeamID: r.TeamID, Severity: r.Severity, Kind: r.Kind, ChannelID: r.ChannelID, CreatedBy: r.CreatedBy}
 }
 
-// canReadAlertRoute hides routes naming an app, project or team the caller cannot see.
-func canReadAlertRoute(r store.AlertRoute, abilities []string, policies []store.Policy, scope *resourceScope) bool {
+// canReadAlertRoute hides routes naming an app, project or team the caller cannot read.
+func (rt *Router) canReadAlertRoute(ctx context.Context, route store.AlertRoute, abilities []string, policies []store.Policy, scope *resourceScope) (bool, error) {
 	switch {
-	case r.App != "":
-		return scope.authorize(abilities, policies, AbilityRead, resourcePrefixApp, r.App)
-	case r.ProjectID == "" && r.TeamID == "":
-		return true
+	case route.App != "":
+		return scope.authorize(abilities, policies, AbilityRead, resourcePrefixApp, route.App), nil
+	case route.ProjectID == "" && route.TeamID == "":
+		return true, nil
 	case scope.vis.Restricted:
-		return false
-	case scope.teams == nil:
-		return true
-	case r.TeamID != "":
-		return scope.teams.roleOfTeam(r.TeamID) != "" && scope.teams.projectID == ""
+		return false, nil
 	}
-	for _, o := range scope.appOwner {
-		if o.ProjectID == r.ProjectID && scope.teams.roleFor(o) != "" {
-			return true
+	return rt.alertScopeAllowed(ctx, route, AbilityRead, abilities, policies, scope)
+}
+
+// alertScopeAllowed checks ability on the route's project and team themselves, so an empty one is still guarded.
+func (rt *Router) alertScopeAllowed(ctx context.Context, route store.AlertRoute, ability string, abilities []string, policies []store.Policy, scope *resourceScope) (bool, error) {
+	allowed := func(resource string, owner store.ResourceOwner) bool {
+		held := abilities
+		if scope.teams != nil {
+			role := scope.teams.roleFor(&owner)
+			if role == "" {
+				return false
+			}
+			held = capAbilities(abilities, owner.TeamID, role)
+		}
+		return authorizeResource(held, policies, ability, resource)
+	}
+	if route.ProjectID != "" {
+		owner := store.ResourceOwner{ProjectID: route.ProjectID}
+		if db := rt.teamDB(); scope.teams != nil && db != nil {
+			team, err := db.TeamOfProject(ctx, route.ProjectID)
+			if errors.Is(err, store.ErrProjectNotFound) {
+				return false, nil
+			}
+			if err != nil {
+				return false, err
+			}
+			owner.TeamID = team
+		}
+		if !allowed(resourcePrefixProjectScope+route.ProjectID, owner) {
+			return false, nil
 		}
 	}
-	return false
+	if route.TeamID != "" && !allowed(resourcePrefixTeamScope+route.TeamID, store.ResourceOwner{TeamID: route.TeamID}) {
+		return false, nil
+	}
+	return true, nil
 }
 
 // manageAlertRoute checks the caller may write everything the route covers. It returns a status of 0 when allowed.
@@ -119,7 +148,9 @@ func (rt *Router) manageAlertRoute(r *http.Request, s alertRouteStore, route sto
 	}
 	switch {
 	case route.ProjectID == "" && route.TeamID == "":
-		if scope.restricted() {
+		// Unscoped routes see node, database and platform alerts, which no app grant covers.
+		limited := len(policies) > 0 && !hasAbility(abilities, AbilityRoot)
+		if scope.restricted() || limited || !hasAbility(abilities, AbilityWrite) {
 			return http.StatusForbidden, denied, nil
 		}
 	case scope.vis.Restricted:
@@ -134,6 +165,13 @@ func (rt *Router) manageAlertRoute(r *http.Request, s alertRouteStore, route sto
 	}
 	if route.TeamID != "" && scope.teams != nil &&
 		(scope.teams.projectID != "" || !store.TeamRoleAtLeast(scope.teams.roleOfTeam(route.TeamID), store.TeamRoleDeveloper)) {
+		return http.StatusForbidden, denied, nil
+	}
+	ok, err := rt.alertScopeAllowed(r.Context(), route, AbilityWrite, abilities, policies, scope)
+	if err != nil {
+		return 0, "", err
+	}
+	if !ok {
 		return http.StatusForbidden, denied, nil
 	}
 	owners, err := s.OwnersOfApps(r.Context())
@@ -243,7 +281,12 @@ func (rt *Router) handleListAlertRoutes(w http.ResponseWriter, r *http.Request) 
 	}
 	out := []alertRouteResource{}
 	for _, route := range routes {
-		if canReadAlertRoute(route, abilities, policies, scope) {
+		ok, err := rt.canReadAlertRoute(r.Context(), route, abilities, policies, scope)
+		if err != nil {
+			rt.internalError(w, "api: list alert routes: authorize", err)
+			return
+		}
+		if ok {
 			out = append(out, toAlertRouteResource(route))
 		}
 	}
@@ -372,14 +415,22 @@ func (rt *Router) handlePreviewAlertRoutes(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: preview alert routes", err)
 		return
 	}
+	var readErr error
 	entries := func(list []alerting.RouteTarget) []alertRoutePreviewEntry {
 		out := []alertRoutePreviewEntry{}
 		for _, t := range list {
-			if canReadAlertRoute(t.Route, abilities, policies, scope) {
+			ok, err := rt.canReadAlertRoute(r.Context(), t.Route, abilities, policies, scope)
+			readErr = errors.Join(readErr, err)
+			if ok {
 				out = append(out, alertRoutePreviewEntry{RouteID: t.Route.ID, RouteName: t.Route.Name, ChannelID: t.Route.ChannelID, ChannelName: t.Channel.Name, Reason: t.Reason})
 			}
 		}
 		return out
 	}
-	writeJSON(w, http.StatusOK, alertRoutePreview{Deliver: entries(plan.Deliver), Skipped: entries(plan.Skipped), InboxOnly: own == "" && len(plan.Deliver) == 0})
+	preview := alertRoutePreview{Deliver: entries(plan.Deliver), Skipped: entries(plan.Skipped), InboxOnly: own == "" && len(plan.Deliver) == 0}
+	if readErr != nil {
+		rt.internalError(w, "api: preview alert routes: authorize", readErr)
+		return
+	}
+	writeJSON(w, http.StatusOK, preview)
 }

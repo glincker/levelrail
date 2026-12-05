@@ -1087,11 +1087,11 @@ func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
 	}
 }
 
-// sendEvent delivers ev and records the channel delivery. The error is
-// returned so NoiseControl can record the outcome; it is already logged.
+// sendEvent delivers ev and records each channel delivery. The returned error covers only the rule's
+// own delivery or planning, so a routed channel never blocks the rule's history or resolved notice.
 func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	r := ev.Rule
-	hasOwn := r.ChannelID != "" || r.NotifyURL != ""
+	hasOwn := hasOwnDestination(r)
 	routed, routeErr := e.routedRules(ctx, ev)
 	if routeErr != nil {
 		e.logger.Error("alerting: alert routing failed", slog.String("rule_id", r.ID), slog.String("error", routeErr.Error()))
@@ -1109,17 +1109,26 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	if !hasOwn {
 		errs = append(errs, routeErr)
 	}
+	var sendErrs []error
+	delivered := false
 	for _, target := range routed {
 		out := ev
 		out.Rule = target
 		if e.noise != nil {
 			if err := e.noise.allowRoute(ctx, target, ev.Resolved, e.now()); err != nil {
 				recordDelivery(ctx, e.rules, e.logger, target.ChannelID, deliveryTrigger(ev), err)
-				errs = append(errs, err)
 				continue
 			}
 		}
-		errs = append(errs, e.deliverTo(ctx, out))
+		if err := e.deliverTo(ctx, out); err != nil {
+			sendErrs = append(sendErrs, err)
+		} else {
+			delivered = true
+		}
+	}
+	// With no destination of its own, an alert that reached nobody must fail so it is retried.
+	if !hasOwn && !delivered {
+		errs = append(errs, sendErrs...)
 	}
 	return errors.Join(errs...)
 }

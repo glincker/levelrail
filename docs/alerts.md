@@ -111,7 +111,7 @@ levelrail-cli alerts history --changes
 
 ## How do I route alerts to the right people?
 
-A route sends matching alerts to one extra notification channel. The rule's own channel is still used, so a route never takes an alert away from anyone.
+A route sends matching alerts to one extra notification channel. The rule's own destination (a channel, a URL or browser push) is still used, so a route never takes an alert away from anyone.
 
 ```bash
 levelrail-cli alerts routes create --name "web critical" --app web --severity critical --channel CHANNEL_ID
@@ -125,10 +125,11 @@ levelrail-cli alerts routes preview --app web --severity critical
 - The default route takes no matchers. It applies only when an alert would otherwise reach no channel, including when the matched channel is disabled or deleted.
 - A channel that belongs to a project only receives alerts about apps in that project. Node, domain and platform alerts only go to channels without a project, and only match routes without an app, project or team.
 - An app route also records the app's team. If an app with the same name is later created in another team, the route does not match it.
+- If the app's project and team cannot be looked up, no route is applied to that alert; the rule's own destination still receives it.
 - Routes apply to alert rules. Deploy notifications keep their own targets. Escalations go only to the escalation channel.
-- Silences and maintenance windows apply before routing. A routed channel in quiet hours does not receive a non critical alert later: the skipped delivery is recorded on the channel.
+- Silences and maintenance windows apply before routing. A routed channel in quiet hours does not receive a non critical alert later: the skipped delivery is recorded on the channel. Routed channel failures, quiet hours and rate limits are recorded on that channel only and never mark the rule's own notification as failed or hold back its resolved notice. A rule with no destination of its own reports a failure when every routed send fails, so it can be retried.
 
-Managing routes needs an instance member with write access to every app the route covers. A route without an app, project or team needs access to everything. `preview` sends nothing and needs read access to the app you name.
+Managing routes needs write access to every app the route covers. A project or team route also needs write access to that project or team itself, even when it holds no apps. A route without an app, project or team (including the default route) needs root, or instance wide write with no IAM policy attached. Project and team routes are listed only to callers who can read that project or team. `preview` sends nothing and needs read access to the app you name.
 
 ## How do I mute an alert?
 
