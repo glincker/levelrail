@@ -10,6 +10,8 @@ permissions: {}
 
 jobs:
   build:
+    # Packs belong to server releases only; upload is skipped with this job.
+    if: startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
