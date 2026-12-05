@@ -1,4 +1,4 @@
-package localrun
+package pipeline
 
 import (
 	"archive/tar"
@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-func TestRunLocalWriteTreeExcludesSecretFiles(t *testing.T) {
+func TestLocalWriteTreeExcludesSecretFiles(t *testing.T) {
 	dir := t.TempDir()
 	for _, name := range []string{"main.go", ".env", ".env.example", "secrets.txt", "skip.log"} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("x"), 0o600); err != nil {
@@ -23,8 +23,8 @@ func TestRunLocalWriteTreeExcludesSecretFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	var buf bytes.Buffer
-	o := Tree{Root: dir, Exclude: []string{"*.log"}, Skip: []string{filepath.Join(dir, "secrets.txt")}}
-	if err := writeTree(context.Background(), &buf, o); err != nil {
+	o := LocalTree{Root: dir, Exclude: []string{"*.log"}, Skip: []string{filepath.Join(dir, "secrets.txt")}}
+	if err := writeLocalTree(context.Background(), &buf, o); err != nil {
 		t.Fatal(err)
 	}
 	var names []string
@@ -47,8 +47,8 @@ func TestRunLocalWriteTreeExcludesSecretFiles(t *testing.T) {
 	}
 }
 
-func TestRunLocalSecretReplacer(t *testing.T) {
-	r := secretReplacer(map[string]string{"A": "hunter22", "B": "line-one\nline-two"})
+func TestLocalSecretReplacer(t *testing.T) {
+	r := localSecretReplacer(map[string]string{"A": "hunter22", "B": "line-one\nline-two"})
 	if got := r.Replace("hunter22 line-two"); got != "*** ***" {
 		t.Fatal(got)
 	}

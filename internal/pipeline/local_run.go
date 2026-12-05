@@ -1,6 +1,4 @@
-// Package localrun drives the server's pipeline engine against the local
-// Docker daemon, with an in-memory store and a scratch copy of the working tree.
-package localrun
+package pipeline
 
 import (
 	"context"
@@ -17,34 +15,33 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 const (
-	// EnvMaxWorkspace caps the bytes of the working tree copied into a job.
-	EnvMaxWorkspace = "APP_RUN_LOCAL_MAX_WORKSPACE_BYTES"
-	// DefaultMaxWorkspace applies when EnvMaxWorkspace is unset.
-	DefaultMaxWorkspace = 2 << 30
-	// MinSecretLen is the shortest value that can be masked.
-	MinSecretLen = 3
+	// EnvLocalMaxWorkspace caps the bytes of the working tree copied into a job.
+	EnvLocalMaxWorkspace = "APP_RUN_LOCAL_MAX_WORKSPACE_BYTES"
+	// DefaultLocalMaxWorkspace applies when EnvLocalMaxWorkspace is unset.
+	DefaultLocalMaxWorkspace = 2 << 30
+	// MinLocalSecretLen is the shortest value that can be masked.
+	MinLocalSecretLen = 3
 
-	defaultArtifactMax = 1 << 30
-	defaultMaxEntries  = 100000
-	pollInterval       = 100 * time.Millisecond
-	cleanupTimeout     = time.Minute
+	localArtifactMax    = 1 << 30
+	localMaxEntries     = 100000
+	localPoll           = 100 * time.Millisecond
+	localCleanupTimeout = time.Minute
 	// StatusSucceeded is the report status of a run that passed.
-	StatusSucceeded = store.PipelineStatusSucceeded
+	LocalSucceeded = store.PipelineStatusSucceeded
 )
 
-// Connect opens the local Docker daemon.
-func Connect() (Docker, error) { return docker.NewClient() }
+// ConnectLocalDocker opens the local LocalDocker daemon.
+func ConnectLocalDocker() (LocalDocker, error) { return docker.NewClient() }
 
-// Options describes one local run of a planned pipeline.
-type Options struct {
-	Plan            *pipeline.LocalPlan
+// LocalOptions describes one local run of a planned
+type LocalOptions struct {
+	Plan            *LocalPlan
 	Inputs, Secrets map[string]string
-	Tree            Tree
+	Tree            LocalTree
 	MaxBytes        int64
 	App, Ref, SHA   string
 	// Logs receives job output, Errs warnings and cancel notices.
@@ -53,42 +50,42 @@ type Options struct {
 	Signals <-chan os.Signal
 }
 
-// Step is one step of the report.
-type Step struct {
+// LocalStep is one step of the report.
+type LocalStep struct {
 	Name     string `json:"name"`
 	Status   string `json:"status"`
 	Reason   string `json:"reason,omitempty"`
 	ExitCode *int   `json:"exit_code,omitempty"`
 }
 
-// Job is one job of the report.
-type Job struct {
-	Job    string `json:"job"`
-	Status string `json:"status"`
-	Reason string `json:"reason,omitempty"`
-	Steps  []Step `json:"steps"`
+// LocalJob is one job of the report.
+type LocalJob struct {
+	Job    string      `json:"job"`
+	Status string      `json:"status"`
+	Reason string      `json:"reason,omitempty"`
+	Steps  []LocalStep `json:"steps"`
 }
 
-// Report is the outcome of a local run.
-type Report struct {
-	Status string `json:"status"`
-	Reason string `json:"reason,omitempty"`
-	Jobs   []Job  `json:"jobs"`
+// LocalReport is the outcome of a local run.
+type LocalReport struct {
+	Status string     `json:"status"`
+	Reason string     `json:"reason,omitempty"`
+	Jobs   []LocalJob `json:"jobs"`
 	// Interrupted reports a run cancelled by a signal.
 	Interrupted bool `json:"interrupted,omitempty"`
 }
 
-// Run executes the plan and removes everything it created. A non-nil error
+// RunLocal executes the plan and removes everything it created. A non-nil error
 // with a report means only the cleanup was incomplete.
-func Run(ctx context.Context, d Docker, o Options) (*Report, error) {
+func RunLocal(ctx context.Context, d LocalDocker, o LocalOptions) (*LocalReport, error) {
 	artifactDir, err := os.MkdirTemp("", "run-local-artifacts-")
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = os.RemoveAll(artifactDir) }()
-	artifacts, err := pipeline.NewArtifactStore(artifactDir, pipeline.ArtifactLimits{
-		MaxBytes: defaultArtifactMax, MaxRunBytes: defaultArtifactMax,
-		MaxUnpackedBytes: defaultArtifactMax, MaxEntries: defaultMaxEntries, Retention: time.Hour,
+	artifacts, err := NewArtifactStore(artifactDir, ArtifactLimits{
+		MaxBytes: localArtifactMax, MaxRunBytes: localArtifactMax,
+		MaxUnpackedBytes: localArtifactMax, MaxEntries: localMaxEntries, Retention: time.Hour,
 	})
 	if err != nil {
 		return nil, err
@@ -98,23 +95,23 @@ func Run(ctx context.Context, d Docker, o Options) (*Report, error) {
 		return nil, err
 	}
 	session := "runlocal-" + hex.EncodeToString(random)
-	rt := newRuntime(d, session)
+	rt := newLocalRuntime(d, session)
 	rt.copyTree = func(ctx context.Context, id, jobKey string) error {
 		name, _, _ := strings.Cut(jobKey, "[")
 		if jd := o.Plan.Def.Jobs[name]; jd != nil && jd.Checkout != nil && !*jd.Checkout {
 			return nil
 		}
-		return copyWorkingTree(ctx, rt, id, o.Tree, o.MaxBytes)
+		return copyLocalTree(ctx, rt, id, o.Tree, o.MaxBytes)
 	}
-	mask := secretReplacer(o.Secrets)
-	st := &memStore{onLine: func(l store.PipelineLogLine) {
+	mask := localSecretReplacer(o.Secrets)
+	st := &localStore{onLine: func(l store.PipelineLogLine) {
 		line := strings.Replace(l.Line, "no repository source configured, skipping checkout", "using a scratch copy of "+o.Tree.Root, 1)
 		_, _ = fmt.Fprintf(o.Logs, "%s | %s\n", l.JobKey, mask.Replace(line))
 	}}
 	var ids int
-	engine := pipeline.New(pipeline.Config{
-		Store: st, Runtime: func(string) (pipeline.Runtime, error) { return rt, nil }, Services: rt,
-		Secrets: secretMap(o.Secrets), Artifacts: artifacts, NamePrefix: session, InstanceID: session,
+	engine := New(Config{
+		Store: st, Runtime: func(string) (Runtime, error) { return rt, nil }, Services: rt,
+		Secrets: localSecretMap(o.Secrets), Artifacts: artifacts, NamePrefix: session, InstanceID: session,
 		Logger: slog.New(slog.NewTextHandler(o.Errs, &slog.HandlerOptions{Level: slog.LevelWarn})),
 		NewID:  func() string { ids++; return fmt.Sprintf("%s%02d", hex.EncodeToString(random), ids) },
 		RunEnv: func(context.Context, store.PipelineRun) map[string]string {
@@ -123,7 +120,7 @@ func Run(ctx context.Context, d Docker, o Options) (*Report, error) {
 	})
 	inputsJSON, _ := json.Marshal(o.Inputs)
 	run, err := st.CreatePipelineRun(ctx, store.PipelineRun{
-		ID: session, PipelineID: session, AppName: o.App, TriggerKind: pipeline.TriggerManual, TriggerActor: "local",
+		ID: session, PipelineID: session, AppName: o.App, TriggerKind: TriggerManual, TriggerActor: "local",
 		Ref: o.Ref, CommitSHA: o.SHA, InputsJSON: string(inputsJSON), Definition: o.Plan.YAML, CreatedAt: time.Now(),
 	})
 	if err != nil {
@@ -131,23 +128,23 @@ func Run(ctx context.Context, d Docker, o Options) (*Report, error) {
 	}
 	_, _ = fmt.Fprintf(o.Logs, "local run %s, jobs in order: %s\n", session, strings.Join(o.Plan.Jobs, ", "))
 
-	interrupted := drive(ctx, engine, st, run.ID, o.Signals, o.Errs)
+	interrupted := driveLocal(ctx, engine, st, run.ID, o.Signals, o.Errs)
 
 	engine.Close()
-	cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanupTimeout)
+	cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), localCleanupTimeout)
 	defer cancel()
 	cleanupErr := rt.sweep(cleanupCtx)
-	report := buildReport(ctx, st, mask)
+	report := localReport(ctx, st, mask)
 	report.Interrupted = interrupted
 	if cleanupErr != nil {
-		cleanupErr = fmt.Errorf("cleanup was incomplete, look for the label %s=%s: %s", SessionLabel, session, mask.Replace(cleanupErr.Error()))
+		cleanupErr = fmt.Errorf("cleanup was incomplete, look for the label %s=%s: %s", LocalSessionLabel, session, mask.Replace(cleanupErr.Error()))
 	}
 	return &report, cleanupErr
 }
 
-type secretMap map[string]string
+type localSecretMap map[string]string
 
-func (l secretMap) Resolve(_ context.Context, _, key string) (string, error) {
+func (l localSecretMap) Resolve(_ context.Context, _, key string) (string, error) {
 	v, ok := l[key]
 	if !ok {
 		return "", fmt.Errorf("secret %q was not provided with --env-file or --secret", key)
@@ -155,12 +152,12 @@ func (l secretMap) Resolve(_ context.Context, _, key string) (string, error) {
 	return v, nil
 }
 
-// secretReplacer masks each value and, for multiline values, each of its lines.
-func secretReplacer(values map[string]string) *strings.Replacer {
+// localSecretReplacer masks each value and, for multiline values, each of its lines.
+func localSecretReplacer(values map[string]string) *strings.Replacer {
 	var parts []string
 	for _, v := range values {
 		for _, p := range append([]string{v}, strings.Split(v, "\n")...) {
-			if p = strings.TrimRight(p, "\r"); len(p) >= MinSecretLen {
+			if p = strings.TrimRight(p, "\r"); len(p) >= MinLocalSecretLen {
 				parts = append(parts, p)
 			}
 		}
@@ -174,10 +171,10 @@ func secretReplacer(values map[string]string) *strings.Replacer {
 	return strings.NewReplacer(pairs...)
 }
 
-// drive ticks the engine until the run ends. The first signal cancels the
+// driveLocal ticks the engine until the run ends. The first signal cancels the
 // run (finally steps still run), a second one stops those too.
-func drive(ctx context.Context, engine *pipeline.Engine, st *memStore, runID string, signals <-chan os.Signal, stderr io.Writer) (interrupted bool) {
-	tick := time.NewTicker(pollInterval)
+func driveLocal(ctx context.Context, engine *Engine, st *localStore, runID string, signals <-chan os.Signal, stderr io.Writer) (interrupted bool) {
+	tick := time.NewTicker(localPoll)
 	defer tick.Stop()
 	for {
 		if err := engine.Tick(ctx); err != nil {
@@ -201,7 +198,7 @@ func drive(ctx context.Context, engine *pipeline.Engine, st *memStore, runID str
 	}
 }
 
-func buildReport(ctx context.Context, st *memStore, mask *strings.Replacer) Report {
+func localReport(ctx context.Context, st *localStore, mask *strings.Replacer) LocalReport {
 	run, _ := st.GetPipelineRun(ctx, "")
 	jobs, _ := st.ListPipelineJobs(ctx, "")
 	slices.SortStableFunc(jobs, func(a, b store.PipelineJob) int {
@@ -212,11 +209,11 @@ func buildReport(ctx context.Context, st *memStore, mask *strings.Replacer) Repo
 			return a.StartedAt.Compare(*b.StartedAt)
 		}
 	})
-	out := Report{Status: run.Status, Reason: mask.Replace(run.Reason), Jobs: []Job{}}
+	out := LocalReport{Status: run.Status, Reason: mask.Replace(run.Reason), Jobs: []LocalJob{}}
 	for _, j := range jobs {
-		job := Job{Job: j.Key, Status: j.Status, Reason: mask.Replace(j.Reason), Steps: []Step{}}
+		job := LocalJob{Job: j.Key, Status: j.Status, Reason: mask.Replace(j.Reason), Steps: []LocalStep{}}
 		for _, s := range j.Steps {
-			job.Steps = append(job.Steps, Step{Name: mask.Replace(s.Name), Status: s.Status, Reason: mask.Replace(s.Reason), ExitCode: s.ExitCode})
+			job.Steps = append(job.Steps, LocalStep{Name: mask.Replace(s.Name), Status: s.Status, Reason: mask.Replace(s.Reason), ExitCode: s.ExitCode})
 		}
 		out.Jobs = append(out.Jobs, job)
 	}

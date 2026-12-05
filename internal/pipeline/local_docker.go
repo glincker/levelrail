@@ -1,4 +1,4 @@
-package localrun
+package pipeline
 
 import (
 	"archive/tar"
@@ -16,24 +16,23 @@ import (
 	"sync"
 
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/pipeline"
 )
 
-// SessionLabel marks every container and volume of one local run.
-const SessionLabel = "run-local.session"
+// LocalSessionLabel marks every container and volume of one local run.
+const LocalSessionLabel = "run-local.session"
 
-// Docker is the local daemon surface a local run uses. *docker.Client satisfies it.
-type Docker interface {
-	pipeline.Runtime
-	pipeline.ServiceRuntime
+// LocalDocker is the local daemon surface a local run uses. *docker.Client satisfies it.
+type LocalDocker interface {
+	Runtime
+	ServiceRuntime
 	EnsureOwnedVolume(ctx context.Context, name string, owner docker.VolumeOwner) error
 	RemoveVolume(ctx context.Context, name string) error
 }
 
 // runtime copies the working tree into each job container and remembers
 // what it created so all of it can be removed.
-type runtime struct {
-	Docker
+type localRuntime struct {
+	LocalDocker
 	session  string
 	jobLabel string
 	// copyTree fills a started job container's workspace; jobKey selects the job.
@@ -44,21 +43,21 @@ type runtime struct {
 	volumes map[string]bool
 }
 
-func newRuntime(d Docker, session string) *runtime {
-	return &runtime{Docker: d, session: session, jobLabel: session + ".pipeline.job", pending: map[string]string{}, volumes: map[string]bool{}}
+func newLocalRuntime(d LocalDocker, session string) *localRuntime {
+	return &localRuntime{LocalDocker: d, session: session, jobLabel: session + ".job", pending: map[string]string{}, volumes: map[string]bool{}}
 }
 
-func (r *runtime) Create(ctx context.Context, spec docker.ContainerSpec) (string, error) {
+func (r *localRuntime) Create(ctx context.Context, spec docker.ContainerSpec) (string, error) {
 	if spec.Network != nil && spec.Network.Name == "host" {
 		return "", errors.New("run-local never uses the host network")
 	}
-	labels := map[string]string{SessionLabel: r.session}
+	labels := map[string]string{LocalSessionLabel: r.session}
 	for k, v := range spec.Labels {
 		labels[k] = v
 	}
 	spec.Labels = labels
-	id, err := r.Docker.Create(ctx, spec)
-	if key := spec.Labels[r.jobLabel]; err == nil && key != "" && spec.Labels[r.session+".pipeline.service"] == "" {
+	id, err := r.LocalDocker.Create(ctx, spec)
+	if key := spec.Labels[r.jobLabel]; err == nil && key != "" && spec.Labels[r.session+".service"] == "" {
 		r.mu.Lock()
 		r.pending[id] = key
 		r.mu.Unlock()
@@ -66,8 +65,8 @@ func (r *runtime) Create(ctx context.Context, spec docker.ContainerSpec) (string
 	return id, err
 }
 
-func (r *runtime) Start(ctx context.Context, id string) error {
-	if err := r.Docker.Start(ctx, id); err != nil {
+func (r *localRuntime) Start(ctx context.Context, id string) error {
+	if err := r.LocalDocker.Start(ctx, id); err != nil {
 		return err
 	}
 	r.mu.Lock()
@@ -84,11 +83,11 @@ func (r *runtime) Start(ctx context.Context, id string) error {
 }
 
 // Remove also deletes the anonymous volumes an image declares.
-func (r *runtime) Remove(ctx context.Context, id string, force bool) error {
+func (r *localRuntime) Remove(ctx context.Context, id string, force bool) error {
 	return r.RemoveWithVolumes(ctx, id, force)
 }
 
-func (r *runtime) EnsureVolume(ctx context.Context, name string) error {
+func (r *localRuntime) EnsureVolume(ctx context.Context, name string) error {
 	r.mu.Lock()
 	r.volumes[name] = true
 	r.mu.Unlock()
@@ -96,7 +95,7 @@ func (r *runtime) EnsureVolume(ctx context.Context, name string) error {
 }
 
 // sweep removes whatever of this session still exists and reports what it could not.
-func (r *runtime) sweep(ctx context.Context) error {
+func (r *localRuntime) sweep(ctx context.Context) error {
 	var errs []error
 	containers, err := r.ListByPrefix(ctx, r.session+"-")
 	errs = append(errs, err)
@@ -124,8 +123,8 @@ func (r *runtime) sweep(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
-// Tree selects what of the working tree is copied.
-type Tree struct {
+// LocalTree selects what of the working tree is copied.
+type LocalTree struct {
 	Root     string
 	Exclude  []string
 	EnvFiles bool
@@ -133,7 +132,7 @@ type Tree struct {
 	Skip []string
 }
 
-func (o Tree) excluded(rel, abs string) bool {
+func (o LocalTree) excluded(rel, abs string) bool {
 	base := path.Base(rel)
 	if slices.Contains(o.Skip, abs) {
 		return true
@@ -154,9 +153,9 @@ func (o Tree) excluded(rel, abs string) bool {
 	return false
 }
 
-// writeTree streams the working tree as a tar. Links are stored as links, and
+// writeLocalTree streams the working tree as a tar. Links are stored as links, and
 // modes are opened up so a non-root job image can write to its scratch copy.
-func writeTree(ctx context.Context, w io.Writer, o Tree) error {
+func writeLocalTree(ctx context.Context, w io.Writer, o LocalTree) error {
 	tw := tar.NewWriter(w)
 	root, err := os.OpenRoot(o.Root)
 	if err != nil {
@@ -219,11 +218,11 @@ func writeTree(ctx context.Context, w io.Writer, o Tree) error {
 	return tw.Close()
 }
 
-func copyWorkingTree(ctx context.Context, rt pipeline.Runtime, containerID string, o Tree, maxBytes int64) error {
+func copyLocalTree(ctx context.Context, rt Runtime, containerID string, o LocalTree, maxBytes int64) error {
 	pr, pw := io.Pipe()
 	done := make(chan error, 1)
 	go func() {
-		err := writeTree(ctx, pw, o)
+		err := writeLocalTree(ctx, pw, o)
 		_ = pw.CloseWithError(err)
 		done <- err
 	}()
@@ -231,7 +230,7 @@ func copyWorkingTree(ctx context.Context, rt pipeline.Runtime, containerID strin
 	_ = pr.Close()
 	walkErr := <-done
 	if errors.Is(err, docker.ErrArchiveTooLarge) {
-		return fmt.Errorf("the working tree is larger than %d bytes: use --exclude or raise %s", maxBytes, EnvMaxWorkspace)
+		return fmt.Errorf("the working tree is larger than %d bytes: use --exclude or raise %s", maxBytes, EnvLocalMaxWorkspace)
 	}
 	if err != nil {
 		return err

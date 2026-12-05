@@ -13,7 +13,6 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/glincker/levelrail/internal/localrun"
 	"github.com/glincker/levelrail/internal/pipeline"
 )
 
@@ -76,7 +75,7 @@ func runPipelinesRunLocal(prog string, args []string, stdout, stderr io.Writer, 
 	signals := make(chan os.Signal, 2)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer signal.Stop(signals)
-	return runLocal(prog, o, localrun.Connect, signals, stdout, stderr, lookupEnv)
+	return runLocal(prog, o, pipeline.ConnectLocalDocker, signals, stdout, stderr, lookupEnv)
 }
 
 // localSecretValues reads only the secrets the user handed over.
@@ -117,7 +116,7 @@ func preflightLocal(prog string, o runLocalOptions, plan *pipeline.LocalPlan, se
 	for _, n := range plan.Secrets {
 		if v, ok := secrets[n]; !ok {
 			bad = append(bad, n+" (not provided)")
-		} else if len(v) < localrun.MinSecretLen {
+		} else if len(v) < pipeline.MinLocalSecretLen {
 			bad = append(bad, n+" (too short to mask)")
 		}
 	}
@@ -128,7 +127,7 @@ func preflightLocal(prog string, o runLocalOptions, plan *pipeline.LocalPlan, se
 	return exitOK
 }
 
-func runLocal(prog string, o runLocalOptions, connect func() (localrun.Docker, error), signals <-chan os.Signal, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+func runLocal(prog string, o runLocalOptions, connect func() (pipeline.LocalDocker, error), signals <-chan os.Signal, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fail := func(err error) int { return reportError(stdout, stderr, o.jsonOut, err) }
 	data, err := os.ReadFile(o.file)
 	if err != nil {
@@ -153,13 +152,13 @@ func runLocal(prog string, o runLocalOptions, connect func() (localrun.Docker, e
 	if code := preflightLocal(prog, o, plan, secrets, stderr); code != exitOK {
 		return code
 	}
-	maxBytes := int64(localrun.DefaultMaxWorkspace)
-	if v, ok := lookupEnv(localrun.EnvMaxWorkspace); ok {
+	maxBytes := int64(pipeline.DefaultLocalMaxWorkspace)
+	if v, ok := lookupEnv(pipeline.EnvLocalMaxWorkspace); ok {
 		if maxBytes, err = strconv.ParseInt(v, 10, 64); err != nil || maxBytes <= 0 {
-			return fail(fmt.Errorf("%s must be a positive number of bytes", localrun.EnvMaxWorkspace))
+			return fail(fmt.Errorf("%s must be a positive number of bytes", pipeline.EnvLocalMaxWorkspace))
 		}
 	}
-	tree := localrun.Tree{Exclude: o.exclude, EnvFiles: o.envFiles}
+	tree := pipeline.LocalTree{Exclude: o.exclude, EnvFiles: o.envFiles}
 	if tree.Root, err = filepath.Abs(o.dir); err == nil {
 		tree.Root, err = filepath.EvalSymlinks(tree.Root)
 	}
@@ -184,7 +183,7 @@ func runLocal(prog string, o runLocalOptions, connect func() (localrun.Docker, e
 	if o.jsonOut {
 		logs = stderr
 	}
-	report, err := localrun.Run(context.Background(), client, localrun.Options{
+	report, err := pipeline.RunLocal(context.Background(), client, pipeline.LocalOptions{
 		Plan: plan, Inputs: inputs, Secrets: secrets, Tree: tree, MaxBytes: maxBytes,
 		App: o.app, Ref: o.ref, SHA: o.sha, Logs: logs, Errs: stderr, Signals: signals,
 	})
@@ -200,13 +199,13 @@ func runLocal(prog string, o runLocalOptions, connect func() (localrun.Docker, e
 		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
 		return exitCheckFailed
 	}
-	if report.Interrupted || report.Status != localrun.StatusSucceeded {
+	if report.Interrupted || report.Status != pipeline.LocalSucceeded {
 		return exitDeployFailed
 	}
 	return exitOK
 }
 
-func printLocalReport(w io.Writer, r localrun.Report) {
+func printLocalReport(w io.Writer, r pipeline.LocalReport) {
 	_, _ = fmt.Fprintf(w, "\nrun %s: %s\n", r.Status, r.Reason)
 	for _, j := range r.Jobs {
 		_, _ = fmt.Fprintf(w, "  %s: %s (%s)\n", j.Job, j.Status, j.Reason)
