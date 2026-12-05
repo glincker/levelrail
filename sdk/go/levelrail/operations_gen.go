@@ -1227,6 +1227,7 @@ var Operations = map[string]Operation{
 	"handleGitConnectCallback":                 {Method: "GET", Path: "/api/v1/bitbucket-app/callback", HasBody: false, Stream: false},
 	"handleGitHubAppCallback":                  {Method: "GET", Path: "/api/v1/github-app/callback", HasBody: false, Stream: false},
 	"handleGitHubAppInstalled":                 {Method: "GET", Path: "/api/v1/github-app/installed", HasBody: false, Stream: false},
+	"handleGitHubAppWebhook":                   {Method: "POST", Path: "/api/v1/github-app/webhook", HasBody: true, Stream: false},
 	"handleGitInfoRefs":                        {Method: "GET", Path: "/api/v1/git/{repo}/info/refs", HasBody: false, Stream: false},
 	"handleGitPushWebhook":                     {Method: "POST", Path: "/api/v1/webhooks/github/{name}", HasBody: true, Stream: false},
 	"handleGitReceivePack":                     {Method: "POST", Path: "/api/v1/git/{repo}/git-receive-pack", HasBody: true, Stream: false},

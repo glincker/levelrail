@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2588 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2589 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1002,7 +1002,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/git-providers", Ability: "AbilityReadSensitive", Group: "Git Provider Apps", Handler: "handleListGitProviders", Description: "Aggregated git provider capability summary (git_providers.go): one AbilityReadSensitive call the git-source picker uses instead of the three AbilityRoot status endpoints below, so a non-root deploy-scoped user can open the app creation wizard without hitting a 403. See handleListGitProviders's own doc comment."},
 	{Method: "POST", Path: "/api/v1/git-providers/{provider}/validate", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleValidateGitProvider", Description: "Public Docker Hub search (dockerhub_search.go): the same picker's third source, for a well-known public image that isn't in the built-in registry or a connected credential. AbilityRead, same tier as the built-in catalog just above: a read of a public, unauthenticated upstream, proxied server-side only to avoid a browser-to-hub.docker.com CORS call."},
 	{Method: "DELETE", Path: "/api/v1/github-app", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleDisconnectGitHubApp", Description: ""},
-	{Method: "GET", Path: "/api/v1/github-app", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGetGitHubAppStatus", Description: "GitHub App connection: routes that read or change the connection are AbilityRoot, since an installed app can read private repos. register/start, callback and installed are full-page browser navigations; the session cookie is implicitly root.  Repo and branch listing is AbilityReadSensitive; use-as-source is AbilityWriteSensitive like git-source."},
+	{Method: "GET", Path: "/api/v1/github-app", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGetGitHubAppStatus", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/callback", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGitHubAppCallback", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/installations", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleListGitHubAppInstallations", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/github-app/installations/{id}", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleDeleteGitHubAppInstallation", Description: ""},
@@ -1013,6 +1013,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/github-app/repos", Ability: "AbilityReadSensitive", Group: "Git Provider Apps", Handler: "handleListGitHubAppRepos", Description: ""},
 	{Method: "GET", Path: "/api/v1/github-app/repos/{owner}/{repo}/branches", Ability: "AbilityReadSensitive", Group: "Git Provider Apps", Handler: "handleListGitHubAppBranches", Description: ""},
 	{Method: "POST", Path: "/api/v1/github-app/repos/{owner}/{repo}/use-as-source", Ability: "AbilityWriteSensitive", Group: "Git Provider Apps", Handler: "handleUseGitHubRepoAsSource", Description: ""},
+	{Method: "POST", Path: "/api/v1/github-app/webhook", Ability: "Public", Group: "Git Provider Apps", Handler: "handleGitHubAppWebhook", Description: "GitHub App connection: routes that read or change the connection are AbilityRoot, since an installed app can read private repos. register/start, callback and installed are full-page browser navigations; the session cookie is implicitly root.  Repo and branch listing is AbilityReadSensitive; use-as-source is AbilityWriteSensitive like git-source. App webhook: unauthenticated because GitHub cannot present a session; the App's HMAC signature stands in."},
 	{Method: "GET", Path: "/api/v1/gitlab-app/callback", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleGitConnectCallback", Description: ""},
 	{Method: "GET", Path: "/api/v1/gitlab-app/connect", Ability: "AbilityRoot", Group: "Git Provider Apps", Handler: "handleStartGitConnect", Description: ""},
 	{Method: "POST", Path: "/api/v1/apply", Ability: "AbilityWrite", Group: "IaC Stacks", Handler: "handleIaCApply", Description: "Apply declared documents to live state without a stack record. 503 apply_disabled while the kill switch is off. Error codes: docs/iac/errors.md."},

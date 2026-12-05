@@ -1235,6 +1235,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGitConnectCallback": Operation("GET", "/api/v1/bitbucket-app/callback", False, False),
     "handleGitHubAppCallback": Operation("GET", "/api/v1/github-app/callback", False, False),
     "handleGitHubAppInstalled": Operation("GET", "/api/v1/github-app/installed", False, False),
+    "handleGitHubAppWebhook": Operation("POST", "/api/v1/github-app/webhook", True, False),
     "handleGitInfoRefs": Operation("GET", "/api/v1/git/{repo}/info/refs", False, False),
     "handleGitPushWebhook": Operation("POST", "/api/v1/webhooks/github/{name}", True, False),
     "handleGitReceivePack": Operation("POST", "/api/v1/git/{repo}/git-receive-pack", True, False),
