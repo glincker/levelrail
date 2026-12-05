@@ -19,6 +19,12 @@ const MigrateAgentPanel = lazy(() =>
   })),
 )
 
+const AdoptPanel = lazy(() =>
+  import('../components/migrate/AdoptPanel').then((m) => ({
+    default: m.AdoptPanel,
+  })),
+)
+
 export const Route = createFileRoute('/migrate')({
   component: MigratePage,
 })
@@ -67,6 +73,7 @@ function MigratePage() {
           <TabsTrigger value="cutover">{t('tabs.cutover')}</TabsTrigger>
           <TabsTrigger value="agent">{t('tabs.agent')}</TabsTrigger>
           <TabsTrigger value="takeover">{t('tabs.takeover')}</TabsTrigger>
+          <TabsTrigger value="adopt">{t('tabs.adopt')}</TabsTrigger>
         </TabsList>
         <TabsContent value="plan">
           <MigratePlan onOpenCutover={() => setTab('cutover')} />
@@ -84,6 +91,11 @@ function MigratePage() {
         </TabsContent>
         <TabsContent value="takeover">
           <PortTakeoverPanel />
+        </TabsContent>
+        <TabsContent value="adopt">
+          <Suspense fallback={<Skeleton className="h-40 w-full rounded-lg" />}>
+            <AdoptPanel />
+          </Suspense>
         </TabsContent>
       </Tabs>
     </PageTemplate>

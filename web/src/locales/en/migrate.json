@@ -5,7 +5,8 @@
     "plan": "Plan",
     "cutover": "Cutover",
     "takeover": "Take over ports",
-    "agent": "Source agent"
+    "agent": "Source agent",
+    "adopt": "Adopt this host"
   },
   "connect": {
     "title": "Read the source",
@@ -240,5 +241,63 @@
     "probeTls": "TLS {{days}} days",
     "probeTlsBad": "TLS invalid",
     "probeError": "No answer: {{error}}"
+  },
+  "adopt": {
+    "loadError": "Could not read the host's containers",
+    "intro": "Read-only preview of containers on this server that are not managed here. Nothing is changed. Managed containers left out: {{n}}.",
+    "rescan": "Scan again",
+    "empty": "No unmanaged containers",
+    "emptyHint": "Every container on this server is already managed, or there are none.",
+    "ports": "Ports",
+    "mounts": "Mounts",
+    "networks": "Networks",
+    "restart": "Restart policy",
+    "none": "none",
+    "envNames": "Environment variable names ({{n}}), values are not read",
+    "secretName": "{{name}} (looks secret)",
+    "wouldCreate": "Would create:",
+    "nothing": "nothing, the workload could not be identified",
+    "unknowns": "Why it is unknown",
+    "cannotCarry": "Cannot be carried over",
+    "risks": "Risks",
+    "kind": {
+      "app": "App",
+      "database": "Database",
+      "compose_project": "Compose project",
+      "unknown": "Unknown"
+    },
+    "resource": {
+      "app": "app",
+      "database": "database",
+      "compose_app": "compose app"
+    },
+    "notes": {
+      "image_id_only": "The image has no name, so its source cannot be determined.",
+      "one_off": "It is removed when it stops, so it looks like a one-off run.",
+      "host_tool": "It controls the host (Docker socket or privileged), so it may be infrastructure.",
+      "no_ports": "No port is exposed or published, so it cannot be told apart from a worker or a helper.",
+      "compose_file": "The compose file is not read. Supply it yourself and check it against the running containers. {{subject}}",
+      "env_values": "Environment values are not read. You supply them.",
+      "database_data": "Database data, users and settings are not copied. Use a dump and restore.",
+      "docker_socket": "Access to the Docker socket is not carried over.",
+      "anonymous_volume": "An anonymous volume is not attached or copied: {{subject}}",
+      "named_volume": "Data in volume {{subject}} is not moved or attached automatically.",
+      "bind_mount": "Host directory {{subject}} has to be recreated and its files are not copied.",
+      "other_mount": "This mount is not carried over: {{subject}}",
+      "non_tcp_port": "Published non-TCP port {{subject}} is not routed by the ingress.",
+      "privileged": "Privileged mode is not carried over.",
+      "capabilities": "Added Linux capabilities may not be allowed: {{subject}}",
+      "devices": "Host device mappings are not carried over.",
+      "network_mode": "Network mode {{subject}} is not carried over.",
+      "host_pid": "The host process namespace is not carried over.",
+      "healthcheck": "The container health check is not translated.",
+      "port_conflict": "Host port {{subject}} stays taken while this container runs.",
+      "shared_volume": "Another container uses volume {{subject}}.",
+      "floating_tag": "The tag of {{subject}} can move, so a new pull may differ from what runs now.",
+      "not_running": "It is not running ({{subject}}), so it could not be checked in operation.",
+      "no_restart": "It has no restart policy and will not come back after a reboot.",
+      "other_platform": "{{subject}} appears to manage it and may recreate or remove it.",
+      "engine_guess": "The database engine ({{subject}}) is inferred from the image name only."
+    }
   }
 }

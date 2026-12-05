@@ -5,7 +5,8 @@
     "plan": "计划",
     "cutover": "切换",
     "takeover": "接管端口",
-    "agent": "源端 agent"
+    "agent": "源端 agent",
+    "adopt": "接管此主机"
   },
   "connect": {
     "title": "读取来源",
@@ -240,5 +241,63 @@
     "probeTls": "TLS {{days}} 天",
     "probeTlsBad": "TLS 无效",
     "probeError": "无应答：{{error}}"
+  },
+  "adopt": {
+    "loadError": "无法读取主机上的容器",
+    "intro": "对本服务器上未在此管理的容器进行只读预览。不会做任何更改。已排除的受管容器：{{n}}。",
+    "rescan": "重新扫描",
+    "empty": "没有未受管的容器",
+    "emptyHint": "本服务器上的容器均已受管，或没有容器。",
+    "ports": "端口",
+    "mounts": "挂载",
+    "networks": "网络",
+    "restart": "重启策略",
+    "none": "无",
+    "envNames": "环境变量名 ({{n}})，不读取值",
+    "secretName": "{{name}}（疑似机密）",
+    "wouldCreate": "将会创建：",
+    "nothing": "无，无法识别该工作负载",
+    "unknowns": "为何未知",
+    "cannotCarry": "无法带过来的内容",
+    "risks": "风险",
+    "kind": {
+      "app": "应用",
+      "database": "数据库",
+      "compose_project": "Compose 项目",
+      "unknown": "未知"
+    },
+    "resource": {
+      "app": "应用",
+      "database": "数据库",
+      "compose_app": "Compose 应用"
+    },
+    "notes": {
+      "image_id_only": "镜像没有名称，无法确定其来源。",
+      "one_off": "停止后会被删除，看起来是一次性运行。",
+      "host_tool": "它控制主机（Docker 套接字或特权模式），可能是基础设施。",
+      "no_ports": "没有暴露或发布端口，无法与工作进程或辅助容器区分。",
+      "compose_file": "不会读取 Compose 文件。请自行提供并与运行中的容器核对。{{subject}}",
+      "env_values": "不读取环境变量的值，需要您提供。",
+      "database_data": "数据库的数据、用户和设置不会复制。请使用导出和恢复。",
+      "docker_socket": "Docker 套接字访问权限不会带过来。",
+      "anonymous_volume": "匿名卷不会挂载或复制：{{subject}}",
+      "named_volume": "卷 {{subject}} 中的数据不会自动移动或挂载。",
+      "bind_mount": "主机目录 {{subject}} 需要重新创建，其中的文件不会复制。",
+      "other_mount": "此挂载不会带过来：{{subject}}",
+      "non_tcp_port": "已发布的非 TCP 端口 {{subject}} 不会由入口路由。",
+      "privileged": "特权模式不会带过来。",
+      "capabilities": "新增的 Linux 能力可能不被允许：{{subject}}",
+      "devices": "主机设备映射不会带过来。",
+      "network_mode": "网络模式 {{subject}} 不会带过来。",
+      "host_pid": "主机进程命名空间不会带过来。",
+      "healthcheck": "容器健康检查不会转换。",
+      "port_conflict": "此容器运行期间主机端口 {{subject}} 一直被占用。",
+      "shared_volume": "另一个容器也在使用卷 {{subject}}。",
+      "floating_tag": "{{subject}} 的标签可能移动，重新拉取的内容可能与当前运行的不同。",
+      "not_running": "它未在运行（{{subject}}），无法在运行状态下检查。",
+      "no_restart": "没有重启策略，服务器重启后不会恢复。",
+      "other_platform": "{{subject}} 似乎在管理它，可能会重新创建或删除它。",
+      "engine_guess": "数据库引擎（{{subject}}）仅根据镜像名称推断。"
+    }
   }
 }
