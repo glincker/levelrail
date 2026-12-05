@@ -90,7 +90,7 @@ Reading needs read access and changing needs write access on the `monitors` reso
 
 ### Internal incidents
 
-With `APP_INCIDENTS_ENABLED`, `GET /api/v1/incidents`, `GET /api/v1/incidents/{id}`, `POST /api/v1/incidents` (promote an alert rule: `{"source":"alert","rule_id":"..."}`), `POST .../ack`, `POST .../resolve` and `POST .../notes` manage them. Otherwise they answer 501. Reading needs the `read:sensitive` ability because timelines carry probe detail; changes need `write` and are audited. `GET /api/v1/status-page/incidents` returns published incidents only, for every caller.
+When alerting is configured, `GET /api/v1/incidents`, `GET /api/v1/incidents/{id}`, `POST /api/v1/incidents` (promote an alert rule: `{"source":"alert","rule_id":"..."}`), `POST .../ack`, `POST .../resolve` and `POST .../notes` manage them. Otherwise they answer 501. The dashboard shows them on the Incidents page, with the filters kept in the URL. Reading needs the `read:sensitive` ability because timelines carry probe detail; changes need `write` and are audited. `GET /api/v1/status-page/incidents` returns published incidents only, for every caller.
 
 `PUT /api/v1/incidents/{id}/draft` stores the public title, body, and optionally `status`, `impact` (`none`, `minor`, `major`, `critical`) and `component_ids` (existing status page components; omit to keep the stored list). `POST .../publish` is the only way an incident reaches the public page. It needs the `updated_at` you reviewed, answers 409 if the incident changed since, and 422 if the draft title or body is empty. There is no unpublish.
 
@@ -108,6 +108,14 @@ levelrail-cli incidents publish <id>
 ```
 
 `publish` fetches the incident, refuses an empty draft or an already published incident before sending anything, and sends the `updated_at` it just fetched. Pass `--updated-at` with the value from `show` to refuse if the incident changed after you reviewed it.
+
+### Incidents from critical alerts
+
+Turn on the runtime setting `incidents.from_critical_alerts` (off by default, applies live) to open one internal incident for each critical alert rule that is firing. There is one incident per rule and resource. A silence or maintenance window stops it from opening.
+
+When the alert resolves, the incident gets an automatic note and is resolved. If a person resolves it while the alert is still firing, it stays resolved. A rule that fires again shortly after reopens the same incident. `incidents.alert_max_per_hour` (default 10) and `APP_INCIDENT_OPEN_MAX` bound how many are created. The check runs every `APP_INCIDENT_SWEEP_INTERVAL`.
+
+Nothing is published without a person. An incident about one app is visible only to callers who can read that app. Incidents about platform alerts need platform alert visibility.
 
 ### Postmortems
 
