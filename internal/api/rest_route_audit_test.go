@@ -130,6 +130,9 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"DELETE /api/v1/function-kv/entry",
 		"POST <unsubscribePath>",
 	},
+	"setup-token gated read of the operator's own bucket before any account exists; changes nothing": {
+		"POST /api/v1/setup/restore-preflight",
+	},
 	"unauthenticated demo endpoint with no platform state": {
 		"POST /api/v1/demo/session",
 		"POST /api/v1/demo/cta",

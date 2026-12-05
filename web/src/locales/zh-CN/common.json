@@ -875,6 +875,7 @@
       "subtitleSetup": "为此实例创建第一个账户。仅限第一个账户注册。",
       "tabSignIn": "登录",
       "tabSetup": "设置管理员账户",
+      "restoreLostServer": "我正在恢复丢失的服务器",
       "or": "或",
       "continueWith": "使用 {{provider}} 继续",
       "sso": "SSO",

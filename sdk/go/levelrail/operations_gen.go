@@ -2046,6 +2046,7 @@ var Operations = map[string]Operation{
 	"handleRestoreMailTemplateVersion":         {Method: "POST", Path: "/api/v1/mail/templates/{key}/versions/{version}/restore", HasBody: true, Stream: false},
 	"handleRestorePointList":                   {Method: "GET", Path: "/api/v1/updates/restore-points", HasBody: false, Stream: false},
 	"handleRestorePointRestore":                {Method: "POST", Path: "/api/v1/updates/restore-points/{id}/restore", HasBody: true, Stream: false},
+	"handleRestorePreflight":                   {Method: "POST", Path: "/api/v1/setup/restore-preflight", HasBody: true, Stream: false},
 	"handleRestoreRecentlyDeleted":             {Method: "POST", Path: "/api/v1/recently-deleted/{kind}/{name}/restore", HasBody: true, Stream: false},
 	"handleRestoreVolumeFile":                  {Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/files/restore", HasBody: true, Stream: false},
 	"handleRestrictDomainPort":                 {Method: "PUT", Path: "/api/v1/apps/{name}/domains/{domain}/ports/{port}/restrict", HasBody: true, Stream: false},

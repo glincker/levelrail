@@ -887,6 +887,7 @@
       "subtitleSetup": "Create the first account for this instance. Registration is for the first account only.",
       "tabSignIn": "Sign in",
       "tabSetup": "Set up admin account",
+      "restoreLostServer": "I am restoring a lost server",
       "or": "or",
       "continueWith": "Continue with {{provider}}",
       "sso": "SSO",

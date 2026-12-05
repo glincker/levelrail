@@ -875,6 +875,7 @@
       "subtitleSetup": "このインスタンスの最初のアカウントを作成します。登録できるのは最初のアカウントのみです。",
       "tabSignIn": "サインイン",
       "tabSetup": "管理者アカウントを設定",
+      "restoreLostServer": "失われたサーバーを復元する",
       "or": "または",
       "continueWith": "{{provider}}で続行",
       "sso": "SSO",

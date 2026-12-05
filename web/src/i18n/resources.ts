@@ -37,6 +37,7 @@ import type access from '../locales/en/access.json'
 import type logPipeline from '../locales/en/logPipeline.json'
 import type logBudgets from '../locales/en/logBudgets.json'
 import type alertSetup from '../locales/en/alertSetup.json'
+import type restoreSetup from '../locales/en/restoreSetup.json'
 import type twoFactorNudge from '../locales/en/twoFactorNudge.json'
 import type logRuleEdit from '../locales/en/logRuleEdit.json'
 import type environments from '../locales/en/environments.json'
@@ -242,6 +243,7 @@ declare module 'i18next' {
       logPipeline: typeof logPipeline
       logBudgets: typeof logBudgets
       alertSetup: typeof alertSetup
+      restoreSetup: typeof restoreSetup
       twoFactorNudge: typeof twoFactorNudge
       logRuleEdit: typeof logRuleEdit
       environments: typeof environments

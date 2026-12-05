@@ -15,6 +15,7 @@ Usage:
   levelrail-cli setup undo <step> [flags]  clear a skip or manual override
   levelrail-cli setup reset [flags]        clear every override and show the guide again
   levelrail-cli setup admin [--username U] [--api-url URL] [--profile NAME]  create the first admin on a fresh server (token from "setup-token" on the host)
+  levelrail-cli setup restore-preflight --bucket B --identity FILE [flags]  before the first admin: list restorable backups, check the identity (reads only)
 
 Flags:
   --token string      API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)

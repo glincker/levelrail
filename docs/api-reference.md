@@ -2830,6 +2830,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/sleep/schedules | AbilityRead | handleListSleepSchedules |
 | POST | /api/v1/sleep/schedules | AbilityDeploy | handleCreateSleepSchedule |
 | DELETE | /api/v1/sleep/schedules/{id} | AbilityDeploy | handleDeleteSleepSchedule |
+| POST | /api/v1/setup/restore-preflight | Public | handleRestorePreflight |
 | POST | /mcp | Public |  |
 
 ## See also

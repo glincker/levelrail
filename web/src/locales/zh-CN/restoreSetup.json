@@ -1,0 +1,32 @@
+{
+  "back": "返回首次设置",
+  "title": "检查备份",
+  "intro": "只读取存储桶，不恢复也不保存任何内容。请使用 HTTPS 或 SSH 隧道：密钥会发送到本服务器用于一次请求。",
+  "setupToken": "设置令牌",
+  "endpoint": "S3 端点 URL（AWS 留空）",
+  "region": "区域",
+  "bucket": "存储桶",
+  "prefix": "前缀（可选）",
+  "accessKeyId": "访问密钥 ID",
+  "secretAccessKey": "秘密访问密钥",
+  "identity": "身份密钥（AGE-SECRET-KEY 行）",
+  "pathStyle": "使用路径风格寻址",
+  "submit": "检查备份",
+  "checking": "正在检查...",
+  "found": "找到的完整备份数：{{total}}",
+  "key": {
+    "opens": "身份密钥可以打开最新的备份（仅检查了文件头）。",
+    "wrong_key": "身份密钥无法打开最新的备份。",
+    "unreadable": "无法读取最新备份的文件头。",
+    "not_checked": "没有可用于检查密钥的备份。"
+  },
+  "truncated": "列表被截断，可能缺少更新的备份。请将前缀缩小到单个安装。",
+  "schema": {
+    "compatible": "支持的架构版本",
+    "newer": "需要更新的版本",
+    "unknown": "架构版本未知"
+  },
+  "ageDays": "{{value}} 天前",
+  "ageHours": "{{value}} 小时前",
+  "commandIntro": "尚未恢复任何内容。停止控制平面，放置主密钥，然后在服务器上运行（先加 --dry-run）："
+}

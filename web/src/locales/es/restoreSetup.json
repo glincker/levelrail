@@ -1,0 +1,32 @@
+{
+  "back": "Volver a la configuración inicial",
+  "title": "Comprueba tus copias",
+  "intro": "Solo se lee el bucket. No se restaura ni se guarda nada. Usa HTTPS o un túnel SSH: las claves se envían a este servidor para una sola petición.",
+  "setupToken": "Token de configuración",
+  "endpoint": "URL del endpoint S3 (vacío para AWS)",
+  "region": "Región",
+  "bucket": "Bucket",
+  "prefix": "Prefijo (opcional)",
+  "accessKeyId": "ID de clave de acceso",
+  "secretAccessKey": "Clave de acceso secreta",
+  "identity": "Clave de identidad (línea AGE-SECRET-KEY)",
+  "pathStyle": "Usar direccionamiento por ruta",
+  "submit": "Comprobar copias",
+  "checking": "Comprobando...",
+  "found": "Copias completas encontradas: {{total}}",
+  "key": {
+    "opens": "La clave de identidad abre la copia más reciente (solo se comprobó la cabecera).",
+    "wrong_key": "La clave de identidad no abre la copia más reciente.",
+    "unreadable": "No se pudo leer la cabecera de la copia más reciente.",
+    "not_checked": "No hay copia con la que comprobar la clave."
+  },
+  "truncated": "El listado se cortó, así que pueden faltar copias más recientes. Limita el prefijo a una instalación.",
+  "schema": {
+    "compatible": "Esquema compatible",
+    "newer": "Necesita una versión más nueva",
+    "unknown": "Esquema desconocido"
+  },
+  "ageDays": "Antigüedad: {{value}} días",
+  "ageHours": "Antigüedad: {{value}} horas",
+  "commandIntro": "No se ha restaurado nada. Detén el plano de control, coloca la clave maestra y ejecuta esto en el servidor (primero con --dry-run):"
+}

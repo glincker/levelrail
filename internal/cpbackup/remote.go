@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/objectstore"
 )
 
 const (
@@ -38,8 +40,12 @@ func newInstallID() (string, error) {
 
 func installPrefix(installID string) string { return Prefix + "/" + installID + "/" }
 
+type lister interface {
+	List(ctx context.Context, prefix, token string, limit int32) (objectstore.ListPage, error)
+}
+
 // listRemotes pages through prefix and pairs ciphertexts with manifests, newest first.
-func listRemotes(ctx context.Context, b Bucket, prefix string) ([]Remote, error) {
+func listRemotes(ctx context.Context, b lister, prefix string) ([]Remote, error) {
 	byBase := map[string]*Remote{}
 	token := ""
 	for {

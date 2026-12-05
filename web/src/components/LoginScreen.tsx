@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { FlaskConicalGlassIcon, LogOutGlassIcon } from '@thesvg/ui-react'
@@ -37,6 +37,8 @@ import { Display, Eyebrow, Lede } from './ui/typography'
 // internal/api/devmode.go's fixed pair; release builds ignore dev mode entirely (ADR 013).
 const DEV_MODE_USERNAME = 'dev'
 const DEV_MODE_PASSWORD = 'dev'
+
+const RestorePreflight = lazy(() => import('./RestorePreflight'))
 
 type LoginTab = 'sign-in' | 'register'
 
@@ -77,6 +79,7 @@ export function LoginScreen({
   const showRegisterTab =
     Boolean(setup) || setupStatus.data?.needs_setup !== false
   const [username, setUsername] = useState(getLastUsername)
+  const [restoring, setRestoring] = useState(false)
   // Optional convenience: never blocks or fails the form.
   const devMode = useQuery(devModeQueryOptions())
   const quickLogin = useLogin()
@@ -202,10 +205,31 @@ export function LoginScreen({
                   {signInContent}
                 </TabsContent>
                 <TabsContent value="register" className="pt-2">
-                  <RegisterForm
-                    onSwitchToSignIn={() => setTab('sign-in')}
-                    initialSetupToken={setup ?? ''}
-                  />
+                  {restoring && setupStatus.data?.needs_setup ? (
+                    <Suspense fallback={null}>
+                      <RestorePreflight
+                        initialSetupToken={setup ?? ''}
+                        onBack={() => setRestoring(false)}
+                      />
+                    </Suspense>
+                  ) : (
+                    <>
+                      <RegisterForm
+                        onSwitchToSignIn={() => setTab('sign-in')}
+                        initialSetupToken={setup ?? ''}
+                      />
+                      {setupStatus.data?.needs_setup ? (
+                        <Button
+                          type="button"
+                          variant="link"
+                          className="mt-2 w-full"
+                          onClick={() => setRestoring(true)}
+                        >
+                          {t('foundation.signIn.restoreLostServer')}
+                        </Button>
+                      ) : null}
+                    </>
+                  )}
                 </TabsContent>
               </Tabs>
             ) : (

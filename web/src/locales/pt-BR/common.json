@@ -893,6 +893,7 @@
       "subtitleSetup": "Crie a primeira conta desta instância. O cadastro é apenas para a primeira conta.",
       "tabSignIn": "Entrar",
       "tabSetup": "Configurar conta de admin",
+      "restoreLostServer": "Estou restaurando um servidor perdido",
       "or": "ou",
       "continueWith": "Continuar com {{provider}}",
       "sso": "SSO",

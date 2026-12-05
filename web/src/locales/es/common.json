@@ -638,6 +638,7 @@
       "subtitleSetup": "Crea la primera cuenta de esta instancia. El registro es solo para la primera cuenta.",
       "tabSignIn": "Iniciar sesión",
       "tabSetup": "Configurar cuenta de administrador",
+      "restoreLostServer": "Estoy restaurando un servidor perdido",
       "or": "o",
       "continueWith": "Continuar con {{provider}}",
       "sso": "SSO",

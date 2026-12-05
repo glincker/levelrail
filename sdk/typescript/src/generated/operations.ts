@@ -2250,6 +2250,7 @@ export const operations = {
   handleResetSetupGuide: ["POST","/api/v1/setup/guide/reset",1,0],
   handleSetSetupGuideStep: ["PUT","/api/v1/setup/guide/steps/{id}",1,0],
   handleSetSetupGuideVisibility: ["PUT","/api/v1/setup/guide/visibility",1,0],
+  handleRestorePreflight: ["POST","/api/v1/setup/restore-preflight",1,0],
   handleShellOverview: ["GET","/api/v1/shell",0,0],
   handleListSilences: ["GET","/api/v1/silences",0,0],
   handleCreateSilence: ["POST","/api/v1/silences",1,0],

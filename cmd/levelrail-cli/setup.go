@@ -47,6 +47,9 @@ func runSetup(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return exitOK
 	}
 	sub := args[0]
+	if sub == "restore-preflight" {
+		return runSetupRestorePreflight(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	if sub == "admin" {
 		return runSetupAdmin(prog, args[1:], stdout, stderr, lookupEnv)
 	}
@@ -157,6 +160,7 @@ func setupUsage(prog string) string {
   %[1]s setup undo <step> [flags]  clear a skip or manual override
   %[1]s setup reset [flags]        clear every override and show the guide again
   %[1]s setup admin [--username U] [--api-url URL] [--profile NAME]  create the first admin on a fresh server (token from "setup-token" on the host)
+  %[1]s setup restore-preflight --bucket B --identity FILE [flags]  before the first admin: list restorable backups, check the identity (reads only)
 
 Flags:
   --token string      API token (default: %[2]s env var, then the credentials file)

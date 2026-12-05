@@ -2054,6 +2054,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleRestoreMailTemplateVersion": Operation("POST", "/api/v1/mail/templates/{key}/versions/{version}/restore", True, False),
     "handleRestorePointList": Operation("GET", "/api/v1/updates/restore-points", False, False),
     "handleRestorePointRestore": Operation("POST", "/api/v1/updates/restore-points/{id}/restore", True, False),
+    "handleRestorePreflight": Operation("POST", "/api/v1/setup/restore-preflight", True, False),
     "handleRestoreRecentlyDeleted": Operation("POST", "/api/v1/recently-deleted/{kind}/{name}/restore", True, False),
     "handleRestoreVolumeFile": Operation("POST", "/api/v1/apps/{name}/volumes/{volume}/files/restore", True, False),
     "handleRestrictDomainPort": Operation("PUT", "/api/v1/apps/{name}/domains/{domain}/ports/{port}/restrict", True, False),

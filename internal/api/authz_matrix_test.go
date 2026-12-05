@@ -55,6 +55,7 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"POST /api/v1/auth/login":                        "credential exchange, rate limited",
 	"POST /api/v1/auth/register":                     "first-run setup, refuses once an admin exists",
 	"GET /api/v1/auth/setup-status":                  "tells the SPA whether to show first-run setup",
+	"POST /api/v1/setup/restore-preflight":           "needs the setup token, refused once an admin exists, rate limited, read only",
 	"POST /api/v1/auth/2fa/verify":                   "step two of login, gated by an MFA pending token and rate limit",
 	"POST /api/v1/auth/passkey-login/begin":          "passkey sign-in ceremony start, rate limited, same shape as /auth/login",
 	"POST /api/v1/auth/passkey-login/finish":         "passkey sign-in ceremony finish, authenticated by the signed WebAuthn assertion",

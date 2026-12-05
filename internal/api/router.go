@@ -257,6 +257,8 @@ type Router struct {
 	mfaPending              *mfaPendingStore // always set, same "always present, not an Option" shape sessions itself has
 	passkeyLogin            *loginLimiter
 	setupTokenGuess         *loginLimiter       // failed setup-token guesses per client IP
+	restorePreflightBusy    atomic.Bool         // one restore preflight at a time
+	restorePreflightHTTP    *http.Client        // test seam; nil uses the guarded client
 	wakeTokenGuess          *loginLimiter       // failed wake-token guesses per client IP
 	functionLimiter         functions.Limiter   // requests held per function while it wakes
 	wakeWaiters             appsleep.WaiterGate // requests held per app while it wakes

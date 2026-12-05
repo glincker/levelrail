@@ -32,6 +32,7 @@ export const NAMESPACES = [
   'logPipeline',
   'logBudgets',
   'alertSetup',
+  'restoreSetup',
   'twoFactorNudge',
   'logRuleEdit',
   'environments',

@@ -1,0 +1,32 @@
+{
+  "back": "Retour à la première configuration",
+  "title": "Vérifier vos sauvegardes",
+  "intro": "Le bucket est seulement lu. Rien n'est restauré ni enregistré. Utilisez HTTPS ou un tunnel SSH : les clés sont envoyées à ce serveur pour une seule requête.",
+  "setupToken": "Jeton de configuration",
+  "endpoint": "URL du point de terminaison S3 (vide pour AWS)",
+  "region": "Région",
+  "bucket": "Bucket",
+  "prefix": "Préfixe (facultatif)",
+  "accessKeyId": "ID de clé d'accès",
+  "secretAccessKey": "Clé d'accès secrète",
+  "identity": "Clé d'identité (ligne AGE-SECRET-KEY)",
+  "pathStyle": "Utiliser l'adressage par chemin",
+  "submit": "Vérifier les sauvegardes",
+  "checking": "Vérification...",
+  "found": "Sauvegardes complètes trouvées : {{total}}",
+  "key": {
+    "opens": "La clé d'identité ouvre la sauvegarde la plus récente (en-tête seulement).",
+    "wrong_key": "La clé d'identité n'ouvre pas la sauvegarde la plus récente.",
+    "unreadable": "L'en-tête de la sauvegarde la plus récente n'a pas pu être lu.",
+    "not_checked": "Aucune sauvegarde pour vérifier la clé."
+  },
+  "truncated": "La liste a été tronquée, des sauvegardes plus récentes peuvent manquer. Limitez le préfixe à une installation.",
+  "schema": {
+    "compatible": "Schéma pris en charge",
+    "newer": "Nécessite une version plus récente",
+    "unknown": "Schéma inconnu"
+  },
+  "ageDays": "Âge : {{value}} jours",
+  "ageHours": "Âge : {{value}} heures",
+  "commandIntro": "Rien n'a été restauré. Arrêtez le plan de contrôle, mettez la clé maître en place, puis exécutez ceci sur le serveur (d'abord avec --dry-run) :"
+}
