@@ -722,6 +722,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/security/emergency-lock", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleEmergencyLock", Description: ""},
 	{Method: "POST", Path: "/api/v1/security/emergency-unlock", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleEmergencyUnlock", Description: ""},
 	{Method: "GET", Path: "/api/v1/security/findings", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSecurityFindings", Description: ""},
+	{Method: "GET", Path: "/api/v1/security/host-hardening", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleHostHardening", Description: ""},
 	{Method: "GET", Path: "/api/v1/security/hsts", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetHSTS", Description: ""},
 	{Method: "PUT", Path: "/api/v1/security/hsts", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutHSTS", Description: ""},
 	{Method: "GET", Path: "/api/v1/security/policy", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetSecurityPolicy", Description: ""},

@@ -126,6 +126,7 @@ export const securityKeys = {
   posture: ['security', 'posture'] as const,
   policy: ['security', 'policy'] as const,
   account: ['security', 'account'] as const,
+  host: ['security', 'host-hardening'] as const,
   sessions: (userId: string) => ['security', 'sessions', userId] as const,
 }
 
@@ -163,6 +164,38 @@ export function postureQueryOptions() {
   return queryOptions({
     queryKey: securityKeys.posture,
     queryFn: () => send<SecurityPosture>('GET', '/api/v1/security/posture'),
+  })
+}
+
+export type HostCheckId =
+  'ssh_password_login' | 'ssh_root_login' | 'unattended_security_updates'
+
+export interface HostCheck {
+  id: HostCheckId
+  status: PostureStatus
+  reason?: string
+  value?: string
+  source?: string
+}
+
+export interface HostPlanStep {
+  id: string
+  check: string
+  title: string
+  commands: string[]
+}
+
+export interface HostHardening {
+  available: boolean
+  report?: { distro?: string; checks: HostCheck[] }
+  plan?: { lockout_risk: boolean; steps: HostPlanStep[] }
+}
+
+export function hostHardeningQueryOptions() {
+  return queryOptions({
+    queryKey: securityKeys.host,
+    queryFn: () =>
+      send<HostHardening>('GET', '/api/v1/security/host-hardening'),
   })
 }
 

@@ -1242,6 +1242,7 @@ var Operations = map[string]Operation{
 	"handleHealthz":                            {Method: "GET", Path: "/healthz", HasBody: false, Stream: false},
 	"handleHeartbeatPing":                      {Method: "GET", Path: "/api/v1/heartbeat/{token}", HasBody: false, Stream: false},
 	"handleHostFirewallStatus":                 {Method: "GET", Path: "/api/v1/firewall/host", HasBody: false, Stream: false},
+	"handleHostHardening":                      {Method: "GET", Path: "/api/v1/security/host-hardening", HasBody: false, Stream: false},
 	"handleHostedPreflight":                    {Method: "POST", Path: "/api/v1/imports/platform/databases/{name}/hosted/preflight", HasBody: true, Stream: false},
 	"handleHostedRun":                          {Method: "POST", Path: "/api/v1/imports/platform/databases/{name}/hosted/run", HasBody: true, Stream: false},
 	"handleHubConnection":                      {Method: "GET", Path: "/api/v1/migration/hub/sessions/{id}/items/{db}/connection", HasBody: false, Stream: false},

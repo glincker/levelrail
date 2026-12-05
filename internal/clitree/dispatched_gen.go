@@ -393,6 +393,7 @@ var DispatchedVerbs = []string{
 	"history",
 	"hook",
 	"hook-runs",
+	"host",
 	"hsts",
 	"https",
 	"hub",

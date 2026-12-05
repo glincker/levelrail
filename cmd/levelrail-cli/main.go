@@ -625,7 +625,7 @@ Usage:
   %[1]s network-shares list|get|create|update|delete|test [flags]    manage NFS/CIFS network share mounts
   %[1]s private-networks list|map|create|set|delete|allow|deny|apply [flags]    private networks and app to app allow rules
   %[1]s firewall list|allow|deny|delete [flags]                 manage declarative host firewall rules
-  %[1]s security posture|sessions|policy [flags]                security score, sessions and devices, security policy
+  %[1]s security posture|host|sessions|policy                   security score, sessions and devices, security policy
   %[1]s registry status|enable|disable [flags]                 manage Levelrail's own built-in container registry
   %[1]s flags create|list|get|set|delete [flags]              manage feature flags, read live by a running app via GET /api/v1/flags/evaluate/{key}
   %[1]s pipelines list|validate|save|delete|run|runs|logs|cancel|approve [flags]   CI/CD pipelines: run, watch, approve, cancel

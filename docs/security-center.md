@@ -37,6 +37,9 @@ Anyone with `read` gets the score and counts, plus a short checklist for their o
 | Sign-ins with no other live session are allowed | low | `auth.approval_without_session` | one click: hold, once an approval path exists |
 | The master key is missing, or was rotated longer ago than the warn window | low | rotation history, `APP_DOCTOR_MASTER_KEY_ROTATION_WARN_DAYS` | `secrets rotate-master-key` |
 | Secrets older than 90 days | low | secret update times | rotate the secret |
+| SSH accepts password logins on this server | high | the SSH daemon configuration files on the control plane host | `security host plan` |
+| SSH lets root log in with a password | high | the SSH daemon configuration files | `security host plan` |
+| Automatic security updates are off | medium | apt or dnf configuration and timers | `security host plan` |
 | Production environments without protection | high | environments of kind production and their protected flag | Settings > Environments |
 | API tokens (root included) that can write or deploy but have no agent name | medium | live tokens, their abilities and agent label (AI control only governs labelled tokens) | Settings > API tokens |
 | AI control is in admin mode | medium | AI control mode | Settings > AI control |
@@ -58,6 +61,33 @@ From the CLI:
 levelrail-cli security posture
 levelrail-cli security posture --json
 ```
+
+## Harden this server
+
+The **Server** tab (`/security?tab=server`, admins), `GET /api/v1/security/host-hardening` (root) and `levelrail-cli security host` check three things on the control plane host: SSH password login, SSH root login and automatic security updates. The checks only read files. They run no commands and change nothing.
+
+| Check | Passes when | Fails when |
+| --- | --- | --- |
+| SSH password login | `PasswordAuthentication no`, and keyboard-interactive or PAM is off | password authentication is on, or unset |
+| SSH root login | `PermitRootLogin` is `no`, `prohibit-password` or `forced-commands-only` (unset counts on Debian and Ubuntu) | `PermitRootLogin yes` |
+| Security updates | the update tool is configured to install, its timers are enabled and, on apt, a security origin is listed | the tool is missing, switched off or its timer is masked |
+
+A result is **unknown**, never a pass, when it cannot be proven:
+
+- the control plane runs in a container, or process 1 is not systemd
+- the host is not Linux, or not Debian, Ubuntu, Fedora, RHEL, CentOS Stream, Rocky or AlmaLinux
+- a configuration file or an included file cannot be read (some drop-ins are readable by root only), is over 64 KB, or the include chain is too deep
+- a `Match` block can change the answer for some connections, `AuthenticationMethods` is set, or keyboard-interactive could still prompt for a password
+- the SSH service is started with extra options that override the files
+- `PermitRootLogin` is unset on the RHEL family, or apt settings use the block form
+
+Unknown host checks cost no score. They are counted in `counts.unverified`, not `counts.unknown`, so a container install does not break `security posture --fail-under`.
+
+Limits: the checks read the files on disk, so a change that the SSH service has not reloaded yet is reported as if it were live. Only the control plane host is checked, not other nodes.
+
+### Fix plan
+
+`levelrail-cli security host plan` and the Server tab show ordered steps with commands to copy: prove key login works, back up, write the setting, validate and reload, open a new session, and how to roll back. Nothing is applied for you. Changing SSH settings can lock you out, so keep your current session open and have provider console access first.
 
 ## Exposure report
 

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/auditanchor"
+	"github.com/glincker/levelrail/internal/hostdiag"
 	"github.com/glincker/levelrail/internal/profile"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -48,6 +49,8 @@ type postureItem struct {
 	Fix      *postureFix `json:"fix,omitempty"`
 	// Recommended marks a failing item that costs no score yet: a fresh server with no app deployed.
 	Recommended bool `json:"recommended,omitempty"`
+	// Unverifiable marks an unknown host check, kept out of the unknown count.
+	Unverifiable bool `json:"unverifiable,omitempty"`
 }
 
 type postureUser struct {
@@ -113,6 +116,7 @@ type postureInput struct {
 	SAMLKnown         bool
 	MicrosoftNoTenant bool
 	Agent             agentPostureInput
+	Hardening         *hostdiag.HardeningReport
 }
 
 func pass(id, sev string) postureItem {
@@ -233,6 +237,7 @@ func evaluatePosture(in postureInput) []postureItem {
 		anomalyRule(in),
 	}
 	items = append(items, agentPostureRules(in)...)
+	items = append(items, hostHardeningRules(in)...)
 	if profile.For(profile.Active()).Recommendations {
 		for i := range items {
 			if items[i].ID == "offbox_backup_off" || items[i].ID == "master_key_rotation" {

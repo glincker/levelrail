@@ -9,7 +9,8 @@
       "rotations": "シークレットのローテーション",
       "compliance": "コンプライアンス",
       "exposure": "公開状況",
-      "advisories": "アドバイザリー"
+      "advisories": "アドバイザリー",
+      "server": "サーバー"
     },
     "loadError": "セキュリティセンターを読み込めませんでした。",
     "retry": "再試行"
@@ -332,6 +333,21 @@
       "title": "他にアクティブなセッションがないサインインを許可しています",
       "pass": "他にアクティブなセッションがないサインインは承認待ちになります",
       "why": "他のセッションが開いていないとき、正しいパスワードだけで入れます。保留にすると、そのサインインはブラウザの外での承認を待ちます。"
+    },
+    "host_ssh_password_login": {
+      "title": "このサーバーの SSH はパスワードログインを受け付けます",
+      "pass": "SSH パスワードログインは無効です",
+      "why": "パスワードは推測されます。鍵を使ってください。"
+    },
+    "host_ssh_root_login": {
+      "title": "SSH で root がパスワードログインできます",
+      "pass": "root は SSH でパスワードログインできません",
+      "why": "root のパスワードが推測されるとサーバーを完全に支配されます。"
+    },
+    "host_security_updates_off": {
+      "title": "自動セキュリティ更新が無効です",
+      "pass": "自動セキュリティ更新は有効です",
+      "why": "手動で適用するまで既知の脆弱性が残ります。"
     }
   },
   "actions": {
@@ -506,5 +522,56 @@
     "save": "再スキャン設定を保存",
     "saved": "サプライチェーン設定を保存しました。",
     "error": "サプライチェーン設定を保存できませんでした。"
+  },
+  "host": {
+    "title": "このサーバーを堅牢化",
+    "description": "コントロールプレーンのホストで SSH と自動セキュリティ更新を読み取り専用で確認します。何も変更しません。",
+    "loadError": "サーバーの確認結果を読み込めませんでした。",
+    "unavailable": "このインストールではサーバーの確認は利用できません。",
+    "planTitle": "修正手順（プレビュー）",
+    "planEmpty": "必要な手順はありません。",
+    "lockout": "SSH の設定変更でログインできなくなる場合があります。現在のセッションを閉じず、先に鍵ログインを確認し、プロバイダーのコンソールを使えるようにしてください。",
+    "status": {
+      "pass": "合格",
+      "fail": "不合格",
+      "unknown": "不明"
+    },
+    "checks": {
+      "ssh_password_login": "SSH パスワードログイン",
+      "ssh_root_login": "SSH root ログイン",
+      "unattended_security_updates": "自動セキュリティ更新"
+    },
+    "reasons": {
+      "unsupported_os": "この OS には対応していません",
+      "unsupported_distro": "この Linux ディストリビューションには対応していません",
+      "container": "コンテナーからはホストを確認できません",
+      "no_access": "設定ファイルを読み取れません",
+      "config_not_found": "設定ファイルが見つかりません",
+      "config_not_parsed": "設定を確実に解析できませんでした",
+      "startup_options": "SSH サービスがファイルを上書きするオプションで起動しています",
+      "match_block": "Match ブロックにより一部の接続で結果が変わります",
+      "keyboard_interactive": "keyboard-interactive でパスワードを求められる可能性があります",
+      "authentication_methods": "AuthenticationMethods が設定されています",
+      "distro_default": "ディストリビューションの既定値が不明です",
+      "enabled": "有効",
+      "disabled": "無効",
+      "not_installed": "更新ツールがインストールされていません",
+      "timer_unproven": "更新タイマーを確認できませんでした",
+      "security_origin_unproven": "セキュリティ更新の取得元を確認できませんでした"
+    },
+    "steps": {
+      "ssh_inspect": "有効な SSH 設定を自分で確認する",
+      "ssh_verify_key": "別の端末で鍵ログインを確認する",
+      "ssh_backup": "SSH 設定をバックアップする",
+      "ssh_write": "最初に読まれる追加ファイルに設定を書き込む",
+      "ssh_edit": "SSH 設定の先頭にこれらの行を追加する",
+      "ssh_reload": "設定を検証し、セッションを閉じずに再読み込みする",
+      "ssh_confirm": "このセッションを閉じる前に新しいセッションを開く",
+      "ssh_rollback": "新しいセッションが失敗したら変更を戻す",
+      "updates_install": "自動更新ツールをインストールする",
+      "updates_enable": "自動更新を有効にする",
+      "updates_verify": "自動更新の設定を確認する",
+      "updates_inspect": "自動セキュリティ更新を自分で確認する"
+    }
   }
 }

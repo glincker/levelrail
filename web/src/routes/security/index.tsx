@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +20,13 @@ import { AdvisoriesCard } from '../../components/security/AdvisoriesCard'
 import { ReachabilityPanel } from '../../components/security/ReachabilityPanel'
 import { useIsRoot } from '../../hooks/useIsRoot'
 
+// Lazy: an admin-only tab must not grow the route chunk.
+const HostHardeningPanel = lazy(() =>
+  import('../../components/security/HostHardeningPanel').then((m) => ({
+    default: m.HostHardeningPanel,
+  })),
+)
+
 const TABS = [
   'checklist',
   'sessions',
@@ -27,6 +35,7 @@ const TABS = [
   'compliance',
   'advisories',
   'exposure',
+  'server',
 ] as const
 type SecurityTab = (typeof TABS)[number]
 
@@ -91,6 +100,9 @@ function SecurityCenterPage() {
               {t('page.tabs.exposure')}
             </TabsTrigger>
           ) : null}
+          {isRoot ? (
+            <TabsTrigger value="server">{t('page.tabs.server')}</TabsTrigger>
+          ) : null}
         </TabsList>
         <TabsContent value="checklist" className="space-y-6 pt-4">
           {posture.error ? (
@@ -145,6 +157,13 @@ function SecurityCenterPage() {
         {isRoot ? (
           <TabsContent value="exposure" className="pt-4">
             <ReachabilityPanel />
+          </TabsContent>
+        ) : null}
+        {isRoot ? (
+          <TabsContent value="server" className="pt-4">
+            <Suspense fallback={<SettingsCardSkeleton rows={3} />}>
+              <HostHardeningPanel />
+            </Suspense>
           </TabsContent>
         ) : null}
       </Tabs>
