@@ -422,6 +422,9 @@ type PushEvent struct {
 	// Deleted marks a push that removed the ref (all-zero After on GitHub,
 	// GitLab and Gitea, a null new ref on Bitbucket).
 	Deleted bool `json:"deleted"`
+	// Forced marks a non fast-forward push. GitHub and Bitbucket say so,
+	// GitLab and Gitea payloads do not.
+	Forced bool `json:"forced"`
 	// HeadCommitAt is the pushed head commit's timestamp, zero if unknown.
 	HeadCommitAt time.Time `json:"-"`
 	// HeadMessage and HeadAuthor are the pushed head commit's message and

@@ -24,6 +24,8 @@ func runAppsGitSource(prog string, args []string, stdout, stderr io.Writer, look
 		return runAppsGitSourceDetect(prog, args[1:], stdout, stderr, lookupEnv)
 	case "affected":
 		return runAppsGitSourceAffected(prog, args[1:], stdout, stderr, lookupEnv)
+	case "decisions":
+		return runAppsGitSourceDecisions(prog, args[1:], stdout, stderr, lookupEnv)
 	case "commits":
 		return runAppsGitSourceCommits(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get", "show":
@@ -70,6 +72,8 @@ func appsGitSourceUsage(prog string) string {
   %[1]s apps git-source validate <name> [flags]                         check repo access with the deploy credential and show the fix
   %[1]s apps git-source detect <name> [--apply|--package <dir>] [flags] list Dockerfiles, build roots and workspace packages
   %[1]s apps git-source affected <name> --files a,b [flags]             dry run: which packages a change would redeploy
+  %[1]s apps git-source affected <name> --base sha --head sha [flags]   preview what a commit range rebuilds
+  %[1]s apps git-source decisions <name> [flags]                        why recent pushes did or did not rebuild
   %[1]s apps git-source settings <name> [flags]                         set push path filters and forge status reporting
   %[1]s apps git-source webhook <name> [--rotate] [flags]               print the URL, content type and events for the provider
   %[1]s apps git-source webhook repair <name> [flags]                   list hooks, create the push webhook only if missing

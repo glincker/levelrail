@@ -135,6 +135,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+// Lazy to stay off the first-load budget; the disk read runs beside the session check.
+const queryCache = import('./lib/queryCache')
+  .then((m) => m.createQueryCachePersister({ queryClient }))
+  .catch(() => null)
+
+// Restores the last known lists for the settled user, without ever holding first paint for long.
+function restoreQueryCache(signedIn: boolean, demo: boolean): Promise<void> {
+  const done = queryCache.then((c) => c?.settle({ signedIn, demo }))
+  const cap = new Promise<void>((resolve) => {
+    setTimeout(
+      resolve,
+      Number(import.meta.env.VITE_QUERY_CACHE_HYDRATE_MS ?? 200),
+    )
+  })
+  return Promise.race([done, cap])
+}
+
 const rootElement = document.getElementById('root')
 if (!rootElement) {
   throw new Error('root element not found')
@@ -170,11 +187,17 @@ void import('./i18n').then(async ({ default: i18n, NAMESPACES }) => {
         needs_setup: auth.needsSetup,
       })
     }
+    const demo = queryClient.ensureQueryData(demoQueryOptions())
+    const restored = demo.then((info) =>
+      restoreQueryCache(auth.state === 'authenticated', info.enabled),
+    )
     await Promise.allSettled([
       early,
       i18n.loadNamespaces(bootNamespaces(auth.state === 'authenticated')),
-      queryClient.ensureQueryData(brandQueryOptions()),
-      queryClient.ensureQueryData(demoQueryOptions()),
+      restored
+        .catch(() => undefined)
+        .then(() => queryClient.ensureQueryData(brandQueryOptions())),
+      demo,
     ])
     // Matched before mounting, so the static splash is replaced by the page and not by a blank frame.
     await router.load().catch(() => undefined)

@@ -492,7 +492,7 @@ func updateCheckInterval(logger *slog.Logger) time.Duration {
 	return d
 }
 
-// Resolved here: RunPreviewSweeper takes its interval with no fallback of its own.
+// Resolved here: StartPreviewSweeper takes its interval with no fallback of its own.
 func previewSweepInterval(logger *slog.Logger) time.Duration {
 	raw := os.Getenv("APP_PREVIEW_SWEEP_INTERVAL")
 	if raw == "" {
@@ -591,7 +591,7 @@ func deployApprovalTTL(logger *slog.Logger) time.Duration {
 	return d
 }
 
-// Resolved here: RunDeployApprovalExpirySweep takes its interval with no fallback of its own.
+// Resolved here: StartDeployApprovalExpirySweep takes its interval with no fallback of its own.
 func deployApprovalSweepInterval(logger *slog.Logger) time.Duration {
 	raw := os.Getenv("APP_DEPLOY_APPROVAL_SWEEP_INTERVAL")
 	if raw == "" {

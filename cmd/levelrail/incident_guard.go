@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/incident"
 )
 
 // incidentAlertSource is the slice of the alerting store the incident guard reads.
@@ -40,6 +41,53 @@ func (g incidentAlertGuard) log() *slog.Logger {
 		return g.Logger
 	}
 	return slog.Default()
+}
+
+// incidentRules maps alert rules for the sync, dropping monitor_down when the monitor opener covers it.
+func (g incidentAlertGuard) incidentRules(skipMonitorDown bool) func(context.Context) ([]incident.AlertRule, error) {
+	return func(ctx context.Context) ([]incident.AlertRule, error) {
+		rules, err := g.Src.ListEnabledRules(ctx)
+		if err != nil {
+			return nil, err
+		}
+		out := make([]incident.AlertRule, 0, len(rules))
+		for _, r := range rules {
+			if skipMonitorDown && r.Kind == alerting.KindMonitorDown {
+				continue
+			}
+			out = append(out, incident.AlertRule{ID: r.ID, Name: r.Name, ResourceID: r.ResourceID, App: r.App(),
+				Critical: r.Severity == alerting.SeverityCritical, Firing: r.Firing, FiringSince: r.FiringSince})
+		}
+		return out, nil
+	}
+}
+
+// mutedRule reports whether a silence or maintenance window covers a firing alert rule.
+// A failed read counts as muted, so an unknown mute never opens an incident; the next sweep retries.
+func (g incidentAlertGuard) mutedRule(ctx context.Context, ruleID string, now time.Time) bool {
+	rules, err := g.Src.ListEnabledRules(ctx)
+	if err != nil {
+		g.log().Error("incident guard: list rules failed", slog.String("error", err.Error()))
+		return true
+	}
+	ac := alerting.AlertContext{RuleID: ruleID}
+	for _, r := range rules {
+		if r.ID == ruleID {
+			ac = alerting.AlertContext{RuleID: r.ID, Kind: string(r.Kind), Metric: r.Metric, Labels: r.Labels, Severity: r.Severity, App: r.App()}
+		}
+	}
+	silences, err := g.Src.ListActiveSilences(ctx, now)
+	if err != nil {
+		g.log().Error("incident guard: list silences failed", slog.String("error", err.Error()))
+		return true
+	}
+	windows, err := g.Src.ListMaintenanceWindows(ctx)
+	if err != nil {
+		g.log().Error("incident guard: list maintenance windows failed", slog.String("error", err.Error()))
+		return true
+	}
+	_, ok := alerting.FindMute(silences, windows, ac, now)
+	return ok
 }
 
 // RuleEnabled reports whether an enabled monitor_down rule exists.

@@ -1,0 +1,41 @@
+{
+  "planLabel": "実行順のプラン",
+  "kind": {
+    "app": "アプリ",
+    "database": "データベース"
+  },
+  "step": "ステップ {{wave}}",
+  "status": {
+    "ready": "実行可能",
+    "done": "完了",
+    "skipped": "スキップ",
+    "blocked": "ブロック",
+    "denied": "権限なし",
+    "not_found": "見つかりません",
+    "failed": "失敗"
+  },
+  "usedBy": "使用中のアプリ: {{names}}",
+  "hiddenDependents_one": "閲覧権限のないアプリ {{count}} 件も使用しています",
+  "hiddenDependents_other": "閲覧権限のないアプリ {{count}} 件も使用しています",
+  "summary": "{{total}} 件中 {{done}} 件完了",
+  "checking": "実行内容を確認中...",
+  "working": "処理中...",
+  "close": "閉じる",
+  "cancel": "キャンセル",
+  "sleep": {
+    "button": "スリープ",
+    "title": "スリーププラン",
+    "resultsTitle": "スリープ結果",
+    "description": "ドライランです。確認するまで何も変わりません。アプリはデータベースより先にスリープします。",
+    "confirm_one": "{{count}} 件をスリープ",
+    "confirm_other": "{{count}} 件をスリープ"
+  },
+  "wake": {
+    "button": "起動",
+    "title": "起動プラン",
+    "resultsTitle": "起動結果",
+    "description": "ドライランです。確認するまで何も変わりません。データベースはアプリより先に起動します。手動で停止したものは停止したままです。",
+    "confirm_one": "{{count}} 件を起動",
+    "confirm_other": "{{count}} 件を起動"
+  }
+}

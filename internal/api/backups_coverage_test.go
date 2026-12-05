@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -314,5 +315,29 @@ func TestClassifyOrphanVolume(t *testing.T) {
 		if got.Kind != c.kind || got.Name != c.owner || got.AppName != c.app || got.Role != c.role {
 			t.Errorf("%s = %+v", c.name, got)
 		}
+	}
+}
+
+func TestBackupCoverage_ScopedToCaller(t *testing.T) {
+	rt, db, _ := newCoverageRouter(t, &fakeBackupProtection{}, &fakeOrphanedVolumeManager{})
+	ctx := context.Background()
+	seedDatabaseForCoverage(t, db, "hidden-db")
+	seedDatabaseForCoverage(t, db, "open-db")
+	if err := db.SaveBackupTarget(ctx, store.BackupTarget{ID: "t1", Name: "hidden-target", Provider: store.BackupProviderAWS, Region: "r", Bucket: "b"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetDatabaseBackupSchedule(ctx, "hidden-db", "t1", "0 3 * * *", 7, 30); err != nil {
+		t.Fatal(err)
+	}
+	user := storeUserWithAbilitiesForTest(t, db, "scoped@example.com", []string{AbilityRead})
+	attachTestPolicy(t, db, "deny-db", "Deny", AbilityRead, "database:hidden-db", store.PrincipalTypeUser, user.ID)
+
+	rec := do(t, rt, sessionCookieForTest(t, rt, user.ID), http.MethodGet, "/api/v1/backups/coverage", "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	body := rec.Body.String()
+	if strings.Contains(body, "hidden-db") || strings.Contains(body, "hidden-target") || !strings.Contains(body, "open-db") {
+		t.Errorf("coverage not scoped to the caller: %s", body)
 	}
 }

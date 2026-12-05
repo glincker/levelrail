@@ -43,8 +43,8 @@ func summarizeBackups(sum backup.CoverageSummary, health []backup.ResourceHealth
 				}
 			}
 		}
-		if h.LastAttempt != nil && h.LastAttempt.Status == store.BackupStatusFailed {
-			if t, ok := parseSummaryTime(h.LastAttempt.At); ok {
+		if h.LastFinished != nil && h.LastFinished.Status == store.BackupStatusFailed {
+			if t, ok := parseSummaryTime(h.LastFinished.At); ok {
 				lastFail = laterTime(lastFail, t)
 			}
 		}

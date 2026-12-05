@@ -61,7 +61,7 @@ type tieredAuditPurger interface {
 }
 
 // RunAuditLogSweeper calls PurgeOldAuditEntries on interval until ctx is
-// done, the same ticker shape RunPreviewSweeper already establishes.
+// done, the same ticker shape StartPreviewSweeper already establishes.
 func (rt *Router) RunAuditLogSweeper(ctx context.Context, interval time.Duration) error {
 	return footprint.Every(ctx, "audit log sweep", interval, rt.logger, func(ctx context.Context) error {
 		n, err := rt.PurgeOldAuditEntries(ctx)

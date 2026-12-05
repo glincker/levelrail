@@ -454,5 +454,37 @@
       "unknown": "待機中",
       "warning": "警告"
     }
+  },
+  "repair": {
+    "title": "修復アシスタント",
+    "intro": "失敗したデプロイに対する型付きの修正案を表示します。承認するまで何も変更されません。",
+    "start": "修復を開始",
+    "close": "修復を終了",
+    "attempts": "試行 {{used}} / {{max}} 回",
+    "review": "確認",
+    "hide": "隠す",
+    "manual": "手順の案内のみ",
+    "approve": "承認して再デプロイ",
+    "applying": "適用中...",
+    "valueFor": "{{field}} の値",
+    "hidden": "(非表示)",
+    "confirmProtected": "環境が保護されている場合はデプロイ承認を依頼する",
+    "overrideReason": "フリーズ中にデプロイする理由",
+    "status": {
+      "open": "承認待ち",
+      "applying": "適用中",
+      "awaiting_approval": "デプロイ承認待ち",
+      "verifying": "検証中",
+      "fixed": "修復済み",
+      "exhausted": "未修復、試行上限に到達",
+      "closed": "終了"
+    },
+    "outcome": {
+      "pending": "進行中",
+      "fixed": "修復済み",
+      "still_failing": "失敗が継続",
+      "blocked": "ブロック",
+      "unverified": "未検証"
+    }
   }
 }

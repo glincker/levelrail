@@ -1,0 +1,41 @@
+{
+  "planLabel": "Plan in Ausführungsreihenfolge",
+  "kind": {
+    "app": "App",
+    "database": "Datenbank"
+  },
+  "step": "Schritt {{wave}}",
+  "status": {
+    "ready": "Bereit",
+    "done": "Fertig",
+    "skipped": "Übersprungen",
+    "blocked": "Blockiert",
+    "denied": "Nicht erlaubt",
+    "not_found": "Nicht gefunden",
+    "failed": "Fehlgeschlagen"
+  },
+  "usedBy": "Verwendet von {{names}}",
+  "hiddenDependents_one": "Wird auch von {{count}} App verwendet, die du nicht sehen kannst",
+  "hiddenDependents_other": "Wird auch von {{count}} Apps verwendet, die du nicht sehen kannst",
+  "summary": "{{done}} von {{total}} erledigt",
+  "checking": "Prüfe, was passieren würde...",
+  "working": "Läuft...",
+  "close": "Schließen",
+  "cancel": "Abbrechen",
+  "sleep": {
+    "button": "Schlafen",
+    "title": "Schlafplan",
+    "resultsTitle": "Ergebnisse",
+    "description": "Probelauf. Nichts ändert sich vor deiner Bestätigung. Apps schlafen vor Datenbanken ein.",
+    "confirm_one": "{{count}} Eintrag schlafen legen",
+    "confirm_other": "{{count}} Einträge schlafen legen"
+  },
+  "wake": {
+    "button": "Aufwecken",
+    "title": "Weckplan",
+    "resultsTitle": "Ergebnisse",
+    "description": "Probelauf. Nichts ändert sich vor deiner Bestätigung. Datenbanken wachen vor Apps auf. Von Hand Gestopptes bleibt gestoppt.",
+    "confirm_one": "{{count}} Eintrag aufwecken",
+    "confirm_other": "{{count}} Einträge aufwecken"
+  }
+}

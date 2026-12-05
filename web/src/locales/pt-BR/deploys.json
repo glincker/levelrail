@@ -986,5 +986,32 @@
       "health_liveness_timeout": "Timeout de liveness",
       "health_liveness_failures": "Limite de falhas de liveness"
     }
+  },
+  "delivery": {
+    "title": "Métricas de entrega",
+    "window": "Período",
+    "unknown": "Desconhecido",
+    "failed": "Não foi possível carregar as métricas de entrega.",
+    "truncated": "Implantações antigas ficaram de fora. Contado desde {{date}}.",
+    "samples_one": "{{count}} amostra",
+    "samples_other": "{{count}} amostras",
+    "perDay": "{{value}} por dia",
+    "frequency": "Frequência de implantação",
+    "leadTime": "Tempo de entrega",
+    "failureRate": "Taxa de falha de mudanças",
+    "restore": "Tempo de recuperação",
+    "windows": {
+      "7d": "7 dias",
+      "30d": "30 dias",
+      "90d": "90 dias"
+    },
+    "reason": {
+      "no_finished_deploys": "Nenhuma implantação concluída",
+      "not_enough_samples": "Amostras insuficientes",
+      "commit_time_unknown": "Horário do commit não registrado",
+      "no_failures": "Nenhuma mudança com falha",
+      "not_restored_yet": "Ainda não recuperado",
+      "window_too_short": "Período curto demais"
+    }
   }
 }

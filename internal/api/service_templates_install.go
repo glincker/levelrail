@@ -31,6 +31,8 @@ type templateInstallRequest struct {
 	// NodeID pins the install to one node (id or name); NodeSelector takes the least loaded node matching key=value labels.
 	NodeID       string `json:"node_id,omitempty"`
 	NodeSelector string `json:"node_selector,omitempty"`
+	// Protect schedules backups for the stack's volumes and databases once it is installed.
+	Protect *templateProtectRequest `json:"protect,omitempty"`
 }
 
 func manifestIcon(m *catalog.Manifest) string {
@@ -76,6 +78,18 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 	if err := decodeJSONBody(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON body: "+err.Error())
 		return
+	}
+	plan := isTemplatePlan(r)
+	if plan && req.Protect == nil {
+		req.Protect = &templateProtectRequest{}
+	}
+	if req.Protect != nil {
+		p, err := normalizeProtectRequest(*req.Protect)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		req.Protect = &p
 	}
 	if rec, ok := w.(*compatRecorder); ok {
 		rec.callerName = req.Name
@@ -137,8 +151,13 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 	if !ok {
 		return
 	}
+	interpEnv := interpEnvWithoutFiles(tpl.Manifest, req.Env)
+	if plan {
+		rt.planTemplateProtection(w, r, *req.Protect, name, tpl, []byte(body), interpEnv, catalog.CapGrantMap(grants))
+		return
+	}
 	r = r.WithContext(store.WithDomainClaimProject(r.Context(), req.ProjectID))
-	resp, ok := rt.lockedComposeDeploy(w, r, name, []byte(body), composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, interpEnv: interpEnvWithoutFiles(tpl.Manifest, req.Env), capGrants: catalog.CapGrantMap(grants), node: target})
+	resp, ok := rt.lockedComposeDeploy(w, r, name, []byte(body), composeDeployOpts{source: store.ComposeRevisionSourceTemplate, templateID: tpl.ID, interpEnv: interpEnv, capGrants: catalog.CapGrantMap(grants), node: target})
 	if !ok {
 		return
 	}
@@ -162,7 +181,11 @@ func (rt *Router) installTemplate(w http.ResponseWriter, r *http.Request, tpl ca
 			break
 		}
 	}
-	writeJSON(w, http.StatusOK, resp)
+	out := templateInstallResponse{composeDeployResponse: resp}
+	if req.Protect != nil {
+		out.Protection = rt.applyTemplateProtection(r, *req.Protect, name)
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // interpEnvWithoutFiles drops file bodies from the install env so a config file

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -143,8 +144,10 @@ func TestHub_NodesNeedReadAbility(t *testing.T) {
 	if len(h.Nodes) == 0 || h.Nodes[0].Kind != "control_plane" {
 		t.Fatalf("a reader should see the control plane card, got %+v", h.Nodes)
 	}
-	access := callerAccess{abilities: []string{AbilityDeploy}}
-	if got := rt.hubNodes(context.Background(), access); len(got) != 0 {
+	deployer := storeUserWithAbilitiesForTest(t, db, "d@example.com", []string{AbilityDeploy})
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/v1/hub", nil)
+	req.AddCookie(sessionCookieForTest(t, rt, deployer.ID))
+	if got, err := rt.hubNodes(req, hubqAccess{}); err != nil || len(got) != 0 {
 		t.Fatalf("a caller without read saw nodes: %+v", got)
 	}
 }

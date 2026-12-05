@@ -2,7 +2,7 @@
   "title": "Trazas",
   "subtitle": "Spans que tu app envía por OpenTelemetry, almacenados en este nodo durante la ventana de retención de logs.",
   "setup": {
-    "title": "Enviar trazas desde esta app",
+    "title": "Configuración manual",
     "off": "El trazado está desactivado. Actívalo para obtener una clave de ingesta y las variables de entorno para tu SDK de OpenTelemetry.",
     "on": "El trazado está activado. Apunta el exportador OTLP/HTTP de tu SDK a este plano de control.",
     "enable": "Activar el trazado",
@@ -48,5 +48,61 @@
     "error": "Error",
     "attributes": "Atributos",
     "none": "Sin atributos."
+  },
+  "switch": {
+    "title": "Trazas con un interruptor",
+    "description": "Define las variables de OpenTelemetry en esta app, guarda la clave como secreto y vuelve a desplegar. Tus valores nunca se sobrescriben.",
+    "on": "El interruptor de trazas está activado",
+    "off": "El interruptor de trazas está desactivado",
+    "working": "Aplicando y desplegando...",
+    "confirm": "Este entorno está protegido: solicitar aprobación del despliegue",
+    "runtime": "Entorno de ejecución",
+    "detect": "Detectado: {{runtime}}",
+    "unknown": "desconocido",
+    "preview": "Vista previa: lo que se define al activarlo",
+    "variables": "Variables",
+    "secret": "secreto",
+    "state": {
+      "will_add": "Se añadirá",
+      "added": "Añadida por el interruptor",
+      "user_set": "Tuya, no se toca"
+    },
+    "arrived": "Llegan spans",
+    "waiting": "Aún no hay spans",
+    "lastSpan": "Último span {{time}}",
+    "waitingHint": "No se ha recibido nada desde {{time}}. Envía una petición a la app.",
+    "pendingRedeploy": "Las variables cambiaron y la app aún no se ha vuelto a desplegar.",
+    "update": "Actualizar variables y desplegar",
+    "loadError": "No se pudo cargar el interruptor de trazas: {{message}}",
+    "onToast": "Interruptor de trazas activado",
+    "offToast": "Interruptor de trazas desactivado",
+    "kept": "Conservadas porque las cambiaste: {{keys}}",
+    "redeploy": {
+      "started": "Se inició un nuevo despliegue.",
+      "pending_approval": "El despliegue espera aprobación.",
+      "not_deployed": "La app aún no tiene imagen; se aplicará en el primer despliegue.",
+      "unchanged": "Nada que cambiar, sin nuevo despliegue."
+    },
+    "note": {
+      "deno": "Deno 2.4 o posterior traza HTTP por sí mismo con estas variables. No hace falta SDK.",
+      "node": "Node.js sigue necesitando un paquete de OpenTelemetry en la app, por ejemplo @opentelemetry/auto-instrumentations-node cargado con NODE_OPTIONS.",
+      "python": "Python sigue necesitando opentelemetry-distro y el exportador OTLP, con el comando de inicio envuelto en opentelemetry-instrument.",
+      "java": "Java sigue necesitando el jar del agente Java de OpenTelemetry en la imagen, o un SDK en el código.",
+      "dotnet": ".NET sigue necesitando los paquetes de OpenTelemetry, o los archivos de instrumentación automática en la imagen.",
+      "compiled": "Las apps compiladas siguen necesitando el SDK de OpenTelemetry en el código.",
+      "other": "Este entorno de ejecución sigue necesitando un SDK o una extensión de OpenTelemetry en la app.",
+      "unknown": "Entorno de ejecución desconocido. Si la app no incluye un SDK de OpenTelemetry, no se enviarán spans."
+    },
+    "issue": {
+      "exporter_configured": "La app ya configura su propio exportador. Quita esas variables para usar el interruptor.",
+      "grpc_protocol": "El protocolo del exportador es grpc y solo se acepta OTLP sobre HTTP.",
+      "static_site": "Un sitio estático no tiene ningún proceso en ejecución que envíe trazas.",
+      "secret_policy": "Este entorno solo permite referencias a secretos, no se puede guardar la clave.",
+      "sdk_disabled": "OTEL_SDK_DISABLED es true, el SDK no envía nada.",
+      "exporter_none": "OTEL_TRACES_EXPORTER es none, no se exportan trazas.",
+      "loopback_endpoint": "El endpoint es una dirección loopback que el contenedor no puede alcanzar. Indica una accesible.",
+      "header_changed": "OTEL_EXPORTER_OTLP_HEADERS se cambió o eliminó después de definirla el interruptor.",
+      "stale_key": "La clave de ingesta se rotó o eliminó. Actualiza las variables."
+    }
   }
 }

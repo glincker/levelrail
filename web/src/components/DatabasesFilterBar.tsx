@@ -18,6 +18,7 @@ const DOT: Record<DbStatusBucket, string> = {
   healthy: TONE.success.solid,
   attention: TONE.danger.solid,
   reconciling: TONE.warning.solid,
+  asleep: TONE.info.solid,
   stopped: TONE.neutral.solid,
 }
 

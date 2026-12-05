@@ -77,6 +77,24 @@
     "pending": "Wird rotiert..."
   },
   "incidents": {
+    "changes": {
+      "title": "Änderungen vor der Auswirkung",
+      "note": "Nur zeitlich geordnet. Keine davon ist als Ursache belegt.",
+      "loading": "Änderungen werden geladen...",
+      "error": "Änderungen konnten nicht geladen werden: {{message}}",
+      "before": "Vor der Auswirkung",
+      "during": "Während des Vorfalls",
+      "emptyPhase": "Nichts erfasst.",
+      "truncated": "Liste gekürzt, einige Einträge fehlen: {{sources}}.",
+      "auditMissing": "Audit-Einträge sind für deinen Zugriff nicht enthalten.",
+      "alertsMissing": "Alarm-Einträge sind nicht enthalten.",
+      "kind": {
+        "deploy": "Deployment",
+        "restart": "Neustart",
+        "alert": "Alarm",
+        "audit": "Audit"
+      }
+    },
     "title": "Vorfälle",
     "empty": "Keine Vorfälle. Bestätigte Monitor-Ausfälle und hochgestufte Alarme erscheinen hier.",
     "loadError": "Vorfälle konnten nicht geladen werden: {{message}}",
@@ -148,6 +166,19 @@
         "root_cause": "Ursache",
         "resolution": "Lösung",
         "action_items": "Maßnahmen"
+      }
+    },
+    "page": {
+      "allStates": "Alle Status",
+      "allSources": "Alle Quellen",
+      "stateFilter": "Status",
+      "sourceFilter": "Quelle",
+      "search": "Nach Titel suchen",
+      "back": "Zurück zu den Vorfällen",
+      "unavailable": "Vorfälle sind für dein Konto nicht verfügbar.",
+      "source": {
+        "alert": "Alarm",
+        "monitor": "Monitor"
       }
     }
   }

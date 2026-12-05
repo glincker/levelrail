@@ -25,6 +25,42 @@ const (
 	PipelineFinallyTimeoutDefault = 10 * time.Minute
 )
 
+// KeyPipelineMaxParallel caps the shards one job may declare with parallel.
+const KeyPipelineMaxParallel = "pipelines.max_parallel"
+
+// KeyPipelineServiceHealthTimeout is the longest wait for one job service to become healthy.
+const KeyPipelineServiceHealthTimeout = "pipelines.service_health_timeout"
+
+// Caps on a job's service containers.
+const (
+	KeyPipelineServiceMaxPerJob = "pipelines.service_max_per_job"
+	KeyPipelineServiceMemory    = "pipelines.service_memory_mib"
+	KeyPipelineServiceMaxMemory = "pipelines.service_max_memory_mib"
+	KeyPipelineServiceCPU       = "pipelines.service_cpu_millis"
+	KeyPipelineServiceMaxCPU    = "pipelines.service_max_cpu_millis"
+	KeyPipelineServicePids      = "pipelines.service_pids_limit"
+)
+
+func init() {
+	limit := func(key, env, def, title, desc string, lo, hi int) {
+		registerLimit(Definition{Key: key, Category: CategoryDeploys, Default: def, Env: env, Apply: ApplyLive, Title: title, Description: desc}, lo, hi)
+	}
+	limit(KeyPipelineMaxParallel, "APP_PIPELINE_MAX_PARALLEL", "16", "Pipeline jobs: most parallel shards",
+		"Most shards one job may declare with parallel, from 1 to 256. A run asking for more fails. A change applies to the next run.", 1, 256)
+	limit(KeyPipelineServiceMaxPerJob, "APP_PIPELINE_SERVICE_MAX_PER_JOB", "5", "Pipeline services: most per job",
+		"Most service containers one job may declare, from 1 to 20. A job with more fails. A change applies to the next job.", 1, 20)
+	limit(KeyPipelineServiceMemory, "APP_PIPELINE_SERVICE_MEMORY_MIB", "1024", "Pipeline services: default memory",
+		"Memory limit of each service container in MiB, from 64 to 262144, used when the job sets no resources.memory. Never above the maximum. A change applies to the next job.", 64, 262144)
+	limit(KeyPipelineServiceMaxMemory, "APP_PIPELINE_SERVICE_MAX_MEMORY_MIB", "4096", "Pipeline services: most memory",
+		"Most memory in MiB a job's resources.memory may give each service container, from 64 to 262144. A change applies to the next job.", 64, 262144)
+	limit(KeyPipelineServiceCPU, "APP_PIPELINE_SERVICE_CPU_MILLIS", "1000", "Pipeline services: default CPU",
+		"CPU limit of each service container in thousandths of a core, from 100 to 256000, used when the job sets no resources.cpu. Never above the maximum. A change applies to the next job.", 100, 256000)
+	limit(KeyPipelineServiceMaxCPU, "APP_PIPELINE_SERVICE_MAX_CPU_MILLIS", "4000", "Pipeline services: most CPU",
+		"Most CPU in thousandths of a core a job's resources.cpu may give each service container, from 100 to 256000. A change applies to the next job.", 100, 256000)
+	limit(KeyPipelineServicePids, "APP_PIPELINE_SERVICE_PIDS_LIMIT", "1024", "Pipeline services: process limit",
+		"Most processes in each service container, from 64 to 32768. A lower container hardening limit still wins. A change applies to the next job.", 64, 32768)
+}
+
 // Step cache bounds. The size ceiling matches the largest builder cache budget.
 const (
 	KeyPipelineStepCacheMaxBytes = "pipelines.step_cache.max_bytes"
@@ -57,6 +93,11 @@ func init() {
 		Key: KeyPipelineFinallyTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: PipelineFinallyTimeoutDefault.String(), Env: "APP_PIPELINE_FINALLY_TIMEOUT", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(PipelineFinallyTimeoutFloor, PipelineFinallyTimeoutCeil),
 		Title:      "Pipeline finally block: longest run", Description: "The most a job's finally block may take, from 1s to 1h, and the limit used when a job sets no finally_timeout. A longer finally_timeout is cut to this. A change applies to the next finally block.",
+	})
+	Register(Definition{
+		Key: KeyPipelineServiceHealthTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "2m0s", Env: "APP_PIPELINE_SERVICE_HEALTH_TIMEOUT", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(time.Second, 30*time.Minute),
+		Title:      "Pipeline services: longest health wait", Description: "How long a job waits for one service container to become healthy, from 1s to 30m. A shorter health.timeout in the pipeline file wins. A change applies to the next job.",
 	})
 	Register(Definition{
 		Key: KeyPipelineStreamPoll, Category: CategoryObservability, Kind: KindDuration, Default: PipelineStreamPollDefault.String(), Env: "APP_PIPELINE_STREAM_POLL", Apply: ApplyLive,

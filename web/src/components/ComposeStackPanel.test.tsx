@@ -179,4 +179,41 @@ describe('TemplateInstallForm', () => {
       domains: { wiki: 'wiki.example.com' },
     })
   })
+
+  it('previews protection and sends the protect block with the install', async () => {
+    const fetchFn = stubFetch({
+      'GET /api/v1/backup-targets': {
+        status: 200,
+        body: [{ id: 'bt1', name: 'Disk', provider: 'local', bucket: 'b' }],
+      },
+      'POST /api/v1/service-templates/wikijs/install/plan': {
+        status: 200,
+        body: {
+          name: 'wiki',
+          protection: {
+            target: { id: 'bt1', name: 'Disk', location: 'control_plane_host' },
+            items: [
+              {
+                kind: 'volume',
+                app: 'wiki-db',
+                name: 'data',
+                status: 'planned',
+              },
+            ],
+          },
+        },
+      },
+    })
+    wrap(<TemplateInstallForm manifest={manifest} />)
+    await userEvent.type(screen.getByLabelText('Admin email'), 'a@b.co')
+    await userEvent.click(screen.getByRole('checkbox'))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Preview backups' }),
+    )
+    expect(await screen.findByText('wiki-db/data')).toBeInTheDocument()
+    expect(screen.getByText(/Local storage only/)).toBeInTheDocument()
+    const planCall = fetchFn.mock.calls.find(([url]) => url.endsWith('/plan'))
+    const sent = planCall?.[1]?.body
+    expect(typeof sent === 'string' ? sent : '').toContain('"protect":{}')
+  })
 })

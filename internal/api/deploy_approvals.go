@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 
 	"github.com/glincker/levelrail/internal/deploy"
@@ -153,7 +154,7 @@ func (rt *Router) requestDeployApproval(w http.ResponseWriter, r *http.Request, 
 // persisting that transition first, when a is still pending but past its
 // ExpiresAt: the lazy sweep every read/decide path below runs before
 // acting on a row, so "an expired request never proceeds" holds even
-// between RunDeployApprovalExpirySweep's own ticks. Any other status is
+// between StartDeployApprovalExpirySweep's own ticks. Any other status is
 // returned unchanged.
 func (rt *Router) expireIfStale(ctx context.Context, a store.DeployApproval) store.DeployApproval {
 	if a.Status != store.DeployApprovalStatusPending {
@@ -650,33 +651,24 @@ func (rt *Router) rejectApproval(ctx context.Context, id, deciderType, deciderID
 	return toDeployApprovalResource(final), nil
 }
 
-// RunDeployApprovalExpirySweep calls expireIfStale-style cleanup across
+// StartDeployApprovalExpirySweep calls expireIfStale-style cleanup across
 // every pending approval on interval until ctx is done, the same ticker
 // shape RunAuditLogSweeper (audit_retention.go) already establishes. The
 // lazy per-request expiry in expireIfStale already guarantees a stale
 // request never proceeds; this sweep only matters for a pending row no
 // one ever looks at again, so its own status reflects reality in the UI
 // without waiting for a read that may never come.
-func (rt *Router) RunDeployApprovalExpirySweep(ctx context.Context, interval time.Duration) error {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
+func (rt *Router) StartDeployApprovalExpirySweep(ctx context.Context, interval time.Duration) {
 	// Runs at boot too, so a claim a crash left behind is recovered early.
-	rt.logStaleClaimRecovery(ctx)
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-ticker.C:
-			rt.logStaleClaimRecovery(ctx)
-			n, err := rt.sweepExpiredDeployApprovals(ctx)
-			if err != nil {
-				rt.logger.Warn("api: deploy approval expiry sweep tick failed", slog.String("error", err.Error()))
-			} else if n > 0 {
-				rt.logger.Info("api: expired stale deploy approvals", slog.Int("count", n))
-			}
+	footprint.After(ctx, 0, interval, func(ctx context.Context) {
+		rt.logStaleClaimRecovery(ctx)
+		n, err := rt.sweepExpiredDeployApprovals(ctx)
+		if err != nil {
+			rt.logger.Warn("api: deploy approval expiry sweep tick failed", slog.String("error", err.Error()))
+		} else if n > 0 {
+			rt.logger.Info("api: expired stale deploy approvals", slog.Int("count", n))
 		}
-	}
+	})
 }
 
 // deployApprovalClaimTimeout is how long an approving claim may stand before

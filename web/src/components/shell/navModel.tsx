@@ -8,6 +8,7 @@ const glass = (name: NavIconName) => <NavGlassIcon name={name} />
 export type GlobalTo =
   | '/'
   | '/status'
+  | '/incidents'
   | '/apps'
   | '/deployments'
   | '/functions'
@@ -33,6 +34,7 @@ export type GlobalTo =
   | '/network'
   | '/network/proxy'
   | '/network/private'
+  | '/network/service-map'
   | '/cdn'
   | '/domains'
   | '/domains/certificates'
@@ -46,6 +48,7 @@ export type GlobalTo =
   | '/terminal'
   | '/pipelines'
   | '/pipelines/build-server'
+  | '/update-center'
   | '/inbox'
   | '/approvals'
   | '/alerts'
@@ -124,6 +127,7 @@ export const APPS_GROUP_PATHS = ['/tags', '/variables', '/sources'] as const
 export const PIPELINE_GROUP_PATHS = [
   '/pipelines',
   '/pipelines/build-server',
+  '/update-center',
   '/approvals',
 ] as const
 export const DOMAIN_GROUP_PATHS = [
@@ -134,6 +138,7 @@ export const DOMAIN_GROUP_PATHS = [
 export const TRAFFIC_GROUP_PATHS = [
   '/network/proxy',
   '/network/private',
+  '/network/service-map',
   '/loadbalancers',
   '/cdn',
 ] as const
@@ -183,6 +188,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Alerts',
         to: '/alerts',
         icon: glass('Bell'),
+        alsoActive: ['/incidents'],
       },
     ],
   },
@@ -306,6 +312,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Servers',
         to: '/nodes',
         icon: glass('Server'),
+        alsoActive: ['/update-center'],
       },
       {
         id: 'clusters',
@@ -363,6 +370,8 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     '/network/private',
     glass('Lock'),
   ),
+  folded('service-map', 'Service map', '/network/service-map', glass('Share2')),
+  folded('incidents', 'Incidents', '/incidents', glass('Activity')),
   folded('status', 'Status', '/status', glass('Activity')),
   folded('tags', 'Tags', '/tags', glass('List')),
   folded('variables', 'Variables', '/variables', glass('Braces')),
@@ -380,6 +389,7 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     '/settings/network-shares',
     glass('Folder'),
   ),
+  folded('update-center', 'Update center', '/update-center', glass('Upload')),
   folded('assets', 'Assets', '/assets', glass('Images')),
   folded('dns', 'DNS', '/dns', glass('List'), {
     requiresRoute: true,

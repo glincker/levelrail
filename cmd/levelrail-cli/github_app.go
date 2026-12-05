@@ -84,6 +84,8 @@ func printGitHubAppStatusHuman(out io.Writer, s gitHubAppStatusResource) {
 	_, _ = fmt.Fprintf(out, "account_login:       %s\n", s.AccountLogin)
 	_, _ = fmt.Fprintf(out, "instance_url:        %s\n", s.InstanceURL)
 	_, _ = fmt.Fprintf(out, "installation_status: %s\n", s.InstallationStatus)
+	_, _ = fmt.Fprintf(out, "webhook_url:         %s\n", s.WebhookURL)
+	_, _ = fmt.Fprintf(out, "webhook_ready:       %v\n", s.WebhookReady)
 }
 
 func runGitHubAppDisconnect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

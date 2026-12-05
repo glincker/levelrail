@@ -1,0 +1,58 @@
+{
+  "title": "Centre de mises à jour",
+  "subtitle": "Mises à jour en attente par catégorie. Lecture seule : appliquez chacune depuis sa page source.",
+  "source": "Ouvrir la page source",
+  "counts": "{{pending}} en attente, {{unknown}} inconnus, {{checked}} vérifiés",
+  "checkedAt": "Données les plus anciennes : {{when}}",
+  "total": {
+    "pending_one": "{{count}} mise à jour en attente",
+    "pending_other": "{{count}} mises à jour en attente",
+    "unknown_one": "{{count}} n'a pas pu être vérifié",
+    "unknown_other": "{{count}} n'ont pas pu être vérifiés"
+  },
+  "class": {
+    "platform": "Plan de contrôle",
+    "agents": "Agents de nœud",
+    "os": "Paquets système",
+    "databases": "Bases de données",
+    "images": "Images d'applications",
+    "templates": "Modèles"
+  },
+  "status": {
+    "pending": "En attente",
+    "up_to_date": "À jour",
+    "unknown": "Inconnu",
+    "none": "Rien à vérifier",
+    "no_access": "Pas d'accès"
+  },
+  "risk": {
+    "high": "Risque élevé",
+    "medium": "Risque moyen",
+    "unknown": "Risque inconnu",
+    "low": "Risque faible"
+  },
+  "undo": {
+    "restore_point": "Annulation : point de restauration",
+    "backup": "Annulation : sauvegarde",
+    "redeploy_previous": "Annulation : redéployer la version précédente",
+    "none": "Aucune annulation possible",
+    "unknown": "Annulation inconnue"
+  },
+  "filter": {
+    "class": "Catégorie",
+    "allClasses_one": "Toutes les catégories ({{count}})",
+    "allClasses_other": "Toutes les catégories ({{count}})",
+    "risk": "Risque",
+    "allRisks": "Tous les risques"
+  },
+  "empty": {
+    "title": "Aucun élément en attente ne correspond",
+    "description": "Rien n'est en attente avec ces filtres.",
+    "unchecked": "Certains éléments n'ont pas pu être vérifiés, cela ne signifie donc pas que tout est à jour.",
+    "clear": "Effacer les filtres"
+  },
+  "error": {
+    "title": "Impossible de charger les mises à jour",
+    "retry": "Réessayer"
+  }
+}

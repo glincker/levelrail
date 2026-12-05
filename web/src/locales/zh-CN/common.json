@@ -414,6 +414,7 @@
         "security": "安全分区"
       },
       "tab": {
+        "updates": "更新",
         "buildServer": "构建服务器",
         "apps": "应用",
         "projects": "项目",
@@ -457,7 +458,8 @@
         "clusters": "Kubernetes",
         "keys": "密钥与令牌",
         "team": "团队",
-        "auditLog": "审计日志"
+        "auditLog": "审计日志",
+        "incidents": "事件"
       }
     },
     "pins": {
@@ -546,8 +548,10 @@
       "ai": "AI"
     },
     "nav": {
+      "update-center": "更新中心",
       "build-server": "构建服务器",
       "dashboard": "仪表盘",
+      "incidents": "事件",
       "status": "状态",
       "apps": "应用",
       "deployments": "部署",
@@ -593,7 +597,8 @@
       "security": "安全",
       "console": "控制台",
       "integrations": "集成",
-      "integrations-aws-link": "关联 AWS 账号"
+      "integrations-aws-link": "关联 AWS 账号",
+      "service-map": "服务地图"
     },
     "quickNav": {
       "label": "快速导航（按住 L）"

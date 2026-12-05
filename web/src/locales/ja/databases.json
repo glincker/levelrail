@@ -286,6 +286,33 @@
     "startedBody": "新しいデータベースは、作成されると一覧に表示されます。完了すると、この表が更新されます。",
     "failedTitle": "復元を開始できませんでした。"
   },
+  "pitrPostgres": {
+    "restoreButton": "指定時刻に復元",
+    "title": "\"{{name}}\" を指定時刻に復元",
+    "modeLabel": "復元モード",
+    "mode": {
+      "new_database": "新しいデータベースとして",
+      "in_place": "上書き復元"
+    },
+    "newDescription": "指定時刻の {{name}} のデータを持つ新しいデータベースを作成します。{{name}} は変更されません。",
+    "inPlaceDescription": "{{name}} の現在のデータを指定時刻の内容で上書きします。それ以降に書き込まれたデータは完全に失われ、元に戻せません。",
+    "restoreTo": "復元先の時刻",
+    "window": "{{start}} から {{end}} の間が復元可能です。",
+    "outside": "その時刻は復元可能な範囲外です。",
+    "replayFrom": "{{when}} のベースバックアップから再生します。",
+    "noBackup": "その時刻以前に成功したベースバックアップがありません。",
+    "newName": "新しいデータベース名",
+    "newNameHint": "新しいデータベースはデータの投入が完了するまで停止したままです。コピーされたロールは元のパスワードを保持します。",
+    "confirmLabel": "確認のため \"{{name}}\" と入力してください",
+    "cancel": "キャンセル",
+    "submitNew": "新しいデータベースに復元",
+    "submitInPlace": "データベースを復元",
+    "submitting": "開始中...",
+    "startedTitle": "指定時刻への復元を開始しました。",
+    "startedBody": "完了するとこの一覧は自動で更新されます。",
+    "startedNewBody": "{{name}} はデータ投入が完了するまで停止したままです。完了すると一覧が更新されます。",
+    "failedTitle": "復元を開始できませんでした。"
+  },
   "majorUpgrade": {
     "checkGo": "実行可: 最近のリストアポイントがあります。",
     "checkNoGo": "実行不可: アップグレード前に以下を解消してください。",
@@ -951,7 +978,13 @@
     "none": "なし",
     "schedule": "バックアップスケジュール",
     "notScheduled": "スケジュールなし",
-    "details": "詳細"
+    "details": "詳細",
+    "asleep": "スリープ中",
+    "asleepHint": "スリープにより停止中です。起こすまでクライアントには接続拒否が返ります。",
+    "unknown": "ステータス未取得",
+    "unknownHint": "ヘルスチェックの報告がまだないため、状態は不明です。",
+    "lastChange": "最終変更:",
+    "noChange": "変更はまだ報告されていません。"
   },
   "quickActions": {
     "label": "クイック操作",
@@ -1483,7 +1516,8 @@
       "healthy": "正常",
       "attention": "要対応",
       "reconciling": "調整中",
-      "stopped": "停止中"
+      "stopped": "停止中",
+      "asleep": "スリープ中"
     },
     "emptyTitle": "これらのフィルターに一致するデータベースはありません",
     "emptyBody": "別の検索、エンジン、ステータスを試すか、フィルターをクリアしてすべてのデータベースを表示してください。",
@@ -1708,5 +1742,44 @@
     "cloudSoon": "近日対応",
     "hosted": "既存のホスト型データベース",
     "hostedAction": "接続"
+  },
+  "sleep": {
+    "title": "データベースのスリープ",
+    "state": {
+      "awake": "稼働中",
+      "asleep": "スリープ中",
+      "stopped": "停止中"
+    },
+    "hint": {
+      "awake": "稼働中です。スリープすると、起こすまで停止したままになります。",
+      "asleep": "起こすまで、クライアントには接続拒否が返ります。",
+      "stopped": "手動で停止されています。起動(ウェイク)の対象外です。"
+    },
+    "since": "開始:",
+    "sleep": "スリープする",
+    "sleepPending": "スリープ処理中...",
+    "wake": "起こす",
+    "waking": "起動中...",
+    "wakeNamed": "{{name}} を起こす",
+    "sleepToast": "{{name}} はスリープ中です。",
+    "wakeToast": "{{name}} を起こしています。",
+    "blockedTitle": "今スリープできない理由",
+    "confirmTitle": "{{name}} をスリープしますか?",
+    "confirmRefused": "スリープ中、クライアントには接続拒否が返ります。",
+    "confirmKept": "データは保持されます。再び接続を受け付けるには起こしてください。",
+    "loadError": "スリープ状態を取得できません: {{message}}",
+    "listTitle": "スリープ中のデータベース",
+    "blocker": {
+      "database_stopped": "データベースはすでに停止しています。",
+      "linked_apps_running": "稼働中のアプリがこのデータベースを使用しています(閲覧権限のないアプリを含みます)。",
+      "linked_apps_unverified": "一部の稼働中アプリは、このデータベースとの接続の有無を確認できません。",
+      "pooler_enabled": "コネクションプーラーが有効です。先に無効にしてください。",
+      "dependent_database_busy": "このデータベースのブランチを作成、リセット、または昇格中です。",
+      "protected_environment": "保護された環境にあります。",
+      "restore_running": "復元を実行中です。",
+      "import_or_restore_running": "インポートまたは復元を実行中です。",
+      "upgrade_running": "バージョンアップグレードを実行中です。",
+      "backup_running": "バックアップを実行中です。"
+    }
   }
 }

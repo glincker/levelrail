@@ -275,6 +275,16 @@
       "label": "Database backup missing",
       "description": "Fires when a database has no recent successful backup, or holds real data with no backup storage.",
       "action": "Set up backup storage for the database, then run a backup now."
+    },
+    "database_cache_hit_low": {
+      "label": "Database cache hit ratio low",
+      "description": "Fires while the share of block reads served from cache stays under the limit.",
+      "action": "Give the database more memory or tune queries that scan large tables."
+    },
+    "database_long_queries": {
+      "label": "Database has long running queries",
+      "description": "Fires while statements keep running longer than the long query threshold.",
+      "action": "Open the active queries view and cancel or tune them."
     }
   },
   "budgetThreshold": {

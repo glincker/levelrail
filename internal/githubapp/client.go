@@ -430,8 +430,8 @@ type createRepoHookRequest struct {
 // CreateRepoWebhook registers a push webhook on owner/repo pointed at
 // hookURL, authenticated with an installation access token. Distinct
 // from the App's own hook_attributes (see this package's own doc
-// comment): that's a single, App-wide webhook GitHub never delivers to
-// (Active: false); this is a real, per-repo classic webhook, the same
+// comment): that's a single, App-wide webhook used only for check
+// re-runs; this is a real, per-repo classic webhook, the same
 // mechanism GitLab's and Bitbucket's own CreateProjectWebhook/
 // CreateRepoWebhook use. Requires "Repository hooks: write"
 // (manifest.go's DefaultManifestConfig); on an installation that

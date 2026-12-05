@@ -61,7 +61,9 @@ type HistoryEntry struct {
 
 // HistoryFilter narrows ListHistory. Zero fields match everything.
 type HistoryFilter struct {
-	App     string
+	App string
+	// Apps, when non-nil, keeps only rows of these apps; empty matches nothing.
+	Apps    []string
 	RuleID  string
 	Outcome string
 	Event   string
@@ -153,6 +155,13 @@ func (db *DB) ListHistory(ctx context.Context, f HistoryFilter) ([]HistoryEntry,
 	}
 	if f.App != "" {
 		add("app = ?", f.App)
+	}
+	if f.Apps != nil {
+		apps, err := json.Marshal(f.Apps)
+		if err != nil {
+			return nil, fmt.Errorf("alerting: encode history apps: %w", err)
+		}
+		add("app IN (SELECT value FROM json_each(?))", string(apps))
 	}
 	if f.RuleID != "" {
 		add("rule_id = ?", f.RuleID)

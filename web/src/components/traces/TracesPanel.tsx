@@ -19,6 +19,7 @@ import {
 import { cn } from '@/lib/utils'
 import { formatDuration } from '../../lib/traceTree'
 import { useTraces, useTracing } from '../../queries/traces'
+import { TraceSwitchCard } from './TraceSwitchCard'
 import { TraceWaterfall } from './TraceWaterfall'
 import { TracingSetupCard } from './TracingSetupCard'
 
@@ -43,7 +44,8 @@ export function TracesPanel({ app }: { app: string }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
-      <div id={SETUP_ID}>
+      <div id={SETUP_ID} className="space-y-4">
+        <TraceSwitchCard app={app} />
         <TracingSetupCard app={app} />
       </div>
 

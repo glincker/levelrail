@@ -404,8 +404,10 @@
       "ai": "IA"
     },
     "nav": {
+      "update-center": "Centro de actualizaciones",
       "build-server": "Servidor de compilación",
       "dashboard": "Panel",
+      "incidents": "Incidentes",
       "status": "Estado",
       "apps": "Aplicaciones",
       "deployments": "Despliegues",
@@ -451,7 +453,8 @@
       "console": "Consola",
       "inbox": "Bandeja de entrada",
       "integrations": "Integraciones",
-      "integrations-aws-link": "Vincular cuenta AWS"
+      "integrations-aws-link": "Vincular cuenta AWS",
+      "service-map": "Mapa de servicios"
     },
     "quickNav": {
       "label": "Navegación rápida (mantén L)"
@@ -552,6 +555,7 @@
         "security": "Secciones de seguridad"
       },
       "tab": {
+        "updates": "Actualizaciones",
         "buildServer": "Servidor de compilación",
         "apps": "Apps",
         "projects": "Proyectos",
@@ -595,7 +599,8 @@
         "clusters": "Kubernetes",
         "keys": "Claves y tokens",
         "team": "Equipo",
-        "auditLog": "Registro de auditoría"
+        "auditLog": "Registro de auditoría",
+        "incidents": "Incidentes"
       }
     },
     "headerUtilities": "Más: novedades, chat, ayuda y tema",

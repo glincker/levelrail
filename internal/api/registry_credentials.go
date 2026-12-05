@@ -293,7 +293,8 @@ func (rt *Router) handleCreateRegistryCredential(w http.ResponseWriter, r *http.
 func (rt *Router) handleUpdateRegistryCredential(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
-	if _, err := rt.registryCredentials.GetRegistryCredential(r.Context(), id); errors.Is(err, store.ErrRegistryCredentialNotFound) {
+	current, err := rt.registryCredentials.GetRegistryCredential(r.Context(), id)
+	if errors.Is(err, store.ErrRegistryCredentialNotFound) {
 		writeError(w, http.StatusNotFound, "registry credential not found")
 		return
 	} else if err != nil {
@@ -307,6 +308,11 @@ func (rt *Router) handleUpdateRegistryCredential(w http.ResponseWriter, r *http.
 	}
 	if err := validateUpdateRegistryCredentialRequest(req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	// A minted password belongs to the host it was issued for.
+	if current.Preset != "" && req.RegistryHost != current.RegistryHost {
+		writeError(w, http.StatusBadRequest, "registry_host of a preset credential cannot be changed; delete it and add a new one")
 		return
 	}
 	if err := rt.checkRegistryHost(r.Context(), req.RegistryHost); err != nil {

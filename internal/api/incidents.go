@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -24,6 +25,7 @@ type IncidentStore interface {
 	CreateInternalStatusIncident(ctx context.Context, in store.InternalStatusIncident) error
 	GetInternalStatusIncident(ctx context.Context, id string) (store.InternalStatusIncident, error)
 	ListInternalStatusIncidents(ctx context.Context, limit int) ([]store.InternalStatusIncident, error)
+	ListAlertIncidents(ctx context.Context, since time.Time) ([]store.InternalStatusIncident, error)
 	SetStatusIncidentInternalState(ctx context.Context, id, state, by string, at time.Time) error
 	AddInternalIncidentUpdate(ctx context.Context, u store.StatusIncidentUpdate, visibility, author string) error
 	ListIncidentTimeline(ctx context.Context, incidentID string) ([]store.IncidentTimelineEntry, error)
@@ -117,10 +119,15 @@ func (rt *Router) handleListIncidents(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: list incidents failed", err)
 		return
 	}
+	sight, err := rt.incidentSight(r)
+	if err != nil {
+		rt.internalError(w, "api: list incidents: visibility failed", err)
+		return
+	}
 	state := r.URL.Query().Get("state")
 	out := make([]incidentResource, 0, len(list))
 	for _, i := range list {
-		if state == "" || i.InternalState == state {
+		if (state == "" || i.InternalState == state) && rt.incidentReadable(r, sight, i) {
 			out = append(out, toIncidentResource(i))
 		}
 	}
@@ -196,6 +203,26 @@ func (rt *Router) handlePromoteIncident(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusNotFound, "alert rule not found")
 		return
 	}
+	sight, err := rt.incidentSight(r)
+	if err != nil {
+		rt.internalError(w, "api: promote incident: visibility failed", err)
+		return
+	}
+	probe := store.InternalStatusIncident{StatusIncidentInternal: store.StatusIncidentInternal{Source: incidentSourceAlert, SourceRef: incident.AlertRef(rule.ID, rule.App())}}
+	if !rt.incidentReadable(r, sight, probe) {
+		writeError(w, http.StatusNotFound, "alert rule not found")
+		return
+	}
+	// Automatic incidents key on a different ref than promoted ones, so the unique index misses them.
+	open, err := rt.hasOpenRuleIncident(r.Context(), rule.ID)
+	if err != nil {
+		rt.internalError(w, "api: promote incident: list incidents failed", err)
+		return
+	}
+	if open {
+		writeError(w, http.StatusConflict, "this alert already has an open incident")
+		return
+	}
 	if req.Title == "" {
 		req.Title = "Alert: " + rule.Name
 	}
@@ -220,6 +247,17 @@ func (rt *Router) handlePromoteIncident(w http.ResponseWriter, r *http.Request) 
 	}
 	rt.addInternalNote(r, id, "Promoted from alert rule "+rule.Name, now)
 	writeJSON(w, http.StatusCreated, incidentStateResource{ID: id, InternalState: store.IncidentStateTriggered})
+}
+
+func (rt *Router) hasOpenRuleIncident(ctx context.Context, ruleID string) (bool, error) {
+	list, err := rt.incidents.ListAlertIncidents(ctx, time.Now().UTC())
+	if err != nil {
+		return false, err
+	}
+	return slices.ContainsFunc(list, func(i store.InternalStatusIncident) bool {
+		id, _, _ := incident.ParseAlertRef(i.SourceRef)
+		return id == ruleID && i.InternalState != store.IncidentStateResolved
+	}), nil
 }
 
 // addInternalNote is best effort: the state change it records has already been saved.

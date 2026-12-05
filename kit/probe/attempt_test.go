@@ -70,20 +70,23 @@ func TestWithOnAttempt_NeverChangesOutcome(t *testing.T) {
 		calls := 0
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			calls++
-			w.WriteHeader(http.StatusServiceUnavailable)
+			// A fixed number of attempts, so counts do not depend on how loaded the machine is.
+			if calls < 5 {
+				w.WriteHeader(http.StatusServiceUnavailable)
+			}
 		}))
 		return srv, &calls
 	}
 
 	srvA, callsA := newServer()
 	defer srvA.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	errA := New(srvA.Client(), nil, Limits{}).WaitReady(ctx, Target{Addr: hostPort(t, srvA)}, Config{Path: "/", Interval: 20 * time.Millisecond, Timeout: 500 * time.Millisecond})
 
 	srvB, callsB := newServer()
 	defer srvB.Close()
-	ctx2, cancel2 := context.WithTimeout(context.Background(), 150*time.Millisecond)
+	ctx2, cancel2 := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel2()
 	var reported int
 	errB := New(srvB.Client(), nil, Limits{}, WithOnAttempt(func(Attempt) { reported++ })).

@@ -13,13 +13,21 @@ func (rt *Router) projectBuildFull(ctx context.Context, app string, runningApps 
 	if limit <= 0 || rt.apps == nil {
 		return false
 	}
-	project := rt.serviceProject(ctx, app)
+	return projectFull(limit, func(name string) string { return rt.serviceProject(ctx, name) }, app, runningApps)
+}
+
+// projectFull applies the per-project limit over any project lookup, so list views can pass a prebuilt map.
+func projectFull(limit int, projectOf func(string) string, app string, runningApps []string) bool {
+	if limit <= 0 {
+		return false
+	}
+	project := projectOf(app)
 	if project == "" {
 		return false
 	}
 	n := 0
 	for _, name := range runningApps {
-		if rt.serviceProject(ctx, name) == project {
+		if projectOf(name) == project {
 			n++
 		}
 	}

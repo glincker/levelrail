@@ -286,6 +286,33 @@
     "startedBody": "新数据库创建后会出现在列表中。此表格会在完成时更新。",
     "failedTitle": "无法开始恢复。"
   },
+  "pitrPostgres": {
+    "restoreButton": "恢复到指定时间",
+    "title": "将 \"{{name}}\" 恢复到某个时间点",
+    "modeLabel": "恢复方式",
+    "mode": {
+      "new_database": "恢复为新数据库",
+      "in_place": "原地恢复"
+    },
+    "newDescription": "使用 {{name}} 在所选时间的数据创建一个新数据库。{{name}} 不会被改动。",
+    "inPlaceDescription": "这会用所选时间的内容覆盖 {{name}} 的当前数据。此后写入的数据将永久丢失，且无法撤销。",
+    "restoreTo": "恢复到",
+    "window": "可恢复范围：{{start}} 到 {{end}}。",
+    "outside": "该时间超出了可恢复范围。",
+    "replayFrom": "从 {{when}} 的基础备份开始重放。",
+    "noBackup": "该时间及之前没有成功的基础备份。",
+    "newName": "新数据库名称",
+    "newNameHint": "新数据库在数据填充完成前保持停止。复制的角色沿用源库密码。",
+    "confirmLabel": "输入 \"{{name}}\" 以确认",
+    "cancel": "取消",
+    "submitNew": "恢复到新数据库",
+    "submitInPlace": "恢复数据库",
+    "submitting": "正在启动...",
+    "startedTitle": "时间点恢复已开始。",
+    "startedBody": "完成后此列表会自动更新。",
+    "startedNewBody": "{{name}} 在填充完成前保持停止。完成后列表会更新。",
+    "failedTitle": "无法启动恢复。"
+  },
   "majorUpgrade": {
     "checkGo": "可以升级:存在较新的恢复点。",
     "checkNoGo": "暂不可升级:请先解决下列问题。",
@@ -951,7 +978,13 @@
     "none": "无",
     "schedule": "备份计划",
     "notScheduled": "未设置计划",
-    "details": "详情"
+    "details": "详情",
+    "asleep": "休眠中",
+    "asleepHint": "因休眠而停止。唤醒之前客户端连接会被拒绝。",
+    "unknown": "暂无状态",
+    "unknownHint": "尚无健康检查报告，状态未知。",
+    "lastChange": "最近变更：",
+    "noChange": "尚未报告任何变更。"
   },
   "quickActions": {
     "label": "快捷操作",
@@ -1483,7 +1516,8 @@
       "healthy": "健康",
       "attention": "需要处理",
       "reconciling": "协调中",
-      "stopped": "已停止"
+      "stopped": "已停止",
+      "asleep": "休眠中"
     },
     "emptyTitle": "没有数据库匹配这些筛选条件",
     "emptyBody": "试试其他搜索词、引擎或状态，或清除筛选以查看所有数据库。",
@@ -1708,5 +1742,44 @@
     "cloudSoon": "即将推出",
     "hosted": "已有的托管数据库",
     "hostedAction": "连接"
+  },
+  "sleep": {
+    "title": "数据库休眠",
+    "state": {
+      "awake": "运行中",
+      "asleep": "休眠中",
+      "stopped": "已停止"
+    },
+    "hint": {
+      "awake": "正在运行。休眠后将保持停止，直到有人唤醒。",
+      "asleep": "唤醒之前，客户端连接会被拒绝。",
+      "stopped": "已手动停止，无需唤醒。"
+    },
+    "since": "开始于",
+    "sleep": "休眠",
+    "sleepPending": "正在休眠...",
+    "wake": "唤醒",
+    "waking": "正在唤醒...",
+    "wakeNamed": "唤醒 {{name}}",
+    "sleepToast": "{{name}} 已休眠。",
+    "wakeToast": "正在唤醒 {{name}}。",
+    "blockedTitle": "当前无法休眠的原因",
+    "confirmTitle": "要让 {{name}} 休眠吗？",
+    "confirmRefused": "休眠期间，客户端连接会被拒绝。",
+    "confirmKept": "数据会保留。唤醒后即可重新接受连接。",
+    "loadError": "无法获取休眠状态：{{message}}",
+    "listTitle": "休眠中的数据库",
+    "blocker": {
+      "database_stopped": "数据库已经停止。",
+      "linked_apps_running": "有正在运行的应用在使用此数据库，包括你无权查看的应用。",
+      "linked_apps_unverified": "部分正在运行的应用无法确认是否连接到此数据库。",
+      "pooler_enabled": "连接池已启用，请先关闭。",
+      "dependent_database_busy": "此数据库的某个分支仍在创建、重置或提升中。",
+      "protected_environment": "它位于受保护的环境中。",
+      "restore_running": "正在恢复。",
+      "import_or_restore_running": "正在导入或恢复。",
+      "upgrade_running": "正在升级版本。",
+      "backup_running": "正在备份。"
+    }
   }
 }

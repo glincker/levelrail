@@ -6,15 +6,73 @@ description: Receive OpenTelemetry traces from your apps, keep them on the node 
 
 Your apps send spans to the control plane over OTLP/HTTP, and the dashboard shows each trace as a waterfall next to the app's logs and metrics. Nothing is shipped anywhere else, and nothing is stored until you turn tracing on for an app.
 
-## Turn it on
+## Turn it on with one switch
 
-In the dashboard, open the app, then **Observe, Traces**, and choose **Turn on tracing**. Or:
+In the dashboard, open the app, then **Observe, Traces**. The card shows a preview of what will be set, then one switch applies it. Or:
+
+```bash
+levelrail-cli apps tracing preview web
+levelrail-cli apps tracing on web
+```
+
+Turning it on:
+
+1. writes the variables below as app env, with the header (which carries the ingest key) as an app secret
+2. creates an ingest key if the app has none, and reuses an existing one
+3. redeploys the current image, through the same gates as any deploy
+
+| Variable | Value |
+| --- | --- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `https://cp.example.com/api/v1/otlp` |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` |
+| `OTEL_EXPORTER_OTLP_HEADERS` | `Authorization=Bearer <key>` (secret) |
+| `OTEL_SERVICE_NAME` | the app name |
+| `OTEL_DENO` | `true`, only for Deno |
+
+A variable the app already gets from anywhere (app env, secret, vault reference, linked database or bucket, or organization, project and environment shared env) is left alone. If an exporter endpoint or header variable is already set, the switch refuses to turn on, so neither your credential nor the ingest key is sent to the wrong place. A `grpc` protocol, a static site and an environment that only accepts secret references also block it. Variables baked into the image are not visible to the control plane.
+
+The endpoint host is the one you used to reach the control plane. If your containers reach it under another name, pass it: `--endpoint http://cp.internal:8080/api/v1/otlp`.
+
+### Permissions
+
+The preview needs read access to the app. Turning the switch on or off needs both `write:sensitive` and `deploy`. A protected app refuses it. In a protected environment pass `--confirm`: the variables are saved and the redeploy waits for a deploy approval. If the redeploy is refused (freeze, policy, a running deploy), the variables are put back.
+
+### Turn it off
+
+```bash
+levelrail-cli apps tracing off web
+```
+
+This removes only the variables the switch wrote and that still hold the value it wrote, removes the ingest key if the switch created it, and redeploys. Anything you changed afterwards stays and is listed in the result.
+
+### Have spans arrived
+
+Once on, the card and `apps tracing preview web` say whether any span has been received since the switch was turned on. If none, send a request through the app first.
+
+## Which runtimes need an SDK
+
+Environment variables only configure an exporter. Something in the app has to create the spans.
+
+| Runtime | With the switch alone |
+| --- | --- |
+| Deno 2.4 or newer | Traced automatically through `OTEL_DENO=true` |
+| Node.js | Needs a package, for example `@opentelemetry/auto-instrumentations-node` loaded with `NODE_OPTIONS`. The switch does not set `NODE_OPTIONS`: without the package the app would not start |
+| Python | Needs `opentelemetry-distro` and the OTLP exporter, and the start command wrapped in `opentelemetry-instrument` |
+| Java | Needs the OpenTelemetry Java agent jar in the image (then set `JAVA_TOOL_OPTIONS`), or an SDK |
+| .NET | Needs the OpenTelemetry packages or the automatic instrumentation files in the image |
+| Go, Rust, Ruby, PHP, Bun, Elixir | Needs an SDK or extension in the app |
+
+An app that already includes an SDK configured from the standard variables starts sending with the switch alone. The runtime is detected from the last build or an official base image name, and `--runtime` overrides it.
+
+## Set it up by hand
+
+To manage the variables yourself, create only the key:
 
 ```bash
 levelrail-cli apps tracing enable web
 ```
 
-You get an ingest key and three environment variables. The key is shown once:
+You get an ingest key and the environment variables. The key is shown once:
 
 ```
 OTEL_EXPORTER_OTLP_ENDPOINT=https://cp.example.com/api/v1/otlp
@@ -23,8 +81,6 @@ OTEL_SERVICE_NAME=web
 ```
 
 Set them on the app, redeploy, and use any OpenTelemetry SDK with its OTLP/HTTP exporter (`http/protobuf` or `http/json`). gRPC is not accepted on this endpoint.
-
-The endpoint host is the one you used to reach the control plane. If your containers reach it under another name, replace the host in `OTEL_EXPORTER_OTLP_ENDPOINT`.
 
 ## What is stored
 
@@ -41,15 +97,18 @@ Spans belong to the app whose key sent them, whatever `service.name` says. One e
 
 - **Dashboard**: Observe, Traces lists traces newest first, filters by window, minimum duration and errors only, and opens a waterfall.
 - **CLI**: `levelrail-cli apps traces list web --errors --min-ms 250`, then `levelrail-cli apps traces get web <trace-id>` for the tree.
-- **API**: `GET /api/v1/apps/{name}/traces` and `GET /api/v1/apps/{name}/traces/{id}`.
+- **API**: `GET /api/v1/apps/{name}/traces` and `GET /api/v1/apps/{name}/traces/{id}`. The switch is `GET`, `POST` and `DELETE /api/v1/apps/{name}/tracing/switch`.
 
 ## Keys
 
 | Action | Command |
 | --- | --- |
+| Switch on or off (variables and redeploy) | `levelrail-cli apps tracing on <app>`, `levelrail-cli apps tracing off <app>` |
 | Create or rotate | `levelrail-cli apps tracing enable <app>` |
 | Check | `levelrail-cli apps tracing status <app>` |
 | Turn off | `levelrail-cli apps tracing disable <app>` |
+
+Rotating the key of a switched on app leaves its header stale. The card says so, and turning it on again updates the variable.
 
 A key works for exactly one app and can only write spans. It is stored encrypted, a rotation takes effect within a minute, and turning tracing off makes the app's exporter get `401`.
 

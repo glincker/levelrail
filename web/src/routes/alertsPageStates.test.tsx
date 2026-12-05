@@ -12,6 +12,11 @@ vi.mock('@tanstack/react-router', async (orig) => ({
   Link: ({ children }: { children?: React.ReactNode }) => (
     <a href="/">{children}</a>
   ),
+  useRouterState: ({
+    select,
+  }: {
+    select: (s: { location: { searchStr: string } }) => unknown
+  }) => select({ location: { searchStr: '' } }),
 }))
 
 const i18n = i18next.createInstance()

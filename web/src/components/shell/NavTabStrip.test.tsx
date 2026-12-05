@@ -109,6 +109,7 @@ describe('NavTabStrip', () => {
       'Kubernetes',
       'Cloud providers',
       'Bootstrap scripts',
+      'Updates',
     ])
     expect(current()).toEqual(['Bootstrap scripts'])
   })

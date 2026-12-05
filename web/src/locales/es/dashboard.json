@@ -191,6 +191,7 @@
     }
   },
   "strip": {
+    "unchecked": "No se pudo comprobar todo, el estado es desconocido",
     "nodeOffline_one": "El nodo {{names}} está sin conexión",
     "nodeOffline_other": "{{count}} nodos sin conexión: {{names}}",
     "nodeOfflineSince": "desde",
@@ -458,5 +459,8 @@
       "turnOff": "Desactivar",
       "copy": "Copiar comando"
     }
+  },
+  "staleData": {
+    "showing": "No se pudo actualizar. Se muestran datos del {{time}}."
   }
 }

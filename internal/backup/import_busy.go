@@ -18,12 +18,25 @@ func MarkImport(app string) func() {
 	importMu.Lock()
 	importApps[app]++
 	importMu.Unlock()
-	return func() {
-		importMu.Lock()
-		defer importMu.Unlock()
-		if importApps[app]--; importApps[app] <= 0 {
-			delete(importApps, app)
-		}
+	return func() { clearImport(app) }
+}
+
+// TryMarkImport marks app only when nothing else holds it, checking and marking in one step.
+func TryMarkImport(app string) (func(), bool) {
+	importMu.Lock()
+	defer importMu.Unlock()
+	if importApps[app] > 0 {
+		return nil, false
+	}
+	importApps[app]++
+	return func() { clearImport(app) }, true
+}
+
+func clearImport(app string) {
+	importMu.Lock()
+	defer importMu.Unlock()
+	if importApps[app]--; importApps[app] <= 0 {
+		delete(importApps, app)
 	}
 }
 

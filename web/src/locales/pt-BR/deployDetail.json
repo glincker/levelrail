@@ -462,5 +462,37 @@
       "unknown": "Aguardando",
       "warning": "Aviso"
     }
+  },
+  "repair": {
+    "title": "Reparo assistido",
+    "intro": "Receba propostas de correção tipadas para esta implantação com falha. Nada muda até você aprovar uma.",
+    "start": "Iniciar reparo",
+    "close": "Encerrar reparo",
+    "attempts": "{{used}} de {{max}} tentativas usadas",
+    "review": "Revisar",
+    "hide": "Ocultar",
+    "manual": "Apenas orientação",
+    "approve": "Aprovar e reimplantar",
+    "applying": "Aplicando...",
+    "valueFor": "Valor para {{field}}",
+    "hidden": "(oculto)",
+    "confirmProtected": "Solicitar aprovação de implantação se o ambiente for protegido",
+    "overrideReason": "Motivo para implantar durante o congelamento",
+    "status": {
+      "open": "Aguardando aprovação",
+      "applying": "Aplicando",
+      "awaiting_approval": "Aguardando aprovação da implantação",
+      "verifying": "Verificando",
+      "fixed": "Corrigido",
+      "exhausted": "Não corrigido, limite de tentativas atingido",
+      "closed": "Encerrado"
+    },
+    "outcome": {
+      "pending": "em andamento",
+      "fixed": "corrigido",
+      "still_failing": "ainda falhando",
+      "blocked": "bloqueado",
+      "unverified": "não verificado"
+    }
   }
 }

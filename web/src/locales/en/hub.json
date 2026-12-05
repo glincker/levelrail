@@ -1,6 +1,6 @@
 {
   "title": "Hub",
-  "description": "Recent deploys, pipeline runs and build nodes in one view.",
+  "description": "What is running, what is waiting and why, and what changed recently.",
   "filters": {
     "label": "Filter the hub",
     "app": "App",
@@ -73,5 +73,70 @@
   "jobs": {
     "toggle": "Jobs ({{count}})",
     "label": "Jobs of {{app}}"
+  },
+  "views": {
+    "label": "Hub view",
+    "queue": "Queue",
+    "recent": "Recent",
+    "runners": "Runners"
+  },
+  "queue": {
+    "title": "Queue",
+    "summary": "{{running}} running, {{waiting}} waiting, {{used}} of {{total}} build slots in use.",
+    "held": "The build queue is held.",
+    "truncated": "Only part of the unfinished work is listed.",
+    "empty": "Nothing is running or waiting",
+    "emptyDescription": "Builds, deploys and pipeline jobs show up here while they are unfinished.",
+    "noMatch": "No work matches these filters",
+    "cancel": "Cancel",
+    "until": "until {{time}}",
+    "type": {
+      "build": "Build",
+      "deploy": "Deploy",
+      "pipeline_run": "Pipeline run",
+      "pipeline_job": "Pipeline job"
+    },
+    "state": {
+      "running": "Running",
+      "waiting": "Waiting"
+    },
+    "blocker": {
+      "slot": "Waiting for a build slot",
+      "project_slot": "Waiting for a project build slot",
+      "memory_pressure": "Held by memory pressure",
+      "queue_paused": "Build queue is held",
+      "freeze": "Freeze window",
+      "approval": "Waiting for approval",
+      "runner": "Waiting for a runner",
+      "app_busy": "Behind this app's current deploy",
+      "concurrency": "Behind another run in its concurrency group",
+      "dependency": "Waiting for earlier jobs",
+      "held": "Held",
+      "starting": "Starting"
+    },
+    "filters": {
+      "blocker": "Blocker",
+      "project": "Project",
+      "all": "All"
+    },
+    "confirm": {
+      "title": "Cancel work on {{app}}?",
+      "deploy": "The deploy stops. One that already took traffic cannot be canceled.",
+      "pipeline": "The run or job is canceled, along with jobs that depend on it.",
+      "confirm": "Cancel it",
+      "keep": "Keep running"
+    }
+  },
+  "runners": {
+    "status": {
+      "ready": "Ready",
+      "busy": "Busy",
+      "offline": "Offline",
+      "draining": "Draining",
+      "pressure": "Under pressure"
+    },
+    "jobs_one": "{{count}} pipeline job",
+    "jobs_other": "{{count}} pipeline jobs",
+    "pressure": "Pressure: {{level}}"
   }
 }

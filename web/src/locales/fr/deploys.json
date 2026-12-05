@@ -986,5 +986,32 @@
       "health_liveness_timeout": "Délai de liveness",
       "health_liveness_failures": "Seuil d échecs de liveness"
     }
+  },
+  "delivery": {
+    "title": "Métriques de livraison",
+    "window": "Période",
+    "unknown": "Inconnu",
+    "failed": "Impossible de charger les métriques de livraison.",
+    "truncated": "Les anciens déploiements sont exclus. Décompte depuis le {{date}}.",
+    "samples_one": "{{count}} échantillon",
+    "samples_other": "{{count}} échantillons",
+    "perDay": "{{value}} par jour",
+    "frequency": "Fréquence de déploiement",
+    "leadTime": "Délai de livraison",
+    "failureRate": "Taux d’échec des changements",
+    "restore": "Délai de rétablissement",
+    "windows": {
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "90d": "90 jours"
+    },
+    "reason": {
+      "no_finished_deploys": "Aucun déploiement terminé",
+      "not_enough_samples": "Pas assez d’échantillons",
+      "commit_time_unknown": "Heure du commit non enregistrée",
+      "no_failures": "Aucun changement en échec",
+      "not_restored_yet": "Pas encore rétabli",
+      "window_too_short": "Période trop courte"
+    }
   }
 }

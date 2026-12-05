@@ -73,6 +73,7 @@ func managerNamespaceMethods(t *testing.T) map[string]nsMethod {
 // namespaceAllowlist names the call sites whose namespace is not routed through the reserved name guard, each with why it is safe.
 // Key is "path under internal:function".
 var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, not credentials
+	"dbsleep/links.go:secret":                                            "app names are checked in indirect; the other namespaces are control plane shared env layers",
 	"api/app_health_score.go:healthScoreSecrets":                         "called from a handler that refuses a reserved app name first (refuseReservedApp or loadRevealApp)",
 	"api/app_import_run.go:rollbackAppImportItem":                        "acts only on a live app this import session created (label import/session equals the session id)",
 	"api/apps_compose.go:flush":                                          "REVIEW: app or service scoped, creation names go through the store name guard; this site has no own guard",

@@ -143,8 +143,8 @@
     "notifyDeviceLoginExpired": "CLI 登录过期时通知",
     "notifyDeviceLoginExpiredHint": "登录请求超时未获批时,只发送链接,绝不发送验证码。",
     "interactiveApprovalsWarning": "此渠道中的任何人,包括请求部署的人,都可以在聊天中批准受保护的部署。只有 root 用户可以开启此功能或更改其密钥和 webhook。",
-    "messageTemplate": "Message text",
-    "messageTemplateHint": "Replaces the text of deploy and alert messages. Variables: {{app}}, {{author}}, {{commit}}, {{url}}, {{status}}, {{image}}, {{error}}, {{rule}}, {{resource}}, {{value}}. Leave empty for the default message."
+    "messageTemplate": "消息文本",
+    "messageTemplateHint": "替换部署和告警的聊天及邮件消息文本。通用 Webhook 保持 JSON 格式。变量：{{app}}, {{author}}, {{commit}}, {{url}}, {{status}}, {{image}}, {{error}}, {{rule}}, {{resource}}, {{value}}。留空则使用默认消息。"
   },
   "setup": {
     "title_other": "待处理的设置与加固({{count}})",

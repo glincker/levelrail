@@ -23,7 +23,7 @@ func TestSummarizeBackups(t *testing.T) {
 	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
 	health := []backup.ResourceHealth{
 		{LastBackup: &backup.HealthBackup{At: "2026-12-01T10:00:00Z"}, LastDrill: &backup.DrillSummary{At: "2026-11-30T00:00:00Z", Status: "passed"}},
-		{LastBackup: &backup.HealthBackup{At: "2026-11-29T12:00:00Z"}, LastAttempt: &backup.HealthBackup{At: "2026-12-01T03:00:00Z", Status: store.BackupStatusFailed}},
+		{LastBackup: &backup.HealthBackup{At: "2026-11-29T12:00:00Z"}, LastFinished: &backup.HealthBackup{At: "2026-12-01T03:00:00Z", Status: store.BackupStatusFailed}},
 		{},
 	}
 	got := summarizeBackups(backup.CoverageSummary{Total: 3, Protected: 2, Unprotected: 1}, health, now)

@@ -39,6 +39,8 @@ type Config struct {
 	Timeout time.Duration
 	// MaxDatabases caps per-database rows and size series.
 	MaxDatabases int
+	// LongQuery is how long an active statement must run to be counted.
+	LongQuery time.Duration
 	// SizeEvery is the least time between size scans; 0 scans on every sample.
 	SizeEvery time.Duration
 	// MaxOutputBytes caps the script output read back; 0 derives it from MaxDatabases.
@@ -48,6 +50,7 @@ type Config struct {
 const (
 	minTimeout          = time.Second
 	defaultMaxDatabases = 20
+	defaultLongQuery    = time.Minute
 	maxDatabasesCeiling = 200
 	// bytesPerRow is a generous size for one output line, used to derive the output cap.
 	bytesPerRow = 256
@@ -59,6 +62,9 @@ const (
 func (c Config) normalize() Config {
 	if c.Timeout < minTimeout {
 		c.Timeout = minTimeout
+	}
+	if c.LongQuery < time.Second {
+		c.LongQuery = defaultLongQuery
 	}
 	if c.MaxDatabases <= 0 {
 		c.MaxDatabases = defaultMaxDatabases
@@ -215,7 +221,7 @@ func (c *Collector) sizeValues(ctx context.Context, cfg Config, t Target, ms int
 
 func (c *Collector) collectOne(ctx context.Context, cfg Config, t Target) {
 	ms := int(cfg.Timeout.Milliseconds())
-	raw, err := c.run(ctx, cfg, t, psqlCommand(ms, scalarSQL(cfg.MaxDatabases)))
+	raw, err := c.run(ctx, cfg, t, psqlCommand(ms, scalarSQL(cfg.MaxDatabases, int(cfg.LongQuery.Seconds()))))
 	if err != nil {
 		c.fail(t.Name, err)
 		return
@@ -231,7 +237,11 @@ func (c *Collector) collectOne(ctx context.Context, cfg Config, t Target) {
 	c.prev[t.Name] = res.Rows
 	c.mu.Unlock()
 	if had {
-		vals = append(vals, counterDeltas(prev, res.Rows)...)
+		deltas := counterDeltas(prev, res.Rows)
+		vals = append(vals, deltas...)
+		if pct, ok := cacheHitPercent(deltas); ok {
+			vals = append(vals, metricValue{Metric: telemetry.MetricDBCacheHitPct, Value: pct})
+		}
 	}
 	vals = append(vals, c.sizeValues(ctx, cfg, t, ms)...)
 	ts := c.now()

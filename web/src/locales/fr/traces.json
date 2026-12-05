@@ -2,7 +2,7 @@
   "title": "Traces",
   "subtitle": "Spans que votre app envoie via OpenTelemetry, stockés sur ce node pendant la période de rétention des logs.",
   "setup": {
-    "title": "Envoyer des traces depuis cette app",
+    "title": "Configuration manuelle",
     "off": "Le traçage est désactivé. Activez-le pour obtenir une clé d'ingestion et les variables d'environnement pour votre SDK OpenTelemetry.",
     "on": "Le traçage est activé. Pointez l'exportateur OTLP/HTTP de votre SDK vers ce control plane.",
     "enable": "Activer le traçage",
@@ -48,5 +48,61 @@
     "error": "Erreur",
     "attributes": "Attributs",
     "none": "Aucun attribut."
+  },
+  "switch": {
+    "title": "Traces en un seul interrupteur",
+    "description": "Définit les variables OpenTelemetry sur cette application, enregistre la clé comme secret et redéploie. Vos valeurs ne sont jamais écrasées.",
+    "on": "L'interrupteur de traces est activé",
+    "off": "L'interrupteur de traces est désactivé",
+    "working": "Application et redéploiement...",
+    "confirm": "Cet environnement est protégé : demander une approbation de déploiement",
+    "runtime": "Environnement d'exécution",
+    "detect": "Détecté : {{runtime}}",
+    "unknown": "inconnu",
+    "preview": "Aperçu : ce que l'activation définit",
+    "variables": "Variables",
+    "secret": "secret",
+    "state": {
+      "will_add": "Sera ajoutée",
+      "added": "Ajoutée par l'interrupteur",
+      "user_set": "La vôtre, inchangée"
+    },
+    "arrived": "Des spans arrivent",
+    "waiting": "Aucun span pour l'instant",
+    "lastSpan": "Dernier span {{time}}",
+    "waitingHint": "Rien reçu depuis {{time}}. Envoyez une requête à l'application.",
+    "pendingRedeploy": "Les variables ont changé et l'application n'a pas encore été redéployée.",
+    "update": "Mettre à jour les variables et redéployer",
+    "loadError": "Impossible de charger l'interrupteur de traces : {{message}}",
+    "onToast": "Interrupteur de traces activé",
+    "offToast": "Interrupteur de traces désactivé",
+    "kept": "Conservées car vous les avez modifiées : {{keys}}",
+    "redeploy": {
+      "started": "Un redéploiement a démarré.",
+      "pending_approval": "Le redéploiement attend une approbation.",
+      "not_deployed": "L'application n'a pas encore d'image, cela s'appliquera au premier déploiement.",
+      "unchanged": "Rien à changer, pas de redéploiement."
+    },
+    "note": {
+      "deno": "Deno 2.4 ou plus récent trace HTTP tout seul avec ces variables. Aucun SDK nécessaire.",
+      "node": "Node.js a encore besoin d'un paquet OpenTelemetry dans l'application, par exemple @opentelemetry/auto-instrumentations-node chargé via NODE_OPTIONS.",
+      "python": "Python a encore besoin d'opentelemetry-distro et de l'exportateur OTLP, avec la commande de démarrage lancée via opentelemetry-instrument.",
+      "java": "Java a encore besoin du jar de l'agent Java OpenTelemetry dans l'image, ou d'un SDK dans le code.",
+      "dotnet": ".NET a encore besoin des paquets OpenTelemetry, ou des fichiers d'instrumentation automatique dans l'image.",
+      "compiled": "Les applications compilées ont encore besoin du SDK OpenTelemetry dans le code.",
+      "other": "Cet environnement d'exécution a encore besoin d'un SDK ou d'une extension OpenTelemetry dans l'application.",
+      "unknown": "Environnement d'exécution inconnu. Sans SDK OpenTelemetry dans l'application, aucun span ne sera envoyé."
+    },
+    "issue": {
+      "exporter_configured": "L'application configure déjà son propre exportateur. Retirez ces variables pour utiliser l'interrupteur.",
+      "grpc_protocol": "Le protocole de l'exportateur est grpc, seul OTLP sur HTTP est accepté.",
+      "static_site": "Un site statique n'a aucun processus en cours pour envoyer des traces.",
+      "secret_policy": "Cet environnement n'autorise que des références de secrets, la clé ne peut pas être enregistrée.",
+      "sdk_disabled": "OTEL_SDK_DISABLED vaut true, le SDK n'envoie rien.",
+      "exporter_none": "OTEL_TRACES_EXPORTER vaut none, aucune trace n'est exportée.",
+      "loopback_endpoint": "Le point de terminaison est une adresse de bouclage inaccessible au conteneur. Saisissez une adresse joignable.",
+      "header_changed": "OTEL_EXPORTER_OTLP_HEADERS a été modifiée ou supprimée après son ajout.",
+      "stale_key": "La clé d'ingestion a été renouvelée ou supprimée. Mettez à jour les variables."
+    }
   }
 }

@@ -38,6 +38,8 @@ type StartOptions struct {
 	Isolation string
 	// PRNumber is the pull request the run reports to, 0 otherwise.
 	PRNumber int
+	// RerunNote records why an earlier run is repeated.
+	RerunNote string
 }
 
 // ErrInvalidInput marks a run request the pipeline's declared inputs reject.
@@ -67,7 +69,7 @@ func (e *Engine) Start(ctx context.Context, p store.Pipeline, opt StartOptions) 
 		ID: e.cfg.NewID(), PipelineID: p.ID, AppName: p.AppName, TriggerKind: opt.Trigger, TriggerActor: opt.Actor,
 		Ref: opt.Ref, CommitSHA: opt.SHA, InputsJSON: string(inputsJSON), Definition: p.YAML, CreatedAt: e.cfg.Now(),
 		TriggerPayload: string(opt.Payload), TriggerContentType: opt.PayloadContentType,
-		Isolation: runIsolation(def, opt), PRNumber: opt.PRNumber,
+		Isolation: runIsolation(def, opt), PRNumber: opt.PRNumber, RerunNote: opt.RerunNote,
 	}
 	if opt.Hold != "" {
 		run.HoldState, run.HoldReason, run.Reason = store.HoldPending, opt.Hold, holdReason(opt.Hold)
@@ -134,7 +136,7 @@ func (e *Engine) Rerun(ctx context.Context, runID, actor string, p store.Pipelin
 		Hold:    InheritedHold(old),
 		Trigger: trig, Actor: actor, Ref: old.Ref, SHA: old.CommitSHA, Inputs: inputs,
 		Payload: []byte(old.TriggerPayload), PayloadContentType: old.TriggerContentType,
-		Isolation: isolation, PRNumber: prNumber,
+		Isolation: isolation, PRNumber: prNumber, RerunNote: fmt.Sprintf("rerun of run #%d", old.Number),
 	})
 }
 

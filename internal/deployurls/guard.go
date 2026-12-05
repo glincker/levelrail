@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -62,6 +63,14 @@ func (g *Guard) NoteUnready(ctx context.Context, service string) (retained, stop
 	}
 	if err := g.Store.UpdateServiceSuspended(ctx, service, true); err != nil {
 		return true, false, fmt.Errorf("suspend retained deploy %q: %w", service, err)
+	}
+	// A stale sleep mark would let a request wake the copy that just gave up.
+	if sl, ok := g.Store.(interface {
+		SetAppSleeping(ctx context.Context, serviceName string, sleeping bool, now time.Time) error
+	}); ok {
+		if err := sl.SetAppSleeping(ctx, service, false, time.Now()); err != nil {
+			return true, true, fmt.Errorf("clear sleep of retained deploy %q: %w", service, err)
+		}
 	}
 	g.NoteReady(service)
 	return true, true, nil

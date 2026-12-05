@@ -85,12 +85,20 @@ var pitrWipeAndExtractCmd = []string{"sh", "-c", fmt.Sprintf(
 // path. Postgres deletes recovery.signal itself once recovery
 // completes.
 func (r *ContainerPITRRestorer) writeRecoveryConfig(ctx context.Context, helperID string, targetTime time.Time) error {
+	return writePITRRecoveryFiles(ctx, r.Runtime, helperID, pitrRecoveryConf(postgresWALArchivePath, targetTime))
+}
+
+// pitrRecoveryConf renders the recovery settings reading WAL from walDir.
+func pitrRecoveryConf(walDir string, targetTime time.Time) string {
 	// "+00", not "Z": the exact format Postgres's own now() prints and
 	// accepts back for recovery_target_time.
-	conf := fmt.Sprintf(
+	return fmt.Sprintf(
 		"restore_command = 'cp %s/%%f %%p'\nrecovery_target_time = '%s+00'\nrecovery_target_action = 'promote'\nrecovery_target_timeline = 'latest'\n",
-		postgresWALArchivePath, targetTime.UTC().Format("2006-01-02 15:04:05.999999"),
+		walDir, targetTime.UTC().Format("2006-01-02 15:04:05.999999"),
 	)
+}
+
+func writePITRRecoveryFiles(ctx context.Context, rt docker.Runtime, helperID, conf string) error {
 	confPath := volumeMountPath + "/" + pitrConfFile
 	autoConfPath := volumeMountPath + "/postgresql.auto.conf"
 	signalPath := volumeMountPath + "/recovery.signal"
@@ -100,7 +108,7 @@ func (r *ContainerPITRRestorer) writeRecoveryConfig(ctx context.Context, helperI
 		postgresContainerUID, postgresContainerGID, confPath, signalPath, autoConfPath,
 	)}
 
-	rc, err := r.Runtime.ExecWithInput(ctx, helperID, cmd, strings.NewReader(conf))
+	rc, err := rt.ExecWithInput(ctx, helperID, cmd, strings.NewReader(conf))
 	if err != nil {
 		return fmt.Errorf("write recovery config: %w", err)
 	}

@@ -51,6 +51,7 @@
     "parameters": "Paramètres",
     "noParameters": "Aucun paramètre n'a été défini.",
     "payload": "Corps du webhook",
+    "rerun": "Relance",
     "payloadValue": "{{size}} ({{type}}), disponible pour les jobs sous PIPELINE_WEBHOOK_PAYLOAD, jamais exécuté"
   },
   "failure": {
@@ -288,5 +289,37 @@
     "skipped": "{{value}} ignorés",
     "truncated": "Ces résultats sont incomplets, car une limite de rapport a été atteinte.",
     "noDetail": "Aucun message d'échec n'a été conservé."
+  },
+  "testHistory": {
+    "title": "Historique des tests : {{name}}",
+    "back": "Retour au pipeline",
+    "latestRun": "Évalué par rapport à l'exécution #{{run}}.",
+    "list": "Liste des tests",
+    "all": "Tous",
+    "flaky": "Instables",
+    "newFailures": "Nouveaux échecs",
+    "q": "Rechercher des tests",
+    "job": "Job",
+    "ref": "Branche ou ref",
+    "newBadge": "Nouvel échec",
+    "counts": "{{passed}} réussis, {{failed}} échoués, {{skipped}} ignorés",
+    "ms": "{{value}} ms",
+    "range": "{{from}} à {{to}} sur {{total}}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "empty": "Aucun test ne correspond.",
+    "truncated": "Seuls les résultats les plus récents ont été lus. Les plus anciens sont omis.",
+    "detail": "Détail du test",
+    "close": "Fermer",
+    "lastPass": "Dernière réussite à l'exécution #{{run}} ({{sha}})",
+    "newestResults": "Les {{shown}} résultats les plus récents sur {{total}}.",
+    "mixed": "réussi et échoué",
+    "open": "Historique des tests",
+    "status": {
+      "passed": "Réussi",
+      "failed": "Échoué",
+      "errored": "Erreur",
+      "skipped": "Ignoré"
+    }
   }
 }

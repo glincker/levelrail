@@ -20,6 +20,8 @@ func (rt *Router) registerGitProviderRoutes(mux *http.ServeMux) {
 	// browser navigations; the session cookie is implicitly root.
 	//
 	// Repo and branch listing is AbilityReadSensitive; use-as-source is AbilityWriteSensitive like git-source.
+	// App webhook: unauthenticated because GitHub cannot present a session; the App's HMAC signature stands in.
+	mux.HandleFunc("POST /api/v1/github-app/webhook", rt.handleGitHubAppWebhook)
 	mux.HandleFunc("GET /api/v1/github-app", rt.requireAbility(AbilityRoot, rt.handleGetGitHubAppStatus))
 	mux.HandleFunc("DELETE /api/v1/github-app", rt.requireAbility(AbilityRoot, rt.handleDisconnectGitHubApp))
 	mux.HandleFunc("PUT /api/v1/github-app/manual", rt.requireAbility(AbilityRoot, rt.handleConnectGitHubAppManually))

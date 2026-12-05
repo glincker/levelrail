@@ -642,6 +642,15 @@ func (rt *Router) handleDeleteStatusIncident(w http.ResponseWriter, r *http.Requ
 	if !rt.statusPageReady(w) {
 		return
 	}
+	// Unpublished internal incidents are not addressable here, whatever the caller's sight.
+	if _, err := rt.statusPage.GetPublicStatusIncident(r.Context(), r.PathValue("id")); err != nil {
+		if errors.Is(err, store.ErrStatusIncidentNotFound) {
+			writeError(w, http.StatusNotFound, "incident not found")
+			return
+		}
+		rt.internalError(w, "api: delete status incident: load failed", err)
+		return
+	}
 	if err := rt.statusPage.DeleteStatusIncident(r.Context(), r.PathValue("id")); err != nil {
 		if errors.Is(err, store.ErrIncidentPostmortemPublished) {
 			writeError(w, http.StatusConflict, "this incident has a published postmortem and is kept")

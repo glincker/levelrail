@@ -302,6 +302,9 @@ have individually, applied to the whole project at once. Never aborts on
 one failure; the result reports which resources succeeded and which
 failed.
 
+A project with databases also needs the write:sensitive ability; without it
+the request is refused with 403 and nothing changes.
+
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
@@ -395,6 +398,9 @@ suspended flag, the same effect "%[1]s apps start"/"%[1]s databases start"
 have individually, applied to the whole project at once. Never aborts on
 one failure; the result reports which resources succeeded and which
 failed.
+
+A project with databases also needs the write:sensitive ability; without it
+the request is refused with 403 and nothing changes.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

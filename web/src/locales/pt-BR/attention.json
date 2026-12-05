@@ -166,8 +166,8 @@
     "notifyDeviceLoginExpired": "Notificar quando um login da CLI expirar",
     "notifyDeviceLoginExpiredHint": "Envia somente um link, nunca o código, quando uma solicitação de login esgota o tempo sem aprovação.",
     "interactiveApprovalsWarning": "Qualquer pessoa neste canal, inclusive quem solicitou o deploy, pode aprovar um deploy protegido pelo chat. Somente um usuário root pode ativar isto ou alterar o segredo ou o webhook.",
-    "messageTemplate": "Message text",
-    "messageTemplateHint": "Replaces the text of deploy and alert messages. Variables: {{app}}, {{author}}, {{commit}}, {{url}}, {{status}}, {{image}}, {{error}}, {{rule}}, {{resource}}, {{value}}. Leave empty for the default message."
+    "messageTemplate": "Texto da mensagem",
+    "messageTemplateHint": "Substitui o texto das mensagens de chat e e-mail sobre deploys e alertas. Webhooks genéricos mantêm o formato JSON. Variáveis: {{app}}, {{author}}, {{commit}}, {{url}}, {{status}}, {{image}}, {{error}}, {{rule}}, {{resource}}, {{value}}. Deixe vazio para usar a mensagem padrão."
   },
   "setup": {
     "title_one": "Configuração e reforço pendentes ({{count}})",

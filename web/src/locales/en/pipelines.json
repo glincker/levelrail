@@ -51,6 +51,7 @@
     "parameters": "Parameters",
     "noParameters": "No parameters were set.",
     "payload": "Webhook body",
+    "rerun": "Rerun",
     "payloadValue": "{{size}} ({{type}}), available to jobs as PIPELINE_WEBHOOK_PAYLOAD, never executed"
   },
   "failure": {
@@ -288,5 +289,37 @@
     "skipped": "{{value}} skipped",
     "truncated": "These results are incomplete because a report limit was reached.",
     "noDetail": "No failure message was kept."
+  },
+  "testHistory": {
+    "title": "Test history: {{name}}",
+    "back": "Back to pipeline",
+    "latestRun": "Judged against run #{{run}}.",
+    "list": "Test list",
+    "all": "All",
+    "flaky": "Flaky",
+    "newFailures": "Newly failing",
+    "q": "Search tests",
+    "job": "Job",
+    "ref": "Branch or ref",
+    "newBadge": "New failure",
+    "counts": "{{passed}} passed, {{failed}} failed, {{skipped}} skipped",
+    "ms": "{{value}} ms",
+    "range": "{{from}} to {{to}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "empty": "No tests match.",
+    "truncated": "Only the newest results were read. Older results are left out.",
+    "detail": "Test detail",
+    "close": "Close",
+    "lastPass": "Last passed in run #{{run}} ({{sha}})",
+    "newestResults": "Showing the newest {{shown}} of {{total}} results.",
+    "mixed": "passed and failed",
+    "open": "Test history",
+    "status": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "errored": "Errored",
+      "skipped": "Skipped"
+    }
   }
 }

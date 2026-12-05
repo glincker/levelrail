@@ -23,10 +23,7 @@ type Manifest struct {
 	RequestOAuthOnInstall bool              `json:"request_oauth_on_install"`
 }
 
-// HookAttributes is Manifest.HookAttributes. url is a required field of
-// GitHub's manifest schema even when webhooks are never actually
-// delivered (active: false below achieves that): see this package's own
-// doc comment.
+// HookAttributes is Manifest.HookAttributes, the App's single webhook.
 type HookAttributes struct {
 	URL    string `json:"url"`
 	Active bool   `json:"active"`
@@ -39,7 +36,7 @@ func BuildManifest(appName, baseURL string, cfg ManifestConfig) Manifest {
 		URL:  baseURL,
 		HookAttributes: HookAttributes{
 			URL:    baseURL + "/api/v1/github-app/webhook",
-			Active: false,
+			Active: true,
 		},
 		RedirectURL:           baseURL + "/api/v1/github-app/callback",
 		SetupURL:              baseURL + "/api/v1/github-app/installed",

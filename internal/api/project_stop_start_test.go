@@ -4,10 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -123,6 +122,65 @@ func TestHandleStartProject_ResumesEveryAppAndDatabase(t *testing.T) {
 	}
 	if mainDB.Suspended {
 		t.Error("main.Suspended = true, want false")
+	}
+}
+
+func TestProjectLifecycle_Authorization(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	for _, id := range []string{"proj_1", "proj_apps"} {
+		if err := db.SaveProject(ctx, store.Project{ID: id, Name: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	seedStopProjectFixtures(ctx, t, db)
+	if err := db.UpdateServiceProject(ctx, "other", "proj_apps"); err != nil {
+		t.Fatal(err)
+	}
+	deployer := storeUserWithAbilitiesForTest(t, db, "deploy@example.com", []string{AbilityDeploy})
+	denied := storeUserWithAbilitiesForTest(t, db, "denied@example.com", []string{AbilityRead, AbilityDeploy, AbilityWriteSensitive})
+	attachTestPolicy(t, db, "deny-main", "Deny", AbilityWriteSensitive, "database:main", store.PrincipalTypeUser, denied.ID)
+	if err := db.SaveAPIToken(ctx, store.APIToken{ID: "agent", Name: "agent", TokenHash: hashToken("lifecycle-agent"), Abilities: []string{AbilityRead, AbilityDeploy, AbilityWriteSensitive}, OwnerUserID: denied.ID, AgentName: "bot"}); err != nil {
+		t.Fatal(err)
+	}
+
+	refused := func(name string, req *http.Request) string {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		if rec.Code != http.StatusForbidden {
+			t.Fatalf("%s: status = %d, body = %s", name, rec.Code, rec.Body.String())
+		}
+		web, err := db.GetDesiredService(ctx, "web")
+		if err != nil {
+			t.Fatal(err)
+		}
+		main, err := db.GetDesiredDatabase(ctx, "main")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if web.Suspended || main.Suspended {
+			t.Fatalf("%s: a refused stop changed state", name)
+		}
+		return rec.Body.String()
+	}
+	as := func(userID, path string) *http.Request {
+		return authedRequest(t, sessionCookieForTest(t, rt, userID), http.MethodPost, path, "")
+	}
+
+	body := refused("deploy only", as(deployer.ID, "/api/v1/projects/proj_1/stop"))
+	if !strings.Contains(body, "this project has 1 databases; stopping or starting them needs write:sensitive") || strings.Contains(body, `"main"`) {
+		t.Fatalf("deploy only body = %s", body)
+	}
+	refused("deny rule", as(denied.ID, "/api/v1/projects/proj_1/stop"))
+	agentReq := httptest.NewRequest(http.MethodPost, "/api/v1/projects/proj_1/stop", nil)
+	agentReq.Header.Set("Authorization", "Bearer lifecycle-agent")
+	refused("agent", agentReq)
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, as(deployer.ID, "/api/v1/projects/proj_apps/stop"))
+	if got := decodeProjectLifecycleResponse(t, rec); len(got.SucceededApps) != 1 {
+		t.Fatalf("apps only = %+v", got)
 	}
 }
 
@@ -367,17 +425,12 @@ func TestHandleStopProject_PartialFailure(t *testing.T) {
 	}
 	projects := &fakeProjectLifecycleProjectStore{project: &store.Project{ID: "proj_1", Name: "demo"}}
 
-	rt := &Router{
-		logger:    slog.New(slog.NewTextHandler(io.Discard, nil)),
-		apps:      apps,
-		databases: databases,
-		projects:  projects,
-	}
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	rt.apps, rt.databases, rt.projects = apps, databases, projects
 
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/projects/proj_1/stop", nil)
-	req.SetPathValue("id", "proj_1")
 	rec := httptest.NewRecorder()
-	rt.handleStopProject(rec, req)
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/projects/proj_1/stop", ""))
 
 	got := decodeProjectLifecycleResponse(t, rec)
 	if len(got.SucceededApps) != 2 || got.SucceededApps[0] != "api" || got.SucceededApps[1] != "worker" {

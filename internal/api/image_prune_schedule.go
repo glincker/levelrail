@@ -34,11 +34,11 @@ func (rt *Router) imagePruneSchedule(ctx context.Context) string {
 	return rt.imageSettings().String(ctx, runtimesettings.KeyImagesPruneSchedule)
 }
 
-// RunImagePrune removes old images on the control plane node on the saved cron
+// StartImagePrune removes old images on the control plane node on the saved cron
 // schedule. It does nothing while the schedule is off.
-func (rt *Router) RunImagePrune(ctx context.Context) {
+func (rt *Router) StartImagePrune(ctx context.Context) {
 	last := time.Now()
-	_ = footprint.Every(ctx, "image prune", imagePruneTick, rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "image prune", imagePruneTick, rt.logger, func(ctx context.Context) error {
 		now := time.Now()
 		if rt.imagePruneDue(ctx, last, now) {
 			last = now

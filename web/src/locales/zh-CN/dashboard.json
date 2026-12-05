@@ -177,6 +177,7 @@
     }
   },
   "strip": {
+    "unchecked": "无法完成全部检查,状态未知",
     "nodeOffline_other": "{{count}} 个节点离线:{{names}}",
     "nodeOfflineSince": "自",
     "nodeOfflineView": "查看节点",
@@ -434,5 +435,8 @@
       "turnOff": "关闭",
       "copy": "复制命令"
     }
+  },
+  "staleData": {
+    "showing": "无法刷新。当前显示 {{time}} 的数据。"
   }
 }

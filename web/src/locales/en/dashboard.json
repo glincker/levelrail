@@ -191,6 +191,7 @@
     }
   },
   "strip": {
+    "unchecked": "Could not check everything, health is unknown",
     "nodeOffline_one": "Node {{names}} is offline",
     "nodeOffline_other": "{{count}} nodes offline: {{names}}",
     "nodeOfflineSince": "since",
@@ -458,5 +459,8 @@
       "turnOff": "Turn off",
       "copy": "Copy command"
     }
+  },
+  "staleData": {
+    "showing": "Could not refresh. Showing data from {{time}}."
   }
 }

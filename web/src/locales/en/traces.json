@@ -2,7 +2,7 @@
   "title": "Traces",
   "subtitle": "Spans your app sends over OpenTelemetry, stored on this node for the logs retention window.",
   "setup": {
-    "title": "Send traces from this app",
+    "title": "Manual setup",
     "off": "Tracing is off. Turn it on to get an ingest key and the environment variables for your OpenTelemetry SDK.",
     "on": "Tracing is on. Point your SDK's OTLP/HTTP exporter at this control plane.",
     "enable": "Turn on tracing",
@@ -48,5 +48,61 @@
     "error": "Error",
     "attributes": "Attributes",
     "none": "No attributes."
+  },
+  "switch": {
+    "title": "Trace with one switch",
+    "description": "Sets the OpenTelemetry variables on this app, stores the key as a secret and redeploys. Your own values are never overwritten.",
+    "on": "Tracing switch is on",
+    "off": "Tracing switch is off",
+    "working": "Applying and redeploying...",
+    "confirm": "This environment is protected: request a deploy approval",
+    "runtime": "Runtime",
+    "detect": "Detected: {{runtime}}",
+    "unknown": "unknown",
+    "preview": "Preview: what turning it on sets",
+    "variables": "Variables",
+    "secret": "secret",
+    "state": {
+      "will_add": "Will be added",
+      "added": "Added by the switch",
+      "user_set": "Yours, left alone"
+    },
+    "arrived": "Spans arriving",
+    "waiting": "No spans yet",
+    "lastSpan": "Last span {{time}}",
+    "waitingHint": "Nothing received since {{time}}. Send a request through the app.",
+    "pendingRedeploy": "Variables changed and the app has not been redeployed yet.",
+    "update": "Update variables and redeploy",
+    "loadError": "Could not load the tracing switch: {{message}}",
+    "onToast": "Tracing switch turned on",
+    "offToast": "Tracing switch turned off",
+    "kept": "Kept because you changed them: {{keys}}",
+    "redeploy": {
+      "started": "A redeploy started.",
+      "pending_approval": "The redeploy is waiting for approval.",
+      "not_deployed": "The app has no image yet, so this applies on its first deploy.",
+      "unchanged": "Nothing to change, no redeploy."
+    },
+    "note": {
+      "deno": "Deno 2.4 or newer traces HTTP by itself with these variables. No SDK needed.",
+      "node": "Node.js still needs an OpenTelemetry package in the app, for example @opentelemetry/auto-instrumentations-node loaded with NODE_OPTIONS.",
+      "python": "Python still needs opentelemetry-distro and the OTLP exporter, with the start command wrapped in opentelemetry-instrument.",
+      "java": "Java still needs the OpenTelemetry Java agent jar in the image, or an SDK in the code.",
+      "dotnet": ".NET still needs the OpenTelemetry packages, or the automatic instrumentation files in the image.",
+      "compiled": "Compiled apps still need the OpenTelemetry SDK in the code.",
+      "other": "This runtime still needs an OpenTelemetry SDK or extension in the app.",
+      "unknown": "Runtime unknown. Unless the app already includes an OpenTelemetry SDK, no spans will be sent."
+    },
+    "issue": {
+      "exporter_configured": "The app already configures its own exporter. Remove those variables to use the switch.",
+      "grpc_protocol": "The exporter protocol is grpc, and only OTLP over HTTP is accepted.",
+      "static_site": "A static site has no running process to send traces.",
+      "secret_policy": "This environment only allows secret references, so the key cannot be stored.",
+      "sdk_disabled": "OTEL_SDK_DISABLED is true, so the SDK sends nothing.",
+      "exporter_none": "OTEL_TRACES_EXPORTER is none, so no traces are exported.",
+      "loopback_endpoint": "The endpoint is a loopback address the container cannot reach. Enter one it can.",
+      "header_changed": "OTEL_EXPORTER_OTLP_HEADERS was changed or removed after the switch set it.",
+      "stale_key": "The ingest key was rotated or removed. Update the variables to fix it."
+    }
   }
 }

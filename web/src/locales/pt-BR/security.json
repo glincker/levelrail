@@ -9,7 +9,9 @@
       "rotations": "Rotações de segredos",
       "compliance": "Conformidade",
       "exposure": "Exposição",
-      "advisories": "Avisos de segurança"
+      "advisories": "Avisos de segurança",
+      "server": "Servidor",
+      "encryption": "Criptografia"
     },
     "loadError": "Não foi possível carregar a central de segurança.",
     "retry": "Tentar novamente"
@@ -332,6 +334,21 @@
       "title": "Logins sem outra sessão ativa são permitidos",
       "pass": "Logins sem outra sessão ativa aguardam aprovação",
       "why": "Uma senha correta basta quando não há outra sessão aberta. Reter faz esses logins aguardarem uma aprovação fora do navegador."
+    },
+    "host_ssh_password_login": {
+      "title": "O SSH aceita senhas neste servidor",
+      "pass": "O login SSH por senha está desativado",
+      "why": "Senhas podem ser adivinhadas. Use chaves."
+    },
+    "host_ssh_root_login": {
+      "title": "O SSH permite que root entre com senha",
+      "pass": "Root não pode entrar por SSH com senha",
+      "why": "Uma senha de root adivinhada dá controle total do servidor."
+    },
+    "host_security_updates_off": {
+      "title": "As atualizações automáticas de segurança estão desativadas",
+      "pass": "As atualizações automáticas de segurança estão ativas",
+      "why": "Falhas conhecidas ficam abertas até alguém corrigir manualmente."
     }
   },
   "actions": {
@@ -508,5 +525,154 @@
     "save": "Salvar reescaneamento",
     "saved": "Configuração da cadeia de suprimentos salva.",
     "error": "Não foi possível salvar a configuração da cadeia de suprimentos."
+  },
+  "host": {
+    "title": "Fortalecer este servidor",
+    "description": "Verificações somente leitura do SSH e das atualizações automáticas de segurança no host do plano de controle. Nada é alterado.",
+    "loadError": "Não foi possível carregar as verificações do servidor.",
+    "unavailable": "As verificações do servidor não estão disponíveis nesta instalação.",
+    "planTitle": "Plano de correção (prévia)",
+    "planEmpty": "Nenhum passo é necessário.",
+    "lockout": "Alterar o SSH pode bloquear seu acesso. Mantenha a sessão atual aberta, teste antes o login por chave e tenha acesso ao console do provedor.",
+    "status": {
+      "pass": "Aprovado",
+      "fail": "Falha",
+      "unknown": "Desconhecido"
+    },
+    "checks": {
+      "ssh_password_login": "Login SSH por senha",
+      "ssh_root_login": "Login SSH como root",
+      "unattended_security_updates": "Atualizações automáticas de segurança"
+    },
+    "reasons": {
+      "unsupported_os": "Este sistema operacional não é suportado",
+      "unsupported_distro": "Esta distribuição Linux não é suportada",
+      "container": "De um contêiner não é possível ver o host",
+      "no_access": "Um arquivo de configuração não pode ser lido",
+      "config_not_found": "Um arquivo de configuração não foi encontrado",
+      "config_not_parsed": "A configuração não pôde ser interpretada com certeza",
+      "startup_options": "O serviço SSH inicia com opções que substituem os arquivos",
+      "match_block": "Um bloco Match muda o resultado para algumas conexões",
+      "keyboard_interactive": "O modo keyboard-interactive ainda pode pedir senha",
+      "authentication_methods": "AuthenticationMethods está definido",
+      "distro_default": "O padrão da distribuição não é conhecido",
+      "enabled": "Ativado",
+      "disabled": "Desativado",
+      "not_installed": "A ferramenta de atualização não está instalada",
+      "timer_unproven": "O timer de atualização não pôde ser confirmado",
+      "security_origin_unproven": "Nenhuma origem de atualizações de segurança foi confirmada"
+    },
+    "steps": {
+      "ssh_inspect": "Leia você mesmo as configurações SSH efetivas",
+      "ssh_verify_key": "Em outro terminal, confirme o login por chave",
+      "ssh_backup": "Faça backup da configuração do SSH",
+      "ssh_write": "Grave o reforço em um arquivo adicional lido primeiro",
+      "ssh_edit": "Adicione estas linhas no topo da configuração do SSH",
+      "ssh_reload": "Valide e recarregue sem fechar sua sessão",
+      "ssh_confirm": "Abra uma nova sessão antes de fechar esta",
+      "ssh_rollback": "Se a nova sessão falhar, desfaça a mudança",
+      "updates_install": "Instale a ferramenta de atualização automática",
+      "updates_enable": "Ative as atualizações automáticas",
+      "updates_verify": "Confira a configuração das atualizações",
+      "updates_inspect": "Confira você mesmo as atualizações de segurança"
+    }
+  },
+  "encryption": {
+    "description": "O que está criptografado agora, lido do estado em tempo real. Desconhecido significa que uma proteção pode estar configurada, mas nada aqui comprova isso.",
+    "loadError": "Não foi possível carregar o estado da criptografia.",
+    "empty": "Nada a informar para este caminho.",
+    "open": "Abrir configurações",
+    "expires": "O certificado expira em {{date}}",
+    "more": "Mais {{count}} não exibidos",
+    "states": {
+      "encrypted": "Criptografado",
+      "not_encrypted": "Não criptografado",
+      "unknown": "Desconhecido"
+    },
+    "sections": {
+      "access": "Acesso ao painel e à API",
+      "ingress": "Certificados de entrada dos apps",
+      "agents": "Plano de controle para agentes",
+      "mesh": "Tráfego de apps entre nós",
+      "same_host": "Tráfego de apps no mesmo host",
+      "databases": "Conexões de banco de dados",
+      "backups": "Destinos de backup",
+      "secrets": "Segredos em repouso"
+    },
+    "items": {
+      "request": "Esta conexão",
+      "same_host": "Apps em um mesmo host",
+      "values": "Valores secretos armazenados",
+      "master_key": "Chave mestra"
+    },
+    "aspects": {
+      "transport": "transporte",
+      "contents": "conteúdo",
+      "values": "valores",
+      "master_key": "chave"
+    },
+    "reasons": {
+      "source_unavailable": "Não foi possível ler os dados desta seção.",
+      "access_tls": "Esta requisição chegou ao plano de controle por TLS.",
+      "access_tls_local_proxy": "Um proxy TLS no mesmo host recebeu esta requisição por HTTPS.",
+      "access_tls_remote_proxy": "Um proxy confiável informa HTTPS a partir do cliente, mas o trecho do proxy até o plano de controle não é observado.",
+      "access_plain": "Esta requisição chegou ao plano de controle por HTTP sem criptografia.",
+      "ingress_proxy_verified": "Uma verificação recente alcançou este domínio pelo seu proxy e viu um certificado não expirado. O trecho do proxy até a entrada não é coberto.",
+      "ingress_proxy_unverified": "O TLS termina em um proxy e não há verificação recente bem-sucedida registrada.",
+      "ingress_cert_acme": "Há um certificado de uma autoridade certificadora armazenado. Esta tela não testa o que é entregue.",
+      "ingress_cert_internal": "Há um certificado autoassinado do emissor interno armazenado. Os clientes não conseguem verificá-lo e esta tela não testa o que é entregue.",
+      "ingress_cert_uploaded": "Há um certificado enviado. Esta tela não testa o que é entregue.",
+      "ingress_cert_expired": "O certificado armazenado expirou.",
+      "ingress_no_cert": "Não há certificado armazenado para este domínio.",
+      "agent_mtls": "O agente está online no canal de agentes com TLS mútuo.",
+      "agent_offline": "O nó não está online, então seu canal não pode ser observado.",
+      "agent_cert_problem": "O nó está online, mas o certificado registrado está expirado ou revogado.",
+      "mesh_off": "A malha de nós está desligada, então a plataforma não criptografa o tráfego entre nós.",
+      "mesh_handshake": "Há um handshake WireGuard recente com este par. Só o tráfego enviado a endereços da malha é coberto.",
+      "mesh_no_handshake": "A malha está ligada, mas não há handshake recente com este par.",
+      "same_host_isolated": "Apps no mesmo host se comunicam por redes bridge do Docker. Elas isolam os apps entre si, mas não criptografam o tráfego.",
+      "db_no_tls_engine": "Este mecanismo não oferece opção de TLS aqui.",
+      "db_tls_off": "O TLS não está ativado neste banco de dados.",
+      "db_tls_optional": "O TLS é oferecido, mas conexões sem criptografia ainda são aceitas.",
+      "db_tls_configured": "O TLS está configurado com um certificado autoassinado. As conexões em uso não são testadas e os clientes criptografam sem verificar o servidor.",
+      "db_external_plain": "A conexão com este banco externo está definida sem TLS.",
+      "db_external_configured": "Há um modo TLS definido para este banco externo. Esta tela não testa as conexões em uso.",
+      "backup_tls_proven": "O destino usa TLS ou SSH e um backup ou uma verificação do destino já funcionou.",
+      "backup_tls_configured": "O destino usa TLS ou SSH, mas não há backup nem verificação bem-sucedida registrada.",
+      "backup_plain": "O destino usa HTTP sem criptografia.",
+      "backup_local": "Um diretório no host: não há transporte de rede.",
+      "backup_scheme_unknown": "Não é possível identificar o transporte pelo destino.",
+      "backup_sealed": "O dump de banco bem-sucedido mais recente neste destino está criptografado. Arquivos de volumes e dumps antigos não são cobertos.",
+      "backup_seal_unproven": "Os dumps criptografados estão ligados, mas não há dump criptografado recente registrado neste destino.",
+      "backup_unsealed": "A plataforma não criptografa o conteúdo dos backups. A criptografia do armazenamento não é visível aqui.",
+      "secrets_sealed": "Os valores secretos são criptografados antes de serem gravados no banco.",
+      "secrets_unconfigured": "O cofre de segredos não está configurado neste plano de controle.",
+      "key_wrapped": "A chave mestra em repouso é encapsulada por um serviço de chaves externo.",
+      "key_plain": "O arquivo da chave mestra no host não está encapsulado: quem puder lê-lo junto com o banco consegue descriptografar.",
+      "key_unknown": "Não é possível verificar como a chave mestra é armazenada (por exemplo, quando vem do ambiente)."
+    },
+    "fixes": {
+      "access_tls_remote_proxy": "Dê ao painel um domínio servido por HTTPS pela entrada ou pelo seu proxy TLS e abra-o apenas por esse endereço.",
+      "access_plain": "Dê ao painel um domínio servido por HTTPS pela entrada ou pelo seu proxy TLS e abra-o apenas por esse endereço.",
+      "ingress_proxy_unverified": "Adicione o domínio e ative certificados públicos (ACME) ou envie um, depois confira com um cliente o certificado entregue.",
+      "ingress_cert_acme": "Adicione o domínio e ative certificados públicos (ACME) ou envie um, depois confira com um cliente o certificado entregue.",
+      "ingress_cert_internal": "Adicione o domínio e ative certificados públicos (ACME) ou envie um, depois confira com um cliente o certificado entregue.",
+      "ingress_cert_expired": "Adicione o domínio e ative certificados públicos (ACME) ou envie um, depois confira com um cliente o certificado entregue.",
+      "ingress_no_cert": "Adicione o domínio e ative certificados públicos (ACME) ou envie um, depois confira com um cliente o certificado entregue.",
+      "mesh_off": "Ligue a malha de nós na página de rede (requer reinício) e libere a porta UDP entre os hosts.",
+      "mesh_no_handshake": "Ligue a malha de nós na página de rede (requer reinício) e libere a porta UDP entre os hosts.",
+      "db_tls_off": "Ative o TLS nas configurações do banco. Onde houver modo opcional, mude para obrigatório quando os clientes suportarem.",
+      "db_tls_optional": "Ative o TLS nas configurações do banco. Onde houver modo opcional, mude para obrigatório quando os clientes suportarem.",
+      "backup_tls_configured": "Use um destino https, SFTP ou WebDAV por https e então execute um backup ou uma verificação do destino.",
+      "backup_plain": "Use um destino https, SFTP ou WebDAV por https e então execute um backup ou uma verificação do destino.",
+      "backup_scheme_unknown": "Use um destino https, SFTP ou WebDAV por https e então execute um backup ou uma verificação do destino.",
+      "backup_unsealed": "Ative dumps criptografados para este destino. Vale apenas para novos dumps de banco.",
+      "key_plain": "Encapsule a chave mestra com um serviço de chaves externo (veja a documentação de segurança).",
+      "key_unknown": "Encapsule a chave mestra com um serviço de chaves externo (veja a documentação de segurança).",
+      "agent_offline": "Verifique o agente nesse nó.",
+      "agent_cert_problem": "Renove o certificado do agente ou inscreva-o novamente.",
+      "db_external_plain": "Altere o modo TLS do banco externo.",
+      "backup_seal_unproven": "Execute um backup de banco para este destino."
+    }
   }
 }

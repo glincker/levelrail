@@ -36,6 +36,7 @@ func pipelinesUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s pipelines list <app> [flags]                       list an app's pipelines
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call)
+  %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
   %[1]s pipelines import github|jenkins <file or dir> [--out dir] [--strict] [--image I] [--force] [--json]   convert GitHub Actions workflows or a declarative Jenkinsfile locally (no API call)
   %[1]s pipelines save <app> <file-or-repo-dir> [--name N] [--paths G,...] [--paths-ignore G,...] [--report-status=false] [flags]   create or update pipelines from a file, or every file in a repo's pipeline directory
   %[1]s pipelines delete <app> <name> [flags]              delete a pipeline
@@ -54,6 +55,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines templates [<id>] [--out FILE] [--create APP [--name N]] [flags]   list the starter pipelines, print one, write it to a file, or save it on an app
   %[1]s pipelines fixes <app> <run-id> [--apply KIND --job J [--rerun]] [flags]   known-error fixes for a failed run, or apply an automatic one
   %[1]s pipelines insights <app> <pipeline> [flags]        per-job failure rate, p50 time, flaky jobs, and the latest run's timing diff
+  %[1]s pipelines tests <app> <pipeline> [--flaky | --new-failures | --test ID] [--ref R] [--job KEY] [--search S] [--limit N] [--offset N] [flags]   per test history, flaky tests and new failures
   %[1]s pipelines oidc [flags]                             whether pipeline jobs can mint OIDC tokens, and the JWKS URL to wire to a cloud provider
   %[1]s pipelines oidc rotate-key [--retire-after D] [flags]   rotate the OIDC signing key; the old key stays published in the JWKS until it retires
 
@@ -76,6 +78,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesList(prog, rest, stdout, stderr, lookupEnv)
 	case "validate":
 		return runPipelinesValidate(prog, rest, stdout, stderr)
+	case "run-local":
+		return runPipelinesRunLocal(prog, rest, stdout, stderr, lookupEnv)
 	case "import":
 		return runPipelinesImport(prog, rest, stdout, stderr, lookupEnv)
 	case "save":
@@ -94,6 +98,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesRetry(prog, rest, stdout, stderr, lookupEnv)
 	case "approve":
 		return runPipelinesApprove(prog, rest, stdout, stderr, lookupEnv)
+	case "checks":
+		return runPipelinesChecks(prog, rest, stdout, stderr, lookupEnv)
 	case "sync":
 		return runPipelinesSync(prog, rest, stdout, stderr, lookupEnv)
 	case "artifacts":
@@ -111,6 +117,8 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runPipelinesFixes(prog, rest, stdout, stderr, lookupEnv)
 	case "insights":
 		return runPipelinesInsights(prog, rest, stdout, stderr, lookupEnv)
+	case "tests":
+		return runPipelinesTests(prog, rest, stdout, stderr, lookupEnv)
 	case "oidc":
 		return runPipelinesOIDC(prog, rest, stdout, stderr, lookupEnv)
 	}

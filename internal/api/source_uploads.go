@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sourceupload"
 	"github.com/glincker/levelrail/internal/spec"
@@ -90,19 +91,12 @@ func (rt *Router) CleanupUploads(ctx context.Context) {
 	}
 }
 
-// RunUploadCleanup expires stored uploads hourly until ctx ends.
-func (rt *Router) RunUploadCleanup(ctx context.Context) {
-	t := time.NewTicker(time.Hour)
-	defer t.Stop()
-	for {
+// StartUploadCleanup expires stored uploads hourly until ctx ends.
+func (rt *Router) StartUploadCleanup(ctx context.Context) {
+	footprint.After(ctx, 0, time.Hour, func(ctx context.Context) {
 		rt.CleanupUploads(ctx)
 		rt.CleanupInlineSources(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-		}
-	}
+	})
 }
 
 // handleUploadSource stores a gzip tar of the caller's directory for a later build.

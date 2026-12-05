@@ -195,3 +195,17 @@ func TestScalarMetricsRegistered(t *testing.T) {
 		}
 	}
 }
+
+func TestLongQueryCountAndCacheHit(t *testing.T) {
+	sql := scalarSQL(5, 90)
+	if !strings.Contains(sql, "interval '90 seconds'") || strings.Contains(sql, "SELECT 'long_queries', query") {
+		t.Fatalf("unexpected sql %q", sql)
+	}
+	if _, ok := cacheHitPercent([]metricValue{{Metric: telemetry.MetricDBBlksHit}}); ok {
+		t.Fatal("an idle tick must have no cache figure")
+	}
+	pct, ok := cacheHitPercent([]metricValue{{Metric: telemetry.MetricDBBlksHit, Value: 75}, {Metric: telemetry.MetricDBBlksRead, Value: 25}})
+	if !ok || pct != 75 {
+		t.Fatalf("got %v %v", pct, ok)
+	}
+}

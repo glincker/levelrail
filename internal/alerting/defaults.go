@@ -122,6 +122,8 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		{"database-disk-growth-critical", "A database disk is about to fill", KindDatabaseDiskGrowth, SeverityCritical},
 		{"database-connections-saturated", "A database is running out of connections", KindDatabaseConnectionsSaturated, SeverityWarning},
 		{"database-backup-missing", "A database has no recent backup", KindDatabaseBackupMissing, SeverityWarning},
+		{"database-cache-hit-low", "A database cache hit ratio is low", KindDatabaseCacheHitLow, SeverityWarning},
+		{"database-long-queries", "A database has long running queries", KindDatabaseLongQueries, SeverityWarning},
 	}
 	if cfg.MonitorsEnabled {
 		platform = append(platform, struct {

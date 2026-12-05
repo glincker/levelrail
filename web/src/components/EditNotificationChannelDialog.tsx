@@ -395,17 +395,19 @@ export function EditNotificationChannelDialog({
             <FieldLabel htmlFor="edit-channel-enabled">Enabled</FieldLabel>
           </Field>
 
-          <Field>
-            <FieldLabel htmlFor="edit-channel-message-template">
-              {t('channel.messageTemplate')}
-            </FieldLabel>
-            <Textarea
-              id="edit-channel-message-template"
-              rows={3}
-              {...register('messageTemplate')}
-            />
-            <FieldHint>{t('channel.messageTemplateHint')}</FieldHint>
-          </Field>
+          {kind !== 'webpush' ? (
+            <Field>
+              <FieldLabel htmlFor="edit-channel-message-template">
+                {t('channel.messageTemplate')}
+              </FieldLabel>
+              <Textarea
+                id="edit-channel-message-template"
+                rows={3}
+                {...register('messageTemplate')}
+              />
+              <FieldHint>{t('channel.messageTemplateHint')}</FieldHint>
+            </Field>
+          ) : null}
 
           <Field orientation="horizontal">
             <Controller

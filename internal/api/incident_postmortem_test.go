@@ -91,6 +91,9 @@ func TestIncidentPostmortem_DraftAndPublishLock(t *testing.T) {
 			t.Fatalf("%s %s after publish = %d, want 409", c.method, c.path, rec.Code)
 		}
 	}
+	if _, err := db.ExecContext(ctx, `UPDATE status_incidents SET published = 1 WHERE id = 'pm1'`); err != nil {
+		t.Fatal(err)
+	}
 	if rec := apiDo(t, rt, cookie, http.MethodDelete, "/api/v1/status-page/incidents/pm1", ""); rec.Code != http.StatusConflict {
 		t.Fatalf("delete with published postmortem = %d, want 409", rec.Code)
 	}

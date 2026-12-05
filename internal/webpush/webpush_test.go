@@ -335,7 +335,7 @@ func TestSender_Send_ErrorsNeverContainEndpoint(t *testing.T) {
 }
 
 func TestEncodePayload_TruncatesLargeBody(t *testing.T) {
-	out, err := encodePayload("title", strings.Repeat("\u00e9\"x", 10000))
+	out, err := encodePayload("title", strings.Repeat("\u00e9\"x", 10000), alerting.PushLink{})
 	if err != nil {
 		t.Fatalf("encodePayload() error = %v", err)
 	}

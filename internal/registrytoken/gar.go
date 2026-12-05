@@ -23,6 +23,9 @@ type ArtifactRegistry struct {
 
 // Mint implements Minter.
 func (a *ArtifactRegistry) Mint(ctx context.Context, cloudSecret string, cfg Config) (Minted, error) {
+	if err := ValidateConfig(PresetArtifactRegistry, cfg); err != nil {
+		return Minted{}, err
+	}
 	jwtCfg, err := google.JWTConfigFromJSON([]byte(cloudSecret), garScope)
 	if err != nil {
 		return Minted{}, fmt.Errorf("registrytoken: artifact registry: service account key: %w", err)

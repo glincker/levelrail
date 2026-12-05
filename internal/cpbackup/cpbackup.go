@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -25,7 +26,10 @@ const (
 	verifiedSuffix  = ".verified"
 )
 
-var namePattern = regexp.MustCompile(`^levelrail-(\d{8}T\d{6}Z)\.db$`)
+var (
+	namePattern     = regexp.MustCompile(`^levelrail-(\d{8}T\d{6}Z)\.db$`)
+	checksumPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
+)
 
 var (
 	// ErrInvalidName means the name does not match the backup file pattern.
@@ -107,7 +111,7 @@ func (m *Manager) create(ctx context.Context, scheduled bool) (Info, error) {
 	return Info{Name: name, SizeBytes: size, CreatedAt: ts, SHA256: sum}, nil
 }
 
-// List returns every backup, newest first.
+// List returns every backup, newest first, with the checksum recorded at creation.
 func (m *Manager) List() ([]Info, error) {
 	entries, err := os.ReadDir(m.dir)
 	if os.IsNotExist(err) {
@@ -121,7 +125,7 @@ func (m *Manager) List() ([]Info, error) {
 		if e.IsDir() || !ValidName(e.Name()) {
 			continue
 		}
-		info, err := m.stat(e.Name())
+		info, err := m.listed(e.Name())
 		if err != nil {
 			return nil, err
 		}
@@ -163,6 +167,28 @@ func (m *Manager) stat(name string) (Info, error) {
 	if err != nil {
 		return Info{}, err
 	}
+	return m.describe(name, size, sum)
+}
+
+// listed skips hashing: dashboard requests list backups, and re-reading gigabytes there stalls them.
+func (m *Manager) listed(name string) (Info, error) {
+	path := filepath.Join(m.dir, name)
+	raw, err := os.ReadFile(path + checksumSuffix) //nolint:gosec // name matched namePattern
+	if err != nil {
+		return m.stat(name)
+	}
+	sum := strings.TrimSpace(string(raw))
+	if !checksumPattern.MatchString(sum) {
+		return m.stat(name)
+	}
+	fi, err := os.Stat(path)
+	if err != nil {
+		return Info{}, fmt.Errorf("stat backup: %w", err)
+	}
+	return m.describe(name, fi.Size(), sum)
+}
+
+func (m *Manager) describe(name string, size int64, sum string) (Info, error) {
 	created, err := time.Parse(nameLayout, namePattern.FindStringSubmatch(name)[1])
 	if err != nil {
 		return Info{}, fmt.Errorf("parse backup name %q: %w", name, err)

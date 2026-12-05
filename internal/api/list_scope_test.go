@@ -84,6 +84,7 @@ func TestCrossAppListsScopedToReadableApps(t *testing.T) {
 		hidden  []string
 	}{
 		{"pipeline runs", "/api/v1/pipeline-runs", []string{"run-alpha"}, []string{"run-beta", "beta-app"}},
+		{"hub queue", "/api/v1/hub/queue", []string{"run-alpha"}, []string{"run-beta", "beta-app"}},
 		{"certificates", "/api/v1/certificates", []string{"alpha.example.com", "platform.example.com"}, []string{"beta.example.com"}},
 		{"domains", "/api/v1/domains", []string{"alpha.example.com"}, []string{"beta.example.com", "beta-app"}},
 		{"backups", "/api/v1/backups", []string{"bk-alpha-db", "bk-alpha-vol"}, []string{"bk-beta-db", "bk-beta-vol", "beta-db", "beta-app"}},

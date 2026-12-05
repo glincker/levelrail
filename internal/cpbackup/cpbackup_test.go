@@ -2,6 +2,8 @@ package cpbackup
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -80,5 +82,51 @@ func TestBackupDue_ZeroNextIsNeverDue(t *testing.T) {
 	}
 	if due, _ := s.backupDue(cfg, Effective{Schedule: "0 0 29 2 *"}, time.Date(2032, 2, 29, 0, 0, 0, 0, time.UTC)); !due {
 		t.Fatal("next leap day not due")
+	}
+}
+
+// Listing runs on dashboard requests, so it must not re-read every snapshot.
+func TestManager_ListUsesRecordedChecksum(t *testing.T) {
+	m := NewManager(storetest.Open(t), t.TempDir())
+	made, err := m.Create(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(m.dir, made.Name)
+	if err := os.WriteFile(path, make([]byte, made.SizeBytes), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	list, err := m.List()
+	if err != nil || len(list) != 1 {
+		t.Fatalf("list = %v, %v", list, err)
+	}
+	if list[0].SHA256 != made.SHA256 || list[0].SizeBytes != made.SizeBytes {
+		t.Errorf("list = %s/%d, want the recorded %s/%d", list[0].SHA256, list[0].SizeBytes, made.SHA256, made.SizeBytes)
+	}
+	f, opened, err := m.Open(made.Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = f.Close()
+	if opened.SHA256 == made.SHA256 {
+		t.Error("open must hash the bytes it is about to serve")
+	}
+}
+
+func TestManager_ListHashesSnapshotWithoutUsableRecord(t *testing.T) {
+	m := NewManager(storetest.Open(t), t.TempDir())
+	made, err := m.Create(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := filepath.Join(m.dir, made.Name+checksumSuffix)
+	for _, content := range []string{"", "not a checksum"} {
+		if err := os.WriteFile(record, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		list, err := m.List()
+		if err != nil || len(list) != 1 || list[0].SHA256 != made.SHA256 {
+			t.Fatalf("record %q: list = %v, %v", content, list, err)
+		}
 	}
 }

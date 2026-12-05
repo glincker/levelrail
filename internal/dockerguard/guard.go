@@ -69,6 +69,7 @@ func New(cfg Config) *Guard {
 		},
 		DisableCompression: true,
 		ForceAttemptHTTP2:  false,
+		IdleConnTimeout:    idleConnTimeout(),
 	}
 	g.proxy = &httputil.ReverseProxy{
 		Rewrite: func(pr *httputil.ProxyRequest) {

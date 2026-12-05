@@ -54,7 +54,8 @@
     "dbSize": "Database size",
     "cacheHit": "Cache hit rate",
     "deadlocks": "Deadlocks",
-    "rows": "Rows inserted, updated, deleted"
+    "rows": "Rows inserted, updated, deleted",
+    "longQueries": "Long running queries"
   },
   "series": {
     "cpu": "CPU",
@@ -63,7 +64,11 @@
     "received": "Received",
     "sent": "Sent",
     "read": "Read",
-    "write": "Write"
+    "write": "Write",
+    "inUse": "In use",
+    "max": "Maximum",
+    "hitRate": "Hit rate",
+    "longRunning": "Long running"
   },
   "states": {
     "stopped": {
@@ -125,7 +130,9 @@
       "holdFor": "Held for {{value}}",
       "connections": "Over {{value}}% of connections",
       "backupWindow": "No backup for {{value}}",
-      "unprotected": "Unprotected over {{value}} MB"
+      "unprotected": "Unprotected over {{value}} MB",
+      "cacheHit": "cache hit below {{value}}%",
+      "longQueries": "{{value}} or more long queries"
     }
   }
 }

@@ -43,6 +43,10 @@ import {
 
 // Loader primes the cache; the component reads it via useSuspenseQuery.
 // Filters live in the URL so a filtered list can be linked and survives reloads.
+const SleepSchedulesSection = lazy(
+  () => import('../../components/sleep/SleepSchedulesSection'),
+)
+
 export const Route = createFileRoute('/databases/')({
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(databaseListQueryOptions()),
@@ -308,6 +312,9 @@ function DatabaseListPage() {
           </div>
         )}
       </div>
+      <Suspense fallback={null}>
+        <SleepSchedulesSection />
+      </Suspense>
       <DatabasesBulkBar
         selected={selectedRows}
         onClear={() => {

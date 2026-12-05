@@ -221,6 +221,9 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 		if err := dropAppRevisions(ctx, tx, name); err != nil {
 			return fmt.Errorf("store: delete desired service %q: %w", name, err)
 		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM repair_sessions WHERE app = ?`, name); err != nil {
+			return fmt.Errorf("store: delete desired service %q: clear repair sessions: %w", name, err)
+		}
 	}
 	// Whatever route removed the app, tokens scoped to its name must not carry over to a new one.
 	if err := invalidateSiteScopes(ctx, tx, name); err != nil {

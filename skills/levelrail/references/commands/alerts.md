@@ -15,6 +15,7 @@ Usage:
   levelrail-cli alerts explain <deploy-id>                     why a deploy failed, from its timeline (rule-based)
   levelrail-cli alerts inbox list|count|read|prefs             your alert inbox, read state, routing and daily digest
 
+  levelrail-cli alerts routes list|create|delete|preview        send matching alerts to extra channels
   levelrail-cli alerts defaults show|list|enable|disable|reset   the alerts seeded on first boot, and their master switch
   levelrail-cli alerts digest preview|schedule                   the weekly summary mail
 

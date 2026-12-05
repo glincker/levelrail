@@ -5,7 +5,8 @@
     "plan": "Plan",
     "cutover": "Umschaltung",
     "takeover": "Ports übernehmen",
-    "agent": "Quell-Agent"
+    "agent": "Quell-Agent",
+    "adopt": "Host übernehmen"
   },
   "connect": {
     "title": "Die Quelle lesen",
@@ -240,5 +241,63 @@
     "probeTls": "TLS {{days}} Tage",
     "probeTlsBad": "TLS ungültig",
     "probeError": "Keine Antwort: {{error}}"
+  },
+  "adopt": {
+    "loadError": "Container des Hosts konnten nicht gelesen werden",
+    "intro": "Nur lesende Vorschau der Container auf diesem Server, die hier nicht verwaltet werden. Nichts wird geändert. Ausgelassene verwaltete Container: {{n}}.",
+    "rescan": "Erneut prüfen",
+    "empty": "Keine unverwalteten Container",
+    "emptyHint": "Alle Container auf diesem Server werden bereits verwaltet, oder es gibt keine.",
+    "ports": "Ports",
+    "mounts": "Mounts",
+    "networks": "Netzwerke",
+    "restart": "Neustartregel",
+    "none": "keine",
+    "envNames": "Namen der Umgebungsvariablen ({{n}}), Werte werden nicht gelesen",
+    "secretName": "{{name}} (wirkt geheim)",
+    "wouldCreate": "Würde anlegen:",
+    "nothing": "nichts, die Anwendung ließ sich nicht erkennen",
+    "unknowns": "Warum unbekannt",
+    "cannotCarry": "Nicht übertragbar",
+    "risks": "Risiken",
+    "kind": {
+      "app": "App",
+      "database": "Datenbank",
+      "compose_project": "Compose-Projekt",
+      "unknown": "Unbekannt"
+    },
+    "resource": {
+      "app": "App",
+      "database": "Datenbank",
+      "compose_app": "Compose-App"
+    },
+    "notes": {
+      "image_id_only": "Das Image hat keinen Namen, seine Herkunft ist nicht bestimmbar.",
+      "one_off": "Er wird beim Stoppen entfernt und wirkt wie ein einmaliger Lauf.",
+      "host_tool": "Er steuert den Host (Docker-Socket oder privilegiert) und ist vielleicht Infrastruktur.",
+      "no_ports": "Kein Port ist offen oder veröffentlicht, daher nicht von einem Worker oder Helfer zu unterscheiden.",
+      "compose_file": "Die Compose-Datei wird nicht gelesen. Liefere sie selbst und vergleiche sie mit den laufenden Containern. {{subject}}",
+      "env_values": "Werte der Umgebungsvariablen werden nicht gelesen. Du gibst sie an.",
+      "database_data": "Datenbankdaten, Benutzer und Einstellungen werden nicht kopiert. Nutze Dump und Wiederherstellung.",
+      "docker_socket": "Der Zugriff auf den Docker-Socket wird nicht übernommen.",
+      "anonymous_volume": "Ein anonymes Volume wird weder angehängt noch kopiert: {{subject}}",
+      "named_volume": "Daten im Volume {{subject}} werden nicht automatisch verschoben oder angehängt.",
+      "bind_mount": "Das Host-Verzeichnis {{subject}} muss neu angelegt werden, Dateien werden nicht kopiert.",
+      "other_mount": "Dieser Mount wird nicht übernommen: {{subject}}",
+      "non_tcp_port": "Der veröffentlichte Nicht-TCP-Port {{subject}} wird nicht vom Ingress geleitet.",
+      "privileged": "Der privilegierte Modus wird nicht übernommen.",
+      "capabilities": "Zusätzliche Linux-Capabilities sind vielleicht nicht erlaubt: {{subject}}",
+      "devices": "Gerätezuordnungen des Hosts werden nicht übernommen.",
+      "network_mode": "Der Netzwerkmodus {{subject}} wird nicht übernommen.",
+      "host_pid": "Der Prozess-Namensraum des Hosts wird nicht übernommen.",
+      "healthcheck": "Der Healthcheck des Containers wird nicht übersetzt.",
+      "port_conflict": "Host-Port {{subject}} bleibt belegt, solange der Container läuft.",
+      "shared_volume": "Ein weiterer Container nutzt das Volume {{subject}}.",
+      "floating_tag": "Der Tag von {{subject}} kann sich ändern, ein neuer Pull kann abweichen.",
+      "not_running": "Er läuft nicht ({{subject}}) und konnte nicht im Betrieb geprüft werden.",
+      "no_restart": "Er hat keine Neustartregel und startet nach einem Reboot nicht.",
+      "other_platform": "{{subject}} scheint ihn zu verwalten und könnte ihn neu anlegen oder entfernen.",
+      "engine_guess": "Die Datenbank-Engine ({{subject}}) wird nur aus dem Image-Namen abgeleitet."
+    }
   }
 }

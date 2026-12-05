@@ -92,14 +92,13 @@ func (rt *Router) attachMail(s any) {
 	rt.mail.runner.Batch = envInt(envMailBatch, defaultMailBatch)
 }
 
-// RunMailQueue starts scheduled broadcasts when due and resumes interrupted
+// StartMailQueue starts scheduled broadcasts when due and resumes interrupted
 // ones, until ctx ends. A no-op without a mail store.
-func (rt *Router) RunMailQueue(ctx context.Context) {
+func (rt *Router) StartMailQueue(ctx context.Context) {
 	if rt.mail.runner == nil {
 		return
 	}
-	rt.mail.runner.Tick(ctx, time.Now())
-	_ = footprint.Every(ctx, "mail queue", mailTickInterval, rt.logger, func(ctx context.Context) error {
+	footprint.ScheduleNow(ctx, "mail queue", mailTickInterval, rt.logger, func(ctx context.Context) error {
 		rt.mail.runner.Tick(ctx, time.Now())
 		return nil
 	})

@@ -226,6 +226,41 @@ func (rt *Router) buildCoverage(ctx context.Context) ([]backup.CoverageRow, back
 	return rows, sum, nil
 }
 
+// callerCoverage is buildCoverage over the resources the caller may read; hidden is true when any were left out.
+func (rt *Router) callerCoverage(r *http.Request) (rows []backup.CoverageRow, sum backup.CoverageSummary, hidden bool, err error) {
+	ctx := r.Context()
+	canSeeApp, err := rt.appVisibilityFilter(r)
+	if err != nil {
+		return nil, sum, false, fmt.Errorf("app visibility: %w", err)
+	}
+	canSeeDB, err := rt.databaseVisibilityFilter(r)
+	if err != nil {
+		return nil, sum, false, fmt.Errorf("database visibility: %w", err)
+	}
+	health, err := rt.backupProtection.Health(ctx)
+	if err != nil {
+		return nil, sum, false, fmt.Errorf("backup health: %w", err)
+	}
+	all, err := rt.coverageResources(ctx, health)
+	if err != nil {
+		return nil, sum, false, err
+	}
+	res := make([]backup.CoverageResource, 0, len(all))
+	for _, c := range all {
+		visible := false
+		if c.Kind == store.BackupResourceKindDatabase {
+			visible = canSeeDB(c.Name)
+		} else {
+			visible = canSeeApp(c.AppName)
+		}
+		if visible {
+			res = append(res, c)
+		}
+	}
+	rows, sum = backup.DeriveCoverage(res, health)
+	return rows, sum, len(res) != len(all), nil
+}
+
 // handleBackupCoverage handles GET /api/v1/backups/coverage: every database
 // and app volume with whether it is protected, verified or not backed up.
 func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
@@ -233,7 +268,7 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "backup coverage is not configured on this control plane")
 		return
 	}
-	rows, sum, err := rt.buildCoverage(r.Context())
+	rows, sum, hidden, err := rt.callerCoverage(r)
 	if err != nil {
 		rt.internalError(w, "api: backup coverage failed", err)
 		return
@@ -262,7 +297,15 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 			TotalBytes: c.TotalBytes, BackupCount: c.BackupCount, Encrypted: c.Encrypted, ProtectionLevel: c.ProtectionLevel,
 		})
 	}
+	// A caller with hidden resources sees only the targets its own rows use.
+	used := map[string]bool{}
+	for _, c := range rows {
+		used[c.TargetID] = true
+	}
 	for _, t := range targets {
+		if hidden && !used[t.ID] {
+			continue
+		}
 		resp.Targets = append(resp.Targets, coverageTargetResource{ID: t.ID, Name: t.Name, Provider: t.Provider})
 	}
 	writeJSON(w, http.StatusOK, resp)

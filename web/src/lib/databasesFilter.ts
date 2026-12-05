@@ -4,6 +4,7 @@ export const DB_STATUS_BUCKETS = [
   'healthy',
   'attention',
   'reconciling',
+  'asleep',
   'stopped',
 ] as const
 export type DbStatusBucket = (typeof DB_STATUS_BUCKETS)[number]
@@ -47,6 +48,7 @@ export interface DatabasesSearch {
 // Buckets come from fields the list endpoint already sends: the
 // suspended flag, provision_state and the server status summary.
 export function databaseStatusBucket(db: DatabaseListEntry): DbStatusBucket {
+  if (db.sleeping) return 'asleep'
   if (db.suspended || db.status.label === 'Stopped') return 'stopped'
   if (db.provision_state === 'failed' || db.status.variant === 'destructive') {
     return 'attention'
@@ -70,6 +72,7 @@ export function countByStatus(
     healthy: 0,
     attention: 0,
     reconciling: 0,
+    asleep: 0,
     stopped: 0,
   }
   for (const db of dbs) out[databaseStatusBucket(db)] += 1

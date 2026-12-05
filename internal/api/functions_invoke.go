@@ -7,12 +7,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/kit/netguard"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/functions"
@@ -95,6 +99,26 @@ func (rt *Router) captureEnabled(ctx context.Context, name string) bool {
 	return on
 }
 
+// functionRouteTransport dials the platform's own route: public, private, loopback or the configured public host.
+func (rt *Router) functionRouteTransport() *http.Transport {
+	dialer := &net.Dialer{Control: func(_, address string, _ syscall.RawConn) error {
+		ap, err := netip.ParseAddrPort(address)
+		if err != nil {
+			return fmt.Errorf("parse dial address %q: %w", address, err)
+		}
+		if ip := ap.Addr(); !netguard.IsPrivateTargetAllowed(ip) && ip.Unmap().String() != rt.publicHost {
+			return fmt.Errorf("%w: %s", netguard.ErrBlockedAddress, ip)
+		}
+		return nil
+	}}
+	return &http.Transport{
+		DialContext: dialer.DialContext,
+		// The platform's own route may still carry the default self-signed certificate.
+		TLSClientConfig:   &tls.Config{InsecureSkipVerify: true}, //nolint:gosec // calls the platform's own route
+		DisableKeepAlives: true,
+	}
+}
+
 // runFunctionInvoke sends the request to the function's real route, following the wake redirect.
 func (rt *Router) runFunctionInvoke(ctx context.Context, name, base string, in FunctionInvokeRequest) (FunctionInvokeResult, error) {
 	inputs, lim := rt.functionInputStore()
@@ -133,9 +157,8 @@ func (rt *Router) runFunctionInvoke(ctx context.Context, name, base string, in F
 
 	cold := false
 	client := &http.Client{
-		Timeout: lim.Timeout,
-		// The platform's own route may still carry the default self-signed certificate.
-		Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}, //nolint:gosec // calls the platform's own route
+		Timeout:   lim.Timeout,
+		Transport: rt.functionRouteTransport(),
 		CheckRedirect: func(next *http.Request, via []*http.Request) error {
 			if len(via) > 1 || next.URL.String() != target {
 				return http.ErrUseLastResponse
