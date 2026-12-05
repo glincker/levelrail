@@ -1249,6 +1249,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleHealthz": Operation("GET", "/healthz", False, False),
     "handleHeartbeatPing": Operation("GET", "/api/v1/heartbeat/{token}", False, False),
     "handleHostFirewallStatus": Operation("GET", "/api/v1/firewall/host", False, False),
+    "handleHostHardening": Operation("GET", "/api/v1/security/host-hardening", False, False),
     "handleHostedPreflight": Operation("POST", "/api/v1/imports/platform/databases/{name}/hosted/preflight", True, False),
     "handleHostedRun": Operation("POST", "/api/v1/imports/platform/databases/{name}/hosted/run", True, False),
     "handleHubConnection": Operation("GET", "/api/v1/migration/hub/sessions/{id}/items/{db}/connection", False, False),

@@ -2086,6 +2086,7 @@ export const operations = {
   handleEmergencyLock: ["POST","/api/v1/security/emergency-lock",1,0],
   handleEmergencyUnlock: ["POST","/api/v1/security/emergency-unlock",1,0],
   handleSecurityFindings: ["GET","/api/v1/security/findings",0,0],
+  handleHostHardening: ["GET","/api/v1/security/host-hardening",0,0],
   handleGetHSTS: ["GET","/api/v1/security/hsts",0,0],
   handlePutHSTS: ["PUT","/api/v1/security/hsts",1,0],
   handleGetSecurityPolicy: ["GET","/api/v1/security/policy",0,0],
