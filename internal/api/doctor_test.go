@@ -454,7 +454,10 @@ type fakeCPBackups struct {
 }
 
 func (f fakeCPBackups) Create(context.Context) (cpbackup.Info, error) { return cpbackup.Info{}, nil }
-func (f fakeCPBackups) List() ([]cpbackup.Info, error)                { return f.list, f.err }
+func (f fakeCPBackups) CreateAutomatic(context.Context) (cpbackup.Info, error) {
+	return cpbackup.Info{}, nil
+}
+func (f fakeCPBackups) List() ([]cpbackup.Info, error) { return f.list, f.err }
 func (f fakeCPBackups) Open(string) (*os.File, cpbackup.Info, error) {
 	return nil, cpbackup.Info{}, cpbackup.ErrNotFound
 }

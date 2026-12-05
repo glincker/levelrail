@@ -330,7 +330,14 @@ func hostDeps(f rollbackFlags, exe, name, relDir, dataDir, live, healthBase stri
 				return "", fmt.Errorf("open database for backup: %w", err)
 			}
 			defer func() { _ = db.Close() }()
-			info, err := cpbackup.NewManager(db, dataDir).Create(ctx)
+			mgr := cpbackup.NewManager(db, dataDir)
+			// The running server prunes meanwhile, so the restore target stops being prunable first.
+			if f.restore != "" {
+				if err := mgr.Keep(f.restore); err != nil {
+					return "", err
+				}
+			}
+			info, err := mgr.CreateAutomatic(ctx)
 			if err != nil {
 				return "", err
 			}

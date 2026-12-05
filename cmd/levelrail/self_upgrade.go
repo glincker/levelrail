@@ -512,7 +512,7 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 				return selfupgrade.BackupInfo{}, fmt.Errorf("open database for backup: %w", err)
 			}
 			defer func() { _ = db.Close() }()
-			info, err := cpbackup.NewManager(db, dataDir).Create(ctx)
+			info, err := cpbackup.NewManager(db, dataDir).CreateAutomatic(ctx)
 			if err != nil {
 				return selfupgrade.BackupInfo{}, err
 			}

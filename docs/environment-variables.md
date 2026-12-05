@@ -1055,6 +1055,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CLEANUP_FAILING_FLOOR` | [`cleanup.failing_floor`](/runtime-settings#data-retention) | `1` |
 | `APP_CLEANUP_FAILING_WINDOW` | [`cleanup.failing_window`](/runtime-settings#data-retention) | `24h` |
 | `APP_CLEANUP_INTERVAL` | [`cleanup.interval`](/runtime-settings#data-retention) | `6h` |
+| `APP_CONTROL_PLANE_BACKUP_AUTOMATIC_RETAIN` | [`cp_backup.automatic_retain`](/runtime-settings#data-retention) | `15` |
 | `APP_CONTROL_PLANE_BACKUP_INTERVAL` | [`cp_backup.interval`](/runtime-settings#data-retention) | `24h` |
 | `APP_CONTROL_PLANE_BACKUP_MIN_FREE_MB` | [`cp_backup.min_free_mb`](/runtime-settings#data-retention) | `512` |
 | `APP_CONTROL_PLANE_BACKUP_RETAIN` | [`cp_backup.retain`](/runtime-settings#data-retention) | `5` |

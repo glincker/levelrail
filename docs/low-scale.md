@@ -52,6 +52,7 @@ The control plane snapshots itself to a local folder. These runtime settings kee
 | --- | --- | --- |
 | `cp_backup.interval` | 24h | How often a snapshot runs. 0 turns scheduled snapshots off. |
 | `cp_backup.retain` | 5 | Scheduled snapshots kept, older ones are deleted. |
+| `cp_backup.automatic_retain` | 15 | Safety snapshots taken before upgrades, rollbacks and migrations that are kept. |
 | `cp_backup.min_free_mb` | 512 | A snapshot is skipped, with a warning, when free disk is below this plus the database size. 0 turns the guard off. |
 
 See [Control plane backup](/control-plane-backup).

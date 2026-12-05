@@ -17,6 +17,10 @@ type staleBackups struct {
 	created int
 }
 
+func (s *staleBackups) CreateAutomatic(ctx context.Context) (cpbackup.Info, error) {
+	return s.Create(ctx)
+}
+
 func (s *staleBackups) Create(context.Context) (cpbackup.Info, error) {
 	s.created++
 	return cpbackup.Info{Name: "snap", CreatedAt: time.Now()}, nil

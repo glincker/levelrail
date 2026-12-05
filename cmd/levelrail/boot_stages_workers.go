@@ -546,9 +546,11 @@ func (s *bootState) startSchedulers() {
 	go cpBackups.RunLive(ctx, func(c context.Context) cpbackup.Tuning {
 		rs := apiRouter.RuntimeSettings()
 		return cpbackup.Tuning{
-			Interval:     rs.Duration(c, runtimesettings.KeyCPBackupInterval),
-			Retain:       rs.Int(c, runtimesettings.KeyCPBackupRetain),
-			MinFreeBytes: int64(rs.Int(c, runtimesettings.KeyCPBackupMinFreeMB)) << 20,
+			Interval:        rs.Duration(c, runtimesettings.KeyCPBackupInterval),
+			Retain:          rs.Int(c, runtimesettings.KeyCPBackupRetain),
+			MinFreeBytes:    int64(rs.Int(c, runtimesettings.KeyCPBackupMinFreeMB)) << 20,
+			AutomaticRetain: rs.Int(c, runtimesettings.KeyCPBackupAutomaticRetain),
+			Protected:       func() ([]string, error) { return referencedSnapshots(agentDataDir) },
 		}
 	}, logger)
 
