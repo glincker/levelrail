@@ -26,6 +26,8 @@ var tenantRoutes = map[string]bool{
 	"GET /api/v1/apps":                true,
 	"POST /api/v1/apps":               true,
 	"GET /api/v1/apps/resource-usage": true,
+	"POST /api/v1/sleep/bulk":         true,
+	"POST /api/v1/sleep/bulk/plan":    true,
 	"GET /api/v1/databases":           true,
 	"POST /api/v1/databases":          true,
 	"GET /api/v1/deployments":         true,

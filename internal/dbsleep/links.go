@@ -36,7 +36,7 @@ func (s *Service) runningLinks(ctx context.Context, name string, svcs []store.De
 	// ref: 013044bc606a
 	sc := &scan{svc: s, hosts: databaseHosts(s.Runtime.Hosts(name), name, s.MeshZone), shared: map[string]verdict{}}
 	for _, app := range svcs {
-		if app.Suspended {
+		if app.Suspended || s.Assume[app.Name] {
 			continue
 		}
 		v := linked
@@ -165,4 +165,23 @@ func (sc *scan) secret(ctx context.Context, namespace, key string) verdict {
 		return unverified
 	}
 	return safe
+}
+
+// Dependents names every app, running or not, known to reach the database. The names are
+// unfiltered, so callers apply their own visibility before showing them.
+func (s *Service) Dependents(ctx context.Context, name string) ([]string, error) {
+	svcs, err := s.Store.ListDesiredServices(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("dbsleep: list apps for %q: %w", name, err)
+	}
+	all := *s
+	all.Assume = nil
+	for i := range svcs {
+		svcs[i].Suspended = false
+	}
+	links, _, err := all.runningLinks(ctx, name, svcs)
+	if err != nil {
+		return nil, fmt.Errorf("dbsleep: dependents of %q: %w", name, err)
+	}
+	return links, nil
 }

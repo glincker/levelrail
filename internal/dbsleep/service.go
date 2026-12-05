@@ -81,6 +81,8 @@ type Service struct {
 	MeshZone string
 	// CanSeeApp limits which app names blockers may reveal; nil shows all.
 	CanSeeApp func(app string) bool
+	// Assume treats these apps as already stopped; only planning may set it.
+	Assume map[string]bool
 }
 
 // Request says who asked and why; Reason is a store sleep reason.

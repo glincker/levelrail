@@ -2821,6 +2821,8 @@ Routes that do not fit an existing group.
 | GET | /api/v1/service-map | AbilityRead | handleGetServiceMap |
 | GET | /api/v1/delivery-metrics | AbilityRead | handleDeliveryMetrics |
 | GET | /api/v1/migration/adopt/discovery | AbilityRoot | handleAdoptDiscovery |
+| POST | /api/v1/sleep/bulk/plan | AbilityRead | handlePlanSleepBulk |
+| POST | /api/v1/sleep/bulk | AbilityDeploy | handleApplySleepBulk |
 | POST | /mcp | Public |  |
 
 ## See also

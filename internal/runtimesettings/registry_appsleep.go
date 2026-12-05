@@ -5,9 +5,23 @@ const (
 	KeyAppSleepMaxWaiters      = "appsleep.max_waiters"
 	KeyAppSleepWakeWaitSeconds = "appsleep.wake_wait_seconds" //nolint:gosec // setting key, not a credential
 	KeySleepStack              = "sleep.stack"
+	KeySleepBulkMaxTargets     = "sleep.bulk.max_targets"
+	KeySleepBulkReadyWait      = "sleep.bulk.ready_wait_seconds"
 )
 
 func init() {
+	Register(Definition{
+		Key: KeySleepBulkMaxTargets, Category: CategoryDeploys, Kind: KindInt, Default: "50",
+		Env: "APP_SLEEP_BULK_MAX_TARGETS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 500),
+		Title:       "Apps and databases per bulk sleep or wake",
+		Description: "The most apps and databases one bulk sleep, wake or schedule may name.",
+	})
+	Register(Definition{
+		Key: KeySleepBulkReadyWait, Category: CategoryDeploys, Kind: KindInt, Default: "120",
+		Env: "APP_SLEEP_BULK_READY_WAIT_SECONDS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 900),
+		Title:       "Wait for databases during a bulk wake",
+		Description: "Seconds a bulk wake waits for woken databases to be ready before it skips the apps that use them.",
+	})
 	Register(Definition{
 		Key: KeyAppSleepMaxWaiters, Category: CategoryDeploys, Kind: KindInt, Default: "200",
 		Env: "APP_SLEEP_MAX_WAITERS", Apply: ApplyLive, CheckValue: intRangeCheck(1, 100000),

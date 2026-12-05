@@ -2252,6 +2252,8 @@ export const operations = {
   handleCreateSilence: ["POST","/api/v1/silences",1,0],
   handleDeleteSilence: ["DELETE","/api/v1/silences/{id}",0,0],
   handleSleepFleet: ["GET","/api/v1/sleep",0,0],
+  handleApplySleepBulk: ["POST","/api/v1/sleep/bulk",1,0],
+  handlePlanSleepBulk: ["POST","/api/v1/sleep/bulk/plan",1,0],
   handleSleepOverview: ["GET","/api/v1/sleep/overview",0,0],
   handleSLOSummary: ["GET","/api/v1/slo/summary",0,0],
   handleListSSHNodeProvisions: ["GET","/api/v1/ssh-node-provisions",0,0],
