@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.6.0](https://github.com/glincker/levelrail/compare/v1.5.20...v1.6.0) (2026-12-05)
+
+
+### Features
+
+* database sleep and schedules, recovery readiness, protect plan, restore to a new database and database health ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* deployment hub, delivery metrics, service map, update center, tracing switch, repair sessions and health headers ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* let a desktop app run and manage Levelrail in a local VM ([#1882](https://github.com/glincker/levelrail/issues/1882)) ([10c4f45](https://github.com/glincker/levelrail/commit/10c4f45cd65ef753a1b253f4803c4cb0b276420a))
+* Levelrail v1.6.0, pipelines, recovery, alerts, visibility and hardening ([#1884](https://github.com/glincker/levelrail/issues/1884)) ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* phone alert links, alert routing, incident room and incident timeline ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* pipeline services, test intelligence, sharding, local runs, pull request reruns and monorepo filtering ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* server hardening checks, Docker host adoption, migration recording and encryption groundwork ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* wiring, settings, translations, generated references and docs for 1.6.0 ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+
+
+### Bug Fixes
+
+* align project stop and start access with single resources, publish the provenance bundle, update the studio mark and badges ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* harden registry settings and function dialing, repair issues found by the wider test run and lower idle work ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* keep non version release tags out of release checks and the agent installer ([#1878](https://github.com/glincker/levelrail/issues/1878)) ([66cae51](https://github.com/glincker/levelrail/commit/66cae510054c22812a1a2a077adb5cb63411084a))
+
+
+### Performance
+
+* stop the dashboard stalling on backup checksums and paint it from a saved list cache ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+
+
+### Documentation
+
+* add the Glama MCP server badge to the README ([#1877](https://github.com/glincker/levelrail/issues/1877)) ([812450f](https://github.com/glincker/levelrail/commit/812450f72df83c31d5d56b3ca1cdca4c7ce304d6))
+
 ## [1.5.20](https://github.com/glincker/levelrail/compare/v1.5.19...v1.5.20) (2026-12-04)
 
 

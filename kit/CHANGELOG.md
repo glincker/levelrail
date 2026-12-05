@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.6.0](https://github.com/glincker/levelrail/compare/kit/v1.5.20...kit/v1.6.0) (2026-12-05)
+
+
+### Features
+
+* database sleep and schedules, recovery readiness, protect plan, restore to a new database and database health ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* deployment hub, delivery metrics, service map, update center, tracing switch, repair sessions and health headers ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* Levelrail v1.6.0, pipelines, recovery, alerts, visibility and hardening ([#1884](https://github.com/glincker/levelrail/issues/1884)) ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* phone alert links, alert routing, incident room and incident timeline ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* pipeline services, test intelligence, sharding, local runs, pull request reruns and monorepo filtering ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* server hardening checks, Docker host adoption, migration recording and encryption groundwork ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* wiring, settings, translations, generated references and docs for 1.6.0 ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+
+
+### Bug Fixes
+
+* align project stop and start access with single resources, publish the provenance bundle, update the studio mark and badges ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+* harden registry settings and function dialing, repair issues found by the wider test run and lower idle work ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+
+
+### Performance
+
+* stop the dashboard stalling on backup checksums and paint it from a saved list cache ([5123445](https://github.com/glincker/levelrail/commit/5123445e84d1631306d52ecc86c68f7f0f7ac6fc))
+
 ## [1.5.20](https://github.com/glincker/levelrail/compare/kit/v1.5.10...kit/v1.5.20) (2026-12-04)
 
 
