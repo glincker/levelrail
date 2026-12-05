@@ -57,7 +57,7 @@ A GCE startup script for installing the control plane is on [Install on a cloud 
 Works today:
 
 - **Virtual machine nodes.** Service principal with a client secret or workload identity federation, scoped to one resource group. See [Node provisioning](/node-provisioning#provider-credentials).
-- **ACR.** The ACR preset exchanges an Azure AD token from the same service principal for an ACR refresh token and renews it. You enter the registry host, for example `myregistry.azurecr.io`. Status: exercised against test doubles only, not yet against a real Azure account.
+- **ACR.** The ACR preset exchanges an Azure AD token from the same service principal for an ACR refresh token and renews it. You enter the registry host, for example `myregistry.azurecr.io`. Only `azurecr.io`, `azurecr.cn` and `azurecr.us` hosts are accepted, without a scheme, port or path. Status: exercised against test doubles only, not yet against a real Azure account.
 - **Custom data snippet.** A cloud-init file for installing the control plane on a fresh VM, see [Install on a cloud VM](/install-on-cloud). Documentation only.
 
 Planned:
