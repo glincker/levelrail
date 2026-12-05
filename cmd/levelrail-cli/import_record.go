@@ -107,3 +107,44 @@ APP_IMPORT_RECORD_MAX_BYTES (default 4 MiB) and APP_IMPORT_RECORD_SAMPLES
 (default 3) bound the output.
 `, prog, envImportSourceToken)
 }
+
+// runImportGap compares a recording with what this build of the importer reads. It is offline.
+func runImportGap(prog string, args []string, stdout, stderr io.Writer) int {
+	var dir string
+	jsonOut, help := false, false
+	for _, a := range args {
+		switch {
+		case a == "--json":
+			jsonOut = true
+		case a == "-h" || a == "--help" || a == "help":
+			help = true
+		case dir == "" && !strings.HasPrefix(a, "-"):
+			dir = a
+		default:
+			_, _ = fmt.Fprintf(stderr, "%s: unexpected argument %q\n", prog, a)
+			return exitUsage
+		}
+	}
+	usage := fmt.Sprintf("Usage:\n  %s import gap DIR [--json]\n\nCompares the fixtures written by \"import record\" with what the importer reads:\nfields ignored, missing or of an unexpected type. Offline.\n", prog)
+	if help {
+		_, _ = fmt.Fprint(stdout, usage)
+		return exitOK
+	}
+	if dir == "" {
+		_, _ = fmt.Fprint(stderr, usage)
+		return exitUsage
+	}
+	rep, err := platformimport.Gaps(dir)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("gap report: %w", err))
+	}
+	if jsonOut {
+		if err := writeJSONValue(stdout, rep); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitNetwork
+		}
+		return exitOK
+	}
+	_, _ = fmt.Fprint(stdout, rep.Text())
+	return exitOK
+}
