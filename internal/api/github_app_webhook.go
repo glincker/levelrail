@@ -119,12 +119,13 @@ func (rt *Router) processGitHubAppWebhook(ctx context.Context, conn store.GitHub
 	if !rt.webhookBodies.claim(bodyKey, now, window) {
 		return http.StatusOK, webhookNoteReplayedBody + "\n"
 	}
-	status, message = rt.dispatchGitHubAppCheck(ctx, conn, ev, body)
-	if status >= http.StatusInternalServerError {
+	// These claims only stop concurrent copies. Replays are refused by the stored per app claim, which
+	// is released when a permission lookup fails so that GitHub's Redeliver works.
+	defer func() {
 		rt.webhookBodies.release(idKey)
 		rt.webhookBodies.release(bodyKey)
-	}
-	return status, message
+	}()
+	return rt.dispatchGitHubAppCheck(ctx, conn, ev, body)
 }
 
 // githubAppInstallationOwns reports whether installationID is the installation
@@ -134,10 +135,18 @@ func (rt *Router) githubAppInstallationOwns(ctx context.Context, conn store.GitH
 	if err != nil {
 		return false, err
 	}
+	known := false
 	for _, in := range installations {
 		if strings.EqualFold(in.AccountLogin, owner) {
-			return in.InstallationID == installationID, nil
+			// A reconnected App leaves older rows behind, so any row with this id counts.
+			if in.InstallationID == installationID {
+				return true, nil
+			}
+			known = true
 		}
+	}
+	if known {
+		return false, nil
 	}
 	return conn.InstallationID != nil && *conn.InstallationID == installationID &&
 		conn.AccountLogin != nil && strings.EqualFold(*conn.AccountLogin, owner), nil
