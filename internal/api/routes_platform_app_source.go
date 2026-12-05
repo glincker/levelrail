@@ -45,6 +45,7 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/plan", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleGitSourcePlan))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/deploy", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleGitSourceDeploy)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/affected", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGitSourceAffected))
+	mux.HandleFunc("GET /api/v1/apps/{name}/git-source/decisions", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListGitPushDecisions))
 	mux.HandleFunc("POST /api/v1/apps/{name}/git-source/webhook/register", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRegisterGitSourceWebhook))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/git-source", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDeleteGitSource))
 	// Rotate webhook secret (git_sources.go): mints a fresh secret without

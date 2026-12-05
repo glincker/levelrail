@@ -12,6 +12,9 @@ const maxAffectedFiles = 5000
 type affectedRequest struct {
 	Branch string   `json:"branch,omitempty"`
 	Files  []string `json:"files"`
+	// Base and Head preview a commit range instead of a file list.
+	Base string `json:"base,omitempty"`
+	Head string `json:"head,omitempty"`
 }
 
 type affectedPackage struct {
@@ -26,6 +29,12 @@ type affectedResponse struct {
 	AppDeploys bool              `json:"app_deploys"`
 	Reason     string            `json:"reason,omitempty"`
 	Packages   []affectedPackage `json:"packages"`
+	// Push is what a push of this change would do; Dependency is what the
+	// workspace graph says even when the app has not opted in.
+	Push             repolayout.Verdict `json:"push"`
+	Dependency       repolayout.Verdict `json:"dependency"`
+	DependencyFilter bool               `json:"dependency_filter"`
+	ChangedFiles     int                `json:"changed_files"`
 }
 
 // handleGitSourceAffected handles POST /api/v1/apps/{name}/git-source/affected:
@@ -37,13 +46,38 @@ func (rt *Router) handleGitSourceAffected(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if len(req.Files) == 0 || len(req.Files) > maxAffectedFiles {
-		writeError(w, http.StatusBadRequest, "files must list between 1 and 5000 changed paths")
+	name := r.PathValue("name")
+	byRange := len(req.Files) == 0 && req.Head != ""
+	if byRange {
+		for _, sha := range []string{req.Base, req.Head} {
+			if err := validCommitSHA(sha); err != nil {
+				writeError(w, http.StatusBadRequest, err.Error())
+				return
+			}
+		}
+	} else if len(req.Files) == 0 || len(req.Files) > maxAffectedFiles {
+		writeError(w, http.StatusBadRequest, "files must list between 1 and 5000 changed paths, or give base and head")
 		return
 	}
-	gs, _, res, ok := rt.detectRepoLayout(w, r, r.PathValue("name"), req.Branch)
+	gs, branch, res, ok := rt.detectRepoLayout(w, r, name, req.Branch)
 	if !ok {
 		return
+	}
+	if byRange {
+		files, err := rt.changedFilesFn(name, changeQuery{Base: req.Base, Head: req.Head})(r.Context())
+		if err != nil {
+			writeError(w, http.StatusBadGateway, "could not list the files changed between base and head")
+			return
+		}
+		req.Files = files
+	}
+	ref := req.Head
+	if ref == "" {
+		ref = branch
+	}
+	allowApp := gitHubAppTokenAllowed(r.Context())
+	graph := func(files []string) repolayout.Verdict {
+		return rt.dependencyVerdict(r.Context(), name, *gs, ref, allowApp, files)
 	}
 	hit := map[string]bool{}
 	for _, d := range repolayout.Affected(req.Files, res.Packages) {
@@ -53,7 +87,15 @@ func (rt *Router) handleGitSourceAffected(w http.ResponseWriter, r *http.Request
 	for _, p := range res.Packages {
 		out.Packages = append(out.Packages, affectedPackage{Name: p.Name, Dir: p.Dir, Affected: hit[p.Dir]})
 	}
-	verdict := deployPathFilter(*gs).Apply(req.Files)
-	out.AppDeploys, out.Reason = verdict.Run, verdict.Reason
+	out.Dependency = graph(req.Files)
+	out.Push = pushVerdict(deployPathFilter(*gs), gs.DependencyFilter, req.Files, graph)
+	if deployPathFilter(*gs).IsZero() && !gs.DependencyFilter {
+		out.Push = repolayout.Verdict{Rebuild: true, Code: codeDeployPaths, Reason: "rebuild: no push filter is configured"}
+	}
+	out.DependencyFilter, out.ChangedFiles = gs.DependencyFilter, len(req.Files)
+	out.AppDeploys = out.Push.Rebuild
+	if !out.Push.Rebuild {
+		out.Reason = out.Push.Reason
+	}
 	writeJSON(w, http.StatusOK, out)
 }

@@ -229,6 +229,7 @@ var DispatchedVerbs = []string{
 	"db-status",
 	"ddns",
 	"dead-letters",
+	"decisions",
 	"default",
 	"defaults",
 	"delete",

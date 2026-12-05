@@ -24,10 +24,35 @@ A directory counts as a package when it matches a workspace glob and holds a `pa
 Each package gets a deploy filter made of:
 
 - its own directory (`services/web/**`),
-- the directory of every workspace package it depends on (read from `dependencies` and `devDependencies` in its `package.json`),
+- the directory of every workspace package it depends on, directly or through another package (read from `dependencies` and `devDependencies` in each `package.json`),
 - the root files that change every install or build: lockfiles, `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `nx.json`, `tsconfig.base.json`, `go.work`, `go.mod` and `go.sum`.
 
 So a change under `services/api` skips the `web` service, a change under a shared package redeploys only its dependents, and a root lockfile change redeploys everything. The filter is the same doublestar `deploy_paths` list described in [Git integrations](/git-integrations); an empty diff never matches.
+
+## Dependency aware filtering
+
+Saved watch paths are a snapshot. With dependency filtering on, each push instead reads the workspace manifests at the pushed commit and rebuilds the app only when a changed file is in its package or in a package it depends on, directly or indirectly. It is off by default and set per app:
+
+```bash
+levelrail-cli apps git-source settings web --dependency-filter
+levelrail-cli apps git-source affected web --base 1a2b3c4d --head 5e6f7a8b
+levelrail-cli apps git-source decisions web
+```
+
+The app package is the source's base directory, or the directory of its Dockerfile. Dependencies come from `package.json` (including peer and optional dependencies, `workspace:`, `file:` and `link:` references) in pnpm, npm and yarn workspaces, and from `require` and `replace` lines in the `go.mod` of each `go.work` module. `globalDependencies` in `turbo.json` rebuild every app.
+
+A push is skipped only when the answer is certain. It deploys when the changed files are unknown, a file is outside every workspace package (lockfiles, root configuration, scripts), a manifest the app depends on cannot be read or parsed, a local dependency points outside the workspace, the file list is truncated, the source deploys several services, or the repository cannot be read. `paths_ignore` still applies first, and a change matching `deploy_paths` always deploys. Tag pushes are never filtered.
+
+Dependencies that no manifest declares, such as a relative import into another directory, are not seen. Leave filtering off for such an app, or list the directory in `deploy_paths`.
+
+Every filtered push is recorded with its reason. `GET /api/v1/apps/{name}/git-source/decisions` lists them. `POST /api/v1/apps/{name}/git-source/affected` also accepts `base` and `head` commit SHAs and returns `push` (what a push would do) and `dependency` (what the graph says, even when filtering is off).
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_DEPGRAPH_MAX_MEMBERS` | 200 | Workspaces with more packages always deploy |
+| `APP_DEPGRAPH_MAX_MANIFEST_KB` | 64 | Larger manifests count as unreadable |
+| `APP_DEPGRAPH_TIMEOUT_SECONDS` | 15 | Time allowed to read the repository |
+| `APP_PUSH_DECISION_KEEP` | 50 | Decisions kept per app |
 
 ## From the dashboard
 
@@ -93,6 +118,6 @@ In the New app wizard, a monorepo lists its packages. Select several and press *
 
 ## Limits
 
-- Dependencies are followed for Node packages only; Go modules are matched by directory and root files.
-- Watch paths are saved on the app when you apply a package, so editing the workspace later means applying the package again.
+- Saved watch paths follow Node package dependencies only. Use dependency filtering to follow Go module dependencies.
+- Watch paths are saved on the app when you apply a package, so editing the workspace later means applying the package again, unless dependency filtering is on.
 - Push events whose changed-file list the provider does not return deploy unfiltered.

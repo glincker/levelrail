@@ -34,7 +34,8 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 	var report, waitCI bool
 	var ciChecks csvListFlag
 	var tagPattern, branchPattern string
-	var submodules, lfs bool
+	var submodules, lfs, depFilter bool
+	fs.BoolVar(&depFilter, "dependency-filter", false, "skip pushes that change nothing this app depends on, read from pnpm, npm, yarn or go.work manifests; deploys whenever unsure")
 	fs.Var(&paths, "paths", "deploy only when a push changes a file matching these globs (comma separated, ** supported); empty clears the filter")
 	fs.Var(&ignore, "paths-ignore", "skip the deploy when every changed file matches these globs (comma separated); empty clears the filter")
 	fs.BoolVar(&report, "report-status", true, "post deploy and pipeline state back to the git forge (GitHub Deployments and commit statuses)")
@@ -77,10 +78,12 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 			req.FetchSubmodules = &submodules
 		case "lfs":
 			req.FetchLFS = &lfs
+		case "dependency-filter":
+			req.DependencyFilter = &depFilter
 		}
 	})
-	if req.DeployPaths == nil && req.DeployPathsIgnore == nil && req.ReportStatus == nil && req.WaitForCI == nil && req.CIRequiredChecks == nil && req.TagPattern == nil && req.BranchPattern == nil && req.FetchSubmodules == nil && req.FetchLFS == nil {
-		_, _ = fmt.Fprintf(stderr, "%s: apps git-source settings needs --paths, --paths-ignore, --report-status, --wait-for-ci, --ci-check, --tag-pattern, --branch-pattern, --submodules or --lfs\n\n", prog)
+	if req.DeployPaths == nil && req.DeployPathsIgnore == nil && req.ReportStatus == nil && req.WaitForCI == nil && req.CIRequiredChecks == nil && req.TagPattern == nil && req.BranchPattern == nil && req.FetchSubmodules == nil && req.FetchLFS == nil && req.DependencyFilter == nil {
+		_, _ = fmt.Fprintf(stderr, "%s: apps git-source settings needs --paths, --paths-ignore, --report-status, --wait-for-ci, --ci-check, --tag-pattern, --branch-pattern, --submodules, --lfs or --dependency-filter\n\n", prog)
 		fs.Usage()
 		return exitUsage
 	}
@@ -96,6 +99,7 @@ func runAppsGitSourceSettings(prog string, args []string, stdout, stderr io.Writ
 		_, _ = fmt.Fprintf(stdout, "deploy_paths:        %s\n", strings.Join(got.DeployPaths, ", "))
 		_, _ = fmt.Fprintf(stdout, "deploy_paths_ignore: %s\n", strings.Join(got.DeployPathsIgnore, ", "))
 		_, _ = fmt.Fprintf(stdout, "report_status:       %t\n", got.ReportStatus)
+		_, _ = fmt.Fprintf(stdout, "dependency_filter:   %t\n", got.DependencyFilter)
 		_, _ = fmt.Fprintf(stdout, "wait_for_ci:         %t\n", got.WaitForCI)
 		_, _ = fmt.Fprintf(stdout, "ci_required_checks:  %s\n", strings.Join(got.CIRequiredChecks, ", "))
 		_, _ = fmt.Fprintf(stdout, "tag_pattern:         %s\n", strings.ReplaceAll(got.TagPattern, "\n", ", "))

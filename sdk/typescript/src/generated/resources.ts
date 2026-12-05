@@ -837,6 +837,8 @@ export function createResources(op: Bind) {
       listFormSubmissions: op("handleListFormSubmissions"),
       /** List Forms Requires `read`. GET /api/v1/apps/{name}/forms */
       listForms: op("handleListForms"),
+      /** List Git Push Decisions Requires `read`. GET /api/v1/apps/{name}/git-source/decisions */
+      listGitPushDecisions: op("handleListGitPushDecisions"),
       /** List Git Source Commits Requires `deploy`. GET /api/v1/apps/{name}/git-source/commits */
       listGitSourceCommits: op("handleListGitSourceCommits"),
       /** List Git Sources Requires `read`. GET /api/v1/apps/git-sources */

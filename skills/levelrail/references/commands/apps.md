@@ -1041,7 +1041,7 @@ Flags:
 
 ## levelrail-cli apps git-source
 
-Subcommands: affected, commits, compose, compose-deploy, delete, deploy, detect, disconnect, get, plan, register-webhook, rotate-secret, set, settings, show, ssh-key, validate
+Subcommands: affected, commits, compose, compose-deploy, decisions, delete, deploy, detect, disconnect, get, plan, register-webhook, rotate-secret, set, settings, show, ssh-key, validate
 
 ```
 Usage:
@@ -1056,6 +1056,8 @@ Usage:
   levelrail-cli apps git-source validate <name> [flags]                         check repo access with the deploy credential and show the fix
   levelrail-cli apps git-source detect <name> [--apply|--package <dir>] [flags] list Dockerfiles, build roots and workspace packages
   levelrail-cli apps git-source affected <name> --files a,b [flags]             dry run: which packages a change would redeploy
+  levelrail-cli apps git-source affected <name> --base sha --head sha [flags]   preview what a commit range rebuilds
+  levelrail-cli apps git-source decisions <name> [flags]                        why recent pushes did or did not rebuild
   levelrail-cli apps git-source settings <name> [flags]                         set push path filters and forge status reporting
   levelrail-cli apps git-source webhook <name> [--rotate] [flags]               print the URL, content type and events for the provider
   levelrail-cli apps git-source webhook repair <name> [flags]                   list hooks, create the push webhook only if missing

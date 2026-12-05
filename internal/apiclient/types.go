@@ -2208,11 +2208,13 @@ type GitDeploySettings struct {
 	BranchPattern     string   `json:"branch_pattern"`
 	FetchSubmodules   bool     `json:"fetch_submodules"`
 	FetchLFS          bool     `json:"fetch_lfs"`
+	DependencyFilter  bool     `json:"dependency_filter"`
 }
 
 // SetGitDeploySettingsRequest mirrors internal/api's
 // setGitDeploySettingsRequest; a nil field keeps its current value.
 type SetGitDeploySettingsRequest struct {
+	DependencyFilter  *bool     `json:"dependency_filter,omitempty"`
 	DeployPaths       *[]string `json:"deploy_paths,omitempty"`
 	DeployPathsIgnore *[]string `json:"deploy_paths_ignore,omitempty"`
 	ReportStatus      *bool     `json:"report_status,omitempty"`
@@ -2307,6 +2309,30 @@ type GitSourceAffected struct {
 	AppDeploys bool                     `json:"app_deploys"`
 	Reason     string                   `json:"reason,omitempty"`
 	Packages   []GitSourceAffectedEntry `json:"packages"`
+
+	Push             BuildVerdict `json:"push"`
+	Dependency       BuildVerdict `json:"dependency"`
+	DependencyFilter bool         `json:"dependency_filter"`
+	ChangedFiles     int          `json:"changed_files"`
+}
+
+// BuildVerdict is whether a change rebuilds an app, and why.
+type BuildVerdict struct {
+	Rebuild bool     `json:"rebuild"`
+	Code    string   `json:"code"`
+	Reason  string   `json:"reason"`
+	File    string   `json:"file,omitempty"`
+	Via     []string `json:"via,omitempty"`
+}
+
+// GitPushDecision is one recorded push decision.
+type GitPushDecision struct {
+	CommitSHA string `json:"commit_sha"`
+	Ref       string `json:"ref"`
+	Rebuild   bool   `json:"rebuild"`
+	Code      string `json:"code"`
+	Reason    string `json:"reason"`
+	CreatedAt string `json:"created_at"`
 }
 
 // GitSourceAffectedEntry is one workspace package's verdict.

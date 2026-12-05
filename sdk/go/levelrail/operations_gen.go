@@ -1478,6 +1478,7 @@ var Operations = map[string]Operation{
 	"handleListGitHubAppInstallations":         {Method: "GET", Path: "/api/v1/github-app/installations", HasBody: false, Stream: false},
 	"handleListGitHubAppRepos":                 {Method: "GET", Path: "/api/v1/github-app/repos", HasBody: false, Stream: false},
 	"handleListGitProviders":                   {Method: "GET", Path: "/api/v1/git-providers", HasBody: false, Stream: false},
+	"handleListGitPushDecisions":               {Method: "GET", Path: "/api/v1/apps/{name}/git-source/decisions", HasBody: false, Stream: false},
 	"handleListGitRepos":                       {Method: "GET", Path: "/api/v1/git/repos", HasBody: false, Stream: false},
 	"handleListGitSourceCommits":               {Method: "GET", Path: "/api/v1/apps/{name}/git-source/commits", HasBody: false, Stream: false},
 	"handleListGitSources":                     {Method: "GET", Path: "/api/v1/apps/git-sources", HasBody: false, Stream: false},

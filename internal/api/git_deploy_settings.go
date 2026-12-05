@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/repolayout"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
@@ -36,6 +37,8 @@ type gitDeploySettings struct {
 	FetchLFS          bool     `json:"fetch_lfs"`
 	// TriggerMode is push, release or manual.
 	TriggerMode string `json:"trigger_mode"`
+	// DependencyFilter skips pushes that touch nothing the app depends on.
+	DependencyFilter bool `json:"dependency_filter"`
 }
 
 type setGitDeploySettingsRequest struct {
@@ -49,6 +52,7 @@ type setGitDeploySettingsRequest struct {
 	FetchSubmodules   *bool     `json:"fetch_submodules,omitempty"`
 	FetchLFS          *bool     `json:"fetch_lfs,omitempty"`
 	TriggerMode       *string   `json:"trigger_mode,omitempty"`
+	DependencyFilter  *bool     `json:"dependency_filter,omitempty"`
 }
 
 // AuditActionGitFetchExtras marks the audit row of a submodule or LFS toggle.
@@ -79,6 +83,7 @@ func toGitDeploySettings(gs store.GitSource) gitDeploySettings {
 		FetchSubmodules:   gs.FetchSubmodules,
 		FetchLFS:          gs.FetchLFS,
 		TriggerMode:       effectiveGitSourceTriggerMode(gs.TriggerMode),
+		DependencyFilter:  gs.DependencyFilter,
 	}
 }
 
@@ -101,8 +106,8 @@ func (rt *Router) handleSetGitDeploySettings(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if req.DeployPaths == nil && req.DeployPathsIgnore == nil && req.ReportStatus == nil && req.WaitForCI == nil && req.CIRequiredChecks == nil && req.TagPattern == nil && req.BranchPattern == nil && req.FetchSubmodules == nil && req.FetchLFS == nil && req.TriggerMode == nil {
-		writeError(w, http.StatusBadRequest, "deploy_paths, deploy_paths_ignore, report_status, wait_for_ci, ci_required_checks, tag_pattern, branch_pattern, fetch_submodules, fetch_lfs or trigger_mode is required")
+	if req.DeployPaths == nil && req.DeployPathsIgnore == nil && req.ReportStatus == nil && req.WaitForCI == nil && req.CIRequiredChecks == nil && req.TagPattern == nil && req.BranchPattern == nil && req.FetchSubmodules == nil && req.FetchLFS == nil && req.TriggerMode == nil && req.DependencyFilter == nil {
+		writeError(w, http.StatusBadRequest, "deploy_paths, deploy_paths_ignore, report_status, wait_for_ci, ci_required_checks, tag_pattern, branch_pattern, fetch_submodules, fetch_lfs, trigger_mode or dependency_filter is required")
 		return
 	}
 	gs, err := rt.gitSources.GetGitSource(ctx, name)
@@ -150,6 +155,9 @@ func (rt *Router) handleSetGitDeploySettings(w http.ResponseWriter, r *http.Requ
 		}
 		next.TriggerMode = mode
 	}
+	if req.DependencyFilter != nil {
+		next.DependencyFilter = *req.DependencyFilter
+	}
 	if err := rt.validateTriggerPatterns(ctx, req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -172,6 +180,9 @@ func (rt *Router) handleSetGitDeploySettings(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if req.TriggerMode != nil && !rt.saveTriggerMode(w, r, name, *gs, next.TriggerMode) {
+		return
+	}
+	if req.DependencyFilter != nil && !rt.saveDependencyFilter(w, r, name, next.DependencyFilter) {
 		return
 	}
 	if err := rt.gitSources.SetGitSourceDeploySettings(ctx, name, next.DeployPaths, next.DeployPathsIgnore, next.ReportStatus); err != nil {
@@ -256,12 +267,12 @@ func validateDeployPaths(s gitDeploySettings) error {
 	return pathfilter.Filter{Paths: s.DeployPaths, Ignore: s.DeployPathsIgnore}.Validate()
 }
 
-// skipPushForPaths applies the source's path filter to a push. It returns a
-// non-empty message when the push should not deploy. Unknown changed files
-// (no list in the payload, and a failed forge lookup) let the push through.
+// skipPushForPaths applies the source's path and dependency filters to a push
+// and records why. It returns a non-empty message when the push should not
+// deploy. Unknown changed files or manifests let the push through.
 func (rt *Router) skipPushForPaths(ctx context.Context, name string, gs store.GitSource, ref, before, after string, inline []string) string {
 	f := deployPathFilter(gs)
-	if f.IsZero() || strings.HasPrefix(ref, "refs/tags/") {
+	if (f.IsZero() && !gs.DependencyFilter) || strings.HasPrefix(ref, "refs/tags/") {
 		return ""
 	}
 	files := inline
@@ -272,11 +283,14 @@ func (rt *Router) skipPushForPaths(ctx context.Context, name string, gs store.Gi
 		}
 		files = fetched
 	}
-	res := f.Apply(files)
-	if res.Run {
+	v := pushVerdict(f, gs.DependencyFilter, files, func(kept []string) repolayout.Verdict {
+		return rt.dependencyVerdict(ctx, name, gs, after, gs.AppAuth, kept)
+	})
+	rt.recordPushDecision(ctx, name, ref, after, v)
+	if v.Rebuild {
 		return ""
 	}
-	return fmt.Sprintf("ignored: %s\n", res.Reason)
+	return fmt.Sprintf("ignored: %s\n", v.Reason)
 }
 
 // AuditActionGitTriggerMode marks the audit row of a deploy-on-push change.
