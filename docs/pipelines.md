@@ -91,6 +91,32 @@ A repository's pipeline directory is found by trying `.pipelines/`, then `.ci/pi
 
 The JSON Schema behind validation is served at `GET /api/v1/pipelines/schema`, and the dashboard editor shows problems by line.
 
+## Run a job on your machine
+
+`run-local` runs a pipeline file's jobs in your local Docker daemon, so you can reproduce a CI failure without pushing. It makes no API call.
+
+```
+levelrail-cli pipelines run-local .pipelines/ci.yaml                 # every job
+levelrail-cli pipelines run-local .pipelines/ci.yaml test            # test and everything it needs
+levelrail-cli pipelines run-local .pipelines/ci.yaml test --env-file ~/ci.env --secret NPM_TOKEN --param version=1.2.3
+```
+
+The file is validated like on the server, and the server's engine drives the run: `needs` and stage order, `matrix`, `parallel`, `if`, retries, timeouts, `continue_on_error`, `finally`, service containers and artifacts behave the same.
+
+| Topic | Local behavior |
+| --- | --- |
+| Source | Each job gets a fresh copy of `--dir` (default: the current directory) in `/workspace`. Uncommitted changes are included. Your files are never changed. |
+| Left out of the copy | `.env` and `.env.*` files (unless `--include-env-files`), the `--env-file`, and anything matching `--exclude`. Git ignore rules are not applied, and `.git` is copied, including any credentials stored in its config. |
+| Size | The copy is capped by `APP_RUN_LOCAL_MAX_WORKSPACE_BYTES` (default 2 GiB). |
+| Secrets | Read only from `--env-file` or `--secret NAME[=VALUE]` (`NAME` alone reads your shell). Never fetched from a server. A referenced secret that is missing, or shorter than 3 characters, fails the command. Values are replaced with `***` in output. |
+| Variables | `CI=true`, `PIPELINE_LOCAL=true`, `PIPELINE_JOB`, `PIPELINE_APP` (`--app`), `PIPELINE_TRIGGER=manual`. `PIPELINE_REF` and `PIPELINE_SHA` are empty unless you pass `--ref` and `--sha`. |
+| Containers | No privileged mode, no host network, no Docker socket and no host directory mounts. Jobs can reach the internet over Docker's default bridge network. |
+| Cleanup | Containers, networks and volumes are removed when the run ends, fails or is interrupted. The first Ctrl-C cancels and still runs `finally` steps, a second one stops those too. Containers and volumes carry the `run-local.session` label or a `runlocal-` name, so you can find leftovers after a forced kill. Pulled images are kept. |
+
+Not supported locally: the `build`, `deploy`, `promote`, `rollback`, `notify`, `approval`, `backup` and `run-job` steps, `node`, `runs_on`, `oidc`, job `cache`, step `cache`, test `reports` and extra `test` step options. If a selected job or one it needs uses any of these, the command lists them and runs nothing. `on` triggers and `concurrency` do not apply to a local run.
+
+The command exits 0 when the run succeeds, 5 when it fails or is cancelled, and 2 when the file or the selected jobs cannot be run. `--json` prints the final report to stdout and job output to stderr.
+
 ## Repository sync
 
 When the app has a git repository connected, its pipeline directory is the source for its pipeline definitions. On every push to the app's tracked branch the control plane reads the directory at that commit (a shallow, in-memory clone with the app's deploy token) and saves each `*.yaml` and `*.yml` file. A pipeline is named by its `name:` field, or by the file name without its extension. The push's own pipelines start after the sync finishes, so a run uses the pipeline files of the commit that triggered it. A push to any other branch, and a tag push, does not sync.
