@@ -29,6 +29,8 @@ const (
 	KindApproval         = "approval"
 	KindArtifactUpload   = "artifact-upload"
 	KindArtifactDownload = "artifact-download"
+	KindBackup           = "backup"
+	KindRunJob           = "run-job"
 	TemplatePrefix       = "template/"
 )
 
@@ -157,6 +159,9 @@ type PRTrigger struct {
 	// Forks is block (the default), approve (hold the run until an
 	// approver releases it), or allow.
 	Forks string `yaml:"forks,omitempty" json:"forks,omitempty"`
+	// Secrets is all (the default for same repository pull requests) or none.
+	// Fork pull requests never get secrets.
+	Secrets string `yaml:"secrets,omitempty" json:"secrets,omitempty"`
 }
 
 // ForkPolicy returns the effective fork policy, defaulting to block.
@@ -242,12 +247,14 @@ type OIDCRequest struct {
 
 // Job is a group of steps run in one container on one node.
 type Job struct {
-	Name            string            `yaml:"name,omitempty" json:"name,omitempty"`
-	Stage           string            `yaml:"stage,omitempty" json:"stage,omitempty"`
-	Needs           StringList        `yaml:"needs,omitempty" json:"needs,omitempty"`
-	If              string            `yaml:"if,omitempty" json:"if,omitempty"`
-	Image           string            `yaml:"image,omitempty" json:"image,omitempty"`
-	Node            string            `yaml:"node,omitempty" json:"node,omitempty"`
+	Name  string     `yaml:"name,omitempty" json:"name,omitempty"`
+	Stage string     `yaml:"stage,omitempty" json:"stage,omitempty"`
+	Needs StringList `yaml:"needs,omitempty" json:"needs,omitempty"`
+	If    string     `yaml:"if,omitempty" json:"if,omitempty"`
+	Image string     `yaml:"image,omitempty" json:"image,omitempty"`
+	Node  string     `yaml:"node,omitempty" json:"node,omitempty"`
+	// RunsOn lists node labels ("key" or "key=value") a job without node requires.
+	RunsOn          StringList        `yaml:"runs_on,omitempty" json:"runs_on,omitempty"`
 	Env             map[string]string `yaml:"env,omitempty" json:"env,omitempty"`
 	Matrix          *Matrix           `yaml:"matrix,omitempty" json:"matrix,omitempty"`
 	Resources       *Resources        `yaml:"resources,omitempty" json:"resources,omitempty"`
@@ -260,7 +267,17 @@ type Job struct {
 	// Artifacts lists workspace paths stored when the job succeeds and
 	// restored into the workspace of every job that needs this one.
 	Artifacts StringList `yaml:"artifacts,omitempty" json:"artifacts,omitempty"`
-	Steps     []Step     `yaml:"steps" json:"steps"`
+	// Reports lists test report files read after the job, whatever its result.
+	Reports []ReportSpec `yaml:"reports,omitempty" json:"reports,omitempty"`
+	Steps   []Step       `yaml:"steps" json:"steps"`
+	// Finally steps run after the steps above, whatever their result, within FinallyTimeout.
+	Finally        []Step   `yaml:"finally,omitempty" json:"finally,omitempty"`
+	FinallyTimeout Duration `yaml:"finally_timeout,omitempty" json:"finally_timeout,omitempty"`
+}
+
+// AllSteps lists a job's steps followed by its finally steps.
+func (j *Job) AllSteps() []Step {
+	return append(append([]Step(nil), j.Steps...), j.Finally...)
 }
 
 // Step is one unit of work. Exactly one of Run or Uses is set.

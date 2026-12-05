@@ -48,6 +48,11 @@ export function PipelineStepList({
               />
               <span className="truncate text-foreground">{s.name}</span>
               <span className="text-xs text-muted-foreground">{s.kind}</span>
+              {s.finally ? (
+                <span className="shrink-0 rounded-sm border border-border px-1 text-xs text-muted-foreground">
+                  finally
+                </span>
+              ) : null}
               {s.reason ? (
                 <span className="truncate text-xs text-muted-foreground">
                   {s.reason}

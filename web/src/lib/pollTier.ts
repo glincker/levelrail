@@ -1,3 +1,5 @@
+import { getDemoInfo } from './demoStore'
+
 // Central poll cadences so the dashboard load can be tuned in one place.
 // Env only seeds the defaults; hidden tabs are already skipped by react-query.
 export type PollTier = 'live' | 'active' | 'steady' | 'idle'
@@ -38,12 +40,20 @@ export function resolveStreamFactor(
   return Number.isFinite(raw) && raw >= 1 ? raw : 4
 }
 
+// The public demo asks for slower polling; a real install sends no poll hint.
+function demoSlowed(ms: number): number {
+  const poll = getDemoInfo().poll
+  return poll ? Math.max(ms * poll.factor, poll.minMs) : ms
+}
+
 export function pollMs(tier: PollTier): number {
-  return resolveTierMs(tier)
+  return demoSlowed(resolveTierMs(tier))
 }
 
 /** Poll cadence for a query the change stream covers; call it per render, not at import. */
 export function topicPollMs(tier: PollTier): number {
   const ms = resolveTierMs(tier)
-  return streamHealthy && tier !== 'live' ? ms * resolveStreamFactor() : ms
+  return demoSlowed(
+    streamHealthy && tier !== 'live' ? ms * resolveStreamFactor() : ms,
+  )
 }

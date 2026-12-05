@@ -45,4 +45,12 @@ describe('GetStartedNavItem', () => {
     expect(ring).toHaveAttribute('aria-valuenow', '50')
     expect(screen.getByText('3/6')).toBeInTheDocument()
   })
+
+  it('keeps the count outside the ring so they cannot overlap', () => {
+    render(<GetStartedNavItem />)
+    const ring = screen.getByRole('progressbar')
+    expect(ring.textContent).toBe('')
+    expect(ring).not.toContainElement(screen.getByTestId('get-started-count'))
+    expect(screen.getByTestId('get-started-count')).toHaveClass('tabular-nums')
+  })
 })

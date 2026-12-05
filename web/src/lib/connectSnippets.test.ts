@@ -9,6 +9,7 @@ import {
   downloadContent,
   tunnelCommand,
   type ConnectInput,
+  connectUrl,
 } from './connectSnippets'
 
 const base: ConnectInput = {
@@ -176,7 +177,7 @@ describe('stacks and locations', () => {
       connectEndpoint({ mode: 'remote', ...pgEnd, remote: null }),
     ).toBeNull()
     expect(tunnelCommand('shop', 15432)).toBe(
-      'levelrail-cli databases tunnel shop --port 15432',
+      'lrail databases tunnel shop --port 15432',
     )
   })
 
@@ -235,5 +236,46 @@ describe('stacks and locations', () => {
     expect(
       JSON.stringify(buildConnectSnippets({ ...base, password: 'hunter2' })),
     ).toContain('hunter2')
+  })
+})
+
+describe('documentdb connect URL', () => {
+  it('always uses TLS with a self signed certificate', () => {
+    const url = connectUrl({
+      engine: 'documentdb',
+      host: 'db-docs',
+      port: 10260,
+      database: 'admin',
+      user: 'docs',
+      password: null,
+      tls: false,
+    })
+    expect(url).toContain(
+      'authSource=admin&directConnection=true&tls=true&tlsAllowInvalidCertificates=true',
+    )
+  })
+})
+
+describe('redis with a stored password', () => {
+  const input = {
+    engine: 'redis',
+    host: '127.0.0.1',
+    port: 6379,
+    database: '',
+    user: '',
+    password: null,
+    tls: true,
+    passwordRequired: true,
+  }
+
+  it('puts the placeholder into every config form', () => {
+    const s = buildConnectSnippets(input)
+    expect(s.url).toBe('rediss://:<password>@127.0.0.1:6379')
+    expect(s.springProperties).toContain(
+      'spring.data.redis.password=<password>',
+    )
+    expect(s.springYaml).toContain('password: "<password>"')
+    expect(s.dotnet).toContain('password=<password>')
+    expect(s.env).toContain('DB_PASSWORD=<password>')
   })
 })

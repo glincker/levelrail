@@ -1,4 +1,5 @@
 import { readDefaults } from "./defaults.ts";
+import { followDeployLog, waitForDeploy, type Deploy, type DeployLogLine, type FollowDeployLogOptions, type WaitForDeployOptions } from "./deploys.ts";
 import { LevelrailApiError, LevelrailNetworkError } from "./errors.ts";
 import { operations } from "./generated/operations.ts";
 import { createResources, type Resources } from "./generated/resources.ts";
@@ -98,6 +99,16 @@ export class Levelrail {
     const res = await this.#send(req, opts, "text/event-stream", false);
     if (!res.body) return;
     yield* parseSse(res.body);
+  }
+
+  /** Blocks until a deploy is healthy; throws DeployError or DeployTimeoutError. */
+  waitForDeploy(app: string, deployId?: string, options?: WaitForDeployOptions): Promise<Deploy> {
+    return waitForDeploy(this, app, deployId, options);
+  }
+
+  /** Follows a deploy log until the deploy finishes. */
+  followDeployLog(app: string, deployId?: string, options?: FollowDeployLogOptions): AsyncGenerator<DeployLogLine> {
+    return followDeployLog(this, app, deployId, options);
   }
 
   /** Iterates every item of a limit/offset list operation. */

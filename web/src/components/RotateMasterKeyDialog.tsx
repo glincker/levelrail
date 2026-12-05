@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { HelpLink } from './HelpLink'
 import { useRotateMasterKey } from '../queries/masterKey'
 import type { RotateMasterKeyResult } from '../queries/masterKey'
+import { activeClient } from '../lib/cliCommand'
 
 const CONFIRM_PHRASE = 'ROTATE'
 
@@ -200,7 +201,7 @@ export function RotateMasterKeyDialog() {
               <p className="text-xs text-muted-foreground">
                 Generated ahead of time (the same value{' '}
                 <code className="font-mono">
-                  levelrail-cli secrets rotate-master-key --new-key-file
+                  {activeClient()} secrets rotate-master-key --new-key-file
                 </code>{' '}
                 reads from a file). Never sent anywhere but this request.
               </p>

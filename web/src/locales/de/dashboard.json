@@ -204,6 +204,8 @@
     "details": "Details",
     "notices_one": "{{count}} Hinweis",
     "notices_other": "{{count}} Hinweise",
+    "warnings_one": "{{count}} Warnung",
+    "warnings_other": "{{count}} Warnungen",
     "showSnoozed_one": "{{count}} zurückgestellten anzeigen",
     "showSnoozed_other": "{{count}} zurückgestellte anzeigen"
   },
@@ -340,7 +342,7 @@
   },
   "restoreDue": {
     "title": "Eine Wiederherstellung testen",
-    "body": "Sie haben ein Backup, aber noch keine Wiederherstellung getestet. Ein Backup, das Sie nie wiederhergestellt haben, ist eine Vermutung.",
+    "body": "Noch keine Wiederherstellung getestet.",
     "action": "Wiederherstellung testen",
     "dismiss": "Ausblenden"
   },
@@ -418,6 +420,22 @@
         "name": "Infrastructure as code",
         "hint": "Everything from files"
       }
+    }
+  },
+  "quiet": {
+    "label": "Hinweise",
+    "details": "Details",
+    "review": "Prüfen",
+    "copied": "Kopiert",
+    "autoUpdate": {
+      "title": "Automatische Updates aktiv",
+      "line": "Nachts, zuerst Backup, Rollback bei Fehlern.",
+      "dismiss": "Hinweis zu automatischen Updates ausblenden",
+      "window": "Zeitfenster",
+      "cron": "{{cron}}, {{minutes}} Min.",
+      "channel": "Kanal",
+      "turnOff": "Deaktivieren",
+      "copy": "Befehl kopieren"
     }
   }
 }

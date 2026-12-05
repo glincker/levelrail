@@ -119,6 +119,10 @@ var selfhosted1Templates = []Template{
       interval: 10s
       timeout: 5s
       retries: 5
+volumes:
+  authentik_media:
+    x-levelrail-shared: true
+  authentik_db_data:
 `,
 	},
 	{ //nolint:gosec // credential in URL below is a compose magic-var token, not a real credential

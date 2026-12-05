@@ -61,7 +61,8 @@
     "actorPlaceholder": "実行者名",
     "exportCsv": "CSVをエクスポート(一致するすべての行)",
     "exporting": "エクスポート中...",
-    "exportFailed": "エクスポートに失敗しました。もう一度お試しください。"
+    "exportFailed": "エクスポートに失敗しました。もう一度お試しください。",
+    "clearAgentId": "エージェント絞り込みを解除 ({{id}})"
   },
   "anchor": {
     "title": "監査アンカー",

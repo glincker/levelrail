@@ -241,7 +241,11 @@
     "rawLogs": "Rohe Logs ansehen",
     "envBy": "{{key}} {{action}} von {{actor}}",
     "envHint": "Env-Vertrag: {{key}} ({{reason}})",
-    "envAction": { "added": "hinzugefügt", "changed": "geändert", "removed": "entfernt" },
+    "envAction": {
+      "added": "hinzugefügt",
+      "changed": "geändert",
+      "removed": "entfernt"
+    },
     "exit": "Exit-Code {{code}}",
     "healthOk": "Letzter Health-Check bestanden: {{target}}",
     "healthFailed": "Letzter Health-Check fehlgeschlagen: {{target}}",
@@ -254,5 +258,12 @@
       "no_signal": "Keine klare Ursache erfasst",
       "ok": "Kein Problem gefunden"
     }
+  },
+  "aiHelp": {
+    "copy": "Für meinen KI-Agenten kopieren",
+    "copied": "Diagnose kopiert, Geheimnisse geschwärzt",
+    "copyFailed": "Die Diagnose konnte nicht kopiert werden",
+    "ask": "Assistenten fragen",
+    "seed": "Warum ist Deployment {{deploy}} der App {{app}} fehlgeschlagen? Prüfe Logs und Diagnose und schlage eine Lösung vor."
   }
 }

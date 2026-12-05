@@ -50,7 +50,7 @@
     "dismissed": "Descartado. El registro de auditoría conserva el historial.",
     "viewAudit": "Ver entradas de auditoría",
     "emptyTitle": "No hay inicios de sesión de CLI pendientes",
-    "emptyBody": "Ejecuta levelrail-cli auth login --device en una terminal y el código aparecerá aquí."
+    "emptyBody": "Ejecuta {{cliName}} auth login --device en una terminal y el código aparecerá aquí."
   },
   "panel": {
     "title": "Requiere atención",

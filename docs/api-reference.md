@@ -353,6 +353,9 @@ Endpoints for:
 | GET | /api/v1/security/summary | AbilityRead | handleSecuritySummary |
 | GET | /api/v1/security/findings | AbilityRead | handleSecurityFindings |
 | GET | /api/v1/security/certificates/expiring | AbilityRead | handleExpiringCertificates |
+| POST | /api/v1/users/{id}/2fa/reset | AbilityRoot | handleResetUserTwoFactor |
+| POST | /api/v1/auth/sign-in-links | AbilityRead | handleMintSignInLink |
+| POST | /api/v1/auth/session-links/preview | Public | handlePreviewSessionLink |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -846,6 +849,14 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/commit-signing | AbilityWriteSensitive | handlePutCommitSigning |
 | GET | /api/v1/apps/{name}/egress-log | AbilityRead | handleAppEgressLog |
 | GET | /api/v1/apps/{name}/kafka | AbilityRead | handleGetKafkaView |
+| GET | /api/v1/apps/{name}/open-network | AbilityRead | handleGetAppLANOpen |
+| POST | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleOpenAppLAN |
+| DELETE | /api/v1/apps/{name}/open-network | AbilityWriteSensitive | handleCloseAppLAN |
+| POST | /api/v1/apps/{name}/pipeline-runs/{id}/status-link | AbilityDeploy | handleCreatePipelineStatusLink |
+| DELETE | /api/v1/apps/{name}/pipeline-runs/{id}/status-link | AbilityDeploy | handleRevokePipelineStatusLinks |
+| GET | /api/v1/apps/{name}/processes | AbilityRead | handleGetAppProcesses |
+| PUT | /api/v1/apps/{name}/processes/{process} | AbilityDeploy | handleScaleAppProcess |
+| POST | /api/v1/apps/{name}/processes/release/retry | AbilityDeploy | handleRetryAppRelease |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -1088,6 +1099,8 @@ Endpoints for:
 | POST | /api/v1/databases/{name}/dynamo/scan | AbilityReadSensitive | handleDynamoScan |
 | GET | /api/v1/databases/{name}/branches/{branch}/schema-diff | AbilityReadSensitive | handleGetBranchSchemaDiff |
 | GET | /api/v1/databases/{name}/advisor | AbilityReadSensitive | handleGetDatabaseAdvisor |
+| GET | /api/v1/databases/{name}/masking | AbilityReadSensitive | handleGetDatabaseMasking |
+| PUT | /api/v1/databases/{name}/masking | AbilityRoot | handleSetDatabaseMasking |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1176,6 +1189,9 @@ Endpoints for:
 | POST | /api/v1/organizations/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateOrganizationEnvSecret |
 | POST | /api/v1/environments/{id}/env/secrets/{key}/rotate | Session | handleRotateEnvironmentEnvSecret |
 | POST | /api/v1/projects/{id}/env/secrets/{key}/rotate | AbilityWriteSensitive | handleRotateProjectEnvSecret |
+| GET | /api/v1/organizations/{id}/env/usage | AbilityRead | handleOrganizationEnvUsage |
+| GET | /api/v1/environments/{id}/env/usage | AbilityRead | handleEnvironmentEnvUsage |
+| GET | /api/v1/projects/{id}/env/usage | AbilityRead | handleProjectEnvUsage |
 
 ## Nodes
 
@@ -1750,6 +1766,10 @@ Declarative plan, apply, export, stacks, revisions, approvals and CI trusts.
 | PUT | /api/v1/stacks/{name}/sync | AbilityRoot | handlePutStackSync |
 | POST | /api/v1/stacks/{name}/sync/refresh | AbilityRoot | handleRefreshStackSync |
 | POST | /api/v1/stacks/{name}/sync/webhook-secret/rotate | AbilityRoot | handleRotateStackSyncWebhookSecret |
+| GET | /api/v1/ci/repos | AbilityRead | handleListCIRepos |
+| POST | /api/v1/ci/repos | AbilityWrite | handleCreateCIRepo |
+| DELETE | /api/v1/ci/repos/{name} | AbilityWrite | handleDeleteCIRepo |
+| POST | /api/v1/ci/repos/{name}/convert | AbilityWrite | handleConvertCIRepo |
 
 ## Other
 
@@ -2754,6 +2774,21 @@ Routes that do not fit an existing group.
 | POST | /api/v1/agent-update/rollout/resume | AbilityRoot | handleAgentUpdateRolloutControl |
 | POST | /api/v1/agent-update/rollout/abort | AbilityRoot | handleAgentUpdateRolloutControl |
 | GET | /api/v1/registries/dockerhub/tags | AbilityRead | handleDockerHubTagBrowse |
+| GET | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityRead | handleResourceAdvisorAuto |
+| PUT | /api/v1/resource-advisor/apps/{name}/auto-apply | AbilityWrite | handleResourceAdvisorAuto |
+| GET | /api/v1/iac/unmanaged | AbilityRead | handleIaCUnmanaged |
+| GET | /api/v1/topology | AbilityRead | handleGetTopology |
+| GET | /api/v1/hooks/pipeline-status/{token} | Public | handlePublicPipelineStatus |
+| GET | /api/v1/agents | Session | handleListAgents |
+| GET | /api/v1/agents/me | AbilityRead | handleGetOwnAgent |
+| GET | /api/v1/agents/{id} | Session | handleGetAgent |
+| POST | /api/v1/agents | Session | handleCreateAgent |
+| POST | /api/v1/agents/{id}/token | Session | handleIssueAgentToken |
+| POST | /api/v1/agents/{id}/suspend | Session | handleSuspendAgent |
+| POST | /api/v1/agents/{id}/resume | Session | handleResumeAgent |
+| POST | /api/v1/agents/{id}/revoke | Session | handleRevokeAgent |
+| POST | /api/v1/agents/{id}/production | Session | handleAgentProduction |
+| GET | /api/v1/build-guardrails | AbilityRead | handleGetBuildGuardrails |
 | POST | /mcp | Public |  |
 
 ## See also

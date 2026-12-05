@@ -20,6 +20,8 @@ func init() {
 			"Share of the container cap given to the driver heap; the rest is left for JVM off-heap memory and Python workers.", 10, 90},
 		{scheduledtask.KeySparkTimeoutSeconds, scheduledtask.EnvSparkTimeoutSeconds, "3600", "Spark job timeout (seconds)",
 			"Run timeout for a spark-submit job that sets none; the run is killed when it passes this.", 1, 604800},
+		{scheduledtask.KeySparkBackoffLimit, scheduledtask.EnvSparkBackoffLimit, "0", "Spark one-off job retries",
+			"Failed attempts tolerated by a one-off spark-submit job that sets no backoff limit. 0 means no retries.", 0, 20},
 		{scheduledtask.KeySparkLogRetentionDays, scheduledtask.EnvSparkLogRetentionDays, "14", "Spark driver log retention (days)",
 			"Driver log files of the spark-submit preset older than this are deleted after each run, in the job's log folder only; the newest log is always kept. 0 keeps every log.", 0, 3650},
 	} {

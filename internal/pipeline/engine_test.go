@@ -473,7 +473,11 @@ func TestTriggerEventAndRerun(t *testing.T) {
 		t.Fatalf("started = %d", len(started))
 	}
 	h.done(started[0].ID)
-	if _, err := h.e.Rerun(context.Background(), started[0].ID, "gagan"); err == nil {
+	p, err := h.db.GetPipeline(context.Background(), started[0].PipelineID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.e.Rerun(context.Background(), started[0].ID, "gagan", p); err == nil {
 		t.Log("rerun of a push-only pipeline is rejected because it has no manual trigger")
 	}
 }

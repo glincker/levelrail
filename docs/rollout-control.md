@@ -98,9 +98,9 @@ with `?force=true`.
 ## Watching a rollout
 
 ```bash
-levelrail rollout waves web          # policy, wave N of M, replica counts
-levelrail rollout waves web --json   # the same, as JSON
-levelrail rollout status web         # the counts, then wait for convergence
+lrail rollout waves web          # policy, wave N of M, replica counts
+lrail rollout waves web --json   # the same, as JSON
+lrail rollout status web         # the counts, then wait for convergence
 ```
 
 The API is `GET /api/v1/apps/{name}/rollout`. It returns the saved policy,

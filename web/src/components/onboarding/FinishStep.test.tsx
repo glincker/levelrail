@@ -35,4 +35,19 @@ describe('FinishStep', () => {
       '/apps/new?deploy=1&template=uptime-kuma',
     ])
   })
+
+  it('offers a sample deploy, a database and an AI tool connection', () => {
+    render(
+      <Wrap>
+        <FinishStep />
+      </Wrap>,
+    )
+    expect(screen.getByRole('button', { name: /sample/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Create a database' }),
+    ).toHaveAttribute('href', '/databases?create=1')
+    expect(
+      screen.getByRole('link', { name: 'Connect your AI tool' }),
+    ).toHaveAttribute('href', '/settings/agents?')
+  })
 })

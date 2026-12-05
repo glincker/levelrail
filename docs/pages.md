@@ -151,8 +151,8 @@ Every retained deploy is served at its own URL, `<deployId8>--<site hostname>`: 
 Deploy URLs follow the retention count above and disappear when a deploy's files are pruned. They need automatic hostnames, so none are served when those are off. A password-protected site gates its deploy URLs with the same password.
 
 ```bash
-levelrail pages deploys docs
-levelrail pages promote docs DEPLOY_ID
+lrail pages deploys docs
+lrail pages promote docs DEPLOY_ID
 ```
 
 `GET /api/v1/static-sites/{name}/deploys` lists the deploys with `url`, `live` and `promotable`. `POST /api/v1/static-sites/{name}/deploys/{deployId}/promote` makes one live: it needs the same permission as a rollback, checks that the files still match the recorded content digest, and answers 410 when they were pruned.
@@ -173,7 +173,7 @@ When `pages.image_resize` is on, a request for a JPEG or PNG file with a `w` que
 
 ## Build logs and dependency cache
 
-Each deploy keeps its build log, with secrets masked the same way as app deploy logs. Read it with `levelrail pages logs docs [DEPLOY_ID]` (latest deploy when omitted) and add `--follow` to stream a running build.
+Each deploy keeps its build log, with secrets masked the same way as app deploy logs. Read it with `lrail pages logs docs [DEPLOY_ID]` (latest deploy when omitted) and add `--follow` to stream a running build.
 
 `GET /api/v1/static-sites/{name}/deploys/{deployId}/log` returns JSON lines with the phase each ran in (`?tail=N` keeps the last N). `GET .../log/stream` is the live SSE stream, the same one app deploys use. Both need read access to the site.
 
@@ -216,7 +216,7 @@ With a Cloudflare DNS integration connected, Levelrail creates a domain's record
 
 ## Password protection
 
-A site can be gated with one shared password. Visitors get the browser's sign-in prompt (user name `site`). Set it in the site's settings in the dashboard, with `levelrail pages settings set docs --password-stdin`, or by sending `password` to `PATCH /api/v1/static-sites/{name}/settings`; an empty string clears it. The password is stored only as a bcrypt hash and no API returns it, only `protected: true`. It covers the site's domains and its deploy URLs, and changing it needs the `write:sensitive` ability.
+A site can be gated with one shared password. Visitors get the browser's sign-in prompt (user name `site`). Set it in the site's settings in the dashboard, with `lrail pages settings set docs --password-stdin`, or by sending `password` to `PATCH /api/v1/static-sites/{name}/settings`; an empty string clears it. The password is stored only as a bcrypt hash and no API returns it, only `protected: true`. It covers the site's domains and its deploy URLs, and changing it needs the `write:sensitive` ability.
 
 Length bounds come from `APP_PAGES_PASSWORD_MIN` (default 8) and `APP_PAGES_PASSWORD_MAX` (default 72, the bcrypt limit). A domain that has its own basic auth keeps that credential.
 
@@ -225,10 +225,10 @@ Length bounds come from `APP_PAGES_PASSWORD_MIN` (default 8) and `APP_PAGES_PASS
 A CI pipeline should not hold an admin token. Create a token that can only deploy one site:
 
 ```bash
-levelrail pages token create docs --label github-actions
+lrail pages token create docs --label github-actions
 ```
 
-The token is shown once and stored hashed. It can upload an archive to that site, start the deploy and read the deploy status, and nothing else: other sites, settings, secrets and every other route answer 403. Expiry defaults to the token lifetime setting; pass `--expires-days N` to choose. `levelrail pages token list docs` shows tokens without secrets and `levelrail pages token revoke docs <id>` cuts one off. The dashboard has the same controls in the site's deploy area. The CLI reads the token from `APP_API_TOKEN` and the server from `APP_API_URL`, so the commands below need no extra flags.
+The token is shown once and stored hashed. It can upload an archive to that site, start the deploy and read the deploy status, and nothing else: other sites, settings, secrets and every other route answer 403. Expiry defaults to the token lifetime setting; pass `--expires-days N` to choose. `lrail pages token list docs` shows tokens without secrets and `lrail pages token revoke docs <id>` cuts one off. The dashboard has the same controls in the site's deploy area. The CLI reads the token from `APP_API_TOKEN` and the server from `APP_API_URL`, so the commands below need no extra flags.
 
 GitHub Actions, using the action in this repository. Pin the action to a release tag or a full commit SHA, never a moving branch, and set `version` so the CLI matches. The action ships with v1.5.7, so it needs that release or a later one:
 
@@ -273,22 +273,22 @@ Then start the deploy with `POST /api/v1/apps/docs/builds` using `upload_hash` f
 ## From the CLI
 
 ```bash
-levelrail pages deploy ./dist --name docs --domain docs.example.com
-levelrail pages list
-levelrail pages show docs
-levelrail pages rollback docs
-levelrail pages domains status docs docs.example.com
+lrail pages deploy ./dist --name docs --domain docs.example.com
+lrail pages list
+lrail pages show docs
+lrail pages rollback docs
+lrail pages domains status docs docs.example.com
 ```
 
 `pages deploy` zips the folder (skipping `.git`, `node_modules` and dotfiles other than `_redirects`, `_headers` and `.well-known`), creates the site if it is missing, uploads, publishes and prints the live URL. A `.zip` works too. `lrail deploy ./dist` prints a hint toward `pages deploy` when the folder has an `index.html` and no Dockerfile or compose file.
 
 ### Start from a template
 
-`levelrail pages init [dir] [--starter blank|landing|docs|portfolio]` writes `index.html`, `404.html`, `_redirects`, `_headers` and an `app.yaml` with `build.type: static` into the folder (default: the current one). Existing files are never overwritten. The starters match the dashboard gallery. Then run `levelrail pages deploy <dir>`.
+`lrail pages init [dir] [--starter blank|landing|docs|portfolio]` writes `index.html`, `404.html`, `_redirects`, `_headers` and an `app.yaml` with `build.type: static` into the folder (default: the current one). Existing files are never overwritten. The starters match the dashboard gallery. Then run `lrail pages deploy <dir>`.
 
 ### Deploy from a URL
 
-`levelrail pages deploy --url https://example.com/site.zip --name docs` makes the control plane download a `.zip` or `.tar.gz`, check it and publish it, creating the site on the first run. The same works over the API: `POST /api/v1/static-sites` accepts `source_url`, and `POST /api/v1/apps/{name}/builds` accepts `source_url` with `build.type: static` to redeploy an existing site. It needs the same permission as a normal static deploy.
+`lrail pages deploy --url https://example.com/site.zip --name docs` makes the control plane download a `.zip` or `.tar.gz`, check it and publish it, creating the site on the first run. The same works over the API: `POST /api/v1/static-sites` accepts `source_url`, and `POST /api/v1/apps/{name}/builds` accepts `source_url` with `build.type: static` to redeploy an existing site. It needs the same permission as a normal static deploy.
 
 - Only `https` URLs without credentials are accepted. Private, loopback and link-local addresses are refused, including after redirects (at most 3, https only).
 - The download is capped by `APP_PAGES_URL_MAX_MB` (default 100) and `APP_PAGES_URL_TIMEOUT` (default 60s).
@@ -317,7 +317,7 @@ Browser posts redirect to the form's redirect URL or show a built-in thank-you p
 
 ### Export submissions as CSV
 
-In the site's Forms tab, each form has an **Export <form> as CSV** button. It downloads `GET /api/v1/apps/{name}/forms/{form}/export` (ability `read:sensitive`), a `text/csv` attachment named `<app>-<form>-submissions.csv` with up to 50,000 submissions. The columns are `id`, `created_at` (UTC, RFC3339) and `spam`, then one column per field name seen across the submissions, sorted by name. Cells that a spreadsheet would run as a formula are prefixed with a quote. Submissions marked as spam show a **Spam** badge in the tab, with the reason when one was recorded.
+In the site's Forms tab, each form has an **Export &lt;form&gt; as CSV** button. It downloads `GET /api/v1/apps/{name}/forms/{form}/export` (ability `read:sensitive`), a `text/csv` attachment named `<app>-<form>-submissions.csv` with up to 50,000 submissions. The columns are `id`, `created_at` (UTC, RFC3339) and `spam`, then one column per field name seen across the submissions, sorted by name. Cells that a spreadsheet would run as a formula are prefixed with a quote. Submissions marked as spam show a **Spam** badge in the tab, with the reason when one was recorded.
 
 ### Preview the 404 page
 

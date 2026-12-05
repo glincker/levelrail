@@ -20,12 +20,16 @@ func (m *Manager) Settings(ctx context.Context, app string) (AppSettings, error)
 	if err != nil {
 		return AppSettings{}, fmt.Errorf("preview: load settings for %q: %w", app, err)
 	}
+	return withDefaults(s, app, m.live(ctx).DefaultMode), nil
+}
+
+func withDefaults(s AppSettings, app string, defaultMode Mode) AppSettings {
 	s.App = app
-	s.Normalize(m.live(ctx).DefaultMode, s.Mode != "")
+	s.Normalize(defaultMode, s.Mode != "")
 	if s.Path == "" {
 		s.Path = DefaultPath
 	}
-	return s, nil
+	return s
 }
 
 // SaveSettings applies patch to app's settings and stores the result.

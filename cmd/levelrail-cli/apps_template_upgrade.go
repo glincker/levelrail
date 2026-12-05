@@ -16,6 +16,7 @@ const (
 	tuStatusStarted = "started"
 	tuStatusSkipped = "skipped"
 	tuWidth         = 80
+	tuRunsShown     = 10
 )
 
 // tuText keeps server text to printable ASCII so it cannot move the cursor or forge lines.
@@ -110,7 +111,14 @@ func runTemplateUpgradeFleet(prog string, args []string, stdout, stderr io.Write
 		a := &fleet.Apps[i]
 		a.AppID, a.TemplateID, a.FromVersion, a.ToVersion, a.Risk = tuText(a.AppID), tuText(a.TemplateID), tuText(a.FromVersion), tuText(a.ToVersion), tuText(a.Risk)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, fleet, func() { printTemplateUpgradeFleet(stdout, fleet) })
+	for i := range fleet.RecentRuns {
+		r := &fleet.RecentRuns[i]
+		r.AppID, r.State, r.Message, r.StartedAt, r.FinishedAt = tuText(r.AppID), tuText(r.State), tuText(r.Message), tuText(r.StartedAt), tuText(r.FinishedAt)
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, fleet, func() {
+		printTemplateUpgradeFleet(stdout, fleet)
+		printTemplateUpgradeRuns(stdout, fleet.RecentRuns)
+	})
 }
 
 func printTemplateUpgradeFleet(out io.Writer, f apiclient.TemplateUpgradeFleet) {
@@ -140,6 +148,20 @@ func printTemplateUpgradeFleet(out io.Writer, f apiclient.TemplateUpgradeFleet) 
 		}
 	}
 	_, _ = fmt.Fprintf(out, "\n%d upgradable, %d eligible for bulk, %d not\n", len(f.Apps), eligible, len(f.Apps)-eligible)
+}
+
+func printTemplateUpgradeRuns(out io.Writer, runs []apiclient.TemplateUpgradeRun) {
+	if len(runs) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(out, "\nlatest upgrade run per app:")
+	for i, r := range runs {
+		if i == tuRunsShown {
+			_, _ = fmt.Fprintf(out, "  %d more, use --json\n", len(runs)-tuRunsShown)
+			return
+		}
+		_, _ = fmt.Fprintln(out, tuClip(fmt.Sprintf("  %-18s %-15s %s", tuClip(r.AppID, 18), r.State, r.StartedAt), tuWidth))
+	}
 }
 
 func runTemplateUpgradeBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), stdin io.Reader) int {

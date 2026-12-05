@@ -6,11 +6,13 @@ import (
 	"log/slog"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -91,6 +93,15 @@ type fakeServiceStore struct {
 	// the same "empty means not found" default registryCredentials
 	// already establishes.
 	databases map[string]store.DesiredDatabase
+}
+
+func (f *fakeServiceStore) GetRegistryCredentialByHost(_ context.Context, host string) (store.RegistryCredential, error) {
+	for _, cred := range f.registryCredentials {
+		if strings.EqualFold(cred.RegistryHost, host) {
+			return cred, nil
+		}
+	}
+	return store.RegistryCredential{}, store.ErrRegistryCredentialNotFound
 }
 
 func (f *fakeServiceStore) GetRegistryCredentialByName(_ context.Context, name string) (store.RegistryCredential, error) {
@@ -410,6 +421,65 @@ func TestPipeline_Deploy_Image_RegistryCredential_Resolved(t *testing.T) {
 	}
 	if svcStore.saved.RegistryCredentialID != "regcred_abc123" {
 		t.Errorf("saved.RegistryCredentialID = %q, want %q", svcStore.saved.RegistryCredentialID, "regcred_abc123")
+	}
+}
+
+type recordingAuthSource struct{ ids []string }
+
+func (r *recordingAuthSource) RegistryAuth(_ context.Context, id, _ string) (*docker.RegistryAuth, error) {
+	r.ids = append(r.ids, id)
+	return &docker.RegistryAuth{Username: "bot"}, nil
+}
+
+type fakeImageSupplyChain struct {
+	fakeSupplyChain
+	images []string
+	err    error
+}
+
+func (f *fakeImageSupplyChain) AfterImage(_ context.Context, _, _, image string) error {
+	f.images = append(f.images, image)
+	return f.err
+}
+
+func TestPipeline_Deploy_Image_RegistryCredential_MatchedByImageHost(t *testing.T) {
+	on := func(context.Context) bool { return true }
+	off := func(context.Context) bool { return false }
+	blocked := errors.New("blocked by scan gate")
+	for _, tc := range []struct {
+		name    string
+		opts    []Option
+		scanErr error
+		wantIDs []string
+	}{
+		{"unwired", nil, nil, nil},
+		{"off", []Option{WithRegistryCredentialHostMatch(off)}, nil, nil},
+		{"on", []Option{WithRegistryCredentialHostMatch(on)}, nil, []string{"regcred_abc123"}},
+		{"on and gate blocks", []Option{WithRegistryCredentialHostMatch(on)}, blocked, []string{"regcred_abc123"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			svcStore := &fakeServiceStore{registryCredentials: map[string]store.RegistryCredential{
+				"ghcr-bot": {ID: "regcred_abc123", Name: "ghcr-bot", RegistryHost: "ghcr.io", Username: "bot"},
+			}}
+			auth, scan := &recordingAuthSource{}, &fakeImageSupplyChain{err: tc.scanErr}
+			opts := append([]Option{WithImageResolver(&fakeResolver{}), WithRegistryAuthSource(auth), WithSupplyChain(scan)}, tc.opts...)
+			svc := imageService()
+			svc.Build.Image = "ghcr.io/org/pkg:v2"
+
+			_, err := New(&fakeBuilder{}, svcStore, opts...).Deploy(context.Background(), Request{ServiceName: "web", Service: svc}, nil)
+			if !errors.Is(err, tc.scanErr) {
+				t.Fatalf("Deploy() error = %v, want %v", err, tc.scanErr)
+			}
+			if !slices.Equal(auth.ids, tc.wantIDs) {
+				t.Errorf("credentials used = %v, want %v", auth.ids, tc.wantIDs)
+			}
+			if len(scan.images) != 1 {
+				t.Errorf("image scans = %d, want 1", len(scan.images))
+			}
+			if svcStore.saved.RegistryCredentialID != "" {
+				t.Errorf("saved.RegistryCredentialID = %q, a host match must not be pinned", svcStore.saved.RegistryCredentialID)
+			}
+		})
 	}
 }
 

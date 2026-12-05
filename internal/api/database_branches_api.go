@@ -315,6 +315,11 @@ func (rt *Router) handleCreateDatabaseBranch(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if req.BackupID != "" || req.At != "" {
+		// A restore based branch is a full copy; accepting the mode would hand out unmasked rows.
+		if req.Mode == dbbranch.ModeAnonymized {
+			writeError(w, http.StatusBadRequest, "anonymized branches are copied from the live parent; do not give backup_id or at")
+			return
+		}
 		if !rt.requireDBAction(w, r, dbauthz.ActionAdmin, r.PathValue("name")) {
 			return
 		}
@@ -343,9 +348,9 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	switch mode {
 	case "", "data", dbbranch.ModeFull:
 		mode = dbbranch.ModeFull
-	case dbbranch.ModeSchema:
+	case dbbranch.ModeSchema, dbbranch.ModeAnonymized:
 	default:
-		writeError(w, http.StatusBadRequest, "mode must be data or schema")
+		writeError(w, http.StatusBadRequest, "mode must be data, schema or anonymized")
 		return
 	}
 	pathName := r.PathValue("name")
@@ -441,6 +446,12 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 		return
 	}
 
+	rulesetID, rulesetVersion := "", 0
+	if mode == dbbranch.ModeAnonymized {
+		if rulesetID, rulesetVersion, ok = rt.requireMaskingRules(w, r, root); !ok {
+			return
+		}
+	}
 	id, err := newBranchID()
 	if err != nil {
 		rt.internalError(w, "api: create branch: id failed", err)
@@ -459,6 +470,7 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	now := time.Now().UTC()
 	row := store.DatabaseBranch{
 		ID: id, DatabaseName: req.Name, ParentName: parentName, RootName: root, Mode: mode, Source: "live",
+		RulesetID: rulesetID, RulesetVersion: rulesetVersion,
 		ClonePath: "dump", State: dbbranch.StateRequested, Protected: req.Protected,
 		ExpiresAt: dbbranch.ExpiryFor(now, ttl), ExpiryPreset: preset, BranchedAt: now.Format(time.RFC3339),
 		CreatedBy: rt.accessActor(r).id, CreatedAt: now.Format(time.RFC3339), UpdatedAt: now.Format(time.RFC3339),
@@ -512,16 +524,21 @@ func requireTypedConfirm(w http.ResponseWriter, r *http.Request, name string) bo
 // withBranchReadyGate keeps a branch that is not ready, or failed, unreachable: every database route except
 // the branch routes and the plain status read answers 409 branch_not_ready until the copy is complete.
 func (rt *Router) withBranchReadyGate(next http.HandlerFunc) http.HandlerFunc {
-	const prefix = "/api/v1/databases/"
 	return func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
+		prefix := "/api/v1/databases/"
+		if strings.HasPrefix(r.URL.Path, "/api/v2/databases/") {
+			prefix = "/api/v2/databases/"
+		}
 		bs, ok := rt.databases.(branchAPIStore)
 		if name == "" || !ok || !strings.HasPrefix(r.URL.Path, prefix+name) {
 			next(w, r)
 			return
 		}
 		rest := strings.TrimPrefix(r.URL.Path, prefix+name)
-		if rest == "/branch-capabilities" || rest == "/branches" || strings.HasPrefix(rest, "/branches/") {
+		// Creating from an unfinished masked copy (live or from its backups) would hand out original values.
+		creating := rest == "/branches" && r.Method == http.MethodPost
+		if rest == "/branch-capabilities" || (rest == "/branches" && !creating) || strings.HasPrefix(rest, "/branches/") {
 			next(w, r)
 			return
 		}
@@ -535,6 +552,8 @@ func (rt *Router) withBranchReadyGate(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		switch {
+		case creating && !b.UnfinishedMaskedCopy():
+			next(w, r)
 		case dbbranch.Reachable(b.State):
 			next(w, r)
 		case rest == "" && (r.Method == http.MethodGet || (r.Method == http.MethodDelete && b.State == dbbranch.StateFailed)):
@@ -910,6 +929,13 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 	if rt.refuseRemoteBranchNode(w, nodes...) {
 		return
 	}
+	if b.Mode == dbbranch.ModeAnonymized {
+		// A reset applies the newest rules, and refuses before anything is torn down when there are none.
+		var found bool
+		if b.RulesetID, b.RulesetVersion, found = rt.requireMaskingRules(w, r, b.RootName); !found {
+			return
+		}
+	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	if err := dbbranch.Move(r.Context(), bs, b.ID, b.State, dbbranch.StateResetting, "", now); err != nil {
 		if errors.Is(err, store.ErrDatabaseBranchProtected) {
@@ -923,6 +949,12 @@ func (rt *Router) handleResetDatabaseBranch(w http.ResponseWriter, r *http.Reque
 	row.State, row.UpdatedAt = dbbranch.StateResetting, now
 	if err := rt.TeardownBranchDatabase(r.Context(), b.DatabaseName); err != nil {
 		rt.internalError(w, "api: reset branch: teardown failed", err, slog.String("name", b.DatabaseName))
+		return
+	}
+	// The secret outlives the teardown, so old holders would keep access to the new copy without this.
+	if err := rt.rotateBranchPassword(r.Context(), b.DatabaseName, old.Engine); err != nil {
+		rt.auditBranch(r.Context(), r, AuditActionDatabaseBranchFailed, map[string]any{"parent": b.ParentName, "branch": b.DatabaseName, "step": "reset_rotate"})
+		rt.internalError(w, "api: reset branch: rotate password failed", err, slog.String("name", b.DatabaseName))
 		return
 	}
 	if !rt.createDesiredDatabase(w, r, databaseResource{Name: b.DatabaseName, Engine: old.Engine, Version: old.Version, ProjectID: old.ProjectID, Resources: copyResources(old.Resources)}) {

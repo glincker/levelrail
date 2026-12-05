@@ -131,7 +131,7 @@ export function StatusStrip({
                 }}
                 className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted"
               >
-                {t('strip.notices', { count: notices.length })}
+                {t('strip.warnings', { count: notices.length })}
                 <ChevronDownGlassIcon
                   aria-hidden="true"
                   className={cn(

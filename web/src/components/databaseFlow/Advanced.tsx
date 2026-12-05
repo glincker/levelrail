@@ -22,7 +22,8 @@ export function Advanced({
   onProject: (id: string) => void
 }>) {
   const { t } = useTranslation('databases')
-  const [open, setOpen] = useState(false)
+  // Starts open when prefilled, so the chosen project is never hidden.
+  const [open, setOpen] = useState(projectId !== NO_PROJECT)
   const projects = useProjectListOptional().data ?? []
   return (
     <div className="min-w-0 rounded-lg border border-border">
@@ -57,7 +58,10 @@ export function Advanced({
               }}
             >
               <SelectTrigger id="database-project" className="w-full">
-                <SelectValue />
+                <SelectValue>
+                  {projects.find((p) => p.id === projectId)?.name ??
+                    t('flow.advanced.noProject')}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NO_PROJECT}>

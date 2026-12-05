@@ -146,6 +146,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/auth/device/start",
 		"POST /api/v1/auth/device/token",
 		"POST /api/v1/auth/session-links/consume",
+		"POST /api/v1/auth/session-links/preview",
 		"POST /api/v1/auth/cli-pairing/redeem",
 		"POST /api/v1/auth/2fa/verify",
 		"POST /api/v1/auth/passkey-login/begin",
@@ -258,6 +259,15 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"PUT /api/v1/me/preferences/ui-mode",
 		"DELETE /api/v1/me/preferences/ui-mode",
 		"DELETE /api/v1/teams/{id}/members/me",
+	},
+	"audited inside the handler by its own agent.* or sign-in link row, which this route scan cannot see": {
+		"POST /api/v1/agents",
+		"POST /api/v1/agents/{id}/production",
+		"POST /api/v1/agents/{id}/resume",
+		"POST /api/v1/agents/{id}/revoke",
+		"POST /api/v1/agents/{id}/suspend",
+		"POST /api/v1/agents/{id}/token",
+		"POST /api/v1/auth/sign-in-links",
 	},
 	"audited inside the handler by its own lifecycle row (device login, CI exchange)": {
 		"POST /api/v1/auth/device/{user_code}/approve",

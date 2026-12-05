@@ -7,6 +7,7 @@ import { ContractList } from './ContractList'
 import { EnvContractViolationRow } from './EnvContractCard'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { clientName } from '../../lib/cliCommand'
 
 export const ENV_CONTRACT_BLOCKED_CODE = 'env_contract_blocked'
 
@@ -63,7 +64,7 @@ function BlockedPanel({
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer">{t('cli.summary')}</summary>
         <code className="mt-1 block font-mono">
-          {`${brand.BinaryName}-cli apps env contract check ${appName}`}
+          {`${clientName(brand)} apps env contract check ${appName}`}
         </code>
       </details>
     </section>

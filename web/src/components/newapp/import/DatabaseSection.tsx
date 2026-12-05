@@ -83,7 +83,7 @@ export function DatabaseSection({
   const canBackup = engine !== null && supportsBackups(engine)
   const backups = (userBackups ?? target !== undefined) && canBackup
 
-  const nameError = validateName(name, taken)
+  const nameError = validateName(name, taken, engine ?? '')
   const nameFree = useDatabaseNameFree(
     name,
     mode === 'new' && engine !== null && !nameError,

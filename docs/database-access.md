@@ -227,7 +227,7 @@ Still stuck: See [Database users](/database-access#database-users) for preset pe
 
 Likely cause: The database scope was changed to "project only" or "environment only", and the app is in a different project or environment.
 
-How to confirm: Check the database scope: Dashboard > Databases > <database> > Network > Network scope. Check the app's project and environment: Dashboard > Apps > <app> > Settings. If the scope does not include the app's project or environment, the app cannot reach the database.
+How to confirm: Check the database scope: Dashboard > Databases > &lt;database&gt; > Network > Network scope. Check the app's project and environment: Dashboard > Apps > &lt;app&gt; > Settings. If the scope does not include the app's project or environment, the app cannot reach the database.
 
 Fix: Either change the database scope back to "Whole platform", or move the app to the same project or environment as the database: `levelrail-cli apps set-project <app> <project-id>`.
 

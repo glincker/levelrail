@@ -195,3 +195,64 @@ func TestDesiredService_RegistryCredentialID_RoundTrips(t *testing.T) {
 		t.Errorf("RegistryCredentialID = %q, want %q", got.RegistryCredentialID, "regcred_abc")
 	}
 }
+
+func TestGetRegistryCredentialByHost(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+
+	older := newTestRegistryCredential()
+	newer := older
+	newer.ID, newer.Name, newer.CreatedAt = "regcred_test2", "ghcr-other", "2026-09-01T00:00:00Z"
+	other := older
+	other.ID, other.Name, other.RegistryHost = "regcred_test3", "hub", "docker.io"
+	for _, c := range []RegistryCredential{newer, older, other} {
+		if err := db.SaveRegistryCredential(ctx, c); err != nil {
+			t.Fatalf("SaveRegistryCredential() error = %v", err)
+		}
+	}
+
+	got, err := db.GetRegistryCredentialByHost(ctx, "GHCR.io")
+	if err != nil {
+		t.Fatalf("GetRegistryCredentialByHost() error = %v", err)
+	}
+	if got.ID != older.ID {
+		t.Errorf("GetRegistryCredentialByHost() = %q, want the oldest %q", got.ID, older.ID)
+	}
+	if _, err := db.GetRegistryCredentialByHost(ctx, "quay.io"); !errors.Is(err, ErrRegistryCredentialNotFound) {
+		t.Errorf("unknown host error = %v, want ErrRegistryCredentialNotFound", err)
+	}
+}
+
+func TestGetRegistryCredentialByHost_NormalizesSavedAddresses(t *testing.T) {
+	for _, tc := range []struct {
+		saved, lookup string
+		want          bool
+	}{
+		{"https://ghcr.io", "ghcr.io", true},
+		{"GHCR.io/", "ghcr.io", true},
+		{"http://reg.example:5000/v2/", "reg.example:5000", true},
+		{"reg.example:5000", "reg.example", false},
+		{"reg.example", "reg.example:5000", false},
+		{"https://index.docker.io/v1/", "docker.io", true},
+		{"registry-1.docker.io", "docker.io", true},
+		{"docker.io", "index.docker.io", true},
+		{"ghcr.io.evil.example", "ghcr.io", false},
+		{"https://", "", false},
+	} {
+		t.Run(tc.saved+" "+tc.lookup, func(t *testing.T) {
+			db := openTestDB(t)
+			c := newTestRegistryCredential()
+			c.RegistryHost = tc.saved
+			if err := db.SaveRegistryCredential(context.Background(), c); err != nil {
+				t.Fatalf("SaveRegistryCredential() error = %v", err)
+			}
+			_, err := db.GetRegistryCredentialByHost(context.Background(), tc.lookup)
+			if tc.want && err != nil {
+				t.Fatalf("GetRegistryCredentialByHost() error = %v, want a match", err)
+			}
+			if !tc.want && !errors.Is(err, ErrRegistryCredentialNotFound) {
+				t.Fatalf("error = %v, want ErrRegistryCredentialNotFound", err)
+			}
+		})
+	}
+}

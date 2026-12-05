@@ -1438,6 +1438,24 @@ type PromotePreviewResource struct {
 	NeedsConfirmation   bool                 `json:"needs_confirmation"`
 	Frozen              bool                 `json:"frozen"`
 	FreezeReason        string               `json:"freeze_reason,omitempty"`
+	// Soak is set only when a minimum healthy time is configured.
+	Soak *PromoteSoak `json:"soak,omitempty"`
+}
+
+// PromoteSoak mirrors internal/api's PromoteSoak.
+type PromoteSoak struct {
+	RequiredSeconds  int64 `json:"required_seconds"`
+	HealthySeconds   int64 `json:"healthy_seconds"`
+	RemainingSeconds int64 `json:"remaining_seconds"`
+	Healthy          bool  `json:"healthy"`
+}
+
+// SharedEnvKeyUsage mirrors internal/api's sharedKeyUsage: the apps inheriting
+// one shared key. Apps the caller may not read are only counted.
+type SharedEnvKeyUsage struct {
+	Key        string   `json:"key"`
+	Apps       []string `json:"apps"`
+	HiddenApps int      `json:"hidden_apps"`
 }
 
 // PromoteDiff mirrors internal/api's promoteDiff. Env values are never sent.
@@ -1464,6 +1482,8 @@ type PromoteAppRequest struct {
 	Confirm    bool   `json:"confirm,omitempty"`
 	IncludeEnv bool   `json:"include_env,omitempty"`
 	Force      bool   `json:"force,omitempty"`
+	// OverrideSoak promotes before the minimum healthy time passed; it is audited.
+	OverrideSoak bool `json:"override_soak,omitempty"`
 	// ReleaseID promotes that release of the source app instead of its bound one.
 	ReleaseID string `json:"release_id,omitempty"`
 	// OverrideFreeze and OverrideReason bypass an active deploy freeze window.
@@ -1813,6 +1833,9 @@ type DatabaseResource struct {
 	// .../start (StopDatabase/StartDatabase), the same response-only
 	// boundary NodeID/ProjectID already establish.
 	Suspended bool `json:"suspended,omitempty"`
+	// BackupSkippedAt and BackupSkipReason report the last scheduled backup that was not attempted.
+	BackupSkippedAt  string `json:"backup_skipped_at,omitempty"`
+	BackupSkipReason string `json:"backup_skip_reason,omitempty"`
 	// TLSEnabled mirrors internal/api's databaseResource.TLSEnabled:
 	// response-only, computed fresh on every read, true when this
 	// database's connection string (DATABASE_URL/REDIS_URL, injected
@@ -2463,6 +2486,9 @@ type ScheduledTaskResource struct {
 	NextRunAt              *time.Time `json:"next_run_at,omitempty"`
 	HeartbeatHost          string     `json:"heartbeat_host,omitempty"`
 	HeartbeatConfigured    bool       `json:"heartbeat_configured,omitempty"`
+	// AfterJob is the job this one runs after, instead of on Schedule.
+	AfterJob     string `json:"after_job,omitempty"`
+	AfterJobName string `json:"after_job_name,omitempty"`
 	// RunID is set on the response to a run-now call.
 	RunID string `json:"run_id,omitempty"`
 	// HTTP is the request an http-mode job sends instead of a command.
@@ -2491,6 +2517,8 @@ type JobRunResource struct {
 	Mode         string     `json:"mode,omitempty"`
 	Message      string     `json:"message,omitempty"`
 	Output       string     `json:"output,omitempty"`
+	// OneOffJobID is set on runs of a one-off job.
+	OneOffJobID string `json:"one_off_job_id,omitempty"`
 	// DriverLogPath is the full spark-submit driver log on the app volume.
 	DriverLogPath string `json:"driver_log_path,omitempty"`
 	// OutputWithheld means the run printed output this token may not read (it lacks read_sensitive).
@@ -2534,6 +2562,8 @@ type ScheduledTaskRequest struct {
 	KeepDays       *int  `json:"keep_days,omitempty"`
 	// Spark builds the command, memory cap and timeout for a spark-submit job.
 	Spark *JobSpark `json:"spark,omitempty"`
+	// AfterJob chains the job after another one (ID or name); nil leaves it, "" unchains.
+	AfterJob *string `json:"after_job,omitempty"`
 }
 
 // JobSpark mirrors the spark-submit job preset body.
@@ -4145,14 +4175,17 @@ type NodeMetricsResource struct {
 // running the control plane itself. A nil field means no data yet, not
 // zero usage.
 type NodeResourceUsageResource struct {
-	NodeID           string   `json:"node_id"`
-	Name             string   `json:"name"`
-	IsLocal          bool     `json:"is_local"`
-	CPUPercent       *float64 `json:"cpu_percent,omitempty"`
-	MemoryUsageBytes *float64 `json:"memory_usage_bytes,omitempty"`
-	MemoryTotalBytes *float64 `json:"memory_total_bytes,omitempty"`
-	DiskUsedBytes    *float64 `json:"disk_used_bytes,omitempty"`
-	DiskTotalBytes   *float64 `json:"disk_total_bytes,omitempty"`
+	// HostCPUBusyPercent and HostCPUStealPercent are nil when unknown.
+	HostCPUBusyPercent  *float64 `json:"host_cpu_busy_percent,omitempty"`
+	HostCPUStealPercent *float64 `json:"host_cpu_steal_percent,omitempty"`
+	NodeID              string   `json:"node_id"`
+	Name                string   `json:"name"`
+	IsLocal             bool     `json:"is_local"`
+	CPUPercent          *float64 `json:"cpu_percent,omitempty"`
+	MemoryUsageBytes    *float64 `json:"memory_usage_bytes,omitempty"`
+	MemoryTotalBytes    *float64 `json:"memory_total_bytes,omitempty"`
+	DiskUsedBytes       *float64 `json:"disk_used_bytes,omitempty"`
+	DiskTotalBytes      *float64 `json:"disk_total_bytes,omitempty"`
 
 	LevelrailMemoryBytes       *float64                `json:"levelrail_memory_bytes,omitempty"`
 	OtherContainersMemoryBytes *float64                `json:"other_containers_memory_bytes,omitempty"`

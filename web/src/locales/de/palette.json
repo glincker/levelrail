@@ -143,6 +143,7 @@
       "nav-functions": "Kleine Funktionen, die ohne langlebige App laufen.",
       "nav-projects": "Apps und Umgebungen nach Projekt gruppieren.",
       "nav-pipelines": "Ein Release durch Stufen befördern.",
+      "nav-build-server": "Pipelines für ein Repository ausführen, ohne es zu hosten.",
       "nav-usage": "Ressourcennutzung und Kosten pro App.",
       "nav-costs": "Ausgaben im Zeitverlauf erkunden.",
       "nav-approvals": "Deployments, die auf Freigabe warten.",
@@ -196,7 +197,8 @@
       "action-mail-backup": "Startet jetzt ein Backup Ihres Mailservers.",
       "action-mail-webmail": "Öffnet Webmail in einem neuen Tab.",
       "action-mail-queue": "Öffnet die Warteschlange für ausgehende Mails.",
-      "settings-addons": "Installierte Add-on-Pakete wie zusätzliche Sprachen."
+      "settings-addons": "Installierte Add-on-Pakete wie zusätzliche Sprachen.",
+      "settings-agents": "Identitäten, Tokens und Verbindung für KI-Agenten."
     },
     "logs": "Logs",
     "deploys": "Deploys",

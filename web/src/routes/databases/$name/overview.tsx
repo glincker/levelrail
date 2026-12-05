@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useDatabase, useDatabaseStatus } from '../../../queries/databases'
 import { ConditionsPanel } from '../../../components/ConditionsPanel'
 import { PlacementCard } from '../../../components/PlacementCard'
@@ -40,6 +40,11 @@ const DatabaseParamsCard = lazy(() =>
     default: m.DatabaseParamsCard,
   })),
 )
+const NewDatabaseConnectPanel = lazy(() =>
+  import('../../../components/databases/NewDatabaseConnectPanel').then((m) => ({
+    default: m.NewDatabaseConnectPanel,
+  })),
+)
 const ProvisioningPanel = lazy(() =>
   import('../../../components/databases/ProvisioningPanel').then((m) => ({
     default: m.ProvisioningPanel,
@@ -59,6 +64,8 @@ export const Route = createFileRoute('/databases/$name/overview')({
 
 function OverviewSection() {
   const { name } = Route.useParams()
+  const { created } = Route.useSearch()
+  const navigate = useNavigate()
   const { data: database } = useDatabase(name)
   const { data: conditions } = useDatabaseStatus(name)
   const { t } = useTranslation('dbOverview')
@@ -96,6 +103,21 @@ function OverviewSection() {
         <ProvisioningPanel name={name} hideWhenReady />
       </Suspense>
       <StatusHeader database={database} conditions={conditions} />
+      {created ? (
+        <Suspense fallback={null}>
+          <NewDatabaseConnectPanel
+            database={database}
+            onDismiss={() => {
+              void navigate({
+                to: '/databases/$name/overview',
+                params: { name },
+                search: {},
+                replace: true,
+              })
+            }}
+          />
+        </Suspense>
+      ) : null}
       <div id="wiring" className="scroll-mt-20">
         <DatabaseWiring
           database={database}
@@ -134,7 +156,9 @@ function OverviewSection() {
             <CacheConnectionCard database={database} />
           </Suspense>
         ) : null}
-        <DatabaseLinksCard database={database.name} />
+        <div id="connect-app" className="scroll-mt-20">
+          <DatabaseLinksCard database={database.name} />
+        </div>
         <Suspense fallback={null}>
           <DatabaseDataActionsCard database={database.name} />
         </Suspense>

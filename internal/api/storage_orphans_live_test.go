@@ -28,9 +28,8 @@ func volumeExists(t *testing.T, c *docker.Client, name string) bool {
 }
 
 // TestStorageOrphans_Live_InspectAndReclaim runs the orphan flow against a
-// real Docker daemon: a volume whose database is gone is listed and
-// reclaimed, while a volume of a live database and one mounted by a
-// container are never offered.
+// real Docker daemon: leftover volumes are listed, only a non-database one
+// can be reclaimed, and live or mounted volumes are never offered.
 func TestStorageOrphans_Live_InspectAndReclaim(t *testing.T) {
 	dockertest.SkipIfShort(t)
 	client, err := docker.NewClient()
@@ -43,8 +42,9 @@ func TestStorageOrphans_Live_InspectAndReclaim(t *testing.T) {
 	suffix := fmt.Sprintf("%d", time.Now().UnixNano())
 	orphan := "db-liveorphan" + suffix + "-data"
 	kept := "db-livekeep" + suffix + "-data"
-	mounted := "db-livemounted" + suffix + "-data"
-	for _, v := range []string{orphan, kept, mounted} {
+	mounted := "app-livemounted" + suffix + "-data"
+	plain := "app-liveplain" + suffix + "-data"
+	for _, v := range []string{orphan, kept, mounted, plain} {
 		if err := client.EnsureVolume(ctx, v); err != nil {
 			t.Skipf("docker daemon not reachable: %v", err)
 		}
@@ -88,6 +88,9 @@ func TestStorageOrphans_Live_InspectAndReclaim(t *testing.T) {
 	if got.BelongedTo.Kind != "database" || got.BelongedTo.Name != "liveorphan"+suffix || got.BackupCount != 0 || got.CreatedAt == "" {
 		t.Fatalf("orphan description = %+v", got)
 	}
+	if _, ok := seen[plain]; !ok {
+		t.Fatalf("real orphan %s not listed: %+v", plain, list.Orphans)
+	}
 	if _, bad := seen[kept]; bad {
 		t.Fatal("volume of a live database was offered for reclaim")
 	}
@@ -98,16 +101,26 @@ func TestStorageOrphans_Live_InspectAndReclaim(t *testing.T) {
 	if rec := do(t, rt, cookie, http.MethodDelete, "/api/v1/storage/orphans/"+mounted, `{"confirm":"`+mounted+`"}`); rec.Code != http.StatusNotFound {
 		t.Fatalf("reclaiming a mounted volume = %d", rec.Code)
 	}
-	if rec := do(t, rt, cookie, http.MethodDelete, "/api/v1/storage/orphans/"+orphan, `{"confirm":"nope"}`); rec.Code != http.StatusBadRequest {
-		t.Fatalf("wrong confirmation = %d", rec.Code)
+	reclaim := func(name, confirm string) (int, string) {
+		rec := do(t, rt, cookie, http.MethodDelete, "/api/v1/storage/orphans/"+name, `{"confirm":"`+confirm+`"}`)
+		return rec.Code, rec.Body.String()
 	}
-	if !volumeExists(t, client, orphan) {
+	if code, body := reclaim(plain, "nope"); code != http.StatusBadRequest {
+		t.Fatalf("wrong confirmation = %d, body = %s", code, body)
+	}
+	if !volumeExists(t, client, plain) {
 		t.Fatal("volume vanished without a valid confirmation")
 	}
-	if rec := do(t, rt, cookie, http.MethodDelete, "/api/v1/storage/orphans/"+orphan, `{"confirm":"`+orphan+`"}`); rec.Code != http.StatusOK {
-		t.Fatalf("reclaim = %d, body = %s", rec.Code, rec.Body.String())
+	if code, body := reclaim(orphan, orphan); code != http.StatusConflict {
+		t.Fatalf("reclaiming a database volume = %d, body = %s", code, body)
 	}
-	if volumeExists(t, client, orphan) {
+	if !volumeExists(t, client, orphan) {
+		t.Fatal("locked database volume was removed")
+	}
+	if code, body := reclaim(plain, plain); code != http.StatusOK {
+		t.Fatalf("reclaim = %d, body = %s", code, body)
+	}
+	if volumeExists(t, client, plain) {
 		t.Fatal("reclaimed volume still exists on the daemon")
 	}
 	if !volumeExists(t, client, kept) || !volumeExists(t, client, mounted) {

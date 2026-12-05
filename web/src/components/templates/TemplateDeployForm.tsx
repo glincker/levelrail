@@ -19,7 +19,7 @@ import {
 } from '../../lib/templateForm'
 import { appSlug } from '../../lib/templateSummary'
 import { useProjectListOptional } from '../../queries/projects'
-import { getProjectScope } from '../../lib/projectScope'
+import { defaultCreateProject } from '../../lib/createProject'
 import { resolveSubmittedProjectId } from '../../lib/createResourcePlacement'
 import { NO_PROJECT_VALUE, ProjectSelectField } from '../PlacementFields'
 import type { TemplateEnvPrompt, TemplateManifest } from '../../types/compose'
@@ -122,7 +122,7 @@ export function TemplateDeployForm({
       env: {},
       customDomain: false,
       domains: {},
-      project: getProjectScope(),
+      project: defaultCreateProject(),
     },
     { omit: prompts.filter((p) => p.secret).map((p) => p.key) },
   )

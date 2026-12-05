@@ -182,6 +182,9 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	// Branch (database_branch.go): a new independent database from a backup or point in time, same tier as restore-as-new.
 	mux.HandleFunc("POST /api/v1/databases/{name}/branches", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCreateDatabaseBranch))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListDatabaseBranches))
+	// Masking rules (database_masking.go): changing them needs the same tier as reading database secrets.
+	mux.HandleFunc("GET /api/v1/databases/{name}/masking", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseMasking))
+	mux.HandleFunc("PUT /api/v1/databases/{name}/masking", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionAdmin, rt.handleSetDatabaseMasking))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branch-capabilities", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleBranchCapabilities))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches/{branch}", rt.requireAbilityForBranch(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseBranch))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches/{branch}/schema-diff", rt.requireAbilityForBranch(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetBranchSchemaDiff))

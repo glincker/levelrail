@@ -30,6 +30,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
+import { clientName } from '../../lib/cliCommand'
 
 export type EnvFixRequest = Omit<EnvFocusRequest, 'nonce'>
 
@@ -268,7 +269,7 @@ export function EnvContractCard({
         <details className="text-xs text-muted-foreground">
           <summary className="cursor-pointer">{t('cli.summary')}</summary>
           <code className="mt-1 block font-mono">
-            {`${brand.BinaryName}-cli apps env contract check ${app.name}`}
+            {`${clientName(brand)} apps env contract check ${app.name}`}
           </code>
         </details>
       </CardContent>

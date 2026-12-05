@@ -147,6 +147,8 @@ const app: AppDetail = {
   env_dirty: false,
 }
 
+const PUT_URL = '/api/v1/apps/demo-app/git-source?keep_unset=true'
+
 function callsTo(
   fetchMock: ReturnType<typeof vi.fn>,
   url: string,
@@ -192,7 +194,7 @@ describe('GitSourceCard', () => {
         }
         return Promise.resolve(fakeJsonResponse(fakeGitSourceResource(), 200))
       }
-      if (url === '/api/v1/apps/demo-app/git-source' && method === 'PUT') {
+      if (url === PUT_URL && method === 'PUT') {
         return Promise.resolve(fakeJsonResponse(fakeGitSourceResource(), 201))
       }
       if (
@@ -270,11 +272,9 @@ describe('GitSourceCard', () => {
     await user.click(screen.getByRole('button', { name: 'Connect' }))
 
     await waitFor(() => {
-      expect(
-        callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-      ).toHaveLength(1)
+      expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(1)
     })
-    const [call] = callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT')
+    const [call] = callsTo(fetchMock, PUT_URL, 'PUT')
     const body = JSON.parse(call?.init?.body as string) as {
       repo_url: string
       branch: string
@@ -307,9 +307,7 @@ describe('GitSourceCard', () => {
         ),
       ).toHaveLength(1)
     })
-    expect(
-      callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-    ).toHaveLength(0)
+    expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(0)
 
     await screen.findByText(/registered automatically/)
     expect(screen.queryByText('wh_secret_abc')).not.toBeInTheDocument()
@@ -333,9 +331,7 @@ describe('GitSourceCard', () => {
         ),
       ).toHaveLength(1)
     })
-    expect(
-      callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-    ).toHaveLength(0)
+    expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(0)
   })
 
   it('connects via use-as-source for a picked Bitbucket repo', async () => {
@@ -356,9 +352,7 @@ describe('GitSourceCard', () => {
         ),
       ).toHaveLength(1)
     })
-    expect(
-      callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-    ).toHaveLength(0)
+    expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(0)
   })
 
   it('connects via use-as-source for a picked Gitea repo', async () => {
@@ -379,9 +373,7 @@ describe('GitSourceCard', () => {
         ),
       ).toHaveLength(1)
     })
-    expect(
-      callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-    ).toHaveLength(0)
+    expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(0)
   })
 
   it('falls back to the generic endpoint when additional services are configured alongside a provider pick', async () => {
@@ -397,9 +389,7 @@ describe('GitSourceCard', () => {
     await user.click(screen.getByRole('button', { name: 'Connect' }))
 
     await waitFor(() => {
-      expect(
-        callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-      ).toHaveLength(1)
+      expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(1)
     })
     expect(
       callsTo(
@@ -409,7 +399,7 @@ describe('GitSourceCard', () => {
       ),
     ).toHaveLength(0)
 
-    const [call] = callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT')
+    const [call] = callsTo(fetchMock, PUT_URL, 'PUT')
     const body = JSON.parse(call?.init?.body as string) as {
       repo_url: string
       additional_services?: Record<string, unknown>
@@ -436,9 +426,7 @@ describe('GitSourceCard', () => {
     await user.click(screen.getByRole('button', { name: 'Connect' }))
 
     await screen.findByText(/missing a service name/)
-    expect(
-      callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-    ).toHaveLength(0)
+    expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(0)
     expect(
       callsTo(
         fetchMock,
@@ -463,11 +451,9 @@ describe('GitSourceCard', () => {
     await user.click(screen.getByRole('button', { name: 'Connect' }))
 
     await waitFor(() => {
-      expect(
-        callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-      ).toHaveLength(1)
+      expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(1)
     })
-    const [call] = callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT')
+    const [call] = callsTo(fetchMock, PUT_URL, 'PUT')
     const body = JSON.parse(call?.init?.body as string) as {
       additional_services?: Record<string, unknown>
       services?: Record<string, { build: { type: string }; port?: number }>
@@ -490,9 +476,7 @@ describe('GitSourceCard', () => {
     await user.click(screen.getByRole('button', { name: 'Connect' }))
 
     await screen.findByText(/Add at least one service/)
-    expect(
-      callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-    ).toHaveLength(0)
+    expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(0)
   })
 
   it('sends the chosen build pack and path with a manual connect', async () => {
@@ -511,11 +495,9 @@ describe('GitSourceCard', () => {
     await user.click(screen.getByRole('button', { name: 'Connect' }))
 
     await waitFor(() => {
-      expect(
-        callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-      ).toHaveLength(1)
+      expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(1)
     })
-    const [call] = callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT')
+    const [call] = callsTo(fetchMock, PUT_URL, 'PUT')
     const body = JSON.parse(call?.init?.body as string) as {
       build_type: string
       build_path?: string
@@ -542,11 +524,9 @@ describe('GitSourceCard', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => {
-      expect(
-        callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT'),
-      ).toHaveLength(1)
+      expect(callsTo(fetchMock, PUT_URL, 'PUT')).toHaveLength(1)
     })
-    const [call] = callsTo(fetchMock, '/api/v1/apps/demo-app/git-source', 'PUT')
+    const [call] = callsTo(fetchMock, PUT_URL, 'PUT')
     const body = JSON.parse(call?.init?.body as string) as {
       repo_url: string
       branch: string

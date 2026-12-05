@@ -209,7 +209,7 @@ How to confirm: Check what user is configured: `levelrail-cli databases get <nam
 
 Fix: Either create a new external database record with a write-enabled user, or grant the user write permissions on the database server. For Postgres: `ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT INSERT, UPDATE, DELETE ON TABLES TO <user>`.
 
-Still stuck: Use the database viewer (Databases > <database> > Editor) with an admin user instead, or reconfigure the external database with a different user role that has write access.
+Still stuck: Use the database viewer (Databases > &lt;database&gt; > Editor) with an admin user instead, or reconfigure the external database with a different user role that has write access.
 
 </Accordion>
 </AccordionGroup>
@@ -220,7 +220,7 @@ Likely cause: The host and port are wrong, the database is not running, or a fir
 
 How to confirm: Try connecting manually from the control plane node: `psql -h <host> -p <port> -U <user> <database>` for Postgres, or `mysql -h <host> -p <port> -u <user> -e "SELECT 1" <database>`. If it hangs or refuses, the network path is blocked.
 
-Fix: Verify the host IP or hostname is correct. Check that the database is running on the remote machine. If behind a firewall, ensure the port is open from the control plane node to the database host. Run the test again: `levelrail-cli databases probe <name>` or Dashboard > Databases > <database> > Check now.
+Fix: Verify the host IP or hostname is correct. Check that the database is running on the remote machine. If behind a firewall, ensure the port is open from the control plane node to the database host. Run the test again: `levelrail-cli databases probe <name>` or Dashboard > Databases > &lt;database&gt; > Check now.
 
 Still stuck: Run `curl -v <host>:<port>` from the control plane to diagnose network connectivity.
 

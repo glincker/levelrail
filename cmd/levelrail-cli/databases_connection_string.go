@@ -71,7 +71,7 @@ func buildConnectionURL(t connStringTarget) (string, bool) {
 	case "documentdb":
 		u.Scheme = "mongodb"
 		u.Path = "/" + t.database
-		u.RawQuery = "tls=true&tlsAllowInvalidCertificates=true"
+		u.RawQuery = documentDBURIQuery
 	default:
 		return "", false
 	}
@@ -150,10 +150,7 @@ func runDatabasesConnectionString(prog string, args []string, stdout, stderr io.
 		}
 	}
 	if t.user == "" {
-		t.user = defaultConnectUser(res.Engine)
-		if res.Engine == "mongodb" {
-			t.user = "root"
-		}
+		t.user = connectUser(res.Engine, name)
 	}
 	if t.database == "" {
 		switch res.Engine {

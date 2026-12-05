@@ -92,6 +92,9 @@ func (s *Spec) Validate() error {
 		if !supportedSpecEngines[db.Engine] {
 			return fmt.Errorf("spec: database %q: engine %q is not supported (supports %s)", name, db.Engine, supportedSpecEngineList())
 		}
+		if err := CheckDatabaseNameForEngine(db.Engine, name); err != nil {
+			return fmt.Errorf("spec: database %q: %w", name, err)
+		}
 		if db.SeedFrom != "" && db.SeedFrom != SeedFromNone && db.SeedFrom != SeedFromLatest {
 			return fmt.Errorf("spec: database %q: seedFrom %q is not one of %s, %s", name, db.SeedFrom, SeedFromLatest, SeedFromNone)
 		}
@@ -104,6 +107,9 @@ func (s *Spec) Validate() error {
 }
 
 func (svc *Service) validate(name string) error {
+	if err := svc.validateProcesses(name); err != nil {
+		return err
+	}
 	if _, err := ParseRestartPolicy(svc.Restart); err != nil {
 		return fmt.Errorf("spec: service %q: %w", name, err)
 	}
@@ -217,6 +223,9 @@ func (svc *Service) validateEgress(name string) error {
 		}
 		if allow.Port < 1 || allow.Port > 65535 {
 			return fmt.Errorf("spec: service %q: egress.allow host %q: port %d is not a valid port", name, allow.Host, allow.Port)
+		}
+		if allow.PortEnd != 0 && (allow.PortEnd < allow.Port || allow.PortEnd > 65535) {
+			return fmt.Errorf("spec: service %q: egress.allow host %q: port_end must be between port and 65535", name, allow.Host)
 		}
 	}
 	return nil

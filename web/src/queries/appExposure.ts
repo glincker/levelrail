@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/apiRequest'
+import { pollMs } from '../lib/pollTier'
 import { appNetworkKeys } from './appNetwork'
 
 export type ExposureMode = 'proxied' | 'direct'
@@ -96,7 +97,10 @@ export function appExposureQueryOptions(app: string) {
 }
 
 export function useAppExposure(app: string) {
-  return useQuery({ ...appExposureQueryOptions(app), refetchInterval: 15_000 })
+  return useQuery({
+    ...appExposureQueryOptions(app),
+    refetchInterval: pollMs('active'),
+  })
 }
 
 export function usePreviewExposure(app: string) {

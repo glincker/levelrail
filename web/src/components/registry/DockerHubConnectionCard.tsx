@@ -21,6 +21,7 @@ import type {
   DockerHubStatus,
 } from '../../types/dockerHubAccount'
 import { BrandIcon } from '../BrandIcon'
+import { clientName } from '../../lib/cliCommand'
 
 const SECONDS_PER_HOUR = 3600
 
@@ -198,7 +199,7 @@ export function DockerHubCredentialRow({
   credential: RegistryCredential
 }) {
   const { t } = useTranslation('dockerHubConnection')
-  const { BinaryName } = useBrand()
+  const brand = useBrand()
   const statusQuery = useDockerHubStatus(credential.id)
   const retest = useRetestDockerHub(credential.id)
   const [replacing, setReplacing] = useState(false)
@@ -318,7 +319,7 @@ export function DockerHubCredentialRow({
           <summary className="cursor-pointer">{t('cli.summary')}</summary>
           <p className="mt-1">{t('cli.hint')}</p>
           <code className="mt-1 block rounded bg-muted px-2 py-1 font-mono">
-            {`${BinaryName} registry-credentials status ${credential.id} --refresh`}
+            {`${clientName(brand)} registry-credentials status ${credential.id} --refresh`}
           </code>
         </details>
       ) : null}

@@ -101,14 +101,28 @@ func (h spaHandler) serveIndex(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "index.html unavailable", http.StatusInternalServerError)
 		return
 	}
+	var authMeta string
+	if hook, ok := r.Context().Value(shellHookKey{}).(ShellHook); ok {
+		meta, handled := hook(w, r)
+		if handled {
+			return
+		}
+		authMeta = meta
+	}
 	body := injectBrandHead(page, h.brand, r, h.head)
 	if h.head.GTMID != "" {
 		// The tag depends on the privacy headers, so shared caches must key on them.
 		w.Header().Add("Vary", "DNT, Sec-GPC")
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", cacheRevalidate)
-	w.Header().Set("ETag", bodyETag(body))
+	if authMeta != "" {
+		// Per user body: never stored and never revalidated from a cache.
+		body = injectAuthMeta(body, authMeta)
+		w.Header().Set("Cache-Control", "private, no-store")
+	} else {
+		w.Header().Set("Cache-Control", cacheRevalidate)
+		w.Header().Set("ETag", bodyETag(body))
+	}
 	http.ServeContent(w, r, "index.html", time.Time{}, bytes.NewReader(body))
 }
 

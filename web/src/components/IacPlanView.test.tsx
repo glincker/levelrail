@@ -165,3 +165,34 @@ describe('IacResultView', () => {
     expect(screen.queryByText(/Fix:/)).toBeNull()
   })
 })
+
+describe('IacPlanView estimate', () => {
+  it('shows the cost delta and capacity verdict', async () => {
+    render(
+      <IacPlanView
+        plan={{
+          ...plan,
+          estimate: {
+            cost: [
+              {
+                key: 'ref',
+                label: 'Reference',
+                before_usd: 10,
+                after_usd: 15,
+                delta_usd: 5,
+              },
+            ],
+            capacity: {
+              verdict: 'does_not_fit',
+              message: 'not enough free capacity for: web',
+              added_cpu_milli: 500,
+              added_memory_bytes: 1024,
+            },
+          },
+        }}
+      />,
+    )
+    expect(await screen.findByText('Does not fit')).toBeTruthy()
+    expect(screen.getByText('+$5.00 per month')).toBeTruthy()
+  })
+})

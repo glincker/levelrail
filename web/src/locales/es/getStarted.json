@@ -142,6 +142,18 @@
       "what": "Decide cómo se actualiza la plataforma: automáticamente en una ventana, o solo cuando tú lo indiques.",
       "why": "Las correcciones de seguridad te llegan sin un reinicio sorpresa a mitad del día.",
       "cta": "Elegir una política"
+    },
+    "first_database": {
+      "title": "Crea tu primera base de datos",
+      "what": "Añade una base de datos gestionada a la que puedan vincularse tus apps.",
+      "why": "La mayoría de las apps necesitan guardar datos, y las copias de seguridad vienen incluidas.",
+      "cta": "Crear una base de datos"
+    },
+    "connect_agent": {
+      "title": "Conecta un agente de IA",
+      "what": "Da a tu herramienta de IA un token limitado para que lea este servidor y te ayude.",
+      "why": "Tu agente puede explicar fallos y preparar cambios dentro de los límites que fijes.",
+      "cta": "Conectar un agente"
     }
   },
   "chip": {
@@ -265,6 +277,25 @@
       "done": "Hecho",
       "todo": "Pendiente",
       "skipped": "Omitido"
+    }
+  },
+  "project": {
+    "title": "Proyecto de ejemplo",
+    "description": "Una pequeña app web con una base de datos Postgres vinculada en el proyecto Sample project.",
+    "create": "Crear proyecto de ejemplo",
+    "finish": "Completar proyecto de ejemplo",
+    "creating": "Creando...",
+    "remove": "Eliminar ejemplo",
+    "linked": "Base de datos vinculada como {{env}}",
+    "taken": "No creado: {{names}} ya existe fuera del proyecto de ejemplo.",
+    "createError": "No se pudo crear el proyecto de ejemplo: {{message}}",
+    "confirmTitle": "¿Eliminar el proyecto de ejemplo?",
+    "confirmBody": "Se eliminan permanentemente {{app}}, {{database}} y todos los datos de esa base de datos. No se puede deshacer.",
+    "state": {
+      "live": "Activo",
+      "failed": "Fallido",
+      "deploying": "Desplegando",
+      "created": "Creada"
     }
   }
 }

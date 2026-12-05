@@ -148,6 +148,8 @@ type Query struct {
 	Driver string
 	// WarmNodes are runners that already hold this work's cache; they only win a tie between equal scores.
 	WarmNodes map[string]bool
+	// AllowUntrustedPool lets pipeline placement, which applies the pool rules itself, use those nodes.
+	AllowUntrustedPool bool
 }
 
 // SkipReasonDriverMissing is the stable reason a runner is skipped for lacking the requested build driver.
@@ -326,7 +328,7 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 	}
 	var all []NodeInfo
 	for _, n := range nodes {
-		if n.AcceptsBuildWorkloads && !n.Local && n.ID != "" {
+		if n.AcceptsBuildWorkloads && !n.Local && n.ID != "" && (q.AllowUntrustedPool || n.Labels[PoolLabel] != PoolUntrusted) {
 			all = append(all, n)
 		}
 	}

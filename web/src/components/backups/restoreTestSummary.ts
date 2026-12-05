@@ -12,7 +12,8 @@ export function restoreTestSummary(
   const when = formatRelativeTime(drill.finished_at ?? drill.started_at)
   const seconds = Math.max(1, Math.round(drill.duration_ms / 1000))
   if (drill.status === 'passed') {
-    return t('restoreTest.ok', {
+    // Restored, but no recorded counts to compare the content against.
+    return t(drill.content_ok ? 'restoreTest.ok' : 'restoreTest.unverified', {
       when,
       seconds,
       size: formatBytes(drill.bytes),

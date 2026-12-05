@@ -18,7 +18,7 @@ func init() {
 		Env: "LEVELRAIL_DNS_EGRESS_LOG_MAX_ROWS", Apply: ApplyLive,
 		CheckValue:  intRangeCheck(DNSEgressLogMaxRowsMin, DNSEgressLogMaxRowsMax),
 		Title:       "Egress dry run log row cap",
-		Description: "Most rows the persisted egress dry run log keeps. Age is bounded by the query log retention hours. The oldest rows go first.",
+		Description: "Most rows the saved egress dry run log keeps, and separately its hourly name counters. Age is bounded by the query log retention hours. The oldest rows go first.",
 	})
 	Register(Definition{
 		Key: KeyDNSEgressMaxPortSpan, Category: CategoryObservability, Kind: KindInt, Default: "1024",

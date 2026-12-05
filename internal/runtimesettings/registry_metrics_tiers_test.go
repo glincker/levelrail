@@ -81,8 +81,8 @@ func TestTierInactiveDefaultsDoNotBlockActiveSaves(t *testing.T) {
 }
 
 func TestDatabaseStatsIntervalRange(t *testing.T) {
-	if ClampLimit(KeyDatabaseStatsInterval, 0) != 30 || ClampLimit(KeyDatabaseStatsInterval, 5) != 10 || ClampLimit(KeyDatabaseStatsInterval, 99999) != 3600 {
-		t.Fatal("stats interval not clamped to 10..3600 with default 30")
+	if ClampLimit(KeyDatabaseStatsInterval, 0) != 120 || ClampLimit(KeyDatabaseStatsInterval, 5) != 10 || ClampLimit(KeyDatabaseStatsInterval, 99999) != 3600 {
+		t.Fatal("stats interval not clamped to 10..3600 with default 120")
 	}
 }
 

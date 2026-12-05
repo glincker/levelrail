@@ -30,6 +30,7 @@ func ToDesiredService(name, image string, svc spec.Service) (store.DesiredServic
 // checker configured or (if required) no value set, before a build was
 // even attempted.
 func toDesiredService(name, image string, svc spec.Service) (store.DesiredService, error) {
+	svc = svc.WithWebProcess()
 	databaseEnv, err := databaseEnvRefs(svc.Env)
 	if err != nil {
 		return store.DesiredService{}, err
@@ -140,7 +141,7 @@ func toDesiredService(name, image string, svc spec.Service) (store.DesiredServic
 func toServiceEgressPolicy(e spec.Egress) *store.ServiceEgressPolicy {
 	allow := make([]store.ServiceEgressAllow, len(e.Allow))
 	for i, a := range e.Allow {
-		allow[i] = store.ServiceEgressAllow{Host: a.Host, Port: a.Port}
+		allow[i] = store.ServiceEgressAllow{Host: a.Host, Port: a.Port, PortEnd: a.PortEnd}
 	}
 	return &store.ServiceEgressPolicy{Mode: e.Mode, Allow: allow}
 }

@@ -19,7 +19,11 @@
     "cleared": "コンテキストをクリアしました。",
     "clearError": "コンテキストをクリアできませんでした。",
     "invalidLine": "「{{line}}」の行はKEY=VALUEの形式にしてください。",
-    "loadError": "保存済みのコンテキストを読み込めませんでした。"
+    "loadError": "保存済みのコンテキストを読み込めませんでした。",
+    "replicas": "レプリカ数",
+    "memory": "メモリ",
+    "cpu": "CPU コア数",
+    "sizingHint": "空欄の場合は継承します。プレビューはプレビュー上限で制限されます。"
   },
   "contexts": {
     "deploy-preview": "デプロイプレビュー (プルリクエスト)",
@@ -52,7 +56,8 @@
       "preview-env": "プレビュー環境",
       "context": "コンテキスト",
       "branch-context": "ブランチのコンテキスト",
-      "branch-env": "ブランチの上書き"
+      "branch-env": "ブランチの上書き",
+      "preview-limit": "プレビュー上限"
     }
   }
 }

@@ -7,6 +7,13 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '../lib/pollTier'
 
+export interface PrivateNetworkMemberNames {
+  app: string
+  names: string[]
+  // Names the app does not answer to: reserved or claimed elsewhere.
+  withheld?: string[]
+}
+
 export interface PrivateNetwork {
   id: string
   name: string
@@ -14,6 +21,7 @@ export interface PrivateNetwork {
   default_deny: boolean
   members: string[]
   created_at: string
+  member_names?: PrivateNetworkMemberNames[]
 }
 
 export interface PrivateNetworkRule {
@@ -22,6 +30,7 @@ export interface PrivateNetworkRule {
   to: string
   note?: string
   created_at: string
+  member_names?: PrivateNetworkMemberNames[]
 }
 
 export interface PrivateNetworkList {

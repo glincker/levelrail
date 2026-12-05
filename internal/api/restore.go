@@ -148,11 +148,18 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 	}
 
 	containerName := databaseContainerName(name)
+	// Held from here to the end of the run, so a second request gets a conflict at once.
+	runCtx, unlock, err := backupbusy.LockRestore(context.Background(), containerName)
+	if err != nil {
+		writeError(w, http.StatusConflict, "another restore of this database is already running")
+		return
+	}
 	// Marked before the goroutine starts so a scheduled backup cannot slip in between.
 	clearBusy := backupbusy.MarkImport(backupbusy.DatabaseBusyKey(name))
 	go func() { //nolint:gosec // deliberately not r.Context(): it is cancelled the moment this handler returns, which would abort the restore within microseconds of starting it, the same reasoning handleTriggerBackup's own goroutine gives
+		defer unlock()
 		defer clearBusy()
-		if err := rt.restoreRunner.RunRestore(context.Background(), historyID, name, req.BackupID, db.Engine, containerName); err != nil {
+		if err := rt.restoreRunner.RunRestore(runCtx, historyID, name, req.BackupID, db.Engine, containerName); err != nil {
 			rt.logger.Error("api: restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}
 	}()

@@ -87,7 +87,7 @@ func validatePRTTL(ttl string) error {
 	return nil
 }
 
-// validatePRMode maps the public mode names to the API; anonymized branches are not creatable yet.
+// validatePRMode maps the public mode names to the API.
 func validatePRMode(mode string) (string, error) {
 	switch mode {
 	case "schema":
@@ -95,9 +95,9 @@ func validatePRMode(mode string) (string, error) {
 	case "full", "data", "":
 		return "full", nil
 	case "anonymized":
-		return "", newValidationError("--mode anonymized is not available for pull request branches yet, use schema or full")
+		return "anonymized", nil
 	}
-	return "", newValidationError("--mode must be schema or full")
+	return "", newValidationError("--mode must be schema, full or anonymized")
 }
 
 // prBranchResult is what "databases branch pr" prints. It never holds a password.
@@ -122,7 +122,7 @@ func runDatabasesBranchPR(prog string, args []string, stdout, stderr io.Writer, 
 	var protect, printURL bool
 	var timeout time.Duration
 	fs.StringVar(&prArg, "pr", "", "pull request number")
-	fs.StringVar(&mode, "mode", "schema", "schema or full")
+	fs.StringVar(&mode, "mode", "schema", "schema, full or anonymized")
 	fs.StringVar(&ttl, "ttl", "7d", "auto delete after this time, for example 7d, 12h or never")
 	fs.BoolVar(&protect, "protect", false, "protect the branch from delete and expiry")
 	fs.BoolVar(&printURL, "print-url", false, "print the connection URL with the real password (owner only, step-up, audited)")

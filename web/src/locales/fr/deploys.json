@@ -280,7 +280,8 @@
       "succeeded": "Mise à niveau terminée et l'app est saine",
       "rolled_back": "La mise à niveau a échoué et a été annulée par rollback",
       "rollback_failed": "La mise à niveau a échoué et le rollback a été refusé",
-      "refused": "La mise à niveau a été refusée. Rien n'a changé."
+      "refused": "La mise à niveau a été refusée. Rien n'a changé.",
+      "interrupted": "Mise à niveau interrompue par un redémarrage. Vérifiez l’application."
     },
     "risk": {
       "none": "Aucun changement",
@@ -436,7 +437,7 @@
     "environmentLabel": "Nom de l'environnement GitHub",
     "deploymentsLabel": "Enregistrer les deployments GitHub",
     "checksLabel": "Publier un check run",
-    "snippetHint": "Utilisez glincker/levelrail/integrations/github-action dans votre workflow, ou exécutez levelrail-cli apps github-actions get {{app}}.",
+    "snippetHint": "Utilisez glincker/levelrail/integrations/github-action dans votre workflow, ou exécutez {{cliName}} apps github-actions get {{app}}.",
     "save": "Enregistrer",
     "toast": {
       "saved": "Rapports GitHub Actions enregistrés.",

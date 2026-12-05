@@ -47,6 +47,8 @@ type ServiceStore interface {
 	// registryCredential field (a name, spec.Build.RegistryCredential's
 	// own doc comment on why not an ID) at deploy time, in deployImage.
 	GetRegistryCredentialByName(ctx context.Context, name string) (store.RegistryCredential, error)
+	// GetRegistryCredentialByHost serves WithRegistryCredentialHostMatch.
+	GetRegistryCredentialByHost(ctx context.Context, host string) (store.RegistryCredential, error)
 	// GetDesiredDatabase resolves a { from: "<database>.<field>" } env
 	// var's database at deploy time (validateEnv), so an app referencing
 	// an unknown database fails the deploy itself rather than only
@@ -261,6 +263,8 @@ type Pipeline struct {
 
 	locks PublishLocks // nil is valid: no publish lock is ever consulted
 
+	matchCredentialByHost func(context.Context) bool // nil keeps registry host matching off
+
 	procfilePort func(context.Context) int // nil keeps the translator default web port
 }
 
@@ -301,6 +305,7 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 	if err := p.checkEnvContract(ctx, req); err != nil {
 		return "", err
 	}
+	ctx = build.WithAttempt(ctx, req.AttemptID)
 	req.baseline = p.captureBaseline(ctx, req.ServiceName)
 	switch req.Service.Build.Type {
 	case spec.BuildDockerfile:
@@ -572,7 +577,11 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 		}
 		desired.RegistryCredentialID = cred.ID
 	}
-	resolution, err := p.resolveImage(ctx, desired.Image, desired.RegistryCredentialID, req.RequireFreshImage)
+	pullCredentialID, err := p.pullCredentialID(ctx, desired)
+	if err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
+	resolution, err := p.resolveImage(ctx, desired.Image, pullCredentialID, req.RequireFreshImage)
 	if err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}

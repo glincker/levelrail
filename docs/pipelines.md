@@ -246,7 +246,19 @@ on:
 | --- | --- |
 | `block` (default) | No run is created. The decision is recorded in the trigger log. |
 | `approve` | A run is created held for approval. No job starts, no container is created, and no secret is read until someone with the `deploy` ability approves it on the run page or with `levelrail-cli pipelines approve`. A rejected run is cancelled. |
-| `allow` | The run starts as for any other pull request. |
+| `allow` | The run starts without an approval. |
+
+A run of a fork pull request, approved or allowed, and any rerun of it, is isolated:
+
+- It gets no pipeline secrets and no OIDC tokens. A step that references a secret fails.
+- Only `run`, `test`, artifact, approval and notify steps work. Build, deploy, promote, rollback, backup and run-job steps fail.
+- Job `cache:` entries are not mounted, so every run starts cold.
+- The job container drops all capabilities beyond the instance defaults, sets no-new-privileges and a process limit (`pipelines.restricted_pids_limit`).
+- It does not run on the control plane host. Add a build node, name one with the job's `node`, or turn on the `pipelines.fork_runs_on_control_plane` setting. Once an untrusted node pool exists (see [Node labels and pools](#node-labels-and-pools)), that setting no longer applies.
+
+Pull requests from the same repository keep the pipeline's secrets, but use their own job cache volumes. Set `secrets: none` on the `pull_request` trigger to run them without secrets, OIDC tokens or the build and deploy steps.
+
+Pull request runs recorded before this behaviour existed are treated as fork runs if they are queued, still running or rerun.
 
 A pull request whose head repository cannot be determined from the webhook payload (for example a deleted fork) is treated as a fork. Held runs never delay other runs in the same concurrency group. GitHub, GitLab, Gitea, and Bitbucket are all checked.
 
@@ -255,6 +267,31 @@ A pull request whose head repository cannot be determined from the webhook paylo
 The Pipelines page lists **Recent triggers**: for each recent push, tag, or pull request, whether a run started, was held, or was skipped, and why (a branch filter that did not match, a fork blocked by policy, an invalid definition, or no pipeline listening for that event). `levelrail-cli pipelines triggers my-app` prints the same list, and the API serves it at `GET /api/v1/apps/{name}/pipeline-triggers`. The newest 200 decisions per app are kept.
 
 ## Jobs and steps
+
+### Node labels and pools
+
+`runs_on` lists node labels a job requires, as `key` (any value) or `key=value`. Set labels with `levelrail-cli nodes labels <node> key=value ...` (this replaces the node's labels). A job that names `node` ignores `runs_on`.
+
+```yaml
+jobs:
+  test:
+    image: golang:1.25
+    runs_on: [gpu, arch=arm64]
+    steps:
+      - run: go test ./...
+```
+
+A job with `runs_on` never runs on the control plane. If no build node carries the labels, the job fails and names them. If matching nodes exist but none can take it now (offline, cordoned, low disk), it stays queued with that reason until one can, or until you cancel the run.
+
+`levelrail-cli nodes build-pool <node> trusted|untrusted|none` sets the `pool` label. Nothing changes until at least one node is `untrusted`. From then on:
+
+- Runs without secrets (fork pull requests, `secrets: none`) run only on untrusted pool nodes, never on the control plane.
+- Other runs, including same repository pull requests that keep secrets, and app builds are never routed to untrusted pool nodes.
+- A job whose `node` is in the wrong pool fails.
+
+Which pool a run needs comes from its trigger and isolation, not from `node` or `runs_on`.
+
+### Containers and steps
 
 A job runs in one container, on one node, with a workspace volume mounted at `/workspace`. Steps run in order inside that container.
 
@@ -278,7 +315,7 @@ jobs:
         continue_on_error: true
 ```
 
-Steps that run in the container: `run` (a shell script), `test` (`with.command`), `artifact-upload`, and `artifact-download`. Steps that act through the control plane, with no container: `build`, `deploy`, `promote`, `rollback`, `notify`, and `approval`. A job made only of those steps starts no container and needs no `image`.
+Steps that run in the container: `run` (a shell script), `test` (`with.command`), `artifact-upload`, and `artifact-download`. Steps that act through the control plane, with no container: `build`, `deploy`, `promote`, `rollback`, `notify`, `approval`, `backup`, and `run-job`. A job made only of those steps starts no container and needs no `image`.
 
 | Step | `with` keys | Effect |
 | --- | --- | --- |
@@ -288,12 +325,39 @@ Steps that run in the container: `run` (a shell script), `test` (`with.command`)
 | `rollback` | `service` | Redeploys the previous known-good image. |
 | `notify` | `message`, `app`, `on` (`always`, `success`, `failure`) | Sends a message to the app's deploy notification targets. |
 | `approval` | `message`, `approvers` (`deploy`, `write`, `root`), `timeout` | Pauses the job until someone with that ability decides. |
+| `backup` | `database`, `target`, `label` | Backs up a managed database to a backup target (by ID) and waits for it. Sets the output `backup_id`. |
+| `run-job` | `command`, `app` | Runs `command` with `sh -c` as a one-off job on `app` (default: the pipeline's app) and waits for it to succeed. Needs exec access enabled on the app. Output stays in the app's job run history. |
 | `artifact-upload` | `name`, `path` | Copies files from the workspace into a run-wide artifact. |
 | `artifact-download` | `name`, `path` | Copies an artifact into the workspace. |
 
 Approval steps must come before any step that uses the container, because the container is not started while a job waits. `service`, `from`, `to`, and `app` must be literal names. Steps that target a different app than the pipeline's own can only be saved by a caller with the `root` ability.
 
 Every step accepts `if`, `timeout`, `retries`, `continue_on_error`, `env`, and `secrets`. A step after a failed one is skipped unless its `if` says otherwise (`if: failure()` or `if: always()`).
+
+`backup` and `run-job` are privileged. Their `with` values must be literals. Saving, manually starting, rerunning, retrying, or replaying a pipeline with them needs `root` on every `run-job` app and `write_sensitive` on every backed up database. Repository sync refuses such files, and the steps fail on pull request and held runs. If a `backup` step times out or is cancelled, the backup itself keeps running.
+
+Schedule, push, tag, merge group, and webhook runs have no caller, so the control plane records who last saved the pipeline and what its app and database names pointed to. At run start the run fails if that user or token is gone or lost the ability, or if a name now belongs to a different app or database. Pipelines saved before this was recorded fail the same way until saved again. A plain rerun is authorized against, and runs, the current definition.
+
+### Finally steps
+
+A job's `finally` list runs after its `steps`, whether they succeeded, failed, timed out, or were cancelled. The block has its own limit, `finally_timeout`, separate from the job `timeout`. The runtime setting `pipelines.finally_timeout` (default 10m, seeded by `APP_PIPELINE_FINALLY_TIMEOUT`) is both the default and the maximum. A failed or cancelled job keeps that result and reason. A succeeded job with a failing `finally` step fails, unless the step sets `continue_on_error`. Cancelling stops the main steps and still runs `finally`; cancel again to stop the block too. After a control plane restart only the unfinished `finally` steps run, and the main result is kept.
+
+```yaml
+jobs:
+  migrate:
+    finally_timeout: 5m
+    steps:
+      - uses: backup
+        with: { database: main-db, target: bkt_example }
+      - uses: run-job
+        with: { command: ./migrate.sh }
+    finally:
+      - uses: notify
+        if: failure()
+        with: { message: migration failed }
+```
+
+Finally steps without an `if` always run. `success()` and `failure()` refer to the main steps; after a cancel both are false. Container finally steps get `PIPELINE_JOB_STATUS` (`success`, `failure`, or `cancelled`). `approval` and step `cache` are not allowed there. The block does not run for a job that never started.
 
 ### Reusable steps
 
@@ -311,7 +375,7 @@ jobs:
         with: { pkg: ./... }
 ```
 
-Templates are expanded when the file is parsed. A template cannot use another template.
+Templates are expanded when the file is parsed. A template can use another template and pass its own parameters down. Cycles are rejected. Nesting depth (`APP_PIPELINE_TEMPLATE_MAX_DEPTH`, default 5), expanded steps (`APP_PIPELINE_TEMPLATE_MAX_STEPS`, default 500) and substituted parameter bytes (`APP_PIPELINE_TEMPLATE_MAX_BYTES`, default 4 MiB) are capped per file. Permission checks run on the expanded steps.
 
 ### Expressions in scripts
 
@@ -342,6 +406,23 @@ When `build` succeeds, the listed paths are archived out of its workspace and st
 - **Retention.** `APP_PIPELINE_ARTIFACT_RETENTION` (168h) after the upload. Expired archives, and archives of pruned runs, are deleted.
 - **Safety.** Every entry of the tar is checked as it streams. Absolute or `..` names, entries outside the declared path, symlinks or hard links that point outside the workspace, writes through a symlink, device, pipe and sparse entries, or a value of a secret the job used are rejected, and the job fails with the reason instead of reporting success without its artifacts. Permissions are normalised (setuid, setgid and sticky bits are dropped) and extended attributes are not kept.
 - **Download.** The run page lists each artifact with its size and checksum, and `levelrail-cli pipelines artifacts my-app <run-id> --download build` fetches one. The server streams the file from disk with its `Content-Length` and an `X-Content-SHA256` header, and the CLI writes to a temporary file, checks the hash, and only then renames it into place. Downloads need the `read` ability.
+
+#### Test reports
+
+```yaml
+jobs:
+  test:
+    image: golang:1.23
+    reports:
+      - type: junit
+        path: reports/*.xml
+    steps:
+      - run: gotestsum --junitfile reports/unit.xml ./...
+```
+
+JUnit XML files are read after the job, also when it failed. The path is relative to the workspace, wildcards work in the file name only, and absolute paths, `..` and symlinks are refused. The run page, `levelrail-cli pipelines` run output and the job's GitHub check run show the counts. Failed cases are stored with their message after the job's secrets are masked. Fork pull requests and public repositories never quote failures in a check run. A report never changes the job result; problems show up as warnings.
+
+Limits are live settings: `pipelines.test_reports.max_bytes`, `max_files`, `max_cases`, `max_failures` and `check_failures`. Files with a document type declaration are refused.
 
 #### How artifacts move
 
@@ -612,6 +693,14 @@ The setting `pipelines.placement.shared_slots` (on by default) makes pipeline jo
 
 The reason for the choice shows next to the node in the run view, and as a `node placement:` line at the top of the job's log, which the CLI shows with `pipelines logs`.
 
+## Progress on pull requests
+
+Runs report to GitHub as check runs, one for the run and one per job. When the GitHub App lacks the `checks: write` permission, Levelrail posts commit statuses instead. Pull request comments need `pull_requests: write`. An existing installation must [accept the new permissions](/git-integrations) on GitHub. Turn check runs off with `pipelines.check_runs`.
+
+`pipelines.pr_comment` (off by default) keeps one comment per pull request with stages, durations and a short redacted excerpt of the first failed job (`pipelines.pr_comment_excerpt_lines`). Only runs started by the `pull_request` trigger get an excerpt, and only when the repository is private or the run has no secrets (`on.pull_request.secrets: none`). If the visibility cannot be read, there is no excerpt. Fork pull requests never get one. A re-run of a pull request run keeps its pull request trust level. Run links require sign in.
+
+`pipelines.status_links` (off by default) allows a status link for one run: `POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link` returns it once, and `DELETE` on the same path revokes every link of the run. It shows run and job status only, expires after `pipelines.status_link_ttl`, and only a hash of the token is stored.
+
 ## Permissions
 
 | Action | Ability |
@@ -629,7 +718,7 @@ The reason for the choice shows next to the node in the run view, and as a `node
 
 The engine stores every run, job, and step in the database with a status and a reason, and re-derives what to do from that state on each pass. If the control plane restarts, jobs recorded as running are picked up again: leftover containers are removed, finished steps are skipped, and the interrupted step runs again. Write steps so that running them twice is safe.
 
-Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default 4), `APP_PIPELINE_MAX_LOG_LINES` (50000 per job), `APP_PIPELINE_STEP_TIMEOUT` (30m), `APP_PIPELINE_JOB_TIMEOUT` (1h), `APP_PIPELINE_APPROVAL_TIMEOUT` (72h), `APP_PIPELINE_KEEP_RUNS` (100), `APP_PIPELINE_GIT_IMAGE` (the image used for checkout, default `alpine/git`), `APP_PIPELINE_TICK_INTERVAL` (default 2s, only while a run is active) and `APP_PIPELINE_IDLE_INTERVAL` (default 1m, the safety net poll when no run is active; starting a run wakes the engine at once). Artifact, parameter, and webhook limits are listed in their own sections above.
+Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default 4), `APP_PIPELINE_MAX_LOG_LINES` (50000 per job), `APP_PIPELINE_STEP_TIMEOUT` (30m), `APP_PIPELINE_JOB_TIMEOUT` (1h), `APP_PIPELINE_FINALLY_TIMEOUT` (10m, seeds `pipelines.finally_timeout`), `APP_PIPELINE_APPROVAL_TIMEOUT` (72h), `APP_PIPELINE_KEEP_RUNS` (100), `APP_PIPELINE_GIT_IMAGE` (the image used for checkout, default `alpine/git`), `APP_PIPELINE_TICK_INTERVAL` (default 2s, only while a run is active) and `APP_PIPELINE_IDLE_INTERVAL` (default 1m, the safety net poll when no run is active; starting a run wakes the engine at once). Artifact, parameter, and webhook limits are listed in their own sections above.
 
 ## Current limits
 

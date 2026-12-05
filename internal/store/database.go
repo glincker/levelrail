@@ -34,12 +34,9 @@ const (
 )
 
 // EngineSupportsBackups reports whether engine keeps data a backup can
-// capture. Memcached holds only an in-memory cache. DocumentDB keeps its
-// data in PostgreSQL tables its image cannot yet dump and restore through a
-// path this control plane has proven, so it is unsupported until then.
-// DynamoDB local has no dump path until the JSON export lands.
+// capture. Memcached holds only an in-memory cache. DynamoDB local has no dump path until the JSON export lands.
 func EngineSupportsBackups(engine string) bool {
-	return engine != EngineMemcached && engine != EngineDocumentDB && engine != EngineDynamoDB
+	return engine != EngineMemcached && engine != EngineDynamoDB
 }
 
 // IsSearchEngine reports whether engine is an HTTP API search or vector
@@ -100,7 +97,9 @@ type DesiredDatabase struct {
 	BackupSchedule string
 	// BackupPaused keeps the schedule configured but stops the scheduler from running it.
 	BackupPaused bool
-	BackupRetain int
+	// BackupSkippedAt and BackupSkipReason are written only by SetDatabaseBackupSkip.
+	BackupSkippedAt, BackupSkipReason string
+	BackupRetain                      int
 	// BackupRetainDays is a second, independent retention dimension
 	// (migrations/0059_backup_retain_days.sql): 0 means no age limit,
 	// mirroring BackupRetain's own zero-means-unlimited convention.
@@ -599,6 +598,7 @@ func (db *DB) ListBaseBackupScheduledDatabases(ctx context.Context) ([]DesiredDa
 		WHERE pitr_enabled = 1 AND base_backup_schedule != ''
 		AND (base_backup_target_id != '' OR backup_target_id IS NOT NULL)
 		AND name NOT IN (`+pendingDatabaseNamesSQL+`)
+		AND name NOT IN (`+unfinishedMaskedNamesSQL+`)
 		ORDER BY name
 	`)
 	if err != nil {
@@ -753,6 +753,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 		FROM desired_databases
 		WHERE backup_schedule != '' AND backup_target_id IS NOT NULL AND backup_paused = 0
 		AND name NOT IN (`+pendingDatabaseNamesSQL+`)
+		AND name NOT IN (`+unfinishedMaskedNamesSQL+`)
 		ORDER BY name
 	`)
 	if err != nil {
@@ -781,7 +782,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 // ListDesiredDatabasesByNode, ListDesiredDatabasesByProject,
 // ListScheduledDatabases), the database-kind counterpart to
 // desiredServiceColumns in service.go.
-const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params"
+const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason"
 
 // scanDesiredDatabase reads the column shape desiredDatabaseColumns
 // selects, via either row.Scan or rows.Scan (same signature), so the
@@ -800,7 +801,7 @@ func scanDesiredDatabase(scan func(dest ...any) error) (*DesiredDatabase, error)
 		pitrEnabled               bool
 		engineParamsJSON          string
 	)
-	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON); err != nil {
+	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason); err != nil {
 		return nil, err
 	}
 	d.Suspended = suspended

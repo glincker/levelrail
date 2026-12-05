@@ -25,6 +25,8 @@ const (
 	statusSkip = "skip"
 
 	logTailLines    = 15
+	logReadTimeout  = time.Minute
+	killGrace       = 5 * time.Second
 	teardownTimeout = 2 * time.Minute
 	inspectTimeout  = time.Minute
 )
@@ -330,7 +332,9 @@ func (p project) inspect(ctx context.Context, services []string) []serviceResult
 		}
 		sr := serviceResult{Name: s, Image: e.Image, State: e.State, ExitCode: e.ExitCode, Health: e.Health}
 		if e.State != "running" || e.Health == "unhealthy" {
-			logs, _ := p.run(ctx, "logs", "--no-color", "--no-log-prefix", "--tail", strconv.Itoa(logTailLines), s)
+			lctx, cancel := context.WithTimeout(ctx, logReadTimeout)
+			logs, _ := p.run(lctx, "logs", "--no-color", "--no-log-prefix", "--tail", strconv.Itoa(logTailLines), s)
+			cancel()
 			sr.Logs = splitLines(logs)
 		}
 		res = append(res, sr)
@@ -358,6 +362,9 @@ func parsePS(out string) []psEntry {
 
 func docker(ctx context.Context, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, "docker", args...) //nolint:gosec // dev script: fixed binary, args built from catalog data
+	// Interrupt first so the CLI takes its plugin children with it, then kill.
+	cmd.Cancel = func() error { return cmd.Process.Signal(os.Interrupt) }
+	cmd.WaitDelay = killGrace
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {

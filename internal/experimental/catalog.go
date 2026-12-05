@@ -33,7 +33,7 @@ var catalog = map[Feature]Info{
 	AccessRoles:        {Name: "Access roles", Summary: "Custom roles, the guest role and per-environment grants.", DocsPath: "/access-control", Maturity: MaturityExperimental},
 	GlobalEnvironments: {Name: "Global environments", Summary: "Instance-wide typed environments and the environment switcher.", DocsPath: "/environments", Maturity: MaturityExperimental},
 	AIControl:          {Name: "AI control", Summary: "Admin mode for governing what agents and AI tools may do.", DocsPath: "/ai-control", Maturity: MaturityExperimental},
-	ResourceAdvisor:    {Name: "Resource advisor", Summary: "Limit, tuning and idle suggestions. It only suggests, never changes anything on its own.", DocsPath: "/resource-advisor", Maturity: MaturityBeta},
+	ResourceAdvisor:    {Name: "Resource advisor", Summary: "Limit, tuning and idle suggestions. It only suggests unless automatic apply is switched on.", DocsPath: "/resource-advisor", Maturity: MaturityBeta},
 	CLIConsole:         {Name: "CLI console", Summary: "A web console for the platform CLI in the dashboard (never a host shell).", DocsPath: docsPath, Maturity: MaturityBeta},
 	MobileAPI:          {Name: "Mobile API", Summary: "Phone pairing, device tokens and the mobile overview endpoint.", DocsPath: docsPath, Maturity: MaturityBeta},
 	Plugins:            {Name: "Plugins", Summary: "Run signed, operator-approved plugins in locked-down containers. Starts with notification channels.", DocsPath: "/plugins", Maturity: MaturityExperimental},
@@ -44,7 +44,6 @@ var catalog = map[Feature]Info{
 	TrafficAnalytics:   {Name: "Traffic analytics", Summary: "Classify each edge request as page, API, asset, bot or prefetch so Top pages lists page views only. Beta: counted at the edge, no end-to-end test yet.", DocsPath: "/traffic-analytics", Maturity: MaturityBeta},
 	MacOSAgent:         {Name: "macOS node agent", Summary: "Show the macOS agent install command when you add a node. Preview: the agent runs workloads through Docker Desktop, OrbStack or Lima.", DocsPath: docsPath, Maturity: MaturityExperimental},
 	AgentIngressTunnel: {Name: "Agent ingress tunnel", Summary: "Route public traffic to an app on a node with no mesh through the agent's outbound connection. Beta, off by default: routes nodes without a mesh path through an agent tunnel.", DocsPath: "/experimental-features", Maturity: MaturityExperimental},
-	DocumentDB:         {Name: "DocumentDB engine", Summary: "Create managed DocumentDB databases (open source, MongoDB wire compatible, built on PostgreSQL). Beta, off by default: no backups yet.", DocsPath: "/managed-databases", Maturity: MaturityExperimental},
 	DynamoDB:           {Name: "DynamoDB local engine", Summary: "Create managed DynamoDB local databases and browse tables read only. Beta, off by default: no authentication inside the engine, no backups yet.", DocsPath: "/managed-databases", Maturity: MaturityExperimental},
 	MCPHTTP:            {Name: "Remote MCP", Summary: "A read-only MCP endpoint at POST /mcp for agent clients that send an API token as a bearer credential. No OAuth yet.", DocsPath: "/mcp", Maturity: MaturityExperimental},
 }

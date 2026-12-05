@@ -126,7 +126,7 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 		out = append(out, placement.Candidate{
 			ID: n.ID, Name: n.Name, Labels: nodeLabels, Schedulable: n.Schedulable && rt.nodeBlockReason(ctx, n.ID) == "",
 			Online: n.Status == store.NodeStatusOnline, RelayOnly: roles[n.ID] == store.NodeRoleClusterAgent, Load: load,
-			Capacity: rt.nodeCapacity(n.ID), Requested: requested, Taints: toPlacementTaints(taints[n.ID]),
+			Capacity: rt.usableCapacity(ctx, n.ID), Requested: requested, Taints: toPlacementTaints(taints[n.ID]),
 		})
 	}
 	return out, nil

@@ -1,6 +1,18 @@
 package failure
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/glincker/levelrail/internal/pipeline"
+)
+
+func suggestFixes(step, output string) []Fix {
+	var out []Fix
+	for _, pf := range pipeline.SuggestBuildFixes(step, output) {
+		out = append(out, Fix{Code: pf.Code, Kind: pf.Kind, Target: pf.Target, Hint: pf.Hint, Match: pf.Match})
+	}
+	return out
+}
 
 func TestClassifyAttachesBuildFixes(t *testing.T) {
 	tests := []struct {
@@ -27,7 +39,7 @@ func TestClassifyAttachesBuildFixes(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			f, ok := Classify(tc.in, Options{})
+			f, ok := Classify(tc.in, Options{SuggestFixes: suggestFixes})
 			if !ok {
 				t.Fatal("expected a failure")
 			}
@@ -42,7 +54,7 @@ func TestClassifyAttachesBuildFixes(t *testing.T) {
 }
 
 func TestClassifyNoBuildFixesOutsideBuild(t *testing.T) {
-	f, ok := Classify(Input{Status: "failed", FailingStep: "health", LogLines: []string{"permission denied"}}, Options{})
+	f, ok := Classify(Input{Status: "failed", FailingStep: "health", LogLines: []string{"permission denied"}}, Options{SuggestFixes: suggestFixes})
 	if !ok {
 		t.Fatal("expected a failure")
 	}

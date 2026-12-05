@@ -37,7 +37,7 @@ Rules belong to an app and live under `apps alerts`:
 levelrail-cli apps alerts create web --name "High CPU" --kind threshold --metric cpu_percent --comparator ">" --threshold 90 --for-duration 5m --channel-id CHANNEL_ID --severity warning
 levelrail-cli apps alerts create web --name "Restart loop" --kind crashloop --restart-count-threshold 3 --restart-window 5m --channel-id CHANNEL_ID
 levelrail-cli apps alerts list web
-levelrail-cli apps alerts update web RULE_ID --kind threshold --metric cpu_percent --comparator ">" --threshold 95
+levelrail-cli apps alerts update web RULE_ID --threshold 95
 levelrail-cli apps alerts delete web RULE_ID
 levelrail-cli apps alerts template web --profile-type web --channel CHANNEL_ID
 ```

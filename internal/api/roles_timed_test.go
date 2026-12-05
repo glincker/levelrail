@@ -174,3 +174,19 @@ func TestSweepEndsGrantsForAllUsers(t *testing.T) {
 		t.Fatalf("role = %q", id)
 	}
 }
+
+func TestUserListShowsGrantEndAndExpiresDueGrants(t *testing.T) {
+	enableAccessRoles(t)
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	uid, _ := tempRootUser(t, db, "listed@example.com")
+	if rec := roleReq(t, rt, cookie, http.MethodGet, "/api/v1/users", ""); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"role_expires_at"`) {
+		t.Fatalf("list during grant: %d %s", rec.Code, rec.Body)
+	}
+	if _, err := db.ExecContext(context.Background(), `UPDATE role_grants SET expires_at = ? WHERE user_id = ?`, time.Now().Add(-time.Minute).UTC().Format("2006-01-02T15:04:05.000000000Z"), uid); err != nil {
+		t.Fatal(err)
+	}
+	if rec := roleReq(t, rt, cookie, http.MethodGet, "/api/v1/users", ""); strings.Contains(rec.Body.String(), `"role_expires_at"`) {
+		t.Fatalf("list after expiry: %s", rec.Body)
+	}
+}

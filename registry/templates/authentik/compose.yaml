@@ -43,3 +43,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+volumes:
+  authentik_media:
+    x-levelrail-shared: true
+  authentik_db_data:

@@ -15,11 +15,12 @@ func CurrentRunnerPolicy(ctx context.Context) (Policy, bool) {
 }
 
 // PlacePipelineJob places a CI job with the same order and control plane policy builds use.
-// Personal builders never take pipeline work, so a job from an untrusted run cannot reach a developer machine.
+// Personal builders never take pipeline work. Pool and label rules come from FilterPipelineNodes.
 func PlacePipelineJob(nodes []NodeInfo, q Query, p Policy) Decision {
 	if q.EnvKind == "" {
 		q.EnvKind = pipelineEnvKind
 	}
+	q.AllowUntrustedPool = true
 	eligible := filterNodes(nodes, func(n NodeInfo) bool { return n.Local || n.tier() != TrustPersonal })
 	return ChooseBuildNode(eligible, q, p)
 }

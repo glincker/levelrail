@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { brandQueryOptions } from '../queries/brand'
 import { useBrand } from '../hooks/useBrand'
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/forgot-password')({
 })
 
 function ForgotPasswordPage() {
+  const { t } = useTranslation('signIn')
   const brand = useBrand()
   const brandLabel = brand.ShortName || brand.Name
 
@@ -39,10 +41,8 @@ function ForgotPasswordPage() {
       </div>
       <Card className="w-full max-w-sm shadow-sm">
         <CardHeader>
-          <CardTitle>Reset your password</CardTitle>
-          <CardDescription>
-            We'll email a reset link if the address matches an account.
-          </CardDescription>
+          <CardTitle>{t('forgot.title')}</CardTitle>
+          <CardDescription>{t('forgot.subtitle')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <ForgotPasswordForm />
@@ -51,7 +51,7 @@ function ForgotPasswordPage() {
             className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeftGlassIcon className="size-5" />
-            Back to sign in
+            {t('forgot.back')}
           </Link>
         </CardContent>
       </Card>

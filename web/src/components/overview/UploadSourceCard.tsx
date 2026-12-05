@@ -22,7 +22,7 @@ export function UploadSourceCard({
   const files = uploadFileCount(attempt.commit_message)
   const hash = attempt.commit_sha?.slice(0, 12) ?? ''
   const command = cliCommand(
-    brand.BinaryName,
+    brand,
     `deploy --app ${appName}${isStatic ? ' --static' : ''} --api-url ${window.location.origin}`,
   )
 

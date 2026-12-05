@@ -286,5 +286,16 @@
     },
     "dockerfilePlaceholder": "Dockerfile",
     "targetPlaceholder": "runtime"
+  },
+  "signing": {
+    "title": "Signierte Commits",
+    "description": "Deployments von Commits ablehnen, die nicht mit einem erlaubten SSH-Schlüssel signiert sind.",
+    "require": "Signierte Commits verlangen",
+    "keys": "Erlaubte öffentliche SSH-Schlüssel",
+    "keysHint": "Eine authorized_keys-Zeile pro Schlüssel. GPG-Signaturen werden nicht geprüft.",
+    "needKey": "Fügen Sie mindestens einen Schlüssel hinzu, um signierte Commits zu verlangen.",
+    "save": "Signaturrichtlinie speichern",
+    "saving": "Wird gespeichert",
+    "saved": "Signaturrichtlinie gespeichert."
   }
 }

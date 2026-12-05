@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"strings"
@@ -9,21 +10,66 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
-// setGitSourceBuild changes only the build settings of a connected source.
-func setGitSourceBuild(ctx context.Context, client *apiclient.Client, name, buildType, dockerfile, baseDirectory string, static staticBuildFlags) (gitSourceResource, error) {
-	if buildType == "" {
-		current, err := client.GetGitSource(ctx, name)
-		if err != nil {
-			return gitSourceResource{}, fmt.Errorf("load git source for app %q: %w", name, err)
+// gitSourceFlagFields maps a set flag, aliases included, to the request field it changes.
+var gitSourceFlagFields = map[string]string{
+	"repo-url": "repo_url", "repo": "repo_url", "branch": "branch",
+	"build-type": "build_type", "build-pack": "build_type", "build-path": "build_path", "dockerfile": "build_path",
+	"base-directory": "base_directory", "build-command": "build_command", "publish-dir": "publish_dir",
+	"spa": "static_spa", "token-secret": "token", "trigger-mode": "trigger_mode",
+}
+
+// suppliedGitSourceFields holds only what the command line named, so nothing else is reset.
+func suppliedGitSourceFields(fs *flag.FlagSet) map[string]any {
+	out := map[string]any{}
+	fs.Visit(func(f *flag.Flag) {
+		key, ok := gitSourceFlagFields[f.Name]
+		switch {
+		case !ok:
+		case key == "static_spa":
+			out[key] = f.Value.String() != "false"
+		default:
+			out[key] = f.Value.String()
 		}
-		buildType = current.BuildType
+	})
+	return out
+}
+
+func onlyBuildFields(fields map[string]any) bool {
+	for _, k := range []string{"repo_url", "branch", "token", "trigger_mode"} {
+		if _, ok := fields[k]; ok {
+			return false
+		}
 	}
+	return true
+}
+
+// setGitSourceBuild changes only the supplied build settings of a connected source.
+func setGitSourceBuild(ctx context.Context, client *apiclient.Client, name string, fields map[string]any, static staticBuildFlags) (gitSourceResource, error) {
+	current, err := client.GetGitSource(ctx, name)
+	if err != nil {
+		return gitSourceResource{}, fmt.Errorf("load git source for app %q: %w", name, err)
+	}
+	pick := func(key, stored string) string {
+		if v, ok := fields[key].(string); ok {
+			return v
+		}
+		return stored
+	}
+	buildType := pick("build_type", current.BuildType)
+	if buildType != current.BuildType {
+		current.BuildPath, current.BuildCommand, current.PublishDir = "", "", ""
+	}
+	if static.Infer {
+		current.BuildCommand, current.PublishDir = "", ""
+	}
+	static.Command, static.Publish = pick("build_command", current.BuildCommand), pick("publish_dir", current.PublishDir)
 	command, publish, err := resolveStaticBuild(ctx, client, name, buildType, static)
 	if err != nil {
 		return gitSourceResource{}, err
 	}
 	return client.SetGitSourceBuild(ctx, name, apiclient.SetGitSourceBuildRequest{
-		BuildType: buildType, BuildPath: dockerfile, BaseDirectory: baseDirectory, BuildCommand: command, PublishDir: publish, StaticSPA: static.SPA,
+		BuildType: buildType, BuildPath: pick("build_path", current.BuildPath), BaseDirectory: pick("base_directory", current.BaseDirectory),
+		BuildCommand: command, PublishDir: publish, StaticSPA: static.SPA,
 	})
 }
 

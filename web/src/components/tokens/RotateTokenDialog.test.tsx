@@ -47,7 +47,7 @@ function setup(onClose = vi.fn()) {
   const spy = vi.spyOn(client, 'invalidateQueries')
   const view = render(
     <QueryClientProvider client={client}>
-      <BrandContext.Provider value={{ BinaryName: 'levelrail-cli' } as Brand}>
+      <BrandContext.Provider value={{ BinaryName: 'levelrail' } as Brand}>
         <I18nextProvider i18n={testI18n}>
           <RotateTokenDialog token={tok} grace="24h" onClose={onClose} />
         </I18nextProvider>

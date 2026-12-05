@@ -74,5 +74,15 @@
       "apps": "Apps",
       "mesh": "Mesh privé"
     }
+  },
+  "names": {
+    "label": "Noms DNS",
+    "copy": "Copier le nom {{name}}",
+    "copied": "{{name}} copié",
+    "group": "Noms DNS de {{app}}",
+    "withheld": "Non publiés (réservés ou déjà utilisés ailleurs) : {{names}}",
+    "remote": "Pas de nom DNS ici (s'exécute sur un autre nœud) : {{apps}}",
+    "none": "Pas encore de nom DNS : {{apps}}",
+    "denied": "Refus par défaut : les noms s'appliquent aux applications reliées par une règle d'autorisation."
   }
 }

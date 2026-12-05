@@ -59,6 +59,21 @@ func (p *Presence) TouchResource(id string) {
 	p.perResource[id] = n
 }
 
+// AnyResourceActive reports whether any single resource is being viewed. A nil Presence reports true.
+func (p *Presence) AnyResourceActive() bool {
+	if p == nil {
+		return true
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for _, t := range p.perResource {
+		if p.now().UnixNano()-t <= int64(p.window) {
+			return true
+		}
+	}
+	return false
+}
+
 // ResourceActive reports whether id was viewed within the window. A nil Presence reports true.
 func (p *Presence) ResourceActive(id string) bool {
 	if p == nil {

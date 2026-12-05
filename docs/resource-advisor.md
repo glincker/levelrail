@@ -55,6 +55,22 @@ levelrail-cli advisor price --clear local
 
 Dismiss hides a finding until you restore it. Snooze hides it for a while (7 days by default, at most 90). Both are stored per finding and everyone on the instance sees the same result.
 
+## Automatic apply
+
+Off by default. Switch on the `advisor.auto_apply` [runtime setting](/runtime-settings#deploys) (the beta must be on too). Once a minute the control plane then right-sizes at most one existing app memory or CPU limit.
+
+- Only apps that already have a limit. Adding a first limit, databases and sleep stay manual.
+- Needs `advisor.auto_min_data_hours` of history. A limit is never lowered below the observed peak plus the advisor headroom. Samples must cover most of that history; a few bursts far apart are not enough.
+- Stays inside `advisor.auto_min_memory_mb`, `advisor.auto_max_memory_mb`, `advisor.auto_min_cpu_millis` and `advisor.auto_max_cpu_millis`, and moves at most `advisor.auto_max_step_percent` per change.
+- Waits `advisor.auto_cooldown_hours` between changes to one app. Skips dismissed or snoozed findings, unhealthy, stopped or deploying apps, protected environments, deploy freezes, the emergency lock and times outside the app's image update window.
+- Changes only the one limit, and gives up if someone else changed it. If the running container cannot take it, the old limit returns at once. Otherwise it watches the app for `advisor.auto_verify_minutes`: if the app fails or runs out of memory, the old limit returns and the app backs off, twice as long after each failure (at most 30 days). A change is kept only on health and usage data newer than it, else it is reported as inconclusive. A deploy in that period takes over. A revert is not held by freezes but waits for the emergency lock to lift. After `advisor.auto_max_retries` failed passes the change is marked failed.
+- Every change and revert is an app event and an audit entry.
+
+```sh
+levelrail-cli advisor auto web             # status and last change
+levelrail-cli advisor auto web --opt-out   # never change this app
+```
+
 ## Who sees what
 
 Reading findings needs the `read` ability. Findings are filtered to the apps and databases the caller can read, including team scope and IAM visibility. Server-level findings (disk, host memory, consolidation) need `root`. Applying, dismissing or snoozing needs `write` on the route and on the resource itself; turning on sleep when idle needs `deploy` on the app. Switching the beta needs `root`.
@@ -136,6 +152,8 @@ The analysis runs on request and is cached for the TTL. The one Docker call (rec
 - **Whether a change is safe for your app.** A CPU cap can slow a startup that bursts; a lower memory limit can kill a job that peaks rarely. Read the evidence and the risk line before applying.
 
 ## API
+
+`GET` and `PUT /api/v1/resource-advisor/apps/{name}/auto-apply` read the automatic apply status and set `{"opt_out": true}`.
 
 | Method | Path | Ability |
 | --- | --- | --- |

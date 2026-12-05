@@ -7,6 +7,9 @@ import (
 	"github.com/glincker/levelrail/internal/nodepreflight"
 )
 
+// ClientCommand is set by the API from the brand, which this package must not import (fan-in).
+var ClientCommand = "cli"
+
 // Extra check IDs the doctor adds to the preflight set.
 const (
 	CheckCert         = "cert"
@@ -39,7 +42,7 @@ func ExtraChecks(f DoctorFacts, now time.Time) []nodepreflight.Check {
 	if !f.Schedulable {
 		out = append(out, nodepreflight.Check{ID: CheckSchedulable, Status: nodepreflight.StatusWarn,
 			Detail: "the node is cordoned, so no new work lands on it",
-			Fix:    "Uncordon the node when it should take work again.", FixCommand: "levelrail nodes uncordon <id>"})
+			Fix:    "Uncordon the node when it should take work again.", FixCommand: ClientCommand + " nodes uncordon <id>"})
 	}
 	return out
 }
@@ -65,9 +68,9 @@ func certCheck(f DoctorFacts) nodepreflight.Check {
 	case "ok":
 		return nodepreflight.Check{ID: CheckCert, Status: nodepreflight.StatusPass, Detail: detail}
 	case "expiring":
-		return nodepreflight.Check{ID: CheckCert, Status: nodepreflight.StatusWarn, Detail: detail, Fix: "Renew the certificate before it expires.", FixCommand: "levelrail nodes cert renew <id>"}
+		return nodepreflight.Check{ID: CheckCert, Status: nodepreflight.StatusWarn, Detail: detail, Fix: "Renew the certificate before it expires.", FixCommand: ClientCommand + " nodes cert renew <id>"}
 	case "critical", "expired", "revoked":
-		return nodepreflight.Check{ID: CheckCert, Status: nodepreflight.StatusFail, Detail: detail, Fix: "Renew or re-enroll the node.", FixCommand: "levelrail nodes cert renew <id>"}
+		return nodepreflight.Check{ID: CheckCert, Status: nodepreflight.StatusFail, Detail: detail, Fix: "Renew or re-enroll the node.", FixCommand: ClientCommand + " nodes cert renew <id>"}
 	}
 	return nodepreflight.Check{ID: CheckCert, Status: nodepreflight.StatusUnknown, Detail: detail}
 }
@@ -79,7 +82,7 @@ func versionCheck(f DoctorFacts) nodepreflight.Check {
 		return nodepreflight.Check{ID: CheckAgentVersion, Status: nodepreflight.StatusPass, Detail: "the agent matches the control plane version " + f.ControlPlane}
 	case SkewBehind:
 		return nodepreflight.Check{ID: CheckAgentVersion, Status: nodepreflight.StatusWarn, Detail: fmt.Sprintf("the agent runs %s, the control plane runs %s", f.AgentVersion, f.ControlPlane),
-			Fix: "Upgrade the agent to the control plane version.", FixCommand: "levelrail nodes version-skew"}
+			Fix: "Upgrade the agent to the control plane version.", FixCommand: ClientCommand + " nodes version-skew"}
 	case SkewAhead:
 		return nodepreflight.Check{ID: CheckAgentVersion, Status: nodepreflight.StatusWarn, Detail: fmt.Sprintf("the agent runs %s, newer than the control plane %s", f.AgentVersion, f.ControlPlane),
 			Fix: "Upgrade the control plane first."}

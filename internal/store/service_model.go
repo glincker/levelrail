@@ -15,7 +15,21 @@ import (
 // for why this is a distinct type from internal/spec.Service rather than
 // reusing it directly.
 type DesiredService struct {
-	Name  string
+	Name string
+	// ProcessUpdate, when set, replaces the process definitions in the same
+	// transaction as this save; held builds carry it until published.
+	ProcessUpdate *map[string]spec.Process `json:",omitempty"`
+	// SkipRelease marks this save's image as needing no release command, set by
+	// rollbacks to a release that already served.
+	SkipRelease bool `json:",omitempty"`
+	// ProcessAttemptID names the deploy attempt that records the definitions
+	// this save leaves in place.
+	ProcessAttemptID string `json:"-"`
+	// RollbackNote is added to the attempt reason of a rollback.
+	RollbackNote string `json:"-"`
+	// Kind is KindBuildOnly for a repository without a hosted app. Written on
+	// insert only; ConvertBuildOnlyService is the one way to change it.
+	Kind  string
 	Image string
 	// ImageID is the local content ID a build produced for ImageIDRef.
 	// Only trusted while ImageIDRef still equals Image (LocalImageID).

@@ -82,7 +82,21 @@ func (rt *Router) rotateToken(w http.ResponseWriter, r *http.Request, callerID s
 			writeError(w, http.StatusForbidden, "a token can only rotate itself")
 			return
 		}
+		// A rotated copy would not carry the agent link.
+		if self.AgentID != "" {
+			writeError(w, http.StatusForbidden, "an agent cannot rotate its token; the owner issues a new one")
+			return
+		}
 		callerID = self.OwnerUserID
+	}
+	links, lerr := rt.agents.AgentTokenIDs(ctx)
+	if lerr != nil {
+		rt.internalError(w, "api: rotate token: agent links failed", lerr)
+		return
+	}
+	if links[id] != "" {
+		writeError(w, http.StatusConflict, "this token belongs to an agent; issue a new agent token instead")
+		return
 	}
 	old, ok := rt.findTokenForRotation(ctx, id, callerID, rt.callerIsAdmin(r))
 	switch {

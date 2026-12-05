@@ -62,7 +62,8 @@
     "actorPlaceholder": "Actor name",
     "exportCsv": "Export CSV (all matching rows)",
     "exporting": "Exporting...",
-    "exportFailed": "Export failed. Try again."
+    "exportFailed": "Export failed. Try again.",
+    "clearAgentId": "Clear agent filter ({{id}})"
   },
   "anchor": {
     "title": "Audit anchor",

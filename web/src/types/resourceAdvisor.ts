@@ -121,3 +121,23 @@ export interface BetaFeature {
   maturity: BetaMaturity
   locked: boolean
 }
+
+export interface AdvisorAutoApply {
+  app: string
+  enabled: boolean
+  opt_out: boolean
+  status?:
+    | 'verifying'
+    | 'applied'
+    | 'reverted'
+    | 'failed'
+    | 'superseded'
+    | 'inconclusive'
+  dimension?: 'memory' | 'cpu'
+  before?: number
+  after?: number
+  applied_at?: string
+  backoff_until?: string
+  failures?: number
+  message?: string
+}

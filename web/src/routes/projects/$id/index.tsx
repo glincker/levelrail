@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import {
   DatabaseGlassIcon,
@@ -36,6 +38,11 @@ import { ProjectSpendCard } from '../../../components/spend/ProjectSpendCard'
 import { ProjectEnvironmentsPanel } from '../../../components/ProjectEnvironmentsPanel'
 import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
 import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
+import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
+import {
+  forgetViewedProject,
+  rememberViewedProject,
+} from '../../../lib/createProject'
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
@@ -77,6 +84,10 @@ export const Route = createFileRoute('/projects/$id/')({
 function ProjectDetailPage() {
   const { id } = Route.useParams()
   const navigate = useNavigate()
+  const { t } = useTranslation('createFrom')
+  useEffect(() => {
+    rememberViewedProject(id)
+  }, [id])
   const { data: project } = useProject(id)
   const { data: apps } = useSuspenseQuery(appListQueryOptions())
   const { data: databases } = useSuspenseQuery(databaseListQueryOptions())
@@ -99,6 +110,7 @@ function ProjectDetailPage() {
         title={project.name}
         actions={
           <>
+            {isEmpty ? null : <ProjectCreateActions projectId={project.id} />}
             {isEmpty ? null : (
               <Link
                 to="/projects/$id/topology"
@@ -132,6 +144,7 @@ function ProjectDetailPage() {
               id={project.id}
               name={project.name}
               onDeleted={() => {
+                forgetViewedProject(project.id)
                 void navigate({ to: '/projects' })
               }}
             />
@@ -159,17 +172,12 @@ function ProjectDetailPage() {
         </div>
       </PageTemplate>
 
-      <ProjectEnvironmentsPanel projectId={project.id} />
-      <QuotaCard scope="project" scopeId={project.id} />
-      <ProjectSpendCard projectId={project.id} projectName={project.name} />
-      <ProjectEnvEditor projectId={project.id} />
-      <SharedEnvSecretsCard scope="project" id={project.id} />
-
       {isEmpty ? (
         <EmptyState
           icon={<FolderGlassIcon className="size-6" />}
-          title="Nothing filed under this project yet"
-          description="Assign a project when creating a new app or database, or move an existing one here from its own Overview page."
+          title={t('project.emptyTitle')}
+          description={t('project.emptyDescription')}
+          action={<ProjectCreateActions projectId={project.id} />}
         />
       ) : (
         <>
@@ -210,6 +218,12 @@ function ProjectDetailPage() {
           ) : null}
         </>
       )}
+
+      <ProjectEnvironmentsPanel projectId={project.id} />
+      <QuotaCard scope="project" scopeId={project.id} />
+      <ProjectSpendCard projectId={project.id} projectName={project.name} />
+      <ProjectEnvEditor projectId={project.id} />
+      <SharedEnvSecretsCard scope="project" id={project.id} />
     </div>
   )
 }

@@ -157,7 +157,7 @@ How to confirm: Check which key the process is using: `ps aux | grep levelrail |
 
 Fix: Verify you are using the correct current master key (the one the control plane is already running with). Do not try to rotate with a new key if the current key is wrong. If a DEK is corrupted, restore the control plane database from a backup before the corruption occurred.
 
-Still stuck: Check control plane logs for key loading errors: `levelrail logs --since 1h | grep -i "master.*key\|unwrap"`.
+Still stuck: Check control plane logs for key loading errors: `lrail logs --since 1h | grep -i "master.*key\|unwrap"`.
 
 ### Rotation succeeded but process crashed before writing new key to file
 
@@ -183,7 +183,7 @@ Still stuck: If you restart with the old key, all secrets will become unreadable
 
 Likely cause: Many secrets exist and the rebind is still in progress, or a disk write is slow.
 
-How to confirm: Check the rebind status: `levelrail-cli secrets binding-status` shows progress. Check control plane logs: `levelrail logs --since 5m | grep rebind` shows how many values have been processed.
+How to confirm: Check the rebind status: `levelrail-cli secrets binding-status` shows progress. Check control plane logs: `lrail logs --since 5m | grep rebind` shows how many values have been processed.
 
 Fix: No action needed; rebind is safe to interrupt. If you need to stop it, restart the control plane (it will resume where it left off on the next rotation). Rebind is idempotent, so running it multiple times is safe.
 
@@ -207,7 +207,7 @@ How to confirm: Check the binding status: `levelrail-cli secrets binding-status`
 
 Fix: Set the secret again: this creates a new bound value: `levelrail-cli apps secrets set <app> <key> <value>`. Or run rebind to fix legacy values: `levelrail-cli secrets rebind`. If the error persists, the secret may be corrupted; restore from a backup before the corruption occurred.
 
-Still stuck: Check control plane logs for slot errors: `levelrail logs --since 1h | grep "bound to a different slot"`.
+Still stuck: Check control plane logs for slot errors: `lrail logs --since 1h | grep "bound to a different slot"`.
 
 ### "Master key missing while secrets exist" warning
 

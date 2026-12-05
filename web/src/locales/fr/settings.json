@@ -544,7 +544,14 @@
       "cleared": "{{email}} peut se connecter avec son mot de passe actuel."
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "Réinitialiser la double authentification",
+      "body": "Retire l’authentificateur et les codes de récupération de {{email}} et le déconnecte partout.",
+      "confirm": "Réinitialiser",
+      "stepUp": "confirmez votre identité pour réinitialiser la double authentification",
+      "done": "Double authentification réinitialisée pour {{email}}"
+    }
   },
   "accountPage": {
     "title": "Compte",
@@ -719,7 +726,9 @@
       "useAuthCode": "Utiliser un code d'authentification",
       "useRecoveryCode": "Utiliser un code de récupération",
       "disableAction": "Désactiver",
-      "disabling": "Désactivation..."
+      "disabling": "Désactivation...",
+      "download": "Télécharger",
+      "closeWarning": "Ces codes ne seront plus affichés. Copiez-les ou téléchargez-les, puis fermez à nouveau."
     },
     "photo": {
       "upload": "Upload photo",
@@ -967,6 +976,11 @@
     }
   },
   "cliAccessPage": {
+    "steps": {
+      "install": {
+        "alias": "{{cliName}} est le nom court. {{cliLongName}} fonctionne aussi."
+      }
+    },
     "server": {
       "title": "Ce serveur",
       "body": "La CLI épingle cette identité à la connexion et refuse d'envoyer un token à tout autre serveur. Comparez l'empreinte avec celle qu'affiche la CLI.",
@@ -1180,7 +1194,9 @@
       "drilling": "Exercice en cours...",
       "drillOk": "\"{{name}}\" a réussi l'exercice de restauration.",
       "drillFailed": "\"{{name}}\" a échoué à l'exercice de restauration.",
-      "drillDeleteAllowed": "Ces identifiants peuvent supprimer des objets, donc une clé divulguée pourrait effacer des sauvegardes. Activez le verrouillage d'objets ou une politique qui interdit la suppression."
+      "drillDeleteAllowed": "Ces identifiants peuvent supprimer des objets, donc une clé divulguée pourrait effacer des sauvegardes. Activez le verrouillage d'objets ou une politique qui interdit la suppression.",
+      "drillDeleteAllowedTitle": "\"{{name}}\" : ces identifiants peuvent effacer des sauvegardes",
+      "drillDeleteDenied": "L'échantillon de test n'a pas pu être supprimé, ces identifiants ne peuvent donc peut-être pas effacer de sauvegardes."
     }
   },
   "localBackupStatus": {
@@ -1195,5 +1211,59 @@
     "floorValue": "{{mb}} Mo",
     "never": "Jamais",
     "none": "Aucune"
+  },
+  "agentsPage": {
+    "connector": {
+      "title": "Connecter un agent IA",
+      "description": "Trois étapes : choisir votre outil, créer un jeton limité, voir la connexion.",
+      "client": "Choisir le client",
+      "token": "Créer un jeton limité",
+      "connected": "Voir la connexion",
+      "mode": "Mode des outils",
+      "tools": "Outils",
+      "cost": "Jetons estimés",
+      "use": "Usage",
+      "config": "Configuration MCP",
+      "command": "Commande CLI",
+      "orCli": "Ou laissez la CLI écrire le fichier :",
+      "compare": "Comparer les modes",
+      "agentName": "Nom de l'agent",
+      "scope": "Portée du jeton",
+      "create": "Créer le jeton",
+      "creating": "Création...",
+      "once": "Copiez-le maintenant. Le jeton n'est affiché qu'une fois.",
+      "exportLabel": "Définir la variable du jeton",
+      "createFirst": "Créez d'abord un jeton à l'étape 2.",
+      "waiting": "En attente de la première requête avec ce jeton. Lancez le client et demandez la liste de vos apps.",
+      "seen": "Connecté. Dernière utilisation du jeton",
+      "revoked": "Ce jeton a été révoqué."
+    },
+    "access": {
+      "level": "Contrôle IA : {{level}}.",
+      "off": "Les requêtes des agents seront refusées tant que le contrôle IA n'est pas activé.",
+      "observeOnly": "Ce niveau permet seulement la lecture, les modifications avec ce jeton seront refusées.",
+      "change": "Changer de niveau"
+    }
+  },
+  "iacEstimate": {
+    "title": "Estimation",
+    "verdict": {
+      "fits": "Tient",
+      "does_not_fit": "Ne tient pas",
+      "unknown": "Capacité inconnue"
+    },
+    "added": "Ajout : {{cpu}}m de CPU, {{memory}} de mémoire",
+    "nodes": "Placé sur : {{names}}",
+    "perMonth": "{{amount}} par mois",
+    "fromTo": "De {{before}} à {{after}}",
+    "unsized": "Non dimensionné (sans limites CPU et mémoire) : {{names}}",
+    "note": "Estimation seulement, pas une facture. Limites déclarées aux tarifs de référence et vérification simple de capacité."
+  },
+  "gitConnection": {
+    "permissions": {
+      "title": "De nouvelles autorisations sont à approuver",
+      "body": "Les check runs de pipeline exigent l’écriture sur checks et les commentaires de pull request sur pull requests. Pour une App enregistrée auparavant, ajoutez-les dans GitHub puis acceptez-les sur chaque installation.",
+      "docs": "Comment accepter"
+    }
   }
 }

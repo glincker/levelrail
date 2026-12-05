@@ -123,7 +123,8 @@ func loadBackupMissingTarget(ctx context.Context, source BackupSource, r Rule) (
 	if derr != nil {
 		return "", "", nil, fmt.Errorf("alerting: evaluate rule %q: load database %q: %w", r.ID, r.BackupDatabaseName, derr)
 	}
-	if d.BackupPaused {
+	// A stopped database is skipped by the scheduler, so nothing is overdue.
+	if d.BackupPaused || d.Suspended {
 		return label, "", nil, nil
 	}
 	history, err = source.ListBackupHistory(ctx, r.BackupDatabaseName, backupMissingHistoryLookback, nil)

@@ -71,3 +71,18 @@ func writeFile(t *testing.T, path, content string) {
 		t.Fatalf("write %s: %v", path, err)
 	}
 }
+
+func TestManifestPermissions_PullRequestReporting(t *testing.T) {
+	shipped, err := LoadManifestConfig("../../deploy/github-app-manifest.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(shipped, DefaultManifestConfig()) {
+		t.Errorf("shipped manifest = %+v, want the defaults", shipped)
+	}
+	for _, p := range []string{"checks", "pull_requests"} {
+		if got := DefaultManifestConfig().DefaultPermissions[p]; got != "write" {
+			t.Errorf("DefaultPermissions[%s] = %q, want write", p, got)
+		}
+	}
+}

@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -47,6 +48,8 @@ func DriverFor(engine string) (Driver, bool) {
 		return mysqlDriver{}, true
 	case store.EngineMongoDB:
 		return mongoDriver{}, true
+	case store.EngineDocumentDB:
+		return documentDBDriver{}, true
 	}
 	return nil, false
 }
@@ -193,4 +196,36 @@ func (mongoDriver) Verify(ctx context.Context, ex Exec, containerID, database, p
 		return fmt.Errorf("%w (mongosh login)", ErrEngine)
 	}
 	return nil
+}
+
+type documentDBDriver struct{}
+
+// --nodb: the gateway only speaks TLS on its own port, so the script opens the connection itself.
+const documentDBShellScript = `IFS= read -r MONGOPW; export MONGOPW; exec mongosh --quiet --norc --nodb`
+
+// The admin user is only ever updated: a new USERNAME would create a second administrator.
+func documentDBSession(ctx context.Context, ex Exec, containerID, user, password, body string) error {
+	script := "try { const a = " + database.DocumentDBConnectJS(jsString(user), "process.env.MONGOPW") + "; " + body + "print('" + mongoOK + "'); } catch (e) { print('LR_FAIL'); }\n"
+	out, err := run(ctx, ex, containerID, []string{"sh", "-c", documentDBShellScript}, password+"\n"+script)
+	if err != nil {
+		return err
+	}
+	if !strings.Contains(out, mongoOK) {
+		return fmt.Errorf("%w (mongosh)", ErrEngine)
+	}
+	return nil
+}
+
+func (documentDBDriver) Set(ctx context.Context, ex Exec, containerID, name, adminPassword, newPassword string) error {
+	if err := validate(name, adminPassword, newPassword); err != nil {
+		return err
+	}
+	return documentDBSession(ctx, ex, containerID, name, adminPassword, "a.changeUserPassword("+jsString(name)+", "+jsString(newPassword)+"); ")
+}
+
+func (documentDBDriver) Verify(ctx context.Context, ex Exec, containerID, name, password string) error {
+	if err := validate(name, password); err != nil {
+		return err
+	}
+	return documentDBSession(ctx, ex, containerID, name, password, "if (a.runCommand({ping: 1}).ok !== 1) { throw new Error('ping') } ")
 }

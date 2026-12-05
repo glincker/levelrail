@@ -1,3 +1,4 @@
+import { activeClient } from './cliCommand'
 // Pipeline files for a static site: no container, the folder is published with
 // the CLI. The token always comes from a secret variable, never the file.
 const INSTALL =
@@ -9,7 +10,7 @@ export interface StaticSnippet {
 }
 
 function deployLine(site: string) {
-  return `levelrail-cli pages deploy ./dist --name ${site}`
+  return `${activeClient()} pages deploy ./dist --name ${site}`
 }
 
 const BUILDERS: Record<string, (site: string) => StaticSnippet> = {

@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
+	"github.com/glincker/levelrail/internal/dbmask"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/docker"
@@ -352,6 +353,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Identities: backupIdentities(backupRunner),
 			}),
 			api.WithBranchBackends(&backup.BranchDumper{Runtime: client}, &backup.ContainerRestorer{Runtime: client}),
+			api.WithDatabaseMasker(dbmask.Container{Runtime: client}),
 			// Creates the volume synchronously: a bare volume has no reconciler to wait on.
 			api.WithVolumeCloneRestoreRunner(&backup.VolumeCloneRestoreRunner{
 				Store:          db,
@@ -455,10 +457,15 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		liveSecretConns.Store(wireSecretConnections(rt, db, secretsManager, logger))
 	}
 	// Push builds share the API's post build cache quota hook.
+	if wh, ok := webhookHandler.(interface{ OwnsDeployAttempt(string) bool }); ok {
+		rt.AddDeployOwner(wh.OwnsDeployAttempt)
+	}
 	if wh, ok := webhookHandler.(interface{ SetAfterBuildFinish(func(string)) }); ok {
 		wh.SetAfterBuildFinish(rt.AfterBuildFinish)
 	}
-	return api.IngressHopMiddleware(rt.StatusHostHandler(modelGateway.Middleware(composeMux(rt.Handler(), webhookHandler, rt.WithHSTS(web.Handler(b)))))), rt
+	apiChain := rt.Handler()
+	shell := rt.WithHSTS(rt.DashboardAuthGate(apiChain, web.Handler(b)))
+	return api.IngressHopMiddleware(rt.StatusHostHandler(modelGateway.Middleware(composeMux(apiChain, webhookHandler, shell)))), rt
 }
 
 // Registers /healthz explicitly: otherwise it falls through to the SPA and probers get HTML instead of JSON.

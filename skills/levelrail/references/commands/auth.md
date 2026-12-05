@@ -15,6 +15,7 @@ Usage:
   levelrail-cli auth trust-server [flags]    pin the server at the profile's URL (after confirming its fingerprint)
   levelrail-cli auth 2fa <verb>             manage this account's own two-factor authentication
   levelrail-cli auth passkeys <verb>        list, rename or remove this account's passkeys
+  levelrail-cli auth open [flags]            sign in to the dashboard from this terminal (one-time link)
   levelrail-cli auth session-link [flags]    mint a short-lived, single-use login link
   levelrail-cli auth code [flags]            show sign-in codes and new-browser sign-ins waiting for you
   levelrail-cli auth approve <id>            approve a new-browser sign-in

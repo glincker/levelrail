@@ -184,7 +184,7 @@ for _ in $(seq 1 60); do
 done
 [ "$c" = 200 ] && pass "app on the remote node answers on https://$host/ $(($(now) - t1))s after create" || { fail "app never answered (last $c)"; exit 1; }
 log "app container on the node: $(nssh "sudo docker ps --format '{{.Names}} {{.Image}} {{.Status}}' | grep $APP" || true)"
-log "node-side access log shows the hub as peer: $(nssh "sudo docker logs \$(sudo docker ps -q --filter name=$APP | head -n1) 2>&1 | tail -n1 | cut -c1-120" || true)"
+log "node-side access log shows the hub as peer: $(nssh "sudo timeout 30 docker logs --tail 1 \$(sudo docker ps -q --filter name=$APP | head -n1) 2>&1 | tail -n1 | cut -c1-120" || true)"
 log "request time through ingress and tunnel: $(for _ in 1 2 3; do curl -sS -m 10 -o /dev/null -w '%{time_total}s ' "https://$host/"; done)"
 
 # 4. Drain: the app moves to the hub with requests running.

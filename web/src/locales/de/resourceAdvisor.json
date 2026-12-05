@@ -86,6 +86,8 @@
     "consolidate_databases": "{{count}} kleine {{engine}}-Datenbanken laufen als getrennte Instanzen",
     "disk_forecast": "Die Festplatte auf {{node}} ist in etwa {{eta}} voll",
     "reclaimable_disk": "{{total}} ungenutzte Images und Build-Cache auf {{node}}",
+    "host_cpu_pressure": "Auf {{node}} wird die CPU knapp",
+    "host_cpu_steal": "Der Hypervisor entzieht {{node}} {{percent}} % der CPU-Zeit",
     "host_memory_pressure": "Auf {{node}} wird der Speicher knapp",
     "swap_in_use": "{{swap}} Swap in Benutzung auf {{node}}",
     "top_consumers": "{{names}} verbrauchen {{percent}}% des Container-Speichers",
@@ -220,5 +222,24 @@
     "save": "Save prices",
     "saved": "Node prices saved",
     "invalid": "Each row needs a node name and a positive price."
+  },
+  "auto": {
+    "title": "Automatisch anwenden",
+    "on": "Ein",
+    "off": "Aus",
+    "allow": "Für diese App erlauben",
+    "none": "Noch keine automatische Änderung",
+    "dimension": {
+      "memory": "Speicher",
+      "cpu": "CPU"
+    },
+    "status": {
+      "verifying": "Prüfe eine Änderung ({{dimension}}) vom {{when}}",
+      "applied": "Änderung ({{dimension}}) vom {{when}} beibehalten",
+      "reverted": "Änderung ({{dimension}}) vom {{when}} zurückgenommen",
+      "failed": "Änderung ({{dimension}}) vom {{when}} fehlgeschlagen",
+      "superseded": "Änderung ({{dimension}}) vom {{when}} wurde überholt",
+      "inconclusive": "Eine Änderung ({{dimension}}) vom {{when}} blieb bestehen, konnte aber nicht geprüft werden"
+    }
   }
 }

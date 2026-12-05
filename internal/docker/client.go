@@ -33,6 +33,8 @@ import (
 // API over the local socket. It never shells out to the `docker` CLI,
 // per the project's Docker Engine API only rule.
 type Client struct {
+	volSizes volumeSizeCache
+
 	cli *dockerclient.Client
 
 	extraCacheMu sync.RWMutex
@@ -653,6 +655,27 @@ func (c *Client) removeNetwork(ctx context.Context, name string, onlyManaged boo
 // and each entry's own Name field, confirmed live: a name-keyed-only
 // check let a real "already exists" error through on the second call.
 func (c *Client) NetworkConnect(ctx context.Context, name, containerID string) error {
+	return c.connectNetwork(ctx, name, containerID, nil)
+}
+
+// NetworkConnectAliased implements NetworkAliasRuntime.
+func (c *Client) NetworkConnectAliased(ctx context.Context, name, containerID string, aliases []string) error {
+	return c.connectNetwork(ctx, name, containerID, &dockernetwork.EndpointSettings{Aliases: aliases})
+}
+
+// NetworkAliases implements NetworkAliasRuntime.
+func (c *Client) NetworkAliases(ctx context.Context, name, containerID string) ([]string, error) {
+	resp, err := c.cli.ContainerInspect(ctx, containerID)
+	if err != nil {
+		return nil, fmt.Errorf("docker: inspect container %q for aliases on %q: %w", containerID, name, err)
+	}
+	if resp.NetworkSettings == nil || resp.NetworkSettings.Networks[name] == nil {
+		return nil, nil
+	}
+	return resp.NetworkSettings.Networks[name].Aliases, nil
+}
+
+func (c *Client) connectNetwork(ctx context.Context, name, containerID string, settings *dockernetwork.EndpointSettings) error {
 	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
 	if err != nil {
 		return fmt.Errorf("docker: inspect network %q before connect: %w", name, err)
@@ -660,7 +683,7 @@ func (c *Client) NetworkConnect(ctx context.Context, name, containerID string) e
 	if alreadyConnected(inspect.Containers, containerID) {
 		return nil
 	}
-	if err := c.cli.NetworkConnect(ctx, name, containerID, nil); err != nil {
+	if err := c.cli.NetworkConnect(ctx, name, containerID, settings); err != nil {
 		if cerrdefs.IsConflict(err) || cerrdefs.IsAlreadyExists(err) || strings.Contains(err.Error(), "already exists in network") {
 			return nil
 		}
@@ -785,6 +808,7 @@ func buildHostConfig(spec ContainerSpec, portBindings nat.PortMap) *container.Ho
 	for _, d := range spec.Devices {
 		hostConfig.Devices = append(hostConfig.Devices, toDeviceMapping(d))
 	}
+	hostConfig.AutoRemove = spec.AutoRemove
 	if spec.RestartPolicy != "" {
 		hostConfig.RestartPolicy = container.RestartPolicy{Name: container.RestartPolicyMode(spec.RestartPolicy)}
 	}
@@ -1314,7 +1338,7 @@ func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, 
 	}
 	rc, err := c.cli.ImagePull(ctx, ref, pullOpts)
 	if err != nil {
-		return fmt.Errorf("docker: pull image %q: %w", ref, err)
+		return fmt.Errorf("docker: pull image %q: %w%s", ref, err, pullAuthHint(ref, auth, err))
 	}
 	defer func() {
 		_ = rc.Close() // read side, fully drained by io.Copy below; nothing actionable on a close error here
@@ -1326,9 +1350,26 @@ func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, 
 		return nil
 	}
 	if err := NewPullTracker(ref, PullConfigFromEnv(os.LookupEnv), onPull).Consume(rc); err != nil {
-		return fmt.Errorf("docker: pull image %q: %w", ref, err)
+		return fmt.Errorf("docker: pull image %q: %w%s", ref, err, pullAuthHint(ref, auth, err))
 	}
 	return nil
+}
+
+// pullAuthHint says whether a credential was sent when a registry refuses a pull, so the operator knows where to look.
+func pullAuthHint(ref string, auth *RegistryAuth, err error) string {
+	msg := strings.ToLower(err.Error())
+	// A daemon that was never reached also says "permission denied", and no registry saw the request.
+	if dockerclient.IsErrConnectionFailed(err) || strings.Contains(msg, "permission denied while trying to connect") {
+		return ""
+	}
+	if !strings.Contains(msg, "unauthorized") && !strings.Contains(msg, "denied") && !strings.Contains(msg, "authentication required") {
+		return ""
+	}
+	host := RegistryHost(ref)
+	if auth == nil {
+		return fmt.Sprintf(" (no registry credential was sent: attach one to the app, or save one for %s and make sure the setting registry.match_credentials_by_host is on)", host)
+	}
+	return fmt.Sprintf(" (a registry credential was sent to %s and refused: check that it is valid and can read this image)", host)
 }
 
 // ListImages implements Runtime.
@@ -1358,6 +1399,10 @@ func (c *Client) ListImages(ctx context.Context, repo string) ([]ImageInfo, erro
 func (c *Client) Events(ctx context.Context) (<-chan Event, <-chan error) {
 	f := filters.NewArgs()
 	f.Add("type", string(events.ContainerEventType))
+	// Filtered by the daemon so exec and healthcheck events are never encoded or sent.
+	for _, a := range lifecycleActions {
+		f.Add("event", a)
+	}
 
 	rawEvents, rawErrs := c.cli.Events(ctx, events.ListOptions{Filters: f})
 
@@ -1422,6 +1467,9 @@ func eventTime(msg events.Message) time.Time {
 	}
 	return time.Time{}
 }
+
+// lifecycleActions are the daemon actions mapAction understands.
+var lifecycleActions = []string{"start", "die", "stop", "oom"}
 
 func mapAction(a events.Action) EventAction {
 	switch string(a) {

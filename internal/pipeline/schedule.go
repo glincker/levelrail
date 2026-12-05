@@ -3,6 +3,7 @@ package pipeline
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
@@ -85,8 +86,13 @@ func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definit
 
 	reason := "running"
 	if fresh {
-		placed, err := e.place(ctx, run, j)
+		placed, err := e.place(ctx, run, j, def.Jobs[baseJobName(j.Key)].RunsOn)
 		if err != nil {
+			var wait *WaitError
+			if errors.As(err, &wait) {
+				e.waitForNode(ctx, j, wait.Reason)
+				return
+			}
 			e.failPlacement(ctx, j, err)
 			e.Nudge()
 			return
@@ -101,6 +107,11 @@ func (e *Engine) launch(ctx context.Context, run store.PipelineRun, def *Definit
 	if _, live := e.active[j.ID]; live || len(e.active) >= e.cfg.MaxParallelJobs {
 		e.mu.Unlock()
 		return
+	}
+	if fresh {
+		// A retried job reuses its id, so earlier cancels must not stick to it.
+		delete(e.finally.requested, j.ID)
+		delete(e.finally.aborted, j.ID)
 	}
 	jctx, cancel := context.WithCancelCause(e.base)
 	e.active[j.ID] = cancel

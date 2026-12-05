@@ -124,7 +124,8 @@
     "status": {
       "running": "Running",
       "passed": "Passed",
-      "failed": "Failed"
+      "failed": "Failed",
+      "unverified": "restored, content unverified"
     },
     "trigger": {
       "manual": "Manual",
@@ -633,7 +634,8 @@
     "failed": "Last restore test: failed {{when}}, {{seconds}}s",
     "startedTitle": "Restore test started.",
     "startedBody": "The result appears here once it finishes.",
-    "startFailed": "Could not start restore test."
+    "startFailed": "Could not start restore test.",
+    "unverified": "Restored {{when}} in {{seconds}} s ({{size}}). Content unverified: no recorded counts to compare."
   },
   "newServer": {
     "open": "Restore to a new server",

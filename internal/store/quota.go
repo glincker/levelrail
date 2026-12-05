@@ -110,6 +110,11 @@ func (db *DB) QuotaUsage(ctx context.Context, scope, scopeID string) (quota.Amou
 		return quota.Amounts{}, fmt.Errorf("store: quota usage databases %s/%s: %w", scope, scopeID, err)
 	}
 	u.Databases, u.MemoryBytes, u.NanoCPUs = dbCount, u.MemoryBytes+dbMem, u.NanoCPUs+dbCPU
+	workerMem, workerCPU, err := db.quotaWorkerUsage(ctx, svcJoin, svcWhere, scopeID)
+	if err != nil {
+		return quota.Amounts{}, fmt.Errorf("store: quota usage workers %s/%s: %w", scope, scopeID, err)
+	}
+	u.MemoryBytes, u.NanoCPUs = u.MemoryBytes+workerMem, u.NanoCPUs+workerCPU
 	err = db.QueryRowContext(ctx, `
 		SELECT COUNT(*) FROM preview_environments pe
 		JOIN desired_services s ON s.name = pe.app_name `+svcJoin+`

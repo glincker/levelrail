@@ -28,7 +28,10 @@ func (d *ContainerDumper) Dump(ctx context.Context, engine, containerName string
 	if store.IsSearchEngine(engine) {
 		return d.dumpSearch(ctx, engine, containerName)
 	}
-	if engine == store.EngineDocumentDB || engine == store.EngineDynamoDB {
+	if engine == store.EngineDocumentDB {
+		return d.dumpDocumentDB(ctx, containerName)
+	}
+	if engine == store.EngineDynamoDB {
 		return nil, fmt.Errorf("backup: dump: %s backups are not supported yet", engine)
 	}
 	if !store.EngineSupportsBackups(engine) {

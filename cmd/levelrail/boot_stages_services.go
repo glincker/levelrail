@@ -296,7 +296,7 @@ func (s *bootState) wireRouter() {
 		return derivedBuildLimits().MaxConcurrent
 	}
 	placer := pipelinePlacer(db, agentRegistry, hostReports, runtimesettings.New(db, os.LookupEnv), pipelineLoads, pipelineSlots)
-	startPipelines(ctx, logger, b, db, secretsManager, client, agentRegistry, placer, builder, engine, deployDispatcher, apiRouter)
+	startPipelines(ctx, logger, b, db, secretsManager, client, agentRegistry, placer, builder, engine, deployDispatcher, apiRouter, agentDataDir)
 	startExternalDatabaseMonitor(ctx, logger, db, secretsManager, client, agentRegistry)
 	httpServer := &http.Server{
 		Addr:              httpAddr(),
@@ -369,8 +369,14 @@ func (s *bootState) startMesh() error {
 		meshCfg.queryLog = qlog
 		persistMeshDNSQueryLog(ctx, qlog, meshCfg.settings, filepath.Join(agentDataDir, "dns-query-log.json"), logger)
 		apiRouter.SetDNSQueryLog(qlog)
-		persistEgressDryRunLog(ctx, qlog, db, meshCfg.settings, logger)
+		egressFlusher := persistEgressDryRunLog(ctx, qlog, db, meshCfg.settings, logger)
 		apiRouter.SetEgressDryRunLog(db)
+		apiRouter.SetEgressDryRunFlush(egressFlusher.Flush)
+		s.later(func() {
+			if err := egressFlusher.Flush(context.WithoutCancel(ctx)); err != nil {
+				logger.Warn("mesh dns: final egress dry run save failed", slog.String("error", err.Error()))
+			}
+		})
 	}
 	// Resolved once: the bridge gateway IP does not change while the process runs.
 	meshDNSAddr := containerDNSAddr(ctx, client, meshCfg, logger)

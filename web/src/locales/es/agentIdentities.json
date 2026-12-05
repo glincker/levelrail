@@ -1,0 +1,103 @@
+{
+  "card": {
+    "title": "Identidades de agentes",
+    "description": "Agentes de IA con su propio propietario, permisos y caducidad. Solo una persona con sesión iniciada puede crearlos o cambiarlos.",
+    "create": "Nuevo agente",
+    "emptyTitle": "Aún no hay identidades de agentes",
+    "emptyDescription": "Crea una para dar a un agente de IA su propio token limitado y con caducidad."
+  },
+  "client": {
+    "claude-code": "Claude Code",
+    "codex": "Codex",
+    "cursor": "Cursor",
+    "grok": "Grok",
+    "vscode": "VS Code",
+    "windsurf": "Windsurf",
+    "other": "Otro"
+  },
+  "status": {
+    "active": "Activo",
+    "suspended": "Suspendido",
+    "expired": "Caducado",
+    "revoked": "Revocado"
+  },
+  "production": {
+    "none": "Sin acceso a producción",
+    "pending": "Producción solicitada",
+    "approved": "Producción aprobada",
+    "waiting": "Pendiente de que un administrador distinto del propietario apruebe el acceso a producción.",
+    "waitingOwn": "Eres el propietario, así que un segundo administrador debe aprobar el acceso a producción."
+  },
+  "row": {
+    "owner": "Propietario: {{name}}",
+    "expires": "Caduca",
+    "lastActive": "Última actividad",
+    "never": "nunca",
+    "audit": "Registro de auditoría",
+    "auditFor": "Registro de auditoría de {{name}}",
+    "effective": "Efectivos ahora: {{list}}",
+    "nothing": "ninguno"
+  },
+  "actions": {
+    "approve": "Aprobar producción",
+    "newToken": "Nuevo token",
+    "suspend": "Suspender",
+    "resume": "Reanudar",
+    "removeProduction": "Quitar acceso a producción",
+    "revoke": "Revocar"
+  },
+  "resumeNote": "Si un administrador suspendió este agente, solo un administrador puede reanudarlo. En otro caso, solo el propietario.",
+  "approve": {
+    "title": "¿Aprobar acceso a producción para \"{{name}}\"?",
+    "consequence": "El agente podrá actuar sobre recursos de producción según sus permisos."
+  },
+  "newToken": {
+    "title": "¿Emitir un nuevo token para \"{{name}}\"?",
+    "consequence": "Los tokens anteriores de este agente dejan de funcionar de inmediato."
+  },
+  "removeProduction": {
+    "title": "¿Quitar acceso a producción a \"{{name}}\"?",
+    "consequence": "El agente no podrá tocar producción hasta que un segundo administrador lo apruebe de nuevo."
+  },
+  "revoke": {
+    "title": "¿Revocar \"{{name}}\"?",
+    "consequence0": "Todos sus tokens dejan de funcionar de inmediato.",
+    "consequence1": "No se puede deshacer."
+  },
+  "create": {
+    "title": "Nueva identidad de agente",
+    "description": "Serás el propietario. Sus permisos nunca superan los tuyos.",
+    "name": "Nombre",
+    "client": "Cliente (autodeclarado)",
+    "lifetime": "Duración",
+    "serverDefault": "Valor del servidor",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "abilities": "Permisos",
+    "abilitiesHint": "Un agente nunca recibe root ni escritura de secretos.",
+    "production": "Solicitar acceso a producción",
+    "productionHint": "Debe aprobarlo un segundo administrador. Solo se puede pedir ahora, al crear.",
+    "submit": "Crear y emitir token",
+    "pending": "Creando..."
+  },
+  "issued": {
+    "title": "Token del agente",
+    "description": "Token de \"{{name}}\".",
+    "once": "Cópialo ahora. Solo se muestra una vez.",
+    "tokenLabel": "Token del agente",
+    "envStep": "1. Defínelas en la shell que inicia el agente",
+    "envLabel": "Variables de entorno",
+    "connectStep": "2. Después conecta y compruébalo",
+    "connectLabel": "Comando de conexión",
+    "safety": "No pegues el token en prompts, chats ni archivos de un repositorio.",
+    "done": "Listo"
+  },
+  "unenrolled": {
+    "title_one": "{{count}} token de agente sin identidad",
+    "title_other": "{{count}} tokens de agente sin identidad",
+    "description": "Estos tokens antiguos tienen etiqueta de agente pero ninguna identidad. Crea una, cambia el agente al token nuevo y revoca el antiguo.",
+    "badge": "Sin identidad",
+    "enrol": "Crear identidad",
+    "enrolFor": "Crear identidad para {{name}}"
+  }
+}

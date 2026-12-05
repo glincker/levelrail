@@ -39,6 +39,8 @@ type Config struct {
 	Timeout time.Duration
 	// MaxDatabases caps per-database rows and size series.
 	MaxDatabases int
+	// SizeEvery is the least time between size scans; 0 scans on every sample.
+	SizeEvery time.Duration
 	// MaxOutputBytes caps the script output read back; 0 derives it from MaxDatabases.
 	MaxOutputBytes int64
 }
@@ -92,6 +94,13 @@ type Collector struct {
 	prev   map[string]map[int64]dbRow
 	warned map[string]time.Time
 	status map[string]Status
+	sizes  map[string]sizeReading
+}
+
+// sizeReading is the last size scan, repeated until the next one is due.
+type sizeReading struct {
+	at   time.Time
+	vals []metricValue
 }
 
 // New builds a Collector; cfg and every are read before each tick so saved settings apply live.
@@ -100,7 +109,7 @@ func New(src Source, ex dbaccess.Exec, out Writer, cfg func() Config, every func
 		log = slog.Default()
 	}
 	return &Collector{src: src, ex: ex, out: out, cfg: cfg, every: every, log: log, now: time.Now,
-		prev: map[string]map[int64]dbRow{}, warned: map[string]time.Time{}, status: map[string]Status{}}
+		prev: map[string]map[int64]dbRow{}, warned: map[string]time.Time{}, status: map[string]Status{}, sizes: map[string]sizeReading{}}
 }
 
 // Status returns the last outcome per database name.
@@ -173,6 +182,35 @@ func (c *Collector) forget(live map[string]bool) {
 			delete(c.warned, name)
 		}
 	}
+	for name := range c.sizes {
+		if !live[name] {
+			delete(c.sizes, name)
+		}
+	}
+}
+
+// sizeValues scans sizes when due; they run apart so a slow scan or a dropped database never loses the cheap metrics.
+func (c *Collector) sizeValues(ctx context.Context, cfg Config, t Target, ms int) []metricValue {
+	now := c.now()
+	c.mu.Lock()
+	last, ok := c.sizes[t.Name]
+	c.mu.Unlock()
+	if ok && cfg.SizeEvery > 0 && now.Sub(last.at) < cfg.SizeEvery {
+		return last.vals
+	}
+	// A failed scan keeps the old reading and waits a full interval before trying again.
+	next := sizeReading{at: now, vals: last.vals}
+	if raw, err := c.run(ctx, cfg, t, psqlCommand(ms, sizeSQL(cfg.MaxDatabases))); err != nil {
+		c.warn(t.Name, fmt.Errorf("sizes: %w", err))
+	} else if sizes, perr := parseSizes(raw, cfg.MaxDatabases); perr != nil {
+		c.warn(t.Name, fmt.Errorf("sizes: %w", perr))
+	} else {
+		next.vals = sizes
+	}
+	c.mu.Lock()
+	c.sizes[t.Name] = next
+	c.mu.Unlock()
+	return next.vals
 }
 
 func (c *Collector) collectOne(ctx context.Context, cfg Config, t Target) {
@@ -195,14 +233,7 @@ func (c *Collector) collectOne(ctx context.Context, cfg Config, t Target) {
 	if had {
 		vals = append(vals, counterDeltas(prev, res.Rows)...)
 	}
-	// Sizes run apart so a slow size scan or a dropped database never loses the cheap metrics.
-	if sraw, serr := c.run(ctx, cfg, t, psqlCommand(ms, sizeSQL(cfg.MaxDatabases))); serr != nil {
-		c.warn(t.Name, fmt.Errorf("sizes: %w", serr))
-	} else if sizes, perr := parseSizes(sraw, cfg.MaxDatabases); perr != nil {
-		c.warn(t.Name, fmt.Errorf("sizes: %w", perr))
-	} else {
-		vals = append(vals, sizes...)
-	}
+	vals = append(vals, c.sizeValues(ctx, cfg, t, ms)...)
 	ts := c.now()
 	samples := make([]telemetry.Sample, len(vals))
 	for i, v := range vals {

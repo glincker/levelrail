@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 
 	"gopkg.in/yaml.v3"
 )
@@ -20,8 +21,12 @@ type Brand struct {
 	Name       string `yaml:"name"`
 	ShortName  string `yaml:"short_name"`
 	BinaryName string `yaml:"binary_name"`
-	Domain     string `yaml:"domain"`
-	SupportURL string `yaml:"support_url"`
+	// CLIBinaryName is the client binary; empty derives it from BinaryName.
+	CLIBinaryName string `yaml:"cli_binary_name"`
+	// CLIShortName is the short client command shown to users; empty means CLIBinaryName.
+	CLIShortName string `yaml:"cli_short_name"`
+	Domain       string `yaml:"domain"`
+	SupportURL   string `yaml:"support_url"`
 	// SupportEmail is a direct contact address, distinct from SupportURL
 	// (typically a GitHub issue tracker). Optional, same "empty means
 	// don't render the link" rule as the other contact fields.
@@ -67,6 +72,7 @@ func Load(path string) (*Brand, error) {
 
 	b.applyVisualDefaults()
 	b.applyEnvOverrides()
+	b.applyClientNames()
 
 	if b.PrimaryColorDark == "" {
 		b.PrimaryColorDark = b.PrimaryColor
@@ -86,6 +92,7 @@ func LoadEmbedded() (*Brand, error) {
 		return nil, fmt.Errorf("brand: parse embedded defaults: %w", err)
 	}
 	b.applyEnvOverrides()
+	b.applyClientNames()
 	if b.PrimaryColorDark == "" {
 		b.PrimaryColorDark = b.PrimaryColor
 	}
@@ -120,7 +127,14 @@ func (b *Brand) applyVisualDefaults() {
 func (b *Brand) applyEnvOverrides() {
 	override(&b.Name, envPrefix+"NAME")
 	override(&b.ShortName, envPrefix+"SHORT_NAME")
+	fileBinary := b.BinaryName
 	override(&b.BinaryName, envPrefix+"BINARY_NAME")
+	if b.BinaryName != fileBinary {
+		// A renamed server must not keep the file's client names.
+		b.CLIBinaryName, b.CLIShortName = "", ""
+	}
+	override(&b.CLIBinaryName, envPrefix+"CLI_BINARY_NAME")
+	override(&b.CLIShortName, envPrefix+"CLI_SHORT_NAME")
 	override(&b.Domain, envPrefix+"DOMAIN")
 	override(&b.SupportURL, envPrefix+"SUPPORT_URL")
 	override(&b.SupportEmail, envPrefix+"SUPPORT_EMAIL")
@@ -131,6 +145,41 @@ func (b *Brand) applyEnvOverrides() {
 	override(&b.DiscussionsURL, envPrefix+"DISCUSSIONS_URL")
 	override(&b.RepoURL, envPrefix+"REPO_URL")
 }
+
+func (b *Brand) applyClientNames() {
+	if b.CLIBinaryName == "" && b.BinaryName != "" {
+		b.CLIBinaryName = b.BinaryName + "-cli"
+	}
+	var def Brand
+	if b.CLIShortName == "" && yaml.Unmarshal(defaultsYAML, &def) == nil && b.BinaryName == def.BinaryName {
+		b.CLIShortName = def.CLIShortName
+	}
+	if b.CLIShortName == "" {
+		b.CLIShortName = b.CLIBinaryName
+	}
+}
+
+// ClientCommand is the client command to show users, never the server binary.
+func (b *Brand) ClientCommand() string {
+	switch {
+	case b.CLIShortName != "":
+		return b.CLIShortName
+	case b.CLIBinaryName != "":
+		return b.CLIBinaryName
+	}
+	return b.BinaryName + "-cli"
+}
+
+var defaultClient = sync.OnceValue(func() string {
+	b, err := LoadEmbedded()
+	if err != nil {
+		return "cli"
+	}
+	return b.ClientCommand()
+})
+
+// DefaultClientCommand serves packages that are not handed a loaded Brand.
+func DefaultClientCommand() string { return defaultClient() }
 
 func override(field *string, envVar string) {
 	if v, ok := os.LookupEnv(envVar); ok && v != "" {

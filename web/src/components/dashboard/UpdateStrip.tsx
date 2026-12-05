@@ -7,37 +7,17 @@ import {
   XGlassIcon,
 } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { TONE, type Tone } from '@/components/kit/tone'
+import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import { useIsRoot } from '../../hooks/useIsRoot'
-import { updatesQueryOptions, type UpdateStatus } from '../../queries/updates'
-import {
-  behindWarnThreshold,
-  displayVersion,
-  releasesBehind,
-} from '../../lib/updateBehind'
+import { updatesQueryOptions } from '../../queries/updates'
+import { displayVersion, releasesBehind } from '../../lib/updateBehind'
 import { dismissUpdate, useUpdateDismissed } from '../../lib/updateDismiss'
-
-// The API has no security flag yet; this shows it as soon as the field exists.
-type UpdateInfo = UpdateStatus & { security_update?: boolean }
-
-function updateTone(behind: number | null, security: boolean): Tone {
-  if (security) return 'warning'
-  return behind !== null && behind >= behindWarnThreshold()
-    ? 'warning'
-    : 'neutral'
-}
-
-// Only https release links are trusted as an href; anything else falls back to the in-app page.
-function safeReleaseUrl(raw: string | null | undefined): string | null {
-  if (!raw) return null
-  try {
-    const u = new URL(raw)
-    return u.protocol === 'https:' ? u.href : null
-  } catch {
-    return null
-  }
-}
+import {
+  safeReleaseUrl,
+  updateTone,
+  type UpdateInfo,
+} from '../../lib/updateNotice'
 
 export function UpdateStripView({
   info,
@@ -53,7 +33,7 @@ export function UpdateStripView({
   if (!info.update_available || !latest) return null
   if (dismissed && !security) return null
   const behind = releasesBehind(info.current_version, latest)
-  const tone = updateTone(behind, security)
+  const tone = updateTone(info)
   const releaseHref = safeReleaseUrl(info.release_url)
   return (
     <section
@@ -134,7 +114,7 @@ export function UpdateStripView({
   )
 }
 
-/** UpdateStrip is the dashboard's one primary place for "a new release exists", kept apart from the health line. */
+/** UpdateStrip is the loud form, for releases that warrant a warning; others are a quiet notice. */
 export function UpdateStrip() {
   const isRoot = useIsRoot()
   const updates = useQuery({
@@ -142,6 +122,6 @@ export function UpdateStrip() {
     retry: false,
     staleTime: 60 * 60_000,
   })
-  if (!updates.data) return null
+  if (!updates.data || updateTone(updates.data) === 'neutral') return null
   return <UpdateStripView info={updates.data} canUpdate={isRoot} />
 }

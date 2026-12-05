@@ -24,6 +24,9 @@ var responseStructName = regexp.MustCompile(`(Resource|Response)$`)
 // deliberately serialized. Add an entry only with the reason it is safe (input-only request body, show-once
 // value at creation, a name or flag rather than a value).
 var sensitiveFieldAllowlist = map[string]string{ //nolint:gosec // field names and reasons, not credentials
+	"agentTokenResponse.Token":                          "show-once agent token returned only when it is issued, never listed",
+	"databaseNetworkResponse.PasswordRequired":          "a flag saying clients must authenticate, never a value",
+	"pipelineResource.PRSecrets":                        "the pull request secrets policy word, never a secret value",
 	"templateUpgradeBulkResponse.ConfirmToken":          "a digest of the previewed upgrade set, not a credential; it only proves the caller saw the dry run",
 	"k8sAgentConnectResponse.JoinTokenExpiresAt":        "an expiry timestamp for the one-time join token, not a credential",
 	"envContractRuleResource.Secret":                    "a flag saying the key must be a secret, never a value",

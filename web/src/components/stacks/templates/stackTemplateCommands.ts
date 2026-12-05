@@ -1,4 +1,4 @@
-import { cliCommand } from '../../../lib/cliCommand'
+import { cliCommand, type ClientBrand } from '../../../lib/cliCommand'
 import type { StackTemplateFile } from '../../../types/stackTemplates'
 
 const SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/
@@ -9,7 +9,7 @@ function quote(value: string): string {
 
 /** The init then apply commands for one template; apply stays a CLI step in this view. */
 export function stackTemplateCommands(
-  binaryName: string,
+  brand: ClientBrand,
   id: string,
   variables: Record<string, string>,
   secretNames: readonly string[],
@@ -20,9 +20,9 @@ export function stackTemplateCommands(
     .join(' ')
   const secrets = secretNames.map((n) => ` --secret ${n}=${n}`).join('')
   return [
-    cliCommand(binaryName, `stack init ${id}${sets ? ` ${sets}` : ''}`),
+    cliCommand(brand, `stack init ${id}${sets ? ` ${sets}` : ''}`),
     `cd ${quote(stackName)}`,
-    cliCommand(binaryName, `stack apply ${quote(stackName)} -f .${secrets}`),
+    cliCommand(brand, `stack apply ${quote(stackName)} -f .${secrets}`),
   ].join('\n')
 }
 

@@ -193,7 +193,7 @@ func TestRun_AuthLogin_NamedProfile_DoesNotClobberDefault(t *testing.T) {
 		t.Fatalf("writeCredentialsFile(default) error = %v", err)
 	}
 
-	srv := fakeControlPlane(t, []string{"root"})
+	srv := fakeControlPlane(t, []string{"read", "read:sensitive", "write", "write:sensitive", "deploy"})
 
 	var stdout, stderr bytes.Buffer
 	got := run(prog, []string{"auth", "login", "--username", "admin", "--password", "correct-horse", "--api-url", srv.URL, "--profile", "work"}, &stdout, &stderr, envMap())

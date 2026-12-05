@@ -4753,6 +4753,9 @@ type HostReport struct {
 	DiskInodesFree  uint64 `protobuf:"varint,10,opt,name=disk_inodes_free,json=diskInodesFree,proto3" json:"disk_inodes_free,omitempty"`
 	SwapTotalBytes  uint64 `protobuf:"varint,11,opt,name=swap_total_bytes,json=swapTotalBytes,proto3" json:"swap_total_bytes,omitempty"`
 	SwapFreeBytes   uint64 `protobuf:"varint,12,opt,name=swap_free_bytes,json=swapFreeBytes,proto3" json:"swap_free_bytes,omitempty"`
+	// CPU percentages over the last report interval. Unset means unknown, which includes old agents.
+	CpuBusyPercent  *float64 `protobuf:"fixed64,13,opt,name=cpu_busy_percent,json=cpuBusyPercent,proto3,oneof" json:"cpu_busy_percent,omitempty"`
+	CpuStealPercent *float64 `protobuf:"fixed64,14,opt,name=cpu_steal_percent,json=cpuStealPercent,proto3,oneof" json:"cpu_steal_percent,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -4867,6 +4870,20 @@ func (x *HostReport) GetSwapTotalBytes() uint64 {
 func (x *HostReport) GetSwapFreeBytes() uint64 {
 	if x != nil {
 		return x.SwapFreeBytes
+	}
+	return 0
+}
+
+func (x *HostReport) GetCpuBusyPercent() float64 {
+	if x != nil && x.CpuBusyPercent != nil {
+		return *x.CpuBusyPercent
+	}
+	return 0
+}
+
+func (x *HostReport) GetCpuStealPercent() float64 {
+	if x != nil && x.CpuStealPercent != nil {
+		return *x.CpuStealPercent
 	}
 	return 0
 }
@@ -10100,7 +10117,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x11runtime_installed\x18\x04 \x01(\bR\x10runtimeInstalled\"K\n" +
 	"\x12UnmanagedContainer\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
-	"\fmemory_bytes\x18\x02 \x01(\x04R\vmemoryBytes\"\xc5\x04\n" +
+	"\fmemory_bytes\x18\x02 \x01(\x04R\vmemoryBytes\"\xd0\x05\n" +
 	"\n" +
 	"HostReport\x12,\n" +
 	"\x12memory_total_bytes\x18\x01 \x01(\x04R\x10memoryTotalBytes\x124\n" +
@@ -10115,7 +10132,11 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x10disk_inodes_free\x18\n" +
 	" \x01(\x04R\x0ediskInodesFree\x12(\n" +
 	"\x10swap_total_bytes\x18\v \x01(\x04R\x0eswapTotalBytes\x12&\n" +
-	"\x0fswap_free_bytes\x18\f \x01(\x04R\rswapFreeBytes\"\xef\x02\n" +
+	"\x0fswap_free_bytes\x18\f \x01(\x04R\rswapFreeBytes\x12-\n" +
+	"\x10cpu_busy_percent\x18\r \x01(\x01H\x00R\x0ecpuBusyPercent\x88\x01\x01\x12/\n" +
+	"\x11cpu_steal_percent\x18\x0e \x01(\x01H\x01R\x0fcpuStealPercent\x88\x01\x01B\x13\n" +
+	"\x11_cpu_busy_percentB\x14\n" +
+	"\x12_cpu_steal_percent\"\xef\x02\n" +
 	"\x0eContainerState\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -10921,6 +10942,7 @@ func file_proto_agent_v1_agent_proto_init() {
 		(*TunnelFrame_Reset_)(nil),
 	}
 	file_proto_agent_v1_agent_proto_msgTypes[40].OneofWrappers = []any{}
+	file_proto_agent_v1_agent_proto_msgTypes[48].OneofWrappers = []any{}
 	file_proto_agent_v1_agent_proto_msgTypes[102].OneofWrappers = []any{
 		(*BuildOutput_Progress)(nil),
 		(*BuildOutput_ImageChunk)(nil),

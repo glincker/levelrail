@@ -17,6 +17,9 @@ type AppContextConfig struct {
 	PublishDir   string
 	BuildArgs    map[string]string
 	UpdatedAt    string
+	Replicas     int
+	Memory       string
+	CPU          float64
 }
 
 // SaveAppContextConfig upserts the overrides for c.Context.
@@ -33,11 +36,12 @@ func (db *DB) SaveAppContextConfig(ctx context.Context, c AppContextConfig) erro
 		c.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
 	}
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO app_context_config (app_name, context, env, build_command, publish_dir, build_args, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO app_context_config (app_name, context, env, build_command, publish_dir, build_args, updated_at, replicas, memory, cpu)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(app_name, context) DO UPDATE SET env = excluded.env, build_command = excluded.build_command,
-			publish_dir = excluded.publish_dir, build_args = excluded.build_args, updated_at = excluded.updated_at
-	`, c.AppName, c.Context, string(env), c.BuildCommand, c.PublishDir, string(args), c.UpdatedAt)
+			publish_dir = excluded.publish_dir, build_args = excluded.build_args, updated_at = excluded.updated_at,
+			replicas = excluded.replicas, memory = excluded.memory, cpu = excluded.cpu
+	`, c.AppName, c.Context, string(env), c.BuildCommand, c.PublishDir, string(args), c.UpdatedAt, c.Replicas, c.Memory, c.CPU)
 	if err != nil {
 		return fmt.Errorf("store: save context config for %q/%q: %w", c.AppName, c.Context, err)
 	}
@@ -60,7 +64,7 @@ func (db *DB) DeleteAppContextConfig(ctx context.Context, appName, contextName s
 // ListAppContextConfigs returns every context's overrides for appName, ordered by context.
 func (db *DB) ListAppContextConfigs(ctx context.Context, appName string) ([]AppContextConfig, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT app_name, context, env, build_command, publish_dir, build_args, updated_at
+		SELECT app_name, context, env, build_command, publish_dir, build_args, updated_at, replicas, memory, cpu
 		FROM app_context_config WHERE app_name = ? ORDER BY context
 	`, appName)
 	if err != nil {
@@ -72,7 +76,7 @@ func (db *DB) ListAppContextConfigs(ctx context.Context, appName string) ([]AppC
 	for rows.Next() {
 		var c AppContextConfig
 		var env, args string
-		if err := rows.Scan(&c.AppName, &c.Context, &env, &c.BuildCommand, &c.PublishDir, &args, &c.UpdatedAt); err != nil {
+		if err := rows.Scan(&c.AppName, &c.Context, &env, &c.BuildCommand, &c.PublishDir, &args, &c.UpdatedAt, &c.Replicas, &c.Memory, &c.CPU); err != nil {
 			return nil, fmt.Errorf("store: scan context config for %q: %w", appName, err)
 		}
 		if err := json.Unmarshal([]byte(env), &c.Env); err != nil {

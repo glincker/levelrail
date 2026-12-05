@@ -90,6 +90,8 @@
     "consolidate_databases": "{{count}} bancos de dados {{engine}} pequenos rodam como instâncias separadas",
     "disk_forecast": "O disco em {{node}} enche em cerca de {{eta}}",
     "reclaimable_disk": "{{total}} de imagens não utilizadas e cache de build em {{node}}",
+    "host_cpu_pressure": "A CPU está acabando em {{node}}",
+    "host_cpu_steal": "O hipervisor está tomando {{percent}}% do tempo de CPU em {{node}}",
     "host_memory_pressure": "A memória está acabando em {{node}}",
     "swap_in_use": "{{swap}} de swap em uso em {{node}}",
     "top_consumers": "{{names}} usam {{percent}}% da memória dos containers",
@@ -227,5 +229,24 @@
     "save": "Save prices",
     "saved": "Node prices saved",
     "invalid": "Each row needs a node name and a positive price."
+  },
+  "auto": {
+    "title": "Aplicação automática",
+    "on": "Ligada",
+    "off": "Desligada",
+    "allow": "Permitir neste app",
+    "none": "Nenhuma alteração automática ainda",
+    "dimension": {
+      "memory": "memória",
+      "cpu": "CPU"
+    },
+    "status": {
+      "verifying": "Verificando uma alteração de {{dimension}} de {{when}}",
+      "applied": "Alteração de {{dimension}} de {{when}} mantida",
+      "reverted": "Alteração de {{dimension}} de {{when}} revertida",
+      "failed": "Uma alteração de {{dimension}} falhou em {{when}}",
+      "superseded": "Uma alteração de {{dimension}} de {{when}} foi substituída",
+      "inconclusive": "Uma alteração de {{dimension}} de {{when}} foi mantida, mas não pôde ser verificada"
+    }
   }
 }

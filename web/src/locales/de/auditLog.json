@@ -62,7 +62,8 @@
     "actorPlaceholder": "Name des Akteurs",
     "exportCsv": "CSV exportieren (alle passenden Zeilen)",
     "exporting": "Exportiere...",
-    "exportFailed": "Export fehlgeschlagen. Erneut versuchen."
+    "exportFailed": "Export fehlgeschlagen. Erneut versuchen.",
+    "clearAgentId": "Agent-Filter entfernen ({{id}})"
   },
   "anchor": {
     "title": "Audit-Anker",

@@ -140,13 +140,25 @@ func (r *VerifyRunner) runVerify(ctx context.Context, backupHistoryID, engine st
 	hasher := sha256.New()
 	header := newHeaderCapture(headerCaptureBytes)
 	tail := &tailCapture{maxBytes: tailCaptureBytes}
-	n, plainN, err := r.readObject(stream, h, hasher, header, tail)
+	var plainTail io.Writer = tail
+	var archive *documentDBArchiveCheck
+	if engine == store.EngineDocumentDB {
+		archive = newDocumentDBArchiveCheck()
+		defer func() { _ = archive.w.Close() }()
+		plainTail = io.MultiWriter(tail, archive)
+	}
+	n, plainN, err := r.readObject(stream, h, hasher, header, plainTail)
 	if err != nil {
 		return verifyResult{}, fmt.Errorf("read backup %q object %q: %w", backupHistoryID, h.ObjectKey, err)
 	}
 
 	checksum := hex.EncodeToString(hasher.Sum(nil))
 	formatValid, formatError := validateFormat(engine, header.bytes, tail.bytes(), plainN)
+	if archive != nil {
+		if aerr := archive.result(); aerr != nil && formatValid {
+			formatValid, formatError = false, aerr.Error()
+		}
+	}
 
 	return verifyResult{
 		// h.ChecksumSHA256 is empty for a backup taken before

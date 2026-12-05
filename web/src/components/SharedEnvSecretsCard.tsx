@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { LockGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -21,6 +21,13 @@ import {
   type SharedEnvScope,
 } from '../queries/sharedEnv'
 import {
+  isSharedEnvInUse,
+  usageCount,
+  useSharedEnvUsage,
+} from '../queries/sharedEnvUsage'
+import { SharedEnvInUseDialog } from './env/SharedEnvInUseDialog'
+import { SharedEnvUsedBy } from './env/SharedEnvUsedBy'
+import {
   SecretAgeBadge,
   SecretKeyValueFields,
   SecretNotConfiguredCard,
@@ -29,6 +36,12 @@ import {
   secretKeyValueSchema,
   type SecretKeyValueFormValues,
 } from '@/lib/secretKeyValueSchema'
+
+const SharedSecretRotation = lazy(() =>
+  import('./env/SharedSecretRotation').then((m) => ({
+    default: m.SharedSecretRotation,
+  })),
+)
 
 const scopeLabel: Record<SharedEnvScope, string> = {
   project: 'project',
@@ -64,6 +77,7 @@ export function SharedEnvSecretsCard({
   const allQuery = useSharedEnvAll(scope, id)
   const setSecret = useSetSharedEnvSecret(scope, id)
   const deleteSecret = useDeleteSharedEnvSecret(scope, id)
+  const [inUseKey, setInUseKey] = useState<string | null>(null)
   const { register, handleSubmit, formState, reset } =
     useForm<SecretKeyValueFormValues>({
       resolver: zodResolver(secretKeyValueSchema),
@@ -71,6 +85,7 @@ export function SharedEnvSecretsCard({
     })
 
   const secretKeys = (allQuery.data ?? []).filter((v) => v.secret)
+  const usageQuery = useSharedEnvUsage(scope, id, secretKeys.length > 0)
 
   const onSubmit = handleSubmit((values) => {
     setSecret.mutate(
@@ -97,7 +112,7 @@ export function SharedEnvSecretsCard({
   const generalError =
     setSecret.isError && !(setSecret.error instanceof SecretsNotConfiguredError)
       ? setSecret.error.message
-      : deleteSecret.isError
+      : deleteSecret.isError && !isSharedEnvInUse(deleteSecret.error)
         ? (deleteSecret.error as ApiError).message
         : null
 
@@ -127,19 +142,43 @@ export function SharedEnvSecretsCard({
             {secretKeys.map((k) => (
               <li
                 key={k.key}
-                className="flex items-center justify-between gap-2 rounded px-2 py-1 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded px-2 py-1 text-sm"
               >
-                <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="font-mono">{k.key}</span>
                   <SecretAgeBadge updatedAt={k.updatedAt} stale={k.stale} />
+                  <SharedEnvUsedBy
+                    usage={usageQuery.data?.find((u) => u.key === k.key)}
+                  />
                 </span>
+                {k.key.endsWith('_PREVIOUS') ? null : (
+                  <Suspense fallback={null}>
+                    <SharedSecretRotation
+                      scope={scope}
+                      id={id}
+                      secretKey={k.key}
+                    />
+                  </Suspense>
+                )}
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
                   disabled={deleteSecret.isPending}
                   onClick={() => {
-                    deleteSecret.mutate(k.key)
+                    const u = usageQuery.data?.find((x) => x.key === k.key)
+                    if (u && usageCount(u) > 0) {
+                      setInUseKey(k.key)
+                      return
+                    }
+                    deleteSecret.mutate(
+                      { key: k.key },
+                      {
+                        onError: (error) => {
+                          if (isSharedEnvInUse(error)) setInUseKey(k.key)
+                        },
+                      },
+                    )
                   }}
                   aria-label={`Remove ${k.key}`}
                 >
@@ -148,6 +187,28 @@ export function SharedEnvSecretsCard({
               </li>
             ))}
           </ul>
+        ) : null}
+        {inUseKey ? (
+          <SharedEnvInUseDialog
+            scope={scope}
+            id={id}
+            keys={[inUseKey]}
+            isPending={deleteSecret.isPending}
+            onCancel={() => {
+              setInUseKey(null)
+              deleteSecret.reset()
+            }}
+            onConfirm={() => {
+              deleteSecret.mutate(
+                { key: inUseKey, force: true },
+                {
+                  onSuccess: () => {
+                    setInUseKey(null)
+                  },
+                },
+              )
+            }}
+          />
         ) : null}
         <form
           onSubmit={(e) => {

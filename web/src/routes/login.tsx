@@ -5,6 +5,7 @@ import { getStoredUsername } from '../lib/authStore'
 import { brandQueryOptions } from '../queries/brand'
 import { LoginScreen } from '../components/LoginScreen'
 import { setupTokenFromHash } from '../lib/setupTokenHash'
+import { sessionLinkFromHash } from '../lib/sessionLinkHash'
 
 interface LoginSearch {
   redirect?: string
@@ -40,7 +41,11 @@ function validateLoginSearch(search: Record<string, unknown>): LoginSearch {
 
 export const Route = createFileRoute('/login')({
   validateSearch: validateLoginSearch,
-  beforeLoad: ({ search }) => {
+  beforeLoad: ({ search, location }) => {
+    // A one-time link wins over whatever name this browser remembers.
+    if (sessionLinkFromHash(location.hash)) {
+      return
+    }
     // A stale stored name must not skip the form on the way back to an app.
     if (search.redirect && isServerReturnPath(search.redirect)) {
       return
@@ -66,6 +71,31 @@ function LoginPage() {
       )
     }
   }, [setup])
+  const [hashLink, setHashLink] = useState(() =>
+    sessionLinkFromHash(window.location.hash),
+  )
+  useEffect(() => {
+    // The desktop app loads a link into an already open sign-in page, which only changes the fragment.
+    const take = () => {
+      const next = sessionLinkFromHash(window.location.hash)
+      if (next) {
+        setHashLink(next)
+      }
+    }
+    window.addEventListener('hashchange', take)
+    return () => {
+      window.removeEventListener('hashchange', take)
+    }
+  }, [])
+  useEffect(() => {
+    if (hashLink) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search,
+      )
+    }
+  }, [hashLink])
   const {
     session_link: sessionLink,
     approval,
@@ -75,7 +105,10 @@ function LoginPage() {
   return (
     <LoginScreen
       setup={setup}
-      sessionLink={sessionLink}
+      sessionLink={hashLink ?? sessionLink}
+      onDismissSessionLink={() => {
+        setHashLink(undefined)
+      }}
       resumeApprovalId={approval}
       sessionEnded={signedOut === 'session'}
       passwordMode={password === '1'}

@@ -49,6 +49,8 @@ const certsHelperLabelKey = "levelrail.certs-volume"
 
 const certsHelperMountPath = "/vol"
 
+const certsHelperPrefix = "dbcerts-"
+
 func certsVolumeName(dbName string) string { return "db-" + dbName + "-certs" }
 
 // provisionCerts writes material's certificate and key into dbName's
@@ -61,7 +63,7 @@ func certsVolumeName(dbName string) string { return "db-" + dbName + "-certs" }
 // run again for the same database.
 func (c *Controller) provisionCerts(ctx context.Context, dbName string, material *TLSMaterial) error {
 	volName := certsVolumeName(dbName)
-	id, err := createCertsHelper(ctx, c.runtime, volName)
+	id, err := createCertsHelper(ctx, c.runtime, volName, []string{"sleep", "300"})
 	if err != nil {
 		return fmt.Errorf("database/%s: provision tls certs: %w", dbName, err)
 	}
@@ -86,15 +88,15 @@ func (c *Controller) provisionCerts(ctx context.Context, dbName string, material
 	return nil
 }
 
-func createCertsHelper(ctx context.Context, rt docker.Runtime, volName string) (string, error) {
+func createCertsHelper(ctx context.Context, rt docker.Runtime, volName string, command []string) (string, error) {
 	suffix, err := randomCertsHelperSuffix()
 	if err != nil {
 		return "", fmt.Errorf("generate helper container name: %w", err)
 	}
 	id, err := rt.Create(ctx, docker.ContainerSpec{
-		Name:    "dbcerts-" + suffix,
+		Name:    certsHelperPrefix + suffix,
 		Image:   certsHelperImage,
-		Command: []string{"sleep", "300"},
+		Command: command,
 		Labels:  map[string]string{certsHelperLabelKey: volName},
 		Volumes: []docker.VolumeMount{{Name: volName, ContainerPath: certsHelperMountPath}},
 	})

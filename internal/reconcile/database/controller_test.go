@@ -187,7 +187,8 @@ func (f *fakeRuntime) Start(_ context.Context, id string) error {
 	}
 	for _, cs := range f.containers {
 		if cs.ID == id {
-			cs.Running = true
+			// Certs and chown helpers share a prefix; a one-shot chown has already exited.
+			cs.Running = !strings.HasPrefix(cs.Name, certsHelperPrefix)
 		}
 	}
 	return nil

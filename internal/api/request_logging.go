@@ -150,6 +150,10 @@ func loggablePath(raw string) string {
 	if raw != "" {
 		path = pathpkg.Clean(raw)
 	}
+	// The status link token is the whole remainder, so nothing of it is kept.
+	if strings.HasPrefix(path, pipelineStatusPrefix) {
+		return pipelineStatusPrefix + "redacted"
+	}
 	for _, prefix := range []string{imageUpdateHookPrefix, pipelineHookPrefix, buildHookURLPrefix, pagesHookURLPrefix} {
 		if rest, ok := strings.CutPrefix(path, prefix); ok {
 			name, _, _ := strings.Cut(rest, "/")

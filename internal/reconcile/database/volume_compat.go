@@ -20,9 +20,10 @@ var volumeMarkers = map[string]struct {
 	paths []string
 	parts int
 }{
-	store.EnginePostgres: {[]string{"PG_VERSION"}, 1},
-	store.EngineMySQL:    {[]string{"mysql_upgrade_info"}, 2},
-	store.EngineMariaDB:  {[]string{"mariadb_upgrade_info", "mysql_upgrade_info"}, 2},
+	store.EnginePostgres:   {[]string{"PG_VERSION"}, 1},
+	store.EngineDocumentDB: {[]string{"PG_VERSION"}, 1},
+	store.EngineMySQL:      {[]string{"mysql_upgrade_info"}, 2},
+	store.EngineMariaDB:    {[]string{"mariadb_upgrade_info", "mysql_upgrade_info"}, 2},
 }
 
 // DetectVolumeMajor returns the on-disk major of a data volume, or "" when the
@@ -66,6 +67,10 @@ func VolumeCompatible(engine, volumeMajor, requested string) bool {
 	if !ok || volumeMajor == "" {
 		return true
 	}
+	if engine == store.EngineDocumentDB {
+		// Tags carry the Postgres major as "pg17-...", the marker file holds "17".
+		requested = strings.TrimPrefix(requested, "pg")
+	}
 	want := majorOf(requested, m.parts)
 	if want == "" {
 		return true
@@ -77,6 +82,9 @@ func VolumeCompatible(engine, volumeMajor, requested string) bool {
 
 // IncompatibleVolumeMessage names both majors and the three safe ways out.
 func IncompatibleVolumeMessage(volume, volumeMajor, requested string) string {
+	if strings.HasPrefix(requested, "pg") {
+		volumeMajor = "pg" + volumeMajor
+	}
 	return fmt.Sprintf("Volume %s was initialised by major version %s, but this database asks for %s, which cannot open it. "+
 		"Create the database with version %s, use a different name, or discard the leftover volume.",
 		volume, volumeMajor, requested, volumeMajor)

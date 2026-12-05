@@ -490,8 +490,14 @@ func (rt *Router) handleTriggerPITRRestore(w http.ResponseWriter, r *http.Reques
 	}
 
 	dataVolumeName := databaseDataVolumeName(name)
+	runCtx, unlock, lerr := backup.LockRestore(context.Background(), containerName)
+	if lerr != nil {
+		writeError(w, http.StatusConflict, "another restore of this database is already running")
+		return
+	}
 	go func() { //nolint:gosec // deliberately not r.Context(): see handleTriggerRestore's own identical reasoning, restore.go
-		if err := rt.pitrRestoreRunner.RunPITRRestore(context.Background(), historyID, name, containerName, dataVolumeName, req.BaseBackupID, target); err != nil {
+		defer unlock()
+		if err := rt.pitrRestoreRunner.RunPITRRestore(runCtx, historyID, name, containerName, dataVolumeName, req.BaseBackupID, target); err != nil {
 			rt.logger.Error("api: pitr restore run failed", slog.String("error", err.Error()), slog.String("id", historyID), slog.String("database", name))
 		}
 	}()

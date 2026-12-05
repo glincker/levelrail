@@ -1,5 +1,4 @@
 import { Suspense, lazy, useState, type ReactNode } from 'react'
-import { AutoUpdateNotice } from '../settings/AutoUpdateNotice'
 import {
   ChevronDownGlassIcon,
   SlidersHorizontalGlassIcon,
@@ -22,8 +21,6 @@ import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
 import { DashboardHero } from './DashboardHero'
 import { FleetTiles } from './FleetTiles'
-import { OnboardingCard } from '../onboarding/OnboardingCard'
-import { RestoreDueCard } from './RestoreDueCard'
 import { FirstRunChecklist } from './FirstRunChecklist'
 import { ModeCard } from '../mode/ModeCard'
 import { NextSteps } from './NextSteps'
@@ -49,6 +46,12 @@ const FirstDeploy = lazy(() =>
 const FirstRunStripLive = lazy(() =>
   import('../getStarted/FirstRunStripLive').then((m) => ({
     default: m.FirstRunStripLive,
+  })),
+)
+
+const DashboardNotices = lazy(() =>
+  import('../notices/DashboardNotices').then((m) => ({
+    default: m.DashboardNotices,
   })),
 )
 
@@ -167,7 +170,6 @@ function StartView({
 
   return (
     <div className="flex flex-col gap-(--glinr-page-gap)">
-      <RestoreDueCard />
       <StatusStrip
         apps={summary?.total}
         trailing={
@@ -231,7 +233,6 @@ function StartView({
         </div>
       </div>
       <RecommendationsLine showSetup={false} />
-      <OnboardingCard />
       <CopyRetryDialog />
     </div>
   )
@@ -277,7 +278,9 @@ export function DashboardHome({
           {hasApps ? null : <RecommendationsLine showSetup={isRoot} />}
           <ModeCard />
           {isRoot ? <FirstRunChecklist /> : null}
-          <OnboardingCard />
+          <Suspense fallback={null}>
+            <DashboardNotices />
+          </Suspense>
         </div>
       </div>
     )
@@ -294,7 +297,9 @@ export function DashboardHome({
 
   return (
     <DashboardHero>
-      <AutoUpdateNotice />
+      <Suspense fallback={null}>
+        <DashboardNotices />
+      </Suspense>
       <ModeCard />
       <DashboardViews
         start={<StartView summary={summary} sample={sample} />}

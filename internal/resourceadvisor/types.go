@@ -47,6 +47,8 @@ const (
 	KindConsolidate           Kind = "consolidate_databases"
 	KindDiskForecast          Kind = "disk_forecast"
 	KindReclaimableDisk       Kind = "reclaimable_disk"
+	KindHostCPUPressure       Kind = "host_cpu_pressure"
+	KindHostCPUSteal          Kind = "host_cpu_steal"
 	KindHostMemoryPressure    Kind = "host_memory_pressure"
 	KindSwapInUse             Kind = "swap_in_use"
 	KindTopConsumers          Kind = "top_consumers"
@@ -226,9 +228,12 @@ type Node struct {
 	MemoryTotal     float64
 	MemoryAvailable []Sample
 	SwapUsed        []Sample
-	DiskUsed        []Sample
-	DiskTotal       float64
-	Reclaimable     *Reclaimable
+	// CPUBusy and CPUSteal are percent of all cores; empty means unknown.
+	CPUBusy     []Sample
+	CPUSteal    []Sample
+	DiskUsed    []Sample
+	DiskTotal   float64
+	Reclaimable *Reclaimable
 	// NoIdentity marks a single server without a node record.
 	NoIdentity bool
 }

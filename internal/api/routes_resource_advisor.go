@@ -16,6 +16,8 @@ func init() {
 		"POST /api/v1/resource-advisor/findings/{id}/dismiss",
 		"POST /api/v1/resource-advisor/findings/{id}/snooze",
 		"POST /api/v1/resource-advisor/findings/{id}/restore",
+		"GET /api/v1/resource-advisor/apps/{name}/auto-apply",
+		"PUT /api/v1/resource-advisor/apps/{name}/auto-apply",
 	} {
 		tenantRoutes[k] = true
 	}
@@ -31,6 +33,8 @@ func (rt *Router) registerResourceAdvisorRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/resource-advisor/findings/{id}/dismiss", rt.requireAbility(AbilityWrite, rt.handleResourceAdvisorState(store.AdvisorFindingDismissed)))
 	mux.HandleFunc("POST /api/v1/resource-advisor/findings/{id}/snooze", rt.requireAbility(AbilityWrite, rt.handleResourceAdvisorState(store.AdvisorFindingSnoozed)))
 	mux.HandleFunc("POST /api/v1/resource-advisor/findings/{id}/restore", rt.requireAbility(AbilityWrite, rt.handleResourceAdvisorState("")))
+	mux.HandleFunc("GET /api/v1/resource-advisor/apps/{name}/auto-apply", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleResourceAdvisorAuto))
+	mux.HandleFunc("PUT /api/v1/resource-advisor/apps/{name}/auto-apply", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleResourceAdvisorAuto))
 	mux.HandleFunc("GET /api/v1/settings/beta-features", rt.requireAbility(AbilityRead, rt.handleListBetaFeatures))
 	mux.HandleFunc("PUT /api/v1/settings/beta-features/{feature}", rt.requireAbility(AbilityRoot, rt.handleSetBetaFeature))
 	mux.HandleFunc("GET /api/v1/settings/server-profile", rt.requireAbility(AbilityRead, rt.handleGetServerProfile))

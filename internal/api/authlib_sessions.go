@@ -335,25 +335,26 @@ func (rt *Router) mintLibSessionLink(w http.ResponseWriter, r *http.Request, use
 	writeJSON(w, http.StatusCreated, mintSessionLinkResponse{Token: token, URL: rt.sessionLinkURL(r, token)})
 }
 
-// consumeLibSessionLink exchanges a library session link for a session.
-func (rt *Router) consumeLibSessionLink(w http.ResponseWriter, r *http.Request, link string) {
+// consumeLibSessionLink exchanges a library session link for a session, reporting success.
+func (rt *Router) consumeLibSessionLink(w http.ResponseWriter, r *http.Request, link string) bool {
 	token, userID, ok, err := rt.libSessions.ConsumeLink(r.Context(), link, r.UserAgent(), clientIP(r))
 	if err != nil {
 		rt.internalError(w, "api: consume session link: library consume failed", err)
-		return
+		return false
 	}
 	if !ok {
 		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
-		return
+		return false
 	}
 	user, err := rt.auth.GetUserByID(r.Context(), userID)
 	if err != nil {
 		rt.libSessions.Revoke(r.Context(), token)
 		writeError(w, http.StatusBadRequest, errInvalidOrExpiredSessionLink.Error())
-		return
+		return false
 	}
 	rt.finishLibSession(w, withSignInNoticeSuppressed(r), *user, token)
 	writeJSON(w, http.StatusOK, loginResponse{Email: user.Email, DisplayName: user.DisplayName})
+	return true
 }
 
 // watchLibSession cancels a stream the moment its library session stops

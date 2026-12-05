@@ -170,6 +170,8 @@ func BenchmarkClassify(b *testing.B) {
 }
 
 func TestClassifyDoesNotAllocate(t *testing.T) {
+	SetExtraBotSource(func() []string { return []string{"AcmeFetcher"} })
+	t.Cleanup(func() { SetExtraBotSource(func() []string { return nil }) })
 	r := req("GET", "/dash/poll", chromeUA, map[string]string{"Sec-Fetch-Dest": "empty"})
 	if n := testing.AllocsPerRun(100, func() { Classify(r, Response{Status: 200}, nil) }); n != 0 {
 		t.Fatalf("Classify allocated %v times per run, want 0", n)

@@ -9,5 +9,26 @@
     "reject": "拒否",
     "actingAs": "{{user}}として実行",
     "actingAsWithAbility": "{{user}}として{{abilities}}で実行"
+  },
+  "page": {
+    "title": "AI アシスタント",
+    "description": "ログ、メトリクス、デプロイ履歴を読み取ります。デプロイ、ロールバック、再起動の前には必ず確認します。",
+    "noProvider": "AI プロバイダーが未設定です",
+    "noProviderBody": "設定で自分の API キーを追加するとチャットを始められます。",
+    "configure": "AI アシスタントを設定"
+  },
+  "off": {
+    "title": "AI アシスタントはオフです",
+    "points": {
+      "reads": "アプリ、ログ、メトリクス、デプロイ履歴を読み取り、問題の原因を説明します。",
+      "confirms": "何かを変更する前に確認を求めます。",
+      "key": "モデルプロバイダーのキーは自分で用意します。"
+    },
+    "askAdmin": "管理者に有効化を依頼してください。",
+    "enable": "アシスタントを有効にする",
+    "enabling": "有効化しています",
+    "enabled": "AI アシスタントを有効にしました",
+    "error": "有効にできませんでした: {{message}}",
+    "agents": "自分の AI ツールを接続する"
   }
 }

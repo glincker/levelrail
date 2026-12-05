@@ -44,12 +44,13 @@
     "remember_one": "Mémoriser ce navigateur pendant {{count}} jour",
     "remember_other": "Mémoriser ce navigateur pendant {{count}} jours",
     "remember_many": "Mémoriser ce navigateur pendant {{count}} jours",
-    "rateLimited": "Trop de tentatives. Réessayez dans {{seconds}} s.",
+    "rateLimited": "Trop de tentatives. Réessayez dans {{wait}}.",
     "verify": "Vérifier",
     "verifying": "Vérification...",
     "back": "Retour à la connexion",
     "useAuthenticator": "Utiliser un code d'authentification",
-    "useRecovery": "Utiliser un code de récupération"
+    "useRecovery": "Utiliser un code de récupération",
+    "lockedHelp": "Patientez, utilisez un code de récupération ou demandez à un administrateur de réinitialiser votre double authentification."
   },
   "requests": {
     "bannerTitle": "Quelqu'un se connecte à votre compte",
@@ -136,7 +137,8 @@
       "title": "Installer",
       "label": "Commande d'installation",
       "comment": "Installer la CLI (macOS et Linux)",
-      "commentWindows": "Installer la CLI (PowerShell)"
+      "commentWindows": "Installer la CLI (PowerShell)",
+      "alias": "{{cliName}} est le nom court. {{cliLongName}} fonctionne aussi."
     },
     "connect": {
       "title": "Connecter",
@@ -285,5 +287,50 @@
     "handledTitle": "Déjà traitée",
     "handledBody": "Cette connexion a déjà été approuvée ou refusée, ou elle est terminée.",
     "failedTitle": "Impossible d'approuver cette connexion"
+  },
+  "forgot": {
+    "title": "Réinitialiser votre mot de passe",
+    "subtitle": "Retrouvez l'accès à votre compte.",
+    "hint": "Un lien de réinitialisation ne peut atteindre que les comptes qui se connectent avec une adresse e-mail.",
+    "identifier": "Adresse e-mail ou nom d'utilisateur",
+    "received": "Demande reçue",
+    "receivedBody": "Si elle correspond à un compte avec une adresse e-mail, un lien de réinitialisation est en route.",
+    "unavailable": "La réinitialisation du mot de passe par e-mail n'est pas disponible sur ce serveur.",
+    "otherWaysAdmin": "Demandez à un administrateur de ce serveur de vous aider à vous reconnecter.",
+    "otherWaysHost": "Si vous gérez le serveur, définissez un nouveau mot de passe sur l'hôte :",
+    "resetTwoFactor": "Ajoutez --reset-2fa si vous avez aussi perdu votre second facteur.",
+    "checking": "Vérification...",
+    "send": "Envoyer le lien de réinitialisation",
+    "sending": "Envoi...",
+    "back": "Retour à la connexion"
+  },
+  "login": {
+    "username": "Nom d'utilisateur",
+    "usernameRequired": "Le nom d'utilisateur est obligatoire",
+    "password": "Mot de passe",
+    "passwordRequired": "Le mot de passe est obligatoire",
+    "forgot": "Mot de passe oublié ?",
+    "capsLock": "Verr. Maj. est activé.",
+    "tooMany": "Trop de tentatives",
+    "tryAgain": "Réessayez dans {{wait}}.",
+    "signIn": "Se connecter",
+    "signingIn": "Connexion en cours..."
+  },
+  "otherWays": {
+    "title": "Autres moyens de se connecter",
+    "noEmail": "L'e-mail n'est pas configuré ici : un code de connexion n'arrive que sur un tableau de bord déjà connecté. Sinon, utilisez votre mot de passe, votre terminal ou l'hôte du serveur.",
+    "desktop": "Se connecter avec ce Mac",
+    "terminal": "Depuis un terminal déjà connecté, exécutez :",
+    "host": "Accès perdu ? Toute personne ayant accès au serveur peut récupérer le compte, voir le lien d'aide ci-dessous."
+  },
+  "link": {
+    "confirmTitle": "Se connecter en tant que {{email}} ?",
+    "confirmBody": "Continuez uniquement si vous avez créé ce lien vous-même.",
+    "confirm": "Se connecter",
+    "cancel": "Annuler",
+    "switchTitle": "Passer à {{email}} ?",
+    "switchBody": "Ce navigateur est connecté en tant que {{current}}. Ce lien connecte un autre compte, {{email}}. Changer de compte met fin à votre session actuelle.",
+    "switch": "Changer de compte",
+    "stay": "Rester connecté"
   }
 }

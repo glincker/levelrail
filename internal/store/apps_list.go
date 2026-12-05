@@ -26,7 +26,7 @@ type AppListFilter struct {
 var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
 func (f AppListFilter) where() (string, []any, error) {
-	clauses := []string{`name NOT LIKE ? ESCAPE '\'`, `name NOT IN (SELECT service_name FROM deploy_urls)`}
+	clauses := []string{`kind <> 'ci'`, `name NOT LIKE ? ESCAPE '\'`, `name NOT IN (SELECT service_name FROM deploy_urls)`}
 	args := []any{"%" + likeEscaper.Replace(CanaryServiceSuffix)}
 	if q := strings.ToLower(strings.TrimSpace(f.Query)); q != "" {
 		clauses = append(clauses, `(lower(name) LIKE ? ESCAPE '\' OR lower(image) LIKE ? ESCAPE '\' OR name IN (SELECT name FROM resource_notes WHERE kind = 'app' AND (description LIKE ? ESCAPE '\' OR substr(notes, 1, ?) LIKE ? ESCAPE '\')))`)
@@ -145,6 +145,35 @@ func (db *DB) ListAppNamesFiltered(ctx context.Context, f AppListFilter) ([]stri
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("store: iterate filtered app names: %w", err)
+	}
+	return out, nil
+}
+
+// ServiceMember is a service name with the app it belongs to.
+type ServiceMember struct{ Name, AppID string }
+
+// ListServiceMembership returns every service's name and app, for access
+// checks that would otherwise decode each row on every request.
+func (db *DB) ListServiceMembership(ctx context.Context) ([]ServiceMember, error) {
+	rows, err := db.reader().QueryContext(ctx, `SELECT name, app_id FROM desired_services WHERE kind <> 'ci' ORDER BY name`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list service membership: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []ServiceMember
+	for rows.Next() {
+		var (
+			m     ServiceMember
+			appID sql.NullString
+		)
+		if err := rows.Scan(&m.Name, &appID); err != nil {
+			return nil, fmt.Errorf("store: scan service membership row: %w", err)
+		}
+		m.AppID = appID.String
+		out = append(out, m)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate service membership: %w", err)
 	}
 	return out, nil
 }

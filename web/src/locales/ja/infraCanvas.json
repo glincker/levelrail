@@ -55,5 +55,14 @@
     "domains": "ドメインを管理",
     "metrics": "メトリクスを見る"
   },
-  "legend": "凡例"
+  "legend": "凡例",
+  "export": {
+    "trigger": "エクスポート",
+    "copy": "{{format}} をコピー",
+    "download": "{{format}} をダウンロード",
+    "copyAll": "{{format}} をコピー (全プロジェクト)",
+    "downloadAll": "{{format}} をダウンロード (全プロジェクト)",
+    "copied": "トポロジーをコピーしました。",
+    "failed": "トポロジーをエクスポートできませんでした。"
+  }
 }

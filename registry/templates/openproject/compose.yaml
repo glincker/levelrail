@@ -95,3 +95,4 @@ services:
 volumes:
   pgdata:
   opdata:
+    x-levelrail-shared: true

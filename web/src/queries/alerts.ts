@@ -94,17 +94,15 @@ export function useCreateAlertRule(appName: string) {
   })
 }
 
-// PUT /api/v1/apps/{name}/alerts/{id} (internal/api/alerts.go's
-// handleUpdateAlertRule). A full replace, same request shape as create;
-// returns the updated rule with its evaluation state preserved (SaveRule
-// never touches firing/pending_since/etc).
+// PUT ...?keep_unset=true changes only the sent fields, so a dialog sends what it edits
+// and an empty value to clear. Omitted settings, including a hidden notify URL, are kept.
 export async function updateAlertRule(
   appName: string,
   id: string,
-  req: CreateAlertRuleRequest,
+  req: Partial<CreateAlertRuleRequest>,
 ): Promise<AlertRule> {
   const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/alerts/${encodeURIComponent(id)}`,
+    `/api/v1/apps/${encodeURIComponent(appName)}/alerts/${encodeURIComponent(id)}?keep_unset=true`,
     {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -124,8 +122,13 @@ export function useUpdateAlertRule(appName: string) {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
-    mutationFn: ({ id, req }: { id: string; req: CreateAlertRuleRequest }) =>
-      updateAlertRule(appName, id, req),
+    mutationFn: ({
+      id,
+      req,
+    }: {
+      id: string
+      req: Partial<CreateAlertRuleRequest>
+    }) => updateAlertRule(appName, id, req),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: alertRuleKeys.list(appName),

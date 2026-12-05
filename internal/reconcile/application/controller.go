@@ -77,6 +77,7 @@ type StorageTargetStore interface {
 // establishes just above. *store.DB satisfies this structurally.
 type RegistryCredentialStore interface {
 	GetRegistryCredential(ctx context.Context, id string) (store.RegistryCredential, error)
+	GetRegistryCredentialByHost(ctx context.Context, host string) (store.RegistryCredential, error)
 }
 
 // DatabaseAttachmentStore is the narrow surface this controller needs to
@@ -255,6 +256,7 @@ type Controller struct {
 	pullTokens             func(image string) (string, bool, error)
 	pullTokenActive        func() bool
 	registryCreds          RegistryCredentialStore // nil is valid: a service with no RegistryCredentialID never needs one, see WithRegistryCredentials
+	matchCredentialByHost  func(context.Context) bool
 	databaseScope          DatabaseScopeStore      // nil is valid: every referenced database is attached, see WithDatabaseScope
 	databases              DatabaseAttachmentStore // nil is valid: a service with no DatabaseEnv/DatabaseAttachment never needs one, see WithDatabaseAttachments
 	vaultSettings          VaultSettingsStore      // nil is valid: a service with no VaultEnv never needs one, see WithVaultSettings
@@ -290,6 +292,7 @@ type Controller struct {
 	stopGrace            time.Duration                                 // 0 uses defaultStopGrace
 	removeAnonVolumes    func(context.Context) bool                    // nil keeps anonymous volumes, see WithRemoveAnonymousVolumes
 	nextGraceUntil       func(service string, now time.Time) time.Time // nil holds only for previousReleaseHold
+	workerStableAfter    func(ctx context.Context) time.Duration       // nil retires old workers at once
 	previousReleaseHold  time.Duration                                 // 0 removes the previous release at cutover
 	deployWindows        func(context.Context) deploysafety.Windows    // live override of the timings, see WithDeployWindows
 	restartPolicy        func(context.Context) string                  // stored runtime setting, read per container create
@@ -425,6 +428,12 @@ func WithStorageTargets(s StorageTargetStore) Option {
 // credential would be a worse failure mode than Reconcile erroring.
 func WithRegistryCredentials(s RegistryCredentialStore) Option {
 	return func(ctrl *Controller) { ctrl.registryCreds = s }
+}
+
+// WithRegistryCredentialHostMatch lets a service with no attached credential pull with one saved for
+// its image's registry host. enabled is read per pull; without it matching stays off.
+func WithRegistryCredentialHostMatch(enabled func(context.Context) bool) Option {
+	return func(ctrl *Controller) { ctrl.matchCredentialByHost = enabled }
 }
 
 // WithRegistryPullTokens mints pull-only bearers for built-in registry images while token mode is active.
@@ -722,13 +731,21 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 	if desired.Suspended || c.retainedAsleep(ctx) {
 		// One container listing serves both teardowns: this runs for every
 		// suspended app on every resync.
-		all, err := c.listPrefix(ctx, c.serviceName+"-")
+		listed, err := c.listPrefix(ctx, c.serviceName)
 		if err != nil {
 			err = fmt.Errorf("list containers for %s: %w", c.serviceName, err)
 			return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: remove containers: %w", c.serviceName, err)
 		}
+		// The bare name also matches other services, so keep only this one's replicas and sidecars.
+		all := withNamePrefix(listed, c.serviceName+"-")
 		if err := c.removeContainers(ctx, c.filterStale(all, nil)); err != nil {
 			return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: remove containers: %w", c.serviceName, err)
+		}
+		// Sleep only idles web; workers stop on an operator suspend.
+		if desired.Suspended {
+			if err := c.removeContainers(ctx, c.filterWorkers(listed, nil)); err != nil {
+				return notReady("SuspendFailed", err), fmt.Errorf("application/%s: suspend: %w", c.serviceName, err)
+			}
 		}
 		result := unknownResult("Suspended")
 		if c.retained != nil && desired.Suspended && c.retained.IsRetained(ctx, c.serviceName) {
@@ -787,6 +804,12 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return replicaContainerName(c.serviceName, NameImage(*desired), desired.RestartNonce, i)
 	})
 	c.spreadTargets, c.spreadDesired = targets, desired
+	// Workers live on the primary node only; a node that lost it drops them.
+	if !c.replicaIndexes.holdsPrimary() {
+		if err := c.removeWorkers(ctx, nil); err != nil {
+			return notReady(reasonProcessFailed, err), fmt.Errorf("application/%s: %w", c.serviceName, err)
+		}
+	}
 	c.keptIdx = append(c.keptIdx, c.replicaIndexes.keep...)
 	if c.replicaIndexes.set && len(targets) == 0 {
 		// The plan shrank between the wrapper's read and ours: nothing to run, only retire.
@@ -794,6 +817,15 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 			return notReady("SpreadCleanupFailed", err), fmt.Errorf("application/%s: spread cleanup: %w", c.serviceName, err)
 		}
 		return ready("SpreadCleaned"), nil
+	}
+
+	ps, procs, perr := c.loadProcesses(ctx)
+	if perr != nil {
+		return notReady(reasonProcessStore, perr), fmt.Errorf("application/%s: processes: %w", c.serviceName, perr)
+	}
+	if blocked, berr := c.releaseGate(ctx, ps, procs, desired); blocked != nil {
+		c.reviveLastReady(ctx, targets, desired)
+		return *blocked, berr
 	}
 
 	c.servingImageID = ""
@@ -823,6 +855,12 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		// Recover first so RecordRollout then supersedes the older serving rows.
 		c.recoverRestart(ctx, desired)
 		c.recordRollout(ctx, desired, store.RolloutStateServing, c.servingImageID)
+		if ps != nil {
+			if werr := c.reconcileWorkers(ctx, procs, desired); werr != nil {
+				result = notReady(reasonProcessFailed, werr)
+				err = errors.Join(err, fmt.Errorf("application/%s: %w", c.serviceName, werr))
+			}
+		}
 	} else {
 		c.reviveLastReady(ctx, targets, desired)
 	}
@@ -852,6 +890,9 @@ func (c *Controller) Teardown(ctx context.Context) error {
 		c.dockerAPI.Revoke(c.serviceName)
 	}
 	if err := c.removeStale(ctx, nil); err != nil {
+		return err
+	}
+	if err := c.removeWorkers(ctx, nil); err != nil {
 		return err
 	}
 	return c.removeAllEgressSidecars(ctx)
@@ -1557,13 +1598,11 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		// Survives a control plane restart so the stopped previous release can still be restored.
 		spec.Labels = mergeLabel(spec.Labels, releasedLabelKey, releasedLabelValue(released))
 	}
-	if desired.RegistryCredentialID != "" {
-		auth, err := c.resolveRegistryAuth(ctx, desired.RegistryCredentialID, desired.Image)
-		if err != nil {
-			return fmt.Errorf("resolve registry credential: %w", err)
-		}
-		spec.RegistryAuth = auth
+	auth, err := c.registryAuthForService(ctx, desired)
+	if err != nil {
+		return fmt.Errorf("resolve registry credential: %w", err)
 	}
+	spec.RegistryAuth = auth
 	traceRegistryAuth(ctx, tr, desired, spec.RegistryAuth)
 	if mesh := c.meshDNSFor(desired.NodeID); len(mesh) > 0 {
 		spec.DNS = prependMeshDNS(mesh, spec.DNS)
@@ -2112,6 +2151,9 @@ func (c *Controller) resolveDatabaseField(ctx context.Context, appNodeID, dbName
 	if err != nil {
 		return "", fmt.Errorf("get database %q: %w", dbName, err)
 	}
+	if err := c.checkMaskedCopy(ctx, dbName); err != nil {
+		return "", err
+	}
 	if err := c.checkDatabaseRefBinding(ctx, dbName, instance, desiredDB); err != nil {
 		return "", err
 	}
@@ -2295,6 +2337,9 @@ func (c *Controller) resolveDatabaseURL(ctx context.Context, dbName, engine, hos
 	}
 	if engine == store.EngineDocumentDB {
 		u.RawQuery = database.DocumentDBClientQuery
+	} else if engine == store.EngineMongoDB {
+		// The root user lives in admin, so the database in the path cannot be the auth source.
+		u.RawQuery = "authSource=admin"
 	} else if tlsEnabled {
 		q := url.Values{}
 		q.Set("sslmode", "require")
@@ -2327,6 +2372,26 @@ var StorageEnvKeys = []string{
 	envKeyS3Region,
 	envKeyS3AccessKey,
 	envKeyS3SecretKey,
+}
+
+// registryAuthForService returns the pull auth for desired: its attached credential, or when host
+// matching is on, the oldest stored one for the image's registry host. A nil auth means anonymous.
+func (c *Controller) registryAuthForService(ctx context.Context, desired *store.DesiredService) (*docker.RegistryAuth, error) {
+	id := desired.RegistryCredentialID
+	if id == "" {
+		if c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
+			return nil, nil
+		}
+		cred, err := c.registryCreds.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))
+		if errors.Is(err, store.ErrRegistryCredentialNotFound) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, fmt.Errorf("find registry credential for %q: %w", desired.Image, err)
+		}
+		id = cred.ID
+	}
+	return c.resolveRegistryAuth(ctx, id, desired.Image)
 }
 
 // resolveRegistryAuth resolves credentialID

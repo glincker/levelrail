@@ -123,10 +123,13 @@ func (db *DB) ListComposeApps(ctx context.Context) ([]string, error) {
 	return out, nil
 }
 
-// DeleteComposeRevisions removes every revision of appID.
+// DeleteComposeRevisions removes every revision of appID and its template upgrade runs.
 func (db *DB) DeleteComposeRevisions(ctx context.Context, appID string) error {
 	if _, err := db.ExecContext(ctx, `DELETE FROM compose_revisions WHERE app_id = ?`, appID); err != nil {
 		return fmt.Errorf("store: delete compose revisions for %q: %w", appID, err)
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM template_upgrade_runs WHERE app_id = ?`, appID); err != nil {
+		return fmt.Errorf("store: delete template upgrade runs for %q: %w", appID, err)
 	}
 	return nil
 }

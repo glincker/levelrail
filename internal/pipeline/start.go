@@ -32,6 +32,12 @@ type StartOptions struct {
 	// read it from the environment; it is never interpolated into scripts.
 	Payload            []byte
 	PayloadContentType string
+	// Fork marks a pull request from another repository. Isolation carries an
+	// earlier run's level into a rerun.
+	Fork      bool
+	Isolation string
+	// PRNumber is the pull request the run reports to, 0 otherwise.
+	PRNumber int
 }
 
 // ErrInvalidInput marks a run request the pipeline's declared inputs reject.
@@ -61,6 +67,7 @@ func (e *Engine) Start(ctx context.Context, p store.Pipeline, opt StartOptions) 
 		ID: e.cfg.NewID(), PipelineID: p.ID, AppName: p.AppName, TriggerKind: opt.Trigger, TriggerActor: opt.Actor,
 		Ref: opt.Ref, CommitSHA: opt.SHA, InputsJSON: string(inputsJSON), Definition: p.YAML, CreatedAt: e.cfg.Now(),
 		TriggerPayload: string(opt.Payload), TriggerContentType: opt.PayloadContentType,
+		Isolation: runIsolation(def, opt), PRNumber: opt.PRNumber,
 	}
 	if opt.Hold != "" {
 		run.HoldState, run.HoldReason, run.Reason = store.HoldPending, opt.Hold, holdReason(opt.Hold)
@@ -77,12 +84,25 @@ func (e *Engine) Start(ctx context.Context, p store.Pipeline, opt StartOptions) 
 	if err != nil {
 		return store.PipelineRun{}, fmt.Errorf("pipeline: start %q: %w", p.Name, err)
 	}
+	e.progress(created.ID)
 	e.Nudge()
 	return created, nil
 }
 
 // Cancel flags a run for cancellation and wakes the engine.
 func (e *Engine) Cancel(ctx context.Context, runID string) error {
+	// A second cancel also stops finally blocks.
+	if run, err := e.cfg.Store.GetPipelineRun(ctx, runID); err == nil && run.CancelRequested {
+		jobs, err := e.cfg.Store.ListPipelineJobs(ctx, runID)
+		if err != nil {
+			return err
+		}
+		for _, j := range jobs {
+			if j.Status == store.PipelineStatusRunning {
+				e.abortFinally(j.ID)
+			}
+		}
+	}
 	if err := e.cfg.Store.RequestPipelineRunCancel(ctx, runID); err != nil {
 		return err
 	}
@@ -90,16 +110,15 @@ func (e *Engine) Cancel(ctx context.Context, runID string) error {
 	return nil
 }
 
-// Rerun starts a new run from an earlier one's trigger and inputs, using the
-// pipeline's current definition.
-func (e *Engine) Rerun(ctx context.Context, runID, actor string) (store.PipelineRun, error) {
+// Rerun starts a new run from an earlier one's trigger and inputs. p is the
+// pipeline as the caller was authorized for, so exactly that definition runs.
+func (e *Engine) Rerun(ctx context.Context, runID, actor string, p store.Pipeline) (store.PipelineRun, error) {
 	old, err := e.cfg.Store.GetPipelineRun(ctx, runID)
 	if err != nil {
 		return store.PipelineRun{}, err
 	}
-	p, err := e.cfg.Store.GetPipeline(ctx, old.PipelineID)
-	if err != nil {
-		return store.PipelineRun{}, err
+	if p.ID != old.PipelineID {
+		return store.PipelineRun{}, fmt.Errorf("pipeline: run %q belongs to another pipeline", runID)
 	}
 	var inputs map[string]string
 	_ = json.Unmarshal([]byte(old.InputsJSON), &inputs)
@@ -110,9 +129,12 @@ func (e *Engine) Rerun(ctx context.Context, runID, actor string) (store.Pipeline
 			trig = TriggerAPI
 		}
 	}
+	isolation, prNumber := InheritedTrust(old)
 	return e.Start(ctx, p, StartOptions{
+		Hold:    InheritedHold(old),
 		Trigger: trig, Actor: actor, Ref: old.Ref, SHA: old.CommitSHA, Inputs: inputs,
 		Payload: []byte(old.TriggerPayload), PayloadContentType: old.TriggerContentType,
+		Isolation: isolation, PRNumber: prNumber,
 	})
 }
 

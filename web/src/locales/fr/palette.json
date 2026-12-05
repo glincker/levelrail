@@ -143,6 +143,7 @@
       "nav-functions": "Petites functions qui s'exécutent sans app persistante.",
       "nav-projects": "Regroupez les apps et les environnements par projet.",
       "nav-pipelines": "Promouvez une release à travers des étapes.",
+      "nav-build-server": "Exécutez les pipelines d'un dépôt sans l'héberger.",
       "nav-usage": "Utilisation des ressources et coût par app.",
       "nav-costs": "Explorez les dépenses dans le temps.",
       "nav-approvals": "Déploiements en attente de validation.",
@@ -196,7 +197,8 @@
       "action-mail-backup": "Lance maintenant une sauvegarde de votre serveur de messagerie.",
       "action-mail-webmail": "Ouvre le webmail dans un nouvel onglet.",
       "action-mail-queue": "Ouvre la file des e-mails sortants.",
-      "settings-addons": "Paquets complémentaires installés, comme des langues supplémentaires."
+      "settings-addons": "Paquets complémentaires installés, comme des langues supplémentaires.",
+      "settings-agents": "Identités, jetons et connexion des agents IA."
     },
     "logs": "Logs",
     "deploys": "Deploys",

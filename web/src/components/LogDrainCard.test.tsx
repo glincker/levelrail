@@ -75,3 +75,39 @@ describe('LogDrainCard auth header', () => {
     })
   })
 })
+
+describe('LogDrainCard partial update', () => {
+  const drain = {
+    type: 'http' as const,
+    target: 'https://c.example.com/in',
+    enabled: false,
+    header_name: 'Authorization',
+    header_set: true,
+  }
+
+  async function putAfter(name: RegExp, role: 'button' | 'switch') {
+    const fetchMock = renderCard(drain)
+    await userEvent.setup().click(screen.getByRole(role, { name }))
+    return await waitFor(() => {
+      const put = fetchMock.mock.calls.find(
+        ([, init]) => init?.method === 'PUT',
+      )
+      if (!put) throw new Error('no PUT yet')
+      return {
+        url: put[0] as string,
+        body: JSON.parse(put[1]?.body as string) as unknown,
+      }
+    })
+  }
+
+  it('toggles without resending the stored target', async () => {
+    const put = await putAfter(/log drain enabled/i, 'switch')
+    expect(put.url).toContain('keep_unset=true')
+    expect(put.body).toEqual({ enabled: true })
+  })
+
+  it('saves an untouched form without changing anything', async () => {
+    const put = await putAfter(/^update$/i, 'button')
+    expect(put.body).toEqual({})
+  })
+})

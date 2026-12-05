@@ -55,5 +55,14 @@
     "domains": "管理域名",
     "metrics": "查看指标"
   },
-  "legend": "图例"
+  "legend": "图例",
+  "export": {
+    "trigger": "导出",
+    "copy": "复制 {{format}}",
+    "download": "下载 {{format}}",
+    "copyAll": "复制 {{format}}（所有项目）",
+    "downloadAll": "下载 {{format}}（所有项目）",
+    "copied": "拓扑已复制。",
+    "failed": "无法导出拓扑。"
+  }
 }

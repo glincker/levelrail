@@ -693,6 +693,28 @@
           },
           "description": "Environment variables for this context.",
           "type": "object"
+        },
+        "replicas": {
+          "description": "Replica count for this context, capped by the preview limit.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "resources": {
+          "additionalProperties": false,
+          "description": "Resource overrides for this context, merged per field and capped by the preview limits.",
+          "properties": {
+            "cpu": {
+              "description": "CPU cores.",
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "memory": {
+              "description": "Memory limit, such as 512Mi or 1Gi.",
+              "pattern": "^[0-9]+(Mi|Gi)$",
+              "type": "string"
+            }
+          },
+          "type": "object"
         }
       },
       "type": "object"
@@ -866,6 +888,8 @@
             "redis",
             "mysql",
             "mongodb",
+            "documentdb",
+            "dynamodb",
             "mariadb",
             "keydb",
             "clickhouse",
@@ -978,6 +1002,29 @@
       ],
       "type": "object"
     },
+    "domainHeaderRule": {
+      "additionalProperties": false,
+      "description": "One header rule naming exactly one of set, add or remove.",
+      "properties": {
+        "add": {
+          "description": "Header to add.",
+          "type": "string"
+        },
+        "remove": {
+          "description": "Header to remove.",
+          "type": "string"
+        },
+        "set": {
+          "description": "Header to set.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Header value for set and add. Credentials are refused.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "domainSpec": {
       "additionalProperties": false,
       "properties": {
@@ -985,6 +1032,191 @@
           "description": "Name of the app the domain points to.",
           "minLength": 1,
           "type": "string"
+        },
+        "headers": {
+          "additionalProperties": false,
+          "description": "Header rules. Omit to leave unmanaged; a present section replaces the live one whole.",
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "cors": {
+              "additionalProperties": false,
+              "description": "Answer cross origin requests at the ingress.",
+              "properties": {
+                "credentials": {
+                  "description": "Allow credentials.",
+                  "type": "boolean"
+                },
+                "exposeHeaders": {
+                  "description": "Response headers a browser may read.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "headers": {
+                  "description": "Allowed request headers.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "maxAgeSeconds": {
+                  "description": "Preflight cache lifetime in seconds.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "methods": {
+                  "description": "Allowed methods.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "origins": {
+                  "description": "Allowed origins, or * for any.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "preflight": {
+                  "description": "Answer preflight requests at the ingress.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "origins"
+              ],
+              "type": "object"
+            },
+            "forwardedPrefix": {
+              "description": "Value of X-Forwarded-Prefix sent to the app.",
+              "type": "string"
+            },
+            "hideServer": {
+              "description": "Remove Server and X-Powered-By.",
+              "type": "boolean"
+            },
+            "request": {
+              "description": "Rules applied to requests, in order.",
+              "items": {
+                "$ref": "#/$defs/domainHeaderRule"
+              },
+              "type": "array"
+            },
+            "response": {
+              "description": "Rules applied to responses, in order.",
+              "items": {
+                "$ref": "#/$defs/domainHeaderRule"
+              },
+              "type": "array"
+            },
+            "security": {
+              "additionalProperties": false,
+              "description": "Browser hardening headers.",
+              "properties": {
+                "contentTypeOptions": {
+                  "description": "Send X-Content-Type-Options.",
+                  "type": "boolean"
+                },
+                "frameOptions": {
+                  "description": "X-Frame-Options value.",
+                  "enum": [
+                    "DENY",
+                    "SAMEORIGIN"
+                  ],
+                  "type": "string"
+                },
+                "hsts": {
+                  "description": "Send Strict-Transport-Security.",
+                  "type": "boolean"
+                },
+                "hstsIncludeSubdomains": {
+                  "description": "Apply HSTS to subdomains.",
+                  "type": "boolean"
+                },
+                "hstsMaxAge": {
+                  "description": "HSTS lifetime in seconds.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "permissionsPolicy": {
+                  "description": "Permissions-Policy value.",
+                  "type": "string"
+                },
+                "referrerPolicy": {
+                  "description": "Referrer-Policy value.",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "redirect": {
+          "additionalProperties": false,
+          "description": "Redirect the whole domain. Omit to leave unmanaged.",
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "status": {
+              "description": "Redirect status code.",
+              "enum": [
+                301,
+                302,
+                307,
+                308
+              ],
+              "type": "integer"
+            },
+            "to": {
+              "description": "Absolute http or https URL to send visitors to.",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "redirects": {
+          "additionalProperties": false,
+          "description": "Canonical redirects. Omit to leave unmanaged.",
+          "properties": {
+            "clear": {
+              "description": "Remove this section from the domain. Cannot be combined with other fields.",
+              "type": "boolean"
+            },
+            "forceHttps": {
+              "description": "Redirect HTTP to HTTPS.",
+              "type": "boolean"
+            },
+            "forceHttpsStatus": {
+              "description": "Status of the HTTPS redirect, 308 by default.",
+              "enum": [
+                301,
+                308
+              ],
+              "type": "integer"
+            },
+            "lowercaseHost": {
+              "description": "Redirect mixed case host names to lower case.",
+              "type": "boolean"
+            },
+            "trailingSlash": {
+              "description": "Trailing slash handling.",
+              "enum": [
+                "off",
+                "add",
+                "remove"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
         }
       },
       "required": [
@@ -1003,9 +1235,10 @@
           "type": "array"
         },
         "mode": {
-          "description": "Egress mode; allowlist permits only the listed destinations.",
+          "description": "allowlist permits only the listed destinations; open removes the app's policy. Omit the block to leave it unmanaged.",
           "enum": [
-            "allowlist"
+            "allowlist",
+            "open"
           ]
         }
       },
@@ -1024,6 +1257,12 @@
         },
         "port": {
           "description": "Destination port.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "port_end": {
+          "description": "Closes a port range starting at port.",
           "maximum": 65535,
           "minimum": 1,
           "type": "integer"
@@ -1859,6 +2098,33 @@
       },
       "type": "object"
     },
+    "process": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "description": "Argv run in a container of the service image.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "replicas": {
+          "description": "Container count, 0 stops a worker.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "resources": {
+          "$ref": "#/$defs/resources",
+          "description": "Resource limits for this process."
+        },
+        "timeout": {
+          "description": "Release command time limit, for example 10m.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "projectSpec": {
       "additionalProperties": false,
       "properties": {
@@ -2366,6 +2632,13 @@
           "maximum": 65535,
           "minimum": 1,
           "type": "integer"
+        },
+        "processes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/process"
+          },
+          "description": "Named processes run from this one build: web, release (gates the rollout) and workers.",
+          "type": "object"
         },
         "published_ports": {
           "description": "Ports bound straight on the host, bypassing the proxy (for UDP).",

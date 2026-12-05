@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Share2GlassIcon } from '@thesvg/ui-react'
+import {
+  CheckGlassIcon,
+  CopyGlassIcon,
+  Share2GlassIcon,
+} from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,12 +21,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard'
 import { useIsRoot } from '../../../hooks/useIsRoot'
 import {
   useCreatePrivateNetwork,
   useDeletePrivateNetwork,
   useUpdatePrivateNetwork,
   type PrivateNetwork,
+  type PrivateNetworkMemberNames,
 } from '../../../queries/privateNetworks'
 
 function MemberPicker({
@@ -53,6 +59,75 @@ function MemberPicker({
           {name}
         </Label>
       ))}
+    </div>
+  )
+}
+
+function NameChip({ name }: { name: string }) {
+  const { t } = useTranslation('privateNetworks')
+  const { copied, copy } = useCopyToClipboard()
+  const Icon = copied ? CheckGlassIcon : CopyGlassIcon
+  return (
+    <Button
+      type="button"
+      size="xs"
+      variant="ghost"
+      className="font-mono"
+      aria-label={t('names.copy', { name })}
+      onClick={() => copy(name)}
+    >
+      {name}
+      <Icon size="1.2em" aria-hidden="true" />
+      <span role="status" className="sr-only">
+        {copied ? t('names.copied', { name }) : null}
+      </span>
+    </Button>
+  )
+}
+
+/** Copyable DNS names per member; members without one are listed with the reason. */
+export function MemberDnsNames({
+  members,
+  names = [],
+  remoteApps,
+}: {
+  members: string[]
+  names?: PrivateNetworkMemberNames[]
+  remoteApps: string[]
+}) {
+  const { t } = useTranslation('privateNetworks')
+  const unnamed = members.filter((m) => !names.some((n) => n.app === m))
+  const remote = unnamed.filter((m) => remoteApps.includes(m))
+  const pending = unnamed.filter((m) => !remoteApps.includes(m))
+  const named = names.filter((m) => m.names.length > 0)
+  const withheld = names.flatMap((m) =>
+    (m.withheld ?? []).map((n) => `${n} (${m.app})`),
+  )
+  if (members.length === 0) return null
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      {named.length > 0 ? <span>{t('names.label')}</span> : null}
+      {named.map((m) => (
+        <div
+          key={m.app}
+          role="group"
+          aria-label={t('names.group', { app: m.app })}
+          className="flex flex-wrap items-center divide-x divide-border rounded-md border border-border text-foreground"
+        >
+          {m.names.map((n) => (
+            <NameChip key={n} name={n} />
+          ))}
+        </div>
+      ))}
+      {withheld.length > 0 ? (
+        <span>{t('names.withheld', { names: withheld.join(', ') })}</span>
+      ) : null}
+      {remote.length > 0 ? (
+        <span>{t('names.remote', { apps: remote.join(', ') })}</span>
+      ) : null}
+      {pending.length > 0 ? (
+        <span>{t('names.none', { apps: pending.join(', ') })}</span>
+      ) : null}
     </div>
   )
 }
@@ -126,9 +201,11 @@ function CreateForm({ apps }: { apps: string[] }) {
 function NetworkRow({
   network,
   apps,
+  remoteApps,
 }: {
   network: PrivateNetwork
   apps: string[]
+  remoteApps: string[]
 }) {
   const { t } = useTranslation('privateNetworks')
   const update = useUpdatePrivateNetwork()
@@ -167,6 +244,15 @@ function NetworkRow({
         </div>
       </div>
       <MemberPicker apps={apps} value={members} onChange={setMembers} />
+      {network.default_deny ? (
+        <p className="text-xs text-muted-foreground">{t('names.denied')}</p>
+      ) : (
+        <MemberDnsNames
+          members={network.members}
+          names={network.member_names}
+          remoteApps={remoteApps}
+        />
+      )}
       {dirty ? (
         <Button
           size="sm"
@@ -206,9 +292,11 @@ function NetworkRow({
 export function PrivateNetworksPanel({
   networks,
   apps,
+  remoteApps = [],
 }: {
   networks: PrivateNetwork[]
   apps: string[]
+  remoteApps?: string[]
 }) {
   const { t } = useTranslation('privateNetworks')
   const isRoot = useIsRoot()
@@ -234,6 +322,7 @@ export function PrivateNetworksPanel({
                 key={`${n.id}:${n.members.join()}:${n.default_deny}`}
                 network={n}
                 apps={apps}
+                remoteApps={remoteApps}
               />
             ))}
           </ul>

@@ -15,6 +15,8 @@ func TestSettingTrueIsWeaker(t *testing.T) {
 		{KeyTemplatesCapNetAdmin, `true`, true},
 		{KeyTemplatesCapNetAdmin, `false`, false},
 		{KeyAuditSensitiveReads, `false`, true},
+		{KeyRegistryMatchCredentialsByHost, `true`, true},
+		{KeyRegistryMatchCredentialsByHost, `false`, false},
 	} {
 		if got := svc.WeakensTo(t.Context(), tc.key, raw(tc.val)); got != tc.want {
 			t.Errorf("WeakensTo(%s,%s)=%v want %v", tc.key, tc.val, got, tc.want)

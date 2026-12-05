@@ -11,6 +11,7 @@ export interface DemoInfo {
   analytics?: { provider: string; host: string; token: string }
   gtm?: { id: string }
   stars?: number
+  poll?: { factor: number; minMs: number }
 }
 
 type Listener = () => void

@@ -57,13 +57,32 @@ func envDuration(name string, def time.Duration) time.Duration {
 // startPipelines builds the pipeline engine and scheduler, attaches them to
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
-	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router) {
-	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken}
+	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) {
+	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
 	cfg := pipeline.Config{
-		Store:      db,
-		Actions:    acts,
-		Source:     acts,
-		Placer:     placer,
+		Store:    db,
+		Actions:  acts,
+		Ops:      apiRouter,
+		Source:   acts,
+		Placer:   placer,
+		NodePool: pipelinePoolCheck(db),
+		ForkOnControlPlane: func(ctx context.Context) bool {
+			return acts.settings.Bool(ctx, runtimesettings.KeyPipelineForkControlPlane)
+		},
+		IsLocalNode: func(nodeID string) bool {
+			return nodeID == readLocalNodeID(agentDataDir)
+		},
+		RestrictedPidsLimit: func(ctx context.Context) int64 {
+			return int64(acts.settings.Int(ctx, runtimesettings.KeyPipelineRestrictedPids))
+		},
+		TestReportLimits: func(ctx context.Context) pipeline.TestReportLimits {
+			return pipeline.TestReportLimits{
+				MaxBytes:    int64(acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxBytes)),
+				MaxFiles:    acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFiles),
+				MaxCases:    acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxCases),
+				MaxFailures: acts.settings.Limit(ctx, runtimesettings.KeyPipelineReportMaxFailures),
+			}
+		},
 		RunEnv:     apiRouter.PipelineRunEnv,
 		Logger:     logger,
 		NamePrefix: b.ShortName,
@@ -79,10 +98,14 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		MaxLogLines:     envInt("APP_PIPELINE_MAX_LOG_LINES", 0),
 		StepTimeout:     envDuration("APP_PIPELINE_STEP_TIMEOUT", 0),
 		JobTimeout:      envDuration("APP_PIPELINE_JOB_TIMEOUT", 0),
+		FinallyLimit: func(ctx context.Context) time.Duration {
+			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineFinallyTimeout)
+		},
 		ApprovalTimeout: envDuration("APP_PIPELINE_APPROVAL_TIMEOUT", 0),
 		KeepRuns:        envInt("APP_PIPELINE_KEEP_RUNS", 0),
 		MaxInputBytes:   envInt("APP_PIPELINE_INPUT_MAX_BYTES", 0),
 		Reporter:        apiRouter.PipelineStatusReporter(),
+		Progress:        apiRouter.PipelineProgress(),
 		ReportTimeout:   envDuration("APP_GIT_STATUS_TIMEOUT", 0),
 	}
 	apiRouter.SetForgeDeployments(db)
@@ -142,6 +165,7 @@ type pipelineActions struct {
 	// when the app has no stored deploy token, so a private repo connected
 	// through the app syncs and builds without a separate PAT.
 	appToken func(ctx context.Context, app, repoURL string) string
+	settings *runtimesettings.Service // nil serves env then default
 }
 
 func (a *pipelineActions) RepoInfo(ctx context.Context, app string) (string, string, error) {
@@ -290,10 +314,13 @@ func (a *pipelineActions) gated(ctx context.Context, service string) (bool, erro
 	return status.Frozen, nil
 }
 
-func (a *pipelineActions) push(ctx context.Context, service, image, strategy string, log func(string)) (store.DesiredService, error) {
+func (a *pipelineActions) push(ctx context.Context, service, image, strategy string, log func(string), prep ...func(store.DesiredService) store.DesiredService) (store.DesiredService, error) {
 	svc, err := a.db.GetDesiredService(ctx, service)
 	if err != nil {
 		return store.DesiredService{}, fmt.Errorf("load service %q: %w", service, err)
+	}
+	if svc.BuildOnly() {
+		return store.DesiredService{}, fmt.Errorf("deploy to %q: %w", service, store.ErrBuildOnly)
 	}
 	if err := a.protectedCheck(ctx, svc); err != nil {
 		return store.DesiredService{}, err
@@ -319,6 +346,9 @@ func (a *pipelineActions) push(ctx context.Context, service, image, strategy str
 		return store.DesiredService{}, &deploy.FrozenError{Status: status}
 	}
 	log(fmt.Sprintf("deploying %s to %s", service, image))
+	for _, p := range prep {
+		*svc = p(*svc)
+	}
 	return deploy.ImageTrigger{
 		Store: a.db, Nudger: a.nudger, Resolver: a.resolver, Ordered: a.db, Sequencer: a.db,
 		Logger: a.logger, Source: store.DeployAttemptSourceImage, Automatic: true, Locks: a.db,
@@ -376,6 +406,9 @@ func (a *pipelineActions) Promote(ctx context.Context, from, to string, log func
 	if err != nil {
 		return "", fmt.Errorf("load source service %q: %w", from, err)
 	}
+	if err := a.promoteSoakGate(ctx, from); err != nil {
+		return "", err
+	}
 	image, undo, err := a.bindingPromote(ctx, src, to)
 	if err != nil {
 		return "", err
@@ -385,6 +418,23 @@ func (a *pipelineActions) Promote(ctx context.Context, from, to string, log func
 		return "", err
 	}
 	return image, nil
+}
+
+// promoteSoakGate applies the same minimum healthy time as the API promote;
+// a pipeline step has no override.
+func (a *pipelineActions) promoteSoakGate(ctx context.Context, from string) error {
+	required := api.PromoteSoakRequired(ctx, a.settings)
+	if required < time.Second {
+		return nil
+	}
+	s, err := api.EvaluatePromoteSoak(ctx, a.db, from, required, time.Now())
+	if err != nil {
+		return fmt.Errorf("check promotion soak: %w", err)
+	}
+	if s.RemainingSeconds > 0 {
+		return errors.New(s.Message(from))
+	}
+	return nil
 }
 
 // bindingPromote swaps the tag for the source's digest pinned release ref and
@@ -461,7 +511,10 @@ func (a *pipelineActions) Rollback(ctx context.Context, service string, log func
 			}
 		}
 	}
-	if _, err := a.push(ctx, service, image, "", log); err != nil {
+	withProcesses := func(s store.DesiredService) store.DesiredService {
+		return deploy.RollbackProcesses(s, attempts, attempt.ID, image)
+	}
+	if _, err := a.push(ctx, service, image, "", log, withProcesses); err != nil {
 		undo()
 		return "", err
 	}

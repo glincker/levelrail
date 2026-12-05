@@ -68,6 +68,9 @@ type databaseResource struct {
 	ResourcesAppliedLive bool `json:"resources_applied_live,omitempty"`
 	// Suspended is response-only; set it via POST .../stop and .../start.
 	Suspended bool `json:"suspended,omitempty"`
+	// BackupSkippedAt and BackupSkipReason are response-only: the last scheduled backup that was not attempted.
+	BackupSkippedAt  string `json:"backup_skipped_at,omitempty"`
+	BackupSkipReason string `json:"backup_skip_reason,omitempty"`
 	// TLSEnabled is computed on read and not settable, since TLS activates automatically at creation.
 	TLSEnabled bool `json:"tls_enabled,omitempty"`
 	// TLS and Auth are request-only create options for Redis, Valkey and KeyDB:
@@ -97,6 +100,8 @@ func toDatabaseResource(d store.DesiredDatabase) databaseResource {
 		PublicBindAddress:   d.PublicBindAddress,
 		Resources:           d.Resources,
 		Suspended:           d.Suspended,
+		BackupSkippedAt:     d.BackupSkippedAt,
+		BackupSkipReason:    d.BackupSkipReason,
 		PoolerEnabled:       d.PoolerEnabled,
 		PoolerPoolSize:      d.PoolerPoolSize,
 		PoolerMaxClientConn: d.PoolerMaxClientConn,
@@ -192,10 +197,10 @@ func validateDatabaseIdentity(d databaseResource) error {
 		// A registry parse failure is a build-time invariant, so it is an error rather than treating every engine as valid.
 		return fmt.Errorf("check supported database engines: %w", err)
 	}
-	if !supported || (d.Engine == store.EngineDocumentDB && !experimental.Enabled(experimental.DocumentDB)) || (d.Engine == store.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB)) {
+	if !supported || (d.Engine == store.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB)) {
 		return errors.New("unsupported engine")
 	}
-	return nil
+	return spec.CheckDatabaseNameForEngine(d.Engine, d.Name)
 }
 
 // handleListDatabases batches status and TLS lookups, avoiding a query per database.

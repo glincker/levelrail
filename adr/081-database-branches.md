@@ -71,12 +71,14 @@ Indexes on `(root_name)`, `(parent_name)`, `(state, expires_at)`, `(preview_envi
 
 ### Engine mapping
 
+Anonymized branches are not available on any engine yet; the column records what is planned.
+
 | Engine | full live | pitr | schema | anonymized | fast path | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Postgres | yes, `pg_dump` (one repeatable read snapshot by design) | after F08 | `pg_dump --schema-only` | yes, COPY stream | yes | roles are not in a single database dump; branch gets its own owner role |
-| MySQL | yes, `mysqldump --single-transaction --routines --triggers --events` | yes (exists) | `--no-data` | yes, INSERT stream | yes, InnoDB crash recovery | non InnoDB tables are not consistent under `--single-transaction`; the dialog warns when any exist |
-| MariaDB | yes, `mariadb-dump --single-transaction ...` | yes (exists) | `--no-data` | yes | yes | same Aria and MyISAM warning |
-| MongoDB | yes, `mongodump --archive --oplog` | no | collections, indexes, validators, no documents | yes, BSON stream | yes, WiredTiger journal | `--oplog` needs a replica set; a standalone parent falls back to a dump without it and the branch records `consistency=best_effort` |
+| Postgres | yes, `pg_dump` (one repeatable read snapshot by design) | after F08 | `pg_dump --schema-only` | not yet (planned: COPY stream) | yes | roles are not in a single database dump; branch gets its own owner role |
+| MySQL | yes, `mysqldump --single-transaction --routines --triggers --events` | yes (exists) | `--no-data` | not yet (planned: INSERT stream) | yes, InnoDB crash recovery | non InnoDB tables are not consistent under `--single-transaction`; the dialog warns when any exist |
+| MariaDB | yes, `mariadb-dump --single-transaction ...` | yes (exists) | `--no-data` | not yet | yes | same Aria and MyISAM warning |
+| MongoDB | yes, `mongodump --archive --oplog` | no | collections, indexes, validators, no documents | not yet (planned: BSON stream) | yes, WiredTiger journal | `--oplog` needs a replica set; a standalone parent falls back to a dump without it and the branch records `consistency=best_effort` |
 | Redis, KeyDB, Valkey | yes, `--rdb -` (point in time by the engine) | no | no, there is no schema | no | yes | anonymization refused: keys and values have no declared structure to target safely |
 | Dragonfly | yes, its own snapshot path | no | no | no | no | snapshot format differs, fast path not attempted |
 | ClickHouse | no | no | no | no | no | backup exists but restore into a fresh server is not proven; refused with that reason |

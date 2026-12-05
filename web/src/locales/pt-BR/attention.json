@@ -54,7 +54,7 @@
     "dismissed": "Dispensado. O log de auditoria mantém o registro.",
     "viewAudit": "Ver entradas de auditoria",
     "emptyTitle": "Nenhum login da CLI pendente",
-    "emptyBody": "Execute levelrail-cli auth login --device em um terminal e o código aparece aqui."
+    "emptyBody": "Execute {{cliName}} auth login --device em um terminal e o código aparece aqui."
   },
   "panel": {
     "title": "Requer atenção",

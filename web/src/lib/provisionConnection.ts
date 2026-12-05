@@ -9,6 +9,7 @@ const ENGINE_PORTS: Record<string, { port: number; scheme: string }> = {
   mysql: { port: 3306, scheme: 'mysql' },
   mariadb: { port: 3306, scheme: 'mysql' },
   mongodb: { port: 27017, scheme: 'mongodb' },
+  documentdb: { port: 10260, scheme: 'mongodb' },
   redis: { port: 6379, scheme: 'redis' },
   valkey: { port: 6379, scheme: 'redis' },
   keydb: { port: 6379, scheme: 'redis' },

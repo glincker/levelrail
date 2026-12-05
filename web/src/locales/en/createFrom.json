@@ -1,0 +1,25 @@
+{
+  "project": {
+    "actions": "Create in this project",
+    "newApp": "New app",
+    "newDatabase": "New database",
+    "template": "Deploy a template",
+    "emptyTitle": "This project is empty",
+    "emptyDescription": "Create an app or database here. The project is already selected."
+  },
+  "picker": {
+    "label": "Project",
+    "none": "No project",
+    "failed": "Deployed, but not filed under the project"
+  },
+  "connect": {
+    "title": "Connect to {{name}}",
+    "dismiss": "Dismiss",
+    "app": "From an app",
+    "appHint": "Link it and the connection string is injected",
+    "computer": "From this computer",
+    "computerHint": "Tunnel or public address, with the password",
+    "code": "From code",
+    "codeHint": "Copy snippets for your language"
+  }
+}

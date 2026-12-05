@@ -1,0 +1,40 @@
+{
+  "title_one": "{{count}} application a une mise à niveau de modèle",
+  "title_many": "{{count}} applications ont une mise à niveau de modèle",
+  "title_other": "{{count}} applications ont une mise à niveau de modèle",
+  "upToDate": "Les applications issues de modèles sont à jour",
+  "listLabel": "Applications avec une mise à niveau de modèle",
+  "upgrade": "Mettre à niveau",
+  "upgradeApp": "Mettre à niveau {{app}}",
+  "bulk_one": "Mettre à niveau {{count}} application à faible risque",
+  "bulk_many": "Mettre à niveau {{count}} applications à faible risque",
+  "bulk_other": "Mettre à niveau {{count}} applications à faible risque",
+  "bulkTitle": "Mettre à niveau les applications à faible risque ?",
+  "bulkBody": "Chaque version est surveillée et annulée en cas d’échec. Les applications sans sauvegarde récente de leurs volumes sont refusées.",
+  "willUpgrade": "{{app}} : sera mise à niveau",
+  "willSkip": "{{app}} : pas de mise à niveau. {{reason}}",
+  "starting": "Démarrage",
+  "bulkStarted_one": "{{count}} mise à niveau démarrée",
+  "bulkStarted_many": "{{count}} mises à niveau démarrées",
+  "bulkStarted_other": "{{count}} mises à niveau démarrées",
+  "recent": "Dernières mises à niveau",
+  "showAll": "Tout afficher ({{count}})",
+  "showFewer": "Afficher moins",
+  "dismiss": "Fermer",
+  "planUnavailable": "{{app}} ne peut pas être mise à niveau pour le moment. Ouvrez l’application pour les détails.",
+  "loadFailed": "Impossible de charger les mises à niveau de modèles : {{message}}",
+  "risk": {
+    "none": "Aucun changement",
+    "low": "Risque faible",
+    "medium": "Risque moyen",
+    "high": "Risque élevé"
+  },
+  "state": {
+    "watching": "Mise à niveau en cours",
+    "succeeded": "Réussie",
+    "rolled_back": "Annulée",
+    "rollback_failed": "Annulation refusée",
+    "refused": "Refusée",
+    "interrupted": "Interrompue"
+  }
+}

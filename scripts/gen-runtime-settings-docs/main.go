@@ -22,8 +22,8 @@ import (
 const (
 	pagePath    = "docs/runtime-settings.md"
 	envPath     = "docs/environment-variables.md"
-	markerStart = "<!-- runtime-settings:start -->"
-	markerEnd   = "<!-- runtime-settings:end -->"
+	markerStart = "{/* runtime-settings:start */}"
+	markerEnd   = "{/* runtime-settings:end */}"
 )
 
 var categoryOrder = []runtimesettings.Category{
@@ -117,7 +117,14 @@ func titleOf(c runtimesettings.Category) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
-func esc(s string) string { return strings.ReplaceAll(strings.TrimSpace(s), "|", `\|`) }
+func esc(s string) string {
+	// The docs site reads these pages as MDX, where a bare angle bracket outside code starts a tag.
+	parts := strings.Split(strings.ReplaceAll(strings.TrimSpace(s), "|", `\|`), "`")
+	for i := 0; i < len(parts); i += 2 {
+		parts[i] = strings.ReplaceAll(parts[i], "<", "&lt;")
+	}
+	return strings.Join(parts, "`")
+}
 
 func defaultText(d runtimesettings.Definition) string {
 	if d.Default == "" {

@@ -1,3 +1,4 @@
+import { useDatabase } from '../../queries/databases'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PasswordRotationCard } from './PasswordRotationCard'
@@ -37,6 +38,7 @@ function CredentialsSourceCard() {
 /** CredentialsPanel is the database Credentials page: the platform credential, its source and rotation. */
 export function CredentialsPanel({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('dbNav')
+  const { data: database } = useDatabase(databaseName)
   return (
     <div className="space-y-4">
       <div>
@@ -49,7 +51,10 @@ export function CredentialsPanel({ databaseName }: { databaseName: string }) {
       </div>
       <CredentialsSourceCard />
       <RevealCredentialCard databaseName={databaseName} />
-      <PasswordRotationCard databaseName={databaseName} />
+      <PasswordRotationCard
+        databaseName={databaseName}
+        engine={database.engine}
+      />
     </div>
   )
 }

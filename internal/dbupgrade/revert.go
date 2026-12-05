@@ -25,7 +25,8 @@ func RevertPlan(imageRevert bool, snapshot, backupID string) []string {
 }
 
 func (r *Runner) imageRevert(engine string) bool {
-	if r.Catalog == nil {
+	// An older DocumentDB release cannot write to an upgraded volume, whatever a refreshed catalog says.
+	if r.Catalog == nil || engine == store.EngineDocumentDB {
 		return false
 	}
 	ec, ok := r.Catalog.Engine(engine)

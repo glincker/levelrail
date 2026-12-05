@@ -17,6 +17,7 @@ import (
 
 	"filippo.io/age"
 
+	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/vmruntime"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
 )
@@ -55,10 +56,10 @@ func (e *vmEnv) requireRunning(ctx context.Context) error {
 		return err
 	}
 	if inst == nil {
-		return errors.New("no VM found; run `levelrail vm init`")
+		return errors.New("no VM found; run `" + brand.DefaultClientCommand() + " vm init`")
 	}
 	if inst.Status != "Running" {
-		return errors.New("the VM is not running; run `levelrail vm start`")
+		return errors.New("the VM is not running; run `" + brand.DefaultClientCommand() + " vm start`")
 	}
 	return nil
 }

@@ -30,6 +30,9 @@ func (db *DB) AppendEgressDryRun(ctx context.Context, recs []EgressDryRunRecord)
 			r.App, r.QName, r.Reason, formatTime(r.SeenAt)); err != nil {
 			return fmt.Errorf("store: append egress dry run: %w", err)
 		}
+		if err := countEgressDryRunName(ctx, tx, r); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }
@@ -55,9 +58,12 @@ func (db *DB) ListEgressDryRun(ctx context.Context, app string, limit int) ([]Eg
 	return out, rows.Err()
 }
 
-// SweepEgressDryRun deletes rows older than cutoff, then trims the table to its newest maxRows.
-// It returns how many rows were removed.
+// SweepEgressDryRun deletes rows older than cutoff, then trims the log and the name counters to maxRows each.
+// It returns how many log rows were removed.
 func (db *DB) SweepEgressDryRun(ctx context.Context, cutoff time.Time, maxRows int) (int64, error) {
+	if err := db.sweepEgressDryRunNames(ctx, cutoff, maxRows); err != nil {
+		return 0, err
+	}
 	res, err := db.ExecContext(ctx, `DELETE FROM egress_dryrun_log WHERE seen_at < ?`, formatTime(cutoff))
 	if err != nil {
 		return 0, fmt.Errorf("store: sweep egress dry run by age: %w", err)

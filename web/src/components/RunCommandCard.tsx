@@ -16,9 +16,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
+import { toast } from '@/components/ui/toast'
 
 // Whitespace split with simple quote grouping, no shell semantics: the
 // server runs the argv directly, as the CLI's apps run does.
@@ -43,11 +45,14 @@ export function RunCommandCard({
   const [line, setLine] = useState('')
   const [service, setService] = useState(services?.[0] ?? '')
   const [timeout, setTimeoutSeconds] = useState('')
+  const [confirmCancel, setConfirmCancel] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
   const {
     run,
     cancel,
     history,
     job,
+    otherRunning,
     startError,
     startForbidden,
     pollError,
@@ -62,6 +67,23 @@ export function RunCommandCard({
     e.preventDefault()
     if (argv.length === 0 || running) return
     run(target, argv, Number(timeout) || 0)
+  }
+
+  const onCancelConfirmed = async () => {
+    setCancelling(true)
+    try {
+      await cancel()
+      toast.add({ title: t('cancelRequested'), type: 'success' })
+    } catch (err) {
+      toast.add({
+        title: t('cancelFailed'),
+        description: err instanceof Error ? err.message : String(err),
+        type: 'error',
+      })
+    } finally {
+      setCancelling(false)
+      setConfirmCancel(false)
+    }
   }
 
   const error = startForbidden ? t('accessRule') : (startError ?? pollError)
@@ -140,7 +162,7 @@ export function RunCommandCard({
             <Button
               type="button"
               variant="outline"
-              onClick={() => void cancel()}
+              onClick={() => setConfirmCancel(true)}
               className="sm:self-start sm:mt-6"
             >
               <SquareGlassIcon className="size-5" data-icon="inline-start" />
@@ -149,10 +171,30 @@ export function RunCommandCard({
           ) : null}
         </form>
 
+        <ConfirmDialog
+          open={confirmCancel && running}
+          onOpenChange={setConfirmCancel}
+          title={t('cancelTitle')}
+          description={t('cancelBody')}
+          confirmLabel={t('cancelConfirm')}
+          cancelLabel={t('keepRunning')}
+          tone="destructive"
+          pending={cancelling}
+          onConfirm={() => void onCancelConfirmed()}
+        />
+
         <div aria-live="polite">
           {error ? (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          ) : null}
+
+          {otherRunning > 0 ? (
+            <Alert variant="warning" className="mb-2">
+              <AlertDescription>
+                {t('otherRunning', { count: otherRunning })}
+              </AlertDescription>
             </Alert>
           ) : null}
 

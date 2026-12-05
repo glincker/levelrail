@@ -26,6 +26,7 @@
     "With repeat above 1 every run is kept and listed; nothing is averaged or dropped."
   ],
   "caveats": [
+    "BuildAndMarshalRoutesConfig rebaselined on go1.27.4: encoding/json (json/v2) copies each struct held in an interface, two extra allocations per route handler pair, with identical output bytes. go1.26.10 does not.",
     "NOT Linux production numbers: the host is darwin and Docker runs inside a virtual machine, so container, network and disk paths differ from a Linux server.",
     "Load generator and system under test share one machine, so they compete for CPU and the figures are a floor for throughput and a ceiling for latency.",
     "The control plane is an in-process slice, not the shipped binary under systemd, and there is one node: nothing here covers multi-node, zones or a real network.",
@@ -284,10 +285,10 @@
       "request_errors": 0,
       "assertions": null,
       "metrics": {
-        "allocs_op": 97,
-        "b_op": 11347,
+        "allocs_op": 119,
+        "b_op": 14688,
         "json-bytes": 2463,
-        "ns_op": 9413
+        "ns_op": 16538
       },
       "ran_at": "2026-11-07T19:50:25.369704Z",
       "duration_ms": 0
@@ -303,10 +304,10 @@
       "request_errors": 0,
       "assertions": null,
       "metrics": {
-        "allocs_op": 463,
-        "b_op": 83170,
+        "allocs_op": 665,
+        "b_op": 117310,
         "json-bytes": 20373,
-        "ns_op": 60287
+        "ns_op": 122003
       },
       "ran_at": "2026-11-07T19:50:25.369704Z",
       "duration_ms": 0
@@ -322,10 +323,10 @@
       "request_errors": 0,
       "assertions": null,
       "metrics": {
-        "allocs_op": 2068,
-        "b_op": 398657,
+        "allocs_op": 3071,
+        "b_op": 580506,
         "json-bytes": 101573,
-        "ns_op": 282383
+        "ns_op": 557913
       },
       "ran_at": "2026-11-07T19:50:25.369704Z",
       "duration_ms": 0
@@ -341,10 +342,10 @@
       "request_errors": 0,
       "assertions": null,
       "metrics": {
-        "allocs_op": 8079,
-        "b_op": 1879177,
+        "allocs_op": 12083,
+        "b_op": 2696140,
         "json-bytes": 410073,
-        "ns_op": 1129519
+        "ns_op": 2238470
       },
       "ran_at": "2026-11-07T19:50:25.369704Z",
       "duration_ms": 0

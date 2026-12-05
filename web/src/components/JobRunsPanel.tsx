@@ -29,6 +29,7 @@ import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { useJobRun, useJobRuns } from '../queries/scheduledTasks'
 import type { JobRun, ScheduledTaskRunStatus } from '../types/scheduledTasks'
 import { JobStatusBadge } from './JobStatusBadge'
+import { activeClient } from '../lib/cliCommand'
 
 const STATUSES: ScheduledTaskRunStatus[] = [
   'running',
@@ -140,7 +141,7 @@ function RunLogsDialog({ appName, run }: { appName: string; run: JobRun }) {
               {t('history.driverLog', { path: data.driver_log_path })}
             </p>
             <CodeBlock
-              code={`levelrail-cli apps exec ${appName} -- cat ${data.driver_log_path}`}
+              code={`${activeClient()} apps exec ${appName} -- cat ${data.driver_log_path}`}
               wrap
             />
           </div>

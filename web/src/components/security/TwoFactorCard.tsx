@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -39,6 +39,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+
+// Loaded on demand: only an open codes step needs it, and the account route is near its budget.
+const RecoveryCodesStep = lazy(async () => ({
+  default: (await import('./RecoveryCodesStep')).RecoveryCodesStep,
+}))
 
 // Reads GET /api/v1/auth/2fa (works with no master key configured) and
 // branches into either the enable flow or the enabled-state actions.
@@ -99,9 +104,10 @@ export function TwoFactorCard() {
             <p className="text-sm text-muted-foreground">
               {t('accountPage.twoFactor.disabledHint')}
             </p>
-            <EnableTwoFactorDialog />
           </>
         ) : null}
+        {/* Stays mounted after enabling, or the status refetch drops the codes. */}
+        {status ? <EnableTwoFactorDialog enabled={status.enabled} /> : null}
       </CardContent>
     </Card>
   )
@@ -143,43 +149,12 @@ function CopyableValue({ value, label }: { value: string; label: string }) {
   )
 }
 
-function RecoveryCodeGrid({ codes }: { codes: string[] }) {
-  const { t } = useTranslation('settings')
-  const { copied, copy } = useCopyToClipboard()
-  return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2 rounded-lg border border-input bg-muted/50 p-3 break-all font-mono text-xs">
-        {codes.map((code) => (
-          <span key={code}>{code}</span>
-        ))}
-      </div>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        onClick={() => {
-          copy(codes.join('\n'))
-        }}
-      >
-        {copied ? (
-          <CheckGlassIcon size="1.4em" />
-        ) : (
-          <CopyGlassIcon size="1.4em" />
-        )}
-        {copied
-          ? t('accountPage.twoFactor.copied')
-          : t('accountPage.twoFactor.copyAll')}
-      </Button>
-    </div>
-  )
-}
-
 // The enable flow is two steps in one dialog: setup (show the secret,
 // collect a confirming code) then, on success, the recovery codes
 // (shown exactly once, per handleConfirmTwoFactor's own contract).
 // Opening the dialog calls setup immediately rather than waiting for a
 // second click, since there is nothing else to configure first.
-function EnableTwoFactorDialog() {
+function EnableTwoFactorDialog({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation('settings')
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<'setup' | 'recovery-codes'>('setup')
@@ -188,7 +163,19 @@ function EnableTwoFactorDialog() {
   const setup = useSetupTwoFactor()
   const confirm = useConfirmTwoFactor()
 
+  const [closeWarning, setCloseWarning] = useState(false)
+
+  // Escape, outside click and X only warn here: the codes are shown once.
+  function requestOpenChange(next: boolean) {
+    if (!next && step === 'recovery-codes' && !closeWarning) {
+      setCloseWarning(true)
+      return
+    }
+    handleOpenChange(next)
+  }
+
   function handleOpenChange(next: boolean) {
+    setCloseWarning(false)
     setOpen(next)
     if (next) {
       setStep('setup')
@@ -211,11 +198,13 @@ function EnableTwoFactorDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>
-        <LockGlassIcon size="1.4em" />
-        {t('accountPage.twoFactor.enable')}
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={requestOpenChange}>
+      {enabled ? null : (
+        <DialogTrigger render={<Button />}>
+          <LockGlassIcon size="1.4em" />
+          {t('accountPage.twoFactor.enable')}
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         {step === 'setup' ? (
           <>
@@ -320,17 +309,16 @@ function EnableTwoFactorDialog() {
                 {t('accountPage.twoFactor.recoveryBody')}
               </DialogDescription>
             </DialogHeader>
-            <RecoveryCodeGrid codes={recoveryCodes} />
-            <DialogFooter>
-              <Button
-                type="button"
-                onClick={() => {
+            <Suspense fallback={<CardLoading rows={2} />}>
+              <RecoveryCodesStep
+                codes={recoveryCodes}
+                closeWarning={closeWarning}
+                confirmLabel={t('accountPage.twoFactor.saved')}
+                onClose={() => {
                   handleOpenChange(false)
                 }}
-              >
-                {t('accountPage.twoFactor.saved')}
-              </Button>
-            </DialogFooter>
+              />
+            </Suspense>
           </>
         )}
       </DialogContent>
@@ -350,7 +338,19 @@ function RegenerateRecoveryCodesDialog() {
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([])
   const regenerate = useRegenerateRecoveryCodes()
 
+  const [closeWarning, setCloseWarning] = useState(false)
+
+  // Escape, outside click and X only warn here: the codes are shown once.
+  function requestOpenChange(next: boolean) {
+    if (!next && step === 'recovery-codes' && !closeWarning) {
+      setCloseWarning(true)
+      return
+    }
+    handleOpenChange(next)
+  }
+
   function handleOpenChange(next: boolean) {
+    setCloseWarning(false)
     setOpen(next)
     if (next) {
       setStep('confirm')
@@ -371,7 +371,7 @@ function RegenerateRecoveryCodesDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={requestOpenChange}>
       <DialogTrigger render={<Button variant="outline" />}>
         <KeyGlassIcon size="1.4em" />
         {t('accountPage.twoFactor.regenerate')}
@@ -442,17 +442,16 @@ function RegenerateRecoveryCodesDialog() {
                 {t('accountPage.twoFactor.regeneratedBody')}
               </DialogDescription>
             </DialogHeader>
-            <RecoveryCodeGrid codes={recoveryCodes} />
-            <DialogFooter>
-              <Button
-                type="button"
-                onClick={() => {
+            <Suspense fallback={<CardLoading rows={2} />}>
+              <RecoveryCodesStep
+                codes={recoveryCodes}
+                closeWarning={closeWarning}
+                confirmLabel={t('accountPage.twoFactor.done')}
+                onClose={() => {
                   handleOpenChange(false)
                 }}
-              >
-                {t('accountPage.twoFactor.done')}
-              </Button>
-            </DialogFooter>
+              />
+            </Suspense>
           </>
         )}
       </DialogContent>

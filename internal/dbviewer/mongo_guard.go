@@ -16,6 +16,9 @@ import (
 // typed Mongo requests below reach it.
 const DialectMongo Dialect = "mongodb"
 
+// DialectDocumentDB marks a DocumentDB target. It has no read-only user, so the guard below is the only write barrier.
+const DialectDocumentDB Dialect = "documentdb"
+
 // MongoOp is one allow-listed read operation.
 type MongoOp string
 

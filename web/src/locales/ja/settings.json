@@ -534,7 +534,14 @@
       "cleared": "{{email}} は現在のパスワードでサインインできます。"
     },
     "pendingCount_one": "{{count}} pending",
-    "pendingCount_other": "{{count}} pending"
+    "pendingCount_other": "{{count}} pending",
+    "twoFactorReset": {
+      "title": "二要素認証をリセット",
+      "body": "{{email}} の認証アプリとリカバリーコードを削除し、すべてサインアウトします。",
+      "confirm": "リセットする",
+      "stepUp": "二要素認証をリセットするには本人確認が必要です",
+      "done": "{{email}} の二要素認証をリセットしました"
+    }
   },
   "accountPage": {
     "title": "アカウント",
@@ -706,7 +713,9 @@
       "useAuthCode": "認証コードを使用",
       "useRecoveryCode": "リカバリーコードを使用",
       "disableAction": "無効にする",
-      "disabling": "無効にしています..."
+      "disabling": "無効にしています...",
+      "download": "ダウンロード",
+      "closeWarning": "これらのコードは二度と表示されません。コピーかダウンロードをしてから、もう一度閉じてください。"
     },
     "photo": {
       "upload": "Upload photo",
@@ -954,6 +963,11 @@
     }
   },
   "cliAccessPage": {
+    "steps": {
+      "install": {
+        "alias": "{{cliName}} は短縮名です。{{cliLongName}} も使えます。"
+      }
+    },
     "server": {
       "title": "このサーバー",
       "body": "CLIはログイン時にこのIDを固定し、ほかのサーバーにはトークンを送りません。フィンガープリントをCLIの表示と照合してください。",
@@ -1167,7 +1181,9 @@
       "drilling": "ドリル実行中...",
       "drillOk": "「{{name}}」は復元ドリルに合格しました。",
       "drillFailed": "「{{name}}」は復元ドリルに失敗しました。",
-      "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。"
+      "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。",
+      "drillDeleteAllowedTitle": "「{{name}}」: この認証情報はバックアップを削除できます",
+      "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。"
     }
   },
   "localBackupStatus": {
@@ -1181,5 +1197,59 @@
     "floorValue": "{{mb}} MB",
     "never": "なし",
     "none": "なし"
+  },
+  "agentsPage": {
+    "connector": {
+      "title": "AI エージェントを接続",
+      "description": "3 つの手順: ツールを選び、制限付きトークンを作成し、接続を確認します。",
+      "client": "クライアントを選ぶ",
+      "token": "制限付きトークンを作成",
+      "connected": "接続を確認",
+      "mode": "ツールモード",
+      "tools": "ツール",
+      "cost": "推定トークン数",
+      "use": "用途",
+      "config": "MCP 設定",
+      "command": "CLI コマンド",
+      "orCli": "または CLI でファイルを作成:",
+      "compare": "モードを比較",
+      "agentName": "エージェント名",
+      "scope": "トークンの権限",
+      "create": "トークンを作成",
+      "creating": "作成中...",
+      "once": "今すぐコピーしてください。トークンは一度だけ表示されます。",
+      "exportLabel": "トークン変数を設定",
+      "createFirst": "先に手順 2 でトークンを作成してください。",
+      "waiting": "このトークンの最初のリクエストを待っています。クライアントを起動してアプリ一覧を依頼してください。",
+      "seen": "接続しました。トークンの最終使用",
+      "revoked": "このトークンは失効しました。"
+    },
+    "access": {
+      "level": "AI 制御: {{level}}。",
+      "off": "AI 制御を有効にするまで、エージェントのリクエストは拒否されます。",
+      "observeOnly": "このレベルは読み取りのみのため、このトークンの変更は拒否されます。",
+      "change": "レベルを変更"
+    }
+  },
+  "iacEstimate": {
+    "title": "見積もり",
+    "verdict": {
+      "fits": "収まる",
+      "does_not_fit": "収まらない",
+      "unknown": "判定不可"
+    },
+    "added": "追加: CPU {{cpu}}m、メモリ {{memory}}",
+    "nodes": "配置先: {{names}}",
+    "perMonth": "月額 {{amount}}",
+    "fromTo": "{{before}} から {{after}}",
+    "unsized": "サイズ未定 (CPU とメモリの上限なし): {{names}}",
+    "note": "請求額ではなく見積もりです。宣言された上限と参考料金、簡易的な容量確認に基づきます。"
+  },
+  "gitConnection": {
+    "permissions": {
+      "title": "新しい権限の承認が必要です",
+      "body": "パイプラインのチェック実行には checks、プルリクエストのコメントには pull requests の書き込み権限が必要です。以前に登録した App では GitHub で追加し、各インストールで承認してください。",
+      "docs": "承認方法"
+    }
   }
 }

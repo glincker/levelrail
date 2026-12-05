@@ -19,7 +19,11 @@
     "cleared": "Contexto borrado.",
     "clearError": "No se pudo borrar el contexto.",
     "invalidLine": "La línea \"{{line}}\" debe tener el formato CLAVE=VALOR.",
-    "loadError": "No se pudieron cargar los contextos guardados."
+    "loadError": "No se pudieron cargar los contextos guardados.",
+    "replicas": "Réplicas",
+    "memory": "Memoria",
+    "cpu": "Núcleos de CPU",
+    "sizingHint": "Déjalo vacío para heredar. Las vistas previas están limitadas por los límites de vista previa."
   },
   "contexts": {
     "deploy-preview": "Vista previa de despliegue (pull requests)",
@@ -52,7 +56,8 @@
       "preview-env": "Entorno de vista previa",
       "context": "Contexto",
       "branch-context": "Contexto de rama",
-      "branch-env": "Reemplazo de rama"
+      "branch-env": "Reemplazo de rama",
+      "preview-limit": "Límite de vista previa"
     }
   }
 }

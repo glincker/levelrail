@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -24,15 +27,23 @@ Flags:
   --command STR       command to run (quotes group words; no shell involved)
   --completions N     runs that must succeed (default 1)
   --parallelism P     most runs at the same time (default 1)
-  --backoff-limit B   failed attempts tolerated before the job fails
+  --backoff-limit B   failed attempts tolerated before the job fails (--spark
+                      defaults to the jobs.spark_backoff_limit setting, 0)
   --timeout DURATION  per-attempt timeout, e.g. 10m
   --spark FILE        spark-submit preset: job file inside the app (no command needed)
   --spark-arg ARG     argument for the job file (repeatable)
   --spark-master M    local, local[N] or local[*]
   --spark-log-dir DIR driver log directory
-  --wait              block until the job settles; exit 5 when it failed
+  --wait              block until the job settles; exit 5 when it failed.
+                      Ctrl-C or SIGTERM cancels the job on the server (exit 130)
+  --keep-running-on-interrupt
+                      with --wait, leave the job running when interrupted and
+                      print how to cancel it
   --poll DURATION     status poll interval with --wait (default 2s)
 `
+
+// oneShotCancelTimeout bounds the cancel call made while the CLI is exiting.
+const oneShotCancelTimeout = 10 * time.Second
 
 // wantsOneShot reports whether a "jobs run" call asks for a one-shot job.
 func wantsOneShot(args []string) bool {
@@ -88,7 +99,7 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 	var completions, parallelism int
 	backoffLimit := -1
 	var timeout, poll time.Duration
-	var wait bool
+	var wait, keepRunning bool
 	var sf jobFlags
 	fs.StringVar(&sf.sparkApp, "spark", "", "spark-submit preset: job file path inside the app")
 	fs.Var(&sf.sparkArgs, "spark-arg", "spark preset: argument for the job file (repeatable)")
@@ -101,6 +112,7 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs.DurationVar(&timeout, "timeout", 0, "per-attempt timeout")
 	fs.DurationVar(&poll, "poll", 2*time.Second, "status poll interval with --wait")
 	fs.BoolVar(&wait, "wait", false, "block until the job settles")
+	fs.BoolVar(&keepRunning, "keep-running-on-interrupt", false, "with --wait, leave the job running when interrupted")
 	fs.Usage = func() { _, _ = fmt.Fprintf(stderr, jobsRunOneShotUsage, prog) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -139,16 +151,35 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
+	sigCtx := ctx
+	if wait {
+		// Registered before the create call so an early Ctrl-C still reaches the job.
+		var stop context.CancelFunc
+		sigCtx, stop = signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		// A second signal kills the CLI if the cancel itself hangs.
+		context.AfterFunc(sigCtx, stop)
+	}
 	job, err := client.RunOneShotJob(ctx, req)
 	if err != nil {
 		return fail(fmt.Errorf("run one-shot job on %q: %w", app, err))
 	}
+	warnOtherOneShots(prog, job, stderr)
 	if wait {
 		for job.State == "Running" {
-			time.Sleep(poll)
-			if job, err = client.GetOneShotJob(ctx, job.ID); err != nil {
+			select {
+			case <-sigCtx.Done():
+				return interruptOneShot(prog, client, job, keepRunning, stderr)
+			case <-time.After(poll):
+			}
+			next, err := client.GetOneShotJob(sigCtx, job.ID)
+			if err != nil {
+				if sigCtx.Err() != nil {
+					continue
+				}
 				return fail(fmt.Errorf("get one-shot job %q: %w", job.ID, err))
 			}
+			job = next
 		}
 	}
 	code := writeScheduledTaskResult(stdout, stderr, of, job, func() { printOneShot(stdout, job) })
@@ -156,6 +187,54 @@ func runJobsOneShot(prog string, args []string, stdout, stderr io.Writer, lookup
 		return exitDeployFailed
 	}
 	return code
+}
+
+// interruptOneShot cancels the awaited job, or says how to, since the job
+// otherwise keeps running on the server after the CLI exits.
+func interruptOneShot(prog string, client *Client, job apiclient.OneShotJob, keepRunning bool, stderr io.Writer) int {
+	hint := fmt.Sprintf("%s jobs cancel %s", prog, job.ID)
+	if keepRunning {
+		_, _ = fmt.Fprintf(stderr, "%s: interrupted; job %s on %q keeps running. Cancel it with: %s\n", prog, job.ID, job.App, hint)
+		return exitInterrupted
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), oneShotCancelTimeout)
+	defer cancel()
+	if _, err := client.CancelOneShotJob(ctx, job.ID); err != nil {
+		_, _ = fmt.Fprintf(stderr, "%s: cancel job %s on %q: %v\nit may still be running. Cancel it with: %s\n", prog, job.ID, job.App, err, hint)
+		return exitInterrupted
+	}
+	_, _ = fmt.Fprintf(stderr, "%s: interrupted; cancelled job %s on %q (%d/%d completions had succeeded, %d run(s) in flight)\n",
+		prog, job.ID, job.App, job.Succeeded, job.Completions, job.Active)
+	return exitInterrupted
+}
+
+func runJobsCancel(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenP, apiURLP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "jobs cancel", "print the result as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() { _, _ = fmt.Fprintf(stderr, "Usage:\n  %s jobs cancel <job-id> [flags]\n", prog) }
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonP, outputP, queryP}, prog, stderr)
+	if !ok {
+		return code
+	}
+	if fs.NArg() != 1 {
+		_, _ = fmt.Fprintf(stderr, "%s: jobs cancel takes a one-off job id\n\n", prog)
+		fs.Usage()
+		return exitUsage
+	}
+	job, err := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv).CancelOneShotJob(context.Background(), fs.Arg(0))
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("cancel job %q: %w", fs.Arg(0), err))
+	}
+	return writeScheduledTaskResult(stdout, stderr, of, job, func() {
+		_, _ = fmt.Fprintf(stdout, "cancel requested for job %s on %q\n", job.ID, job.App)
+	})
+}
+
+// warnOtherOneShots names the app's jobs that were already running, so an earlier one is not forgotten.
+func warnOtherOneShots(prog string, job apiclient.OneShotJob, stderr io.Writer) {
+	for _, o := range job.OtherRunning {
+		_, _ = fmt.Fprintf(stderr, "note: job %s on %q is also running (started %s); cancel it with: %s jobs cancel %s\n",
+			o.ID, job.App, o.StartedAt.Format(time.RFC3339), prog, o.ID)
+	}
 }
 
 func printOneShot(out io.Writer, j apiclient.OneShotJob) {

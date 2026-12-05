@@ -224,3 +224,19 @@ func TestExitedZeroNamesACommandThatFinishes(t *testing.T) {
 		t.Errorf("cause %q fix %q", got.Cause, got.SuggestedFix)
 	}
 }
+
+func TestExcerptRedactsMultilineKeys(t *testing.T) {
+	body := strings.Repeat("Qk9HVVMrZmFrZS9rZXk0", 3) + "Ab1+"
+	begin := "-----BEGIN OPENSSH " + "PRIVATE KEY-----"
+	end := "-----END OPENSSH " + "PRIVATE KEY-----"
+	lines := []string{begin, body, body, body, end, "error: boom"}
+	for _, n := range []int{20, 3} {
+		got := excerpt(lines, "", Options{MaxLines: n, MaxBytes: 4000})
+		if strings.Contains(got, body) || !strings.Contains(got, "error: boom") {
+			t.Errorf("max %d: %q", n, got)
+		}
+	}
+	if got := excerpt(lines[2:], "", Options{MaxLines: 20, MaxBytes: 4000}); strings.Contains(got, body) {
+		t.Errorf("mid key window leaked: %q", got)
+	}
+}

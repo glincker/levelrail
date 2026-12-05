@@ -23,6 +23,8 @@ flowchart LR
 
 Every document is checked against the [schema](/iac/reference) first. If any document has an issue, nothing is planned. Then live state is read with your permissions and a plan is computed: create, update with a field level diff, delete (only with prune) or no change. Env values show as `(hidden)`. `levelrail-cli diff -f infra/` is a plan that exits 2 when something would change.
 
+To see what no stack owns yet, run `lrail stack unmanaged`.
+
 The plan carries a hash. The CLI, dashboard and MCP send it back so an apply proceeds only if live state still matches what was reviewed.
 
 ## Approve and apply
@@ -58,3 +60,7 @@ The file holds the documents as they were read (placeholders unresolved), the ap
 | 2 | Changes are pending (`diff`, `--dry-run --exit-code`), or in apply mode a revision awaits approval |
 
 Error codes on plan items and API errors are listed in [IaC errors](/iac/errors).
+
+## Unmanaged resources
+
+`GET /api/v1/iac/unmanaged` lists the apps and databases that no stack owns, limited to what you can read. Members of a compose app follow its owner, and previews, branch deploys and retained deploy copies are left out. The request fails if ownership cannot be read.

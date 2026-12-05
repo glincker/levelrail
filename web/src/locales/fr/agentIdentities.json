@@ -1,0 +1,103 @@
+{
+  "card": {
+    "title": "Identités d’agents",
+    "description": "Agents IA avec leur propriétaire, leurs droits et leur expiration. Seule une personne connectée peut les créer ou les modifier.",
+    "create": "Nouvel agent",
+    "emptyTitle": "Aucune identité d’agent",
+    "emptyDescription": "Créez-en une pour donner à un agent IA son propre jeton limité et temporaire."
+  },
+  "client": {
+    "claude-code": "Claude Code",
+    "codex": "Codex",
+    "cursor": "Cursor",
+    "grok": "Grok",
+    "vscode": "VS Code",
+    "windsurf": "Windsurf",
+    "other": "Autre"
+  },
+  "status": {
+    "active": "Actif",
+    "suspended": "Suspendu",
+    "expired": "Expiré",
+    "revoked": "Révoqué"
+  },
+  "production": {
+    "none": "Sans accès production",
+    "pending": "Production demandée",
+    "approved": "Production approuvée",
+    "waiting": "En attente de l’approbation d’un administrateur autre que le propriétaire.",
+    "waitingOwn": "Vous êtes le propriétaire : un second administrateur doit approuver l’accès production."
+  },
+  "row": {
+    "owner": "Propriétaire : {{name}}",
+    "expires": "Expire",
+    "lastActive": "Dernière activité",
+    "never": "jamais",
+    "audit": "Journal d’audit",
+    "auditFor": "Journal d’audit de {{name}}",
+    "effective": "Effectifs actuellement : {{list}}",
+    "nothing": "aucun"
+  },
+  "actions": {
+    "approve": "Approuver la production",
+    "newToken": "Nouveau jeton",
+    "suspend": "Suspendre",
+    "resume": "Reprendre",
+    "removeProduction": "Retirer l’accès production",
+    "revoke": "Révoquer"
+  },
+  "resumeNote": "Si un administrateur a suspendu cet agent, seul un administrateur peut le reprendre. Sinon, seul le propriétaire.",
+  "approve": {
+    "title": "Approuver l’accès production pour \"{{name}}\" ?",
+    "consequence": "L’agent pourra agir sur les ressources de production dans la limite de ses droits."
+  },
+  "newToken": {
+    "title": "Émettre un nouveau jeton pour \"{{name}}\" ?",
+    "consequence": "Les anciens jetons de cet agent cessent de fonctionner immédiatement."
+  },
+  "removeProduction": {
+    "title": "Retirer l’accès production à \"{{name}}\" ?",
+    "consequence": "L’agent ne pourra plus toucher à la production sans nouvelle approbation d’un second administrateur."
+  },
+  "revoke": {
+    "title": "Révoquer \"{{name}}\" ?",
+    "consequence0": "Tous ses jetons cessent de fonctionner immédiatement.",
+    "consequence1": "Cette action est irréversible."
+  },
+  "create": {
+    "title": "Nouvelle identité d’agent",
+    "description": "Vous en serez propriétaire. Ses droits ne dépassent jamais les vôtres.",
+    "name": "Nom",
+    "client": "Client (déclaratif)",
+    "lifetime": "Durée",
+    "serverDefault": "Défaut du serveur",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "abilities": "Droits",
+    "abilitiesHint": "Un agent ne reçoit jamais root ni l’écriture des secrets.",
+    "production": "Demander l’accès production",
+    "productionHint": "Un second administrateur doit approuver. Demande possible uniquement à la création.",
+    "submit": "Créer et émettre le jeton",
+    "pending": "Création..."
+  },
+  "issued": {
+    "title": "Jeton de l’agent",
+    "description": "Jeton de \"{{name}}\".",
+    "once": "Copiez-le maintenant. Il ne sera affiché qu’une fois.",
+    "tokenLabel": "Jeton de l’agent",
+    "envStep": "1. Définissez-les dans le shell qui lance l’agent",
+    "envLabel": "Variables d’environnement",
+    "connectStep": "2. Puis connectez et vérifiez",
+    "connectLabel": "Commande de connexion",
+    "safety": "Ne collez pas le jeton dans des prompts, des discussions ou des fichiers d’un dépôt.",
+    "done": "Terminé"
+  },
+  "unenrolled": {
+    "title_one": "{{count}} jeton d’agent sans identité",
+    "title_other": "{{count}} jetons d’agent sans identité",
+    "description": "Ces anciens jetons portent un libellé d’agent sans identité. Créez une identité, passez l’agent au nouveau jeton, puis révoquez l’ancien.",
+    "badge": "Sans identité",
+    "enrol": "Créer une identité",
+    "enrolFor": "Créer une identité pour {{name}}"
+  }
+}

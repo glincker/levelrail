@@ -197,6 +197,8 @@ func Clone(app store.DesiredService, w Wanted, host string) store.DesiredService
 	svc.Volumes, svc.BindMounts = nil, nil
 	svc.HostPort, svc.PublishedPorts = nil, nil
 	svc.Hooks = nil
+	// A retained copy must not add queue consumers or run migrations.
+	svc.ProcessUpdate, svc.SkipRelease = nil, false
 	svc.Suspended = false
 	svc.AutoRollbackOnCrashloop, svc.AutoRollbackOnSLOBurn = false, ""
 	svc.ExecEnabled = false

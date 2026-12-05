@@ -35,7 +35,12 @@ export interface TemplateUpgradePlan {
 }
 
 export type UpgradeRunState =
-  'watching' | 'succeeded' | 'rolled_back' | 'rollback_failed' | 'refused'
+  | 'watching'
+  | 'succeeded'
+  | 'rolled_back'
+  | 'rollback_failed'
+  | 'refused'
+  | 'interrupted'
 
 export interface TemplateUpgradeRun {
   app_id: string
@@ -44,12 +49,45 @@ export interface TemplateUpgradeRun {
   from_revision: number
   to_revision: number
   rollback_revision?: number
+  started_at?: string
+  finished_at?: string
+}
+
+export interface TemplateUpgradeFleetItem {
+  app_id: string
+  template_id: string
+  from_version: string
+  to_version: string
+  risk: UpgradeRisk
+  automatic: boolean
+  bulk_eligible: boolean
+}
+
+export interface TemplateUpgradeFleet {
+  apps: ReadonlyArray<TemplateUpgradeFleetItem>
+  recent_runs: ReadonlyArray<TemplateUpgradeRun>
+  bulk_max_apps: number
+}
+
+export interface BulkUpgradeResult {
+  app_id: string
+  status: 'planned' | 'started' | 'skipped' | 'refused'
+  message?: string
+}
+
+export interface BulkUpgradeResponse {
+  dry_run: boolean
+  confirm_token?: string
+  results: ReadonlyArray<BulkUpgradeResult>
 }
 
 const RUN_POLL_MS = 3_000
 const DEFAULT_RECHECK_MS = 3_600_000
+const FLEET_POLL_MS = 60_000
+const FLEET_URL = '/api/v1/template-upgrades'
 
 export const templateUpgradeKeys = {
+  fleet: ['template-upgrades'] as const,
   plan: (app: string) => ['apps', app, 'template-upgrade'] as const,
   run: (app: string) => ['apps', app, 'template-upgrade', 'run'] as const,
 }
@@ -125,6 +163,72 @@ export function useApplyTemplateUpgrade(app: string) {
     onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: templateUpgradeKeys.plan(app),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: templateUpgradeKeys.fleet,
+      })
+    },
+  })
+}
+
+// A caller without access to the fleet (403) gets null, so the card stays hidden.
+async function fetchFleet(): Promise<TemplateUpgradeFleet | null> {
+  const res = await fetch(FLEET_URL)
+  if (res.status === 403) return null
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `template upgrades failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as TemplateUpgradeFleet
+}
+
+export function useTemplateUpgradeFleet() {
+  return useQuery({
+    queryKey: templateUpgradeKeys.fleet,
+    queryFn: fetchFleet,
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.recent_runs.some((r) => r.state === 'watching')
+        ? RUN_POLL_MS
+        : FLEET_POLL_MS,
+  })
+}
+
+export function useBulkTemplateUpgrade() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: async ({
+      apps,
+      confirmToken,
+    }: {
+      apps: ReadonlyArray<string>
+      /** Omitted means a dry run: nothing starts. */
+      confirmToken?: string
+    }): Promise<BulkUpgradeResponse> => {
+      const res = await fetch(`${FLEET_URL}/bulk`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          apps,
+          dry_run: confirmToken === undefined,
+          confirm_token: confirmToken,
+        }),
+      })
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `bulk upgrade failed: ${res.status}`),
+        )
+      }
+      return (await res.json()) as BulkUpgradeResponse
+    },
+    onSuccess: (resp) => {
+      if (resp.dry_run) return
+      void queryClient.invalidateQueries({
+        queryKey: templateUpgradeKeys.fleet,
       })
     },
   })

@@ -1,0 +1,25 @@
+{
+  "project": {
+    "actions": "Criar neste projeto",
+    "newApp": "Novo app",
+    "newDatabase": "Novo banco de dados",
+    "template": "Implantar um modelo",
+    "emptyTitle": "Este projeto está vazio",
+    "emptyDescription": "Crie aqui um app ou banco de dados. O projeto já está selecionado."
+  },
+  "picker": {
+    "label": "Projeto",
+    "none": "Sem projeto",
+    "failed": "Implantado, mas não incluído no projeto"
+  },
+  "connect": {
+    "title": "Conectar a {{name}}",
+    "dismiss": "Dispensar",
+    "app": "De um app",
+    "appHint": "Vincule e a string de conexão é injetada",
+    "computer": "Deste computador",
+    "computerHint": "Túnel ou endereço público, com a senha",
+    "code": "Do código",
+    "codeHint": "Copie trechos para sua linguagem"
+  }
+}

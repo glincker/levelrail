@@ -241,5 +241,12 @@
       "title": "Über die CLI anwenden",
       "hint": "Schreibt die Dateien in einen neuen Ordner und wendet sie dann als Stack an. Das Anwenden über das Dashboard ist noch nicht verfügbar."
     }
+  },
+  "unmanaged": {
+    "title": "Von keinem Stack verwaltet",
+    "description": "Apps und Datenbanken, die keinem Stack gehören.",
+    "none": "Alle sichtbaren Apps und Datenbanken gehören zu einem Stack.",
+    "app": "App",
+    "failed": "Nicht verwaltete Ressourcen konnten nicht geladen werden."
   }
 }

@@ -371,6 +371,9 @@ func (s *Scheduler) tickBaseBackups(ctx context.Context, now time.Time) error {
 			continue
 		}
 		s.arm(s.baseNextRun, d.Name, d.Name, sched, now, true)
+		if s.skipStopped(ctx, d) {
+			continue
+		}
 
 		targetID := d.BaseBackupTargetID
 		if targetID == "" {
@@ -452,6 +455,9 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error
 // reasoning Engine.dispatch's own doc comment applies to a notification
 // failing after a rule's state was already persisted successfully.
 func (s *Scheduler) runScheduled(ctx context.Context, d store.DesiredDatabase) error {
+	if s.skipStopped(ctx, d) {
+		return nil
+	}
 	// A dump taken mid-import or mid-restore would capture a half-written database.
 	if CheckNoImport(DatabaseBusyKey(d.Name)) != nil {
 		s.log().Info("backup: scheduled run skipped, an import or restore is running", slog.String("database", d.Name))

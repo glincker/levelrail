@@ -455,13 +455,19 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 			engine, version = e, v
 		}
 	}
-	scratchable := r.Runtime != nil && r.DBRestorer != nil && r.ImageFor != nil && (scratchEnv(engine, bh.DatabaseName) != nil || store.IsSearchEngine(engine))
+	scratchable := r.Runtime != nil && r.DBRestorer != nil && r.ImageFor != nil && (scratchEnv(engine, bh.DatabaseName) != nil || store.IsSearchEngine(engine) || engine == store.EngineDocumentDB)
 
 	header := newHeaderCapture(headerCaptureBytes)
 	tail := &tailCapture{maxBytes: tailCaptureBytes}
 
 	if !scratchable {
-		if _, err := io.Copy(io.MultiWriter(header, tail), src); err != nil {
+		all := io.TeeReader(src, io.MultiWriter(header, tail))
+		if engine == store.EngineDocumentDB {
+			if err := checkDocumentDBArchive(all); err != nil {
+				return err
+			}
+		}
+		if _, err := io.Copy(io.Discard, all); err != nil {
 			return fmt.Errorf("read stored object: %w", err)
 		}
 		if err := hs.drain(); err != nil {
@@ -479,17 +485,28 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 	}
 
 	name := "drill-" + d.ID
+	if engine == store.EngineDocumentDB {
+		ctx = r.withDrillTool(ctx, name)
+	}
 	spec := docker.ContainerSpec{Name: name, Image: r.ImageFor(engine, version), Env: scratchEnv(engine, bh.DatabaseName)}
 	if err := scratchSearchSpec(engine, &spec); err != nil {
 		return err
 	}
+	if engine == store.EngineDocumentDB {
+		if err := documentDBScratchSpec(bh.DatabaseName, &spec); err != nil {
+			return err
+		}
+	}
 	r.hardenScratch(&spec)
+	if engine == store.EngineDocumentDB {
+		raiseDocumentDBScratchMemory(&spec)
+	}
 	id, err := r.Runtime.Create(ctx, spec)
 	if err != nil {
 		return fmt.Errorf("create scratch %s container: %w", engine, err)
 	}
 	defer func() {
-		if rerr := r.Runtime.Remove(context.WithoutCancel(ctx), id, true); rerr != nil && err == nil {
+		if rerr := removeScratch(context.WithoutCancel(ctx), r.Runtime, id); rerr != nil && err == nil {
 			err = fmt.Errorf("drill passed but scratch container %q could not be removed: %w", name, rerr)
 		}
 	}()
@@ -521,6 +538,15 @@ func (r *DrillRunner) drillDatabase(ctx context.Context, d *store.BackupDrill, d
 			return err
 		}
 		d.Files, d.Bytes, d.ContentOK = objects, size(), true
+		return nil
+	}
+	if engine == store.EngineDocumentDB {
+		collections, verified, err := r.checkDocumentDBContent(ctx, name, bh.ID)
+		if err != nil {
+			return err
+		}
+		// Without recorded counts the content is unverified, never reported as ok.
+		d.Files, d.Bytes, d.ContentOK = collections, size(), verified
 		return nil
 	}
 	tables, err := r.countTables(ctx, name, engine)

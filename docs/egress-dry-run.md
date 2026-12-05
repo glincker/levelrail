@@ -14,15 +14,15 @@ An app with an egress allowlist can reach only the hosts you list. Before you ti
 - The app resolves through the mesh DNS server on its node ([Mesh DNS on the bridge gateways](/mesh-dns)). Lookups that never reach that server are not seen.
 - An egress allowlist on the app (`levelrail-cli apps egress set`). Without one the report says nothing would be denied.
 
-The log lives in memory by default and is gone after a restart. Set `dns.query_log_retention_hours` (for example `168`) and it is saved every minute and restored at boot, so a week of observation survives an upgrade. It follows the privacy level, so `counters_only` still stores no names.
+Set `dns.query_log_retention_hours` (for example `168`) to keep a week of observation across restarts and upgrades. The control plane then saves per name counters and each lookup in its database, every minute, before a report is read and on shutdown, and the report is built from them. A new value applies live, and a shorter one narrows the report at once. At `0`, the default, nothing is written to disk and the report covers only what is in memory. It follows the privacy level, so under `counters_only` no names are saved or shown.
 
-With retention on, each lookup is also written to the control plane database. Rows older than the retention are deleted, and `dns.egress_log_max_rows` (default `50000`, range 100 to 1000000, live) caps the table, oldest rows first. Read it back after any restart:
+Counters are kept per name per hour, so the oldest edge of the window is accurate to the hour. Anything older than the retention is deleted. `dns.egress_log_max_rows` (default `50000`, range 100 to 1000000, live) caps the saved lookups and the hourly counters, oldest first. Deleting an app deletes both. Read the single lookups back with:
 
 ```sh
 levelrail-cli apps egress log web --limit 100
 ```
 
-or `GET /api/v1/apps/{name}/egress-log?limit=100` (read access to the app). The saved log is covered by unit tests with fakes only. It has not been run against a real host.
+or `GET /api/v1/apps/{name}/egress-log?limit=100` (read access to the app).
 
 ## Read the report
 
@@ -30,15 +30,16 @@ or `GET /api/v1/apps/{name}/egress-log?limit=100` (read access to the app). The 
 levelrail-cli apps egress report web
 ```
 
-Each row is one name, how many times it was asked, when it was last seen and the verdict. Names the allowlist would refuse come first. Names the mesh server answered from its own zone are left out, they are not outbound traffic.
+Each row is one name, how many times it was asked, when it was first and last seen and the verdict. The report also states its window (`retention_hours` and `window_start` in the API). Names the allowlist would refuse come first. Names the mesh server answered from its own zone are left out, they are not outbound traffic.
 
 Example (illustrative, built from the test fixture, not captured on a host):
 
 ```text
-NAME                     COUNT  LAST SEEN  VERDICT
-tracker.bad.test         1      14:02:11   would be denied
-api.example.com          2      14:02:11   allowed
-cdn.static.example.org   1      14:02:11   allowed
+NAME                     COUNT  FIRST SEEN           LAST SEEN            VERDICT
+tracker.bad.test         1      2026-12-01 14:02:11  2026-12-01 14:02:11  would be denied
+api.example.com          2      2026-12-01 09:15:40  2026-12-01 14:02:11  allowed
+cdn.static.example.org   1      2026-12-01 14:02:11  2026-12-01 14:02:11  allowed
+window: saved lookups from the last 168 hours (dns.query_log_retention_hours)
 ```
 
 Use `--json` for the full body, or call `GET /api/v1/apps/{name}/egress-report`. It needs read access to the app.
@@ -58,8 +59,8 @@ Allowlist entries take `host:port` or `host:first-last`, for example `api.exampl
 
 ## Status and limits
 
-- The saved dry run log and the port range entries are covered by unit tests. The firewall change for port ranges has not been proven on a real host, so test an allowlist on a staging app before you rely on it.
+- The saved report, the saved log and the port range entries are covered by unit tests, not run against a real host. The firewall change for port ranges has not been proven on a real host, so test an allowlist on a staging app before you rely on it.
 - The log stores names the app asked the mesh DNS server for. Connections to a bare IP address never appear in it.
-- `levelrail-cli apps egress log` and the report both read the app's saved lookups, so an app that does not use the mesh DNS server shows nothing.
+- `levelrail-cli apps egress log` and the report only see lookups that reached the mesh DNS server, so an app that does not use it shows nothing.
 
 Tracked in [issue 1850](https://github.com/glincker/levelrail/issues/1850).

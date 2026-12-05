@@ -20,6 +20,7 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/demo"
+	"github.com/glincker/levelrail/internal/statuspage"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 	"github.com/glincker/levelrail/internal/version"
@@ -43,6 +44,9 @@ const (
 	demoShareImageWidth  = 1200
 	demoShareImageHeight = 630
 	demoMinResetInterval = time.Minute
+	// Defaults for APP_STATUS_PAGE_SAMPLE_INTERVAL and APP_DEMO_IDLE_AFTER on the demo.
+	demoStatusSampleInterval = 30 * time.Minute
+	demoIdleAfter            = 5 * time.Minute
 	// Link preview bots may read the page so shared links show a card. Search
 	// engines stay out: the catch-all rule and the noindex header still apply.
 	demoRobotsTxt = "User-agent: Redditbot\nUser-agent: Twitterbot\nUser-agent: facebookexternalhit\n" +
@@ -162,17 +166,6 @@ func runDemoServe(ctx context.Context, logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	svcs, err := db.ListDesiredServices(ctx)
-	if err != nil {
-		return err
-	}
-	names := make([]string, 0, len(svcs))
-	for _, s := range svcs {
-		names = append(names, s.Name)
-	}
-	gen := &demo.Generator{Services: names, Logs: broadcaster, Samples: telemetryDB, Seed: time.Now().UnixNano()}
-	go gen.Run(ctx)
-
 	addr := demo.ResolveAddr(os.Getenv, demo.InContainer, demoDefaultAddr)
 	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	errCh := make(chan error, 1)
@@ -212,7 +205,7 @@ func buildDemoHandler(ctx context.Context, logger *slog.Logger, b *brand.Brand, 
 		api.WithOrphanedVolumeManager(demo.Volumes{}),
 		api.WithAlertNoise(alertingDB),
 		api.WithInbox(alertingDB),
-		api.WithStatusPage(db, statusPageConfig(logger), statusPageRateLimit(logger)),
+		api.WithStatusPage(db, demoStatusPageConfig(logger), statusPageRateLimit(logger)),
 		api.WithAnalysisReports(db),
 		api.WithDBPinger(db),
 		api.WithDockerPinger(fakes),
@@ -228,7 +221,10 @@ func buildDemoHandler(ctx context.Context, logger *slog.Logger, b *brand.Brand, 
 	opts = append(opts, authOpts...)
 	rt := api.NewRouter(logger, b, db, opts...)
 	// Without a sampler the public status page reads Unknown for every component.
-	go func() { _ = rt.RunStatusPageSampler(ctx) }()
+	go func() { _ = rt.RunDemoStatusSampler(ctx) }()
+	if err := startDemoGenerator(ctx, logger, db, telemetryDB, broadcaster, rt); err != nil {
+		return nil, err
+	}
 	head := demoHeadOptions(logger, os.Getenv(demoEnvPublicURL))
 	// The embedded dashboard sits outside the API chain, so it needs the widened policy too.
 	head.CSP = rt.DemoCSP(web.DashboardCSP)
@@ -238,6 +234,36 @@ func buildDemoHandler(ctx context.Context, logger *slog.Logger, b *brand.Brand, 
 	mux.HandleFunc("/theme-init.js", serveDemoThemeInit)
 	mux.HandleFunc(web.GTMInitPath, serveGTMInit)
 	return demoStaticHeaders(mux), nil
+}
+
+// demoStatusPageConfig samples far less often than a real install: the seed already holds the history.
+func demoStatusPageConfig(logger *slog.Logger) statuspage.Config {
+	cfg := statusPageConfig(logger)
+	cfg.SampleInterval = warnEnvDuration(logger, "APP_STATUS_PAGE_SAMPLE_INTERVAL", demoStatusSampleInterval)
+	return cfg
+}
+
+// startDemoGenerator keeps the demo moving only while someone watches: log
+// lines need an open tail, samples a visitor request within APP_DEMO_IDLE_AFTER.
+func startDemoGenerator(ctx context.Context, logger *slog.Logger, db *store.DB, samples demo.SampleWriter, logs *telemetry.LogBroadcaster, rt *api.Router) error {
+	svcs, err := db.ListDesiredServices(ctx)
+	if err != nil {
+		return fmt.Errorf("demo: list services: %w", err)
+	}
+	names := make([]string, 0, len(svcs))
+	for _, s := range svcs {
+		names = append(names, s.Name)
+	}
+	idle := warnEnvDuration(logger, "APP_DEMO_IDLE_AFTER", demoIdleAfter)
+	gen := &demo.Generator{
+		Services: names, Logs: logs, Samples: samples, Seed: time.Now().UnixNano(),
+		LogEvery:      warnEnvDuration(logger, "APP_DEMO_LOG_INTERVAL", 0),
+		SampleEvery:   warnEnvDuration(logger, "APP_DEMO_SAMPLE_INTERVAL", 0),
+		LogsWanted:    logs.HasSubscribers,
+		SamplesWanted: func() bool { return rt.DemoActive(idle) },
+	}
+	go gen.Run(ctx)
+	return nil
 }
 
 // demoWebHandler is a seam so tests can serve a fixture shell without embedweb.

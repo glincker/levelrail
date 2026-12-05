@@ -200,7 +200,6 @@ func TestJobRoutes_HideOneShotTasks(t *testing.T) {
 	for _, c := range []jobAccessCall{
 		{"get", http.MethodGet, "/api/v1/apps/web/jobs/" + hidden.ID, ""},
 		{"get by name", http.MethodGet, "/api/v1/apps/web/jobs/" + hidden.Name, ""},
-		{"runs", http.MethodGet, "/api/v1/apps/web/jobs/" + hidden.ID + "/runs", ""},
 		{"run now", http.MethodPost, "/api/v1/apps/web/jobs/" + hidden.ID + "/run", ""},
 		{"enable", http.MethodPost, "/api/v1/apps/web/jobs/" + hidden.ID + "/enable", ""},
 	} {

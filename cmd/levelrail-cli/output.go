@@ -735,6 +735,9 @@ func printDatabaseHuman(out io.Writer, d databaseResource) {
 	if d.BackupSchedule != "" {
 		_, _ = fmt.Fprintf(out, "backup:   %s (target %s)\n", d.BackupSchedule, d.BackupTargetID)
 	}
+	if d.BackupSkipReason != "" {
+		_, _ = fmt.Fprintf(out, "skipped:  %s: %s\n", d.BackupSkippedAt, d.BackupSkipReason)
+	}
 }
 
 // printDatabasesTable prints a compact, aligned table of databases

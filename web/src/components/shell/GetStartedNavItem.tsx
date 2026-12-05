@@ -33,13 +33,23 @@ export function GetStartedNavItem() {
           className={NAV_ROW_CLASS}
         >
           <RocketGlassIcon size="1.4em" />
-          <span>{t('nav.label')}</span>
-          <ProgressRing
-            value={percent}
-            label={label}
-            display={`${done}/${total}`}
-            className="ml-auto size-8 shrink-0"
-          />
+          <span className="min-w-0 truncate">{t('nav.label')}</span>
+          {/* Count sits beside the ring: the ring is too small to hold text. */}
+          <span className="ml-auto flex shrink-0 items-center gap-1.5 group-data-[collapsible=icon]:hidden">
+            <span
+              data-testid="get-started-count"
+              aria-hidden="true"
+              className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+            >
+              {done}/{total}
+            </span>
+            <ProgressRing
+              value={percent}
+              label={label}
+              display=""
+              className="size-4 shrink-0 [&_.stroke-muted]:stroke-muted-foreground/30"
+            />
+          </span>
         </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>

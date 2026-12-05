@@ -212,7 +212,7 @@
     "rebuild": "Reconstruire maintenant",
     "started": "Reconstruction de \"{{name}}\" depuis les sources.",
     "view": "Voir le build",
-    "noGitSource": "Aucune source git n'est connectée. Exécutez levelrail-cli deploy depuis le dossier de votre projet pour appliquer ce changement, ou reconstruisez l'image là où elle est construite, car la valeur est intégrée à l'image."
+    "noGitSource": "Aucune source git n'est connectée. Exécutez {{cliName}} deploy depuis le dossier de votre projet pour appliquer ce changement, ou reconstruisez l'image là où elle est construite, car la valeur est intégrée à l'image."
   },
   "conflict": {
     "title": "The environment changed while you were editing",

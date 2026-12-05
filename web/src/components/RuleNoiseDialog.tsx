@@ -23,7 +23,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useUpdateAlertRule } from '../queries/alerts'
 import { useNotificationChannelsOptional } from '../queries/notificationChannels'
-import type { AlertRule, CreateAlertRuleRequest } from '../types/alerts'
+import type { AlertRule } from '../types/alerts'
 import type { Severity } from '../types/alertNoise'
 
 const SEVERITIES: Severity[] = ['info', 'warning', 'critical']
@@ -31,31 +31,6 @@ const NO_CHANNEL = 'none'
 // Mirrors the API's runbook length limit.
 const RUNBOOK_MAX = 1000
 const GO_DURATION = /^(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))+$/
-
-// A PUT replaces the whole rule, so the request restates every editable
-// field from the rule as listed; only the noise settings change here.
-function ruleToRequest(rule: AlertRule): CreateAlertRuleRequest {
-  return {
-    name: rule.name,
-    kind: rule.kind,
-    metric: rule.metric,
-    comparator: rule.comparator,
-    threshold: rule.threshold,
-    for_duration: rule.for_duration,
-    restart_count_threshold: rule.restart_count_threshold,
-    restart_window: rule.restart_window,
-    scheduled_task_id: rule.scheduled_task_id,
-    backup_resource_kind: rule.backup_resource_kind,
-    backup_database_name: rule.backup_database_name,
-    backup_service_name: rule.backup_service_name,
-    backup_volume_name: rule.backup_volume_name,
-    channel_id: rule.channel_id,
-    notify_url: rule.channel_id ? undefined : rule.notify_url,
-    notify_kind: rule.channel_id ? undefined : rule.notify_kind,
-    enabled: rule.enabled,
-    runbook: rule.runbook,
-  }
-}
 
 // The API returns Go durations such as 15m0s or 1h0m0s; the field edits whole minutes.
 function durationMinutes(d: string): number {
@@ -145,16 +120,14 @@ export function RuleNoiseDialog({
       {
         id: rule.id,
         req: {
-          ...ruleToRequest(rule),
           severity,
-          labels: parseLabels(labels),
-          consecutive_failures: consecutiveN || undefined,
-          flap_threshold: flapN || undefined,
-          flap_window: flapWindow || undefined,
-          escalate_channel_id:
-            escChannel === NO_CHANNEL ? undefined : escChannel,
-          escalate_after: minutes > 0 ? `${minutes}m` : undefined,
-          runbook: runbook.trim() || undefined,
+          labels: parseLabels(labels) ?? {},
+          consecutive_failures: consecutiveN,
+          flap_threshold: flapN,
+          flap_window: flapWindow,
+          escalate_channel_id: escChannel === NO_CHANNEL ? '' : escChannel,
+          escalate_after: minutes > 0 ? `${minutes}m` : '',
+          runbook: runbook.trim(),
         },
       },
       {

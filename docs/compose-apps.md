@@ -252,6 +252,31 @@ The dashboard's template page shows the same form: one field per setting, genera
 
 Five templates ship in this format today: Uptime Kuma, Wiki.js, Redmine, One-Time Secret and PairDrop. Each one is installed on real Docker by the live test suite (`TestComposeTemplates_Live`). The rest of the catalog uses the older single compose body format and still deploys the same way.
 
+### Upgrading installs that now share a volume
+
+The `sitewatcher`, `argilla`, `authentik`, `automatisch`, `openproject` and `sure` templates now mark one volume `x-levelrail-shared: true`. Older installs keep one volume per service until the app's compose file carries the marker. Once it does (a manual redeploy, or a later template upgrade that has other changes), every listed service mounts the owner's volume, which belongs to the first service by name. The other volumes stay on disk, unmounted.
+
+| Template | Winning volume | Left behind | Move before redeploying |
+| --- | --- | --- | --- |
+| `sitewatcher` | `app-<app>-web-sitewatcher_data` | `worker` | Nothing. The web database wins; do not copy the worker database over it. |
+| `argilla` | `app-<app>-argilla-argilla_data` | `worker` | Files that exist only in the worker volume. |
+| `authentik` | `app-<app>-authentik-authentik_media` | `worker` | Files that exist only in the worker volume. |
+| `automatisch` | `app-<app>-automatisch-storage` | `worker` | Files that exist only in the worker volume. |
+| `sure` | `app-<app>-web-sure_app_storage` | `worker` | Files that exist only in the worker volume. |
+| `openproject` | `app-<app>-cron-opdata` | `web`, `seeder`, `worker` | **Required.** Uploads are in the `web` volume and the winner is the `cron` volume. |
+
+1. Back up the app's volumes.
+2. Stop the services that use the volume, for example `levelrail-cli apps stop <app>-web`.
+3. On the node that runs the app, copy the data. For `openproject`, where `web` must overwrite:
+
+   ```bash
+   docker run --rm -v app-<app>-web-opdata:/from:ro -v app-<app>-cron-opdata:/to alpine cp -a /from/. /to/
+   ```
+
+   For files missing from the other winning volumes, mount the left behind volume as `/from`, the winner as `/to`, and use `cp -an` so existing files are kept.
+4. Add the marker to the app's compose file, redeploy it, and start any service that is still stopped.
+5. Remove the old volumes only after you have checked the data.
+
 ### Checking a batch of compose files
 
 `go run ./scripts/validate-templates` checks every manifest. Add `-compose-dir <dir>` to also check a directory of plain compose files against the same rules a real deploy uses. Use this to triage a large catalog before converting entries to manifests. It prints one line per file with the first reason it was rejected. Add `-json` for machine-readable output and `-strict` to fail on any rejected file.
