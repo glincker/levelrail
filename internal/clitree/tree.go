@@ -346,7 +346,7 @@ var Tree = map[string]*Node{
 			"attack-mode": {Subs: map[string]*Node{"on": nil, "off": nil}},
 		}},
 	}},
-	"security": {Subs: map[string]*Node{"posture": nil, "lock": nil, "unlock": nil, "lock-status": nil, "reachability": nil, "host": {Subs: map[string]*Node{"plan": nil}}, "sessions": {Subs: map[string]*Node{"list": nil, "revoke": nil, "revoke-others": nil}},
+	"security": {Subs: map[string]*Node{"posture": nil, "encryption": nil, "lock": nil, "unlock": nil, "lock-status": nil, "reachability": nil, "host": {Subs: map[string]*Node{"plan": nil}}, "sessions": {Subs: map[string]*Node{"list": nil, "revoke": nil, "revoke-others": nil}},
 		"policy":     {Subs: map[string]*Node{"get": nil, "set": nil}},
 		"hsts":       {Subs: map[string]*Node{"status": nil, "enable": nil, "disable": nil}},
 		"advisories": {Subs: map[string]*Node{"list": nil, "match": nil, "refresh": nil}}}},
