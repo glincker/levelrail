@@ -6,16 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 const templateImportAuditAction = "templates.import_url"
@@ -35,13 +33,6 @@ type templateFetchOpts struct {
 	TLSConfig    *tls.Config
 }
 
-// blockedTemplateIP refuses every address a public file host never uses.
-func blockedTemplateIP(ip netip.Addr) bool {
-	ip = ip.Unmap()
-	return !ip.IsValid() || ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
-		ip.IsMulticast() || ip.IsUnspecified()
-}
-
 // fetchTemplateImport downloads one https file. No credentials, redirects or proxies are used,
 // and the body is returned only to the caller, never logged.
 func fetchTemplateImport(ctx context.Context, rawURL string, o templateFetchOpts) (string, error) {
@@ -52,24 +43,9 @@ func fetchTemplateImport(ctx context.Context, rawURL string, o templateFetchOpts
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
 		return "", errTemplateURLScheme
 	}
-	dialer := &net.Dialer{Timeout: o.Timeout, Control: func(_, address string, _ syscall.RawConn) error {
-		host, _, splitErr := net.SplitHostPort(address)
-		if splitErr != nil {
-			return splitErr
-		}
-		ip, parseErr := netip.ParseAddr(host)
-		if parseErr != nil || (!o.AllowPrivate && blockedTemplateIP(ip)) {
-			return errTemplateURLBlocked
-		}
-		return nil
-	}}
-	client := &http.Client{
-		Timeout: o.Timeout,
-		Transport: &http.Transport{
-			Proxy: nil, DialContext: dialer.DialContext, TLSClientConfig: o.TLSConfig,
-			TLSHandshakeTimeout: o.Timeout, ResponseHeaderTimeout: o.Timeout,
-		},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	client, err := templateImportClient(o)
+	if err != nil {
+		return "", err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
@@ -77,7 +53,7 @@ func fetchTemplateImport(ctx context.Context, rawURL string, o templateFetchOpts
 	}
 	resp, err := client.Do(req) //nolint:gosec // https only, dial-time address check above
 	if err != nil {
-		if errors.Is(err, errTemplateURLBlocked) {
+		if errors.Is(err, netguard.ErrBlockedAddress) {
 			return "", errTemplateURLBlocked
 		}
 		return "", errors.New("could not download the file")
@@ -97,6 +73,24 @@ func fetchTemplateImport(ctx context.Context, rawURL string, o templateFetchOpts
 		return "", errTemplateURLTooLarge
 	}
 	return string(body), nil
+}
+
+// templateImportClient takes no opt-in env var, so other features' private network settings do not apply here.
+func templateImportClient(o templateFetchOpts) (*http.Client, error) {
+	client := netguard.NewClientAllowing()
+	if o.AllowPrivate {
+		client = netguard.NewClientPrivateTarget()
+	}
+	transport, ok := client.Transport.(*http.Transport)
+	if !ok {
+		return nil, errors.New("could not prepare the download")
+	}
+	transport.TLSClientConfig = o.TLSConfig
+	transport.TLSHandshakeTimeout = o.Timeout
+	transport.ResponseHeaderTimeout = o.Timeout
+	client.Timeout = o.Timeout
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return client, nil
 }
 
 // loadTemplateImportURL fetches the file with the live import limits and audits the host only.
