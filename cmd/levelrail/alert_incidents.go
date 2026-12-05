@@ -4,9 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"os"
-	"time"
 
-	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/incident"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
@@ -24,8 +22,7 @@ func (s *bootState) startAlertIncidents() {
 	router := s.apiRouter
 	router.SetIncidents(s.db, cfg.UpdateBodyMax)
 	guard := incidentAlertGuard{Src: s.alertingDB, Logger: s.logger}
-	sync := &incident.AlertSync{Config: cfg, Store: s.db, Rules: s.alertingDB.ListRules, Logger: s.logger,
-		SkipMonitorDown: cfg.Enabled,
+	sync := &incident.AlertSync{Config: cfg, Store: s.db, Rules: guard.incidentRules(cfg.Enabled), Logger: s.logger,
 		Policy: func(ctx context.Context) incident.AlertPolicy {
 			rs := router.RuntimeSettings()
 			if rs == nil {
@@ -34,9 +31,7 @@ func (s *bootState) startAlertIncidents() {
 			return incident.AlertPolicy{Enabled: rs.Bool(ctx, runtimesettings.KeyAlertIncidentsEnabled),
 				PerHour: rs.Int(ctx, runtimesettings.KeyAlertIncidentsPerHour)}
 		},
-		Muted: func(ctx context.Context, r alerting.Rule, now time.Time) bool {
-			return guard.mutedRule(ctx, r, now)
-		},
+		Muted: guard.mutedRule,
 	}
 	go sync.Run(s.ctx)
 }

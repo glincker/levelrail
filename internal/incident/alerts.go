@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -35,12 +34,14 @@ func ParseAlertRef(ref string) (ruleID, app string, auto bool) {
 	return ruleID, app, true
 }
 
-// AlertApp names the one app a rule is about, or "" when it reads as a platform alert.
-func AlertApp(r alerting.Rule) string {
-	if alerting.IsPlatformKind(r.Kind) || r.ResourceID == alerting.DefaultRuleResource {
-		return ""
-	}
-	return strings.TrimPrefix(r.ResourceID, "service:")
+// AlertRule is the part of an alert rule the sync needs. Firing is false for a disabled rule.
+type AlertRule struct {
+	ID, Name, ResourceID string
+	// App is empty for platform alerts.
+	App         string
+	Critical    bool
+	Firing      bool
+	FiringSince *time.Time
 }
 
 // AlertStore is the persistence AlertSync needs.
@@ -62,13 +63,12 @@ type AlertPolicy struct {
 type AlertSync struct {
 	Config Config
 	Store  AlertStore
-	Rules  func(ctx context.Context) ([]alerting.Rule, error)
+	Rules  func(ctx context.Context) ([]AlertRule, error)
 	Policy func(ctx context.Context) AlertPolicy
-	// Muted may be nil. SkipMonitorDown is set when the monitor opener already covers those.
-	Muted           func(ctx context.Context, r alerting.Rule, now time.Time) bool
-	SkipMonitorDown bool
-	Logger          *slog.Logger
-	Now             func() time.Time
+	// Muted may be nil.
+	Muted  func(ctx context.Context, ruleID string, now time.Time) bool
+	Logger *slog.Logger
+	Now    func() time.Time
 }
 
 // Run sweeps until ctx ends.
@@ -105,7 +105,7 @@ func (a *AlertSync) Sweep(ctx context.Context) error {
 	firing := map[string]bool{}
 	since := now.Add(-max(a.Config.ReopenWindow, time.Hour))
 	for _, r := range rules {
-		firing[r.ID] = r.Enabled && r.Firing
+		firing[r.ID] = r.Firing
 		// Reach back to the start of every live firing, so a person's resolve is still seen.
 		if firing[r.ID] && r.FiringSince != nil && r.FiringSince.Before(since) {
 			since = *r.FiringSince
@@ -136,13 +136,13 @@ func (a *AlertSync) Sweep(ctx context.Context) error {
 		return errors.Join(errs...)
 	}
 	for _, r := range rules {
-		if !firing[r.ID] || r.Severity != alerting.SeverityCritical || (a.SkipMonitorDown && r.Kind == alerting.KindMonitorDown) {
+		if !r.Firing || !r.Critical {
 			continue
 		}
-		if a.Muted != nil && a.Muted(ctx, r, now) {
+		if a.Muted != nil && a.Muted(ctx, r.ID, now) {
 			continue
 		}
-		ref := AlertRef(r.ID, AlertApp(r))
+		ref := AlertRef(r.ID, r.App)
 		note := fmt.Sprintf("Critical alert %s is firing on %s", r.Name, r.ResourceID)
 		var prior *store.InternalStatusIncident
 		handled := false
@@ -192,7 +192,7 @@ func (a *AlertSync) Sweep(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
-func (a *AlertSync) create(ctx context.Context, r alerting.Rule, ref, note string, now time.Time) error {
+func (a *AlertSync) create(ctx context.Context, r AlertRule, ref, note string, now time.Time) error {
 	title := []rune("Alert: " + r.Name)
 	if len(title) > alertTitleMax {
 		title = title[:alertTitleMax]

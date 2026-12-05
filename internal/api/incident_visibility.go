@@ -18,7 +18,7 @@ func (rt *Router) incidentReadable(r *http.Request, sight incidentSight, inc sto
 	ruleID, app, auto := incident.ParseAlertRef(inc.SourceRef)
 	if !auto && rt.alertRules != nil {
 		if rule, err := rt.alertRules.GetRule(r.Context(), ruleID); err == nil && rule != nil {
-			app = incident.AlertApp(*rule)
+			app = rule.App()
 		}
 	}
 	if app == "" {

@@ -43,9 +43,37 @@ func (g incidentAlertGuard) log() *slog.Logger {
 	return slog.Default()
 }
 
+// incidentRules maps alert rules for the sync, dropping monitor_down when the monitor opener covers it.
+func (g incidentAlertGuard) incidentRules(skipMonitorDown bool) func(context.Context) ([]incident.AlertRule, error) {
+	return func(ctx context.Context) ([]incident.AlertRule, error) {
+		rules, err := g.Src.ListEnabledRules(ctx)
+		if err != nil {
+			return nil, err
+		}
+		out := make([]incident.AlertRule, 0, len(rules))
+		for _, r := range rules {
+			if skipMonitorDown && r.Kind == alerting.KindMonitorDown {
+				continue
+			}
+			out = append(out, incident.AlertRule{ID: r.ID, Name: r.Name, ResourceID: r.ResourceID, App: r.App(),
+				Critical: r.Severity == alerting.SeverityCritical, Firing: r.Firing, FiringSince: r.FiringSince})
+		}
+		return out, nil
+	}
+}
+
 // mutedRule reports whether a silence or maintenance window covers a firing alert rule.
-func (g incidentAlertGuard) mutedRule(ctx context.Context, r alerting.Rule, now time.Time) bool {
-	ac := alerting.AlertContext{RuleID: r.ID, Kind: string(r.Kind), Metric: r.Metric, Labels: r.Labels, Severity: r.Severity, App: incident.AlertApp(r)}
+func (g incidentAlertGuard) mutedRule(ctx context.Context, ruleID string, now time.Time) bool {
+	rules, err := g.Src.ListEnabledRules(ctx)
+	if err != nil {
+		g.log().Error("incident guard: list rules failed", slog.String("error", err.Error()))
+	}
+	ac := alerting.AlertContext{RuleID: ruleID}
+	for _, r := range rules {
+		if r.ID == ruleID {
+			ac = alerting.AlertContext{RuleID: r.ID, Kind: string(r.Kind), Metric: r.Metric, Labels: r.Labels, Severity: r.Severity, App: r.App()}
+		}
+	}
 	silences, err := g.Src.ListActiveSilences(ctx, now)
 	if err != nil {
 		g.log().Error("incident guard: list silences failed", slog.String("error", err.Error()))

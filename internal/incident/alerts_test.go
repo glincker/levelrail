@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -19,14 +18,14 @@ func TestAlertSyncLifecycle(t *testing.T) {
 	t.Cleanup(func() { _ = db.Close() })
 	now := time.Now().UTC()
 	since := now
-	rules := []alerting.Rule{
-		{ID: "r1", Name: "disk", ResourceID: "service:web", Severity: alerting.SeverityCritical, Enabled: true, Firing: true, FiringSince: &since},
-		{ID: "r2", Name: "cpu", ResourceID: "service:api", Severity: alerting.SeverityCritical, Enabled: true, Firing: true, FiringSince: &since},
-		{ID: "r3", Name: "warn", ResourceID: "service:api", Severity: "warning", Enabled: true, Firing: true},
+	rules := []AlertRule{
+		{ID: "r1", Name: "disk", App: "web", Critical: true, Firing: true, FiringSince: &since},
+		{ID: "r2", Name: "cpu", App: "api", Critical: true, Firing: true, FiringSince: &since},
+		{ID: "r3", Name: "warn", App: "api", Firing: true},
 	}
 	policy := AlertPolicy{PerHour: 1}
 	a := &AlertSync{Config: Config{ReopenWindow: time.Minute, OpenMax: 10}, Store: db,
-		Rules:  func(context.Context) ([]alerting.Rule, error) { return rules, nil },
+		Rules:  func(context.Context) ([]AlertRule, error) { return rules, nil },
 		Policy: func(context.Context) AlertPolicy { return policy },
 		Now:    func() time.Time { return now }}
 	sweep := func(want int) []store.InternalStatusIncident {
