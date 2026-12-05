@@ -169,7 +169,8 @@ func (rt *Router) handleCreateSleepSchedule(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusForbidden, "sleep schedules must be created by a person or a regular API token")
 		return
 	}
-	var in sleepScheduleResource
+	// Preset, so only an explicit false creates a disabled schedule.
+	in := sleepScheduleResource{Enabled: true}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
