@@ -15,6 +15,7 @@ type backupProtectRequest struct {
 // handleApplyBackupProtect handles POST /api/v1/backups/protect. The plan is recomputed, and each item
 // is sent as the caller's own request, so nothing here grants more than a direct call would.
 func (rt *Router) handleApplyBackupProtect(w http.ResponseWriter, r *http.Request) {
+	// ref: 343e9572f66a
 	if rt.backupProtection == nil {
 		writeError(w, http.StatusNotImplemented, "backup coverage is not configured on this control plane")
 		return

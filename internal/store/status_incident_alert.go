@@ -8,6 +8,7 @@ import (
 
 // ListAlertIncidents returns alert incidents that are open, or were resolved or created since since.
 func (db *DB) ListAlertIncidents(ctx context.Context, since time.Time) ([]InternalStatusIncident, error) {
+	// ref: b261f02fdc1e
 	ts := statusTime(since)
 	rows, err := db.QueryContext(ctx, internalIncidentColumns+` WHERE source = 'alert' AND (internal_state != 'resolved'
 		OR internal_resolved_at >= ? OR created_at >= ?) ORDER BY starts_at DESC`, ts, ts)

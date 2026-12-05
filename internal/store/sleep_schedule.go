@@ -28,6 +28,7 @@ const sleepScheduleColumns = `id, name, timezone, sleep_cron, wake_cron, apps, d
 
 // CreateSleepSchedule inserts s.
 func (db *DB) CreateSleepSchedule(ctx context.Context, s SleepSchedule) error {
+	// ref: 5e1d0a1a81ff
 	apps, err := json.Marshal(s.Apps)
 	if err != nil {
 		return fmt.Errorf("store: encode schedule apps: %w", err)

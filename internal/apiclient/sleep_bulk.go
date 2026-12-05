@@ -40,6 +40,7 @@ type SleepBulkPlan struct {
 
 // PlanSleepBulk calls POST /api/v1/sleep/bulk/plan.
 func (c *Client) PlanSleepBulk(ctx context.Context, req SleepBulkRequest) (SleepBulkPlan, error) {
+	// ref: 682db56553fa
 	var out SleepBulkPlan
 	err := c.do(ctx, http.MethodPost, "/api/v1/sleep/bulk/plan", req, &out)
 	return out, err
@@ -70,9 +71,7 @@ type SleepSchedule struct {
 
 // ListSleepSchedules calls GET /api/v1/sleep/schedules.
 func (c *Client) ListSleepSchedules(ctx context.Context) ([]SleepSchedule, error) {
-	var out []SleepSchedule
-	err := c.do(ctx, http.MethodGet, "/api/v1/sleep/schedules", nil, &out)
-	return out, err
+	return getJSON[[]SleepSchedule](ctx, c, "/api/v1/sleep/schedules")
 }
 
 // CreateSleepSchedule calls POST /api/v1/sleep/schedules.

@@ -7,6 +7,7 @@ const (
 )
 
 func init() {
+	// ref: cdcbd24dd723
 	Register(Definition{
 		Key: KeyAlertIncidentsEnabled, Category: CategoryObservability, Kind: KindBool, Default: "false",
 		Env: "APP_INCIDENTS_FROM_CRITICAL_ALERTS", Apply: ApplyLive,

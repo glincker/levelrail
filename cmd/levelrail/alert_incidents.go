@@ -11,6 +11,7 @@ import (
 
 // startAlertIncidents enables the incident routes and syncs critical alerts into them, off until opted in.
 func (s *bootState) startAlertIncidents() {
+	// ref: 58d3e923f1b8
 	if s.alertingDB == nil {
 		return
 	}

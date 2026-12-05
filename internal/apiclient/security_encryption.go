@@ -33,5 +33,6 @@ type EncryptionReport struct {
 
 // GetSecurityEncryption calls GET /api/v1/security/encryption.
 func (c *Client) GetSecurityEncryption(ctx context.Context) (EncryptionReport, error) {
+	// ref: a64003c82e97
 	return getJSON[EncryptionReport](ctx, c, "/api/v1/security/encryption")
 }

@@ -22,6 +22,7 @@ const (
 
 // AlertRef is the dedup key of an automatic alert incident. app is empty for platform alerts.
 func AlertRef(ruleID, app string) string {
+	// ref: 158373a4cfde
 	return alertRefPrefix + ruleID + alertRefSeparator + app
 }
 

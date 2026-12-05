@@ -12,6 +12,7 @@ import (
 
 // runSecurityEncryption implements "security encryption". It only reads and prints.
 func runSecurityEncryption(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 65cba0216529
 	client, fs, jsonOut, of, code, ok := securityCommand(prog, "security encryption", "print the report as JSON to stdout and nothing else", args, stderr, lookupEnv, nil)
 	if !ok {
 		return code

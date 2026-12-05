@@ -52,6 +52,7 @@ type backupProtectReport struct {
 
 // readinessProtectItems turns one readiness row into the requests that would improve it and the reasons none can.
 func readinessProtectItems(row readinessRow) ([]backupProtectItem, []backupProtectGap) {
+	// ref: 84e24dde357b
 	var items []backupProtectItem
 	var gaps []backupProtectGap
 	for _, reason := range row.Reasons {

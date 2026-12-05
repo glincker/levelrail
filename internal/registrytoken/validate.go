@@ -13,6 +13,7 @@ var awsRegionPattern = regexp.MustCompile(`^[a-z]{2,4}(-[a-z]+)+-[0-9]{1,2}$`)
 
 // ValidateAWSRegion accepts only a region code such as us-east-1.
 func ValidateAWSRegion(region string) error {
+	// ref: a2d37e5d4b74
 	if len(region) > 32 || !awsRegionPattern.MatchString(region) {
 		return fmt.Errorf("registrytoken: ecr: region must be an AWS region code such as us-east-1")
 	}

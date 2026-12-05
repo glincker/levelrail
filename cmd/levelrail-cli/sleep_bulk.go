@@ -11,6 +11,7 @@ import (
 
 // runSleep implements "sleep now", "sleep wake" and "sleep schedule".
 func runSleep(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 44235d6413d2
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		_, _ = fmt.Fprint(stderr, sleepUsage(prog))
 		if len(args) == 0 {

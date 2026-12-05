@@ -12,6 +12,7 @@ import (
 // incidentReadable limits alert incidents to callers who could read the alert itself: the app's
 // readers, or platform alert readers when no single app is named.
 func (rt *Router) incidentReadable(r *http.Request, sight incidentSight, inc store.InternalStatusIncident) bool {
+	// ref: e7444f6d35ae
 	if inc.Source != incidentSourceAlert || sight.apps == nil {
 		return true
 	}

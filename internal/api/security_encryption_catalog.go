@@ -61,3 +61,5 @@ var encryptionCatalog = map[string]encryptionText{
 	"key_plain":                {"The master key file on the control plane host is not wrapped, so anyone who can read it and the database can decrypt.", encHowKeyWrap, ""},
 	"key_unknown":              {"The way the master key is stored cannot be checked (for example when it comes from the environment).", encHowKeyWrap, ""},
 }
+
+// ref: c1a460f26d6b

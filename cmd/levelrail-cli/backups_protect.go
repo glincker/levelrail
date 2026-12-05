@@ -11,6 +11,7 @@ import (
 
 // runBackupsProtect implements "backups protect": fix what recovery readiness reports, or preview it.
 func runBackupsProtect(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: eea3b3b359b3
 	c := newProtectionCmd(prog, "backups protect", backupsProtectUsage(prog), stdout, stderr, lookupEnv)
 	var req apiclient.BackupProtectRequest
 	var dryRun bool

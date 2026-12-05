@@ -45,6 +45,7 @@ type encryptionReport struct {
 }
 
 func encRow(id string, state encryptionState, code string) encryptionRow {
+	// ref: 5f8a32020f6e
 	t := encryptionCatalog[code]
 	return encryptionRow{ID: id, Name: id, State: state, Code: code, Reason: t.reason, HowTo: t.howTo, Link: t.link}
 }
