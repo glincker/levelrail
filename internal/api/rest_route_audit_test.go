@@ -104,6 +104,7 @@ func restExemptionSet(groups map[string][]string) map[string]string {
 
 // Routes that need no audit_log row; each group states why, checked against its handler.
 var restExemptions = restExemptionSet(map[string][]string{
+	"dry run of a bulk sleep or wake, persists nothing": {"POST /api/v1/sleep/bulk/plan"},
 	"public webhook or ingest authenticated by its own token, signature or DSN, not an operator mutation": {
 		"POST /api/v1/hooks/image-update/{name}/{token}",
 		"POST /api/v1/hooks/pipeline/{id}/{token}",
