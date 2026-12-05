@@ -177,5 +177,17 @@
     "silences": "静默",
     "maintenance": "维护",
     "back": "返回告警"
+  },
+  "ack": {
+    "title": "确认告警",
+    "confirm": "确认",
+    "later": "暂不",
+    "checking": "正在检查未读告警...",
+    "loadError": "无法加载告警。未做任何更改。",
+    "none": "未找到此规则的未读告警。未做任何更改。",
+    "body_other": "这会为你将 {{count}} 条未读记录标记为已读。",
+    "done": "告警已确认。",
+    "failed": "无法确认该告警。",
+    "close": "关闭"
   }
 }

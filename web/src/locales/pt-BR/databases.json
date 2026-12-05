@@ -996,7 +996,11 @@
     "notScheduled": "Não agendado",
     "details": "Detalhes",
     "asleep": "Dormindo",
-    "asleepHint": "Parado pela suspensão. Os clientes recebem \"conexão recusada\" até ele ser acordado."
+    "asleepHint": "Parado pela suspensão. Os clientes recebem \"conexão recusada\" até ele ser acordado.",
+    "unknown": "Sem status ainda",
+    "unknownHint": "Nenhuma verificação informou ainda, o estado é desconhecido.",
+    "lastChange": "Última alteração:",
+    "noChange": "Nenhuma alteração informada ainda."
   },
   "quickActions": {
     "label": "Ações rápidas",

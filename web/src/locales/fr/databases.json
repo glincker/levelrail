@@ -996,7 +996,11 @@
     "notScheduled": "Non planifiée",
     "details": "Détails",
     "asleep": "En veille",
-    "asleepHint": "Arrêtée par la mise en veille. Les clients reçoivent « connexion refusée » jusqu'au réveil."
+    "asleepHint": "Arrêtée par la mise en veille. Les clients reçoivent « connexion refusée » jusqu'au réveil.",
+    "unknown": "Pas encore d'état",
+    "unknownHint": "Aucune vérification n'a encore répondu, l'état est inconnu.",
+    "lastChange": "Dernier changement :",
+    "noChange": "Aucun changement signalé pour le moment."
   },
   "quickActions": {
     "label": "Actions rapides",

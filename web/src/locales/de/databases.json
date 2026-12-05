@@ -988,7 +988,11 @@
     "notScheduled": "Nicht geplant",
     "details": "Details",
     "asleep": "Schläft",
-    "asleepHint": "Durch Ruhezustand angehalten. Clients erhalten \"Verbindung abgelehnt\", bis sie geweckt wird."
+    "asleepHint": "Durch Ruhezustand angehalten. Clients erhalten \"Verbindung abgelehnt\", bis sie geweckt wird.",
+    "unknown": "Noch kein Status",
+    "unknownHint": "Noch keine Zustandsprüfung gemeldet, der Zustand ist unbekannt.",
+    "lastChange": "Letzte Änderung:",
+    "noChange": "Noch keine Änderungen gemeldet."
   },
   "quickActions": {
     "label": "Schnellaktionen",

@@ -191,5 +191,18 @@
     "silences": "Stummschaltungen",
     "maintenance": "Wartung",
     "back": "Zurück zu Alarmen"
+  },
+  "ack": {
+    "title": "Alarm bestätigen",
+    "confirm": "Bestätigen",
+    "later": "Nicht jetzt",
+    "checking": "Ungelesene Alarme werden geprüft...",
+    "loadError": "Alarme konnten nicht geladen werden. Nichts wurde geändert.",
+    "none": "Kein ungelesener Alarm dieser Regel gefunden. Nichts wurde geändert.",
+    "body_one": "{{count}} ungelesener Eintrag wird für dich als gelesen markiert.",
+    "body_other": "{{count}} ungelesene Einträge werden für dich als gelesen markiert.",
+    "done": "Alarm bestätigt.",
+    "failed": "Der Alarm konnte nicht bestätigt werden.",
+    "close": "Schließen"
   }
 }

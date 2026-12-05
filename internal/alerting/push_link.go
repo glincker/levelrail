@@ -18,6 +18,8 @@ type PushLink struct {
 	URL string
 	// Tag groups pushes of one rule and target; empty keeps the default.
 	Tag string
+	// AckURL opens a confirm step in the dashboard; empty hides the action.
+	AckURL string
 }
 
 type pushLinkKey struct{}
@@ -92,6 +94,14 @@ func deployPushLink(t DeployTarget, ev DeployOutcome) PushLink {
 		path += "/" + url.PathEscape(ev.AttemptID) + "/logs"
 	}
 	return PushLink{URL: path, Tag: pushTag("deploy", t.ID, t.ChannelID, ev.AppName)}
+}
+
+// withAck adds the acknowledge deep link of a firing rule; opening it writes nothing.
+func withAck(l PushLink, ev Event) PushLink {
+	if !ev.Resolved && ev.Rule.ID != "" {
+		l.AckURL = l.URL + "?ack=" + url.QueryEscape(ev.Rule.ID)
+	}
+	return l
 }
 
 // alertPushBody is built from rule facts only: log lines, notices and templates may hold secrets.

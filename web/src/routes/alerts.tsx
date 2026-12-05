@@ -9,6 +9,7 @@ import { AlertSilencesPanel } from '../components/AlertSilencesPanel'
 import { AlertRoutingPanel } from '../components/alert-routing/AlertRoutingPanel'
 import { MaintenanceWindowsPanel } from '../components/MaintenanceWindowsPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AckAlertPrompt } from '../components/inbox/AckAlertPrompt'
 import { PageHeader } from '@/components/shell/PageHeader'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -39,6 +40,7 @@ function AlertsPage() {
           description="History of every firing, plus silences and recurring maintenance windows. Muted alerts keep evaluating and stay in history."
         />
       </div>
+      <AckAlertPrompt />
       {state === 'empty' && (
         <div className="space-y-4">
           <EmptyState

@@ -191,5 +191,18 @@
     "silences": "Silencios",
     "maintenance": "Mantenimiento",
     "back": "Volver a alertas"
+  },
+  "ack": {
+    "title": "Confirmar alerta",
+    "confirm": "Confirmar",
+    "later": "Ahora no",
+    "checking": "Comprobando alertas sin leer...",
+    "loadError": "No se pudieron cargar las alertas. No se cambió nada.",
+    "none": "No se encontró ninguna alerta sin leer de esta regla. No se cambió nada.",
+    "body_one": "Esto marca {{count}} entrada sin leer como leída para ti.",
+    "body_other": "Esto marca {{count}} entradas sin leer como leídas para ti.",
+    "done": "Alerta confirmada.",
+    "failed": "No se pudo confirmar la alerta.",
+    "close": "Cerrar"
   }
 }

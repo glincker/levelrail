@@ -11,7 +11,11 @@ const origin = 'https://dash.example'
 
 interface FakeEvent {
   data?: { json: () => unknown }
-  notification?: { close: () => void; data?: { url?: unknown } }
+  action?: string
+  notification?: {
+    close: () => void
+    data?: { url?: unknown; ackUrl?: unknown }
+  }
   waitUntil: (work: Promise<unknown>) => void
 }
 
@@ -45,6 +49,26 @@ function loadWorker(windows: { url: string; focus: () => Promise<void> }[]) {
 }
 
 describe('push service worker', () => {
+  it('offers acknowledge only for a same origin link and just opens it', async () => {
+    const worker = loadWorker([])
+    for (const ackUrl of ['/alerts?ack=r1', '//evil.example/x']) {
+      await worker.fire('push', { data: { json: () => ({ ackUrl }) } })
+    }
+    const shown = worker.showNotification.mock.calls as unknown as [
+      string,
+      { actions: unknown[] },
+    ][]
+    expect(shown.map(([, o]) => o.actions.length)).toEqual([1, 0])
+    await worker.fire('notificationclick', {
+      action: 'ack',
+      notification: {
+        close: () => {},
+        data: { url: '/alerts', ackUrl: '/alerts?ack=r1' },
+      },
+    })
+    expect(worker.openWindow).toHaveBeenCalledWith(`${origin}/alerts?ack=r1`)
+  })
+
   it('shows the payload tag and keeps the url for the click', async () => {
     const worker = loadWorker([])
     await worker.fire('push', {

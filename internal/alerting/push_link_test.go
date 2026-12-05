@@ -111,3 +111,15 @@ func TestPushLinkResolvesApp(t *testing.T) {
 		}
 	}
 }
+
+func TestWithAckOnlyForFiringRules(t *testing.T) {
+	base := PushLink{URL: "/alerts"}
+	if got := withAck(base, Event{Rule: Rule{ID: "r 1&x"}}).AckURL; got != "/alerts?ack=r+1%26x" {
+		t.Fatalf("AckURL = %q", got)
+	}
+	for _, ev := range []Event{{Rule: Rule{ID: "r1"}, Resolved: true}, {}} {
+		if got := withAck(base, ev).AckURL; got != "" {
+			t.Fatalf("AckURL = %q, want none", got)
+		}
+	}
+}

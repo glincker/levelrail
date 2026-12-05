@@ -159,6 +159,8 @@ type pushPayload struct {
 	Body  string `json:"body"`
 	URL   string `json:"url,omitempty"`
 	Tag   string `json:"tag,omitempty"`
+	// AckURL is where the acknowledge notification action opens.
+	AckURL string `json:"ackUrl,omitempty"`
 }
 
 // pushTTLSeconds bounds how long a push service holds an undelivered
@@ -264,10 +266,13 @@ func encodePayload(title, body string, link alerting.PushLink) ([]byte, error) {
 	if !isRelativePath(link.URL) || len(link.URL) > maxURLBytes {
 		link.URL = ""
 	}
+	if !isRelativePath(link.AckURL) || len(link.AckURL) > maxURLBytes {
+		link.AckURL = ""
+	}
 	tag := cutBytes(link.Tag, maxTagBytes)
 	title = cutBytes(title, maxTitleBytes)
 	for {
-		out, err := json.Marshal(pushPayload{Title: title, Body: body, URL: link.URL, Tag: tag})
+		out, err := json.Marshal(pushPayload{Title: title, Body: body, URL: link.URL, Tag: tag, AckURL: link.AckURL})
 		if err != nil || len(out) <= maxPayloadBytes || body == "" {
 			return out, err
 		}

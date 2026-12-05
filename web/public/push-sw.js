@@ -41,6 +41,9 @@ self.addEventListener('push', (event) => {
 
   const tagged = typeof payload.tag === 'string' && payload.tag !== ''
 
+  // The action only opens the app; the signed in user confirms the write there.
+  const ackUrl = safeTarget(payload.ackUrl) ? payload.ackUrl : undefined
+
   event.waitUntil(
     self.registration.showNotification(payload.title || 'Levelrail', {
       body: payload.body || '',
@@ -49,14 +52,16 @@ self.addEventListener('push', (event) => {
       tag: tagged ? payload.tag : defaultTag,
       // A replaced notification is otherwise silent.
       renotify: true,
-      data: { url: payload.url },
+      data: { url: payload.url, ackUrl },
+      actions: ackUrl ? [{ action: 'ack', title: 'Acknowledge' }] : [],
     }),
   )
 })
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const target = safeTarget(event.notification.data?.url)
+  const data = event.notification.data
+  const target = safeTarget(event.action === 'ack' ? data?.ackUrl : data?.url)
   event.waitUntil(
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })
