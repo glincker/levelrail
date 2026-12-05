@@ -929,6 +929,7 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/git-source/plan | AbilityDeploy | handleGitSourcePlan |
 | POST | /api/v1/apps/{name}/git-source/deploy | AbilityDeploy | handleGitSourceDeploy |
 | POST | /api/v1/apps/{name}/previews | AbilityDeploy | handleCreatePreviewFromImage |
+| GET | /api/v1/apps/{name}/git-source/decisions | AbilityRead | handleListGitPushDecisions |
 
 ## Telemetry
 

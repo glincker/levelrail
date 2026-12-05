@@ -2404,6 +2404,24 @@ func (c *Client) GitSourceAffected(ctx context.Context, name, branch string, fil
 	return out, err
 }
 
+// GitSourcePreviewRange previews what the commits between base and head rebuild.
+func (c *Client) GitSourcePreviewRange(ctx context.Context, name, branch, base, head string) (GitSourceAffected, error) {
+	var out GitSourceAffected
+	body := map[string]any{"base": base, "head": head}
+	if branch != "" {
+		body["branch"] = branch
+	}
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/git-source/affected", body, &out)
+	return out, err
+}
+
+// GitPushDecisions calls GET /api/v1/apps/{name}/git-source/decisions.
+func (c *Client) GitPushDecisions(ctx context.Context, name string) ([]GitPushDecision, error) {
+	var out []GitPushDecision
+	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/git-source/decisions", nil, &out)
+	return out, err
+}
+
 // GetAppSchedule calls GET /api/v1/apps/{name}/schedule.
 func (c *Client) GetAppSchedule(ctx context.Context, name string) (AppScheduleResource, error) {
 	var out AppScheduleResource

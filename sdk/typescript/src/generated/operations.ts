@@ -405,6 +405,7 @@ export const operations = {
   handleGitSourceAffected: ["POST","/api/v1/apps/{name}/git-source/affected",1,0],
   handleSetGitSourceBuild: ["PUT","/api/v1/apps/{name}/git-source/build",1,0],
   handleListGitSourceCommits: ["GET","/api/v1/apps/{name}/git-source/commits",0,0],
+  handleListGitPushDecisions: ["GET","/api/v1/apps/{name}/git-source/decisions",0,0],
   handleGitSourceDeploy: ["POST","/api/v1/apps/{name}/git-source/deploy",1,0],
   handleSetGitDeploySettings: ["PUT","/api/v1/apps/{name}/git-source/deploy-settings",1,0],
   handleDetectGitSourceBuild: ["POST","/api/v1/apps/{name}/git-source/detect",1,0],

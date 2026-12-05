@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2584 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2585 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2351,6 +2351,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/git-source/affected", Ability: "AbilityRead", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleGitSourceAffected", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/git-source/build", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetGitSourceBuild", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/git-source/commits", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleListGitSourceCommits", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/git-source/decisions", Ability: "AbilityRead", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleListGitPushDecisions", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/git-source/deploy", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleGitSourceDeploy", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/git-source/deploy-settings", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetGitDeploySettings", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/git-source/detect", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleDetectGitSourceBuild", Description: ""},

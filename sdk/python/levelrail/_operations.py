@@ -1486,6 +1486,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleListGitHubAppInstallations": Operation("GET", "/api/v1/github-app/installations", False, False),
     "handleListGitHubAppRepos": Operation("GET", "/api/v1/github-app/repos", False, False),
     "handleListGitProviders": Operation("GET", "/api/v1/git-providers", False, False),
+    "handleListGitPushDecisions": Operation("GET", "/api/v1/apps/{name}/git-source/decisions", False, False),
     "handleListGitRepos": Operation("GET", "/api/v1/git/repos", False, False),
     "handleListGitSourceCommits": Operation("GET", "/api/v1/apps/{name}/git-source/commits", False, False),
     "handleListGitSources": Operation("GET", "/api/v1/apps/git-sources", False, False),
