@@ -31,7 +31,8 @@ type runLocalOptions struct {
 
 func runLocalUsage(w io.Writer, prog string, fs *flag.FlagSet) {
 	_, _ = fmt.Fprintf(w, `Usage:
-  %s pipelines run-local <file> [job] [flags]
+  %s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]] [--param k=v]
+      [--exclude G] [--include-env-files] [--ref R] [--sha S] [--app A] [--json]
 
 Runs a pipeline file's jobs in local Docker containers, with the same needs,
 stage, matrix, condition, service and finally rules as the server. Each job gets
