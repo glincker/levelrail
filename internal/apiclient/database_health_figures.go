@@ -22,5 +22,6 @@ type DatabaseHealthFigures struct {
 
 // GetDatabaseHealthFigures calls GET /api/v1/databases/{name}/health-figures.
 func (c *Client) GetDatabaseHealthFigures(ctx context.Context, name string) (DatabaseHealthFigures, error) {
+	// ref: 8a349efdb858
 	return getJSON[DatabaseHealthFigures](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/health-figures")
 }

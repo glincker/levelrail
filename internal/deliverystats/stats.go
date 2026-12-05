@@ -70,6 +70,7 @@ type tally struct {
 
 // Compute aggregates attempts that finished inside the window, across apps.
 func Compute(attempts []Attempt, o Options) Result {
+	// ref: 14b94c95248a
 	var t tally
 	for _, list := range groupByApp(attempts, o) {
 		t.add(list)

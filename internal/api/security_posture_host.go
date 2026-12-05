@@ -13,6 +13,7 @@ var hostPostureRules = map[string]struct{ id, severity string }{
 // WithHostHardening supplies the read only host configuration check. Without it
 // the posture carries no host items, so tests never read the machine they run on.
 func WithHostHardening(check func() hostdiag.HardeningReport) Option {
+	// ref: bc9141ee0fdc
 	return func(rt *Router) { rt.sec.hardening = check }
 }
 

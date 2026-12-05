@@ -7,6 +7,7 @@ import (
 )
 
 func runPipelinesChecks(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: b67817b92db0
 	c := newPipelineCmd(prog, "pipelines checks", "print the result as JSON", stdout, stderr)
 	client, pos, of, jsonOut, code, ok := c.parse(args, 1, 1, lookupEnv)
 	if !ok {

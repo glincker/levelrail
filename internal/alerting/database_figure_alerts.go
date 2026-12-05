@@ -16,6 +16,7 @@ const (
 const cacheClearPoints = 2.0
 
 func cacheHitBreach(d DatabaseAlertInput, p DatabaseAlertPolicy, wasFiring bool) (DatabaseBreach, bool) {
+	// ref: 70265d7cff9c
 	blocks := d.CacheHits + d.CacheReads
 	if !p.CacheHitEnabled || p.CacheHitPercent <= 0 || blocks <= 0 || blocks < p.CacheHitMinBlocks {
 		return DatabaseBreach{}, false

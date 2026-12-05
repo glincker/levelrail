@@ -9,6 +9,7 @@ import (
 )
 
 func runDatabasesHealth(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 867e52bd14f3
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases health", "print the figures as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s databases health <name> [flags]\n\nShows the latest sampled Postgres figures: connections, cache hit ratio\nand long running query count. A figure that was not measured prints as\nunknown. No query text is collected.\n\nFlags:\n", prog)

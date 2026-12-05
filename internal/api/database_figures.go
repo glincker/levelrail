@@ -41,6 +41,7 @@ type databaseFigureSet struct {
 }
 
 func (rt *Router) dbStatsSeconds(ctx context.Context, key string) time.Duration {
+	// ref: 3f5a6bba0b69
 	if rt.runtimeSettings == nil {
 		return 0
 	}

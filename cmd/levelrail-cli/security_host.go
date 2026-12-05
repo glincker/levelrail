@@ -11,6 +11,7 @@ import (
 
 // runSecurityHost implements "security host [plan]". It only reads and prints.
 func runSecurityHost(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 6e19207de89e
 	plan := len(args) > 0 && args[0] == "plan"
 	if plan {
 		args = args[1:]

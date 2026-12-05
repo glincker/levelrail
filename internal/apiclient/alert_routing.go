@@ -40,6 +40,7 @@ type AlertRoutePreview struct {
 
 // ListAlertRoutes calls GET /api/v1/alert-routes.
 func (c *Client) ListAlertRoutes(ctx context.Context) ([]AlertRoute, error) {
+	// ref: 06c4e580f0df
 	return getJSON[[]AlertRoute](ctx, c, "/api/v1/alert-routes")
 }
 

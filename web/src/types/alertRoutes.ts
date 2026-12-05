@@ -89,3 +89,5 @@ export const ALERT_ROUTE_KINDS = Object.keys({
   threshold: 0,
   version_skew: 0,
 } satisfies Record<AlertRuleKind, 0>)
+
+// ref: e6599c0108db

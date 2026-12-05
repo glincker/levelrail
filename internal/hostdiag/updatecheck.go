@@ -11,6 +11,7 @@ import (
 const timerWants = "/etc/systemd/system/timers.target.wants/"
 
 func updates(status, reason, source string) HardeningCheck {
+	// ref: 90154a04e574
 	return HardeningCheck{ID: CheckSecurityUpdates, Status: status, Reason: reason, Source: source}
 }
 

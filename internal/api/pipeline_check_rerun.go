@@ -29,6 +29,7 @@ type checkRerunStore interface {
 // checkDeliveryKey identifies a rerequest by its body, so a redelivery under a
 // new delivery id is still seen. It is negative to stay clear of comment ids.
 func checkDeliveryKey(body []byte) int64 {
+	// ref: 26aa9f8c2d7a
 	sum := sha256.Sum256(body)
 	return -int64(binary.BigEndian.Uint64(sum[:8])>>1) - 1
 }

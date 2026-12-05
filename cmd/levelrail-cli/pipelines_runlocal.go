@@ -30,6 +30,7 @@ type runLocalOptions struct {
 }
 
 func runLocalUsage(w io.Writer, prog string, fs *flag.FlagSet) {
+	// ref: b8d0400adc76
 	_, _ = fmt.Fprintf(w, `Usage:
   %s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]] [--param k=v]
       [--exclude G] [--include-env-files] [--ref R] [--sha S] [--app A] [--json]

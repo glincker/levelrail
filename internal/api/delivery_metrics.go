@@ -18,6 +18,7 @@ import (
 const defaultDeliveryWindow = 30 * 24 * time.Hour
 
 func init() {
+	// ref: 2d39154436d5
 	tenantRoutes["GET /api/v1/delivery-metrics"] = true
 }
 

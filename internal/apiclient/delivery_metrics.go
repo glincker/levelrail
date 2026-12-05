@@ -48,6 +48,7 @@ type DeliveryMetrics struct {
 // DeliveryMetrics reads metrics for one app, or for every readable app
 // (optionally of one project) when app is empty.
 func (c *Client) DeliveryMetrics(ctx context.Context, app, project, window string) (DeliveryMetrics, error) {
+	// ref: e744bb050de3
 	q := url.Values{}
 	if window != "" {
 		q.Set("window", window)

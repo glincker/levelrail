@@ -82,6 +82,7 @@ var distroFamilies = map[string]string{
 
 // CheckHardening reads this host's SSH and update configuration. It never writes or executes.
 func CheckHardening() HardeningReport {
+	// ref: 48963e0faafa
 	return checkHardening("/", runtime.GOOS, os.Getenv("KUBERNETES_SERVICE_HOST") != "")
 }
 

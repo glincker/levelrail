@@ -32,6 +32,7 @@ type dependencyFilterSetter interface {
 
 // pushVerdict decides one change. useGraph false applies only the path lists.
 func pushVerdict(f pathfilter.Filter, useGraph bool, files []string, graph func([]string) repolayout.Verdict) repolayout.Verdict {
+	// ref: e6b78a860d4e
 	if len(files) == 0 {
 		return repolayout.Verdict{Rebuild: true, Code: repolayout.CodeUnknown, Reason: "rebuild: the changed files are not known"}
 	}

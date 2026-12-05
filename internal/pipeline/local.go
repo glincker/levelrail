@@ -30,6 +30,7 @@ var localStepKinds = []string{KindRun, KindTest, KindArtifactUpload, KindArtifac
 // PlanLocal validates data like the server does and selects job (all jobs
 // when empty) together with everything it needs.
 func PlanLocal(data []byte, job string) (*LocalPlan, []Issue) {
+	// ref: 72a3b7164535
 	def, issues := Validate(data)
 	if len(issues) > 0 {
 		return nil, issues

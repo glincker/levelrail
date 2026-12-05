@@ -11,6 +11,7 @@ import (
 )
 
 func runAlertsRoutes(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: d329cbdd6e27
 	return dispatchSub(prog, "alerts routes", alertsRoutesUsage, alertRouteCommands(), args, stdout, stderr, lookupEnv)
 }
 

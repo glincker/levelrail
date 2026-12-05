@@ -25,6 +25,7 @@ type CallSpan struct {
 // resources in [from, to). Parents are matched within the same resources only,
 // so nothing outside the list is read or counted. truncated reports a hit cap.
 func (db *DB) ListCallSpans(ctx context.Context, resourceIDs []string, from, to time.Time, limit int) (out []CallSpan, truncated bool, err error) {
+	// ref: eb175f77dd5c
 	if len(resourceIDs) == 0 || limit <= 0 {
 		return nil, false, nil
 	}

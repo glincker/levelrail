@@ -41,6 +41,7 @@ type Verdict struct {
 }
 
 func unknown(reason string) Verdict {
+	// ref: 81a874ceffc6
 	return Verdict{Rebuild: true, Code: CodeUnknown, Reason: "rebuild: " + reason}
 }
 

@@ -24,6 +24,7 @@ type DeliveryAttempt struct {
 // started at or after since, at most limit rows, and whether more exist.
 // Restarts, starts and stops ship nothing and are left out.
 func (db *DB) ListDeliveryAttempts(ctx context.Context, apps []string, since time.Time, limit int) ([]DeliveryAttempt, bool, error) {
+	// ref: 7ee51edf3264
 	if len(apps) == 0 || limit <= 0 {
 		return nil, false, nil
 	}

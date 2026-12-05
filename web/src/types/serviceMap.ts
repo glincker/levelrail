@@ -25,3 +25,5 @@ export function parseServiceMapSearch(search: Record<string, unknown>): {
   const found = SERVICE_MAP_WINDOWS.find((w) => w === search.window)
   return found && found !== '1h' ? { window: found } : {}
 }
+
+// ref: f6cd5aec63cd

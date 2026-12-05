@@ -23,6 +23,7 @@ type requiredChecksResponse struct {
 
 // handleListPipelineRequiredChecks handles GET /api/v1/apps/{name}/pipeline-checks.
 func (rt *Router) handleListPipelineRequiredChecks(w http.ResponseWriter, r *http.Request) {
+	// ref: 378b3be749fa
 	if !rt.pipelinesReady(w) {
 		return
 	}

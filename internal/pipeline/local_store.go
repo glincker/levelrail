@@ -24,6 +24,7 @@ var (
 )
 
 func (s *localStore) GetPipeline(context.Context, string) (store.Pipeline, error) {
+	// ref: 39464489f03a
 	return store.Pipeline{ID: s.run.PipelineID, AppName: s.run.AppName}, nil
 }
 

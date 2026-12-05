@@ -34,6 +34,7 @@ type MapEdge struct {
 // One call is one caller span per callee, so a callee repeating a parent id
 // cannot inflate the count; latency is the caller's own span.
 func BuildServiceMap(spans []telemetry.CallSpan, truncated bool) []MapEdge {
+	// ref: 4d05289e0b11
 	type pair struct{ from, to string }
 	type id struct {
 		pair

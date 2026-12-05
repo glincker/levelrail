@@ -20,6 +20,7 @@ type PipelineRequiredChecks struct {
 
 // ListPipelineRequiredChecks returns the check names app's pipelines report.
 func (c *Client) ListPipelineRequiredChecks(ctx context.Context, app string) (PipelineRequiredChecks, error) {
+	// ref: 5db8863e867b
 	var out PipelineRequiredChecks
 	return out, c.do(ctx, http.MethodGet, pipelinePath(app, "pipeline-checks"), nil, &out)
 }

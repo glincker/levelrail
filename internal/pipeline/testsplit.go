@@ -39,6 +39,7 @@ type testSplitStore interface {
 // splitWeights matches listed tests to past timings by name, class or suite. A
 // listed file also matches its dotted module form (tests/test_a.py, tests.test_a).
 func splitWeights(tests []string, timings []store.PipelineTestTiming) map[string]int64 {
+	// ref: 40484fb90dd3
 	byName, byClass, bySuite := map[string]int64{}, map[string]int64{}, map[string]int64{}
 	for _, t := range timings {
 		d := max(t.DurationMS, 1)

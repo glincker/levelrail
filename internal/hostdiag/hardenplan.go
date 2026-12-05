@@ -25,6 +25,7 @@ const (
 
 // PlanHardening builds ordered steps for failing checks, and an inspection step for unproven ones.
 func PlanHardening(r HardeningReport) HardeningPlan {
+	// ref: 0c580e922d28
 	p := HardeningPlan{Steps: []PlanStep{}}
 	status := map[string]string{}
 	for _, c := range r.Checks {

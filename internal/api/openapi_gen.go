@@ -1546,7 +1546,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/database-catalog/refresh", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRefreshDatabaseCatalog", Description: ""},
 	{Method: "GET", Path: "/api/v1/database-versions", Ability: "AbilityRead", Group: "Other", Handler: "handleListDatabaseVersions", Description: ""},
 	{Method: "POST", Path: "/api/v1/database-versions/refresh", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRefreshDatabaseVersions", Description: "Live lookups call third parties and rewrite the cache, so they are not a plain read."},
-	{Method: "GET", Path: "/api/v1/delivery-metrics", Ability: "AbilityRead", Group: "Other", Handler: "handleDeliveryMetrics", Description: ""},
+	{Method: "GET", Path: "/api/v1/delivery-metrics", Ability: "AbilityRead", Group: "Other", Handler: "handleDeliveryMetrics", Description: "ref: 587a7acb0a63"},
 	{Method: "GET", Path: "/api/v1/demo", Ability: "Public", Group: "Other", Handler: "handleDemoInfo", Description: ""},
 	{Method: "POST", Path: "/api/v1/demo/cta", Ability: "Public", Group: "Other", Handler: "handleDemoCTA", Description: ""},
 	{Method: "POST", Path: "/api/v1/demo/session", Ability: "Public", Group: "Other", Handler: "handleDemoSession", Description: ""},

@@ -29,6 +29,7 @@ type ServiceMap struct {
 
 // GetServiceMap calls GET /api/v1/service-map; an empty window uses the server default.
 func (c *Client) GetServiceMap(ctx context.Context, window string) (ServiceMap, error) {
+	// ref: afed71b40d20
 	path := "/api/v1/service-map"
 	if window != "" {
 		path += "?" + url.Values{"window": {window}}.Encode()

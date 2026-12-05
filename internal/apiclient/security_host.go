@@ -38,5 +38,6 @@ type HostHardening struct {
 
 // GetHostHardening calls GET /api/v1/security/host-hardening.
 func (c *Client) GetHostHardening(ctx context.Context) (HostHardening, error) {
+	// ref: cc14a9dd7b8b
 	return getJSON[HostHardening](ctx, c, "/api/v1/security/host-hardening")
 }

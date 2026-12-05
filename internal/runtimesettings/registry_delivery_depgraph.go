@@ -21,6 +21,7 @@ const (
 )
 
 func init() {
+	// ref: 9486a49b8f5d
 	limit := func(key string, cat Category, env, def, title, desc string, lo, hi int) {
 		registerLimit(Definition{Key: key, Category: cat, Default: def, Env: env, Apply: ApplyLive, Title: title, Description: desc}, lo, hi)
 	}

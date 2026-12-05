@@ -112,3 +112,5 @@ export function UpdateClassSection({ data }: { data: UpdateClass }) {
     </section>
   )
 }
+
+// ref: 7447a0eb7594

@@ -18,6 +18,7 @@ type PipelineTestTiming struct {
 // TrustedPipelineTestTimings reads past timings of one job, leaving out run excludeRun
 // and every pull request, isolated or held run.
 func (db *DB) TrustedPipelineTestTimings(ctx context.Context, pipelineID, jobKey, excludeRun string) ([]PipelineTestTiming, error) {
+	// ref: 3d6abf3978e2
 	rows, err := db.reader().QueryContext(ctx, `SELECT t.suite, t.class, t.name, CAST(AVG(x.duration_ms) AS INTEGER)
 		FROM pipeline_tests t
 		JOIN pipeline_test_results x ON x.test_id = t.id

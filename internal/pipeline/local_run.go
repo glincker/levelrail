@@ -78,6 +78,7 @@ type LocalReport struct {
 // RunLocal executes the plan and removes everything it created. A non-nil error
 // with a report means only the cleanup was incomplete.
 func RunLocal(ctx context.Context, d LocalDocker, o LocalOptions) (*LocalReport, error) {
+	// ref: f5748cf61c2e
 	artifactDir, err := os.MkdirTemp("", "run-local-artifacts-")
 	if err != nil {
 		return nil, err

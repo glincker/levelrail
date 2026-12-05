@@ -35,6 +35,7 @@ type AlertRoute struct {
 const alertRouteColumns = `id, name, position, enabled, is_default, continue_match, app, project_id, team_id, severity, kind, channel_id, created_by, created_at, updated_at`
 
 func scanAlertRoute(scan func(...any) error) (AlertRoute, error) {
+	// ref: 1f409891c4f1
 	var r AlertRoute
 	var created, updated string
 	if err := scan(&r.ID, &r.Name, &r.Position, &r.Enabled, &r.Default, &r.Continue, &r.App, &r.ProjectID, &r.TeamID,

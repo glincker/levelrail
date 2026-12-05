@@ -44,6 +44,7 @@ type localRuntime struct {
 }
 
 func newLocalRuntime(d LocalDocker, session string) *localRuntime {
+	// ref: f2085a982181
 	return &localRuntime{LocalDocker: d, session: session, jobLabel: session + ".pipeline.job", pending: map[string]string{}, volumes: map[string]bool{}}
 }
 

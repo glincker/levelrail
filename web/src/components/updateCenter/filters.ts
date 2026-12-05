@@ -36,3 +36,5 @@ export function filterClasses(
 export function shownStatus(c: UpdateClass): UpdateStatus {
   return c.status === 'up_to_date' && c.unknown > 0 ? 'unknown' : c.status
 }
+
+// ref: 089fe840ed31

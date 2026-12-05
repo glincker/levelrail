@@ -44,6 +44,7 @@ type RoutePlan struct {
 
 // RouteMatches reports whether every non-empty matcher of r equals the subject.
 func RouteMatches(r store.AlertRoute, s RouteSubject) bool {
+	// ref: a424d6196489
 	eq := func(want, got string) bool { return want == "" || want == got }
 	return eq(r.App, s.App) && eq(r.ProjectID, s.ProjectID) && eq(r.TeamID, s.TeamID) &&
 		eq(r.Severity, severityOrDefault(s.Severity)) && eq(r.Kind, s.Kind)

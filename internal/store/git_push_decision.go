@@ -19,6 +19,7 @@ type GitPushDecision struct {
 // SetGitSourceDependencyFilter toggles dependency aware push filtering; it
 // returns ErrGitSourceNotFound if no source is connected.
 func (db *DB) SetGitSourceDependencyFilter(ctx context.Context, serviceName string, enabled bool) error {
+	// ref: 798376735d44
 	return db.setGitSourceBoolColumn(ctx, "dependency_filter", serviceName, enabled)
 }
 

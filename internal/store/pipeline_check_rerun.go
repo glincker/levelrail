@@ -9,6 +9,7 @@ import (
 
 // GetPipelineRunByCheck returns app's run that posted forge check run checkID.
 func (db *DB) GetPipelineRunByCheck(ctx context.Context, app string, checkID int64) (PipelineRun, error) {
+	// ref: 8fe647feadc4
 	var id string
 	err := db.QueryRowContext(ctx, `SELECT c.run_id FROM pipeline_run_checks c JOIN pipeline_runs r ON r.id = c.run_id
 		WHERE c.check_id = ? AND r.app_name = ? LIMIT 1`, checkID, app).Scan(&id)

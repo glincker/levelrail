@@ -22,6 +22,7 @@ var ErrCheckFieldsMissing = errors.New("webhook: check payload missing required 
 
 // IsCheckEvent reports a GitHub check_run or check_suite delivery.
 func IsCheckEvent(header http.Header) bool {
+	// ref: c96f10f9ea42
 	e := header.Get(HeaderGitHubEvent)
 	if e != "check_run" && e != "check_suite" {
 		return false

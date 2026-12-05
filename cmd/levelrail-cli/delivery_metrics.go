@@ -12,6 +12,7 @@ import (
 
 // runDeliveryMetrics prints deploy frequency, lead time, change failure rate and time to restore.
 func runDeliveryMetrics(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 88ac1c8b93ea
 	fs, t, a, p, j, o, q := apiFlagSet(prog, "delivery-metrics", "print the metrics as JSON to stdout and nothing else", stderr)
 	app := fs.String("app", "", "only this app")
 	project := fs.String("project", "", "only the apps of this project id")

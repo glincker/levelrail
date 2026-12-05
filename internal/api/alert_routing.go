@@ -72,6 +72,7 @@ type alertRoutePreview struct {
 }
 
 func (rt *Router) alertRouting(w http.ResponseWriter) (alertRouteStore, bool) {
+	// ref: 63f4d58e7ddf
 	s, ok := rt.apps.(alertRouteStore)
 	if !ok || rt.notificationChannels == nil {
 		writeError(w, http.StatusNotImplemented, "alert routing is not configured on this control plane")

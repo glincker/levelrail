@@ -97536,7 +97536,7 @@
     },
     "/api/v1/delivery-metrics": {
       "get": {
-        "description": "Requires the `read` ability.",
+        "description": "ref: 587a7acb0a63\n\nRequires the `read` ability.",
         "operationId": "handleDeliveryMetrics",
         "responses": {
           "200": {
@@ -97595,7 +97595,7 @@
             ]
           }
         ],
-        "summary": "Delivery Metrics",
+        "summary": "ref: 587a7acb0a63",
         "tags": [
           "Other"
         ],
