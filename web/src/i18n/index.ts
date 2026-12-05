@@ -90,6 +90,7 @@ export const NAMESPACES = [
   'appBulkResources',
   'appBulkScale',
   'sleepHistory',
+  'sleepBulk',
   'forms',
   'gitBuild',
   'appServices',

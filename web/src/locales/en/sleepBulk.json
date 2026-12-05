@@ -1,0 +1,41 @@
+{
+  "planLabel": "Plan in execution order",
+  "kind": {
+    "app": "App",
+    "database": "Database"
+  },
+  "step": "step {{wave}}",
+  "status": {
+    "ready": "Ready",
+    "done": "Done",
+    "skipped": "Skipped",
+    "blocked": "Blocked",
+    "denied": "Not allowed",
+    "not_found": "Not found",
+    "failed": "Failed"
+  },
+  "usedBy": "Used by {{names}}",
+  "hiddenDependents_one": "Also used by {{count}} app you cannot view",
+  "hiddenDependents_other": "Also used by {{count}} apps you cannot view",
+  "summary": "{{done}} of {{total}} done",
+  "checking": "Checking what would happen...",
+  "working": "Working...",
+  "close": "Close",
+  "cancel": "Cancel",
+  "sleep": {
+    "button": "Sleep",
+    "title": "Sleep plan",
+    "resultsTitle": "Sleep results",
+    "description": "Dry run. Nothing changes until you confirm. Apps go to sleep before databases.",
+    "confirm_one": "Sleep {{count}} item",
+    "confirm_other": "Sleep {{count}} items"
+  },
+  "wake": {
+    "button": "Wake",
+    "title": "Wake plan",
+    "resultsTitle": "Wake results",
+    "description": "Dry run. Nothing changes until you confirm. Databases wake before apps. Anything stopped by hand stays stopped.",
+    "confirm_one": "Wake {{count}} item",
+    "confirm_other": "Wake {{count}} items"
+  }
+}
