@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -99,7 +100,12 @@ func (w *gapWalk) walk(v any, t reflect.Type, path string) {
 		for k, e := range x {
 			name, ft, ok := lookupField(fields, k)
 			if !ok {
-				w.ignored[path+"."+k+" "+jsonKind(e)] = GapField{Path: path + "." + k, Type: jsonKind(e)}
+				// A hand edited recording must not put terminal escapes into the report.
+				shown := k
+				if !fieldNameRe.MatchString(k) {
+					shown = strconv.Quote(k)
+				}
+				w.ignored[path+"."+shown+" "+jsonKind(e)] = GapField{Path: path + "." + shown, Type: jsonKind(e)}
 				continue
 			}
 			w.present[path+"."+name] = true

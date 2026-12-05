@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"net/url"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/platformimport"
@@ -19,7 +21,10 @@ func runImportRecord(prog string, args []string, stdin io.Reader, stdout, stderr
 		}
 		return exitOK
 	}
-	platform := args[0]
+	platform, rest := args[0], args[1:]
+	if strings.HasPrefix(platform, "-") {
+		platform, rest = "", args
+	}
 	var f importPlatformFlags
 	var out, keep string
 	fs := flag.NewFlagSet(prog+" import record", flag.ContinueOnError)
@@ -35,7 +40,11 @@ func runImportRecord(prog string, args []string, stdin io.Reader, stdout, stderr
 	fs.BoolVar(&f.allowPrivate, "allow-private", false, "allow a private-network source")
 	fs.BoolVar(&f.allowLoopback, "allow-loopback", false, "allow a loopback source")
 	fs.BoolVar(&f.jsonOut, "json", false, "print the manifest as JSON")
-	if err := fs.Parse(args[1:]); err != nil {
+	if err := fs.Parse(rest); err != nil {
+		return exitUsage
+	}
+	if platform == "" {
+		_, _ = fmt.Fprintf(stderr, "%s: a source platform is required\n\n%s", prog, importRecordUsage(prog))
 		return exitUsage
 	}
 	if out == "" {
@@ -62,10 +71,10 @@ func runImportRecord(prog string, args []string, stdin io.Reader, stdout, stderr
 	}
 	man, err := platformimport.Record(context.Background(), platformimport.Platform(platform), f.url, token, out, opts)
 	if man == nil {
-		return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("record %s: %w", platform, err))
+		return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("record %s: %w", platform, safeRecordError(err)))
 	}
 	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "%s: the read stopped early, the recording is incomplete: %v\n", prog, err)
+		_, _ = fmt.Fprintf(stderr, "%s: the read stopped early, the recording is incomplete: %v\n", prog, safeRecordError(err))
 	}
 	if f.jsonOut {
 		if werr := writeJSONValue(stdout, man); werr != nil {
@@ -120,6 +129,9 @@ func runImportGap(prog string, args []string, stdout, stderr io.Writer) int {
 			help = true
 		case dir == "" && !strings.HasPrefix(a, "-"):
 			dir = a
+		case strings.HasPrefix(a, "-"):
+			_, _ = fmt.Fprintf(stderr, "%s: flag provided but not defined: -%s\n", prog, strings.TrimLeft(a, "-"))
+			return exitUsage
 		default:
 			_, _ = fmt.Fprintf(stderr, "%s: unexpected argument %q\n", prog, a)
 			return exitUsage
@@ -147,4 +159,17 @@ func runImportGap(prog string, args []string, stdout, stderr io.Writer) int {
 	}
 	_, _ = fmt.Fprint(stdout, rep.Text())
 	return exitOK
+}
+
+// safeRecordError keeps source reply bodies and addresses out of text a user may share with the recording.
+func safeRecordError(err error) error {
+	var api *platformimport.APIError
+	if errors.As(err, &api) {
+		return fmt.Errorf("source returned HTTP %d", api.Status)
+	}
+	var transport *url.Error
+	if errors.As(err, &transport) {
+		return errors.New("the source could not be reached")
+	}
+	return err
 }
