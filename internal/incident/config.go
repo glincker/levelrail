@@ -68,11 +68,15 @@ func ConfigFromEnv(lookup func(string) (string, bool)) (Config, error) {
 		if !ok {
 			return false
 		}
-		b, err := strconv.ParseBool(v)
-		if err != nil {
-			errs = append(errs, name+" must be true or false")
+		// Same spellings as runtime settings, so one value means one thing everywhere.
+		switch strings.ToLower(v) {
+		case "1", "t", "true", "yes", "on":
+			return true
+		case "0", "f", "false", "no", "off":
+			return false
 		}
-		return b
+		errs = append(errs, name+" must be true or false")
+		return false
 	}
 	cfg := Config{
 		FoldWindow:    dur("APP_INCIDENT_FOLD_WINDOW", DefaultFoldWindow),

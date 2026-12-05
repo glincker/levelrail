@@ -11,13 +11,13 @@ import (
 
 // startAlertIncidents enables the incident routes and syncs critical alerts into them, off until opted in.
 func (s *bootState) startAlertIncidents() {
-	cfg, err := incident.ConfigFromEnv(os.LookupEnv)
-	if err != nil {
-		s.logger.Error("incidents configuration invalid", slog.String("error", err.Error()))
-		os.Exit(1)
-	}
 	if s.alertingDB == nil {
 		return
+	}
+	// A bad value must not stop boot: the config already carries the default for it.
+	cfg, err := incident.ConfigFromEnv(os.LookupEnv)
+	if err != nil {
+		s.logger.Warn("incidents configuration invalid, using defaults", slog.String("error", err.Error()))
 	}
 	router := s.apiRouter
 	router.SetIncidents(s.db, cfg.UpdateBodyMax)
