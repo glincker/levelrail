@@ -75,7 +75,7 @@ func TestDepGraphDecide(t *testing.T) {
 		{"outside file dep", with(npm, "apps/web/package.json", `{"dependencies":{"x":"file:../../vendor/x"}}`), false, "apps/web", []string{"apps/api/a.ts"}, true, CodeUnknown},
 		{"no workspace", map[string]string{"package.json": `{}`}, false, "apps/web", []string{"a"}, true, CodeUnknown},
 		{"go dep", gowork, false, "svc/a", []string{"lib/l.go"}, true, CodeDependency},
-		{"go unrelated", gowork, false, "svc/b", []string{"lib/l.go"}, false, CodeUnrelated},
+		{"go import without require", gowork, false, "svc/b", []string{"lib/l.go"}, true, CodeUnknown},
 		{"go replace outside", with(gowork, "svc/b/go.mod", "module ex/b\nreplace ex/x => ../../x\n"), false, "svc/b", []string{"lib/l.go"}, true, CodeUnknown},
 	}
 	for _, c := range cases {

@@ -39,6 +39,8 @@ type bitbucketPushPayload struct {
 type bitbucketPushChange struct {
 	New *bitbucketPushRef `json:"new"`
 	Old *bitbucketPushRef `json:"old"`
+	// Forced is true for a non fast-forward push.
+	Forced bool `json:"forced"`
 }
 
 type bitbucketPushRef struct {
@@ -71,7 +73,7 @@ func ParseBitbucketPushEvent(body []byte) (PushEvent, error) {
 		if change.New == nil || change.New.Name == "" || change.New.Target.Hash == "" {
 			continue
 		}
-		ev := PushEvent{Ref: "refs/heads/" + change.New.Name, After: change.New.Target.Hash}
+		ev := PushEvent{Ref: "refs/heads/" + change.New.Name, After: change.New.Target.Hash, Forced: change.Forced}
 		if change.Old != nil {
 			ev.Before = change.Old.Target.Hash
 		}

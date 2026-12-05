@@ -948,6 +948,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NODES_PATCH_OUTPUT_TAIL_LINES` | [`nodes.patch_output_tail_lines`](/runtime-settings#observability) | `200` |
 | `APP_NODES_PATCH_POLL_INTERVAL` | [`nodes.patch_poll_interval`](/runtime-settings#observability) | `2s` |
 | `APP_METRICS_SCRAPE_ENABLED` | [`observability.metrics_scrape_enabled`](/runtime-settings#observability) | `true` |
+| `APP_SERVICE_MAP_MAX_SPANS` | [`observability.service_map_max_spans`](/runtime-settings#observability) | `50000` |
+| `APP_SERVICE_MAP_MAX_WINDOW_MINUTES` | [`observability.service_map_max_window_minutes`](/runtime-settings#observability) | `1440` |
+| `APP_SERVICE_MAP_TIMEOUT_SECONDS` | [`observability.service_map_timeout_seconds`](/runtime-settings#observability) | `10` |
 | `APP_OTLP_INGEST_ENABLED` | [`otlp.ingest_enabled`](/runtime-settings#observability) | `false` |
 | `APP_OTLP_INGEST_MAX_BODY_BYTES` | [`otlp.ingest_max_body_bytes`](/runtime-settings#observability) | `4194304` |
 | `APP_OTLP_INGEST_MAX_LINE_BYTES` | [`otlp.ingest_max_line_bytes`](/runtime-settings#observability) | `8192` |

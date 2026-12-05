@@ -270,9 +270,13 @@ func validateDeployPaths(s gitDeploySettings) error {
 // skipPushForPaths applies the source's path and dependency filters to a push
 // and records why. It returns a non-empty message when the push should not
 // deploy. Unknown changed files or manifests let the push through.
-func (rt *Router) skipPushForPaths(ctx context.Context, name string, gs store.GitSource, ref, before, after string, inline []string) string {
+func (rt *Router) skipPushForPaths(ctx context.Context, name string, gs store.GitSource, ref, before, after string, forced bool, inline []string) string {
 	f := deployPathFilter(gs)
 	if (f.IsZero() && !gs.DependencyFilter) || strings.HasPrefix(ref, "refs/tags/") {
+		return ""
+	}
+	if why := rt.noFilterBaseline(ctx, name, forced); why != "" {
+		rt.recordPushDecision(ctx, name, ref, after, repolayout.Verdict{Rebuild: true, Code: repolayout.CodeUnknown, Reason: "rebuild: " + why})
 		return ""
 	}
 	files := inline
@@ -291,6 +295,26 @@ func (rt *Router) skipPushForPaths(ctx context.Context, name string, gs store.Gi
 		return ""
 	}
 	return fmt.Sprintf("ignored: %s\n", v.Reason)
+}
+
+// noFilterBaseline says why the previous branch tip is not what is deployed,
+// so a filter comparing against it could drop changes. Empty means it can.
+func (rt *Router) noFilterBaseline(ctx context.Context, name string, forced bool) string {
+	if forced {
+		return "the branch was force pushed"
+	}
+	if rt.deployAttempts == nil {
+		return ""
+	}
+	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: git push webhook: deploy history unavailable, deploying unfiltered", slog.String("name", name), slog.String("error", err.Error()))
+		return "the deploy history could not be read"
+	}
+	if len(attempts) > 0 && attempts[0].Status != store.DeployAttemptStatusSucceeded {
+		return "the last deploy did not succeed"
+	}
+	return ""
 }
 
 // AuditActionGitTriggerMode marks the audit row of a deploy-on-push change.

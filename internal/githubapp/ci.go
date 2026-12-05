@@ -128,24 +128,26 @@ func collectFilenames(files []changedFile) []string {
 	return out
 }
 
+// compareFilesCap is GitHub's own limit on files in a compare response; they
+// come only on the first page, so reaching it means the list may be cut.
+const compareFilesCap = 300
+
 // CompareChangedFiles lists the files that differ between base and head.
 func (c *Client) CompareChangedFiles(ctx context.Context, instanceURL, token, owner, repo, base, head string) ([]string, error) {
-	var out []string
-	for page := 1; page <= changedFilesPageCap; page++ {
-		var resp struct {
-			Files []changedFile `json:"files"`
-		}
-		path := fmt.Sprintf("/repos/%s/%s/compare/%s...%s?per_page=100&page=%d",
-			url.PathEscape(owner), url.PathEscape(repo), url.PathEscape(base), url.PathEscape(head), page)
-		if err := c.doJSON(ctx, c.APIBaseURL(instanceURL), http.MethodGet, path, bearerPrefix+token, nil, &resp); err != nil {
-			return nil, err
-		}
-		out = append(out, collectFilenames(resp.Files)...)
-		if len(resp.Files) < 100 {
-			return out, nil
-		}
+	var resp struct {
+		TotalCommits int               `json:"total_commits"`
+		Commits      []json.RawMessage `json:"commits"`
+		Files        []changedFile     `json:"files"`
 	}
-	return nil, ErrChangedFilesTruncated
+	path := fmt.Sprintf("/repos/%s/%s/compare/%s...%s",
+		url.PathEscape(owner), url.PathEscape(repo), url.PathEscape(base), url.PathEscape(head))
+	if err := c.doJSON(ctx, c.APIBaseURL(instanceURL), http.MethodGet, path, bearerPrefix+token, nil, &resp); err != nil {
+		return nil, err
+	}
+	if len(resp.Files) >= compareFilesCap || resp.TotalCommits > len(resp.Commits) {
+		return nil, ErrChangedFilesTruncated
+	}
+	return collectFilenames(resp.Files), nil
 }
 
 // PullRequestFiles lists the files changed by pull request number.
