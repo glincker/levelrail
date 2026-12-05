@@ -450,7 +450,8 @@ jobs:
     test_split:
       list: find tests -name 'test_*.py'
     reports:
-      - path: results.xml
+      - type: junit
+        path: results.xml
     steps:
       - run: pip install pytest
       - run: |

@@ -2,7 +2,6 @@ package apiclient
 
 import (
 	"context"
-	"net/http"
 	"time"
 )
 
@@ -23,7 +22,5 @@ type DatabaseHealthFigures struct {
 
 // GetDatabaseHealthFigures calls GET /api/v1/databases/{name}/health-figures.
 func (c *Client) GetDatabaseHealthFigures(ctx context.Context, name string) (DatabaseHealthFigures, error) {
-	var out DatabaseHealthFigures
-	err := c.do(ctx, http.MethodGet, "/api/v1/databases/"+PathEscape(name)+"/health-figures", nil, &out)
-	return out, err
+	return getJSON[DatabaseHealthFigures](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/health-figures")
 }
