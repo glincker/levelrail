@@ -78,6 +78,8 @@ func runImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runImportComposeRef(prog, args[1:], stdout, stderr, lookupEnv)
 		case "deploy-yml", "portainer", "railway", "render", "do-app", "cloud-run", "fly", "netlify":
 			return runImportStackFile(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+		case "adopt":
+			return runImportAdopt(prog, args[1:], stdout, stderr, lookupEnv)
 		case "takeover":
 			return runImportTakeover(prog, args[1:], stdout, stderr, lookupEnv)
 		}
