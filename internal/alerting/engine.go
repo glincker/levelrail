@@ -1109,6 +1109,8 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	if !hasOwn {
 		errs = append(errs, routeErr)
 	}
+	var sendErrs []error
+	delivered := false
 	for _, target := range routed {
 		out := ev
 		out.Rule = target
@@ -1118,7 +1120,15 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 				continue
 			}
 		}
-		_ = e.deliverTo(ctx, out) // logged and recorded on the routed channel
+		if err := e.deliverTo(ctx, out); err != nil {
+			sendErrs = append(sendErrs, err)
+		} else {
+			delivered = true
+		}
+	}
+	// With no destination of its own, an alert that reached nobody must fail so it is retried.
+	if !hasOwn && !delivered {
+		errs = append(errs, sendErrs...)
 	}
 	return errors.Join(errs...)
 }

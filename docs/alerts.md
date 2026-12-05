@@ -126,7 +126,7 @@ levelrail-cli alerts routes preview --app web --severity critical
 - An app route also records the app's team. If an app with the same name is later created in another team, the route does not match it.
 - If the app's project and team cannot be looked up, no route is applied to that alert; the rule's own destination still receives it.
 - Routes apply to alert rules. Deploy notifications keep their own targets. Escalations go only to the escalation channel.
-- Silences and maintenance windows apply before routing. A routed channel in quiet hours does not receive a non critical alert later: the skipped delivery is recorded on the channel. Routed channel failures, quiet hours and rate limits are recorded on that channel only and never mark the rule's own notification as failed or hold back its resolved notice.
+- Silences and maintenance windows apply before routing. A routed channel in quiet hours does not receive a non critical alert later: the skipped delivery is recorded on the channel. Routed channel failures, quiet hours and rate limits are recorded on that channel only and never mark the rule's own notification as failed or hold back its resolved notice. A rule with no destination of its own reports a failure when every routed send fails, so it can be retried.
 
 Managing routes needs write access to every app the route covers. A project or team route also needs write access to that project or team itself, even when it holds no apps. A route without an app, project or team (including the default route) needs root, or instance wide write with no IAM policy attached. Project and team routes are listed only to callers who can read that project or team. `preview` sends nothing and needs read access to the app you name.
 
