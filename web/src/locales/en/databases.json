@@ -988,7 +988,11 @@
     "notScheduled": "Not scheduled",
     "details": "Details",
     "asleep": "Asleep",
-    "asleepHint": "Stopped by sleep. Clients get connection refused until it is woken."
+    "asleepHint": "Stopped by sleep. Clients get connection refused until it is woken.",
+    "unknown": "No status yet",
+    "unknownHint": "No health check has reported, so the state is unknown.",
+    "lastChange": "Last change:",
+    "noChange": "No changes reported yet."
   },
   "quickActions": {
     "label": "Quick actions",

@@ -988,7 +988,11 @@
     "notScheduled": "Sin programar",
     "details": "Detalles",
     "asleep": "Dormida",
-    "asleepHint": "Detenida por reposo. Los clientes reciben \"conexión rechazada\" hasta que se despierte."
+    "asleepHint": "Detenida por reposo. Los clientes reciben \"conexión rechazada\" hasta que se despierte.",
+    "unknown": "Sin estado aún",
+    "unknownHint": "Ninguna comprobación ha informado todavía, el estado es desconocido.",
+    "lastChange": "Último cambio:",
+    "noChange": "Aún no se han informado cambios."
   },
   "quickActions": {
     "label": "Acciones rápidas",

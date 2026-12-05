@@ -980,7 +980,11 @@
     "notScheduled": "未设置计划",
     "details": "详情",
     "asleep": "休眠中",
-    "asleepHint": "因休眠而停止。唤醒之前客户端连接会被拒绝。"
+    "asleepHint": "因休眠而停止。唤醒之前客户端连接会被拒绝。",
+    "unknown": "暂无状态",
+    "unknownHint": "尚无健康检查报告，状态未知。",
+    "lastChange": "最近变更：",
+    "noChange": "尚未报告任何变更。"
   },
   "quickActions": {
     "label": "快捷操作",
