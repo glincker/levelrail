@@ -52,6 +52,7 @@ import { StaticStatStrip } from './StaticStatStrip'
 import { RecentDeploys } from './RecentDeploys'
 import { AppDeploys } from './AppDeploys'
 import { AppStatusStrip } from './AppStatusStrip'
+import { pickFix } from './pickFix'
 import { AppWiring } from './AppWiring'
 import type { VisitorsWindow } from '../../queries/appVisitors'
 import { useAppUrl } from './useAppUrl'
@@ -305,6 +306,12 @@ export function OverviewPage({
             attempts={attempts}
             url={openUrl}
             attentionCount={suggestions.attention.length}
+            fix={pickFix({
+              conditions,
+              suspended: app.suspended,
+              latest,
+              serverOutcome: appStatus?.outcome,
+            })}
           />
         )
       }

@@ -1,41 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
 import { HUB_KINDS } from '../../lib/hubView'
 import { EMPTY_HUB_FILTERS, type HubFilters } from '../../queries/hub'
-
-function Field({
-  label,
-  value,
-  allLabel,
-  options,
-  onChange,
-}: Readonly<{
-  label: string
-  value: string
-  allLabel: string
-  options: readonly { value: string; label: string }[]
-  onChange: (v: string) => void
-}>) {
-  return (
-    <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      {label}
-      <NativeSelect
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value)
-        }}
-      >
-        <option value="">{allLabel}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </NativeSelect>
-    </label>
-  )
-}
+import { HubSelect } from './HubSelect'
 
 export function HubFilterBar({
   filters,
@@ -57,7 +24,7 @@ export function HubFilterBar({
         e.preventDefault()
       }}
     >
-      <Field
+      <HubSelect
         label={t('filters.app')}
         allLabel={t('filters.allApps')}
         value={filters.app}
@@ -66,7 +33,7 @@ export function HubFilterBar({
           onChange({ ...filters, app })
         }}
       />
-      <Field
+      <HubSelect
         label={t('filters.kind')}
         allLabel={t('filters.allKinds')}
         value={filters.kind}
