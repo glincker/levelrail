@@ -460,6 +460,7 @@
               "migrating-from-coolify-dokploy-and-caprover",
               "migration-agent-threat-model",
               "migrate-same-server",
+              "adopt-docker-host",
               "move-a-domain-with-no-downtime",
               "migrate-over-ssh",
               "migrate-from-vercel",
