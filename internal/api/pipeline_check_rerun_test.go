@@ -198,7 +198,7 @@ func TestCheckRerun_ConcurrentRerequestsStartOnce(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			f.rt.rerunFromCheck(ctx, "web", *gs, ev, webhook.IssueCommentEvent{Commenter: "octo"}, inst, token, owner, repo)
+			f.rt.rerunFromCheck(ctx, "web", ev, webhook.IssueCommentEvent{Commenter: "octo"}, inst, token, owner, repo)
 		}()
 	}
 	wg.Wait()

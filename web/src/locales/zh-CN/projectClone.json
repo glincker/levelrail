@@ -1,4 +1,5 @@
 {
+  "lifecycleDatabaseHint": "包含数据库的项目还需要 write:sensitive 权限。",
   "trigger": "克隆",
   "title": "克隆项目",
   "description": "把此项目的应用复制到一个新项目。克隆的应用以暂停状态创建，在你启动之前不会运行。",

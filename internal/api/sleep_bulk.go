@@ -90,16 +90,42 @@ func (rt *Router) requestSleepActor(r *http.Request) (sleepActor, error) {
 	a := sleepActor{canSeeApp: canSee, allowed: func(ctx context.Context, ability string, ref resourceRef) (bool, error) {
 		return rt.refAllowed(ctx, c, ability, ref)
 	}}
-	if token, ok := bearerToken(r); ok && rt.aiControl != nil && rt.callerIsAgent(r) {
-		rec, err := rt.lookupBearerToken(r.Context(), token)
-		if err != nil {
-			return sleepActor{}, err
-		}
+	rec, err := rt.callerAgentToken(r)
+	if err != nil {
+		return sleepActor{}, err
+	}
+	if rec != nil {
 		a.refusal = func(ctx context.Context, ability, pattern, path, kind, name string) (string, error) {
+			// An attached allow policy never lifts an agent above its capped abilities.
+			if rec.AgentID != "" && !hasAbility(rec.Abilities, ability) {
+				return "token lacks the required ability (needs " + ability + ")", nil
+			}
 			return rt.agentSleepRefusal(ctx, rec, agentRequest{Ability: ability, Method: http.MethodPost, Pattern: pattern, Path: path, ResourceKind: kind, ResourceName: name})
 		}
 	}
 	return a, nil
+}
+
+// callerAgentToken is the agent token behind a bearer call or a session link, nil for anyone else.
+func (rt *Router) callerAgentToken(r *http.Request) (*store.APIToken, error) {
+	if rt.aiControl == nil {
+		return nil, nil
+	}
+	if pinned, ok := rt.currentPinnedSession(r); ok {
+		rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
+		if err == nil {
+			err = rt.bindAgent(r.Context(), rec)
+		}
+		if err != nil || rec.AgentName == "" {
+			return nil, err
+		}
+		return rec, nil
+	}
+	token, ok := bearerToken(r)
+	if !ok || !rt.callerIsAgent(r) {
+		return nil, nil
+	}
+	return rt.lookupBearerToken(r.Context(), token)
 }
 
 // agentSleepRefusal previews the gate the single route will apply to an agent.
@@ -143,12 +169,17 @@ func (it *sleepBulkItem) set(status, code, detail string) {
 
 // authorizeBulkItem fills the item's refusal and reports whether planning goes on.
 func (rt *Router) authorizeBulkItem(ctx context.Context, a sleepActor, action string, it *sleepBulkItem) (bool, error) {
+	ability, pattern := bulkRoute(action, it.Kind)
+	return rt.authorizeItemRoute(ctx, a, ability, pattern, it)
+}
+
+// authorizeItemRoute applies one single-item route's ability, resource rules and agent gate to it.
+func (rt *Router) authorizeItemRoute(ctx context.Context, a sleepActor, ability, pattern string, it *sleepBulkItem) (bool, error) {
 	ref := resourceRef{refKind(it.Kind), it.Name}
 	visible, err := a.allowed(ctx, AbilityRead, ref)
 	if err != nil {
 		return false, err
 	}
-	ability, pattern := bulkRoute(action, it.Kind)
 	may, err := a.allowed(ctx, ability, ref)
 	if err != nil {
 		return false, err

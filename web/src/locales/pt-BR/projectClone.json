@@ -1,4 +1,5 @@
 {
+  "lifecycleDatabaseHint": "Um projeto com bancos de dados também exige a permissão write:sensitive.",
   "trigger": "Clonar",
   "title": "Clonar projeto",
   "description": "Copie os apps deste projeto para um novo projeto. Os apps clonados são criados suspensos, então nada roda até você iniciá-los.",

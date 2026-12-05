@@ -27,7 +27,8 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// comments): same AbilityDeploy tier as the per-app
 	// POST /api/v1/apps/{name}/stop and .../start routes, the same class
 	// of lifecycle action, applied to every app and database in the
-	// project at once.
+	// project at once. The handler then applies each resource's own route
+	// checks, so databases additionally need write:sensitive.
 	mux.HandleFunc("POST /api/v1/projects/{id}/stop", rt.requireAbility(AbilityDeploy, rt.handleStopProject))
 	mux.HandleFunc("POST /api/v1/projects/{id}/start", rt.requireAbility(AbilityDeploy, rt.handleStartProject))
 

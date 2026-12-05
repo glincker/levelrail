@@ -30,7 +30,7 @@ const (
 	localMaxEntries     = 100000
 	localPoll           = 100 * time.Millisecond
 	localCleanupTimeout = time.Minute
-	// StatusSucceeded is the report status of a run that passed.
+	// LocalSucceeded is the report status of a run that passed.
 	LocalSucceeded = store.PipelineStatusSucceeded
 )
 

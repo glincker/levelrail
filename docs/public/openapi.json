@@ -157177,7 +157177,7 @@
     },
     "/api/v1/projects/{id}/stop": {
       "post": {
-        "description": "Stop/start (handleStopProject/handleStartProject's own doc comments): same AbilityDeploy tier as the per-app POST /api/v1/apps/{name}/stop and .../start routes, the same class of lifecycle action, applied to every app and database in the project at once.\n\nRequires the `deploy` ability.",
+        "description": "Stop/start (handleStopProject/handleStartProject's own doc comments): same AbilityDeploy tier as the per-app POST /api/v1/apps/{name}/stop and .../start routes, the same class of lifecycle action, applied to every app and database in the project at once. The handler then applies each resource's own route checks, so databases additionally need write:sensitive.\n\nRequires the `deploy` ability.",
         "operationId": "handleStopProject",
         "parameters": [
           {

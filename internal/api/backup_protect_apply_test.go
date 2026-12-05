@@ -45,7 +45,7 @@ func TestBackupProtectApply_LimitedCallerDeniedPerItem(t *testing.T) {
 	rt, db, fake, _ := protectApplyFixture(t)
 	const token = "protect-readonly"
 	seedBoundTestToken(t, db, "tok_ro", token, AbilityRead, AbilityDeploy)
-	rec := protectDo(t, rt, token, http.MethodPost, "/api/v1/backups/protect", `{"target_id":"bt_remote"}`)
+	rec := protectDo(t, rt, token, "/api/v1/backups/protect", `{"target_id":"bt_remote"}`)
 	var rep backupProtectReport
 	if err := json.Unmarshal(rec.Body.Bytes(), &rep); err != nil || rec.Code != http.StatusOK || len(rep.Items) == 0 {
 		t.Fatalf("apply = %d %s", rec.Code, rec.Body)

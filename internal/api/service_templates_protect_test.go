@@ -11,9 +11,9 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-func protectDo(t *testing.T, rt *Router, token, method, path, body string) *httptest.ResponseRecorder {
+func protectDo(t *testing.T, rt *Router, token, path, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
@@ -99,14 +99,14 @@ func TestTemplateInstallProtect_AuthzNoEscalation(t *testing.T) {
 	seedBoundTestToken(t, db, "tok_protect", token, AbilityRead, AbilityDeploy)
 	const path = "/api/v1/service-templates/wikijs/install"
 
-	rec := protectDo(t, rt, token, http.MethodPost, path+"/plan", `{"name":"wiki","protect":{"target_id":"bt_remote"}}`)
+	rec := protectDo(t, rt, token, path+"/plan", `{"name":"wiki","protect":{"target_id":"bt_remote"}}`)
 	var plan templateInstallPlanResponse
 	_ = json.Unmarshal(rec.Body.Bytes(), &plan)
 	if rec.Code != http.StatusOK || itemStatuses(plan.Protection.Items)["compose_database:denied"] != 1 {
 		t.Fatalf("plan = %d %s", rec.Code, rec.Body)
 	}
 
-	rec = protectDo(t, rt, token, http.MethodPost, path, `{"name":"wiki","protect":{"target_id":"bt_remote"}}`)
+	rec = protectDo(t, rt, token, path, `{"name":"wiki","protect":{"target_id":"bt_remote"}}`)
 	var resp templateInstallResponse
 	_ = json.Unmarshal(rec.Body.Bytes(), &resp)
 	if rec.Code != http.StatusOK || resp.AppID != "wiki" || resp.Protection == nil {
@@ -140,7 +140,7 @@ func TestTemplateInstallProtect_AgentModeLimit(t *testing.T) {
 	token := mintAgent(t, rt, "installer", []string{AbilityRead, AbilityDeploy, AbilityWriteSensitive}, agentIdentity{Name: "install-bot"})
 	const path = "/api/v1/service-templates/wikijs/install"
 	for _, p := range []string{path + "/plan", path} {
-		rec := protectDo(t, rt, token, http.MethodPost, p, `{"name":"wiki","protect":{}}`)
+		rec := protectDo(t, rt, token, p, `{"name":"wiki","protect":{}}`)
 		var out templateInstallResponse
 		_ = json.Unmarshal(rec.Body.Bytes(), &out)
 		if rec.Code != http.StatusOK || out.Protection == nil {

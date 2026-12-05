@@ -1,4 +1,5 @@
 {
+  "lifecycleDatabaseHint": "Un proyecto con bases de datos también requiere el permiso write:sensitive.",
   "trigger": "Clonar",
   "title": "Clonar proyecto",
   "description": "Copia las apps de este proyecto en un proyecto nuevo. Las apps clonadas se crean suspendidas, asi que nada corre hasta que las inicies.",

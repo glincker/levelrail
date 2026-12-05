@@ -29,7 +29,7 @@ BASE=https://github.com/glincker/levelrail/releases/download/$V
 curl -fsSLO $BASE/checksums.txt -O $BASE/checksums.txt.sigstore.json -O $BASE/levelrail-linux-amd64
 
 cosign verify-blob --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp 'https://github.com/glincker/levelrail/\.github/workflows/release\.yml@.*' \
+  --certificate-identity-regexp '^https://github\.com/glincker/levelrail/\.github/workflows/release\.yml@refs/(tags/v.*|heads/main)$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   checksums.txt
 
@@ -37,6 +37,15 @@ sha256sum --check --ignore-missing checksums.txt
 
 gh attestation verify levelrail-linux-amd64 --repo glincker/levelrail
 ```
+
+To check the provenance without querying the attestation API (for example from files you carried to an offline host), download the bundle published with the release and pass it to `gh`:
+
+```bash
+curl -fsSLO $BASE/levelrail.intoto.jsonl
+gh attestation verify levelrail-linux-amd64 --repo glincker/levelrail --bundle levelrail.intoto.jsonl
+```
+
+Releases cut before the bundle was published do not carry this file.
 
 Read the steps in order:
 
@@ -50,7 +59,7 @@ Stop at the first step that fails and do not run the binary.
 
 ```bash
 cosign verify ghcr.io/glincker/levelrail:beta \
-  --certificate-identity-regexp 'https://github.com/glincker/levelrail/\.github/workflows/release\.yml@.*' \
+  --certificate-identity-regexp '^https://github\.com/glincker/levelrail/\.github/workflows/release\.yml@refs/(tags/v.*|heads/main)$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -89,7 +98,7 @@ The full setup is in [Install from mainland China](/install-from-china).
 - A valid signature says where a file was built. It does not say the code is free of bugs or vulnerabilities.
 - It does not cover your own apps or the images you deploy. Build provenance for those is a separate, weaker record: see [Supply chain](/supply-chain).
 - The SBOM and provenance attached to images are not checked by a separate signature command on this page.
-- The identity pattern accepts any ref of the release workflow in this repository. Pin an exact tag in the pattern if you need to accept one release only.
+- The identity pattern accepts the release workflow of this repository run from any `v` tag or from `main`. Pin an exact tag in the pattern if you need to accept one release only.
 - No third-party review of the build pipeline is claimed.
 
 ## Related

@@ -85,7 +85,7 @@ func (rt *Router) handleCheckWebhook(ctx context.Context, name string, gs store.
 			}
 			return
 		}
-		rt.rerunFromCheck(jctx, name, gs, ev, asComment, inst, token, owner, repo)
+		rt.rerunFromCheck(jctx, name, ev, asComment, inst, token, owner, repo)
 	})
 	return http.StatusAccepted, "check rerequest accepted\n"
 }
@@ -112,7 +112,7 @@ func checkRerunTargets(ctx context.Context, st checkRerunStore, name string, ev 
 	return out, err
 }
 
-func (rt *Router) rerunFromCheck(ctx context.Context, name string, gs store.GitSource, ev webhook.CheckRerunEvent, asComment webhook.IssueCommentEvent, inst, token, owner, repo string) {
+func (rt *Router) rerunFromCheck(ctx context.Context, name string, ev webhook.CheckRerunEvent, asComment webhook.IssueCommentEvent, inst, token, owner, repo string) {
 	log := rt.logger.With(slog.String("app_name", name), slog.String("actor", ev.Sender))
 	refuse := func(reason, note string) {
 		log.Info("api: check rerequest refused", slog.String("reason", reason), slog.String("note", note))
