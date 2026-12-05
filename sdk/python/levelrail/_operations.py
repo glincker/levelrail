@@ -218,6 +218,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleAppVisitorsExport": Operation("GET", "/api/v1/apps/{name}/visitors/export", False, False),
     "handleApply": Operation("PATCH", "/api/v2/apps/{name}", True, False),
     "handleApplyAlertTemplate": Operation("POST", "/api/v1/apps/{name}/alerts/apply-template", True, False),
+    "handleApplyBackupProtect": Operation("POST", "/api/v1/backups/protect", True, False),
     "handleApplyCachePreset": Operation("POST", "/api/v1/apps/{name}/cache/preset", True, False),
     "handleApplyDNSTemplate": Operation("POST", "/api/v1/dns/zones/{zone}/templates/{id}", True, False),
     "handleApplyDatabaseParams": Operation("POST", "/api/v1/databases/{name}/params/apply", True, False),

@@ -210,6 +210,7 @@ var Operations = map[string]Operation{
 	"handleAppVisitorsExport":                  {Method: "GET", Path: "/api/v1/apps/{name}/visitors/export", HasBody: false, Stream: false},
 	"handleApply":                              {Method: "PATCH", Path: "/api/v2/apps/{name}", HasBody: true, Stream: false},
 	"handleApplyAlertTemplate":                 {Method: "POST", Path: "/api/v1/apps/{name}/alerts/apply-template", HasBody: true, Stream: false},
+	"handleApplyBackupProtect":                 {Method: "POST", Path: "/api/v1/backups/protect", HasBody: true, Stream: false},
 	"handleApplyCachePreset":                   {Method: "POST", Path: "/api/v1/apps/{name}/cache/preset", HasBody: true, Stream: false},
 	"handleApplyDNSTemplate":                   {Method: "POST", Path: "/api/v1/dns/zones/{zone}/templates/{id}", HasBody: true, Stream: false},
 	"handleApplyDatabaseParams":                {Method: "POST", Path: "/api/v1/databases/{name}/params/apply", HasBody: true, Stream: false},

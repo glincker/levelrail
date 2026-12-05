@@ -37,7 +37,7 @@ func TestBackupProtectPlan_FromReadiness(t *testing.T) {
 		t.Fatalf("bad schedule = %d", rec.Code)
 	}
 	for _, it := range plan.Items {
-		if cfg, err := db.GetServiceVolumeBackupSchedule(context.Background(), "web", "app-web-data"); err == nil && cfg.BackupSchedule != "" {
+		if cfg, err := db.GetServiceVolumeBackupSchedule(context.Background(), "web", "data"); err == nil && cfg.BackupSchedule != "" {
 			t.Fatalf("plan scheduled %s/%s", it.AppName, it.Name)
 		}
 	}
