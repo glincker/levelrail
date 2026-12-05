@@ -62,7 +62,7 @@ func validateRegistryPresetRequest(q registryPresetRequest) error {
 	if q.Preset == registrytoken.PresetACR && q.RegistryHost == "" {
 		return errors.New("registry_host is required for acr, for example myregistry.azurecr.io")
 	}
-	return nil
+	return registrytoken.ValidateConfig(q.Preset, q.config())
 }
 
 // registryPresetStatus maps a mint failure to a client-facing status and message.
