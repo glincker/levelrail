@@ -8,10 +8,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/webhook"
 )
 
 const checkRerunYAML = `version: 1
@@ -177,6 +179,46 @@ func (f *prCmdFixture) rerequestSuite(sender, delivery string) {
 	req.Header.Set("X-GitHub-Delivery", delivery)
 	req.Header.Set("X-Hub-Signature-256", sign([]byte(f.secret), body))
 	f.rt.Handler().ServeHTTP(httptest.NewRecorder(), req)
+}
+
+func TestCheckRerun_ConcurrentRerequestsStartOnce(t *testing.T) {
+	f, _ := newCheckRerunFixture(t, "")
+	ctx := context.Background()
+	gs, err := f.db.GetGitSource(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	inst, token, owner, repo, ok := f.rt.githubTargetFor(ctx, "web", *gs)
+	if !ok {
+		t.Fatal("no github target")
+	}
+	ev := webhook.CheckRerunEvent{Action: "rerequested", CheckRunID: 55, HeadSHA: "sha1", Sender: "octo"}
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			f.rt.rerunFromCheck(ctx, "web", *gs, ev, webhook.IssueCommentEvent{Commenter: "octo"}, inst, token, owner, repo)
+		}()
+	}
+	wg.Wait()
+	if got := len(checkRuns(t, f)); got != 2 {
+		t.Fatalf("runs = %d, want 2", got)
+	}
+}
+
+func TestCheckRerun_FailedPermissionLookupReleasesClaim(t *testing.T) {
+	f, _ := newCheckRerunFixture(t, "")
+	f.gh.permStatus = http.StatusInternalServerError
+	f.rerequest("octo", f.secret, "d1")
+	if got := len(checkRuns(t, f)); got != 1 {
+		t.Fatalf("runs after failed lookup = %d, want 1", got)
+	}
+	f.gh.permStatus = 0
+	f.rerequest("octo", f.secret, "d2")
+	if got := len(checkRuns(t, f)); got != 2 {
+		t.Fatalf("runs after redelivery = %d, want 2", got)
+	}
 }
 
 func TestRequiredChecks_ListsNamesAndWarnsOnRename(t *testing.T) {

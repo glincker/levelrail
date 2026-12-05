@@ -76,6 +76,12 @@ func (rt *Router) handleCheckWebhook(ctx context.Context, name string, gs store.
 		defer cancel()
 		if ok, why := rt.commenterCanWrite(jctx, inst, token, owner, repo, ev.Sender); !ok {
 			rt.auditPRRefusalWindowed(jctx, pc, name, asComment, prcommand.CIRerun, why)
+			// A failed lookup decided nothing, so a redelivery may try again.
+			if why == prRefusedPermissionLookup {
+				if err := rt.prCommentCommands.ReleasePRCommentCommand(context.WithoutCancel(jctx), name, asComment.CommentID); err != nil {
+					rt.logger.Error("api: check rerequest release failed", slog.String("error", err.Error()), slog.String("app_name", name))
+				}
+			}
 			return
 		}
 		rt.rerunFromCheck(jctx, name, gs, ev, asComment, inst, token, owner, repo)
@@ -162,7 +168,11 @@ func (rt *Router) rerunFromCheck(ctx context.Context, name string, gs store.GitS
 			refuse(prRefusedFork, "")
 			continue
 		}
-		next, err := rerunner.RerunFromCheck(ctx, r.ID, prCommentActorTmpl+ev.Sender, pr.BaseRef, p)
+		next, busy, err := rt.startCheckRerun(ctx, st, rerunner, name, prCommentActorTmpl+ev.Sender, pr.BaseRef, r, p)
+		if busy {
+			refuse(prRefusedBlocked, "this pipeline is already running for the commit")
+			continue
+		}
 		if err != nil {
 			log.Warn("api: check rerequest: rerun failed", slog.String("run_id", r.ID), slog.String("error", err.Error()))
 			refuse(prRefusedBlocked, "the run could not be started")
@@ -170,6 +180,27 @@ func (rt *Router) rerunFromCheck(ctx context.Context, name string, gs store.GitS
 		}
 		rt.recordCheckRerunEvent(ctx, name, ev.Sender, fmt.Sprintf("run #%d repeats run #%d", next.Number, r.Number))
 	}
+}
+
+// startCheckRerun checks for an unfinished run and starts the rerun under one
+// lock, so two rerequests cannot both pass the check.
+func (rt *Router) startCheckRerun(ctx context.Context, st checkRerunStore, rerunner checkRerunner, name, actor, base string, r store.PipelineRun, p store.Pipeline) (store.PipelineRun, bool, error) {
+	locks := &rt.prCommands.checkLocks
+	sum := sha256.Sum256([]byte(name + "|" + r.PipelineID + "|" + r.CommitSHA))
+	mu := &locks[int(sum[0])%len(locks)]
+	mu.Lock()
+	defer mu.Unlock()
+	latest, err := st.ListPipelineRunsForCommit(ctx, name, r.CommitSHA, pipelineCommentRuns)
+	if err != nil {
+		return store.PipelineRun{}, false, fmt.Errorf("api: load run history: %w", err)
+	}
+	for _, l := range latest {
+		if l.PipelineID == r.PipelineID && !store.IsPipelineTerminal(l.Status) {
+			return store.PipelineRun{}, true, nil
+		}
+	}
+	next, err := rerunner.RerunFromCheck(ctx, r.ID, actor, base, p)
+	return next, false, err
 }
 
 func (rt *Router) recordCheckRerunEvent(ctx context.Context, name, login, detail string) {
