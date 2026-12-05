@@ -199,7 +199,8 @@
       "action-mail-webmail": "Abre el webmail en una pestaña nueva.",
       "action-mail-queue": "Abre la cola de correo saliente.",
       "settings-addons": "Paquetes complementarios instalados, como idiomas adicionales.",
-      "settings-agents": "Identidades, tokens y conexión de agentes de IA."
+      "settings-agents": "Identidades, tokens y conexión de agentes de IA.",
+      "nav-service-map": "Llamadas entre tus apps, vistas en las trazas guardadas."
     },
     "logs": "Registros",
     "deploys": "Despliegues",

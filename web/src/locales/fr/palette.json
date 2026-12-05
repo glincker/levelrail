@@ -199,7 +199,8 @@
       "action-mail-webmail": "Ouvre le webmail dans un nouvel onglet.",
       "action-mail-queue": "Ouvre la file des e-mails sortants.",
       "settings-addons": "Paquets complémentaires installés, comme des langues supplémentaires.",
-      "settings-agents": "Identités, jetons et connexion des agents IA."
+      "settings-agents": "Identités, jetons et connexion des agents IA.",
+      "nav-service-map": "Appels entre vos applications, observés dans les traces enregistrées."
     },
     "logs": "Logs",
     "deploys": "Deploys",

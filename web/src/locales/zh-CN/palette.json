@@ -199,7 +199,8 @@
       "action-mail-webmail": "在新标签页中打开网页邮箱。",
       "action-mail-queue": "打开发件队列。",
       "settings-addons": "已安装的附加包，例如额外的语言。",
-      "settings-agents": "AI 代理的身份、令牌与连接。"
+      "settings-agents": "AI 代理的身份、令牌与连接。",
+      "nav-service-map": "根据已存储的链路追踪显示应用之间的调用。"
     },
     "logs": "日志",
     "deploys": "部署",

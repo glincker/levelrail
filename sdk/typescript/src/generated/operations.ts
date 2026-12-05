@@ -2102,6 +2102,7 @@ export const operations = {
   handleSecuritySummary: ["GET","/api/v1/security/summary",0,0],
   handleSentryEnvelope: ["POST","/api/v1/sentry/api/{project}/envelope/",1,0],
   handleSentryStore: ["POST","/api/v1/sentry/api/{project}/store/",1,0],
+  handleGetServiceMap: ["GET","/api/v1/service-map",0,0],
   handleListServiceTemplates: ["GET","/api/v1/service-templates",0,0],
   handleValidateTemplateSubmission: ["POST","/api/v1/service-templates/validate",1,0],
   handleGetServiceTemplate: ["GET","/api/v1/service-templates/{id}",0,0],

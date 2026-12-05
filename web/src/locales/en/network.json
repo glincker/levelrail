@@ -134,5 +134,26 @@
       "addLabel": "Add {{host}} to the allowlist",
       "truncated": "{{hidden}} more names not shown."
     }
-  }
+  },
+  "serviceMap": {
+    "title": "Service map",
+    "description": "Calls between your apps, seen in stored traces.",
+    "window": "Time window",
+    "loadError": "Could not load the service map.",
+    "empty": "No calls between apps seen in this window. This is not a health signal.",
+    "truncated": "Only the newest {{limit}} inbound spans were read, so these figures are a sample.",
+    "note": "An edge needs tracing on both apps and trace context passed from caller to callee. Apps you cannot read are left out.",
+    "from": "Caller",
+    "to": "Callee",
+    "calls": "Calls",
+    "errorShare": "Error share",
+    "p95": "p95 latency",
+    "stateLabel": "State",
+    "state": {
+      "ok": "No errors seen",
+      "errors": "Errors",
+      "unknown": "Unknown"
+    }
+  },
+  "serviceMapLink": "Service map"
 }

@@ -199,7 +199,8 @@
       "action-mail-webmail": "新しいタブでWebメールを開きます。",
       "action-mail-queue": "送信メールのキューを開きます。",
       "settings-addons": "追加言語など、インストール済みのアドオンパックです。",
-      "settings-agents": "AI エージェントの ID、トークン、接続。"
+      "settings-agents": "AI エージェントの ID、トークン、接続。",
+      "nav-service-map": "保存されたトレースから見た、アプリ間の呼び出しです。"
     },
     "logs": "ログ",
     "deploys": "デプロイ",

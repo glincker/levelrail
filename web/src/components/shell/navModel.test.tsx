@@ -41,6 +41,7 @@ const EXPECTED_GLOBAL = [
   '/network',
   '/network/proxy',
   '/network/private',
+  '/network/service-map',
   '/cdn',
   '/domains',
   '/dns',

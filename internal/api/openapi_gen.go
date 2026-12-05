@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2585 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2587 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2103,6 +2103,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/sentry/api/{project}/envelope/", Ability: "Public", Group: "Other", Handler: "handleSentryEnvelope", Description: ""},
 	{Method: "OPTIONS", Path: "/api/v1/sentry/api/{project}/store/", Ability: "Public", Group: "Other", Handler: "handleSentryPreflight", Description: ""},
 	{Method: "POST", Path: "/api/v1/sentry/api/{project}/store/", Ability: "Public", Group: "Other", Handler: "handleSentryStore", Description: ""},
+	{Method: "GET", Path: "/api/v1/service-map", Ability: "AbilityRead", Group: "Other", Handler: "handleGetServiceMap", Description: "App to app calls seen in stored spans, limited to apps the caller can read."},
 	{Method: "GET", Path: "/api/v1/setup/guide", Ability: "AbilityRead", Group: "Other", Handler: "handleGetSetupGuide", Description: ""},
 	{Method: "POST", Path: "/api/v1/setup/guide/reset", Ability: "AbilityRoot", Group: "Other", Handler: "handleResetSetupGuide", Description: ""},
 	{Method: "PUT", Path: "/api/v1/setup/guide/steps/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetSetupGuideStep", Description: ""},

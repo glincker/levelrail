@@ -225,6 +225,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'service-map',
+    path: '/network/service-map',
+    area: 'traffic',
+    titleKey: 'shell.nav.service-map',
+    icon: 'Share2',
+    helpPath: '/service-map',
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'firewall',
     path: '/firewall',
     area: 'traffic',

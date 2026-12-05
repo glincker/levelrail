@@ -748,6 +748,7 @@ var DispatchedVerbs = []string{
 	"server",
 	"servers",
 	"service",
+	"service-map",
 	"services",
 	"session-link",
 	"session-policy",

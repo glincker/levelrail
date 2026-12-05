@@ -617,7 +617,8 @@
       "security": "Безопасность",
       "console": "Консоль",
       "integrations": "Интеграции",
-      "integrations-aws-link": "Привязать аккаунт AWS"
+      "integrations-aws-link": "Привязать аккаунт AWS",
+      "service-map": "Карта сервисов"
     },
     "quickNav": {
       "label": "Быстрая навигация (удерживайте L)"

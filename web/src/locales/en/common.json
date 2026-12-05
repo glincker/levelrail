@@ -601,7 +601,8 @@
       "security": "Security",
       "console": "Console",
       "integrations": "Integrations",
-      "integrations-aws-link": "Link AWS account"
+      "integrations-aws-link": "Link AWS account",
+      "service-map": "Service map"
     },
     "quickNav": {
       "label": "Quick navigation (hold L)"

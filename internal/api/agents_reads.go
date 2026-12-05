@@ -171,6 +171,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/projects/{id}/quota",
 	"GET /api/v1/projects/{id}/topology",
 	"GET /api/v1/search/saved",
+	"GET /api/v1/service-map",
 	"GET /api/v1/settings/auth/code-login",
 	"GET /api/v1/settings/database-upgrades",
 	"GET /api/v1/settings/deploy-freeze",

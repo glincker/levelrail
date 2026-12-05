@@ -1185,6 +1185,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetSecurityPolicy": Operation("GET", "/api/v1/security/policy", False, False),
     "handleGetServerAddress": Operation("GET", "/api/v1/system/server-address", False, False),
     "handleGetServerProfile": Operation("GET", "/api/v1/settings/server-profile", False, False),
+    "handleGetServiceMap": Operation("GET", "/api/v1/service-map", False, False),
     "handleGetServiceRuntime": Operation("GET", "/api/v1/apps/{name}/services/{service}/runtime", False, False),
     "handleGetServiceTemplate": Operation("GET", "/api/v1/service-templates/{id}", False, False),
     "handleGetSetupGuide": Operation("GET", "/api/v1/setup/guide", False, False),

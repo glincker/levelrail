@@ -47,6 +47,8 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/projects/import", rt.requireAbility(AbilityWriteSensitive, rt.handleImportProject))
 	// Install wide topology graph, limited to resources the caller can read. format=json, mermaid or dot.
 	mux.HandleFunc("GET /api/v1/topology", rt.requireAbility(AbilityRead, rt.handleGetTopology))
+	// App to app calls seen in stored spans, limited to apps the caller can read.
+	mux.HandleFunc("GET /api/v1/service-map", rt.requireAbility(AbilityRead, rt.handleGetServiceMap))
 	mux.HandleFunc("GET /api/v1/projects/{id}/topology", rt.requireAbility(AbilityRead, rt.handleGetProjectTopology))
 	mux.HandleFunc("GET /api/v1/projects/{id}/apps", rt.requireAbility(AbilityRead, rt.handleListProjectApps))
 	mux.HandleFunc("GET /api/v1/projects/{id}/databases", rt.requireAbility(AbilityRead, rt.handleListProjectDatabases))
