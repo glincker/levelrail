@@ -9,7 +9,8 @@
       "rotations": "Rotações de segredos",
       "compliance": "Conformidade",
       "exposure": "Exposição",
-      "advisories": "Avisos de segurança"
+      "advisories": "Avisos de segurança",
+      "server": "Servidor"
     },
     "loadError": "Não foi possível carregar a central de segurança.",
     "retry": "Tentar novamente"
@@ -332,6 +333,21 @@
       "title": "Logins sem outra sessão ativa são permitidos",
       "pass": "Logins sem outra sessão ativa aguardam aprovação",
       "why": "Uma senha correta basta quando não há outra sessão aberta. Reter faz esses logins aguardarem uma aprovação fora do navegador."
+    },
+    "host_ssh_password_login": {
+      "title": "O SSH aceita senhas neste servidor",
+      "pass": "O login SSH por senha está desativado",
+      "why": "Senhas podem ser adivinhadas. Use chaves."
+    },
+    "host_ssh_root_login": {
+      "title": "O SSH permite que root entre com senha",
+      "pass": "Root não pode entrar por SSH com senha",
+      "why": "Uma senha de root adivinhada dá controle total do servidor."
+    },
+    "host_security_updates_off": {
+      "title": "As atualizações automáticas de segurança estão desativadas",
+      "pass": "As atualizações automáticas de segurança estão ativas",
+      "why": "Falhas conhecidas ficam abertas até alguém corrigir manualmente."
     }
   },
   "actions": {
@@ -508,5 +524,56 @@
     "save": "Salvar reescaneamento",
     "saved": "Configuração da cadeia de suprimentos salva.",
     "error": "Não foi possível salvar a configuração da cadeia de suprimentos."
+  },
+  "host": {
+    "title": "Fortalecer este servidor",
+    "description": "Verificações somente leitura do SSH e das atualizações automáticas de segurança no host do plano de controle. Nada é alterado.",
+    "loadError": "Não foi possível carregar as verificações do servidor.",
+    "unavailable": "As verificações do servidor não estão disponíveis nesta instalação.",
+    "planTitle": "Plano de correção (prévia)",
+    "planEmpty": "Nenhum passo é necessário.",
+    "lockout": "Alterar o SSH pode bloquear seu acesso. Mantenha a sessão atual aberta, teste antes o login por chave e tenha acesso ao console do provedor.",
+    "status": {
+      "pass": "Aprovado",
+      "fail": "Falha",
+      "unknown": "Desconhecido"
+    },
+    "checks": {
+      "ssh_password_login": "Login SSH por senha",
+      "ssh_root_login": "Login SSH como root",
+      "unattended_security_updates": "Atualizações automáticas de segurança"
+    },
+    "reasons": {
+      "unsupported_os": "Este sistema operacional não é suportado",
+      "unsupported_distro": "Esta distribuição Linux não é suportada",
+      "container": "De um contêiner não é possível ver o host",
+      "no_access": "Um arquivo de configuração não pode ser lido",
+      "config_not_found": "Um arquivo de configuração não foi encontrado",
+      "config_not_parsed": "A configuração não pôde ser interpretada com certeza",
+      "startup_options": "O serviço SSH inicia com opções que substituem os arquivos",
+      "match_block": "Um bloco Match muda o resultado para algumas conexões",
+      "keyboard_interactive": "O modo keyboard-interactive ainda pode pedir senha",
+      "authentication_methods": "AuthenticationMethods está definido",
+      "distro_default": "O padrão da distribuição não é conhecido",
+      "enabled": "Ativado",
+      "disabled": "Desativado",
+      "not_installed": "A ferramenta de atualização não está instalada",
+      "timer_unproven": "O timer de atualização não pôde ser confirmado",
+      "security_origin_unproven": "Nenhuma origem de atualizações de segurança foi confirmada"
+    },
+    "steps": {
+      "ssh_inspect": "Leia você mesmo as configurações SSH efetivas",
+      "ssh_verify_key": "Em outro terminal, confirme o login por chave",
+      "ssh_backup": "Faça backup da configuração do SSH",
+      "ssh_write": "Grave o reforço em um arquivo adicional lido primeiro",
+      "ssh_edit": "Adicione estas linhas no topo da configuração do SSH",
+      "ssh_reload": "Valide e recarregue sem fechar sua sessão",
+      "ssh_confirm": "Abra uma nova sessão antes de fechar esta",
+      "ssh_rollback": "Se a nova sessão falhar, desfaça a mudança",
+      "updates_install": "Instale a ferramenta de atualização automática",
+      "updates_enable": "Ative as atualizações automáticas",
+      "updates_verify": "Confira a configuração das atualizações",
+      "updates_inspect": "Confira você mesmo as atualizações de segurança"
+    }
   }
 }

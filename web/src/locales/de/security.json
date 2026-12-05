@@ -9,7 +9,8 @@
       "rotations": "Secret-Rotationen",
       "compliance": "Compliance",
       "exposure": "Exposition",
-      "advisories": "Sicherheitshinweise"
+      "advisories": "Sicherheitshinweise",
+      "server": "Server"
     },
     "loadError": "Das Sicherheitscenter konnte nicht geladen werden.",
     "retry": "Erneut versuchen"
@@ -332,6 +333,21 @@
       "title": "Anmeldungen ohne weitere aktive Sitzung sind erlaubt",
       "pass": "Anmeldungen ohne weitere aktive Sitzung warten auf Freigabe",
       "why": "Ein korrektes Passwort genügt, wenn keine andere Sitzung offen ist. Mit „Halten“ warten solche Anmeldungen auf eine Freigabe außerhalb des Browsers."
+    },
+    "host_ssh_password_login": {
+      "title": "SSH akzeptiert Passwortanmeldungen auf diesem Server",
+      "pass": "SSH-Passwortanmeldung ist aus",
+      "why": "Passwörter lassen sich erraten. Verwenden Sie Schlüssel."
+    },
+    "host_ssh_root_login": {
+      "title": "SSH erlaubt Root die Anmeldung mit Passwort",
+      "pass": "Root kann sich nicht per SSH mit Passwort anmelden",
+      "why": "Ein erratenes Root-Passwort gibt volle Kontrolle über den Server."
+    },
+    "host_security_updates_off": {
+      "title": "Automatische Sicherheitsupdates sind aus",
+      "pass": "Automatische Sicherheitsupdates sind an",
+      "why": "Bekannte Lücken bleiben offen, bis jemand manuell patcht."
     }
   },
   "actions": {
@@ -507,5 +523,56 @@
     "save": "Neuscan speichern",
     "saved": "Einstellung der Lieferkette gespeichert.",
     "error": "Einstellung der Lieferkette konnte nicht gespeichert werden."
+  },
+  "host": {
+    "title": "Diesen Server härten",
+    "description": "Nur lesende Prüfungen von SSH und automatischen Sicherheitsupdates auf dem Host der Steuerungsebene. Nichts wird geändert.",
+    "loadError": "Die Serverprüfungen konnten nicht geladen werden.",
+    "unavailable": "Serverprüfungen sind in dieser Installation nicht verfügbar.",
+    "planTitle": "Behebungsplan (Vorschau)",
+    "planEmpty": "Keine Schritte erforderlich.",
+    "lockout": "Änderungen an SSH können Sie aussperren. Lassen Sie die aktuelle Sitzung offen, prüfen Sie zuerst die Schlüsselanmeldung und halten Sie Zugriff auf die Anbieterkonsole bereit.",
+    "status": {
+      "pass": "Bestanden",
+      "fail": "Fehlgeschlagen",
+      "unknown": "Unbekannt"
+    },
+    "checks": {
+      "ssh_password_login": "SSH-Passwortanmeldung",
+      "ssh_root_login": "SSH-Root-Anmeldung",
+      "unattended_security_updates": "Automatische Sicherheitsupdates"
+    },
+    "reasons": {
+      "unsupported_os": "Dieses Betriebssystem wird nicht unterstützt",
+      "unsupported_distro": "Diese Linux-Distribution wird nicht unterstützt",
+      "container": "Aus einem Container ist der Host nicht sichtbar",
+      "no_access": "Eine Konfigurationsdatei ist nicht lesbar",
+      "config_not_found": "Eine Konfigurationsdatei wurde nicht gefunden",
+      "config_not_parsed": "Die Konfiguration konnte nicht sicher ausgewertet werden",
+      "startup_options": "Der SSH-Dienst startet mit Optionen, die die Dateien überschreiben",
+      "match_block": "Ein Match-Block ändert das Ergebnis für manche Verbindungen",
+      "keyboard_interactive": "Keyboard-interactive fragt möglicherweise weiterhin nach einem Passwort",
+      "authentication_methods": "AuthenticationMethods ist gesetzt",
+      "distro_default": "Der Standardwert der Distribution ist nicht bekannt",
+      "enabled": "Aktiviert",
+      "disabled": "Ausgeschaltet",
+      "not_installed": "Das Update-Werkzeug ist nicht installiert",
+      "timer_unproven": "Der Update-Timer konnte nicht bestätigt werden",
+      "security_origin_unproven": "Keine Quelle für Sicherheitsupdates bestätigt"
+    },
+    "steps": {
+      "ssh_inspect": "Wirksame SSH-Einstellungen selbst prüfen",
+      "ssh_verify_key": "In einem zweiten Terminal die Schlüsselanmeldung prüfen",
+      "ssh_backup": "SSH-Konfiguration sichern",
+      "ssh_write": "Härtung in eine zuerst gelesene Zusatzdatei schreiben",
+      "ssh_edit": "Diese Zeilen oben in die SSH-Konfiguration einfügen",
+      "ssh_reload": "Konfiguration prüfen und neu laden, ohne die Sitzung zu schließen",
+      "ssh_confirm": "Neue Sitzung öffnen, bevor Sie diese schließen",
+      "ssh_rollback": "Schlägt die neue Sitzung fehl, Änderung rückgängig machen",
+      "updates_install": "Werkzeug für automatische Updates installieren",
+      "updates_enable": "Automatische Updates einschalten",
+      "updates_verify": "Einrichtung der automatischen Updates prüfen",
+      "updates_inspect": "Automatische Sicherheitsupdates selbst prüfen"
+    }
   }
 }

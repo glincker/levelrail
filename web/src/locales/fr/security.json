@@ -9,7 +9,8 @@
       "rotations": "Renouvellements de secrets",
       "compliance": "Conformité",
       "exposure": "Exposition",
-      "advisories": "Avis de sécurité"
+      "advisories": "Avis de sécurité",
+      "server": "Serveur"
     },
     "loadError": "Impossible de charger le centre de sécurité.",
     "retry": "Réessayer"
@@ -332,6 +333,21 @@
       "title": "Les connexions sans autre session active sont autorisées",
       "pass": "Les connexions sans autre session active attendent une approbation",
       "why": "Un mot de passe correct suffit quand aucune autre session n'est ouverte. Avec Retenir, ces connexions attendent une approbation hors du navigateur."
+    },
+    "host_ssh_password_login": {
+      "title": "SSH accepte les mots de passe sur ce serveur",
+      "pass": "La connexion SSH par mot de passe est désactivée",
+      "why": "Un mot de passe peut être deviné. Utilisez des clés."
+    },
+    "host_ssh_root_login": {
+      "title": "SSH laisse root se connecter par mot de passe",
+      "pass": "Root ne peut pas se connecter en SSH par mot de passe",
+      "why": "Un mot de passe root deviné donne le contrôle total du serveur."
+    },
+    "host_security_updates_off": {
+      "title": "Les mises à jour de sécurité automatiques sont désactivées",
+      "pass": "Les mises à jour de sécurité automatiques sont activées",
+      "why": "Les failles connues restent ouvertes jusqu'à une correction manuelle."
     }
   },
   "actions": {
@@ -508,5 +524,56 @@
     "save": "Enregistrer la réanalyse",
     "saved": "Réglage de la chaîne d'approvisionnement enregistré.",
     "error": "Impossible d'enregistrer le réglage de la chaîne d'approvisionnement."
+  },
+  "host": {
+    "title": "Durcir ce serveur",
+    "description": "Vérifications en lecture seule de SSH et des mises à jour de sécurité automatiques sur l'hôte du plan de contrôle. Rien n'est modifié.",
+    "loadError": "Impossible de charger les vérifications du serveur.",
+    "unavailable": "Les vérifications du serveur ne sont pas disponibles sur cette installation.",
+    "planTitle": "Plan de correction (aperçu)",
+    "planEmpty": "Aucune étape nécessaire.",
+    "lockout": "Modifier SSH peut vous bloquer dehors. Gardez la session actuelle ouverte, testez d'abord la connexion par clé et gardez un accès à la console de l'hébergeur.",
+    "status": {
+      "pass": "Conforme",
+      "fail": "Échec",
+      "unknown": "Inconnu"
+    },
+    "checks": {
+      "ssh_password_login": "Connexion SSH par mot de passe",
+      "ssh_root_login": "Connexion SSH de root",
+      "unattended_security_updates": "Mises à jour de sécurité automatiques"
+    },
+    "reasons": {
+      "unsupported_os": "Ce système d'exploitation n'est pas pris en charge",
+      "unsupported_distro": "Cette distribution Linux n'est pas prise en charge",
+      "container": "Depuis un conteneur, l'hôte n'est pas visible",
+      "no_access": "Un fichier de configuration est illisible",
+      "config_not_found": "Un fichier de configuration est introuvable",
+      "config_not_parsed": "La configuration n'a pas pu être interprétée avec certitude",
+      "startup_options": "Le service SSH démarre avec des options qui priment sur les fichiers",
+      "match_block": "Un bloc Match change le résultat pour certaines connexions",
+      "keyboard_interactive": "Le mode keyboard-interactive peut encore demander un mot de passe",
+      "authentication_methods": "AuthenticationMethods est défini",
+      "distro_default": "La valeur par défaut de la distribution est inconnue",
+      "enabled": "Activé",
+      "disabled": "Désactivé",
+      "not_installed": "L'outil de mise à jour n'est pas installé",
+      "timer_unproven": "Le minuteur de mise à jour n'a pas pu être confirmé",
+      "security_origin_unproven": "Aucune source de mises à jour de sécurité confirmée"
+    },
+    "steps": {
+      "ssh_inspect": "Lisez vous-même les réglages SSH effectifs",
+      "ssh_verify_key": "Depuis un second terminal, vérifiez la connexion par clé",
+      "ssh_backup": "Sauvegardez la configuration SSH",
+      "ssh_write": "Écrivez le durcissement dans un fichier additionnel lu en premier",
+      "ssh_edit": "Ajoutez ces lignes en tête de la configuration SSH",
+      "ssh_reload": "Validez puis rechargez sans fermer votre session",
+      "ssh_confirm": "Ouvrez une nouvelle session avant de fermer celle-ci",
+      "ssh_rollback": "Si la nouvelle session échoue, annulez le changement",
+      "updates_install": "Installez l'outil de mise à jour automatique",
+      "updates_enable": "Activez les mises à jour automatiques",
+      "updates_verify": "Vérifiez la configuration des mises à jour",
+      "updates_inspect": "Vérifiez vous-même les mises à jour de sécurité"
+    }
   }
 }

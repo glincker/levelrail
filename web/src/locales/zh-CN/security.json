@@ -9,7 +9,8 @@
       "rotations": "密钥轮换",
       "compliance": "合规",
       "exposure": "暴露面",
-      "advisories": "安全公告"
+      "advisories": "安全公告",
+      "server": "服务器"
     },
     "loadError": "无法加载安全中心。",
     "retry": "重试"
@@ -332,6 +333,21 @@
       "title": "允许没有其他活动会话的登录",
       "pass": "没有其他活动会话的登录需等待批准",
       "why": "没有其他会话打开时,正确的密码就能登录。设为保留后,这类登录需要在浏览器之外获得批准。"
+    },
+    "host_ssh_password_login": {
+      "title": "此服务器的 SSH 接受密码登录",
+      "pass": "SSH 密码登录已关闭",
+      "why": "密码可能被猜出。请使用密钥。"
+    },
+    "host_ssh_root_login": {
+      "title": "SSH 允许 root 使用密码登录",
+      "pass": "root 无法通过 SSH 使用密码登录",
+      "why": "root 密码一旦被猜出，服务器将被完全控制。"
+    },
+    "host_security_updates_off": {
+      "title": "自动安全更新已关闭",
+      "pass": "自动安全更新已开启",
+      "why": "在有人手动修补之前，已知漏洞一直存在。"
     }
   },
   "actions": {
@@ -506,5 +522,56 @@
     "save": "保存重新扫描设置",
     "saved": "供应链设置已保存。",
     "error": "无法保存供应链设置。"
+  },
+  "host": {
+    "title": "加固此服务器",
+    "description": "对控制平面主机上的 SSH 和自动安全更新进行只读检查。不会做任何更改。",
+    "loadError": "无法加载服务器检查。",
+    "unavailable": "此安装不提供服务器检查。",
+    "planTitle": "修复计划（预览）",
+    "planEmpty": "无需任何步骤。",
+    "lockout": "修改 SSH 设置可能导致无法登录。请保持当前会话打开，先验证密钥登录，并确保可以使用服务商控制台。",
+    "status": {
+      "pass": "通过",
+      "fail": "未通过",
+      "unknown": "未知"
+    },
+    "checks": {
+      "ssh_password_login": "SSH 密码登录",
+      "ssh_root_login": "SSH root 登录",
+      "unattended_security_updates": "自动安全更新"
+    },
+    "reasons": {
+      "unsupported_os": "不支持此操作系统",
+      "unsupported_distro": "不支持此 Linux 发行版",
+      "container": "在容器中无法查看主机",
+      "no_access": "无法读取某个配置文件",
+      "config_not_found": "找不到配置文件",
+      "config_not_parsed": "无法确定地解析配置",
+      "startup_options": "SSH 服务启动时带有覆盖配置文件的选项",
+      "match_block": "Match 块会改变部分连接的结果",
+      "keyboard_interactive": "keyboard-interactive 仍可能要求输入密码",
+      "authentication_methods": "已设置 AuthenticationMethods",
+      "distro_default": "发行版默认值未知",
+      "enabled": "已启用",
+      "disabled": "已关闭",
+      "not_installed": "未安装更新工具",
+      "timer_unproven": "无法确认更新定时器",
+      "security_origin_unproven": "无法确认安全更新来源"
+    },
+    "steps": {
+      "ssh_inspect": "自行查看生效的 SSH 设置",
+      "ssh_verify_key": "在第二个终端验证密钥登录",
+      "ssh_backup": "备份 SSH 配置",
+      "ssh_write": "将加固设置写入最先读取的附加文件",
+      "ssh_edit": "在 SSH 配置顶部添加这些行",
+      "ssh_reload": "校验配置并重新加载，不要关闭会话",
+      "ssh_confirm": "关闭本会话前先打开一个新会话",
+      "ssh_rollback": "如果新会话失败，撤销更改",
+      "updates_install": "安装自动更新工具",
+      "updates_enable": "开启自动更新",
+      "updates_verify": "检查自动更新设置",
+      "updates_inspect": "自行检查自动安全更新"
+    }
   }
 }
