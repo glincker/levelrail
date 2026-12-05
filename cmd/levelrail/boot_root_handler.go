@@ -25,6 +25,7 @@ import (
 	"github.com/glincker/levelrail/internal/email"
 	"github.com/glincker/levelrail/internal/functions"
 	"github.com/glincker/levelrail/internal/gpu"
+	"github.com/glincker/levelrail/internal/hostdiag"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -437,7 +438,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 	if engine != nil {
 		modelGateway.SetWakeHook(engine.Nudge)
 	}
-	opts = append(opts, api.WithModels(modelSvc))
+	opts = append(opts, api.WithModels(modelSvc), api.WithHostHardening(hostdiag.CheckHardening))
 	opts = append(opts, api.WithMeshSettings(db), api.WithServerProfile(db), api.WithFixit(db), api.WithBuildPerformance(db))
 	if client != nil {
 		opts = append(opts, api.WithGPUHostDiagnoser(func(ctx context.Context) gpu.HostDiagnosis {

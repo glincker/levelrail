@@ -36,6 +36,8 @@ type PostureCounts struct {
 	Low      int `json:"low"`
 	Unknown  int `json:"unknown"`
 	Passing  int `json:"passing"`
+	// Unverified counts host checks the install cannot prove either way.
+	Unverified int `json:"unverified"`
 }
 
 // SecurityPosture mirrors internal/api's postureResponse. Items is empty

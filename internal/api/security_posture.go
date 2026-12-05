@@ -40,6 +40,8 @@ type postureCounts struct {
 	Passing  int `json:"passing"`
 	// Recommended counts failing items that do not lower the score yet.
 	Recommended int `json:"recommended"`
+	// Unverified counts host checks this install cannot prove either way.
+	Unverified int `json:"unverified"`
 }
 
 type postureResponse struct {
@@ -157,6 +159,10 @@ func (rt *Router) collectPosture(ctx context.Context, now time.Time) postureInpu
 	rt.collectPostureOffsite(ctx, &in)
 	rt.collectPostureMicrosoft(ctx, &in)
 	rt.collectPostureAgents(ctx, &in)
+	if rt.sec.hardening != nil {
+		report := rt.sec.hardening()
+		in.Hardening = &report
+	}
 	if nodes, err := rt.nodes.ListNodes(ctx); err == nil {
 		in.AgentsKnown = true
 		for _, n := range nodes {
@@ -340,6 +346,8 @@ func countPosture(items []postureItem) postureCounts {
 		switch {
 		case it.Status == postureStatusPass:
 			c.Passing++
+		case it.Unverifiable:
+			c.Unverified++
 		case it.Status == postureStatusUnknown:
 			c.Unknown++
 		case it.Recommended:
