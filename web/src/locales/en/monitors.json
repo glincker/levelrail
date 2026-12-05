@@ -167,6 +167,19 @@
         "resolution": "Resolution",
         "action_items": "Action items"
       }
+    },
+    "page": {
+      "allStates": "All states",
+      "allSources": "All sources",
+      "stateFilter": "State",
+      "sourceFilter": "Source",
+      "search": "Search by title",
+      "back": "Back to incidents",
+      "unavailable": "Incidents are not available to your account.",
+      "source": {
+        "alert": "Alert",
+        "monitor": "Monitor"
+      }
     }
   }
 }

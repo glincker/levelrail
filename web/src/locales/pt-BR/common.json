@@ -467,7 +467,8 @@
         "clusters": "Kubernetes",
         "keys": "Chaves e tokens",
         "team": "Equipe",
-        "auditLog": "Log de auditoria"
+        "auditLog": "Log de auditoria",
+        "incidents": "Incidentes"
       }
     },
     "pins": {

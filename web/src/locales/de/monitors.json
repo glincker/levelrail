@@ -167,6 +167,19 @@
         "resolution": "Lösung",
         "action_items": "Maßnahmen"
       }
+    },
+    "page": {
+      "allStates": "Alle Status",
+      "allSources": "Alle Quellen",
+      "stateFilter": "Status",
+      "sourceFilter": "Quelle",
+      "search": "Nach Titel suchen",
+      "back": "Zurück zu den Vorfällen",
+      "unavailable": "Vorfälle sind für dein Konto nicht verfügbar.",
+      "source": {
+        "alert": "Alarm",
+        "monitor": "Monitor"
+      }
     }
   }
 }

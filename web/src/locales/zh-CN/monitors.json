@@ -167,6 +167,19 @@
         "resolution": "解决方案",
         "action_items": "行动项"
       }
+    },
+    "page": {
+      "allStates": "所有状态",
+      "allSources": "所有来源",
+      "stateFilter": "状态",
+      "sourceFilter": "来源",
+      "search": "按标题搜索",
+      "back": "返回事件列表",
+      "unavailable": "您的账户无法查看事件。",
+      "source": {
+        "alert": "告警",
+        "monitor": "监控"
+      }
     }
   }
 }

@@ -593,7 +593,8 @@
         "clusters": "Kubernetes",
         "keys": "Claves y tokens",
         "team": "Equipo",
-        "auditLog": "Registro de auditoría"
+        "auditLog": "Registro de auditoría",
+        "incidents": "Incidentes"
       }
     },
     "headerUtilities": "Más: novedades, chat, ayuda y tema",

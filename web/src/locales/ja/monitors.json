@@ -167,6 +167,19 @@
         "resolution": "対処",
         "action_items": "アクション項目"
       }
+    },
+    "page": {
+      "allStates": "すべての状態",
+      "allSources": "すべての発生元",
+      "stateFilter": "状態",
+      "sourceFilter": "発生元",
+      "search": "タイトルで検索",
+      "back": "インシデント一覧に戻る",
+      "unavailable": "このアカウントではインシデントを利用できません。",
+      "source": {
+        "alert": "アラート",
+        "monitor": "モニター"
+      }
     }
   }
 }

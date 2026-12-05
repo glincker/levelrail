@@ -453,7 +453,8 @@
         "clusters": "Kubernetes",
         "keys": "密钥与令牌",
         "team": "团队",
-        "auditLog": "审计日志"
+        "auditLog": "审计日志",
+        "incidents": "事件"
       }
     },
     "pins": {

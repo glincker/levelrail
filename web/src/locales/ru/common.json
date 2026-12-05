@@ -477,7 +477,8 @@
         "clusters": "Kubernetes",
         "keys": "Ключи и токены",
         "team": "Команда",
-        "auditLog": "Журнал аудита"
+        "auditLog": "Журнал аудита",
+        "incidents": "Инциденты"
       }
     },
     "pins": {

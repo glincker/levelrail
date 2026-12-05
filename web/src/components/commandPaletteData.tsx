@@ -173,6 +173,13 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     'Actions',
   ),
   nav(
+    'action-incidents',
+    'Go to Incidents',
+    <BellGlassIcon size="1.4em" />,
+    '/incidents',
+    'Actions',
+  ),
+  nav(
     'action-nodes',
     'Go to Nodes',
     <ServerGlassIcon size="1.4em" />,
