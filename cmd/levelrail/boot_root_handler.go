@@ -182,7 +182,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithDoctorAgentAdvertise(agentAdvertiseHost(), ingressPortFromAddr(agentAddr())),
 		api.WithDoctorDiskIOWarnLatency(doctorDiskIOWarnLatency(logger)),
 		api.WithExecRuntime(func(nodeID string) (docker.Runtime, error) {
-			return resolveNodeTransport(client, agentRegistry, nodeID)
+			return execNodeTransport(client, agentRegistry, nodeID)
 		}),
 		imageInventoryOption(func(nodeID string) (docker.Runtime, error) {
 			return resolveNodeTransport(client, agentRegistry, nodeID)

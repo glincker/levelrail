@@ -67,6 +67,10 @@ func (rt *Router) removeAppArtifacts(ctx context.Context, name, nodeID string) {
 }
 
 func (rt *Router) removeAppImages(ctx context.Context, name, nodeID string, pins []store.RollbackPin) {
+	// The resolver knows the control plane's own node only as "", not by its node id.
+	if rt.isLocalNode(nodeID) {
+		nodeID = ""
+	}
 	inv, err := rt.imageInventory(nodeID)
 	if err != nil {
 		rt.logger.Warn("api: delete app: image inventory unavailable", slog.String("error", err.Error()), slog.String("name", name))

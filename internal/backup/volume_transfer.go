@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -48,6 +49,8 @@ type TransferStats struct {
 
 	rootUID, rootGID int
 	hasRoot          bool
+	// linkOwners lists symlink paths by "uid:gid"; tar leaves them root-owned on extract.
+	linkOwners map[string][]string
 }
 
 // ExportStream is a tar.gz of a volume that removes its helper container on Close.
@@ -217,8 +220,41 @@ func (t *VolumeTransfer) Import(ctx context.Context, volume string, archive io.R
 	if err != nil {
 		return TransferStats{}, fmt.Errorf("backup: import into volume %q: %w", volume, err)
 	}
+	if err := t.restoreLinkOwners(ctx, id, stats.linkOwners); err != nil {
+		return TransferStats{}, fmt.Errorf("backup: import into volume %q: %w", volume, err)
+	}
 	stats.Warning = t.fixRootOwner(ctx, id, stats, opts.RuntimeUser)
 	return stats, nil
+}
+
+// restoreLinkOwners sets each symlink's own owner (chown -h, lchown semantics), which tar does not.
+func (t *VolumeTransfer) restoreLinkOwners(ctx context.Context, id string, owners map[string][]string) error {
+	const batch = 100
+	keys := make([]string, 0, len(owners))
+	for k := range owners {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		paths := owners[key]
+		for len(paths) > 0 {
+			n := min(batch, len(paths))
+			cmd := append([]string{"chown", "-h", key, "--"}, prefixPaths(paths[:n])...)
+			if _, err := t.execOutput(ctx, id, cmd); err != nil {
+				return fmt.Errorf("restore symlink owners: %w", err)
+			}
+			paths = paths[n:]
+		}
+	}
+	return nil
+}
+
+func prefixPaths(paths []string) []string {
+	out := make([]string, len(paths))
+	for i, p := range paths {
+		out[i] = volumeMountPath + "/" + p
+	}
+	return out
 }
 
 // parseUIDGID reads a numeric "uid[:gid]"; names cannot be resolved without the image.
@@ -363,6 +399,13 @@ func sanitizeArchiveCtx(ctx context.Context, src io.Reader, dst io.Writer, maxBy
 		}
 		if err := checkEntry(hdr, name, state); err != nil {
 			return st, err
+		}
+		if hdr.Typeflag == tar.TypeSymlink && (hdr.Uid != 0 || hdr.Gid != 0) {
+			if st.linkOwners == nil {
+				st.linkOwners = map[string][]string{}
+			}
+			key := fmt.Sprintf("%d:%d", hdr.Uid, hdr.Gid)
+			st.linkOwners[key] = append(st.linkOwners[key], name)
 		}
 		st.Entries++
 		st.Bytes += tarBlock + hdr.Size + int64(len(hdr.Name)+len(hdr.Linkname)) + paxBytes(hdr.PAXRecords)

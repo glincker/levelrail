@@ -27,6 +27,21 @@ func (rt *Router) deletedNameReserved(ctx context.Context, name string) bool {
 	return !errors.Is(err, store.ErrRecentlyDeletedNotFound)
 }
 
+// nameTakenMessage is the 409 text for a taken app name. A name held by a recently deleted app
+// says so and when it frees, instead of the misleading generic text.
+func (rt *Router) nameTakenMessage(ctx context.Context, name string) string {
+	const generic = "an app with this name already exists"
+	if rt.recentlyDeleted() == nil {
+		return generic
+	}
+	e, err := rt.liveDeleted(ctx, store.RecentlyDeletedApp, name)
+	if err != nil {
+		return generic
+	}
+	until := e.DeletedAt.Add(rt.recentlyDeletedWindow(ctx)).UTC().Format("2006-01-02 15:04 MST")
+	return fmt.Sprintf("an app named %q was deleted and its name is held until %s so the delete can be undone; restore it (POST /api/v1/recently-deleted/app/%s/restore) or pick another name", name, until, name)
+}
+
 // deletedAppEnvironment resolves the environment a deleted app was tagged with; nil when none or gone.
 func (rt *Router) deletedAppEnvironment(ctx context.Context, svc store.DesiredService) (*store.EnvironmentRef, error) {
 	if svc.EnvironmentID == "" {

@@ -185,3 +185,28 @@ func TestPolicyValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestShortfallMessageShowsRealValues(t *testing.T) {
+	full := Candidate{ID: "n", Schedulable: true, Online: true,
+		Capacity:  Capacity{CPUMilli: Measured(1910), MemoryBytes: Measured(8 * gib), DiskTotalBytes: Measured(100 * gib), DiskFreeBytes: Measured(80 * gib)},
+		Requested: Resources{CPUMilli: 1910}}
+	e := Evaluate(full, Request{Needs: Resources{CPUMilli: 250}})
+	if e.Eligible || !strings.Contains(e.Reason, "needs 0.25 CPU, 0 CPU free of 1.91 CPU allocatable (short by 0.25 CPU)") {
+		t.Fatalf("reason = %q", e.Reason)
+	}
+	if got := FormatCPU(3); got != "3m CPU" {
+		t.Fatalf("FormatCPU(3) = %q", got)
+	}
+}
+
+func TestZeroNeedFitsOvercommittedNode(t *testing.T) {
+	over := Candidate{ID: "n", Schedulable: true, Online: true,
+		Capacity:  Capacity{CPUMilli: Measured(1910), MemoryBytes: Measured(8 * gib), DiskTotalBytes: Measured(100 * gib), DiskFreeBytes: Measured(80 * gib)},
+		Requested: Resources{CPUMilli: 2000}}
+	if e := Evaluate(over, Request{}); !e.Eligible {
+		t.Fatalf("a workload asking for nothing was refused: %q", e.Reason)
+	}
+	if e := Evaluate(over, Request{Needs: Resources{CPUMilli: 1}}); e.Eligible {
+		t.Fatal("a nonzero request on an overcommitted node must still be refused")
+	}
+}

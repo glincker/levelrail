@@ -160,6 +160,9 @@ func (rt *Router) imageInventoryFor(w http.ResponseWriter, nodeID string) (docke
 		writeError(w, http.StatusNotImplemented, "image inventory is not configured on this control plane")
 		return nil, false
 	}
+	if rt.isLocalNode(nodeID) {
+		nodeID = ""
+	}
 	inv, err := rt.imageInventory(nodeID)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, "this node cannot be reached: "+err.Error())
