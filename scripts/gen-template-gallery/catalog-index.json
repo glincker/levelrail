@@ -24191,7 +24191,7 @@
     "arm64": "tested"
    },
    "verification": {
-    "tag": "1.23.1",
+    "tag": "28.4.0",
     "arches": [
      "arm64"
     ]
@@ -24216,7 +24216,7 @@
     {
      "service": "gitea",
      "image": "gitea/gitea",
-     "tag": "1.23.1",
+     "tag": "28.4.0",
      "source_class": "community",
      "platforms": [
       "linux/amd64",
@@ -24245,7 +24245,7 @@
     },
     {
      "name": "gitea",
-     "image": "gitea/gitea:1.23.1",
+     "image": "gitea/gitea:28.4.0",
      "ports": [
       3000,
       22
@@ -24299,6 +24299,11 @@
     {
      "service": "gitea",
      "name": "GITEA__database__USER",
+     "kind": "preset"
+    },
+    {
+     "service": "gitea",
+     "name": "GITEA__service__DISABLE_REGISTRATION",
      "kind": "preset"
     }
    ],
@@ -24425,7 +24430,7 @@
     {
      "service": "gitea",
      "image": "gitea/gitea",
-     "tag": "1.23.1",
+     "tag": "28.4.0",
      "source_class": "community",
      "platforms": [
       "linux/amd64",
@@ -24454,7 +24459,7 @@
     },
     {
      "name": "gitea",
-     "image": "gitea/gitea:1.23.1",
+     "image": "gitea/gitea:28.4.0",
      "ports": [
       3000,
       22
@@ -24503,6 +24508,11 @@
     {
      "service": "gitea",
      "name": "GITEA__database__USER",
+     "kind": "preset"
+    },
+    {
+     "service": "gitea",
+     "name": "GITEA__service__DISABLE_REGISTRATION",
      "kind": "preset"
     }
    ],
