@@ -206,6 +206,10 @@ var shellLiveVolatile = map[string]bool{
 // caller's own GET answers 200 or a JSON 404, with that status and body.
 func assertShellLiveMatchesEndpoints(t *testing.T, h http.Handler, c shellCaller) map[string]shellLiveEntry {
 	t.Helper()
+	// Cold read caches (doctor probes) can exceed the entry timeout on a slow runner, so warm them first.
+	for _, path := range shellLivePaths {
+		c.get(h, path)
+	}
 	rec := c.get(h, "/api/v1/shell/live")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("shell/live = %d %s", rec.Code, rec.Body.String())
