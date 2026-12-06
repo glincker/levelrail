@@ -16,7 +16,7 @@ const PAGE_SIZE = Number(import.meta.env.VITE_PACKAGE_SEARCH_PAGE_SIZE) || 50
 const IDS_SHOWN = 3
 
 function AdvisoryIds({ ids }: { ids: string[] }) {
-  const { t } = useTranslation('security', { keyPrefix: 'packageSearch' })
+  const { t } = useTranslation('packageSearch')
   const [all, setAll] = useState(false)
   const hidden = ids.length - IDS_SHOWN
   return (
@@ -41,7 +41,7 @@ function AdvisoryIds({ ids }: { ids: string[] }) {
 }
 
 function Results({ result }: { result: SupplyChainSearchResult }) {
-  const { t } = useTranslation('security', { keyPrefix: 'packageSearch' })
+  const { t } = useTranslation('packageSearch')
   const { coverage, matches } = result
   const hidden = coverage.unsearched_total - coverage.unsearched.length
   const [page, setPage] = useState(1)
@@ -130,7 +130,7 @@ function Results({ result }: { result: SupplyChainSearchResult }) {
 
 // FleetPackageSearch answers which running apps ship a package or advisory.
 export function FleetPackageSearch() {
-  const { t } = useTranslation('security', { keyPrefix: 'packageSearch' })
+  const { t } = useTranslation('packageSearch')
   const [q, setQ] = useState('')
   const [version, setVersion] = useState('')
   const [term, setTerm] = useState<SupplyChainSearchTerm | null>(null)

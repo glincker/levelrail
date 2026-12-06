@@ -673,37 +673,5 @@
       "db_external_plain": "Change the TLS mode of the external database.",
       "backup_seal_unproven": "Run a database backup to this target."
     }
-  },
-  "packageSearch": {
-    "title": "Who ships this package",
-    "description": "Find every running app that contains a package or is affected by an advisory.",
-    "term": "Package name or advisory id",
-    "version": "Version (optional)",
-    "action": "Search",
-    "pending": "Searching",
-    "none": "No match in the searched apps.",
-    "unknownFix": "Not known",
-    "truncated": "Only the first {{limit}} results are shown. Add a version to narrow the search.",
-    "coverage": "Fully searched {{searched}} of {{running}} running apps.",
-    "unsearched": "Apps not fully searched: {{total}}",
-    "more": "More apps not listed: {{total}}",
-    "columns": {
-      "app": "App",
-      "package": "Package",
-      "installed": "Installed",
-      "fixed": "Fixed in",
-      "ids": "Advisories"
-    },
-    "reasons": {
-      "no_sbom": "No SBOM for the serving release",
-      "pending_index": "Not indexed yet, search again",
-      "not_scanned": "Never scanned",
-      "partial_scan": "Older scan, rescan for full results",
-      "truncated_index": "SBOM too large, partly indexed",
-      "unindexable_sbom": "SBOM cannot be read, rebuild the app"
-    },
-    "count": "Matches: {{total}}",
-    "moreIds": "Show {{total}} more advisory ids",
-    "fewerIds": "Show fewer"
   }
 }

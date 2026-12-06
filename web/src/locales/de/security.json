@@ -673,37 +673,5 @@
       "db_external_plain": "Ändern Sie den TLS-Modus der externen Datenbank.",
       "backup_seal_unproven": "Führen Sie ein Datenbank-Backup auf dieses Ziel aus."
     }
-  },
-  "packageSearch": {
-    "title": "Wer liefert dieses Paket aus",
-    "description": "Alle laufenden Apps finden, die ein Paket enthalten oder von einer Sicherheitsmeldung betroffen sind.",
-    "term": "Paketname oder Meldungs-ID",
-    "version": "Version (optional)",
-    "action": "Suchen",
-    "pending": "Suche läuft",
-    "none": "Kein Treffer in den durchsuchten Apps.",
-    "unknownFix": "Unbekannt",
-    "truncated": "Nur die ersten {{limit}} Ergebnisse werden angezeigt. Eine Version grenzt die Suche ein.",
-    "coverage": "{{searched}} von {{running}} laufenden Apps vollständig durchsucht.",
-    "unsearched": "Nicht vollständig durchsuchte Apps: {{total}}",
-    "more": "Weitere nicht aufgeführte Apps: {{total}}",
-    "columns": {
-      "app": "App",
-      "package": "Paket",
-      "installed": "Installiert",
-      "fixed": "Behoben in",
-      "ids": "Meldungen"
-    },
-    "reasons": {
-      "no_sbom": "Keine SBOM für das aktive Release",
-      "pending_index": "Noch nicht indexiert, erneut suchen",
-      "not_scanned": "Nie gescannt",
-      "partial_scan": "Älterer Scan, für volle Ergebnisse neu scannen",
-      "truncated_index": "SBOM zu groß, nur teilweise indexiert",
-      "unindexable_sbom": "SBOM nicht lesbar, App neu bauen"
-    },
-    "count": "Treffer: {{total}}",
-    "moreIds": "Weitere Advisory-IDs anzeigen: {{total}}",
-    "fewerIds": "Weniger anzeigen"
   }
 }

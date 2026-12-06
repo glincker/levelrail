@@ -674,37 +674,5 @@
       "db_external_plain": "Altere o modo TLS do banco externo.",
       "backup_seal_unproven": "Execute um backup de banco para este destino."
     }
-  },
-  "packageSearch": {
-    "title": "Quem usa este pacote",
-    "description": "Encontre todos os apps em execução que contêm um pacote ou são afetados por um aviso.",
-    "term": "Nome do pacote ou ID do aviso",
-    "version": "Versão (opcional)",
-    "action": "Buscar",
-    "pending": "Buscando",
-    "none": "Nenhum resultado nos apps verificados.",
-    "unknownFix": "Desconhecida",
-    "truncated": "Apenas os primeiros {{limit}} resultados são exibidos. Informe uma versão para refinar a busca.",
-    "coverage": "{{searched}} de {{running}} apps em execução verificados por completo.",
-    "unsearched": "Apps não verificados por completo: {{total}}",
-    "more": "Mais apps não listados: {{total}}",
-    "columns": {
-      "app": "App",
-      "package": "Pacote",
-      "installed": "Instalada",
-      "fixed": "Corrigida em",
-      "ids": "Avisos"
-    },
-    "reasons": {
-      "no_sbom": "Sem SBOM para a versão em serviço",
-      "pending_index": "Ainda não indexado, busque novamente",
-      "not_scanned": "Nunca verificado",
-      "partial_scan": "Verificação antiga, verifique novamente para ver tudo",
-      "truncated_index": "SBOM grande demais, indexado em parte",
-      "unindexable_sbom": "Não foi possível ler o SBOM, recompile o app"
-    },
-    "count": "Correspondências: {{total}}",
-    "moreIds": "Mostrar mais IDs de alertas: {{total}}",
-    "fewerIds": "Mostrar menos"
   }
 }

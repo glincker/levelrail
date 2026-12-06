@@ -1,0 +1,32 @@
+{
+  "title": "Quién incluye este paquete",
+  "description": "Encuentra todas las apps en ejecución que contienen un paquete o están afectadas por un aviso.",
+  "term": "Nombre del paquete o ID del aviso",
+  "version": "Versión (opcional)",
+  "action": "Buscar",
+  "pending": "Buscando",
+  "none": "Sin coincidencias en las apps revisadas.",
+  "unknownFix": "Desconocida",
+  "truncated": "Solo se muestran los primeros {{limit}} resultados. Añade una versión para acotar la búsqueda.",
+  "coverage": "Revisadas por completo {{searched}} de {{running}} apps en ejecución.",
+  "unsearched": "Apps sin revisar por completo: {{total}}",
+  "more": "Más apps no listadas: {{total}}",
+  "columns": {
+    "app": "App",
+    "package": "Paquete",
+    "installed": "Instalada",
+    "fixed": "Corregida en",
+    "ids": "Avisos"
+  },
+  "reasons": {
+    "no_sbom": "Sin SBOM para la versión en servicio",
+    "pending_index": "Aún sin indexar, vuelve a buscar",
+    "not_scanned": "Nunca escaneada",
+    "partial_scan": "Escaneo antiguo, vuelve a escanear para ver todo",
+    "truncated_index": "SBOM demasiado grande, indexado en parte",
+    "unindexable_sbom": "No se puede leer el SBOM, vuelve a compilar la app"
+  },
+  "count": "Coincidencias: {{total}}",
+  "moreIds": "Mostrar más identificadores de avisos: {{total}}",
+  "fewerIds": "Mostrar menos"
+}
