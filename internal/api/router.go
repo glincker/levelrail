@@ -896,6 +896,7 @@ type Router struct {
 	addonsState                  addonsHolder             // lazily built add-on store, rebuilt when its limits change
 	runtimeSettings              *runtimesettings.Service // nil only in unit tests of other packages; nil serves env then default
 	pipelineProg                 pipelineProgress
+	settle                       settleGate
 	changes                      changeBus            // topic nudges for GET /api/v1/events/changes; the zero value is ready
 	webhookDeliveries            WebhookDeliveryStore // always set, same "core Store interface" shape as deployAttempts above
 	policies                     PolicyStore          // always set, same "core Store interface" shape as certs above: iam_policies/iam_policy_attachments always exist, empty is a valid, non-error result

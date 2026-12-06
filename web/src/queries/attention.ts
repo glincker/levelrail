@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { sourcesIncomplete } from '../lib/attentionIncomplete'
 import { useTranslation } from 'react-i18next'
+import { liveMs } from '../lib/pollTier'
 import { useNow } from '../hooks/useNow'
 import { buildAttentionItems } from '../lib/attention'
 import { buildWaitingItems, rankAttentionItems } from '../lib/attentionWaiting'
@@ -24,20 +25,33 @@ const NOW_TICK_MS = 15_000
 // items instead of blocking the whole view.
 export function useAttentionItems() {
   useEnvironmentScope()
-  const opts = { retry: false, refetchInterval: REFRESH_MS } as const
-  const apps = useQuery({ ...failingAppsQueryOptions(), ...opts })
-  const nodes = useQuery({ ...nodeListQueryOptions(), ...opts })
-  const certs = useQuery({ ...certificatesQueryOptions(), ...opts })
-  const doctor = useQuery({ ...systemDoctorQueryOptions(), ...opts })
-  const failed = useQuery({ ...failedDeploysQueryOptions(), ...opts })
-  const status = useQuery({ ...systemStatusQueryOptions(), ...opts })
-  const updates = useQuery({ ...updatesQueryOptions(), ...opts })
-  const feed = useQuery({ ...attentionFeedQueryOptions(), ...opts })
+  // A source the change stream covers polls slowly while it is live.
+  const opts = (topic?: string) =>
+    ({
+      retry: false,
+      refetchInterval: () => liveMs(REFRESH_MS, topic),
+    }) as const
+  // Crashes and node heartbeat never publish, so these two keep the plain pace.
+  const plain = { retry: false, refetchInterval: REFRESH_MS } as const
+  const apps = useQuery({ ...failingAppsQueryOptions(), ...plain })
+  const nodes = useQuery({ ...nodeListQueryOptions(), ...plain })
+  const certs = useQuery({
+    ...certificatesQueryOptions(),
+    ...opts('certificates'),
+  })
+  const doctor = useQuery({ ...systemDoctorQueryOptions(), ...opts() })
+  const failed = useQuery({
+    ...failedDeploysQueryOptions(),
+    ...opts('deploys'),
+  })
+  const status = useQuery({ ...systemStatusQueryOptions(), ...opts() })
+  const updates = useQuery({ ...updatesQueryOptions(), ...opts() })
+  const feed = useQuery({ ...attentionFeedQueryOptions(), ...opts('deploys') })
   const devices = useLiveDeviceAuthRequests()
   const activity = useDeviceActivity()
   const approvals = useQuery({
     ...deployApprovalListQueryOptions('pending'),
-    ...opts,
+    ...opts('deploys'),
   })
   const { t } = useTranslation('attention', { useSuspense: false })
   const now = useNow(NOW_TICK_MS)

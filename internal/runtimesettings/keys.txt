@@ -385,6 +385,8 @@ cutover.verify_hsts_min_age
 cutover.verify_min_interval
 cutover.verify_slow_ttfb
 cutover.verify_timeout
+dashboard.idle_pause_seconds
+dashboard.stream_fallback_seconds
 dashboards.cert_expiry_window_days
 dashboards.cloud_resources_concurrency
 dashboards.cloud_resources_max_accounts
@@ -575,6 +577,8 @@ errors.dedup_max
 events.changes_buffer
 events.changes_heartbeat
 events.changes_max_streams_per_caller
+events.changes_min_gap
+events.changes_settle
 events.max_live_streams
 explorer.external_superuser_reads
 firewall.confirm_window

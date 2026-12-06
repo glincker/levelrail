@@ -32,6 +32,7 @@ func (rt *Router) libraryDeviceStart(w http.ResponseWriter, r *http.Request, req
 	}
 	base := deviceVerificationBase(r)
 	rt.notifyDeviceLoginWaiting()
+	rt.NoteInboxChange()
 	writeJSON(w, http.StatusCreated, deviceStartResponse{
 		DeviceCode:              res.DeviceCode,
 		UserCode:                res.UserCode,

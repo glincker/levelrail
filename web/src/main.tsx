@@ -18,6 +18,7 @@ import { clearStoredUsername, getStoredUsername } from './lib/authStore'
 import {
   bootSession,
   endSessionIfGone,
+  registerSessionEnd,
   hasSessionHint,
   type BootAuth,
 } from './lib/authBoot'
@@ -61,6 +62,8 @@ function endSession(): void {
     clearSessionCache(queryClient)
   })
 }
+
+registerSessionEnd(endSession)
 
 const apiGate = installApiGate()
 // Outside the gate: a bundled background read never waits in its queue.

@@ -57,6 +57,22 @@ def load(browser, path, settle_ms):
     return final, sorted(entries, key=lambda e: e.split(" ", 1)[1])
 
 
+def idle_requests(browser, path, settle_ms, seconds):
+    """Count /api/ requests in a window of no input, after the page settled."""
+    ctx = browser.new_context(storage_state=STATE, viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+    counted = []
+    page.on("request", lambda r: counted.append(r.url) if "/api/" in r.url and r.resource_type != "eventsource" else None)
+    page.goto(BASE + path, wait_until="commit")
+    page.wait_for_timeout(settle_ms)
+    before = len(counted)
+    page.wait_for_timeout(seconds * 1000)
+    ctx.close()
+    for url in sorted(set(counted[before:])):
+        print(f"    {counted[before:].count(url)}x {normalize(url)}")
+    return len(counted) - before
+
+
 def key(entry):
     return re.sub(r"\{ago:\d+\}", "{ago}", entry.split(" ", 1)[1])
 
@@ -82,6 +98,17 @@ def main():
                 failed = True
             if len(entries) > spec["budget"]["requests"]:
                 print("  FAIL: request count over budget")
+                failed = True
+        idle = int(os.environ.get("PERF_IDLE_SECONDS", "0"))
+        for spec in fixture["pages"] if idle else []:
+            ceiling = spec.get("idle_requests")
+            only = os.environ.get("PERF_IDLE_ONLY")
+            if (only and spec["name"] not in only.split(",")) or (not only and ceiling is None):
+                continue
+            n = idle_requests(browser, spec["path"], fixture["settle_ms"], idle)
+            print(f"{spec['name']}: {n} idle requests in {idle}s (ceiling {ceiling})")
+            if ceiling is not None and n > ceiling:
+                print("  FAIL: idle request count over ceiling")
                 failed = True
         browser.close()
     if WRITE:

@@ -52,7 +52,8 @@
         "200 /api/v1/traffic/summary",
         "200 /api/v1/updates/auto",
         "200 /api/v1/usage/summary"
-      ]
+      ],
+      "idle_requests": 57
     },
     {
       "name": "apps list",
@@ -76,7 +77,8 @@
         "200 /api/v1/static-sites",
         "200 /api/v1/tags",
         "200 /api/v1/traffic/summary"
-      ]
+      ],
+      "idle_requests": 40
     },
     {
       "name": "app overview",
@@ -149,7 +151,8 @@
         "200 /api/v1/shell/live",
         "200 /api/v1/static-sites",
         "200 /api/v1/tags"
-      ]
+      ],
+      "idle_requests": 104
     },
     {
       "name": "app deploys",
@@ -174,6 +177,7 @@
         "200 /api/v1/apps/perf-app-0001/requests?from={ago:60}&to={ago:0}&step=2m",
         "200 /api/v1/apps/perf-app-0001/rollback-targets",
         "200 /api/v1/apps/perf-app-0001/scheduled-deploys",
+        "200 /api/v1/apps/perf-app-0001/secret-leaks",
         "200 /api/v1/apps/perf-app-0001/sleep",
         "200 /api/v1/apps/perf-app-0001/timeline?limit=8",
         "200 /api/v1/backups/coverage",
@@ -209,6 +213,7 @@
         "200 /api/v1/apps/perf-app-0001/publish-lock",
         "200 /api/v1/apps/perf-app-0001/requests?from={ago:60}&to={ago:0}&step=2m",
         "200 /api/v1/apps/perf-app-0001/rollback-targets",
+        "200 /api/v1/apps/perf-app-0001/secret-leaks",
         "200 /api/v1/apps/perf-app-0001/sleep",
         "200 /api/v1/backups/coverage",
         "200 /api/v1/deploy-approvals?status=pending&service=perf-app-0001",
@@ -232,6 +237,7 @@
         "server_ms": 500
       },
       "requests": [
+        "200 /api/v1/auth/device/activity",
         "200 /api/v1/databases",
         "SSE /api/v1/events/changes",
         "200 /api/v1/functions?window=1h",

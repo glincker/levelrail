@@ -27,6 +27,8 @@ type DB struct {
 	ro *sql.DB
 	// attemptObs is the optional shadow release hook; see SetAttemptObserver.
 	attemptObs atomic.Pointer[AttemptObserver]
+	// changeObs tells the dashboard change stream which row family was written.
+	changeObs atomic.Pointer[ChangeNotifier]
 	// resourceBoot makes the resource version jump happen once per open handle.
 	resourceBoot sync.Once
 	// touches batches advisory last-seen writes; nil writes through.

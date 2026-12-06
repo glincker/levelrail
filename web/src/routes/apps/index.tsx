@@ -1,6 +1,6 @@
 import { RecentlyDeletedCard } from '../../components/apps/RecentlyDeletedCard'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { topicPollMs } from '../../lib/pollTier'
+import { pollMs } from '../../lib/pollTier'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import {
   keepPreviousData,
@@ -124,12 +124,12 @@ function AppListPage() {
   )
   const pages = useInfiniteQuery({
     ...appPagesQueryOptions(pageParams),
-    refetchInterval: () => topicPollMs('active'),
+    refetchInterval: pollMs('active'),
     placeholderData: keepPreviousData,
   })
   const { data: summary, isPending: summaryPending } = useQuery({
     ...appsSummaryQueryOptions(),
-    refetchInterval: () => topicPollMs('active'),
+    refetchInterval: pollMs('active'),
   })
   const apps = useMemo(
     () => pages.data?.pages.flatMap((p) => p.items) ?? [],

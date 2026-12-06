@@ -254,6 +254,8 @@ func (rt *Router) handleAgentSignInStart(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: agent sign-in: create request failed", err)
 		return
 	}
+	// Only a saved row nudges, so an unauthenticated caller cannot drive refetches with bad requests.
+	rt.NoteInboxChange()
 	if err := rt.auditAgentSignIn(r, auditAgentSignInRequested, http.StatusCreated, store.AuditEntry{
 		ActorType: "anonymous", ActorName: auditAgentSignInAnonymous,
 	}, map[string]string{"request_id": rec.ID, "requested_name": rec.Name}); err != nil {

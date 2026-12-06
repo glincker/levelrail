@@ -41,11 +41,25 @@ func (rt *Router) changeFilterFor(r *http.Request) (changeFilter, error) {
 // topicOnly marks topics whose resources are not apps, so access cannot be
 // checked per name and only callers that read the whole topic are nudged.
 func topicOnly(t changeTopic) bool {
-	return t == changeNodes || t == changeDatabases || t == changeIncidents
+	switch t {
+	case changeNodes, changeDatabases, changeIncidents, changeInbox, changeCertificates:
+		return true
+	}
+	return false
+}
+
+// appNamedTopic marks topics whose publishers always name the app, so per name access applies.
+func appNamedTopic(t changeTopic) bool {
+	switch t {
+	case changeApps, changeAlerts, changeDomains, changeLoadBalancers, changeScheduledTasks, changeCompose:
+		return true
+	}
+	return false
 }
 
 func (f changeFilter) allows(ev changeEvent) bool {
-	if topicOnly(ev.topic) {
+	// Store writes carry no app name, so they reach only callers that read the whole topic.
+	if topicOnly(ev.topic) || ev.name == "" {
 		return f.allowsTopic(ev.topic)
 	}
 	if f.ownerUnknown(ev) {
@@ -67,8 +81,12 @@ func (f changeFilter) allowsTopic(t changeTopic) bool {
 	if f.scope.restricted() || len(f.policies) > 0 {
 		return false
 	}
-	if t == changeNodes {
+	switch t {
+	case changeNodes:
 		return hasAbility(f.abilities, AbilityRoot)
+	case changeInbox:
+		// Marking read and deciding sign-in requests need write, so read only and agent tokens are not nudged.
+		return hasAbility(f.abilities, AbilityWrite)
 	}
 	return hasAbility(f.abilities, AbilityRead)
 }
@@ -105,6 +123,23 @@ func clampHeartbeat(d time.Duration) time.Duration {
 // changePing tells the client the heartbeat so it can detect a silent, dead stream.
 type changePing struct {
 	HeartbeatMS int64 `json:"heartbeat_ms"`
+	// LiveTopics lists the topics this caller is nudged for on every write, so only those lists may poll slowly.
+	LiveTopics []string `json:"live_topics"`
+	// FallbackMS is the slow poll for covered lists; IdleMS pauses polling after that long without input, 0 never.
+	FallbackMS int64 `json:"fallback_ms"`
+	IdleMS     int64 `json:"idle_ms"`
+}
+
+// liveTopics names the topics whose every write reaches this caller: app named topics always do
+// (a name is checked per event), the rest only for callers that read the whole topic.
+func (f changeFilter) liveTopics() []string {
+	out := []string{}
+	for t := changeTopic(0); t < changeTopicCount; t++ {
+		if appNamedTopic(t) || f.allowsTopic(t) {
+			out = append(out, changeTopicNames[t])
+		}
+	}
+	return out
 }
 
 // handleChangesStream handles GET /api/v1/events/changes: SSE nudges naming
@@ -149,7 +184,13 @@ func (rt *Router) handleChangesStream(w http.ResponseWriter, r *http.Request) {
 		return true
 	}
 	ping := func() bool {
-		data, _ := json.Marshal(changePing{HeartbeatMS: beat.Milliseconds()})
+		set := rt.changesSettings()
+		data, _ := json.Marshal(changePing{
+			HeartbeatMS: beat.Milliseconds(),
+			LiveTopics:  filter.liveTopics(),
+			FallbackMS:  int64(set.Limit(ctx, runtimesettings.KeyDashboardStreamFallback)) * 1000,
+			IdleMS:      int64(set.Limit(ctx, runtimesettings.KeyDashboardIdlePause)) * 1000,
+		})
 		return send("event: ping\ndata: " + string(data) + "\n\n")
 	}
 	emit := func(mask uint32, details []changeDetail) bool {

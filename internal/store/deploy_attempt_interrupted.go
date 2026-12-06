@@ -77,6 +77,7 @@ func (db *DB) recoverOne(ctx context.Context, a DeployAttempt, now time.Time) (s
 // CancelOrphanedDeployAttempt finishes a running attempt no build owns as
 // canceled with the orphaned reason. Reports whether it moved.
 func (db *DB) CancelOrphanedDeployAttempt(ctx context.Context, id, by string, now time.Time) (bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
 		UPDATE deploy_attempts SET status = ?, reason = ?, canceled_by = ?, finished_at = ?
 		WHERE id = ? AND status = ?

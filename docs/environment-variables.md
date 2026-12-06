@@ -842,6 +842,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CLOUD_SPEND_STALE_AFTER_HOURS` | [`cloud.spend.stale_after_hours`](/runtime-settings#observability) | `72` |
 | `APP_CLOUD_SSM_COMMAND_ALLOWLIST` | [`cloud.ssm.command_allowlist`](/runtime-settings#observability) | empty |
 | `APP_CLOUD_SSM_COMMAND_TIMEOUT_SECONDS` | [`cloud.ssm.command_timeout_seconds`](/runtime-settings#observability) | `60` |
+| `APP_DASHBOARD_IDLE_PAUSE_SECONDS` | [`dashboard.idle_pause_seconds`](/runtime-settings#observability) | `600` |
+| `APP_DASHBOARD_STREAM_FALLBACK_SECONDS` | [`dashboard.stream_fallback_seconds`](/runtime-settings#observability) | `120` |
 | `APP_DB_QUERY_MAX_BYTES` | [`database_viewer.max_bytes`](/runtime-settings#observability) | `4194304` |
 | `APP_DB_QUERY_MAX_CELL_BYTES` | [`database_viewer.max_cell_bytes`](/runtime-settings#observability) | `65536` |
 | `APP_DB_VIEWER_MAX_CONCURRENT` | [`database_viewer.max_concurrent`](/runtime-settings#observability) | `4` |
@@ -900,6 +902,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CHANGES_STREAM_BUFFER` | [`events.changes_buffer`](/runtime-settings#observability) | `64` |
 | `APP_CHANGES_STREAM_HEARTBEAT` | [`events.changes_heartbeat`](/runtime-settings#observability) | `20s` |
 | `APP_CHANGES_STREAM_MAX_PER_CALLER` | [`events.changes_max_streams_per_caller`](/runtime-settings#observability) | `4` |
+| `APP_CHANGES_STREAM_MIN_GAP` | [`events.changes_min_gap`](/runtime-settings#observability) | `1s` |
+| `APP_CHANGES_STREAM_SETTLE` | [`events.changes_settle`](/runtime-settings#observability) | `250ms` |
 | `APP_MAX_LIVE_STREAMS` | [`events.max_live_streams`](/runtime-settings#observability) | `500` |
 | `APP_GC_PERCENT` | [`footprint.gc_percent`](/runtime-settings#observability) | `50` |
 | `APP_GOMEMLIMIT_PERCENT` | [`footprint.memlimit_percent`](/runtime-settings#observability) | `80` |

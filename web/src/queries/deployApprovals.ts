@@ -95,7 +95,7 @@ export function useDeployApprovalsOptional(
     // matters enough to notice promptly without a manual refresh; 30s
     // matches this dashboard's other "quietly stay fresh" polls (e.g.
     // ConvergenceIndicator's own reconcile-status poll).
-    refetchInterval: pollUnlessMissing(30_000),
+    refetchInterval: pollUnlessMissing(30_000, 'deploys'),
   })
 }
 

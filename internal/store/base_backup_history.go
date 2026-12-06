@@ -37,6 +37,7 @@ type BaseBackupHistory struct {
 // happens" discipline StartBackupHistory's own doc comment explains for
 // logical dumps.
 func (db *DB) StartBaseBackupHistory(ctx context.Context, h BaseBackupHistory) error {
+	defer db.noteChange(ChangeBackups)
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO base_backup_history (id, database_name, target_id, object_key, size_bytes, status, error, started_at, finished_at, instance_id)
 		VALUES (?, ?, ?, ?, 0, ?, '', ?, '', COALESCE((SELECT instance_id FROM desired_databases WHERE name = ?), ''))
@@ -52,6 +53,7 @@ func (db *DB) StartBaseBackupHistory(ctx context.Context, h BaseBackupHistory) e
 // produced (both zero-value on a failed one, matching
 // FinishBackupHistory's own convention for its checksum parameter).
 func (db *DB) FinishBaseBackupHistory(ctx context.Context, id, status string, sizeBytes int64, lsn, errMsg, finishedAt string) error {
+	defer db.noteChange(ChangeBackups)
 	res, err := db.ExecContext(ctx, `
 		UPDATE base_backup_history
 		SET status = ?, size_bytes = ?, lsn = ?, error = ?, finished_at = ?

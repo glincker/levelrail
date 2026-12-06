@@ -13,6 +13,7 @@ import type {
   PipelineRunRowsPage,
   PipelineSummary,
 } from '../types/pipelineOverview'
+import { liveMs } from '../lib/pollTier'
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
 
 export const pipelineOverviewKeys = {
@@ -69,7 +70,9 @@ export function usePipelineSummary() {
         'fetch pipeline summary',
       ),
     refetchInterval: (query) =>
-      (query.state.data?.running ?? 0) > 0 ? ACTIVE_POLL_MS : IDLE_POLL_MS,
+      (query.state.data?.running ?? 0) > 0
+        ? ACTIVE_POLL_MS
+        : liveMs(IDLE_POLL_MS, 'pipelines'),
   })
 }
 
@@ -86,7 +89,7 @@ export function usePipelineRunRows(filters: PipelineOverviewFilters) {
     refetchInterval: (query) =>
       query.state.data?.pages.some((p) => p.runs.some(isActiveRow))
         ? ACTIVE_POLL_MS
-        : IDLE_POLL_MS,
+        : liveMs(IDLE_POLL_MS, 'pipelines'),
   })
 }
 
@@ -101,7 +104,7 @@ export function useAttentionRuns(
         runsUrl(filters, limit),
         'fetch pipeline runs',
       ),
-    refetchInterval: IDLE_POLL_MS,
+    refetchInterval: () => liveMs(IDLE_POLL_MS, 'pipelines'),
   })
 }
 

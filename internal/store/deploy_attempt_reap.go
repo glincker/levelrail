@@ -13,6 +13,7 @@ const DeployReasonStalled = "stalled: the deploy ran past its build timeout and 
 // ReapDeployAttempt settles a running attempt that will never finish on its own. One that already
 // cut over succeeds, the rest fail with reason. Reports the outcome and whether the row moved.
 func (db *DB) ReapDeployAttempt(ctx context.Context, a DeployAttempt, reason string, now time.Time) (string, bool, error) {
+	defer db.noteChange(ChangeDeploys)
 	// ref: ae383f4f1e3b
 	var one int
 	if a.Image != "" && db.QueryRowContext(ctx, `SELECT 1 FROM desired_services WHERE name = ? AND image = ?`, a.ServiceName, a.Image).Scan(&one) == nil {

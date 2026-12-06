@@ -447,6 +447,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		}))
 	}
 	rt := api.NewRouter(logger, b, db, opts...)
+	db.SetChangeNotifier(rt.NoteStoreChange)
+	if alertingDB != nil {
+		alertingDB.SetHistoryNotifier(rt.NoteInboxChange)
+	}
 	rt.RecoverMailHolds(context.Background())
 	// The writer flushes when the process context ends, and on its own interval until then.
 	auditCtx := d.ctx

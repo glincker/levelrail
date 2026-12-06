@@ -15,6 +15,7 @@ var ErrPipelineRunActive = errors.New("store: pipeline run is still active")
 // named jobs and their steps to pending, so only those jobs run again.
 // Other jobs keep their status and outputs.
 func (db *DB) ReopenPipelineRun(ctx context.Context, runID string, jobIDs []string, reason string) error {
+	defer db.noteChange(ChangePipelines)
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: reopen pipeline run %q: %w", runID, err)

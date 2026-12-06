@@ -69,6 +69,7 @@ func (db *DB) GetDomainTLSCert(ctx context.Context, domain string) (DomainTLSCer
 // matching certificate and key through internal/secrets in the same
 // request; this method only ever tracks metadata, never key material.
 func (db *DB) SetDomainTLSCert(ctx context.Context, domain string, uploadedAt, expiresAt time.Time) error {
+	defer db.noteChange(ChangeCertificates)
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO domain_tls_cert (domain, uploaded_at, expires_at) VALUES (?, ?, ?)
 		ON CONFLICT (domain) DO UPDATE SET uploaded_at = excluded.uploaded_at, expires_at = excluded.expires_at
