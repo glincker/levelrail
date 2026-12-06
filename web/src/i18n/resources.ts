@@ -16,6 +16,7 @@ import type slowRequests from '../locales/en/slowRequests.json'
 import type hotSpots from '../locales/en/hotSpots.json'
 import type buildLogs from '../locales/en/buildLogs.json'
 import type storageParts from '../locales/en/storageParts.json'
+import type secretLeaks from '../locales/en/secretLeaks.json'
 import type installCard from '../locales/en/installCard.json'
 import type dockerHubConnection from '../locales/en/dockerHubConnection.json'
 import type rules from '../locales/en/rules.json'
@@ -440,6 +441,7 @@ declare module 'i18next' {
       hotSpots: typeof hotSpots
       buildLogs: typeof buildLogs
       storageParts: typeof storageParts
+      secretLeaks: typeof secretLeaks
       installCard: typeof installCard
       dockerHubConnection: typeof dockerHubConnection
     }

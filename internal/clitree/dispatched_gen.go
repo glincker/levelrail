@@ -447,6 +447,7 @@ var DispatchedVerbs = []string{
 	"launchd",
 	"layers",
 	"lb",
+	"leaks",
 	"leave",
 	"lift",
 	"lightsail",

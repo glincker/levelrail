@@ -7,6 +7,7 @@ import {
   EnvironmentEditor,
   type EnvFocusRequest,
 } from '../../../components/env/EnvironmentEditor'
+import { SecretLeaksSection } from '../../../components/env/SecretLeaksSection'
 import { SecretRotationSection } from '../../../components/env/SecretRotationSection'
 import { AppFilesCard } from '../../../components/AppFilesCard'
 import { EnvHealthCard } from '../../../components/env/EnvHealthCard'
@@ -48,6 +49,7 @@ function EnvironmentSection() {
           }}
         />
       </Suspense>
+      <SecretLeaksSection appName={app.name} />
       <SecretRotationSection appName={app.name} />
       <AppFilesCard appName={app.name} />
       <EnvHealthCard appName={app.name} />

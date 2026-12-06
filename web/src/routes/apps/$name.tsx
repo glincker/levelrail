@@ -28,6 +28,7 @@ import {
   PublishLockBanner,
   PublishLockToggle,
 } from '../../components/PublishLockControls'
+import { SecretLeakBanner } from '../../components/env/SecretLeakBanner'
 import { AppMaintenanceBanner } from '../../components/maintenance/AppMaintenanceBanner'
 import { RollbackTargetBanner } from '../../components/RollbackTargetBanner'
 import { FixReturnBanner } from '../../components/deployDetail/FixReturnBanner'
@@ -138,6 +139,7 @@ function AppDetailLayout() {
       <PendingDeployApprovalBanner appName={app.name} />
       <PublishLockBanner appName={app.name} />
       <AppMaintenanceBanner appName={app.name} />
+      <SecretLeakBanner appName={app.name} />
       <FixReturnBanner appName={app.name} image={app.image} />
       {/* Not on the overview, which has a request budget. */}
       {isOverview ? null : <RollbackTargetBanner appName={app.name} />}

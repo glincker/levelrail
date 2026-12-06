@@ -165,6 +165,24 @@ Rules that follow from that:
 - `APP_SECRETMASK_MAX_VALUES` (default `20000`) caps how many distinct values are tracked. Past the cap, new secrets are not masked and the control plane logs one warning, `secretmask: registry full, new secrets are not masked`.
 - The registry is in memory in the control plane process and is rebuilt at each boot from the stored secrets.
 
+## Secrets seen in logs
+
+Masking hides a secret in stored logs, but the app still printed it: the container's own log file and anything outside Levelrail that reads it may hold the value. Levelrail counts each masked hit on the app log path and raises one inbox alert per app and secret per window. The finding keeps the app, the secret name as that app knows it, times and a line count, never the value, a hash or a log excerpt. Key shapes (cloud, git host, payment and private keys that are not stored secrets) are reported by shape name; they are detected only and are not masked.
+
+Review findings in the app banner, under the app's environment page, or with `apps secrets leaks <name>`. Dismiss one with `--dismiss <id>`; it stays quiet for one window and returns if the app prints it again later.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `security.log_leak_alerts` | on | Off stops all detection on the log path |
+| `security.log_leak_shapes` | on | Also look for well known key shapes |
+| `security.log_leak_window` | 24h | One alert per app and secret per window, at least 1 minute |
+| `security.log_leak_flush_interval` | 15s | How often counted findings are written, by one worker |
+| `security.log_leak_max_per_app` | 100 | Most findings one app holds between writes |
+| `security.log_leak_scan_bytes` | 16384 | Bytes of each line searched for shapes |
+| `security.log_leak_max_pending` | 1000 | Distinct findings counted between writes |
+
+Limits: only runtime logs of apps are checked, not build, deploy or database logs. A value reported by an external secret reference is named only after the app's container has been created since the last control plane restart.
+
 ## Managing secrets from the CLI
 
 ```bash

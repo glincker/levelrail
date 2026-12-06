@@ -227,6 +227,7 @@ export const NAMESPACES = [
   'hotSpots',
   'buildLogs',
   'storageParts',
+  'secretLeaks',
   'installCard',
   'dockerHubConnection',
   'restorePreview',

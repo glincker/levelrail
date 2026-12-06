@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2611 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2613 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -513,6 +513,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/scrape-target", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetScrapeTarget", Description: "Scrape target of an app's own metrics endpoint: port and path on its container only, never a host."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/scrape-target", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutScrapeTarget", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/scraped-metrics", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleScrapedMetrics", Description: "Scraped series of one app: names, or one metric's points grouped by label set."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/secret-leaks", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListSecretLeaks", Description: "Secrets seen in the app's own logs: names and counts only."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/secret-leaks/{id}/dismiss", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDismissSecretLeak", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/secret-rotation", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListSecretRotation", Description: "Rotation policies hold schedule and progress only, never a value."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/secret-scan", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetSecretScan", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/secret-scan", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutSecretScan", Description: ""},

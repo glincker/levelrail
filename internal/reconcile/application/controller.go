@@ -1854,6 +1854,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 			return nil, &secretResolveError{err: fmt.Errorf("resolve vault env: %w", err)}
 		}
 		for k, v := range vaultEnvVars {
+			secretmask.Label(secretmask.RefNamespace(c.serviceName), k, v)
 			env[k] = v
 		}
 	}

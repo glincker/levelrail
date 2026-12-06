@@ -27,6 +27,9 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/commit-signing", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetCommitSigning))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/commit-signing", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePutCommitSigning))
 	mux.HandleFunc("POST /api/v1/apps/{name}/secrets/{key}/rotate", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotateSecretValue))
+	// Secrets seen in the app's own logs: names and counts only.
+	mux.HandleFunc("GET /api/v1/apps/{name}/secret-leaks", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListSecretLeaks))
+	mux.HandleFunc("POST /api/v1/apps/{name}/secret-leaks/{id}/dismiss", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDismissSecretLeak))
 	mux.HandleFunc("GET /api/v1/secret-rotation", rt.requireAbility(AbilityRoot, rt.handleListAllSecretRotation))
 
 	// Git source (a deferred follow-up, git_sources.go):

@@ -120,6 +120,7 @@ func (s *bootState) startTelemetry() {
 
 	logCollector := telemetry.NewLogCollector(client, telemetryDB, logBroadcaster, logger)
 	logCollector.SetNodeSource(&multiNodeLogSource{local: client, registry: agentRegistry})
+	logCollector.SetLeakDetector(s.secretLeakDetector())
 	go func() {
 		if err := logCollector.Run(ctx, logTargetsResyncInterval, logTargets(db, client, agentRegistry, meshCfg, logger)); err != nil && !errors.Is(err, context.Canceled) {
 			logger.Error("telemetry log collector stopped", slog.String("error", err.Error()))

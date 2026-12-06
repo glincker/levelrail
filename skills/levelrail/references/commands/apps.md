@@ -1575,7 +1575,7 @@ flags.
 
 ## levelrail-cli apps secrets
 
-Subcommands: build-time, delete, list, lock, rotation, scan, set
+Subcommands: build-time, delete, leaks, list, lock, rotation, scan, set
 
 ```
 Usage:
@@ -1586,6 +1586,7 @@ Usage:
   levelrail-cli apps secrets lock <name> <key> --locked=true|false [flags]  toggle a secret's overwrite guard
   levelrail-cli apps secrets build-time <name> <key> --enabled=true|false [flags]  allow or deny a secret in app.yaml build.secrets
   levelrail-cli apps secrets rotation <list|due|set|remove|rotate> ...      scheduled rotation policies
+  levelrail-cli apps secrets leaks <name> [--all] [--dismiss ID] [flags]    list secrets seen in the app's own logs
 
 A secret you set is injected into the app's container from the next restart
 on. Pass --apply to set to restart right away. If the key already exists as a

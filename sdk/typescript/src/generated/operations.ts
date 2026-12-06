@@ -616,6 +616,8 @@ export const operations = {
   handlePutScrapeTarget: ["PUT","/api/v1/apps/{name}/scrape-target",1,0],
   handleDeleteScrapeTarget: ["DELETE","/api/v1/apps/{name}/scrape-target",0,0],
   handleScrapedMetrics: ["GET","/api/v1/apps/{name}/scraped-metrics",0,0],
+  handleListSecretLeaks: ["GET","/api/v1/apps/{name}/secret-leaks",0,0],
+  handleDismissSecretLeak: ["POST","/api/v1/apps/{name}/secret-leaks/{id}/dismiss",1,0],
   handleListSecretRotation: ["GET","/api/v1/apps/{name}/secret-rotation",0,0],
   handleGetSecretScan: ["GET","/api/v1/apps/{name}/secret-scan",0,0],
   handlePutSecretScan: ["PUT","/api/v1/apps/{name}/secret-scan",1,0],

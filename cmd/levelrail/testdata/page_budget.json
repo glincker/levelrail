@@ -82,7 +82,7 @@
       "name": "app overview",
       "path": "/apps/perf-app-0001/overview",
       "budget": {
-        "requests": 65,
+        "requests": 66,
         "response_kb": 150,
         "server_ms": 3000
       },
@@ -120,6 +120,7 @@
         "200 /api/v1/apps/perf-app-0001/requests?from={ago:60}&to={ago:0}&step=2m",
         "200 /api/v1/apps/perf-app-0001/resource-recommendation",
         "200 /api/v1/apps/perf-app-0001/rollback-targets",
+        "200 /api/v1/apps/perf-app-0001/secret-leaks",
         "200 /api/v1/apps/perf-app-0001/sleep",
         "200 /api/v1/apps/perf-app-0001/sleep/history?since=30d&limit=100",
         "200 /api/v1/apps/perf-app-0001/status",

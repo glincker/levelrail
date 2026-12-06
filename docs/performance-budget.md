@@ -42,7 +42,7 @@ Measured 2026-12-05 on an Apple Silicon laptop under heavy parallel load, with 2
 |---|---|---|---|---|
 | Home `/` | 32 (36) | 174 (260) | 108 (1000) | `shell/live`, 45 KB |
 | Apps list `/apps` | 13 (17) | 123 (150) | 53 (800) | `shell/live`, 83 KB |
-| App overview `/apps/{name}/overview` | 61 (65) | 123 (150) | 581 (3000) | `shell/live`, 83 KB |
+| App overview `/apps/{name}/overview` | 62 (66) | 123 (150) | 581 (3000) | `shell/live`, 83 KB |
 | App deploys `/apps/{name}/deploys` | 26 (28) | 101 (120) | 54 (500) | `shell/live`, 83 KB |
 | App logs `/apps/{name}/logs` | 24 (28) | 100 (120) | 51 (500) | `shell/live`, 83 KB |
 | Databases `/databases` | 8 (12) | 91 (110) | 45 (500) | `shell/live`, 83 KB |
