@@ -1344,6 +1344,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleLightsailStart": Operation("POST", "/api/v1/cloud-accounts/{id}/aws/lightsail/instances/{name}/start", True, False),
     "handleLightsailStaticIPs": Operation("GET", "/api/v1/cloud-accounts/{id}/aws/lightsail/static-ips", False, False),
     "handleLightsailStop": Operation("POST", "/api/v1/cloud-accounts/{id}/aws/lightsail/instances/{name}/stop", True, False),
+    "handleLintMigration": Operation("POST", "/api/v1/database-migrations/lint", True, False),
     "handleLintStaticRoutes": Operation("POST", "/api/v1/apps/{name}/static-routes/lint", True, False),
     "handleList": Operation("GET", "/api/v2/apps", False, False),
     "handleListAIChatSessions": Operation("GET", "/api/v1/ai/sessions", False, False),

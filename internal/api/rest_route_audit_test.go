@@ -214,6 +214,7 @@ var restExemptions = restExemptionSet(map[string][]string{
 		"POST /api/v1/deploy-policies/check",
 		"POST /api/v1/app-types/{name}/check",
 		"POST /api/v1/mail/dns/plan",
+		"POST /api/v1/database-migrations/lint",
 		"POST /api/v1/docker/lint",
 		"POST /api/v1/domains/{domain}/diagnose",
 		"POST /api/v1/domains/{domain}/dns-check",

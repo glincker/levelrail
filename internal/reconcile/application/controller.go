@@ -261,13 +261,14 @@ type Controller struct {
 	databases              DatabaseAttachmentStore // nil is valid: a service with no DatabaseEnv/DatabaseAttachment never needs one, see WithDatabaseAttachments
 	vaultSettings          VaultSettingsStore      // nil is valid: a service with no VaultEnv never needs one, see WithVaultSettings
 	legacyVaultPrefixes    func(context.Context) []string
-	secretSources          func() SecretSources // late bound: the connection service is built after the controllers' options
-	vaultResolver          VaultResolver        // nil is valid: a service with no VaultEnv never needs one, see WithVaultResolver
-	hookRuns               HookRunRecorder      // nil is valid: a hook run's outcome just isn't persisted, see WithHookRunRecorder
-	traceStore             TraceStore           // nil is valid: no deploy trace is written, see WithTraceStore
-	probeAttempts          ProbeAttemptRecorder // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
-	hookTimeout            time.Duration        // defaults to defaultHookTimeout, see WithHookTimeout
-	wakeWindow             WakeWindowReader     // nil is valid: no short probe interval after a wake, see WithWakeProbe
+	secretSources          func() SecretSources                                      // late bound: the connection service is built after the controllers' options
+	vaultResolver          VaultResolver                                             // nil is valid: a service with no VaultEnv never needs one, see WithVaultResolver
+	hookRuns               HookRunRecorder                                           // nil is valid: a hook run's outcome just isn't persisted, see WithHookRunRecorder
+	traceStore             TraceStore                                                // nil is valid: no deploy trace is written, see WithTraceStore
+	probeAttempts          ProbeAttemptRecorder                                      // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
+	preDeployCheck         func(ctx context.Context, command string) (string, error) // nil runs every hook unchecked
+	hookTimeout            time.Duration                                             // defaults to defaultHookTimeout, see WithHookTimeout
+	wakeWindow             WakeWindowReader                                          // nil is valid: no short probe interval after a wake, see WithWakeProbe
 	wakeProbeInterval      time.Duration
 	liveness               *LivenessTracker                                          // per-container liveness failure counts, in memory only, see LivenessTracker
 	fenceCtx               func(ctx context.Context, service string) context.Context // nil means unfenced
@@ -562,6 +563,12 @@ func WithFence(f func(ctx context.Context, service string) context.Context) Opti
 // persisted-for-later-viewing record is skipped.
 func WithHookRunRecorder(r HookRunRecorder) Option {
 	return func(ctrl *Controller) { ctrl.hookRuns = r }
+}
+
+// WithPreDeployCheck vets a pre-deploy command before it runs. The returned notice is kept with the
+// hook run; an error stops the command from running and fails the hook.
+func WithPreDeployCheck(check func(ctx context.Context, command string) (string, error)) Option {
+	return func(ctrl *Controller) { ctrl.preDeployCheck = check }
 }
 
 // WithLivenessTracker shares one liveness failure history across every
@@ -1324,7 +1331,7 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	// migration hasn't applied yet would otherwise never pass its own
 	// readiness probe.
 	if created && index == 0 {
-		if err := c.runPreDeployHook(ctx, state.ID, desired); err != nil {
+		if err := c.runPreDeployHook(ctx, state, desired); err != nil {
 			// A failing pre-deploy hook must block cutover, so this
 			// container never becomes the one a later reconcile pass (or
 			// internal/reconcile/ingress's own, independent
@@ -2467,11 +2474,30 @@ func (c *Controller) resolveStorageEnv(ctx context.Context, targetID string) (ma
 // containerID via runHook. See ensureReplicaRunning's own call site for
 // the full timing contract; this method is only ever invoked there, for
 // index 0 of a genuinely new container.
-func (c *Controller) runPreDeployHook(ctx context.Context, containerID string, desired *store.DesiredService) error {
+func (c *Controller) runPreDeployHook(ctx context.Context, state *docker.ContainerState, desired *store.DesiredService) error {
 	if desired.Hooks == nil || desired.Hooks.PreDeploy == "" {
 		return nil
 	}
-	return c.runHook(ctx, containerID, store.HookTypePreDeploy, desired.Hooks.PreDeploy)
+	command := desired.Hooks.PreDeploy
+	ids := c.releaseIDs(ctx, state, desired)
+	notice := ""
+	if c.preDeployCheck != nil {
+		n, skip, err := c.vetPreDeploy(ctx, ids, command)
+		if err != nil {
+			c.recordHookRun(ctx, store.HookTypePreDeploy, command, 0, n, err)
+			return err
+		}
+		if skip {
+			c.recordHookRun(ctx, store.HookTypePreDeploy, command, 0, n, errPreDeploySkipped)
+			return nil
+		}
+		notice = n
+	}
+	if err := c.runHook(ctx, state.ID, store.HookTypePreDeploy, command, notice); err != nil {
+		return err
+	}
+	c.rememberPreDeploy(ctx, ids, command)
+	return nil
 }
 
 // runPostDeployHookIfConfigured runs desired.Hooks.PostDeploy (if
@@ -2503,7 +2529,7 @@ func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets 
 	if state == nil || !state.Running {
 		return fmt.Errorf("%q is not running, cannot run post-deploy hook", primary)
 	}
-	return c.runHook(ctx, state.ID, store.HookTypePostDeploy, desired.Hooks.PostDeploy)
+	return c.runHook(ctx, state.ID, store.HookTypePostDeploy, desired.Hooks.PostDeploy, "")
 }
 
 // runHook execs command inside containerID via a shell ("sh", "-c",
@@ -2516,7 +2542,7 @@ func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets 
 // configured, always best-effort: see recordHookRun's own doc comment
 // for why a persistence failure never changes the outcome this method
 // itself reports.
-func (c *Controller) runHook(ctx context.Context, containerID, hookType, command string) error {
+func (c *Controller) runHook(ctx context.Context, containerID, hookType, command, notice string) error {
 	hookCtx, cancel := context.WithTimeout(ctx, c.hookTimeout)
 	defer cancel()
 
@@ -2535,17 +2561,17 @@ func (c *Controller) runHook(ctx context.Context, containerID, hookType, command
 	var execErr *docker.ExecExitError
 	switch {
 	case readErr == nil:
-		c.recordHookRun(ctx, hookType, command, 0, buf.String(), nil)
+		c.recordHookRun(ctx, hookType, command, 0, notice+buf.String(), nil)
 		return nil
 	case errors.As(readErr, &execErr):
 		output := buf.String()
 		if execErr.Stderr != "" {
 			output += "\n" + execErr.Stderr
 		}
-		c.recordHookRun(ctx, hookType, command, execErr.ExitCode, output, readErr)
+		c.recordHookRun(ctx, hookType, command, execErr.ExitCode, notice+output, readErr)
 		return fmt.Errorf("exited %d: %s", execErr.ExitCode, execErr.Stderr)
 	default:
-		c.recordHookRun(ctx, hookType, command, 0, buf.String(), readErr)
+		c.recordHookRun(ctx, hookType, command, 0, notice+buf.String(), readErr)
 		return fmt.Errorf("read output: %w", readErr)
 	}
 }

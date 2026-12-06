@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/footprint"
@@ -540,6 +541,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 			case found:
 				deploy.MarkRollback(&target, t)
 			}
+		}
+		if _, _, rollback := parseRollbackNote(a.FreezeOverride); !rollback {
+			note = strings.TrimSpace(note + " " + rt.migrationLintNote(ctx, target))
 		}
 		updated, err = rt.executeConfirmedDeploy(ctx, target, a.Image, confirmedDeployOptions{pull: a.Pull, reason: note})
 		if err != nil {

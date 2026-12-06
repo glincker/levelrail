@@ -234,6 +234,14 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		return
 	}
 
+	lintNote := ""
+	if rollbackTo == "" {
+		var lintOK bool
+		if lintNote, lintOK = rt.migrationLintGate(w, r, existing); !lintOK {
+			return
+		}
+	}
+
 	env, protected, ok := rt.checkEnvironmentProtection(r.Context(), w, existing.EnvironmentID, req.Confirm)
 	if !ok {
 		return
@@ -246,6 +254,10 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		if req.contractDone != nil && rollbackTo == "" {
 			req.contractDone()
 		}
+		// The approval note decides freeze overrides, so the warning goes on the app timeline instead.
+		if lintNote != "" {
+			rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventMigrationCheck, Title: "Migration safety warning", Detail: lintNote})
+		}
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 		return
 	}
@@ -256,7 +268,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 			rt.internalError(w, "api: queue deploy for offline node failed", err, slog.String("name", name))
 			return
 		}
-		rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage)
+		rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage, lintNote)
 		if req.contractDone != nil && rollbackTo == "" {
 			req.contractDone()
 		}
@@ -265,6 +277,8 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res})
 		return
 	}
+
+	note = strings.TrimSpace(note + " " + lintNote)
 
 	var snapshotIDs []string
 	if rollbackTo == "" {

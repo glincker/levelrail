@@ -1336,6 +1336,7 @@ var Operations = map[string]Operation{
 	"handleLightsailStart":                     {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/aws/lightsail/instances/{name}/start", HasBody: true, Stream: false},
 	"handleLightsailStaticIPs":                 {Method: "GET", Path: "/api/v1/cloud-accounts/{id}/aws/lightsail/static-ips", HasBody: false, Stream: false},
 	"handleLightsailStop":                      {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/aws/lightsail/instances/{name}/stop", HasBody: true, Stream: false},
+	"handleLintMigration":                      {Method: "POST", Path: "/api/v1/database-migrations/lint", HasBody: true, Stream: false},
 	"handleLintStaticRoutes":                   {Method: "POST", Path: "/api/v1/apps/{name}/static-routes/lint", HasBody: true, Stream: false},
 	"handleList":                               {Method: "GET", Path: "/api/v2/apps", HasBody: false, Stream: false},
 	"handleListAIChatSessions":                 {Method: "GET", Path: "/api/v1/ai/sessions", HasBody: false, Stream: false},

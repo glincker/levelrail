@@ -507,6 +507,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DB_CRASH_LOOP_WINDOW_SECONDS` | [`databases.crash_loop_window_seconds`](/runtime-settings#deploys) | `60` |
 | `LEVELRAIL_DATABASES_LATEST_LOOKUP_TIMEOUT_SECONDS` | [`databases.latest_lookup_timeout_seconds`](/runtime-settings#deploys) | `8` |
 | `LEVELRAIL_DATABASES_LATEST_VERSION_CACHE_SECONDS` | [`databases.latest_version_cache_seconds`](/runtime-settings#deploys) | `3600` |
+| `APP_MIGRATION_LINT_CONCURRENCY` | [`databases.migration_lint_concurrency`](/runtime-settings#deploys) | `2` |
+| `APP_MIGRATION_LINT_MAX_BYTES` | [`databases.migration_lint_max_bytes`](/runtime-settings#deploys) | `262144` |
+| `APP_MIGRATION_LINT_MAX_FINDINGS` | [`databases.migration_lint_max_findings`](/runtime-settings#deploys) | `200` |
+| `APP_MIGRATION_LINT_MODE` | [`databases.migration_lint_mode`](/runtime-settings#deploys) | `warn` |
 | `APP_DB_PARAMS_MAX_CONNECTIONS` | [`databases.params_max_connections`](/runtime-settings#deploys) | `5000` |
 | `APP_DB_PARAMS_MAX_MEMORY_MB` | [`databases.params_max_memory_mb`](/runtime-settings#deploys) | `4096` |
 | `APP_DATABASES_POOLER_DEFAULT` | [`databases.pooler_default`](/runtime-settings#deploys) | `off` |

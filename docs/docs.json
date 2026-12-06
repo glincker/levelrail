@@ -398,6 +398,7 @@
               "cloud-integrations",
               "rollback",
               "predeploy-snapshot",
+              "migration-safety-check",
               "resilience",
               "resilience-summary",
               "host-pressure",

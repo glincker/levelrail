@@ -1086,6 +1086,7 @@ export const operations = {
   handleRefreshDatabaseCatalog: ["POST","/api/v1/database-catalog/refresh",1,0],
   handleListDatabaseEngines: ["GET","/api/v1/database-engines",0,0],
   handleLatestDatabaseVersion: ["GET","/api/v1/database-engines/{id}/latest",0,0],
+  handleLintMigration: ["POST","/api/v1/database-migrations/lint",1,0],
   handleListDatabaseVersions: ["GET","/api/v1/database-versions",0,0],
   handleRefreshDatabaseVersions: ["POST","/api/v1/database-versions/refresh",1,0],
   handleListDatabases: ["GET","/api/v1/databases",0,0],

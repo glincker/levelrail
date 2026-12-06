@@ -2833,8 +2833,9 @@ Routes that do not fit an existing group.
 | POST | /api/v1/setup/restore-preflight | Public | handleRestorePreflight |
 | POST | /api/v1/agents/sign-in/start | Public | handleAgentSignInStart |
 | POST | /api/v1/agents/sign-in/token | Public | handleAgentSignInToken |
-| POST | /mcp | Public |  |
 | GET | /api/v1/supply-chain/search | AbilityRead | handleSearchSupplyChain |
+| POST | /api/v1/database-migrations/lint | AbilityRead | handleLintMigration |
+| POST | /mcp | Public |  |
 
 ## See also
 

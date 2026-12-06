@@ -429,6 +429,10 @@ databases.import_max_bytes
 databases.latest_lookup_timeout_seconds
 databases.latest_version_cache_seconds
 databases.major_upgrade_restore_point_max_age_hours
+databases.migration_lint_concurrency
+databases.migration_lint_max_bytes
+databases.migration_lint_max_findings
+databases.migration_lint_mode
 databases.params_max_connections
 databases.params_max_memory_mb
 databases.pooler_default

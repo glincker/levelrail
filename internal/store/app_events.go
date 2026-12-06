@@ -25,8 +25,10 @@ const (
 	AppEventScale             = "scale"
 	// AppEventEnvContract marks a deploy that met missing, empty or malformed contract keys.
 	AppEventEnvContract = "env_contract"
-	AppEventSuspend     = "suspend"
-	AppEventResume      = "resume"
+	// AppEventMigrationCheck records a migration safety warning on a deploy held for approval.
+	AppEventMigrationCheck = "migration_check"
+	AppEventSuspend        = "suspend"
+	AppEventResume         = "resume"
 	// AppEventSlept and AppEventWoke mark sleep-when-idle stopping and starting an app.
 	AppEventSlept          = "slept"
 	AppEventWoke           = "woke"

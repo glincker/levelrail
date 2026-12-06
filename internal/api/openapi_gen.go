@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 2603 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 2604 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1550,6 +1550,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/dashboards/{id}/export", Ability: "AbilityRead", Group: "Other", Handler: "handleExportDashboard", Description: ""},
 	{Method: "GET", Path: "/api/v1/database-catalog", Ability: "AbilityRead", Group: "Other", Handler: "handleGetDatabaseCatalogStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/database-catalog/refresh", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRefreshDatabaseCatalog", Description: ""},
+	{Method: "POST", Path: "/api/v1/database-migrations/lint", Ability: "AbilityRead", Group: "Other", Handler: "handleLintMigration", Description: "ref: dcd073911f81"},
 	{Method: "GET", Path: "/api/v1/database-versions", Ability: "AbilityRead", Group: "Other", Handler: "handleListDatabaseVersions", Description: ""},
 	{Method: "POST", Path: "/api/v1/database-versions/refresh", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleRefreshDatabaseVersions", Description: "Live lookups call third parties and rewrite the cache, so they are not a plain read."},
 	{Method: "GET", Path: "/api/v1/delivery-metrics", Ability: "AbilityRead", Group: "Other", Handler: "handleDeliveryMetrics", Description: "ref: 587a7acb0a63"},
