@@ -682,6 +682,7 @@ Usage:
   %[1]s advisor findings|summary|apply|dismiss|snooze [flags]  resource advice (beta): limits, idle apps, database tuning
   %[1]s resources list|tag|untag|views [flags]                 every app, database, node, domain, bucket and network in one list, tags, bulk tag with --dry-run, saved views
   %[1]s supply-chain gate show|set open|closed [flags]         scan gate behaviour when a scan fails
+  %[1]s supply-chain search <package|advisory-id> [flags]      running apps that ship a package or advisory
   %[1]s usage report|settings|budgets [flags]                  cost showback per app, project and team
   %[1]s spend caps list|status|set|rm|dry-run|override        per app and project spend caps with a deploy guard and a pause preview
   %[1]s costs explore|budgets [flags]                         cost explorer with forecast and movers, named budgets with alerts and a 100%% action

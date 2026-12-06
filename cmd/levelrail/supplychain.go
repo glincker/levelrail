@@ -49,6 +49,7 @@ func newSupplyChainService(ctx context.Context, logger *slog.Logger, db *store.D
 		Logger:    logger,
 		Live:      runtimesettings.New(db, os.LookupEnv),
 		Rescan:    sqlStore,
+		Search:    sqlStore,
 	})
 	svc.Start(ctx)
 	return svc

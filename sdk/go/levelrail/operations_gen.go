@@ -2172,6 +2172,7 @@ var Operations = map[string]Operation{
 	"handleScrapedMetrics":                     {Method: "GET", Path: "/api/v1/apps/{name}/scraped-metrics", HasBody: false, Stream: false},
 	"handleSearch":                             {Method: "GET", Path: "/api/v1/search", HasBody: false, Stream: false},
 	"handleSearchSuggest":                      {Method: "GET", Path: "/api/v1/search/suggest", HasBody: false, Stream: false},
+	"handleSearchSupplyChain":                  {Method: "GET", Path: "/api/v1/supply-chain/search", HasBody: false, Stream: false},
 	"handleSearchUsage":                        {Method: "POST", Path: "/api/v1/search/usage", HasBody: true, Stream: false},
 	"handleSecurityAdvisories":                 {Method: "GET", Path: "/api/v1/security/advisories", HasBody: false, Stream: false},
 	"handleSecurityEncryption":                 {Method: "GET", Path: "/api/v1/security/encryption", HasBody: false, Stream: false},

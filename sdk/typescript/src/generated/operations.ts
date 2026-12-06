@@ -2403,6 +2403,7 @@ export const operations = {
   handleListStorageOrphans: ["GET","/api/v1/storage/orphans",0,0],
   handleReclaimStorageOrphan: ["DELETE","/api/v1/storage/orphans/{id}",0,0],
   handleListStorageProviders: ["GET","/api/v1/storage/providers",0,0],
+  handleSearchSupplyChain: ["GET","/api/v1/supply-chain/search",0,0],
   handleListControlPlaneBackups: ["GET","/api/v1/system/backups",0,0],
   handleCreateControlPlaneBackup: ["POST","/api/v1/system/backups",1,0],
   handleControlPlaneBackupStatus: ["GET","/api/v1/system/backups/status",0,0],

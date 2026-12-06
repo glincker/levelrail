@@ -672,5 +672,34 @@
       "db_external_plain": "外部データベースの TLS モードを変更してください。",
       "backup_seal_unproven": "この接続先へデータベースのバックアップを実行してください。"
     }
+  },
+  "packageSearch": {
+    "title": "このパッケージを含むアプリ",
+    "description": "指定したパッケージを含む、またはアドバイザリの影響を受ける実行中のアプリをすべて検索します。",
+    "term": "パッケージ名またはアドバイザリ ID",
+    "version": "バージョン(任意)",
+    "action": "検索",
+    "pending": "検索中",
+    "none": "検索したアプリに一致するものはありません。",
+    "unknownFix": "不明",
+    "truncated": "最初の {{limit}} 件のみ表示しています。バージョンを指定して絞り込んでください。",
+    "coverage": "実行中の {{running}} 件中 {{searched}} 件のアプリを完全に検索しました。",
+    "unsearched": "完全に検索できなかったアプリ: {{total}}",
+    "more": "一覧にないアプリ: {{total}}",
+    "columns": {
+      "app": "アプリ",
+      "package": "パッケージ",
+      "installed": "インストール済み",
+      "fixed": "修正バージョン",
+      "ids": "アドバイザリ"
+    },
+    "reasons": {
+      "no_sbom": "稼働中のリリースに SBOM がありません",
+      "pending_index": "未インデックスです。もう一度検索してください",
+      "not_scanned": "未スキャン",
+      "partial_scan": "古いスキャンです。再スキャンすると完全な結果になります",
+      "truncated_index": "SBOM が大きすぎるため一部のみインデックス化",
+      "unindexable_sbom": "SBOM を読み取れません。アプリを再ビルドしてください"
+    }
   }
 }

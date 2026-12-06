@@ -197,6 +197,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SUPPLYCHAIN_IMAGE_SBOM_TIMEOUT_SECONDS` | [`supply_chain.image_sbom_timeout_seconds`](/runtime-settings#security) | `180` |
 | `APP_SCAN_RESCAN_HOURS` | [`supply_chain.rescan_hours`](/runtime-settings#security) | `0` |
 | `APP_SCAN_RESCAN_MAX_PER_PASS` | [`supply_chain.rescan_max_per_pass`](/runtime-settings#security) | `3` |
+| `APP_SUPPLYCHAIN_SEARCH_BACKFILL_PER_QUERY` | [`supply_chain.search_backfill_per_query`](/runtime-settings#security) | `25` |
+| `APP_SUPPLYCHAIN_SEARCH_INDEX_KEEP_PER_APP` | [`supply_chain.search_index_keep_per_app`](/runtime-settings#security) | `3` |
+| `APP_SUPPLYCHAIN_SEARCH_INDEX_MAX_ENTRIES` | [`supply_chain.search_index_max_entries`](/runtime-settings#security) | `20000` |
+| `APP_SUPPLYCHAIN_SEARCH_MAX_RESULTS` | [`supply_chain.search_max_results`](/runtime-settings#security) | `200` |
 | `APP_TEMPLATE_CAP_DEVICES` | [`templates.cap_devices`](/runtime-settings#security) | `false` |
 | `APP_TEMPLATE_CAP_DOCKER_API` | [`templates.cap_docker_api`](/runtime-settings#security) | `false` |
 | `APP_TEMPLATE_CAP_HOST_NETWORK` | [`templates.cap_host_network`](/runtime-settings#security) | `false` |

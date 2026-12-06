@@ -1056,6 +1056,10 @@ supply_chain.image_sbom_max_mb
 supply_chain.image_sbom_timeout_seconds
 supply_chain.rescan_hours
 supply_chain.rescan_max_per_pass
+supply_chain.search_backfill_per_query
+supply_chain.search_index_keep_per_app
+supply_chain.search_index_max_entries
+supply_chain.search_max_results
 system.processes_max_rows
 tags.max_per_app
 tags.max_per_resource

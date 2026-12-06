@@ -2180,6 +2180,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleScrapedMetrics": Operation("GET", "/api/v1/apps/{name}/scraped-metrics", False, False),
     "handleSearch": Operation("GET", "/api/v1/search", False, False),
     "handleSearchSuggest": Operation("GET", "/api/v1/search/suggest", False, False),
+    "handleSearchSupplyChain": Operation("GET", "/api/v1/supply-chain/search", False, False),
     "handleSearchUsage": Operation("POST", "/api/v1/search/usage", True, False),
     "handleSecurityAdvisories": Operation("GET", "/api/v1/security/advisories", False, False),
     "handleSecurityEncryption": Operation("GET", "/api/v1/security/encryption", False, False),
