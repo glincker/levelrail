@@ -40,7 +40,7 @@ levelrail-cli apps previews disable web
 
 ## Lifecycle
 
-- **Opened or reopened** deploys a preview. A new push to the pull request redeploys it.
+- **Opened or reopened** deploys a preview. A new push to the pull request redeploys it. An update with no new commit, such as a title edit, leaves a running preview alone, and approval events are accepted and ignored.
 - **Closed or merged** tears it down, whether or not it merged.
 - **Teardown** removes the preview app, its containers, its disposable databases, and its env overrides.
 - **Stale sweep** tears down previews that have had no updates for their TTL. The default is 7 days. Set it per app with `--ttl-hours`, or for the whole control plane with the runtime setting `deploy.preview_ttl_hours` (`levelrail-cli settings runtime set deploy.preview_ttl_hours 72`, applies on the next sweep; 0 keeps the startup default) or `APP_PREVIEW_TTL` (a Go duration such as `168h`). A per-app value wins. The sweeper runs every hour by default, set by `APP_PREVIEW_SWEEP_INTERVAL`.

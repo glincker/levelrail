@@ -234,3 +234,26 @@ func TestGitlabProjectPathFromURL(t *testing.T) {
 		})
 	}
 }
+
+func TestHandlePullRequestWebhook_GitLab_ApprovalIgnoredAndTitleEditDoesNotRedeploy(t *testing.T) {
+	rt, secret, builder, _ := setUpPreviewAppWithGitLabNotifications(t, false)
+	if rec := sendGitLabPullRequestWebhook(rt, secret, gitlabPullRequestBody("open")); rec.Code != http.StatusOK {
+		t.Fatalf("open: status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	for _, action := range []string{"approval", "approved", "unapproval", "unapproved", "update"} {
+		rec := sendGitLabPullRequestWebhook(rt, secret, gitlabPullRequestBody(action))
+		if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Body.String(), "ignored:") {
+			t.Fatalf("%s: status = %d, body = %q", action, rec.Code, rec.Body.String())
+		}
+	}
+	if len(builder.calls) != 1 {
+		t.Fatalf("builds = %d, want 1", len(builder.calls))
+	}
+	pushed := bytes.Replace(gitlabPullRequestBody("update"), []byte(`"sha1"`), []byte(`"sha2"`), 1)
+	if rec := sendGitLabPullRequestWebhook(rt, secret, pushed); rec.Code != http.StatusOK {
+		t.Fatalf("new commit: status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if len(builder.calls) != 2 {
+		t.Fatalf("builds after a new commit = %d, want 2", len(builder.calls))
+	}
+}

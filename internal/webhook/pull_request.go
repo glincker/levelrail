@@ -88,6 +88,19 @@ func (e PullRequestEvent) IsFork() bool {
 // normalized vocabulary (normalizePullRequestAction).
 var ErrPullRequestEventFieldsMissing = errors.New("webhook: pull request payload missing required fields")
 
+// ErrPullRequestActionIgnored marks a known action that changes no code or lifecycle state.
+var ErrPullRequestActionIgnored = fmt.Errorf("%w: action needs no preview change", ErrPullRequestEventFieldsMissing)
+
+// Answered 200 by the caller: GitLab disables a hook that keeps failing.
+func isIgnoredPullRequestAction(raw string) bool {
+	switch raw {
+	case "approval", "approved", "unapproval", "unapproved",
+		"edited", "assigned", "unassigned", "unlabeled", "review_requested", "review_request_removed":
+		return true
+	}
+	return false
+}
+
 // normalizePullRequestAction maps a provider's own raw action string
 // (or, for Bitbucket, its own event-key value) onto PullRequestAction.
 // One shared table for all three providers: their vocabularies don't
@@ -183,6 +196,9 @@ func parseGitHubPullRequestEvent(body []byte) (PullRequestEvent, error) {
 	if err := json.Unmarshal(body, &p); err != nil {
 		return PullRequestEvent{}, fmt.Errorf("webhook: malformed github pull_request payload: %w", err)
 	}
+	if isIgnoredPullRequestAction(p.Action) {
+		return PullRequestEvent{}, ErrPullRequestActionIgnored
+	}
 	action, ok := normalizePullRequestAction(p.Action)
 	if !ok || p.Number == 0 || p.PullRequest.Head.SHA == "" {
 		return PullRequestEvent{}, ErrPullRequestEventFieldsMissing
@@ -238,6 +254,9 @@ func parseGitLabPullRequestEvent(body []byte) (PullRequestEvent, error) {
 	var p gitlabPullRequestPayload
 	if err := json.Unmarshal(body, &p); err != nil {
 		return PullRequestEvent{}, fmt.Errorf("webhook: malformed gitlab merge request payload: %w", err)
+	}
+	if isIgnoredPullRequestAction(p.ObjectAttributes.Action) {
+		return PullRequestEvent{}, ErrPullRequestActionIgnored
 	}
 	action, ok := normalizePullRequestAction(p.ObjectAttributes.Action)
 	if !ok || p.ObjectAttributes.IID == 0 || p.ObjectAttributes.LastCommit.ID == "" {
@@ -329,6 +348,9 @@ func parseGiteaPullRequestEvent(body []byte) (PullRequestEvent, error) {
 	var p giteaPullRequestPayload
 	if err := json.Unmarshal(body, &p); err != nil {
 		return PullRequestEvent{}, fmt.Errorf("webhook: malformed gitea pull_request payload: %w", err)
+	}
+	if isIgnoredPullRequestAction(p.Action) {
+		return PullRequestEvent{}, ErrPullRequestActionIgnored
 	}
 	action, ok := normalizePullRequestAction(p.Action)
 	if !ok || p.Number == 0 || p.PullRequest.Head.SHA == "" {

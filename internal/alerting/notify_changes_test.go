@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/glincker/levelrail/internal/changes"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -171,5 +172,47 @@ func TestEngineAttachesChangesToFiringAppAlerts(t *testing.T) {
 	}
 	if len(src2.calls) != 0 || spy2.calls()[0].Changes != nil {
 		t.Fatal("non-app rules must not collect changes")
+	}
+}
+
+func TestChatMessagesStayUnderReceiverLimits(t *testing.T) {
+	res := sampleChanges(8)
+	logs := make([]string, 200)
+	for i := range logs {
+		logs[i] = strings.Repeat("\u00e9", 80)
+	}
+	ev := Event{Rule: Rule{Name: "crash", Kind: KindCrashloop, ResourceID: "service:web"}, LogLines: logs, Changes: &res, ChangesLink: "https://d.example/x"}
+	got := summaryTextCappedRunes(ev, telegramMaxText)
+	if n := utf8.RuneCountInString(got); n != telegramMaxText || !utf8.ValidString(got) {
+		t.Fatalf("runes = %d, want %d", n, telegramMaxText)
+	}
+	if !strings.HasPrefix(got, "[FIRING] crash") || !strings.HasSuffix(got, "https://d.example/x") {
+		t.Fatal("headline or changes section lost")
+	}
+
+	ev.Rule.Runbook = strings.Repeat("r", 1000)
+	ev.ChangesLink = "https://d.example/" + strings.Repeat("p", 1200)
+	if got := summaryTextCapped(ev, discordMaxContent); len(got) > discordMaxContent || !strings.HasPrefix(got, "[FIRING] crash") {
+		t.Fatalf("oversized suffix: len = %d", len(got))
+	}
+	if n := utf8.RuneCountInString(summaryTextCappedRunes(ev, 1000)); n > 1000 {
+		t.Fatalf("oversized suffix: runes = %d", n)
+	}
+
+	var body []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		body, _ = io.ReadAll(r.Body)
+	}))
+	t.Cleanup(srv.Close)
+	failed := DeployOutcome{AppName: "web", Image: "web:1", Error: strings.Repeat("\u00e9", 6000)}
+	for kind, limit := range map[NotifyKind]int{NotifyDiscord: discordMaxContent, NotifyTelegram: telegramMaxText} {
+		if err := sendDeployOutcome(context.Background(), srv.Client(), nil, nil, DeployTarget{NotifyKind: kind, NotifyURL: srv.URL + "?chat_id=1"}, failed); err != nil {
+			t.Fatalf("%s: %v", kind, err)
+		}
+		var p struct{ Content, Text string }
+		mustDecode(t, body, &p)
+		if n := utf8.RuneCountInString(p.Content + p.Text); n != limit {
+			t.Fatalf("%s: runes = %d, want %d", kind, n, limit)
+		}
 	}
 }

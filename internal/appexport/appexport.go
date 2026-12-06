@@ -77,7 +77,9 @@ type Service struct {
 	MemoryBytes      int64
 	NanoCPUs         int64
 	PullPolicy       string
-	FilePaths        []string
+	// LocalImage marks an image with no registry reference, so another host cannot pull it.
+	LocalImage bool
+	FilePaths  []string
 	// Unsupported lists settings the caller could not express in compose; a
 	// project export prints them in its header instead of dropping them.
 	Unsupported []string

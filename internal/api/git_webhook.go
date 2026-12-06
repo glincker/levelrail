@@ -146,6 +146,9 @@ func (rt *Router) handleGitPushWebhook(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string, gs store.GitSource, body []byte, header http.Header) (status int, message string) {
 	if webhook.IsPullRequestEvent(header) {
 		prEv, err := webhook.ParsePullRequestEventForProvider(body, header)
+		if errors.Is(err, webhook.ErrPullRequestActionIgnored) {
+			return http.StatusOK, "ignored: this pull request action needs no preview change\n"
+		}
 		if err != nil {
 			rt.logger.Warn("api: git push webhook: malformed pull request payload", slog.String("error", err.Error()), slog.String("name", name))
 			return http.StatusBadRequest, "malformed payload"
