@@ -219,6 +219,7 @@ type Router struct {
 	logPipelines           LogPipelineStore // nil is valid: log pipeline routes answer 501
 	logBudgets             LogBudgetStore   // nil is valid: log budget routes answer 501
 	logUsageCache          logUsageCache
+	telemetryStorage       telemetryStorageState // nil store: telemetry storage routes answer 501
 	traceKeys              traceKeyCache
 	errTrack               errorTrackingState
 	access                 AccessSource // nil is valid: the access route answers 501

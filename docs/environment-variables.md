@@ -1021,6 +1021,13 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ACCESS_SEARCH_MAX_SCAN` | [`telemetry.access_search_max_scan`](/runtime-settings#observability) | `200000` |
 | `APP_ACCESS_SEARCH_MAX_TERM` | [`telemetry.access_search_max_term`](/runtime-settings#observability) | `256` |
 | `APP_ACCESS_SEARCH_MAX_WINDOW` | [`telemetry.access_search_max_window`](/runtime-settings#observability) | `24h` |
+| `APP_TELEMETRY_DISK_BUDGET_MAX_MB` | [`telemetry.disk_budget_auto_max_mb`](/runtime-settings#observability) | `5120` |
+| `APP_TELEMETRY_DISK_BUDGET_MIN_MB` | [`telemetry.disk_budget_auto_min_mb`](/runtime-settings#observability) | `1024` |
+| `APP_TELEMETRY_DISK_BUDGET_PERCENT` | [`telemetry.disk_budget_auto_percent`](/runtime-settings#observability) | `10` |
+| `APP_TELEMETRY_DISK_BUDGET_ENFORCE` | [`telemetry.disk_budget_enforce`](/runtime-settings#observability) | `false` |
+| `APP_TELEMETRY_DISK_BUDGET_FLOOR_MB` | [`telemetry.disk_budget_floor_mb`](/runtime-settings#observability) | `64` |
+| `APP_TELEMETRY_DISK_BUDGET_MB` | [`telemetry.disk_budget_mb`](/runtime-settings#observability) | `-1` |
+| `APP_TELEMETRY_DISK_BUDGET_WARN_DAYS` | [`telemetry.disk_budget_warn_days`](/runtime-settings#observability) | `7` |
 | `APP_LOG_BUDGET_MB` | [`telemetry.log_budget_mb`](/runtime-settings#observability) | `1024` |
 | `APP_LOGS_RETENTION` | [`telemetry.logs_retention`](/runtime-settings#observability) | `360h` |
 | `APP_METRICS_RETENTION` | [`telemetry.metrics_retention`](/runtime-settings#observability) | `360h` |

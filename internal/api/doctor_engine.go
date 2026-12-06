@@ -87,6 +87,7 @@ func (rt *Router) doctorDefs() []doctorCheckDef {
 		one("inodes", doctorGroupHost, rt.doctorCheckInodes),
 		one("docker_root_disk", doctorGroupHost, rt.doctorCheckDockerRootDisk),
 		one("disk_hygiene", doctorGroupHost, rt.doctorCheckDiskHygiene),
+		one("telemetry_budget", doctorGroupHost, rt.doctorCheckTelemetryBudget),
 		one("data_dir_writable", doctorGroupHost, func(context.Context) doctorCheckResource { return rt.doctorCheckDataDirWritable() }),
 		one("ram", doctorGroupHost, func(context.Context) doctorCheckResource { return rt.doctorCheckRAM() }),
 		one("host_pressure", doctorGroupHost, rt.doctorCheckHostPressure),

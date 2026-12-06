@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/glincker/levelrail/internal/api"
@@ -107,6 +108,24 @@ func (s *bootState) wireStorageSettings() {
 	telemetry.SetLogBudgetSource(func() int64 {
 		return int64(rs().Int(context.Background(), runtimesettings.KeyLogBudgetMB)) * mibBytes
 	})
+	s.wireTelemetryBudget()
+}
+
+// wireTelemetryBudget turns enforcement on by default for new installs only, then points the sweep at the live budget.
+func (s *bootState) wireTelemetryBudget() {
+	if s.apiRouter == nil || s.db == nil || s.telemetryDB == nil {
+		return
+	}
+	isNew, err := s.db.DecideInstallIsNew(s.ctx, s.telemetryDB.HasRows)
+	if err != nil {
+		s.logger.Warn("install origin unknown, the telemetry budget only warns", slog.String("error", err.Error()))
+	}
+	if isNew {
+		if err := s.apiRouter.RuntimeSettings().SetDefault(runtimesettings.KeyTelemetryBudgetEnforce, "true"); err != nil {
+			s.logger.Warn("telemetry budget default not applied", slog.String("error", err.Error()))
+		}
+	}
+	telemetry.SetDiskBudgetSource(s.apiRouter.TelemetryDiskBudget)
 }
 
 // tierConfigFromSettings overlays the live tier settings on the booted config; a zero duration keeps the booted value.

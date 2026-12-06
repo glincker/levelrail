@@ -70,6 +70,8 @@ type Service struct {
 	saved  map[string]store.RuntimeSettingRow
 	loaded bool
 	boot   map[string]string
+	// defaults replaces a built-in default for this instance only; see SetDefault.
+	defaults map[string]string
 	// lastGood and retryAt serve the previous rows briefly after a failed load, so a database error is not a query per request.
 	lastGood map[string]store.RuntimeSettingRow
 	retryAt  time.Time
@@ -222,6 +224,37 @@ func (s *Service) lookupEnv(name string) (string, bool) {
 	return s.lookup(name)
 }
 
+// SetDefault replaces the built-in default of key for this instance; a saved value or env seed still wins.
+func (s *Service) SetDefault(key, value string) error {
+	d, ok := s.definition(key)
+	if !ok {
+		return ErrUnknownKey
+	}
+	c, err := canonicalFromString(d, value)
+	if err != nil {
+		return fmt.Errorf("runtimesettings: default of %s: %w", key, err)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.defaults == nil {
+		s.defaults = map[string]string{}
+	}
+	s.defaults[key] = c
+	return nil
+}
+
+func (s *Service) defaultOf(d Definition) string {
+	if s == nil {
+		return d.Default
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if v, ok := s.defaults[d.Key]; ok {
+		return v
+	}
+	return d.Default
+}
+
 // resolve applies saved > env > default. A saved or env value that no longer
 // validates is skipped so a bad value never disables a protection by accident.
 func (s *Service) resolve(ctx context.Context, d Definition) (resolved, error) {
@@ -242,7 +275,7 @@ func (s *Service) resolve(ctx context.Context, d Definition) (resolved, error) {
 		}
 		warnInvalidEnv(d)
 	}
-	c, _ := canonicalFromString(d, d.Default)
+	c, _ := canonicalFromString(d, s.defaultOf(d))
 	r := resolved{def: d, canonical: c, source: SourceDefault, invalid: invalid}
 	if !d.FailClosed {
 		r.invalid = ""
@@ -261,7 +294,7 @@ func maskSensitive(v json.RawMessage) json.RawMessage {
 
 func (s *Service) build(r resolved) Setting {
 	d := r.def
-	def, _ := canonicalFromString(d, d.Default)
+	def, _ := canonicalFromString(d, s.defaultOf(d))
 	out := Setting{
 		Key: d.Key, Category: string(d.Category), Kind: string(d.Kind), Title: d.Title, Description: d.Description,
 		Default: typed(d, def), Value: typed(d, r.canonical), Source: r.source, Env: d.Env,

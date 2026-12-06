@@ -256,6 +256,8 @@ func buildExplainTable() map[string]Explanation {
 			nextFixButton+"It offers the detected addresses to choose from.", "mesh.public_address.set", KindAuto),
 		ex("scanner_image", "The vulnerability scanner image is referenced by a tag only.", "A moved tag could change the tool that judges your images.",
 			"Set APP_SCANNER_IMAGE to the image with an @sha256: digest, or unset it to use the pinned default.", "", KindGuided),
+		ex("telemetry_budget", "Stored metrics, logs and traces are near or over their disk budget.", "A small server can fill its disk with telemetry.",
+			"Open Settings, preview the telemetry budget, then raise it, shorten retention or turn enforcement on.", "", KindGuided),
 		ex("container_log_rotation", "Some containers keep a log with no size limit.", "A chatty app can fill the disk over time.",
 			"Open Settings, set the container log size and file count, then redeploy the apps so new containers use them.", "", KindGuided),
 		ex("docker_logrotate_conflict", "A host logrotate rule truncates Docker's container logs.", "It fights Docker's own rotation and can leave log readers stuck, keeping dockerd busy.",

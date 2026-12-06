@@ -1081,6 +1081,13 @@ telemetry.access_search_max_rows
 telemetry.access_search_max_scan
 telemetry.access_search_max_term
 telemetry.access_search_max_window
+telemetry.disk_budget_auto_max_mb
+telemetry.disk_budget_auto_min_mb
+telemetry.disk_budget_auto_percent
+telemetry.disk_budget_enforce
+telemetry.disk_budget_floor_mb
+telemetry.disk_budget_mb
+telemetry.disk_budget_warn_days
 telemetry.log_budget_mb
 telemetry.logs_retention
 telemetry.metrics_retention

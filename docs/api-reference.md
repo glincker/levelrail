@@ -131,6 +131,9 @@ System endpoints for:
 | POST | /api/v1/system/disk/gc | AbilityRoot | handleDiskGC |
 | GET | /api/v1/system/backups/status | AbilityRoot | handleControlPlaneBackupStatus |
 | GET | /api/v1/system/mode-suggestion | AbilityRoot | handleGetModeSuggestion |
+| GET | /api/v1/system/telemetry/storage | AbilityRead | handleGetTelemetryStorage |
+| POST | /api/v1/system/telemetry/storage/preview | AbilityRoot | handlePreviewTelemetryStorage |
+| POST | /api/v1/system/telemetry/storage/reclaim | AbilityRoot | handleReclaimTelemetryStorage |
 
 ## Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth
 

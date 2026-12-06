@@ -853,6 +853,7 @@ var DispatchedVerbs = []string{
 	"targets",
 	"teams",
 	"teardown",
+	"telemetry",
 	"temp",
 	"template",
 	"template-upgrade",

@@ -395,6 +395,23 @@ func (m *Maintainer) PruneOnce(ctx context.Context) error {
 	if res.RawDroppedEarly {
 		m.logger.WarnContext(ctx, "metrics size cap dropped raw data before retention, raise the cap or shorten retention")
 	}
+	return m.budgetOnce(ctx)
+}
+
+// budgetOnce applies the total disk budget after retention; it deletes nothing unless enforcement is on.
+func (m *Maintainer) budgetOnce(ctx context.Context) error {
+	res, err := m.db.ReclaimBudget(ctx, CurrentDiskBudget(ctx))
+	if err != nil {
+		return err
+	}
+	if len(res.Deleted) > 0 {
+		m.logger.InfoContext(ctx, "telemetry disk budget trim", slog.String("rows", describeSources(res.Deleted)),
+			slog.Int64("bytes_before", res.BeforeBytes), slog.Int64("bytes_after", res.AfterBytes))
+	}
+	if res.UnmetBytes > 0 {
+		m.logger.WarnContext(ctx, "telemetry disk budget cannot be met without going below the per source floor",
+			slog.Int64("unmet_bytes", res.UnmetBytes))
+	}
 	return nil
 }
 

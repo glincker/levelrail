@@ -543,6 +543,7 @@ var Tree = map[string]*Node{
 		"domain-automation": {Subs: map[string]*Node{"get": nil, "set": nil}},
 		"beta-features":     {Subs: map[string]*Node{"list": nil, "set": nil}},
 		"profile":           {Subs: map[string]*Node{"get": nil, "set": nil}},
+		"telemetry":         {Subs: map[string]*Node{"storage": nil}},
 	}},
 	"git-providers": {Subs: map[string]*Node{"list": nil, "validate": nil, "repos": nil, "connections": nil, "add": nil, "test": nil, "rename": nil, "default": nil, "disconnect": nil, "branches": nil, "use-as-source": nil}},
 	"github-app": {Subs: map[string]*Node{"status": nil, "disconnect": nil, "repos": nil, "branches": nil, "use-as-source": nil, "register-url": nil, "installations": {Subs: map[string]*Node{

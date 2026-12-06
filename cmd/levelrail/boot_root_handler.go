@@ -115,6 +115,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithErrorStore(telemetryDB),
 		api.WithLogPipelineStore(telemetryDB),
 		api.WithLogBudgetStore(telemetryDB),
+		api.WithTelemetryStorageStore(telemetryDB),
 		api.WithAccessSource(api.EdgeAccess{Stats: ingressdriver.DefaultRequestStats(), Log: ingressdriver.DefaultAccessLog()}),
 		api.WithRequestSummaryWindow(requestSummaryWindow()),
 		api.WithAlertRules(alertingDB),
