@@ -132,5 +132,6 @@ supplychain_default.go
 system_cp_health.go
 system_db_space.go
 system_integrity.go
+telemetry_storage.go
 users_lifecycle.go
 vitals.go

@@ -87,6 +87,8 @@ func newLeakFixture(t *testing.T, cfg telemetry.LeakConfig) *leakFixture {
 		if err := c.StreamOne(ctx, telemetry.LogTarget{ResourceID: "service:web", ContainerID: strings.Repeat("c", n)}); err != nil {
 			t.Fatal(err)
 		}
+		// Run is the only production flusher and is not started here; flush by hand.
+		detector.Flush(ctx)
 	}
 	return f
 }
